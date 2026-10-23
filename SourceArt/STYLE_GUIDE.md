@@ -1,0 +1,86 @@
+# 美术风格指南 / Style Guide
+
+> 状态：**画风未定**。先用 ART-001 到 ART-006 对比两种候选画风，选定后在“当前选定画风”一栏填上 A 或 B。
+
+## 当前选定画风
+
+**未定**（选定前，后面所有 `{STYLE}` 任务都保持 `等待`）
+
+---
+
+## 候选画风
+
+### STYLE A · 丹斯洛绘本风（Denslow Storybook）
+
+参考 1900 年原版插画：粗黑轮廓线、平涂色块、复古印刷感。做成 3D 时用卡通渲染加描边。
+
+```text
+Stylized 3D game art inspired by W.W. Denslow's original 1900 illustrations for The Wonderful Wizard of Oz: clean bold dark ink outlines, flat cel-shaded color areas with soft two-tone shading, a limited warm vintage palette (mustard, rust red, dusty teal, cream), subtle printed-paper grain, simple chunky readable shapes, charming hand-drawn quality. Not photorealistic. No resemblance to the 1939 MGM film.
+```
+
+### STYLE B · 柔和 3D 绘本风（Soft Storybook Diorama）
+
+类似小王子游戏：圆润造型、体积光、手绘质感贴图、微缩模型感。
+
+```text
+Stylized 3D game art like a cozy hand-crafted animated storybook: soft rounded shapes, gentle volumetric light, painterly hand-textured surfaces, warm atmospheric haze, a miniature diorama feel, subtle watercolor softness in the sky, slightly exaggerated proportions. Not photorealistic. No resemblance to the 1939 MGM film.
+```
+
+---
+
+## 全局规则（所有图都适用）
+
+1. **按真实颜色画**。游戏里堪萨斯的“灰”是后期把饱和度压下来做的，所以资产本身要有真实颜色：褪色、被太阳晒白、蒙着灰，但底下看得出原本的颜色。
+2. **人物图**：T-pose 四视图，从左到右依次是正面、左侧、背面、右侧；四个视角比例一致、细节一致；浅灰纯色背景；均匀柔光；没有投影；没有文字。
+3. **道具图**：一张图只放一个物体，居中，完整入画，四周留白，3/4 俯视角度，浅灰纯色背景，没有投影，没有其他物体。这些图会直接送进 Tripo 生成 3D。
+4. **场景图**：先出一张主视图定气氛，之后再补俯视布局图。
+5. **版权**：只参考原著和 Denslow 插画，不参考 1939 年电影。
+
+---
+
+## 原著依据（第一章原文要点）
+
+| 对象 | 原著描述 | 我们的设计 |
+|---|---|---|
+| **草原** | 四面八方一望无际的灰色草原，一棵树、一栋房子都没有；犁过的地被太阳烤成一整块灰色，布满细小裂缝；草的叶尖也被晒成了灰色 | 平坦、干裂、褪色的土地，稀疏枯草。**没有树** |
+| **房子** | 很小，四面墙、一层地板、一个屋顶，只有一个房间。油漆被太阳晒起泡、被雨冲掉，现在和周围一样灰扑扑的 | 小木屋，起泡脱落的旧油漆，一扇门、两扇窗 |
+| **屋里** | 一个生了锈的炉子、一个放碗碟的橱柜、一张桌子、三四把椅子、两张床（叔婶的大床在一个角落，多萝西的小床在另一个角落）。没有阁楼，没有地下室，只在地上挖了个小坑当“龙卷风地窖”，**通过地板中间的一扇活板门**下去 | 照原著布置 |
+| **艾姆婶婶** | 年轻时漂亮，现在被太阳和风磨得眼里没了光彩，脸颊和嘴唇也灰了；又瘦又憔悴，从不笑 | 瘦，头发紧紧挽成髻，长袖旧裙子加围裙 |
+| **亨利叔叔** | 从不笑，从早到晚辛苦干活，不知道什么是快乐；从长胡子到粗糙的靴子都是灰的；严肃，很少说话 | 高瘦，花白长胡子，旧工装背带裤，旧帽子，粗皮靴 |
+| **托托** | 一只小黑狗，长长的毛像丝一样，一双小小的黑眼睛在滑稽的小鼻子两边快活地闪着光 | 长毛小黑狗，垂耳，蓬松的尾巴。**不要做成电影里的凯恩梗** |
+| **多萝西** | 原著没有详细描写长相。到奥兹国后才换上蓝白格子裙 | 见下方 |
+
+---
+
+## 角色设定
+
+### 多萝西 Dorothy（堪萨斯装）
+
+> ⚠️ 以下是 Claude 的初稿，请用户确认或修改。
+
+```text
+Dorothy, a girl about 9 years old, small and sturdy, round friendly face with light freckles, shoulder-length wavy chestnut-brown hair loosely tied back with a plain cloth strip (no braided pigtails, no hair bows), wearing a faded, sun-bleached calico dress in dusty rose with tiny white flowers, a worn cream apron, sleeves rolled to the elbows, brown leather lace-up ankle boots, simple and practical farm clothes; kind, curious and brave expression
+```
+
+- **刻意避开电影造型**：不梳双麻花辫，不戴蝴蝶结，堪萨斯时期不穿蓝白格子裙（原著里她到了奥兹国才换上），鞋子是普通皮靴。
+- 第一章会再做一套“奥兹装”：蓝白格子裙、粉色遮阳帽（原著）、银鞋。
+
+### 托托 Toto
+
+```text
+Toto, a small black dog with long silky black fur, small twinkling black eyes on either side of a funny wee nose, soft floppy ears, a fluffy plumed tail, a playful loyal look; cute and expressive but not chibi; not a Cairn terrier
+```
+
+### 亨利叔叔 Uncle Henry
+
+```text
+Uncle Henry, a tall lean Kansas farmer in his fifties, long gray-streaked beard, stern and solemn weathered face, faded denim overalls over a gray work shirt, a battered brimmed hat, rough leather boots, everything dusty and gray from hard work
+```
+
+### 艾姆婶婶 Aunt Em
+
+```text
+Aunt Em, a thin, careworn Kansas farmer's wife in her forties, hair pulled back into a tight bun, gaunt tired face, a long-sleeved faded gray-blue dress with a worn apron, sturdy shoes, gentle but weary posture
+```
+
+> 游戏里叔叔和婶婶只拍背影，但 3D 模型还是要有完整的正面，所以四视图照常做。

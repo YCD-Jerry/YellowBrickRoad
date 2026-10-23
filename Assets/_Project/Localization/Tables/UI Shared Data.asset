@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: UI Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: UI
+  m_TableCollectionNameGuidString: 14180329b8d363c4ea8c25954983b49c
+  m_Entries:
+  - m_Id: 581951488
+    m_Key: spk_dorothy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 699392000
+    m_Key: spk_henry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 699392001
+    m_Key: spk_em
+    m_Metadata:
+      m_Items: []
+  - m_Id: 699392002
+    m_Key: ui_continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 699392003
+    m_Key: ui_restart
+    m_Metadata:
+      m_Items: []
+  - m_Id: 699392004
+    m_Key: ui_tut_move
+    m_Metadata:
+      m_Items: []
+  - m_Id: 699392005
+    m_Key: ui_tut_look
+    m_Metadata:
+      m_Items: []
+  - m_Id: 699392006
+    m_Key: ui_tut_sprint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 699392007
+    m_Key: ui_prompt_pickup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 699392008
+    m_Key: ui_prompt_throw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 699392009
+    m_Key: ui_prompt_reach
+    m_Metadata:
+      m_Items: []
+  - m_Id: 699392010
+    m_Key: ui_prompt_grab
+    m_Metadata:
+      m_Items: []
+  - m_Id: 699392011
+    m_Key: ui_prompt_lie
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 4900697575062503519
+  references:
+    version: 2
+    RefIds:
+    - rid: 4900697575062503519
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1792737681716

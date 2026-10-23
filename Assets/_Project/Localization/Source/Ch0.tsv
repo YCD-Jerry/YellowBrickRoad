@@ -1,0 +1,26 @@
+key	zh-Hans	en
+# intro_1-3, henry_001, em_001 and flight_1 quote or closely follow L. Frank Baum (1900, public domain). Chinese is our own translation.
+ch0_title	序章 · 灰色的家	Prologue · The Gray House
+ch0_intro_1	多萝西住在堪萨斯大草原的正中央，和务农的亨利叔叔、农妇艾姆婶婶一起生活。	Dorothy lived in the midst of the great Kansas prairies, with Uncle Henry, who was a farmer, and Aunt Em, who was the farmer's wife.
+ch0_intro_2	站在门口往外望，她看到的只有一望无际的灰色草原，四面八方都是。	When Dorothy stood in the doorway and looked around, she could see nothing but the great gray prairie on every side.
+ch0_intro_3	让多萝西笑起来、没有像周围一切那样变灰的，是托托。	It was Toto that made Dorothy laugh, and saved her from growing as gray as her other surroundings.
+ch0_obj_play	扔树枝给托托捡（{0}/2）	Throw the stick for Toto ({0}/2)
+ch0_dor_laugh_1	好样的，托托！再来一次！	Good boy, Toto! Again!
+ch0_dor_laugh_2	哈哈，你是全堪萨斯最棒的小狗。	Ha! You're the best dog in all of Kansas.
+ch0_henry_001	龙卷风要来了，艾姆！我去照看牲口。	There's a cyclone coming, Em. I'll go look after the stock.
+ch0_em_001	快，多萝西！快下地窖！	Quick, Dorothy! Run for the cellar!
+ch0_dor_001	托托！别跑——你去哪儿？	Toto! Come back — where are you going?
+ch0_obj_find	进屋找托托	Find Toto in the house
+ch0_obj_reach	把托托从床底下抱出来	Get Toto out from under the bed
+ch0_hint_bed	托托好像躲到床底下去了……	Toto seems to be hiding under the bed...
+ch0_dor_002	抓到你了。好了，我们下去——	Got you. Come on, let's go down—
+ch0_obj_cellar	去地窖	Get to the cellar
+ch0_dor_003	啊——！	Ah—!
+ch0_flight_1	屋子转了两三圈，慢慢地升上了天空。多萝西觉得自己好像坐在一只气球里。	The house whirled around two or three times and rose slowly through the air. Dorothy felt as if she were going up in a balloon.
+ch0_dor_004	托托！抓紧了！	Toto! Hold on!
+ch0_obj_save	救托托！	Save Toto!
+ch0_dor_005	没事了，没事了……我不会让你掉下去的。	There, there... I won't let you fall.
+ch0_obj_bed	躺到床上去	Lie down on the bed
+ch0_end_1	风还在呼啸，可屋子只是轻轻地摇晃，就像摇篮里的婴儿被轻轻摇着。	The wind still howled, but the house swayed gently, like a baby being rocked in a cradle.
+ch0_end_2	托托趴在她身边。不一会儿，多萝西就闭上眼睛，沉沉地睡着了。	Toto lay down beside her, and soon Dorothy closed her eyes and fell fast asleep.
+ch0_end_card	序章 · 完	End of the Prologue

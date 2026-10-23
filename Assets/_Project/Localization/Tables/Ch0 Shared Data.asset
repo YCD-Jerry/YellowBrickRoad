@@ -1,0 +1,124 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: Ch0 Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: Ch0
+  m_TableCollectionNameGuidString: efd6fad4f3fbcc441aca8889bf145f68
+  m_Entries:
+  - m_Id: 2398085120
+    m_Key: ch0_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557468672
+    m_Key: ch0_intro_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557468673
+    m_Key: ch0_intro_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557468674
+    m_Key: ch0_intro_3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557468675
+    m_Key: ch0_obj_play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557468676
+    m_Key: ch0_dor_laugh_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557468677
+    m_Key: ch0_dor_laugh_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557468678
+    m_Key: ch0_henry_001
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557468679
+    m_Key: ch0_em_001
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557468680
+    m_Key: ch0_dor_001
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557468681
+    m_Key: ch0_obj_find
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557468682
+    m_Key: ch0_obj_reach
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557468683
+    m_Key: ch0_hint_bed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557468684
+    m_Key: ch0_dor_002
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557468685
+    m_Key: ch0_obj_cellar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557468686
+    m_Key: ch0_dor_003
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557468687
+    m_Key: ch0_flight_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557468688
+    m_Key: ch0_dor_004
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557468689
+    m_Key: ch0_obj_save
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557468690
+    m_Key: ch0_dor_005
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557468691
+    m_Key: ch0_obj_bed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557468692
+    m_Key: ch0_end_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557468693
+    m_Key: ch0_end_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2557468694
+    m_Key: ch0_end_card
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 4900697575062503515
+  references:
+    version: 2
+    RefIds:
+    - rid: 4900697575062503515
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1792737681107

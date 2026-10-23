@@ -1,0 +1,474 @@
+using System.Collections;
+using Unity.Cinemachine;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
+using UnityEngine.SceneManagement;
+using YBR.Core;
+using YBR.Gameplay;
+using YBR.UI;
+
+namespace YBR.Narrative
+{
+    /// <summary>
+    /// Prologue, "The Gray House": play fetch with Toto in gray Kansas, the cyclone comes,
+    /// get Toto out from under the bed, the house rises, pull Toto back up through the trap door,
+    /// fall asleep. Steps follow docs/PRD.md section 5, chapter 0.
+    /// </summary>
+    public class Ch0Director : MonoBehaviour
+    {
+        [Header("Systems")]
+        [SerializeField] Hud m_Hud;
+        [SerializeField] CursorController m_Cursor;
+        [SerializeField] CameraLookDriver m_Look;
+        [SerializeField] CinemachineCamera m_PlayerCamera;
+        [SerializeField] CameraFx m_CameraFx;
+        [SerializeField] ColorGrade m_Grade;
+        [SerializeField] WindController m_Wind;
+        [SerializeField] AudioSource m_Sfx;
+
+        [Header("Dorothy")]
+        [SerializeField] PlayerController m_Player;
+        [SerializeField] PlayerInteractor m_Interactor;
+        [SerializeField] Transform m_Hand;
+        [SerializeField] Light m_WarmGlow;
+
+        [Header("Toto")]
+        [SerializeField] CompanionFollower m_Toto;
+        [SerializeField] Barker m_TotoBark;
+        [SerializeField] Transform m_TotoMouth;
+        [SerializeField] Interactable m_TotoUnderBed;
+
+        [Header("Kansas")]
+        [SerializeField] GameObject m_KansasRoot;
+        [SerializeField] Rigidbody m_Stick;
+        [SerializeField] Interactable m_StickPickup;
+        [SerializeField] Transform m_Henry;
+        [SerializeField] Transform m_HenryRunTarget;
+        [SerializeField] Transform m_Em;
+        [SerializeField] Transform m_TrapdoorHole;
+        [SerializeField] Transform m_TrapdoorLid;
+        [SerializeField] Transform m_UnderBedSpot;
+
+        [Header("Flying house")]
+        [SerializeField] GameObject m_FlightRoot;
+        [SerializeField] Transform m_FlightPlayerSpawn;
+        [SerializeField] Transform m_FlightTotoSpawn;
+        [SerializeField] Transform[] m_FlightTotoRunPoints;
+        [SerializeField] Transform m_FlightTrapdoorHole;
+        [SerializeField] Transform m_FlightTrapdoorLid;
+        [SerializeField] Interactable m_FlightTrapdoor;
+        [SerializeField] Interactable m_FlightBed;
+
+        [Header("Tuning")]
+        [SerializeField] int m_FetchRounds = 2;
+        [SerializeField] float m_LidOpenAngle = 110f;
+        [SerializeField] float m_IndoorCameraRadius = 2.8f;
+
+        AudioClip m_Chime;
+        AudioClip m_Thump;
+
+        static LocalizedString L(string key) => Loc.Get(Loc.Ch0, key);
+        static LocalizedString UI(string key) => Loc.Get(Loc.UI, key);
+        static LocalizedString Dorothy => UI("spk_dorothy");
+        static LocalizedString Henry => UI("spk_henry");
+        static LocalizedString Em => UI("spk_em");
+
+        void Awake()
+        {
+            GameInput.EnsureEnabled();
+            m_Chime = ProceduralSfx.CreateChime();
+            m_Thump = ProceduralSfx.CreateThump();
+        }
+
+        IEnumerator Start()
+        {
+            m_Hud.SetFadeInstant(1f);
+            SetPlayerControl(false);
+            m_FlightRoot.SetActive(false);
+            m_KansasRoot.SetActive(true);
+            m_TotoUnderBed.enabled = false;
+            m_StickPickup.enabled = false;
+            m_WarmGlow.intensity = 0f;
+            m_Wind.SetImmediate(0.05f);
+            m_Look.SetYaw(m_Player.transform.eulerAngles.y);
+            m_Toto.Follow(m_Player.transform);
+
+            yield return LocalizationSettings.InitializationOperation;
+
+            // 0-1 Opening narration over black.
+            yield return m_Hud.ShowNarration(L("ch0_title"), L("ch0_intro_1"), L("ch0_intro_2"), L("ch0_intro_3"));
+            yield return m_Hud.FadeTo(0f, 1.5f);
+            SetPlayerControl(true);
+            StartCoroutine(MoveAndLookTutorial());
+
+            // 0-2 Fetch.
+            yield return PlayFetch();
+
+            // 0-3 The two winds meet.
+            m_Hud.ClearObjective();
+            yield return new WaitForSeconds(1.5f);
+            m_Wind.RampTo(0.45f, 10f);
+            yield return new WaitForSeconds(3f);
+            m_Hud.Say(Henry, L("ch0_henry_001"));
+            yield return new WaitForSeconds(1.2f);
+            StartCoroutine(WalkTo(m_Henry, m_HenryRunTarget.position, 4f, disableAtEnd: true));
+            yield return new WaitForSeconds(3.5f);
+
+            // 0-4 Aunt Em opens the trap door; Toto bolts under the bed.
+            StartCoroutine(RotateLocal(m_TrapdoorLid, Quaternion.Euler(m_LidOpenAngle, 0f, 0f), 0.6f));
+            m_Hud.Say(Em, L("ch0_em_001"));
+            StartCoroutine(EmClimbsDown());
+            m_TotoBark.Bark();
+            m_Toto.MoveTo(m_UnderBedSpot.position, run: true);
+            m_TotoBark.AutoInterval = 2.2f;
+            m_TotoBark.AutoBark = true;
+            yield return new WaitForSeconds(1.5f);
+            m_Hud.Say(Dorothy, L("ch0_dor_001"));
+            m_Hud.SetObjective(L("ch0_obj_find"));
+            StartCoroutine(SprintTutorial());
+
+            // 0-5 Reach under the bed.
+            yield return WaitUntilOrTimeout(() => m_Toto.HasArrived, 12f);
+            m_TotoUnderBed.enabled = true;
+            bool gotToto = false;
+            void OnGotToto(Interactable _) => gotToto = true;
+            m_TotoUnderBed.Interacted += OnGotToto;
+            float searchTime = 0f;
+            bool hinted = false;
+            bool nearBed = false;
+            while (!gotToto)
+            {
+                searchTime += Time.deltaTime;
+                if (!hinted && searchTime > 45f)
+                {
+                    hinted = true;
+                    m_Hud.Say(Dorothy, L("ch0_hint_bed"));
+                }
+                if (!nearBed && Vector3.Distance(m_Player.transform.position, m_UnderBedSpot.position) < 4f)
+                {
+                    nearBed = true;
+                    m_Hud.SetObjective(L("ch0_obj_reach"));
+                }
+                yield return null;
+            }
+            m_TotoUnderBed.Interacted -= OnGotToto;
+            m_TotoUnderBed.enabled = false;
+            m_TotoBark.AutoBark = false;
+            Celebrate(-60f);
+            m_Hud.Say(Dorothy, L("ch0_dor_002"));
+            m_Toto.Follow(m_Player.transform);
+
+            // 0-6 Halfway to the cellar the house lurches.
+            m_Wind.RampTo(0.8f, 6f);
+            m_Hud.SetObjective(L("ch0_obj_cellar"));
+            yield return new WaitUntil(() => PlanarDistance(m_Player.transform.position, m_TrapdoorHole.position) < 2.4f);
+            SetPlayerControl(false);
+            m_Hud.ClearObjective();
+            m_Hud.HideTutorial();
+            m_Wind.RampTo(1f, 0.6f);
+            m_CameraFx.Shake(0.35f, 1.4f);
+            m_Sfx.PlayOneShot(m_Thump, 0.6f);
+            m_Hud.Say(Dorothy, L("ch0_dor_003"), 1.5f);
+            yield return new WaitForSeconds(0.9f);
+            yield return m_Hud.FadeTo(1f, 0.6f);
+
+            // 0-7 The house rises.
+            EnterFlyingHouse();
+            yield return m_Hud.ShowNarration(null, L("ch0_flight_1"));
+            yield return m_Hud.FadeTo(0f, 1.5f);
+            SetPlayerControl(true);
+
+            // 0-8 Toto falls through the open trap door.
+            yield return TotoFallsThrough();
+            m_Hud.Say(Dorothy, L("ch0_dor_004"), 2f);
+            m_Hud.SetObjective(L("ch0_obj_save"));
+            m_FlightTrapdoor.enabled = true;
+            yield return WaitForInteract(m_FlightTrapdoor);
+            m_FlightTrapdoor.enabled = false;
+            yield return PullTotoBack();
+            Celebrate(-40f);
+            m_Hud.Say(Dorothy, L("ch0_dor_005"));
+            yield return new WaitForSeconds(2.5f);
+
+            // 0-9 Lie down.
+            m_Hud.SetObjective(L("ch0_obj_bed"));
+            m_FlightBed.enabled = true;
+            yield return WaitForInteract(m_FlightBed);
+            m_FlightBed.enabled = false;
+            SetPlayerControl(false);
+            m_Hud.ClearObjective();
+            yield return m_Hud.FadeTo(1f, 1.8f);
+            m_CameraFx.SwayDegrees = 0f;
+
+            yield return m_Hud.ShowNarration(null, L("ch0_end_1"), L("ch0_end_2"));
+
+            // The landing, heard in the dark.
+            m_Wind.RampTo(0f, 0.3f);
+            yield return new WaitForSeconds(1f);
+            m_Sfx.PlayOneShot(m_Thump, 1f);
+            m_CameraFx.Shake(0.5f, 0.8f);
+            yield return new WaitForSeconds(2.5f);
+
+            m_Hud.SetContinueText(UI("ui_restart"));
+            yield return m_Hud.ShowNarration(L("ch0_end_card"));
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
+
+        // ---- 0-2 Fetch ----
+
+        IEnumerator PlayFetch()
+        {
+            int fetched = 0;
+            m_Hud.SetObjective(L("ch0_obj_play"), value => string.Format(value, fetched));
+
+            while (fetched < m_FetchRounds)
+            {
+                m_StickPickup.enabled = true;
+                yield return WaitForInteract(m_StickPickup);
+                m_StickPickup.enabled = false;
+                HoldStick(m_Hand);
+
+                m_Hud.SetManualPrompt(UI("ui_prompt_throw"));
+                yield return null;
+                yield return new WaitUntil(() => GameInput.Interact.WasPressedThisFrame() && m_Player.InputEnabled);
+                m_Hud.SetManualPrompt(null);
+                ThrowStick();
+                m_TotoBark.Bark();
+
+                yield return new WaitForSeconds(0.4f);
+                yield return WaitUntilOrTimeout(() => m_Stick.linearVelocity.sqrMagnitude < 0.04f, 2.5f);
+
+                if (!NavMesh.SamplePosition(m_Stick.position, out var hit, 2.5f, NavMesh.AllAreas))
+                {
+                    // Landed somewhere Toto cannot reach: drop it back at Dorothy's feet.
+                    DropStickAt(m_Player.transform.position + m_Player.transform.forward * 1.5f + Vector3.up * 0.3f);
+                    continue;
+                }
+
+                m_Toto.MoveTo(hit.position, run: true);
+                yield return WaitUntilOrTimeout(() => m_Toto.HasArrived, 8f);
+                HoldStick(m_TotoMouth);
+                m_Toto.Follow(m_Player.transform);
+                yield return WaitUntilOrTimeout(() => Vector3.Distance(m_Toto.transform.position, m_Player.transform.position) < 2.4f, 15f);
+                DropStickAt(m_TotoMouth.position);
+                m_TotoBark.Bark();
+
+                fetched++;
+                m_Hud.RefreshObjective();
+                Celebrate(-35f);
+                m_Hud.Say(Dorothy, L(fetched == 1 ? "ch0_dor_laugh_1" : "ch0_dor_laugh_2"));
+                yield return new WaitForSeconds(1f);
+            }
+        }
+
+        void HoldStick(Transform holder)
+        {
+            m_Stick.isKinematic = true;
+            m_Stick.transform.SetParent(holder, false);
+            m_Stick.transform.localPosition = Vector3.zero;
+            m_Stick.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
+        }
+
+        void ThrowStick()
+        {
+            var view = Camera.main != null ? Camera.main.transform.forward : m_Player.transform.forward;
+            var direction = Vector3.ProjectOnPlane(view, Vector3.up).normalized;
+            m_Stick.transform.SetParent(null, true);
+            m_Stick.isKinematic = false;
+            m_Stick.linearVelocity = direction * 7.5f + Vector3.up * 4.5f;
+            m_Stick.angularVelocity = Random.insideUnitSphere * 8f;
+        }
+
+        void DropStickAt(Vector3 position)
+        {
+            m_Stick.transform.SetParent(null, true);
+            m_Stick.transform.position = position;
+            m_Stick.isKinematic = false;
+            m_Stick.linearVelocity = Vector3.zero;
+        }
+
+        /// <summary>Dorothy laughs: a chime, warm light, and color leaking through the gray for a moment.</summary>
+        void Celebrate(float saturationPeak)
+        {
+            m_Sfx.PlayOneShot(m_Chime, 0.5f);
+            m_Grade.Pulse(saturationPeak);
+            StartCoroutine(Glow());
+        }
+
+        IEnumerator Glow()
+        {
+            for (float t = 0f; t < 2.5f; t += Time.deltaTime)
+            {
+                m_WarmGlow.intensity = Mathf.Sin(Mathf.Clamp01(t / 2.5f) * Mathf.PI) * 2.5f;
+                yield return null;
+            }
+            m_WarmGlow.intensity = 0f;
+        }
+
+        // ---- Kansas extras ----
+
+        IEnumerator EmClimbsDown()
+        {
+            yield return WalkTo(m_Em, m_TrapdoorHole.position, 1.6f, disableAtEnd: false);
+            var start = m_Em.position;
+            for (float t = 0f; t < 1.2f; t += Time.deltaTime)
+            {
+                m_Em.position = start + Vector3.down * (1.8f * t / 1.2f);
+                yield return null;
+            }
+            m_Em.gameObject.SetActive(false);
+        }
+
+        // ---- Flying house ----
+
+        void EnterFlyingHouse()
+        {
+            m_KansasRoot.SetActive(false);
+            m_FlightRoot.SetActive(true);
+
+            m_Player.Teleport(m_FlightPlayerSpawn.position, m_FlightPlayerSpawn.rotation);
+            m_Toto.Agent.enabled = true;
+            m_Toto.Agent.Warp(m_FlightTotoSpawn.position);
+            m_Toto.Stay();
+
+            m_Look.SetYaw(m_FlightPlayerSpawn.eulerAngles.y);
+            m_Look.SetRadius(m_IndoorCameraRadius);
+            m_PlayerCamera.PreviousStateIsValid = false;
+            m_CameraFx.SwayDegrees = 3.5f;
+            m_Wind.SetImmediate(0.9f);
+        }
+
+        IEnumerator TotoFallsThrough()
+        {
+            m_TotoBark.AutoInterval = 1.4f;
+            m_TotoBark.AutoBark = true;
+            foreach (var point in m_FlightTotoRunPoints)
+            {
+                m_Toto.MoveTo(point.position, run: true);
+                yield return WaitUntilOrTimeout(() => m_Toto.HasArrived, 5f);
+            }
+
+            var edge = m_FlightTrapdoorHole.position + (m_Toto.transform.position - m_FlightTrapdoorHole.position).normalized * 0.9f;
+            m_Toto.MoveTo(edge, run: true);
+            yield return WaitUntilOrTimeout(() => m_Toto.HasArrived, 5f);
+
+            // Off the NavMesh and into the hole: only his ear stays above the floor.
+            m_Toto.Agent.enabled = false;
+            var from = m_Toto.transform.position;
+            var to = m_FlightTrapdoorHole.position + Vector3.down * 0.32f;
+            for (float t = 0f; t < 0.35f; t += Time.deltaTime)
+            {
+                m_Toto.transform.position = Vector3.Lerp(from, to, t / 0.35f);
+                yield return null;
+            }
+            m_Toto.transform.position = to;
+            m_CameraFx.Shake(0.12f, 0.4f);
+        }
+
+        IEnumerator PullTotoBack()
+        {
+            m_TotoBark.AutoBark = false;
+            var from = m_Toto.transform.position;
+            var away = Vector3.ProjectOnPlane(m_Player.transform.position - m_FlightTrapdoorHole.position, Vector3.up).normalized;
+            var to = m_FlightTrapdoorHole.position + away * 0.9f;
+            for (float t = 0f; t < 0.5f; t += Time.deltaTime)
+            {
+                float k = t / 0.5f;
+                m_Toto.transform.position = Vector3.Lerp(from, to, k) + Vector3.up * Mathf.Sin(k * Mathf.PI) * 0.4f;
+                yield return null;
+            }
+            m_Toto.Agent.enabled = true;
+            m_Toto.SnapToNavMesh();
+            m_Toto.Follow(m_Player.transform);
+            yield return RotateLocal(m_FlightTrapdoorLid, Quaternion.identity, 0.4f);
+            m_TotoBark.Bark();
+        }
+
+        // ---- Tutorials ----
+
+        IEnumerator MoveAndLookTutorial()
+        {
+            m_Hud.ShowTutorial(UI("ui_tut_move"));
+            yield return WaitUntilOrTimeout(() => m_Player.DistanceMoved > 3f, 25f);
+            m_Hud.ShowTutorial(UI("ui_tut_look"));
+            yield return WaitUntilOrTimeout(() => m_Look.AccumulatedLook > 60f, 20f);
+            m_Hud.HideTutorial();
+        }
+
+        IEnumerator SprintTutorial()
+        {
+            m_Hud.ShowTutorial(UI("ui_tut_sprint"));
+            float sprinted = 0f;
+            yield return WaitUntilOrTimeout(() =>
+            {
+                if (m_Player.IsSprinting)
+                    sprinted += Time.deltaTime;
+                return sprinted > 1f;
+            }, 12f);
+            m_Hud.HideTutorial();
+        }
+
+        // ---- Helpers ----
+
+        void SetPlayerControl(bool enabled)
+        {
+            m_Player.InputEnabled = enabled;
+            m_Interactor.enabled = enabled;
+            m_Look.LookEnabled = enabled;
+            m_Cursor.SetAllowLock(enabled);
+        }
+
+        static IEnumerator WaitForInteract(Interactable target)
+        {
+            bool done = false;
+            void OnInteracted(Interactable _) => done = true;
+            target.Interacted += OnInteracted;
+            while (!done)
+                yield return null;
+            target.Interacted -= OnInteracted;
+        }
+
+        static IEnumerator WaitUntilOrTimeout(System.Func<bool> condition, float timeout)
+        {
+            for (float t = 0f; t < timeout && !condition(); t += Time.deltaTime)
+                yield return null;
+        }
+
+        static IEnumerator WalkTo(Transform walker, Vector3 destination, float seconds, bool disableAtEnd)
+        {
+            var start = walker.position;
+            destination.y = start.y;
+            var flat = destination - start;
+            if (flat.sqrMagnitude > 0.0001f)
+                walker.rotation = Quaternion.LookRotation(flat);
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                walker.position = Vector3.Lerp(start, destination, t / seconds);
+                yield return null;
+            }
+            walker.position = destination;
+            if (disableAtEnd)
+                walker.gameObject.SetActive(false);
+        }
+
+        static IEnumerator RotateLocal(Transform target, Quaternion to, float seconds)
+        {
+            var from = target.localRotation;
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                target.localRotation = Quaternion.Slerp(from, to, Mathf.SmoothStep(0f, 1f, t / seconds));
+                yield return null;
+            }
+            target.localRotation = to;
+        }
+
+        static float PlanarDistance(Vector3 a, Vector3 b)
+        {
+            a.y = 0f;
+            b.y = 0f;
+            return Vector3.Distance(a, b);
+        }
+    }
+}
