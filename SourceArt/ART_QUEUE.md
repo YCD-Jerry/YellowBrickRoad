@@ -39,6 +39,7 @@ Claude 和 ChatGPT（Codex）共用的任务板。Claude 写需求和提示词�
 | 1 · 角色 | ART-010 ~ ART-014 | 待做 |
 | 2 · 场景 | ART-020 ~ ART-027 | 待做 |
 | 3 · 道具 | ART-030 ~ ART-042 | 待做 |
+| 4 · 序章收尾 | ART-050 ~ 073、TXT-001、AUD-001（插画、界面、贴图、文字校对、音频清单） | 待做 |
 
 ---
 
@@ -322,7 +323,7 @@ The small one-room farmhouse lifted into the air at the calm center of a giganti
 - Claude 审核：通过（过场参考）。屋子悬在龙卷风的“风眼”里，四周是旋转的云和碎木，敬畏多过恐惧，正是原著“像坐在气球里”的感觉。游戏里这段仍是灰色世界，做的时候会去饱和，金色调只作为光的方向参考。
 
 ## [ART-027] 飞在空中的屋子 · 室内
-- 状态：待做
+- 状态：已完成
 - 画风：选定画风
 - 用途：序章后半段的气氛参考
 - 输出文件：concept/ART-027_flying_interior_v1.png
@@ -333,7 +334,7 @@ The small one-room farmhouse lifted into the air at the calm center of a giganti
 Inside the one-room farmhouse while it floats inside the cyclone: dim gray storm light at the two small windows, the whole room gently tilted, a chair and a bucket drifting slightly above the floorboards, the square trap door standing open in the middle of the floor. Toto, a small black long-haired dog, barks beside the hole while Dorothy reaches toward him. Dreamy, rocking-cradle mood with a hint of danger. {STYLE}
 ```
 
-- ChatGPT 备注：
+- ChatGPT 备注：内置 image_gen（未提供具体模型版本）；替换 STYLE B 并追加规则6，补充人物、室内布局参考说明。参考 ART-011、ART-012、ART-022 v2 保持一致。两床对角、炉子碗柜、两窗、中央打开活板门、飘浮椅桶齐全，角色动作清楚。实际1536x1024；托托近似跃起，洞口直接见云层、金色轮廓光偏暖，供气氛审核。
 - Claude 审核：
 
 ---
@@ -350,12 +351,12 @@ A single [OBJECT], centered with generous margin, the whole object visible, thre
 
 | 任务 | 状态 | 输出文件 | [OBJECT] |
 |---|---|---|---|
-| ART-030 | 待做 | concept/ART-030_cookstove_v1.png | rusty old cast-iron cookstove with a stovepipe and a small oven door |
-| ART-031 | 待做 | concept/ART-031_dish_cupboard_v1.png | simple wooden cupboard for dishes, open shelves with a few tin plates and cups |
-| ART-032 | 待做 | concept/ART-032_table_v1.png | plain wooden farmhouse table with four straight legs |
-| ART-033 | 待做 | concept/ART-033_chair_v1.png | simple wooden kitchen chair with a slatted back |
-| ART-034 | 待做 | concept/ART-034_child_bed_v1.png | small child's bed with a plain wooden frame raised on legs, a thin mattress, a patchwork quilt and one pillow, dark open space underneath |
-| ART-035 | 待做 | concept/ART-035_double_bed_v1.png | larger plain double bed with an iron headboard and a worn gray quilt |
+| ART-030 | 已完成 | concept/ART-030_cookstove_v1.png | rusty old cast-iron cookstove with a stovepipe and a small oven door |
+| ART-031 | 已完成 | concept/ART-031_dish_cupboard_v1.png | simple wooden cupboard for dishes, open shelves with a few tin plates and cups |
+| ART-032 | 已完成 | concept/ART-032_table_v1.png | plain wooden farmhouse table with four straight legs |
+| ART-033 | 已完成 | concept/ART-033_chair_v1.png | simple wooden kitchen chair with a slatted back |
+| ART-034 | 已完成 | concept/ART-034_child_bed_v1.png | small child's bed with a plain wooden frame raised on legs, a thin mattress, a patchwork quilt and one pillow, dark open space underneath |
+| ART-035 | 进行中 | concept/ART-035_double_bed_v1.png | larger plain double bed with an iron headboard and a worn gray quilt |
 | ART-036 | 待做 | concept/ART-036_trapdoor_v1.png | square wooden trap door panel made of planks with two crossbars and an iron ring handle |
 | ART-037 | 待做 | concept/ART-037_washbasin_v1.png | wooden washstand with an enamel dish tub and a tin pitcher |
 | ART-038 | 待做 | concept/ART-038_bucket_v1.png | old wooden water bucket with iron bands and a rope handle |
@@ -367,4 +368,231 @@ A single [OBJECT], centered with generous margin, the whole object visible, thre
 道具的 ChatGPT 备注和 Claude 审核写在下面，格式：`ART-0xx：备注内容`。
 
 - ChatGPT 备注：
+  - ART-034：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B 并追加尺寸、留白和哑光约束。v1 床下空间不清；v2 定向编辑抬高床架并缩短被角，床底开放区域清晰，建议用v2。单枕、薄床垫、拼布被和整床完整；床柱略装饰化，底部暗影较淡，不能从图准确判断40cm净高。两版均1254x1254。
+  - ART-033：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B 并追加尺寸、留白、哑光约束。v1 靠背误成车木圆杆；v2 参考 v1 定向编辑为三根平直板条，去掉腿和横撑装饰环，建议用 v2。整椅完整、四脚可辨，无其他物体，木纹略密；两版均1254x1254。
+  - ART-032：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B，追加尺寸、无文字、留白和哑光简化约束。单桌、四根直腿均可见，无其他物体，无明显投影；桌面和圆润边角清楚，左右留白仅约5%而非所请求10%，木色偏暖，实际1254x1254。
+  - ART-031：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B，追加尺寸、无文字、至少10%留白和哑光简化材质约束。整件碗柜和少量锡盘锡杯完整可见，褪色灰蓝漆；顶部曲线和侧边造型略装饰化，底部有轻微柔影，实际1254x1254（请求1024x1024）。
+  - ART-030：内置 image_gen（未提供模型版本）；按道具模板替换 OBJECT、STYLE B，仅补尺寸和无文字/完整入画约束。单件铸铁炉、烟管、烤箱门和四脚完整，造型清楚；烟管顶部留白偏少、锈色较重，实际1254x1254（请求1024x1024）。
+- Claude 审核：
+
+
+---
+
+# 阶段 4 · 序章收尾（插画、界面、贴图、文字、音频）
+
+> 2026-10-24 新增。Tripo 暂缓，先把序章除人物模型以外的部分做到发布质量。道具做完后按顺序接着做这些。
+> 非图片任务（TXT、AUD）照任务说明写文件即可，规则和图片任务一样：只改 `SourceArt/` 里的文件，不覆盖旧版本。
+
+## A. 贴图（Claude 在 Blender 里搭小屋和家具时直接用）
+
+所有贴图：画风 = 选定画风，尺寸 1024x1024，**必须是无缝可平铺**（四边能无缝接上），正对着拍的平面图，没有透视，光照均匀，没有投影，没有文字。
+
+| 任务 | 状态 | 输出文件 | 内容 |
+|---|---|---|---|
+| ART-070 | 待做 | concept/ART-070_tex_wall_planks_v1.png | horizontal weathered wooden wall planks with blistered, peeling paint faded to dusty gray-brown, a few nail heads |
+| ART-071 | 待做 | concept/ART-071_tex_floorboards_v1.png | worn wooden floorboards seen straight from above, long planks, scuffs and dust, warm gray-brown |
+| ART-072 | 待做 | concept/ART-072_tex_roof_shingles_v1.png | old wooden roof shingles in overlapping rows, sun-bleached and gray, a few cracked or missing pieces |
+| ART-073 | 待做 | concept/ART-073_tex_prairie_earth_v1.png | sun-baked plowed Kansas prairie earth seen straight from above, gray with fine cracks and sparse dry grass stubble |
+
+贴图提示词模板：
+
+```text
+Seamless tileable texture, [CONTENT], viewed straight on with no perspective, flat even lighting, no shadows, no text, edges wrap perfectly on all four sides. Hand-painted matte look matching: {STYLE}
+```
+
+## B. 旁白插画（序章 6 页旁白，每页一张）
+
+> 游戏里的旁白页是全屏的绘本页：上面一张插画，下面一段文字（文字由游戏显示，图里不要有字）。参考小王子游戏的章节页。
+> 统一要求：画风 = 选定画风；尺寸 1536x1024；画面四周自然地淡出到深色（便于和黑色旁白页融合）；**堪萨斯的几页颜色要非常淡，接近褪色的灰褐色，只在多萝西和托托身上留一点点暖色**。角色设定用 `{DOROTHY}`、`{TOTO}`，叔叔婶婶只露背影。
+
+### [ART-050] 旁白插画 · 开场 1
+- 状态：待做
+- 画风：选定画风
+- 对应旁白：“多萝西住在堪萨斯大草原的正中央，和务农的亨利叔叔、农妇艾姆婶婶一起生活。”
+- 输出文件：concept/ART-050_narr_intro1_v1.png
+- 尺寸：1536x1024
+- 提示词：
+
+```text
+A storybook page illustration: a tiny one-room farmhouse alone in the middle of the vast, perfectly flat gray Kansas prairie under an enormous pale sky, seen from far away. Small figures: Uncle Henry walking toward a little shed, Aunt Em at the door, both from behind; {DOROTHY} and {TOTO} tiny in the yard. Faded, almost colorless sepia-gray palette with only a faint warmth on the girl and her dog. Quiet, lonely, gentle. The edges of the picture fade softly into dark. No text. {STYLE}
+```
+
+- ChatGPT 备注：
+  - ART-034：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B 并追加尺寸、留白和哑光约束。v1 床下空间不清；v2 定向编辑抬高床架并缩短被角，床底开放区域清晰，建议用v2。单枕、薄床垫、拼布被和整床完整；床柱略装饰化，底部暗影较淡，不能从图准确判断40cm净高。两版均1254x1254。
+- Claude 审核：
+
+### [ART-051] 旁白插画 · 开场 2
+- 状态：待做
+- 画风：选定画风
+- 对应旁白：“站在门口往外望，她看到的只有一望无际的灰色草原，四面八方都是。”
+- 输出文件：concept/ART-051_narr_intro2_v1.png
+- 尺寸：1536x1024
+- 提示词：
+
+```text
+A storybook page illustration seen from inside the farmhouse: {DOROTHY} stands in the open doorway with her back to us, looking out at the endless flat gray prairie that reaches the horizon on every side; no trees, nothing at all out there. Soft daylight frames her silhouette. Faded, almost colorless sepia-gray palette with only a faint warmth on the girl. The edges of the picture fade softly into dark. No text. {STYLE}
+```
+
+- ChatGPT 备注：
+  - ART-034：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B 并追加尺寸、留白和哑光约束。v1 床下空间不清；v2 定向编辑抬高床架并缩短被角，床底开放区域清晰，建议用v2。单枕、薄床垫、拼布被和整床完整；床柱略装饰化，底部暗影较淡，不能从图准确判断40cm净高。两版均1254x1254。
+- Claude 审核：
+
+### [ART-052] 旁白插画 · 开场 3
+- 状态：待做
+- 画风：选定画风
+- 对应旁白：“让多萝西笑起来、没有像周围一切那样变灰的，是托托。”
+- 输出文件：concept/ART-052_narr_intro3_v1.png
+- 尺寸：1536x1024
+- 提示词：
+
+```text
+A storybook page illustration, close and tender: {DOROTHY} kneels on the gray prairie laughing as {TOTO} jumps up to lick her face. The whole world around them is faded gray, but a soft warm glow of real color surrounds just the two of them, as if their joy is the only color in Kansas. The edges of the picture fade softly into dark. No text. {STYLE}
+```
+
+- ChatGPT 备注：
+  - ART-034：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B 并追加尺寸、留白和哑光约束。v1 床下空间不清；v2 定向编辑抬高床架并缩短被角，床底开放区域清晰，建议用v2。单枕、薄床垫、拼布被和整床完整；床柱略装饰化，底部暗影较淡，不能从图准确判断40cm净高。两版均1254x1254。
+- Claude 审核：
+
+### [ART-053] 旁白插画 · 屋子升空
+- 状态：待做
+- 画风：选定画风
+- 对应旁白：“屋子转了两三圈，慢慢地升上了天空。多萝西觉得自己好像坐在一只气球里。”
+- 输出文件：concept/ART-053_narr_flight_v1.png
+- 尺寸：1536x1024
+- 提示词：
+
+```text
+A storybook page illustration: the small one-room farmhouse whirling slowly upward at the calm center of a gigantic gray cyclone, like a balloon rising, walls of swirling dust all around, one small lit window. Wonder more than terror. Gray storm palette with a single warm glow in the window. The edges of the picture fade softly into dark. No text. {STYLE}
+```
+
+- ChatGPT 备注：
+  - ART-034：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B 并追加尺寸、留白和哑光约束。v1 床下空间不清；v2 定向编辑抬高床架并缩短被角，床底开放区域清晰，建议用v2。单枕、薄床垫、拼布被和整床完整；床柱略装饰化，底部暗影较淡，不能从图准确判断40cm净高。两版均1254x1254。
+- Claude 审核：
+
+### [ART-054] 旁白插画 · 结尾 1
+- 状态：待做
+- 画风：选定画风
+- 对应旁白：“风还在呼啸，可屋子只是轻轻地摇晃，就像摇篮里的婴儿被轻轻摇着。”
+- 输出文件：concept/ART-054_narr_end1_v1.png
+- 尺寸：1536x1024
+- 提示词：
+
+```text
+A storybook page illustration inside the floating farmhouse: dim gray storm light at the small window, the room gently tilted as if rocking like a cradle, a chair floating slightly above the floor, {DOROTHY} lying down on her small bed hugging {TOTO}. Calm, safe, dreamy. Muted gray palette with soft warmth on the girl and the dog. The edges of the picture fade softly into dark. No text. {STYLE}
+```
+
+- ChatGPT 备注：
+  - ART-034：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B 并追加尺寸、留白和哑光约束。v1 床下空间不清；v2 定向编辑抬高床架并缩短被角，床底开放区域清晰，建议用v2。单枕、薄床垫、拼布被和整床完整；床柱略装饰化，底部暗影较淡，不能从图准确判断40cm净高。两版均1254x1254。
+- Claude 审核：
+
+### [ART-055] 旁白插画 · 结尾 2
+- 状态：待做
+- 画风：选定画风
+- 对应旁白：“托托趴在她身边。不一会儿，多萝西就闭上眼睛，沉沉地睡着了。”
+- 输出文件：concept/ART-055_narr_end2_v1.png
+- 尺寸：1536x1024
+- 提示词：
+
+```text
+A storybook page illustration, close-up: {DOROTHY} fast asleep on her small bed with a patchwork quilt, {TOTO} curled up beside her with his eyes closed, the storm only a soft gray blur through the window. Peaceful and tender. Muted palette with soft warmth on the girl and the dog. The edges of the picture fade softly into dark. No text. {STYLE}
+```
+
+- ChatGPT 备注：
+  - ART-034：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B 并追加尺寸、留白和哑光约束。v1 床下空间不清；v2 定向编辑抬高床架并缩短被角，床底开放区域清晰，建议用v2。单枕、薄床垫、拼布被和整床完整；床柱略装饰化，底部暗影较淡，不能从图准确判断40cm净高。两版均1254x1254。
+- Claude 审核：
+
+## C. 界面美术
+
+### [ART-060] 旁白页纸张底图
+- 状态：待做
+- 画风：选定画风
+- 用途：全屏旁白页的背景
+- 输出文件：concept/ART-060_ui_narration_paper_v1.png
+- 尺寸：1536x1024
+- 提示词：
+
+```text
+A full-frame background for a storybook narration page in a video game: very dark warm charcoal paper with subtle fibers and a faint hand-made texture, a soft vignette toward the edges, slightly lighter in the center where text will sit. Completely empty: no text, no objects, no frame. {STYLE}
+```
+
+- ChatGPT 备注：
+  - ART-034：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B 并追加尺寸、留白和哑光约束。v1 床下空间不清；v2 定向编辑抬高床架并缩短被角，床底开放区域清晰，建议用v2。单枕、薄床垫、拼布被和整床完整；床柱略装饰化，底部暗影较淡，不能从图准确判断40cm净高。两版均1254x1254。
+- Claude 审核：
+
+### [ART-061] 标题装饰线
+- 状态：待做
+- 画风：选定画风
+- 用途：章节标题上下的装饰线（游戏里用白色或金色显示）
+- 输出文件：concept/ART-061_ui_ornament_v1.png
+- 尺寸：1536x1024
+- 提示词：
+
+```text
+A single elegant horizontal ornamental divider for a storybook title, thin hand-drawn line with a small central flourish inspired by 1900 book decorations, drawn in warm off-white on a pure black background, centered, generous empty space around it. No text. Simple and delicate.
+```
+
+- ChatGPT 备注：
+  - ART-034：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B 并追加尺寸、留白和哑光约束。v1 床下空间不清；v2 定向编辑抬高床架并缩短被角，床底开放区域清晰，建议用v2。单枕、薄床垫、拼布被和整床完整；床柱略装饰化，底部暗影较淡，不能从图准确判断40cm净高。两版均1254x1254。
+- Claude 审核：
+
+### [ART-062] 序章标题卡背景
+- 状态：待做
+- 画风：选定画风
+- 用途：“序章 · 灰色的家”标题卡和章节地图上第 0 站的插图（标题文字由游戏显示）
+- 输出文件：concept/ART-062_ui_prologue_card_v1.png
+- 尺寸：1536x1024
+- 提示词：
+
+```text
+A calm wide panorama of the flat gray Kansas prairie at dusk with the tiny one-room farmhouse small on the horizon and an enormous empty sky taking up the upper two thirds of the picture, leaving clear space for a title. Faded sepia-gray palette with one tiny warm light in the farmhouse window. No text. {STYLE}
+```
+
+- ChatGPT 备注：
+  - ART-034：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B 并追加尺寸、留白和哑光约束。v1 床下空间不清；v2 定向编辑抬高床架并缩短被角，床底开放区域清晰，建议用v2。单枕、薄床垫、拼布被和整床完整；床柱略装饰化，底部暗影较淡，不能从图准确判断40cm净高。两版均1254x1254。
+- Claude 审核：
+
+### [ART-063] F 键提示图标
+- 状态：待做
+- 画风：选定画风
+- 用途：屏幕上的互动提示（“F 捡起树枝”前面的按键图）
+- 输出文件：concept/ART-063_ui_key_f_v1.png
+- 尺寸：1024x1024
+- 提示词：
+
+```text
+A single keyboard key cap icon showing the letter F, soft rounded square, warm off-white with a gentle hand-painted storybook feel, subtle shadow inside the key only, centered on a plain flat background, large and clean, readable at small sizes.
+```
+
+- 备注：这是唯一允许图里出现字母的任务（只有一个字母 F）。
+- ChatGPT 备注：
+  - ART-034：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B 并追加尺寸、留白和哑光约束。v1 床下空间不清；v2 定向编辑抬高床架并缩短被角，床底开放区域清晰，建议用v2。单枕、薄床垫、拼布被和整床完整；床柱略装饰化，底部暗影较淡，不能从图准确判断40cm净高。两版均1254x1254。
+- Claude 审核：
+
+## D. 文字校对
+
+### [TXT-001] 序章中英文本校对
+- 状态：待做
+- 输入：`text/ch0_strings.md`（Claude 从游戏里导出的序章全部文字）
+- 输出文件：text/TXT-001_ch0_review_v1.md
+- 要做的事：逐条检查，写成一张表：`键 | 现在的中文 | 建议的中文 | 现在的英文 | 建议的英文 | 理由`。没有问题的条目写“保持”。
+- 标准：
+  - 标着“原著”的英文是 Baum 原文，**除非有错不要改**。
+  - 中文要温柔、简洁、像绘本，适合 9 岁的孩子读，不要书面腔。
+  - 中英意思要一致；`{0}` 这种占位符必须保留。
+  - 提示词（UI）要短，按键永远是 F。
+- ChatGPT 备注：
+  - ART-034：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B 并追加尺寸、留白和哑光约束。v1 床下空间不清；v2 定向编辑抬高床架并缩短被角，床底开放区域清晰，建议用v2。单枕、薄床垫、拼布被和整床完整；床柱略装饰化，底部暗影较淡，不能从图准确判断40cm净高。两版均1254x1254。
+- Claude 审核：
+
+## E. 音频清单
+
+### [AUD-001] 序章音乐和音效清单
+- 状态：待做
+- 输出文件：audio/AUD-001_ch0_audio_brief_v1.md
+- 要做的事：对照 `docs` 里的序章流程（见 `text/ch0_strings.md` 开头的流程摘要），列出序章需要的全部声音：
+  - **音乐**：每段的用途、时长、能不能循环、情绪、乐器，以及一段可以直接给 AI 音乐工具用的英文提示词。
+  - **音效**：名称、什么时候触发、时长、是否循环、英文提示词（给 AI 音效工具用）。至少包括：分层的风声（微风 / 起风 / 龙卷风）、草地和木地板的脚步声、托托的叫声（开心 / 害怕）、树枝落地、活板门开关、屋子嘎吱响、屋子落地的闷响、风铃般的“颜色透出来”提示音。
+  - 不要用《Over the Rainbow》和任何 1939 年电影的音乐，它们不在序章里。
+- ChatGPT 备注：
+  - ART-034：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B 并追加尺寸、留白和哑光约束。v1 床下空间不清；v2 定向编辑抬高床架并缩短被角，床底开放区域清晰，建议用v2。单枕、薄床垫、拼布被和整床完整；床柱略装饰化，底部暗影较淡，不能从图准确判断40cm净高。两版均1254x1254。
 - Claude 审核：

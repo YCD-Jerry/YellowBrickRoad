@@ -30,6 +30,9 @@ namespace YBR.Gameplay
 
         public float Intensity => m_Intensity;
 
+        /// <summary>Scales fog density, so a cutscene can see through the storm it is showing.</summary>
+        public float FogMultiplier { get; set; } = 1f;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => GlobalIntensity = 0f;
 
@@ -69,7 +72,7 @@ namespace YBR.Gameplay
             float i = m_Intensity;
             GlobalIntensity = i;
 
-            RenderSettings.fogDensity = Mathf.Lerp(m_CalmFogDensity, m_StormFogDensity, i * i);
+            RenderSettings.fogDensity = Mathf.Lerp(m_CalmFogDensity, m_StormFogDensity, i * i) * FogMultiplier;
             var fogColor = Color.Lerp(m_CalmFogColor, m_StormFogColor, i);
             RenderSettings.fogColor = fogColor;
             if (m_Camera != null)

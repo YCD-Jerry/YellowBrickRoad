@@ -43,6 +43,17 @@ namespace YBR.EditorTools
             public Renderer DorothyBed;
             public Transform BedFocus;
             public List<Transform> Loose;
+            public List<Renderer> Roof;
+            public List<Renderer> Walls;
+        }
+
+        /// <summary>Layer the camera deoccluder ignores, so cut-away walls never push the camera in.</summary>
+        const int k_CutawayLayer = 1;
+
+        static void AddCutaway(List<Renderer> list, GameObject go)
+        {
+            go.layer = k_CutawayLayer;
+            list.Add(go.GetComponent<Renderer>());
         }
 
         [MenuItem("YBR/Build/Prologue (Ch0) Graybox")]
@@ -71,9 +82,9 @@ namespace YBR.EditorTools
             var shed = Box("Shed", kansas.transform, new Vector3(14f, 1.5f, 7f), new Vector3(5f, 3f, 4f), "Barn");
             Box("ShedRoof", shed.transform.parent, new Vector3(14f, 3.2f, 7f), new Vector3(5.4f, 0.4f, 4.4f), "Roof");
             var henryRunTarget = Marker("HenryRunTarget", kansas.transform, new Vector3(12.5f, 0.75f, 4.6f));
-            var henry = Figure("Henry", kansas.transform, new Vector3(2.5f, 0.62f, -3.55f), 180f, "Henry", 0.62f);
-            var em = Figure("Em", kansas.transform, new Vector3(2.6f, k_FloorTop + 0.8f, 0.4f), 90f, "Em", 0.8f);
-            Box("Washbasin", house.Root, new Vector3(3.1f, k_FloorTop + 0.45f, 0.4f), new Vector3(0.5f, 0.9f, 1f), "Stove");
+            // Henry sits on the doorstep watching the sky; Em washes dishes at the washstand, back to the room.
+            var henry = Figure("Henry", kansas.transform, new Vector3(0.4f, 0.62f, -3.6f), 180f, "Henry", 0.62f);
+            var em = Figure("Em", kansas.transform, new Vector3(2.55f, k_FloorTop + 0.8f, 0.3f), 90f, "Em", 0.8f);
 
             var stick = BuildStick(kansas.transform, new Vector3(-4.5f, 0.2f, -4.5f));
 
@@ -81,13 +92,13 @@ namespace YBR.EditorTools
             var flight = new GameObject("FlyingHouse");
             flight.transform.SetParent(environment.transform);
             var flyingHouse = BuildHouse(flight.transform, k_FlightOrigin, flying: true);
-            var flightPlayerSpawn = Marker("PlayerSpawn", flight.transform, k_FlightOrigin + new Vector3(1.6f, k_FloorTop, -2.1f), 0f);
-            var flightTotoSpawn = Marker("TotoSpawn", flight.transform, k_FlightOrigin + new Vector3(0.6f, k_FloorTop, -0.2f));
+            var flightPlayerSpawn = Marker("PlayerSpawn", flight.transform, k_FlightOrigin + new Vector3(-0.6f, k_FloorTop, -1.9f), 0f);
+            var flightTotoSpawn = Marker("TotoSpawn", flight.transform, k_FlightOrigin + new Vector3(0.9f, k_FloorTop, 1.0f));
             var runPoints = new[]
             {
-                Marker("TotoRun1", flight.transform, k_FlightOrigin + new Vector3(2.4f, k_FloorTop, 1.2f)),
-                Marker("TotoRun2", flight.transform, k_FlightOrigin + new Vector3(-0.2f, k_FloorTop, 2.2f)),
-                Marker("TotoRun3", flight.transform, k_FlightOrigin + new Vector3(-2.6f, k_FloorTop, -0.4f)),
+                Marker("TotoRun1", flight.transform, k_FlightOrigin + new Vector3(1.6f, k_FloorTop, 1.3f)),
+                Marker("TotoRun2", flight.transform, k_FlightOrigin + new Vector3(-0.7f, k_FloorTop, 1.5f)),
+                Marker("TotoRun3", flight.transform, k_FlightOrigin + new Vector3(-0.6f, k_FloorTop, -2.0f)),
             };
             foreach (var loose in flyingHouse.Loose)
                 loose.gameObject.AddComponent<Floaty>();
@@ -98,7 +109,7 @@ namespace YBR.EditorTools
             var flightBed = flyingHouse.BedFocus.gameObject.AddComponent<Interactable>();
             flightBed.Configure(Loc.Get(Loc.UI, "ui_prompt_lie"), InteractionKind.Press, 1.8f, flyingHouse.DorothyBed);
             flightBed.enabled = false;
-            Box("DoorShut", flyingHouse.Root, k_FlightOrigin + new Vector3(1.6f, 1.25f, -3f), new Vector3(1.4f, 2.2f, 0.12f), "Wood");
+            Box("DoorShut", flyingHouse.Root, k_FlightOrigin + new Vector3(0f, 1.25f, -3f), new Vector3(1.2f, 2.2f, 0.12f), "Wood");
 
             // ---- Characters ----
             var player = BuildDorothy(new Vector3(-6f, 0f, -6f), 45f, out var hand, out var glow, out var cameraTarget);
@@ -111,7 +122,9 @@ namespace YBR.EditorTools
             camera.nearClipPlane = 0.1f;
             camera.farClipPlane = 400f;
             mainCamera.AddComponent<AudioListener>();
-            mainCamera.AddComponent<CinemachineBrain>();
+            var brain = mainCamera.AddComponent<CinemachineBrain>();
+            // Story cameras cut; nothing in the prologue blends between cameras.
+            brain.DefaultBlend = new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.Cut, 0f);
             var cameraFx = mainCamera.AddComponent<CameraFx>();
             camera.GetUniversalAdditionalCameraData().renderPostProcessing = true;
             mainCamera.transform.position = player.transform.position + new Vector3(-3f, 2.5f, -3f);
@@ -134,8 +147,9 @@ namespace YBR.EditorTools
             var look = playerCamGo.AddComponent<CameraLookDriver>();
             Set(look, "m_Orbital", orbital);
 
-            foreach (var root in new[] { house.Root, flyingHouse.Root })
+            foreach (var parts in new[] { house, flyingHouse })
             {
+                var root = parts.Root;
                 var zone = new GameObject("CameraZone") { layer = k_IgnoreRaycastLayer };
                 zone.transform.SetParent(root, false);
                 zone.transform.position = root.position + new Vector3(0f, 1.3f, 0f);
@@ -144,6 +158,10 @@ namespace YBR.EditorTools
                 trigger.size = new Vector3(6.8f, 2.6f, 5.8f);
                 var radiusZone = zone.AddComponent<CameraRadiusZone>();
                 Set(radiusZone, "m_Driver", look);
+                SetFloat(radiusZone, "m_Radius", 3.4f);
+                var cutaway = zone.AddComponent<RoomCutaway>();
+                SetArray(cutaway, "m_Roof", parts.Roof.ToArray());
+                SetArray(cutaway, "m_Walls", parts.Walls.ToArray());
             }
 
             // ---- Post: real colors, pulled to gray ----
@@ -172,6 +190,27 @@ namespace YBR.EditorTools
 
             var hud = BuildHud(player.GetComponent<PlayerInteractor>());
 
+            // ---- Tornado lift-off cutscene ----
+            var lookTarget = Marker("CutsceneLookTarget", house.Root, new Vector3(0f, 2f, 0f));
+            var tornadoCamGo = new GameObject("TornadoCamera");
+            tornadoCamGo.transform.position = new Vector3(-11f, 1.5f, -10f);
+            var tornadoCam = tornadoCamGo.AddComponent<CinemachineCamera>();
+            tornadoCam.LookAt = lookTarget;
+            var lens = tornadoCam.Lens;
+            lens.FieldOfView = 52f;
+            tornadoCam.Lens = lens;
+            tornadoCamGo.AddComponent<CinemachineRotationComposer>();
+            tornadoCamGo.SetActive(false);
+
+            var funnel = BuildFunnel(kansas.transform);
+            var tornado = systems.AddComponent<TornadoCutscene>();
+            Set(tornado, "m_House", house.Root);
+            Set(tornado, "m_Camera", tornadoCamGo);
+            Set(tornado, "m_Funnel", funnel);
+            Set(tornado, "m_CameraFx", cameraFx);
+            Set(tornado, "m_Wind", wind);
+            SetArray(tornado, "m_HideDuring", new Object[] { player, toto.gameObject });
+
             var director = systems.AddComponent<Ch0Director>();
             Set(director, "m_Hud", hud);
             Set(director, "m_Cursor", cursor);
@@ -198,6 +237,7 @@ namespace YBR.EditorTools
             Set(director, "m_TrapdoorHole", house.TrapdoorHole);
             Set(director, "m_TrapdoorLid", house.TrapdoorLid);
             Set(director, "m_UnderBedSpot", house.UnderBedSpot);
+            Set(director, "m_Tornado", tornado);
             Set(director, "m_FlightRoot", flight);
             Set(director, "m_FlightPlayerSpawn", flightPlayerSpawn);
             Set(director, "m_FlightTotoSpawn", flightTotoSpawn);
@@ -291,7 +331,7 @@ namespace YBR.EditorTools
 
         static HouseParts BuildHouse(Transform parent, Vector3 origin, bool flying)
         {
-            var parts = new HouseParts { Loose = new List<Transform>() };
+            var parts = new HouseParts { Loose = new List<Transform>(), Roof = new List<Renderer>(), Walls = new List<Renderer>() };
             var root = new GameObject(flying ? "HouseInTheAir" : "House").transform;
             root.SetParent(parent);
             root.position = origin;
@@ -299,8 +339,11 @@ namespace YBR.EditorTools
 
             Vector3 P(float x, float y, float z) => origin + new Vector3(x, y, z);
 
-            // Floor in four pieces around the trap door hole at (-1.2, -1.6).
-            const float hx = -1.2f, hz = -1.6f, half = 0.5f;
+            // Layout follows the approved interior plan (SourceArt ART-022 v2, STYLE_GUIDE "小屋结构"):
+            // door centered on the front long wall (z = -3), a window in each gable wall (x = ±3.5),
+            // the trap door in the middle of the floor, and the two beds in opposite corners.
+            // Floor in four pieces around the trap door hole.
+            const float hx = 0.3f, hz = 0f, half = 0.5f;
             Box("Floor_L", root, P((-3.4f + hx - half) / 2f, k_FloorTop / 2f, 0f), new Vector3(hx - half + 3.4f, k_FloorTop, 5.8f), "Floor");
             Box("Floor_R", root, P((hx + half + 3.4f) / 2f, k_FloorTop / 2f, 0f), new Vector3(3.4f - hx - half, k_FloorTop, 5.8f), "Floor");
             Box("Floor_F", root, P(hx, k_FloorTop / 2f, (-2.9f + hz - half) / 2f), new Vector3(1f, k_FloorTop, hz - half + 2.9f), "Floor");
@@ -325,45 +368,59 @@ namespace YBR.EditorTools
             parts.TrapdoorLid = hinge;
             parts.LidRenderer = lid.GetComponent<Renderer>();
 
-            // Walls with a door gap in the front wall at x = 1.6.
+            // Walls with a door gap centered in the front wall.
             const float wallHeight = 2.6f;
-            Box("Wall_Back", root, P(0f, wallHeight / 2f, 3f), new Vector3(7.2f, wallHeight, 0.2f), "House");
-            Box("Wall_Left", root, P(-3.5f, wallHeight / 2f, 0f), new Vector3(0.2f, wallHeight, 6f), "House");
-            Box("Wall_Right", root, P(3.5f, wallHeight / 2f, 0f), new Vector3(0.2f, wallHeight, 6f), "House");
-            Box("Wall_Front_L", root, P(-1.3f, wallHeight / 2f, -3f), new Vector3(4.4f, wallHeight, 0.2f), "House");
-            Box("Wall_Front_R", root, P(2.9f, wallHeight / 2f, -3f), new Vector3(1.2f, wallHeight, 0.2f), "House");
-            Box("Lintel", root, P(1.6f, 2.5f, -3f), new Vector3(1.4f, 0.2f, 0.2f), "House");
-            Box("Window_L", root, P(-3.41f, 1.5f, 0.5f), new Vector3(0.02f, 0.8f, 1f), "Window", collider: false);
-            Box("Window_B", root, P(1.2f, 1.5f, 2.91f), new Vector3(1f, 0.8f, 0.02f), "Window", collider: false);
-            var roofL = Box("Roof_L", root, P(-1.85f, 3.25f, 0f), new Vector3(4.3f, 0.15f, 6.6f), "Roof");
-            roofL.transform.rotation = Quaternion.Euler(0f, 0f, 28f);
-            var roofR = Box("Roof_R", root, P(1.85f, 3.25f, 0f), new Vector3(4.3f, 0.15f, 6.6f), "Roof");
-            roofR.transform.rotation = Quaternion.Euler(0f, 0f, -28f);
+            AddCutaway(parts.Walls, Box("Wall_Back", root, P(0f, wallHeight / 2f, 3f), new Vector3(7.2f, wallHeight, 0.2f), "House"));
+            AddCutaway(parts.Walls, Box("Wall_Left", root, P(-3.5f, wallHeight / 2f, 0f), new Vector3(0.2f, wallHeight, 6f), "House"));
+            AddCutaway(parts.Walls, Box("Wall_Right", root, P(3.5f, wallHeight / 2f, 0f), new Vector3(0.2f, wallHeight, 6f), "House"));
+            AddCutaway(parts.Walls, Box("Wall_Front_L", root, P(-2.1f, wallHeight / 2f, -3f), new Vector3(3f, wallHeight, 0.2f), "House"));
+            AddCutaway(parts.Walls, Box("Wall_Front_R", root, P(2.1f, wallHeight / 2f, -3f), new Vector3(3f, wallHeight, 0.2f), "House"));
+            AddCutaway(parts.Walls, Box("Lintel", root, P(0f, 2.5f, -3f), new Vector3(1.2f, 0.2f, 0.2f), "House"));
+            AddCutaway(parts.Walls, Box("Window_L", root, P(-3.41f, 1.5f, 0.3f), new Vector3(0.02f, 0.8f, 1f), "Window", collider: false));
+            AddCutaway(parts.Walls, Box("Window_R", root, P(3.41f, 1.5f, 0.3f), new Vector3(0.02f, 0.8f, 1f), "Window", collider: false));
+
+            // Ridge runs parallel to the door wall, so the gables are the left and right walls.
+            var roofFront = Box("Roof_Front", root, P(0f, 3.25f, -1.6f), new Vector3(7.6f, 0.15f, 3.7f), "Roof");
+            roofFront.transform.rotation = Quaternion.Euler(-28f, 0f, 0f);
+            AddCutaway(parts.Roof, roofFront);
+            var roofBack = Box("Roof_Back", root, P(0f, 3.25f, 1.6f), new Vector3(7.6f, 0.15f, 3.7f), "Roof");
+            roofBack.transform.rotation = Quaternion.Euler(28f, 0f, 0f);
+            AddCutaway(parts.Roof, roofBack);
             if (!flying)
-                Box("Doorstep", root, P(1.6f, 0.06f, -3.45f), new Vector3(1.6f, 0.12f, 0.6f), "Wood");
+                Box("Doorstep", root, P(0f, 0.06f, -3.45f), new Vector3(1.4f, 0.12f, 0.6f), "Wood");
 
-            // Furniture from the book: a stove, a table, chairs, two beds.
-            Box("Stove", root, P(2.8f, k_FloorTop + 0.5f, -2.2f), new Vector3(0.9f, 1f, 0.8f), "Stove");
-            Box("Table", root, P(0.9f, k_FloorTop + 0.38f, 0.6f), new Vector3(1.4f, 0.08f, 0.9f), "Table");
-            Box("TableLegs", root, P(0.9f, k_FloorTop + 0.17f, 0.6f), new Vector3(1.2f, 0.34f, 0.7f), "Table");
-            var chairA = Box("Chair_A", root, P(0.9f, k_FloorTop + 0.25f, -0.2f), new Vector3(0.45f, 0.5f, 0.45f), "Wood", collider: !flying);
-            var chairB = Box("Chair_B", root, P(1.9f, k_FloorTop + 0.25f, 0.6f), new Vector3(0.45f, 0.5f, 0.45f), "Wood", collider: !flying);
-            var bucket = Box("Bucket", root, P(-2.9f, k_FloorTop + 0.2f, -2.4f), new Vector3(0.35f, 0.4f, 0.35f), "Stove", collider: !flying);
-            if (flying)
+            // Furniture from the book: a rusty stove, a cupboard for the dishes, a table, chairs, two beds.
+            Box("Stove", root, P(2.75f, k_FloorTop + 0.5f, 2.35f), new Vector3(0.9f, 1f, 0.8f), "Stove");
+            Box("Stovepipe", root, P(2.9f, k_FloorTop + 1.8f, 2.55f), new Vector3(0.18f, 1.6f, 0.18f), "Stove", collider: false);
+            Box("Cupboard", root, P(0.3f, k_FloorTop + 0.9f, 2.7f), new Vector3(1.4f, 1.8f, 0.45f), "Wood");
+            Box("Washstand", root, P(3.05f, k_FloorTop + 0.45f, 0.3f), new Vector3(0.5f, 0.9f, 0.9f), "Wood");
+            Box("Table", root, P(-1.8f, k_FloorTop + 0.38f, -0.3f), new Vector3(1f, 0.08f, 1.4f), "Table");
+            Box("TableLegs", root, P(-1.8f, k_FloorTop + 0.17f, -0.3f), new Vector3(0.85f, 0.34f, 1.25f), "Table");
+
+            var chairPositions = new[] { new Vector3(-1.8f, 0f, 0.75f), new Vector3(-1.8f, 0f, -1.35f), new Vector3(-2.6f, 0f, -0.3f), new Vector3(-1f, 0f, -0.3f) };
+            for (int i = 0; i < chairPositions.Length; i++)
             {
-                parts.Loose.Add(chairA.transform);
-                parts.Loose.Add(chairB.transform);
-                parts.Loose.Add(bucket.transform);
+                var c = chairPositions[i];
+                var chair = Box("Chair_" + i, root, P(c.x, k_FloorTop + 0.25f, c.z), new Vector3(0.45f, 0.5f, 0.45f), "Wood", collider: !flying);
+                if (flying)
+                    parts.Loose.Add(chair.transform);
             }
+            var bucket = Box("Bucket", root, P(1.6f, k_FloorTop + 0.2f, 2.5f), new Vector3(0.35f, 0.4f, 0.35f), "Stove", collider: !flying);
+            if (flying)
+                parts.Loose.Add(bucket.transform);
 
-            // Dorothy's bed, raised so Toto can hide beside and under it.
-            var bed = Box("Bed_Dorothy", root, P(-2.5f, k_FloorTop + 0.55f, 1.9f), new Vector3(1f, 0.25f, 1.9f), "Bed");
-            Box("BedLegs_Dorothy", root, P(-2.5f, k_FloorTop + 0.22f, 1.9f), new Vector3(0.9f, 0.44f, 1.8f), "Wood", collider: false);
-            Box("BedBlock_Dorothy", root, P(-2.7f, k_FloorTop + 0.3f, 1.9f), new Vector3(0.6f, 0.6f, 1.8f), null, collider: true, visible: false);
-            Box("Bed_Em", root, P(2.6f, k_FloorTop + 0.55f, 1.9f), new Vector3(1.2f, 0.25f, 1.9f), "Bed");
+            // Henry and Em's bed in the back-left corner.
+            Box("Bed_Em", root, P(-2.35f, k_FloorTop + 0.55f, 2.2f), new Vector3(2f, 0.25f, 1.35f), "Bed");
+            Box("BedLegs_Em", root, P(-2.35f, k_FloorTop + 0.22f, 2.2f), new Vector3(1.9f, 0.44f, 1.25f), "Wood", collider: false);
+            Box("BedBlock_Em", root, P(-2.35f, k_FloorTop + 0.3f, 2.2f), new Vector3(1.8f, 0.6f, 1.2f), null, collider: true, visible: false);
+
+            // Dorothy's small bed along the right wall near the door, raised so Toto can hide beside and under it.
+            var bed = Box("Bed_Dorothy", root, P(2.9f, k_FloorTop + 0.55f, -1.95f), new Vector3(0.95f, 0.25f, 1.8f), "Bed");
+            Box("BedLegs_Dorothy", root, P(2.9f, k_FloorTop + 0.22f, -1.95f), new Vector3(0.85f, 0.44f, 1.7f), "Wood", collider: false);
+            Box("BedBlock_Dorothy", root, P(3.05f, k_FloorTop + 0.3f, -1.95f), new Vector3(0.55f, 0.6f, 1.7f), null, collider: true, visible: false);
             parts.DorothyBed = bed.GetComponent<Renderer>();
-            parts.UnderBedSpot = Marker("UnderBedSpot", root, P(-1.75f, k_FloorTop, 1.7f));
-            parts.BedFocus = Marker("BedFocus", root, P(-1.95f, k_FloorTop + 0.6f, 1.9f));
+            parts.UnderBedSpot = Marker("UnderBedSpot", root, P(2.15f, k_FloorTop, -1.7f));
+            parts.BedFocus = Marker("BedFocus", root, P(2.2f, k_FloorTop + 0.6f, -1.95f));
 
             var lamp = new GameObject("RoomLight").AddComponent<Light>();
             lamp.transform.SetParent(root);
@@ -522,6 +579,64 @@ namespace YBR.EditorTools
             material.SetColor("_BaseColor", new Color(0.75f, 0.72f, 0.66f));
             renderer.sharedMaterial = SaveMaterial("Dust", material);
             particles.Play();
+            return particles;
+        }
+
+        /// <summary>A swirling dust column around the house; the house sits where the two winds meet.</summary>
+        static ParticleSystem BuildFunnel(Transform parent)
+        {
+            var go = new GameObject("TornadoFunnel");
+            go.transform.SetParent(parent);
+            go.transform.SetPositionAndRotation(Vector3.zero, Quaternion.Euler(-90f, 0f, 0f));
+            var particles = go.AddComponent<ParticleSystem>();
+            particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+            var main = particles.main;
+            main.loop = true;
+            main.playOnAwake = false;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(5f, 7f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(4f, 7f);
+            main.startSize = new ParticleSystem.MinMaxCurve(2f, 5f);
+            main.startColor = new Color(0.32f, 0.31f, 0.3f, 0.22f);
+            main.maxParticles = 1500;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+
+            var emission = particles.emission;
+            emission.rateOverTime = 180f;
+
+            // Wide at the top, narrow at the ground, like a funnel. Emitting from the rim only keeps
+            // the middle clear, so the house stays visible inside it.
+            var shape = particles.shape;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.angle = 30f;
+            shape.radius = 10f;
+            shape.radiusThickness = 0f;
+
+            var velocity = particles.velocityOverLifetime;
+            velocity.enabled = true;
+            velocity.space = ParticleSystemSimulationSpace.Local;
+            velocity.orbitalZ = new ParticleSystem.MinMaxCurve(1.1f);
+            velocity.radial = new ParticleSystem.MinMaxCurve(-0.2f);
+
+            var size = particles.sizeOverLifetime;
+            size.enabled = true;
+            size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.6f, 1f, 1.6f));
+
+            var renderer = go.GetComponent<ParticleSystemRenderer>();
+            var material = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit"));
+            material.SetFloat("_Surface", 1f);
+            material.SetFloat("_Blend", 0f);
+            material.SetOverrideTag("RenderType", "Transparent");
+            material.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha);
+            material.SetInt("_DstBlend", (int)BlendMode.OneMinusSrcAlpha);
+            material.SetInt("_ZWrite", 0);
+            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            material.renderQueue = (int)RenderQueue.Transparent;
+            material.SetTexture("_BaseMap", AssetDatabase.GetBuiltinExtraResource<Texture2D>("Default-Particle.psd"));
+            material.SetColor("_BaseColor", Color.white);
+            renderer.sharedMaterial = SaveMaterial("TornadoDust", material);
+
+            go.SetActive(false);
             return particles;
         }
 
@@ -764,6 +879,13 @@ namespace YBR.EditorTools
                 return;
             }
             property.objectReferenceValue = value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        static void SetFloat(Object target, string field, float value)
+        {
+            var serialized = new SerializedObject(target);
+            serialized.FindProperty(field).floatValue = value;
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 

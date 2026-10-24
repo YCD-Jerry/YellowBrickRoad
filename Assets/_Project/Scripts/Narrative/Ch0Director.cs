@@ -50,6 +50,7 @@ namespace YBR.Narrative
         [SerializeField] Transform m_TrapdoorHole;
         [SerializeField] Transform m_TrapdoorLid;
         [SerializeField] Transform m_UnderBedSpot;
+        [SerializeField] TornadoCutscene m_Tornado;
 
         [Header("Flying house")]
         [SerializeField] GameObject m_FlightRoot;
@@ -64,7 +65,9 @@ namespace YBR.Narrative
         [Header("Tuning")]
         [SerializeField] int m_FetchRounds = 2;
         [SerializeField] float m_LidOpenAngle = 110f;
-        [SerializeField] float m_IndoorCameraRadius = 2.8f;
+        [SerializeField] float m_IndoorCameraRadius = 3.4f;
+        [Tooltip("\"Halfway across the room\": how close to the trap door the house lurches.")]
+        [SerializeField] float m_CellarTriggerRadius = 1.6f;
 
         AudioClip m_Chime;
         AudioClip m_Thump;
@@ -163,7 +166,7 @@ namespace YBR.Narrative
             // 0-6 Halfway to the cellar the house lurches.
             m_Wind.RampTo(0.8f, 6f);
             m_Hud.SetObjective(L("ch0_obj_cellar"));
-            yield return new WaitUntil(() => PlanarDistance(m_Player.transform.position, m_TrapdoorHole.position) < 2.4f);
+            yield return new WaitUntil(() => PlanarDistance(m_Player.transform.position, m_TrapdoorHole.position) < m_CellarTriggerRadius);
             SetPlayerControl(false);
             m_Hud.ClearObjective();
             m_Hud.HideTutorial();
@@ -171,10 +174,11 @@ namespace YBR.Narrative
             m_CameraFx.Shake(0.35f, 1.4f);
             m_Sfx.PlayOneShot(m_Thump, 0.6f);
             m_Hud.Say(Dorothy, L("ch0_dor_003"), 1.5f);
-            yield return new WaitForSeconds(0.9f);
-            yield return m_Hud.FadeTo(1f, 0.6f);
+            yield return new WaitForSeconds(1.2f);
+            yield return m_Hud.FadeTo(1f, 0.4f);
 
-            // 0-7 The house rises.
+            // 0-7 Seen from outside: the cyclone lifts the house.
+            yield return m_Tornado.Play(m_Hud);
             EnterFlyingHouse();
             yield return m_Hud.ShowNarration(null, L("ch0_flight_1"));
             yield return m_Hud.FadeTo(0f, 1.5f);
@@ -328,6 +332,9 @@ namespace YBR.Narrative
             m_KansasRoot.SetActive(false);
             m_FlightRoot.SetActive(true);
 
+            // The tornado cutscene hid them while the camera was outside.
+            m_Player.gameObject.SetActive(true);
+            m_Toto.gameObject.SetActive(true);
             m_Player.Teleport(m_FlightPlayerSpawn.position, m_FlightPlayerSpawn.rotation);
             m_Toto.Agent.enabled = true;
             m_Toto.Agent.Warp(m_FlightTotoSpawn.position);
