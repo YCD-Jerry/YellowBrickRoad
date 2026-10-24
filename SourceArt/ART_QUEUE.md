@@ -177,7 +177,7 @@ Animal turnaround sheet for a 3D game model. {TOTO}. Four full-body views side b
 - Claude 审核：通过。丝滑长毛和垂耳都对，不再像梗犬，很可爱。两点记下来留到 3D 阶段处理：毛色偏深棕，原著是黑色，在材质里调；长毛到了 3D 要简化成大块的毛发造型。Claude 已拆分成四张。
 
 ## [ART-013] 亨利叔叔四视图
-- 状态：需返工
+- 状态：通过
 - 画风：选定画风
 - 用途：亨利叔叔 3D 模型（游戏里只拍背影，正面可以简单）
 - 输出文件：concept/ART-013_henry_turnaround_v2.png
@@ -190,11 +190,11 @@ Animal turnaround sheet for a 3D game model. {TOTO}. Four full-body views side b
 Character turnaround sheet for a 3D game model. {HENRY}. Four full-body views side by side, evenly spaced, in this exact order from left to right: front, left side, back, right side. Neutral A-pose: arms angled down about 45 degrees away from the body, palms facing the thighs, legs slightly apart, feet flat. The figure fills at least 80 percent of the image height in every view. Identical height, scale, outfit, colors and details in every view. Orthographic views, even soft studio lighting, no cast shadows, plain light gray background, no text, no labels. {STYLE}
 ```
 
-- ChatGPT 备注：内置 image_gen（未提供具体模型版本）；替换 HENRY、STYLE B，增加尺寸、无文字、四等分和小人物大留白约束。四视角和 T-pose 齐全，正面最右手指仍越过等分线约 20 像素；未拆分，请 Claude 处理。人物在大画布中较小，面部精度有限。
-- Claude 审核：需返工（不是画得不好，是尺寸问题）。人物只占画面高度约 30%，拆出来每张只有 300 多像素高，Tripo 生成不出细节。原因是 T-pose 的臂展约等于身高，四个人一排时每个视角只有 384 像素宽，人物没法画大。改法：提示词已改成 A-pose（手臂向下约 45 度），人物要占画面高度 80% 以上，其余照旧。输出 v2。
+- ChatGPT 备注：v2：内置 image_gen（未提供具体模型版本）；按 Claude 新提示词改为 A-pose，以 v1 保持服装和脸型，明确人物占高超过 80%，取消小人物留白。实际人物约 860 像素高，帽子和靴子完整；手臂更接近下垂约 65 度，正背面手部跨等分线，未拆分，请按人物实际边界处理。旧 v1 保留。
+- Claude 审核：通过，用 v2。人物占画面 85% 左右，细节足够 Tripo 用；花白胡子、旧帽子、打补丁的背带裤都很对，严肃但不凶。Claude 已按人物边界拆分成 v2_front / _left / _back / _right。
 
 ## [ART-014] 艾姆婶婶四视图
-- 状态：需返工
+- 状态：通过
 - 画风：选定画风
 - 用途：艾姆婶婶 3D 模型（游戏里只拍背影）
 - 输出文件：concept/ART-014_em_turnaround_v2.png
@@ -207,15 +207,15 @@ Character turnaround sheet for a 3D game model. {HENRY}. Four full-body views si
 Character turnaround sheet for a 3D game model. {EM}. Four full-body views side by side, evenly spaced, in this exact order from left to right: front, left side, back, right side. Neutral A-pose: arms angled down about 45 degrees away from the body, palms facing the thighs, legs slightly apart, feet flat. The figure fills at least 80 percent of the image height in every view. Identical height, scale, outfit, colors and details in every view. Orthographic views, even soft studio lighting, no cast shadows, plain light gray background, no text, no labels. {STYLE}
 ```
 
-- ChatGPT 备注：内置 image_gen（未提供具体模型版本）；替换 EM、STYLE B，补充尺寸、无文字及小人物、大留白、严格四等分约束。已均分为 front/left/back/right 四张 384x1024；人物完整，发髻和服装一致，面部较小且神态偏温和，脚底轻微灰影，供审核。
-- Claude 审核：需返工，原因同 ART-013：人物太小。提示词已改成 A-pose，人物占画面高度 80% 以上。服装和发髻都很好，保持不变。背后围裙的系带打成蝴蝶结没问题（那是围裙，不是多萝西的发带）。输出 v2。
+- ChatGPT 备注：v2：内置 image_gen（未提供具体模型版本）；按 Claude 新提示词改为大尺寸 A-pose，以 v1 保持服装、发髻和脸型，明确 80% 以上画面高度。实际人物约 890 像素高，完整入画，衣服细节清楚；手臂下垂角度约 60 度，正背面手部跨等分线，未拆分，请按实际边界处理。背后围裙蝴蝶结保留，旧 v1 保留。
+- Claude 审核：通过，用 v2。人物大而完整，发髻、旧裙子、围裙都一致，神态疲惫又温柔，正是原著里的艾姆婶婶。Claude 已拆分成四张。
 
 ---
 
 # 阶段 2 · 场景
 
 ## [ART-020] 小屋外观四视图
-- 状态：需返工
+- 状态：通过
 - 画风：选定画风
 - 用途：小屋 3D 模型（Tripo 多视图，或在 Blender 里照图搭建）
 - 输出文件：concept/ART-020_house_turnaround_v2.png
@@ -227,11 +227,11 @@ Character turnaround sheet for a 3D game model. {EM}. Four full-body views side 
 Orthographic turnaround of a small one-room wooden Kansas farmhouse for 3D modeling: four views side by side, evenly spaced, from left to right: front (the long wall with the door), left side (gable), back (long wall, no openings), right side (gable). The single front door is centered on one long wall and the roof ridge runs parallel to that wall; the two short gable walls each have one small window; the back long wall has no openings. Footprint almost square, about 7 m wide and 6 m deep. A simple gabled roof, blistered and peeling paint faded to gray-brown, weathered boards, a low wooden doorstep. Plain light gray background, even soft lighting, no cast shadows, no ground, no text, no labels. {STYLE}
 ```
 
-- ChatGPT 备注：内置 image_gen（未提供具体模型版本）；替换 STYLE B，追加全局规则 6、尺寸、无文字及小建筑四等分约束，明确正面一门、左右各一窗、背面无开口。已拆分四张 384x1024；无门廊，门窗数量正确，屋顶檐口和木板细节偏写实，左右图对称性较高，供审核。
-- Claude 审核：需返工：门的位置和 ART-022 室内图不一致。这张把门放在山墙（三角形那一面），室内图和游戏里的灰盒都把门放在长墙上。已定稿为室内图的布局（见 STYLE_GUIDE「小屋结构（定稿）」）：门开在长墙正中，屋脊和这面墙平行；两扇窗分别在两面山墙上；占地接近正方形，约 7 米宽、6 米深。木板和油漆的质感很好，保持。输出 v2。
+- ChatGPT 备注：v2/v3：内置 image_gen（未提供具体模型版本）；按 Claude 新提示词移门到长墙正中、窗到两山墙，追加规则6。v2 参考旧版材质；v3 重新生成并强调 7:6 墙宽及四等分坐标。两版门窗位置已改对，但模型仍将侧墙画窄，四视图不是严格同尺度，且长墙越过等分线；未拆分，请 Claude 审核几何比例后处理。旧版均保留。
+- Claude 审核：通过，用 v3（作参考，不拿去 Tripo）。门在长墙正中、两面山墙各一扇窗，结构对了。山墙画得比 7×6 窄，四个视角也不是严格同一比例，所以小屋由 Claude 在 Blender 里按 STYLE_GUIDE 的尺寸直接建模，这张只作外观、木板和油漆质感的参考。
 
 ## [ART-021] 小屋 3/4 鸟瞰和俯视
-- 状态：需返工
+- 状态：通过
 - 画风：选定画风
 - 用途：屋顶、比例、门窗位置参考
 - 输出文件：concept/ART-021_house_aerial_v2.png
@@ -242,8 +242,8 @@ Orthographic turnaround of a small one-room wooden Kansas farmhouse for 3D model
 Design sheet of the same small one-room wooden Kansas farmhouse: on the left, a three-quarter aerial view showing the roof and two walls; on the right, a straight top-down view of the roof. Gabled roof, blistered faded paint, weathered boards, a low doorstep. The single front door is centered on one long wall and the roof ridge runs parallel to that wall; the two short gable walls each have one small window; the back long wall has no openings. Footprint almost square, about 7 m wide and 6 m deep. Plain light gray background, even soft lighting, no text, no labels. {STYLE}
 ```
 
-- ChatGPT 备注：内置 image_gen（未提供具体模型版本）；替换 STYLE B，追加全局规则 6、尺寸和无文字约束，以 ART-020 为建筑参考并明确门窗位置。鸟瞰和屋顶俯视齐全，无门廊；材质偏精细、柔和阴影仍在，屋顶瓦片排布非逐片一致，供审核。
-- Claude 审核：需返工，原因同 ART-020：按「小屋结构（定稿）」把门移到长墙正中、两扇窗放到两面山墙。输出 v2。
+- ChatGPT 备注：v2：内置 image_gen（未提供具体模型版本）；按 Claude 新提示词重新生成，追加规则6并明确门在长檐墙、窗在山墙、屋脊与门墙平行及近方形 7:6 占地。门窗和屋脊方向已修正；俯视轮廓接近方形，未精确反映 7:6，模型额外画了少量地面草土与柔影，供审核。
+- Claude 审核：通过，用 v2。门、门口台阶、山墙窗、屋脊方向都和定稿一致，屋顶瓦片的质感很好，作建模参考。
 
 ## [ART-022] 室内平面布局
 - 状态：通过
@@ -261,7 +261,7 @@ Top-down cutaway view of a one-room Kansas farmhouse interior with the roof remo
 - Claude 审核：通过，用 v2。布局就是原著写的：两张床在对角、碗柜、炉子、桌子和四把椅子、洗脸架、地板中央带铁环的活板门，没有多余装饰。定为小屋结构的标准，外观图要照它改。尺寸 1254x1254 不用缩放，作参考图用。
 
 ## [ART-023] 草原地面和枯草
-- 状态：待做
+- 状态：通过
 - 画风：选定画风
 - 用途：地面材质和草丛模型参考
 - 输出文件：concept/ART-023_prairie_materials_v1.png
@@ -272,11 +272,11 @@ Top-down cutaway view of a one-room Kansas farmhouse interior with the roof remo
 Material and asset reference sheet for a Kansas prairie in a 3D game, three separate panels side by side on a plain light gray background: (1) a square top-down patch of sun-baked plowed prairie earth, gray with fine cracks; (2) a single clump of sparse sun-scorched prairie grass with gray tips, isolated as one object; (3) a square top-down patch of a dry, trodden dirt path. Even lighting, no text, no labels. {STYLE}
 ```
 
-- ChatGPT 备注：
-- Claude 审核：
+- ChatGPT 备注：内置 image_gen（未提供具体模型版本）；原提示替换 STYLE B，追加规则6、尺寸和无文字约束。v1 土面过于碎石化；v2 编辑将两块材质改成平坦正方形俯视，去掉大石块和深沟，保留草丛。建议审核 v2；灰色土壤仍偏暖黄，草穗较像谷物，土路边草偏多。均为 1536x1024，旧版保留。
+- Claude 审核：通过，用 v2（作材质参考）。干裂的土地和土路可以直接参考来画地面贴图。草丛的穗子有点像麦子，到 3D 时用更短、更枯的草来做，这张主要参考颜色和形状。
 
 ## [ART-024] 牲口棚
-- 状态：待做
+- 状态：通过
 - 画风：选定画风
 - 用途：牲口棚 3D 模型（Tripo H3.1）
 - 输出文件：concept/ART-024_shed_v1.png
@@ -288,11 +288,11 @@ Material and asset reference sheet for a Kansas prairie in a 3D game, three sepa
 A single small weathered wooden livestock shed from a poor Kansas farm, with a low sloped roof, a wide plank door slightly open, faded peeling red-brown paint turned dusty gray, centered with generous margin, the whole building visible, three-quarter front view from slightly above, plain light gray background, even soft lighting, no cast shadow, no other objects, no text. Clean readable shapes suitable for 3D modeling. {STYLE}
 ```
 
-- ChatGPT 备注：
-- Claude 审核：
+- ChatGPT 备注：内置 image_gen（未提供具体模型版本）；替换 STYLE B，追加全局规则6、尺寸和无文字约束。v1 材质太写实；v2 编辑简化木纹为哑光手绘大色块，保留完整建筑、单坡屋顶和半开木门。建议审核 v2；门开幅较大，脚下仍有柔影，实际两版均返回 1254x1254（请求 1024x1024），已保留原图供审核。
+- Claude 审核：通过，用 v2。单坡屋顶、半开的木门、褪色的红漆都很好，造型简单清楚，适合送 Tripo H3.1。游戏里堪萨斯会去饱和，红色不会太抢。
 
 ## [ART-025] 龙卷风来了（关键画面）
-- 状态：待做
+- 状态：通过
 - 画风：选定画风
 - 用途：起风段落的气氛参考
 - 输出文件：concept/ART-025_cyclone_coming_v1.png
@@ -303,11 +303,11 @@ A single small weathered wooden livestock shed from a poor Kansas farm, with a l
 The Kansas prairie as a cyclone approaches. Two winds, from the north and from the south, meet at the small farmhouse: the grass ripples in waves running in opposite directions, dust lifts in long streaks, and a dark funnel is forming low on the horizon under a heavy gray sky. Uncle Henry, seen from behind, runs toward the small wooden shed; the house door stands open. Dramatic and ominous, but still a storybook. {STYLE}
 ```
 
-- ChatGPT 备注：
-- Claude 审核：
+- ChatGPT 备注：内置 image_gen（未提供具体模型版本）；替换 STYLE B、追加规则6及尺寸无文字约束；用 ART-021 v2、ART-013 v2、ART-024 v2 作为小屋/亨利/牲口棚设计参考。小屋门在长墙且打开，亨利背面跑向棚，远处漏斗云，平直地平线无树山风车。不足：前景草太密偏金黄，两个相反方向气流不够清楚，牲口棚右缘出画。
+- Claude 审核：通过（气氛参考）。漏斗云、风吹起的草和尘土、亨利跑向牲口棚，紧张感很到位；小屋和牲口棚都和定稿一致。两股相反方向的风不够明显，做特效时再体现。
 
 ## [ART-026] 屋子被卷上天（过场关键画面）
-- 状态：待做
+- 状态：通过
 - 画风：选定画风
 - 用途：龙卷风过场的镜头参考
 - 输出文件：concept/ART-026_house_rising_v1.png
@@ -318,8 +318,8 @@ The Kansas prairie as a cyclone approaches. Two winds, from the north and from t
 The small one-room farmhouse lifted into the air at the calm center of a gigantic cyclone, rising slowly as it turns, enormous walls of swirling dust and debris all around it, a tiny lit window in the house. The feeling of being carried up in a balloon: awe and wonder more than terror. Seen from below and to the side, cinematic wide shot. {STYLE}
 ```
 
-- ChatGPT 备注：
-- Claude 审核：
+- ChatGPT 备注：内置 image_gen（未提供具体模型版本）；替换 STYLE B、追加规则6及尺寸无文字约束，以 ART-021 v2 为小屋设计参考，补充完整悬空小屋、暖窗、平原无树和敬畏而非恐怖的气氛。小屋完整离地，门在长墙，山墙窗发光。画面偏金色且碎屑较多，窗光不算微弱，底部地平线略有曲度，供审核。
+- Claude 审核：通过（过场参考）。屋子悬在龙卷风的“风眼”里，四周是旋转的云和碎木，敬畏多过恐惧，正是原著“像坐在气球里”的感觉。游戏里这段仍是灰色世界，做的时候会去饱和，金色调只作为光的方向参考。
 
 ## [ART-027] 飞在空中的屋子 · 室内
 - 状态：待做
