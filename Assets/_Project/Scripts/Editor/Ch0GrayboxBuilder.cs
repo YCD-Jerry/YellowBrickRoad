@@ -70,6 +70,7 @@ namespace YBR.EditorTools
 
             var environment = new GameObject("Environment");
             var surface = environment.AddComponent<NavMeshSurface>();
+            surface.agentTypeID = NavAgents.Dog();   // Toto is the only agent; Humanoid is too wide for the door
             surface.collectObjects = CollectObjects.All;
             surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
             surface.layerMask = ~(1 << k_IgnoreRaycastLayer);
@@ -208,7 +209,9 @@ namespace YBR.EditorTools
             var lens = tornadoCam.Lens;
             lens.FieldOfView = 52f;
             tornadoCam.Lens = lens;
-            tornadoCamGo.AddComponent<CinemachineRotationComposer>();
+            // Little damping: the house is flung fast and must stay in frame as it shrinks away.
+            var composer = tornadoCamGo.AddComponent<CinemachineRotationComposer>();
+            composer.Damping = new Vector2(0.15f, 0.15f);
             tornadoCamGo.SetActive(false);
 
             var funnel = BuildFunnel(kansas.transform);
@@ -622,6 +625,7 @@ namespace YBR.EditorTools
             var root = new GameObject("Toto") { layer = k_IgnoreRaycastLayer };
             root.transform.position = position;
             var agent = root.AddComponent<NavMeshAgent>();
+            agent.agentTypeID = NavAgents.Dog();
             agent.radius = 0.2f;
             agent.height = 0.45f;
             agent.speed = 2.6f;

@@ -68,6 +68,8 @@ namespace YBR.Narrative
         [SerializeField] float m_IndoorCameraRadius = 3.4f;
         [Tooltip("\"Halfway across the room\": how close to the trap door the house lurches.")]
         [SerializeField] float m_CellarTriggerRadius = 1.6f;
+        [Tooltip("How far ahead of Toto's feet he sets the stick down: under his mouth, just past the forepaws.")]
+        [SerializeField] float m_StickDropForward = 0.45f;
 
         AudioClip m_Chime;
         AudioClip m_Thump;
@@ -233,6 +235,7 @@ namespace YBR.Narrative
                 yield return WaitForInteract(m_StickPickup);
                 m_StickPickup.enabled = false;
                 HoldStick(m_Hand);
+                m_Toto.Follow(m_Player.transform);
 
                 m_Hud.SetManualPrompt(UI("ui_prompt_throw"));
                 yield return null;
@@ -256,7 +259,12 @@ namespace YBR.Narrative
                 HoldStick(m_TotoMouth);
                 m_Toto.Follow(m_Player.transform);
                 yield return WaitUntilOrTimeout(() => Vector3.Distance(m_Toto.transform.position, m_Player.transform.position) < 2.4f, 15f);
-                DropStickAt(m_TotoMouth.position);
+                // Toto stops, then sets the stick down right in front of his forepaws and waits by it.
+                // Dropping while he still walked left it behind him once he came to a stop.
+                m_Toto.Stay();
+                yield return WaitUntilOrTimeout(() => m_Toto.Agent.velocity.sqrMagnitude < 0.01f, 0.6f);
+                var toto = m_Toto.transform;
+                DropStickAt(toto.position + toto.forward * m_StickDropForward + Vector3.up * 0.05f);
                 m_TotoBark.Bark();
 
                 fetched++;
@@ -265,6 +273,7 @@ namespace YBR.Narrative
                 m_Hud.Say(Dorothy, L(fetched == 1 ? "ch0_dor_laugh_1" : "ch0_dor_laugh_2"));
                 yield return new WaitForSeconds(1f);
             }
+            m_Toto.Follow(m_Player.transform);
         }
 
         void HoldStick(Transform holder)
