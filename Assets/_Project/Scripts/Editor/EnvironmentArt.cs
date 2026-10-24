@@ -15,6 +15,7 @@ namespace YBR.EditorTools
         public const string HousePath = Folder + "/SM_House.fbx";
         public const string FurniturePath = Folder + "/SM_Ch0_Furniture.fbx";
         const string k_MaterialDir = Folder + "/Materials";
+        const string k_TextureDir = Folder + "/Textures";
 
         /// <summary>Same base colors as the Blender build scripts; real color, the gray look comes from post.</summary>
         static readonly Dictionary<string, Color> k_Colors = new()
@@ -37,10 +38,22 @@ namespace YBR.EditorTools
             { "M_Linen", new Color(0.86f, 0.82f, 0.74f) },
         };
 
+        /// <summary>
+        /// Tileable textures from SourceArt (seams fixed by Claude), and how many metres one tile covers.
+        /// The models' UVs are 1 unit per metre. A textured material keeps a light tint of its base color.
+        /// </summary>
+        static readonly Dictionary<string, (string texture, float metres)> k_Textures = new()
+        {
+            { "M_WallPlanks", ("T_WallPlanks", 2f) },
+            { "M_Floor", ("T_Floor", 1.6f) },
+        };
+
         [MenuItem("YBR/Setup/4. Import Environment Models")]
         public static void Import()
         {
             ProjectSetup.EnsureFolder(k_MaterialDir);
+            foreach (var pair in k_Textures)
+                ConfigureTexture($"{k_TextureDir}/{pair.Value.texture}.png");
             var materials = new Dictionary<string, Material>();
             foreach (var pair in k_Colors)
                 materials[pair.Key] = GetOrCreateMaterial(pair.Key, pair.Value);
@@ -60,10 +73,34 @@ namespace YBR.EditorTools
                 material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
                 AssetDatabase.CreateAsset(material, path);
             }
-            material.SetColor("_BaseColor", color);
+            Texture2D texture = null;
+            float metres = 1f;
+            if (k_Textures.TryGetValue(name, out var entry))
+            {
+                texture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{k_TextureDir}/{entry.texture}.png");
+                metres = entry.metres;
+                if (texture == null)
+                    Debug.LogWarning($"[YBR] Missing texture {entry.texture} for {name}; using flat color.");
+            }
+            material.SetTexture("_BaseMap", texture);
+            material.SetTextureScale("_BaseMap", Vector2.one / metres);
+            material.SetColor("_BaseColor", texture != null ? Color.Lerp(color, Color.white, 0.75f) : color);
             material.SetFloat("_Smoothness", name == "M_Glass" || name == "M_Enamel" || name == "M_Tin" ? 0.55f : 0.12f);
             EditorUtility.SetDirty(material);
             return material;
+        }
+
+        static void ConfigureTexture(string path)
+        {
+            if (AssetImporter.GetAtPath(path) is not TextureImporter importer)
+                return;
+            importer.textureType = TextureImporterType.Default;
+            importer.sRGBTexture = true;
+            importer.wrapMode = TextureWrapMode.Repeat;
+            importer.mipmapEnabled = true;
+            importer.anisoLevel = 4;
+            importer.maxTextureSize = 1024;
+            importer.SaveAndReimport();
         }
 
         static void Configure(string path, Dictionary<string, Material> materials)

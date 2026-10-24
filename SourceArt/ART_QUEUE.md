@@ -360,12 +360,12 @@ A single [OBJECT], centered with generous margin, the whole object visible, thre
 | ART-034 | 通过 | concept/ART-034_child_bed_v1.png | small child's bed with a plain wooden frame raised on legs, a thin mattress, a patchwork quilt and one pillow, dark open space underneath |
 | ART-035 | 通过 | concept/ART-035_double_bed_v1.png | larger plain double bed with an iron headboard and a worn gray quilt |
 | ART-036 | 通过 | concept/ART-036_trapdoor_v1.png | square wooden trap door panel made of planks with two crossbars and an iron ring handle |
-| ART-037 | 已完成 | concept/ART-037_washbasin_v1.png | wooden washstand with an enamel dish tub and a tin pitcher |
-| ART-038 | 已完成 | concept/ART-038_bucket_v1.png | old wooden water bucket with iron bands and a rope handle |
-| ART-039 | 已完成 | concept/ART-039_oil_lamp_v1.png | tin kerosene oil lamp with a glass chimney |
-| ART-040 | 已完成 | concept/ART-040_stick_v1.png | short weathered wooden stick, slightly crooked, the kind a dog loves to fetch |
-| ART-041 | 已完成 | concept/ART-041_fence_v1.png | segment of weathered split-rail wooden fence with two posts |
-| ART-042 | 已完成 | concept/ART-042_water_pump_v1.png | old cast-iron hand water pump on a small wooden platform |
+| ART-037 | 通过 | concept/ART-037_washbasin_v1.png | wooden washstand with an enamel dish tub and a tin pitcher |
+| ART-038 | 通过 | concept/ART-038_bucket_v1.png | old wooden water bucket with iron bands and a rope handle |
+| ART-039 | 通过 | concept/ART-039_oil_lamp_v1.png | tin kerosene oil lamp with a glass chimney |
+| ART-040 | 通过 | concept/ART-040_stick_v1.png | short weathered wooden stick, slightly crooked, the kind a dog loves to fetch |
+| ART-041 | 通过 | concept/ART-041_fence_v1.png | segment of weathered split-rail wooden fence with two posts |
+| ART-042 | 通过 | concept/ART-042_water_pump_v1.png | old cast-iron hand water pump on a small wooden platform |
 
 道具的 ChatGPT 备注和 Claude 审核写在下面，格式：`ART-0xx：备注内容`。
 
@@ -384,6 +384,12 @@ A single [OBJECT], centered with generous margin, the whole object visible, thre
   - ART-031：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B，追加尺寸、无文字、至少10%留白和哑光简化材质约束。整件碗柜和少量锡盘锡杯完整可见，褪色灰蓝漆；顶部曲线和侧边造型略装饰化，底部有轻微柔影，实际1254x1254（请求1024x1024）。
   - ART-030：内置 image_gen（未提供模型版本）；按道具模板替换 OBJECT、STYLE B，仅补尺寸和无文字/完整入画约束。单件铸铁炉、烟管、烤箱门和四脚完整，造型清楚；烟管顶部留白偏少、锈色较重，实际1254x1254（请求1024x1024）。
 - Claude 审核：
+  - ART-037：通过。灰蓝旧漆和碗柜是一套，搪瓷盆加水壶很有生活感。车木腿建模时做成直腿，更朴素。
+  - ART-038：通过。木桶、两道铁箍、绳提手都清楚，比例对。
+  - ART-039：通过（作材质参考）。画成了带提手的马灯，不是桌上的油灯。不用返工：桌上的油灯按任务描述在 Blender 里建，这张参考锡和玻璃的质感；马灯以后可以当亨利叔叔提的灯。
+  - ART-040：通过。微弯的旧木棍正好，建模时把断口和树皮简化圆润。
+  - ART-041：通过。两根立柱、两根劈开的横木，就是原著平原上的篱笆。绿斑在游戏里会去饱和。
+  - ART-042：通过。铸铁手泵、出水口、木平台都清楚，造型可爱，适合建模。
   - ART-030：通过。生锈的铸铁炉子很有味道，烟囱、炉门、弯腿都清楚，造型简洁，适合建模。
   - ART-031：通过。褪色的蓝灰旧漆、锡盘锡杯，正是清贫农家的碗柜。
   - ART-032：通过。木板桌面和质感很好。只有一点：桌腿偏短，像矮茶几。建模时 Claude 会把高度拉到约 75 厘米，不用返工。
@@ -406,8 +412,8 @@ A single [OBJECT], centered with generous margin, the whole object visible, thre
 
 | 任务 | 状态 | 输出文件 | 内容 |
 |---|---|---|---|
-| ART-070 | 已完成 | concept/ART-070_tex_wall_planks_v1.png | horizontal weathered wooden wall planks with blistered, peeling paint faded to dusty gray-brown, a few nail heads |
-| ART-071 | 已完成 | concept/ART-071_tex_floorboards_v1.png | worn wooden floorboards seen straight from above, long planks, scuffs and dust, warm gray-brown |
+| ART-070 | 通过 | concept/ART-070_tex_wall_planks_v1.png | horizontal weathered wooden wall planks with blistered, peeling paint faded to dusty gray-brown, a few nail heads |
+| ART-071 | 通过 | concept/ART-071_tex_floorboards_v1.png | worn wooden floorboards seen straight from above, long planks, scuffs and dust, warm gray-brown |
 | ART-072 | 待做 | concept/ART-072_tex_roof_shingles_v1.png | old wooden roof shingles in overlapping rows, sun-bleached and gray, a few cracked or missing pieces |
 | ART-073 | 待做 | concept/ART-073_tex_prairie_earth_v1.png | sun-baked plowed Kansas prairie earth seen straight from above, gray with fine cracks and sparse dry grass stubble |
 
@@ -420,6 +426,10 @@ Seamless tileable texture, [CONTENT], viewed straight on with no perspective, fl
 - ChatGPT 贴图备注（2026-10-24）：
   - ART-070：内置 image_gen（未提供模型版本），按无缝模板替换 CONTENT 和 STYLE B，追加正视、无透视、无暗角、四边铺满、均匀光照约束。横向旧木板、剥落漆和钉头完整；实际1254x1254。尚未达到可确认的无缝标准：RGB边缘平均差（0～255）左右11.75、上下16.63，内部相邻像素基线X4.00/Y11.76；边缘明显较不连续，需Claude做拼接修复/平铺预览，勿直接当作无缝成品。状态已完成仅表示原图已生成待审核。
   - ART-071：同上工具与模板，磨旧长地板、灰褐色手绘质感，实际1254x1254；RGB边缘平均差左右5.44、上下16.91，内部基线X2.20/Y5.67，上下缝不连续，需Claude处理边缘后才能用于无缝平铺。状态已完成仅表示原图已生成待审核。
+- Claude 贴图审核（2026-10-24）：
+  - ART-070：通过。剥落的旧漆、钉头、木纹都很好，2×2 平铺看不出重复。接缝由 Claude 修好（缝两侧各 20 像素做了跨缝柔化，修后边缘差：左右 0.9、上下 1.9，低于图内相邻像素的差），缩到 1024，作为游戏贴图 `T_WallPlanks.png` 放进 Unity。原图保留不动。
+  - ART-071：通过。错缝的长地板，颜色和磨损都对。接缝同样由 Claude 修好（修后左右 0.5、上下 1.1），作为 `T_Floor.png` 放进 Unity。
+  - 以后的贴图（ART-072、073）照常画，接缝不用自己修，Claude 会统一处理；只要四边大致能接上就行。
 
 ## B. 旁白插画（序章 6 页旁白，每页一张）
 
