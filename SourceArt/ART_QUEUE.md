@@ -128,7 +128,7 @@ Dorothy, a 9-year-old girl in a faded dusty-rose calico dress and a worn cream a
 > 四视图会送进 Tripo 的“多视图生成 3D”（Smart Mesh P2.0），所以四个视角必须严格一致。
 
 ## [ART-010] 多萝西四视图
-- 状态：待做
+- 状态：已完成
 - 画风：选定画风
 - 用途：多萝西 3D 模型（Tripo Smart Mesh P2.0 多视图）
 - 输出文件：concept/ART-010_dorothy_turnaround_v1.png
@@ -141,11 +141,11 @@ Dorothy, a 9-year-old girl in a faded dusty-rose calico dress and a worn cream a
 Character turnaround sheet for a 3D game model. {DOROTHY}. Four full-body views side by side, evenly spaced, in this exact order from left to right: front, left side, back, right side. Neutral T-pose: arms held straight out to the sides at shoulder height, palms facing down, legs slightly apart, feet flat. Identical height, scale, proportions, outfit, colors and details in every view. Orthographic views, even soft studio lighting, no cast shadows, plain light gray background, no text, no labels. {STYLE}
 ```
 
-- ChatGPT 备注：
+- ChatGPT 备注：内置 image_gen（未提供具体模型版本）；按新版角色描述与 STYLE B 替换，增加尺寸、无文字和四等分留白约束。v1 手部裁切，v2 编辑缩小仍越界，v3 重生成角色完整但正面手指仍越过四等分线；未拆分，避免裁掉手指，请 Claude 处理。建议审核 v3，发带无环但背面围裙口袋一致性需核对，脚下仍有轻微阴影。
 - Claude 审核：
 
 ## [ART-011] 多萝西设定图（正面 3/4 和脸部）
-- 状态：待做
+- 状态：已完成
 - 画风：选定画风
 - 用途：贴图和表情参考，帮助 Tripo 之后修脸
 - 输出文件：concept/ART-011_dorothy_sheet_v1.png
@@ -156,11 +156,11 @@ Character turnaround sheet for a 3D game model. {DOROTHY}. Four full-body views 
 Character design sheet for {DOROTHY}. On the left, a large full-body three-quarter front view in a relaxed natural standing pose. On the right, two head close-ups (front view and side profile) showing her face, freckles and hair clearly, plus small detail views of her boots and the apron pocket. Plain light gray background, even soft lighting, no text, no labels. {STYLE}
 ```
 
-- ChatGPT 备注：
+- ChatGPT 备注：内置 image_gen（未提供具体模型版本）；替换新版 DOROTHY、STYLE B，增加尺寸和无文字约束，并以 ART-010 v3 为角色参考以保持一致。全身、正面脸、侧面脸、靴子、围裙口袋齐全；脚下仍有柔和阴影，材质细节略多，供审核。
 - Claude 审核：
 
 ## [ART-012] 托托四视图
-- 状态：待做
+- 状态：已完成
 - 画风：选定画风
 - 用途：托托 3D 模型（Tripo 多视图；之后用 Auto-Rig Pro 四足模板绑骨）
 - 输出文件：concept/ART-012_toto_turnaround_v1.png
@@ -173,11 +173,11 @@ Character design sheet for {DOROTHY}. On the left, a large full-body three-quart
 Animal turnaround sheet for a 3D game model. {TOTO}. Four full-body views side by side, evenly spaced, in this exact order from left to right: front, left side, back, right side. Standing naturally on all four legs, head facing forward, tail relaxed, all four legs clearly visible and separated. Identical size, proportions, fur and details in every view. Orthographic views, even soft studio lighting, no cast shadows, plain light gray background, no text, no labels. {STYLE}
 ```
 
-- ChatGPT 备注：
+- ChatGPT 备注：内置 image_gen（未提供具体模型版本）；替换新版 TOTO、STYLE B，补充尺寸、无文字、四等分留白和四足可见约束。丝滑长毛和垂耳改善，仍有口鼻毛束、侧面腿部遮挡，尾巴偏上卷而非放松；两侧视图略跨等分线，未拆分，供 Claude 处理。
 - Claude 审核：
 
 ## [ART-013] 亨利叔叔四视图
-- 状态：待做
+- 状态：已完成
 - 画风：选定画风
 - 用途：亨利叔叔 3D 模型（游戏里只拍背影，正面可以简单）
 - 输出文件：concept/ART-013_henry_turnaround_v1.png
@@ -190,11 +190,11 @@ Animal turnaround sheet for a 3D game model. {TOTO}. Four full-body views side b
 Character turnaround sheet for a 3D game model. {HENRY}. Four full-body views side by side, evenly spaced, in this exact order from left to right: front, left side, back, right side. Neutral T-pose: arms held straight out to the sides at shoulder height, palms facing down, legs slightly apart. Identical height, scale, outfit, colors and details in every view. Orthographic views, even soft studio lighting, no cast shadows, plain light gray background, no text, no labels. {STYLE}
 ```
 
-- ChatGPT 备注：
+- ChatGPT 备注：内置 image_gen（未提供具体模型版本）；替换 HENRY、STYLE B，增加尺寸、无文字、四等分和小人物大留白约束。四视角和 T-pose 齐全，正面最右手指仍越过等分线约 20 像素；未拆分，请 Claude 处理。人物在大画布中较小，面部精度有限。
 - Claude 审核：
 
 ## [ART-014] 艾姆婶婶四视图
-- 状态：待做
+- 状态：已完成
 - 画风：选定画风
 - 用途：艾姆婶婶 3D 模型（游戏里只拍背影）
 - 输出文件：concept/ART-014_em_turnaround_v1.png
@@ -207,7 +207,7 @@ Character turnaround sheet for a 3D game model. {HENRY}. Four full-body views si
 Character turnaround sheet for a 3D game model. {EM}. Four full-body views side by side, evenly spaced, in this exact order from left to right: front, left side, back, right side. Neutral T-pose: arms held straight out to the sides at shoulder height, palms facing down, legs slightly apart. Identical height, scale, outfit, colors and details in every view. Orthographic views, even soft studio lighting, no cast shadows, plain light gray background, no text, no labels. {STYLE}
 ```
 
-- ChatGPT 备注：
+- ChatGPT 备注：内置 image_gen（未提供具体模型版本）；替换 EM、STYLE B，补充尺寸、无文字及小人物、大留白、严格四等分约束。已均分为 front/left/back/right 四张 384x1024；人物完整，发髻和服装一致，面部较小且神态偏温和，脚底轻微灰影，供审核。
 - Claude 审核：
 
 ---
@@ -215,7 +215,7 @@ Character turnaround sheet for a 3D game model. {EM}. Four full-body views side 
 # 阶段 2 · 场景
 
 ## [ART-020] 小屋外观四视图
-- 状态：待做
+- 状态：已完成
 - 画风：选定画风
 - 用途：小屋 3D 模型（Tripo 多视图，或在 Blender 里照图搭建）
 - 输出文件：concept/ART-020_house_turnaround_v1.png
@@ -227,11 +227,11 @@ Character turnaround sheet for a 3D game model. {EM}. Four full-body views side 
 Orthographic turnaround of a small one-room wooden Kansas farmhouse for 3D modeling: four views side by side, evenly spaced, from left to right: front (with the single front door), left side, back, right side. A simple gabled roof, two small windows, blistered and peeling paint faded to gray-brown, weathered boards, a low wooden doorstep. Plain light gray background, even soft lighting, no cast shadows, no ground, no text, no labels. {STYLE}
 ```
 
-- ChatGPT 备注：
+- ChatGPT 备注：内置 image_gen（未提供具体模型版本）；替换 STYLE B，追加全局规则 6、尺寸、无文字及小建筑四等分约束，明确正面一门、左右各一窗、背面无开口。已拆分四张 384x1024；无门廊，门窗数量正确，屋顶檐口和木板细节偏写实，左右图对称性较高，供审核。
 - Claude 审核：
 
 ## [ART-021] 小屋 3/4 鸟瞰和俯视
-- 状态：待做
+- 状态：进行中
 - 画风：选定画风
 - 用途：屋顶、比例、门窗位置参考
 - 输出文件：concept/ART-021_house_aerial_v1.png

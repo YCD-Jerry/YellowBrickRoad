@@ -142,6 +142,7 @@ Claude 在 Blender 里整理、绑骨，再接 Mixamo 动作 → 导入 Unity
 | 2026-10-23 | 互动键永远是 F | 用户 |
 | 2026-10-23 | ChatGPT 协作方式：Codex 桌面版，工作目录是 `SourceArt/` | 用户 |
 | 2026-10-24 | 画风：STYLE B 柔和 3D 绘本风 | 用户 |
+| 2026-10-24 | 引入 skill `blender-image-to-3d`（MIT，已审查），Claude 用它检查和导出 Tripo 模型：与四视图对比、查面数和 UV、导出 FBX | 用户 |
 
 ---
 
