@@ -269,7 +269,7 @@ namespace YBR.Narrative
 
         void HoldStick(Transform holder)
         {
-            m_Stick.isKinematic = true;
+            SetStickPhysics(false);
             m_Stick.transform.SetParent(holder, false);
             m_Stick.transform.localPosition = Vector3.zero;
             m_Stick.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
@@ -280,7 +280,7 @@ namespace YBR.Narrative
             var view = Camera.main != null ? Camera.main.transform.forward : m_Player.transform.forward;
             var direction = Vector3.ProjectOnPlane(view, Vector3.up).normalized;
             m_Stick.transform.SetParent(null, true);
-            m_Stick.isKinematic = false;
+            SetStickPhysics(true);
             m_Stick.linearVelocity = direction * 7.5f + Vector3.up * 4.5f;
             m_Stick.angularVelocity = Random.insideUnitSphere * 8f;
         }
@@ -289,8 +289,21 @@ namespace YBR.Narrative
         {
             m_Stick.transform.SetParent(null, true);
             m_Stick.transform.position = position;
-            m_Stick.isKinematic = false;
+            SetStickPhysics(true);
             m_Stick.linearVelocity = Vector3.zero;
+        }
+
+        /// <summary>
+        /// While held, the stick must follow its holder's transform. An interpolated kinematic body keeps
+        /// redrawing its last physics pose and leaves the stick floating behind, so held means no physics.
+        /// </summary>
+        void SetStickPhysics(bool simulated)
+        {
+            m_Stick.isKinematic = !simulated;
+            m_Stick.detectCollisions = simulated;
+            m_Stick.interpolation = simulated ? RigidbodyInterpolation.Interpolate : RigidbodyInterpolation.None;
+            if (simulated)
+                Physics.SyncTransforms();
         }
 
         /// <summary>Dorothy laughs: a chime, warm light, and color leaking through the gray for a moment.</summary>

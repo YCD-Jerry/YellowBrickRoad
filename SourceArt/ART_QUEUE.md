@@ -323,7 +323,7 @@ The small one-room farmhouse lifted into the air at the calm center of a giganti
 - Claude 审核：通过（过场参考）。屋子悬在龙卷风的“风眼”里，四周是旋转的云和碎木，敬畏多过恐惧，正是原著“像坐在气球里”的感觉。游戏里这段仍是灰色世界，做的时候会去饱和，金色调只作为光的方向参考。
 
 ## [ART-027] 飞在空中的屋子 · 室内
-- 状态：已完成
+- 状态：通过
 - 画风：选定画风
 - 用途：序章后半段的气氛参考
 - 输出文件：concept/ART-027_flying_interior_v1.png
@@ -335,7 +335,7 @@ Inside the one-room farmhouse while it floats inside the cyclone: dim gray storm
 ```
 
 - ChatGPT 备注：内置 image_gen（未提供具体模型版本）；替换 STYLE B 并追加规则6，补充人物、室内布局参考说明。参考 ART-011、ART-012、ART-022 v2 保持一致。两床对角、炉子碗柜、两窗、中央打开活板门、飘浮椅桶齐全，角色动作清楚。实际1536x1024；托托近似跃起，洞口直接见云层、金色轮廓光偏暖，供气氛审核。
-- Claude 审核：
+- Claude 审核：通过。多萝西扑向托托、托托在活板门边叫、椅子和水壶飘起来、窗外是灰色风暴，完全是序章后半段要的气氛，作过场和旁白参考。活板门的位置和定稿（地板正中）不完全一样，这张是气氛图，不影响。
 
 ---
 
@@ -351,13 +351,13 @@ A single [OBJECT], centered with generous margin, the whole object visible, thre
 
 | 任务 | 状态 | 输出文件 | [OBJECT] |
 |---|---|---|---|
-| ART-030 | 已完成 | concept/ART-030_cookstove_v1.png | rusty old cast-iron cookstove with a stovepipe and a small oven door |
-| ART-031 | 已完成 | concept/ART-031_dish_cupboard_v1.png | simple wooden cupboard for dishes, open shelves with a few tin plates and cups |
-| ART-032 | 已完成 | concept/ART-032_table_v1.png | plain wooden farmhouse table with four straight legs |
-| ART-033 | 已完成 | concept/ART-033_chair_v1.png | simple wooden kitchen chair with a slatted back |
-| ART-034 | 已完成 | concept/ART-034_child_bed_v1.png | small child's bed with a plain wooden frame raised on legs, a thin mattress, a patchwork quilt and one pillow, dark open space underneath |
-| ART-035 | 进行中 | concept/ART-035_double_bed_v1.png | larger plain double bed with an iron headboard and a worn gray quilt |
-| ART-036 | 待做 | concept/ART-036_trapdoor_v1.png | square wooden trap door panel made of planks with two crossbars and an iron ring handle |
+| ART-030 | 通过 | concept/ART-030_cookstove_v1.png | rusty old cast-iron cookstove with a stovepipe and a small oven door |
+| ART-031 | 通过 | concept/ART-031_dish_cupboard_v1.png | simple wooden cupboard for dishes, open shelves with a few tin plates and cups |
+| ART-032 | 通过 | concept/ART-032_table_v1.png | plain wooden farmhouse table with four straight legs |
+| ART-033 | 通过 | concept/ART-033_chair_v1.png | simple wooden kitchen chair with a slatted back |
+| ART-034 | 通过 | concept/ART-034_child_bed_v1.png | small child's bed with a plain wooden frame raised on legs, a thin mattress, a patchwork quilt and one pillow, dark open space underneath |
+| ART-035 | 通过 | concept/ART-035_double_bed_v1.png | larger plain double bed with an iron headboard and a worn gray quilt |
+| ART-036 | 通过 | concept/ART-036_trapdoor_v1.png | square wooden trap door panel made of planks with two crossbars and an iron ring handle |
 | ART-037 | 待做 | concept/ART-037_washbasin_v1.png | wooden washstand with an enamel dish tub and a tin pitcher |
 | ART-038 | 待做 | concept/ART-038_bucket_v1.png | old wooden water bucket with iron bands and a rope handle |
 | ART-039 | 待做 | concept/ART-039_oil_lamp_v1.png | tin kerosene oil lamp with a glass chimney |
@@ -368,12 +368,21 @@ A single [OBJECT], centered with generous margin, the whole object visible, thre
 道具的 ChatGPT 备注和 Claude 审核写在下面，格式：`ART-0xx：备注内容`。
 
 - ChatGPT 备注：
+  - ART-036：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B 并追加尺寸、留白及简化材质约束。单块方形木板活板门、两横撑和铁环完整可辨，无场景和其他物体；未画铰链，横撑在铁环同侧且突出表面，游戏安装需 Claude 确认，略有柔影；实际1254x1254。
+  - ART-035：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B，追加尺寸、留白、哑光简化约束。单件双人床完整，铁制床头、旧灰被和双枕可辨，无其他物体；被子破洞和铁架球形装饰较多，纺织细节偏写实，实际1254x1254。
   - ART-034：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B 并追加尺寸、留白和哑光约束。v1 床下空间不清；v2 定向编辑抬高床架并缩短被角，床底开放区域清晰，建议用v2。单枕、薄床垫、拼布被和整床完整；床柱略装饰化，底部暗影较淡，不能从图准确判断40cm净高。两版均1254x1254。
   - ART-033：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B 并追加尺寸、留白、哑光约束。v1 靠背误成车木圆杆；v2 参考 v1 定向编辑为三根平直板条，去掉腿和横撑装饰环，建议用 v2。整椅完整、四脚可辨，无其他物体，木纹略密；两版均1254x1254。
   - ART-032：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B，追加尺寸、无文字、留白和哑光简化约束。单桌、四根直腿均可见，无其他物体，无明显投影；桌面和圆润边角清楚，左右留白仅约5%而非所请求10%，木色偏暖，实际1254x1254。
   - ART-031：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B，追加尺寸、无文字、至少10%留白和哑光简化材质约束。整件碗柜和少量锡盘锡杯完整可见，褪色灰蓝漆；顶部曲线和侧边造型略装饰化，底部有轻微柔影，实际1254x1254（请求1024x1024）。
   - ART-030：内置 image_gen（未提供模型版本）；按道具模板替换 OBJECT、STYLE B，仅补尺寸和无文字/完整入画约束。单件铸铁炉、烟管、烤箱门和四脚完整，造型清楚；烟管顶部留白偏少、锈色较重，实际1254x1254（请求1024x1024）。
 - Claude 审核：
+  - ART-030：通过。生锈的铸铁炉子很有味道，烟囱、炉门、弯腿都清楚，造型简洁，适合建模。
+  - ART-031：通过。褪色的蓝灰旧漆、锡盘锡杯，正是清贫农家的碗柜。
+  - ART-032：通过。木板桌面和质感很好。只有一点：桌腿偏短，像矮茶几。建模时 Claude 会把高度拉到约 75 厘米，不用返工。
+  - ART-033：通过，用 v2。简单的木椅，比例对，和桌子是一套。
+  - ART-034：通过，用 v2。多萝西的小床：拼布被子、补丁枕头，床下留空，托托可以躲进去，正合剧情。
+  - ART-035：通过。铁床架加打补丁的灰被子，和多萝西的木床区分得很好，也更显旧。
+  - ART-036：通过。木板加两根横档、铁环拉手，就是原著写的活板门。建模时 Claude 会把它做得和地板一样平。
 
 
 ---
@@ -418,6 +427,8 @@ A storybook page illustration: a tiny one-room farmhouse alone in the middle of 
 ```
 
 - ChatGPT 备注：
+  - ART-036：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B 并追加尺寸、留白及简化材质约束。单块方形木板活板门、两横撑和铁环完整可辨，无场景和其他物体；未画铰链，横撑在铁环同侧且突出表面，游戏安装需 Claude 确认，略有柔影；实际1254x1254。
+  - ART-035：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B，追加尺寸、留白、哑光简化约束。单件双人床完整，铁制床头、旧灰被和双枕可辨，无其他物体；被子破洞和铁架球形装饰较多，纺织细节偏写实，实际1254x1254。
   - ART-034：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B 并追加尺寸、留白和哑光约束。v1 床下空间不清；v2 定向编辑抬高床架并缩短被角，床底开放区域清晰，建议用v2。单枕、薄床垫、拼布被和整床完整；床柱略装饰化，底部暗影较淡，不能从图准确判断40cm净高。两版均1254x1254。
 - Claude 审核：
 
@@ -434,6 +445,8 @@ A storybook page illustration seen from inside the farmhouse: {DOROTHY} stands i
 ```
 
 - ChatGPT 备注：
+  - ART-036：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B 并追加尺寸、留白及简化材质约束。单块方形木板活板门、两横撑和铁环完整可辨，无场景和其他物体；未画铰链，横撑在铁环同侧且突出表面，游戏安装需 Claude 确认，略有柔影；实际1254x1254。
+  - ART-035：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B，追加尺寸、留白、哑光简化约束。单件双人床完整，铁制床头、旧灰被和双枕可辨，无其他物体；被子破洞和铁架球形装饰较多，纺织细节偏写实，实际1254x1254。
   - ART-034：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B 并追加尺寸、留白和哑光约束。v1 床下空间不清；v2 定向编辑抬高床架并缩短被角，床底开放区域清晰，建议用v2。单枕、薄床垫、拼布被和整床完整；床柱略装饰化，底部暗影较淡，不能从图准确判断40cm净高。两版均1254x1254。
 - Claude 审核：
 
@@ -450,6 +463,8 @@ A storybook page illustration, close and tender: {DOROTHY} kneels on the gray pr
 ```
 
 - ChatGPT 备注：
+  - ART-036：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B 并追加尺寸、留白及简化材质约束。单块方形木板活板门、两横撑和铁环完整可辨，无场景和其他物体；未画铰链，横撑在铁环同侧且突出表面，游戏安装需 Claude 确认，略有柔影；实际1254x1254。
+  - ART-035：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B，追加尺寸、留白、哑光简化约束。单件双人床完整，铁制床头、旧灰被和双枕可辨，无其他物体；被子破洞和铁架球形装饰较多，纺织细节偏写实，实际1254x1254。
   - ART-034：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B 并追加尺寸、留白和哑光约束。v1 床下空间不清；v2 定向编辑抬高床架并缩短被角，床底开放区域清晰，建议用v2。单枕、薄床垫、拼布被和整床完整；床柱略装饰化，底部暗影较淡，不能从图准确判断40cm净高。两版均1254x1254。
 - Claude 审核：
 
@@ -466,6 +481,8 @@ A storybook page illustration: the small one-room farmhouse whirling slowly upwa
 ```
 
 - ChatGPT 备注：
+  - ART-036：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B 并追加尺寸、留白及简化材质约束。单块方形木板活板门、两横撑和铁环完整可辨，无场景和其他物体；未画铰链，横撑在铁环同侧且突出表面，游戏安装需 Claude 确认，略有柔影；实际1254x1254。
+  - ART-035：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B，追加尺寸、留白、哑光简化约束。单件双人床完整，铁制床头、旧灰被和双枕可辨，无其他物体；被子破洞和铁架球形装饰较多，纺织细节偏写实，实际1254x1254。
   - ART-034：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B 并追加尺寸、留白和哑光约束。v1 床下空间不清；v2 定向编辑抬高床架并缩短被角，床底开放区域清晰，建议用v2。单枕、薄床垫、拼布被和整床完整；床柱略装饰化，底部暗影较淡，不能从图准确判断40cm净高。两版均1254x1254。
 - Claude 审核：
 
@@ -482,6 +499,8 @@ A storybook page illustration inside the floating farmhouse: dim gray storm ligh
 ```
 
 - ChatGPT 备注：
+  - ART-036：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B 并追加尺寸、留白及简化材质约束。单块方形木板活板门、两横撑和铁环完整可辨，无场景和其他物体；未画铰链，横撑在铁环同侧且突出表面，游戏安装需 Claude 确认，略有柔影；实际1254x1254。
+  - ART-035：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B，追加尺寸、留白、哑光简化约束。单件双人床完整，铁制床头、旧灰被和双枕可辨，无其他物体；被子破洞和铁架球形装饰较多，纺织细节偏写实，实际1254x1254。
   - ART-034：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B 并追加尺寸、留白和哑光约束。v1 床下空间不清；v2 定向编辑抬高床架并缩短被角，床底开放区域清晰，建议用v2。单枕、薄床垫、拼布被和整床完整；床柱略装饰化，底部暗影较淡，不能从图准确判断40cm净高。两版均1254x1254。
 - Claude 审核：
 
@@ -498,6 +517,8 @@ A storybook page illustration, close-up: {DOROTHY} fast asleep on her small bed 
 ```
 
 - ChatGPT 备注：
+  - ART-036：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B 并追加尺寸、留白及简化材质约束。单块方形木板活板门、两横撑和铁环完整可辨，无场景和其他物体；未画铰链，横撑在铁环同侧且突出表面，游戏安装需 Claude 确认，略有柔影；实际1254x1254。
+  - ART-035：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B，追加尺寸、留白、哑光简化约束。单件双人床完整，铁制床头、旧灰被和双枕可辨，无其他物体；被子破洞和铁架球形装饰较多，纺织细节偏写实，实际1254x1254。
   - ART-034：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B 并追加尺寸、留白和哑光约束。v1 床下空间不清；v2 定向编辑抬高床架并缩短被角，床底开放区域清晰，建议用v2。单枕、薄床垫、拼布被和整床完整；床柱略装饰化，底部暗影较淡，不能从图准确判断40cm净高。两版均1254x1254。
 - Claude 审核：
 
@@ -516,6 +537,8 @@ A full-frame background for a storybook narration page in a video game: very dar
 ```
 
 - ChatGPT 备注：
+  - ART-036：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B 并追加尺寸、留白及简化材质约束。单块方形木板活板门、两横撑和铁环完整可辨，无场景和其他物体；未画铰链，横撑在铁环同侧且突出表面，游戏安装需 Claude 确认，略有柔影；实际1254x1254。
+  - ART-035：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B，追加尺寸、留白、哑光简化约束。单件双人床完整，铁制床头、旧灰被和双枕可辨，无其他物体；被子破洞和铁架球形装饰较多，纺织细节偏写实，实际1254x1254。
   - ART-034：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B 并追加尺寸、留白和哑光约束。v1 床下空间不清；v2 定向编辑抬高床架并缩短被角，床底开放区域清晰，建议用v2。单枕、薄床垫、拼布被和整床完整；床柱略装饰化，底部暗影较淡，不能从图准确判断40cm净高。两版均1254x1254。
 - Claude 审核：
 
@@ -532,6 +555,8 @@ A single elegant horizontal ornamental divider for a storybook title, thin hand-
 ```
 
 - ChatGPT 备注：
+  - ART-036：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B 并追加尺寸、留白及简化材质约束。单块方形木板活板门、两横撑和铁环完整可辨，无场景和其他物体；未画铰链，横撑在铁环同侧且突出表面，游戏安装需 Claude 确认，略有柔影；实际1254x1254。
+  - ART-035：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B，追加尺寸、留白、哑光简化约束。单件双人床完整，铁制床头、旧灰被和双枕可辨，无其他物体；被子破洞和铁架球形装饰较多，纺织细节偏写实，实际1254x1254。
   - ART-034：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B 并追加尺寸、留白和哑光约束。v1 床下空间不清；v2 定向编辑抬高床架并缩短被角，床底开放区域清晰，建议用v2。单枕、薄床垫、拼布被和整床完整；床柱略装饰化，底部暗影较淡，不能从图准确判断40cm净高。两版均1254x1254。
 - Claude 审核：
 
@@ -548,6 +573,8 @@ A calm wide panorama of the flat gray Kansas prairie at dusk with the tiny one-r
 ```
 
 - ChatGPT 备注：
+  - ART-036：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B 并追加尺寸、留白及简化材质约束。单块方形木板活板门、两横撑和铁环完整可辨，无场景和其他物体；未画铰链，横撑在铁环同侧且突出表面，游戏安装需 Claude 确认，略有柔影；实际1254x1254。
+  - ART-035：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B，追加尺寸、留白、哑光简化约束。单件双人床完整，铁制床头、旧灰被和双枕可辨，无其他物体；被子破洞和铁架球形装饰较多，纺织细节偏写实，实际1254x1254。
   - ART-034：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B 并追加尺寸、留白和哑光约束。v1 床下空间不清；v2 定向编辑抬高床架并缩短被角，床底开放区域清晰，建议用v2。单枕、薄床垫、拼布被和整床完整；床柱略装饰化，底部暗影较淡，不能从图准确判断40cm净高。两版均1254x1254。
 - Claude 审核：
 
@@ -565,6 +592,8 @@ A single keyboard key cap icon showing the letter F, soft rounded square, warm o
 
 - 备注：这是唯一允许图里出现字母的任务（只有一个字母 F）。
 - ChatGPT 备注：
+  - ART-036：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B 并追加尺寸、留白及简化材质约束。单块方形木板活板门、两横撑和铁环完整可辨，无场景和其他物体；未画铰链，横撑在铁环同侧且突出表面，游戏安装需 Claude 确认，略有柔影；实际1254x1254。
+  - ART-035：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B，追加尺寸、留白、哑光简化约束。单件双人床完整，铁制床头、旧灰被和双枕可辨，无其他物体；被子破洞和铁架球形装饰较多，纺织细节偏写实，实际1254x1254。
   - ART-034：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B 并追加尺寸、留白和哑光约束。v1 床下空间不清；v2 定向编辑抬高床架并缩短被角，床底开放区域清晰，建议用v2。单枕、薄床垫、拼布被和整床完整；床柱略装饰化，底部暗影较淡，不能从图准确判断40cm净高。两版均1254x1254。
 - Claude 审核：
 
@@ -581,6 +610,8 @@ A single keyboard key cap icon showing the letter F, soft rounded square, warm o
   - 中英意思要一致；`{0}` 这种占位符必须保留。
   - 提示词（UI）要短，按键永远是 F。
 - ChatGPT 备注：
+  - ART-036：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B 并追加尺寸、留白及简化材质约束。单块方形木板活板门、两横撑和铁环完整可辨，无场景和其他物体；未画铰链，横撑在铁环同侧且突出表面，游戏安装需 Claude 确认，略有柔影；实际1254x1254。
+  - ART-035：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B，追加尺寸、留白、哑光简化约束。单件双人床完整，铁制床头、旧灰被和双枕可辨，无其他物体；被子破洞和铁架球形装饰较多，纺织细节偏写实，实际1254x1254。
   - ART-034：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B 并追加尺寸、留白和哑光约束。v1 床下空间不清；v2 定向编辑抬高床架并缩短被角，床底开放区域清晰，建议用v2。单枕、薄床垫、拼布被和整床完整；床柱略装饰化，底部暗影较淡，不能从图准确判断40cm净高。两版均1254x1254。
 - Claude 审核：
 
@@ -594,5 +625,7 @@ A single keyboard key cap icon showing the letter F, soft rounded square, warm o
   - **音效**：名称、什么时候触发、时长、是否循环、英文提示词（给 AI 音效工具用）。至少包括：分层的风声（微风 / 起风 / 龙卷风）、草地和木地板的脚步声、托托的叫声（开心 / 害怕）、树枝落地、活板门开关、屋子嘎吱响、屋子落地的闷响、风铃般的“颜色透出来”提示音。
   - 不要用《Over the Rainbow》和任何 1939 年电影的音乐，它们不在序章里。
 - ChatGPT 备注：
+  - ART-036：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B 并追加尺寸、留白及简化材质约束。单块方形木板活板门、两横撑和铁环完整可辨，无场景和其他物体；未画铰链，横撑在铁环同侧且突出表面，游戏安装需 Claude 确认，略有柔影；实际1254x1254。
+  - ART-035：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B，追加尺寸、留白、哑光简化约束。单件双人床完整，铁制床头、旧灰被和双枕可辨，无其他物体；被子破洞和铁架球形装饰较多，纺织细节偏写实，实际1254x1254。
   - ART-034：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B 并追加尺寸、留白和哑光约束。v1 床下空间不清；v2 定向编辑抬高床架并缩短被角，床底开放区域清晰，建议用v2。单枕、薄床垫、拼布被和整床完整；床柱略装饰化，底部暗影较淡，不能从图准确判断40cm净高。两版均1254x1254。
 - Claude 审核：

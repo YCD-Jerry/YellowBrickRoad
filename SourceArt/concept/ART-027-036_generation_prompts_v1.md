@@ -77,3 +77,7 @@ Edit the chair design: replace the turned spindles in the backrest with exactly 
 ```text
 Edit only bed height and blanket length: raise the entire mattress support and side rails on four plain legs, with a clearly visible large DARK OPEN SPACE UNDER THE BED, at least 40 cm floor clearance so a small dog can hide under it. Keep the low mattress and one pillow and same muted patchwork quilt, but shorten quilt drape so it ends at the mattress edge and does not conceal the under-bed opening. Lower footboard must also stop at the raised mattress level; no solid panel reaches toward the floor between legs. Preserve compact child's bed, wood colors, three-quarter camera and storybook matte hand-painted 3D style. Entire bed complete, light gray plain background, no extra objects or dog, no text, no cast shadow, generous margins. Requested 1024x1024.
 ```
+
+## 文件核验
+
+共10张新图。ART-027为1536x1024；ART-030～036及ART-033/034的v2均为1254x1254（请求1024x1024）。所有图均保存于concept/，旧版保留。详细自查和推荐版本见ART_QUEUE.md。
