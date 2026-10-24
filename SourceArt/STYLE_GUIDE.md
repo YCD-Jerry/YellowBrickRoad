@@ -1,10 +1,12 @@
 # 美术风格指南 / Style Guide
 
-> 状态：**画风未定**。先用 ART-001 到 ART-006 对比两种候选画风，选定后在“当前选定画风”一栏填上 A 或 B。
+> 状态：**已选定 STYLE B**（2026-10-24，用户决定）。参考图：ART-004、ART-005、ART-006。
 
 ## 当前选定画风
 
-**未定**（选定前，后面所有 `{STYLE}` 任务都保持 `等待`）
+**STYLE B · 柔和 3D 绘本风**。所有写着“画风：选定画风”的任务，`{STYLE}` 都替换成下面 STYLE B 的英文段落。
+
+第 0 阶段的 B 图有一点偏写实，所以 STYLE B 段落里加了一句“造型更概括、材质是哑光手绘而不是照片细节”来往回拉。
 
 ---
 
@@ -23,7 +25,7 @@ Stylized 3D game art inspired by W.W. Denslow's original 1900 illustrations for 
 类似小王子游戏：圆润造型、体积光、手绘质感贴图、微缩模型感。
 
 ```text
-Stylized 3D game art like a cozy hand-crafted animated storybook: soft rounded shapes, gentle volumetric light, painterly hand-textured surfaces, warm atmospheric haze, a miniature diorama feel, subtle watercolor softness in the sky, slightly exaggerated proportions. Not photorealistic. No resemblance to the 1939 MGM film.
+Stylized 3D game art like a cozy hand-crafted animated storybook: soft rounded shapes, gentle volumetric light, painterly hand-textured surfaces, warm atmospheric haze, a miniature diorama feel, subtle watercolor softness in the sky, slightly exaggerated proportions. Simplified, readable forms and matte hand-painted textures rather than photographic detail; characters slightly stylized with a little larger heads and hands. Not photorealistic. No resemblance to the 1939 MGM film.
 ```
 
 ---
@@ -35,6 +37,11 @@ Stylized 3D game art like a cozy hand-crafted animated storybook: soft rounded s
 3. **道具图**：一张图只放一个物体，居中，完整入画，四周留白，3/4 俯视角度，浅灰纯色背景，没有投影，没有其他物体。这些图会直接送进 Tripo 生成 3D。
 4. **场景图**：先出一张主视图定气氛，之后再补俯视布局图。
 5. **版权**：只参考原著和 Denslow 插画，不参考 1939 年电影。
+6. **堪萨斯场景的硬性要求**（第 0 阶段的图都犯过，以后的提示词末尾都要加上这句）：
+
+```text
+The prairie is perfectly flat to the horizon: no trees, no hills, no windmill, no fences in the distance. The house has no porch, only a low wooden doorstep. The interior is poor and bare: no rugs, no pictures on the walls, no toys, only the furniture listed.
+```
 
 ---
 
@@ -59,7 +66,7 @@ Stylized 3D game art like a cozy hand-crafted animated storybook: soft rounded s
 > ⚠️ 以下是 Claude 的初稿，请用户确认或修改。
 
 ```text
-Dorothy, a girl about 9 years old, small and sturdy, round friendly face with light freckles, shoulder-length wavy chestnut-brown hair loosely tied back with a plain cloth strip (no braided pigtails, no hair bows), wearing a faded, sun-bleached calico dress in dusty rose with tiny white flowers, a worn cream apron, sleeves rolled to the elbows, brown leather lace-up ankle boots, simple and practical farm clothes; kind, curious and brave expression
+Dorothy, a girl about 9 years old, small and sturdy, round friendly face with light freckles, shoulder-length wavy chestnut-brown hair gathered at the nape with a plain knotted strip of cloth whose short ends hang straight down (absolutely no bow, no ribbon loops, no braided pigtails), wearing a faded, sun-bleached calico dress in dusty rose with tiny white flowers, a worn cream apron, sleeves rolled to the elbows, brown leather lace-up ankle boots, simple and practical farm clothes; kind, curious and brave expression
 ```
 
 - **刻意避开电影造型**：不梳双麻花辫，不戴蝴蝶结，堪萨斯时期不穿蓝白格子裙（原著里她到了奥兹国才换上），鞋子是普通皮靴。
@@ -68,7 +75,7 @@ Dorothy, a girl about 9 years old, small and sturdy, round friendly face with li
 ### 托托 Toto
 
 ```text
-Toto, a small black dog with long silky black fur, small twinkling black eyes on either side of a funny wee nose, soft floppy ears, a fluffy plumed tail, a playful loyal look; cute and expressive but not chibi; not a Cairn terrier
+Toto, a small black dog with long, straight, silky black fur that falls smoothly like a lapdog's coat (not wiry, not shaggy, no terrier beard), a short rounded muzzle, small twinkling black eyes on either side of a funny wee nose, soft floppy ears covered in long silky hair, a fluffy plumed tail, a playful loyal look; cute and expressive but not chibi; not a Cairn terrier
 ```
 
 ### 亨利叔叔 Uncle Henry

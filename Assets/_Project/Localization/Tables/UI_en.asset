@@ -51,23 +51,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 699392007
-    m_Localized: E  Pick up the stick
+    m_Localized: F  Pick up the stick
     m_Metadata:
       m_Items: []
   - m_Id: 699392008
-    m_Localized: E  Throw
+    m_Localized: F  Throw
     m_Metadata:
       m_Items: []
   - m_Id: 699392009
-    m_Localized: Hold E  Reach under the bed
+    m_Localized: Hold F  Reach under the bed
     m_Metadata:
       m_Items: []
   - m_Id: 699392010
-    m_Localized: Hold E  Grab Toto!
+    m_Localized: Hold F  Grab Toto!
     m_Metadata:
       m_Items: []
   - m_Id: 699392011
-    m_Localized: E  Lie down
+    m_Localized: F  Lie down
     m_Metadata:
       m_Items: []
   references:

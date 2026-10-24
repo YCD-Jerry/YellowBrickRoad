@@ -35,10 +35,10 @@ Claude 和 ChatGPT（Codex）共用的任务板。Claude 写需求和提示词�
 
 | 阶段 | 任务 | 状态 |
 |---|---|---|
-| 0 · 画风对比 | ART-001 ~ ART-006 | 待做 |
-| 1 · 角色 | ART-010 ~ ART-014 | 等待画风 |
-| 2 · 场景 | ART-020 ~ ART-027 | 等待画风 |
-| 3 · 道具 | ART-030 ~ ART-042 | 等待画风 |
+| 0 · 画风对比 | ART-001 ~ ART-006 | 通过（选定 STYLE B） |
+| 1 · 角色 | ART-010 ~ ART-014 | 待做 |
+| 2 · 场景 | ART-020 ~ ART-027 | 待做 |
+| 3 · 道具 | ART-030 ~ ART-042 | 待做 |
 
 ---
 
@@ -47,7 +47,7 @@ Claude 和 ChatGPT（Codex）共用的任务板。Claude 写需求和提示词�
 > 同样三个画面，A、B 两种画风各画一次，用来决定整个游戏的画风。
 
 ## [ART-001] 堪萨斯农舍外景 · A
-- 状态：待做
+- 状态：通过
 - 画风：STYLE A
 - 用途：画风对比；序章开场镜头的气氛参考
 - 输出文件：concept/ART-001_kansas_exterior_A_v1.png
@@ -58,11 +58,11 @@ Claude 和 ChatGPT（Codex）共用的任务板。Claude 写需求和提示词�
 Key art for a story-driven 3D game. A tiny one-room wooden farmhouse stands alone in the middle of a vast, perfectly flat Kansas prairie that stretches to the horizon on every side; there is not a single tree anywhere. The house's paint is blistered and washed away, faded to a dusty gray-brown. The plowed earth is baked into a gray crust with fine cracks; sparse sun-scorched grass with gray tips. A small low wooden shed stands nearby. Uncle Henry sits on the doorstep, seen from behind, watching a pale sky that is slowly turning gray. In the yard, small in the frame, Dorothy (a 9-year-old girl in a faded dusty-rose calico dress and cream apron, wavy chestnut hair tied back) plays with Toto, a small black dog with long silky fur. Late afternoon, low sun, an enormous sky, a quiet and lonely mood. Muted, sun-bleached, almost colorless palette with real hues still visible underneath. Wide composition at a third-person game camera height. {STYLE}
 ```
 
-- ChatGPT 备注：
-- Claude 审核：
+- ChatGPT 备注：内置 image_gen（工具未返回具体模型版本）；原提示词仅替换 STYLE A，并补充尺寸和无文字约束。已检查：农舍未完整入画，托托耳形偏尖、毛发偏短，多萝西发带略像蝴蝶结，供 Claude 审核。
+- Claude 审核：通过（作画风参考，不返工）。线条和天空很美，地面干裂、一棵树都没有，完全符合原著。记下的问题（后续任务要改）：原著里没有门廊；托托太像梗犬；发带被画成了蝴蝶结。这张是 2D 插画质感，转成 3D 难度较高。
 
 ## [ART-002] 小屋内景 · A
-- 状态：待做
+- 状态：通过
 - 画风：STYLE A
 - 用途：画风对比；室内布置和光线参考
 - 输出文件：concept/ART-002_house_interior_A_v1.png
@@ -73,11 +73,11 @@ Key art for a story-driven 3D game. A tiny one-room wooden farmhouse stands alon
 Interior of a tiny one-room Kansas farmhouse, three-quarter view from a slightly high angle like a third-person game camera. A rusty old cast-iron cookstove, a cupboard for dishes, a plain wooden table with three or four chairs, a larger bed in one corner and a small child's bed in the opposite corner, and a square wooden trap door with an iron ring handle in the middle of the floorboards. Aunt Em, thin with her hair in a tight bun, stands at a washbasin with her back to us, washing the dishes. Soft dusty daylight falls through two small windows onto worn floorboards. Everything is faded and gray-brown with real hues underneath. Austere but tender mood. {STYLE}
 ```
 
-- ChatGPT 备注：
-- Claude 审核：
+- ChatGPT 备注：内置 image_gen（工具未返回具体模型版本）；原提示词仅替换 STYLE A，并补充尺寸和无文字约束。已检查：两床、两窗、炉灶和中央铁环活板门可辨；画面右下多出部分桌椅，装饰较多，室内贫瘠感不足。
+- Claude 审核：通过（作画风参考）。布局最对：炉子、碗柜、桌椅、两张床分在两个角、活板门在正中。问题：被子、地毯、挂画、娃娃太丰富，原著的家很清贫，正式的室内图要去掉装饰。
 
 ## [ART-003] 多萝西和托托 · A
-- 状态：待做
+- 状态：通过
 - 画风：STYLE A
 - 用途：画风对比；角色气质参考；“颜色透出来”效果参考
 - 输出文件：concept/ART-003_dorothy_toto_A_v1.png
@@ -88,47 +88,47 @@ Interior of a tiny one-room Kansas farmhouse, three-quarter view from a slightly
 Dorothy, a 9-year-old girl in a faded dusty-rose calico dress and a worn cream apron, with shoulder-length wavy chestnut hair loosely tied back with a cloth strip, laughs as she throws a stick across a gray, cracked Kansas prairie. Toto, a small black dog with long silky fur, floppy ears and a fluffy tail, leaps after it with pure joy. A faint warm glow of color seems to bloom around the two of them, while the rest of the world stays faded and gray. Medium shot from a low angle, big pale sky behind them. Joyful and tender. No resemblance to the 1939 film: no braided pigtails, no bows, no blue gingham. {STYLE}
 ```
 
-- ChatGPT 备注：
-- Claude 审核：
+- ChatGPT 备注：内置 image_gen（工具未返回具体模型版本）；原提示词仅替换 STYLE A，并补充尺寸和无文字约束。已检查：动作和暖色气氛清楚；发带生成成蝴蝶结，托托脸部偏梗犬，背景多出风车、围栏且地势起伏，均偏离要求，需 Claude 审核。
+- Claude 审核：通过（作画风参考）。动作和“颜色透出来”的感觉都很好，人物有表情。问题：背景多了风车、篱笆和起伏的地形（原著是一马平川）；发带是蝴蝶结；托托是粗硬的乱毛，原著是“像丝一样的长毛”。
 
 ## [ART-004] 堪萨斯农舍外景 · B
-- 状态：待做
+- 状态：通过
 - 画风：STYLE B
 - 用途：同 ART-001，换画风 B
 - 输出文件：concept/ART-004_kansas_exterior_B_v1.png
 - 尺寸：1536x1024
 - 提示词：与 ART-001 完全相同，只把 `{STYLE}` 换成 STYLE B。
-- ChatGPT 备注：
-- Claude 审核：
+- ChatGPT 备注：内置 image_gen（工具未返回具体模型版本）；使用 ART-001 原提示词替换 STYLE B，并补充尺寸和无文字约束。已检查：草原平坦无树、体积光明显；材质偏写实，农舍被裁切，托托耳形仍偏尖，需审核。
+- Claude 审核：通过（作画风参考）。最像 3D 游戏的画面，光线和氛围很好，最接近小王子游戏的质感，也最适合 Tripo 和 Unity 的制作流程。问题：门廊；人物比例偏写实。
 
 ## [ART-005] 小屋内景 · B
-- 状态：待做
+- 状态：通过
 - 画风：STYLE B
 - 用途：同 ART-002，换画风 B
 - 输出文件：concept/ART-005_house_interior_B_v1.png
 - 尺寸：1536x1024
 - 提示词：与 ART-002 完全相同，只把 `{STYLE}` 换成 STYLE B。
-- ChatGPT 备注：
-- Claude 审核：
+- ChatGPT 备注：内置 image_gen（工具未返回具体模型版本）；使用 ART-002 原提示词替换 STYLE B，并补充尺寸和无文字约束。已检查：主要家具、两窗和铁环活板门可辨；床不在相对角落，室内装饰偏多，材质仍偏写实。
+- Claude 审核：通过（作画风参考）。光线最好。问题：两张床没有分在相对的两个角落；装饰太多；材质偏写实。
 
 ## [ART-006] 多萝西和托托 · B
-- 状态：待做
+- 状态：通过
 - 画风：STYLE B
 - 用途：同 ART-003，换画风 B
 - 输出文件：concept/ART-006_dorothy_toto_B_v1.png
 - 尺寸：1536x1024
 - 提示词：与 ART-003 完全相同，只把 `{STYLE}` 换成 STYLE B。
-- ChatGPT 备注：
-- Claude 审核：
+- ChatGPT 备注：内置 image_gen（工具未返回具体模型版本）；使用 ART-003 原提示词替换 STYLE B，并补充尺寸和无文字约束。已检查：立体绘本感、角色动作清楚；发带仍像蝴蝶结，托托口鼻偏梗犬，背景增加风车、围栏、树和起伏地形，需 Claude 审核。
+- Claude 审核：通过（作画风参考）。完成度最高，角色可爱，最适合直接拿来做 3D。问题：背景有树、远山、篱笆，要去掉；发带仍像蝴蝶结；托托口鼻偏梗犬。
 
 ---
 
-# 阶段 1 · 角色（等画风选定）
+# 阶段 1 · 角色
 
 > 四视图会送进 Tripo 的“多视图生成 3D”（Smart Mesh P2.0），所以四个视角必须严格一致。
 
 ## [ART-010] 多萝西四视图
-- 状态：等待
+- 状态：待做
 - 画风：选定画风
 - 用途：多萝西 3D 模型（Tripo Smart Mesh P2.0 多视图）
 - 输出文件：concept/ART-010_dorothy_turnaround_v1.png
@@ -145,7 +145,7 @@ Character turnaround sheet for a 3D game model. {DOROTHY}. Four full-body views 
 - Claude 审核：
 
 ## [ART-011] 多萝西设定图（正面 3/4 和脸部）
-- 状态：等待
+- 状态：待做
 - 画风：选定画风
 - 用途：贴图和表情参考，帮助 Tripo 之后修脸
 - 输出文件：concept/ART-011_dorothy_sheet_v1.png
@@ -160,7 +160,7 @@ Character design sheet for {DOROTHY}. On the left, a large full-body three-quart
 - Claude 审核：
 
 ## [ART-012] 托托四视图
-- 状态：等待
+- 状态：待做
 - 画风：选定画风
 - 用途：托托 3D 模型（Tripo 多视图；之后用 Auto-Rig Pro 四足模板绑骨）
 - 输出文件：concept/ART-012_toto_turnaround_v1.png
@@ -177,7 +177,7 @@ Animal turnaround sheet for a 3D game model. {TOTO}. Four full-body views side b
 - Claude 审核：
 
 ## [ART-013] 亨利叔叔四视图
-- 状态：等待
+- 状态：待做
 - 画风：选定画风
 - 用途：亨利叔叔 3D 模型（游戏里只拍背影，正面可以简单）
 - 输出文件：concept/ART-013_henry_turnaround_v1.png
@@ -194,7 +194,7 @@ Character turnaround sheet for a 3D game model. {HENRY}. Four full-body views si
 - Claude 审核：
 
 ## [ART-014] 艾姆婶婶四视图
-- 状态：等待
+- 状态：待做
 - 画风：选定画风
 - 用途：艾姆婶婶 3D 模型（游戏里只拍背影）
 - 输出文件：concept/ART-014_em_turnaround_v1.png
@@ -212,10 +212,10 @@ Character turnaround sheet for a 3D game model. {EM}. Four full-body views side 
 
 ---
 
-# 阶段 2 · 场景（等画风选定）
+# 阶段 2 · 场景
 
 ## [ART-020] 小屋外观四视图
-- 状态：等待
+- 状态：待做
 - 画风：选定画风
 - 用途：小屋 3D 模型（Tripo 多视图，或在 Blender 里照图搭建）
 - 输出文件：concept/ART-020_house_turnaround_v1.png
@@ -231,7 +231,7 @@ Orthographic turnaround of a small one-room wooden Kansas farmhouse for 3D model
 - Claude 审核：
 
 ## [ART-021] 小屋 3/4 鸟瞰和俯视
-- 状态：等待
+- 状态：待做
 - 画风：选定画风
 - 用途：屋顶、比例、门窗位置参考
 - 输出文件：concept/ART-021_house_aerial_v1.png
@@ -246,7 +246,7 @@ Design sheet of the same small one-room wooden Kansas farmhouse: on the left, a 
 - Claude 审核：
 
 ## [ART-022] 室内平面布局
-- 状态：等待
+- 状态：待做
 - 画风：选定画风
 - 用途：室内摆放参考（Claude 照这个在 Unity 里摆家具）
 - 输出文件：concept/ART-022_interior_plan_v1.png
@@ -261,7 +261,7 @@ Top-down cutaway view of a one-room Kansas farmhouse interior with the roof remo
 - Claude 审核：
 
 ## [ART-023] 草原地面和枯草
-- 状态：等待
+- 状态：待做
 - 画风：选定画风
 - 用途：地面材质和草丛模型参考
 - 输出文件：concept/ART-023_prairie_materials_v1.png
@@ -276,7 +276,7 @@ Material and asset reference sheet for a Kansas prairie in a 3D game, three sepa
 - Claude 审核：
 
 ## [ART-024] 牲口棚
-- 状态：等待
+- 状态：待做
 - 画风：选定画风
 - 用途：牲口棚 3D 模型（Tripo H3.1）
 - 输出文件：concept/ART-024_shed_v1.png
@@ -292,7 +292,7 @@ A single small weathered wooden livestock shed from a poor Kansas farm, with a l
 - Claude 审核：
 
 ## [ART-025] 龙卷风来了（关键画面）
-- 状态：等待
+- 状态：待做
 - 画风：选定画风
 - 用途：起风段落的气氛参考
 - 输出文件：concept/ART-025_cyclone_coming_v1.png
@@ -307,7 +307,7 @@ The Kansas prairie as a cyclone approaches. Two winds, from the north and from t
 - Claude 审核：
 
 ## [ART-026] 屋子被卷上天（过场关键画面）
-- 状态：等待
+- 状态：待做
 - 画风：选定画风
 - 用途：龙卷风过场的镜头参考
 - 输出文件：concept/ART-026_house_rising_v1.png
@@ -322,7 +322,7 @@ The small one-room farmhouse lifted into the air at the calm center of a giganti
 - Claude 审核：
 
 ## [ART-027] 飞在空中的屋子 · 室内
-- 状态：等待
+- 状态：待做
 - 画风：选定画风
 - 用途：序章后半段的气氛参考
 - 输出文件：concept/ART-027_flying_interior_v1.png
@@ -338,7 +338,7 @@ Inside the one-room farmhouse while it floats inside the cyclone: dim gray storm
 
 ---
 
-# 阶段 3 · 道具（等画风选定）
+# 阶段 3 · 道具
 
 > 每张图只放一个物体，直接送 Tripo H3.1。以下任务都用同一个提示词模板，只换 `[物体]` 部分：
 
@@ -350,19 +350,19 @@ A single [OBJECT], centered with generous margin, the whole object visible, thre
 
 | 任务 | 状态 | 输出文件 | [OBJECT] |
 |---|---|---|---|
-| ART-030 | 等待 | concept/ART-030_cookstove_v1.png | rusty old cast-iron cookstove with a stovepipe and a small oven door |
-| ART-031 | 等待 | concept/ART-031_dish_cupboard_v1.png | simple wooden cupboard for dishes, open shelves with a few tin plates and cups |
-| ART-032 | 等待 | concept/ART-032_table_v1.png | plain wooden farmhouse table with four straight legs |
-| ART-033 | 等待 | concept/ART-033_chair_v1.png | simple wooden kitchen chair with a slatted back |
-| ART-034 | 等待 | concept/ART-034_child_bed_v1.png | small child's bed with a plain wooden frame raised on legs, a thin mattress, a patchwork quilt and one pillow, dark open space underneath |
-| ART-035 | 等待 | concept/ART-035_double_bed_v1.png | larger plain double bed with an iron headboard and a worn gray quilt |
-| ART-036 | 等待 | concept/ART-036_trapdoor_v1.png | square wooden trap door panel made of planks with two crossbars and an iron ring handle |
-| ART-037 | 等待 | concept/ART-037_washbasin_v1.png | wooden washstand with an enamel dish tub and a tin pitcher |
-| ART-038 | 等待 | concept/ART-038_bucket_v1.png | old wooden water bucket with iron bands and a rope handle |
-| ART-039 | 等待 | concept/ART-039_oil_lamp_v1.png | tin kerosene oil lamp with a glass chimney |
-| ART-040 | 等待 | concept/ART-040_stick_v1.png | short weathered wooden stick, slightly crooked, the kind a dog loves to fetch |
-| ART-041 | 等待 | concept/ART-041_fence_v1.png | segment of weathered split-rail wooden fence with two posts |
-| ART-042 | 等待 | concept/ART-042_water_pump_v1.png | old cast-iron hand water pump on a small wooden platform |
+| ART-030 | 待做 | concept/ART-030_cookstove_v1.png | rusty old cast-iron cookstove with a stovepipe and a small oven door |
+| ART-031 | 待做 | concept/ART-031_dish_cupboard_v1.png | simple wooden cupboard for dishes, open shelves with a few tin plates and cups |
+| ART-032 | 待做 | concept/ART-032_table_v1.png | plain wooden farmhouse table with four straight legs |
+| ART-033 | 待做 | concept/ART-033_chair_v1.png | simple wooden kitchen chair with a slatted back |
+| ART-034 | 待做 | concept/ART-034_child_bed_v1.png | small child's bed with a plain wooden frame raised on legs, a thin mattress, a patchwork quilt and one pillow, dark open space underneath |
+| ART-035 | 待做 | concept/ART-035_double_bed_v1.png | larger plain double bed with an iron headboard and a worn gray quilt |
+| ART-036 | 待做 | concept/ART-036_trapdoor_v1.png | square wooden trap door panel made of planks with two crossbars and an iron ring handle |
+| ART-037 | 待做 | concept/ART-037_washbasin_v1.png | wooden washstand with an enamel dish tub and a tin pitcher |
+| ART-038 | 待做 | concept/ART-038_bucket_v1.png | old wooden water bucket with iron bands and a rope handle |
+| ART-039 | 待做 | concept/ART-039_oil_lamp_v1.png | tin kerosene oil lamp with a glass chimney |
+| ART-040 | 待做 | concept/ART-040_stick_v1.png | short weathered wooden stick, slightly crooked, the kind a dog loves to fetch |
+| ART-041 | 待做 | concept/ART-041_fence_v1.png | segment of weathered split-rail wooden fence with two posts |
+| ART-042 | 待做 | concept/ART-042_water_pump_v1.png | old cast-iron hand water pump on a small wooden platform |
 
 道具的 ChatGPT 备注和 Claude 审核写在下面，格式：`ART-0xx：备注内容`。
 
