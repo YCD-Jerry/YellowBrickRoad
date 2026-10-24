@@ -125,7 +125,8 @@ Claude 在 Blender 里整理、绑骨，再接 Mixamo 动作 → 导入 Unity
 
 - **游戏**：序章灰盒已能从头玩到尾（Unity 场景 `Ch0_Prologue`）。互动键已改成 F。
 - **美术**：画风已定（STYLE B）。下一步：角色四视图（ART-010 ~ 014）→ 场景 → 道具。
-- **等用户**：注册 Tripo（studio.tripo3d.ai）和 Mixamo；购买 Auto-Rig Pro（购买前确认支持 Blender 5.2）。
+- **账号**：Tripo 已注册（heliex626@gmail.com，2026-10-24）。
+- **等用户**：注册 Mixamo；购买 Auto-Rig Pro（购买前确认支持 Blender 5.2）。
 
 ---
 
