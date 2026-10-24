@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using Unity.AI.Navigation;
 using Unity.Cinemachine;
@@ -109,7 +110,15 @@ namespace YBR.EditorTools
             var flightBed = flyingHouse.BedFocus.gameObject.AddComponent<Interactable>();
             flightBed.Configure(Loc.Get(Loc.UI, "ui_prompt_lie"), InteractionKind.Press, 1.8f, flyingHouse.DorothyBed);
             flightBed.enabled = false;
-            Box("DoorShut", flyingHouse.Root, k_FlightOrigin + new Vector3(0f, 1.25f, -3f), new Vector3(1.2f, 2.2f, 0.12f), "Wood");
+            var doorShut = Box("DoorShut", flyingHouse.Root, k_FlightOrigin + new Vector3(0f, 1.25f, -3f), new Vector3(1.2f, 2.2f, 0.12f), "Wood");
+            if (ModelsAvailable)
+                StripRenderer(doorShut);   // the model's closed door shows instead; the collider keeps her in
+
+            if (s_FurnitureTemplate != null)
+            {
+                Object.DestroyImmediate(s_FurnitureTemplate);
+                s_FurnitureTemplate = null;
+            }
 
             // ---- Characters ----
             var player = BuildDorothy(new Vector3(-6f, 0f, -6f), 45f, out var hand, out var glow, out var cameraTarget);
@@ -430,7 +439,126 @@ namespace YBR.EditorTools
             lamp.intensity = flying ? 0.8f : 1.2f;
             lamp.color = new Color(1f, 0.93f, 0.82f);
 
+            return ApplyModels(parts, flying);
+        }
+
+        // ---------------------------------------------------------------- Blender models
+
+        static GameObject s_FurnitureTemplate;
+
+        static bool ModelsAvailable =>
+            AssetDatabase.LoadAssetAtPath<GameObject>(EnvironmentArt.HousePath) != null &&
+            AssetDatabase.LoadAssetAtPath<GameObject>(EnvironmentArt.FurniturePath) != null;
+
+        static readonly string[] k_GrayboxFurniture =
+        {
+            "Stove", "Stovepipe", "Cupboard", "Washstand", "Table", "TableLegs", "Bucket",
+            "Bed_Em", "BedLegs_Em", "Bed_Dorothy", "BedLegs_Dorothy",
+        };
+
+        /// <summary>
+        /// Swaps the graybox look for the Blender models (SourceArt/blender/build/*.py) when they exist.
+        /// Graybox colliders stay, so walking, NavMesh and the cutaway behave exactly as before.
+        /// </summary>
+        static HouseParts ApplyModels(HouseParts parts, bool flying)
+        {
+            if (!ModelsAvailable)
+                return parts;
+
+            var root = parts.Root;
+            var origin = root.position;
+
+            // Graybox furniture goes away entirely; the shell keeps its colliders but loses its renderers.
+            foreach (var child in root.Cast<Transform>().ToList())
+            {
+                if (k_GrayboxFurniture.Contains(child.name) || child.name.StartsWith("Chair_"))
+                    Object.DestroyImmediate(child.gameObject);
+                else if (child.name != "CellarDark")
+                    StripRenderer(child.gameObject);
+            }
+
+            var house = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(EnvironmentArt.HousePath), root);
+            // Unpacked: the trap door lid is moved onto the graybox hinge, which a prefab instance forbids.
+            PrefabUtility.UnpackPrefabInstance(house, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            house.name = "HouseModel";
+            house.transform.localPosition = Vector3.zero;
+            parts.Walls = new List<Renderer>();
+            parts.Roof = new List<Renderer>();
+            foreach (var renderer in house.GetComponentsInChildren<MeshRenderer>())
+            {
+                if (renderer.name.StartsWith("HS_Wall_"))
+                {
+                    renderer.gameObject.layer = k_CutawayLayer;
+                    parts.Walls.Add(renderer);
+                }
+                else if (renderer.name == "HS_Roof")
+                {
+                    renderer.gameObject.layer = k_CutawayLayer;
+                    parts.Roof.Add(renderer);
+                }
+            }
+
+            // Kansas: the door stands open outward, flat against the front wall, so it never blocks the room view.
+            // In the air it stays shut.
+            var door = house.transform.Find("HS_Door");
+            if (!flying)
+                door.localRotation = Quaternion.Euler(0f, 100f, 0f);
+
+            // The trap door lid rides on the graybox hinge, which the director rotates.
+            var trap = house.transform.Find("HS_Trapdoor");
+            trap.SetParent(parts.TrapdoorLid, true);
+            Object.DestroyImmediate(parts.LidRenderer.gameObject);
+            parts.LidRenderer = trap.GetComponent<Renderer>();
+
+            if (s_FurnitureTemplate == null)
+            {
+                s_FurnitureTemplate = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(EnvironmentArt.FurniturePath));
+                s_FurnitureTemplate.SetActive(false);
+            }
+
+            GameObject Piece(string name, float x, float y, float z, float yaw, bool collider)
+            {
+                var piece = Object.Instantiate(s_FurnitureTemplate.transform.Find(name).gameObject, root);
+                piece.name = name;
+                piece.SetActive(true);
+                piece.transform.SetPositionAndRotation(origin + new Vector3(x, y, z), Quaternion.Euler(0f, yaw, 0f));
+                if (collider)
+                    piece.AddComponent<BoxCollider>();
+                return piece;
+            }
+
+            const float f = k_FloorTop;
+            Piece("PR_Stove", 2.75f, f, 2.4f, 0f, true);
+            Piece("PR_Cupboard", 0.3f, f, 2.67f, 0f, true);
+            Piece("PR_Washstand", 3.1f, f, 0.3f, 0f, true);
+            Piece("PR_Table", -1.8f, f, -0.3f, 0f, true);
+            Piece("PR_OilLamp", -1.8f, f + 0.75f, 0.05f, 0f, false);
+            Piece("PR_Bed_Em", -2.35f, f, 2.2f, 0f, false);
+            parts.DorothyBed = Piece("PR_Bed_Dorothy", 2.9f, f, -1.95f, 0f, false).GetComponent<Renderer>();
+
+            // Facing the table; in the flying house they drift, so no colliders there.
+            var chairs = new[] { (-1.8f, 0.75f, 0f), (-1.8f, -1.35f, 180f), (-2.6f, -0.3f, -90f), (-1f, -0.3f, 90f) };
+            parts.Loose = new List<Transform>();
+            foreach (var (x, z, yaw) in chairs)
+            {
+                var chair = Piece("PR_Chair", x, f, z, yaw, !flying);
+                if (flying)
+                    parts.Loose.Add(chair.transform);
+            }
+            var bucket = Piece("PR_Bucket", 1.6f, f, 2.55f, 0f, !flying);
+            if (flying)
+                parts.Loose.Add(bucket.transform);
+
             return parts;
+        }
+
+        static void StripRenderer(GameObject go)
+        {
+            var renderer = go.GetComponent<MeshRenderer>();
+            if (renderer == null)
+                return;
+            Object.DestroyImmediate(renderer);
+            Object.DestroyImmediate(go.GetComponent<MeshFilter>());
         }
 
         static Rigidbody BuildStick(Transform parent, Vector3 position)

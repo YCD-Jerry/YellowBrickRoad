@@ -363,13 +363,15 @@ A single [OBJECT], centered with generous margin, the whole object visible, thre
 | ART-037 | 已完成 | concept/ART-037_washbasin_v1.png | wooden washstand with an enamel dish tub and a tin pitcher |
 | ART-038 | 已完成 | concept/ART-038_bucket_v1.png | old wooden water bucket with iron bands and a rope handle |
 | ART-039 | 已完成 | concept/ART-039_oil_lamp_v1.png | tin kerosene oil lamp with a glass chimney |
-| ART-040 | 进行中 | concept/ART-040_stick_v1.png | short weathered wooden stick, slightly crooked, the kind a dog loves to fetch |
-| ART-041 | 待做 | concept/ART-041_fence_v1.png | segment of weathered split-rail wooden fence with two posts |
-| ART-042 | 待做 | concept/ART-042_water_pump_v1.png | old cast-iron hand water pump on a small wooden platform |
+| ART-040 | 已完成 | concept/ART-040_stick_v1.png | short weathered wooden stick, slightly crooked, the kind a dog loves to fetch |
+| ART-041 | 已完成 | concept/ART-041_fence_v1.png | segment of weathered split-rail wooden fence with two posts |
+| ART-042 | 进行中 | concept/ART-042_water_pump_v1.png | old cast-iron hand water pump on a small wooden platform |
 
 道具的 ChatGPT 备注和 Claude 审核写在下面，格式：`ART-0xx：备注内容`。
 
 - ChatGPT 备注：
+  - ART-041：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B，补充尺寸、完整入画、留白和哑光约束。单段两立柱、两横杆劈木栅栏完整，无地景或其他物体；木纹较密且有浅绿色旧斑，面数和纹理可在建模时简化。实际1254x1254。
+  - ART-040：内置 image_gen（未提供模型版本）；按模板替换 OBJECT、STYLE B，追加尺寸、无文字、完整入画和哑光约束。单根微弯旧木棍完整，无额外物体；断口碎木和树皮略复杂，可在建模时简化圆润，右侧留白偏少。实际1254x1254。
   - ART-039：内置 image_gen（未提供模型版本）；按模板替换 OBJECT、STYLE B 并追加完整入画、尺寸、留白、简化材质。单件金属煤油灯完整，玻璃罩、灯芯和油箱可辨。生成成带提手和护架的提灯式，玻璃较浑浊，供审核；实际1254x1254。
   - ART-038：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B，补充尺寸、完整入画、留白和哑光约束。单木桶、双铁箍、绳提手和桶口清楚，无额外物体；绳子落在桶前，较细绳纹需建模简化。实际1254x1254。
   - ART-037：内置 image_gen（未提供模型版本）；按道具模板替换 OBJECT、STYLE B，追加尺寸、无文字、完整入画和简化材质约束。洗脸架、搪瓷盆和水壶完整，和碗柜灰蓝旧漆一致；车木腿偏装饰化，水壶表面更像搪瓷而非裸锡，实际1254x1254（请求1024x1024）。

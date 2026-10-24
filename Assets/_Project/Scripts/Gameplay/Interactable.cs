@@ -77,9 +77,14 @@ namespace YBR.Gameplay
             if (m_Highlight == null)
                 return;
             if (focused)
+            {
                 ApplyTint(0.3f);
+            }
             else
-                m_Highlight.SetPropertyBlock(null);
+            {
+                for (int i = 0; i < m_Highlight.sharedMaterials.Length; i++)
+                    m_Highlight.SetPropertyBlock(null, i);
+            }
         }
 
         public void Interact()
@@ -90,11 +95,16 @@ namespace YBR.Gameplay
 
         void ApplyTint(float amount)
         {
+            // Per material slot, so a model with wood, linen and quilt keeps its colors while glowing.
             m_Block ??= new MaterialPropertyBlock();
-            var material = m_Highlight.sharedMaterial;
-            var baseColor = material != null && material.HasProperty(k_BaseColor) ? material.GetColor(k_BaseColor) : Color.gray;
-            m_Block.SetColor(k_BaseColor, Color.Lerp(baseColor, Color.white, amount));
-            m_Highlight.SetPropertyBlock(m_Block);
+            var materials = m_Highlight.sharedMaterials;
+            for (int i = 0; i < materials.Length; i++)
+            {
+                var material = materials[i];
+                var baseColor = material != null && material.HasProperty(k_BaseColor) ? material.GetColor(k_BaseColor) : Color.gray;
+                m_Block.SetColor(k_BaseColor, Color.Lerp(baseColor, Color.white, amount));
+                m_Highlight.SetPropertyBlock(m_Block, i);
+            }
         }
     }
 }
