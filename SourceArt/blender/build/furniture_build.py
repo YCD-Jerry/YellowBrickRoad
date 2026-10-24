@@ -42,6 +42,7 @@ class Piece:
     def __init__(self, name):
         self.name = name
         self.bm = bmesh.new()
+        self.bm.faces.layers.int.new("grain")    # before any geometry: adding a layer later drops face refs
         self.materials = []
 
     def _slot(self, material):
@@ -59,16 +60,43 @@ class Piece:
     def _tag(self, verts, material):
         index = self._slot(material)
         vset = set(verts)
-        for f in self.bm.faces:
-            if all(v in vset for v in f.verts):
-                f.material_index = index
+        faces = [f for f in self.bm.faces if all(v in vset for v in f.verts)]
+        for f in faces:
+            f.material_index = index
+        return faces
 
-    def box(self, center, size, material, rot_x=0.0, rot_z=0.0):
+    def _grain(self, faces, axis):
+        """Wood grain (texture u) runs along this Blender-space direction on these faces."""
+        layer = self.bm.faces.layers.int["grain"]
+        g = max(range(3), key=lambda i: abs(axis[i]))
+        for f in faces:
+            f[layer] = g + 1
+
+    def _bevel(self, faces, size):
+        """Softens a box's edges, like hand-planed old wood; tiny parts stay crisp."""
+        offset = min(0.012, 0.2 * min(size))
+        if offset < 0.003:
+            return
+        edges = list({e for f in faces for e in f.edges})
+        bmesh.ops.bevel(self.bm, geom=edges, offset=offset, segments=1, profile=0.5, affect="EDGES",
+                        clamp_overlap=True, material=-1)
+
+    def box(self, center, size, material, rot_x=0.0, rot_z=0.0, bevel=True):
         sx, sy, sz = size
         verts = bmesh.ops.create_cube(self.bm, size=1.0)["verts"]
         bmesh.ops.scale(self.bm, vec=Vector((sx, sz, sy)), verts=verts)
         self._place(verts, center, rot_x, rot_z)
-        self._tag(verts, material)
+        faces = self._tag(verts, material)
+        # Long axis of the box (Blender axes: x <- sx, y <- sz, z <- sy), turned with it.
+        long_axis = max(((sx, Vector((1, 0, 0))), (sz, Vector((0, 1, 0))), (sy, Vector((0, 0, 1)))), key=lambda a: a[0])[1]
+        if rot_x:
+            long_axis = Matrix.Rotation(rot_x, 3, "X") @ long_axis
+        if rot_z:
+            long_axis = Matrix.Rotation(rot_z, 3, "Y") @ long_axis
+        # Grain first: the bevel replaces these faces, and its new faces inherit the layer.
+        self._grain(faces, long_axis)
+        if bevel:
+            self._bevel(faces, size)
 
     def cylinder(self, center, radius, height, material, segments=12, radius_top=None, axis="y"):
         """Upright cylinder (axis y) or lying along x / z; radius_top makes a cone/taper."""
@@ -79,7 +107,35 @@ class Piece:
         elif axis == "z":
             bmesh.ops.rotate(self.bm, cent=Vector(), matrix=Matrix.Rotation(math.pi / 2, 3, "X"), verts=verts)
         self._place(verts, center)
-        self._tag(verts, material)
+        faces = self._tag(verts, material)
+        self._grain(faces, Vector((1, 0, 0)) if axis == "x" else Vector((0, 1, 0)) if axis == "z" else Vector((0, 0, 1)))
+
+    def arch(self, center, radius, thickness, material, segments=12):
+        """A half-disc standing in the x-y plane (facing -z/+z), its flat side down at `center`:
+        a cupboard crest, an arched headboard."""
+        cx, cy, cz = center
+        front, back = [], []
+        for i in range(segments + 1):
+            a = math.pi * i / segments
+            x, y = cx + math.cos(a) * radius, cy + math.sin(a) * radius
+            front.append(self.bm.verts.new(U(x, y, cz - thickness / 2)))
+            back.append(self.bm.verts.new(U(x, y, cz + thickness / 2)))
+        faces = [self.bm.faces.new(front), self.bm.faces.new(list(reversed(back)))]
+        for i in range(segments):
+            faces.append(self.bm.faces.new((front[i], back[i], back[i + 1], front[i + 1])))
+        faces.append(self.bm.faces.new((front[-1], back[-1], back[0], front[0])))
+        index = self._slot(material)
+        for f in faces:
+            f.material_index = index
+        self._grain(faces, Vector((1, 0, 0)))
+
+    def turned(self, center, profile, material, segments=12):
+        """A turned (lathe) part standing upright: `profile` is [(height above center[1], radius), ...]
+        from bottom to top, like a washstand leg or a bed finial."""
+        x, y, z = center
+        for (h0, r0), (h1, r1) in zip(profile, profile[1:]):
+            if h1 - h0 > 1e-4:
+                self.cylinder((x, y + (h0 + h1) / 2, z), r0, h1 - h0, material, segments, radius_top=r1)
 
     def sphere(self, center, radius, material):
         verts = bmesh.ops.create_uvsphere(self.bm, u_segments=10, v_segments=6, radius=radius)["verts"]
@@ -118,13 +174,21 @@ class Piece:
 
 
 def planar_uv(bm):
+    """Box-projected UVs at 1 unit per metre. On wood parts the texture's u follows the grain axis,
+    so legs grain vertically and table planks grain along their length; end grain falls back."""
     uv = bm.loops.layers.uv.verify()
+    grain = bm.faces.layers.int.get("grain")
     for f in bm.faces:
         n = f.normal
         ax = max(range(3), key=lambda i: abs(n[i]))
+        g = f[grain] - 1 if grain is not None else -1
         for loop in f.loops:
             co = loop.vert.co
-            loop[uv].uv = (co.x, co.y) if ax == 2 else (co.y, co.z) if ax == 0 else (co.x, co.z)
+            if g >= 0 and g != ax:
+                other = 3 - ax - g
+                loop[uv].uv = (co[g], co[other])
+            else:
+                loop[uv].uv = (co.x, co.y) if ax == 2 else (co.y, co.z) if ax == 0 else (co.x, co.z)
 
 
 def material(name):
@@ -142,100 +206,149 @@ def material(name):
 # ---------------------------------------------------------------- pieces (front faces -z)
 
 def stove(c):
-    """ART-030: rusty cast-iron cookstove, curved legs, two burners, oven door, stovepipe."""
+    """ART-030: rusty cast-iron cookstove on splayed cabriole legs, two burners, oven and firebox doors,
+    a lipped top and a stovepipe."""
     p = Piece("PR_Stove")
     w, d, top = 0.9, 0.7, 0.78
     for sx in (-1, 1):
         for sz in (-1, 1):
-            p.cylinder((sx * (w / 2 - 0.08), 0.13, sz * (d / 2 - 0.08)), 0.045, 0.26, "M_Iron", 8, radius_top=0.035)
+            # Curved legs: an upper block flaring out to a foot.
+            x, z = sx * (w / 2 - 0.07), sz * (d / 2 - 0.07)
+            p.box((x, 0.21, z), (0.07, 0.12, 0.07), "M_Iron")
+            p.box((x + sx * 0.02, 0.1, z + sz * 0.015), (0.05, 0.16, 0.05), "M_Iron", rot_x=sz * 0.25, rot_z=-sx * 0.3)
+            p.sphere((x + sx * 0.045, 0.025, z + sz * 0.03), 0.035, "M_Iron")
     p.box((0, 0.3, 0), (w + 0.04, 0.06, d + 0.04), "M_Iron")
     p.box((0, 0.53, 0), (w, 0.46, d), "M_Iron")
     p.box((0, top - 0.02, 0), (w + 0.08, 0.05, d + 0.08), "M_Iron")
+    p.box((0, top + 0.01, d / 2 + 0.02), (w + 0.08, 0.06, 0.03), "M_Iron")            # back lip
     for x, r in ((-0.18, 0.15), (0.2, 0.11)):
-        p.cylinder((x, top + 0.015, -0.05), r, 0.02, "M_Iron", 16)
-    p.box((0.12, 0.52, -d / 2 - 0.015), (0.42, 0.34, 0.03), "M_Iron")      # oven door
-    p.box((-0.27, 0.58, -d / 2 - 0.015), (0.2, 0.2, 0.03), "M_Iron")       # firebox door
-    p.box((-0.27, 0.4, -d / 2 - 0.015), (0.2, 0.08, 0.03), "M_Iron")       # ash drawer
-    for x, y in ((0.0, 0.52), (-0.2, 0.58), (-0.27, 0.4)):
-        p.sphere((x, y, -d / 2 - 0.05), 0.025, "M_Brass")
+        p.cylinder((x, top + 0.012, -0.05), r, 0.018, "M_Iron", 18)
+        p.cylinder((x, top + 0.024, -0.05), r * 0.35, 0.012, "M_Iron", 12)
+    # Oven door with a raised panel and hinges; firebox door with a draft wheel; ash drawer.
+    p.box((0.12, 0.52, -d / 2 - 0.015), (0.42, 0.34, 0.03), "M_Iron")
+    p.box((0.12, 0.52, -d / 2 - 0.035), (0.34, 0.26, 0.015), "M_Iron")
+    for y in (0.42, 0.62):
+        p.box((0.34, y, -d / 2 - 0.03), (0.05, 0.04, 0.03), "M_Iron")
+    p.box((-0.27, 0.58, -d / 2 - 0.015), (0.2, 0.2, 0.03), "M_Iron")
+    p.cylinder((-0.27, 0.58, -d / 2 - 0.04), 0.06, 0.012, "M_Iron", 12, axis="z")
+    p.box((-0.27, 0.4, -d / 2 - 0.015), (0.2, 0.08, 0.03), "M_Iron")
+    for x, y in ((-0.05, 0.52), (-0.2, 0.58), (-0.27, 0.4)):
+        p.sphere((x, y, -d / 2 - 0.05), 0.022, "M_Brass")
     p.cylinder((0.25, top + 0.06, 0.2), 0.11, 0.1, "M_Iron", 12)
-    p.cylinder((0.25, top + 0.85, 0.2), 0.08, 1.5, "M_Iron", 12)          # stovepipe up toward the roof
+    p.cylinder((0.25, top + 0.85, 0.2), 0.08, 1.5, "M_Iron", 12)                      # stovepipe up toward the roof
+    for y in (top + 0.4, top + 1.0):
+        p.cylinder((0.25, y, 0.2), 0.088, 0.03, "M_Iron", 12)                           # pipe joints
     return p
 
 
 def cupboard(c):
-    """ART-031: painted dish cupboard, two-door base, open hutch with tin plates and cups."""
+    """ART-031: faded blue-gray dish cupboard: two paneled doors on a base with an arched apron, a
+    counter, and an open hutch with a shaped crest, tin plates standing on the shelves and cups."""
     p = Piece("PR_Cupboard")
     w, d = 1.3, 0.45
-    p.box((0, 0.04, 0), (w, 0.08, d), "M_PaintBlue")
-    p.box((0, 0.45, 0), (w, 0.74, d), "M_PaintBlue")
+    for sx in (-1, 1):
+        p.box((sx * (w / 2 - 0.06), 0.06, 0), (0.12, 0.12, d), "M_PaintBlue")
+    p.box((0, 0.1, -d / 2 + 0.02), (w - 0.24, 0.06, 0.03), "M_PaintBlue")
+    p.box((0, 0.46, 0), (w, 0.72, d), "M_PaintBlue")
     p.box((0, 0.85, 0), (w + 0.06, 0.05, d + 0.04), "M_WoodLight")
     for sx in (-1, 1):
-        p.box((sx * w / 4, 0.45, -d / 2 - 0.012), (w / 2 - 0.06, 0.62, 0.025), "M_PaintBlue")
-        p.sphere((sx * 0.06, 0.48, -d / 2 - 0.04), 0.022, "M_Brass")
+        cx = sx * w / 4
+        p.box((cx, 0.47, -d / 2 - 0.012), (w / 2 - 0.06, 0.6, 0.025), "M_PaintBlue")
+        p.box((cx, 0.47, -d / 2 - 0.028), (w / 2 - 0.18, 0.46, 0.012), "M_PaintBlue")   # raised panel
+        p.sphere((sx * 0.06, 0.5, -d / 2 - 0.045), 0.022, "M_Brass")
     hd = 0.28
-    p.box((0, 1.33, d / 2 - hd / 2 - 0.01), (w - 0.06, 0.9, 0.02), "M_WoodLight")          # back board
+    hz = d / 2 - hd / 2
+    p.box((0, 1.33, d / 2 - 0.02), (w - 0.06, 0.9, 0.02), "M_WoodLight")                 # back board
     for sx in (-1, 1):
-        p.box((sx * (w / 2 - 0.05), 1.33, d / 2 - hd / 2), (0.05, 0.9, hd), "M_PaintBlue")
+        p.box((sx * (w / 2 - 0.035), 1.33, hz), (0.05, 0.9, hd), "M_PaintBlue")
+        # Side boards curve in toward the counter.
+        p.cylinder((sx * (w / 2 - 0.035), 0.95, hz - 0.06), 0.1, 0.05, "M_PaintBlue", 12, axis="x")
     for y in (1.2, 1.55):
-        p.box((0, y, d / 2 - hd / 2), (w - 0.1, 0.03, hd), "M_WoodLight")
-    p.box((0, 1.8, d / 2 - hd / 2), (w + 0.04, 0.06, hd + 0.04), "M_PaintBlue")
-    for x in (-0.42, -0.3):
-        p.cylinder((x, 1.36, d / 2 - 0.12), 0.12, 0.015, "M_Tin", 16, axis="z")             # plates on edge
-    for x in (0.18, 0.3, 0.42):
-        p.cylinder((x, 1.26, d / 2 - 0.14), 0.045, 0.1, "M_Tin", 10)                        # cups
+        p.box((0, y, hz), (w - 0.1, 0.03, hd), "M_WoodLight")
+        p.box((0, y + 0.04, hz - hd / 2 + 0.025), (w - 0.1, 0.012, 0.012), "M_WoodLight", bevel=False)  # plate rail
+    # Crest: a top board with a raised arch in the middle.
+    p.box((0, 1.8, hz), (w + 0.04, 0.06, hd + 0.04), "M_PaintBlue")
+    p.box((0, 1.86, d / 2 - 0.03), (w - 0.1, 0.06, 0.03), "M_PaintBlue")
+    p.arch((0, 1.89, d / 2 - 0.03), 0.2, 0.03, "M_PaintBlue", 14)
+    for x in (-0.42, -0.27):
+        p.cylinder((x, 1.34, d / 2 - 0.08), 0.12, 0.015, "M_Tin", 16, axis="z")             # plates on edge
+        p.cylinder((x, 1.34, d / 2 - 0.09), 0.07, 0.01, "M_Tin", 14, axis="z")
+    for x in (0.16, 0.29, 0.42):
+        p.cylinder((x, 1.265, d / 2 - 0.14), 0.042, 0.1, "M_Tin", 10, radius_top=0.046)     # cups
+        p.box((x + 0.05, 1.27, d / 2 - 0.14), (0.02, 0.05, 0.012), "M_Tin", bevel=False)  # handles
     for x in (-0.38, -0.2):
-        p.cylinder((x, 0.9, d / 2 - 0.14), 0.11, 0.05, "M_Tin", 14)                         # bowls on the counter
-    p.cylinder((0.3, 1.62, d / 2 - 0.13), 0.11, 0.015, "M_Tin", 16, axis="z")
+        p.cylinder((x, 0.9, d / 2 - 0.14), 0.1, 0.05, "M_Tin", 14, radius_top=0.12)        # bowls on the counter
+    p.cylinder((0.3, 1.69, d / 2 - 0.08), 0.11, 0.015, "M_Tin", 16, axis="z")
     return p
 
 
 def table(c):
-    """ART-032, with legs lengthened to a dining height of 0.75 m."""
+    """ART-032: plain farmhouse table of three wide planks on aprons and square legs, raised to a dining
+    height of 0.75 m."""
     p = Piece("PR_Table")
     w, d, h = 1.0, 1.4, 0.75
-    for i in range(4):
-        x = -w / 2 + w / 8 + i * w / 4
-        p.box((x, h - 0.025, 0), (w / 4 - 0.01, 0.05, d), "M_WoodLight")
-    p.box((0, h - 0.1, 0), (w - 0.12, 0.1, d - 0.16), "M_WoodLight")
+    planks = 3
+    for i in range(planks):
+        x = -w / 2 + w / (2 * planks) + i * w / planks
+        p.box((x, h - 0.025, 0), (w / planks - 0.008, 0.05, d), "M_WoodLight")
+    for sz in (-1, 1):
+        p.box((0, h - 0.1, sz * (d / 2 - 0.1)), (w - 0.18, 0.1, 0.025), "M_WoodLight")    # aprons
     for sx in (-1, 1):
+        p.box((sx * (w / 2 - 0.1), h - 0.1, 0), (0.025, 0.1, d - 0.26), "M_WoodLight")
         for sz in (-1, 1):
-            p.box((sx * (w / 2 - 0.08), (h - 0.05) / 2, sz * (d / 2 - 0.1)), (0.07, h - 0.05, 0.07), "M_WoodLight")
+            p.box((sx * (w / 2 - 0.1), (h - 0.05) / 2, sz * (d / 2 - 0.1)), (0.075, h - 0.05, 0.075), "M_WoodLight")
     return p
 
 
 def chair(c):
-    """ART-033 v2: simple chair, three back slats, stretchers."""
+    """ART-033 v2: simple kitchen chair: back legs that rise into the back posts, three flat slats under
+    a curved top rail, a thick seat, slightly splayed front legs and stretchers."""
     p = Piece("PR_Chair")
     s, seat = 0.42, 0.45
-    p.box((0, seat, 0), (s, 0.04, s), "M_WoodLight")
+    back = s / 2 - 0.03
+    p.box((0, seat, -0.01), (s, 0.045, s + 0.02), "M_WoodLight")
     for sx in (-1, 1):
-        for sz in (-1, 1):
-            p.box((sx * (s / 2 - 0.03), seat / 2, sz * (s / 2 - 0.03)), (0.04, seat, 0.04), "M_WoodLight")
-        p.box((sx * (s / 2 - 0.03), 0.15, 0), (0.025, 0.025, s - 0.06), "M_WoodLight")
-    for x in (-0.12, 0, 0.12):
-        p.box((x, seat + 0.22, s / 2 - 0.03), (0.05, 0.4, 0.025), "M_WoodLight")
-    p.box((0, seat + 0.45, s / 2 - 0.03), (s + 0.02, 0.08, 0.04), "M_WoodLight")
+        x = sx * (s / 2 - 0.035)
+        p.box((x, seat / 2, -back), (0.04, seat, 0.04), "M_WoodLight", rot_x=-0.04, rot_z=-sx * 0.04)   # front legs
+        p.box((x, 0.475, back), (0.042, 0.95, 0.042), "M_WoodLight", rot_x=-0.08)                   # rear leg + post
+        p.box((x, 0.16, 0), (0.025, 0.03, s - 0.08), "M_WoodLight", bevel=False)                     # side stretchers
+    p.box((0, 0.2, -back), (s - 0.1, 0.03, 0.025), "M_WoodLight", bevel=False)                       # front stretcher
+    for x in (-0.11, 0, 0.11):
+        p.box((x, seat + 0.24, back + 0.02), (0.055, 0.36, 0.02), "M_WoodLight", rot_x=-0.08)
+    # Curved top rail: two halves tilted up toward the middle.
+    for sx in (-1, 1):
+        p.box((sx * 0.105, seat + 0.46, back + 0.04), (0.23, 0.08, 0.035), "M_WoodLight", rot_x=-0.08, rot_z=sx * 0.12)
     return p
 
 
 def child_bed(c):
-    """ART-034 v2: Dorothy's small wooden bed, arched head and foot boards, patchwork quilt.
-    Long axis along z (head at +z). Raised, open underneath so Toto can hide."""
+    """ART-034 v2: Dorothy's small wooden bed: arched head and foot boards of vertical boards between
+    round-topped posts, a patchwork quilt. Long axis along z (head at +z). Raised, open underneath so
+    Toto can hide."""
     p = Piece("PR_Bed_Dorothy")
     w, l, rail = 0.9, 1.8, 0.4
     for sz in (-1, 1):
+        hgt = 0.95 if sz > 0 else 0.7
+        z = sz * (l / 2 - 0.04)
         for sx in (-1, 1):
-            hgt = 0.95 if sz > 0 else 0.7
-            p.box((sx * (w / 2 - 0.04), hgt / 2, sz * (l / 2 - 0.04)), (0.08, hgt, 0.08), "M_WoodLight")
-            p.sphere((sx * (w / 2 - 0.04), hgt + 0.04, sz * (l / 2 - 0.04)), 0.055, "M_WoodLight")
-        board_h = 0.42 if sz > 0 else 0.26
+            p.box((sx * (w / 2 - 0.04), hgt / 2, z), (0.08, hgt, 0.08), "M_WoodLight")
+            p.turned((sx * (w / 2 - 0.04), hgt, z), [(0, 0.03), (0.02, 0.05), (0.05, 0.055), (0.08, 0.035), (0.1, 0.0)],
+                     "M_WoodLight", 10)
+        board_h = 0.4 if sz > 0 else 0.26
         base = 0.45
-        p.box((0, base + board_h / 2, sz * (l / 2 - 0.04)), (w - 0.1, board_h, 0.04), "M_WoodLight")
+        n = 5
+        for i in range(n):
+            x = -w / 2 + 0.08 + (i + 0.5) * (w - 0.16) / n
+            p.box((x, base + board_h / 2, z), ((w - 0.16) / n - 0.008, board_h, 0.03), "M_WoodLight")
+        # Arched top rail over the boards.
+        p.box((0, base + board_h, z), (w - 0.12, 0.05, 0.045), "M_WoodLight")
+        p.arch((0, base + board_h + 0.02, z), (w - 0.2) / 2 * 0.6, 0.045, "M_WoodLight", 14)
     for sx in (-1, 1):
         p.box((sx * (w / 2 - 0.04), rail, 0), (0.05, 0.12, l - 0.12), "M_WoodLight")
     p.box((0, rail + 0.07, 0), (w - 0.12, 0.12, l - 0.14), "M_Linen")                      # mattress
-    p.box((0, rail + 0.15, -0.12), (w - 0.06, 0.05, l - 0.45), "M_Quilt")                   # quilt
+    p.box((0, rail + 0.15, -0.12), (w - 0.06, 0.05, l - 0.45), "M_Quilt")                   # quilt top
+    for sx in (-1, 1):
+        p.box((sx * (w / 2 - 0.035), rail + 0.08, -0.12), (0.025, 0.16, l - 0.45), "M_Quilt")  # quilt sides hang down
     p.box((0, rail + 0.19, l / 2 - 0.27), (w - 0.28, 0.1, 0.32), "M_Linen")                 # pillow
     return p
 
@@ -265,16 +378,27 @@ def double_bed(c):
 
 
 def washstand(c):
-    """ART-037: wooden washstand with an enamel basin and a pitcher."""
+    """ART-037: washstand in the cupboard's faded blue paint: turned legs, a drawer, a lower shelf, a
+    shaped backsplash, an enamel basin and a pitcher. Its back stands against the east wall (+x)."""
     p = Piece("PR_Washstand")
     w, d, h = 0.55, 0.85, 0.8
-    p.box((0, h - 0.02, 0), (w, 0.04, d), "M_WoodDark")
+    p.box((0, h - 0.02, 0), (w, 0.04, d), "M_WoodLight")
+    leg = [(0, 0.02), (0.06, 0.028), (0.1, 0.024), (0.16, 0.03), (0.2, 0.021), (0.42, 0.024), (0.47, 0.03),
+           (0.52, 0.022), (h - 0.2, 0.024), (h - 0.18, 0.03), (h - 0.04, 0.03)]
     for sx in (-1, 1):
         for sz in (-1, 1):
-            p.box((sx * (w / 2 - 0.04), (h - 0.04) / 2, sz * (d / 2 - 0.04)), (0.05, h - 0.04, 0.05), "M_WoodDark")
-    p.box((0, 0.22, 0), (w - 0.08, 0.03, d - 0.08), "M_WoodDark")
+            p.turned((sx * (w / 2 - 0.04), 0, sz * (d / 2 - 0.04)), leg, "M_PaintBlue", 10)
+    p.box((0, h - 0.12, 0), (w - 0.06, 0.14, d - 0.06), "M_PaintBlue")                  # drawer case
+    p.box((-w / 2 + 0.02, h - 0.12, 0), (0.02, 0.1, d - 0.2), "M_PaintBlue")             # drawer front, room side
+    p.sphere((-w / 2 - 0.005, h - 0.12, 0), 0.02, "M_WoodDark")
+    p.box((0, 0.2, 0), (w - 0.06, 0.03, d - 0.06), "M_WoodLight")                       # lower shelf
+    # Backsplash against the wall, with a rounded top.
+    p.box((w / 2 - 0.02, h + 0.1, 0), (0.025, 0.2, d), "M_PaintBlue")
+    p.cylinder((w / 2 - 0.02, h + 0.2, 0), 0.16, 0.025, "M_PaintBlue", 16, axis="x")
     p.cylinder((0, h + 0.05, 0.08), 0.22, 0.1, "M_Enamel", 18, radius_top=0.25)
-    p.cylinder((0, h + 0.13, -0.25), 0.07, 0.22, "M_Enamel", 12, radius_top=0.05)
+    p.cylinder((0, h + 0.1, 0.08), 0.18, 0.01, "M_Iron", 18)                              # water in the basin
+    p.turned((0, h, -0.25), [(0, 0.06), (0.04, 0.075), (0.12, 0.07), (0.2, 0.05), (0.24, 0.055)], "M_Enamel", 12)
+    p.box((0, h + 0.15, -0.33), (0.02, 0.12, 0.04), "M_Enamel", bevel=False)               # handle
     return p
 
 
