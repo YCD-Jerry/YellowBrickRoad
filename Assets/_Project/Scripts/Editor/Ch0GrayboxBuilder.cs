@@ -82,13 +82,14 @@ namespace YBR.EditorTools
             BuildPrairie(kansas.transform);
             var house = BuildHouse(kansas.transform, Vector3.zero, flying: false);
             var shed = Box("Shed", kansas.transform, new Vector3(14f, 1.5f, 7f), new Vector3(5f, 3f, 4f), "Barn");
-            Box("ShedRoof", shed.transform.parent, new Vector3(14f, 3.2f, 7f), new Vector3(5.4f, 0.4f, 4.4f), "Roof");
+            var shedRoof = Box("ShedRoof", shed.transform.parent, new Vector3(14f, 3.2f, 7f), new Vector3(5.4f, 0.4f, 4.4f), "Roof");
             var henryRunTarget = Marker("HenryRunTarget", kansas.transform, new Vector3(12.5f, 0.75f, 4.6f));
             // Henry sits on the doorstep watching the sky; Em washes dishes at the washstand, back to the room.
             var henry = Figure("Henry", kansas.transform, new Vector3(0.4f, 0.62f, -3.6f), 180f, "Henry", 0.62f);
             var em = Figure("Em", kansas.transform, new Vector3(2.55f, k_FloorTop + 0.8f, 0.3f), 90f, "Em", 0.8f);
 
             var stick = BuildStick(kansas.transform, new Vector3(-4.5f, 0.2f, -4.5f));
+            ApplyYardModels(kansas.transform, shed, shedRoof, stick);
 
             // ---- The house in the air ----
             var flight = new GameObject("FlyingHouse");
@@ -554,6 +555,54 @@ namespace YBR.EditorTools
                 parts.Loose.Add(bucket.transform);
 
             return parts;
+        }
+
+        /// <summary>
+        /// Swaps the yard's graybox look (shed, fence posts, stick) for the Blender models
+        /// (SourceArt/blender/build/yard_build.py) and adds the hand pump. Graybox colliders stay.
+        /// </summary>
+        static void ApplyYardModels(Transform kansas, GameObject shed, GameObject shedRoof, Rigidbody stick)
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(EnvironmentArt.YardPath);
+            if (asset == null)
+                return;
+            var template = Object.Instantiate(asset);
+            template.SetActive(false);
+
+            GameObject Piece(string name, Transform parent, Vector3 position, float yaw)
+            {
+                var piece = Object.Instantiate(template.transform.Find(name).gameObject, parent);
+                piece.name = name;
+                piece.SetActive(true);
+                piece.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
+                return piece;
+            }
+
+            StripRenderer(shed);
+            StripRenderer(shedRoof);
+            Piece("PR_Shed", kansas, new Vector3(14f, 0f, 7f), 0f);
+
+            // Each post starts a segment whose rails reach the next post; the last post stands alone.
+            var posts = kansas.Find("Fence").Cast<Transform>().ToList();
+            for (int i = 0; i < posts.Count; i++)
+            {
+                StripRenderer(posts[i].gameObject);
+                string name = i == posts.Count - 1 ? "PR_FencePost" : i % 2 == 0 ? "PR_FenceA" : "PR_FenceB";
+                var p = posts[i].position;
+                Piece(name, posts[i].parent, new Vector3(p.x, 0f, p.z), 0f);
+            }
+
+            // The pump in the side yard by the west gable (ART-042).
+            Piece("PR_Pump", kansas, new Vector3(-5.6f, 0f, 1.4f), 25f).AddComponent<BoxCollider>();
+
+            // The stick keeps its graybox rigidbody and box collider; only the look changes.
+            StripRenderer(stick.gameObject);
+            var stickModel = Piece("PR_Stick", stick.transform, stick.position, 0f);
+            stickModel.transform.localRotation = Quaternion.identity;
+            stickModel.layer = k_IgnoreRaycastLayer;
+            Set(stick.GetComponent<Interactable>(), "m_Highlight", stickModel.GetComponent<Renderer>());
+
+            Object.DestroyImmediate(template);
         }
 
         static void StripRenderer(GameObject go)

@@ -14,6 +14,7 @@ namespace YBR.EditorTools
         public const string Folder = "Assets/_Project/Art/Environment/Ch0";
         public const string HousePath = Folder + "/SM_House.fbx";
         public const string FurniturePath = Folder + "/SM_Ch0_Furniture.fbx";
+        public const string YardPath = Folder + "/SM_Ch0_Yard.fbx";
         const string k_MaterialDir = Folder + "/Materials";
         const string k_TextureDir = Folder + "/Textures";
 
@@ -36,6 +37,10 @@ namespace YBR.EditorTools
             { "M_Quilt", new Color(0.70f, 0.52f, 0.45f) },
             { "M_QuiltGray", new Color(0.48f, 0.48f, 0.50f) },
             { "M_Linen", new Color(0.86f, 0.82f, 0.74f) },
+            { "M_BarnRed", new Color(0.55f, 0.27f, 0.22f) },
+            { "M_WoodWeathered", new Color(0.50f, 0.43f, 0.34f) },
+            { "M_Hay", new Color(0.72f, 0.60f, 0.38f) },
+            { "M_PumpGreen", new Color(0.36f, 0.45f, 0.36f) },
         };
 
         /// <summary>
@@ -59,7 +64,7 @@ namespace YBR.EditorTools
                 materials[pair.Key] = GetOrCreateMaterial(pair.Key, pair.Value);
             AssetDatabase.SaveAssets();
 
-            foreach (var path in new[] { HousePath, FurniturePath })
+            foreach (var path in new[] { HousePath, FurniturePath, YardPath })
                 Configure(path, materials);
             Debug.Log("[YBR] Environment models imported.");
         }

@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_BarnRed
+    second: {fileID: 2100000, guid: af3441a2f35337b4aabc3b219c5d1f30, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Brass
     second: {fileID: 2100000, guid: bef045965f7fa4443bd5d0394aa5b387, type: 2}
   - first:
@@ -32,6 +37,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Hay
+    second: {fileID: 2100000, guid: e7373dc568f8d1845b8c23506f5dc1b8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Iron
     second: {fileID: 2100000, guid: ce24f2a3e776a0547a132e3e4f33db3e, type: 2}
   - first:
@@ -44,6 +54,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_PaintBlue
     second: {fileID: 2100000, guid: 5636da85f6256b743bfdc51c14979ae5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_PumpGreen
+    second: {fileID: 2100000, guid: 0c2ae3b2db18b3e4f9628f829d8175a5, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -84,6 +99,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_WoodLight
     second: {fileID: 2100000, guid: 077fcd16a975ac9478b0d5aa22c29155, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_WoodWeathered
+    second: {fileID: 2100000, guid: 730036f760ce7674e87f6ada29dbace8, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0
