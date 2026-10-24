@@ -429,12 +429,13 @@ namespace YBR.EditorTools
             Box("BedLegs_Em", root, P(-2.35f, k_FloorTop + 0.22f, 2.2f), new Vector3(1.9f, 0.44f, 1.25f), "Wood", collider: false);
             Box("BedBlock_Em", root, P(-2.35f, k_FloorTop + 0.3f, 2.2f), new Vector3(1.8f, 0.6f, 1.2f), null, collider: true, visible: false);
 
-            // Dorothy's small bed along the right wall near the door, raised so Toto can hide beside and under it.
-            var bed = Box("Bed_Dorothy", root, P(2.9f, k_FloorTop + 0.55f, -1.95f), new Vector3(0.95f, 0.25f, 1.8f), "Bed");
-            Box("BedLegs_Dorothy", root, P(2.9f, k_FloorTop + 0.22f, -1.95f), new Vector3(0.85f, 0.44f, 1.7f), "Wood", collider: false);
-            Box("BedBlock_Dorothy", root, P(3.05f, k_FloorTop + 0.3f, -1.95f), new Vector3(0.55f, 0.6f, 1.7f), null, collider: true, visible: false);
+            // Dorothy's small bed along the right wall near the door, raised 0.56 m so Toto can hide right
+            // under it: only the bed top collides (the player can't walk through it), the space below stays
+            // open on Toto's NavMesh (agent height 0.5).
+            var bed = Box("Bed_Dorothy", root, P(2.9f, k_FloorTop + 0.73f, -1.95f), new Vector3(1f, 0.34f, 1.9f), "Bed");
+            Box("BedLegs_Dorothy", root, P(2.9f, k_FloorTop + 0.28f, -1.95f), new Vector3(0.9f, 0.56f, 1.8f), "Wood", collider: false);
             parts.DorothyBed = bed.GetComponent<Renderer>();
-            parts.UnderBedSpot = Marker("UnderBedSpot", root, P(2.15f, k_FloorTop, -1.7f));
+            parts.UnderBedSpot = Marker("UnderBedSpot", root, P(2.8f, k_FloorTop, -1.95f));
             parts.BedFocus = Marker("BedFocus", root, P(2.2f, k_FloorTop + 0.6f, -1.95f));
 
             var lamp = new GameObject("RoomLight").AddComponent<Light>();
@@ -459,7 +460,7 @@ namespace YBR.EditorTools
         static readonly string[] k_GrayboxFurniture =
         {
             "Stove", "Stovepipe", "Cupboard", "Washstand", "Table", "TableLegs", "Bucket",
-            "Bed_Em", "BedLegs_Em", "Bed_Dorothy", "BedLegs_Dorothy",
+            "Bed_Em", "BedLegs_Em", "BedLegs_Dorothy",     // Bed_Dorothy keeps its collider: the bed top Toto hides under
         };
 
         /// <summary>

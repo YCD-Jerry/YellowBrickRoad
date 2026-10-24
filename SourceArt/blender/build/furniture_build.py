@@ -334,19 +334,19 @@ def chair(c):
 
 def child_bed(c):
     """ART-034 v2: Dorothy's small wooden bed: arched head and foot boards of vertical boards between
-    round-topped posts, a patchwork quilt. Long axis along z (head at +z). Raised, open underneath so
-    Toto can hide."""
+    round-topped posts, a patchwork quilt. Long axis along z (head at +z). Raised and open underneath:
+    Toto hides right under it."""
     p = Piece("PR_Bed_Dorothy")
-    w, l, rail = 0.9, 1.8, 0.4
+    w, l, rail = 1.0, 1.9, 0.58         # high enough (0.55 m clear) for Toto to crawl right under it
     for sz in (-1, 1):
-        hgt = 0.95 if sz > 0 else 0.7
+        hgt = 1.12 if sz > 0 else 0.88
         z = sz * (l / 2 - 0.04)
         for sx in (-1, 1):
             p.box((sx * (w / 2 - 0.04), hgt / 2, z), (0.08, hgt, 0.08), "M_WoodLight")
             p.turned((sx * (w / 2 - 0.04), hgt, z), [(0, 0.03), (0.02, 0.05), (0.05, 0.055), (0.08, 0.035), (0.1, 0.0)],
                      "M_WoodLight", 10)
         board_h = 0.4 if sz > 0 else 0.26
-        base = 0.45
+        base = 0.63
         n = 5
         for i in range(n):
             x = -w / 2 + 0.08 + (i + 0.5) * (w - 0.16) / n
