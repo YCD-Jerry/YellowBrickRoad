@@ -1,0 +1,90 @@
+using System.IO;
+using System.Linq;
+using System.Text;
+using UnityEditor;
+using UnityEditor.AddressableAssets;
+using UnityEditor.AddressableAssets.Settings;
+using UnityEditor.Build.Reporting;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace YBR.EditorTools
+{
+    /// <summary>
+    /// Builds the web player with the project's web settings and writes a size report next to the build.
+    /// WebGPU first with WebGL 2 as fallback; Brotli with decompression fallback so the build also runs
+    /// on hosts that cannot set Content-Encoding (local test server, GitHub Pages).
+    /// </summary>
+    public static class WebBuild
+    {
+        const string k_OutputDir = "Builds/Web";
+        const string k_ReportPath = "Builds/web_build_report.txt";
+
+        [MenuItem("YBR/Build/Web Player")]
+        public static void Build()
+        {
+            ApplySettings();
+
+            var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            {
+                scenes = scenes,
+                locationPathName = k_OutputDir,
+                target = BuildTarget.WebGL,
+                options = BuildOptions.None,
+            });
+            WriteReport(report);
+        }
+
+        static void ApplySettings()
+        {
+            var target = BuildTarget.WebGL;
+            PlayerSettings.SetUseDefaultGraphicsAPIs(target, false);
+            PlayerSettings.SetGraphicsAPIs(target, new[] { GraphicsDeviceType.WebGPU, GraphicsDeviceType.OpenGLES3 });
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Brotli;
+            PlayerSettings.WebGL.decompressionFallback = true;
+            PlayerSettings.WebGL.dataCaching = true;
+            PlayerSettings.WebGL.nameFilesAsHashes = true;
+            PlayerSettings.stripEngineCode = true;
+
+            // Localization tables are Addressables; they must be built into the player.
+            var settings = AddressableAssetSettingsDefaultObject.Settings;
+            if (settings != null)
+            {
+                settings.BuildAddressablesWithPlayerBuild = AddressableAssetSettings.PlayerBuildOption.BuildWithPlayer;
+                EditorUtility.SetDirty(settings);
+            }
+            AssetDatabase.SaveAssets();
+        }
+
+        static void WriteReport(BuildReport report)
+        {
+            var summary = report.summary;
+            var text = new StringBuilder();
+            text.AppendLine($"result: {summary.result}");
+            text.AppendLine($"time: {summary.totalTime.TotalSeconds:F0}s");
+            text.AppendLine($"errors: {summary.totalErrors}, warnings: {summary.totalWarnings}");
+
+            if (Directory.Exists(k_OutputDir))
+            {
+                long total = 0;
+                foreach (var file in Directory.GetFiles(k_OutputDir, "*", SearchOption.AllDirectories).OrderByDescending(f => new FileInfo(f).Length))
+                {
+                    long length = new FileInfo(file).Length;
+                    total += length;
+                    text.AppendLine($"  {length / 1048576.0,8:F2} MB  {file.Replace('\\', '/').Substring(k_OutputDir.Length + 1)}");
+                }
+                text.AppendLine($"total on disk: {total / 1048576.0:F2} MB");
+            }
+
+            foreach (var step in report.steps)
+            foreach (var message in step.messages)
+                if (message.type == LogType.Error || message.type == LogType.Exception)
+                    text.AppendLine("ERROR " + message.content);
+
+            Directory.CreateDirectory(Path.GetDirectoryName(k_ReportPath)!);
+            File.WriteAllText(k_ReportPath, text.ToString());
+            Debug.Log("[YBR] Web build finished: " + summary.result);
+        }
+    }
+}
