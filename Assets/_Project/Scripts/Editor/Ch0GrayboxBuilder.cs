@@ -48,12 +48,14 @@ namespace YBR.EditorTools
             public List<Renderer> Walls;
         }
 
-        /// <summary>Layer the camera deoccluder ignores, so cut-away walls never push the camera in.</summary>
-        const int k_CutawayLayer = 1;
+        /// <summary>Layer of the house walls and roof: the only things the player camera's deoccluder
+        /// collides with, so indoors it stays inside the room instead of seeing through walls.</summary>
+        const int k_HouseLayer = 1;
+        const float k_IndoorCameraRadius = 2.3f;
 
-        static void AddCutaway(List<Renderer> list, GameObject go)
+        static void AddHousePart(List<Renderer> list, GameObject go)
         {
-            go.layer = k_CutawayLayer;
+            go.layer = k_HouseLayer;
             list.Add(go.GetComponent<Renderer>());
         }
 
@@ -154,10 +156,19 @@ namespace YBR.EditorTools
             vertical.Center = 14f;
             orbital.VerticalAxis = vertical;
             playerCamGo.AddComponent<CinemachineRotationComposer>();
-            playerCamGo.AddComponent<CinemachineDeoccluder>();
+            // Indoors the camera stays inside the room: the house walls and roof (on the house layer) push
+            // it in front of them, so they never need hiding. Furniture does not move the camera.
+            var deoccluder = playerCamGo.AddComponent<CinemachineDeoccluder>();
+            deoccluder.CollideAgainst = 1 << k_HouseLayer;
+            deoccluder.AvoidObstacles.Enabled = true;
+            deoccluder.AvoidObstacles.CameraRadius = 0.25f;
+            deoccluder.AvoidObstacles.Strategy = CinemachineDeoccluder.ObstacleAvoidance.ResolutionStrategy.PullCameraForward;
+            deoccluder.AvoidObstacles.Damping = 0.15f;
+            deoccluder.AvoidObstacles.DampingWhenOccluded = 0f;
             var look = playerCamGo.AddComponent<CameraLookDriver>();
             Set(look, "m_Orbital", orbital);
 
+            var roomZones = new List<Collider>();
             foreach (var parts in new[] { house, flyingHouse })
             {
                 var root = parts.Root;
@@ -167,12 +178,11 @@ namespace YBR.EditorTools
                 var trigger = zone.AddComponent<BoxCollider>();
                 trigger.isTrigger = true;
                 trigger.size = new Vector3(6.8f, 2.6f, 5.8f);
+                roomZones.Add(trigger);
                 var radiusZone = zone.AddComponent<CameraRadiusZone>();
                 Set(radiusZone, "m_Driver", look);
-                SetFloat(radiusZone, "m_Radius", 3.4f);
-                var cutaway = zone.AddComponent<RoomCutaway>();
-                SetArray(cutaway, "m_Roof", parts.Roof.ToArray());
-                SetArray(cutaway, "m_Walls", parts.Walls.ToArray());
+                SetFloat(radiusZone, "m_Radius", k_IndoorCameraRadius);
+                SetFloat(radiusZone, "m_MaxPitch", 30f);
             }
 
             // ---- Post: real colors, pulled to gray ----
@@ -195,7 +205,17 @@ namespace YBR.EditorTools
             var wind = systems.AddComponent<WindController>();
             Set(wind, "m_Sun", sun);
             Set(wind, "m_Camera", camera);
-            Set(wind, "m_Dust", BuildDust(player.transform));
+            var dust = BuildDust(player.transform);
+            // No storm dust inside the rooms.
+            var dustTrigger = dust.trigger;
+            dustTrigger.enabled = true;
+            foreach (var zone in roomZones)
+                dustTrigger.AddCollider(zone);
+            dustTrigger.inside = ParticleSystemOverlapAction.Kill;
+            dustTrigger.enter = ParticleSystemOverlapAction.Kill;
+            dustTrigger.outside = ParticleSystemOverlapAction.Ignore;
+            dustTrigger.exit = ParticleSystemOverlapAction.Ignore;
+            Set(wind, "m_Dust", dust);
             Set(wind, "m_WindLoop", windLoop);
             Set(wind, "m_Player", player.GetComponent<PlayerController>());
 
@@ -385,22 +405,22 @@ namespace YBR.EditorTools
 
             // Walls with a door gap centered in the front wall.
             const float wallHeight = 2.6f;
-            AddCutaway(parts.Walls, Box("Wall_Back", root, P(0f, wallHeight / 2f, 3f), new Vector3(7.2f, wallHeight, 0.2f), "House"));
-            AddCutaway(parts.Walls, Box("Wall_Left", root, P(-3.5f, wallHeight / 2f, 0f), new Vector3(0.2f, wallHeight, 6f), "House"));
-            AddCutaway(parts.Walls, Box("Wall_Right", root, P(3.5f, wallHeight / 2f, 0f), new Vector3(0.2f, wallHeight, 6f), "House"));
-            AddCutaway(parts.Walls, Box("Wall_Front_L", root, P(-2.1f, wallHeight / 2f, -3f), new Vector3(3f, wallHeight, 0.2f), "House"));
-            AddCutaway(parts.Walls, Box("Wall_Front_R", root, P(2.1f, wallHeight / 2f, -3f), new Vector3(3f, wallHeight, 0.2f), "House"));
-            AddCutaway(parts.Walls, Box("Lintel", root, P(0f, 2.5f, -3f), new Vector3(1.2f, 0.2f, 0.2f), "House"));
-            AddCutaway(parts.Walls, Box("Window_L", root, P(-3.41f, 1.5f, 0.3f), new Vector3(0.02f, 0.8f, 1f), "Window", collider: false));
-            AddCutaway(parts.Walls, Box("Window_R", root, P(3.41f, 1.5f, 0.3f), new Vector3(0.02f, 0.8f, 1f), "Window", collider: false));
+            AddHousePart(parts.Walls, Box("Wall_Back", root, P(0f, wallHeight / 2f, 3f), new Vector3(7.2f, wallHeight, 0.2f), "House"));
+            AddHousePart(parts.Walls, Box("Wall_Left", root, P(-3.5f, wallHeight / 2f, 0f), new Vector3(0.2f, wallHeight, 6f), "House"));
+            AddHousePart(parts.Walls, Box("Wall_Right", root, P(3.5f, wallHeight / 2f, 0f), new Vector3(0.2f, wallHeight, 6f), "House"));
+            AddHousePart(parts.Walls, Box("Wall_Front_L", root, P(-2.1f, wallHeight / 2f, -3f), new Vector3(3f, wallHeight, 0.2f), "House"));
+            AddHousePart(parts.Walls, Box("Wall_Front_R", root, P(2.1f, wallHeight / 2f, -3f), new Vector3(3f, wallHeight, 0.2f), "House"));
+            AddHousePart(parts.Walls, Box("Lintel", root, P(0f, 2.5f, -3f), new Vector3(1.2f, 0.2f, 0.2f), "House"));
+            AddHousePart(parts.Walls, Box("Window_L", root, P(-3.41f, 1.5f, 0.3f), new Vector3(0.02f, 0.8f, 1f), "Window", collider: false));
+            AddHousePart(parts.Walls, Box("Window_R", root, P(3.41f, 1.5f, 0.3f), new Vector3(0.02f, 0.8f, 1f), "Window", collider: false));
 
             // Ridge runs parallel to the door wall, so the gables are the left and right walls.
             var roofFront = Box("Roof_Front", root, P(0f, 3.25f, -1.6f), new Vector3(7.6f, 0.15f, 3.7f), "Roof");
             roofFront.transform.rotation = Quaternion.Euler(-28f, 0f, 0f);
-            AddCutaway(parts.Roof, roofFront);
+            AddHousePart(parts.Roof, roofFront);
             var roofBack = Box("Roof_Back", root, P(0f, 3.25f, 1.6f), new Vector3(7.6f, 0.15f, 3.7f), "Roof");
             roofBack.transform.rotation = Quaternion.Euler(28f, 0f, 0f);
-            AddCutaway(parts.Roof, roofBack);
+            AddHousePart(parts.Roof, roofBack);
             if (!flying)
                 Box("Doorstep", root, P(0f, 0.06f, -3.45f), new Vector3(1.4f, 0.12f, 0.6f), "Wood");
 
@@ -496,12 +516,12 @@ namespace YBR.EditorTools
                 // The door cuts away with the front wall; open, it stands right where the indoor camera sits.
                 if (renderer.name.StartsWith("HS_Wall_") || renderer.name == "HS_Door")
                 {
-                    renderer.gameObject.layer = k_CutawayLayer;
+                    renderer.gameObject.layer = k_HouseLayer;
                     parts.Walls.Add(renderer);
                 }
                 else if (renderer.name == "HS_Roof")
                 {
-                    renderer.gameObject.layer = k_CutawayLayer;
+                    renderer.gameObject.layer = k_HouseLayer;
                     parts.Roof.Add(renderer);
                 }
             }

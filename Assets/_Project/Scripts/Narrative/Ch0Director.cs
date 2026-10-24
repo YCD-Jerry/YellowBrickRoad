@@ -66,7 +66,7 @@ namespace YBR.Narrative
         [Header("Tuning")]
         [SerializeField] int m_FetchRounds = 2;
         [SerializeField] float m_LidOpenAngle = 110f;
-        [SerializeField] float m_IndoorCameraRadius = 3.4f;
+        [SerializeField] float m_IndoorCameraRadius = 2.3f;
         [Tooltip("\"Halfway across the room\": how close to the trap door the house lurches.")]
         [SerializeField] float m_CellarTriggerRadius = 1.6f;
         [Tooltip("How far ahead of Toto's feet he sets the stick down: under his mouth, just past the forepaws.")]
@@ -375,6 +375,7 @@ namespace YBR.Narrative
 
             m_Look.SetYaw(m_FlightPlayerSpawn.eulerAngles.y);
             m_Look.SetRadius(m_IndoorCameraRadius);
+            m_Look.SetMaxPitch(30f);       // stay under the ceiling of the flying house
             m_PlayerCamera.PreviousStateIsValid = false;
             m_CameraFx.SwayDegrees = 3.5f;
             m_Wind.SetImmediate(0.9f);

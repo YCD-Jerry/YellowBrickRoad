@@ -151,6 +151,11 @@ namespace YBR.Narrative
             if (canvas == null || camera == null)
                 yield break;
 
+            // The star takes the house's place: the speck vanishes the moment it flashes.
+            var screenAtFlash = camera.WorldToScreenPoint(m_House.position);
+            foreach (var r in m_House.GetComponentsInChildren<Renderer>())
+                r.enabled = false;
+
             var go = new GameObject("Twinkle", typeof(RectTransform), typeof(Image));
             var rect = (RectTransform)go.transform;
             rect.SetParent(canvas.transform, false);
@@ -168,8 +173,7 @@ namespace YBR.Narrative
             for (float t = 0f; t < m_TwinkleSeconds; t += Time.deltaTime)
             {
                 float k = t / m_TwinkleSeconds;
-                var screen = camera.WorldToScreenPoint(m_House.position);
-                RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screen, null, out var local);
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screenAtFlash, null, out var local);
                 rect.anchoredPosition = local;
                 float pop = Mathf.Sin(Mathf.PI * k);
                 rect.localScale = Vector3.one * (pop * pop * 1.2f);

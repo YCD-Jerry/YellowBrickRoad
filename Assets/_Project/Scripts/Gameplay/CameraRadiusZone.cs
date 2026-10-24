@@ -2,23 +2,34 @@ using UnityEngine;
 
 namespace YBR.Gameplay
 {
-    /// <summary>Trigger volume that pulls the orbit camera closer while the player is inside (rooms).</summary>
+    /// <summary>
+    /// Trigger volume for rooms: while the player is inside, the orbit camera comes in close and keeps
+    /// below the ceiling, so it stays in the room (the deoccluder keeps it off the walls).
+    /// </summary>
     [RequireComponent(typeof(Collider))]
     public class CameraRadiusZone : MonoBehaviour
     {
         [SerializeField] CameraLookDriver m_Driver;
         [SerializeField] float m_Radius = 3f;
+        [Tooltip("Highest camera pitch above the player while inside, in degrees.")]
+        [SerializeField] float m_MaxPitch = 30f;
 
         void OnTriggerEnter(Collider other)
         {
             if (m_Driver != null && other.GetComponent<PlayerController>() != null)
+            {
                 m_Driver.SetRadius(m_Radius);
+                m_Driver.SetMaxPitch(m_MaxPitch);
+            }
         }
 
         void OnTriggerExit(Collider other)
         {
             if (m_Driver != null && other.GetComponent<PlayerController>() != null)
+            {
                 m_Driver.ResetRadius();
+                m_Driver.ResetMaxPitch();
+            }
         }
     }
 }
