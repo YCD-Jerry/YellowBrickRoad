@@ -1,7 +1,7 @@
 # 美术任务队列 / Art Request Queue
 
 Claude 和 ChatGPT（Codex）共用的任务板。Claude 写需求和提示词，ChatGPT 出图，Claude 审核。
-**ChatGPT 请先读 `AGENTS.md` 和 `STYLE_GUIDE.md`。**
+**ChatGPT 请先读 `TEAM.md`、`AGENTS.md` 和 `STYLE_GUIDE.md`。**
 
 ## 状态
 
