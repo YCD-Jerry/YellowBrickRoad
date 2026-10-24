@@ -365,11 +365,12 @@ A single [OBJECT], centered with generous margin, the whole object visible, thre
 | ART-039 | 已完成 | concept/ART-039_oil_lamp_v1.png | tin kerosene oil lamp with a glass chimney |
 | ART-040 | 已完成 | concept/ART-040_stick_v1.png | short weathered wooden stick, slightly crooked, the kind a dog loves to fetch |
 | ART-041 | 已完成 | concept/ART-041_fence_v1.png | segment of weathered split-rail wooden fence with two posts |
-| ART-042 | 进行中 | concept/ART-042_water_pump_v1.png | old cast-iron hand water pump on a small wooden platform |
+| ART-042 | 已完成 | concept/ART-042_water_pump_v1.png | old cast-iron hand water pump on a small wooden platform |
 
 道具的 ChatGPT 备注和 Claude 审核写在下面，格式：`ART-0xx：备注内容`。
 
 - ChatGPT 备注：
+  - ART-042：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B，补充尺寸、完整入画、留白、无文字和哑光约束。单件铸铁手泵含把手、出水口和小木平台，完整可辨；平台被画成带短脚底座，绿色旧漆较显眼，游戏里可去饱和。实际1254x1254。
   - ART-041：内置 image_gen（未提供模型版本）；模板替换 OBJECT、STYLE B，补充尺寸、完整入画、留白和哑光约束。单段两立柱、两横杆劈木栅栏完整，无地景或其他物体；木纹较密且有浅绿色旧斑，面数和纹理可在建模时简化。实际1254x1254。
   - ART-040：内置 image_gen（未提供模型版本）；按模板替换 OBJECT、STYLE B，追加尺寸、无文字、完整入画和哑光约束。单根微弯旧木棍完整，无额外物体；断口碎木和树皮略复杂，可在建模时简化圆润，右侧留白偏少。实际1254x1254。
   - ART-039：内置 image_gen（未提供模型版本）；按模板替换 OBJECT、STYLE B 并追加完整入画、尺寸、留白、简化材质。单件金属煤油灯完整，玻璃罩、灯芯和油箱可辨。生成成带提手和护架的提灯式，玻璃较浑浊，供审核；实际1254x1254。
@@ -405,8 +406,8 @@ A single [OBJECT], centered with generous margin, the whole object visible, thre
 
 | 任务 | 状态 | 输出文件 | 内容 |
 |---|---|---|---|
-| ART-070 | 待做 | concept/ART-070_tex_wall_planks_v1.png | horizontal weathered wooden wall planks with blistered, peeling paint faded to dusty gray-brown, a few nail heads |
-| ART-071 | 待做 | concept/ART-071_tex_floorboards_v1.png | worn wooden floorboards seen straight from above, long planks, scuffs and dust, warm gray-brown |
+| ART-070 | 已完成 | concept/ART-070_tex_wall_planks_v1.png | horizontal weathered wooden wall planks with blistered, peeling paint faded to dusty gray-brown, a few nail heads |
+| ART-071 | 已完成 | concept/ART-071_tex_floorboards_v1.png | worn wooden floorboards seen straight from above, long planks, scuffs and dust, warm gray-brown |
 | ART-072 | 待做 | concept/ART-072_tex_roof_shingles_v1.png | old wooden roof shingles in overlapping rows, sun-bleached and gray, a few cracked or missing pieces |
 | ART-073 | 待做 | concept/ART-073_tex_prairie_earth_v1.png | sun-baked plowed Kansas prairie earth seen straight from above, gray with fine cracks and sparse dry grass stubble |
 
@@ -415,6 +416,10 @@ A single [OBJECT], centered with generous margin, the whole object visible, thre
 ```text
 Seamless tileable texture, [CONTENT], viewed straight on with no perspective, flat even lighting, no shadows, no text, edges wrap perfectly on all four sides. Hand-painted matte look matching: {STYLE}
 ```
+
+- ChatGPT 贴图备注（2026-10-24）：
+  - ART-070：内置 image_gen（未提供模型版本），按无缝模板替换 CONTENT 和 STYLE B，追加正视、无透视、无暗角、四边铺满、均匀光照约束。横向旧木板、剥落漆和钉头完整；实际1254x1254。尚未达到可确认的无缝标准：RGB边缘平均差（0～255）左右11.75、上下16.63，内部相邻像素基线X4.00/Y11.76；边缘明显较不连续，需Claude做拼接修复/平铺预览，勿直接当作无缝成品。状态已完成仅表示原图已生成待审核。
+  - ART-071：同上工具与模板，磨旧长地板、灰褐色手绘质感，实际1254x1254；RGB边缘平均差左右5.44、上下16.91，内部基线X2.20/Y5.67，上下缝不连续，需Claude处理边缘后才能用于无缝平铺。状态已完成仅表示原图已生成待审核。
 
 ## B. 旁白插画（序章 6 页旁白，每页一张）
 

@@ -486,7 +486,8 @@ namespace YBR.EditorTools
             parts.Roof = new List<Renderer>();
             foreach (var renderer in house.GetComponentsInChildren<MeshRenderer>())
             {
-                if (renderer.name.StartsWith("HS_Wall_"))
+                // The door cuts away with the front wall; open, it stands right where the indoor camera sits.
+                if (renderer.name.StartsWith("HS_Wall_") || renderer.name == "HS_Door")
                 {
                     renderer.gameObject.layer = k_CutawayLayer;
                     parts.Walls.Add(renderer);

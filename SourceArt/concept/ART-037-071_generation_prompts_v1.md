@@ -57,3 +57,7 @@ Output size: 1024x1024. The material fills the ENTIRE square edge to edge, no bo
 Seamless tileable texture, worn wooden floorboards seen straight from above, long planks, scuffs and dust, warm gray-brown, viewed straight on with no perspective, flat even lighting, no shadows, no text, edges wrap perfectly on all four sides. Hand-painted matte look matching: Stylized 3D game art like a cozy hand-crafted animated storybook: soft rounded shapes, gentle volumetric light, painterly hand-textured surfaces, warm atmospheric haze, a miniature diorama feel, subtle watercolor softness in the sky, slightly exaggerated proportions. Simplified, readable forms and matte hand-painted textures rather than photographic detail; characters slightly stylized with a little larger heads and hands. Not photorealistic. No resemblance to the 1939 MGM film.
 Output size: 1024x1024. The material fills the ENTIRE square edge to edge, no border, no object silhouette, no vignette, no directional illumination. This is a repeating albedo texture for a game, not a photograph of a sample tile. Matching pattern alignment and color across opposite edges.
 ```
+
+## 核验
+
+8张图均为1254x1254。070边缘平均RGB差：LR11.75/TB16.63，内部相邻基线X4.00/Y11.76；071：LR5.44/TB16.91，内部基线X2.20/Y5.67。指标为边缘不连续的诊断线索，并非完整的视觉平铺验证。当前不能声称无缝，待Claude处理。
