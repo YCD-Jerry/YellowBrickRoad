@@ -301,23 +301,34 @@ def table(c):
 
 
 def chair(c):
-    """ART-033 v2: simple kitchen chair: back legs that rise into the back posts, three flat slats under
-    a curved top rail, a thick seat, slightly splayed front legs and stretchers."""
+    """ART-033 v2: simple kitchen chair: rear legs rising into back posts that lean back a little, three
+    flat slats standing on a lower back rail and capped by the top rail, a thick seat, stretchers.
+    Every back part shares one lean, so slats, rails and posts stay joined."""
     p = Piece("PR_Chair")
     s, seat = 0.42, 0.45
-    back = s / 2 - 0.03
+    back = s / 2 - 0.035                  # z of the back legs; the front faces -z
+    side = s / 2 - 0.035                  # x of the legs
+    lean = 0.1                            # radians; positive rot_x tips a part's top toward +z (back)
+    post_h = 0.5                          # back posts rise this far above the seat
+
+    def on_back(height):
+        """z of the leaning back plane at `height` above the seat."""
+        return back + height * math.tan(lean)
+
     p.box((0, seat, -0.01), (s, 0.045, s + 0.02), "M_WoodLight")
     for sx in (-1, 1):
-        x = sx * (s / 2 - 0.035)
-        p.box((x, seat / 2, -back), (0.04, seat, 0.04), "M_WoodLight", rot_x=-0.04, rot_z=-sx * 0.04)   # front legs
-        p.box((x, 0.475, back), (0.042, 0.95, 0.042), "M_WoodLight", rot_x=-0.08)                   # rear leg + post
-        p.box((x, 0.16, 0), (0.025, 0.03, s - 0.08), "M_WoodLight", bevel=False)                     # side stretchers
-    p.box((0, 0.2, -back), (s - 0.1, 0.03, 0.025), "M_WoodLight", bevel=False)                       # front stretcher
-    for x in (-0.11, 0, 0.11):
-        p.box((x, seat + 0.24, back + 0.02), (0.055, 0.36, 0.02), "M_WoodLight", rot_x=-0.08)
-    # Curved top rail: two halves tilted up toward the middle.
-    for sx in (-1, 1):
-        p.box((sx * 0.105, seat + 0.46, back + 0.04), (0.23, 0.08, 0.035), "M_WoodLight", rot_x=-0.08, rot_z=sx * 0.12)
+        x = sx * side
+        p.box((x, seat / 2, -back), (0.04, seat, 0.04), "M_WoodLight")                       # front legs
+        p.box((x, (seat + 0.02) / 2, back), (0.042, seat + 0.02, 0.042), "M_WoodLight")       # rear legs
+        p.box((x, seat + post_h / 2, on_back(post_h / 2)), (0.042, post_h, 0.042), "M_WoodLight", rot_x=lean)
+        p.box((x, 0.16, 0), (0.025, 0.03, 2 * back), "M_WoodLight", bevel=False)              # side stretchers
+    p.box((0, 0.22, -back), (2 * side, 0.03, 0.025), "M_WoodLight", bevel=False)              # front stretcher
+    p.box((0, seat + 0.05, on_back(0.05)), (2 * side, 0.05, 0.03), "M_WoodLight", rot_x=lean)  # lower back rail
+    slat_bottom, slat_top = 0.07, 0.42
+    mid = (slat_bottom + slat_top) / 2
+    for x in (-0.1, 0.0, 0.1):
+        p.box((x, seat + mid, on_back(mid)), (0.055, slat_top - slat_bottom + 0.02, 0.02), "M_WoodLight", rot_x=lean)
+    p.box((0, seat + 0.45, on_back(0.45)), (s + 0.02, 0.09, 0.036), "M_WoodLight", rot_x=lean)  # top rail over the posts
     return p
 
 

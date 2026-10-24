@@ -230,7 +230,7 @@ def build(collection):
     b.box((DOOR_W / 2 - 0.02, DOOR_H / 2, 0), (DOOR_W - 0.04, DOOR_H - 0.02, 0.06), "M_Door")
     for yy in (0.4, DOOR_H - 0.4):
         b.box((DOOR_W / 2, yy, -0.04), (DOOR_W - 0.12, 0.12, 0.03), "M_Door")
-    b.box((DOOR_W - 0.15, DOOR_H * 0.45, -0.06), (0.05, 0.05, 0.05), "M_Iron")
+    b.box((DOOR_W - 0.15, DOOR_H * 0.45, -0.05), (0.05, 0.05, 0.05), "M_Iron")             # latch, on the leaf
     door = b.finish(collection)
     door.location = U(-DOOR_W / 2, FLOOR_TOP, -3.0)
     objs.append(door)
@@ -239,7 +239,7 @@ def build(collection):
     b.box((0, 0.025, -TRAP / 2), (TRAP - 0.02, 0.05, TRAP - 0.02), "M_Door")
     for zz in (-0.2, -0.8):
         b.box((0, 0.055, zz), (TRAP - 0.1, 0.02, 0.1), "M_Door")
-    b.box((0, 0.07, -0.5), (0.16, 0.02, 0.16), "M_Iron")
+    b.box((0, 0.059, -0.5), (0.16, 0.02, 0.16), "M_Iron")                                  # ring plate, on the lid
     trap = b.finish(collection)
     trap.location = U(TRAP_X, FLOOR_TOP, TRAP_Z + TRAP / 2)
     objs.append(trap)

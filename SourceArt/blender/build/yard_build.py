@@ -75,13 +75,15 @@ def shed():
             p.box((sx * (hw - 0.08), h / 2, sz * (hd - 0.08)), (0.16, h, 0.16), "M_WoodWeathered")
     p.box((0, 0.06, -hd + 0.06), (SHED_W, 0.12, 0.12), "M_WoodWeathered")
     p.box((0, 0.06, hd - 0.06), (SHED_W, 0.12, 0.12), "M_WoodWeathered")
+    for sx in (-1, 1):
+        p.box((sx * (hw - 0.06), 0.06, 0), (0.12, 0.12, SHED_D), "M_WoodWeathered")    # side sills carry the side boards
 
     def boards_x(z, skip_door):
         x = -hw + 0.16 + board / 2
         while x < hw - 0.16:
             top = shed_height(x) - 0.02 + rng.uniform(-0.03, 0.01)
             in_door = skip_door and abs(x - DOOR_X) < DOOR_W / 2 + board / 2 - 0.02
-            bottom = DOOR_H + 0.12 if in_door else 0.1
+            bottom = DOOR_H + 0.12 if in_door else 0.06      # boards stand on the sill
             if top > bottom:
                 p.box((x, (top + bottom) / 2, z), (board, top - bottom, t), "M_BarnRed")
             x += board + gap
@@ -90,7 +92,7 @@ def shed():
         z = -hd + 0.16 + board / 2
         while z < hd - 0.16:
             h = top - 0.02 + rng.uniform(-0.03, 0.01)
-            p.box((x, (h + 0.1) / 2, z), (t, h - 0.1, board), "M_BarnRed")
+            p.box((x, (h + 0.06) / 2, z), (t, h - 0.06, board), "M_BarnRed")
             z += board + gap
 
     boards_x(-hd + 0.02, skip_door=True)
@@ -99,8 +101,8 @@ def shed():
     boards_z(hw - 0.02, SHED_LOW)
 
     # Horizontal girts on the outside (ART-024's cross plank on the side wall).
-    p.box((hw + 0.03, 2.0, 0), (0.05, 0.14, SHED_D - 0.3), "M_WoodWeathered")
-    p.box((0.6, 1.95, hd + 0.03), (SHED_W - 1.5, 0.14, 0.05), "M_WoodWeathered")
+    p.box((hw + 0.022, 2.0, 0), (0.05, 0.14, SHED_D - 0.3), "M_WoodWeathered")      # nailed onto the boards
+    p.box((0.6, 1.95, hd + 0.022), (SHED_W - 1.5, 0.14, 0.05), "M_WoodWeathered")
 
     # Door frame, sill board and doorstep.
     for side in (-1, 1):
@@ -134,19 +136,21 @@ def shed():
     # Lean-to roof: weathered boards running down the slope, a few of them still red, past every edge.
     slope = math.atan2(SHED_HIGH - SHED_LOW, SHED_W)
     length = math.hypot(SHED_W + 0.7, SHED_HIGH - SHED_LOW)
-    z = -hd - 0.35
-    while z < hd + 0.35:
+    eave = hd + 0.35
+    z = -eave
+    while z < eave - 0.01:
         width = rng.uniform(0.24, 0.32)
+        if eave - z - width < 0.15:
+            width = eave - z                                   # the last board ends at the eave
         mat = "M_BarnRed" if rng.random() < 0.35 else "M_WoodWeathered"
-        lift = rng.uniform(0.0, 0.025)
+        lift = rng.uniform(0.0, 0.01)
         center_y = (SHED_HIGH + SHED_LOW) / 2 + 0.12 + lift
-        p.box_pivot((0, 0, 0), (length, 0.05, width - 0.02), mat, (0.0, center_y, z + width / 2), tilt=-slope)
+        p.box_pivot((0, 0, 0), (length, 0.05, width - 0.006), mat, (0.0, center_y, z + width / 2), tilt=-slope)
         z += width
-    # Rafter ends sticking out front and back, under the roof.
+    # Rafters under the boards, running the full depth and showing their ends front and back.
     for x in (-2.2, -1.1, 0.0, 1.1, 2.2):
         y = shed_height(x) + 0.04
-        for sz in (-1, 1):
-            p.box_pivot((0, 0, 0), (0.12, 0.14, 0.45), "M_WoodWeathered", (x, y, sz * (hd + 0.05)), tilt=-slope)
+        p.box_pivot((0, 0, 0), (0.12, 0.14, 2 * eave), "M_WoodWeathered", (x, y, 0.0), tilt=-slope)
     return p
 
 
@@ -192,12 +196,12 @@ def pump():
     p.cylinder((0, top + 0.42, 0), 0.075, 0.72, "M_PumpGreen", 14, radius_top=0.065)
     for y in (0.12, 0.45, 0.78):
         p.cylinder((0, top + y, 0), 0.085, 0.04, "M_PumpGreen", 14)
-    p.cylinder((0, top + 0.84, 0), 0.08, 0.06, "M_Iron", 14)
+    p.cylinder((0, top + 0.8, 0), 0.08, 0.06, "M_Iron", 14)                  # cap, sitting on the barrel
     # Spout out the front, turning down at the tip.
     p.cylinder((0, top + 0.6, -0.16), 0.035, 0.22, "M_PumpGreen", 10, axis="z")
     p.cylinder((0, top + 0.56, -0.27), 0.032, 0.1, "M_PumpGreen", 10)
     # Handle: a swan-neck bar from the top, rising back and curving down.
-    pivot = (0, top + 0.9, 0.02)
+    pivot = (0, top + 0.86, 0.02)
     p.box_pivot((0, 0.08, 0.04), (0.04, 0.2, 0.04), "M_PumpGreen", pivot, pitch=math.radians(-25))
     p.box_pivot((0, 0.17, 0.2), (0.035, 0.035, 0.3), "M_PumpGreen", pivot, pitch=math.radians(-12))
     p.box_pivot((0, 0.04, 0.38), (0.035, 0.035, 0.3), "M_PumpGreen", pivot, pitch=math.radians(-55))

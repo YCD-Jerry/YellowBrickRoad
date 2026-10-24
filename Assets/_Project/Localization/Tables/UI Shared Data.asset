@@ -67,6 +67,10 @@ MonoBehaviour:
     m_Key: ui_prompt_lie
     m_Metadata:
       m_Items: []
+  - m_Id: 526663199744000
+    m_Key: ui_skip
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

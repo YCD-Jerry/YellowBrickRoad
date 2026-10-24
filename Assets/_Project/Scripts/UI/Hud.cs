@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.Localization;
 using UnityEngine.UI;
 using YBR.Core;
@@ -40,6 +41,9 @@ namespace YBR.UI
         [SerializeField] LocalizedTMP m_NarrationBody;
         [SerializeField] CanvasGroup m_ContinueGroup;
         [SerializeField] LocalizedTMP m_ContinueText;
+        [Tooltip("Top-right Skip on narration pages: click it, or press Esc, to skip the rest of the page.")]
+        [SerializeField] CanvasGroup m_SkipGroup;
+        [SerializeField] LocalizedTMP m_SkipText;
 
         [Header("Fade")]
         [SerializeField] CanvasGroup m_Fade;
@@ -50,6 +54,7 @@ namespace YBR.UI
         Coroutine m_Subtitle;
         bool m_ObjectiveVisible;
         bool m_TutorialVisible;
+        bool m_SkipRequested;
 
         public bool NarrationShowing { get; private set; }
 
@@ -62,6 +67,11 @@ namespace YBR.UI
             m_SubtitleGroup.alpha = 0f;
             m_NarrationGroup.alpha = 0f;
             m_ContinueText.Set(Loc.Get(Loc.UI, "ui_continue"));
+            if (m_SkipGroup != null)
+            {
+                m_SkipGroup.alpha = 0f;
+                m_SkipText.Set(Loc.Get(Loc.UI, "ui_skip"));
+            }
         }
 
         void OnEnable()
@@ -89,6 +99,22 @@ namespace YBR.UI
             bool holding = current != null && current.Kind == InteractionKind.Hold;
             m_HoldFill.enabled = holding;
             m_HoldFill.fillAmount = holding ? m_Interactor.HoldProgress : 0f;
+
+            UpdateSkip(step);
+        }
+
+        /// <summary>Skip brightens under the mouse; a click on it, or Esc, skips the narration page.</summary>
+        void UpdateSkip(float step)
+        {
+            if (m_SkipGroup == null)
+                return;
+            var mouse = Mouse.current;
+            bool hover = NarrationShowing && mouse != null &&
+                         RectTransformUtility.RectangleContainsScreenPoint((RectTransform)m_SkipGroup.transform, mouse.position.ReadValue(), null);
+            float target = NarrationShowing && !m_SkipRequested ? (hover ? 1f : 0.55f) : 0f;
+            m_SkipGroup.alpha = Mathf.MoveTowards(m_SkipGroup.alpha, target, step);
+            if (NarrationShowing && ((hover && mouse.leftButton.wasPressedThisFrame) || GameInput.Pause.WasPressedThisFrame()))
+                m_SkipRequested = true;
         }
 
         // ---- Objective and tutorial ----
@@ -164,6 +190,7 @@ namespace YBR.UI
         public IEnumerator ShowNarration(LocalizedString title, params LocalizedString[] paragraphs)
         {
             NarrationShowing = true;
+            m_SkipRequested = false;
             m_ContinueGroup.alpha = 0f;
             m_NarrationBodyGroup.alpha = 0f;
 
@@ -177,29 +204,47 @@ namespace YBR.UI
                 m_NarrationTitle.Clear();
             }
 
-            yield return FadeGroup(m_NarrationGroup, 1f, 0.8f);
+            yield return Skippable(FadeGroup(m_NarrationGroup, 1f, 0.8f));
 
             foreach (var paragraph in paragraphs)
             {
+                if (m_SkipRequested)
+                    break;
                 yield return paragraph.GetLocalizedStringAsync();
                 m_NarrationBody.Set(paragraph);
-                yield return FadeGroup(m_NarrationBodyGroup, 1f, 0.8f);
-                yield return new WaitForSeconds(0.6f);
-                yield return FadeGroup(m_ContinueGroup, 0.6f, 0.4f);
-                yield return WaitForAdvance();
+                yield return Skippable(FadeGroup(m_NarrationBodyGroup, 1f, 0.8f));
+                yield return Skippable(Wait(0.6f));
+                yield return Skippable(FadeGroup(m_ContinueGroup, 0.6f, 0.4f));
+                yield return Skippable(WaitForAdvance());
                 m_ContinueGroup.alpha = 0f;
-                yield return FadeGroup(m_NarrationBodyGroup, 0f, 0.4f);
+                yield return Skippable(FadeGroup(m_NarrationBodyGroup, 0f, 0.4f));
             }
 
             if (paragraphs.Length == 0)
             {
-                yield return FadeGroup(m_ContinueGroup, 0.6f, 0.4f);
-                yield return WaitForAdvance();
+                yield return Skippable(FadeGroup(m_ContinueGroup, 0.6f, 0.4f));
+                yield return Skippable(WaitForAdvance());
                 m_ContinueGroup.alpha = 0f;
             }
 
-            yield return FadeGroup(m_NarrationGroup, 0f, 0.8f);
+            // A skipped page leaves quickly.
+            m_ContinueGroup.alpha = 0f;
+            yield return FadeGroup(m_NarrationGroup, 0f, m_SkipRequested ? 0.35f : 0.8f);
+            m_NarrationBodyGroup.alpha = 0f;
             NarrationShowing = false;
+        }
+
+        /// <summary>Runs `routine` until it ends or the player skips the narration.</summary>
+        IEnumerator Skippable(IEnumerator routine)
+        {
+            while (!m_SkipRequested && routine.MoveNext())
+                yield return routine.Current;
+        }
+
+        static IEnumerator Wait(float seconds)
+        {
+            for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)
+                yield return null;
         }
 
         public void SetContinueText(LocalizedString text) => m_ContinueText.Set(text);

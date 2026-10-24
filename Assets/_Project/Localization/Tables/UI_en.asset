@@ -70,6 +70,10 @@ MonoBehaviour:
     m_Localized: F  Lie down
     m_Metadata:
       m_Items: []
+  - m_Id: 526663199744000
+    m_Localized: "Skip  \xBB"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

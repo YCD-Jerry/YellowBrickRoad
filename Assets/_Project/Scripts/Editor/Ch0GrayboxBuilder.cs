@@ -959,6 +959,15 @@ namespace YBR.EditorTools
             Set(hud, "m_NarrationBody", body);
             Set(hud, "m_ContinueGroup", continueGroup);
             Set(hud, "m_ContinueText", continueText);
+
+            // Skip, top right of the narration page: click it or press Esc to skip the whole page.
+            var skipGroup = Group("SkipGroup", narration.transform, Vector2.one, new Vector2(-56f, -44f), new Vector2(190f, 58f), Vector2.one);
+            var skipBack = skipGroup.gameObject.AddComponent<Image>();
+            skipBack.color = new Color(1f, 1f, 1f, 0.07f);
+            skipBack.raycastTarget = false;
+            var skipText = Text("Skip", skipGroup.transform, font, 28f, warmWhite, TextAlignmentOptions.Center);
+            Set(hud, "m_SkipGroup", skipGroup);
+            Set(hud, "m_SkipText", skipText);
             return hud;
         }
 
