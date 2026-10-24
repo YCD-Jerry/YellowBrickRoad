@@ -43,6 +43,23 @@ Stylized 3D game art like a cozy hand-crafted animated storybook: soft rounded s
 The prairie is perfectly flat to the horizon: no trees, no hills, no windmill, no fences in the distance. The house has no porch, only a low wooden doorstep. The interior is poor and bare: no rugs, no pictures on the walls, no toys, only the furniture listed.
 ```
 
+7. **四视图里的人物要够大**：人物要占画面高度的 80% 以上，否则拆开后每张图只有几百像素，Tripo 生成不出细节。四个视角排一排时，T-pose 的臂展会限制人物大小，所以**成年人物一律用 A-pose**（手臂向下约 45 度）。多萝西的 T-pose 版已经通过，不用改。
+
+---
+
+## 小屋结构（定稿，2026-10-24）
+
+以 ART-022 v2 室内平面图为准，所有小屋相关的图和模型都照这个来：
+
+- 占地接近正方形，约 **7 米宽、6 米深**，一个房间，没有门廊，门口只有一级低矮的木台阶。
+- **门开在一面长墙的正中**，屋脊和这面墙平行；对面的长墙没有门窗。
+- **两扇小窗**，两面山墙（三角形那两面）各一扇。
+- 室内（从门口往里看）：左后角是叔婶的大床，右前角是多萝西的小床，后墙中间是碗柜，右后角是炉子，左墙边是桌子和四把椅子，右墙边是洗脸架，**地板正中是带铁环的活板门**。
+
+```text
+The single front door is centered on one long wall and the roof ridge runs parallel to that wall; the two short gable walls each have one small window; the back long wall has no openings. Footprint almost square, about 7 m wide and 6 m deep.
+```
+
 ---
 
 ## 原著依据（第一章原文要点）
