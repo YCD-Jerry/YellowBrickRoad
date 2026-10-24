@@ -239,6 +239,8 @@ namespace YBR.EditorTools
             Set(director, "m_WarmGlow", glow);
             Set(director, "m_Toto", toto);
             Set(director, "m_TotoBark", totoBark);
+            if (toto.TryGetComponent<CompanionAnimator>(out var totoAnim))
+                Set(director, "m_TotoAnim", totoAnim);
             Set(director, "m_TotoMouth", totoMouth);
             Set(director, "m_TotoUnderBed", totoUnderBed);
             Set(director, "m_KansasRoot", kansas);
@@ -599,6 +601,9 @@ namespace YBR.EditorTools
             StripRenderer(stick.gameObject);
             var stickModel = Piece("PR_Stick", stick.transform, stick.position, 0f);
             stickModel.transform.localRotation = Quaternion.identity;
+            // The graybox box is sized by its scale; undo it so the model keeps its real size.
+            var boxScale = stick.transform.localScale;
+            stickModel.transform.localScale = new Vector3(1f / boxScale.x, 1f / boxScale.y, 1f / boxScale.z);
             stickModel.layer = k_IgnoreRaycastLayer;
             Set(stick.GetComponent<Interactable>(), "m_Highlight", stickModel.GetComponent<Renderer>());
 
@@ -683,18 +688,44 @@ namespace YBR.EditorTools
             agent.stoppingDistance = 1.2f;
             var follower = root.AddComponent<CompanionFollower>();
 
-            var bodyRoot = new GameObject("Visual").transform;
-            bodyRoot.SetParent(root.transform, false);
-            var torso = Box("Torso", bodyRoot, Vector3.zero, new Vector3(0.3f, 0.26f, 0.5f), "Toto", collider: false);
-            torso.transform.localPosition = new Vector3(0f, 0.24f, 0f);
-            Box("Head", bodyRoot, Vector3.zero, new Vector3(0.22f, 0.22f, 0.22f), "Toto", collider: false).transform.localPosition = new Vector3(0f, 0.38f, 0.3f);
-            Box("Ear_L", bodyRoot, Vector3.zero, new Vector3(0.06f, 0.1f, 0.04f), "Toto", collider: false).transform.localPosition = new Vector3(-0.08f, 0.52f, 0.28f);
-            Box("Ear_R", bodyRoot, Vector3.zero, new Vector3(0.06f, 0.1f, 0.04f), "Toto", collider: false).transform.localPosition = new Vector3(0.08f, 0.52f, 0.28f);
+            Transform bodyRoot;
+            Renderer highlight;
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(CharacterArt.TotoModelPath);
+            if (model != null)
+            {
+                // The rigged Blender Toto (SourceArt/blender/build/toto_build.py), animated from his agent.
+                var visual = (GameObject)PrefabUtility.InstantiatePrefab(model, root.transform);
+                visual.name = "Visual";
+                visual.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+                var animator = visual.GetComponent<Animator>() ?? visual.AddComponent<Animator>();
+                animator.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(CharacterArt.TotoControllerPath);
+                animator.applyRootMotion = false;
+                animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                root.AddComponent<CompanionAnimator>().Configure(animator);
+                bodyRoot = visual.transform;
+                highlight = visual.GetComponentInChildren<SkinnedMeshRenderer>();
+
+                // The mouth rides on the head bone, so a held stick follows every nod and bounce.
+                var head = visual.GetComponentsInChildren<Transform>().First(t => t.name == "head");
+                mouth = Marker("Mouth", head, Vector3.zero);
+                mouth.position = root.transform.TransformPoint(new Vector3(0f, 0.305f, 0.3f));
+                mouth.rotation = root.transform.rotation;
+            }
+            else
+            {
+                bodyRoot = new GameObject("Visual").transform;
+                bodyRoot.SetParent(root.transform, false);
+                var torso = Box("Torso", bodyRoot, Vector3.zero, new Vector3(0.3f, 0.26f, 0.5f), "Toto", collider: false);
+                torso.transform.localPosition = new Vector3(0f, 0.24f, 0f);
+                Box("Head", bodyRoot, Vector3.zero, new Vector3(0.22f, 0.22f, 0.22f), "Toto", collider: false).transform.localPosition = new Vector3(0f, 0.38f, 0.3f);
+                Box("Ear_L", bodyRoot, Vector3.zero, new Vector3(0.06f, 0.1f, 0.04f), "Toto", collider: false).transform.localPosition = new Vector3(-0.08f, 0.52f, 0.28f);
+                Box("Ear_R", bodyRoot, Vector3.zero, new Vector3(0.06f, 0.1f, 0.04f), "Toto", collider: false).transform.localPosition = new Vector3(0.08f, 0.52f, 0.28f);
+                highlight = torso.GetComponent<Renderer>();
+                mouth = Marker("Mouth", root.transform, Vector3.zero);
+                mouth.localPosition = new Vector3(0f, 0.32f, 0.45f);
+            }
             foreach (var child in bodyRoot.GetComponentsInChildren<Transform>())
                 child.gameObject.layer = k_IgnoreRaycastLayer;
-
-            mouth = Marker("Mouth", root.transform, Vector3.zero);
-            mouth.localPosition = new Vector3(0f, 0.32f, 0.45f);
 
             var source = root.AddComponent<AudioSource>();
             source.playOnAwake = false;
@@ -705,7 +736,7 @@ namespace YBR.EditorTools
             Set(barker, "m_Body", bodyRoot);
 
             underBed = root.AddComponent<Interactable>();
-            underBed.Configure(Loc.Get(Loc.UI, "ui_prompt_reach"), InteractionKind.Hold, 1.9f, torso.GetComponent<Renderer>());
+            underBed.Configure(Loc.Get(Loc.UI, "ui_prompt_reach"), InteractionKind.Hold, 1.9f, highlight);
             underBed.enabled = false;
             return follower;
         }

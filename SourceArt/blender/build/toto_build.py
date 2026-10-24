@@ -520,8 +520,8 @@ def build(root, stage="all"):
 
 
 def save_and_export(root):
-    """SourceArt/blender/toto/SM_Toto.blend and the skinned FBX for Unity (Generic rig; import with
-    Bake Axis Conversion). Reference images stay in the .blend only."""
+    """SourceArt/blender/toto/SM_Toto.blend and the skinned FBX for Unity (Generic rig), with one take
+    per action from toto_anim.py. Reference images stay in the .blend only."""
     src = os.path.join(root, "SourceArt", "blender", "toto")
     os.makedirs(src, exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(src, "SM_Toto.blend"))
@@ -533,17 +533,22 @@ def save_and_export(root):
         filepath=os.path.join(out_dir, "SK_Toto.fbx"), use_selection=True, object_types={"ARMATURE", "MESH"},
         apply_unit_scale=True, apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y",
         bake_space_transform=True, mesh_smooth_type="FACE", use_armature_deform_only=True,
-        add_leaf_bones=False, primary_bone_axis="Y", secondary_bone_axis="X", bake_anim=False)
+        add_leaf_bones=False, primary_bone_axis="Y", secondary_bone_axis="X",
+        bake_anim=True, bake_anim_use_all_actions=True, bake_anim_use_nla_strips=False,
+        bake_anim_force_startend_keying=True, bake_anim_simplify_factor=0.0)
     print(f"[toto] faces={len(toto.data.polygons)} bones={len(rig.data.bones)} groups={len(toto.vertex_groups)}")
 
 
 def main():
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", required=True)
     a = parser.parse_args(argv)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     build(a.root)
+    import toto_anim
+    toto_anim.animate(bpy.data.objects["Toto_Rig"])
     save_and_export(a.root)
 
 

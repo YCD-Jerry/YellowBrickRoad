@@ -37,6 +37,7 @@ namespace YBR.Narrative
         [Header("Toto")]
         [SerializeField] CompanionFollower m_Toto;
         [SerializeField] Barker m_TotoBark;
+        [SerializeField] CompanionAnimator m_TotoAnim;
         [SerializeField] Transform m_TotoMouth;
         [SerializeField] Interactable m_TotoUnderBed;
 
@@ -69,7 +70,7 @@ namespace YBR.Narrative
         [Tooltip("\"Halfway across the room\": how close to the trap door the house lurches.")]
         [SerializeField] float m_CellarTriggerRadius = 1.6f;
         [Tooltip("How far ahead of Toto's feet he sets the stick down: under his mouth, just past the forepaws.")]
-        [SerializeField] float m_StickDropForward = 0.45f;
+        [SerializeField] float m_StickDropForward = 0.3f;
 
         AudioClip m_Chime;
         AudioClip m_Thump;
@@ -161,6 +162,8 @@ namespace YBR.Narrative
             m_TotoUnderBed.Interacted -= OnGotToto;
             m_TotoUnderBed.enabled = false;
             m_TotoBark.AutoBark = false;
+            if (m_TotoAnim != null)
+                m_TotoAnim.WagFor(1.6f);
             Celebrate(-60f);
             m_Hud.Say(Dorothy, L("ch0_dor_002"));
             m_Toto.Follow(m_Player.transform);
@@ -235,6 +238,8 @@ namespace YBR.Narrative
                 yield return WaitForInteract(m_StickPickup);
                 m_StickPickup.enabled = false;
                 HoldStick(m_Hand);
+                if (m_TotoAnim != null)
+                    m_TotoAnim.SetSitting(false);
                 m_Toto.Follow(m_Player.transform);
 
                 m_Hud.SetManualPrompt(UI("ui_prompt_throw"));
@@ -266,6 +271,12 @@ namespace YBR.Narrative
                 var toto = m_Toto.transform;
                 DropStickAt(toto.position + toto.forward * m_StickDropForward + Vector3.up * 0.05f);
                 m_TotoBark.Bark();
+                // A happy wag, then he sits by the stick waiting for the next throw.
+                if (m_TotoAnim != null)
+                {
+                    m_TotoAnim.WagFor(1.2f);
+                    m_TotoAnim.SetSitting(true);
+                }
 
                 fetched++;
                 m_Hud.RefreshObjective();
@@ -383,8 +394,10 @@ namespace YBR.Narrative
             m_Toto.MoveTo(edge, run: true);
             yield return WaitUntilOrTimeout(() => m_Toto.HasArrived, 5f);
 
-            // Off the NavMesh and into the hole: only his ear stays above the floor.
+            // Off the NavMesh and into the hole: only his ear stays above the floor, legs paddling.
             m_Toto.Agent.enabled = false;
+            if (m_TotoAnim != null)
+                m_TotoAnim.SetPaddling(true);
             var from = m_Toto.transform.position;
             var to = m_FlightTrapdoorHole.position + Vector3.down * 0.32f;
             for (float t = 0f; t < 0.35f; t += Time.deltaTime)
@@ -411,6 +424,11 @@ namespace YBR.Narrative
             m_Toto.Agent.enabled = true;
             m_Toto.SnapToNavMesh();
             m_Toto.Follow(m_Player.transform);
+            if (m_TotoAnim != null)
+            {
+                m_TotoAnim.SetPaddling(false);
+                m_TotoAnim.WagFor(1.6f);
+            }
             yield return RotateLocal(m_FlightTrapdoorLid, Quaternion.identity, 0.4f);
             m_TotoBark.Bark();
         }
