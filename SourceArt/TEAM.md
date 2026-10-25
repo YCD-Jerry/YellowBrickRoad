@@ -149,6 +149,8 @@ Claude 在 Blender 里整理、绑骨，再接 Mixamo 动作 → 导入 Unity
 
 ## 8. 当前进度（完成一步就更新这里）
 
+- **网页发布（2026-10-25，Claude）**：新加载页模板 `Assets/WebGLTemplates/Storybook/`、发布脚本 `tools/publish/publish-web.ps1`（GitHub Pages / itch.io）和中文步骤 `docs/publish.md`。还要在 `WebBuild.cs` 加一行启用模板（写在指南第 1 步），并在本机用真实构建测一遍。**等用户**：GitHub Pages 用哪个仓库（当前仓库是私有的，免费账号开不了 Pages，建议新建公开仓库只放构建）、itch.io 项目网址。
+
 - **最终交付更新（2026-10-25，Codex）**：当前队列全部可执行任务已有产出，无待做/进行中/需返工项。ART-060～063、TXT-001、AUD-001已完成，等待Claude最终审核与接入。每批8项规则已按用户要求取消；此处是产出完成，不代表Unity发布或音频素材已制作完成。
 
 - **本批新增（2026-10-25，Codex）**：ART-072/073与ART-050～055已出图待审核，共11张原图；050/051/052建议v2，053/054/055建议v1。贴图接缝交Claude统一处理。下一项ART-060。此前进度保留。
