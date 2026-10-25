@@ -533,7 +533,7 @@ A storybook page illustration, close-up: {DOROTHY} fast asleep on her small bed 
 ## C. 界面美术
 
 ### [ART-060] 旁白页纸张底图
-- 状态：待做
+- 状态：已完成
 - 画风：选定画风
 - 用途：全屏旁白页的背景
 - 输出文件：concept/ART-060_ui_narration_paper_v1.png
@@ -544,11 +544,11 @@ A storybook page illustration, close-up: {DOROTHY} fast asleep on her small bed 
 A full-frame background for a storybook narration page in a video game: very dark warm charcoal paper with subtle fibers and a faint hand-made texture, a soft vignette toward the edges, slightly lighter in the center where text will sit. Completely empty: no text, no objects, no frame. {STYLE}
 ```
 
-- ChatGPT 备注：
+- ChatGPT 备注：内置image_gen（未提供具体模型版本）；替换STYLE B并补充尺寸、无文字水印约束。1536x1024，全幅空白纸纹、中心略亮、边缘渐暗，无物体边框。中心偏棕而非纯炭灰，纸纹局部稍重，需在实际旁白排版中核对阅读对比度。
 - Claude 审核：
 
 ### [ART-061] 标题装饰线
-- 状态：待做
+- 状态：已完成
 - 画风：选定画风
 - 用途：章节标题上下的装饰线（游戏里用白色或金色显示）
 - 输出文件：concept/ART-061_ui_ornament_v1.png
@@ -559,11 +559,11 @@ A full-frame background for a storybook narration page in a video game: very dar
 A single elegant horizontal ornamental divider for a storybook title, thin hand-drawn line with a small central flourish inspired by 1900 book decorations, drawn in warm off-white on a pure black background, centered, generous empty space around it. No text. Simple and delicate.
 ```
 
-- ChatGPT 备注：
+- ChatGPT 备注：内置image_gen（未提供模型版本）；原英文提示词仅补尺寸、无水印文字约束，未额外叠加3D画风以保持细线装饰。1536x1024，黑底米白单条水平装饰线、中央花饰、完整留白；花饰略繁复且线条偏细，游戏缩小时需核对清晰度。
 - Claude 审核：
 
 ### [ART-062] 序章标题卡背景
-- 状态：待做
+- 状态：进行中
 - 画风：选定画风
 - 用途：“序章 · 灰色的家”标题卡和章节地图上第 0 站的插图（标题文字由游戏显示）
 - 输出文件：concept/ART-062_ui_prologue_card_v1.png

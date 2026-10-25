@@ -55,6 +55,7 @@ namespace YBR.EditorTools
         {
             { "M_WallPlanks", ("T_WallPlanks", 2f, 0.75f) },
             { "M_Floor", ("T_Floor", 1.6f, 0.75f) },
+            { "M_Roof", ("T_RoofShingles", 1.5f, 0.8f) },
             { "M_WoodLight", ("T_WoodGrain", 0.7f, 1f) },
             { "M_WoodDark", ("T_WoodGrain", 0.7f, 0.35f) },
             { "M_WoodWeathered", ("T_WoodGrain", 0.9f, 0.55f) },

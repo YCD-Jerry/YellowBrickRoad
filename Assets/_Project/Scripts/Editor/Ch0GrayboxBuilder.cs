@@ -259,6 +259,11 @@ namespace YBR.EditorTools
             Set(director, "m_WarmGlow", glow);
             Set(director, "m_Toto", toto);
             Set(director, "m_TotoBark", totoBark);
+            Texture2D[] Art(params string[] names) =>
+                names.Select(n => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Project/Art/Narration/{n}.png")).ToArray();
+            SetArray(director, "m_IntroArt", Art("N_Intro1", "N_Intro2", "N_Intro3"));
+            SetArray(director, "m_FlightArt", Art("N_Flight"));
+            SetArray(director, "m_EndArt", Art("N_End1", "N_End2"));
             if (toto.TryGetComponent<CompanionAnimator>(out var totoAnim))
                 Set(director, "m_TotoAnim", totoAnim);
             Set(director, "m_TotoMouth", totoMouth);
@@ -315,7 +320,16 @@ namespace YBR.EditorTools
             ground.name = "Ground";
             ground.transform.SetParent(parent);
             ground.transform.localScale = new Vector3(12f, 1f, 12f);
-            ground.GetComponent<Renderer>().sharedMaterial = Mat("Ground", new Color(0.46f, 0.41f, 0.3f));
+            var groundMat = Mat("Ground", new Color(0.46f, 0.41f, 0.3f));
+            // Codex's sun-baked prairie earth (ART-073), one tile every 4 m across the 120 m plane.
+            var earth = AssetDatabase.LoadAssetAtPath<Texture2D>(EnvironmentArt.Folder + "/Textures/T_PrairieEarth.png");
+            if (earth != null)
+            {
+                groundMat.SetTexture("_BaseMap", earth);
+                groundMat.SetTextureScale("_BaseMap", new Vector2(30f, 30f));
+                groundMat.SetColor("_BaseColor", Color.Lerp(new Color(0.46f, 0.41f, 0.3f), Color.white, 0.7f));
+            }
+            ground.GetComponent<Renderer>().sharedMaterial = groundMat;
 
             // Invisible ring so the prairie feels endless but has an edge.
             var boundary = new GameObject("Boundary");
@@ -965,6 +979,12 @@ namespace YBR.EditorTools
 
             // Narration page.
             var narration = FullScreen("Narration", root, new Color(0.04f, 0.04f, 0.045f));
+            // The page's illustration sits behind the title and text (its edges already fade to dark).
+            var illustration = Group("IllustrationGroup", narration.transform, new Vector2(0.5f, 0.565f), Vector2.zero, new Vector2(960f, 640f), new Vector2(0.5f, 0.5f));
+            var illustrationImage = illustration.gameObject.AddComponent<RawImage>();
+            illustrationImage.raycastTarget = false;
+            Set(hud, "m_IllustrationGroup", illustration);
+            Set(hud, "m_IllustrationImage", illustrationImage);
             var title = Text("Title", narration.transform, font, 60f, warmWhite, TextAlignmentOptions.Center);
             var titleRect = (RectTransform)title.transform;
             titleRect.anchorMin = new Vector2(0.1f, 0.62f);

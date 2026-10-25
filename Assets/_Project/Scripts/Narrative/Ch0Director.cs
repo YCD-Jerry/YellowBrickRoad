@@ -63,6 +63,11 @@ namespace YBR.Narrative
         [SerializeField] Interactable m_FlightTrapdoor;
         [SerializeField] Interactable m_FlightBed;
 
+        [Header("Storybook illustrations (SourceArt ART-050..055), one per narration paragraph")]
+        [SerializeField] Texture2D[] m_IntroArt;
+        [SerializeField] Texture2D[] m_FlightArt;
+        [SerializeField] Texture2D[] m_EndArt;
+
         [Header("Tuning")]
         [SerializeField] int m_FetchRounds = 2;
         [SerializeField] float m_LidOpenAngle = 110f;
@@ -104,7 +109,7 @@ namespace YBR.Narrative
             yield return LocalizationSettings.InitializationOperation;
 
             // 0-1 Opening narration over black.
-            yield return m_Hud.ShowNarration(L("ch0_title"), L("ch0_intro_1"), L("ch0_intro_2"), L("ch0_intro_3"));
+            yield return m_Hud.ShowNarration(L("ch0_title"), new[] { L("ch0_intro_1"), L("ch0_intro_2"), L("ch0_intro_3") }, m_IntroArt);
             yield return m_Hud.FadeTo(0f, 1.5f);
             SetPlayerControl(true);
             StartCoroutine(MoveAndLookTutorial());
@@ -185,7 +190,7 @@ namespace YBR.Narrative
             // 0-7 Seen from outside: the cyclone lifts the house.
             yield return m_Tornado.Play(m_Hud);
             EnterFlyingHouse();
-            yield return m_Hud.ShowNarration(null, L("ch0_flight_1"));
+            yield return m_Hud.ShowNarration(null, new[] { L("ch0_flight_1") }, m_FlightArt);
             yield return m_Hud.FadeTo(0f, 1.5f);
             SetPlayerControl(true);
 
@@ -211,7 +216,7 @@ namespace YBR.Narrative
             yield return m_Hud.FadeTo(1f, 1.8f);
             m_CameraFx.SwayDegrees = 0f;
 
-            yield return m_Hud.ShowNarration(null, L("ch0_end_1"), L("ch0_end_2"));
+            yield return m_Hud.ShowNarration(null, new[] { L("ch0_end_1"), L("ch0_end_2") }, m_EndArt);
 
             // The landing, heard in the dark.
             m_Wind.RampTo(0f, 0.3f);

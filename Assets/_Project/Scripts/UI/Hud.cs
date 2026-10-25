@@ -44,6 +44,9 @@ namespace YBR.UI
         [Tooltip("Top-right Skip on narration pages: click it, or press Esc, to skip the rest of the page.")]
         [SerializeField] CanvasGroup m_SkipGroup;
         [SerializeField] LocalizedTMP m_SkipText;
+        [Tooltip("Storybook illustration above the narration text (SourceArt ART-050..055).")]
+        [SerializeField] CanvasGroup m_IllustrationGroup;
+        [SerializeField] RawImage m_IllustrationImage;
 
         [Header("Fade")]
         [SerializeField] CanvasGroup m_Fade;
@@ -67,6 +70,8 @@ namespace YBR.UI
             m_SubtitleGroup.alpha = 0f;
             m_NarrationGroup.alpha = 0f;
             m_ContinueText.Set(Loc.Get(Loc.UI, "ui_continue"));
+            if (m_IllustrationGroup != null)
+                m_IllustrationGroup.alpha = 0f;
             if (m_SkipGroup != null)
             {
                 m_SkipGroup.alpha = 0f;
@@ -187,12 +192,21 @@ namespace YBR.UI
         // ---- Narration ----
 
         /// <summary>Full-screen storybook page. Each paragraph waits for the player to press Space or click.</summary>
-        public IEnumerator ShowNarration(LocalizedString title, params LocalizedString[] paragraphs)
+        public IEnumerator ShowNarration(LocalizedString title, params LocalizedString[] paragraphs) =>
+            ShowNarration(title, paragraphs, null);
+
+        /// <summary>
+        /// Storybook pages with an illustration above the text (`images[i]` for paragraph i; null for none).
+        /// A page whose picture changes crossfades it along with the text.
+        /// </summary>
+        public IEnumerator ShowNarration(LocalizedString title, LocalizedString[] paragraphs, Texture[] images)
         {
             NarrationShowing = true;
             m_SkipRequested = false;
             m_ContinueGroup.alpha = 0f;
             m_NarrationBodyGroup.alpha = 0f;
+            bool illustrated = images != null && System.Array.Exists(images, i => i != null);
+            SetPageLayout(illustrated);
 
             if (title != null)
             {
@@ -206,17 +220,29 @@ namespace YBR.UI
 
             yield return Skippable(FadeGroup(m_NarrationGroup, 1f, 0.8f));
 
-            foreach (var paragraph in paragraphs)
+            for (int i = 0; i < paragraphs.Length; i++)
             {
                 if (m_SkipRequested)
                     break;
-                yield return paragraph.GetLocalizedStringAsync();
-                m_NarrationBody.Set(paragraph);
+                var image = images != null && i < images.Length ? images[i] : null;
+                yield return paragraphs[i].GetLocalizedStringAsync();
+                m_NarrationBody.Set(paragraphs[i]);
+                if (illustrated && m_IllustrationImage.texture != image)
+                {
+                    m_IllustrationImage.texture = image;
+                    m_IllustrationGroup.alpha = 0f;
+                }
+                if (illustrated && image != null)
+                    yield return Skippable(FadeGroup(m_IllustrationGroup, 1f, 0.9f));
                 yield return Skippable(FadeGroup(m_NarrationBodyGroup, 1f, 0.8f));
                 yield return Skippable(Wait(0.6f));
                 yield return Skippable(FadeGroup(m_ContinueGroup, 0.6f, 0.4f));
                 yield return Skippable(WaitForAdvance());
                 m_ContinueGroup.alpha = 0f;
+                // The picture stays up when the next page shows the same one.
+                var next = images != null && i + 1 < images.Length ? images[i + 1] : null;
+                if (illustrated && next != image)
+                    StartCoroutine(FadeGroup(m_IllustrationGroup, 0f, 0.4f));
                 yield return Skippable(FadeGroup(m_NarrationBodyGroup, 0f, 0.4f));
             }
 
@@ -231,7 +257,40 @@ namespace YBR.UI
             m_ContinueGroup.alpha = 0f;
             yield return FadeGroup(m_NarrationGroup, 0f, m_SkipRequested ? 0.35f : 0.8f);
             m_NarrationBodyGroup.alpha = 0f;
+            if (m_IllustrationGroup != null)
+            {
+                m_IllustrationGroup.alpha = 0f;
+                m_IllustrationImage.texture = null;
+            }
             NarrationShowing = false;
+        }
+
+        /// <summary>Illustrated pages: title at the top, picture in the middle, text below it.
+        /// Text-only pages keep the title and text centred.</summary>
+        void SetPageLayout(bool illustrated)
+        {
+            if (m_IllustrationGroup == null)
+                return;
+            var title = (RectTransform)m_NarrationTitle.transform;
+            var body = (RectTransform)m_NarrationBodyGroup.transform;
+            if (illustrated)
+            {
+                title.anchorMin = new Vector2(0.1f, 0.87f);
+                title.anchorMax = new Vector2(0.9f, 0.97f);
+                body.anchorMin = body.anchorMax = new Vector2(0.5f, 0.19f);
+                body.anchoredPosition = Vector2.zero;
+                body.sizeDelta = new Vector2(1300f, 180f);
+            }
+            else
+            {
+                title.anchorMin = new Vector2(0.1f, 0.62f);
+                title.anchorMax = new Vector2(0.9f, 0.8f);
+                body.anchorMin = body.anchorMax = new Vector2(0.5f, 0.5f);
+                body.anchoredPosition = new Vector2(0f, -40f);
+                body.sizeDelta = new Vector2(1300f, 300f);
+            }
+            m_IllustrationGroup.alpha = 0f;
+            m_IllustrationImage.texture = null;
         }
 
         /// <summary>Runs `routine` until it ends or the player skips the narration.</summary>
