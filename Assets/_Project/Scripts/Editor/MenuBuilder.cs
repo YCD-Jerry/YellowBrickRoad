@@ -1,0 +1,314 @@
+using System.Collections.Generic;
+using TMPro;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.UI;
+using YBR.Core;
+using YBR.UI;
+using static YBR.EditorTools.MenuUi;
+
+namespace YBR.EditorTools
+{
+    /// <summary>
+    /// Generates the main menu scene (PRD 4.8), modelled on littleprince.dev: a title page over Codex's
+    /// prologue painting (ART-062), a journey map on old paper with one round stop per chapter joined
+    /// by a dotted road, and the settings page. Also builds the in-game menu for chapter scenes.
+    /// Never hand-edit the scene: change this and run "YBR/Build/Main Menu".
+    /// </summary>
+    public static class MenuBuilder
+    {
+        public const string ScenePath = "Assets/_Project/Scenes/MainMenu.unity";
+        public const string SceneName = "MainMenu";
+
+        /// <summary>Chapter scenes in map order; empty until a chapter is built.</summary>
+        static readonly string[] k_ChapterScenes = { "Ch0_Prologue", "", "", "", "", "", "", "", "" };
+
+        /// <summary>The road on the map (canvas px inside the map area, origin bottom-left): it winds
+        /// right along the top and back along the bottom, like a path drawn across a page.</summary>
+        static readonly Vector2[] k_Stops =
+        {
+            new(140f, 800f), new(400f, 720f), new(660f, 810f), new(920f, 720f),
+            new(1090f, 520f),
+            new(920f, 320f), new(660f, 240f), new(400f, 330f), new(140f, 250f),
+        };
+
+        [MenuItem("YBR/Build/Main Menu")]
+        public static void Build()
+        {
+            ConfigureTextures();
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            var cameraGo = new GameObject("Camera");
+            var camera = cameraGo.AddComponent<Camera>();
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = new Color(0.06f, 0.05f, 0.05f);
+            cameraGo.AddComponent<AudioListener>();
+            EventSystem();
+
+            var canvas = Canvas("Menu", 0);
+            var root = canvas.transform;
+            var menu = canvas.gameObject.AddComponent<MainMenu>();
+
+            BuildTitle(root, menu);
+            BuildMap(root, menu);
+
+            var settings = Screen("Settings", root);
+            Solid("Dim", settings.transform, new Color(0.03f, 0.025f, 0.02f, 0.55f));
+            Set(menu, "m_Settings", settings);
+            Set(menu, "m_SettingsPanel", SettingsPage(settings.transform));
+
+            var fade = Screen("Fade", root);
+            Solid("Black", fade.transform, Color.black);
+            fade.blocksRaycasts = false;
+            Set(menu, "m_Fade", fade);
+
+            // Sound: the prologue's opening theme under the menu, the page-turn as the click.
+            var music = canvas.gameObject.AddComponent<AudioSource>();
+            music.clip = AudioArt.Clip("MUS-01");
+            music.loop = true;
+            music.playOnAwake = false;
+            var click = new GameObject("Click").AddComponent<AudioSource>();
+            click.transform.SetParent(root, false);
+            click.clip = AudioArt.Clip("UI-01");
+            click.playOnAwake = false;
+            Set(menu, "m_Music", music);
+            Set(menu, "m_Click", click);
+
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            ApplySceneList();
+            AssetDatabase.SaveAssets();
+            Debug.Log("[YBR] Built " + ScenePath);
+        }
+
+        /// <summary>Build order: the menu first (the web build starts there), then the chapters.</summary>
+        public static void ApplySceneList()
+        {
+            var scenes = new List<EditorBuildSettingsScene>();
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) != null)
+                scenes.Add(new EditorBuildSettingsScene(ScenePath, true));
+            foreach (var chapter in k_ChapterScenes)
+            {
+                string path = $"Assets/_Project/Scenes/{chapter}.unity";
+                if (!string.IsNullOrEmpty(chapter) && AssetDatabase.LoadAssetAtPath<SceneAsset>(path) != null)
+                    scenes.Add(new EditorBuildSettingsScene(path, true));
+            }
+            EditorBuildSettings.scenes = scenes.ToArray();
+        }
+
+        // ---------------------------------------------------------------- Title
+
+        static void BuildTitle(Transform root, MainMenu menu)
+        {
+            var title = Screen("Title", root);
+            var painting = Picture("Painting", title.transform, "UI_PrologueCard");
+            var cover = painting.gameObject.AddComponent<AspectRatioFitter>();
+            cover.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            cover.aspectRatio = 1.5f;
+            painting.gameObject.AddComponent<Drift>();
+
+            // Title in the open sky on the right, in dark ink against the pale dusk.
+            var block = Place(Rect("TitleBlock", title.transform), new Vector2(0.71f, 0.69f), Vector2.zero, new Vector2(900f, 420f));
+            var name = Place(Rect("Name", block), new Vector2(0.5f, 0.5f), new Vector2(0f, 80f), new Vector2(900f, 160f));
+            var nameText = Label("Text", name, 128f, Ink, TextAlignmentOptions.Center, "menu_title");
+            nameText.Text.characterSpacing = 12f;
+            nameText.Text.fontStyle = FontStyles.Bold;
+            var ornament = Place(Rect("Ornament", block), new Vector2(0.5f, 0.5f), new Vector2(0f, -20f), new Vector2(620f, 80f));
+            Picture("Line", ornament, "UI_Ornament", new Color(0.5f, 0.36f, 0.2f, 0.9f));
+            var subtitle = Place(Rect("Subtitle", block), new Vector2(0.5f, 0.5f), new Vector2(0f, -90f), new Vector2(900f, 60f));
+            Label("Text", subtitle, 42f, Ink, TextAlignmentOptions.Center, "menu_subtitle").Text.characterSpacing = 8f;
+            var byline = Place(Rect("Byline", block), new Vector2(0.5f, 0.5f), new Vector2(0f, -150f), new Vector2(900f, 40f));
+            Label("Text", byline, 24f, new Color(Ink.r, Ink.g, Ink.b, 0.75f), TextAlignmentOptions.Center, "menu_byline");
+
+            var start = Button("Start", title.transform, new Vector2(0.71f, 0.33f), Vector2.zero, new Vector2(420f, 84f), "menu_start", Look.Ink, 40f);
+            var settings = Button("Settings", title.transform, new Vector2(0.71f, 0.24f), Vector2.zero, new Vector2(300f, 66f), "menu_settings", Look.Ink, 32f);
+
+            // Language switch, top right, as on littleprince.dev.
+            var language = Button("Language", title.transform, new Vector2(1f, 1f), new Vector2(-130f, -60f), new Vector2(190f, 56f), null, Look.Ink);
+            var languageLabel = Label("Value", language.transform, 28f, Ink, TextAlignmentOptions.Center);
+
+            Set(menu, "m_Title", title);
+            Set(menu, "m_Start", start);
+            Set(menu, "m_TitleSettings", settings);
+            Set(menu, "m_Language", language);
+            Set(menu, "m_LanguageLabel", languageLabel);
+        }
+
+        // ---------------------------------------------------------------- Map
+
+        static void BuildMap(Transform root, MainMenu menu)
+        {
+            var map = Screen("Map", root);
+            Solid("Night", map.transform, new Color(0.09f, 0.1f, 0.16f));
+            var paper = Picture("Paper", map.transform, "UI_NarrationPaper");
+            paper.rectTransform.offsetMin = new Vector2(28f, 24f);
+            paper.rectTransform.offsetMax = new Vector2(-28f, -24f);
+
+            // The road and its stops, on the left two thirds.
+            var area = Rect("Road", map.transform);
+            area.anchorMin = area.anchorMax = new Vector2(0f, 0f);
+            area.pivot = Vector2.zero;
+            area.anchoredPosition = new Vector2(70f, 0f);
+            area.sizeDelta = new Vector2(1200f, 1080f);
+            DrawRoad(area);
+
+            var nodes = new ChapterNode[k_Stops.Length];
+            for (int i = 0; i < k_Stops.Length; i++)
+                nodes[i] = Stop(area, i);
+            SetArray(menu, "m_Nodes", nodes);
+            SetStrings(menu, "m_Scenes", k_ChapterScenes);
+
+            // The chosen chapter, on the right.
+            var info = Rect("Info", map.transform);
+            info.anchorMin = new Vector2(0.67f, 0.18f);
+            info.anchorMax = new Vector2(0.95f, 0.86f);
+            info.offsetMin = info.offsetMax = Vector2.zero;
+            var infoGroup = info.gameObject.AddComponent<CanvasGroup>();
+            var header = Place(Rect("Header", info), new Vector2(0.5f, 1f), new Vector2(0f, -20f), new Vector2(520f, 40f));
+            Label("Text", header, 26f, Gold, TextAlignmentOptions.Center, "menu_map").Text.characterSpacing = 18f;
+            var number = Place(Rect("Number", info), new Vector2(0.5f, 1f), new Vector2(0f, -120f), new Vector2(520f, 50f));
+            var numberText = Label("Text", number, 34f, Gold, TextAlignmentOptions.Center);
+            var chapterName = Place(Rect("Name", info), new Vector2(0.5f, 1f), new Vector2(0f, -200f), new Vector2(520f, 110f));
+            var nameText = Label("Text", chapterName, 64f, WarmWhite, TextAlignmentOptions.Center);
+            nameText.Text.fontStyle = FontStyles.Bold;
+            var ornament = Place(Rect("Ornament", info), new Vector2(0.5f, 1f), new Vector2(0f, -275f), new Vector2(460f, 60f));
+            Picture("Line", ornament, "UI_Ornament", new Color(0.88f, 0.72f, 0.45f, 0.9f));
+            var line = Place(Rect("Line", info), new Vector2(0.5f, 1f), new Vector2(0f, -400f), new Vector2(500f, 190f));
+            var lineText = Label("Text", line, 31f, WarmWhite, TextAlignmentOptions.Top);
+            lineText.Text.lineSpacing = 18f;
+            var go = Button("Go", info, new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(380f, 84f), null, Look.Light);
+            var goLabel = Label("Label", go.transform, 40f, WarmWhite, TextAlignmentOptions.Center);
+
+            var back = Button("Back", map.transform, new Vector2(0f, 1f), new Vector2(170f, -80f), new Vector2(220f, 60f), "menu_back", Look.Light, 30f);
+            var settings = Button("Settings", map.transform, new Vector2(1f, 1f), new Vector2(-170f, -80f), new Vector2(220f, 60f), "menu_settings", Look.Light, 30f);
+
+            Set(menu, "m_Map", map);
+            Set(menu, "m_Info", infoGroup);
+            Set(menu, "m_ChapterNumber", numberText);
+            Set(menu, "m_ChapterName", nameText);
+            Set(menu, "m_ChapterLine", lineText);
+            Set(menu, "m_Go", go);
+            Set(menu, "m_GoLabel", goLabel);
+            Set(menu, "m_MapBack", back);
+            Set(menu, "m_MapSettings", settings);
+        }
+
+        /// <summary>Dots along a gentle curve between each pair of stops, like a road inked on a map.</summary>
+        static void DrawRoad(RectTransform area)
+        {
+            var road = Rect("Dots", area);
+            Stretch(road, Vector2.zero, Vector2.one);
+            var dot = AssetDatabase.LoadAssetAtPath<Texture2D>($"{ArtFolder}/UI_Dot.png");
+            for (int i = 0; i + 1 < k_Stops.Length; i++)
+            {
+                Vector2 a = k_Stops[i], b = k_Stops[i + 1];
+                var mid = (a + b) / 2f;
+                var normal = new Vector2(-(b - a).y, (b - a).x).normalized;
+                var control = mid + normal * ((i % 2 == 0 ? 1f : -1f) * 60f);
+                float length = Vector2.Distance(a, b);
+                int count = Mathf.RoundToInt(length / 22f);
+                for (int d = 1; d < count; d++)
+                {
+                    float t = d / (float)count;
+                    var p = (1 - t) * (1 - t) * a + 2 * (1 - t) * t * control + t * t * b;
+                    // Leave a gap round each stop.
+                    if (Vector2.Distance(p, a) < 92f || Vector2.Distance(p, b) < 92f)
+                        continue;
+                    var rect = Rect("Dot", road);
+                    rect.anchorMin = rect.anchorMax = Vector2.zero;
+                    rect.anchoredPosition = p;
+                    rect.sizeDelta = Vector2.one * (d % 2 == 0 ? 11f : 8f);
+                    var image = rect.gameObject.AddComponent<RawImage>();
+                    image.texture = dot;
+                    image.color = new Color(0.9f, 0.72f, 0.4f, 0.6f);
+                    image.raycastTarget = false;
+                }
+            }
+        }
+
+        /// <summary>One round stop: glow, the picture in a circle mask, a ring and its name underneath.</summary>
+        static ChapterNode Stop(RectTransform area, int chapter)
+        {
+            const float size = 140f;
+            var rect = Rect("Stop " + chapter, area);
+            rect.anchorMin = rect.anchorMax = Vector2.zero;
+            rect.anchoredPosition = k_Stops[chapter];
+            rect.sizeDelta = new Vector2(size, size);
+            // Invisible disc that catches the mouse.
+            var hit = rect.gameObject.AddComponent<Image>();
+            hit.sprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{ArtFolder}/UI_Circle.png");
+            hit.color = new Color(1f, 1f, 1f, 0f);
+
+            var glow = Picture("Glow", rect, "UI_Glow", new Color(1f, 0.85f, 0.5f, 0f));
+            glow.rectTransform.offsetMin = Vector2.one * -45f;
+            glow.rectTransform.offsetMax = Vector2.one * 45f;
+
+            var mask = Stretch(Rect("Mask", rect), Vector2.zero, Vector2.one);
+            var maskImage = mask.gameObject.AddComponent<Image>();
+            maskImage.sprite = hit.sprite;
+            maskImage.raycastTarget = false;
+            mask.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+            RawImage picture;
+            if (chapter == 0)
+            {
+                // The little house on the prairie, cropped square from the prologue card.
+                picture = Picture("Picture", mask, "UI_PrologueCard");
+                picture.uvRect = new Rect(0.13f, 0.1f, 0.33f, 0.5f);
+            }
+            else
+            {
+                picture = Picture("Picture", mask, "UI_NodeMist");
+            }
+            var ring = Picture("Ring", rect, "UI_Ring");
+            ring.rectTransform.offsetMin = Vector2.one * -6f;
+            ring.rectTransform.offsetMax = Vector2.one * 6f;
+
+            var label = Place(Rect("Name", rect), new Vector2(0.5f, 0f), new Vector2(0f, -34f), new Vector2(300f, 44f));
+            Label("Text", label, 26f, WarmWhite, TextAlignmentOptions.Center, "ch_name_" + chapter);
+
+            var node = rect.gameObject.AddComponent<ChapterNode>();
+            Set(node, "m_Picture", picture);
+            Set(node, "m_Ring", ring);
+            Set(node, "m_Glow", glow);
+            return node;
+        }
+
+        // ---------------------------------------------------------------- In-game menu
+
+        /// <summary>The Esc menu over a chapter's HUD: Resume, Settings, Back to the Map.</summary>
+        public static PauseMenu BuildPauseMenu(Hud hud, CursorController cursor)
+        {
+            ConfigureTextures();
+            var canvas = Canvas("PauseMenu", 50);
+            var root = canvas.transform;
+            var group = Screen("Group", root);
+            Solid("Dim", group.transform, new Color(0.03f, 0.025f, 0.02f, 0.6f));
+
+            var main = Screen("Main", group.transform);
+            var card = Place(Rect("Card", main.transform), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760f, 640f));
+            SoftBackdrop(card);
+            var title = Place(Rect("Title", card), new Vector2(0.5f, 1f), new Vector2(0f, -110f), new Vector2(600f, 90f));
+            Label("Text", title, 54f, WarmWhite, TextAlignmentOptions.Center, "pause_title");
+            var ornament = Place(Rect("Ornament", card), new Vector2(0.5f, 1f), new Vector2(0f, -170f), new Vector2(460f, 60f));
+            Picture("Line", ornament, "UI_Ornament", new Color(0.88f, 0.72f, 0.45f, 0.9f));
+            var resume = Button("Resume", card, new Vector2(0.5f, 0.5f), new Vector2(0f, -10f), new Vector2(400f, 80f), "pause_resume", Look.Light, 38f);
+            var settingsButton = Button("Settings", card, new Vector2(0.5f, 0.5f), new Vector2(0f, -105f), new Vector2(400f, 72f), "pause_settings", Look.Light, 34f);
+            var toMap = Button("ToMap", card, new Vector2(0.5f, 0.5f), new Vector2(0f, -195f), new Vector2(400f, 72f), "pause_map", Look.Light, 34f);
+
+            var settingsGroup = Screen("SettingsPage", group.transform);
+            var panel = SettingsPage(settingsGroup.transform);
+
+            var pause = canvas.gameObject.AddComponent<PauseMenu>();
+            Set(pause, "m_Group", group);
+            Set(pause, "m_Main", main);
+            Set(pause, "m_SettingsGroup", settingsGroup);
+            Set(pause, "m_Settings", panel);
+            Set(pause, "m_Resume", resume);
+            Set(pause, "m_OpenSettings", settingsButton);
+            Set(pause, "m_ToMap", toMap);
+            Set(pause, "m_Hud", hud);
+            Set(pause, "m_Cursor", cursor);
+            return pause;
+        }
+    }
+}

@@ -41,7 +41,7 @@ namespace YBR.Gameplay
 
             if (LookEnabled && CursorController.IsLocked)
             {
-                var delta = GameInput.Look.ReadValue<Vector2>() * m_Sensitivity;
+                var delta = GameInput.Look.ReadValue<Vector2>() * (m_Sensitivity * GameSettings.LookSpeed);
                 AccumulatedLook += delta.magnitude;
 
                 var horizontal = m_Orbital.HorizontalAxis;
@@ -49,7 +49,7 @@ namespace YBR.Gameplay
                 m_Orbital.HorizontalAxis = horizontal;
 
                 var vertical = m_Orbital.VerticalAxis;
-                Apply(ref vertical, m_InvertY ? delta.y : -delta.y);
+                Apply(ref vertical, m_InvertY != GameSettings.InvertY ? delta.y : -delta.y);
                 m_Orbital.VerticalAxis = vertical;
             }
 

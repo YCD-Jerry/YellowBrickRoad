@@ -6,6 +6,7 @@ spk_em	艾姆婶婶	Aunt Em
 # Narration pages
 ui_continue	按空格继续	Press Space to continue
 ui_restart	按空格重新开始	Press Space to play again
+ui_to_map	按空格回到旅程地图	Press Space to return to the map
 ui_skip	跳过  »	Skip  »
 # Tutorials
 ui_tut_move	WASD 移动	WASD to move
@@ -17,3 +18,60 @@ ui_prompt_throw	F  扔出去	F  Throw
 ui_prompt_reach	按住 F  伸手够托托	Hold F  Reach for Toto
 ui_prompt_grab	按住 F  抓住托托！	Hold F  Grab Toto!
 ui_prompt_lie	F  躺下	F  Lie down
+# Main menu
+menu_title	绿野仙踪	The Wonderful Wizard of Oz
+menu_subtitle	黄砖路之旅	Along the Yellow Brick Road
+menu_byline	根据 L. 弗兰克·鲍姆 1900 年的原著	After the 1900 book by L. Frank Baum
+menu_start	开始旅程	Begin the Journey
+menu_settings	设置	Settings
+menu_back	返回	Back
+menu_map	旅程	The Journey
+menu_go	出发	Set Out
+menu_coming	敬请期待	Coming Soon
+menu_locked	先走完上一段路	Finish the road before this one
+# Chapters on the map
+ch_number_0	序章	Prologue
+ch_number_1	第一章	Chapter One
+ch_number_2	第二章	Chapter Two
+ch_number_3	第三章	Chapter Three
+ch_number_4	第四章	Chapter Four
+ch_number_5	第五章	Chapter Five
+ch_number_6	第六章	Chapter Six
+ch_number_7	第七章	Chapter Seven
+ch_number_8	第八章	Chapter Eight
+ch_name_0	灰色的家	The Gray House
+ch_name_1	奥兹国的第一天	The First Day in Oz
+ch_name_2	稻草人	The Scarecrow
+ch_name_3	铁皮人	The Tin Woodman
+ch_name_4	胆小的狮子	The Cowardly Lion
+ch_name_5	罂粟花田	The Field of Poppies
+ch_name_6	翡翠城	The Emerald City
+ch_name_7	西方的坏女巫	The Wicked Witch of the West
+ch_name_8	回家	Home Again
+ch_line_0	堪萨斯灰色的大草原上，多萝西和小狗托托住在一间小屋里。有一天，龙卷风来了……	On the great gray Kansas prairie, Dorothy and her little dog Toto live in a small house. One day, a cyclone comes…
+ch_line_1	屋子轻轻落在了一个美丽的国度。那里有矮矮的芒奇金人，还有一双银鞋。	The house comes down in a beautiful country of little Munchkins, and a pair of silver shoes.
+ch_line_2	玉米地里，有一个想要脑子的稻草人。	In a cornfield stands a Scarecrow who wishes for some brains.
+ch_line_3	森林深处，有一个想要一颗心的铁皮人。	Deep in the forest, a Tin Woodman wishes for a heart.
+ch_line_4	一头大狮子吼了一声，可它其实最想要勇气。	A great Lion roars, but what he wants most is courage.
+ch_line_5	一大片红红的罂粟花，闻着闻着就会睡着。	A great field of scarlet poppies, whose smell puts you to sleep.
+ch_line_6	戴上绿色的眼镜，去见伟大的奥兹。	Put on the green spectacles, and go to see the Great Oz.
+ch_line_7	飞猴、黄色的城堡，还有一桶水。	Winged Monkeys, a yellow castle, and a bucket of water.
+ch_line_8	把银鞋的鞋跟碰三下，就能回到堪萨斯。	Knock the silver heels together three times, and go home to Kansas.
+# Settings
+set_title	设置	Settings
+set_language	语言	Language
+set_master	总音量	Volume
+set_music	音乐	Music
+set_sfx	音效	Sounds
+set_look	鼠标灵敏度	Mouse Sensitivity
+set_invert	上下视角反转	Invert Up / Down
+set_quality	画质	Graphics
+set_quality_smooth	流畅	Smooth
+set_quality_fine	精致	Detailed
+set_on	开	On
+set_off	关	Off
+# In-game menu
+pause_title	休息一下	Paused
+pause_resume	继续	Resume
+pause_settings	设置	Settings
+pause_map	回到旅程地图	Back to the Map

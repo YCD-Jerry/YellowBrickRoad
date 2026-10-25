@@ -35,7 +35,7 @@ namespace YBR.Gameplay
                 FocusChanged?.Invoke(Current);
             }
 
-            if (Current == null)
+            if (Current == null || GamePause.IsPaused)
                 return;
 
             if (Current.Kind == InteractionKind.Press)

@@ -48,10 +48,15 @@ namespace YBR.Gameplay
             }
         }
 
+        float m_BaseVolume = -1f;
+
         public void Bark()
         {
             m_Timer = m_AutoInterval * Random.Range(0.8f, 1.2f);
             m_Source.pitch = Random.Range(0.93f, 1.08f);
+            if (m_BaseVolume < 0f)
+                m_BaseVolume = m_Source.volume;
+            m_Source.volume = m_BaseVolume * Core.GameSettings.Sfx;
             m_Source.Play();
             m_HopTime = 0f;
         }

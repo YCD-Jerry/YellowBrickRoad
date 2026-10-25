@@ -88,7 +88,7 @@ namespace YBR.Gameplay
 
             if (m_WindLoop != null)
             {
-                m_WindLoop.volume = Mathf.Lerp(0.08f, 0.9f, i);
+                m_WindLoop.volume = Mathf.Lerp(0.08f, 0.9f, i) * Core.GameSettings.Sfx;
                 m_WindLoop.pitch = Mathf.Lerp(0.8f, 1.25f, i);
             }
 

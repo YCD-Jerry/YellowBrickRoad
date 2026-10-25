@@ -593,6 +593,119 @@ A single keyboard key cap icon showing the letter F, soft rounded square, warm o
 - ChatGPT 备注：内置image_gen（未提供模型版本）；原提示仅补尺寸、单个大写F及无其他字符约束。仅含F，圆角米白键帽、字母对比清楚，符合本任务唯一文字例外。实际1254x1254（请求1024x1024），背景为不透明纯绿色，键帽外仍有轻微柔影，后续如需透明UI可由Claude处理；未冒称透明。
 - Claude 审核：
 
+
+## F. 主菜单 · 旅程地图（2026-10-25 新增）
+
+主菜单仿照 littleprince.dev：一张旅程地图上，每一章是一个圆形小站，用金色点线（黄砖路）串起来。去过的站是彩色的，没去过的在游戏里自动变成淡淡的雾色剪影，所以每站只要一张彩色图。第 0 站用已经通过的 ART-062。
+
+**圆形小站图的共同要求**：1024x1024；主体居中，四周留出约 15% 的边，游戏会把图裁成圆形；画面要简单、一眼能认出是哪一章；不要文字。
+
+### [ART-080] 旅程地图底纸
+- 状态：待做
+- 画风：选定画风
+- 用途：主菜单“旅程”页的全屏底图，小站、点线和文字都由游戏叠上去
+- 输出文件：concept/ART-080_ui_journey_paper_v1.png
+- 尺寸：1536x1024
+- 提示词：
+
+```text
+A full-frame background for a storybook journey map page in a video game: warm aged parchment paper, soft cream and pale honey tones, gentle watercolor stains and a very faint hand-drawn texture of a few soft decorative swirls (no roads, no places, no compass), torn soft edges fading into a deep night-blue border with a few tiny stars, like a page from an old picture book laid on a night sky. Completely empty in the middle: no text, no objects, no icons. {STYLE}
+```
+
+- 备注：中间要留白给 9 个小站和右侧的章节名。纸是浅色的（现在的旁白纸太深，深色墨水字看不清）。
+
+### [ART-081] 小站 · 第一章 奥兹国的第一天
+- 状态：待做
+- 画风：选定画风
+- 输出文件：concept/ART-081_node_first_day_v1.png
+- 尺寸：1024x1024
+- 提示词：
+
+```text
+A small round vignette illustration: the gray one-room Kansas farmhouse sitting on soft green grass in a sunny, colorful country of flowers and fruit trees, a pair of shining silver shoes on the grass in front of it, a little blue Munchkin house with a domed roof in the distance. Subject centered, simple and readable at small size, soft empty edges. No people. No text. {STYLE}
+```
+
+### [ART-082] 小站 · 第二章 稻草人
+- 状态：待做
+- 画风：选定画风
+- 输出文件：concept/ART-082_node_scarecrow_v1.png
+- 尺寸：1024x1024
+- 提示词：
+
+```text
+A small round vignette illustration: a friendly Scarecrow stuffed with straw, wearing an old pointed blue Munchkin hat, propped on a pole above a field of tall corn, a painted face with a gentle smile, a crow perched nearby. Subject centered, simple and readable at small size, soft empty edges. No text. {STYLE}
+```
+
+### [ART-083] 小站 · 第三章 铁皮人
+- 状态：待做
+- 画风：选定画风
+- 输出文件：concept/ART-083_node_tin_woodman_v1.png
+- 尺寸：1024x1024
+- 提示词：
+
+```text
+A small round vignette illustration: a man made entirely of tin standing rusted still in a quiet green forest, holding an axe raised in both hands, an oil can on the ground beside a tree stump. Subject centered, simple and readable at small size, soft empty edges. No text. {STYLE}
+```
+
+### [ART-084] 小站 · 第四章 胆小的狮子
+- 状态：待做
+- 画风：选定画风
+- 输出文件：concept/ART-084_node_cowardly_lion_v1.png
+- 尺寸：1024x1024
+- 提示词：
+
+```text
+A small round vignette illustration: a big shaggy Lion with a great mane sitting on a forest path, rubbing his nose with his paw and looking shy and sad, a yellow brick road under him. Subject centered, simple and readable at small size, soft empty edges. No text. {STYLE}
+```
+
+### [ART-085] 小站 · 第五章 罂粟花田
+- 状态：待做
+- 画风：选定画风
+- 输出文件：concept/ART-085_node_poppies_v1.png
+- 尺寸：1024x1024
+- 提示词：
+
+```text
+A small round vignette illustration: a great meadow of bright scarlet poppies under a soft dreamy sky, a few field mice running through the flowers, a gentle river at the edge. Subject centered, simple and readable at small size, soft empty edges. No people. No text. {STYLE}
+```
+
+### [ART-086] 小站 · 第六章 翡翠城
+- 状态：待做
+- 画风：选定画风
+- 输出文件：concept/ART-086_node_emerald_city_v1.png
+- 尺寸：1024x1024
+- 提示词：
+
+```text
+A small round vignette illustration: the glowing green Emerald City seen from the end of a yellow brick road, tall green towers and a great green wall studded with emeralds, a pair of green spectacles lying on the road in front. Subject centered, simple and readable at small size, soft empty edges. No people. No text. {STYLE}
+```
+
+### [ART-087] 小站 · 第七章 西方的坏女巫
+- 状态：待做
+- 画风：选定画风
+- 输出文件：concept/ART-087_node_west_witch_v1.png
+- 尺寸：1024x1024
+- 提示词：
+
+```text
+A small round vignette illustration: a gloomy yellow castle in the Winkie country of the West under a stormy sky, a few Winged Monkeys flying around its towers, an old wooden bucket of water in the foreground. Not frightening for children. No people. No text. {STYLE}
+```
+
+- 备注：原著里女巫的城堡在西方的温基国，主色是黄色；不要电影里的绿皮肤女巫形象。
+
+### [ART-088] 小站 · 第八章 回家
+- 状态：待做
+- 画风：选定画风
+- 输出文件：concept/ART-088_node_home_v1.png
+- 尺寸：1024x1024
+- 提示词：
+
+```text
+A small round vignette illustration: a pair of shining silver shoes, heels together, resting on the flat Kansas prairie at sunrise, a small new farmhouse on the horizon with a warm light in its window. Hopeful and warm. No people. No text. {STYLE}
+```
+
+- 备注：原著结尾亨利叔叔盖了一间新农舍，鞋子在飞回来的路上掉了，所以这张只是“回家”的象征图。
+
 ## D. 文字校对
 
 ### [TXT-001] 序章中英文本校对

@@ -250,9 +250,12 @@ namespace YBR.Narrative
             m_CameraFx.Shake(0.5f, 0.8f);
             yield return new WaitForSeconds(2.5f);
 
-            m_Hud.SetContinueText(UI("ui_restart"));
+            // The prologue is done: Chapter 1 opens on the journey map, which is where we go next.
+            GameSettings.CompleteChapter(0);
+            bool hasMap = Application.CanStreamedLevelBeLoaded("MainMenu");
+            m_Hud.SetContinueText(UI(hasMap ? "ui_to_map" : "ui_restart"));
             yield return m_Hud.ShowNarration(L("ch0_end_card"));
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            SceneManager.LoadScene(hasMap ? "MainMenu" : SceneManager.GetActiveScene().name);
         }
 
         // ---- 0-2 Fetch ----

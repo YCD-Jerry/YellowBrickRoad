@@ -71,6 +71,222 @@ MonoBehaviour:
     m_Key: ui_skip
     m_Metadata:
       m_Items: []
+  - m_Id: 812654347149312
+    m_Key: ui_to_map
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654456201216
+    m_Key: menu_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654456201217
+    m_Key: menu_subtitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654456201218
+    m_Key: menu_byline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589824
+    m_Key: menu_start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589825
+    m_Key: menu_settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589826
+    m_Key: menu_back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589827
+    m_Key: menu_map
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589828
+    m_Key: menu_go
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589829
+    m_Key: menu_coming
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589830
+    m_Key: menu_locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589831
+    m_Key: ch_number_0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589832
+    m_Key: ch_number_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589833
+    m_Key: ch_number_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589834
+    m_Key: ch_number_3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589835
+    m_Key: ch_number_4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589836
+    m_Key: ch_number_5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589837
+    m_Key: ch_number_6
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589838
+    m_Key: ch_number_7
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589839
+    m_Key: ch_number_8
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589840
+    m_Key: ch_name_0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589841
+    m_Key: ch_name_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589842
+    m_Key: ch_name_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589843
+    m_Key: ch_name_3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589844
+    m_Key: ch_name_4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589845
+    m_Key: ch_name_5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589846
+    m_Key: ch_name_6
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589847
+    m_Key: ch_name_7
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589848
+    m_Key: ch_name_8
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589849
+    m_Key: ch_line_0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589850
+    m_Key: ch_line_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589851
+    m_Key: ch_line_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589852
+    m_Key: ch_line_3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589853
+    m_Key: ch_line_4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589854
+    m_Key: ch_line_5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589855
+    m_Key: ch_line_6
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589856
+    m_Key: ch_line_7
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589857
+    m_Key: ch_line_8
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589858
+    m_Key: set_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589859
+    m_Key: set_language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589860
+    m_Key: set_master
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589861
+    m_Key: set_music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589862
+    m_Key: set_sfx
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589863
+    m_Key: set_look
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589864
+    m_Key: set_invert
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589865
+    m_Key: set_quality
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589866
+    m_Key: set_quality_smooth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589867
+    m_Key: set_quality_fine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589868
+    m_Key: set_on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589869
+    m_Key: set_off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589870
+    m_Key: pause_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589871
+    m_Key: pause_resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589872
+    m_Key: pause_settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589873
+    m_Key: pause_map
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

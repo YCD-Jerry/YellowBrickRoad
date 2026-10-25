@@ -1,0 +1,248 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using YBR.Core;
+
+namespace YBR.UI
+{
+    /// <summary>
+    /// The game's front screens (PRD 4.8): the title page, the journey map where every chapter is a
+    /// stop along the yellow brick road (reached ones in colour, later ones misty), and settings.
+    /// Picking an open stop and pressing Set Out loads its scene. Esc steps back a screen.
+    /// </summary>
+    public class MainMenu : MonoBehaviour
+    {
+        [Header("Screens")]
+        [SerializeField] CanvasGroup m_Title;
+        [SerializeField] CanvasGroup m_Map;
+        [SerializeField] CanvasGroup m_Settings;
+        [SerializeField] CanvasGroup m_Fade;
+
+        [Header("Title")]
+        [SerializeField] Button m_Start;
+        [SerializeField] Button m_TitleSettings;
+        [SerializeField] Button m_Language;
+        [SerializeField] LocalizedTMP m_LanguageLabel;
+
+        [Header("Map")]
+        [SerializeField] ChapterNode[] m_Nodes;
+        [Tooltip("Scene name per chapter; empty while the chapter isn't built yet.")]
+        [SerializeField] string[] m_Scenes;
+        [SerializeField] CanvasGroup m_Info;
+        [SerializeField] LocalizedTMP m_ChapterNumber;
+        [SerializeField] LocalizedTMP m_ChapterName;
+        [SerializeField] LocalizedTMP m_ChapterLine;
+        [SerializeField] Button m_Go;
+        [SerializeField] LocalizedTMP m_GoLabel;
+        [SerializeField] Button m_MapBack;
+        [SerializeField] Button m_MapSettings;
+
+        [Header("Settings")]
+        [SerializeField] SettingsPanel m_SettingsPanel;
+
+        [Header("Sound")]
+        [SerializeField] AudioSource m_Music;
+        [SerializeField] AudioSource m_Click;
+        [SerializeField] float m_MusicVolume = 0.5f;
+
+        CanvasGroup m_Current;
+        CanvasGroup m_BeforeSettings;
+        int m_Selected = -1;
+        bool m_Leaving;
+        float m_MusicFade;
+        Coroutine m_Switch;
+        Coroutine m_InfoPop;
+
+        void Awake()
+        {
+            GameInput.EnsureEnabled();
+            Time.timeScale = 1f;
+            AudioListener.pause = false;
+            GamePause.IsPaused = false;
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+
+            foreach (var group in new[] { m_Title, m_Map, m_Settings })
+                Hide(group);
+            m_Fade.alpha = 1f;
+
+            m_Start.onClick.AddListener(() => Go(m_Map));
+            m_TitleSettings.onClick.AddListener(OpenSettings);
+            m_MapSettings.onClick.AddListener(OpenSettings);
+            m_MapBack.onClick.AddListener(() => Go(m_Title));
+            m_Language.onClick.AddListener(CycleLanguage);
+            m_Go.onClick.AddListener(SetOut);
+            m_SettingsPanel.Closed += () => Go(m_BeforeSettings != null ? m_BeforeSettings : m_Title);
+            GameSettings.Changed += RefreshLanguageLabel;
+
+            for (int i = 0; i < m_Nodes.Length; i++)
+                m_Nodes[i].Setup(i, IsOpen(i), Select);
+        }
+
+        void OnDestroy() => GameSettings.Changed -= RefreshLanguageLabel;
+
+        IEnumerator Start()
+        {
+            RefreshLanguageLabel();
+            // Open on the newest chapter the player can play.
+            int newest = 0;
+            for (int i = 0; i < m_Nodes.Length; i++)
+                if (IsOpen(i))
+                    newest = i;
+            Select(newest);
+            Show(m_Title);
+            if (m_Music != null && m_Music.clip != null)
+            {
+                m_Music.volume = 0f;
+                m_Music.Play();
+            }
+            yield return Fade(m_Fade, 0f, 1.2f);
+        }
+
+        bool IsOpen(int chapter) =>
+            chapter <= GameSettings.UnlockedChapter && chapter < m_Scenes.Length && !string.IsNullOrEmpty(m_Scenes[chapter]);
+
+        void Update()
+        {
+            // Music follows the player's volume and fades out when leaving.
+            if (m_Music != null)
+            {
+                m_MusicFade = Mathf.MoveTowards(m_MusicFade, m_Leaving ? 0f : 1f, Time.unscaledDeltaTime * (m_Leaving ? 0.8f : 0.3f));
+                m_Music.volume = m_MusicVolume * GameSettings.Music * m_MusicFade;
+            }
+            if (m_Leaving || !GameInput.Pause.WasPressedThisFrame())
+                return;
+            if (m_Current == m_Settings)
+                Go(m_BeforeSettings != null ? m_BeforeSettings : m_Title);
+            else if (m_Current == m_Map)
+                Go(m_Title);
+        }
+
+        // ---- Screens ----
+
+        void OpenSettings()
+        {
+            m_BeforeSettings = m_Current;
+            Go(m_Settings);
+        }
+
+        void Go(CanvasGroup screen)
+        {
+            if (m_Leaving || screen == m_Current)
+                return;
+            PlayClick();
+            if (m_Switch != null)
+                StopCoroutine(m_Switch);
+            m_Switch = StartCoroutine(SwitchTo(screen));
+        }
+
+        IEnumerator SwitchTo(CanvasGroup screen)
+        {
+            var from = m_Current;
+            m_Current = screen;
+            foreach (var other in new[] { m_Title, m_Map, m_Settings })
+                if (other != from && other != screen)
+                    Hide(other);
+            if (from != null)
+            {
+                from.blocksRaycasts = from.interactable = false;
+                yield return Fade(from, 0f, 0.3f);
+            }
+            Show(screen, 0f);
+            yield return Fade(screen, 1f, 0.45f);
+        }
+
+        void Show(CanvasGroup screen, float alpha = 1f)
+        {
+            m_Current = screen;
+            screen.alpha = alpha;
+            screen.blocksRaycasts = screen.interactable = true;
+            screen.gameObject.SetActive(true);
+        }
+
+        static void Hide(CanvasGroup screen)
+        {
+            screen.alpha = 0f;
+            screen.blocksRaycasts = screen.interactable = false;
+        }
+
+        static IEnumerator Fade(CanvasGroup group, float target, float seconds)
+        {
+            float start = group.alpha;
+            for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)
+            {
+                group.alpha = Mathf.Lerp(start, target, Mathf.SmoothStep(0f, 1f, t / seconds));
+                yield return null;
+            }
+            group.alpha = target;
+        }
+
+        // ---- Map ----
+
+        void Select(int chapter)
+        {
+            if (chapter != m_Selected && m_Selected >= 0)
+                PlayClick();
+            m_Selected = chapter;
+            for (int i = 0; i < m_Nodes.Length; i++)
+                m_Nodes[i].SetSelected(i == chapter);
+            m_ChapterNumber.Set(Loc.Get(Loc.UI, "ch_number_" + chapter));
+            m_ChapterName.Set(Loc.Get(Loc.UI, "ch_name_" + chapter));
+            m_ChapterLine.Set(Loc.Get(Loc.UI, "ch_line_" + chapter));
+            bool open = IsOpen(chapter);
+            bool built = chapter < m_Scenes.Length && !string.IsNullOrEmpty(m_Scenes[chapter]);
+            m_Go.interactable = open;
+            m_GoLabel.Set(Loc.Get(Loc.UI, open ? "menu_go" : built ? "menu_locked" : "menu_coming"));
+            if (m_InfoPop != null)
+                StopCoroutine(m_InfoPop);
+            m_InfoPop = StartCoroutine(Pop(m_Info));
+        }
+
+        static IEnumerator Pop(CanvasGroup group)
+        {
+            group.alpha = 0f;
+            yield return Fade(group, 1f, 0.35f);
+        }
+
+        void SetOut()
+        {
+            if (m_Leaving || !IsOpen(m_Selected))
+                return;
+            PlayClick();
+            StartCoroutine(Leave(m_Scenes[m_Selected]));
+        }
+
+        IEnumerator Leave(string scene)
+        {
+            m_Leaving = true;
+            m_Fade.blocksRaycasts = true;
+            yield return Fade(m_Fade, 1f, 1f);
+            SceneManager.LoadScene(scene);
+        }
+
+        // ---- Language ----
+
+        void CycleLanguage()
+        {
+            PlayClick();
+            int index = System.Array.IndexOf(GameSettings.Languages, GameSettings.CurrentLanguage());
+            GameSettings.Language = GameSettings.Languages[(index + 1) % GameSettings.Languages.Length];
+            GameSettings.Apply();
+            GameSettings.Save();
+        }
+
+        void RefreshLanguageLabel()
+        {
+            m_LanguageLabel.Clear();
+            // Shows the other language, so it reads as "switch to ...".
+            m_LanguageLabel.Text.text = GameSettings.CurrentLanguage() == "en" ? "中文" : "English";
+        }
+
+        void PlayClick()
+        {
+            if (m_Click != null && m_Click.clip != null)
+                m_Click.PlayOneShot(m_Click.clip, 0.6f * GameSettings.Sfx);
+        }
+    }
+}

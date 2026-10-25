@@ -74,6 +74,224 @@ MonoBehaviour:
     m_Localized: "Skip  \xBB"
     m_Metadata:
       m_Items: []
+  - m_Id: 812654347149312
+    m_Localized: Press Space to return to the map
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654456201216
+    m_Localized: The Wonderful Wizard of Oz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654456201217
+    m_Localized: Along the Yellow Brick Road
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654456201218
+    m_Localized: After the 1900 book by L. Frank Baum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589824
+    m_Localized: Begin the Journey
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589825
+    m_Localized: Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589826
+    m_Localized: Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589827
+    m_Localized: The Journey
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589828
+    m_Localized: Set Out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589829
+    m_Localized: Coming Soon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589830
+    m_Localized: Finish the road before this one
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589831
+    m_Localized: Prologue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589832
+    m_Localized: Chapter One
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589833
+    m_Localized: Chapter Two
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589834
+    m_Localized: Chapter Three
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589835
+    m_Localized: Chapter Four
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589836
+    m_Localized: Chapter Five
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589837
+    m_Localized: Chapter Six
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589838
+    m_Localized: Chapter Seven
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589839
+    m_Localized: Chapter Eight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589840
+    m_Localized: The Gray House
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589841
+    m_Localized: The First Day in Oz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589842
+    m_Localized: The Scarecrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589843
+    m_Localized: The Tin Woodman
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589844
+    m_Localized: The Cowardly Lion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589845
+    m_Localized: The Field of Poppies
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589846
+    m_Localized: The Emerald City
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589847
+    m_Localized: The Wicked Witch of the West
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589848
+    m_Localized: Home Again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589849
+    m_Localized: "On the great gray Kansas prairie, Dorothy and her little dog Toto
+      live in a small house. One day, a cyclone comes\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589850
+    m_Localized: The house comes down in a beautiful country of little Munchkins,
+      and a pair of silver shoes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589851
+    m_Localized: In a cornfield stands a Scarecrow who wishes for some brains.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589852
+    m_Localized: Deep in the forest, a Tin Woodman wishes for a heart.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589853
+    m_Localized: A great Lion roars, but what he wants most is courage.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589854
+    m_Localized: A great field of scarlet poppies, whose smell puts you to sleep.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589855
+    m_Localized: Put on the green spectacles, and go to see the Great Oz.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589856
+    m_Localized: Winged Monkeys, a yellow castle, and a bucket of water.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589857
+    m_Localized: Knock the silver heels together three times, and go home to Kansas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589858
+    m_Localized: Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589859
+    m_Localized: Language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589860
+    m_Localized: Volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589861
+    m_Localized: Music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589862
+    m_Localized: Sounds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589863
+    m_Localized: Mouse Sensitivity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589864
+    m_Localized: Invert Up / Down
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589865
+    m_Localized: Graphics
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589866
+    m_Localized: Smooth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589867
+    m_Localized: Detailed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589868
+    m_Localized: On
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589869
+    m_Localized: Off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589870
+    m_Localized: Paused
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589871
+    m_Localized: Resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589872
+    m_Localized: Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 812654464589873
+    m_Localized: Back to the Map
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

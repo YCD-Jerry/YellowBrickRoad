@@ -167,7 +167,7 @@ namespace YBR.Narrative
 
             var audio = gameObject.AddComponent<AudioSource>();
             audio.spatialBlend = 0f;
-            audio.PlayOneShot(ProceduralSfx.CreateChime(), 0.6f);
+            audio.PlayOneShot(ProceduralSfx.CreateChime(), 0.6f * GameSettings.Sfx);
 
             var canvasRect = (RectTransform)canvas.transform;
             for (float t = 0f; t < m_TwinkleSeconds; t += Time.deltaTime)

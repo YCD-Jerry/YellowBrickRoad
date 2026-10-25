@@ -230,6 +230,9 @@ namespace YBR.EditorTools
             Set(wind, "m_Player", player.GetComponent<PlayerController>());
 
             var hud = BuildHud(player.GetComponent<PlayerInteractor>());
+            // The Esc menu (Resume, Settings, Back to the Map) and the event system its buttons need.
+            MenuBuilder.BuildPauseMenu(hud, cursor);
+            MenuUi.EventSystem();
 
             // ---- Tornado lift-off cutscene ----
             var lookTarget = Marker("CutsceneLookTarget", house.Root, new Vector3(0f, 2f, 0f));
@@ -299,7 +302,7 @@ namespace YBR.EditorTools
             Set(director, "m_FlightBed", flightBed);
 
             EditorSceneManager.SaveScene(scene, k_ScenePath);
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(k_ScenePath, true) };
+            MenuBuilder.ApplySceneList();
             AssetDatabase.SaveAssets();
             Debug.Log("[YBR] Built " + k_ScenePath);
         }

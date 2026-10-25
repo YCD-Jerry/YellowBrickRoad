@@ -8,7 +8,8 @@ namespace YBR.Audio
     /// The prologue's sound (SourceArt AUD-001): music that crossfades between cues (with MUS-03's pulse
     /// as a layer that can be pulled out), ambience beds, and one-shots picked by their AUD-001 code with
     /// a random variant ("SFX-05" plays SFX-05_stick_land_a, _b or _c, never the same twice running).
-    /// Outdoor sound is muffled while the player is indoors.
+    /// Outdoor sound is muffled while the player is indoors. The player's Music and Sound settings
+    /// (GameSettings) scale music and everything else; Master is the listener volume.
     /// </summary>
     public class AudioDirector : MonoBehaviour
     {
@@ -30,6 +31,8 @@ namespace YBR.Audio
         public static AudioDirector Instance { get; private set; }
 
         readonly Dictionary<string, AudioClip> m_Last = new();
+        // Music sources' own levels (fades move these); the player's Music setting scales them live.
+        readonly Dictionary<AudioSource, float> m_Level = new();
         AudioSource[] m_Music;
         AudioSource m_Pulse;
         int m_ActiveMusic;
@@ -113,14 +116,14 @@ namespace YBR.Audio
                 return;
             if (at == null)
             {
-                m_Sfx.PlayOneShot(clip, volume * m_SfxVolume);
+                m_Sfx.PlayOneShot(clip, volume * m_SfxVolume * Core.GameSettings.Sfx);
                 return;
             }
             var go = new GameObject(key);
             go.transform.position = at.Value;
             var source = go.AddComponent<AudioSource>();
             source.clip = clip;
-            source.volume = volume * m_SfxVolume;
+            source.volume = volume * m_SfxVolume * Core.GameSettings.Sfx;
             source.spatialBlend = 0.85f;
             source.minDistance = 2f;
             source.maxDistance = 30f;
@@ -149,6 +152,7 @@ namespace YBR.Audio
             next.loop = loop;
             if (clip != null)
             {
+                m_Level[next] = 0f;
                 next.volume = 0f;
                 next.Play();
                 StartCoroutine(Fade(next, m_MusicVolume, fade));
@@ -163,6 +167,7 @@ namespace YBR.Audio
             PlayMusic("MUS-03_wind_bed", fade);
             m_Pulse.clip = Find("MUS-03_wind_pulse");
             m_Pulse.timeSamples = 0;
+            m_Level[m_Pulse] = 0f;
             m_Pulse.volume = 0f;
             m_Pulse.Play();
             SetPulse(true, fade);
@@ -174,15 +179,15 @@ namespace YBR.Audio
             StartCoroutine(Fade(m_Pulse, m_PulseTarget, fade));
         }
 
-        static IEnumerator Fade(AudioSource source, float target, float seconds, bool stopAtEnd = false)
+        IEnumerator Fade(AudioSource source, float target, float seconds, bool stopAtEnd = false)
         {
-            float start = source.volume;
+            m_Level.TryGetValue(source, out float start);
             for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)
             {
-                source.volume = Mathf.Lerp(start, target, t / seconds);
+                m_Level[source] = Mathf.Lerp(start, target, t / seconds);
                 yield return null;
             }
-            source.volume = target;
+            m_Level[source] = target;
             if (stopAtEnd && target <= 0f)
                 source.Stop();
         }
@@ -210,11 +215,16 @@ namespace YBR.Audio
                     storm = 1f;
                     break;
             }
-            float indoorGain = m_Indoors && m_Ambience == Ambience.Kansas ? 0.55f : 1f;
+            float music = Core.GameSettings.Music;
+            foreach (var pair in m_Level)
+                pair.Key.volume = pair.Value * music;
+
+            float indoorGain = (m_Indoors && m_Ambience == Ambience.Kansas ? 0.55f : 1f) * Core.GameSettings.Sfx;
             float step = Time.unscaledDeltaTime * 0.6f;
             m_Breeze.volume = Mathf.MoveTowards(m_Breeze.volume, breeze * indoorGain * m_AmbienceVolume, step);
-            m_Cyclone.volume = Mathf.MoveTowards(m_Cyclone.volume, cyclone * m_AmbienceVolume, step * 2f);
-            m_Storm.volume = Mathf.MoveTowards(m_Storm.volume, storm * m_AmbienceVolume, step);
+            float sfx = Core.GameSettings.Sfx;
+            m_Cyclone.volume = Mathf.MoveTowards(m_Cyclone.volume, cyclone * m_AmbienceVolume * sfx, step * 2f);
+            m_Storm.volume = Mathf.MoveTowards(m_Storm.volume, storm * m_AmbienceVolume * sfx, step);
 
             float cutoff = m_Indoors && m_Ambience == Ambience.Kansas ? m_IndoorCutoff : 22000f;
             m_BreezeFilter.cutoffFrequency = Mathf.Lerp(m_BreezeFilter.cutoffFrequency, cutoff, Time.unscaledDeltaTime * 3f);
