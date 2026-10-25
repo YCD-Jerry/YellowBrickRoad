@@ -19,6 +19,23 @@ namespace YBR.Core
 
         public bool AllowLock => m_AllowLock;
 
+        /// <summary>
+        /// Set by the in-game menu while it is open. Separate from <see cref="SetAllowLock"/>, which the
+        /// story owns, so a story change made while paused still holds once the menu closes.
+        /// </summary>
+        public bool Blocked
+        {
+            get => m_Blocked;
+            set
+            {
+                m_Blocked = value;
+                if (value)
+                    Unlock();
+            }
+        }
+
+        bool m_Blocked;
+
         /// <summary>The mouse was released by someone else (the browser), not by this script.</summary>
         public event Action LockLost;
 
@@ -50,7 +67,7 @@ namespace YBR.Core
             }
 
             var mouse = Mouse.current;
-            if (m_AllowLock && !IsLocked && mouse != null && mouse.leftButton.wasPressedThisFrame)
+            if (m_AllowLock && !m_Blocked && !IsLocked && mouse != null && mouse.leftButton.wasPressedThisFrame)
                 Lock();
         }
 

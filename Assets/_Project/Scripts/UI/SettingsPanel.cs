@@ -1,5 +1,8 @@
 using System;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
 using YBR.Core;
 
@@ -58,17 +61,40 @@ namespace YBR.UI
             m_Back.onClick.AddListener(() => Closed?.Invoke());
         }
 
-        void OnEnable() => Sync();
+        void OnEnable()
+        {
+            GameSettings.Changed += Sync;
+            LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
+            Sync();
+        }
+
+        void OnDisable()
+        {
+            GameSettings.Changed -= Sync;
+            LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
+            GameSettings.Save();      // a drag that ended off the slider is saved here
+        }
+
+        void OnLocaleChanged(Locale _) => Sync();
+
+        /// <summary>Re-reads every value, e.g. when the page is shown.</summary>
+        public void Refresh() => Sync();
 
         void Hook(Slider slider, Action<float> set)
         {
+            // Dragging applies at once (the volume is heard as it moves) but only saves on release:
+            // on the web every save is an IndexedDB write.
             slider.onValueChanged.AddListener(value =>
             {
                 if (m_Syncing)
                     return;
                 set(value);
-                Commit();
+                GameSettings.Apply();
             });
+            var release = slider.gameObject.AddComponent<EventTrigger>();
+            var up = new EventTrigger.Entry { eventID = EventTriggerType.PointerUp };
+            up.callback.AddListener(_ => GameSettings.Save());
+            release.triggers.Add(up);
         }
 
         void Commit()

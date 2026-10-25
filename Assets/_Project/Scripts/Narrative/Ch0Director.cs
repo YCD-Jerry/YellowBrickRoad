@@ -278,7 +278,7 @@ namespace YBR.Narrative
 
                 m_Hud.SetManualPrompt(UI("ui_prompt_throw"));
                 yield return null;
-                yield return new WaitUntil(() => GameInput.Interact.WasPressedThisFrame() && m_Player.InputEnabled);
+                yield return new WaitUntil(() => GameInput.Interact.WasPressedThisFrame() && PlayerCanAct);
                 m_Hud.SetManualPrompt(null);
                 ThrowStick();
                 AudioDirector.PlayAt("SFX-04", m_Hand.position, 0.8f);
@@ -600,6 +600,9 @@ namespace YBR.Narrative
             if (disableAtEnd)
                 walker.gameObject.SetActive(false);
         }
+
+        /// <summary>The player has control and the game isn't paused: gate every "wait for a key" on this.</summary>
+        bool PlayerCanAct => m_Player.InputEnabled && !GamePause.IsPaused;
 
         static IEnumerator RotateLocal(Transform target, Quaternion to, float seconds)
         {
