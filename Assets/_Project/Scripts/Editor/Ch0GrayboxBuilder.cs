@@ -946,7 +946,9 @@ namespace YBR.EditorTools
             // Interact prompt with a ring that fills while holding.
             var prompt = Group("Prompt", root, new Vector2(0.5f, 0f), new Vector2(0f, 200f), new Vector2(900f, 56f), new Vector2(0.5f, 0.5f));
             Set(hud, "m_PromptGroup", prompt);
-            Set(hud, "m_PromptText", Text("Text", prompt.transform, font, 32f, warmWhite, TextAlignmentOptions.Center));
+            var promptText = Text("Text", prompt.transform, font, 32f, warmWhite, TextAlignmentOptions.Center);
+            promptText.Text.spriteAsset = UiArt.KeySprites();      // the F keycap drawn inline (ART-063)
+            Set(hud, "m_PromptText", promptText);
             var ringGo = new GameObject("HoldRing", typeof(RectTransform));
             ringGo.transform.SetParent(prompt.transform, false);
             var ringRect = (RectTransform)ringGo.transform;
@@ -979,6 +981,8 @@ namespace YBR.EditorTools
 
             // Narration page.
             var narration = FullScreen("Narration", root, new Color(0.04f, 0.04f, 0.045f));
+            // Old paper behind every page (ART-060).
+            UiPicture("Paper", narration.transform, "UI_NarrationPaper", Vector2.zero, Vector2.one);
             // The page's illustration sits behind the title and text (its edges already fade to dark).
             var illustration = Group("IllustrationGroup", narration.transform, new Vector2(0.5f, 0.565f), Vector2.zero, new Vector2(960f, 640f), new Vector2(0.5f, 0.5f));
             var illustrationImage = illustration.gameObject.AddComponent<RawImage>();
@@ -994,6 +998,11 @@ namespace YBR.EditorTools
             body.Text.lineSpacing = 30f;
             var continueGroup = Group("ContinueGroup", narration.transform, new Vector2(0.5f, 0f), new Vector2(0f, 90f), new Vector2(800f, 40f), new Vector2(0.5f, 0.5f));
             var continueText = Text("Continue", continueGroup.transform, font, 24f, warmWhite, TextAlignmentOptions.Center);
+            var ornament = UiPicture("Ornament", title.transform, "UI_Ornament", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f));
+            var ornamentRect = (RectTransform)ornament.transform;
+            ornamentRect.sizeDelta = new Vector2(560f, 72f);
+            ornamentRect.anchoredPosition = new Vector2(0f, -18f);
+            Set(hud, "m_TitleOrnament", ornament);
             Set(hud, "m_NarrationGroup", narration);
             Set(hud, "m_NarrationTitle", title);
             Set(hud, "m_NarrationBodyGroup", bodyGroup);
@@ -1001,8 +1010,22 @@ namespace YBR.EditorTools
             Set(hud, "m_ContinueGroup", continueGroup);
             Set(hud, "m_ContinueText", continueText);
 
-            // Skip, top right of the narration page: click it or press Esc to skip the whole page.
-            var skipGroup = Group("SkipGroup", narration.transform, Vector2.one, new Vector2(-56f, -44f), new Vector2(190f, 58f), Vector2.one);
+            // Chapter title card (ART-062): the farmhouse alone on the prairie at dusk, name and ornament below.
+            var card = FullScreen("TitleCard", root, Color.black);
+            UiPicture("Painting", card.transform, "UI_PrologueCard", Vector2.zero, Vector2.one);
+            var cardTitle = Text("Title", card.transform, font, 78f, warmWhite, TextAlignmentOptions.Center);
+            var cardTitleRect = (RectTransform)cardTitle.transform;
+            cardTitleRect.anchorMin = new Vector2(0.1f, 0.14f);
+            cardTitleRect.anchorMax = new Vector2(0.9f, 0.3f);
+            var cardOrnament = UiPicture("Ornament", cardTitle.transform, "UI_Ornament", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f));
+            var cardOrnamentRect = (RectTransform)cardOrnament.transform;
+            cardOrnamentRect.sizeDelta = new Vector2(620f, 80f);
+            cardOrnamentRect.anchoredPosition = new Vector2(0f, -14f);
+            Set(hud, "m_CardGroup", card);
+            Set(hud, "m_CardTitle", cardTitle);
+
+            // Skip, top right over every narration page and the title card: click it or press Esc.
+            var skipGroup = Group("SkipGroup", root, Vector2.one, new Vector2(-56f, -44f), new Vector2(190f, 58f), Vector2.one);
             var skipBack = skipGroup.gameObject.AddComponent<Image>();
             skipBack.color = new Color(1f, 1f, 1f, 0.07f);
             skipBack.raycastTarget = false;
@@ -1010,6 +1033,21 @@ namespace YBR.EditorTools
             Set(hud, "m_SkipGroup", skipGroup);
             Set(hud, "m_SkipText", skipText);
             return hud;
+        }
+
+        /// <summary>A UI picture from Assets/_Project/Art/UI, stretched between two anchors.</summary>
+        static GameObject UiPicture(string name, Transform parent, string texture, Vector2 anchorMin, Vector2 anchorMax)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var rect = (RectTransform)go.transform;
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            var image = go.AddComponent<RawImage>();
+            image.texture = AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Project/Art/UI/{texture}.png");
+            image.raycastTarget = false;
+            return go;
         }
 
         static CanvasGroup Group(string name, Transform parent, Vector2 anchor, Vector2 position, Vector2 size, Vector2 pivot)

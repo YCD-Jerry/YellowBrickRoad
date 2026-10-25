@@ -41,12 +41,19 @@ namespace YBR.UI
         [SerializeField] LocalizedTMP m_NarrationBody;
         [SerializeField] CanvasGroup m_ContinueGroup;
         [SerializeField] LocalizedTMP m_ContinueText;
+        [Tooltip("The ornament line under the page title (ART-061); hidden on pages without a title.")]
+        [SerializeField] GameObject m_TitleOrnament;
         [Tooltip("Top-right Skip on narration pages: click it, or press Esc, to skip the rest of the page.")]
         [SerializeField] CanvasGroup m_SkipGroup;
         [SerializeField] LocalizedTMP m_SkipText;
         [Tooltip("Storybook illustration above the narration text (SourceArt ART-050..055).")]
         [SerializeField] CanvasGroup m_IllustrationGroup;
         [SerializeField] RawImage m_IllustrationImage;
+
+        [Header("Title card")]
+        [Tooltip("Full-screen chapter card (ART-062) with the chapter name and the ornament (ART-061).")]
+        [SerializeField] CanvasGroup m_CardGroup;
+        [SerializeField] LocalizedTMP m_CardTitle;
 
         [Header("Fade")]
         [SerializeField] CanvasGroup m_Fade;
@@ -72,6 +79,8 @@ namespace YBR.UI
             m_ContinueText.Set(Loc.Get(Loc.UI, "ui_continue"));
             if (m_IllustrationGroup != null)
                 m_IllustrationGroup.alpha = 0f;
+            if (m_CardGroup != null)
+                m_CardGroup.alpha = 0f;
             if (m_SkipGroup != null)
             {
                 m_SkipGroup.alpha = 0f;
@@ -149,16 +158,21 @@ namespace YBR.UI
         {
             m_ManualPrompt = text;
             if (m_Interactor == null || m_Interactor.Current == null)
-                m_PromptText.Set(text);
+                m_PromptText.Set(text, WithKeyIcons);
         }
 
         void OnFocusChanged(Interactable target)
         {
             if (target != null)
-                m_PromptText.Set(target.Prompt);
+                m_PromptText.Set(target.Prompt, WithKeyIcons);
             else if (m_ManualPrompt != null)
-                m_PromptText.Set(m_ManualPrompt);
+                m_PromptText.Set(m_ManualPrompt, WithKeyIcons);
         }
+
+        static readonly System.Text.RegularExpressions.Regex k_KeyF = new(@"(?<![A-Za-z])F(?![A-Za-z])");
+
+        /// <summary>Draws the interact key as the little keycap (ART-063) instead of a bare letter F.</summary>
+        static string WithKeyIcons(string value) => k_KeyF.Replace(value, "<sprite name=\"KeyF\">");
 
         // ---- Subtitles ----
 
@@ -217,6 +231,8 @@ namespace YBR.UI
             {
                 m_NarrationTitle.Clear();
             }
+            if (m_TitleOrnament != null)
+                m_TitleOrnament.SetActive(title != null);
 
             yield return Skippable(FadeGroup(m_NarrationGroup, 1f, 0.8f));
 
@@ -291,6 +307,31 @@ namespace YBR.UI
             }
             m_IllustrationGroup.alpha = 0f;
             m_IllustrationImage.texture = null;
+        }
+
+        /// <summary>
+        /// The chapter's title card: a full-screen painting with the chapter name, held until the player
+        /// presses Space or clicks (or a few seconds pass). Skip works here too.
+        /// </summary>
+        public IEnumerator ShowTitleCard(LocalizedString title, float holdSeconds = 4f)
+        {
+            if (m_CardGroup == null)
+                yield break;
+            NarrationShowing = true;
+            m_SkipRequested = false;
+            yield return title.GetLocalizedStringAsync();
+            m_CardTitle.Set(title);
+            yield return Skippable(FadeGroup(m_CardGroup, 1f, 1.2f));
+            yield return Skippable(WaitForAdvanceOr(holdSeconds));
+            yield return FadeGroup(m_CardGroup, 0f, m_SkipRequested ? 0.35f : 1f);
+            NarrationShowing = false;
+        }
+
+        static IEnumerator WaitForAdvanceOr(float seconds)
+        {
+            yield return null;
+            for (float t = 0f; t < seconds && !GameInput.Advance.WasPressedThisFrame(); t += Time.unscaledDeltaTime)
+                yield return null;
         }
 
         /// <summary>Runs `routine` until it ends or the player skips the narration.</summary>

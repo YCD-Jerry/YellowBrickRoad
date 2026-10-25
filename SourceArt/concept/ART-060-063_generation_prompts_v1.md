@@ -38,3 +38,7 @@ Requested output size: 1024x1024 pixels. No watermark or signature. Exactly one 
 参考ART-021_house_aerial_v2.png，仅参考建筑。
 
 Attached house image is ONLY a geometry/design reference, not its composition. Keep the farmhouse TINY near the horizon in the lower third. The entire upper two thirds must be visually quiet empty sky for later title text. Do not draw any lettering.
+
+## 核验与说明
+
+ART-060/061/062均1536x1024；ART-063为1254x1254（请求1024x1024），仅一个F字母，背景是不透明绿色。所有图均已目视自查；具体不足见ART_QUEUE，待Claude最终审核。

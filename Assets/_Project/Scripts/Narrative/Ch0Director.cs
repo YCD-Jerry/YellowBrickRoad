@@ -109,7 +109,8 @@ namespace YBR.Narrative
             yield return LocalizationSettings.InitializationOperation;
 
             // 0-1 Opening narration over black.
-            yield return m_Hud.ShowNarration(L("ch0_title"), new[] { L("ch0_intro_1"), L("ch0_intro_2"), L("ch0_intro_3") }, m_IntroArt);
+            yield return m_Hud.ShowTitleCard(L("ch0_title"));
+            yield return m_Hud.ShowNarration(null, new[] { L("ch0_intro_1"), L("ch0_intro_2"), L("ch0_intro_3") }, m_IntroArt);
             yield return m_Hud.FadeTo(0f, 1.5f);
             SetPlayerControl(true);
             StartCoroutine(MoveAndLookTutorial());

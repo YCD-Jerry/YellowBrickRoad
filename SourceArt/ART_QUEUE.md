@@ -38,10 +38,10 @@ Claude 和 ChatGPT（Codex）共用的任务板。Claude 写需求和提示词�
 | 阶段 | 任务 | 状态 |
 |---|---|---|
 | 0 · 画风对比 | ART-001 ~ ART-006 | 通过（选定 STYLE B） |
-| 1 · 角色 | ART-010 ~ ART-014 | 待做 |
-| 2 · 场景 | ART-020 ~ ART-027 | 待做 |
-| 3 · 道具 | ART-030 ~ ART-042 | 待做 |
-| 4 · 序章收尾 | ART-050 ~ 073、TXT-001、AUD-001（插画、界面、贴图、文字校对、音频清单） | 待做 |
+| 1 · 角色 | ART-010 ~ ART-014 | 已出图，审核见各任务 |
+| 2 · 场景 | ART-020 ~ ART-027 | 已出图，审核见各任务 |
+| 3 · 道具 | ART-030 ~ ART-042 | 已出图，审核见各任务 |
+| 4 · 序章收尾 | ART-050 ~ 073、TXT-001、AUD-001（插画、界面、贴图、文字校对、音频清单） | 全部已有产出，待最终审核 |
 
 ---
 
@@ -563,7 +563,7 @@ A single elegant horizontal ornamental divider for a storybook title, thin hand-
 - Claude 审核：
 
 ### [ART-062] 序章标题卡背景
-- 状态：进行中
+- 状态：已完成
 - 画风：选定画风
 - 用途：“序章 · 灰色的家”标题卡和章节地图上第 0 站的插图（标题文字由游戏显示）
 - 输出文件：concept/ART-062_ui_prologue_card_v1.png
@@ -574,11 +574,11 @@ A single elegant horizontal ornamental divider for a storybook title, thin hand-
 A calm wide panorama of the flat gray Kansas prairie at dusk with the tiny one-room farmhouse small on the horizon and an enormous empty sky taking up the upper two thirds of the picture, leaving clear space for a title. Faded sepia-gray palette with one tiny warm light in the farmhouse window. No text. {STYLE}
 ```
 
-- ChatGPT 备注：
+- ChatGPT 备注：内置image_gen（未提供模型版本）；替换STYLE B，追加规则6、小屋定稿结构、低饱和及上方2/3留白约束，参考ART-021 v2只保持建筑。1536x1024，平原无树山，小屋与暖窗在下方，大片天空可放标题。地平线仍有淡金日落，窗外暖色不完全局限单窗，草偏多，供审核。
 - Claude 审核：
 
 ### [ART-063] F 键提示图标
-- 状态：待做
+- 状态：已完成
 - 画风：选定画风
 - 用途：屏幕上的互动提示（“F 捡起树枝”前面的按键图）
 - 输出文件：concept/ART-063_ui_key_f_v1.png
@@ -590,13 +590,13 @@ A single keyboard key cap icon showing the letter F, soft rounded square, warm o
 ```
 
 - 备注：这是唯一允许图里出现字母的任务（只有一个字母 F）。
-- ChatGPT 备注：
+- ChatGPT 备注：内置image_gen（未提供模型版本）；原提示仅补尺寸、单个大写F及无其他字符约束。仅含F，圆角米白键帽、字母对比清楚，符合本任务唯一文字例外。实际1254x1254（请求1024x1024），背景为不透明纯绿色，键帽外仍有轻微柔影，后续如需透明UI可由Claude处理；未冒称透明。
 - Claude 审核：
 
 ## D. 文字校对
 
 ### [TXT-001] 序章中英文本校对
-- 状态：待做
+- 状态：已完成
 - 输入：`text/ch0_strings.md`（Claude 从游戏里导出的序章全部文字）
 - 输出文件：text/TXT-001_ch0_review_v1.md
 - 要做的事：逐条检查，写成一张表：`键 | 现在的中文 | 建议的中文 | 现在的英文 | 建议的英文 | 理由`。没有问题的条目写“保持”。
@@ -605,19 +605,19 @@ A single keyboard key cap icon showing the letter F, soft rounded square, warm o
   - 中文要温柔、简洁、像绘本，适合 9 岁的孩子读，不要书面腔。
   - 中英意思要一致；`{0}` 这种占位符必须保留。
   - 提示词（UI）要短，按键永远是 F。
-- ChatGPT 备注：
+- ChatGPT 备注：已逐条校对全部37键，9条修改建议、其余保持；6条标记原著的英文全部保留，F/Space/Shift/WASD和{0}保留。输出text/TXT-001_ch0_review_v1.md，未修改输入或Unity字符串。建议ch0_end_1中英成对替换，UI提示需实际排版核对。
 - Claude 审核：
 
 ## E. 音频清单
 
 ### [AUD-001] 序章音乐和音效清单
-- 状态：待做
+- 状态：已完成
 - 输出文件：audio/AUD-001_ch0_audio_brief_v1.md
 - 要做的事：对照 `docs` 里的序章流程（见 `text/ch0_strings.md` 开头的流程摘要），列出序章需要的全部声音：
   - **音乐**：每段的用途、时长、能不能循环、情绪、乐器，以及一段可以直接给 AI 音乐工具用的英文提示词。
   - **音效**：名称、什么时候触发、时长、是否循环、英文提示词（给 AI 音效工具用）。至少包括：分层的风声（微风 / 起风 / 龙卷风）、草地和木地板的脚步声、托托的叫声（开心 / 害怕）、树枝落地、活板门开关、屋子嘎吱响、屋子落地的闷响、风铃般的“颜色透出来”提示音。
   - 不要用《Over the Rainbow》和任何 1939 年电影的音乐，它们不在序章里。
-- ChatGPT 备注：
+- ChatGPT 备注：已按七步序章流程完成6段音乐和31类环境/音效/UI提示清单，含触发时机、时长、循环、英文生成提示词及交付验收。覆盖分层风声、两种地面脚步、托托开心/害怕叫声、树枝落地、活板门、木屋、落地闷响、色彩风铃提示。明确不使用电影歌曲；输出audio/AUD-001_ch0_audio_brief_v1.md，仅需求文档，未声称生成音频。
 - Claude 审核：
 
 - Claude 贴图审核（2026-10-25）：
