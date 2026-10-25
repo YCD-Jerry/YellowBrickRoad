@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!114 &-3764183118016470673
+--- !u!114 &-7283553796323147101
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -28,7 +28,7 @@ MonoBehaviour:
   saturation:
     m_OverrideState: 1
     m_Value: 0
---- !u!114 &-3383664501638591494
+--- !u!114 &-2593684017059757537
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -69,5 +69,5 @@ MonoBehaviour:
   m_Name: Ch0_Volume
   m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.VolumeProfile
   components:
-  - {fileID: -3764183118016470673}
-  - {fileID: -3383664501638591494}
+  - {fileID: -7283553796323147101}
+  - {fileID: -2593684017059757537}

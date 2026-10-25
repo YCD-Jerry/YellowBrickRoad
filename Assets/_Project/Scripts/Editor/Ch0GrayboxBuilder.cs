@@ -464,12 +464,24 @@ namespace YBR.EditorTools
                 if (weed != null && p.magnitude < 30f)
                     weed.AddComponent<WindSway>().Configure(WindAt(p));
             }
+            // Colliders: pebbles (a few cm high) are walked over; stones and bushes are solid, so they
+            // block Dorothy and carve Toto's NavMesh. Grass and weeds never collide.
             for (int i = 0; i < 220; i++)
                 Place(Pick(NatureArt.Stones), ground, OnPlain(45f), Range(0.4f, 0.9f));
             for (int i = 0; i < 14; i++)
-                Place(Pick(NatureArt.Rocks), ground, OnPlain(45f), Range(0.12f, 0.25f));
+            {
+                var rock = Place(Pick(NatureArt.Rocks), ground, OnPlain(45f), Range(0.12f, 0.25f));
+                if (rock == null)
+                    continue;
+                foreach (var filter in rock.GetComponentsInChildren<MeshFilter>())
+                    filter.gameObject.AddComponent<MeshCollider>().convex = true;
+            }
             for (int i = 0; i < 40; i++)
-                Place(NatureArt.Bush, ground, OnPlain(55f), Range(0.28f, 0.45f));
+            {
+                var bush = Place(NatureArt.Bush, ground, OnPlain(55f), Range(0.28f, 0.45f));
+                if (bush != null)
+                    AddBoundsCapsule(bush, 0.8f);
+            }
 
             // Tumbleweeds: the pack has none, so a bush in tumbleweed colours stands in for now.
             var tumbleweedMaterial = NatureArt.TumbleweedMaterial();
@@ -496,6 +508,23 @@ namespace YBR.EditorTools
                 model.transform.position -= bounds.center - p;      // centre it on the spin pivot
                 weed.AddComponent<Tumbleweed>().Configure(spin, WindAt(p), bounds.extents.y);
             }
+        }
+
+        /// <summary>An upright capsule on a placed model, its width a share of the model's footprint (a bush is airy at the edges).</summary>
+        static void AddBoundsCapsule(GameObject model, float widthShare)
+        {
+            var renderers = model.GetComponentsInChildren<Renderer>();
+            if (renderers.Length == 0)
+                return;
+            var bounds = renderers[0].bounds;
+            foreach (var r in renderers)
+                bounds.Encapsulate(r.bounds);
+            var capsule = model.AddComponent<CapsuleCollider>();
+            var scale = model.transform.lossyScale.x;
+            float radius = Mathf.Min(bounds.extents.x, bounds.extents.z) * widthShare;
+            capsule.radius = radius / scale;
+            capsule.height = Mathf.Max(bounds.size.y, radius * 2f) / scale;
+            capsule.center = model.transform.InverseTransformPoint(new Vector3(bounds.center.x, bounds.min.y + bounds.size.y / 2f, bounds.center.z));
         }
 
         static HouseParts BuildHouse(Transform parent, Vector3 origin, bool flying)
