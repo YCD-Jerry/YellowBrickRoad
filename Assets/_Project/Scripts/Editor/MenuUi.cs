@@ -135,21 +135,74 @@ namespace YBR.EditorTools
                 importer.textureCompression = TextureImporterCompression.Uncompressed;
                 importer.SaveAndReimport();
             }
-            // Codex's menu painting (ART-090) and title lettering (ART-091): full size, no power-of-two stretch.
-            foreach (var name in new[] { "UI_MenuBackground", "UI_Logo_zh" })
+            SyncLettering();
+            // Codex's menu painting (ART-090) and title lettering (ART-091, ART-097/098): full size, no power-of-two stretch.
+            foreach (var name in new[] { "UI_MenuBackground", "UI_Logo_zh", "UI_Logo_en" })
             {
                 if (AssetImporter.GetAtPath($"{ArtFolder}/{name}.png") is not TextureImporter importer)
                     continue;
                 importer.textureType = TextureImporterType.Default;
-                importer.alphaIsTransparency = name == "UI_Logo_zh";
+                importer.alphaIsTransparency = name != "UI_MenuBackground";
                 importer.npotScale = TextureImporterNPOTScale.None;
-                importer.mipmapEnabled = name == "UI_Logo_zh";      // drawn well below its size
+                importer.mipmapEnabled = name != "UI_MenuBackground";      // drawn well below its size
                 importer.wrapMode = TextureWrapMode.Clamp;
                 importer.maxTextureSize = 2048;
                 importer.textureCompression = TextureImporterCompression.CompressedHQ;
                 importer.SaveAndReimport();
             }
             UiArt.ConfigureTextures();
+        }
+
+        // ---- Codex's lettering (ART-098) ----
+
+        const string k_LetteringSource = "SourceArt/concept/lettering";
+        public const string LetteringFolder = ArtFolder + "/Lettering";
+
+        /// <summary>Copies every LT_*.png Codex has delivered into the project (new or changed ones only).</summary>
+        static void SyncLettering()
+        {
+            if (!System.IO.Directory.Exists(k_LetteringSource))
+                return;
+            ProjectSetup.EnsureFolder(LetteringFolder);
+            foreach (var source in System.IO.Directory.GetFiles(k_LetteringSource, "LT_*.png"))
+            {
+                string target = $"{LetteringFolder}/{System.IO.Path.GetFileName(source)}";
+                bool fresh = !System.IO.File.Exists(target) || System.IO.File.GetLastWriteTimeUtc(source) > System.IO.File.GetLastWriteTimeUtc(target);
+                if (!fresh)
+                    continue;
+                System.IO.File.Copy(source, target, true);
+                AssetDatabase.ImportAsset(target);
+                if (AssetImporter.GetAtPath(target) is TextureImporter importer)
+                {
+                    importer.textureType = TextureImporterType.Default;
+                    importer.alphaIsTransparency = true;
+                    importer.npotScale = TextureImporterNPOTScale.None;
+                    importer.mipmapEnabled = true;
+                    importer.wrapMode = TextureWrapMode.Clamp;
+                    importer.textureCompression = TextureImporterCompression.CompressedHQ;
+                    importer.SaveAndReimport();
+                }
+            }
+        }
+
+        /// <summary>Codex's picture of a word, or null while it isn't painted yet.</summary>
+        public static Texture2D Lettering(string key, string language) =>
+            AssetDatabase.LoadAssetAtPath<Texture2D>($"{LetteringFolder}/LT_{key}_{language}.png");
+
+        /// <summary>Puts Codex's lettering on a label when there is any for its key; the text stays as the fallback.</summary>
+        static void AttachLettering(LocalizedTMP label, string key, float fontSize, TextAlignmentOptions alignment)
+        {
+            var chinese = Lettering(key, "zh");
+            var english = Lettering(key, "en");
+            if (chinese == null && english == null)
+                return;
+            var rect = Rect("Lettering", label.transform);
+            float x = alignment == TextAlignmentOptions.Right ? 1f : alignment == TextAlignmentOptions.Left || alignment == TextAlignmentOptions.TopLeft ? 0f : 0.5f;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(x, 0.5f);
+            rect.anchoredPosition = Vector2.zero;
+            var image = rect.gameObject.AddComponent<RawImage>();
+            image.raycastTarget = false;
+            label.gameObject.AddComponent<LetteringLabel>().Configure(chinese, english, image, fontSize * 1.7f);
         }
 
         public static Canvas Canvas(string name, int order)
@@ -236,7 +289,10 @@ namespace YBR.EditorTools
             text.textWrappingMode = TextWrappingModes.Normal;
             var localized = rect.gameObject.AddComponent<LocalizedTMP>();
             if (key != null)
+            {
                 rect.gameObject.AddComponent<StaticLabel>().Configure(Loc.UI, key);
+                AttachLettering(localized, key, size, alignment);
+            }
             return localized;
         }
 

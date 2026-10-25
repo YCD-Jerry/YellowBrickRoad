@@ -1,0 +1,290 @@
+[
+  {
+    "key": "menu_start",
+    "lang": "zh",
+    "text": "开始旅程",
+    "file": "LT_menu_start_zh.png"
+  },
+  {
+    "key": "menu_start",
+    "lang": "en",
+    "text": "Start",
+    "file": "LT_menu_start_en.png"
+  },
+  {
+    "key": "menu_settings",
+    "lang": "zh",
+    "text": "设置",
+    "file": "LT_menu_settings_zh.png"
+  },
+  {
+    "key": "menu_settings",
+    "lang": "en",
+    "text": "Settings",
+    "file": "LT_menu_settings_en.png"
+  },
+  {
+    "key": "menu_back",
+    "lang": "zh",
+    "text": "返回",
+    "file": "LT_menu_back_zh.png"
+  },
+  {
+    "key": "menu_back",
+    "lang": "en",
+    "text": "Back",
+    "file": "LT_menu_back_en.png"
+  },
+  {
+    "key": "menu_map",
+    "lang": "zh",
+    "text": "旅程",
+    "file": "LT_menu_map_zh.png"
+  },
+  {
+    "key": "menu_map",
+    "lang": "en",
+    "text": "The Journey",
+    "file": "LT_menu_map_en.png"
+  },
+  {
+    "key": "menu_go",
+    "lang": "zh",
+    "text": "出发",
+    "file": "LT_menu_go_zh.png"
+  },
+  {
+    "key": "menu_go",
+    "lang": "en",
+    "text": "Set Out",
+    "file": "LT_menu_go_en.png"
+  },
+  {
+    "key": "menu_coming",
+    "lang": "zh",
+    "text": "敬请期待",
+    "file": "LT_menu_coming_zh.png"
+  },
+  {
+    "key": "menu_coming",
+    "lang": "en",
+    "text": "Coming Soon",
+    "file": "LT_menu_coming_en.png"
+  },
+  {
+    "key": "menu_locked",
+    "lang": "zh",
+    "text": "先走完上一段路",
+    "file": "LT_menu_locked_zh.png"
+  },
+  {
+    "key": "menu_locked",
+    "lang": "en",
+    "text": "Finish the road before this one",
+    "file": "LT_menu_locked_en.png"
+  },
+  {
+    "key": "menu_subtitle",
+    "lang": "zh",
+    "text": "黄砖路之旅",
+    "file": "LT_menu_subtitle_zh.png"
+  },
+  {
+    "key": "menu_subtitle",
+    "lang": "en",
+    "text": "Along the Yellow Brick Road",
+    "file": "LT_menu_subtitle_en.png"
+  },
+  {
+    "key": "set_language",
+    "lang": "zh",
+    "text": "语言",
+    "file": "LT_set_language_zh.png"
+  },
+  {
+    "key": "set_language",
+    "lang": "en",
+    "text": "Language",
+    "file": "LT_set_language_en.png"
+  },
+  {
+    "key": "set_master",
+    "lang": "zh",
+    "text": "总音量",
+    "file": "LT_set_master_zh.png"
+  },
+  {
+    "key": "set_master",
+    "lang": "en",
+    "text": "Volume",
+    "file": "LT_set_master_en.png"
+  },
+  {
+    "key": "set_music",
+    "lang": "zh",
+    "text": "音乐",
+    "file": "LT_set_music_zh.png"
+  },
+  {
+    "key": "set_music",
+    "lang": "en",
+    "text": "Music",
+    "file": "LT_set_music_en.png"
+  },
+  {
+    "key": "set_sfx",
+    "lang": "zh",
+    "text": "音效",
+    "file": "LT_set_sfx_zh.png"
+  },
+  {
+    "key": "set_sfx",
+    "lang": "en",
+    "text": "Sounds",
+    "file": "LT_set_sfx_en.png"
+  },
+  {
+    "key": "set_look",
+    "lang": "zh",
+    "text": "鼠标灵敏度",
+    "file": "LT_set_look_zh.png"
+  },
+  {
+    "key": "set_look",
+    "lang": "en",
+    "text": "Mouse Sensitivity",
+    "file": "LT_set_look_en.png"
+  },
+  {
+    "key": "set_invert",
+    "lang": "zh",
+    "text": "上下视角反转",
+    "file": "LT_set_invert_zh.png"
+  },
+  {
+    "key": "set_invert",
+    "lang": "en",
+    "text": "Invert Up / Down",
+    "file": "LT_set_invert_en.png"
+  },
+  {
+    "key": "set_quality",
+    "lang": "zh",
+    "text": "画质",
+    "file": "LT_set_quality_zh.png"
+  },
+  {
+    "key": "set_quality",
+    "lang": "en",
+    "text": "Graphics",
+    "file": "LT_set_quality_en.png"
+  },
+  {
+    "key": "set_quality_smooth",
+    "lang": "zh",
+    "text": "流畅",
+    "file": "LT_set_quality_smooth_zh.png"
+  },
+  {
+    "key": "set_quality_smooth",
+    "lang": "en",
+    "text": "Smooth",
+    "file": "LT_set_quality_smooth_en.png"
+  },
+  {
+    "key": "set_quality_fine",
+    "lang": "zh",
+    "text": "精致",
+    "file": "LT_set_quality_fine_zh.png"
+  },
+  {
+    "key": "set_quality_fine",
+    "lang": "en",
+    "text": "Detailed",
+    "file": "LT_set_quality_fine_en.png"
+  },
+  {
+    "key": "set_on",
+    "lang": "zh",
+    "text": "开",
+    "file": "LT_set_on_zh.png"
+  },
+  {
+    "key": "set_on",
+    "lang": "en",
+    "text": "On",
+    "file": "LT_set_on_en.png"
+  },
+  {
+    "key": "set_off",
+    "lang": "zh",
+    "text": "关",
+    "file": "LT_set_off_zh.png"
+  },
+  {
+    "key": "set_off",
+    "lang": "en",
+    "text": "Off",
+    "file": "LT_set_off_en.png"
+  },
+  {
+    "key": "pause_title",
+    "lang": "zh",
+    "text": "休息一下",
+    "file": "LT_pause_title_zh.png"
+  },
+  {
+    "key": "pause_title",
+    "lang": "en",
+    "text": "Paused",
+    "file": "LT_pause_title_en.png"
+  },
+  {
+    "key": "pause_resume",
+    "lang": "zh",
+    "text": "继续",
+    "file": "LT_pause_resume_zh.png"
+  },
+  {
+    "key": "pause_resume",
+    "lang": "en",
+    "text": "Resume",
+    "file": "LT_pause_resume_en.png"
+  },
+  {
+    "key": "pause_map",
+    "lang": "zh",
+    "text": "回到旅程地图",
+    "file": "LT_pause_map_zh.png"
+  },
+  {
+    "key": "pause_map",
+    "lang": "en",
+    "text": "Back to the Map",
+    "file": "LT_pause_map_en.png"
+  },
+  {
+    "key": "ui_skip",
+    "lang": "zh",
+    "text": "跳过",
+    "file": "LT_ui_skip_zh.png"
+  },
+  {
+    "key": "ui_skip",
+    "lang": "en",
+    "text": "Skip",
+    "file": "LT_ui_skip_en.png"
+  },
+  {
+    "key": "lang_zh",
+    "lang": "zh",
+    "text": "中文",
+    "file": "LT_lang_zh.png"
+  },
+  {
+    "key": "lang_en",
+    "lang": "en",
+    "text": "English",
+    "file": "LT_lang_en.png"
+  }
+]

@@ -23,9 +23,10 @@ namespace YBR.UI
         [SerializeField] Button m_Start;
         [Tooltip("The title lettering is a button too: clicking it starts the journey.")]
         [SerializeField] Button m_LogoButton;
+        [SerializeField] Button m_LogoButtonEn;
         [Tooltip("Codex's emerald 绿野仙踪 lettering (ART-091), shown in Chinese.")]
         [SerializeField] GameObject m_LogoZh;
-        [Tooltip("The title set as emerald text, shown in English until it gets its own lettering.")]
+        [Tooltip("The English lettering, \"The Wizard / of Oz\" (ART-097 + ART-098).")]
         [SerializeField] GameObject m_LogoEn;
         [SerializeField] Button m_TitleSettings;
         [SerializeField] Button m_Language;
@@ -74,8 +75,9 @@ namespace YBR.UI
             m_Fade.alpha = 1f;
 
             m_Start.onClick.AddListener(() => Go(m_Map));
-            if (m_LogoButton != null)
-                m_LogoButton.onClick.AddListener(() => Go(m_Map));
+            foreach (var logo in new[] { m_LogoButton, m_LogoButtonEn })
+                if (logo != null)
+                    logo.onClick.AddListener(() => Go(m_Map));
             m_TitleSettings.onClick.AddListener(OpenSettings);
             m_MapSettings.onClick.AddListener(OpenSettings);
             m_MapBack.onClick.AddListener(() => Go(m_Title));

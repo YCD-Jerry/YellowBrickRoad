@@ -33,6 +33,9 @@ namespace YBR.EditorTools
             new(920f, 320f), new(660f, 240f), new(400f, 330f), new(140f, 250f),
         };
 
+        /// <summary>Centre of the title column: the open sky between the trees and the Emerald City (ART-090).</summary>
+        const float k_TitleX = 0.6f;
+
         [MenuItem("YBR/Build/Main Menu")]
         public static void Build()
         {
@@ -109,24 +112,26 @@ namespace YBR.EditorTools
             cover.aspectRatio = 1672f / 941f;
             painting.gameObject.AddComponent<Drift>();
 
-            // The emerald 绿野仙踪 lettering (ART-091) in that sky; clicking it starts too. English has
-            // no lettering yet, so it shows the title set in the emerald style instead.
-            var logo = Place(Rect("Logo", title.transform), new Vector2(0.735f, 0.705f), Vector2.zero, new Vector2(470f, 432f));
+            // The emerald lettering in that sky, left of the Emerald City so the two never overlap:
+            // 绿野仙踪 (ART-091) in Chinese, "The Wizard / of Oz" (ART-097 + ART-098 set as one, see
+            // _eval/compose_logo_en.py) in English. Clicking either starts too.
+            var logo = Place(Rect("Logo", title.transform), new Vector2(k_TitleX, 0.715f), Vector2.zero, new Vector2(420f, 386f));
             var logoImage = logo.gameObject.AddComponent<RawImage>();
             logoImage.texture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{ArtFolder}/UI_Logo_zh.png");
             var logoButton = logo.gameObject.AddComponent<Button>();
             logoButton.transition = Selectable.Transition.None;
-            var logoEn = Place(Rect("LogoEn", title.transform), new Vector2(0.735f, 0.705f), Vector2.zero, new Vector2(820f, 300f));
-            var logoEnText = Emerald(Label("Text", logoEn, 96f, WarmWhite, TextAlignmentOptions.Center, "menu_title"), 2f);
-            logoEnText.Text.lineSpacing = -18f;
+            var logoEn = Place(Rect("LogoEn", title.transform), new Vector2(k_TitleX, 0.715f), Vector2.zero, new Vector2(560f, 410f));
+            var logoEnImage = logoEn.gameObject.AddComponent<RawImage>();
+            logoEnImage.texture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{ArtFolder}/UI_Logo_en.png");
+            logoEn.gameObject.AddComponent<Button>().transition = Selectable.Transition.None;
 
-            var subtitle = Place(Rect("Subtitle", title.transform), new Vector2(0.735f, 0.47f), Vector2.zero, new Vector2(900f, 64f));
+            var subtitle = Place(Rect("Subtitle", title.transform), new Vector2(k_TitleX, 0.47f), Vector2.zero, new Vector2(900f, 64f));
             Emerald(Label("Text", subtitle, 46f, WarmWhite, TextAlignmentOptions.Center, "menu_subtitle"), 10f);
-            var byline = Place(Rect("Byline", title.transform), new Vector2(0.735f, 0.425f), Vector2.zero, new Vector2(900f, 40f));
+            var byline = Place(Rect("Byline", title.transform), new Vector2(k_TitleX, 0.425f), Vector2.zero, new Vector2(900f, 40f));
             Label("Text", byline, 24f, new Color(0.32f, 0.24f, 0.14f, 0.85f), TextAlignmentOptions.Center, "menu_byline");
 
-            var start = Emerald(Button("Start", title.transform, new Vector2(0.735f, 0.33f), Vector2.zero, new Vector2(440f, 88f), "menu_start", Look.Ink, 48f));
-            var settings = Emerald(Button("Settings", title.transform, new Vector2(0.735f, 0.24f), Vector2.zero, new Vector2(320f, 70f), "menu_settings", Look.Ink, 38f));
+            var start = Emerald(Button("Start", title.transform, new Vector2(k_TitleX, 0.33f), Vector2.zero, new Vector2(440f, 88f), "menu_start", Look.Ink, 48f));
+            var settings = Emerald(Button("Settings", title.transform, new Vector2(k_TitleX, 0.24f), Vector2.zero, new Vector2(320f, 70f), "menu_settings", Look.Ink, 38f));
 
             // Language switch, top right, as on littleprince.dev.
             var language = Button("Language", title.transform, new Vector2(1f, 1f), new Vector2(-130f, -60f), new Vector2(190f, 56f), null, Look.Ink);
@@ -135,6 +140,7 @@ namespace YBR.EditorTools
             Set(menu, "m_Title", title);
             Set(menu, "m_Start", start);
             Set(menu, "m_LogoButton", logoButton);
+            Set(menu, "m_LogoButtonEn", logoEn.GetComponent<Button>());
             Set(menu, "m_LogoZh", logo.gameObject);
             Set(menu, "m_LogoEn", logoEn.gameObject);
             Set(menu, "m_TitleSettings", settings);
