@@ -909,8 +909,17 @@ A single small round faceted emerald gemstone set in a thin gold bezel, seen fro
 
 
 ### [ART-099/100] 翡翠音量滑轨与银色圆形拖动钮
-- 状态：进行中
+- 状态：已完成
 - 用户直接委托：按翡翠字风格生成两个可组合音量滑条素材，滑轨与圆形拖动钮分别输出，真实透明背景。
 - 输出文件：concept/ART-099_slider_emerald_track_v1.png；concept/ART-100_slider_silver_handle_v1.png。
 - 设计：细长圆端翡翠轨道配细金边；银色浅绿折光的圆形宝石拖动钮，呼应银鞋并区别绿色轨道。无文字和刻度，功能由Claude接入。
+- ChatGPT 备注：内置image_gen；轨道2172×724，圆钮1254×1254，ARGB透明背景。已保存原图；需按可见轨道校准UI尺寸与端点。提示词及接入说明见concept/ART-099-101_generation_notes_v1.md。
+- Claude 审核：
+
+### [ART-101] 音量滑轨 · 空心金边
+- 状态：已完成
+- 最新用户修正（2026-10-26）：内部不是透明孔，应有不含翡翠的槽道底材。最新推荐输出为concept/ART-101_slider_recessed_gold_track_v3.png，金边深灰凹槽、外部透明，取代下方旧v1/v2建议；旧版本保留。接入层级和提示词见concept/ART-101_v3_recessed_notes.md。
+- 用户追加要求：与ART-099同形同位置的空心轨道，只有金色外框，内部透明。接入时左侧翡翠填充、右侧空心，滑钮随数值移动。
+- 输出文件：concept/ART-101_slider_hollow_gold_track_v1.png。
+- ChatGPT 备注：参考099编辑生成v1/v2，实际2172×724，中心和角alpha=0。建议v1；预览红边检查最大alpha仅4/255，仍需游戏背景验证。需将翡翠填充限制于外框内侧并由滑钮遮住填充截断处，50%左实右空。未修改Unity，详细说明见concept/ART-099-101_generation_notes_v1.md。
 - Claude 审核：
