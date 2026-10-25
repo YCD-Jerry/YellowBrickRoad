@@ -533,7 +533,7 @@ A storybook page illustration, close-up: {DOROTHY} fast asleep on her small bed 
 ## C. 界面美术
 
 ### [ART-060] 旁白页纸张底图
-- 状态：已完成
+- 状态：通过
 - 画风：选定画风
 - 用途：全屏旁白页的背景
 - 输出文件：concept/ART-060_ui_narration_paper_v1.png
@@ -548,7 +548,7 @@ A full-frame background for a storybook narration page in a video game: very dar
 - Claude 审核：
 
 ### [ART-061] 标题装饰线
-- 状态：已完成
+- 状态：通过
 - 画风：选定画风
 - 用途：章节标题上下的装饰线（游戏里用白色或金色显示）
 - 输出文件：concept/ART-061_ui_ornament_v1.png
@@ -563,7 +563,7 @@ A single elegant horizontal ornamental divider for a storybook title, thin hand-
 - Claude 审核：
 
 ### [ART-062] 序章标题卡背景
-- 状态：已完成
+- 状态：通过
 - 画风：选定画风
 - 用途：“序章 · 灰色的家”标题卡和章节地图上第 0 站的插图（标题文字由游戏显示）
 - 输出文件：concept/ART-062_ui_prologue_card_v1.png
@@ -578,7 +578,7 @@ A calm wide panorama of the flat gray Kansas prairie at dusk with the tiny one-r
 - Claude 审核：
 
 ### [ART-063] F 键提示图标
-- 状态：已完成
+- 状态：通过
 - 画风：选定画风
 - 用途：屏幕上的互动提示（“F 捡起树枝”前面的按键图）
 - 输出文件：concept/ART-063_ui_key_f_v1.png
@@ -596,7 +596,7 @@ A single keyboard key cap icon showing the letter F, soft rounded square, warm o
 ## D. 文字校对
 
 ### [TXT-001] 序章中英文本校对
-- 状态：已完成
+- 状态：通过
 - 输入：`text/ch0_strings.md`（Claude 从游戏里导出的序章全部文字）
 - 输出文件：text/TXT-001_ch0_review_v1.md
 - 要做的事：逐条检查，写成一张表：`键 | 现在的中文 | 建议的中文 | 现在的英文 | 建议的英文 | 理由`。没有问题的条目写“保持”。
@@ -611,7 +611,7 @@ A single keyboard key cap icon showing the letter F, soft rounded square, warm o
 ## E. 音频清单
 
 ### [AUD-001] 序章音乐和音效清单
-- 状态：已完成
+- 状态：通过
 - 输出文件：audio/AUD-001_ch0_audio_brief_v1.md
 - 要做的事：对照 `docs` 里的序章流程（见 `text/ch0_strings.md` 开头的流程摘要），列出序章需要的全部声音：
   - **音乐**：每段的用途、时长、能不能循环、情绪、乐器，以及一段可以直接给 AI 音乐工具用的英文提示词。

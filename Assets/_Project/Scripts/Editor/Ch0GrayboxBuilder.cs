@@ -127,6 +127,9 @@ namespace YBR.EditorTools
             // ---- Characters ----
             var player = BuildDorothy(new Vector3(-6f, 0f, -6f), 45f, out var hand, out var glow, out var cameraTarget);
             var toto = BuildToto(new Vector3(-5f, 0f, -6.5f), out var totoMouth, out var totoBark, out var totoUnderBed);
+            player.AddComponent<YBR.Audio.Footsteps>().Configure("SFX-01", "SFX-02", 0.62f, 0.45f);
+            // Toto's paw patter clips hold several steps each, so one plays every few strides.
+            toto.gameObject.AddComponent<YBR.Audio.Footsteps>().Configure("SFX-06", "SFX-06", 1.7f, 0.35f);
 
             // ---- Camera ----
             var mainCamera = new GameObject("Main Camera") { tag = "MainCamera" };
@@ -196,12 +199,16 @@ namespace YBR.EditorTools
             var systems = new GameObject("Systems");
             var cursor = systems.AddComponent<CursorController>();
             systems.AddComponent<DebugHotkeys>();
-            var sfx = systems.AddComponent<AudioSource>();
-            sfx.playOnAwake = false;
             var windLoopGo = new GameObject("WindLoop");
             windLoopGo.transform.SetParent(systems.transform);
             var windLoop = windLoopGo.AddComponent<AudioSource>();
             windLoop.playOnAwake = false;
+            windLoop.clip = AudioArt.Clip("AMB-02");          // the rising wind (AUD-001); WindController sets its level
+
+            // Music, ambience beds and one-shots (SourceArt AUD-001).
+            var audioDirector = systems.AddComponent<YBR.Audio.AudioDirector>();
+            SetArray(audioDirector, "m_Clips", AudioArt.Clips());
+            Set(audioDirector, "m_OutdoorWind", windLoop);
             var wind = systems.AddComponent<WindController>();
             Set(wind, "m_Sun", sun);
             Set(wind, "m_Camera", camera);
@@ -252,7 +259,6 @@ namespace YBR.EditorTools
             Set(director, "m_CameraFx", cameraFx);
             Set(director, "m_Grade", grade);
             Set(director, "m_Wind", wind);
-            Set(director, "m_Sfx", sfx);
             Set(director, "m_Player", player.GetComponent<PlayerController>());
             Set(director, "m_Interactor", player.GetComponent<PlayerInteractor>());
             Set(director, "m_Hand", hand);
@@ -659,6 +665,7 @@ namespace YBR.EditorTools
             var stick = Box("Stick", parent, position, new Vector3(0.06f, 0.06f, 0.7f), "Stick");
             stick.layer = k_IgnoreRaycastLayer;
             var body = stick.AddComponent<Rigidbody>();
+            stick.AddComponent<YBR.Audio.ImpactSound>();
             body.mass = 0.3f;
             body.interpolation = RigidbodyInterpolation.Interpolate;
             body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;

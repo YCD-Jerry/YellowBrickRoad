@@ -4,7 +4,7 @@ namespace YBR.Gameplay
 {
     /// <summary>
     /// Trigger volume for rooms: while the player is inside, the orbit camera comes in close and keeps
-    /// below the ceiling, so it stays in the room (the deoccluder keeps it off the walls).
+    /// below the ceiling, so it stays in the room (the deoccluder keeps it off the walls), and outdoor sound is muffled.
     /// </summary>
     [RequireComponent(typeof(Collider))]
     public class CameraRadiusZone : MonoBehaviour
@@ -20,6 +20,7 @@ namespace YBR.Gameplay
             {
                 m_Driver.SetRadius(m_Radius);
                 m_Driver.SetMaxPitch(m_MaxPitch);
+                Audio.AudioDirector.Instance?.SetIndoors(true);
             }
         }
 
@@ -29,6 +30,7 @@ namespace YBR.Gameplay
             {
                 m_Driver.ResetRadius();
                 m_Driver.ResetMaxPitch();
+                Audio.AudioDirector.Instance?.SetIndoors(false);
             }
         }
     }

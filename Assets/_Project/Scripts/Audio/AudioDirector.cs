@@ -1,0 +1,225 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace YBR.Audio
+{
+    /// <summary>
+    /// The prologue's sound (SourceArt AUD-001): music that crossfades between cues (with MUS-03's pulse
+    /// as a layer that can be pulled out), ambience beds, and one-shots picked by their AUD-001 code with
+    /// a random variant ("SFX-05" plays SFX-05_stick_land_a, _b or _c, never the same twice running).
+    /// Outdoor sound is muffled while the player is indoors.
+    /// </summary>
+    public class AudioDirector : MonoBehaviour
+    {
+        public enum Ambience
+        {
+            Kansas,
+            Cyclone,
+            Flight,
+            Silent,
+        }
+
+        [SerializeField] AudioClip[] m_Clips;
+        [SerializeField] AudioSource m_OutdoorWind;          // the WindController's loop (AMB-02), muffled indoors
+        [SerializeField] float m_MusicVolume = 0.55f;
+        [SerializeField] float m_AmbienceVolume = 0.7f;
+        [SerializeField] float m_SfxVolume = 0.9f;
+        [SerializeField] float m_IndoorCutoff = 900f;
+
+        public static AudioDirector Instance { get; private set; }
+
+        readonly Dictionary<string, AudioClip> m_Last = new();
+        AudioSource[] m_Music;
+        AudioSource m_Pulse;
+        int m_ActiveMusic;
+        AudioSource m_Breeze, m_Cyclone, m_Storm;
+        AudioLowPassFilter m_BreezeFilter, m_WindFilter;
+        AudioSource m_Sfx;
+        Ambience m_Ambience = Ambience.Kansas;
+        float m_PulseTarget;
+        bool m_Indoors;
+
+        void Awake()
+        {
+            Instance = this;
+            m_Music = new[] { Source("Music A", true), Source("Music B", true) };
+            m_Pulse = Source("Music Pulse", true);
+            m_Breeze = Source("AMB-01", true, Find("AMB-01"));
+            m_Cyclone = Source("AMB-03", true, Find("AMB-03"));
+            m_Storm = Source("AMB-04", true, Find("AMB-04"));
+            m_Sfx = Source("SFX", false);
+            m_BreezeFilter = m_Breeze.gameObject.AddComponent<AudioLowPassFilter>();
+            m_BreezeFilter.cutoffFrequency = 22000f;
+            if (m_OutdoorWind != null)
+            {
+                // Not `??`: a missing component is Unity's fake null, which `??` does not see.
+                if (!m_OutdoorWind.TryGetComponent(out m_WindFilter))
+                    m_WindFilter = m_OutdoorWind.gameObject.AddComponent<AudioLowPassFilter>();
+                m_WindFilter.cutoffFrequency = 22000f;
+            }
+            foreach (var bed in new[] { m_Breeze, m_Cyclone, m_Storm })
+            {
+                bed.volume = 0f;
+                if (bed.clip != null)
+                    bed.Play();
+            }
+        }
+
+        void OnDestroy()
+        {
+            if (Instance == this)
+                Instance = null;
+        }
+
+        AudioSource Source(string name, bool loop, AudioClip clip = null)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(transform, false);
+            var source = go.AddComponent<AudioSource>();
+            source.loop = loop;
+            source.playOnAwake = false;
+            source.spatialBlend = 0f;
+            source.clip = clip;
+            return source;
+        }
+
+        // ---- Clips ----
+
+        /// <summary>The clip named exactly `key`, or a random one whose name starts with it (not the last one picked).</summary>
+        public AudioClip Find(string key)
+        {
+            var matches = new List<AudioClip>();
+            foreach (var clip in m_Clips)
+                if (clip != null && clip.name.StartsWith(key))
+                    matches.Add(clip);
+            if (matches.Count == 0)
+                return null;
+            m_Last.TryGetValue(key, out var last);
+            if (matches.Count > 1)
+                matches.Remove(last);
+            var pick = matches[Random.Range(0, matches.Count)];
+            m_Last[key] = pick;
+            return pick;
+        }
+
+        // ---- One-shots ----
+
+        /// <summary>Plays a one-shot by AUD-001 code. With a position it is heard from there (3D), else flat.</summary>
+        public void Play(string key, float volume = 1f, Vector3? at = null)
+        {
+            var clip = Find(key);
+            if (clip == null)
+                return;
+            if (at == null)
+            {
+                m_Sfx.PlayOneShot(clip, volume * m_SfxVolume);
+                return;
+            }
+            var go = new GameObject(key);
+            go.transform.position = at.Value;
+            var source = go.AddComponent<AudioSource>();
+            source.clip = clip;
+            source.volume = volume * m_SfxVolume;
+            source.spatialBlend = 0.85f;
+            source.minDistance = 2f;
+            source.maxDistance = 30f;
+            source.rolloffMode = AudioRolloffMode.Linear;
+            source.pitch = Random.Range(0.96f, 1.04f);
+            source.Play();
+            Destroy(go, clip.length + 0.2f);
+        }
+
+        public static void PlayAt(string key, Vector3 at, float volume = 1f) => Instance?.Play(key, volume, at);
+
+        public static void PlayFlat(string key, float volume = 1f) => Instance?.Play(key, volume);
+
+        // ---- Music ----
+
+        /// <summary>Crossfades to a music cue (exact clip name or code). Null fades the music out.</summary>
+        public void PlayMusic(string key, float fade = 2.5f, bool loop = true)
+        {
+            var clip = key != null ? Find(key) : null;
+            var current = m_Music[m_ActiveMusic];
+            if (clip != null && current.clip == clip && current.isPlaying)
+                return;
+            m_ActiveMusic = 1 - m_ActiveMusic;
+            var next = m_Music[m_ActiveMusic];
+            next.clip = clip;
+            next.loop = loop;
+            if (clip != null)
+            {
+                next.volume = 0f;
+                next.Play();
+                StartCoroutine(Fade(next, m_MusicVolume, fade));
+            }
+            StartCoroutine(Fade(current, 0f, fade, stopAtEnd: true));
+            SetPulse(false, fade);
+        }
+
+        /// <summary>MUS-03: the tension bed plus its pulse layer, started together so they stay in time.</summary>
+        public void PlayTension(float fade = 3f)
+        {
+            PlayMusic("MUS-03_wind_bed", fade);
+            m_Pulse.clip = Find("MUS-03_wind_pulse");
+            m_Pulse.timeSamples = 0;
+            m_Pulse.volume = 0f;
+            m_Pulse.Play();
+            SetPulse(true, fade);
+        }
+
+        public void SetPulse(bool on, float fade = 2f)
+        {
+            m_PulseTarget = on ? m_MusicVolume * 0.9f : 0f;
+            StartCoroutine(Fade(m_Pulse, m_PulseTarget, fade));
+        }
+
+        static IEnumerator Fade(AudioSource source, float target, float seconds, bool stopAtEnd = false)
+        {
+            float start = source.volume;
+            for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)
+            {
+                source.volume = Mathf.Lerp(start, target, t / seconds);
+                yield return null;
+            }
+            source.volume = target;
+            if (stopAtEnd && target <= 0f)
+                source.Stop();
+        }
+
+        // ---- Ambience ----
+
+        public void SetAmbience(Ambience ambience) => m_Ambience = ambience;
+
+        /// <summary>Indoors the outdoor breeze and wind are heard through the walls: duller and quieter.</summary>
+        public void SetIndoors(bool indoors) => m_Indoors = indoors;
+
+        void Update()
+        {
+            float wind = Gameplay.WindController.GlobalIntensity;
+            float breeze = 0f, cyclone = 0f, storm = 0f;
+            switch (m_Ambience)
+            {
+                case Ambience.Kansas:
+                    breeze = Mathf.Lerp(1f, 0.25f, Mathf.Clamp01(wind * 1.6f));
+                    break;
+                case Ambience.Cyclone:
+                    cyclone = 1f;
+                    break;
+                case Ambience.Flight:
+                    storm = 1f;
+                    break;
+            }
+            float indoorGain = m_Indoors && m_Ambience == Ambience.Kansas ? 0.55f : 1f;
+            float step = Time.unscaledDeltaTime * 0.6f;
+            m_Breeze.volume = Mathf.MoveTowards(m_Breeze.volume, breeze * indoorGain * m_AmbienceVolume, step);
+            m_Cyclone.volume = Mathf.MoveTowards(m_Cyclone.volume, cyclone * m_AmbienceVolume, step * 2f);
+            m_Storm.volume = Mathf.MoveTowards(m_Storm.volume, storm * m_AmbienceVolume, step);
+
+            float cutoff = m_Indoors && m_Ambience == Ambience.Kansas ? m_IndoorCutoff : 22000f;
+            m_BreezeFilter.cutoffFrequency = Mathf.Lerp(m_BreezeFilter.cutoffFrequency, cutoff, Time.unscaledDeltaTime * 3f);
+            if (m_WindFilter != null)
+                m_WindFilter.cutoffFrequency = m_BreezeFilter.cutoffFrequency;
+        }
+    }
+}

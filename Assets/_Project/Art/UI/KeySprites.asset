@@ -35,7 +35,7 @@ MonoBehaviour:
     m_StrikethroughOffset: 0
     m_StrikethroughThickness: 0
     m_TabWidth: 0
-  m_Material: {fileID: 6965512370002831533}
+  m_Material: {fileID: 7831138713204973416}
   spriteSheet: {fileID: 2800000, guid: 707f0d17a0173d349939b9518fcbd692, type: 3}
   m_SpriteCharacterTable:
   - m_ElementType: 2
@@ -62,7 +62,7 @@ MonoBehaviour:
     sprite: {fileID: 0}
   spriteInfoList: []
   fallbackSpriteAssets: []
---- !u!21 &6965512370002831533
+--- !u!21 &7831138713204973416
 Material:
   serializedVersion: 8
   m_ObjectHideFlags: 0

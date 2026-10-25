@@ -161,8 +161,13 @@ namespace YBR.UI
                 m_PromptText.Set(text, WithKeyIcons);
         }
 
+        readonly System.Collections.Generic.HashSet<Interactable> m_PromptsSeen = new();
+
         void OnFocusChanged(Interactable target)
         {
+            // A soft tick the first time each new prompt appears (AUD-001 UI-02), never on repeats.
+            if (target != null && m_PromptsSeen.Add(target))
+                Audio.AudioDirector.PlayFlat("UI-02", 0.6f);
             if (target != null)
                 m_PromptText.Set(target.Prompt, WithKeyIcons);
             else if (m_ManualPrompt != null)
@@ -254,6 +259,8 @@ namespace YBR.UI
                 yield return Skippable(Wait(0.6f));
                 yield return Skippable(FadeGroup(m_ContinueGroup, 0.6f, 0.4f));
                 yield return Skippable(WaitForAdvance());
+                if (!m_SkipRequested)
+                    Audio.AudioDirector.PlayFlat("UI-01", 0.7f);
                 m_ContinueGroup.alpha = 0f;
                 // The picture stays up when the next page shows the same one.
                 var next = images != null && i + 1 < images.Length ? images[i + 1] : null;

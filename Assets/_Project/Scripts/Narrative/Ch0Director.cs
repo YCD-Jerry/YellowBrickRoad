@@ -5,6 +5,7 @@ using UnityEngine.AI;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
 using UnityEngine.SceneManagement;
+using YBR.Audio;
 using YBR.Core;
 using YBR.Gameplay;
 using YBR.UI;
@@ -26,7 +27,6 @@ namespace YBR.Narrative
         [SerializeField] CameraFx m_CameraFx;
         [SerializeField] ColorGrade m_Grade;
         [SerializeField] WindController m_Wind;
-        [SerializeField] AudioSource m_Sfx;
 
         [Header("Dorothy")]
         [SerializeField] PlayerController m_Player;
@@ -77,8 +77,7 @@ namespace YBR.Narrative
         [Tooltip("How far ahead of Toto's feet he sets the stick down: under his mouth, just past the forepaws.")]
         [SerializeField] float m_StickDropForward = 0.3f;
 
-        AudioClip m_Chime;
-        AudioClip m_Thump;
+        static AudioDirector Sound => AudioDirector.Instance;
 
         static LocalizedString L(string key) => Loc.Get(Loc.Ch0, key);
         static LocalizedString UI(string key) => Loc.Get(Loc.UI, key);
@@ -89,8 +88,6 @@ namespace YBR.Narrative
         void Awake()
         {
             GameInput.EnsureEnabled();
-            m_Chime = ProceduralSfx.CreateChime();
-            m_Thump = ProceduralSfx.CreateThump();
         }
 
         IEnumerator Start()
@@ -107,10 +104,13 @@ namespace YBR.Narrative
             m_Toto.Follow(m_Player.transform);
 
             yield return LocalizationSettings.InitializationOperation;
+            Sound?.SetAmbience(AudioDirector.Ambience.Kansas);
+            Sound?.PlayMusic("MUS-01_intro", 3f);
 
             // 0-1 Opening narration over black.
             yield return m_Hud.ShowTitleCard(L("ch0_title"));
             yield return m_Hud.ShowNarration(null, new[] { L("ch0_intro_1"), L("ch0_intro_2"), L("ch0_intro_3") }, m_IntroArt);
+            Sound?.PlayMusic("MUS-02_fetch", 3f);
             yield return m_Hud.FadeTo(0f, 1.5f);
             SetPlayerControl(true);
             StartCoroutine(MoveAndLookTutorial());
@@ -122,6 +122,7 @@ namespace YBR.Narrative
             m_Hud.ClearObjective();
             yield return new WaitForSeconds(1.5f);
             m_Wind.RampTo(0.45f, 10f);
+            Sound?.PlayTension(5f);
             yield return new WaitForSeconds(3f);
             m_Hud.Say(Henry, L("ch0_henry_001"));
             yield return new WaitForSeconds(1.2f);
@@ -130,6 +131,8 @@ namespace YBR.Narrative
 
             // 0-4 Aunt Em opens the trap door; Toto bolts under the bed.
             StartCoroutine(RotateLocal(m_TrapdoorLid, Quaternion.Euler(m_LidOpenAngle, 0f, 0f), 0.6f));
+            AudioDirector.PlayAt("SFX-12", m_TrapdoorLid.position);
+            AudioDirector.PlayAt("SFX-13", m_TrapdoorLid.position);
             m_Hud.Say(Em, L("ch0_em_001"));
             StartCoroutine(EmClimbsDown());
             m_TotoBark.Bark();
@@ -150,9 +153,17 @@ namespace YBR.Narrative
             float searchTime = 0f;
             bool hinted = false;
             bool nearBed = false;
+            float shuffle = 2f;
             while (!gotToto)
             {
                 searchTime += Time.deltaTime;
+                // Little paws shuffling under the bed now and then, so he can be found by ear.
+                shuffle -= Time.deltaTime;
+                if (shuffle <= 0f)
+                {
+                    shuffle = Random.Range(3.5f, 6f);
+                    AudioDirector.PlayAt("SFX-09", m_UnderBedSpot.position, 0.8f);
+                }
                 if (!hinted && searchTime > 45f)
                 {
                     hinted = true;
@@ -168,6 +179,7 @@ namespace YBR.Narrative
             m_TotoUnderBed.Interacted -= OnGotToto;
             m_TotoUnderBed.enabled = false;
             m_TotoBark.AutoBark = false;
+            AudioDirector.PlayAt("SFX-10", m_Player.transform.position);
             if (m_TotoAnim != null)
                 m_TotoAnim.WagFor(1.6f);
             Celebrate(-60f);
@@ -183,12 +195,15 @@ namespace YBR.Narrative
             m_Hud.HideTutorial();
             m_Wind.RampTo(1f, 0.6f);
             m_CameraFx.Shake(0.35f, 1.4f);
-            m_Sfx.PlayOneShot(m_Thump, 0.6f);
+            AudioDirector.PlayFlat("SFX-15");
             m_Hud.Say(Dorothy, L("ch0_dor_003"), 1.5f);
             yield return new WaitForSeconds(1.2f);
             yield return m_Hud.FadeTo(1f, 0.4f);
 
             // 0-7 Seen from outside: the cyclone lifts the house.
+            Sound?.SetAmbience(AudioDirector.Ambience.Cyclone);
+            Sound?.PlayMusic("MUS-04_lift", 1.5f, loop: false);
+            AudioDirector.PlayFlat("SFX-16");
             yield return m_Tornado.Play(m_Hud);
             EnterFlyingHouse();
             yield return m_Hud.ShowNarration(null, new[] { L("ch0_flight_1") }, m_FlightArt);
@@ -202,7 +217,9 @@ namespace YBR.Narrative
             m_FlightTrapdoor.enabled = true;
             yield return WaitForInteract(m_FlightTrapdoor);
             m_FlightTrapdoor.enabled = false;
+            AudioDirector.PlayAt("SFX-21", m_Player.transform.position);
             yield return PullTotoBack();
+            Sound?.SetPulse(false, 3f);
             Celebrate(-40f);
             m_Hud.Say(Dorothy, L("ch0_dor_005"));
             yield return new WaitForSeconds(2.5f);
@@ -212,6 +229,9 @@ namespace YBR.Narrative
             m_FlightBed.enabled = true;
             yield return WaitForInteract(m_FlightBed);
             m_FlightBed.enabled = false;
+            AudioDirector.PlayFlat("SFX-22");
+            AudioDirector.PlayFlat("SFX-23", 0.8f);
+            Sound?.PlayMusic("MUS-06_lullaby", 4f);
             SetPlayerControl(false);
             m_Hud.ClearObjective();
             yield return m_Hud.FadeTo(1f, 1.8f);
@@ -219,10 +239,12 @@ namespace YBR.Narrative
 
             yield return m_Hud.ShowNarration(null, new[] { L("ch0_end_1"), L("ch0_end_2") }, m_EndArt);
 
-            // The landing, heard in the dark.
+            // The landing, heard in the dark, after a moment of quiet.
             m_Wind.RampTo(0f, 0.3f);
-            yield return new WaitForSeconds(1f);
-            m_Sfx.PlayOneShot(m_Thump, 1f);
+            Sound?.SetAmbience(AudioDirector.Ambience.Silent);
+            Sound?.PlayMusic(null, 3f);
+            yield return new WaitForSeconds(1.6f);
+            AudioDirector.PlayFlat("SFX-24");
             m_CameraFx.Shake(0.5f, 0.8f);
             yield return new WaitForSeconds(2.5f);
 
@@ -244,6 +266,7 @@ namespace YBR.Narrative
                 yield return WaitForInteract(m_StickPickup);
                 m_StickPickup.enabled = false;
                 HoldStick(m_Hand);
+                AudioDirector.PlayAt("SFX-03", m_Hand.position, 0.7f);
                 if (m_TotoAnim != null)
                     m_TotoAnim.SetSitting(false);
                 m_Toto.Follow(m_Player.transform);
@@ -253,6 +276,7 @@ namespace YBR.Narrative
                 yield return new WaitUntil(() => GameInput.Interact.WasPressedThisFrame() && m_Player.InputEnabled);
                 m_Hud.SetManualPrompt(null);
                 ThrowStick();
+                AudioDirector.PlayAt("SFX-04", m_Hand.position, 0.8f);
                 m_TotoBark.Bark();
 
                 yield return new WaitForSeconds(0.4f);
@@ -335,7 +359,7 @@ namespace YBR.Narrative
         /// <summary>Dorothy laughs: a chime, warm light, and color leaking through the gray for a moment.</summary>
         void Celebrate(float saturationPeak)
         {
-            m_Sfx.PlayOneShot(m_Chime, 0.5f);
+            AudioDirector.PlayFlat("SFX-25", 0.8f);
             m_Grade.Pulse(saturationPeak);
             StartCoroutine(Glow());
         }
@@ -385,6 +409,21 @@ namespace YBR.Narrative
             m_PlayerCamera.PreviousStateIsValid = false;
             m_CameraFx.SwayDegrees = 3.5f;
             m_Wind.SetImmediate(0.9f);
+            Sound?.SetAmbience(AudioDirector.Ambience.Flight);
+            Sound?.PlayMusic("MUS-05_floating", 3f);
+            StartCoroutine(HouseCreaks());
+        }
+
+        /// <summary>The flying house rocks and creaks now and then; a chair or the bucket shifts more rarely.</summary>
+        IEnumerator HouseCreaks()
+        {
+            while (m_FlightRoot.activeInHierarchy)
+            {
+                yield return new WaitForSeconds(Random.Range(5f, 11f));
+                AudioDirector.PlayFlat("SFX-17", 0.55f);
+                if (Random.value < 0.3f)
+                    AudioDirector.PlayFlat(Random.value < 0.5f ? "SFX-18" : "SFX-19", 0.5f);
+            }
         }
 
         IEnumerator TotoFallsThrough()
@@ -413,6 +452,7 @@ namespace YBR.Narrative
                 yield return null;
             }
             m_Toto.transform.position = to;
+            AudioDirector.PlayAt("SFX-20", to);
             m_CameraFx.Shake(0.12f, 0.4f);
         }
 
@@ -437,6 +477,7 @@ namespace YBR.Narrative
                 m_TotoAnim.WagFor(1.6f);
             }
             yield return RotateLocal(m_FlightTrapdoorLid, Quaternion.identity, 0.4f);
+            AudioDirector.PlayAt("SFX-14", m_FlightTrapdoorLid.position);
             m_TotoBark.Bark();
         }
 
