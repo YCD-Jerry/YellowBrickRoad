@@ -12,6 +12,9 @@ namespace YBR.Gameplay
     [RequireComponent(typeof(Volume))]
     public class ColorGrade : MonoBehaviour
     {
+        /// <summary>Art review switch: true shows every asset in its real colors the whole time (no gray Kansas).</summary>
+        public const bool k_ShowTrueColors = true;
+
         [SerializeField] float m_BaseSaturation = -100f;
 
         ColorAdjustments m_Adjustments;
@@ -29,7 +32,7 @@ namespace YBR.Gameplay
         public void SetSaturation(float value)
         {
             if (m_Adjustments != null)
-                m_Adjustments.saturation.value = value;
+                m_Adjustments.saturation.value = k_ShowTrueColors ? 0f : value;
         }
 
         /// <summary>Color rises to <paramref name="peak"/>, holds, then fades back to gray.</summary>

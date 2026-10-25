@@ -230,7 +230,16 @@ def build(collection):
     b.box((DOOR_W / 2 - 0.02, DOOR_H / 2, 0), (DOOR_W - 0.04, DOOR_H - 0.02, 0.06), "M_Door")
     for yy in (0.4, DOOR_H - 0.4):
         b.box((DOOR_W / 2, yy, -0.04), (DOOR_W - 0.12, 0.12, 0.03), "M_Door")
-    b.box((DOOR_W - 0.15, DOOR_H * 0.45, -0.05), (0.05, 0.05, 0.05), "M_Iron")             # latch, on the leaf
+    # Iron thumb-latch handle on the outside face (-z): back plate, two standoffs and a pull grip,
+    # with the thumb press above it; inside (+z) a latch bar with a lift knob drops into a keeper.
+    hx, hy = DOOR_W - 0.13, DOOR_H * 0.47
+    b.box((hx, hy, -0.037), (0.07, 0.26, 0.014), "M_Iron")                                     # back plate
+    for dy in (-0.08, 0.08):
+        b.box((hx, hy + dy, -0.062), (0.024, 0.024, 0.05), "M_Iron")                         # standoffs
+    b.box((hx, hy, -0.092), (0.03, 0.2, 0.026), "M_Iron")                                      # pull grip
+    b.box((hx, hy + 0.15, -0.05), (0.03, 0.022, 0.04), "M_Iron", rot_x=0.4)                  # thumb press
+    b.box((DOOR_W - 0.16, hy + 0.13, 0.042), (0.26, 0.03, 0.024), "M_Iron")                   # latch bar (inside)
+    b.box((DOOR_W - 0.2, hy + 0.1, 0.06), (0.025, 0.06, 0.025), "M_Iron")                     # lift knob (inside)
     door = b.finish(collection)
     door.location = U(-DOOR_W / 2, FLOOR_TOP, -3.0)
     objs.append(door)

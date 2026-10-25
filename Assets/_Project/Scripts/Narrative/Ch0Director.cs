@@ -126,7 +126,7 @@ namespace YBR.Narrative
             yield return new WaitForSeconds(3f);
             m_Hud.Say(Henry, L("ch0_henry_001"));
             yield return new WaitForSeconds(1.2f);
-            StartCoroutine(WalkTo(m_Henry, m_HenryRunTarget.position, 4f, disableAtEnd: true));
+            StartCoroutine(WalkTo(m_Henry, m_HenryRunTarget.position, 4f, disableAtEnd: true));   // a run, around the house
             yield return new WaitForSeconds(3.5f);
 
             // 0-4 Aunt Em opens the trap door; Toto bolts under the bed.
@@ -378,7 +378,7 @@ namespace YBR.Narrative
 
         IEnumerator EmClimbsDown()
         {
-            yield return WalkTo(m_Em, m_TrapdoorHole.position, 1.6f, disableAtEnd: false);
+            yield return WalkTo(m_Em, m_TrapdoorHole.position, 1.5f, disableAtEnd: false);
             var start = m_Em.position;
             for (float t = 0f; t < 1.2f; t += Time.deltaTime)
             {
@@ -531,19 +531,48 @@ namespace YBR.Narrative
                 yield return null;
         }
 
-        static IEnumerator WalkTo(Transform walker, Vector3 destination, float seconds, bool disableAtEnd)
+        /// <summary>
+        /// Walks a figure along a NavMesh path (Toto's mesh, so it goes round walls and furniture),
+        /// at <paramref name="speed"/> m/s, turning smoothly into each leg. The last step to the
+        /// destination is straight, for spots just off the mesh such as the trap door hole.
+        /// </summary>
+        IEnumerator WalkTo(Transform walker, Vector3 destination, float speed, bool disableAtEnd)
         {
-            var start = walker.position;
-            destination.y = start.y;
-            var flat = destination - start;
-            if (flat.sqrMagnitude > 0.0001f)
-                walker.rotation = Quaternion.LookRotation(flat);
-            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            destination.y = walker.position.y;
+            var points = new System.Collections.Generic.List<Vector3>();
+            var filter = new NavMeshQueryFilter { agentTypeID = m_Toto.Agent.agentTypeID, areaMask = NavMesh.AllAreas };
+            if (NavMesh.SamplePosition(walker.position, out var from, 2f, filter)
+                && NavMesh.SamplePosition(destination, out var to, 2f, filter))
             {
-                walker.position = Vector3.Lerp(start, destination, t / seconds);
-                yield return null;
+                var path = new NavMeshPath();
+                if (NavMesh.CalculatePath(from.position, to.position, filter, path) && path.status != NavMeshPathStatus.PathInvalid)
+                {
+                    // The figure's pivot is its middle, so keep its height above the mesh.
+                    float lift = walker.position.y - from.position.y;
+                    for (int i = 1; i < path.corners.Length; i++)
+                        points.Add(path.corners[i] + Vector3.up * lift);
+                }
             }
-            walker.position = destination;
+            points.Add(destination);
+
+            foreach (var point in points)
+            {
+                while (true)
+                {
+                    var offset = point - walker.position;
+                    var flat = new Vector3(offset.x, 0f, offset.z);
+                    float step = speed * Time.deltaTime;
+                    if (offset.magnitude <= step)
+                    {
+                        walker.position = point;
+                        break;
+                    }
+                    walker.position += offset.normalized * step;
+                    if (flat.sqrMagnitude > 0.0001f)
+                        walker.rotation = Quaternion.RotateTowards(walker.rotation, Quaternion.LookRotation(flat), 540f * Time.deltaTime);
+                    yield return null;
+                }
+            }
             if (disableAtEnd)
                 walker.gameObject.SetActive(false);
         }

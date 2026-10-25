@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: LocalizationSettings
   m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Settings.LocalizationSettings
   m_StartupSelectors:
-  - rid: 4900697620862992495
-  - rid: 4900697620862992496
-  - rid: 4900697620862992497
+  - rid: 4900697624568922181
+  - rid: 4900697624568922182
+  - rid: 4900697624568922183
   m_AvailableLocales:
     rid: 4900697575062503494
   m_AssetDatabase:
@@ -193,14 +193,14 @@ MonoBehaviour:
         - default
         - d
         - 
-    - rid: 4900697620862992495
+    - rid: 4900697624568922181
       type: {class: CommandLineLocaleSelector, ns: UnityEngine.Localization.Settings, asm: Unity.Localization}
       data:
         m_CommandLineArgument: -language=
-    - rid: 4900697620862992496
+    - rid: 4900697624568922182
       type: {class: SystemLocaleSelector, ns: UnityEngine.Localization.Settings, asm: Unity.Localization}
       data: 
-    - rid: 4900697620862992497
+    - rid: 4900697624568922183
       type: {class: SpecificLocaleSelector, ns: UnityEngine.Localization.Settings, asm: Unity.Localization}
       data:
         m_LocaleId:

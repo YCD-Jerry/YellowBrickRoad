@@ -353,35 +353,132 @@ namespace YBR.EditorTools
                 wall.AddComponent<BoxCollider>().size = new Vector3(2f * Mathf.PI * radius / segments + 0.5f, 4f, 0.5f);
             }
 
-            // Grass tufts: north of the house leans south, south of it leans north.
-            var grass = new GameObject("Grass");
-            grass.transform.SetParent(parent);
-            var random = new System.Random(12);
-            var grassMat = Mat("Grass", new Color(0.56f, 0.55f, 0.3f));
-            for (int i = 0; i < 160; i++)
-            {
-                var position = new Vector3((float)(random.NextDouble() * 64 - 32), 0f, (float)(random.NextDouble() * 64 - 32));
-                if (Mathf.Abs(position.x) < 5f && Mathf.Abs(position.z) < 4.5f)
-                    continue;
-                var tuft = new GameObject("Tuft");
-                tuft.transform.SetParent(grass.transform);
-                tuft.transform.position = position;
-                tuft.transform.rotation = Quaternion.Euler(0f, (float)(random.NextDouble() * 360), 0f);
-                for (int b = 0; b < 3; b++)
-                {
-                    float height = 0.4f + (float)random.NextDouble() * 0.4f;
-                    var blade = Box("Blade", tuft.transform, Vector3.zero, new Vector3(0.05f, height, 0.05f), null, collider: false);
-                    blade.transform.localPosition = new Vector3((b - 1) * 0.08f, height * 0.5f, (float)(random.NextDouble() * 0.1));
-                    blade.GetComponent<Renderer>().sharedMaterial = grassMat;
-                }
-                tuft.AddComponent<WindSway>().Configure(position.z > 0f ? Vector3.back : Vector3.forward);
-            }
+            BuildPrairiePlants(parent);
 
             // A few fence posts to give the yard a shape.
             var fence = new GameObject("Fence");
             fence.transform.SetParent(parent);
-            for (int i = 0; i < 14; i++)
+            const int fencePosts = 14;
+            for (int i = 0; i < fencePosts; i++)
                 Box("Post", fence.transform, new Vector3(-12f + i * 2.4f, 0.55f, -12f), new Vector3(0.15f, 1.1f, 0.15f), "Wood");
+            // One wall along the whole run, so nobody slips between the rails.
+            var fenceWall = fence.AddComponent<BoxCollider>();
+            float fenceLength = (fencePosts - 1) * 2.4f;
+            fenceWall.center = new Vector3(-12f + fenceLength / 2f, 0.6f, -12f);
+            fenceWall.size = new Vector3(fenceLength + 0.15f, 1.2f, 0.2f);
+        }
+
+        /// <summary>
+        /// The prairie's plants (Quaternius' Stylized Nature MegaKit, CC0, recoloured sun-burnt; see
+        /// NatureArt): grass in patches out to the horizon, weeds and pebbles between, a few low sage
+        /// bushes and stones, and tumbleweeds blowing through. Still no trees: "not a tree nor a house
+        /// broke the broad sweep of flat country". The yard around the house and shed is trodden bare.
+        /// North of the house the wind blows south, south of it north: the book's two winds meeting.
+        /// </summary>
+        static void BuildPrairiePlants(Transform parent)
+        {
+            var root = new GameObject("Plants").transform;
+            root.SetParent(parent);
+            var random = new System.Random(12);
+            float R() => (float)random.NextDouble();
+            float Range(float min, float max) => min + (max - min) * R();
+            string Pick(string[] names) => names[random.Next(names.Length)];
+            Vector3 WindAt(Vector3 p) => p.z > 0f ? Vector3.back : Vector3.forward;
+
+            bool Bare(Vector3 p) =>
+                (Mathf.Abs(p.x) < 6.5f && Mathf.Abs(p.z) < 6f)                 // the yard round the house
+                || (p.x > 10f && p.x < 18.5f && p.z > 3.5f && p.z < 10.5f)     // the barn
+                || (p.x > -7.5f && p.x < -3.8f && p.z > -0.5f && p.z < 3.2f)    // the pump
+                || (Mathf.Abs(p.z + 12f) < 0.5f && p.x > -12.5f && p.x < 19.5f);  // under the fence
+
+            GameObject Place(string model, Transform parent, Vector3 p, float scale)
+            {
+                var asset = NatureArt.Model(model);
+                if (asset == null)
+                    return null;
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(asset, parent);
+                go.transform.SetPositionAndRotation(new Vector3(p.x, 0f, p.z), Quaternion.Euler(0f, Range(0f, 360f), 0f));
+                go.transform.localScale = Vector3.one * scale;
+                return go;
+            }
+
+            Vector3 OnPlain(float radius)
+            {
+                for (int tries = 0; tries < 20; tries++)
+                {
+                    float angle = Range(0f, Mathf.PI * 2f);
+                    float distance = Mathf.Sqrt(R()) * radius;
+                    var p = new Vector3(Mathf.Cos(angle) * distance, 0f, Mathf.Sin(angle) * distance);
+                    if (!Bare(p))
+                        return p;
+                }
+                return new Vector3(radius, 0f, 0f);
+            }
+
+            // Grass: patches with a few loners between. Near tufts sway; distant ones stay still.
+            var grass = new GameObject("Grass").transform;
+            grass.SetParent(root);
+            void Tuft(Vector3 p)
+            {
+                if (Bare(p))
+                    return;
+                string model = Pick(NatureArt.Grasses);
+                float scale = model.EndsWith("Tall") ? Range(0.28f, 0.42f) : Range(0.32f, 0.5f);
+                var tuft = Place(model, grass, p, scale);
+                if (tuft != null && p.magnitude < 30f)
+                    tuft.AddComponent<WindSway>().Configure(WindAt(p));
+            }
+            for (int patch = 0; patch < 150; patch++)
+            {
+                var centre = OnPlain(58f);
+                int count = random.Next(5, 14);
+                for (int i = 0; i < count; i++)
+                    Tuft(centre + new Vector3(Range(-2.6f, 2.6f), 0f, Range(-2.6f, 2.6f)));
+            }
+            for (int i = 0; i < 350; i++)
+                Tuft(OnPlain(58f));
+
+            var ground = new GameObject("GroundCover").transform;
+            ground.SetParent(root);
+            for (int i = 0; i < 130; i++)
+            {
+                var p = OnPlain(50f);
+                var weed = Place(Pick(NatureArt.Weeds), ground, p, Range(0.3f, 0.55f));
+                if (weed != null && p.magnitude < 30f)
+                    weed.AddComponent<WindSway>().Configure(WindAt(p));
+            }
+            for (int i = 0; i < 220; i++)
+                Place(Pick(NatureArt.Stones), ground, OnPlain(45f), Range(0.4f, 0.9f));
+            for (int i = 0; i < 14; i++)
+                Place(Pick(NatureArt.Rocks), ground, OnPlain(45f), Range(0.12f, 0.25f));
+            for (int i = 0; i < 40; i++)
+                Place(NatureArt.Bush, ground, OnPlain(55f), Range(0.28f, 0.45f));
+
+            // Tumbleweeds: the pack has none, so a bush in tumbleweed colours stands in for now.
+            var tumbleweedMaterial = NatureArt.TumbleweedMaterial();
+            for (int i = 0; i < 7; i++)
+            {
+                var p = OnPlain(40f);
+                if (p.magnitude < 9f)
+                    p = p.normalized * 12f;
+                var weed = new GameObject("Tumbleweed");
+                weed.transform.SetParent(root);
+                weed.transform.position = p;
+                var spin = new GameObject("Spin").transform;
+                spin.SetParent(weed.transform, false);
+                var model = Place(NatureArt.Bush, spin, p, Range(0.24f, 0.32f));
+                if (model == null)
+                    continue;
+                var renderers = model.GetComponentsInChildren<Renderer>();
+                var bounds = renderers[0].bounds;
+                foreach (var r in renderers)
+                {
+                    bounds.Encapsulate(r.bounds);
+                    r.sharedMaterials = System.Array.ConvertAll(r.sharedMaterials, _ => tumbleweedMaterial);
+                }
+                model.transform.position -= bounds.center - p;      // centre it on the spin pivot
+                weed.AddComponent<Tumbleweed>().Configure(spin, WindAt(p), bounds.extents.y);
+            }
         }
 
         static HouseParts BuildHouse(Transform parent, Vector3 origin, bool flying)
@@ -905,7 +1002,7 @@ namespace YBR.EditorTools
             AssetDatabase.CreateAsset(profile, k_VolumePath);
 
             var adjustments = profile.Add<ColorAdjustments>(true);
-            adjustments.saturation.Override(-100f);
+            adjustments.saturation.Override(ColorGrade.k_ShowTrueColors ? 0f : -100f);
             adjustments.contrast.Override(8f);
             adjustments.name = "ColorAdjustments";
             AssetDatabase.AddObjectToAsset(adjustments, profile);
