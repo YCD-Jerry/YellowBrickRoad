@@ -47,6 +47,8 @@ namespace YBR.Narrative
         [SerializeField] Interactable m_StickPickup;
         [SerializeField] Transform m_Henry;
         [SerializeField] Transform m_HenryRunTarget;
+        [SerializeField] Transform m_HenryInShed;
+        [SerializeField] Transform m_ShedDoor;
         [SerializeField] Transform m_Em;
         [SerializeField] Transform m_TrapdoorHole;
         [SerializeField] Transform m_TrapdoorLid;
@@ -126,7 +128,7 @@ namespace YBR.Narrative
             yield return new WaitForSeconds(3f);
             m_Hud.Say(Henry, L("ch0_henry_001"));
             yield return new WaitForSeconds(1.2f);
-            StartCoroutine(WalkTo(m_Henry, m_HenryRunTarget.position, 4f, disableAtEnd: true));   // a run, around the house
+            StartCoroutine(HenryToTheBarn());
             yield return new WaitForSeconds(3.5f);
 
             // 0-4 Aunt Em opens the trap door; Toto bolts under the bed.
@@ -375,6 +377,25 @@ namespace YBR.Narrative
         }
 
         // ---- Kansas extras ----
+
+        /// <summary>"I'll go look after the stock": Henry runs round the house to the barn, opens the door, goes in and pulls it shut.</summary>
+        IEnumerator HenryToTheBarn()
+        {
+            yield return WalkTo(m_Henry, m_HenryRunTarget.position, 4f, disableAtEnd: false);
+            if (m_ShedDoor != null)
+            {
+                AudioDirector.PlayAt("SFX-12", m_ShedDoor.position, 0.7f);
+                yield return RotateLocal(m_ShedDoor, Quaternion.Euler(0f, 72f, 0f), 0.5f);
+            }
+            if (m_HenryInShed != null)
+                yield return WalkTo(m_Henry, m_HenryInShed.position, 2.5f, disableAtEnd: false);
+            m_Henry.gameObject.SetActive(false);
+            if (m_ShedDoor != null)
+            {
+                yield return RotateLocal(m_ShedDoor, Quaternion.identity, 0.6f);
+                AudioDirector.PlayAt("SFX-14", m_ShedDoor.position, 0.7f);
+            }
+        }
 
         IEnumerator EmClimbsDown()
         {

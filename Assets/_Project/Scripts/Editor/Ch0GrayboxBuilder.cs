@@ -85,13 +85,15 @@ namespace YBR.EditorTools
             var house = BuildHouse(kansas.transform, Vector3.zero, flying: false);
             var shed = Box("Shed", kansas.transform, new Vector3(14f, 1.5f, 7f), new Vector3(5f, 3f, 4f), "Barn");
             var shedRoof = Box("ShedRoof", shed.transform.parent, new Vector3(14f, 3.2f, 7f), new Vector3(5.4f, 0.4f, 4.4f), "Roof");
-            var henryRunTarget = Marker("HenryRunTarget", kansas.transform, new Vector3(12.5f, 0.75f, 4.6f));
+            // Henry runs to the barn door (beside it, clear of its swing), opens it and goes in.
+            var henryRunTarget = Marker("HenryRunTarget", kansas.transform, new Vector3(13.4f, 0.75f, 4.2f));
+            var henryInShed = Marker("HenryInShed", kansas.transform, new Vector3(12.5f, 0.75f, 6.4f));
             // Henry sits on the doorstep watching the sky; Em washes dishes at the washstand, back to the room.
             var henry = Figure("Henry", kansas.transform, new Vector3(0.4f, 0.62f, -3.6f), 180f, "Henry", 0.62f);
             var em = Figure("Em", kansas.transform, new Vector3(2.55f, k_FloorTop + 0.8f, 0.3f), 90f, "Em", 0.8f);
 
             var stick = BuildStick(kansas.transform, new Vector3(-4.5f, 0.2f, -4.5f));
-            ApplyYardModels(kansas.transform, shed, shedRoof, stick);
+            var shedDoor = ApplyYardModels(kansas.transform, shed, shedRoof, stick);
 
             // ---- The house in the air ----
             var flight = new GameObject("FlyingHouse");
@@ -279,6 +281,8 @@ namespace YBR.EditorTools
             Set(director, "m_StickPickup", stick.GetComponent<Interactable>());
             Set(director, "m_Henry", henry);
             Set(director, "m_HenryRunTarget", henryRunTarget);
+            Set(director, "m_HenryInShed", henryInShed);
+            Set(director, "m_ShedDoor", shedDoor);
             Set(director, "m_Em", em);
             Set(director, "m_TrapdoorHole", house.TrapdoorHole);
             Set(director, "m_TrapdoorLid", house.TrapdoorLid);
@@ -701,11 +705,11 @@ namespace YBR.EditorTools
         /// Swaps the yard's graybox look (shed, fence posts, stick) for the Blender models
         /// (SourceArt/blender/build/yard_build.py) and adds the hand pump. Graybox colliders stay.
         /// </summary>
-        static void ApplyYardModels(Transform kansas, GameObject shed, GameObject shedRoof, Rigidbody stick)
+        static Transform ApplyYardModels(Transform kansas, GameObject shed, GameObject shedRoof, Rigidbody stick)
         {
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>(EnvironmentArt.YardPath);
             if (asset == null)
-                return;
+                return null;
             var template = Object.Instantiate(asset);
             template.SetActive(false);
 
@@ -721,6 +725,10 @@ namespace YBR.EditorTools
             StripRenderer(shed);
             StripRenderer(shedRoof);
             Piece("PR_Shed", kansas, new Vector3(14f, 0f, 7f), 0f);
+            // The door is its own piece, hinged on the left jamb (yard_build.py SHED_DOOR_HINGE), closed
+            // and solid; the director swings it open for Henry.
+            var shedDoor = Piece("PR_ShedDoor", kansas, new Vector3(14f - 2.1f, 0.1f, 7f - 2.06f), 0f);
+            shedDoor.AddComponent<BoxCollider>();
 
             // Each post starts a segment whose rails reach the next post; the last post stands alone.
             var posts = kansas.Find("Fence").Cast<Transform>().ToList();
@@ -746,6 +754,7 @@ namespace YBR.EditorTools
             Set(stick.GetComponent<Interactable>(), "m_Highlight", stickModel.GetComponent<Renderer>());
 
             Object.DestroyImmediate(template);
+            return shedDoor.transform;
         }
 
         static void StripRenderer(GameObject go)

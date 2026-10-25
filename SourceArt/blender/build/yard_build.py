@@ -62,7 +62,7 @@ def shed_height(x):
 
 
 def shed():
-    """Faded red board-and-post shed with a lean-to roof and a half-open braced door (front -z)."""
+    """Faded red board-and-post shed with a lean-to roof and a doorway in the front (-z); the door is PR_ShedDoor."""
     rng = random.Random(24)
     p = YardPiece("PR_Shed")
     hw, hd = SHED_W / 2, SHED_D / 2
@@ -118,21 +118,6 @@ def shed():
         p.box(((x0 + x1) / 2, SHED_LOW / 2, -hd + 0.07), (x1 - x0, SHED_LOW, 0.02), "M_WoodDark")
     p.box((0, 0.03, 0), (SHED_W - 0.3, 0.06, SHED_D - 0.3), "M_Hay")
 
-    # The braced door, hinged on the left jamb and swung half open outward.
-    hinge = (DOOR_X - DOOR_W / 2, 0.1, -hd - 0.06)
-    yaw = math.radians(72)           # swings the free edge toward -z: outward
-    n = 5
-    w = DOOR_W / n
-    for i in range(n):
-        p.box_pivot((w * (i + 0.5), DOOR_H / 2, 0), (w - 0.015, DOOR_H - 0.04 * (i % 2), 0.045), "M_BarnRed", hinge, yaw)
-    for y in (0.35, DOOR_H - 0.35):
-        p.box_pivot((DOOR_W / 2, y, -0.04), (DOOR_W - 0.06, 0.14, 0.04), "M_WoodWeathered", hinge, yaw)
-        p.box_pivot((0.06, y, -0.07), (0.16, 0.05, 0.02), "M_Iron", hinge, yaw)
-    brace = math.atan2(DOOR_H - 0.7, DOOR_W - 0.2)
-    p.box_pivot((DOOR_W / 2, DOOR_H / 2, -0.04), (math.hypot(DOOR_H - 0.7, DOOR_W - 0.2), 0.13, 0.04), "M_WoodWeathered",
-                hinge, yaw, tilt=brace)
-    p.box_pivot((DOOR_W - 0.1, 1.05, -0.07), (0.05, 0.14, 0.04), "M_Iron", hinge, yaw)
-
     # Lean-to roof: weathered boards running down the slope, a few of them still red, past every edge.
     slope = math.atan2(SHED_HIGH - SHED_LOW, SHED_W)
     length = math.hypot(SHED_W + 0.7, SHED_HIGH - SHED_LOW)
@@ -151,6 +136,30 @@ def shed():
     for x in (-2.2, -1.1, 0.0, 1.1, 2.2):
         y = shed_height(x) + 0.04
         p.box_pivot((0, 0, 0), (0.12, 0.14, 2 * eave), "M_WoodWeathered", (x, y, 0.0), tilt=-slope)
+    return p
+
+
+# Hinge of the shed door in the shed's own coordinates (Unity): the left jamb, just proud of the front.
+SHED_DOOR_HINGE = (DOOR_X - DOOR_W / 2, 0.1, -SHED_D / 2 - 0.06)
+
+
+def shed_door():
+    """The braced shed door on its own, closed, with its origin on the hinge line so Unity can
+    swing it open (+72 degrees about Y swings the free edge outward)."""
+    p = YardPiece("PR_ShedDoor")
+    hinge = (0.0, 0.0, 0.0)
+    yaw = 0.0
+    n = 5
+    w = DOOR_W / n
+    for i in range(n):
+        p.box_pivot((w * (i + 0.5), DOOR_H / 2, 0), (w - 0.015, DOOR_H - 0.04 * (i % 2), 0.045), "M_BarnRed", hinge, yaw)
+    for y in (0.35, DOOR_H - 0.35):
+        p.box_pivot((DOOR_W / 2, y, -0.04), (DOOR_W - 0.06, 0.14, 0.04), "M_WoodWeathered", hinge, yaw)
+        p.box_pivot((0.06, y, -0.07), (0.16, 0.05, 0.02), "M_Iron", hinge, yaw)
+    brace = math.atan2(DOOR_H - 0.7, DOOR_W - 0.2)
+    p.box_pivot((DOOR_W / 2, DOOR_H / 2, -0.04), (math.hypot(DOOR_H - 0.7, DOOR_W - 0.2), 0.13, 0.04), "M_WoodWeathered",
+                hinge, yaw, tilt=brace)
+    p.box_pivot((DOOR_W - 0.1, 1.05, -0.07), (0.05, 0.14, 0.04), "M_Iron", hinge, yaw)
     return p
 
 
@@ -233,7 +242,7 @@ def stick():
 
 
 def pieces():
-    return [shed(), fence_segment("PR_FenceA", 41), fence_segment("PR_FenceB", 42), fence_post(), pump(), stick()]
+    return [shed(), shed_door(), fence_segment("PR_FenceA", 41), fence_segment("PR_FenceB", 42), fence_post(), pump(), stick()]
 
 
 def main():
