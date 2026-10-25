@@ -424,13 +424,20 @@ namespace YBR.EditorTools
             }
 
             // Grass: patches with a few loners between. Near tufts sway; distant ones stay still.
+            // Past 22 m the fog softens everything, so tufts thin out (to about a third at the edge)
+            // and use only the plain clumps, a quarter of the wispy ones' triangles.
             var grass = new GameObject("Grass").transform;
             grass.SetParent(root);
+            string[] farGrasses = { "Grass_Common_Short", "Grass_Common_Tall" };
             void Tuft(Vector3 p)
             {
                 if (Bare(p))
                     return;
-                string model = Pick(NatureArt.Grasses);
+                float distance = p.magnitude;
+                bool far = distance > 22f;
+                if (far && R() > Mathf.Lerp(0.6f, 0.3f, (distance - 22f) / 36f))
+                    return;
+                string model = Pick(far ? farGrasses : NatureArt.Grasses);
                 float scale = model.EndsWith("Tall") ? Range(0.28f, 0.42f) : Range(0.32f, 0.5f);
                 var tuft = Place(model, grass, p, scale);
                 if (tuft != null && p.magnitude < 30f)
@@ -451,6 +458,8 @@ namespace YBR.EditorTools
             for (int i = 0; i < 130; i++)
             {
                 var p = OnPlain(50f);
+                if (p.magnitude > 30f && R() > 0.4f)
+                    continue;
                 var weed = Place(Pick(NatureArt.Weeds), ground, p, Range(0.3f, 0.55f));
                 if (weed != null && p.magnitude < 30f)
                     weed.AddComponent<WindSway>().Configure(WindAt(p));
