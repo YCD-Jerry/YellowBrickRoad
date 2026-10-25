@@ -49,3 +49,9 @@ crashlytics-build.properties
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Python bytecode and Unity scene-recovery copies
+__pycache__/
+*.pyc
+/[Aa]ssets/_Recovery/
+/[Aa]ssets/_Recovery.meta
