@@ -26,8 +26,8 @@
 | 5 | Liberation Sans（TextMesh Pro 自带） | `Assets/TextMesh Pro/Fonts/` | Google / Red Hat，随 Unity TMP Essentials 分发 | SIL OFL 1.1 | 需随附许可文本（若打进包） | 在游戏里【未核实是否被引用进包】 |
 | 6 | Codex / ChatGPT 绘制的概念图、旁白插画、界面图、字图、贴图 | `SourceArt/concept/`（字图在 `concept/lettering/`）；用进游戏的在 `Assets/_Project/Art/Narration/`、`Art/UI/`（含 `Art/UI/Lettering/`）、`Art/Environment/Ch0/Textures/` | Codex（OpenAI，`image_gen` 工具），提示词由 Claude 写、用户委托 | 见第 4 节 | 不需要第三方署名 | 部分在游戏里 |
 | 7 | Claude 制作的模型、动画、程序生成贴图和 UI 图 | `Art/Characters/Toto/`、`Art/Environment/Ch0/SM_House.fbx`、家具贴图、部分 UI 图；源文件 `SourceArt/blender/`、`SourceArt/textures/` | 本项目（Claude 在 Blender / Python 中制作） | 项目自有 | 否 | 在游戏里 |
-| 8 | 当前游戏里的 60 个音效 / 音乐 / 环境声 | `Assets/_Project/Audio/Ch0/*.ogg` | 本项目，`SourceArt/audio/gen_ch0_audio.py` 用代码合成 | 项目自有 | 否 | 在游戏里（占位，计划替换） |
-| 9 | 免费 CC0 音频包（Kenney、OpenGameArt、Freesound） | `SourceArt/audio/free_assets_20261025/` | 多位作者，见第 3 节 | CC0 1.0 | 否（建议署名） | 仅工作区，**还没接进游戏** |
+| 8 | 合成的占位声音：全部音乐 MUS-01～06，以及 SFX-16、SFX-20、SFX-25、UI-02 | `Assets/_Project/Audio/Ch0/` | 本项目，`SourceArt/audio/gen_ch0_audio.py` 用代码合成 | 项目自有 | 否 | 在游戏里（占位，计划替换） |
+| 9 | 免费 CC0 音频（Kenney、OpenGameArt、Freesound） | 原始文件在 `SourceArt/audio/free_assets_20261025/`；剪辑后的游戏文件在 `Assets/_Project/Audio/Ch0/`（环境声 AMB、大部分音效 SFX、UI-01） | 多位作者，见第 3 节 | CC0 1.0 | 否（建议署名） | 12 组在游戏里，其余仅工作区 |
 | 10 | 《Over the Rainbow》 | 尚无文件 | Harold Arlen（曲）/ E.Y. Harburg（词）；授权方【待填】 | 用户获得的授权，见第 5 节 | 【待填】 | 尚未使用 |
 | 11 | Skill `blender-image-to-3d` | `.claude/skills/blender-image-to-3d/` | Majid Manzarpour（majidmanzarpour/blender-game-skills） | MIT | 仅在分发该代码时保留版权声明 | 工具，不进游戏 |
 | 12 | Unity 6.3、URP、Cinemachine、Input System、Localization、AI Navigation 等官方包 | `Packages/manifest.json` | Unity Technologies | Unity 软件条款 / Unity Companion License | 见第 6 节 | 引擎 |
@@ -90,37 +90,40 @@
 
 ## 3. 音频素材
 
-### 3.1 当前游戏里的声音（项目自有）
+### 3.1 当前游戏里的声音
 
-`Assets/_Project/Audio/Ch0/` 的 60 个 `.ogg`（MUS-01～06 音乐、AMB-01～04 环境、SFX-01～25 音效、UI-01～02 界面），全部由 `SourceArt/audio/gen_ch0_audio.py` 用代码合成，按 Codex 写的 AUD-001 清单命名。脚本说明：六段音乐是原创占位动机，**没有借用任何现成旋律**。不需要署名。
+`Assets/_Project/Audio/Ch0/` 的文件按 Codex 写的 AUD-001 编号命名（MUS 音乐、AMB 环境、SFX 音效、UI 界面），分两种来源：
 
-### 3.2 Codex 收集的免费 CC0 音频（尚未接入游戏）
+- **CC0 录音**（2026-10-25 起，提交 6cd7c9c）：由 `SourceArt/audio/swap_free_sfx.py` 从 3.2 节的素材里剪出来，再把响度对齐到原来的占位声音。包括 AMB-01～04、SFX-01～15、SFX-17～19、SFX-21～24 和 UI-01。其中 SFX-07（托托叫声）和 SFX-08（呜咽）是新加的编号。每个文件具体取自哪个原始文件，以脚本为准；3.2 节的表格最后一列列出了每组素材用在哪里。
+- **项目合成**：`SourceArt/audio/gen_ch0_audio.py` 用代码合成，用于全部音乐 MUS-01～06，以及还没找到合适素材的 SFX-16（屋子升空）、SFX-20（托托打滑）、SFX-25（变色铃声）和 UI-02（提示音）。脚本说明里写明，六段音乐是原创的占位动机，**没有借用任何现成旋律**。这部分不需要署名。
+
+### 3.2 Codex 收集的免费 CC0 音频
 
 位置：`SourceArt/audio/free_assets_20261025/`。下载日期 2026-10-25。来源依据：`SOURCE_LICENSES_v1.md`、`README_v2.md`、`manifest_v1.json`、`manifest_additions_v1.json`、`manifest_supplement_v2.json`、`manifest_supplement_v3.json`（每个文件的下载 URL、字节数、SHA256 都在 manifest 里）。Kenney 三个包的 `License.txt` 原文保存在 `unpacked/kenney_*/`。
 
 所有条目许可均为 **CC0 1.0**（来源页面标注），**都不要求署名**；Kenney 的 License.txt 写明 “Support us by crediting Kenney or www.kenney.nl (this is not mandatory)”。Codex 建议仍然在鸣谢里列出作者，我们照做。
 
-| 包名（本地目录） | 作者 | 来源页面 | 内容 | 英文署名行 |
-|---|---|---|---|---|
-| kenney_impact（`source_packs/`、`unpacked/`） | Kenney | https://kenney.nl/assets/impact-sounds | 撞击音效 | `Impact Sounds by Kenney (kenney.nl) — CC0` |
-| kenney_interface | Kenney | https://kenney.nl/assets/interface-sounds | 界面音效 | `Interface Sounds by Kenney (kenney.nl) — CC0` |
-| kenney_rpg | Kenney | https://kenney.nl/assets/rpg-audio | RPG 音效（门、布料、脚步等） | `RPG Audio by Kenney (kenney.nl) — CC0` |
-| rpg80 | rubberduck | https://opengameart.org/content/80-cc0-rpg-sfx | 80 个 RPG 音效 | `80 CC0 RPG SFX by rubberduck (OpenGameArt) — CC0` |
-| wood_metal | rubberduck | https://opengameart.org/content/100-cc0-metal-and-wood-sfx | 100 个木头 / 金属音效 | `100 CC0 Metal and Wood SFX by rubberduck (OpenGameArt) — CC0` |
-| random_foley（`sfx/random_foley/`） | Augmentality (Brandon Morris)，HaelDB 上传 | https://opengameart.org/content/random-sounds-samples | 脚步、树叶、狗叫 | `Random sounds samples by Augmentality (Brandon Morris) (OpenGameArt) — CC0` |
-| wind（`sfx/wind/`） | Luke.RUSTLTD | https://opengameart.org/content/wind1 | 风声（PureData 制作） | `wind1 by Luke.RUSTLTD (OpenGameArt) — CC0` |
-| simple_trifle（`music/`） | jestar | https://opengameart.org/content/a-simple-trifle | 音乐 | `"A Simple Trifle" by jestar (OpenGameArt) — CC0` |
-| mystical_piano（`music/`） | Indieteur | https://opengameart.org/content/mystical-piano | 钢琴音乐 | `"Mystical Piano" by Indieteur (OpenGameArt) — CC0` |
-| dark_forest（`music/`） | cynicmusic | https://opengameart.org/content/dark-forest-theme | 音乐 | `"Dark Forest Theme" by cynicmusic (OpenGameArt) — CC0` |
-| dog_pack（`supplement_v2/dog_pack/`） | pauliuw | https://opengameart.org/content/dog-sounds | 狗声包（部分只有 8kHz，仅作参考） | `Dog sounds by pauliuw (OpenGameArt) — CC0` |
-| dog_bark_mono（`supplement_v2/dogs/`） | Brandon Morris | https://opengameart.org/content/dog-barking-mono | 狗叫 | `Dog barking mono by Brandon Morris (OpenGameArt) — CC0` |
-| wind_whoosh_loop（`supplement_v2/wind/`） | SketchMan3 | https://opengameart.org/content/wind-whoosh-loop | 呼啸风循环 | `Wind whoosh loop by SketchMan3 (OpenGameArt) — CC0` |
-| small_dog_whimper_run | kyles | https://freesound.org/people/kyles/sounds/452202/ | 小狗呜咽 + 跑动 | `Small dog whimper and run by kyles (Freesound) — CC0` |
-| small_dog_barks | kyles | https://freesound.org/people/kyles/sounds/452180/ | 小狗叫 | `Small dog barks by kyles (Freesound) — CC0` |
-| prairie_breeze | kyles | https://freesound.org/people/kyles/sounds/454359/ | 草间微风 | `Light breeze by kyles (Freesound) — CC0` |
-| cloth_whooshes | Nox_Sound | https://freesound.org/people/Nox_Sound/sounds/495390/ | 布料掠风 | `Cloth whooshes by Nox_Sound (Freesound) — CC0` |
-| noisy_whooshes | qubodup | https://freesound.org/people/qubodup/sounds/187541/ | 短促掠过声 | `Noisy whooshes by qubodup (Freesound) — CC0` |
-| dog_paws | Nitromonkey101 | https://freesound.org/people/Nitromonkey101/sounds/689178/ | 狗爪步 | `Dog paws by Nitromonkey101 (Freesound) — CC0` |
+| 包名（本地目录） | 作者 | 来源页面 | 内容 | 英文署名行 | 游戏里用在 |
+|---|---|---|---|---|---|
+| kenney_impact（`source_packs/`、`unpacked/`） | Kenney | https://kenney.nl/assets/impact-sounds | 撞击音效 | `Impact Sounds by Kenney (kenney.nl) — CC0` | SFX-01 草地脚步、SFX-02 木地板脚步、SFX-05 树枝落地、SFX-19 水桶晃动、SFX-24 屋子落地 |
+| kenney_interface | Kenney | https://kenney.nl/assets/interface-sounds | 界面音效 | `Interface Sounds by Kenney (kenney.nl) — CC0` | 未使用 |
+| kenney_rpg | Kenney | https://kenney.nl/assets/rpg-audio | RPG 音效（门、布料、脚步等） | `RPG Audio by Kenney (kenney.nl) — CC0` | SFX-09～13、SFX-17、SFX-21～23、UI-01 翻页 |
+| rpg80 | rubberduck | https://opengameart.org/content/80-cc0-rpg-sfx | 80 个 RPG 音效 | `80 CC0 RPG SFX by rubberduck (OpenGameArt) — CC0` | SFX-03 捡树枝 |
+| wood_metal | rubberduck | https://opengameart.org/content/100-cc0-metal-and-wood-sfx | 100 个木头 / 金属音效 | `100 CC0 Metal and Wood SFX by rubberduck (OpenGameArt) — CC0` | SFX-14 活板门关上、SFX-15 屋子震动、SFX-17 屋子吱呀、SFX-18 椅子挪动 |
+| random_foley（`sfx/random_foley/`） | Augmentality (Brandon Morris)，HaelDB 上传 | https://opengameart.org/content/random-sounds-samples | 脚步、树叶、狗叫 | `Random sounds samples by Augmentality (Brandon Morris) (OpenGameArt) — CC0` | 未使用 |
+| wind（`sfx/wind/`） | Luke.RUSTLTD | https://opengameart.org/content/wind1 | 风声（PureData 制作） | `wind1 by Luke.RUSTLTD (OpenGameArt) — CC0` | AMB-02 风渐起、AMB-04 屋内风暴 |
+| simple_trifle（`music/`） | jestar | https://opengameart.org/content/a-simple-trifle | 音乐 | `"A Simple Trifle" by jestar (OpenGameArt) — CC0` | 未使用 |
+| mystical_piano（`music/`） | Indieteur | https://opengameart.org/content/mystical-piano | 钢琴音乐 | `"Mystical Piano" by Indieteur (OpenGameArt) — CC0` | 未使用 |
+| dark_forest（`music/`） | cynicmusic | https://opengameart.org/content/dark-forest-theme | 音乐 | `"Dark Forest Theme" by cynicmusic (OpenGameArt) — CC0` | 未使用 |
+| dog_pack（`supplement_v2/dog_pack/`） | pauliuw | https://opengameart.org/content/dog-sounds | 狗声包（部分只有 8kHz，仅作参考） | `Dog sounds by pauliuw (OpenGameArt) — CC0` | 未使用 |
+| dog_bark_mono（`supplement_v2/dogs/`） | Brandon Morris | https://opengameart.org/content/dog-barking-mono | 狗叫 | `Dog barking mono by Brandon Morris (OpenGameArt) — CC0` | SFX-07 托托叫声 |
+| wind_whoosh_loop（`supplement_v2/wind/`） | SketchMan3 | https://opengameart.org/content/wind-whoosh-loop | 呼啸风循环 | `Wind whoosh loop by SketchMan3 (OpenGameArt) — CC0` | AMB-03 屋外龙卷风 |
+| small_dog_whimper_run | kyles | https://freesound.org/people/kyles/sounds/452202/ | 小狗呜咽 + 跑动 | `Small dog whimper and run by kyles (Freesound) — CC0` | SFX-08 托托呜咽 |
+| small_dog_barks | kyles | https://freesound.org/people/kyles/sounds/452180/ | 小狗叫 | `Small dog barks by kyles (Freesound) — CC0` | SFX-07 托托叫声 |
+| prairie_breeze | kyles | https://freesound.org/people/kyles/sounds/454359/ | 草间微风 | `Light breeze by kyles (Freesound) — CC0` | AMB-01 草原微风 |
+| cloth_whooshes | Nox_Sound | https://freesound.org/people/Nox_Sound/sounds/495390/ | 布料掠风 | `Cloth whooshes by Nox_Sound (Freesound) — CC0` | SFX-04 扔树枝 |
+| noisy_whooshes | qubodup | https://freesound.org/people/qubodup/sounds/187541/ | 短促掠过声 | `Noisy whooshes by qubodup (Freesound) — CC0` | 未使用 |
+| dog_paws | Nitromonkey101 | https://freesound.org/people/Nitromonkey101/sounds/689178/ | 狗爪步 | `Dog paws by Nitromonkey101 (Freesound) — CC0` | SFX-06 托托爪步 |
 
 注意事项：
 
@@ -128,7 +131,7 @@
 - `random_foley` 页面同时列出 OGA-BY 和 CC0，Codex 选的是 CC0；`dog_bark_mono` 页面也是多许可，选的是 CC0。
 - 六个 Freesound 文件是官方 HQ MP3 试听，不是原始无损文件；选定后需用户登录下载原文件（许可不变）。
 - 不要把 `source_packs/` 原压缩包或整包试听 `Preview.ogg` 直接导入游戏。
-- **接进游戏后**，把用到的条目在本表加一列“游戏文件名”，并把它们放进第 7 节的鸣谢；没用到的可以不列。
+- 以后再接入新素材时，更新本表最后一列和第 8 节的鸣谢。标为“未使用”的素材不用写进鸣谢。
 
 ---
 
@@ -143,7 +146,7 @@
 
 ## 5. 《Over the Rainbow》授权（用户填写）
 
-用户报告已从 Sony 方面取得《Over the Rainbow》的授权（Harold Arlen 作曲、E.Y. Harburg 作词）。**下面的条款 Claude 不知道，全部留空，请用户照授权文件填写**，并把授权文件（PDF / 邮件）存进 `docs/licenses/`（PRD 第 2.3 节要求；该目录目前还不存在）。
+用户报告已从 Sony 方面取得《Over the Rainbow》的授权（Harold Arlen 作曲、E.Y. Harburg 作词）；`README.md` 写的是“词曲已获授权，用我们自己的编曲”。**下面的条款 Claude 不知道，全部留空，请用户照授权文件填写**，并把授权文件（PDF / 邮件）存进 `docs/licenses/`（PRD 第 2.3 节要求；该目录目前还不存在）。
 
 | 项目 | 内容 |
 |---|---|
@@ -195,7 +198,7 @@ SIL OFL 1.1 允许把字体嵌入游戏（包括 TMP 的 SDF 图集）并商业�
 
 ## 8. 游戏内鸣谢文本
 
-**说明**：下面是目前**实际会打进游戏**的素材的鸣谢。CC0 音频接入后，把用到的作者加进“音效与音乐”；《Over the Rainbow》一行必须换成授权文件要求的原文后才能启用。游戏里目前还没有鸣谢页面；做页面时，按项目规则把这些文字写进 `Assets/_Project/Localization/Source/UI.tsv`，不要写死在代码里。
+**说明**：下面是目前**实际会打进游戏**的素材的鸣谢（音效作者按 3.2 节标为“在游戏里”的条目列出）；《Over the Rainbow》一行必须换成授权文件要求的原文后才能启用。游戏里目前还没有鸣谢页面；做页面时，按项目规则把这些文字写进 `Assets/_Project/Localization/Source/UI.tsv`，不要写死在代码里。
 
 ### 中文
 
@@ -219,8 +222,9 @@ ChatGPT / Codex（OpenAI）
 草原植物与石头：Stylized Nature MegaKit，作者 Quaternius（quaternius.com），CC0 1.0
 字体：霞鹜文楷 LXGW WenKai（LXGW），Libre Baskerville（The Libre Baskerville Project Authors），Noto Sans SC（思源黑体），均为 SIL Open Font License 1.1
 
-音效与音乐
-（接入 CC0 音频后在此列出作者，例如：Kenney（kenney.nl）、rubberduck、kyles……）
+音效（CC0）
+Kenney（kenney.nl）、rubberduck、Luke.RUSTLTD、SketchMan3、Brandon Morris（OpenGameArt）
+kyles、Nox_Sound、Nitromonkey101（Freesound）
 
 《Over the Rainbow》
 作曲 Harold Arlen，作词 E.Y. Harburg
@@ -254,8 +258,9 @@ Third-Party Assets
 Prairie plants and rocks: Stylized Nature MegaKit by Quaternius (quaternius.com) — CC0 1.0
 Fonts: LXGW WenKai by LXGW; Libre Baskerville by The Libre Baskerville Project Authors; Noto Sans SC — all SIL Open Font License 1.1
 
-Sound and Music
-(List the CC0 authors used once their sounds are in the game, e.g. Kenney (kenney.nl), rubberduck, kyles…)
+Sound Effects (CC0)
+Kenney (kenney.nl), rubberduck, Luke.RUSTLTD, SketchMan3, Brandon Morris (OpenGameArt)
+kyles, Nox_Sound, Nitromonkey101 (Freesound)
 
 "Over the Rainbow"
 Music by Harold Arlen, lyrics by E.Y. Harburg
