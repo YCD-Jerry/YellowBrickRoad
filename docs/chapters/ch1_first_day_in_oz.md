@@ -1,7 +1,7 @@
 # 第一章 · 奥兹国的第一天 / Chapter One · The First Day in Oz
 
 > 剧本和流程稿 **v2（精简版）** · 2026-10-25 · Claude
-> 状态：**等用户审阅**。只是文字设计，还没有动 Unity。
+> 状态：**用户已审阅（2026-10-26）**，四个问题都已决定，可以开始做。只是文字设计，还没有动 Unity。
 > v1 → v2：用户要求控制工作量。博克家的宴会和过夜、小溪打水、摘果子、芒奇金国的散步都删掉了，改成结尾旁白页；只剩一个场景（落地草地加序章小屋），新角色从 7 种减到 3 种（北方女巫、芒奇金人、多萝西奥兹装），时长从 12–15 分钟减到约 6–8 分钟。v1 留在 git 历史里。
 > 原著依据：L. Frank Baum《The Wonderful Wizard of Oz》（1900，公有领域，Project Gutenberg #55）第二章“The Council with the Munchkins”，第三章“How Dorothy Saved the Scarecrow”前半（到在博克家过夜、第二天重新上路为止；路边玉米地和稻草人归第二章）。
 > 英文台词尽量直接用原文；中文是我们自己的翻译，写给 9 岁左右的孩子：句子短、口气温柔、像绘本。
@@ -51,7 +51,7 @@ WASD 移动、鼠标看、Shift 快跑、F 互动（**永远是 F**）、空格�
 | 1-4 | 去屋角看看 | 铃铛声。三个芒奇金人和北方女巫从树林里走出来，停在几步外说悄悄话。女巫走上前鞠躬说话。女巫指向屋角 | 空格推进；走到屋角按 F 看一看：大木梁下伸出两只穿尖头**银鞋**的脚（远景，不给特写） | 1:00 |
 | 1-5 | — | 对白：坏女巫是谁、北方女巫自我介绍。芒奇金人大叫一声：脚不见了，只剩银鞋。女巫抖掉鞋里的灰递给她；芒奇金人说鞋子有魔力但不知道是什么。多萝西把鞋拿进屋放在桌上（淡出淡入，不用玩家操作） | 空格推进；F 接过银鞋 | 1:00 |
 | 1-6 | — | 多萝西问回家的路：三个芒奇金人说东、南、西都是大沙漠，女巫说北方也一样。多萝西哭了，芒奇金人掏出手帕陪她哭。女巫把帽尖顶在鼻尖上数“一、二、三”，帽子变成石板，屏幕上显示粉笔字 `ch1_slate`。翡翠城、奥兹、要走着去、额头上的吻（额头一闪，她没发觉）、黄砖路、告别。芒奇金人鞠躬离开，女巫用左脚跟转三圈消失，托托冲着空地汪汪叫 | 空格推进 | 2:00 |
-| 1-7 | 准备出发（{0}/3） | 旁白字幕 `ch1_narr_ready`。屋里三处发亮，**顺序随意**：①床边钉子上的蓝白格子裙：她在洗脸架的搪瓷盆里洗脸，水面照出额头上一个圆圆的、发亮的印子（`ch1_dor_018`），然后画面淡出，换好裙子、戴上粉色遮阳帽，淡入（`ch1_narr_dress`）；②碗柜：往小篮子里装面包，盖一块白布；③桌上的银鞋：先看看旧鞋（`ch1_dor_019`），再试穿（`ch1_dor_020`、`ch1_narr_shoes`） | 依次走过去按 F，共 3 处 | 1:20 |
+| 1-7 | 准备出发（{0}/3） | 旁白字幕 `ch1_narr_ready`。屋里三处发亮，**顺序随意**：①床边钉子上的蓝白格子裙：她在洗脸架前洗脸，画面上弹出一张绘本插画页 `ch1_kiss_page`（水盆里映出她额头上一个圆圆的、发亮的印子，2D 插画，不靠 3D 模型表现），配 `ch1_dor_018`；翻过这一页后画面淡出，换好裙子、戴上粉色遮阳帽，淡入（`ch1_narr_dress`）；②碗柜：往小篮子里装面包，盖一块白布；③桌上的银鞋：先看看旧鞋（`ch1_dor_019`），再试穿（`ch1_dor_020`、`ch1_narr_shoes`） | 依次走过去按 F，共 3 处 | 1:20 |
 | 1-8 | 锁好门 | 提起篮子：`ch1_dor_021`。出门转身 | F 关门锁好（旁白字幕 `ch1_narr_lock`） | 0:20 |
 | 1-9 | 找到黄砖铺的路 | 草地边三条小路：草径、土路、黄砖路（走错几步托托会叫你回来）。教学 `ui_tut_follow`。踩上黄砖：`ch1_dor_022`，银鞋发出清脆的叮叮声，旁白字幕 `ch1_narr_road`。走一小段后进入结尾 | 走到黄砖路上，走一小段 | 0:40 |
 | 1-10 | — | 结尾旁白页 3 页：`ch1_end_1`（芒奇金国一路的风景和鞠躬的人）、`ch1_end_2`（傍晚到了博克家，草坪上的宴会，住了一夜）、`ch1_end_3`（第二天告别朋友，再次沿着黄砖路出发）。显示“第一章 · 完” | 空格翻页 | 0:40 |
@@ -64,7 +64,7 @@ WASD 移动、鼠标看、Shift 快跑、F 互动（**永远是 F**）、空格�
 |---|---|---|
 | 1-3 加了“看看四周（3 处）” | 她“站在门口，热切地看着这些奇怪又美丽的景象” | 让玩家亲手看一遍刚变彩色的世界；三句台词是我们写的。不需要新资产 |
 | 1-5 放银鞋自动完成 | 她把鞋拿进屋放在桌上，再出来 | 省一个来回 |
-| 1-7 在洗脸盆的水面里发现额头的印子 | 只说“这是多萝西过了一会儿才发现的”；她出发前“仔细地洗了脸” | 原著没写怎么发现，洗脸正好在原著里，洗脸架是序章现成的 |
+| 1-7 洗脸时用一张插画页发现额头的印子 | 只说“这是多萝西过了一会儿才发现的”；她出发前“仔细地洗了脸” | 原著没写怎么发现，洗脸正好在原著里。用户担心 3D 模型表现不出水面倒影和额头的光，所以改成 2D 插画页（2026-10-26 用户决定） |
 | 1-7 删掉吃早饭、打水、摘果子 | 她切面包抹黄油、去小溪打水、摘果子 | 精简 |
 | 1-10 芒奇金国、博克家改成旁白页 | 一路上的风景，博克家的宴会、过夜、早饭、宝宝 | 精简：这一段要一个新房子、一个室内、四种新角色，玩法却只有“坐下来看” |
 | 删掉的对白 | 四个女巫、艾姆婶婶说女巫早死光了、“文明国家”、奥兹是谁、“他是好人吗” | 太长；西方女巫和奥兹的真面目第一版用不到 |
@@ -75,7 +75,7 @@ WASD 移动、鼠标看、Shift 快跑、F 互动（**永远是 F**）、空格�
 
 ## 2. 旁白页和插画需求
 
-- **旁白页**（全屏绘本页，上图下文）：5 页，其中 `ch1_intro_1` 是黑底纯文字页，不要插画，所以插画只有 **4 张**。
+- **旁白页**（全屏绘本页，上图下文）：6 页，其中 `ch1_intro_1` 是黑底纯文字页，不要插画，所以插画有 **5 张**（含 1-7 的吻印插画页）。
 - **旁白字幕**：彩色世界里不切黑屏，用对白框显示、不带说话人名字。共 7 条。
 
 插画统一要求沿用序章（ART-050 起）：STYLE B，1536x1024，四周淡出到深色，图里没有文字。第一章的插画**颜色正常、明亮**，和序章的灰褐色形成对比。结尾三页的芒奇金人、博克家只出现在 2D 插画里，**不建模**。
@@ -86,6 +86,7 @@ WASD 移动、鼠标看、Shift 快跑、F 互动（**永远是 F**）、空格�
 | 2 | `ch1_intro_2` | 第二章第 1 段末句 | 灰色的小屋里，一道明亮的金色阳光从山墙的小窗斜照进来铺满房间，是灰色里唯一的暖色；多萝西刚坐起来，托托站在关着的门前回头看她。 *The same faded gray one-room cabin, a single bright golden shaft of sunshine pouring through the small gable window and flooding the room, the only warm color in the gray; {DOROTHY} just sitting up in her small bed, {TOTO} at the closed door looking back at her.* |
 | 3 | `ch1_end_1` | 第三章“她一边走一边惊讶……芒奇金人的房子都是圆的” | 阳光下的黄砖路穿过淡蓝色篱笆和庄稼地，路边一座圆形、大圆顶、全蓝的小屋，几个戴尖顶铃铛帽的芒奇金人走出门朝她深深鞠躬，多萝西和托托走在路上。 *A sunny yellow brick road winding between neat pale-blue fences and rich fields of grain and vegetables, a round blue house with a big dome roof beside it, a few small Munchkins in blue pointed hats with tiny bells bowing low at their door; {DOROTHY_OZ} and {TOTO} walking along the road.* |
 | 4 | `ch1_end_2` | 第三章“傍晚……五个小提琴手……大长桌” | 傍晚，一座比别家大的蓝色圆顶房子前，绿草坪上芒奇金男男女女在跳舞，五个小小的小提琴手在拉琴，长桌上摆满水果、坚果、馅饼和蛋糕；多萝西坐在长椅上看，托托在她脚边。 *Golden evening on the green lawn before a larger round blue domed house: Munchkin men and women dancing, five little fiddlers playing, a long table loaded with fruits, nuts, pies and cakes; {DOROTHY_OZ} watching from a settee with {TOTO} at her feet.* |
+| 4b | `ch1_kiss_page` | 第二章“北方女巫的吻……留下一个圆圆的、发亮的印子，这是多萝西过了一会儿才发现的” | 近景：多萝西在洗脸架前低头看着搪瓷盆，水面倒映出她的脸，额头正中有一个圆圆的、柔和发光的印子，她惊讶地摸着额头，托托扒着洗脸架往上看。 *Close view: {DOROTHY} bending over the enamel washbasin on the old washstand, her face reflected in the water with a small round softly glowing mark in the middle of her forehead, one hand touching her forehead in wonder, {TOTO} with his paws up on the washstand looking up at her. Warm morning light, the gray cabin now in its real faded colours.* |
 | 5 | `ch1_end_3` | 第三章“她向朋友们道别，再一次沿着黄砖路出发了” | 从背后看：早晨，多萝西提着篮子、托托跟在旁边，沿着黄砖路走向远方，芒奇金人在院门口挥手。 *From behind, in fresh morning light: {DOROTHY_OZ} with her basket and {TOTO} trotting beside her, walking away along the yellow brick road between blue fences, small Munchkins waving from a gate behind them.* |
 
 `{DOROTHY_OZ}` 是新的奥兹装角色设定，要先在 `STYLE_GUIDE.md` 里写好（见第 4 节）。
@@ -187,7 +188,8 @@ WASD 移动、鼠标看、Shift 快跑、F 互动（**永远是 F**）、空格�
 
 | 键 | 说话人 | zh-Hans | en | 标注 |
 |---|---|---|---|---|
-| ch1_dor_018 | 多萝西 | 咦？我额头上怎么亮晶晶的？……是北方女巫亲过的地方！ | Oh? What's that shining on my forehead? ...It's where the Witch of the North kissed me! | 洗脸盆的水面。原著：吻留下一个圆圆的、发亮的印子 |
+| ch1_kiss_page | 旁白页（插画） | 北方女巫亲过的地方，留下了一个圆圆的、亮亮的印子。多萝西过了一会儿才发现它。 | The kiss of the Witch of the North left a round, shining mark, as Dorothy found out soon after. | 改写。配插画，见第 2 节 4b |
+| ch1_dor_018 | 多萝西 | 咦？我额头上怎么亮晶晶的？……是北方女巫亲过的地方！ | Oh? What's that shining on my forehead? ...It's where the Witch of the North kissed me! | 插画页上显示。原著：吻留下一个圆圆的、发亮的印子 |
 | ch1_dor_019 | 多萝西 | 托托，这双旧鞋可走不了远路呀。 | They surely will never do for a long journey, Toto. | 原著。看着脚上的旧鞋；托托摇摇尾巴 |
 | ch1_dor_020 | 多萝西 | 不知道它们合不合我的脚。穿它走远路正好，因为它永远也磨不坏。 | I wonder if they will fit me. They would be just the thing to take a long walk in, for they could not wear out. | 原著。看着桌上的银鞋 |
 | ch1_dor_021 | 多萝西 | 走吧，托托。我们去翡翠城，问问伟大的奥兹怎么回堪萨斯。 | Come along, Toto. We will go to the Emerald City and ask the Great Oz how to get back to Kansas again. | 原著。提起篮子 |
@@ -291,6 +293,7 @@ ch1_witch_015	去翡翠城的路是用黄砖铺的，你不会走错的。	The r
 ch1_witch_016	见到奥兹的时候别害怕，把你的故事讲给他听，请他帮帮你。再见了，孩子。	When you get to Oz do not be afraid of him, but tell your story and ask him to help you. Good-bye, my dear.
 ch1_mk2_002	祝你一路顺风！	A pleasant journey to you!
 ch1_dor_017	她是女巫嘛，当然会这样消失啦。	She's a witch, Toto. Of course she'd vanish like that.
+ch1_kiss_page	北方女巫亲过的地方，留下了一个圆圆的、亮亮的印子。多萝西过了一会儿才发现它。	The kiss of the Witch of the North left a round, shining mark, as Dorothy found out soon after.
 ch1_dor_018	咦？我额头上怎么亮晶晶的？……是北方女巫亲过的地方！	Oh? What's that shining on my forehead? ...It's where the Witch of the North kissed me!
 ch1_dor_019	托托，这双旧鞋可走不了远路呀。	They surely will never do for a long journey, Toto.
 ch1_dor_020	不知道它们合不合我的脚。穿它走远路正好，因为它永远也磨不坏。	I wonder if they will fit me. They would be just the thing to take a long walk in, for they could not wear out.
@@ -366,10 +369,10 @@ ui_prompt_lock	F  关门，锁好	F  Close and lock the door
 
 ## 5. 待用户决定的问题
 
-1. **坏女巫的脚要不要露出来？** **建议照原著露，但只远远地看，不给特写**；女巫和芒奇金人的口气都很轻松（她还笑了）。另一个办法是一开始就只剩银鞋，但会丢掉“脚不见了”这个转折。
-2. **中文用词**：Sorceress 译“女魔法师”，Wizard 译“魔法师”，City of Emeralds 和 Emerald City 都译“翡翠城”，Boq 译“博克”。原著的 killed 在中文里一律软化成“除掉”（英文照原文），可以吗？
+1. ✅ **已决定（2026-10-26，按建议）**：照原著露，只远远地看，不给特写。~~**坏女巫的脚要不要露出来？**~~ **建议照原著露，但只远远地看，不给特写**；女巫和芒奇金人的口气都很轻松（她还笑了）。另一个办法是一开始就只剩银鞋，但会丢掉“脚不见了”这个转折。
+2. ✅ **已决定（2026-10-26，按建议）**：用词照剧本。~~**中文用词**~~：Sorceress 译“女魔法师”，Wizard 译“魔法师”，City of Emeralds 和 Emerald City 都译“翡翠城”，Boq 译“博克”。原著的 killed 在中文里一律软化成“除掉”（英文照原文），可以吗？
 3. ~~**变彩色那一刻的音乐**~~ **已决定（2026-10-26）**：用户已拿到索尼对《Over the Rainbow》词曲的授权。1-2 推开门变彩色时，完整的主旋律第一次响起，用我们自己的编曲（具体见 `docs/audio/music_plan_v1.md`，PR “音乐方案”）。只用旋律和编曲，不用电影的画面和台词。
-4. **额头的吻印在洗脸盆里发现（1-7）可以吗？** 原著没写她怎么发现的。
+4. ✅ **已决定（2026-10-26）**：用户担心 3D 表现不出水面倒影，改成洗脸时弹出一张 2D 插画页 `ch1_kiss_page`（第 2 节 4b）。~~额头的吻印在洗脸盆里发现（1-7）可以吗？~~
 
 ---
 
