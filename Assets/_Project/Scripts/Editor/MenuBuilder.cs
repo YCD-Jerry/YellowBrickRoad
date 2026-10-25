@@ -150,6 +150,12 @@ namespace YBR.EditorTools
             Set(menu, "m_TitleSettings", settings);
             Set(menu, "m_Language", language);
             Set(menu, "m_LanguageLabel", languageLabel);
+            var languageImage = Place(Rect("Lettering", language.transform), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * 10f).gameObject.AddComponent<RawImage>();
+            languageImage.raycastTarget = false;
+            Set(menu, "m_LanguageImage", languageImage);
+            Set(menu, "m_LanguageEnglishPicture", Lettering("lang", "en"));
+            Set(menu, "m_LanguageChinesePicture", Lettering("lang", "zh"));
+            SetFloat(menu, "m_LanguageHeight", 46f * 1.8f);
         }
 
         // ---------------------------------------------------------------- Map

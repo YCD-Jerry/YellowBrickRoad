@@ -34,6 +34,11 @@ namespace YBR.UI
         [SerializeField] Button m_TitleSettings;
         [SerializeField] Button m_Language;
         [SerializeField] LocalizedTMP m_LanguageLabel;
+        [Tooltip("Codex's lettering for the switch: LT_lang_en (shown in Chinese) and LT_lang_zh (shown in English).")]
+        [SerializeField] RawImage m_LanguageImage;
+        [SerializeField] Texture2D m_LanguageEnglishPicture;
+        [SerializeField] Texture2D m_LanguageChinesePicture;
+        [SerializeField] float m_LanguageHeight = 78f;
 
         [Header("Map")]
         [SerializeField] ChapterNode[] m_Nodes;
@@ -251,6 +256,17 @@ namespace YBR.UI
             // Shows the other language, so it reads as "switch to ...".
             bool english = GameSettings.CurrentLanguage() == "en";
             m_LanguageLabel.Text.text = english ? "中文" : "English";
+            var picture = english ? m_LanguageChinesePicture : m_LanguageEnglishPicture;
+            if (m_LanguageImage != null)
+            {
+                m_LanguageImage.gameObject.SetActive(picture != null);
+                m_LanguageLabel.Text.enabled = picture == null;
+                if (picture != null)
+                {
+                    m_LanguageImage.texture = picture;
+                    m_LanguageImage.rectTransform.sizeDelta = new Vector2(m_LanguageHeight * picture.width / picture.height, m_LanguageHeight);
+                }
+            }
             if (m_LogoZh != null)
                 m_LogoZh.SetActive(!english);
             if (m_LogoEn != null)

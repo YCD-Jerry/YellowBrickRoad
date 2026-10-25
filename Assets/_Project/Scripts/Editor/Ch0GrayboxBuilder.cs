@@ -1199,11 +1199,12 @@ namespace YBR.EditorTools
             Set(hud, "m_CardTitle", cardTitle);
 
             // Skip, top right over every narration page and the title card: click it or press Esc.
-            var skipGroup = Group("SkipGroup", root, Vector2.one, new Vector2(-56f, -44f), new Vector2(190f, 58f), Vector2.one);
+            var skipGroup = Group("SkipGroup", root, Vector2.one, new Vector2(-56f, -44f), new Vector2(260f, 84f), Vector2.one);
             var skipBack = skipGroup.gameObject.AddComponent<Image>();
             skipBack.color = new Color(1f, 1f, 1f, 0.07f);
             skipBack.raycastTarget = false;
-            var skipText = Text("Skip", skipGroup.transform, font, 28f, warmWhite, TextAlignmentOptions.Center);
+            var skipText = Text("Skip", skipGroup.transform, font, 36f, warmWhite, TextAlignmentOptions.Center);
+            MenuUi.AttachLettering(skipText, "ui_skip", 36f, TextAlignmentOptions.Center);      // Codex's lettering (ART-110)
             Set(hud, "m_SkipGroup", skipGroup);
             Set(hud, "m_SkipText", skipText);
             return hud;

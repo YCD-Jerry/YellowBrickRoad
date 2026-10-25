@@ -148,7 +148,7 @@ namespace YBR.EditorTools
             }
             SyncLettering();
             // Codex's menu painting (ART-090) and title lettering (ART-091, ART-097/098): full size, no power-of-two stretch.
-            foreach (var name in new[] { "UI_MenuBackground", "UI_Logo_zh", "UI_Logo_en" })
+            foreach (var name in new[] { "UI_MenuBackground", "UI_Logo_zh", "UI_Logo_en", "UI_SliderKnob" })
             {
                 if (AssetImporter.GetAtPath($"{ArtFolder}/{name}.png") is not TextureImporter importer)
                     continue;
@@ -158,6 +158,19 @@ namespace YBR.EditorTools
                 importer.mipmapEnabled = name != "UI_MenuBackground";      // drawn well below its size
                 importer.wrapMode = TextureWrapMode.Clamp;
                 importer.maxTextureSize = 2048;
+                importer.textureCompression = TextureImporterCompression.CompressedHQ;
+                importer.SaveAndReimport();
+            }
+            // Codex's slider rails (ART-099, ART-101 v3) are sprites: the emerald one is a Filled image.
+            foreach (var name in new[] { "UI_SliderTrack", "UI_SliderFill" })
+            {
+                if (AssetImporter.GetAtPath($"{ArtFolder}/{name}.png") is not TextureImporter importer)
+                    continue;
+                importer.textureType = TextureImporterType.Sprite;
+                importer.alphaIsTransparency = true;
+                importer.npotScale = TextureImporterNPOTScale.None;
+                importer.mipmapEnabled = true;
+                importer.wrapMode = TextureWrapMode.Clamp;
                 importer.textureCompression = TextureImporterCompression.CompressedHQ;
                 importer.SaveAndReimport();
             }
@@ -201,7 +214,7 @@ namespace YBR.EditorTools
             AssetDatabase.LoadAssetAtPath<Texture2D>($"{LetteringFolder}/LT_{key}_{language}.png");
 
         /// <summary>Puts Codex's lettering on a label when there is any for its key; the text stays as the fallback.</summary>
-        static void AttachLettering(LocalizedTMP label, string key, float fontSize, TextAlignmentOptions alignment)
+        public static void AttachLettering(LocalizedTMP label, string key, float fontSize, TextAlignmentOptions alignment)
         {
             var chinese = Lettering(key, "zh");
             var english = Lettering(key, "en");
@@ -354,6 +367,12 @@ namespace YBR.EditorTools
             navigation.mode = Navigation.Mode.None;
             slider.navigation = navigation;
 
+            var trackSprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{ArtFolder}/UI_SliderTrack.png");
+            var fillSprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{ArtFolder}/UI_SliderFill.png");
+            var knob = AssetDatabase.LoadAssetAtPath<Texture2D>($"{ArtFolder}/UI_SliderKnob.png");
+            if (trackSprite != null && fillSprite != null && knob != null)
+                return JewelSlider(slider, rect, width, trackSprite, fillSprite, knob);
+
             var circle = AssetDatabase.LoadAssetAtPath<Sprite>($"{ArtFolder}/UI_Circle.png");
             var track = Place(Rect("Track", rect), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(width, 6f));
             var trackImage = track.gameObject.AddComponent<Image>();
@@ -377,6 +396,52 @@ namespace YBR.EditorTools
             ring.rectTransform.sizeDelta = new Vector2(6f, 6f);
 
             slider.fillRect = fill;
+            slider.handleRect = handle;
+            slider.targetGraphic = handleImage;
+            slider.direction = UnityEngine.UI.Slider.Direction.LeftToRight;
+            return slider;
+        }
+
+        /// <summary>
+        /// Codex's jewelled slider: the dark gold-rimmed trough (ART-101 v3) underneath, the emerald rail
+        /// (ART-099) revealed from the left up to the value, and the silver knob (ART-100) on top, its
+        /// centre travelling between the centres of the two round end caps.
+        /// </summary>
+        static Slider JewelSlider(Slider slider, RectTransform rect, float width, Sprite trackSprite, Sprite fillSprite, Texture2D knob)
+        {
+            float railHeight = width * trackSprite.rect.height / trackSprite.rect.width;
+            const float knobSize = 50f;
+            rect.sizeDelta = new Vector2(width, knobSize + 6f);
+            float cap = railHeight / 2f;
+
+            var track = Place(Rect("Track", rect), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(width, railHeight));
+            var trackImage = track.gameObject.AddComponent<Image>();
+            trackImage.sprite = trackSprite;
+            trackImage.raycastTarget = false;
+
+            var fill = Place(Rect("Fill", rect), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(width, railHeight));
+            var fillImage = fill.gameObject.AddComponent<Image>();
+            fillImage.sprite = fillSprite;
+            fillImage.type = Image.Type.Filled;
+            fillImage.fillMethod = Image.FillMethod.Horizontal;
+            fillImage.fillOrigin = (int)Image.OriginHorizontal.Left;
+            fillImage.raycastTarget = false;
+            fill.gameObject.AddComponent<SliderFill>().Configure(slider, cap / width, 1f - cap / width);
+
+            var handleArea = Stretch(Rect("Handle Area", rect), Vector2.zero, Vector2.one);
+            handleArea.offsetMin = new Vector2(cap, 0f);
+            handleArea.offsetMax = new Vector2(-cap, 0f);
+            var handle = Rect("Handle", handleArea);
+            // The slider stretches the handle to the area's height; this keeps it a knobSize circle.
+            handle.sizeDelta = new Vector2(knobSize, knobSize - rect.sizeDelta.y);
+            var handleImage = handle.gameObject.AddComponent<RawImage>();
+            handleImage.texture = knob;
+
+            // Clicks anywhere along the slider move it, not only on the knob.
+            var hit = rect.gameObject.AddComponent<Image>();
+            hit.color = new Color(1f, 1f, 1f, 0f);
+
+            slider.fillRect = null;
             slider.handleRect = handle;
             slider.targetGraphic = handleImage;
             slider.direction = UnityEngine.UI.Slider.Direction.LeftToRight;
