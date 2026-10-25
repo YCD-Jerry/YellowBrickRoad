@@ -930,6 +930,7 @@ namespace YBR.EditorTools
             source.maxDistance = 45f;
             barker = root.AddComponent<Barker>();
             Set(barker, "m_Body", bodyRoot);
+            SetArray(barker, "m_Barks", AudioArt.Clips().Where(c => c.name.StartsWith("SFX-07")).ToArray());
 
             underBed = root.AddComponent<Interactable>();
             underBed.Configure(Loc.Get(Loc.UI, "ui_prompt_reach"), InteractionKind.Hold, 1.9f, highlight);

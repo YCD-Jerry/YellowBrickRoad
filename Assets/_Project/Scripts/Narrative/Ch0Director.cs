@@ -165,7 +165,8 @@ namespace YBR.Narrative
                 if (shuffle <= 0f)
                 {
                     shuffle = Random.Range(3.5f, 6f);
-                    AudioDirector.PlayAt("SFX-09", m_UnderBedSpot.position, 0.8f);
+                    // Mostly paws and quilt shuffling, now and then a worried little whimper.
+                    AudioDirector.PlayAt(Random.value < 0.35f ? "SFX-08" : "SFX-09", m_UnderBedSpot.position, 0.8f);
                 }
                 if (!hinted && searchTime > 45f)
                 {
