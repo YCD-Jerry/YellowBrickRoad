@@ -1,0 +1,60 @@
+{
+  "kenney_impact": {
+    "page": "https://kenney.nl/assets/impact-sounds",
+    "files": [
+      "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip"
+    ]
+  },
+  "kenney_interface": {
+    "page": "https://kenney.nl/assets/interface-sounds",
+    "files": [
+      "https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip"
+    ]
+  },
+  "kenney_rpg": {
+    "page": "https://kenney.nl/assets/rpg-audio",
+    "files": [
+      "https://kenney.nl/media/pages/assets/rpg-audio/8e99002d76-1677590336/kenney_rpg-audio.zip"
+    ]
+  },
+  "simple_trifle": {
+    "page": "https://opengameart.org/content/a-simple-trifle",
+    "files": [
+      "https://opengameart.org/sites/default/files/ASimpleTrifle_0.ogg",
+      "https://opengameart.org/sites/default/files/ASimpleTrifle.mid"
+    ]
+  },
+  "mystical_piano": {
+    "page": "https://opengameart.org/content/mystical-piano",
+    "files": [
+      "https://opengameart.org/sites/default/files/Mystical%20Piano.Wav",
+      "https://opengameart.org/sites/default/files/Mystical%20Piano_0.mp3"
+    ]
+  },
+  "random_foley": {
+    "page": "https://opengameart.org/content/random-sounds-samples",
+    "files": [
+      "https://opengameart.org/sites/default/files/cricket%20ambienc276.ogg",
+      "https://opengameart.org/sites/default/files/full%20steps%20stereo.ogg",
+      "https://opengameart.org/sites/default/files/moving%20leaves%20stereo.ogg",
+      "https://opengameart.org/sites/default/files/dog%20barking.ogg",
+      "https://opengameart.org/sites/default/files/foot%20left%20stereo.ogg"
+    ]
+  },
+  "rpg80": {
+    "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+    "files": [
+      "https://opengameart.org/sites/default/files/80-CC0-RPG-SFX_0.zip"
+    ]
+  },
+  "wind": {
+    "page": "https://opengameart.org/content/wind1",
+    "files": [
+      "https://opengameart.org/sites/default/files/wind1.wav",
+      "https://opengameart.org/sites/default/files/wind2.wav",
+      "https://opengameart.org/sites/default/files/wind3.wav",
+      "https://opengameart.org/sites/default/files/wind4.wav",
+      "https://opengameart.org/sites/default/files/wind5.wav"
+    ]
+  }
+}

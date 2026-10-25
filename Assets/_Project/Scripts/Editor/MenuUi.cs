@@ -31,6 +31,96 @@ namespace YBR.EditorTools
 
         public static Color TextColor(Look look) => look == Look.Light ? WarmWhite : Ink;
 
+        // ---- Emerald lettering ----
+        // Headings, buttons and setting names echo Codex's emerald title (ART-091): the ZCOOL XiaoWei
+        // display face (OFL) in a jade-to-forest-green gradient with a thin gold rim and a soft shadow.
+
+        const string k_TitleFontSource = "Assets/_Project/Localization/Fonts/ZCOOLXiaoWei-Regular.ttf";
+        const string k_TitleFontPath = "Assets/_Project/Localization/Fonts/ZCOOLXiaoWei SDF.asset";
+        const string k_EmeraldMaterialPath = "Assets/_Project/Localization/Fonts/ZCOOLXiaoWei SDF Emerald.mat";
+
+        static TMP_FontAsset s_TitleFont;
+        static Material s_Emerald;
+
+        /// <summary>The display font, created on first use; characters it lacks fall back to Noto Sans SC.</summary>
+        public static TMP_FontAsset TitleFont
+        {
+            get
+            {
+                if (s_TitleFont != null)
+                    return s_TitleFont;
+                s_TitleFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(k_TitleFontPath);
+                if (s_TitleFont != null)
+                    return s_TitleFont;
+                var source = AssetDatabase.LoadAssetAtPath<UnityEngine.Font>(k_TitleFontSource);
+                if (source == null)
+                    return Font;
+                var asset = TMP_FontAsset.CreateFontAsset(source, 90, 9, UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA, 2048, 2048, AtlasPopulationMode.Dynamic, true);
+                asset.name = "ZCOOLXiaoWei SDF";
+                asset.fallbackFontAssetTable = new System.Collections.Generic.List<TMP_FontAsset> { Font };
+                AssetDatabase.CreateAsset(asset, k_TitleFontPath);
+                asset.atlasTextures[0].name = "ZCOOLXiaoWei SDF Atlas";
+                AssetDatabase.AddObjectToAsset(asset.atlasTextures[0], asset);
+                asset.material.name = "ZCOOLXiaoWei SDF Material";
+                AssetDatabase.AddObjectToAsset(asset.material, asset);
+                AssetDatabase.SaveAssets();
+                return s_TitleFont = asset;
+            }
+        }
+
+        /// <summary>The gold-rimmed material preset for the display font.</summary>
+        public static Material EmeraldMaterial
+        {
+            get
+            {
+                if (s_Emerald != null)
+                    return s_Emerald;
+                ShaderUtilities.GetShaderPropertyIDs();
+                var material = AssetDatabase.LoadAssetAtPath<Material>(k_EmeraldMaterialPath);
+                if (material == null)
+                {
+                    material = new Material(TitleFont.material) { name = "ZCOOLXiaoWei SDF Emerald" };
+                    AssetDatabase.CreateAsset(material, k_EmeraldMaterialPath);
+                }
+                material.SetTexture(ShaderUtilities.ID_MainTex, TitleFont.material.GetTexture(ShaderUtilities.ID_MainTex));
+                material.EnableKeyword(ShaderUtilities.Keyword_Outline);
+                material.SetColor(ShaderUtilities.ID_OutlineColor, new Color(0.93f, 0.76f, 0.4f));
+                material.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.14f);
+                material.SetFloat(ShaderUtilities.ID_FaceDilate, 0.08f);
+                material.EnableKeyword(ShaderUtilities.Keyword_Underlay);
+                material.SetColor(ShaderUtilities.ID_UnderlayColor, new Color(0.04f, 0.03f, 0.02f, 0.65f));
+                material.SetFloat(ShaderUtilities.ID_UnderlayOffsetY, -0.45f);
+                material.SetFloat(ShaderUtilities.ID_UnderlaySoftness, 0.55f);
+                material.SetFloat(ShaderUtilities.ID_UnderlayDilate, 0.25f);
+                EditorUtility.SetDirty(material);
+                return s_Emerald = material;
+            }
+        }
+
+        /// <summary>Restyles a label as emerald lettering.</summary>
+        public static LocalizedTMP Emerald(LocalizedTMP label, float spacing = 4f)
+        {
+            var text = label.Text;
+            text.font = TitleFont;
+            text.fontSharedMaterial = EmeraldMaterial;
+            text.color = Color.white;
+            text.enableVertexGradient = true;
+            text.colorGradient = new VertexGradient(
+                new Color(0.66f, 0.96f, 0.74f), new Color(0.66f, 0.96f, 0.74f),
+                new Color(0.12f, 0.56f, 0.33f), new Color(0.12f, 0.56f, 0.33f));
+            text.characterSpacing = spacing;
+            return label;
+        }
+
+        /// <summary>Restyles a button's label as emerald lettering.</summary>
+        public static Button Emerald(Button button)
+        {
+            var label = button.GetComponentInChildren<LocalizedTMP>(true);
+            if (label != null)
+                Emerald(label);
+            return button;
+        }
+
         /// <summary>Import settings for the menu's own textures: the circle is a sprite (for masks), the rest smooth RawImages.</summary>
         public static void ConfigureTextures()
         {
@@ -43,6 +133,20 @@ namespace YBR.EditorTools
                 importer.mipmapEnabled = name == "UI_NodeMist";
                 importer.wrapMode = TextureWrapMode.Clamp;
                 importer.textureCompression = TextureImporterCompression.Uncompressed;
+                importer.SaveAndReimport();
+            }
+            // Codex's menu painting (ART-090) and title lettering (ART-091): full size, no power-of-two stretch.
+            foreach (var name in new[] { "UI_MenuBackground", "UI_Logo_zh" })
+            {
+                if (AssetImporter.GetAtPath($"{ArtFolder}/{name}.png") is not TextureImporter importer)
+                    continue;
+                importer.textureType = TextureImporterType.Default;
+                importer.alphaIsTransparency = name == "UI_Logo_zh";
+                importer.npotScale = TextureImporterNPOTScale.None;
+                importer.mipmapEnabled = name == "UI_Logo_zh";      // drawn well below its size
+                importer.wrapMode = TextureWrapMode.Clamp;
+                importer.maxTextureSize = 2048;
+                importer.textureCompression = TextureImporterCompression.CompressedHQ;
                 importer.SaveAndReimport();
             }
             UiArt.ConfigureTextures();
@@ -223,7 +327,7 @@ namespace YBR.EditorTools
             var card = Place(Rect("SettingsCard", parent), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1180f, 900f));
             SoftBackdrop(card);
             var title = Place(Rect("Title", card), new Vector2(0.5f, 1f), new Vector2(0f, -110f), new Vector2(800f, 90f));
-            Label("Text", title, 56f, WarmWhite, TextAlignmentOptions.Center, "set_title");
+            Emerald(Label("Text", title, 64f, WarmWhite, TextAlignmentOptions.Center, "set_title"), 12f);
             var ornament = Place(Rect("Ornament", card), new Vector2(0.5f, 1f), new Vector2(0f, -170f), new Vector2(560f, 72f));
             Picture("Line", ornament, "UI_Ornament", new Color(0.88f, 0.72f, 0.45f, 0.9f));
 
@@ -241,7 +345,7 @@ namespace YBR.EditorTools
             {
                 Row(card, key, y);
                 var button = Button("Choice", card, new Vector2(0.5f, 1f), new Vector2(210f, -y), new Vector2(300f, 58f), null, Look.Light);
-                var value = Label("Value", button.transform, 32f, WarmWhite, TextAlignmentOptions.Center);
+                var value = Emerald(Label("Value", button.transform, 34f, WarmWhite, TextAlignmentOptions.Center));
                 y += step;
                 return (button, value);
             }
@@ -259,7 +363,7 @@ namespace YBR.EditorTools
             Set(panel, "m_InvertValue", invert.Item2);
             Set(panel, "m_Quality", quality.Item1);
             Set(panel, "m_QualityValue", quality.Item2);
-            Set(panel, "m_Back", Button("Back", card, new Vector2(0.5f, 0f), new Vector2(0f, 95f), new Vector2(300f, 66f), "menu_back", Look.Light));
+            Set(panel, "m_Back", Emerald(Button("Back", card, new Vector2(0.5f, 0f), new Vector2(0f, 95f), new Vector2(300f, 66f), "menu_back", Look.Light, 38f)));
             return panel;
         }
 
@@ -277,7 +381,7 @@ namespace YBR.EditorTools
         static void Row(Transform card, string key, float y)
         {
             var rect = Place(Rect("Row " + key, card), new Vector2(0.5f, 1f), new Vector2(-280f, -y), new Vector2(420f, 60f));
-            Label("Label", rect, 32f, WarmWhite, TextAlignmentOptions.Right, key);
+            Emerald(Label("Label", rect, 36f, WarmWhite, TextAlignmentOptions.Right, key));
         }
 
         // ---- Serialized fields ----

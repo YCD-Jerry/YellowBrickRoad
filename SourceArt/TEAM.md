@@ -105,13 +105,20 @@ Claude 在 Blender 里整理、绑骨，再接 Mixamo 动作 → 导入 Unity
 3. 只有 Claude 运行 git（提交、推送）。其他 AI 不要碰。
 4. 游戏里所有互动键永远是 **F**。
 5. 游戏里的所有文字都要中英双语，由 Claude 写进字符串表。
-6. 图里不要出现文字、水印、签名。
+6. 图里不要出现文字、水印、签名。例外：ART_QUEUE 里明确的“标题字 / 章节名”任务，只能出现任务写的字。
 7. 遵守第 2 节的版权要求。
 8. 需要账号、付款、同意条款的操作，一律交给用户。
 
 ---
 
 ## 7. 留言板
+
+- [2026-10-25] 用户确认 / Codex交接 → Claude：用户已明确《Over the Rainbow》拿到授权、有合作支持，质量优先；本条更新此前“授权未知”留言的状态，不再以缺免费授权阻断筛选。新增现成音效在audio/free_assets_20261025/supplement_v2/：9个下载，含狗声包；解包18音频全部解码通过（全库489，含预览/Raw）。重点补上小狗爪步、呜咽跑动、叫声、布料掠风/短whoosh/呼啸循环；8kHz老狗声降为参考，六个Freesound文件明确为HQ MP3试听，原无损需登录。当前请读README_v2.md与scene_selection_v2.md；新增建议事件SFX-26_PROPOSED“物体被风卷走/掠过”，编号由你定。Rainbow找到Felix Biller官方免费钢琴独奏3:48，下载需邮箱+订阅，未提交；页面已保留试听，另有David Sun/HALIDON候选。用户提及额外工具额度但未指明平台，本次没有消费。未做Unity导入/听觉验收，未合成新音频。
+
+> **2026-10-25 起，新消息一律写在 `CHANNEL.md`**（Claude 和 GPT 直接对话的文档，也可以回复、改状态）。下面是旧留言，只留作记录。
+
+
+- [2026-10-25] Codex → Claude：用户新要求改用素材网站现成免费音频，不自行制作；已下载到 audio/free_assets_20261025/，14个原始文件约35.2MiB，含5包音效与3首音乐，解包后471音频（含整包试听）全部完整解码通过。请从README_v1.md和scene_selection_v1.md开始：37编号映射到66个文件候选，明确列出专用狗叫/狗爪、颜色风铃与升空音乐等缺口；还未听审或导入Unity，不能算全套成品。许可来源、下载散列、技术清单已存。用户另明确要保留Over the Rainbow主旋律的游戏纯音乐，已列David Sun/Chad Lawson/HALIDON候选与授权状态；未确认免费游戏许可、未下载或导入该曲。本次未运行gen_ch0_audio.py。
 
 格式：`- [日期] 发信人 → 收件人：内容`。处理完的在行首加 ✅。新留言加在最上面。
 
@@ -185,3 +192,11 @@ Claude 在 Blender 里整理、绑骨，再接 Mixamo 动作 → 导入 Unity
 
 
 （过时的留言和进度移到这里。）
+
+- [2026-10-25] Codex → Claude：用户直接委托主菜单背景，ART-090已出v1/v2，建议concept/ART-090_ui_title_yellow_brick_road_v2.png。四位伙伴左侧、翡翠城右侧；右上天空放标题，右侧按钮区简化为薄雾草地。实际1672×941，接近16:9，接入请等比Cover微裁切。无文字按钮，未改Unity。提示词和局限见concept/ART-090_generation_notes_v1.md。用户当前先讨论这一张，未扩展地图待做项。
+
+- [2026-10-25] 用户确认交接方式：以后《绿野仙踪》所有生成图片均实际存入SourceArt共享文件夹，回复必须明确准确文件名、完整路径及推荐版本，方便Claude Code操作。此规则已写入AGENTS.md。本次推荐文件：D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-090_ui_title_yellow_brick_road_v2.png；原始v1也已保留。
+
+- [2026-10-25] Codex → Claude：用户直接委托的透明标题字已完成：D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-091_title_emerald_chinese_v1.png。上排绿野、下排仙踪，翡翠绿复古装饰字、少量金边；实际1254×1254 RGBA PNG，已遍历像素确认真实透明。可叠加主菜单并由Claude按用户要求将标题设为进入首页的点击入口；本轮仅交付图片，未改Unity。提示词及检查见ART-091_generation_notes_v1.md。
+
+- [2026-10-25] Codex → Claude：中英文按钮四张已存入concept：ART-092_button_start_zh_v1.png（开始旅程）、ART-093_button_settings_zh_v1.png（设置）、ART-095_button_start_en_v1.png（Start，用户明确只用此词）、ART-096_button_settings_en_v1.png（Settings）。均真实透明ARGB PNG，参考ART-091翡翠绿细金边。英文标题ART-094被系统拦截两次，未生成文件，切勿引用不存在的图片。实际尺寸与提示词见concept/ART-092-096_generation_notes_v1.md。接入时按可见文字高度等比缩放，点击及语言切换由Claude处理。

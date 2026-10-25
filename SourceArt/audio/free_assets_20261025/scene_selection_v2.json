@@ -1,0 +1,423 @@
+[
+  {
+    "id": "MUS-01",
+    "title": "开场",
+    "status": "待听审候选",
+    "files": [
+      "music/mystical_piano/Mystical Piano.Wav"
+    ],
+    "note": "原曲保留；作者建议0–95秒循环，接缝仍待听审。"
+  },
+  {
+    "id": "MUS-02",
+    "title": "与托托玩耍",
+    "status": "待听审候选",
+    "files": [
+      "music/simple_trifle/ASimpleTrifle_0.ogg"
+    ],
+    "note": "作者标为儿童主题钢琴；循环未确认。"
+  },
+  {
+    "id": "MUS-03",
+    "title": "起风",
+    "status": "待听审候选",
+    "files": [
+      "music/dark_forest/GameMusic_ForestTheme_24_0.mp3"
+    ],
+    "note": "作者标为阴郁森林氛围，可能过暗，待听审，不直接定稿。"
+  },
+  {
+    "id": "MUS-04",
+    "title": "升空惊奇",
+    "status": "缺专用曲",
+    "files": [],
+    "note": "尚无满足12–18秒转折的独立现成片段；请先试听已有音乐能否由游戏交叉淡入，不能当作已交付专用cue。"
+  },
+  {
+    "id": "MUS-05",
+    "title": "空中屋内",
+    "status": "待听审候选",
+    "files": [
+      "music/mystical_piano/Mystical Piano.Wav"
+    ],
+    "note": "与开场暂共用候选；需要确认是否太有旋律。"
+  },
+  {
+    "id": "MUS-06",
+    "title": "入睡结尾",
+    "status": "待听审候选",
+    "files": [
+      "music/mystical_piano/Mystical Piano.Wav"
+    ],
+    "note": "与开场共用候选，游戏淡出；未制作新变奏。"
+  },
+  {
+    "id": "AMB-01",
+    "title": "草原微风",
+    "status": "新增现成录音候选，待听审",
+    "files": [
+      "supplement_v2/wind/prairie_breeze_hq_preview.mp3",
+      "sfx/wind/wind1.wav"
+    ],
+    "note": "新增75.86秒草/稀疏植物间风声，官方48kHz HQ MP3；包含aspen/corn标签，需排除明显树叶或作物质感，不能直接假定是堪萨斯草原。"
+  },
+  {
+    "id": "AMB-02",
+    "title": "起风",
+    "status": "待听审候选",
+    "files": [
+      "sfx/wind/wind3.wav"
+    ],
+    "note": "可渐入；与wind1的强弱关系尚待听审。"
+  },
+  {
+    "id": "AMB-03",
+    "title": "龙卷风",
+    "status": "新增现成录音候选，待听审",
+    "files": [
+      "supplement_v2/wind/wind_woosh_loop.ogg",
+      "sfx/wind/wind3.wav"
+    ],
+    "note": "新增5.96秒呼啸循环源，原作者由地牢环境风剪辑/EQ而来；可能偏风哨，不是现成真实龙卷风。"
+  },
+  {
+    "id": "AMB-04",
+    "title": "室内风暴",
+    "status": "需游戏混音",
+    "files": [
+      "sfx/wind/wind1.wav",
+      "sfx/wind/wind3.wav"
+    ],
+    "note": "无独立室内录音；由Claude在游戏中低通/衰减，不能把两条当作现成完成的室内混音。"
+  },
+  {
+    "id": "SFX-01",
+    "title": "草地脚步",
+    "status": "待听审候选",
+    "files": [
+      "unpacked/kenney_impact/Audio/footstep_grass_000.ogg",
+      "unpacked/kenney_impact/Audio/footstep_grass_001.ogg",
+      "unpacked/kenney_impact/Audio/footstep_grass_002.ogg",
+      "unpacked/kenney_impact/Audio/footstep_grass_003.ogg",
+      "unpacked/kenney_impact/Audio/footstep_grass_004.ogg"
+    ],
+    "note": "5个变体，原需求6个；自然度待听审。"
+  },
+  {
+    "id": "SFX-02",
+    "title": "木地板脚步",
+    "status": "待听审候选",
+    "files": [
+      "unpacked/kenney_impact/Audio/footstep_wood_000.ogg",
+      "unpacked/kenney_impact/Audio/footstep_wood_001.ogg",
+      "unpacked/kenney_impact/Audio/footstep_wood_002.ogg",
+      "unpacked/kenney_impact/Audio/footstep_wood_003.ogg",
+      "unpacked/kenney_impact/Audio/footstep_wood_004.ogg"
+    ],
+    "note": "5个变体，原需求6个。"
+  },
+  {
+    "id": "SFX-03",
+    "title": "捡树枝",
+    "status": "近似候选",
+    "files": [
+      "unpacked/rpg80/item_wood_01.ogg",
+      "unpacked/rpg80/item_wood_02.ogg",
+      "unpacked/rpg80/item_wood_03.ogg"
+    ],
+    "note": "物品木头声近似，非专门拾取树枝。"
+  },
+  {
+    "id": "SFX-04",
+    "title": "扔树枝",
+    "status": "新增现成录音候选，待听审",
+    "files": [
+      "supplement_v2/wind/cloth_whooshes_hq_preview.mp3",
+      "unpacked/kenney_rpg/Audio/cloth1.ogg",
+      "unpacked/kenney_rpg/Audio/cloth2.ogg",
+      "unpacked/kenney_rpg/Audio/cloth3.ogg",
+      "unpacked/kenney_rpg/Audio/cloth4.ogg"
+    ],
+    "note": "新增夹克6次轻掠风录音，可筛袖子随投掷运动的片段；不是成品树枝飞行音效。"
+  },
+  {
+    "id": "SFX-05",
+    "title": "树枝落地",
+    "status": "近似候选",
+    "files": [
+      "unpacked/kenney_impact/Audio/impactWood_light_000.ogg",
+      "unpacked/kenney_impact/Audio/impactWood_light_001.ogg",
+      "unpacked/kenney_impact/Audio/impactWood_light_002.ogg"
+    ],
+    "note": "木头轻碰近似，试听排除过重材质。"
+  },
+  {
+    "id": "SFX-06",
+    "title": "托托奔跑",
+    "status": "新增现成录音候选，待听审",
+    "files": [
+      "supplement_v2/dogs/dog_paws_hq_preview.mp3",
+      "sfx/random_foley/full steps stereo.ogg"
+    ],
+    "note": "新增真正以狗爪步点为用途的16.75秒录音，HQ MP3；按实际脚步时间选片段，避免用人脚步冒充。"
+  },
+  {
+    "id": "SFX-07",
+    "title": "开心狗叫",
+    "status": "新增现成录音候选，待听审",
+    "files": [
+      "supplement_v2/dogs/dog_barking_mono.wav",
+      "supplement_v2/dogs/small_dog_barks_hq_preview.mp3",
+      "sfx/random_foley/dog barking.ogg"
+    ],
+    "note": "新增单声道狗叫原WAV与小狗室内叫声HQ MP3；后者标题含yelp，听审时排除痛叫，不能仅凭文件名标为开心。"
+  },
+  {
+    "id": "SFX-08",
+    "title": "担心狗叫",
+    "status": "新增现成录音候选，待听审",
+    "files": [
+      "supplement_v2/dogs/small_dog_whimper_run_hq_preview.mp3"
+    ],
+    "note": "新增7.83秒小狗呜咽后跑动录音，适合床下/担心情绪初筛；不等于已验收的害怕叫声。"
+  },
+  {
+    "id": "SFX-09",
+    "title": "床下窸窣",
+    "status": "新增现成录音候选，待听审",
+    "files": [
+      "supplement_v2/dogs/small_dog_whimper_run_hq_preview.mp3",
+      "unpacked/kenney_rpg/Audio/cloth1.ogg",
+      "unpacked/kenney_rpg/Audio/cloth2.ogg",
+      "unpacked/kenney_rpg/Audio/cloth3.ogg",
+      "unpacked/kenney_rpg/Audio/cloth4.ogg"
+    ],
+    "note": "新增小狗呜咽+跑动录音可核对动作，需避开多余叫声，仅按场景选用。"
+  },
+  {
+    "id": "SFX-10",
+    "title": "抱出托托",
+    "status": "近似候选",
+    "files": [
+      "unpacked/kenney_rpg/Audio/cloth1.ogg",
+      "unpacked/kenney_rpg/Audio/cloth2.ogg",
+      "unpacked/kenney_rpg/Audio/cloth3.ogg",
+      "unpacked/kenney_rpg/Audio/cloth4.ogg"
+    ],
+    "note": "布料动作候选；没有新做拟音。"
+  },
+  {
+    "id": "SFX-11",
+    "title": "小屋门开关",
+    "status": "待听审候选",
+    "files": [
+      "unpacked/kenney_rpg/Audio/doorOpen_1.ogg",
+      "unpacked/kenney_rpg/Audio/doorOpen_2.ogg",
+      "unpacked/kenney_rpg/Audio/doorClose_1.ogg",
+      "unpacked/kenney_rpg/Audio/doorClose_2.ogg",
+      "unpacked/kenney_rpg/Audio/doorClose_3.ogg",
+      "unpacked/kenney_rpg/Audio/doorClose_4.ogg"
+    ],
+    "note": "开关动作分开，先选轻的，避免摔门。"
+  },
+  {
+    "id": "SFX-12",
+    "title": "铁环",
+    "status": "近似候选",
+    "files": [
+      "unpacked/kenney_rpg/Audio/metalClick.ogg",
+      "unpacked/kenney_rpg/Audio/metalLatch.ogg"
+    ],
+    "note": "金属扣近似，不是专用铁环。"
+  },
+  {
+    "id": "SFX-13",
+    "title": "开活板门",
+    "status": "近似候选",
+    "files": [
+      "unpacked/kenney_rpg/Audio/creak1.ogg",
+      "unpacked/kenney_rpg/Audio/creak2.ogg",
+      "unpacked/kenney_rpg/Audio/creak3.ogg",
+      "unpacked/kenney_rpg/Audio/doorOpen_1.ogg",
+      "unpacked/kenney_rpg/Audio/doorOpen_2.ogg"
+    ],
+    "note": "木门/木结构近似，试听确定同一材质。"
+  },
+  {
+    "id": "SFX-14",
+    "title": "关活板门",
+    "status": "待听审候选",
+    "files": [
+      "unpacked/wood_metal/wood_close_01.ogg",
+      "unpacked/wood_metal/wood_close_02.ogg"
+    ],
+    "note": "原包木关闭声候选，需确认无尖锐重摔。"
+  },
+  {
+    "id": "SFX-15",
+    "title": "屋子晃动",
+    "status": "近似候选",
+    "files": [
+      "unpacked/wood_metal/wood_cracking_01.ogg",
+      "unpacked/wood_metal/wood_cracking_02.ogg",
+      "unpacked/wood_metal/wood_cracking_03.ogg",
+      "unpacked/wood_metal/wood_cracking_04.ogg"
+    ],
+    "note": "木头裂响可能太强；只作听审，不代表房屋破坏。"
+  },
+  {
+    "id": "SFX-16",
+    "title": "房屋离地",
+    "status": "近似候选",
+    "files": [
+      "unpacked/kenney_rpg/Audio/creak1.ogg",
+      "unpacked/kenney_rpg/Audio/creak2.ogg",
+      "unpacked/kenney_rpg/Audio/creak3.ogg"
+    ],
+    "note": "现成短木响，没有完整2–4秒升空音效。"
+  },
+  {
+    "id": "SFX-17",
+    "title": "空中轻响",
+    "status": "待听审候选",
+    "files": [
+      "unpacked/kenney_rpg/Audio/creak1.ogg",
+      "unpacked/kenney_rpg/Audio/creak2.ogg",
+      "unpacked/kenney_rpg/Audio/creak3.ogg",
+      "unpacked/wood_metal/wood_squeak_01.ogg",
+      "unpacked/wood_metal/wood_squeak_02.ogg"
+    ],
+    "note": "稀疏随机触发，待排除恐怖感。"
+  },
+  {
+    "id": "SFX-18",
+    "title": "椅子移动",
+    "status": "近似候选",
+    "files": [
+      "unpacked/wood_metal/wood_squeak_01.ogg",
+      "unpacked/wood_metal/wood_squeak_02.ogg"
+    ],
+    "note": "木结构吱声近似，缺椅脚擦地。"
+  },
+  {
+    "id": "SFX-19",
+    "title": "木桶轻摆",
+    "status": "近似候选",
+    "files": [
+      "unpacked/kenney_impact/Audio/impactWood_light_000.ogg",
+      "unpacked/kenney_impact/Audio/impactWood_light_001.ogg"
+    ],
+    "note": "木碰撞近似，缺绳把摩擦。"
+  },
+  {
+    "id": "SFX-20",
+    "title": "托托滑动",
+    "status": "缺打滑专用音，已有近似候选",
+    "files": [
+      "supplement_v2/dogs/dog_paws_hq_preview.mp3",
+      "supplement_v2/dogs/small_dog_whimper_run_hq_preview.mp3"
+    ],
+    "note": "已补狗爪与跑动，但仍无明确木地板打滑专用录音；不能标记完全补齐。"
+  },
+  {
+    "id": "SFX-21",
+    "title": "接住托托",
+    "status": "近似候选",
+    "files": [
+      "unpacked/kenney_rpg/Audio/cloth1.ogg",
+      "unpacked/kenney_rpg/Audio/cloth2.ogg",
+      "unpacked/kenney_rpg/Audio/cloth3.ogg",
+      "unpacked/kenney_rpg/Audio/cloth4.ogg"
+    ],
+    "note": "衣料近似，避免附加重撞击。"
+  },
+  {
+    "id": "SFX-22",
+    "title": "床垫压下",
+    "status": "近似候选",
+    "files": [
+      "unpacked/kenney_rpg/Audio/cloth1.ogg",
+      "unpacked/kenney_rpg/Audio/cloth2.ogg",
+      "unpacked/kenney_rpg/Audio/cloth3.ogg",
+      "unpacked/kenney_rpg/Audio/cloth4.ogg",
+      "unpacked/kenney_rpg/Audio/creak1.ogg",
+      "unpacked/kenney_rpg/Audio/creak2.ogg",
+      "unpacked/kenney_rpg/Audio/creak3.ogg"
+    ],
+    "note": "仅有布料和木响候选；如使用，由Claude游戏里控制各自事件。"
+  },
+  {
+    "id": "SFX-23",
+    "title": "被子摩擦",
+    "status": "待听审候选",
+    "files": [
+      "unpacked/kenney_rpg/Audio/cloth1.ogg",
+      "unpacked/kenney_rpg/Audio/cloth2.ogg",
+      "unpacked/kenney_rpg/Audio/cloth3.ogg",
+      "unpacked/kenney_rpg/Audio/cloth4.ogg"
+    ],
+    "note": "试听棉布质感，排除皮革等不符音色。"
+  },
+  {
+    "id": "SFX-24",
+    "title": "落地闷响",
+    "status": "近似候选",
+    "files": [
+      "unpacked/kenney_impact/Audio/impactSoft_heavy_000.ogg",
+      "unpacked/kenney_impact/Audio/impactSoft_heavy_001.ogg",
+      "unpacked/kenney_impact/Audio/impactSoft_heavy_002.ogg",
+      "unpacked/kenney_impact/Audio/impactSoft_heavy_003.ogg",
+      "unpacked/kenney_impact/Audio/impactSoft_heavy_004.ogg",
+      "unpacked/kenney_impact/Audio/impactWood_heavy_000.ogg",
+      "unpacked/kenney_impact/Audio/impactWood_heavy_001.ogg",
+      "unpacked/kenney_impact/Audio/impactWood_heavy_002.ogg",
+      "unpacked/kenney_impact/Audio/impactWood_heavy_003.ogg",
+      "unpacked/kenney_impact/Audio/impactWood_heavy_004.ogg"
+    ],
+    "note": "只是撞击层候选，未做房屋落地成品；不可直接满音量触发。"
+  },
+  {
+    "id": "SFX-25",
+    "title": "颜色绽放",
+    "status": "缺专用素材",
+    "files": [],
+    "note": "尚缺柔和三音风铃，不拿法术/硬金属铃直接当成品。"
+  },
+  {
+    "id": "UI-01",
+    "title": "翻页",
+    "status": "待听审候选",
+    "files": [
+      "unpacked/kenney_rpg/Audio/bookFlip1.ogg",
+      "unpacked/kenney_rpg/Audio/bookFlip2.ogg",
+      "unpacked/kenney_rpg/Audio/bookFlip3.ogg",
+      "unpacked/rpg80/book_01.ogg",
+      "unpacked/rpg80/book_02.ogg",
+      "unpacked/rpg80/book_03.ogg",
+      "unpacked/rpg80/book_04.ogg"
+    ],
+    "note": "先选最轻的一条，完整书页可能比需求重。"
+  },
+  {
+    "id": "UI-02",
+    "title": "F提示",
+    "status": "待听审候选",
+    "files": [
+      "unpacked/kenney_interface/Audio/click_001.ogg",
+      "unpacked/kenney_interface/Audio/click_002.ogg",
+      "unpacked/kenney_interface/Audio/click_003.ogg"
+    ],
+    "note": "只在重要新提示出现，先试听是否太像电子按钮。"
+  },
+  {
+    "id": "SFX-26_PROPOSED",
+    "title": "物体被风卷走/掠过",
+    "status": "用户新增需求，待Claude确认编号与事件",
+    "files": [
+      "supplement_v2/wind/cloth_whooshes_hq_preview.mp3",
+      "supplement_v2/wind/noisy_whooshes_hq_preview.mp3",
+      "supplement_v2/wind/wind_woosh_loop.ogg"
+    ],
+    "note": "持续风声与近身掠风分开：布/衣物优先轻夹克whoosh，快速物体选短whoosh，远处风用循环层；按物体移动触发，勿持续循环短掠风。木桶/椅子还需各自木质/碰撞层，沿用旧候选，不冒称已有完整物体被卷走成品。"
+  }
+]

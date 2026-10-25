@@ -1,0 +1,26 @@
+[
+  {
+    "group": "dog_paws",
+    "author": "Nitromonkey101",
+    "source_page": "https://freesound.org/people/Nitromonkey101/sounds/689178/",
+    "download_url": "https://cdn.freesound.org/previews/689/689178_14915520-hq.mp3",
+    "path": "supplement_v2/dogs/dog_paws_hq_preview.mp3",
+    "license": "CC0-1.0 (source page)",
+    "quality": "Official HQ MP3 preview, not original lossless",
+    "download_date": "2026-10-25",
+    "bytes": 315264,
+    "sha256": "5349d4cf5270c88093a15a6a33fe6e1e287b6dfadc6d6f1facdaf68b8d3e323b"
+  },
+  {
+    "group": "prairie_breeze",
+    "author": "kyles",
+    "source_page": "https://freesound.org/people/kyles/sounds/454359/",
+    "download_url": "https://cdn.freesound.org/previews/454/454359_612689-hq.mp3",
+    "path": "supplement_v2/wind/prairie_breeze_hq_preview.mp3",
+    "license": "CC0-1.0 (source page)",
+    "quality": "Official HQ MP3 preview, not original lossless",
+    "download_date": "2026-10-25",
+    "bytes": 1795872,
+    "sha256": "bb25938d41323829c48f525e3a2aed03e829ee6c839fb2392c7c7848c249dde7"
+  }
+]

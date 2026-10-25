@@ -21,6 +21,12 @@ namespace YBR.UI
 
         [Header("Title")]
         [SerializeField] Button m_Start;
+        [Tooltip("The title lettering is a button too: clicking it starts the journey.")]
+        [SerializeField] Button m_LogoButton;
+        [Tooltip("Codex's emerald 绿野仙踪 lettering (ART-091), shown in Chinese.")]
+        [SerializeField] GameObject m_LogoZh;
+        [Tooltip("The title set as emerald text, shown in English until it gets its own lettering.")]
+        [SerializeField] GameObject m_LogoEn;
         [SerializeField] Button m_TitleSettings;
         [SerializeField] Button m_Language;
         [SerializeField] LocalizedTMP m_LanguageLabel;
@@ -68,6 +74,8 @@ namespace YBR.UI
             m_Fade.alpha = 1f;
 
             m_Start.onClick.AddListener(() => Go(m_Map));
+            if (m_LogoButton != null)
+                m_LogoButton.onClick.AddListener(() => Go(m_Map));
             m_TitleSettings.onClick.AddListener(OpenSettings);
             m_MapSettings.onClick.AddListener(OpenSettings);
             m_MapBack.onClick.AddListener(() => Go(m_Title));
@@ -236,7 +244,12 @@ namespace YBR.UI
         {
             m_LanguageLabel.Clear();
             // Shows the other language, so it reads as "switch to ...".
-            m_LanguageLabel.Text.text = GameSettings.CurrentLanguage() == "en" ? "中文" : "English";
+            bool english = GameSettings.CurrentLanguage() == "en";
+            m_LanguageLabel.Text.text = english ? "中文" : "English";
+            if (m_LogoZh != null)
+                m_LogoZh.SetActive(!english);
+            if (m_LogoEn != null)
+                m_LogoEn.SetActive(english);
         }
 
         void PlayClick()

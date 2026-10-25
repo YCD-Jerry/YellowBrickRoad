@@ -1,0 +1,86 @@
+[
+  {
+    "group": "dog_pack",
+    "author": "pauliuw",
+    "source_page": "https://opengameart.org/content/dog-sounds",
+    "download_url": "https://opengameart.org/sites/default/files/dog.7z",
+    "path": "supplement_v2/dog_pack/dog.7z",
+    "license": "CC0-1.0 (source page)",
+    "quality": "原始7z",
+    "download_date": "2026-10-25",
+    "bytes": 1826396,
+    "sha256": "ecee65b849048790e963952dd15c74889c89d7c948a629e041caa631886d7662"
+  },
+  {
+    "group": "dog_bark_mono",
+    "author": "Brandon Morris",
+    "source_page": "https://opengameart.org/content/dog-barking-mono",
+    "download_url": "https://opengameart.org/sites/default/files/dog_barking_mono.wav",
+    "path": "supplement_v2/dogs/dog_barking_mono.wav",
+    "license": "CC0-1.0 (source page)",
+    "quality": "原始WAV",
+    "download_date": "2026-10-25",
+    "bytes": 179848,
+    "sha256": "bbd0f908b3514dd3bd7d2bc04dcf64f8d360a161e7f43cac5d6761e7add79451"
+  },
+  {
+    "group": "wind_whoosh_loop",
+    "author": "SketchMan3",
+    "source_page": "https://opengameart.org/content/wind-whoosh-loop",
+    "download_url": "https://opengameart.org/sites/default/files/wind%20woosh%20loop.ogg",
+    "path": "supplement_v2/wind/wind_woosh_loop.ogg",
+    "license": "CC0-1.0 (source page)",
+    "quality": "原始OGG",
+    "download_date": "2026-10-25",
+    "bytes": 251584,
+    "sha256": "0cfdbd3f21ed449689a9024264edf267d0037a6495813a7010827672ec191dac"
+  },
+  {
+    "group": "small_dog_whimper_run",
+    "author": "kyles",
+    "source_page": "https://freesound.org/people/kyles/sounds/452202/",
+    "download_url": "https://cdn.freesound.org/previews/452/452202_612689-hq.mp3",
+    "path": "supplement_v2/dogs/small_dog_whimper_run_hq_preview.mp3",
+    "license": "CC0-1.0 (source page)",
+    "quality": "官方HQ MP3试听，非原始WAV/FLAC",
+    "download_date": "2026-10-25",
+    "bytes": 187584,
+    "sha256": "610ef9650b40a51ecab494cac44f5e0dd326223b985747ce698bea1be4c87f77"
+  },
+  {
+    "group": "cloth_whooshes",
+    "author": "Nox_Sound",
+    "source_page": "https://freesound.org/people/Nox_Sound/sounds/495390/",
+    "download_url": "https://cdn.freesound.org/previews/495/495390_9250976-hq.mp3",
+    "path": "supplement_v2/wind/cloth_whooshes_hq_preview.mp3",
+    "license": "CC0-1.0 (source page)",
+    "quality": "官方HQ MP3试听，非原始WAV/FLAC",
+    "download_date": "2026-10-25",
+    "bytes": 124944,
+    "sha256": "2b00c696b8028a79084cf54a120d12840241d05963d89fa21cc8b83b5c6a9230"
+  },
+  {
+    "group": "noisy_whooshes",
+    "author": "qubodup",
+    "source_page": "https://freesound.org/people/qubodup/sounds/187541/",
+    "download_url": "https://cdn.freesound.org/previews/187/187541_71257-hq.mp3",
+    "path": "supplement_v2/wind/noisy_whooshes_hq_preview.mp3",
+    "license": "CC0-1.0 (source page)",
+    "quality": "官方HQ MP3试听，非原始WAV/FLAC",
+    "download_date": "2026-10-25",
+    "bytes": 38784,
+    "sha256": "aff597aebdcd9e74eb1e2eecd67ab3c9194ba8f16b2a5d82689203a1e81c13b2"
+  },
+  {
+    "group": "small_dog_barks",
+    "author": "kyles",
+    "source_page": "https://freesound.org/people/kyles/sounds/452180/",
+    "download_url": "https://cdn.freesound.org/previews/452/452180_612689-hq.mp3",
+    "path": "supplement_v2/dogs/small_dog_barks_hq_preview.mp3",
+    "license": "CC0-1.0 (source page)",
+    "quality": "官方HQ MP3试听，非原始WAV/FLAC",
+    "download_date": "2026-10-25",
+    "bytes": 74784,
+    "sha256": "83016b648e1484e5a48260fc7bbbdad60e1ff93296b9234bcc27ffd070484415"
+  }
+]

@@ -101,34 +101,42 @@ namespace YBR.EditorTools
         static void BuildTitle(Transform root, MainMenu menu)
         {
             var title = Screen("Title", root);
-            var painting = Picture("Painting", title.transform, "UI_PrologueCard");
+            // Codex's ART-090: the four friends on the yellow brick road, the Emerald City far right.
+            // It leaves calm sky top right for the title and a soft meadow below it for the buttons.
+            var painting = Picture("Painting", title.transform, "UI_MenuBackground");
             var cover = painting.gameObject.AddComponent<AspectRatioFitter>();
             cover.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
-            cover.aspectRatio = 1.5f;
+            cover.aspectRatio = 1672f / 941f;
             painting.gameObject.AddComponent<Drift>();
 
-            // Title in the open sky on the right, in dark ink against the pale dusk.
-            var block = Place(Rect("TitleBlock", title.transform), new Vector2(0.71f, 0.69f), Vector2.zero, new Vector2(900f, 420f));
-            var name = Place(Rect("Name", block), new Vector2(0.5f, 0.5f), new Vector2(0f, 80f), new Vector2(900f, 160f));
-            var nameText = Label("Text", name, 128f, Ink, TextAlignmentOptions.Center, "menu_title");
-            nameText.Text.characterSpacing = 12f;
-            nameText.Text.fontStyle = FontStyles.Bold;
-            var ornament = Place(Rect("Ornament", block), new Vector2(0.5f, 0.5f), new Vector2(0f, -20f), new Vector2(620f, 80f));
-            Picture("Line", ornament, "UI_Ornament", new Color(0.5f, 0.36f, 0.2f, 0.9f));
-            var subtitle = Place(Rect("Subtitle", block), new Vector2(0.5f, 0.5f), new Vector2(0f, -90f), new Vector2(900f, 60f));
-            Label("Text", subtitle, 42f, Ink, TextAlignmentOptions.Center, "menu_subtitle").Text.characterSpacing = 8f;
-            var byline = Place(Rect("Byline", block), new Vector2(0.5f, 0.5f), new Vector2(0f, -150f), new Vector2(900f, 40f));
-            Label("Text", byline, 24f, new Color(Ink.r, Ink.g, Ink.b, 0.75f), TextAlignmentOptions.Center, "menu_byline");
+            // The emerald 绿野仙踪 lettering (ART-091) in that sky; clicking it starts too. English has
+            // no lettering yet, so it shows the title set in the emerald style instead.
+            var logo = Place(Rect("Logo", title.transform), new Vector2(0.735f, 0.705f), Vector2.zero, new Vector2(470f, 432f));
+            var logoImage = logo.gameObject.AddComponent<RawImage>();
+            logoImage.texture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{ArtFolder}/UI_Logo_zh.png");
+            var logoButton = logo.gameObject.AddComponent<Button>();
+            logoButton.transition = Selectable.Transition.None;
+            var logoEn = Place(Rect("LogoEn", title.transform), new Vector2(0.735f, 0.705f), Vector2.zero, new Vector2(820f, 300f));
+            var logoEnText = Emerald(Label("Text", logoEn, 96f, WarmWhite, TextAlignmentOptions.Center, "menu_title"), 2f);
+            logoEnText.Text.lineSpacing = -18f;
 
-            var start = Button("Start", title.transform, new Vector2(0.71f, 0.33f), Vector2.zero, new Vector2(420f, 84f), "menu_start", Look.Ink, 40f);
-            var settings = Button("Settings", title.transform, new Vector2(0.71f, 0.24f), Vector2.zero, new Vector2(300f, 66f), "menu_settings", Look.Ink, 32f);
+            var subtitle = Place(Rect("Subtitle", title.transform), new Vector2(0.735f, 0.47f), Vector2.zero, new Vector2(900f, 64f));
+            Emerald(Label("Text", subtitle, 46f, WarmWhite, TextAlignmentOptions.Center, "menu_subtitle"), 10f);
+            var byline = Place(Rect("Byline", title.transform), new Vector2(0.735f, 0.425f), Vector2.zero, new Vector2(900f, 40f));
+            Label("Text", byline, 24f, new Color(0.32f, 0.24f, 0.14f, 0.85f), TextAlignmentOptions.Center, "menu_byline");
+
+            var start = Emerald(Button("Start", title.transform, new Vector2(0.735f, 0.33f), Vector2.zero, new Vector2(440f, 88f), "menu_start", Look.Ink, 48f));
+            var settings = Emerald(Button("Settings", title.transform, new Vector2(0.735f, 0.24f), Vector2.zero, new Vector2(320f, 70f), "menu_settings", Look.Ink, 38f));
 
             // Language switch, top right, as on littleprince.dev.
             var language = Button("Language", title.transform, new Vector2(1f, 1f), new Vector2(-130f, -60f), new Vector2(190f, 56f), null, Look.Ink);
-            var languageLabel = Label("Value", language.transform, 28f, Ink, TextAlignmentOptions.Center);
+            var languageLabel = Emerald(Label("Value", language.transform, 30f, WarmWhite, TextAlignmentOptions.Center), 2f);
 
             Set(menu, "m_Title", title);
             Set(menu, "m_Start", start);
+            Set(menu, "m_LogoButton", logoButton);
+            Set(menu, "m_LogoZh", logo.gameObject);
+            Set(menu, "m_LogoEn", logoEn.gameObject);
             Set(menu, "m_TitleSettings", settings);
             Set(menu, "m_Language", language);
             Set(menu, "m_LanguageLabel", languageLabel);
@@ -169,18 +177,17 @@ namespace YBR.EditorTools
             var number = Place(Rect("Number", info), new Vector2(0.5f, 1f), new Vector2(0f, -120f), new Vector2(520f, 50f));
             var numberText = Label("Text", number, 34f, Gold, TextAlignmentOptions.Center);
             var chapterName = Place(Rect("Name", info), new Vector2(0.5f, 1f), new Vector2(0f, -200f), new Vector2(520f, 110f));
-            var nameText = Label("Text", chapterName, 64f, WarmWhite, TextAlignmentOptions.Center);
-            nameText.Text.fontStyle = FontStyles.Bold;
+            var nameText = Emerald(Label("Text", chapterName, 70f, WarmWhite, TextAlignmentOptions.Center), 6f);
             var ornament = Place(Rect("Ornament", info), new Vector2(0.5f, 1f), new Vector2(0f, -275f), new Vector2(460f, 60f));
             Picture("Line", ornament, "UI_Ornament", new Color(0.88f, 0.72f, 0.45f, 0.9f));
             var line = Place(Rect("Line", info), new Vector2(0.5f, 1f), new Vector2(0f, -400f), new Vector2(500f, 190f));
             var lineText = Label("Text", line, 31f, WarmWhite, TextAlignmentOptions.Top);
             lineText.Text.lineSpacing = 18f;
             var go = Button("Go", info, new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(380f, 84f), null, Look.Light);
-            var goLabel = Label("Label", go.transform, 40f, WarmWhite, TextAlignmentOptions.Center);
+            var goLabel = Emerald(Label("Label", go.transform, 46f, WarmWhite, TextAlignmentOptions.Center), 6f);
 
-            var back = Button("Back", map.transform, new Vector2(0f, 1f), new Vector2(170f, -80f), new Vector2(220f, 60f), "menu_back", Look.Light, 30f);
-            var settings = Button("Settings", map.transform, new Vector2(1f, 1f), new Vector2(-170f, -80f), new Vector2(220f, 60f), "menu_settings", Look.Light, 30f);
+            var back = Emerald(Button("Back", map.transform, new Vector2(0f, 1f), new Vector2(170f, -80f), new Vector2(220f, 60f), "menu_back", Look.Light, 34f));
+            var settings = Emerald(Button("Settings", map.transform, new Vector2(1f, 1f), new Vector2(-170f, -80f), new Vector2(220f, 60f), "menu_settings", Look.Light, 34f));
 
             Set(menu, "m_Map", map);
             Set(menu, "m_Info", infoGroup);
@@ -288,12 +295,12 @@ namespace YBR.EditorTools
             var card = Place(Rect("Card", main.transform), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760f, 640f));
             SoftBackdrop(card);
             var title = Place(Rect("Title", card), new Vector2(0.5f, 1f), new Vector2(0f, -110f), new Vector2(600f, 90f));
-            Label("Text", title, 54f, WarmWhite, TextAlignmentOptions.Center, "pause_title");
+            Emerald(Label("Text", title, 62f, WarmWhite, TextAlignmentOptions.Center, "pause_title"), 10f);
             var ornament = Place(Rect("Ornament", card), new Vector2(0.5f, 1f), new Vector2(0f, -170f), new Vector2(460f, 60f));
             Picture("Line", ornament, "UI_Ornament", new Color(0.88f, 0.72f, 0.45f, 0.9f));
-            var resume = Button("Resume", card, new Vector2(0.5f, 0.5f), new Vector2(0f, -10f), new Vector2(400f, 80f), "pause_resume", Look.Light, 38f);
-            var settingsButton = Button("Settings", card, new Vector2(0.5f, 0.5f), new Vector2(0f, -105f), new Vector2(400f, 72f), "pause_settings", Look.Light, 34f);
-            var toMap = Button("ToMap", card, new Vector2(0.5f, 0.5f), new Vector2(0f, -195f), new Vector2(400f, 72f), "pause_map", Look.Light, 34f);
+            var resume = Emerald(Button("Resume", card, new Vector2(0.5f, 0.5f), new Vector2(0f, -10f), new Vector2(400f, 80f), "pause_resume", Look.Light, 44f));
+            var settingsButton = Emerald(Button("Settings", card, new Vector2(0.5f, 0.5f), new Vector2(0f, -105f), new Vector2(400f, 72f), "pause_settings", Look.Light, 38f));
+            var toMap = Emerald(Button("ToMap", card, new Vector2(0.5f, 0.5f), new Vector2(0f, -195f), new Vector2(400f, 72f), "pause_map", Look.Light, 38f));
 
             var settingsGroup = Screen("SettingsPage", group.transform);
             var panel = SettingsPage(settingsGroup.transform);

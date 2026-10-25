@@ -1,0 +1,28 @@
+[
+  {
+    "group": "wood_metal",
+    "source_page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+    "author": "rubberduck",
+    "license": "CC0-1.0 (listed on source page)",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "download_url": "https://opengameart.org/sites/default/files/100-CC0-wood-metal-SFX.zip",
+    "path": "source_packs\\wood_metal\\100-CC0-wood-metal-SFX.zip",
+    "bytes": 1990361,
+    "sha256": "be6eba63b03409ac0c77787a956b1503a7c186403d04aef9725c52644a4b7878",
+    "download_date": "2026-10-25",
+    "unpacked_path": "unpacked\\wood_metal",
+    "audio_files": 100
+  },
+  {
+    "group": "dark_forest",
+    "source_page": "https://opengameart.org/content/dark-forest-theme",
+    "author": "cynicmusic",
+    "license": "CC0-1.0 (listed on source page)",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "download_url": "https://opengameart.org/sites/default/files/GameMusic_ForestTheme_24_0.mp3",
+    "path": "music\\dark_forest\\GameMusic_ForestTheme_24_0.mp3",
+    "bytes": 1942315,
+    "sha256": "c9e83d01741e97a462c44963aff81645a9c2aa3a7a33e5849114a1399d1b0914",
+    "download_date": "2026-10-25"
+  }
+]

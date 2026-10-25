@@ -736,3 +736,160 @@ A small round vignette illustration: a pair of shining silver shoes, heels toget
 - Claude 贴图审核（2026-10-25）：
   - ART-072：通过。重叠的旧木瓦、晒白的灰色、几块翘起和缺口都很好，2×2 平铺看不出重复。Claude 修接缝后作为 `T_RoofShingles.png` 用在小屋屋顶。
   - ART-073：通过。干裂的土地和稀疏的枯草茬，正是原著里“被太阳烤成灰色的平原”。接缝差比较大（15/18），Claude 修好后作为 `T_PrairieEarth.png` 铺在地面。
+
+## G. 用户直接委托 · 主菜单背景（2026-10-25）
+
+### [ART-090] 四位伙伴走向翡翠城 · 16:9 主菜单背景
+- 状态：通过
+- 画风：选定画风 STYLE B
+- 输出文件：concept/ART-090_ui_title_yellow_brick_road_v1.png
+- 用户要求：四位核心主角走在黄砖路上，右侧为奥兹城；按16:9横屏及用户截图的右侧标题、按钮位置设计，保留可读区域；只生成背景，不烧录文字或按钮。
+- ChatGPT 备注：用户本轮指定先制作这一张，其他地图待做项暂不扩展。内置image_gen生成v1，并定向简化右侧按钮区域得到v2，建议v2。四位主角左侧背影、翡翠城右侧远景、无文字按钮。实际像素见concept/ART-090_generation_notes_v1.md；生成器未提供具体模型版本。多萝西发结仍略有蝴蝶结形状；画面细节偏丰富，需实际UI叠加验证。未修改Unity。
+- Claude 审核：通过 v2（2026-10-25），作为 `UI_MenuBackground.png` 用在主菜单标题页，Cover 裁切。标题和按钮的留白位置很好。下次画多萝西：头发用普通布条扎，不要蝴蝶结（太像 1939 年电影）。
+
+### [ART-091] 绿野仙踪 · 翡翠绿透明标题字
+- 状态：通过
+- 来源：2026-10-25用户直接委托，优先制作此张。
+- 输出文件：concept/ART-091_title_emerald_chinese_v1.png
+- 要求：仅“绿野仙踪”四个简体中文字；翡翠绿色；参考复古美国魔法题材装饰字体气质并转化为中文；两行两列，上排绿野、下排仙踪；真实透明背景；用于首页标题/点击入口，不画按钮。
+- ChatGPT 备注：内置image_gen；实际1254×1254、32位ARGB。已遍历全部像素验证透明通道，756076个像素alpha=0，非黑底。四字可辨，翡翠切面和金色细边；字形装饰较强，少量边缘辉光，小尺寸清晰度需UI核对。提示词与检查见concept/ART-091_generation_notes_v1.md。未修改Unity。
+- Claude 审核：通过（2026-10-25）。透明通道干净，四字清楚。Claude 裁掉多余透明边后作为 `UI_Logo_zh.png` 放在标题天空里，并设为可点击开始。
+
+### [ART-092–096] 中英文透明菜单字图
+- 状态：部分完成（ART-092/093/095/096已完成；ART-094生成被系统拦截，未产出）
+- 用户直接委托：沿用ART-091翡翠绿金边透明字风格，分别生成开始旅程、设置、THE WIZARD OF OZ、Start、Settings五张独立PNG。
+- 输出：concept/ART-092_button_start_zh_v1.png；concept/ART-093_button_settings_zh_v1.png；concept/ART-094_title_emerald_en_v1.png；concept/ART-095_button_start_en_v1.png；concept/ART-096_button_settings_en_v1.png。
+- 要求：按钮文字单行，英文标题两行；只有文字、真实透明背景，无面板；用户本次明确授权文字与英文版。
+- ChatGPT 备注：英文开始文字已按用户修正为Start。四张完成图均保存，32位ARGB且四角alpha=0；实际尺寸、提示词和局限见concept/ART-092-096_generation_notes_v1.md。英文标题两次被生成系统拦截，第二次已使用原创简洁描述，仍未产出；不能按已完成交接。未改Unity。
+- Claude 审核：
+
+## H. 主菜单美化 · 第二批（2026-10-25，Claude）
+
+**这一节是带文字的例外**：标题字、章节名只能出现任务里写的字，别的字一个都不要。所有图都要**真实透明背景**（RGBA，不是黑底或棋盘格），像 ART-091 一样。风格统一参考 ART-091：翡翠绿切面宝石感、金色细边、复古美式魔法戏剧装饰字的气质，但是原创，不仿任何电影或音乐剧的标志。
+
+### [ART-092] 英文标题字 The Wonderful Wizard of Oz
+- 状态：待做
+- 用途：英文界面的主菜单标题（中文界面用 ART-091）
+- 输出文件：concept/ART-092_title_emerald_english_v1.png
+- 尺寸：2048x1024 左右（横向），透明背景
+- 提示词：
+
+```text
+Isolated English title lettering for a storybook video game main menu, genuine transparent RGBA background. EXACT text in three lines, centered: "The Wonderful" (smaller, top) / "Wizard" (largest, middle) / "of Oz" (medium, bottom). Original custom display lettering inspired by early twentieth-century American theatrical fantasy title design and vintage Art Deco storybook lettering: elegant flared serifs, sweeping curved terminals, slightly pointed magical tips. Lettering is luminous emerald green with jade highlights and deep forest-green shading, shallow jewel-like bevel facets inside the strokes and a fine gold rim, matching a companion Chinese title made of faceted emerald letters with gold edges. Readable over a warm golden landscape. ONLY these words, correct spelling, no other text, no castle, stars, border, badge, plaque or background shape. Clean alpha edges, no watermark. Not copying any existing film or musical logo.
+```
+
+### [ART-093] 序章标题字「灰色的家」
+- 状态：待做
+- 用途：序章标题卡上的章节名（现在是普通字体）
+- 输出文件：concept/ART-093_title_gray_house_zh_v1.png
+- 尺寸：2048x768 左右（横向），透明背景
+- 提示词：
+
+```text
+Isolated Simplified Chinese title lettering, genuine transparent RGBA background. EXACT text on one line: 灰色的家 (four characters, read left to right). Custom storybook display lettering in the same family as an ornate emerald-green Chinese game title, but this chapter is gray Kansas: the letters are weathered silver-gray painted wood with faint dusty grain, a fine pale gold rim, soft shallow bevel, quiet and a little melancholy, gentle and warm rather than scary. Correct Simplified Chinese strokes, no substitutions or missing radicals. ONLY these four characters, no other text, no border, plaque or background. Clean alpha edges, no watermark.
+```
+
+### [ART-094] 序章标题字 The Gray House
+- 状态：待做
+- 用途：英文界面的序章标题卡
+- 输出文件：concept/ART-094_title_gray_house_en_v1.png
+- 尺寸：2048x768 左右（横向），透明背景
+- 提示词：
+
+```text
+Isolated English title lettering, genuine transparent RGBA background. EXACT text on one line: "The Gray House". Same lettering family as an ornate emerald storybook game title, but in weathered silver-gray painted wood with faint dusty grain, a fine pale gold rim and a soft shallow bevel; quiet, gentle, a little melancholy. ONLY these words, correct spelling, no border, plaque or background. Clean alpha edges, no watermark.
+```
+
+### [ART-095] 菜单按钮底板
+- 状态：待做
+- 用途：「开始旅程」「设置」「继续」等按钮的底板，文字由游戏叠上去
+- 输出文件：concept/ART-095_ui_button_plate_v1.png
+- 尺寸：2048x512（4:1 横向），透明背景
+- 提示词：
+
+```text
+A single horizontal ornamental button plate for a storybook video game menu, genuine transparent RGBA background, 4:1 shape. A soft translucent deep emerald-green glass panel with gently rounded ends, framed by a thin hand-drawn gold filigree line with tiny curled flourishes at the left and right ends and a small diamond-shaped emerald accent at each end. The middle is calm and slightly darker so light text can sit on it. Elegant, delicate, not heavy or bulky. No text, no letters, no icons. Clean alpha edges, no watermark.
+```
+
+### [ART-096] 设置面板底板
+- 状态：待做
+- 用途：设置页、暂停菜单的面板背景，文字和滑块由游戏叠上去
+- 输出文件：concept/ART-096_ui_settings_panel_v1.png
+- 尺寸：1536x1152（4:3），透明背景
+- 提示词：
+
+```text
+A storybook menu panel background for a video game settings page, genuine transparent RGBA background. A softly glowing panel of dark warm night-blue and deep emerald watercolor paper with gently feathered edges that fade into transparency (no hard rectangle, no sharp corners), a delicate thin gold filigree border inset from the edge with small flourishes at the four corners and at the top center. The large inner area is calm, even and empty for rows of text and sliders. No text, no icons, no buttons. Clean alpha, no watermark.
+```
+
+### [ART-097] 滑块圆钮
+- 状态：待做
+- 用途：设置页音量、灵敏度滑块上可以拖动的圆钮
+- 输出文件：concept/ART-097_ui_slider_knob_v1.png
+- 尺寸：512x512，透明背景
+- 提示词：
+
+```text
+A single small round faceted emerald gemstone set in a thin gold bezel, seen from straight ahead, centered, for use as a slider knob in a storybook game menu. Bright jade highlights, soft inner glow, clean silhouette readable at 32 pixels. Genuine transparent RGBA background, nothing else in the image, no text, no watermark.
+```
+
+## I. 菜单字图包（2026-10-25，Claude；用户要求菜单里的字全部做成和标题一样的艺术字）
+
+### [ART-098] 菜单、设置、暂停菜单、地图章节名 · 艺术字图包
+- 状态：待做
+- 用途：游戏会用这些图**替换**按钮、设置项、地图章节名的普通文字。中文界面用 `_zh`，英文界面用 `_en`。
+- 输出文件夹：`concept/lettering/`（新建）。文件名**必须**照下表，Claude 会按文件名自动接入，不用再告诉 Claude 哪张是哪张。
+- 规格（每一张都一样）：
+  - 真实透明背景 RGBA PNG，像 ART-091 一样（不是黑底、白底或棋盘格）。
+  - **只有一行字**，字的上下左右各留约 6% 透明边；高度统一 **256 像素**，宽度随字数（例如「设置」约 520×256，“Mouse Sensitivity”约 1900×256）。
+  - 风格统一照 ART-091：翡翠绿切面宝石字、金色细边、复古美式魔法戏剧装饰字的气质（原创，不仿任何电影或音乐剧标志）。字形可以比 ART-091 朴素一点，小尺寸（游戏里约 40～70 像素高）也要清楚。
+  - 在字的 alpha 里自带一圈很淡的深色柔和外影，这样放在浅色的主菜单背景和深色的设置面板上都看得清。
+  - 只画表里那几个字，标点、空格照抄；不要别的字、不要底板、不要图标。
+- 同一批里风格、粗细、颜色、金边宽度要一致，看起来是同一套字。
+- 做完一部分就可以先交，交的时候在 CHANNEL.md 写清已经做完哪些 key。
+
+| key | 中文 | English | 中文文件 | 英文文件 |
+|---|---|---|---|---|
+| `menu_start` | 开始旅程 | Begin the Journey | `LT_menu_start_zh.png` | `LT_menu_start_en.png` |
+| `menu_settings` | 设置 | Settings | `LT_menu_settings_zh.png` | `LT_menu_settings_en.png` |
+| `menu_back` | 返回 | Back | `LT_menu_back_zh.png` | `LT_menu_back_en.png` |
+| `menu_map` | 旅程 | The Journey | `LT_menu_map_zh.png` | `LT_menu_map_en.png` |
+| `menu_go` | 出发 | Set Out | `LT_menu_go_zh.png` | `LT_menu_go_en.png` |
+| `menu_coming` | 敬请期待 | Coming Soon | `LT_menu_coming_zh.png` | `LT_menu_coming_en.png` |
+| `menu_locked` | 先走完上一段路 | Finish the road before this one | `LT_menu_locked_zh.png` | `LT_menu_locked_en.png` |
+| `menu_subtitle` | 黄砖路之旅 | Along the Yellow Brick Road | `LT_menu_subtitle_zh.png` | `LT_menu_subtitle_en.png` |
+| `set_language` | 语言 | Language | `LT_set_language_zh.png` | `LT_set_language_en.png` |
+| `set_master` | 总音量 | Volume | `LT_set_master_zh.png` | `LT_set_master_en.png` |
+| `set_music` | 音乐 | Music | `LT_set_music_zh.png` | `LT_set_music_en.png` |
+| `set_sfx` | 音效 | Sounds | `LT_set_sfx_zh.png` | `LT_set_sfx_en.png` |
+| `set_look` | 鼠标灵敏度 | Mouse Sensitivity | `LT_set_look_zh.png` | `LT_set_look_en.png` |
+| `set_invert` | 上下视角反转 | Invert Up / Down | `LT_set_invert_zh.png` | `LT_set_invert_en.png` |
+| `set_quality` | 画质 | Graphics | `LT_set_quality_zh.png` | `LT_set_quality_en.png` |
+| `set_quality_smooth` | 流畅 | Smooth | `LT_set_quality_smooth_zh.png` | `LT_set_quality_smooth_en.png` |
+| `set_quality_fine` | 精致 | Detailed | `LT_set_quality_fine_zh.png` | `LT_set_quality_fine_en.png` |
+| `set_on` | 开 | On | `LT_set_on_zh.png` | `LT_set_on_en.png` |
+| `set_off` | 关 | Off | `LT_set_off_zh.png` | `LT_set_off_en.png` |
+| `pause_title` | 休息一下 | Paused | `LT_pause_title_zh.png` | `LT_pause_title_en.png` |
+| `pause_resume` | 继续 | Resume | `LT_pause_resume_zh.png` | `LT_pause_resume_en.png` |
+| `pause_map` | 回到旅程地图 | Back to the Map | `LT_pause_map_zh.png` | `LT_pause_map_en.png` |
+| `ui_skip` | 跳过 | Skip | `LT_ui_skip_zh.png` | `LT_ui_skip_en.png` |
+| `ch_number_0` | 序章 | Prologue | `LT_ch_number_0_zh.png` | `LT_ch_number_0_en.png` |
+| `ch_number_1` | 第一章 | Chapter One | `LT_ch_number_1_zh.png` | `LT_ch_number_1_en.png` |
+| `ch_number_2` | 第二章 | Chapter Two | `LT_ch_number_2_zh.png` | `LT_ch_number_2_en.png` |
+| `ch_number_3` | 第三章 | Chapter Three | `LT_ch_number_3_zh.png` | `LT_ch_number_3_en.png` |
+| `ch_number_4` | 第四章 | Chapter Four | `LT_ch_number_4_zh.png` | `LT_ch_number_4_en.png` |
+| `ch_number_5` | 第五章 | Chapter Five | `LT_ch_number_5_zh.png` | `LT_ch_number_5_en.png` |
+| `ch_number_6` | 第六章 | Chapter Six | `LT_ch_number_6_zh.png` | `LT_ch_number_6_en.png` |
+| `ch_number_7` | 第七章 | Chapter Seven | `LT_ch_number_7_zh.png` | `LT_ch_number_7_en.png` |
+| `ch_number_8` | 第八章 | Chapter Eight | `LT_ch_number_8_zh.png` | `LT_ch_number_8_en.png` |
+| `ch_name_0` | 灰色的家 | The Gray House | `LT_ch_name_0_zh.png` | `LT_ch_name_0_en.png` |
+| `ch_name_1` | 奥兹国的第一天 | The First Day in Oz | `LT_ch_name_1_zh.png` | `LT_ch_name_1_en.png` |
+| `ch_name_2` | 稻草人 | The Scarecrow | `LT_ch_name_2_zh.png` | `LT_ch_name_2_en.png` |
+| `ch_name_3` | 铁皮人 | The Tin Woodman | `LT_ch_name_3_zh.png` | `LT_ch_name_3_en.png` |
+| `ch_name_4` | 胆小的狮子 | The Cowardly Lion | `LT_ch_name_4_zh.png` | `LT_ch_name_4_en.png` |
+| `ch_name_5` | 罂粟花田 | The Field of Poppies | `LT_ch_name_5_zh.png` | `LT_ch_name_5_en.png` |
+| `ch_name_6` | 翡翠城 | The Emerald City | `LT_ch_name_6_zh.png` | `LT_ch_name_6_en.png` |
+| `ch_name_7` | 西方的坏女巫 | The Wicked Witch of the West | `LT_ch_name_7_zh.png` | `LT_ch_name_7_en.png` |
+| `ch_name_8` | 回家 | Home Again | `LT_ch_name_8_zh.png` | `LT_ch_name_8_en.png` |
+| `lang_zh` | 中文 | （同左，只做中文版） | `LT_lang_zh.png` | — |
+| `lang_en` | （同右，只做英文版） | English | — | `LT_lang_en.png` |

@@ -1,0 +1,54 @@
+{
+  "audio_files_including_pack_previews": 471,
+  "decode_passed": 471,
+  "download_archives_and_individual_files": 14,
+  "original_download_bytes": 36933538,
+  "groups": {
+    "music/dark_forest": 1,
+    "music/mystical_piano": 1,
+    "music/simple_trifle": 1,
+    "sfx/random_foley": 4,
+    "sfx/wind": 2,
+    "unpacked/kenney_impact": 130,
+    "unpacked/kenney_interface": 100,
+    "unpacked/kenney_rpg": 52,
+    "unpacked/rpg80": 80,
+    "unpacked/wood_metal": 100
+  },
+  "music": [
+    {
+      "path": "music/dark_forest/GameMusic_ForestTheme_24_0.mp3",
+      "bytes": 1942315,
+      "sha256": "c9e83d01741e97a462c44963aff81645a9c2aa3a7a33e5849114a1399d1b0914",
+      "duration_seconds": "93.061859",
+      "codec": "mp3",
+      "sample_rate": "44100",
+      "channels": 2,
+      "decode_ok": true,
+      "error": ""
+    },
+    {
+      "path": "music/mystical_piano/Mystical Piano.Wav",
+      "bytes": 17319980,
+      "sha256": "e87ccffc94434be0d94dd91113725c13a42a88805f4091e5cecc7008fe8ba82d",
+      "duration_seconds": "98.185578",
+      "codec": "pcm_s16le",
+      "sample_rate": "44100",
+      "channels": 2,
+      "decode_ok": true,
+      "error": ""
+    },
+    {
+      "path": "music/simple_trifle/ASimpleTrifle_0.ogg",
+      "bytes": 430325,
+      "sha256": "40353641ca8e968d63342c655bb3972a87382d2b808a07b550e849daa4a593bb",
+      "duration_seconds": "24.123477",
+      "codec": "vorbis",
+      "sample_rate": "33075",
+      "channels": 2,
+      "decode_ok": true,
+      "error": ""
+    }
+  ],
+  "failures": []
+}
