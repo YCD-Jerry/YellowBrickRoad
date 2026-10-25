@@ -855,18 +855,18 @@ A single small round faceted emerald gemstone set in a thin gold bezel, seen fro
 
 | key | 中文 | English | 中文文件 | 英文文件 |
 |---|---|---|---|---|
-| `menu_start` | 开始旅程 | Begin the Journey | `LT_menu_start_zh.png` | `LT_menu_start_en.png` |
+| `menu_start` | 开始旅程 | Start | `LT_menu_start_zh.png` | `LT_menu_start_en.png` |
 | `menu_settings` | 设置 | Settings | `LT_menu_settings_zh.png` | `LT_menu_settings_en.png` |
 | `menu_back` | 返回 | Back | `LT_menu_back_zh.png` | `LT_menu_back_en.png` |
 | `menu_map` | 旅程 | The Journey | `LT_menu_map_zh.png` | `LT_menu_map_en.png` |
 | `menu_go` | 出发 | Set Out | `LT_menu_go_zh.png` | `LT_menu_go_en.png` |
 | `menu_coming` | 敬请期待 | Coming Soon | `LT_menu_coming_zh.png` | `LT_menu_coming_en.png` |
 | `menu_locked` | 先走完上一段路 | Finish the road before this one | `LT_menu_locked_zh.png` | `LT_menu_locked_en.png` |
-| `menu_subtitle` | 黄砖路之旅 | Along the Yellow Brick Road | `LT_menu_subtitle_zh.png` | `LT_menu_subtitle_en.png` |
+| `menu_subtitle` | 黄砖路之旅 | Follow the Yellow Brick Road | `LT_menu_subtitle_zh.png` | `LT_menu_subtitle_en.png` |
 | `set_language` | 语言 | Language | `LT_set_language_zh.png` | `LT_set_language_en.png` |
 | `set_master` | 总音量 | Volume | `LT_set_master_zh.png` | `LT_set_master_en.png` |
 | `set_music` | 音乐 | Music | `LT_set_music_zh.png` | `LT_set_music_en.png` |
-| `set_sfx` | 音效 | Sounds | `LT_set_sfx_zh.png` | `LT_set_sfx_en.png` |
+| `set_sfx` | 音效 | SFX | `LT_set_sfx_zh.png` | `LT_set_sfx_en.png` |
 | `set_look` | 鼠标灵敏度 | Mouse Sensitivity | `LT_set_look_zh.png` | `LT_set_look_en.png` |
 | `set_invert` | 上下视角反转 | Invert Up / Down | `LT_set_invert_zh.png` | `LT_set_invert_en.png` |
 | `set_quality` | 画质 | Graphics | `LT_set_quality_zh.png` | `LT_set_quality_en.png` |
@@ -874,9 +874,9 @@ A single small round faceted emerald gemstone set in a thin gold bezel, seen fro
 | `set_quality_fine` | 精致 | Detailed | `LT_set_quality_fine_zh.png` | `LT_set_quality_fine_en.png` |
 | `set_on` | 开 | On | `LT_set_on_zh.png` | `LT_set_on_en.png` |
 | `set_off` | 关 | Off | `LT_set_off_zh.png` | `LT_set_off_en.png` |
-| `pause_title` | 休息一下 | Paused | `LT_pause_title_zh.png` | `LT_pause_title_en.png` |
+| `pause_title` | 暂停 | Pause | `LT_pause_title_zh.png` | `LT_pause_title_en.png` |
 | `pause_resume` | 继续 | Resume | `LT_pause_resume_zh.png` | `LT_pause_resume_en.png` |
-| `pause_map` | 回到旅程地图 | Back to the Map | `LT_pause_map_zh.png` | `LT_pause_map_en.png` |
+| `pause_map` | 地图 | Map | `LT_pause_map_zh.png` | `LT_pause_map_en.png` |
 | `ui_skip` | 跳过 | Skip | `LT_ui_skip_zh.png` | `LT_ui_skip_en.png` |
 | `ch_number_0` | 序章 | Prologue | `LT_ch_number_0_zh.png` | `LT_ch_number_0_en.png` |
 | `ch_number_1` | 第一章 | Chapter One | `LT_ch_number_1_zh.png` | `LT_ch_number_1_en.png` |
@@ -905,4 +905,12 @@ A single small round faceted emerald gemstone set in a thin gold bezel, seen fro
 - 输出文件：concept/ART-097_title_the_wizard_en_v1.png；concept/ART-098_title_of_oz_en_v1.png。
 - 风格：翡翠绿切面、细金边，保持与已有标题按钮协调；两部分可由Claude自由组合。
 - ChatGPT 备注：两张均成功生成并保存；仅指定文字，拼写正确、完整入画。内置image_gen，具体模型版本未提供。透明通道及实际尺寸已检查，提示词与交接见concept/ART-097-098_generation_notes_v1.md。未修改Unity。
+- Claude 审核：
+
+
+### [ART-099/100] 翡翠音量滑轨与银色圆形拖动钮
+- 状态：进行中
+- 用户直接委托：按翡翠字风格生成两个可组合音量滑条素材，滑轨与圆形拖动钮分别输出，真实透明背景。
+- 输出文件：concept/ART-099_slider_emerald_track_v1.png；concept/ART-100_slider_silver_handle_v1.png。
+- 设计：细长圆端翡翠轨道配细金边；银色浅绿折光的圆形宝石拖动钮，呼应银鞋并区别绿色轨道。无文字和刻度，功能由Claude接入。
 - Claude 审核：

@@ -24,6 +24,9 @@ namespace YBR.UI
         [Tooltip("The title lettering is a button too: clicking it starts the journey.")]
         [SerializeField] Button m_LogoButton;
         [SerializeField] Button m_LogoButtonEn;
+        [Tooltip("The title column (logo, subtitle, buttons), nudged left for the wider English title.")]
+        [SerializeField] RectTransform m_TitleColumn;
+        [SerializeField] float m_EnglishShift = -30f;
         [Tooltip("Codex's emerald 绿野仙踪 lettering (ART-091), shown in Chinese.")]
         [SerializeField] GameObject m_LogoZh;
         [Tooltip("The English lettering, \"The Wizard / of Oz\" (ART-097 + ART-098).")]
@@ -252,6 +255,8 @@ namespace YBR.UI
                 m_LogoZh.SetActive(!english);
             if (m_LogoEn != null)
                 m_LogoEn.SetActive(english);
+            if (m_TitleColumn != null)
+                m_TitleColumn.anchoredPosition = new Vector2(english ? m_EnglishShift : 0f, 0f);
         }
 
         void PlayClick()

@@ -27,46 +27,57 @@ namespace YBR.EditorTools
 
         static TMP_FontAsset s_Font;
 
-        public static TMP_FontAsset Font => s_Font != null ? s_Font : s_Font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(ProjectSetup.FontAssetPath);
+        /// <summary>
+        /// The storybook face for all text that isn't Codex's lettering: Libre Baskerville for Latin
+        /// letters, falling back to LXGW WenKai Medium for Chinese and Noto Sans SC for anything else
+        /// (all OFL). Created on first use, dynamic so any character renders.
+        /// </summary>
+        public static TMP_FontAsset Font => s_Font != null ? s_Font : s_Font = StoryFont();
+
+        const string k_FontFolder = "Assets/_Project/Localization/Fonts";
+
+        static TMP_FontAsset StoryFont()
+        {
+            var noto = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(ProjectSetup.FontAssetPath);
+            var wenkai = DynamicFont("LXGWWenKai-Medium.ttf", "LXGWWenKai SDF", noto);
+            return DynamicFont("LibreBaskerville-Regular.ttf", "Storybook SDF", wenkai != null ? wenkai : noto) ?? noto;
+        }
+
+        /// <summary>A dynamic SDF font asset made from a font file in the Fonts folder, with one fallback.</summary>
+        static TMP_FontAsset DynamicFont(string file, string name, TMP_FontAsset fallback)
+        {
+            string path = $"{k_FontFolder}/{name}.asset";
+            var asset = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(path);
+            if (asset == null)
+            {
+                var source = AssetDatabase.LoadAssetAtPath<UnityEngine.Font>($"{k_FontFolder}/{file}");
+                if (source == null)
+                    return null;
+                asset = TMP_FontAsset.CreateFontAsset(source, 90, 9, UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA, 2048, 2048, AtlasPopulationMode.Dynamic, true);
+                asset.name = name;
+                AssetDatabase.CreateAsset(asset, path);
+                asset.atlasTextures[0].name = name + " Atlas";
+                AssetDatabase.AddObjectToAsset(asset.atlasTextures[0], asset);
+                asset.material.name = name + " Material";
+                AssetDatabase.AddObjectToAsset(asset.material, asset);
+            }
+            asset.fallbackFontAssetTable = fallback != null ? new System.Collections.Generic.List<TMP_FontAsset> { fallback } : new System.Collections.Generic.List<TMP_FontAsset>();
+            EditorUtility.SetDirty(asset);
+            AssetDatabase.SaveAssets();
+            return asset;
+        }
 
         public static Color TextColor(Look look) => look == Look.Light ? WarmWhite : Ink;
 
         // ---- Emerald lettering ----
-        // Headings, buttons and setting names echo Codex's emerald title (ART-091): the ZCOOL XiaoWei
-        // display face (OFL) in a jade-to-forest-green gradient with a thin gold rim and a soft shadow.
+        // Words Codex hasn't lettered yet echo the emerald title (ART-091): the storybook font in a
+        // jade-to-forest-green gradient with a thin gold rim and a soft shadow.
 
-        const string k_TitleFontSource = "Assets/_Project/Localization/Fonts/ZCOOLXiaoWei-Regular.ttf";
-        const string k_TitleFontPath = "Assets/_Project/Localization/Fonts/ZCOOLXiaoWei SDF.asset";
-        const string k_EmeraldMaterialPath = "Assets/_Project/Localization/Fonts/ZCOOLXiaoWei SDF Emerald.mat";
+        const string k_EmeraldMaterialPath = k_FontFolder + "/Storybook SDF Emerald.mat";
 
-        static TMP_FontAsset s_TitleFont;
         static Material s_Emerald;
 
-        /// <summary>The display font, created on first use; characters it lacks fall back to Noto Sans SC.</summary>
-        public static TMP_FontAsset TitleFont
-        {
-            get
-            {
-                if (s_TitleFont != null)
-                    return s_TitleFont;
-                s_TitleFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(k_TitleFontPath);
-                if (s_TitleFont != null)
-                    return s_TitleFont;
-                var source = AssetDatabase.LoadAssetAtPath<UnityEngine.Font>(k_TitleFontSource);
-                if (source == null)
-                    return Font;
-                var asset = TMP_FontAsset.CreateFontAsset(source, 90, 9, UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA, 2048, 2048, AtlasPopulationMode.Dynamic, true);
-                asset.name = "ZCOOLXiaoWei SDF";
-                asset.fallbackFontAssetTable = new System.Collections.Generic.List<TMP_FontAsset> { Font };
-                AssetDatabase.CreateAsset(asset, k_TitleFontPath);
-                asset.atlasTextures[0].name = "ZCOOLXiaoWei SDF Atlas";
-                AssetDatabase.AddObjectToAsset(asset.atlasTextures[0], asset);
-                asset.material.name = "ZCOOLXiaoWei SDF Material";
-                AssetDatabase.AddObjectToAsset(asset.material, asset);
-                AssetDatabase.SaveAssets();
-                return s_TitleFont = asset;
-            }
-        }
+        public static TMP_FontAsset TitleFont => Font;
 
         /// <summary>The gold-rimmed material preset for the display font.</summary>
         public static Material EmeraldMaterial
@@ -79,7 +90,7 @@ namespace YBR.EditorTools
                 var material = AssetDatabase.LoadAssetAtPath<Material>(k_EmeraldMaterialPath);
                 if (material == null)
                 {
-                    material = new Material(TitleFont.material) { name = "ZCOOLXiaoWei SDF Emerald" };
+                    material = new Material(TitleFont.material) { name = "Storybook SDF Emerald" };
                     AssetDatabase.CreateAsset(material, k_EmeraldMaterialPath);
                 }
                 material.SetTexture(ShaderUtilities.ID_MainTex, TitleFont.material.GetTexture(ShaderUtilities.ID_MainTex));
@@ -202,7 +213,7 @@ namespace YBR.EditorTools
             rect.anchoredPosition = Vector2.zero;
             var image = rect.gameObject.AddComponent<RawImage>();
             image.raycastTarget = false;
-            label.gameObject.AddComponent<LetteringLabel>().Configure(chinese, english, image, fontSize * 1.7f);
+            label.gameObject.AddComponent<LetteringLabel>().Configure(chinese, english, image, fontSize * 1.8f);
         }
 
         public static Canvas Canvas(string name, int order)
@@ -380,28 +391,28 @@ namespace YBR.EditorTools
         /// </summary>
         public static SettingsPanel SettingsPage(Transform parent)
         {
-            var card = Place(Rect("SettingsCard", parent), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1180f, 900f));
+            var card = Place(Rect("SettingsCard", parent), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1240f, 1000f));
             SoftBackdrop(card);
             var title = Place(Rect("Title", card), new Vector2(0.5f, 1f), new Vector2(0f, -110f), new Vector2(800f, 90f));
-            Emerald(Label("Text", title, 64f, WarmWhite, TextAlignmentOptions.Center, "set_title"), 12f);
+            Emerald(Label("Text", title, 76f, WarmWhite, TextAlignmentOptions.Center, "set_title"), 12f);
             var ornament = Place(Rect("Ornament", card), new Vector2(0.5f, 1f), new Vector2(0f, -170f), new Vector2(560f, 72f));
             Picture("Line", ornament, "UI_Ornament", new Color(0.88f, 0.72f, 0.45f, 0.9f));
 
             var panel = card.gameObject.AddComponent<SettingsPanel>();
-            float y = 230f;
-            const float step = 78f;
+            float y = 235f;
+            const float step = 92f;
             Slider SliderRow(string key, float min, float max)
             {
                 Row(card, key, y);
-                var slider = Slider(card, new Vector2(0.5f, 1f), new Vector2(210f, -y), 420f, min, max, Look.Light);
+                var slider = Slider(card, new Vector2(0.5f, 1f), new Vector2(230f, -y), 460f, min, max, Look.Light);
                 y += step;
                 return slider;
             }
             (Button, LocalizedTMP) ChoiceRow(string key)
             {
                 Row(card, key, y);
-                var button = Button("Choice", card, new Vector2(0.5f, 1f), new Vector2(210f, -y), new Vector2(300f, 58f), null, Look.Light);
-                var value = Emerald(Label("Value", button.transform, 34f, WarmWhite, TextAlignmentOptions.Center));
+                var button = Button("Choice", card, new Vector2(0.5f, 1f), new Vector2(230f, -y), new Vector2(360f, 74f), null, Look.Light);
+                var value = Emerald(Label("Value", button.transform, 42f, WarmWhite, TextAlignmentOptions.Center));
                 y += step;
                 return (button, value);
             }
@@ -419,7 +430,7 @@ namespace YBR.EditorTools
             Set(panel, "m_InvertValue", invert.Item2);
             Set(panel, "m_Quality", quality.Item1);
             Set(panel, "m_QualityValue", quality.Item2);
-            Set(panel, "m_Back", Emerald(Button("Back", card, new Vector2(0.5f, 0f), new Vector2(0f, 95f), new Vector2(300f, 66f), "menu_back", Look.Light, 38f)));
+            Set(panel, "m_Back", Emerald(Button("Back", card, new Vector2(0.5f, 0f), new Vector2(0f, 90f), new Vector2(380f, 92f), "menu_back", Look.Light, 52f)));
             return panel;
         }
 
@@ -436,8 +447,8 @@ namespace YBR.EditorTools
 
         static void Row(Transform card, string key, float y)
         {
-            var rect = Place(Rect("Row " + key, card), new Vector2(0.5f, 1f), new Vector2(-280f, -y), new Vector2(420f, 60f));
-            Emerald(Label("Label", rect, 36f, WarmWhite, TextAlignmentOptions.Right, key));
+            var rect = Place(Rect("Row " + key, card), new Vector2(0.5f, 1f), new Vector2(-280f, -y), new Vector2(460f, 80f));
+            Emerald(Label("Label", rect, 44f, WarmWhite, TextAlignmentOptions.Right, key));
         }
 
         // ---- Serialized fields ----
@@ -462,6 +473,13 @@ namespace YBR.EditorTools
             property.arraySize = values.Length;
             for (int i = 0; i < values.Length; i++)
                 property.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        public static void SetFloat(Object target, string field, float value)
+        {
+            var serialized = new SerializedObject(target);
+            serialized.FindProperty(field).floatValue = value;
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 

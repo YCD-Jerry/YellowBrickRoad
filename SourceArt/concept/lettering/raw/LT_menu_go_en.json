@@ -1,0 +1,10 @@
+{
+  "key": "menu_go",
+  "lang": "en",
+  "text": "Set Out",
+  "file": "LT_menu_go_en.png",
+  "status": "complete",
+  "prompt": "Create an isolated single-line text image for a storybook game menu. EXACT text, preserving case and spaces: \"Set Out\". ALL text on ONE horizontal line, never wrapped. Custom original vintage decorative serif lettering: rich emerald-green gem facets, jade highlights, dark forest green interior shading, thin polished gold rim, restrained flared terminals and shallow bevel. Same coherent emerald/gold typographic family across every label. Correct English spelling; no missing or extra characters. Readable at small size, avoid extravagant swashes. Genuine transparent RGBA background and counters. Only requested lettering; NO panel, ornaments, icons, scenery, extra words, checkerboard or opaque background. No golden aura or diffuse glow, only a very tight subtle dark edge shadow in alpha. Wide canvas proportionate to string length, all letters fully visible with 6% transparent margins. Prepared for height256 PNG game UI.",
+  "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-cc99f0fd-db7e-41d3-8747-86c904535def.png",
+  "pack": "1881x836 -> 924x256; transparent source pixels=1063446\r\n"
+}

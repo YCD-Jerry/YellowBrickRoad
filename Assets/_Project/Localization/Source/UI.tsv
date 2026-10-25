@@ -20,12 +20,11 @@ ui_prompt_grab	按住 F  抓住托托！	Hold F  Grab Toto!
 ui_prompt_lie	F  躺下	F  Lie down
 # Main menu
 menu_title	绿野仙踪	The Wonderful Wizard of Oz
-menu_subtitle	黄砖路之旅	Along the Yellow Brick Road
-menu_byline	根据 L. 弗兰克·鲍姆 1900 年的原著	After the 1900 book by L. Frank Baum
+menu_subtitle	黄砖路之旅	Follow the Yellow Brick Road
 menu_start	开始旅程	Start
 menu_settings	设置	Settings
 menu_back	返回	Back
-menu_map	旅程	The Journey
+menu_map	地图	Map
 menu_go	出发	Set Out
 menu_coming	敬请期待	Coming Soon
 menu_locked	先走完上一段路	Finish the road before this one
@@ -62,7 +61,7 @@ set_title	设置	Settings
 set_language	语言	Language
 set_master	总音量	Volume
 set_music	音乐	Music
-set_sfx	音效	Sounds
+set_sfx	音效	SFX
 set_look	鼠标灵敏度	Mouse Sensitivity
 set_invert	上下视角反转	Invert Up / Down
 set_quality	画质	Graphics
@@ -71,7 +70,7 @@ set_quality_fine	精致	Detailed
 set_on	开	On
 set_off	关	Off
 # In-game menu
-pause_title	休息一下	Paused
+pause_title	暂停	Pause
 pause_resume	继续	Resume
 pause_settings	设置	Settings
 pause_map	回到旅程地图	Back to the Map

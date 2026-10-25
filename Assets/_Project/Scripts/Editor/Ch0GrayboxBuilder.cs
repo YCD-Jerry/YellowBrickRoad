@@ -1075,7 +1075,7 @@ namespace YBR.EditorTools
 
         static Hud BuildHud(PlayerInteractor interactor)
         {
-            var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(ProjectSetup.FontAssetPath);
+            var font = MenuUi.Font;      // storybook face: Libre Baskerville + LXGW WenKai
             var canvasGo = new GameObject("HUD");
             var canvas = canvasGo.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
