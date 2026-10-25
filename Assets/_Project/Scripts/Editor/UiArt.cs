@@ -53,5 +53,32 @@ namespace YBR.EditorTools
             AssetDatabase.SaveAssets();
             return asset;
         }
+
+        /// <summary>
+        /// Soft gradients (UI_Scrim, UI_SubtitleBand) band badly when compressed: keep them lossless,
+        /// clamped and without mips. The illustrations keep their full 1536 width.
+        /// </summary>
+        public static void ConfigureTextures()
+        {
+            foreach (var name in new[] { "UI_Scrim", "UI_SubtitleBand" })
+            {
+                if (AssetImporter.GetAtPath($"{k_Folder}/{name}.png") is not TextureImporter importer)
+                    continue;
+                importer.textureType = TextureImporterType.Default;
+                importer.alphaIsTransparency = true;
+                importer.mipmapEnabled = false;
+                importer.wrapMode = TextureWrapMode.Clamp;
+                importer.textureCompression = TextureImporterCompression.Uncompressed;
+                importer.SaveAndReimport();
+            }
+            foreach (var guid in AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/_Project/Art/Narration" }))
+            {
+                var importer = (TextureImporter)AssetImporter.GetAtPath(AssetDatabase.GUIDToAssetPath(guid));
+                importer.npotScale = TextureImporterNPOTScale.None;
+                importer.mipmapEnabled = false;
+                importer.maxTextureSize = 2048;
+                importer.SaveAndReimport();
+            }
+        }
     }
 }

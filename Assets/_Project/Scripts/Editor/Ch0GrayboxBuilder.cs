@@ -162,7 +162,8 @@ namespace YBR.EditorTools
             orbital.VerticalAxis = vertical;
             playerCamGo.AddComponent<CinemachineRotationComposer>();
             // Indoors the camera stays inside the room: the house walls and roof (on the house layer) push
-            // it in front of them, so they never need hiding. Furniture does not move the camera.
+            // it in front of them, so they never need hiding. The prairie ground is on that layer too, so
+            // the camera never sinks below it. Furniture does not move the camera.
             var deoccluder = playerCamGo.AddComponent<CinemachineDeoccluder>();
             deoccluder.CollideAgainst = 1 << k_HouseLayer;
             deoccluder.AvoidObstacles.Enabled = true;
@@ -329,6 +330,9 @@ namespace YBR.EditorTools
             var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
             ground.name = "Ground";
             ground.transform.SetParent(parent);
+            // On the camera's collision layer too: looking up from low down, the camera slides along
+            // the ground instead of dipping under it (the plane is one-sided, so from below it vanishes).
+            ground.layer = k_HouseLayer;
             ground.transform.localScale = new Vector3(12f, 1f, 12f);
             var groundMat = Mat("Ground", new Color(0.46f, 0.41f, 0.3f));
             // Codex's sun-baked prairie earth (ART-073), one tile every 4 m across the 120 m plane.
@@ -1075,15 +1079,18 @@ namespace YBR.EditorTools
             ring.raycastTarget = false;
             Set(hud, "m_HoldFill", ring);
 
-            // Subtitles, bottom.
-            var subtitle = Group("Subtitle", root, new Vector2(0.5f, 0f), new Vector2(0f, 90f), new Vector2(1300f, 110f), new Vector2(0.5f, 0.5f));
-            var subtitleBack = subtitle.gameObject.AddComponent<Image>();
-            subtitleBack.color = new Color(0f, 0f, 0f, 0.35f);
-            subtitleBack.raycastTarget = false;
+            // Subtitles, bottom: a soft warm-dark band that fades out at every edge (no hard box).
+            UiArt.ConfigureTextures();
+            var subtitle = Group("Subtitle", root, new Vector2(0.5f, 0f), new Vector2(0f, 96f), new Vector2(1500f, 150f), new Vector2(0.5f, 0.5f));
+            UiPicture("Band", subtitle.transform, "UI_SubtitleBand", Vector2.zero, Vector2.one);
             var speaker = Text("Speaker", subtitle.transform, font, 26f, new Color(0.95f, 0.82f, 0.55f), TextAlignmentOptions.Top);
-            ((RectTransform)speaker.transform).offsetMin = new Vector2(20f, 52f);
+            var speakerRect = (RectTransform)speaker.transform;
+            speakerRect.offsetMin = new Vector2(120f, 72f);
+            speakerRect.offsetMax = new Vector2(-120f, -22f);
             var line = Text("Line", subtitle.transform, font, 32f, warmWhite, TextAlignmentOptions.Top);
-            ((RectTransform)line.transform).offsetMax = new Vector2(-20f, -40f);
+            var lineRect = (RectTransform)line.transform;
+            lineRect.offsetMin = new Vector2(160f, 10f);
+            lineRect.offsetMax = new Vector2(-160f, -60f);
             Set(hud, "m_SubtitleGroup", subtitle);
             Set(hud, "m_SpeakerText", speaker);
             Set(hud, "m_LineText", line);
@@ -1094,14 +1101,21 @@ namespace YBR.EditorTools
 
             // Narration page.
             var narration = FullScreen("Narration", root, new Color(0.04f, 0.04f, 0.045f));
-            // Old paper behind every page (ART-060).
-            UiPicture("Paper", narration.transform, "UI_NarrationPaper", Vector2.zero, Vector2.one);
-            // The page's illustration sits behind the title and text (its edges already fade to dark).
-            var illustration = Group("IllustrationGroup", narration.transform, new Vector2(0.5f, 0.565f), Vector2.zero, new Vector2(960f, 640f), new Vector2(0.5f, 0.5f));
+            // Old paper behind text-only pages (ART-060).
+            var paper = UiPicture("Paper", narration.transform, "UI_NarrationPaper", Vector2.zero, Vector2.one);
+            // Illustrated pages: the painting fills the whole screen (cropped to cover, never letterboxed),
+            // a dark scrim rises from the bottom, and the divider and text sit over it.
+            var illustration = Group("IllustrationGroup", narration.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1920f, 1280f), new Vector2(0.5f, 0.5f));
             var illustrationImage = illustration.gameObject.AddComponent<RawImage>();
             illustrationImage.raycastTarget = false;
+            var cover = illustration.gameObject.AddComponent<AspectRatioFitter>();
+            cover.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            cover.aspectRatio = 1.5f;      // ART-050..055 are 1536 x 1024
+            var scrim = UiPicture("Scrim", narration.transform, "UI_Scrim", Vector2.zero, new Vector2(1f, 0.5f));
             Set(hud, "m_IllustrationGroup", illustration);
             Set(hud, "m_IllustrationImage", illustrationImage);
+            Set(hud, "m_Paper", paper);
+            Set(hud, "m_Scrim", scrim);
             var title = Text("Title", narration.transform, font, 60f, warmWhite, TextAlignmentOptions.Center);
             var titleRect = (RectTransform)title.transform;
             titleRect.anchorMin = new Vector2(0.1f, 0.62f);
@@ -1109,6 +1123,12 @@ namespace YBR.EditorTools
             var bodyGroup = Group("BodyGroup", narration.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, -40f), new Vector2(1300f, 300f), new Vector2(0.5f, 0.5f));
             var body = Text("Body", bodyGroup.transform, font, 38f, warmWhite, TextAlignmentOptions.Center);
             body.Text.lineSpacing = 30f;
+            // Codex's divider (ART-061) above the text on illustrated pages; it fades in with the text.
+            var divider = UiPicture("Divider", bodyGroup.transform, "UI_Ornament", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f));
+            var dividerRect = (RectTransform)divider.transform;
+            dividerRect.sizeDelta = new Vector2(760f, 98f);
+            dividerRect.anchoredPosition = new Vector2(0f, 30f);
+            Set(hud, "m_BodyDivider", divider);
             var continueGroup = Group("ContinueGroup", narration.transform, new Vector2(0.5f, 0f), new Vector2(0f, 90f), new Vector2(800f, 40f), new Vector2(0.5f, 0.5f));
             var continueText = Text("Continue", continueGroup.transform, font, 24f, warmWhite, TextAlignmentOptions.Center);
             var ornament = UiPicture("Ornament", title.transform, "UI_Ornament", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f));

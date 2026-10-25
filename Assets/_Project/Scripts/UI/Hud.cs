@@ -46,9 +46,15 @@ namespace YBR.UI
         [Tooltip("Top-right Skip on narration pages: click it, or press Esc, to skip the rest of the page.")]
         [SerializeField] CanvasGroup m_SkipGroup;
         [SerializeField] LocalizedTMP m_SkipText;
-        [Tooltip("Storybook illustration above the narration text (SourceArt ART-050..055).")]
+        [Tooltip("Storybook illustration filling the whole page behind the text (SourceArt ART-050..055).")]
         [SerializeField] CanvasGroup m_IllustrationGroup;
         [SerializeField] RawImage m_IllustrationImage;
+        [Tooltip("Old paper (ART-060), shown only behind text-only pages.")]
+        [SerializeField] GameObject m_Paper;
+        [Tooltip("Dark gradient rising from the bottom of illustrated pages so the text reads over the painting.")]
+        [SerializeField] GameObject m_Scrim;
+        [Tooltip("The ornament line (ART-061) above the page text when the page has no title.")]
+        [SerializeField] GameObject m_BodyDivider;
 
         [Header("Title card")]
         [Tooltip("Full-screen chapter card (ART-062) with the chapter name and the ornament (ART-061).")]
@@ -65,6 +71,7 @@ namespace YBR.UI
         bool m_ObjectiveVisible;
         bool m_TutorialVisible;
         bool m_SkipRequested;
+        Coroutine m_Drift;
 
         public bool NarrationShowing { get; private set; }
 
@@ -238,6 +245,8 @@ namespace YBR.UI
             }
             if (m_TitleOrnament != null)
                 m_TitleOrnament.SetActive(title != null);
+            if (m_BodyDivider != null)
+                m_BodyDivider.SetActive(title == null);
 
             yield return Skippable(FadeGroup(m_NarrationGroup, 1f, 0.8f));
 
@@ -252,6 +261,9 @@ namespace YBR.UI
                 {
                     m_IllustrationImage.texture = image;
                     m_IllustrationGroup.alpha = 0f;
+                    if (m_Drift != null)
+                        StopCoroutine(m_Drift);
+                    m_Drift = StartCoroutine(Drift(m_IllustrationGroup.transform));
                 }
                 if (illustrated && image != null)
                     yield return Skippable(FadeGroup(m_IllustrationGroup, 1f, 0.9f));
@@ -288,21 +300,35 @@ namespace YBR.UI
             NarrationShowing = false;
         }
 
-        /// <summary>Illustrated pages: title at the top, picture in the middle, text below it.
-        /// Text-only pages keep the title and text centred.</summary>
+        /// <summary>A slow push-in on the painting while its page is up, so it never sits dead still.</summary>
+        static IEnumerator Drift(Transform picture)
+        {
+            for (float t = 0f; t < 16f; t += Time.unscaledDeltaTime)
+            {
+                picture.localScale = Vector3.one * Mathf.Lerp(1f, 1.06f, Mathf.SmoothStep(0f, 1f, t / 16f));
+                yield return null;
+            }
+        }
+
+        /// <summary>Illustrated pages: the painting fills the screen with the title at the top and the
+        /// divider and text over a dark scrim at the bottom. Text-only pages sit centred on old paper.</summary>
         void SetPageLayout(bool illustrated)
         {
             if (m_IllustrationGroup == null)
                 return;
             var title = (RectTransform)m_NarrationTitle.transform;
             var body = (RectTransform)m_NarrationBodyGroup.transform;
+            if (m_Paper != null)
+                m_Paper.SetActive(!illustrated);
+            if (m_Scrim != null)
+                m_Scrim.SetActive(illustrated);
             if (illustrated)
             {
-                title.anchorMin = new Vector2(0.1f, 0.87f);
-                title.anchorMax = new Vector2(0.9f, 0.97f);
-                body.anchorMin = body.anchorMax = new Vector2(0.5f, 0.19f);
+                title.anchorMin = new Vector2(0.1f, 0.85f);
+                title.anchorMax = new Vector2(0.9f, 0.96f);
+                body.anchorMin = body.anchorMax = new Vector2(0.5f, 0.2f);
                 body.anchoredPosition = Vector2.zero;
-                body.sizeDelta = new Vector2(1300f, 180f);
+                body.sizeDelta = new Vector2(1400f, 200f);
             }
             else
             {
