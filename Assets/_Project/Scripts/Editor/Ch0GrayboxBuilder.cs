@@ -87,7 +87,9 @@ namespace YBR.EditorTools
             var shedRoof = Box("ShedRoof", shed.transform.parent, new Vector3(14f, 3.2f, 7f), new Vector3(5.4f, 0.4f, 4.4f), "Roof");
             // Henry runs to the barn door (beside it, clear of its swing), opens it and goes in.
             var henryRunTarget = Marker("HenryRunTarget", kansas.transform, new Vector3(13.4f, 0.75f, 4.2f));
-            var henryInShed = Marker("HenryInShed", kansas.transform, new Vector3(12.5f, 0.75f, 6.4f));
+            // Then straight through the 1.2 m doorway (x 11.9-13.1, front face z 5): just in front, then inside.
+            var henryAtDoor = Marker("HenryAtDoor", kansas.transform, new Vector3(12.55f, 0.75f, 4.5f));
+            var henryInShed = Marker("HenryInShed", kansas.transform, new Vector3(12.55f, 0.75f, 6.6f));
             // Henry sits on the doorstep watching the sky; Em washes dishes at the washstand, back to the room.
             var henry = Figure("Henry", kansas.transform, new Vector3(0.4f, 0.62f, -3.6f), 180f, "Henry", 0.62f);
             var em = Figure("Em", kansas.transform, new Vector3(2.55f, k_FloorTop + 0.8f, 0.3f), 90f, "Em", 0.8f);
@@ -285,6 +287,7 @@ namespace YBR.EditorTools
             Set(director, "m_StickPickup", stick.GetComponent<Interactable>());
             Set(director, "m_Henry", henry);
             Set(director, "m_HenryRunTarget", henryRunTarget);
+            Set(director, "m_HenryAtDoor", henryAtDoor);
             Set(director, "m_HenryInShed", henryInShed);
             Set(director, "m_ShedDoor", shedDoor);
             Set(director, "m_Em", em);
