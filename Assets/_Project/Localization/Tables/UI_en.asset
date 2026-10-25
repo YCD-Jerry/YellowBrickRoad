@@ -83,7 +83,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 812654456201217
-    m_Localized: Along the Yellow Brick Road
+    m_Localized: Follow the Yellow Brick Road
     m_Metadata:
       m_Items: []
   - m_Id: 812654456201218
@@ -91,7 +91,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 812654464589824
-    m_Localized: Begin the Journey
+    m_Localized: Start
     m_Metadata:
       m_Items: []
   - m_Id: 812654464589825
@@ -103,7 +103,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 812654464589827
-    m_Localized: The Journey
+    m_Localized: Map
     m_Metadata:
       m_Items: []
   - m_Id: 812654464589828
@@ -245,7 +245,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 812654464589862
-    m_Localized: Sounds
+    m_Localized: SFX
     m_Metadata:
       m_Items: []
   - m_Id: 812654464589863
@@ -277,7 +277,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 812654464589870
-    m_Localized: Paused
+    m_Localized: Pause
     m_Metadata:
       m_Items: []
   - m_Id: 812654464589871

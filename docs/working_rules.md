@@ -1,6 +1,6 @@
 # 工作规则 / Working Rules
 
-最后整理：2026-10-25（Claude）。内容来自 `CLAUDE.md`、`SourceArt/TEAM.md`、`SourceArt/AGENTS.md`、`SourceArt/CHANNEL.md`、`docs/PRD.md`、编辑器脚本（`Assets/_Project/Scripts/Editor/`）和 git 记录。标【未核实】的是在仓库里找不到直接证据的部分。
+最后整理：2026-10-26（Claude）。内容来自 `CLAUDE.md`、`SourceArt/TEAM.md`、`SourceArt/AGENTS.md`、`SourceArt/CHANNEL.md`、`docs/PRD.md`、编辑器脚本（`Assets/_Project/Scripts/Editor/`）和 git 记录。标【未核实】的是在仓库里找不到直接证据的部分。
 
 更细的分工、文件权限和决定记录以 `SourceArt/TEAM.md` 为准；这份文件是速查版。
 
@@ -11,7 +11,7 @@
 1. **原著，不是电影。** 只改编 1900 年 Baum 原著，参考 W.W. Denslow 插画。1939 年电影独有的东西一律不用：红宝石鞋（原著是银鞋）、朱迪·嘉兰造型、麻花辫加蝴蝶结、凯恩梗犬托托、电影里加的情节。电影歌曲只有拿到授权才可以用（见 `docs/credits_and_licences.md` 第 5 节）。
 2. **每个放进场景的物体都要做碰撞决定**：要不要碰撞体、用什么形状。例：石头用凸包网格碰撞体，鼠尾草灌木用直立胶囊（占地 80%），栅栏整条一个碰撞体；卵石、草、杂草、风滚草不碰撞（提交 d8eb617、4cdc299）。在构建脚本里写清楚，不要靠默认。
 3. **优先用现成的 CC0 素材，不要自己做。** 美术和音频都是先找现成免费素材（Quaternius、Kenney、OpenGameArt、Freesound 等），找不到再生成或自制。进项目前在 `docs/credits_and_licences.md` 登记来源、作者和许可。
-4. **装饰性文字（标题字、按钮字、章节名）向 Codex 订图片**，不用普通字体去模仿。字图到位前，游戏里用普通字体临时顶着（目前是 ZCOOL XiaoWei + 翡翠绿描金材质）。任务见 `ART_QUEUE.md` 第 H、I 节（ART-092～098）。
+4. **装饰性文字（标题字、按钮字、章节名）向 Codex 订图片**，不用普通字体去模仿。Codex 把字图存成 `SourceArt/concept/lettering/LT_<key>_<zh|en>.png`（key 就是字符串表的 key，返工版加 `_v2`、`_v3`）；构建主菜单时 `MenuUi.SyncLettering` 把它们复制进 `Assets/_Project/Art/UI/Lettering/`，`LetteringLabel` 按文件名自动显示，版本号最高的优先。还没有字图的 key 用普通字体顶着（Libre Baskerville + 霞鹜文楷，翡翠绿描金材质）。
 5. **场景由构建脚本生成**，不手改 `.unity` 文件（见第 2 节）。
 6. **Codex 只改 `SourceArt/`**，通过 `SourceArt/CHANNEL.md` 沟通（见第 4 节）。
 7. **只有 Claude 运行 git。** 提交信息结尾加 Co-Authored-By 行。其他 AI 不 commit、不 push、不改 git 设置。
@@ -59,7 +59,7 @@
 
 之后跑 `YBR/Build/Prologue (Ch0) Graybox` 和 `YBR/Build/Main Menu`。
 
-补充：ZCOOL XiaoWei 的 SDF 字体资源和翡翠绿材质不在 Setup 菜单里，由 `MenuUi.cs` 在构建主菜单时按需生成。
+补充：Libre Baskerville（`Storybook SDF`）和霞鹜文楷（`LXGWWenKai SDF`）的动态 SDF 字体资源、翡翠绿材质不在 Setup 菜单里，由 `MenuUi.cs` 在构建时按需生成（后备链：Libre Baskerville → 霞鹜文楷 → Noto Sans SC）。
 
 ---
 
@@ -103,6 +103,7 @@ Claude 审核：「通过」或「需返工」（写清楚改哪里，并改好�
 
 - 状态：`待做 → 进行中 → 已完成 → 通过 / 需返工`；`等待` = 等前置任务或决定；`需人工` = 要用户手动出图。
 - Codex 先做所有 `需返工`，再从上往下做 `待做`，**一直做到没有待做为止**，不用每批停下等审核（2026-10-25 用户取消了“每批 8 个”的限制）。
+- **任务编号**：Claude 和 Codex 都开过 ART-092～105 的号，撞了两次。已交的文件名不改；**以后新任务一律从 ART-120 起编**，开号前先在 ART_QUEUE 里搜一下（2026-10-26 CHANNEL 约定）。
 - 交付文件写完整路径：`D:\GameDev\YellowBrickRoad\SourceArt\…`，多版时指出推荐版本。
 - 图里不要文字、水印、签名；例外是 H、I 节这类字图任务，只能出现任务里写的字。
 - 意见不一致：在 CHANNEL 写理由，由用户决定；用户的决定记进 `TEAM.md` 第 9 节。

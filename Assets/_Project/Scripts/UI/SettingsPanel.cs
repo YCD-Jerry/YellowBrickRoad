@@ -23,6 +23,10 @@ namespace YBR.UI
         [SerializeField] Button m_Quality;
         [SerializeField] LocalizedTMP m_QualityValue;
         [SerializeField] Button m_Back;
+        [Header("Codex's lettering for the values")]
+        [SerializeField] ChoiceLettering m_LanguageLettering;
+        [SerializeField] ChoiceLettering m_InvertLettering;
+        [SerializeField] ChoiceLettering m_QualityLettering;
 
         /// <summary>The player pressed Back.</summary>
         public event Action Closed;
@@ -83,9 +87,18 @@ namespace YBR.UI
             m_LookSpeed.SetValueWithoutNotify(GameSettings.LookSpeed);
             // Each language is named in itself, so it can always be found.
             m_LanguageValue.Clear();
-            m_LanguageValue.Text.text = GameSettings.CurrentLanguage() == "en" ? "English" : "中文";
-            m_InvertValue.Set(Loc.Get(Loc.UI, GameSettings.InvertY ? "set_on" : "set_off"));
-            m_QualityValue.Set(Loc.Get(Loc.UI, GameSettings.Quality == 0 ? "set_quality_smooth" : "set_quality_fine"));
+            bool english = GameSettings.CurrentLanguage() == "en";
+            m_LanguageValue.Text.text = english ? "English" : "中文";
+            string invert = GameSettings.InvertY ? "set_on" : "set_off";
+            string quality = GameSettings.Quality == 0 ? "set_quality_smooth" : "set_quality_fine";
+            m_InvertValue.Set(Loc.Get(Loc.UI, invert));
+            m_QualityValue.Set(Loc.Get(Loc.UI, quality));
+            if (m_LanguageLettering != null)
+                m_LanguageLettering.Show("lang", english ? "en" : "zh");      // each language named in itself
+            if (m_InvertLettering != null)
+                m_InvertLettering.Show(invert, english ? "en" : "zh");
+            if (m_QualityLettering != null)
+                m_QualityLettering.Show(quality, english ? "en" : "zh");
             m_Syncing = false;
         }
     }

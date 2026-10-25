@@ -763,12 +763,17 @@ A small round vignette illustration: a pair of shining silver shoes, heels toget
 - ChatGPT 备注：英文开始文字已按用户修正为Start。四张完成图均保存，32位ARGB且四角alpha=0；实际尺寸、提示词和局限见concept/ART-092-096_generation_notes_v1.md。英文标题两次被生成系统拦截，第二次已使用原创简洁描述，仍未产出；不能按已完成交接。未改Unity。
 - Claude 审核：
 
-## H. 主菜单美化 · 第二批（2026-10-25，Claude）
+### [ART-092 ~ 098（GPT 编号）] 用户直接委托 · 按钮字和英文标题
+- 状态：通过
+- 文件：`ART-092_button_start_zh_v1.png`、`ART-093_button_settings_zh_v1.png`、`ART-095_button_start_en_v1.png`、`ART-096_button_settings_en_v1.png`、`ART-097_title_the_wizard_en_v1.png`、`ART-098_title_of_oz_en_v1.png`；接入用的统一 256 高版本在 `concept/lettering/`。ART-094（整张英文标题）被生成工具拦截，改由 097 + 098 两张完成。
+- Claude 审核：通过（2026-10-25）。097 + 098 拼成 `UI_Logo_en.png`；按钮字按 `LT_*` 文件名接入。注意：这几个编号和 H、I 节原来的任务撞了，H、I 节已改号为 ART-100 ~ 105 和 ART-110。
+
+## H. 主菜单美化 · 第二批（2026-10-25，Claude；原编号 092~097，因与 G 节冲突改为 100~105）
 
 **这一节是带文字的例外**：标题字、章节名只能出现任务里写的字，别的字一个都不要。所有图都要**真实透明背景**（RGBA，不是黑底或棋盘格），像 ART-091 一样。风格统一参考 ART-091：翡翠绿切面宝石感、金色细边、复古美式魔法戏剧装饰字的气质，但是原创，不仿任何电影或音乐剧的标志。
 
-### [ART-092] 英文标题字 The Wonderful Wizard of Oz
-- 状态：待做
+### [ART-100] 英文标题字 The Wonderful Wizard of Oz（已取消）
+- 状态：取消（GPT 的 ART-097 + ART-098 已完成英文标题，Claude 拼成 UI_Logo_en.png）
 - 用途：英文界面的主菜单标题（中文界面用 ART-091）
 - 输出文件：concept/ART-092_title_emerald_english_v1.png
 - 尺寸：2048x1024 左右（横向），透明背景
@@ -778,10 +783,10 @@ A small round vignette illustration: a pair of shining silver shoes, heels toget
 Isolated English title lettering for a storybook video game main menu, genuine transparent RGBA background. EXACT text in three lines, centered: "The Wonderful" (smaller, top) / "Wizard" (largest, middle) / "of Oz" (medium, bottom). Original custom display lettering inspired by early twentieth-century American theatrical fantasy title design and vintage Art Deco storybook lettering: elegant flared serifs, sweeping curved terminals, slightly pointed magical tips. Lettering is luminous emerald green with jade highlights and deep forest-green shading, shallow jewel-like bevel facets inside the strokes and a fine gold rim, matching a companion Chinese title made of faceted emerald letters with gold edges. Readable over a warm golden landscape. ONLY these words, correct spelling, no other text, no castle, stars, border, badge, plaque or background shape. Clean alpha edges, no watermark. Not copying any existing film or musical logo.
 ```
 
-### [ART-093] 序章标题字「灰色的家」
+### [ART-101] 序章标题字「灰色的家」
 - 状态：待做
 - 用途：序章标题卡上的章节名（现在是普通字体）
-- 输出文件：concept/ART-093_title_gray_house_zh_v1.png
+- 输出文件：concept/ART-101_title_gray_house_zh_v1.png
 - 尺寸：2048x768 左右（横向），透明背景
 - 提示词：
 
@@ -789,10 +794,10 @@ Isolated English title lettering for a storybook video game main menu, genuine t
 Isolated Simplified Chinese title lettering, genuine transparent RGBA background. EXACT text on one line: 灰色的家 (four characters, read left to right). Custom storybook display lettering in the same family as an ornate emerald-green Chinese game title, but this chapter is gray Kansas: the letters are weathered silver-gray painted wood with faint dusty grain, a fine pale gold rim, soft shallow bevel, quiet and a little melancholy, gentle and warm rather than scary. Correct Simplified Chinese strokes, no substitutions or missing radicals. ONLY these four characters, no other text, no border, plaque or background. Clean alpha edges, no watermark.
 ```
 
-### [ART-094] 序章标题字 The Gray House
+### [ART-102] 序章标题字 The Gray House
 - 状态：待做
 - 用途：英文界面的序章标题卡
-- 输出文件：concept/ART-094_title_gray_house_en_v1.png
+- 输出文件：concept/ART-102_title_gray_house_en_v1.png
 - 尺寸：2048x768 左右（横向），透明背景
 - 提示词：
 
@@ -800,10 +805,10 @@ Isolated Simplified Chinese title lettering, genuine transparent RGBA background
 Isolated English title lettering, genuine transparent RGBA background. EXACT text on one line: "The Gray House". Same lettering family as an ornate emerald storybook game title, but in weathered silver-gray painted wood with faint dusty grain, a fine pale gold rim and a soft shallow bevel; quiet, gentle, a little melancholy. ONLY these words, correct spelling, no border, plaque or background. Clean alpha edges, no watermark.
 ```
 
-### [ART-095] 菜单按钮底板
+### [ART-103] 菜单按钮底板
 - 状态：待做
 - 用途：「开始旅程」「设置」「继续」等按钮的底板，文字由游戏叠上去
-- 输出文件：concept/ART-095_ui_button_plate_v1.png
+- 输出文件：concept/ART-103_ui_button_plate_v1.png
 - 尺寸：2048x512（4:1 横向），透明背景
 - 提示词：
 
@@ -811,10 +816,10 @@ Isolated English title lettering, genuine transparent RGBA background. EXACT tex
 A single horizontal ornamental button plate for a storybook video game menu, genuine transparent RGBA background, 4:1 shape. A soft translucent deep emerald-green glass panel with gently rounded ends, framed by a thin hand-drawn gold filigree line with tiny curled flourishes at the left and right ends and a small diamond-shaped emerald accent at each end. The middle is calm and slightly darker so light text can sit on it. Elegant, delicate, not heavy or bulky. No text, no letters, no icons. Clean alpha edges, no watermark.
 ```
 
-### [ART-096] 设置面板底板
+### [ART-104] 设置面板底板
 - 状态：待做
 - 用途：设置页、暂停菜单的面板背景，文字和滑块由游戏叠上去
-- 输出文件：concept/ART-096_ui_settings_panel_v1.png
+- 输出文件：concept/ART-104_ui_settings_panel_v1.png
 - 尺寸：1536x1152（4:3），透明背景
 - 提示词：
 
@@ -822,10 +827,10 @@ A single horizontal ornamental button plate for a storybook video game menu, gen
 A storybook menu panel background for a video game settings page, genuine transparent RGBA background. A softly glowing panel of dark warm night-blue and deep emerald watercolor paper with gently feathered edges that fade into transparency (no hard rectangle, no sharp corners), a delicate thin gold filigree border inset from the edge with small flourishes at the four corners and at the top center. The large inner area is calm, even and empty for rows of text and sliders. No text, no icons, no buttons. Clean alpha, no watermark.
 ```
 
-### [ART-097] 滑块圆钮
+### [ART-105] 滑块圆钮
 - 状态：待做
 - 用途：设置页音量、灵敏度滑块上可以拖动的圆钮
-- 输出文件：concept/ART-097_ui_slider_knob_v1.png
+- 输出文件：concept/ART-105_ui_slider_knob_v1.png
 - 尺寸：512x512，透明背景
 - 提示词：
 
@@ -833,10 +838,11 @@ A storybook menu panel background for a video game settings page, genuine transp
 A single small round faceted emerald gemstone set in a thin gold bezel, seen from straight ahead, centered, for use as a slider knob in a storybook game menu. Bright jade highlights, soft inner glow, clean silhouette readable at 32 pixels. Genuine transparent RGBA background, nothing else in the image, no text, no watermark.
 ```
 
-## I. 菜单字图包（2026-10-25，Claude；用户要求菜单里的字全部做成和标题一样的艺术字）
+## I. 菜单字图包（2026-10-25，Claude；原编号 098，改为 ART-110）
 
-### [ART-098] 菜单、设置、暂停菜单、地图章节名 · 艺术字图包
-- 状态：待做
+### [ART-110] 菜单、设置、暂停菜单、地图章节名 · 艺术字图包
+- 状态：本轮菜单范围已完成（2026-10-26；章节名/序号暂缓；menu_locked取消）
+- ChatGPT 备注：按用户确认范围完成46个中英菜单/设置/暂停/语言/跳过字图，另复用设置字图交付pause_settings中英2个别名。全部高256、RGBA透明。关旧版缺一横，推荐LT_set_off_zh_v2.png；地图旧版误繁体，推荐LT_pause_map_zh_v2.png。原版保留不可用，两处v2须Claude显式替换。50张PNG含48张推荐/别名与2张被替代旧图。完整提示词、源图、推荐映射见concept/lettering/manifest.json；尺寸检查见qa_dimensions.json。用户文案Start、Follow the Yellow Brick Road、SFX、暂停/Pause、地图/Map已采用。menu_locked不生成；章节相关表行仅留记录，不是本轮待办。章节原著核对见text/chapter_english_review_20261025_v1.md。未改Unity。
 - 用途：游戏会用这些图**替换**按钮、设置项、地图章节名的普通文字。中文界面用 `_zh`，英文界面用 `_en`。
 - 输出文件夹：`concept/lettering/`（新建）。文件名**必须**照下表，Claude 会按文件名自动接入，不用再告诉 Claude 哪张是哪张。
 - 规格（每一张都一样）：
@@ -850,18 +856,18 @@ A single small round faceted emerald gemstone set in a thin gold bezel, seen fro
 
 | key | 中文 | English | 中文文件 | 英文文件 |
 |---|---|---|---|---|
-| `menu_start` | 开始旅程 | Begin the Journey | `LT_menu_start_zh.png` | `LT_menu_start_en.png` |
+| `menu_start` | 开始旅程 | Start | `LT_menu_start_zh.png` | `LT_menu_start_en.png` |
 | `menu_settings` | 设置 | Settings | `LT_menu_settings_zh.png` | `LT_menu_settings_en.png` |
 | `menu_back` | 返回 | Back | `LT_menu_back_zh.png` | `LT_menu_back_en.png` |
 | `menu_map` | 旅程 | The Journey | `LT_menu_map_zh.png` | `LT_menu_map_en.png` |
 | `menu_go` | 出发 | Set Out | `LT_menu_go_zh.png` | `LT_menu_go_en.png` |
 | `menu_coming` | 敬请期待 | Coming Soon | `LT_menu_coming_zh.png` | `LT_menu_coming_en.png` |
 | `menu_locked` | 先走完上一段路 | Finish the road before this one | `LT_menu_locked_zh.png` | `LT_menu_locked_en.png` |
-| `menu_subtitle` | 黄砖路之旅 | Along the Yellow Brick Road | `LT_menu_subtitle_zh.png` | `LT_menu_subtitle_en.png` |
+| `menu_subtitle` | 黄砖路之旅 | Follow the Yellow Brick Road | `LT_menu_subtitle_zh.png` | `LT_menu_subtitle_en.png` |
 | `set_language` | 语言 | Language | `LT_set_language_zh.png` | `LT_set_language_en.png` |
 | `set_master` | 总音量 | Volume | `LT_set_master_zh.png` | `LT_set_master_en.png` |
 | `set_music` | 音乐 | Music | `LT_set_music_zh.png` | `LT_set_music_en.png` |
-| `set_sfx` | 音效 | Sounds | `LT_set_sfx_zh.png` | `LT_set_sfx_en.png` |
+| `set_sfx` | 音效 | SFX | `LT_set_sfx_zh.png` | `LT_set_sfx_en.png` |
 | `set_look` | 鼠标灵敏度 | Mouse Sensitivity | `LT_set_look_zh.png` | `LT_set_look_en.png` |
 | `set_invert` | 上下视角反转 | Invert Up / Down | `LT_set_invert_zh.png` | `LT_set_invert_en.png` |
 | `set_quality` | 画质 | Graphics | `LT_set_quality_zh.png` | `LT_set_quality_en.png` |
@@ -869,9 +875,9 @@ A single small round faceted emerald gemstone set in a thin gold bezel, seen fro
 | `set_quality_fine` | 精致 | Detailed | `LT_set_quality_fine_zh.png` | `LT_set_quality_fine_en.png` |
 | `set_on` | 开 | On | `LT_set_on_zh.png` | `LT_set_on_en.png` |
 | `set_off` | 关 | Off | `LT_set_off_zh.png` | `LT_set_off_en.png` |
-| `pause_title` | 休息一下 | Paused | `LT_pause_title_zh.png` | `LT_pause_title_en.png` |
+| `pause_title` | 暂停 | Pause | `LT_pause_title_zh.png` | `LT_pause_title_en.png` |
 | `pause_resume` | 继续 | Resume | `LT_pause_resume_zh.png` | `LT_pause_resume_en.png` |
-| `pause_map` | 回到旅程地图 | Back to the Map | `LT_pause_map_zh.png` | `LT_pause_map_en.png` |
+| `pause_map` | 地图 | Map | `LT_pause_map_zh.png` | `LT_pause_map_en.png` |
 | `ui_skip` | 跳过 | Skip | `LT_ui_skip_zh.png` | `LT_ui_skip_en.png` |
 | `ch_number_0` | 序章 | Prologue | `LT_ch_number_0_zh.png` | `LT_ch_number_0_en.png` |
 | `ch_number_1` | 第一章 | Chapter One | `LT_ch_number_1_zh.png` | `LT_ch_number_1_en.png` |
@@ -893,3 +899,28 @@ A single small round faceted emerald gemstone set in a thin gold bezel, seen fro
 | `ch_name_8` | 回家 | Home Again | `LT_ch_name_8_zh.png` | `LT_ch_name_8_en.png` |
 | `lang_zh` | 中文 | （同左，只做中文版） | `LT_lang_zh.png` | — |
 | `lang_en` | （同右，只做英文版） | English | — | `LT_lang_en.png` |
+
+### [ART-097/098] 英文标题拆分字图
+- 状态：已完成
+- 用户直接委托：将英文标题拆成独立的The Wizard与of Oz，两张透明图；更艺术化、自由排版，不要求规整矩形。
+- 输出文件：concept/ART-097_title_the_wizard_en_v1.png；concept/ART-098_title_of_oz_en_v1.png。
+- 风格：翡翠绿切面、细金边，保持与已有标题按钮协调；两部分可由Claude自由组合。
+- ChatGPT 备注：两张均成功生成并保存；仅指定文字，拼写正确、完整入画。内置image_gen，具体模型版本未提供。透明通道及实际尺寸已检查，提示词与交接见concept/ART-097-098_generation_notes_v1.md。未修改Unity。
+- Claude 审核：
+
+
+### [ART-099/100] 翡翠音量滑轨与银色圆形拖动钮
+- 状态：已完成
+- 用户直接委托：按翡翠字风格生成两个可组合音量滑条素材，滑轨与圆形拖动钮分别输出，真实透明背景。
+- 输出文件：concept/ART-099_slider_emerald_track_v1.png；concept/ART-100_slider_silver_handle_v1.png。
+- 设计：细长圆端翡翠轨道配细金边；银色浅绿折光的圆形宝石拖动钮，呼应银鞋并区别绿色轨道。无文字和刻度，功能由Claude接入。
+- ChatGPT 备注：内置image_gen；轨道2172×724，圆钮1254×1254，ARGB透明背景。已保存原图；需按可见轨道校准UI尺寸与端点。提示词及接入说明见concept/ART-099-101_generation_notes_v1.md。
+- Claude 审核：
+
+### [ART-101] 音量滑轨 · 空心金边
+- 状态：已完成
+- 最新用户修正（2026-10-26）：内部不是透明孔，应有不含翡翠的槽道底材。最新推荐输出为concept/ART-101_slider_recessed_gold_track_v3.png，金边深灰凹槽、外部透明，取代下方旧v1/v2建议；旧版本保留。接入层级和提示词见concept/ART-101_v3_recessed_notes.md。
+- 用户追加要求：与ART-099同形同位置的空心轨道，只有金色外框，内部透明。接入时左侧翡翠填充、右侧空心，滑钮随数值移动。
+- 输出文件：concept/ART-101_slider_hollow_gold_track_v1.png。
+- ChatGPT 备注：参考099编辑生成v1/v2，实际2172×724，中心和角alpha=0。建议v1；预览红边检查最大alpha仅4/255，仍需游戏背景验证。需将翡翠填充限制于外框内侧并由滑钮遮住填充截断处，50%左实右空。未修改Unity，详细说明见concept/ART-099-101_generation_notes_v1.md。
+- Claude 审核：

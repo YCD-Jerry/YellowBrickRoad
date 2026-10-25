@@ -1,6 +1,6 @@
 # 素材与授权登记 / Credits and Licences
 
-最后整理：2026-10-25（Claude，根据仓库内文件、许可文本、manifest 和 git 记录整理）。
+最后整理：2026-10-26（Claude，根据仓库内文件、许可文本、manifest 和 git 记录整理）。
 
 这份文件登记仓库里**每一组第三方素材和 AI 生成素材**：从哪来、作者、许可、用在哪、需要怎样署名。新素材进项目时，先在这里加一行再提交。
 
@@ -20,10 +20,11 @@
 |---|---|---|---|---|---|---|
 | 1 | Stylized Nature MegaKit（免费 Standard 版，68/116 个模型中挑了 20 个） | `Assets/_Project/Art/ThirdParty/Quaternius_StylizedNature/` | Quaternius | CC0 1.0 | 否（建议署名） | 在游戏里 |
 | 2 | 草原配色贴图（由 #1 的贴图改色） | `Assets/_Project/Art/Environment/Ch0/Textures/T_GrassKansas.png`、`T_LeavesKansas.png`、`T_BushKansas.png`、`T_Tumbleweed.png` | Quaternius 原图，Claude 改色 | CC0 1.0（衍生作品，可自由使用） | 否 | 在游戏里 |
-| 3 | Noto Sans SC Regular（正文中文字体） | `Assets/_Project/Localization/Fonts/NotoSansSC-Regular.otf`、`NotoSansSC SDF.asset` | Google / Adobe（OFL 文本署名 Adobe，保留字体名 "Source"） | SIL OFL 1.1 | 需随附许可文本 | 在游戏里 |
-| 4 | ZCOOL XiaoWei 站酷小薇体（菜单标题临时字体） | `Assets/_Project/Localization/Fonts/ZCOOLXiaoWei-Regular.ttf`、`ZCOOLXiaoWei SDF.asset`、`ZCOOLXiaoWei SDF Emerald.mat` | The ZCOOL XiaoWei Project Authors | SIL OFL 1.1 | 需随附许可文本 | 在游戏里（ART-098 字图到位后可能撤下） |
+| 3 | Noto Sans SC Regular（中文后备字体，HUD / 旁白） | `Assets/_Project/Localization/Fonts/NotoSansSC-Regular.otf`、`NotoSansSC SDF.asset` | Google / Adobe（OFL 文本署名 Adobe，保留字体名 "Source"） | SIL OFL 1.1 | 需随附许可文本 | 在游戏里 |
+| 4 | LXGW WenKai Medium 霞鹜文楷（界面中文正文字体） | `Assets/_Project/Localization/Fonts/LXGWWenKai-Medium.ttf`、`LXGWWenKai SDF.asset` | LXGW（https://github.com/lxgw/LxgwWenKai），含 Klee 项目字形 | SIL OFL 1.1（附加许可，见第 7 节） | 需随附许可文本 | 在游戏里 |
+| 4b | Libre Baskerville Regular（界面英文正文字体） | `Assets/_Project/Localization/Fonts/LibreBaskerville-Regular.ttf`、`Storybook SDF.asset`、`Storybook SDF Emerald.mat` | The Libre Baskerville Project Authors（Impallari Type） | SIL OFL 1.1 | 需随附许可文本 | 在游戏里 |
 | 5 | Liberation Sans（TextMesh Pro 自带） | `Assets/TextMesh Pro/Fonts/` | Google / Red Hat，随 Unity TMP Essentials 分发 | SIL OFL 1.1 | 需随附许可文本（若打进包） | 在游戏里【未核实是否被引用进包】 |
-| 6 | Codex / ChatGPT 绘制的概念图、旁白插画、界面图、贴图 | `SourceArt/concept/`；用进游戏的在 `Assets/_Project/Art/Narration/`、`Art/UI/`、`Art/Environment/Ch0/Textures/` | Codex（OpenAI，`image_gen` 工具），提示词由 Claude 写、用户委托 | 见第 4 节 | 不需要第三方署名 | 部分在游戏里 |
+| 6 | Codex / ChatGPT 绘制的概念图、旁白插画、界面图、字图、贴图 | `SourceArt/concept/`（字图在 `concept/lettering/`）；用进游戏的在 `Assets/_Project/Art/Narration/`、`Art/UI/`（含 `Art/UI/Lettering/`）、`Art/Environment/Ch0/Textures/` | Codex（OpenAI，`image_gen` 工具），提示词由 Claude 写、用户委托 | 见第 4 节 | 不需要第三方署名 | 部分在游戏里 |
 | 7 | Claude 制作的模型、动画、程序生成贴图和 UI 图 | `Art/Characters/Toto/`、`Art/Environment/Ch0/SM_House.fbx`、家具贴图、部分 UI 图；源文件 `SourceArt/blender/`、`SourceArt/textures/` | 本项目（Claude 在 Blender / Python 中制作） | 项目自有 | 否 | 在游戏里 |
 | 8 | 当前游戏里的 60 个音效 / 音乐 / 环境声 | `Assets/_Project/Audio/Ch0/*.ogg` | 本项目，`SourceArt/audio/gen_ch0_audio.py` 用代码合成 | 项目自有 | 否 | 在游戏里（占位，计划替换） |
 | 9 | 免费 CC0 音频包（Kenney、OpenGameArt、Freesound） | `SourceArt/audio/free_assets_20261025/` | 多位作者，见第 3 节 | CC0 1.0 | 否（建议署名） | 仅工作区，**还没接进游戏** |
@@ -65,6 +66,9 @@
 | `Art/UI/UI_KeyF.png` | ART-063 | 提示里的 F 键帽 |
 | `Art/UI/UI_MenuBackground.png` | ART-090 v2 | 主菜单背景 |
 | `Art/UI/UI_Logo_zh.png` | ART-091 v1（Claude 裁掉透明边） | 主菜单中文标题字「绿野仙踪」 |
+| `Art/UI/UI_Logo_en.png` | ART-097 "The Wizard" + ART-098 "of Oz"（GPT 编号，Claude 拼成一张） | 主菜单英文标题字 |
+| `Art/UI/UI_SliderTrack.png` / `UI_SliderFill.png` / `UI_SliderKnob.png` | ART-101 v3 金边槽 / ART-099 翡翠滑轨 / ART-100 银色圆钮（GPT 编号） | 设置页音量滑块 |
+| `Art/UI/Lettering/LT_<key>_<zh\|en>.png`（50 张，含 `_v2` 修正版：`LT_set_off_zh_v2`「关」、`LT_pause_map_zh_v2`「地图」） | Codex 菜单字图包 ART-110（清单和实际提示词：`SourceArt/concept/lettering/manifest.json`，原图在 `raw/`） | 菜单、设置、暂停、语言切换、跳过按钮上的艺术字；构建主菜单时由 `MenuUi.SyncLettering` 从 `SourceArt/concept/lettering/` 复制进来 |
 | `Art/Environment/Ch0/Textures/T_WallPlanks.png` / `T_Floor.png` | ART-070 / 071（Claude 修了接缝） | 小屋墙板、地板 |
 | `Art/Environment/Ch0/Textures/T_RoofShingles.png` / `T_PrairieEarth.png` | ART-072 / 073 | 屋顶木瓦、草原地面 |
 
@@ -168,7 +172,7 @@
 ## 6. 引擎与工具
 
 - **Unity 6.3 + 官方包**（`Packages/manifest.json`）：按 Unity 软件条款使用。是否需要显示 “Made with Unity” 启动画面取决于用户的 Unity 订阅等级【未核实：请用户确认是 Personal 还是付费版】。
-- **TextMesh Pro Essentials** 自带 Liberation Sans（OFL）。我们的界面字体是 Noto Sans SC 和 ZCOOL XiaoWei；Liberation Sans 是否被当作后备字体打进包【未核实】，保险起见在许可页附上 OFL。
+- **TextMesh Pro Essentials** 自带 Liberation Sans（OFL）。我们的界面字体是 Libre Baskerville、霞鹜文楷，后备 Noto Sans SC；Liberation Sans 是否被当作后备字体打进包【未核实】，保险起见在许可页附上 OFL。
 - **Blender 5.2**（GPL）：只用来制作，产出的模型不受 GPL 约束。
 - **Skill blender-image-to-3d**（MIT，Majid Manzarpour）：工具代码，不进游戏，不需要在游戏里署名。如果以后把它的代码随项目公开分发，保留 `.claude/skills/blender-image-to-3d/LICENSE`。
 - **Tripo、Mixamo、Auto-Rig Pro**：目前没有产出进游戏。用到时在这里补账户和条款。
@@ -181,9 +185,11 @@ SIL OFL 1.1 允许把字体嵌入游戏（包括 TMP 的 SDF 图集）并商业�
 
 1. 随游戏附上版权声明和许可文本（放进游戏的“许可”页，或网页包旁边的 `licenses/` 文件夹）；
 2. 不能单独出售字体本身；
-3. 改过的字体不能用保留名（Noto Sans SC 的 OFL 保留了 “Source”）。按字表裁出子集一般视为修改，命名上避开保留名即可。
+3. 改过的字体不能用保留名（Noto Sans SC 保留 “Source”；Libre Baskerville 保留 “Libre Baskerville”；霞鹜文楷保留 “霞鹜 / 落霞孤鹜 / LXGW”）。按字表裁出子集一般视为修改，命名上避开保留名即可。霞鹜文楷的附加许可允许为网页字体分发而做的子集 / 格式转换继续用原名，前提是不作为可安装的桌面字体提供；TMP 的 SDF 图集不是可安装字体【未核实：此解读未经作者确认】。
 
-许可原文：`Assets/_Project/Localization/Fonts/OFL.txt`（Noto Sans SC）、`OFL_ZCOOLXiaoWei.txt`（ZCOOL XiaoWei）、`Assets/TextMesh Pro/Fonts/LiberationSans - OFL.txt`。
+2026-10-26 起 ZCOOL XiaoWei 已从项目删除（提交 9b3872b），不再需要署名。
+
+许可原文：`Assets/_Project/Localization/Fonts/OFL.txt`（Noto Sans SC）、`OFL_LXGWWenKai.txt`（霞鹜文楷）、`OFL_LibreBaskerville.txt`（Libre Baskerville）、`Assets/TextMesh Pro/Fonts/LiberationSans - OFL.txt`。
 
 ---
 
@@ -206,13 +212,12 @@ YCD-Jerry
 程序、技术美术、建模与音效合成
 Claude（Anthropic）
 
-概念美术、插画与界面美术
+概念美术、插画、界面美术与艺术字
 ChatGPT / Codex（OpenAI）
 
 第三方素材
 草原植物与石头：Stylized Nature MegaKit，作者 Quaternius（quaternius.com），CC0 1.0
-中文字体：Noto Sans SC（思源黑体），SIL Open Font License 1.1
-标题字体：站酷小薇体 ZCOOL XiaoWei，The ZCOOL XiaoWei Project Authors，SIL Open Font License 1.1
+字体：霞鹜文楷 LXGW WenKai（LXGW），Libre Baskerville（The Libre Baskerville Project Authors），Noto Sans SC（思源黑体），均为 SIL Open Font License 1.1
 
 音效与音乐
 （接入 CC0 音频后在此列出作者，例如：Kenney（kenney.nl）、rubberduck、kyles……）
@@ -242,13 +247,12 @@ YCD-Jerry
 Programming, Technical Art, Modelling and Sound Synthesis
 Claude (Anthropic)
 
-Concept Art, Illustrations and UI Art
+Concept Art, Illustrations, UI Art and Lettering
 ChatGPT / Codex (OpenAI)
 
 Third-Party Assets
 Prairie plants and rocks: Stylized Nature MegaKit by Quaternius (quaternius.com) — CC0 1.0
-Chinese font: Noto Sans SC — SIL Open Font License 1.1
-Title font: ZCOOL XiaoWei by The ZCOOL XiaoWei Project Authors — SIL Open Font License 1.1
+Fonts: LXGW WenKai by LXGW; Libre Baskerville by The Libre Baskerville Project Authors; Noto Sans SC — all SIL Open Font License 1.1
 
 Sound and Music
 (List the CC0 authors used once their sounds are in the game, e.g. Kenney (kenney.nl), rubberduck, kyles…)
@@ -263,4 +267,4 @@ Full font licences are on the Licences page.
 This game is not affiliated with the 1939 MGM film The Wizard of Oz.
 ```
 
-> 游戏英文名沿用 `SourceArt/TEAM.md` 和 `AGENTS.md` 的写法；ART-092 英文标题字用的是 "The Wonderful Wizard of Oz"。正式英文名由用户定【待填】。
+> 游戏英文名沿用 `SourceArt/TEAM.md` 和 `AGENTS.md` 的写法；游戏里的英文标题字（`UI_Logo_en.png`）写的是 "The Wizard of Oz"。正式英文名由用户定【待填】。

@@ -1,0 +1,497 @@
+{
+  "date": "2026-10-26",
+  "tool": "built-in image_gen; exact model version unavailable",
+  "scope": "Menus, settings labels, pause controls, language labels and skip only. No chapter/stories or menu_locked.",
+  "entries": [
+    {
+      "key": "menu_start",
+      "lang": "zh",
+      "text": "开始旅程",
+      "file": "LT_menu_start_zh.png",
+      "status": "complete",
+      "tool": "built-in image_gen",
+      "prompt": "Reused approved emerald style source; see ART-092-096_generation_notes_v1.md"
+    },
+    {
+      "key": "menu_start",
+      "lang": "en",
+      "text": "Start",
+      "file": "LT_menu_start_en.png",
+      "status": "complete",
+      "tool": "built-in image_gen",
+      "prompt": "Reused approved emerald style source; see ART-092-096_generation_notes_v1.md"
+    },
+    {
+      "key": "menu_settings",
+      "lang": "zh",
+      "text": "设置",
+      "file": "LT_menu_settings_zh.png",
+      "status": "complete",
+      "tool": "built-in image_gen",
+      "prompt": "Reused approved emerald style source; see ART-092-096_generation_notes_v1.md"
+    },
+    {
+      "key": "menu_settings",
+      "lang": "en",
+      "text": "Settings",
+      "file": "LT_menu_settings_en.png",
+      "status": "complete",
+      "tool": "built-in image_gen",
+      "prompt": "Reused approved emerald style source; see ART-092-096_generation_notes_v1.md"
+    },
+    {
+      "key": "menu_back",
+      "lang": "zh",
+      "text": "返回",
+      "file": "LT_menu_back_zh.png",
+      "status": "complete",
+      "tool": "built-in image_gen",
+      "prompt": "Isolated lettering for a storybook game UI. EXACT text: \"返回\". One horizontal line only. Emerald green faceted jewel letter faces, narrow gold rim, restrained vintage decorative flared serif forms, shallow bevel, dark green interior shading, jade highlights. Same visual family as the emerald Chinese title. Correct simplified Chinese strokes, all characters readable at small menu size. No illustration or panel, no other words, icons, stars or scenery. Subtle tight dark edge shadow inside alpha only. Genuine transparent RGBA background, transparent counters, no black/white rectangle or checkerboard. Centered, 6% transparent margins, full word visible, landscape PNG suitable for normalized height 256px."
+    },
+    {
+      "key": "menu_back",
+      "lang": "en",
+      "text": "Back",
+      "file": "LT_menu_back_en.png",
+      "status": "complete",
+      "prompt": "Isolated lettering for a storybook game UI. EXACT text: \"Back\". One horizontal line only. Emerald green faceted jewel letter faces, narrow gold rim, restrained vintage decorative flared serif forms, shallow bevel, dark green interior shading, jade highlights. Same visual family as the emerald Chinese title. Correct spelling and correct simplified Chinese strokes where applicable, all lettering readable at small menu size. No illustration or panel, no other words, icons, stars or scenery. Subtle tight dark edge shadow inside alpha only. Genuine transparent RGBA background, transparent counters, no black/white rectangle or checkerboard. Centered, 6% transparent margins, full word visible, landscape PNG suitable for normalized height 256px.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-9916e5d6-4cdb-4280-bec2-bbe8f94927b4.png",
+      "pack": "1774x887 -> 670x256; transparent source pixels=1045917\r\n"
+    },
+    {
+      "key": "menu_map",
+      "lang": "zh",
+      "text": "旅程",
+      "file": "LT_menu_map_zh.png",
+      "status": "complete",
+      "prompt": "Isolated lettering for a storybook game UI. EXACT text: \"旅程\". One horizontal line only. Emerald green faceted jewel letter faces, narrow gold rim, restrained vintage decorative flared serif forms, shallow bevel, dark green interior shading, jade highlights. Same visual family as the emerald Chinese title. Correct spelling and correct simplified Chinese strokes where applicable, all lettering readable at small menu size. No illustration or panel, no other words, icons, stars or scenery. Subtle tight dark edge shadow inside alpha only. Genuine transparent RGBA background, transparent counters, no black/white rectangle or checkerboard. Centered, 6% transparent margins, full word visible, landscape PNG suitable for normalized height 256px.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-f7b11668-095d-43a5-a4c4-1dc2d47059bf.png",
+      "pack": "1774x887 -> 503x256; transparent source pixels=1071208\r\n"
+    },
+    {
+      "key": "menu_map",
+      "lang": "en",
+      "text": "The Journey",
+      "file": "LT_menu_map_en.png",
+      "status": "complete",
+      "prompt": "Isolated lettering for a storybook game UI. EXACT text: \"The Journey\". One horizontal line only. Emerald green faceted jewel letter faces, narrow gold rim, restrained vintage decorative flared serif forms, shallow bevel, dark green interior shading, jade highlights. Same visual family as the emerald Chinese title. Correct spelling and correct simplified Chinese strokes where applicable, all lettering readable at small menu size. No illustration or panel, no other words, icons, stars or scenery. Subtle tight dark edge shadow inside alpha only. Genuine transparent RGBA background, transparent counters, no black/white rectangle or checkerboard. Centered, 6% transparent margins, full word visible, landscape PNG suitable for normalized height 256px.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-c0035db1-5fb9-4a7c-bb1a-31c0c0d9b3fc.png",
+      "pack": "2048x768 -> 1011x256; transparent source pixels=1172345\r\n"
+    },
+    {
+      "key": "menu_go",
+      "lang": "zh",
+      "text": "出发",
+      "file": "LT_menu_go_zh.png",
+      "status": "complete",
+      "prompt": "Create an isolated single-line text image for a storybook game menu. EXACT text, preserving case and spaces: \"出发\". ALL text on ONE horizontal line, never wrapped. Custom original vintage decorative serif lettering: rich emerald-green gem facets, jade highlights, dark forest green interior shading, thin polished gold rim, restrained flared terminals and shallow bevel. Same coherent emerald/gold typographic family across every label. Correct Simplified Chinese strokes; no missing or extra characters. Readable at small size, avoid extravagant swashes. Genuine transparent RGBA background and counters. Only requested lettering; NO panel, ornaments, icons, scenery, extra words, checkerboard or opaque background. No golden aura or diffuse glow, only a very tight subtle dark edge shadow in alpha. Wide canvas proportionate to string length, all letters fully visible with 6% transparent margins. Prepared for height256 PNG game UI.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-ec8b7c85-a132-433e-9163-6450e426fd25.png",
+      "pack": "1779x884 -> 462x256; transparent source pixels=1108688\r\n"
+    },
+    {
+      "key": "menu_go",
+      "lang": "en",
+      "text": "Set Out",
+      "file": "LT_menu_go_en.png",
+      "status": "complete",
+      "prompt": "Create an isolated single-line text image for a storybook game menu. EXACT text, preserving case and spaces: \"Set Out\". ALL text on ONE horizontal line, never wrapped. Custom original vintage decorative serif lettering: rich emerald-green gem facets, jade highlights, dark forest green interior shading, thin polished gold rim, restrained flared terminals and shallow bevel. Same coherent emerald/gold typographic family across every label. Correct English spelling; no missing or extra characters. Readable at small size, avoid extravagant swashes. Genuine transparent RGBA background and counters. Only requested lettering; NO panel, ornaments, icons, scenery, extra words, checkerboard or opaque background. No golden aura or diffuse glow, only a very tight subtle dark edge shadow in alpha. Wide canvas proportionate to string length, all letters fully visible with 6% transparent margins. Prepared for height256 PNG game UI.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-cc99f0fd-db7e-41d3-8747-86c904535def.png",
+      "pack": "1881x836 -> 924x256; transparent source pixels=1063446\r\n"
+    },
+    {
+      "key": "menu_coming",
+      "lang": "zh",
+      "text": "敬请期待",
+      "file": "LT_menu_coming_zh.png",
+      "status": "complete",
+      "prompt": "Create an isolated single-line text image for a storybook game menu. EXACT text, preserving case and spaces: \"敬请期待\". ALL text on ONE horizontal line, never wrapped. Custom original vintage decorative serif lettering: rich emerald-green gem facets, jade highlights, dark forest green interior shading, thin polished gold rim, restrained flared terminals and shallow bevel. Same coherent emerald/gold typographic family across every label. Correct Simplified Chinese strokes; no missing or extra characters. Readable at small size, avoid extravagant swashes. Genuine transparent RGBA background and counters. Only requested lettering; NO panel, ornaments, icons, scenery, extra words, checkerboard or opaque background. No golden aura or diffuse glow, only a very tight subtle dark edge shadow in alpha. Wide canvas proportionate to string length, all letters fully visible with 6% transparent margins. Prepared for height256 PNG game UI.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-4f20399b-3775-4f2e-a631-39e748a98711.png",
+      "pack": "1916x821 -> 846x256; transparent source pixels=805456\r\n"
+    },
+    {
+      "key": "menu_coming",
+      "lang": "en",
+      "text": "Coming Soon",
+      "file": "LT_menu_coming_en.png",
+      "status": "complete",
+      "prompt": "Create an isolated single-line text image for a storybook game menu. EXACT text, preserving case and spaces: \"Coming Soon\". ALL text on ONE horizontal line, never wrapped. Custom original vintage decorative serif lettering: rich emerald-green gem facets, jade highlights, dark forest green interior shading, thin polished gold rim, restrained flared terminals and shallow bevel. Same coherent emerald/gold typographic family across every label. Correct English spelling; no missing or extra characters. Readable at small size, avoid extravagant swashes. Genuine transparent RGBA background and counters. Only requested lettering; NO panel, ornaments, icons, scenery, extra words, checkerboard or opaque background. No golden aura or diffuse glow, only a very tight subtle dark edge shadow in alpha. Wide canvas proportionate to string length, all letters fully visible with 6% transparent margins. Prepared for height256 PNG game UI.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-e8b3ef0b-e71d-45fc-b2f1-b23c02c7275f.png",
+      "pack": "2055x765 -> 1080x256; transparent source pixels=1163167\r\n"
+    },
+    {
+      "key": "menu_subtitle",
+      "lang": "zh",
+      "text": "黄砖路之旅",
+      "file": "LT_menu_subtitle_zh.png",
+      "status": "complete",
+      "prompt": "Create an isolated single-line text image for a storybook game menu. EXACT text, preserving case and spaces: \"黄砖路之旅\". ALL text on ONE horizontal line, never wrapped. Custom original vintage decorative serif lettering: rich emerald-green gem facets, jade highlights, dark forest green interior shading, thin polished gold rim, restrained flared terminals and shallow bevel. Same coherent emerald/gold typographic family across every label. Correct Simplified Chinese strokes; no missing or extra characters. Readable at small size, avoid extravagant swashes. Genuine transparent RGBA background and counters. Only requested lettering; NO panel, ornaments, icons, scenery, extra words, checkerboard or opaque background. No golden aura or diffuse glow, only a very tight subtle dark edge shadow in alpha. Wide canvas proportionate to string length, all letters fully visible with 6% transparent margins. Prepared for height256 PNG game UI.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-e1f52ce1-921a-4810-bb0c-5ee94e6395a5.png",
+      "pack": "2052x766 -> 959x256; transparent source pixels=1018542\r\n"
+    },
+    {
+      "key": "menu_subtitle",
+      "lang": "en",
+      "text": "Follow the Yellow Brick Road",
+      "file": "LT_menu_subtitle_en.png",
+      "status": "complete",
+      "prompt": "Create an isolated single-line text image for a storybook game menu. EXACT text, preserving case and spaces: \"Follow the Yellow Brick Road\". ALL text on ONE horizontal line, never wrapped. Custom original vintage decorative serif lettering: rich emerald-green gem facets, jade highlights, dark forest green interior shading, thin polished gold rim, restrained flared terminals and shallow bevel. Same coherent emerald/gold typographic family across every label. Correct English spelling; no missing or extra characters. Readable at small size, avoid extravagant swashes. Genuine transparent RGBA background and counters. Only requested lettering; NO panel, ornaments, icons, scenery, extra words, checkerboard or opaque background. No golden aura or diffuse glow, only a very tight subtle dark edge shadow in alpha. Wide canvas proportionate to string length, all letters fully visible with 6% transparent margins. Prepared for height256 PNG game UI.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-4d24e116-8850-4f96-861c-e7dd73c76220.png",
+      "pack": "2172x724 -> 2078x256; transparent source pixels=1243778\r\n"
+    },
+    {
+      "key": "set_language",
+      "lang": "zh",
+      "text": "语言",
+      "file": "LT_set_language_zh.png",
+      "status": "complete",
+      "prompt": "Create an isolated single-line text image for a storybook game menu. EXACT text, preserving case and spaces: \"语言\". ALL text on ONE horizontal line, never wrapped. Custom original vintage decorative serif lettering: rich emerald-green gem facets, jade highlights, dark forest green interior shading, thin polished gold rim, restrained flared terminals and shallow bevel. Same coherent emerald/gold typographic family across every label. Correct Simplified Chinese strokes; no missing or extra characters. Readable at small size, avoid extravagant swashes. Genuine transparent RGBA background and counters. Only requested lettering; NO panel, ornaments, icons, scenery, extra words, checkerboard or opaque background. No golden aura or diffuse glow, only a very tight subtle dark edge shadow in alpha. Wide canvas proportionate to string length, all letters fully visible with 6% transparent margins. Prepared for height256 PNG game UI.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-5132edaf-7e92-4303-a932-173890ff49a3.png",
+      "pack": "1774x887 -> 480x256; transparent source pixels=1202334\r\n"
+    },
+    {
+      "key": "set_language",
+      "lang": "en",
+      "text": "Language",
+      "file": "LT_set_language_en.png",
+      "status": "complete",
+      "prompt": "Create an isolated single-line text image for a storybook game menu. EXACT text, preserving case and spaces: \"Language\". ALL text on ONE horizontal line, never wrapped. Custom original vintage decorative serif lettering: rich emerald-green gem facets, jade highlights, dark forest green interior shading, thin polished gold rim, restrained flared terminals and shallow bevel. Same coherent emerald/gold typographic family across every label. Correct English spelling; no missing or extra characters. Readable at small size, avoid extravagant swashes. Genuine transparent RGBA background and counters. Only requested lettering; NO panel, ornaments, icons, scenery, extra words, checkerboard or opaque background. No golden aura or diffuse glow, only a very tight subtle dark edge shadow in alpha. Wide canvas proportionate to string length, all letters fully visible with 6% transparent margins. Prepared for height256 PNG game UI.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-0f018a3b-4706-471c-aa4b-84ca8db4b493.png",
+      "pack": "2089x753 -> 911x256; transparent source pixels=1061249\r\n"
+    },
+    {
+      "key": "set_master",
+      "lang": "zh",
+      "text": "总音量",
+      "file": "LT_set_master_zh.png",
+      "status": "complete",
+      "prompt": "Create an isolated single-line text image for a storybook game menu. EXACT text, preserving case and spaces: \"总音量\". ALL text on ONE horizontal line, never wrapped. Custom original vintage decorative serif lettering: rich emerald-green gem facets, jade highlights, dark forest green interior shading, thin polished gold rim, restrained flared terminals and shallow bevel. Same coherent emerald/gold typographic family across every label. Correct Simplified Chinese strokes; no missing or extra characters. Readable at small size, avoid extravagant swashes. Genuine transparent RGBA background and counters. Only requested lettering; NO panel, ornaments, icons, scenery, extra words, checkerboard or opaque background. No golden aura or diffuse glow, only a very tight subtle dark edge shadow in alpha. Wide canvas proportionate to string length, all letters fully visible with 6% transparent margins. Prepared for height256 PNG game UI.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-6928f513-9af0-4a99-ba29-99b180bf8e14.png",
+      "pack": "1774x887 -> 686x256; transparent source pixels=1030996\r\n"
+    },
+    {
+      "key": "set_master",
+      "lang": "en",
+      "text": "Volume",
+      "file": "LT_set_master_en.png",
+      "status": "complete",
+      "prompt": "Create an isolated single-line text image for a storybook game menu. EXACT text, preserving case and spaces: \"Volume\". ALL text on ONE horizontal line, never wrapped. Custom original vintage decorative serif lettering: rich emerald-green gem facets, jade highlights, dark forest green interior shading, thin polished gold rim, restrained flared terminals and shallow bevel. Same coherent emerald/gold typographic family across every label. Correct English spelling; no missing or extra characters. Readable at small size, avoid extravagant swashes. Genuine transparent RGBA background and counters. Only requested lettering; NO panel, ornaments, icons, scenery, extra words, checkerboard or opaque background. No golden aura or diffuse glow, only a very tight subtle dark edge shadow in alpha. Wide canvas proportionate to string length, all letters fully visible with 6% transparent margins. Prepared for height256 PNG game UI.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-3c17b322-14c7-4769-9685-7ba54d9cef16.png",
+      "pack": "1978x795 -> 888x256; transparent source pixels=1027726\r\n"
+    },
+    {
+      "key": "set_music",
+      "lang": "zh",
+      "text": "音乐",
+      "file": "LT_set_music_zh.png",
+      "status": "complete",
+      "prompt": "Create an isolated single-line text image for a storybook game menu. EXACT text, preserving case and spaces: \"音乐\". ALL text on ONE horizontal line, never wrapped. Custom original vintage decorative serif lettering: rich emerald-green gem facets, jade highlights, dark forest green interior shading, thin polished gold rim, restrained flared terminals and shallow bevel. Same coherent emerald/gold typographic family across every label. Correct Simplified Chinese strokes; no missing or extra characters. Readable at small size, avoid extravagant swashes. Genuine transparent RGBA background and counters. Only requested lettering; NO panel, ornaments, icons, scenery, extra words, checkerboard or opaque background. No golden aura or diffuse glow, only a very tight subtle dark edge shadow in alpha. Wide canvas proportionate to string length, all letters fully visible with 6% transparent margins. Prepared for height256 PNG game UI.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-863884a4-3870-42a7-9460-718abb2734b8.png",
+      "pack": "1774x887 -> 469x256; transparent source pixels=1190187\r\n"
+    },
+    {
+      "key": "set_music",
+      "lang": "en",
+      "text": "Music",
+      "file": "LT_set_music_en.png",
+      "status": "complete",
+      "prompt": "Create an isolated single-line text image for a storybook game menu. EXACT text, preserving case and spaces: \"Music\". ALL text on ONE horizontal line, never wrapped. Custom original vintage decorative serif lettering: rich emerald-green gem facets, jade highlights, dark forest green interior shading, thin polished gold rim, restrained flared terminals and shallow bevel. Same coherent emerald/gold typographic family across every label. Correct English spelling; no missing or extra characters. Readable at small size, avoid extravagant swashes. Genuine transparent RGBA background and counters. Only requested lettering; NO panel, ornaments, icons, scenery, extra words, checkerboard or opaque background. No golden aura or diffuse glow, only a very tight subtle dark edge shadow in alpha. Wide canvas proportionate to string length, all letters fully visible with 6% transparent margins. Prepared for height256 PNG game UI.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-180c01d2-3bef-462c-9a5a-9794c61083d0.png",
+      "pack": "1942x809 -> 814x256; transparent source pixels=1132419\r\n"
+    },
+    {
+      "key": "set_sfx",
+      "lang": "zh",
+      "text": "音效",
+      "file": "LT_set_sfx_zh.png",
+      "status": "complete",
+      "prompt": "Create an isolated single-line text image for a storybook game menu. EXACT text, preserving case and spaces: \"音效\". ALL text on ONE horizontal line, never wrapped. Custom original vintage decorative serif lettering: rich emerald-green gem facets, jade highlights, dark forest green interior shading, thin polished gold rim, restrained flared terminals and shallow bevel. Same coherent emerald/gold typographic family across every label. Correct Simplified Chinese strokes; no missing or extra characters. Readable at small size, avoid extravagant swashes. Genuine transparent RGBA background and counters. Only requested lettering; NO panel, ornaments, icons, scenery, extra words, checkerboard or opaque background. No golden aura or diffuse glow, only a very tight subtle dark edge shadow in alpha. Wide canvas proportionate to string length, all letters fully visible with 6% transparent margins. Prepared for height256 PNG game UI.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-f1a67aee-a27a-4bc7-b60b-0ea4358d2a12.png",
+      "pack": "1774x887 -> 500x256; transparent source pixels=1149845\r\n"
+    },
+    {
+      "key": "set_sfx",
+      "lang": "en",
+      "text": "SFX",
+      "file": "LT_set_sfx_en.png",
+      "status": "complete",
+      "prompt": "Create an isolated single-line text image for a storybook game menu. EXACT text, preserving case and spaces: \"SFX\". ALL text on ONE horizontal line, never wrapped. Custom original vintage decorative serif lettering: rich emerald-green gem facets, jade highlights, dark forest green interior shading, thin polished gold rim, restrained flared terminals and shallow bevel. Same coherent emerald/gold typographic family across every label. Correct English spelling; no missing or extra characters. Readable at small size, avoid extravagant swashes. Genuine transparent RGBA background and counters. Only requested lettering; NO panel, ornaments, icons, scenery, extra words, checkerboard or opaque background. No golden aura or diffuse glow, only a very tight subtle dark edge shadow in alpha. Wide canvas proportionate to string length, all letters fully visible with 6% transparent margins. Prepared for height256 PNG game UI.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-76070189-d0df-40be-b1c1-90ab90c4b45d.png",
+      "pack": "1942x809 -> 587x256; transparent source pixels=1021862\r\n"
+    },
+    {
+      "key": "set_look",
+      "lang": "zh",
+      "text": "鼠标灵敏度",
+      "file": "LT_set_look_zh.png",
+      "status": "complete",
+      "prompt": "Create an isolated single-line text image for a storybook game menu. EXACT text, preserving case and spaces: \"鼠标灵敏度\". ALL text on ONE horizontal line, never wrapped. Custom original vintage decorative serif lettering: rich emerald-green gem facets, jade highlights, dark forest green interior shading, thin polished gold rim, restrained flared terminals and shallow bevel. Same coherent emerald/gold typographic family across every label. Correct Simplified Chinese strokes; no missing or extra characters. Readable at small size, avoid extravagant swashes. Genuine transparent RGBA background and counters. Only requested lettering; NO panel, ornaments, icons, scenery, extra words, checkerboard or opaque background. No golden aura or diffuse glow, only a very tight subtle dark edge shadow in alpha. Wide canvas proportionate to string length, all letters fully visible with 6% transparent margins. Prepared for height256 PNG game UI.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-7af93287-e395-4cea-b15d-f10d5194f4e7.png",
+      "pack": "1983x793 -> 1065x256; transparent source pixels=1035352\r\n"
+    },
+    {
+      "key": "set_look",
+      "lang": "en",
+      "text": "Mouse Sensitivity",
+      "file": "LT_set_look_en.png",
+      "status": "complete",
+      "prompt": "Create an isolated single-line text image for a storybook game menu. EXACT text, preserving case and spaces: \"Mouse Sensitivity\". ALL text on ONE horizontal line, never wrapped. Custom original vintage decorative serif lettering: rich emerald-green gem facets, jade highlights, dark forest green interior shading, thin polished gold rim, restrained flared terminals and shallow bevel. Same coherent emerald/gold typographic family across every label. Correct English spelling; no missing or extra characters. Readable at small size, avoid extravagant swashes. Genuine transparent RGBA background and counters. Only requested lettering; NO panel, ornaments, icons, scenery, extra words, checkerboard or opaque background. No golden aura or diffuse glow, only a very tight subtle dark edge shadow in alpha. Wide canvas proportionate to string length, all letters fully visible with 6% transparent margins. Prepared for height256 PNG game UI.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-d9293101-738b-4d8d-8e08-ca637899cc13.png",
+      "pack": "2098x749 -> 1389x256; transparent source pixels=1235657\r\n"
+    },
+    {
+      "key": "set_invert",
+      "lang": "zh",
+      "text": "上下视角反转",
+      "file": "LT_set_invert_zh.png",
+      "status": "complete",
+      "prompt": "Create an isolated single-line text image for a storybook game menu. EXACT text, preserving case and spaces: \"上下视角反转\". ALL text on ONE horizontal line, never wrapped. Custom original vintage decorative serif lettering: rich emerald-green gem facets, jade highlights, dark forest green interior shading, thin polished gold rim, restrained flared terminals and shallow bevel. Same coherent emerald/gold typographic family across every label. Correct Simplified Chinese strokes; no missing or extra characters. Readable at small size, avoid extravagant swashes. Genuine transparent RGBA background and counters. Only requested lettering; NO panel, ornaments, icons, scenery, extra words, checkerboard or opaque background. No golden aura or diffuse glow, only a very tight subtle dark edge shadow in alpha. Wide canvas proportionate to string length, all letters fully visible with 6% transparent margins. Prepared for height256 PNG game UI.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-e12630a4-1d34-4a5b-b4b1-522ea0ea5e56.png",
+      "pack": "2172x724 -> 1220x256; transparent source pixels=1084137\r\n"
+    },
+    {
+      "key": "set_invert",
+      "lang": "en",
+      "text": "Invert Up / Down",
+      "file": "LT_set_invert_en.png",
+      "status": "complete",
+      "prompt": "Create an isolated single-line text image for a storybook game menu. EXACT text, preserving case and spaces: \"Invert Up / Down\". ALL text on ONE horizontal line, never wrapped. Custom original vintage decorative serif lettering: rich emerald-green gem facets, jade highlights, dark forest green interior shading, thin polished gold rim, restrained flared terminals and shallow bevel. Same coherent emerald/gold typographic family across every label. Correct English spelling; no missing or extra characters. Readable at small size, avoid extravagant swashes. Genuine transparent RGBA background and counters. Only requested lettering; NO panel, ornaments, icons, scenery, extra words, checkerboard or opaque background. No golden aura or diffuse glow, only a very tight subtle dark edge shadow in alpha. Wide canvas proportionate to string length, all letters fully visible with 6% transparent margins. Prepared for height256 PNG game UI.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-cfe1dc07-2382-4b2b-9c22-d6f3020e54e5.png",
+      "pack": "2051x767 -> 1320x256; transparent source pixels=1197558\r\n"
+    },
+    {
+      "key": "set_quality",
+      "lang": "zh",
+      "text": "画质",
+      "file": "LT_set_quality_zh.png",
+      "status": "complete",
+      "prompt": "Create an isolated single-line text image for a storybook game menu. EXACT text, preserving case and spaces: \"画质\". ALL text on ONE horizontal line, never wrapped. Custom original vintage decorative serif lettering: rich emerald-green gem facets, jade highlights, dark forest green interior shading, thin polished gold rim, restrained flared terminals and shallow bevel. Same coherent emerald/gold typographic family across every label. Correct Simplified Chinese strokes; no missing or extra characters. Readable at small size, avoid extravagant swashes. Genuine transparent RGBA background and counters. Only requested lettering; NO panel, ornaments, icons, scenery, extra words, checkerboard or opaque background. No golden aura or diffuse glow, only a very tight subtle dark edge shadow in alpha. Wide canvas proportionate to string length, all letters fully visible with 6% transparent margins. Prepared for height256 PNG game UI.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-69d754b2-20ec-4f8c-b8fd-79fdf62ec790.png",
+      "pack": "1746x901 -> 494x256; transparent source pixels=970550\r\n"
+    },
+    {
+      "key": "set_quality",
+      "lang": "en",
+      "text": "Graphics",
+      "file": "LT_set_quality_en.png",
+      "status": "complete",
+      "prompt": "Create an isolated single-line text image for a storybook game menu. EXACT text, preserving case and spaces: \"Graphics\". ALL text on ONE horizontal line, never wrapped. Custom original vintage decorative serif lettering: rich emerald-green gem facets, jade highlights, dark forest green interior shading, thin polished gold rim, restrained flared terminals and shallow bevel. Same coherent emerald/gold typographic family across every label. Correct English spelling; no missing or extra characters. Readable at small size, avoid extravagant swashes. Genuine transparent RGBA background and counters. Only requested lettering; NO panel, ornaments, icons, scenery, extra words, checkerboard or opaque background. No golden aura or diffuse glow, only a very tight subtle dark edge shadow in alpha. Wide canvas proportionate to string length, all letters fully visible with 6% transparent margins. Prepared for height256 PNG game UI.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-4657a3fe-77d4-4ac4-8bd9-0dd6d6d429a2.png",
+      "pack": "2056x765 -> 834x256; transparent source pixels=1101541\r\n"
+    },
+    {
+      "key": "set_quality_smooth",
+      "lang": "zh",
+      "text": "流畅",
+      "file": "LT_set_quality_smooth_zh.png",
+      "status": "complete",
+      "prompt": "Create an isolated single-line text image for a storybook game menu. EXACT text, preserving case and spaces: \"流畅\". ALL text on ONE horizontal line, never wrapped. Custom original vintage decorative serif lettering: rich emerald-green gem facets, jade highlights, dark forest green interior shading, thin polished gold rim, restrained flared terminals and shallow bevel. Same coherent emerald/gold typographic family across every label. Correct Simplified Chinese strokes; no missing or extra characters. Readable at small size, avoid extravagant swashes. Genuine transparent RGBA background and counters. Only requested lettering; NO panel, ornaments, icons, scenery, extra words, checkerboard or opaque background. No golden aura or diffuse glow, only a very tight subtle dark edge shadow in alpha. Wide canvas proportionate to string length, all letters fully visible with 6% transparent margins. Prepared for height256 PNG game UI.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-0cb46fd6-4172-4c59-8667-97d38c6494a2.png",
+      "pack": "1536x1024 -> 480x256; transparent source pixels=884056\r\n"
+    },
+    {
+      "key": "set_quality_smooth",
+      "lang": "en",
+      "text": "Smooth",
+      "file": "LT_set_quality_smooth_en.png",
+      "status": "complete",
+      "prompt": "Create an isolated single-line text image for a storybook game menu. EXACT text, preserving case and spaces: \"Smooth\". ALL text on ONE horizontal line, never wrapped. Custom original vintage decorative serif lettering: rich emerald-green gem facets, jade highlights, dark forest green interior shading, thin polished gold rim, restrained flared terminals and shallow bevel. Same coherent emerald/gold typographic family across every label. Correct English spelling; no missing or extra characters. Readable at small size, avoid extravagant swashes. Genuine transparent RGBA background and counters. Only requested lettering; NO panel, ornaments, icons, scenery, extra words, checkerboard or opaque background. No golden aura or diffuse glow, only a very tight subtle dark edge shadow in alpha. Wide canvas proportionate to string length, all letters fully visible with 6% transparent margins. Prepared for height256 PNG game UI.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-1874cf54-2a57-4b19-8861-61ad1ad4dd96.png",
+      "pack": "2018x779 -> 865x256; transparent source pixels=989911\r\n"
+    },
+    {
+      "key": "set_quality_fine",
+      "lang": "zh",
+      "text": "精致",
+      "file": "LT_set_quality_fine_zh.png",
+      "status": "complete",
+      "prompt": "Create an isolated single-line text image for a storybook game menu. EXACT text, preserving case and spaces: \"精致\". ALL text on ONE horizontal line, never wrapped. Custom original vintage decorative serif lettering: rich emerald-green gem facets, jade highlights, dark forest green interior shading, thin polished gold rim, restrained flared terminals and shallow bevel. Same coherent emerald/gold typographic family across every label. Correct Simplified Chinese strokes; no missing or extra characters. Readable at small size, avoid extravagant swashes. Genuine transparent RGBA background and counters. Only requested lettering; NO panel, ornaments, icons, scenery, extra words, checkerboard or opaque background. No golden aura or diffuse glow, only a very tight subtle dark edge shadow in alpha. Wide canvas proportionate to string length, all letters fully visible with 6% transparent margins. Prepared for height256 PNG game UI.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-cb6f9b29-294b-4e68-8af6-179196b5c6d7.png",
+      "pack": "1706x922 -> 480x256; transparent source pixels=962995\r\n"
+    },
+    {
+      "key": "set_quality_fine",
+      "lang": "en",
+      "text": "Detailed",
+      "file": "LT_set_quality_fine_en.png",
+      "status": "complete",
+      "prompt": "Create an isolated single-line text image for a storybook game menu. EXACT text, preserving case and spaces: \"Detailed\". ALL text on ONE horizontal line, never wrapped. Custom original vintage decorative serif lettering: rich emerald-green gem facets, jade highlights, dark forest green interior shading, thin polished gold rim, restrained flared terminals and shallow bevel. Same coherent emerald/gold typographic family across every label. Correct English spelling; no missing or extra characters. Readable at small size, avoid extravagant swashes. Genuine transparent RGBA background and counters. Only requested lettering; NO panel, ornaments, icons, scenery, extra words, checkerboard or opaque background. No golden aura or diffuse glow, only a very tight subtle dark edge shadow in alpha. Wide canvas proportionate to string length, all letters fully visible with 6% transparent margins. Prepared for height256 PNG game UI.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-b8742e55-0b32-4c17-ab79-d5a3d57f7ba4.png",
+      "pack": "1909x824 -> 1023x256; transparent source pixels=1084461\r\n"
+    },
+    {
+      "key": "set_on",
+      "lang": "zh",
+      "text": "开",
+      "file": "LT_set_on_zh.png",
+      "status": "complete",
+      "prompt": "Create an isolated single-line text image for a storybook game menu. EXACT text, preserving case and spaces: \"开\". ALL text on ONE horizontal line, never wrapped. Custom original vintage decorative serif lettering: rich emerald-green gem facets, jade highlights, dark forest green interior shading, thin polished gold rim, restrained flared terminals and shallow bevel. Same coherent emerald/gold typographic family across every label. Correct Simplified Chinese strokes; no missing or extra characters. Readable at small size, avoid extravagant swashes. Genuine transparent RGBA background and counters. Only requested lettering; NO panel, ornaments, icons, scenery, extra words, checkerboard or opaque background. No golden aura or diffuse glow, only a very tight subtle dark edge shadow in alpha. Wide canvas proportionate to string length, all letters fully visible with 6% transparent margins. Prepared for height256 PNG game UI.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-bcb42d23-8202-491c-920d-3cbf639b9791.png",
+      "pack": "1378x1141 -> 266x256; transparent source pixels=1232096\r\n"
+    },
+    {
+      "key": "set_on",
+      "lang": "en",
+      "text": "On",
+      "file": "LT_set_on_en.png",
+      "status": "complete",
+      "prompt": "Create an isolated single-line text image for a storybook game menu. EXACT text, preserving case and spaces: \"On\". ALL text on ONE horizontal line, never wrapped. Custom original vintage decorative serif lettering: rich emerald-green gem facets, jade highlights, dark forest green interior shading, thin polished gold rim, restrained flared terminals and shallow bevel. Same coherent emerald/gold typographic family across every label. Correct English spelling; no missing or extra characters. Readable at small size, avoid extravagant swashes. Genuine transparent RGBA background and counters. Only requested lettering; NO panel, ornaments, icons, scenery, extra words, checkerboard or opaque background. No golden aura or diffuse glow, only a very tight subtle dark edge shadow in alpha. Wide canvas proportionate to string length, all letters fully visible with 6% transparent margins. Prepared for height256 PNG game UI.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-7570670a-7253-4eec-bb36-b4faa3ec66b2.png",
+      "pack": "1774x887 -> 453x256; transparent source pixels=1197488\r\n"
+    },
+    {
+      "key": "set_off",
+      "lang": "zh",
+      "text": "关",
+      "file": "LT_set_off_zh.png",
+      "status": "superseded",
+      "prompt": "Create an isolated single-line text image for a storybook game menu. EXACT text, preserving case and spaces: \"关\". ALL text on ONE horizontal line, never wrapped. Custom original vintage decorative serif lettering: rich emerald-green gem facets, jade highlights, dark forest green interior shading, thin polished gold rim, restrained flared terminals and shallow bevel. Same coherent emerald/gold typographic family across every label. Correct Simplified Chinese strokes; no missing or extra characters. Readable at small size, avoid extravagant swashes. Genuine transparent RGBA background and counters. Only requested lettering; NO panel, ornaments, icons, scenery, extra words, checkerboard or opaque background. No golden aura or diffuse glow, only a very tight subtle dark edge shadow in alpha. Wide canvas proportionate to string length, all letters fully visible with 6% transparent margins. Prepared for height256 PNG game UI.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-574c0213-1816-4b9b-bae3-0b3c68b47d0a.png",
+      "pack": "1374x1145 -> 258x256; transparent source pixels=1265440\r\n",
+      "recommended": "LT_set_off_zh_v2.png"
+    },
+    {
+      "key": "set_off",
+      "lang": "en",
+      "text": "Off",
+      "file": "LT_set_off_en.png",
+      "status": "complete",
+      "prompt": "Create an isolated single-line text image for a storybook game menu. EXACT text, preserving case and spaces: \"Off\". ALL text on ONE horizontal line, never wrapped. Custom original vintage decorative serif lettering: rich emerald-green gem facets, jade highlights, dark forest green interior shading, thin polished gold rim, restrained flared terminals and shallow bevel. Same coherent emerald/gold typographic family across every label. Correct English spelling; no missing or extra characters. Readable at small size, avoid extravagant swashes. Genuine transparent RGBA background and counters. Only requested lettering; NO panel, ornaments, icons, scenery, extra words, checkerboard or opaque background. No golden aura or diffuse glow, only a very tight subtle dark edge shadow in alpha. Wide canvas proportionate to string length, all letters fully visible with 6% transparent margins. Prepared for height256 PNG game UI.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-88c70bcd-8dc1-4166-8398-19fa0e9b33d7.png",
+      "pack": "1817x866 -> 558x256; transparent source pixels=1038577\r\n"
+    },
+    {
+      "key": "pause_title",
+      "lang": "zh",
+      "text": "暂停",
+      "file": "LT_pause_title_zh.png",
+      "status": "complete",
+      "prompt": "Create an isolated single-line text image for a storybook game menu. EXACT text, preserving case and spaces: \"暂停\". ALL text on ONE horizontal line, never wrapped. Custom original vintage decorative serif lettering: rich emerald-green gem facets, jade highlights, dark forest green interior shading, thin polished gold rim, restrained flared terminals and shallow bevel. Same coherent emerald/gold typographic family across every label. Correct Simplified Chinese strokes; no missing or extra characters. Readable at small size, avoid extravagant swashes. Genuine transparent RGBA background and counters. Only requested lettering; NO panel, ornaments, icons, scenery, extra words, checkerboard or opaque background. No golden aura or diffuse glow, only a very tight subtle dark edge shadow in alpha. Wide canvas proportionate to string length, all letters fully visible with 6% transparent margins. Prepared for height256 PNG game UI.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-880a318e-4db1-4632-8595-34a7a9eeb594.png",
+      "pack": "1639x960 -> 484x256; transparent source pixels=1030139\r\n"
+    },
+    {
+      "key": "pause_title",
+      "lang": "en",
+      "text": "Pause",
+      "file": "LT_pause_title_en.png",
+      "status": "complete",
+      "prompt": "Create an isolated single-line text image for a storybook game menu. EXACT text, preserving case and spaces: \"Pause\". ALL text on ONE horizontal line, never wrapped. Custom original vintage decorative serif lettering: rich emerald-green gem facets, jade highlights, dark forest green interior shading, thin polished gold rim, restrained flared terminals and shallow bevel. Same coherent emerald/gold typographic family across every label. Correct English spelling; no missing or extra characters. Readable at small size, avoid extravagant swashes. Genuine transparent RGBA background and counters. Only requested lettering; NO panel, ornaments, icons, scenery, extra words, checkerboard or opaque background. No golden aura or diffuse glow, only a very tight subtle dark edge shadow in alpha. Wide canvas proportionate to string length, all letters fully visible with 6% transparent margins. Prepared for height256 PNG game UI.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-96ee605b-5b31-4e59-83da-d74d437f1c8a.png",
+      "pack": "1871x841 -> 677x256; transparent source pixels=1002446\r\n"
+    },
+    {
+      "key": "pause_resume",
+      "lang": "zh",
+      "text": "继续",
+      "file": "LT_pause_resume_zh.png",
+      "status": "complete",
+      "prompt": "Create an isolated single-line text image for a storybook game menu. EXACT text, preserving case and spaces: \"继续\". ALL text on ONE horizontal line, never wrapped. Custom original vintage decorative serif lettering: rich emerald-green gem facets, jade highlights, dark forest green interior shading, thin polished gold rim, restrained flared terminals and shallow bevel. Same coherent emerald/gold typographic family across every label. Correct Simplified Chinese strokes; no missing or extra characters. Readable at small size, avoid extravagant swashes. Genuine transparent RGBA background and counters. Only requested lettering; NO panel, ornaments, icons, scenery, extra words, checkerboard or opaque background. No golden aura or diffuse glow, only a very tight subtle dark edge shadow in alpha. Wide canvas proportionate to string length, all letters fully visible with 6% transparent margins. Prepared for height256 PNG game UI.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-6f1b0648-af92-473f-a907-d54dcbad7437.png",
+      "pack": "1774x887 -> 515x256; transparent source pixels=1067736\r\n"
+    },
+    {
+      "key": "pause_resume",
+      "lang": "en",
+      "text": "Resume",
+      "file": "LT_pause_resume_en.png",
+      "status": "complete",
+      "prompt": "Create an isolated single-line text image for a storybook game menu. EXACT text, preserving case and spaces: \"Resume\". ALL text on ONE horizontal line, never wrapped. Custom original vintage decorative serif lettering: rich emerald-green gem facets, jade highlights, dark forest green interior shading, thin polished gold rim, restrained flared terminals and shallow bevel. Same coherent emerald/gold typographic family across every label. Correct English spelling; no missing or extra characters. Readable at small size, avoid extravagant swashes. Genuine transparent RGBA background and counters. Only requested lettering; NO panel, ornaments, icons, scenery, extra words, checkerboard or opaque background. No golden aura or diffuse glow, only a very tight subtle dark edge shadow in alpha. Wide canvas proportionate to string length, all letters fully visible with 6% transparent margins. Prepared for height256 PNG game UI.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-d250bc0d-bcdc-4d96-9a3a-ab203bd2a854.png",
+      "pack": "1969x799 -> 835x256; transparent source pixels=1123633\r\n"
+    },
+    {
+      "key": "pause_map",
+      "lang": "zh",
+      "text": "地图",
+      "file": "LT_pause_map_zh.png",
+      "status": "superseded",
+      "prompt": "Create an isolated single-line text image for a storybook game menu. EXACT text, preserving case and spaces: \"地图\". ALL text on ONE horizontal line, never wrapped. Custom original vintage decorative serif lettering: rich emerald-green gem facets, jade highlights, dark forest green interior shading, thin polished gold rim, restrained flared terminals and shallow bevel. Same coherent emerald/gold typographic family across every label. Correct Simplified Chinese strokes; no missing or extra characters. Readable at small size, avoid extravagant swashes. Genuine transparent RGBA background and counters. Only requested lettering; NO panel, ornaments, icons, scenery, extra words, checkerboard or opaque background. No golden aura or diffuse glow, only a very tight subtle dark edge shadow in alpha. Wide canvas proportionate to string length, all letters fully visible with 6% transparent margins. Prepared for height256 PNG game UI.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-793c5dda-4a13-4f9b-a806-b2d243dfa0a3.png",
+      "pack": "1774x887 -> 504x256; transparent source pixels=1160606\r\n",
+      "recommended": "LT_pause_map_zh_v2.png"
+    },
+    {
+      "key": "pause_map",
+      "lang": "en",
+      "text": "Map",
+      "file": "LT_pause_map_en.png",
+      "status": "complete",
+      "prompt": "Create an isolated single-line text image for a storybook game menu. EXACT text, preserving case and spaces: \"Map\". ALL text on ONE horizontal line, never wrapped. Custom original vintage decorative serif lettering: rich emerald-green gem facets, jade highlights, dark forest green interior shading, thin polished gold rim, restrained flared terminals and shallow bevel. Same coherent emerald/gold typographic family across every label. Correct English spelling; no missing or extra characters. Readable at small size, avoid extravagant swashes. Genuine transparent RGBA background and counters. Only requested lettering; NO panel, ornaments, icons, scenery, extra words, checkerboard or opaque background. No golden aura or diffuse glow, only a very tight subtle dark edge shadow in alpha. Wide canvas proportionate to string length, all letters fully visible with 6% transparent margins. Prepared for height256 PNG game UI.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-f1f5dac0-a6be-480e-8d85-a2230a88950c.png",
+      "pack": "1860x846 -> 521x256; transparent source pixels=1099812\r\n"
+    },
+    {
+      "key": "ui_skip",
+      "lang": "zh",
+      "text": "跳过",
+      "file": "LT_ui_skip_zh.png",
+      "status": "complete",
+      "prompt": "Create an isolated single-line text image for a storybook game menu. EXACT text, preserving case and spaces: \"跳过\". ALL text on ONE horizontal line, never wrapped. Custom original vintage decorative serif lettering: rich emerald-green gem facets, jade highlights, dark forest green interior shading, thin polished gold rim, restrained flared terminals and shallow bevel. Same coherent emerald/gold typographic family across every label. Correct Simplified Chinese strokes; no missing or extra characters. Readable at small size, avoid extravagant swashes. Genuine transparent RGBA background and counters. Only requested lettering; NO panel, ornaments, icons, scenery, extra words, checkerboard or opaque background. No golden aura or diffuse glow, only a very tight subtle dark edge shadow in alpha. Wide canvas proportionate to string length, all letters fully visible with 6% transparent margins. Prepared for height256 PNG game UI.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-752a4b3d-f543-4c5a-8260-53ab0d9fafbd.png",
+      "pack": "1774x887 -> 526x256; transparent source pixels=1067686\r\n"
+    },
+    {
+      "key": "ui_skip",
+      "lang": "en",
+      "text": "Skip",
+      "file": "LT_ui_skip_en.png",
+      "status": "complete",
+      "prompt": "Create an isolated single-line text image for a storybook game menu. EXACT text, preserving case and spaces: \"Skip\". ALL text on ONE horizontal line, never wrapped. Custom original vintage decorative serif lettering: rich emerald-green gem facets, jade highlights, dark forest green interior shading, thin polished gold rim, restrained flared terminals and shallow bevel. Same coherent emerald/gold typographic family across every label. Correct English spelling; no missing or extra characters. Readable at small size, avoid extravagant swashes. Genuine transparent RGBA background and counters. Only requested lettering; NO panel, ornaments, icons, scenery, extra words, checkerboard or opaque background. No golden aura or diffuse glow, only a very tight subtle dark edge shadow in alpha. Wide canvas proportionate to string length, all letters fully visible with 6% transparent margins. Prepared for height256 PNG game UI.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-bd9be00d-43ef-4581-b7eb-b38b30e1f7ac.png",
+      "pack": "1827x861 -> 542x256; transparent source pixels=988316\r\n"
+    },
+    {
+      "key": "lang_zh",
+      "lang": "zh",
+      "text": "中文",
+      "file": "LT_lang_zh.png",
+      "status": "complete",
+      "prompt": "Create an isolated single-line text image for a storybook game menu. EXACT text, preserving case and spaces: \"中文\". ALL text on ONE horizontal line, never wrapped. Custom original vintage decorative serif lettering: rich emerald-green gem facets, jade highlights, dark forest green interior shading, thin polished gold rim, restrained flared terminals and shallow bevel. Same coherent emerald/gold typographic family across every label. Correct Simplified Chinese strokes; no missing or extra characters. Readable at small size, avoid extravagant swashes. Genuine transparent RGBA background and counters. Only requested lettering; NO panel, ornaments, icons, scenery, extra words, checkerboard or opaque background. No golden aura or diffuse glow, only a very tight subtle dark edge shadow in alpha. Wide canvas proportionate to string length, all letters fully visible with 6% transparent margins. Prepared for height256 PNG game UI.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-d03c42bf-e11e-4c4d-9ada-2e8c8a5c5055.png",
+      "pack": "1774x887 -> 434x256; transparent source pixels=1265053\r\n"
+    },
+    {
+      "key": "lang_en",
+      "lang": "en",
+      "text": "English",
+      "file": "LT_lang_en.png",
+      "status": "complete",
+      "prompt": "Create an isolated single-line text image for a storybook game menu. EXACT text, preserving case and spaces: \"English\". ALL text on ONE horizontal line, never wrapped. Custom original vintage decorative serif lettering: rich emerald-green gem facets, jade highlights, dark forest green interior shading, thin polished gold rim, restrained flared terminals and shallow bevel. Same coherent emerald/gold typographic family across every label. Correct English spelling; no missing or extra characters. Readable at small size, avoid extravagant swashes. Genuine transparent RGBA background and counters. Only requested lettering; NO panel, ornaments, icons, scenery, extra words, checkerboard or opaque background. No golden aura or diffuse glow, only a very tight subtle dark edge shadow in alpha. Wide canvas proportionate to string length, all letters fully visible with 6% transparent margins. Prepared for height256 PNG game UI.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-6a14684c-81eb-4bf2-ad40-8ba8e06baedd.png",
+      "pack": "1918x820 -> 709x256; transparent source pixels=1042763\r\n"
+    }
+  ],
+  "revisions": [
+    {
+      "key": "set_off",
+      "lang": "zh",
+      "text": "关",
+      "file": "LT_set_off_zh_v2.png",
+      "status": "recommended",
+      "prompt": "Correct this single Chinese lettering asset. It must show the standard Simplified Chinese character 关 (U+5173, meaning OFF). Current image is WRONG because it is missing one horizontal stroke. Rebuild the glyph with EXACTLY SIX calligraphic strokes in the standard Chinese structure: two short separate top strokes 点 and 撇, then TWO DISTINCT HORIZONTAL BARS one above the other with visible space between them, then the long lower left-falling 撇 and lower right-falling 捺. The first horizontal bar is shorter and directly below the two top dots; the SECOND horizontal bar is longer and distinctly BELOW the first; the bottom 大-like sloping strokes cross through the lower horizontal bar. The character combines 丷 over 天. Visually verify both parallel horizontal strokes are clearly present and separated. Use a standard readable Songti-like silhouette; minimize stylization, no warped or merged strokes. Keep the same emerald-green faceted gem faces and thin gold edge as reference. Exactly ONE character 关 and nothing else. True transparent RGBA background, square canvas with margin, no aura or panel. Prioritize the correct Chinese character over any artistic ornament.",
+      "reason": "旧版缺横；重绘为六笔标准简体关，两横清楚"
+    },
+    {
+      "key": "pause_map",
+      "lang": "zh",
+      "text": "地图",
+      "file": "LT_pause_map_zh_v2.png",
+      "status": "recommended",
+      "prompt": "Use this attached image as an EXACT GLYPH STRUCTURE REFERENCE for the Simplified Chinese text 地图. Preserve every stroke and every gap of these two characters; especially keep the interior of 图 exactly as shown, with just two lower short strokes, no additional dot or little mouth. Transform the black strokes themselves into rich emerald-green faceted jewel material with a fine gold outline and very restrained vintage decorative serif finishing. Correct glyph structure is more important than flourishes. Keep both words on one horizontal line. Remove the white background completely, output genuine transparent RGBA background and all counters transparent. Center the two characters together with equal clear margins. ONLY 地图, no other text, no panel, no icons, no glow cloud, no scenery. Beautiful clean Chinese menu lettering matching a green gemstone and gold game title.",
+      "reason": "标准简体字形参考，修正旧版繁体圖"
+    }
+  ],
+  "aliases": [
+    {
+      "file": "LT_pause_settings_zh.png",
+      "source": "LT_menu_settings_zh.png",
+      "text": "设置"
+    },
+    {
+      "file": "LT_pause_settings_en.png",
+      "source": "LT_menu_settings_en.png",
+      "text": "Settings"
+    }
+  ],
+  "limitations": "Art lettering has glyph-specific decoration and optical weight differences; runtime UI and language switching require Claude/user review. Original raw images preserved. Revision files must be explicitly selected in Unity."
+}
