@@ -1,0 +1,352 @@
+[
+  {
+    "file": "LT_lang_en.png",
+    "width": 709,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_lang_zh.png",
+    "width": 434,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_menu_back_en.png",
+    "width": 670,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_menu_back_zh.png",
+    "width": 476,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_menu_coming_en.png",
+    "width": 1080,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_menu_coming_zh.png",
+    "width": 846,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_menu_go_en.png",
+    "width": 924,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_menu_go_zh.png",
+    "width": 462,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_menu_map_en.png",
+    "width": 1011,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_menu_map_zh.png",
+    "width": 503,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_menu_settings_en.png",
+    "width": 770,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_menu_settings_zh.png",
+    "width": 514,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_menu_start_en.png",
+    "width": 665,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_menu_start_zh.png",
+    "width": 906,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_menu_subtitle_en.png",
+    "width": 2078,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_menu_subtitle_zh.png",
+    "width": 959,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_pause_map_en.png",
+    "width": 521,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_pause_map_zh_v2.png",
+    "width": 495,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_pause_map_zh.png",
+    "width": 504,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_pause_resume_en.png",
+    "width": 835,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_pause_resume_zh.png",
+    "width": 515,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_pause_settings_en.png",
+    "width": 770,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_pause_settings_zh.png",
+    "width": 514,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_pause_title_en.png",
+    "width": 677,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_pause_title_zh.png",
+    "width": 484,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_set_invert_en.png",
+    "width": 1320,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_set_invert_zh.png",
+    "width": 1220,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_set_language_en.png",
+    "width": 911,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_set_language_zh.png",
+    "width": 480,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_set_look_en.png",
+    "width": 1389,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_set_look_zh.png",
+    "width": 1065,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_set_master_en.png",
+    "width": 888,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_set_master_zh.png",
+    "width": 686,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_set_music_en.png",
+    "width": 814,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_set_music_zh.png",
+    "width": 469,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_set_off_en.png",
+    "width": 558,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_set_off_zh_v2.png",
+    "width": 254,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_set_off_zh.png",
+    "width": 258,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_set_on_en.png",
+    "width": 453,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_set_on_zh.png",
+    "width": 266,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_set_quality_en.png",
+    "width": 834,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_set_quality_fine_en.png",
+    "width": 1023,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_set_quality_fine_zh.png",
+    "width": 480,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_set_quality_smooth_en.png",
+    "width": 865,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_set_quality_smooth_zh.png",
+    "width": 480,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_set_quality_zh.png",
+    "width": 494,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_set_sfx_en.png",
+    "width": 587,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_set_sfx_zh.png",
+    "width": 500,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_ui_skip_en.png",
+    "width": 542,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  },
+  {
+    "file": "LT_ui_skip_zh.png",
+    "width": 526,
+    "height": 256,
+    "format": "Format32bppArgb",
+    "corner_alpha": 0
+  }
+]

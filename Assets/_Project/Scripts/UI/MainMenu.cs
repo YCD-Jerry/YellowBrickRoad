@@ -23,13 +23,22 @@ namespace YBR.UI
         [SerializeField] Button m_Start;
         [Tooltip("The title lettering is a button too: clicking it starts the journey.")]
         [SerializeField] Button m_LogoButton;
+        [SerializeField] Button m_LogoButtonEn;
+        [Tooltip("The title column (logo, subtitle, buttons), nudged left for the wider English title.")]
+        [SerializeField] RectTransform m_TitleColumn;
+        [SerializeField] float m_EnglishShift = -30f;
         [Tooltip("Codex's emerald 绿野仙踪 lettering (ART-091), shown in Chinese.")]
         [SerializeField] GameObject m_LogoZh;
-        [Tooltip("The title set as emerald text, shown in English until it gets its own lettering.")]
+        [Tooltip("The English lettering, \"The Wizard / of Oz\" (ART-097 + ART-098).")]
         [SerializeField] GameObject m_LogoEn;
         [SerializeField] Button m_TitleSettings;
         [SerializeField] Button m_Language;
         [SerializeField] LocalizedTMP m_LanguageLabel;
+        [Tooltip("Codex's lettering for the switch: LT_lang_en (shown in Chinese) and LT_lang_zh (shown in English).")]
+        [SerializeField] RawImage m_LanguageImage;
+        [SerializeField] Texture2D m_LanguageEnglishPicture;
+        [SerializeField] Texture2D m_LanguageChinesePicture;
+        [SerializeField] float m_LanguageHeight = 78f;
 
         [Header("Map")]
         [SerializeField] ChapterNode[] m_Nodes;
@@ -74,8 +83,9 @@ namespace YBR.UI
             m_Fade.alpha = 1f;
 
             m_Start.onClick.AddListener(() => Go(m_Map));
-            if (m_LogoButton != null)
-                m_LogoButton.onClick.AddListener(() => Go(m_Map));
+            foreach (var logo in new[] { m_LogoButton, m_LogoButtonEn })
+                if (logo != null)
+                    logo.onClick.AddListener(() => Go(m_Map));
             m_TitleSettings.onClick.AddListener(OpenSettings);
             m_MapSettings.onClick.AddListener(OpenSettings);
             m_MapBack.onClick.AddListener(() => Go(m_Title));
@@ -83,12 +93,20 @@ namespace YBR.UI
             m_Go.onClick.AddListener(SetOut);
             m_SettingsPanel.Closed += () => Go(m_BeforeSettings != null ? m_BeforeSettings : m_Title);
             GameSettings.Changed += RefreshLanguageLabel;
+            UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
 
             for (int i = 0; i < m_Nodes.Length; i++)
                 m_Nodes[i].Setup(i, IsOpen(i), Select);
         }
 
-        void OnDestroy() => GameSettings.Changed -= RefreshLanguageLabel;
+        void OnDestroy()
+        {
+            GameSettings.Changed -= RefreshLanguageLabel;
+            UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
+        }
+
+        // The package may pick the language after Start (first visit, browser language).
+        void OnLocaleChanged(UnityEngine.Localization.Locale _) => RefreshLanguageLabel();
 
         IEnumerator Start()
         {
@@ -131,6 +149,7 @@ namespace YBR.UI
 
         void OpenSettings()
         {
+            m_SettingsPanel.Refresh();
             m_BeforeSettings = m_Current;
             Go(m_Settings);
         }
@@ -246,10 +265,23 @@ namespace YBR.UI
             // Shows the other language, so it reads as "switch to ...".
             bool english = GameSettings.CurrentLanguage() == "en";
             m_LanguageLabel.Text.text = english ? "中文" : "English";
+            var picture = english ? m_LanguageChinesePicture : m_LanguageEnglishPicture;
+            if (m_LanguageImage != null)
+            {
+                m_LanguageImage.gameObject.SetActive(picture != null);
+                m_LanguageLabel.Text.enabled = picture == null;
+                if (picture != null)
+                {
+                    m_LanguageImage.texture = picture;
+                    m_LanguageImage.rectTransform.sizeDelta = new Vector2(m_LanguageHeight * picture.width / picture.height, m_LanguageHeight);
+                }
+            }
             if (m_LogoZh != null)
                 m_LogoZh.SetActive(!english);
             if (m_LogoEn != null)
                 m_LogoEn.SetActive(english);
+            if (m_TitleColumn != null)
+                m_TitleColumn.anchoredPosition = new Vector2(english ? m_EnglishShift : 0f, 0f);
         }
 
         void PlayClick()

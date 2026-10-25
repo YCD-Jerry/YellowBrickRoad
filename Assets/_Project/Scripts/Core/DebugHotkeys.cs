@@ -5,9 +5,15 @@ using UnityEngine.SceneManagement;
 
 namespace YBR.Core
 {
-    /// <summary>Development shortcuts: L switches language, F5 restarts the scene.</summary>
+    /// <summary>Development shortcuts (editor and development builds only): L switches language, F5 restarts the scene.</summary>
     public class DebugHotkeys : MonoBehaviour
     {
+        void Awake()
+        {
+            if (!Application.isEditor && !Debug.isDebugBuild)
+                enabled = false;
+        }
+
         void Update()
         {
             var keyboard = Keyboard.current;
@@ -30,8 +36,11 @@ namespace YBR.Core
             if (locales.Count < 2)
                 return;
 
+            // Through the settings, so it is saved and every screen hears about it.
             int index = locales.IndexOf(LocalizationSettings.SelectedLocale);
-            LocalizationSettings.SelectedLocale = locales[(index + 1) % locales.Count];
+            GameSettings.Language = locales[(index + 1) % locales.Count].Identifier.Code;
+            GameSettings.Apply();
+            GameSettings.Save();
         }
     }
 }

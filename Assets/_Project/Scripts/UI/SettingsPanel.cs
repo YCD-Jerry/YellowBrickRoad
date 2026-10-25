@@ -1,5 +1,8 @@
 using System;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 using UnityEngine.UI;
 using YBR.Core;
 
@@ -23,6 +26,10 @@ namespace YBR.UI
         [SerializeField] Button m_Quality;
         [SerializeField] LocalizedTMP m_QualityValue;
         [SerializeField] Button m_Back;
+        [Header("Codex's lettering for the values")]
+        [SerializeField] ChoiceLettering m_LanguageLettering;
+        [SerializeField] ChoiceLettering m_InvertLettering;
+        [SerializeField] ChoiceLettering m_QualityLettering;
 
         /// <summary>The player pressed Back.</summary>
         public event Action Closed;
@@ -54,17 +61,40 @@ namespace YBR.UI
             m_Back.onClick.AddListener(() => Closed?.Invoke());
         }
 
-        void OnEnable() => Sync();
+        void OnEnable()
+        {
+            GameSettings.Changed += Sync;
+            LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
+            Sync();
+        }
+
+        void OnDisable()
+        {
+            GameSettings.Changed -= Sync;
+            LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
+            GameSettings.Save();      // a drag that ended off the slider is saved here
+        }
+
+        void OnLocaleChanged(Locale _) => Sync();
+
+        /// <summary>Re-reads every value, e.g. when the page is shown.</summary>
+        public void Refresh() => Sync();
 
         void Hook(Slider slider, Action<float> set)
         {
+            // Dragging applies at once (the volume is heard as it moves) but only saves on release:
+            // on the web every save is an IndexedDB write.
             slider.onValueChanged.AddListener(value =>
             {
                 if (m_Syncing)
                     return;
                 set(value);
-                Commit();
+                GameSettings.Apply();
             });
+            var release = slider.gameObject.AddComponent<EventTrigger>();
+            var up = new EventTrigger.Entry { eventID = EventTriggerType.PointerUp };
+            up.callback.AddListener(_ => GameSettings.Save());
+            release.triggers.Add(up);
         }
 
         void Commit()
@@ -83,9 +113,18 @@ namespace YBR.UI
             m_LookSpeed.SetValueWithoutNotify(GameSettings.LookSpeed);
             // Each language is named in itself, so it can always be found.
             m_LanguageValue.Clear();
-            m_LanguageValue.Text.text = GameSettings.CurrentLanguage() == "en" ? "English" : "中文";
-            m_InvertValue.Set(Loc.Get(Loc.UI, GameSettings.InvertY ? "set_on" : "set_off"));
-            m_QualityValue.Set(Loc.Get(Loc.UI, GameSettings.Quality == 0 ? "set_quality_smooth" : "set_quality_fine"));
+            bool english = GameSettings.CurrentLanguage() == "en";
+            m_LanguageValue.Text.text = english ? "English" : "中文";
+            string invert = GameSettings.InvertY ? "set_on" : "set_off";
+            string quality = GameSettings.Quality == 0 ? "set_quality_smooth" : "set_quality_fine";
+            m_InvertValue.Set(Loc.Get(Loc.UI, invert));
+            m_QualityValue.Set(Loc.Get(Loc.UI, quality));
+            if (m_LanguageLettering != null)
+                m_LanguageLettering.Show("lang", english ? "en" : "zh");      // each language named in itself
+            if (m_InvertLettering != null)
+                m_InvertLettering.Show(invert, english ? "en" : "zh");
+            if (m_QualityLettering != null)
+                m_QualityLettering.Show(quality, english ? "en" : "zh");
             m_Syncing = false;
         }
     }
