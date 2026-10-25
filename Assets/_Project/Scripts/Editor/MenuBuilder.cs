@@ -116,7 +116,7 @@ namespace YBR.EditorTools
 
             // The emerald lettering in that sky, left of the Emerald City so the two never overlap:
             // 绿野仙踪 (ART-091) in Chinese, "The Wizard / of Oz" (ART-097 + ART-098 set as one, see
-            // _eval/compose_logo_en.py) in English. Clicking either starts too.
+            // SourceArt/tools/compose_logo_en.py) in English. Clicking either starts too.
             // Everything in the title column sits in one full-screen layer the menu nudges per language.
             var column = Stretch(Rect("Column", title.transform), Vector2.zero, Vector2.one);
             var logo = Place(Rect("Logo", column), new Vector2(k_TitleX, 0.715f), Vector2.zero, new Vector2(420f, 386f));

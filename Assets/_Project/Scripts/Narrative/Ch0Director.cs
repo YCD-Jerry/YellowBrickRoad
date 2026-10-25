@@ -47,6 +47,7 @@ namespace YBR.Narrative
         [SerializeField] Interactable m_StickPickup;
         [SerializeField] Transform m_Henry;
         [SerializeField] Transform m_HenryRunTarget;
+        [SerializeField] Transform m_HenryAtDoor;
         [SerializeField] Transform m_HenryInShed;
         [SerializeField] Transform m_ShedDoor;
         [SerializeField] Transform m_Em;
@@ -164,7 +165,8 @@ namespace YBR.Narrative
                 if (shuffle <= 0f)
                 {
                     shuffle = Random.Range(3.5f, 6f);
-                    AudioDirector.PlayAt("SFX-09", m_UnderBedSpot.position, 0.8f);
+                    // Mostly paws and quilt shuffling, now and then a worried little whimper.
+                    AudioDirector.PlayAt(Random.value < 0.35f ? "SFX-08" : "SFX-09", m_UnderBedSpot.position, 0.8f);
                 }
                 if (!hinted && searchTime > 45f)
                 {
@@ -278,7 +280,7 @@ namespace YBR.Narrative
 
                 m_Hud.SetManualPrompt(UI("ui_prompt_throw"));
                 yield return null;
-                yield return new WaitUntil(() => GameInput.Interact.WasPressedThisFrame() && m_Player.InputEnabled);
+                yield return new WaitUntil(() => GameInput.Interact.WasPressedThisFrame() && PlayerCanAct);
                 m_Hud.SetManualPrompt(null);
                 ThrowStick();
                 AudioDirector.PlayAt("SFX-04", m_Hand.position, 0.8f);
@@ -390,8 +392,12 @@ namespace YBR.Narrative
                 AudioDirector.PlayAt("SFX-12", m_ShedDoor.position, 0.7f);
                 yield return RotateLocal(m_ShedDoor, Quaternion.Euler(0f, 72f, 0f), 0.5f);
             }
+            // Through the doorway in straight lines: the inside of the barn is off the NavMesh, and a
+            // path to it would end at the nearest outside wall and then cut through it.
+            if (m_HenryAtDoor != null)
+                yield return WalkTo(m_Henry, m_HenryAtDoor.position, 2.5f, disableAtEnd: false, followNavMesh: false);
             if (m_HenryInShed != null)
-                yield return WalkTo(m_Henry, m_HenryInShed.position, 2.5f, disableAtEnd: false);
+                yield return WalkTo(m_Henry, m_HenryInShed.position, 2.5f, disableAtEnd: false, followNavMesh: false);
             m_Henry.gameObject.SetActive(false);
             if (m_ShedDoor != null)
             {
@@ -560,21 +566,24 @@ namespace YBR.Narrative
         /// at <paramref name="speed"/> m/s, turning smoothly into each leg. The last step to the
         /// destination is straight, for spots just off the mesh such as the trap door hole.
         /// </summary>
-        IEnumerator WalkTo(Transform walker, Vector3 destination, float speed, bool disableAtEnd)
+        IEnumerator WalkTo(Transform walker, Vector3 destination, float speed, bool disableAtEnd, bool followNavMesh = true)
         {
             destination.y = walker.position.y;
             var points = new System.Collections.Generic.List<Vector3>();
-            var filter = new NavMeshQueryFilter { agentTypeID = m_Toto.Agent.agentTypeID, areaMask = NavMesh.AllAreas };
-            if (NavMesh.SamplePosition(walker.position, out var from, 2f, filter)
-                && NavMesh.SamplePosition(destination, out var to, 2f, filter))
+            if (followNavMesh)
             {
-                var path = new NavMeshPath();
-                if (NavMesh.CalculatePath(from.position, to.position, filter, path) && path.status != NavMeshPathStatus.PathInvalid)
+                var filter = new NavMeshQueryFilter { agentTypeID = m_Toto.Agent.agentTypeID, areaMask = NavMesh.AllAreas };
+                if (NavMesh.SamplePosition(walker.position, out var from, 2f, filter)
+                    && NavMesh.SamplePosition(destination, out var to, 2f, filter))
                 {
-                    // The figure's pivot is its middle, so keep its height above the mesh.
-                    float lift = walker.position.y - from.position.y;
-                    for (int i = 1; i < path.corners.Length; i++)
-                        points.Add(path.corners[i] + Vector3.up * lift);
+                    var path = new NavMeshPath();
+                    if (NavMesh.CalculatePath(from.position, to.position, filter, path) && path.status != NavMeshPathStatus.PathInvalid)
+                    {
+                        // The figure's pivot is its middle, so keep its height above the mesh.
+                        float lift = walker.position.y - from.position.y;
+                        for (int i = 1; i < path.corners.Length; i++)
+                            points.Add(path.corners[i] + Vector3.up * lift);
+                    }
                 }
             }
             points.Add(destination);
@@ -600,6 +609,9 @@ namespace YBR.Narrative
             if (disableAtEnd)
                 walker.gameObject.SetActive(false);
         }
+
+        /// <summary>The player has control and the game isn't paused: gate every "wait for a key" on this.</summary>
+        bool PlayerCanAct => m_Player.InputEnabled && !GamePause.IsPaused;
 
         static IEnumerator RotateLocal(Transform target, Quaternion to, float seconds)
         {

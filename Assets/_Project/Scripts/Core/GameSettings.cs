@@ -43,7 +43,8 @@ namespace YBR.Core
 
         static bool s_Loaded;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        // Before the first scene wakes: menus read the saved values in Awake / OnEnable.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Boot()
         {
             Load();

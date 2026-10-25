@@ -25,7 +25,6 @@ namespace YBR.UI
         [SerializeField] string m_MapScene = "MainMenu";
 
         bool m_Open;
-        bool m_AllowLockBefore;
         float m_TimeScaleBefore = 1f;
         bool m_OpenNextFrame;
 
@@ -85,10 +84,7 @@ namespace YBR.UI
             Time.timeScale = 0f;
             AudioListener.pause = true;
             if (m_Cursor != null)
-            {
-                m_AllowLockBefore = m_Cursor.AllowLock;
-                m_Cursor.SetAllowLock(false);
-            }
+                m_Cursor.Blocked = true;
             ShowPage(settings: false);
             SetVisible(m_Group, true);
         }
@@ -99,14 +95,14 @@ namespace YBR.UI
                 return;
             SetVisible(m_Group, false);
             Unfreeze();
-            if (m_Cursor != null)
-                m_Cursor.SetAllowLock(m_AllowLockBefore);
         }
 
         void Unfreeze()
         {
             m_Open = false;
             GamePause.IsPaused = false;
+            if (m_Cursor != null)
+                m_Cursor.Blocked = false;
             Time.timeScale = m_TimeScaleBefore;
             AudioListener.pause = false;
         }

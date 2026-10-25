@@ -93,12 +93,20 @@ namespace YBR.UI
             m_Go.onClick.AddListener(SetOut);
             m_SettingsPanel.Closed += () => Go(m_BeforeSettings != null ? m_BeforeSettings : m_Title);
             GameSettings.Changed += RefreshLanguageLabel;
+            UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
 
             for (int i = 0; i < m_Nodes.Length; i++)
                 m_Nodes[i].Setup(i, IsOpen(i), Select);
         }
 
-        void OnDestroy() => GameSettings.Changed -= RefreshLanguageLabel;
+        void OnDestroy()
+        {
+            GameSettings.Changed -= RefreshLanguageLabel;
+            UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
+        }
+
+        // The package may pick the language after Start (first visit, browser language).
+        void OnLocaleChanged(UnityEngine.Localization.Locale _) => RefreshLanguageLabel();
 
         IEnumerator Start()
         {
@@ -141,6 +149,7 @@ namespace YBR.UI
 
         void OpenSettings()
         {
+            m_SettingsPanel.Refresh();
             m_BeforeSettings = m_Current;
             Go(m_Settings);
         }
