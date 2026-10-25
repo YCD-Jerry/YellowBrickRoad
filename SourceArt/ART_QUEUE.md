@@ -414,8 +414,8 @@ A single [OBJECT], centered with generous margin, the whole object visible, thre
 |---|---|---|---|
 | ART-070 | 通过 | concept/ART-070_tex_wall_planks_v1.png | horizontal weathered wooden wall planks with blistered, peeling paint faded to dusty gray-brown, a few nail heads |
 | ART-071 | 通过 | concept/ART-071_tex_floorboards_v1.png | worn wooden floorboards seen straight from above, long planks, scuffs and dust, warm gray-brown |
-| ART-072 | 待做 | concept/ART-072_tex_roof_shingles_v1.png | old wooden roof shingles in overlapping rows, sun-bleached and gray, a few cracked or missing pieces |
-| ART-073 | 待做 | concept/ART-073_tex_prairie_earth_v1.png | sun-baked plowed Kansas prairie earth seen straight from above, gray with fine cracks and sparse dry grass stubble |
+| ART-072 | 通过 | concept/ART-072_tex_roof_shingles_v1.png | old wooden roof shingles in overlapping rows, sun-bleached and gray, a few cracked or missing pieces |
+| ART-073 | 通过 | concept/ART-073_tex_prairie_earth_v1.png | sun-baked plowed Kansas prairie earth seen straight from above, gray with fine cracks and sparse dry grass stubble |
 
 贴图提示词模板：
 
@@ -431,13 +431,17 @@ Seamless tileable texture, [CONTENT], viewed straight on with no perspective, fl
   - ART-071：通过。错缝的长地板，颜色和磨损都对。接缝同样由 Claude 修好（修后左右 0.5、上下 1.1），作为 `T_Floor.png` 放进 Unity。
   - 以后的贴图（ART-072、073）照常画，接缝不用自己修，Claude 会统一处理；只要四边大致能接上就行。
 
+- ChatGPT 贴图补充（2026-10-25）ART-072：内置 image_gen（未提供模型版本）；替换 CONTENT、STYLE B，增加铺满四边、无透视、均匀光照和尺寸约束。旧木瓦交叠、磨损及裂片清楚。实际1254x1254；LR/TB边缘差8.49/6.65，内部相邻基线X5.80/Y2.92。瓦下局部明暗略重，按Claude说明，接缝和尺寸由Claude统一处理。
+
+- ChatGPT 贴图补充（2026-10-25）ART-073：内置 image_gen（未提供模型版本）；无缝模板替换 CONTENT、STYLE B，追加铺满、正俯视、均匀光照和尺寸约束。灰褐干裂土、短草茬清楚，局部土块略显碎石状、草茬略多。实际1254x1254；LR/TB边缘差15.20/18.93，内部相邻基线X9.85/Y9.82。接缝和尺寸按Claude说明统一处理，尚未声称无缝成品。
+
 ## B. 旁白插画（序章 6 页旁白，每页一张）
 
 > 游戏里的旁白页是全屏的绘本页：上面一张插画，下面一段文字（文字由游戏显示，图里不要有字）。参考小王子游戏的章节页。
 > 统一要求：画风 = 选定画风；尺寸 1536x1024；画面四周自然地淡出到深色（便于和黑色旁白页融合）；**堪萨斯的几页颜色要非常淡，接近褪色的灰褐色，只在多萝西和托托身上留一点点暖色**。角色设定用 `{DOROTHY}`、`{TOTO}`，叔叔婶婶只露背影。
 
 ### [ART-050] 旁白插画 · 开场 1
-- 状态：待做
+- 状态：已完成
 - 画风：选定画风
 - 对应旁白：“多萝西住在堪萨斯大草原的正中央，和务农的亨利叔叔、农妇艾姆婶婶一起生活。”
 - 输出文件：concept/ART-050_narr_intro1_v1.png
@@ -448,11 +452,11 @@ Seamless tileable texture, [CONTENT], viewed straight on with no perspective, fl
 A storybook page illustration: a tiny one-room farmhouse alone in the middle of the vast, perfectly flat gray Kansas prairie under an enormous pale sky, seen from far away. Small figures: Uncle Henry walking toward a little shed, Aunt Em at the door, both from behind; {DOROTHY} and {TOTO} tiny in the yard. Faded, almost colorless sepia-gray palette with only a faint warmth on the girl and her dog. Quiet, lonely, gentle. The edges of the picture fade softly into dark. No text. {STYLE}
 ```
 
-- ChatGPT 备注：
+- ChatGPT 备注：内置 image_gen（未提供模型版本）；替换STYLE B、DOROTHY、TOTO，追加规则6、小屋定稿结构、暗色渐隐和尺寸约束，参考已通过角色与小屋。v1偏金黄；v2只修色彩为近灰褐环境，保留女孩少量暖色，建议v2。画面无树山、成人背影、长墙门正确；人物和小屋比原提示的远景更大，棚顶误为双坡，草较密，供审核。两版1536x1024。
 - Claude 审核：
 
 ### [ART-051] 旁白插画 · 开场 2
-- 状态：待做
+- 状态：已完成
 - 画风：选定画风
 - 对应旁白：“站在门口往外望，她看到的只有一望无际的灰色草原，四面八方都是。”
 - 输出文件：concept/ART-051_narr_intro2_v1.png
@@ -463,11 +467,11 @@ A storybook page illustration: a tiny one-room farmhouse alone in the middle of 
 A storybook page illustration seen from inside the farmhouse: {DOROTHY} stands in the open doorway with her back to us, looking out at the endless flat gray prairie that reaches the horizon on every side; no trees, nothing at all out there. Soft daylight frames her silhouette. Faded, almost colorless sepia-gray palette with only a faint warmth on the girl. The edges of the picture fade softly into dark. No text. {STYLE}
 ```
 
-- ChatGPT 备注：
+- ChatGPT 备注：内置 image_gen（未提供模型版本）；替换STYLE B、DOROTHY，追加规则6、小屋结构、灰褐色和暗边约束，参考角色与小屋。v1多出托托、箱子和挂衣，围裙背面错误；v2定向修正背面交叉细带，去狗、箱子、挂衣及门旁错误窗，建议v2。平原无树山、女孩背影和发结清楚；背部带子交叉不明显但无大围裙面，左右家具仅局部入画。两版1536x1024。
 - Claude 审核：
 
 ### [ART-052] 旁白插画 · 开场 3
-- 状态：待做
+- 状态：已完成
 - 画风：选定画风
 - 对应旁白：“让多萝西笑起来、没有像周围一切那样变灰的，是托托。”
 - 输出文件：concept/ART-052_narr_intro3_v1.png
@@ -478,11 +482,11 @@ A storybook page illustration seen from inside the farmhouse: {DOROTHY} stands i
 A storybook page illustration, close and tender: {DOROTHY} kneels on the gray prairie laughing as {TOTO} jumps up to lick her face. The whole world around them is faded gray, but a soft warm glow of real color surrounds just the two of them, as if their joy is the only color in Kansas. The edges of the picture fade softly into dark. No text. {STYLE}
 ```
 
-- ChatGPT 备注：
+- ChatGPT 备注：内置 image_gen（未提供模型版本）；替换STYLE B、DOROTHY、TOTO，追加规则6、暗边、灰褐环境和角色参考。v1多出错误带烟囱房屋，v2只移除背景建筑，保留人物动作和表情，建议v2。女孩跪姿、托托舔脸、灰色环境中暖色角色清楚；托托为直立倚靠而非完全跃起，暖色范围稍大，供审核。两版1536x1024。
 - Claude 审核：
 
 ### [ART-053] 旁白插画 · 屋子升空
-- 状态：待做
+- 状态：已完成
 - 画风：选定画风
 - 对应旁白：“屋子转了两三圈，慢慢地升上了天空。多萝西觉得自己好像坐在一只气球里。”
 - 输出文件：concept/ART-053_narr_flight_v1.png
@@ -493,11 +497,11 @@ A storybook page illustration, close and tender: {DOROTHY} kneels on the gray pr
 A storybook page illustration: the small one-room farmhouse whirling slowly upward at the calm center of a gigantic gray cyclone, like a balloon rising, walls of swirling dust all around, one small lit window. Wonder more than terror. Gray storm palette with a single warm glow in the window. The edges of the picture fade softly into dark. No text. {STYLE}
 ```
 
-- ChatGPT 备注：
+- ChatGPT 备注：内置 image_gen（未提供模型版本）；替换STYLE B，追加规则6、定稿小屋结构、低饱和灰褐色和暗边，参考ART-021 v2。完整小屋悬浮、长墙门与山墙暖窗正确，旋涡有环抱感，灰色世界内一点窗光；底部带少量土块和草根，碎屑稍多，供审核。1536x1024。
 - Claude 审核：
 
 ### [ART-054] 旁白插画 · 结尾 1
-- 状态：待做
+- 状态：已完成
 - 画风：选定画风
 - 对应旁白：“风还在呼啸，可屋子只是轻轻地摇晃，就像摇篮里的婴儿被轻轻摇着。”
 - 输出文件：concept/ART-054_narr_end1_v1.png
@@ -508,11 +512,11 @@ A storybook page illustration: the small one-room farmhouse whirling slowly upwa
 A storybook page illustration inside the floating farmhouse: dim gray storm light at the small window, the room gently tilted as if rocking like a cradle, a chair floating slightly above the floor, {DOROTHY} lying down on her small bed hugging {TOTO}. Calm, safe, dreamy. Muted gray palette with soft warmth on the girl and the dog. The edges of the picture fade softly into dark. No text. {STYLE}
 ```
 
-- ChatGPT 备注：
+- ChatGPT 备注：内置 image_gen（未提供模型版本）；替换STYLE B、DOROTHY、TOTO，追加规则6、定稿结构、灰褐与暗边，参考角色、小床及室内布局。女孩躺床抱狗、椅子浮起、房间轻斜，风雨在窗外，气氛安静；只见部分室内，无法核对完整两床与活板门位置，角色暖色稍明显，供审核。1536x1024。
 - Claude 审核：
 
 ### [ART-055] 旁白插画 · 结尾 2
-- 状态：待做
+- 状态：已完成
 - 画风：选定画风
 - 对应旁白：“托托趴在她身边。不一会儿，多萝西就闭上眼睛，沉沉地睡着了。”
 - 输出文件：concept/ART-055_narr_end2_v1.png
@@ -523,7 +527,7 @@ A storybook page illustration inside the floating farmhouse: dim gray storm ligh
 A storybook page illustration, close-up: {DOROTHY} fast asleep on her small bed with a patchwork quilt, {TOTO} curled up beside her with his eyes closed, the storm only a soft gray blur through the window. Peaceful and tender. Muted palette with soft warmth on the girl and the dog. The edges of the picture fade softly into dark. No text. {STYLE}
 ```
 
-- ChatGPT 备注：
+- ChatGPT 备注：内置 image_gen（未提供模型版本）；替换STYLE B、DOROTHY、TOTO，追加规则6、定稿结构、灰褐暗边及双眼闭合约束；参考已通过角色、小床和本批ART-054保持连续。女孩和狗均闭眼熟睡，拼布被与枕头一致，窗外风雨淡化。暖色仍略明显、背景家具虚化，贴近角色的近景会裁切床边，符合本任务用途。1536x1024。
 - Claude 审核：
 
 ## C. 界面美术
@@ -615,3 +619,7 @@ A single keyboard key cap icon showing the letter F, soft rounded square, warm o
   - 不要用《Over the Rainbow》和任何 1939 年电影的音乐，它们不在序章里。
 - ChatGPT 备注：
 - Claude 审核：
+
+- Claude 贴图审核（2026-10-25）：
+  - ART-072：通过。重叠的旧木瓦、晒白的灰色、几块翘起和缺口都很好，2×2 平铺看不出重复。Claude 修接缝后作为 `T_RoofShingles.png` 用在小屋屋顶。
+  - ART-073：通过。干裂的土地和稀疏的枯草茬，正是原著里“被太阳烤成灰色的平原”。接缝差比较大（15/18），Claude 修好后作为 `T_PrairieEarth.png` 铺在地面。
