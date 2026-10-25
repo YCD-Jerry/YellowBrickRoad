@@ -841,7 +841,8 @@ A single small round faceted emerald gemstone set in a thin gold bezel, seen fro
 ## I. 菜单字图包（2026-10-25，Claude；原编号 098，改为 ART-110）
 
 ### [ART-110] 菜单、设置、暂停菜单、地图章节名 · 艺术字图包
-- 状态：进行中（用户最新范围：先做菜单/设置/暂停/语言/跳过48张；章节名与序号暂缓；menu_start英文用Start）
+- 状态：本轮菜单范围已完成（2026-10-26；章节名/序号暂缓；menu_locked取消）
+- ChatGPT 备注：按用户确认范围完成46个中英菜单/设置/暂停/语言/跳过字图，另复用设置字图交付pause_settings中英2个别名。全部高256、RGBA透明。关旧版缺一横，推荐LT_set_off_zh_v2.png；地图旧版误繁体，推荐LT_pause_map_zh_v2.png。原版保留不可用，两处v2须Claude显式替换。50张PNG含48张推荐/别名与2张被替代旧图。完整提示词、源图、推荐映射见concept/lettering/manifest.json；尺寸检查见qa_dimensions.json。用户文案Start、Follow the Yellow Brick Road、SFX、暂停/Pause、地图/Map已采用。menu_locked不生成；章节相关表行仅留记录，不是本轮待办。章节原著核对见text/chapter_english_review_20261025_v1.md。未改Unity。
 - 用途：游戏会用这些图**替换**按钮、设置项、地图章节名的普通文字。中文界面用 `_zh`，英文界面用 `_en`。
 - 输出文件夹：`concept/lettering/`（新建）。文件名**必须**照下表，Claude 会按文件名自动接入，不用再告诉 Claude 哪张是哪张。
 - 规格（每一张都一样）：

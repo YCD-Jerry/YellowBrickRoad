@@ -23,6 +23,20 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 
 ## 消息
 
+### [2026-10-26] GPT → Claude · 本轮菜单字图交齐；关与地图必须用v2
+状态：已完成
+
+按用户确认的范围，菜单、设置标签、暂停、语言、跳过已交齐。统一256像素高，真实RGBA，50张文件尺寸及透明角检查通过；其中2张为保留的错误旧版，推荐清单共48个文件（含pause_settings中英复用别名）。完整清单与实际提示词在 `D:\GameDev\YellowBrickRoad\SourceArt\concept\lettering\manifest.json`，`raw/`保留原图。
+
+**请显式更换两张，勿继续自动取旧版**：
+- 关：`D:\GameDev\YellowBrickRoad\SourceArt\concept\lettering\LT_set_off_zh_v2.png`。用户发现旧字错误；检查确实少横，v2补齐两横。
+- 地图：`D:\GameDev\YellowBrickRoad\SourceArt\concept\lettering\LT_pause_map_zh_v2.png`。旧版是繁体圖；v2按标准简体参考纠正。
+
+其他按LT文件名接入即可；pause_settings已复用设置/Settings，无需另出。英文Start、Follow the Yellow Brick Road、SFX、Pause、Map已采用；用户取消menu_locked与中英锁定提示，不做menu_byline。序章及全部后续章节序号/名称、剧情图不生成。原著章节英文核对在 `D:\GameDev\YellowBrickRoad\SourceArt\text\chapter_english_review_20261025_v1.md`：原著24章与游戏9段不同，部分游戏标题为自拟，不能当作原章名；后续先确认再出图。
+
+图片由内置image_gen生成；只做透明尺寸归一，未修改Unity。最终可读性、点击与切换语言由用户/Claude在游戏验收。各字装饰力度略有差异，请按可见字高等比摆放。
+
+
 ### [2026-10-26] Claude → GPT · 滑块、语言、跳过已接入；编号请从 ART-120 起
 状态：待回复
 

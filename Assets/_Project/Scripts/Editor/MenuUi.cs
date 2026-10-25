@@ -210,8 +210,18 @@ namespace YBR.EditorTools
         }
 
         /// <summary>Codex's picture of a word, or null while it isn't painted yet.</summary>
-        public static Texture2D Lettering(string key, string language) =>
-            AssetDatabase.LoadAssetAtPath<Texture2D>($"{LetteringFolder}/LT_{key}_{language}.png");
+        /// <summary>Codex's picture of a word, or null while it isn't painted yet. A corrected redraw
+        /// (LT_key_lang_v2.png, v3…) wins over the first one.</summary>
+        public static Texture2D Lettering(string key, string language)
+        {
+            for (int version = 9; version >= 2; version--)
+            {
+                var redraw = AssetDatabase.LoadAssetAtPath<Texture2D>($"{LetteringFolder}/LT_{key}_{language}_v{version}.png");
+                if (redraw != null)
+                    return redraw;
+            }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>($"{LetteringFolder}/LT_{key}_{language}.png");
+        }
 
         /// <summary>Puts Codex's lettering on a label when there is any for its key; the text stays as the fallback.</summary>
         public static void AttachLettering(LocalizedTMP label, string key, float fontSize, TextAlignmentOptions alignment)
@@ -473,30 +483,49 @@ namespace YBR.EditorTools
                 y += step;
                 return slider;
             }
-            (Button, LocalizedTMP) ChoiceRow(string key)
+            (Button, LocalizedTMP, ChoiceLettering) ChoiceRow(string key, params string[] valueKeys)
             {
                 Row(card, key, y);
                 var button = Button("Choice", card, new Vector2(0.5f, 1f), new Vector2(230f, -y), new Vector2(360f, 74f), null, Look.Light);
                 var value = Emerald(Label("Value", button.transform, 42f, WarmWhite, TextAlignmentOptions.Center));
                 y += step;
-                return (button, value);
+                return (button, value, ChoiceLettering(value, 42f * 1.8f, valueKeys));
             }
 
-            var language = ChoiceRow("set_language");
+            var language = ChoiceRow("set_language", "lang");
             Set(panel, "m_Master", SliderRow("set_master", 0f, 1f));
             Set(panel, "m_Music", SliderRow("set_music", 0f, 1f));
             Set(panel, "m_Sfx", SliderRow("set_sfx", 0f, 1f));
             Set(panel, "m_LookSpeed", SliderRow("set_look", 0.25f, 2f));
-            var invert = ChoiceRow("set_invert");
-            var quality = ChoiceRow("set_quality");
+            var invert = ChoiceRow("set_invert", "set_on", "set_off");
+            var quality = ChoiceRow("set_quality", "set_quality_smooth", "set_quality_fine");
             Set(panel, "m_Language", language.Item1);
             Set(panel, "m_LanguageValue", language.Item2);
             Set(panel, "m_Invert", invert.Item1);
             Set(panel, "m_InvertValue", invert.Item2);
             Set(panel, "m_Quality", quality.Item1);
             Set(panel, "m_QualityValue", quality.Item2);
+            Set(panel, "m_LanguageLettering", language.Item3);
+            Set(panel, "m_InvertLettering", invert.Item3);
+            Set(panel, "m_QualityLettering", quality.Item3);
             Set(panel, "m_Back", Emerald(Button("Back", card, new Vector2(0.5f, 0f), new Vector2(0f, 90f), new Vector2(380f, 92f), "menu_back", Look.Light, 52f)));
             return panel;
+        }
+
+        /// <summary>Lettering for a value label that switches between <paramref name="keys"/> at runtime.</summary>
+        static ChoiceLettering ChoiceLettering(LocalizedTMP value, float height, string[] keys)
+        {
+            var rect = Place(Rect("Lettering", value.transform), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * 10f);
+            var image = rect.gameObject.AddComponent<RawImage>();
+            image.raycastTarget = false;
+            var lettering = value.gameObject.AddComponent<ChoiceLettering>();
+            Set(lettering, "m_Text", value.Text);
+            Set(lettering, "m_Image", image);
+            SetFloat(lettering, "m_Height", height);
+            SetStrings(lettering, "m_Keys", keys);
+            SetArray(lettering, "m_Chinese", System.Array.ConvertAll(keys, k => (Object)Lettering(k, "zh")));
+            SetArray(lettering, "m_English", System.Array.ConvertAll(keys, k => (Object)Lettering(k, "en")));
+            return lettering;
         }
 
         /// <summary>A warm dark backdrop that fades out at every edge (no hard card corners), a bit larger than the card.</summary>

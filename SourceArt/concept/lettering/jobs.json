@@ -72,18 +72,6 @@
     "file": "LT_menu_coming_en.png"
   },
   {
-    "key": "menu_locked",
-    "lang": "zh",
-    "text": "先走完上一段路",
-    "file": "LT_menu_locked_zh.png"
-  },
-  {
-    "key": "menu_locked",
-    "lang": "en",
-    "text": "Finish the road before this one",
-    "file": "LT_menu_locked_en.png"
-  },
-  {
     "key": "menu_subtitle",
     "lang": "zh",
     "text": "黄砖路之旅",
@@ -92,7 +80,7 @@
   {
     "key": "menu_subtitle",
     "lang": "en",
-    "text": "Along the Yellow Brick Road",
+    "text": "Follow the Yellow Brick Road",
     "file": "LT_menu_subtitle_en.png"
   },
   {
@@ -140,7 +128,7 @@
   {
     "key": "set_sfx",
     "lang": "en",
-    "text": "Sounds",
+    "text": "SFX",
     "file": "LT_set_sfx_en.png"
   },
   {
@@ -230,13 +218,13 @@
   {
     "key": "pause_title",
     "lang": "zh",
-    "text": "休息一下",
+    "text": "暂停",
     "file": "LT_pause_title_zh.png"
   },
   {
     "key": "pause_title",
     "lang": "en",
-    "text": "Paused",
+    "text": "Pause",
     "file": "LT_pause_title_en.png"
   },
   {
@@ -254,13 +242,13 @@
   {
     "key": "pause_map",
     "lang": "zh",
-    "text": "回到旅程地图",
+    "text": "地图",
     "file": "LT_pause_map_zh.png"
   },
   {
     "key": "pause_map",
     "lang": "en",
-    "text": "Back to the Map",
+    "text": "Map",
     "file": "LT_pause_map_en.png"
   },
   {
