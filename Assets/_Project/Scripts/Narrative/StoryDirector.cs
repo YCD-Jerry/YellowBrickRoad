@@ -1,0 +1,253 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using Unity.Cinemachine;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.Localization;
+using YBR.Audio;
+using YBR.Core;
+using YBR.Gameplay;
+using YBR.UI;
+
+namespace YBR.Narrative
+{
+    /// <summary>
+    /// What every chapter's director shares: the HUD, camera and player wiring, waiting for the player
+    /// (F on something, a condition, a hint after a while), conversation lines, and walking story
+    /// figures along Toto's NavMesh. Chapter 1 onwards derive from it; the prologue's director predates
+    /// it and keeps its own copies.
+    /// </summary>
+    public abstract class StoryDirector : MonoBehaviour
+    {
+        [Header("Systems")]
+        [SerializeField] protected Hud m_Hud;
+        [SerializeField] protected CursorController m_Cursor;
+        [SerializeField] protected CameraLookDriver m_Look;
+        [SerializeField] protected CinemachineCamera m_PlayerCamera;
+        [SerializeField] protected CameraFx m_CameraFx;
+        [SerializeField] protected ColorGrade m_Grade;
+
+        [Header("Dorothy")]
+        [SerializeField] protected PlayerController m_Player;
+        [SerializeField] protected PlayerInteractor m_Interactor;
+        [SerializeField] protected Transform m_Hand;
+        [SerializeField] protected Light m_WarmGlow;
+
+        [Header("Toto")]
+        [SerializeField] protected CompanionFollower m_Toto;
+        [SerializeField] protected Barker m_TotoBark;
+        [SerializeField] protected CompanionAnimator m_TotoAnim;
+
+        [Tooltip("Seconds without progress before the step's hint line (PRD 4.4).")]
+        [SerializeField] protected float m_HintDelay = 60f;
+
+        protected static AudioDirector Sound => AudioDirector.Instance;
+        protected static LocalizedString UI(string key) => Loc.Get(Loc.UI, key);
+        protected static LocalizedString Dorothy => UI("spk_dorothy");
+
+        protected virtual void Awake() => GameInput.EnsureEnabled();
+
+        /// <summary>The player has control and the game isn't paused: gate every "wait for a key" on this.</summary>
+        protected bool PlayerCanAct => m_Player.InputEnabled && !GamePause.IsPaused;
+
+        protected void SetPlayerControl(bool enabled)
+        {
+            m_Player.InputEnabled = enabled;
+            m_Interactor.enabled = enabled;
+            m_Look.LookEnabled = enabled;
+            m_Cursor.SetAllowLock(enabled);
+        }
+
+        // ---- Waiting for the player ----
+
+        protected static IEnumerator WaitForInteract(Interactable target)
+        {
+            bool done = false;
+            void OnInteracted(Interactable _) => done = true;
+            target.enabled = true;
+            target.Interacted += OnInteracted;
+            while (!done)
+                yield return null;
+            target.Interacted -= OnInteracted;
+            target.enabled = false;
+        }
+
+        /// <summary>Waits until <paramref name="done"/>; if it takes longer than the hint delay, says the hint once.</summary>
+        protected IEnumerator WaitWithHint(Func<bool> done, LocalizedString hint)
+        {
+            float waited = 0f;
+            bool hinted = false;
+            while (!done())
+            {
+                waited += Time.deltaTime;
+                if (!hinted && hint != null && waited > m_HintDelay)
+                {
+                    hinted = true;
+                    m_Hud.Say(UI("spk_hint"), hint);
+                }
+                yield return null;
+            }
+        }
+
+        /// <summary>Waits for F on <paramref name="target"/>, with a hint if the player wanders.</summary>
+        protected IEnumerator WaitForInteract(Interactable target, LocalizedString hint)
+        {
+            bool done = false;
+            void OnInteracted(Interactable _) => done = true;
+            target.enabled = true;
+            target.Interacted += OnInteracted;
+            yield return WaitWithHint(() => done, hint);
+            target.Interacted -= OnInteracted;
+            target.enabled = false;
+        }
+
+        /// <summary>
+        /// Waits until the player has pressed F on every one of <paramref name="targets"/>, in any order,
+        /// running <paramref name="onEach"/> for each (control is off while it runs). <paramref name="progress"/>
+        /// is told how many are done, for an objective like "Look around (1/3)".
+        /// </summary>
+        protected IEnumerator WaitForAll(IList<Interactable> targets, Func<Interactable, IEnumerator> onEach, Action<int> progress, LocalizedString hint)
+        {
+            var pending = new HashSet<Interactable>(targets);
+            Interactable chosen = null;
+            void OnInteracted(Interactable which) => chosen = which;
+            foreach (var target in targets)
+            {
+                target.enabled = true;
+                target.Interacted += OnInteracted;
+            }
+            int done = 0;
+            progress?.Invoke(done);
+            while (pending.Count > 0)
+            {
+                yield return WaitWithHint(() => chosen != null, hint);
+                var which = chosen;
+                chosen = null;
+                if (!pending.Remove(which))
+                    continue;
+                which.Interacted -= OnInteracted;
+                which.enabled = false;
+                SetPlayerControl(false);
+                if (onEach != null)
+                    yield return onEach(which);
+                SetPlayerControl(true);
+                progress?.Invoke(++done);
+            }
+        }
+
+        protected static IEnumerator WaitUntilOrTimeout(Func<bool> condition, float timeout)
+        {
+            for (float t = 0f; t < timeout && !condition(); t += Time.deltaTime)
+                yield return null;
+        }
+
+        // ---- Talking ----
+
+        /// <summary>A conversation: each (speaker, line) waits for Space. A null speaker is narration.</summary>
+        protected IEnumerator Conversation(params (LocalizedString speaker, LocalizedString line)[] lines)
+        {
+            foreach (var (speaker, line) in lines)
+                yield return m_Hud.Talk(speaker, line);
+        }
+
+        // ---- Moving story figures ----
+
+        /// <summary>
+        /// Walks a figure at <paramref name="speed"/> m/s along a path on Toto's NavMesh (so it goes round
+        /// walls and furniture), turning smoothly into each leg; the last step to the destination is
+        /// straight. With <paramref name="followNavMesh"/> false it walks straight there.
+        /// </summary>
+        protected IEnumerator WalkTo(Transform walker, Vector3 destination, float speed, bool disableAtEnd = false, bool followNavMesh = true)
+        {
+            destination.y = walker.position.y;
+            var points = new List<Vector3>();
+            if (followNavMesh)
+            {
+                var filter = new NavMeshQueryFilter { agentTypeID = m_Toto.Agent.agentTypeID, areaMask = NavMesh.AllAreas };
+                if (NavMesh.SamplePosition(walker.position, out var from, 2f, filter)
+                    && NavMesh.SamplePosition(destination, out var to, 2f, filter))
+                {
+                    var path = new NavMeshPath();
+                    if (NavMesh.CalculatePath(from.position, to.position, filter, path) && path.status != NavMeshPathStatus.PathInvalid)
+                    {
+                        // The figure's pivot is its middle, so keep its height above the mesh.
+                        float lift = walker.position.y - from.position.y;
+                        for (int i = 1; i < path.corners.Length; i++)
+                            points.Add(path.corners[i] + Vector3.up * lift);
+                    }
+                }
+            }
+            points.Add(destination);
+
+            foreach (var point in points)
+            {
+                while (true)
+                {
+                    var offset = point - walker.position;
+                    var flat = new Vector3(offset.x, 0f, offset.z);
+                    float step = speed * Time.deltaTime;
+                    if (offset.magnitude <= step)
+                    {
+                        walker.position = point;
+                        break;
+                    }
+                    walker.position += offset.normalized * step;
+                    if (flat.sqrMagnitude > 0.0001f)
+                        walker.rotation = Quaternion.RotateTowards(walker.rotation, Quaternion.LookRotation(flat), 540f * Time.deltaTime);
+                    yield return null;
+                }
+            }
+            if (disableAtEnd)
+                walker.gameObject.SetActive(false);
+        }
+
+        /// <summary>Turns a figure to face a point, over a moment.</summary>
+        protected static IEnumerator Face(Transform who, Vector3 point, float seconds = 0.35f)
+        {
+            var flat = point - who.position;
+            flat.y = 0f;
+            if (flat.sqrMagnitude < 0.0001f)
+                yield break;
+            var from = who.rotation;
+            var to = Quaternion.LookRotation(flat);
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                who.rotation = Quaternion.Slerp(from, to, Mathf.SmoothStep(0f, 1f, t / seconds));
+                yield return null;
+            }
+            who.rotation = to;
+        }
+
+        /// <summary>A small bow: the figure tips forward and back.</summary>
+        protected static IEnumerator Bow(Transform who, float degrees = 25f, float seconds = 0.9f)
+        {
+            var rest = who.localRotation;
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                float k = Mathf.Sin(Mathf.PI * t / seconds);
+                who.localRotation = rest * Quaternion.Euler(degrees * k, 0f, 0f);
+                yield return null;
+            }
+            who.localRotation = rest;
+        }
+
+        protected static IEnumerator RotateLocal(Transform target, Quaternion to, float seconds)
+        {
+            var from = target.localRotation;
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                target.localRotation = Quaternion.Slerp(from, to, Mathf.SmoothStep(0f, 1f, t / seconds));
+                yield return null;
+            }
+            target.localRotation = to;
+        }
+
+        protected static float PlanarDistance(Vector3 a, Vector3 b)
+        {
+            a.y = 0f;
+            b.y = 0f;
+            return Vector3.Distance(a, b);
+        }
+    }
+}

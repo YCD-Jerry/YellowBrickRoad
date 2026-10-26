@@ -12,10 +12,14 @@ namespace YBR.Gameplay
     [RequireComponent(typeof(Volume))]
     public class ColorGrade : MonoBehaviour
     {
-        /// <summary>Art review switch: true shows every asset in its real colors the whole time (no gray Kansas).</summary>
+        /// <summary>Art review switch for the prologue: true shows Kansas in its real colors the whole time
+        /// (the user's choice for now). Builders copy it into <see cref="m_TrueColors"/> per scene, so
+        /// Chapter 1 still turns from gray to colour when the door opens.</summary>
         public const bool k_ShowTrueColors = true;
 
         [SerializeField] float m_BaseSaturation = -100f;
+        [Tooltip("Ignore every saturation change and keep the real colors (art review).")]
+        [SerializeField] bool m_TrueColors;
 
         ColorAdjustments m_Adjustments;
         Coroutine m_Running;
@@ -32,7 +36,7 @@ namespace YBR.Gameplay
         public void SetSaturation(float value)
         {
             if (m_Adjustments != null)
-                m_Adjustments.saturation.value = k_ShowTrueColors ? 0f : value;
+                m_Adjustments.saturation.value = m_TrueColors ? 0f : value;
         }
 
         /// <summary>Color rises to <paramref name="peak"/>, holds, then fades back to gray.</summary>

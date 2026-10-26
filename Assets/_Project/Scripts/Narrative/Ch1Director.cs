@@ -1,0 +1,427 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
+using UnityEngine.SceneManagement;
+using YBR.Audio;
+using YBR.Core;
+using YBR.Gameplay;
+
+namespace YBR.Narrative
+{
+    /// <summary>
+    /// Chapter 1, "The First Day in Oz" (docs/chapters/ch1_first_day_in_oz.md, book chapter II and the
+    /// start of III): Dorothy wakes in the landed house, opens the door and the gray turns to colour,
+    /// meets the Munchkins and the Witch of the North, gets the silver shoes, the slate and the kiss,
+    /// gets ready, locks the door and finds the yellow brick road. Steps 1-0 to 1-10 follow the script.
+    /// </summary>
+    public class Ch1Director : StoryDirector
+    {
+        [Header("The house")]
+        [SerializeField] Interactable m_Bed;
+        [SerializeField] Transform m_Door;
+        [SerializeField] Collider m_DoorShut;
+        [SerializeField] Interactable m_DoorInside;
+        [SerializeField] Interactable m_DoorOutside;
+        [SerializeField] Interactable m_Washstand;
+        [SerializeField] Interactable m_Cupboard;
+        [SerializeField] Interactable m_TableShoes;
+        [SerializeField] GameObject m_ShoesOnTable;
+        [SerializeField] Interactable m_BasketPickup;
+        [SerializeField] GameObject m_Basket;
+
+        [Header("Outside")]
+        [SerializeField] Interactable[] m_LookAround;           // flowers, birds, brook
+        [SerializeField] Interactable m_Corner;
+        [SerializeField] GameObject m_WitchFeet;
+        [SerializeField] GameObject m_CornerShoes;
+        [SerializeField] Transform m_RoadStart;
+        [SerializeField] Transform m_RoadEnd;
+        [SerializeField] float m_RoadHalfWidth = 1.4f;
+        [SerializeField] float m_RoadWalk = 12f;
+
+        [Header("The Witch of the North and the Munchkins")]
+        [SerializeField] Transform m_Witch;
+        [SerializeField] Transform m_WitchHat;
+        [SerializeField] GameObject m_Slate;
+        [SerializeField] Transform[] m_Munchkins;
+        [SerializeField] Transform m_WitchStand;
+        [SerializeField] Transform[] m_MunchkinStands;
+        [SerializeField] Transform m_TreeLine;
+
+        [Header("Dorothy's Oz clothes")]
+        [SerializeField] Renderer m_DorothyBody;
+        [SerializeField] Material m_GinghamDress;
+        [SerializeField] GameObject m_Bonnet;
+
+        [Header("Storybook illustrations (ART queue; empty until painted)")]
+        [SerializeField] Texture2D m_IntroArt;
+        [SerializeField] Texture2D m_KissArt;
+        [SerializeField] Texture2D[] m_EndArt;
+
+        static LocalizedString L(string key) => Loc.Get(Loc.Ch1, key);
+        static LocalizedString Witch => UI("spk_witch_north");
+        static LocalizedString Munchkin => UI("spk_munchkin");
+
+        IEnumerator Start()
+        {
+            m_Hud.SetFadeInstant(1f);
+            SetPlayerControl(false);
+            m_Toto.Stay();
+            foreach (var target in new[] { m_Bed, m_DoorInside, m_DoorOutside, m_Washstand, m_Cupboard, m_TableShoes, m_BasketPickup, m_Corner })
+                target.enabled = false;
+            foreach (var target in m_LookAround)
+                target.enabled = false;
+            m_Witch.gameObject.SetActive(false);
+            foreach (var m in m_Munchkins)
+                m.gameObject.SetActive(false);
+            m_Slate.SetActive(false);
+            m_ShoesOnTable.SetActive(false);
+            m_Basket.SetActive(false);
+            m_Bonnet.SetActive(false);
+            // Gray until the door opens.
+            m_Grade.SetSaturation(m_Grade.BaseSaturation);
+
+            yield return LocalizationSettings.InitializationOperation;
+            Sound?.SetAmbience(AudioDirector.Ambience.Kansas);
+            Sound?.SetIndoors(true);
+
+            // 1-0 Title and the jolt that wakes her.
+            yield return m_Hud.ShowTitleCard(L("ch1_title"));
+            yield return m_Hud.ShowNarration(null, new[] { L("ch1_intro_1"), L("ch1_intro_2") }, new[] { null, m_IntroArt });
+
+            // 1-1 In bed. Toto puts his cold little nose in her face and whines.
+            yield return m_Hud.FadeTo(0f, 1.5f);
+            AudioDirector.PlayAt("SFX-08", m_Toto.transform.position, 0.8f);
+            yield return Conversation((Dorothy, L("ch1_dor_001")));
+            m_Interactor.enabled = true;
+            yield return WaitForInteract(m_Bed);
+            SetPlayerControl(true);
+            m_Toto.Follow(m_Player.transform);
+            m_Hud.SetObjective(L("ch1_obj_door"));
+            yield return WaitForInteract(m_DoorInside, L("ch1_hint_door"));
+
+            // 1-2 The door opens and the colour floods in.
+            SetPlayerControl(false);
+            m_Hud.ClearObjective();
+            AudioDirector.PlayAt("SFX-11_door_open", m_Door.position);
+            StartCoroutine(RotateLocal(m_Door, Quaternion.Euler(0f, 100f, 0f), 0.9f));
+            m_DoorShut.gameObject.SetActive(false);      // its collider and Toto's NavMesh obstacle
+            yield return new WaitForSeconds(0.4f);
+            Sound?.PlayMusic("MUS-02", 2.5f);          // until the Over the Rainbow arrangement arrives
+            AudioDirector.PlayFlat("SFX-25", 0.9f);
+            yield return m_Grade.FadeTo(0f, 2.2f);
+            Sound?.SetIndoors(false);
+            yield return Conversation(
+                (Dorothy, L("ch1_dor_002")),
+                (null, L("ch1_narr_reveal_1")),
+                (null, L("ch1_narr_reveal_2")));
+            SetPlayerControl(true);
+
+            // 1-3 Look around: the flowers, the birds, the brook.
+            var lines = new[] { L("ch1_dor_003"), L("ch1_dor_004"), L("ch1_dor_005") };
+            int seen = 0;
+            m_Hud.SetObjective(L("ch1_obj_look"), s => string.Format(s, seen));
+            yield return WaitForAll(m_LookAround,
+                which => Conversation((Dorothy, lines[System.Array.IndexOf(m_LookAround, which)])),
+                count => { seen = count; m_Hud.RefreshObjective(); },
+                L("ch1_hint_look"));
+            m_Hud.ClearObjective();
+
+            // 1-4 Little bells: three Munchkins and a little old woman come out of the trees.
+            yield return MeetTheWitch();
+            // 1-5 The feet under the house, the silver shoes.
+            yield return TheSilverShoes();
+            // 1-6 No way home; the slate; the kiss; she vanishes.
+            yield return TheWayToOz();
+
+            // 1-7 Getting ready, in any order.
+            yield return Conversation((null, L("ch1_narr_ready")));
+            int ready = 0;
+            m_Hud.SetObjective(L("ch1_obj_ready"), s => string.Format(s, ready));
+            m_ShoesOnTable.SetActive(true);
+            yield return WaitForAll(new[] { m_Washstand, m_Cupboard, m_TableShoes }, GetReady,
+                count => { ready = count; m_Hud.RefreshObjective(); }, L("ch1_hint_ready"));
+            m_Hud.ClearObjective();
+
+            // 1-8 The basket, then out and lock the door.
+            yield return WaitForInteract(m_BasketPickup);
+            m_Basket.transform.SetParent(m_Hand, false);
+            m_Basket.transform.localPosition = Vector3.zero;
+            yield return Conversation((Dorothy, L("ch1_dor_021")));
+            m_Hud.SetObjective(L("ch1_obj_lock"));
+            yield return WaitForInteract(m_DoorOutside);
+            AudioDirector.PlayAt("SFX-11_door_close", m_Door.position);
+            yield return RotateLocal(m_Door, Quaternion.identity, 0.6f);
+            m_DoorShut.gameObject.SetActive(true);
+            AudioDirector.PlayAt("SFX-12", m_Door.position, 0.7f);
+            m_Hud.ClearObjective();
+            yield return Conversation((null, L("ch1_narr_lock")));
+
+            // 1-9 Three paths; the yellow brick one.
+            m_Hud.SetObjective(L("ch1_obj_road"));
+            m_Hud.ShowTutorial(UI("ui_tut_follow"));
+            yield return FindTheRoad();
+            m_Hud.HideTutorial();
+            m_Hud.ClearObjective();
+            AudioDirector.PlayAt("SFX-25", m_Player.transform.position, 0.6f);
+            yield return Conversation((Dorothy, L("ch1_dor_022")), (null, L("ch1_narr_road")));
+            yield return WaitUntilOrTimeout(() => AlongRoad(m_Player.transform.position) > m_RoadWalk, 60f);
+
+            // 1-10 The Munchkin country, Boq's house, and on again in the morning.
+            SetPlayerControl(false);
+            yield return m_Hud.FadeTo(1f, 1.8f);
+            Sound?.PlayMusic(null, 3f);
+            yield return m_Hud.ShowNarration(null, new[] { L("ch1_end_1"), L("ch1_end_2"), L("ch1_end_3") }, m_EndArt);
+            GameSettings.CompleteChapter(1);
+            bool hasMap = Application.CanStreamedLevelBeLoaded("MainMenu");
+            m_Hud.SetContinueText(UI(hasMap ? "ui_to_map" : "ui_restart"));
+            yield return m_Hud.ShowNarration(L("ch1_end_card"));
+            SceneManager.LoadScene(hasMap ? "MainMenu" : SceneManager.GetActiveScene().name);
+        }
+
+        // ---- 1-4 ----
+
+        IEnumerator MeetTheWitch()
+        {
+            SetPlayerControl(false);
+            AudioDirector.PlayAt("UI-02", m_TreeLine.position, 1f);    // the bells on their hats, until a bell sound arrives
+            m_Witch.gameObject.SetActive(true);
+            for (int i = 0; i < m_Munchkins.Length; i++)
+            {
+                m_Munchkins[i].gameObject.SetActive(true);
+                StartCoroutine(WalkTo(m_Munchkins[i], m_MunchkinStands[i].position, 1.2f));
+            }
+            yield return WalkTo(m_Witch, m_WitchStand.position, 1.1f);
+            yield return Face(m_Witch, m_Player.transform.position);
+            foreach (var m in m_Munchkins)
+                StartCoroutine(Face(m, m_Player.transform.position));
+            yield return Bow(m_Witch, 35f, 1.2f);
+            yield return Conversation(
+                (Witch, L("ch1_witch_001")),
+                (Dorothy, L("ch1_dor_006")),
+                (Witch, L("ch1_witch_002")));
+            yield return Face(m_Witch, m_Corner.transform.position);
+            SetPlayerControl(true);
+            m_Hud.SetObjective(L("ch1_obj_corner"));
+            yield return WaitForInteract(m_Corner, L("ch1_hint_corner"));
+            m_Hud.ClearObjective();
+            SetPlayerControl(false);
+            yield return Face(m_Witch, m_Player.transform.position);
+            yield return Conversation(
+                (Dorothy, L("ch1_dor_007")),
+                (Witch, L("ch1_witch_003")),
+                (Dorothy, L("ch1_dor_008")),
+                (Witch, L("ch1_witch_004")),
+                (Dorothy, L("ch1_dor_009")),
+                (Witch, L("ch1_witch_005")),
+                (Dorothy, L("ch1_dor_010")),
+                (Witch, L("ch1_witch_006")));
+        }
+
+        // ---- 1-5 ----
+
+        IEnumerator TheSilverShoes()
+        {
+            StartCoroutine(Face(m_Munchkins[0], m_Corner.transform.position));
+            yield return Conversation((Munchkin, L("ch1_mk1_001")));
+            // The feet are gone; only the shoes are left.
+            m_WitchFeet.SetActive(false);
+            AudioDirector.PlayAt("SFX-23", m_Corner.transform.position, 0.6f);
+            var stand = m_Witch.position;
+            yield return WalkTo(m_Witch, m_Corner.transform.position, 1.1f);
+            m_CornerShoes.transform.SetParent(m_Witch, true);
+            yield return WalkTo(m_Witch, stand, 1.1f);
+            yield return Face(m_Witch, m_Player.transform.position);
+            yield return Conversation(
+                (Witch, L("ch1_witch_007")),
+                (Munchkin, L("ch1_mk1_002")));
+            // Dorothy carries them in and sets them on the table.
+            yield return m_Hud.FadeTo(1f, 0.6f);
+            m_CornerShoes.SetActive(false);
+            yield return new WaitForSeconds(0.3f);
+            yield return m_Hud.FadeTo(0f, 0.6f);
+        }
+
+        // ---- 1-6 ----
+
+        IEnumerator TheWayToOz()
+        {
+            yield return Conversation(
+                (Dorothy, L("ch1_dor_011")),
+                (Munchkin, L("ch1_mk1_003")),
+                (Munchkin, L("ch1_mk2_001")),
+                (Munchkin, L("ch1_mk3_001")),
+                (Witch, L("ch1_witch_008")));
+            // Dorothy cries, and the kind-hearted Munchkins cry too.
+            var weeping = StartCoroutine(Weep());
+            yield return Conversation((Dorothy, L("ch1_dor_012")));
+            StopCoroutine(weeping);
+
+            // The cap on the tip of her nose, "One, two, three!", and it is a slate.
+            yield return RotateLocal(m_WitchHat, Quaternion.Euler(80f, 0f, 0f), 0.6f);
+            yield return Conversation((Witch, L("ch1_witch_009")));
+            m_WitchHat.gameObject.SetActive(false);
+            m_Slate.SetActive(true);
+            AudioDirector.PlayFlat("SFX-25", 0.6f);
+            yield return m_Hud.ShowNarration(null, L("ch1_slate"));
+            yield return Conversation(
+                (Witch, L("ch1_witch_010")),
+                (Dorothy, L("ch1_dor_013")),
+                (Witch, L("ch1_witch_011")),
+                (Dorothy, L("ch1_dor_014")),
+                (Witch, L("ch1_witch_012")),
+                (Dorothy, L("ch1_dor_015")),
+                (Witch, L("ch1_witch_013")),
+                (Dorothy, L("ch1_dor_016")),
+                (Witch, L("ch1_witch_014")));
+
+            // The kiss on her forehead: a soft shine she doesn't notice yet.
+            m_Slate.SetActive(false);
+            var stand = m_Witch.position;
+            var close = Vector3.MoveTowards(m_Player.transform.position, stand, 0.6f);
+            yield return WalkTo(m_Witch, close, 0.8f, followNavMesh: false);
+            yield return Bow(m_Witch, 20f, 0.8f);
+            StartCoroutine(KissGlow());
+            yield return WalkTo(m_Witch, stand, 0.8f, followNavMesh: false);
+            yield return Face(m_Witch, m_Player.transform.position);
+            yield return Conversation(
+                (Witch, L("ch1_witch_015")),
+                (Witch, L("ch1_witch_016")),
+                (Munchkin, L("ch1_mk2_002")));
+
+            // The Munchkins bow and go off through the trees; she turns three times and is gone.
+            foreach (var m in m_Munchkins)
+            {
+                StartCoroutine(Bow(m));
+                StartCoroutine(WalkTo(m, m_TreeLine.position + Random.insideUnitSphere * 2f, 1.3f, disableAtEnd: true));
+            }
+            yield return new WaitForSeconds(1f);
+            yield return Vanish(m_Witch);
+            m_TotoBark.Bark();
+            yield return new WaitForSeconds(0.6f);
+            m_TotoBark.Bark();
+            yield return Conversation((Dorothy, L("ch1_dor_017")));
+            SetPlayerControl(true);
+        }
+
+        IEnumerator Weep()
+        {
+            var rests = new Quaternion[m_Munchkins.Length];
+            for (int i = 0; i < m_Munchkins.Length; i++)
+                rests[i] = m_Munchkins[i].localRotation;
+            try
+            {
+                for (float t = 0f; ; t += Time.deltaTime)
+                {
+                    for (int i = 0; i < m_Munchkins.Length; i++)
+                        m_Munchkins[i].localRotation = rests[i] * Quaternion.Euler(10f + 4f * Mathf.Sin(t * 7f + i), 0f, 0f);
+                    yield return null;
+                }
+            }
+            finally
+            {
+                for (int i = 0; i < m_Munchkins.Length; i++)
+                    m_Munchkins[i].localRotation = rests[i];
+            }
+        }
+
+        IEnumerator KissGlow()
+        {
+            AudioDirector.PlayAt("SFX-25", m_Player.transform.position, 0.5f);
+            for (float t = 0f; t < 1.6f; t += Time.deltaTime)
+            {
+                m_WarmGlow.intensity = 2.5f * Mathf.Sin(Mathf.PI * t / 1.6f);
+                yield return null;
+            }
+            m_WarmGlow.intensity = 0f;
+        }
+
+        /// <summary>"She whirled around on her left heel three times, and straightway disappeared."</summary>
+        IEnumerator Vanish(Transform who)
+        {
+            var scale = who.localScale;
+            AudioDirector.PlayAt("SFX-25", who.position, 0.8f);
+            const float seconds = 1.4f;
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                who.Rotate(Vector3.up, 3f * 360f * Time.deltaTime / seconds, Space.World);
+                float shrink = t / seconds > 0.6f ? 1f - (t / seconds - 0.6f) / 0.4f : 1f;
+                who.localScale = scale * Mathf.Max(0.01f, shrink);
+                yield return null;
+            }
+            who.gameObject.SetActive(false);
+            who.localScale = scale;
+        }
+
+        // ---- 1-7 ----
+
+        IEnumerator GetReady(Interactable which)
+        {
+            if (which == m_Washstand)
+            {
+                // Washing, she finds the round, shining mark the kiss left (an illustrated page, not 3D).
+                AudioDirector.PlayAt("SFX-09", which.transform.position, 0.6f);
+                yield return m_Hud.ShowNarration(null, new[] { L("ch1_kiss_page") }, new Texture[] { m_KissArt });
+                yield return Conversation((Dorothy, L("ch1_dor_018")));
+                yield return m_Hud.FadeTo(1f, 0.6f);
+                AudioDirector.PlayFlat("SFX-23", 0.8f);
+                if (m_DorothyBody != null && m_GinghamDress != null)
+                    m_DorothyBody.sharedMaterial = m_GinghamDress;
+                m_Bonnet.SetActive(true);
+                yield return new WaitForSeconds(0.4f);
+                yield return m_Hud.FadeTo(0f, 0.6f);
+                yield return Conversation((null, L("ch1_narr_dress")));
+            }
+            else if (which == m_Cupboard)
+            {
+                AudioDirector.PlayAt("SFX-03", which.transform.position, 0.7f);
+                m_Basket.SetActive(true);
+            }
+            else if (which == m_TableShoes)
+            {
+                yield return Conversation((Dorothy, L("ch1_dor_019")), (Dorothy, L("ch1_dor_020")));
+                yield return m_Hud.FadeTo(1f, 0.5f);
+                m_ShoesOnTable.SetActive(false);
+                AudioDirector.PlayFlat("SFX-10", 0.7f);
+                yield return new WaitForSeconds(0.3f);
+                yield return m_Hud.FadeTo(0f, 0.5f);
+                yield return Conversation((null, L("ch1_narr_shoes")));
+            }
+        }
+
+        // ---- 1-9 ----
+
+        /// <summary>How far along the yellow brick road a point is (metres from its start), or -1 off the road.</summary>
+        float AlongRoad(Vector3 point)
+        {
+            var start = m_RoadStart.position;
+            var direction = m_RoadEnd.position - start;
+            direction.y = 0f;
+            float length = direction.magnitude;
+            direction /= length;
+            var offset = point - start;
+            offset.y = 0f;
+            float along = Vector3.Dot(offset, direction);
+            float across = Vector3.Cross(direction, offset).magnitude;
+            return along >= -0.5f && along <= length && across <= m_RoadHalfWidth ? along : -1f;
+        }
+
+        IEnumerator FindTheRoad()
+        {
+            bool warned = false;
+            yield return WaitWithHint(() =>
+            {
+                var position = m_Player.transform.position;
+                // Off on one of the other two paths: Toto barks to call her back.
+                if (!warned && PlanarDistance(position, m_RoadStart.position) > 16f && AlongRoad(position) < 0f)
+                {
+                    warned = true;
+                    m_TotoBark.Bark();
+                    m_Hud.Say(UI("spk_hint"), L("ch1_hint_wrongway"));
+                }
+                return AlongRoad(position) >= 0f;
+            }, L("ch1_hint_road"));
+        }
+    }
+}

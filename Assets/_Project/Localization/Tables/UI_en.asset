@@ -292,6 +292,58 @@ MonoBehaviour:
     m_Localized: Back to the Map
     m_Metadata:
       m_Items: []
+  - m_Id: 1060814080434176
+    m_Localized: The Witch of the North
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1060814231429120
+    m_Localized: Munchkin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1060814231429121
+    m_Localized: Hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1060814231429122
+    m_Localized: Toto will follow you
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1060814231429123
+    m_Localized: F  Get up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1060814231429124
+    m_Localized: F  Open the door
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1060814231429125
+    m_Localized: F  Take a look
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1060814231429126
+    m_Localized: F  Take the silver shoes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1060814231429127
+    m_Localized: F  Wash and put on the gingham dress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1060814231429128
+    m_Localized: F  Fill the basket with bread
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1060814231429129
+    m_Localized: F  Try on the silver shoes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1060814231429130
+    m_Localized: F  Pick up the basket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1060814231429131
+    m_Localized: F  Close and lock the door
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

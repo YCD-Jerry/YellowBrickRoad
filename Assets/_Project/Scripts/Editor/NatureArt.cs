@@ -32,9 +32,40 @@ namespace YBR.EditorTools
             { "Rocks", (k_PackTextures + "/Rocks_Desert_Diffuse.png", false) },
             { "PathRocks", (k_PackTextures + "/PathRocks_Diffuse.png", false) },
             { "Material", (null, false) },        // the bush's twigs
+            // Only in Oz, so in the pack's own colours.
+            { "Bark_NormalTree", (k_PackTextures + "/Bark_NormalTree.png", false) },
+            { "Leaves_NormalTree", (k_PackTextures + "/Leaves_NormalTree.png", true) },
+            { "Flowers", (k_PackTextures + "/Flowers.png", true) },
+        };
+
+        /// <summary>Oz's fruit trees and flowers (Chapter 1 onwards; Kansas has none, per the book).</summary>
+        public static readonly string[] Trees = { "CommonTree_1", "CommonTree_2", "CommonTree_3", "CommonTree_4", "CommonTree_5" };
+        public static readonly string[] Flowers = { "Flower_3_Group", "Flower_4_Group", "Flower_3_Single", "Flower_4_Single" };
+
+        /// <summary>The Kansas recolours and the pack's own green versions they stand for in Oz.</summary>
+        static readonly Dictionary<string, (string oz, string texture, bool cutout)> k_OzVersions = new()
+        {
+            { "M_NatureGrass", ("M_OzGrass", k_PackTextures + "/Grass.png", false) },
+            { "M_NatureLeaves", ("M_OzLeaves", k_PackTextures + "/Leaves.png", true) },
+            { "M_NatureLeaves_TwistedTree", ("M_OzBush", k_PackTextures + "/Leaves_TwistedTree.png", true) },
         };
 
         public static GameObject Model(string name) => AssetDatabase.LoadAssetAtPath<GameObject>($"{Folder}/Models/{name}.fbx");
+
+        /// <summary>Repaints a placed model in Oz's green: the models import with Kansas's sun-burnt
+        /// materials, so the grass, weeds and bushes swap them for the pack's own.</summary>
+        public static void PaintForOz(GameObject model)
+        {
+            foreach (var renderer in model.GetComponentsInChildren<Renderer>())
+                renderer.sharedMaterials = System.Array.ConvertAll(renderer.sharedMaterials, OzMaterial);
+        }
+
+        static Material OzMaterial(Material kansas)
+        {
+            if (kansas == null || !k_OzVersions.TryGetValue(kansas.name, out var oz))
+                return kansas;
+            return GetOrCreate(oz.oz, oz.texture, oz.cutout);
+        }
 
         /// <summary>The dry tumbleweed look, put on a bush model until a real tumbleweed model arrives.</summary>
         public static Material TumbleweedMaterial() => GetOrCreate("M_Tumbleweed", k_OurTextures + "/T_Tumbleweed.png", true);
@@ -45,8 +76,9 @@ namespace YBR.EditorTools
             ProjectSetup.EnsureFolder(k_MaterialDir);
             foreach (var texture in new[] { "T_GrassKansas", "T_LeavesKansas", "T_BushKansas", "T_Tumbleweed" })
                 ConfigureTexture($"{k_OurTextures}/{texture}.png", clamp: texture == "T_GrassKansas");
-            foreach (var texture in new[] { "Rocks_Desert_Diffuse", "PathRocks_Diffuse" })
+            foreach (var texture in new[] { "Rocks_Desert_Diffuse", "PathRocks_Diffuse", "Bark_NormalTree", "Leaves_NormalTree", "Flowers", "Leaves", "Leaves_TwistedTree" })
                 ConfigureTexture($"{k_PackTextures}/{texture}.png", clamp: false);
+            ConfigureTexture($"{k_PackTextures}/Grass.png", clamp: true);
 
             var materials = new Dictionary<string, Material>();
             foreach (var pair in k_Materials)
@@ -83,7 +115,7 @@ namespace YBR.EditorTools
             material.SetColor("_BaseColor", texture != null ? Color.white : new Color(0.36f, 0.29f, 0.22f));
             material.SetFloat("_Smoothness", 0.05f);
             // Blades and leaves are single cards: draw both sides.
-            material.SetFloat("_Cull", cutout || name == "M_NatureGrass" ? 0f : 2f);
+            material.SetFloat("_Cull", cutout || name.EndsWith("Grass") ? 0f : 2f);
             material.SetFloat("_AlphaClip", cutout ? 1f : 0f);
             material.SetFloat("_Cutoff", 0.5f);
             if (cutout)

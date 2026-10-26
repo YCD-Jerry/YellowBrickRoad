@@ -1,0 +1,358 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Ch1_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: 94c2ded2eecd2ba4fa93675efbe91dc8, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 1622138880
+    m_Localized: "Chapter One \xB7 The First Day in Oz"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1789911040
+    m_Localized: She was awakened by a shock, so sudden and severe that if Dorothy
+      had not been lying on the soft bed she might have been hurt.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1794105344
+    m_Localized: Dorothy sat up and noticed that the house was not moving; nor was
+      it dark, for the bright sunshine came in at the window, flooding the little
+      room.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1794105345
+    m_Localized: "The cyclone had set the house down very gently\u2014for a cyclone\u2014in
+      the midst of a country of marvelous beauty."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1794105346
+    m_Localized: There were lovely patches of greensward all about, with stately
+      trees bearing rich and luscious fruits. Banks of gorgeous flowers were on every
+      hand, and birds with rare and brilliant plumage sang and fluttered in the trees
+      and bushes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1794105347
+    m_Localized: When Dorothy was left alone she set about making ready for the journey
+      to the City of Emeralds.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1794105348
+    m_Localized: It was gingham, with checks of white and blue; and although the
+      blue was somewhat faded with many washings, it was still a pretty frock.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1794105349
+    m_Localized: She took off her old leather shoes and tried on the silver ones,
+      which fitted her as well as if they had been made for her.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1794105350
+    m_Localized: She closed the door, locked it, and put the key carefully in the
+      pocket of her dress.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1794105351
+    m_Localized: Within a short time she was walking briskly toward the Emerald City,
+      her silver shoes tinkling merrily on the hard, yellow road-bed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1794105352
+    m_Localized: She was surprised, as she walked along, to see how pretty the country
+      was about her. Once in a while she would pass a house, and the people came
+      out to look at her and bow low as she went by. The houses of the Munchkins
+      were odd-looking dwellings, for each was round, with a big dome for a roof.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1794105353
+    m_Localized: Toward evening she came to a house rather larger than the rest.
+      On the green lawn before it many men and women were dancing. Dorothy ate a
+      hearty supper and was waited upon by the rich Munchkin himself, whose name
+      was Boq.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1794105354
+    m_Localized: She bade her friends good-bye, and again started along the road
+      of yellow brick.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1794105355
+    m_Localized: End of Chapter One
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1794105356
+    m_Localized: Open the door and look outside
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1794105357
+    m_Localized: Look around ({0}/3)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1794105358
+    m_Localized: Look at the corner of the house
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1794105359
+    m_Localized: Get ready for the journey ({0}/3)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1794105360
+    m_Localized: Lock the door
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1794105361
+    m_Localized: Find the road paved with yellow brick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1794105362
+    m_Localized: The house... it's stopped moving? Toto, where are we?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1794105363
+    m_Localized: Oh...!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1794105364
+    m_Localized: So many flowers! There isn't a single one in all of Kansas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1794105365
+    m_Localized: Look at those birds, Toto. What bright feathers!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1794105366
+    m_Localized: The brook is babbling away, as if it's talking to me.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1794105367
+    m_Localized: You are welcome, most noble Sorceress, to the land of the Munchkins.
+      We are so grateful to you for having killed the Wicked Witch of the East, and
+      for setting our people free from bondage.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1794105368
+    m_Localized: You are very kind, but there must be some mistake. I have not killed
+      anything.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1794105369
+    m_Localized: Your house did, anyway, and that is the same thing. See! There are
+      her two feet, still sticking out from under a block of wood.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1794105370
+    m_Localized: Oh, dear! Oh, dear! The house must have fallen on her. Whatever
+      shall we do?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1794105371
+    m_Localized: There is nothing to be done.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1794105372
+    m_Localized: But who was she?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1794105373
+    m_Localized: She was the Wicked Witch of the East, as I said. She has held all
+      the Munchkins in bondage for many years, making them slave for her night and
+      day. Now they are all set free, and are grateful to you for the favor.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1794105374
+    m_Localized: Are you a Munchkin?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1794105375
+    m_Localized: No, but I am their friend, although I live in the land of the North.
+      When they saw the Witch of the East was dead the Munchkins sent a swift messenger
+      to me, and I came at once. I am the Witch of the North.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1794105376
+    m_Localized: Oh, gracious! Are you a real witch?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1794105377
+    m_Localized: Yes, indeed. But I am a good witch, and the people love me.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1794105378
+    m_Localized: Look!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1794105379
+    m_Localized: She was so old that she dried up quickly in the sun. That is the
+      end of her. But the silver shoes are yours, and you shall have them to wear.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802493952
+    m_Localized: The Witch of the East was proud of those silver shoes, and there
+      is some charm connected with them; but what it is we never knew.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802493953
+    m_Localized: I am anxious to get back to my aunt and uncle, for I am sure they
+      will worry about me. Can you help me find my way?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802493954
+    m_Localized: At the East, not far from here, there is a great desert, and none
+      could live to cross it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802493955
+    m_Localized: It is the same at the South, for I have been there and seen it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802493956
+    m_Localized: I am told that it is the same at the West. And that country, where
+      the Winkies live, is ruled by the Wicked Witch of the West, who would make
+      you her slave if you passed her way.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802493957
+    m_Localized: The North is my home, and at its edge is the same great desert that
+      surrounds this Land of Oz. I'm afraid, my dear, you will have to live with
+      us.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802493958
+    m_Localized: But... but I want to go home...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802493959
+    m_Localized: One, two, three!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802493960
+    m_Localized: LET DOROTHY GO TO THE CITY OF EMERALDS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802493961
+    m_Localized: Is your name Dorothy, my dear?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802493962
+    m_Localized: Yes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802493963
+    m_Localized: Then you must go to the City of Emeralds. Perhaps Oz will help you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802493964
+    m_Localized: Where is this city?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802493965
+    m_Localized: It is exactly in the center of the country, and is ruled by Oz,
+      the Great Wizard.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802493966
+    m_Localized: How can I get there?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802493967
+    m_Localized: You must walk. It is a long journey, through a country that is sometimes
+      pleasant and sometimes dark and terrible. However, I will use all the magic
+      arts I know of to keep you from harm.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802493968
+    m_Localized: Won't you go with me?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802493969
+    m_Localized: No, I cannot do that, but I will give you my kiss, and no one will
+      dare injure a person who has been kissed by the Witch of the North.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802493970
+    m_Localized: The road to the City of Emeralds is paved with yellow brick, so
+      you cannot miss it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802493971
+    m_Localized: When you get to Oz do not be afraid of him, but tell your story
+      and ask him to help you. Good-bye, my dear.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802493972
+    m_Localized: A pleasant journey to you!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802493973
+    m_Localized: She's a witch, Toto. Of course she'd vanish like that.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802493974
+    m_Localized: The kiss of the Witch of the North left a round, shining mark, as
+      Dorothy found out soon after.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802493975
+    m_Localized: Oh? What's that shining on my forehead? ...It's where the Witch
+      of the North kissed me!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802493976
+    m_Localized: They surely will never do for a long journey, Toto.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802493977
+    m_Localized: I wonder if they will fit me. They would be just the thing to take
+      a long walk in, for they could not wear out.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802493978
+    m_Localized: Come along, Toto. We will go to the Emerald City and ask the Great
+      Oz how to get back to Kansas again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802493979
+    m_Localized: This is it! The road of yellow brick.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802493980
+    m_Localized: Toto keeps sniffing at the door...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802493981
+    m_Localized: Flowers, birds, a brook... go and take a closer look.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802493982
+    m_Localized: The Munchkins keep staring at one corner of the house.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802493983
+    m_Localized: What's still missing? Look at the peg by the bed, the cupboard and
+      the table.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802493984
+    m_Localized: Toto has run onto the yellow road and is looking back at you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1802493985
+    m_Localized: "Toto barks \u2014 he wants you back on the yellow brick road."
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

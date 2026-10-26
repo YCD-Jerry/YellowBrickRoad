@@ -924,3 +924,107 @@ A single small round faceted emerald gemstone set in a thin gold bezel, seen fro
 - 输出文件：concept/ART-101_slider_hollow_gold_track_v1.png。
 - ChatGPT 备注：参考099编辑生成v1/v2，实际2172×724，中心和角alpha=0。建议v1；预览红边检查最大alpha仅4/255，仍需游戏背景验证。需将翡翠填充限制于外框内侧并由滑钮遮住填充截断处，50%左实右空。未修改Unity，详细说明见concept/ART-099-101_generation_notes_v1.md。
 - Claude 审核：
+
+## J. 第一章 · 奥兹国的第一天（2026-10-26，Claude）
+
+剧本已定稿：`docs/chapters/ch1_first_day_in_oz.md`（PR #1）。第一章场景已经搭好，现在用的是占位：黄色带子当黄砖路、胶囊当女巫和芒奇金人。下面这些图到了就能直接换上。**画面颜色正常、明亮**，和序章的灰色形成对比。只依据 1900 年原著和 Denslow，不画任何 1939 年电影元素（没有红宝石鞋、没有格琳达的粉裙和皇冠、没有螺旋形的黄砖路起点）。
+
+### [ART-120] 第一章旁白插画（5 张）
+- 状态：待做
+- 画风：选定画风
+- 用途：第一章的旁白页，全屏显示（同序章 ART-050 ~ 055 的做法），四周淡出到深色，图里没有文字
+- 尺寸：1536x1024
+- 输出文件（文件名照写，Claude 按名字接入）：
+  - concept/ART-120a_ch1_intro_v1.png
+  - concept/ART-120b_ch1_kiss_mark_v1.png
+  - concept/ART-120c_ch1_end1_v1.png
+  - concept/ART-120d_ch1_end2_v1.png
+  - concept/ART-120e_ch1_end3_v1.png
+- 提示词（每张一段，`{DOROTHY}` 用 STYLE_GUIDE 里的多萝西设定；`{DOROTHY_OZ}` = 同一个多萝西，换上洗得有点褪色的蓝白小格子布裙、粉色遮阳帽、银色便鞋，头发用普通布条扎起来，**不要蝴蝶结、不要辫子**）：
+
+```text
+a) The same faded gray one-room cabin after the cyclone, a single bright golden shaft of sunshine pouring through the small gable window and flooding the room, the only warm color in the gray; {DOROTHY} just sitting up in her small bed, {TOTO} at the closed door looking back at her. {STYLE}
+
+b) Close view: {DOROTHY} bending over the enamel washbasin on the old wooden washstand, her face reflected in the water with a small round softly glowing mark in the middle of her forehead, one hand touching her forehead in wonder, {TOTO} with his paws up on the washstand looking up at her. Warm morning light, the cabin now in its real faded colours. {STYLE}
+
+c) A sunny yellow brick road winding between neat pale-blue fences and rich fields of grain and vegetables, a round blue house with a big dome roof beside it, a few small Munchkins in blue pointed hats with tiny bells round the brim bowing low at their door; {DOROTHY_OZ} with a small covered basket and {TOTO} walking along the road. {STYLE}
+
+d) Golden evening on the green lawn before a larger round blue domed house: Munchkin men and women dancing, five little fiddlers playing, a long table loaded with fruits, nuts, pies and cakes; {DOROTHY_OZ} watching from a settee with {TOTO} at her feet. {STYLE}
+
+e) From behind, in fresh morning light: {DOROTHY_OZ} with her basket and {TOTO} trotting beside her, walking away along the yellow brick road between blue fences, small Munchkins waving from a gate behind them. {STYLE}
+```
+
+### [ART-121] 黄砖路无缝贴图
+- 状态：待做
+- 画风：选定画风
+- 用途：黄砖路路面（游戏里平铺，约 2.4 米宽的路）
+- 输出文件：concept/ART-121_tex_yellow_brick_v1.png
+- 尺寸：1024x1024，**必须能无缝平铺**
+- 提示词：
+
+```text
+A seamless tileable texture seen straight from above: a road paved with warm golden-yellow bricks laid in a simple running-bond pattern, slightly rounded worn edges, thin soft mortar lines, a little moss and dust in a few joints, gentle hand-painted storybook texture, even flat lighting with no shadows or perspective. Not glossy, not a spiral. Tileable on all four sides. No text. {STYLE}
+```
+
+### [ART-122] 奥兹草地地面无缝贴图
+- 状态：待做
+- 画风：选定画风
+- 用途：奥兹国草地的地面（120 米见方，平铺）
+- 输出文件：concept/ART-122_tex_oz_meadow_v1.png
+- 尺寸：1024x1024，**必须能无缝平铺**
+- 提示词：
+
+```text
+A seamless tileable texture seen straight from above: soft lush green meadow ground, short fresh grass with gentle variation of greens and a few tiny white and yellow wildflowers, painterly hand-made storybook texture, even flat lighting, no shadows, no large features, no paths. Tileable on all four sides. No text. {STYLE}
+```
+
+### [ART-123] 北方女巫四视图（给 Tripo）
+- 状态：待做
+- 画风：选定画风
+- 输出文件：concept/ART-123_witch_north_turnaround_v1.png（拆分 `_front` `_left` `_back` `_right`）
+- 尺寸：2048x1024，A-pose，按全局规则 2 和 7
+- 提示词：
+
+```text
+Character turnaround sheet, four views in a row (front, left side, back, right side), A-pose, same scale and details in every view, plain light gray background, even soft light, no shadows, no text. The Good Witch of the North from the 1900 book: a little old woman about as tall as a nine-year-old girl, a kind wrinkled face, hair nearly white, she walks a little stiffly; a white gown that hangs in pleats from her shoulders, sprinkled with little stars that glisten like diamonds; a round white hat that rises to a small point a foot above her head, with little bells around the brim. Gentle and a little playful. NOT the film's Glinda: no pink gown, no crown, no wand, no bubble. {STYLE}
+```
+
+### [ART-124] 芒奇金人四视图（给 Tripo）
+- 状态：待做
+- 画风：选定画风
+- 输出文件：concept/ART-124_munchkin_turnaround_v1.png（拆分四张）
+- 尺寸：2048x1024，A-pose
+- 提示词：
+
+```text
+Character turnaround sheet, four views in a row (front, left side, back, right side), A-pose, same scale and details in every view, plain light gray background, even soft light, no shadows, no text. A Munchkin man from the 1900 book: about as tall as a nine-year-old girl but looking as old as a grown farmer, with a neat short beard; a round blue hat rising to a small point a foot above his head, little bells around the brim that tinkle; blue clothes all of one shade; well-polished boots with a deep roll of blue at the tops. Friendly and shy. Not from the 1939 film: no lollipops, no costumes from it. {STYLE}
+```
+
+### [ART-125] 芒奇金圆顶小屋（给 Tripo）
+- 状态：待做
+- 画风：选定画风
+- 输出文件：concept/ART-125_munchkin_house_v1.png
+- 尺寸：1536x1024，道具图规则（3/4 俯视、单个物体、浅灰底）
+- 提示词：
+
+```text
+A single small round Munchkin house from the 1900 book: a round cottage with a big smooth dome for a roof, all painted blue, a small rounded wooden door and two little round windows, a short path of flat stones to the door. Simple readable storybook shapes. One object only, centered, three-quarter view from slightly above, plain light gray background, no shadows, no other objects, no text. {STYLE}
+```
+
+### [ART-126] 银鞋和小篮子（道具，给 Tripo）
+- 状态：待做
+- 画风：选定画风
+- 输出文件：concept/ART-126a_silver_shoes_v1.png、concept/ART-126b_bread_basket_v1.png
+- 尺寸：1024x1024，道具图规则
+- 提示词：
+
+```text
+a) A pair of soft silver slippers from the 1900 book: low-heeled, gently pointed toes, a soft metallic silver sheen that is not mirror-bright, simple and elegant. Absolutely not red, no sequins, no high heels. One pair only, centered, three-quarter view from slightly above, plain light gray background, no shadows, no text. {STYLE}
+
+b) A small round wicker basket with one handle, a loaf of bread inside and a white cloth laid over the top. One object only, centered, three-quarter view from slightly above, plain light gray background, no shadows, no text. {STYLE}
+```
+
+### [AUD-002] 第一章声音（找现成的 CC0 素材）
+- 状态：待做
+- 输出：`audio/free_assets_ch1/`，照 AUD-001 的格式写 README 和来源授权
+- 需要：芒奇金帽檐的小铃铛（轻、清脆、一串）；银鞋踩在硬砖路上的轻轻叮叮声（可以是小金属脚步）；小溪流水（可循环）；树上的鸟叫（明亮、不吵，可循环）；多萝西的抽泣（轻，不要大哭）；女巫原地转三圈消失的轻柔魔法声（不要电子音）；开门那一刻的温暖和弦（短，2–4 秒）。音乐不用找：开门那一刻会用《Over the Rainbow》的编曲（用户负责）。

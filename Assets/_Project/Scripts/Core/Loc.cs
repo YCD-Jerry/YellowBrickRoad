@@ -7,6 +7,7 @@ namespace YBR.Core
     {
         public const string UI = "UI";
         public const string Ch0 = "Ch0";
+        public const string Ch1 = "Ch1";
 
         public static LocalizedString Get(string table, string key) => new LocalizedString(table, key);
     }

@@ -1,0 +1,531 @@
+using System.Collections.Generic;
+using System.Linq;
+using Unity.AI.Navigation;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using YBR.Audio;
+using YBR.Core;
+using YBR.Gameplay;
+using YBR.Narrative;
+using YBR.UI;
+
+namespace YBR.EditorTools
+{
+    /// <summary>
+    /// Chapter 1, "The First Day in Oz" (docs/chapters/ch1_first_day_in_oz.md): the prologue's house,
+    /// landed in a green meadow of fruit trees, flowers and a brook, with a little blue Munchkin house
+    /// in the distance and three paths at the edge, one of them yellow brick. The Witch of the North
+    /// and the Munchkins are stand-in figures until their models arrive. Built from code like the
+    /// prologue: run "YBR/Build/Chapter 1 (The First Day in Oz)", never hand-edit the scene.
+    /// </summary>
+    public static partial class Ch0GrayboxBuilder
+    {
+        const string k_Ch1ScenePath = "Assets/_Project/Scenes/Ch1_FirstDay.unity";
+        const string k_Ch1VolumePath = "Assets/_Project/Art/Graybox/Ch1_Volume.asset";
+
+        // The three paths start at the meadow's south edge and run away from the house.
+        static readonly Vector3 k_RoadStart = new(0f, 0f, -11f);
+        static readonly Vector3 k_RoadEnd = new(3f, 0f, -44f);
+        static readonly Vector3 k_DirtEnd = new(-24f, 0f, -34f);
+        static readonly Vector3 k_GrassPathEnd = new(24f, 0f, -32f);
+
+        [MenuItem("YBR/Build/Chapter 1 (The First Day in Oz)")]
+        public static void BuildChapter1()
+        {
+            s_Materials.Clear();
+            ProjectSetup.EnsureFolder(k_MaterialDir);
+            OzMaterials();
+
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            SetupLighting(out var sun);
+            // "A country of marvelous beauty": a high warm sun, bright air, a pale blue haze far off.
+            sun.intensity = 1.35f;
+            sun.color = new Color(1f, 0.95f, 0.86f);
+            sun.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
+            RenderSettings.ambientLight = new Color(0.62f, 0.64f, 0.6f);
+            RenderSettings.fogColor = new Color(0.74f, 0.84f, 0.93f);
+            RenderSettings.fogDensity = 0.004f;
+
+            var environment = new GameObject("Environment");
+            var surface = environment.AddComponent<NavMeshSurface>();
+            surface.agentTypeID = NavAgents.Dog();
+            surface.collectObjects = CollectObjects.All;
+            surface.useGeometry = UnityEngine.AI.NavMeshCollectGeometry.PhysicsColliders;
+            surface.layerMask = ~(1 << k_IgnoreRaycastLayer);
+            environment.AddComponent<NavMeshRuntimeBaker>();
+
+            var meadow = new GameObject("Meadow").transform;
+            meadow.SetParent(environment.transform);
+            BuildMeadowGround(meadow);
+            BuildPaths(meadow, out var roadStart, out var roadEnd);
+            BuildBrook(meadow, out var brookSpot);
+            BuildMunchkinHouse(meadow, new Vector3(-24f, 0f, 22f));
+            var lookAround = new List<Interactable>();
+            BuildMeadowPlants(meadow, out var flowerSpot, out var birdSpot);
+
+            // ---- The house, landed ----
+            var house = BuildHouse(meadow, Vector3.zero, flying: false);
+            if (house.Door != null)
+                house.Door.localRotation = Quaternion.identity;          // shut until she opens it
+            // The shut door blocks Dorothy (collider) and Toto (a carving NavMesh obstacle, off the baked
+            // layers): the NavMesh is baked once with the doorway open, and opening the door just turns
+            // this off.
+            var doorShut = Box("DoorShut", house.Root, new Vector3(0f, 1.25f, -3f), new Vector3(1.2f, 2.2f, 0.12f), "Wood");
+            doorShut.layer = k_IgnoreRaycastLayer;
+            var doorObstacle = doorShut.AddComponent<UnityEngine.AI.NavMeshObstacle>();
+            doorObstacle.carving = true;
+            doorObstacle.size = Vector3.one;
+            var doorRenderer = house.Door != null ? house.Door.GetComponent<Renderer>() : doorShut.GetComponent<Renderer>();
+            if (house.Door != null)
+                StripRenderer(doorShut);
+            var doorTransform = house.Door != null ? house.Door : doorShut.transform;
+
+            var bed = house.BedFocus.gameObject.AddComponent<Interactable>();
+            bed.Configure(UI("ui_prompt_getup"), InteractionKind.Press, 2.2f, house.DorothyBed);
+            var doorInside = Spot("DoorInside", house.Root, new Vector3(0f, 1f, -2.55f), UI("ui_prompt_open"), 1.6f, doorRenderer);
+            var doorOutside = Spot("DoorOutside", house.Root, new Vector3(0f, 1f, -4.1f), UI("ui_prompt_lock"), 1.1f, doorRenderer);
+            var washstand = Spot("WashstandSpot", house.Root, new Vector3(3.05f, k_FloorTop + 0.9f, 0.3f), UI("ui_prompt_dress"), 1.6f, FindRenderer(house.Root, "PR_Washstand"));
+            var cupboard = Spot("CupboardSpot", house.Root, new Vector3(0.3f, k_FloorTop + 1f, 2.45f), UI("ui_prompt_basket"), 1.7f, FindRenderer(house.Root, "PR_Cupboard"));
+
+            // The silver shoes, set on the table, and the basket of bread.
+            Mat("Silver", new Color(0.82f, 0.84f, 0.88f)).SetFloat("_Metallic", 0.85f);
+            var shoesOnTable = Shoes("ShoesOnTable", house.Root, new Vector3(-1.75f, k_FloorTop + 0.82f, -0.25f), 30f);
+            var tableShoes = Spot("TableShoes", house.Root, new Vector3(-1.75f, k_FloorTop + 0.85f, -0.25f), UI("ui_prompt_shoes"), 1.7f, shoesOnTable.GetComponentInChildren<Renderer>());
+            Mat("Basket", new Color(0.62f, 0.46f, 0.28f));
+            Mat("Cloth", new Color(0.95f, 0.94f, 0.9f));
+            var basket = Box("Basket", house.Root, new Vector3(-1.5f, k_FloorTop + 0.87f, 0.15f), new Vector3(0.36f, 0.18f, 0.26f), "Basket", collider: false);
+            basket.layer = k_IgnoreRaycastLayer;
+            Box("Cloth", basket.transform, basket.transform.position + Vector3.up * 0.1f, new Vector3(0.34f, 0.02f, 0.24f), "Cloth", collider: false)
+                .transform.localScale = new Vector3(0.95f, 0.12f, 0.95f);
+            var basketPickup = basket.AddComponent<Interactable>();
+            basketPickup.Configure(UI("ui_prompt_lift"), InteractionKind.Press, 1.6f, basket.GetComponent<Renderer>());
+
+            // ---- Outside: three things to look at ----
+            lookAround.Add(Spot("Flowers", meadow, flowerSpot + Vector3.up * 0.4f, UI("ui_prompt_look"), 2.4f, null));
+            lookAround.Add(Spot("Birds", meadow, birdSpot + Vector3.up * 1.2f, UI("ui_prompt_look"), 2.8f, null));
+            lookAround.Add(Spot("Brook", meadow, brookSpot + Vector3.up * 0.3f, UI("ui_prompt_look"), 2.4f, null));
+
+            // ---- The corner of the house: two feet in silver shoes under a block of wood ----
+            Mat("Stocking", new Color(0.12f, 0.1f, 0.12f));
+            var corner = new GameObject("Corner").transform;
+            corner.SetParent(meadow);
+            corner.position = new Vector3(4.3f, 0f, -3.6f);
+            var beam = Box("Beam", corner, corner.position + new Vector3(0f, 0.18f, 0f), new Vector3(1.3f, 0.36f, 0.4f), "Wood");
+            beam.transform.rotation = Quaternion.Euler(0f, 35f, 0f);
+            var feet = new GameObject("WitchFeet").transform;
+            feet.SetParent(corner, false);
+            var cornerShoes = new GameObject("CornerShoes").transform;
+            cornerShoes.SetParent(corner, false);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var leg = Box("Leg", feet, Vector3.zero, new Vector3(0.1f, 0.1f, 0.5f), "Stocking", collider: false);
+                leg.transform.SetPositionAndRotation(corner.position + new Vector3(0.25f + side * 0.1f, 0.07f, -0.45f), Quaternion.Euler(0f, 35f, 0f));
+                var shoe = Box("SilverShoe", cornerShoes, Vector3.zero, new Vector3(0.12f, 0.08f, 0.22f), "Silver", collider: false);
+                shoe.transform.SetPositionAndRotation(corner.position + new Vector3(0.42f + side * 0.1f, 0.05f, -0.68f), Quaternion.Euler(0f, 35f, 0f));
+            }
+            var cornerSpot = corner.gameObject.AddComponent<Interactable>();
+            cornerSpot.Configure(UI("ui_prompt_look"), InteractionKind.Press, 2.4f, beam.GetComponent<Renderer>());
+
+            // ---- The Witch of the North and three Munchkins (stand-ins), waiting in the trees ----
+            var treeLine = Marker("TreeLine", meadow, new Vector3(-15f, 0.62f, -15f));
+            var witch = StoryFigure("WitchOfTheNorth", meadow, treeLine.position, 45f, new Color(0.96f, 0.96f, 0.98f), 0.62f, new Color(0.97f, 0.97f, 1f), out var witchHat);
+            Mat("Slate", new Color(0.12f, 0.13f, 0.14f));
+            // The slate she holds up: sized in world metres, undoing the figure's own scale.
+            var slate = Box("Slate", witch, witch.position + witch.forward * 0.4f + Vector3.up * 0.15f, Vector3.one, "Slate", collider: false);
+            slate.transform.rotation = witch.rotation;
+            var figureScale = witch.lossyScale;
+            slate.transform.localScale = new Vector3(0.5f / figureScale.x, 0.36f / figureScale.y, 0.04f / figureScale.z);
+            var munchkinBlues = new[] { new Color(0.28f, 0.42f, 0.82f), new Color(0.36f, 0.52f, 0.9f), new Color(0.22f, 0.34f, 0.7f) };
+            var munchkins = new Transform[3];
+            for (int i = 0; i < 3; i++)
+                munchkins[i] = StoryFigure("Munchkin" + (i + 1), meadow, treeLine.position + new Vector3(-1f + i, 0f, -1.2f), 45f, munchkinBlues[i], 0.62f, munchkinBlues[i] * 0.85f, out _);
+            var witchStand = Marker("WitchStand", meadow, new Vector3(-1.4f, 0.62f, -6.4f));
+            var munchkinStands = new[]
+            {
+                Marker("MunchkinStand1", meadow, new Vector3(-2.9f, 0.62f, -7.0f)),
+                Marker("MunchkinStand2", meadow, new Vector3(-0.1f, 0.62f, -7.4f)),
+                Marker("MunchkinStand3", meadow, new Vector3(-2.2f, 0.62f, -8.2f)),
+            };
+
+            // ---- Dorothy beside her bed, Toto at her feet ----
+            var player = BuildDorothy(new Vector3(2.1f, k_FloorTop, -1.95f), 270f, out var hand, out var glow, out var cameraTarget);
+            var toto = BuildToto(new Vector3(2.0f, k_FloorTop, -1.1f), out _, out var totoBark, out var totoUnderBed);
+            Object.DestroyImmediate(totoUnderBed);
+            player.AddComponent<Footsteps>().Configure("SFX-01", "SFX-02", 0.62f, 0.45f);
+            toto.gameObject.AddComponent<Footsteps>().Configure("SFX-06", "SFX-06", 1.7f, 0.35f);
+            var gingham = Mat("Gingham", new Color(0.62f, 0.74f, 0.92f));
+            Mat("Bonnet", new Color(0.95f, 0.7f, 0.76f));
+            var bonnet = Box("Bonnet", player.transform, Vector3.zero, new Vector3(0.36f, 0.14f, 0.36f), "Bonnet", collider: false);
+            bonnet.transform.localPosition = new Vector3(0f, 1.62f, -0.02f);
+            bonnet.layer = k_IgnoreRaycastLayer;
+
+            // ---- Camera, colour, systems, HUD ----
+            var rig = BuildCameraRig(cameraTarget, player.transform.position);
+            BuildRoomZone(house.Root, rig.Look);
+            rig.Camera.backgroundColor = new Color(0.62f, 0.78f, 0.95f);
+
+            var volumeGo = new GameObject("GlobalVolume");
+            var volume = volumeGo.AddComponent<Volume>();
+            volume.isGlobal = true;
+            volume.sharedProfile = CreateVolumeProfile(k_Ch1VolumePath, -100f);    // gray until the door opens
+            var grade = volumeGo.AddComponent<ColorGrade>();
+
+            var systems = new GameObject("Systems");
+            var cursor = systems.AddComponent<CursorController>();
+            systems.AddComponent<DebugHotkeys>();
+            var audioDirector = systems.AddComponent<AudioDirector>();
+            SetArray(audioDirector, "m_Clips", AudioArt.Clips());
+
+            var hud = BuildHud(player.GetComponent<PlayerInteractor>());
+            MenuBuilder.BuildPauseMenu(hud, cursor);
+            MenuUi.EventSystem();
+
+            // ---- Director ----
+            var director = systems.AddComponent<Ch1Director>();
+            Set(director, "m_Hud", hud);
+            Set(director, "m_Cursor", cursor);
+            Set(director, "m_Look", rig.Look);
+            Set(director, "m_PlayerCamera", rig.PlayerCam);
+            Set(director, "m_CameraFx", rig.Fx);
+            Set(director, "m_Grade", grade);
+            Set(director, "m_Player", player.GetComponent<PlayerController>());
+            Set(director, "m_Interactor", player.GetComponent<PlayerInteractor>());
+            Set(director, "m_Hand", hand);
+            Set(director, "m_WarmGlow", glow);
+            Set(director, "m_Toto", toto);
+            Set(director, "m_TotoBark", totoBark);
+            if (toto.TryGetComponent<CompanionAnimator>(out var totoAnim))
+                Set(director, "m_TotoAnim", totoAnim);
+
+            Set(director, "m_Bed", bed);
+            Set(director, "m_Door", doorTransform);
+            Set(director, "m_DoorShut", doorShut.GetComponent<Collider>());
+            Set(director, "m_DoorInside", doorInside);
+            Set(director, "m_DoorOutside", doorOutside);
+            Set(director, "m_Washstand", washstand);
+            Set(director, "m_Cupboard", cupboard);
+            Set(director, "m_TableShoes", tableShoes);
+            Set(director, "m_ShoesOnTable", shoesOnTable);
+            Set(director, "m_BasketPickup", basketPickup);
+            Set(director, "m_Basket", basket);
+            SetArray(director, "m_LookAround", lookAround.ToArray());
+            Set(director, "m_Corner", cornerSpot);
+            Set(director, "m_WitchFeet", feet.gameObject);
+            Set(director, "m_CornerShoes", cornerShoes.gameObject);
+            Set(director, "m_RoadStart", roadStart);
+            Set(director, "m_RoadEnd", roadEnd);
+            Set(director, "m_Witch", witch);
+            Set(director, "m_WitchHat", witchHat);
+            Set(director, "m_Slate", slate);
+            SetArray(director, "m_Munchkins", munchkins);
+            Set(director, "m_WitchStand", witchStand);
+            SetArray(director, "m_MunchkinStands", munchkinStands);
+            Set(director, "m_TreeLine", treeLine);
+            Set(director, "m_DorothyBody", player.transform.Find("Body").GetComponent<Renderer>());
+            Set(director, "m_GinghamDress", gingham);
+            Set(director, "m_Bonnet", bonnet);
+            // Illustrations come from the ART queue (ART-121 …); until then the pages show text only.
+            Texture2D Art(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Project/Art/Narration/{name}.png");
+            Set(director, "m_IntroArt", Art("N1_Intro"));
+            Set(director, "m_KissArt", Art("N1_KissMark"));
+            SetArray(director, "m_EndArt", new Object[] { Art("N1_End1"), Art("N1_End2"), Art("N1_End3") });
+
+            if (s_FurnitureTemplate != null)
+            {
+                Object.DestroyImmediate(s_FurnitureTemplate);
+                s_FurnitureTemplate = null;
+            }
+            EditorSceneManager.SaveScene(scene, k_Ch1ScenePath);
+            MenuBuilder.ApplySceneList();
+            AssetDatabase.SaveAssets();
+            Debug.Log("[YBR] Built " + k_Ch1ScenePath);
+        }
+
+        static UnityEngine.Localization.LocalizedString UI(string key) => Loc.Get(Loc.UI, key);
+
+        // ---------------------------------------------------------------- Chapter 1 pieces
+
+        static void OzMaterials()
+        {
+            Mat("OzGround", new Color(0.4f, 0.6f, 0.28f));
+            Mat("YellowBrick", new Color(0.93f, 0.78f, 0.3f));
+            Mat("Dirt", new Color(0.55f, 0.43f, 0.3f));
+            Mat("GrassPath", new Color(0.56f, 0.7f, 0.38f));
+            Mat("MunchkinWall", new Color(0.42f, 0.58f, 0.9f));
+            Mat("MunchkinDome", new Color(0.26f, 0.4f, 0.78f));
+            var water = Mat("Water", new Color(0.36f, 0.62f, 0.86f));
+            water.SetFloat("_Smoothness", 0.9f);
+        }
+
+        /// <summary>An invisible spot to press F on, with an optional object to light up.</summary>
+        static Interactable Spot(string name, Transform parent, Vector3 position, UnityEngine.Localization.LocalizedString prompt, float radius, Renderer highlight)
+        {
+            var spot = new GameObject(name) { layer = k_IgnoreRaycastLayer };
+            spot.transform.SetParent(parent);
+            spot.transform.position = position;
+            var interactable = spot.AddComponent<Interactable>();
+            interactable.Configure(prompt, InteractionKind.Press, radius, highlight);
+            return interactable;
+        }
+
+        static Renderer FindRenderer(Transform root, string name) =>
+            root.GetComponentsInChildren<Renderer>(true).FirstOrDefault(r => r.name == name);
+
+        /// <summary>A pair of soft silver slippers (a stand-in until the prop is modelled).</summary>
+        static GameObject Shoes(string name, Transform parent, Vector3 position, float yaw)
+        {
+            var root = new GameObject(name);
+            root.transform.SetParent(parent);
+            root.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
+            for (int side = -1; side <= 1; side += 2)
+                Box("Shoe", root.transform, Vector3.zero, new Vector3(0.1f, 0.07f, 0.22f), "Silver", collider: false)
+                    .transform.localPosition = new Vector3(side * 0.07f, 0f, 0f);
+            return root;
+        }
+
+        /// <summary>A stand-in story figure: a capsule body and a tall pointed hat (its own transform, for the Witch's cap).</summary>
+        static Transform StoryFigure(string name, Transform parent, Vector3 position, float yaw, Color body, float halfHeight, Color hatColor, out Transform hat)
+        {
+            var figure = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            figure.name = name;
+            Object.DestroyImmediate(figure.GetComponent<Collider>());
+            figure.transform.SetParent(parent);
+            figure.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
+            figure.transform.localScale = new Vector3(0.55f, halfHeight, 0.55f);
+            figure.GetComponent<Renderer>().sharedMaterial = Mat(name, body);
+            hat = new GameObject("Hat").transform;
+            hat.SetParent(figure.transform, false);
+            hat.localPosition = new Vector3(0f, 1f, 0f);
+            var hatMaterial = Mat(name + "Hat", hatColor);
+            var brim = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            brim.name = "Brim";
+            Object.DestroyImmediate(brim.GetComponent<Collider>());
+            brim.transform.SetParent(hat, false);
+            brim.transform.localScale = new Vector3(1.5f, 0.03f, 1.5f);
+            brim.GetComponent<Renderer>().sharedMaterial = hatMaterial;
+            var crown = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            crown.name = "Crown";
+            Object.DestroyImmediate(crown.GetComponent<Collider>());
+            crown.transform.SetParent(hat, false);
+            crown.transform.localPosition = new Vector3(0f, 0.55f, 0f);
+            crown.transform.localScale = new Vector3(0.55f, 0.55f, 0.55f);
+            crown.GetComponent<Renderer>().sharedMaterial = hatMaterial;
+            return figure.transform;
+        }
+
+        static void BuildMeadowGround(Transform parent)
+        {
+            var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            ground.name = "Ground";
+            ground.transform.SetParent(parent);
+            ground.layer = k_HouseLayer;     // the camera never sinks below it
+            ground.transform.localScale = new Vector3(12f, 1f, 12f);
+            ground.GetComponent<Renderer>().sharedMaterial = s_Materials["OzGround"];
+
+            // Invisible ring at the meadow's edge, open where the three paths leave.
+            var boundary = new GameObject("Boundary");
+            boundary.transform.SetParent(parent);
+            const int segments = 28;
+            const float radius = 48f;
+            for (int i = 0; i < segments; i++)
+            {
+                float angle = i * Mathf.PI * 2f / segments;
+                var wall = new GameObject("Wall" + i);
+                wall.transform.SetParent(boundary.transform);
+                var inward = new Vector3(-Mathf.Cos(angle), 0f, -Mathf.Sin(angle));
+                wall.transform.position = -inward * radius + Vector3.up * 2f;
+                wall.transform.rotation = Quaternion.LookRotation(inward);
+                wall.AddComponent<BoxCollider>().size = new Vector3(2f * Mathf.PI * radius / segments + 0.5f, 4f, 0.5f);
+            }
+        }
+
+        /// <summary>A flat strip from a to b (no collider: it is walked on).</summary>
+        static GameObject Strip(string name, Transform parent, Vector3 a, Vector3 b, float width, string material, float lift)
+        {
+            var middle = (a + b) / 2f;
+            var strip = Box(name, parent, new Vector3(middle.x, lift, middle.z), new Vector3(width, 0.02f, Vector3.Distance(a, b)), material, collider: false);
+            strip.transform.rotation = Quaternion.LookRotation(b - a);
+            return strip;
+        }
+
+        static void BuildPaths(Transform parent, out Transform roadStart, out Transform roadEnd)
+        {
+            var paths = new GameObject("Paths").transform;
+            paths.SetParent(parent);
+            // From the doorstep down to where the paths fork, then three ways: grass, dirt and yellow brick.
+            Strip("Footpath", paths, new Vector3(0f, 0f, -3.8f), k_RoadStart, 1.2f, "GrassPath", 0.012f);
+            Strip("GrassPath", paths, k_RoadStart, k_GrassPathEnd, 1.4f, "GrassPath", 0.013f);
+            Strip("DirtRoad", paths, k_RoadStart, k_DirtEnd, 1.8f, "Dirt", 0.014f);
+            Strip("YellowBrickRoad", paths, k_RoadStart, k_RoadEnd, 2.4f, "YellowBrick", 0.016f);
+            roadStart = Marker("RoadStart", paths, k_RoadStart);
+            roadEnd = Marker("RoadEnd", paths, k_RoadEnd);
+        }
+
+        static void BuildBrook(Transform parent, out Vector3 spot)
+        {
+            // A little brook winding past east of the house; shallow, so it is walked through (no collider).
+            var brook = new GameObject("Brook").transform;
+            brook.SetParent(parent);
+            var bends = new[] { new Vector3(10f, 0f, 30f), new Vector3(13f, 0f, 16f), new Vector3(11f, 0f, 4f), new Vector3(14f, 0f, -8f), new Vector3(19f, 0f, -20f), new Vector3(26f, 0f, -30f) };
+            for (int i = 0; i + 1 < bends.Length; i++)
+                Strip("Water", brook, bends[i], bends[i + 1], 1.6f, "Water", 0.02f);
+            spot = bends[2];
+        }
+
+        static void BuildMunchkinHouse(Transform parent, Vector3 position)
+        {
+            // "Each was round, with a big dome for a roof", painted blue. Solid: a cylinder with its collider.
+            var house = new GameObject("MunchkinHouse").transform;
+            house.SetParent(parent);
+            house.position = position;
+            var wall = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            wall.name = "Wall";
+            wall.transform.SetParent(house, false);
+            wall.transform.localPosition = new Vector3(0f, 1.2f, 0f);
+            wall.transform.localScale = new Vector3(4.4f, 1.2f, 4.4f);
+            wall.GetComponent<Renderer>().sharedMaterial = s_Materials["MunchkinWall"];
+            var dome = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            dome.name = "Dome";
+            Object.DestroyImmediate(dome.GetComponent<Collider>());
+            dome.transform.SetParent(house, false);
+            dome.transform.localPosition = new Vector3(0f, 2.4f, 0f);
+            dome.transform.localScale = new Vector3(4.6f, 3.2f, 4.6f);
+            dome.GetComponent<Renderer>().sharedMaterial = s_Materials["MunchkinDome"];
+            var door = Box("Door", house, position + new Vector3(0f, 0.8f, -2.19f), new Vector3(0.9f, 1.6f, 0.1f), "Wood", collider: false);
+            door.transform.SetParent(house, true);
+        }
+
+        /// <summary>
+        /// Oz's meadow (Quaternius Stylized Nature MegaKit, CC0, in its own green): grass in patches,
+        /// flower banks, fruit trees round the edge and a few bushes. Trees and bushes are solid; grass
+        /// and flowers are walked through. Bare: the house yard, the paths and the brook.
+        /// </summary>
+        static void BuildMeadowPlants(Transform parent, out Vector3 flowerSpot, out Vector3 birdSpot)
+        {
+            var root = new GameObject("Plants").transform;
+            root.SetParent(parent);
+            var random = new System.Random(7);
+            float R() => (float)random.NextDouble();
+            float Range(float min, float max) => min + (max - min) * R();
+            string Pick(string[] names) => names[random.Next(names.Length)];
+
+            float DistanceToSegment(Vector3 p, Vector3 a, Vector3 b)
+            {
+                var ab = b - a;
+                float t = Mathf.Clamp01(Vector3.Dot(p - a, ab) / ab.sqrMagnitude);
+                var closest = a + ab * t;
+                return Vector2.Distance(new Vector2(p.x, p.z), new Vector2(closest.x, closest.z));
+            }
+            bool Bare(Vector3 p) =>
+                (Mathf.Abs(p.x) < 6f && Mathf.Abs(p.z) < 5.5f)
+                || DistanceToSegment(p, new Vector3(0f, 0f, -3.8f), k_RoadStart) < 1.4f
+                || DistanceToSegment(p, k_RoadStart, k_RoadEnd) < 2.2f
+                || DistanceToSegment(p, k_RoadStart, k_DirtEnd) < 1.8f
+                || DistanceToSegment(p, k_RoadStart, k_GrassPathEnd) < 1.6f
+                || (p.x > 8f && p.x < 28f && Mathf.Abs(p.x - BrookX(p.z)) < 1.8f)
+                || Vector3.Distance(p, new Vector3(-24f, 0f, 22f)) < 4f
+                // where the Witch and the Munchkins stand
+                || (p.x > -5f && p.x < 2f && p.z > -10f && p.z < -5f);
+
+            GameObject Place(string model, Transform parentTransform, Vector3 p, float scale)
+            {
+                var asset = NatureArt.Model(model);
+                if (asset == null)
+                    return null;
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(asset, parentTransform);
+                go.transform.SetPositionAndRotation(new Vector3(p.x, 0f, p.z), Quaternion.Euler(0f, Range(0f, 360f), 0f));
+                go.transform.localScale = Vector3.one * scale;
+                NatureArt.PaintForOz(go);
+                return go;
+            }
+            Vector3 OnMeadow(float radius)
+            {
+                for (int tries = 0; tries < 30; tries++)
+                {
+                    float angle = Range(0f, Mathf.PI * 2f);
+                    float distance = Mathf.Sqrt(R()) * radius;
+                    var p = new Vector3(Mathf.Cos(angle) * distance, 0f, Mathf.Sin(angle) * distance);
+                    if (!Bare(p))
+                        return p;
+                }
+                return new Vector3(radius, 0f, 0f);
+            }
+
+            // Green grass, denser than Kansas, thinning with distance.
+            var grass = new GameObject("Grass").transform;
+            grass.SetParent(root);
+            for (int i = 0; i < 700; i++)
+            {
+                var p = OnMeadow(46f);
+                if (p.magnitude > 24f && R() > 0.55f)
+                    continue;
+                var tuft = Place(Pick(NatureArt.Grasses), grass, p, Range(0.3f, 0.5f));
+                if (tuft != null && p.magnitude < 26f)
+                    tuft.AddComponent<WindSway>();
+            }
+
+            // Banks of flowers: one big bank west of the house to look at, and scattered clumps.
+            var flowers = new GameObject("Flowers").transform;
+            flowers.SetParent(root);
+            flowerSpot = new Vector3(-8f, 0f, -6f);
+            for (int i = 0; i < 26; i++)
+                Place(Pick(NatureArt.Flowers), flowers, flowerSpot + new Vector3(Range(-2.6f, 2.6f), 0f, Range(-2f, 2f)), Range(0.32f, 0.5f));
+            for (int i = 0; i < 90; i++)
+                Place(Pick(NatureArt.Flowers), flowers, OnMeadow(40f), Range(0.28f, 0.45f));
+
+            // Fruit trees: a loose ring round the meadow and a few nearer, one of them full of birds.
+            var trees = new GameObject("Trees").transform;
+            trees.SetParent(root);
+            void Tree(Vector3 p, float scale)
+            {
+                var tree = Place(Pick(NatureArt.Trees), trees, p, scale);
+                if (tree == null)
+                    return;
+                var trunk = tree.AddComponent<CapsuleCollider>();
+                trunk.radius = 0.35f / scale;
+                trunk.height = 3f / scale;
+                trunk.center = new Vector3(0f, 1.5f / scale, 0f);
+            }
+            for (int i = 0; i < 28; i++)
+            {
+                float angle = i * Mathf.PI * 2f / 28f + Range(-0.08f, 0.08f);
+                var p = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * Range(26f, 40f);
+                if (!Bare(p))
+                    Tree(p, Range(0.7f, 1f));
+            }
+            foreach (var p in new[] { new Vector3(-12f, 0f, 8f), new Vector3(-10f, 0f, -16f), new Vector3(16f, 0f, 12f), new Vector3(-17f, 0f, -12f), new Vector3(-13f, 0f, -18f) })
+                Tree(p, 0.8f);
+            birdSpot = new Vector3(8f, 0f, -9f);
+            Tree(birdSpot, 0.85f);
+            // "Birds with rare and brilliant plumage": three little stand-in birds bobbing in the branches.
+            var birdColours = new[] { new Color(0.9f, 0.25f, 0.2f), new Color(0.98f, 0.8f, 0.2f), new Color(0.2f, 0.55f, 0.95f) };
+            for (int i = 0; i < birdColours.Length; i++)
+            {
+                Mat("Bird" + i, birdColours[i]);
+                var bird = Box("Bird" + i, trees, birdSpot + new Vector3(Range(-1.4f, 1.4f), Range(3.2f, 4.6f), Range(-1.4f, 1.4f)), new Vector3(0.2f, 0.16f, 0.3f), "Bird" + i, collider: false);
+                bird.AddComponent<Floaty>();
+            }
+
+            var bushes = new GameObject("Bushes").transform;
+            bushes.SetParent(root);
+            for (int i = 0; i < 24; i++)
+            {
+                var bush = Place(NatureArt.Bush, bushes, OnMeadow(40f), Range(0.3f, 0.45f));
+                if (bush != null)
+                    AddBoundsCapsule(bush, 0.8f);
+            }
+        }
+
+        /// <summary>The brook's x at a given z (between its bends), for keeping plants out of the water.</summary>
+        static float BrookX(float z)
+        {
+            var bends = new[] { new Vector2(10f, 30f), new Vector2(13f, 16f), new Vector2(11f, 4f), new Vector2(14f, -8f), new Vector2(19f, -20f), new Vector2(26f, -30f) };
+            for (int i = 0; i + 1 < bends.Length; i++)
+                if (z <= bends[i].y && z >= bends[i + 1].y)
+                    return Mathf.Lerp(bends[i].x, bends[i + 1].x, Mathf.InverseLerp(bends[i].y, bends[i + 1].y, z));
+            return -1000f;
+        }
+    }
+}

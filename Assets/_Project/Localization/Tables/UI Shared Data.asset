@@ -287,6 +287,58 @@ MonoBehaviour:
     m_Key: pause_map
     m_Metadata:
       m_Items: []
+  - m_Id: 1060814080434176
+    m_Key: spk_witch_north
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1060814231429120
+    m_Key: spk_munchkin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1060814231429121
+    m_Key: spk_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1060814231429122
+    m_Key: ui_tut_follow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1060814231429123
+    m_Key: ui_prompt_getup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1060814231429124
+    m_Key: ui_prompt_open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1060814231429125
+    m_Key: ui_prompt_look
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1060814231429126
+    m_Key: ui_prompt_take
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1060814231429127
+    m_Key: ui_prompt_dress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1060814231429128
+    m_Key: ui_prompt_basket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1060814231429129
+    m_Key: ui_prompt_shoes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1060814231429130
+    m_Key: ui_prompt_lift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1060814231429131
+    m_Key: ui_prompt_lock
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

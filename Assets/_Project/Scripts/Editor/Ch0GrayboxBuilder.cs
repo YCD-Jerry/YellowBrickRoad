@@ -19,10 +19,12 @@ using YBR.UI;
 namespace YBR.EditorTools
 {
     /// <summary>
-    /// Generates the prologue graybox scene from code. Re-run after changing layout or wiring;
-    /// the scene file is overwritten, so do not hand-edit it.
+    /// Generates the story scenes from code. Re-run after changing layout or wiring; the scene file is
+    /// overwritten, so do not hand-edit it. This file builds the prologue and holds the shared pieces
+    /// (house, Dorothy, Toto, camera, HUD); each later chapter lives in its own file of this partial
+    /// class (Ch1Builder.cs …) and reuses them.
     /// </summary>
-    public static class Ch0GrayboxBuilder
+    public static partial class Ch0GrayboxBuilder
     {
         const string k_ScenePath = "Assets/_Project/Scenes/Ch0_Prologue.unity";
         const string k_MaterialDir = "Assets/_Project/Art/Graybox/Materials";
@@ -43,6 +45,8 @@ namespace YBR.EditorTools
             public Transform UnderBedSpot;
             public Renderer DorothyBed;
             public Transform BedFocus;
+            /// <summary>The front door leaf (the Blender model's HS_Door), hinged at its left edge; null in graybox.</summary>
+            public Transform Door;
             public List<Transform> Loose;
             public List<Renderer> Roof;
             public List<Renderer> Walls;
@@ -136,62 +140,12 @@ namespace YBR.EditorTools
             toto.gameObject.AddComponent<YBR.Audio.Footsteps>().Configure("SFX-06", "SFX-06", 1.7f, 0.35f);
 
             // ---- Camera ----
-            var mainCamera = new GameObject("Main Camera") { tag = "MainCamera" };
-            var camera = mainCamera.AddComponent<Camera>();
-            camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.nearClipPlane = 0.1f;
-            camera.farClipPlane = 400f;
-            mainCamera.AddComponent<AudioListener>();
-            var brain = mainCamera.AddComponent<CinemachineBrain>();
-            // Story cameras cut; nothing in the prologue blends between cameras.
-            brain.DefaultBlend = new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.Cut, 0f);
-            var cameraFx = mainCamera.AddComponent<CameraFx>();
-            camera.GetUniversalAdditionalCameraData().renderPostProcessing = true;
-            mainCamera.transform.position = player.transform.position + new Vector3(-3f, 2.5f, -3f);
-
-            var playerCamGo = new GameObject("PlayerCamera");
-            var playerCam = playerCamGo.AddComponent<CinemachineCamera>();
-            playerCam.Follow = cameraTarget;
-            playerCam.LookAt = cameraTarget;
-            var orbital = playerCamGo.AddComponent<CinemachineOrbitalFollow>();
-            orbital.OrbitStyle = CinemachineOrbitalFollow.OrbitStyles.Sphere;
-            orbital.Radius = 5.5f;
-            orbital.TrackerSettings.BindingMode = BindingMode.WorldSpace;
-            var vertical = orbital.VerticalAxis;
-            vertical.Range = new Vector2(-15f, 65f);
-            vertical.Value = 14f;
-            vertical.Center = 14f;
-            orbital.VerticalAxis = vertical;
-            playerCamGo.AddComponent<CinemachineRotationComposer>();
-            // Indoors the camera stays inside the room: the house walls and roof (on the house layer) push
-            // it in front of them, so they never need hiding. The prairie ground is on that layer too, so
-            // the camera never sinks below it. Furniture does not move the camera.
-            var deoccluder = playerCamGo.AddComponent<CinemachineDeoccluder>();
-            deoccluder.CollideAgainst = 1 << k_HouseLayer;
-            deoccluder.AvoidObstacles.Enabled = true;
-            deoccluder.AvoidObstacles.CameraRadius = 0.25f;
-            deoccluder.AvoidObstacles.Strategy = CinemachineDeoccluder.ObstacleAvoidance.ResolutionStrategy.PullCameraForward;
-            deoccluder.AvoidObstacles.Damping = 0.15f;
-            deoccluder.AvoidObstacles.DampingWhenOccluded = 0f;
-            var look = playerCamGo.AddComponent<CameraLookDriver>();
-            Set(look, "m_Orbital", orbital);
-
-            var roomZones = new List<Collider>();
-            foreach (var parts in new[] { house, flyingHouse })
-            {
-                var root = parts.Root;
-                var zone = new GameObject("CameraZone") { layer = k_IgnoreRaycastLayer };
-                zone.transform.SetParent(root, false);
-                zone.transform.position = root.position + new Vector3(0f, 1.3f, 0f);
-                var trigger = zone.AddComponent<BoxCollider>();
-                trigger.isTrigger = true;
-                trigger.size = new Vector3(6.8f, 2.6f, 5.8f);
-                roomZones.Add(trigger);
-                var radiusZone = zone.AddComponent<CameraRadiusZone>();
-                Set(radiusZone, "m_Driver", look);
-                SetFloat(radiusZone, "m_Radius", k_IndoorCameraRadius);
-                SetFloat(radiusZone, "m_MaxPitch", 30f);
-            }
+            var rig = BuildCameraRig(cameraTarget, player.transform.position);
+            var camera = rig.Camera;
+            var cameraFx = rig.Fx;
+            var playerCam = rig.PlayerCam;
+            var look = rig.Look;
+            var roomZones = new List<Collider> { BuildRoomZone(house.Root, look), BuildRoomZone(flyingHouse.Root, look) };
 
             // ---- Post: real colors, pulled to gray ----
             var volumeGo = new GameObject("GlobalVolume");
@@ -199,6 +153,7 @@ namespace YBR.EditorTools
             volume.isGlobal = true;
             volume.sharedProfile = CreateVolumeProfile();
             var grade = volumeGo.AddComponent<ColorGrade>();
+            SetBool(grade, "m_TrueColors", ColorGrade.k_ShowTrueColors);
 
             // ---- Systems ----
             var systems = new GameObject("Systems");
@@ -308,6 +263,77 @@ namespace YBR.EditorTools
             MenuBuilder.ApplySceneList();
             AssetDatabase.SaveAssets();
             Debug.Log("[YBR] Built " + k_ScenePath);
+        }
+
+        // ---------------------------------------------------------------- Camera
+
+        struct CameraRig
+        {
+            public Camera Camera;
+            public CameraFx Fx;
+            public CinemachineCamera PlayerCam;
+            public CameraLookDriver Look;
+        }
+
+        /// <summary>The main camera and the player's third-person orbit camera around <paramref name="cameraTarget"/>.</summary>
+        static CameraRig BuildCameraRig(Transform cameraTarget, Vector3 playerPosition)
+        {
+            var mainCamera = new GameObject("Main Camera") { tag = "MainCamera" };
+            var camera = mainCamera.AddComponent<Camera>();
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.nearClipPlane = 0.1f;
+            camera.farClipPlane = 400f;
+            mainCamera.AddComponent<AudioListener>();
+            var brain = mainCamera.AddComponent<CinemachineBrain>();
+            // Story cameras cut; nothing blends between cameras.
+            brain.DefaultBlend = new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.Cut, 0f);
+            var cameraFx = mainCamera.AddComponent<CameraFx>();
+            camera.GetUniversalAdditionalCameraData().renderPostProcessing = true;
+            mainCamera.transform.position = playerPosition + new Vector3(-3f, 2.5f, -3f);
+
+            var playerCamGo = new GameObject("PlayerCamera");
+            var playerCam = playerCamGo.AddComponent<CinemachineCamera>();
+            playerCam.Follow = cameraTarget;
+            playerCam.LookAt = cameraTarget;
+            var orbital = playerCamGo.AddComponent<CinemachineOrbitalFollow>();
+            orbital.OrbitStyle = CinemachineOrbitalFollow.OrbitStyles.Sphere;
+            orbital.Radius = 5.5f;
+            orbital.TrackerSettings.BindingMode = BindingMode.WorldSpace;
+            var vertical = orbital.VerticalAxis;
+            vertical.Range = new Vector2(-15f, 65f);
+            vertical.Value = 14f;
+            vertical.Center = 14f;
+            orbital.VerticalAxis = vertical;
+            playerCamGo.AddComponent<CinemachineRotationComposer>();
+            // Indoors the camera stays inside the room: the house walls and roof (on the house layer) push
+            // it in front of them, so they never need hiding. The ground is on that layer too, so the
+            // camera never sinks below it. Furniture does not move the camera.
+            var deoccluder = playerCamGo.AddComponent<CinemachineDeoccluder>();
+            deoccluder.CollideAgainst = 1 << k_HouseLayer;
+            deoccluder.AvoidObstacles.Enabled = true;
+            deoccluder.AvoidObstacles.CameraRadius = 0.25f;
+            deoccluder.AvoidObstacles.Strategy = CinemachineDeoccluder.ObstacleAvoidance.ResolutionStrategy.PullCameraForward;
+            deoccluder.AvoidObstacles.Damping = 0.15f;
+            deoccluder.AvoidObstacles.DampingWhenOccluded = 0f;
+            var look = playerCamGo.AddComponent<CameraLookDriver>();
+            Set(look, "m_Orbital", orbital);
+            return new CameraRig { Camera = camera, Fx = cameraFx, PlayerCam = playerCam, Look = look };
+        }
+
+        /// <summary>A trigger filling the house's room that pulls the camera in close and keeps it under the ceiling.</summary>
+        static Collider BuildRoomZone(Transform houseRoot, CameraLookDriver look)
+        {
+            var zone = new GameObject("CameraZone") { layer = k_IgnoreRaycastLayer };
+            zone.transform.SetParent(houseRoot, false);
+            zone.transform.position = houseRoot.position + new Vector3(0f, 1.3f, 0f);
+            var trigger = zone.AddComponent<BoxCollider>();
+            trigger.isTrigger = true;
+            trigger.size = new Vector3(6.8f, 2.6f, 5.8f);
+            var radiusZone = zone.AddComponent<CameraRadiusZone>();
+            Set(radiusZone, "m_Driver", look);
+            SetFloat(radiusZone, "m_Radius", k_IndoorCameraRadius);
+            SetFloat(radiusZone, "m_MaxPitch", 30f);
+            return trigger;
         }
 
         // ---------------------------------------------------------------- World
@@ -700,6 +726,7 @@ namespace YBR.EditorTools
             var door = house.transform.Find("HS_Door");
             if (!flying)
                 door.localRotation = Quaternion.Euler(0f, 100f, 0f);
+            parts.Door = door;
 
             // The trap door lid rides on the graybox hinge, which the director rotates.
             var trap = house.transform.Find("HS_Trapdoor");
@@ -1050,17 +1077,20 @@ namespace YBR.EditorTools
             return particles;
         }
 
-        static VolumeProfile CreateVolumeProfile()
+        static VolumeProfile CreateVolumeProfile() => CreateVolumeProfile(k_VolumePath, ColorGrade.k_ShowTrueColors ? 0f : -100f);
+
+        /// <summary>A chapter's own post profile (each scene gets its own asset, so rebuilding one never breaks another).</summary>
+        static VolumeProfile CreateVolumeProfile(string path, float saturation)
         {
-            var existing = AssetDatabase.LoadAssetAtPath<VolumeProfile>(k_VolumePath);
+            var existing = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
             if (existing != null)
-                AssetDatabase.DeleteAsset(k_VolumePath);
+                AssetDatabase.DeleteAsset(path);
 
             var profile = ScriptableObject.CreateInstance<VolumeProfile>();
-            AssetDatabase.CreateAsset(profile, k_VolumePath);
+            AssetDatabase.CreateAsset(profile, path);
 
             var adjustments = profile.Add<ColorAdjustments>(true);
-            adjustments.saturation.Override(ColorGrade.k_ShowTrueColors ? 0f : -100f);
+            adjustments.saturation.Override(saturation);
             adjustments.contrast.Override(8f);
             adjustments.name = "ColorAdjustments";
             AssetDatabase.AddObjectToAsset(adjustments, profile);
@@ -1366,6 +1396,13 @@ namespace YBR.EditorTools
         {
             var serialized = new SerializedObject(target);
             serialized.FindProperty(field).floatValue = value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        static void SetBool(Object target, string field, bool value)
+        {
+            var serialized = new SerializedObject(target);
+            serialized.FindProperty(field).boolValue = value;
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 

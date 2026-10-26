@@ -215,6 +215,32 @@ namespace YBR.UI
             m_Subtitle = null;
         }
 
+        /// <summary>
+        /// A line of a conversation: it stays up until the player presses Space or clicks (play goes on
+        /// underneath), then fades. A null speaker shows it as narration over the scene.
+        /// </summary>
+        public IEnumerator Talk(LocalizedString speaker, LocalizedString line)
+        {
+            if (m_Subtitle != null)
+            {
+                StopCoroutine(m_Subtitle);
+                m_Subtitle = null;
+            }
+            var lineOp = line.GetLocalizedStringAsync();
+            yield return lineOp;
+            if (speaker != null)
+                m_SpeakerText.Set(speaker);
+            else
+                m_SpeakerText.Clear();
+            m_LineText.Set(line);
+            yield return FadeGroup(m_SubtitleGroup, 1f, 0.2f);
+            // A moment before Space counts, so a quick double press doesn't skip a line unread.
+            yield return new WaitForSeconds(0.35f);
+            yield return WaitForAdvance();
+            Audio.AudioDirector.PlayFlat("UI-01", 0.35f);
+            yield return FadeGroup(m_SubtitleGroup, 0f, 0.15f);
+        }
+
         // ---- Narration ----
 
         /// <summary>Full-screen storybook page. Each paragraph waits for the player to press Space or click.</summary>
