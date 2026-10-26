@@ -123,7 +123,8 @@ namespace YBR.Narrative
             AudioDirector.PlayFlat("SFX-25", 0.9f);
             yield return m_Grade.FadeTo(0f, 2.2f);
             Sound?.SetIndoors(false);
-            yield return Conversation(
+            // She can move, so the lines move on by themselves rather than wait for Space.
+            yield return Musing(4.5f,
                 (Dorothy, L("ch1_dor_002")),
                 (null, L("ch1_narr_reveal_1")),
                 (null, L("ch1_narr_reveal_2")));

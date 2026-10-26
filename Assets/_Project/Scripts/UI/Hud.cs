@@ -245,7 +245,11 @@ namespace YBR.UI
         /// A line of a conversation: it stays up until the player presses Space or clicks (play goes on
         /// underneath), then fades. A null speaker shows it as narration over the scene.
         /// </summary>
-        public IEnumerator Talk(LocalizedString speaker, LocalizedString line)
+        /// <summary>
+        /// One subtitle line, held until Space or a click; with <paramref name="autoSeconds"/> it also moves
+        /// on by itself after that long (for lines spoken while Dorothy is free to walk about).
+        /// </summary>
+        public IEnumerator Talk(LocalizedString speaker, LocalizedString line, float autoSeconds = 0f)
         {
             if (m_Subtitle != null)
             {
@@ -262,8 +266,13 @@ namespace YBR.UI
             yield return FadeGroup(m_SubtitleGroup, 1f, 0.2f);
             // A moment before Space counts, so a quick double press doesn't skip a line unread.
             yield return new WaitForSeconds(0.35f);
-            yield return WaitForAdvance();
-            Audio.AudioDirector.PlayFlat("UI-01", 0.35f);
+            if (autoSeconds > 0f)
+                yield return WaitForAdvanceOr(autoSeconds);
+            else
+            {
+                yield return WaitForAdvance();
+                Audio.AudioDirector.PlayFlat("UI-01", 0.35f);
+            }
             yield return FadeGroup(m_SubtitleGroup, 0f, 0.15f);
         }
 

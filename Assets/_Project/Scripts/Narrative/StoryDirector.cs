@@ -161,6 +161,13 @@ namespace YBR.Narrative
                 yield return m_Hud.Talk(speaker, line);
         }
 
+        /// <summary>Lines that move on by themselves (Space still hurries them), while the player walks about.</summary>
+        protected IEnumerator Musing(float secondsEach, params (LocalizedString speaker, LocalizedString line)[] lines)
+        {
+            foreach (var (speaker, line) in lines)
+                yield return m_Hud.Talk(speaker, line, secondsEach);
+        }
+
         // ---- Moving story figures ----
 
         /// <summary>
