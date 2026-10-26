@@ -15,7 +15,7 @@ A Unity 6.3 URP web game (WebGPU) adapting the 1900 *Wonderful Wizard of Oz*, ne
 
 ## Working with the user
 
-- **The user does all the testing.** Don't playtest, drive play mode or take preview screenshots. Compile checks and data checks (`unity command script eval_file` reading the scene) are fine. Write, check, commit, push, then tell the user what to look at.
+- **The user does all the testing.** Don't playtest or drive play mode. Compile checks and data checks (`unity command script eval_file` reading the scene) are fine. When tuning how things look (lighting, materials, layout), edit-mode screenshots from editor cameras, compared against references, are fine too ("调画面效果时你自己在编辑器里截图对照，不算试玩"); never use them to test gameplay. Write, check, commit, push, then tell the user what to look at.
 - **Play mode:** if Unity is playing when you need to rebuild, you may stop it yourself (`EditorApplication.isPlaying = false`) without asking, and say so. Rebuilding or recompiling while playing fails or throws errors.
 - **Work continuously**: chain review → integrate → check → commit → next task; stop only for purchases, logins or creative decisions with no sensible default. Web size is not a worry for now.
 - **Never take the camera away.** Story scenes may hold Dorothy still (`SetPlayerControl(false)`), but the player can always look round. Lines spoken while she can walk move on by themselves (`Musing`), since nothing tells the player to press Space.
