@@ -167,9 +167,12 @@ namespace YBR.EditorTools
         {
             var map = Screen("Map", root);
             Solid("Night", map.transform, new Color(0.09f, 0.1f, 0.16f));
-            var paper = Picture("Paper", map.transform, "UI_NarrationPaper");
-            paper.rectTransform.offsetMin = new Vector2(28f, 24f);
-            paper.rectTransform.offsetMax = new Vector2(-28f, -24f);
+            // Codex's journey paper on a starry night (ART-080), covering the screen; its 3:2 shape loses
+            // a little of the top and bottom edge on a wide screen.
+            var paper = Picture("Paper", map.transform, "UI_MapPaper");
+            var fitter = paper.gameObject.AddComponent<AspectRatioFitter>();
+            fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            fitter.aspectRatio = 1536f / 1024f;
 
             // The road and its stops, on the left two thirds.
             var area = Rect("Road", map.transform);
@@ -290,15 +293,19 @@ namespace YBR.EditorTools
             }
             else
             {
-                picture = Picture("Picture", mask, "UI_NodeMist");
+                // Codex's round painting for the stop (ART-081 ~ 088), zoomed past its soft white rim.
+                picture = Picture("Picture", mask, $"UI_MapStop_{chapter}");
+                if (picture.texture == null)
+                    picture.texture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{ArtFolder}/UI_NodeMist.png");
+                else
+                    picture.uvRect = new Rect(0.1f, 0.1f, 0.8f, 0.8f);
             }
             var ring = Picture("Ring", rect, "UI_Ring");
             ring.rectTransform.offsetMin = Vector2.one * -6f;
             ring.rectTransform.offsetMax = Vector2.one * 6f;
 
             var label = Place(Rect("Name", rect), new Vector2(0.5f, 0f), new Vector2(0f, -34f), new Vector2(300f, 44f));
-            var name = Label("Text", label, 32f, WarmWhite, TextAlignmentOptions.Center, "ch_name_" + chapter);
-            AttachLettering(name, "ch_name_" + chapter, 32f, TextAlignmentOptions.Center);      // Codex's lettering (ART-110)
+            Label("Text", label, 32f, WarmWhite, TextAlignmentOptions.Center, "ch_name_" + chapter);      // Codex's lettering (ART-110) comes with the key
 
             var node = rect.gameObject.AddComponent<ChapterNode>();
             Set(node, "m_Picture", picture);

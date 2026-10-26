@@ -194,7 +194,21 @@ namespace YBR.EditorTools
             ("SourceArt/concept/ART-102_title_gray_house_en_v1.png", "LT_ch_title_0_en.png"),
         };
 
-        /// <summary>Copies every LT_*.png Codex has delivered into the project (new or changed ones only).</summary>
+        /// <summary>The journey map's paper (ART-080) and one round picture per chapter stop (ART-081 ~ 088).</summary>
+        static readonly (string Source, string Target)[] k_MapArt =
+        {
+            ("SourceArt/concept/ART-080_ui_journey_paper_v1.png", "UI_MapPaper.png"),
+            ("SourceArt/concept/ART-081_node_first_day_v1.png", "UI_MapStop_1.png"),
+            ("SourceArt/concept/ART-082_node_scarecrow_v1.png", "UI_MapStop_2.png"),
+            ("SourceArt/concept/ART-083_node_tin_woodman_v1.png", "UI_MapStop_3.png"),
+            ("SourceArt/concept/ART-084_node_cowardly_lion_v1.png", "UI_MapStop_4.png"),
+            ("SourceArt/concept/ART-085_node_poppies_v1.png", "UI_MapStop_5.png"),
+            ("SourceArt/concept/ART-086_node_emerald_city_v1.png", "UI_MapStop_6.png"),
+            ("SourceArt/concept/ART-087_node_west_witch_v1.png", "UI_MapStop_7.png"),
+            ("SourceArt/concept/ART-088_node_home_v1.png", "UI_MapStop_8.png"),
+        };
+
+        /// <summary>Copies every LT_*.png Codex has delivered into the project (new or changed ones only), and the map art.</summary>
         static void SyncLettering()
         {
             if (!System.IO.Directory.Exists(k_LetteringSource))
@@ -202,13 +216,15 @@ namespace YBR.EditorTools
             ProjectSetup.EnsureFolder(LetteringFolder);
             var copies = new List<(string, string)>();
             foreach (var source in System.IO.Directory.GetFiles(k_LetteringSource, "LT_*.png"))
-                copies.Add((source, System.IO.Path.GetFileName(source)));
-            foreach (var extra in k_ExtraLettering)
-                if (System.IO.File.Exists(extra.Source))
-                    copies.Add(extra);
-            foreach (var (source, name) in copies)
+                copies.Add((source, $"{LetteringFolder}/{System.IO.Path.GetFileName(source)}"));
+            foreach (var (source, name) in k_ExtraLettering)
+                if (System.IO.File.Exists(source))
+                    copies.Add((source, $"{LetteringFolder}/{name}"));
+            foreach (var (source, name) in k_MapArt)
+                if (System.IO.File.Exists(source))
+                    copies.Add((source, $"{ArtFolder}/{name}"));
+            foreach (var (source, target) in copies)
             {
-                string target = $"{LetteringFolder}/{name}";
                 bool fresh = !System.IO.File.Exists(target) || System.IO.File.GetLastWriteTimeUtc(source) > System.IO.File.GetLastWriteTimeUtc(target);
                 if (!fresh)
                     continue;
