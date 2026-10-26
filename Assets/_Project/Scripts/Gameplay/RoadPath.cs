@@ -7,6 +7,7 @@ namespace YBR.Gameplay
     /// A winding road over Oz's hills. Its course is a polyline (x, z); one straight brick module (made in
     /// Blender, 4 m long) is laid end to end along it, every vertex bent round the curve and set onto the
     /// ground mesh (OzLand.GroundHeight). The bent mesh is made when the road loads, so only the small module ships.
+    /// It is cut into chunks of a few modules, each its own renderer, so the stretches off screen aren't drawn.
     /// Walked on, so no collider: the ground under it carries everyone.
     /// </summary>
     [ExecuteAlways]
@@ -19,8 +20,10 @@ namespace YBR.Gameplay
         [Tooltip("How far the brick tops stand above the ground.")]
         [SerializeField] float m_Lift = 0.05f;
         [SerializeField] float m_HalfWidth = 1.2f;
+        [Tooltip("Modules per chunk (each chunk is culled on its own).")]
+        [SerializeField] int m_ModulesPerChunk = 4;
 
-        Mesh m_Mesh;
+        readonly System.Collections.Generic.List<GameObject> m_Chunks = new();
         float[] m_Run;
 
         public Vector2[] Points => m_Points;
@@ -69,14 +72,34 @@ namespace YBR.Gameplay
 
         void OnDisable()
         {
-            if (m_Mesh != null)
+            foreach (var chunk in m_Chunks)
             {
+                if (chunk == null)
+                    continue;
+                var mesh = chunk.GetComponent<MeshFilter>().sharedMesh;
                 if (Application.isPlaying)
-                    Destroy(m_Mesh);
+                {
+                    Destroy(mesh);
+                    Destroy(chunk);
+                }
                 else
-                    DestroyImmediate(m_Mesh);
+                {
+                    DestroyImmediate(mesh);
+                    DestroyImmediate(chunk);
+                }
             }
-            m_Mesh = null;
+            m_Chunks.Clear();
+        }
+
+        /// <summary>The road's chunk meshes (for checks).</summary>
+        public System.Collections.Generic.IEnumerable<Mesh> Meshes
+        {
+            get
+            {
+                foreach (var chunk in m_Chunks)
+                    if (chunk != null)
+                        yield return chunk.GetComponent<MeshFilter>().sharedMesh;
+            }
         }
 
         Vector3 Sample(float along, out Vector3 forward)
@@ -122,45 +145,64 @@ namespace YBR.Gameplay
             float acrossMid = bounds.center[acrossAxis];
 
             int modules = Mathf.CeilToInt(Length / moduleLength);
-            var vertices = new Vector3[source.Length * modules];
             var uv = m_Module.uv;
-            var uvs = uv.Length == source.Length ? new Vector2[vertices.Length] : null;
+            bool hasUv = uv.Length == source.Length;
+            var subTriangles = new int[m_Module.subMeshCount][];
+            for (int sub = 0; sub < subTriangles.Length; sub++)
+                subTriangles[sub] = m_Module.GetTriangles(sub);
             var origin = transform.position;
-            for (int m = 0; m < modules; m++)
-            {
-                for (int v = 0; v < source.Length; v++)
-                {
-                    var s = source[v];
-                    float along = m * moduleLength + (s[alongAxis] - alongMin);
-                    var middle = Sample(along, out var forward);
-                    var right = Vector3.Cross(Vector3.up, forward);
-                    var world = middle + right * ((s[acrossAxis] - acrossMid) * acrossSign);
-                    world.y = OzLand.GroundHeight(world.x, world.z) + s[upAxis] * upSign + m_Lift;
-                    vertices[m * source.Length + v] = world - origin;
-                    if (uvs != null)
-                        uvs[m * source.Length + v] = uv[v];
-                }
-            }
+            var materials = GetComponent<MeshRenderer>().sharedMaterials;
+            GetComponent<MeshFilter>().sharedMesh = null;      // the chunks draw the road
 
-            m_Mesh = new Mesh { name = name, indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
-            m_Mesh.vertices = vertices;
-            if (uvs != null)
-                m_Mesh.uv = uvs;
-            m_Mesh.subMeshCount = m_Module.subMeshCount;
-            for (int sub = 0; sub < m_Module.subMeshCount; sub++)
+            int perChunk = Mathf.Max(1, m_ModulesPerChunk);
+            for (int first = 0; first < modules; first += perChunk)
             {
-                var triangles = m_Module.GetTriangles(sub);
-                var all = new int[triangles.Length * modules];
-                for (int m = 0; m < modules; m++)
-                    for (int k = 0; k < triangles.Length; k++)
-                        all[m * triangles.Length + k] = triangles[k] + m * source.Length;
-                m_Mesh.SetTriangles(all, sub, false);
+                int count = Mathf.Min(perChunk, modules - first);
+                var vertices = new Vector3[source.Length * count];
+                var uvs = hasUv ? new Vector2[vertices.Length] : null;
+                for (int m = 0; m < count; m++)
+                {
+                    for (int v = 0; v < source.Length; v++)
+                    {
+                        var s = source[v];
+                        float along = (first + m) * moduleLength + (s[alongAxis] - alongMin);
+                        var middle = Sample(along, out var forward);
+                        var right = Vector3.Cross(Vector3.up, forward);
+                        var world = middle + right * ((s[acrossAxis] - acrossMid) * acrossSign);
+                        world.y = OzLand.GroundHeight(world.x, world.z) + s[upAxis] * upSign + m_Lift;
+                        vertices[m * source.Length + v] = world - origin;
+                        if (uvs != null)
+                            uvs[m * source.Length + v] = uv[v];
+                    }
+                }
+
+                var mesh = new Mesh { name = $"{name}_{first / perChunk}", hideFlags = HideFlags.DontSave };
+                if (vertices.Length > 65535)
+                    mesh.indexFormat = IndexFormat.UInt32;
+                mesh.vertices = vertices;
+                if (uvs != null)
+                    mesh.uv = uvs;
+                mesh.subMeshCount = subTriangles.Length;
+                for (int sub = 0; sub < subTriangles.Length; sub++)
+                {
+                    var triangles = subTriangles[sub];
+                    var all = new int[triangles.Length * count];
+                    for (int m = 0; m < count; m++)
+                        for (int k = 0; k < triangles.Length; k++)
+                            all[m * triangles.Length + k] = triangles[k] + m * source.Length;
+                    mesh.SetTriangles(all, sub, false);
+                }
+                mesh.RecalculateNormals();
+                if (uvs != null)
+                    mesh.RecalculateTangents();       // for the grain's normal map
+                mesh.RecalculateBounds();
+
+                var chunk = new GameObject(mesh.name, typeof(MeshFilter), typeof(MeshRenderer)) { hideFlags = HideFlags.DontSave, layer = gameObject.layer };
+                chunk.transform.SetParent(transform, false);
+                chunk.GetComponent<MeshFilter>().sharedMesh = mesh;
+                chunk.GetComponent<MeshRenderer>().sharedMaterials = materials;
+                m_Chunks.Add(chunk);
             }
-            m_Mesh.RecalculateNormals();
-            if (uvs != null)
-                m_Mesh.RecalculateTangents();       // for the grain's normal map
-            m_Mesh.RecalculateBounds();
-            GetComponent<MeshFilter>().sharedMesh = m_Mesh;
         }
     }
 }

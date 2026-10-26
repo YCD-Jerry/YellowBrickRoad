@@ -2,8 +2,9 @@
 that tiles end to end. Each brick is its own bevelled block in a running bond, laid crosswise,
 with a little random height, twist and shade, set in mortar and edged with lengthwise kerb bricks.
 Crisp, narrow bevels and joints sunk well below the brick tops, so the road reads as hard fired brick.
-The mortar bed is laid in small tiles: Unity bends every vertex onto the hills, and one big slab
-would stay straight across a dip and poke up through the bricks. Every face gets a box-projected UV
+The mortar bed is one finely divided sheet: Unity bends every vertex onto the hills, and one big slab
+would stay straight across a dip and poke up through the bricks. Only faces that can be seen are
+kept (no brick bottoms, bevels on the top edges only), to keep the web build light. Every face gets a box-projected UV
 (1 unit = 1 m) for the grain texture Unity lays over the colours.
 
 Coordinates: Blender X across the road, Y along it (the module runs 0..LENGTH), Z up; the brick tops
@@ -51,7 +52,8 @@ def material(name, colour, roughness=0.75):
 
 
 def add_block(bm, centre, size, slot, twist=0.0, bevel=BEVEL):
-    """A bevelled box; its faces get material `slot`."""
+    """A brick: a box with its top edges bevelled and no bottom (always buried in the mortar), so it
+    costs well under half the vertices of a fully bevelled closed box. Faces get material `slot`."""
     geom = bmesh.ops.create_cube(bm, size=1.0)
     verts = geom["verts"]
     bmesh.ops.scale(bm, vec=Vector(size), verts=verts)
@@ -59,11 +61,27 @@ def add_block(bm, centre, size, slot, twist=0.0, bevel=BEVEL):
         bmesh.ops.rotate(bm, cent=Vector(), matrix=Matrix.Rotation(twist, 3, "Z"), verts=verts)
     bmesh.ops.translate(bm, vec=Vector(centre), verts=verts)
     faces = list({f for v in verts for f in v.link_faces})
+    bm.normal_update()
+    bottom = min(faces, key=lambda f: f.normal.z)
+    top = max(faces, key=lambda f: f.normal.z)
+    top_edges = list(top.edges)
+    bmesh.ops.delete(bm, geom=[bottom], context="FACES_ONLY")
+    faces = list({f for v in verts if v.is_valid for f in v.link_faces})
     for f in faces:
         f.material_index = slot
     if bevel:
-        edges = list({e for f in faces for e in f.edges})
-        bmesh.ops.bevel(bm, geom=edges, offset=bevel, segments=1, affect="EDGES", profile=0.5)
+        result = bmesh.ops.bevel(bm, geom=top_edges, offset=bevel, segments=1, affect="EDGES", profile=0.5)
+        for f in result["faces"]:
+            f.material_index = slot
+
+
+def add_bed(bm, slot, nx, ny, z):
+    """The mortar bed: only its top, as a grid (nx by ny squares), so Unity can bend it with the ground."""
+    rows = [[bm.verts.new((-WIDTH / 2 + i * WIDTH / nx, j * LENGTH / ny, z)) for i in range(nx + 1)] for j in range(ny + 1)]
+    for j in range(ny):
+        for i in range(nx):
+            f = bm.faces.new((rows[j][i], rows[j][i + 1], rows[j + 1][i + 1], rows[j + 1][i]))
+            f.material_index = slot
 
 
 def box_uv(bm):
@@ -88,13 +106,8 @@ def build_road(kind, origin=(0.0, 0.0, 0.0), seed=1):
     mortar_slot, kerb_slot = 3, 4
 
     bm = bmesh.new()
-    # Mortar bed under everything, in small tiles so it bends with the ground.
-    nx = round(WIDTH / BED_TILE[0])
-    ny = round(LENGTH / BED_TILE[1])
-    for i in range(nx):
-        for j in range(ny):
-            add_block(bm, (-WIDTH / 2 + (i + 0.5) * WIDTH / nx, (j + 0.5) * LENGTH / ny, -JOINT_DEPTH - BRICK_HEIGHT / 2),
-                      (WIDTH / nx, LENGTH / ny, BRICK_HEIGHT), mortar_slot, bevel=0.0)
+    # Mortar bed under everything: one finely divided sheet, so it bends with the ground.
+    add_bed(bm, mortar_slot, round(WIDTH / BED_TILE[0]), round(LENGTH / BED_TILE[1]), -JOINT_DEPTH)
 
     inner = WIDTH / 2 - KERB_WIDTH - JOINT
     pitch_y = LENGTH / ROWS
