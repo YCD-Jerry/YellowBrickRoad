@@ -92,6 +92,7 @@ namespace YBR.EditorTools
             BuildMunchkinHouse(meadow, new Vector3(-24f, 0f, 22f));
             var lookAround = new List<Interactable>();
             BuildMeadowPlants(meadow, out var flowerSpot, out var birdSpot);
+            BuildMeadowGrass(meadow, flowerSpot);
 
             // ---- The house, landed ----
             var house = BuildHouse(meadow, Vector3.zero, flying: false);
@@ -632,6 +633,52 @@ namespace YBR.EditorTools
         }
 
         /// <summary>
+        /// The meadow's dense grass and wildflowers (GrassField + the OzGrass shader, after the Little Prince
+        /// game's grass): the atlas is drawn by SourceArt/tools/grass_atlas.py. Kept off the roads, the
+        /// footpath, the plaza, the brook and the houses; thickest round the house, with a flower bank where
+        /// Dorothy looks at the flowers.
+        /// </summary>
+        static void BuildMeadowGrass(Transform parent, Vector3 flowerSpot)
+        {
+            const string atlasPath = k_RoadModels + "/T_OzGrassAtlas.png";
+            if (AssetImporter.GetAtPath(atlasPath) is not TextureImporter importer)
+            {
+                Debug.LogWarning($"[YBR] Missing {atlasPath}: run SourceArt/tools/grass_atlas.py.");
+                return;
+            }
+            if (!importer.alphaIsTransparency || !importer.mipMapsPreserveCoverage || importer.wrapMode != TextureWrapMode.Clamp)
+            {
+                importer.alphaIsTransparency = true;
+                importer.mipmapEnabled = true;
+                importer.mipMapsPreserveCoverage = true;      // far tufts keep their body instead of thinning to nothing
+                importer.alphaTestReferenceValue = 0.45f;
+                importer.wrapMode = TextureWrapMode.Clamp;
+                importer.maxTextureSize = 1024;
+                importer.SaveAndReimport();
+            }
+            const string materialPath = k_MaterialDir + "/OzGrass.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
+            if (material == null)
+            {
+                material = new Material(Shader.Find("YBR/OzGrass"));
+                AssetDatabase.CreateAsset(material, materialPath);
+            }
+            material.shader = Shader.Find("YBR/OzGrass");
+            material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(atlasPath));
+            material.enableInstancing = true;
+            EditorUtility.SetDirty(material);
+
+            var field = new GameObject("Grass").AddComponent<GrassField>();
+            field.transform.SetParent(parent);
+            GrassField.Lane Lane(Vector2[] points, float halfWidth) => new() { Points = points, HalfWidth = halfWidth };
+            field.Configure(material,
+                new[] { Lane(s_Footpath, 0.7f), Lane(s_Yellow, 1.3f), Lane(s_Red, 1.3f), Lane(s_Green, 1.3f), Lane(OzLand.Brook, 1.0f) },
+                new[] { new Vector3(k_RoadStart.x, k_RoadStart.z, k_PlazaRadius - 0.1f), new Vector3(-24f, 22f, 2.6f), new Vector3(4.3f, -3.6f, 1.0f) },
+                new[] { new Rect(-4.6f, -4.2f, 9.2f, 8.4f) },
+                new[] { new Vector3(flowerSpot.x, flowerSpot.z, 4.5f), new Vector3(12f, 6f, 4f), new Vector3(-14f, -20f, 5f) });
+        }
+
+        /// <summary>
         /// The grain laid over every road's colours: a pale speckled albedo and its normal map, both
         /// tiling, made here once (deterministic noise) and kept beside the road modules.
         /// </summary>
@@ -832,7 +879,8 @@ namespace YBR.EditorTools
             // Green grass, denser than Kansas, thinning with distance.
             var grass = new GameObject("Grass").transform;
             grass.SetParent(root);
-            for (int i = 0; i < 700; i++)
+            // A few big tufts among the shader grass (BuildMeadowGrass), for some bolder shapes.
+            for (int i = 0; i < 160; i++)
             {
                 var p = OnMeadow(46f);
                 if (p.magnitude > 24f && R() > 0.55f)
