@@ -148,6 +148,70 @@ def build_road(kind, origin=(0.0, 0.0, 0.0), seed=1):
     return obj
 
 
+PLAZA_RADIUS = 2.6
+
+
+def build_plaza(kind="Yellow", seed=7):
+    """The round brick plaza where the three roads part: bricks laid in rings round a centre stone,
+    edged with a ring of kerb bricks, on a mortar disc. Flat (it sits in the farm's flat yard), so
+    Unity places it as it is. Same materials as the road of `kind`."""
+    shades, mortar, kerb = PALETTES[kind]
+    rng = random.Random(seed)
+    mats = [material(f"M_Road{kind}_Brick{i}", c) for i, c in enumerate(shades)]
+    mats.append(material(f"M_Road{kind}_Mortar", mortar, 0.95))
+    mats.append(material(f"M_Road{kind}_Kerb", kerb))
+    mortar_slot, kerb_slot = 3, 4
+
+    bm = bmesh.new()
+    # Mortar disc: rings of vertices, so it stays a disc however it is lit.
+    segments = 48
+    centre = bm.verts.new((0.0, 0.0, -JOINT_DEPTH))
+    rings = []
+    for k in range(1, 12):
+        r = PLAZA_RADIUS * k / 11
+        rings.append([bm.verts.new((r * math.cos(2 * math.pi * i / segments), r * math.sin(2 * math.pi * i / segments), -JOINT_DEPTH)) for i in range(segments)])
+    for i in range(segments):
+        bm.faces.new((centre, rings[0][i], rings[0][(i + 1) % segments])).material_index = mortar_slot
+    for a, b in zip(rings, rings[1:]):
+        for i in range(segments):
+            bm.faces.new((a[i], b[i], b[(i + 1) % segments], a[(i + 1) % segments])).material_index = mortar_slot
+
+    # A square centre stone, then rings of bricks laid end to end round the circle.
+    add_block(bm, (0.0, 0.0, -BRICK_HEIGHT / 2 + 0.004), (0.34, 0.34, BRICK_HEIGHT), 2, twist=math.radians(45))
+    ring_width = 0.15
+    r = 0.36
+    kerb_r = PLAZA_RADIUS - KERB_WIDTH / 2 - 0.01
+    while r + ring_width / 2 < kerb_r - KERB_WIDTH / 2 - JOINT:
+        circumference = 2 * math.pi * r
+        count = max(6, round(circumference / (BRICK_LONG + JOINT)))
+        length = circumference / count - JOINT
+        offset = rng.uniform(0, 2 * math.pi)
+        for i in range(count):
+            a = offset + 2 * math.pi * (i + 0.5) / count
+            shade = rng.choices((0, 1, 2), weights=(5, 3, 2))[0]
+            add_block(bm, (r * math.cos(a), r * math.sin(a), -BRICK_HEIGHT / 2 + rng.uniform(-0.006, 0.006)),
+                      (ring_width, length, BRICK_HEIGHT), shade, twist=a + math.radians(rng.uniform(-0.8, 0.8)))
+        r += ring_width + JOINT
+    # The kerb ring, a hair higher, like the roads' edges.
+    count = round(2 * math.pi * kerb_r / (LENGTH / 8))
+    for i in range(count):
+        a = 2 * math.pi * (i + 0.5) / count
+        add_block(bm, (kerb_r * math.cos(a), kerb_r * math.sin(a), -BRICK_HEIGHT / 2 + 0.012),
+                  (KERB_WIDTH, 2 * math.pi * kerb_r / count - JOINT, BRICK_HEIGHT + 0.024), kerb_slot, twist=a)
+
+    box_uv(bm)
+    mesh = bpy.data.meshes.new(f"SM_Plaza{kind}")
+    bm.to_mesh(mesh)
+    bm.free()
+    for m in mats:
+        mesh.materials.append(m)
+    obj = bpy.data.objects.new(f"SM_Plaza{kind}", mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    for poly in mesh.polygons:
+        poly.use_smooth = False
+    return obj
+
+
 def build_all(preview_repeats=3):
     """The three modules side by side, each repeated end to end so the tiling shows."""
     objs = []
@@ -180,5 +244,6 @@ if __name__ == "__main__" and "--" in sys.argv:
     root = args[args.index("--root") + 1]
     bpy.ops.wm.read_factory_settings(use_empty=True)
     roads = [build_road(k, (0, 0, 0), seed=11 + i) for i, k in enumerate(("Yellow", "Red", "Green"))]
+    roads.append(build_plaza("Yellow"))
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(root, "SourceArt", "blender", "roads", "SM_Ch1_Roads.blend"))
     export(roads, root)

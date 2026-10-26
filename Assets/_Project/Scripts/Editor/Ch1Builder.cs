@@ -50,6 +50,12 @@ namespace YBR.EditorTools
         static Vector2[] s_Footpath, s_Yellow, s_Red, s_Green;
         static Vector2[] Curve(Vector2[] bends) => OzLand.CatmullRom(bends, 0.5f).ToArray();
 
+        /// <summary>Radius of the brick plaza at the fork; paths and roads start or end just inside its rim.</summary>
+        const float k_PlazaRadius = 2.6f;
+
+        static Vector2[] OutsidePlaza(Vector2[] line, Vector2 fork) =>
+            line.Where(p => Vector2.Distance(p, fork) > k_PlazaRadius - 0.35f).ToArray();
+
         /// <summary>A point on the ground, `lift` above it.</summary>
         static Vector3 OnGround(float x, float z, float lift = 0f) => new(x, OzLand.GroundHeight(x, z) + lift, z);
 
@@ -59,10 +65,12 @@ namespace YBR.EditorTools
             s_Materials.Clear();
             ProjectSetup.EnsureFolder(k_MaterialDir);
             OzMaterials();
-            s_Footpath = Curve(k_FootpathBends);
-            s_Yellow = Curve(k_YellowBends);
-            s_Red = Curve(k_RedBends);
-            s_Green = Curve(k_GreenBends);
+            // Everything that meets at the fork stops under the plaza's rim.
+            var fork = new Vector2(k_RoadStart.x, k_RoadStart.z);
+            s_Footpath = OutsidePlaza(Curve(k_FootpathBends), fork);
+            s_Yellow = OutsidePlaza(Curve(k_YellowBends), fork);
+            s_Red = OutsidePlaza(Curve(k_RedBends), fork);
+            s_Green = OutsidePlaza(Curve(k_GreenBends), fork);
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             SetupLighting(out var sun);
@@ -285,10 +293,10 @@ namespace YBR.EditorTools
             sky.SetFloat("_SunDisk", 2f);                  // high quality disc
             sky.SetFloat("_SunSize", 0.045f);
             sky.SetFloat("_SunSizeConvergence", 6f);
-            sky.SetFloat("_AtmosphereThickness", 1.25f);   // a little thicker: warmer near the sun and the horizon
-            sky.SetColor("_SkyTint", new Color(0.55f, 0.62f, 0.78f));
+            sky.SetFloat("_AtmosphereThickness", 1.05f);
+            sky.SetColor("_SkyTint", new Color(0.74f, 0.7f, 0.78f));   // a touch of rose keeps the horizon cream, not lime
             sky.SetColor("_GroundColor", new Color(0.42f, 0.45f, 0.32f));
-            sky.SetFloat("_Exposure", 1.15f);
+            sky.SetFloat("_Exposure", 1.3f);                // pale, as in the reference, not a deep blue
             EditorUtility.SetDirty(sky);
             RenderSettings.skybox = sky;
 
@@ -299,7 +307,7 @@ namespace YBR.EditorTools
 
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Exponential;
-            RenderSettings.fogColor = new Color(0.93f, 0.8f, 0.62f);
+            RenderSettings.fogColor = new Color(0.95f, 0.9f, 0.82f);
             RenderSettings.fogDensity = 0.011f;
         }
 
@@ -319,7 +327,7 @@ namespace YBR.EditorTools
             }
             if (profile.TryGet<UnityEngine.Rendering.Universal.ColorAdjustments>(out var adjustments))
             {
-                adjustments.postExposure.Override(0.35f);
+                adjustments.postExposure.Override(0.15f);
                 adjustments.contrast.Override(14f);
                 adjustments.colorFilter.Override(new Color(1f, 0.97f, 0.92f));
             }
@@ -328,7 +336,7 @@ namespace YBR.EditorTools
             bloom.threshold.Override(0.95f);
             bloom.intensity.Override(0.7f);
             bloom.scatter.Override(0.72f);
-            bloom.tint.Override(new Color(1f, 0.88f, 0.7f));
+            bloom.tint.Override(new Color(1f, 0.93f, 0.82f));
             var split = Add<UnityEngine.Rendering.Universal.SplitToning>("SplitToning");
             split.shadows.Override(new Color(0.42f, 0.5f, 0.62f));
             split.highlights.Override(new Color(0.72f, 0.6f, 0.45f));
@@ -367,8 +375,9 @@ namespace YBR.EditorTools
             Mat("GrassPath", new Color(0.56f, 0.7f, 0.38f));
             Mat("MunchkinWall", new Color(0.42f, 0.58f, 0.9f));
             Mat("MunchkinDome", new Color(0.26f, 0.4f, 0.78f));
-            var water = Mat("Water", new Color(0.36f, 0.62f, 0.86f));
-            water.SetFloat("_Smoothness", 0.9f);
+            // Deep clear water that takes the sky's colour on its glossy surface.
+            var water = Mat("Water", new Color(0.16f, 0.34f, 0.4f));
+            water.SetFloat("_Smoothness", 0.96f);
         }
 
         /// <summary>An invisible spot to press F on, with an optional object to light up.</summary>
@@ -530,7 +539,8 @@ namespace YBR.EditorTools
         // Brick colours of the Blender road modules (linear, as set there): three brick shades, mortar, kerb.
         static readonly Dictionary<string, Color[]> k_RoadPalettes = new()
         {
-            ["Yellow"] = new[] { new Color(0.93f, 0.75f, 0.28f), new Color(0.87f, 0.67f, 0.22f), new Color(0.97f, 0.83f, 0.40f), new Color(0.44f, 0.39f, 0.30f), new Color(0.80f, 0.62f, 0.24f) },
+            // Yellow a deep gold: the warm light and the filmic grade wash paler bricks out to beige.
+            ["Yellow"] = new[] { new Color(0.95f, 0.66f, 0.14f), new Color(0.88f, 0.58f, 0.12f), new Color(0.98f, 0.76f, 0.26f), new Color(0.44f, 0.38f, 0.28f), new Color(0.82f, 0.55f, 0.14f) },
             ["Red"] = new[] { new Color(0.62f, 0.25f, 0.18f), new Color(0.54f, 0.20f, 0.15f), new Color(0.70f, 0.33f, 0.23f), new Color(0.42f, 0.36f, 0.32f), new Color(0.50f, 0.22f, 0.17f) },
             ["Green"] = new[] { new Color(0.36f, 0.58f, 0.36f), new Color(0.29f, 0.50f, 0.31f), new Color(0.46f, 0.67f, 0.43f), new Color(0.34f, 0.39f, 0.32f), new Color(0.27f, 0.45f, 0.29f) },
         };
@@ -539,6 +549,51 @@ namespace YBR.EditorTools
         static RoadPath BrickRoad(string kind, Transform parent, Vector2[] line, float lift)
         {
             string path = $"{k_RoadModels}/SM_Road{kind}.fbx";
+            var module = RoadModule(path);
+            if (module == null)
+                return null;
+            var source = AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentInChildren<MeshRenderer>().sharedMaterials;
+            var materials = RoadMaterials(kind, source);
+
+            var road = new GameObject($"{kind}BrickRoad", typeof(MeshFilter), typeof(MeshRenderer));
+            road.transform.SetParent(parent);
+            road.GetComponent<MeshRenderer>().sharedMaterials = materials;
+            var roadPath = road.AddComponent<RoadPath>();
+            roadPath.Configure(line, module, 1.2f, lift);
+            return roadPath;
+        }
+
+        /// <summary>Our own URP materials in a Blender road module's colours, matched to its slots by name (Brick0-2, Mortar, Kerb).</summary>
+        static Material[] RoadMaterials(string kind, Material[] source)
+        {
+            var palette = k_RoadPalettes[kind];
+            RoadGrain(out var grain, out var grainNormal);
+            var slots = new[] { "Brick0", "Brick1", "Brick2", "Mortar", "Kerb" };
+            var materials = new Material[source.Length];
+            for (int i = 0; i < source.Length; i++)
+            {
+                int slot = System.Array.FindIndex(slots, s => source[i] != null && source[i].name.EndsWith(s));
+                if (slot < 0)
+                    slot = Mathf.Min(i, slots.Length - 1);
+                bool mortar = slots[slot] == "Mortar";
+                var material = materials[i] = Mat($"Road{kind}_{slots[slot]}", palette[slot].gamma);
+                // Fired brick: a hard, faint sheen and a fine gritty grain; the mortar dull and coarse.
+                material.SetFloat("_Smoothness", mortar ? 0.05f : 0.34f);
+                material.SetTexture("_BaseMap", grain);
+                material.SetTexture("_BumpMap", grainNormal);
+                material.SetFloat("_BumpScale", mortar ? 1.2f : 0.7f);
+                material.EnableKeyword("_NORMALMAP");
+                // The module's UVs are in metres; one grain tile is 40 cm.
+                material.SetTextureScale("_BaseMap", Vector2.one * 2.5f);
+                material.SetTextureScale("_BumpMap", Vector2.one * 2.5f);
+                EditorUtility.SetDirty(material);
+            }
+            return materials;
+        }
+
+        /// <summary>A Blender module made readable and plain (no animation, cameras or lights); null if not built yet.</summary>
+        static Mesh RoadModule(string path)
+        {
             var importer = (ModelImporter)AssetImporter.GetAtPath(path);
             if (importer == null)
             {
@@ -555,38 +610,25 @@ namespace YBR.EditorTools
                 importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
                 importer.SaveAndReimport();
             }
-            var module = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Mesh>().First();
-            var source = AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentInChildren<MeshRenderer>().sharedMaterials;
-            // Our own URP materials in the module's colours, matched to its slots by name (Brick0-2, Mortar, Kerb).
-            var palette = k_RoadPalettes[kind];
-            RoadGrain(out var grain, out var grainNormal);
-            var slots = new[] { "Brick0", "Brick1", "Brick2", "Mortar", "Kerb" };
-            var materials = new Material[source.Length];
-            for (int i = 0; i < source.Length; i++)
-            {
-                int slot = System.Array.FindIndex(slots, s => source[i] != null && source[i].name.EndsWith(s));
-                if (slot < 0)
-                    slot = Mathf.Min(i, slots.Length - 1);
-                bool mortar = slots[slot] == "Mortar";
-                var material = materials[i] = Mat($"Road{kind}_{slots[slot]}", palette[slot].gamma);
-                // Fired brick: a hard, faint sheen and a fine gritty grain; the mortar dull and coarse.
-                material.SetFloat("_Smoothness", mortar ? 0.05f : 0.42f);
-                material.SetTexture("_BaseMap", grain);
-                material.SetTexture("_BumpMap", grainNormal);
-                material.SetFloat("_BumpScale", mortar ? 1.2f : 0.7f);
-                material.EnableKeyword("_NORMALMAP");
-                // The module's UVs are in metres; one grain tile is 40 cm.
-                material.SetTextureScale("_BaseMap", Vector2.one * 2.5f);
-                material.SetTextureScale("_BumpMap", Vector2.one * 2.5f);
-                EditorUtility.SetDirty(material);
-            }
+            return AssetDatabase.LoadAllAssetsAtPath(path).OfType<Mesh>().First();
+        }
 
-            var road = new GameObject($"{kind}BrickRoad", typeof(MeshFilter), typeof(MeshRenderer));
-            road.transform.SetParent(parent);
-            road.GetComponent<MeshRenderer>().sharedMaterials = materials;
-            var roadPath = road.AddComponent<RoadPath>();
-            roadPath.Configure(line, module, 1.2f, lift);
-            return roadPath;
+        /// <summary>
+        /// The round yellow-brick plaza where the roads part (Blender, flat: the fork is in the farm's flat
+        /// yard). It sits a little above the roads, whose ends stop under its rim. Walked on: no collider.
+        /// </summary>
+        static void BrickPlaza(Transform parent, Vector3 centre, float lift)
+        {
+            string path = $"{k_RoadModels}/SM_PlazaYellow.fbx";
+            var module = RoadModule(path);
+            if (module == null)
+                return;
+            var plaza = new GameObject("YellowBrickPlaza", typeof(MeshFilter), typeof(MeshRenderer));
+            plaza.transform.SetParent(parent);
+            plaza.transform.position = OnGround(centre.x, centre.z, lift);
+            plaza.GetComponent<MeshFilter>().sharedMesh = module;
+            plaza.GetComponent<MeshRenderer>().sharedMaterials =
+                RoadMaterials("Yellow", AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentInChildren<MeshRenderer>().sharedMaterials);
         }
 
         /// <summary>
@@ -680,12 +722,25 @@ namespace YBR.EditorTools
             var paths = new GameObject("Paths").transform;
             paths.SetParent(parent);
             // From the doorstep down to where the roads fork, then three ways, all winding over the hills.
-            Ribbon("Footpath", paths, s_Footpath, 1.2f, "GrassPath", (_, p) => OzLand.GroundHeight(p.x, p.y) + 0.02f);
+            // A trodden earth path, with the roads' grain (one tile every 40 cm across its 1.2 m).
+            RoadGrain(out var grain, out var grainNormal);
+            var dirt = Mat("Dirt", new Color(0.62f, 0.5f, 0.36f));
+            dirt.SetColor("_BaseColor", new Color(0.62f, 0.5f, 0.36f));
+            dirt.SetTexture("_BaseMap", grain);
+            dirt.SetTexture("_BumpMap", grainNormal);
+            dirt.SetFloat("_BumpScale", 1.4f);
+            dirt.EnableKeyword("_NORMALMAP");
+            dirt.SetTextureScale("_BaseMap", Vector2.one * 3f);
+            dirt.SetTextureScale("_BumpMap", Vector2.one * 3f);
+            dirt.SetFloat("_Smoothness", 0.08f);
+            EditorUtility.SetDirty(dirt);
+            Ribbon("Footpath", paths, s_Footpath, 1.2f, "Dirt", (_, p) => OzLand.GroundHeight(p.x, p.y) + 0.025f);
             // Brick tops this high above the ground; the mortar between them lies 3 cm lower and must stay
             // above it. A little different each, where the three overlap at the fork.
             BrickRoad("Green", paths, s_Green, 0.045f);
             BrickRoad("Red", paths, s_Red, 0.05f);
             yellow = BrickRoad("Yellow", paths, s_Yellow, 0.055f);
+            BrickPlaza(paths, k_RoadStart, 0.07f);
             roadStart = Marker("RoadStart", paths, OnGround(k_RoadStart.x, k_RoadStart.z));
         }
 
@@ -745,6 +800,7 @@ namespace YBR.EditorTools
                 || Off(p, s_Red) < 2.2f
                 || Off(p, s_Green) < 2.2f
                 || Off(p, OzLand.Brook) < 1.9f
+                || Vector2.Distance(new Vector2(p.x, p.z), new Vector2(k_RoadStart.x, k_RoadStart.z)) < k_PlazaRadius + 0.8f
                 || Vector3.Distance(p, new Vector3(-24f, 0f, 22f)) < 4f
                 // where the Witch and the Munchkins stand
                 || (p.x > -5f && p.x < 2f && p.z > -10f && p.z < -5f);
