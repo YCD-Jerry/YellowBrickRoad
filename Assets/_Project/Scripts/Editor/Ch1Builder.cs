@@ -158,7 +158,7 @@ namespace YBR.EditorTools
 
             // ---- The Witch of the North and three Munchkins (stand-ins), waiting in the trees ----
             var treeLine = Marker("TreeLine", meadow, new Vector3(-15f, 0.62f, -15f));
-            var witch = StoryFigure("WitchOfTheNorth", meadow, treeLine.position, 45f, new Color(0.96f, 0.96f, 0.98f), 0.62f, new Color(0.97f, 0.97f, 1f), out var witchHat);
+            var witch = StoryFigure("WitchOfTheNorth", meadow, treeLine.position, 45f, new Color(0.96f, 0.96f, 0.98f), 0.62f, new Color(0.97f, 0.97f, 1f), "Witch/SK_WitchNorth", 1f, out var witchHat);
             Mat("Slate", new Color(0.12f, 0.13f, 0.14f));
             // The slate she holds up: sized in world metres, undoing the figure's own scale.
             var slate = Box("Slate", witch, witch.position + witch.forward * 0.4f + Vector3.up * 0.15f, Vector3.one, "Slate", collider: false);
@@ -168,7 +168,7 @@ namespace YBR.EditorTools
             var munchkinBlues = new[] { new Color(0.28f, 0.42f, 0.82f), new Color(0.36f, 0.52f, 0.9f), new Color(0.22f, 0.34f, 0.7f) };
             var munchkins = new Transform[3];
             for (int i = 0; i < 3; i++)
-                munchkins[i] = StoryFigure("Munchkin" + (i + 1), meadow, treeLine.position + new Vector3(-1f + i, 0f, -1.2f), 45f, munchkinBlues[i], 0.62f, munchkinBlues[i] * 0.85f, out _);
+                munchkins[i] = StoryFigure("Munchkin" + (i + 1), meadow, treeLine.position + new Vector3(-1f + i, 0f, -1.2f), 45f, munchkinBlues[i], 0.62f, munchkinBlues[i] * 0.85f, "Munchkin/SK_Munchkin", 0.96f + 0.04f * i, out _);
 
             // ---- Dorothy beside her bed, Toto at her feet ----
             var player = BuildDorothy(new Vector3(2.1f, k_FloorTop, -1.95f), 270f, out var hand, out var glow, out var cameraTarget);
@@ -407,41 +407,126 @@ namespace YBR.EditorTools
             return root;
         }
 
-        /// <summary>A stand-in story figure: a capsule body and a tall pointed hat (its own transform, for the Witch's cap).</summary>
-        static Transform StoryFigure(string name, Transform parent, Vector3 position, float yaw, Color body, float halfHeight, Color hatColor, out Transform hat)
+        /// <summary>Chapter 1's characters (Tripo, made ready by SourceArt/blender/build/figure_build.py).</summary>
+        const string k_CharacterArt = "Assets/_Project/Art/Characters";
+
+        /// <summary>The Witch's brim centre on her model (figure_build.py prints it), where her cap pivots.</summary>
+        static readonly Vector3 k_WitchHatBrim = new(0f, 1.0055f, 0f);
+
+        /// <summary>
+        /// A story figure: an unscaled root half a figure's height above the ground (the director walks,
+        /// turns, bows and shrinks it), solid (a capsule collider, kinematic) and steered round by Toto's
+        /// agent (a NavMesh obstacle), on the ignored layer so the NavMesh isn't baked round where it
+        /// waits. Its body is the Tripo model when there is one (`model`, e.g. "Witch/SK_WitchNorth"),
+        /// else a capsule with a pointed hat. `hat` is what comes off when the Witch takes her cap off.
+        /// </summary>
+        static Transform StoryFigure(string name, Transform parent, Vector3 position, float yaw, Color body, float halfHeight, Color hatColor, string model, float modelScale, out Transform hat)
         {
-            // Solid (its capsule collider stays, kinematic as the director walks it), and Toto's agent
-            // steers round it; on the ignored layer, so the NavMesh isn't baked round where it waits.
-            var figure = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            figure.name = name;
-            figure.layer = k_IgnoreRaycastLayer;
+            var figure = new GameObject(name) { layer = k_IgnoreRaycastLayer };
+            figure.transform.SetParent(parent);
+            figure.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
+            var capsule = figure.AddComponent<CapsuleCollider>();
+            capsule.radius = 0.28f;
+            capsule.height = 2f * halfHeight;
             figure.AddComponent<Rigidbody>().isKinematic = true;
             var obstacle = figure.AddComponent<UnityEngine.AI.NavMeshObstacle>();
             obstacle.shape = UnityEngine.AI.NavMeshObstacleShape.Capsule;
-            obstacle.radius = 0.5f;
-            obstacle.height = 2f;
-            figure.transform.SetParent(parent);
-            figure.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
-            figure.transform.localScale = new Vector3(0.55f, halfHeight, 0.55f);
-            figure.GetComponent<Renderer>().sharedMaterial = Mat(name, body);
+            obstacle.radius = 0.3f;
+            obstacle.height = 2f * halfHeight;
+
+            var asset = model != null ? FigureModel($"{k_CharacterArt}/{model}.fbx") : null;
+            if (asset != null)
+            {
+                var visual = (GameObject)PrefabUtility.InstantiatePrefab(asset, figure.transform);
+                visual.name = "Visual";
+                visual.transform.SetLocalPositionAndRotation(new Vector3(0f, -halfHeight, 0f), Quaternion.identity);
+                visual.transform.localScale = Vector3.one * modelScale;
+                var skin = FigureMaterial(model);
+                foreach (var renderer in visual.GetComponentsInChildren<Renderer>())
+                    renderer.sharedMaterial = skin;
+                foreach (var child in visual.GetComponentsInChildren<Transform>())
+                    child.gameObject.layer = k_IgnoreRaycastLayer;
+                hat = null;
+                var hatAsset = model.StartsWith("Witch/") ? AssetDatabase.LoadAssetAtPath<GameObject>($"{k_CharacterArt}/Witch/SM_WitchHat.fbx") : null;
+                var head = visual.GetComponentsInChildren<Transform>().FirstOrDefault(t => t.name == "mixamorig:Head");
+                if (hatAsset != null && head != null)
+                {
+                    // The cap rides on her head bone from a pivot squared with her body, so the
+                    // director can tip it forward off her head (RotateLocal about x).
+                    hat = new GameObject("HatPivot").transform;
+                    hat.SetParent(head, false);
+                    hat.SetPositionAndRotation(visual.transform.TransformPoint(k_WitchHatBrim), figure.transform.rotation);
+                    // Mixamo bones carry the skeleton's x0.01 import scale; the cap keeps its own size.
+                    var boneScale = head.lossyScale;
+                    hat.localScale = new Vector3(1f / boneScale.x, 1f / boneScale.y, 1f / boneScale.z) * modelScale;
+                    var cap = (GameObject)PrefabUtility.InstantiatePrefab(hatAsset, hat);
+                    cap.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+                    foreach (var renderer in cap.GetComponentsInChildren<Renderer>())
+                        renderer.sharedMaterial = skin;
+                    foreach (var child in cap.GetComponentsInChildren<Transform>())
+                        child.gameObject.layer = k_IgnoreRaycastLayer;
+                }
+                return figure.transform;
+            }
+
+            var stand = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            stand.name = "Visual";
+            Object.DestroyImmediate(stand.GetComponent<Collider>());
+            stand.layer = k_IgnoreRaycastLayer;
+            stand.transform.SetParent(figure.transform, false);
+            stand.transform.localScale = new Vector3(0.55f, halfHeight, 0.55f);
+            stand.GetComponent<Renderer>().sharedMaterial = Mat(name, body);
             hat = new GameObject("Hat").transform;
             hat.SetParent(figure.transform, false);
-            hat.localPosition = new Vector3(0f, 1f, 0f);
+            hat.localPosition = new Vector3(0f, halfHeight, 0f);
             var hatMaterial = Mat(name + "Hat", hatColor);
             var brim = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             brim.name = "Brim";
             Object.DestroyImmediate(brim.GetComponent<Collider>());
             brim.transform.SetParent(hat, false);
-            brim.transform.localScale = new Vector3(1.5f, 0.03f, 1.5f);
+            brim.transform.localScale = new Vector3(0.82f, 0.02f, 0.82f);
             brim.GetComponent<Renderer>().sharedMaterial = hatMaterial;
             var crown = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             crown.name = "Crown";
             Object.DestroyImmediate(crown.GetComponent<Collider>());
             crown.transform.SetParent(hat, false);
-            crown.transform.localPosition = new Vector3(0f, 0.55f, 0f);
-            crown.transform.localScale = new Vector3(0.55f, 0.55f, 0.55f);
+            crown.transform.localPosition = new Vector3(0f, 0.34f, 0f);
+            crown.transform.localScale = new Vector3(0.3f, 0.34f, 0.3f);
             crown.GetComponent<Renderer>().sharedMaterial = hatMaterial;
             return figure.transform;
+        }
+
+        /// <summary>A Tripo figure's FBX, imported as a Humanoid (Mixamo skeleton) without its own materials; null if not built.</summary>
+        static GameObject FigureModel(string path)
+        {
+            if (AssetImporter.GetAtPath(path) is not ModelImporter importer)
+                return null;
+            if (importer.animationType != ModelImporterAnimationType.Human || importer.materialImportMode != ModelImporterMaterialImportMode.None)
+            {
+                importer.animationType = ModelImporterAnimationType.Human;
+                importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+                importer.importAnimation = false;
+                importer.importCameras = false;
+                importer.importLights = false;
+                importer.materialImportMode = ModelImporterMaterialImportMode.None;
+                importer.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        }
+
+        /// <summary>Our URP material on a figure's Tripo texture (Characters/folder/T_name_BaseColor).</summary>
+        static Material FigureMaterial(string model)
+        {
+            string folder = model.Substring(0, model.IndexOf('/'));
+            string name = model.Substring(model.IndexOf("SK_") + 3);
+            var texture = AssetDatabase.FindAssets($"T_{name}_BaseColor t:Texture2D", new[] { $"{k_CharacterArt}/{folder}" })
+                .Select(guid => AssetDatabase.LoadAssetAtPath<Texture2D>(AssetDatabase.GUIDToAssetPath(guid))).FirstOrDefault();
+            var material = Mat($"M_{name}", Color.white);
+            material.SetColor("_BaseColor", Color.white);
+            material.SetTexture("_BaseMap", texture);
+            material.SetFloat("_Smoothness", 0.2f);
+            EditorUtility.SetDirty(material);
+            return material;
         }
 
         /// <summary>

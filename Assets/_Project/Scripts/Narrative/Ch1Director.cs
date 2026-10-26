@@ -280,7 +280,8 @@ namespace YBR.Narrative
             StopCoroutine(weeping);
 
             // The cap on the tip of her nose, "One, two, three!", and it is a slate.
-            yield return RotateLocal(m_WitchHat, Quaternion.Euler(80f, 0f, 0f), 0.6f);
+            // Tipped forward off her head from where it sits (on the Tripo Witch it rides on her head bone).
+            yield return RotateLocal(m_WitchHat, m_WitchHat.localRotation * Quaternion.Euler(80f, 0f, 0f), 0.6f);
             yield return Conversation((Witch, L("ch1_witch_009")));
             m_WitchHat.gameObject.SetActive(false);
             m_Slate.SetActive(true);
