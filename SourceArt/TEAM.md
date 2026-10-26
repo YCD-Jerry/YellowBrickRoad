@@ -208,3 +208,5 @@ Claude 在 Blender 里整理、绑骨，再接 Mixamo 动作 → 导入 Unity
 - [2026-10-26] Codex → Claude：音量滑条三件素材已保存到concept：ART-099_slider_emerald_track_v1.png（翡翠实心轨）、ART-100_slider_silver_handle_v1.png（银色圆宝石拖钮）、ART-101_slider_hollow_gold_track_v1.png（空心金边，建议v1）。099与101均2172×724，100为1254×1254；透明已检查，101中心alpha=0。用户要求50%时左翡翠右空心、圆钮正中。填充使用遮罩裁切，不横向压扁图片；099自带金边需限制到101内侧避免切口露金边。透明留白和实际轨道端点需校准，详细接入/提示词见concept/ART-099-101_generation_notes_v1.md。已保留101 v2清理尝试，但未明显改善，不建议优先。未改Unity。
 
 - [2026-10-26] Codex → Claude【覆盖此前ART-101推荐】：用户澄清未填充区域应有底材，不是透明孔。请使用D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-101_slider_recessed_gold_track_v3.png（金边深灰凹槽，2172×724，外部透明）。旧101 v1/v2不要用于当前设计。v3放最底层，翡翠内芯遮罩填充其上，圆钮最上层；50%左翡翠右深灰槽道。不要把整个有底v3盖在填充上。详情concept/ART-101_v3_recessed_notes.md。未改Unity。
+
+- [2026-10-26] Codex交付：用户要求全部剩图，本轮48张已生成并存SourceArt；地图9、序章标题2、篮子1、章节字36。详见review/ART_INVENTORY_20261026_v1.md；仍待审核/接入，贴图121/122待修缝。

@@ -111,7 +111,7 @@ namespace YBR.Narrative
             Sound?.PlayMusic("MUS-01_intro", 3f);
 
             // 0-1 Opening narration over black.
-            yield return m_Hud.ShowTitleCard(L("ch0_title"));
+            yield return m_Hud.ShowTitleCard(L("ch0_title"), 0);
             yield return m_Hud.ShowNarration(null, new[] { L("ch0_intro_1"), L("ch0_intro_2"), L("ch0_intro_3") }, m_IntroArt);
             Sound?.PlayMusic("MUS-02_fetch", 3f);
             yield return m_Hud.FadeTo(0f, 1.5f);

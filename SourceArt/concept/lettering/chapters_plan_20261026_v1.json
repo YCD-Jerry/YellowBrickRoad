@@ -1,0 +1,218 @@
+[
+  {
+    "key": "ch_number_0",
+    "lang": "zh",
+    "file": "LT_ch_number_0_zh.png",
+    "text": "序章"
+  },
+  {
+    "key": "ch_number_0",
+    "lang": "en",
+    "file": "LT_ch_number_0_en.png",
+    "text": "Prologue"
+  },
+  {
+    "key": "ch_number_1",
+    "lang": "zh",
+    "file": "LT_ch_number_1_zh.png",
+    "text": "第一章"
+  },
+  {
+    "key": "ch_number_1",
+    "lang": "en",
+    "file": "LT_ch_number_1_en.png",
+    "text": "Chapter One"
+  },
+  {
+    "key": "ch_number_2",
+    "lang": "zh",
+    "file": "LT_ch_number_2_zh.png",
+    "text": "第二章"
+  },
+  {
+    "key": "ch_number_2",
+    "lang": "en",
+    "file": "LT_ch_number_2_en.png",
+    "text": "Chapter Two"
+  },
+  {
+    "key": "ch_number_3",
+    "lang": "zh",
+    "file": "LT_ch_number_3_zh.png",
+    "text": "第三章"
+  },
+  {
+    "key": "ch_number_3",
+    "lang": "en",
+    "file": "LT_ch_number_3_en.png",
+    "text": "Chapter Three"
+  },
+  {
+    "key": "ch_number_4",
+    "lang": "zh",
+    "file": "LT_ch_number_4_zh.png",
+    "text": "第四章"
+  },
+  {
+    "key": "ch_number_4",
+    "lang": "en",
+    "file": "LT_ch_number_4_en.png",
+    "text": "Chapter Four"
+  },
+  {
+    "key": "ch_number_5",
+    "lang": "zh",
+    "file": "LT_ch_number_5_zh.png",
+    "text": "第五章"
+  },
+  {
+    "key": "ch_number_5",
+    "lang": "en",
+    "file": "LT_ch_number_5_en.png",
+    "text": "Chapter Five"
+  },
+  {
+    "key": "ch_number_6",
+    "lang": "zh",
+    "file": "LT_ch_number_6_zh.png",
+    "text": "第六章"
+  },
+  {
+    "key": "ch_number_6",
+    "lang": "en",
+    "file": "LT_ch_number_6_en.png",
+    "text": "Chapter Six"
+  },
+  {
+    "key": "ch_number_7",
+    "lang": "zh",
+    "file": "LT_ch_number_7_zh.png",
+    "text": "第七章"
+  },
+  {
+    "key": "ch_number_7",
+    "lang": "en",
+    "file": "LT_ch_number_7_en.png",
+    "text": "Chapter Seven"
+  },
+  {
+    "key": "ch_number_8",
+    "lang": "zh",
+    "file": "LT_ch_number_8_zh.png",
+    "text": "第八章"
+  },
+  {
+    "key": "ch_number_8",
+    "lang": "en",
+    "file": "LT_ch_number_8_en.png",
+    "text": "Chapter Eight"
+  },
+  {
+    "key": "ch_name_0",
+    "lang": "zh",
+    "file": "LT_ch_name_0_zh.png",
+    "text": "灰色的家"
+  },
+  {
+    "key": "ch_name_0",
+    "lang": "en",
+    "file": "LT_ch_name_0_en.png",
+    "text": "The Gray House"
+  },
+  {
+    "key": "ch_name_1",
+    "lang": "zh",
+    "file": "LT_ch_name_1_zh.png",
+    "text": "奥兹国的第一天"
+  },
+  {
+    "key": "ch_name_1",
+    "lang": "en",
+    "file": "LT_ch_name_1_en.png",
+    "text": "The First Day in Oz"
+  },
+  {
+    "key": "ch_name_2",
+    "lang": "zh",
+    "file": "LT_ch_name_2_zh.png",
+    "text": "稻草人"
+  },
+  {
+    "key": "ch_name_2",
+    "lang": "en",
+    "file": "LT_ch_name_2_en.png",
+    "text": "The Scarecrow"
+  },
+  {
+    "key": "ch_name_3",
+    "lang": "zh",
+    "file": "LT_ch_name_3_zh.png",
+    "text": "铁皮人"
+  },
+  {
+    "key": "ch_name_3",
+    "lang": "en",
+    "file": "LT_ch_name_3_en.png",
+    "text": "The Tin Woodman"
+  },
+  {
+    "key": "ch_name_4",
+    "lang": "zh",
+    "file": "LT_ch_name_4_zh.png",
+    "text": "胆小的狮子"
+  },
+  {
+    "key": "ch_name_4",
+    "lang": "en",
+    "file": "LT_ch_name_4_en.png",
+    "text": "The Cowardly Lion"
+  },
+  {
+    "key": "ch_name_5",
+    "lang": "zh",
+    "file": "LT_ch_name_5_zh.png",
+    "text": "罂粟花田"
+  },
+  {
+    "key": "ch_name_5",
+    "lang": "en",
+    "file": "LT_ch_name_5_en.png",
+    "text": "The Field of Poppies"
+  },
+  {
+    "key": "ch_name_6",
+    "lang": "zh",
+    "file": "LT_ch_name_6_zh.png",
+    "text": "翡翠城"
+  },
+  {
+    "key": "ch_name_6",
+    "lang": "en",
+    "file": "LT_ch_name_6_en.png",
+    "text": "The Emerald City"
+  },
+  {
+    "key": "ch_name_7",
+    "lang": "zh",
+    "file": "LT_ch_name_7_zh.png",
+    "text": "西方的坏女巫"
+  },
+  {
+    "key": "ch_name_7",
+    "lang": "en",
+    "file": "LT_ch_name_7_en.png",
+    "text": "The Wicked Witch of the West"
+  },
+  {
+    "key": "ch_name_8",
+    "lang": "zh",
+    "file": "LT_ch_name_8_zh.png",
+    "text": "回家"
+  },
+  {
+    "key": "ch_name_8",
+    "lang": "en",
+    "file": "LT_ch_name_8_en.png",
+    "text": "Home Again"
+  }
+]

@@ -1,0 +1,254 @@
+[
+  {
+    "format": "Format32bppArgb",
+    "height": 256,
+    "cornerAlpha": 0,
+    "file": "LT_ch_number_0_zh.png",
+    "width": 503
+  },
+  {
+    "format": "Format32bppArgb",
+    "height": 256,
+    "cornerAlpha": 0,
+    "file": "LT_ch_number_0_en.png",
+    "width": 761
+  },
+  {
+    "format": "Format32bppArgb",
+    "height": 256,
+    "cornerAlpha": 0,
+    "file": "LT_ch_number_1_zh.png",
+    "width": 665
+  },
+  {
+    "format": "Format32bppArgb",
+    "height": 256,
+    "cornerAlpha": 0,
+    "file": "LT_ch_number_1_en.png",
+    "width": 768
+  },
+  {
+    "format": "Format32bppArgb",
+    "height": 256,
+    "cornerAlpha": 0,
+    "file": "LT_ch_number_2_zh.png",
+    "width": 665
+  },
+  {
+    "format": "Format32bppArgb",
+    "height": 256,
+    "cornerAlpha": 0,
+    "file": "LT_ch_number_2_en.png",
+    "width": 760
+  },
+  {
+    "format": "Format32bppArgb",
+    "height": 256,
+    "cornerAlpha": 0,
+    "file": "LT_ch_number_3_zh.png",
+    "width": 690
+  },
+  {
+    "format": "Format32bppArgb",
+    "height": 256,
+    "cornerAlpha": 0,
+    "file": "LT_ch_number_3_en.png",
+    "width": 786
+  },
+  {
+    "format": "Format32bppArgb",
+    "height": 256,
+    "cornerAlpha": 0,
+    "file": "LT_ch_number_4_zh.png",
+    "width": 640
+  },
+  {
+    "format": "Format32bppArgb",
+    "height": 256,
+    "cornerAlpha": 0,
+    "file": "LT_ch_number_4_en.png",
+    "width": 790
+  },
+  {
+    "format": "Format32bppArgb",
+    "height": 256,
+    "cornerAlpha": 0,
+    "file": "LT_ch_number_5_zh.png",
+    "width": 722
+  },
+  {
+    "format": "Format32bppArgb",
+    "height": 256,
+    "cornerAlpha": 0,
+    "file": "LT_ch_number_5_en.png",
+    "width": 768
+  },
+  {
+    "format": "Format32bppArgb",
+    "height": 256,
+    "cornerAlpha": 0,
+    "file": "LT_ch_number_6_zh.png",
+    "width": 648
+  },
+  {
+    "format": "Format32bppArgb",
+    "height": 256,
+    "cornerAlpha": 0,
+    "file": "LT_ch_number_6_en.png",
+    "width": 729
+  },
+  {
+    "format": "Format32bppArgb",
+    "height": 256,
+    "cornerAlpha": 0,
+    "file": "LT_ch_number_7_zh.png",
+    "width": 683
+  },
+  {
+    "format": "Format32bppArgb",
+    "height": 256,
+    "cornerAlpha": 0,
+    "file": "LT_ch_number_7_en.png",
+    "width": 762
+  },
+  {
+    "format": "Format32bppArgb",
+    "height": 256,
+    "cornerAlpha": 0,
+    "file": "LT_ch_number_8_zh.png",
+    "width": 706
+  },
+  {
+    "format": "Format32bppArgb",
+    "height": 256,
+    "cornerAlpha": 0,
+    "file": "LT_ch_number_8_en.png",
+    "width": 768
+  },
+  {
+    "format": "Format32bppArgb",
+    "height": 256,
+    "cornerAlpha": 0,
+    "file": "LT_ch_name_0_zh.png",
+    "width": 674
+  },
+  {
+    "format": "Format32bppArgb",
+    "height": 256,
+    "cornerAlpha": 0,
+    "file": "LT_ch_name_0_en.png",
+    "width": 783
+  },
+  {
+    "format": "Format32bppArgb",
+    "height": 256,
+    "cornerAlpha": 0,
+    "file": "LT_ch_name_1_zh.png",
+    "width": 766
+  },
+  {
+    "format": "Format32bppArgb",
+    "height": 256,
+    "cornerAlpha": 0,
+    "file": "LT_ch_name_1_en.png",
+    "width": 781
+  },
+  {
+    "format": "Format32bppArgb",
+    "height": 256,
+    "cornerAlpha": 0,
+    "file": "LT_ch_name_2_zh.png",
+    "width": 626
+  },
+  {
+    "format": "Format32bppArgb",
+    "height": 256,
+    "cornerAlpha": 0,
+    "file": "LT_ch_name_2_en.png",
+    "width": 768
+  },
+  {
+    "format": "Format32bppArgb",
+    "height": 256,
+    "cornerAlpha": 0,
+    "file": "LT_ch_name_3_zh.png",
+    "width": 593
+  },
+  {
+    "format": "Format32bppArgb",
+    "height": 256,
+    "cornerAlpha": 0,
+    "file": "LT_ch_name_3_en.png",
+    "width": 768
+  },
+  {
+    "format": "Format32bppArgb",
+    "height": 256,
+    "cornerAlpha": 0,
+    "file": "LT_ch_name_4_zh.png",
+    "width": 753
+  },
+  {
+    "format": "Format32bppArgb",
+    "height": 256,
+    "cornerAlpha": 0,
+    "file": "LT_ch_name_4_en.png",
+    "width": 768
+  },
+  {
+    "format": "Format32bppArgb",
+    "height": 256,
+    "cornerAlpha": 0,
+    "file": "LT_ch_name_5_zh.png",
+    "width": 690
+  },
+  {
+    "format": "Format32bppArgb",
+    "height": 256,
+    "cornerAlpha": 0,
+    "file": "LT_ch_name_5_en.png",
+    "width": 768
+  },
+  {
+    "format": "Format32bppArgb",
+    "height": 256,
+    "cornerAlpha": 0,
+    "file": "LT_ch_name_6_zh.png",
+    "width": 635
+  },
+  {
+    "format": "Format32bppArgb",
+    "height": 256,
+    "cornerAlpha": 0,
+    "file": "LT_ch_name_6_en.png",
+    "width": 768
+  },
+  {
+    "format": "Format32bppArgb",
+    "height": 256,
+    "cornerAlpha": 0,
+    "file": "LT_ch_name_7_zh.png",
+    "width": 766
+  },
+  {
+    "format": "Format32bppArgb",
+    "height": 256,
+    "cornerAlpha": 0,
+    "file": "LT_ch_name_7_en.png",
+    "width": 768
+  },
+  {
+    "format": "Format32bppArgb",
+    "height": 256,
+    "cornerAlpha": 0,
+    "file": "LT_ch_name_8_zh.png",
+    "width": 503
+  },
+  {
+    "format": "Format32bppArgb",
+    "height": 256,
+    "cornerAlpha": 0,
+    "file": "LT_ch_name_8_en.png",
+    "width": 758
+  }
+]

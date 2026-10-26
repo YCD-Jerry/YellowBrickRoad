@@ -1,0 +1,86 @@
+[
+  {
+    "width": 1254,
+    "height": 1254,
+    "cornerAlpha": 255,
+    "pixelFormat": "Format24bppRgb",
+    "file": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\ART-126b_bread_basket_v1.png"
+  },
+  {
+    "width": 1536,
+    "height": 1024,
+    "cornerAlpha": 255,
+    "pixelFormat": "Format24bppRgb",
+    "file": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\ART-080_ui_journey_paper_v1.png"
+  },
+  {
+    "width": 1254,
+    "height": 1254,
+    "cornerAlpha": 255,
+    "pixelFormat": "Format24bppRgb",
+    "file": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\ART-081_node_first_day_v1.png"
+  },
+  {
+    "width": 1254,
+    "height": 1254,
+    "cornerAlpha": 255,
+    "pixelFormat": "Format24bppRgb",
+    "file": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\ART-082_node_scarecrow_v1.png"
+  },
+  {
+    "width": 1254,
+    "height": 1254,
+    "cornerAlpha": 255,
+    "pixelFormat": "Format24bppRgb",
+    "file": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\ART-083_node_tin_woodman_v1.png"
+  },
+  {
+    "width": 1254,
+    "height": 1254,
+    "cornerAlpha": 255,
+    "pixelFormat": "Format24bppRgb",
+    "file": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\ART-084_node_cowardly_lion_v1.png"
+  },
+  {
+    "width": 1254,
+    "height": 1254,
+    "cornerAlpha": 255,
+    "pixelFormat": "Format24bppRgb",
+    "file": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\ART-085_node_poppies_v1.png"
+  },
+  {
+    "width": 1254,
+    "height": 1254,
+    "cornerAlpha": 255,
+    "pixelFormat": "Format24bppRgb",
+    "file": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\ART-086_node_emerald_city_v1.png"
+  },
+  {
+    "width": 1254,
+    "height": 1254,
+    "cornerAlpha": 255,
+    "pixelFormat": "Format24bppRgb",
+    "file": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\ART-087_node_west_witch_v1.png"
+  },
+  {
+    "width": 1254,
+    "height": 1254,
+    "cornerAlpha": 255,
+    "pixelFormat": "Format24bppRgb",
+    "file": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\ART-088_node_home_v1.png"
+  },
+  {
+    "width": 2048,
+    "height": 768,
+    "cornerAlpha": 0,
+    "pixelFormat": "Format32bppArgb",
+    "file": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\ART-101_title_gray_house_zh_v1.png"
+  },
+  {
+    "width": 2048,
+    "height": 768,
+    "cornerAlpha": 0,
+    "pixelFormat": "Format32bppArgb",
+    "file": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\ART-102_title_gray_house_en_v1.png"
+  }
+]

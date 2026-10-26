@@ -101,7 +101,7 @@ namespace YBR.Narrative
             Sound?.SetIndoors(true);
 
             // 1-0 Title and the jolt that wakes her.
-            yield return m_Hud.ShowTitleCard(L("ch1_title"));
+            yield return m_Hud.ShowTitleCard(L("ch1_title"), 1);
             yield return m_Hud.ShowNarration(null, new[] { L("ch1_intro_1"), L("ch1_intro_2") }, new[] { null, m_IntroArt });
 
             // 1-1 Beside her bed. Toto puts his cold little nose in her face and whines.

@@ -601,7 +601,7 @@ A single keyboard key cap icon showing the letter F, soft rounded square, warm o
 **圆形小站图的共同要求**：1024x1024；主体居中，四周留出约 15% 的边，游戏会把图裁成圆形；画面要简单、一眼能认出是哪一章；不要文字。
 
 ### [ART-080] 旅程地图底纸
-- 状态：待做
+- 状态：已完成
 - 画风：选定画风
 - 用途：主菜单“旅程”页的全屏底图，小站、点线和文字都由游戏叠上去
 - 输出文件：concept/ART-080_ui_journey_paper_v1.png
@@ -615,7 +615,7 @@ A full-frame background for a storybook journey map page in a video game: warm a
 - 备注：中间要留白给 9 个小站和右侧的章节名。纸是浅色的（现在的旁白纸太深，深色墨水字看不清）。
 
 ### [ART-081] 小站 · 第一章 奥兹国的第一天
-- 状态：待做
+- 状态：已完成
 - 画风：选定画风
 - 输出文件：concept/ART-081_node_first_day_v1.png
 - 尺寸：1024x1024
@@ -626,7 +626,7 @@ A small round vignette illustration: the gray one-room Kansas farmhouse sitting 
 ```
 
 ### [ART-082] 小站 · 第二章 稻草人
-- 状态：待做
+- 状态：已完成
 - 画风：选定画风
 - 输出文件：concept/ART-082_node_scarecrow_v1.png
 - 尺寸：1024x1024
@@ -637,7 +637,7 @@ A small round vignette illustration: a friendly Scarecrow stuffed with straw, we
 ```
 
 ### [ART-083] 小站 · 第三章 铁皮人
-- 状态：待做
+- 状态：已完成
 - 画风：选定画风
 - 输出文件：concept/ART-083_node_tin_woodman_v1.png
 - 尺寸：1024x1024
@@ -648,7 +648,7 @@ A small round vignette illustration: a man made entirely of tin standing rusted 
 ```
 
 ### [ART-084] 小站 · 第四章 胆小的狮子
-- 状态：待做
+- 状态：已完成
 - 画风：选定画风
 - 输出文件：concept/ART-084_node_cowardly_lion_v1.png
 - 尺寸：1024x1024
@@ -659,7 +659,7 @@ A small round vignette illustration: a big shaggy Lion with a great mane sitting
 ```
 
 ### [ART-085] 小站 · 第五章 罂粟花田
-- 状态：待做
+- 状态：已完成
 - 画风：选定画风
 - 输出文件：concept/ART-085_node_poppies_v1.png
 - 尺寸：1024x1024
@@ -670,7 +670,7 @@ A small round vignette illustration: a great meadow of bright scarlet poppies un
 ```
 
 ### [ART-086] 小站 · 第六章 翡翠城
-- 状态：待做
+- 状态：已完成
 - 画风：选定画风
 - 输出文件：concept/ART-086_node_emerald_city_v1.png
 - 尺寸：1024x1024
@@ -681,7 +681,7 @@ A small round vignette illustration: the glowing green Emerald City seen from th
 ```
 
 ### [ART-087] 小站 · 第七章 西方的坏女巫
-- 状态：待做
+- 状态：已完成
 - 画风：选定画风
 - 输出文件：concept/ART-087_node_west_witch_v1.png
 - 尺寸：1024x1024
@@ -694,7 +694,7 @@ A small round vignette illustration: a gloomy yellow castle in the Winkie countr
 - 备注：原著里女巫的城堡在西方的温基国，主色是黄色；不要电影里的绿皮肤女巫形象。
 
 ### [ART-088] 小站 · 第八章 回家
-- 状态：待做
+- 状态：已完成
 - 画风：选定画风
 - 输出文件：concept/ART-088_node_home_v1.png
 - 尺寸：1024x1024
@@ -784,7 +784,7 @@ Isolated English title lettering for a storybook video game main menu, genuine t
 ```
 
 ### [ART-101] 序章标题字「灰色的家」
-- 状态：待做
+- 状态：已完成
 - 用途：序章标题卡上的章节名（现在是普通字体）
 - 输出文件：concept/ART-101_title_gray_house_zh_v1.png
 - 尺寸：2048x768 左右（横向），透明背景
@@ -795,7 +795,7 @@ Isolated Simplified Chinese title lettering, genuine transparent RGBA background
 ```
 
 ### [ART-102] 序章标题字 The Gray House
-- 状态：待做
+- 状态：已完成
 - 用途：英文界面的序章标题卡
 - 输出文件：concept/ART-102_title_gray_house_en_v1.png
 - 尺寸：2048x768 左右（横向），透明背景
@@ -830,7 +830,7 @@ A storybook menu panel background for a video game settings page, genuine transp
 ```
 
 ### [ART-105] 滑块圆钮
-- 状态：待做
+- 状态：已完成（复用 ART-100_slider_silver_handle_v1.png；未另生成）
 - 用途：设置页音量、灵敏度滑块上可以拖动的圆钮
 - 输出文件：concept/ART-105_ui_slider_knob_v1.png
 - 尺寸：512x512，透明背景
@@ -843,7 +843,7 @@ A single small round faceted emerald gemstone set in a thin gold bezel, seen fro
 ## I. 菜单字图包（2026-10-25，Claude；原编号 098，改为 ART-110）
 
 ### [ART-110] 菜单、设置、暂停菜单、地图章节名 · 艺术字图包
-- 状态：本轮菜单范围已完成（2026-10-26；章节名/序号暂缓；menu_locked取消）
+- 状态：已完成（2026-10-26本轮补齐36张章节序号/章名；menu_locked仍取消；待审核）
 - ChatGPT 备注：按用户确认范围完成46个中英菜单/设置/暂停/语言/跳过字图，另复用设置字图交付pause_settings中英2个别名。全部高256、RGBA透明。关旧版缺一横，推荐LT_set_off_zh_v2.png；地图旧版误繁体，推荐LT_pause_map_zh_v2.png。原版保留不可用，两处v2须Claude显式替换。50张PNG含48张推荐/别名与2张被替代旧图。完整提示词、源图、推荐映射见concept/lettering/manifest.json；尺寸检查见qa_dimensions.json。用户文案Start、Follow the Yellow Brick Road、SFX、暂停/Pause、地图/Map已采用。menu_locked不生成；章节相关表行仅留记录，不是本轮待办。章节原著核对见text/chapter_english_review_20261025_v1.md。未改Unity。
 - 用途：游戏会用这些图**替换**按钮、设置项、地图章节名的普通文字。中文界面用 `_zh`，英文界面用 `_en`。
 - 输出文件夹：`concept/lettering/`（新建）。文件名**必须**照下表，Claude 会按文件名自动接入，不用再告诉 Claude 哪张是哪张。
@@ -1020,7 +1020,7 @@ A single small round Munchkin house from the 1900 book: a round cottage with a b
 ```
 
 ### [ART-126] 银鞋和小篮子（道具，给 Tripo）
-- 状态：进行中
+- 状态：已完成
 - 画风：选定画风
 - 输出文件：concept/ART-126a_silver_shoes_v1.png、concept/ART-126b_bread_basket_v1.png
 - 尺寸：1024x1024，道具图规则
@@ -1036,3 +1036,7 @@ b) A small round wicker basket with one handle, a loaf of bread inside and a whi
 - 状态：待做
 - 输出：`audio/free_assets_ch1/`，照 AUD-001 的格式写 README 和来源授权
 - 需要：芒奇金帽檐的小铃铛（轻、清脆、一串）；银鞋踩在硬砖路上的轻轻叮叮声（可以是小金属脚步）；小溪流水（可循环）；树上的鸟叫（明亮、不吵，可循环）；多萝西的抽泣（轻，不要大哭）；女巫原地转三圈消失的轻柔魔法声（不要电子音）；开门那一刻的温暖和弦（短，2–4 秒）。音乐不用找：开门那一刻会用《Over the Rainbow》的编曲（用户负责）。
+
+
+- ChatGPT 本轮补充（2026-10-26）：用户要求剩余图片全部补齐，已生成ART-080～088、序章银灰标题ART-101/102、ART-126b及ART-110章节字36张，共48张。内置image_gen；均已保存，推荐本轮v1。完整路径、提示词、尺寸、自查及局限见review/ART_INVENTORY_20261026_v1.md及remaining_delivery_20261026_v1.json。状态已完成仅表示出图落盘，仍待审核和游戏接入。此前暂缓章节字的历史备注由本轮用户要求更新。
+

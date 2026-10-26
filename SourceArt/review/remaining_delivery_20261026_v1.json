@@ -1,0 +1,497 @@
+{
+  "tool": "built-in image_gen; concrete model version not exposed",
+  "assets": [
+    {
+      "id": "126b",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\ART-126b_bread_basket_v1.png",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-2a1c6b9e-9737-4b47-9b6f-1d3c29c4a553.png",
+      "prompt": "A small round wicker basket with one handle, a loaf of bread inside and a white cloth laid over the top. One object only, centered, complete object with generous margins, three-quarter view from slightly above, plain light gray background, no shadows, no text. STYLE B per STYLE_GUIDE; square requested 1024x1024; actual 1254x1254. Built-in image_gen."
+    },
+    {
+      "id": "080",
+      "transparent": false,
+      "prompt": "A full-frame background for a storybook journey map page in a video game: warm aged parchment paper, soft cream and pale honey tones, gentle watercolor stains and a very faint hand-drawn texture of a few soft decorative swirls (no roads, no places, no compass), torn soft edges fading into a deep night-blue border with a few tiny stars, like a page from an old picture book laid on a night sky. Completely empty in the middle: no text, no objects, no icons. Stylized 3D game art like a cozy hand-crafted animated storybook: soft rounded shapes, gentle volumetric light, painterly hand-textured surfaces, warm atmospheric haze, a miniature diorama feel, subtle watercolor softness in the sky, slightly exaggerated proportions. Simplified, readable forms and matte hand-painted textures rather than photographic detail; characters slightly stylized with a little larger heads and hands. Not photorealistic. No resemblance to the 1939 MGM film.",
+      "file": "concept/ART-080_ui_journey_paper_v1.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\ART-080_ui_journey_paper_v1.png",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-0b49d9c2-0592-4ef0-9be0-99ed862bb5f0.png"
+    },
+    {
+      "id": "081",
+      "transparent": false,
+      "prompt": "A small round vignette illustration: the gray one-room Kansas farmhouse sitting on soft green grass in a sunny, colorful country of flowers and fruit trees, a pair of shining silver shoes on the grass in front of it, a little blue Munchkin house with a domed roof in the distance. Subject centered, simple and readable at small size, soft empty edges. No people. No text. Stylized 3D game art like a cozy hand-crafted animated storybook: soft rounded shapes, gentle volumetric light, painterly hand-textured surfaces, warm atmospheric haze, a miniature diorama feel, subtle watercolor softness in the sky, slightly exaggerated proportions. Simplified, readable forms and matte hand-painted textures rather than photographic detail; characters slightly stylized with a little larger heads and hands. Not photorealistic. No resemblance to the 1939 MGM film.",
+      "file": "concept/ART-081_node_first_day_v1.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\ART-081_node_first_day_v1.png",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-d81b8971-a360-4af3-8079-5433c42ff209.png"
+    },
+    {
+      "id": "082",
+      "transparent": false,
+      "prompt": "A small round vignette illustration: a friendly Scarecrow stuffed with straw, wearing an old pointed blue Munchkin hat, propped on a pole above a field of tall corn, a painted face with a gentle smile, a crow perched nearby. Subject centered, simple and readable at small size, soft empty edges. No text. Stylized 3D game art like a cozy hand-crafted animated storybook: soft rounded shapes, gentle volumetric light, painterly hand-textured surfaces, warm atmospheric haze, a miniature diorama feel, subtle watercolor softness in the sky, slightly exaggerated proportions. Simplified, readable forms and matte hand-painted textures rather than photographic detail; characters slightly stylized with a little larger heads and hands. Not photorealistic. No resemblance to the 1939 MGM film.",
+      "file": "concept/ART-082_node_scarecrow_v1.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\ART-082_node_scarecrow_v1.png",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-8108e447-0ed1-4c82-845b-314f5868476f.png"
+    },
+    {
+      "id": "083",
+      "transparent": false,
+      "prompt": "A small round vignette illustration: a man made entirely of tin standing rusted still in a quiet green forest, holding an axe raised in both hands, an oil can on the ground beside a tree stump. Subject centered, simple and readable at small size, soft empty edges. No text. Stylized 3D game art like a cozy hand-crafted animated storybook: soft rounded shapes, gentle volumetric light, painterly hand-textured surfaces, warm atmospheric haze, a miniature diorama feel, subtle watercolor softness in the sky, slightly exaggerated proportions. Simplified, readable forms and matte hand-painted textures rather than photographic detail; characters slightly stylized with a little larger heads and hands. Not photorealistic. No resemblance to the 1939 MGM film.",
+      "file": "concept/ART-083_node_tin_woodman_v1.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\ART-083_node_tin_woodman_v1.png",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-34aa51f0-91c0-43d4-abb1-20f393bdb534.png"
+    },
+    {
+      "id": "084",
+      "transparent": false,
+      "prompt": "A small round vignette illustration: a big shaggy Lion with a great mane sitting on a forest path, rubbing his nose with his paw and looking shy and sad, a yellow brick road under him. Subject centered, simple and readable at small size, soft empty edges. No text. Stylized 3D game art like a cozy hand-crafted animated storybook: soft rounded shapes, gentle volumetric light, painterly hand-textured surfaces, warm atmospheric haze, a miniature diorama feel, subtle watercolor softness in the sky, slightly exaggerated proportions. Simplified, readable forms and matte hand-painted textures rather than photographic detail; characters slightly stylized with a little larger heads and hands. Not photorealistic. No resemblance to the 1939 MGM film.",
+      "file": "concept/ART-084_node_cowardly_lion_v1.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\ART-084_node_cowardly_lion_v1.png",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-8c50571c-ad30-4bba-82af-0e7fc672f67f.png"
+    },
+    {
+      "id": "085",
+      "transparent": false,
+      "prompt": "A small round vignette illustration: a great meadow of bright scarlet poppies under a soft dreamy sky, a few field mice running through the flowers, a gentle river at the edge. Subject centered, simple and readable at small size, soft empty edges. No people. No text. Stylized 3D game art like a cozy hand-crafted animated storybook: soft rounded shapes, gentle volumetric light, painterly hand-textured surfaces, warm atmospheric haze, a miniature diorama feel, subtle watercolor softness in the sky, slightly exaggerated proportions. Simplified, readable forms and matte hand-painted textures rather than photographic detail; characters slightly stylized with a little larger heads and hands. Not photorealistic. No resemblance to the 1939 MGM film.",
+      "file": "concept/ART-085_node_poppies_v1.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\ART-085_node_poppies_v1.png",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-7049b2fa-cbd9-4d35-b222-8251f0195346.png"
+    },
+    {
+      "id": "086",
+      "transparent": false,
+      "prompt": "A small round vignette illustration: the glowing green Emerald City seen from the end of a yellow brick road, tall green towers and a great green wall studded with emeralds, a pair of green spectacles lying on the road in front. Subject centered, simple and readable at small size, soft empty edges. No people. No text. Stylized 3D game art like a cozy hand-crafted animated storybook: soft rounded shapes, gentle volumetric light, painterly hand-textured surfaces, warm atmospheric haze, a miniature diorama feel, subtle watercolor softness in the sky, slightly exaggerated proportions. Simplified, readable forms and matte hand-painted textures rather than photographic detail; characters slightly stylized with a little larger heads and hands. Not photorealistic. No resemblance to the 1939 MGM film.",
+      "file": "concept/ART-086_node_emerald_city_v1.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\ART-086_node_emerald_city_v1.png",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-78e8e99c-d5d3-437c-86bc-9f2ddc0bbe7b.png"
+    },
+    {
+      "id": "087",
+      "transparent": false,
+      "prompt": "A small round vignette illustration: a gloomy yellow castle in the Winkie country of the West under a stormy sky, a few Winged Monkeys flying around its towers, an old wooden bucket of water in the foreground. Not frightening for children. No people. No text. Stylized 3D game art like a cozy hand-crafted animated storybook: soft rounded shapes, gentle volumetric light, painterly hand-textured surfaces, warm atmospheric haze, a miniature diorama feel, subtle watercolor softness in the sky, slightly exaggerated proportions. Simplified, readable forms and matte hand-painted textures rather than photographic detail; characters slightly stylized with a little larger heads and hands. Not photorealistic. No resemblance to the 1939 MGM film.",
+      "file": "concept/ART-087_node_west_witch_v1.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\ART-087_node_west_witch_v1.png",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-49fd5fe7-ec5a-433e-bb17-0fc2a26c2b9a.png"
+    },
+    {
+      "id": "088",
+      "transparent": false,
+      "prompt": "A small round vignette illustration: a pair of shining silver shoes, heels together, resting on the flat Kansas prairie at sunrise, a small new farmhouse on the horizon with a warm light in its window. Hopeful and warm. No people. No text. Stylized 3D game art like a cozy hand-crafted animated storybook: soft rounded shapes, gentle volumetric light, painterly hand-textured surfaces, warm atmospheric haze, a miniature diorama feel, subtle watercolor softness in the sky, slightly exaggerated proportions. Simplified, readable forms and matte hand-painted textures rather than photographic detail; characters slightly stylized with a little larger heads and hands. Not photorealistic. No resemblance to the 1939 MGM film.",
+      "file": "concept/ART-088_node_home_v1.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\ART-088_node_home_v1.png",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-43ee6b44-453f-4552-9e69-97c9b185ca02.png"
+    },
+    {
+      "id": "101",
+      "transparent": true,
+      "prompt": "Isolated Simplified Chinese title lettering, genuine transparent RGBA background. EXACT text on one line: 灰色的家 (four characters, read left to right). Custom storybook display lettering in the same family as an ornate emerald-green Chinese game title, but this chapter is gray Kansas: the letters are weathered silver-gray painted wood with faint dusty grain, a fine pale gold rim, soft shallow bevel, quiet and a little melancholy, gentle and warm rather than scary. Correct Simplified Chinese strokes, no substitutions or missing radicals. ONLY these four characters, no other text, no border, plaque or background. Clean alpha edges, no watermark.",
+      "file": "concept/ART-101_title_gray_house_zh_v1.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\ART-101_title_gray_house_zh_v1.png",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-50fe7493-27d8-41ad-8130-03c20906f263.png"
+    },
+    {
+      "id": "102",
+      "transparent": true,
+      "prompt": "Isolated English title lettering, genuine transparent RGBA background. EXACT text on one line: \"The Gray House\". Same lettering family as an ornate emerald storybook game title, but in weathered silver-gray painted wood with faint dusty grain, a fine pale gold rim and a soft shallow bevel; quiet, gentle, a little melancholy. ONLY these words, correct spelling, no border, plaque or background. Clean alpha edges, no watermark.",
+      "file": "concept/ART-102_title_gray_house_en_v1.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\ART-102_title_gray_house_en_v1.png",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-1f035493-3bbc-4331-a03d-e8e3e3050155.png"
+    }
+  ],
+  "chapterLettering": [
+    {
+      "key": "ch_number_0",
+      "lang": "zh",
+      "file": "LT_ch_number_0_zh.png",
+      "text": "序章",
+      "prompt": "Use case: logo-brand. Game UI lettering asset for The Yellow Brick Road. Reference image is STYLE ONLY: match its emerald green faceted gemstone lettering, fine gold rim, elegant original storybook display serifs and subtle dark edge shadow. Replace all reference text completely. EXACT text, ONE horizontal line: \"序章\". Correct simplified Chinese, every stroke and radical intact, no traditional substitutions. Only this requested text. Genuine transparent RGBA background, no plate, no symbols, no watermark, no other words. Entire line fully visible with 6 percent transparent margins. Uniform stroke weight, lush emerald green, readable at game UI sizes. Wide landscape canvas fitted to this one line. Original lettering; no copying film logos.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-06693faf-f852-4dec-8c2d-29537855e33d.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\LT_ch_number_0_zh.png",
+      "raw": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\raw\\LT_ch_number_0_zh_v1.png",
+      "tool": "built-in image_gen"
+    },
+    {
+      "key": "ch_number_0",
+      "lang": "en",
+      "file": "LT_ch_number_0_en.png",
+      "text": "Prologue",
+      "prompt": "Use case: logo-brand. Game UI lettering asset for The Yellow Brick Road. Reference image is STYLE ONLY: match its emerald green faceted gemstone lettering, fine gold rim, elegant original storybook display serifs and subtle dark edge shadow. Replace all reference text completely. EXACT text, ONE horizontal line: \"Prologue\". Correct English spelling, spaces and capitalization exactly as given. Only this requested text. Genuine transparent RGBA background, no plate, no symbols, no watermark, no other words. Entire line fully visible with 6 percent transparent margins. Uniform stroke weight, lush emerald green, readable at game UI sizes. Wide landscape canvas fitted to this one line. Original lettering; no copying film logos.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-77c7b5e0-80a6-4883-80c6-d10c66239206.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\LT_ch_number_0_en.png",
+      "raw": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\raw\\LT_ch_number_0_en_v1.png",
+      "tool": "built-in image_gen"
+    },
+    {
+      "key": "ch_number_1",
+      "lang": "zh",
+      "file": "LT_ch_number_1_zh.png",
+      "text": "第一章",
+      "prompt": "Use case: logo-brand. Game UI lettering asset for The Yellow Brick Road. Reference image is STYLE ONLY: match its emerald green faceted gemstone lettering, fine gold rim, elegant original storybook display serifs and subtle dark edge shadow. Replace all reference text completely. EXACT text, ONE horizontal line: \"第一章\". Correct simplified Chinese, every stroke and radical intact, no traditional substitutions. Only this requested text. Genuine transparent RGBA background, no plate, no symbols, no watermark, no other words. Entire line fully visible with 6 percent transparent margins. Uniform stroke weight, lush emerald green, readable at game UI sizes. Wide landscape canvas fitted to this one line. Original lettering; no copying film logos.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-aaf3fbad-c2b6-44ac-bd76-8574acc2df12.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\LT_ch_number_1_zh.png",
+      "raw": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\raw\\LT_ch_number_1_zh_v1.png",
+      "tool": "built-in image_gen"
+    },
+    {
+      "key": "ch_number_1",
+      "lang": "en",
+      "file": "LT_ch_number_1_en.png",
+      "text": "Chapter One",
+      "prompt": "Use case: logo-brand. Game UI lettering asset for The Yellow Brick Road. Reference image is STYLE ONLY: match its emerald green faceted gemstone lettering, fine gold rim, elegant original storybook display serifs and subtle dark edge shadow. Replace all reference text completely. EXACT text, ONE horizontal line: \"Chapter One\". Correct English spelling, spaces and capitalization exactly as given. Only this requested text. Genuine transparent RGBA background, no plate, no symbols, no watermark, no other words. Entire line fully visible with 6 percent transparent margins. Uniform stroke weight, lush emerald green, readable at game UI sizes. Wide landscape canvas fitted to this one line. Original lettering; no copying film logos.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-76855f9b-6ff9-4333-84ae-49cd4162ec83.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\LT_ch_number_1_en.png",
+      "raw": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\raw\\LT_ch_number_1_en_v1.png",
+      "tool": "built-in image_gen"
+    },
+    {
+      "key": "ch_number_2",
+      "lang": "zh",
+      "file": "LT_ch_number_2_zh.png",
+      "text": "第二章",
+      "prompt": "Use case: logo-brand. Game UI lettering asset for The Yellow Brick Road. Reference image is STYLE ONLY: match its emerald green faceted gemstone lettering, fine gold rim, elegant original storybook display serifs and subtle dark edge shadow. Replace all reference text completely. EXACT text, ONE horizontal line: \"第二章\". Correct simplified Chinese, every stroke and radical intact, no traditional substitutions. Only this requested text. Genuine transparent RGBA background, no plate, no symbols, no watermark, no other words. Entire line fully visible with 6 percent transparent margins. Uniform stroke weight, lush emerald green, readable at game UI sizes. Wide landscape canvas fitted to this one line. Original lettering; no copying film logos.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-931e801d-4b7e-4157-abd9-47f848c5b946.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\LT_ch_number_2_zh.png",
+      "raw": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\raw\\LT_ch_number_2_zh_v1.png",
+      "tool": "built-in image_gen"
+    },
+    {
+      "key": "ch_number_2",
+      "lang": "en",
+      "file": "LT_ch_number_2_en.png",
+      "text": "Chapter Two",
+      "prompt": "Use case: logo-brand. Game UI lettering asset for The Yellow Brick Road. Reference image is STYLE ONLY: match its emerald green faceted gemstone lettering, fine gold rim, elegant original storybook display serifs and subtle dark edge shadow. Replace all reference text completely. EXACT text, ONE horizontal line: \"Chapter Two\". Correct English spelling, spaces and capitalization exactly as given. Only this requested text. Genuine transparent RGBA background, no plate, no symbols, no watermark, no other words. Entire line fully visible with 6 percent transparent margins. Uniform stroke weight, lush emerald green, readable at game UI sizes. Wide landscape canvas fitted to this one line. Original lettering; no copying film logos.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-45cc0833-6a9a-4f4d-ae32-5b5fbf525db3.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\LT_ch_number_2_en.png",
+      "raw": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\raw\\LT_ch_number_2_en_v1.png",
+      "tool": "built-in image_gen"
+    },
+    {
+      "key": "ch_number_3",
+      "lang": "zh",
+      "file": "LT_ch_number_3_zh.png",
+      "text": "第三章",
+      "prompt": "Use case: logo-brand. Game UI lettering asset for The Yellow Brick Road. Reference image is STYLE ONLY: match its emerald green faceted gemstone lettering, fine gold rim, elegant original storybook display serifs and subtle dark edge shadow. Replace all reference text completely. EXACT text, ONE horizontal line: \"第三章\". Correct simplified Chinese, every stroke and radical intact, no traditional substitutions. Only this requested text. Genuine transparent RGBA background, no plate, no symbols, no watermark, no other words. Entire line fully visible with 6 percent transparent margins. Uniform stroke weight, lush emerald green, readable at game UI sizes. Wide landscape canvas fitted to this one line. Original lettering; no copying film logos.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-e436ed14-0841-4a92-af78-0a52f7fbc8ac.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\LT_ch_number_3_zh.png",
+      "raw": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\raw\\LT_ch_number_3_zh_v1.png",
+      "tool": "built-in image_gen"
+    },
+    {
+      "key": "ch_number_3",
+      "lang": "en",
+      "file": "LT_ch_number_3_en.png",
+      "text": "Chapter Three",
+      "prompt": "Use case: logo-brand. Game UI lettering asset for The Yellow Brick Road. Reference image is STYLE ONLY: match its emerald green faceted gemstone lettering, fine gold rim, elegant original storybook display serifs and subtle dark edge shadow. Replace all reference text completely. EXACT text, ONE horizontal line: \"Chapter Three\". Correct English spelling, spaces and capitalization exactly as given. Only this requested text. Genuine transparent RGBA background, no plate, no symbols, no watermark, no other words. Entire line fully visible with 6 percent transparent margins. Uniform stroke weight, lush emerald green, readable at game UI sizes. Wide landscape canvas fitted to this one line. Original lettering; no copying film logos.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-7f70203f-86dc-49a2-a731-2804d6fc6f36.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\LT_ch_number_3_en.png",
+      "raw": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\raw\\LT_ch_number_3_en_v1.png",
+      "tool": "built-in image_gen"
+    },
+    {
+      "key": "ch_number_4",
+      "lang": "zh",
+      "file": "LT_ch_number_4_zh.png",
+      "text": "第四章",
+      "prompt": "Use case: logo-brand. Game UI lettering asset for The Yellow Brick Road. Reference image is STYLE ONLY: match its emerald green faceted gemstone lettering, fine gold rim, elegant original storybook display serifs and subtle dark edge shadow. Replace all reference text completely. EXACT text, ONE horizontal line: \"第四章\". Correct simplified Chinese, every stroke and radical intact, no traditional substitutions. Only this requested text. Genuine transparent RGBA background, no plate, no symbols, no watermark, no other words. Entire line fully visible with 6 percent transparent margins. Uniform stroke weight, lush emerald green, readable at game UI sizes. Wide landscape canvas fitted to this one line. Original lettering; no copying film logos.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-c47b9d01-c5b2-4f70-b33f-e3decd68e1b9.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\LT_ch_number_4_zh.png",
+      "raw": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\raw\\LT_ch_number_4_zh_v1.png",
+      "tool": "built-in image_gen"
+    },
+    {
+      "key": "ch_number_4",
+      "lang": "en",
+      "file": "LT_ch_number_4_en.png",
+      "text": "Chapter Four",
+      "prompt": "Use case: logo-brand. Game UI lettering asset for The Yellow Brick Road. Reference image is STYLE ONLY: match its emerald green faceted gemstone lettering, fine gold rim, elegant original storybook display serifs and subtle dark edge shadow. Replace all reference text completely. EXACT text, ONE horizontal line: \"Chapter Four\". Correct English spelling, spaces and capitalization exactly as given. Only this requested text. Genuine transparent RGBA background, no plate, no symbols, no watermark, no other words. Entire line fully visible with 6 percent transparent margins. Uniform stroke weight, lush emerald green, readable at game UI sizes. Wide landscape canvas fitted to this one line. Original lettering; no copying film logos.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-523eced1-4cc7-4fa2-a5f6-6c503088c111.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\LT_ch_number_4_en.png",
+      "raw": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\raw\\LT_ch_number_4_en_v1.png",
+      "tool": "built-in image_gen"
+    },
+    {
+      "key": "ch_number_5",
+      "lang": "zh",
+      "file": "LT_ch_number_5_zh.png",
+      "text": "第五章",
+      "prompt": "Use case: logo-brand. Game UI lettering asset for The Yellow Brick Road. Reference image is STYLE ONLY: match its emerald green faceted gemstone lettering, fine gold rim, elegant original storybook display serifs and subtle dark edge shadow. Replace all reference text completely. EXACT text, ONE horizontal line: \"第五章\". Correct simplified Chinese, every stroke and radical intact, no traditional substitutions. Only this requested text. Genuine transparent RGBA background, no plate, no symbols, no watermark, no other words. Entire line fully visible with 6 percent transparent margins. Uniform stroke weight, lush emerald green, readable at game UI sizes. Wide landscape canvas fitted to this one line. Original lettering; no copying film logos.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-7e6d4d32-3965-46f2-af92-591dbe3ebdb8.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\LT_ch_number_5_zh.png",
+      "raw": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\raw\\LT_ch_number_5_zh_v1.png",
+      "tool": "built-in image_gen"
+    },
+    {
+      "key": "ch_number_5",
+      "lang": "en",
+      "file": "LT_ch_number_5_en.png",
+      "text": "Chapter Five",
+      "prompt": "Use case: logo-brand. Game UI lettering asset for The Yellow Brick Road. Reference image is STYLE ONLY: match its emerald green faceted gemstone lettering, fine gold rim, elegant original storybook display serifs and subtle dark edge shadow. Replace all reference text completely. EXACT text, ONE horizontal line: \"Chapter Five\". Correct English spelling, spaces and capitalization exactly as given. Only this requested text. Genuine transparent RGBA background, no plate, no symbols, no watermark, no other words. Entire line fully visible with 6 percent transparent margins. Uniform stroke weight, lush emerald green, readable at game UI sizes. Wide landscape canvas fitted to this one line. Original lettering; no copying film logos.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-6675c44e-2dd2-41d4-88d3-57de99397cdd.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\LT_ch_number_5_en.png",
+      "raw": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\raw\\LT_ch_number_5_en_v1.png",
+      "tool": "built-in image_gen"
+    },
+    {
+      "key": "ch_number_6",
+      "lang": "zh",
+      "file": "LT_ch_number_6_zh.png",
+      "text": "第六章",
+      "prompt": "Use case: logo-brand. Game UI lettering asset for The Yellow Brick Road. Reference image is STYLE ONLY: match its emerald green faceted gemstone lettering, fine gold rim, elegant original storybook display serifs and subtle dark edge shadow. Replace all reference text completely. EXACT text, ONE horizontal line: \"第六章\". Correct simplified Chinese, every stroke and radical intact, no traditional substitutions. Only this requested text. Genuine transparent RGBA background, no plate, no symbols, no watermark, no other words. Entire line fully visible with 6 percent transparent margins. Uniform stroke weight, lush emerald green, readable at game UI sizes. Wide landscape canvas fitted to this one line. Original lettering; no copying film logos.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-04c3c110-6ddc-4b28-b83f-895b074bc9cb.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\LT_ch_number_6_zh.png",
+      "raw": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\raw\\LT_ch_number_6_zh_v1.png",
+      "tool": "built-in image_gen"
+    },
+    {
+      "key": "ch_number_6",
+      "lang": "en",
+      "file": "LT_ch_number_6_en.png",
+      "text": "Chapter Six",
+      "prompt": "Use case: logo-brand. Game UI lettering asset for The Yellow Brick Road. Reference image is STYLE ONLY: match its emerald green faceted gemstone lettering, fine gold rim, elegant original storybook display serifs and subtle dark edge shadow. Replace all reference text completely. EXACT text, ONE horizontal line: \"Chapter Six\". Correct English spelling, spaces and capitalization exactly as given. Only this requested text. Genuine transparent RGBA background, no plate, no symbols, no watermark, no other words. Entire line fully visible with 6 percent transparent margins. Uniform stroke weight, lush emerald green, readable at game UI sizes. Wide landscape canvas fitted to this one line. Original lettering; no copying film logos.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-b8f25ff0-9984-4937-adad-9ab48d09252b.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\LT_ch_number_6_en.png",
+      "raw": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\raw\\LT_ch_number_6_en_v1.png",
+      "tool": "built-in image_gen"
+    },
+    {
+      "key": "ch_number_7",
+      "lang": "zh",
+      "file": "LT_ch_number_7_zh.png",
+      "text": "第七章",
+      "prompt": "Use case: logo-brand. Game UI lettering asset for The Yellow Brick Road. Reference image is STYLE ONLY: match its emerald green faceted gemstone lettering, fine gold rim, elegant original storybook display serifs and subtle dark edge shadow. Replace all reference text completely. EXACT text, ONE horizontal line: \"第七章\". Correct simplified Chinese, every stroke and radical intact, no traditional substitutions. Only this requested text. Genuine transparent RGBA background, no plate, no symbols, no watermark, no other words. Entire line fully visible with 6 percent transparent margins. Uniform stroke weight, lush emerald green, readable at game UI sizes. Wide landscape canvas fitted to this one line. Original lettering; no copying film logos.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-f9d891ee-e889-411e-af20-f994f12418f9.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\LT_ch_number_7_zh.png",
+      "raw": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\raw\\LT_ch_number_7_zh_v1.png",
+      "tool": "built-in image_gen"
+    },
+    {
+      "key": "ch_number_7",
+      "lang": "en",
+      "file": "LT_ch_number_7_en.png",
+      "text": "Chapter Seven",
+      "prompt": "Use case: logo-brand. Game UI lettering asset for The Yellow Brick Road. Reference image is STYLE ONLY: match its emerald green faceted gemstone lettering, fine gold rim, elegant original storybook display serifs and subtle dark edge shadow. Replace all reference text completely. EXACT text, ONE horizontal line: \"Chapter Seven\". Correct English spelling, spaces and capitalization exactly as given. Only this requested text. Genuine transparent RGBA background, no plate, no symbols, no watermark, no other words. Entire line fully visible with 6 percent transparent margins. Uniform stroke weight, lush emerald green, readable at game UI sizes. Wide landscape canvas fitted to this one line. Original lettering; no copying film logos.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-a38412cf-d792-4cd5-a546-761305dd1062.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\LT_ch_number_7_en.png",
+      "raw": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\raw\\LT_ch_number_7_en_v1.png",
+      "tool": "built-in image_gen"
+    },
+    {
+      "key": "ch_number_8",
+      "lang": "zh",
+      "file": "LT_ch_number_8_zh.png",
+      "text": "第八章",
+      "prompt": "Use case: logo-brand. Game UI lettering asset for The Yellow Brick Road. Reference image is STYLE ONLY: match its emerald green faceted gemstone lettering, fine gold rim, elegant original storybook display serifs and subtle dark edge shadow. Replace all reference text completely. EXACT text, ONE horizontal line: \"第八章\". Correct simplified Chinese, every stroke and radical intact, no traditional substitutions. Only this requested text. Genuine transparent RGBA background, no plate, no symbols, no watermark, no other words. Entire line fully visible with 6 percent transparent margins. Uniform stroke weight, lush emerald green, readable at game UI sizes. Wide landscape canvas fitted to this one line. Original lettering; no copying film logos.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-7c227df1-e781-4429-87d5-ea9297783dc5.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\LT_ch_number_8_zh.png",
+      "raw": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\raw\\LT_ch_number_8_zh_v1.png",
+      "tool": "built-in image_gen"
+    },
+    {
+      "key": "ch_number_8",
+      "lang": "en",
+      "file": "LT_ch_number_8_en.png",
+      "text": "Chapter Eight",
+      "prompt": "Use case: logo-brand. Game UI lettering asset for The Yellow Brick Road. Reference image is STYLE ONLY: match its emerald green faceted gemstone lettering, fine gold rim, elegant original storybook display serifs and subtle dark edge shadow. Replace all reference text completely. EXACT text, ONE horizontal line: \"Chapter Eight\". Correct English spelling, spaces and capitalization exactly as given. Only this requested text. Genuine transparent RGBA background, no plate, no symbols, no watermark, no other words. Entire line fully visible with 6 percent transparent margins. Uniform stroke weight, lush emerald green, readable at game UI sizes. Wide landscape canvas fitted to this one line. Original lettering; no copying film logos.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-55afd094-ed04-41a3-a659-14b443bb1861.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\LT_ch_number_8_en.png",
+      "raw": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\raw\\LT_ch_number_8_en_v1.png",
+      "tool": "built-in image_gen"
+    },
+    {
+      "key": "ch_name_0",
+      "lang": "zh",
+      "file": "LT_ch_name_0_zh.png",
+      "text": "灰色的家",
+      "prompt": "Use case: logo-brand. Game UI lettering asset for The Yellow Brick Road. Reference image is STYLE ONLY: match its emerald green faceted gemstone lettering, fine gold rim, elegant original storybook display serifs and subtle dark edge shadow. Replace all reference text completely. EXACT text, ONE horizontal line: \"灰色的家\". Correct simplified Chinese, every stroke and radical intact, no traditional substitutions. Only this requested text. Genuine transparent RGBA background, no plate, no symbols, no watermark, no other words. Entire line fully visible with 6 percent transparent margins. Uniform stroke weight, lush emerald green, readable at game UI sizes. Wide landscape canvas fitted to this one line. Original lettering; no copying film logos.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-151b9055-e395-4fb4-961d-f89dd16dc687.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\LT_ch_name_0_zh.png",
+      "raw": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\raw\\LT_ch_name_0_zh_v1.png",
+      "tool": "built-in image_gen"
+    },
+    {
+      "key": "ch_name_0",
+      "lang": "en",
+      "file": "LT_ch_name_0_en.png",
+      "text": "The Gray House",
+      "prompt": "Use case: logo-brand. Game UI lettering asset for The Yellow Brick Road. Reference image is STYLE ONLY: match its emerald green faceted gemstone lettering, fine gold rim, elegant original storybook display serifs and subtle dark edge shadow. Replace all reference text completely. EXACT text, ONE horizontal line: \"The Gray House\". Correct English spelling, spaces and capitalization exactly as given. Only this requested text. Genuine transparent RGBA background, no plate, no symbols, no watermark, no other words. Entire line fully visible with 6 percent transparent margins. Uniform stroke weight, lush emerald green, readable at game UI sizes. Wide landscape canvas fitted to this one line. Original lettering; no copying film logos.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-7beacbc7-ac59-412e-af5f-2fbb8322d6bc.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\LT_ch_name_0_en.png",
+      "raw": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\raw\\LT_ch_name_0_en_v1.png",
+      "tool": "built-in image_gen"
+    },
+    {
+      "key": "ch_name_1",
+      "lang": "zh",
+      "file": "LT_ch_name_1_zh.png",
+      "text": "奥兹国的第一天",
+      "prompt": "Use case: logo-brand. Game UI lettering asset for The Yellow Brick Road. Reference image is STYLE ONLY: match its emerald green faceted gemstone lettering, fine gold rim, elegant original storybook display serifs and subtle dark edge shadow. Replace all reference text completely. EXACT text, ONE horizontal line: \"奥兹国的第一天\". Correct simplified Chinese, every stroke and radical intact, no traditional substitutions. Only this requested text. Genuine transparent RGBA background, no plate, no symbols, no watermark, no other words. Entire line fully visible with 6 percent transparent margins. Uniform stroke weight, lush emerald green, readable at game UI sizes. Wide landscape canvas fitted to this one line. Original lettering; no copying film logos.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-dbbcea4e-0f33-4235-b4fa-ed91dc1ba7b1.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\LT_ch_name_1_zh.png",
+      "raw": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\raw\\LT_ch_name_1_zh_v1.png",
+      "tool": "built-in image_gen"
+    },
+    {
+      "key": "ch_name_1",
+      "lang": "en",
+      "file": "LT_ch_name_1_en.png",
+      "text": "The First Day in Oz",
+      "prompt": "Use case: logo-brand. Game UI lettering asset for The Yellow Brick Road. Reference image is STYLE ONLY: match its emerald green faceted gemstone lettering, fine gold rim, elegant original storybook display serifs and subtle dark edge shadow. Replace all reference text completely. EXACT text, ONE horizontal line: \"The First Day in Oz\". Correct English spelling, spaces and capitalization exactly as given. Only this requested text. Genuine transparent RGBA background, no plate, no symbols, no watermark, no other words. Entire line fully visible with 6 percent transparent margins. Uniform stroke weight, lush emerald green, readable at game UI sizes. Wide landscape canvas fitted to this one line. Original lettering; no copying film logos.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-91403d53-74a3-4a15-a50b-502bbd03e16a.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\LT_ch_name_1_en.png",
+      "raw": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\raw\\LT_ch_name_1_en_v1.png",
+      "tool": "built-in image_gen"
+    },
+    {
+      "key": "ch_name_2",
+      "lang": "zh",
+      "file": "LT_ch_name_2_zh.png",
+      "text": "稻草人",
+      "prompt": "Use case: logo-brand. Game UI lettering asset for The Yellow Brick Road. Reference image is STYLE ONLY: match its emerald green faceted gemstone lettering, fine gold rim, elegant original storybook display serifs and subtle dark edge shadow. Replace all reference text completely. EXACT text, ONE horizontal line: \"稻草人\". Correct simplified Chinese, every stroke and radical intact, no traditional substitutions. Only this requested text. Genuine transparent RGBA background, no plate, no symbols, no watermark, no other words. Entire line fully visible with 6 percent transparent margins. Uniform stroke weight, lush emerald green, readable at game UI sizes. Wide landscape canvas fitted to this one line. Original lettering; no copying film logos.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-b463d0bb-b6c7-4e44-bbcf-8a401150c33b.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\LT_ch_name_2_zh.png",
+      "raw": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\raw\\LT_ch_name_2_zh_v1.png",
+      "tool": "built-in image_gen"
+    },
+    {
+      "key": "ch_name_2",
+      "lang": "en",
+      "file": "LT_ch_name_2_en.png",
+      "text": "The Scarecrow",
+      "prompt": "Use case: logo-brand. Game UI lettering asset for The Yellow Brick Road. Reference image is STYLE ONLY: match its emerald green faceted gemstone lettering, fine gold rim, elegant original storybook display serifs and subtle dark edge shadow. Replace all reference text completely. EXACT text, ONE horizontal line: \"The Scarecrow\". Correct English spelling, spaces and capitalization exactly as given. Only this requested text. Genuine transparent RGBA background, no plate, no symbols, no watermark, no other words. Entire line fully visible with 6 percent transparent margins. Uniform stroke weight, lush emerald green, readable at game UI sizes. Wide landscape canvas fitted to this one line. Original lettering; no copying film logos.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-5f8e1d6f-b019-449b-8736-0545fdc241c7.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\LT_ch_name_2_en.png",
+      "raw": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\raw\\LT_ch_name_2_en_v1.png",
+      "tool": "built-in image_gen"
+    },
+    {
+      "key": "ch_name_3",
+      "lang": "zh",
+      "file": "LT_ch_name_3_zh.png",
+      "text": "铁皮人",
+      "prompt": "Use case: logo-brand. Game UI lettering asset for The Yellow Brick Road. Reference image is STYLE ONLY: match its emerald green faceted gemstone lettering, fine gold rim, elegant original storybook display serifs and subtle dark edge shadow. Replace all reference text completely. EXACT text, ONE horizontal line: \"铁皮人\". Correct simplified Chinese, every stroke and radical intact, no traditional substitutions. Only this requested text. Genuine transparent RGBA background, no plate, no symbols, no watermark, no other words. Entire line fully visible with 6 percent transparent margins. Uniform stroke weight, lush emerald green, readable at game UI sizes. Wide landscape canvas fitted to this one line. Original lettering; no copying film logos.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-f2c981fa-b9f4-4851-8260-7e7cc028afc8.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\LT_ch_name_3_zh.png",
+      "raw": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\raw\\LT_ch_name_3_zh_v1.png",
+      "tool": "built-in image_gen"
+    },
+    {
+      "key": "ch_name_3",
+      "lang": "en",
+      "file": "LT_ch_name_3_en.png",
+      "text": "The Tin Woodman",
+      "prompt": "Use case: logo-brand. Game UI lettering asset for The Yellow Brick Road. Reference image is STYLE ONLY: match its emerald green faceted gemstone lettering, fine gold rim, elegant original storybook display serifs and subtle dark edge shadow. Replace all reference text completely. EXACT text, ONE horizontal line: \"The Tin Woodman\". Correct English spelling, spaces and capitalization exactly as given. Only this requested text. Genuine transparent RGBA background, no plate, no symbols, no watermark, no other words. Entire line fully visible with 6 percent transparent margins. Uniform stroke weight, lush emerald green, readable at game UI sizes. Wide landscape canvas fitted to this one line. Original lettering; no copying film logos.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-04eb49a9-ddaa-4d14-adaa-6b3073af7c9d.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\LT_ch_name_3_en.png",
+      "raw": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\raw\\LT_ch_name_3_en_v1.png",
+      "tool": "built-in image_gen"
+    },
+    {
+      "key": "ch_name_4",
+      "lang": "zh",
+      "file": "LT_ch_name_4_zh.png",
+      "text": "胆小的狮子",
+      "prompt": "Use case: logo-brand. Game UI lettering asset for The Yellow Brick Road. Reference image is STYLE ONLY: match its emerald green faceted gemstone lettering, fine gold rim, elegant original storybook display serifs and subtle dark edge shadow. Replace all reference text completely. EXACT text, ONE horizontal line: \"胆小的狮子\". Correct simplified Chinese, every stroke and radical intact, no traditional substitutions. Only this requested text. Genuine transparent RGBA background, no plate, no symbols, no watermark, no other words. Entire line fully visible with 6 percent transparent margins. Uniform stroke weight, lush emerald green, readable at game UI sizes. Wide landscape canvas fitted to this one line. Original lettering; no copying film logos.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-3f6c0107-8430-47b9-8b57-913c1dea76b5.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\LT_ch_name_4_zh.png",
+      "raw": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\raw\\LT_ch_name_4_zh_v1.png",
+      "tool": "built-in image_gen"
+    },
+    {
+      "key": "ch_name_4",
+      "lang": "en",
+      "file": "LT_ch_name_4_en.png",
+      "text": "The Cowardly Lion",
+      "prompt": "Use case: logo-brand. Game UI lettering asset for The Yellow Brick Road. Reference image is STYLE ONLY: match its emerald green faceted gemstone lettering, fine gold rim, elegant original storybook display serifs and subtle dark edge shadow. Replace all reference text completely. EXACT text, ONE horizontal line: \"The Cowardly Lion\". Correct English spelling, spaces and capitalization exactly as given. Only this requested text. Genuine transparent RGBA background, no plate, no symbols, no watermark, no other words. Entire line fully visible with 6 percent transparent margins. Uniform stroke weight, lush emerald green, readable at game UI sizes. Wide landscape canvas fitted to this one line. Original lettering; no copying film logos.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-dd457349-34ae-4cf0-ba06-fb59da7ca2a8.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\LT_ch_name_4_en.png",
+      "raw": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\raw\\LT_ch_name_4_en_v1.png",
+      "tool": "built-in image_gen"
+    },
+    {
+      "key": "ch_name_5",
+      "lang": "zh",
+      "file": "LT_ch_name_5_zh.png",
+      "text": "罂粟花田",
+      "prompt": "Use case: logo-brand. Game UI lettering asset for The Yellow Brick Road. Reference image is STYLE ONLY: match its emerald green faceted gemstone lettering, fine gold rim, elegant original storybook display serifs and subtle dark edge shadow. Replace all reference text completely. EXACT text, ONE horizontal line: \"罂粟花田\". Correct simplified Chinese, every stroke and radical intact, no traditional substitutions. Only this requested text. Genuine transparent RGBA background, no plate, no symbols, no watermark, no other words. Entire line fully visible with 6 percent transparent margins. Uniform stroke weight, lush emerald green, readable at game UI sizes. Wide landscape canvas fitted to this one line. Original lettering; no copying film logos.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-6e60b1b7-6bf0-43da-bf00-7a5dcea4458b.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\LT_ch_name_5_zh.png",
+      "raw": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\raw\\LT_ch_name_5_zh_v1.png",
+      "tool": "built-in image_gen"
+    },
+    {
+      "key": "ch_name_5",
+      "lang": "en",
+      "file": "LT_ch_name_5_en.png",
+      "text": "The Field of Poppies",
+      "prompt": "Use case: logo-brand. Game UI lettering asset for The Yellow Brick Road. Reference image is STYLE ONLY: match its emerald green faceted gemstone lettering, fine gold rim, elegant original storybook display serifs and subtle dark edge shadow. Replace all reference text completely. EXACT text, ONE horizontal line: \"The Field of Poppies\". Correct English spelling, spaces and capitalization exactly as given. Only this requested text. Genuine transparent RGBA background, no plate, no symbols, no watermark, no other words. Entire line fully visible with 6 percent transparent margins. Uniform stroke weight, lush emerald green, readable at game UI sizes. Wide landscape canvas fitted to this one line. Original lettering; no copying film logos.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-36bf276e-5934-4512-9fe6-d1378cc42713.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\LT_ch_name_5_en.png",
+      "raw": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\raw\\LT_ch_name_5_en_v1.png",
+      "tool": "built-in image_gen"
+    },
+    {
+      "key": "ch_name_6",
+      "lang": "zh",
+      "file": "LT_ch_name_6_zh.png",
+      "text": "翡翠城",
+      "prompt": "Use case: logo-brand. Game UI lettering asset for The Yellow Brick Road. Reference image is STYLE ONLY: match its emerald green faceted gemstone lettering, fine gold rim, elegant original storybook display serifs and subtle dark edge shadow. Replace all reference text completely. EXACT text, ONE horizontal line: \"翡翠城\". Correct simplified Chinese, every stroke and radical intact, no traditional substitutions. Only this requested text. Genuine transparent RGBA background, no plate, no symbols, no watermark, no other words. Entire line fully visible with 6 percent transparent margins. Uniform stroke weight, lush emerald green, readable at game UI sizes. Wide landscape canvas fitted to this one line. Original lettering; no copying film logos.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-bc8efeee-a5e6-49e7-8c4a-3fc13e16393e.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\LT_ch_name_6_zh.png",
+      "raw": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\raw\\LT_ch_name_6_zh_v1.png",
+      "tool": "built-in image_gen"
+    },
+    {
+      "key": "ch_name_6",
+      "lang": "en",
+      "file": "LT_ch_name_6_en.png",
+      "text": "The Emerald City",
+      "prompt": "Use case: logo-brand. Game UI lettering asset for The Yellow Brick Road. Reference image is STYLE ONLY: match its emerald green faceted gemstone lettering, fine gold rim, elegant original storybook display serifs and subtle dark edge shadow. Replace all reference text completely. EXACT text, ONE horizontal line: \"The Emerald City\". Correct English spelling, spaces and capitalization exactly as given. Only this requested text. Genuine transparent RGBA background, no plate, no symbols, no watermark, no other words. Entire line fully visible with 6 percent transparent margins. Uniform stroke weight, lush emerald green, readable at game UI sizes. Wide landscape canvas fitted to this one line. Original lettering; no copying film logos.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-271e3595-abe0-42f2-9645-80cf014458d4.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\LT_ch_name_6_en.png",
+      "raw": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\raw\\LT_ch_name_6_en_v1.png",
+      "tool": "built-in image_gen"
+    },
+    {
+      "key": "ch_name_7",
+      "lang": "zh",
+      "file": "LT_ch_name_7_zh.png",
+      "text": "西方的坏女巫",
+      "prompt": "Use case: logo-brand. Game UI lettering asset for The Yellow Brick Road. Reference image is STYLE ONLY: match its emerald green faceted gemstone lettering, fine gold rim, elegant original storybook display serifs and subtle dark edge shadow. Replace all reference text completely. EXACT text, ONE horizontal line: \"西方的坏女巫\". Correct simplified Chinese, every stroke and radical intact, no traditional substitutions. Only this requested text. Genuine transparent RGBA background, no plate, no symbols, no watermark, no other words. Entire line fully visible with 6 percent transparent margins. Uniform stroke weight, lush emerald green, readable at game UI sizes. Wide landscape canvas fitted to this one line. Original lettering; no copying film logos.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-670992bd-1c01-4c33-b57c-76210b706840.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\LT_ch_name_7_zh.png",
+      "raw": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\raw\\LT_ch_name_7_zh_v1.png",
+      "tool": "built-in image_gen"
+    },
+    {
+      "key": "ch_name_7",
+      "lang": "en",
+      "file": "LT_ch_name_7_en.png",
+      "text": "The Wicked Witch of the West",
+      "prompt": "Use case: logo-brand. Game UI lettering asset for The Yellow Brick Road. Reference image is STYLE ONLY: match its emerald green faceted gemstone lettering, fine gold rim, elegant original storybook display serifs and subtle dark edge shadow. Replace all reference text completely. EXACT text, ONE horizontal line: \"The Wicked Witch of the West\". Correct English spelling, spaces and capitalization exactly as given. Only this requested text. Genuine transparent RGBA background, no plate, no symbols, no watermark, no other words. Entire line fully visible with 6 percent transparent margins. Uniform stroke weight, lush emerald green, readable at game UI sizes. Wide landscape canvas fitted to this one line. Original lettering; no copying film logos.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-369ea8c3-8a4b-45bc-834e-3277a4422774.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\LT_ch_name_7_en.png",
+      "raw": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\raw\\LT_ch_name_7_en_v1.png",
+      "tool": "built-in image_gen"
+    },
+    {
+      "key": "ch_name_8",
+      "lang": "zh",
+      "file": "LT_ch_name_8_zh.png",
+      "text": "回家",
+      "prompt": "Use case: logo-brand. Game UI lettering asset for The Yellow Brick Road. Reference image is STYLE ONLY: match its emerald green faceted gemstone lettering, fine gold rim, elegant original storybook display serifs and subtle dark edge shadow. Replace all reference text completely. EXACT text, ONE horizontal line: \"回家\". Correct simplified Chinese, every stroke and radical intact, no traditional substitutions. Only this requested text. Genuine transparent RGBA background, no plate, no symbols, no watermark, no other words. Entire line fully visible with 6 percent transparent margins. Uniform stroke weight, lush emerald green, readable at game UI sizes. Wide landscape canvas fitted to this one line. Original lettering; no copying film logos.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-504572c5-f17e-40da-9139-03b1b4a50c2a.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\LT_ch_name_8_zh.png",
+      "raw": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\raw\\LT_ch_name_8_zh_v1.png",
+      "tool": "built-in image_gen"
+    },
+    {
+      "key": "ch_name_8",
+      "lang": "en",
+      "file": "LT_ch_name_8_en.png",
+      "text": "Home Again",
+      "prompt": "Use case: logo-brand. Game UI lettering asset for The Yellow Brick Road. Reference image is STYLE ONLY: match its emerald green faceted gemstone lettering, fine gold rim, elegant original storybook display serifs and subtle dark edge shadow. Replace all reference text completely. EXACT text, ONE horizontal line: \"Home Again\". Correct English spelling, spaces and capitalization exactly as given. Only this requested text. Genuine transparent RGBA background, no plate, no symbols, no watermark, no other words. Entire line fully visible with 6 percent transparent margins. Uniform stroke weight, lush emerald green, readable at game UI sizes. Wide landscape canvas fitted to this one line. Original lettering; no copying film logos.",
+      "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a177c6-8971-7203-a157-482a0e6be4d7\\exec-a72cf865-c153-4d25-b4a7-79bf7b163476.png",
+      "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\LT_ch_name_8_en.png",
+      "raw": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\lettering\\raw\\LT_ch_name_8_en_v1.png",
+      "tool": "built-in image_gen"
+    }
+  ]
+}

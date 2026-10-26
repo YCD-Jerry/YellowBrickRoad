@@ -1271,6 +1271,18 @@ namespace YBR.EditorTools
             cardOrnamentRect.anchoredPosition = new Vector2(0f, -14f);
             Set(hud, "m_CardGroup", card);
             Set(hud, "m_CardTitle", cardTitle);
+            // Codex's lettering on the card: the number above the name (or the chapter's own title
+            // painting, ch_title_N: the prologue's weathered pewter 灰色的家 from ART-101/102).
+            MenuUi.ConfigureTextures();
+            var numberHost = (RectTransform)new GameObject("NumberLettering", typeof(RectTransform)).transform;
+            numberHost.SetParent(cardTitle.transform, false);
+            numberHost.anchoredPosition = new Vector2(0f, 150f);
+            var nameHost = (RectTransform)new GameObject("NameLettering", typeof(RectTransform)).transform;
+            nameHost.SetParent(cardTitle.transform, false);
+            nameHost.anchoredPosition = new Vector2(0f, -10f);
+            Set(hud, "m_CardNumber", MenuUi.ChoiceLettering(cardTitle.Text, numberHost, 80f, MenuUi.ChapterKeys("ch_number_"), 520f));
+            var nameKeys = MenuUi.ChapterKeys("ch_title_").Concat(MenuUi.ChapterKeys("ch_name_")).ToArray();
+            Set(hud, "m_CardName", MenuUi.ChoiceLettering(cardTitle.Text, nameHost, 200f, nameKeys, 1100f));
 
             // Skip, top right over every narration page and the title card: click it or press Esc.
             var skipGroup = Group("SkipGroup", root, Vector2.one, new Vector2(-56f, -44f), new Vector2(260f, 84f), Vector2.one);

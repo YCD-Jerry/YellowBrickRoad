@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
@@ -182,15 +184,31 @@ namespace YBR.EditorTools
         const string k_LetteringSource = "SourceArt/concept/lettering";
         public const string LetteringFolder = ArtFolder + "/Lettering";
 
+        /// <summary>
+        /// Title lettering Codex painted as its own art task rather than under an LT_ name, brought in
+        /// under the key the game looks for: the prologue's weathered-pewter "灰色的家 / The Gray House".
+        /// </summary>
+        static readonly (string Source, string Target)[] k_ExtraLettering =
+        {
+            ("SourceArt/concept/ART-101_title_gray_house_zh_v1.png", "LT_ch_title_0_zh.png"),
+            ("SourceArt/concept/ART-102_title_gray_house_en_v1.png", "LT_ch_title_0_en.png"),
+        };
+
         /// <summary>Copies every LT_*.png Codex has delivered into the project (new or changed ones only).</summary>
         static void SyncLettering()
         {
             if (!System.IO.Directory.Exists(k_LetteringSource))
                 return;
             ProjectSetup.EnsureFolder(LetteringFolder);
+            var copies = new List<(string, string)>();
             foreach (var source in System.IO.Directory.GetFiles(k_LetteringSource, "LT_*.png"))
+                copies.Add((source, System.IO.Path.GetFileName(source)));
+            foreach (var extra in k_ExtraLettering)
+                if (System.IO.File.Exists(extra.Source))
+                    copies.Add(extra);
+            foreach (var (source, name) in copies)
             {
-                string target = $"{LetteringFolder}/{System.IO.Path.GetFileName(source)}";
+                string target = $"{LetteringFolder}/{name}";
                 bool fresh = !System.IO.File.Exists(target) || System.IO.File.GetLastWriteTimeUtc(source) > System.IO.File.GetLastWriteTimeUtc(target);
                 if (!fresh)
                     continue;
@@ -509,20 +527,32 @@ namespace YBR.EditorTools
         }
 
         /// <summary>Lettering for a value label that switches between <paramref name="keys"/> at runtime.</summary>
-        static ChoiceLettering ChoiceLettering(LocalizedTMP value, float height, string[] keys)
+        static ChoiceLettering ChoiceLettering(LocalizedTMP value, float height, string[] keys) =>
+            ChoiceLettering(value.Text, (RectTransform)value.transform, height, keys);
+
+        /// <summary>
+        /// Lettering centred on <paramref name="host"/> that switches between <paramref name="keys"/> at runtime,
+        /// hiding <paramref name="text"/> while a picture shows. <paramref name="maxWidth"/> shrinks long words.
+        /// </summary>
+        public static ChoiceLettering ChoiceLettering(TMP_Text text, RectTransform host, float height, string[] keys, float maxWidth = 0f)
         {
-            var rect = Place(Rect("Lettering", value.transform), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * 10f);
+            var rect = Place(Rect("Lettering", host), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * 10f);
             var image = rect.gameObject.AddComponent<RawImage>();
             image.raycastTarget = false;
-            var lettering = value.gameObject.AddComponent<ChoiceLettering>();
-            Set(lettering, "m_Text", value.Text);
+            var lettering = host.gameObject.AddComponent<ChoiceLettering>();
+            Set(lettering, "m_Text", text);
             Set(lettering, "m_Image", image);
             SetFloat(lettering, "m_Height", height);
+            SetFloat(lettering, "m_MaxWidth", maxWidth);
             SetStrings(lettering, "m_Keys", keys);
             SetArray(lettering, "m_Chinese", System.Array.ConvertAll(keys, k => (Object)Lettering(k, "zh")));
             SetArray(lettering, "m_English", System.Array.ConvertAll(keys, k => (Object)Lettering(k, "en")));
             return lettering;
         }
+
+        /// <summary>Keys "prefix0" … "prefix8", one per chapter.</summary>
+        public static string[] ChapterKeys(string prefix) =>
+            System.Linq.Enumerable.Range(0, 9).Select(i => prefix + i).ToArray();
 
         /// <summary>A warm dark backdrop that fades out at every edge (no hard card corners), a bit larger than the card.</summary>
         public static void SoftBackdrop(RectTransform card)

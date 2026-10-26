@@ -50,6 +50,10 @@ namespace YBR.UI
         [SerializeField] LocalizedTMP m_ChapterLine;
         [SerializeField] Button m_Go;
         [SerializeField] LocalizedTMP m_GoLabel;
+        [Tooltip("Codex's lettering over the number, name and Set Out labels; each falls back to its text.")]
+        [SerializeField] ChoiceLettering m_ChapterNumberLettering;
+        [SerializeField] ChoiceLettering m_ChapterNameLettering;
+        [SerializeField] ChoiceLettering m_GoLettering;
         [SerializeField] Button m_MapBack;
         [SerializeField] Button m_MapSettings;
 
@@ -220,7 +224,14 @@ namespace YBR.UI
             bool open = IsOpen(chapter);
             bool built = chapter < m_Scenes.Length && !string.IsNullOrEmpty(m_Scenes[chapter]);
             m_Go.interactable = open;
-            m_GoLabel.Set(Loc.Get(Loc.UI, open ? "menu_go" : built ? "menu_locked" : "menu_coming"));
+            string goKey = open ? "menu_go" : built ? "menu_locked" : "menu_coming";
+            m_GoLabel.Set(Loc.Get(Loc.UI, goKey));
+            if (m_ChapterNumberLettering != null)
+                m_ChapterNumberLettering.Show("ch_number_" + chapter);
+            if (m_ChapterNameLettering != null)
+                m_ChapterNameLettering.Show("ch_name_" + chapter);
+            if (m_GoLettering != null)
+                m_GoLettering.Show(goKey);
             if (m_InfoPop != null)
                 StopCoroutine(m_InfoPop);
             m_InfoPop = StartCoroutine(Pop(m_Info));

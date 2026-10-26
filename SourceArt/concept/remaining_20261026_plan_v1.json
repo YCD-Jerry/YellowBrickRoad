@@ -1,0 +1,68 @@
+[
+  {
+    "id": "080",
+    "transparent": false,
+    "prompt": "A full-frame background for a storybook journey map page in a video game: warm aged parchment paper, soft cream and pale honey tones, gentle watercolor stains and a very faint hand-drawn texture of a few soft decorative swirls (no roads, no places, no compass), torn soft edges fading into a deep night-blue border with a few tiny stars, like a page from an old picture book laid on a night sky. Completely empty in the middle: no text, no objects, no icons. Stylized 3D game art like a cozy hand-crafted animated storybook: soft rounded shapes, gentle volumetric light, painterly hand-textured surfaces, warm atmospheric haze, a miniature diorama feel, subtle watercolor softness in the sky, slightly exaggerated proportions. Simplified, readable forms and matte hand-painted textures rather than photographic detail; characters slightly stylized with a little larger heads and hands. Not photorealistic. No resemblance to the 1939 MGM film.",
+    "file": "concept/ART-080_ui_journey_paper_v1.png"
+  },
+  {
+    "id": "081",
+    "transparent": false,
+    "prompt": "A small round vignette illustration: the gray one-room Kansas farmhouse sitting on soft green grass in a sunny, colorful country of flowers and fruit trees, a pair of shining silver shoes on the grass in front of it, a little blue Munchkin house with a domed roof in the distance. Subject centered, simple and readable at small size, soft empty edges. No people. No text. Stylized 3D game art like a cozy hand-crafted animated storybook: soft rounded shapes, gentle volumetric light, painterly hand-textured surfaces, warm atmospheric haze, a miniature diorama feel, subtle watercolor softness in the sky, slightly exaggerated proportions. Simplified, readable forms and matte hand-painted textures rather than photographic detail; characters slightly stylized with a little larger heads and hands. Not photorealistic. No resemblance to the 1939 MGM film.",
+    "file": "concept/ART-081_node_first_day_v1.png"
+  },
+  {
+    "id": "082",
+    "transparent": false,
+    "prompt": "A small round vignette illustration: a friendly Scarecrow stuffed with straw, wearing an old pointed blue Munchkin hat, propped on a pole above a field of tall corn, a painted face with a gentle smile, a crow perched nearby. Subject centered, simple and readable at small size, soft empty edges. No text. Stylized 3D game art like a cozy hand-crafted animated storybook: soft rounded shapes, gentle volumetric light, painterly hand-textured surfaces, warm atmospheric haze, a miniature diorama feel, subtle watercolor softness in the sky, slightly exaggerated proportions. Simplified, readable forms and matte hand-painted textures rather than photographic detail; characters slightly stylized with a little larger heads and hands. Not photorealistic. No resemblance to the 1939 MGM film.",
+    "file": "concept/ART-082_node_scarecrow_v1.png"
+  },
+  {
+    "id": "083",
+    "transparent": false,
+    "prompt": "A small round vignette illustration: a man made entirely of tin standing rusted still in a quiet green forest, holding an axe raised in both hands, an oil can on the ground beside a tree stump. Subject centered, simple and readable at small size, soft empty edges. No text. Stylized 3D game art like a cozy hand-crafted animated storybook: soft rounded shapes, gentle volumetric light, painterly hand-textured surfaces, warm atmospheric haze, a miniature diorama feel, subtle watercolor softness in the sky, slightly exaggerated proportions. Simplified, readable forms and matte hand-painted textures rather than photographic detail; characters slightly stylized with a little larger heads and hands. Not photorealistic. No resemblance to the 1939 MGM film.",
+    "file": "concept/ART-083_node_tin_woodman_v1.png"
+  },
+  {
+    "id": "084",
+    "transparent": false,
+    "prompt": "A small round vignette illustration: a big shaggy Lion with a great mane sitting on a forest path, rubbing his nose with his paw and looking shy and sad, a yellow brick road under him. Subject centered, simple and readable at small size, soft empty edges. No text. Stylized 3D game art like a cozy hand-crafted animated storybook: soft rounded shapes, gentle volumetric light, painterly hand-textured surfaces, warm atmospheric haze, a miniature diorama feel, subtle watercolor softness in the sky, slightly exaggerated proportions. Simplified, readable forms and matte hand-painted textures rather than photographic detail; characters slightly stylized with a little larger heads and hands. Not photorealistic. No resemblance to the 1939 MGM film.",
+    "file": "concept/ART-084_node_cowardly_lion_v1.png"
+  },
+  {
+    "id": "085",
+    "transparent": false,
+    "prompt": "A small round vignette illustration: a great meadow of bright scarlet poppies under a soft dreamy sky, a few field mice running through the flowers, a gentle river at the edge. Subject centered, simple and readable at small size, soft empty edges. No people. No text. Stylized 3D game art like a cozy hand-crafted animated storybook: soft rounded shapes, gentle volumetric light, painterly hand-textured surfaces, warm atmospheric haze, a miniature diorama feel, subtle watercolor softness in the sky, slightly exaggerated proportions. Simplified, readable forms and matte hand-painted textures rather than photographic detail; characters slightly stylized with a little larger heads and hands. Not photorealistic. No resemblance to the 1939 MGM film.",
+    "file": "concept/ART-085_node_poppies_v1.png"
+  },
+  {
+    "id": "086",
+    "transparent": false,
+    "prompt": "A small round vignette illustration: the glowing green Emerald City seen from the end of a yellow brick road, tall green towers and a great green wall studded with emeralds, a pair of green spectacles lying on the road in front. Subject centered, simple and readable at small size, soft empty edges. No people. No text. Stylized 3D game art like a cozy hand-crafted animated storybook: soft rounded shapes, gentle volumetric light, painterly hand-textured surfaces, warm atmospheric haze, a miniature diorama feel, subtle watercolor softness in the sky, slightly exaggerated proportions. Simplified, readable forms and matte hand-painted textures rather than photographic detail; characters slightly stylized with a little larger heads and hands. Not photorealistic. No resemblance to the 1939 MGM film.",
+    "file": "concept/ART-086_node_emerald_city_v1.png"
+  },
+  {
+    "id": "087",
+    "transparent": false,
+    "prompt": "A small round vignette illustration: a gloomy yellow castle in the Winkie country of the West under a stormy sky, a few Winged Monkeys flying around its towers, an old wooden bucket of water in the foreground. Not frightening for children. No people. No text. Stylized 3D game art like a cozy hand-crafted animated storybook: soft rounded shapes, gentle volumetric light, painterly hand-textured surfaces, warm atmospheric haze, a miniature diorama feel, subtle watercolor softness in the sky, slightly exaggerated proportions. Simplified, readable forms and matte hand-painted textures rather than photographic detail; characters slightly stylized with a little larger heads and hands. Not photorealistic. No resemblance to the 1939 MGM film.",
+    "file": "concept/ART-087_node_west_witch_v1.png"
+  },
+  {
+    "id": "088",
+    "transparent": false,
+    "prompt": "A small round vignette illustration: a pair of shining silver shoes, heels together, resting on the flat Kansas prairie at sunrise, a small new farmhouse on the horizon with a warm light in its window. Hopeful and warm. No people. No text. Stylized 3D game art like a cozy hand-crafted animated storybook: soft rounded shapes, gentle volumetric light, painterly hand-textured surfaces, warm atmospheric haze, a miniature diorama feel, subtle watercolor softness in the sky, slightly exaggerated proportions. Simplified, readable forms and matte hand-painted textures rather than photographic detail; characters slightly stylized with a little larger heads and hands. Not photorealistic. No resemblance to the 1939 MGM film.",
+    "file": "concept/ART-088_node_home_v1.png"
+  },
+  {
+    "id": "101",
+    "transparent": true,
+    "prompt": "Isolated Simplified Chinese title lettering, genuine transparent RGBA background. EXACT text on one line: 灰色的家 (four characters, read left to right). Custom storybook display lettering in the same family as an ornate emerald-green Chinese game title, but this chapter is gray Kansas: the letters are weathered silver-gray painted wood with faint dusty grain, a fine pale gold rim, soft shallow bevel, quiet and a little melancholy, gentle and warm rather than scary. Correct Simplified Chinese strokes, no substitutions or missing radicals. ONLY these four characters, no other text, no border, plaque or background. Clean alpha edges, no watermark.",
+    "file": "concept/ART-101_title_gray_house_zh_v1.png"
+  },
+  {
+    "id": "102",
+    "transparent": true,
+    "prompt": "Isolated English title lettering, genuine transparent RGBA background. EXACT text on one line: \"The Gray House\". Same lettering family as an ornate emerald storybook game title, but in weathered silver-gray painted wood with faint dusty grain, a fine pale gold rim and a soft shallow bevel; quiet, gentle, a little melancholy. ONLY these words, correct spelling, no border, plaque or background. Clean alpha edges, no watermark.",
+    "file": "concept/ART-102_title_gray_house_en_v1.png"
+  }
+]

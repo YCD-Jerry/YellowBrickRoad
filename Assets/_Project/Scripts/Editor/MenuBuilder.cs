@@ -197,6 +197,9 @@ namespace YBR.EditorTools
             var numberText = Label("Text", number, 40f, Gold, TextAlignmentOptions.Center);
             var chapterName = Place(Rect("Name", info), new Vector2(0.5f, 1f), new Vector2(0f, -200f), new Vector2(520f, 110f));
             var nameText = Emerald(Label("Text", chapterName, 70f, WarmWhite, TextAlignmentOptions.Center), 6f);
+            // Codex's emerald lettering for the chosen chapter (ART-110); the text stays as the fallback.
+            var numberLettering = ChoiceLettering(numberText.Text, (RectTransform)numberText.transform, 76f, ChapterKeys("ch_number_"), 480f);
+            var nameLettering = ChoiceLettering(nameText.Text, (RectTransform)nameText.transform, 130f, ChapterKeys("ch_name_"), 520f);
             var ornament = Place(Rect("Ornament", info), new Vector2(0.5f, 1f), new Vector2(0f, -275f), new Vector2(460f, 60f));
             Picture("Line", ornament, "UI_Ornament", new Color(0.88f, 0.72f, 0.45f, 0.9f));
             var line = Place(Rect("Line", info), new Vector2(0.5f, 1f), new Vector2(0f, -400f), new Vector2(500f, 190f));
@@ -204,6 +207,7 @@ namespace YBR.EditorTools
             lineText.Text.lineSpacing = 18f;
             var go = Button("Go", info, new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(480f, 120f), null, Look.Light);
             var goLabel = Emerald(Label("Label", go.transform, 46f, WarmWhite, TextAlignmentOptions.Center), 6f);
+            var goLettering = ChoiceLettering(goLabel.Text, (RectTransform)goLabel.transform, 84f, new[] { "menu_go", "menu_coming" }, 440f);
 
             var back = Emerald(Button("Back", map.transform, new Vector2(0f, 1f), new Vector2(200f, -85f), new Vector2(320f, 96f), "menu_back", Look.Light, 50f));
             var settings = Emerald(Button("Settings", map.transform, new Vector2(1f, 1f), new Vector2(-200f, -85f), new Vector2(320f, 96f), "menu_settings", Look.Light, 50f));
@@ -215,6 +219,9 @@ namespace YBR.EditorTools
             Set(menu, "m_ChapterLine", lineText);
             Set(menu, "m_Go", go);
             Set(menu, "m_GoLabel", goLabel);
+            Set(menu, "m_ChapterNumberLettering", numberLettering);
+            Set(menu, "m_ChapterNameLettering", nameLettering);
+            Set(menu, "m_GoLettering", goLettering);
             Set(menu, "m_MapBack", back);
             Set(menu, "m_MapSettings", settings);
         }
@@ -290,7 +297,8 @@ namespace YBR.EditorTools
             ring.rectTransform.offsetMax = Vector2.one * 6f;
 
             var label = Place(Rect("Name", rect), new Vector2(0.5f, 0f), new Vector2(0f, -34f), new Vector2(300f, 44f));
-            Label("Text", label, 32f, WarmWhite, TextAlignmentOptions.Center, "ch_name_" + chapter);
+            var name = Label("Text", label, 32f, WarmWhite, TextAlignmentOptions.Center, "ch_name_" + chapter);
+            AttachLettering(name, "ch_name_" + chapter, 32f, TextAlignmentOptions.Center);      // Codex's lettering (ART-110)
 
             var node = rect.gameObject.AddComponent<ChapterNode>();
             Set(node, "m_Picture", picture);

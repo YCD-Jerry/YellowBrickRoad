@@ -60,6 +60,9 @@ namespace YBR.UI
         [Tooltip("Full-screen chapter card (ART-062) with the chapter name and the ornament (ART-061).")]
         [SerializeField] CanvasGroup m_CardGroup;
         [SerializeField] LocalizedTMP m_CardTitle;
+        [Tooltip("Codex's lettering for the chapter number and name; the title text shows when a picture is missing.")]
+        [SerializeField] ChoiceLettering m_CardNumber;
+        [SerializeField] ChoiceLettering m_CardName;
 
         [Header("Fade")]
         [SerializeField] CanvasGroup m_Fade;
@@ -407,7 +410,13 @@ namespace YBR.UI
         /// The chapter's title card: a full-screen painting with the chapter name, held until the player
         /// presses Space or clicks (or a few seconds pass). Skip works here too.
         /// </summary>
-        public IEnumerator ShowTitleCard(LocalizedString title, float holdSeconds = 4f)
+        public IEnumerator ShowTitleCard(LocalizedString title, float holdSeconds = 4f) => ShowTitleCard(title, -1, holdSeconds);
+
+        /// <summary>
+        /// The title card for <paramref name="chapter"/>, written in Codex's lettering: the chapter number above
+        /// its name, or the chapter's own title painting (ch_title_N) when there is one.
+        /// </summary>
+        public IEnumerator ShowTitleCard(LocalizedString title, int chapter, float holdSeconds = 4f)
         {
             if (m_CardGroup == null)
                 yield break;
@@ -415,6 +424,12 @@ namespace YBR.UI
             m_SkipRequested = false;
             yield return title.GetLocalizedStringAsync();
             m_CardTitle.Set(title);
+            if (chapter >= 0 && m_CardNumber != null && m_CardName != null)
+            {
+                m_CardNumber.Show("ch_number_" + chapter);
+                string nameKey = m_CardName.Has("ch_title_" + chapter) ? "ch_title_" + chapter : "ch_name_" + chapter;
+                m_CardName.Show(nameKey);
+            }
             yield return Skippable(FadeGroup(m_CardGroup, 1f, 1.2f));
             yield return Skippable(WaitForAdvanceOr(holdSeconds));
             yield return FadeGroup(m_CardGroup, 0f, m_SkipRequested ? 0.35f : 1f);
