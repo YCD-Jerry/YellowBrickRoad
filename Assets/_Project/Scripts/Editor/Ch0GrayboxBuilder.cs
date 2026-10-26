@@ -879,16 +879,35 @@ namespace YBR.EditorTools
             root.AddComponent<PlayerController>();
             root.AddComponent<PlayerInteractor>();
 
-            var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            body.name = "Body";
-            Object.DestroyImmediate(body.GetComponent<Collider>());
-            body.transform.SetParent(root.transform, false);
-            body.transform.localPosition = new Vector3(0f, 0.8f, 0f);
-            body.transform.localScale = new Vector3(0.55f, 0.8f, 0.55f);
-            body.GetComponent<Renderer>().sharedMaterial = Mat("Dorothy", new Color(0.35f, 0.5f, 0.82f));
-            body.layer = k_IgnoreRaycastLayer;
-            Box("Facing", root.transform, Vector3.zero, new Vector3(0.18f, 0.12f, 0.18f), "Skin", collider: false)
-                .transform.localPosition = new Vector3(0f, 1.35f, 0.25f);
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(CharacterArt.DorothyModelPath);
+            if (model != null)
+            {
+                // The Tripo Dorothy (SourceArt/tripo/dorothy), Humanoid, animated from her CharacterController.
+                // Kept under the name "Body" for the chapter directors; the skinned mesh is its child.
+                var visual = (GameObject)PrefabUtility.InstantiatePrefab(model, root.transform);
+                visual.name = "Body";
+                visual.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+                var animator = visual.GetComponent<Animator>() ?? visual.AddComponent<Animator>();
+                animator.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(CharacterArt.DorothyControllerPath);
+                animator.applyRootMotion = false;
+                animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                root.AddComponent<HumanoidAnimator>().Configure(animator);
+                foreach (var child in visual.GetComponentsInChildren<Transform>())
+                    child.gameObject.layer = k_IgnoreRaycastLayer;
+            }
+            else
+            {
+                var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                body.name = "Body";
+                Object.DestroyImmediate(body.GetComponent<Collider>());
+                body.transform.SetParent(root.transform, false);
+                body.transform.localPosition = new Vector3(0f, 0.8f, 0f);
+                body.transform.localScale = new Vector3(0.55f, 0.8f, 0.55f);
+                body.GetComponent<Renderer>().sharedMaterial = Mat("Dorothy", new Color(0.35f, 0.5f, 0.82f));
+                body.layer = k_IgnoreRaycastLayer;
+                Box("Facing", root.transform, Vector3.zero, new Vector3(0.18f, 0.12f, 0.18f), "Skin", collider: false)
+                    .transform.localPosition = new Vector3(0f, 1.35f, 0.25f);
+            }
 
             hand = Marker("Hand", root.transform, Vector3.zero);
             hand.localPosition = new Vector3(0.32f, 1f, 0.35f);
@@ -933,7 +952,7 @@ namespace YBR.EditorTools
             var model = AssetDatabase.LoadAssetAtPath<GameObject>(CharacterArt.TotoModelPath);
             if (model != null)
             {
-                // The rigged Blender Toto (SourceArt/blender/build/toto_build.py), animated from his agent.
+                // The rigged Toto (SourceArt/blender/build/toto_tripo.py), animated from his agent.
                 var visual = (GameObject)PrefabUtility.InstantiatePrefab(model, root.transform);
                 visual.name = "Visual";
                 visual.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);

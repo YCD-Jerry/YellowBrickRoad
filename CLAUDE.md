@@ -36,4 +36,4 @@ A Unity 6.3 URP web game (WebGPU) adapting the 1900 *Wonderful Wizard of Oz*, ne
 
 ## Reference
 
-The model for this project is Sac's (@Saccc_c) *The Little Prince: Among the Stars* (littleprince.dev): Opus + Tripo + Blender + Unity, WebGPU. Its look comes from lighting and post-processing, custom shaders (wind grass, cloud sea, water), detail textures and Tripo characters; that is the direction for our art passes.
+The model for this project is Sac's (@Saccc_c) *The Little Prince: Among the Stars* (littleprince.dev): Opus + Tripo + Blender + Unity, WebGPU. Its look comes from lighting and post-processing, custom shaders (wind grass, cloud sea, water), detail textures and Tripo characters; that is the direction for our art passes. Sac's how-to (follow it for characters): https://x.com/Saccc_c/status/2110694725640474759: T-pose turnaround → Tripo Studio web "multiview to 3D", Smart Mesh P2.0, quad, max precision → check the white model (fix with Edit Mesh) before Texture → Auto-Rig Pro in Blender → Mixamo clips → IK touch-ups for prop contact. Props use Tripo H3.1.

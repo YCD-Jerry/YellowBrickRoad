@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
@@ -16,6 +17,19 @@ namespace YBR.EditorTools
         public const string TotoControllerPath = TotoFolder + "/Toto.controller";
         const string k_TotoMaterialDir = TotoFolder + "/Materials";
         const string k_TotoCoatTexture = TotoFolder + "/Textures/T_TotoCoat_BaseColor.png";
+
+        // Dorothy: Tripo Smart Mesh P2.0, rigged by Tripo on the Mixamo skeleton, Humanoid avatar. The model
+        // file carries the Idle take; Walk and Run come from their own exports of the same rig (in place).
+        public const string DorothyFolder = "Assets/_Project/Art/Characters/Dorothy";
+        public const string DorothyModelPath = DorothyFolder + "/SK_Dorothy.fbx";
+        public const string DorothyControllerPath = DorothyFolder + "/Dorothy.controller";
+        const string k_DorothyMaterialPath = DorothyFolder + "/Materials/M_DorothyKansas.mat";
+        const string k_DorothyTexture = DorothyFolder + "/Textures/T_Dorothy_BaseColor.png";
+        /// <summary>Tripo normalises the model to 1 unit tall; Dorothy is a nine-year-old of 1.22 m.</summary>
+        const float k_DorothyHeight = 1.22f;
+
+        /// <summary>Clip file (in Animations/), and the travel speed (m/s) it is blended at.</summary>
+        static readonly (string clip, float speed)[] k_DorothyLocomotion = { ("Idle", 0f), ("Walk", 2.4f), ("Run", 5f) };
 
         // Animator parameters, shared with CompanionAnimator.
         public const string SpeedParam = "Speed";
@@ -39,10 +53,103 @@ namespace YBR.EditorTools
         public static void Import()
         {
             ImportToto();
+            ImportDorothy();
             Debug.Log("[YBR] Characters imported.");
         }
 
         public static bool TotoAvailable => AssetDatabase.LoadAssetAtPath<GameObject>(TotoModelPath) != null;
+        public static bool DorothyAvailable => AssetDatabase.LoadAssetAtPath<GameObject>(DorothyModelPath) != null;
+
+        static void ImportDorothy()
+        {
+            if (AssetImporter.GetAtPath(DorothyModelPath) is not ModelImporter model)
+            {
+                Debug.LogWarning("[YBR] Missing model " + DorothyModelPath);
+                return;
+            }
+
+            ProjectSetup.EnsureFolder(DorothyFolder + "/Materials");
+            var material = GetOrCreateMaterial(k_DorothyMaterialPath, Color.white, 0.2f, k_DorothyTexture);
+            HumanoidImport(model, null, "Idle", material);
+            var avatar = AssetDatabase.LoadAllAssetsAtPath(DorothyModelPath).OfType<Avatar>().First();
+            foreach (var (clip, _) in k_DorothyLocomotion)
+            {
+                if (clip == "Idle")
+                    continue;
+                if (AssetImporter.GetAtPath($"{DorothyFolder}/Animations/A_Dorothy_{clip}.fbx") is ModelImporter anim)
+                    HumanoidImport(anim, avatar, clip, material);
+            }
+            BuildDorothyController();
+        }
+
+        /// <summary>
+        /// One looping, in-place humanoid clip per file (Tripo writes a single take). Clips share the model's
+        /// avatar; every file's embedded material is remapped to the one textured material.
+        /// </summary>
+        static void HumanoidImport(ModelImporter importer, Avatar source, string clipName, Material material)
+        {
+            importer.globalScale = k_DorothyHeight;
+            importer.useFileScale = true;
+            importer.importCameras = false;
+            importer.importLights = false;
+            importer.isReadable = false;
+            importer.animationType = ModelImporterAnimationType.Human;
+            importer.avatarSetup = source == null ? ModelImporterAvatarSetup.CreateFromThisModel : ModelImporterAvatarSetup.CopyFromOther;
+            importer.sourceAvatar = source;
+            importer.importAnimation = true;
+            importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
+            foreach (var embedded in AssetDatabase.LoadAllAssetsAtPath(importer.assetPath).OfType<Material>())
+                importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), embedded.name), material);
+
+            var takes = importer.importedTakeInfos;
+            if (takes.Length > 0)
+            {
+                var take = takes[0];
+                importer.clipAnimations = new[]
+                {
+                    new ModelImporterClipAnimation
+                    {
+                        name = clipName,
+                        takeName = take.name,
+                        firstFrame = take.startTime * take.sampleRate,
+                        lastFrame = take.stopTime * take.sampleRate,
+                        loopTime = true,
+                        lockRootRotation = true,
+                        lockRootHeightY = true,
+                        lockRootPositionXZ = true,
+                        keepOriginalOrientation = true,
+                        keepOriginalPositionY = true,
+                        keepOriginalPositionXZ = true,
+                    },
+                };
+            }
+            importer.SaveAndReimport();
+        }
+
+        static AnimationClip DorothyClip(string name)
+        {
+            string path = name == "Idle" ? DorothyModelPath : $"{DorothyFolder}/Animations/A_Dorothy_{name}.fbx";
+            var clip = AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().FirstOrDefault(c => c.name == name);
+            if (clip == null)
+                Debug.LogWarning("[YBR] Dorothy has no clip " + name);
+            return clip;
+        }
+
+        /// <summary>Locomotion blend tree by travel speed (HumanoidAnimator sets "Speed").</summary>
+        static void BuildDorothyController()
+        {
+            AssetDatabase.DeleteAsset(DorothyControllerPath);
+            var controller = AnimatorController.CreateAnimatorControllerAtPath(DorothyControllerPath);
+            controller.AddParameter(SpeedParam, AnimatorControllerParameterType.Float);
+            var locomotion = controller.CreateBlendTreeInController("Locomotion", out var tree, 0);
+            tree.blendType = BlendTreeType.Simple1D;
+            tree.blendParameter = SpeedParam;
+            tree.useAutomaticThresholds = false;
+            foreach (var (clip, speed) in k_DorothyLocomotion)
+                tree.AddChild(DorothyClip(clip), speed);
+            controller.layers[0].stateMachine.defaultState = locomotion;
+            AssetDatabase.SaveAssets();
+        }
 
         static void ImportToto()
         {

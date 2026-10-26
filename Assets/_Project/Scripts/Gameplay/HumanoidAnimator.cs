@@ -1,0 +1,46 @@
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace YBR.Gameplay
+{
+    /// <summary>
+    /// Drives a humanoid's locomotion Animator (Idle / Walk / Run blended by "Speed") from how fast the
+    /// figure really moves: the player's CharacterController, an NPC's NavMeshAgent, or, when scripts move
+    /// the transform directly, its change in position. Clips play in place; the mover does the moving.
+    /// </summary>
+    public class HumanoidAnimator : MonoBehaviour
+    {
+        static readonly int k_Speed = Animator.StringToHash("Speed");
+
+        [SerializeField] Animator m_Animator;
+        [SerializeField] float m_SpeedDamping = 0.1f;
+
+        CharacterController m_Controller;
+        NavMeshAgent m_Agent;
+        Vector3 m_LastPosition;
+
+        public void Configure(Animator animator) => m_Animator = animator;
+
+        void Awake()
+        {
+            m_Controller = GetComponent<CharacterController>();
+            m_Agent = GetComponent<NavMeshAgent>();
+            m_LastPosition = transform.position;
+        }
+
+        void Update()
+        {
+            Vector3 velocity;
+            if (m_Controller != null && m_Controller.enabled)
+                velocity = m_Controller.velocity;
+            else if (m_Agent != null && m_Agent.enabled && m_Agent.isOnNavMesh)
+                velocity = m_Agent.velocity;
+            else
+                velocity = Time.deltaTime > 0f ? (transform.position - m_LastPosition) / Time.deltaTime : Vector3.zero;
+            m_LastPosition = transform.position;
+
+            velocity.y = 0f;
+            m_Animator.SetFloat(k_Speed, velocity.magnitude, m_SpeedDamping, Time.deltaTime);
+        }
+    }
+}
