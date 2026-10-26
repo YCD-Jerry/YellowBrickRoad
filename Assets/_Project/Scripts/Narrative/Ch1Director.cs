@@ -112,8 +112,8 @@ namespace YBR.Narrative
             m_Hud.SetObjective(L("ch1_obj_door"));
             yield return WaitForInteract(m_DoorInside, L("ch1_hint_door"));
 
-            // 1-2 The door opens and the colour floods in.
-            SetPlayerControl(false);
+            // 1-2 The door opens and the colour floods in. Dorothy keeps walking and looking round the
+            // whole time: the player takes in Oz as it brightens.
             m_Hud.ClearObjective();
             AudioDirector.PlayAt("SFX-11_door_open", m_Door.position);
             StartCoroutine(RotateLocal(m_Door, Quaternion.Euler(0f, 100f, 0f), 0.9f));
@@ -127,7 +127,6 @@ namespace YBR.Narrative
                 (Dorothy, L("ch1_dor_002")),
                 (null, L("ch1_narr_reveal_1")),
                 (null, L("ch1_narr_reveal_2")));
-            SetPlayerControl(true);
 
             // 1-3 Look around: the flowers, the birds, the brook.
             var lines = new[] { L("ch1_dor_003"), L("ch1_dor_004"), L("ch1_dor_005") };

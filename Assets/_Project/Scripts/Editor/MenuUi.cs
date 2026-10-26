@@ -330,10 +330,40 @@ namespace YBR.EditorTools
             return localized;
         }
 
-        /// <summary>A soft pill-shaped button: the band texture brightens under the mouse.</summary>
+        /// <summary>
+        /// A button on GPT's emerald-glass plate (ART-103), kept to its own shape and brightening under the
+        /// mouse; without the plate, a soft pill-shaped band.
+        /// </summary>
         public static Button Button(string name, Transform parent, Vector2 anchor, Vector2 position, Vector2 size, string key, Look look, float fontSize = 34f)
         {
             var rect = Place(Rect(name, parent), anchor, position, size);
+            var plate = AssetDatabase.LoadAssetAtPath<Texture2D>($"{ArtFolder}/UI_ButtonPlate.png");
+            if (plate != null)
+            {
+                // The whole button rect takes the clicks; the plate, a little taller than it, shows.
+                rect.gameObject.AddComponent<Image>().color = new Color(1f, 1f, 1f, 0f);
+                float aspect = (float)plate.width / plate.height;
+                float height = Mathf.Min(size.y * 1.1f, size.x * 1.3f / aspect);
+                var plateImage = Place(Rect("Plate", rect), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(height * aspect, height))
+                    .gameObject.AddComponent<RawImage>();
+                plateImage.texture = plate;
+                var plateButton = rect.gameObject.AddComponent<Button>();
+                plateButton.targetGraphic = plateImage;
+                var plateColors = plateButton.colors;
+                plateColors.normalColor = new Color(0.86f, 0.86f, 0.86f, 1f);
+                plateColors.highlightedColor = Color.white;
+                plateColors.pressedColor = new Color(0.7f, 0.7f, 0.7f, 1f);
+                plateColors.selectedColor = plateColors.normalColor;
+                plateColors.disabledColor = new Color(0.55f, 0.55f, 0.55f, 0.5f);
+                plateColors.fadeDuration = 0.15f;
+                plateButton.colors = plateColors;
+                var plateNavigation = plateButton.navigation;
+                plateNavigation.mode = Navigation.Mode.None;
+                plateButton.navigation = plateNavigation;
+                if (key != null)
+                    Label("Label", rect, fontSize, WarmWhite, TextAlignmentOptions.Center, key);
+                return plateButton;
+            }
             var back = rect.gameObject.AddComponent<RawImage>();
             back.texture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{ArtFolder}/UI_SubtitleBand.png");
             back.color = Color.white;
@@ -467,7 +497,16 @@ namespace YBR.EditorTools
         public static SettingsPanel SettingsPage(Transform parent)
         {
             var card = Place(Rect("SettingsCard", parent), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1240f, 1000f));
-            SoftBackdrop(card);
+            // GPT's night-blue paper panel with its gold filigree (ART-104), else the soft dark backdrop.
+            if (AssetDatabase.LoadAssetAtPath<Texture2D>($"{ArtFolder}/UI_SettingsPanel.png") is { } paper)
+            {
+                var back = Picture("Panel", card, "UI_SettingsPanel");
+                float width = 1500f, height = width * paper.height / paper.width;
+                back.rectTransform.offsetMin = new Vector2(-(width - 1240f) / 2f, -(height - 1000f) / 2f);
+                back.rectTransform.offsetMax = new Vector2((width - 1240f) / 2f, (height - 1000f) / 2f);
+            }
+            else
+                SoftBackdrop(card);
             var title = Place(Rect("Title", card), new Vector2(0.5f, 1f), new Vector2(0f, -110f), new Vector2(800f, 90f));
             Emerald(Label("Text", title, 76f, WarmWhite, TextAlignmentOptions.Center, "set_title"), 12f);
             var ornament = Place(Rect("Ornament", card), new Vector2(0.5f, 1f), new Vector2(0f, -170f), new Vector2(560f, 72f));

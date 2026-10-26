@@ -806,7 +806,8 @@ Isolated English title lettering, genuine transparent RGBA background. EXACT tex
 ```
 
 ### [ART-103] 菜单按钮底板
-- 状态：待做
+- 状态：已完成
+- ChatGPT 备注：内置image_gen，模型版本未提供。真实RGBA透明外部、无文字；翡翠玻璃长底板、金边及左右宝石。请求4:1但原生画布不是4:1，接入请裁透明边并按可见主体等比摆放；深绿艺术字叠在深绿底板上需实际对比验收。提示词及局限见concept/ART-103-104_generation_notes_v1.md。
 - 用途：「开始旅程」「设置」「继续」等按钮的底板，文字由游戏叠上去
 - 输出文件：concept/ART-103_ui_button_plate_v1.png
 - 尺寸：2048x512（4:1 横向），透明背景
@@ -817,7 +818,8 @@ A single horizontal ornamental button plate for a storybook video game menu, gen
 ```
 
 ### [ART-104] 设置面板底板
-- 状态：待做
+- 状态：已完成
+- ChatGPT 备注：内置image_gen，模型版本未提供。蓝绿纸纹柔边、细金花饰、大面积空白、真实透明外部，无文字或控件。纸纹比提示预期略重，需UI叠加检查。提示词及局限见concept/ART-103-104_generation_notes_v1.md。未改Unity。
 - 用途：设置页、暂停菜单的面板背景，文字和滑块由游戏叠上去
 - 输出文件：concept/ART-104_ui_settings_panel_v1.png
 - 尺寸：1536x1152（4:3），透明背景
@@ -930,7 +932,7 @@ A single small round faceted emerald gemstone set in a thin gold bezel, seen fro
 剧本已定稿：`docs/chapters/ch1_first_day_in_oz.md`（PR #1）。第一章场景已经搭好，现在用的是占位：黄色带子当黄砖路、胶囊当女巫和芒奇金人。下面这些图到了就能直接换上。**画面颜色正常、明亮**，和序章的灰色形成对比。只依据 1900 年原著和 Denslow，不画任何 1939 年电影元素（没有红宝石鞋、没有格琳达的粉裙和皇冠、没有螺旋形的黄砖路起点）。
 
 ### [ART-120] 第一章旁白插画（5 张）
-- 状态：进行中
+- 状态：已完成
 - 画风：选定画风
 - 用途：第一章的旁白页，全屏显示（同序章 ART-050 ~ 055 的做法），四周淡出到深色，图里没有文字
 - 尺寸：1536x1024
@@ -940,7 +942,7 @@ A single small round faceted emerald gemstone set in a thin gold bezel, seen fro
   - concept/ART-120c_ch1_end1_v1.png
   - concept/ART-120d_ch1_end2_v1.png
   - concept/ART-120e_ch1_end3_v1.png
-- ChatGPT 进度：120a已出v1/v2，推荐ART-120a_ch1_intro_v2.png（托托在关闭的门边回望）；其余进行中。透视局部并非建筑定位图，门窗墙面关系需Claude审核，原图保留。
+- ChatGPT 备注：5张均出v1/v2，推荐a～e全部v2，实际均1536×1024，内置image_gen。a修托托门边回望；b修门外奥兹草地；c去掉误加的翡翠城；d修为五位提琴手、平底银鞋；e去掉帽后错误粉色发带。提示词见concept/ART-120-126_generation_prompts_v1.md，逐图自查与路径见delivery_manifest。局部室内门窗位置并非完整建筑定位图；叙事图边缘暗淡较柔、环境偏暖，供Claude审核。未改Unity。
 - 提示词（每张一段，`{DOROTHY}` 用 STYLE_GUIDE 里的多萝西设定；`{DOROTHY_OZ}` = 同一个多萝西，换上洗得有点褪色的蓝白小格子布裙、粉色遮阳帽、银色便鞋，头发用普通布条扎起来，**不要蝴蝶结、不要辫子**）：
 
 ```text
@@ -956,7 +958,8 @@ e) From behind, in fresh morning light: {DOROTHY_OZ} with her basket and {TOTO} 
 ```
 
 ### [ART-121] 黄砖路无缝贴图
-- 状态：待做
+- 状态：已完成（原图已交付，接缝尚未通过）
+- ChatGPT 备注：内置image_gen；实际1254×1254。哑光金黄跑砖图案正确，未达到像素级无缝：左右/上下RGB边缘差15.22/23.10，相邻内部基线9.23/6.83。请Claude沿用已有贴图修缝流程后平铺验收，不能当作已验证无缝成品。
 - 画风：选定画风
 - 用途：黄砖路路面（游戏里平铺，约 2.4 米宽的路）
 - 输出文件：concept/ART-121_tex_yellow_brick_v1.png
@@ -968,7 +971,8 @@ A seamless tileable texture seen straight from above: a road paved with warm gol
 ```
 
 ### [ART-122] 奥兹草地地面无缝贴图
-- 状态：待做
+- 状态：已完成（原图已交付，接缝尚未通过）
+- ChatGPT 备注：内置image_gen；实际1254×1254。绿草和少量微小白黄花，平光无透视。左右/上下RGB边缘差8.33/10.12，相邻内部基线3.71/3.50；仍需Claude修缝并平铺验收，未冒称无缝通过。
 - 画风：选定画风
 - 用途：奥兹国草地的地面（120 米见方，平铺）
 - 输出文件：concept/ART-122_tex_oz_meadow_v1.png
@@ -980,7 +984,8 @@ A seamless tileable texture seen straight from above: soft lush green meadow gro
 ```
 
 ### [ART-123] 北方女巫四视图（给 Tripo）
-- 状态：待做
+- 状态：已完成
+- ChatGPT 备注：内置image_gen；实际1774×887。推荐v2（收窄手臂以避免跨栏，修侧视方向），已等分拆为v2_front/left/back/right，宽443/444、高887。全身含帽高约93%，白发老妇、褶裙星饰和帽铃清楚，无粉裙皇冠魔杖。实际A-pose角度约20°小于规则45°，便于完整拆分；帽尖弯曲与星饰位置存在轻微跨视角变化，Tripo前需审核。
 - 画风：选定画风
 - 输出文件：concept/ART-123_witch_north_turnaround_v1.png（拆分 `_front` `_left` `_back` `_right`）
 - 尺寸：2048x1024，A-pose，按全局规则 2 和 7
@@ -991,7 +996,8 @@ Character turnaround sheet, four views in a row (front, left side, back, right s
 ```
 
 ### [ART-124] 芒奇金人四视图（给 Tripo）
-- 状态：待做
+- 状态：已完成
+- ChatGPT 备注：内置image_gen；实际1774×887，已按四等分拆front/left/back/right（各边再去2像素以避开模型误加的白色分栏线，宽439/440、高887）。成年农夫面容、蓝装、帽铃和靴口蓝卷边清楚，高度约92%。A-pose收窄到约20°以保证各栏完整，帽尖偏高、胡须略浓；四视细节略有生成差异，Tripo前请审核。
 - 画风：选定画风
 - 输出文件：concept/ART-124_munchkin_turnaround_v1.png（拆分四张）
 - 尺寸：2048x1024，A-pose
@@ -1002,7 +1008,8 @@ Character turnaround sheet, four views in a row (front, left side, back, right s
 ```
 
 ### [ART-125] 芒奇金圆顶小屋（给 Tripo）
-- 状态：待做
+- 状态：已完成
+- ChatGPT 备注：内置image_gen；实际1536×1024。圆形蓝墙、光滑蓝穹顶、一门两圆窗与短石板路，单件无场景完整入画。实际视角偏正面略俯视而非明显3/4，屋顶生成小球饰；作Tripo参考请审核。
 - 画风：选定画风
 - 输出文件：concept/ART-125_munchkin_house_v1.png
 - 尺寸：1536x1024，道具图规则（3/4 俯视、单个物体、浅灰底）
@@ -1013,7 +1020,7 @@ A single small round Munchkin house from the 1900 book: a round cottage with a b
 ```
 
 ### [ART-126] 银鞋和小篮子（道具，给 Tripo）
-- 状态：待做
+- 状态：进行中
 - 画风：选定画风
 - 输出文件：concept/ART-126a_silver_shoes_v1.png、concept/ART-126b_bread_basket_v1.png
 - 尺寸：1024x1024，道具图规则

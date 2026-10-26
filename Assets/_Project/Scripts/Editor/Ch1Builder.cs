@@ -720,8 +720,10 @@ namespace YBR.EditorTools
                 if (asset == null)
                     return null;
                 var tree = (GameObject)PrefabUtility.InstantiatePrefab(asset, trees);
-                tree.transform.SetPositionAndRotation(OnGround(p.x, p.z), Quaternion.Euler(0f, Range(0f, 360f), 0f));
-                tree.transform.localScale = Vector3.one * scale;
+                // On top of the model's own root transform: the textured-trees FBXs come in at x100 and
+                // tipped -90 degrees, and overwriting that left them a few centimetres tall.
+                tree.transform.SetPositionAndRotation(OnGround(p.x, p.z), Quaternion.Euler(0f, Range(0f, 360f), 0f) * asset.transform.rotation);
+                tree.transform.localScale = asset.transform.localScale * scale;
                 foreach (var renderer in tree.GetComponentsInChildren<Renderer>())
                 {
                     var materials = renderer.sharedMaterials;
@@ -736,10 +738,16 @@ namespace YBR.EditorTools
                     }
                     renderer.sharedMaterials = materials;
                 }
-                var trunk = tree.AddComponent<CapsuleCollider>();
-                trunk.radius = 0.3f / scale;
-                trunk.height = 3f / scale;
-                trunk.center = new Vector3(0f, 1.5f / scale, 0f);
+                // The trunk on its own upright, unscaled child, whatever the model's root does.
+                var trunkGo = new GameObject("Trunk");
+                trunkGo.transform.SetParent(tree.transform, false);
+                trunkGo.transform.SetPositionAndRotation(tree.transform.position, Quaternion.identity);
+                var lossy = tree.transform.lossyScale;
+                trunkGo.transform.localScale = new Vector3(1f / lossy.x, 1f / lossy.y, 1f / lossy.z);
+                var trunk = trunkGo.AddComponent<CapsuleCollider>();
+                trunk.radius = 0.3f * scale;
+                trunk.height = 3f;
+                trunk.center = new Vector3(0f, 1.5f, 0f);
                 return tree;
             }
             void Tree(Vector3 p, float scale)

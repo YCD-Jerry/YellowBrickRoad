@@ -1,0 +1,172 @@
+[
+  {
+    "id": "120a-v1",
+    "filename": "ART-120a_ch1_intro_v1.png",
+    "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\ART-120a_ch1_intro_v1.png",
+    "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a17357-a9ef-7633-8fe4-23899b18587b\\exec-5a1f7c9b-a553-49ee-93f5-2dc9f9202aa9.png",
+    "width": 1536,
+    "height": 1024,
+    "notes": "晨光和角色一致，托托误在床上；待修v2。",
+    "tool": "built-in image_gen; model version not exposed"
+  },
+  {
+    "id": "120a-v2",
+    "filename": "ART-120a_ch1_intro_v2.png",
+    "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\ART-120a_ch1_intro_v2.png",
+    "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a17357-a9ef-7633-8fe4-23899b18587b\\exec-c407bfbe-cec7-4735-a156-173e8387c714.png",
+    "width": 1536,
+    "height": 1024,
+    "notes": "Recommended. Dog moved to closed door; warm shaft and waking pose correct. Partial interior is not strict architectural plan; door-window alignment differs from floor plan.",
+    "tool": "built-in image_gen; model version not exposed"
+  },
+  {
+    "id": "120b",
+    "filename": "ART-120b_ch1_kiss_mark_v1.png",
+    "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\ART-120b_ch1_kiss_mark_v1.png",
+    "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a17357-a9ef-7633-8fe4-23899b18587b\\exec-f1ced575-3dd1-436a-8581-0faf178fecb8.png",
+    "width": 1536,
+    "height": 1024,
+    "notes": "Forehead circular light and matching water reflection clear; dog paws on washstand. Background door exposes prairie-like terrain despite relocation to Oz; vignette is subtle. Review background.",
+    "tool": "built-in image_gen; model version not exposed"
+  },
+  {
+    "id": "120c-v1",
+    "filename": "ART-120c_ch1_end1_v1.png",
+    "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\ART-120c_ch1_end1_v1.png",
+    "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a17357-a9ef-7633-8fe4-23899b18587b\\exec-cc51f6b4-1006-4b98-9b71-65ff3f2833a6.png",
+    "width": 1536,
+    "height": 1024,
+    "notes": "Costume, silver shoes, blue fences and bowing adults clear. Unrequested Emerald City on horizon; remove in v2.",
+    "tool": "built-in image_gen; model version not exposed"
+  },
+  {
+    "id": "120c-v2",
+    "filename": "ART-120c_ch1_end1_v2.png",
+    "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\ART-120c_ch1_end1_v2.png",
+    "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a17357-a9ef-7633-8fe4-23899b18587b\\exec-2fe3e0f7-5323-4f11-8b19-be120bbb08e7.png",
+    "width": 1536,
+    "height": 1024,
+    "notes": "Recommended. Removed premature Emerald City, blue cottage walls. Pink bonnet, silver shoes, dog and bowing adult Munchkins clear. Dome has painted masonry detail rather than perfectly smooth.",
+    "tool": "built-in image_gen; model version not exposed"
+  },
+  {
+    "id": "120d-v1",
+    "filename": "ART-120d_ch1_end2_v1.png",
+    "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\ART-120d_ch1_end2_v1.png",
+    "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a17357-a9ef-7633-8fe4-23899b18587b\\exec-cc5a8e40-6088-431a-be95-01fef6621750.png",
+    "width": 1536,
+    "height": 1024,
+    "notes": "Feast, dancing and seated Dorothy/dog clear. Six fiddlers instead of five; silver shoes have taller heels. Correct in v2.",
+    "tool": "built-in image_gen; model version not exposed"
+  },
+  {
+    "id": "120d-v2",
+    "filename": "ART-120d_ch1_end2_v2.png",
+    "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\ART-120d_ch1_end2_v2.png",
+    "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a17357-a9ef-7633-8fe4-23899b18587b\\exec-02976c3c-b2d9-4d55-9483-c9622801c197.png",
+    "width": 1536,
+    "height": 1024,
+    "notes": "Recommended. Five fiddlers now visible and flat silver slippers. Meal and dancing intact. Small bow-like shoe ornaments remain; clothing has varied blues.",
+    "tool": "built-in image_gen; model version not exposed"
+  },
+  {
+    "id": "120e-v1",
+    "filename": "ART-120e_ch1_end3_v1.png",
+    "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\ART-120e_ch1_end3_v1.png",
+    "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a17357-a9ef-7633-8fe4-23899b18587b\\exec-5ceaa5bf-dd00-4cdc-8f08-fe360eefc338.png",
+    "width": 1536,
+    "height": 1024,
+    "notes": "Departure, basket and waving adults clear. Pink ties incorrectly attached to back of bonnet; correct in v2.",
+    "tool": "built-in image_gen; model version not exposed"
+  },
+  {
+    "id": "120e-v2",
+    "filename": "ART-120e_ch1_end3_v2.png",
+    "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\ART-120e_ch1_end3_v2.png",
+    "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a17357-a9ef-7633-8fe4-23899b18587b\\exec-4ce5d11e-27e5-4607-afa0-b8297d1fcf24.png",
+    "width": 1536,
+    "height": 1024,
+    "notes": "Recommended. Removed erroneous pink ribbon from bonnet back; plain gathered hair, rear departure, basket, silver shoes and waving Munchkins clear.",
+    "tool": "built-in image_gen; model version not exposed"
+  },
+  {
+    "id": "120b-v2",
+    "filename": "ART-120b_ch1_kiss_mark_v2.png",
+    "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\ART-120b_ch1_kiss_mark_v2.png",
+    "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a17357-a9ef-7633-8fe4-23899b18587b\\exec-6da48185-32b2-446b-89cd-9fd93148f8ca.png",
+    "width": 1536,
+    "height": 1024,
+    "notes": "Recommended. Replaced prairie outside doorway with colorful Oz meadow; forehead mark and reflection preserved.",
+    "tool": "built-in image_gen; model version not exposed"
+  },
+  {
+    "id": "121",
+    "filename": "ART-121_tex_yellow_brick_v1.png",
+    "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\ART-121_tex_yellow_brick_v1.png",
+    "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a17357-a9ef-7633-8fe4-23899b18587b\\exec-32baaa10-3a46-4719-88ee-984b0ec1ebff.png",
+    "width": 1254,
+    "height": 1254,
+    "notes": "Golden matte running-bond bricks, no perspective. Actual row/column count differs from requested. Seam check pending.",
+    "tool": "built-in image_gen; model version not exposed"
+  },
+  {
+    "id": "122",
+    "filename": "ART-122_tex_oz_meadow_v1.png",
+    "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\ART-122_tex_oz_meadow_v1.png",
+    "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a17357-a9ef-7633-8fe4-23899b18587b\\exec-c4061a5f-2bc9-404d-8043-fcf688eba031.png",
+    "width": 1254,
+    "height": 1254,
+    "notes": "Painterly short green grass and sparse tiny flowers. No perspective or cast shadows. Seam check pending.",
+    "tool": "built-in image_gen; model version not exposed"
+  },
+  {
+    "id": "123-v1",
+    "filename": "ART-123_witch_north_turnaround_v1.png",
+    "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\ART-123_witch_north_turnaround_v1.png",
+    "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a17357-a9ef-7633-8fe4-23899b18587b\\exec-46f1ad65-f44c-42bd-80f4-b4f5dc752a20.png",
+    "width": 1774,
+    "height": 887,
+    "notes": "Kind elderly witch, white pleated star gown and bell hat clear. Front/back fingertips cross quarter boundaries; cannot safely equal-split. Profile direction opposite requested; revise v2.",
+    "tool": "built-in image_gen; model version not exposed"
+  },
+  {
+    "id": "123-v2",
+    "filename": "ART-123_witch_north_turnaround_v2.png",
+    "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\ART-123_witch_north_turnaround_v2.png",
+    "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a17357-a9ef-7633-8fe4-23899b18587b\\exec-ece05654-f681-4c40-9895-f7f527c48c98.png",
+    "width": 1774,
+    "height": 887,
+    "notes": "Recommended. Arms fit quarters; front/nose-left/back/nose-right order corrected. Figure about93 percent height, consistent hat and star gown; pose narrower than standard45degree A-pose.",
+    "tool": "built-in image_gen; model version not exposed"
+  },
+  {
+    "id": "124",
+    "filename": "ART-124_munchkin_turnaround_v1.png",
+    "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\ART-124_munchkin_turnaround_v1.png",
+    "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a17357-a9ef-7633-8fe4-23899b18587b\\exec-61e740a3-3d13-4058-aac4-83e1ba9575d0.png",
+    "width": 1774,
+    "height": 887,
+    "notes": "Mature farmer, same-blue clothing, bell hat, folded blue boot tops. Four views fit cells; generated white cell dividers removed from crop margins. Hat point tall and beard somewhat full; review.",
+    "tool": "built-in image_gen; model version not exposed"
+  },
+  {
+    "id": "125",
+    "filename": "ART-125_munchkin_house_v1.png",
+    "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\ART-125_munchkin_house_v1.png",
+    "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a17357-a9ef-7633-8fe4-23899b18587b\\exec-2d88259b-bdfd-48ca-bc45-63ae0bf02470.png",
+    "width": 1536,
+    "height": 1024,
+    "notes": "Single all-blue round cottage, smooth dome, door and two windows, short stone path. Actual camera is nearly frontal elevated rather than strong three-quarter. Roof has a small finial; no extra scenery.",
+    "tool": "built-in image_gen; model version not exposed"
+  },
+  {
+    "id": "126a",
+    "filename": "ART-126a_silver_shoes_v1.png",
+    "path": "D:\\GameDev\\YellowBrickRoad\\SourceArt\\concept\\ART-126a_silver_shoes_v1.png",
+    "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a17357-a9ef-7633-8fe4-23899b18587b\\exec-a5d24119-fb67-4458-9a8d-21e0492b83c6.png",
+    "width": 1254,
+    "height": 1254,
+    "notes": "One whole matching pair of simple silver low flat slippers, no ruby/gems/bows. Material microtexture is more realistic than requested and subtle contact shadows remain; review before modeling.",
+    "tool": "built-in image_gen; model version not exposed"
+  }
+]
