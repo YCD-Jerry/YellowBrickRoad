@@ -727,6 +727,15 @@ namespace YBR.EditorTools
             if (!flying)
                 door.localRotation = Quaternion.Euler(0f, 100f, 0f);
             parts.Door = door;
+            // The door leaf is solid however it stands (open, Dorothy walks round it, not through it). On
+            // its own child on the ignored layer, so the camera, which keeps off the house layer, isn't
+            // pushed about by it and the NavMesh isn't baked round it.
+            var leaf = door.GetComponent<MeshFilter>().sharedMesh.bounds;
+            var leafCollider = new GameObject("DoorLeafCollider") { layer = k_IgnoreRaycastLayer };
+            leafCollider.transform.SetParent(door, false);
+            var leafBox = leafCollider.AddComponent<BoxCollider>();
+            leafBox.center = leaf.center;
+            leafBox.size = leaf.size;
 
             // The trap door lid rides on the graybox hinge, which the director rotates.
             var trap = house.transform.Find("HS_Trapdoor");

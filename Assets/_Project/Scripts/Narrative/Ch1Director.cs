@@ -48,8 +48,7 @@ namespace YBR.Narrative
         [SerializeField] Transform m_WitchHat;
         [SerializeField] GameObject m_Slate;
         [SerializeField] Transform[] m_Munchkins;
-        [SerializeField] Transform m_WitchStand;
-        [SerializeField] Transform[] m_MunchkinStands;
+        [Tooltip("Where the Witch and the Munchkins come out of the trees (they walk up to Dorothy from that side).")]
         [SerializeField] Transform m_TreeLine;
 
         [Header("Dorothy's Oz clothes")]
@@ -61,6 +60,8 @@ namespace YBR.Narrative
         [SerializeField] Texture2D m_IntroArt;
         [SerializeField] Texture2D m_KissArt;
         [SerializeField] Texture2D[] m_EndArt;
+
+        static Vector3 Flat(Vector3 v) => new(v.x, 0f, v.z);
 
         static LocalizedString L(string key) => Loc.Get(Loc.Ch1, key);
         static LocalizedString Witch => UI("spk_witch_north");
@@ -188,15 +189,31 @@ namespace YBR.Narrative
 
         IEnumerator MeetTheWitch()
         {
-            SetPlayerControl(false);
-            AudioDirector.PlayAt("UI-02", m_TreeLine.position, 1f);    // the bells on their hats, until a bell sound arrives
+            // They come out of the trees on the side of the tree line, a short walk from wherever Dorothy
+            // is, and stop in front of her. She can still walk about and look round while they come.
+            var dorothy = m_Player.transform.position;
+            var toTrees = m_TreeLine.position - dorothy;
+            toTrees.y = 0f;
+            toTrees = toTrees.sqrMagnitude > 0.01f ? toTrees.normalized : Vector3.forward;
+            var across = Vector3.Cross(Vector3.up, toTrees);
+            Vector3 Stand(Vector3 flat)
+            {
+                var p = dorothy + flat;
+                return new Vector3(p.x, OzLand.GroundHeight(p.x, p.z) + m_TreeLine.position.y, p.z);
+            }
+            float start = Mathf.Min(9f, Vector3.Distance(Flat(m_TreeLine.position), Flat(dorothy)));
+            AudioDirector.PlayAt("UI-02", Stand(toTrees * start), 1f);    // the bells on their hats, until a bell sound arrives
+            m_Witch.position = Stand(toTrees * start);
             m_Witch.gameObject.SetActive(true);
             for (int i = 0; i < m_Munchkins.Length; i++)
             {
+                float side = (i - 1) * 1.1f;
+                m_Munchkins[i].position = Stand(toTrees * (start + 1.2f) + across * side);
                 m_Munchkins[i].gameObject.SetActive(true);
-                StartCoroutine(WalkTo(m_Munchkins[i], m_MunchkinStands[i].position, 1.2f));
+                StartCoroutine(WalkTo(m_Munchkins[i], Stand(toTrees * 2.8f + across * side * 1.2f), 1.4f));
             }
-            yield return WalkTo(m_Witch, m_WitchStand.position, 1.1f);
+            yield return WalkTo(m_Witch, Stand(toTrees * 1.7f), 1.3f);
+            SetPlayerControl(false);
             yield return Face(m_Witch, m_Player.transform.position);
             foreach (var m in m_Munchkins)
                 StartCoroutine(Face(m, m_Player.transform.position));

@@ -148,7 +148,7 @@ namespace YBR.EditorTools
             }
             SyncLettering();
             // Codex's menu painting (ART-090) and title lettering (ART-091, ART-097/098): full size, no power-of-two stretch.
-            foreach (var name in new[] { "UI_MenuBackground", "UI_Logo_zh", "UI_Logo_en", "UI_SliderKnob" })
+            foreach (var name in new[] { "UI_MenuBackground", "UI_Logo_zh", "UI_Logo_en", "UI_SliderKnob", "UI_SettingsPanel" })
             {
                 if (AssetImporter.GetAtPath($"{ArtFolder}/{name}.png") is not TextureImporter importer)
                     continue;
@@ -331,62 +331,18 @@ namespace YBR.EditorTools
         }
 
         /// <summary>
-        /// A button on GPT's emerald-glass plate (ART-103), kept to its own shape and brightening under the
-        /// mouse; without the plate, a soft pill-shaped band.
+        /// A button that is just its words (the user's call: no plate or band behind them); an invisible
+        /// rect takes the clicks.
         /// </summary>
         public static Button Button(string name, Transform parent, Vector2 anchor, Vector2 position, Vector2 size, string key, Look look, float fontSize = 34f)
         {
             var rect = Place(Rect(name, parent), anchor, position, size);
-            var plate = AssetDatabase.LoadAssetAtPath<Texture2D>($"{ArtFolder}/UI_ButtonPlate.png");
-            if (plate != null)
-            {
-                // The whole button rect takes the clicks; the plate, a little taller than it, shows.
-                rect.gameObject.AddComponent<Image>().color = new Color(1f, 1f, 1f, 0f);
-                float aspect = (float)plate.width / plate.height;
-                float height = Mathf.Min(size.y * 1.1f, size.x * 1.3f / aspect);
-                var plateImage = Place(Rect("Plate", rect), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(height * aspect, height))
-                    .gameObject.AddComponent<RawImage>();
-                plateImage.texture = plate;
-                var plateButton = rect.gameObject.AddComponent<Button>();
-                plateButton.targetGraphic = plateImage;
-                var plateColors = plateButton.colors;
-                plateColors.normalColor = new Color(0.86f, 0.86f, 0.86f, 1f);
-                plateColors.highlightedColor = Color.white;
-                plateColors.pressedColor = new Color(0.7f, 0.7f, 0.7f, 1f);
-                plateColors.selectedColor = plateColors.normalColor;
-                plateColors.disabledColor = new Color(0.55f, 0.55f, 0.55f, 0.5f);
-                plateColors.fadeDuration = 0.15f;
-                plateButton.colors = plateColors;
-                var plateNavigation = plateButton.navigation;
-                plateNavigation.mode = Navigation.Mode.None;
-                plateButton.navigation = plateNavigation;
-                if (key != null)
-                    Label("Label", rect, fontSize, WarmWhite, TextAlignmentOptions.Center, key);
-                return plateButton;
-            }
             var back = rect.gameObject.AddComponent<RawImage>();
-            back.texture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{ArtFolder}/UI_SubtitleBand.png");
             back.color = Color.white;
             var button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = back;
             var colors = button.colors;
-            if (look == Look.Light)
-            {
-                colors.normalColor = new Color(1f, 1f, 1f, 0.55f);
-                colors.highlightedColor = new Color(1f, 0.92f, 0.75f, 1f);
-                colors.pressedColor = new Color(1f, 0.85f, 0.6f, 1f);
-                colors.selectedColor = colors.normalColor;
-                colors.disabledColor = new Color(1f, 1f, 1f, 0.2f);
-            }
-            else
-            {
-                // On paper the band reads as a faint brown wash that deepens on hover.
-                colors.normalColor = new Color(0.55f, 0.4f, 0.25f, 0.12f);
-                colors.highlightedColor = new Color(0.55f, 0.38f, 0.2f, 0.32f);
-                colors.pressedColor = new Color(0.5f, 0.32f, 0.16f, 0.45f);
-                colors.selectedColor = colors.normalColor;
-                colors.disabledColor = new Color(0.5f, 0.45f, 0.4f, 0.06f);
-            }
+            colors.normalColor = colors.highlightedColor = colors.pressedColor = colors.selectedColor = colors.disabledColor = Color.clear;
             colors.fadeDuration = 0.15f;
             button.colors = colors;
             var navigation = button.navigation;

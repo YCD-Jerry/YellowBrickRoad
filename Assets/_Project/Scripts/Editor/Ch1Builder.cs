@@ -166,13 +166,6 @@ namespace YBR.EditorTools
             var munchkins = new Transform[3];
             for (int i = 0; i < 3; i++)
                 munchkins[i] = StoryFigure("Munchkin" + (i + 1), meadow, treeLine.position + new Vector3(-1f + i, 0f, -1.2f), 45f, munchkinBlues[i], 0.62f, munchkinBlues[i] * 0.85f, out _);
-            var witchStand = Marker("WitchStand", meadow, new Vector3(-1.4f, 0.62f, -6.4f));
-            var munchkinStands = new[]
-            {
-                Marker("MunchkinStand1", meadow, new Vector3(-2.9f, 0.62f, -7.0f)),
-                Marker("MunchkinStand2", meadow, new Vector3(-0.1f, 0.62f, -7.4f)),
-                Marker("MunchkinStand3", meadow, new Vector3(-2.2f, 0.62f, -8.2f)),
-            };
 
             // ---- Dorothy beside her bed, Toto at her feet ----
             var player = BuildDorothy(new Vector3(2.1f, k_FloorTop, -1.95f), 270f, out var hand, out var glow, out var cameraTarget);
@@ -246,8 +239,6 @@ namespace YBR.EditorTools
             Set(director, "m_WitchHat", witchHat);
             Set(director, "m_Slate", slate);
             SetArray(director, "m_Munchkins", munchkins);
-            Set(director, "m_WitchStand", witchStand);
-            SetArray(director, "m_MunchkinStands", munchkinStands);
             Set(director, "m_TreeLine", treeLine);
             Set(director, "m_DorothyBody", player.transform.Find("Body").GetComponent<Renderer>());
             Set(director, "m_GinghamDress", gingham);

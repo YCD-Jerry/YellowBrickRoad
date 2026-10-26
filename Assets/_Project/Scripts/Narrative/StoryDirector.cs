@@ -51,12 +51,16 @@ namespace YBR.Narrative
         /// <summary>The player has control and the game isn't paused: gate every "wait for a key" on this.</summary>
         protected bool PlayerCanAct => m_Player.InputEnabled && !GamePause.IsPaused;
 
+        /// <summary>
+        /// Lets Dorothy walk and use F, or holds her still for a scene. The camera stays the player's either
+        /// way (the user's call: never take the view away), so they can always turn to see what happens.
+        /// </summary>
         protected void SetPlayerControl(bool enabled)
         {
             m_Player.InputEnabled = enabled;
             m_Interactor.enabled = enabled;
-            m_Look.LookEnabled = enabled;
-            m_Cursor.SetAllowLock(enabled);
+            m_Look.LookEnabled = true;
+            m_Cursor.SetAllowLock(true);
         }
 
         // ---- Markers ----
@@ -192,6 +196,8 @@ namespace YBR.Narrative
                         float lift = walker.position.y - from.position.y;
                         for (int i = 1; i < path.corners.Length; i++)
                             points.Add(path.corners[i] + Vector3.up * lift);
+                        // End on the ground there too, not at the height it started from (Oz has hills).
+                        destination.y = to.position.y + lift;
                     }
                 }
             }

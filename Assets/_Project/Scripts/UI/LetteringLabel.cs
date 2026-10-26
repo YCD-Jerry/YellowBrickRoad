@@ -19,8 +19,11 @@ namespace YBR.UI
         [SerializeField] RawImage m_Image;
         [Tooltip("Height of the picture on screen (the pictures carry about 6% clear margin).")]
         [SerializeField] float m_Height = 64f;
+        [Tooltip("Size in English relative to Chinese (long English lines can run smaller).")]
+        [SerializeField] float m_EnglishScale = 1f;
 
         TMP_Text m_Text;
+        float m_FontSize;
 
         public void Configure(Texture2D chinese, Texture2D english, RawImage image, float height)
         {
@@ -33,6 +36,8 @@ namespace YBR.UI
         void OnEnable()
         {
             m_Text = GetComponent<TMP_Text>();
+            if (m_FontSize <= 0f)
+                m_FontSize = m_Text.fontSize;
             LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
             Refresh();
         }
@@ -46,12 +51,14 @@ namespace YBR.UI
             var locale = LocalizationSettings.HasSettings ? LocalizationSettings.SelectedLocale : null;
             bool english = locale != null && locale.Identifier.Code.StartsWith("en");
             var picture = english ? m_English : m_Chinese;
+            float scale = english ? m_EnglishScale : 1f;
+            m_Text.fontSize = m_FontSize * scale;
             m_Text.enabled = picture == null;
             m_Image.gameObject.SetActive(picture != null);
             if (picture == null)
                 return;
             m_Image.texture = picture;
-            m_Image.rectTransform.sizeDelta = new Vector2(m_Height * picture.width / picture.height, m_Height);
+            m_Image.rectTransform.sizeDelta = new Vector2(m_Height * scale * picture.width / picture.height, m_Height * scale);
         }
     }
 }

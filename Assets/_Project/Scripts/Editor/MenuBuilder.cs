@@ -130,7 +130,10 @@ namespace YBR.EditorTools
             logoEn.gameObject.AddComponent<Button>().transition = Selectable.Transition.None;
 
             var subtitle = Place(Rect("Subtitle", column), new Vector2(k_TitleX, 0.465f), Vector2.zero, new Vector2(1000f, 90f));
-            Emerald(Label("Text", subtitle, 54f, WarmWhite, TextAlignmentOptions.Center, "menu_subtitle"), 10f);
+            var subtitleText = Emerald(Label("Text", subtitle, 54f, WarmWhite, TextAlignmentOptions.Center, "menu_subtitle"), 10f);
+            // "Follow the Yellow Brick Road" runs far longer than its Chinese, so it sits smaller.
+            if (subtitleText.TryGetComponent<LetteringLabel>(out var subtitleLettering))
+                SetFloat(subtitleLettering, "m_EnglishScale", 0.62f);
 
             var start = Emerald(Button("Start", column, new Vector2(k_TitleX, 0.33f), Vector2.zero, new Vector2(600f, 130f), "menu_start", Look.Ink, 66f));
             var settings = Emerald(Button("Settings", column, new Vector2(k_TitleX, 0.21f), Vector2.zero, new Vector2(460f, 110f), "menu_settings", Look.Ink, 54f));
