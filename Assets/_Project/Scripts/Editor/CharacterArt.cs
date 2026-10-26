@@ -7,7 +7,7 @@ namespace YBR.EditorTools
 {
     /// <summary>
     /// Import settings, materials and Animator controller for the rigged characters built in Blender
-    /// (SourceArt/blender/build/toto_build.py and toto_anim.py). Re-run after re-exporting a model.
+    /// (Toto: SourceArt/blender/build/toto_tripo.py and toto_anim.py). Re-run after re-exporting a model.
     /// </summary>
     public static class CharacterArt
     {
@@ -15,6 +15,7 @@ namespace YBR.EditorTools
         public const string TotoModelPath = TotoFolder + "/SK_Toto.fbx";
         public const string TotoControllerPath = TotoFolder + "/Toto.controller";
         const string k_TotoMaterialDir = TotoFolder + "/Materials";
+        const string k_TotoCoatTexture = TotoFolder + "/Textures/T_TotoCoat_BaseColor.png";
 
         // Animator parameters, shared with CompanionAnimator.
         public const string SpeedParam = "Speed";
@@ -25,13 +26,13 @@ namespace YBR.EditorTools
         /// <summary>Clip name, and the travel speed (m/s) it is blended at. Sit and Wag are states of their own.</summary>
         static readonly (string clip, float speed)[] k_Locomotion = { ("Idle", 0f), ("Walk", 0.5f), ("Run", 1.8f) };
 
-        /// <summary>Base colors match toto_build.py; smoothness gives the black coat its silky sheen.</summary>
-        static readonly Dictionary<string, (Color color, float smoothness)> k_TotoMaterials = new()
+        /// <summary>
+        /// Tripo's coat texture reads dark brown; the tint takes it toward the book's black dog, and the
+        /// smoothness gives the coat its silky sheen.
+        /// </summary>
+        static readonly Dictionary<string, (Color tint, float smoothness, string texture)> k_TotoMaterials = new()
         {
-            { "M_TotoFur", (new Color(0.035f, 0.035f, 0.04f), 0.38f) },
-            { "M_TotoFurSheen", (new Color(0.065f, 0.063f, 0.07f), 0.5f) },
-            { "M_TotoEye", (new Color(0.035f, 0.02f, 0.012f), 0.92f) },
-            { "M_TotoNose", (new Color(0.02f, 0.02f, 0.022f), 0.65f) },
+            { "M_TotoCoat", (new Color(0.62f, 0.6f, 0.62f), 0.35f, k_TotoCoatTexture) },
         };
 
         [MenuItem("YBR/Setup/5. Import Characters")]
@@ -64,7 +65,7 @@ namespace YBR.EditorTools
             importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
             foreach (var pair in k_TotoMaterials)
             {
-                var material = GetOrCreateMaterial($"{k_TotoMaterialDir}/{pair.Key}.mat", pair.Value.color, pair.Value.smoothness);
+                var material = GetOrCreateMaterial($"{k_TotoMaterialDir}/{pair.Key}.mat", pair.Value.tint, pair.Value.smoothness, pair.Value.texture);
                 importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), pair.Key), material);
             }
 
@@ -92,7 +93,7 @@ namespace YBR.EditorTools
             BuildTotoController();
         }
 
-        static Material GetOrCreateMaterial(string path, Color color, float smoothness)
+        static Material GetOrCreateMaterial(string path, Color color, float smoothness, string texturePath = null)
         {
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (material == null)
@@ -102,6 +103,8 @@ namespace YBR.EditorTools
             }
             material.SetColor("_BaseColor", color);
             material.SetFloat("_Smoothness", smoothness);
+            if (texturePath != null)
+                material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath));
             EditorUtility.SetDirty(material);
             return material;
         }

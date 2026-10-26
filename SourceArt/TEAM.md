@@ -167,6 +167,7 @@ Claude 在 Blender 里整理、绑骨，再接 Mixamo 动作 → 导入 Unity
 - **Tripo 自带绑定试验**（2026-10-26，各 20 额度，余 3380）：
   - 多萝西（人形、Mixamo 骨骼预设）：**可用**。65 根 `mixamorig:` 骨骼，含手指、脖子、头；所有顶点都有权重，每个顶点最多 4 根骨骼影响（Unity 合适）。在 Tripo 里套"行走"预设，裙子、围裙跟腿走，没有撕裂。导出 `SourceArt/tripo/dorothy/dorothy_tripo_p2_v1_rigged.fbx`（导出不扣额度，套预设动作预览也不扣）。Mixamo 动作可直接套。
   - 托托（"其他"类型，自动识别四足）：**不能用**。只有四条腿和一段背脊，没有脖子、头和尾巴的骨骼，肚子下还多一根错位的骨头；套"行走"时腿会动，头和尾巴完全僵住。没有导出。
+- **托托进游戏**（2026-10-26，用户决定先不买 Auto-Rig Pro）：新脚本 `SourceArt/blender/build/toto_tripo.py` 把 Tripo 托托缩到 0.46 m，删掉 4 个碎点，其余 43 片零散毛发按"整片跟着根部皮肤走"绑定（不会被两根骨头拉长）；骨骼沿用 `toto_build.py` 的 26 根同名骨骼，所以 `toto_anim.py` 的 Idle/Walk/Run/Sit/Wag 和 Unity 的 `Toto.controller` 原样能用。没有用 Rigify：Rigify 的骨骼名和控制器不同，要重做五个动作和 Unity 动画机。权重：体素外壳 + 自动权重（托托太小，按 10 倍尺寸算），再按最近表面复制回原模型，每个顶点最多 4 根骨骼。摆姿势检查图在 `SourceArt/blender/toto/review/`。Unity：`SK_Toto.fbx` 已替换灰盒托托，材质 `M_TotoCoat`（2K 贴图 `T_TotoCoat_BaseColor.png`，颜色乘 0.62 往原著的黑色靠），12431 三角面，碰撞体沿用场景里原来的（尺寸没变）。还没在游戏里看效果。
 - **等用户**：注册 Mixamo；购买 Auto-Rig Pro（购买前确认支持 Blender 5.2）。
 
 ---

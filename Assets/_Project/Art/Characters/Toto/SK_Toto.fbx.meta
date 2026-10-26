@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_TotoCoat
+    second: {fileID: 2100000, guid: 22b76a5497073f14bb186d825ff0492b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_TotoEye
     second: {fileID: 2100000, guid: 52eb8a0415657964692c364bc373ca51, type: 2}
   - first:
