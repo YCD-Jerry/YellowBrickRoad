@@ -1,0 +1,59 @@
+# 换账号、换电脑后怎么恢复工作
+
+这个仓库（GitHub 私有仓库 `YCD-Jerry/YellowBrickRoad`）是项目**唯一的备份**。Claude 的聊天记录、本机记忆、`~/.claude` 里的配置都可能随账号一起丢失，所以项目需要的一切都要写进这个仓库并推送。最后更新：2026-10-26。
+
+## 1. 先读什么
+
+新的 Claude 开工前，按顺序读：
+
+1. `CLAUDE.md`：给 Claude 的工作规则（每次会自动加载）。
+2. `SourceArt/TEAM.md`：目标、分工、进度、留言板、决定记录。
+3. `docs/PRD.md`：设计文档。`SourceArt/STYLE_GUIDE.md`：画风。`SourceArt/ART_QUEUE.md`、`SourceArt/CHANNEL.md`：和 GPT（Codex）的美术任务板和交接。
+4. 本文件。
+
+可以直接对新 Claude 说："读 CLAUDE.md、SourceArt/TEAM.md 和 docs/RECOVERY.md，然后接着做。"
+
+## 2. 恢复本机环境
+
+| 东西 | 怎么恢复 |
+|---|---|
+| 代码和素材 | `git clone https://github.com/YCD-Jerry/YellowBrickRoad.git`，再 `git lfs pull`（模型、贴图、字体、场景都在 LFS 里）。克隆到 `D:\GameDev\YellowBrickRoad`，脚本里写的是这个路径 |
+| 全局 Claude 规则 | 把 `docs/claude-setup/global-CLAUDE.md` 复制成 `C:\Users\<你>\.claude\CLAUDE.md` |
+| Claude 设置 | `docs/claude-setup/settings.json` → `~/.claude/settings.json`（打开 Unity 官方插件市场和 unity 插件） |
+| 动画技能 motion-lab | `docs/claude-setup/skills/motion-lab/` → `~/.claude/skills/motion-lab/` |
+| 项目技能 blender-image-to-3d | 已在仓库 `.claude/skills/` 里，不用动 |
+| Claude 的记忆 | `docs/claude-setup/memory/*.md`：放进新账号的项目记忆目录，或者直接让 Claude 读一遍 |
+| Unity | Unity 6.3，用 Unity Hub 打开项目。Claude 通过 `unity` 命令行和项目里的 `com.unity.pipeline` 包控制编辑器（见 CLAUDE.md 的 Tools 一节） |
+| Blender | 5.2，路径 `C:\Program Files\Blender Foundation\Blender 5.2\blender.exe`。Blender MCP 插件：`uvx mcp-for-blender install-addon`，然后在 Blender 里启用 "Blender MCP" 并 Start MCP Server |
+| 浏览器 | 装 Claude in Chrome 扩展，**用和 Claude 桌面版同一个 Claude 账号登录**，否则连不上（2026-10-26 踩过） |
+| 网络 | 一直开 VPN；命令行工具走 `http://127.0.0.1:10090`（`git -c http.proxy=...`、`HTTPS_PROXY`） |
+
+## 3. 账号（只记哪个账号做什么，不记密码）
+
+- GitHub：`YCD-Jerry`，邮箱 heliex626。
+- Tripo（3D 生成）：heliex626 登录，Pro 会员，用网页版 studio.tripo3d.ai。2026-10-26 晚剩约 3100 额度。
+- Claude：geliex626（会换的话，新账号照第 2 节恢复）。
+- ChatGPT / Codex：出概念图和艺术字，工作目录 `SourceArt/`。
+- 还没开：Mixamo（目前用 Tripo 的预设动作代替）。Auto-Rig Pro 没买（2026-10-26 决定先不买）。
+
+## 4. 角色流程（Tripo 网页版，照 Sac 的小王子做法）
+
+Sac 的原文：https://x.com/Saccc_c/status/2110694725640474759 。
+
+1. GPT 出 T-pose（成人用 A-pose）四视图，Claude 审核通过后拆成 front / left / back / right 四张，放在 `SourceArt/concept/`。
+2. Tripo 网页：3D 工作台 → **智能网格**（不是"高精度模型"）→ 输入方式选**第二个图标（多视图）**，第三个图标是"批量图片转 3D"，会把每张图各做一个模型，别选错。四张图分别传进 前 / 左侧 / 右侧 / 后 四个格子；"左侧"指人物朝画面左边的那张。
+3. 拓扑选四边面；"自定义面数"按 PRD 10.4 的预算填：主角约 12000 四边面（约 2.4 万三角面），伙伴约 8000；生成数量 2（一次 100 额度，出 2 个候选）。AI 模型 P2.0。
+4. 先看白模（重点看背面），选好候选再点"纹理生成"（20 额度）。
+5. 导出：FBX，"Blender"预设给 Blender 用，"Mixamo"预设给 Unity Humanoid 用。导出不扣额度。
+6. 人形角色直接用 Tripo 的"绑定 → 人形，骨骼预设 Mixamo"（20 额度），效果很好。四足（托托）不能用 Tripo 绑定，没有头、脖子、尾巴的骨头；托托用 `SourceArt/blender/build/toto_tripo.py` 在 Blender 里绑。
+7. 动作：Tripo"动画 → 预设"里搜"待机 / 行走 / 跑步"，套用和导出都不扣额度。导出时打开"原地播放动画"，**每个动作单独导出一次**，导完检查文件里是不是那段动作（勾选框容易点错）。
+8. Unity 导入、材质、动画机都由 `Assets/_Project/Scripts/Editor/CharacterArt.cs` 生成，菜单 `YBR/Setup/5. Import Characters`；然后重建场景（`YBR/Build/...`）。
+
+## 5. 规矩
+
+- 只有 Claude 用 git；提交说明以 Co-Authored-By 行结尾；**每次提交后都推送**。
+- 场景由代码生成，不手改 `.unity` 文件。
+- 玩家看到的文字只放在 `Assets/_Project/Localization/Source/*.tsv`。
+- 互动键永远是 F。
+- 改编的是 1900 年原著，不用 1939 年电影的任何东西（银鞋，不是红鞋）。
+- 学到的新做法、做出的新决定，当场写进 TEAM.md 或本文件，再推送。

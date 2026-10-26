@@ -1,0 +1,1 @@
+- [GitHub is the backup](github-is-the-backup.md) — write all project knowledge into the repo and push after every commit; account may vanish
