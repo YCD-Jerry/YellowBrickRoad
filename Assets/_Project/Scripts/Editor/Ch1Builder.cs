@@ -25,11 +25,33 @@ namespace YBR.EditorTools
         const string k_Ch1ScenePath = "Assets/_Project/Scenes/Ch1_FirstDay.unity";
         const string k_Ch1VolumePath = "Assets/_Project/Art/Graybox/Ch1_Volume.asset";
 
-        // The three paths start at the meadow's south edge and run away from the house.
+        const string k_RoadModels = "Assets/_Project/Art/Environment/Ch1";
+
+        // The three roads fork at the meadow's south edge and wind away over the hills: yellow brick
+        // south, red brick west, green brick east. Each is a curve through these points (x, z).
         static readonly Vector3 k_RoadStart = new(0f, 0f, -11f);
-        static readonly Vector3 k_RoadEnd = new(3f, 0f, -44f);
-        static readonly Vector3 k_DirtEnd = new(-24f, 0f, -34f);
-        static readonly Vector3 k_GrassPathEnd = new(24f, 0f, -32f);
+        static readonly Vector2[] k_FootpathBends = { new(0f, -3.8f), new(0.6f, -7.2f), new(0f, -11f) };
+        static readonly Vector2[] k_YellowBends =
+        {
+            new(0f, -11f), new(1.8f, -15f), new(-1.2f, -20f), new(-2f, -25f), new(1.5f, -30f), new(4.5f, -35f),
+            new(2f, -40f), new(3f, -44f), new(6f, -49f), new(3f, -54f), new(4f, -59f),
+        };
+        static readonly Vector2[] k_RedBends =
+        {
+            new(0f, -11f), new(-3f, -13.5f), new(-8f, -15f), new(-12f, -20f), new(-15f, -26f), new(-20f, -28f),
+            new(-24f, -34f), new(-29f, -38f), new(-35f, -43f), new(-40f, -49f),
+        };
+        static readonly Vector2[] k_GreenBends =
+        {
+            new(0f, -11f), new(3f, -13.5f), new(7f, -14f), new(10f, -19f), new(15f, -22f), new(19f, -28f),
+            new(24f, -32f), new(30f, -35f), new(35f, -41f), new(41f, -46f),
+        };
+        // Sampled every half metre, for laying the roads and keeping plants off them.
+        static Vector2[] s_Footpath, s_Yellow, s_Red, s_Green;
+        static Vector2[] Curve(Vector2[] bends) => OzLand.CatmullRom(bends, 0.5f).ToArray();
+
+        /// <summary>A point on the ground, `lift` above it.</summary>
+        static Vector3 OnGround(float x, float z, float lift = 0f) => new(x, OzLand.Height(x, z) + lift, z);
 
         [MenuItem("YBR/Build/Chapter 1 (The First Day in Oz)")]
         public static void BuildChapter1()
@@ -37,6 +59,10 @@ namespace YBR.EditorTools
             s_Materials.Clear();
             ProjectSetup.EnsureFolder(k_MaterialDir);
             OzMaterials();
+            s_Footpath = Curve(k_FootpathBends);
+            s_Yellow = Curve(k_YellowBends);
+            s_Red = Curve(k_RedBends);
+            s_Green = Curve(k_GreenBends);
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             SetupLighting(out var sun);
@@ -59,7 +85,7 @@ namespace YBR.EditorTools
             var meadow = new GameObject("Meadow").transform;
             meadow.SetParent(environment.transform);
             BuildMeadowGround(meadow);
-            BuildPaths(meadow, out var roadStart, out var roadEnd);
+            BuildPaths(meadow, out var roadStart, out var road);
             BuildBrook(meadow, out var brookSpot);
             BuildMunchkinHouse(meadow, new Vector3(-24f, 0f, 22f));
             var lookAround = new List<Interactable>();
@@ -102,9 +128,9 @@ namespace YBR.EditorTools
             basketPickup.Configure(UI("ui_prompt_lift"), InteractionKind.Press, 1.6f, basket.GetComponent<Renderer>());
 
             // ---- Outside: three things to look at ----
-            lookAround.Add(Spot("Flowers", meadow, flowerSpot + Vector3.up * 0.4f, UI("ui_prompt_look"), 2.4f, null));
-            lookAround.Add(Spot("Birds", meadow, birdSpot + Vector3.up * 1.2f, UI("ui_prompt_look"), 2.8f, null));
-            lookAround.Add(Spot("Brook", meadow, brookSpot + Vector3.up * 0.3f, UI("ui_prompt_look"), 2.4f, null));
+            lookAround.Add(Spot("Flowers", meadow, OnGround(flowerSpot.x, flowerSpot.z, 0.4f), UI("ui_prompt_look"), 2.4f, null));
+            lookAround.Add(Spot("Birds", meadow, OnGround(birdSpot.x, birdSpot.z, 1.2f), UI("ui_prompt_look"), 2.8f, null));
+            lookAround.Add(Spot("Brook", meadow, OnGround(brookSpot.x, brookSpot.z, 0.3f), UI("ui_prompt_look"), 2.4f, null));
 
             // ---- The corner of the house: two feet in silver shoes under a block of wood ----
             Mat("Stocking", new Color(0.12f, 0.1f, 0.12f));
@@ -215,7 +241,7 @@ namespace YBR.EditorTools
             Set(director, "m_WitchFeet", feet.gameObject);
             Set(director, "m_CornerShoes", cornerShoes.gameObject);
             Set(director, "m_RoadStart", roadStart);
-            Set(director, "m_RoadEnd", roadEnd);
+            Set(director, "m_Road", road);
             Set(director, "m_Witch", witch);
             Set(director, "m_WitchHat", witchHat);
             Set(director, "m_Slate", slate);
@@ -315,13 +341,40 @@ namespace YBR.EditorTools
             return figure.transform;
         }
 
+        /// <summary>
+        /// The meadow's rolling ground (OzLand.Height): a 120 m grid of 1 m squares, flat round the house,
+        /// solid underfoot (a mesh collider, which Toto's NavMesh is baked from).
+        /// </summary>
         static void BuildMeadowGround(Transform parent)
         {
-            var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
-            ground.name = "Ground";
+            const int cells = 120;
+            const float half = cells / 2f;
+            var vertices = new Vector3[(cells + 1) * (cells + 1)];
+            var uvs = new Vector2[vertices.Length];
+            for (int j = 0; j <= cells; j++)
+                for (int i = 0; i <= cells; i++)
+                {
+                    float x = i - half, z = j - half;
+                    vertices[j * (cells + 1) + i] = OnGround(x, z);
+                    uvs[j * (cells + 1) + i] = new Vector2((float)i / cells, (float)j / cells);
+                }
+            var triangles = new int[cells * cells * 6];
+            int t = 0;
+            for (int j = 0; j < cells; j++)
+                for (int i = 0; i < cells; i++)
+                {
+                    int a = j * (cells + 1) + i, c = a + cells + 1;
+                    triangles[t++] = a; triangles[t++] = c; triangles[t++] = a + 1;
+                    triangles[t++] = a + 1; triangles[t++] = c; triangles[t++] = c + 1;
+                }
+            var mesh = new Mesh { name = "Ch1_Ground", vertices = vertices, uv = uvs, triangles = triangles };
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            var ground = new GameObject("Ground", typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider));
             ground.transform.SetParent(parent);
             ground.layer = k_HouseLayer;     // the camera never sinks below it
-            ground.transform.localScale = new Vector3(12f, 1f, 12f);
+            ground.GetComponent<MeshFilter>().sharedMesh = mesh;
+            ground.GetComponent<MeshCollider>().sharedMesh = mesh;
             ground.GetComponent<Renderer>().sharedMaterial = s_Materials["OzGround"];
 
             // Invisible ring at the meadow's edge, open where the three paths leave.
@@ -335,43 +388,124 @@ namespace YBR.EditorTools
                 var wall = new GameObject("Wall" + i);
                 wall.transform.SetParent(boundary.transform);
                 var inward = new Vector3(-Mathf.Cos(angle), 0f, -Mathf.Sin(angle));
-                wall.transform.position = -inward * radius + Vector3.up * 2f;
+                var at = -inward * radius;
+                wall.transform.position = OnGround(at.x, at.z, 2f);
                 wall.transform.rotation = Quaternion.LookRotation(inward);
-                wall.AddComponent<BoxCollider>().size = new Vector3(2f * Mathf.PI * radius / segments + 0.5f, 4f, 0.5f);
+                wall.AddComponent<BoxCollider>().size = new Vector3(2f * Mathf.PI * radius / segments + 0.5f, 10f, 0.5f);
             }
         }
 
-        /// <summary>A flat strip from a to b (no collider: it is walked on).</summary>
-        static GameObject Strip(string name, Transform parent, Vector3 a, Vector3 b, float width, string material, float lift)
+        /// <summary>
+        /// A flat band along a curve, each edge vertex at height(centre, vertex) (no collider: walked on
+        /// or waded through).
+        /// </summary>
+        static GameObject Ribbon(string name, Transform parent, Vector2[] line, float width, string material, System.Func<Vector2, Vector2, float> height)
         {
-            var middle = (a + b) / 2f;
-            var strip = Box(name, parent, new Vector3(middle.x, lift, middle.z), new Vector3(width, 0.02f, Vector3.Distance(a, b)), material, collider: false);
-            strip.transform.rotation = Quaternion.LookRotation(b - a);
-            return strip;
+            var vertices = new Vector3[line.Length * 2];
+            var uvs = new Vector2[vertices.Length];
+            float run = 0f;
+            for (int i = 0; i < line.Length; i++)
+            {
+                var forward = (line[Mathf.Min(i + 1, line.Length - 1)] - line[Mathf.Max(i - 1, 0)]).normalized;
+                var right = new Vector2(forward.y, -forward.x) * (width / 2f);
+                if (i > 0)
+                    run += Vector2.Distance(line[i - 1], line[i]);
+                for (int side = 0; side < 2; side++)
+                {
+                    var p = line[i] + (side == 0 ? -right : right);
+                    vertices[i * 2 + side] = new Vector3(p.x, height(line[i], p), p.y);
+                    uvs[i * 2 + side] = new Vector2(side, run / width);
+                }
+            }
+            var triangles = new int[(line.Length - 1) * 6];
+            for (int i = 0, t = 0; i + 1 < line.Length; i++)
+            {
+                int a = i * 2;
+                triangles[t++] = a; triangles[t++] = a + 2; triangles[t++] = a + 1;
+                triangles[t++] = a + 1; triangles[t++] = a + 2; triangles[t++] = a + 3;
+            }
+            var mesh = new Mesh { name = name, vertices = vertices, uv = uvs, triangles = triangles };
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            var ribbon = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
+            ribbon.transform.SetParent(parent);
+            ribbon.GetComponent<MeshFilter>().sharedMesh = mesh;
+            ribbon.GetComponent<Renderer>().sharedMaterial = s_Materials.TryGetValue(material, out var m) ? m : Mat(material, DefaultColor(material));
+            return ribbon;
         }
 
-        static void BuildPaths(Transform parent, out Transform roadStart, out Transform roadEnd)
+        // Brick colours of the Blender road modules (linear, as set there): three brick shades, mortar, kerb.
+        static readonly Dictionary<string, Color[]> k_RoadPalettes = new()
+        {
+            ["Yellow"] = new[] { new Color(0.93f, 0.75f, 0.28f), new Color(0.87f, 0.67f, 0.22f), new Color(0.97f, 0.83f, 0.40f), new Color(0.44f, 0.39f, 0.30f), new Color(0.80f, 0.62f, 0.24f) },
+            ["Red"] = new[] { new Color(0.62f, 0.25f, 0.18f), new Color(0.54f, 0.20f, 0.15f), new Color(0.70f, 0.33f, 0.23f), new Color(0.42f, 0.36f, 0.32f), new Color(0.50f, 0.22f, 0.17f) },
+            ["Green"] = new[] { new Color(0.36f, 0.58f, 0.36f), new Color(0.29f, 0.50f, 0.31f), new Color(0.46f, 0.67f, 0.43f), new Color(0.34f, 0.39f, 0.32f), new Color(0.27f, 0.45f, 0.29f) },
+        };
+
+        /// <summary>A brick road of the given kind laid along a curve (the module is bent onto it at load).</summary>
+        static RoadPath BrickRoad(string kind, Transform parent, Vector2[] line, float lift)
+        {
+            string path = $"{k_RoadModels}/SM_Road{kind}.fbx";
+            var importer = (ModelImporter)AssetImporter.GetAtPath(path);
+            if (importer == null)
+            {
+                Debug.LogWarning($"[YBR] Missing road module {path}: run SourceArt/blender/build/road_build.py.");
+                return null;
+            }
+            // Readable, so RoadPath can bend it in the player.
+            if (!importer.isReadable || importer.importAnimation || importer.materialImportMode != ModelImporterMaterialImportMode.ImportStandard)
+            {
+                importer.isReadable = true;
+                importer.importAnimation = false;
+                importer.importCameras = false;
+                importer.importLights = false;
+                importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
+                importer.SaveAndReimport();
+            }
+            var module = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Mesh>().First();
+            var source = AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentInChildren<MeshRenderer>().sharedMaterials;
+            // Our own URP materials in the module's colours, matched to its slots by name (Brick0-2, Mortar, Kerb).
+            var palette = k_RoadPalettes[kind];
+            var slots = new[] { "Brick0", "Brick1", "Brick2", "Mortar", "Kerb" };
+            var materials = new Material[source.Length];
+            for (int i = 0; i < source.Length; i++)
+            {
+                int slot = System.Array.FindIndex(slots, s => source[i] != null && source[i].name.EndsWith(s));
+                if (slot < 0)
+                    slot = Mathf.Min(i, slots.Length - 1);
+                materials[i] = Mat($"Road{kind}_{slots[slot]}", palette[slot].gamma);
+                materials[i].SetFloat("_Smoothness", slots[slot] == "Mortar" ? 0.05f : 0.25f);
+            }
+
+            var road = new GameObject($"{kind}BrickRoad", typeof(MeshFilter), typeof(MeshRenderer));
+            road.transform.SetParent(parent);
+            road.GetComponent<MeshRenderer>().sharedMaterials = materials;
+            var roadPath = road.AddComponent<RoadPath>();
+            roadPath.Configure(line, module, 1.2f, lift);
+            return roadPath;
+        }
+
+        static void BuildPaths(Transform parent, out Transform roadStart, out RoadPath yellow)
         {
             var paths = new GameObject("Paths").transform;
             paths.SetParent(parent);
-            // From the doorstep down to where the paths fork, then three ways: grass, dirt and yellow brick.
-            Strip("Footpath", paths, new Vector3(0f, 0f, -3.8f), k_RoadStart, 1.2f, "GrassPath", 0.012f);
-            Strip("GrassPath", paths, k_RoadStart, k_GrassPathEnd, 1.4f, "GrassPath", 0.013f);
-            Strip("DirtRoad", paths, k_RoadStart, k_DirtEnd, 1.8f, "Dirt", 0.014f);
-            Strip("YellowBrickRoad", paths, k_RoadStart, k_RoadEnd, 2.4f, "YellowBrick", 0.016f);
-            roadStart = Marker("RoadStart", paths, k_RoadStart);
-            roadEnd = Marker("RoadEnd", paths, k_RoadEnd);
+            // From the doorstep down to where the roads fork, then three ways, all winding over the hills.
+            Ribbon("Footpath", paths, s_Footpath, 1.2f, "GrassPath", (_, p) => OzLand.Height(p.x, p.y) + 0.015f);
+            BrickRoad("Green", paths, s_Green, 0.02f);
+            BrickRoad("Red", paths, s_Red, 0.025f);
+            yellow = BrickRoad("Yellow", paths, s_Yellow, 0.03f);
+            roadStart = Marker("RoadStart", paths, OnGround(k_RoadStart.x, k_RoadStart.z));
         }
 
         static void BuildBrook(Transform parent, out Vector3 spot)
         {
-            // A little brook winding past east of the house; shallow, so it is walked through (no collider).
+            // A little brook winding past east of the house in its shallow channel, its water level across
+            // (OzLand cuts the channel); walked through, so no collider.
             var brook = new GameObject("Brook").transform;
             brook.SetParent(parent);
-            var bends = new[] { new Vector3(10f, 0f, 30f), new Vector3(13f, 0f, 16f), new Vector3(11f, 0f, 4f), new Vector3(14f, 0f, -8f), new Vector3(19f, 0f, -20f), new Vector3(26f, 0f, -30f) };
-            for (int i = 0; i + 1 < bends.Length; i++)
-                Strip("Water", brook, bends[i], bends[i + 1], 1.6f, "Water", 0.02f);
-            spot = bends[2];
+            var line = OzLand.CatmullRom(OzLand.BrookBends, 0.5f).ToArray();
+            Ribbon("Water", brook, line, 1.6f, "Water", (centre, _) => OzLand.Height(centre.x, centre.y) + 0.12f);
+            spot = new Vector3(OzLand.BrookBends[2].x, 0f, OzLand.BrookBends[2].y);
         }
 
         static void BuildMunchkinHouse(Transform parent, Vector3 position)
@@ -384,7 +518,7 @@ namespace YBR.EditorTools
             wall.name = "Wall";
             wall.transform.SetParent(house, false);
             wall.transform.localPosition = new Vector3(0f, 1.2f, 0f);
-            wall.transform.localScale = new Vector3(4.4f, 1.2f, 4.4f);
+            wall.transform.localScale = new Vector3(4.4f, 1.2f, 4.4f);     // its yard is flat (OzLand)
             wall.GetComponent<Renderer>().sharedMaterial = s_Materials["MunchkinWall"];
             var dome = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             dome.name = "Dome";
@@ -411,20 +545,14 @@ namespace YBR.EditorTools
             float Range(float min, float max) => min + (max - min) * R();
             string Pick(string[] names) => names[random.Next(names.Length)];
 
-            float DistanceToSegment(Vector3 p, Vector3 a, Vector3 b)
-            {
-                var ab = b - a;
-                float t = Mathf.Clamp01(Vector3.Dot(p - a, ab) / ab.sqrMagnitude);
-                var closest = a + ab * t;
-                return Vector2.Distance(new Vector2(p.x, p.z), new Vector2(closest.x, closest.z));
-            }
+            float Off(Vector3 p, Vector2[] line) => OzLand.DistanceToPolyline(new Vector2(p.x, p.z), line, out _);
             bool Bare(Vector3 p) =>
                 (Mathf.Abs(p.x) < 6f && Mathf.Abs(p.z) < 5.5f)
-                || DistanceToSegment(p, new Vector3(0f, 0f, -3.8f), k_RoadStart) < 1.4f
-                || DistanceToSegment(p, k_RoadStart, k_RoadEnd) < 2.2f
-                || DistanceToSegment(p, k_RoadStart, k_DirtEnd) < 1.8f
-                || DistanceToSegment(p, k_RoadStart, k_GrassPathEnd) < 1.6f
-                || (p.x > 8f && p.x < 28f && Mathf.Abs(p.x - BrookX(p.z)) < 1.8f)
+                || Off(p, s_Footpath) < 1.4f
+                || Off(p, s_Yellow) < 2.2f
+                || Off(p, s_Red) < 2.2f
+                || Off(p, s_Green) < 2.2f
+                || Off(p, OzLand.Brook) < 1.9f
                 || Vector3.Distance(p, new Vector3(-24f, 0f, 22f)) < 4f
                 // where the Witch and the Munchkins stand
                 || (p.x > -5f && p.x < 2f && p.z > -10f && p.z < -5f);
@@ -435,7 +563,7 @@ namespace YBR.EditorTools
                 if (asset == null)
                     return null;
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(asset, parentTransform);
-                go.transform.SetPositionAndRotation(new Vector3(p.x, 0f, p.z), Quaternion.Euler(0f, Range(0f, 360f), 0f));
+                go.transform.SetPositionAndRotation(OnGround(p.x, p.z), Quaternion.Euler(0f, Range(0f, 360f), 0f));
                 go.transform.localScale = Vector3.one * scale;
                 NatureArt.PaintForOz(go);
                 return go;
@@ -486,7 +614,7 @@ namespace YBR.EditorTools
                 if (asset == null)
                     return null;
                 var tree = (GameObject)PrefabUtility.InstantiatePrefab(asset, trees);
-                tree.transform.SetPositionAndRotation(new Vector3(p.x, 0f, p.z), Quaternion.Euler(0f, Range(0f, 360f), 0f));
+                tree.transform.SetPositionAndRotation(OnGround(p.x, p.z), Quaternion.Euler(0f, Range(0f, 360f), 0f));
                 tree.transform.localScale = Vector3.one * scale;
                 foreach (var renderer in tree.GetComponentsInChildren<Renderer>())
                 {
@@ -541,7 +669,7 @@ namespace YBR.EditorTools
             for (int i = 0; i < birdColours.Length; i++)
             {
                 Mat("Bird" + i, birdColours[i]);
-                var bird = Box("Bird" + i, trees, birdSpot + new Vector3(Range(-1.4f, 1.4f), Range(3.2f, 4.6f), Range(-1.4f, 1.4f)), new Vector3(0.2f, 0.16f, 0.3f), "Bird" + i, collider: false);
+                var bird = Box("Bird" + i, trees, OnGround(birdSpot.x, birdSpot.z) + new Vector3(Range(-1.4f, 1.4f), Range(3.2f, 4.6f), Range(-1.4f, 1.4f)), new Vector3(0.2f, 0.16f, 0.3f), "Bird" + i, collider: false);
                 bird.AddComponent<Floaty>();
             }
 
@@ -555,14 +683,5 @@ namespace YBR.EditorTools
             }
         }
 
-        /// <summary>The brook's x at a given z (between its bends), for keeping plants out of the water.</summary>
-        static float BrookX(float z)
-        {
-            var bends = new[] { new Vector2(10f, 30f), new Vector2(13f, 16f), new Vector2(11f, 4f), new Vector2(14f, -8f), new Vector2(19f, -20f), new Vector2(26f, -30f) };
-            for (int i = 0; i + 1 < bends.Length; i++)
-                if (z <= bends[i].y && z >= bends[i + 1].y)
-                    return Mathf.Lerp(bends[i].x, bends[i + 1].x, Mathf.InverseLerp(bends[i].y, bends[i + 1].y, z));
-            return -1000f;
-        }
     }
 }

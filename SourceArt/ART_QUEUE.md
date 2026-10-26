@@ -930,7 +930,7 @@ A single small round faceted emerald gemstone set in a thin gold bezel, seen fro
 剧本已定稿：`docs/chapters/ch1_first_day_in_oz.md`（PR #1）。第一章场景已经搭好，现在用的是占位：黄色带子当黄砖路、胶囊当女巫和芒奇金人。下面这些图到了就能直接换上。**画面颜色正常、明亮**，和序章的灰色形成对比。只依据 1900 年原著和 Denslow，不画任何 1939 年电影元素（没有红宝石鞋、没有格琳达的粉裙和皇冠、没有螺旋形的黄砖路起点）。
 
 ### [ART-120] 第一章旁白插画（5 张）
-- 状态：待做
+- 状态：进行中
 - 画风：选定画风
 - 用途：第一章的旁白页，全屏显示（同序章 ART-050 ~ 055 的做法），四周淡出到深色，图里没有文字
 - 尺寸：1536x1024
@@ -940,6 +940,7 @@ A single small round faceted emerald gemstone set in a thin gold bezel, seen fro
   - concept/ART-120c_ch1_end1_v1.png
   - concept/ART-120d_ch1_end2_v1.png
   - concept/ART-120e_ch1_end3_v1.png
+- ChatGPT 进度：120a已出v1/v2，推荐ART-120a_ch1_intro_v2.png（托托在关闭的门边回望）；其余进行中。透视局部并非建筑定位图，门窗墙面关系需Claude审核，原图保留。
 - 提示词（每张一段，`{DOROTHY}` 用 STYLE_GUIDE 里的多萝西设定；`{DOROTHY_OZ}` = 同一个多萝西，换上洗得有点褪色的蓝白小格子布裙、粉色遮阳帽、银色便鞋，头发用普通布条扎起来，**不要蝴蝶结、不要辫子**）：
 
 ```text

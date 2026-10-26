@@ -1,0 +1,124 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace YBR.Gameplay
+{
+    /// <summary>
+    /// The lie of the land in Chapter 1's Munchkin meadow: gentle rolling hills, flat round the farmhouse
+    /// and the Munchkin's house, with a shallow channel for the brook. Plain math, so the scene builder
+    /// (ground mesh, where plants stand) and the roads (bent onto it at load) agree to the centimetre.
+    /// </summary>
+    public static class OzLand
+    {
+        /// <summary>Where the brook bends, north to south-east (x, z).</summary>
+        public static readonly Vector2[] BrookBends =
+        {
+            new(10f, 34f), new(13f, 18f), new(11f, 4f), new(15f, -6f), new(24f, -12f), new(36f, -16f), new(52f, -19f),
+        };
+
+        const float k_BrookDepth = 0.35f;
+        const float k_BrookBank = 2.4f;
+
+        static Vector2[] s_Brook;
+        static Rect s_BrookBox;
+
+        /// <summary>The brook's course, smoothed and sampled every couple of metres.</summary>
+        public static Vector2[] Brook
+        {
+            get
+            {
+                if (s_Brook == null)
+                {
+                    var points = new List<Vector2>();
+                    foreach (var p in CatmullRom(BrookBends, 2f))
+                        points.Add(p);
+                    s_Brook = points.ToArray();
+                    var min = s_Brook[0];
+                    var max = s_Brook[0];
+                    foreach (var p in s_Brook)
+                    {
+                        min = Vector2.Min(min, p);
+                        max = Vector2.Max(max, p);
+                    }
+                    s_BrookBox = Rect.MinMaxRect(min.x - k_BrookBank, min.y - k_BrookBank, max.x + k_BrookBank, max.y + k_BrookBank);
+                }
+                return s_Brook;
+            }
+        }
+
+        /// <summary>Ground height at (x, z).</summary>
+        public static float Height(float x, float z) => Hills(x, z) - BrookDip(x, z);
+
+        /// <summary>The hills alone, before the brook's channel is cut.</summary>
+        public static float Hills(float x, float z)
+        {
+            float h = 1.5f * Mathf.Sin(0.085f * x + 0.7f) * Mathf.Cos(0.07f * z - 0.4f)
+                + 0.9f * Mathf.Sin(0.12f * (x + z) + 1.3f)
+                + 0.45f * Mathf.Sin(0.21f * x - 0.17f * z + 2.1f)
+                + 0.25f * Mathf.Sin(0.33f * z + 0.09f * x);
+            // Flat yards: round the farmhouse (and the paths' fork), and round the Munchkin's house.
+            float house = Mathf.Sqrt(x * x + z * z);
+            float munchkin = Vector2.Distance(new Vector2(x, z), new Vector2(-24f, 22f));
+            return h * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(12f, 24f, house))
+                * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(4.5f, 11f, munchkin));
+        }
+
+        /// <summary>How far the brook's channel lowers the ground at (x, z).</summary>
+        public static float BrookDip(float x, float z)
+        {
+            var brook = Brook;
+            var p = new Vector2(x, z);
+            if (!s_BrookBox.Contains(p))
+                return 0f;
+            float distance = DistanceToPolyline(p, brook, out _);
+            if (distance >= k_BrookBank)
+                return 0f;
+            float t = 1f - distance / k_BrookBank;
+            return k_BrookDepth * t * t * (3f - 2f * t);
+        }
+
+        /// <summary>Planar distance from p to a polyline, and the arc length of the nearest point on it.</summary>
+        public static float DistanceToPolyline(Vector2 p, IReadOnlyList<Vector2> line, out float along)
+        {
+            float best = float.MaxValue;
+            along = 0f;
+            float run = 0f;
+            for (int i = 0; i + 1 < line.Count; i++)
+            {
+                var a = line[i];
+                var ab = line[i + 1] - a;
+                float length = ab.magnitude;
+                float t = length > 0f ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / (length * length)) : 0f;
+                float d = Vector2.Distance(p, a + ab * t);
+                if (d < best)
+                {
+                    best = d;
+                    along = run + t * length;
+                }
+                run += length;
+            }
+            return best;
+        }
+
+        /// <summary>A Catmull-Rom curve through the points, sampled about every `spacing` metres.</summary>
+        public static IEnumerable<Vector2> CatmullRom(IReadOnlyList<Vector2> points, float spacing)
+        {
+            for (int i = 0; i + 1 < points.Count; i++)
+            {
+                var p0 = points[Mathf.Max(i - 1, 0)];
+                var p1 = points[i];
+                var p2 = points[i + 1];
+                var p3 = points[Mathf.Min(i + 2, points.Count - 1)];
+                int steps = Mathf.Max(1, Mathf.CeilToInt(Vector2.Distance(p1, p2) / spacing));
+                for (int s = 0; s < steps; s++)
+                {
+                    float t = (float)s / steps;
+                    float t2 = t * t;
+                    float t3 = t2 * t;
+                    yield return 0.5f * (2f * p1 + (p2 - p0) * t + (2f * p0 - 5f * p1 + 4f * p2 - p3) * t2 + (3f * p1 - p0 - 3f * p2 + p3) * t3);
+                }
+            }
+            yield return points[points.Count - 1];
+        }
+    }
+}

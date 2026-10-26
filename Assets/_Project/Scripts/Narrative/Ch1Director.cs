@@ -38,7 +38,7 @@ namespace YBR.Narrative
         [SerializeField] GameObject m_WitchFeet;
         [SerializeField] GameObject m_CornerShoes;
         [SerializeField] Transform m_RoadStart;
-        [SerializeField] Transform m_RoadEnd;
+        [SerializeField] RoadPath m_Road;
         [SerializeField] float m_RoadHalfWidth = 1.4f;
         [SerializeField] float m_RoadWalk = 12f;
 
@@ -460,19 +460,13 @@ namespace YBR.Narrative
 
         // ---- 1-9 ----
 
-        /// <summary>How far along the yellow brick road a point is (metres from its start), or -1 off the road.</summary>
+        /// <summary>How far along the winding yellow brick road a point is (metres from its start), or -1 off it.</summary>
         float AlongRoad(Vector3 point)
         {
-            var start = m_RoadStart.position;
-            var direction = m_RoadEnd.position - start;
-            direction.y = 0f;
-            float length = direction.magnitude;
-            direction /= length;
-            var offset = point - start;
-            offset.y = 0f;
-            float along = Vector3.Dot(offset, direction);
-            float across = Vector3.Cross(direction, offset).magnitude;
-            return along >= -0.5f && along <= length && across <= m_RoadHalfWidth ? along : -1f;
+            if (m_Road == null)
+                return -1f;
+            float along = m_Road.Locate(point, out float across);
+            return across <= m_RoadHalfWidth ? along : -1f;
         }
 
         IEnumerator FindTheRoad()
