@@ -82,10 +82,9 @@ namespace YBR.EditorTools
                 StripRenderer(doorShut);
             var doorTransform = house.Door != null ? house.Door : doorShut.transform;
 
-            var bed = house.BedFocus.gameObject.AddComponent<Interactable>();
-            bed.Configure(UI("ui_prompt_getup"), InteractionKind.Press, 2.2f, house.DorothyBed);
             var doorInside = Spot("DoorInside", house.Root, new Vector3(0f, 1f, -2.55f), UI("ui_prompt_open"), 1.6f, doorRenderer);
             var doorOutside = Spot("DoorOutside", house.Root, new Vector3(0f, 1f, -4.1f), UI("ui_prompt_lock"), 1.1f, doorRenderer);
+            var doorReopen = Spot("DoorReopen", house.Root, new Vector3(0f, 1f, -4.1f), UI("ui_prompt_letout"), 1.1f, doorRenderer);
             var washstand = Spot("WashstandSpot", house.Root, new Vector3(3.05f, k_FloorTop + 0.9f, 0.3f), UI("ui_prompt_dress"), 1.6f, FindRenderer(house.Root, "PR_Washstand"));
             var cupboard = Spot("CupboardSpot", house.Root, new Vector3(0.3f, k_FloorTop + 1f, 2.45f), UI("ui_prompt_basket"), 1.7f, FindRenderer(house.Root, "PR_Cupboard"));
 
@@ -199,7 +198,8 @@ namespace YBR.EditorTools
             if (toto.TryGetComponent<CompanionAnimator>(out var totoAnim))
                 Set(director, "m_TotoAnim", totoAnim);
 
-            Set(director, "m_Bed", bed);
+            Set(director, "m_House", house.Root);
+            Set(director, "m_DoorReopen", doorReopen);
             Set(director, "m_Door", doorTransform);
             Set(director, "m_DoorShut", doorShut.GetComponent<Collider>());
             Set(director, "m_DoorInside", doorInside);
@@ -478,22 +478,59 @@ namespace YBR.EditorTools
             // Fruit trees: a loose ring round the meadow and a few nearer, one of them full of birds.
             var trees = new GameObject("Trees").transform;
             trees.SetParent(root);
-            void Tree(Vector3 p, float scale)
+            // Mostly the textured-trees pack (green trees and birches, some crowns pink, orange, pale or
+            // yellow: Oz is a colourful country), a few MegaKit trees, and pines far out. Every trunk is solid.
+            GameObject PlaceTree(string model, Vector3 p, float scale)
             {
-                var tree = Place(Pick(NatureArt.Trees), trees, p, scale);
-                if (tree == null)
-                    return;
+                var asset = NatureArt.TreeModel(model) ?? NatureArt.Model(model);
+                if (asset == null)
+                    return null;
+                var tree = (GameObject)PrefabUtility.InstantiatePrefab(asset, trees);
+                tree.transform.SetPositionAndRotation(new Vector3(p.x, 0f, p.z), Quaternion.Euler(0f, Range(0f, 360f), 0f));
+                tree.transform.localScale = Vector3.one * scale;
+                foreach (var renderer in tree.GetComponentsInChildren<Renderer>())
+                {
+                    var materials = renderer.sharedMaterials;
+                    for (int m = 0; m < materials.Length; m++)
+                    {
+                        if (materials[m] == null)
+                            continue;
+                        if (materials[m].name == "M_TT_Tree_Leaves" && R() < 0.35f)
+                            materials[m] = NatureArt.LeafColour(NatureArt.LeafColours[random.Next(3)]);
+                        else if (materials[m].name == "M_TT_Birch_Leaves" && R() < 0.4f)
+                            materials[m] = NatureArt.LeafColour("Birch_Leaves_Yellow");
+                    }
+                    renderer.sharedMaterials = materials;
+                }
                 var trunk = tree.AddComponent<CapsuleCollider>();
-                trunk.radius = 0.35f / scale;
+                trunk.radius = 0.3f / scale;
                 trunk.height = 3f / scale;
                 trunk.center = new Vector3(0f, 1.5f / scale, 0f);
+                return tree;
             }
-            for (int i = 0; i < 28; i++)
+            void Tree(Vector3 p, float scale)
             {
-                float angle = i * Mathf.PI * 2f / 28f + Range(-0.08f, 0.08f);
-                var p = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * Range(26f, 40f);
+                if (R() < 0.15f)
+                    PlaceTree(Pick(NatureArt.Trees), p, scale);
+                else
+                {
+                    string model = Pick(NatureArt.LeafyTrees);
+                    PlaceTree(model, p, model.StartsWith("Birch") ? scale * 0.75f : scale * 1.1f);
+                }
+            }
+            for (int i = 0; i < 44; i++)
+            {
+                float angle = i * Mathf.PI * 2f / 44f + Range(-0.06f, 0.06f);
+                var p = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * Range(24f, 38f);
                 if (!Bare(p))
-                    Tree(p, Range(0.7f, 1f));
+                    Tree(p, Range(0.8f, 1.15f));
+            }
+            for (int i = 0; i < 26; i++)
+            {
+                float angle = i * Mathf.PI * 2f / 26f + Range(-0.05f, 0.05f);
+                var p = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * Range(40f, 46f);
+                if (!Bare(p))
+                    PlaceTree(Pick(NatureArt.Pines), p, Range(0.9f, 1.2f));
             }
             foreach (var p in new[] { new Vector3(-12f, 0f, 8f), new Vector3(-10f, 0f, -16f), new Vector3(16f, 0f, 12f), new Vector3(-17f, 0f, -12f), new Vector3(-13f, 0f, -18f) })
                 Tree(p, 0.8f);

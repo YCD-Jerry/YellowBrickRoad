@@ -72,3 +72,8 @@ ch1_hint_corner	芒奇金人都盯着屋子的一角。	The Munchkins keep stari
 ch1_hint_ready	还差什么呢？看看床边的钉子、碗柜和桌子。	What's still missing? Look at the peg by the bed, the cupboard and the table.
 ch1_hint_road	托托跑到了黄色的那条路上，正回头看着你。	Toto has run onto the yellow road and is looking back at you.
 ch1_hint_wrongway	托托汪汪叫着，想让你回到黄砖路上。	Toto barks — he wants you back on the yellow brick road.
+# 1-8 Toto shut in the house (extra scene)
+ch1_dor_oops	哎呀！托托还在屋里呢！	Oh no! Toto's still inside!
+ch1_obj_letout	开门放托托出来	Let Toto out
+ch1_dor_sorry	对不起，托托，我不是故意把你关在里面的。	I'm sorry, Toto. I didn't mean to shut you in.
+ch1_dor_sorry2	好啦好啦，我们一起走，谁也不会被落下。	There, there. We'll go together, and nobody gets left behind.

@@ -339,6 +339,18 @@ MonoBehaviour:
     m_Key: ui_prompt_lock
     m_Metadata:
       m_Items: []
+  - m_Id: 1069409815748608
+    m_Key: ui_prompt_letout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1069409996103680
+    m_Key: ach_unlocked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1069409996103681
+    m_Key: ach_door_dog
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

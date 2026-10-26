@@ -1,0 +1,145 @@
+"""Brick road modules for Oz (Chapter 1's three roads): one straight 4 m piece per road, 2.4 m wide,
+that tiles end to end. Each brick is its own bevelled block in a running bond, laid crosswise,
+with a little random height, twist and shade, set in mortar and edged with lengthwise kerb bricks.
+
+Coordinates: Blender X across the road, Y along it (the module runs 0..LENGTH), Z up; the brick tops
+sit at about z = 0. Exported for Unity with the house/yard settings (-Z forward, Y up).
+
+In Blender:  exec(open(r"D:/GameDev/YellowBrickRoad/SourceArt/blender/build/road_build.py").read())
+Headless:    blender -b --factory-startup --python road_build.py -- --root D:/GameDev/YellowBrickRoad
+"""
+import math
+import os
+import random
+import sys
+
+import bmesh
+import bpy
+from mathutils import Matrix, Vector
+
+LENGTH = 4.0           # one module, tiles along Y
+WIDTH = 2.4
+ROWS = 24              # brick courses per module (even, so the bond lines up from module to module)
+BRICK_LONG = 0.30      # across the road
+JOINT = 0.02
+BRICK_HEIGHT = 0.06
+KERB_WIDTH = 0.16
+
+# name -> (three brick shades, mortar, kerb)
+PALETTES = {
+    "Yellow": ([(0.93, 0.75, 0.28), (0.87, 0.67, 0.22), (0.97, 0.83, 0.40)], (0.44, 0.39, 0.30), (0.80, 0.62, 0.24)),
+    "Red": ([(0.62, 0.25, 0.18), (0.54, 0.20, 0.15), (0.70, 0.33, 0.23)], (0.42, 0.36, 0.32), (0.50, 0.22, 0.17)),
+    "Green": ([(0.36, 0.58, 0.36), (0.29, 0.50, 0.31), (0.46, 0.67, 0.43)], (0.34, 0.39, 0.32), (0.27, 0.45, 0.29)),
+}
+
+
+def material(name, colour, roughness=0.75):
+    mat = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+    mat.use_nodes = True
+    bsdf = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    bsdf.inputs["Base Color"].default_value = (*colour, 1.0)
+    bsdf.inputs["Roughness"].default_value = roughness
+    mat.diffuse_color = (*colour, 1.0)
+    return mat
+
+
+def add_block(bm, centre, size, slot, twist=0.0, bevel=0.014):
+    """A bevelled box; its faces get material `slot`."""
+    geom = bmesh.ops.create_cube(bm, size=1.0)
+    verts = geom["verts"]
+    bmesh.ops.scale(bm, vec=Vector(size), verts=verts)
+    if twist:
+        bmesh.ops.rotate(bm, cent=Vector(), matrix=Matrix.Rotation(twist, 3, "Z"), verts=verts)
+    bmesh.ops.translate(bm, vec=Vector(centre), verts=verts)
+    faces = list({f for v in verts for f in v.link_faces})
+    for f in faces:
+        f.material_index = slot
+    if bevel:
+        edges = list({e for f in faces for e in f.edges})
+        bmesh.ops.bevel(bm, geom=edges, offset=bevel, segments=1, affect="EDGES", profile=0.5)
+
+
+def build_road(kind, origin=(0.0, 0.0, 0.0), seed=1):
+    shades, mortar, kerb = PALETTES[kind]
+    rng = random.Random(seed)
+    mats = [material(f"M_Road{kind}_Brick{i}", c) for i, c in enumerate(shades)]
+    mats.append(material(f"M_Road{kind}_Mortar", mortar, 0.95))
+    mats.append(material(f"M_Road{kind}_Kerb", kerb))
+    mortar_slot, kerb_slot = 3, 4
+
+    bm = bmesh.new()
+    # Mortar bed under everything.
+    add_block(bm, (0, LENGTH / 2, -BRICK_HEIGHT / 2 - 0.01), (WIDTH, LENGTH, BRICK_HEIGHT), mortar_slot, bevel=0.0)
+
+    inner = WIDTH / 2 - KERB_WIDTH - JOINT
+    pitch_y = LENGTH / ROWS
+    brick_w = pitch_y - JOINT
+    pitch_x = BRICK_LONG + JOINT
+    for row in range(ROWS):
+        y = (row + 0.5) * pitch_y
+        # Running bond: every other course starts half a brick over; bricks at the kerb are cut to fit.
+        start = -inner - (pitch_x / 2 if row % 2 else 0.0)
+        for k in range(int(WIDTH / pitch_x) + 3):
+            left = max(start + k * pitch_x, -inner)
+            right = min(start + k * pitch_x + BRICK_LONG, inner)
+            if right - left < 0.03:
+                continue
+            lift = rng.uniform(-0.008, 0.008)
+            shade = rng.choices((0, 1, 2), weights=(5, 3, 2))[0]
+            add_block(bm, ((left + right) / 2, y, -BRICK_HEIGHT / 2 + lift),
+                      (right - left, brick_w, BRICK_HEIGHT), shade, twist=math.radians(rng.uniform(-0.8, 0.8)))
+    # Kerbs: lengthwise bricks along both edges, a hair higher than the road.
+    kerb_len = LENGTH / 8
+    for side in (-1, 1):
+        for i in range(8):
+            add_block(bm, (side * (WIDTH / 2 - KERB_WIDTH / 2), (i + 0.5) * kerb_len, -BRICK_HEIGHT / 2 + 0.012),
+                      (KERB_WIDTH, kerb_len - JOINT, BRICK_HEIGHT + 0.024), kerb_slot,
+                      twist=math.radians(rng.uniform(-0.5, 0.5)))
+
+    mesh = bpy.data.meshes.new(f"SM_Road{kind}")
+    bm.to_mesh(mesh)
+    bm.free()
+    for m in mats:
+        mesh.materials.append(m)
+    obj = bpy.data.objects.new(f"SM_Road{kind}", mesh)
+    obj.location = origin
+    bpy.context.scene.collection.objects.link(obj)
+    for poly in mesh.polygons:
+        poly.use_smooth = False
+    return obj
+
+
+def build_all(preview_repeats=3):
+    """The three modules side by side, each repeated end to end so the tiling shows."""
+    objs = []
+    for i, kind in enumerate(("Yellow", "Red", "Green")):
+        x = (i - 1) * (WIDTH + 1.2)
+        obj = build_road(kind, (x, 0.0, 0.0), seed=11 + i)
+        objs.append(obj)
+        for r in range(1, preview_repeats):
+            copy = obj.copy()
+            copy.name = f"{obj.name}_tile{r}"
+            copy.location = (x, r * LENGTH, 0.0)
+            bpy.context.scene.collection.objects.link(copy)
+    return objs
+
+
+def export(objs, root):
+    out = os.path.join(root, "Assets", "_Project", "Art", "Environment", "Ch1")
+    os.makedirs(out, exist_ok=True)
+    for obj in objs:
+        for o in bpy.context.scene.objects:
+            o.select_set(o == obj)
+        bpy.ops.export_scene.fbx(
+            filepath=os.path.join(out, obj.name + ".fbx"), use_selection=True, apply_unit_scale=True,
+            apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y", bake_space_transform=True,
+            mesh_smooth_type="FACE", object_types={"MESH"}, add_leaf_bones=False)
+
+
+if __name__ == "__main__" and "--" in sys.argv:
+    args = sys.argv[sys.argv.index("--") + 1:]
+    root = args[args.index("--root") + 1]
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    roads = [build_road(k, (0, 0, 0), seed=11 + i) for i, k in enumerate(("Yellow", "Red", "Green"))]
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(root, "SourceArt", "blender", "roads", "SM_Ch1_Roads.blend"))
+    export(roads, root)

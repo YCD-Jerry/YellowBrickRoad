@@ -344,6 +344,18 @@ MonoBehaviour:
     m_Localized: F  Close and lock the door
     m_Metadata:
       m_Items: []
+  - m_Id: 1069409815748608
+    m_Localized: F  Open the door for Toto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1069409996103680
+    m_Localized: Achievement Unlocked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1069409996103681
+    m_Localized: Who Shut the Dog In?
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

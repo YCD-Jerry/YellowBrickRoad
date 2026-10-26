@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
@@ -34,12 +35,39 @@ namespace YBR.EditorTools
             { "Material", (null, false) },        // the bush's twigs
             // Only in Oz, so in the pack's own colours.
             { "Bark_NormalTree", (k_PackTextures + "/Bark_NormalTree.png", false) },
-            { "Leaves_NormalTree", (k_PackTextures + "/Leaves_NormalTree.png", true) },
+            { "Leaves_NormalTree", (k_PackTextures + "/Leaves_NormalTree_C.png", true) },     // the _C file is the coloured one; the plain one is a white mask
             { "Flowers", (k_PackTextures + "/Flowers.png", true) },
         };
 
-        /// <summary>Oz's fruit trees and flowers (Chapter 1 onwards; Kansas has none, per the book).</summary>
+        /// <summary>Oz's trees and flowers (Chapter 1 onwards; Kansas has none, per the book).</summary>
         public static readonly string[] Trees = { "CommonTree_1", "CommonTree_2", "CommonTree_3", "CommonTree_4", "CommonTree_5" };
+
+        // ---- Quaternius Textured LowPoly Trees (CC0): many more trees for Oz ----
+
+        public const string TreesFolder = "Assets/_Project/Art/ThirdParty/Quaternius_TexturedTrees";
+        const string k_TreeTextures = TreesFolder + "/Textures";
+
+        public static readonly string[] LeafyTrees =
+            Enumerable.Range(1, 10).Select(i => "Tree_" + i).Concat(Enumerable.Range(1, 10).Select(i => "Birch_" + i)).ToArray();
+        public static readonly string[] Pines = Enumerable.Range(1, 5).Select(i => "Pine_" + i).ToArray();
+
+        /// <summary>The textured-trees pack's material names → (texture, alpha clipped).</summary>
+        static readonly Dictionary<string, (string texture, bool cutout)> k_TreeMaterials = new()
+        {
+            { "Bark", (k_TreeTextures + "/Tree_Bark.jpg", false) },
+            { "Tree_Leaves", (k_TreeTextures + "/Tree_Leaves.png", true) },
+            { "Birch_Bark", (k_TreeTextures + "/Birch_Bark.png", false) },
+            { "Birch_Leaves", (k_TreeTextures + "/Birch_Leaves_Green.png", true) },
+            { "Pine_Leaves", (k_TreeTextures + "/Pine_Leaves.png", true) },
+        };
+
+        /// <summary>The pack's other leaf colours, for a cheerful mix of trees.</summary>
+        public static readonly string[] LeafColours = { "Leaves_Orange", "Leaves_Pink", "Leaves_Light", "Birch_Leaves_Yellow" };
+
+        public static GameObject TreeModel(string name) => AssetDatabase.LoadAssetAtPath<GameObject>($"{TreesFolder}/Models/{name}.fbx");
+
+        /// <summary>A leaf material in one of <see cref="LeafColours"/>.</summary>
+        public static Material LeafColour(string texture) => GetOrCreate("M_TT_" + texture, $"{k_TreeTextures}/{texture}.png", true);
         public static readonly string[] Flowers = { "Flower_3_Group", "Flower_4_Group", "Flower_3_Single", "Flower_4_Single" };
 
         /// <summary>The Kansas recolours and the pack's own green versions they stand for in Oz.</summary>
@@ -48,6 +76,12 @@ namespace YBR.EditorTools
             { "M_NatureGrass", ("M_OzGrass", k_PackTextures + "/Grass.png", false) },
             { "M_NatureLeaves", ("M_OzLeaves", k_PackTextures + "/Leaves.png", true) },
             { "M_NatureLeaves_TwistedTree", ("M_OzBush", k_PackTextures + "/Leaves_TwistedTree.png", true) },
+        };
+
+        /// <summary>Tints for Oz versions whose pack texture is a white mask (the pack colours it in its own shader).</summary>
+        static readonly Dictionary<string, Color> k_OzTints = new()
+        {
+            { "M_OzBush", new Color(0.36f, 0.58f, 0.27f) },
         };
 
         public static GameObject Model(string name) => AssetDatabase.LoadAssetAtPath<GameObject>($"{Folder}/Models/{name}.fbx");
@@ -64,7 +98,10 @@ namespace YBR.EditorTools
         {
             if (kansas == null || !k_OzVersions.TryGetValue(kansas.name, out var oz))
                 return kansas;
-            return GetOrCreate(oz.oz, oz.texture, oz.cutout);
+            var material = GetOrCreate(oz.oz, oz.texture, oz.cutout);
+            if (k_OzTints.TryGetValue(oz.oz, out var tint))
+                material.SetColor("_BaseColor", tint);
+            return material;
         }
 
         /// <summary>The dry tumbleweed look, put on a bush model until a real tumbleweed model arrives.</summary>
@@ -76,7 +113,7 @@ namespace YBR.EditorTools
             ProjectSetup.EnsureFolder(k_MaterialDir);
             foreach (var texture in new[] { "T_GrassKansas", "T_LeavesKansas", "T_BushKansas", "T_Tumbleweed" })
                 ConfigureTexture($"{k_OurTextures}/{texture}.png", clamp: texture == "T_GrassKansas");
-            foreach (var texture in new[] { "Rocks_Desert_Diffuse", "PathRocks_Diffuse", "Bark_NormalTree", "Leaves_NormalTree", "Flowers", "Leaves", "Leaves_TwistedTree" })
+            foreach (var texture in new[] { "Rocks_Desert_Diffuse", "PathRocks_Diffuse", "Bark_NormalTree", "Leaves_NormalTree_C", "Flowers", "Leaves", "Leaves_TwistedTree" })
                 ConfigureTexture($"{k_PackTextures}/{texture}.png", clamp: false);
             ConfigureTexture($"{k_PackTextures}/Grass.png", clamp: true);
 
@@ -95,6 +132,28 @@ namespace YBR.EditorTools
                 importer.isReadable = false;
                 importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
                 foreach (var pair in materials)
+                    importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), pair.Key), pair.Value);
+                importer.SaveAndReimport();
+            }
+            // The textured-trees pack, with its own materials.
+            foreach (var texture in new[] { "Tree_Leaves", "Birch_Bark", "Birch_Leaves_Green", "Birch_Leaves_Yellow", "Pine_Leaves", "Leaves_Orange", "Leaves_Pink", "Leaves_Light" })
+                ConfigureTexture($"{k_TreeTextures}/{texture}.png", clamp: false);
+            ConfigureTexture($"{k_TreeTextures}/Tree_Bark.jpg", clamp: false);
+            var treeMaterials = new Dictionary<string, Material>();
+            foreach (var pair in k_TreeMaterials)
+                treeMaterials[pair.Key] = GetOrCreate("M_TT_" + pair.Key, pair.Value.texture, pair.Value.cutout);
+            foreach (var colour in LeafColours)
+                LeafColour(colour);
+            AssetDatabase.SaveAssets();
+            foreach (var guid in AssetDatabase.FindAssets("t:Model", new[] { TreesFolder + "/Models" }))
+            {
+                var importer = (ModelImporter)AssetImporter.GetAtPath(AssetDatabase.GUIDToAssetPath(guid));
+                importer.importAnimation = false;
+                importer.importCameras = false;
+                importer.importLights = false;
+                importer.isReadable = false;
+                importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
+                foreach (var pair in treeMaterials)
                     importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), pair.Key), pair.Value);
                 importer.SaveAndReimport();
             }

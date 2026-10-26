@@ -59,19 +59,25 @@ namespace YBR.Narrative
             m_Cursor.SetAllowLock(enabled);
         }
 
+        // ---- Markers ----
+
+        /// <summary>A glowing marker over <paramref name="target"/>, seen through walls, until <see cref="Unmark"/>.</summary>
+        protected void Mark(Transform target)
+        {
+            if (m_Hud.Markers != null)
+                m_Hud.Markers.Show(target);
+        }
+
+        protected void Unmark(Transform target)
+        {
+            if (m_Hud.Markers != null)
+                m_Hud.Markers.Hide(target);
+        }
+
         // ---- Waiting for the player ----
 
-        protected static IEnumerator WaitForInteract(Interactable target)
-        {
-            bool done = false;
-            void OnInteracted(Interactable _) => done = true;
-            target.enabled = true;
-            target.Interacted += OnInteracted;
-            while (!done)
-                yield return null;
-            target.Interacted -= OnInteracted;
-            target.enabled = false;
-        }
+        /// <summary>Waits for F on <paramref name="target"/>, with a marker over it.</summary>
+        protected IEnumerator WaitForInteract(Interactable target) => WaitForInteract(target, null);
 
         /// <summary>Waits until <paramref name="done"/>; if it takes longer than the hint delay, says the hint once.</summary>
         protected IEnumerator WaitWithHint(Func<bool> done, LocalizedString hint)
@@ -90,14 +96,16 @@ namespace YBR.Narrative
             }
         }
 
-        /// <summary>Waits for F on <paramref name="target"/>, with a hint if the player wanders.</summary>
+        /// <summary>Waits for F on <paramref name="target"/>, with a marker over it and a hint if the player wanders.</summary>
         protected IEnumerator WaitForInteract(Interactable target, LocalizedString hint)
         {
             bool done = false;
             void OnInteracted(Interactable _) => done = true;
             target.enabled = true;
             target.Interacted += OnInteracted;
+            Mark(target.transform);
             yield return WaitWithHint(() => done, hint);
+            Unmark(target.transform);
             target.Interacted -= OnInteracted;
             target.enabled = false;
         }
@@ -116,6 +124,7 @@ namespace YBR.Narrative
             {
                 target.enabled = true;
                 target.Interacted += OnInteracted;
+                Mark(target.transform);
             }
             int done = 0;
             progress?.Invoke(done);
@@ -128,6 +137,7 @@ namespace YBR.Narrative
                     continue;
                 which.Interacted -= OnInteracted;
                 which.enabled = false;
+                Unmark(which.transform);
                 SetPlayerControl(false);
                 if (onEach != null)
                     yield return onEach(which);

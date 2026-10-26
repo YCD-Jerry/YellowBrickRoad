@@ -353,6 +353,22 @@ MonoBehaviour:
     m_Localized: "Toto barks \u2014 he wants you back on the yellow brick road."
     m_Metadata:
       m_Items: []
+  - m_Id: 8597298733056
+    m_Localized: Oh no! Toto's still inside!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8597533614080
+    m_Localized: Let Toto out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8597533614081
+    m_Localized: I'm sorry, Toto. I didn't mean to shut you in.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8597533614082
+    m_Localized: There, there. We'll go together, and nobody gets left behind.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

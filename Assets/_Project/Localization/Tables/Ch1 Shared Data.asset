@@ -303,6 +303,22 @@ MonoBehaviour:
     m_Key: ch1_hint_wrongway
     m_Metadata:
       m_Items: []
+  - m_Id: 8597298733056
+    m_Key: ch1_dor_oops
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8597533614080
+    m_Key: ch1_obj_letout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8597533614081
+    m_Key: ch1_dor_sorry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8597533614082
+    m_Key: ch1_dor_sorry2
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

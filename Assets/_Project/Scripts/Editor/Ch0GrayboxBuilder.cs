@@ -1154,6 +1154,29 @@ namespace YBR.EditorTools
             ring.raycastTarget = false;
             Set(hud, "m_HoldFill", ring);
 
+            // Objective markers: under the text and the fade, over the world (so they show through walls).
+            var markerLayer = new GameObject("Markers", typeof(RectTransform));
+            markerLayer.transform.SetParent(root, false);
+            var markerRect = (RectTransform)markerLayer.transform;
+            markerRect.anchorMin = Vector2.zero;
+            markerRect.anchorMax = Vector2.one;
+            markerRect.offsetMin = markerRect.offsetMax = Vector2.zero;
+            var markers = markerLayer.AddComponent<ObjectiveMarkers>();
+            Set(markers, "m_Glow", AssetDatabase.LoadAssetAtPath<Texture2D>(MenuUi.ArtFolder + "/UI_Glow.png"));
+            Set(markers, "m_Dot", AssetDatabase.LoadAssetAtPath<Texture2D>(MenuUi.ArtFolder + "/UI_Dot.png"));
+            Set(hud, "m_Markers", markers);
+
+            // Achievement toast, top right, under the Skip button's spot.
+            var achievement = Group("Achievement", root, Vector2.one, new Vector2(-56f, -150f), new Vector2(560f, 130f), Vector2.one);
+            UiPicture("Band", achievement.transform, "UI_SubtitleBand", Vector2.zero, Vector2.one);
+            var achievementTitle = Text("Title", achievement.transform, font, 26f, new Color(0.95f, 0.8f, 0.45f), TextAlignmentOptions.Top);
+            ((RectTransform)achievementTitle.transform).offsetMax = new Vector2(0f, -22f);
+            var achievementName = Text("Name", achievement.transform, font, 40f, warmWhite, TextAlignmentOptions.Bottom);
+            ((RectTransform)achievementName.transform).offsetMin = new Vector2(0f, 24f);
+            Set(hud, "m_AchievementGroup", achievement);
+            Set(hud, "m_AchievementTitle", achievementTitle);
+            Set(hud, "m_AchievementName", achievementName);
+
             // Subtitles, bottom: a soft warm-dark band that fades out at every edge (no hard box).
             UiArt.ConfigureTextures();
             var subtitle = Group("Subtitle", root, new Vector2(0.5f, 0f), new Vector2(0f, 96f), new Vector2(1500f, 150f), new Vector2(0.5f, 0.5f));

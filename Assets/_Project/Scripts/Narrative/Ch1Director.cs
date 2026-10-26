@@ -18,11 +18,13 @@ namespace YBR.Narrative
     public class Ch1Director : StoryDirector
     {
         [Header("The house")]
-        [SerializeField] Interactable m_Bed;
+        [SerializeField] Transform m_House;
         [SerializeField] Transform m_Door;
         [SerializeField] Collider m_DoorShut;
         [SerializeField] Interactable m_DoorInside;
         [SerializeField] Interactable m_DoorOutside;
+        [Tooltip("Outside the door, to open it again if Toto got shut in.")]
+        [SerializeField] Interactable m_DoorReopen;
         [SerializeField] Interactable m_Washstand;
         [SerializeField] Interactable m_Cupboard;
         [SerializeField] Interactable m_TableShoes;
@@ -68,7 +70,7 @@ namespace YBR.Narrative
             m_Hud.SetFadeInstant(1f);
             SetPlayerControl(false);
             m_Toto.Stay();
-            foreach (var target in new[] { m_Bed, m_DoorInside, m_DoorOutside, m_Washstand, m_Cupboard, m_TableShoes, m_BasketPickup, m_Corner })
+            foreach (var target in new[] { m_DoorInside, m_DoorOutside, m_DoorReopen, m_Washstand, m_Cupboard, m_TableShoes, m_BasketPickup, m_Corner })
                 target.enabled = false;
             foreach (var target in m_LookAround)
                 target.enabled = false;
@@ -90,12 +92,10 @@ namespace YBR.Narrative
             yield return m_Hud.ShowTitleCard(L("ch1_title"));
             yield return m_Hud.ShowNarration(null, new[] { L("ch1_intro_1"), L("ch1_intro_2") }, new[] { null, m_IntroArt });
 
-            // 1-1 In bed. Toto puts his cold little nose in her face and whines.
+            // 1-1 Beside her bed. Toto puts his cold little nose in her face and whines.
             yield return m_Hud.FadeTo(0f, 1.5f);
             AudioDirector.PlayAt("SFX-08", m_Toto.transform.position, 0.8f);
             yield return Conversation((Dorothy, L("ch1_dor_001")));
-            m_Interactor.enabled = true;
-            yield return WaitForInteract(m_Bed);
             SetPlayerControl(true);
             m_Toto.Follow(m_Player.transform);
             m_Hud.SetObjective(L("ch1_obj_door"));
@@ -149,14 +149,7 @@ namespace YBR.Narrative
             m_Basket.transform.SetParent(m_Hand, false);
             m_Basket.transform.localPosition = Vector3.zero;
             yield return Conversation((Dorothy, L("ch1_dor_021")));
-            m_Hud.SetObjective(L("ch1_obj_lock"));
-            yield return WaitForInteract(m_DoorOutside);
-            AudioDirector.PlayAt("SFX-11_door_close", m_Door.position);
-            yield return RotateLocal(m_Door, Quaternion.identity, 0.6f);
-            m_DoorShut.gameObject.SetActive(true);
-            AudioDirector.PlayAt("SFX-12", m_Door.position, 0.7f);
-            m_Hud.ClearObjective();
-            yield return Conversation((null, L("ch1_narr_lock")));
+            yield return LockTheDoor();
 
             // 1-9 Three paths; the yellow brick one.
             m_Hud.SetObjective(L("ch1_obj_road"));
@@ -390,6 +383,81 @@ namespace YBR.Narrative
             }
         }
 
+        // ---- 1-8 ----
+
+        /// <summary>
+        /// Close and lock the door. If Toto is still inside, he's shut in: the achievement, then open
+        /// the door again until he's out. Rescuing him that way ends in a small extra scene: he whines,
+        /// and Dorothy says sorry before they set off.
+        /// </summary>
+        IEnumerator LockTheDoor()
+        {
+            bool rescued = false;
+            m_Hud.SetObjective(L("ch1_obj_lock"));
+            while (true)
+            {
+                yield return WaitForInteract(m_DoorOutside);
+                AudioDirector.PlayAt("SFX-11_door_close", m_Door.position);
+                yield return RotateLocal(m_Door, Quaternion.identity, 0.6f);
+                m_DoorShut.gameObject.SetActive(true);
+                if (!TotoInHouse())
+                    break;
+
+                // Toto is on the wrong side of the door.
+                SetPlayerControl(false);
+                m_Hud.ClearObjective();
+                m_TotoBark.Bark();
+                if (GameSettings.UnlockAchievement("door_dog"))
+                    StartCoroutine(m_Hud.ShowAchievement(UI("ach_door_dog")));
+                yield return new WaitForSeconds(0.5f);
+                m_TotoBark.Bark();
+                yield return Conversation((Dorothy, L("ch1_dor_oops")));
+                SetPlayerControl(true);
+                m_Hud.SetObjective(L("ch1_obj_letout"));
+                yield return WaitForInteract(m_DoorReopen);
+                AudioDirector.PlayAt("SFX-11_door_open", m_Door.position);
+                m_DoorShut.gameObject.SetActive(false);
+                yield return RotateLocal(m_Door, Quaternion.Euler(0f, 100f, 0f), 0.6f);
+                // He trots straight out to her.
+                m_Toto.MoveTo(m_Player.transform.position, run: true);
+                yield return WaitUntilOrTimeout(() => !TotoInHouse(), 6f);
+                m_Toto.Follow(m_Player.transform);
+                rescued = true;
+                m_Hud.SetObjective(L("ch1_obj_lock"));
+            }
+            AudioDirector.PlayAt("SFX-12", m_Door.position, 0.7f);
+            m_Hud.ClearObjective();
+            yield return Conversation((null, L("ch1_narr_lock")));
+
+            if (rescued)
+            {
+                // A sad little whine; she kneels and says sorry, and he wags again.
+                SetPlayerControl(false);
+                m_Toto.Stay();
+                yield return Face(m_Player.transform, m_Toto.transform.position);
+                AudioDirector.PlayAt("SFX-08", m_Toto.transform.position, 0.9f);
+                if (m_TotoAnim != null)
+                    m_TotoAnim.SetSitting(true);
+                yield return Conversation((Dorothy, L("ch1_dor_sorry")));
+                if (m_TotoAnim != null)
+                {
+                    m_TotoAnim.SetSitting(false);
+                    m_TotoAnim.WagFor(2f);
+                }
+                m_TotoBark.Bark();
+                yield return Conversation((Dorothy, L("ch1_dor_sorry2")));
+                m_Toto.Follow(m_Player.transform);
+                SetPlayerControl(true);
+            }
+        }
+
+        /// <summary>Is Toto inside the house's four walls?</summary>
+        bool TotoInHouse()
+        {
+            var local = m_House.InverseTransformPoint(m_Toto.transform.position);
+            return Mathf.Abs(local.x) < 3.45f && Mathf.Abs(local.z) < 2.95f;
+        }
+
         // ---- 1-9 ----
 
         /// <summary>How far along the yellow brick road a point is (metres from its start), or -1 off the road.</summary>
@@ -410,6 +478,7 @@ namespace YBR.Narrative
         IEnumerator FindTheRoad()
         {
             bool warned = false;
+            Mark(m_RoadStart);
             yield return WaitWithHint(() =>
             {
                 var position = m_Player.transform.position;
@@ -422,6 +491,7 @@ namespace YBR.Narrative
                 }
                 return AlongRoad(position) >= 0f;
             }, L("ch1_hint_road"));
+            Unmark(m_RoadStart);
         }
     }
 }

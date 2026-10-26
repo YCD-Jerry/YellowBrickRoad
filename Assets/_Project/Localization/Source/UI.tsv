@@ -88,3 +88,7 @@ ui_prompt_basket	F  往篮子里装面包	F  Fill the basket with bread
 ui_prompt_shoes	F  试穿银鞋	F  Try on the silver shoes
 ui_prompt_lift	F  提起篮子	F  Pick up the basket
 ui_prompt_lock	F  关门，锁好	F  Close and lock the door
+ui_prompt_letout	F  开门放托托出来	F  Open the door for Toto
+# Achievements
+ach_unlocked	成就达成	Achievement Unlocked
+ach_door_dog	关门打狗	Who Shut the Dog In?

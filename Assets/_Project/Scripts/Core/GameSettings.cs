@@ -90,6 +90,19 @@ namespace YBR.Core
             Changed?.Invoke();
         }
 
+        /// <summary>Unlocks an achievement; true only the first time (it is saved).</summary>
+        public static bool UnlockAchievement(string id)
+        {
+            string key = "ybr.ach." + id;
+            if (PlayerPrefs.GetInt(key, 0) == 1)
+                return false;
+            PlayerPrefs.SetInt(key, 1);
+            PlayerPrefs.Save();
+            return true;
+        }
+
+        public static bool HasAchievement(string id) => PlayerPrefs.GetInt("ybr.ach." + id, 0) == 1;
+
         /// <summary>Finishing a chapter opens the next one on the map.</summary>
         public static void CompleteChapter(int chapter)
         {

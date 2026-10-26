@@ -64,6 +64,30 @@ namespace YBR.UI
         [Header("Fade")]
         [SerializeField] CanvasGroup m_Fade;
 
+        [Header("Markers")]
+        [Tooltip("Glowing points over where the current step wants the player to go (seen through walls).")]
+        [SerializeField] ObjectiveMarkers m_Markers;
+
+        public ObjectiveMarkers Markers => m_Markers;
+
+        [Header("Achievements")]
+        [SerializeField] CanvasGroup m_AchievementGroup;
+        [SerializeField] LocalizedTMP m_AchievementTitle;
+        [SerializeField] LocalizedTMP m_AchievementName;
+
+        /// <summary>A small toast in the top right: "Achievement unlocked" and its name, for a few seconds.</summary>
+        public IEnumerator ShowAchievement(LocalizedString name, float seconds = 4f)
+        {
+            if (m_AchievementGroup == null)
+                yield break;
+            m_AchievementTitle.Set(Loc.Get(Loc.UI, "ach_unlocked"));
+            m_AchievementName.Set(name);
+            Audio.AudioDirector.PlayFlat("SFX-25", 0.7f);
+            yield return FadeGroup(m_AchievementGroup, 1f, 0.4f);
+            yield return new WaitForSecondsRealtime(seconds);
+            yield return FadeGroup(m_AchievementGroup, 0f, 0.8f);
+        }
+
         const float k_FadeSpeed = 4f;
 
         LocalizedString m_ManualPrompt;
@@ -93,6 +117,8 @@ namespace YBR.UI
                 m_SkipGroup.alpha = 0f;
                 m_SkipText.Set(Loc.Get(Loc.UI, "ui_skip"));
             }
+            if (m_AchievementGroup != null)
+                m_AchievementGroup.alpha = 0f;
         }
 
         void OnEnable()
