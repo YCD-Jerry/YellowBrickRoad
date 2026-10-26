@@ -66,13 +66,7 @@ namespace YBR.EditorTools
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             SetupLighting(out var sun);
-            // "A country of marvelous beauty": a high warm sun, bright air, a pale blue haze far off.
-            sun.intensity = 1.35f;
-            sun.color = new Color(1f, 0.95f, 0.86f);
-            sun.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
-            RenderSettings.ambientLight = new Color(0.62f, 0.64f, 0.6f);
-            RenderSettings.fogColor = new Color(0.74f, 0.84f, 0.93f);
-            RenderSettings.fogDensity = 0.004f;
+            OzLight(sun);
 
             var environment = new GameObject("Environment");
             var surface = environment.AddComponent<NavMeshSurface>();
@@ -183,11 +177,13 @@ namespace YBR.EditorTools
             var rig = BuildCameraRig(cameraTarget, player.transform.position);
             BuildRoomZone(house.Root, rig.Look);
             rig.Camera.backgroundColor = new Color(0.62f, 0.78f, 0.95f);
+            rig.Camera.clearFlags = CameraClearFlags.Skybox;        // Oz has a sky (OzLight)
 
             var volumeGo = new GameObject("GlobalVolume");
             var volume = volumeGo.AddComponent<Volume>();
             volume.isGlobal = true;
             volume.sharedProfile = CreateVolumeProfile(k_Ch1VolumePath, -100f);    // gray until the door opens
+            OzPost(volume.sharedProfile);
             var grade = volumeGo.AddComponent<ColorGrade>();
 
             var systems = new GameObject("Systems");
@@ -263,6 +259,89 @@ namespace YBR.EditorTools
         static UnityEngine.Localization.LocalizedString UI(string key) => Loc.Get(Loc.UI, key);
 
         // ---------------------------------------------------------------- Chapter 1 pieces
+
+        /// <summary>
+        /// "A country of marvelous beauty" in a late golden afternoon (after the Little Prince game's look):
+        /// a low warm sun in the south, so stepping out of the door Dorothy looks into the light along
+        /// the road, with long soft shadows and backlit grass; a procedural sky with the sun's disc; a
+        /// warm haze that swallows the meadow's far edge; ambient light from a sky-to-ground gradient
+        /// rather than one flat grey.
+        /// </summary>
+        static void OzLight(Light sun)
+        {
+            sun.intensity = 1.7f;
+            sun.color = new Color(1f, 0.84f, 0.62f);
+            sun.transform.rotation = Quaternion.Euler(21f, 18f, 0f);
+            sun.shadowStrength = 0.85f;
+            RenderSettings.sun = sun;
+
+            const string skyPath = k_MaterialDir + "/OzSky.mat";
+            var sky = AssetDatabase.LoadAssetAtPath<Material>(skyPath);
+            if (sky == null)
+            {
+                sky = new Material(Shader.Find("Skybox/Procedural"));
+                AssetDatabase.CreateAsset(sky, skyPath);
+            }
+            sky.SetFloat("_SunDisk", 2f);                  // high quality disc
+            sky.SetFloat("_SunSize", 0.045f);
+            sky.SetFloat("_SunSizeConvergence", 6f);
+            sky.SetFloat("_AtmosphereThickness", 1.25f);   // a little thicker: warmer near the sun and the horizon
+            sky.SetColor("_SkyTint", new Color(0.55f, 0.62f, 0.78f));
+            sky.SetColor("_GroundColor", new Color(0.42f, 0.45f, 0.32f));
+            sky.SetFloat("_Exposure", 1.15f);
+            EditorUtility.SetDirty(sky);
+            RenderSettings.skybox = sky;
+
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.62f, 0.68f, 0.82f);
+            RenderSettings.ambientEquatorColor = new Color(0.78f, 0.66f, 0.5f);
+            RenderSettings.ambientGroundColor = new Color(0.3f, 0.32f, 0.2f);
+
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Exponential;
+            RenderSettings.fogColor = new Color(0.93f, 0.8f, 0.62f);
+            RenderSettings.fogDensity = 0.011f;
+        }
+
+        /// <summary>
+        /// Chapter 1's post on top of the shared grade (whose saturation the story fades from gray):
+        /// filmic tone mapping, a soft warm glow on bright things, cool shadows and warm highlights, and
+        /// a gentle blur far off that makes the meadow read as a storybook diorama.
+        /// </summary>
+        static void OzPost(VolumeProfile profile)
+        {
+            T Add<T>(string name) where T : VolumeComponent
+            {
+                var component = profile.Add<T>(true);
+                component.name = name;
+                AssetDatabase.AddObjectToAsset(component, profile);
+                return component;
+            }
+            if (profile.TryGet<UnityEngine.Rendering.Universal.ColorAdjustments>(out var adjustments))
+            {
+                adjustments.postExposure.Override(0.35f);
+                adjustments.contrast.Override(14f);
+                adjustments.colorFilter.Override(new Color(1f, 0.97f, 0.92f));
+            }
+            Add<UnityEngine.Rendering.Universal.Tonemapping>("Tonemapping").mode.Override(UnityEngine.Rendering.Universal.TonemappingMode.ACES);
+            var bloom = Add<UnityEngine.Rendering.Universal.Bloom>("Bloom");
+            bloom.threshold.Override(0.95f);
+            bloom.intensity.Override(0.7f);
+            bloom.scatter.Override(0.72f);
+            bloom.tint.Override(new Color(1f, 0.88f, 0.7f));
+            var split = Add<UnityEngine.Rendering.Universal.SplitToning>("SplitToning");
+            split.shadows.Override(new Color(0.42f, 0.5f, 0.62f));
+            split.highlights.Override(new Color(0.72f, 0.6f, 0.45f));
+            split.balance.Override(10f);
+            var depth = Add<UnityEngine.Rendering.Universal.DepthOfField>("DepthOfField");
+            depth.mode.Override(UnityEngine.Rendering.Universal.DepthOfFieldMode.Gaussian);
+            depth.gaussianStart.Override(28f);
+            depth.gaussianEnd.Override(75f);
+            depth.gaussianMaxRadius.Override(1f);
+            depth.highQualitySampling.Override(false);
+            EditorUtility.SetDirty(profile);
+            AssetDatabase.SaveAssets();
+        }
 
         static void OzMaterials()
         {
