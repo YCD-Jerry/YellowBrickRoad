@@ -15,10 +15,10 @@ A 3D storybook web game based on L. Frank Baum's 1900 novel *The Wonderful Wizar
 |---|---|
 | 主菜单 | 完成：标题页、旅程地图（9 章）、设置（语言、音量、灵敏度、画质）、Esc 暂停菜单 |
 | 序章 · 灰色的家 | 可以完整玩通：和托托玩扔树枝、龙卷风来了、从床底下抱出托托、屋子被卷上天、在空中救托托、睡着 |
-| 第一章 · 奥兹国的第一天 | 剧本已定稿（PR #1），还没开始做 |
+| 第一章 · 奥兹国的第一天 | 可以完整玩通（占位角色）：醒来、开门见彩色奥兹国、看花鸟小溪、北方女巫和芒奇金人、屋角的银鞋、额头之吻、准备出门锁门、找到黄砖路；起伏的草地、三条弯曲的砖路、旁白插画 |
 | 第二 ～ 八章 | 只有规划（`docs/PRD.md` 第 5 节） |
 
-还在等的素材：多萝西、艾姆婶婶、亨利叔叔的正式模型（Tripo 生成），正式音乐（含《Over the Rainbow》编曲），几条缺专用素材的音效。
+还在等的素材：多萝西、艾姆婶婶、亨利叔叔、北方女巫、芒奇金人的正式模型（Tripo 生成），正式音乐（含《Over the Rainbow》编曲），几条缺专用素材的音效。
 
 ## 怎么打开
 
@@ -41,6 +41,7 @@ A 3D storybook web game based on L. Frank Baum's 1900 novel *The Wonderful Wizar
 |---|---|
 | `YBR/Build/Main Menu` | 生成主菜单 `MainMenu.unity`（`Scripts/Editor/MenuBuilder.cs`） |
 | `YBR/Build/Prologue (Ch0) Graybox` | 生成序章 `Ch0_Prologue.unity`（`Scripts/Editor/Ch0GrayboxBuilder.cs`） |
+| `YBR/Build/Chapter 1 (The First Day in Oz)` | 生成第一章 `Ch1_FirstDay.unity`（`Scripts/Editor/Ch1Builder.cs`；砖路模块来自 `SourceArt/blender/build/road_build.py`） |
 | `YBR/Build/Web Player` | 打网页版到 `Builds/Web`，报告写在 `Builds/web_build_report.txt` |
 
 导入素材的菜单按顺序是 `YBR/Setup/1 ～ 7`：TMP 基础资源、字体、本地化字符串表、环境模型、角色、音频、草原植物。新素材进来后跑对应的那一项，再重新生成场景。

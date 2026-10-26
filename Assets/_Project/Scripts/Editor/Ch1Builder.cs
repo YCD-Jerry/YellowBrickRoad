@@ -266,7 +266,23 @@ namespace YBR.EditorTools
 
         static void OzMaterials()
         {
-            Mat("OzGround", new Color(0.4f, 0.6f, 0.28f));
+            var ground = Mat("OzGround", new Color(0.4f, 0.6f, 0.28f));
+            // GPT's meadow (ART-122), made seamless here by cross-fading it with a half-shifted copy;
+            // one tile every 6 m of the 120 m ground.
+            const string meadowPath = k_RoadModels + "/T_OzMeadow.png";
+            if (AssetImporter.GetAtPath(meadowPath) is TextureImporter meadowImporter)
+            {
+                if (meadowImporter.wrapMode != TextureWrapMode.Repeat || meadowImporter.maxTextureSize != 1024)
+                {
+                    meadowImporter.wrapMode = TextureWrapMode.Repeat;
+                    meadowImporter.maxTextureSize = 1024;
+                    meadowImporter.SaveAndReimport();
+                }
+                ground.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(meadowPath));
+                ground.SetTextureScale("_BaseMap", Vector2.one * (OzLand.GroundCells / 6f));
+                ground.SetColor("_BaseColor", new Color(0.92f, 0.95f, 0.9f));
+                EditorUtility.SetDirty(ground);
+            }
             Mat("YellowBrick", new Color(0.93f, 0.78f, 0.3f));
             Mat("Dirt", new Color(0.55f, 0.43f, 0.3f));
             Mat("GrassPath", new Color(0.56f, 0.7f, 0.38f));

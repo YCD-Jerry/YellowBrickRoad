@@ -348,6 +348,7 @@ namespace YBR.EditorTools
             var navigation = button.navigation;
             navigation.mode = Navigation.Mode.None;     // no stuck "selected" look after a click
             button.navigation = navigation;
+            rect.gameObject.AddComponent<HoverGrow>();
             if (key != null)
                 Label("Label", rect, fontSize, TextColor(look), TextAlignmentOptions.Center, key);
             return button;
