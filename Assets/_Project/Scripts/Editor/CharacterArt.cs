@@ -28,8 +28,16 @@ namespace YBR.EditorTools
         /// <summary>Tripo normalises the model to 1 unit tall; Dorothy is a nine-year-old of 1.22 m.</summary>
         const float k_DorothyHeight = 1.22f;
 
-        /// <summary>Clip file (in Animations/), and the travel speed (m/s) it is blended at.</summary>
-        static readonly (string clip, float speed)[] k_DorothyLocomotion = { ("Idle", 0f), ("Walk", 2.4f), ("Run", 5f) };
+        /// <summary>Clip files imported for Dorothy (in Animations/; Idle is in the model file).</summary>
+        static readonly string[] k_DorothyClips = { "Idle", "Walk", "Run" };
+
+        /// <summary>
+        /// Locomotion: clip, the travel speed (m/s) it is blended at, and its playback rate. Tripo's walk looked
+        /// odd on her, so she always runs (the user's choice, 2026-10-27): a slower run at walking pace, a
+        /// quicker one when she sprints. Walk stays imported for the other figures.
+        /// </summary>
+        static readonly (string clip, float speed, float rate)[] k_DorothyLocomotion =
+            { ("Idle", 0f, 1f), ("Run", 2.4f, 0.8f), ("Run", 5f, 1.15f) };
 
         // Animator parameters, shared with CompanionAnimator.
         public const string SpeedParam = "Speed";
@@ -72,7 +80,7 @@ namespace YBR.EditorTools
             var material = GetOrCreateMaterial(k_DorothyMaterialPath, Color.white, 0.2f, k_DorothyTexture);
             HumanoidImport(model, null, "Idle", material);
             var avatar = AssetDatabase.LoadAllAssetsAtPath(DorothyModelPath).OfType<Avatar>().First();
-            foreach (var (clip, _) in k_DorothyLocomotion)
+            foreach (var clip in k_DorothyClips)
             {
                 if (clip == "Idle")
                     continue;
@@ -138,15 +146,25 @@ namespace YBR.EditorTools
         /// <summary>Locomotion blend tree by travel speed (HumanoidAnimator sets "Speed").</summary>
         static void BuildDorothyController()
         {
-            AssetDatabase.DeleteAsset(DorothyControllerPath);
-            var controller = AnimatorController.CreateAnimatorControllerAtPath(DorothyControllerPath);
+            // Rebuilt in place, not deleted: scenes (and other figures' copies) keep pointing at the same asset.
+            var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(DorothyControllerPath)
+                ?? AnimatorController.CreateAnimatorControllerAtPath(DorothyControllerPath);
+            var machine = controller.layers[0].stateMachine;
+            foreach (var state in machine.states)
+                machine.RemoveState(state.state);
+            foreach (var sub in AssetDatabase.LoadAllAssetsAtPath(DorothyControllerPath).OfType<BlendTree>())
+                AssetDatabase.RemoveObjectFromAsset(sub);
+            foreach (var parameter in controller.parameters)
+                controller.RemoveParameter(parameter);
             controller.AddParameter(SpeedParam, AnimatorControllerParameterType.Float);
             var locomotion = controller.CreateBlendTreeInController("Locomotion", out var tree, 0);
             tree.blendType = BlendTreeType.Simple1D;
             tree.blendParameter = SpeedParam;
             tree.useAutomaticThresholds = false;
-            foreach (var (clip, speed) in k_DorothyLocomotion)
-                tree.AddChild(DorothyClip(clip), speed);
+            var children = new List<ChildMotion>();
+            foreach (var (clip, speed, rate) in k_DorothyLocomotion)
+                children.Add(new ChildMotion { motion = DorothyClip(clip), threshold = speed, timeScale = rate, directBlendParameter = SpeedParam });
+            tree.children = children.ToArray();
             controller.layers[0].stateMachine.defaultState = locomotion;
             AssetDatabase.SaveAssets();
         }

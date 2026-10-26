@@ -367,7 +367,8 @@ namespace YBR.Narrative
         void Celebrate(float saturationPeak)
         {
             AudioDirector.PlayFlat("SFX-25", 0.8f);
-            m_Grade.Pulse(saturationPeak);
+            // Peaks were written for a fully gray Kansas (-100); keep the same share of the way to full color.
+            m_Grade.Pulse(Mathf.Lerp(ColorGrade.k_KansasSaturation, 0f, (saturationPeak + 100f) / 100f));
             StartCoroutine(Glow());
         }
 

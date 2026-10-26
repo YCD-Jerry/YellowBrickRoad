@@ -17,7 +17,10 @@ namespace YBR.Gameplay
         /// Chapter 1 still turns from gray to colour when the door opens.</summary>
         public const bool k_ShowTrueColors = true;
 
-        [SerializeField] float m_BaseSaturation = -100f;
+        /// <summary>How gray Kansas is: half the color (the user's choice, 2026-10-27), never fully gray.</summary>
+        public const float k_KansasSaturation = -50f;
+
+        [SerializeField] float m_BaseSaturation = k_KansasSaturation;
         [Tooltip("Ignore every saturation change and keep the real colors (art review).")]
         [SerializeField] bool m_TrueColors;
 

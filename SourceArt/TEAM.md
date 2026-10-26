@@ -169,6 +169,13 @@ Claude 在 Blender 里整理、绑骨，再接 Mixamo 动作 → 导入 Unity
   - 托托（"其他"类型，自动识别四足）：**不能用**。只有四条腿和一段背脊，没有脖子、头和尾巴的骨骼，肚子下还多一根错位的骨头；套"行走"时腿会动，头和尾巴完全僵住。没有导出。
 - **托托进游戏**（2026-10-26，用户决定先不买 Auto-Rig Pro）：新脚本 `SourceArt/blender/build/toto_tripo.py` 把 Tripo 托托缩到 0.46 m，删掉 4 个碎点，其余 43 片零散毛发按"整片跟着根部皮肤走"绑定（不会被两根骨头拉长）；骨骼沿用 `toto_build.py` 的 26 根同名骨骼，所以 `toto_anim.py` 的 Idle/Walk/Run/Sit/Wag 和 Unity 的 `Toto.controller` 原样能用。没有用 Rigify：Rigify 的骨骼名和控制器不同，要重做五个动作和 Unity 动画机。权重：体素外壳 + 自动权重（托托太小，按 10 倍尺寸算），再按最近表面复制回原模型，每个顶点最多 4 根骨骼。摆姿势检查图在 `SourceArt/blender/toto/review/`。Unity：`SK_Toto.fbx` 已替换灰盒托托，材质 `M_TotoCoat`（2K 贴图 `T_TotoCoat_BaseColor.png`，颜色乘 0.62 往原著的黑色靠），12431 三角面，碰撞体沿用场景里原来的（尺寸没变）。还没在游戏里看效果。
 - **多萝西进游戏**（2026-10-26）：动作用 Tripo 的预设"待机"(15.3 s)、"行走"(2.3 s)、"跑步"(1.25 s)，套预设和导出都不扣额度；导出时开"原地播放动画"、Mixamo 预设、2K 贴图，**每个动作单独导出一次**（一次导多个会挤进同一段，分不开；导出面板勾选动作要点小圆圈本身，界面会跳动，导完要检查文件里是哪段）。Unity：`Art/Characters/Dorothy/SK_Dorothy.fbx`（自带 Idle）+ `Animations/A_Dorothy_Walk.fbx`、`A_Dorothy_Run.fbx`（`A_Dorothy_Idle.fbx` 同 SK_Dorothy，给别的角色引用），Humanoid，身高 1.22 m，材质 `M_DorothyKansas`（`T_Dorothy_BaseColor.png`）。`Dorothy.controller` 按 Speed 混合 Idle 0 / Walk 2.4 / Run 5（和 PlayerController 的走跑速度一致），`Gameplay/HumanoidAnimator.cs` 按 CharacterController / NavMeshAgent / 位移设 Speed，女巫和芒奇金人可直接复用。`BuildDorothy` 有模型就用真模型（子物体仍叫 "Body"，没有 Renderer，所以 Ch1 换格子裙那一步暂时跳过，奥兹装还需要另一套贴图或模型），没有就退回胶囊体。CharacterController 仍是 1.6 m 高、镜头目标 1.35 m，没改。
+- **北方女巫和芒奇金人进第一章**（2026-10-26，另一个会话，commit 7c2fef9 / 4c7615f）：Tripo Studio 多视图（ART-123 v2、ART-124）、智能网格 P2.0、四边形、Tripo 自带绑骨（Mixamo 骨骼）。`SourceArt/blender/build/figure_build.py` 缩放（女巫 1.32 m、芒奇金人 1.28 m），把女巫的帽子（连帽檐铃铛）切成单独的 `SM_WitchHat`，挂在头骨上，剧情里能摘下来。Unity：`Art/Characters/Witch/`、`Art/Characters/Munchkin/`，Humanoid；`StoryFigure` 的根物体带胶囊碰撞体、运动学刚体和 NavMesh 障碍。**还没有动作**（站着 A-pose），等共用的 Humanoid 动作接上。
+- **女巫和芒奇金人审查后的修正**（2026-10-27，Claude）：
+  - 女巫的白袍被 Tripo 烤成灰米色，星星几乎看不见。新脚本 `SourceArt/blender/build/figure_textures.py`（figure_build 会自动调用）把白袍、帽子、白发调成奶白，把星星（比周围亮的细线）做成银色，帽檐铃铛调成金色，另出一张 `T_WitchNorth_Metallic.png`（铃铛是金属、星星会反光）。原始贴图仍在 `SourceArt/tripo/witch_north/`。
+  - 石板：原来是飘在胸前的一块纯黑方块，改成木框深灰石板，拿在她手的高度、往后仰 20° 朝着多萝西。粉笔字图已向 GPT 下单（ART-128），到了再贴上。
+  - 站位：剧情里中间那个芒奇金人正好站在女巫身后，从多萝西那里看被挡住。`Ch1Director` 改成两边错开站（左 1.3 m；右 1.0 m 和 1.9 m，离多萝西 2.4~3.0 m），编辑器里的初始摆位也照这个改。
+  - 三个芒奇金人一张脸：用户要每人一张脸。已向 GPT 下单 ART-127（照 ART-120c 门口三人：白胡子老爷爷、圆脸八字胡），出图后送 Tripo（和多萝西一样，Claude 经 Claude in Chrome 操作 Tripo Studio），导出放 `SourceArt/tripo/munchkin_elder/`、`munchkin_moustache/`（文件名 `<文件夹>_tripo_p2_v1_rigged.fbx`），跑 figure_build 即可；Ch1Builder 有对应模型就自动换上，没有就仍用 ART-124 那位。
+- **用户反馈后的修正**（2026-10-27，Claude"沿着黄砖路"）：多萝西移动**一律用跑步动画**（Tripo 的行走看着怪）：`Dorothy.controller` 改成 Idle@0、Run@2.4（0.8 倍速）、Run@5（1.15 倍速），动画机原地重建、GUID 不变；Walk 片段仍保留给别的角色用。**堪萨斯的灰改成一半**：`ColorGrade.k_KansasSaturation = -50`（原来 -100，全灰，连多萝西和托托都灰了）；序章仍按之前的决定显示真实颜色（`k_ShowTrueColors`），第一章开头小屋里是 -50；序章里笑声"漏色"的峰值按比例换算。分工：女巫和芒奇金人的走路动画归另一个会话；圆形广场（三条路螺旋汇入）等它提交 Ch1 后由"沿着黄砖路"做。
 - **等用户**：注册 Mixamo；购买 Auto-Rig Pro（购买前确认支持 Blender 5.2）。
 
 ---
@@ -191,6 +198,8 @@ Claude 在 Blender 里整理、绑骨，再接 Mixamo 动作 → 导入 Unity
 | 2026-10-24 | 引入 skill `blender-image-to-3d`（MIT，已审查），Claude 用它检查和导出 Tripo 模型：与四视图对比、查面数和 UV、导出 FBX | 用户 |
 | 2026-10-25 | 取消 Codex 每批最多 8 个任务的限制，连续做完全部待做 | 用户 |
 | 2026-10-26 | Tripo 重启：先做序章主角多萝西（ART-010 v3）和托托（ART-012 v1）；照 Sac 小王子流程（多视图 → Smart Mesh P2.0 → 四边形 → 精度最高 → 贴图）；由 Claude 自己连 Tripo | 用户 |
+| 2026-10-27 | 多萝西移动默认用跑步动画；堪萨斯的灰度约 50%（不要全灰，多萝西和托托也不能是灰的）；第一章的圆形广场保留，三条路像螺旋一样在圆里交汇再各自延伸，顺带解决绿路和黄砖路打架 | 用户 |
+| 2026-10-27 | 三个芒奇金人每人一张脸：GPT 照 ART-120c 再画两张四视图（ART-127），再送 Tripo | 用户 |
 
 ---
 

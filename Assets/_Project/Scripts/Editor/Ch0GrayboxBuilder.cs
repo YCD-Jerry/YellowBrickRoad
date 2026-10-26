@@ -1113,7 +1113,7 @@ namespace YBR.EditorTools
             return particles;
         }
 
-        static VolumeProfile CreateVolumeProfile() => CreateVolumeProfile(k_VolumePath, ColorGrade.k_ShowTrueColors ? 0f : -100f);
+        static VolumeProfile CreateVolumeProfile() => CreateVolumeProfile(k_VolumePath, ColorGrade.k_ShowTrueColors ? 0f : ColorGrade.k_KansasSaturation);
 
         /// <summary>A chapter's own post profile (each scene gets its own asset, so rebuilding one never breaks another).</summary>
         static VolumeProfile CreateVolumeProfile(string path, float saturation)
