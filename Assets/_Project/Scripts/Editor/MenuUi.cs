@@ -481,65 +481,143 @@ namespace YBR.EditorTools
 
         // ---- Settings page ----
 
-        /// <summary>
-        /// The settings page on an old-paper card (the dark narration paper, so light text), centred on the parent. Rows: label on the left,
-        /// slider or a click-to-change value on the right, Back underneath.
-        /// </summary>
+        /// <summary>A plain paper book, with localized live ink text and controls on each page.</summary>
         public static SettingsPanel SettingsPage(Transform parent)
         {
-            var card = Place(Rect("SettingsCard", parent), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1240f, 1000f));
-            // GPT's night-blue paper panel with its gold filigree (ART-104), else the soft dark backdrop.
-            if (AssetDatabase.LoadAssetAtPath<Texture2D>($"{ArtFolder}/UI_SettingsPanel.png") is { } paper)
-            {
-                var back = Picture("Panel", card, "UI_SettingsPanel");
-                float width = 1500f, height = width * paper.height / paper.width;
-                back.rectTransform.offsetMin = new Vector2(-(width - 1240f) / 2f, -(height - 1000f) / 2f);
-                back.rectTransform.offsetMax = new Vector2((width - 1240f) / 2f, (height - 1000f) / 2f);
-            }
-            else
-                SoftBackdrop(card);
-            var title = Place(Rect("Title", card), new Vector2(0.5f, 1f), new Vector2(0f, -110f), new Vector2(800f, 90f));
-            Emerald(Label("Text", title, 76f, WarmWhite, TextAlignmentOptions.Center, "set_title"), 12f);
-            var ornament = Place(Rect("Ornament", card), new Vector2(0.5f, 1f), new Vector2(0f, -170f), new Vector2(560f, 72f));
-            Picture("Line", ornament, "UI_Ornament", new Color(0.88f, 0.72f, 0.45f, 0.9f));
-
+            var card = Place(Rect("SettingsCard", parent), new Vector2(0.5f, 0.5f), Vector2.zero, BookSettingsLayout.DesignSize);
+            card.gameObject.AddComponent<BookSettingsLayout>();
+            Picture("Book", card, "UI_SettingsBook");
             var panel = card.gameObject.AddComponent<SettingsPanel>();
-            float y = 235f;
-            const float step = 92f;
-            Slider SliderRow(string key, float min, float max)
-            {
-                Row(card, key, y);
-                var slider = Slider(card, new Vector2(0.5f, 1f), new Vector2(230f, -y), 460f, min, max, Look.Light);
-                y += step;
-                return slider;
-            }
-            (Button, LocalizedTMP, ChoiceLettering) ChoiceRow(string key, params string[] valueKeys)
-            {
-                Row(card, key, y);
-                var button = Button("Choice", card, new Vector2(0.5f, 1f), new Vector2(230f, -y), new Vector2(360f, 74f), null, Look.Light);
-                var value = Emerald(Label("Value", button.transform, 42f, WarmWhite, TextAlignmentOptions.Center));
-                y += step;
-                return (button, value, ChoiceLettering(value, 42f * 1.8f, valueKeys));
-            }
+            var audio = BookLabel("Audio", card, new Vector2(450f, 145f), new Vector2(520f, 180f), 90f);
+            audio.Text.text = "Audio";
+            audio.Text.alignment = TextAlignmentOptions.Midline;
+            Set(panel, "m_AudioHeading", audio.Text);
+            var title = BookLabel("Title", card, new Vector2(1220f, 145f), new Vector2(550f, 180f), 90f, "set_title");
+            title.Text.alignment = TextAlignmentOptions.Midline;
+            BookLine(card, "Audio rule", new Vector2(450f, 225f), new Vector2(510f, 1.5f));
+            BookLine(card, "Settings rule", new Vector2(1220f, 225f), new Vector2(510f, 1.5f));
 
-            var language = ChoiceRow("set_language", "lang");
-            Set(panel, "m_Master", SliderRow("set_master", 0f, 1f));
-            Set(panel, "m_Music", SliderRow("set_music", 0f, 1f));
-            Set(panel, "m_Sfx", SliderRow("set_sfx", 0f, 1f));
-            Set(panel, "m_LookSpeed", SliderRow("set_look", 0.25f, 2f));
-            var invert = ChoiceRow("set_invert", "set_on", "set_off");
-            var quality = ChoiceRow("set_quality", "set_quality_smooth", "set_quality_fine");
+            Slider SliderRow(string key, float x, float y, float min, float max)
+            {
+                BookLabel(key, card, new Vector2(x, y), new Vector2(530f, 72f), 43f, key);
+                return BookSlider(card, new Vector2(x, y + 61f), 500f, min, max);
+            }
+            (Button, LocalizedTMP) ChoiceRow(string key, float y)
+            {
+                BookLabel(key, card, new Vector2(1090f, y), new Vector2(300f, 72f), 42f, key);
+                var button = BookButton("Choice " + key, card, new Vector2(1380f, y), new Vector2(260f, 76f));
+                var value = BookLabel("Value", button.transform, new Vector2(130f, 38f), new Vector2(180f, 72f), 40f);
+                value.Text.alignment = TextAlignmentOptions.Center;
+                BookLabel("Previous", button.transform, new Vector2(12f, 38f), new Vector2(30f, 60f), 38f).Text.text = "‹";
+                BookLabel("Next", button.transform, new Vector2(242f, 38f), new Vector2(30f, 60f), 38f).Text.text = "›";
+                return (button, value);
+            }
+            Set(panel, "m_Master", SliderRow("set_master", 470f, 320f, 0f, 1f));
+            Set(panel, "m_Music", SliderRow("set_music", 470f, 480f, 0f, 1f));
+            Set(panel, "m_Sfx", SliderRow("set_sfx", 470f, 640f, 0f, 1f));
+            var language = ChoiceRow("set_language", 320f);
+            Set(panel, "m_LookSpeed", SliderRow("set_look", 1220f, 440f, 0.25f, 2f));
+            BookLabel("set_invert", card, new Vector2(1125f, 605f), new Vector2(370f, 76f), 42f, "set_invert");
+            var invertButton = BookButton("Invert", card, new Vector2(1390f, 605f), new Vector2(100f, 80f));
+            foreach (var edge in new[] { new Vector2(50f, 19f), new Vector2(50f, 61f) })
+                BookLine(invertButton.transform, "Checkbox horizontal", edge, new Vector2(42f, 2f));
+            foreach (var edge in new[] { new Vector2(29f, 40f), new Vector2(71f, 40f) })
+                BookLine(invertButton.transform, "Checkbox vertical", edge, new Vector2(2f, 42f));
+            var invertMark = BookLabel("Mark", invertButton.transform, new Vector2(50f, 40f), new Vector2(50f, 60f), 54f);
+            invertMark.Text.alignment = TextAlignmentOptions.Center;
+            Set(panel, "m_InvertMark", invertMark.Text);
+            // Keep the existing localized value binding for the controller; the checkbox shows its state.
+            var invertValue = BookLabel("Value", invertButton.transform, Vector2.zero, Vector2.one, 1f);
+            invertValue.gameObject.SetActive(false);
+            var quality = ChoiceRow("set_quality", 725f);
             Set(panel, "m_Language", language.Item1);
             Set(panel, "m_LanguageValue", language.Item2);
-            Set(panel, "m_Invert", invert.Item1);
-            Set(panel, "m_InvertValue", invert.Item2);
+            Set(panel, "m_Invert", invertButton);
+            Set(panel, "m_InvertValue", invertValue);
             Set(panel, "m_Quality", quality.Item1);
             Set(panel, "m_QualityValue", quality.Item2);
-            Set(panel, "m_LanguageLettering", language.Item3);
-            Set(panel, "m_InvertLettering", invert.Item3);
-            Set(panel, "m_QualityLettering", quality.Item3);
-            Set(panel, "m_Back", Emerald(Button("Back", card, new Vector2(0.5f, 0f), new Vector2(0f, 90f), new Vector2(380f, 92f), "menu_back", Look.Light, 52f)));
+            var back = BookButton("Back", card, new Vector2(300f, 810f), new Vector2(280f, 80f));
+            BookLabel("Arrow", back.transform, new Vector2(30f, 40f), new Vector2(60f, 70f), 44f).Text.text = "←";
+            BookLabel("Label", back.transform, new Vector2(175f, 40f), new Vector2(200f, 70f), 43f, "menu_back");
+            Set(panel, "m_Back", back);
             return panel;
+        }
+
+        static TMP_FontAsset s_InkFont;
+        static TMP_FontAsset InkFont => s_InkFont != null ? s_InkFont :
+            s_InkFont = DynamicFont("IMFellEnglish-Italic.ttf", "Book Ink SDF", Font);
+
+        static LocalizedTMP BookLabel(string name, Transform parent, Vector2 point, Vector2 size, float fontSize, string key = null)
+        {
+            var rect = Place(Rect(name, parent), new Vector2(0f, 1f), new Vector2(point.x, -point.y), size);
+            var text = rect.gameObject.AddComponent<TextMeshProUGUI>();
+            text.font = InkFont;
+            text.fontSize = fontSize;
+            text.color = new Color(0.22f, 0.12f, 0.065f);
+            text.alignment = TextAlignmentOptions.MidlineLeft;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.raycastTarget = false;
+            var localized = rect.gameObject.AddComponent<LocalizedTMP>();
+            if (key != null)
+                rect.gameObject.AddComponent<StaticLabel>().Configure(Loc.UI, key);
+            return localized;
+        }
+
+        static Image BookLine(Transform parent, string name, Vector2 point, Vector2 size)
+        {
+            var rect = Place(Rect(name, parent), new Vector2(0f, 1f), new Vector2(point.x, -point.y), size);
+            var image = rect.gameObject.AddComponent<Image>();
+            image.color = Ink;
+            image.raycastTarget = false;
+            return image;
+        }
+
+        static Button BookButton(string name, Transform parent, Vector2 point, Vector2 size)
+        {
+            var button = Button(name, parent, new Vector2(0f, 1f), new Vector2(point.x, -point.y), size, null, Look.Ink);
+            // Tint the actual ink on hover/focus, while retaining a generous invisible hit area.
+            button.gameObject.AddComponent<BookInkFeedback>();
+            var navigation = button.navigation;
+            navigation.mode = Navigation.Mode.Automatic;
+            button.navigation = navigation;
+            return button;
+        }
+
+        static Slider BookSlider(Transform parent, Vector2 point, float width, float min, float max)
+        {
+            var rect = Place(Rect("Ink Slider", parent), new Vector2(0f, 1f), new Vector2(point.x, -point.y), new Vector2(width, 52f));
+            var hit = rect.gameObject.AddComponent<Image>();
+            hit.color = Color.clear;
+            var slider = rect.gameObject.AddComponent<Slider>();
+            slider.minValue = min;
+            slider.maxValue = max;
+            BookLine(rect, "Track", new Vector2(width / 2f, 26f), new Vector2(width, 2f));
+            var area = Stretch(Rect("Fill Area", rect), new Vector2(0f, 0.5f), new Vector2(1f, 0.5f));
+            area.sizeDelta = new Vector2(0f, 8f);
+            var fill = Stretch(Rect("Fill", area), Vector2.zero, Vector2.one);
+            var fillImage = fill.gameObject.AddComponent<Image>();
+            fillImage.color = new Color(Ink.r, Ink.g, Ink.b, 0.75f);
+            fillImage.raycastTarget = false;
+            var handleArea = Stretch(Rect("Handle Area", rect), Vector2.zero, Vector2.one);
+            var handle = Rect("Handle", handleArea);
+            handle.sizeDelta = new Vector2(26f, -26f);
+            var knob = handle.gameObject.AddComponent<Image>();
+            knob.sprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{ArtFolder}/UI_Circle.png");
+            knob.color = Ink;
+            var center = Stretch(Rect("Paper center", handle), Vector2.zero, Vector2.one);
+            center.offsetMin = Vector2.one * 3f;
+            center.offsetMax = Vector2.one * -3f;
+            var centerImage = center.gameObject.AddComponent<Image>();
+            centerImage.sprite = knob.sprite;
+            centerImage.color = new Color(0.9f, 0.81f, 0.62f);
+            centerImage.raycastTarget = false;
+            slider.fillRect = fill;
+            slider.handleRect = handle;
+            slider.targetGraphic = knob;
+            var colors = slider.colors;
+            colors.highlightedColor = colors.selectedColor = new Color(1.5f, 1.35f, 1.2f);
+            slider.colors = colors;
+            return slider;
         }
 
         /// <summary>Lettering for a value label that switches between <paramref name="keys"/> at runtime.</summary>

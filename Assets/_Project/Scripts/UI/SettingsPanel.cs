@@ -26,6 +26,9 @@ namespace YBR.UI
         [SerializeField] Button m_Quality;
         [SerializeField] LocalizedTMP m_QualityValue;
         [SerializeField] Button m_Back;
+        [Header("Ink book")]
+        [SerializeField] TMPro.TMP_Text m_AudioHeading;
+        [SerializeField] TMPro.TMP_Text m_InvertMark;
         [Header("Codex's lettering for the values")]
         [SerializeField] ChoiceLettering m_LanguageLettering;
         [SerializeField] ChoiceLettering m_InvertLettering;
@@ -114,6 +117,10 @@ namespace YBR.UI
             // Each language is named in itself, so it can always be found.
             m_LanguageValue.Clear();
             bool english = GameSettings.CurrentLanguage() == "en";
+            if (m_AudioHeading != null)
+                m_AudioHeading.text = english ? "Audio" : "声音";
+            if (m_InvertMark != null)
+                m_InvertMark.text = GameSettings.InvertY ? "×" : "";
             m_LanguageValue.Text.text = english ? "English" : "中文";
             string invert = GameSettings.InvertY ? "set_on" : "set_off";
             string quality = GameSettings.Quality == 0 ? "set_quality_smooth" : "set_quality_fine";
