@@ -49,6 +49,41 @@ namespace YBR.Gameplay
         /// <summary>Ground height at (x, z).</summary>
         public static float Height(float x, float z) => Hills(x, z) - BrookDip(x, z);
 
+        /// <summary>The ground mesh is Height sampled on a grid of 1 m squares this many across, centred on the house.</summary>
+        public const int GroundCells = 120;
+
+        static float[] s_Grid;
+
+        /// <summary>
+        /// The ground mesh's own surface at (x, z): Height at the grid's corners, cut into the mesh's
+        /// triangles. What stands on the ground (the roads above all) sits on this, not on Height, or it
+        /// sinks into the mesh wherever the land dips between two grid lines.
+        /// </summary>
+        public static float GroundHeight(float x, float z)
+        {
+            const float half = GroundCells / 2f;
+            if (x < -half || z < -half || x >= half || z >= half)
+                return Height(x, z);
+            const int row = GroundCells + 1;
+            if (s_Grid == null)
+            {
+                var grid = new float[row * row];
+                for (int j = 0; j < row; j++)
+                    for (int i = 0; i < row; i++)
+                        grid[j * row + i] = Height(i - half, j - half);
+                s_Grid = grid;
+            }
+            float gx = x + half, gz = z + half;
+            int ci = (int)gx, cj = (int)gz;
+            float fx = gx - ci, fz = gz - cj;
+            int a = cj * row + ci;
+            float h00 = s_Grid[a], h10 = s_Grid[a + 1], h01 = s_Grid[a + row], h11 = s_Grid[a + row + 1];
+            // Each square is split corner (i+1, j) to corner (i, j+1), as the mesh's triangles are.
+            return fx + fz <= 1f
+                ? h00 + fx * (h10 - h00) + fz * (h01 - h00)
+                : h11 + (1f - fx) * (h01 - h11) + (1f - fz) * (h10 - h11);
+        }
+
         /// <summary>The hills alone, before the brook's channel is cut.</summary>
         public static float Hills(float x, float z)
         {

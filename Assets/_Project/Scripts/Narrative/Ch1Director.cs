@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
@@ -64,6 +65,16 @@ namespace YBR.Narrative
         static LocalizedString L(string key) => Loc.Get(Loc.Ch1, key);
         static LocalizedString Witch => UI("spk_witch_north");
         static LocalizedString Munchkin => UI("spk_munchkin");
+
+        protected override IEnumerable<Transform> Bystanders
+        {
+            get
+            {
+                var all = new List<Transform> { m_Toto.transform, m_Player.transform, m_Witch };
+                all.AddRange(m_Munchkins);
+                return all;
+            }
+        }
 
         IEnumerator Start()
         {

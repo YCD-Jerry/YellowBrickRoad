@@ -190,26 +190,52 @@ namespace YBR.Narrative
             }
             points.Add(destination);
 
+            var others = Bystanders;
             foreach (var point in points)
             {
+                // Round Toto, Dorothy and the others (Crowd); if someone stands on the very spot, stop
+                // beside them once there is no more getting closer.
+                float closest = float.MaxValue, stuck = 0f;
                 while (true)
                 {
                     var offset = point - walker.position;
-                    var flat = new Vector3(offset.x, 0f, offset.z);
                     float step = speed * Time.deltaTime;
-                    if (offset.magnitude <= step)
+                    if (offset.magnitude <= step && !Blocked(walker, point, others))
                     {
                         walker.position = point;
                         break;
                     }
-                    walker.position += offset.normalized * step;
-                    if (flat.sqrMagnitude > 0.0001f)
+                    float distance = offset.magnitude;
+                    if (distance < closest - 0.01f)
+                    {
+                        closest = distance;
+                        stuck = 0f;
+                    }
+                    else if ((stuck += Time.deltaTime) > 1f)
+                        break;
+                    var next = Crowd.Step(walker, point, step, others);
+                    var flat = next - walker.position;
+                    flat.y = 0f;
+                    walker.position = next;
+                    if (flat.sqrMagnitude > 0.000001f)
                         walker.rotation = Quaternion.RotateTowards(walker.rotation, Quaternion.LookRotation(flat), 540f * Time.deltaTime);
                     yield return null;
                 }
             }
             if (disableAtEnd)
                 walker.gameObject.SetActive(false);
+        }
+
+        /// <summary>Everyone a walking figure goes round: Toto, Dorothy, and (per chapter) the other figures.</summary>
+        protected virtual IEnumerable<Transform> Bystanders => new[] { m_Toto.transform, m_Player.transform };
+
+        static bool Blocked(Transform walker, Vector3 point, IEnumerable<Transform> others)
+        {
+            foreach (var other in others)
+                if (other != null && other != walker && other.gameObject.activeInHierarchy
+                    && Vector2.Distance(new Vector2(point.x, point.z), new Vector2(other.position.x, other.position.z)) < Crowd.Clearance * 0.9f)
+                    return true;
+            return false;
         }
 
         /// <summary>Turns a figure to face a point, over a moment.</summary>

@@ -51,7 +51,7 @@ namespace YBR.EditorTools
         static Vector2[] Curve(Vector2[] bends) => OzLand.CatmullRom(bends, 0.5f).ToArray();
 
         /// <summary>A point on the ground, `lift` above it.</summary>
-        static Vector3 OnGround(float x, float z, float lift = 0f) => new(x, OzLand.Height(x, z) + lift, z);
+        static Vector3 OnGround(float x, float z, float lift = 0f) => new(x, OzLand.GroundHeight(x, z) + lift, z);
 
         [MenuItem("YBR/Build/Chapter 1 (The First Day in Oz)")]
         public static void BuildChapter1()
@@ -314,9 +314,16 @@ namespace YBR.EditorTools
         /// <summary>A stand-in story figure: a capsule body and a tall pointed hat (its own transform, for the Witch's cap).</summary>
         static Transform StoryFigure(string name, Transform parent, Vector3 position, float yaw, Color body, float halfHeight, Color hatColor, out Transform hat)
         {
+            // Solid (its capsule collider stays, kinematic as the director walks it), and Toto's agent
+            // steers round it; on the ignored layer, so the NavMesh isn't baked round where it waits.
             var figure = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             figure.name = name;
-            Object.DestroyImmediate(figure.GetComponent<Collider>());
+            figure.layer = k_IgnoreRaycastLayer;
+            figure.AddComponent<Rigidbody>().isKinematic = true;
+            var obstacle = figure.AddComponent<UnityEngine.AI.NavMeshObstacle>();
+            obstacle.shape = UnityEngine.AI.NavMeshObstacleShape.Capsule;
+            obstacle.radius = 0.5f;
+            obstacle.height = 2f;
             figure.transform.SetParent(parent);
             figure.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
             figure.transform.localScale = new Vector3(0.55f, halfHeight, 0.55f);
@@ -347,7 +354,7 @@ namespace YBR.EditorTools
         /// </summary>
         static void BuildMeadowGround(Transform parent)
         {
-            const int cells = 120;
+            const int cells = OzLand.GroundCells;
             const float half = cells / 2f;
             var vertices = new Vector3[(cells + 1) * (cells + 1)];
             var uvs = new Vector2[vertices.Length];
@@ -466,6 +473,7 @@ namespace YBR.EditorTools
             var source = AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentInChildren<MeshRenderer>().sharedMaterials;
             // Our own URP materials in the module's colours, matched to its slots by name (Brick0-2, Mortar, Kerb).
             var palette = k_RoadPalettes[kind];
+            RoadGrain(out var grain, out var grainNormal);
             var slots = new[] { "Brick0", "Brick1", "Brick2", "Mortar", "Kerb" };
             var materials = new Material[source.Length];
             for (int i = 0; i < source.Length; i++)
@@ -473,8 +481,18 @@ namespace YBR.EditorTools
                 int slot = System.Array.FindIndex(slots, s => source[i] != null && source[i].name.EndsWith(s));
                 if (slot < 0)
                     slot = Mathf.Min(i, slots.Length - 1);
-                materials[i] = Mat($"Road{kind}_{slots[slot]}", palette[slot].gamma);
-                materials[i].SetFloat("_Smoothness", slots[slot] == "Mortar" ? 0.05f : 0.25f);
+                bool mortar = slots[slot] == "Mortar";
+                var material = materials[i] = Mat($"Road{kind}_{slots[slot]}", palette[slot].gamma);
+                // Fired brick: a hard, faint sheen and a fine gritty grain; the mortar dull and coarse.
+                material.SetFloat("_Smoothness", mortar ? 0.05f : 0.42f);
+                material.SetTexture("_BaseMap", grain);
+                material.SetTexture("_BumpMap", grainNormal);
+                material.SetFloat("_BumpScale", mortar ? 1.2f : 0.7f);
+                material.EnableKeyword("_NORMALMAP");
+                // The module's UVs are in metres; one grain tile is 40 cm.
+                material.SetTextureScale("_BaseMap", Vector2.one * 2.5f);
+                material.SetTextureScale("_BumpMap", Vector2.one * 2.5f);
+                EditorUtility.SetDirty(material);
             }
 
             var road = new GameObject($"{kind}BrickRoad", typeof(MeshFilter), typeof(MeshRenderer));
@@ -485,15 +503,103 @@ namespace YBR.EditorTools
             return roadPath;
         }
 
+        /// <summary>
+        /// The grain laid over every road's colours: a pale speckled albedo and its normal map, both
+        /// tiling, made here once (deterministic noise) and kept beside the road modules.
+        /// </summary>
+        static void RoadGrain(out Texture2D albedo, out Texture2D normal)
+        {
+            string albedoPath = $"{k_RoadModels}/T_RoadGrain.png", normalPath = $"{k_RoadModels}/T_RoadGrain_N.png";
+            albedo = AssetDatabase.LoadAssetAtPath<Texture2D>(albedoPath);
+            normal = AssetDatabase.LoadAssetAtPath<Texture2D>(normalPath);
+            if (albedo != null && normal != null)
+                return;
+
+            const int size = 256;
+            var random = new System.Random(5);
+            // Tiling value noise: a lattice of random values that wraps at the edge, smoothly blended.
+            float[] Lattice(int n)
+            {
+                var values = new float[n * n];
+                for (int k = 0; k < values.Length; k++)
+                    values[k] = (float)random.NextDouble();
+                return values;
+            }
+            float Noise(float[] lattice, int n, float u, float v)
+            {
+                float x = u * n, y = v * n;
+                int x0 = (int)x, y0 = (int)y;
+                float fx = Mathf.SmoothStep(0f, 1f, x - x0), fy = Mathf.SmoothStep(0f, 1f, y - y0);
+                float L(int i, int j) => lattice[(j % n) * n + i % n];
+                return Mathf.Lerp(Mathf.Lerp(L(x0, y0), L(x0 + 1, y0), fx), Mathf.Lerp(L(x0, y0 + 1), L(x0 + 1, y0 + 1), fx), fy);
+            }
+            var octaves = new[] { (n: 6, w: 0.45f), (n: 24, w: 0.3f), (n: 64, w: 0.25f) };
+            var lattices = octaves.Select(o => Lattice(o.n)).ToArray();
+            var height = new float[size * size];
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float h = 0f;
+                    for (int o = 0; o < octaves.Length; o++)
+                        h += octaves[o].w * Noise(lattices[o], octaves[o].n, (float)x / size, (float)y / size);
+                    height[y * size + x] = h;
+                }
+            // Little pits, as in fired clay.
+            for (int k = 0; k < 140; k++)
+            {
+                int cx = random.Next(size), cy = random.Next(size);
+                float r = 1f + (float)random.NextDouble() * 1.8f;
+                for (int dy = -3; dy <= 3; dy++)
+                    for (int dx = -3; dx <= 3; dx++)
+                    {
+                        float d = Mathf.Sqrt(dx * dx + dy * dy);
+                        if (d < r)
+                            height[((cy + dy + size) % size) * size + (cx + dx + size) % size] -= 0.35f * (1f - d / r);
+                    }
+            }
+
+            var albedoPixels = new Color32[size * size];
+            var normalPixels = new Color32[size * size];
+            float H(int x, int y) => height[((y + size) % size) * size + (x + size) % size];
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float h = H(x, y);
+                    byte a = (byte)(255f * Mathf.Clamp01(0.8f + 0.25f * h));
+                    albedoPixels[y * size + x] = new Color32(a, a, a, 255);
+                    var n = new Vector3((H(x - 1, y) - H(x + 1, y)) * 4f, (H(x, y - 1) - H(x, y + 1)) * 4f, 1f).normalized;
+                    normalPixels[y * size + x] = new Color32((byte)(127.5f + 127.5f * n.x), (byte)(127.5f + 127.5f * n.y), (byte)(127.5f + 127.5f * n.z), 255);
+                }
+            void Save(string path, Color32[] pixels, bool isNormal)
+            {
+                var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+                texture.SetPixels32(pixels);
+                System.IO.File.WriteAllBytes(path, texture.EncodeToPNG());
+                Object.DestroyImmediate(texture);
+                AssetDatabase.ImportAsset(path);
+                var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+                importer.textureType = isNormal ? TextureImporterType.NormalMap : TextureImporterType.Default;
+                importer.wrapMode = TextureWrapMode.Repeat;
+                importer.maxTextureSize = size;
+                importer.SaveAndReimport();
+            }
+            Save(albedoPath, albedoPixels, false);
+            Save(normalPath, normalPixels, true);
+            albedo = AssetDatabase.LoadAssetAtPath<Texture2D>(albedoPath);
+            normal = AssetDatabase.LoadAssetAtPath<Texture2D>(normalPath);
+        }
+
         static void BuildPaths(Transform parent, out Transform roadStart, out RoadPath yellow)
         {
             var paths = new GameObject("Paths").transform;
             paths.SetParent(parent);
             // From the doorstep down to where the roads fork, then three ways, all winding over the hills.
-            Ribbon("Footpath", paths, s_Footpath, 1.2f, "GrassPath", (_, p) => OzLand.Height(p.x, p.y) + 0.015f);
-            BrickRoad("Green", paths, s_Green, 0.02f);
-            BrickRoad("Red", paths, s_Red, 0.025f);
-            yellow = BrickRoad("Yellow", paths, s_Yellow, 0.03f);
+            Ribbon("Footpath", paths, s_Footpath, 1.2f, "GrassPath", (_, p) => OzLand.GroundHeight(p.x, p.y) + 0.02f);
+            // Brick tops this high above the ground; the mortar between them lies 3 cm lower and must stay
+            // above it. A little different each, where the three overlap at the fork.
+            BrickRoad("Green", paths, s_Green, 0.045f);
+            BrickRoad("Red", paths, s_Red, 0.05f);
+            yellow = BrickRoad("Yellow", paths, s_Yellow, 0.055f);
             roadStart = Marker("RoadStart", paths, OnGround(k_RoadStart.x, k_RoadStart.z));
         }
 

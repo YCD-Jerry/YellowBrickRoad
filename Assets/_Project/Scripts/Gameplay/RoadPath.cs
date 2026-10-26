@@ -6,7 +6,7 @@ namespace YBR.Gameplay
     /// <summary>
     /// A winding road over Oz's hills. Its course is a polyline (x, z); one straight brick module (made in
     /// Blender, 4 m long) is laid end to end along it, every vertex bent round the curve and set onto the
-    /// ground (OzLand.Height). The bent mesh is made when the road loads, so only the small module ships.
+    /// ground mesh (OzLand.GroundHeight). The bent mesh is made when the road loads, so only the small module ships.
     /// Walked on, so no collider: the ground under it carries everyone.
     /// </summary>
     [ExecuteAlways]
@@ -17,7 +17,7 @@ namespace YBR.Gameplay
         [Tooltip("One straight piece of road; its long axis runs along the road.")]
         [SerializeField] Mesh m_Module;
         [Tooltip("How far the brick tops stand above the ground.")]
-        [SerializeField] float m_Lift = 0.03f;
+        [SerializeField] float m_Lift = 0.05f;
         [SerializeField] float m_HalfWidth = 1.2f;
 
         Mesh m_Mesh;
@@ -98,7 +98,7 @@ namespace YBR.Gameplay
             var before = i > 0 ? (a - m_Points[i - 1]).normalized : here;
             var dir = t < 0.5f ? Vector2.Lerp(before, here, 0.5f + Mathf.Clamp01(t)) : Vector2.Lerp(here, next, Mathf.Clamp01(t) - 0.5f);
             forward = new Vector3(dir.x, 0f, dir.y).normalized;
-            return new Vector3(p.x, OzLand.Height(p.x, p.y), p.y);
+            return new Vector3(p.x, OzLand.GroundHeight(p.x, p.y), p.y);
         }
 
         void Build()
@@ -135,7 +135,7 @@ namespace YBR.Gameplay
                     var middle = Sample(along, out var forward);
                     var right = Vector3.Cross(Vector3.up, forward);
                     var world = middle + right * ((s[acrossAxis] - acrossMid) * acrossSign);
-                    world.y = OzLand.Height(world.x, world.z) + s[upAxis] * upSign + m_Lift;
+                    world.y = OzLand.GroundHeight(world.x, world.z) + s[upAxis] * upSign + m_Lift;
                     vertices[m * source.Length + v] = world - origin;
                     if (uvs != null)
                         uvs[m * source.Length + v] = uv[v];
@@ -157,6 +157,8 @@ namespace YBR.Gameplay
                 m_Mesh.SetTriangles(all, sub, false);
             }
             m_Mesh.RecalculateNormals();
+            if (uvs != null)
+                m_Mesh.RecalculateTangents();       // for the grain's normal map
             m_Mesh.RecalculateBounds();
             GetComponent<MeshFilter>().sharedMesh = m_Mesh;
         }

@@ -1,6 +1,10 @@
 """Brick road modules for Oz (Chapter 1's three roads): one straight 4 m piece per road, 2.4 m wide,
 that tiles end to end. Each brick is its own bevelled block in a running bond, laid crosswise,
 with a little random height, twist and shade, set in mortar and edged with lengthwise kerb bricks.
+Crisp, narrow bevels and joints sunk well below the brick tops, so the road reads as hard fired brick.
+The mortar bed is laid in small tiles: Unity bends every vertex onto the hills, and one big slab
+would stay straight across a dip and poke up through the bricks. Every face gets a box-projected UV
+(1 unit = 1 m) for the grain texture Unity lays over the colours.
 
 Coordinates: Blender X across the road, Y along it (the module runs 0..LENGTH), Z up; the brick tops
 sit at about z = 0. Exported for Unity with the house/yard settings (-Z forward, Y up).
@@ -23,6 +27,9 @@ ROWS = 24              # brick courses per module (even, so the bond lines up fr
 BRICK_LONG = 0.30      # across the road
 JOINT = 0.02
 BRICK_HEIGHT = 0.06
+JOINT_DEPTH = 0.03     # mortar top below the brick tops
+BED_TILE = (0.30, 0.25)  # mortar bed tiles, across x along
+BEVEL = 0.006
 KERB_WIDTH = 0.16
 
 # name -> (three brick shades, mortar, kerb)
@@ -43,7 +50,7 @@ def material(name, colour, roughness=0.75):
     return mat
 
 
-def add_block(bm, centre, size, slot, twist=0.0, bevel=0.014):
+def add_block(bm, centre, size, slot, twist=0.0, bevel=BEVEL):
     """A bevelled box; its faces get material `slot`."""
     geom = bmesh.ops.create_cube(bm, size=1.0)
     verts = geom["verts"]
@@ -59,6 +66,19 @@ def add_block(bm, centre, size, slot, twist=0.0, bevel=0.014):
         bmesh.ops.bevel(bm, geom=edges, offset=bevel, segments=1, affect="EDGES", profile=0.5)
 
 
+def box_uv(bm):
+    """Each face mapped flat from the axis it faces most (1 unit = 1 m), for the grain texture."""
+    bm.normal_update()
+    uv = bm.loops.layers.uv.verify()
+    for f in bm.faces:
+        n = f.normal
+        axis = max(range(3), key=lambda a: abs(n[a]))
+        u, v = [(1, 2), (0, 2), (0, 1)][axis]
+        for loop in f.loops:
+            co = loop.vert.co
+            loop[uv].uv = (co[u], co[v])
+
+
 def build_road(kind, origin=(0.0, 0.0, 0.0), seed=1):
     shades, mortar, kerb = PALETTES[kind]
     rng = random.Random(seed)
@@ -68,8 +88,13 @@ def build_road(kind, origin=(0.0, 0.0, 0.0), seed=1):
     mortar_slot, kerb_slot = 3, 4
 
     bm = bmesh.new()
-    # Mortar bed under everything.
-    add_block(bm, (0, LENGTH / 2, -BRICK_HEIGHT / 2 - 0.01), (WIDTH, LENGTH, BRICK_HEIGHT), mortar_slot, bevel=0.0)
+    # Mortar bed under everything, in small tiles so it bends with the ground.
+    nx = round(WIDTH / BED_TILE[0])
+    ny = round(LENGTH / BED_TILE[1])
+    for i in range(nx):
+        for j in range(ny):
+            add_block(bm, (-WIDTH / 2 + (i + 0.5) * WIDTH / nx, (j + 0.5) * LENGTH / ny, -JOINT_DEPTH - BRICK_HEIGHT / 2),
+                      (WIDTH / nx, LENGTH / ny, BRICK_HEIGHT), mortar_slot, bevel=0.0)
 
     inner = WIDTH / 2 - KERB_WIDTH - JOINT
     pitch_y = LENGTH / ROWS
@@ -96,6 +121,7 @@ def build_road(kind, origin=(0.0, 0.0, 0.0), seed=1):
                       (KERB_WIDTH, kerb_len - JOINT, BRICK_HEIGHT + 0.024), kerb_slot,
                       twist=math.radians(rng.uniform(-0.5, 0.5)))
 
+    box_uv(bm)
     mesh = bpy.data.meshes.new(f"SM_Road{kind}")
     bm.to_mesh(mesh)
     bm.free()

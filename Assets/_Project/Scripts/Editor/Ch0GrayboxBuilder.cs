@@ -910,6 +910,14 @@ namespace YBR.EditorTools
             agent.angularSpeed = 720f;
             agent.stoppingDistance = 1.2f;
             var follower = root.AddComponent<CompanionFollower>();
+            // Solid: Dorothy and the story figures bump into him instead of walking through. Kinematic, as
+            // his agent moves him; on the ignored layer, so the NavMesh isn't baked round him.
+            var body = root.AddComponent<CapsuleCollider>();
+            body.direction = 2;
+            body.radius = 0.17f;
+            body.height = 0.62f;
+            body.center = new Vector3(0f, 0.24f, 0.04f);
+            root.AddComponent<Rigidbody>().isKinematic = true;
 
             Transform bodyRoot;
             Renderer highlight;
