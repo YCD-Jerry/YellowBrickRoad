@@ -454,7 +454,7 @@ namespace YBR.EditorTools
         const string k_EnvironmentArt = "Assets/_Project/Art/Environment/Ch1";
 
         /// <summary>The Witch's brim centre on her model (figure_build.py prints it), where her cap pivots.</summary>
-        static readonly Vector3 k_WitchHatBrim = new(0f, 1.2111f, 0f);
+        static readonly Vector3 k_WitchHatBrim = new(0f, 1.3710f, 0f);   // figure_build prints it: 1.80 m Witch
 
         /// <summary>
         /// Half a story figure's height, where its root sits above the ground: the Witch and the Munchkins

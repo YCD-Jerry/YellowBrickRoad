@@ -22,10 +22,12 @@ from mathutils import Vector
 
 FIGURES = {
     # name: (Tripo folder, height in metres hat and all, Unity folder, hat cut height on the 1 m model or None)
-    # The book has the Munchkins "about as tall as Dorothy", and the Witch too; Dorothy is to be a
-    # twelve-year-old of about 1.45 m (2026-10-27). Their tall hats count in these heights, so the
-    # Witch's head (bone at 1.12 m) and the Munchkin's (1.13 m) come level with hers.
-    "WitchNorth": ("witch_north", 1.59, "Witch", 0.755),
+    # The book has the Munchkins "about as tall as Dorothy", and the Witch too; Dorothy is a
+    # twelve-year-old of 1.45 m (2026-10-27). The Munchkins' tall hats count in their heights. The Witch's
+    # hat is cut off into a prop, so her figure is her body alone: at 1.59 m hat and all she stood 1.30 m
+    # without it, a head below Dorothy, which the user had ruled out ("not shorter than Dorothy"); 1.80 m
+    # hat and all puts her body at about 1.47 m.
+    "WitchNorth": ("witch_north", 1.80, "Witch", 0.755),
     "Munchkin": ("munchkin", 1.65, "Munchkin", None),
     # ART-127: the other two Munchkins' faces; built once their Tripo exports are in SourceArt/tripo/.
     "MunchkinElder": ("munchkin_elder", 1.62, "Munchkin", None),

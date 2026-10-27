@@ -155,6 +155,8 @@ Claude 在 Blender 里整理、绑骨，再接 Mixamo 动作 → 导入 Unity
 
 ## 8. 当前进度（完成一步就更新这里）
 
+- **女巫身高改正（2026-10-27 晚，Claude 总指挥）**：用户试玩觉得多萝西"大"。实测（BakeMesh，"沿着黄砖路"量的）：多萝西 1.45 m（按决定的 12 岁身高，比旧模型高 20%），托托 0.46，芒奇金人含帽 1.58 / 1.65 / 1.69，女巫身体只有 1.30（她的 1.59 m 是含帽算的，帽子又被切成道具），比多萝西矮一头，违反"女巫和芒奇金人不能比多萝西矮"的决定。figure_build 的 WitchNorth 改成 1.80 m（含帽），身体 1.47 m；`Ch1Builder.k_WitchHatBrim` 随之改为 1.3710。第一章已重建并复测：女巫 1.47、多萝西 1.45。多萝西本身没有缩放错；如果用户仍觉得她在镜头里太大，下一步调第三人称镜头距离，不动模型。
+
 - **奥兹小鸟进第一章（2026-10-27 晚，Claude 总指挥）**：ART-131 三张设定图通过；"沿着黄砖路"用蓝白那只在 Tripo 建模（`SourceArt/tripo/songbird/`，5331 四边面，额度 120）。`SourceArt/blender/build/songbird_build.py` 减面到 4799 三角面（PRD 道具预算 5000）、0.22 m 高、脚底在原点，导出 `Art/Environment/Ch1/SM_Songbird.fbx`；`songbird_textures.py` 只对蓝色色相段换色得到红橙、黄绿两张贴图（白肚、橙喙、黑眼不动，1K）。Ch1Builder 用它替换三个方块鸟（`PropModel` 导入，无碰撞，仍用 Floaty 上下浮动），随机朝向。编辑模式近景确认模型和贴图正确。翅膀骨和扇翅动画以后再做。
 
 - **第一章声音接线（2026-10-27 晚，Claude 总指挥）**：AUD-002 的 19 个片段接进游戏。`AudioDirector` 新增 `Ambience.Oz`（AMB-10 草地底噪 + AMB-12 晨鸟 0.6），开门变彩色后由 `Ch1Director` 切换；女巫一行出现用 SFX-30 铃铛（代替 UI-02）；看鸟时树上应一声 SFX-32，平时 `BirdSong` 组件每 8–20 s 从鸟树枝头随机一句；小溪两处 `BrookSound` 3D 循环源（AMB-11，2.5–20 m，`AmbientLoop` 跟随音效音量）；多萝西说想回家前一声 SFX-33 吸鼻子（轻声抽泣仍缺，见 free_assets_ch1/README）；女巫消失：转圈起 SFX-34_vanish_a，消失那帧 SFX-34_vanish_b；锁门 SFX-35；`Footsteps` 新增砖路脚步（SFX-31）：按 `RoadPath.Locate` 判断在不在路面上，序章和第二章不传砖路键就不受影响。第一章已重建，数据检查：2 个 BrookSound 带片段、BirdSong 在 (8, 3.9, −9)、AudioDirector 81 个片段含 19 个第一章片段、多萝西脚步 brick=SFX-31、场景 3 条 RoadPath。没有试听，用户试玩重点听铃铛三变体和消失声。
