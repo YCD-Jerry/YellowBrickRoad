@@ -1,0 +1,16 @@
+avatar=True ctrl=Dorothy
+Idle length=15.333s rate=1 cycle=15.333s speed=0
+  Idle t=0.000 lowestVertexY=-0.002
+  Idle t=3.833 lowestVertexY=-0.002
+  Idle t=7.667 lowestVertexY=0.003
+  Idle t=11.500 lowestVertexY=-0.005
+Walk length=1.033s rate=1.28 cycle=0.807s speed=1.4
+  Walk t=0.000 lowestVertexY=-0.037
+  Walk t=0.202 lowestVertexY=0.015
+  Walk t=0.404 lowestVertexY=-0.037
+  Walk t=0.605 lowestVertexY=0.024
+Run length=0.633s rate=1.4 cycle=0.452s speed=4.2
+  Run t=0.000 lowestVertexY=-0.005
+  Run t=0.113 lowestVertexY=0.104
+  Run t=0.226 lowestVertexY=0.040
+  Run t=0.339 lowestVertexY=0.070

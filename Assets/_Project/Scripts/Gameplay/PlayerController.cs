@@ -8,8 +8,8 @@ namespace YBR.Gameplay
     public class PlayerController : MonoBehaviour
     {
         [SerializeField] Transform m_CameraTransform;
-        [SerializeField] float m_WalkSpeed = 2.4f;
-        [SerializeField] float m_RunSpeed = 5f;
+        [SerializeField] float m_WalkSpeed = 1.4f;   // a 12-year-old's ordinary walk; Shift runs
+        [SerializeField] float m_RunSpeed = 4.2f;
         [SerializeField] float m_Acceleration = 14f;
         [SerializeField] float m_TurnSpeed = 720f;
         [SerializeField] float m_Gravity = -20f;

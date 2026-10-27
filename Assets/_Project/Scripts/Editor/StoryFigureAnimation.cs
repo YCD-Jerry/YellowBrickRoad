@@ -39,7 +39,7 @@ namespace YBR.EditorTools
                 blend.useAutomaticThresholds = false;
                 blend.children = new[] {
                     new ChildMotion { motion = idle, threshold = 0f, timeScale = 1f },
-                    new ChildMotion { motion = walk, threshold = 1.1f, timeScale = 0.75f }
+                    new ChildMotion { motion = walk, threshold = 1.1f, timeScale = 1f }   // Mixamo "Walking" travels 1.09 m/s on Dorothy's hips (clip_native_speed.cs)
                 };
                 machine.defaultState = state;
                 CharacterArt.IkPass(controller);

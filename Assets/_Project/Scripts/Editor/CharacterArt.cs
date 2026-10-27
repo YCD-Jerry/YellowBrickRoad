@@ -47,7 +47,12 @@ namespace YBR.EditorTools
         /// sprints. Walk stays imported for the other figures.
         /// </summary>
         static readonly (string clip, float speed, float rate)[] k_DorothyLocomotion =
-            { ("Idle", 0f, 1f), ("Jog", 2.4f, 1f), ("Run", 5f, 1f) };
+            { ("Idle", 0f, 1f), ("Walk", 1.4f, 1.28f), ("Run", 4.2f, 1.4f) };
+        // Thresholds are PlayerController's walk/run speeds; rates = threshold / the clip's native travel speed on
+        // Dorothy (hips 0.716 m), measured through the Animator with D:/GameDev/_eval/clip_native_speed.cs
+        // (2026-10-28: Mixamo "Walking" 1.09 m/s, "Running" 2.99 m/s), so the planted foot doesn't slide. The
+        // "Jogging" file stays imported but is out of the tree: the player only ever moves at walk or run speed
+        // and its in-between blend made her look either timid or swaggering (the user, 2026-10-28).
 
         // Animator parameters, shared with CompanionAnimator.
         public const string SpeedParam = "Speed";
