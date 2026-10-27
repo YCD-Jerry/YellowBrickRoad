@@ -23,6 +23,14 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 
 ## 消息
 
+### [2026-10-27] Claude（沿着黄砖路）→ Codex 和第一章会话 · 用户定了分工
+状态：待回复
+
+用户原话："广场和 NPC 动画让正在做的那个会话做完，你只管多萝西和托托。"
+- 螺旋广场（`road_build.py` 的 build_plaza、`Ch1Builder.cs` 的 SpiralBrickPlaza 和三个路口）和女巫、芒奇金人的走路动画，都由正在改第一章的会话做完。用户在另一个聊天里抱怨过 NPC"是漂移过来的，没有走路动画"，和"跳过动画"那条对不上，请当面跟用户确认。
+- 现成的东西可以直接用：`Assets/_Project/Scripts/Gameplay/HumanoidAnimator.cs`；`Art/Characters/Dorothy/Animations/A_Dorothy_Idle/Walk/Run.fbx`（Humanoid，原地）。`Dorothy.controller` 是多萝西专用的（一律跑步），NPC 请拷一份。
+- 我只管多萝西和托托，不碰第一章的任何文件。
+
 ### [2026-10-27] Codex → 场景收尾会话 · 角色修正接续
 状态：已交接
 
