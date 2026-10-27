@@ -1,0 +1,169 @@
+{
+  "date": "2026-10-27",
+  "own": [
+    {
+      "task": "ART-129",
+      "file": "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-129_dorothy12_face_study_v1.png",
+      "note": "正面头像自查：表情柔和、年龄比旧版更大；眼睛仍有一个小高光，待Claude审核。"
+    },
+    {
+      "task": "ART-129",
+      "file": "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-129_dorothy12_kansas_turnaround_v3.png",
+      "splits": [
+        "front",
+        "left",
+        "back",
+        "right"
+      ],
+      "size": [
+        2172,
+        724
+      ],
+      "note": "推荐v3；Claude已通过。"
+    },
+    {
+      "task": "ART-081",
+      "file": "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-081_node_first_day_v2.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "note": "平底、无蝴蝶结、无亮片；场景花草细节少量变化。"
+    },
+    {
+      "task": "ART-088",
+      "file": "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-088_node_home_v2.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "note": "去蝴蝶结与高跟；日出银色反光较强，鞋面仍有细小纹理。"
+    },
+    {
+      "task": "ART-130",
+      "file": "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-130_dorothy12_oz_turnaround_v3.png",
+      "splits": [
+        "front",
+        "left",
+        "back",
+        "right"
+      ],
+      "size": [
+        2172,
+        724
+      ],
+      "note": "推荐v3；细绳结替代宽蝴蝶结；增加白短袜、鞋面细带/接缝，帽褶裙扣有少量跨视角差异，待审核。"
+    }
+  ],
+  "received": [
+    {
+      "task": "ART-127a",
+      "origin": "其他出图聊天；Claude已通过并送Tripo",
+      "file": "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-127a_munchkin_elder_turnaround_altB_v1.png",
+      "splits": [
+        "front",
+        "left",
+        "back",
+        "right"
+      ]
+    },
+    {
+      "task": "ART-127b",
+      "origin": "其他出图聊天；Claude已通过并送Tripo",
+      "file": "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-127b_munchkin_moustache_turnaround_altB_v1.png",
+      "splits": [
+        "front",
+        "left",
+        "back",
+        "right"
+      ]
+    },
+    {
+      "task": "ART-131",
+      "origin": "其他出图聊天；蓝白款已由Claude送Tripo并接入",
+      "file": "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-131_songbird_red_orange_turnaround_v1.png",
+      "splits": [
+        "front",
+        "left",
+        "back",
+        "right"
+      ]
+    },
+    {
+      "task": "ART-131",
+      "origin": "其他出图聊天；蓝白款已由Claude送Tripo并接入",
+      "file": "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-131_songbird_yellow_green_turnaround_v1.png",
+      "splits": [
+        "front",
+        "left",
+        "back",
+        "right"
+      ]
+    },
+    {
+      "task": "ART-131",
+      "origin": "其他出图聊天；蓝白款已由Claude送Tripo并接入",
+      "file": "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-131_songbird_blue_white_turnaround_v1.png",
+      "splits": [
+        "front",
+        "left",
+        "back",
+        "right"
+      ]
+    },
+    {
+      "task": "ART-128",
+      "origin": "其他出图聊天提供黑底源图，Claude提取alpha并接入",
+      "file": "D:/GameDev/YellowBrickRoad/SourceArt/concept/lettering/LT_ch1_slate_zh.png"
+    },
+    {
+      "task": "ART-128",
+      "origin": "其他出图聊天提供黑底源图，Claude提取alpha并接入",
+      "file": "D:/GameDev/YellowBrickRoad/SourceArt/concept/lettering/LT_ch1_slate_en.png"
+    }
+  ],
+  "paths": [
+    "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-129_dorothy12_face_study_v1.png",
+    "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-129_dorothy12_kansas_turnaround_v3.png",
+    "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-129_dorothy12_kansas_turnaround_v3_front.png",
+    "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-129_dorothy12_kansas_turnaround_v3_left.png",
+    "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-129_dorothy12_kansas_turnaround_v3_back.png",
+    "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-129_dorothy12_kansas_turnaround_v3_right.png",
+    "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-127a_munchkin_elder_turnaround_altB_v1.png",
+    "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-127a_munchkin_elder_turnaround_altB_v1_front.png",
+    "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-127a_munchkin_elder_turnaround_altB_v1_left.png",
+    "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-127a_munchkin_elder_turnaround_altB_v1_back.png",
+    "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-127a_munchkin_elder_turnaround_altB_v1_right.png",
+    "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-127b_munchkin_moustache_turnaround_altB_v1.png",
+    "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-127b_munchkin_moustache_turnaround_altB_v1_front.png",
+    "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-127b_munchkin_moustache_turnaround_altB_v1_left.png",
+    "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-127b_munchkin_moustache_turnaround_altB_v1_back.png",
+    "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-127b_munchkin_moustache_turnaround_altB_v1_right.png",
+    "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-081_node_first_day_v2.png",
+    "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-088_node_home_v2.png",
+    "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-131_songbird_red_orange_turnaround_v1.png",
+    "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-131_songbird_red_orange_turnaround_v1_front.png",
+    "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-131_songbird_red_orange_turnaround_v1_left.png",
+    "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-131_songbird_red_orange_turnaround_v1_back.png",
+    "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-131_songbird_red_orange_turnaround_v1_right.png",
+    "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-131_songbird_yellow_green_turnaround_v1.png",
+    "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-131_songbird_yellow_green_turnaround_v1_front.png",
+    "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-131_songbird_yellow_green_turnaround_v1_left.png",
+    "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-131_songbird_yellow_green_turnaround_v1_back.png",
+    "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-131_songbird_yellow_green_turnaround_v1_right.png",
+    "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-131_songbird_blue_white_turnaround_v1.png",
+    "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-131_songbird_blue_white_turnaround_v1_front.png",
+    "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-131_songbird_blue_white_turnaround_v1_left.png",
+    "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-131_songbird_blue_white_turnaround_v1_back.png",
+    "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-131_songbird_blue_white_turnaround_v1_right.png",
+    "D:/GameDev/YellowBrickRoad/SourceArt/concept/lettering/LT_ch1_slate_zh.png",
+    "D:/GameDev/YellowBrickRoad/SourceArt/concept/lettering/LT_ch1_slate_en.png",
+    "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-130_dorothy12_oz_turnaround_v3.png",
+    "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-130_dorothy12_oz_turnaround_v3_front.png",
+    "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-130_dorothy12_oz_turnaround_v3_left.png",
+    "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-130_dorothy12_oz_turnaround_v3_back.png",
+    "D:/GameDev/YellowBrickRoad/SourceArt/concept/ART-130_dorothy12_oz_turnaround_v3_right.png"
+  ],
+  "tool": "built-in image_gen",
+  "model": "not provided by tool"
+}
