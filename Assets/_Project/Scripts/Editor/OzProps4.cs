@@ -229,6 +229,56 @@ namespace YBR.EditorTools
 
         // ---------------------------------------------------------------- Figures (boxes until Tripo)
 
+        const string k_LionFolder = "Assets/_Project/Art/Characters/CowardlyLion";
+        const string k_KalidahFolder = "Assets/_Project/Art/Characters/Kalidah";
+
+        /// <summary>
+        /// A Tripo beast under <paramref name="under"/>: SK_<name>.fbx (rigged, once it comes; its Animator
+        /// is kept, with no controller until its clips do) or else the static SM_<name>.fbx, head along +z,
+        /// origin at the middle of its underside, at its own size; T_<name>_BaseColor on a material of
+        /// Chapter 4's own. Its colliders are removed: the figure's capsule is the solid. Null when
+        /// neither file is in, so the caller builds boxes. <paramref name="size"/> is its measured size.
+        /// </summary>
+        static GameObject Ch4Model(Transform under, string folder, string name, out Vector3 size)
+        {
+            size = Vector3.zero;
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>($"{folder}/SK_{name}.fbx")
+                ?? AssetDatabase.LoadAssetAtPath<GameObject>($"{folder}/SM_{name}.fbx");
+            if (asset == null)
+                return null;
+            var model = (GameObject)PrefabUtility.InstantiatePrefab(asset, under);
+            model.transform.SetLocalPositionAndRotation(Vector3.zero, asset.transform.localRotation);
+            var texture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{folder}/T_{name}_BaseColor.png");
+            Material material = null;
+            if (texture != null)
+            {
+                material = Mat("Ch4_" + name, Color.white);
+                material.SetTexture("_BaseMap", texture);
+                material.SetFloat("_Smoothness", 0.15f);
+                EditorUtility.SetDirty(material);
+            }
+            var renderers = model.GetComponentsInChildren<Renderer>();
+            foreach (var renderer in renderers)
+                if (material != null)
+                    renderer.sharedMaterial = material;
+            foreach (var collider in model.GetComponentsInChildren<Collider>())
+                Object.DestroyImmediate(collider);
+            if (renderers.Length > 0)
+            {
+                // Measured unturned at the origin (the figure's root may already face elsewhere), then put back.
+                var parent = model.transform.parent;
+                model.transform.SetParent(null, false);
+                model.transform.SetPositionAndRotation(Vector3.zero, asset.transform.localRotation);
+                var bounds = renderers[0].bounds;
+                foreach (var renderer in renderers)
+                    bounds.Encapsulate(renderer.bounds);
+                size = bounds.size;
+                model.transform.SetParent(parent, false);
+                model.transform.SetLocalPositionAndRotation(Vector3.zero, asset.transform.localRotation);
+            }
+            return model;
+        }
+
         struct LionParts
         {
             public Transform Visual, Head, Saddle, Nose;
@@ -272,23 +322,40 @@ namespace YBR.EditorTools
             // SM_CowardlyLion: the placeholder the Tripo lion (ART-140) replaces; sizes in docs/chapters/ch4_cowardly_lion.md.
             var visual = new GameObject("SM_CowardlyLion").transform;
             visual.SetParent(root.transform, false);
-            var body = Slab("Body", visual, new Vector3(0f, 0.95f, -0.2f), new Vector3(0.9f, 0.9f, 1.9f), "Ch4_LionFur");
-            Slab("Mane", visual, new Vector3(0f, 1.3f, 0.75f), new Vector3(1.1f, 1.0f, 0.5f), "Ch4_Mane");
             var head = new GameObject("Head").transform;
             head.SetParent(visual, false);
-            head.localPosition = new Vector3(0f, 1.45f, 1.0f);
-            var face = Slab("Face", head, new Vector3(0f, 0f, 0.2f), new Vector3(0.62f, 0.62f, 0.6f), "Ch4_LionFur");
-            parts = new LionParts
+            // The Tripo lion (ART-140) when it is in, else the boxes. Its markers sit at shares of its
+            // measured size: the head marker turns nothing on the static mesh (only the nose marker with
+            // it) until the rigged SK_ version brings a head bone.
+            var model = Ch4Model(visual, k_LionFolder, "CowardlyLion", out var size);
+            if (model != null)
             {
-                Visual = visual,
-                Head = head,
-                Saddle = Marker("Saddle", visual, Vector3.zero),
-                Nose = Marker("Nose", head, Vector3.zero),
-                HeadRenderer = face.GetComponent<Renderer>(),
-                BodyRenderer = body.GetComponent<Renderer>(),
-            };
-            parts.Saddle.localPosition = new Vector3(0f, 1.4f, -0.1f);
-            parts.Nose.localPosition = new Vector3(0f, -0.05f, 0.55f);
+                var renderer = model.GetComponentInChildren<Renderer>();
+                head.localPosition = new Vector3(0f, size.y * 0.74f, size.z * 0.34f);
+                parts = new LionParts { Visual = visual, Head = head, HeadRenderer = renderer, BodyRenderer = renderer };
+                parts.Saddle = Marker("Saddle", visual, Vector3.zero);
+                parts.Saddle.localPosition = new Vector3(0f, size.y * 0.6f, -size.z * 0.12f);
+                parts.Nose = Marker("Nose", head, Vector3.zero);
+                parts.Nose.localPosition = new Vector3(0f, -size.y * 0.08f, size.z * 0.15f);
+            }
+            else
+            {
+                var body = Slab("Body", visual, new Vector3(0f, 0.95f, -0.2f), new Vector3(0.9f, 0.9f, 1.9f), "Ch4_LionFur");
+                Slab("Mane", visual, new Vector3(0f, 1.3f, 0.75f), new Vector3(1.1f, 1.0f, 0.5f), "Ch4_Mane");
+                head.localPosition = new Vector3(0f, 1.45f, 1.0f);
+                var face = Slab("Face", head, new Vector3(0f, 0f, 0.2f), new Vector3(0.62f, 0.62f, 0.6f), "Ch4_LionFur");
+                parts = new LionParts
+                {
+                    Visual = visual,
+                    Head = head,
+                    Saddle = Marker("Saddle", visual, Vector3.zero),
+                    Nose = Marker("Nose", head, Vector3.zero),
+                    HeadRenderer = face.GetComponent<Renderer>(),
+                    BodyRenderer = body.GetComponent<Renderer>(),
+                };
+                parts.Saddle.localPosition = new Vector3(0f, 1.4f, -0.1f);
+                parts.Nose.localPosition = new Vector3(0f, -0.05f, 0.55f);
+            }
             foreach (var child in root.GetComponentsInChildren<Transform>())
                 child.gameObject.layer = k_IgnoreRaycastLayer;
             return root.transform;
@@ -411,8 +478,11 @@ namespace YBR.EditorTools
             // SM_Kalidah: the placeholder the Tripo Kalidah (ART-141) replaces; sizes in docs/chapters/ch4_cowardly_lion.md.
             var visual = new GameObject("SM_Kalidah").transform;
             visual.SetParent(root.transform, false);
-            Slab("Body", visual, new Vector3(0f, 0.85f, -0.15f), new Vector3(1.0f, 1.0f, 1.8f), "Ch4_KalidahFur");
-            Slab("Head", visual, new Vector3(0f, 1.3f, 0.95f), new Vector3(0.6f, 0.55f, 0.6f), "Ch4_KalidahHead");
+            if (Ch4Model(visual, k_KalidahFolder, "Kalidah", out _) == null)     // the Tripo Kalidah (ART-141), else boxes
+            {
+                Slab("Body", visual, new Vector3(0f, 0.85f, -0.15f), new Vector3(1.0f, 1.0f, 1.8f), "Ch4_KalidahFur");
+                Slab("Head", visual, new Vector3(0f, 1.3f, 0.95f), new Vector3(0.6f, 0.55f, 0.6f), "Ch4_KalidahHead");
+            }
             foreach (var child in root.GetComponentsInChildren<Transform>())
                 child.gameObject.layer = k_IgnoreRaycastLayer;
             root.SetActive(false);
