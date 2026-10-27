@@ -41,7 +41,8 @@ namespace YBR.Narrative
         [SerializeField] Transform m_RoadStart;
         [SerializeField] RoadPath m_Road;
         [SerializeField] float m_RoadHalfWidth = 1.4f;
-        [SerializeField] float m_RoadWalk = 12f;
+        [Tooltip("How far she walks down the yellow brick road before the chapter closes: out of the meadow and in among the Munchkins' farms (ART-120c), not just onto the bricks.")]
+        [SerializeField] float m_RoadWalk = 80f;
 
         [Header("The Witch of the North and the Munchkins")]
         [SerializeField] Transform m_Witch;
@@ -194,7 +195,7 @@ namespace YBR.Narrative
             m_Hud.ClearObjective();
             AudioDirector.PlayAt("SFX-25", m_Player.transform.position, 0.6f);
             yield return Conversation((Dorothy, L("ch1_dor_022")), (null, L("ch1_narr_road")));
-            yield return WaitUntilOrTimeout(() => AlongRoad(m_Player.transform.position) > m_RoadWalk, 60f);
+            yield return WaitUntilOrTimeout(() => AlongRoad(m_Player.transform.position) > m_RoadWalk, 240f);
 
             // 1-10 The Munchkin country, Boq's house, and on again in the morning.
             SetPlayerControl(false);

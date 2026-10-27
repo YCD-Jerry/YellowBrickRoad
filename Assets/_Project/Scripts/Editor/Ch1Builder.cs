@@ -35,6 +35,9 @@ namespace YBR.EditorTools
         {
             new(0f, -11f), new(0f, -15f), new(-1.2f, -20f), new(-2f, -25f), new(1.5f, -30f), new(4.5f, -35f),
             new(2f, -40f), new(3f, -44f), new(6f, -49f), new(3f, -54f), new(4f, -59f),
+            // On through the Munchkins' farms (the user, 2026-10-27: two or three times longer, fields round it).
+            new(2f, -66f), new(5f, -74f), new(9f, -82f), new(7f, -91f), new(3f, -100f), new(4f, -110f),
+            new(8f, -120f), new(6f, -130f), new(2f, -140f), new(3f, -150f), new(5f, -160f), new(4f, -172f),
         };
         static readonly Vector2[] k_RedBends =
         {
@@ -86,10 +89,12 @@ namespace YBR.EditorTools
 
             var meadow = new GameObject("Meadow").transform;
             meadow.SetParent(environment.transform);
-            BuildMeadowGround(meadow);
+            BuildMeadowGround(meadow, roadSouth: true);
             BuildPaths(meadow, out var roadStart, out var road);
             BuildBrook(meadow, out var brookSpot);
             BuildMunchkinHouse(meadow, new Vector3(-24f, 0f, 22f));
+            PlanFarms();
+            BuildCountryside(meadow);
             var lookAround = new List<Interactable>();
             BuildMeadowPlants(meadow, out var flowerSpot, out var birdSpot);
             BuildMeadowGrass(meadow, flowerSpot);
@@ -416,7 +421,8 @@ namespace YBR.EditorTools
                     meadowImporter.SaveAndReimport();
                 }
                 ground.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(meadowPath));
-                ground.SetTextureScale("_BaseMap", Vector2.one * (OzLand.GroundCells / 6f));
+                // One tile every 6 m of ground, which runs from west to east and south to north (OzLand).
+                ground.SetTextureScale("_BaseMap", new Vector2((OzLand.GroundEast - OzLand.GroundWest) / 6f, (OzLand.GroundNorth - OzLand.GroundSouth) / 6f));
                 ground.SetColor("_BaseColor", new Color(0.92f, 0.95f, 0.9f));
                 EditorUtility.SetDirty(ground);
             }
@@ -673,25 +679,24 @@ namespace YBR.EditorTools
         /// The meadow's rolling ground (OzLand.Height): a 120 m grid of 1 m squares, flat round the house,
         /// solid underfoot (a mesh collider, which Toto's NavMesh is baked from).
         /// </summary>
-        static void BuildMeadowGround(Transform parent)
+        static void BuildMeadowGround(Transform parent, bool roadSouth = false)
         {
-            const int cells = OzLand.GroundCells;
-            const float half = cells / 2f;
-            var vertices = new Vector3[(cells + 1) * (cells + 1)];
+            const int across = OzLand.GroundEast - OzLand.GroundWest, deep = OzLand.GroundNorth - OzLand.GroundSouth;
+            var vertices = new Vector3[(across + 1) * (deep + 1)];
             var uvs = new Vector2[vertices.Length];
-            for (int j = 0; j <= cells; j++)
-                for (int i = 0; i <= cells; i++)
+            for (int j = 0; j <= deep; j++)
+                for (int i = 0; i <= across; i++)
                 {
-                    float x = i - half, z = j - half;
-                    vertices[j * (cells + 1) + i] = OnGround(x, z);
-                    uvs[j * (cells + 1) + i] = new Vector2((float)i / cells, (float)j / cells);
+                    float x = OzLand.GroundWest + i, z = OzLand.GroundSouth + j;
+                    vertices[j * (across + 1) + i] = OnGround(x, z);
+                    uvs[j * (across + 1) + i] = new Vector2((float)i / across, (float)j / deep);
                 }
-            var triangles = new int[cells * cells * 6];
+            var triangles = new int[across * deep * 6];
             int t = 0;
-            for (int j = 0; j < cells; j++)
-                for (int i = 0; i < cells; i++)
+            for (int j = 0; j < deep; j++)
+                for (int i = 0; i < across; i++)
                 {
-                    int a = j * (cells + 1) + i, c = a + cells + 1;
+                    int a = j * (across + 1) + i, c = a + across + 1;
                     triangles[t++] = a; triangles[t++] = c; triangles[t++] = a + 1;
                     triangles[t++] = a + 1; triangles[t++] = c; triangles[t++] = c + 1;
                 }
@@ -705,6 +710,11 @@ namespace YBR.EditorTools
             ground.GetComponent<MeshCollider>().sharedMesh = mesh;
             ground.GetComponent<Renderer>().sharedMaterial = s_Materials["OzGround"];
 
+            if (roadSouth)
+            {
+                BuildRoadSouthBoundary(parent);
+                return;
+            }
             // Invisible ring at the meadow's edge, open where the three paths leave.
             var boundary = new GameObject("Boundary");
             boundary.transform.SetParent(parent);
@@ -721,6 +731,229 @@ namespace YBR.EditorTools
                 wall.transform.rotation = Quaternion.LookRotation(inward);
                 wall.AddComponent<BoxCollider>().size = new Vector3(2f * Mathf.PI * radius / segments + 0.5f, 10f, 0.5f);
             }
+        }
+
+        /// <summary>
+        /// Chapter 1's invisible walls (solid box colliders on Ignore Raycast, so the NavMesh is baked without
+        /// them): round the meadow, except to the south, where a corridor follows the yellow brick road through
+        /// the farms to its end. They stand outside the tree belts, so the player meets woods, not a wall.
+        /// </summary>
+        static void BuildRoadSouthBoundary(Transform parent)
+        {
+            var boundary = new GameObject("Boundary").transform;
+            boundary.SetParent(parent);
+            const float radius = 48f, west = -25f, east = 36f, south = -182f;
+            var outline = new List<Vector2>();
+            // Round the meadow the long way, from the corridor's east side to its west side.
+            float from = Mathf.Atan2(-Mathf.Sqrt(radius * radius - east * east), east);
+            float to = Mathf.Atan2(-Mathf.Sqrt(radius * radius - west * west), west) + Mathf.PI * 2f;
+            int steps = Mathf.CeilToInt((to - from) / 0.18f);
+            for (int i = 0; i <= steps; i++)
+            {
+                float angle = Mathf.Lerp(from, to, (float)i / steps);
+                outline.Add(new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius);
+            }
+            outline.Add(new Vector2(west, south));
+            outline.Add(new Vector2(east, south));
+            outline.Add(outline[0]);
+            for (int i = 0; i + 1 < outline.Count; i++)
+            {
+                var a = outline[i];
+                var b = outline[i + 1];
+                float length = Vector2.Distance(a, b);
+                if (length < 0.01f)
+                    continue;
+                var wall = new GameObject("Wall" + i) { layer = k_IgnoreRaycastLayer };
+                wall.transform.SetParent(boundary);
+                var middle = (a + b) / 2f;
+                wall.transform.SetPositionAndRotation(OnGround(middle.x, middle.y, 2f), Quaternion.LookRotation(new Vector3(b.x - a.x, 0f, b.y - a.y)));
+                wall.AddComponent<BoxCollider>().size = new Vector3(0.5f, 12f, length + 0.5f);
+            }
+        }
+
+        /// <summary>One of the farms south of the meadow: its yard, where it meets the road, and its wheat field.</summary>
+        struct Farm
+        {
+            public Vector2 Yard;
+            public Vector2 RoadPoint;
+            public Vector2 Along;      // the road's direction there (towards the end)
+            public float Side;         // +1 east of the road, -1 west
+            public Rect Field;         // across the road (x, z, width, depth)
+            public Rect BackField;     // behind the house
+        }
+
+        static Farm[] s_Farms = System.Array.Empty<Farm>();
+
+        static Vector2 YellowAt(Vector2 p, out Vector2 along)
+        {
+            float best = float.MaxValue;
+            var closest = s_Yellow[0];
+            along = Vector2.down;
+            for (int i = 0; i + 1 < s_Yellow.Length; i++)
+            {
+                float d = Vector2.Distance(p, s_Yellow[i]);
+                if (d < best)
+                {
+                    best = d;
+                    closest = s_Yellow[i];
+                    along = (s_Yellow[i + 1] - s_Yellow[i]).normalized;
+                }
+            }
+            return closest;
+        }
+
+        /// <summary>Where each farm's house, fence and fields go (OzLand.FarmYards), for the countryside and the plants.</summary>
+        static void PlanFarms()
+        {
+            s_Farms = OzLand.FarmYards.Select(yard =>
+            {
+                var road = YellowAt(yard, out var along);
+                float side = Mathf.Sign(yard.x - road.x);
+                // Wheat across the road, from just off the verge out to the tree belt, as long as the yard.
+                float near = road.x - side * 4.5f, far = road.x - side * 19f;
+                var field = Rect.MinMaxRect(Mathf.Min(near, far), yard.y - 9f, Mathf.Max(near, far), yard.y + 9f);
+                float backNear = yard.x + side * 6f, backFar = yard.x + side * 14f;
+                var back = Rect.MinMaxRect(Mathf.Min(backNear, backFar), yard.y - 7f, Mathf.Max(backNear, backFar), yard.y + 7f);
+                return new Farm { Yard = yard, RoadPoint = road, Along = along, Side = side, Field = field, BackField = back };
+            }).ToArray();
+        }
+
+        static bool InFarmland(Vector2 p, float margin) =>
+            s_Farms.Any(f => Vector2.Distance(p, f.Yard) < 8f + margin
+                || Grow(f.Field, margin).Contains(p) || Grow(f.BackField, margin).Contains(p));
+
+        static Rect Grow(Rect r, float by) => Rect.MinMaxRect(r.xMin - by, r.yMin - by, r.xMax + by, r.yMax + by);
+
+        /// <summary>
+        /// The Munchkins' farms along the yellow brick road as in ART-120c: a round blue house in each flat yard,
+        /// its door to the road, blue fences with round knobs along the verges, sunflowers taller than Dorothy
+        /// along the fences, wheat across the road (BuildMeadowGrass sows it). Colliders: houses and fences are
+        /// solid (a capsule each; a box per fence bay); sunflowers are not (walked past, like flowers).
+        /// </summary>
+        static void BuildCountryside(Transform parent)
+        {
+            var root = new GameObject("Farms").transform;
+            root.SetParent(parent);
+            var random = new System.Random(31);
+            float Range(float min, float max) => min + (max - min) * (float)random.NextDouble();
+
+            var fenceModel = PropModel($"{k_EnvironmentArt}/SM_FenceSection.fbx");
+            var fenceBlue = Mat("FenceBlue", new Color(0.22f, 0.4f, 0.82f));
+            var sunflowerModel = PropModel($"{k_EnvironmentArt}/SM_Sunflower.fbx");
+            // SM_Sunflower's slots, in the order countryside_build.py made them: stem and leaves, seed disc, petals.
+            var sunflowerSlots = new[]
+            {
+                Mat("SunflowerStem", new Color(0.3f, 0.52f, 0.18f)), Mat("SunflowerDisc", new Color(0.3f, 0.17f, 0.07f)),
+                Mat("SunflowerPetal", new Color(1f, 0.78f, 0.1f)),
+            };
+
+            var fences = new GameObject("Fences").transform;
+            fences.SetParent(root);
+            var sunflowers = new GameObject("Sunflowers").transform;
+            sunflowers.SetParent(root);
+
+            // A run of fence along the road, `side` of it, between two distances along it; a gap where `gapAt` is.
+            void FenceRun(float side, float start, float end, float? gapAt)
+            {
+                if (fenceModel == null)
+                    return;
+                float run = 0f;
+                for (int i = 0; i + 1 < s_Yellow.Length; i++)
+                {
+                    var a = s_Yellow[i];
+                    var b = s_Yellow[i + 1];
+                    float step = Vector2.Distance(a, b);
+                    // One bay every 2 m of road, at the first sample past each 2 m mark.
+                    if (run >= start && run <= end && Mathf.Repeat(run, 2f) < step && !(gapAt.HasValue && Mathf.Abs(run - gapAt.Value) < 1.6f))
+                    {
+                        var along = (b - a).normalized;
+                        var right = new Vector2(along.y, -along.x);
+                        var foot = a + right * side * 3.1f;
+                        var tangent = new Vector3(along.x, 0f, along.y);
+                        var bay = (GameObject)PrefabUtility.InstantiatePrefab(fenceModel, fences);
+                        bay.transform.SetPositionAndRotation(OnGround(foot.x, foot.y), Quaternion.LookRotation(Vector3.Cross(tangent, Vector3.up), Vector3.up));
+                        foreach (var r in bay.GetComponentsInChildren<Renderer>())
+                            r.sharedMaterial = fenceBlue;
+                        var solid = bay.AddComponent<BoxCollider>();
+                        solid.center = new Vector3(1f, 0.55f, 0.05f);
+                        solid.size = new Vector3(2f, 1.1f, 0.2f);
+                    }
+                    run += step;
+                }
+            }
+
+            void Sunflower(Vector2 at, Vector2 face)
+            {
+                if (sunflowerModel == null)
+                    return;
+                var flower = (GameObject)PrefabUtility.InstantiatePrefab(sunflowerModel, sunflowers);
+                var look = new Vector3(face.x, 0f, face.y) + new Vector3(Range(-0.3f, 0.3f), 0f, Range(-0.3f, 0.3f));
+                flower.transform.SetPositionAndRotation(OnGround(at.x, at.y), Quaternion.LookRotation(look));
+                flower.transform.localScale = Vector3.one * Range(0.85f, 1.15f);
+                foreach (var r in flower.GetComponentsInChildren<Renderer>())
+                    r.sharedMaterials = sunflowerSlots;
+            }
+
+            // Distance along the road to its nearest sample to p.
+            float AlongTo(Vector2 p)
+            {
+                OzLand.DistanceToPolyline(p, s_Yellow, out float along);
+                return along;
+            }
+
+            foreach (var farm in s_Farms)
+            {
+                // The house, door towards the road (its door faces its -z).
+                var toRoad = farm.RoadPoint - farm.Yard;
+                BuildMunchkinHouse(root, OnGround(farm.Yard.x, farm.Yard.y), Quaternion.LookRotation(new Vector3(-toRoad.x, 0f, -toRoad.y)).eulerAngles.y);
+                float at = AlongTo(farm.Yard);
+                // Fences: the house side, with a gate gap for the path; the field side, the field's length.
+                FenceRun(farm.Side, at - 12f, at + 12f, at);
+                FenceRun(-farm.Side, at - 9f, at + 9f, null);
+                // Sunflowers behind the house-side fence, facing the road, and a clump by the door.
+                for (int i = 0; i < 14; i++)
+                {
+                    float d = Mathf.Lerp(at - 11f, at + 11f, (i + Range(0f, 0.6f)) / 14f);
+                    if (Mathf.Abs(d - at) < 2.4f)
+                        continue;
+                    var p = PointAlongYellow(d, out var along);
+                    var right = new Vector2(along.y, -along.x);
+                    Sunflower(p + right * farm.Side * Range(3.8f, 4.6f), -right * farm.Side);
+                }
+                for (int i = 0; i < 6; i++)
+                {
+                    var p = farm.Yard + toRoad.normalized * 3.4f + new Vector2(Range(-2.5f, 2.5f), Range(-2.5f, 2.5f));
+                    if (Vector2.Distance(p, farm.Yard) > 2.9f)
+                        Sunflower(p, toRoad);
+                }
+                // A row along the wheat field's far edge.
+                for (int i = 0; i < 10; i++)
+                {
+                    float z = Mathf.Lerp(farm.Field.yMin, farm.Field.yMax, (i + 0.5f) / 10f);
+                    float x = farm.Side > 0f ? farm.Field.xMin - 0.8f : farm.Field.xMax + 0.8f;
+                    Sunflower(new Vector2(x, z), new Vector2(farm.Side, 0f));
+                }
+            }
+        }
+
+        /// <summary>The point on the yellow brick road `distance` metres from its start, and its direction there.</summary>
+        static Vector2 PointAlongYellow(float distance, out Vector2 along)
+        {
+            float run = 0f;
+            for (int i = 0; i + 1 < s_Yellow.Length; i++)
+            {
+                var a = s_Yellow[i];
+                var b = s_Yellow[i + 1];
+                float step = Vector2.Distance(a, b);
+                if (run + step >= distance)
+                {
+                    along = (b - a).normalized;
+                    return Vector2.Lerp(a, b, step > 0f ? (distance - run) / step : 0f);
+                }
+                run += step;
+            }
+            along = (s_Yellow[^1] - s_Yellow[^2]).normalized;
+            return s_Yellow[^1];
         }
 
         /// <summary>
@@ -908,6 +1141,50 @@ namespace YBR.EditorTools
                 new[] { new Vector3(k_RoadStart.x, k_RoadStart.z, k_PlazaRadius - 0.1f), new Vector3(-24f, 22f, 2.6f), new Vector3(4.3f, -3.6f, 1.0f) },
                 new[] { new Rect(-4.6f, -4.2f, 9.2f, 8.4f) },
                 new[] { new Vector3(flowerSpot.x, flowerSpot.z, 4.5f), new Vector3(12f, 6f, 4f), new Vector3(-14f, -20f, 5f) });
+
+            // The same meadow grass along the road south, through the farms (not in the yards or the fields).
+            var yards = s_Farms.Select(f => new Vector3(f.Yard.x, f.Yard.y, 7f)).ToArray();
+            var fields = s_Farms.SelectMany(f => new[] { f.Field, f.BackField }).ToArray();
+            var south = new GameObject("GrassSouth").AddComponent<GrassField>();
+            south.transform.SetParent(parent);
+            south.Shape(new Vector2(5f, -118f), 34f, 78f, 7f, 3f, null, 0.12f, 0.05f, 22);
+            south.Configure(material, new[] { Lane(s_Yellow, 1.3f) }, yards, fields,
+                new[] { new Vector3(-14f, -78f, 4f), new Vector3(22f, -128f, 4f), new Vector3(-12f, -160f, 4f) });
+
+            // Wheat, ripe gold (SourceArt/tools/wheat_atlas.py), in each farm's fields; about twice grass height.
+            const string wheatPath = k_RoadModels + "/T_OzWheatAtlas.png";
+            if (AssetImporter.GetAtPath(wheatPath) is TextureImporter wheatImporter)
+            {
+                if (!wheatImporter.alphaIsTransparency || wheatImporter.wrapMode != TextureWrapMode.Clamp)
+                {
+                    wheatImporter.alphaIsTransparency = true;
+                    wheatImporter.mipmapEnabled = true;
+                    wheatImporter.mipMapsPreserveCoverage = true;
+                    wheatImporter.alphaTestReferenceValue = 0.45f;
+                    wheatImporter.wrapMode = TextureWrapMode.Clamp;
+                    wheatImporter.maxTextureSize = 1024;
+                    wheatImporter.SaveAndReimport();
+                }
+                const string wheatMaterialPath = k_MaterialDir + "/OzWheat.mat";
+                var wheat = AssetDatabase.LoadAssetAtPath<Material>(wheatMaterialPath);
+                if (wheat == null)
+                {
+                    wheat = new Material(Shader.Find("YBR/OzGrass"));
+                    AssetDatabase.CreateAsset(wheat, wheatMaterialPath);
+                }
+                wheat.shader = Shader.Find("YBR/OzGrass");
+                wheat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(wheatPath));
+                wheat.SetFloat("_WindStrength", 0.2f);
+                wheat.SetFloat("_FadeStart", 55f);      // whole fields, seen from the road
+                wheat.SetFloat("_FadeEnd", 80f);
+                wheat.enableInstancing = true;
+                EditorUtility.SetDirty(wheat);
+                var wheatField = new GameObject("Wheat").AddComponent<GrassField>();
+                wheatField.transform.SetParent(parent);
+                wheatField.Shape(new Vector2(5f, -110f), 90f, 95f, 11f, 11f, fields, 0f, 0f, 23);
+                wheatField.ScaleTufts(2f);
+                wheatField.Configure(wheat, new[] { Lane(s_Yellow, 2.4f) }, yards, System.Array.Empty<Rect>(), System.Array.Empty<Vector3>());
+            }
         }
 
         /// <summary>
@@ -1093,7 +1370,7 @@ namespace YBR.EditorTools
             ["M_Stone"] = new Color(0.74f, 0.70f, 0.62f),
         };
 
-        static void BuildMunchkinHouse(Transform parent, Vector3 position)
+        static void BuildMunchkinHouse(Transform parent, Vector3 position, float yaw = 0f)
         {
             // "Each was round, with a big dome for a roof", painted blue: the Blender model from ART-125
             // (SourceArt/blender/build/munchkin_house_build.py), door facing -z down the stepping stones. Solid:
@@ -1104,7 +1381,7 @@ namespace YBR.EditorTools
             {
                 var placed = (GameObject)PrefabUtility.InstantiatePrefab(model, parent);
                 placed.name = "MunchkinHouse";
-                placed.transform.SetPositionAndRotation(position, Quaternion.identity);
+                placed.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
                 foreach (var renderer in placed.GetComponentsInChildren<Renderer>())
                 {
                     var materials = renderer.sharedMaterials;
@@ -1175,6 +1452,7 @@ namespace YBR.EditorTools
                 || Off(p, OzLand.Brook) < 1.9f
                 || Vector2.Distance(new Vector2(p.x, p.z), new Vector2(k_RoadStart.x, k_RoadStart.z)) < k_PlazaRadius + 0.8f
                 || Vector3.Distance(p, new Vector3(-24f, 0f, 22f)) < 4f
+                || InFarmland(new Vector2(p.x, p.z), 1f)
                 // where the Witch and the Munchkins stand
                 || (p.x > -5f && p.x < 2f && p.z > -10f && p.z < -5f);
 
@@ -1290,6 +1568,58 @@ namespace YBR.EditorTools
                 if (!Bare(p))
                     PlaceTree(Pick(NatureArt.Pines), p, Range(0.9f, 1.2f));
             }
+            // More trees, many kinds (the user, 2026-10-27: "the field has far too few trees ... lush, full of
+            // hope"): a second ring among the first, woods beyond the meadow's invisible wall, belts either side
+            // of the road through the farms, more woods outside the corridor's walls, and a wood where the road
+            // ends. All MegaKit and textured-trees species, some crowns coloured.
+            void AnyTree(Vector3 p, float scale)
+            {
+                float pick = R();
+                if (pick < 0.15f)
+                    PlaceTree(Pick(NatureArt.Pines), p, scale * 1.05f);
+                else
+                    Tree(p, scale);
+            }
+            for (int i = 0; i < 40; i++)
+            {
+                float angle = (i + 0.5f) * Mathf.PI * 2f / 40f + Range(-0.05f, 0.05f);
+                var p = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * Range(28f, 44f);
+                if (!Bare(p))
+                    AnyTree(p, Range(0.8f, 1.2f));
+            }
+            for (int i = 0; i < 90; i++)
+            {
+                float angle = i * Mathf.PI * 2f / 90f + Range(-0.03f, 0.03f);
+                var p = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * Range(50f, 64f);
+                if (p.z < -30f && p.x > -28f && p.x < 40f)
+                    continue;       // the road's corridor runs out this way
+                if (p.x > OzLand.GroundWest + 2f && p.x < OzLand.GroundEast - 2f && p.z < OzLand.GroundNorth - 2f && !Bare(p))
+                    AnyTree(p, Range(0.95f, 1.35f));
+            }
+            for (float z = -44f; z > -180f; z -= 3.4f)
+            {
+                var road = YellowAt(new Vector2(4f, z), out _);
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    // Two rows near the road, a third beyond the fields, inside the corridor's walls.
+                    for (int row = 0; row < 3; row++)
+                    {
+                        var p = new Vector3(road.x + side * (12f + row * 6f + Range(-1.5f, 1.5f)), 0f, z + Range(-1.2f, 1.2f));
+                        if (p.x > -23f && p.x < 34f && !Bare(p))
+                            AnyTree(p, Range(0.85f, 1.25f));
+                    }
+                    var far = new Vector3(side < 0f ? Range(-46f, -28f) : Range(38f, 58f), 0f, z + Range(-1.5f, 1.5f));
+                    if (!Bare(far))
+                        AnyTree(far, Range(1f, 1.4f));
+                }
+            }
+            for (float x = -22f; x < 34f; x += 3.6f)
+                for (int row = 0; row < 3; row++)
+                {
+                    var p = new Vector3(x + Range(-1.2f, 1.2f), 0f, -176f - row * 4f + Range(-1f, 1f));
+                    if (!Bare(p) && Mathf.Abs(p.x - 4f) > (row == 0 ? 2.5f : 0f))
+                        AnyTree(p, Range(0.9f, 1.3f));
+                }
             // Two of these once stood on the red road; they now stand either side of it, and any that a
             // future road change puts back on a road is skipped rather than planted in the bricks.
             foreach (var p in new[] { new Vector3(-12f, 0f, 8f), new Vector3(-15f, 0f, -17f), new Vector3(16f, 0f, 12f), new Vector3(-17f, 0f, -12f), new Vector3(-8f, 0f, -21f) })

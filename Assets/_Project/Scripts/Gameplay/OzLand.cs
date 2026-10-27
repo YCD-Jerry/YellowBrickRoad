@@ -55,8 +55,18 @@ namespace YBR.Gameplay
         /// <summary>Ground height at (x, z).</summary>
         public static float Height(float x, float z) => Hills(x, z) - BrookDip(x, z);
 
-        /// <summary>The ground mesh is Height sampled on a grid of 1 m squares this many across, centred on the house.</summary>
-        public const int GroundCells = 120;
+        /// <summary>
+        /// The ground mesh is Height sampled on a grid of 1 m squares from west to east and south to north (the
+        /// house at the origin). It reaches far south, where the yellow brick road runs on through the Munchkins'
+        /// farms (the user, 2026-10-27: the road two or three times longer, with fields round it as in ART-120c).
+        /// </summary>
+        public const int GroundWest = -70, GroundEast = 70, GroundSouth = -190, GroundNorth = 60;
+
+        /// <summary>The farms along the yellow brick road south of the meadow (x, z): a round house in a flat yard each.</summary>
+        public static readonly Vector2[] FarmYards =
+        {
+            new(-8f, -68f), new(19.5f, -86f), new(-8f, -100f), new(18.5f, -118f), new(-7.5f, -136f), new(14.5f, -152f),
+        };
 
         static float[] s_Grid;
 
@@ -67,19 +77,19 @@ namespace YBR.Gameplay
         /// </summary>
         public static float GroundHeight(float x, float z)
         {
-            const float half = GroundCells / 2f;
-            if (x < -half || z < -half || x >= half || z >= half)
+            if (x < GroundWest || z < GroundSouth || x >= GroundEast || z >= GroundNorth)
                 return Height(x, z);
-            const int row = GroundCells + 1;
+            const int row = GroundEast - GroundWest + 1;
+            const int rows = GroundNorth - GroundSouth + 1;
             if (s_Grid == null)
             {
-                var grid = new float[row * row];
-                for (int j = 0; j < row; j++)
+                var grid = new float[row * rows];
+                for (int j = 0; j < rows; j++)
                     for (int i = 0; i < row; i++)
-                        grid[j * row + i] = Height(i - half, j - half);
+                        grid[j * row + i] = Height(GroundWest + i, GroundSouth + j);
                 s_Grid = grid;
             }
-            float gx = x + half, gz = z + half;
+            float gx = x - GroundWest, gz = z - GroundSouth;
             int ci = (int)gx, cj = (int)gz;
             float fx = gx - ci, fz = gz - cj;
             int a = cj * row + ci;
@@ -101,9 +111,13 @@ namespace YBR.Gameplay
             float house = Mathf.Sqrt(x * x + z * z);
             float munchkin = Vector2.Distance(new Vector2(x, z), new Vector2(-24f, 22f));
             float plaza = Vector2.Distance(new Vector2(x, z), new Vector2(0f, -11f));
+            float farms = 1f;
+            foreach (var yard in FarmYards)
+                farms *= Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(4.5f, 10f, Vector2.Distance(new Vector2(x, z), yard)));
             return h * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(12f, 24f, house))
                 * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(3f, 6f, plaza))
-                * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(4.5f, 11f, munchkin));
+                * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(4.5f, 11f, munchkin))
+                * farms;
         }
 
         /// <summary>How far the brook's channel lowers the ground at (x, z).</summary>

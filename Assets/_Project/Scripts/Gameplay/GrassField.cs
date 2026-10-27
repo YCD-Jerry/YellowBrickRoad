@@ -41,9 +41,35 @@ namespace YBR.Gameplay
         [Tooltip("Chance a tuft is daisies, and buttercups with purple spikes, away from the banks.")]
         [SerializeField] float m_DaisyChance = 0.14f;
         [SerializeField] float m_ButtercupChance = 0.06f;
+        [Tooltip("The middle the radii are measured from (x, z).")]
+        [SerializeField] Vector2 m_Centre;
+        [Tooltip("If any: sow only inside these (x, z, width, depth), e.g. wheat fields.")]
+        [SerializeField] Rect[] m_OnlyIn = Array.Empty<Rect>();
+        [Tooltip("Tuft size, times the usual (wheat stands about twice as tall as meadow grass).")]
+        [SerializeField] float m_TuftScale = 1f;
 
         readonly List<GameObject> m_Chunks = new();
         Rect[] m_LaneBounds;
+
+        /// <summary>
+        /// Where and how thick, before Configure: a field centred elsewhere than the world's middle, or one sown
+        /// only inside some rectangles (wheat). Leave it alone for the old round meadow round (0, 0).
+        /// </summary>
+        public void Shape(Vector2 centre, float innerRadius, float outerRadius, float dense, float sparse, Rect[] onlyIn, float daisies, float buttercups, int seed)
+        {
+            m_Centre = centre;
+            m_InnerRadius = innerRadius;
+            m_OuterRadius = outerRadius;
+            m_DenseDensity = dense;
+            m_SparseDensity = sparse;
+            m_OnlyIn = onlyIn ?? Array.Empty<Rect>();
+            m_DaisyChance = daisies;
+            m_ButtercupChance = buttercups;
+            m_Seed = seed;
+        }
+
+        /// <summary>Tuft size, times the usual; call before Configure.</summary>
+        public void ScaleTufts(float scale) => m_TuftScale = scale;
 
         public void Configure(Material material, Lane[] lanes, Vector3[] clearings, Rect[] boxes, Vector3[] flowerBanks)
         {
@@ -125,14 +151,14 @@ namespace YBR.Gameplay
                     colours.Clear();
                     normals.Clear();
                     triangles.Clear();
-                    float x0 = origin + cx * m_ChunkSize, z0 = origin + cz * m_ChunkSize;
+                    float x0 = m_Centre.x + origin + cx * m_ChunkSize, z0 = m_Centre.y + origin + cz * m_ChunkSize;
                     int tries = Mathf.RoundToInt(m_ChunkSize * m_ChunkSize * m_DenseDensity);
                     for (int n = 0; n < tries; n++)
                     {
                         // Draw every number even for a rejected spot, so each chunk's meadow never
                         // depends on another's.
                         float x = x0 + R() * m_ChunkSize, z = z0 + R() * m_ChunkSize;
-                        float keep = R(), yaw = R() * Mathf.PI, scale = 0.6f + R() * 0.75f, kind = R(), tint = R();
+                        float keep = R(), yaw = R() * Mathf.PI, scale = (0.6f + R() * 0.75f) * m_TuftScale, kind = R(), tint = R();
                         var p = new Vector2(x, z);
                         float density = Density(p);
                         if (keep * m_DenseDensity >= density)
@@ -169,9 +195,17 @@ namespace YBR.Gameplay
         /// <summary>Tufts per square metre wanted at p (soft edges along roads and clearings).</summary>
         float Density(Vector2 p)
         {
-            float r = p.magnitude;
+            float r = (p - m_Centre).magnitude;
             if (r >= m_OuterRadius)
                 return 0f;
+            if (m_OnlyIn.Length > 0)
+            {
+                bool inside = false;
+                foreach (var field in m_OnlyIn)
+                    inside |= field.Contains(p);
+                if (!inside)
+                    return 0f;
+            }
             float d = r <= m_InnerRadius ? m_DenseDensity
                 : Mathf.Lerp(m_DenseDensity, m_SparseDensity, Mathf.InverseLerp(m_InnerRadius, m_OuterRadius - 4f, r));
             if (r > m_OuterRadius - 4f)
