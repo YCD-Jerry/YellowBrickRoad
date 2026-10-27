@@ -1201,6 +1201,7 @@ Scene overview sheet in the layout of a game art bible: one large panoramic thre
 
 ### [ART-134] 铁皮人四视图（给 Tripo，第三章主角）
 - 状态：通过（2026-10-27 夜，送 Tripo）
+- 建模（斧头）：2026-10-28 06:35 Tripo H3.1 完成，2747 三角面，0.9 m，柄底在原点，`Assets/_Project/Art/Props/SM_TinAxe.fbx` + `T_TinAxe_BaseColor.png`；源文件 `SourceArt/tripo/tin_axe/`。
 - Claude 审核（2026-10-27 夜，美术流水线会话）：通过：全身锡皮、圆筒身、铆接球关节、罐子头、倒扣漏斗帽、斧头单独，没有电影元素。鼻子略长、帽侧小环、轻锈都接受。四张分图送 Tripo P2.0，斧头单图 H3.1。
 - 为什么：第三章「铁皮人」灰盒已能从头玩到尾（`Ch3Builder.cs`），铁皮人现在是圆筒、球和方块拼的替身，要照原著做成 Tripo 模型，之后绑骨，动作要有硬朗的机械感（PRD 角色表）。
 - 输出文件：`concept/ART-134_tin_woodman_turnaround_v1.png`，拆成 `_front` `_left` `_back` `_right`
@@ -1269,7 +1270,8 @@ Prop design sheet for a 3D game, plain light gray background, even soft light, n
 
 
 ### [ART-140] 胆小的狮子四视图（给 Tripo，第四章主角）
-- 状态：通过（送 Tripo）
+- 状态：已建模（Tripo）
+- 建模：2026-10-28 06:50 Tripo P2.0 多视图完成（四边面 10000 → 12852，导出 21796 三角面，不绑骨），1.8 m 高、2.36 m 长，头朝 +z，`Assets/_Project/Art/Characters/CowardlyLion/SM_CowardlyLion.fbx` + `T_CowardlyLion_BaseColor.png`；源文件和截图 `SourceArt/tripo/lion/`。
 - Claude 审核（2026-10-28 凌晨，美术流水线会话）：通过：四视图齐、愁眉苦脸的胆小狮子、鬃毛块面清楚。四足不用 Tripo 绑骨。
 - 为什么：狮子从第四章起一直跟到结尾，是第四个伙伴；现在是三个方块。要照原著做成 Tripo 模型，之后绑骨（四足），动作：吼、扑、蹲、跳、喘气、哭（用尾巴尖擦眼泪）、守夜。
 - 输出文件：`concept/ART-140_cowardly_lion_turnaround_v1.png`，拆成 `_front` `_left` `_back` `_right`
@@ -1287,7 +1289,8 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - ChatGPT 备注：内置 image_gen，参考主菜单狮子，实际2172×724；四方向齐、背面无脸，侧视尾巴完整，按空隙非等宽拆四视（非等分）。鬃毛和毛发细节偏多，侧面略三分之一，表情与体形跨视角略有差异，需审核。
 
 ### [ART-141] 卡利达怪兽设定图（给 Tripo，第四章配角）
-- 状态：通过（送 Tripo）
+- 状态：已建模（Tripo）
+- 建模：2026-10-28 06:50 Tripo P2.0 多视图完成（四边面 10000 → 12117，导出 21457 三角面，不绑骨），1.6 m 高、2.38 m 长，头朝 +z，`Assets/_Project/Art/Characters/Kalidah/SM_Kalidah.fbx` + `T_Kalidah_BaseColor.png`；源文件和截图 `SourceArt/tripo/kalidah/`。
 - Claude 审核（2026-10-28 凌晨，美术流水线会话）：通过：虎头熊身、尖爪，照原著。四视图齐。
 - 为什么：第四章第二道深沟边追上树桥的两只怪兽，现在是深棕方块身加橙色方块头。只在桥上出现十几秒，但要一眼看出"熊的身子、老虎的头"。
 - 输出文件：`concept/ART-141_kalidah_turnaround_v1.png`，拆成 `_front` `_left` `_back` `_right`
@@ -1842,7 +1845,8 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 
 
 ### [ART-184] 罂粟一株（第五章，给 Tripo；2026-10-28 凌晨，总指挥交办）
-- 状态：通过（送 Tripo）
+- 状态：已建模（Tripo）
+- 建模：2026-10-28 06:50 Tripo H3.1 完成，662 三角面，0.6 m 高，`Assets/_Project/Art/Environment/Ch5/SM_Poppy.fbx` + `T_Poppy_BaseColor.png`（OzProps5 按路径自动取用）；源文件和截图 `SourceArt/tripo/poppy/`。
 - Claude 审核（2026-10-28 早，美术流水线会话）：通过：一朵开花 + 一个花苞 + 两片裂叶，块面干净；送 Tripo H3.1，≤800 面。
 - 为什么：第五章罂粟花田要实例化上千株，现在是方块；Tripo H3.1 做一株低面数（≤ 800 三角面）模型。
 - 输出文件：`concept/ART-184_poppy_v1.png`

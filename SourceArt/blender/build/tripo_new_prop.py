@@ -26,6 +26,11 @@ PROPS = {
     # ART-135: the woodcutter's cottage shell for Chapter 3; sized by width (negative = width) to the builder's
     # 5.2 m box, door towards Unity +z (Blender -Y, the side Tripo's reference faced).
     "WoodcutterCottage": ("tin_cottage", "tin_cottage_tripo_h31_v1", -5.6, "Environment/Ch3"),
+    # Chapter 4's beasts (Smart Mesh P2.0 multiview, quad 10000, no skeleton): static meshes that replace the
+    # OzProps4 box placeholders, head towards Unity +z; heights from those placeholders (mane top / head top).
+    "CowardlyLion": ("lion", "lion_tripo_p2_v1", 1.8, "Characters/CowardlyLion"),     # ART-140
+    "Kalidah": ("kalidah", "kalidah_tripo_p2_v1", 1.6, "Characters/Kalidah"),         # ART-141
+    "Poppy": ("poppy", "poppy_tripo_h31_v1", 0.6, "Environment/Ch5"),                 # ART-184, one plant, <= 800 tris
 }
 
 
