@@ -63,6 +63,10 @@ namespace YBR.UI
         [Tooltip("Codex's lettering for the chapter number and name; the title text shows when a picture is missing.")]
         [SerializeField] ChoiceLettering m_CardNumber;
         [SerializeField] ChoiceLettering m_CardName;
+        [Tooltip("One line about the chapter, under its name (chN_card_blurb in the chapter's table; REFERENCE_SAC B15).")]
+        [SerializeField] LocalizedTMP m_CardBlurb;
+        [Tooltip("Where this chapter sits on the journey: \"Chapter N of 8\" (ui_card_progress / ui_card_prologue).")]
+        [SerializeField] LocalizedTMP m_CardProgress;
 
         [Header("Fade")]
         [SerializeField] CanvasGroup m_Fade;
@@ -430,6 +434,12 @@ namespace YBR.UI
                 string nameKey = m_CardName.Has("ch_title_" + chapter) ? "ch_title_" + chapter : "ch_name_" + chapter;
                 m_CardName.Show(nameKey);
             }
+            if (chapter >= 0 && m_CardBlurb != null)
+                m_CardBlurb.Set(Loc.Get("Ch" + chapter, $"ch{chapter}_card_blurb"));
+            if (chapter >= 0 && m_CardProgress != null)
+                m_CardProgress.Set(Loc.Get(Loc.UI, chapter == 0 ? "ui_card_prologue" : "ui_card_progress"),
+                    // The prologue is the map's first stop but not a numbered chapter: "Chapter N of 8".
+                    text => string.Format(text, chapter, GameSettings.ChapterCount - 1));
             yield return Skippable(FadeGroup(m_CardGroup, 1f, 1.2f));
             yield return Skippable(WaitForAdvanceOr(holdSeconds));
             yield return FadeGroup(m_CardGroup, 0f, m_SkipRequested ? 0.35f : 1f);

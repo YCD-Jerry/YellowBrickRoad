@@ -319,6 +319,10 @@ MonoBehaviour:
     m_Key: ch1_dor_sorry2
     m_Metadata:
       m_Items: []
+  - m_Id: 555225982164992
+    m_Key: ch1_card_blurb
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

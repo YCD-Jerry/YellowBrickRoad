@@ -1,6 +1,7 @@
 key	zh-Hans	en
 # Keys marked 原著 in docs/chapters/ch4_cowardly_lion.md quote L. Frank Baum, The Wonderful Wizard of Oz (1900, Project Gutenberg #55, public domain), chapters VI and VII. Chinese is our own translation, never a published one.
 ch4_title	第四章 · 胆小的狮子	Chapter Four · The Cowardly Lion
+ch4_card_blurb	林子里一声大吼，跳出一头狮子；可他最缺的，其实是勇气。	A roar in the woods, and out leaps a Lion; but what he lacks most is courage.
 ch4_spk_lion	狮子	Lion
 ch4_spk_tinman	铁皮人	Tin Woodman
 ch4_spk_scarecrow	稻草人	Scarecrow

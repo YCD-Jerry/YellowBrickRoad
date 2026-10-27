@@ -8,6 +8,8 @@ ui_continue	按空格继续	Press Space to continue
 ui_restart	按空格重新开始	Press Space to play again
 ui_to_map	按空格回到旅程地图	Press Space to return to the map
 ui_skip	跳过  »	Skip  »
+ui_card_progress	第 {0} 章 · 共 {1} 章	Chapter {0} of {1}
+ui_card_prologue	序章 · 旅程开始之前	Prologue · Before the journey
 # Tutorials
 ui_tut_move	WASD 移动	WASD to move
 ui_tut_look	点击画面，移动鼠标看四周	Click, then move the mouse to look around

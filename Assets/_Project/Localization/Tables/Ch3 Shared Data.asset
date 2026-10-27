@@ -459,6 +459,10 @@ MonoBehaviour:
     m_Key: ch3_play_4
     m_Metadata:
       m_Items: []
+  - m_Id: 77483784265728
+    m_Key: ch3_card_blurb
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

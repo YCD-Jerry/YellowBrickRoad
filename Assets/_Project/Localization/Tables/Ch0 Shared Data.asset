@@ -111,6 +111,10 @@ MonoBehaviour:
     m_Key: ch0_end_card
     m_Metadata:
       m_Items: []
+  - m_Id: 1616040621498368
+    m_Key: ch0_card_blurb
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

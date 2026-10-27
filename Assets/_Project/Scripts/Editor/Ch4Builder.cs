@@ -82,6 +82,7 @@ namespace YBR.EditorTools
             DeepForestLight(sun);
 
             var environment = new GameObject("Environment");
+            OzClouds.Build(environment.transform, 14, 200f, 70f, 14);     // fair-weather sky
             var surface = environment.AddComponent<NavMeshSurface>();
             surface.agentTypeID = NavAgents.Dog();
             surface.collectObjects = CollectObjects.All;

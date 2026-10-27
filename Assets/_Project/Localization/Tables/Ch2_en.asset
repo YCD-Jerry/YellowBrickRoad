@@ -299,6 +299,11 @@ MonoBehaviour:
     m_Localized: Follow the yellower road all the way to the trees.
     m_Metadata:
       m_Items: []
+  - m_Id: 114488261992448
+    m_Localized: Along the yellow brick road through the Munchkins' fields, she meets
+      a Scarecrow in a cornfield who wants some brains.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

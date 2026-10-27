@@ -351,6 +351,14 @@ MonoBehaviour:
     m_Key: ach_door_dog
     m_Metadata:
       m_Items: []
+  - m_Id: 1616038864084992
+    m_Key: ui_card_progress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1616038931193856
+    m_Key: ui_card_prologue
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

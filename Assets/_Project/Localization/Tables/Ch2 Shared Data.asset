@@ -263,6 +263,10 @@ MonoBehaviour:
     m_Key: ch2_hint_forest
     m_Metadata:
       m_Items: []
+  - m_Id: 114488261992448
+    m_Key: ch2_card_blurb
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

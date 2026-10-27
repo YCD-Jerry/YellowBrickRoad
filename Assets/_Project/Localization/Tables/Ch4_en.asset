@@ -671,6 +671,11 @@ MonoBehaviour:
       there is water ahead.
     m_Metadata:
       m_Items: []
+  - m_Id: 45174251053056
+    m_Localized: A roar in the woods, and out leaps a Lion; but what he lacks most
+      is courage.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
