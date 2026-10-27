@@ -99,6 +99,7 @@ namespace YBR.EditorTools
             BuildCountryside(meadow);
             var lookAround = new List<Interactable>();
             BuildMeadowPlants(meadow, out var flowerSpot, out var birdSpot);
+            ClearSunflowersFromTrunks(meadow);
             BuildMeadowGrass(meadow, flowerSpot);
 
             // ---- The house, landed ----
@@ -895,6 +896,8 @@ namespace YBR.EditorTools
             sunflowers.SetParent(root);
 
             // A run of fence along the road, `side` of it, between two distances along it; a gap where `gapAt` is.
+            // Neighbouring farms' runs overlap on one side of the road: each bay is placed once.
+            var bays = new HashSet<(int, float)>();
             void FenceRun(float side, float start, float end, float? gapAt)
             {
                 if (fenceModel == null)
@@ -906,11 +909,13 @@ namespace YBR.EditorTools
                     var b = s_Yellow[i + 1];
                     float step = Vector2.Distance(a, b);
                     // One bay every 2 m of road, at the first sample past each 2 m mark.
-                    if (run >= start && run <= end && Mathf.Repeat(run, 2f) < step && !(gapAt.HasValue && Mathf.Abs(run - gapAt.Value) < 1.6f))
+                    // A bay runs 2 m on from its foot: the gate keeps the whole bay clear of 0.9 m either side of the path.
+                    if (run >= start && run <= end && Mathf.Repeat(run, 2f) < step && !(gapAt.HasValue && run > gapAt.Value - 2.9f && run < gapAt.Value + 0.9f)
+                        && bays.Add((i, side)))
                     {
                         var along = (b - a).normalized;
-                        var right = new Vector2(along.y, -along.x);
-                        var foot = a + right * side * 3.1f;
+                        var across = new Vector2(-along.y, along.x);    // +x while the road runs south: the way Farm.Side counts
+                        var foot = a + across * side * 3.1f;
                         var tangent = new Vector3(along.x, 0f, along.y);
                         FenceBay(fences, OnGround(foot.x, foot.y), tangent);
                     }
@@ -949,8 +954,8 @@ namespace YBR.EditorTools
                     if (Mathf.Abs(d - at) < 2.4f)
                         continue;
                     var p = PointAlongYellow(d, out var along);
-                    var right = new Vector2(along.y, -along.x);
-                    Sunflower(p + right * farm.Side * Range(3.8f, 4.6f), -right * farm.Side);
+                    var across = new Vector2(-along.y, along.x);
+                    Sunflower(p + across * farm.Side * Range(3.8f, 4.6f), -across * farm.Side);
                 }
                 for (int i = 0; i < 6; i++)
                 {
@@ -1390,7 +1395,13 @@ namespace YBR.EditorTools
                 return null;
             var material = TripoSkin("FenceSection") ?? Mat("FenceBlue", new Color(0.22f, 0.4f, 0.82f));
             var bay = (GameObject)PrefabUtility.InstantiatePrefab(model, parent);
-            bay.transform.SetPositionAndRotation(foot, Quaternion.LookRotation(Vector3.Cross(along, Vector3.up), Vector3.up));
+            // Tipped along its run so the far post stands on the ground too (on the farm slopes a level bay
+            // left one end up to 0.6 m in the air or under the grass).
+            var facing = Vector3.Cross(along, Vector3.up);
+            var end = foot + along.normalized * 2f;
+            float rise = OzLand.GroundHeight(end.x, end.z) - foot.y;
+            var slope = Quaternion.AngleAxis(Mathf.Atan2(rise, 2f) * Mathf.Rad2Deg, facing.normalized);
+            bay.transform.SetPositionAndRotation(foot, slope * Quaternion.LookRotation(facing, Vector3.up));
             foreach (var r in bay.GetComponentsInChildren<Renderer>())
                 r.sharedMaterial = material;
             // Matched to the Tripo bay (ART-144: 2 m long, 0.94 m high, round knobs on the posts).
@@ -1425,6 +1436,21 @@ namespace YBR.EditorTools
                 else
                     r.sharedMaterials = slots;
             return flower;
+        }
+
+        /// <summary>A sunflower whose stem would grow out of a tree trunk (the trees come after the farms) is dropped.</summary>
+        static void ClearSunflowersFromTrunks(Transform meadow)
+        {
+            var trunks = meadow.GetComponentsInChildren<CapsuleCollider>().Where(c => c.name == "Trunk").ToArray();
+            var sunflowers = meadow.GetComponentsInChildren<Transform>().FirstOrDefault(t => t.name == "Sunflowers");
+            if (sunflowers == null)
+                return;
+            foreach (var flower in sunflowers.Cast<Transform>().ToArray())
+            {
+                var foot = new Vector2(flower.position.x, flower.position.z);
+                if (trunks.Any(c => Vector2.Distance(foot, new Vector2(c.transform.position.x, c.transform.position.z)) < c.radius * Mathf.Abs(c.transform.lossyScale.x) + 0.6f))
+                    Object.DestroyImmediate(flower.gameObject);
+            }
         }
 
         /// <summary>
