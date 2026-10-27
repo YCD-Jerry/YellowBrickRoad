@@ -205,7 +205,7 @@ namespace YBR.EditorTools
             ("SourceArt/concept/ART-085_node_poppies_v1.png", "UI_MapStop_5.png"),
             ("SourceArt/concept/ART-086_node_emerald_city_v1.png", "UI_MapStop_6.png"),
             ("SourceArt/concept/ART-087_node_west_witch_v1.png", "UI_MapStop_7.png"),
-            ("SourceArt/concept/ART-088_node_home_v1.png", "UI_MapStop_8.png"),
+            ("SourceArt/concept/ART-088_node_home_v2.png", "UI_MapStop_8.png"),
         };
 
         /// <summary>Copies every LT_*.png Codex has delivered into the project (new or changed ones only), and the map art.</summary>

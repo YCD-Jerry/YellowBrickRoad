@@ -695,7 +695,8 @@ A small round vignette illustration: a gloomy yellow castle in the Winkie countr
 - 备注：原著里女巫的城堡在西方的温基国，主色是黄色；不要电影里的绿皮肤女巫形象。
 
 ### [ART-088] 小站 · 第八章 回家
-- 状态：已完成（2026-10-27 v2返工已出，待审核）
+- 状态：通过（2026-10-27 夜）
+- Claude 审核（2026-10-27 夜，美术流水线会话）：v2 通过：平底、无蝴蝶结、无高跟，日出反光可接受。已接进地图（MenuUi k_MapArt 改用 v2）。
 - ChatGPT 备注（2026-10-27）：推荐 `concept/ART-088_node_home_v2.png`，1254×1254，内置 image_gen 参考v1局部编辑。鞋面蝴蝶结与高跟已去掉，改平底便鞋，保留日出和农舍构图；金色日出反光较强、鞋面仍有细小皮革/银色纹理，不是亮片装饰，待Claude审核。原v1保留。
 - 画风：选定画风
 - 输出文件：concept/ART-088_node_home_v1.png
@@ -1067,7 +1068,8 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 ```
 
 ### [ART-130] 新多萝西四视图：12 岁、奥兹装（给 Tripo）
-- 状态：已完成（出图待Claude审核，推荐v3）
+- 状态：通过（2026-10-27 夜，送 Tripo）
+- Claude 审核（2026-10-27 夜，美术流水线会话）：v3 通过：脸、发色、雀斑与 ART-129 v3 是同一个人；后颈是奶油色布条结，不是蝴蝶结；帽子下巴的细绳是遮阳帽系带，保留。白短袜和鞋面接缝接受。用 v3 四张分图送 Tripo P2.0。
 - ChatGPT 备注（2026-10-27）：内置 image_gen，参考已通过129 v3整图及头像出图。推荐 `concept/ART-130_dorothy12_oz_turnaround_v3.png`（2172×724，3:1宽画布），已等分 `_front` / `_left` / `_back` / `_right`（各543×724）；人物等比、无裁手。v1/v2下巴误有宽帽带蝴蝶结，不推荐；v3改细粉色绳结与短直尾，背面无五官、后颈为奶油色布条结和直尾。蓝白格子裙、白领、粉帽、低跟银鞋齐全；生成附加了白短袜，鞋面有细窄带/接缝，裙扣与帽褶的细节有跨视角差异，送Tripo前请审核。未达到原请求2048×1024，未拉伸图片。具体模型版本工具未提供；完整实际提示词见 `concept/ART-127-131_generation_prompts_20261027_v1.json`。
 - 为什么：第一章原著里她换上蓝白格子裙，现在游戏只能一直穿堪萨斯的裙子。
 - 输出文件：`concept/ART-130_dorothy12_oz_turnaround_v1.png`，拆四张
@@ -1110,7 +1112,8 @@ Character design sheet of a small round songbird from the land of Oz, in three c
 
 
 ### [ART-132] 稻草人四视图（给 Tripo，第二章主角）
-- 状态：已完成（待 Claude 审核）
+- 状态：v3 通过作造型定稿；建模等 v4 空白脸版（2026-10-27 夜）
+- Claude 审核（2026-10-27 夜，美术流水线会话）：v3 造型通过：布袋头、缝线嘴、立体橙鼻、芒奇金尖帽、褪色蓝衣、露稻草、腰绳都对。两点备注：原著是"蓝口旧靴"，v3 靴子全棕，v4 请把靴筒口改成蓝色；脸按换脸方案（FaceExpression）不进 Tripo 贴图，所以建模用 v4 空白脸版，v4 一到即送 Tripo。
 - 为什么：第二章「稻草人」灰盒已能从头玩到尾（2026-10-27，Claude 工作会话），稻草人现在是方块拼的替身。要照原著做成 Tripo 模型，之后绑骨、走路要比多萝西"软"（PRD 角色表）。
 - 输出文件：`concept/ART-132_scarecrow_turnaround_v1.png`，拆成 `_front` `_left` `_back` `_right`
 - 尺寸：2048x1024，**A-pose**（手臂向下约 45 度，手指张开、完整），全身占画面高度 90% 以上，四栏完整不跨线，浅灰纯色底，没有投影，没有文字
@@ -1126,8 +1129,11 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 
 - ChatGPT 备注（2026-10-27）：内置 image_gen（模型版本未提供）。推荐 v2 整图 2172×724，已等分四张 543×724；四视图方向正确、背面无五官。v1 两个侧面朝同方向且有跨栏，仅保留作记录。v2 未达原定 2048×1024，侧视服饰细节有差异，鼻子仍略立体、嘴像缝线而非纯绘制，人物比例偏幼态，需 Claude 审核后再送建模。完整提示词与交付细节见 concept/ART-132-133_generation_notes_v1.md。
 
+- 用户追加（2026-10-27）：以主菜单 ART-090 v2 的稻草人背影为参考，已另出 `concept/ART-132_scarecrow_turnaround_v3.png` 与四张拆分；推荐 v3 供用户及 Claude 审核，鼻子立体、补丁有差异、腰绳来自参考，详见 `concept/ART-132_corn_user_reference_notes_v1.md`。
+
 ### [ART-133] 玉米地的乌鸦设定图（给 Tripo）
-- 状态：已完成（待 Claude 审核）
+- 状态：通过（2026-10-27 夜，送 Tripo）
+- Claude 审核（2026-10-27 夜，美术流水线会话）：通过：圆胖友善、蓝黑大块面、短喙亮眼都对，羽片偏多由 Tripo 简化。建模用左边侧面站姿一张（单图 H3.1，去掉玉米秆），飞行姿态只作扇翅动画参考。
 - 为什么：第二章玉米地里有三只乌鸦在啄玉米，多萝西和托托走近时飞走，还是稻草人指路的线索之一（"乌鸦从来不往那边飞"）。现在是黑方块。
 - 输出文件：`concept/ART-133_cornfield_crow_v1.png`
 - 尺寸：1536x1024
@@ -1146,7 +1152,8 @@ Character design sheet of a crow from a Munchkin cornfield, the same bird in thr
 > 每章开工和做画面前都要有一张"总览图"：上半是一张全景效果图，下半是 6 个局部细节小图，右侧一两句文字，底部一条 5 色色板。图里**可以有**中英文说明小字（这是版式的一部分），但不要水印签名。尺寸 2048x1536，横版。全景要用斜俯视三分之一角度，能看出布局；局部用贴近地面的视角，能看出高度和造型。画风照 `{STYLE}`，晴朗、通透、饱和，硬阴影，不要雾蒙蒙。
 
 ### [ART-136] 第一章总览：落地的草地与黄砖路起点
-- 状态：待做
+- 状态：通过作参考（2026-10-27 夜）
+- Claude 审核（2026-10-27 夜，美术流水线会话）：v2 通过作第一章总览参考：版式对（全景 + 六局部 + 色板），内容和场景一致（三色螺旋广场、小溪、鸟树、蓝顶小屋、入林）。备注：文字是繁体且文案有出入，不作定稿文案；堪萨斯小屋应是灰色风化木，图里偏棕。
 - 输出文件：`concept/ART-136_ch1_meadow_overview_v1.png`
 - 全景内容：灰色堪萨斯小屋落在一片起伏的绿草地上（屋角压着一双银鞋），屋前一个三色砖铺成的圆形小广场，黄、红、绿三条砖路从广场螺旋散开，黄砖路朝南延伸；东边一条下凹的小溪，溪边卵石；一棵果树上有三只小鸟（蓝白、红橙、黄绿）；远处一座蓝色圆顶的芒奇金小屋，树林围在草地边上。
 - 六个局部：小屋门口和银鞋；三色螺旋广场；小溪涉水处；鸟树；芒奇金小屋和蓝篱笆、向日葵；黄砖路走进树林边。
@@ -1155,8 +1162,12 @@ Character design sheet of a crow from a Munchkin cornfield, the same bird in thr
 Scene overview sheet in the layout of a game art bible: one large panoramic three-quarter aerial view on top, six close-up detail panels below, short bilingual captions (Chinese and English) and a five-swatch colour palette at the bottom. A rolling green meadow in the land of Oz under a clear blue sky, hard sunlight, saturated greens, no haze: a small weathered grey Kansas farmhouse that has just landed, a pair of plain silver shoes under one corner; in front of it a round plaza paved in yellow, red and green bricks in a spiral, three brick roads curling out of it, the yellow brick road leading away south; a sunken brook with pebbles on the east; a fruit tree with three small round songbirds (blue-white, red-orange, yellow-green); a blue-domed Munchkin house with a blue fence and sunflowers in the distance; woods around the edge. Detail panels: the house door and the silver shoes; the spiral plaza; the brook crossing; the bird tree; the Munchkin house with fence and sunflowers; the yellow brick road entering the woods. No watermark, no signature. {STYLE}
 ```
 
+
+- ChatGPT 备注：内置 image_gen；推荐 concept/ART-136_ch1_meadow_overview_v2.png。v1 有门廊、风车和远方翡翠城；v2 已移除，六局部与色板齐。屋门方向、路和小溪等仅为示意，银鞋主全景不明显，中英文字为模型生成需校对，繁体字需改简体。
+
 ### [ART-137] 第二章总览：芒奇金田野、玉米地与岔路口
-- 状态：待做
+- 状态：通过作参考（2026-10-27 夜）
+- Claude 审核（2026-10-27 夜，美术流水线会话）：通过作第二章总览参考：六局部齐全，稻草人、乌鸦、石井、蓝篱笆、岔路口都在。备注：路标应完全倒地；森林入口应是黄砖路而非土路；文字繁体需校对。
 - 输出文件：`concept/ART-137_ch2_cornfield_overview_v1.png`
 - 全景内容：黄砖路穿过芒奇金人的田野，蓝色篱笆、圆顶小屋、一口石井；路边一大片玉米地，地中央一根木杆上挂着稻草人（蓝色旧衣、尖帽、画上去的脸），几只乌鸦；前方一个岔路口，路标被风吹倒在地；远处森林的边缘。
 - 六个局部：稻草人和杆子（乌鸦在玉米上）；玉米地的篱笆口；石井；岔路口和倒下的路标；黄砖路进森林的入口；一座圆顶小屋门口。
@@ -1165,8 +1176,12 @@ Scene overview sheet in the layout of a game art bible: one large panoramic thre
 Scene overview sheet in the layout of a game art bible: one large panoramic three-quarter aerial view on top, six close-up detail panels below, short bilingual captions (Chinese and English) and a five-swatch colour palette at the bottom. The yellow brick road running through Munchkin farmland under a clear blue sky, hard sunlight, saturated colours, no haze: blue fences, blue-domed round houses, a stone well; a big cornfield beside the road with a scarecrow on a wooden pole in the middle (old blue Munchkin clothes, pointed blue hat, a painted face) and a few crows on the corn; ahead a fork in the road with its signpost blown down; the edge of a dark forest in the distance. Detail panels: the scarecrow on his pole with crows; the gap in the cornfield fence; the stone well; the fork and the fallen signpost; the road entering the forest; a round house doorway. No watermark, no signature. {STYLE}
 ```
 
+
+- ChatGPT 备注：内置 image_gen。六局部和配色齐；路标是斜靠而非完全倒地，森林入口像土路，五官、比例与定稿角色有差异。中文生成繁体，中英文文字需校对。
+
 ### [ART-138] 第三章总览：森林、小木屋与铁皮人
-- 状态：待做
+- 状态：通过作参考（2026-10-27 夜）
+- Claude 审核（2026-10-27 夜，美术流水线会话）：通过作第三章总览参考：光柱、小木屋、架上油壶、横倒树枝、甲虫都好。备注：远处不该出现清晰的翡翠城堡，只要一点绿光；铁皮人锈迹按 ART-134（只在关节）为准；文字需校对。
 - 输出文件：`concept/ART-138_ch3_forest_overview_v1.png`
 - 全景内容：幽暗但美丽的森林，阳光从树叶缝里漏成一道道光柱，黄砖路穿过；路边一个林间空地上站着举斧头锈住的铁皮人（全身锡皮、关节铆接、漏斗帽，不要电影造型）；一间废弃的小木屋，屋里高架子上一只油壶；一根横倒挡路的树枝；森林出口处远远一点翡翠绿光。
 - 六个局部：铁皮人举斧的样子；小木屋外观；屋里架子上的油壶；挡路的树枝；一只甲虫在路面上；森林出口和远处绿光。
@@ -1177,8 +1192,12 @@ Scene overview sheet in the layout of a game art bible: one large panoramic thre
 
 ## L. 第三章 · 铁皮人（2026-10-27 晚，Claude 第三章工作会话）
 
+
+- ChatGPT 备注：内置 image_gen；六局部和配色齐，远处生成明显城堡而非微弱绿光，铁皮人全身锈迹偏多；文字须校对，场景仅作气氛参考。
+
 ### [ART-134] 铁皮人四视图（给 Tripo，第三章主角）
-- 状态：待做
+- 状态：通过（2026-10-27 夜，送 Tripo）
+- Claude 审核（2026-10-27 夜，美术流水线会话）：通过：全身锡皮、圆筒身、铆接球关节、罐子头、倒扣漏斗帽、斧头单独，没有电影元素。鼻子略长、帽侧小环、轻锈都接受。四张分图送 Tripo P2.0，斧头单图 H3.1。
 - 为什么：第三章「铁皮人」灰盒已能从头玩到尾（`Ch3Builder.cs`），铁皮人现在是圆筒、球和方块拼的替身，要照原著做成 Tripo 模型，之后绑骨，动作要有硬朗的机械感（PRD 角色表）。
 - 输出文件：`concept/ART-134_tin_woodman_turnaround_v1.png`，拆成 `_front` `_left` `_back` `_right`
 - 尺寸：2048x1024，**A-pose**（手臂向下约 45 度、手指张开、完整；斧头**不要**拿在手里，另画在画面角落一把单独的斧头给道具用），全身占画面高度 90% 以上，四栏完整不跨线，浅灰纯色底，没有投影，没有文字
@@ -1191,8 +1210,11 @@ Scene overview sheet in the layout of a game art bible: one large panoramic thre
 Character turnaround sheet for a 3D game model, four full-body views in a row: front, left side, back, right side. A-pose (arms down at about 45 degrees, fingers open and complete), feet slightly apart, nothing held in the hands. Identical height, proportions, details and colours in every view. Orthographic, even soft studio light, no cast shadows, plain light gray background, no text, no labels. The Tin Woodman from the 1900 book: a man made entirely of tin, polished and shining, his head, arms and legs jointed onto a cylindrical tin body with visible hinges and rows of rivets; a tin-can head with a simple kind face (round eyes, a small nose, a hinged jaw); an upside-down funnel for a hat, its narrow spout pointing up; flat tin feet; a few small rust marks only at the joints. Gentle, polite, a little stiff and sad. In one corner of the sheet, separately, his woodman's axe: a plain wooden haft with a bright steel head. NOT the 1939 film: no oil-can hat, no barrel belly, no human face with silver makeup. {STYLE}
 ```
 
+
+- ChatGPT 备注：内置 image_gen；四视图及斧头按空隙非等宽裁切，右侧单图排除斧头。四方向正确，背面无五官、关节可见；参考偏机械，鼻子突出、帽侧有环，身体表面轻锈超出关节，手指略并拢；非严格正交工程投影，建模前审核。
+
 ### [ART-135] 森林小木屋和油壶设定图（给 Tripo，第三章道具）
-- 状态：待做
+- 状态：进行中（Codex 定时检查接单）
 - 为什么：第三章里铁皮人的小木屋（油壶在高架子上，多萝西够不着，把稻草人举起来拿）和油壶现在是方块替身；油壶是贯穿全章的关键道具（脖子、手臂、腿、下巴各上一次油，之后放在篮子里）。
 - 输出文件：`concept/ART-135_tin_cottage_and_oilcan_v1.png`
 - 尺寸：2048x1024；左半是小木屋（外观四分之三视角一张、屋内一张：角落一张床、背墙高处一块架子，架子上放着油壶），右半是油壶的三视图（正、侧、四分之三），各占画面清楚、可直接送 Tripo
@@ -1204,3 +1226,24 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 ```text
 Prop design sheet for a 3D game, plain light gray background, even soft light, no shadows, no text. Left half: a woodman's little cottage deep in a forest from the 1900 book, two panels: the outside at a three-quarter angle (log walls, a thatched roof, one door, one small window, simple and a little neglected), and the inside (bare room, a wooden bed in one corner, a high wooden shelf on the back wall with a brass oil-can standing on it). Right half: the oil-can alone in three views (front, side, three-quarter): an old-fashioned squat brass oil can with a long thin spout and a loop handle, about the size of a child's hand, a little worn and dented. Clean readable shapes suitable for low-poly 3D modelling. {STYLE}
 ```
+
+## M. 第一章道具单体图（2026-10-27 夜，Claude 美术流水线会话；给 Tripo H3.1，替换第一章手建的篱笆和向日葵；小屋直接用 ART-125）
+
+### [ART-144] 芒奇金蓝篱笆一节（给 Tripo）
+- 状态：待开始
+- 为什么：第一章农田沿路的篱笆现在是 Blender 手建的方木（`SM_FenceSection.fbx`），用户要求改用 Tripo。
+- 输出文件：`concept/ART-144_munchkin_fence_section_v1.png`
+- 尺寸：1536×1024，浅灰纯色底，均匀柔光，无投影，无文字
+- 内容：**一节**芒奇金人的木篱笆，正面偏三分之一视角，整节完整占画面 80% 以上：两根方木柱（顶端削成小尖或圆头）、两到三根横杆，木头刷成芒奇金蓝（偏亮的钴蓝，参考 ART-136 v2 右下局部），漆面有点旧、露一点木纹。长约 2 m，高约 1.1 m。没有植物、没有地面、没有别的东西。
+- 自查：只有一节，两端是柱子（这样能首尾相接）；造型块面清楚，适合低多边形。
+- 画风：选定画风
+
+### [ART-145] 向日葵一株（给 Tripo）
+- 状态：待开始
+- 为什么：第一章农舍边的向日葵现在是 Blender 手建的（`SM_Sunflower.fbx`），用户要求改用 Tripo。
+- 输出文件：`concept/ART-145_sunflower_v1.png`
+- 尺寸：1024×1536（竖），浅灰纯色底，均匀柔光，无投影，无文字
+- 内容：**一株**向日葵全身，正面偏三分之一视角，花盘正对镜头略向下低头，约 2 m 高占满画面：一根粗壮的绿茎、四到六片大心形叶、一个大花盘（深棕色籽盘、一圈饱满的金黄花瓣）。画风和 ART-136 v2 右下局部的向日葵一致：圆润、块面清楚、适合低多边形。没有花盆、没有地面、没有第二株。
+- 自查：茎从画面底边起；花瓣整齐一圈不要太碎。
+- 画风：选定画风
+
