@@ -80,10 +80,10 @@ The single front door is centered on one long wall and the roof ridge runs paral
 
 ### 多萝西 Dorothy（堪萨斯装）
 
-> ⚠️ 以下是 Claude 的初稿，请用户确认或修改。
+> 2026-10-27 用户改定：**12 岁左右**（原来写 9 岁太小），要可爱、不能有恐怖谷感。上一版（ART-010 v3）做成 3D 后，眼睛写实发亮、瞪着人，屋里看着发怵。所以脸要更"动画电影化"：眼睛大但简单（哑光的深棕虹膜、一个柔和的高光，不要玻璃珠一样的写实反光，不要露出一圈眼白），眉眼放松带一点笑意，皮肤干净柔和，雀斑淡。身高约 1.45 米，在同龄人里算个子高的（原著："a well-grown child for her age"）。
 
 ```text
-Dorothy, a girl about 9 years old, small and sturdy, round friendly face with light freckles, shoulder-length wavy chestnut-brown hair gathered at the nape with a plain knotted strip of cloth whose short ends hang straight down (absolutely no bow, no ribbon loops, no braided pigtails), wearing a faded, sun-bleached calico dress in dusty rose with tiny white flowers, a worn cream apron, sleeves rolled to the elbows, brown leather lace-up ankle boots, simple and practical farm clothes; kind, curious and brave expression
+Dorothy, a girl about 12 years old, a well-grown child for her age, slender and lively, sweet round friendly face with a few faint freckles, large but simple stylised eyes (soft matte dark-brown irises with one gentle highlight, relaxed lids, no glossy realistic eyeballs, no visible white ring around the iris), a small warm smile, smooth soft skin, shoulder-length wavy chestnut-brown hair gathered at the nape with a plain knotted strip of cloth whose short ends hang straight down (absolutely no bow, no ribbon loops, no braided pigtails), wearing a faded, sun-bleached calico dress in dusty rose with tiny white flowers, a worn cream apron, sleeves rolled to the elbows, brown leather lace-up ankle boots, simple and practical farm clothes; kind, curious and brave expression
 ```
 
 - **刻意避开电影造型**：不梳双麻花辫，不戴蝴蝶结，堪萨斯时期不穿蓝白格子裙（原著里她到了奥兹国才换上），鞋子是普通皮靴。

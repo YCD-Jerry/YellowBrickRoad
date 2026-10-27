@@ -1047,6 +1047,27 @@ b) A plump, round-faced man in his forties with a big curled brown moustache and
 Friendly and shy. Not from the 1939 film. {STYLE}
 ```
 
+### [ART-129] 新多萝西四视图：12 岁、堪萨斯装（给 Tripo，2026-10-27 用户要求）
+- 状态：待做
+- 为什么：用户试玩后觉得 ART-010 的多萝西太小（像 9 岁），做成 3D 后眼睛有恐怖谷感、不够可爱。改成 12 岁左右，脸更动画电影化。`STYLE_GUIDE.md` 的 `{DOROTHY}` 已更新，按新描述画。
+- 输出文件：`concept/ART-129_dorothy12_kansas_turnaround_v1.png`，拆成 `_front` `_left` `_back` `_right`
+- 尺寸：2048x1024，**A-pose**（手臂向下约 45 度，手指张开、完整），全身占画面高度 90% 以上，四栏完整不跨线，浅灰纯色底，没有投影，没有文字
+- 衣服和 ART-010 v3 一样（褪色灰玫瑰碎花裙、旧奶油色围裙、袖子卷到手肘、棕色系带短靴、布条在后颈低扎、垂两小段，不要蝴蝶结、不要双辫）。脸照新描述：大而简单的眼睛、哑光虹膜、一个柔和高光、浅浅的笑。
+- 自查：先单独画一张正面大头像确认可爱、不吓人，再出四视图；四个视角的发型、布条、围裙系带要完全一致（背面最重要，Tripo 会照背面做）。
+- 提示词：
+
+```text
+Character turnaround sheet for a 3D game model, four full-body views in a row: front, left side, back, right side. A-pose (arms down at about 45 degrees, fingers open and complete), feet slightly apart. Identical height, proportions, outfit, colours and details in every view. Orthographic, even soft studio light, no cast shadows, plain light gray background, no text, no labels. {DOROTHY} {STYLE}
+```
+
+### [ART-130] 新多萝西四视图：12 岁、奥兹装（给 Tripo）
+- 状态：待做（在 ART-129 通过之后做，脸和身形照 ART-129 定稿）
+- 为什么：第一章原著里她换上蓝白格子裙，现在游戏只能一直穿堪萨斯的裙子。
+- 输出文件：`concept/ART-130_dorothy12_oz_turnaround_v1.png`，拆四张
+- 尺寸和规则同 ART-129
+- 衣服（原著）：干净的蓝白小方格棉布裙（短泡泡袖、白色小翻领），粉色遮阳帽（帽带系在下巴下），柔和的银色平底鞋（不是红鞋、没有亮片、不要高跟），没有围裙。还是不要蝴蝶结。
+- 提示词：同 ART-129，把衣服那段换成上面这段英文：`a clean blue-and-white gingham cotton dress with short puffed sleeves and a small white collar, a pink sunbonnet tied under her chin, soft silver low-heeled slippers (not red, no sequins)`。
+
 ### [ART-128] 石板上的粉笔字（字图，中英各一张）
 - 状态：待做
 - 为什么：女巫的帽子变成一块石板，原著说上面是"大大的白色粉笔字"。现在石板只是一块空的深灰板。字是玩家能看到的，照规则由 GPT 出字图，不用字体仿。
