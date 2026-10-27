@@ -838,15 +838,7 @@ namespace YBR.EditorTools
             float Range(float min, float max) => min + (max - min) * (float)random.NextDouble();
 
             var fenceModel = PropModel($"{k_EnvironmentArt}/SM_FenceSection.fbx");
-            var fenceBlue = TripoSkin("FenceSection") ?? Mat("FenceBlue", new Color(0.22f, 0.4f, 0.82f));
-            var sunflowerSkin = TripoSkin("Sunflower");
             var sunflowerModel = PropModel($"{k_EnvironmentArt}/SM_Sunflower.fbx");
-            // SM_Sunflower's slots, in the order countryside_build.py made them: stem and leaves, seed disc, petals.
-            var sunflowerSlots = new[]
-            {
-                Mat("SunflowerStem", new Color(0.3f, 0.52f, 0.18f)), Mat("SunflowerDisc", new Color(0.3f, 0.17f, 0.07f)),
-                Mat("SunflowerPetal", new Color(1f, 0.78f, 0.1f)),
-            };
 
             var fences = new GameObject("Fences").transform;
             fences.SetParent(root);
@@ -871,13 +863,7 @@ namespace YBR.EditorTools
                         var right = new Vector2(along.y, -along.x);
                         var foot = a + right * side * 3.1f;
                         var tangent = new Vector3(along.x, 0f, along.y);
-                        var bay = (GameObject)PrefabUtility.InstantiatePrefab(fenceModel, fences);
-                        bay.transform.SetPositionAndRotation(OnGround(foot.x, foot.y), Quaternion.LookRotation(Vector3.Cross(tangent, Vector3.up), Vector3.up));
-                        foreach (var r in bay.GetComponentsInChildren<Renderer>())
-                            r.sharedMaterial = fenceBlue;
-                        var solid = bay.AddComponent<BoxCollider>();
-                        solid.center = new Vector3(1f, 0.55f, 0.05f);
-                        solid.size = new Vector3(2f, 1.1f, 0.2f);
+                        FenceBay(fences, OnGround(foot.x, foot.y), tangent);
                     }
                     run += step;
                 }
@@ -887,15 +873,8 @@ namespace YBR.EditorTools
             {
                 if (sunflowerModel == null)
                     return;
-                var flower = (GameObject)PrefabUtility.InstantiatePrefab(sunflowerModel, sunflowers);
                 var look = new Vector3(face.x, 0f, face.y) + new Vector3(Range(-0.3f, 0.3f), 0f, Range(-0.3f, 0.3f));
-                flower.transform.SetPositionAndRotation(OnGround(at.x, at.y), Quaternion.LookRotation(look));
-                flower.transform.localScale = Vector3.one * Range(0.85f, 1.15f);
-                foreach (var r in flower.GetComponentsInChildren<Renderer>())
-                    if (sunflowerSkin != null)
-                        r.sharedMaterial = sunflowerSkin;
-                    else
-                        r.sharedMaterials = sunflowerSlots;
+                PlaceSunflower(sunflowers, OnGround(at.x, at.y), look, Range(0.85f, 1.15f));
             }
 
             // Distance along the road to its nearest sample to p.
@@ -1156,33 +1135,9 @@ namespace YBR.EditorTools
                 new[] { new Vector3(-14f, -78f, 4f), new Vector3(22f, -128f, 4f), new Vector3(-12f, -160f, 4f) });
 
             // Wheat, ripe gold (SourceArt/tools/wheat_atlas.py), in each farm's fields; about twice grass height.
-            const string wheatPath = k_RoadModels + "/T_OzWheatAtlas.png";
-            if (AssetImporter.GetAtPath(wheatPath) is TextureImporter wheatImporter)
+            var wheat = OzWheatMaterial();
+            if (wheat != null)
             {
-                if (!wheatImporter.alphaIsTransparency || wheatImporter.wrapMode != TextureWrapMode.Clamp)
-                {
-                    wheatImporter.alphaIsTransparency = true;
-                    wheatImporter.mipmapEnabled = true;
-                    wheatImporter.mipMapsPreserveCoverage = true;
-                    wheatImporter.alphaTestReferenceValue = 0.45f;
-                    wheatImporter.wrapMode = TextureWrapMode.Clamp;
-                    wheatImporter.maxTextureSize = 1024;
-                    wheatImporter.SaveAndReimport();
-                }
-                const string wheatMaterialPath = k_MaterialDir + "/OzWheat.mat";
-                var wheat = AssetDatabase.LoadAssetAtPath<Material>(wheatMaterialPath);
-                if (wheat == null)
-                {
-                    wheat = new Material(Shader.Find("YBR/OzGrass"));
-                    AssetDatabase.CreateAsset(wheat, wheatMaterialPath);
-                }
-                wheat.shader = Shader.Find("YBR/OzGrass");
-                wheat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(wheatPath));
-                wheat.SetFloat("_WindStrength", 0.2f);
-                wheat.SetFloat("_FadeStart", 55f);      // whole fields, seen from the road
-                wheat.SetFloat("_FadeEnd", 80f);
-                wheat.enableInstancing = true;
-                EditorUtility.SetDirty(wheat);
                 var wheatField = new GameObject("Wheat").AddComponent<GrassField>();
                 wheatField.transform.SetParent(parent);
                 wheatField.Shape(new Vector2(5f, -110f), 90f, 95f, 11f, 11f, fields, 0f, 0f, 23);
@@ -1373,6 +1328,90 @@ namespace YBR.EditorTools
             ["M_Brass"] = new Color(0.78f, 0.58f, 0.22f),
             ["M_Stone"] = new Color(0.74f, 0.70f, 0.62f),
         };
+
+        /// <summary>
+        /// One 2 m bay of the Munchkins' blue fence (SM_FenceSection, origin at its left post's foot, running
+        /// along +x), its run along `along`. Solid: one box over the bay. Null if the model isn't imported.
+        /// Shared with Chapter 2.
+        /// </summary>
+        static GameObject FenceBay(Transform parent, Vector3 foot, Vector3 along)
+        {
+            var model = PropModel($"{k_EnvironmentArt}/SM_FenceSection.fbx");
+            if (model == null)
+                return null;
+            var material = TripoSkin("FenceSection") ?? Mat("FenceBlue", new Color(0.22f, 0.4f, 0.82f));
+            var bay = (GameObject)PrefabUtility.InstantiatePrefab(model, parent);
+            bay.transform.SetPositionAndRotation(foot, Quaternion.LookRotation(Vector3.Cross(along, Vector3.up), Vector3.up));
+            foreach (var r in bay.GetComponentsInChildren<Renderer>())
+                r.sharedMaterial = material;
+            var solid = bay.AddComponent<BoxCollider>();
+            solid.center = new Vector3(1f, 0.55f, 0.05f);
+            solid.size = new Vector3(2f, 1.1f, 0.2f);
+            return bay;
+        }
+
+        /// <summary>
+        /// A sunflower (SM_Sunflower, origin at the stem's foot, head facing +z) turned to `look`. Walked
+        /// through: no collider. Null if the model isn't imported. Shared with Chapter 2.
+        /// </summary>
+        static GameObject PlaceSunflower(Transform parent, Vector3 ground, Vector3 look, float scale)
+        {
+            var model = PropModel($"{k_EnvironmentArt}/SM_Sunflower.fbx");
+            if (model == null)
+                return null;
+            var skin = TripoSkin("Sunflower");
+            // SM_Sunflower's slots, in the order countryside_build.py made them: stem and leaves, seed disc, petals.
+            var slots = skin != null ? null : new[]
+            {
+                Mat("SunflowerStem", new Color(0.3f, 0.52f, 0.18f)), Mat("SunflowerDisc", new Color(0.3f, 0.17f, 0.07f)),
+                Mat("SunflowerPetal", new Color(1f, 0.78f, 0.1f)),
+            };
+            var flower = (GameObject)PrefabUtility.InstantiatePrefab(model, parent);
+            flower.transform.SetPositionAndRotation(ground, Quaternion.LookRotation(look));
+            flower.transform.localScale = Vector3.one * scale;
+            foreach (var r in flower.GetComponentsInChildren<Renderer>())
+                if (skin != null)
+                    r.sharedMaterial = skin;
+                else
+                    r.sharedMaterials = slots;
+            return flower;
+        }
+
+        /// <summary>
+        /// The ripe-gold wheat material for GrassField (SourceArt/tools/wheat_atlas.py), or null if the atlas
+        /// is missing. Shared with Chapter 2.
+        /// </summary>
+        static Material OzWheatMaterial()
+        {
+            const string wheatPath = k_RoadModels + "/T_OzWheatAtlas.png";
+            if (!(AssetImporter.GetAtPath(wheatPath) is TextureImporter wheatImporter))
+                return null;
+            if (!wheatImporter.alphaIsTransparency || wheatImporter.wrapMode != TextureWrapMode.Clamp)
+            {
+                wheatImporter.alphaIsTransparency = true;
+                wheatImporter.mipmapEnabled = true;
+                wheatImporter.mipMapsPreserveCoverage = true;
+                wheatImporter.alphaTestReferenceValue = 0.45f;
+                wheatImporter.wrapMode = TextureWrapMode.Clamp;
+                wheatImporter.maxTextureSize = 1024;
+                wheatImporter.SaveAndReimport();
+            }
+            const string wheatMaterialPath = k_MaterialDir + "/OzWheat.mat";
+            var wheat = AssetDatabase.LoadAssetAtPath<Material>(wheatMaterialPath);
+            if (wheat == null)
+            {
+                wheat = new Material(Shader.Find("YBR/OzGrass"));
+                AssetDatabase.CreateAsset(wheat, wheatMaterialPath);
+            }
+            wheat.shader = Shader.Find("YBR/OzGrass");
+            wheat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(wheatPath));
+            wheat.SetFloat("_WindStrength", 0.2f);
+            wheat.SetFloat("_FadeStart", 55f);      // whole fields, seen from the road
+            wheat.SetFloat("_FadeEnd", 80f);
+            wheat.enableInstancing = true;
+            EditorUtility.SetDirty(wheat);
+            return wheat;
+        }
 
         /// <summary>
         /// The Tripo version of a Chapter 1 prop (one slot, coloured by its texture), as the songbird does:

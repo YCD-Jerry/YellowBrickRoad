@@ -67,6 +67,7 @@ namespace YBR.EditorTools
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             SetupLighting(out var sun);
             OzLight(sun);
+            Ch2Afternoon(sun);
 
             var environment = new GameObject("Environment");
             var surface = environment.AddComponent<NavMeshSurface>();
@@ -89,6 +90,7 @@ namespace YBR.EditorTools
             BuildFallenSignpost(farms, new Vector3(-1.9f, 0f, 15.6f), 25f);
             BuildFarmGate(farms, k_Ch2WrongBends[^1]);
             BuildFarmPlants(farms);
+            BuildCh2Fields(farms);
             BuildFarmGrass(farms);
             var forestEdge = Marker("ForestEdge", farms, OnGround(k_ForestEdge.x, k_ForestEdge.z));
             // The crows fly off this way: north-west, down the old road, high.
@@ -286,21 +288,29 @@ namespace YBR.EditorTools
             var roadside = new GameObject("Roadside").transform;
             roadside.SetParent(parent);
 
-            // The well: a ring of blue stone, two posts and a little roof, a bucket on the rim.
+            // The well: a ring of blue stone, two posts and a little roof, a bucket on the rim. Its own root
+            // ("Well", the director's spot) holds SM_StoneWell, which the Tripo model replaces in place.
             var well = new GameObject("Well").transform;
             well.SetParent(roadside);
             well.position = OnGround(k_WellSpot.x, k_WellSpot.z);
-            var ring = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            ring.name = "Ring";
-            ring.transform.SetParent(well, false);
-            ring.transform.localPosition = new Vector3(0f, 0.4f, 0f);
-            ring.transform.localScale = new Vector3(1.4f, 0.4f, 1.4f);
-            ring.GetComponent<Renderer>().sharedMaterial = s_Materials["Ch2_WellStone"];
-            foreach (int side in new[] { -1, 1 })
-                Box("Post", well, well.position + new Vector3(side * 0.6f, 1.3f, 0f), new Vector3(0.1f, 1.6f, 0.1f), "Wood", collider: false);
-            var roof = Box("Roof", well, well.position + new Vector3(0f, 2.15f, 0f), new Vector3(1.7f, 0.08f, 1.1f), "Ch2_FenceBlue", collider: false);
-            roof.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
-            Box("Bucket", well, well.position + new Vector3(0.35f, 0.92f, 0.3f), new Vector3(0.24f, 0.24f, 0.24f), "Wood", collider: false);
+            Ch2Prop("SM_StoneWell", well, well.position, 0f, placeholder =>
+            {
+                var ring = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                ring.name = "Ring";
+                Object.DestroyImmediate(ring.GetComponent<Collider>());
+                ring.transform.SetParent(placeholder, false);
+                ring.transform.localPosition = new Vector3(0f, 0.4f, 0f);
+                ring.transform.localScale = new Vector3(1.4f, 0.4f, 1.4f);
+                ring.GetComponent<Renderer>().sharedMaterial = s_Materials["Ch2_WellStone"];
+                foreach (int side in new[] { -1, 1 })
+                    Box("Post", placeholder, placeholder.position + new Vector3(side * 0.6f, 1.3f, 0f), new Vector3(0.1f, 1.6f, 0.1f), "Wood", collider: false);
+                Box("Roof", placeholder, placeholder.position + new Vector3(0f, 2.15f, 0f), new Vector3(1.7f, 0.08f, 1.1f), "Ch2_FenceBlue", collider: false);
+                Box("Bucket", placeholder, placeholder.position + new Vector3(0.35f, 0.92f, 0.3f), new Vector3(0.24f, 0.24f, 0.24f), "Wood", collider: false);
+            });
+            var wellSolid = well.gameObject.AddComponent<CapsuleCollider>();     // solid: the stone ring and posts
+            wellSolid.radius = 0.75f;
+            wellSolid.height = 2.2f;
+            wellSolid.center = new Vector3(0f, 1.1f, 0f);
             spots.Add(well);
 
             // Haystacks "piled up like little hills": three domes, solid.
@@ -309,13 +319,8 @@ namespace YBR.EditorTools
             hay.position = OnGround(k_HaySpot.x, k_HaySpot.z);
             foreach (var (offset, size) in new[] { (new Vector3(0f, 0f, 0f), 2.2f), (new Vector3(2.4f, 0f, 1.2f), 1.7f), (new Vector3(-1.8f, 0f, 2.0f), 1.5f) })
             {
-                var stack = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                stack.name = "Haystack";
-                stack.transform.SetParent(hay, false);
                 var p = hay.position + offset;
-                stack.transform.position = OnGround(p.x, p.z, size * 0.3f);
-                stack.transform.localScale = new Vector3(size, size * 0.8f, size);
-                stack.GetComponent<Renderer>().sharedMaterial = s_Materials["Ch2_Hay"];
+                Haystack(hay, OnGround(p.x, p.z), size);
             }
             spots.Add(hay);
 
@@ -353,30 +358,15 @@ namespace YBR.EditorTools
             corn.SetParent(field);
             var random = new System.Random(31);
             float Range(float a, float b) => a + (float)random.NextDouble() * (b - a);
-            for (float z = r.yMin + 1.0f; z < r.yMax - 0.6f; z += 1.0f)
-                for (float x = r.xMin + 1.0f; x < r.xMax - 0.6f; x += 0.9f)
+            // Dense rows, close enough that the ground hardly shows (ART-137: corn taller than Dorothy, a wall of it).
+            for (float z = r.yMin + 0.8f; z < r.yMax - 0.5f; z += 0.7f)
+                for (float x = r.xMin + 0.8f; x < r.xMax - 0.5f; x += 0.6f)
                 {
                     var p = new Vector2(x + Range(-0.15f, 0.15f), z + Range(-0.15f, 0.15f));
                     // A clear patch round the pole, so he and the player can stand there.
                     if (Vector2.Distance(p, new Vector2(k_PolePosition.x, k_PolePosition.z)) < 1.4f)
                         continue;
-                    float height = Range(1.6f, 2.0f);
-                    var stalk = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                    stalk.name = "Stalk";
-                    Object.DestroyImmediate(stalk.GetComponent<Collider>());
-                    stalk.transform.SetParent(corn, false);
-                    stalk.transform.position = OnGround(p.x, p.y, height / 2f);
-                    stalk.transform.localScale = new Vector3(0.07f, height / 2f, 0.07f);
-                    stalk.GetComponent<Renderer>().sharedMaterial = s_Materials["Ch2_CornStalk"];
-                    // Leaves and ears beside the stalk (not under it: its thin scale would squash them).
-                    float yaw = Range(0f, 360f);
-                    var leaf = Box("Leaf", corn, stalk.transform.position + new Vector3(0f, -height * 0.15f, 0f), new Vector3(0.9f, 0.03f, 0.14f), "Ch2_CornLeaf", collider: false);
-                    leaf.transform.rotation = Quaternion.Euler(0f, yaw, 22f);
-                    var leaf2 = Box("Leaf", corn, stalk.transform.position + new Vector3(0f, height * 0.05f, 0f), new Vector3(0.7f, 0.03f, 0.12f), "Ch2_CornLeaf", collider: false);
-                    leaf2.transform.rotation = Quaternion.Euler(0f, yaw + 110f, 28f);
-                    var ear = Box("Ear", corn, stalk.transform.position + new Vector3(0f, height * 0.18f, 0f), new Vector3(0.11f, 0.3f, 0.11f), "Ch2_CornEar", collider: false);
-                    ear.transform.rotation = Quaternion.Euler(0f, yaw, 12f);
-                    ear.transform.position += ear.transform.right * 0.09f;
+                    CornStalk(corn, OnGround(p.x, p.y), Range(0f, 360f), Range(0.85f, 1.05f));
                 }
 
             // Three crows pecking at the corn near the pole, bobbing a little; they fly off when Toto barks.
@@ -556,12 +546,235 @@ namespace YBR.EditorTools
             // A shut gate between the two fence ends.
             var gate = Box("Gate", farm, OnGround(roadEnd.x, roadEnd.y + 1.5f, 0.5f), new Vector3(2.4f, 0.9f, 0.08f), "Ch2_FenceBlue");
             gate.transform.rotation = Quaternion.identity;
-            var stack = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            stack.name = "Haystack";
-            stack.transform.SetParent(farm, false);
-            stack.transform.position = OnGround(roadEnd.x + 3f, roadEnd.y + 4f, 0.6f);
-            stack.transform.localScale = new Vector3(2f, 1.6f, 2f);
-            stack.GetComponent<Renderer>().sharedMaterial = s_Materials["Ch2_Hay"];
+            Haystack(farm, OnGround(roadEnd.x + 3f, roadEnd.y + 4f), 2f);
+        }
+
+        // ---------------------------------------------------------------- Props the Tripo models replace
+
+        const string k_Ch2Art = "Assets/_Project/Art/Environment/Ch2";
+
+        /// <summary>
+        /// A prop under a root named `name` (SM_CornStalk, SM_StoneWell, SM_Haystack), origin on the centre of
+        /// its base: the Tripo model at k_Ch2Art/name.fbx (textured by T_&lt;name minus SM_&gt;_BaseColor.png) when it
+        /// is there, otherwise the plain placeholder `build` makes under the root. Sizes are in
+        /// docs/chapters/ch2_scarecrow.md. Colliders are the caller's.
+        /// </summary>
+        static Transform Ch2Prop(string name, Transform parent, Vector3 ground, float yaw, System.Action<Transform> build, float scale = 1f)
+        {
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>($"{k_Ch2Art}/{name}.fbx");
+            Transform root;
+            if (model != null)
+            {
+                root = ((GameObject)PrefabUtility.InstantiatePrefab(model, parent)).transform;
+                var texture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{k_Ch2Art}/T_{name.Substring(3)}_BaseColor.png");
+                if (texture != null)
+                {
+                    var material = Mat("Ch2_" + name.Substring(3), Color.white);
+                    material.SetTexture("_BaseMap", texture);
+                    material.SetFloat("_Smoothness", 0.2f);
+                    EditorUtility.SetDirty(material);
+                    foreach (var r in root.GetComponentsInChildren<Renderer>())
+                        r.sharedMaterial = material;
+                }
+                root.SetPositionAndRotation(ground, Quaternion.Euler(0f, yaw, 0f) * model.transform.rotation);
+                root.localScale = model.transform.localScale * scale;
+            }
+            else
+            {
+                root = new GameObject(name).transform;
+                root.SetParent(parent);
+                root.SetPositionAndRotation(ground, Quaternion.Euler(0f, yaw, 0f));
+                build(root);
+                root.localScale = Vector3.one * scale;
+            }
+            root.name = name;
+            return root;
+        }
+
+        /// <summary>One corn plant, about 1.9 m (SM_CornStalk): stalk, two leaves, an ear. Walked through: no collider.</summary>
+        static Transform CornStalk(Transform parent, Vector3 ground, float yaw, float scale) =>
+            Ch2Prop("SM_CornStalk", parent, ground, yaw, root =>
+            {
+                const float height = 1.9f;
+                var stalk = Box("Stalk", root, root.position + Vector3.up * height / 2f, new Vector3(0.07f, height, 0.07f), "Ch2_CornStalk", collider: false);
+                stalk.transform.rotation = root.rotation;
+                var leaf = Box("Leaf", root, root.position + Vector3.up * height * 0.38f, new Vector3(0.9f, 0.03f, 0.14f), "Ch2_CornLeaf", collider: false);
+                leaf.transform.rotation = root.rotation * Quaternion.Euler(0f, 0f, 22f);
+                var leaf2 = Box("Leaf", root, root.position + Vector3.up * height * 0.6f, new Vector3(0.7f, 0.03f, 0.12f), "Ch2_CornLeaf", collider: false);
+                leaf2.transform.rotation = root.rotation * Quaternion.Euler(0f, 110f, 28f);
+                var ear = Box("Ear", root, root.position + Vector3.up * height * 0.68f + root.right * 0.09f, new Vector3(0.11f, 0.3f, 0.11f), "Ch2_CornEar", collider: false);
+                ear.transform.rotation = root.rotation * Quaternion.Euler(0f, 0f, 12f);
+            }, scale);
+
+        /// <summary>A haystack "piled up like a little hill" (SM_Haystack): a dome `size` across. Solid: a sphere collider on its root.</summary>
+        static Transform Haystack(Transform parent, Vector3 ground, float size)
+        {
+            var stack = Ch2Prop("SM_Haystack", parent, ground, 0f, root =>
+            {
+                var dome = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                dome.name = "Dome";
+                Object.DestroyImmediate(dome.GetComponent<Collider>());
+                dome.transform.SetParent(root, false);
+                dome.transform.localPosition = new Vector3(0f, 0.3f, 0f);
+                dome.transform.localScale = new Vector3(1f, 0.8f, 1f);
+                dome.GetComponent<Renderer>().sharedMaterial = s_Materials["Ch2_Hay"];
+            }, size);
+            var solid = stack.gameObject.AddComponent<SphereCollider>();
+            solid.center = new Vector3(0f, 0.3f, 0f);
+            solid.radius = 0.45f;
+            return stack;
+        }
+
+        // ---------------------------------------------------------------- Fields (round two, ART-137)
+
+        /// <summary>Wheat fields between the farms (rects, x/z), kept clear of trees and grass.</summary>
+        static readonly Rect[] k_Ch2Wheat =
+        {
+            new(-30f, -44f, 20f, 13f), new(18f, -42f, 16f, 20f), new(-34f, -4f, 17f, 16f), new(18f, -12f, 14f, 18f),
+        };
+
+        /// <summary>
+        /// The farmland of ART-137 round the road: wheat fields (GrassField, OzWheat, not solid), rows of
+        /// sunflowers behind the roadside fences and round the houses (not solid), flower beds by the
+        /// houses and the well (not solid), boulders along the road (solid), the blue fence round the wheat
+        /// (Chapter 1's bays, solid), and a far ring of woods so the horizon is trees, not the empty edge of
+        /// the land (trunks solid).
+        /// </summary>
+        static void BuildCh2Fields(Transform parent)
+        {
+            var root = new GameObject("Fields").transform;
+            root.SetParent(parent);
+            var random = new System.Random(43);
+            float R() => (float)random.NextDouble();
+            float Range(float min, float max) => min + (max - min) * R();
+            string Pick(string[] names) => names[random.Next(names.Length)];
+
+            var wheat = OzWheatMaterial();
+            if (wheat != null)
+            {
+                var field = new GameObject("Wheat").AddComponent<GrassField>();
+                field.transform.SetParent(root);
+                field.Shape(new Vector2(0f, -15f), 60f, 70f, 11f, 11f, k_Ch2Wheat, 0f, 0f, 29);
+                field.ScaleTufts(2f);
+                GrassField.Lane Lane(Vector2[] points, float halfWidth) => new() { Points = points, HalfWidth = halfWidth };
+                field.Configure(wheat, new[] { Lane(s_Ch2Road, 2.2f), Lane(OzLand.Brook, 2f) }, System.Array.Empty<Vector3>(), System.Array.Empty<Rect>(), System.Array.Empty<Vector3>());
+            }
+
+            // Sunflowers: a row behind each roadside fence (on the far side from the road) and round each wheat field's road edge.
+            var sunflowers = new GameObject("Sunflowers").transform;
+            sunflowers.SetParent(root);
+            void Row(Vector2 from, Vector2 to, float back)
+            {
+                var along = (to - from).normalized;
+                var side = new Vector2(along.y, -along.x);
+                // Back from the road: the side whose points are further from the road's middle.
+                var mid = (from + to) / 2f;
+                if (OzLand.DistanceToPolyline(mid + side, s_Ch2Road, out _) < OzLand.DistanceToPolyline(mid - side, s_Ch2Road, out _))
+                    side = -side;
+                float length = Vector2.Distance(from, to);
+                for (float d = 0.4f; d < length; d += Range(0.9f, 1.3f))
+                {
+                    var p = from + along * d + side * (back + Range(-0.15f, 0.15f));
+                    var look = -new Vector3(side.x, 0f, side.y);      // the heads turn to the road
+                    PlaceSunflower(sunflowers, OnGround(p.x, p.y), look + new Vector3(Range(-0.3f, 0.3f), 0f, Range(-0.3f, 0.3f)), Range(0.85f, 1.1f));
+                }
+            }
+            foreach (var (from, to) in new[] {
+                (new Vector2(4.5f, -40f), new Vector2(4.5f, -30f)), (new Vector2(-7f, -42f), new Vector2(-6.5f, -33f)),
+                (new Vector2(-6f, -30f), new Vector2(-4.5f, -20f)), (new Vector2(4.5f, -24f), new Vector2(4.8f, -16f)) })
+                Row(from, to, 0.7f);
+            foreach (var house in new[] { k_Ch2House1, k_Ch2House2 })
+                for (int i = 0; i < 9; i++)
+                {
+                    float a = (i / 9f) * Mathf.PI * 1.4f + 2.2f;
+                    var p = new Vector2(house.x + Mathf.Cos(a) * 3.6f, house.z + Mathf.Sin(a) * 3.6f);
+                    PlaceSunflower(sunflowers, OnGround(p.x, p.y), new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)), Range(0.85f, 1.05f));
+                }
+
+            // The wheat fields' blue fences, along the side nearest the road (Chapter 1's bays, solid).
+            var fences = new GameObject("FieldFences").transform;
+            fences.SetParent(root);
+            foreach (var w in k_Ch2Wheat)
+            {
+                bool east = Mathf.Abs(w.xMin) < Mathf.Abs(w.xMax);
+                float x = east ? w.xMin : w.xMax;
+                for (float z = w.yMin; z + 2f <= w.yMax; z += 2f)
+                    FenceBay(fences, OnGround(x, z), Vector3.forward);
+            }
+
+            // Flower beds: tight clumps by the houses' doors and round the well.
+            var beds = new GameObject("FlowerBeds").transform;
+            beds.SetParent(root);
+            GameObject Place(string model, Transform under, Vector3 p, float scale)
+            {
+                var asset = NatureArt.Model(model);
+                if (asset == null)
+                    return null;
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(asset, under);
+                go.transform.SetPositionAndRotation(OnGround(p.x, p.z), Quaternion.Euler(0f, Range(0f, 360f), 0f));
+                go.transform.localScale = Vector3.one * scale;
+                NatureArt.PaintForOz(go);
+                return go;
+            }
+            foreach (var bed in new[] {
+                new Vector3(k_Ch2House1.x - 3f, 0f, k_Ch2House1.z - 2.5f), new Vector3(k_Ch2House1.x + 2.5f, 0f, k_Ch2House1.z - 3f),
+                new Vector3(k_Ch2House2.x + 3f, 0f, k_Ch2House2.z - 2.5f), new Vector3(k_WellSpot.x + 1.4f, 0f, k_WellSpot.z + 1.5f),
+                new Vector3(k_WellSpot.x + 1.8f, 0f, k_WellSpot.z - 1.2f), new Vector3(-3.2f, 0f, -12f), new Vector3(3.4f, 0f, 6f) })
+                for (int i = 0; i < 9; i++)
+                    Place(Pick(NatureArt.Flowers), beds, bed + new Vector3(Range(-0.9f, 0.9f), 0f, Range(-0.7f, 0.7f)), Range(0.22f, 0.32f));
+
+            // Boulders by the road, as in ART-137's foreground (solid).
+            var boulders = new GameObject("Boulders").transform;
+            boulders.SetParent(root);
+            for (int i = 0; i < 14; i++)
+            {
+                float z = Range(-42f, 40f);
+                float x = (R() < 0.5f ? -1f : 1f) * Range(3.4f, 6f);
+                var p = new Vector3(x, 0f, z);
+                if (Ch2Bare(p) || k_Ch2Wheat.Any(w => w.Contains(new Vector2(p.x, p.z))))
+                    continue;
+                var rock = Place(Pick(NatureArt.Rocks), boulders, p, Range(0.5f, 0.8f));
+                if (rock != null)
+                    AddBoundsCapsule(rock, 0.9f);
+            }
+
+            // The far woods: a ring out past the farms, so every horizon is trees (trunks solid).
+            var woods = new GameObject("FarWoods").transform;
+            woods.SetParent(root);
+            for (float a = 0f; a < Mathf.PI * 2f; a += 0.055f)
+            {
+                foreach (float radius in new[] { 52f, 58f, 64f })
+                {
+                    var p = new Vector3(Mathf.Cos(a + Range(-0.02f, 0.02f)) * radius, 0f, Mathf.Sin(a + Range(-0.02f, 0.02f)) * radius);
+                    if (p.x < OzLand.GroundWest + 2f || p.x > OzLand.GroundEast - 2f || p.z > OzLand.GroundNorth - 2f || p.z < OzLand.GroundSouth + 2f)
+                        continue;
+                    if (OzLand.DistanceToPolyline(new Vector2(p.x, p.z), OzLand.Brook, out _) < 3f || R() < 0.15f)
+                        continue;
+                    var asset = NatureArt.TreeModel(R() < 0.3f ? Pick(NatureArt.Pines) : Pick(NatureArt.LeafyTrees.Where(n => n.StartsWith("Tree")).ToArray()));
+                    if (asset == null)
+                        continue;
+                    var tree = (GameObject)PrefabUtility.InstantiatePrefab(asset, woods);
+                    tree.transform.SetPositionAndRotation(OnGround(p.x, p.z), Quaternion.Euler(0f, Range(0f, 360f), 0f) * asset.transform.rotation);
+                    tree.transform.localScale = asset.transform.localScale * Range(1.2f, 1.6f);
+                    var trunk = new GameObject("Trunk").AddComponent<CapsuleCollider>();
+                    trunk.transform.SetParent(woods);
+                    trunk.transform.position = OnGround(p.x, p.z);
+                    trunk.radius = 0.45f;
+                    trunk.height = 4f;
+                    trunk.center = new Vector3(0f, 2f, 0f);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Chapter 2 is the afternoon before the evening (the user's reference, ART-137): Chapter 1's light
+        /// (OzLight, B16: hard sun, almost no haze) with the sun a little lower and warmer.
+        /// </summary>
+        static void Ch2Afternoon(Light sun)
+        {
+            sun.color = new Color(1f, 0.92f, 0.78f);
+            sun.transform.rotation = Quaternion.Euler(38f, 48f, 0f);
+            RenderSettings.ambientEquatorColor = new Color(0.78f, 0.74f, 0.62f);
         }
 
         static bool Ch2Bare(Vector3 p)
@@ -579,7 +792,8 @@ namespace YBR.EditorTools
                 || Vector2.Distance(flat, new Vector2(k_HaySpot.x, k_HaySpot.z)) < 4f
                 || Vector2.Distance(flat, new Vector2(k_MunchkinSpot.x, k_MunchkinSpot.z)) < 2f
                 || Vector2.Distance(flat, new Vector2(k_Ch2Start.x, k_Ch2Start.z)) < 3f
-                || Vector2.Distance(flat, k_Ch2WrongBends[^1]) < 8f;
+                || Vector2.Distance(flat, k_Ch2WrongBends[^1]) < 8f
+                || k_Ch2Wheat.Any(w => w.Contains(flat));
         }
 
         /// <summary>
