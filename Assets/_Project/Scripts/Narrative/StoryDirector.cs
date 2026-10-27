@@ -46,7 +46,27 @@ namespace YBR.Narrative
         protected static LocalizedString UI(string key) => Loc.Get(Loc.UI, key);
         protected static LocalizedString Dorothy => UI("spk_dorothy");
 
-        protected virtual void Awake() => GameInput.EnsureEnabled();
+        protected virtual void Awake()
+        {
+            GameInput.EnsureEnabled();
+            LetPlayerThroughCompanions();
+        }
+
+        /// <summary>
+        /// Dorothy walks through her companions (the user, 2026-10-28, after Toto and the Scarecrow blocked
+        /// the cottage door in Chapter 3: "never let them block a place we have to pass"). Every
+        /// CompanionFollower's collider ignores her CharacterController; they still block each other
+        /// and still steer round her on the NavMesh, and solid things stay solid.
+        /// </summary>
+        void LetPlayerThroughCompanions()
+        {
+            if (m_Player == null || !m_Player.TryGetComponent<Collider>(out var dorothy))
+                return;
+            foreach (var companion in FindObjectsByType<CompanionFollower>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                foreach (var collider in companion.GetComponentsInChildren<Collider>(true))
+                    if (!collider.isTrigger)
+                        Physics.IgnoreCollision(dorothy, collider, true);
+        }
 
         /// <summary>The player has control and the game isn't paused: gate every "wait for a key" on this.</summary>
         protected bool PlayerCanAct => m_Player.InputEnabled && !GamePause.IsPaused;
