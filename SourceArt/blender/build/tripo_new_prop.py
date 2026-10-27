@@ -23,6 +23,9 @@ PROPS = {
     "Haystack": ("haystack", "haystack_tripo_h31_v1", 0.8, "Environment/Ch2"),        # ART-148 (scaled 1.5-2.2x in scene)
     "OilCan": ("oil_can", "oil_can_tripo_h31_v1", 0.15, "Props"),                     # ART-135
     "TinAxe": ("tin_axe", "tin_axe_tripo_h31_v1", 0.9, "Props"),                      # ART-134 axe, haft upright
+    # ART-135: the woodcutter's cottage shell for Chapter 3; sized by width (negative = width) to the builder's
+    # 5.2 m box, door towards Unity +z (Blender -Y, the side Tripo's reference faced).
+    "WoodcutterCottage": ("tin_cottage", "tin_cottage_tripo_h31_v1", -5.6, "Environment/Ch3"),
 }
 
 
@@ -49,7 +52,7 @@ def build(root, only=None):
         cs = [body.matrix_world @ v.co for v in body.data.vertices]
         lo = Vector((min(c.x for c in cs), min(c.y for c in cs), min(c.z for c in cs)))
         hi = Vector((max(c.x for c in cs), max(c.y for c in cs), max(c.z for c in cs)))
-        scale = height / (hi.z - lo.z)
+        scale = height / (hi.z - lo.z) if height > 0 else -height / max(hi.x - lo.x, hi.y - lo.y)
         base = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))
         for v in body.data.vertices:
             v.co = (v.co - base) * scale
