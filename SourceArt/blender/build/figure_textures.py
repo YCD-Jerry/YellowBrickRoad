@@ -20,7 +20,7 @@ import numpy as np
 
 CREAM = np.array([0.97, 0.945, 0.9], np.float32)   # gown white at the cloth's usual brightness
 SILVER = np.array([0.95, 0.96, 1.0], np.float32)
-GOLD = np.array([0.88, 0.66, 0.26], np.float32)
+GOLD = np.array([0.96, 0.76, 0.34], np.float32)   # bright: full metal mirrors the dark ground and reads olive
 
 
 def box_blur(x, r):
@@ -49,7 +49,7 @@ def grade(rgb):
     out = out * (1 - gold[..., None]) + GOLD * np.clip(mx / 0.72, 0, 1.15)[..., None] * gold[..., None]
 
     metal = np.zeros(rgb.shape[:2] + (4,), np.float32)
-    metal[..., 0] = np.maximum(gold, 0.7 * stars)
+    metal[..., 0] = np.maximum(0.75 * gold, 0.7 * stars)
     metal[..., 3] = 0.25 + 0.4 * gold + 0.5 * stars
     return np.clip(out, 0, 1), np.clip(metal, 0, 1)
 
