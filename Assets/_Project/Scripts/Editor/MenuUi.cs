@@ -198,7 +198,7 @@ namespace YBR.EditorTools
         static readonly (string Source, string Target)[] k_MapArt =
         {
             ("SourceArt/concept/ART-080_ui_journey_paper_v1.png", "UI_MapPaper.png"),
-            ("SourceArt/concept/ART-081_node_first_day_v1.png", "UI_MapStop_1.png"),
+            ("SourceArt/concept/ART-081_node_first_day_v2.png", "UI_MapStop_1.png"),
             ("SourceArt/concept/ART-082_node_scarecrow_v1.png", "UI_MapStop_2.png"),
             ("SourceArt/concept/ART-083_node_tin_woodman_v1.png", "UI_MapStop_3.png"),
             ("SourceArt/concept/ART-084_node_cowardly_lion_v1.png", "UI_MapStop_4.png"),

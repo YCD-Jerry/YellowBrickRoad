@@ -615,7 +615,7 @@ A full-frame background for a storybook journey map page in a video game: warm a
 - 备注：中间要留白给 9 个小站和右侧的章节名。纸是浅色的（现在的旁白纸太深，深色墨水字看不清）。
 
 ### [ART-081] 小站 · 第一章 奥兹国的第一天
-- 状态：已完成（2026-10-27 v2返工已出，待审核）
+- 状态：v2 通过并已接入（2026-10-27 晚：朴素银色平底鞋，无蝴蝶结无高跟；地图第一站换上 v2）
 - ChatGPT 备注（2026-10-27）：推荐 `concept/ART-081_node_first_day_v2.png`，1254×1254，内置 image_gen 参考v1局部编辑。已去掉鞋面蝴蝶结、亮片和高跟，改朴素柔银平底鞋；构图和场景保持，花草细节有少量生成变化。原v1保留。
 - 画风：选定画风
 - 输出文件：concept/ART-081_node_first_day_v1.png
