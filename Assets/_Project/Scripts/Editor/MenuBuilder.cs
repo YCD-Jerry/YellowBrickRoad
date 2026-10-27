@@ -22,7 +22,7 @@ namespace YBR.EditorTools
         public const string SceneName = "MainMenu";
 
         /// <summary>Chapter scenes in map order; empty until a chapter is built.</summary>
-        static readonly string[] k_ChapterScenes = { "Ch0_Prologue", "Ch1_FirstDay", "Ch2_Scarecrow", "Ch3_TinWoodman", "", "", "", "", "" };
+        static readonly string[] k_ChapterScenes = { "Ch0_Prologue", "Ch1_FirstDay", "Ch2_Scarecrow", "Ch3_TinWoodman", "Ch4_CowardlyLion", "", "", "", "" };
 
         /// <summary>The road on the map (canvas px inside the map area, origin bottom-left): it winds
         /// right along the top and back along the bottom, like a path drawn across a page.</summary>

@@ -1,0 +1,676 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Ch4_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: 9a4b849d0b2f72849abae3fa09e27e0c, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 858775552
+    m_Localized: "Chapter Four \xB7 The Cowardly Lion"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078720
+    m_Localized: Lion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078721
+    m_Localized: Tin Woodman
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078722
+    m_Localized: Scarecrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078723
+    m_Localized: A roar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078724
+    m_Localized: A growl
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078725
+    m_Localized: All this time Dorothy and her companions had been walking through
+      the thick woods. The road was still paved with yellow brick, but these were
+      much covered by dried branches and dead leaves from the trees, and the walking
+      was not at all good.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078726
+    m_Localized: There were few birds in this part of the forest, for birds love
+      the open country where there is plenty of sunshine. But now and then there
+      came a deep growl from some wild animal hidden among the trees. These sounds
+      made the little girl's heart beat fast, for she did not know what made them;
+      but Toto knew, and he walked close to Dorothy's side, and did not even bark
+      in return.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078727
+    m_Localized: How long will it be before we are out of the forest?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078728
+    m_Localized: I cannot tell, for I have never been to the Emerald City. But my
+      father went there once, when I was a boy, and he said it was a long journey
+      through a dangerous country.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078729
+    m_Localized: But I am not afraid so long as I have my oil-can, and nothing can
+      hurt the Scarecrow, while you bear upon your forehead the mark of the Good
+      Witch's kiss, and that will protect you from harm.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078730
+    m_Localized: More and more dead branches. Mind your feet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078731
+    m_Localized: ROAR!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078732
+    m_Localized: Just as he spoke there came from the forest a terrible roar, and
+      the next moment a great Lion bounded into the road. With one blow of his paw
+      he sent the Scarecrow spinning over and over to the edge of the road, and then
+      he struck at the Tin Woodman with his sharp claws. But, to the Lion's surprise,
+      he could make no impression on the tin, although the Woodman fell over in the
+      road and lay still.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078733
+    m_Localized: Little Toto, now that he had an enemy to face, ran barking toward
+      the Lion, and the great beast had opened his mouth to bite the dog.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078734
+    m_Localized: 'Dorothy, fearing Toto would be killed, and heedless of danger,
+      rushed forward and slapped the Lion upon his nose as hard as she could, while
+      she cried out:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078735
+    m_Localized: Don't you dare to bite Toto! You ought to be ashamed of yourself,
+      a big beast like you, to bite a poor little dog!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078736
+    m_Localized: I didn't bite him.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078737
+    m_Localized: No, but you tried to. You are nothing but a big coward.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078738
+    m_Localized: I know it. I've always known it. But how can I help it?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078739
+    m_Localized: I don't know, I'm sure. To think of your striking a stuffed man,
+      like the poor Scarecrow!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078740
+    m_Localized: Is he stuffed?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078741
+    m_Localized: She picked up the Scarecrow and set him upon his feet, while she
+      patted him into shape again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078742
+    m_Localized: Of course he's stuffed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078743
+    m_Localized: That's why he went over so easily. It astonished me to see him whirl
+      around so. Is the other one stuffed also?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078744
+    m_Localized: No, he's made of tin.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078745
+    m_Localized: That's why he nearly blunted my claws. When they scratched against
+      the tin it made a cold shiver run down my back. What is that little animal
+      you are so tender of?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078746
+    m_Localized: He is my dog, Toto.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078747
+    m_Localized: Is he made of tin, or stuffed?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078748
+    m_Localized: "Neither. He's a\u2014a\u2014a meat dog."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078749
+    m_Localized: Oh! He's a curious animal and seems remarkably small, now that I
+      look at him. No one would think of biting such a little thing, except a coward
+      like me.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078750
+    m_Localized: What makes you a coward?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078751
+    m_Localized: It's a mystery. I suppose I was born that way. All the other animals
+      in the forest naturally expect me to be brave, for the Lion is everywhere thought
+      to be the King of Beasts. I learned that if I roared very loudly every living
+      thing was frightened and got out of my way.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078752
+    m_Localized: "If the elephants and the tigers and the bears had ever tried to
+      fight me, I should have run myself\u2014I'm such a coward; but just as soon
+      as they hear me roar they all try to get away from me, and of course I let
+      them go."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078753
+    m_Localized: But that isn't right. The King of Beasts shouldn't be a coward.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078754
+    m_Localized: I know it. It is my great sorrow, and makes my life very unhappy.
+      But whenever there is danger, my heart begins to beat fast.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078755
+    m_Localized: Perhaps you have heart disease.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078756
+    m_Localized: It may be.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078757
+    m_Localized: If you have, you ought to be glad, for it proves you have a heart.
+      For my part, I have no heart; so I cannot have heart disease.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078758
+    m_Localized: Perhaps, if I had no heart I should not be a coward.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078759
+    m_Localized: Have you brains?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078760
+    m_Localized: I suppose so. I've never looked to see.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078761
+    m_Localized: I am going to the Great Oz to ask him to give me some, for my head
+      is stuffed with straw.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078762
+    m_Localized: And I am going to ask him to give me a heart.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078763
+    m_Localized: And I am going to ask him to send Toto and me back to Kansas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078764
+    m_Localized: Do you think Oz could give me courage?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078765
+    m_Localized: Just as easily as he could give me brains.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078766
+    m_Localized: Or give me a heart.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078767
+    m_Localized: Or send me back to Kansas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078768
+    m_Localized: Then, if you don't mind, I'll go with you, for my life is simply
+      unbearable without a bit of courage.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078769
+    m_Localized: You will be very welcome, for you will help to keep away the other
+      wild beasts. It seems to me they must be more cowardly than you are if they
+      allow you to scare them so easily.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078770
+    m_Localized: They really are, but that doesn't make me any braver, and as long
+      as I know myself to be a coward I shall be unhappy.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078771
+    m_Localized: So once more the little company set off upon the journey, the Lion
+      walking with stately strides at Dorothy's side. Toto did not approve of this
+      new comrade at first, for he could not forget how nearly he had been crushed
+      between the Lion's great jaws.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078772
+    m_Localized: But after a time he became more at ease, and presently Toto and
+      the Cowardly Lion had grown to be good friends.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078773
+    m_Localized: It's all right, Toto. He won't bite you again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078774
+    m_Localized: I promise. I wouldn't dare even think of it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078775
+    m_Localized: They came to a great ditch that crossed the road and divided the
+      forest as far as they could see on either side. It was a very wide ditch, and
+      when they crept up to the edge and looked into it they could see it was also
+      very deep, and there were many big, jagged rocks at the bottom.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078776
+    m_Localized: The sides were so steep that none of them could climb down, and
+      for a moment it seemed that their journey must end.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078777
+    m_Localized: What shall we do?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078778
+    m_Localized: I haven't the faintest idea.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078779
+    m_Localized: We cannot fly, that is certain. Neither can we climb down into this
+      great ditch. Therefore, if we cannot jump over it, we must stop where we are.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078780
+    m_Localized: I think I could jump over it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078781
+    m_Localized: Then we are all right, for you can carry us all over on your back,
+      one at a time.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078782
+    m_Localized: Well, I'll try it. Who will go first?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078783
+    m_Localized: I will, for, if you found that you could not jump over the gulf,
+      Dorothy would be killed, or the Tin Woodman badly dented on the rocks below.
+      But if I am on your back it will not matter so much, for the fall would not
+      hurt me at all.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078784
+    m_Localized: I am terribly afraid of falling, myself, but I suppose there is
+      nothing to do but try it. So get on my back and we will make the attempt.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078785
+    m_Localized: Why don't you run and jump?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078786
+    m_Localized: Because that isn't the way we Lions do these things.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078787
+    m_Localized: Then giving a great spring, he shot through the air and landed safely
+      on the other side. They were all greatly pleased to see how easily he did it,
+      and after the Scarecrow had got down from his back the Lion sprang across the
+      ditch again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078788
+    m_Localized: Your turn, little girl. Hold Toto tight, and hold on to my mane.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078789
+    m_Localized: So she took Toto in her arms and climbed on the Lion's back, holding
+      tightly to his mane with one hand. The next moment it seemed as if she were
+      flying through the air; and then, before she had time to think about it, she
+      was safe on the other side.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078790
+    m_Localized: The Tin Woodman is still over there!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078791
+    m_Localized: The Lion went back a third time and got the Tin Woodman, and then
+      they all sat down for a few moments to give the beast a chance to rest, for
+      his great leaps had made his breath short, and he panted like a big dog that
+      has been running too long.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078792
+    m_Localized: Huff... huff... I was frightened the whole way across. But I jumped
+      all the same.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078793
+    m_Localized: You jumped three times.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078794
+    m_Localized: They found the forest very thick on this side, and it looked dark
+      and gloomy. After the Lion had rested they started along the road of yellow
+      brick, silently wondering, each in his own mind, if ever they would come to
+      the end of the woods and reach the bright sunshine again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078795
+    m_Localized: Grrrrr...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078796
+    m_Localized: (whispering) It is in this part of the country that the Kalidahs
+      live.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078797
+    m_Localized: What are the Kalidahs?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078798
+    m_Localized: They are monstrous beasts with bodies like bears and heads like
+      tigers, and with claws so long and sharp that they could tear me in two as
+      easily as I could kill Toto. I'm terribly afraid of the Kalidahs.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078799
+    m_Localized: I'm not surprised that you are. They must be dreadful beasts.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078800
+    m_Localized: The Lion was about to reply when suddenly they came to another gulf
+      across the road. But this one was so broad and deep that the Lion knew at once
+      he could not leap across it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078801
+    m_Localized: This one I cannot leap.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078802
+    m_Localized: Here is a great tree, standing close to the ditch. If the Tin Woodman
+      can chop it down, so that it will fall to the other side, we can walk across
+      it easily.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078803
+    m_Localized: That is a first-rate idea. One would almost suspect you had brains
+      in your head, instead of straw.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078804
+    m_Localized: Let me.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078805
+    m_Localized: The Woodman set to work at once, and so sharp was his axe that the
+      tree was soon chopped nearly through. Then the Lion put his strong front legs
+      against the tree and pushed with all his might, and slowly the big tree tipped
+      and fell with a crash across the ditch, with its top branches on the other
+      side.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078806
+    m_Localized: There's our bridge! Come on.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078807
+    m_Localized: They had just started to cross this queer bridge when a sharp growl
+      made them all look up, and to their horror they saw running toward them two
+      great beasts with bodies like bears and heads like tigers.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078808
+    m_Localized: They are the Kalidahs!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078809
+    m_Localized: Quick! Let us cross over.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078810
+    m_Localized: The Lion, although he was certainly afraid, turned to face the Kalidahs,
+      and then he gave so loud and terrible a roar that Dorothy screamed and the
+      Scarecrow fell over backward, while even the fierce beasts stopped short and
+      looked at him in surprise.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078811
+    m_Localized: But, seeing they were bigger than the Lion, and remembering that
+      there were two of them and only one of him, the Kalidahs again rushed forward.
+      The Lion crossed over the tree and turned to see what they would do next. Without
+      stopping an instant the fierce beasts also began to cross the tree.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078812
+    m_Localized: We are lost. But stand close behind me, Dorothy, and I will keep
+      them off as long as I can.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078813
+    m_Localized: Wait a minute! Tin Woodman, quick, chop away the end of the tree
+      that rests on our side!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078814
+    m_Localized: The Tin Woodman began to use his axe at once, and, just as the two
+      Kalidahs were nearly across, the tree fell with a crash into the gulf, carrying
+      the snarling brutes with it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078815
+    m_Localized: Well, I see we are going to live a little while longer, and I am
+      glad of it, for it must be a very uncomfortable thing not to be alive. Those
+      creatures frightened me so badly that my heart is beating yet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078816
+    m_Localized: Ah, I wish I had a heart to beat.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078817
+    m_Localized: Lion, you didn't look like a coward just now.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078818
+    m_Localized: But my legs were shaking the whole time.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078819
+    m_Localized: Afraid, and did it anyway. I think that is what they call courage.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078820
+    m_Localized: This adventure made the travelers more anxious than ever to get
+      out of the forest, and they walked so fast that Dorothy became tired. To their
+      great joy the trees became thinner the farther they advanced.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078821
+    m_Localized: Suddenly they came upon a broad river, flowing swiftly just before
+      them. On the other side of the water they could see the road of yellow brick
+      running through a beautiful country, with green meadows dotted with bright
+      flowers and all the road bordered with trees hanging full of delicious fruits.
+      And far beyond, on the horizon, a spark of green.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078822
+    m_Localized: How shall we cross the river?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078823
+    m_Localized: That is easily done. The Tin Woodman must build us a raft, so we
+      can float to the other side.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078824
+    m_Localized: Tomorrow. We are all tired today.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078825
+    m_Localized: I... I can keep watch tonight. I'll be afraid, but I'll keep watch.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078826
+    m_Localized: That night they camped under a great tree by the river. The Lion
+      kept watch, Dorothy fell asleep against his warm mane, and Toto curled up in
+      her arms.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078827
+    m_Localized: 'Before she slept she counted them: one who wanted brains, one who
+      wanted a heart, one who wanted courage. Not one of them had noticed that, this
+      very day, each had already used the thing he wanted.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078828
+    m_Localized: End of Chapter Four
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078829
+    m_Localized: Follow the yellow brick road north, deeper into the forest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078830
+    m_Localized: Save Toto! Slap the Lion's nose (press F)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078831
+    m_Localized: Walk north along the yellow brick road with your friends
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078832
+    m_Localized: Go to the edge of the ditch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078833
+    m_Localized: Ask the Lion to carry the Scarecrow across (press F)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078834
+    m_Localized: Pick up Toto and climb on the Lion's back (press F)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078835
+    m_Localized: Ask the Lion to go back for the Tin Woodman (press F)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078836
+    m_Localized: Ask the Tin Woodman to chop down the tree by the ditch (press F)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078837
+    m_Localized: Cross to the other side on the tree
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078838
+    m_Localized: Ask the Tin Woodman to chop the end of the tree on this side (press
+      F)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078839
+    m_Localized: Walk out of the forest to the river
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078840
+    m_Localized: F  Slap his nose
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078841
+    m_Localized: F  Ask the Lion to carry the Scarecrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078842
+    m_Localized: F  Climb on the Lion's back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078843
+    m_Localized: F  Ask the Lion to fetch the Tin Woodman
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078844
+    m_Localized: F  Ask the Tin Woodman to chop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078845
+    m_Localized: F  Ask the Tin Woodman to chop the root
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078846
+    m_Localized: The yellow brick road runs north; the bricks are still there under
+      the dead branches.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078847
+    m_Localized: Run up to the Lion and press F to slap his nose.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078848
+    m_Localized: Walk north along the yellow brick road. Your friends will follow.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078849
+    m_Localized: The road breaks off ahead. Go to the edge of the ditch.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078850
+    m_Localized: Go up to the Lion and press F.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078851
+    m_Localized: 'The big tree by the ditch: go to it and press F to ask the Tin
+      Woodman to chop.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078852
+    m_Localized: Walk across on the trunk, steadily.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078853
+    m_Localized: The root end is on your side of the ditch. Go to it and press F.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078854
+    m_Localized: Keep north along the yellow brick road; the trees thin out, and
+      there is water ahead.
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

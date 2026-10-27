@@ -1,0 +1,541 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.AI;
+using YBR.Gameplay;
+
+namespace YBR.EditorTools
+{
+    /// <summary>
+    /// Chapter 4's own props and ground (docs/chapters/ch4_cowardly_lion.md), kept apart from the earlier
+    /// chapters' files: the forest floor with two real gulfs cut into it and the river at its end, the
+    /// bank walls, the Lion, the Tin Woodman and the Kalidahs as the plainest boxes (the user's rule of
+    /// 2026-10-27: no hand-made figures, boxes until Tripo), the great tree that becomes the bridge, the
+    /// dead branches on the bricks, and a denser, darker forest. Only new code; OzLand, OzProps and the
+    /// shared helpers are called, never changed.
+    /// </summary>
+    public static partial class Ch0GrayboxBuilder
+    {
+        // ---------------------------------------------------------------- The land with its gulfs
+
+        /// <summary>A gulf across the road, running the whole width of the land: full depth over BedHalf, banks out to HalfWidth.</summary>
+        struct Gulf
+        {
+            public float Centre, HalfWidth, BedHalf, Depth;
+        }
+
+        static readonly Gulf k_Gulf1 = new() { Centre = -10f, HalfWidth = 3.5f, BedHalf = 2f, Depth = 7f };
+        static readonly Gulf k_Gulf2 = new() { Centre = 18f, HalfWidth = 5f, BedHalf = 3.5f, Depth = 8f };
+        /// <summary>The river bed's height; the water stands a little above it.</summary>
+        const float k_RiverBed = -2.6f;
+        const float k_RiverWater = -1.7f;
+        const float k_RiverNear = 44f, k_RiverFull = 47f, k_RiverFarBank = 57f, k_RiverFar = 60f;
+
+        static float GulfDip(Gulf gulf, float z)
+        {
+            float distance = Mathf.Abs(z - gulf.Centre);
+            if (distance >= gulf.HalfWidth)
+                return 0f;
+            return gulf.Depth * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(gulf.BedHalf, gulf.HalfWidth, distance)));
+        }
+
+        /// <summary>
+        /// Chapter 4's ground: OzLand's meadow (so the roads, bent at load onto OzLand, still fit where
+        /// there is no gulf) with the two gulfs cut out of it and the land running down into the river at
+        /// the north. Everything in the chapter stands on this, not on OzLand.
+        /// </summary>
+        static float Ch4Ground(float x, float z)
+        {
+            float g = OzLand.GroundHeight(x, z) - GulfDip(k_Gulf1, z) - GulfDip(k_Gulf2, z);
+            if (z <= k_RiverNear)
+                return g;
+            if (z < k_RiverFull)
+                return Mathf.Lerp(g, k_RiverBed, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(k_RiverNear, k_RiverFull, z)));
+            if (z <= k_RiverFarBank)
+                return k_RiverBed;
+            if (z < k_RiverFar)
+                return Mathf.Lerp(k_RiverBed, 0f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(k_RiverFarBank, k_RiverFar, z)));
+            return 0f;
+        }
+
+        static Vector3 OnGround4(float x, float z, float lift = 0f) => new(x, Ch4Ground(x, z) + lift, z);
+
+        /// <summary>
+        /// The ground mesh (Ch4Ground on a 1 m grid over OzLand's whole rectangle), solid, on the camera's
+        /// layer so the view never sinks below it; the Dog NavMesh is baked from its collider, and the
+        /// gulfs' steep banks keep the companions out of them.
+        /// </summary>
+        static void BuildCh4Ground(Transform parent, string material)
+        {
+            const int across = OzLand.GroundEast - OzLand.GroundWest, deep = OzLand.GroundNorth - OzLand.GroundSouth;
+            var vertices = new Vector3[(across + 1) * (deep + 1)];
+            var uvs = new Vector2[vertices.Length];
+            for (int j = 0; j <= deep; j++)
+                for (int i = 0; i <= across; i++)
+                {
+                    float x = OzLand.GroundWest + i, z = OzLand.GroundSouth + j;
+                    vertices[j * (across + 1) + i] = OnGround4(x, z);
+                    uvs[j * (across + 1) + i] = new Vector2((float)i / across, (float)j / deep);
+                }
+            var triangles = new int[across * deep * 6];
+            int t = 0;
+            for (int j = 0; j < deep; j++)
+                for (int i = 0; i < across; i++)
+                {
+                    int a = j * (across + 1) + i, c = a + across + 1;
+                    triangles[t++] = a; triangles[t++] = c; triangles[t++] = a + 1;
+                    triangles[t++] = a + 1; triangles[t++] = c; triangles[t++] = c + 1;
+                }
+            var mesh = new Mesh { name = "Ch4_Ground", vertices = vertices, uv = uvs, triangles = triangles };
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            var ground = new GameObject("Ground", typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider));
+            ground.transform.SetParent(parent);
+            ground.layer = k_HouseLayer;
+            ground.GetComponent<MeshFilter>().sharedMesh = mesh;
+            ground.GetComponent<MeshCollider>().sharedMesh = mesh;
+            ground.GetComponent<Renderer>().sharedMaterial = s_Materials[material];
+
+            // The land's edges: invisible walls west, east and south (the river stops the north).
+            var boundary = new GameObject("Boundary").transform;
+            boundary.SetParent(parent);
+            Slab("WestWall", boundary, new Vector3(OzLand.GroundWest + 1.5f, 3f, -5f), new Vector3(0.6f, 10f, 140f), null, null, collider: true).GetComponent<Renderer>().enabled = false;
+            Slab("EastWall", boundary, new Vector3(OzLand.GroundEast - 1.5f, 3f, -5f), new Vector3(0.6f, 10f, 140f), null, null, collider: true).GetComponent<Renderer>().enabled = false;
+            Slab("SouthWall", boundary, new Vector3(0f, 3f, -59f), new Vector3(140f, 10f, 0.6f), null, null, collider: true).GetComponent<Renderer>().enabled = false;
+        }
+
+        /// <summary>
+        /// A gulf's dressing: jagged dark rocks on its bed (not solid) and an invisible wall along each
+        /// bank so nobody walks off the edge (default layer: baked into the NavMesh, so the companions
+        /// stop there too). <paramref name="gapX"/> and <paramref name="gapWidth"/> leave an opening where
+        /// the bridge will lie, closed by two "Gate" pieces (returned) until the tree is down.
+        /// </summary>
+        static GameObject[] BuildGulf(Transform parent, string name, Gulf gulf, float gapX, float gapWidth, int seed)
+        {
+            var root = new GameObject(name).transform;
+            root.SetParent(parent);
+            root.position = Vector3.zero;        // children are placed in world units
+            var random = new System.Random(seed);
+            float Range(float a, float b) => a + (float)random.NextDouble() * (b - a);
+            var rocks = new GameObject("Rocks").transform;
+            rocks.SetParent(root);
+            for (int i = 0; i < 70; i++)
+            {
+                float x = Range(-40f, 40f), z = gulf.Centre + Range(-gulf.BedHalf, gulf.BedHalf);
+                var rock = Box("Rock", rocks, OnGround4(x, z, Range(0.1f, 0.5f)), new Vector3(Range(0.5f, 1.4f), Range(0.6f, 1.8f), Range(0.5f, 1.3f)), "Ch4_Rock", collider: false);
+                rock.transform.rotation = Quaternion.Euler(Range(-30f, 30f), Range(0f, 360f), Range(-30f, 30f));
+            }
+            var gates = new List<GameObject>();
+            var walls = new GameObject("BankWalls").transform;
+            walls.SetParent(root);
+            foreach (float side in new[] { -1f, 1f })
+            {
+                float z = gulf.Centre + side * (gulf.HalfWidth + 0.25f);
+                float y = OzLand.GroundHeight(0f, z) + 1.5f;
+                if (gapWidth <= 0f)
+                {
+                    Slab("BankWall", walls, new Vector3(0f, y, z), new Vector3(140f, 3.4f, 0.5f), null, null, collider: true).GetComponent<Renderer>().enabled = false;
+                    continue;
+                }
+                float left = gapX - gapWidth / 2f, right = gapX + gapWidth / 2f;
+                Slab("BankWall", walls, new Vector3((left + OzLand.GroundWest) / 2f, y, z), new Vector3(left - OzLand.GroundWest, 3.4f, 0.5f), null, null, collider: true).GetComponent<Renderer>().enabled = false;
+                Slab("BankWall", walls, new Vector3((right + OzLand.GroundEast) / 2f, y, z), new Vector3(OzLand.GroundEast - right, 3.4f, 0.5f), null, null, collider: true).GetComponent<Renderer>().enabled = false;
+                var gate = Slab("Gate", walls, new Vector3(gapX, y, z), new Vector3(gapWidth + 0.2f, 3.4f, 0.5f), null, null, collider: true);
+                gate.GetComponent<Renderer>().enabled = false;
+                gates.Add(gate);
+            }
+            return gates.ToArray();
+        }
+
+        /// <summary>
+        /// The broad river at the forest's end: water over the sunken bed (OzWater, not solid), an
+        /// invisible wall on the near bank, and the far side's meadow with the yellow brick road running
+        /// on toward the green glint (a flat plane past the land's edge, not solid).
+        /// </summary>
+        static void BuildRiver(Transform parent)
+        {
+            var river = new GameObject("River").transform;
+            river.SetParent(parent);
+            var water = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            water.name = "Water";
+            Object.DestroyImmediate(water.GetComponent<Collider>());
+            water.transform.SetParent(river);
+            water.transform.position = new Vector3(0f, k_RiverWater, (k_RiverNear + k_RiverFar) / 2f + 0.5f);
+            water.transform.localScale = new Vector3(14.4f, 1f, (k_RiverFar - k_RiverNear + 1f) / 10f);
+            water.GetComponent<Renderer>().sharedMaterial = s_Materials["Brook"];
+            water.layer = k_IgnoreRaycastLayer;
+            Slab("RiverWall", river, new Vector3(0f, OzLand.GroundHeight(0f, k_RiverNear) + 1.5f, k_RiverNear + 0.6f), new Vector3(140f, 3.4f, 0.5f), null, null, collider: true).GetComponent<Renderer>().enabled = false;
+
+            var far = new GameObject("FarBank").transform;
+            far.SetParent(river);
+            var meadow = Slab("Meadow", far, new Vector3(0f, -0.05f, 120f), new Vector3(220f, 0.1f, 120f), "Ch4_FarMeadow");
+            meadow.layer = k_IgnoreRaycastLayer;
+            var road = Slab("FarRoad", far, new Vector3(0f, 0.02f, 110f), new Vector3(3.2f, 0.04f, 100f), "YellowBrick");
+            road.layer = k_IgnoreRaycastLayer;
+            var random = new System.Random(77);
+            float Range(float a, float b) => a + (float)random.NextDouble() * (b - a);
+            for (int i = 0; i < 26; i++)
+            {
+                float x = Range(-45f, 45f);
+                if (Mathf.Abs(x) < 3.5f) x += 8f * Mathf.Sign(x == 0f ? 1f : x);
+                var p = new Vector3(x, 0f, Range(66f, 130f));
+                var asset = NatureArt.TreeModel(NatureArt.LeafyTrees[random.Next(NatureArt.LeafyTrees.Length)]);
+                if (asset == null)
+                    continue;
+                var tree = (GameObject)PrefabUtility.InstantiatePrefab(asset, far);
+                tree.transform.SetPositionAndRotation(p, Quaternion.Euler(0f, Range(0f, 360f), 0f) * asset.transform.rotation);
+                tree.transform.localScale = asset.transform.localScale * Range(1.1f, 1.5f);
+                foreach (var child in tree.GetComponentsInChildren<Transform>())
+                    child.gameObject.layer = k_IgnoreRaycastLayer;
+            }
+        }
+
+        // ---------------------------------------------------------------- Figures (boxes until Tripo)
+
+        struct LionParts
+        {
+            public Transform Visual, Head, Saddle, Nose;
+            public Renderer HeadRenderer, BodyRenderer;
+        }
+
+        /// <summary>
+        /// The Cowardly Lion as the plainest stand-in (ART-140 brings the model): a long tawny box for the
+        /// body, a darker box for the mane, a box head; as big as a small horse (book VI). Pivot at his
+        /// feet; solid (capsule along his length, kinematic), a Dog-type NavMesh agent and follower that
+        /// stay off until he joins, on the ignored layer. The saddle marker on his back is where riders
+        /// sit; the nose marker is what Dorothy slaps.
+        /// </summary>
+        static Transform LionFigure(Transform parent, Vector3 feet, float yaw, out LionParts parts)
+        {
+            var root = new GameObject("Lion") { layer = k_IgnoreRaycastLayer };
+            root.transform.SetParent(parent);
+            root.transform.SetPositionAndRotation(feet, Quaternion.Euler(0f, yaw, 0f));
+            var capsule = root.AddComponent<CapsuleCollider>();
+            capsule.direction = 2;
+            capsule.center = new Vector3(0f, 0.95f, 0.1f);
+            capsule.radius = 0.55f;
+            capsule.height = 2.6f;
+            root.AddComponent<Rigidbody>().isKinematic = true;
+            var agent = root.AddComponent<NavMeshAgent>();
+            agent.agentTypeID = NavAgents.Dog();
+            agent.radius = 0.55f;
+            agent.height = 1.9f;
+            agent.speed = 3.0f;
+            agent.acceleration = 14f;
+            agent.angularSpeed = 300f;
+            agent.stoppingDistance = 2.4f;
+            agent.enabled = false;
+            var follower = root.AddComponent<CompanionFollower>();
+            SetFloat(follower, "m_FollowDistance", 4.4f);
+            SetFloat(follower, "m_CatchUpDistance", 9f);
+            SetFloat(follower, "m_WalkSpeed", 3.0f);
+            SetFloat(follower, "m_RunSpeed", 5.5f);
+            follower.enabled = false;
+
+            var visual = new GameObject("Visual").transform;
+            visual.SetParent(root.transform, false);
+            var body = Slab("Body", visual, new Vector3(0f, 0.95f, -0.2f), new Vector3(0.9f, 0.9f, 1.9f), "Ch4_LionFur");
+            Slab("Mane", visual, new Vector3(0f, 1.3f, 0.75f), new Vector3(1.1f, 1.0f, 0.5f), "Ch4_Mane");
+            var head = new GameObject("Head").transform;
+            head.SetParent(visual, false);
+            head.localPosition = new Vector3(0f, 1.45f, 1.0f);
+            var face = Slab("Face", head, new Vector3(0f, 0f, 0.2f), new Vector3(0.62f, 0.62f, 0.6f), "Ch4_LionFur");
+            parts = new LionParts
+            {
+                Visual = visual,
+                Head = head,
+                Saddle = Marker("Saddle", visual, Vector3.zero),
+                Nose = Marker("Nose", head, Vector3.zero),
+                HeadRenderer = face.GetComponent<Renderer>(),
+                BodyRenderer = body.GetComponent<Renderer>(),
+            };
+            parts.Saddle.localPosition = new Vector3(0f, 1.4f, -0.1f);
+            parts.Nose.localPosition = new Vector3(0f, -0.05f, 0.55f);
+            foreach (var child in root.GetComponentsInChildren<Transform>())
+                child.gameObject.layer = k_IgnoreRaycastLayer;
+            return root.transform;
+        }
+
+        /// <summary>
+        /// The Tin Woodman as a box body and a box head (Chapter 3's jointed stand-in is not reused: the
+        /// user's rule is the plainest boxes until ART-134 arrives). Pivot at his feet; solid (capsule,
+        /// kinematic); Dog-type agent and follower on from the start; ignored layer.
+        /// </summary>
+        static Transform TinBoxFigure(Transform parent, Vector3 feet, float yaw, out Renderer bodyRenderer)
+        {
+            var root = new GameObject("TinWoodman") { layer = k_IgnoreRaycastLayer };
+            root.transform.SetParent(parent);
+            root.transform.SetPositionAndRotation(feet, Quaternion.Euler(0f, yaw, 0f));
+            var capsule = root.AddComponent<CapsuleCollider>();
+            capsule.center = new Vector3(0f, 0.9f, 0f);
+            capsule.radius = 0.32f;
+            capsule.height = 1.8f;
+            root.AddComponent<Rigidbody>().isKinematic = true;
+            var agent = root.AddComponent<NavMeshAgent>();
+            agent.agentTypeID = NavAgents.Dog();
+            agent.radius = 0.32f;
+            agent.height = 1.8f;
+            agent.speed = 2.2f;
+            agent.acceleration = 12f;
+            agent.angularSpeed = 360f;
+            agent.stoppingDistance = 1.8f;
+            var follower = root.AddComponent<CompanionFollower>();
+            SetFloat(follower, "m_FollowDistance", 3.6f);
+            SetFloat(follower, "m_CatchUpDistance", 8f);
+            SetFloat(follower, "m_WalkSpeed", 2.2f);
+            SetFloat(follower, "m_RunSpeed", 4.2f);
+            var visual = new GameObject("Visual").transform;
+            visual.SetParent(root.transform, false);
+            var body = Slab("Body", visual, new Vector3(0f, 0.8f, 0f), new Vector3(0.5f, 1.2f, 0.3f), "Ch4_Tin");
+            Slab("Head", visual, new Vector3(0f, 1.62f, 0f), new Vector3(0.32f, 0.34f, 0.32f), "Ch4_TinDark");
+            bodyRenderer = body.GetComponent<Renderer>();
+            foreach (var child in root.GetComponentsInChildren<Transform>())
+                child.gameObject.layer = k_IgnoreRaycastLayer;
+            return root.transform;
+        }
+
+        /// <summary>
+        /// A Kalidah (book VII: "bodies like bears and heads like tigers") as a dark bear-box body and an
+        /// orange box head; ART-141 brings the design. Pivot at its feet; solid (capsule along its length,
+        /// kinematic, no agent: the director moves it); ignored layer; starts inactive, hidden in the trees.
+        /// </summary>
+        static Transform KalidahFigure(Transform parent, string name, Vector3 feet, float yaw)
+        {
+            var root = new GameObject(name) { layer = k_IgnoreRaycastLayer };
+            root.transform.SetParent(parent);
+            root.transform.SetPositionAndRotation(feet, Quaternion.Euler(0f, yaw, 0f));
+            var capsule = root.AddComponent<CapsuleCollider>();
+            capsule.direction = 2;
+            capsule.center = new Vector3(0f, 0.8f, 0f);
+            capsule.radius = 0.5f;
+            capsule.height = 2.4f;
+            root.AddComponent<Rigidbody>().isKinematic = true;
+            var visual = new GameObject("Visual").transform;
+            visual.SetParent(root.transform, false);
+            Slab("Body", visual, new Vector3(0f, 0.85f, -0.15f), new Vector3(1.0f, 1.0f, 1.8f), "Ch4_KalidahFur");
+            Slab("Head", visual, new Vector3(0f, 1.3f, 0.95f), new Vector3(0.6f, 0.55f, 0.6f), "Ch4_KalidahHead");
+            foreach (var child in root.GetComponentsInChildren<Transform>())
+                child.gameObject.layer = k_IgnoreRaycastLayer;
+            root.SetActive(false);
+            return root.transform;
+        }
+
+        // ---------------------------------------------------------------- The bridge tree
+
+        struct BridgeParts
+        {
+            public Transform Tree;
+            public Collider TrunkCollider;
+            public GameObject Deck;
+            public Transform SouthEnd, NorthEnd;
+            public Interactable ChopTree, ChopRoot;
+            public Transform ChopStand, PushStand, RootStand;
+        }
+
+        /// <summary>
+        /// "A great tree, standing close to the ditch" (book VII), <paramref name="length"/> m tall on the
+        /// gulf's south bank: a solid trunk (capsule, kinematic root so the director can tip it) with its
+        /// crown split to either side so the walkway between is clear once it lies across. The deck it
+        /// becomes (a flat walking box on top of the lying trunk, ramps at both ends, invisible rails along
+        /// both sides, all solid on the default layer) is built lying in place and kept inactive until the
+        /// tree is down; nothing here is in the NavMesh bake (ignored layer, or inactive), the companions
+        /// are walked across by the director.
+        /// </summary>
+        static BridgeParts BuildBridgeTree(Transform parent, Vector3 baseAt, float length, Gulf gulf, UnityEngine.Localization.LocalizedString chopPrompt, UnityEngine.Localization.LocalizedString rootPrompt)
+        {
+            var ground = OnGround4(baseAt.x, baseAt.z);
+            var tree = new GameObject("BridgeTree") { layer = k_IgnoreRaycastLayer };
+            tree.transform.SetParent(parent);
+            tree.transform.position = ground;
+            tree.AddComponent<Rigidbody>().isKinematic = true;
+            const float radius = 0.5f;
+            var trunk = Cyl("Trunk", tree.transform, new Vector3(0f, length / 2f, 0f), radius, length, "Ch4_Bark");
+            var capsule = tree.AddComponent<CapsuleCollider>();
+            capsule.center = new Vector3(0f, length / 2f, 0f);
+            capsule.radius = radius + 0.1f;
+            capsule.height = length + 0.2f;
+            // Roots at the foot, a notch where he chops (south side), the crown split left and right up top.
+            foreach (float a in new[] { 20f, 110f, 200f, 290f })
+            {
+                var dir = Quaternion.Euler(0f, a, 0f) * Vector3.forward;
+                Cyl("Root", tree.transform, dir * 0.55f + Vector3.up * 0.15f, 0.14f, 0.9f, "Ch4_Bark", new Vector3(75f, a, 0f));
+            }
+            Slab("Notch", tree.transform, new Vector3(0f, 1.0f, -radius * 0.75f), new Vector3(0.7f, 0.34f, 0.3f), "Ch3_HeartWood");
+            foreach (var (dx, dy, d) in new[] { (1.6f, length - 1.8f, 3.2f), (-1.5f, length - 1.4f, 2.9f), (1.9f, length - 0.2f, 2.4f), (-1.8f, length + 0.3f, 2.2f) })
+                Ball("Crown", tree.transform, new Vector3(dx, dy, 0f), d, "Ch4_Leaves");
+            foreach (var child in tree.GetComponentsInChildren<Transform>())
+                child.gameObject.layer = k_IgnoreRaycastLayer;
+
+            // The deck, lying where the trunk will: its top a little above the lying trunk's top (the
+            // trunk's axis ends up 0.45 m above the bank, see Ch4Director.TreeFalls).
+            float deckTop = ground.y + 0.45f + radius + 0.08f;
+            var deck = new GameObject("BridgeDeck");
+            deck.transform.SetParent(parent);
+            deck.transform.position = Vector3.zero;     // its pieces are placed in world units
+            float z0 = ground.z, z1 = ground.z + length;
+            Slab("Walk", deck.transform, new Vector3(ground.x, deckTop - 0.06f, (z0 + z1) / 2f), new Vector3(1.3f, 0.12f, length), null, null, collider: true).GetComponent<Renderer>().enabled = false;
+            void Ramp(string name, float zStart, float hStart, float zEnd, float hEnd)
+            {
+                float dz = zEnd - zStart, dh = hEnd - hStart;
+                float run = Mathf.Sqrt(dz * dz + dh * dh);
+                var ramp = Slab(name, deck.transform, new Vector3(ground.x, (hStart + hEnd) / 2f - 0.06f, (zStart + zEnd) / 2f), new Vector3(1.3f, 0.12f, run + 0.15f), null, new Vector3(-Mathf.Atan2(dh, dz) * Mathf.Rad2Deg, 0f, 0f), collider: true);
+                ramp.GetComponent<Renderer>().enabled = false;
+            }
+            float southGround = Ch4Ground(ground.x, z0 - 2.4f), northGround = Ch4Ground(ground.x, z1 + 2.4f);
+            Ramp("RampSouth", z0 - 2.4f, southGround, z0 + 0.05f, deckTop);
+            Ramp("RampNorth", z1 - 0.05f, deckTop, z1 + 2.4f, northGround);
+            foreach (float side in new[] { -1f, 1f })
+                Slab("Rail", deck.transform, new Vector3(ground.x + side * 0.85f, deckTop + 0.6f, (z0 + z1) / 2f), new Vector3(0.2f, 1.4f, length + 5f), null, null, collider: true).GetComponent<Renderer>().enabled = false;
+            deck.SetActive(false);
+
+            var parts = new BridgeParts { Tree = tree.transform, TrunkCollider = capsule, Deck = deck };
+            parts.SouthEnd = Marker("BridgeSouth", parent, OnGround4(ground.x, z0 - 2.6f));
+            parts.NorthEnd = Marker("BridgeNorth", parent, OnGround4(ground.x, z1 + 2.6f));
+            parts.ChopStand = Marker("ChopStand", parent, OnGround4(ground.x - 1.5f, z0 - 1.2f));
+            parts.ChopStand.LookAt(new Vector3(ground.x, parts.ChopStand.position.y, ground.z));
+            parts.PushStand = Marker("PushStand", parent, OnGround4(ground.x, z0 - 1.6f));
+            parts.PushStand.LookAt(new Vector3(ground.x, parts.PushStand.position.y, ground.z));
+            parts.RootStand = Marker("RootStand", parent, OnGround4(ground.x + 1.6f, gulf.Centre + gulf.HalfWidth + 2.2f));
+            parts.ChopTree = Spot("ChopTree", parent, ground + new Vector3(0f, 1.2f, -1.6f), chopPrompt, 3.2f, trunk.GetComponent<Renderer>());
+            parts.ChopRoot = Spot("ChopRoot", parent, OnGround4(ground.x, gulf.Centre + gulf.HalfWidth + 3.6f, 1.0f), rootPrompt, 2.6f, trunk.GetComponent<Renderer>());
+            return parts;
+        }
+
+        // ---------------------------------------------------------------- Dead branches and the forest
+
+        /// <summary>"Covered by dried branches and dead leaves" (book VI): thin sticks lying on the bricks. Not solid.</summary>
+        static void BuildDeadBranches(Transform parent, Vector2[] road, int count, int seed)
+        {
+            var root = new GameObject("DeadBranches") { layer = k_IgnoreRaycastLayer };
+            root.transform.SetParent(parent);
+            var random = new System.Random(seed);
+            float Range(float a, float b) => a + (float)random.NextDouble() * (b - a);
+            for (int i = 0; i < count; i++)
+            {
+                var at = road[random.Next(2, road.Length - 2)];
+                float x = at.x + Range(-1.5f, 1.5f), z = at.y + Range(-0.3f, 0.3f);
+                var stick = Cyl("Branch", root.transform, Vector3.zero, Range(0.025f, 0.055f), Range(0.5f, 1.6f), "Ch4_DeadWood", new Vector3(90f, Range(0f, 360f), 0f));
+                stick.transform.position = OnGround4(x, z, 0.09f);
+                stick.layer = k_IgnoreRaycastLayer;
+                if (random.NextDouble() < 0.4)
+                {
+                    var leaf = Slab("Leaf", root.transform, OnGround4(x + Range(-0.4f, 0.4f), z + Range(-0.4f, 0.4f), 0.07f), new Vector3(Range(0.12f, 0.2f), 0.01f, Range(0.08f, 0.14f)), "Ch4_DeadLeaf", new Vector3(0f, Range(0f, 360f), 0f));
+                    leaf.layer = k_IgnoreRaycastLayer;
+                }
+            }
+        }
+
+        /// <summary>
+        /// The deep forest: big Quaternius trees (CC0) on a jittered grid, closer and bigger than Chapter
+        /// 3's, none where <paramref name="bare"/> says so (roads, gulfs, the bridge tree, the start),
+        /// thinning past <paramref name="thinFrom"/> and gone 8 m later; bushes (solid), ferns and flowers
+        /// (walked through) and rocks (solid) below. Every trunk is a solid capsule.
+        /// </summary>
+        static void BuildDeepForest(Transform parent, System.Func<Vector3, bool> bare, float southEdge, float thinFrom, Vector2[] nearRoad, int seed)
+        {
+            var root = new GameObject("Plants").transform;
+            root.SetParent(parent);
+            var random = new System.Random(seed);
+            float R() => (float)random.NextDouble();
+            float Range(float min, float max) => min + (max - min) * R();
+            string Pick(string[] names) => names[random.Next(names.Length)];
+
+            var trees = new GameObject("Trees").transform;
+            trees.SetParent(root);
+            void PlaceTree(string model, Vector3 p, float scale)
+            {
+                var asset = NatureArt.TreeModel(model) ?? NatureArt.Model(model);
+                if (asset == null)
+                    return;
+                var tree = (GameObject)PrefabUtility.InstantiatePrefab(asset, trees);
+                tree.transform.SetPositionAndRotation(OnGround4(p.x, p.z), Quaternion.Euler(0f, Range(0f, 360f), 0f) * asset.transform.rotation);
+                tree.transform.localScale = asset.transform.localScale * scale;
+                foreach (var renderer in tree.GetComponentsInChildren<Renderer>())
+                {
+                    var materials = renderer.sharedMaterials;
+                    for (int m = 0; m < materials.Length; m++)
+                        if (materials[m] != null && materials[m].name == "M_TT_Tree_Leaves" && R() < 0.1f)
+                            materials[m] = NatureArt.LeafColour("Leaves_Light");
+                    renderer.sharedMaterials = materials;
+                }
+                var trunkGo = new GameObject("Trunk");
+                trunkGo.transform.SetParent(tree.transform, false);
+                trunkGo.transform.SetPositionAndRotation(tree.transform.position, Quaternion.identity);
+                var lossy = tree.transform.lossyScale;
+                trunkGo.transform.localScale = new Vector3(1f / lossy.x, 1f / lossy.y, 1f / lossy.z);
+                var trunk = trunkGo.AddComponent<CapsuleCollider>();
+                trunk.radius = 0.34f * scale;
+                trunk.height = 4f;
+                trunk.center = new Vector3(0f, 2f, 0f);
+            }
+            void Tree(Vector3 p, float scale)
+            {
+                float pick = R();
+                if (pick < 0.35f)
+                    PlaceTree(Pick(NatureArt.Pines), p, scale * 1.2f);
+                else if (pick < 0.45f)
+                    PlaceTree(Pick(NatureArt.LeafyTrees.Where(n => n.StartsWith("Birch")).ToArray()), p, scale * 0.85f);
+                else
+                    PlaceTree(Pick(NatureArt.LeafyTrees.Where(n => n.StartsWith("Tree")).ToArray()), p, scale * 1.15f);
+            }
+            const float spacing = 4.0f;
+            for (float z = southEdge; z <= thinFrom + 8f; z += spacing)
+                for (float x = -56f; x <= 56f; x += spacing)
+                {
+                    var p = new Vector3(x + Range(-1.5f, 1.5f), 0f, z + Range(-1.5f, 1.5f));
+                    if (bare(p))
+                        continue;
+                    if (p.z > thinFrom && R() < Mathf.InverseLerp(thinFrom, thinFrom + 8f, p.z) + 0.3f)
+                        continue;
+                    float offRoad = OzLand.DistanceToPolyline(new Vector2(p.x, p.z), nearRoad, out _);
+                    float scale = offRoad < 5.5f ? Range(1.55f, 1.9f) : Range(1.25f, 1.65f);
+                    Tree(p, scale);
+                }
+
+            GameObject Place(string model, Transform under, Vector3 p, float scale)
+            {
+                var asset = NatureArt.Model(model);
+                if (asset == null)
+                    return null;
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(asset, under);
+                go.transform.SetPositionAndRotation(OnGround4(p.x, p.z), Quaternion.Euler(0f, Range(0f, 360f), 0f));
+                go.transform.localScale = Vector3.one * scale;
+                NatureArt.PaintForOz(go);
+                return go;
+            }
+            Vector3 InForest(float radius)
+            {
+                for (int tries = 0; tries < 40; tries++)
+                {
+                    float angle = Range(0f, Mathf.PI * 2f);
+                    float distance = Mathf.Sqrt(R()) * radius;
+                    var p = new Vector3(Mathf.Cos(angle) * distance, 0f, -8f + Mathf.Sin(angle) * distance);
+                    if (!bare(p) && p.z < thinFrom + 4f && p.z > southEdge)
+                        return p;
+                }
+                return new Vector3(radius, 0f, -radius);
+            }
+            var bushes = new GameObject("Bushes").transform;
+            bushes.SetParent(root);
+            for (int i = 0; i < 40; i++)
+            {
+                var bush = Place(NatureArt.Bush, bushes, InForest(48f), Range(0.3f, 0.55f));
+                if (bush != null)
+                    AddBoundsCapsule(bush, 0.8f);
+            }
+            var weeds = new GameObject("Ferns").transform;
+            weeds.SetParent(root);
+            for (int i = 0; i < 110; i++)
+                Place(Pick(NatureArt.Weeds), weeds, InForest(50f), Range(0.5f, 1.0f));
+            var flowers = new GameObject("Flowers").transform;
+            flowers.SetParent(root);
+            for (int i = 0; i < 14; i++)
+                Place(Pick(NatureArt.Flowers), flowers, InForest(46f), Range(0.25f, 0.4f));
+            var rocks = new GameObject("Rocks").transform;
+            rocks.SetParent(root);
+            for (int i = 0; i < 16; i++)
+                Place(Pick(NatureArt.Rocks), rocks, InForest(46f), Range(0.5f, 1.1f));
+        }
+    }
+}

@@ -1,0 +1,149 @@
+key	zh-Hans	en
+# Keys marked 原著 in docs/chapters/ch4_cowardly_lion.md quote L. Frank Baum, The Wonderful Wizard of Oz (1900, Project Gutenberg #55, public domain), chapters VI and VII. Chinese is our own translation, never a published one.
+ch4_title	第四章 · 胆小的狮子	Chapter Four · The Cowardly Lion
+ch4_spk_lion	狮子	Lion
+ch4_spk_tinman	铁皮人	Tin Woodman
+ch4_spk_scarecrow	稻草人	Scarecrow
+ch4_spk_roar	吼声	A roar
+ch4_spk_growl	低吼	A growl
+# Opening pages
+ch4_intro_1	这一路，多萝西和伙伴们一直在密林里走。路仍然是黄砖铺的，可砖上落满了树上掉下来的枯枝和枯叶，很不好走。	All this time Dorothy and her companions had been walking through the thick woods. The road was still paved with yellow brick, but these were much covered by dried branches and dead leaves from the trees, and the walking was not at all good.
+ch4_intro_2	这片森林里鸟很少，鸟儿喜欢阳光充足的开阔地。可树丛深处时不时传来一声野兽的低吼。小女孩的心跟着跳得厉害，因为她不知道那是什么发出的声音；托托知道，他紧紧贴着多萝西走，连一声都不敢叫回去。	There were few birds in this part of the forest, for birds love the open country where there is plenty of sunshine. But now and then there came a deep growl from some wild animal hidden among the trees. These sounds made the little girl's heart beat fast, for she did not know what made them; but Toto knew, and he walked close to Dorothy's side, and did not even bark in return.
+# 4-1 The dark road (Musing: they move on by themselves)
+ch4_dor_001	我们还要多久才能走出这片森林？	How long will it be before we are out of the forest?
+ch4_tin_001	我说不好，我从没去过翡翠城。可我父亲去过一次，他说那是一段很长的路，要穿过一片危险的地方。	I cannot tell, for I have never been to the Emerald City. But my father went there once, when I was a boy, and he said it was a long journey through a dangerous country.
+ch4_tin_002	不过我不怕，只要有油壶在；稻草人什么也伤不了；而你额头上有好女巫的吻，它会保护你。	But I am not afraid so long as I have my oil-can, and nothing can hurt the Scarecrow, while you bear upon your forehead the mark of the Good Witch's kiss, and that will protect you from harm.
+ch4_sc_001	枯枝越来越多了。小心脚下。	More and more dead branches. Mind your feet.
+# 4-2 The Lion
+ch4_roar_line	吼——！	ROAR!
+ch4_narr_lion	他话音刚落，森林里就传来一声可怕的吼叫，紧接着，一头大狮子跳到了路中间。他一爪子就把稻草人打得翻了好几个滚，滚到了路边；又伸出利爪去抓铁皮人。可让狮子吃惊的是，锡皮上一点印子也没留下，铁皮人只是倒在路上，一动不动。	Just as he spoke there came from the forest a terrible roar, and the next moment a great Lion bounded into the road. With one blow of his paw he sent the Scarecrow spinning over and over to the edge of the road, and then he struck at the Tin Woodman with his sharp claws. But, to the Lion's surprise, he could make no impression on the tin, although the Woodman fell over in the road and lay still.
+ch4_narr_toto	小托托现在有了一个敌人，他叫着朝狮子冲过去。大狮子张开嘴，就要去咬这只小狗。	Little Toto, now that he had an enemy to face, ran barking toward the Lion, and the great beast had opened his mouth to bite the dog.
+ch4_narr_slap	多萝西怕托托被咬死，什么危险也顾不上了，冲上去使劲拍了狮子的鼻子一下，大声喊道：	Dorothy, fearing Toto would be killed, and heedless of danger, rushed forward and slapped the Lion upon his nose as hard as she could, while she cried out:
+ch4_dor_002	你敢咬托托！你这么大一头野兽，欺负一只可怜的小狗，真该害羞！	Don't you dare to bite Toto! You ought to be ashamed of yourself, a big beast like you, to bite a poor little dog!
+ch4_lion_001	我没咬他。	I didn't bite him.
+ch4_dor_003	是没咬，可你想咬。你就是个大胆小鬼。	No, but you tried to. You are nothing but a big coward.
+ch4_lion_002	我知道。我一直都知道。可我有什么办法呢？	I know it. I've always known it. But how can I help it?
+ch4_dor_004	我可不知道。亏你还去打一个稻草塞的人，可怜的稻草人！	I don't know, I'm sure. To think of your striking a stuffed man, like the poor Scarecrow!
+ch4_lion_003	他是塞的？	Is he stuffed?
+ch4_narr_pickup	多萝西把稻草人扶起来站好，又把他拍拍整齐。	She picked up the Scarecrow and set him upon his feet, while she patted him into shape again.
+ch4_dor_005	当然是塞的。	Of course he's stuffed.
+ch4_lion_004	所以他才翻得那么容易。看他转来转去，真把我吓了一跳。另一个也是塞的吗？	That's why he went over so easily. It astonished me to see him whirl around so. Is the other one stuffed also?
+ch4_dor_006	不是，他是锡皮做的。	No, he's made of tin.
+ch4_lion_005	所以我的爪子差点被磕钝了。爪子刮在锡皮上的时候，我后背凉了一下。你这么护着的这个小动物是什么？	That's why he nearly blunted my claws. When they scratched against the tin it made a cold shiver run down my back. What is that little animal you are so tender of?
+ch4_dor_007	他是我的狗，托托。	He is my dog, Toto.
+ch4_lion_006	他是锡皮的，还是塞的？	Is he made of tin, or stuffed?
+ch4_dor_008	都不是。他是……是一只肉做的狗。	Neither. He's a—a—a meat dog.
+ch4_lion_007	哦！真是种奇怪的动物。现在我仔细一看，他小得很。除了像我这样的胆小鬼，谁也不会想去咬这么小的东西。	Oh! He's a curious animal and seems remarkably small, now that I look at him. No one would think of biting such a little thing, except a coward like me.
+ch4_dor_009	你为什么会是胆小鬼？	What makes you a coward?
+ch4_lion_008	这是个谜。我想我生下来就是这样。森林里别的动物都理所当然地以为我很勇敢，因为到处都说狮子是百兽之王。我发现只要我吼得很响，所有活物都会吓得给我让路。	It's a mystery. I suppose I was born that way. All the other animals in the forest naturally expect me to be brave, for the Lion is everywhere thought to be the King of Beasts. I learned that if I roared very loudly every living thing was frightened and got out of my way.
+ch4_lion_009	要是大象、老虎和熊真的来和我打，我早就自己跑掉了，我就是这么胆小。可它们一听见我吼就都想躲开，我当然就让它们走了。	If the elephants and the tigers and the bears had ever tried to fight me, I should have run myself—I'm such a coward; but just as soon as they hear me roar they all try to get away from me, and of course I let them go.
+ch4_sc_002	可这不对呀。百兽之王不该是个胆小鬼。	But that isn't right. The King of Beasts shouldn't be a coward.
+ch4_lion_010	我知道。这是我最大的伤心事，弄得我日子很不快活。可一遇到危险，我的心就跳得厉害。	I know it. It is my great sorrow, and makes my life very unhappy. But whenever there is danger, my heart begins to beat fast.
+ch4_tin_003	也许你有心脏病。	Perhaps you have heart disease.
+ch4_lion_011	可能吧。	It may be.
+ch4_tin_004	要是有，你该高兴才对，因为那证明你有一颗心。我呢，我没有心，所以也不会有心脏病。	If you have, you ought to be glad, for it proves you have a heart. For my part, I have no heart; so I cannot have heart disease.
+ch4_lion_012	也许……要是我没有心，就不会是胆小鬼了。	Perhaps, if I had no heart I should not be a coward.
+ch4_sc_003	你有脑子吗？	Have you brains?
+ch4_lion_013	大概有吧。我从没看过。	I suppose so. I've never looked to see.
+ch4_sc_004	我要去找伟大的奥兹，请他给我一点脑子，我的脑袋里塞的全是稻草。	I am going to the Great Oz to ask him to give me some, for my head is stuffed with straw.
+ch4_tin_005	我要去请他给我一颗心。	And I am going to ask him to give me a heart.
+ch4_dor_010	我要去请他把托托和我送回堪萨斯。	And I am going to ask him to send Toto and me back to Kansas.
+ch4_lion_014	你们觉得，奥兹能给我勇气吗？	Do you think Oz could give me courage?
+ch4_sc_005	就像给我脑子一样容易。	Just as easily as he could give me brains.
+ch4_tin_006	或者给我一颗心。	Or give me a heart.
+ch4_dor_011	或者送我回堪萨斯。	Or send me back to Kansas.
+ch4_lion_015	那么，要是你们不介意，我跟你们一起去。没有一点勇气，我这日子简直没法过。	Then, if you don't mind, I'll go with you, for my life is simply unbearable without a bit of courage.
+ch4_dor_012	非常欢迎你。你能帮我们赶走别的野兽。我看它们一定比你还胆小，才会让你这么容易就吓跑。	You will be very welcome, for you will help to keep away the other wild beasts. It seems to me they must be more cowardly than you are if they allow you to scare them so easily.
+ch4_lion_016	它们确实是。可这也没让我勇敢一点。只要我知道自己是胆小鬼，我就快活不起来。	They really are, but that doesn't make me any braver, and as long as I know myself to be a coward I shall be unhappy.
+# 4-3 He joins; Toto and the Lion
+ch4_narr_join	于是这一小队人又上路了，狮子迈着威严的大步走在多萝西身边。托托起初很不喜欢这个新伙伴，他忘不了自己差一点就被那张大嘴咬碎。	So once more the little company set off upon the journey, the Lion walking with stately strides at Dorothy's side. Toto did not approve of this new comrade at first, for he could not forget how nearly he had been crushed between the Lion's great jaws.
+ch4_narr_friends	可过了一会儿，他就放松下来了。没多久，托托和胆小的狮子就成了好朋友。	But after a time he became more at ease, and presently Toto and the Cowardly Lion had grown to be good friends.
+ch4_dor_013	托托，没事的。他不会再咬你了。	It's all right, Toto. He won't bite you again.
+ch4_lion_017	我保证。我连想都不敢想了。	I promise. I wouldn't dare even think of it.
+# 4-4 The first ditch
+ch4_narr_ditch1	他们走着走着，来到一道横穿道路的大沟前。这道沟把森林一分为二，往两边望去，一直看不到头。沟很宽，他们爬到沟边往下看，沟也很深，底下有许多又大又尖的石头。	They came to a great ditch that crossed the road and divided the forest as far as they could see on either side. It was a very wide ditch, and when they crept up to the edge and looked into it they could see it was also very deep, and there were many big, jagged rocks at the bottom.
+ch4_narr_ditch1b	沟壁陡得谁也爬不下去。一时间，他们的旅程好像就要在这里结束了。	The sides were so steep that none of them could climb down, and for a moment it seemed that their journey must end.
+ch4_dor_014	我们怎么办？	What shall we do?
+ch4_tin_007	我一点主意也没有。	I haven't the faintest idea.
+ch4_sc_006	我们不会飞，这是肯定的。也爬不下这道大沟。所以，要是跳不过去，我们就只能待在这儿了。	We cannot fly, that is certain. Neither can we climb down into this great ditch. Therefore, if we cannot jump over it, we must stop where we are.
+ch4_lion_018	我想……我大概能跳过去。	I think I could jump over it.
+ch4_sc_007	那我们就没事了，你可以把我们一个一个驮过去。	Then we are all right, for you can carry us all over on your back, one at a time.
+ch4_lion_019	好吧，我试试。谁先来？	Well, I'll try it. Who will go first?
+ch4_sc_008	我先。万一你跳不过去，多萝西会摔死，铁皮人也会在石头上磕得坑坑洼洼。可要是我在你背上，就不要紧，摔下去一点也伤不着我。	I will, for, if you found that you could not jump over the gulf, Dorothy would be killed, or the Tin Woodman badly dented on the rocks below. But if I am on your back it will not matter so much, for the fall would not hurt me at all.
+ch4_lion_020	我自己也怕掉下去，怕得厉害。可我想除了试一试，也没别的办法了。上来吧，我们试试看。	I am terribly afraid of falling, myself, but I suppose there is nothing to do but try it. So get on my back and we will make the attempt.
+ch4_sc_009	你怎么不跑起来跳？	Why don't you run and jump?
+ch4_lion_021	因为我们狮子不这么做事。	Because that isn't the way we Lions do these things.
+ch4_narr_jump1	他猛地一纵，飞过沟去，平平安安地落在了对岸。大家见他跳得这么轻松，都高兴极了。稻草人从他背上下来以后，狮子又跳回了这边。	Then giving a great spring, he shot through the air and landed safely on the other side. They were all greatly pleased to see how easily he did it, and after the Scarecrow had got down from his back the Lion sprang across the ditch again.
+ch4_lion_022	轮到你了，小姑娘。把托托抱好，抓紧我的鬃毛。	Your turn, little girl. Hold Toto tight, and hold on to my mane.
+ch4_narr_jump2	多萝西抱起托托，爬上狮子的背，一只手紧紧抓住他的鬃毛。接下来的一瞬间，她觉得自己好像在天上飞；还没来得及多想，她已经稳稳地落在了对岸。	So she took Toto in her arms and climbed on the Lion's back, holding tightly to his mane with one hand. The next moment it seemed as if she were flying through the air; and then, before she had time to think about it, she was safe on the other side.
+ch4_dor_015	铁皮人还在那边！	The Tin Woodman is still over there!
+ch4_narr_jump3	狮子第三次跳回去，把铁皮人驮了过来。然后大家坐下来歇了一会儿，让他喘口气：几个大跳让他喘得厉害，像一条跑了太久的大狗。	The Lion went back a third time and got the Tin Woodman, and then they all sat down for a few moments to give the beast a chance to rest, for his great leaps had made his breath short, and he panted like a big dog that has been running too long.
+ch4_lion_023	呼……呼……我跳的时候怕得要命。可我还是跳了。	Huff... huff... I was frightened the whole way across. But I jumped all the same.
+ch4_dor_016	你跳了三次呢。	You jumped three times.
+# 4-5 The Kalidahs and the second ditch
+ch4_narr_gloom	沟这边的森林更密，又黑又阴森。狮子歇够了，他们就沿黄砖路往前走，每个人心里都在默默地想：到底能不能走出这片树林，重新见到明亮的阳光。	They found the forest very thick on this side, and it looked dark and gloomy. After the Lion had rested they started along the road of yellow brick, silently wondering, each in his own mind, if ever they would come to the end of the woods and reach the bright sunshine again.
+ch4_growl_line	呜——噜……	Grrrrr...
+ch4_lion_024	（小声）就是在这一片，住着卡利达。	(whispering) It is in this part of the country that the Kalidahs live.
+ch4_dor_017	卡利达是什么？	What are the Kalidahs?
+ch4_lion_025	是一种可怕的怪兽，身子像熊，头像老虎，爪子又长又尖，能轻轻松松把我撕成两半，就像我能一口咬死托托那样。我怕卡利达，怕得要命。	They are monstrous beasts with bodies like bears and heads like tigers, and with claws so long and sharp that they could tear me in two as easily as I could kill Toto. I'm terribly afraid of the Kalidahs.
+ch4_dor_018	你怕也不奇怪。那一定是很可怕的野兽。	I'm not surprised that you are. They must be dreadful beasts.
+ch4_narr_ditch2	狮子正要回答，前面忽然又出现一道横穿道路的深沟。这一道实在太宽太深了，狮子一眼就知道自己跳不过去。	The Lion was about to reply when suddenly they came to another gulf across the road. But this one was so broad and deep that the Lion knew at once he could not leap across it.
+ch4_lion_026	这道我跳不过去。	This one I cannot leap.
+ch4_sc_010	这儿有一棵大树，就长在沟边。要是铁皮人能把它砍倒，让它倒到对岸去，我们就能轻轻松松走过去。	Here is a great tree, standing close to the ditch. If the Tin Woodman can chop it down, so that it will fall to the other side, we can walk across it easily.
+ch4_lion_027	这主意真不错。差点让人怀疑你脑袋里装的是脑子，不是稻草。	That is a first-rate idea. One would almost suspect you had brains in your head, instead of straw.
+ch4_tin_008	让我来。	Let me.
+ch4_narr_fell	铁皮人立刻动手。他的斧头太锋利了，大树很快就被砍得差不多了。然后狮子用两条强壮的前腿顶住树，使出全身的劲一推，大树慢慢倾倒，轰的一声横在了沟上，树冠落在对岸。	The Woodman set to work at once, and so sharp was his axe that the tree was soon chopped nearly through. Then the Lion put his strong front legs against the tree and pushed with all his might, and slowly the big tree tipped and fell with a crash across the ditch, with its top branches on the other side.
+ch4_sc_011	桥搭好了！走吧。	There's our bridge! Come on.
+ch4_narr_kalidahs	他们刚踏上这座奇怪的桥，一声尖利的低吼让大家都抬起了头。他们惊恐地看见，两只大怪兽正朝他们跑来：身子像熊，头像老虎。	They had just started to cross this queer bridge when a sharp growl made them all look up, and to their horror they saw running toward them two great beasts with bodies like bears and heads like tigers.
+ch4_lion_028	是卡利达！	They are the Kalidahs!
+ch4_sc_012	快！我们过去！	Quick! Let us cross over.
+ch4_narr_roar	狮子虽然害怕得厉害，还是转过身面对卡利达，发出一声又响又可怕的吼叫。多萝西吓得叫了一声，稻草人仰面摔了一跤，连那两只凶猛的野兽也猛地停住，惊讶地看着他。	The Lion, although he was certainly afraid, turned to face the Kalidahs, and then he gave so loud and terrible a roar that Dorothy screamed and the Scarecrow fell over backward, while even the fierce beasts stopped short and looked at him in surprise.
+ch4_narr_chase	可它们看出自己比狮子大，又想到它们有两个，狮子只有一个，就再次扑了上来。狮子跑过树桥，回头看它们要怎么办。那两只野兽一刻也没停，也踏上了树桥。	But, seeing they were bigger than the Lion, and remembering that there were two of them and only one of him, the Kalidahs again rushed forward. The Lion crossed over the tree and turned to see what they would do next. Without stopping an instant the fierce beasts also began to cross the tree.
+ch4_lion_029	我们完了。多萝西，紧紧站在我后面，我会一直挡着它们。	We are lost. But stand close behind me, Dorothy, and I will keep them off as long as I can.
+ch4_sc_013	等一下！铁皮人，快把树靠在我们这边的根砍断！	Wait a minute! Tin Woodman, quick, chop away the end of the tree that rests on our side!
+ch4_narr_fall	铁皮人立刻挥起斧头。就在两只卡利达快要过来的时候，大树轰的一声落进了沟里，把两只咆哮的怪兽一起带了下去。	The Tin Woodman began to use his axe at once, and, just as the two Kalidahs were nearly across, the tree fell with a crash into the gulf, carrying the snarling brutes with it.
+ch4_lion_030	呼……看来我们还能再活一阵子，我真高兴。不活着一定是件很不舒服的事。那两个家伙把我吓坏了，我的心到现在还在跳。	Well, I see we are going to live a little while longer, and I am glad of it, for it must be a very uncomfortable thing not to be alive. Those creatures frightened me so badly that my heart is beating yet.
+ch4_tin_009	唉，我倒希望有一颗心能跳。	Ah, I wish I had a heart to beat.
+ch4_dor_019	狮子，你刚才可一点也不像胆小鬼。	Lion, you didn't look like a coward just now.
+ch4_lion_031	可我怕得腿都软了。	But my legs were shaking the whole time.
+ch4_sc_014	怕着怕着还是做了。我想，这大概就叫勇气吧。	Afraid, and did it anyway. I think that is what they call courage.
+# 4-6 The river
+ch4_narr_thin	这一场险让他们比什么时候都更想走出森林。他们走得飞快。让他们高兴的是，越往前走，树越稀疏。	This adventure made the travelers more anxious than ever to get out of the forest, and they walked so fast that Dorothy became tired. To their great joy the trees became thinner the farther they advanced.
+ch4_narr_river	忽然，一条宽阔的大河出现在他们眼前，河水急急地流着。河对岸，黄砖路穿过一片美丽的田野，绿草地上开满鲜花，路两旁的树上挂满了甜美的果子。再远处的地平线上，闪着一点绿光。	Suddenly they came upon a broad river, flowing swiftly just before them. On the other side of the water they could see the road of yellow brick running through a beautiful country, with green meadows dotted with bright flowers and all the road bordered with trees hanging full of delicious fruits. And far beyond, on the horizon, a spark of green.
+ch4_dor_020	我们怎么过河呢？	How shall we cross the river?
+ch4_sc_015	这好办。让铁皮人给我们做一只木筏，我们就能漂到对岸去。	That is easily done. The Tin Woodman must build us a raft, so we can float to the other side.
+ch4_tin_010	明天吧。今天大家都累了。	Tomorrow. We are all tired today.
+ch4_lion_032	我……我可以今晚守着大家。我会害怕，可我守着。	I... I can keep watch tonight. I'll be afraid, but I'll keep watch.
+# Closing pages
+ch4_end_1	那天晚上，他们在河边的大树下过夜。狮子守着，多萝西靠着他温暖的鬃毛睡着了，托托蜷在她怀里。	That night they camped under a great tree by the river. The Lion kept watch, Dorothy fell asleep against his warm mane, and Toto curled up in her arms.
+ch4_end_2	她睡前数了数：一个想要脑子的，一个想要心的，一个想要勇气的。他们谁也没发现，这一天里，他们都已经用过了自己想要的东西。	Before she slept she counted them: one who wanted brains, one who wanted a heart, one who wanted courage. Not one of them had noticed that, this very day, each had already used the thing he wanted.
+ch4_end_card	第四章 · 完	End of Chapter Four
+# Objectives
+ch4_obj_road	沿着黄砖路往北走，走进更深的森林	Follow the yellow brick road north, deeper into the forest
+ch4_obj_slap	救托托！拍狮子的鼻子（按 F）	Save Toto! Slap the Lion's nose (press F)
+ch4_obj_onward	和伙伴们一起沿黄砖路往北走	Walk north along the yellow brick road with your friends
+ch4_obj_ditch	走到沟边看一看	Go to the edge of the ditch
+ch4_obj_ride_sc	请狮子先驮稻草人跳过去（按 F）	Ask the Lion to carry the Scarecrow across (press F)
+ch4_obj_ride_me	抱起托托，坐上狮子的背（按 F）	Pick up Toto and climb on the Lion's back (press F)
+ch4_obj_ride_tin	请狮子回去驮铁皮人（按 F）	Ask the Lion to go back for the Tin Woodman (press F)
+ch4_obj_chop_tree	请铁皮人砍倒沟边的大树（按 F）	Ask the Tin Woodman to chop down the tree by the ditch (press F)
+ch4_obj_cross	从树桥上走到对岸	Cross to the other side on the tree
+ch4_obj_chop_root	请铁皮人砍断这边的树根（按 F）	Ask the Tin Woodman to chop the end of the tree on this side (press F)
+ch4_obj_river	走出森林，走到河边	Walk out of the forest to the river
+# Prompts
+ch4_prompt_slap	F  拍他的鼻子	F  Slap his nose
+ch4_prompt_ride_sc	F  请狮子驮稻草人过去	F  Ask the Lion to carry the Scarecrow
+ch4_prompt_ride_me	F  坐上狮子的背	F  Climb on the Lion's back
+ch4_prompt_ride_tin	F  请狮子驮铁皮人过来	F  Ask the Lion to fetch the Tin Woodman
+ch4_prompt_chop_tree	F  请铁皮人砍树	F  Ask the Tin Woodman to chop
+ch4_prompt_chop_root	F  请铁皮人砍断树根	F  Ask the Tin Woodman to chop the root
+# Hints (after a minute without progress)
+ch4_hint_road	黄砖路一直往北，枯枝下面还是砖。	The yellow brick road runs north; the bricks are still there under the dead branches.
+ch4_hint_slap	跑到狮子跟前，按 F 拍他的鼻子。	Run up to the Lion and press F to slap his nose.
+ch4_hint_onward	沿着黄砖路往北走，伙伴们会跟着你。	Walk north along the yellow brick road. Your friends will follow.
+ch4_hint_ditch	路在前面断了，走到沟边去。	The road breaks off ahead. Go to the edge of the ditch.
+ch4_hint_ride	走到狮子身边，按 F。	Go up to the Lion and press F.
+ch4_hint_chop_tree	沟边那棵大树，走到树前按 F 请铁皮人砍。	The big tree by the ditch: go to it and press F to ask the Tin Woodman to chop.
+ch4_hint_cross	从树干上走过去，走稳一点。	Walk across on the trunk, steadily.
+ch4_hint_chop_root	树根在你这边的沟边，走过去按 F。	The root end is on your side of the ditch. Go to it and press F.
+ch4_hint_river	继续沿黄砖路往北，树会越来越稀，前面有水声。	Keep north along the yellow brick road; the trees thin out, and there is water ahead.

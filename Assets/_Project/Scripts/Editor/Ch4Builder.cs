@@ -1,0 +1,356 @@
+using System.Collections.Generic;
+using System.Linq;
+using Unity.AI.Navigation;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.Rendering;
+using YBR.Audio;
+using YBR.Core;
+using YBR.Gameplay;
+using YBR.Narrative;
+
+namespace YBR.EditorTools
+{
+    /// <summary>
+    /// Chapter 4, "The Cowardly Lion" (docs/chapters/ch4_cowardly_lion.md; book chapters VI and VII): the
+    /// yellow brick road runs north through a forest deeper and darker than Chapter 3's, its bricks under
+    /// dead branches, to where the Lion bounds out of the trees; on past a great gulf he leaps with each
+    /// of them on his back, through the Kalidahs' gloomy woods to a second, wider gulf bridged by a tree
+    /// the Tin Woodman fells, and out of the thinning trees to a broad river and a far green glint.
+    /// Same land as Chapters 1 to 3 (OzLand), but with its own ground mesh that has the two gulfs and the
+    /// river cut into it (OzProps4). The Lion, the Tin Woodman and the Kalidahs are the plainest boxes
+    /// until Tripo (ART-140, 134, 141). Built from code like the other chapters: run
+    /// "YBR/Build/Chapter 4 (The Cowardly Lion)", never hand-edit the scene.
+    /// </summary>
+    public static partial class Ch0GrayboxBuilder
+    {
+        const string k_Ch4ScenePath = "Assets/_Project/Scenes/Ch4_CowardlyLion.unity";
+        const string k_Ch4VolumePath = "Assets/_Project/Art/Graybox/Ch4_Volume.asset";
+
+        // The road in three pieces: it breaks off at each gulf and goes on from the far bank.
+        // Each piece stops a few metres short of the bank (and of the river): the last brick module
+        // overhangs the polyline's end, and a road hanging out over a gulf looked wrong (the user, 2026-10-28).
+        static readonly Vector2[] k_Ch4RoadSouthBends = { new(1f, -58f), new(0f, -50f), new(1f, -43f), new(0f, -36f), new(1f, -29f), new(0f, -22f), new(0.8f, -17.5f) };
+        static readonly Vector2[] k_Ch4RoadMidBends = { new(0.5f, -2.5f), new(1f, 2f), new(0f, 6f), new(0.5f, 9.5f) };
+        static readonly Vector2[] k_Ch4RoadNorthBends = { new(1f, 27f), new(0f, 32f), new(1f, 37f), new(0.5f, 40.5f) };
+        static readonly Vector3 k_Ch4Start = new(1f, 0f, -52f);
+        /// <summary>Past here the roar is heard; the Lion waits in the trees west of the road and lands on it ahead of her.</summary>
+        static readonly Vector2 k_RoarSpot = new(1f, -38f);
+        static readonly Vector2 k_LionHide = new(-7f, -31f);
+        static readonly Vector2 k_AmbushLanding = new(1f, -33.5f);
+        // The first gulf (k_Gulf1, centre z -10): where she stops, where he jumps from and to, where the others wait and get down.
+        static readonly Vector2 k_DitchEdge1 = new(1f, -16f);
+        static readonly Vector2 k_LionStand1 = new(1f, -14.6f);
+        static readonly Vector2 k_LionLand1 = new(1f, -5.2f);
+        static readonly Vector2 k_WaitScarecrow1 = new(-1.8f, -17.5f);
+        static readonly Vector2 k_WaitTin1 = new(3.2f, -17.8f);
+        static readonly Vector2 k_DismountScarecrow = new(-1.6f, -3.6f);
+        static readonly Vector2 k_DismountDorothy = new(1f, -4.4f);
+        static readonly Vector2 k_DismountTin = new(3.2f, -3.4f);
+        // The Kalidahs' woods and the second gulf (k_Gulf2, centre z 18): the bridge tree on its south bank.
+        static readonly Vector2 k_GrowlSpot = new(0.5f, 2f);
+        static readonly Vector2 k_DitchEdge2 = new(1.2f, 11f);
+        static readonly Vector3 k_BridgeTreeBase = new(3.2f, 0f, 12.2f);
+        const float k_BridgeTreeLength = 16f;
+        static readonly Vector2[] k_KalidahStarts = { new(-6.5f, 3f), new(7f, 5.5f) };
+        /// <summary>Past here the trees thin out; past k_Ch4ForestEnd + 8 there are none, and the river lies ahead.</summary>
+        const float k_Ch4ForestEnd = 32f;
+        static readonly Vector2 k_Ch4ForestExit = new(0.5f, 41.5f);
+        static readonly Vector3 k_Ch4EmeraldSpot = new(-4f, 0f, 230f);
+
+        static Vector2[] s_Ch4RoadSouth, s_Ch4RoadMid, s_Ch4RoadNorth;
+
+        [MenuItem("YBR/Build/Chapter 4 (The Cowardly Lion)")]
+        public static void BuildChapter4()
+        {
+            s_Materials.Clear();
+            s_StoryFigureController = null;
+            ProjectSetup.EnsureFolder(k_MaterialDir);
+            OzMaterials();
+            ScarecrowMaterials();
+            Ch3Materials();         // the far Emerald City's glow and the notch's heartwood are Chapter 3's materials
+            Ch4Materials();
+            s_Ch4RoadSouth = Curve(k_Ch4RoadSouthBends);
+            s_Ch4RoadMid = Curve(k_Ch4RoadMidBends);
+            s_Ch4RoadNorth = Curve(k_Ch4RoadNorthBends);
+
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            SetupLighting(out var sun);
+            ForestLight(sun);
+            DeepForestLight(sun);
+
+            var environment = new GameObject("Environment");
+            var surface = environment.AddComponent<NavMeshSurface>();
+            surface.agentTypeID = NavAgents.Dog();
+            surface.collectObjects = CollectObjects.All;
+            surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
+            surface.layerMask = ~(1 << k_IgnoreRaycastLayer);
+            environment.AddComponent<NavMeshRuntimeBaker>();
+
+            var forest = new GameObject("Forest").transform;
+            forest.SetParent(environment.transform);
+            BuildCh4Ground(forest, "Ch4_ForestFloor");
+            var paths = new GameObject("Paths").transform;
+            paths.SetParent(forest);
+            BrickRoad("Yellow", paths, s_Ch4RoadSouth, 0.055f);
+            BrickRoad("Yellow", paths, s_Ch4RoadMid, 0.055f);
+            BrickRoad("Yellow", paths, s_Ch4RoadNorth, 0.055f);
+            BuildDeadBranches(paths, s_Ch4RoadSouth, 90, 61);
+            BuildDeadBranches(paths, s_Ch4RoadMid, 24, 62);
+            Transform Spot4(string name, Vector2 at) => Marker(name, paths, OnGround4(at.x, at.y));
+            var roarSpot = Spot4("RoarSpot", k_RoarSpot);
+            var ambushLanding = Spot4("AmbushLanding", k_AmbushLanding);
+            var ditchEdge1 = Spot4("DitchEdge1", k_DitchEdge1);
+            var lionStand1 = Spot4("LionStand1", k_LionStand1);
+            var lionLand1 = Spot4("LionLand1", k_LionLand1);
+            var waitScarecrow1 = Spot4("WaitScarecrow1", k_WaitScarecrow1);
+            var waitTin1 = Spot4("WaitTin1", k_WaitTin1);
+            var dismountScarecrow = Spot4("DismountScarecrow", k_DismountScarecrow);
+            var dismountDorothy = Spot4("DismountDorothy", k_DismountDorothy);
+            var dismountTin = Spot4("DismountTin", k_DismountTin);
+            var growlSpot = Spot4("GrowlSpot", k_GrowlSpot);
+            var ditchEdge2 = Spot4("DitchEdge2", k_DitchEdge2);
+            var forestExit = Spot4("ForestExit", k_Ch4ForestExit);
+
+            BuildGulf(forest, "Gulf1", k_Gulf1, 0f, 0f, 31);
+            var gates = BuildGulf(forest, "Gulf2", k_Gulf2, k_BridgeTreeBase.x, 2.8f, 32);
+            var bridge = BuildBridgeTree(forest, k_BridgeTreeBase, k_BridgeTreeLength, k_Gulf2, Ch4("ch4_prompt_chop_tree"), Ch4("ch4_prompt_chop_root"));
+            BuildRiver(forest);
+            var glint = BuildEmeraldGlint(forest, k_Ch4EmeraldSpot);
+            BuildDeepSunShafts(forest);
+            BuildDeepForest(forest, Ch4Bare, -60f, k_Ch4ForestEnd, s_Ch4RoadMid, 23);
+            BuildDeepForestGrass(forest);
+
+            // ---- Dorothy on the road, Toto at her heels, the Scarecrow with the basket, the Tin Woodman ----
+            var player = BuildDorothy(OnGround4(k_Ch4Start.x, k_Ch4Start.z), 0f, out var hand, out var glow, out var cameraTarget);
+            var toto = BuildToto(OnGround4(k_Ch4Start.x + 0.9f, k_Ch4Start.z - 0.8f), out _, out var totoBark, out var totoUnderBed);
+            Object.DestroyImmediate(totoUnderBed);
+            player.AddComponent<Footsteps>().Configure("SFX-01", "SFX-02", 0.62f, 0.45f, "SFX-31");
+            toto.gameObject.AddComponent<Footsteps>().Configure("SFX-06", "SFX-06", 1.7f, 0.35f);
+            var scarecrow = ScarecrowFigure(forest, OnGround4(k_Ch4Start.x - 1.4f, k_Ch4Start.z - 1.4f), 0f, out var scarecrowParts);
+            BasketProp(scarecrowParts.Hand);
+            var tinMan = TinBoxFigure(forest, OnGround4(k_Ch4Start.x + 1.6f, k_Ch4Start.z - 2.2f), 0f, out _);
+
+            // ---- The Lion in the trees, the Kalidahs hidden in theirs ----
+            var lion = LionFigure(forest, OnGround4(k_LionHide.x, k_LionHide.y), 90f, out var lionParts);
+            var slap = Spot("SlapLion", lion, lionParts.Nose.position, Ch4("ch4_prompt_slap"), 3.0f, lionParts.HeadRenderer);
+            var rideScarecrow = Spot("RideScarecrow", lion, lionParts.Saddle.position, Ch4("ch4_prompt_ride_sc"), 3.6f, lionParts.BodyRenderer);
+            var rideDorothy = Spot("RideDorothy", lion, lionParts.Saddle.position, Ch4("ch4_prompt_ride_me"), 3.6f, lionParts.BodyRenderer);
+            var callLion = Spot("CallLion", paths, OnGround4(k_LionLand1.x, k_LionLand1.y - 0.4f, 1.0f), Ch4("ch4_prompt_ride_tin"), 3.6f, null);
+            var kalidahs = new List<Transform>();
+            for (int i = 0; i < k_KalidahStarts.Length; i++)
+                kalidahs.Add(KalidahFigure(forest, "Kalidah" + (i + 1), OnGround4(k_KalidahStarts[i].x, k_KalidahStarts[i].y), i == 0 ? 60f : -60f));
+
+            // ---- Camera, colour, systems, HUD ----
+            var rig = BuildCameraRig(cameraTarget, player.transform.position);
+            rig.Camera.backgroundColor = new Color(0.35f, 0.45f, 0.38f);
+            rig.Camera.clearFlags = CameraClearFlags.Skybox;
+
+            var volumeGo = new GameObject("GlobalVolume");
+            var volume = volumeGo.AddComponent<Volume>();
+            volume.isGlobal = true;
+            volume.sharedProfile = CreateVolumeProfile(k_Ch4VolumePath, 0f);       // Oz, in full colour
+            OzPost(volume.sharedProfile);
+            ForestPost(volume.sharedProfile);
+            DeepForestPost(volume.sharedProfile);
+            var grade = volumeGo.AddComponent<ColorGrade>();
+
+            var systems = new GameObject("Systems");
+            var cursor = systems.AddComponent<CursorController>();
+            systems.AddComponent<DebugHotkeys>();
+            var audioDirector = systems.AddComponent<AudioDirector>();
+            SetArray(audioDirector, "m_Clips", AudioArt.Clips());
+
+            var hud = BuildHud(player.GetComponent<PlayerInteractor>());
+            MenuBuilder.BuildPauseMenu(hud, cursor);
+            MenuUi.EventSystem();
+
+            // ---- Director ----
+            var director = systems.AddComponent<Ch4Director>();
+            Set(director, "m_Hud", hud);
+            Set(director, "m_Cursor", cursor);
+            Set(director, "m_Look", rig.Look);
+            Set(director, "m_PlayerCamera", rig.PlayerCam);
+            Set(director, "m_CameraFx", rig.Fx);
+            Set(director, "m_Grade", grade);
+            Set(director, "m_Player", player.GetComponent<PlayerController>());
+            Set(director, "m_Interactor", player.GetComponent<PlayerInteractor>());
+            Set(director, "m_Hand", hand);
+            Set(director, "m_WarmGlow", glow);
+            Set(director, "m_Toto", toto);
+            Set(director, "m_TotoBark", totoBark);
+            if (toto.TryGetComponent<CompanionAnimator>(out var totoAnim))
+                Set(director, "m_TotoAnim", totoAnim);
+
+            Set(director, "m_RoarSpot", roarSpot);
+            Set(director, "m_AmbushLanding", ambushLanding);
+            Set(director, "m_DitchEdge1", ditchEdge1);
+            Set(director, "m_LionStand1", lionStand1);
+            Set(director, "m_LionLand1", lionLand1);
+            Set(director, "m_WaitScarecrow1", waitScarecrow1);
+            Set(director, "m_WaitTin1", waitTin1);
+            Set(director, "m_DismountScarecrow", dismountScarecrow);
+            Set(director, "m_DismountDorothy", dismountDorothy);
+            Set(director, "m_DismountTin", dismountTin);
+            Set(director, "m_GrowlSpot", growlSpot);
+            Set(director, "m_DitchEdge2", ditchEdge2);
+            Set(director, "m_ForestExit", forestExit);
+            Set(director, "m_Scarecrow", scarecrow);
+            Set(director, "m_ScarecrowFollower", scarecrow.GetComponent<CompanionFollower>());
+            Set(director, "m_ScarecrowAgent", scarecrow.GetComponent<NavMeshAgent>());
+            Set(director, "m_TinMan", tinMan);
+            Set(director, "m_TinFollower", tinMan.GetComponent<CompanionFollower>());
+            Set(director, "m_TinAgent", tinMan.GetComponent<NavMeshAgent>());
+            Set(director, "m_Lion", lion);
+            Set(director, "m_LionFollower", lion.GetComponent<CompanionFollower>());
+            Set(director, "m_LionAgent", lion.GetComponent<NavMeshAgent>());
+            Set(director, "m_LionVisual", lionParts.Visual);
+            Set(director, "m_LionHead", lionParts.Head);
+            Set(director, "m_LionSaddle", lionParts.Saddle);
+            Set(director, "m_SlapLion", slap);
+            Set(director, "m_RideScarecrow", rideScarecrow);
+            Set(director, "m_RideDorothy", rideDorothy);
+            Set(director, "m_CallLion", callLion);
+            Set(director, "m_BridgeTree", bridge.Tree);
+            Set(director, "m_TrunkCollider", bridge.TrunkCollider);
+            Set(director, "m_BridgeDeck", bridge.Deck);
+            SetArray(director, "m_Gates", gates.Cast<Object>().ToArray());
+            Set(director, "m_BridgeSouth", bridge.SouthEnd);
+            Set(director, "m_BridgeNorth", bridge.NorthEnd);
+            Set(director, "m_ChopStand", bridge.ChopStand);
+            Set(director, "m_PushStand", bridge.PushStand);
+            Set(director, "m_RootStand", bridge.RootStand);
+            Set(director, "m_ChopTree", bridge.ChopTree);
+            Set(director, "m_ChopRoot", bridge.ChopRoot);
+            SetArray(director, "m_Kalidahs", kalidahs.Cast<Object>().ToArray());
+            SetArray(director, "m_Glint", glint.Cast<Object>().ToArray());
+            Texture2D Art(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Project/Art/Narration/{name}.png");
+            Set(director, "m_IntroArt", Art("N4_Intro"));
+            SetArray(director, "m_EndArt", new Object[] { Art("N4_End1"), Art("N4_End2") });
+
+            EditorSceneManager.SaveScene(scene, k_Ch4ScenePath);
+            MenuBuilder.ApplySceneList();
+            AssetDatabase.SaveAssets();
+            Debug.Log("[YBR] Built " + k_Ch4ScenePath);
+        }
+
+        static UnityEngine.Localization.LocalizedString Ch4(string key) => Loc.Get("Ch4", key);
+
+        /// <summary>Chapter 4's own colours (sRGB), named so they never overwrite another chapter's materials.</summary>
+        static void Ch4Materials()
+        {
+            // The forest floor: the meadow's texture, darker and browner than Chapter 3's under the deeper trees.
+            var floor = Mat("Ch4_ForestFloor", new Color(0.44f, 0.48f, 0.36f));
+            if (s_Materials.TryGetValue("OzGround", out var meadow) && meadow.GetTexture("_BaseMap") != null)
+            {
+                floor.SetTexture("_BaseMap", meadow.GetTexture("_BaseMap"));
+                floor.SetTextureScale("_BaseMap", meadow.GetTextureScale("_BaseMap"));
+                floor.SetColor("_BaseColor", new Color(0.46f, 0.5f, 0.38f));
+                EditorUtility.SetDirty(floor);
+            }
+            Mat("Ch4_LionFur", new Color(0.8f, 0.58f, 0.28f));
+            Mat("Ch4_Mane", new Color(0.5f, 0.3f, 0.12f));
+            Metal("Ch4_Tin", new Color(0.8f, 0.82f, 0.85f), 0.8f, 0.9f);
+            Metal("Ch4_TinDark", new Color(0.52f, 0.55f, 0.58f), 0.6f, 0.9f);
+            Mat("Ch4_KalidahFur", new Color(0.28f, 0.19f, 0.12f));
+            Mat("Ch4_KalidahHead", new Color(0.85f, 0.5f, 0.16f));
+            Mat("Ch4_DeadWood", new Color(0.36f, 0.28f, 0.18f));
+            Mat("Ch4_DeadLeaf", new Color(0.55f, 0.4f, 0.2f));
+            Mat("Ch4_Bark", new Color(0.3f, 0.22f, 0.14f));
+            Mat("Ch4_Leaves", new Color(0.18f, 0.36f, 0.13f));
+            Mat("Ch4_Rock", new Color(0.26f, 0.27f, 0.3f));
+            Mat("Ch4_FarMeadow", new Color(0.42f, 0.62f, 0.3f));
+        }
+
+        /// <summary>
+        /// Deeper than Chapter 3's forest: the same hard, near-white sun (REFERENCE_SAC B16) a shade
+        /// dimmer, the ambient under the leaves a shade darker, a touch more fog. Dark, but everything
+        /// near is clear and the light that gets through is bright.
+        /// </summary>
+        static void DeepForestLight(Light sun)
+        {
+            sun.intensity = 1.75f;
+            sun.transform.rotation = Quaternion.Euler(50f, 24f, 0f);
+            RenderSettings.ambientSkyColor = new Color(0.36f, 0.46f, 0.56f);
+            RenderSettings.ambientEquatorColor = new Color(0.3f, 0.4f, 0.26f);
+            RenderSettings.ambientGroundColor = new Color(0.1f, 0.13f, 0.08f);
+            RenderSettings.fogColor = new Color(0.56f, 0.66f, 0.6f);
+            RenderSettings.fogDensity = 0.0085f;
+        }
+
+        /// <summary>On top of ForestPost: a touch darker still.</summary>
+        static void DeepForestPost(VolumeProfile profile)
+        {
+            if (profile.TryGet<UnityEngine.Rendering.Universal.ColorAdjustments>(out var adjustments))
+                adjustments.postExposure.Override(-0.05f);
+            EditorUtility.SetDirty(profile);
+            AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>Pools of sunlight along the road (spot lights pointing down the sun), fewer than Chapter 3's: the crowns are closer here.</summary>
+        static void BuildDeepSunShafts(Transform parent)
+        {
+            var root = new GameObject("SunShafts").transform;
+            root.SetParent(parent);
+            var sunDirection = Quaternion.Euler(50f, 24f, 0f) * Vector3.forward;
+            foreach (var (x, z, strength) in new[] { (1f, -46f, 1f), (0f, -24f, 0.9f), (1f, -2f, 1f), (0.5f, 7f, 0.8f), (1f, 28f, 1f), (k_BridgeTreeBase.x + 2f, k_BridgeTreeBase.z - 3f, 0.8f) })
+            {
+                var ground = OnGround4(x, z);
+                var shaft = new GameObject("SunShaft");
+                shaft.transform.SetParent(root);
+                shaft.transform.SetPositionAndRotation(ground - sunDirection * 16f, Quaternion.LookRotation(sunDirection));
+                var light = shaft.AddComponent<Light>();
+                light.type = LightType.Spot;
+                light.color = new Color(1f, 0.95f, 0.76f);
+                light.intensity = 9f * strength;
+                light.range = 24f;
+                light.spotAngle = 26f;
+                light.innerSpotAngle = 10f;
+                light.shadows = LightShadows.None;
+            }
+        }
+
+        /// <summary>Where no tree may stand: the roads, the start, both gulfs and their banks, the bridge tree, the hiding places, the river.</summary>
+        static bool Ch4Bare(Vector3 p)
+        {
+            var flat = new Vector2(p.x, p.z);
+            float Off(Vector2[] line) => OzLand.DistanceToPolyline(flat, line, out _);
+            return Off(s_Ch4RoadSouth) < 2.9f || Off(s_Ch4RoadMid) < 2.9f || Off(s_Ch4RoadNorth) < 2.9f
+                || Vector2.Distance(flat, new Vector2(k_Ch4Start.x, k_Ch4Start.z)) < 4f
+                || Mathf.Abs(p.z - k_Gulf1.Centre) < k_Gulf1.HalfWidth + 2.2f
+                || Mathf.Abs(p.z - k_Gulf2.Centre) < k_Gulf2.HalfWidth + 2.2f
+                || Vector2.Distance(flat, new Vector2(k_BridgeTreeBase.x, k_BridgeTreeBase.z)) < 4.5f
+                || Vector2.Distance(flat, k_LionHide) < 2.2f
+                || Vector2.Distance(flat, k_AmbushLanding) < 3f
+                || k_KalidahStarts.Any(k => Vector2.Distance(flat, k) < 2.2f)
+                || p.z > k_RiverNear - 2f;
+        }
+
+        /// <summary>The forest floor's shader grass (GrassField, OzGrass), kept off the roads, the gulfs and the river.</summary>
+        static void BuildDeepForestGrass(Transform parent)
+        {
+            const string materialPath = k_MaterialDir + "/OzGrass.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
+            if (material == null)
+            {
+                Debug.LogWarning($"[YBR] Missing {materialPath}: build Chapter 1 once for the grass material.");
+                return;
+            }
+            var field = new GameObject("Grass").AddComponent<GrassField>();
+            field.transform.SetParent(parent);
+            GrassField.Lane Lane(Vector2[] points, float halfWidth) => new() { Points = points, HalfWidth = halfWidth };
+            // The gulfs and the river as lanes too: GrassField samples OzLand, which knows nothing of the cuts.
+            Vector2[] Across(float z) => new[] { new Vector2(-70f, z), new Vector2(70f, z) };
+            field.Configure(material,
+                new[] {
+                    Lane(s_Ch4RoadSouth, 1.4f), Lane(s_Ch4RoadMid, 1.4f), Lane(s_Ch4RoadNorth, 1.4f),
+                    Lane(Across(k_Gulf1.Centre), k_Gulf1.HalfWidth + 0.5f), Lane(Across(k_Gulf2.Centre), k_Gulf2.HalfWidth + 0.5f),
+                    Lane(Across(52f), 9f) },
+                new[] { new Vector3(k_Ch4Start.x, k_Ch4Start.z, 2f), new Vector3(k_BridgeTreeBase.x, k_BridgeTreeBase.z, 1.6f) },
+                new Rect[0],
+                new[] { new Vector3(-10f, -24f, 4f), new Vector3(8f, 30f, 4f) });
+        }
+    }
+}

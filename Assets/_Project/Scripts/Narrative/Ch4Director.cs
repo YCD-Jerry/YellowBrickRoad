@@ -1,0 +1,979 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
+using UnityEngine.SceneManagement;
+using YBR.Audio;
+using YBR.Core;
+using YBR.Gameplay;
+
+namespace YBR.Narrative
+{
+    /// <summary>
+    /// Chapter 4, "The Cowardly Lion" (docs/chapters/ch4_cowardly_lion.md; book chapters VI and VII):
+    /// Dorothy, Toto, the Scarecrow and the Tin Woodman walk a dark road under dead branches; a Lion
+    /// bounds out, knocks the Scarecrow spinning and the Tin Woodman over, and goes for Toto, till
+    /// Dorothy slaps his nose; he weeps that he is a coward, and joins them to ask Oz for courage. He
+    /// leaps a great gulf three times with each of them on his back (the player rides the second leap,
+    /// the view stays theirs), the Tin Woodman fells a tree across a wider gulf, two Kalidahs follow them
+    /// onto it and go down with it when he chops the root end, and the thinning trees open on a broad
+    /// river and a far green glint. Steps 4-0 to 4-6 follow the script. Nothing here ever fails.
+    /// </summary>
+    public class Ch4Director : StoryDirector
+    {
+        /// <summary>The string table (Ch4.tsv).</summary>
+        const string k_Table = "Ch4";
+
+        [Header("Spots on the road")]
+        [Tooltip("Past here the roar is heard.")]
+        [SerializeField] Transform m_RoarSpot;
+        [Tooltip("Where the Lion lands on the road, ahead of her.")]
+        [SerializeField] Transform m_AmbushLanding;
+        [SerializeField] Transform m_DitchEdge1;
+        [Tooltip("Where the Lion jumps from, on the first gulf's south bank.")]
+        [SerializeField] Transform m_LionStand1;
+        [Tooltip("Where he lands on its north bank.")]
+        [SerializeField] Transform m_LionLand1;
+        [SerializeField] Transform m_WaitScarecrow1;
+        [SerializeField] Transform m_WaitTin1;
+        [SerializeField] Transform m_DismountScarecrow;
+        [SerializeField] Transform m_DismountDorothy;
+        [SerializeField] Transform m_DismountTin;
+        [Tooltip("Past here the Kalidahs are heard.")]
+        [SerializeField] Transform m_GrowlSpot;
+        [SerializeField] Transform m_DitchEdge2;
+        [SerializeField] Transform m_ForestExit;
+
+        [Header("The Scarecrow")]
+        [SerializeField] Transform m_Scarecrow;
+        [SerializeField] CompanionFollower m_ScarecrowFollower;
+        [SerializeField] NavMeshAgent m_ScarecrowAgent;
+
+        [Header("The Tin Woodman")]
+        [SerializeField] Transform m_TinMan;
+        [SerializeField] CompanionFollower m_TinFollower;
+        [SerializeField] NavMeshAgent m_TinAgent;
+
+        [Header("The Lion")]
+        [SerializeField] Transform m_Lion;
+        [SerializeField] CompanionFollower m_LionFollower;
+        [SerializeField] NavMeshAgent m_LionAgent;
+        [Tooltip("His body, head and mane: squashed for a crouch, stretched in a leap.")]
+        [SerializeField] Transform m_LionVisual;
+        [SerializeField] Transform m_LionHead;
+        [Tooltip("On his back, where riders sit.")]
+        [SerializeField] Transform m_LionSaddle;
+        [SerializeField] Interactable m_SlapLion;
+        [SerializeField] Interactable m_RideScarecrow;
+        [SerializeField] Interactable m_RideDorothy;
+        [Tooltip("On the north bank: call him back for the Tin Woodman.")]
+        [SerializeField] Interactable m_CallLion;
+
+        [Header("The bridge tree")]
+        [SerializeField] Transform m_BridgeTree;
+        [SerializeField] Collider m_TrunkCollider;
+        [Tooltip("The walkway on the lying trunk, with its ramps and rails; off until the tree is down.")]
+        [SerializeField] GameObject m_BridgeDeck;
+        [Tooltip("The pieces of bank wall where the bridge meets them; off while the bridge stands.")]
+        [SerializeField] GameObject[] m_Gates;
+        [SerializeField] Transform m_BridgeSouth;
+        [SerializeField] Transform m_BridgeNorth;
+        [SerializeField] Transform m_ChopStand;
+        [SerializeField] Transform m_PushStand;
+        [SerializeField] Transform m_RootStand;
+        [SerializeField] Interactable m_ChopTree;
+        [SerializeField] Interactable m_ChopRoot;
+
+        [Header("The Kalidahs")]
+        [SerializeField] Transform[] m_Kalidahs;
+
+        [Header("The Emerald City, far off")]
+        [SerializeField] Renderer[] m_Glint;
+        [SerializeField] Color m_GlintColor = new(0.3f, 1f, 0.5f);
+
+        [Header("Storybook illustrations (ART queue; empty until painted)")]
+        [SerializeField] Texture2D m_IntroArt;
+        [SerializeField] Texture2D[] m_EndArt;
+
+        static LocalizedString L(string key) => Loc.Get(k_Table, key);
+        static LocalizedString Lion => L("ch4_spk_lion");
+        static LocalizedString TinMan => L("ch4_spk_tinman");
+        static LocalizedString Scarecrow => L("ch4_spk_scarecrow");
+        static LocalizedString Roar => L("ch4_spk_roar");
+        static LocalizedString Growl => L("ch4_spk_growl");
+
+        static readonly int k_EmissionColor = Shader.PropertyToID("_EmissionColor");
+
+        readonly Dictionary<Transform, Transform> m_HomeParents = new();
+        float m_ForestFog;
+        bool m_OutOfForest;
+
+        Transform Player => m_Player.transform;
+
+        protected override IEnumerable<Transform> Bystanders => new[] { m_Toto.transform, Player, m_Scarecrow, m_TinMan, m_Lion };
+
+        IEnumerator Start()
+        {
+            m_Hud.SetFadeInstant(1f);
+            SetPlayerControl(false);
+            m_Toto.Stay();
+            foreach (var spot in new[] { m_SlapLion, m_RideScarecrow, m_RideDorothy, m_CallLion, m_ChopTree, m_ChopRoot })
+                if (spot != null)
+                    spot.enabled = false;
+            // The Lion waits in the trees; he is nobody's companion yet.
+            m_LionAgent.enabled = false;
+            m_LionFollower.enabled = false;
+            if (m_BridgeDeck != null)
+                m_BridgeDeck.SetActive(false);
+            foreach (var kalidah in m_Kalidahs)
+                if (kalidah != null)
+                    kalidah.gameObject.SetActive(false);
+            foreach (var who in new[] { Player, m_Toto.transform, m_Scarecrow, m_TinMan })
+                m_HomeParents[who] = who.parent;
+            SetGlint(0.25f);
+            m_ForestFog = RenderSettings.fogDensity;
+            m_Grade.SetSaturation(0f);
+
+            yield return LocalizationSettings.InitializationOperation;
+            Sound?.SetAmbience(AudioDirector.Ambience.Oz);
+            Sound?.SetIndoors(false);
+
+            // 4-0 Title and the opening pages.
+            yield return m_Hud.ShowTitleCard(L("ch4_title"), 4);
+            yield return m_Hud.ShowNarration(null, new[] { L("ch4_intro_1"), L("ch4_intro_2") }, new Texture[] { null, m_IntroArt });
+
+            // 4-1 The dark road: she walks, the three follow, and the talk moves on by itself.
+            yield return m_Hud.FadeTo(0f, 1.5f);
+            Sound?.PlayMusic("MUS-06", 3f);
+            SetPlayerControl(true);
+            FollowAll();
+            m_Hud.SetObjective(L("ch4_obj_road"));
+            yield return Musing(4.5f, (Dorothy, L("ch4_dor_001")), (TinMan, L("ch4_tin_001")), (TinMan, L("ch4_tin_002")), (Scarecrow, L("ch4_sc_001")));
+            yield return WaitWithHint(() => Player.position.z > m_RoarSpot.position.z, L("ch4_hint_road"));
+            m_Hud.ClearObjective();
+
+            // 4-2 The Lion bounds into the road; she slaps his nose.
+            yield return TheLionBounds();
+            m_Hud.SetObjective(L("ch4_obj_slap"));
+            yield return WaitForInteract(m_SlapLion, L("ch4_hint_slap"));
+            m_Hud.ClearObjective();
+            yield return TheSlap();
+
+            // 4-4 The first gulf: three leaps.
+            m_Hud.SetObjective(L("ch4_obj_ditch"));
+            Mark(m_DitchEdge1);
+            yield return WaitWithHint(() => PlanarDistance(Player.position, m_DitchEdge1.position) < 4f, L("ch4_hint_ditch"));
+            Unmark(m_DitchEdge1);
+            m_Hud.ClearObjective();
+            yield return TheFirstGulf();
+
+            // 4-5 The Kalidahs' woods and the second gulf.
+            m_Hud.SetObjective(L("ch4_obj_onward"));
+            yield return Musing(6f, (null, L("ch4_narr_gloom")));
+            yield return WaitWithHint(() => Player.position.z > m_GrowlSpot.position.z, L("ch4_hint_onward"));
+            yield return TheGrowl();
+            m_Hud.SetObjective(L("ch4_obj_ditch"));
+            Mark(m_DitchEdge2);
+            yield return WaitWithHint(() => PlanarDistance(Player.position, m_DitchEdge2.position) < 4f, L("ch4_hint_ditch"));
+            Unmark(m_DitchEdge2);
+            m_Hud.ClearObjective();
+            yield return TheSecondGulf();
+
+            // 4-6 Out of the forest to the river: the fog lifts as she goes north.
+            m_Hud.SetObjective(L("ch4_obj_river"));
+            Mark(m_ForestExit);
+            StartCoroutine(FogLifts());
+            yield return WaitWithHint(() => PlanarDistance(Player.position, m_ForestExit.position) < 5f, L("ch4_hint_river"));
+            Unmark(m_ForestExit);
+            m_Hud.ClearObjective();
+            m_OutOfForest = true;
+            yield return TheRiver();
+
+            yield return m_Hud.FadeTo(1f, 1.8f);
+            Sound?.PlayMusic(null, 3f);
+            yield return m_Hud.ShowNarration(null, new[] { L("ch4_end_1"), L("ch4_end_2") }, m_EndArt);
+            GameSettings.CompleteChapter(4);
+            bool hasMap = Application.CanStreamedLevelBeLoaded("MainMenu");
+            m_Hud.SetContinueText(UI(hasMap ? "ui_to_map" : "ui_restart"));
+            yield return m_Hud.ShowNarration(L("ch4_end_card"));
+            SceneManager.LoadScene(hasMap ? "MainMenu" : SceneManager.GetActiveScene().name);
+        }
+
+        // ---- The party ----
+
+        void FollowAll()
+        {
+            m_Toto.Follow(Player);
+            m_ScarecrowFollower.Follow(Player);
+            m_TinFollower.Follow(Player);
+            if (m_LionFollower.enabled)
+                m_LionFollower.Follow(Player);
+        }
+
+        void StayAll()
+        {
+            m_Toto.Stay();
+            m_ScarecrowFollower.Stay();
+            m_TinFollower.Stay();
+            if (m_LionFollower.enabled)
+                m_LionFollower.Stay();
+        }
+
+        /// <summary>The point on whatever solid ground is under <paramref name="p"/> (figures and props are never ground).</summary>
+        static Vector3 Grounded(Vector3 p)
+        {
+            if (GroundBelow(p, out var height))
+                p.y = height;
+            return p;
+        }
+
+        static void OntoNavMesh(NavMeshAgent agent, Vector3 near)
+        {
+            agent.enabled = true;
+            if (NavMesh.SamplePosition(near, out var hit, 3f, NavMesh.AllAreas))
+                agent.Warp(hit.position);
+        }
+
+        /// <summary>
+        /// Moves a figure straight through a list of points at <paramref name="speed"/>, feet on whatever
+        /// is under them (the ground, or the bridge deck), turning into each leg. No crowd avoidance: on a
+        /// bridge a sidestep would be a fall.
+        /// </summary>
+        static IEnumerator Glide(Transform who, IList<Vector3> points, float speed)
+        {
+            foreach (var target in points)
+            {
+                while (true)
+                {
+                    var offset = target - who.position;
+                    offset.y = 0f;
+                    float step = speed * Time.deltaTime;
+                    if (offset.magnitude <= step)
+                    {
+                        who.position = Grounded(new Vector3(target.x, who.position.y, target.z));
+                        break;
+                    }
+                    var next = Grounded(who.position + offset.normalized * step);
+                    var flat = next - who.position;
+                    flat.y = 0f;
+                    if (flat.sqrMagnitude > 0.000001f)
+                        who.rotation = Quaternion.RotateTowards(who.rotation, Quaternion.LookRotation(flat), 540f * Time.deltaTime);
+                    who.position = next;
+                    yield return null;
+                }
+            }
+        }
+
+        // ---- The Lion's moves ----
+
+        /// <summary>His body squashes toward <paramref name="y"/> and back: a crouch, a landing, a breath.</summary>
+        IEnumerator Squash(float y, float seconds)
+        {
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                float k = Mathf.Sin(Mathf.PI * t / seconds);
+                m_LionVisual.localScale = new Vector3(1f + (1f - y) * 0.5f * k, Mathf.Lerp(1f, y, k), 1f + (1f - y) * 0.3f * k);
+                yield return null;
+            }
+            m_LionVisual.localScale = Vector3.one;
+        }
+
+        /// <summary>
+        /// "Giving a great spring, he shot through the air" (book VII): a crouch, a parabola to
+        /// <paramref name="to"/> with his nose tipping up then down, a landing squash. Whatever sits on
+        /// his saddle flies with him.
+        /// </summary>
+        IEnumerator Leap(Vector3 to, float seconds, float height, bool crouch = true)
+        {
+            var from = m_Lion.position;
+            var flat = to - from;
+            flat.y = 0f;
+            var facing = flat.sqrMagnitude > 0.001f ? Quaternion.LookRotation(flat) : m_Lion.rotation;
+            if (crouch)
+            {
+                yield return Face(m_Lion, to, 0.3f);
+                yield return Squash(0.76f, 0.4f);
+            }
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                float k = t / seconds;
+                var p = Vector3.Lerp(from, to, k);
+                p.y += height * 4f * k * (1f - k);
+                float pitch = Mathf.Lerp(-24f, 30f, k);
+                m_Lion.SetPositionAndRotation(p, facing * Quaternion.Euler(pitch, 0f, 0f));
+                float stretch = Mathf.Sin(Mathf.PI * k);
+                m_LionVisual.localScale = new Vector3(1f, 1f + 0.08f * stretch, 1f + 0.2f * stretch);
+                yield return null;
+            }
+            m_Lion.SetPositionAndRotation(to, facing);
+            m_LionVisual.localScale = Vector3.one;
+            AudioDirector.PlayAt("SFX-23", to, 0.7f);
+            yield return Squash(0.88f, 0.22f);
+        }
+
+        /// <summary>A short rush at <paramref name="target"/>, stopping a pace short.</summary>
+        IEnumerator Lunge(Vector3 target)
+        {
+            var dir = target - m_Lion.position;
+            dir.y = 0f;
+            if (dir.magnitude < 1.6f)
+                yield break;
+            var to = Grounded(target - dir.normalized * 1.5f);
+            yield return Leap(to, 0.35f, 0.5f, crouch: false);
+        }
+
+        /// <summary>He pants like a big dog that has run too long.</summary>
+        IEnumerator Panting(float seconds)
+        {
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                float k = 0.5f + 0.5f * Mathf.Sin(t * 9f);
+                m_LionVisual.localScale = new Vector3(1f + 0.03f * k, 1f - 0.03f * k, 1f + 0.02f * k);
+                yield return null;
+            }
+            m_LionVisual.localScale = Vector3.one;
+        }
+
+        // ---- 4-2 ----
+
+        /// <summary>
+        /// A roar; he bounds onto the road ahead of her, sends the Scarecrow spinning to its edge with one
+        /// blow, strikes the Tin Woodman over, and turns on Toto, who has run barking at him. She is held
+        /// still to see it (the view stays hers), then runs to him.
+        /// </summary>
+        IEnumerator TheLionBounds()
+        {
+            SetPlayerControl(false);
+            StayAll();
+            m_Hud.Say(Roar, L("ch4_roar_line"), 2.5f);
+            yield return new WaitForSeconds(0.7f);
+            yield return Leap(Grounded(m_AmbushLanding.position), 0.9f, 2.6f, crouch: false);
+            yield return Face(m_Lion, m_Scarecrow.position, 0.25f);
+            yield return Lunge(m_Scarecrow.position);
+            StartCoroutine(ScarecrowSpins());
+            yield return new WaitForSeconds(0.55f);
+            yield return Face(m_Lion, m_TinMan.position, 0.25f);
+            yield return Lunge(m_TinMan.position);
+            StartCoroutine(TinFallsOver());
+            yield return new WaitForSeconds(0.5f);
+            yield return m_Hud.ShowNarration(null, L("ch4_narr_lion"));
+            // Toto runs at him, barking; the great jaws open.
+            m_TotoBark.Bark();
+            var towardLion = m_Lion.position + (m_Toto.transform.position - m_Lion.position).normalized * 2.0f;
+            m_Toto.MoveTo(towardLion, true);
+            yield return WaitUntilOrTimeout(() => m_Toto.HasArrived, 4f);
+            m_Toto.Stay();
+            m_TotoBark.Bark();
+            yield return Face(m_Lion, m_Toto.transform.position, 0.3f);
+            yield return RotateLocal(m_LionHead, Quaternion.Euler(-16f, 0f, 0f), 0.4f);
+            yield return m_Hud.ShowNarration(null, L("ch4_narr_toto"), L("ch4_narr_slap"));
+            SetPlayerControl(true);
+        }
+
+        /// <summary>"Spinning over and over to the edge of the road": off the mesh, away from the Lion, round and down.</summary>
+        IEnumerator ScarecrowSpins()
+        {
+            m_ScarecrowAgent.enabled = false;
+            var from = m_Scarecrow.position;
+            var away = from - m_Lion.position;
+            away.y = 0f;
+            away = away.sqrMagnitude > 0.01f ? away.normalized : m_Lion.right;
+            var to = Grounded(from + away * 2.8f);
+            float yaw = m_Scarecrow.eulerAngles.y;
+            const float seconds = 0.9f;
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                float k = t / seconds;
+                var p = Vector3.Lerp(from, to, k);
+                p.y += 0.5f * Mathf.Sin(Mathf.PI * k);
+                m_Scarecrow.SetPositionAndRotation(p, Quaternion.Euler(-80f * Mathf.SmoothStep(0f, 1f, k), yaw + 720f * k, 0f));
+                yield return null;
+            }
+            m_Scarecrow.SetPositionAndRotation(to, Quaternion.Euler(-80f, yaw, 0f));
+            AudioDirector.PlayAt("SFX-23", to, 0.3f);
+        }
+
+        /// <summary>"The Woodman fell over in the road and lay still": he tips over backward, stiff as a post.</summary>
+        IEnumerator TinFallsOver()
+        {
+            m_TinAgent.enabled = false;
+            var rest = m_TinMan.rotation;
+            var down = Quaternion.Euler(0f, m_TinMan.eulerAngles.y, 0f) * Quaternion.Euler(-86f, 0f, 0f);
+            const float seconds = 0.6f;
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                float k = t / seconds;
+                m_TinMan.rotation = Quaternion.Slerp(rest, down, k * k);
+                yield return null;
+            }
+            m_TinMan.rotation = down;
+            AudioDirector.PlayAt("SFX-25", m_TinMan.position, 0.7f);
+        }
+
+        /// <summary>She sets a fallen friend on his feet again, and he is back on the mesh.</summary>
+        IEnumerator PickUp(Transform who, NavMeshAgent agent)
+        {
+            var from = who.rotation;
+            var flat = Player.position - who.position;
+            flat.y = 0f;
+            var to = flat.sqrMagnitude > 0.01f ? Quaternion.LookRotation(flat) : Quaternion.Euler(0f, who.eulerAngles.y, 0f);
+            const float seconds = 0.7f;
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                who.rotation = Quaternion.Slerp(from, to, Mathf.SmoothStep(0f, 1f, t / seconds));
+                yield return null;
+            }
+            who.rotation = to;
+            who.position = Grounded(who.position);
+            OntoNavMesh(agent, who.position);
+        }
+
+        /// <summary>
+        /// The slap: his head jolts, he rubs his nose, hangs his head, and the long talk of book VI
+        /// follows: coward, stuffed, tin, "a meat dog", the heart that beats fast, brains, and what each
+        /// will ask of Oz. Then he joins (4-3), and Toto keeps back a moment before making friends.
+        /// </summary>
+        IEnumerator TheSlap()
+        {
+            SetPlayerControl(false);
+            yield return Face(Player, m_Lion.position, 0.25f);
+            AudioDirector.PlayAt("SFX-23", m_LionHead.position, 0.5f);
+            yield return RotateLocal(m_LionHead, Quaternion.Euler(8f, 28f, 0f), 0.1f);
+            yield return RotateLocal(m_LionHead, Quaternion.identity, 0.45f);
+            yield return Conversation((Dorothy, L("ch4_dor_002")), (Lion, L("ch4_lion_001")), (Dorothy, L("ch4_dor_003")));
+            yield return RotateLocal(m_LionHead, Quaternion.Euler(26f, 0f, 0f), 0.7f);
+            yield return Conversation((Lion, L("ch4_lion_002")), (Dorothy, L("ch4_dor_004")), (Lion, L("ch4_lion_003")));
+            yield return m_Hud.ShowNarration(null, L("ch4_narr_pickup"));
+            yield return PickUp(m_Scarecrow, m_ScarecrowAgent);
+            yield return Conversation((Dorothy, L("ch4_dor_005")), (Lion, L("ch4_lion_004")), (Dorothy, L("ch4_dor_006")));
+            yield return PickUp(m_TinMan, m_TinAgent);
+            yield return Conversation(
+                (Lion, L("ch4_lion_005")), (Dorothy, L("ch4_dor_007")), (Lion, L("ch4_lion_006")), (Dorothy, L("ch4_dor_008")),
+                (Lion, L("ch4_lion_007")), (Dorothy, L("ch4_dor_009")), (Lion, L("ch4_lion_008")), (Lion, L("ch4_lion_009")),
+                (Scarecrow, L("ch4_sc_002")), (Lion, L("ch4_lion_010")), (TinMan, L("ch4_tin_003")), (Lion, L("ch4_lion_011")),
+                (TinMan, L("ch4_tin_004")), (Lion, L("ch4_lion_012")), (Scarecrow, L("ch4_sc_003")), (Lion, L("ch4_lion_013")),
+                (Scarecrow, L("ch4_sc_004")), (TinMan, L("ch4_tin_005")), (Dorothy, L("ch4_dor_010")), (Lion, L("ch4_lion_014")),
+                (Scarecrow, L("ch4_sc_005")), (TinMan, L("ch4_tin_006")), (Dorothy, L("ch4_dor_011")), (Lion, L("ch4_lion_015")),
+                (Dorothy, L("ch4_dor_012")), (Lion, L("ch4_lion_016")));
+            yield return RotateLocal(m_LionHead, Quaternion.identity, 0.5f);
+
+            // 4-3 He is one of the party now.
+            OntoNavMesh(m_LionAgent, m_Lion.position);
+            m_LionFollower.enabled = true;
+            yield return m_Hud.ShowNarration(null, L("ch4_narr_join"));
+            yield return Conversation((Dorothy, L("ch4_dor_013")), (Lion, L("ch4_lion_017")));
+            yield return m_Hud.ShowNarration(null, L("ch4_narr_friends"));
+            FollowAll();
+            SetPlayerControl(true);
+        }
+
+        // ---- 4-4 ----
+
+        /// <summary>A figure climbs onto the Lion's back (off its mesh, parented to the saddle) with a little hop.</summary>
+        IEnumerator Mount(Transform who, NavMeshAgent agent, Vector3 offset)
+        {
+            agent.enabled = false;
+            var from = who.position;
+            var fromRot = who.rotation;
+            const float seconds = 0.7f;
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, t / seconds);
+                var target = m_LionSaddle.TransformPoint(offset);
+                var p = Vector3.Lerp(from, target, k);
+                p.y += 0.7f * Mathf.Sin(Mathf.PI * k);
+                who.SetPositionAndRotation(p, Quaternion.Slerp(fromRot, m_LionSaddle.rotation, k));
+                yield return null;
+            }
+            who.SetParent(m_LionSaddle, true);
+            who.SetLocalPositionAndRotation(offset, Quaternion.identity);
+        }
+
+        /// <summary>A figure gets down at <paramref name="to"/> and is back on the mesh there.</summary>
+        IEnumerator Dismount(Transform who, NavMeshAgent agent, Transform to)
+        {
+            who.SetParent(m_HomeParents.TryGetValue(who, out var home) ? home : null, true);
+            var from = who.position;
+            var fromRot = who.rotation;
+            var target = Grounded(to.position);
+            var toRot = Quaternion.Euler(0f, m_Lion.eulerAngles.y, 0f);
+            const float seconds = 0.5f;
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, t / seconds);
+                var p = Vector3.Lerp(from, target, k);
+                p.y += 0.4f * Mathf.Sin(Mathf.PI * k);
+                who.SetPositionAndRotation(p, Quaternion.Slerp(fromRot, toRot, k));
+                yield return null;
+            }
+            who.SetPositionAndRotation(target, toRot);
+            OntoNavMesh(agent, target);
+        }
+
+        /// <summary>
+        /// Dorothy climbs on with Toto in her arms: her controller is off and she rides the saddle, so the
+        /// leap carries her and her camera target; the look driver stays hers, so she can turn and look
+        /// down into the gulf as she flies.
+        /// </summary>
+        IEnumerator MountDorothy()
+        {
+            m_Toto.Stay();
+            m_Toto.Agent.enabled = false;
+            m_Player.enabled = false;
+            m_Player.GetComponent<CharacterController>().enabled = false;
+            // Seated, not walking: her locomotion animator would read the ride as running.
+            if (m_Player.TryGetComponent<HumanoidAnimator>(out var walkAnim))
+                walkAnim.enabled = false;
+            var animator = m_Player.GetComponentInChildren<Animator>();
+            if (animator != null && animator.runtimeAnimatorController != null)
+                animator.SetFloat("Speed", 0f);
+            var who = Player;
+            var toto = m_Toto.transform;
+            var from = who.position;
+            var fromRot = who.rotation;
+            var totoFrom = toto.position;
+            var totoOffset = new Vector3(0.3f, 0.35f, 0.3f);
+            const float seconds = 0.8f;
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, t / seconds);
+                var p = Vector3.Lerp(from, m_LionSaddle.position, k);
+                p.y += 0.6f * Mathf.Sin(Mathf.PI * k);
+                who.SetPositionAndRotation(p, Quaternion.Slerp(fromRot, m_LionSaddle.rotation, k));
+                var tp = Vector3.Lerp(totoFrom, m_LionSaddle.TransformPoint(totoOffset), k);
+                tp.y += 0.5f * Mathf.Sin(Mathf.PI * k);
+                toto.SetPositionAndRotation(tp, m_LionSaddle.rotation);
+                yield return null;
+            }
+            who.SetParent(m_LionSaddle, true);
+            who.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            toto.SetParent(m_LionSaddle, true);
+            toto.SetLocalPositionAndRotation(totoOffset, Quaternion.identity);
+        }
+
+        void DismountDorothy(Transform to)
+        {
+            var who = Player;
+            who.SetParent(m_HomeParents.TryGetValue(who, out var home) ? home : null, true);
+            var target = Grounded(to.position);
+            var facing = Quaternion.Euler(0f, m_Lion.eulerAngles.y, 0f);
+            m_Player.enabled = true;
+            m_Player.Teleport(target, facing);
+            if (m_Player.TryGetComponent<HumanoidAnimator>(out var walkAnim))
+                walkAnim.enabled = true;
+            var toto = m_Toto.transform;
+            toto.SetParent(m_HomeParents.TryGetValue(toto, out var totoHome) ? totoHome : null, true);
+            toto.SetPositionAndRotation(Grounded(target + facing * Vector3.right * 0.9f), facing);
+            OntoNavMesh(m_Toto.Agent, toto.position);
+        }
+
+        /// <summary>
+        /// The gulf: the talk, everyone to the bank, then three leaps the player starts with F: the
+        /// Scarecrow first, Dorothy (with Toto) second, riding, and the Tin Woodman fetched last.
+        /// </summary>
+        IEnumerator TheFirstGulf()
+        {
+            SetPlayerControl(false);
+            StayAll();
+            yield return Face(Player, m_LionLand1.position, 0.3f);
+            yield return m_Hud.ShowNarration(null, L("ch4_narr_ditch1"), L("ch4_narr_ditch1b"));
+            yield return Conversation((Dorothy, L("ch4_dor_014")), (TinMan, L("ch4_tin_007")), (Scarecrow, L("ch4_sc_006")), (Lion, L("ch4_lion_018")),
+                (Scarecrow, L("ch4_sc_007")), (Lion, L("ch4_lion_019")), (Scarecrow, L("ch4_sc_008")), (Lion, L("ch4_lion_020")));
+            m_LionFollower.MoveTo(m_LionStand1.position, false);
+            m_ScarecrowFollower.MoveTo(m_WaitScarecrow1.position, false);
+            m_TinFollower.MoveTo(m_WaitTin1.position, false);
+            yield return WaitUntilOrTimeout(() => m_LionFollower.HasArrived && m_ScarecrowFollower.HasArrived && m_TinFollower.HasArrived, 9f);
+            m_LionFollower.Stay();
+            m_ScarecrowFollower.Stay();
+            m_TinFollower.Stay();
+            yield return Face(m_Lion, m_LionLand1.position, 0.3f);
+            SetPlayerControl(true);
+
+            // First, the Scarecrow.
+            m_Hud.SetObjective(L("ch4_obj_ride_sc"));
+            yield return WaitForInteract(m_RideScarecrow, L("ch4_hint_ride"));
+            m_Hud.ClearObjective();
+            SetPlayerControl(false);
+            yield return Face(Player, m_Lion.position, 0.3f);
+            yield return Mount(m_Scarecrow, m_ScarecrowAgent, new Vector3(0f, 0.05f, -0.15f));
+            yield return Conversation((Scarecrow, L("ch4_sc_009")), (Lion, L("ch4_lion_021")));
+            m_LionFollower.Stay();
+            m_LionFollower.enabled = false;
+            m_LionAgent.enabled = false;        // off the mesh while he flies
+            yield return Leap(Grounded(m_LionLand1.position), 1.1f, 3.2f);
+            yield return Dismount(m_Scarecrow, m_ScarecrowAgent, m_DismountScarecrow);
+            yield return new WaitForSeconds(0.3f);
+            yield return Leap(Grounded(m_LionStand1.position), 1.1f, 3.2f);
+            yield return Face(m_Lion, Player.position, 0.3f);
+            yield return m_Hud.ShowNarration(null, L("ch4_narr_jump1"));
+            yield return Conversation((Lion, L("ch4_lion_022")));
+            SetPlayerControl(true);
+
+            // Second, Dorothy, with Toto in her arms: the player rides.
+            m_Hud.SetObjective(L("ch4_obj_ride_me"));
+            yield return WaitForInteract(m_RideDorothy, L("ch4_hint_ride"));
+            m_Hud.ClearObjective();
+            SetPlayerControl(false);
+            yield return MountDorothy();
+            yield return Leap(Grounded(m_LionLand1.position), 1.25f, 3.4f);
+            DismountDorothy(m_DismountDorothy);
+            yield return new WaitForSeconds(0.3f);
+            yield return m_Hud.ShowNarration(null, L("ch4_narr_jump2"));
+            yield return Conversation((Dorothy, L("ch4_dor_015")));
+            yield return Leap(Grounded(m_LionStand1.position), 1.1f, 3.2f);
+            SetPlayerControl(true);
+
+            // Third, the Tin Woodman, called for from the far bank.
+            m_Hud.SetObjective(L("ch4_obj_ride_tin"));
+            yield return WaitForInteract(m_CallLion, L("ch4_hint_ride"));
+            m_Hud.ClearObjective();
+            SetPlayerControl(false);
+            yield return Face(Player, m_Lion.position, 0.3f);
+            yield return Mount(m_TinMan, m_TinAgent, new Vector3(0f, 0.05f, -0.15f));
+            yield return Leap(Grounded(m_LionLand1.position), 1.2f, 3.2f);
+            yield return Dismount(m_TinMan, m_TinAgent, m_DismountTin);
+            OntoNavMesh(m_LionAgent, m_Lion.position);
+            m_LionFollower.enabled = true;
+            yield return Face(m_Lion, Player.position, 0.3f);
+            yield return m_Hud.ShowNarration(null, L("ch4_narr_jump3"));
+            StartCoroutine(Panting(5f));
+            yield return Conversation((Lion, L("ch4_lion_023")), (Dorothy, L("ch4_dor_016")));
+            FollowAll();
+            SetPlayerControl(true);
+        }
+
+        // ---- 4-5 ----
+
+        /// <summary>Strange noises in the depths of the forest; the Lion whispers whose country this is (lines move on by themselves).</summary>
+        IEnumerator TheGrowl()
+        {
+            m_Hud.Say(Growl, L("ch4_growl_line"), 2.5f);
+            yield return new WaitForSeconds(1.6f);
+            yield return Musing(5f, (Lion, L("ch4_lion_024")), (Dorothy, L("ch4_dor_017")), (Lion, L("ch4_lion_025")), (Dorothy, L("ch4_dor_018")));
+        }
+
+        /// <summary>
+        /// The wider gulf: the Scarecrow's idea, the Tin Woodman chops (F), the tree falls across; she
+        /// crosses, the Kalidahs come, the others cross after her, the Lion roars and crosses, the beasts
+        /// follow onto the tree, and the Tin Woodman chops the root end (F).
+        /// </summary>
+        IEnumerator TheSecondGulf()
+        {
+            SetPlayerControl(false);
+            StayAll();
+            yield return Face(Player, m_BridgeTree.position, 0.3f);
+            yield return m_Hud.ShowNarration(null, L("ch4_narr_ditch2"));
+            yield return Conversation((Lion, L("ch4_lion_026")), (Scarecrow, L("ch4_sc_010")), (Lion, L("ch4_lion_027")), (TinMan, L("ch4_tin_008")));
+            SetPlayerControl(true);
+            m_Hud.SetObjective(L("ch4_obj_chop_tree"));
+            yield return WaitForInteract(m_ChopTree, L("ch4_hint_chop_tree"));
+            m_Hud.ClearObjective();
+            yield return TreeFalls();
+
+            m_Hud.SetObjective(L("ch4_obj_cross"));
+            Mark(m_BridgeNorth);
+            yield return WaitWithHint(() => Player.position.z > m_BridgeSouth.position.z + 3.5f, L("ch4_hint_cross"));
+            yield return KalidahsAppear();
+            yield return WaitWithHint(() => Player.position.z > m_BridgeNorth.position.z - 1.5f, L("ch4_hint_cross"));
+            Unmark(m_BridgeNorth);
+            m_Hud.ClearObjective();
+            yield return TheChase();
+
+            m_Hud.SetObjective(L("ch4_obj_chop_root"));
+            yield return WaitForInteract(m_ChopRoot, L("ch4_hint_chop_root"));
+            m_Hud.ClearObjective();
+            yield return TreeDrops();
+        }
+
+        IEnumerator Chops(Transform at, int swings)
+        {
+            for (int i = 0; i < swings; i++)
+            {
+                yield return Bow(m_TinMan, 34f, 0.5f);
+                AudioDirector.PlayAt("SFX-23", at.position, 0.8f);
+                yield return new WaitForSeconds(0.15f);
+            }
+        }
+
+        /// <summary>
+        /// He chops it nearly through, the Lion pushes, and the tree tips over the gulf and lands on the
+        /// far bank: the trunk's collider goes off, the deck comes on, the bank gates open.
+        /// </summary>
+        IEnumerator TreeFalls()
+        {
+            SetPlayerControl(false);
+            StayAll();
+            m_TinFollower.MoveTo(m_ChopStand.position, false);
+            yield return WaitUntilOrTimeout(() => m_TinFollower.HasArrived, 8f);
+            m_TinFollower.Stay();
+            yield return Face(m_TinMan, m_BridgeTree.position, 0.3f);
+            yield return Face(Player, m_BridgeTree.position, 0.3f);
+            yield return Chops(m_BridgeTree, 3);
+            m_LionFollower.MoveTo(m_PushStand.position, false);
+            yield return WaitUntilOrTimeout(() => m_LionFollower.HasArrived, 6f);
+            m_LionFollower.Stay();
+            yield return Face(m_Lion, m_BridgeTree.position, 0.3f);
+            yield return Squash(0.85f, 0.4f);
+            // Slowly it tips, faster as it goes, and lands with a crash across the ditch.
+            var baseRot = m_BridgeTree.rotation;
+            var basePos = m_BridgeTree.position;
+            const float seconds = 1.7f;
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                float k = t / seconds;
+                float e = k * k;
+                m_BridgeTree.SetPositionAndRotation(basePos + Vector3.up * 0.45f * e, baseRot * Quaternion.Euler(90f * e, 0f, 0f));
+                yield return null;
+            }
+            m_BridgeTree.SetPositionAndRotation(basePos + Vector3.up * 0.45f, baseRot * Quaternion.Euler(90f, 0f, 0f));
+            AudioDirector.PlayAt("SFX-23", m_BridgeNorth.position, 1f);
+            yield return RotateLocal(m_BridgeTree, baseRot * Quaternion.Euler(86f, 0f, 0f), 0.12f);
+            yield return RotateLocal(m_BridgeTree, baseRot * Quaternion.Euler(90f, 0f, 0f), 0.2f);
+            if (m_TrunkCollider != null)
+                m_TrunkCollider.enabled = false;
+            if (m_BridgeDeck != null)
+                m_BridgeDeck.SetActive(true);
+            foreach (var gate in m_Gates)
+                if (gate != null)
+                    gate.SetActive(false);
+            yield return m_Hud.ShowNarration(null, L("ch4_narr_fell"));
+            yield return Conversation((Scarecrow, L("ch4_sc_011")));
+            // The friends wait on the road behind her, clear of the bridge's foot (the user, 2026-10-28:
+            // the followers crowded the entrance); the director walks them over once she is across.
+            var foot = m_BridgeSouth.position;
+            m_Toto.MoveTo(Grounded(foot + new Vector3(-2.5f, 0f, -4f)), false);
+            m_ScarecrowFollower.MoveTo(Grounded(foot + new Vector3(-2.7f, 0f, -6.5f)), false);
+            m_TinFollower.MoveTo(Grounded(foot + new Vector3(-2.2f, 0f, -9.5f)), false);
+            m_LionFollower.MoveTo(Grounded(foot + new Vector3(-3f, 0f, -12.5f)), false);
+            SetPlayerControl(true);
+        }
+
+        /// <summary>Two great beasts run out of the trees toward the bridge's foot, and stop there, snarling.</summary>
+        IEnumerator KalidahsAppear()
+        {
+            SetPlayerControl(false);
+            float x = m_BridgeSouth.position.x;
+            float z = m_BridgeSouth.position.z;
+            var runs = new List<Coroutine>();
+            for (int i = 0; i < m_Kalidahs.Length; i++)
+            {
+                var kalidah = m_Kalidahs[i];
+                if (kalidah == null)
+                    continue;
+                kalidah.gameObject.SetActive(true);
+                float side = i == 0 ? -1f : 1f;
+                var points = new List<Vector3> { Grounded(new Vector3(x + side * 2.2f, 0f, z - 4f)), Grounded(new Vector3(x + side * 1.5f, 0f, z - 1.6f)) };
+                runs.Add(StartCoroutine(Glide(kalidah, points, 5.5f)));
+            }
+            m_Hud.Say(Growl, L("ch4_growl_line"), 2.5f);
+            yield return new WaitForSeconds(1.6f);
+            yield return m_Hud.ShowNarration(null, L("ch4_narr_kalidahs"));
+            yield return Conversation((Lion, L("ch4_lion_028")), (Scarecrow, L("ch4_sc_012")));
+            SetPlayerControl(true);
+        }
+
+        /// <summary>A companion hurries over the tree after her (off its mesh on the way, back on it on the far bank).</summary>
+        IEnumerator CrossBridge(Transform who, NavMeshAgent agent, float speed, Vector3 landing)
+        {
+            agent.enabled = false;
+            float x = m_BridgeSouth.position.x;
+            var points = new List<Vector3>
+            {
+                Grounded(new Vector3(x, who.position.y, m_BridgeSouth.position.z)),
+                Grounded(new Vector3(x, who.position.y, m_BridgeNorth.position.z)),
+                landing,
+            };
+            yield return Glide(who, points, speed);
+            OntoNavMesh(agent, who.position);
+        }
+
+        /// <summary>
+        /// Toto, the Tin Woodman and the Scarecrow cross after her; the Lion turns and roars, the beasts
+        /// stop short, then rush on; he crosses, and they come onto the tree after him.
+        /// </summary>
+        IEnumerator TheChase()
+        {
+            SetPlayerControl(false);
+            var north = m_BridgeNorth.position;
+            var right = Vector3.right;
+            var totoRun = StartCoroutine(CrossBridge(m_Toto.transform, m_Toto.Agent, 5f, Grounded(north + Vector3.forward * 1.5f + right * 1.2f)));
+            yield return new WaitForSeconds(0.5f);
+            var tinRun = StartCoroutine(CrossBridge(m_TinMan, m_TinAgent, 3.6f, Grounded(north + Vector3.forward * 2.2f + right * 2.4f)));
+            yield return new WaitForSeconds(0.8f);
+            var scRun = StartCoroutine(CrossBridge(m_Scarecrow, m_ScarecrowAgent, 3.8f, Grounded(north + Vector3.forward * 2.6f - right * 1.8f)));
+            // Meanwhile the Lion turns to face them and roars.
+            m_LionFollower.Stay();
+            m_LionFollower.enabled = false;
+            m_LionAgent.enabled = false;
+            var beasts = KalidahMidpoint();
+            yield return Face(m_Lion, beasts, 0.3f);
+            m_Hud.Say(Roar, L("ch4_roar_line"), 2.5f);
+            StartCoroutine(Squash(1.25f, 0.6f));
+            // The beasts stop short, a step back.
+            foreach (var kalidah in m_Kalidahs)
+                if (kalidah != null)
+                    StartCoroutine(Glide(kalidah, new[] { Grounded(kalidah.position - Vector3.forward * 1.2f) }, 3f));
+            yield return new WaitForSeconds(0.9f);
+            yield return m_Hud.ShowNarration(null, L("ch4_narr_roar"));
+            yield return totoRun;
+            yield return tinRun;
+            yield return scRun;
+            // They rush forward again; he crosses; they follow onto the tree.
+            float x = m_BridgeSouth.position.x;
+            foreach (var kalidah in m_Kalidahs)
+                if (kalidah != null)
+                    StartCoroutine(Glide(kalidah, new[] { Grounded(new Vector3(x, kalidah.position.y, m_BridgeSouth.position.z - 0.8f)) }, 4f));
+            yield return CrossBridge(m_Lion, m_LionAgent, 5.5f, Grounded(north + Vector3.forward * 1.8f));
+            m_LionFollower.enabled = true;
+            m_LionFollower.Stay();
+            yield return Face(m_Lion, beasts, 0.3f);
+            float southZ = m_BridgeSouth.position.z;
+            float northZ = m_BridgeNorth.position.z;
+            var onto = new List<Coroutine>();
+            for (int i = 0; i < m_Kalidahs.Length; i++)
+            {
+                var kalidah = m_Kalidahs[i];
+                if (kalidah == null)
+                    continue;
+                float along = Mathf.Lerp(southZ, northZ, i == 0 ? 0.42f : 0.3f);
+                onto.Add(StartCoroutine(Glide(kalidah, new[] { Grounded(new Vector3(x, kalidah.position.y, southZ)), new Vector3(x, kalidah.position.y, along) }, 3.2f)));
+            }
+            yield return m_Hud.ShowNarration(null, L("ch4_narr_chase"));
+            m_Hud.Say(Growl, L("ch4_growl_line"), 2.5f);
+            yield return Conversation((Lion, L("ch4_lion_029")), (Scarecrow, L("ch4_sc_013")));
+            foreach (var run in onto)
+                yield return run;
+            SetPlayerControl(true);
+        }
+
+        Vector3 KalidahMidpoint()
+        {
+            var sum = Vector3.zero;
+            int count = 0;
+            foreach (var kalidah in m_Kalidahs)
+                if (kalidah != null)
+                {
+                    sum += kalidah.position;
+                    count++;
+                }
+            return count > 0 ? sum / count : m_BridgeSouth.position;
+        }
+
+        /// <summary>
+        /// He chops the end on their side; the tree, with the beasts on it, drops into the gulf. Nobody is
+        /// left on the deck: if Dorothy still stood on it, she is set down on the bank first.
+        /// </summary>
+        IEnumerator TreeDrops()
+        {
+            SetPlayerControl(false);
+            StayAll();
+            m_TinFollower.MoveTo(m_RootStand.position, false);
+            yield return WaitUntilOrTimeout(() => m_TinFollower.HasArrived, 8f);
+            m_TinFollower.Stay();
+            var rootEnd = new Vector3(m_BridgeSouth.position.x, m_TinMan.position.y, m_BridgeNorth.position.z - 2.4f);
+            yield return Face(m_TinMan, rootEnd, 0.3f);
+            yield return Face(Player, rootEnd, 0.3f);
+            yield return Chops(m_RootStand, 3);
+            // The gates close again, the deck is gone, and the tree carries the beasts down.
+            if (Player.position.z < m_BridgeNorth.position.z - 2.6f)
+                m_Player.Teleport(Grounded(m_RootStand.position - Vector3.right * 1.6f), Player.rotation);
+            if (m_BridgeDeck != null)
+                m_BridgeDeck.SetActive(false);
+            foreach (var gate in m_Gates)
+                if (gate != null)
+                    gate.SetActive(true);
+            foreach (var kalidah in m_Kalidahs)
+                if (kalidah != null)
+                    kalidah.SetParent(m_BridgeTree, true);
+            m_Hud.Say(Growl, L("ch4_growl_line"), 2f);
+            var from = m_BridgeTree.position;
+            var fromRot = m_BridgeTree.rotation;
+            var toRot = fromRot * Quaternion.Euler(0f, 0f, 22f) * Quaternion.Euler(8f, 0f, 0f);
+            const float seconds = 1.3f;
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                float k = t / seconds;
+                float e = k * k;
+                m_BridgeTree.SetPositionAndRotation(from + Vector3.down * 9f * e, Quaternion.Slerp(fromRot, toRot, e));
+                yield return null;
+            }
+            m_BridgeTree.SetPositionAndRotation(from + Vector3.down * 9f, toRot);
+            AudioDirector.PlayAt("SFX-23", m_BridgeTree.position + Vector3.up * 8f, 1f);
+            yield return new WaitForSeconds(0.6f);
+            foreach (var kalidah in m_Kalidahs)
+                if (kalidah != null)
+                    kalidah.gameObject.SetActive(false);
+            yield return m_Hud.ShowNarration(null, L("ch4_narr_fall"));
+            StartCoroutine(Panting(4f));
+            yield return Conversation((Lion, L("ch4_lion_030")), (TinMan, L("ch4_tin_009")), (Dorothy, L("ch4_dor_019")), (Lion, L("ch4_lion_031")), (Scarecrow, L("ch4_sc_014")));
+            yield return Musing(5f, (null, L("ch4_narr_thin")));
+            FollowAll();
+            SetPlayerControl(true);
+        }
+
+        // ---- 4-6 ----
+
+        /// <summary>The forest's fog thins as she walks north out of the trees.</summary>
+        IEnumerator FogLifts()
+        {
+            float open = m_ForestFog * 0.3f;
+            float fromZ = m_ForestExit.position.z - 14f, toZ = m_ForestExit.position.z;
+            while (!m_OutOfForest)
+            {
+                float k = Mathf.InverseLerp(fromZ, toZ, Player.position.z);
+                RenderSettings.fogDensity = Mathf.Lerp(m_ForestFog, open, Mathf.SmoothStep(0f, 1f, k));
+                yield return null;
+            }
+            for (float t = 0f; t < 2f; t += Time.deltaTime)
+            {
+                RenderSettings.fogDensity = Mathf.Lerp(RenderSettings.fogDensity, open, t / 2f);
+                yield return null;
+            }
+            RenderSettings.fogDensity = open;
+        }
+
+        void SetGlint(float strength)
+        {
+            if (m_Glint == null)
+                return;
+            var block = new MaterialPropertyBlock();
+            block.SetColor(k_EmissionColor, m_GlintColor * strength);
+            foreach (var renderer in m_Glint)
+                if (renderer != null)
+                    renderer.SetPropertyBlock(block);
+        }
+
+        /// <summary>The river before them, the far country, and the green spark on the horizon pulsing twice.</summary>
+        IEnumerator TheRiver()
+        {
+            SetPlayerControl(false);
+            StayAll();
+            var north = Player.position + Vector3.forward * 20f;
+            yield return Face(Player, north, 0.5f);
+            yield return Face(m_Scarecrow, north, 0.5f);
+            yield return Face(m_TinMan, north, 0.5f);
+            yield return Face(m_Lion, north, 0.5f);
+            StartCoroutine(GlintPulses());
+            yield return m_Hud.ShowNarration(null, L("ch4_narr_river"));
+            yield return Conversation((Dorothy, L("ch4_dor_020")), (Scarecrow, L("ch4_sc_015")), (TinMan, L("ch4_tin_010")), (Lion, L("ch4_lion_032")));
+        }
+
+        IEnumerator GlintPulses()
+        {
+            for (int pulse = 0; pulse < 2; pulse++)
+            {
+                const float seconds = 1.6f;
+                for (float t = 0f; t < seconds; t += Time.deltaTime)
+                {
+                    float k = Mathf.Sin(Mathf.PI * t / seconds);
+                    SetGlint(Mathf.Lerp(0.6f, 6f, k * k));
+                    yield return null;
+                }
+                yield return new WaitForSeconds(0.5f);
+            }
+            SetGlint(1.4f);
+        }
+    }
+}
