@@ -1041,7 +1041,7 @@ b) A small round wicker basket with one handle, a loaf of bread inside and a whi
 - 提示词：
 
 ```text
-Character turnaround sheet, four views in a row (front, left side, back, right side), A-pose, same scale and details in every view, plain light gray background, even soft light, no shadows, no text. A Munchkin man from the 1900 book, dressed exactly like the reference Munchkin: a round blue hat rising to a small point a foot above his head with little bells around the brim, blue clothes all of one shade, well-polished brown boots with a deep roll of blue at the tops. About as tall as a nine-year-old girl.
+Character turnaround sheet, four views in a row (front, left side, back, right side), A-pose, same scale and details in every view, plain light gray background, even soft light, no shadows, no text. A Munchkin man from the 1900 book, dressed exactly like the reference Munchkin: a round blue hat rising to a small point a foot above his head with little bells around the brim, blue clothes all of one shade, well-polished brown boots with a deep roll of blue at the tops. About as tall as a twelve-year-old girl.
 a) He is the eldest: a kind old grandfather with a full soft white beard, rosy cheeks and nose, white bushy eyebrows, a little stooped and round.
 b) A plump, round-faced man in his forties with a big curled brown moustache and no beard, rosy cheeks, cheerful.
 Friendly and shy. Not from the 1939 film. {STYLE}
