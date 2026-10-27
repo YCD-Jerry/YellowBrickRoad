@@ -427,6 +427,38 @@ MonoBehaviour:
     m_Key: ch3_hint_exit
     m_Metadata:
       m_Items: []
+  - m_Id: 32309515378688
+    m_Key: ch3_obj_chop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32309620236288
+    m_Key: ch3_obj_story
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32309620236289
+    m_Key: ch3_hint_chop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32309620236290
+    m_Key: ch3_hint_story
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32309620236291
+    m_Key: ch3_play_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32309620236292
+    m_Key: ch3_play_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32309620236293
+    m_Key: ch3_play_3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32309620236294
+    m_Key: ch3_play_4
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

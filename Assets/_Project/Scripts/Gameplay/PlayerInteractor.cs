@@ -10,6 +10,8 @@ namespace YBR.Gameplay
         [SerializeField] Transform m_View;
 
         public Interactable Current { get; private set; }
+        /// <summary>Whose reach counts, when the player steers someone else (Chapter 3's Tin Woodman); null is Dorothy.</summary>
+        public Transform Origin { get; set; }
         public float HoldProgress { get; private set; }
 
         public event Action<Interactable> FocusChanged;
@@ -71,7 +73,7 @@ namespace YBR.Gameplay
 
         Interactable FindBest()
         {
-            var origin = transform.position;
+            var origin = Origin != null ? Origin.position : transform.position;
             var look = m_View != null ? Vector3.ProjectOnPlane(m_View.forward, Vector3.up).normalized : transform.forward;
             Interactable best = null;
             float bestScore = float.MaxValue;

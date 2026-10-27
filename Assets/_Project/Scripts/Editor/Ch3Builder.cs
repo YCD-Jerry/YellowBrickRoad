@@ -184,17 +184,18 @@ namespace YBR.EditorTools
             Set(director, "m_Shelf", cottageParts.Shelf);
             Set(director, "m_ShelfStand", cottageParts.ShelfStand);
             Set(director, "m_OilCan", cottageParts.OilCan);
+            Set(director, "m_ShadowPlay", cottageParts.ShadowPlay);
             Set(director, "m_Branch", branch);
             SetArray(director, "m_BranchPieces", branchParts.Pieces.Cast<Object>().ToArray());
             Set(director, "m_BranchCollider", branchParts.Collider);
             Set(director, "m_BranchObstacle", branchParts.Obstacle);
             Set(director, "m_ChopBranch", branchParts.Chop);
             Set(director, "m_ChopStand", branchParts.Stand);
+            SetArray(director, "m_ChopTrees", branchParts.Trees.Cast<Object>().ToArray());
             Set(director, "m_Beetle", beetle);
             SetArray(director, "m_Glint", glint.Cast<Object>().ToArray());
             Texture2D Art(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Project/Art/Narration/{name}.png");
             Set(director, "m_IntroArt", Art("N3_Intro"));
-            SetArray(director, "m_StoryArt", new Object[] { Art("N3_Story1"), Art("N3_Story2"), Art("N3_Story3"), Art("N3_Story4"), Art("N3_Story5") });
             SetArray(director, "m_EndArt", new Object[] { Art("N3_End1"), Art("N3_End2") });
 
             EditorSceneManager.SaveScene(scene, k_Ch3ScenePath);
@@ -358,12 +359,27 @@ namespace YBR.EditorTools
             var tree = new GameObject("ChoppedTree").transform;
             tree.SetParent(clearing);
             tree.position = treeBase;
-            var trunk = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            trunk.name = "Trunk";
-            trunk.transform.SetParent(tree, false);
-            trunk.transform.localPosition = new Vector3(0f, 2.8f, 0f);
-            trunk.transform.localScale = new Vector3(0.9f, 2.8f, 0.9f);
-            trunk.GetComponent<Renderer>().sharedMaterial = s_Materials["Ch3_Bark"];
+            // A real tree from the pack (Quaternius, CC0), big and old; the plain cylinder only if it is missing.
+            var model = NatureArt.TreeModel(NatureArt.LeafyTrees.First(n => n.StartsWith("Tree")));
+            if (model != null)
+            {
+                var real = (GameObject)PrefabUtility.InstantiatePrefab(model, tree);
+                real.transform.SetPositionAndRotation(treeBase, Quaternion.Euler(0f, 40f, 0f) * model.transform.rotation);
+                real.transform.localScale = model.transform.localScale * 1.7f;
+                var solid = tree.gameObject.AddComponent<CapsuleCollider>();      // the trunk is solid
+                solid.radius = 0.5f;
+                solid.height = 5f;
+                solid.center = new Vector3(0f, 2.5f, 0f);
+            }
+            else
+            {
+                var trunk = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                trunk.name = "Trunk";
+                trunk.transform.SetParent(tree, false);
+                trunk.transform.localPosition = new Vector3(0f, 2.8f, 0f);
+                trunk.transform.localScale = new Vector3(0.9f, 2.8f, 0.9f);
+                trunk.GetComponent<Renderer>().sharedMaterial = s_Materials["Ch3_Bark"];
+            }
             // The notch, on the side he stands on (east), chopped a little more than half through.
             var toHim = (k_TinManSpot - k_ChoppedTree);
             toHim.y = 0f;
@@ -379,8 +395,9 @@ namespace YBR.EditorTools
                 chip.transform.rotation = Quaternion.Euler(0f, Range(0f, 360f), 0f);
             }
             // A crown of leaves up top, so it reads as a tree and not a post.
-            foreach (var (dx, dy, dz, d) in new[] { (0f, 5.6f, 0f, 3.4f), (1.3f, 5.0f, 0.6f, 2.4f), (-1.1f, 5.3f, -0.8f, 2.6f), (0.4f, 6.4f, -1.0f, 2.2f) })
-                Ball("Crown", tree, new Vector3(dx, dy, dz), d, "Ch3_Leaves");
+            if (model == null)
+                foreach (var (dx, dy, dz, d) in new[] { (0f, 5.6f, 0f, 3.4f), (1.3f, 5.0f, 0.6f, 2.4f), (-1.1f, 5.3f, -0.8f, 2.6f), (0.4f, 6.4f, -1.0f, 2.2f) })
+                    Ball("Crown", tree, new Vector3(dx, dy, dz), d, "Ch3_Leaves");
 
             // Where the axe leans once he can lower it: head on the ground, haft against the trunk.
             axeRest = Marker("AxeRest", tree, Vector3.zero);
@@ -599,6 +616,7 @@ namespace YBR.EditorTools
 
         struct CottageParts
         {
+            public ShadowPlay ShadowPlay;
             public Interactable Shelf;
             public Transform ShelfStand;
             public Transform OilCan;
@@ -667,7 +685,63 @@ namespace YBR.EditorTools
             var shelfSpot = Spot("ShelfSpot", root, root.TransformPoint(new Vector3(0.9f, 1.5f, -half + 0.9f)), Ch3("ch3_prompt_shelf"), 2.4f, canRenderer);
             shelfSpot.Configure(Ch3("ch3_prompt_shelf"), InteractionKind.Hold, 2.4f, canRenderer, 1.8f, can);
             parts.Shelf = shelfSpot;
+            parts.ShadowPlay = BuildShadowPlay(root, half, thick);
             return root;
+        }
+
+        /// <summary>
+        /// The shadow-play screen on the back wall inside (docs/chapters/ch3_shadow_play_brief.md): a warm lit
+        /// patch of wall, 2.2 x 1.3 m above the bed, with a lamp on the floor in front of it. The puppets are
+        /// flat boxes made by ShadowPlay itself. Nothing here is solid.
+        /// </summary>
+        static ShadowPlay BuildShadowPlay(Transform cottage, float half, float thick)
+        {
+            var size = new Vector2(2.2f, 1.3f);
+            var play = new GameObject("ShadowPlay").transform;
+            play.SetParent(cottage, false);
+            play.SetLocalPositionAndRotation(new Vector3(-1.1f, 1.68f, -half + thick / 2f + 0.01f), Quaternion.identity);
+            Material Unlit(string name, Color color)
+            {
+                var material = Mat(name, color);
+                material.shader = Shader.Find("Universal Render Pipeline/Unlit");
+                material.SetColor("_BaseColor", color);
+                EditorUtility.SetDirty(material);
+                return material;
+            }
+            var screen = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            screen.name = "Screen";
+            Object.DestroyImmediate(screen.GetComponent<Collider>());
+            screen.transform.SetParent(play, false);
+            // A quad faces -z; turned round it faces +z, out into the room.
+            screen.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.Euler(0f, 180f, 0f));
+            screen.transform.localScale = new Vector3(size.x, size.y, 1f);
+            var screenRenderer = screen.GetComponent<Renderer>();
+            screenRenderer.sharedMaterial = Unlit("Ch3_ShadowScreen", new Color(0.24f, 0.17f, 0.1f));
+            screenRenderer.shadowCastingMode = ShadowCastingMode.Off;
+            var ink = Unlit("Ch3_ShadowInk", new Color(0.118f, 0.078f, 0.047f));
+            // The edges of the lit patch fall off to a darker amber.
+            foreach (var (x, y, w, h) in new[] { (0f, size.y / 2f, size.x + 0.08f, 0.04f), (0f, -size.y / 2f, size.x + 0.08f, 0.04f),
+                (-size.x / 2f, 0f, 0.04f, size.y), (size.x / 2f, 0f, 0.04f, size.y) })
+            {
+                var edge = Slab("Edge", play, new Vector3(x, y, 0.004f), new Vector3(w, h, 0.004f), "Ch3_ShadowEdge");
+                edge.GetComponent<Renderer>().sharedMaterial = Unlit("Ch3_ShadowEdge", new Color(0.45f, 0.3f, 0.15f));
+            }
+            // The oil lamp on the floor that throws the shadows: a box and a warm light.
+            var lampAt = cottage.TransformPoint(new Vector3(-1.1f, 0.12f, -1.2f));
+            var lampBox = Box("ShadowLamp", cottage, lampAt + Vector3.up * 0.1f, new Vector3(0.12f, 0.2f, 0.12f), "Ch3_Brass", collider: false);
+            lampBox.layer = k_IgnoreRaycastLayer;
+            var lightGo = new GameObject("ShadowLampLight");
+            lightGo.transform.SetParent(cottage, false);
+            lightGo.transform.localPosition = new Vector3(-1.1f, 0.6f, -1.3f);
+            var lamp = lightGo.AddComponent<Light>();
+            lamp.type = LightType.Point;
+            lamp.color = new Color(1f, 0.73f, 0.4f);
+            lamp.range = 3.2f;
+            lamp.intensity = 0f;
+            lamp.shadows = LightShadows.None;
+            var component = play.gameObject.AddComponent<ShadowPlay>();
+            component.Configure(screenRenderer, ink, lamp, size);
+            return component;
         }
 
         /// <summary>A brass oil-can: a squat body, a long thin spout, a loop handle. Pivot at its base; not solid.</summary>
@@ -694,15 +768,18 @@ namespace YBR.EditorTools
             public Collider Collider;
             public NavMeshObstacle Obstacle;
             public Interactable Chop;
+            /// <summary>One per leaning tree, at its trunk over the road: the Tin Woodman chops it (F).</summary>
+            public List<Interactable> Trees;
             public Transform Stand;
         }
 
         /// <summary>
         /// "The trees and branches grew so thick over the road that the travelers could not pass": three
-        /// fallen boughs across the road with clumps of leaves, one box collider for Dorothy and a carving
+        /// real trees grown crooked across the road (the user, 2026-10-27), each chopped down by the Tin
+        /// Woodman under the player's control, one swing each; one box collider for Dorothy and a carving
         /// NavMesh obstacle for the companions (both go off when he chops), on the ignored layer so the
         /// baked NavMesh runs through; invisible walls either side so nobody squeezes round. Returns the
-        /// root (its pieces tumble aside when chopped).
+        /// root (its trees fall and vanish when chopped).
         /// </summary>
         static GameObject BuildBlockedRoad(Transform parent, Vector2 at, out BranchParts parts)
         {
@@ -715,22 +792,34 @@ namespace YBR.EditorTools
             root.transform.SetParent(parent);
             root.transform.SetPositionAndRotation(OnGround(at.x, at.y), Quaternion.LookRotation(forward));
 
-            parts = new BranchParts { Pieces = new List<Transform>() };
+            // Three real trees (Quaternius, CC0) grown crooked from the roadsides, leaning right across the
+            // road: their trunks cross it at about chest height, their crowns lie over the far side.
+            parts = new BranchParts { Pieces = new List<Transform>(), Trees = new List<Interactable>() };
             var random = new System.Random(53);
             float Range(float a, float b) => a + (float)random.NextDouble() * (b - a);
-            foreach (var (local, tilt, length) in new[] {
-                (new Vector3(0f, 0.45f, 0f), 4f, 5.4f), (new Vector3(0.3f, 1.05f, 0.5f), -9f, 5.0f), (new Vector3(-0.4f, 1.6f, -0.4f), 7f, 4.6f) })
+            var leafy = NatureArt.LeafyTrees.Where(n => n.StartsWith("Tree")).ToArray();
+            foreach (var (side, offset, tilt, model) in new[] { (-1f, -0.9f, 62f, 0), (1f, 0.3f, 58f, 2), (-1f, 1.5f, 66f, 4) })
             {
-                var bough = Cyl("Bough", root.transform, local, Range(0.12f, 0.16f), length, "Ch3_Bark", new Vector3(0f, 0f, 90f + tilt));
-                parts.Pieces.Add(bough.transform);
+                var asset = NatureArt.TreeModel(leafy[model % leafy.Length]);
+                if (asset == null)
+                    continue;
+                // Rooted 3.2 m off the road's middle, leaning toward (and past) it.
+                var foot = root.transform.position + root.transform.right * side * 3.2f + forward * offset;
+                foot = OnGround(foot.x, foot.z);
+                var lean = -root.transform.right * side;
+                var bent = Quaternion.FromToRotation(Vector3.up, Vector3.up * Mathf.Cos(tilt * Mathf.Deg2Rad) + lean * Mathf.Sin(tilt * Mathf.Deg2Rad));
+                var tree = (GameObject)PrefabUtility.InstantiatePrefab(asset, root.transform);
+                tree.name = "LeaningTree";
+                tree.transform.SetPositionAndRotation(foot, bent * Quaternion.Euler(0f, Range(0f, 360f), 0f) * asset.transform.rotation);
+                tree.transform.localScale = asset.transform.localScale * Range(0.9f, 1.05f);
+                parts.Pieces.Add(tree.transform);
+                // Where he swings: on the trunk, at the road's edge on its own side.
+                var reach = foot + lean * 1.4f + Vector3.up * 0.9f;
+                parts.Trees.Add(Spot("ChopTree", root.transform, reach, Ch3("ch3_prompt_chop"), 2.6f, tree.GetComponentInChildren<Renderer>()));
             }
-            foreach (var (local, d) in new[] {
-                (new Vector3(-1.7f, 0.9f, 0.3f), 1.3f), (new Vector3(1.6f, 1.0f, -0.3f), 1.4f), (new Vector3(0.1f, 1.5f, 0.1f), 1.5f),
-                (new Vector3(-0.8f, 1.9f, -0.4f), 1.1f), (new Vector3(0.9f, 1.9f, 0.5f), 1.2f), (new Vector3(-2.3f, 1.4f, -0.2f), 1.0f), (new Vector3(2.3f, 1.5f, 0.3f), 1.0f) })
-                parts.Pieces.Add(Ball("Leaves", root.transform, local, d, "Ch3_Leaves").transform);
             var box = root.AddComponent<BoxCollider>();
-            box.center = new Vector3(0f, 1.2f, 0f);
-            box.size = new Vector3(5.6f, 2.4f, 1.9f);
+            box.center = new Vector3(0f, 1.2f, 0.3f);
+            box.size = new Vector3(5.6f, 2.4f, 3.4f);
             parts.Collider = box;
             var obstacle = root.AddComponent<NavMeshObstacle>();
             obstacle.shape = NavMeshObstacleShape.Box;
@@ -752,7 +841,7 @@ namespace YBR.EditorTools
             var stand = root.transform.position - forward * 1.7f + root.transform.right * 0.5f;
             parts.Stand.SetPositionAndRotation(OnGround(stand.x, stand.z), Quaternion.LookRotation(forward));
             parts.Chop = Spot("ChopBranch", parent, root.transform.position - forward * 1.4f + Vector3.up * 1.0f, Ch3("ch3_prompt_chop"), 3.2f,
-                parts.Pieces[0].GetComponent<Renderer>());
+                parts.Pieces.Count > 0 ? parts.Pieces[0].GetComponentInChildren<Renderer>() : null);
             return root;
         }
 
@@ -795,6 +884,24 @@ namespace YBR.EditorTools
         }
 
         // ---------------------------------------------------------------- Trees and grass
+
+        /// <summary>How far from the road's middle the forest's trunks stand, at the least.</summary>
+        const float k_RoadsideTrees = 6.2f;
+
+        /// <summary>The flat direction from the nearest point on the road's middle out to p.</summary>
+        static Vector3 AwayFromRoad(Vector3 p)
+        {
+            var flat = new Vector2(p.x, p.z);
+            var nearest = s_Ch3Road[0];
+            foreach (var point in s_Ch3Road)
+                if ((point - flat).sqrMagnitude < (nearest - flat).sqrMagnitude)
+                    nearest = point;
+            var away = flat - nearest;
+            if (away.sqrMagnitude < 0.0001f)
+                away = Vector2.right;
+            away.Normalize();
+            return new Vector3(away.x, 0f, away.y);
+        }
 
         static bool Ch3Bare(Vector3 p)
         {
@@ -856,6 +963,9 @@ namespace YBR.EditorTools
             void Tree(Vector3 p, float scale)
             {
                 float pick = R();
+                // Pines keep their branches low, at Dorothy's eye height: none of them by the road.
+                if (pick < 0.3f && OzLand.DistanceToPolyline(new Vector2(p.x, p.z), s_Ch3Road, out _) < 9f)
+                    pick = 0.3f + 0.7f * R();
                 if (pick < 0.3f)
                     PlaceTree(Pick(NatureArt.Pines), p, scale * 1.15f);
                 else if (pick < 0.45f)
@@ -873,9 +983,18 @@ namespace YBR.EditorTools
                     // Thinning out toward the forest's end.
                     if (p.z > k_ForestEnd && R() < Mathf.InverseLerp(k_ForestEnd, k_ForestEnd + 8f, p.z) + 0.3f)
                         continue;
-                    // Nearest the road the trees lean in biggest, so the branches meet over it.
+                    // Nearest the road the trees are biggest, but their trunks stand back from it (k_RoadsideTrees),
+                    // so their crowns arch high over the bricks instead of hanging into Dorothy's face (the user,
+                    // 2026-10-27: the leaves were far too close to the road; the trees' size was right).
                     float offRoad = OzLand.DistanceToPolyline(new Vector2(p.x, p.z), s_Ch3Road, out _);
                     float scale = offRoad < 5f ? Range(1.45f, 1.75f) : Range(1.2f, 1.6f);
+                    if (offRoad < k_RoadsideTrees)
+                    {
+                        var away = AwayFromRoad(p);
+                        p += away * (k_RoadsideTrees - offRoad + Range(0f, 1.2f));
+                        if (Ch3Bare(p))
+                            continue;
+                    }
                     Tree(p, scale);
                 }
 

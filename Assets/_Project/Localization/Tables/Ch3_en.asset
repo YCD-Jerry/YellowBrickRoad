@@ -453,7 +453,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039130712
-    m_Localized: F  Ask him to chop
+    m_Localized: F  Chop
     m_Metadata:
       m_Items: []
   - m_Id: 1039130713
@@ -495,6 +495,39 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1039130722
     m_Localized: Keep north along the yellow brick road; the trees will thin out.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32309515378688
+    m_Localized: 'You are the Tin Woodman now: chop down the crooked trees across
+      the road'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32309620236288
+    m_Localized: Go into the cottage and hear the Tin Woodman's story
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32309620236289
+    m_Localized: Walk up to each crooked tree and press F to fell it with one swing.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32309620236290
+    m_Localized: Go into the Tin Woodman's cottage.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32309620236291
+    m_Localized: He was a woodman, in love with a Munchkin girl.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32309620236292
+    m_Localized: A witch cursed his axe; again and again it cut him.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32309620236293
+    m_Localized: A tinsmith made him new in tin, but could not make a heart.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 32309620236294
+    m_Localized: Then the rain came, and he rusted where he stood, for a year.
     m_Metadata:
       m_Items: []
   references:

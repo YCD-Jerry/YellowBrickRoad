@@ -4,7 +4,6 @@ ch3_title	第三章 · 铁皮人	Chapter Three · The Tin Woodman
 ch3_spk_tinman	铁皮人	Tin Woodman
 ch3_spk_scarecrow	稻草人	Scarecrow
 ch3_spk_groan	呻吟声	A groan
-ch3_story_title	铁皮人的故事	The Tin Woodman's Story
 # Opening pages
 ch3_intro_1	树长得又高又密，枝叶在黄砖路的上空交织在一起。树下几乎是黑的，树枝把白天的光都挡住了。可旅人们没有停下，一直往森林里走。	The trees grew so big and close together that their branches met over the road of yellow brick. It was almost dark under the trees, for the branches shut out the daylight; but the travelers did not stop, and went on into the forest.
 ch3_intro_2	第二天早上，阳光从树叶的缝隙里漏下来。托托早就跑出去追小鸟和松鼠了。	In the morning the sun came shining down through the trees, and Toto had long been out chasing birds and squirrels.
@@ -51,11 +50,6 @@ ch3_sc_006	一起来吧！	Come along!
 ch3_dor_012	有你在，我们都很高兴。	We'd be glad of your company.
 ch3_tin_009	请把油壶放进你的篮子里。万一我淋了雨，又锈住了，我会非常需要它。	Please put the oil-can in your basket. For if I should get caught in the rain, and rust again, I would need the oil-can badly.
 # 3-4 His story (narration pages, illustrations to come)
-ch3_story_1	我生下来是一个樵夫的儿子，父亲在森林里砍树卖柴为生。我长大以后也当了樵夫。父亲去世后，我照顾年迈的母亲，直到她也走了。后来我想，与其一个人过，不如成个家，就不会孤单了。	I was born the son of a woodman who chopped down trees in the forest and sold the wood for a living. When I grew up, I too became a woodchopper, and after my father died I took care of my old mother as long as she lived. Then I made up my mind that instead of living alone I would marry, so that I might not become lonely.
-ch3_story_2	有一个芒奇金姑娘，美得让我很快就全心全意地爱上了她。她答应我，只要我挣够钱给她盖一座更好的房子，就嫁给我。于是我干得比以前更卖力了。可那姑娘跟一个老太婆住在一起，老太婆不想让她嫁给任何人。她去找东方恶女巫，答应送两只羊和一头牛，请她阻止这门婚事。	There was one of the Munchkin girls who was so beautiful that I soon grew to love her with all my heart. She promised to marry me as soon as I could earn enough money to build a better house for her; so I set to work harder than ever. But the girl lived with an old woman who did not want her to marry anyone. So the old woman went to the Wicked Witch of the East, and promised her two sheep and a cow if she would prevent the marriage.
-ch3_story_3	恶女巫给我的斧头施了魔法。有一天我正卖力地砍树，斧头忽然一滑，砍掉了我的左腿。我去找锡匠，请他给我做了一条锡皮腿。后来，斧头又砍掉了我的右腿、我的两条手臂、我的头。每一次，锡匠都给我做一个新的。	Thereupon the Wicked Witch enchanted my axe, and when I was chopping away at my best one day, the axe slipped all at once and cut off my left leg. So I went to a tinsmith and had him make me a new leg out of tin. After this the enchanted axe cut off my right leg, my arms, one after the other, and then my head; and each time the tinsmith made me a new one out of tin.
-ch3_story_4	最后，斧头把我的身体劈成了两半。锡匠又来帮我，给我做了一个锡皮的身体，用关节把手臂、腿和头都接上去。可是，唉！我没有心了。我不再爱那个芒奇金姑娘，也不在乎还娶不娶她。	At last the axe cut right through my body, splitting me into two halves. Once more the tinsmith came to my help and made me a body of tin, fastening my tin arms and legs and head to it, by means of joints, so that I could move around as well as ever. But, alas! I had now no heart, so that I lost all my love for the Munchkin girl, and did not care whether I married her or not.
-ch3_story_5	我的身体在太阳下闪闪发亮，我很为它骄傲。只有一件事要当心：我的关节会生锈。可有一天我忘了上油，淋了一场大雨，就这样站在林子里，直到你们来。站在这里的这一年，我想明白了：我失去的东西里，最要紧的是那颗心。没有心的人不会爱。所以我决定去求奥兹给我一颗。	My body shone so brightly in the sun that I felt very proud of it. There was only one danger: that my joints would rust. But there came a day when I forgot to oil them, and, being caught in a rainstorm, I was left to stand in the woods until you came to help me. During the year I stood there I had time to think that the greatest loss I had known was the loss of my heart. No one can love who has not a heart, and so I am resolved to ask Oz to give me one.
 ch3_sc_007	不管怎么说，我还是要脑子，不要心。一个傻瓜就算有了心，也不知道拿它怎么办。	All the same, I shall ask for brains instead of a heart; for a fool would not know what to do with a heart if he had one.
 ch3_tin_010	我要心。脑子不会让人快乐，而快乐是世界上最好的东西。	I shall take the heart; for brains do not make one happy, and happiness is the best thing in the world.
 ch3_dor_013	我……我说不好谁对。走吧，我们一起去问问奥兹。	I... I can't tell which of you is right. Come on, let's go and ask Oz together.
@@ -96,14 +90,15 @@ ch3_obj_oil_neck	给铁皮人的脖子上油（按住 F）	Oil the Tin Woodman's
 ch3_obj_oil_arms	给他的手臂上油（按住 F）	Oil his arms (hold F)
 ch3_obj_oil_legs	给他的腿上油（按住 F）	Oil his legs (hold F)
 ch3_obj_onward	和伙伴们一起沿黄砖路往北走	Walk north along the yellow brick road with your friends
-ch3_obj_branch	请铁皮人砍开树枝	Ask the Tin Woodman to chop the branches
+ch3_obj_chop	现在由你操控铁皮人：砍倒挡路的歪树	You are the Tin Woodman now: chop down the crooked trees across the road
+ch3_obj_story	进小木屋，听铁皮人讲他的故事	Go into the cottage and hear the Tin Woodman's story
 ch3_obj_oil_jaw	给他的下巴上油（按住 F）	Oil his jaw (hold F)
 ch3_obj_exit	走出森林	Walk out of the forest
 # Prompts
 ch3_prompt_look	F  看一看	F  Take a look
 ch3_prompt_shelf	按住 F  把稻草人举起来	Hold F  Lift the Scarecrow up
 ch3_prompt_oil	按住 F  上油	Hold F  Oil it
-ch3_prompt_chop	F  请他砍开	F  Ask him to chop
+ch3_prompt_chop	F  砍	F  Chop
 # Hints (after a minute without progress)
 ch3_hint_road	黄砖路一直往北，走进树林深处。	The yellow brick road runs north, deeper into the trees.
 ch3_hint_groan	声音是从路西边那片有阳光的空地传来的。	The sound comes from the sunlit clearing west of the road.
@@ -112,6 +107,11 @@ ch3_hint_cottage	他一直看着西北边那间小木屋。	He keeps looking at 
 ch3_hint_lift	站到架子下面，按住 F。稻草人轻得很。	Stand under the shelf and hold F. The Scarecrow is very light.
 ch3_hint_oil	走到他锈住的关节旁边，按住 F 上油。	Go to the rusted joint and hold F to oil it.
 ch3_hint_onward	沿着黄砖路往北走，伙伴们会跟着你。	Walk north along the yellow brick road. Your friends will follow.
-ch3_hint_branch	走到挡路的树枝前，按 F 请铁皮人砍开。	Go to the branches blocking the road and press F to ask the Tin Woodman to chop them.
+ch3_hint_chop	走到每棵歪倒的树前，按 F 一斧头砍倒。	Walk up to each crooked tree and press F to fell it with one swing.
+ch3_hint_story	走进铁皮人的小木屋。	Go into the Tin Woodman's cottage.
 ch3_hint_jaw	他的下巴锈住了，走到他跟前按住 F 上油。	His jaw is rusted. Go up to him and hold F to oil it.
 ch3_hint_exit	继续沿黄砖路往北，树会越来越稀。	Keep north along the yellow brick road; the trees will thin out.
+ch3_play_1	他本是樵夫，爱上了一位芒奇金姑娘。	He was a woodman, in love with a Munchkin girl.
+ch3_play_2	女巫对斧头下了咒，一次次砍伤他。	A witch cursed his axe; again and again it cut him.
+ch3_play_3	锡匠给他换上锡皮，却换不回一颗心。	A tinsmith made him new in tin, but could not make a heart.
+ch3_play_4	一场雨，他锈在原地，一站就是一年。	Then the rain came, and he rusted where he stood, for a year.

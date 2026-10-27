@@ -838,7 +838,8 @@ namespace YBR.EditorTools
             float Range(float min, float max) => min + (max - min) * (float)random.NextDouble();
 
             var fenceModel = PropModel($"{k_EnvironmentArt}/SM_FenceSection.fbx");
-            var fenceBlue = Mat("FenceBlue", new Color(0.22f, 0.4f, 0.82f));
+            var fenceBlue = TripoSkin("FenceSection") ?? Mat("FenceBlue", new Color(0.22f, 0.4f, 0.82f));
+            var sunflowerSkin = TripoSkin("Sunflower");
             var sunflowerModel = PropModel($"{k_EnvironmentArt}/SM_Sunflower.fbx");
             // SM_Sunflower's slots, in the order countryside_build.py made them: stem and leaves, seed disc, petals.
             var sunflowerSlots = new[]
@@ -891,7 +892,10 @@ namespace YBR.EditorTools
                 flower.transform.SetPositionAndRotation(OnGround(at.x, at.y), Quaternion.LookRotation(look));
                 flower.transform.localScale = Vector3.one * Range(0.85f, 1.15f);
                 foreach (var r in flower.GetComponentsInChildren<Renderer>())
-                    r.sharedMaterials = sunflowerSlots;
+                    if (sunflowerSkin != null)
+                        r.sharedMaterial = sunflowerSkin;
+                    else
+                        r.sharedMaterials = sunflowerSlots;
             }
 
             // Distance along the road to its nearest sample to p.
@@ -1370,6 +1374,24 @@ namespace YBR.EditorTools
             ["M_Stone"] = new Color(0.74f, 0.70f, 0.62f),
         };
 
+        /// <summary>
+        /// The Tripo version of a Chapter 1 prop (one slot, coloured by its texture), as the songbird does:
+        /// "Ch1_<name>" in white with T_<name>_BaseColor.png from the environment folder, or null while only the
+        /// placeholder (several flat-colour slots) is there. The art pipeline session swaps the models in at the
+        /// same paths, origin on the base's centre, same size and facing.
+        /// </summary>
+        static Material TripoSkin(string name)
+        {
+            var texture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{k_EnvironmentArt}/T_{name}_BaseColor.png");
+            if (texture == null)
+                return null;
+            var material = Mat("Ch1_" + name, Color.white);
+            material.SetTexture("_BaseMap", texture);
+            material.SetFloat("_Smoothness", 0.2f);
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
         static void BuildMunchkinHouse(Transform parent, Vector3 position, float yaw = 0f)
         {
             // "Each was round, with a big dome for a roof", painted blue: the Blender model from ART-125
@@ -1382,8 +1404,14 @@ namespace YBR.EditorTools
                 var placed = (GameObject)PrefabUtility.InstantiatePrefab(model, parent);
                 placed.name = "MunchkinHouse";
                 placed.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
+                var skin = TripoSkin("MunchkinHouse");
                 foreach (var renderer in placed.GetComponentsInChildren<Renderer>())
                 {
+                    if (skin != null)
+                    {
+                        renderer.sharedMaterial = skin;
+                        continue;
+                    }
                     var materials = renderer.sharedMaterials;
                     for (int m = 0; m < materials.Length; m++)
                     {

@@ -77,6 +77,8 @@ namespace YBR.Narrative
         [Tooltip("Where the Scarecrow stands to be lifted.")]
         [SerializeField] Transform m_ShelfStand;
         [SerializeField] Transform m_OilCan;
+        [Tooltip("His story, acted in shadows on the cottage's back wall.")]
+        [SerializeField] ShadowPlay m_ShadowPlay;
 
         [Header("The blocked road")]
         [SerializeField] GameObject m_Branch;
@@ -86,6 +88,9 @@ namespace YBR.Narrative
         [SerializeField] Interactable m_ChopBranch;
         [Tooltip("Where the Tin Woodman stands to chop.")]
         [SerializeField] Transform m_ChopStand;
+        [Tooltip("One per leaning tree across the road: the player, steering the Tin Woodman, chops each with F.")]
+        [SerializeField] Interactable[] m_ChopTrees;
+        [SerializeField] float m_TinWalkSpeed = 2.2f;
 
         [Header("The beetle")]
         [SerializeField] Transform m_Beetle;
@@ -97,7 +102,6 @@ namespace YBR.Narrative
 
         [Header("Storybook illustrations (ART queue; empty until painted)")]
         [SerializeField] Texture2D m_IntroArt;
-        [SerializeField] Texture2D[] m_StoryArt;
         [SerializeField] Texture2D[] m_EndArt;
 
         static LocalizedString L(string key) => Loc.Get(k_Table, key);
@@ -114,12 +118,17 @@ namespace YBR.Narrative
 
         IEnumerator Start()
         {
+            m_TinHipRest = new[] { m_TinHipL.localRotation, m_TinHipR.localRotation };
             m_Hud.SetFadeInstant(1f);
             SetPlayerControl(false);
             m_Toto.Stay();
             foreach (var spot in new[] { m_LookAtTinMan, m_OilNeck, m_OilArms, m_OilLegs, m_OilJaw, m_Shelf, m_ChopBranch })
                 if (spot != null)
                     spot.enabled = false;
+            if (m_ChopTrees != null)
+                foreach (var spot in m_ChopTrees)
+                    if (spot != null)
+                        spot.enabled = false;
             // Rusted stiff: no walking until his legs are oiled.
             m_TinAgent.enabled = false;
             m_TinFollower.enabled = false;
@@ -195,10 +204,6 @@ namespace YBR.Narrative
             Unmark(m_ChopStand);
             SetPlayerControl(false);
             yield return Conversation((null, L("ch3_narr_branch")), (Dorothy, L("ch3_dor_014")), (TinMan, L("ch3_tin_011")));
-            SetPlayerControl(true);
-            m_Hud.SetObjective(L("ch3_obj_branch"));
-            yield return WaitForInteract(m_ChopBranch, L("ch3_hint_branch"));
-            m_Hud.ClearObjective();
             yield return ChopTheBranches();
 
             // 3-6 The beetle, the tears, and the jaw that rusts: the theme, the second time.
@@ -566,14 +571,30 @@ namespace YBR.Narrative
 
         IEnumerator HisStory()
         {
+            // Told as a shadow play on his cottage wall, a line of caption per act (the user, 2026-10-27);
+            // it replaces the five pages of narration. Dorothy is held while it plays; the view stays free.
+            m_Hud.SetObjective(L("ch3_obj_story"));
+            Mark(m_Cottage);
+            yield return WaitWithHint(() => PlanarDistance(m_Player.transform.position, m_Cottage.position) < 1.7f, L("ch3_hint_story"));
+            Unmark(m_Cottage);
+            m_Hud.ClearObjective();
             SetPlayerControl(false);
+            if (m_ShadowPlay != null)
+            {
+                yield return Face(m_Player.transform, m_ShadowPlay.transform.position, 0.5f);
+                int act = 0;
+                for (float t = 0f; t < ShadowPlay.Duration; )
+                {
+                    m_ShadowPlay.Evaluate(t);
+                    if (act < ShadowPlay.ActStarts.Length && t >= ShadowPlay.ActStarts[act])
+                        m_Hud.Say(null, L("ch3_play_" + (++act)), 9f);
+                    yield return null;
+                    if (!GamePause.IsPaused)
+                        t += Time.deltaTime;
+                }
+                m_ShadowPlay.Evaluate(ShadowPlay.Duration);
+            }
             yield return Face(m_TinMan, m_Player.transform.position, 0.4f);
-            yield return Face(m_Scarecrow, m_TinMan.position, 0.4f);
-            var pages = new[] { L("ch3_story_1"), L("ch3_story_2"), L("ch3_story_3"), L("ch3_story_4"), L("ch3_story_5") };
-            var art = new Texture[pages.Length];
-            for (int i = 0; i < art.Length; i++)
-                art[i] = m_StoryArt != null && i < m_StoryArt.Length ? m_StoryArt[i] : null;
-            yield return m_Hud.ShowNarration(L("ch3_story_title"), pages, art);
             yield return Talking((Scarecrow, L("ch3_sc_007")), (TinMan, L("ch3_tin_010")), (Dorothy, L("ch3_dor_013")));
             Sound?.PlayMusic("MUS-02", 4f);
             SetPlayerControl(true);
@@ -582,48 +603,71 @@ namespace YBR.Narrative
         // ---- 3-5 ----
 
         /// <summary>
-        /// He walks up to the branches, swings three times, and they fall aside: the collider and the
-        /// NavMesh obstacle go with them, so everyone can pass.
+        /// 3-5: the player steers the Tin Woodman (the user, 2026-10-27). Dorothy stands; the camera follows
+        /// him and stays the player's to turn. Walk him to each crooked tree across the road and press F:
+        /// one swing and it falls and is gone. Then the view goes back to Dorothy and everyone walks on.
         /// </summary>
         IEnumerator ChopTheBranches()
         {
             SetPlayerControl(false);
             m_Toto.Stay();
             m_ScarecrowFollower.Stay();
-            m_TinFollower.MoveTo(m_ChopStand.position, false);
-            yield return WaitUntilOrTimeout(() => m_TinFollower.HasArrived, 8f);
             m_TinFollower.Stay();
-            yield return Face(m_TinMan, m_Branch.transform.position, 0.4f);
             yield return Face(m_Player.transform, m_TinMan.position, 0.3f);
-            // Axe in both hands, up over the head, and down: three times.
-            var restL = m_TinShoulderL.localRotation;
-            var restR = m_TinShoulderR.localRotation;
-            var raisedL = Quaternion.Euler(-165f, 0f, 10f);
-            var raisedR = Quaternion.Euler(-165f, 0f, -10f);
-            var swungL = Quaternion.Euler(-60f, 0f, 10f);
-            var swungR = Quaternion.Euler(-60f, 0f, -10f);
-            // Into his hands for the work: the haft runs on down the arm's line.
             if (m_Axe != null && m_TinHand != null)
             {
                 m_Axe.SetParent(m_TinHand, false);
                 m_Axe.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
             }
-            for (int swing = 0; swing < 3; swing++)
+            var cameraTarget = new GameObject("TinCameraTarget").transform;
+            cameraTarget.SetParent(m_TinMan, false);
+            cameraTarget.localPosition = new Vector3(0f, 1.5f, 0f);
+            var dorothyTarget = m_PlayerCamera.Follow;
+            m_PlayerCamera.Follow = cameraTarget;
+            m_PlayerCamera.LookAt = cameraTarget;
+            m_Interactor.Origin = m_TinMan;
+
+            var trees = new List<Interactable>();
+            if (m_ChopTrees != null)
+                foreach (var tree in m_ChopTrees)
+                    if (tree != null)
+                        trees.Add(tree);
+            Interactable chosen = null;
+            void OnChop(Interactable which) => chosen = which;
+            foreach (var tree in trees)
             {
-                yield return RotateBoth(raisedL, raisedR, 0.55f);
-                yield return RotateBoth(swungL, swungR, 0.16f);
-                AudioDirector.PlayAt("SFX-23", m_Branch.transform.position, 0.8f);
-                if (swing >= 1)
-                    StartCoroutine(BranchesFall(swing - 1));
-                yield return new WaitForSeconds(0.3f);
+                tree.enabled = true;
+                tree.Interacted += OnChop;
+                Mark(tree.transform);
             }
-            yield return RotateBoth(restL, restR, 0.5f);
+            int left = trees.Count;
+            m_Hud.SetObjective(L("ch3_obj_chop"));
+            SteerTin(left > 0);
+            while (left > 0)
+            {
+                yield return WaitWithHint(() => chosen != null, L("ch3_hint_chop"));
+                var tree = chosen;
+                chosen = null;
+                tree.Interacted -= OnChop;
+                tree.enabled = false;
+                Unmark(tree.transform);
+                SteerTin(false);
+                yield return OneSwing(tree);
+                SteerTin(--left > 0);
+            }
+            m_Hud.ClearObjective();
+
+            // Back to Dorothy.
+            m_Interactor.Origin = null;
+            m_PlayerCamera.Follow = dorothyTarget;
+            m_PlayerCamera.LookAt = dorothyTarget;
+            Destroy(cameraTarget.gameObject);
             ShoulderAxe();
             if (m_BranchCollider != null)
                 m_BranchCollider.enabled = false;
             if (m_BranchObstacle != null)
                 m_BranchObstacle.enabled = false;
-            yield return new WaitForSeconds(0.6f);
+            yield return new WaitForSeconds(0.4f);
             yield return m_Hud.ShowNarration(null, L("ch3_narr_chop"));
             yield return Talking((Scarecrow, L("ch3_sc_008")));
             m_TinFollower.Follow(m_Player.transform);
@@ -632,36 +676,110 @@ namespace YBR.Narrative
             SetPlayerControl(true);
         }
 
-        /// <summary>Half the pieces (odd or even) tumble off to the sides of the road.</summary>
-        IEnumerator BranchesFall(int half)
+        bool m_SteeringTin;
+        float m_TinStride;
+        Quaternion[] m_TinHipRest;
+
+        /// <summary>The player's stick and F move to the Tin Woodman (true) or nobody (false); Dorothy stays held.</summary>
+        void SteerTin(bool on)
         {
-            if (m_BranchPieces == null)
-                yield break;
-            var froms = new List<(Transform piece, Vector3 from, Vector3 to, Quaternion fromRot, Quaternion toRot)>();
-            for (int i = 0; i < m_BranchPieces.Length; i++)
+            m_SteeringTin = on;
+            m_Interactor.enabled = on;
+            if (!on && m_TinHipRest != null)
             {
-                var piece = m_BranchPieces[i];
-                if (piece == null || i % 2 != half)
-                    continue;
-                float side = i % 4 < 2 ? -1f : 1f;
-                var to = piece.position + m_Branch.transform.right * side * 3.2f;
-                to.y = OzLand.GroundHeight(to.x, to.z) + 0.12f;
-                froms.Add((piece, piece.position, to, piece.rotation, Quaternion.Euler(Random.Range(-10f, 10f), Random.Range(0f, 360f), Random.Range(-6f, 6f))));
+                m_TinHipL.localRotation = m_TinHipRest[0];
+                m_TinHipR.localRotation = m_TinHipRest[1];
             }
-            const float seconds = 0.8f;
-            for (float t = 0f; t < seconds; t += Time.deltaTime)
+        }
+
+        /// <summary>While steered: he walks where the stick points (relative to the camera) on the NavMesh, stiff legs swinging.</summary>
+        void Update()
+        {
+            if (!m_SteeringTin || GamePause.IsPaused || m_TinAgent == null || !m_TinAgent.enabled || !m_TinAgent.isOnNavMesh)
+                return;
+            var input = Vector2.ClampMagnitude(GameInput.Move.ReadValue<Vector2>(), 1f);
+            var view = Camera.main != null ? Camera.main.transform : m_TinMan;
+            var forward = Vector3.ProjectOnPlane(view.forward, Vector3.up).normalized;
+            var right = Vector3.Cross(Vector3.up, forward);
+            var direction = forward * input.y + right * input.x;
+            if (direction.sqrMagnitude > 0.0001f)
             {
-                float k = t / seconds;
-                foreach (var (piece, from, to, fromRot, toRot) in froms)
+                m_TinAgent.Move(direction * (m_TinWalkSpeed * Time.deltaTime));
+                m_TinMan.rotation = Quaternion.RotateTowards(m_TinMan.rotation, Quaternion.LookRotation(direction), 540f * Time.deltaTime);
+                m_TinStride += Time.deltaTime * 7f * direction.magnitude;
+            }
+            else
+                m_TinStride = Mathf.MoveTowards(m_TinStride, Mathf.Round(m_TinStride / Mathf.PI) * Mathf.PI, Time.deltaTime * 6f);
+            // A plain swing from the hips until his Tripo model and its walk come (ART-134).
+            float swing = 24f * Mathf.Sin(m_TinStride);
+            m_TinHipL.localRotation = m_TinHipRest[0] * Quaternion.Euler(swing, 0f, 0f);
+            m_TinHipR.localRotation = m_TinHipRest[1] * Quaternion.Euler(-swing, 0f, 0f);
+        }
+
+        /// <summary>He turns to the tree and swings once, over his head and down; the tree falls on over and is gone.</summary>
+        IEnumerator OneSwing(Interactable spot)
+        {
+            var tree = FindTree(spot);
+            yield return Face(m_TinMan, spot.transform.position, 0.25f);
+            var restL = m_TinShoulderL.localRotation;
+            var restR = m_TinShoulderR.localRotation;
+            yield return RotateBoth(Quaternion.Euler(-165f, 0f, 10f), Quaternion.Euler(-165f, 0f, -10f), 0.4f);
+            yield return RotateBoth(Quaternion.Euler(-60f, 0f, 10f), Quaternion.Euler(-60f, 0f, -10f), 0.14f);
+            AudioDirector.PlayAt("SFX-23", spot.transform.position, 0.9f);
+            if (tree != null)
+                StartCoroutine(TreeFalls(tree));
+            yield return new WaitForSeconds(0.35f);
+            yield return RotateBoth(restL, restR, 0.35f);
+        }
+
+        /// <summary>The leaning tree a chop spot belongs to: the nearest one beside it under the same root.</summary>
+        static Transform FindTree(Interactable spot)
+        {
+            if (spot.transform.parent == null)
+                return null;
+            Transform best = null;
+            float bestDistance = float.MaxValue;
+            foreach (Transform child in spot.transform.parent)
+            {
+                if (child.name != "LeaningTree" || !child.gameObject.activeSelf)
+                    continue;
+                float distance = (child.position - spot.transform.position).sqrMagnitude;
+                if (distance < bestDistance)
                 {
-                    var p = Vector3.Lerp(from, to, k);
-                    p.y += 0.6f * Mathf.Sin(Mathf.PI * k);
-                    piece.SetPositionAndRotation(p, Quaternion.Slerp(fromRot, toRot, k));
+                    bestDistance = distance;
+                    best = child;
                 }
+            }
+            return best;
+        }
+
+        /// <summary>Cut through, the tree goes on over the way it leant, then sinks into the undergrowth and is gone.</summary>
+        static IEnumerator TreeFalls(Transform tree)
+        {
+            var renderer = tree.GetComponentInChildren<Renderer>();
+            var lean = renderer != null ? Vector3.ProjectOnPlane(renderer.bounds.center - tree.position, Vector3.up) : tree.forward;
+            if (lean.sqrMagnitude < 0.0001f)
+                lean = Vector3.forward;
+            var from = tree.rotation;
+            var down = Quaternion.AngleAxis(26f, Vector3.Cross(Vector3.up, lean.normalized)) * from;
+            for (float t = 0f; t < 0.7f; t += Time.deltaTime)
+            {
+                float k = t / 0.7f;
+                tree.rotation = Quaternion.Slerp(from, down, k * k);
                 yield return null;
             }
-            foreach (var (piece, _, to, _, toRot) in froms)
-                piece.SetPositionAndRotation(to, toRot);
+            tree.rotation = down;
+            AudioDirector.PlayAt("SFX-23", tree.position, 0.5f);
+            var start = tree.position;
+            var size = tree.localScale;
+            for (float t = 0f; t < 1.2f; t += Time.deltaTime)
+            {
+                float k = t / 1.2f;
+                tree.position = start + Vector3.down * (3f * k * k);
+                tree.localScale = size * (1f - 0.4f * k);
+                yield return null;
+            }
+            tree.gameObject.SetActive(false);
         }
 
         // ---- 3-6 ----
