@@ -121,14 +121,12 @@ namespace YBR.EditorTools
             Mat("Silver", new Color(0.82f, 0.84f, 0.88f)).SetFloat("_Metallic", 0.85f);
             var shoesOnTable = Shoes("ShoesOnTable", house.Root, new Vector3(-1.75f, k_FloorTop + 0.82f, -0.25f), 30f);
             var tableShoes = Spot("TableShoes", house.Root, new Vector3(-1.75f, k_FloorTop + 0.85f, -0.25f), UI("ui_prompt_shoes"), 1.7f, shoesOnTable.GetComponentInChildren<Renderer>());
+            // The basket of bread (ART-126b, Tripo, SourceArt/blender/build/prop_build.py: 34 cm across, origin on
+            // its base). No collider: it is picked up, and carried it would push Dorothy about.
             Mat("Basket", new Color(0.62f, 0.46f, 0.28f));
-            Mat("Cloth", new Color(0.95f, 0.94f, 0.9f));
-            var basket = Box("Basket", house.Root, new Vector3(-1.5f, k_FloorTop + 0.87f, 0.15f), new Vector3(0.36f, 0.18f, 0.26f), "Basket", collider: false);
-            basket.layer = k_IgnoreRaycastLayer;
-            Box("Cloth", basket.transform, basket.transform.position + Vector3.up * 0.1f, new Vector3(0.34f, 0.02f, 0.24f), "Cloth", collider: false)
-                .transform.localScale = new Vector3(0.95f, 0.12f, 0.95f);
+            var basket = BasketModel(house.Root, new Vector3(-1.5f, k_FloorTop + 0.78f, 0.15f));
             var basketPickup = basket.AddComponent<Interactable>();
-            basketPickup.Configure(UI("ui_prompt_lift"), InteractionKind.Press, 1.6f, basket.GetComponent<Renderer>());
+            basketPickup.Configure(UI("ui_prompt_lift"), InteractionKind.Press, 1.6f, basket.GetComponentInChildren<Renderer>());
 
             // ---- Outside: three things to look at ----
             lookAround.Add(Spot("Flowers", meadow, OnGround(flowerSpot.x, flowerSpot.z, 0.4f), UI("ui_prompt_look"), 2.4f, null));
@@ -217,10 +215,20 @@ namespace YBR.EditorTools
             player.AddComponent<Footsteps>().Configure("SFX-01", "SFX-02", 0.62f, 0.45f, "SFX-31");   // silver shoes on the bricks
             toto.gameObject.AddComponent<Footsteps>().Configure("SFX-06", "SFX-06", 1.7f, 0.35f);
             var gingham = Mat("Gingham", new Color(0.62f, 0.74f, 0.92f));
-            Mat("Bonnet", new Color(0.95f, 0.7f, 0.76f));
-            var bonnet = Box("Bonnet", player.transform, Vector3.zero, new Vector3(0.36f, 0.14f, 0.36f), "Bonnet", collider: false);
-            bonnet.transform.localPosition = new Vector3(0f, 1.62f, -0.02f);
-            bonnet.layer = k_IgnoreRaycastLayer;
+            // Her Oz clothes (ART-130: gingham, pink sunbonnet, silver shoes) are a second model, hidden until she
+            // dresses at the washstand; the basket hangs from a grip in that model's right hand.
+            var ozBody = DorothyOzBody(player);
+            if (ozBody != null)
+            {
+                var ozHand = ozBody.GetComponent<Animator>().GetBoneTransform(HumanBodyBones.RightHand);
+                if (ozHand != null)
+                {
+                    var grip = new GameObject("BasketGrip").transform;
+                    grip.SetParent(ozHand, false);
+                    grip.localPosition = new Vector3(0f, 0.08f, 0.02f);
+                    hand = grip;
+                }
+            }
 
             // ---- Camera, colour, systems, HUD ----
             var rig = BuildCameraRig(cameraTarget, player.transform.position);
@@ -287,7 +295,7 @@ namespace YBR.EditorTools
             Set(director, "m_TreeLine", treeLine);
             Set(director, "m_DorothyBody", player.transform.Find("Body").GetComponent<Renderer>());
             Set(director, "m_GinghamDress", gingham);
-            Set(director, "m_Bonnet", bonnet);
+            Set(director, "m_DorothyOz", ozBody);
             // Illustrations come from the ART queue (ART-121 …); until then the pages show text only.
             Texture2D Art(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Project/Art/Narration/{name}.png");
             Set(director, "m_IntroArt", Art("N1_Intro"));
@@ -310,18 +318,18 @@ namespace YBR.EditorTools
         // ---------------------------------------------------------------- Chapter 1 pieces
 
         /// <summary>
-        /// "A country of marvelous beauty" in a late golden afternoon (after the Little Prince game's look):
-        /// a low warm sun in the south, so stepping out of the door Dorothy looks into the light along
-        /// the road, with long soft shadows and backlit grass; a procedural sky with the sun's disc; a
-        /// warm haze that swallows the meadow's far edge; ambient light from a sky-to-ground gradient
-        /// rather than one flat grey.
+        /// "A country of marvelous beauty" on a clear bright morning, after the Little Prince game's real
+        /// look (docs/REFERENCE_SAC.md B16, 2026-10-27: clear blue sky, hard shadows, saturated greens,
+        /// no haze): a sun well up in the south-south-west, so stepping out of the door Dorothy looks
+        /// along the lit road with crisp shadows; a procedural sky with the sun's disc; only a thin far
+        /// haze; ambient light from a sky-to-ground gradient rather than one flat grey.
         /// </summary>
         static void OzLight(Light sun)
         {
-            sun.intensity = 1.7f;
-            sun.color = new Color(1f, 0.84f, 0.62f);
-            sun.transform.rotation = Quaternion.Euler(21f, 18f, 0f);
-            sun.shadowStrength = 0.85f;
+            sun.intensity = 2.0f;
+            sun.color = new Color(1f, 0.95f, 0.86f);
+            sun.transform.rotation = Quaternion.Euler(44f, 28f, 0f);
+            sun.shadowStrength = 1f;
             RenderSettings.sun = sun;
 
             const string skyPath = k_MaterialDir + "/OzSky.mat";
@@ -334,22 +342,23 @@ namespace YBR.EditorTools
             sky.SetFloat("_SunDisk", 2f);                  // high quality disc
             sky.SetFloat("_SunSize", 0.045f);
             sky.SetFloat("_SunSizeConvergence", 6f);
-            sky.SetFloat("_AtmosphereThickness", 1.05f);
-            sky.SetColor("_SkyTint", new Color(0.74f, 0.7f, 0.78f));   // a touch of rose keeps the horizon cream, not lime
+            sky.SetFloat("_AtmosphereThickness", 0.9f);
+            sky.SetColor("_SkyTint", new Color(0.55f, 0.66f, 0.86f));   // a clear blue, pale at the horizon
             sky.SetColor("_GroundColor", new Color(0.42f, 0.45f, 0.32f));
-            sky.SetFloat("_Exposure", 1.3f);                // pale, as in the reference, not a deep blue
+            sky.SetFloat("_Exposure", 1.15f);
             EditorUtility.SetDirty(sky);
             RenderSettings.skybox = sky;
 
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.62f, 0.68f, 0.82f);
-            RenderSettings.ambientEquatorColor = new Color(0.78f, 0.66f, 0.5f);
-            RenderSettings.ambientGroundColor = new Color(0.3f, 0.32f, 0.2f);
+            RenderSettings.ambientSkyColor = new Color(0.56f, 0.68f, 0.9f);
+            RenderSettings.ambientEquatorColor = new Color(0.74f, 0.74f, 0.64f);
+            RenderSettings.ambientGroundColor = new Color(0.28f, 0.34f, 0.18f);
 
+            // A thin, slightly blue distance haze: the far trees soften, the meadow itself stays clear.
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Exponential;
-            RenderSettings.fogColor = new Color(0.95f, 0.9f, 0.82f);
-            RenderSettings.fogDensity = 0.011f;
+            RenderSettings.fogColor = new Color(0.84f, 0.9f, 0.97f);
+            RenderSettings.fogDensity = 0.004f;
         }
 
         /// <summary>
@@ -368,25 +377,25 @@ namespace YBR.EditorTools
             }
             if (profile.TryGet<UnityEngine.Rendering.Universal.ColorAdjustments>(out var adjustments))
             {
-                adjustments.postExposure.Override(0.15f);
-                adjustments.contrast.Override(14f);
-                adjustments.colorFilter.Override(new Color(1f, 0.97f, 0.92f));
+                adjustments.postExposure.Override(0.1f);
+                adjustments.contrast.Override(18f);
+                adjustments.colorFilter.Override(Color.white);
             }
             Add<UnityEngine.Rendering.Universal.Tonemapping>("Tonemapping").mode.Override(UnityEngine.Rendering.Universal.TonemappingMode.ACES);
             var bloom = Add<UnityEngine.Rendering.Universal.Bloom>("Bloom");
-            bloom.threshold.Override(0.95f);
-            bloom.intensity.Override(0.7f);
-            bloom.scatter.Override(0.72f);
-            bloom.tint.Override(new Color(1f, 0.93f, 0.82f));
+            bloom.threshold.Override(1.05f);
+            bloom.intensity.Override(0.4f);
+            bloom.scatter.Override(0.65f);
+            bloom.tint.Override(new Color(1f, 0.97f, 0.9f));
             var split = Add<UnityEngine.Rendering.Universal.SplitToning>("SplitToning");
-            split.shadows.Override(new Color(0.42f, 0.5f, 0.62f));
-            split.highlights.Override(new Color(0.72f, 0.6f, 0.45f));
-            split.balance.Override(10f);
+            split.shadows.Override(new Color(0.5f, 0.56f, 0.66f));
+            split.highlights.Override(new Color(0.66f, 0.62f, 0.54f));
+            split.balance.Override(0f);
             var depth = Add<UnityEngine.Rendering.Universal.DepthOfField>("DepthOfField");
             depth.mode.Override(UnityEngine.Rendering.Universal.DepthOfFieldMode.Gaussian);
-            depth.gaussianStart.Override(28f);
-            depth.gaussianEnd.Override(75f);
-            depth.gaussianMaxRadius.Override(1f);
+            depth.gaussianStart.Override(45f);
+            depth.gaussianEnd.Override(120f);
+            depth.gaussianMaxRadius.Override(0.8f);
             depth.highQualitySampling.Override(false);
             EditorUtility.SetDirty(profile);
             AssetDatabase.SaveAssets();
@@ -564,6 +573,55 @@ namespace YBR.EditorTools
         }
 
         /// <summary>A Tripo figure's FBX, imported as a Humanoid (Mixamo skeleton) without its own materials; null if not built.</summary>
+        /// <summary>The Oz-clothes Dorothy beside her Kansas one, inactive, animated by the same controller.</summary>
+        static GameObject DorothyOzBody(GameObject player)
+        {
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(CharacterArt.DorothyOzModelPath);
+            if (model == null)
+                return null;
+            var visual = (GameObject)PrefabUtility.InstantiatePrefab(model, player.transform);
+            visual.name = "BodyOz";
+            visual.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            var animator = visual.GetComponent<Animator>() ?? visual.AddComponent<Animator>();
+            animator.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(CharacterArt.DorothyControllerPath);
+            animator.applyRootMotion = false;
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            foreach (var child in visual.GetComponentsInChildren<Transform>(true))
+                child.gameObject.layer = k_IgnoreRaycastLayer;
+            visual.SetActive(false);
+            return visual;
+        }
+
+        /// <summary>The Tripo basket on the shelf, or the old box if its model isn't imported.</summary>
+        static GameObject BasketModel(Transform parent, Vector3 position)
+        {
+            const string folder = "Assets/_Project/Art/Props";
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(folder + "/SM_Basket.fbx");
+            if (model == null)
+            {
+                var box = Box("Basket", parent, position + Vector3.up * 0.09f, new Vector3(0.36f, 0.18f, 0.26f), "Basket", collider: false);
+                box.layer = k_IgnoreRaycastLayer;
+                return box;
+            }
+            var material = AssetDatabase.LoadAssetAtPath<Material>(folder + "/M_Basket.mat");
+            if (material == null)
+            {
+                material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                AssetDatabase.CreateAsset(material, folder + "/M_Basket.mat");
+            }
+            material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(folder + "/T_Basket_BaseColor.jpg"));
+            material.SetFloat("_Smoothness", 0.2f);
+            EditorUtility.SetDirty(material);
+            var basket = (GameObject)PrefabUtility.InstantiatePrefab(model, parent);
+            basket.name = "Basket";
+            basket.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, 20f, 0f));
+            foreach (var renderer in basket.GetComponentsInChildren<Renderer>())
+                renderer.sharedMaterial = material;
+            foreach (var child in basket.GetComponentsInChildren<Transform>())
+                child.gameObject.layer = k_IgnoreRaycastLayer;
+            return basket;
+        }
+
         static GameObject FigureModel(string path)
         {
             if (AssetImporter.GetAtPath(path) is not ModelImporter importer)
@@ -1276,6 +1334,16 @@ namespace YBR.EditorTools
             song.position = OnGround(birdSpot.x, birdSpot.z) + Vector3.up * 3.9f;
             song.gameObject.AddComponent<BirdSong>().Configure("SFX-32", 8f, 20f, 0.45f, 1.4f);
 
+            // Undergrowth where the Little Prince's planet has ferns among the rocks: the pack's leafy
+            // plants, scattered over the meadow and thicker at the edges. Not solid.
+            var undergrowth = new GameObject("Undergrowth").transform;
+            undergrowth.SetParent(root);
+            for (int i = 0; i < 140; i++)
+            {
+                var p = OnMeadow(i < 60 ? 24f : 46f);
+                // Leafy plants only (the clover reads as a huge purple blob up close), knee high at most.
+                Place(Pick(new[] { "Plant_1", "Plant_7", "Plant_7_Big" }), undergrowth, p, Range(0.3f, 0.6f));
+            }
             var bushes = new GameObject("Bushes").transform;
             bushes.SetParent(root);
             for (int i = 0; i < 24; i++)
