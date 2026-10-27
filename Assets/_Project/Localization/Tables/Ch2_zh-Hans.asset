@@ -1,0 +1,272 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Ch2_zh-Hans
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: zh-Hans
+  m_SharedData: {fileID: 11400000, guid: 94234b9bf9f3fad42ab4cd547524eac2, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 1500504064
+    m_Localized: "\u7B2C\u4E8C\u7AE0 \xB7 \u7A3B\u8349\u4EBA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1617944576
+    m_Localized: "\u7A3B\u8349\u4EBA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333184
+    m_Localized: "\u592A\u9633\u660E\u4EAE\uFF0C\u9E1F\u513F\u5531\u5F97\u5F88\u751C\u3002\u4E00\u4E2A\u5C0F\u5973\u5B69\u88AB\u7A81\u7136\u5377\u51FA\u81EA\u5DF1\u7684\u56FD\u5BB6\uFF0C\u653E\u5230\u4E00\u7247\u964C\u751F\u7684\u571F\u5730\u4E0A\uFF0C\u7167\u7406\u8BF4\u8BE5\u5F88\u96BE\u8FC7\uFF0C\u53EF\u591A\u841D\u897F\u5FC3\u91CC\u5E76\u6CA1\u6709\u4F60\u60F3\u7684\u90A3\u4E48\u96BE\u8FC7\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333185
+    m_Localized: "\u8DEF\u4E24\u8FB9\u662F\u6574\u6574\u9F50\u9F50\u7684\u7BF1\u7B06\uFF0C\u6D82\u7740\u6DE1\u6DE1\u7684\u84DD\u8272\uFF1B\u7BF1\u7B06\u90A3\u8FB9\uFF0C\u662F\u4E00\u7247\u7247\u957F\u5F97\u6EE1\u6EE1\u7684\u5E84\u7A3C\u548C\u83DC\u5730\u3002\u770B\u5F97\u51FA\u6765\uFF0C\u8292\u5947\u91D1\u4EBA\u662F\u5F88\u597D\u7684\u519C\u592B\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333186
+    m_Localized: "\u6258\u6258\uFF0C\u8FD9\u513F\u7684\u7BF1\u7B06\u5168\u662F\u84DD\u8272\u7684\uFF01"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333187
+    m_Localized: "\u8292\u5947\u91D1\u4EBA\u7684\u623F\u5B50\u90FD\u662F\u5706\u7684\uFF0C\u9876\u4E0A\u662F\u4E2A\u5927\u5706\u9876\uFF0C\u5168\u6D82\u6210\u4E86\u84DD\u8272\u3002\u5728\u8FD9\u4E2A\u4E1C\u65B9\u7684\u56FD\u5EA6\u91CC\uFF0C\u84DD\u8272\u662F\u5927\u5BB6\u6700\u559C\u6B22\u7684\u989C\u8272\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333188
+    m_Localized: "\u8FD9\u53E3\u4E95\u4E5F\u662F\u84DD\u7684\u3002\u771F\u60F3\u77E5\u9053\uFF0C\u6253\u4E0A\u6765\u7684\u6C34\u662F\u4E0D\u662F\u4E5F\u662F\u84DD\u7684\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333189
+    m_Localized: "\u5E72\u8349\u5806\u5F97\u50CF\u5C0F\u5C71\u4E00\u6837\u3002\u4ED6\u4EEC\u4E00\u5B9A\u6536\u4E86\u597D\u591A\u597D\u591A\u5E84\u7A3C\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333190
+    m_Localized: "\u6709\u4EBA\u4ECE\u5C4B\u91CC\u51FA\u6765\uFF0C\u671D\u6211\u4EEC\u97A0\u8EAC\u5462\u3002\u6258\u6258\uFF0C\u6211\u4EEC\u4E5F\u70B9\u70B9\u5934\u5427\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333191
+    m_Localized: "\u7BF1\u7B06\u90A3\u8FB9\u662F\u4E00\u5927\u7247\u7389\u7C73\u5730\u3002\u4E0D\u8FDC\u5904\uFF0C\u4E00\u4E2A\u7A3B\u8349\u4EBA\u9AD8\u9AD8\u5730\u6302\u5728\u6746\u5B50\u4E0A\uFF0C\u5B88\u7740\u719F\u4E86\u7684\u7389\u7C73\uFF0C\u4E0D\u8BA9\u9E1F\u513F\u6765\u5403\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333192
+    m_Localized: "\u5618\uFF0C\u6258\u6258\uFF0C\u522B\u53EB\u3002\u4F60\u628A\u4E4C\u9E26\u5168\u5413\u8DD1\u5566\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333193
+    m_Localized: "\u4ED6\u7684\u5934\u662F\u4E00\u53EA\u585E\u6EE1\u7A3B\u8349\u7684\u5C0F\u5E03\u888B\uFF0C\u4E0A\u9762\u753B\u7740\u773C\u775B\u3001\u9F3B\u5B50\u548C\u5634\u5DF4\u3002\u4E00\u9876\u8292\u5947\u91D1\u4EBA\u7684\u65E7\u5C16\u5E3D\u5B50\u6234\u5728\u5934\u4E0A\uFF0C\u8EAB\u4E0A\u662F\u4E00\u5957\u892A\u4E86\u8272\u7684\u84DD\u8863\u670D\uFF0C\u91CC\u9762\u4E5F\u585E\u6EE1\u4E86\u7A3B\u8349\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333194
+    m_Localized: "\u6258\u6258\uFF0C\u4F60\u770B\u89C1\u4E86\u5417\uFF1F\u4ED6\u2026\u2026\u671D\u6211\u7728\u773C\u4E86\uFF01\u582A\u8428\u65AF\u7684\u7A3B\u8349\u4EBA\u53EF\u4ECE\u6765\u4E0D\u7728\u773C\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333195
+    m_Localized: "\u4F60\u597D\u5440\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333196
+    m_Localized: "\u662F\u4F60\u5728\u8BF4\u8BDD\u5417\uFF1F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333197
+    m_Localized: "\u5F53\u7136\u5566\u3002\u4F60\u597D\u5417\uFF1F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333198
+    m_Localized: "\u6211\u5F88\u597D\uFF0C\u8C22\u8C22\u4F60\u3002\u4F60\u597D\u5417\uFF1F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333199
+    m_Localized: "\u6211\u4E0D\u592A\u597D\u3002\u767D\u5929\u9ED1\u591C\u90FD\u6302\u5728\u8FD9\u4E0A\u9762\u5413\u4E4C\u9E26\uFF0C\u5B9E\u5728\u592A\u65E0\u804A\u4E86\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333200
+    m_Localized: "\u4F60\u4E0D\u80FD\u4E0B\u6765\u5417\uFF1F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333201
+    m_Localized: "\u4E0D\u80FD\uFF0C\u8FD9\u6839\u6746\u5B50\u4ECE\u6211\u80CC\u540E\u63D2\u8FDB\u53BB\u4E86\u3002\u8981\u662F\u4F60\u80AF\u5E2E\u6211\u628A\u6746\u5B50\u62FF\u6389\uFF0C\u6211\u4F1A\u975E\u5E38\u611F\u6FC0\u4F60\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333202
+    m_Localized: "\u591A\u841D\u897F\u4F38\u51FA\u4E24\u53EA\u624B\uFF0C\u628A\u4ED6\u4ECE\u6746\u5B50\u4E0A\u62B1\u4E86\u4E0B\u6765\u3002\u4ED6\u91CC\u9762\u585E\u7684\u662F\u7A3B\u8349\uFF0C\u8F7B\u5F97\u5F88\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333203
+    m_Localized: "\u592A\u611F\u8C22\u4F60\u4E86\u3002\u6211\u89C9\u5F97\u81EA\u5DF1\u50CF\u4E2A\u65B0\u4EBA\u4E86\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333204
+    m_Localized: "\u4F60\u662F\u8C01\u5440\uFF1F\u4F60\u8981\u53BB\u54EA\u513F\uFF1F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333205
+    m_Localized: "\u6211\u53EB\u591A\u841D\u897F\u3002\u6211\u8981\u53BB\u7FE1\u7FE0\u57CE\uFF0C\u8BF7\u4F1F\u5927\u7684\u5965\u5179\u9001\u6211\u56DE\u582A\u8428\u65AF\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333206
+    m_Localized: "\u7FE1\u7FE0\u57CE\u5728\u54EA\u513F\uFF1F\u5965\u5179\u53C8\u662F\u8C01\uFF1F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333207
+    m_Localized: "\u600E\u4E48\uFF0C\u4F60\u4E0D\u77E5\u9053\u5417\uFF1F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333208
+    m_Localized: "\u4E0D\u77E5\u9053\u3002\u6211\u4EC0\u4E48\u90FD\u4E0D\u77E5\u9053\u3002\u4F60\u770B\uFF0C\u6211\u662F\u7A3B\u8349\u585E\u7684\uFF0C\u4E00\u70B9\u8111\u5B50\u4E5F\u6CA1\u6709\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333209
+    m_Localized: "\u54E6\u2026\u2026\u771F\u4E3A\u4F60\u96BE\u8FC7\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333210
+    m_Localized: "\u4F60\u89C9\u5F97\uFF0C\u8981\u662F\u6211\u8DDF\u4F60\u4E00\u8D77\u53BB\u7FE1\u7FE0\u57CE\uFF0C\u5965\u5179\u4F1A\u7ED9\u6211\u4E00\u4E2A\u8111\u5B50\u5417\uFF1F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333211
+    m_Localized: "\u6211\u8BF4\u4E0D\u51C6\u3002\u4E0D\u8FC7\u4F60\u613F\u610F\u7684\u8BDD\uFF0C\u5C31\u8DDF\u6211\u4E00\u8D77\u8D70\u5427\u3002\u5C31\u7B97\u5965\u5179\u4E0D\u7ED9\u4F60\u8111\u5B50\uFF0C\u4F60\u4E5F\u4E0D\u4F1A\u6BD4\u73B0\u5728\u66F4\u7CDF\u5440\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333212
+    m_Localized: "\u8BF4\u5F97\u5BF9\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333213
+    m_Localized: "\u522B\u5728\u610F\u6258\u6258\uFF0C\u4ED6\u4ECE\u6765\u4E0D\u54AC\u4EBA\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333214
+    m_Localized: "\u54E6\uFF0C\u6211\u4E0D\u6015\u3002\u4ED6\u54AC\u4E0D\u574F\u7A3B\u8349\u3002\u8BA9\u6211\u6765\u63D0\u7BEE\u5B50\u5427\uFF0C\u6211\u4E0D\u4F1A\u7D2F\u7684\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333215
+    m_Localized: "\u8DEF\u6807\u88AB\u98CE\u5439\u5012\u4E86\u2026\u2026\u54EA\u4E00\u6761\u624D\u662F\u53BB\u7FE1\u7FE0\u57CE\u7684\u8DEF\u5462\uFF1F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333216
+    m_Localized: "\u6211\u6CA1\u6709\u8111\u5B50\uFF0C\u5E2E\u4E0D\u4E0A\u5FD9\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333217
+    m_Localized: "\u4E0D\u8FC7\u2026\u2026\u4F60\u770B\u90A3\u8FB9\u7684\u7816\uFF0C\u662F\u4E0D\u662F\u6BD4\u8FD9\u8FB9\u7684\u66F4\u9EC4\u4E00\u70B9\uFF1F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333218
+    m_Localized: "\u4E4C\u9E26\u4ECE\u6765\u4E0D\u5F80\u90A3\u8FB9\u98DE\u3002\u5B83\u4EEC\u8BF4\u90A3\u8FB9\u6709\u4E00\u5EA7\u4EAE\u5F97\u6643\u773C\u7684\u7EFF\u8272\u57CE\uFF0C\u4E00\u7C92\u7389\u7C73\u90FD\u6CA1\u6709\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333219
+    m_Localized: "\u90A3\u6211\u4EEC\u53BB\u770B\u770B\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333220
+    m_Localized: "\u54A6\uFF0C\u8FD9\u8FB9\u7684\u7816\u8D8A\u8D70\u8D8A\u5C11\u2026\u2026\u5012\u50CF\u662F\u56DE\u519C\u573A\u7684\u8DEF\u3002\u6211\u4EEC\u56DE\u53BB\u770B\u770B\u53E6\u4E00\u6761\uFF1F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333221
+    m_Localized: "\u771F\u8D70\u8FD0\uFF01\u6211\u8981\u662F\u6709\u8111\u5B50\u5C31\u597D\u4E86\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333222
+    m_Localized: "\u8D70\u5427\uFF0C\u7A3B\u8349\u4EBA\u3002\u6258\u6258\uFF0C\u5FEB\u6765\uFF01"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333223
+    m_Localized: "\u8DEF\u8981\u662F\u8FDB\u4E86\u68EE\u6797\uFF0C\u5C31\u4E00\u5B9A\u4F1A\u4ECE\u68EE\u6797\u91CC\u51FA\u6765\u3002\u7FE1\u7FE0\u57CE\u5728\u8FD9\u6761\u8DEF\u7684\u53E6\u4E00\u5934\uFF0C\u6240\u4EE5\u8DEF\u901A\u5230\u54EA\u513F\uFF0C\u6211\u4EEC\u5C31\u8D70\u5230\u54EA\u513F\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333224
+    m_Localized: "\u8FD9\u8C01\u90FD\u77E5\u9053\u5440\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333225
+    m_Localized: "\u5F53\u7136\u3002\u6240\u4EE5\u6211\u624D\u77E5\u9053\u3002\u8981\u662F\u5F97\u6709\u8111\u5B50\u624D\u60F3\u5F97\u51FA\u6765\uFF0C\u6211\u5C31\u4E0D\u4F1A\u8BF4\u4E86\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333226
+    m_Localized: "\u8D70\u4E86\u51E0\u4E2A\u949F\u5934\uFF0C\u8DEF\u53D8\u5F97\u5751\u5751\u6D3C\u6D3C\uFF0C\u7A3B\u8349\u4EBA\u5E38\u5E38\u88AB\u51F8\u8D77\u7684\u9EC4\u7816\u7ECA\u5012\u3002\u4ED6\u4ECE\u6765\u4E0D\u4F1A\u53D7\u4F24\uFF0C\u591A\u841D\u897F\u628A\u4ED6\u6276\u8D77\u6765\uFF0C\u4ED6\u5C31\u548C\u5979\u4E00\u8D77\u7B11\u81EA\u5DF1\u7684\u7B28\u6837\u5B50\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333227
+    m_Localized: "\u8FD9\u91CC\u7684\u519C\u5E84\u4E0D\u50CF\u540E\u9762\u90A3\u4E9B\u7167\u6599\u5F97\u90A3\u4E48\u597D\u3002\u623F\u5B50\u8D8A\u6765\u8D8A\u5C11\uFF0C\u679C\u6811\u4E5F\u8D8A\u6765\u8D8A\u5C11\uFF0C\u8D8A\u5F80\u524D\u8D70\uFF0C\u8FD9\u7247\u571F\u5730\u5C31\u8D8A\u8352\u51C9\u3001\u8D8A\u51B7\u6E05\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333228
+    m_Localized: "\u508D\u665A\uFF0C\u4ED6\u4EEC\u6765\u5230\u4E00\u5EA7\u5927\u68EE\u6797\u524D\u3002\u6811\u957F\u5F97\u53C8\u9AD8\u53C8\u5BC6\uFF0C\u679D\u53F6\u5728\u9EC4\u7816\u8DEF\u7684\u4E0A\u7A7A\u4EA4\u7EC7\u5728\u4E00\u8D77\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333229
+    m_Localized: "\u7B2C\u4E8C\u7AE0 \xB7 \u5B8C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333230
+    m_Localized: "\u6CBF\u7740\u9EC4\u7816\u8DEF\u8D70"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333231
+    m_Localized: "\u53BB\u770B\u770B\u90A3\u4E2A\u7A3B\u8349\u4EBA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333232
+    m_Localized: "\u628A\u7A3B\u8349\u4EBA\u4ECE\u6746\u5B50\u4E0A\u653E\u4E0B\u6765\uFF08\u6309\u4F4F
+      F\uFF09"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333233
+    m_Localized: "\u548C\u7A3B\u8349\u4EBA\u4E00\u8D77\u8D70\u5230\u5C94\u8DEF\u53E3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333234
+    m_Localized: "\u9009\u4E00\u6761\u8DEF"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333235
+    m_Localized: "\u8D70\u5411\u68EE\u6797\u7684\u8FB9\u7F18"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333236
+    m_Localized: "F  \u770B\u4E00\u770B"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333237
+    m_Localized: "\u6309\u4F4F F  \u628A\u4ED6\u62B1\u4E0B\u6765"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333238
+    m_Localized: "\u9EC4\u7816\u8DEF\u4E00\u76F4\u5F80\u5317\u53BB\uFF0C\u6258\u6258\u5DF2\u7ECF\u8DD1\u5230\u524D\u9762\u4E86\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333239
+    m_Localized: "\u7389\u7C73\u5730\u91CC\u90A3\u4E2A\u7A3B\u8349\u4EBA\u2026\u2026\u4ED6\u597D\u50CF\u5728\u770B\u4F60\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333240
+    m_Localized: "\u8D70\u5230\u6746\u5B50\u8DDF\u524D\uFF0C\u6309\u4F4F F \u628A\u4ED6\u62B1\u4E0B\u6765\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333241
+    m_Localized: "\u6CBF\u7740\u9EC4\u7816\u8DEF\u5F80\u524D\u8D70\uFF0C\u7A3B\u8349\u4EBA\u4F1A\u8DDF\u7740\u4F60\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333242
+    m_Localized: "\u7A3B\u8349\u4EBA\u8BF4\u7684\u6BCF\u4E00\u53E5\u8BDD\uFF0C\u90FD\u5728\u6307\u7740\u540C\u4E00\u6761\u8DEF\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333243
+    m_Localized: "\u6CBF\u7740\u66F4\u9EC4\u7684\u90A3\u6761\u8DEF\uFF0C\u4E00\u76F4\u8D70\u5230\u68EE\u6797\u8FB9\u3002"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

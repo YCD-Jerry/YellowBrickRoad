@@ -1,0 +1,394 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
+using UnityEngine.SceneManagement;
+using YBR.Audio;
+using YBR.Core;
+using YBR.Gameplay;
+
+namespace YBR.Narrative
+{
+    /// <summary>
+    /// Chapter 2, "The Scarecrow" (docs/chapters/ch2_scarecrow.md, book chapter III and the start of IV):
+    /// Dorothy and Toto walk the yellow brick road through the Munchkin farms, find the Scarecrow on
+    /// his pole in a cornfield, lift him down (hold F), and at a fork whose signpost has blown over he
+    /// "can't help, having no brains", yet every idle remark of his points to the right road. Steps
+    /// 2-0 to 2-6 follow the script. Nothing here ever fails: the wrong road just turns them round.
+    /// </summary>
+    public class Ch2Director : StoryDirector
+    {
+        /// <summary>The string table (Ch2.tsv).</summary>
+        const string k_Table = "Ch2";
+
+        [Header("The road")]
+        [SerializeField] RoadPath m_Road;
+        [Tooltip("The yellower brick road past the fork: the right one.")]
+        [SerializeField] RoadPath m_RightRoad;
+        [Tooltip("Centre line (x, z) of the faded old road past the fork: the wrong one.")]
+        [SerializeField] Vector2[] m_WrongRoadLine;
+        [SerializeField] float m_RoadHalfWidth = 1.6f;
+        [Tooltip("Things by the road Dorothy remarks on when she passes: Well, Hay, House.")]
+        [SerializeField] Transform[] m_RoadSpots;
+        [Tooltip("The roadside by the cornfield, where she first sees the Scarecrow.")]
+        [SerializeField] Transform m_Cornfield;
+        [SerializeField] Transform m_Fork;
+        [SerializeField] Transform m_ForestEdge;
+
+        [Header("The Scarecrow")]
+        [SerializeField] Transform m_Scarecrow;
+        [SerializeField] CompanionFollower m_ScarecrowFollower;
+        [SerializeField] NavMeshAgent m_ScarecrowAgent;
+        [Tooltip("Where he is set down beside the pole.")]
+        [SerializeField] Transform m_Landing;
+        [SerializeField] Transform m_ScarecrowHead;
+        [Tooltip("The eye that winks.")]
+        [SerializeField] Transform m_ScarecrowEye;
+        [SerializeField] Transform m_ScarecrowHand;
+        [SerializeField] Interactable m_LookAtScarecrow;
+        [SerializeField] Interactable m_LiftFromPole;
+        [SerializeField] GameObject m_Basket;
+
+        [Header("The crows")]
+        [SerializeField] Transform[] m_Crows;
+        [Tooltip("Where the crows fly off to (toward the wrong road: 'the crows never fly that way').")]
+        [SerializeField] Transform m_CrowFlight;
+
+        [Header("Storybook illustrations (ART queue; empty until painted)")]
+        [SerializeField] Texture2D m_IntroArt;
+        [SerializeField] Texture2D[] m_EndArt;
+
+        static LocalizedString L(string key) => Loc.Get(k_Table, key);
+        static LocalizedString Scarecrow => L("ch2_spk_scarecrow");
+
+        protected override IEnumerable<Transform> Bystanders => new[] { m_Toto.transform, m_Player.transform, m_Scarecrow };
+
+        IEnumerator Start()
+        {
+            m_Hud.SetFadeInstant(1f);
+            SetPlayerControl(false);
+            m_Toto.Stay();
+            m_LookAtScarecrow.enabled = false;
+            m_LiftFromPole.enabled = false;
+            // He hangs on his pole: no walking until Dorothy lifts him down.
+            m_ScarecrowAgent.enabled = false;
+            m_ScarecrowFollower.enabled = false;
+            m_Grade.SetSaturation(0f);
+
+            yield return LocalizationSettings.InitializationOperation;
+            Sound?.SetAmbience(AudioDirector.Ambience.Kansas);
+            Sound?.SetIndoors(false);
+
+            // 2-0 Title and the opening pages.
+            yield return m_Hud.ShowTitleCard(L("ch2_title"), 2);
+            yield return m_Hud.ShowNarration(null, new[] { L("ch2_intro_1"), L("ch2_intro_2") }, new[] { null, m_IntroArt });
+
+            // 2-1 The Munchkin farms: she walks and looks; the lines move on by themselves.
+            yield return m_Hud.FadeTo(0f, 1.5f);
+            Sound?.PlayMusic("MUS-02", 3f);
+            SetPlayerControl(true);
+            m_Toto.Follow(m_Player.transform);
+            m_Hud.SetObjective(L("ch2_obj_road"));
+            Mark(m_Cornfield);
+            yield return Musing(4.5f, (Dorothy, L("ch2_dor_001")), (null, L("ch2_narr_blue")));
+            yield return WalkTheFarms();
+            Unmark(m_Cornfield);
+            m_Hud.ClearObjective();
+
+            // 2-2 The cornfield: the crows, and a Scarecrow who winks.
+            yield return Musing(5f, (null, L("ch2_narr_corn")));
+            m_Hud.SetObjective(L("ch2_obj_scarecrow"));
+            StartCoroutine(CrowsTakeFright());
+            yield return WaitForInteract(m_LookAtScarecrow, L("ch2_hint_scarecrow"));
+            m_Hud.ClearObjective();
+            yield return MeetTheScarecrow();
+
+            // 2-3 Hold F: lift him off the pole.
+            m_Hud.SetObjective(L("ch2_obj_free"));
+            yield return WaitForInteract(m_LiftFromPole, L("ch2_hint_free"));
+            m_Hud.ClearObjective();
+            yield return LiftHimDown();
+
+            // 2-4 On to the fork together.
+            m_Hud.SetObjective(L("ch2_obj_fork"));
+            Mark(m_Fork);
+            yield return WaitWithHint(() => PlanarDistance(m_Player.transform.position, m_Fork.position) < 5f, L("ch2_hint_fork"));
+            Unmark(m_Fork);
+            m_Hud.ClearObjective();
+
+            // 2-5 The fallen signpost: two roads, and two "useless" remarks.
+            yield return TheFork();
+
+            // 2-6 The edge of the forest, and the end of the chapter.
+            m_Hud.SetObjective(L("ch2_obj_forest"));
+            Mark(m_ForestEdge);
+            yield return WaitWithHint(() => PlanarDistance(m_Player.transform.position, m_ForestEdge.position) < 7f
+                || (m_RightRoad != null && RightAlong(m_Player.transform.position) > m_RightRoad.Length - 7f), L("ch2_hint_forest"));
+            Unmark(m_ForestEdge);
+            m_Hud.ClearObjective();
+            SetPlayerControl(false);
+            yield return Face(m_Scarecrow, m_Player.transform.position);
+            yield return Conversation(
+                (Scarecrow, L("ch2_sc_016")),
+                (Dorothy, L("ch2_dor_018")),
+                (Scarecrow, L("ch2_sc_017")));
+            yield return m_Hud.FadeTo(1f, 1.8f);
+            Sound?.PlayMusic(null, 3f);
+            yield return m_Hud.ShowNarration(null, new[] { L("ch2_end_1"), L("ch2_end_2"), L("ch2_end_3") }, m_EndArt);
+            GameSettings.CompleteChapter(2);
+            bool hasMap = Application.CanStreamedLevelBeLoaded("MainMenu");
+            m_Hud.SetContinueText(UI(hasMap ? "ui_to_map" : "ui_restart"));
+            yield return m_Hud.ShowNarration(L("ch2_end_card"));
+            SceneManager.LoadScene(hasMap ? "MainMenu" : SceneManager.GetActiveScene().name);
+        }
+
+        // ---- 2-1 ----
+
+        /// <summary>Which line Dorothy says at a roadside spot, by the spot's name.</summary>
+        static readonly Dictionary<string, string> k_SpotLines = new()
+        {
+            ["Well"] = "ch2_dor_002",
+            ["Hay"] = "ch2_dor_003",
+            ["House"] = "ch2_dor_004",
+        };
+
+        /// <summary>
+        /// Until she reaches the cornfield: whenever she comes near one of the roadside spots for the
+        /// first time, a line about it (one at a time, so lines never talk over each other).
+        /// </summary>
+        IEnumerator WalkTheFarms()
+        {
+            var pending = new List<Transform>();
+            foreach (var spot in m_RoadSpots)
+                if (spot != null && k_SpotLines.ContainsKey(spot.name))
+                    pending.Add(spot);
+            float waited = 0f;
+            bool hinted = false;
+            while (PlanarDistance(m_Player.transform.position, m_Cornfield.position) > 7f)
+            {
+                Transform near = null;
+                foreach (var spot in pending)
+                    if (PlanarDistance(m_Player.transform.position, spot.position) < 7f)
+                    {
+                        near = spot;
+                        break;
+                    }
+                if (near != null)
+                {
+                    pending.Remove(near);
+                    yield return Musing(4.5f, (Dorothy, L(k_SpotLines[near.name])));
+                    continue;
+                }
+                waited += Time.deltaTime;
+                if (!hinted && waited > m_HintDelay)
+                {
+                    hinted = true;
+                    m_Hud.Say(UI("spk_hint"), L("ch2_hint_road"));
+                }
+                yield return null;
+            }
+        }
+
+        // ---- 2-2 ----
+
+        /// <summary>
+        /// The crows peck at the corn until Dorothy and Toto come close; then Toto barks and they flap
+        /// off toward the old road to the north-west (the Scarecrow remembers which way they go).
+        /// </summary>
+        IEnumerator CrowsTakeFright()
+        {
+            if (m_Crows == null || m_Crows.Length == 0)
+                yield break;
+            yield return WaitUntilOrTimeout(() => PlanarDistance(m_Player.transform.position, m_Scarecrow.position) < 8f, 600f);
+            m_TotoBark.Bark();
+            var flights = new List<Coroutine>();
+            for (int i = 0; i < m_Crows.Length; i++)
+                if (m_Crows[i] != null)
+                    flights.Add(StartCoroutine(FlyAway(m_Crows[i], 0.15f * i)));
+            yield return new WaitForSeconds(0.6f);
+            if (!m_Hud.NarrationShowing)
+                yield return Musing(4f, (Dorothy, L("ch2_dor_005")));
+        }
+
+        IEnumerator FlyAway(Transform crow, float delay)
+        {
+            yield return new WaitForSeconds(delay);
+            if (crow.TryGetComponent<Floaty>(out var floaty))
+                floaty.enabled = false;
+            var from = crow.position;
+            var to = m_CrowFlight != null ? m_CrowFlight.position : from + new Vector3(-20f, 14f, 20f);
+            to += Random.insideUnitSphere * 2.5f;
+            var flat = to - from;
+            flat.y = 0f;
+            if (flat.sqrMagnitude > 0.01f)
+                crow.rotation = Quaternion.LookRotation(flat);
+            const float seconds = 3.5f;
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                float k = t / seconds;
+                var p = Vector3.Lerp(from, to, k);
+                // A lift at take-off and a quick flap.
+                p.y += 2.5f * Mathf.Sin(Mathf.PI * Mathf.Min(1f, k * 1.6f)) + 0.12f * Mathf.Sin(t * 28f);
+                crow.position = p;
+                crow.localScale = new Vector3(1f, 0.8f + 0.2f * Mathf.Sin(t * 28f), 1f);
+                yield return null;
+            }
+            crow.gameObject.SetActive(false);
+        }
+
+        /// <summary>He winks, nods, and speaks; she is held still to talk, the view stays hers.</summary>
+        IEnumerator MeetTheScarecrow()
+        {
+            SetPlayerControl(false);
+            yield return Face(m_Player.transform, m_Scarecrow.position, 0.4f);
+            yield return m_Hud.ShowNarration(null, L("ch2_narr_face"));
+            yield return Wink();
+            yield return new WaitForSeconds(0.3f);
+            yield return Bow(m_ScarecrowHead, 18f, 0.9f);
+            m_TotoBark.Bark();
+            yield return Conversation(
+                (Dorothy, L("ch2_dor_006")),
+                (Scarecrow, L("ch2_sc_001")),
+                (Dorothy, L("ch2_dor_007")),
+                (Scarecrow, L("ch2_sc_002")),
+                (Dorothy, L("ch2_dor_008")),
+                (Scarecrow, L("ch2_sc_003")),
+                (Dorothy, L("ch2_dor_009")),
+                (Scarecrow, L("ch2_sc_004")));
+            SetPlayerControl(true);
+        }
+
+        /// <summary>One painted eye closes and opens again.</summary>
+        IEnumerator Wink()
+        {
+            if (m_ScarecrowEye == null)
+                yield break;
+            var open = m_ScarecrowEye.localScale;
+            const float seconds = 0.55f;
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                float k = 1f - 0.92f * Mathf.Sin(Mathf.PI * t / seconds);
+                m_ScarecrowEye.localScale = new Vector3(open.x, open.y * k, open.z);
+                yield return null;
+            }
+            m_ScarecrowEye.localScale = open;
+        }
+
+        // ---- 2-3 ----
+
+        /// <summary>
+        /// Off the pole and onto the ground: he is light, so he floats down over a moment, stretches,
+        /// and from here on walks with them (his NavMesh agent and follower come alive).
+        /// </summary>
+        IEnumerator LiftHimDown()
+        {
+            SetPlayerControl(false);
+            m_Toto.Stay();
+            AudioDirector.PlayAt("SFX-23", m_Scarecrow.position, 0.6f);
+            var from = m_Scarecrow.position;
+            var to = m_Landing.position;
+            var fromRotation = m_Scarecrow.rotation;
+            var toRotation = Quaternion.LookRotation(Flat(m_Player.transform.position - to));
+            const float seconds = 1.1f;
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, t / seconds);
+                var p = Vector3.Lerp(from, to, k);
+                p.y += 0.25f * Mathf.Sin(Mathf.PI * k);        // lifted up a little before he comes down
+                m_Scarecrow.SetPositionAndRotation(p, Quaternion.Slerp(fromRotation, toRotation, k));
+                yield return null;
+            }
+            m_Scarecrow.SetPositionAndRotation(to, toRotation);
+            m_ScarecrowAgent.enabled = true;
+            if (NavMesh.SamplePosition(to, out var hit, 2f, NavMesh.AllAreas))
+                m_ScarecrowAgent.Warp(hit.position);
+            yield return m_Hud.ShowNarration(null, L("ch2_narr_lift"));
+            // A stretch and a yawn: he leans back, then bows to her.
+            yield return Bow(m_Scarecrow, -12f, 1.0f);
+            yield return Bow(m_Scarecrow, 20f, 1.0f);
+            yield return Conversation(
+                (Scarecrow, L("ch2_sc_005")),
+                (Scarecrow, L("ch2_sc_006")),
+                (Dorothy, L("ch2_dor_010")),
+                (Scarecrow, L("ch2_sc_007")),
+                (Dorothy, L("ch2_dor_011")),
+                (Scarecrow, L("ch2_sc_008")),
+                (Dorothy, L("ch2_dor_012")),
+                (Scarecrow, L("ch2_sc_009")),
+                (Dorothy, L("ch2_dor_013")),
+                (Scarecrow, L("ch2_sc_010")));
+            // Toto smells round the stuffed man and growls.
+            m_TotoBark.Bark();
+            yield return new WaitForSeconds(0.5f);
+            m_TotoBark.Bark();
+            yield return Conversation((Dorothy, L("ch2_dor_014")), (Scarecrow, L("ch2_sc_011")));
+            if (m_Basket != null && m_ScarecrowHand != null)
+            {
+                m_Basket.transform.SetParent(m_ScarecrowHand, false);
+                m_Basket.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            }
+            m_ScarecrowFollower.enabled = true;
+            m_ScarecrowFollower.Follow(m_Player.transform);
+            m_Toto.Follow(m_Player.transform);
+            SetPlayerControl(true);
+        }
+
+        // ---- 2-5 ----
+
+        /// <summary>How far along the right road a point is (metres from the fork), or -1 off it.</summary>
+        float RightAlong(Vector3 point)
+        {
+            if (m_RightRoad == null)
+                return -1f;
+            float along = m_RightRoad.Locate(point, out float across);
+            return across <= m_RoadHalfWidth ? along : -1f;
+        }
+
+        /// <summary>How far along the wrong road a point is (metres from the fork), or -1 off it.</summary>
+        float WrongAlong(Vector3 point)
+        {
+            if (m_WrongRoadLine == null || m_WrongRoadLine.Length < 2)
+                return -1f;
+            float distance = OzLand.DistanceToPolyline(new Vector2(point.x, point.z), m_WrongRoadLine, out float along);
+            return distance <= m_RoadHalfWidth + 0.6f ? along : -1f;
+        }
+
+        IEnumerator TheFork()
+        {
+            SetPlayerControl(false);
+            yield return Face(m_Scarecrow, m_Player.transform.position);
+            yield return Conversation((Dorothy, L("ch2_dor_015")), (Scarecrow, L("ch2_sc_012")));
+            // He looks down the right road while he "doesn't help".
+            if (m_RightRoad != null)
+                yield return Face(m_Scarecrow, m_RightRoad.PointAt(Mathf.Min(8f, m_RightRoad.Length)), 0.6f);
+            yield return Conversation((Scarecrow, L("ch2_sc_013")), (Scarecrow, L("ch2_sc_014")));
+            yield return Face(m_Scarecrow, m_Player.transform.position);
+            yield return Conversation((Dorothy, L("ch2_dor_016")));
+            SetPlayerControl(true);
+
+            m_Hud.SetObjective(L("ch2_obj_choose"));
+            while (true)
+            {
+                yield return WaitWithHint(() => RightAlong(m_Player.transform.position) > 8f || WrongAlong(m_Player.transform.position) > 10f, L("ch2_hint_choose"));
+                if (RightAlong(m_Player.transform.position) > 8f)
+                    break;
+                // The old road: Toto barks, the Scarecrow wonders aloud, and they come back to try again.
+                m_TotoBark.Bark();
+                m_Hud.Say(Scarecrow, L("ch2_hint_wrong"), 6f);
+                yield return WaitUntilOrTimeout(() => WrongAlong(m_Player.transform.position) < 5f || RightAlong(m_Player.transform.position) > 8f, 600f);
+            }
+            m_Hud.ClearObjective();
+
+            // The theme, the first time: he worked it out, and thinks it was luck.
+            SetPlayerControl(false);
+            yield return Face(m_Scarecrow, m_Player.transform.position);
+            AudioDirector.PlayAt("SFX-25", m_Scarecrow.position, 0.5f);
+            yield return Conversation((Scarecrow, L("ch2_sc_015")), (Dorothy, L("ch2_dor_017")));
+            SetPlayerControl(true);
+        }
+
+        static Vector3 Flat(Vector3 v) => new(v.x, 0f, v.z);
+    }
+}

@@ -1,0 +1,73 @@
+key	zh-Hans	en
+# Keys marked 原著 in docs/chapters/ch2_scarecrow.md quote L. Frank Baum, The Wonderful Wizard of Oz (1900, Project Gutenberg #55, public domain), chapters III and IV. Chinese is our own translation, never a published one.
+ch2_title	第二章 · 稻草人	Chapter Two · The Scarecrow
+ch2_spk_scarecrow	稻草人	Scarecrow
+# Opening pages
+ch2_intro_1	太阳明亮，鸟儿唱得很甜。一个小女孩被突然卷出自己的国家，放到一片陌生的土地上，照理说该很难过，可多萝西心里并没有你想的那么难过。	The sun shone bright and the birds sang sweetly, and Dorothy did not feel nearly so bad as you might think a little girl would who had been suddenly whisked away from her own country and set down in the midst of a strange land.
+ch2_intro_2	路两边是整整齐齐的篱笆，涂着淡淡的蓝色；篱笆那边，是一片片长得满满的庄稼和菜地。看得出来，芒奇金人是很好的农夫。	There were neat fences at the sides of the road, painted a dainty blue color, and beyond them were fields of grain and vegetables in abundance. Evidently the Munchkins were good farmers and able to raise large crops.
+# On the road (Musing: they move on by themselves)
+ch2_dor_001	托托，这儿的篱笆全是蓝色的！	Toto, every fence here is blue!
+ch2_narr_blue	芒奇金人的房子都是圆的，顶上是个大圆顶，全涂成了蓝色。在这个东方的国度里，蓝色是大家最喜欢的颜色。	The houses of the Munchkins were odd-looking dwellings, for each was round, with a big dome for a roof. All were painted blue, for in this country of the East blue was the favorite color.
+ch2_dor_002	这口井也是蓝的。真想知道，打上来的水是不是也是蓝的。	Even the well is blue. I wonder if the water comes up blue too.
+ch2_dor_003	干草堆得像小山一样。他们一定收了好多好多庄稼。	The hay is piled up like little hills. They must have grown an awful lot.
+ch2_dor_004	有人从屋里出来，朝我们鞠躬呢。托托，我们也点点头吧。	Someone's come out of the house to bow to us. Let's nod back, Toto.
+# The cornfield
+ch2_narr_corn	篱笆那边是一大片玉米地。不远处，一个稻草人高高地挂在杆子上，守着熟了的玉米，不让鸟儿来吃。	There was a great cornfield beyond the fence, and not far away she saw a Scarecrow, placed high on a pole to keep the birds from the ripe corn.
+ch2_dor_005	嘘，托托，别叫。你把乌鸦全吓跑啦。	Hush, Toto, don't bark. You've frightened all the crows away.
+ch2_narr_face	他的头是一只塞满稻草的小布袋，上面画着眼睛、鼻子和嘴巴。一顶芒奇金人的旧尖帽子戴在头上，身上是一套褪了色的蓝衣服，里面也塞满了稻草。	Its head was a small sack stuffed with straw, with eyes, nose, and mouth painted on it to represent a face. An old, pointed blue hat, that had belonged to some Munchkin, was perched on his head, and the rest of the figure was a blue suit of clothes, worn and faded, which had also been stuffed with straw.
+ch2_dor_006	托托，你看见了吗？他……朝我眨眼了！堪萨斯的稻草人可从来不眨眼。	Toto, did you see that? He... he winked at me! None of the scarecrows in Kansas ever wink.
+ch2_sc_001	你好呀。	Good day.
+ch2_dor_007	是你在说话吗？	Did you speak?
+ch2_sc_002	当然啦。你好吗？	Certainly. How do you do?
+ch2_dor_008	我很好，谢谢你。你好吗？	I'm pretty well, thank you. How do you do?
+ch2_sc_003	我不太好。白天黑夜都挂在这上面吓乌鸦，实在太无聊了。	I'm not feeling well, for it is very tedious being perched up here night and day to scare away crows.
+ch2_dor_009	你不能下来吗？	Can't you get down?
+ch2_sc_004	不能，这根杆子从我背后插进去了。要是你肯帮我把杆子拿掉，我会非常感激你。	No, for this pole is stuck up my back. If you will please take away the pole I shall be greatly obliged to you.
+ch2_narr_lift	多萝西伸出两只手，把他从杆子上抱了下来。他里面塞的是稻草，轻得很。	Dorothy reached up both arms and lifted the figure off the pole, for, being stuffed with straw, it was quite light.
+ch2_sc_005	太感谢你了。我觉得自己像个新人了。	Thank you very much. I feel like a new man.
+ch2_sc_006	你是谁呀？你要去哪儿？	Who are you? And where are you going?
+ch2_dor_010	我叫多萝西。我要去翡翠城，请伟大的奥兹送我回堪萨斯。	My name is Dorothy, and I am going to the Emerald City, to ask the Great Oz to send me back to Kansas.
+ch2_sc_007	翡翠城在哪儿？奥兹又是谁？	Where is the Emerald City? And who is Oz?
+ch2_dor_011	怎么，你不知道吗？	Why, don't you know?
+ch2_sc_008	不知道。我什么都不知道。你看，我是稻草塞的，一点脑子也没有。	No, indeed. I don't know anything. You see, I am stuffed, so I have no brains at all.
+ch2_dor_012	哦……真为你难过。	Oh, I'm awfully sorry for you.
+ch2_sc_009	你觉得，要是我跟你一起去翡翠城，奥兹会给我一个脑子吗？	Do you think, if I go to the Emerald City with you, that Oz would give me some brains?
+ch2_dor_013	我说不准。不过你愿意的话，就跟我一起走吧。就算奥兹不给你脑子，你也不会比现在更糟呀。	I cannot tell, but you may come with me, if you like. If Oz will not give you any brains you will be no worse off than you are now.
+ch2_sc_010	说得对。	That is true.
+ch2_dor_014	别在意托托，他从来不咬人。	Don't mind Toto. He never bites.
+ch2_sc_011	哦，我不怕。他咬不坏稻草。让我来提篮子吧，我不会累的。	Oh, I'm not afraid. He can't hurt the straw. Do let me carry that basket for you. I shall not mind it, for I can't get tired.
+# The fork
+ch2_dor_015	路标被风吹倒了……哪一条才是去翡翠城的路呢？	The signpost has blown down... Which road goes to the Emerald City?
+ch2_sc_012	我没有脑子，帮不上忙。	I have no brains, so I can't help.
+ch2_sc_013	不过……你看那边的砖，是不是比这边的更黄一点？	Though... look, aren't the bricks over that way a little yellower than these?
+ch2_sc_014	乌鸦从来不往那边飞。它们说那边有一座亮得晃眼的绿色城，一粒玉米都没有。	The crows never fly that way. They say there's a green city over there so bright it hurts their eyes, and not one kernel of corn.
+ch2_dor_016	那我们去看看。	Then let's go and see.
+ch2_hint_wrong	咦，这边的砖越走越少……倒像是回农场的路。我们回去看看另一条？	Hm, the bricks are thinning out this way... it looks more like the road back to a farm. Shall we go back and try the other one?
+ch2_sc_015	真走运！我要是有脑子就好了。	What luck! If only I had brains.
+ch2_dor_017	走吧，稻草人。托托，快来！	Come on, Scarecrow. Toto, come along!
+# The edge of the forest
+ch2_sc_016	路要是进了森林，就一定会从森林里出来。翡翠城在这条路的另一头，所以路通到哪儿，我们就走到哪儿。	If this road goes in, it must come out, and as the Emerald City is at the other end of the road, we must go wherever it leads us.
+ch2_dor_018	这谁都知道呀。	Anyone would know that.
+ch2_sc_017	当然。所以我才知道。要是得有脑子才想得出来，我就不会说了。	Certainly; that is why I know it. If it required brains to figure it out, I never should have said it.
+# Closing pages
+ch2_end_1	走了几个钟头，路变得坑坑洼洼，稻草人常常被凸起的黄砖绊倒。他从来不会受伤，多萝西把他扶起来，他就和她一起笑自己的笨样子。	After a few hours the road began to be rough, and the Scarecrow often stumbled over the yellow bricks. It never hurt him, however, and Dorothy would pick him up and set him upon his feet again, while he joined her in laughing merrily at his own mishap.
+ch2_end_2	这里的农庄不像后面那些照料得那么好。房子越来越少，果树也越来越少，越往前走，这片土地就越荒凉、越冷清。	The farms were not nearly so well cared for here as they were farther back. There were fewer houses and fewer fruit trees, and the farther they went the more dismal and lonesome the country became.
+ch2_end_3	傍晚，他们来到一座大森林前。树长得又高又密，枝叶在黄砖路的上空交织在一起。	Toward evening they came to a great forest, where the trees grew so big and close together that their branches met over the road of yellow brick.
+ch2_end_card	第二章 · 完	End of Chapter Two
+# Objectives
+ch2_obj_road	沿着黄砖路走	Follow the yellow brick road
+ch2_obj_scarecrow	去看看那个稻草人	Go and look at the Scarecrow
+ch2_obj_free	把稻草人从杆子上放下来（按住 F）	Lift the Scarecrow off his pole (hold F)
+ch2_obj_fork	和稻草人一起走到岔路口	Walk on to the fork with the Scarecrow
+ch2_obj_choose	选一条路	Choose a road
+ch2_obj_forest	走向森林的边缘	Walk to the edge of the forest
+# Prompts
+ch2_prompt_look	F  看一看	F  Take a look
+ch2_prompt_free	按住 F  把他抱下来	Hold F  Lift him down
+# Hints (after a minute without progress)
+ch2_hint_road	黄砖路一直往北去，托托已经跑到前面了。	The yellow brick road runs on north. Toto has run ahead.
+ch2_hint_scarecrow	玉米地里那个稻草人……他好像在看你。	That Scarecrow in the cornfield... he seems to be looking at you.
+ch2_hint_free	走到杆子跟前，按住 F 把他抱下来。	Walk up to the pole and hold F to lift him down.
+ch2_hint_fork	沿着黄砖路往前走，稻草人会跟着你。	Walk on along the yellow brick road. The Scarecrow will follow.
+ch2_hint_choose	稻草人说的每一句话，都在指着同一条路。	Everything the Scarecrow said points to the same road.
+ch2_hint_forest	沿着更黄的那条路，一直走到森林边。	Follow the yellower road all the way to the trees.

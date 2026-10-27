@@ -61,6 +61,8 @@ Sac 的原文：https://x.com/Saccc_c/status/2110694725640474759 。
 
 2026-10-27 更新：NPC 动画、三色螺旋广场和 50% 灰度的生成入口及检查记录见 `docs/reviews/20261027-movement-plaza.md`。多萝西默认跑步，NPC 使用独立 StoryFigure.controller；重建第一章会自动接好。堪萨斯不要重新打开 ColorGrade.k_ShowTrueColors，否则会绕过 -50 的灰度。
 
+2026-10-27 更新（第二章）：第二章「稻草人」由 `YBR/Build/Chapter 2 (The Scarecrow)` 生成（`Scripts/Editor/Ch2Builder.cs`，是 Ch0GrayboxBuilder 的 partial，复用第一章的地面、砖路、小溪、小屋和角色），文字在 `Localization/Source/Ch2.tsv`（先跑 `YBR/Setup/3. Import Localization Tables`），地图接入在 `MenuBuilder.k_ChapterScenes`（改后重建 `YBR/Build/Main Menu`）。检查方法和截图脚本见 `docs/reviews/ch2-graybox-20261027/README.md`。
+
 - 只有 Codex 用 git；提交说明以 Co-Authored-By 行结尾；**每次提交后都推送**。
 - 场景由代码生成，不手改 `.unity` 文件。
 - 玩家看到的文字只放在 `Assets/_Project/Localization/Source/*.tsv`。

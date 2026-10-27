@@ -1,0 +1,304 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Ch2_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: 94234b9bf9f3fad42ab4cd547524eac2, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 1500504064
+    m_Localized: "Chapter Two \xB7 The Scarecrow"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1617944576
+    m_Localized: Scarecrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333184
+    m_Localized: The sun shone bright and the birds sang sweetly, and Dorothy did
+      not feel nearly so bad as you might think a little girl would who had been
+      suddenly whisked away from her own country and set down in the midst of a strange
+      land.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333185
+    m_Localized: There were neat fences at the sides of the road, painted a dainty
+      blue color, and beyond them were fields of grain and vegetables in abundance.
+      Evidently the Munchkins were good farmers and able to raise large crops.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333186
+    m_Localized: Toto, every fence here is blue!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333187
+    m_Localized: The houses of the Munchkins were odd-looking dwellings, for each
+      was round, with a big dome for a roof. All were painted blue, for in this country
+      of the East blue was the favorite color.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333188
+    m_Localized: Even the well is blue. I wonder if the water comes up blue too.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333189
+    m_Localized: The hay is piled up like little hills. They must have grown an awful
+      lot.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333190
+    m_Localized: Someone's come out of the house to bow to us. Let's nod back, Toto.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333191
+    m_Localized: There was a great cornfield beyond the fence, and not far away she
+      saw a Scarecrow, placed high on a pole to keep the birds from the ripe corn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333192
+    m_Localized: Hush, Toto, don't bark. You've frightened all the crows away.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333193
+    m_Localized: Its head was a small sack stuffed with straw, with eyes, nose, and
+      mouth painted on it to represent a face. An old, pointed blue hat, that had
+      belonged to some Munchkin, was perched on his head, and the rest of the figure
+      was a blue suit of clothes, worn and faded, which had also been stuffed with
+      straw.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333194
+    m_Localized: Toto, did you see that? He... he winked at me! None of the scarecrows
+      in Kansas ever wink.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333195
+    m_Localized: Good day.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333196
+    m_Localized: Did you speak?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333197
+    m_Localized: Certainly. How do you do?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333198
+    m_Localized: I'm pretty well, thank you. How do you do?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333199
+    m_Localized: I'm not feeling well, for it is very tedious being perched up here
+      night and day to scare away crows.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333200
+    m_Localized: Can't you get down?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333201
+    m_Localized: No, for this pole is stuck up my back. If you will please take away
+      the pole I shall be greatly obliged to you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333202
+    m_Localized: Dorothy reached up both arms and lifted the figure off the pole,
+      for, being stuffed with straw, it was quite light.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333203
+    m_Localized: Thank you very much. I feel like a new man.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333204
+    m_Localized: Who are you? And where are you going?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333205
+    m_Localized: My name is Dorothy, and I am going to the Emerald City, to ask the
+      Great Oz to send me back to Kansas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333206
+    m_Localized: Where is the Emerald City? And who is Oz?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333207
+    m_Localized: Why, don't you know?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333208
+    m_Localized: No, indeed. I don't know anything. You see, I am stuffed, so I have
+      no brains at all.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333209
+    m_Localized: Oh, I'm awfully sorry for you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333210
+    m_Localized: Do you think, if I go to the Emerald City with you, that Oz would
+      give me some brains?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333211
+    m_Localized: I cannot tell, but you may come with me, if you like. If Oz will
+      not give you any brains you will be no worse off than you are now.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333212
+    m_Localized: That is true.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333213
+    m_Localized: Don't mind Toto. He never bites.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333214
+    m_Localized: Oh, I'm not afraid. He can't hurt the straw. Do let me carry that
+      basket for you. I shall not mind it, for I can't get tired.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333215
+    m_Localized: The signpost has blown down... Which road goes to the Emerald City?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333216
+    m_Localized: I have no brains, so I can't help.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333217
+    m_Localized: Though... look, aren't the bricks over that way a little yellower
+      than these?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333218
+    m_Localized: The crows never fly that way. They say there's a green city over
+      there so bright it hurts their eyes, and not one kernel of corn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333219
+    m_Localized: Then let's go and see.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333220
+    m_Localized: Hm, the bricks are thinning out this way... it looks more like the
+      road back to a farm. Shall we go back and try the other one?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333221
+    m_Localized: What luck! If only I had brains.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333222
+    m_Localized: Come on, Scarecrow. Toto, come along!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333223
+    m_Localized: If this road goes in, it must come out, and as the Emerald City
+      is at the other end of the road, we must go wherever it leads us.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333224
+    m_Localized: Anyone would know that.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333225
+    m_Localized: Certainly; that is why I know it. If it required brains to figure
+      it out, I never should have said it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333226
+    m_Localized: After a few hours the road began to be rough, and the Scarecrow
+      often stumbled over the yellow bricks. It never hurt him, however, and Dorothy
+      would pick him up and set him upon his feet again, while he joined her in laughing
+      merrily at his own mishap.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333227
+    m_Localized: The farms were not nearly so well cared for here as they were farther
+      back. There were fewer houses and fewer fruit trees, and the farther they went
+      the more dismal and lonesome the country became.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333228
+    m_Localized: Toward evening they came to a great forest, where the trees grew
+      so big and close together that their branches met over the road of yellow brick.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333229
+    m_Localized: End of Chapter Two
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333230
+    m_Localized: Follow the yellow brick road
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333231
+    m_Localized: Go and look at the Scarecrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333232
+    m_Localized: Lift the Scarecrow off his pole (hold F)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333233
+    m_Localized: Walk on to the fork with the Scarecrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333234
+    m_Localized: Choose a road
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333235
+    m_Localized: Walk to the edge of the forest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333236
+    m_Localized: F  Take a look
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333237
+    m_Localized: Hold F  Lift him down
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333238
+    m_Localized: The yellow brick road runs on north. Toto has run ahead.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333239
+    m_Localized: That Scarecrow in the cornfield... he seems to be looking at you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333240
+    m_Localized: Walk up to the pole and hold F to lift him down.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333241
+    m_Localized: Walk on along the yellow brick road. The Scarecrow will follow.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333242
+    m_Localized: Everything the Scarecrow said points to the same road.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333243
+    m_Localized: Follow the yellower road all the way to the trees.
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

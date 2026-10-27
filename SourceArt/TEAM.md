@@ -21,7 +21,7 @@
 |---|---|---|
 | 0 | **序章 · 灰色的家**：堪萨斯、和托托玩、龙卷风、飞在空中的屋子 | 灰盒已能完整玩通，**正在做美术** |
 | 1 | 奥兹国的第一天：落地、黑白变彩色、芒奇金人、银鞋 | 未开始 |
-| 2 | 稻草人 | 未开始 |
+| 2 | 稻草人 | 灰盒已能从地图进入、完整玩通（2026-10-27，待用户试玩）；稻草人、乌鸦是方块替身，等 ART-132/133 |
 | 3 | 铁皮人 | 未开始 |
 
 **当前重点：把序章做到发布质量。**
@@ -154,6 +154,8 @@ Claude 在 Blender 里整理、绑骨，再接 Mixamo 动作 → 导入 Unity
 ---
 
 ## 8. 当前进度（完成一步就更新这里）
+
+- **第二章「稻草人」灰盒**（2026-10-27，Claude 工作会话）：`YBR/Build/Chapter 2 (The Scarecrow)` 生成 `Ch2_Scarecrow.unity`，结构和第一章一样（标题卡 → 旁白 → 可玩 → 旁白 → 回地图，通关解锁第三章入口）。剧本 `docs/chapters/ch2_scarecrow.md`，文字 `Ch2.tsv`，流程 `Ch2Director.cs`，检查和截图 `docs/reviews/ch2-graybox-20261027/`。地图上第二章已可进入（`MenuBuilder.k_ChapterScenes`），第三章仍锁定。稻草人用 CompanionFollower 跟随；岔路选错只有温柔提示，没有失败。
 
 - **总指挥接手当晚（2026-10-27，Claude 总指挥）**：GPT 交付的 ART-129 多萝西四视图 v3、ART-127a/b 和 ART-124 altB 芒奇金人都通过，"沿着黄砖路"会话在 Tripo 里建模（多萝西优先）。ART-128 粉笔字由黑底源图按亮度提取 alpha（`LT_ch1_slate_zh/en.png`，1024x720），贴在女巫石板正面（`WorldLettering` 随语言换图，`Chalk` 材质 URP Unlit 透明）；编辑模式石板单独渲染确认可读。修了网页版隐患：三块 Quaternius 石头原来不可读，运行时烘焙的 NavMesh 在播放器里会漏掉它们（`NatureArt` 现在只给石头开 Read/Write）。补提交了遗留的 StoryFigure.controller（Idle/Walk 片段引用已核对）、字体图集、KeySprites、ProjectSettings；从历史恢复了 `docs/chapters/ch1_first_day_in_oz.md`。两个工作会话同时开工：第一章音效（AUD-002）、第二章稻草人灰盒。
 

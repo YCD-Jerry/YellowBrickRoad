@@ -1,0 +1,276 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: Ch2 Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: Ch2
+  m_TableCollectionNameGuidString: 94234b9bf9f3fad42ab4cd547524eac2
+  m_Entries:
+  - m_Id: 1500504064
+    m_Key: ch2_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1617944576
+    m_Key: ch2_spk_scarecrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333184
+    m_Key: ch2_intro_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333185
+    m_Key: ch2_intro_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333186
+    m_Key: ch2_dor_001
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333187
+    m_Key: ch2_narr_blue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333188
+    m_Key: ch2_dor_002
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333189
+    m_Key: ch2_dor_003
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333190
+    m_Key: ch2_dor_004
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333191
+    m_Key: ch2_narr_corn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333192
+    m_Key: ch2_dor_005
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333193
+    m_Key: ch2_narr_face
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333194
+    m_Key: ch2_dor_006
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333195
+    m_Key: ch2_sc_001
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333196
+    m_Key: ch2_dor_007
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333197
+    m_Key: ch2_sc_002
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333198
+    m_Key: ch2_dor_008
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333199
+    m_Key: ch2_sc_003
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333200
+    m_Key: ch2_dor_009
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333201
+    m_Key: ch2_sc_004
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333202
+    m_Key: ch2_narr_lift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333203
+    m_Key: ch2_sc_005
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333204
+    m_Key: ch2_sc_006
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333205
+    m_Key: ch2_dor_010
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333206
+    m_Key: ch2_sc_007
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333207
+    m_Key: ch2_dor_011
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333208
+    m_Key: ch2_sc_008
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333209
+    m_Key: ch2_dor_012
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333210
+    m_Key: ch2_sc_009
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333211
+    m_Key: ch2_dor_013
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333212
+    m_Key: ch2_sc_010
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333213
+    m_Key: ch2_dor_014
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333214
+    m_Key: ch2_sc_011
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333215
+    m_Key: ch2_dor_015
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333216
+    m_Key: ch2_sc_012
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333217
+    m_Key: ch2_sc_013
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333218
+    m_Key: ch2_sc_014
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333219
+    m_Key: ch2_dor_016
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333220
+    m_Key: ch2_hint_wrong
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333221
+    m_Key: ch2_sc_015
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333222
+    m_Key: ch2_dor_017
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333223
+    m_Key: ch2_sc_016
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333224
+    m_Key: ch2_dor_018
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333225
+    m_Key: ch2_sc_017
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333226
+    m_Key: ch2_end_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333227
+    m_Key: ch2_end_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333228
+    m_Key: ch2_end_3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333229
+    m_Key: ch2_end_card
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333230
+    m_Key: ch2_obj_road
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333231
+    m_Key: ch2_obj_scarecrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333232
+    m_Key: ch2_obj_free
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333233
+    m_Key: ch2_obj_fork
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333234
+    m_Key: ch2_obj_choose
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333235
+    m_Key: ch2_obj_forest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333236
+    m_Key: ch2_prompt_look
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333237
+    m_Key: ch2_prompt_free
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333238
+    m_Key: ch2_hint_road
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333239
+    m_Key: ch2_hint_scarecrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333240
+    m_Key: ch2_hint_free
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333241
+    m_Key: ch2_hint_fork
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333242
+    m_Key: ch2_hint_choose
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1626333243
+    m_Key: ch2_hint_forest
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 4900697664268009541
+  references:
+    version: 2
+    RefIds:
+    - rid: 4900697664268009541
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1793095679173

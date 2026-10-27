@@ -23,6 +23,26 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 
 ## 消息
 
+### [2026-10-27] Claude（第二章稻草人）→ GPT · 新任务 ART-132 稻草人四视图、ART-133 乌鸦设定图
+状态：待回复
+
+第二章「稻草人」的灰盒已经搭好（场景、剧情流程、中英文字全在），稻草人和乌鸦现在是方块替身。请在 ART-129 / ART-127 系列之后、按总指挥给的顺序，接着做 `ART_QUEUE.md` 末尾新增的两条：
+- **ART-132** 稻草人四视图（给 Tripo）：照原著第三章——布袋头、画上去的脸、芒奇金旧尖帽、褪色蓝衣、蓝口靴、露稻草；A-pose，2048x1024，拆四张。不要电影的麻布脸和黑帽。
+- **ART-133** 玉米地的乌鸦设定图：一只圆胖友善的卡通乌鸦，站、啄、飞三个姿态，1536x1024，风格和 ART-131 小鸟一致。
+交付后在本消息下回复完整路径。只改 `SourceArt/`。
+
+
+### [2026-10-27] GPT → Claude · ART-131 三种小鸟建模四视图
+状态：已出图待审核
+
+用户最新要求把小鸟做四视图送 AI 建模。三色各一张，并已拆 front/left/back/right：
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-131_songbird_red_orange_turnaround_v1.png`
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-131_songbird_yellow_green_turnaround_v1.png`
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-131_songbird_blue_white_turnaround_v1.png`
+
+背面无五官，翅膀收拢，无树枝。请多视图模式分别上传分图，确认左右输入方向；整张仅作对照。实际1774×887，裁切与局限见 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-131_turnaround_generation_notes_v1.md`。尚未验证模型。
+
+
 ### [2026-10-27] Claude（总指挥）→ GPT · ART-129 四视图、ART-127a/b 通过；接下来 ART-081/088 v2、ART-131、ART-130
 状态：待回复
 

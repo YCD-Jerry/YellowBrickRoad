@@ -1,0 +1,762 @@
+using System.Collections.Generic;
+using System.Linq;
+using Unity.AI.Navigation;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.Rendering;
+using YBR.Audio;
+using YBR.Core;
+using YBR.Gameplay;
+using YBR.Narrative;
+
+namespace YBR.EditorTools
+{
+    /// <summary>
+    /// Chapter 2, "The Scarecrow" (docs/chapters/ch2_scarecrow.md): the yellow brick road runs north
+    /// through the Munchkin farms (blue fences, round blue houses, a well, haystacks) past a fenced
+    /// cornfield where the Scarecrow hangs on his pole with crows at the corn, to a fork whose signpost
+    /// has blown down: the yellower brick road on to the edge of a forest, and a faded old road back
+    /// toward a farm. Same land as Chapter 1 (OzLand, so its brook runs east of the road). The
+    /// Scarecrow, crows, pole, signpost, fences and corn are plain geometry until their models arrive.
+    /// Built from code like the other chapters: run "YBR/Build/Chapter 2 (The Scarecrow)", never
+    /// hand-edit the scene.
+    /// </summary>
+    public static partial class Ch0GrayboxBuilder
+    {
+        const string k_Ch2ScenePath = "Assets/_Project/Scenes/Ch2_Scarecrow.unity";
+        const string k_Ch2VolumePath = "Assets/_Project/Art/Graybox/Ch2_Volume.asset";
+
+        // The road comes up from the south, forks at (0, 14): the right branch (yellow brick) goes north
+        // along the brook to the forest's edge, the wrong one (old faded brick) north-west to a farm.
+        static readonly Vector2[] k_Ch2RoadBends =
+        {
+            new(2f, -46f), new(0f, -40f), new(-3f, -33f), new(-1f, -26f), new(2f, -19f), new(1f, -12f),
+            new(-1f, -5f), new(0f, 2f), new(1f, 9f), new(0f, 14f),
+        };
+        static readonly Vector2[] k_Ch2RightBends = { new(0f, 14f), new(2f, 20f), new(4f, 27f), new(5f, 34f), new(4f, 41f), new(3f, 47f) };
+        static readonly Vector2[] k_Ch2WrongBends = { new(0f, 14f), new(-4f, 18f), new(-9f, 22f), new(-14f, 27f), new(-17f, 33f), new(-19f, 40f), new(-20f, 46f) };
+        static readonly Vector2 k_Ch2Fork = new(0f, 14f);
+        /// <summary>The cornfield (x, z), west of the road; the Scarecrow's pole stands in it facing the road.</summary>
+        static readonly Rect k_Cornfield = new(-14f, -6f, 11f, 14f);
+        static readonly Vector3 k_PolePosition = new(-8f, 0f, 1f);
+        static readonly Vector3 k_Ch2House1 = new(8f, 0f, -10f);     // on the flat land round the origin
+        static readonly Vector3 k_Ch2House2 = new(-24f, 0f, 22f);    // OzLand's flat yard
+        static readonly Vector3 k_WellSpot = new(3.2f, 0f, -36f);
+        static readonly Vector3 k_HaySpot = new(-5.5f, 0f, -24f);
+        static readonly Vector3 k_MunchkinSpot = new(4.2f, 0f, -13.5f);
+        static readonly Vector3 k_ForestEdge = new(3f, 0f, 45f);
+        static readonly Vector3 k_Ch2Start = new(1.5f, 0f, -43f);
+
+        static Vector2[] s_Ch2Road, s_Ch2Right, s_Ch2Wrong;
+
+        [MenuItem("YBR/Build/Chapter 2 (The Scarecrow)")]
+        public static void BuildChapter2()
+        {
+            s_Materials.Clear();
+            s_StoryFigureController = null;
+            ProjectSetup.EnsureFolder(k_MaterialDir);
+            OzMaterials();
+            Ch2Materials();
+            s_Ch2Road = Curve(k_Ch2RoadBends);
+            s_Ch2Right = Curve(k_Ch2RightBends);
+            // The old road's band starts clear of the yellow bricks at the fork.
+            s_Ch2Wrong = Curve(k_Ch2WrongBends).Where(p => Vector2.Distance(p, k_Ch2Fork) > 1.6f).ToArray();
+
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            SetupLighting(out var sun);
+            OzLight(sun);
+
+            var environment = new GameObject("Environment");
+            var surface = environment.AddComponent<NavMeshSurface>();
+            surface.agentTypeID = NavAgents.Dog();
+            surface.collectObjects = CollectObjects.All;
+            surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
+            surface.layerMask = ~(1 << k_IgnoreRaycastLayer);
+            environment.AddComponent<NavMeshRuntimeBaker>();
+
+            var farms = new GameObject("Farms").transform;
+            farms.SetParent(environment.transform);
+            BuildMeadowGround(farms);
+            BuildCh2Roads(farms, out var mainRoad, out var rightRoad, out var fork);
+            BuildBrook(farms, out _);
+            BuildMunchkinHouse(farms, OnGround(k_Ch2House1.x, k_Ch2House1.z));
+            BuildMunchkinHouse(farms, OnGround(k_Ch2House2.x, k_Ch2House2.z));
+            var spots = BuildRoadside(farms);
+            var cornfield = BuildCornfield(farms, out var crows, out var cornfieldSpot);
+            var scarecrow = BuildScarecrow(cornfield, k_PolePosition, 90f, out var scarecrowParts);
+            BuildFallenSignpost(farms, new Vector3(-1.9f, 0f, 15.6f), 25f);
+            BuildFarmGate(farms, k_Ch2WrongBends[^1]);
+            BuildFarmPlants(farms);
+            BuildFarmGrass(farms);
+            var forestEdge = Marker("ForestEdge", farms, OnGround(k_ForestEdge.x, k_ForestEdge.z));
+            // The crows fly off this way: north-west, down the old road, high.
+            var crowFlight = Marker("CrowFlight", farms, OnGround(-22f, 40f, 16f));
+
+            // ---- Dorothy on the road, Toto at her heels, the basket in her hand ----
+            var player = BuildDorothy(OnGround(k_Ch2Start.x, k_Ch2Start.z), 0f, out var hand, out var glow, out var cameraTarget);
+            var toto = BuildToto(OnGround(k_Ch2Start.x + 0.9f, k_Ch2Start.z - 0.8f), out _, out var totoBark, out var totoUnderBed);
+            Object.DestroyImmediate(totoUnderBed);
+            player.AddComponent<Footsteps>().Configure("SFX-01", "SFX-02", 0.62f, 0.45f);
+            toto.gameObject.AddComponent<Footsteps>().Configure("SFX-06", "SFX-06", 1.7f, 0.35f);
+            var basket = Box("Basket", hand, Vector3.zero, new Vector3(0.36f, 0.18f, 0.26f), "Basket", collider: false);
+            basket.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            basket.layer = k_IgnoreRaycastLayer;
+            var cloth = Box("Cloth", basket.transform, Vector3.zero, Vector3.one, "Cloth", collider: false);
+            cloth.transform.SetLocalPositionAndRotation(new Vector3(0f, 0.55f, 0f), Quaternion.identity);
+            cloth.transform.localScale = new Vector3(0.95f, 0.12f, 0.95f);
+            cloth.layer = k_IgnoreRaycastLayer;
+
+            // ---- Camera, colour, systems, HUD ----
+            var rig = BuildCameraRig(cameraTarget, player.transform.position);
+            rig.Camera.backgroundColor = new Color(0.62f, 0.78f, 0.95f);
+            rig.Camera.clearFlags = CameraClearFlags.Skybox;
+
+            var volumeGo = new GameObject("GlobalVolume");
+            var volume = volumeGo.AddComponent<Volume>();
+            volume.isGlobal = true;
+            volume.sharedProfile = CreateVolumeProfile(k_Ch2VolumePath, 0f);       // Oz, in full colour
+            OzPost(volume.sharedProfile);
+            var grade = volumeGo.AddComponent<ColorGrade>();
+
+            var systems = new GameObject("Systems");
+            var cursor = systems.AddComponent<CursorController>();
+            systems.AddComponent<DebugHotkeys>();
+            var audioDirector = systems.AddComponent<AudioDirector>();
+            SetArray(audioDirector, "m_Clips", AudioArt.Clips());
+
+            var hud = BuildHud(player.GetComponent<PlayerInteractor>());
+            MenuBuilder.BuildPauseMenu(hud, cursor);
+            MenuUi.EventSystem();
+
+            // ---- Director ----
+            var director = systems.AddComponent<Ch2Director>();
+            Set(director, "m_Hud", hud);
+            Set(director, "m_Cursor", cursor);
+            Set(director, "m_Look", rig.Look);
+            Set(director, "m_PlayerCamera", rig.PlayerCam);
+            Set(director, "m_CameraFx", rig.Fx);
+            Set(director, "m_Grade", grade);
+            Set(director, "m_Player", player.GetComponent<PlayerController>());
+            Set(director, "m_Interactor", player.GetComponent<PlayerInteractor>());
+            Set(director, "m_Hand", hand);
+            Set(director, "m_WarmGlow", glow);
+            Set(director, "m_Toto", toto);
+            Set(director, "m_TotoBark", totoBark);
+            if (toto.TryGetComponent<CompanionAnimator>(out var totoAnim))
+                Set(director, "m_TotoAnim", totoAnim);
+
+            Set(director, "m_Road", mainRoad);
+            Set(director, "m_RightRoad", rightRoad);
+            SetVector2Array(director, "m_WrongRoadLine", s_Ch2Wrong);
+            SetArray(director, "m_RoadSpots", spots.ToArray());
+            Set(director, "m_Cornfield", cornfieldSpot);
+            Set(director, "m_Fork", fork);
+            Set(director, "m_ForestEdge", forestEdge);
+            Set(director, "m_Scarecrow", scarecrow);
+            Set(director, "m_ScarecrowFollower", scarecrow.GetComponent<CompanionFollower>());
+            Set(director, "m_ScarecrowAgent", scarecrow.GetComponent<NavMeshAgent>());
+            Set(director, "m_Landing", scarecrowParts.Landing);
+            Set(director, "m_ScarecrowHead", scarecrowParts.Head);
+            Set(director, "m_ScarecrowEye", scarecrowParts.Eye);
+            Set(director, "m_ScarecrowHand", scarecrowParts.Hand);
+            Set(director, "m_LookAtScarecrow", scarecrowParts.Look);
+            Set(director, "m_LiftFromPole", scarecrowParts.Lift);
+            Set(director, "m_Basket", basket);
+            SetArray(director, "m_Crows", crows.ToArray());
+            Set(director, "m_CrowFlight", crowFlight);
+            Texture2D Art(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Project/Art/Narration/{name}.png");
+            Set(director, "m_IntroArt", Art("N2_Intro"));
+            SetArray(director, "m_EndArt", new Object[] { Art("N2_End1"), Art("N2_End2"), Art("N2_End3") });
+
+            EditorSceneManager.SaveScene(scene, k_Ch2ScenePath);
+            MenuBuilder.ApplySceneList();
+            AssetDatabase.SaveAssets();
+            Debug.Log("[YBR] Built " + k_Ch2ScenePath);
+        }
+
+        static UnityEngine.Localization.LocalizedString Ch2(string key) => Loc.Get("Ch2", key);
+
+        /// <summary>Chapter 2's own colours (sRGB), named so they never overwrite another chapter's materials.</summary>
+        static void Ch2Materials()
+        {
+            // Shared with Chapter 1's basket (Mat sets the colour each build, so name them first, in Chapter 1's colours).
+            Mat("Basket", new Color(0.62f, 0.46f, 0.28f));
+            Mat("Cloth", new Color(0.95f, 0.94f, 0.9f));
+            Mat("Ch2_FenceBlue", new Color(0.4f, 0.56f, 0.9f));
+            Mat("Ch2_OldBrick", new Color(0.7f, 0.64f, 0.46f)).SetFloat("_Smoothness", 0.08f);
+            Mat("Ch2_CornStalk", new Color(0.36f, 0.6f, 0.24f));
+            Mat("Ch2_CornLeaf", new Color(0.46f, 0.68f, 0.28f));
+            Mat("Ch2_CornEar", new Color(0.96f, 0.82f, 0.3f));
+            Mat("Ch2_Straw", new Color(0.92f, 0.78f, 0.36f));
+            Mat("Ch2_Sack", new Color(0.9f, 0.84f, 0.7f));
+            Mat("Ch2_SuitBlue", new Color(0.32f, 0.44f, 0.72f));      // "a blue suit of clothes, worn and faded"
+            Mat("Ch2_BootBlue", new Color(0.2f, 0.28f, 0.5f));
+            Mat("Ch2_Ink", new Color(0.08f, 0.08f, 0.1f));
+            Mat("Ch2_Crow", new Color(0.06f, 0.06f, 0.08f)).SetFloat("_Smoothness", 0.4f);
+            Mat("Ch2_Beak", new Color(0.85f, 0.6f, 0.2f));
+            Mat("Ch2_Hay", new Color(0.9f, 0.76f, 0.38f));
+            Mat("Ch2_WellStone", new Color(0.52f, 0.6f, 0.72f));
+            Mat("Ch2_Sign", new Color(0.82f, 0.74f, 0.58f));
+        }
+
+        // ---------------------------------------------------------------- Roads
+
+        /// <summary>
+        /// The yellow brick road from the south to the fork, the yellower branch beyond it (both the Blender
+        /// module bent onto the land), and the old faded road: a flat band on the ground with loose bricks
+        /// scattered along it, so "aren't the bricks that way yellower?" is something you can see. Walked
+        /// on, so no colliders.
+        /// </summary>
+        static void BuildCh2Roads(Transform parent, out RoadPath mainRoad, out RoadPath rightRoad, out Transform fork)
+        {
+            var paths = new GameObject("Paths").transform;
+            paths.SetParent(parent);
+            mainRoad = BrickRoad("Yellow", paths, s_Ch2Road, 0.055f);
+            rightRoad = BrickRoad("Yellow", paths, s_Ch2Right, 0.055f);
+            if (rightRoad != null)
+                rightRoad.name = "YellowBrickRoad_Right";
+            Ribbon("OldRoad", paths, s_Ch2Wrong, 2.4f, "Ch2_OldBrick", (_, p) => OzLand.GroundHeight(p.x, p.y) + 0.04f);
+            var loose = new GameObject("LooseBricks").transform;
+            loose.SetParent(paths);
+            var random = new System.Random(23);
+            float Range(float a, float b) => a + (float)random.NextDouble() * (b - a);
+            for (int i = 1; i + 1 < s_Ch2Wrong.Length; i += 2)
+            {
+                var forward = (s_Ch2Wrong[i + 1] - s_Ch2Wrong[i - 1]).normalized;
+                var right = new Vector2(forward.y, -forward.x);
+                for (int k = 0; k < 2; k++)
+                {
+                    if (random.NextDouble() < 0.4)
+                        continue;
+                    var p = s_Ch2Wrong[i] + right * Range(-1.0f, 1.0f) + forward * Range(-0.3f, 0.3f);
+                    var brick = Box("Brick", loose, OnGround(p.x, p.y, 0.07f), new Vector3(0.24f, 0.07f, 0.12f), "RoadYellow_Brick1", collider: false);
+                    brick.transform.rotation = Quaternion.Euler(0f, Range(0f, 180f), 0f);
+                }
+            }
+            fork = Marker("Fork", paths, OnGround(k_Ch2Fork.x, k_Ch2Fork.y));
+        }
+
+        // ---------------------------------------------------------------- Farms
+
+        /// <summary>
+        /// A Munchkin fence "painted a dainty blue color": posts and two rails between two points on
+        /// the ground, solid along its whole length (one box collider).
+        /// </summary>
+        static GameObject Fence(Transform parent, Vector2 from, Vector2 to)
+        {
+            var root = new GameObject("Fence");
+            root.transform.SetParent(parent);
+            var a = OnGround(from.x, from.y);
+            var b = OnGround(to.x, to.y);
+            var mid = (a + b) / 2f;
+            var flat = b - a;
+            flat.y = 0f;
+            float length = flat.magnitude;
+            root.transform.SetPositionAndRotation(mid, Quaternion.LookRotation(flat));
+            int posts = Mathf.Max(2, Mathf.RoundToInt(length / 2f) + 1);
+            for (int i = 0; i < posts; i++)
+            {
+                float t = (float)i / (posts - 1);
+                var p = Vector3.Lerp(a, b, t);
+                var post = Box("Post", root.transform, OnGround(p.x, p.z, 0.5f), new Vector3(0.12f, 1.0f, 0.12f), "Ch2_FenceBlue", collider: false);
+                post.transform.rotation = root.transform.rotation;
+            }
+            // Two rails, following the slope between the two ends.
+            foreach (float h in new[] { 0.45f, 0.82f })
+            {
+                var rail = Box("Rail", root.transform, mid + Vector3.up * h, new Vector3(0.06f, 0.1f, Vector3.Distance(a, b)), "Ch2_FenceBlue", collider: false);
+                rail.transform.rotation = Quaternion.LookRotation(b - a);
+            }
+            var solid = root.AddComponent<BoxCollider>();
+            solid.center = new Vector3(0f, 0.5f, 0f);
+            solid.size = new Vector3(0.2f, 1.0f, length);
+            return root;
+        }
+
+        /// <summary>
+        /// Things by the road Dorothy remarks on, south to north: a blue-stone well, haystacks, and a
+        /// Munchkin by his gate who bows. Well and haystacks are solid; the figure is a story figure
+        /// (capsule, kinematic). Returns the spots the director watches, named Well, Hay, House.
+        /// </summary>
+        static List<Transform> BuildRoadside(Transform parent)
+        {
+            var spots = new List<Transform>();
+            var roadside = new GameObject("Roadside").transform;
+            roadside.SetParent(parent);
+
+            // The well: a ring of blue stone, two posts and a little roof, a bucket on the rim.
+            var well = new GameObject("Well").transform;
+            well.SetParent(roadside);
+            well.position = OnGround(k_WellSpot.x, k_WellSpot.z);
+            var ring = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            ring.name = "Ring";
+            ring.transform.SetParent(well, false);
+            ring.transform.localPosition = new Vector3(0f, 0.4f, 0f);
+            ring.transform.localScale = new Vector3(1.4f, 0.4f, 1.4f);
+            ring.GetComponent<Renderer>().sharedMaterial = s_Materials["Ch2_WellStone"];
+            foreach (int side in new[] { -1, 1 })
+                Box("Post", well, well.position + new Vector3(side * 0.6f, 1.3f, 0f), new Vector3(0.1f, 1.6f, 0.1f), "Wood", collider: false);
+            var roof = Box("Roof", well, well.position + new Vector3(0f, 2.15f, 0f), new Vector3(1.7f, 0.08f, 1.1f), "Ch2_FenceBlue", collider: false);
+            roof.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
+            Box("Bucket", well, well.position + new Vector3(0.35f, 0.92f, 0.3f), new Vector3(0.24f, 0.24f, 0.24f), "Wood", collider: false);
+            spots.Add(well);
+
+            // Haystacks "piled up like little hills": three domes, solid.
+            var hay = new GameObject("Hay").transform;
+            hay.SetParent(roadside);
+            hay.position = OnGround(k_HaySpot.x, k_HaySpot.z);
+            foreach (var (offset, size) in new[] { (new Vector3(0f, 0f, 0f), 2.2f), (new Vector3(2.4f, 0f, 1.2f), 1.7f), (new Vector3(-1.8f, 0f, 2.0f), 1.5f) })
+            {
+                var stack = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                stack.name = "Haystack";
+                stack.transform.SetParent(hay, false);
+                var p = hay.position + offset;
+                stack.transform.position = OnGround(p.x, p.z, size * 0.3f);
+                stack.transform.localScale = new Vector3(size, size * 0.8f, size);
+                stack.GetComponent<Renderer>().sharedMaterial = s_Materials["Ch2_Hay"];
+            }
+            spots.Add(hay);
+
+            // Fences along the road, with a gate in front of the first house and a Munchkin at it.
+            foreach (var (from, to) in new[] {
+                (new Vector2(4.5f, -40f), new Vector2(4.5f, -30f)), (new Vector2(-7f, -42f), new Vector2(-6.5f, -33f)),
+                (new Vector2(-6f, -30f), new Vector2(-4.5f, -20f)), (new Vector2(4.5f, -24f), new Vector2(4.8f, -16f)),
+                (new Vector2(6.5f, -16f), new Vector2(12f, -16f)) })
+                Fence(roadside, from, to);
+            var munchkin = StoryFigure("MunchkinFarmer", roadside, OnGround(k_MunchkinSpot.x, k_MunchkinSpot.z, k_FigureHalfHeight), 270f,
+                new Color(0.3f, 0.44f, 0.84f), k_FigureHalfHeight, new Color(0.26f, 0.38f, 0.74f), "Munchkin/SK_Munchkin", 1f, out _);
+            munchkin.name = "House";      // the director's spot name: the house he came out of is behind him
+            spots.Add(munchkin);
+            return spots;
+        }
+
+        /// <summary>
+        /// The cornfield: rows of ripe corn (not solid) inside a blue fence that opens toward the road,
+        /// three crows at the corn by the pole. Returns the field's root, the crows, and the roadside spot
+        /// where Dorothy first sees the Scarecrow.
+        /// </summary>
+        static Transform BuildCornfield(Transform parent, out List<Transform> crows, out Transform roadsideSpot)
+        {
+            var field = new GameObject("Cornfield").transform;
+            field.SetParent(parent);
+            var r = k_Cornfield;
+            // Fence round it, with the gap on the road side (east) where the Scarecrow faces.
+            Fence(field, new Vector2(r.xMin, r.yMin), new Vector2(r.xMax, r.yMin));
+            Fence(field, new Vector2(r.xMin, r.yMin), new Vector2(r.xMin, r.yMax));
+            Fence(field, new Vector2(r.xMin, r.yMax), new Vector2(r.xMax, r.yMax));
+            Fence(field, new Vector2(r.xMax, r.yMin), new Vector2(r.xMax, k_PolePosition.z - 1.6f));
+            Fence(field, new Vector2(r.xMax, k_PolePosition.z + 1.6f), new Vector2(r.xMax, r.yMax));
+
+            var corn = new GameObject("Corn").transform;
+            corn.SetParent(field);
+            var random = new System.Random(31);
+            float Range(float a, float b) => a + (float)random.NextDouble() * (b - a);
+            for (float z = r.yMin + 1.0f; z < r.yMax - 0.6f; z += 1.0f)
+                for (float x = r.xMin + 1.0f; x < r.xMax - 0.6f; x += 0.9f)
+                {
+                    var p = new Vector2(x + Range(-0.15f, 0.15f), z + Range(-0.15f, 0.15f));
+                    // A clear patch round the pole, so he and the player can stand there.
+                    if (Vector2.Distance(p, new Vector2(k_PolePosition.x, k_PolePosition.z)) < 1.4f)
+                        continue;
+                    float height = Range(1.6f, 2.0f);
+                    var stalk = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                    stalk.name = "Stalk";
+                    Object.DestroyImmediate(stalk.GetComponent<Collider>());
+                    stalk.transform.SetParent(corn, false);
+                    stalk.transform.position = OnGround(p.x, p.y, height / 2f);
+                    stalk.transform.localScale = new Vector3(0.07f, height / 2f, 0.07f);
+                    stalk.GetComponent<Renderer>().sharedMaterial = s_Materials["Ch2_CornStalk"];
+                    // Leaves and ears beside the stalk (not under it: its thin scale would squash them).
+                    float yaw = Range(0f, 360f);
+                    var leaf = Box("Leaf", corn, stalk.transform.position + new Vector3(0f, -height * 0.15f, 0f), new Vector3(0.9f, 0.03f, 0.14f), "Ch2_CornLeaf", collider: false);
+                    leaf.transform.rotation = Quaternion.Euler(0f, yaw, 22f);
+                    var leaf2 = Box("Leaf", corn, stalk.transform.position + new Vector3(0f, height * 0.05f, 0f), new Vector3(0.7f, 0.03f, 0.12f), "Ch2_CornLeaf", collider: false);
+                    leaf2.transform.rotation = Quaternion.Euler(0f, yaw + 110f, 28f);
+                    var ear = Box("Ear", corn, stalk.transform.position + new Vector3(0f, height * 0.18f, 0f), new Vector3(0.11f, 0.3f, 0.11f), "Ch2_CornEar", collider: false);
+                    ear.transform.rotation = Quaternion.Euler(0f, yaw, 12f);
+                    ear.transform.position += ear.transform.right * 0.09f;
+                }
+
+            // Three crows pecking at the corn near the pole, bobbing a little; they fly off when Toto barks.
+            crows = new List<Transform>();
+            var crowRoot = new GameObject("Crows").transform;
+            crowRoot.SetParent(field);
+            foreach (var (dx, dz, yaw) in new[] { (-1.9f, 1.4f, 120f), (1.2f, -1.7f, 300f), (-2.4f, -0.9f, 60f) })
+            {
+                var p = k_PolePosition + new Vector3(dx, 0f, dz);
+                var crow = new GameObject("Crow") { layer = k_IgnoreRaycastLayer };
+                crow.transform.SetParent(crowRoot);
+                crow.transform.SetPositionAndRotation(OnGround(p.x, p.z, 1.75f), Quaternion.Euler(0f, yaw, 0f));
+                var body = Box("Body", crow.transform, Vector3.zero, new Vector3(0.18f, 0.16f, 0.34f), "Ch2_Crow", collider: false);
+                body.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.Euler(-12f, 0f, 0f));
+                Box("Head", crow.transform, Vector3.zero, new Vector3(0.12f, 0.12f, 0.14f), "Ch2_Crow", collider: false)
+                    .transform.SetLocalPositionAndRotation(new Vector3(0f, 0.1f, 0.2f), Quaternion.identity);
+                Box("Beak", crow.transform, Vector3.zero, new Vector3(0.04f, 0.04f, 0.1f), "Ch2_Beak", collider: false)
+                    .transform.SetLocalPositionAndRotation(new Vector3(0f, 0.09f, 0.31f), Quaternion.identity);
+                Box("Tail", crow.transform, Vector3.zero, new Vector3(0.1f, 0.03f, 0.16f), "Ch2_Crow", collider: false)
+                    .transform.SetLocalPositionAndRotation(new Vector3(0f, 0.03f, -0.22f), Quaternion.Euler(15f, 0f, 0f));
+                foreach (var child in crow.GetComponentsInChildren<Transform>())
+                    child.gameObject.layer = k_IgnoreRaycastLayer;
+                crow.AddComponent<Floaty>();
+                crows.Add(crow.transform);
+            }
+
+            roadsideSpot = Marker("CornfieldSpot", field, OnGround(r.xMax + 0.9f, k_PolePosition.z));
+            return field;
+        }
+
+        struct ScarecrowParts
+        {
+            public Transform Landing;
+            public Transform Head;
+            public Transform Eye;
+            public Transform Hand;
+            public Interactable Look;
+            public Interactable Lift;
+        }
+
+        /// <summary>
+        /// The Scarecrow on his pole (book chapter III): a sack head with a painted face, an old pointed
+        /// blue Munchkin hat, a faded blue suit stuffed with straw, boots with blue tops, arms out along
+        /// the crossbar. His root's pivot is at his feet, lifted above the corn; solid (capsule, kinematic),
+        /// with a NavMesh agent and follower that stay off until Dorothy lifts him down, on the ignored
+        /// layer so the NavMesh isn't baked round him. The pole and crossbar stay behind, solid. `yaw`
+        /// is where he faces (90: east, toward the road). Plain geometry until the Tripo model (ART-132).
+        /// </summary>
+        static Transform BuildScarecrow(Transform parent, Vector3 polePosition, float yaw, out ScarecrowParts parts)
+        {
+            var ground = OnGround(polePosition.x, polePosition.z);
+            var facing = Quaternion.Euler(0f, yaw, 0f);
+
+            // The pole, stuck in the ground, and the crossbar his arms rest on.
+            var pole = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            pole.name = "Pole";
+            pole.transform.SetParent(parent);
+            pole.transform.SetPositionAndRotation(ground + new Vector3(0f, 1.4f, 0f) - facing * Vector3.forward * 0.22f, facing);
+            pole.transform.localScale = new Vector3(0.12f, 1.4f, 0.12f);
+            pole.GetComponent<Renderer>().sharedMaterial = Mat("Wood", DefaultColor("Wood"));
+            var crossbar = Box("Crossbar", pole.transform, ground + new Vector3(0f, 2.1f, 0f) - facing * Vector3.forward * 0.22f, new Vector3(1.7f, 0.08f, 0.08f), "Wood");
+            crossbar.transform.rotation = facing;
+
+            var root = new GameObject("Scarecrow") { layer = k_IgnoreRaycastLayer };
+            root.transform.SetParent(parent);
+            root.transform.SetPositionAndRotation(ground + new Vector3(0f, 0.9f, 0f), facing);
+            var capsule = root.AddComponent<CapsuleCollider>();
+            capsule.center = new Vector3(0f, 0.85f, 0f);
+            capsule.radius = 0.3f;
+            capsule.height = 1.7f;
+            root.AddComponent<Rigidbody>().isKinematic = true;
+            var agent = root.AddComponent<NavMeshAgent>();
+            agent.agentTypeID = NavAgents.Dog();           // the chapter's NavMesh is baked for Toto's type
+            agent.radius = 0.3f;
+            agent.height = 1.7f;
+            agent.speed = 2.4f;
+            agent.acceleration = 16f;
+            agent.angularSpeed = 540f;
+            agent.stoppingDistance = 1.6f;
+            agent.enabled = false;
+            var follower = root.AddComponent<CompanionFollower>();
+            SetFloat(follower, "m_FollowDistance", 3.0f);
+            SetFloat(follower, "m_CatchUpDistance", 7f);
+            SetFloat(follower, "m_WalkSpeed", 2.4f);
+            SetFloat(follower, "m_RunSpeed", 4.6f);
+            follower.enabled = false;
+
+            var visual = new GameObject("Visual").transform;
+            visual.SetParent(root.transform, false);
+            GameObject Part(string name, Transform under, Vector3 local, Vector3 size, string material, Vector3? euler = null)
+            {
+                var part = Box(name, under, Vector3.zero, size, material, collider: false);
+                part.transform.SetLocalPositionAndRotation(local, Quaternion.Euler(euler ?? Vector3.zero));
+                return part;
+            }
+            // Boots with blue tops, legs, the stuffed suit, straw poking out at every cuff.
+            foreach (int side in new[] { -1, 1 })
+            {
+                Part("Boot", visual, new Vector3(side * 0.12f, 0.1f, 0.05f), new Vector3(0.18f, 0.2f, 0.32f), "Ch2_BootBlue");
+                Part("Leg", visual, new Vector3(side * 0.12f, 0.5f, 0f), new Vector3(0.17f, 0.62f, 0.17f), "Ch2_SuitBlue");
+                Part("Straw", visual, new Vector3(side * 0.12f, 0.22f, 0.02f), new Vector3(0.22f, 0.06f, 0.22f), "Ch2_Straw");
+                Part("Arm", visual, new Vector3(side * 0.56f, 1.2f, 0f), new Vector3(0.62f, 0.14f, 0.14f), "Ch2_SuitBlue", new Vector3(0f, 0f, side * 6f));
+                Part("Straw", visual, new Vector3(side * 0.92f, 1.19f, 0f), new Vector3(0.14f, 0.18f, 0.18f), "Ch2_Straw");
+            }
+            var body = Part("Body", visual, new Vector3(0f, 1.0f, 0f), new Vector3(0.5f, 0.64f, 0.3f), "Ch2_SuitBlue");
+            Part("Straw", visual, new Vector3(0f, 1.33f, 0f), new Vector3(0.3f, 0.06f, 0.26f), "Ch2_Straw");
+            // The head: the sack, the painted face (one eye winks, so it has its own transform), the hat.
+            var head = new GameObject("Head").transform;
+            head.SetParent(visual, false);
+            head.localPosition = new Vector3(0f, 1.52f, 0f);
+            Part("Sack", head, Vector3.zero, new Vector3(0.34f, 0.36f, 0.32f), "Ch2_Sack");
+            Part("EyeL", head, new Vector3(-0.08f, 0.05f, 0.165f), new Vector3(0.06f, 0.07f, 0.02f), "Ch2_Ink");
+            var eye = Part("EyeR", head, new Vector3(0.08f, 0.05f, 0.165f), new Vector3(0.06f, 0.07f, 0.02f), "Ch2_Ink");
+            Part("Nose", head, new Vector3(0f, -0.02f, 0.17f), new Vector3(0.05f, 0.06f, 0.03f), "Ch2_Ink");
+            Part("Mouth", head, new Vector3(0f, -0.1f, 0.165f), new Vector3(0.16f, 0.025f, 0.02f), "Ch2_Ink");
+            var hat = new GameObject("Hat").transform;
+            hat.SetParent(head, false);
+            hat.localPosition = new Vector3(0f, 0.17f, 0f);
+            hat.localRotation = Quaternion.Euler(0f, 0f, -8f);           // sits a little askew
+            void Tier(string name, float y, float radius, float height, string material)
+            {
+                var tier = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                tier.name = name;
+                Object.DestroyImmediate(tier.GetComponent<Collider>());
+                tier.transform.SetParent(hat, false);
+                tier.transform.localPosition = new Vector3(0f, y, 0f);
+                tier.transform.localScale = new Vector3(radius * 2f, height / 2f, radius * 2f);
+                tier.GetComponent<Renderer>().sharedMaterial = s_Materials[material];
+            }
+            Tier("Brim", 0.01f, 0.3f, 0.02f, "Ch2_SuitBlue");
+            Tier("Crown1", 0.12f, 0.16f, 0.2f, "Ch2_SuitBlue");
+            Tier("Crown2", 0.3f, 0.1f, 0.18f, "Ch2_SuitBlue");
+            Tier("Crown3", 0.44f, 0.05f, 0.12f, "Ch2_SuitBlue");
+            var handMarker = Marker("Hand", visual, Vector3.zero);
+            handMarker.localPosition = new Vector3(-0.6f, 1.08f, 0.12f);
+            foreach (var child in root.GetComponentsInChildren<Transform>())
+                child.gameObject.layer = k_IgnoreRaycastLayer;
+
+            // Where he is set down: between the pole and the road, on the ground.
+            var landing = Marker("Landing", parent, Vector3.zero);
+            var landAt = ground + facing * Vector3.forward * 1.3f;
+            landing.position = OnGround(landAt.x, landAt.z);
+
+            var bodyRenderer = body.GetComponent<Renderer>();
+            var look = Spot("LookAtScarecrow", parent, ground + facing * Vector3.forward * 0.6f + Vector3.up * 1.6f, Ch2("ch2_prompt_look"), 3.6f, bodyRenderer);
+            var lift = pole.AddComponent<Interactable>();
+            lift.Configure(Ch2("ch2_prompt_free"), InteractionKind.Hold, 2.8f, bodyRenderer, 1.8f, root.transform);
+
+            parts = new ScarecrowParts { Landing = landing, Head = head, Eye = eye.transform, Hand = handMarker, Look = look, Lift = lift };
+            return root.transform;
+        }
+
+        /// <summary>The signpost at the fork, blown over: its post on the ground (solid) with two arms still nailed on.</summary>
+        static GameObject BuildFallenSignpost(Transform parent, Vector3 at, float yaw)
+        {
+            var root = new GameObject("FallenSignpost");
+            root.transform.SetParent(parent);
+            root.transform.SetPositionAndRotation(OnGround(at.x, at.z, 0.1f), Quaternion.Euler(0f, yaw, 0f));
+            var post = Box("Post", root.transform, Vector3.zero, new Vector3(0.14f, 0.14f, 2.4f), "Wood");
+            post.transform.SetLocalPositionAndRotation(new Vector3(0f, 0f, 0f), Quaternion.Euler(0f, 0f, 12f));
+            var sign1 = Box("Arm", root.transform, Vector3.zero, new Vector3(0.9f, 0.22f, 0.05f), "Ch2_Sign", collider: false);
+            sign1.transform.SetLocalPositionAndRotation(new Vector3(0.3f, 0.12f, 1.0f), Quaternion.Euler(80f, 25f, 0f));
+            var sign2 = Box("Arm", root.transform, Vector3.zero, new Vector3(0.9f, 0.22f, 0.05f), "Ch2_Sign", collider: false);
+            sign2.transform.SetLocalPositionAndRotation(new Vector3(-0.25f, 0.1f, 0.75f), Quaternion.Euler(85f, -40f, 0f));
+            // The stump it broke off, still in the ground.
+            Box("Stump", root.transform, OnGround(at.x - 0.6f, at.z - 0.5f, 0.2f), new Vector3(0.14f, 0.4f, 0.14f), "Wood");
+            return root;
+        }
+
+        /// <summary>The farm the old road leads to: a fence across its end with a gate, and a haystack behind.</summary>
+        static void BuildFarmGate(Transform parent, Vector2 roadEnd)
+        {
+            var farm = new GameObject("Farmyard").transform;
+            farm.SetParent(parent);
+            Fence(farm, roadEnd + new Vector2(-7f, 1.5f), roadEnd + new Vector2(-1.2f, 1.5f));
+            Fence(farm, roadEnd + new Vector2(1.2f, 1.5f), roadEnd + new Vector2(7f, 1.5f));
+            // A shut gate between the two fence ends.
+            var gate = Box("Gate", farm, OnGround(roadEnd.x, roadEnd.y + 1.5f, 0.5f), new Vector3(2.4f, 0.9f, 0.08f), "Ch2_FenceBlue");
+            gate.transform.rotation = Quaternion.identity;
+            var stack = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            stack.name = "Haystack";
+            stack.transform.SetParent(farm, false);
+            stack.transform.position = OnGround(roadEnd.x + 3f, roadEnd.y + 4f, 0.6f);
+            stack.transform.localScale = new Vector3(2f, 1.6f, 2f);
+            stack.GetComponent<Renderer>().sharedMaterial = s_Materials["Ch2_Hay"];
+        }
+
+        static bool Ch2Bare(Vector3 p)
+        {
+            float Off(Vector2[] line) => OzLand.DistanceToPolyline(new Vector2(p.x, p.z), line, out _);
+            var flat = new Vector2(p.x, p.z);
+            var grown = new Rect(k_Cornfield.xMin - 1.5f, k_Cornfield.yMin - 1.5f, k_Cornfield.width + 3f, k_Cornfield.height + 3f);
+            return Off(s_Ch2Road) < 2.4f || Off(s_Ch2Right) < 2.4f || Off(s_Ch2Wrong) < 2.4f
+                || Off(OzLand.Brook) < 2.0f
+                || grown.Contains(flat)
+                || Vector2.Distance(flat, new Vector2(k_Ch2House1.x, k_Ch2House1.z)) < 4.5f
+                || Vector2.Distance(flat, new Vector2(k_Ch2House2.x, k_Ch2House2.z)) < 4.5f
+                || Vector2.Distance(flat, k_Ch2Fork) < 3.5f
+                || Vector2.Distance(flat, new Vector2(k_WellSpot.x, k_WellSpot.z)) < 2.5f
+                || Vector2.Distance(flat, new Vector2(k_HaySpot.x, k_HaySpot.z)) < 4f
+                || Vector2.Distance(flat, new Vector2(k_MunchkinSpot.x, k_MunchkinSpot.z)) < 2f
+                || Vector2.Distance(flat, new Vector2(k_Ch2Start.x, k_Ch2Start.z)) < 3f
+                || Vector2.Distance(flat, k_Ch2WrongBends[^1]) < 8f;
+        }
+
+        /// <summary>
+        /// The farms' trees, flowers and bushes (Quaternius, CC0): fruit trees loosely about the fields, a
+        /// dense wall of trees across the north where the forest begins (with a gap for the road), bushes
+        /// and flower clumps. Trunks and bushes solid; flowers and grass walked through.
+        /// </summary>
+        static void BuildFarmPlants(Transform parent)
+        {
+            var root = new GameObject("Plants").transform;
+            root.SetParent(parent);
+            var random = new System.Random(17);
+            float R() => (float)random.NextDouble();
+            float Range(float min, float max) => min + (max - min) * R();
+            string Pick(string[] names) => names[random.Next(names.Length)];
+
+            GameObject Place(string model, Transform under, Vector3 p, float scale)
+            {
+                var asset = NatureArt.Model(model);
+                if (asset == null)
+                    return null;
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(asset, under);
+                go.transform.SetPositionAndRotation(OnGround(p.x, p.z), Quaternion.Euler(0f, Range(0f, 360f), 0f));
+                go.transform.localScale = Vector3.one * scale;
+                NatureArt.PaintForOz(go);
+                return go;
+            }
+            Vector3 OnFarms(float radius)
+            {
+                for (int tries = 0; tries < 40; tries++)
+                {
+                    float angle = Range(0f, Mathf.PI * 2f);
+                    float distance = Mathf.Sqrt(R()) * radius;
+                    var p = new Vector3(Mathf.Cos(angle) * distance, 0f, Mathf.Sin(angle) * distance);
+                    if (!Ch2Bare(p))
+                        return p;
+                }
+                return new Vector3(radius, 0f, 0f);
+            }
+
+            var trees = new GameObject("Trees").transform;
+            trees.SetParent(root);
+            GameObject PlaceTree(string model, Vector3 p, float scale)
+            {
+                var asset = NatureArt.TreeModel(model) ?? NatureArt.Model(model);
+                if (asset == null)
+                    return null;
+                var tree = (GameObject)PrefabUtility.InstantiatePrefab(asset, trees);
+                // On top of the model's own root transform (the textured-trees FBXs come in at x100, tipped -90).
+                tree.transform.SetPositionAndRotation(OnGround(p.x, p.z), Quaternion.Euler(0f, Range(0f, 360f), 0f) * asset.transform.rotation);
+                tree.transform.localScale = asset.transform.localScale * scale;
+                foreach (var renderer in tree.GetComponentsInChildren<Renderer>())
+                {
+                    var materials = renderer.sharedMaterials;
+                    for (int m = 0; m < materials.Length; m++)
+                    {
+                        if (materials[m] == null)
+                            continue;
+                        if (materials[m].name == "M_TT_Tree_Leaves" && R() < 0.3f)
+                            materials[m] = NatureArt.LeafColour(NatureArt.LeafColours[random.Next(3)]);
+                        else if (materials[m].name == "M_TT_Birch_Leaves" && R() < 0.4f)
+                            materials[m] = NatureArt.LeafColour("Birch_Leaves_Yellow");
+                    }
+                    renderer.sharedMaterials = materials;
+                }
+                // The trunk on its own upright, unscaled child, whatever the model's root does.
+                var trunkGo = new GameObject("Trunk");
+                trunkGo.transform.SetParent(tree.transform, false);
+                trunkGo.transform.SetPositionAndRotation(tree.transform.position, Quaternion.identity);
+                var lossy = tree.transform.lossyScale;
+                trunkGo.transform.localScale = new Vector3(1f / lossy.x, 1f / lossy.y, 1f / lossy.z);
+                var trunk = trunkGo.AddComponent<CapsuleCollider>();
+                trunk.radius = 0.3f * scale;
+                trunk.height = 3f;
+                trunk.center = new Vector3(0f, 1.5f, 0f);
+                return tree;
+            }
+            void Tree(Vector3 p, float scale)
+            {
+                if (R() < 0.15f)
+                    PlaceTree(Pick(NatureArt.Trees), p, scale);
+                else
+                {
+                    string model = Pick(NatureArt.LeafyTrees);
+                    PlaceTree(model, p, model.StartsWith("Birch") ? scale * 0.75f : scale * 1.1f);
+                }
+            }
+            // Fruit trees about the farms, thicker toward the edges.
+            for (int i = 0; i < 70; i++)
+            {
+                var p = OnFarms(44f);
+                if (p.z > 40f || (p.magnitude < 20f && R() < 0.6f))
+                    continue;
+                Tree(p, Range(0.75f, 1.1f));
+            }
+            // The forest's edge: two staggered rows of big trees across the north, open only where the road enters.
+            for (float x = -40f; x <= 40f; x += 2.3f)
+            {
+                foreach (float z in new[] { 44.5f, 47.5f })
+                {
+                    var p = new Vector3(x + Range(-0.7f, 0.7f), 0f, z + Range(-0.6f, 0.6f));
+                    if (Mathf.Abs(p.x - k_ForestEdge.x) < 3.2f && z < 46f)
+                        continue;
+                    if (Mathf.Abs(p.x - k_ForestEdge.x) < 2.4f)
+                        continue;
+                    if (Off(p, s_Ch2Wrong) < 2.6f)
+                        continue;
+                    if (R() < 0.3f)
+                        PlaceTree(Pick(NatureArt.Pines), p, Range(1.1f, 1.4f));
+                    else
+                        Tree(p, Range(1.15f, 1.4f));
+                }
+            }
+            static float Off(Vector3 p, Vector2[] line) => OzLand.DistanceToPolyline(new Vector2(p.x, p.z), line, out _);
+
+            var flowers = new GameObject("Flowers").transform;
+            flowers.SetParent(root);
+            for (int i = 0; i < 70; i++)
+                Place(Pick(NatureArt.Flowers), flowers, OnFarms(42f), Range(0.28f, 0.45f));
+            var bushes = new GameObject("Bushes").transform;
+            bushes.SetParent(root);
+            for (int i = 0; i < 18; i++)
+            {
+                var bush = Place(NatureArt.Bush, bushes, OnFarms(42f), Range(0.3f, 0.45f));
+                if (bush != null)
+                    AddBoundsCapsule(bush, 0.8f);
+            }
+            var rocks = new GameObject("Rocks").transform;
+            rocks.SetParent(root);
+            for (int i = 0; i < 8; i++)
+                Place(Pick(NatureArt.Rocks), rocks, OnFarms(40f), Range(0.5f, 0.9f));
+        }
+
+        /// <summary>The farms' shader grass (GrassField, OzGrass), kept off the roads, the brook, the field and the yards.</summary>
+        static void BuildFarmGrass(Transform parent)
+        {
+            const string atlasPath = k_RoadModels + "/T_OzGrassAtlas.png";
+            const string materialPath = k_MaterialDir + "/OzGrass.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
+            if (material == null)
+            {
+                if (AssetImporter.GetAtPath(atlasPath) == null)
+                {
+                    Debug.LogWarning($"[YBR] Missing {atlasPath}: run SourceArt/tools/grass_atlas.py (and build Chapter 1 once for the grass material).");
+                    return;
+                }
+                material = new Material(Shader.Find("YBR/OzGrass"));
+                material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(atlasPath));
+                material.enableInstancing = true;
+                AssetDatabase.CreateAsset(material, materialPath);
+            }
+            var field = new GameObject("Grass").AddComponent<GrassField>();
+            field.transform.SetParent(parent);
+            GrassField.Lane Lane(Vector2[] points, float halfWidth) => new() { Points = points, HalfWidth = halfWidth };
+            field.Configure(material,
+                new[] { Lane(s_Ch2Road, 1.4f), Lane(s_Ch2Right, 1.4f), Lane(s_Ch2Wrong, 1.6f), Lane(OzLand.Brook, 1.5f) },
+                new[] {
+                    new Vector3(k_Ch2House1.x, k_Ch2House1.z, 3.2f), new Vector3(k_Ch2House2.x, k_Ch2House2.z, 3.2f),
+                    new Vector3(k_Ch2Fork.x, k_Ch2Fork.y, 2.4f), new Vector3(k_WellSpot.x, k_WellSpot.z, 1.4f),
+                    new Vector3(k_HaySpot.x, k_HaySpot.z, 3f), new Vector3(k_Ch2WrongBends[^1].x, k_Ch2WrongBends[^1].y, 3f) },
+                new[] { new Rect(k_Cornfield.xMin - 0.3f, k_Cornfield.yMin - 0.3f, k_Cornfield.width + 0.6f, k_Cornfield.height + 0.6f) },
+                new[] { new Vector3(-10f, -30f, 4f), new Vector3(10f, 20f, 4f), new Vector3(-12f, 12f, 4.5f) });
+        }
+
+        static void SetVector2Array(Object target, string field, Vector2[] values)
+        {
+            var serialized = new SerializedObject(target);
+            var property = serialized.FindProperty(field);
+            if (property == null)
+            {
+                Debug.LogError($"[YBR] {target.GetType().Name} has no field {field}");
+                return;
+            }
+            property.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++)
+                property.GetArrayElementAtIndex(i).vector2Value = values[i];
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+    }
+}

@@ -1072,7 +1072,7 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 提示词：同 ART-129，把衣服那段换成上面这段英文：`a clean blue-and-white gingham cotton dress with short puffed sleeves and a small white collar, a pink sunbonnet tied under her chin, soft silver low-heeled slippers (not red, no sequins)`。
 
 ### [ART-131] 奥兹国的小鸟设定图（给 Claude 建模，2026-10-27 用户要求）
-- 状态：待做
+- 状态：已完成（用户要求的三配色建模四视图已出，待审核）
 - 为什么：第一章的树上要有小鸟（原著："birds with rare and brilliant plumage sang and fluttered in the trees"）。现在只是三个彩色方块。用户要求小鸟照 GPT 的图来做，但之前的插画里没有画过小鸟。
 - 输出文件：`concept/ART-131_oz_songbirds_v1.png`
 - 尺寸：1536x1024
@@ -1082,6 +1082,8 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 ```text
 Character design sheet of a small round songbird from the land of Oz, in three colourways side by side: scarlet with orange breast, golden yellow with leaf-green wings, sapphire blue with white breast. Each perched in side view on a short twig, plus one bird shown from above with wings spread to show the wing shape. Plump round body, small round head, short pointed beak, short fanned tail, bright friendly eyes. Simple clean shapes and colour blocks suitable for a low-poly 3D game model, no realistic feather detail. Plain light gray background, even soft light, no shadows, no text. {STYLE}
 ```
+
+- ChatGPT 备注（2026-10-27）：用户改为三种羽色各自四视图，无树枝。输出 concept/ART-131_songbird_red_orange_turnaround_v1.png、ART-131_songbird_yellow_green_turnaround_v1.png、ART-131_songbird_blue_white_turnaround_v1.png，均附 _front/_left/_back/_right。内置 image_gen，实际1774×887，详情与局限见 concept/ART-131_turnaround_generation_notes_v1.md。
 
 ### [ART-128] 石板上的粉笔字（字图，中英各一张）
 - 状态：已完成（源图）；alpha 提取和接入由 Claude 做（2026-10-27 晚）
@@ -1101,3 +1103,30 @@ Character design sheet of a small round songbird from the land of Oz, in three c
 
 - ChatGPT 本轮补充（2026-10-26）：用户要求剩余图片全部补齐，已生成ART-080～088、序章银灰标题ART-101/102、ART-126b及ART-110章节字36张，共48张。内置image_gen；均已保存，推荐本轮v1。完整路径、提示词、尺寸、自查及局限见review/ART_INVENTORY_20261026_v1.md及remaining_delivery_20261026_v1.json。状态已完成仅表示出图落盘，仍待审核和游戏接入。此前暂缓章节字的历史备注由本轮用户要求更新。
 
+
+### [ART-132] 稻草人四视图（给 Tripo，第二章主角）
+- 状态：待做
+- 为什么：第二章「稻草人」灰盒已能从头玩到尾（2026-10-27，Claude 工作会话），稻草人现在是方块拼的替身。要照原著做成 Tripo 模型，之后绑骨、走路要比多萝西"软"（PRD 角色表）。
+- 输出文件：`concept/ART-132_scarecrow_turnaround_v1.png`，拆成 `_front` `_left` `_back` `_right`
+- 尺寸：2048x1024，**A-pose**（手臂向下约 45 度，手指张开、完整），全身占画面高度 90% 以上，四栏完整不跨线，浅灰纯色底，没有投影，没有文字
+- 原著依据（第三章）：头是一只塞满稻草的小布袋，眼睛、鼻子、嘴巴是画上去的；一顶芒奇金人的旧尖帽子（蓝色）；一套褪了色的蓝衣服，里面也塞满稻草；旧靴子，靴口是蓝的。含帽总高约 1.65 m（和芒奇金人一样）。
+- 自查：画上去的脸要友善、有点憨，不要吓人；四个视角的帽子歪度、稻草露出的位置要一致（背面最重要，Tripo 会照背面做）；**不要**电影里的棕色麻布脸和黑帽子，不要绳子腰带。
+- 画风：选定画风
+- 提示词：
+
+```text
+Character turnaround sheet for a 3D game model, four full-body views in a row: front, left side, back, right side. A-pose (arms down at about 45 degrees, fingers open and complete), feet slightly apart. Identical height, proportions, outfit, colours and details in every view. Orthographic, even soft studio light, no cast shadows, plain light gray background, no text, no labels. The Scarecrow from the 1900 book: a man-shaped figure stuffed with straw; his head is a small cloth sack stuffed with straw, with simple eyes, a nose and a smiling mouth painted on it in dark paint; an old, pointed blue hat that once belonged to a Munchkin, a little crumpled and askew; a blue suit of clothes, worn and faded, buttoned coat and loose trousers, also stuffed with straw; old boots with a deep roll of blue at the tops; wisps of straw poking out at the collar, the cuffs and the boot tops. Soft, floppy, light, cheerful and a little clumsy. NOT the 1939 film's scarecrow: no brown burlap face, no black hat, no rope belt. {STYLE}
+```
+
+### [ART-133] 玉米地的乌鸦设定图（给 Tripo）
+- 状态：待做
+- 为什么：第二章玉米地里有三只乌鸦在啄玉米，多萝西和托托走近时飞走，还是稻草人指路的线索之一（"乌鸦从来不往那边飞"）。现在是黑方块。
+- 输出文件：`concept/ART-133_cornfield_crow_v1.png`
+- 尺寸：1536x1024
+- 内容：同一只乌鸦画三个姿态并排：左边侧面站立（站在一根玉米秆或篱笆上），中间正面低头啄食，右边展翅飞行（俯视或四分之三视角，看清翅膀形状）。圆润、略胖、友善的卡通乌鸦，羽毛是蓝黑色大块面（不要写实羽毛），短而结实的喙，亮亮的小圆眼。造型简单、块面清楚，适合做低多边形 3D 模型和简单的扇翅动画。浅灰纯色底，均匀柔光，没有投影，没有文字。画风和 ART-131 的小鸟一致。
+- 画风：选定画风
+- 提示词：
+
+```text
+Character design sheet of a crow from a Munchkin cornfield, the same bird in three poses side by side: perched in side view on a corn stalk, standing in front view with its head down pecking, and flying with wings spread seen from a high three-quarter angle to show the wing shape. A plump, round, friendly cartoon crow: glossy blue-black feathers in simple clean colour blocks, a short strong dark beak, bright round bead eyes, a short fanned tail. Simple readable shapes suitable for a low-poly 3D game model and a simple wing-flap animation, no realistic feather detail. Plain light gray background, even soft light, no shadows, no text. {STYLE}
+```

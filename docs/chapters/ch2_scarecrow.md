@@ -1,0 +1,116 @@
+# 第二章 · 稻草人 / Chapter Two · The Scarecrow
+
+> 原著：L. Frank Baum, *The Wonderful Wizard of Oz* (1900)，第三章 "How Dorothy Saved the Scarecrow"，结尾借第四章 "The Road Through the Forest" 的开头。公有领域（Project Gutenberg #55）。英文标 **原著** 的句子直接引用原文（个别处删节）；中文全部是我们自己的翻译，不用任何已出版译本。1939 年电影的任何东西都不用。
+>
+> 字符串表：`Assets/_Project/Localization/Source/Ch2.tsv`（键名前缀 `ch2_`）。流程：`Scripts/Narrative/Ch2Director.cs`。场景：`Scripts/Editor/Ch2Builder.cs` → `YBR/Build/Chapter 2 (The Scarecrow)`。
+
+## 一句话
+
+多萝西和托托沿黄砖路穿过芒奇金人的田野，救下挂在玉米地杆子上的稻草人；岔路口的路标倒了，"没有脑子"的稻草人随口说的每一句都是线索。选对路以后，他说："真走运，我要是有脑子就好了。"——主题第一次出现：**他想要的东西，他早就有了。**
+
+## 结构（和第一章一样）
+
+标题卡 → 开场旁白两页 → 可玩 → 结尾旁白三页 → "第二章 · 完" → 回地图（解锁第三章的入口）。
+
+| 步 | 玩家做什么 | 镜头与规则 |
+|---|---|---|
+| 2-0 | 标题卡、开场旁白 | 黑场；旁白页按空格翻 |
+| 2-1 | 沿黄砖路往北走，路边有井、干草堆、鞠躬的芒奇金人三处细节 | 自由走，台词用 `Musing` 自动推进；镜头永远是玩家的 |
+| 2-2 | 走近玉米地：乌鸦飞走，稻草人眨眼、点头，按 F 和他说话 | 对话时多萝西站住（`SetPlayerControl(false)`），镜头仍可转 |
+| 2-3 | **按住 F** 把他从杆子上抱下来 | 他落地、伸懒腰；自我介绍；托托对他低吼；篮子交给他拿 |
+| 2-4 | 和稻草人一起走到岔路口 | 稻草人用 NavMesh 跟随（和托托一样的 `CompanionFollower`） |
+| 2-5 | 路标倒了；稻草人"帮不上忙"，但给出两条线索；选一条路 | 选错：托托叫、稻草人温柔提示，绕回来再选；**没有失败** |
+| 2-6 | 选对后主题句；走到森林边缘 | 结尾旁白、章末卡、回地图 |
+
+线索设计：对的那条路砖更黄（另一条是褪色、缺砖的旧路）；乌鸦刚才朝错的那条路的方向飞走了（"乌鸦从来不往那边飞"）。
+
+## 剧本
+
+格式：`键 ｜ 说话人 ｜ 中文 ｜ English`。标 **原著** 的英文引自原文。
+
+### 2-0 标题与开场
+
+- `ch2_title` ｜ — ｜ 第二章 · 稻草人 ｜ Chapter Two · The Scarecrow
+- `ch2_intro_1` ｜ 旁白 ｜ 太阳明亮，鸟儿唱得很甜。一个小女孩被突然卷出自己的国家，放到一片陌生的土地上，照理说该很难过，可多萝西心里并没有你想的那么难过。 ｜ **原著** The sun shone bright and the birds sang sweetly, and Dorothy did not feel nearly so bad as you might think a little girl would who had been suddenly whisked away from her own country and set down in the midst of a strange land.
+- `ch2_intro_2` ｜ 旁白 ｜ 路两边是整整齐齐的篱笆，涂着淡淡的蓝色；篱笆那边，是一片片长得满满的庄稼和菜地。看得出来，芒奇金人是很好的农夫。 ｜ **原著** There were neat fences at the sides of the road, painted a dainty blue color, and beyond them were fields of grain and vegetables in abundance. Evidently the Munchkins were good farmers and able to raise large crops.
+
+### 2-1 田野（自由走，自动推进）
+
+- `ch2_dor_001` ｜ 多萝西 ｜ 托托，这儿的篱笆全是蓝色的！ ｜ Toto, every fence here is blue!
+- `ch2_narr_blue` ｜ 旁白 ｜ 芒奇金人的房子都是圆的，顶上是个大圆顶，全涂成了蓝色。在这个东方的国度里，蓝色是大家最喜欢的颜色。 ｜ **原著** The houses of the Munchkins were odd-looking dwellings, for each was round, with a big dome for a roof. All were painted blue, for in this country of the East blue was the favorite color.
+- 走近井 `ch2_dor_002` ｜ 多萝西 ｜ 这口井也是蓝的。真想知道，打上来的水是不是也是蓝的。 ｜ Even the well is blue. I wonder if the water comes up blue too.
+- 走近干草堆 `ch2_dor_003` ｜ 多萝西 ｜ 干草堆得像小山一样。他们一定收了好多好多庄稼。 ｜ The hay is piled up like little hills. They must have grown an awful lot.
+- 走近小屋 `ch2_dor_004` ｜ 多萝西 ｜ 有人从屋里出来，朝我们鞠躬呢。托托，我们也点点头吧。 ｜ Someone's come out of the house to bow to us. Let's nod back, Toto.（原著：people came out to look at her and bow low as she went by）
+
+### 2-2 玉米地
+
+- 走到玉米地旁 `ch2_narr_corn` ｜ 旁白 ｜ 篱笆那边是一大片玉米地。不远处，一个稻草人高高地挂在杆子上，守着熟了的玉米，不让鸟儿来吃。 ｜ **原著** There was a great cornfield beyond the fence, and not far away she saw a Scarecrow, placed high on a pole to keep the birds from the ripe corn.
+- 乌鸦被托托吓飞（朝错路的方向飞） `ch2_dor_005` ｜ 多萝西 ｜ 嘘，托托，别叫。你把乌鸦全吓跑啦。 ｜ Hush, Toto, don't bark. You've frightened all the crows away.
+- 按 F 看稻草人 → `ch2_narr_face` ｜ 旁白 ｜ 他的头是一只塞满稻草的小布袋，上面画着眼睛、鼻子和嘴巴。一顶芒奇金人的旧尖帽子戴在头上，身上是一套褪了色的蓝衣服，里面也塞满了稻草。 ｜ **原著** Its head was a small sack stuffed with straw, with eyes, nose, and mouth painted on it to represent a face. An old, pointed blue hat, that had belonged to some Munchkin, was perched on his head, and the rest of the figure was a blue suit of clothes, worn and faded, which had also been stuffed with straw.
+- 他眨眼、点头 → `ch2_dor_006` ｜ 多萝西 ｜ 托托，你看见了吗？他……朝我眨眼了！堪萨斯的稻草人可从来不眨眼。 ｜ Toto, did you see that? He... he winked at me! None of the scarecrows in Kansas ever wink.（原著：none of the scarecrows in Kansas ever wink）
+- `ch2_sc_001` ｜ 稻草人 ｜ 你好呀。 ｜ **原著** Good day.
+- `ch2_dor_007` ｜ 多萝西 ｜ 是你在说话吗？ ｜ **原著** Did you speak?
+- `ch2_sc_002` ｜ 稻草人 ｜ 当然啦。你好吗？ ｜ **原著** Certainly. How do you do?
+- `ch2_dor_008` ｜ 多萝西 ｜ 我很好，谢谢你。你好吗？ ｜ **原著** I'm pretty well, thank you. How do you do?
+- `ch2_sc_003` ｜ 稻草人 ｜ 我不太好。白天黑夜都挂在这上面吓乌鸦，实在太无聊了。 ｜ **原著** I'm not feeling well, for it is very tedious being perched up here night and day to scare away crows.
+- `ch2_dor_009` ｜ 多萝西 ｜ 你不能下来吗？ ｜ **原著** Can't you get down?
+- `ch2_sc_004` ｜ 稻草人 ｜ 不能，这根杆子从我背后插进去了。要是你肯帮我把杆子拿掉，我会非常感激你。 ｜ **原著** No, for this pole is stuck up my back. If you will please take away the pole I shall be greatly obliged to you.
+
+### 2-3 放他下来（按住 F）
+
+- 落地旁白 `ch2_narr_lift` ｜ 旁白 ｜ 多萝西伸出两只手，把他从杆子上抱了下来。他里面塞的是稻草，轻得很。 ｜ **原著** Dorothy reached up both arms and lifted the figure off the pole, for, being stuffed with straw, it was quite light.
+- `ch2_sc_005` ｜ 稻草人 ｜ 太感谢你了。我觉得自己像个新人了。 ｜ **原著** Thank you very much. I feel like a new man.
+- `ch2_sc_006` ｜ 稻草人 ｜ 你是谁呀？你要去哪儿？ ｜ **原著** Who are you? And where are you going?
+- `ch2_dor_010` ｜ 多萝西 ｜ 我叫多萝西。我要去翡翠城，请伟大的奥兹送我回堪萨斯。 ｜ **原著** My name is Dorothy, and I am going to the Emerald City, to ask the Great Oz to send me back to Kansas.
+- `ch2_sc_007` ｜ 稻草人 ｜ 翡翠城在哪儿？奥兹又是谁？ ｜ **原著** Where is the Emerald City? And who is Oz?
+- `ch2_dor_011` ｜ 多萝西 ｜ 怎么，你不知道吗？ ｜ **原著** Why, don't you know?
+- `ch2_sc_008` ｜ 稻草人 ｜ 不知道。我什么都不知道。你看，我是稻草塞的，一点脑子也没有。 ｜ **原著** No, indeed. I don't know anything. You see, I am stuffed, so I have no brains at all.
+- `ch2_dor_012` ｜ 多萝西 ｜ 哦……真为你难过。 ｜ **原著** Oh, I'm awfully sorry for you.
+- `ch2_sc_009` ｜ 稻草人 ｜ 你觉得，要是我跟你一起去翡翠城，奥兹会给我一个脑子吗？ ｜ **原著** Do you think, if I go to the Emerald City with you, that Oz would give me some brains?
+- `ch2_dor_013` ｜ 多萝西 ｜ 我说不准。不过你愿意的话，就跟我一起走吧。就算奥兹不给你脑子，你也不会比现在更糟呀。 ｜ **原著** I cannot tell, but you may come with me, if you like. If Oz will not give you any brains you will be no worse off than you are now.
+- `ch2_sc_010` ｜ 稻草人 ｜ 说得对。 ｜ **原著** That is true.
+- 托托对他低吼 → `ch2_dor_014` ｜ 多萝西 ｜ 别在意托托，他从来不咬人。 ｜ **原著** Don't mind Toto. He never bites.
+- `ch2_sc_011` ｜ 稻草人 ｜ 哦，我不怕。他咬不坏稻草。让我来提篮子吧，我不会累的。 ｜ **原著** Oh, I'm not afraid. He can't hurt the straw. Do let me carry that basket for you. I shall not mind it, for I can't get tired.
+
+### 2-4 / 2-5 岔路口
+
+- `ch2_dor_015` ｜ 多萝西 ｜ 路标被风吹倒了……哪一条才是去翡翠城的路呢？ ｜ The signpost has blown down... Which road goes to the Emerald City?
+- `ch2_sc_012` ｜ 稻草人 ｜ 我没有脑子，帮不上忙。 ｜ I have no brains, so I can't help.
+- 线索一 `ch2_sc_013` ｜ 稻草人（看着对的那条） ｜ 不过……你看那边的砖，是不是比这边的更黄一点？ ｜ Though... look, aren't the bricks over that way a little yellower than these?
+- 线索二 `ch2_sc_014` ｜ 稻草人 ｜ 乌鸦从来不往那边飞。它们说那边有一座亮得晃眼的绿色城，一粒玉米都没有。 ｜ The crows never fly that way. They say there's a green city over there so bright it hurts their eyes, and not one kernel of corn.
+- `ch2_dor_016` ｜ 多萝西 ｜ 那我们去看看。 ｜ Then let's go and see.
+- 选错（走出 10 米） `ch2_hint_wrong` ｜ 稻草人 ｜ 咦，这边的砖越走越少……倒像是回农场的路。我们回去看看另一条？ ｜ Hm, the bricks are thinning out this way... it looks more like the road back to a farm. Shall we go back and try the other one?
+- 选对（走出 8 米） **主题句** `ch2_sc_015` ｜ 稻草人 ｜ 真走运！我要是有脑子就好了。 ｜ What luck! If only I had brains.
+- `ch2_dor_017` ｜ 多萝西 ｜ 走吧，稻草人。托托，快来！ ｜ Come on, Scarecrow. Toto, come along!
+
+### 2-6 森林边缘与结尾
+
+- `ch2_sc_016` ｜ 稻草人 ｜ 路要是进了森林，就一定会从森林里出来。翡翠城在这条路的另一头，所以路通到哪儿，我们就走到哪儿。 ｜ **原著** If this road goes in, it must come out, and as the Emerald City is at the other end of the road, we must go wherever it leads us.
+- `ch2_dor_018` ｜ 多萝西 ｜ 这谁都知道呀。 ｜ **原著** Anyone would know that.
+- `ch2_sc_017` ｜ 稻草人 ｜ 当然。所以我才知道。要是得有脑子才想得出来，我就不会说了。 ｜ **原著** Certainly; that is why I know it. If it required brains to figure it out, I never should have said it.
+- `ch2_end_1` ｜ 旁白 ｜ 走了几个钟头，路变得坑坑洼洼，稻草人常常被凸起的黄砖绊倒。他从来不会受伤，多萝西把他扶起来，他就和她一起笑自己的笨样子。 ｜ **原著**（删节）After a few hours the road began to be rough, and the Scarecrow often stumbled over the yellow bricks. It never hurt him, however, and Dorothy would pick him up and set him upon his feet again, while he joined her in laughing merrily at his own mishap.
+- `ch2_end_2` ｜ 旁白 ｜ 这里的农庄不像后面那些照料得那么好。房子越来越少，果树也越来越少，越往前走，这片土地就越荒凉、越冷清。 ｜ **原著** The farms were not nearly so well cared for here as they were farther back. There were fewer houses and fewer fruit trees, and the farther they went the more dismal and lonesome the country became.
+- `ch2_end_3` ｜ 旁白 ｜ 傍晚，他们来到一座大森林前。树长得又高又密，枝叶在黄砖路的上空交织在一起。 ｜ **原著** Toward evening they came to a great forest, where the trees grew so big and close together that their branches met over the road of yellow brick.
+- `ch2_end_card` ｜ — ｜ 第二章 · 完 ｜ End of Chapter Two
+
+### 目标、提示、按键
+
+见 `Ch2.tsv` 的 `ch2_obj_*`、`ch2_hint_*`、`ch2_prompt_*`。互动键永远是 **F**；按住 F 的只有"把他抱下来"一处（1.8 秒）。
+
+## 场景布局（灰盒，Ch2Builder）
+
+地形复用 `OzLand`（只调用不改）：原点附近平坦，东边 x≈10–15 有第一章那条小溪的河道，所以小溪照样有水，黄砖路在它西边与它平行北上。
+
+- 黄砖路从南（z=-46）往北到岔路口（0, 14）；对的那条继续向北偏东到森林边（3, 47），砖是鲜黄的 Blender 模块；错的那条向西北到（-20, 46），是褪色缺砖的旧路（平面带子 + 散砖），尽头是一户农家的篱笆。
+- 玉米地在路西侧 x∈[-14,-3]，z∈[-6, 8]，蓝篱笆围着，朝路的一边开口；稻草人在（-8, 1）的杆子上，面朝路；三只乌鸦停在他旁边的玉米上。
+- 路边细节：井（z≈-36）、干草堆（z≈-24）、圆顶小屋（-24, 22 的平地，用第一章的 Blender 模型）和另一座在（16, -32）；蓝篱笆一段段沿路。
+- 森林边缘：z 44–48 一排密树（Quaternius 树包）。
+
+碰撞体：稻草人（胶囊，运动学刚体）、杆子、篱笆、路标、井、干草堆、树干、小屋**实心**；玉米、草、花、散砖、乌鸦**不实心**。动态物体（稻草人、乌鸦）在 Ignore Raycast 层，NavMesh 不绕它们烘。
+
+## 之后要换的东西
+
+- 稻草人、乌鸦换 Tripo 模型（ART-132、ART-133），走路要比多萝西"软"（PRD 角色表）。
+- 路标、井、篱笆、玉米换成现成 CC0 或 Tripo 道具。
+- 插画页：N2_Intro、N2_End1-3（ART 队列待下单）。
+- 章节标题字 `ch_title_2`（GPT 字图）。
