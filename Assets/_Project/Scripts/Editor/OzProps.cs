@@ -58,6 +58,103 @@ namespace YBR.EditorTools
             return mount;
         }
 
+        const string k_ScarecrowModel = "Scarecrow/SK_Scarecrow";
+
+        /// <summary>
+        /// The Tripo Scarecrow (ART-132; SK_Scarecrow, 1.7 m, Mixamo bones, a blank sack face) under `root`,
+        /// whose pivot is at his feet: Humanoid through the story-figure pipeline, on the ignored layer, with
+        /// his painted face as a FaceExpression decal on his head bone (ART-132F, YBR/FaceDecal, multiplied
+        /// over the sack). The box stand-in under `standIn` goes dark (its pivots may stay for a director).
+        /// Null when the model isn't imported, and the caller keeps its boxes. Chapters 2 to 5 place him
+        /// through this.
+        /// </summary>
+        static GameObject ScarecrowModel(Transform root, Transform standIn)
+        {
+            var asset = FigureModel($"{k_CharacterArt}/{k_ScarecrowModel}.fbx");
+            if (asset == null)
+                return null;
+            var model = (GameObject)PrefabUtility.InstantiatePrefab(asset, root);
+            model.name = "Model";
+            model.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            ConfigureStoryFigureAnimation(root.gameObject, model);
+            var skin = FigureMaterial(k_ScarecrowModel);
+            foreach (var renderer in model.GetComponentsInChildren<Renderer>())
+                renderer.sharedMaterial = skin;
+            if (standIn != null)
+                foreach (var renderer in standIn.GetComponentsInChildren<Renderer>(true))
+                    renderer.enabled = false;
+
+            // The face: a small quad just in front of the sack, on the head bone so it turns with him.
+            var animator = model.GetComponent<Animator>();
+            var head = animator.GetBoneTransform(HumanBodyBones.Head);
+            if (head != null)
+            {
+                var atlas = AssetDatabase.LoadAssetAtPath<Texture2D>($"{k_CharacterArt}/Scarecrow/T_ScarecrowFaces.png");
+                var material = AssetDatabase.LoadAssetAtPath<Material>($"{k_MaterialDir}/Ch2_ScarecrowFace.mat");
+                if (material == null)
+                {
+                    material = new Material(Shader.Find("YBR/FaceDecal"));
+                    AssetDatabase.CreateAsset(material, $"{k_MaterialDir}/Ch2_ScarecrowFace.mat");
+                }
+                material.shader = Shader.Find("YBR/FaceDecal");
+                material.SetTexture("_BaseMap", atlas);
+                EditorUtility.SetDirty(material);
+                var mount = BoneMount("FaceMount", head, head.position + root.forward * k_ScarecrowFaceFront + root.up * k_ScarecrowFaceUp, root.rotation);
+                var decal = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                decal.name = "Face";
+                Object.DestroyImmediate(decal.GetComponent<Collider>());
+                decal.transform.SetParent(mount, false);
+                // A quad faces -z; turned round it looks out of his face (+z).
+                decal.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.Euler(0f, 180f, 0f));
+                decal.transform.localScale = new Vector3(k_ScarecrowFaceSize, k_ScarecrowFaceSize * 0.75f, 1f);
+                var renderer = decal.GetComponent<Renderer>();
+                renderer.sharedMaterial = material;
+                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                var face = model.AddComponent<FaceExpression>();
+                var serialized = new SerializedObject(face);
+                serialized.FindProperty("m_Decal").objectReferenceValue = renderer;
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+            }
+            foreach (var child in model.GetComponentsInChildren<Transform>())
+                child.gameObject.layer = k_IgnoreRaycastLayer;
+            return model;
+        }
+
+        /// <summary>Where the face sits on the head bone: this far in front of it, this far up, this wide (m).</summary>
+        const float k_ScarecrowFaceFront = 0.13f, k_ScarecrowFaceUp = 0.06f, k_ScarecrowFaceSize = 0.2f;
+
+        /// <summary>
+        /// A Tripo crow (ART-133; SM_Crow, 0.3 m, origin at its feet) in place of a box crow's pieces under
+        /// `crow`, whose pivot is the old box body's middle. The pieces go dark; the crow's own transform (and
+        /// so the director's pecking and flying) is untouched. Not solid. Null without the model.
+        /// </summary>
+        static GameObject CrowModel(Transform crow)
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Art/Environment/Ch2/SM_Crow.fbx");
+            if (asset == null)
+                return null;
+            foreach (var renderer in crow.GetComponentsInChildren<Renderer>(true))
+                renderer.enabled = false;
+            var model = (GameObject)PrefabUtility.InstantiatePrefab(asset, crow);
+            model.name = "Model";
+            // Feet under the old body's middle; the export looks down Blender's -y, which comes in as +z.
+            model.transform.SetLocalPositionAndRotation(new Vector3(0f, -0.1f, 0f), Quaternion.Euler(0f, k_CrowYaw, 0f) * asset.transform.rotation);
+            var material = Mat("Ch2_CrowTripo", Color.white);
+            material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Environment/Ch2/T_Crow_BaseColor.png"));
+            material.SetFloat("_Smoothness", 0.35f);
+            EditorUtility.SetDirty(material);
+            foreach (var renderer in model.GetComponentsInChildren<Renderer>())
+            {
+                renderer.sharedMaterial = material;
+                renderer.gameObject.layer = k_IgnoreRaycastLayer;
+            }
+            model.layer = k_IgnoreRaycastLayer;
+            return model;
+        }
+
+        /// <summary>Turn on the crow model so its beak points along its root's +z (checked in the review shots).</summary>
+        const float k_CrowYaw = 0f;
+
         /// <summary>The Scarecrow's colours, the same values Chapter 2 sets (Mat writes them on every build).</summary>
         static void ScarecrowMaterials()
         {
@@ -160,6 +257,16 @@ namespace YBR.EditorTools
             foreach (var child in root.GetComponentsInChildren<Transform>())
                 child.gameObject.layer = k_IgnoreRaycastLayer;
 
+            // The Tripo model when it is in: the basket in his left hand, his head turned by the old pivot.
+            var model = ScarecrowModel(root.transform, visual);
+            if (model != null)
+            {
+                var hand = model.GetComponent<Animator>().GetBoneTransform(HumanBodyBones.LeftHand);
+                var grip = BoneMount("BasketGrip", hand, hand.position, root.transform.rotation);
+                Object.DestroyImmediate(handMarker.gameObject);
+                handMarker = grip;
+                model.AddComponent<PivotPose>().Configure(head, null, null, null, null, null);
+            }
             parts = new ScarecrowFigureParts { Head = head, Eye = eye.transform, Hand = handMarker };
             return root.transform;
         }

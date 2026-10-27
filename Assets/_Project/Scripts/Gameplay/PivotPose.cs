@@ -23,14 +23,21 @@ namespace YBR.Gameplay
         [SerializeField] Transform m_HipR;
         [Tooltip("Frozen while this agent is off (rusted); empty: never frozen.")]
         [SerializeField] NavMeshAgent m_FreezeUntil;
+        [Tooltip("Arms point exactly where the shoulder pivots' -y points (the Scarecrow's arms along his crossbar), instead of the Tin Woodman's swing up in front.")]
+        [SerializeField] bool m_DirectArms;
+        [Tooltip("Arms and legs are posed only while frozen; once he walks the animation has them (the head still turns).")]
+        [SerializeField] bool m_LimbsOnlyWhileFrozen;
 
         Animator m_Animator;
         Transform m_HeadBone, m_ArmL, m_ForeL, m_ArmR, m_ForeR, m_ThighL, m_ShinL, m_ThighR, m_ShinR;
 
         public bool Frozen => m_FreezeUntil != null && !m_FreezeUntil.enabled;
 
-        public void Configure(Transform head, Transform shoulderL, Transform shoulderR, Transform hipL, Transform hipR, NavMeshAgent freezeUntil)
+        public void Configure(Transform head, Transform shoulderL, Transform shoulderR, Transform hipL, Transform hipR, NavMeshAgent freezeUntil,
+            bool directArms = false, bool limbsOnlyWhileFrozen = false)
         {
+            m_DirectArms = directArms;
+            m_LimbsOnlyWhileFrozen = limbsOnlyWhileFrozen;
             m_Head = head;
             m_ShoulderL = shoulderL;
             m_ShoulderR = shoulderR;
@@ -71,8 +78,18 @@ namespace YBR.Gameplay
                 if (Mathf.Abs(yaw) > 0.5f)
                     m_HeadBone.rotation = Quaternion.AngleAxis(Mathf.Clamp(yaw, -70f, 70f), body.up) * m_HeadBone.rotation;
             }
-            Arm(m_ShoulderL, m_ArmL, m_ForeL, -1f, body);
-            Arm(m_ShoulderR, m_ArmR, m_ForeR, 1f, body);
+            if (m_LimbsOnlyWhileFrozen && !Frozen)
+                return;
+            if (m_DirectArms)
+            {
+                DirectArm(m_ShoulderL, m_ArmL, m_ForeL, body);
+                DirectArm(m_ShoulderR, m_ArmR, m_ForeR, body);
+            }
+            else
+            {
+                Arm(m_ShoulderL, m_ArmL, m_ForeL, -1f, body);
+                Arm(m_ShoulderR, m_ArmR, m_ForeR, 1f, body);
+            }
             Leg(m_HipL, m_ThighL, m_ShinL, body);
             Leg(m_HipR, m_ThighR, m_ShinR, body);
         }
@@ -100,6 +117,21 @@ namespace YBR.Gameplay
             // Up in front of him, and a little in toward the middle as it rises (both hands on one haft).
             var local = new Vector3(-side * 0.18f * Mathf.Sin(a * 0.5f), -Mathf.Cos(a), Mathf.Sin(a));
             Aim(arm, fore, body.TransformDirection(local.normalized), Mathf.Clamp01((lift - 4f) / 20f));
+        }
+
+        /// <summary>The upper arm laid along the shoulder pivot's -y, whatever way that points.</summary>
+        static void DirectArm(Transform shoulder, Transform arm, Transform fore, Transform body)
+        {
+            if (shoulder == null || arm == null || fore == null)
+                return;
+            var along = shoulder.localRotation * Vector3.down;
+            if (Vector3.Angle(Vector3.down, along) < 4f)
+                return;
+            Aim(arm, fore, body.TransformDirection(along), 1f);
+            // The forearm straight on from it.
+            var hand = fore.childCount > 0 ? fore.GetChild(0) : null;
+            if (hand != null)
+                Aim(fore, hand, body.TransformDirection(along), 1f);
         }
 
         /// <summary>The hip pivot's swing (its -y tipped forward or back) as the thigh's stride.</summary>

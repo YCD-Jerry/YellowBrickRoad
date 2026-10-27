@@ -390,6 +390,7 @@ namespace YBR.EditorTools
                     .transform.SetLocalPositionAndRotation(new Vector3(0f, 0.03f, -0.22f), Quaternion.Euler(15f, 0f, 0f));
                 foreach (var child in crow.GetComponentsInChildren<Transform>())
                     child.gameObject.layer = k_IgnoreRaycastLayer;
+                CrowModel(crow.transform);          // the Tripo crow (ART-133) when it is in
                 crow.AddComponent<Floaty>();
                 crows.Add(crow.transform);
             }
@@ -457,6 +458,7 @@ namespace YBR.EditorTools
 
             var visual = new GameObject("Visual").transform;
             visual.SetParent(root.transform, false);
+            Renderer bodyRendererOverride = null;
             GameObject Part(string name, Transform under, Vector3 local, Vector3 size, string material, Vector3? euler = null)
             {
                 var part = Box(name, under, Vector3.zero, size, material, collider: false);
@@ -503,6 +505,25 @@ namespace YBR.EditorTools
             Tier("Crown3", 0.44f, 0.05f, 0.12f, "Ch2_SuitBlue");
             var handMarker = Marker("Hand", visual, Vector3.zero);
             handMarker.localPosition = new Vector3(-0.6f, 1.08f, 0.12f);
+            // The Tripo model when it is in (OzProps.ScarecrowModel): on the pole his arms lie along the
+            // crossbar (invisible shoulder pivots, PivotPose, the Animator held still) until he is lifted down
+            // and his agent comes on; then he walks with the shared clips. The basket goes in his left hand.
+            var model = ScarecrowModel(root.transform, visual);
+            if (model != null)
+            {
+                var shoulderL = new GameObject("ShoulderL").transform;
+                shoulderL.SetParent(visual, false);
+                shoulderL.localRotation = Quaternion.Euler(0f, 0f, -84f);       // out along the bar, drooping a little
+                var shoulderR = new GameObject("ShoulderR").transform;
+                shoulderR.SetParent(visual, false);
+                shoulderR.localRotation = Quaternion.Euler(0f, 0f, 84f);
+                model.AddComponent<PivotPose>().Configure(head, shoulderL, shoulderR, null, null, agent, directArms: true, limbsOnlyWhileFrozen: true);
+                var hand = model.GetComponent<Animator>().GetBoneTransform(HumanBodyBones.LeftHand);
+                var grip = BoneMount("Hand", hand, hand.position, root.transform.rotation);
+                Object.DestroyImmediate(handMarker.gameObject);
+                handMarker = grip;
+                bodyRendererOverride = model.GetComponentInChildren<SkinnedMeshRenderer>();
+            }
             foreach (var child in root.GetComponentsInChildren<Transform>())
                 child.gameObject.layer = k_IgnoreRaycastLayer;
 
@@ -511,7 +532,7 @@ namespace YBR.EditorTools
             var landAt = ground + facing * Vector3.forward * 1.3f;
             landing.position = OnGround(landAt.x, landAt.z);
 
-            var bodyRenderer = body.GetComponent<Renderer>();
+            var bodyRenderer = bodyRendererOverride != null ? bodyRendererOverride : body.GetComponent<Renderer>();
             var look = Spot("LookAtScarecrow", parent, ground + facing * Vector3.forward * 0.6f + Vector3.up * 1.6f, Ch2("ch2_prompt_look"), 3.6f, bodyRenderer);
             var lift = pole.AddComponent<Interactable>();
             lift.Configure(Ch2("ch2_prompt_free"), InteractionKind.Hold, 2.8f, bodyRenderer, 1.8f, root.transform);
