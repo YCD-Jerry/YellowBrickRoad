@@ -44,6 +44,11 @@ namespace YBR.EditorTools
                 EditorUtility.SetDirty(controller);
                 s_StoryFigureController = controller;
             }
+            // Tripo's Witch avatar retargets these shared clips 180 degrees behind the root's
+            // forward (unlike the Munchkin). Keep the director's forward as her animated facing.
+            // Verified against front/three-quarter fixed-time Idle and Walk preview renders.
+            if (root.name == "WitchOfTheNorth")
+                visual.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
             animator.runtimeAnimatorController = s_StoryFigureController;
             animator.applyRootMotion = false;
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;

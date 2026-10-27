@@ -157,6 +157,8 @@ Claude 在 Blender 里整理、绑骨，再接 Mixamo 动作 → 导入 Unity
 
 ## 8. 当前进度（完成一步就更新这里）
 
+- **NPC 动效画面修正（2026-10-27，Codex）**：接手后按 motion-lab 做了固定时间画面对照；发现女巫 Humanoid 重定向比根物体背向 180°，已在 StoryFigureAnimation 补偿 Visual 朝向。转向后石板的旧 bind-pose 偏移会斜切衣服，增加 HandHeldSlate，在 LateUpdate 按手掌和角色前方更新位置/朝向；石板保持手骨挂接与世界 1:1 尺寸，未新增碰撞。编辑模式截图及检查脚本存 `docs/reviews/npc-motion-20261027/`。
+
 - **动效交接与检查（2026-10-27，Codex）**：用户原话“以后所有动效都你做，Claude不干”。已接手 e5c7364 的 NPC 控制器，未重做接线。编辑模式在临时 preview scene 固定取样 Idle/Walk 的 0.25 / 0.85 秒；右手石板尺寸保持 1:1、随手骨变化，Walk 姿态不同。样张与 brief 见 `docs/reviews/npc-motion-20261027/`；未进入播放模式，实际步速及脚底滑动仍需用户试玩验收。
 
 - **2026-10-27 续接完成（Codex）**：女巫和三个芒奇金人通过 `StoryFigureAnimation.cs` 接 `StoryFigure.controller`（Idle/Walk，1.1 m/s 档、步行动作 0.75 倍速）；根节点的 `HumanoidAnimator` 按实际位移更新 Speed。四个 Humanoid avatar 有效，编辑模式取样 Walk 0.25/0.85 s 时左右小腿均产生姿态变化。多萝西继续 Idle/Run/Run。广场改成一张黄红绿三色螺旋分区砖面（`road_build.py`），三条出口约 120° 分离，黄向南、红向西北、绿向东北后各自延伸；`RoadMaterials` 按每个材质槽识别颜色。`OzLand` 给广场留平地，防止边缘被地形盖住。关闭序章的旧全彩预览开关，序章与第一章开门前均为饱和度 -50。Ch0/Ch1 已从生成器重建；编译、控制器、灰度和缺失脚本检查通过，未试玩。预览在 `SourceArt/blender/roads/review/`，恢复说明见 `docs/reviews/20261027-movement-plaza.md`。

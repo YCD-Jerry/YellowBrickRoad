@@ -174,6 +174,7 @@ namespace YBR.EditorTools
                 // Board's lower right edge meets the palm; preserve its metre scale under Mixamo's x0.01 bones.
                 slate.transform.position = slateHand.position - witch.right * 0.20f + slate.transform.up * 0.12f;
                 slate.transform.SetParent(slateHand, true);
+                slate.AddComponent<HandHeldSlate>().Configure(slateHand, witch);
             }
             var slateFace = Box("Face", slate.transform, slate.transform.position, new Vector3(0.4f, 0.28f, 0.015f), "Slate", collider: false);
             slateFace.transform.localRotation = Quaternion.identity;

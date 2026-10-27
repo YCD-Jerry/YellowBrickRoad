@@ -1,0 +1,10 @@
+WitchOfTheNorth avatar=True ctrl=StoryFigure rootMotion=False
+Idle 0 Slate parent=mixamorig:RightHand worldScale=(1.00, 1.00, 1.00)
+Idle 0.25 Slate parent=mixamorig:RightHand worldScale=(1.00, 1.00, 1.00)
+Idle 0.85 Slate parent=mixamorig:RightHand worldScale=(1.00, 1.00, 1.00)
+Idle 15.31667 Slate parent=mixamorig:RightHand worldScale=(1.00, 1.00, 1.00)
+Walk 0 Slate parent=mixamorig:RightHand worldScale=(1.00, 1.00, 1.00)
+Walk 0.25 Slate parent=mixamorig:RightHand worldScale=(1.00, 1.00, 1.00)
+Walk 0.85 Slate parent=mixamorig:RightHand worldScale=(1.00, 1.00, 1.00)
+Walk 2.316667 Slate parent=mixamorig:RightHand worldScale=(1.00, 1.00, 1.00)
+Munchkin1 avatar=True ctrl=StoryFigure rootMotion=False

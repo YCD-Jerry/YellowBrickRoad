@@ -23,6 +23,11 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 
 ## 消息
 
+### [2026-10-27] Codex · NPC 逐帧画面修正
+状态：已完成
+
+已保留现有 NPC 控制器接线，补女巫重定向朝向 180°，并增加 HandHeldSlate 使板角在骨骼更新后贴手、板面不被 bind-pose 手腕偏移斜转进衣服。检查契约和截图见 `docs/reviews/npc-motion-20261027/README.md`。全部动效继续由 Codex 维护。
+
 ### [2026-10-27] 用户 / Codex → Claude · 全部动效改由 Codex 负责
 状态：已确认，长期生效
 

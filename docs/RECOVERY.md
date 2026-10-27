@@ -4,7 +4,7 @@
 
 ## 当前动效负责人（2026-10-27）
 
-用户决定所有动画与动效归 Codex，Claude 不再处理。接手时先读根目录 AGENTS.md、TEAM.md 第 3 节和 `docs/reviews/npc-motion-20261027/README.md`；现有 NPC 接线保留在 StoryFigureAnimation.cs。Codex 使用 motion-lab 技能，预览固定时间采样并保留画面检查证据。玩家自由镜头、F 互动及用户负责试玩的规则不变。只有 Codex 运行 git，提交后立即推送（覆盖本文旧的 Claude git 分工）。
+用户决定所有动画与动效归 Codex，Claude 不再处理。接手时先读根目录 AGENTS.md、TEAM.md 第 3 节和 `docs/reviews/npc-motion-20261027/README.md`；现有 NPC 接线保留在 StoryFigureAnimation.cs（女巫 Visual 有 180° 重定向朝向补偿）；石板的骨骼后更新在 HandHeldSlate.cs，不能退回只用 bind-pose 偏移。Codex 使用 motion-lab 技能，预览固定时间采样并保留画面检查证据。玩家自由镜头、F 互动及用户负责试玩的规则不变。只有 Codex 运行 git，提交后立即推送（覆盖本文旧的 Claude git 分工）。
 
 ## 1. 先读什么
 
