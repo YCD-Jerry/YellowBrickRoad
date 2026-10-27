@@ -46,6 +46,16 @@
 
 > **2026-10-27 晚用户最终决定：所有开发（包括动画和动效）都由 Claude 完成；GPT/Codex 只出图和做简单的活，只改 `SourceArt/`，不运行 git。** 用户原话（总指挥会话）：「确认：所有开发（包括动画）都归 Claude，GPT/Codex 只出图和做简单的活。」同日早些时候"动效归 Codex"的安排作废。总指挥是 Claude 的"黄砖路总指挥"会话。
 
+**Claude 会话结构（2026-10-28 上午，用户决定：Fable 太烧额度，实操交给 Opus）**
+
+| 会话 | 模型 | 拥有的文件 | 说明 |
+|---|---|---|---|
+| 黄砖路总指挥 | Fable 5.1 | TEAM.md 决定表、CHANNEL 发单、CLAUDE.md | 只做审核、派活、重要决定；不再亲自做实操 |
+| 第一章 … 第五章（各一个） | Opus 5.5 High | `ChNBuilder.cs`、`OzPropsN.cs`、`ChNDirector.cs`、`ChN.tsv`、`docs/chapters/chN_*`、`docs/reviews/chN-*` | 本章一切实操；用户直接在该会话反馈试玩；共用脚本只调用，要改先问总指挥 |
+| 沿着黄砖路 | （已有） | 共用脚本：OzProps、OzClouds、CharacterArt、FootGrounder、HumanoidAnimator、PivotPose、StoryDirector、PlayerController、Hud、MenuBuilder、OzLand/RoadPath/GrassField | 章节会话要改共用脚本时由总指挥派给它 |
+| 美术流水线 | （已有） | `SourceArt/`、`Art/Characters`、`Art/Environment`、`Art/Props` 的模型和贴图、ART_QUEUE/CHANNEL | GPT 审图 → Tripo → Blender → 放到固定路径；不改场景代码 |
+| 第六章子代理 | Fable（总指挥的子代理） | Ch6* | 建完灰盒后交给以后的"第六章"会话 |
+
 | 成员 | 角色 | 负责 | 不负责 |
 |---|---|---|---|
 | **YCD-Jerry**（用户） | 制作人、最终决策者 | 定方向、选方案、验收；操作需要账号的网站（Tripo、Mixamo、ChatGPT）；付费购买 | — |
@@ -267,6 +277,7 @@ Claude 在 Blender 里整理、绑骨，再接 Mixamo 动作 → 导入 Unity
 | 2026-10-25 | 取消 Codex 每批最多 8 个任务的限制，连续做完全部待做 | 用户 |
 | 2026-10-26 | Tripo 重启：先做序章主角多萝西（ART-010 v3）和托托（ART-012 v1）；照 Sac 小王子流程（多视图 → Smart Mesh P2.0 → 四边形 → 精度最高 → 贴图）；由 Claude 自己连 Tripo | 用户 |
 | 2026-10-27 | 多萝西移动默认用跑步动画；堪萨斯的灰度约 50%（不要全灰，多萝西和托托也不能是灰的）；第一章的圆形广场保留，三条路像螺旋一样在圆里交汇再各自延伸，顺带解决绿路和黄砖路打架 | 用户 |
+| 2026-10-28 | **Fable 只在重要环节用，实操交给 Opus 5.5 High**：总指挥下开"第一章"～"第五章"五个 Opus 会话，各管一章（用户原话：「考虑到 Fable 实在是太烧额度了……五个聊天直接叫做第一章、第二章……模型一律是 Opus 5.5 High。以后具体的实操交给 Opus 模型来做，Fable 只在重要环节使用」） | 用户 |
 | 2026-10-28 | **伙伴不能堵关键点**：以后不要再让伙伴（托托、稻草人、铁皮人、狮子）堵住必须经过的门口和互动点（用户试玩第三章小木屋门口被托托和稻草人堵死）。通用修法 6734435：多萝西与所有 CompanionFollower 忽略碰撞；各章放置伙伴等待点时也要让开门口和互动点 1.5 m | 用户 |
 | 2026-10-28 | 第一章芒奇金小屋 Tripo 版太卡通、细节少，**重做**：照 GPT 总览图里的样子，墙上缠红橙色的花，细节更多（用户原话：「现在的小屋过于卡通化了，而且上面细节不大多……还缠着一些红色橙色的花」）。GPT 先出带花的四视图，再 Tripo | 用户 |
 | 2026-10-28 | **多萝西的房子（序章和第一章）也改 Tripo**：现在 Blender 脚本建的 SM_House 外观太粗糙（用户原话：「我个人觉得还是有些粗糙了，尤其是外观」）。GPT 出高细节四视图，Tripo 做外壳，室内保留现有家具 | 用户 |
