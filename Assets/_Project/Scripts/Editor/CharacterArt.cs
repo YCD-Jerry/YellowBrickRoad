@@ -171,7 +171,7 @@ namespace YBR.EditorTools
         /// 2026-10-27). Such a clip gets a height offset that stands its body at k_StandingBody on average, as
         /// a Tripo idle does (0.98). Checked with D:/GameDev/_eval/foot_runtime.cs (lowest toe per speed).
         /// </summary>
-        static void LiftSunkenBody(ModelImporter importer)
+        internal static void LiftSunkenBody(ModelImporter importer)
         {
             const float k_StandingBody = 0.975f;
             var clips = importer.clipAnimations;
