@@ -1374,7 +1374,8 @@ A single round haystack: a dome of golden-yellow dry hay with a wooden pole poki
 - ChatGPT 备注：内置 image_gen，1312×1199；单堆和木桩齐全，无地面。草丝偏密，建模需简化。
 
 ### [ART-150] 第六章总览：翡翠城
-- 状态：已完成（待 Claude 审核）
+- 状态：通过作参考
+- Claude 审核（2026-10-28 凌晨，美术流水线会话）：通过作第六章总览参考：版式对，一切泛绿、翡翠镶墙、穹顶宫殿、城门铃铛、糖果街、柠檬水车、绿胡子士兵、觐见室宝座、客房都在。文字是繁体需校对。
 - 输出文件：`concept/ART-150_ch6_emerald_city_overview_v1.png`
 - 版式：同 K 节（上半全景、下半六个局部、中英小字、五色色板）；参考版式 `SourceArt/reference/sac_little_prince/img_02_*.jpg`
 - 六个局部：城门外看城（黄砖路尽头、绿城墙、绿光）；大门（翡翠镶框、铃铛和拉绳）；一条街（绿大理石房子、绿玻璃窗、小店、推车卖绿柠檬水）；宫殿正面（大门、台阶、柱廊、翡翠穹顶、绿胡子士兵）；觐见室（大圆厅高拱顶、翡翠、绿大理石宝座）；客房（绿床、小喷泉、衣柜、窗外花园）
@@ -1389,7 +1390,8 @@ Scene overview sheet in the layout of a game art bible: one large panoramic thre
 - ChatGPT 备注：内置 image_gen，1448×1086。全景六局部和色板齐，绿调明显；青金色点缀较多，文字为繁体及模型生成需校对，城门拉绳不明显，仅作参考。
 
 ### [ART-151] EC_CityGate 翡翠城大门（给 Tripo）
-- 状态：已完成（待 Claude 审核）
+- 状态：通过（送 Tripo）
+- Claude 审核（2026-10-28 凌晨，美术流水线会话）：通过：双扇门、翡翠门框门楣、铃铛拉绳、两侧墙墩，正立面 + 斜视两张清楚。
 - 输出文件：`concept/ART-151_ec_citygate_v1.png`
 - 参考图：斜视 + 正立面各一张（两张）；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
 - 尺寸依据：门洞 4 宽 × 6 高，整体 8 × 9 m
@@ -1404,7 +1406,8 @@ The great gate of the Emerald City: two thick closed doors in a tall arched gate
 - ChatGPT 备注：内置 image_gen，1774×887，拆 front 与 threequarter；两面闭门、钟和拉绳齐。建筑风格与宝石细节较华丽，角视略偏正，需审核。
 
 ### [ART-152] EC_WallSegment 城墙一段（给 Tripo）
-- 状态：已完成（待 Claude 审核）
+- 状态：通过（送 Tripo）
+- Claude 审核（2026-10-28 凌晨，美术流水线会话）：通过：一段四跨、上沿翡翠、顶部走道护墙，两端平切可拼接。
 - 输出文件：`concept/ART-152_ec_wallsegment_v1.png`
 - 参考图：一段正面一张；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
 - 尺寸依据：10 长 × 8 高 × 2 厚 m，可重复拼接
@@ -1419,7 +1422,8 @@ One straight segment of the Emerald City wall: green marble blocks, a row of eme
 - ChatGPT 备注：内置 image_gen，1536×1024。宝石、顶部走道护墙完整；两端形成突出的装饰柱而非平切，直接重复拼接需建模时修正。
 
 ### [ART-153] EC_GateRoom 门房（给 Tripo）
-- 状态：已完成（待 Claude 审核）
+- 状态：通过（送 Tripo）
+- Claude 审核（2026-10-28 凌晨，美术流水线会话）：通过：外观小石屋 + 内景剖面（高拱顶、翡翠、桌凳、灯）都对。
 - 输出文件：`concept/ART-153_ec_gateroom_v1.png`
 - 参考图：内景斜视 + 外观（两张）；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
 - 尺寸依据：6 × 6 × 7 高（内空）
@@ -1434,7 +1438,8 @@ The gatekeeper's room just inside the Emerald City gate: a small room with a hig
 - ChatGPT 备注：内置 image_gen，1774×887，拆 exterior / interior；室内高拱和桌子齐，外观较教堂化，室内外门窗/屋顶可能不完全一致，需审核。
 
 ### [ART-154] EC_SpectacleChest 眼镜箱（给 Tripo）
-- 状态：已完成（待 Claude 审核）
+- 状态：通过（送 Tripo）
+- Claude 审核（2026-10-28 凌晨，美术流水线会话）：通过：开盖木箱堆满各尺寸绿眼镜，金带小锁可见。
 - 输出文件：`concept/ART-154_ec_spectaclechest_v1.png`
 - 参考图：一张（开盖）；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
 - 尺寸依据：1.2 × 0.7 × 0.8 m
@@ -1449,7 +1454,8 @@ A big wooden chest with its lid open, filled to the brim with green spectacles o
 - ChatGPT 备注：内置 image_gen，1312×1199。箱盖开、绿镜与锁齐；镜片大多像单镜片，眼镜配对和两条带不清，木箱偏棕，需审核。
 
 ### [ART-155] EC_Spectacles 绿眼镜一副（给 Tripo）
-- 状态：已完成（待 Claude 审核）
+- 状态：通过（送 Tripo）
+- Claude 审核（2026-10-28 凌晨，美术流水线会话）：通过：圆绿镜片、双金带、脑后小锁，特写清楚。
 - 输出文件：`concept/ART-155_ec_spectacles_v1.png`
 - 参考图：特写一张；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
 - 尺寸依据：0.15 m 宽
@@ -1464,7 +1470,8 @@ A single pair of green spectacles: round green lenses, two gold bands that pass 
 - ChatGPT 备注：内置 image_gen，1536×1024；一副双绿镜片、两金带与后锁齐，镜片切面偏宝石感，细带建模需审核。
 
 ### [ART-156] EC_House_A 民居 A（给 Tripo）
-- 状态：已完成（待 Claude 审核）
+- 状态：通过（送 Tripo）
+- Claude 审核（2026-10-28 凌晨，美术流水线会话）：通过：两层绿大理石、圆拱门窗、绿玻璃、翡翠点缀、小穹顶；正立面 + 斜视。
 - 输出文件：`concept/ART-156_ec_house_a_v1.png`
 - 参考图：斜视 + 正立面（两张）；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
 - 尺寸依据：8 × 8 × 9 m，两层
@@ -1479,7 +1486,8 @@ A two-storey town house of green marble in the Emerald City: round-arched door a
 - ChatGPT 备注：内置 image_gen，1536×1024，拆 front / threequarter；两层、穹顶、拱窗齐，细节跨视角需审核。
 
 ### [ART-157] EC_House_B 民居 B（给 Tripo）
-- 状态：进行中（Codex）
+- 状态：通过（送 Tripo）
+- Claude 审核（2026-10-28 凌晨，美术流水线会话）：通过：三层带阳台栏杆，正立面 + 斜视。
 - 输出文件：`concept/ART-157_ec_house_b_v1.png`
 - 参考图：斜视 + 正立面（两张）；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
 - 尺寸依据：8 × 8 × 12 m，三层带阳台
@@ -1490,8 +1498,11 @@ A two-storey town house of green marble in the Emerald City: round-arched door a
 A three-storey green marble town house with a balcony and railing on the upper floor, round-arched windows with green glass, emeralds set into the walls. Everything green marble and emerald as seen through green spectacles. Plain light gray background, even soft studio light, no cast shadows, no text, no people, nothing else in frame; clean readable shapes suitable for low-poly 3D modelling. {STYLE}
 ```
 
+
+- ChatGPT 备注：内置 image_gen，1536×1024；拆 front / threequarter，三层与阳台齐。宝石、栏杆细节较多，建模时可简化。
+
 ### [ART-158] EC_Shop_Sweets 糖果店门面（给 Tripo）
-- 状态：待开始
+- 状态：已完成（待 Claude 审核）
 - 输出文件：`concept/ART-158_ec_shop_sweets_v1.png`
 - 参考图：正立面 + 斜视（两张）；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
 - 尺寸依据：6 × 5 × 6 m
@@ -1502,8 +1513,11 @@ A three-storey green marble town house with a balcony and railing on the upper f
 A small shop front of green marble: a bay window displaying green sweets and green popcorn in jars and trays, a green awning over the door, a little sign without text. Everything green marble and emerald as seen through green spectacles. Plain light gray background, even soft studio light, no cast shadows, no text, no people, nothing else in frame; clean readable shapes suitable for low-poly 3D modelling. {STYLE}
 ```
 
+
+- ChatGPT 备注：内置 image_gen，1774×887；拆 front / threequarter，绿糖果、遮阳篷齐；爆米花不明显，糖罐细节建模需简化。
+
 ### [ART-159] EC_LemonadeCart 柠檬水车（给 Tripo）
-- 状态：待开始
+- 状态：进行中（Codex）
 - 输出文件：`concept/ART-159_ec_lemonadecart_v1.png`
 - 参考图：一张；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
 - 尺寸依据：1.6 × 0.9 × 1.4 m
