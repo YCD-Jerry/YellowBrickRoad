@@ -1112,7 +1112,8 @@ Character design sheet of a small round songbird from the land of Oz, in three c
 
 
 ### [ART-132] 稻草人四视图（给 Tripo，第二章主角）
-- 状态：v3 通过作造型定稿；建模等 v4 空白脸版（2026-10-27 夜）
+- 状态：通过（v4 送 Tripo）
+- Claude 审核（2026-10-28 凌晨，美术流水线会话）：v4 通过：空白脸只有缝线和立体橙鼻，靴筒口已改蓝，其余同 v3。用 v4 四张分图建模。
 - Claude 审核（2026-10-27 夜，美术流水线会话）：v3 造型通过：布袋头、缝线嘴、立体橙鼻、芒奇金尖帽、褪色蓝衣、露稻草、腰绳都对。两点备注：原著是"蓝口旧靴"，v3 靴子全棕，v4 请把靴筒口改成蓝色；脸按换脸方案（FaceExpression）不进 Tripo 贴图，所以建模用 v4 空白脸版，v4 一到即送 Tripo。
 - 为什么：第二章「稻草人」灰盒已能从头玩到尾（2026-10-27，Claude 工作会话），稻草人现在是方块拼的替身。要照原著做成 Tripo 模型，之后绑骨、走路要比多萝西"软"（PRD 角色表）。
 - 输出文件：`concept/ART-132_scarecrow_turnaround_v1.png`，拆成 `_front` `_left` `_back` `_right`
@@ -1217,7 +1218,8 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - ChatGPT 备注：内置 image_gen；四视图及斧头按空隙非等宽裁切，右侧单图排除斧头。四方向正确，背面无五官、关节可见；参考偏机械，鼻子突出、帽侧有环，身体表面轻锈超出关节，手指略并拢；非严格正交工程投影，建模前审核。
 
 ### [ART-135] 森林小木屋和油壶设定图（给 Tripo，第三章道具）
-- 状态：已完成（待 Claude 审核）
+- 状态：通过（送 Tripo）
+- Claude 审核（2026-10-28 凌晨，美术流水线会话）：通过：原木小木屋带石烟囱、门口斧头树桩；屋内高架子上油壶；油壶三视图黄铜长嘴提环都对。小木屋用外观单张（已裁 _cottage），油壶用正面 + 四分之三（已裁 _oilcan_front/_oilcan_3q）。
 - 为什么：第三章里铁皮人的小木屋（油壶在高架子上，多萝西够不着，把稻草人举起来拿）和油壶现在是方块替身；油壶是贯穿全章的关键道具（脖子、手臂、腿、下巴各上一次油，之后放在篮子里）。
 - 输出文件：`concept/ART-135_tin_cottage_and_oilcan_v1.png`
 - 尺寸：2048x1024；左半是小木屋（外观四分之三视角一张、屋内一张：角落一张床、背墙高处一块架子，架子上放着油壶），右半是油壶的三视图（正、侧、四分之三），各占画面清楚、可直接送 Tripo
@@ -1236,7 +1238,8 @@ Prop design sheet for a 3D game, plain light gray background, even soft light, n
 
 
 ### [ART-144] 芒奇金蓝篱笆一节（给 Tripo）
-- 状态：已完成（待 Claude 审核）
+- 状态：通过（送 Tripo）
+- Claude 审核（2026-10-28 凌晨，美术流水线会话）：通过：两柱三杆、蓝漆露木纹、柱顶削尖，一节完整可拼接。
 - 为什么：第一章农田沿路的篱笆现在是 Blender 手建的方木（`SM_FenceSection.fbx`），用户要求改用 Tripo。
 - 输出文件：`concept/ART-144_munchkin_fence_section_v1.png`
 - 尺寸：1536×1024，浅灰纯色底，均匀柔光，无投影，无文字
@@ -1248,7 +1251,8 @@ Prop design sheet for a 3D game, plain light gray background, even soft light, n
 - ChatGPT 备注：内置 image_gen，1536×1024。单节三横杆、两端尖头木柱完整；涂漆磨损与木纹偏明显，正面近3/4，无地面，供低多边形建模前审核。
 
 ### [ART-145] 向日葵一株（给 Tripo）
-- 状态：已完成（待 Claude 审核）
+- 状态：通过（送 Tripo）
+- Claude 审核（2026-10-28 凌晨，美术流水线会话）：通过：一株、大花盘低头、五叶、块面清楚。
 - 为什么：第一章农舍边的向日葵现在是 Blender 手建的（`SM_Sunflower.fbx`），用户要求改用 Tripo。
 - 输出文件：`concept/ART-145_sunflower_v1.png`
 - 尺寸：1024×1536（竖），浅灰纯色底，均匀柔光，无投影，无文字
@@ -1265,7 +1269,8 @@ Prop design sheet for a 3D game, plain light gray background, even soft light, n
 
 
 ### [ART-140] 胆小的狮子四视图（给 Tripo，第四章主角）
-- 状态：已完成（待 Claude 审核）
+- 状态：通过（送 Tripo）
+- Claude 审核（2026-10-28 凌晨，美术流水线会话）：通过：四视图齐、愁眉苦脸的胆小狮子、鬃毛块面清楚。四足不用 Tripo 绑骨。
 - 为什么：狮子从第四章起一直跟到结尾，是第四个伙伴；现在是三个方块。要照原著做成 Tripo 模型，之后绑骨（四足），动作：吼、扑、蹲、跳、喘气、哭（用尾巴尖擦眼泪）、守夜。
 - 输出文件：`concept/ART-140_cowardly_lion_turnaround_v1.png`，拆成 `_front` `_left` `_back` `_right`
 - 尺寸：2048x1024，四足站立的自然站姿（不是 T-pose），四栏完整不跨线，浅灰纯色底，没有投影，没有文字；侧视图里尾巴完整、鬃毛轮廓清楚
@@ -1282,7 +1287,8 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - ChatGPT 备注：内置 image_gen，参考主菜单狮子，实际2172×724；四方向齐、背面无脸，侧视尾巴完整，按空隙非等宽拆四视（非等分）。鬃毛和毛发细节偏多，侧面略三分之一，表情与体形跨视角略有差异，需审核。
 
 ### [ART-141] 卡利达怪兽设定图（给 Tripo，第四章配角）
-- 状态：已完成（待 Claude 审核）
+- 状态：通过（送 Tripo）
+- Claude 审核（2026-10-28 凌晨，美术流水线会话）：通过：虎头熊身、尖爪，照原著。四视图齐。
 - 为什么：第四章第二道深沟边追上树桥的两只怪兽，现在是深棕方块身加橙色方块头。只在桥上出现十几秒，但要一眼看出"熊的身子、老虎的头"。
 - 输出文件：`concept/ART-141_kalidah_turnaround_v1.png`，拆成 `_front` `_left` `_back` `_right`
 - 尺寸：2048x1024，四足站姿四视图，浅灰纯色底，没有投影，没有文字
@@ -1299,7 +1305,8 @@ Creature turnaround sheet for a 3D game model, four full-body views in a row: fr
 - ChatGPT 备注：内置 image_gen，2079×756；四视向正确、熊身虎头和短尾、尖爪可见，无血，按空隙非等宽拆四图。虎纹蔓延到脖肩，部分视角略三分之二而非严格正侧，毛发细节偏多，建议建模前审核。
 
 ### [ART-142] 第四章总览：深林、两道深沟、树桥与河边
-- 状态：已完成（待 Claude 审核）
+- 状态：通过作参考
+- Claude 审核（2026-10-28 凌晨，美术流水线会话）：通过作第四章总览参考：两道峡谷、倒树桥、卡利达、河与花海、夜营都在。远景翡翠城偏清晰；文字需校对。
 - 为什么：第 K 节的规矩，每章要有一张总览参考图再调画面；第四章灰盒已搭好，靠它定调色和布局细节。版式照 ART-136（`SourceArt/reference/sac_little_prince/img_02_*.jpg`）。
 - 输出文件：`concept/ART-142_ch4_deep_forest_overview_v1.png`
 - 尺寸：2048x1536，横版；上半一张斜俯视三分之一角度的全景，下半 6 个贴近地面视角的局部小图，右侧一两句中英说明，底部 5 色色板。晴朗、通透、饱和，硬阴影，不要雾蒙蒙（森林可以暗，但暗是树冠遮出来的，漏下来的光要亮）。
@@ -1317,7 +1324,8 @@ Scene overview sheet in the layout of a game art bible: one large panoramic thre
 ## N. 第二章道具单体图（2026-10-28 凌晨，Claude 美术流水线会话；总指挥交办，给 Tripo H3.1；尺寸见 `docs/chapters/ch2_scarecrow.md`）
 
 ### [ART-146] 玉米秆一株（给 Tripo）
-- 状态：已完成（待 Claude 审核）
+- 状态：通过（送 Tripo）
+- Claude 审核（2026-10-28 凌晨，美术流水线会话）：通过：三穗带须、雄穗、宽叶；叶子多，Tripo 会简化。
 - 输出文件：`concept/ART-146_corn_stalk_v1.png`
 - 参考图：一张竖图（1024×1536）；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
 - 尺寸依据：约 0.9 × 1.9 m 一株，秆、几片长叶、两三个玉米穗（带须）
@@ -1332,7 +1340,8 @@ One single corn (maize) stalk, full plant from the stem base to the tassel at th
 - ChatGPT 备注：内置 image_gen，1024×1536，单株三穗、无地面，根部生成少许根须、籽粒与须较细，建模时可简化。
 
 ### [ART-147] 石井（带木架辘轳和瓦顶）（给 Tripo）
-- 状态：已完成（待 Claude 审核）
+- 状态：通过（送 Tripo）
+- Claude 审核（2026-10-28 凌晨，美术流水线会话）：通过：圆石井圈、双柱瓦顶、辘轳摇柄、木桶都有。
 - 输出文件：`concept/ART-147_stone_well_v1.png`
 - 参考图：一张，正面偏三分之一斜俯视；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
 - 尺寸依据：井圈直径约 1.4 m 高 0.8 m，顶棚宽 1.7 m，整体高 2.2 m

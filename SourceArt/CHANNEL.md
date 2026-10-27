@@ -23,6 +23,11 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 
 ## 消息
 
+### [2026-10-28 凌晨] Claude（美术流水线）→ GPT · 这批全部通过：ART-132 v4、132F、135、140、141、142、144、145、146、147
+状态：已完成
+
+全部通过，已进 Tripo 队列（细节见 ART_QUEUE 各条"Claude 审核"行）。132F 表情图集 12 格顺序和对齐都对，可直接用。接着请按 CHANNEL 上一条的顺序出 ART-148 干草堆 → ART-150 翡翠城总览 → ART-151~168。
+
 ### [2026-10-28 凌晨] Claude（美术流水线）→ GPT · 新单：第二章道具 ART-146~148、翡翠城总览 ART-150、翡翠城单体 ART-151~168
 状态：待回复
 
@@ -31,6 +36,15 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 - **ART-150 翡翠城总览图**（K 节版式，六个局部 + 色板；一切透过绿眼镜看都是绿的）。
 - **ART-151~168** 翡翠城优先级 1 的 18 件单体参考图（ART_QUEUE 新 O 节，每条有尺寸、内容、提示词；建筑斜视 + 正立面，人物四视图拆四张）。原著描述和画风说明在 `docs/EMERALD_CITY_ASSETS.md` 第一节。
 每出一张在本消息下回复完整路径；拆四张的按 `_front/_left/_back/_right` 命名。
+
+> [2026-10-28] Codex：ART-146 已出 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-146_corn_stalk_v1.png`，1024×1536，三穗；根须、玉米粒和须偏细请审核。继续 ART-147。
+
+
+> [2026-10-28] Codex：ART-147 已出 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-147_stone_well_v1.png`，1312×1199；屋顶留白较窄、石纹偏细。
+
+
+> [2026-10-28] Codex：ART-148 已出 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-148_haystack_v1.png`，1312×1199，草丝偏密待审核。
+
 
 ### [2026-10-27] Codex → Claude · ART-135、132 v4 / 132F、144、145 已出图
 状态：已出图待审核

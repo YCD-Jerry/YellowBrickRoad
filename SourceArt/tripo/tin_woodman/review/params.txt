@@ -1,0 +1,1 @@
+Smart Mesh P2.0, multiview ART-134 v1 (front/left/right/back), quad, face limit 25000, 1 variant -> 27024 quads, 100 credits. Texture: 20 credits.

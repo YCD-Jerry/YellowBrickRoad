@@ -25,6 +25,7 @@ namespace YBR.EditorTools
                 // Shared clips, all Humanoid: Idle is Tripo's preset kept in its own file (the current Dorothy model has none).
                 var idle = Clip(CharacterArt.DorothyFolder + "/Animations/A_Dorothy_Idle.fbx", "Idle");
                 var walk = Clip(CharacterArt.DorothyFolder + "/Animations/A_Dorothy_Walk.fbx", "Walk");
+                var run = Clip(CharacterArt.DorothyFolder + "/Animations/A_Dorothy_Run.fbx", "Run");
                 var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(k_StoryFigureController)
                     ?? AnimatorController.CreateAnimatorControllerAtPath(k_StoryFigureController);
                 var machine = controller.layers[0].stateMachine;
@@ -39,7 +40,10 @@ namespace YBR.EditorTools
                 blend.useAutomaticThresholds = false;
                 blend.children = new[] {
                     new ChildMotion { motion = idle, threshold = 0f, timeScale = 1f },
-                    new ChildMotion { motion = walk, threshold = 1.1f, timeScale = 1f }   // Mixamo "Walking" travels 1.09 m/s on Dorothy's hips (clip_native_speed.cs)
+                    new ChildMotion { motion = walk, threshold = 1.1f, timeScale = 1f },   // Mixamo "Walking" travels 1.09 m/s on Dorothy's hips (clip_native_speed.cs)
+                    // Companions catch up at 2.2-3.0 m/s (CompanionFollower per chapter): Mixamo "Running" travels
+                    // 3.03 m/s at 1x, so between the two the blend keeps the planted foot about matched.
+                    new ChildMotion { motion = run, threshold = 3f, timeScale = 1f }
                 };
                 machine.defaultState = state;
                 CharacterArt.IkPass(controller);

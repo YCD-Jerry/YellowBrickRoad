@@ -41,6 +41,8 @@ FIGURES = {
     # ART-130: the same girl in her Oz clothes (blue gingham, pink sunbonnet, silver shoes); Chapter 1 swaps
     # her in when she dresses at the washstand.
     "DorothyOz": ("dorothy12_oz", 1.45, "Dorothy", None),
+    # ART-134: the Tin Woodman (Chapter 3), a head taller than Dorothy; funnel hat included in his height.
+    "TinWoodman": ("tin_woodman", 1.80, "TinWoodman", None),
 }
 
 
