@@ -149,6 +149,8 @@ Claude 在 Blender 里整理、绑骨，再接 Mixamo 动作 → 导入 Unity
 
 ## 8. 当前进度（完成一步就更新这里）
 
+- **接续范围确认（2026-10-27，Codex）**：本聊天用户明确“修袍色、石板、站位和 TEAM.md，跳过动画”。中断前额外接入的 NPC Idle/Walk 已从 Ch1Builder 撤出；共用动作的后续工作另行处理。石板这次补成木框深灰板，挂在女巫右手骨，板右下缘接手掌，保留世界尺寸；不再只是摆到手的高度。石板和框无碰撞（剧情附属道具），人物保留原有胶囊、运动学刚体与 NavMesh 障碍。粉笔字 ART-128 尚待出图，文字继续由原有双语旁白呈现。另一个会话负责道路和广场，本批不改这些段落。
+
 - **最终交付更新（2026-10-25，Codex）**：当前队列全部可执行任务已有产出，无待做/进行中/需返工项。ART-060～063、TXT-001、AUD-001已完成，等待Claude最终审核与接入。每批8项规则已按用户要求取消；此处是产出完成，不代表Unity发布或音频素材已制作完成。
 
 - **本批新增（2026-10-25，Codex）**：ART-072/073与ART-050～055已出图待审核，共11张原图；050/051/052建议v2，053/054/055建议v1。贴图接缝交Claude统一处理。下一项ART-060。此前进度保留。
@@ -172,7 +174,7 @@ Claude 在 Blender 里整理、绑骨，再接 Mixamo 动作 → 导入 Unity
 - **北方女巫和芒奇金人进第一章**（2026-10-26，另一个会话，commit 7c2fef9 / 4c7615f）：Tripo Studio 多视图（ART-123 v2、ART-124）、智能网格 P2.0、四边形、Tripo 自带绑骨（Mixamo 骨骼）。`SourceArt/blender/build/figure_build.py` 缩放（女巫 1.32 m、芒奇金人 1.28 m），把女巫的帽子（连帽檐铃铛）切成单独的 `SM_WitchHat`，挂在头骨上，剧情里能摘下来。Unity：`Art/Characters/Witch/`、`Art/Characters/Munchkin/`，Humanoid；`StoryFigure` 的根物体带胶囊碰撞体、运动学刚体和 NavMesh 障碍。**还没有动作**（站着 A-pose），等共用的 Humanoid 动作接上。
 - **女巫和芒奇金人审查后的修正**（2026-10-27，Claude）：
   - 女巫的白袍被 Tripo 烤成灰米色，星星几乎看不见。新脚本 `SourceArt/blender/build/figure_textures.py`（figure_build 会自动调用）把白袍、帽子、白发调成奶白，把星星（比周围亮的细线）做成银色，帽檐铃铛调成金色，另出一张 `T_WitchNorth_Metallic.png`（铃铛是金属、星星会反光）。原始贴图仍在 `SourceArt/tripo/witch_north/`。
-  - 石板：原来是飘在胸前的一块纯黑方块，改成木框深灰石板，拿在她手的高度、往后仰 20° 朝着多萝西。粉笔字图已向 GPT 下单（ART-128），到了再贴上。
+  - 石板：原来是飘在胸前的一块纯黑方块，改成木框深灰石板，往后仰 20°，接续时进一步挂到右手骨、板边接手掌。粉笔字图已向 GPT 下单（ART-128），到了再贴上。
   - 站位：剧情里中间那个芒奇金人正好站在女巫身后，从多萝西那里看被挡住。`Ch1Director` 改成两边错开站（左 1.3 m；右 1.0 m 和 1.9 m，离多萝西 2.4~3.0 m），编辑器里的初始摆位也照这个改。
   - 三个芒奇金人一张脸：用户要每人一张脸。已向 GPT 下单 ART-127（照 ART-120c 门口三人：白胡子老爷爷、圆脸八字胡），出图后送 Tripo（和多萝西一样，Claude 经 Claude in Chrome 操作 Tripo Studio），导出放 `SourceArt/tripo/munchkin_elder/`、`munchkin_moustache/`（文件名 `<文件夹>_tripo_p2_v1_rigged.fbx`），跑 figure_build 即可；Ch1Builder 有对应模型就自动换上，没有就仍用 ART-124 那位。
 - **用户反馈后的修正**（2026-10-27，Claude"沿着黄砖路"）：多萝西移动**一律用跑步动画**（Tripo 的行走看着怪）：`Dorothy.controller` 改成 Idle@0、Run@2.4（0.8 倍速）、Run@5（1.15 倍速），动画机原地重建、GUID 不变；Walk 片段仍保留给别的角色用。**堪萨斯的灰改成一半**：`ColorGrade.k_KansasSaturation = -50`（原来 -100，全灰，连多萝西和托托都灰了）；序章仍按之前的决定显示真实颜色（`k_ShowTrueColors`），第一章开头小屋里是 -50；序章里笑声"漏色"的峰值按比例换算。分工：女巫和芒奇金人的走路动画归另一个会话；圆形广场（三条路螺旋汇入）等它提交 Ch1 后由"沿着黄砖路"做。

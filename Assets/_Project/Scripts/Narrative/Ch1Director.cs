@@ -205,12 +205,15 @@ namespace YBR.Narrative
             AudioDirector.PlayAt("UI-02", Stand(toTrees * start), 1f);    // the bells on their hats, until a bell sound arrives
             m_Witch.position = Stand(toTrees * start);
             m_Witch.gameObject.SetActive(true);
+            // They stop beside and behind her (across, then distance from Dorothy), none hidden behind
+            // her from where Dorothy stands: the Witch stops 1.7 m away, in the middle.
+            var stops = new[] { new Vector2(-1.3f, 2.5f), new Vector2(1.0f, 2.4f), new Vector2(1.9f, 3.0f) };
             for (int i = 0; i < m_Munchkins.Length; i++)
             {
-                float side = (i - 1) * 1.1f;
-                m_Munchkins[i].position = Stand(toTrees * (start + 1.2f) + across * side);
+                var stop = stops[i % stops.Length];
+                m_Munchkins[i].position = Stand(toTrees * (start + 1.2f) + across * stop.x);
                 m_Munchkins[i].gameObject.SetActive(true);
-                StartCoroutine(WalkTo(m_Munchkins[i], Stand(toTrees * 2.8f + across * side * 1.2f), 1.4f));
+                StartCoroutine(WalkTo(m_Munchkins[i], Stand(toTrees * stop.y + across * stop.x), 1.4f));
             }
             yield return WalkTo(m_Witch, Stand(toTrees * 1.7f), 1.3f);
             SetPlayerControl(false);

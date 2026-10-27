@@ -23,6 +23,9 @@ FIGURES = {
     # name: (Tripo folder, height in metres, Unity folder, hat cut height on the 1 m model or None)
     "WitchNorth": ("witch_north", 1.32, "Witch", 0.755),
     "Munchkin": ("munchkin", 1.28, "Munchkin", None),
+    # ART-127: the other two Munchkins' faces; built once their Tripo exports are in SourceArt/tripo/.
+    "MunchkinElder": ("munchkin_elder", 1.26, "Munchkin", None),
+    "MunchkinMoustache": ("munchkin_moustache", 1.28, "Munchkin", None),
 }
 
 
@@ -109,6 +112,9 @@ def export(objects, path, armature=True):
 
 def build(root):
     for name, (folder, height, unity_folder, cut) in FIGURES.items():
+        if not os.path.isdir(os.path.join(root, "SourceArt", "tripo", folder)):
+            print(f"[figure_build] {name}: no Tripo export in SourceArt/tripo/{folder} yet, skipped")
+            continue
         bpy.ops.wm.read_factory_settings(use_empty=True)
         armature, body, _ = import_rigged(root, folder)
         hat, brim = (None, None)
@@ -130,6 +136,11 @@ def build(root):
         textures = os.path.join(root, "SourceArt", "tripo", folder, f"{folder}_tripo_p2_v1_rigged.fbm")
         source = next(os.path.join(textures, f) for f in os.listdir(textures))
         shutil.copyfile(source, os.path.join(out, f"T_{name}_BaseColor" + os.path.splitext(source)[1]))
+        if name == "WitchNorth":
+            # Her white gown came out grey-beige with the stars lost: graded, plus a metallic map.
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import figure_textures
+            figure_textures.grade_witch(root)
         print(f"[figure_build] {name}: {len(body.data.polygons)} faces, {height} m -> {out}")
 
 

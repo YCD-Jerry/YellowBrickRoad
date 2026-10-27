@@ -1032,6 +1032,29 @@ a) A pair of soft silver slippers from the 1900 book: low-heeled, gently pointed
 b) A small round wicker basket with one handle, a loaf of bread inside and a white cloth laid over the top. One object only, centered, three-quarter view from slightly above, plain light gray background, no shadows, no text. {STYLE}
 ```
 
+### [ART-127] 另外两个芒奇金人四视图（给 Tripo，2026-10-27 用户要求）
+- 状态：待做
+- 为什么：现在三个芒奇金人都用 ART-124 同一个模型，脸一模一样。用户要每人一张脸，照 ART-120c（`concept/ART-120c_ch1_end1_v2.png`）门口三个人的样子来：左边白胡子的老爷爷，中间圆脸、八字胡的那位（ART-124 是第三位：短络腮胡）。
+- 输出文件：`concept/ART-127a_munchkin_elder_turnaround_v1.png`、`concept/ART-127b_munchkin_moustache_turnaround_v1.png`，各自拆成 `_front` `_left` `_back` `_right`
+- 尺寸：2048x1024，A-pose，和 ART-124 一样的规则（全身占画面 90% 以上、四栏完整、灰底）
+- 衣服、帽子、靴子和 ART-124 **完全一样**（同一种蓝、帽檐一圈小铃铛、靴口蓝色翻边），只换脸、发型和身形，身高也一样。
+- 提示词：
+
+```text
+Character turnaround sheet, four views in a row (front, left side, back, right side), A-pose, same scale and details in every view, plain light gray background, even soft light, no shadows, no text. A Munchkin man from the 1900 book, dressed exactly like the reference Munchkin: a round blue hat rising to a small point a foot above his head with little bells around the brim, blue clothes all of one shade, well-polished brown boots with a deep roll of blue at the tops. About as tall as a nine-year-old girl.
+a) He is the eldest: a kind old grandfather with a full soft white beard, rosy cheeks and nose, white bushy eyebrows, a little stooped and round.
+b) A plump, round-faced man in his forties with a big curled brown moustache and no beard, rosy cheeks, cheerful.
+Friendly and shy. Not from the 1939 film. {STYLE}
+```
+
+### [ART-128] 石板上的粉笔字（字图，中英各一张）
+- 状态：待做
+- 为什么：女巫的帽子变成一块石板，原著说上面是"大大的白色粉笔字"。现在石板只是一块空的深灰板。字是玩家能看到的，照规则由 GPT 出字图，不用字体仿。
+- 文字：中文「让多萝西去翡翠城」；英文「LET DOROTHY GO TO THE CITY OF EMERALDS」（与 `ch1_slate` 一致）
+- 输出文件：`concept/lettering/LT_ch1_slate_zh.png`、`LT_ch1_slate_en.png`
+- 尺寸：1024x720（和石板 0.4×0.28 米同比例），**透明底**，只有字
+- 要求：手写白色粉笔字，笔画有粉笔的颗粒和断续，像老师在小学石板上写的；居中，四周留约 8% 空白；英文分 2~3 行。
+
 ### [AUD-002] 第一章声音（找现成的 CC0 素材）
 - 状态：待做
 - 输出：`audio/free_assets_ch1/`，照 AUD-001 的格式写 README 和来源授权
