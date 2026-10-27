@@ -138,6 +138,18 @@ namespace YBR.EditorTools
                 };
             }
             importer.SaveAndReimport();
+
+            // A bone mapping kept from an earlier skeleton (the first Tripo Dorothy, in centimetres) no longer
+            // fits a new one: Unity then builds a non-human avatar and no clip moves her. Map afresh.
+            var avatar = AssetDatabase.LoadAllAssetsAtPath(importer.assetPath).OfType<Avatar>().FirstOrDefault();
+            if (source == null && (avatar == null || !avatar.isHuman))
+            {
+                importer.humanDescription = new HumanDescription();
+                importer.SaveAndReimport();
+                avatar = AssetDatabase.LoadAllAssetsAtPath(importer.assetPath).OfType<Avatar>().FirstOrDefault();
+                if (avatar == null || !avatar.isHuman)
+                    Debug.LogError("[YBR] No Humanoid avatar for " + importer.assetPath);
+            }
         }
 
         static AnimationClip DorothyClip(string name)

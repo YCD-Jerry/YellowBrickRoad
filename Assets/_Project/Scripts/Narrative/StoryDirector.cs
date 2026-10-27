@@ -177,7 +177,8 @@ namespace YBR.Narrative
         /// <summary>
         /// Walks a figure at <paramref name="speed"/> m/s along a path on Toto's NavMesh (so it goes round
         /// walls and furniture), turning smoothly into each leg; the last step to the destination is
-        /// straight. With <paramref name="followNavMesh"/> false it walks straight there.
+        /// straight. With <paramref name="followNavMesh"/> false it walks straight there. Every step keeps
+        /// its feet on the ground under it (the path's corners alone would cut through hills and sink it).
         /// </summary>
         protected IEnumerator WalkTo(Transform walker, Vector3 destination, float speed, bool disableAtEnd = false, bool followNavMesh = true)
         {
@@ -193,16 +194,18 @@ namespace YBR.Narrative
                     if (NavMesh.CalculatePath(from.position, to.position, filter, path) && path.status != NavMeshPathStatus.PathInvalid)
                     {
                         // The figure's pivot is its middle, so keep its height above the mesh.
-                        float lift = walker.position.y - from.position.y;
+                        float aboveMesh = walker.position.y - from.position.y;
                         for (int i = 1; i < path.corners.Length; i++)
-                            points.Add(path.corners[i] + Vector3.up * lift);
+                            points.Add(path.corners[i] + Vector3.up * aboveMesh);
                         // End on the ground there too, not at the height it started from (Oz has hills).
-                        destination.y = to.position.y + lift;
+                        destination.y = to.position.y + aboveMesh;
                     }
                 }
             }
             points.Add(destination);
 
+            // The figure's pivot is its middle: keep it this far above whatever ground is under it.
+            float lift = GroundBelow(walker.position, out var ground) ? walker.position.y - ground : 0f;
             var others = Bystanders;
             foreach (var point in points)
             {
@@ -212,10 +215,11 @@ namespace YBR.Narrative
                 while (true)
                 {
                     var offset = point - walker.position;
+                    offset.y = 0f;
                     float step = speed * Time.deltaTime;
                     if (offset.magnitude <= step && !Blocked(walker, point, others))
                     {
-                        walker.position = point;
+                        walker.position = OnGround(point, lift);
                         break;
                     }
                     float distance = offset.magnitude;
@@ -226,7 +230,7 @@ namespace YBR.Narrative
                     }
                     else if ((stuck += Time.deltaTime) > 1f)
                         break;
-                    var next = Crowd.Step(walker, point, step, others);
+                    var next = OnGround(Crowd.Step(walker, point, step, others), lift);
                     var flat = next - walker.position;
                     flat.y = 0f;
                     walker.position = next;
@@ -237,6 +241,29 @@ namespace YBR.Narrative
             }
             if (disableAtEnd)
                 walker.gameObject.SetActive(false);
+        }
+
+        /// <summary>
+        /// The height of the solid ground under <paramref name="p"/> (terrain, floors, steps). Figures and
+        /// props are on Ignore Raycast, so they are never taken for ground; neither are triggers.
+        /// </summary>
+        protected static bool GroundBelow(Vector3 p, out float height)
+        {
+            const int notFigures = ~(1 << 2);
+            if (Physics.Raycast(p + Vector3.up * 1.5f, Vector3.down, out var hit, 6f, notFigures, QueryTriggerInteraction.Ignore))
+            {
+                height = hit.point.y;
+                return true;
+            }
+            height = p.y;
+            return false;
+        }
+
+        static Vector3 OnGround(Vector3 p, float lift)
+        {
+            if (GroundBelow(p, out var ground))
+                p.y = ground + lift;
+            return p;
         }
 
         /// <summary>Everyone a walking figure goes round: Toto, Dorothy, and (per chapter) the other figures.</summary>
