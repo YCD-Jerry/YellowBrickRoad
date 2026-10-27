@@ -216,7 +216,7 @@ namespace YBR.EditorTools
             {
                 floor.SetTexture("_BaseMap", meadow.GetTexture("_BaseMap"));
                 floor.SetTextureScale("_BaseMap", meadow.GetTextureScale("_BaseMap"));
-                floor.SetColor("_BaseColor", new Color(0.52f, 0.58f, 0.46f));
+                floor.SetColor("_BaseColor", new Color(0.62f, 0.68f, 0.52f));
                 EditorUtility.SetDirty(floor);
             }
             Metal("Ch3_Tin", new Color(0.8f, 0.82f, 0.85f), 0.8f, 0.9f);
@@ -284,9 +284,15 @@ namespace YBR.EditorTools
                 RenderSettings.skybox = sky;
 
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.4f, 0.52f, 0.6f);
-            RenderSettings.ambientEquatorColor = new Color(0.36f, 0.46f, 0.3f);
-            RenderSettings.ambientGroundColor = new Color(0.14f, 0.17f, 0.1f);
+            // Round two (the user's reference, B16): the grass in the shade was too dark. The fill under
+            // the crowns comes up, warm-green from the sides and the ground, so the shade reads as cool
+            // daylight, not dusk; no fog is added for it.
+            RenderSettings.ambientSkyColor = new Color(0.5f, 0.62f, 0.7f);
+            RenderSettings.ambientEquatorColor = new Color(0.47f, 0.58f, 0.38f);
+            RenderSettings.ambientGroundColor = new Color(0.24f, 0.29f, 0.16f);
+            // Shadows stay hard-edged but not black: under the crowns the grass keeps a fifth of the sun.
+            sun.shadowStrength = 0.8f;
+            DynamicGI.UpdateEnvironment();
 
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Exponential;
@@ -637,9 +643,13 @@ namespace YBR.EditorTools
             const float half = 2.6f, height = 2.9f, thick = 0.24f;
             var floor = Slab("Floor", root, new Vector3(0f, 0.06f, 0f), new Vector3(half * 2f, 0.12f, half * 2f), "Ch3_Plank", collider: true);
             floor.layer = k_HouseLayer;
+            // The shell (walls, logs, roof, window) is SM_WoodcutterCottage, the placeholder the Tripo cottage
+            // (ART-135) replaces: its boxes keep their colliders, their renderers go off under the model.
+            var shell = new GameObject("SM_WoodcutterCottage").transform;
+            shell.SetParent(root, false);
             void Wall(string name, Vector3 local, Vector3 size)
             {
-                var wall = Slab(name, root, local, size, "Ch3_Log", collider: true);
+                var wall = Slab(name, shell, local, size, "Ch3_Log", collider: true);
                 wall.layer = k_HouseLayer;
             }
             Wall("BackWall", new Vector3(0f, height / 2f, -half), new Vector3(half * 2f, height, thick));
@@ -653,9 +663,9 @@ namespace YBR.EditorTools
             // Log courses: thin bands along the outside of each wall, so the walls read as logs.
             foreach (var (dx, dz, along) in new[] { (0f, -half - 0.13f, true), (0f, half + 0.13f, true), (-half - 0.13f, 0f, false), (half + 0.13f, 0f, false) })
                 for (float y = 0.3f; y < height - 0.2f; y += 0.45f)
-                    Slab("Log", root, new Vector3(dx, y, dz), along ? new Vector3(half * 2f + 0.3f, 0.12f, 0.06f) : new Vector3(0.06f, 0.12f, half * 2f + 0.3f), "Ch3_Log");
-            var roof = Slab("Roof", root, new Vector3(0f, height + 0.1f, 0f), new Vector3(half * 2f + 0.9f, 0.2f, half * 2f + 0.9f), "Ch3_Thatch", collider: true);
-            Slab("Ridge", root, new Vector3(0f, height + 0.55f, 0f), new Vector3(half * 2f + 0.3f, 0.7f, 1.6f), "Ch3_Thatch", new Vector3(0f, 0f, 0f));
+                    Slab("Log", shell, new Vector3(dx, y, dz), along ? new Vector3(half * 2f + 0.3f, 0.12f, 0.06f) : new Vector3(0.06f, 0.12f, half * 2f + 0.3f), "Ch3_Log");
+            var roof = Slab("Roof", shell, new Vector3(0f, height + 0.1f, 0f), new Vector3(half * 2f + 0.9f, 0.2f, half * 2f + 0.9f), "Ch3_Thatch", collider: true);
+            Slab("Ridge", shell, new Vector3(0f, height + 0.55f, 0f), new Vector3(half * 2f + 0.3f, 0.7f, 1.6f), "Ch3_Thatch", new Vector3(0f, 0f, 0f));
             // Daylight through the doorway, and a soft warm fill so the room is never black (no shadows).
             var fill = new GameObject("RoomLight");
             fill.transform.SetParent(root, false);
@@ -667,8 +677,26 @@ namespace YBR.EditorTools
             fillLight.range = 7.5f;
             fillLight.shadows = LightShadows.None;
             // A small window in the right wall lets a square of light in.
-            var window = Slab("Window", root, new Vector3(half, 1.7f, -0.6f), new Vector3(thick + 0.04f, 0.7f, 0.8f), "Window");
+            var window = Slab("Window", shell, new Vector3(half, 1.7f, -0.6f), new Vector3(thick + 0.04f, 0.7f, 0.8f), "Window");
             window.GetComponent<Renderer>().sharedMaterial = Mat("Window", DefaultColor("Window"));
+            var cottageModel = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Art/Environment/Ch3/SM_WoodcutterCottage.fbx");
+            if (cottageModel != null)
+            {
+                foreach (var r in shell.GetComponentsInChildren<Renderer>())
+                    r.enabled = false;
+                var real = (GameObject)PrefabUtility.InstantiatePrefab(cottageModel, shell);
+                real.transform.SetLocalPositionAndRotation(Vector3.zero, cottageModel.transform.rotation);
+                var texture = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Environment/Ch3/T_WoodcutterCottage_BaseColor.png");
+                if (texture != null)
+                {
+                    var skin = Mat("Ch3_WoodcutterCottage", Color.white);
+                    skin.SetTexture("_BaseMap", texture);
+                    skin.SetFloat("_Smoothness", 0.2f);
+                    EditorUtility.SetDirty(skin);
+                    foreach (var r in real.GetComponentsInChildren<Renderer>())
+                        r.sharedMaterial = skin;
+                }
+            }
             // The bed in the far left corner.
             Slab("Bed", root, new Vector3(-1.85f, 0.32f, -1.5f), new Vector3(0.95f, 0.4f, 1.95f), "Ch3_Plank", collider: true);
             Slab("Mattress", root, new Vector3(-1.85f, 0.58f, -1.5f), new Vector3(0.88f, 0.14f, 1.85f), "Ch3_Blanket");
@@ -945,8 +973,10 @@ namespace YBR.EditorTools
                 {
                     var materials = renderer.sharedMaterials;
                     for (int m = 0; m < materials.Length; m++)
-                        if (materials[m] != null && materials[m].name == "M_TT_Tree_Leaves" && R() < 0.12f)
+                        if (materials[m] != null && materials[m].name == "M_TT_Tree_Leaves" && R() < 0.2f)
                             materials[m] = NatureArt.LeafColour("Leaves_Light");
+                        else if (materials[m] != null && materials[m].name == "M_TT_Birch_Leaves" && R() < 0.3f)
+                            materials[m] = NatureArt.LeafColour("Birch_Leaves_Yellow");
                     renderer.sharedMaterials = materials;
                 }
                 // The trunk on its own upright, unscaled child, whatever the model's root does.
@@ -967,10 +997,14 @@ namespace YBR.EditorTools
                 // Pines keep their branches low, at Dorothy's eye height: none of them by the road.
                 if (pick < 0.3f && OzLand.DistanceToPolyline(new Vector2(p.x, p.z), s_Ch3Road, out _) < 9f)
                     pick = 0.3f + 0.7f * R();
-                if (pick < 0.3f)
+                // Round two: more kinds of tree (the first round had too few): the stylized pack's common
+                // trees among the textured pack's oaks, birches and pines.
+                if (pick < 0.25f)
                     PlaceTree(Pick(NatureArt.Pines), p, scale * 1.15f);
-                else if (pick < 0.45f)
+                else if (pick < 0.42f)
                     PlaceTree(Pick(NatureArt.LeafyTrees.Where(n => n.StartsWith("Birch")).ToArray()), p, scale * 0.85f);
+                else if (pick < 0.6f)
+                    PlaceTree(Pick(NatureArt.Trees), p, scale * 1.05f);
                 else
                     PlaceTree(Pick(NatureArt.LeafyTrees.Where(n => n.StartsWith("Tree")).ToArray()), p, scale * 1.1f);
             }
