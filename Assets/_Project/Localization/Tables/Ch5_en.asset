@@ -1,0 +1,590 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Ch5_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: 1c417cabdb5ee4d4a8feaeb4280e5a50, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 812638208
+    m_Localized: "Chapter Five \xB7 The Poppy Field"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 921690112
+    m_Localized: A raft across the river, and scarlet poppies on the far bank, whose
+      scent puts anyone who breathes it to sleep.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 925884416
+    m_Localized: Lion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 925884417
+    m_Localized: Tin Woodman
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078720
+    m_Localized: Scarecrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078721
+    m_Localized: Stork
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078722
+    m_Localized: Queen of the Mice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078723
+    m_Localized: Our little party of travelers awakened the next morning refreshed
+      and full of hope, and Dorothy breakfasted like a princess off peaches and plums
+      from the trees beside the river. Behind them was the dark forest they had passed
+      safely through, and before them was a lovely, sunny country that seemed to
+      beckon them on to the Emerald City.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078724
+    m_Localized: To be sure, the broad river now cut them off from this beautiful
+      land. But the raft was nearly done, and after the Tin Woodman had cut a few
+      more logs and fastened them together with wooden pins, they were ready to start.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078725
+    m_Localized: The river is so wide, and it runs so fast.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078726
+    m_Localized: The Tin Woodman will build us a raft. He only needs a few more trees.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078727
+    m_Localized: 'You pick the trees and I will chop. Small ones are best: light
+      wood floats.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078728
+    m_Localized: Stand back. It will fall away from the river.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078729
+    m_Localized: One more and the raft will be wide enough.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078730
+    m_Localized: The Tin Woodman fastened the logs together with wooden pins. The
+      raft was done, and lay at the water's edge waiting for them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078731
+    m_Localized: There. Everybody aboard.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078732
+    m_Localized: Don't be frightened, Toto. I'll hold you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078733
+    m_Localized: The Tin Woodman and I will pole; Dorothy sits in the middle.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078734
+    m_Localized: I'll lie at the back. I'm... a little afraid of water.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078735
+    m_Localized: Dorothy, holding Toto in her arms, sat down in the middle of the
+      raft. When the Cowardly Lion stepped upon the raft it tipped badly, for he
+      was big and heavy; but the Scarecrow and the Tin Woodman stood upon the other
+      end to steady it, and they had long poles in their hands to push the raft through
+      the water.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078736
+    m_Localized: They got along quite well at first, but when they reached the middle
+      of the river the swift current swept the raft downstream, farther and farther
+      away from the road of yellow brick. And the water grew so deep that the long
+      poles would not touch the bottom.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078737
+    m_Localized: The Scarecrow pushed so hard on his pole that it stuck fast in the
+      mud at the bottom of the river. Then, before he could pull it out again, or
+      let go, the raft was swept away, and the poor Scarecrow was left clinging to
+      the pole in the middle of the river.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078738
+    m_Localized: Good-bye!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078739
+    m_Localized: Scarecrow!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078740
+    m_Localized: 'They were unable to go back for him. He thought: I am now worse
+      off than when I first met Dorothy. Then, I was stuck on a pole in a cornfield,
+      where I could make-believe scare the crows, at any rate. But surely there is
+      no use for a Scarecrow stuck on a pole in the middle of a river. I am afraid
+      I shall never have any brains, after all.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078741
+    m_Localized: Something must be done to save us, or we shall be carried into the
+      country of the Wicked Witch of the West, and she will enchant us and make us
+      her slaves.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078742
+    m_Localized: And then I should get no back to Kansas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078743
+    m_Localized: We must get to land. I think I can swim to the shore and pull the
+      raft after me, if you will only hold fast to the tip of my tail.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078744
+    m_Localized: I shall be afraid. But... I will swim.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078745
+    m_Localized: The Lion sprang into the water, and the Tin Woodman caught fast
+      hold of his tail. Then the Lion began to swim with all his might toward the
+      shore. It was hard work, although he was so big.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078746
+    m_Localized: Take hold of my tail! Hold tight!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078747
+    m_Localized: By and by they were drawn out of the current, and Dorothy took the
+      Tin Woodman's long pole and helped push the raft to the land. They were all
+      tired out when they reached the shore at last and stepped off upon the pretty
+      green grass, and they knew that the stream had carried them a long way past
+      the road of yellow brick.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078748
+    m_Localized: You swam the whole way. Lion, you were wonderful.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078749
+    m_Localized: The road lies upstream. We will walk back along the bank.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078750
+    m_Localized: Poor Scarecrow, still hanging in the middle of the river.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078751
+    m_Localized: We must find a way to help him. I could swim out; he is light enough
+      to carry.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078752
+    m_Localized: Great clusters of scarlet poppies grew along the bank, so bright
+      in colour they almost dazzled Dorothy's eyes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078753
+    m_Localized: Who are you and where are you going?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078754
+    m_Localized: I am Dorothy, and these are my friends, the Tin Woodman and the
+      Cowardly Lion; and we are going to the Emerald City.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078755
+    m_Localized: This isn't the road.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078756
+    m_Localized: I know it, but we have lost the Scarecrow, and are wondering how
+      we shall find him again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078757
+    m_Localized: Where is he?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078758
+    m_Localized: Over there in the river, clinging to the pole.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078759
+    m_Localized: If he wasn't so big and heavy I would get him for you. But he seems
+      to be stuffed with straw, and is quite light. I will try.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078760
+    m_Localized: So the Stork flew into the air and over the water till she came
+      to where the Scarecrow was perched upon his pole. Then the Stork with her great
+      claws grabbed the Scarecrow by the arm and carried him up into the air and
+      back to the bank, where Dorothy and the Lion and the Tin Woodman and Toto were.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078761
+    m_Localized: I was afraid I should have to stay in the river forever. But the
+      kind Stork saved me, and if I ever get any brains I shall find the Stork again
+      and do her some kindness in return.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078762
+    m_Localized: That's all right. I always like to help anyone in trouble. But I
+      must go now, for my babies are waiting in the nest for me. I hope you will
+      find the Emerald City and that Oz will help you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078763
+    m_Localized: I shan't touch a pole again, all the way back.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078764
+    m_Localized: They walked along listening to the singing of the brightly colored
+      birds and looking at the lovely flowers which now became so thick that the
+      ground was carpeted with them. Now it is well known that when there are many
+      of these flowers together their odor is so powerful that anyone who breathes
+      it falls asleep, and if the sleeper is not carried away from the scent of the
+      flowers, he sleeps on and on forever.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078765
+    m_Localized: They are so pretty... but my eyes are getting heavy.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078766
+    m_Localized: We must hurry and get out of them; there are too many. Keep walking,
+      Dorothy.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078767
+    m_Localized: Toto yawned, and lay down among the flowers, fast asleep.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078768
+    m_Localized: I... I can't stand up any more...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078769
+    m_Localized: Dorothy's eyes closed in spite of herself and she forgot where she
+      was and fell among the poppies, fast asleep.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078770
+    m_Localized: The Scarecrow and the Tin Woodman, who were not made of flesh, were
+      not troubled by the scent of the flowers. They carried the sleeping girl and
+      Toto to a pretty spot beside the river, far enough from the poppy field to
+      prevent her breathing any more of the poison, and laid her gently on the soft
+      grass to wait for the fresh breeze to waken her. But the Lion had fallen among
+      the poppies only a little way from the end of the field.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078771
+    m_Localized: Did I... fall asleep?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078772
+    m_Localized: Soundly. The Tin Woodman and I carried you out.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078773
+    m_Localized: The breeze is fresh here. You will soon be well.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078774
+    m_Localized: Where is the Lion?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078775
+    m_Localized: The Lion lay among the poppies, only a little way from the end of
+      the field. He was much too heavy for the Scarecrow and the Tin Woodman to lift.
+      They left him lying there, dreaming his dreams.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078776
+    m_Localized: The Tin Woodman heard a low growl, and saw a great yellow Wildcat
+      come bounding through the grass, its ears lying close to its head and its mouth
+      wide open, showing two rows of ugly teeth. It was chasing a little gray field
+      mouse.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078777
+    m_Localized: You have no right to chase such a poor little harmless creature.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078778
+    m_Localized: The Tin Woodman had no heart, yet he knew it was wrong for the Wildcat
+      to try to kill such a pretty, harmless creature. He raised his axe, and the
+      Wildcat turned and fled into the poppies.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078779
+    m_Localized: Oh, thank you! Thank you ever so much for saving my life.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078780
+    m_Localized: Don't speak of it, I beg of you. I have no heart, you know, so I
+      am careful to help all those who may need a friend, even if it happens to be
+      only a mouse.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078781
+    m_Localized: "Only a mouse! Why, I am a Queen\u2014the Queen of all the Field
+      Mice!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078782
+    m_Localized: Oh, indeed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078783
+    m_Localized: So you have done a great deed, as well as a brave one, in saving
+      my life.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078784
+    m_Localized: Then I am... honoured.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078785
+    m_Localized: Toto! Stay. This is a Queen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078786
+    m_Localized: Will you promise that the dog shall not bite us?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078787
+    m_Localized: My people are coming. They never leave their Queen alone.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078788
+    m_Localized: A moment later the field mice came running from all directions,
+      thousands of them, and stood in a ring about their Queen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078789
+    m_Localized: Is there anything we can do to repay you for saving the life of
+      our Queen?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078790
+    m_Localized: Oh, yes! You can save our friend, the Cowardly Lion, who is asleep
+      in the poppy bed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078791
+    m_Localized: A Lion! Why, he would eat us all up.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078792
+    m_Localized: Not at all. This Lion is a coward. He is our friend and comrade,
+      and would not hurt you. If you will only drag him out of the poppies, let the
+      Tin Woodman make a truck, and you shall pull it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078793
+    m_Localized: I will make it now. My axe is quick.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078794
+    m_Localized: The Tin Woodman chopped some branches and made a little truck with
+      four wooden wheels and a shaft. And every mouse of the thousands brought a
+      string, one end tied to the shaft and the other about its own neck.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078795
+    m_Localized: The truck was a thousand times bigger than any of the mice who were
+      to draw it; but when all the mice had been harnessed, they were able to pull
+      it quite easily. The Scarecrow and the Tin Woodman lifted the Lion onto the
+      truck, though he was heavy.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078796
+    m_Localized: The Lion was drawn out onto the green grass where he could breathe
+      the sweet, fresh air. The mice were unharnessed and scampered away through
+      the grass to their homes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078797
+    m_Localized: If ever you need us again, come out into the field and call, and
+      we shall hear you and come to your assistance. Good-bye!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078798
+    m_Localized: Thank you, Your Majesty.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078799
+    m_Localized: 'Keep this: a little whistle. Blow it, and we shall come.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 930078800
+    m_Localized: I'll keep it safe.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 934273024
+    m_Localized: They sat down beside the Lion to wait. After a long while he yawned
+      and awoke, and was glad to find himself still alive.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 934273025
+    m_Localized: I ran as fast as I could, but the flowers were too strong for me.
+      How did you ever get me out?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 934273026
+    m_Localized: The field mice did it. Thousands of them, pulling a little truck
+      the Tin Woodman made.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 934273027
+    m_Localized: Field mice? I have always thought myself the King of Beasts, and
+      it was such little creatures that saved me.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 934273028
+    m_Localized: Small doesn't matter. They are friends.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 934273029
+    m_Localized: What a strange world it is.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 934273030
+    m_Localized: It is. And you are alive.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 934273031
+    m_Localized: Alive. I am very glad of it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 934273032
+    m_Localized: Then let's go on. The road is just there.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 934273033
+    m_Localized: Next time there is a field of flowers, I shall walk round it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 934273034
+    m_Localized: The yellow brick road! Just ahead.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 934273035
+    m_Localized: We are on our way again. The Emerald City cannot be far.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 934273036
+    m_Localized: They followed the soft green grass along the river back to the road
+      of yellow brick, the sun warm on their backs. In Dorothy's pocket lay a little
+      whistle.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 934273037
+    m_Localized: 'She thought about the day: a man with no heart had saved a mouse''s
+      life; a coward had swum the great river. And she counted the things that had
+      saved them, every one of them small: a pole, a stork, thousands of mice.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 934273038
+    m_Localized: End of Chapter Five
+    m_Metadata:
+      m_Items: []
+  - m_Id: 934273039
+    m_Localized: Ask the Tin Woodman to fell trees for the raft (press F, {0}/{1})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 934273040
+    m_Localized: Board the raft (press F)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 934273041
+    m_Localized: Take hold of the Lion's tail (press F)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 934273042
+    m_Localized: Walk back along the river to find the Scarecrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 934273043
+    m_Localized: Cross the flowers back to the yellow brick road
+    m_Metadata:
+      m_Items: []
+  - m_Id: 934273044
+    m_Localized: Ask the Tin Woodman to drive off the wildcat (press F)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 934273045
+    m_Localized: Watch the field mice haul the Lion out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 934273046
+    m_Localized: Follow the yellow brick road north
+    m_Metadata:
+      m_Items: []
+  - m_Id: 934273047
+    m_Localized: F  Ask the Tin Woodman to chop this tree
+    m_Metadata:
+      m_Items: []
+  - m_Id: 934273048
+    m_Localized: F  Board the raft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 934273049
+    m_Localized: F  Take hold of his tail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 934273050
+    m_Localized: F  Ask the Tin Woodman to drive it off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 934273051
+    m_Localized: 'The small trees by the bank: go to one and press F to ask the Tin
+      Woodman to chop.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 934273052
+    m_Localized: The raft is at the water's edge. Go to it and press F.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 934273053
+    m_Localized: The Lion is in the water; his tail is right at the raft's edge.
+      Press F.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 934273054
+    m_Localized: Walk west along the bank; the road is upstream.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 934273055
+    m_Localized: Keep west through the flowers; the yellow brick road is at the end
+      of the bank.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 934273056
+    m_Localized: Go up to the Tin Woodman and the wildcat and press F.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 934273057
+    m_Localized: The yellow brick road runs north from the river.
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

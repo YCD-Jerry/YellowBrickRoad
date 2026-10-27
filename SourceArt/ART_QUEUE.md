@@ -1650,3 +1650,63 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 状态：已下单（2026-10-28 凌晨，CHANNEL）
 - 参考：原著第二十三、二十四章
 - 内容：南方的好女巫格琳达的红色宫殿和花园，傍晚的金光；多萝西穿着银鞋，抱着托托，鞋跟要碰三下的那一刻（只画姿态，不画特效光束）；远处一条通向地平线的路，暗示回到堪萨斯。温暖、圆满。
+
+## Q. 第五章 · 罂粟花田（2026-10-28 凌晨，Claude 第五章工作会话）
+
+> 第五章「罂粟花田」的灰盒已能从地图进入、从头玩到尾（`docs/chapters/ch5_poppy_field.md`，`Ch5Builder.cs`）。鹳、野猫、田鼠女王和田鼠、木筏、小推车现在都是方块替身，等下面四张图。画面以 `docs/REFERENCE_SAC.md` 为准，先读第 B 节。排在 ART-151~168 之后。
+
+### [ART-170] 第五章总览：大河、木筏与罂粟花田
+- 状态：待做
+- 为什么：第 K 节的规矩，每章要有一张总览参考图再调画面；第五章灰盒已搭好，靠它定调色、河岸细节和花的造型。版式照 ART-136 / ART-142（`SourceArt/reference/sac_little_prince/img_02_*.jpg`）。
+- 输出文件：`concept/ART-170_ch5_poppy_field_overview_v1.png`
+- 尺寸：2048x1536，横版；上半一张斜俯视三分之一角度的全景，下半 6 个贴近地面视角的局部小图，右侧一两句中英说明，底部 5 色色板。晴朗、通透、饱和，硬阴影，不要雾蒙蒙。
+- 全景内容：一条宽阔湍急的大河自西向东横贯画面；南岸是黑森林的边缘，黄砖路从森林里出来到岸边就断了；岸边一只用圆木和木钉拼成的木筏；北岸下游很远处是木筏靠岸的草地；从那里沿岸往西，草地渐渐被大片大片鲜红的罂粟盖满，越靠近黄砖路越密；黄砖路从北岸的一小块绿草地继续向北；远处一排果树。河中央一根撑杆上挂着稻草人；一只白鹳在上空。
+- 六个局部：铁皮人在岸边砍小树、旁边是拼了一半的木筏；五人在木筏上（多萝西抱着托托坐中间，稻草人和铁皮人撑杆，狮子趴在尾部）；稻草人抱着插在河里的杆子，筏子漂远；狮子在水里游、铁皮人抓着他的尾巴拖着筏；多萝西和托托倒在鲜红的罂粟花丛里，稻草人和铁皮人抬起她；几千只田鼠拉着小木车把狮子拖出花田，田鼠女王戴着小王冠站在前面。
+- 画风：选定画风
+- 提示词：
+
+```text
+Scene overview sheet in the layout of a game art bible: one large panoramic three-quarter aerial view on top, six close-up detail panels below, short bilingual captions (Chinese and English) and a five-swatch colour palette at the bottom. The land of Oz under a clear blue sky, hard bright sunlight, saturated greens, no haze. A broad, swift river runs from west to east across the picture; on the south bank the edge of a dark forest, where a yellow brick road comes out of the trees and stops at the water; a raft of logs pinned together lies at the water's edge. On the north bank, far downstream, a green landing; from there westward along the bank the grass gives way to vast beds of scarlet poppies, thicker and thicker toward the road; the yellow brick road goes on north from a small green meadow by the river; fruit trees in the distance. In the middle of the river a scarecrow clings to a pole; a white stork flies overhead. Detail panels: a man of tin chopping a small tree beside the half-built raft; the whole party on the raft (a small girl holding a little black dog in the middle, the scarecrow and the tin man with long poles, a great lion lying at the stern); the scarecrow hanging on his pole as the raft drifts away; the lion swimming with the tin man holding his tail, towing the raft; the girl and the dog asleep among dazzling red poppies while the scarecrow and the tin man lift her; thousands of grey field mice harnessed to a little wooden truck hauling the sleeping lion out of the flowers, their crowned queen in front. No watermark, no signature. {STYLE}
+```
+
+### [ART-171] 田鼠女王和田鼠（给 Tripo，第五章配角）
+- 状态：待做
+- 为什么：第五章第九章的主角们：一只戴小王冠的灰田鼠女王和几千只田鼠（游戏里四十只，同一个模型实例化），现在是 12 cm 的灰方块。
+- 输出文件：`concept/ART-171_field_mouse_queen_turnaround_v1.png`，拆成 `_front` `_left` `_back` `_right`；另一张 `concept/ART-171b_field_mouse_turnaround_v1.png`（普通田鼠，不戴王冠，同样拆四张）
+- 尺寸：2048x1024，四足站姿四视图，浅灰纯色底，没有投影，没有文字
+- 原著依据（第九章）："a little gray field mouse"、"I am a Queen—the Queen of all the Field Mice"。女王：灰毛、圆耳、长尾、黑亮的小眼睛，头上一顶很小的金色王冠（比普通田鼠稍大一点、毛色稍浅）；普通田鼠：同样的造型，没有王冠。绘本里的可爱，不是写实老鼠。游戏里身长约 12 cm（女王 16 cm）。
+- 自查：四视图尾巴长度、耳朵、王冠位置一致；背面最重要。
+- 画风：选定画风
+- 提示词：
+
+```text
+Character turnaround sheet for a 3D game model, four full-body views in a row: front, left side, back, right side. A natural four-legged standing pose, identical size, proportions and colours in every view. Orthographic, even soft studio light, no cast shadows, plain light gray background, no text, no labels. The Queen of the Field Mice from the 1900 Wizard of Oz book: a small soft grey field mouse with round ears, bright black eyes, a long thin tail, and a tiny golden crown on her head; gentle and dignified, storybook-cute, not a realistic rodent. Clean readable shapes suitable for low-poly 3D modelling. {STYLE}
+```
+
+### [ART-172] 野猫（给 Tripo，第五章配角）
+- 状态：待做
+- 为什么：第九章追田鼠女王的野猫，只出现十几秒，被铁皮人举斧吓跑；现在是黄灰方块身加方块头。
+- 输出文件：`concept/ART-172_wildcat_turnaround_v1.png`，拆成 `_front` `_left` `_back` `_right`
+- 尺寸：2048x1024，四足站姿四视图，浅灰纯色底，没有投影，没有文字
+- 原著依据（第九章）："a great yellow Wildcat… its ears lying close to its head and its mouth wide open, showing two rows of ugly teeth"。黄褐色的大野猫，短耳贴头、尖牙、长尾；比家猫大一圈（身长约 1.2 m）。凶，但是绘本里的凶：没有血。
+- 自查：四视图一致；背面最重要；耳朵贴着头的样子四个角度都要看得出。
+- 画风：选定画风
+- 提示词：
+
+```text
+Creature turnaround sheet for a 3D game model, four full-body views in a row: front, left side, back, right side. A natural four-legged standing pose, identical size, proportions and colours in every view. Orthographic, even soft studio light, no cast shadows, plain light gray background, no text, no labels. The great yellow Wildcat from the 1900 Wizard of Oz book: a big tawny yellow wild cat with ears laid flat against its head, mouth open showing two rows of teeth, a long tail, lean and quick; fierce in a storybook way, no blood. Clean readable shapes suitable for low-poly 3D modelling. {STYLE}
+```
+
+### [ART-173] 鹳（给 Tripo，第五章配角）
+- 状态：待做
+- 为什么：第八章把稻草人从河中央的杆子上提回岸上的鹳；要飞、要落地、要用爪子抓稻草人的胳膊；现在是白方块身加橙色喙和腿。
+- 输出文件：`concept/ART-173_stork_turnaround_v1.png`，拆成 `_front` `_left` `_back` `_right`；再加一张 `concept/ART-173b_stork_flying_v1.png`（展翅飞行的侧视和俯视）
+- 尺寸：2048x1024，站姿四视图（翅膀收拢），浅灰纯色底，没有投影，没有文字
+- 原著依据（第八章）："a Stork… with her great claws grabbed the Scarecrow by the arm"。白羽、黑翼尖、长橙喙、长橙腿，站着约 1.2 m 高，翼展约 2 m。友善，会说话（她有"孩子们在窝里等"），眼睛要能做表情。
+- 自查：站姿四视图翅膀、喙、腿一致；飞行图翼展和站姿比例一致。
+- 画风：选定画风
+- 提示词：
+
+```text
+Character turnaround sheet for a 3D game model, four full-body views in a row: front, left side, back, right side. A standing pose with wings folded, identical size, proportions and colours in every view. Orthographic, even soft studio light, no cast shadows, plain light gray background, no text, no labels. The kind Stork from the 1900 Wizard of Oz book: a tall white stork with black wing tips, a long orange beak and long orange legs, large claws, friendly expressive eyes; she can talk. Clean readable shapes suitable for low-poly 3D modelling and rigging. {STYLE}
+```
