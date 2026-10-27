@@ -31,7 +31,6 @@ namespace YBR.EditorTools
         // The three roads fork at the meadow's south edge and wind away over the hills: yellow brick
         // south, red brick west, green brick east. Each is a curve through these points (x, z).
         static readonly Vector3 k_RoadStart = new(0f, 0f, -11f);
-        static readonly Vector2[] k_FootpathBends = { new(0f, -3.8f), new(0.6f, -7.2f), new(0f, -11f) };
         static readonly Vector2[] k_YellowBends =
         {
             new(0f, -11f), new(0f, -15f), new(-1.2f, -20f), new(-2f, -25f), new(1.5f, -30f), new(4.5f, -35f),
@@ -48,7 +47,7 @@ namespace YBR.EditorTools
             new(24f, -32f), new(30f, -35f), new(35f, -41f), new(41f, -46f),
         };
         // Sampled every half metre, for laying the roads and keeping plants off them.
-        static Vector2[] s_Footpath, s_Yellow, s_Red, s_Green;
+        static Vector2[] s_Yellow, s_Red, s_Green;
         static Vector2[] Curve(Vector2[] bends) => OzLand.CatmullRom(bends, 0.5f).ToArray();
 
         /// <summary>Radius of the brick plaza at the fork; paths and roads start or end just inside its rim.</summary>
@@ -69,7 +68,6 @@ namespace YBR.EditorTools
             OzMaterials();
             // Everything that meets at the fork stops under the plaza's rim.
             var fork = new Vector2(k_RoadStart.x, k_RoadStart.z);
-            s_Footpath = OutsidePlaza(Curve(k_FootpathBends), fork);
             s_Yellow = OutsidePlaza(Curve(k_YellowBends), fork);
             s_Red = OutsidePlaza(Curve(k_RedBends), fork);
             s_Green = OutsidePlaza(Curve(k_GreenBends), fork);
@@ -399,7 +397,6 @@ namespace YBR.EditorTools
                 EditorUtility.SetDirty(ground);
             }
             Mat("YellowBrick", new Color(0.93f, 0.78f, 0.3f));
-            Mat("Dirt", new Color(0.55f, 0.43f, 0.3f));
             Mat("GrassPath", new Color(0.56f, 0.7f, 0.38f));
             Mat("MunchkinWall", new Color(0.42f, 0.58f, 0.9f));
             Mat("MunchkinDome", new Color(0.26f, 0.4f, 0.78f));
@@ -780,7 +777,7 @@ namespace YBR.EditorTools
         /// <summary>
         /// The meadow's dense grass and wildflowers (GrassField + the OzGrass shader, after the Little Prince
         /// game's grass): the atlas is drawn by SourceArt/tools/grass_atlas.py. Kept off the roads, the
-        /// footpath, the plaza, the brook and the houses; thickest round the house, with a flower bank where
+        /// plaza, the brook and the houses; thickest round the house, with a flower bank where
         /// Dorothy looks at the flowers.
         /// </summary>
         static void BuildMeadowGrass(Transform parent, Vector3 flowerSpot)
@@ -817,7 +814,7 @@ namespace YBR.EditorTools
             field.transform.SetParent(parent);
             GrassField.Lane Lane(Vector2[] points, float halfWidth) => new() { Points = points, HalfWidth = halfWidth };
             field.Configure(material,
-                new[] { Lane(s_Footpath, 0.7f), Lane(s_Yellow, 1.3f), Lane(s_Red, 1.3f), Lane(s_Green, 1.3f), Lane(OzLand.Brook, 1.0f) },
+                new[] { Lane(s_Yellow, 1.3f), Lane(s_Red, 1.3f), Lane(s_Green, 1.3f), Lane(OzLand.Brook, 1.0f) },
                 new[] { new Vector3(k_RoadStart.x, k_RoadStart.z, k_PlazaRadius - 0.1f), new Vector3(-24f, 22f, 2.6f), new Vector3(4.3f, -3.6f, 1.0f) },
                 new[] { new Rect(-4.6f, -4.2f, 9.2f, 8.4f) },
                 new[] { new Vector3(flowerSpot.x, flowerSpot.z, 4.5f), new Vector3(12f, 6f, 4f), new Vector3(-14f, -20f, 5f) });
@@ -913,20 +910,8 @@ namespace YBR.EditorTools
         {
             var paths = new GameObject("Paths").transform;
             paths.SetParent(parent);
-            // From the doorstep down to where the roads fork, then three ways, all winding over the hills.
-            // A trodden earth path, with the roads' grain (one tile every 40 cm across its 1.2 m).
-            RoadGrain(out var grain, out var grainNormal);
-            var dirt = Mat("Dirt", new Color(0.62f, 0.5f, 0.36f));
-            dirt.SetColor("_BaseColor", new Color(0.62f, 0.5f, 0.36f));
-            dirt.SetTexture("_BaseMap", grain);
-            dirt.SetTexture("_BumpMap", grainNormal);
-            dirt.SetFloat("_BumpScale", 1.4f);
-            dirt.EnableKeyword("_NORMALMAP");
-            dirt.SetTextureScale("_BaseMap", Vector2.one * 3f);
-            dirt.SetTextureScale("_BumpMap", Vector2.one * 3f);
-            dirt.SetFloat("_Smoothness", 0.08f);
-            EditorUtility.SetDirty(dirt);
-            Ribbon("Footpath", paths, s_Footpath, 1.2f, "Dirt", (_, p) => OzLand.GroundHeight(p.x, p.y) + 0.025f);
+            // Three roads leave the plaza and wind over the hills; the house stands in open grass, with no
+            // path of its own down to the plaza (user's call, 2026-10-27).
             // Brick tops this high above the ground; the mortar between them lies 3 cm lower and must stay
             // above it. Three separate mouths, at 120 degrees, meet the spiral plaza's rim.
             BrickRoad("Green", paths, s_Green, 0.055f);
@@ -1069,7 +1054,6 @@ namespace YBR.EditorTools
             float Off(Vector3 p, Vector2[] line) => OzLand.DistanceToPolyline(new Vector2(p.x, p.z), line, out _);
             bool Bare(Vector3 p) =>
                 (Mathf.Abs(p.x) < 6f && Mathf.Abs(p.z) < 5.5f)
-                || Off(p, s_Footpath) < 1.4f
                 || Off(p, s_Yellow) < 2.2f
                 || Off(p, s_Red) < 2.2f
                 || Off(p, s_Green) < 2.2f
@@ -1191,8 +1175,15 @@ namespace YBR.EditorTools
                 if (!Bare(p))
                     PlaceTree(Pick(NatureArt.Pines), p, Range(0.9f, 1.2f));
             }
-            foreach (var p in new[] { new Vector3(-12f, 0f, 8f), new Vector3(-10f, 0f, -16f), new Vector3(16f, 0f, 12f), new Vector3(-17f, 0f, -12f), new Vector3(-13f, 0f, -18f) })
-                Tree(p, 0.8f);
+            // Two of these once stood on the red road; they now stand either side of it, and any that a
+            // future road change puts back on a road is skipped rather than planted in the bricks.
+            foreach (var p in new[] { new Vector3(-12f, 0f, 8f), new Vector3(-15f, 0f, -17f), new Vector3(16f, 0f, 12f), new Vector3(-17f, 0f, -12f), new Vector3(-8f, 0f, -21f) })
+            {
+                if (Bare(p))
+                    Debug.LogWarning($"[YBR] Ch1 tree at {p} would stand on a road or the yard; skipped.");
+                else
+                    Tree(p, 0.8f);
+            }
             birdSpot = new Vector3(8f, 0f, -9f);
             Tree(birdSpot, 0.85f);
             // "Birds with rare and brilliant plumage": three little stand-in birds bobbing in the branches.
