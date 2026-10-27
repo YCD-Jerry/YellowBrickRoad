@@ -51,6 +51,8 @@ Sac 的原文：https://x.com/Saccc_c/status/2110694725640474759 。
 
 ## 5. 规矩
 
+2026-10-27 更新：NPC 动画、三色螺旋广场和 50% 灰度的生成入口及检查记录见 `docs/reviews/20261027-movement-plaza.md`。多萝西默认跑步，NPC 使用独立 StoryFigure.controller；重建第一章会自动接好。堪萨斯不要重新打开 ColorGrade.k_ShowTrueColors，否则会绕过 -50 的灰度。
+
 - 只有 Claude 用 git；提交说明以 Co-Authored-By 行结尾；**每次提交后都推送**。
 - 场景由代码生成，不手改 `.unity` 文件。
 - 玩家看到的文字只放在 `Assets/_Project/Localization/Source/*.tsv`。

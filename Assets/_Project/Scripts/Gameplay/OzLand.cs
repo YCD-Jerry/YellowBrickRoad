@@ -94,7 +94,9 @@ namespace YBR.Gameplay
             // Flat yards: round the farmhouse (and the paths' fork), and round the Munchkin's house.
             float house = Mathf.Sqrt(x * x + z * z);
             float munchkin = Vector2.Distance(new Vector2(x, z), new Vector2(-24f, 22f));
+            float plaza = Vector2.Distance(new Vector2(x, z), new Vector2(0f, -11f));
             return h * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(12f, 24f, house))
+                * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(3f, 6f, plaza))
                 * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(4.5f, 11f, munchkin));
         }
 

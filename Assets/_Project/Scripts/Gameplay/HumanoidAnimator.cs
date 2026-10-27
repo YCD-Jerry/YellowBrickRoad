@@ -28,8 +28,12 @@ namespace YBR.Gameplay
             m_LastPosition = transform.position;
         }
 
+        void OnEnable() => m_LastPosition = transform.position;
+
         void Update()
         {
+            if (m_Animator == null || m_Animator.runtimeAnimatorController == null)
+                return;
             Vector3 velocity;
             if (m_Controller != null && m_Controller.enabled)
                 velocity = m_Controller.velocity;

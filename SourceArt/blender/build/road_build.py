@@ -151,7 +151,7 @@ def build_road(kind, origin=(0.0, 0.0, 0.0), seed=1):
 PLAZA_RADIUS = 2.6
 
 
-def build_plaza(kind="Yellow", seed=7):
+def build_ring_plaza(kind="Yellow", seed=7):
     """The round brick plaza where the three roads part: bricks laid in rings round a centre stone,
     edged with a ring of kerb bricks, on a mortar disc. Flat (it sits in the farm's flat yard), so
     Unity places it as it is. Same materials as the road of `kind`."""
@@ -209,6 +209,80 @@ def build_plaza(kind="Yellow", seed=7):
     bpy.context.scene.collection.objects.link(obj)
     for poly in mesh.polygons:
         poly.use_smooth = False
+    return obj
+
+
+def build_plaza(kind="Yellow", seed=7):
+    """Three spiral brick fields tile ONE disc, with distinct radial road mouths.
+
+    All sectors share the same polar partition: their surfaces never overlap. The
+    twist eases to zero at the rim so yellow/south, red/northwest and green/northeast
+    meet the outgoing roads. Radius and mouths match Ch1Builder.cs. Inferred layout
+    from the user's request, not a reproduction of the film's spiral road start.
+    """
+    rng = random.Random(seed)
+    kinds = ("Yellow", "Green", "Red")
+    mats = []
+    for name in kinds:
+        shades, mortar, kerb = PALETTES[name]
+        mats.extend(material(f"M_Road{name}_Brick{i}", c) for i, c in enumerate(shades))
+        mats.append(material(f"M_Road{name}_Mortar", mortar, 0.95))
+        mats.append(material(f"M_Road{name}_Kerb", kerb))
+    bm = bmesh.new()
+    tau = math.tau
+    # Bed is continuous; no stacked road sheets inside the plaza.
+    centre = bm.verts.new((0, 0, -JOINT_DEPTH))
+    rim = [bm.verts.new((PLAZA_RADIUS * math.cos(tau*i/96),
+                         PLAZA_RADIUS * math.sin(tau*i/96), -JOINT_DEPTH)) for i in range(96)]
+    for i in range(96):
+        bm.faces.new((centre, rim[i], rim[(i+1) % 96])).material_index = 3
+
+    def angle(base, radius):
+        return base + math.radians(155) * (1 - radius / PLAZA_RADIUS) ** 2
+
+    def wedge(r0, r1, a0, a1, slot, top=0.0):
+        # Curved boundaries sampled at both radii; cut bricks fit with open mortar joints.
+        xy = [(r*math.cos(angle(a, r)), r*math.sin(angle(a, r)))
+              for r, a in ((r0,a0), (r1,a0), (r1,a1), (r0,a1))]
+        low = [bm.verts.new((x,y,top-BRICK_HEIGHT)) for x,y in xy]
+        high = [bm.verts.new((x,y,top)) for x,y in xy]
+        faces = [bm.faces.new(high)]
+        for j in range(4):
+            faces.append(bm.faces.new((low[j], low[(j+1)%4], high[(j+1)%4], high[j])))
+        for f in faces:
+            f.material_index = slot
+        bevel = bmesh.ops.bevel(bm, geom=list(faces[0].edges), offset=0.004,
+                               segments=1, affect="EDGES", profile=0.5)
+        for f in bevel["faces"]:
+            f.material_index = slot
+
+    inner, outer = 0.20, PLAZA_RADIUS
+    rows = math.ceil((outer-inner) / 0.17)
+    pitch = (outer-inner) / rows
+    for row in range(rows):
+        r0, r1 = inner + row*pitch + JOINT/2, inner+(row+1)*pitch-JOINT/2
+        mid = (r0+r1)/2
+        count = max(2, round((tau/3)*mid / (BRICK_LONG+JOINT)))
+        da = (tau/3)/count
+        for arm in range(3):
+            # Equal sectors centred on -90, 30, 150 degrees at the rim.
+            start = math.radians(-150 + arm*120)
+            for i in range(count):
+                gap = min(JOINT / (2*mid), da*0.12)
+                a0, a1 = start+i*da+gap, start+(i+1)*da-gap
+                slot = arm*5 + rng.choices((0,1,2), weights=(5,3,2))[0]
+                wedge(r0,r1,a0,a1,slot, rng.uniform(-0.002,0.002))
+    # Small common meeting stone instead of three overlapping spiral origins.
+    add_block(bm,(0,0,-BRICK_HEIGHT/2),(0.26,0.26,BRICK_HEIGHT),2,twist=math.pi/4)
+    bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+    box_uv(bm)
+    mesh = bpy.data.meshes.new("SM_PlazaYellow")  # preserve the established asset GUID
+    bm.to_mesh(mesh)
+    bm.free()
+    for mat in mats:
+        mesh.materials.append(mat)
+    obj = bpy.data.objects.new("SM_PlazaYellow", mesh)
+    bpy.context.scene.collection.objects.link(obj)
     return obj
 
 

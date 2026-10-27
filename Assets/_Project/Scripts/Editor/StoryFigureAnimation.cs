@@ -1,0 +1,54 @@
+using System.Linq;
+using UnityEditor;
+using UnityEditor.Animations;
+using UnityEngine;
+using YBR.Gameplay;
+
+namespace YBR.EditorTools
+{
+    public static partial class Ch0GrayboxBuilder
+    {
+        const string k_StoryFigureController = "Assets/_Project/Art/Characters/StoryFigure.controller";
+        static RuntimeAnimatorController s_StoryFigureController;
+
+        // The director moves the roots by coroutine. HumanoidAnimator reads their actual
+        // displacement, so approaching, leaving and stopping all drive the same in-place clips.
+        static void ConfigureStoryFigureAnimation(GameObject root, GameObject visual)
+        {
+            var animator = visual.GetComponentInChildren<Animator>();
+            if (animator == null || animator.avatar == null || !animator.avatar.isHuman || !animator.avatar.isValid)
+                throw new System.InvalidOperationException("Missing valid Humanoid avatar on " + root.name);
+            if (s_StoryFigureController == null)
+            {
+                AnimationClip Clip(string path, string name) => AssetDatabase.LoadAllAssetsAtPath(path)
+                    .OfType<AnimationClip>().First(c => c.name == name);
+                var idle = Clip(CharacterArt.DorothyModelPath, "Idle");
+                var walk = Clip(CharacterArt.DorothyFolder + "/Animations/A_Dorothy_Walk.fbx", "Walk");
+                var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(k_StoryFigureController)
+                    ?? AnimatorController.CreateAnimatorControllerAtPath(k_StoryFigureController);
+                var machine = controller.layers[0].stateMachine;
+                foreach (var child in machine.states) machine.RemoveState(child.state);
+                foreach (var tree in AssetDatabase.LoadAllAssetsAtPath(k_StoryFigureController).OfType<BlendTree>())
+                    Object.DestroyImmediate(tree, true);
+                foreach (var parameter in controller.parameters) controller.RemoveParameter(parameter);
+                controller.AddParameter(CharacterArt.SpeedParam, AnimatorControllerParameterType.Float);
+                var state = controller.CreateBlendTreeInController("Locomotion", out var blend);
+                blend.blendType = BlendTreeType.Simple1D;
+                blend.blendParameter = CharacterArt.SpeedParam;
+                blend.useAutomaticThresholds = false;
+                blend.children = new[] {
+                    new ChildMotion { motion = idle, threshold = 0f, timeScale = 1f },
+                    new ChildMotion { motion = walk, threshold = 1.1f, timeScale = 0.75f }
+                };
+                machine.defaultState = state;
+                EditorUtility.SetDirty(controller);
+                s_StoryFigureController = controller;
+            }
+            animator.runtimeAnimatorController = s_StoryFigureController;
+            animator.applyRootMotion = false;
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            var driver = root.GetComponent<HumanoidAnimator>() ?? root.AddComponent<HumanoidAnimator>();
+            driver.Configure(animator);
+        }
+    }
+}

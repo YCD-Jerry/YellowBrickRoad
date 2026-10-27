@@ -12,10 +12,9 @@ namespace YBR.Gameplay
     [RequireComponent(typeof(Volume))]
     public class ColorGrade : MonoBehaviour
     {
-        /// <summary>Art review switch for the prologue: true shows Kansas in its real colors the whole time
-        /// (the user's choice for now). Builders copy it into <see cref="m_TrueColors"/> per scene, so
-        /// Chapter 1 still turns from gray to colour when the door opens.</summary>
-        public const bool k_ShowTrueColors = true;
+        /// <summary>Optional art-review bypass. Disabled so Kansas retains the user's 50% colour grade
+        /// in both the prologue and the opening of Chapter 1.</summary>
+        public const bool k_ShowTrueColors = false;
 
         /// <summary>How gray Kansas is: half the color (the user's choice, 2026-10-27), never fully gray.</summary>
         public const float k_KansasSaturation = -50f;

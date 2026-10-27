@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Unity.AI.Navigation;
 using UnityEditor;
@@ -33,17 +34,17 @@ namespace YBR.EditorTools
         static readonly Vector2[] k_FootpathBends = { new(0f, -3.8f), new(0.6f, -7.2f), new(0f, -11f) };
         static readonly Vector2[] k_YellowBends =
         {
-            new(0f, -11f), new(1.8f, -15f), new(-1.2f, -20f), new(-2f, -25f), new(1.5f, -30f), new(4.5f, -35f),
+            new(0f, -11f), new(0f, -15f), new(-1.2f, -20f), new(-2f, -25f), new(1.5f, -30f), new(4.5f, -35f),
             new(2f, -40f), new(3f, -44f), new(6f, -49f), new(3f, -54f), new(4f, -59f),
         };
         static readonly Vector2[] k_RedBends =
         {
-            new(0f, -11f), new(-3f, -13.5f), new(-8f, -15f), new(-12f, -20f), new(-15f, -26f), new(-20f, -28f),
+            new(0f, -11f), new(-3.4641f, -9f), new(-6.5f, -9.5f), new(-10f, -15f), new(-15f, -26f), new(-20f, -28f),
             new(-24f, -34f), new(-29f, -38f), new(-35f, -43f), new(-40f, -49f),
         };
         static readonly Vector2[] k_GreenBends =
         {
-            new(0f, -11f), new(3f, -13.5f), new(7f, -14f), new(10f, -19f), new(15f, -22f), new(19f, -28f),
+            new(0f, -11f), new(3.4641f, -9f), new(6.5f, -9.5f), new(10f, -15f), new(15f, -22f), new(19f, -28f),
             new(24f, -32f), new(30f, -35f), new(35f, -41f), new(41f, -46f),
         };
         // Sampled every half metre, for laying the roads and keeping plants off them.
@@ -63,6 +64,7 @@ namespace YBR.EditorTools
         public static void BuildChapter1()
         {
             s_Materials.Clear();
+            s_StoryFigureController = null;
             ProjectSetup.EnsureFolder(k_MaterialDir);
             OzMaterials();
             // Everything that meets at the fork stops under the plaza's rim.
@@ -159,16 +161,40 @@ namespace YBR.EditorTools
             // ---- The Witch of the North and three Munchkins (stand-ins), waiting in the trees ----
             var treeLine = Marker("TreeLine", meadow, new Vector3(-15f, 0.62f, -15f));
             var witch = StoryFigure("WitchOfTheNorth", meadow, treeLine.position, 45f, new Color(0.96f, 0.96f, 0.98f), 0.62f, new Color(0.97f, 0.97f, 1f), "Witch/SK_WitchNorth", 1f, out var witchHat);
-            Mat("Slate", new Color(0.12f, 0.13f, 0.14f));
-            // The slate she holds up: sized in world metres, undoing the figure's own scale.
-            var slate = Box("Slate", witch, witch.position + witch.forward * 0.4f + Vector3.up * 0.15f, Vector3.one, "Slate", collider: false);
-            slate.transform.rotation = witch.rotation;
-            var figureScale = witch.lossyScale;
-            slate.transform.localScale = new Vector3(0.5f / figureScale.x, 0.36f / figureScale.y, 0.04f / figureScale.z);
+            // The slate her cap turns into: a framed school slate attached at her right palm.
+            // Its words are presented on the narration page until ART-128 lettering arrives.
+            Mat("Slate", new Color(0.2f, 0.22f, 0.23f));
+            Mat("SlateFrame", new Color(0.58f, 0.42f, 0.26f));
+            var slate = new GameObject("Slate");
+            slate.transform.SetParent(witch);
+            slate.transform.SetPositionAndRotation(witch.position + witch.forward * 0.3f - Vector3.up * 0.02f, witch.rotation * Quaternion.Euler(-20f, 0f, 0f));
+            var slateHand = witch.GetComponentsInChildren<Transform>().FirstOrDefault(t => t.name == "mixamorig:RightHand");
+            if (slateHand != null)
+            {
+                // Board's lower right edge meets the palm; preserve its metre scale under Mixamo's x0.01 bones.
+                slate.transform.position = slateHand.position - witch.right * 0.20f + slate.transform.up * 0.12f;
+                slate.transform.SetParent(slateHand, true);
+            }
+            var slateFace = Box("Face", slate.transform, slate.transform.position, new Vector3(0.4f, 0.28f, 0.015f), "Slate", collider: false);
+            slateFace.transform.localRotation = Quaternion.identity;
+            foreach (var (offset, size) in new[] {
+                (new Vector3(0f, 0.155f, 0f), new Vector3(0.46f, 0.03f, 0.025f)), (new Vector3(0f, -0.155f, 0f), new Vector3(0.46f, 0.03f, 0.025f)),
+                (new Vector3(-0.215f, 0f, 0f), new Vector3(0.03f, 0.28f, 0.025f)), (new Vector3(0.215f, 0f, 0f), new Vector3(0.03f, 0.28f, 0.025f)) })
+            {
+                var rail = Box("Frame", slate.transform, slate.transform.position, size, "SlateFrame", collider: false);
+                rail.transform.SetLocalPositionAndRotation(offset, Quaternion.identity);
+            }
             var munchkinBlues = new[] { new Color(0.28f, 0.42f, 0.82f), new Color(0.36f, 0.52f, 0.9f), new Color(0.22f, 0.34f, 0.7f) };
             var munchkins = new Transform[3];
+            // Spread beside and behind her (her own frame: x across, z ahead), none hidden behind her.
+            var munchkinStands = new[] { new Vector3(-1.3f, 0f, -0.8f), new Vector3(1.0f, 0f, -0.7f), new Vector3(1.9f, 0f, -1.3f) };
+            // Each has his own face (ART-127, from ART-120c) once Tripo has made him; until then the ART-124 Munchkin.
+            var munchkinModels = new[] { "Munchkin/SK_MunchkinElder", "Munchkin/SK_MunchkinMoustache", "Munchkin/SK_Munchkin" };
             for (int i = 0; i < 3; i++)
-                munchkins[i] = StoryFigure("Munchkin" + (i + 1), meadow, treeLine.position + new Vector3(-1f + i, 0f, -1.2f), 45f, munchkinBlues[i], 0.62f, munchkinBlues[i] * 0.85f, "Munchkin/SK_Munchkin", 0.96f + 0.04f * i, out _);
+            {
+                string model = File.Exists($"{k_CharacterArt}/{munchkinModels[i]}.fbx") ? munchkinModels[i] : "Munchkin/SK_Munchkin";
+                munchkins[i] = StoryFigure("Munchkin" + (i + 1), meadow, witch.TransformPoint(munchkinStands[i]), 45f, munchkinBlues[i], 0.62f, munchkinBlues[i] * 0.85f, model, 0.96f + 0.04f * i, out _);
+            }
 
             // ---- Dorothy beside her bed, Toto at her feet ----
             var player = BuildDorothy(new Vector3(2.1f, k_FloorTop, -1.95f), 270f, out var hand, out var glow, out var cameraTarget);
@@ -191,7 +217,7 @@ namespace YBR.EditorTools
             var volumeGo = new GameObject("GlobalVolume");
             var volume = volumeGo.AddComponent<Volume>();
             volume.isGlobal = true;
-            volume.sharedProfile = CreateVolumeProfile(k_Ch1VolumePath, -100f);    // gray until the door opens
+            volume.sharedProfile = CreateVolumeProfile(k_Ch1VolumePath, ColorGrade.k_KansasSaturation);    // gray until the door opens
             OzPost(volume.sharedProfile);
             var grade = volumeGo.AddComponent<ColorGrade>();
 
@@ -441,6 +467,7 @@ namespace YBR.EditorTools
                 visual.name = "Visual";
                 visual.transform.SetLocalPositionAndRotation(new Vector3(0f, -halfHeight, 0f), Quaternion.identity);
                 visual.transform.localScale = Vector3.one * modelScale;
+                ConfigureStoryFigureAnimation(figure, visual);
                 var skin = FigureMaterial(model);
                 foreach (var renderer in visual.GetComponentsInChildren<Renderer>())
                     renderer.sharedMaterial = skin;
@@ -525,6 +552,21 @@ namespace YBR.EditorTools
             material.SetColor("_BaseColor", Color.white);
             material.SetTexture("_BaseMap", texture);
             material.SetFloat("_Smoothness", 0.2f);
+            // The Witch's bells and the stars on her gown (figure_textures.py): R metallic, A smoothness.
+            var metallic = AssetDatabase.LoadAssetAtPath<Texture2D>($"{k_CharacterArt}/{folder}/T_{name}_Metallic.png");
+            material.SetTexture("_MetallicGlossMap", metallic);
+            if (metallic != null)
+            {
+                if (AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(metallic)) is TextureImporter importer && importer.sRGBTexture)
+                {
+                    importer.sRGBTexture = false;
+                    importer.SaveAndReimport();
+                }
+                material.EnableKeyword("_METALLICSPECGLOSSMAP");
+                material.SetFloat("_Smoothness", 1f);
+            }
+            else
+                material.DisableKeyword("_METALLICSPECGLOSSMAP");
             EditorUtility.SetDirty(material);
             return material;
         }
@@ -652,17 +694,21 @@ namespace YBR.EditorTools
         /// <summary>Our own URP materials in a Blender road module's colours, matched to its slots by name (Brick0-2, Mortar, Kerb).</summary>
         static Material[] RoadMaterials(string kind, Material[] source)
         {
-            var palette = k_RoadPalettes[kind];
             RoadGrain(out var grain, out var grainNormal);
             var slots = new[] { "Brick0", "Brick1", "Brick2", "Mortar", "Kerb" };
             var materials = new Material[source.Length];
             for (int i = 0; i < source.Length; i++)
             {
+                // The plaza contains all three palettes in one mesh; use each slot's own colour.
+                string slotKind = source[i] != null
+                    ? k_RoadPalettes.Keys.FirstOrDefault(k => source[i].name.StartsWith("M_Road" + k)) ?? kind
+                    : kind;
+                var palette = k_RoadPalettes[slotKind];
                 int slot = System.Array.FindIndex(slots, s => source[i] != null && source[i].name.EndsWith(s));
                 if (slot < 0)
                     slot = Mathf.Min(i, slots.Length - 1);
                 bool mortar = slots[slot] == "Mortar";
-                var material = materials[i] = Mat($"Road{kind}_{slots[slot]}", palette[slot].gamma);
+                var material = materials[i] = Mat($"Road{slotKind}_{slots[slot]}", palette[slot].gamma);
                 // Fired brick: a hard, faint sheen and a fine gritty grain; the mortar dull and coarse.
                 material.SetFloat("_Smoothness", mortar ? 0.05f : 0.34f);
                 material.SetTexture("_BaseMap", grain);
@@ -700,7 +746,7 @@ namespace YBR.EditorTools
         }
 
         /// <summary>
-        /// The round yellow-brick plaza where the roads part (Blender, flat: the fork is in the farm's flat
+        /// The round three-colour spiral plaza where the roads part (Blender, flat: the fork is in the farm's flat
         /// yard). It sits a little above the roads, whose ends stop under its rim. Walked on: no collider.
         /// </summary>
         static void BrickPlaza(Transform parent, Vector3 centre, float lift)
@@ -709,9 +755,12 @@ namespace YBR.EditorTools
             var module = RoadModule(path);
             if (module == null)
                 return;
-            var plaza = new GameObject("YellowBrickPlaza", typeof(MeshFilter), typeof(MeshRenderer));
+            var plaza = new GameObject("SpiralBrickPlaza", typeof(MeshFilter), typeof(MeshRenderer));
             plaza.transform.SetParent(parent);
             plaza.transform.position = OnGround(centre.x, centre.z, lift);
+            // RoadModule uses the raw imported mesh; FBX's horizontal basis faces the other way.
+            // Align yellow/south, red/northwest, green/northeast with the three road mouths.
+            plaza.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
             plaza.GetComponent<MeshFilter>().sharedMesh = module;
             plaza.GetComponent<MeshRenderer>().sharedMaterials =
                 RoadMaterials("Yellow", AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentInChildren<MeshRenderer>().sharedMaterials);
@@ -868,9 +917,9 @@ namespace YBR.EditorTools
             EditorUtility.SetDirty(dirt);
             Ribbon("Footpath", paths, s_Footpath, 1.2f, "Dirt", (_, p) => OzLand.GroundHeight(p.x, p.y) + 0.025f);
             // Brick tops this high above the ground; the mortar between them lies 3 cm lower and must stay
-            // above it. A little different each, where the three overlap at the fork.
-            BrickRoad("Green", paths, s_Green, 0.045f);
-            BrickRoad("Red", paths, s_Red, 0.05f);
+            // above it. Three separate mouths, at 120 degrees, meet the spiral plaza's rim.
+            BrickRoad("Green", paths, s_Green, 0.055f);
+            BrickRoad("Red", paths, s_Red, 0.055f);
             yellow = BrickRoad("Yellow", paths, s_Yellow, 0.055f);
             BrickPlaza(paths, k_RoadStart, 0.07f);
             roadStart = Marker("RoadStart", paths, OnGround(k_RoadStart.x, k_RoadStart.z));

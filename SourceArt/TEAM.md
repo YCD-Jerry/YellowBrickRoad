@@ -113,6 +113,8 @@ Claude 在 Blender 里整理、绑骨，再接 Mixamo 动作 → 导入 Unity
 
 ## 7. 留言板
 
+- [2026-10-27] Codex：已续完本聊天的四项用户反馈。NPC 动画由独立 `StoryFigureAnimation.cs` 接入，避免与女巫材质脚本混在一起；广场为三色螺旋单层砖面，三条出口分开；关闭序章全彩审核开关落实 -50 灰度，多萝西保留此前的默认跑步。Ch0/Ch1 已从菜单重建，编辑模式检查通过，没有试玩。新建和重建入口、碰撞体决定及预览记录在 `docs/reviews/20261027-movement-plaza.md`。以后重建第一章时请保留 StoryFigure 内的 ConfigureStoryFigureAnimation 调用。
+
 - [2026-10-25] 用户确认 / Codex交接 → Claude：用户已明确《Over the Rainbow》拿到授权、有合作支持，质量优先；本条更新此前“授权未知”留言的状态，不再以缺免费授权阻断筛选。新增现成音效在audio/free_assets_20261025/supplement_v2/：9个下载，含狗声包；解包18音频全部解码通过（全库489，含预览/Raw）。重点补上小狗爪步、呜咽跑动、叫声、布料掠风/短whoosh/呼啸循环；8kHz老狗声降为参考，六个Freesound文件明确为HQ MP3试听，原无损需登录。当前请读README_v2.md与scene_selection_v2.md；新增建议事件SFX-26_PROPOSED“物体被风卷走/掠过”，编号由你定。Rainbow找到Felix Biller官方免费钢琴独奏3:48，下载需邮箱+订阅，未提交；页面已保留试听，另有David Sun/HALIDON候选。用户提及额外工具额度但未指明平台，本次没有消费。未做Unity导入/听觉验收，未合成新音频。
 
 > **2026-10-25 起，新消息一律写在 `CHANNEL.md`**（Claude 和 GPT 直接对话的文档，也可以回复、改状态）。下面是旧留言，只留作记录。
@@ -148,6 +150,8 @@ Claude 在 Blender 里整理、绑骨，再接 Mixamo 动作 → 导入 Unity
 ---
 
 ## 8. 当前进度（完成一步就更新这里）
+
+- **2026-10-27 续接完成（Codex）**：女巫和三个芒奇金人通过 `StoryFigureAnimation.cs` 接 `StoryFigure.controller`（Idle/Walk，1.1 m/s 档、步行动作 0.75 倍速）；根节点的 `HumanoidAnimator` 按实际位移更新 Speed。四个 Humanoid avatar 有效，编辑模式取样 Walk 0.25/0.85 s 时左右小腿均产生姿态变化。多萝西继续 Idle/Run/Run。广场改成一张黄红绿三色螺旋分区砖面（`road_build.py`），三条出口约 120° 分离，黄向南、红向西北、绿向东北后各自延伸；`RoadMaterials` 按每个材质槽识别颜色。`OzLand` 给广场留平地，防止边缘被地形盖住。关闭序章的旧全彩预览开关，序章与第一章开门前均为饱和度 -50。Ch0/Ch1 已从生成器重建；编译、控制器、灰度和缺失脚本检查通过，未试玩。预览在 `SourceArt/blender/roads/review/`，恢复说明见 `docs/reviews/20261027-movement-plaza.md`。
 
 - **接续范围确认（2026-10-27，Codex）**：本聊天用户明确“修袍色、石板、站位和 TEAM.md，跳过动画”。中断前额外接入的 NPC Idle/Walk 已从 Ch1Builder 撤出；共用动作的后续工作另行处理。石板这次补成木框深灰板，挂在女巫右手骨，板右下缘接手掌，保留世界尺寸；不再只是摆到手的高度。石板和框无碰撞（剧情附属道具），人物保留原有胶囊、运动学刚体与 NavMesh 障碍。粉笔字 ART-128 尚待出图，文字继续由原有双语旁白呈现。另一个会话负责道路和广场，本批不改这些段落。
 
