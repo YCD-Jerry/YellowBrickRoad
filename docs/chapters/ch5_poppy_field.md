@@ -165,3 +165,8 @@
 - **罂粟**：单株占位 `SM_Poppy`（原点底面中心，0.6 m，红方块头 + 绿茎，两个子网格），每 16 m 一块把同一个网格复制合并成一个渲染器。Tripo 版放到 `Assets/_Project/Art/Environment/Ch5/SM_Poppy.fbx`（贴图 `T_Poppy_BaseColor.png`），下次重建自动换上。不实心。
 
 三机位 before/after：`docs/reviews/ch5-look-20261028/before_after.jpg`（`D:/GameDev/_eval/ch5_look.cs`）。近景机位贴着一株罂粟，是机位问题。
+
+## Tripo 罂粟和铁皮人鞠躬（2026-10-28 上午，"第五章"会话）
+
+- Tripo 罂粟（ART-184，`Art/Environment/Ch5/SM_Poppy.fbx`，662 三角面、0.6 m、原点底面中心）已自动换上：重建后 `Ch5_Poppies/SM_Poppy.asset` 是 Tripo 网格，材质 `Ch5_PoppyTripo`（贴图 T_Poppy_BaseColor），1797 株合 12 块，142 万顶点，不实心、不投影。截图 `docs/reviews/ch5-poppy-20261028/`。
+- 铁皮人砍树、做车时的 `Bow(m_TinMan, 34, 0.5)` 现在走共用的 `BodyLean`（0946e9d）：只弯脊椎、胸、颈，脚和胯不动。编辑模式核对（骨骼按 34° 峰值转好后烘焙网格拍侧面）：脚位移 0.000 m、胯 0.000 m、头 0.18 m，`docs/reviews/ch5-bow-20261028/tin_bow_rest_vs_34.png`（左站立、右峰值）。
