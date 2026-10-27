@@ -403,9 +403,13 @@ namespace YBR.EditorTools
             Mat("GrassPath", new Color(0.56f, 0.7f, 0.38f));
             Mat("MunchkinWall", new Color(0.42f, 0.58f, 0.9f));
             Mat("MunchkinDome", new Color(0.26f, 0.4f, 0.78f));
-            // Deep clear water that takes the sky's colour on its glossy surface.
-            var water = Mat("Water", new Color(0.16f, 0.34f, 0.4f));
-            water.SetFloat("_Smoothness", 0.96f);
+            // The brook: clear running water (YBR/OzWater) that shows its bed, tinted deeper where it is deeper.
+            var water = Mat("Brook", new Color(0.16f, 0.34f, 0.4f));
+            water.shader = Shader.Find("YBR/OzWater");
+            water.SetFloat("_DepthRange", 0.22f);
+            water.SetFloat("_FoamDepth", 0.035f);
+            water.SetFloat("_FlowSpeed", 0.5f);
+            EditorUtility.SetDirty(water);
         }
 
         /// <summary>An invisible spot to press F on, with an optional object to light up.</summary>
@@ -934,18 +938,100 @@ namespace YBR.EditorTools
 
         static void BuildBrook(Transform parent, out Vector3 spot)
         {
-            // A little brook winding past east of the house in its shallow channel, its water level across
-            // (OzLand cuts the channel); walked through, so no collider.
+            // A little brook winding past east of the house in its shallow channel (OzLand cuts it). The water
+            // sheet is wider than the stream, its level 14 cm above the bed, so its edges dip under the
+            // banks and the shore follows the ground, with foam where it meets it (YBR/OzWater). Walked
+            // through, so no collider.
             var brook = new GameObject("Brook").transform;
             brook.SetParent(parent);
             var line = OzLand.CatmullRom(OzLand.BrookBends, 0.5f).ToArray();
-            Ribbon("Water", brook, line, 1.6f, "Water", (centre, _) => OzLand.Height(centre.x, centre.y) + 0.12f);
+            Ribbon("Water", brook, line, 2.4f, "Brook", (centre, _) => OzLand.Height(centre.x, centre.y) + 0.14f);
             spot = new Vector3(OzLand.BrookBends[2].x, 0f, OzLand.BrookBends[2].y);
+
+            // Pebbles in the shallows and along both banks, more on the outside of the bends; small and
+            // stepped over, so not solid.
+            var stones = new GameObject("BrookStones").transform;
+            stones.SetParent(brook);
+            var random = new System.Random(11);
+            float Range(float a, float b) => a + (float)random.NextDouble() * (b - a);
+            for (int i = 2; i < line.Length - 2; i += 2)
+            {
+                var forward = (line[i + 1] - line[i - 1]).normalized;
+                var right = new Vector2(forward.y, -forward.x);
+                for (int k = 0; k < 2; k++)
+                {
+                    if (random.NextDouble() < 0.35)
+                        continue;
+                    // Mostly at the water's edge (0.55 to 1.0 m out), now and then one out in the stream.
+                    float side = random.NextDouble() < 0.5 ? -1f : 1f;
+                    float offset = random.NextDouble() < 0.15 ? Range(0f, 0.4f) : Range(0.55f, 1.0f);
+                    var p = line[i] + right * side * offset + forward * Range(-0.25f, 0.25f);
+                    var asset = NatureArt.Model(NatureArt.Stones[random.Next(NatureArt.Stones.Length)]);
+                    if (asset == null)
+                        continue;
+                    var stone = (GameObject)PrefabUtility.InstantiatePrefab(asset, stones);
+                    stone.transform.SetPositionAndRotation(new Vector3(p.x, OzLand.Height(p.x, p.y) - 0.02f, p.y),
+                        Quaternion.Euler(Range(-8f, 8f), Range(0f, 360f), Range(-8f, 8f)));
+                    stone.transform.localScale = Vector3.one * Range(0.35f, 0.75f);
+                    foreach (var collider in stone.GetComponentsInChildren<Collider>())
+                        Object.DestroyImmediate(collider);
+                }
+            }
         }
+
+        // Munchkin house colours (sRGB, from ART-125: sky-blue wall, cobalt dome), matched to the Blender
+        // model's slots by name. Strong, since the warm light and the filmic grade pale them.
+        static readonly Dictionary<string, Color> k_MunchkinHouseColours = new()
+        {
+            ["M_MunchkinWall"] = new Color(0.45f, 0.66f, 0.92f),
+            ["M_MunchkinTrim"] = new Color(0.58f, 0.76f, 0.96f),
+            ["M_MunchkinDome"] = new Color(0.08f, 0.24f, 0.78f),
+            ["M_MunchkinDoor"] = new Color(0.14f, 0.34f, 0.70f),
+            ["M_WindowFrame"] = new Color(0.42f, 0.29f, 0.18f),
+            ["M_WindowGlow"] = new Color(1.00f, 0.74f, 0.38f),
+            ["M_Brass"] = new Color(0.78f, 0.58f, 0.22f),
+            ["M_Stone"] = new Color(0.74f, 0.70f, 0.62f),
+        };
 
         static void BuildMunchkinHouse(Transform parent, Vector3 position)
         {
-            // "Each was round, with a big dome for a roof", painted blue. Solid: a cylinder with its collider.
+            // "Each was round, with a big dome for a roof", painted blue: the Blender model from ART-125
+            // (SourceArt/blender/build/munchkin_house_build.py), door facing -z down the stepping stones. Solid:
+            // a capsule round the wall and dome (the stones and step are walked on). Its yard is flat (OzLand).
+            const string modelPath = "Assets/_Project/Art/Environment/Ch1/SM_MunchkinHouse.fbx";
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
+            if (model != null)
+            {
+                var placed = (GameObject)PrefabUtility.InstantiatePrefab(model, parent);
+                placed.name = "MunchkinHouse";
+                placed.transform.SetPositionAndRotation(position, Quaternion.identity);
+                foreach (var renderer in placed.GetComponentsInChildren<Renderer>())
+                {
+                    var materials = renderer.sharedMaterials;
+                    for (int m = 0; m < materials.Length; m++)
+                    {
+                        string slot = materials[m] != null ? materials[m].name : "";
+                        var colour = k_MunchkinHouseColours.TryGetValue(slot, out var c) ? c : Color.white;
+                        var material = materials[m] = Mat("Ch1_" + slot, colour);
+                        material.SetFloat("_Smoothness", slot == "M_Brass" ? 0.6f : slot == "M_WindowGlow" ? 0.8f : 0.2f);
+                        if (slot == "M_WindowGlow")
+                        {
+                            // Lamplight behind the panes.
+                            material.EnableKeyword("_EMISSION");
+                            material.SetColor("_EmissionColor", colour * 1.2f);
+                            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+                        }
+                        EditorUtility.SetDirty(material);
+                    }
+                    renderer.sharedMaterials = materials;
+                }
+                var solid = placed.AddComponent<CapsuleCollider>();
+                solid.radius = 2.3f;
+                solid.height = 5.2f;
+                solid.center = new Vector3(0f, 2.6f, 0f);
+                return;
+            }
+
             var house = new GameObject("MunchkinHouse").transform;
             house.SetParent(parent);
             house.position = position;

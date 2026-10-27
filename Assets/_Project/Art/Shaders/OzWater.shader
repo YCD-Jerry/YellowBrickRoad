@@ -13,7 +13,7 @@ Shader "YBR/OzWater"
         _DepthRange ("Depth for the deep colour (m)", Float) = 0.45
         _Clarity ("Clarity (0 murky, 1 clear)", Range(0, 1)) = 0.75
         _FlowSpeed ("Flow speed (m/s)", Float) = 0.45
-        _RippleScale ("Ripple size (m)", Float) = 0.35
+        _RippleScale ("Ripple size (m)", Float) = 0.22
         _RippleStrength ("Ripple strength", Range(0, 1)) = 0.35
         _Refraction ("Refraction", Range(0, 0.1)) = 0.025
         _FoamColor ("Foam colour", Color) = (0.93, 0.96, 0.94, 1)
@@ -149,9 +149,10 @@ Shader "YBR/OzWater"
                 float3 view = normalize(GetWorldSpaceViewDir(i.positionWS));
                 half fresnel = pow(1.0 - saturate(dot(n, view)), 4.0);
                 half3 reflected = GlossyEnvironmentReflection(reflect(-view, n), 1.0 - _Smoothness, 1.0) * _SkyTint.rgb;
-                colour = lerp(colour, reflected, 0.15 + 0.6 * fresnel);
+                colour = lerp(colour, reflected, 0.06 + 0.4 * fresnel);
                 float3 h = normalize(sun.direction + view);
-                half glint = pow(saturate(dot(n, h)), 380.0 * _Smoothness) * 3.0;
+                // Small, sharp sparkles; a broad sheen here washed the whole stream white against the low sun.
+                half glint = pow(saturate(dot(n, h)), 900.0 * _Smoothness) * 1.2;
                 colour += sun.color * glint * sun.shadowAttenuation;
                 colour *= lerp(0.75, 1.0, sun.shadowAttenuation);
 
