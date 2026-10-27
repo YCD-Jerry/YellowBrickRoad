@@ -2,6 +2,10 @@
 
 A Unity 6.3 URP web game (WebGPU) adapting the 1900 *Wonderful Wizard of Oz*, never the 1939 film (silver shoes, not ruby slippers; no film visuals or lines). Reply to the user in Chinese. The user holds a licence for "Over the Rainbow" (the composition); a recording needs its own master licence.
 
+## 动画与动效分工（2026-10-27 用户最新决定）
+
+所有动画和动效统一由 Codex 负责，Claude 不再制作、修改或接管：包括角色待机/走跑/剧情动作、道具接触与 IK、过场、镜头动效、UI 转场与交互反馈、环境动态和特效。Codex 可为此修改 Unity/Blender 代码、动画资源与生成器，并负责编辑模式逐帧检查及 git 备份；Claude 继续负责非动画工作。动效统一遵循 motion-lab 的 brief、固定时间采样和 render-look-fix 流程；项目的玩家自由镜头和“用户负责试玩”规则优先。本文中较早的动画分工记录仅作历史，以本条为准。
+
 ## Where things are
 
 - **Read `SourceArt/TEAM.md` first.** It is the shared brief for every AI on the project: goal, roles, file ownership, collaboration rules, message board and decision log. Update its progress section and message board when you finish a step, and record user decisions there.
@@ -14,6 +18,8 @@ A Unity 6.3 URP web game (WebGPU) adapting the 1900 *Wonderful Wizard of Oz*, ne
 - Text lives in `Assets/_Project/Localization/Source/*.tsv` (key, zh-Hans, en); import with `YBR/Setup/3. Import Localization Tables`. Never hard-code player-facing text.
 
 ## Working with the user
+
+- **User decision, 2026-10-27: all motion belongs to Codex.** Claude must not implement or modify character animations, animation-related rigging/skinning, locomotion controllers, cutscene movement, camera animation, UI transitions or animated effects. Hand motion requests to Codex through `SourceArt/CHANNEL.md`; coordinate shared scene-builder files before editing them.
 
 - **The user does all the testing.** Don't playtest or drive play mode. Compile checks and data checks (`unity command script eval_file` reading the scene) are fine. When tuning how things look (lighting, materials, layout), edit-mode screenshots from editor cameras, compared against references, are fine too ("调画面效果时你自己在编辑器里截图对照，不算试玩"); never use them to test gameplay. Write, check, commit, push, then tell the user what to look at.
 - **Play mode:** if Unity is playing when you need to rebuild, you may stop it yourself (`EditorApplication.isPlaying = false`) without asking, and say so. Rebuilding or recompiling while playing fails or throws errors.

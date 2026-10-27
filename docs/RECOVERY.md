@@ -2,6 +2,10 @@
 
 这个仓库（GitHub 私有仓库 `YCD-Jerry/YellowBrickRoad`）是项目**唯一的备份**。Claude 的聊天记录、本机记忆、`~/.claude` 里的配置都可能随账号一起丢失，所以项目需要的一切都要写进这个仓库并推送。最后更新：2026-10-26。
 
+## 当前动效负责人（2026-10-27）
+
+用户决定所有动画与动效归 Codex，Claude 不再处理。接手时先读根目录 AGENTS.md、TEAM.md 第 3 节和 `docs/reviews/npc-motion-20261027/README.md`；现有 NPC 接线保留在 StoryFigureAnimation.cs。Codex 使用 motion-lab 技能，预览固定时间采样并保留画面检查证据。玩家自由镜头、F 互动及用户负责试玩的规则不变。只有 Codex 运行 git，提交后立即推送（覆盖本文旧的 Claude git 分工）。
+
 ## 1. 先读什么
 
 新的 Claude 开工前，按顺序读：
@@ -51,9 +55,11 @@ Sac 的原文：https://x.com/Saccc_c/status/2110694725640474759 。
 
 ## 5. 规矩
 
+- 2026-10-27 用户新分工：所有动效由 Codex 负责，Claude 不做动效。角色动画、动画绑骨蒙皮、移动动画机、过场、镜头、UI 和特效运动需求均交给 Codex，具体边界见 TEAM.md 第 3 节及根目录 AGENTS.md / CLAUDE.md。
+
 2026-10-27 更新：NPC 动画、三色螺旋广场和 50% 灰度的生成入口及检查记录见 `docs/reviews/20261027-movement-plaza.md`。多萝西默认跑步，NPC 使用独立 StoryFigure.controller；重建第一章会自动接好。堪萨斯不要重新打开 ColorGrade.k_ShowTrueColors，否则会绕过 -50 的灰度。
 
-- 只有 Claude 用 git；提交说明以 Co-Authored-By 行结尾；**每次提交后都推送**。
+- 只有 Codex 用 git；提交说明以 Co-Authored-By 行结尾；**每次提交后都推送**。
 - 场景由代码生成，不手改 `.unity` 文件。
 - 玩家看到的文字只放在 `Assets/_Project/Localization/Source/*.tsv`。
 - 互动键永远是 F。
