@@ -17,6 +17,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/Ch2_Scarecrow.unity
     guid: 4932f29d8549af54fb49c196f20d61e7
+  - enabled: 1
+    path: Assets/_Project/Scenes/Ch3_TinWoodman.unity
+    guid: 3b4d0de4d66b7a94f805995dcaca38c7
   m_configObjects:
     com.unity.addressableassets: {fileID: 11400000, guid: e38ae0908285be2479924af84f3a3c42, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

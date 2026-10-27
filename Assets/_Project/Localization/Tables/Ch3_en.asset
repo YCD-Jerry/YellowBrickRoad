@@ -1,0 +1,502 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Ch3_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: a5cc98ef1322a074ea530d0bba435d76, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 917495808
+    m_Localized: "Chapter Three \xB7 The Tin Woodman"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1034936320
+    m_Localized: Tin Woodman
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1034936321
+    m_Localized: Scarecrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1034936322
+    m_Localized: A groan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130624
+    m_Localized: The Tin Woodman's Story
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130625
+    m_Localized: The trees grew so big and close together that their branches met
+      over the road of yellow brick. It was almost dark under the trees, for the
+      branches shut out the daylight; but the travelers did not stop, and went on
+      into the forest.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130626
+    m_Localized: In the morning the sun came shining down through the trees, and
+      Toto had long been out chasing birds and squirrels.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130627
+    m_Localized: Don't run off, Toto. The trees are so tall and thick here, it's
+      as if the day had gone dim.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130628
+    m_Localized: These trees do grow thick. But never mind, the road is still under
+      our feet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130629
+    m_Localized: Just then she heard a deep groan nearby.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130630
+    m_Localized: What was that?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130631
+    m_Localized: I cannot imagine, but we can go and see.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130632
+    m_Localized: Mmm... mmmh...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130633
+    m_Localized: Dorothy discovered something shining in a ray of sunshine that fell
+      between the trees. She ran to the place and then stopped short, with a little
+      cry of surprise.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130634
+    m_Localized: One of the big trees had been partly chopped through, and standing
+      beside it, with an uplifted axe in his hands, was a man made entirely of tin.
+      His head and arms and legs were jointed upon his body, but he stood perfectly
+      motionless, as if he could not stir at all.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130635
+    m_Localized: Dorothy looked at him in amazement, and so did the Scarecrow, while
+      Toto barked sharply and made a snap at the tin legs, which hurt his teeth.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130636
+    m_Localized: Did you groan?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130637
+    m_Localized: Mm-hm.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130638
+    m_Localized: He's trying to speak, but his mouth won't open. Look, his joints
+      are all rusted.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130639
+    m_Localized: What is he looking at? His eyes keep going that way.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130640
+    m_Localized: There's a little cottage over there. Does he want us to go there?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130641
+    m_Localized: Mm! Mm-hm!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130642
+    m_Localized: The cottage was bare, with a bed in one corner. High on a shelf
+      stood an oil-can.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130643
+    m_Localized: An oil-can! But it's too high. I can't reach it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130644
+    m_Localized: Lift me up. I'm stuffed with straw, I'm as light as anything.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130645
+    m_Localized: Got it! Here you are.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130646
+    m_Localized: Thank you, Scarecrow. Quick, let's go back and oil him.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130647
+    m_Localized: Where are your joints?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130648
+    m_Localized: Mmm... mm...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130649
+    m_Localized: So she oiled it, and as it was quite badly rusted the Scarecrow
+      took hold of the tin head and moved it gently from side to side until it worked
+      freely, and then the man could turn it himself.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130650
+    m_Localized: Yes, I did. I've been groaning for more than a year, and no one
+      has ever heard me before or come to help me.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130651
+    m_Localized: Now oil the joints in my arms.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130652
+    m_Localized: And Dorothy oiled them and the Scarecrow bent them carefully until
+      they were quite free from rust and as good as new.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130653
+    m_Localized: This is a great comfort. I have been holding that axe in the air
+      ever since I rusted, and I'm glad to be able to put it down at last.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130654
+    m_Localized: Now, if you will oil the joints of my legs, I shall be all right
+      once more.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130655
+    m_Localized: So they oiled his legs until he could move them freely; and he thanked
+      them again and again for his release, for he seemed a very polite creature,
+      and very grateful.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130656
+    m_Localized: I might have stood there always if you had not come along; so you
+      have certainly saved my life. How did you happen to be here?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130657
+    m_Localized: We are on our way to the Emerald City to see the Great Oz.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130658
+    m_Localized: Why do you wish to see Oz?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130659
+    m_Localized: I want him to send me back to Kansas, and the Scarecrow wants him
+      to put a few brains into his head.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130660
+    m_Localized: Do you suppose Oz could give me a heart?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130661
+    m_Localized: Why, I guess so. It would be as easy as to give the Scarecrow brains.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130662
+    m_Localized: True. So, if you will allow me to join your party, I will also go
+      to the Emerald City and ask Oz to help me.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130663
+    m_Localized: Come along!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130664
+    m_Localized: We'd be glad of your company.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130665
+    m_Localized: Please put the oil-can in your basket. For if I should get caught
+      in the rain, and rust again, I would need the oil-can badly.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130666
+    m_Localized: I was born the son of a woodman who chopped down trees in the forest
+      and sold the wood for a living. When I grew up, I too became a woodchopper,
+      and after my father died I took care of my old mother as long as she lived.
+      Then I made up my mind that instead of living alone I would marry, so that
+      I might not become lonely.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130667
+    m_Localized: There was one of the Munchkin girls who was so beautiful that I
+      soon grew to love her with all my heart. She promised to marry me as soon as
+      I could earn enough money to build a better house for her; so I set to work
+      harder than ever. But the girl lived with an old woman who did not want her
+      to marry anyone. So the old woman went to the Wicked Witch of the East, and
+      promised her two sheep and a cow if she would prevent the marriage.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130668
+    m_Localized: Thereupon the Wicked Witch enchanted my axe, and when I was chopping
+      away at my best one day, the axe slipped all at once and cut off my left leg.
+      So I went to a tinsmith and had him make me a new leg out of tin. After this
+      the enchanted axe cut off my right leg, my arms, one after the other, and then
+      my head; and each time the tinsmith made me a new one out of tin.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130669
+    m_Localized: At last the axe cut right through my body, splitting me into two
+      halves. Once more the tinsmith came to my help and made me a body of tin, fastening
+      my tin arms and legs and head to it, by means of joints, so that I could move
+      around as well as ever. But, alas! I had now no heart, so that I lost all my
+      love for the Munchkin girl, and did not care whether I married her or not.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130670
+    m_Localized: 'My body shone so brightly in the sun that I felt very proud of
+      it. There was only one danger: that my joints would rust. But there came a
+      day when I forgot to oil them, and, being caught in a rainstorm, I was left
+      to stand in the woods until you came to help me. During the year I stood there
+      I had time to think that the greatest loss I had known was the loss of my heart.
+      No one can love who has not a heart, and so I am resolved to ask Oz to give
+      me one.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130671
+    m_Localized: All the same, I shall ask for brains instead of a heart; for a fool
+      would not know what to do with a heart if he had one.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130672
+    m_Localized: I shall take the heart; for brains do not make one happy, and happiness
+      is the best thing in the world.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130673
+    m_Localized: I... I can't tell which of you is right. Come on, let's go and ask
+      Oz together.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130674
+    m_Localized: Soon after they had begun their journey again they came to a place
+      where the trees and branches grew so thick over the road that the travelers
+      could not pass.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130675
+    m_Localized: The branches have blocked the whole road.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130676
+    m_Localized: Let me. This is my old trade.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130677
+    m_Localized: But the Tin Woodman set to work with his axe and chopped so well
+      that soon he cleared a passage for the entire party.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130678
+    m_Localized: What luck to have you along!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130679
+    m_Localized: The Tin Woodman stepped upon a beetle that was crawling along the
+      road, and killed the poor little thing. This made the Tin Woodman very unhappy,
+      for he was always careful not to hurt any living creature.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130680
+    m_Localized: He wept several tears of sorrow and regret. These tears ran slowly
+      down his face and over the hinges of his jaw, and there they rusted.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130681
+    m_Localized: Tin Woodman? What's the matter?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130682
+    m_Localized: Mmm... mmmh...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130683
+    m_Localized: His jaw has rusted again! Dorothy, quick, the oil-can!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130684
+    m_Localized: This will serve me a lesson to look where I step. For if I should
+      kill another bug or beetle I should surely cry again, and crying rusts my jaws
+      so that I cannot speak.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130685
+    m_Localized: You people with hearts have something to guide you, and need never
+      do wrong; but I have no heart, and so I must be very careful.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130686
+    m_Localized: But... would someone with no heart cry for a beetle?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130687
+    m_Localized: ...I don't know. Come, I shall watch where I step.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130688
+    m_Localized: Thereafter he walked very carefully, with his eyes on the road,
+      and when he saw a tiny ant toiling by he would step over it, so as not to harm
+      it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130689
+    m_Localized: The trees thinned, and the light grew. The forest was coming to
+      an end.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130690
+    m_Localized: Look! On the horizon... something is shining green.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130691
+    m_Localized: The green city the crows told of!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130692
+    m_Localized: The Emerald City. Oz is there.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130693
+    m_Localized: Then that is where we'll go. Come, Toto.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130694
+    m_Localized: They walked out of the forest, and the shadows of the trees closed
+      slowly behind them. The yellow brick road ran on ahead of them, far away toward
+      that spark of green.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130695
+    m_Localized: The road was still long. But she was no longer alone.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130696
+    m_Localized: To be continued
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130697
+    m_Localized: Follow the yellow brick road into the forest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130698
+    m_Localized: Find where the groaning comes from
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130699
+    m_Localized: Go and look at the shining figure
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130700
+    m_Localized: Look for the oil-can in the cottage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130701
+    m_Localized: Lift the Scarecrow up to the shelf (hold F)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130702
+    m_Localized: Oil the Tin Woodman's neck (hold F)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130703
+    m_Localized: Oil his arms (hold F)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130704
+    m_Localized: Oil his legs (hold F)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130705
+    m_Localized: Walk north along the yellow brick road with your friends
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130706
+    m_Localized: Ask the Tin Woodman to chop the branches
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130707
+    m_Localized: Oil his jaw (hold F)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130708
+    m_Localized: Walk out of the forest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130709
+    m_Localized: F  Take a look
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130710
+    m_Localized: Hold F  Lift the Scarecrow up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130711
+    m_Localized: Hold F  Oil it
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130712
+    m_Localized: F  Ask him to chop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130713
+    m_Localized: The yellow brick road runs north, deeper into the trees.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130714
+    m_Localized: The sound comes from the sunlit clearing west of the road.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130715
+    m_Localized: Walk up to him and press F to take a look.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130716
+    m_Localized: He keeps looking at the little cottage to the north-west.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130717
+    m_Localized: Stand under the shelf and hold F. The Scarecrow is very light.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130718
+    m_Localized: Go to the rusted joint and hold F to oil it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130719
+    m_Localized: Walk north along the yellow brick road. Your friends will follow.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130720
+    m_Localized: Go to the branches blocking the road and press F to ask the Tin
+      Woodman to chop them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130721
+    m_Localized: His jaw is rusted. Go up to him and hold F to oil it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1039130722
+    m_Localized: Keep north along the yellow brick road; the trees will thin out.
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

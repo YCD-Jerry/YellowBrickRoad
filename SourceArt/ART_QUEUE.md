@@ -1174,3 +1174,33 @@ Scene overview sheet in the layout of a game art bible: one large panoramic thre
 ```
 Scene overview sheet in the layout of a game art bible: one large panoramic three-quarter aerial view on top, six close-up detail panels below, short bilingual captions (Chinese and English) and a five-swatch colour palette at the bottom. A dim but beautiful forest with shafts of sunlight through the leaves, the yellow brick road passing through; in a clearing beside the road stands the Tin Woodman rusted stiff with his axe raised (a man made entirely of tin, riveted joints, a funnel for a hat, from the 1900 book, not the film); an abandoned little log cabin with an oil can on a high shelf inside; a fallen branch across the road; at the far end the forest opens and a faint emerald glow shows on the horizon. Detail panels: the Tin Woodman with the raised axe; the cabin outside; the oil can on the shelf; the fallen branch across the road; a beetle on the bricks; the forest exit with the green glow. No watermark, no signature. {STYLE}
 ```
+
+## L. 第三章 · 铁皮人（2026-10-27 晚，Claude 第三章工作会话）
+
+### [ART-134] 铁皮人四视图（给 Tripo，第三章主角）
+- 状态：待做
+- 为什么：第三章「铁皮人」灰盒已能从头玩到尾（`Ch3Builder.cs`），铁皮人现在是圆筒、球和方块拼的替身，要照原著做成 Tripo 模型，之后绑骨，动作要有硬朗的机械感（PRD 角色表）。
+- 输出文件：`concept/ART-134_tin_woodman_turnaround_v1.png`，拆成 `_front` `_left` `_back` `_right`
+- 尺寸：2048x1024，**A-pose**（手臂向下约 45 度、手指张开、完整；斧头**不要**拿在手里，另画在画面角落一把单独的斧头给道具用），全身占画面高度 90% 以上，四栏完整不跨线，浅灰纯色底，没有投影，没有文字
+- 原著依据（第五章）："a man made entirely of tin. His head and arms and legs were jointed upon his body"：全身锡皮，头、手臂、腿用铆接的关节接在圆筒形的身体上；头是一只锡皮罐子，脸是简单友善的五官；帽子是一只倒扣的漏斗（细管朝上）；全身干净发亮（原著："My body shone so brightly in the sun that I felt very proud of it"），只在关节处有一点锈迹。身高约 1.75 m（比 1.45 m 的多萝西高一头）。
+- 自查：四个视角关节位置一致（脖子、肩、肘、髋、膝都是看得见的铰链或铆钉球）；背面最重要，Tripo 照背面做；**不要** 1939 年电影的造型：没有油壶盖帽子、没有鼓起的大肚子、没有电影演员的脸、不要银色妆容的人脸。
+- 画风：选定画风
+- 提示词：
+
+```text
+Character turnaround sheet for a 3D game model, four full-body views in a row: front, left side, back, right side. A-pose (arms down at about 45 degrees, fingers open and complete), feet slightly apart, nothing held in the hands. Identical height, proportions, details and colours in every view. Orthographic, even soft studio light, no cast shadows, plain light gray background, no text, no labels. The Tin Woodman from the 1900 book: a man made entirely of tin, polished and shining, his head, arms and legs jointed onto a cylindrical tin body with visible hinges and rows of rivets; a tin-can head with a simple kind face (round eyes, a small nose, a hinged jaw); an upside-down funnel for a hat, its narrow spout pointing up; flat tin feet; a few small rust marks only at the joints. Gentle, polite, a little stiff and sad. In one corner of the sheet, separately, his woodman's axe: a plain wooden haft with a bright steel head. NOT the 1939 film: no oil-can hat, no barrel belly, no human face with silver makeup. {STYLE}
+```
+
+### [ART-135] 森林小木屋和油壶设定图（给 Tripo，第三章道具）
+- 状态：待做
+- 为什么：第三章里铁皮人的小木屋（油壶在高架子上，多萝西够不着，把稻草人举起来拿）和油壶现在是方块替身；油壶是贯穿全章的关键道具（脖子、手臂、腿、下巴各上一次油，之后放在篮子里）。
+- 输出文件：`concept/ART-135_tin_cottage_and_oilcan_v1.png`
+- 尺寸：2048x1024；左半是小木屋（外观四分之三视角一张、屋内一张：角落一张床、背墙高处一块架子，架子上放着油壶），右半是油壶的三视图（正、侧、四分之三），各占画面清楚、可直接送 Tripo
+- 原著依据（第五章）："You will find an oil-can on a shelf in my cottage"；小木屋是樵夫在森林里的小屋：原木墙、茅草或木板屋顶、一扇门、一扇小窗，简朴、空荡、有点荒废（他锈住一年多没回来）。油壶是老式的黄铜/锡皮加油壶：矮矮的圆身子、长长的细嘴、一个提手。
+- 自查：屋子大小约 5 m × 5 m，门高 2.2 m；架子高约 2.1 m（多萝西 1.45 m 够不着）；油壶约 15 cm 高，嘴要长、看得清。不要电影元素。
+- 画风：选定画风
+- 提示词：
+
+```text
+Prop design sheet for a 3D game, plain light gray background, even soft light, no shadows, no text. Left half: a woodman's little cottage deep in a forest from the 1900 book, two panels: the outside at a three-quarter angle (log walls, a thatched roof, one door, one small window, simple and a little neglected), and the inside (bare room, a wooden bed in one corner, a high wooden shelf on the back wall with a brass oil-can standing on it). Right half: the oil-can alone in three views (front, side, three-quarter): an old-fashioned squat brass oil can with a long thin spout and a loop handle, about the size of a child's hand, a little worn and dented. Clean readable shapes suitable for low-poly 3D modelling. {STYLE}
+```
