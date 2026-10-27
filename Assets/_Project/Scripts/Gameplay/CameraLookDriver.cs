@@ -81,6 +81,42 @@ namespace YBR.Gameplay
             m_Orbital.HorizontalAxis = horizontal;
         }
 
+        /// <summary>
+        /// Swings the camera round over <paramref name="seconds"/> to look from behind <paramref name="eye"/>
+        /// (the point it orbits) towards <paramref name="target"/>, dropping low to look up at something high.
+        /// For story moments; the caller turns <see cref="LookEnabled"/> off first if the view should stay.
+        /// </summary>
+        public System.Collections.IEnumerator LookToward(Vector3 eye, Vector3 target, float seconds)
+        {
+            if (m_Orbital == null)
+                yield break;
+            var to = target - eye;
+            float yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
+            float elevation = Mathf.Atan2(to.y, new Vector2(to.x, to.z).magnitude) * Mathf.Rad2Deg;
+            var vertical = m_Orbital.VerticalAxis;
+            // The camera sits opposite where it looks: to look up, it goes down.
+            float pitch = Mathf.Clamp(-elevation * 0.8f, vertical.Range.x, vertical.Range.y);
+            float yaw0 = m_Orbital.HorizontalAxis.Value, pitch0 = vertical.Value;
+            float yawStep = Mathf.DeltaAngle(yaw0, yaw);
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, t / seconds);
+                var h = m_Orbital.HorizontalAxis;
+                h.Value = yaw0 + yawStep * k;
+                m_Orbital.HorizontalAxis = h;
+                var v = m_Orbital.VerticalAxis;
+                v.Value = Mathf.Lerp(pitch0, pitch, k);
+                m_Orbital.VerticalAxis = v;
+                yield return null;
+            }
+            var hEnd = m_Orbital.HorizontalAxis;
+            hEnd.Value = yaw0 + yawStep;
+            m_Orbital.HorizontalAxis = hEnd;
+            var vEnd = m_Orbital.VerticalAxis;
+            vEnd.Value = pitch;
+            m_Orbital.VerticalAxis = vEnd;
+        }
+
         static void Apply(ref InputAxis axis, float delta)
         {
             float value = axis.Value + delta;

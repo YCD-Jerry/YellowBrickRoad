@@ -130,18 +130,32 @@ namespace YBR.Narrative
                 (null, L("ch1_narr_reveal_1")),
                 (null, L("ch1_narr_reveal_2")));
 
-            // 1-3 Look around: the flowers, the birds, the brook.
-            var lines = new[] { L("ch1_dor_003"), L("ch1_dor_004"), L("ch1_dor_005") };
+            // 1-3 Look around, one thing at a time (the user's pacing, 2026-10-27): the flowers, then the
+            // brook, then the birds. While she watches the birds the Witch and the Munchkins arrive behind
+            // her; she turns round from the tree and there they are.
             int seen = 0;
             m_Hud.SetObjective(L("ch1_obj_look"), s => string.Format(s, seen));
-            yield return WaitForAll(m_LookAround,
-                which => Conversation((Dorothy, lines[System.Array.IndexOf(m_LookAround, which)])),
-                count => { seen = count; m_Hud.RefreshObjective(); },
-                L("ch1_hint_look"));
+            foreach (var (spot, line) in new[] { ("Flowers", "ch1_dor_003"), ("Brook", "ch1_dor_005") })
+            {
+                var target = LookSpot(spot);
+                if (target == null)
+                    continue;
+                yield return WaitForInteract(target, L("ch1_hint_look"));
+                SetPlayerControl(false);
+                yield return Conversation((Dorothy, L(line)));
+                SetPlayerControl(true);
+                seen++;
+                m_Hud.RefreshObjective();
+            }
+            var birds = LookSpot("Birds");
+            if (birds != null)
+                yield return WaitForInteract(birds, L("ch1_hint_look"));
+            seen++;
+            m_Hud.RefreshObjective();
             m_Hud.ClearObjective();
 
-            // 1-4 Little bells: three Munchkins and a little old woman come out of the trees.
-            yield return MeetTheWitch();
+            // 1-4 Little bells: three Munchkins and a little old woman are suddenly there.
+            yield return MeetTheWitch(birds != null ? birds.transform.position : (Vector3?)null);
             // 1-5 The feet under the house, the silver shoes.
             yield return TheSilverShoes();
             // 1-6 No way home; the slate; the kiss; she vanishes.
@@ -187,39 +201,78 @@ namespace YBR.Narrative
 
         // ---- 1-4 ----
 
-        IEnumerator MeetTheWitch()
+        /// <summary>How close the camera comes behind Dorothy while she watches the birds (m).</summary>
+        const float k_BirdWatchRadius = 1.8f;
+
+        Interactable LookSpot(string name)
         {
-            // They come out of the trees on the side of the tree line, a short walk from wherever Dorothy
-            // is, and stop in front of her. She can still walk about and look round while they come.
+            foreach (var spot in m_LookAround)
+                if (spot != null && spot.name == name)
+                    return spot;
+            return null;
+        }
+
+        /// <param name="birds">Where the birds are. Dorothy looks up at them with the view held on the tree
+        /// (the user asked for this one exception to free look, 2026-10-27, and it lasts only this beat); the
+        /// Witch and the Munchkins appear behind her meanwhile, and she turns round to find them. Without
+        /// birds they appear between her and the trees.</param>
+        IEnumerator MeetTheWitch(Vector3? birds)
+        {
+            SetPlayerControl(false);
             var dorothy = m_Player.transform.position;
-            var toTrees = m_TreeLine.position - dorothy;
-            toTrees.y = 0f;
-            toTrees = toTrees.sqrMagnitude > 0.01f ? toTrees.normalized : Vector3.forward;
-            var across = Vector3.Cross(Vector3.up, toTrees);
+            // They stand on the side away from what she is looking at, so she has to turn round to see them.
+            var look = birds.HasValue ? birds.Value - dorothy : dorothy - m_TreeLine.position;
+            look.y = 0f;
+            look = look.sqrMagnitude > 0.01f ? look.normalized : Vector3.forward;
+            var toThem = -look;
+            var across = Vector3.Cross(Vector3.up, toThem);
             Vector3 Stand(Vector3 flat)
             {
                 var p = dorothy + flat;
                 return new Vector3(p.x, OzLand.GroundHeight(p.x, p.z) + m_TreeLine.position.y, p.z);
             }
-            float start = Mathf.Min(9f, Vector3.Distance(Flat(m_TreeLine.position), Flat(dorothy)));
-            AudioDirector.PlayAt("UI-02", Stand(toTrees * start), 1f);    // the bells on their hats, until a bell sound arrives
-            m_Witch.position = Stand(toTrees * start);
+
+            if (birds.HasValue)
+            {
+                // Look up at the birds in the tree: Dorothy turns to it, the view eases onto it and stays.
+                var tree = birds.Value + Vector3.up * 2.4f;
+                m_Look.LookEnabled = false;
+                // Close behind her, so the group can appear just behind the camera, out of view.
+                m_Look.SetRadius(k_BirdWatchRadius);
+                StartCoroutine(Face(m_Player.transform, birds.Value, 0.5f));
+                yield return m_Look.LookToward(m_Player.transform.position + Vector3.up * 1.2f, tree, 0.9f);
+            }
+
+            // Meanwhile they are simply there: beside and behind her (across, then distance from Dorothy),
+            // all beyond the close camera, none hidden behind another from where she stands; the Witch in the
+            // middle, nearest.
+            m_Witch.position = Stand(toThem * (k_BirdWatchRadius + 0.8f));
+            m_Witch.rotation = Quaternion.LookRotation(Flat(dorothy - m_Witch.position));
             m_Witch.gameObject.SetActive(true);
-            // They stop beside and behind her (across, then distance from Dorothy), none hidden behind
-            // her from where Dorothy stands: the Witch stops 1.7 m away, in the middle.
-            var stops = new[] { new Vector2(-1.3f, 2.5f), new Vector2(1.0f, 2.4f), new Vector2(1.9f, 3.0f) };
+            float back = k_BirdWatchRadius + 0.8f - 1.7f;
+            var stops = new[] { new Vector2(-1.3f, 2.5f + back), new Vector2(1.0f, 2.4f + back), new Vector2(1.9f, 3.0f + back) };
             for (int i = 0; i < m_Munchkins.Length; i++)
             {
                 var stop = stops[i % stops.Length];
-                m_Munchkins[i].position = Stand(toTrees * (start + 1.2f) + across * stop.x);
+                m_Munchkins[i].position = Stand(toThem * stop.y + across * stop.x);
+                m_Munchkins[i].rotation = Quaternion.LookRotation(Flat(dorothy - m_Munchkins[i].position));
                 m_Munchkins[i].gameObject.SetActive(true);
-                StartCoroutine(WalkTo(m_Munchkins[i], Stand(toTrees * stop.y + across * stop.x), 1.4f));
             }
-            yield return WalkTo(m_Witch, Stand(toTrees * 1.7f), 1.3f);
-            SetPlayerControl(false);
-            yield return Face(m_Witch, m_Player.transform.position);
-            foreach (var m in m_Munchkins)
-                StartCoroutine(Face(m, m_Player.transform.position));
+
+            if (birds.HasValue)
+            {
+                yield return Conversation((Dorothy, L("ch1_dor_004")));
+                // The bells on their hats behind her; she turns round, and the view comes with her.
+                AudioDirector.PlayAt("UI-02", m_Witch.position, 1f);     // until a bell sound arrives
+                StartCoroutine(Face(m_Player.transform, m_Witch.position, 0.6f));
+                yield return m_Look.LookToward(m_Player.transform.position + Vector3.up * 1.2f, m_Witch.position + Vector3.up * 1.2f, 1.0f);
+                m_Look.ResetRadius();
+                m_Look.LookEnabled = true;
+            }
+            else
+            {
+                AudioDirector.PlayAt("UI-02", m_Witch.position, 1f);
+            }
             yield return Bow(m_Witch, 35f, 1.2f);
             yield return Conversation(
                 (Witch, L("ch1_witch_001")),
