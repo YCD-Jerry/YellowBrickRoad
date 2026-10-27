@@ -1404,7 +1404,7 @@ The great gate of the Emerald City: two thick closed doors in a tall arched gate
 - ChatGPT 备注：内置 image_gen，1774×887，拆 front 与 threequarter；两面闭门、钟和拉绳齐。建筑风格与宝石细节较华丽，角视略偏正，需审核。
 
 ### [ART-152] EC_WallSegment 城墙一段（给 Tripo）
-- 状态：进行中（Codex）
+- 状态：已完成（待 Claude 审核）
 - 输出文件：`concept/ART-152_ec_wallsegment_v1.png`
 - 参考图：一段正面一张；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
 - 尺寸依据：10 长 × 8 高 × 2 厚 m，可重复拼接
@@ -1415,8 +1415,11 @@ The great gate of the Emerald City: two thick closed doors in a tall arched gate
 One straight segment of the Emerald City wall: green marble blocks, a row of emeralds along the top edge, a walkway with a low parapet on top; both ends cut flat so copies can be joined end to end. Everything green marble and emerald as seen through green spectacles. Plain light gray background, even soft studio light, no cast shadows, no text, no people, nothing else in frame; clean readable shapes suitable for low-poly 3D modelling. {STYLE}
 ```
 
+
+- ChatGPT 备注：内置 image_gen，1536×1024。宝石、顶部走道护墙完整；两端形成突出的装饰柱而非平切，直接重复拼接需建模时修正。
+
 ### [ART-153] EC_GateRoom 门房（给 Tripo）
-- 状态：待开始
+- 状态：已完成（待 Claude 审核）
 - 输出文件：`concept/ART-153_ec_gateroom_v1.png`
 - 参考图：内景斜视 + 外观（两张）；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
 - 尺寸依据：6 × 6 × 7 高（内空）
@@ -1427,8 +1430,11 @@ One straight segment of the Emerald City wall: green marble blocks, a row of eme
 The gatekeeper's room just inside the Emerald City gate: a small room with a high arched ceiling, walls set with emeralds, a plain table, space for a large chest; and its outside, a small green marble house against the inner wall. Everything green marble and emerald as seen through green spectacles. Plain light gray background, even soft studio light, no cast shadows, no text, no people, nothing else in frame; clean readable shapes suitable for low-poly 3D modelling. {STYLE}
 ```
 
+
+- ChatGPT 备注：内置 image_gen，1774×887，拆 exterior / interior；室内高拱和桌子齐，外观较教堂化，室内外门窗/屋顶可能不完全一致，需审核。
+
 ### [ART-154] EC_SpectacleChest 眼镜箱（给 Tripo）
-- 状态：待开始
+- 状态：已完成（待 Claude 审核）
 - 输出文件：`concept/ART-154_ec_spectaclechest_v1.png`
 - 参考图：一张（开盖）；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
 - 尺寸依据：1.2 × 0.7 × 0.8 m
@@ -1439,8 +1445,11 @@ The gatekeeper's room just inside the Emerald City gate: a small room with a hig
 A big wooden chest with its lid open, filled to the brim with green spectacles of every size, each with two gold bands and a tiny lock. Everything green marble and emerald as seen through green spectacles. Plain light gray background, even soft studio light, no cast shadows, no text, no people, nothing else in frame; clean readable shapes suitable for low-poly 3D modelling. {STYLE}
 ```
 
+
+- ChatGPT 备注：内置 image_gen，1312×1199。箱盖开、绿镜与锁齐；镜片大多像单镜片，眼镜配对和两条带不清，木箱偏棕，需审核。
+
 ### [ART-155] EC_Spectacles 绿眼镜一副（给 Tripo）
-- 状态：待开始
+- 状态：已完成（待 Claude 审核）
 - 输出文件：`concept/ART-155_ec_spectacles_v1.png`
 - 参考图：特写一张；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
 - 尺寸依据：0.15 m 宽
@@ -1451,8 +1460,11 @@ A big wooden chest with its lid open, filled to the brim with green spectacles o
 A single pair of green spectacles: round green lenses, two gold bands that pass around the back of the head and fasten with a tiny gold lock. Close-up, three-quarter view. Everything green marble and emerald as seen through green spectacles. Plain light gray background, even soft studio light, no cast shadows, no text, no people, nothing else in frame; clean readable shapes suitable for low-poly 3D modelling. {STYLE}
 ```
 
+
+- ChatGPT 备注：内置 image_gen，1536×1024；一副双绿镜片、两金带与后锁齐，镜片切面偏宝石感，细带建模需审核。
+
 ### [ART-156] EC_House_A 民居 A（给 Tripo）
-- 状态：待开始
+- 状态：已完成（待 Claude 审核）
 - 输出文件：`concept/ART-156_ec_house_a_v1.png`
 - 参考图：斜视 + 正立面（两张）；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
 - 尺寸依据：8 × 8 × 9 m，两层
@@ -1463,8 +1475,11 @@ A single pair of green spectacles: round green lenses, two gold bands that pass 
 A two-storey town house of green marble in the Emerald City: round-arched door and windows with green glass, emeralds set into the walls, a small green dome or flat roof with a parapet. Everything green marble and emerald as seen through green spectacles. Plain light gray background, even soft studio light, no cast shadows, no text, no people, nothing else in frame; clean readable shapes suitable for low-poly 3D modelling. {STYLE}
 ```
 
+
+- ChatGPT 备注：内置 image_gen，1536×1024，拆 front / threequarter；两层、穹顶、拱窗齐，细节跨视角需审核。
+
 ### [ART-157] EC_House_B 民居 B（给 Tripo）
-- 状态：待开始
+- 状态：进行中（Codex）
 - 输出文件：`concept/ART-157_ec_house_b_v1.png`
 - 参考图：斜视 + 正立面（两张）；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
 - 尺寸依据：8 × 8 × 12 m，三层带阳台
@@ -1710,3 +1725,18 @@ Creature turnaround sheet for a 3D game model, four full-body views in a row: fr
 ```text
 Character turnaround sheet for a 3D game model, four full-body views in a row: front, left side, back, right side. A standing pose with wings folded, identical size, proportions and colours in every view. Orthographic, even soft studio light, no cast shadows, plain light gray background, no text, no labels. The kind Stork from the 1900 Wizard of Oz book: a tall white stork with black wing tips, a long orange beak and long orange legs, large claws, friendly expressive eyes; she can talk. Clean readable shapes suitable for low-poly 3D modelling and rigging. {STYLE}
 ```
+
+### [ART-184] 罂粟一株（第五章，给 Tripo；2026-10-28 凌晨，总指挥交办）
+- 状态：待开始
+- 为什么：第五章罂粟花田要实例化上千株，现在是方块；Tripo H3.1 做一株低面数（≤ 800 三角面）模型。
+- 输出文件：`concept/ART-184_poppy_v1.png`
+- 参考图：一张竖图（1024×1536），正面偏三分之一视角，浅灰纯色底，均匀柔光，无投影，无文字，无地面
+- 尺寸依据：约 0.6 m 高一株
+- 内容：一株红罂粟：一根细长微弯的绿茎、两三片羽状裂叶、顶上一朵盛开的大红花（四片大花瓣、黑色花心）、旁边可带一个未开的垂头花苞。块面清楚、花瓣整片不碎，适合极低面数建模。
+- 画风：选定画风
+- 提示词：
+
+```text
+One single red poppy plant, full plant from the stem base to the flower, three-quarter front view, filling a tall frame: a thin slightly curved green stem, two or three feathery lobed leaves, one big open scarlet flower with four broad petals and a dark centre, and one drooping unopened bud beside it. Simple chunky shapes with whole petals, suitable for a very low-poly 3D model that will be instanced by the thousand in a field. Plain light gray background, even soft studio light, no cast shadows, no text, no ground. {STYLE}
+```
+

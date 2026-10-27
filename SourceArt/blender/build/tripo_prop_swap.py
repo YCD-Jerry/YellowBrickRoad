@@ -67,28 +67,70 @@ def front_of(body, material=None):
     return (Vector((far.x, far.y, 0)) - mc).normalized()
 
 
+# The hand-built models' bounds (Blender axes after import: x, y, z up) and front, measured before each was
+# replaced; once the Tripo model sits at the old path there is nothing left to measure. (lo, hi, front)
+RECORDED = {
+    "MunchkinHouse": ((-2.56, -2.56, 0.0), (2.56, 4.52, 5.08), (0.0, 1.0, 0.0)),
+    "FenceSection": ((-2.08, -0.12, 0.0), (0.08, 0.08, 1.15), (1.0, 0.0, 0.0)),
+    "Sunflower": ((-0.25, -0.2, 0.0), (0.24, 0.17, 1.96), (0.02, 1.0, 0.0)),   # front = where the petals face
+}
+
+
 def build(root, only=None, out=None):
     art = os.path.join(root, "Assets", "_Project", "Art")
     for name, (folder, stem, old_rel, front_mat) in PROPS.items():
         if only and name != only:
             continue
-        old = load(os.path.join(art, old_rel))
-        olo, ohi = bounds(old)
-        ofront = front_of(old, front_mat)
+        if name in RECORDED:
+            olo, ohi, ofront = (Vector(v) for v in RECORDED[name])
+        else:
+            old = load(os.path.join(art, old_rel))
+            olo, ohi = bounds(old)
+            ofront = front_of(old, front_mat)
+            print(f"[swap] record {name}: {tuple(round(v, 2) for v in olo)}, {tuple(round(v, 2) for v in ohi)}, {tuple(round(v, 2) for v in ofront)}")
         # The old origin sits at the base centre of the body: its mid-slice centre.
         h = ohi.z - olo.z
         print(f"[swap] old {name}: {ohi.x-olo.x:.2f} x {ohi.y-olo.y:.2f} x {h:.2f} m, front {tuple(round(v,2) for v in ofront)}")
 
         body = load(os.path.join(root, "SourceArt", "tripo", folder, f"{stem}.fbx"))
-        nfront = front_of(body)
-        turn = math.atan2(ofront.y, ofront.x) - math.atan2(nfront.y, nfront.x)
-        body.rotation_euler = (0, 0, turn)
-        bpy.ops.object.transform_apply(rotation=True)
-        lo, hi = bounds(body)
-        scale = h / (hi.z - lo.z)
-        mid = [v.co for v in body.data.vertices if lo.z + 0.3 * (hi.z - lo.z) < v.co.z < lo.z + 0.6 * (hi.z - lo.z)]
-        mc = sum((Vector((p.x, p.y, 0)) for p in mid), Vector()) / max(len(mid), 1)
-        base = Vector((mc.x, mc.y, lo.z))
+        if name == "FenceSection":
+            # A bay runs along x from the post at the origin (the builder's box collider is centred at +1 m
+            # in Unity, which is this -x after the export's axis swap), 2 m post to post, its height the old one's.
+            lo, hi = bounds(body)
+            if hi.y - lo.y > hi.x - lo.x:
+                body.rotation_euler = (0, 0, math.pi / 2)
+                bpy.ops.object.transform_apply(rotation=True)
+                lo, hi = bounds(body)
+            # Sized by length (the bays are placed every 2 m), not height: Tripo's proportions are longer than ours.
+            scale = (ohi.x - olo.x) / (hi.x - lo.x)
+            base = Vector((hi.x - ohi.x / scale, (lo.y + hi.y) / 2, lo.z))
+        elif name == "Sunflower":
+            # The head faces forward: from the stem's foot to the centre of the top of the plant.
+            lo, hi = bounds(body)
+            hgt = hi.z - lo.z
+            top = [v.co for v in body.data.vertices if v.co.z > lo.z + 0.8 * hgt]
+            foot = [v.co for v in body.data.vertices if v.co.z < lo.z + 0.1 * hgt]
+            tc = sum((Vector((q.x, q.y, 0)) for q in top), Vector()) / len(top)
+            fc = sum((Vector((q.x, q.y, 0)) for q in foot), Vector()) / len(foot)
+            nfront = (tc - fc).normalized()
+            turn = math.atan2(ofront.y, ofront.x) - math.atan2(nfront.y, nfront.x)
+            body.rotation_euler = (0, 0, turn)
+            bpy.ops.object.transform_apply(rotation=True)
+            lo, hi = bounds(body)
+            scale = h / (hi.z - lo.z)
+            foot = [v.co for v in body.data.vertices if v.co.z < lo.z + 0.1 * (hi.z - lo.z)]
+            fc = sum((Vector((q.x, q.y, 0)) for q in foot), Vector()) / len(foot)
+            base = Vector((fc.x, fc.y, lo.z))
+        else:
+            nfront = front_of(body)
+            turn = math.atan2(ofront.y, ofront.x) - math.atan2(nfront.y, nfront.x)
+            body.rotation_euler = (0, 0, turn)
+            bpy.ops.object.transform_apply(rotation=True)
+            lo, hi = bounds(body)
+            scale = h / (hi.z - lo.z)
+            mid = [v.co for v in body.data.vertices if lo.z + 0.3 * (hi.z - lo.z) < v.co.z < lo.z + 0.6 * (hi.z - lo.z)]
+            mc = sum((Vector((p.x, p.y, 0)) for p in mid), Vector()) / max(len(mid), 1)
+            base = Vector((mc.x, mc.y, lo.z))
         for v in body.data.vertices:
             v.co = (v.co - base) * scale
         bpy.ops.object.shade_smooth()
