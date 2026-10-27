@@ -25,14 +25,16 @@ namespace YBR.EditorTools
         public const string DorothyControllerPath = DorothyFolder + "/Dorothy.controller";
         const string k_DorothyMaterialPath = DorothyFolder + "/Materials/M_DorothyKansas.mat";
         const string k_DorothyTexture = DorothyFolder + "/Textures/T_Dorothy_BaseColor.png";
-        /// <summary>Tripo normalises the model to 1 unit tall; Dorothy is a nine-year-old of 1.22 m.</summary>
-        const float k_DorothyHeight = 1.22f;
+        /// <summary>Tripo normalises the model to 1 unit tall; Dorothy is a twelve-year-old of about 1.45 m
+        /// (user decision 2026-10-27; the Witch and Munchkins were sized to stand level with her).</summary>
+        const float k_DorothyHeight = 1.45f;
 
-        /// <summary>Clip files imported for Dorothy (in Animations/; Idle is in the model file). Walk, Jog, Run
-        /// and Throw are Mixamo clips (2026-10-27: "Happy Walk", "Jogging", "Running" in place, and "Throw",
-        /// downloaded without skin from X Bot); Throw plays once, the rest loop.</summary>
+        /// <summary>Clip files imported for Dorothy, all in Animations/. Idle is Tripo's preset on the first
+        /// (nine-year-old) model; Walk, Jog, Run and Throw are Mixamo clips (2026-10-27: "Happy Walk", "Jogging",
+        /// "Running" in place, and "Throw", downloaded without skin from X Bot); Throw plays once, the rest loop.
+        /// Every clip file keeps its own avatar, since none shares the current model's proportions (the
+        /// twelve-year-old model from 2026-10-27 carries no animation of its own).</summary>
         static readonly string[] k_DorothyClips = { "Idle", "Walk", "Jog", "Run", "Throw" };
-        static readonly string[] k_MixamoClips = { "Walk", "Jog", "Run", "Throw" };
         public const string ThrowTrigger = "Throw";
 
         /// <summary>
@@ -83,14 +85,11 @@ namespace YBR.EditorTools
             ProjectSetup.EnsureFolder(DorothyFolder + "/Materials");
             var material = GetOrCreateMaterial(k_DorothyMaterialPath, Color.white, 0.2f, k_DorothyTexture);
             HumanoidImport(model, null, "Idle", material);
-            var avatar = AssetDatabase.LoadAllAssetsAtPath(DorothyModelPath).OfType<Avatar>().First();
             foreach (var clip in k_DorothyClips)
             {
-                if (clip == "Idle")
-                    continue;
-                // Mixamo's skeleton-only files carry their own T-pose: each gets its own avatar.
+                // Each clip file carries its own rig (Tripo's first Dorothy, Mixamo's X Bot): each gets its own avatar.
                 if (AssetImporter.GetAtPath($"{DorothyFolder}/Animations/A_Dorothy_{clip}.fbx") is ModelImporter anim)
-                    HumanoidImport(anim, k_MixamoClips.Contains(clip) ? null : avatar, clip, material);
+                    HumanoidImport(anim, null, clip, material);
             }
             BuildDorothyController();
         }
@@ -141,7 +140,7 @@ namespace YBR.EditorTools
 
         static AnimationClip DorothyClip(string name)
         {
-            string path = name == "Idle" ? DorothyModelPath : $"{DorothyFolder}/Animations/A_Dorothy_{name}.fbx";
+            string path = $"{DorothyFolder}/Animations/A_Dorothy_{name}.fbx";
             var clip = AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().FirstOrDefault(c => c.name == name);
             if (clip == null)
                 Debug.LogWarning("[YBR] Dorothy has no clip " + name);

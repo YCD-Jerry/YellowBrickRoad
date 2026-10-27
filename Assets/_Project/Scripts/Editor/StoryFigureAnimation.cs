@@ -22,7 +22,8 @@ namespace YBR.EditorTools
             {
                 AnimationClip Clip(string path, string name) => AssetDatabase.LoadAllAssetsAtPath(path)
                     .OfType<AnimationClip>().First(c => c.name == name);
-                var idle = Clip(CharacterArt.DorothyModelPath, "Idle");
+                // Shared clips, all Humanoid: Idle is Tripo's preset kept in its own file (the current Dorothy model has none).
+                var idle = Clip(CharacterArt.DorothyFolder + "/Animations/A_Dorothy_Idle.fbx", "Idle");
                 var walk = Clip(CharacterArt.DorothyFolder + "/Animations/A_Dorothy_Walk.fbx", "Walk");
                 var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(k_StoryFigureController)
                     ?? AnimatorController.CreateAnimatorControllerAtPath(k_StoryFigureController);

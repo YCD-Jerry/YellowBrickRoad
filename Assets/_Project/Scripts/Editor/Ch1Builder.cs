@@ -203,7 +203,7 @@ namespace YBR.EditorTools
             // Spread beside and behind her (her own frame: x across, z ahead), none hidden behind her.
             var munchkinStands = new[] { new Vector3(-1.3f, 0f, -0.8f), new Vector3(1.0f, 0f, -0.7f), new Vector3(1.9f, 0f, -1.3f) };
             // Each has his own face (ART-127, from ART-120c) once Tripo has made him; until then the ART-124 Munchkin.
-            var munchkinModels = new[] { "Munchkin/SK_MunchkinElder", "Munchkin/SK_MunchkinMoustache", "Munchkin/SK_Munchkin" };
+            var munchkinModels = new[] { "Munchkin/SK_MunchkinElder", "Munchkin/SK_MunchkinMoustache", "Munchkin/SK_MunchkinThird" };
             for (int i = 0; i < 3; i++)
             {
                 string model = File.Exists($"{k_CharacterArt}/{munchkinModels[i]}.fbx") ? munchkinModels[i] : "Munchkin/SK_Munchkin";

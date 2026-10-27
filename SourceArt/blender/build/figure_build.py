@@ -30,6 +30,8 @@ FIGURES = {
     # ART-127: the other two Munchkins' faces; built once their Tripo exports are in SourceArt/tripo/.
     "MunchkinElder": ("munchkin_elder", 1.62, "Munchkin", None),
     "MunchkinMoustache": ("munchkin_moustache", 1.65, "Munchkin", None),
+    # ART-124 altB v2: the first Munchkin remade with a clean back of the head (the old one had a face there too).
+    "MunchkinThird": ("munchkin_third", 1.65, "Munchkin", None),
 }
 
 
