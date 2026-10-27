@@ -270,24 +270,26 @@ namespace YBR.EditorTools
         /// </summary>
         static void ForestLight(Light sun)
         {
-            sun.intensity = 1.15f;
-            sun.color = new Color(1f, 0.93f, 0.72f);
+            // docs/REFERENCE_SAC.md B16: a hard, bright sun and crisp shadows, next to no fog; the forest
+            // is dark only because the crowns shade it, and where the sun gets through it is bright.
+            sun.intensity = 2.0f;
+            sun.color = new Color(1f, 0.95f, 0.8f);
             sun.transform.rotation = Quaternion.Euler(52f, 28f, 0f);
-            sun.shadowStrength = 0.9f;
+            sun.shadowStrength = 1f;
             RenderSettings.sun = sun;
             var sky = AssetDatabase.LoadAssetAtPath<Material>(k_MaterialDir + "/OzSky.mat");
             if (sky != null)
                 RenderSettings.skybox = sky;
 
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.32f, 0.42f, 0.38f);
-            RenderSettings.ambientEquatorColor = new Color(0.28f, 0.36f, 0.24f);
-            RenderSettings.ambientGroundColor = new Color(0.1f, 0.12f, 0.08f);
+            RenderSettings.ambientSkyColor = new Color(0.4f, 0.52f, 0.6f);
+            RenderSettings.ambientEquatorColor = new Color(0.36f, 0.46f, 0.3f);
+            RenderSettings.ambientGroundColor = new Color(0.14f, 0.17f, 0.1f);
 
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Exponential;
-            RenderSettings.fogColor = new Color(0.46f, 0.56f, 0.44f);
-            RenderSettings.fogDensity = 0.022f;
+            RenderSettings.fogColor = new Color(0.62f, 0.72f, 0.66f);
+            RenderSettings.fogDensity = 0.006f;
         }
 
         /// <summary>On top of OzPost: a touch darker and greener, and the far blur closer in under the trees.</summary>
@@ -295,13 +297,13 @@ namespace YBR.EditorTools
         {
             if (profile.TryGet<UnityEngine.Rendering.Universal.ColorAdjustments>(out var adjustments))
             {
-                adjustments.postExposure.Override(-0.05f);
-                adjustments.colorFilter.Override(new Color(0.94f, 1f, 0.95f));
+                adjustments.postExposure.Override(0.05f);
+                adjustments.colorFilter.Override(new Color(0.96f, 1f, 0.97f));
             }
             if (profile.TryGet<UnityEngine.Rendering.Universal.DepthOfField>(out var depth))
             {
-                depth.gaussianStart.Override(18f);
-                depth.gaussianEnd.Override(55f);
+                depth.gaussianStart.Override(30f);
+                depth.gaussianEnd.Override(80f);
             }
             EditorUtility.SetDirty(profile);
             AssetDatabase.SaveAssets();
@@ -408,15 +410,12 @@ namespace YBR.EditorTools
                 var light = shaft.AddComponent<Light>();
                 light.type = LightType.Spot;
                 light.color = new Color(1f, 0.95f, 0.76f);
-                light.intensity = 7f * strength;
+                light.intensity = 9f * strength;
                 light.range = 24f;
                 light.spotAngle = 26f;
                 light.innerSpotAngle = 10f;
                 light.shadows = LightShadows.None;
-                // The haze: a long thin cylinder down the beam, its axis along the light.
-                var haze = Cyl("Haze", shaft.transform, new Vector3(0f, 0f, 9.5f), 1.3f, 13f, "Ch3_SunShaft", new Vector3(90f, 0f, 0f));
-                haze.transform.localScale = new Vector3(2.0f, 6.5f, 2.0f);
-                haze.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+                // No haze geometry (B16: no fog; its hard edges read as glass): the pool of light alone.
             }
         }
 

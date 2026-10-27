@@ -155,6 +155,8 @@ Claude 在 Blender 里整理、绑骨，再接 Mixamo 动作 → 导入 Unity
 
 ## 8. 当前进度（完成一步就更新这里）
 
+- **第三章画面对照第一轮**（2026-10-27 晚，Claude 第三章工作会话）：按 `docs/REFERENCE_SAC.md` B16：太阳 2.0 近白、硬阴影、雾 0.022 → 0.006、去掉阳光柱的雾气筒、环境光抬高。三机位 before/after 和参考并排在 `docs/reviews/ch3-graybox-20261027/before_after.jpg`。差距：树荫里的草仍偏暗，树种少，小木屋是方块；等 ART-138 总览图定调色再做下一轮。
+
 - **第三章「铁皮人」灰盒**（2026-10-27 晚，Claude 第三章工作会话）：`YBR/Build/Chapter 3 (The Tin Woodman)` 生成 `Ch3_TinWoodman.unity`，结构和第二章一样（标题卡 → 旁白两页 → 可玩 → 旁白两页 → "未完待续" → 回地图，通关解锁第四章入口，第四章仍"敬请期待"）。剧本 `docs/chapters/ch3_tin_woodman.md`（主体原著第五章，甲虫在第六章，章号都标了），文字 `Ch3.tsv`（103 条），流程 `Ch3Director.cs`，检查和截图 `docs/reviews/ch3-graybox-20261027/`。地图上第三章已可进入（`MenuBuilder.k_ChapterScenes[3]`）。玩法：循呻吟声找到锈住的铁皮人 → 他眼睛瞟向小木屋 → 按住 F 把稻草人举起来够高架子上的油壶 → 依次给脖子、手臂、腿上油（各按住 F，每次他多动一点：转头、放下斧头、踏步后跟随）→ 听他的故事（五页旁白）→ 按 F 请他砍开挡路的树枝 → 他踩到甲虫哭到下巴锈住，再上一次油（主题第二次："一个没有心的人，会为一只甲虫哭吗？"）→ 走出森林，雾散，地平线上绿光脉动两下。森林是 Quaternius 大树密植、绿灰雾、阳光柱聚光灯，暗但看得清。新建共享文件 `Scripts/Editor/OzProps.cs`（走路版稻草人和篮子，第二章没动）。取油壶选了"举起稻草人"方案；上油顺序按原著是脖子（PRD 写的下巴放到第六章眼泪那段）。ART-134 铁皮人、ART-135 小木屋和油壶已向 GPT 下单。OzLand / RoadPath / GrassField / CharacterArt / CompanionFollower 只调用没改。没有试玩。
 
 - **第一章画面对照第一轮（2026-10-27 晚，Claude 总指挥）**：按 `docs/REFERENCE_SAC.md` B16 改 `Ch1Builder.OzLight/OzPost`：太阳抬到 44°、近白、阴影全强；天空改蓝；雾从 0.011 降到 0.004 并改淡蓝；对比 14→18，去掉暖色滤镜和分离色调，Bloom 减半，景深推远；草地加 140 株叶子植物当蕨类（包里没有真蕨）。三机位改前改后对照和参数表在 `docs/reviews/ch1-look-20261027/`（`look_shots.cs` 可重跑，拍摄时饱和度临时调到 0）。还差：树种少且硬、远处地平线黄带、真蕨类。同一提交里带上了"沿着黄砖路"在 Ch1Builder 里的奥兹装 BodyOz、BasketGrip 和篮子模型接线（它的其他文件已在 d4d04fd）。
