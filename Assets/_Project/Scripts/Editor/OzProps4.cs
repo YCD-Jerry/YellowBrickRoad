@@ -325,7 +325,10 @@ namespace YBR.EditorTools
             // The Tripo model when it is in (OzProps.TinWoodmanModel, shared with Chapter 3), else two boxes.
             var model = TinWoodmanModel(root.transform);
             if (model != null)
+            {
                 bodyRenderer = model.GetComponentInChildren<SkinnedMeshRenderer>();
+                TinAxe(model.GetComponent<Animator>());
+            }
             else
             {
                 var visual = new GameObject("Visual").transform;
@@ -337,6 +340,56 @@ namespace YBR.EditorTools
             foreach (var child in root.GetComponentsInChildren<Transform>())
                 child.gameObject.layer = k_IgnoreRaycastLayer;
             return root.transform;
+        }
+
+        const string k_TinAxePath = "Assets/_Project/Art/Props/SM_TinAxe.fbx";
+
+        /// <summary>
+        /// His axe in his right fist: the Tripo SM_TinAxe (0.9 m, haft foot at its origin, haft up +y,
+        /// blades along ±x) when it is in, else a haft and a head of boxes. Held a third of the way up
+        /// the haft, the head below the fist, a blade facing forward, in Chapter 3's grip frame (hand
+        /// bone turned 180° about z: the haft runs down its -y, forward is its +z). Not solid.
+        /// </summary>
+        static void TinAxe(Animator animator)
+        {
+            var hand = animator != null ? animator.GetBoneTransform(HumanBodyBones.RightHand) : null;
+            if (hand == null)
+                return;
+            var grip = BoneMount("AxeGrip", hand, hand.position, hand.rotation * Quaternion.Euler(0f, 0f, 180f));
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(k_TinAxePath);
+            Transform axe;
+            if (asset != null)
+            {
+                axe = ((GameObject)PrefabUtility.InstantiatePrefab(asset, grip)).transform;
+                axe.name = "SM_TinAxe";
+                // The model's +y onto the grip's -y and its +x (a blade) onto the grip's +z; foot 0.3 m above the fist.
+                // The fist is about 8 cm down the fingers from the hand bone.
+                axe.SetLocalPositionAndRotation(new Vector3(0f, 0.22f, 0f), Quaternion.LookRotation(Vector3.right, Vector3.down));
+                axe.localScale = Vector3.one;
+                // The FBX's own material comes in without its texture: Chapter 4's carries T_TinAxe_BaseColor.
+                var texture = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Props/T_TinAxe_BaseColor.png");
+                if (texture != null)
+                {
+                    var material = Mat("Ch4_TinAxe", Color.white);
+                    material.SetTexture("_BaseMap", texture);
+                    EditorUtility.SetDirty(material);
+                    foreach (var renderer in axe.GetComponentsInChildren<Renderer>())
+                        renderer.sharedMaterial = material;
+                }
+            }
+            else
+            {
+                axe = new GameObject("SM_TinAxe").transform;
+                axe.SetParent(grip, false);
+                Cyl("Haft", axe, new Vector3(0f, -0.23f, 0f), 0.025f, 0.9f, "Ch4_Bark");
+                Slab("AxeHead", axe, new Vector3(0f, -0.6f, 0.07f), new Vector3(0.05f, 0.2f, 0.26f), "Ch4_TinDark");
+            }
+            foreach (var t in axe.GetComponentsInChildren<Transform>())
+            {
+                t.gameObject.layer = k_IgnoreRaycastLayer;
+                foreach (var c in t.GetComponents<Collider>())
+                    Object.DestroyImmediate(c);
+            }
         }
 
         /// <summary>
