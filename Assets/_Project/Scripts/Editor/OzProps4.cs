@@ -233,7 +233,8 @@ namespace YBR.EditorTools
             SetFloat(follower, "m_RunSpeed", 5.5f);
             follower.enabled = false;
 
-            var visual = new GameObject("Visual").transform;
+            // SM_CowardlyLion: the placeholder the Tripo lion (ART-140) replaces; sizes in docs/chapters/ch4_cowardly_lion.md.
+            var visual = new GameObject("SM_CowardlyLion").transform;
             visual.SetParent(root.transform, false);
             var body = Slab("Body", visual, new Vector3(0f, 0.95f, -0.2f), new Vector3(0.9f, 0.9f, 1.9f), "Ch4_LionFur");
             Slab("Mane", visual, new Vector3(0f, 1.3f, 0.75f), new Vector3(1.1f, 1.0f, 0.5f), "Ch4_Mane");
@@ -311,7 +312,8 @@ namespace YBR.EditorTools
             capsule.radius = 0.5f;
             capsule.height = 2.4f;
             root.AddComponent<Rigidbody>().isKinematic = true;
-            var visual = new GameObject("Visual").transform;
+            // SM_Kalidah: the placeholder the Tripo Kalidah (ART-141) replaces; sizes in docs/chapters/ch4_cowardly_lion.md.
+            var visual = new GameObject("SM_Kalidah").transform;
             visual.SetParent(root.transform, false);
             Slab("Body", visual, new Vector3(0f, 0.85f, -0.15f), new Vector3(1.0f, 1.0f, 1.8f), "Ch4_KalidahFur");
             Slab("Head", visual, new Vector3(0f, 1.3f, 0.95f), new Vector3(0.6f, 0.55f, 0.6f), "Ch4_KalidahHead");

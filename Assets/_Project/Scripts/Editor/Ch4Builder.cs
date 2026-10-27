@@ -248,7 +248,7 @@ namespace YBR.EditorTools
             {
                 floor.SetTexture("_BaseMap", meadow.GetTexture("_BaseMap"));
                 floor.SetTextureScale("_BaseMap", meadow.GetTextureScale("_BaseMap"));
-                floor.SetColor("_BaseColor", new Color(0.46f, 0.5f, 0.38f));
+                floor.SetColor("_BaseColor", new Color(0.54f, 0.58f, 0.44f));
                 EditorUtility.SetDirty(floor);
             }
             Mat("Ch4_LionFur", new Color(0.8f, 0.58f, 0.28f));
@@ -257,8 +257,9 @@ namespace YBR.EditorTools
             Metal("Ch4_TinDark", new Color(0.52f, 0.55f, 0.58f), 0.6f, 0.9f);
             Mat("Ch4_KalidahFur", new Color(0.28f, 0.19f, 0.12f));
             Mat("Ch4_KalidahHead", new Color(0.85f, 0.5f, 0.16f));
-            Mat("Ch4_DeadWood", new Color(0.36f, 0.28f, 0.18f));
-            Mat("Ch4_DeadLeaf", new Color(0.55f, 0.4f, 0.2f));
+            // Dead branches and leaves pale and dry against the darker floor, so they read on the bricks.
+            Mat("Ch4_DeadWood", new Color(0.52f, 0.42f, 0.3f));
+            Mat("Ch4_DeadLeaf", new Color(0.72f, 0.52f, 0.26f));
             Mat("Ch4_Bark", new Color(0.3f, 0.22f, 0.14f));
             Mat("Ch4_Leaves", new Color(0.18f, 0.36f, 0.13f));
             Mat("Ch4_Rock", new Color(0.26f, 0.27f, 0.3f));
@@ -266,26 +267,29 @@ namespace YBR.EditorTools
         }
 
         /// <summary>
-        /// Deeper than Chapter 3's forest: the same hard, near-white sun (REFERENCE_SAC B16) a shade
-        /// dimmer, the ambient under the leaves a shade darker, a touch more fog. Dark, but everything
-        /// near is clear and the light that gets through is bright.
+        /// Deeper than Chapter 3's forest, but "dark and clear" (look round one, REFERENCE_SAC B16): the
+        /// same hard near-white sun, the shade a step darker than Chapter 3's yet never black (shadow
+        /// strength 0.85), no grey haze: only Chapter 1's thin blue distance fog. The darkness comes from
+        /// the crowns; what gets through them is bright.
         /// </summary>
         static void DeepForestLight(Light sun)
         {
-            sun.intensity = 1.75f;
+            sun.intensity = 1.9f;
             sun.transform.rotation = Quaternion.Euler(50f, 24f, 0f);
-            RenderSettings.ambientSkyColor = new Color(0.36f, 0.46f, 0.56f);
-            RenderSettings.ambientEquatorColor = new Color(0.3f, 0.4f, 0.26f);
-            RenderSettings.ambientGroundColor = new Color(0.1f, 0.13f, 0.08f);
-            RenderSettings.fogColor = new Color(0.56f, 0.66f, 0.6f);
-            RenderSettings.fogDensity = 0.0085f;
+            sun.shadowStrength = 0.85f;
+            RenderSettings.ambientSkyColor = new Color(0.44f, 0.54f, 0.64f);
+            RenderSettings.ambientEquatorColor = new Color(0.39f, 0.49f, 0.32f);
+            RenderSettings.ambientGroundColor = new Color(0.18f, 0.22f, 0.12f);
+            RenderSettings.fogColor = new Color(0.84f, 0.9f, 0.97f);
+            RenderSettings.fogDensity = 0.004f;
+            DynamicGI.UpdateEnvironment();
         }
 
         /// <summary>On top of ForestPost: a touch darker still.</summary>
         static void DeepForestPost(VolumeProfile profile)
         {
             if (profile.TryGet<UnityEngine.Rendering.Universal.ColorAdjustments>(out var adjustments))
-                adjustments.postExposure.Override(-0.05f);
+                adjustments.postExposure.Override(0f);
             EditorUtility.SetDirty(profile);
             AssetDatabase.SaveAssets();
         }
@@ -296,7 +300,9 @@ namespace YBR.EditorTools
             var root = new GameObject("SunShafts").transform;
             root.SetParent(parent);
             var sunDirection = Quaternion.Euler(50f, 24f, 0f) * Vector3.forward;
-            foreach (var (x, z, strength) in new[] { (1f, -46f, 1f), (0f, -24f, 0.9f), (1f, -2f, 1f), (0.5f, 7f, 0.8f), (1f, 28f, 1f), (k_BridgeTreeBase.x + 2f, k_BridgeTreeBase.z - 3f, 0.8f) })
+            // Round one: more pools, so the road walks from light to shade to light (ART-142's shafts).
+            foreach (var (x, z, strength) in new[] { (1f, -52f, 0.9f), (1f, -46f, 1f), (-4f, -38f, 0.8f), (0f, -24f, 0.9f), (-6f, -31f, 0.7f), (1f, -2f, 1f),
+                (0.5f, 7f, 0.8f), (2f, 19f, 0.9f), (1f, 28f, 1f), (k_BridgeTreeBase.x + 2f, k_BridgeTreeBase.z - 3f, 0.8f) })
             {
                 var ground = OnGround4(x, z);
                 var shaft = new GameObject("SunShaft");
