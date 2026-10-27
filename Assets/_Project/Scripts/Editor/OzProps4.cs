@@ -286,11 +286,18 @@ namespace YBR.EditorTools
             SetFloat(follower, "m_CatchUpDistance", 8f);
             SetFloat(follower, "m_WalkSpeed", 2.2f);
             SetFloat(follower, "m_RunSpeed", 4.2f);
-            var visual = new GameObject("Visual").transform;
-            visual.SetParent(root.transform, false);
-            var body = Slab("Body", visual, new Vector3(0f, 0.8f, 0f), new Vector3(0.5f, 1.2f, 0.3f), "Ch4_Tin");
-            Slab("Head", visual, new Vector3(0f, 1.62f, 0f), new Vector3(0.32f, 0.34f, 0.32f), "Ch4_TinDark");
-            bodyRenderer = body.GetComponent<Renderer>();
+            // The Tripo model when it is in (OzProps.TinWoodmanModel, shared with Chapter 3), else two boxes.
+            var model = TinWoodmanModel(root.transform);
+            if (model != null)
+                bodyRenderer = model.GetComponentInChildren<SkinnedMeshRenderer>();
+            else
+            {
+                var visual = new GameObject("Visual").transform;
+                visual.SetParent(root.transform, false);
+                var body = Slab("Body", visual, new Vector3(0f, 0.8f, 0f), new Vector3(0.5f, 1.2f, 0.3f), "Ch4_Tin");
+                Slab("Head", visual, new Vector3(0f, 1.62f, 0f), new Vector3(0.32f, 0.34f, 0.32f), "Ch4_TinDark");
+                bodyRenderer = body.GetComponent<Renderer>();
+            }
             foreach (var child in root.GetComponentsInChildren<Transform>())
                 child.gameObject.layer = k_IgnoreRaycastLayer;
             return root.transform;

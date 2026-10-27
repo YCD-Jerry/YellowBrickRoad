@@ -14,6 +14,50 @@ namespace YBR.EditorTools
     /// </summary>
     public static partial class Ch0GrayboxBuilder
     {
+        const string k_TinWoodmanModel = "TinWoodman/SK_TinWoodman";
+
+        /// <summary>
+        /// The Tripo Tin Woodman (ART-134; SK_TinWoodman, 1.8 m, Mixamo bones) under `root`, whose pivot is at
+        /// his feet: Humanoid through the story-figure pipeline (the shared Idle/Walk/Run controller,
+        /// HumanoidAnimator driven by his agent, FootGrounder), on the ignored layer, his texture a little
+        /// cooler and more metal (it comes in creamy). Null when the model isn't imported, and the caller
+        /// keeps its boxes. Chapters 3 and 4 both place him through this.
+        /// </summary>
+        static GameObject TinWoodmanModel(Transform root)
+        {
+            var asset = FigureModel($"{k_CharacterArt}/{k_TinWoodmanModel}.fbx");
+            if (asset == null)
+                return null;
+            var model = (GameObject)PrefabUtility.InstantiatePrefab(asset, root);
+            model.name = "Model";
+            model.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            ConfigureStoryFigureAnimation(root.gameObject, model);
+            var skin = FigureMaterial(k_TinWoodmanModel);
+            skin.SetColor("_BaseColor", new Color(0.8f, 0.86f, 0.96f));
+            skin.SetFloat("_Metallic", 0.55f);
+            skin.SetFloat("_Smoothness", 0.55f);
+            EditorUtility.SetDirty(skin);
+            foreach (var renderer in model.GetComponentsInChildren<Renderer>())
+                renderer.sharedMaterial = skin;
+            foreach (var child in model.GetComponentsInChildren<Transform>())
+                child.gameObject.layer = k_IgnoreRaycastLayer;
+            return model;
+        }
+
+        /// <summary>
+        /// A child of `bone` that keeps world size 1 (Mixamo bones carry the skeleton's x0.01 import scale),
+        /// placed at `world` and turned to `rotation`: where props and markers ride on a rigged figure.
+        /// </summary>
+        static Transform BoneMount(string name, Transform bone, Vector3 world, Quaternion rotation)
+        {
+            var mount = new GameObject(name) { layer = k_IgnoreRaycastLayer }.transform;
+            mount.SetParent(bone, false);
+            mount.SetPositionAndRotation(world, rotation);
+            var scale = bone.lossyScale;
+            mount.localScale = new Vector3(1f / scale.x, 1f / scale.y, 1f / scale.z);
+            return mount;
+        }
+
         /// <summary>The Scarecrow's colours, the same values Chapter 2 sets (Mat writes them on every build).</summary>
         static void ScarecrowMaterials()
         {

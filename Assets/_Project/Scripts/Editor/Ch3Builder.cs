@@ -600,11 +600,75 @@ namespace YBR.EditorTools
             parts.Head = head;
             parts.Jaw = jaw;
 
+            // The Tripo model (ART-134) when it is in. The stand-in's pieces go dark but its pivots stay:
+            // the director keeps turning Head, ShoulderL/R and HipL/R, and PivotPose lays those turns over
+            // the skeleton as muscles. Rust, tears and the axe move onto his bones.
+            var model = TinWoodmanModel(root.transform);
+            if (model != null)
+            {
+                var animator = model.GetComponent<Animator>();
+                Transform B(HumanBodyBones bone) => animator.GetBoneTransform(bone);
+                var keep = new HashSet<Transform>();
+                foreach (var t in parts.Axe.GetComponentsInChildren<Transform>(true))
+                    keep.Add(t);
+                foreach (var r in visual.GetComponentsInChildren<Renderer>(true))
+                    if (!keep.Contains(r.transform) && r.name != "Rust" && r.name != "Tear")
+                        r.enabled = false;
+                void Onto(GameObject piece, Transform bone)
+                {
+                    if (piece == null || bone == null)
+                        return;
+                    var world = piece.transform.lossyScale * 0.6f;     // the model's joints are slimmer than the stand-in's
+                    piece.transform.SetParent(bone, false);
+                    piece.transform.localPosition = Vector3.zero;
+                    var scale = bone.lossyScale;
+                    piece.transform.localScale = new Vector3(world.x / scale.x, world.y / scale.y, world.z / scale.z);
+                }
+                // Rust rings: neck; shoulders then elbows; hips then knees (the order they were made in); jaw on the head.
+                foreach (var rust in parts.NeckRust)
+                    Onto(rust, B(HumanBodyBones.Neck));
+                Onto(parts.ArmRust[0], B(HumanBodyBones.LeftUpperArm));
+                Onto(parts.ArmRust[1], B(HumanBodyBones.LeftLowerArm));
+                Onto(parts.ArmRust[2], B(HumanBodyBones.RightUpperArm));
+                Onto(parts.ArmRust[3], B(HumanBodyBones.RightLowerArm));
+                Onto(parts.LegRust[0], B(HumanBodyBones.LeftUpperLeg));
+                Onto(parts.LegRust[1], B(HumanBodyBones.LeftLowerLeg));
+                Onto(parts.LegRust[2], B(HumanBodyBones.RightUpperLeg));
+                Onto(parts.LegRust[3], B(HumanBodyBones.RightLowerLeg));
+                var headBone = B(HumanBodyBones.Head);
+                for (int i = 0; i < parts.JawRust.Count; i++)
+                {
+                    Onto(parts.JawRust[i], headBone);
+                    parts.JawRust[i].transform.position = headBone.position + root.transform.right * (i == 0 ? -0.09f : 0.09f) - root.transform.up * 0.03f;
+                }
+                for (int i = 0; i < parts.Tears.Count; i++)
+                {
+                    var tear = parts.Tears[i];
+                    Onto(tear.gameObject, headBone);
+                    tear.position = headBone.position + root.transform.forward * 0.11f + root.transform.up * 0.06f + root.transform.right * (i == 0 ? -0.05f : 0.05f);
+                }
+                // The axe in his right fist (the fingers run along the hand bone's +y; the haft down past them),
+                // and the carrying place on his back by the right shoulder.
+                var hand = B(HumanBodyBones.RightHand);
+                var grip = BoneMount("AxeGrip", hand, hand.position, hand.rotation * Quaternion.Euler(0f, 0f, 180f));
+                parts.Axe.SetParent(grip, false);
+                parts.Axe.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+                parts.HandR = grip;
+                var spine = B(HumanBodyBones.UpperChest) ?? B(HumanBodyBones.Chest);
+                var shoulderMount = BoneMount("AxeShoulder", spine, parts.AxeShoulder.position, parts.AxeShoulder.rotation);
+                Object.DestroyImmediate(parts.AxeShoulder.gameObject);
+                parts.AxeShoulder = shoulderMount;
+                model.AddComponent<PivotPose>().Configure(parts.Head, parts.ShoulderL, parts.ShoulderR, parts.HipL, parts.HipR, agent);
+            }
+
             foreach (var child in root.GetComponentsInChildren<Transform>())
                 child.gameObject.layer = k_IgnoreRaycastLayer;
 
             // What the player presses F on: a look from the front, and the four joints (hold F), his children.
-            var bodyRenderer = visual.Find("Body").GetComponent<Renderer>();
+            // With the model in, every prompt highlights the model itself (the stand-in's pieces are dark).
+            var skinned = model != null ? model.GetComponentInChildren<SkinnedMeshRenderer>() : null;
+            Renderer Lit(Renderer piece) => skinned != null ? skinned : piece;
+            var bodyRenderer = Lit(visual.Find("Body").GetComponent<Renderer>());
             parts.Look = Spot("LookAtTinMan", root.transform, ground + facing * Vector3.forward * 0.8f + Vector3.up * 1.4f, Ch3("ch3_prompt_look"), 3.6f, bodyRenderer);
             Interactable Oil(string name, Transform focus, Renderer highlight, float radius)
             {
@@ -612,10 +676,10 @@ namespace YBR.EditorTools
                 spot.Configure(Ch3("ch3_prompt_oil"), InteractionKind.Hold, radius, highlight, 1.2f, focus);
                 return spot;
             }
-            parts.OilNeck = Oil("OilNeck", head, head.Find("Skull").GetComponent<Renderer>(), 2.6f);
-            parts.OilArms = Oil("OilArms", parts.ShoulderR, parts.ShoulderR.Find("UpperArm").GetComponent<Renderer>(), 2.6f);
-            parts.OilLegs = Oil("OilLegs", parts.HipL, parts.HipL.Find("Thigh").GetComponent<Renderer>(), 2.6f);
-            parts.OilJaw = Oil("OilJaw", jaw, jaw.Find("Chin").GetComponent<Renderer>(), 2.6f);
+            parts.OilNeck = Oil("OilNeck", head, Lit(head.Find("Skull").GetComponent<Renderer>()), 2.6f);
+            parts.OilArms = Oil("OilArms", parts.ShoulderR, Lit(parts.ShoulderR.Find("UpperArm").GetComponent<Renderer>()), 2.6f);
+            parts.OilLegs = Oil("OilLegs", parts.HipL, Lit(parts.HipL.Find("Thigh").GetComponent<Renderer>()), 2.6f);
+            parts.OilJaw = Oil("OilJaw", jaw, Lit(jaw.Find("Chin").GetComponent<Renderer>()), 2.6f);
             return root.transform;
         }
 
