@@ -31,8 +31,15 @@ namespace YBR.Narrative
         [Header("Dorothy")]
         [SerializeField] PlayerController m_Player;
         [SerializeField] PlayerInteractor m_Interactor;
+        [Tooltip("Where she holds the stick: a grip on her right hand bone when the model is in, else a marker.")]
         [SerializeField] Transform m_Hand;
         [SerializeField] Light m_WarmGlow;
+        [Tooltip("Her Animator; its \"Throw\" trigger plays the throw, if the controller has one.")]
+        [SerializeField] Animator m_DorothyAnimator;
+        [Tooltip("Seconds into the throw when the stick leaves her hand.")]
+        [SerializeField] float m_ThrowRelease = 0.42f;
+        [Tooltip("Seconds she stands still for the throw.")]
+        [SerializeField] float m_ThrowDuration = 0.9f;
 
         [Header("Toto")]
         [SerializeField] CompanionFollower m_Toto;
@@ -282,8 +289,7 @@ namespace YBR.Narrative
                 yield return null;
                 yield return new WaitUntil(() => GameInput.Interact.WasPressedThisFrame() && PlayerCanAct);
                 m_Hud.SetManualPrompt(null);
-                ThrowStick();
-                AudioDirector.PlayAt("SFX-04", m_Hand.position, 0.8f);
+                yield return ThrowStick();
                 m_TotoBark.Bark();
 
                 yield return new WaitForSeconds(0.4f);
@@ -332,14 +338,43 @@ namespace YBR.Narrative
             m_Stick.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
         }
 
-        void ThrowStick()
+        /// <summary>
+        /// She turns to where the camera looks and throws: the stick stays in her hand through the wind-up
+        /// and leaves it at the release moment, from wherever her hand is then. Without a throw clip it
+        /// leaves at once.
+        /// </summary>
+        IEnumerator ThrowStick()
         {
             var view = Camera.main != null ? Camera.main.transform.forward : m_Player.transform.forward;
             var direction = Vector3.ProjectOnPlane(view, Vector3.up).normalized;
+            bool animated = m_DorothyAnimator != null && HasTrigger(m_DorothyAnimator, "Throw");
+            if (animated)
+            {
+                SetPlayerControl(false);
+                m_Player.transform.rotation = Quaternion.LookRotation(direction, Vector3.up);
+                m_DorothyAnimator.SetTrigger("Throw");
+                yield return new WaitForSeconds(m_ThrowRelease);
+            }
             m_Stick.transform.SetParent(null, true);
             SetStickPhysics(true);
             m_Stick.linearVelocity = direction * 7.5f + Vector3.up * 4.5f;
             m_Stick.angularVelocity = Random.insideUnitSphere * 8f;
+            AudioDirector.PlayAt("SFX-04", m_Stick.position, 0.8f);
+            if (animated)
+            {
+                yield return new WaitForSeconds(Mathf.Max(0f, m_ThrowDuration - m_ThrowRelease));
+                SetPlayerControl(true);
+            }
+        }
+
+        static bool HasTrigger(Animator animator, string name)
+        {
+            if (animator.runtimeAnimatorController == null)
+                return false;
+            foreach (var p in animator.parameters)
+                if (p.type == AnimatorControllerParameterType.Trigger && p.name == name)
+                    return true;
+            return false;
         }
 
         void DropStickAt(Vector3 position)

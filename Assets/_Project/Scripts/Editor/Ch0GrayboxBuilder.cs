@@ -224,7 +224,12 @@ namespace YBR.EditorTools
             Set(director, "m_Wind", wind);
             Set(director, "m_Player", player.GetComponent<PlayerController>());
             Set(director, "m_Interactor", player.GetComponent<PlayerInteractor>());
-            Set(director, "m_Hand", hand);
+            // With the model in, the stick is held in her real right hand and leaves it mid-throw.
+            var grip = player.GetComponentsInChildren<Transform>().FirstOrDefault(t => t.name == "StickGrip");
+            Set(director, "m_Hand", grip != null ? grip : hand);
+            var dorothyAnimator = player.transform.Find("Body")?.GetComponent<Animator>();
+            if (dorothyAnimator != null)
+                Set(director, "m_DorothyAnimator", dorothyAnimator);
             Set(director, "m_WarmGlow", glow);
             Set(director, "m_Toto", toto);
             Set(director, "m_TotoBark", totoBark);
@@ -894,6 +899,14 @@ namespace YBR.EditorTools
                 root.AddComponent<HumanoidAnimator>().Configure(animator);
                 foreach (var child in visual.GetComponentsInChildren<Transform>())
                     child.gameObject.layer = k_IgnoreRaycastLayer;
+                // A grip in her right palm for things she holds in that hand (the prologue's stick).
+                var rightHand = animator.GetBoneTransform(HumanBodyBones.RightHand);
+                if (rightHand != null)
+                {
+                    var grip = new GameObject("StickGrip").transform;
+                    grip.SetParent(rightHand, false);
+                    grip.localPosition = new Vector3(0f, 0.07f, 0.02f);
+                }
             }
             else
             {

@@ -28,8 +28,10 @@ namespace YBR.EditorTools
         /// <summary>Tripo normalises the model to 1 unit tall; Dorothy is a nine-year-old of 1.22 m.</summary>
         const float k_DorothyHeight = 1.22f;
 
-        /// <summary>Clip files imported for Dorothy (in Animations/; Idle is in the model file).</summary>
-        static readonly string[] k_DorothyClips = { "Idle", "Walk", "Run" };
+        /// <summary>Clip files imported for Dorothy (in Animations/; Idle is in the model file). Throw is
+        /// optional and plays once; the rest loop.</summary>
+        static readonly string[] k_DorothyClips = { "Idle", "Walk", "Run", "Throw" };
+        public const string ThrowTrigger = "Throw";
 
         /// <summary>
         /// Locomotion: clip, the travel speed (m/s) it is blended at, and its playback rate. Tripo's walk looked
@@ -121,7 +123,7 @@ namespace YBR.EditorTools
                         takeName = take.name,
                         firstFrame = take.startTime * take.sampleRate,
                         lastFrame = take.stopTime * take.sampleRate,
-                        loopTime = true,
+                        loopTime = clipName != "Throw",
                         lockRootRotation = true,
                         lockRootHeightY = true,
                         lockRootPositionXZ = true,
@@ -166,6 +168,24 @@ namespace YBR.EditorTools
                 children.Add(new ChildMotion { motion = DorothyClip(clip), threshold = speed, timeScale = rate, directBlendParameter = SpeedParam });
             tree.children = children.ToArray();
             controller.layers[0].stateMachine.defaultState = locomotion;
+
+            // The prologue's stick throw, when its clip is in: from anywhere on the trigger, back to moving after.
+            var throwClip = AssetDatabase.LoadAllAssetsAtPath($"{DorothyFolder}/Animations/A_Dorothy_Throw.fbx")
+                .OfType<AnimationClip>().FirstOrDefault(c => c.name == "Throw");
+            if (throwClip != null)
+            {
+                controller.AddParameter(ThrowTrigger, AnimatorControllerParameterType.Trigger);
+                var throwState = machine.AddState("Throw");
+                throwState.motion = throwClip;
+                var into = machine.AddAnyStateTransition(throwState);
+                into.AddCondition(AnimatorConditionMode.If, 0f, ThrowTrigger);
+                into.duration = 0.1f;
+                into.canTransitionToSelf = false;
+                var back = throwState.AddTransition(locomotion);
+                back.hasExitTime = true;
+                back.exitTime = 0.85f;
+                back.duration = 0.2f;
+            }
             AssetDatabase.SaveAssets();
         }
 
