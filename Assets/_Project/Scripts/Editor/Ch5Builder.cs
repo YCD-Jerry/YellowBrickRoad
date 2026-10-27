@@ -85,6 +85,7 @@ namespace YBR.EditorTools
             OzLight(sun);           // REFERENCE_SAC B16: a hard, near-white sun, thin blue haze, clear sky
 
             var environment = new GameObject("Environment");
+            OzClouds.Build(environment.transform, 15, 200f, 70f, 14);     // fair-weather sky
             var surface = environment.AddComponent<NavMeshSurface>();
             surface.agentTypeID = NavAgents.Dog();
             surface.collectObjects = CollectObjects.All;
@@ -140,6 +141,7 @@ namespace YBR.EditorTools
             var truck = BuildMouseTruck(land, OnGround5(k_TruckAt.x, k_TruckAt.y), out var truckBed);
             int poppies = BuildPoppies(land, Ch5Bare, 51);
             BuildCh5Woods(land, Ch5Bare, Ch5SouthBank - 3f, 23);
+            BuildCh5Banks(land, 29);
             BuildCh5Grass(land);
 
             // ---- Dorothy on the bank, Toto, the Scarecrow with the basket, the Tin Woodman, the Lion ----
@@ -275,7 +277,8 @@ namespace YBR.EditorTools
             {
                 meadow.SetTexture("_BaseMap", oz.GetTexture("_BaseMap"));
                 meadow.SetTextureScale("_BaseMap", new Vector2((OzLand.GroundEast - OzLand.GroundWest) / 6f, (OzLand.GroundNorth + 60f) / 6f));
-                meadow.SetColor("_BaseColor", new Color(0.9f, 0.97f, 0.86f));
+                // Look round one: the meadow read neon against ART-142/B16; a calmer green.
+                meadow.SetColor("_BaseColor", new Color(0.82f, 0.88f, 0.76f));
                 EditorUtility.SetDirty(meadow);
             }
             // The river: Chapter 1's clear running water (YBR/OzWater), deeper and bluer, flowing east faster.
@@ -317,7 +320,7 @@ namespace YBR.EditorTools
             float Off(Vector2[] line) => OzLand.DistanceToPolyline(flat, line, out _);
             return Off(s_Ch5RoadSouth) < 2.9f || Off(s_Ch5RoadNorth) < 2.9f
                 || Vector2.Distance(flat, new Vector2(k_Ch5Start.x, k_Ch5Start.z)) < 5f
-                || Mathf.Abs(p.z - k_Ch5RiverCentre) < k_Ch5RiverHalf + 1.2f
+                || Mathf.Abs(p.z - RiverCentre5(p.x)) < k_Ch5RiverHalf + 1.2f
                 || k_RaftTrees.Any(t => Vector2.Distance(flat, new Vector2(t.x, t.z)) < 2.5f)
                 || Vector2.Distance(flat, k_WakeSpot) < 4.5f
                 || Vector2.Distance(flat, k_TruckAt) < 2.2f
@@ -339,9 +342,8 @@ namespace YBR.EditorTools
             field.Shape(new Vector2(10f, 5f), 30f, 56f, 7f, 2.5f, null, 0.1f, 0.05f, 25);
             GrassField.Lane Lane(Vector2[] points, float halfWidth) => new() { Points = points, HalfWidth = halfWidth };
             // The river as a lane too: GrassField samples OzLand, which knows nothing of the cut.
-            Vector2[] Across(float z) => new[] { new Vector2(-70f, z), new Vector2(70f, z) };
             field.Configure(material,
-                new[] { Lane(s_Ch5RoadSouth, 1.4f), Lane(s_Ch5RoadNorth, 1.4f), Lane(Across(k_Ch5RiverCentre), k_Ch5RiverHalf + 0.6f) },
+                new[] { Lane(s_Ch5RoadSouth, 1.4f), Lane(s_Ch5RoadNorth, 1.4f), Lane(RiverLine5(), k_Ch5RiverHalf + 0.6f) },
                 new[] { new Vector3(k_Ch5Start.x, k_Ch5Start.z, 2f), new Vector3(k_RaftAt.x, k_RaftAt.z - 1.5f, 2.5f) },
                 // The poppy bed itself is the flowers' own: thinner grass there.
                 new[] { new Rect(14f, Ch5NorthBank + 2f, 46f, 34f) },

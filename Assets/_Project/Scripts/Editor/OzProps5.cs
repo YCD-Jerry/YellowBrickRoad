@@ -34,9 +34,31 @@ namespace YBR.EditorTools
         /// Chapter 5's ground: OzLand's meadow far from the river, flat land near it, and the river bed
         /// cut between the banks. Everything in the chapter stands on this, not on OzLand.
         /// </summary>
+        /// <summary>
+        /// The river's middle at x: not a ruler line (look round one) but bending gently either way, from a
+        /// little noise, within 1.8 m of k_Ch5RiverCentre so the walls still fit. Straight where the raft is
+        /// moored and built (x -1..14) and where it is towed ashore (x 34..48), so those stay where the
+        /// story puts them.
+        /// </summary>
+        static float RiverCentre5(float x)
+        {
+            float Calm(float from, float to) => Mathf.SmoothStep(0f, 1f, Mathf.Max(Mathf.InverseLerp(from, from - 6f, x), Mathf.InverseLerp(to, to + 6f, x)));
+            float bend = 1.2f * Mathf.Sin(0.11f * x + 0.6f) + 0.6f * Mathf.Sin(0.29f * x + 2.1f);
+            return k_Ch5RiverCentre + bend * Mathf.Min(Calm(-1f, 14f), Calm(34f, 48f));
+        }
+
+        /// <summary>The river's middle as a line across the land (for GrassField's lanes).</summary>
+        static Vector2[] RiverLine5()
+        {
+            var line = new List<Vector2>();
+            for (float x = OzLand.GroundWest; x <= OzLand.GroundEast; x += 2f)
+                line.Add(new Vector2(x, RiverCentre5(x)));
+            return line.ToArray();
+        }
+
         static float Ch5Ground(float x, float z)
         {
-            float away = Mathf.Abs(z - k_Ch5RiverCentre);
+            float away = Mathf.Abs(z - RiverCentre5(x));
             float hills = OzLand.GroundHeight(x, z) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(k_Ch5FlatHalf, k_Ch5HillsFrom, away));
             if (away >= k_Ch5RiverHalf)
                 return hills;
@@ -115,7 +137,8 @@ namespace YBR.EditorTools
             Object.DestroyImmediate(water.GetComponent<Collider>());
             water.transform.SetParent(river);
             water.transform.position = new Vector3(0f, k_Ch5Water, k_Ch5RiverCentre);
-            water.transform.localScale = new Vector3(14.2f, 1f, (k_Ch5RiverHalf * 2f + 1f) / 10f);
+            // Wide enough for the bends; past the banks the plane is under the ground.
+            water.transform.localScale = new Vector3(14.2f, 1f, (k_Ch5RiverHalf * 2f + 5f) / 10f);
             water.GetComponent<Renderer>().sharedMaterial = s_Materials["Ch5_River"];
             water.layer = k_IgnoreRaycastLayer;
             var parts = new RiverParts { Water = water };
@@ -386,9 +409,11 @@ namespace YBR.EditorTools
 
         /// <summary>
         /// The field (book VIII: "great clusters of scarlet poppies... so bright in colour they almost
-        /// dazzled Dorothy's eyes"): a red cube head on a thin green stem each, combined into one mesh per
-        /// 16 m chunk and saved under Assets/_Project/Art/Graybox/Ch5_Poppies so the scene stays small.
-        /// Not solid, ignored layer. Returns how many flowers were sown.
+        /// dazzled Dorothy's eyes"): one plant, SM_Poppy (origin on its base's centre, 0.6 m), copied and
+        /// combined into one mesh per 16 m chunk saved under Assets/_Project/Art/Graybox/Ch5_Poppies, so
+        /// the scene stays small. SM_Poppy is the Tripo model at Art/Environment/Ch5/SM_Poppy.fbx when it
+        /// is in (its texture T_Poppy_BaseColor.png), else the placeholder: a red cube head on a thin green
+        /// stem. Not solid, ignored layer. Returns how many flowers were sown.
         /// </summary>
         static int BuildPoppies(Transform parent, System.Func<Vector3, bool> bare, int seed)
         {
@@ -396,6 +421,7 @@ namespace YBR.EditorTools
             ProjectSetup.EnsureFolder(folder);
             foreach (var guid in AssetDatabase.FindAssets("t:Mesh", new[] { folder }))
                 AssetDatabase.DeleteAsset(AssetDatabase.GUIDToAssetPath(guid));
+            var plant = PoppyPlant(folder, out var materials);
             var root = new GameObject("Poppies") { layer = k_IgnoreRaycastLayer };
             root.transform.SetParent(parent);
             var random = new System.Random(seed);
@@ -406,8 +432,7 @@ namespace YBR.EditorTools
             for (float cz = Ch5NorthBank; cz < 52f; cz += chunk)
                 for (float cx = 4f; cx < 64f; cx += chunk)
                 {
-                    var heads = new List<CombineInstance>();
-                    var stems = new List<CombineInstance>();
+                    var plants = new List<CombineInstance>();
                     // Sample the chunk on a half-metre grid and keep each cell with the local density's odds.
                     for (float z = cz; z < cz + chunk; z += 0.5f)
                         for (float x = cx; x < cx + chunk; x += 0.5f)
@@ -418,37 +443,119 @@ namespace YBR.EditorTools
                             var p = new Vector3(x + Range(-0.25f, 0.25f), 0f, z + Range(-0.25f, 0.25f));
                             if (bare(p))
                                 continue;
-                            float height = Range(0.45f, 0.75f);
-                            float head = Range(0.14f, 0.22f);
                             var ground = OnGround5(p.x, p.z);
-                            var yaw = Quaternion.Euler(Range(-10f, 10f), Range(0f, 360f), Range(-10f, 10f));
-                            stems.Add(new CombineInstance { mesh = s_CubeMesh, transform = Matrix4x4.TRS(ground + Vector3.up * height / 2f, yaw, new Vector3(0.03f, height, 0.03f)) });
-                            heads.Add(new CombineInstance { mesh = s_CubeMesh, transform = Matrix4x4.TRS(ground + yaw * Vector3.up * (height + head * 0.4f), yaw, new Vector3(head, head * 0.8f, head)) });
+                            var lean = Quaternion.Euler(Range(-10f, 10f), Range(0f, 360f), Range(-10f, 10f));
+                            float size = Range(0.75f, 1.25f);       // 0.45-0.75 m
+                            for (int sub = 0; sub < plant.subMeshCount; sub++)
+                                plants.Add(new CombineInstance { mesh = plant, subMeshIndex = sub, transform = Matrix4x4.TRS(ground, lean, Vector3.one * size) });
                             total++;
                         }
-                    if (heads.Count == 0)
+                    if (plants.Count == 0)
                         continue;
-                    var headMesh = new Mesh { name = $"Ch5_PoppyHeads_{chunkIndex}", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
-                    headMesh.CombineMeshes(heads.ToArray(), true, true);
-                    var stemMesh = new Mesh { name = $"Ch5_PoppyStems_{chunkIndex}", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
-                    stemMesh.CombineMeshes(stems.ToArray(), true, true);
-                    AssetDatabase.CreateAsset(headMesh, $"{folder}/{headMesh.name}.asset");
-                    AssetDatabase.CreateAsset(stemMesh, $"{folder}/{stemMesh.name}.asset");
-                    var go = new GameObject($"PoppyChunk_{chunkIndex}") { layer = k_IgnoreRaycastLayer };
+                    // One renderer per chunk; the plant's submeshes (head, stem) stay apart for their materials.
+                    var parts = new List<CombineInstance>();
+                    for (int sub = 0; sub < plant.subMeshCount; sub++)
+                    {
+                        var piece = new Mesh { indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+                        piece.CombineMeshes(plants.Where(c => c.subMeshIndex == sub).ToArray(), true, true);
+                        parts.Add(new CombineInstance { mesh = piece, transform = Matrix4x4.identity });
+                    }
+                    var mesh = new Mesh { name = $"Ch5_Poppies_{chunkIndex}", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+                    mesh.CombineMeshes(parts.ToArray(), false, false);
+                    foreach (var part in parts)
+                        Object.DestroyImmediate(part.mesh);
+                    AssetDatabase.CreateAsset(mesh, $"{folder}/{mesh.name}.asset");
+                    var go = new GameObject($"PoppyChunk_{chunkIndex}", typeof(MeshFilter), typeof(MeshRenderer)) { layer = k_IgnoreRaycastLayer };
                     go.transform.SetParent(root.transform);
-                    var headsGo = new GameObject("Heads", typeof(MeshFilter), typeof(MeshRenderer)) { layer = k_IgnoreRaycastLayer };
-                    headsGo.transform.SetParent(go.transform);
-                    headsGo.GetComponent<MeshFilter>().sharedMesh = headMesh;
-                    headsGo.GetComponent<MeshRenderer>().sharedMaterial = s_Materials["Ch5_Poppy"];
-                    headsGo.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                    var stemsGo = new GameObject("Stems", typeof(MeshFilter), typeof(MeshRenderer)) { layer = k_IgnoreRaycastLayer };
-                    stemsGo.transform.SetParent(go.transform);
-                    stemsGo.GetComponent<MeshFilter>().sharedMesh = stemMesh;
-                    stemsGo.GetComponent<MeshRenderer>().sharedMaterial = s_Materials["Ch5_PoppyStem"];
-                    stemsGo.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    go.GetComponent<MeshFilter>().sharedMesh = mesh;
+                    var renderer = go.GetComponent<MeshRenderer>();
+                    renderer.sharedMaterials = materials;
+                    renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                     chunkIndex++;
                 }
             return total;
+        }
+
+        /// <summary>
+        /// One poppy, SM_Poppy: the Tripo mesh when Art/Environment/Ch5/SM_Poppy.fbx is in, else a mesh
+        /// made here and saved as the placeholder (submesh 0 the head, 1 the stem; 0.6 m, origin on its base).
+        /// </summary>
+        static Mesh PoppyPlant(string folder, out Material[] materials)
+        {
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Art/Environment/Ch5/SM_Poppy.fbx");
+            var filter = model != null ? model.GetComponentInChildren<MeshFilter>() : null;
+            if (filter != null && filter.sharedMesh != null)
+            {
+                var skin = Mat("Ch5_PoppyTripo", Color.white);
+                skin.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Environment/Ch5/T_Poppy_BaseColor.png"));
+                skin.SetFloat("_Smoothness", 0.3f);
+                EditorUtility.SetDirty(skin);
+                materials = Enumerable.Repeat(skin, filter.sharedMesh.subMeshCount).ToArray();
+                // The model's own transform under its root (FBX axis and scale) goes into the mesh once.
+                var baked = new Mesh { name = "SM_Poppy", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+                var pieces = Enumerable.Range(0, filter.sharedMesh.subMeshCount).Select(sub => new CombineInstance
+                {
+                    mesh = filter.sharedMesh, subMeshIndex = sub,
+                    transform = model.transform.worldToLocalMatrix * filter.transform.localToWorldMatrix,
+                }).ToArray();
+                baked.CombineMeshes(pieces, false, true);
+                AssetDatabase.CreateAsset(baked, $"{folder}/SM_Poppy.asset");
+                return baked;
+            }
+            materials = new[] { s_Materials["Ch5_Poppy"], s_Materials["Ch5_PoppyStem"] };
+            const float height = 0.6f, head = 0.18f;
+            var plant = new Mesh { name = "SM_Poppy" };
+            plant.CombineMeshes(new[]
+            {
+                new CombineInstance { mesh = s_CubeMesh, transform = Matrix4x4.TRS(Vector3.up * (height + head * 0.4f), Quaternion.identity, new Vector3(head, head * 0.8f, head)) },
+                new CombineInstance { mesh = s_CubeMesh, transform = Matrix4x4.TRS(Vector3.up * height / 2f, Quaternion.identity, new Vector3(0.03f, height, 0.03f)) },
+            }, false, true);
+            AssetDatabase.CreateAsset(plant, $"{folder}/SM_Poppy.asset");
+            return plant;
+        }
+        /// <summary>
+        /// The river's banks, round its bends: stones along the waterline (solid) and ferns on the bank top
+        /// (walked through), both sides, clear of the roads' crossing, the raft's mooring and its landing.
+        /// </summary>
+        static void BuildCh5Banks(Transform parent, int seed)
+        {
+            var root = new GameObject("Banks").transform;
+            root.SetParent(parent);
+            var random = new System.Random(seed);
+            float R() => (float)random.NextDouble();
+            float Range(float min, float max) => min + (max - min) * R();
+            string Pick(string[] names) => names[random.Next(names.Length)];
+            bool Clear(Vector2 p) => Mathf.Abs(p.x) > 4.5f
+                && Vector2.Distance(p, new Vector2(k_RaftAt.x, k_RaftAt.z)) > 5f
+                && Vector2.Distance(p, k_Landing) > 5f
+                && !(p.x > 34f && p.x < 46f && p.y > k_Ch5RiverCentre);       // where the raft is towed in
+            GameObject Place(string model, Transform under, Vector2 p, float scale)
+            {
+                var asset = NatureArt.Model(model);
+                if (asset == null)
+                    return null;
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(asset, under);
+                go.transform.SetPositionAndRotation(OnGround5(p.x, p.y), Quaternion.Euler(0f, Range(0f, 360f), 0f));
+                go.transform.localScale = Vector3.one * scale;
+                NatureArt.PaintForOz(go);
+                return go;
+            }
+            foreach (float side in new[] { -1f, 1f })
+                for (float x = -62f; x <= 62f; x += Range(1.8f, 3.6f))
+                {
+                    // Stones where the water meets the slope, a few in a cluster.
+                    var stone = new Vector2(x, RiverCentre5(x) + side * Range(6.6f, 8.2f));
+                    if (Clear(stone) && R() < 0.75f)
+                    {
+                        var rock = Place(Pick(NatureArt.Rocks), root, stone, Range(0.35f, 0.8f));
+                        if (rock != null)
+                            AddBoundsCapsule(rock, 0.8f);
+                    }
+                    // Ferns along the top of the bank.
+                    var fern = new Vector2(x + Range(-1f, 1f), RiverCentre5(x) + side * Range(8.8f, 10.6f));
+                    if (Clear(fern) && R() < 0.8f)
+                        Place(Pick(NatureArt.Weeds), root, fern, Range(0.6f, 1.0f));
+                }
         }
 
         static Mesh s_CubeMeshCache;
@@ -522,13 +629,16 @@ namespace YBR.EditorTools
                         continue;
                     Tree(p, Range(1.2f, 1.7f));
                 }
-            // North: a far line of trees past the field, the country beyond.
-            for (float x = -60f; x <= 60f; x += 6f)
-            {
-                var p = new Vector3(x + Range(-2f, 2f), 0f, 55f + Range(-1.5f, 1.5f));
-                if (!bare(p))
-                    Tree(p, Range(1.3f, 1.8f));
-            }
+            // North: woods past the field, the country beyond; staggered rows with gaps, not one line.
+            for (float z = 49f; z <= 59f; z += 3.4f)
+                for (float x = -62f; x <= 62f; x += Range(3.5f, 7f))
+                {
+                    var p = new Vector3(x + Range(-1.5f, 1.5f), 0f, z + Range(-1.6f, 1.6f));
+                    // Clumps: thicker where a slow wave along x says so.
+                    if (bare(p) || R() > 0.35f + 0.45f * (0.5f + 0.5f * Mathf.Sin(0.17f * x + z)))
+                        continue;
+                    Tree(p, Range(1.1f, 1.9f));
+                }
             GameObject Place(string model, Transform under, Vector3 p, float scale)
             {
                 var asset = NatureArt.Model(model);
