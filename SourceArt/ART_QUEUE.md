@@ -1340,7 +1340,8 @@ One single corn (maize) stalk, full plant from the stem base to the tassel at th
 - ChatGPT 备注：内置 image_gen，1024×1536，单株三穗、无地面，根部生成少许根须、籽粒与须较细，建模时可简化。
 
 ### [ART-147] 石井（带木架辘轳和瓦顶）（给 Tripo）
-- 状态：通过（送 Tripo）
+- 状态：已建模（Tripo）
+- 建模：2026-10-28 06:30 Tripo H3.1 完成，5535 三角面，2.2 m 高，`Assets/_Project/Art/Environment/Ch2/SM_StoneWell.fbx` + `T_StoneWell_BaseColor.png`，源文件 `SourceArt/tripo/stone_well/`。
 - Claude 审核（2026-10-28 凌晨，美术流水线会话）：通过：圆石井圈、双柱瓦顶、辘轳摇柄、木桶都有。
 - 输出文件：`concept/ART-147_stone_well_v1.png`
 - 参考图：一张，正面偏三分之一斜俯视；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
@@ -1356,7 +1357,8 @@ A small round stone water well by a country road: a low circular wall of grey fi
 - ChatGPT 备注：内置 image_gen，1312×1199。井圈、木架、蓝灰瓦、辘轳、摇柄和木桶完整；顶部留白较窄，石材细节偏丰富，建模可简化。
 
 ### [ART-148] 干草堆（给 Tripo）
-- 状态：通过（送 Tripo）
+- 状态：已建模（Tripo）
+- 建模：2026-10-28 06:30 Tripo H3.1 完成，2875 三角面，0.8 m 高，`Assets/_Project/Art/Environment/Ch2/SM_Haystack.fbx` + `T_Haystack_BaseColor.png`，源文件 `SourceArt/tripo/haystack/`。
 - Claude 审核（2026-10-28 凌晨，美术流水线会话）：通过：圆顶大块面干草、顶上木桩、散草适量。
 - 输出文件：`concept/ART-148_haystack_v1.png`
 - 参考图：一张，正面偏三分之一斜俯视；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
@@ -1368,13 +1370,16 @@ A small round stone water well by a country road: a low circular wall of grey fi
 A single round haystack: a dome of golden-yellow dry hay with a wooden pole poking out of the top, a few loose straws at the edges, hay in big simple masses (not every straw). Three-quarter view from slightly above. Storybook Oz farm style. Plain light gray background, even soft studio light, no cast shadows, no text, no people, nothing else in frame; clean readable shapes suitable for low-poly 3D modelling. {STYLE}
 ```
 
+- ChatGPT 备注：内置 image_gen，1312×1199；单堆和木桩齐全，无地面。草丝偏密，建模需简化。
+
 ## O. 翡翠城（第六章）参考图（2026-10-28 凌晨，Claude 美术流水线会话；总指挥交办，清单和原著描述见 `docs/EMERALD_CITY_ASSETS.md`，画风统一按该文件第一节 + STYLE B；排在 ART-146~148 之后）
 
 
-- ChatGPT 备注：内置 image_gen，1312×1199；单堆和木桩齐全，无地面。草丝偏密，建模需简化。
+
 
 ### [ART-150] 第六章总览：翡翠城
 - 状态：通过作参考
+- Claude 审核（2026-10-28 早，美术流水线会话）：通过作第六章总览参考：全景（城墙、大门、翡翠圆顶宫殿）+ 六局部 + 色板齐全，绿大理石 + 翡翠镶嵌 + 金边的调子定了。备注：文字是繁体且有出入，不作定稿文案；街上人物只作气氛，角色以 ART-166~168 为准。
 - Claude 审核（2026-10-28 凌晨，美术流水线会话）：通过作第六章总览参考：版式对，一切泛绿、翡翠镶墙、穹顶宫殿、城门铃铛、糖果街、柠檬水车、绿胡子士兵、觐见室宝座、客房都在。文字是繁体需校对。
 - 输出文件：`concept/ART-150_ch6_emerald_city_overview_v1.png`
 - 版式：同 K 节（上半全景、下半六个局部、中英小字、五色色板）；参考版式 `SourceArt/reference/sac_little_prince/img_02_*.jpg`
@@ -1391,6 +1396,7 @@ Scene overview sheet in the layout of a game art bible: one large panoramic thre
 
 ### [ART-151] EC_CityGate 翡翠城大门（给 Tripo）
 - 状态：通过（送 Tripo）
+- Claude 审核（2026-10-28 早，美术流水线会话）：通过：翡翠镶边的双扇拱门、两侧门柱、右柱挂铃和拉绳，正面 + 四分之三两视角一致。
 - Claude 审核（2026-10-28 凌晨，美术流水线会话）：通过：双扇门、翡翠门框门楣、铃铛拉绳、两侧墙墩，正立面 + 斜视两张清楚。
 - 输出文件：`concept/ART-151_ec_citygate_v1.png`
 - 参考图：斜视 + 正立面各一张（两张）；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
@@ -1407,6 +1413,7 @@ The great gate of the Emerald City: two thick closed doors in a tall arched gate
 
 ### [ART-152] EC_WallSegment 城墙一段（给 Tripo）
 - 状态：通过（送 Tripo）
+- Claude 审核（2026-10-28 早，美术流水线会话）：通过：四开间一段，可平铺拼接，顶上翡翠尖饰、檐下一排翡翠。
 - Claude 审核（2026-10-28 凌晨，美术流水线会话）：通过：一段四跨、上沿翡翠、顶部走道护墙，两端平切可拼接。
 - 输出文件：`concept/ART-152_ec_wallsegment_v1.png`
 - 参考图：一段正面一张；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
@@ -1423,6 +1430,7 @@ One straight segment of the Emerald City wall: green marble blocks, a row of eme
 
 ### [ART-153] EC_GateRoom 门房（给 Tripo）
 - 状态：通过（送 Tripo）
+- Claude 审核（2026-10-28 早，美术流水线会话）：通过：外观（尖顶门房、绿门、铜环）+ 剖面内景（桌凳、灯）两张。备注：内景的眼镜箱以 ART-154 为准。
 - Claude 审核（2026-10-28 凌晨，美术流水线会话）：通过：外观小石屋 + 内景剖面（高拱顶、翡翠、桌凳、灯）都对。
 - 输出文件：`concept/ART-153_ec_gateroom_v1.png`
 - 参考图：内景斜视 + 外观（两张）；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
@@ -1439,6 +1447,7 @@ The gatekeeper's room just inside the Emerald City gate: a small room with a hig
 
 ### [ART-154] EC_SpectacleChest 眼镜箱（给 Tripo）
 - 状态：通过（送 Tripo）
+- Claude 审核（2026-10-28 早，美术流水线会话）：通过：铜包角木箱，箱里堆满带小锁的绿眼镜，和原著「箱子里全是眼镜」一致。
 - Claude 审核（2026-10-28 凌晨，美术流水线会话）：通过：开盖木箱堆满各尺寸绿眼镜，金带小锁可见。
 - 输出文件：`concept/ART-154_ec_spectaclechest_v1.png`
 - 参考图：一张（开盖）；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
@@ -1455,6 +1464,7 @@ A big wooden chest with its lid open, filled to the brim with green spectacles o
 
 ### [ART-155] EC_Spectacles 绿眼镜一副（给 Tripo）
 - 状态：通过（送 Tripo）
+- Claude 审核（2026-10-28 早，美术流水线会话）：通过：两片圆绿镜片、金框、后面两条金带和小锁，就是原著里锁在头上的那副。
 - Claude 审核（2026-10-28 凌晨，美术流水线会话）：通过：圆绿镜片、双金带、脑后小锁，特写清楚。
 - 输出文件：`concept/ART-155_ec_spectacles_v1.png`
 - 参考图：特写一张；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
@@ -1471,6 +1481,7 @@ A single pair of green spectacles: round green lenses, two gold bands that pass 
 
 ### [ART-156] EC_House_A 民居 A（给 Tripo）
 - 状态：通过（送 Tripo）
+- Claude 审核（2026-10-28 早，美术流水线会话）：通过：两层绿大理石民居，圆拱绿玻璃窗、顶上小圆顶，正面 + 四分之三一致。
 - Claude 审核（2026-10-28 凌晨，美术流水线会话）：通过：两层绿大理石、圆拱门窗、绿玻璃、翡翠点缀、小穹顶；正立面 + 斜视。
 - 输出文件：`concept/ART-156_ec_house_a_v1.png`
 - 参考图：斜视 + 正立面（两张）；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
@@ -1487,6 +1498,7 @@ A two-storey town house of green marble in the Emerald City: round-arched door a
 
 ### [ART-157] EC_House_B 民居 B（给 Tripo）
 - 状态：通过（送 Tripo）
+- Claude 审核（2026-10-28 早，美术流水线会话）：通过：三层带阳台的民居 B，和 A 能区分开，窗形和翡翠饰统一。
 - Claude 审核（2026-10-28 凌晨，美术流水线会话）：通过：三层带阳台栏杆，正立面 + 斜视。
 - 输出文件：`concept/ART-157_ec_house_b_v1.png`
 - 参考图：斜视 + 正立面（两张）；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
@@ -1502,7 +1514,8 @@ A three-storey green marble town house with a balcony and railing on the upper f
 - ChatGPT 备注：内置 image_gen，1536×1024；拆 front / threequarter，三层与阳台齐。宝石、栏杆细节较多，建模时可简化。
 
 ### [ART-158] EC_Shop_Sweets 糖果店门面（给 Tripo）
-- 状态：已完成（待 Claude 审核）
+- 状态：通过（送 Tripo）
+- Claude 审核（2026-10-28 早，美术流水线会话）：通过：圆弧橱窗、绿条纹雨篷、挂牌、玻璃罐里的绿糖果，门面可贴在民居墙上。
 - 输出文件：`concept/ART-158_ec_shop_sweets_v1.png`
 - 参考图：正立面 + 斜视（两张）；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
 - 尺寸依据：6 × 5 × 6 m
@@ -1517,7 +1530,8 @@ A small shop front of green marble: a bay window displaying green sweets and gre
 - ChatGPT 备注：内置 image_gen，1774×887；拆 front / threequarter，绿糖果、遮阳篷齐；爆米花不明显，糖罐细节建模需简化。
 
 ### [ART-159] EC_LemonadeCart 柠檬水车（给 Tripo）
-- 状态：进行中（Codex）
+- 状态：通过（送 Tripo）
+- Claude 审核（2026-10-28 早，美术流水线会话）：通过：带绿条纹篷的双轮推车、玻璃饮水罐、杯子、柠檬筐，块面清楚。
 - 输出文件：`concept/ART-159_ec_lemonadecart_v1.png`
 - 参考图：一张；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
 - 尺寸依据：1.6 × 0.9 × 1.4 m
@@ -1528,8 +1542,12 @@ A small shop front of green marble: a bay window displaying green sweets and gre
 A small two-wheeled wooden handcart for selling green lemonade: a big glass jug of green lemonade, a few glasses, a little canopy; painted green with brass fittings. Everything green marble and emerald as seen through green spectacles. Plain light gray background, even soft studio light, no cast shadows, no text, no people, nothing else in frame; clean readable shapes suitable for low-poly 3D modelling. {STYLE}
 ```
 
+
+- ChatGPT 备注：内置 image_gen，1312×1199；两轮车、饮料壶、杯与篷齐，额外有柠檬装饰，构造偏精细。
+
 ### [ART-160] EC_PalaceFacade 宫殿正面（给 Tripo）
-- 状态：待开始
+- 状态：通过（送 Tripo）
+- Claude 审核（2026-10-28 早，美术流水线会话）：通过：正面 / 四分之三 / 顶视三张一致，大翡翠圆顶 + 四角小塔 + 大台阶 + 柱廊；体量大，Tripo 分块生成（主体一块、台阶一块）。
 - 输出文件：`concept/ART-160_ec_palacefacade_v1.png`
 - 参考图：正立面 + 斜视 + 俯视（三张）；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
 - 尺寸依据：40 × 20 × 25 m 高
@@ -1540,8 +1558,12 @@ A small two-wheeled wooden handcart for selling green lemonade: a big glass jug 
 The front of the Palace of Oz: a wide flight of steps, a great central door, colonnades on both sides, a huge emerald dome above, all green marble studded with emeralds. Everything green marble and emerald as seen through green spectacles. Plain light gray background, even soft studio light, no cast shadows, no text, no people, nothing else in frame; clean readable shapes suitable for low-poly 3D modelling. {STYLE}
 ```
 
+
+- ChatGPT 备注：内置 image_gen，1942×809，拆 front / threequarter / top；俯视视角有透视、三视建筑细节略变，白金色较显眼，低模细节偏多。
+
 ### [ART-161] EC_PalaceGate 宫殿大门（给 Tripo）
-- 状态：待开始
+- 状态：通过（送 Tripo）
+- Claude 审核（2026-10-28 早，美术流水线会话）：通过：圆拱双扇绿门，门把和拱顶翡翠，跟 ART-151 城门能区分（无铃）。
 - 输出文件：`concept/ART-161_ec_palacegate_v1.png`
 - 参考图：一张；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
 - 尺寸依据：5 × 7 m
@@ -1552,8 +1574,12 @@ The front of the Palace of Oz: a wide flight of steps, a great central door, col
 The palace's great double door: green marble frame set with emeralds, two tall door leaves with simple raised panels, closed. Everything green marble and emerald as seen through green spectacles. Plain light gray background, even soft studio light, no cast shadows, no text, no people, nothing else in frame; clean readable shapes suitable for low-poly 3D modelling. {STYLE}
 ```
 
+
+- ChatGPT 备注：内置 image_gen，1199×1312，绿色双门与宝石框齐；角度略正、金边明显，供审核。
+
 ### [ART-162] EC_ThroneRoom 觐见室内景（给 Tripo）
-- 状态：待开始
+- 状态：通过作参考
+- Claude 审核（2026-10-28 早，美术流水线会话）：通过作觐见室参考（剖面 + 穹顶仰视）：圆厅、尖拱窗、地面翡翠镶嵌、穹顶天窗。宝座以 ART-163 为准。
 - 输出文件：`concept/ART-162_ec_throneroom_v1.png`
 - 参考图：内景斜视 + 仰视穹顶（两张）；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
 - 尺寸依据：24 径 × 18 高 内空
@@ -1564,8 +1590,12 @@ The palace's great double door: green marble frame set with emeralds, two tall d
 The throne room of Oz: a great round hall with a high arched ceiling, walls, ceiling and floor set with large emeralds, a green marble throne in the centre, light from above; empty of people. Everything green marble and emerald as seen through green spectacles. Plain light gray background, even soft studio light, no cast shadows, no text, no people, nothing else in frame; clean readable shapes suitable for low-poly 3D modelling. {STYLE}
 ```
 
+
+- ChatGPT 备注：内置 image_gen，1774×887；拆 interior / ceiling，两视在穹顶宝石布局不完全一致，供概念建模审核。
+
 ### [ART-163] EC_Throne 宝座（给 Tripo）
-- 状态：待开始
+- 状态：通过（送 Tripo）
+- Claude 审核（2026-10-28 早，美术流水线会话）：通过：带圆形台座的翡翠宝座，正面 + 四分之三一致，扶手和靠背翡翠清楚。
 - 输出文件：`concept/ART-163_ec_throne_v1.png`
 - 参考图：正面 + 斜视（两张）；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
 - 尺寸依据：2 × 2 × 3.5 m
@@ -1576,8 +1606,12 @@ The throne room of Oz: a great round hall with a high arched ceiling, walls, cei
 A throne of green marble shaped like a big chair, set with glittering gems, on a low round dais. Everything green marble and emerald as seen through green spectacles. Plain light gray background, even soft studio light, no cast shadows, no text, no people, nothing else in frame; clean readable shapes suitable for low-poly 3D modelling. {STYLE}
 ```
 
+
+- ChatGPT 备注：内置 image_gen，1536×1024；拆 front / threequarter；绿色宝座与圆台齐，细节偏多，供审核。
+
 ### [ART-164] EC_Screen 屏风（给 Tripo）
-- 状态：待开始
+- 状态：通过（送 Tripo）
+- Claude 审核（2026-10-28 早，美术流水线会话）：通过：三折金框绿面屏风，合页清楚，可单独建。
 - 输出文件：`concept/ART-164_ec_screen_v1.png`
 - 参考图：一张；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
 - 尺寸依据：3 × 0.1 × 2.5 m
@@ -1588,8 +1622,12 @@ A throne of green marble shaped like a big chair, set with glittering gems, on a
 A folding screen of three panels, green with gold edges, tall enough to hide a man, standing beside a throne (screen only). Everything green marble and emerald as seen through green spectacles. Plain light gray background, even soft studio light, no cast shadows, no text, no people, nothing else in frame; clean readable shapes suitable for low-poly 3D modelling. {STYLE}
 ```
 
+
+- ChatGPT 备注：内置 image_gen，1214×1295，三片绿底金边齐；高宽比例可能比原标 3×2.5 m 窄，供审核。
+
 ### [ART-165] OZ_GreatHead 巨大的头（给 Tripo）
-- 状态：待开始
+- 状态：通过（送 Tripo）
+- Claude 审核（2026-10-28 早，美术流水线会话）：通过：光头绿巨头，正面 + 侧面；Tripo 多视图两张够用。备注：只要头，没有身体，符合原著。
 - 输出文件：`concept/ART-165_oz_greathead_v1.png`
 - 参考图：正面 + 侧面（两张）；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
 - 尺寸依据：头高 3 m
@@ -1600,8 +1638,12 @@ A folding screen of three panels, green with gold edges, tall enough to hide a m
 The Great Head of Oz: an enormous bald head with no body, large eyes and a mouth, a solemn expression, hovering just above a green marble throne (head only, front and side views). Everything green marble and emerald as seen through green spectacles. Plain light gray background, even soft studio light, no cast shadows, no text, no people, nothing else in frame; clean readable shapes suitable for low-poly 3D modelling. {STYLE}
 ```
 
+
+- ChatGPT 备注：内置 image_gen，1536×1024；拆 front / side，光头无身体。皮肤皱纹和眼睛较写实，神情可能偏严肃，需审核与低模简化。
+
 ### [ART-166] OZ_LittleOldMan 小老头奥兹（四视图）（给 Tripo）
-- 状态：待开始
+- 状态：通过（送 Tripo）
+- Claude 审核（2026-10-28 早，美术流水线会话）：通过：四视图一致，秃顶白发小老头、马甲、卷袖，A-pose；Tripo P2.0 + 绑骨可用。
 - 输出文件：`concept/ART-166_oz_littleoldman_v1.png`
 - 参考图：A-pose 四视图（整图 + 拆四张）；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
 - 尺寸依据：1.6 m
@@ -1612,8 +1654,12 @@ The Great Head of Oz: an enormous bald head with no body, large eyes and a mouth
 Character turnaround sheet for a 3D game model, four full-body views in a row: front, left side, back, right side, A-pose, identical in every view, orthographic. A little old bald man with a wrinkled, kindly, embarrassed face, in plain worn old clothes (waistcoat, trousers, shoes), the Wizard of Oz revealed as an ordinary man. Everything green marble and emerald as seen through green spectacles. Plain light gray background, even soft studio light, no cast shadows, no text, no people, nothing else in frame; clean readable shapes suitable for low-poly 3D modelling. {STYLE}
 ```
 
+
+- ChatGPT 备注：内置 image_gen，1774×887；按间隙非等分拆四视，背面无脸。秃顶但两侧白发，姿势较窄，肤色未明显变绿、服饰较整齐，需审核。
+
 ### [ART-167] EC_GateGuardian 门卫（四视图）（给 Tripo）
-- 状态：待开始
+- 状态：通过（送 Tripo）
+- Claude 审核（2026-10-28 早，美术流水线会话）：通过：四视图一致，绿高帽、绿长外套、腰间金钥匙，A-pose。
 - 输出文件：`concept/ART-167_ec_gateguardian_v1.png`
 - 参考图：A-pose 四视图（整图 + 拆四张）；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
 - 尺寸依据：1.75 m
@@ -1624,8 +1670,12 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 Character turnaround sheet for a 3D game model, four full-body views in a row: front, left side, back, right side, A-pose, identical in every view, orthographic. The Guardian of the Gates of the Emerald City: a friendly man dressed all in green, with a greenish skin tint, a small key on his belt. Everything green marble and emerald as seen through green spectacles. Plain light gray background, even soft studio light, no cast shadows, no text, no people, nothing else in frame; clean readable shapes suitable for low-poly 3D modelling. {STYLE}
 ```
 
+
+- ChatGPT 备注：内置 image_gen，1774×887；按四等分拆视图。绿肤绿衣和腰钥匙齐，背面无脸；加了高帽和胡子、金边与褐靴，需审核。
+
 ### [ART-168] EC_Soldier 绿胡子士兵（四视图）（给 Tripo）
-- 状态：待开始
+- 状态：通过（送 Tripo）
+- Claude 审核（2026-10-28 早，美术流水线会话）：通过：四视图一致，绿长胡到腰带、绿军装铜扣、肩上背长枪，A-pose。备注：侧视里枪略偏，建模后对一下。
 - 输出文件：`concept/ART-168_ec_soldier_v1.png`
 - 参考图：A-pose 四视图（整图 + 拆四张）；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
 - 尺寸依据：1.8 m
@@ -1640,43 +1690,75 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 
 > 每章开头的标题卡现在整章共用序章那张灰色堪萨斯原野（`UI_PrologueCard`）。改成一章一张：横幅 16:9（2048x1152），全幅插画，**画面下方三分之一留得安静**（章名字图、装饰线和一行简介叠在那里），顶部中间也别放重要东西（"第 N 章 · 共 8 章"）。图里**不要任何文字**、水印、签名。画风 `{STYLE}`，和序章卡同一种绘本质感、晴朗通透；人物小、远、背影或侧影，避免脸部特写。照原著，不是 1939 年电影（银鞋不是红宝石鞋）。交付文件名 `concept/ART-1xx_card_chN_v1.png`；Claude 审核通过后放进 `Assets/_Project/Art/UI/UI_Card_ChN.png`，生成器下次重建自动用上（`Hud.m_CardPaintings`，没有就退回序章图）。
 
+- ChatGPT 备注：内置 image_gen，2172×724；四等分拆图，背面无脸，绿长胡子、军装、背枪齐。枪的位置与侧视略变、人物手指较少，建模前审核。
+
+
 ### [ART-175] 第一章卡：奥兹国的第一天
-- 状态：已下单（2026-10-28 凌晨，CHANNEL）
+- 状态：通过（入库）
+- Claude 审核（2026-10-28 早，美术流水线会话）：通过（v3）：小屋、三位芒奇金人和北方女巫、门口的多萝西和托托、三色螺旋广场（第一章既定设计，ART-136 同款）、小溪、鸟树。入库 `Assets/_Project/Art/UI/UI_Card_Ch1.png`。
 - 参考：`concept/ART-136_ch1_meadow_overview_v2.png`
 - 内容：灰色小木屋落在一片明亮的草地上，小溪、彩色的花和鸟树，远处三色螺旋砖广场和一条向南的黄砖路；三个芒奇金人和北方的好女巫小小地站在屋前，多萝西和托托站在门口。晨光，饱和、清透。
 
+
+- ChatGPT 备注：内置 image_gen，v1 女巫与芒奇金服色错误，v2 更正但误去多萝西，推荐 v3 补回角色：`concept/ART-175_card_ch1_v3.png`，1672×941，下方暗草留白，人物仍偏大，狗细节小，需审核。
+
 ### [ART-176] 第二章卡：稻草人
-- 状态：已下单（2026-10-28 凌晨，CHANNEL）
+- 状态：通过（入库）
+- Claude 审核（2026-10-28 早，美术流水线会话）：通过：杆上的稻草人、乌鸦、玉米地、石井、蓝篱笆，多萝西背影小而远。入库 `UI_Card_Ch2.png`。
 - 参考：`concept/ART-137_ch2_cornfield_overview_v1.png`
 - 内容：午后偏暖的阳光，黄砖路穿过芒奇金人的田野、蓝篱笆和圆顶小屋；路边一大片比人高的玉米，玉米地中央木杆上挂着稻草人（蓝色旧衣、尖帽、画的脸），两三只乌鸦；多萝西和托托在路上，小，背影。
 
+
+- ChatGPT 备注：内置 image_gen，1672×941，人物偏小、前景留暗；稻草人靠前较大，蓝篱与玉米、乌鸦齐，待审核。
+
 ### [ART-177] 第三章卡：铁皮人
-- 状态：已下单（2026-10-28 凌晨，CHANNEL）
+- 状态：通过（入库）
+- Claude 审核（2026-10-28 早，美术流水线会话）：通过：举斧的铁皮人、半砍的树、林中木屋、光柱。入库 `UI_Card_Ch3.png`。
 - 参考：`concept/ART-138_ch3_forest_overview_v1.png`
 - 内容：高大密林里的黄砖路，几道阳光从树冠缝里落下；路旁一小片林间空地上，铁皮人举着斧头锈在原地（锈只在关节，按 ART-134），一棵砍了一半的树；远处一间小木屋。安静、略带忧伤，但不阴暗。
 
+
+- ChatGPT 备注：内置 image_gen，1672×941，前景暗、森林小屋与举斧铁皮人可见；锈有少量落在躯干，暖光较强，供审核。
+
 ### [ART-178] 第四章卡：胆小的狮子
-- 状态：已下单（2026-10-28 凌晨，CHANNEL）
+- 状态：通过（入库）
+- Claude 审核（2026-10-28 早，美术流水线会话）：通过：四人过倒木桥、狮子、峡谷。备注：远处翡翠城清楚了一点，可接受。入库 `UI_Card_Ch4.png`。
 - 参考：`concept/ART-142_ch4_deep_forest_overview_v1.png`
 - 内容：更深更暗的林子，黄砖路上落满枯枝；一道深沟上横着一棵倒树当桥，远处能看到河；狮子在路边，尾巴卷着、低着头，有点难为情；多萝西、稻草人、铁皮人和托托小小地在桥这一头。
 
+
+- ChatGPT 备注：内置 image_gen，1672×941，树桥、河与伙伴齐；远处翡翠城过清楚，下方砖路细节较多、文字区需验证。
+
 ### [ART-179] 第五章卡：罂粟花田
-- 状态：已下单（2026-10-28 凌晨，CHANNEL）
+- 状态：通过（入库）
+- Claude 审核（2026-10-28 早，美术流水线会话）：通过（v2）：银鞋、铁皮人和稻草人抬着睡着的多萝西、睡狮、田鼠。入库 `UI_Card_Ch5.png`。
 - 参考：PRD 第 5 节第 5 章；原著第八、九章
 - 内容：一望无际的鲜红罂粟花田，远处地平线上隐约一点绿光（翡翠城，只要一点光，不要清晰城堡）；花田里多萝西和狮子睡倒的小身影，稻草人和铁皮人抬着多萝西往外走；一群田鼠从花间探头。梦一样的午后。
 
+
+- ChatGPT 备注：内置 image_gen，1672×941；v1 错出红鞋，推荐 v2 定向改银鞋 `concept/ART-179_card_ch5_v2.png`；人物偏大、未见托托、前景暗，需审核。
+
 ### [ART-180] 第六章卡：翡翠城
-- 状态：已下单（2026-10-28 凌晨，CHANNEL）
+- 状态：通过（入库）
+- Claude 审核（2026-10-28 早，美术流水线会话）：通过（v2）：翡翠城门、门铃、戴绿眼镜的门卫、四人背影。发带像蝴蝶结无妨。入库 `UI_Card_Ch6.png`。
 - 参考：`docs/EMERALD_CITY_ASSETS.md` 第一节
 - 内容：翡翠城的城墙和绿色的门在晴朗的天空下闪着绿光，城门前站着戴绿色眼镜的守门人；一行四人加托托站在门前，小，背影。整体绿色，但天和地仍有别的颜色，不要满屏同一种绿。
 
+
+- ChatGPT 备注：内置 image_gen，1672×941；v2 稍压暗底部，发带仍近似蝴蝶结需审核，人物偏大、顶部建筑占画面，待定稿。
+
 ### [ART-181] 第七章卡：西方女巫
-- 状态：已下单（2026-10-28 凌晨，CHANNEL）
+- 状态：通过（入库）
+- Claude 审核（2026-10-28 早，美术流水线会话）：通过：黄色温基原野、飞猴、远处城堡、女巫剪影带伞。入库 `UI_Card_Ch7.png`。
 - 参考：原著第十二章
 - 内容：西方的黄色荒原和远处女巫的城堡，天上一群飞猴的剪影；风大、云快，有点紧张但仍是绘本的温度，不恐怖。女巫只有一只眼、戴着帽子、拿着伞，远远一个小剪影即可。
 
+
+- ChatGPT 备注：内置 image_gen，1672×941；远景女巫眼睛不可辨，手持物形似伞，飞猴轮廓偏凶，需审核。
+
 ### [ART-182] 第八章卡：回家
-- 状态：已下单（2026-10-28 凌晨，CHANNEL）
+- 状态：通过（入库）
+- Claude 审核（2026-10-28 早，美术流水线会话）：通过：红色奎德林宫殿、抱托托的多萝西望着夕阳和黄砖路、银鞋；不需要碰鞋跟动作。入库 `UI_Card_Ch8.png`。
 - 参考：原著第二十三、二十四章
 - 内容：南方的好女巫格琳达的红色宫殿和花园，傍晚的金光；多萝西穿着银鞋，抱着托托，鞋跟要碰三下的那一刻（只画姿态，不画特效光束）；远处一条通向地平线的路，暗示回到堪萨斯。温暖、圆满。
 
@@ -1684,8 +1766,12 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 
 > 第五章「罂粟花田」的灰盒已能从地图进入、从头玩到尾（`docs/chapters/ch5_poppy_field.md`，`Ch5Builder.cs`）。鹳、野猫、田鼠女王和田鼠、木筏、小推车现在都是方块替身，等下面四张图。画面以 `docs/REFERENCE_SAC.md` 为准，先读第 B 节。排在 ART-151~168 之后。
 
+- ChatGPT 备注：内置 image_gen，1672×941；银鞋、抱托托和红宫殿可见，但脚跟轻碰动作不清，头发疑似双束，待审核。
+
+
 ### [ART-170] 第五章总览：大河、木筏与罂粟花田
-- 状态：待做
+- 状态：通过作参考
+- Claude 审核（2026-10-28 早，美术流水线会话）：通过作第五章总览参考：河、筏、罂粟海、果园和六局部齐全。备注（Codex 自查属实）：局部 3 稻草人该抱着插在河里的直杆、筏子漂走；局部 4 铁皮人该抓狮尾；多萝西的鞋要银色；文字不作定稿文案。
 - 为什么：第 K 节的规矩，每章要有一张总览参考图再调画面；第五章灰盒已搭好，靠它定调色、河岸细节和花的造型。版式照 ART-136 / ART-142（`SourceArt/reference/sac_little_prince/img_02_*.jpg`）。
 - 输出文件：`concept/ART-170_ch5_poppy_field_overview_v1.png`
 - 尺寸：2048x1536，横版；上半一张斜俯视三分之一角度的全景，下半 6 个贴近地面视角的局部小图，右侧一两句中英说明，底部 5 色色板。晴朗、通透、饱和，硬阴影，不要雾蒙蒙。
@@ -1698,8 +1784,12 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 Scene overview sheet in the layout of a game art bible: one large panoramic three-quarter aerial view on top, six close-up detail panels below, short bilingual captions (Chinese and English) and a five-swatch colour palette at the bottom. The land of Oz under a clear blue sky, hard bright sunlight, saturated greens, no haze. A broad, swift river runs from west to east across the picture; on the south bank the edge of a dark forest, where a yellow brick road comes out of the trees and stops at the water; a raft of logs pinned together lies at the water's edge. On the north bank, far downstream, a green landing; from there westward along the bank the grass gives way to vast beds of scarlet poppies, thicker and thicker toward the road; the yellow brick road goes on north from a small green meadow by the river; fruit trees in the distance. In the middle of the river a scarecrow clings to a pole; a white stork flies overhead. Detail panels: a man of tin chopping a small tree beside the half-built raft; the whole party on the raft (a small girl holding a little black dog in the middle, the scarecrow and the tin man with long poles, a great lion lying at the stern); the scarecrow hanging on his pole as the raft drifts away; the lion swimming with the tin man holding his tail, towing the raft; the girl and the dog asleep among dazzling red poppies while the scarecrow and the tin man lift her; thousands of grey field mice harnessed to a little wooden truck hauling the sleeping lion out of the flowers, their crowned queen in front. No watermark, no signature. {STYLE}
 ```
 
+
+- ChatGPT 备注：内置 image_gen，1448×1086；一全景六局部齐。稻草人抱横杆漂浮而非抱直立杆，铁皮人抓杆而非狮尾，旁白文字需校对，仅作气氛参考。
+
 ### [ART-171] 田鼠女王和田鼠（给 Tripo，第五章配角）
-- 状态：待做
+- 状态：通过（送 Tripo）
+- Claude 审核（2026-10-28 早，美术流水线会话）：通过（用 v2 女王 + v1 普通鼠）：四足站姿清楚（正面是四足站、不是坐），小金冠在女王头上；毛发细节 Tripo 会简化。
 - 为什么：第五章第九章的主角们：一只戴小王冠的灰田鼠女王和几千只田鼠（游戏里四十只，同一个模型实例化），现在是 12 cm 的灰方块。
 - 输出文件：`concept/ART-171_field_mouse_queen_turnaround_v1.png`，拆成 `_front` `_left` `_back` `_right`；另一张 `concept/ART-171b_field_mouse_turnaround_v1.png`（普通田鼠，不戴王冠，同样拆四张）
 - 尺寸：2048x1024，四足站姿四视图，浅灰纯色底，没有投影，没有文字
@@ -1712,8 +1802,12 @@ Scene overview sheet in the layout of a game art bible: one large panoramic thre
 Character turnaround sheet for a 3D game model, four full-body views in a row: front, left side, back, right side. A natural four-legged standing pose, identical size, proportions and colours in every view. Orthographic, even soft studio light, no cast shadows, plain light gray background, no text, no labels. The Queen of the Field Mice from the 1900 Wizard of Oz book: a small soft grey field mouse with round ears, bright black eyes, a long thin tail, and a tiny golden crown on her head; gentle and dignified, storybook-cute, not a realistic rodent. Clean readable shapes suitable for low-poly 3D modelling. {STYLE}
 ```
 
+
+- ChatGPT 备注：内置 image_gen，女王推荐 `concept/ART-171_field_mouse_queen_turnaround_v2.png`，普通 `concept/ART-171b_field_mouse_turnaround_v1.png`，均2172×724，按间隙非等宽拆四视；v1 女王尾巴互相重叠未拆。两版正面仍呈坐姿而非四足站，毛发偏细，需建模前审核。
+
 ### [ART-172] 野猫（给 Tripo，第五章配角）
-- 状态：待做
+- 状态：返工
+- Claude 审核（2026-10-28 早，美术流水线会话）：返工 v2：像母狮而不是野猫（和我们的狮子撞型）。要点：耳朵短而贴着头、脸更圆更短的猫脸、身上淡淡的虎斑或斑点、尾巴长而细、身材精瘦，仍是黄褐色；张嘴露齿保留。
 - 为什么：第九章追田鼠女王的野猫，只出现十几秒，被铁皮人举斧吓跑；现在是黄灰方块身加方块头。
 - 输出文件：`concept/ART-172_wildcat_turnaround_v1.png`，拆成 `_front` `_left` `_back` `_right`
 - 尺寸：2048x1024，四足站姿四视图，浅灰纯色底，没有投影，没有文字
@@ -1726,8 +1820,12 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 Creature turnaround sheet for a 3D game model, four full-body views in a row: front, left side, back, right side. A natural four-legged standing pose, identical size, proportions and colours in every view. Orthographic, even soft studio light, no cast shadows, plain light gray background, no text, no labels. The great yellow Wildcat from the 1900 Wizard of Oz book: a big tawny yellow wild cat with ears laid flat against its head, mouth open showing two rows of teeth, a long tail, lean and quick; fierce in a storybook way, no blood. Clean readable shapes suitable for low-poly 3D modelling. {STYLE}
 ```
 
+
+- ChatGPT 备注：内置 image_gen，2172×724，非等宽拆四视。耳朵贴头、露牙齐，背面无脸，但体型和尾尖鬃毛像母狮，面容偏凶，待审核。
+
 ### [ART-173] 鹳（给 Tripo，第五章配角）
-- 状态：待做
+- 状态：通过（送 Tripo）
+- Claude 审核（2026-10-28 早，美术流水线会话）：通过：站姿四视图一致，白身黑翼尖、橙喙橙腿；飞行图可作参考。
 - 为什么：第八章把稻草人从河中央的杆子上提回岸上的鹳；要飞、要落地、要用爪子抓稻草人的胳膊；现在是白方块身加橙色喙和腿。
 - 输出文件：`concept/ART-173_stork_turnaround_v1.png`，拆成 `_front` `_left` `_back` `_right`；再加一张 `concept/ART-173b_stork_flying_v1.png`（展翅飞行的侧视和俯视）
 - 尺寸：2048x1024，站姿四视图（翅膀收拢），浅灰纯色底，没有投影，没有文字
@@ -1740,8 +1838,12 @@ Creature turnaround sheet for a 3D game model, four full-body views in a row: fr
 Character turnaround sheet for a 3D game model, four full-body views in a row: front, left side, back, right side. A standing pose with wings folded, identical size, proportions and colours in every view. Orthographic, even soft studio light, no cast shadows, plain light gray background, no text, no labels. The kind Stork from the 1900 Wizard of Oz book: a tall white stork with black wing tips, a long orange beak and long orange legs, large claws, friendly expressive eyes; she can talk. Clean readable shapes suitable for low-poly 3D modelling and rigging. {STYLE}
 ```
 
+- ChatGPT 备注：内置 image_gen；站姿 `concept/ART-173_stork_turnaround_v1.png` 与飞行 `concept/ART-173b_stork_flying_v1.png`，均 1774×887。站姿四视按间隙非等宽拆分，背面无脸；飞行两姿态全但横向有局部交叠，保留整张，羽片较细，建模需审核。
+
+
 ### [ART-184] 罂粟一株（第五章，给 Tripo；2026-10-28 凌晨，总指挥交办）
-- 状态：待开始
+- 状态：通过（送 Tripo）
+- Claude 审核（2026-10-28 早，美术流水线会话）：通过：一朵开花 + 一个花苞 + 两片裂叶，块面干净；送 Tripo H3.1，≤800 面。
 - 为什么：第五章罂粟花田要实例化上千株，现在是方块；Tripo H3.1 做一株低面数（≤ 800 三角面）模型。
 - 输出文件：`concept/ART-184_poppy_v1.png`
 - 参考图：一张竖图（1024×1536），正面偏三分之一视角，浅灰纯色底，均匀柔光，无投影，无文字，无地面
@@ -1753,4 +1855,7 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 ```text
 One single red poppy plant, full plant from the stem base to the flower, three-quarter front view, filling a tall frame: a thin slightly curved green stem, two or three feathery lobed leaves, one big open scarlet flower with four broad petals and a dark centre, and one drooping unopened bud beside it. Simple chunky shapes with whole petals, suitable for a very low-poly 3D model that will be instanced by the thousand in a field. Plain light gray background, even soft studio light, no cast shadows, no text, no ground. {STYLE}
 ```
+
+
+- ChatGPT 备注：内置 image_gen，1024×1536；一花四大瓣、黑花心与垂花苞齐，花蕊/叶裂细节偏多，极低模需简化。
 
