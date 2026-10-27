@@ -59,6 +59,9 @@ namespace YBR.EditorTools
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             var driver = root.GetComponent<HumanoidAnimator>() ?? root.AddComponent<HumanoidAnimator>();
             driver.Configure(animator);
+            // Bows bend at the waist (BodyLean, StoryDirector.Bow), not the whole figure tipping like a plank.
+            var lean = root.GetComponent<BodyLean>() ?? root.AddComponent<BodyLean>();
+            lean.Configure(animator, root.transform);
         }
     }
 }

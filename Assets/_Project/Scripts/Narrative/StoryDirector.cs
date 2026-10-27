@@ -318,6 +318,17 @@ namespace YBR.Narrative
         /// <summary>A small bow: the figure tips forward and back.</summary>
         protected static IEnumerator Bow(Transform who, float degrees = 25f, float seconds = 0.9f)
         {
+            // A rigged figure bends at the waist (BodyLean, added by the story-figure pipeline); its feet stay put.
+            if (who != null && who.TryGetComponent<BodyLean>(out var lean))
+            {
+                for (float t = 0f; t < seconds; t += Time.deltaTime)
+                {
+                    lean.Forward = degrees * Mathf.Sin(Mathf.PI * t / seconds);
+                    yield return null;
+                }
+                lean.Forward = 0f;
+                yield break;
+            }
             var rest = who.localRotation;
             for (float t = 0f; t < seconds; t += Time.deltaTime)
             {

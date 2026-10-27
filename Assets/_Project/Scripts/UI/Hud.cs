@@ -452,11 +452,23 @@ namespace YBR.UI
             NarrationShowing = false;
         }
 
+        /// <summary>
+        /// Until Space or a click, or `seconds` of unpaused time. While the game is paused the clock stops and
+        /// Space belongs to the pause menu (Chapter 5 found lines moving on behind it).
+        /// </summary>
         static IEnumerator WaitForAdvanceOr(float seconds)
         {
             yield return null;
-            for (float t = 0f; t < seconds && !GameInput.Advance.WasPressedThisFrame(); t += Time.unscaledDeltaTime)
+            for (float t = 0f; t < seconds; )
+            {
+                if (!GamePause.IsPaused)
+                {
+                    if (GameInput.Advance.WasPressedThisFrame())
+                        yield break;
+                    t += Time.unscaledDeltaTime;
+                }
                 yield return null;
+            }
         }
 
         /// <summary>Runs `routine` until it ends or the player skips the narration.</summary>
@@ -476,9 +488,9 @@ namespace YBR.UI
 
         public static IEnumerator WaitForAdvance()
         {
-            // Skip the frame that may still carry the press which opened this page.
+            // Skip the frame that may still carry the press which opened this page; while paused, Space is the menu's.
             yield return null;
-            while (!GameInput.Advance.WasPressedThisFrame())
+            while (GamePause.IsPaused || !GameInput.Advance.WasPressedThisFrame())
                 yield return null;
         }
 
