@@ -216,7 +216,13 @@ namespace YBR.EditorTools
             ProjectSetup.EnsureFolder(LetteringFolder);
             var copies = new List<(string, string)>();
             foreach (var source in System.IO.Directory.GetFiles(k_LetteringSource, "LT_*.png"))
-                copies.Add((source, $"{LetteringFolder}/{System.IO.Path.GetFileName(source)}"));
+            {
+                // GPT also leaves its working files beside the deliverables (LT_x_black_source_v1, LT_x_alpha_draft_v1).
+                string file = System.IO.Path.GetFileName(source);
+                if (file.Contains("_draft") || file.Contains("_source"))
+                    continue;
+                copies.Add((source, $"{LetteringFolder}/{file}"));
+            }
             foreach (var (source, name) in k_ExtraLettering)
                 if (System.IO.File.Exists(source))
                     copies.Add((source, $"{LetteringFolder}/{name}"));

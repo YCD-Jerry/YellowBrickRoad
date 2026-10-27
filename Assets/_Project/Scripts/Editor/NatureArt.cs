@@ -147,11 +147,14 @@ namespace YBR.EditorTools
             AssetDatabase.SaveAssets();
             foreach (var guid in AssetDatabase.FindAssets("t:Model", new[] { TreesFolder + "/Models" }))
             {
-                var importer = (ModelImporter)AssetImporter.GetAtPath(AssetDatabase.GUIDToAssetPath(guid));
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                var importer = (ModelImporter)AssetImporter.GetAtPath(path);
                 importer.importAnimation = false;
                 importer.importCameras = false;
                 importer.importLights = false;
-                importer.isReadable = false;
+                // Rocks carry MeshColliders and the NavMesh is baked at runtime (NavMeshRuntimeBaker), which in a
+                // player only sees readable meshes; unreadable rocks were silently left out of the web build's NavMesh.
+                importer.isReadable = System.Array.IndexOf(Rocks, System.IO.Path.GetFileNameWithoutExtension(path)) >= 0;
                 importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
                 foreach (var pair in treeMaterials)
                     importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), pair.Key), pair.Value);

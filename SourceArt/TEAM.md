@@ -155,6 +155,8 @@ Claude 在 Blender 里整理、绑骨，再接 Mixamo 动作 → 导入 Unity
 
 ## 8. 当前进度（完成一步就更新这里）
 
+- **总指挥接手当晚（2026-10-27，Claude 总指挥）**：GPT 交付的 ART-129 多萝西四视图 v3、ART-127a/b 和 ART-124 altB 芒奇金人都通过，"沿着黄砖路"会话在 Tripo 里建模（多萝西优先）。ART-128 粉笔字由黑底源图按亮度提取 alpha（`LT_ch1_slate_zh/en.png`，1024x720），贴在女巫石板正面（`WorldLettering` 随语言换图，`Chalk` 材质 URP Unlit 透明）；编辑模式石板单独渲染确认可读。修了网页版隐患：三块 Quaternius 石头原来不可读，运行时烘焙的 NavMesh 在播放器里会漏掉它们（`NatureArt` 现在只给石头开 Read/Write）。补提交了遗留的 StoryFigure.controller（Idle/Walk 片段引用已核对）、字体图集、KeySprites、ProjectSettings；从历史恢复了 `docs/chapters/ch1_first_day_in_oz.md`。两个工作会话同时开工：第一章音效（AUD-002）、第二章稻草人灰盒。
+
 - **NPC 动效画面修正（2026-10-27，Codex）**：接手后按 motion-lab 做了固定时间画面对照；发现女巫 Humanoid 重定向比根物体背向 180°，已在 StoryFigureAnimation 补偿 Visual 朝向。转向后石板的旧 bind-pose 偏移会斜切衣服，增加 HandHeldSlate，在 LateUpdate 按手掌和角色前方更新位置/朝向；石板保持手骨挂接与世界 1:1 尺寸，未新增碰撞。编辑模式截图及检查脚本存 `docs/reviews/npc-motion-20261027/`。
 
 - **动效交接与检查（2026-10-27，Codex）**：用户原话“以后所有动效都你做，Claude不干”。已接手 e5c7364 的 NPC 控制器，未重做接线。编辑模式在临时 preview scene 固定取样 Idle/Walk 的 0.25 / 0.85 秒；右手石板尺寸保持 1:1、随手骨变化，Walk 姿态不同。样张与 brief 见 `docs/reviews/npc-motion-20261027/`；未进入播放模式，实际步速及脚底滑动仍需用户试玩验收。

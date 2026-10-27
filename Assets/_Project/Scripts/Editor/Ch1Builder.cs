@@ -176,6 +176,21 @@ namespace YBR.EditorTools
             }
             var slateFace = Box("Face", slate.transform, slate.transform.position, new Vector3(0.4f, 0.28f, 0.015f), "Slate", collider: false);
             slateFace.transform.localRotation = Quaternion.identity;
+            // GPT's chalk words (ART-128, LT_ch1_slate_zh/en) on the face Dorothy sees, swapped with the language.
+            var chalkZh = AssetDatabase.LoadAssetAtPath<Texture2D>($"{MenuUi.LetteringFolder}/LT_ch1_slate_zh.png");
+            var chalkEn = AssetDatabase.LoadAssetAtPath<Texture2D>($"{MenuUi.LetteringFolder}/LT_ch1_slate_en.png");
+            if (chalkZh != null || chalkEn != null)
+            {
+                var chalk = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                chalk.name = "Chalk";
+                Object.DestroyImmediate(chalk.GetComponent<Collider>());
+                chalk.transform.SetParent(slate.transform, false);
+                // The quad shows its -Z side, so turn it to face the slate's front (+Z), a hair off the board.
+                chalk.transform.SetLocalPositionAndRotation(new Vector3(0f, 0f, 0.0085f), Quaternion.Euler(0f, 180f, 0f));
+                chalk.transform.localScale = new Vector3(0.36f, 0.252f, 1f);   // 1024x720 picture at 90% of the 0.4x0.28 board
+                chalk.GetComponent<Renderer>().sharedMaterial = TransparentUnlit("Chalk", chalkZh ?? chalkEn, new Color(0.93f, 0.91f, 0.87f));
+                chalk.AddComponent<WorldLettering>().Configure(chalkZh, chalkEn);
+            }
             foreach (var (offset, size) in new[] {
                 (new Vector3(0f, 0.155f, 0f), new Vector3(0.46f, 0.03f, 0.025f)), (new Vector3(0f, -0.155f, 0f), new Vector3(0.46f, 0.03f, 0.025f)),
                 (new Vector3(-0.215f, 0f, 0f), new Vector3(0.03f, 0.28f, 0.025f)), (new Vector3(0.215f, 0f, 0f), new Vector3(0.03f, 0.28f, 0.025f)) })
@@ -1206,5 +1221,21 @@ namespace YBR.EditorTools
             }
         }
 
+        /// <summary>An unlit, alpha-blended picture material (chalk on the slate, painted words on wood).</summary>
+        static Material TransparentUnlit(string name, Texture2D picture, Color tint)
+        {
+            var material = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+            material.SetFloat("_Surface", 1f);
+            material.SetFloat("_Blend", 0f);
+            material.SetOverrideTag("RenderType", "Transparent");
+            material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            material.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            material.SetFloat("_ZWrite", 0f);
+            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            material.renderQueue = (int)RenderQueue.Transparent;
+            material.SetColor("_BaseColor", tint);
+            material.SetTexture("_BaseMap", picture);
+            return SaveMaterial(name, material);
+        }
     }
 }
