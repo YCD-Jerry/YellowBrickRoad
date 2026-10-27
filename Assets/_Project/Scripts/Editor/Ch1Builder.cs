@@ -159,8 +159,8 @@ namespace YBR.EditorTools
             cornerSpot.Configure(UI("ui_prompt_look"), InteractionKind.Press, 2.4f, beam.GetComponent<Renderer>());
 
             // ---- The Witch of the North and three Munchkins (stand-ins), waiting in the trees ----
-            var treeLine = Marker("TreeLine", meadow, new Vector3(-15f, 0.62f, -15f));
-            var witch = StoryFigure("WitchOfTheNorth", meadow, treeLine.position, 45f, new Color(0.96f, 0.96f, 0.98f), 0.62f, new Color(0.97f, 0.97f, 1f), "Witch/SK_WitchNorth", 1f, out var witchHat);
+            var treeLine = Marker("TreeLine", meadow, new Vector3(-15f, k_FigureHalfHeight, -15f));
+            var witch = StoryFigure("WitchOfTheNorth", meadow, treeLine.position, 45f, new Color(0.96f, 0.96f, 0.98f), k_FigureHalfHeight, new Color(0.97f, 0.97f, 1f), "Witch/SK_WitchNorth", 1f, out var witchHat);
             // The slate her cap turns into: a framed school slate attached at her right palm.
             // Its words are presented on the narration page until ART-128 lettering arrives.
             Mat("Slate", new Color(0.2f, 0.22f, 0.23f));
@@ -194,7 +194,7 @@ namespace YBR.EditorTools
             for (int i = 0; i < 3; i++)
             {
                 string model = File.Exists($"{k_CharacterArt}/{munchkinModels[i]}.fbx") ? munchkinModels[i] : "Munchkin/SK_Munchkin";
-                munchkins[i] = StoryFigure("Munchkin" + (i + 1), meadow, witch.TransformPoint(munchkinStands[i]), 45f, munchkinBlues[i], 0.62f, munchkinBlues[i] * 0.85f, model, 0.96f + 0.04f * i, out _);
+                munchkins[i] = StoryFigure("Munchkin" + (i + 1), meadow, witch.TransformPoint(munchkinStands[i]), 45f, munchkinBlues[i], k_FigureHalfHeight, munchkinBlues[i] * 0.85f, model, 0.975f + 0.025f * i, out _);
             }
 
             // ---- Dorothy beside her bed, Toto at her feet ----
@@ -438,7 +438,13 @@ namespace YBR.EditorTools
         const string k_CharacterArt = "Assets/_Project/Art/Characters";
 
         /// <summary>The Witch's brim centre on her model (figure_build.py prints it), where her cap pivots.</summary>
-        static readonly Vector3 k_WitchHatBrim = new(0f, 1.0055f, 0f);
+        static readonly Vector3 k_WitchHatBrim = new(0f, 1.2111f, 0f);
+
+        /// <summary>
+        /// Half a story figure's height, where its root sits above the ground: the Witch and the Munchkins
+        /// are about as tall as the twelve-year-old Dorothy (1.45 m; figure_build.py sizes them).
+        /// </summary>
+        const float k_FigureHalfHeight = 0.74f;
 
         /// <summary>
         /// A story figure: an unscaled root half a figure's height above the ground (the director walks,

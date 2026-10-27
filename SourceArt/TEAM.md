@@ -190,6 +190,7 @@ Claude 在 Blender 里整理、绑骨，再接 Mixamo 动作 → 导入 Unity
   - 女巫的白袍被 Tripo 烤成灰米色，星星几乎看不见。新脚本 `SourceArt/blender/build/figure_textures.py`（figure_build 会自动调用）把白袍、帽子、白发调成奶白，把星星（比周围亮的细线）做成银色，帽檐铃铛调成金色，另出一张 `T_WitchNorth_Metallic.png`（铃铛是金属、星星会反光）。原始贴图仍在 `SourceArt/tripo/witch_north/`。
   - 石板：原来是飘在胸前的一块纯黑方块，改成木框深灰石板，往后仰 20°，接续时进一步挂到右手骨、板边接手掌。粉笔字图已向 GPT 下单（ART-128），到了再贴上。
   - 站位：剧情里中间那个芒奇金人正好站在女巫身后，从多萝西那里看被挡住。`Ch1Director` 改成两边错开站（左 1.3 m；右 1.0 m 和 1.9 m，离多萝西 2.4~3.0 m），编辑器里的初始摆位也照这个改。
+  - 身高（2026-10-27）：用户说女巫和芒奇金人比多萝西还矮不合理；多萝西要改成 12 岁约 1.45 m。实测原来芒奇金人的 1.28 m 含高帽，头只到约 1.1 m。figure_build.py 改为含帽总高：女巫 1.59 m、芒奇金人 1.65 m（另两位 1.62 / 1.65），三个芒奇金人再乘 0.975 / 1 / 1.025；头骨高度女巫 1.12 m、芒奇金人 1.10 / 1.13 / 1.16 m，和 1.45 m 的多萝西齐平。帽子挂点 k_WitchHatBrim 改为 1.2111，根物体半高 k_FigureHalfHeight = 0.74（碰撞体 1.48 m）。新多萝西到之前他们会比现在的多萝西（1.22 m）高一点。
   - 三个芒奇金人一张脸：用户要每人一张脸。已向 GPT 下单 ART-127（照 ART-120c 门口三人：白胡子老爷爷、圆脸八字胡），出图后送 Tripo（和多萝西一样，Claude 经 Claude in Chrome 操作 Tripo Studio），导出放 `SourceArt/tripo/munchkin_elder/`、`munchkin_moustache/`（文件名 `<文件夹>_tripo_p2_v1_rigged.fbx`），跑 figure_build 即可；Ch1Builder 有对应模型就自动换上，没有就仍用 ART-124 那位。
 - **用户反馈后的修正**（2026-10-27，Claude"沿着黄砖路"）：多萝西移动**一律用跑步动画**（Tripo 的行走看着怪）：`Dorothy.controller` 改成 Idle@0、Run@2.4（0.8 倍速）、Run@5（1.15 倍速），动画机原地重建、GUID 不变；Walk 片段仍保留给别的角色用。**堪萨斯的灰改成一半**：`ColorGrade.k_KansasSaturation = -50`（原来 -100，全灰，连多萝西和托托都灰了）；序章仍按之前的决定显示真实颜色（`k_ShowTrueColors`），第一章开头小屋里是 -50；序章里笑声"漏色"的峰值按比例换算。分工：女巫和芒奇金人的走路动画归另一个会话；圆形广场（三条路螺旋汇入）等它提交 Ch1 后由"沿着黄砖路"做。
 - **等用户**：注册 Mixamo；购买 Auto-Rig Pro（购买前确认支持 Blender 5.2）。

@@ -20,12 +20,15 @@ import bpy
 from mathutils import Vector
 
 FIGURES = {
-    # name: (Tripo folder, height in metres, Unity folder, hat cut height on the 1 m model or None)
-    "WitchNorth": ("witch_north", 1.32, "Witch", 0.755),
-    "Munchkin": ("munchkin", 1.28, "Munchkin", None),
+    # name: (Tripo folder, height in metres hat and all, Unity folder, hat cut height on the 1 m model or None)
+    # The book has the Munchkins "about as tall as Dorothy", and the Witch too; Dorothy is to be a
+    # twelve-year-old of about 1.45 m (2026-10-27). Their tall hats count in these heights, so the
+    # Witch's head (bone at 1.12 m) and the Munchkin's (1.13 m) come level with hers.
+    "WitchNorth": ("witch_north", 1.59, "Witch", 0.755),
+    "Munchkin": ("munchkin", 1.65, "Munchkin", None),
     # ART-127: the other two Munchkins' faces; built once their Tripo exports are in SourceArt/tripo/.
-    "MunchkinElder": ("munchkin_elder", 1.26, "Munchkin", None),
-    "MunchkinMoustache": ("munchkin_moustache", 1.28, "Munchkin", None),
+    "MunchkinElder": ("munchkin_elder", 1.62, "Munchkin", None),
+    "MunchkinMoustache": ("munchkin_moustache", 1.65, "Munchkin", None),
 }
 
 
