@@ -400,10 +400,9 @@ namespace YBR.EditorTools
             Mat("GrassPath", new Color(0.56f, 0.7f, 0.38f));
             Mat("MunchkinWall", new Color(0.42f, 0.58f, 0.9f));
             Mat("MunchkinDome", new Color(0.26f, 0.4f, 0.78f));
-            // The brook: clear running water (YBR/OzWater) that shows its bed, tinted deeper where it is deeper.
+            // The brook: clear running water (YBR/OzWater) you see its sandy, pebbled bed through.
             var water = Mat("Brook", new Color(0.16f, 0.34f, 0.4f));
             water.shader = Shader.Find("YBR/OzWater");
-            water.SetFloat("_DepthRange", 0.22f);
             water.SetFloat("_FoamDepth", 0.035f);
             water.SetFloat("_FlowSpeed", 0.5f);
             EditorUtility.SetDirty(water);

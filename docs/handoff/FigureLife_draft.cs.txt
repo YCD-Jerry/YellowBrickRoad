@@ -1,0 +1,222 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace YBR.Gameplay
+{
+    /// <summary>
+    /// Keeps a story figure (the Witch of the North, the Munchkins) alive between the director's beats, so
+    /// nobody stands frozen like a statue. It always turns its head, and if need be its body, towards whoever
+    /// is speaking (Dorothy otherwise); while Dorothy is free to walk it shifts its feet now and then, and if
+    /// she wanders off it strolls after her and stops a comfortable distance away.
+    /// Whenever the director moves or turns the figure (WalkTo, Face, Bow...) it calls <see cref="Hold"/>
+    /// every frame, and the figure keeps its feet still and leaves its body alone until that stops.
+    /// The figure's pivot is its middle; it walks on OzLand's ground at the height it was set at.
+    /// </summary>
+    public class FigureLife : MonoBehaviour
+    {
+        /// <summary>Who is talking now (set by the director for each line), or null.</summary>
+        public static Transform Speaker;
+
+        static readonly List<FigureLife> s_All = new();
+
+        [Tooltip("Takes a step or two now and then while Dorothy walks about.")]
+        [SerializeField] bool m_Fidgets = true;
+        [Tooltip("Walks after Dorothy when she gets further than this (m).")]
+        [SerializeField] float m_FollowBeyond = 4.5f;
+        [Tooltip("Stops this far from her (m).")]
+        [SerializeField] float m_FollowStop = 2.6f;
+        [SerializeField] float m_WalkSpeed = 1.0f;
+        [Tooltip("Turns its body round once whoever it watches is more than this far to the side (degrees).")]
+        [SerializeField] float m_TurnBeyond = 55f;
+
+        Animator m_Animator;
+        Transform m_Head, m_Neck;
+        PlayerController m_Dorothy;
+        Transform m_DorothyHead;
+        CompanionFollower m_Toto;
+
+        float m_HeldUntil;
+        Vector3? m_WalkTo;
+        float m_NextFidget;
+        float m_Lift;
+        Vector3 m_LookDir;
+        float m_LookWeight;
+        bool m_Turning;
+
+        public static void Hold(Transform who)
+        {
+            if (who != null && who.TryGetComponent<FigureLife>(out var life))
+            {
+                life.m_HeldUntil = Time.time + 0.25f;
+                life.m_WalkTo = null;
+            }
+        }
+
+        bool Held => Time.time < m_HeldUntil;
+
+        void Awake()
+        {
+            m_Animator = GetComponentInChildren<Animator>();
+            if (m_Animator != null && m_Animator.isHuman)
+            {
+                m_Head = m_Animator.GetBoneTransform(HumanBodyBones.Head);
+                m_Neck = m_Animator.GetBoneTransform(HumanBodyBones.Neck);
+            }
+        }
+
+        void OnEnable()
+        {
+            s_All.Add(this);
+            m_WalkTo = null;
+            m_LookDir = transform.forward;
+            m_NextFidget = Time.time + Random.Range(3f, 7f);
+            m_Lift = transform.position.y - OzLand.GroundHeight(transform.position.x, transform.position.z);
+        }
+
+        void OnDisable() => s_All.Remove(this);
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            Speaker = null;
+            s_All.Clear();
+        }
+
+        void Start()
+        {
+            m_Dorothy = FindAnyObjectByType<PlayerController>();
+            m_Toto = FindAnyObjectByType<CompanionFollower>();
+            var dorothyAnimator = m_Dorothy != null ? m_Dorothy.GetComponentInChildren<Animator>() : null;
+            if (dorothyAnimator != null && dorothyAnimator.isHuman)
+                m_DorothyHead = dorothyAnimator.GetBoneTransform(HumanBodyBones.Head);
+        }
+
+        /// <summary>Where this figure's eyes go: the speaker (not itself), else Dorothy.</summary>
+        Vector3 Watching()
+        {
+            var who = Speaker != null && Speaker != transform && Speaker.gameObject.activeInHierarchy ? Speaker : null;
+            if (who != null)
+                return who.TryGetComponent<FigureLife>(out var other) && other.m_Head != null ? other.m_Head.position
+                    : who == (m_Dorothy != null ? m_Dorothy.transform : null) ? DorothyEyes() : who.position + Vector3.up * 0.6f;
+            return DorothyEyes();
+        }
+
+        Vector3 DorothyEyes() =>
+            m_DorothyHead != null ? m_DorothyHead.position
+            : m_Dorothy != null ? m_Dorothy.transform.position + Vector3.up * 1.3f
+            : transform.position + transform.forward * 3f;
+
+        void Update()
+        {
+            if (m_Dorothy == null)
+                return;
+            var target = Watching();
+            var here = transform.position;
+            var dorothy = m_Dorothy.transform.position;
+
+            if (Held)
+                return;
+
+            // Walking: after Dorothy when she has gone off, otherwise a little shift of the feet now and then.
+            if (m_Dorothy.InputEnabled)
+            {
+                float away = Flat(dorothy - here).magnitude;
+                if (away > m_FollowBeyond && (m_WalkTo == null || Flat(m_WalkTo.Value - dorothy).magnitude > m_FollowStop + 0.8f))
+                    m_WalkTo = dorothy + Flat(here - dorothy).normalized * (m_FollowStop + Random.Range(-0.3f, 0.3f));
+                else if (m_Fidgets && m_WalkTo == null && Time.time > m_NextFidget)
+                {
+                    m_NextFidget = Time.time + Random.Range(5f, 11f);
+                    var circle = Random.insideUnitCircle * 0.9f;
+                    var spot = here + new Vector3(circle.x, 0f, circle.y);
+                    if (Flat(spot - dorothy).magnitude > 1.6f && NavMesh.SamplePosition(spot, out _, 1.5f, NavMesh.AllAreas))
+                        m_WalkTo = spot;
+                }
+            }
+            else if (m_WalkTo.HasValue && Flat(m_WalkTo.Value - here).magnitude > 1.2f)
+                m_WalkTo = null;    // a scene starts: finish only a short step
+
+            if (m_WalkTo.HasValue)
+            {
+                var goal = m_WalkTo.Value;
+                float step = m_WalkSpeed * Time.deltaTime;
+                if (Flat(goal - here).magnitude <= step + 0.02f)
+                    m_WalkTo = null;
+                else
+                {
+                    var next = Crowd.Step(transform, new Vector3(goal.x, here.y, goal.z), step, Others());
+                    var flat = Flat(next - here);
+                    next.y = OzLand.GroundHeight(next.x, next.z) + m_Lift;
+                    transform.position = next;
+                    if (flat.sqrMagnitude > 0.000001f)
+                        transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(flat), 360f * Time.deltaTime);
+                    return;
+                }
+            }
+            m_Lift = transform.position.y - OzLand.GroundHeight(transform.position.x, transform.position.z);
+
+            // Standing: turn round to whoever it watches once they are well off to the side, and turn right
+            // round to face them, as people do.
+            var toTarget = Flat(target - here);
+            if (toTarget.sqrMagnitude > 0.01f)
+            {
+                float angle = Vector3.Angle(transform.forward, toTarget);
+                if (angle > m_TurnBeyond)
+                    m_Turning = true;
+                if (m_Turning)
+                {
+                    var face = Quaternion.LookRotation(toTarget);
+                    transform.rotation = Quaternion.RotateTowards(transform.rotation, face, 150f * Time.deltaTime);
+                    if (angle < 3f)
+                        m_Turning = false;
+                }
+            }
+        }
+
+        void LateUpdate()
+        {
+            // The head (and a little of the neck) turns towards whoever it watches, on top of the animation,
+            // within what a neck can do; it eases in and out rather than snapping.
+            if (m_Head == null || m_Dorothy == null)
+                return;
+            var eyes = m_Head.position;
+            var want = Watching() - eyes;
+            var forward = transform.forward;
+            float side = Vector3.Angle(Flat(forward), Flat(want));
+            float weight = side < 100f ? 1f : 0f;
+            m_LookWeight = Mathf.MoveTowards(m_LookWeight, weight, Time.deltaTime * 2f);
+            if (want.sqrMagnitude < 0.01f)
+                return;
+            // Keep within 70 degrees of where the body faces and 30 up or down.
+            var flatWant = Flat(want).normalized;
+            float yaw = Mathf.Clamp(Vector3.SignedAngle(Flat(forward).normalized, flatWant, Vector3.up), -70f, 70f);
+            float pitch = Mathf.Clamp(-Mathf.Atan2(want.y, Flat(want).magnitude) * Mathf.Rad2Deg, -30f, 30f);
+            var dir = Quaternion.Euler(0f, yaw, 0f) * Quaternion.AngleAxis(pitch, Vector3.Cross(Vector3.up, Flat(forward).normalized)) * Flat(forward).normalized;
+            m_LookDir = Vector3.Slerp(m_LookDir.sqrMagnitude > 0.5f ? m_LookDir : forward, dir, 1f - Mathf.Exp(-6f * Time.deltaTime));
+
+            var turn = Quaternion.FromToRotation(Flat(forward).normalized, m_LookDir);
+            var part = Quaternion.Slerp(Quaternion.identity, turn, m_LookWeight);
+            if (m_Neck != null)
+            {
+                var neckTurn = Quaternion.Slerp(Quaternion.identity, part, 0.4f);
+                m_Neck.rotation = neckTurn * m_Neck.rotation;
+                m_Head.rotation = Quaternion.Slerp(Quaternion.identity, part, 0.6f) * m_Head.rotation;
+            }
+            else
+                m_Head.rotation = part * m_Head.rotation;
+        }
+
+        IEnumerable<Transform> Others()
+        {
+            if (m_Dorothy != null)
+                yield return m_Dorothy.transform;
+            if (m_Toto != null)
+                yield return m_Toto.transform;
+            foreach (var other in s_All)
+                if (other != this)
+                    yield return other.transform;
+        }
+
+        static Vector3 Flat(Vector3 v) => new(v.x, 0f, v.z);
+    }
+}

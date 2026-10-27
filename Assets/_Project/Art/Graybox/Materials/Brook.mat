@@ -85,9 +85,11 @@ Material:
     - _AddPrecomputedVelocity: 0
     - _AlphaClip: 0
     - _AlphaToMask: 0
+    - _BedBlend: 0.06
     - _Blend: 0
     - _BlendModePreserveSpecular: 1
     - _BumpScale: 1
+    - _Caustics: 0.6
     - _Clarity: 0.75
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
@@ -122,11 +124,15 @@ Material:
     - _XRMotionVectorsPass: 1
     - _ZWrite: 1
     m_Colors:
+    - _Absorption: {r: 2.4, g: 0.75, b: 0.6, a: 0}
     - _BaseColor: {r: 0.16, g: 0.34, b: 0.4, a: 1}
+    - _BedColor: {r: 0.62, g: 0.53, b: 0.37999994, a: 1}
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _DeepColor: {r: 0.089999996, g: 0.31999996, b: 0.37999994, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _FoamColor: {r: 0.93, g: 0.96, b: 0.94, a: 1}
+    - _PebbleColor: {r: 0.41999996, g: 0.39999998, b: 0.35999998, a: 1}
+    - _ScatterColor: {r: 0.17999998, g: 0.41999996, b: 0.39999998, a: 1}
     - _ShallowColor: {r: 0.54999995, g: 0.78, b: 0.74, a: 1}
     - _SkyTint: {r: 0.62, g: 0.78, b: 0.92, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
