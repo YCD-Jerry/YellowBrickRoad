@@ -120,12 +120,48 @@ namespace YBR.EditorTools
             float Range(float a, float b) => a + (float)random.NextDouble() * (b - a);
             var rocks = new GameObject("Rocks").transform;
             rocks.SetParent(root);
-            for (int i = 0; i < 70; i++)
+            // Look round two (ART-142): sharp spires on the bed and rock faces up both walls, so the gulf
+            // reads as a stone chasm, not a grassy dip. Quaternius rocks (CC0), none solid: nobody can
+            // reach them past the bank walls. Near the crossing (the road, the leaps, the bridge) the wall
+            // rocks stay below the rim, so the way over is never in their way.
+            float crossing = gapWidth > 0f ? gapX : 1f;
+            GameObject Stone(Vector3 at, Vector3 scale, float tilt)
             {
-                float x = Range(-40f, 40f), z = gulf.Centre + Range(-gulf.BedHalf, gulf.BedHalf);
-                var rock = Box("Rock", rocks, OnGround4(x, z, Range(0.1f, 0.5f)), new Vector3(Range(0.5f, 1.4f), Range(0.6f, 1.8f), Range(0.5f, 1.3f)), "Ch4_Rock", collider: false);
-                rock.transform.rotation = Quaternion.Euler(Range(-30f, 30f), Range(0f, 360f), Range(-30f, 30f));
+                var asset = NatureArt.Model(NatureArt.Rocks[random.Next(NatureArt.Rocks.Length)]);
+                if (asset == null)
+                    return Box("Rock", rocks, at, scale, "Ch4_Rock", collider: false);
+                // scale is in metres: the model's own size at scale 1 is measured and divided out.
+                var stone = (GameObject)PrefabUtility.InstantiatePrefab(asset, rocks);
+                stone.transform.SetPositionAndRotation(at, Quaternion.identity);
+                stone.transform.localScale = Vector3.one;
+                var size = stone.GetComponentsInChildren<Renderer>().Select(r => r.bounds).Aggregate((a, b) => { a.Encapsulate(b); return a; }).size;
+                stone.transform.localScale = new Vector3(scale.x / Mathf.Max(0.01f, size.x), scale.y / Mathf.Max(0.01f, size.y), scale.z / Mathf.Max(0.01f, size.z));
+                stone.transform.rotation = Quaternion.Euler(Range(-tilt, tilt), Range(0f, 360f), Range(-tilt, tilt));
+                // The pack's desert texture reads orange; ART-142's chasm is grey stone.
+                foreach (var renderer in stone.GetComponentsInChildren<Renderer>())
+                    renderer.sharedMaterial = s_Materials[random.NextDouble() < 0.7 ? "Ch4_Cliff" : "Ch4_CliffDark"];
+                foreach (var collider in stone.GetComponentsInChildren<Collider>())
+                    Object.DestroyImmediate(collider);
+                return stone;
             }
+            for (int i = 0; i < 90; i++)
+            {
+                float x = Range(-44f, 44f), z = gulf.Centre + Range(-gulf.BedHalf, gulf.BedHalf);
+                float w = Range(0.6f, 1.3f);
+                Stone(OnGround4(x, z, -0.2f), new Vector3(w, Range(1.6f, 4.2f), w * Range(0.8f, 1.2f)), 12f);
+            }
+            foreach (float side in new[] { -1f, 1f })
+                for (float x = -46f; x <= 46f; x += Range(1.4f, 2.2f))
+                {
+                    bool nearCrossing = Mathf.Abs(x - crossing) < 5f;
+                    float d = Range(gulf.BedHalf, gulf.HalfWidth - 0.4f);
+                    float z = gulf.Centre + side * d;
+                    float rim = Ch4Ground(x, gulf.Centre + side * gulf.HalfWidth);
+                    var at = OnGround4(x, z, -0.3f);
+                    float height = (rim - at.y) + (nearCrossing ? -0.6f : Range(-0.5f, 1.0f));
+                    float w = Range(1.0f, 1.8f);
+                    Stone(at, new Vector3(w, Mathf.Max(1f, height), w), 8f);
+                }
             var gates = new List<GameObject>();
             var walls = new GameObject("BankWalls").transform;
             walls.SetParent(root);
@@ -413,7 +449,9 @@ namespace YBR.EditorTools
 
         // ---------------------------------------------------------------- Dead branches and the forest
 
-        /// <summary>"Covered by dried branches and dead leaves" (book VI): thin sticks lying on the bricks. Not solid.</summary>
+        static readonly string[] k_DeadLeafColours = { "Ch4_DeadLeaf", "Ch4_DeadLeafRed", "Ch4_DeadLeafGold" };
+
+        /// <summary>"Covered by dried branches and dead leaves" (book VI): thin sticks and dry leaves lying on the bricks. Not solid.</summary>
         static void BuildDeadBranches(Transform parent, Vector2[] road, int count, int seed)
         {
             var root = new GameObject("DeadBranches") { layer = k_IgnoreRaycastLayer };
@@ -424,15 +462,78 @@ namespace YBR.EditorTools
             {
                 var at = road[random.Next(2, road.Length - 2)];
                 float x = at.x + Range(-1.5f, 1.5f), z = at.y + Range(-0.3f, 0.3f);
-                var stick = Cyl("Branch", root.transform, Vector3.zero, Range(0.025f, 0.055f), Range(0.5f, 1.6f), "Ch4_DeadWood", new Vector3(90f, Range(0f, 360f), 0f));
-                stick.transform.position = OnGround4(x, z, 0.09f);
-                stick.layer = k_IgnoreRaycastLayer;
-                if (random.NextDouble() < 0.4)
+                // Look round two (ART-142, panel 1): the bricks read as leaf-strewn, so fewer and thinner
+                // sticks, and a drift of dry leaves in three autumn colours around each spot.
+                if (random.NextDouble() < 0.5)
                 {
-                    var leaf = Slab("Leaf", root.transform, OnGround4(x + Range(-0.4f, 0.4f), z + Range(-0.4f, 0.4f), 0.07f), new Vector3(Range(0.12f, 0.2f), 0.01f, Range(0.08f, 0.14f)), "Ch4_DeadLeaf", new Vector3(0f, Range(0f, 360f), 0f));
+                    var stick = Cyl("Branch", root.transform, Vector3.zero, Range(0.02f, 0.04f), Range(0.4f, 1.3f), "Ch4_DeadWood", new Vector3(90f, Range(0f, 360f), 0f));
+                    stick.transform.position = OnGround4(x, z, 0.08f);
+                    stick.layer = k_IgnoreRaycastLayer;
+                }
+                int leaves = random.Next(4, 9);
+                for (int l = 0; l < leaves; l++)
+                {
+                    string colour = k_DeadLeafColours[random.Next(k_DeadLeafColours.Length)];
+                    var leaf = Slab("Leaf", root.transform, OnGround4(x + Range(-0.7f, 0.7f), z + Range(-0.6f, 0.6f), 0.065f + Range(0f, 0.01f)), new Vector3(Range(0.1f, 0.18f), 0.008f, Range(0.07f, 0.12f)), colour, new Vector3(Range(-6f, 6f), Range(0f, 360f), Range(-6f, 6f)));
                     leaf.layer = k_IgnoreRaycastLayer;
                 }
             }
+        }
+
+        /// <summary>
+        /// Look round two (ART-142, panels 1 and 2): the road's verges dressed like a garden edge, flower
+        /// clumps and ferns (walked through) and a few small boulders (solid, kept 3 m or more off the
+        /// road's line so they never narrow it). Nothing within <paramref name="keepClear"/>'s spots.
+        /// </summary>
+        static void BuildRoadsideDressing(Transform parent, Vector2[][] roads, System.Func<Vector2, bool> keepClear, int seed)
+        {
+            var root = new GameObject("Roadside").transform;
+            root.SetParent(parent);
+            var random = new System.Random(seed);
+            float Range(float a, float b) => a + (float)random.NextDouble() * (b - a);
+            GameObject Place(string model, Vector2 at, float scale)
+            {
+                var asset = NatureArt.Model(model);
+                if (asset == null)
+                    return null;
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(asset, root);
+                go.transform.SetPositionAndRotation(OnGround4(at.x, at.y), Quaternion.Euler(0f, Range(0f, 360f), 0f));
+                go.transform.localScale = Vector3.one * scale;
+                NatureArt.PaintForOz(go);
+                return go;
+            }
+            foreach (var road in roads)
+                for (int i = 1; i < road.Length; i++)
+                {
+                    var a = road[i - 1];
+                    var along = road[i] - a;
+                    float length = along.magnitude;
+                    if (length < 0.01f)
+                        continue;
+                    var dir = along / length;
+                    var side = new Vector2(dir.y, -dir.x);
+                    for (float s = 0f; s < length; s += Range(0.6f, 1.4f))
+                    {
+                        float sign = random.NextDouble() < 0.5 ? -1f : 1f;
+                        double kind = random.NextDouble();
+                        float off = kind < 0.08 ? Range(3.2f, 4.4f) : Range(2.0f, 4.0f);
+                        var at = a + dir * s + side * sign * off;
+                        if (keepClear(at) || roads.Any(r => OzLand.DistanceToPolyline(at, r, out _) < off - 0.2f))
+                            continue;
+                        if (kind < 0.08)
+                        {
+                            // Solid: the pack's rocks carry their own MeshCollider.
+                            var rock = Place(NatureArt.Rocks[random.Next(NatureArt.Rocks.Length)], at, Range(0.35f, 0.6f));
+                            if (rock != null)
+                                foreach (var renderer in rock.GetComponentsInChildren<Renderer>())
+                                    renderer.sharedMaterial = s_Materials["Ch4_MossyRock"];
+                        }
+                        else if (kind < 0.55)
+                            Place(NatureArt.Flowers[random.Next(NatureArt.Flowers.Length)], at, Range(0.22f, 0.36f));
+                        else
+                            Place(NatureArt.Weeds[random.Next(NatureArt.Weeds.Length)], at, Range(0.6f, 1.1f));
+                    }
+                }
         }
 
         /// <summary>
@@ -544,7 +645,12 @@ namespace YBR.EditorTools
             var rocks = new GameObject("Rocks").transform;
             rocks.SetParent(root);
             for (int i = 0; i < 16; i++)
-                Place(Pick(NatureArt.Rocks), rocks, InForest(46f), Range(0.5f, 1.1f));
+            {
+                var rock = Place(Pick(NatureArt.Rocks), rocks, InForest(46f), Range(0.5f, 1.1f));
+                if (rock != null)       // round two: grey-green, not the pack's desert orange
+                    foreach (var renderer in rock.GetComponentsInChildren<Renderer>())
+                        renderer.sharedMaterial = s_Materials["Ch4_MossyRock"];
+            }
         }
     }
 }

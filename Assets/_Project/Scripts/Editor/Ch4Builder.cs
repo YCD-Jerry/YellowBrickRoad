@@ -123,6 +123,7 @@ namespace YBR.EditorTools
             BuildDeepSunShafts(forest);
             BuildDeepForest(forest, Ch4Bare, -60f, k_Ch4ForestEnd, s_Ch4RoadMid, 23);
             BuildDeepForestGrass(forest);
+            BuildRoadsideDressing(forest, new[] { s_Ch4RoadSouth, s_Ch4RoadMid, s_Ch4RoadNorth }, Ch4KeepClear, 24);
 
             // ---- Dorothy on the road, Toto at her heels, the Scarecrow with the basket, the Tin Woodman ----
             var player = BuildDorothy(OnGround4(k_Ch4Start.x, k_Ch4Start.z), 0f, out var hand, out var glow, out var cameraTarget);
@@ -259,10 +260,16 @@ namespace YBR.EditorTools
             Mat("Ch4_KalidahHead", new Color(0.85f, 0.5f, 0.16f));
             // Dead branches and leaves pale and dry against the darker floor, so they read on the bricks.
             Mat("Ch4_DeadWood", new Color(0.52f, 0.42f, 0.3f));
-            Mat("Ch4_DeadLeaf", new Color(0.72f, 0.52f, 0.26f));
+            Mat("Ch4_DeadLeaf", new Color(0.78f, 0.5f, 0.22f));
+            Mat("Ch4_DeadLeafRed", new Color(0.74f, 0.4f, 0.2f));
+            Mat("Ch4_DeadLeafGold", new Color(0.86f, 0.68f, 0.28f));
             Mat("Ch4_Bark", new Color(0.3f, 0.22f, 0.14f));
             Mat("Ch4_Leaves", new Color(0.18f, 0.36f, 0.13f));
             Mat("Ch4_Rock", new Color(0.26f, 0.27f, 0.3f));
+            // Round two (ART-142): the gulfs' stone, warm grey with a darker share, and mossy roadside boulders.
+            Mat("Ch4_Cliff", new Color(0.55f, 0.53f, 0.49f));
+            Mat("Ch4_CliffDark", new Color(0.4f, 0.39f, 0.37f));
+            Mat("Ch4_MossyRock", new Color(0.45f, 0.5f, 0.38f));
             Mat("Ch4_FarMeadow", new Color(0.42f, 0.62f, 0.3f));
         }
 
@@ -274,12 +281,15 @@ namespace YBR.EditorTools
         /// </summary>
         static void DeepForestLight(Light sun)
         {
-            sun.intensity = 1.9f;
+            // Round two (ART-142): the light that gets through is golden, late-morning warm, and the
+            // shade under the crowns is lifted with a warmer green so the forest reads rich, not gloomy.
+            sun.intensity = 2.0f;
+            sun.color = new Color(1f, 0.89f, 0.68f);
             sun.transform.rotation = Quaternion.Euler(50f, 24f, 0f);
-            sun.shadowStrength = 0.85f;
-            RenderSettings.ambientSkyColor = new Color(0.44f, 0.54f, 0.64f);
-            RenderSettings.ambientEquatorColor = new Color(0.39f, 0.49f, 0.32f);
-            RenderSettings.ambientGroundColor = new Color(0.18f, 0.22f, 0.12f);
+            sun.shadowStrength = 0.82f;
+            RenderSettings.ambientSkyColor = new Color(0.5f, 0.58f, 0.64f);
+            RenderSettings.ambientEquatorColor = new Color(0.46f, 0.54f, 0.32f);
+            RenderSettings.ambientGroundColor = new Color(0.24f, 0.25f, 0.13f);
             RenderSettings.fogColor = new Color(0.84f, 0.9f, 0.97f);
             RenderSettings.fogDensity = 0.004f;
             DynamicGI.UpdateEnvironment();
@@ -310,7 +320,7 @@ namespace YBR.EditorTools
                 shaft.transform.SetPositionAndRotation(ground - sunDirection * 16f, Quaternion.LookRotation(sunDirection));
                 var light = shaft.AddComponent<Light>();
                 light.type = LightType.Spot;
-                light.color = new Color(1f, 0.95f, 0.76f);
+                light.color = new Color(1f, 0.86f, 0.56f);
                 light.intensity = 9f * strength;
                 light.range = 24f;
                 light.spotAngle = 26f;
@@ -335,6 +345,19 @@ namespace YBR.EditorTools
                 || p.z > k_RiverNear - 2f;
         }
 
+        /// <summary>Where the roadside dressing may not go: the start, the gulfs and their banks, the bridge tree, the Lion's and the Kalidahs' spots, the river.</summary>
+        static bool Ch4KeepClear(Vector2 at)
+        {
+            return Vector2.Distance(at, new Vector2(k_Ch4Start.x, k_Ch4Start.z)) < 3f
+                || Mathf.Abs(at.y - k_Gulf1.Centre) < k_Gulf1.HalfWidth + 1.5f
+                || Mathf.Abs(at.y - k_Gulf2.Centre) < k_Gulf2.HalfWidth + 1.5f
+                || Vector2.Distance(at, new Vector2(k_BridgeTreeBase.x, k_BridgeTreeBase.z)) < 4f
+                || Vector2.Distance(at, k_LionHide) < 2.5f
+                || Vector2.Distance(at, k_AmbushLanding) < 3f
+                || k_KalidahStarts.Any(k => Vector2.Distance(at, k) < 2.5f)
+                || at.y > k_RiverNear - 3f;
+        }
+
         /// <summary>The forest floor's shader grass (GrassField, OzGrass), kept off the roads, the gulfs and the river.</summary>
         static void BuildDeepForestGrass(Transform parent)
         {
@@ -355,7 +378,9 @@ namespace YBR.EditorTools
                     Lane(s_Ch4RoadSouth, 1.4f), Lane(s_Ch4RoadMid, 1.4f), Lane(s_Ch4RoadNorth, 1.4f),
                     Lane(Across(k_Gulf1.Centre), k_Gulf1.HalfWidth + 0.5f), Lane(Across(k_Gulf2.Centre), k_Gulf2.HalfWidth + 0.5f),
                     Lane(Across(52f), 9f) },
-                new[] { new Vector3(k_Ch4Start.x, k_Ch4Start.z, 2f), new Vector3(k_BridgeTreeBase.x, k_BridgeTreeBase.z, 1.6f) },
+                // The brick modules overhang each piece's ends, so no grass there either (look round two).
+                new[] { new Vector3(k_Ch4Start.x, k_Ch4Start.z, 2f), new Vector3(k_BridgeTreeBase.x, k_BridgeTreeBase.z, 1.6f) }
+                    .Concat(new[] { s_Ch4RoadSouth, s_Ch4RoadMid, s_Ch4RoadNorth }.SelectMany(r => new[] { r[0], r[r.Length - 1] }).Select(e => new Vector3(e.x, e.y, 2.4f))).ToArray(),
                 new Rect[0],
                 new[] { new Vector3(-10f, -24f, 4f), new Vector3(8f, 30f, 4f) });
         }
