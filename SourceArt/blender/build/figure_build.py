@@ -11,6 +11,7 @@ Tripo's Mixamo skeleton): the Witch of the North and a Munchkin, made ready for 
 Headless:
   blender -b --factory-startup --python SourceArt/blender/build/figure_build.py -- --root D:/GameDev/YellowBrickRoad
 """
+import math
 import os
 import shutil
 import sys
@@ -101,6 +102,64 @@ def cut_hat(body, cut):
     return hat, brim
 
 
+def cap_head(body, centre, radii, hair_uv, hair_uv_span=0.0015):
+    """Gives the head a rounded crown of hair where the hat came off.
+
+    Tripo modelled no scalp under the hat: lifted off, it left a ragged, hollow shell (the user saw
+    "a white bundle" on her head). Every head vertex above the dome's lowest tenth that lies outside
+    it (the ragged rim) is drawn in under it, and a closed dome is joined on top: skinned wholly to
+    the head bone, combed front to back in shallow ridges with a centre parting, and painted from
+    the hair's cream round `hair_uv` (the texture is a patchwork with no clean strand to stretch).
+    """
+    matrix, inverse = body.matrix_world, body.matrix_world.inverted()
+    head = body.vertex_groups["mixamorig:Head"]
+    c, (rx, ry, rz) = Vector(centre), radii
+
+    def reach(p):    # 1 on the dome's surface, more outside it
+        d = p - c
+        return ((d.x / rx) ** 2 + (d.y / ry) ** 2 + (d.z / rz) ** 2) ** 0.5
+
+    for v in body.data.vertices:
+        p = matrix @ v.co
+        if p.z <= c.z + 0.1 * rz or not any(g.group == head.index and g.weight > 0.5 for g in v.groups):
+            continue
+        r = reach(p)
+        if r > 0.96:
+            v.co = inverse @ (c + (p - c) * (0.96 / r))
+
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=32, radius=1.0, location=(0, 0, 0))
+    dome = bpy.context.active_object
+    bm = bmesh.new()
+    bm.from_mesh(dome.data)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -1e-4], context="VERTS")
+    for v in bm.verts:
+        # Ridges across x (so they run front to back), a parting down the middle; both fade out at
+        # the rim, where the dome meets her own hair.
+        ridges = 0.5 + 0.5 * math.cos(v.co.x * math.pi * 9)
+        parting = math.exp(-(v.co.x / 0.07) ** 2) * max(0.0, -v.co.y + 0.2)
+        v.co *= 1 + (0.03 * ridges - 0.05 * parting) * min(1.0, v.co.z * 3)
+    uv = bm.loops.layers.uv.verify()
+    for f in bm.faces:
+        for loop in f.loops:
+            loop[uv].uv = (hair_uv[0] + loop.vert.co.x * hair_uv_span, hair_uv[1] + loop.vert.co.y * hair_uv_span)
+    bm.to_mesh(dome.data)
+    bm.free()
+    dome.data.uv_layers[0].name = body.data.uv_layers[0].name
+    dome.scale = (rx, ry, rz)
+    dome.location = c
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    bpy.ops.object.shade_smooth()
+    dome.vertex_groups.new(name=head.name).add(range(len(dome.data.vertices)), 1.0, "REPLACE")
+    if body.data.materials:
+        dome.data.materials.append(body.data.materials[0])
+
+    bpy.ops.object.select_all(action="DESELECT")
+    dome.select_set(True)
+    body.select_set(True)
+    bpy.context.view_layer.objects.active = body
+    bpy.ops.object.join()
+
+
 def export(objects, path, armature=True):
     bpy.ops.object.select_all(action="DESELECT")
     for o in objects:
@@ -123,6 +182,9 @@ def build(root):
         hat, brim = (None, None)
         if cut is not None:
             hat, brim = cut_hat(body, cut)
+            # Her crown, sized to the head under the hat (1 m model, -y forward); the hair's cream
+            # comes from the texture at this UV.
+            cap_head(body, (0.0, 0.008, 0.765), (0.097, 0.088, 0.052), (0.8338, 0.5182))
         # To size: the armature carries the body; the hat is scaled about the world origin with it.
         armature.scale = armature.scale * height
         if hat is not None:
