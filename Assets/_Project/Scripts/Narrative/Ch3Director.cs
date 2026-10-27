@@ -73,6 +73,8 @@ namespace YBR.Narrative
 
         [Header("The cottage")]
         [SerializeField] Transform m_Cottage;
+        [Tooltip("Off to one side of the cottage door: the companions wait here while she goes in (never in the doorway).")]
+        [SerializeField] Transform m_CottageWait;
         [SerializeField] Interactable m_Shelf;
         [Tooltip("Where the Scarecrow stands to be lifted.")]
         [SerializeField] Transform m_ShelfStand;
@@ -575,6 +577,13 @@ namespace YBR.Narrative
             // it replaces the five pages of narration. Dorothy is held while it plays; the view stays free.
             m_Hud.SetObjective(L("ch3_obj_story"));
             Mark(m_Cottage);
+            // The others wait outside, clear of the doorway (companions never block where she must go).
+            if (m_CottageWait != null)
+            {
+                m_ScarecrowFollower.MoveTo(m_CottageWait.position + m_CottageWait.right * 1.2f, false);
+                m_TinFollower.MoveTo(m_CottageWait.position - m_CottageWait.right * 1.2f, false);
+                m_Toto.Stay();
+            }
             yield return WaitWithHint(() => PlanarDistance(m_Player.transform.position, m_Cottage.position) < 1.7f, L("ch3_hint_story"));
             Unmark(m_Cottage);
             m_Hud.ClearObjective();
@@ -596,6 +605,9 @@ namespace YBR.Narrative
             }
             yield return Face(m_TinMan, m_Player.transform.position, 0.4f);
             yield return Talking((Scarecrow, L("ch3_sc_007")), (TinMan, L("ch3_tin_010")), (Dorothy, L("ch3_dor_013")));
+            m_TinFollower.Follow(m_Player.transform);
+            m_ScarecrowFollower.Follow(m_Player.transform);
+            m_Toto.Follow(m_Player.transform);
             Sound?.PlayMusic("MUS-02", 4f);
             SetPlayerControl(true);
         }
