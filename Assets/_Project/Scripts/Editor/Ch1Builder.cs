@@ -78,6 +78,7 @@ namespace YBR.EditorTools
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             SetupLighting(out var sun);
             OzLight(sun);
+            Ch1Horizon();
 
             var environment = new GameObject("Environment");
             OzClouds.Build(environment.transform, 11, 210f, 70f, 14);     // fair-weather sky (ART-136)
@@ -405,6 +406,53 @@ namespace YBR.EditorTools
             depth.highQualitySampling.Override(false);
             EditorUtility.SetDirty(profile);
             AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>
+        /// The leaves of a stylized-pack tree in another green (Light: young and pale; Gold: late summer),
+        /// a tinted copy kept beside our other graybox materials.
+        /// </summary>
+        static Material TintedLeaves(Material source, string tint)
+        {
+            string path = $"{k_MaterialDir}/{source.name}_{tint}.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(source);
+                AssetDatabase.CreateAsset(material, path);
+            }
+            var colour = tint == "Light" ? new Color(1.12f, 1.18f, 0.92f) : new Color(1.2f, 1.08f, 0.6f);
+            var baseColour = source.HasProperty("_BaseColor") ? source.GetColor("_BaseColor") : Color.white;
+            material.SetColor("_BaseColor", new Color(Mathf.Clamp01(baseColour.r * colour.r), Mathf.Clamp01(baseColour.g * colour.g), Mathf.Clamp01(baseColour.b * colour.b), baseColour.a));
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        /// <summary>
+        /// Chapter 1's own horizon (look round two: a yellow band between the far trees). The shared sky
+        /// (OzSky.mat, every chapter) stays; Chapter 1 gets a copy with a bluer, thinner atmosphere and
+        /// a ground colour like the far grass, and a bluer fog, so meadow, trees and sky meet without the band.
+        /// </summary>
+        static void Ch1Horizon()
+        {
+            const string path = k_MaterialDir + "/OzSky_Ch1.mat";
+            var shared = RenderSettings.skybox;
+            var sky = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (sky == null && shared != null)
+            {
+                sky = new Material(shared);
+                AssetDatabase.CreateAsset(sky, path);
+            }
+            if (sky == null)
+                return;
+            if (shared != null)
+                sky.CopyPropertiesFromMaterial(shared);
+            sky.SetFloat("_AtmosphereThickness", 0.72f);
+            sky.SetColor("_SkyTint", new Color(0.5f, 0.64f, 0.9f));
+            sky.SetColor("_GroundColor", new Color(0.36f, 0.5f, 0.32f));
+            EditorUtility.SetDirty(sky);
+            RenderSettings.skybox = sky;
+            RenderSettings.fogColor = new Color(0.74f, 0.84f, 0.96f);
         }
 
         static void OzMaterials()
@@ -1345,9 +1393,10 @@ namespace YBR.EditorTools
             bay.transform.SetPositionAndRotation(foot, Quaternion.LookRotation(Vector3.Cross(along, Vector3.up), Vector3.up));
             foreach (var r in bay.GetComponentsInChildren<Renderer>())
                 r.sharedMaterial = material;
+            // Matched to the Tripo bay (ART-144: 2 m long, 0.94 m high, round knobs on the posts).
             var solid = bay.AddComponent<BoxCollider>();
-            solid.center = new Vector3(1f, 0.55f, 0.05f);
-            solid.size = new Vector3(2f, 1.1f, 0.2f);
+            solid.center = new Vector3(1f, 0.48f, 0.05f);
+            solid.size = new Vector3(2f, 0.96f, 0.22f);
             return bay;
         }
 
@@ -1522,7 +1571,9 @@ namespace YBR.EditorTools
                 || Vector3.Distance(p, new Vector3(-24f, 0f, 22f)) < 4f
                 || InFarmland(new Vector2(p.x, p.z), 1f)
                 // where the Witch and the Munchkins stand
-                || (p.x > -5f && p.x < 2f && p.z > -10f && p.z < -5f);
+                || (p.x > -5f && p.x < 2f && p.z > -10f && p.z < -5f)
+                // and where they first appear, at the tree line (TreeLine, -15, -15): no trunk among them
+                || Vector2.Distance(new Vector2(p.x, p.z), new Vector2(-15f, -15f)) < 4f;
 
             GameObject Place(string model, Transform parentTransform, Vector3 p, float scale)
             {
@@ -1597,6 +1648,9 @@ namespace YBR.EditorTools
                             materials[m] = NatureArt.LeafColour(NatureArt.LeafColours[random.Next(3)]);
                         else if (materials[m].name == "M_TT_Birch_Leaves" && R() < 0.4f)
                             materials[m] = NatureArt.LeafColour("Birch_Leaves_Yellow");
+                        // Look round two: the stylized pack's trees in lighter and yellower greens too.
+                        else if (model.StartsWith("CommonTree") && materials[m].name.Contains("Leaves") && R() < 0.5f)
+                            materials[m] = TintedLeaves(materials[m], R() < 0.5f ? "Light" : "Gold");
                     }
                     renderer.sharedMaterials = materials;
                 }
@@ -1614,7 +1668,8 @@ namespace YBR.EditorTools
             }
             void Tree(Vector3 p, float scale)
             {
-                if (R() < 0.15f)
+                // Round two: more of the stylized trees among the textured ones (15% -> 30%).
+                if (R() < 0.3f)
                     PlaceTree(Pick(NatureArt.Trees), p, scale);
                 else
                 {
@@ -1732,15 +1787,38 @@ namespace YBR.EditorTools
             song.position = OnGround(birdSpot.x, birdSpot.z) + Vector3.up * 3.9f;
             song.gameObject.AddComponent<BirdSong>().Configure("SFX-32", 8f, 20f, 0.45f, 1.4f);
 
-            // Undergrowth where the Little Prince's planet has ferns among the rocks: the pack's leafy
-            // plants, scattered over the meadow and thicker at the edges. Not solid.
+            // Undergrowth where the Little Prince's planet has ferns among the rocks. Round two: the pack
+            // has no fern, so each is a rosette: five to seven of its long leafy plants, slim, leaning out
+            // from one middle like fronds, in a deeper green. Scattered over the meadow, thicker at the
+            // edges; knee high. Not solid.
             var undergrowth = new GameObject("Undergrowth").transform;
             undergrowth.SetParent(root);
-            for (int i = 0; i < 140; i++)
+            var frondGreen = Mat("FernFrond", new Color(0.24f, 0.46f, 0.18f));
+            for (int i = 0; i < 110; i++)
             {
-                var p = OnMeadow(i < 60 ? 24f : 46f);
-                // Leafy plants only (the clover reads as a huge purple blob up close), knee high at most.
-                Place(Pick(new[] { "Plant_1", "Plant_7", "Plant_7_Big" }), undergrowth, p, Range(0.3f, 0.6f));
+                var p = OnMeadow(i < 45 ? 24f : 46f);
+                var fern = new GameObject("Fern").transform;
+                fern.SetParent(undergrowth);
+                fern.SetPositionAndRotation(OnGround(p.x, p.z), Quaternion.Euler(0f, Range(0f, 360f), 0f));
+                int fronds = random.Next(5, 8);
+                float size = Range(0.32f, 0.5f);
+                for (int f = 0; f < fronds; f++)
+                {
+                    var asset = NatureArt.Model("Plant_7");
+                    if (asset == null)
+                        break;
+                    var frond = (GameObject)PrefabUtility.InstantiatePrefab(asset, fern);
+                    frond.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.Euler(0f, f * 360f / fronds + Range(-12f, 12f), 0f) * Quaternion.Euler(Range(38f, 55f), 0f, 0f));
+                    frond.transform.localScale = new Vector3(size * 0.45f, size * Range(0.9f, 1.15f), size);
+                    foreach (var r in frond.GetComponentsInChildren<Renderer>())
+                    {
+                        var materials = r.sharedMaterials;
+                        for (int m = 0; m < materials.Length; m++)
+                            materials[m] = frondGreen;
+                        r.sharedMaterials = materials;
+                        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    }
+                }
             }
             var bushes = new GameObject("Bushes").transform;
             bushes.SetParent(root);
