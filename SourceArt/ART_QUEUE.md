@@ -615,7 +615,8 @@ A full-frame background for a storybook journey map page in a video game: warm a
 - 备注：中间要留白给 9 个小站和右侧的章节名。纸是浅色的（现在的旁白纸太深，深色墨水字看不清）。
 
 ### [ART-081] 小站 · 第一章 奥兹国的第一天
-- 状态：v1已完成；v2银鞋返工进行中（2026-10-27）
+- 状态：已完成（2026-10-27 v2返工已出，待审核）
+- ChatGPT 备注（2026-10-27）：推荐 `concept/ART-081_node_first_day_v2.png`，1254×1254，内置 image_gen 参考v1局部编辑。已去掉鞋面蝴蝶结、亮片和高跟，改朴素柔银平底鞋；构图和场景保持，花草细节有少量生成变化。原v1保留。
 - 画风：选定画风
 - 输出文件：concept/ART-081_node_first_day_v1.png
 - 尺寸：1024x1024
@@ -694,7 +695,7 @@ A small round vignette illustration: a gloomy yellow castle in the Winkie countr
 - 备注：原著里女巫的城堡在西方的温基国，主色是黄色；不要电影里的绿皮肤女巫形象。
 
 ### [ART-088] 小站 · 第八章 回家
-- 状态：v1已完成；v2银鞋返工待做（2026-10-27）
+- 状态：v1已完成；v2银鞋返工进行中（2026-10-27）
 - 画风：选定画风
 - 输出文件：concept/ART-088_node_home_v1.png
 - 尺寸：1024x1024
@@ -1033,7 +1034,7 @@ b) A small round wicker basket with one handle, a loaf of bread inside and a whi
 ```
 
 ### [ART-127] 另外两个芒奇金人四视图（给 Tripo，2026-10-27 用户要求）
-- 状态：通过（2026-10-27 晚 Claude 审核：`ART-127a_munchkin_elder_turnaround_altB_v1.png` 白胡子老爷爷、`ART-127b_munchkin_moustache_turnaround_altB_v1.png` 八字胡，都和 ART-124 的衣帽靴一致，铃铛帽檐正确；用 altB 的拆分图送 Tripo）
+- 状态：已进游戏（2026-10-27 晚 Claude 审核通过：`ART-127a_munchkin_elder_turnaround_altB_v1.png` 白胡子老爷爷、`ART-127b_munchkin_moustache_turnaround_altB_v1.png` 八字胡，和 ART-124 的衣帽靴一致；连同 `ART-124_munchkin_turnaround_altB_v2` 一起由 Tripo 建模，第一章三个芒奇金人各自一张脸，提交 4df1544）
 - 为什么：现在三个芒奇金人都用 ART-124 同一个模型，脸一模一样。用户要每人一张脸，照 ART-120c（`concept/ART-120c_ch1_end1_v2.png`）门口三个人的样子来：左边白胡子的老爷爷，中间圆脸、八字胡的那位（ART-124 是第三位：短络腮胡）。
 - 输出文件：`concept/ART-127a_munchkin_elder_turnaround_v1.png`、`concept/ART-127b_munchkin_moustache_turnaround_v1.png`，各自拆成 `_front` `_left` `_back` `_right`
 - 尺寸：2048x1024，A-pose，和 ART-124 一样的规则（全身占画面 90% 以上、四栏完整、灰底）
@@ -1050,7 +1051,7 @@ Friendly and shy. Not from the 1939 film. {STYLE}
 - ChatGPT 备选补充（2026-10-27，用户另行要求）：已出 ART-127a_munchkin_elder_turnaround_altB_v1.png、ART-127b_munchkin_moustache_turnaround_altB_v1.png，各拆四视图；第三栏纯背面无五官。另重出原短胡子 ART-124_munchkin_turnaround_altB_v2.png。仅备选出图，不覆盖主聊天状态及审核。提示词与建模输入提醒见 concept/ART-124-127_altB_generation_notes_v1.md。
 
 ### [ART-129] 新多萝西四视图：12 岁、堪萨斯装（给 Tripo，2026-10-27 用户要求）
-- 状态：通过（2026-10-27 Claude 已审核并送 Tripo）
+- 状态：已进游戏（v3 通过，Tripo 建模 24002 三角面，1.45 m，提交 4df1544）
 - Claude 审核（2026-10-27 晚）：正面头像 `concept/ART-129_dorothy12_face_study_v1.png` **通过**，用户已确认。四视图 `ART-129_dorothy12_kansas_turnaround_v3.png`（及 _front/_left/_back/_right）**通过**：四视角一致，布条扎发无蝴蝶结，碎花裙、围裙、卷袖、系带靴齐全。送 Tripo（总指挥已安排）。
 - 为什么：用户试玩后觉得 ART-010 的多萝西太小（像 9 岁），做成 3D 后眼睛有恐怖谷感、不够可爱。改成 12 岁左右，脸更动画电影化。`STYLE_GUIDE.md` 的 `{DOROTHY}` 已更新，按新描述画。
 - 输出文件：`concept/ART-129_dorothy12_kansas_turnaround_v1.png`，拆成 `_front` `_left` `_back` `_right`
@@ -1073,7 +1074,7 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 提示词：同 ART-129，把衣服那段换成上面这段英文：`a clean blue-and-white gingham cotton dress with short puffed sleeves and a small white collar, a pink sunbonnet tied under her chin, soft silver low-heeled slippers (not red, no sequins)`。
 
 ### [ART-131] 奥兹国的小鸟设定图（给 Claude 建模，2026-10-27 用户要求）
-- 状态：已完成（用户要求的三配色建模四视图已出，待审核）
+- 状态：已进游戏（三张通过；蓝白那只由 Tripo 建模 `SourceArt/tripo/songbird/`，Claude 减面到 4799 三角面、0.22 m，另外两色由贴图换色，第一章鸟树上三只）
 - 为什么：第一章的树上要有小鸟（原著："birds with rare and brilliant plumage sang and fluttered in the trees"）。现在只是三个彩色方块。用户要求小鸟照 GPT 的图来做，但之前的插画里没有画过小鸟。
 - 输出文件：`concept/ART-131_oz_songbirds_v1.png`
 - 尺寸：1536x1024

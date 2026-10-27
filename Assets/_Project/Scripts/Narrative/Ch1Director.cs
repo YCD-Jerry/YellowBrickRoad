@@ -124,6 +124,7 @@ namespace YBR.Narrative
             AudioDirector.PlayFlat("SFX-25", 0.9f);
             yield return m_Grade.FadeTo(0f, 2.2f);
             Sound?.SetIndoors(false);
+            Sound?.SetAmbience(AudioDirector.Ambience.Oz);      // the meadow's breeze and birds take over from Kansas
             // She can move, so the lines move on by themselves rather than wait for Space.
             yield return Musing(4.5f,
                 (Dorothy, L("ch1_dor_002")),
@@ -149,7 +150,10 @@ namespace YBR.Narrative
             }
             var birds = LookSpot("Birds");
             if (birds != null)
+            {
                 yield return WaitForInteract(birds, L("ch1_hint_look"));
+                AudioDirector.PlayAt("SFX-32", birds.transform.position + Vector3.up * 3.8f, 0.7f);   // one of them answers
+            }
             seen++;
             m_Hud.RefreshObjective();
             m_Hud.ClearObjective();
@@ -263,7 +267,7 @@ namespace YBR.Narrative
             {
                 yield return Conversation((Dorothy, L("ch1_dor_004")));
                 // The bells on their hats behind her; she turns round, and the view comes with her.
-                AudioDirector.PlayAt("UI-02", m_Witch.position, 1f);     // until a bell sound arrives
+                AudioDirector.PlayAt("SFX-30", m_Witch.position, 1f);     // the little bells on their hats
                 StartCoroutine(Face(m_Player.transform, m_Witch.position, 0.6f));
                 yield return m_Look.LookToward(m_Player.transform.position + Vector3.up * 1.2f, m_Witch.position + Vector3.up * 1.2f, 1.0f);
                 m_Look.ResetRadius();
@@ -271,7 +275,7 @@ namespace YBR.Narrative
             }
             else
             {
-                AudioDirector.PlayAt("UI-02", m_Witch.position, 1f);
+                AudioDirector.PlayAt("SFX-30", m_Witch.position, 1f);
             }
             yield return Bow(m_Witch, 35f, 1.2f);
             yield return Conversation(
@@ -331,6 +335,7 @@ namespace YBR.Narrative
                 (Munchkin, L("ch1_mk3_001")),
                 (Witch, L("ch1_witch_008")));
             // Dorothy cries, and the kind-hearted Munchkins cry too.
+            AudioDirector.PlayAt("SFX-33", m_Player.transform.position, 0.7f);   // a sniff (a soft sob is still wanted, AUD-002)
             var weeping = StartCoroutine(Weep());
             yield return Conversation((Dorothy, L("ch1_dor_012")));
             StopCoroutine(weeping);
@@ -419,7 +424,7 @@ namespace YBR.Narrative
         IEnumerator Vanish(Transform who)
         {
             var scale = who.localScale;
-            AudioDirector.PlayAt("SFX-25", who.position, 0.8f);
+            AudioDirector.PlayAt("SFX-34_vanish_a", who.position, 0.8f);   // the air rises as she spins
             const float seconds = 1.4f;
             for (float t = 0f; t < seconds; t += Time.deltaTime)
             {
@@ -428,6 +433,7 @@ namespace YBR.Narrative
                 who.localScale = scale * Mathf.Max(0.01f, shrink);
                 yield return null;
             }
+            AudioDirector.PlayAt("SFX-34_vanish_b", who.position, 0.7f);   // a warm chord where she was
             who.gameObject.SetActive(false);
             who.localScale = scale;
         }
@@ -510,7 +516,7 @@ namespace YBR.Narrative
                 rescued = true;
                 m_Hud.SetObjective(L("ch1_obj_lock"));
             }
-            AudioDirector.PlayAt("SFX-12", m_Door.position, 0.7f);
+            AudioDirector.PlayAt("SFX-35", m_Door.position, 0.8f);     // the lock clicks
             m_Hud.ClearObjective();
             yield return Conversation((null, L("ch1_narr_lock")));
 

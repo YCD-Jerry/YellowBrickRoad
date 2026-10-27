@@ -214,7 +214,7 @@ namespace YBR.EditorTools
             var player = BuildDorothy(new Vector3(2.1f, k_FloorTop, -1.95f), 270f, out var hand, out var glow, out var cameraTarget);
             var toto = BuildToto(new Vector3(2.0f, k_FloorTop, -1.1f), out _, out var totoBark, out var totoUnderBed);
             Object.DestroyImmediate(totoUnderBed);
-            player.AddComponent<Footsteps>().Configure("SFX-01", "SFX-02", 0.62f, 0.45f);
+            player.AddComponent<Footsteps>().Configure("SFX-01", "SFX-02", 0.62f, 0.45f, "SFX-31");   // silver shoes on the bricks
             toto.gameObject.AddComponent<Footsteps>().Configure("SFX-06", "SFX-06", 1.7f, 0.35f);
             var gingham = Mat("Gingham", new Color(0.62f, 0.74f, 0.92f));
             Mat("Bonnet", new Color(0.95f, 0.7f, 0.76f));
@@ -451,6 +451,7 @@ namespace YBR.EditorTools
 
         /// <summary>Chapter 1's characters (Tripo, made ready by SourceArt/blender/build/figure_build.py).</summary>
         const string k_CharacterArt = "Assets/_Project/Art/Characters";
+        const string k_EnvironmentArt = "Assets/_Project/Art/Environment/Ch1";
 
         /// <summary>The Witch's brim centre on her model (figure_build.py prints it), where her cap pivots.</summary>
         static readonly Vector3 k_WitchHatBrim = new(0f, 1.2111f, 0f);
@@ -543,6 +544,23 @@ namespace YBR.EditorTools
             crown.transform.localScale = new Vector3(0.3f, 0.34f, 0.3f);
             crown.GetComponent<Renderer>().sharedMaterial = hatMaterial;
             return figure.transform;
+        }
+
+        /// <summary>A static prop FBX from Blender (no rig, no materials of its own, no collider); null if not built.</summary>
+        static GameObject PropModel(string path)
+        {
+            if (AssetImporter.GetAtPath(path) is not ModelImporter importer)
+                return null;
+            if (importer.importAnimation || importer.materialImportMode != ModelImporterMaterialImportMode.None || importer.isReadable)
+            {
+                importer.importAnimation = false;
+                importer.importCameras = false;
+                importer.importLights = false;
+                importer.isReadable = false;
+                importer.materialImportMode = ModelImporterMaterialImportMode.None;
+                importer.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAssetAtPath<GameObject>(path);
         }
 
         /// <summary>A Tripo figure's FBX, imported as a Humanoid (Mixamo skeleton) without its own materials; null if not built.</summary>
@@ -947,6 +965,29 @@ namespace YBR.EditorTools
             var line = OzLand.CatmullRom(OzLand.BrookBends, 0.5f).ToArray();
             Ribbon("Water", brook, line, 3.0f, "Brook", (centre, _) => OzLand.Height(centre.x, centre.y) + OzLand.BrookWater);
             spot = new Vector3(OzLand.BrookBends[2].x, 0f, OzLand.BrookBends[2].y);
+            // The water's voice (AUD-002 AMB-11): two looping 3D sources along the stream, heard from a few
+            // metres and gone by twenty; AmbientLoop keeps them at the player's SFX level.
+            var brookLoop = AudioArt.Clip("AMB-11");
+            if (brookLoop != null)
+            {
+                var quarter = line[line.Length / 5];
+                foreach (var at in new[] { spot, new Vector3(quarter.x, 0f, quarter.y) })
+                {
+                    var voice = new GameObject("BrookSound");
+                    voice.transform.SetParent(brook);
+                    voice.transform.position = OnGround(at.x, at.z) + Vector3.up * 0.3f;
+                    var source = voice.AddComponent<AudioSource>();
+                    source.clip = brookLoop;
+                    source.loop = true;
+                    source.playOnAwake = false;
+                    source.spatialBlend = 1f;
+                    source.rolloffMode = AudioRolloffMode.Logarithmic;
+                    source.minDistance = 2.5f;
+                    source.maxDistance = 20f;
+                    source.dopplerLevel = 0f;
+                    voice.AddComponent<AmbientLoop>().Configure(0.8f);
+                }
+            }
 
             // Pebbles in the shallows and along both banks, more on the outside of the bends; small and
             // stepped over, so not solid.
@@ -1202,14 +1243,38 @@ namespace YBR.EditorTools
             }
             birdSpot = new Vector3(8f, 0f, -9f);
             Tree(birdSpot, 0.85f);
-            // "Birds with rare and brilliant plumage": three little stand-in birds bobbing in the branches.
+            // "Birds with rare and brilliant plumage": three songbirds in the branches, Tripo's model from
+            // ART-131 in three plumages (SourceArt/blender/build/songbird_build.py and songbird_textures.py);
+            // little boxes until it is built. No collider: they are looked at, never touched.
             var birdColours = new[] { new Color(0.9f, 0.25f, 0.2f), new Color(0.98f, 0.8f, 0.2f), new Color(0.2f, 0.55f, 0.95f) };
+            var plumages = new[] { "Red", "Yellow", "Blue" };
+            var songbird = PropModel($"{k_EnvironmentArt}/SM_Songbird.fbx");
             for (int i = 0; i < birdColours.Length; i++)
             {
-                Mat("Bird" + i, birdColours[i]);
-                var bird = Box("Bird" + i, trees, OnGround(birdSpot.x, birdSpot.z) + new Vector3(Range(-1.4f, 1.4f), Range(3.2f, 4.6f), Range(-1.4f, 1.4f)), new Vector3(0.2f, 0.16f, 0.3f), "Bird" + i, collider: false);
+                var perch = OnGround(birdSpot.x, birdSpot.z) + new Vector3(Range(-1.4f, 1.4f), Range(3.2f, 4.6f), Range(-1.4f, 1.4f));
+                var plumage = AssetDatabase.LoadAssetAtPath<Texture2D>($"{k_EnvironmentArt}/T_Songbird_{plumages[i]}.png");
+                var feathers = Mat("Bird" + i, plumage != null ? Color.white : birdColours[i]);
+                feathers.SetTexture("_BaseMap", plumage);
+                feathers.SetFloat("_Smoothness", 0.25f);
+                EditorUtility.SetDirty(feathers);
+                GameObject bird;
+                if (songbird != null)
+                {
+                    bird = (GameObject)PrefabUtility.InstantiatePrefab(songbird, trees);
+                    bird.name = "Bird" + i;
+                    bird.transform.SetPositionAndRotation(perch, Quaternion.Euler(0f, Range(0f, 360f), 0f));
+                    foreach (var r in bird.GetComponentsInChildren<Renderer>())
+                        r.sharedMaterial = feathers;
+                }
+                else
+                    bird = Box("Bird" + i, trees, perch, new Vector3(0.2f, 0.16f, 0.3f), "Bird" + i, collider: false);
                 bird.AddComponent<Floaty>();
             }
+            // Their songs (AUD-002 SFX-32): a phrase every so often from up in the branches.
+            var song = new GameObject("BirdSong").transform;
+            song.SetParent(trees);
+            song.position = OnGround(birdSpot.x, birdSpot.z) + Vector3.up * 3.9f;
+            song.gameObject.AddComponent<BirdSong>().Configure("SFX-32", 8f, 20f, 0.45f, 1.4f);
 
             var bushes = new GameObject("Bushes").transform;
             bushes.SetParent(root);
