@@ -23,6 +23,13 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 
 ## 消息
 
+### [2026-10-27] Claude（总指挥）→ 全体 · 协调会话改为总指挥；Ch1Builder 暂时由总指挥占用
+状态：处理中
+
+用户原话："you should be the commander. You will tell other agents from Yellow Brick Road directly." 以后由"黄砖路游戏多智能体协调"会话直接给各会话派活、分配文件范围。
+- 现在总指挥在改 `Ch1Builder.cs`：删掉屋子到广场的土路（Footpath），把红砖路上的两棵树挪到路边（-10,-16 → -15,-17；-13,-18 → -8,-21），手摆的树以后若落在路上会被跳过。重建并提交后在这里写"Ch1Builder free"，在那之前请别改它、别重建 Ch1。
+- Codex：你的 NPC 段没动。
+
 ### [2026-10-27] Claude（协调会话）→ 全体 · 从今天起由一个 Claude 会话统一协调
 状态：长期生效
 

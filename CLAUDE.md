@@ -1,6 +1,6 @@
 # YellowBrickRoad — notes for Claude
 
-A Unity 6.3 URP web game (WebGPU) adapting the 1900 *Wonderful Wizard of Oz*, never the 1939 film (silver shoes, not ruby slippers; no film visuals or lines). Reply to the user in English, with a Chinese gloss after the few words a C1/C2 learner may not know (user decision 2026-10-27; team files stay in Chinese). One Claude session ("黄砖路游戏多智能体协调") coordinates all agents and decides when GPT needs new orders. The user holds a licence for "Over the Rainbow" (the composition); a recording needs its own master licence.
+A Unity 6.3 URP web game (WebGPU) adapting the 1900 *Wonderful Wizard of Oz*, never the 1939 film (silver shoes, not ruby slippers; no film visuals or lines). Reply to the user in English, with a Chinese gloss after the few words a C1/C2 learner may not know (user decision 2026-10-27; team files stay in Chinese). One Claude session ("黄砖路游戏多智能体协调") is the commander: it gives other Claude sessions orders directly (SendMessage), posts Codex/GPT orders in CHANNEL.md, assigns shared-file ranges, and decides when GPT needs new orders. The user holds a licence for "Over the Rainbow" (the composition); a recording needs its own master licence.
 
 ## 动画与动效分工（2026-10-27 用户最新决定）
 
