@@ -30,6 +30,7 @@ menu_map	地图	Map
 menu_go	出发	Set Out
 menu_coming	敬请期待	Coming Soon
 menu_locked	先走完上一段路	Finish the road before this one
+menu_achievements	成就	Achievements
 # Chapters on the map
 ch_number_0	序章	Prologue
 ch_number_1	第一章	Chapter One
@@ -94,3 +95,10 @@ ui_prompt_letout	F  开门放托托出来	F  Open the door for Toto
 # Achievements
 ach_unlocked	成就达成	Achievement Unlocked
 ach_door_dog	关门打狗	Who Shut the Dog In?
+ach_door_dog_line	第一章：锁门的时候，托托还在屋里。	Chapter One: locked the door with Toto still inside.
+ach_area_ahead	前面的世界，以后再来探索吧？	Let's explore the area ahead of us later!
+ach_area_ahead_line	第二章：把那条越走越窄的旧路走到了头。	Chapter Two: followed the old road all the way to its end.
+ach_title	成就	Achievements
+ach_done	已达成	Done
+ach_locked	还没有	Not yet
+ach_count	已收集 {0} / {1}	Collected {0} / {1}

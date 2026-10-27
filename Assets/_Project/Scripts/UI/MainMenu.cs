@@ -17,6 +17,7 @@ namespace YBR.UI
         [SerializeField] CanvasGroup m_Title;
         [SerializeField] CanvasGroup m_Map;
         [SerializeField] CanvasGroup m_Settings;
+        [SerializeField] CanvasGroup m_Achievements;
         [SerializeField] CanvasGroup m_Fade;
 
         [Header("Title")]
@@ -32,6 +33,7 @@ namespace YBR.UI
         [Tooltip("The English lettering, \"The Wizard / of Oz\" (ART-097 + ART-098).")]
         [SerializeField] GameObject m_LogoEn;
         [SerializeField] Button m_TitleSettings;
+        [SerializeField] Button m_TitleAchievements;
         [SerializeField] Button m_Language;
         [SerializeField] LocalizedTMP m_LanguageLabel;
         [Tooltip("Codex's lettering for the switch: LT_lang_en (shown in Chinese) and LT_lang_zh (shown in English).")]
@@ -60,6 +62,16 @@ namespace YBR.UI
         [Header("Settings")]
         [SerializeField] SettingsPanel m_SettingsPanel;
 
+        [Header("Achievements")]
+        [SerializeField] Button m_AchievementsBack;
+        [SerializeField] LocalizedTMP m_AchievementCount;
+        [Tooltip("One per row, in Achievements.All's order: the saved id, its name, its line, its done / not-yet state, and the row to dim.")]
+        [SerializeField] string[] m_AchievementIds;
+        [SerializeField] LocalizedTMP[] m_AchievementNames;
+        [SerializeField] LocalizedTMP[] m_AchievementLines;
+        [SerializeField] LocalizedTMP[] m_AchievementStates;
+        [SerializeField] CanvasGroup[] m_AchievementRows;
+
         [Header("Sound")]
         [SerializeField] AudioSource m_Music;
         [SerializeField] AudioSource m_Click;
@@ -82,8 +94,9 @@ namespace YBR.UI
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
 
-            foreach (var group in new[] { m_Title, m_Map, m_Settings })
-                Hide(group);
+            foreach (var group in new[] { m_Title, m_Map, m_Settings, m_Achievements })
+                if (group != null)
+                    Hide(group);
             m_Fade.alpha = 1f;
 
             m_Start.onClick.AddListener(() => Go(m_Map));
@@ -91,6 +104,10 @@ namespace YBR.UI
                 if (logo != null)
                     logo.onClick.AddListener(() => Go(m_Map));
             m_TitleSettings.onClick.AddListener(OpenSettings);
+            if (m_TitleAchievements != null)
+                m_TitleAchievements.onClick.AddListener(OpenAchievements);
+            if (m_AchievementsBack != null)
+                m_AchievementsBack.onClick.AddListener(() => Go(m_Title));
             m_MapSettings.onClick.AddListener(OpenSettings);
             m_MapBack.onClick.AddListener(() => Go(m_Title));
             m_Language.onClick.AddListener(CycleLanguage);
@@ -154,11 +171,32 @@ namespace YBR.UI
                 return;
             if (m_Current == m_Settings)
                 Go(m_BeforeSettings != null ? m_BeforeSettings : m_Title);
-            else if (m_Current == m_Map)
+            else if (m_Current == m_Map || m_Current == m_Achievements)
                 Go(m_Title);
         }
 
         // ---- Screens ----
+
+        /// <summary>The achievements page, with every row freshly read from what is saved.</summary>
+        void OpenAchievements()
+        {
+            if (m_Achievements == null)
+                return;
+            int done = 0;
+            int count = Mathf.Min(m_AchievementIds.Length, m_AchievementNames.Length, Mathf.Min(m_AchievementStates.Length, m_AchievementRows.Length));
+            for (int i = 0; i < count; i++)
+            {
+                bool has = GameSettings.HasAchievement(m_AchievementIds[i]);
+                if (has)
+                    done++;
+                m_AchievementStates[i].Set(Loc.Get(Loc.UI, has ? "ach_done" : "ach_locked"));
+                m_AchievementRows[i].alpha = has ? 1f : 0.45f;
+            }
+            int total = done, all = count;
+            if (m_AchievementCount != null)
+                m_AchievementCount.Set(Loc.Get(Loc.UI, "ach_count"), s => string.Format(s, total, all));
+            Go(m_Achievements);
+        }
 
         void OpenSettings()
         {
@@ -181,8 +219,8 @@ namespace YBR.UI
         {
             var from = m_Current;
             m_Current = screen;
-            foreach (var other in new[] { m_Title, m_Map, m_Settings })
-                if (other != from && other != screen)
+            foreach (var other in new[] { m_Title, m_Map, m_Settings, m_Achievements })
+                if (other != null && other != from && other != screen)
                     Hide(other);
             if (from != null)
             {

@@ -359,6 +359,38 @@ MonoBehaviour:
     m_Key: ui_card_prologue
     m_Metadata:
       m_Items: []
+  - m_Id: 1689358766694400
+    m_Key: menu_achievements
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1689358972215296
+    m_Key: ach_door_dog_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1689358972215297
+    m_Key: ach_area_ahead
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1689358972215298
+    m_Key: ach_area_ahead_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1689358972215299
+    m_Key: ach_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1689358972215300
+    m_Key: ach_done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1689358972215301
+    m_Key: ach_locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1689358972215302
+    m_Key: ach_count
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

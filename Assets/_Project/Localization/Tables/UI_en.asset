@@ -364,6 +364,38 @@ MonoBehaviour:
     m_Localized: "Prologue \xB7 Before the journey"
     m_Metadata:
       m_Items: []
+  - m_Id: 1689358766694400
+    m_Localized: Achievements
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1689358972215296
+    m_Localized: 'Chapter One: locked the door with Toto still inside.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1689358972215297
+    m_Localized: Let's explore the area ahead of us later!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1689358972215298
+    m_Localized: 'Chapter Two: followed the old road all the way to its end.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1689358972215299
+    m_Localized: Achievements
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1689358972215300
+    m_Localized: Done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1689358972215301
+    m_Localized: Not yet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1689358972215302
+    m_Localized: Collected {0} / {1}
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

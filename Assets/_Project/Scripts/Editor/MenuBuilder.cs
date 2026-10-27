@@ -22,7 +22,7 @@ namespace YBR.EditorTools
         public const string SceneName = "MainMenu";
 
         /// <summary>Chapter scenes in map order; empty until a chapter is built.</summary>
-        static readonly string[] k_ChapterScenes = { "Ch0_Prologue", "Ch1_FirstDay", "Ch2_Scarecrow", "Ch3_TinWoodman", "Ch4_CowardlyLion", "Ch5_PoppyField", "", "", "" };
+        static readonly string[] k_ChapterScenes = { "Ch0_Prologue", "Ch1_FirstDay", "Ch2_Scarecrow", "Ch3_TinWoodman", "Ch4_CowardlyLion", "Ch5_PoppyField", "Ch6_EmeraldCity", "", "" };
 
         /// <summary>The road on the map (canvas px inside the map area, origin bottom-left): it winds
         /// right along the top and back along the bottom, like a path drawn across a page.</summary>
@@ -57,6 +57,7 @@ namespace YBR.EditorTools
 
             BuildTitle(root, menu);
             BuildMap(root, menu);
+            BuildAchievements(root, menu);
 
             var settings = Screen("Settings", root);
             Solid("Dim", settings.transform, new Color(0.03f, 0.025f, 0.02f, 0.55f));
@@ -136,7 +137,9 @@ namespace YBR.EditorTools
                 SetFloat(subtitleLettering, "m_EnglishScale", 0.62f);
 
             var start = Emerald(Button("Start", column, new Vector2(k_TitleX, 0.33f), Vector2.zero, new Vector2(600f, 130f), "menu_start", Look.Ink, 66f));
-            var settings = Emerald(Button("Settings", column, new Vector2(k_TitleX, 0.21f), Vector2.zero, new Vector2(460f, 110f), "menu_settings", Look.Ink, 54f));
+            // Achievements between Start and Settings (the user, 2026-10-28: a button on the title page to see what has been collected).
+            var achievements = Emerald(Button("Achievements", column, new Vector2(k_TitleX, 0.215f), Vector2.zero, new Vector2(460f, 110f), "menu_achievements", Look.Ink, 54f));
+            var settings = Emerald(Button("Settings", column, new Vector2(k_TitleX, 0.115f), Vector2.zero, new Vector2(460f, 110f), "menu_settings", Look.Ink, 54f));
 
             // Language switch, top right, as on littleprince.dev.
             var language = Button("Language", title.transform, new Vector2(1f, 1f), new Vector2(-180f, -75f), new Vector2(300f, 90f), null, Look.Ink);
@@ -151,6 +154,7 @@ namespace YBR.EditorTools
             Set(menu, "m_LogoZh", logo.gameObject);
             Set(menu, "m_LogoEn", logoEn.gameObject);
             Set(menu, "m_TitleSettings", settings);
+            Set(menu, "m_TitleAchievements", achievements);
             Set(menu, "m_Language", language);
             Set(menu, "m_LanguageLabel", languageLabel);
             var languageImage = Place(Rect("Lettering", language.transform), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * 10f).gameObject.AddComponent<RawImage>();
@@ -159,6 +163,55 @@ namespace YBR.EditorTools
             Set(menu, "m_LanguageEnglishPicture", Lettering("lang", "en"));
             Set(menu, "m_LanguageChinesePicture", Lettering("lang", "zh"));
             SetFloat(menu, "m_LanguageHeight", 46f * 1.8f);
+        }
+
+        // ---------------------------------------------------------------- Achievements
+
+        /// <summary>
+        /// The achievements page: every achievement in <see cref="Achievements.All"/> as a row (name, the
+        /// line under it, done or not yet) on a soft card, dimmed until it is earned; Back returns to the title.
+        /// </summary>
+        static void BuildAchievements(Transform root, MainMenu menu)
+        {
+            var screen = Screen("Achievements", root);
+            Solid("Dim", screen.transform, new Color(0.03f, 0.025f, 0.02f, 0.55f));
+            var card = Place(Rect("Card", screen.transform), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(960f, 860f));
+            SoftBackdrop(card);
+            var title = Place(Rect("Title", card), new Vector2(0.5f, 1f), new Vector2(0f, -70f), new Vector2(600f, 90f));
+            Emerald(Label("Text", title, 62f, WarmWhite, TextAlignmentOptions.Center, "ach_title"), 10f);
+            var ornament = Place(Rect("Ornament", card), new Vector2(0.5f, 1f), new Vector2(0f, -130f), new Vector2(460f, 60f));
+            Picture("Line", ornament, "UI_Ornament", new Color(0.88f, 0.72f, 0.45f, 0.9f));
+            var count = Place(Rect("Count", card), new Vector2(0.5f, 1f), new Vector2(0f, -175f), new Vector2(600f, 44f));
+            var countText = Label("Text", count, 30f, Gold, TextAlignmentOptions.Center);
+
+            var all = Achievements.All;
+            var ids = new string[all.Length];
+            var names = new Object[all.Length];
+            var lines = new Object[all.Length];
+            var states = new Object[all.Length];
+            var rows = new Object[all.Length];
+            for (int i = 0; i < all.Length; i++)
+            {
+                ids[i] = all[i].Id;
+                var row = Place(Rect("Row " + all[i].Id, card), new Vector2(0.5f, 1f), new Vector2(0f, -250f - i * 120f), new Vector2(820f, 104f));
+                rows[i] = row.gameObject.AddComponent<CanvasGroup>();
+                var name = Place(Rect("Name", row), new Vector2(0f, 1f), new Vector2(300f, -24f), new Vector2(600f, 48f));
+                names[i] = Emerald(Label("Text", name, 40f, WarmWhite, TextAlignmentOptions.Left, all[i].NameKey), 4f);
+                var line = Place(Rect("Line", row), new Vector2(0f, 1f), new Vector2(300f, -74f), new Vector2(600f, 40f));
+                lines[i] = Label("Text", line, 26f, new Color(0.9f, 0.86f, 0.78f), TextAlignmentOptions.Left, all[i].LineKey);
+                var state = Place(Rect("State", row), new Vector2(1f, 0.5f), new Vector2(-90f, 0f), new Vector2(180f, 48f));
+                states[i] = Label("Text", state, 32f, Gold, TextAlignmentOptions.Right);
+            }
+            var back = Emerald(Button("Back", card, new Vector2(0.5f, 0f), new Vector2(0f, 70f), new Vector2(320f, 96f), "menu_back", Look.Light, 50f));
+
+            Set(menu, "m_Achievements", screen);
+            Set(menu, "m_AchievementsBack", back);
+            Set(menu, "m_AchievementCount", countText);
+            SetStrings(menu, "m_AchievementIds", ids);
+            SetArray(menu, "m_AchievementNames", names);
+            SetArray(menu, "m_AchievementLines", lines);
+            SetArray(menu, "m_AchievementStates", states);
+            SetArray(menu, "m_AchievementRows", rows);
         }
 
         // ---------------------------------------------------------------- Map

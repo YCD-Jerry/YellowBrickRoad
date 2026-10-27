@@ -25,7 +25,7 @@ namespace YBR.Narrative
 
         [Header("The road")]
         [SerializeField] RoadPath m_Road;
-        [Tooltip("The yellower brick road past the fork: the right one.")]
+        [Tooltip("The road that goes on past the fork to the forest (the same RoadPath as m_Road: one unbroken road).")]
         [SerializeField] RoadPath m_RightRoad;
         [Tooltip("Centre line (x, z) of the faded old road past the fork: the wrong one.")]
         [SerializeField] Vector2[] m_WrongRoadLine;
@@ -48,6 +48,8 @@ namespace YBR.Narrative
         [SerializeField] Transform m_ScarecrowEye;
         [Tooltip("His painted face on the Tripo model (FaceExpression, ART-132F); empty with the box stand-in.")]
         [SerializeField] FaceExpression m_ScarecrowFace;
+        [Tooltip("Bends him at the waist for his bows (BodyLean on the Tripo model); empty with the box stand-in.")]
+        [SerializeField] BodyLean m_ScarecrowLean;
         [SerializeField] Transform m_ScarecrowHand;
         [SerializeField] Interactable m_LookAtScarecrow;
         [SerializeField] Interactable m_LiftFromPole;
@@ -61,6 +63,9 @@ namespace YBR.Narrative
         [Header("Storybook illustrations (ART queue; empty until painted)")]
         [SerializeField] Texture2D m_IntroArt;
         [SerializeField] Texture2D[] m_EndArt;
+
+        /// <summary>How far along the road the fork is; distances past it are measured from here.</summary>
+        float m_ForkAlong;
 
         static LocalizedString L(string key) => Loc.Get(k_Table, key);
         static LocalizedString Scarecrow => L("ch2_spk_scarecrow");
@@ -78,6 +83,9 @@ namespace YBR.Narrative
             m_ScarecrowAgent.enabled = false;
             m_ScarecrowFollower.enabled = false;
             m_Grade.SetSaturation(0f);
+
+            if (m_RightRoad != null && m_Fork != null)
+                m_ForkAlong = m_RightRoad.Locate(m_Fork.position, out _);
 
             yield return LocalizationSettings.InitializationOperation;
             Sound?.SetAmbience(AudioDirector.Ambience.Kansas);
@@ -127,11 +135,11 @@ namespace YBR.Narrative
             m_Hud.SetObjective(L("ch2_obj_forest"));
             Mark(m_ForestEdge);
             yield return WaitWithHint(() => PlanarDistance(m_Player.transform.position, m_ForestEdge.position) < 7f
-                || (m_RightRoad != null && RightAlong(m_Player.transform.position) > m_RightRoad.Length - 7f), L("ch2_hint_forest"));
+                || (m_RightRoad != null && RightAlong(m_Player.transform.position) > m_RightRoad.Length - m_ForkAlong - 7f), L("ch2_hint_forest"));
             Unmark(m_ForestEdge);
             m_Hud.ClearObjective();
             SetPlayerControl(false);
-            yield return Face(m_Scarecrow, m_Player.transform.position);
+            yield return FaceEachOther();
             yield return Conversation(
                 (Scarecrow, L("ch2_sc_016")),
                 (Dorothy, L("ch2_dor_018")),
@@ -324,9 +332,10 @@ namespace YBR.Narrative
             if (NavMesh.SamplePosition(to, out var hit, 2f, NavMesh.AllAreas))
                 m_ScarecrowAgent.Warp(hit.position);
             yield return m_Hud.ShowNarration(null, L("ch2_narr_lift"));
-            // A stretch and a yawn: he leans back, then bows to her.
-            yield return Bow(m_Scarecrow, -12f, 1.0f);
-            yield return Bow(m_Scarecrow, 20f, 1.0f);
+            yield return Face(m_Player.transform, m_Scarecrow.position, 0.4f);
+            // A stretch and a yawn: he leans back at the waist, then bows to her.
+            yield return Lean(-10f, 1.0f);
+            yield return Lean(22f, 1.1f);
             // Down, and glad of it; puzzled by the Emerald City; sad that he has no brains; thinking about
             // whether Oz could give him some; and glad again when she says come along.
             ShowFace(FaceExpression.Face.Happy);
@@ -368,13 +377,62 @@ namespace YBR.Narrative
 
         // ---- 2-5 ----
 
-        /// <summary>How far along the right road a point is (metres from the fork), or -1 off it.</summary>
+        /// <summary>How far past the fork a point is along the road to the forest (metres), or -1 off it or before the fork.</summary>
         float RightAlong(Vector3 point)
         {
             if (m_RightRoad == null)
                 return -1f;
-            float along = m_RightRoad.Locate(point, out float across);
-            return across <= m_RoadHalfWidth ? along : -1f;
+            float along = m_RightRoad.Locate(point, out float across) - m_ForkAlong;
+            return across <= m_RoadHalfWidth && along > -0.5f ? along : -1f;
+        }
+
+        /// <summary>Length of the old road's centre line from the fork (m).</summary>
+        float WrongLength()
+        {
+            float length = 0f;
+            for (int i = 1; i < (m_WrongRoadLine?.Length ?? 0); i++)
+                length += Vector2.Distance(m_WrongRoadLine[i - 1], m_WrongRoadLine[i]);
+            return length;
+        }
+
+        /// <summary>
+        /// Whoever walks the old road all the way to the farm gate, where the bricks have long since run
+        /// out, earns an achievement (the user, 2026-10-28, after Paimon's line in Genshin Impact).
+        /// </summary>
+        IEnumerator WatchTheOldRoad()
+        {
+            float end = WrongLength() - 5f;
+            if (end < 6f)
+                yield break;
+            yield return WaitUntilOrTimeout(() => WrongAlong(m_Player.transform.position) > end, 3600f);
+            if (WrongAlong(m_Player.transform.position) > end && GameSettings.UnlockAchievement("area_ahead"))
+                StartCoroutine(m_Hud.ShowAchievement(UI("ach_area_ahead")));
+        }
+
+        /// <summary>Dorothy and the Scarecrow turn to face each other before they talk (never to a back).</summary>
+        IEnumerator FaceEachOther()
+        {
+            StartCoroutine(Face(m_Player.transform, m_Scarecrow.position, 0.4f));
+            yield return Face(m_Scarecrow, m_Player.transform.position, 0.4f);
+        }
+
+        /// <summary>
+        /// A bow (positive) or a stretch back (negative) at the waist: BodyLean folds the model's spine, chest
+        /// and head, feet planted. The box stand-in only nods its head.
+        /// </summary>
+        IEnumerator Lean(float degrees, float seconds)
+        {
+            if (m_ScarecrowLean == null)
+            {
+                yield return Bow(m_ScarecrowHead, degrees, seconds);
+                yield break;
+            }
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                m_ScarecrowLean.Forward = degrees * Mathf.Sin(Mathf.PI * t / seconds);
+                yield return null;
+            }
+            m_ScarecrowLean.Forward = 0f;
         }
 
         /// <summary>How far along the wrong road a point is (metres from the fork), or -1 off it.</summary>
@@ -389,17 +447,18 @@ namespace YBR.Narrative
         IEnumerator TheFork()
         {
             SetPlayerControl(false);
-            yield return Face(m_Scarecrow, m_Player.transform.position);
+            StartCoroutine(WatchTheOldRoad());
+            yield return FaceEachOther();
             yield return Conversation((Dorothy, L("ch2_dor_015")));
             ShowFace(FaceExpression.Face.Sad);                // "I have no brains, so I can't help."
             yield return Conversation((Scarecrow, L("ch2_sc_012")));
             // He looks down the right road while he "doesn't help", thinking it through after all.
             ShowFace(FaceExpression.Face.Thinking);
             if (m_RightRoad != null)
-                yield return Face(m_Scarecrow, m_RightRoad.PointAt(Mathf.Min(8f, m_RightRoad.Length)), 0.6f);
+                yield return Face(m_Scarecrow, m_RightRoad.PointAt(Mathf.Min(m_ForkAlong + 8f, m_RightRoad.Length)), 0.6f);
             yield return Conversation((Scarecrow, L("ch2_sc_013")), (Scarecrow, L("ch2_sc_014")));
             ShowFace(FaceExpression.Face.Smile);
-            yield return Face(m_Scarecrow, m_Player.transform.position);
+            yield return FaceEachOther();
             yield return Conversation((Dorothy, L("ch2_dor_016")));
             SetPlayerControl(true);
 
@@ -418,7 +477,7 @@ namespace YBR.Narrative
 
             // The theme, the first time: he worked it out, and thinks it was luck.
             SetPlayerControl(false);
-            yield return Face(m_Scarecrow, m_Player.transform.position);
+            yield return FaceEachOther();
             AudioDirector.PlayAt("SFX-25", m_Scarecrow.position, 0.5f);
             ShowFace(FaceExpression.Face.Happy);              // "What luck! If only I had brains."
             yield return Conversation((Scarecrow, L("ch2_sc_015")), (Dorothy, L("ch2_dor_017")));

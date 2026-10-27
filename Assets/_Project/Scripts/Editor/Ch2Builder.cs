@@ -59,7 +59,9 @@ namespace YBR.EditorTools
             ProjectSetup.EnsureFolder(k_MaterialDir);
             OzMaterials();
             Ch2Materials();
-            s_Ch2Road = Curve(k_Ch2RoadBends);
+            // One unbroken road from the south, through the fork, to the forest (the user, 2026-10-28: the real
+            // road must read as one road, not two joined); the old road leaves it at the fork.
+            s_Ch2Road = Curve(k_Ch2RoadBends.Concat(k_Ch2RightBends.Skip(1)).ToArray());
             s_Ch2Right = Curve(k_Ch2RightBends);
             // The old road's band starts clear of the yellow bricks at the fork.
             s_Ch2Wrong = Curve(k_Ch2WrongBends).Where(p => Vector2.Distance(p, k_Ch2Fork) > 1.6f).ToArray();
@@ -167,6 +169,8 @@ namespace YBR.EditorTools
             if (scarecrowFace != null)
                 Set(director, "m_ScarecrowFace", scarecrowFace);
             Set(director, "m_ScarecrowHand", scarecrowParts.Hand);
+            if (scarecrow.TryGetComponent<BodyLean>(out var lean))
+                Set(director, "m_ScarecrowLean", lean);
             Set(director, "m_LookAtScarecrow", scarecrowParts.Look);
             Set(director, "m_LiftFromPole", scarecrowParts.Lift);
             Set(director, "m_Basket", basket);
@@ -192,6 +196,7 @@ namespace YBR.EditorTools
             Mat("Cloth", new Color(0.95f, 0.94f, 0.9f));
             Mat("Ch2_FenceBlue", new Color(0.4f, 0.56f, 0.9f));
             Mat("Ch2_OldBrick", new Color(0.7f, 0.64f, 0.46f)).SetFloat("_Smoothness", 0.08f);
+            Mat("Ch2_Dirt", new Color(0.5f, 0.4f, 0.27f)).SetFloat("_Smoothness", 0.05f);
             Mat("Ch2_CornStalk", new Color(0.36f, 0.6f, 0.24f));
             Mat("Ch2_CornLeaf", new Color(0.46f, 0.68f, 0.28f));
             Mat("Ch2_CornEar", new Color(0.96f, 0.82f, 0.3f));
@@ -215,30 +220,61 @@ namespace YBR.EditorTools
         /// scattered along it, so "aren't the bricks that way yellower?" is something you can see. Walked
         /// on, so no colliders.
         /// </summary>
+        /// <summary>Metres of real brick on the old road past the fork, before it starts to fall apart.</summary>
+        const float k_OldRoadBricks = 7f;
+        /// <summary>Metres from the fork over which the old road's bricks thin out to nothing.</summary>
+        const float k_OldRoadFade = 26f;
+
         static void BuildCh2Roads(Transform parent, out RoadPath mainRoad, out RoadPath rightRoad, out Transform fork)
         {
             var paths = new GameObject("Paths").transform;
             paths.SetParent(parent);
+            // One road all the way: south to the fork and on to the forest.
             mainRoad = BrickRoad("Yellow", paths, s_Ch2Road, 0.055f);
-            rightRoad = BrickRoad("Yellow", paths, s_Ch2Right, 0.055f);
-            if (rightRoad != null)
-                rightRoad.name = "YellowBrickRoad_Right";
-            Ribbon("OldRoad", paths, s_Ch2Wrong, 2.4f, "Ch2_OldBrick", (_, p) => OzLand.GroundHeight(p.x, p.y) + 0.04f);
+            rightRoad = mainRoad;
+
+            // The old road: at the fork it is yellow brick like the other (the same module, the first few
+            // metres), then the bricks grow fewer and smaller the farther you go, until it is only a dirt
+            // track (the user, 2026-10-28). The dirt runs under the whole of it.
+            var wrongAll = Curve(k_Ch2WrongBends);
+            float run = 0f;
+            var brickPart = new List<Vector2> { wrongAll[0] };
+            for (int i = 1; i < wrongAll.Length && run < k_OldRoadBricks; i++)
+            {
+                run += Vector2.Distance(wrongAll[i - 1], wrongAll[i]);
+                brickPart.Add(wrongAll[i]);
+            }
+            var oldBricks = BrickRoad("Yellow", paths, brickPart.ToArray(), 0.055f);
+            if (oldBricks != null)
+                oldBricks.name = "OldRoadBricks";
+            Ribbon("OldRoad", paths, wrongAll.Where(p => Vector2.Distance(p, k_Ch2Fork) > 2.5f).ToArray(), 2.4f, "Ch2_Dirt", (_, p) => OzLand.GroundHeight(p.x, p.y) + 0.03f);
             var loose = new GameObject("LooseBricks").transform;
             loose.SetParent(paths);
             var random = new System.Random(23);
             float Range(float a, float b) => a + (float)random.NextDouble() * (b - a);
-            for (int i = 1; i + 1 < s_Ch2Wrong.Length; i += 2)
+            run = 0f;
+            for (int i = 1; i + 1 < wrongAll.Length; i++)
             {
-                var forward = (s_Ch2Wrong[i + 1] - s_Ch2Wrong[i - 1]).normalized;
+                run += Vector2.Distance(wrongAll[i - 1], wrongAll[i]);
+                if (run < k_OldRoadBricks - 0.5f)
+                    continue;
+                // From solid paving to nothing: how much is left here (1 at the end of the bricks, 0 far out).
+                float left = Mathf.Clamp01(1f - (run - k_OldRoadBricks) / (k_OldRoadFade - k_OldRoadBricks));
+                if (left <= 0f)
+                    break;
+                var forward = (wrongAll[i + 1] - wrongAll[i - 1]).normalized;
                 var right = new Vector2(forward.y, -forward.x);
-                for (int k = 0; k < 2; k++)
+                float heading = -Vector2.SignedAngle(Vector2.up, forward);
+                int tries = Mathf.RoundToInt(Mathf.Lerp(1f, 7f, left));
+                for (int k = 0; k < tries; k++)
                 {
-                    if (random.NextDouble() < 0.4)
+                    if (random.NextDouble() > Mathf.Lerp(0.15f, 0.95f, left))
                         continue;
-                    var p = s_Ch2Wrong[i] + right * Range(-1.0f, 1.0f) + forward * Range(-0.3f, 0.3f);
-                    var brick = Box("Brick", loose, OnGround(p.x, p.y, 0.07f), new Vector3(0.24f, 0.07f, 0.12f), "RoadYellow_Brick1", collider: false);
-                    brick.transform.rotation = Quaternion.Euler(0f, Range(0f, 180f), 0f);
+                    var p = wrongAll[i] + right * Range(-1.0f, 1.0f) + forward * Range(-0.25f, 0.25f);
+                    float size = Mathf.Lerp(0.45f, 1f, left);
+                    var brick = Box("Brick", loose, OnGround(p.x, p.y, 0.03f * size + 0.025f), new Vector3(0.24f * size, 0.06f * size + 0.02f, 0.12f * size), "RoadYellow_Brick1", collider: false);
+                    // Still in courses near the fork; scattered any old way further out.
+                    brick.transform.rotation = Quaternion.Euler(0f, left > 0.6f ? heading + Range(-12f, 12f) : Range(0f, 180f), 0f);
                 }
             }
             fork = Marker("Fork", paths, OnGround(k_Ch2Fork.x, k_Ch2Fork.y));
@@ -297,7 +333,7 @@ namespace YBR.EditorTools
             var well = new GameObject("Well").transform;
             well.SetParent(roadside);
             well.position = OnGround(k_WellSpot.x, k_WellSpot.z);
-            Ch2Prop("SM_StoneWell", well, well.position, 0f, placeholder =>
+            var wellModel = Ch2Prop("SM_StoneWell", well, well.position, 0f, placeholder =>
             {
                 var ring = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 ring.name = "Ring";
@@ -311,10 +347,9 @@ namespace YBR.EditorTools
                 Box("Roof", placeholder, placeholder.position + new Vector3(0f, 2.15f, 0f), new Vector3(1.7f, 0.08f, 1.1f), "Ch2_FenceBlue", collider: false);
                 Box("Bucket", placeholder, placeholder.position + new Vector3(0.35f, 0.92f, 0.3f), new Vector3(0.24f, 0.24f, 0.24f), "Wood", collider: false);
             });
-            var wellSolid = well.gameObject.AddComponent<CapsuleCollider>();     // solid: the stone ring and posts
-            wellSolid.radius = 0.75f;
-            wellSolid.height = 2.2f;
-            wellSolid.center = new Vector3(0f, 1.1f, 0f);
+            // Solid: a capsule round the stone ring and posts, sized from whichever model is there (the Tripo
+            // well is 2.1 x 2.2 x 1.75 m, the placeholder 1.7 x 2.2 x 1.4).
+            AddBoundsCapsule(wellModel.gameObject, 0.95f);
             spots.Add(well);
 
             // Haystacks "piled up like little hills": three domes, solid.
@@ -526,6 +561,7 @@ namespace YBR.EditorTools
                 Object.DestroyImmediate(handMarker.gameObject);
                 handMarker = grip;
                 bodyRendererOverride = model.GetComponentInChildren<SkinnedMeshRenderer>();
+                root.AddComponent<BodyLean>().Configure(model.GetComponent<Animator>(), root.transform);
             }
             foreach (var child in root.GetComponentsInChildren<Transform>())
                 child.gameObject.layer = k_IgnoreRaycastLayer;
@@ -644,9 +680,10 @@ namespace YBR.EditorTools
                 dome.transform.localScale = new Vector3(1f, 0.8f, 1f);
                 dome.GetComponent<Renderer>().sharedMaterial = s_Materials["Ch2_Hay"];
             }, size);
+            // Solid: a sphere fitted to the dome (the Tripo stack is 1.1 m across and 0.8 m high before `size`).
             var solid = stack.gameObject.AddComponent<SphereCollider>();
-            solid.center = new Vector3(0f, 0.3f, 0f);
-            solid.radius = 0.45f;
+            solid.center = new Vector3(0f, 0.2f, 0f);
+            solid.radius = 0.55f;
             return stack;
         }
 
