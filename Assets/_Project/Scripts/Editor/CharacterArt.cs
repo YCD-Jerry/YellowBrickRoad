@@ -100,7 +100,9 @@ namespace YBR.EditorTools
         /// </summary>
         static void HumanoidImport(ModelImporter importer, Avatar source, string clipName, Material material)
         {
-            importer.globalScale = k_DorothyHeight;
+            // figure_build.py already sizes the model to her height in metres; the clip files (Mixamo's X Bot)
+            // are only retargeted, so their scale doesn't change hers.
+            importer.globalScale = importer.assetPath == DorothyModelPath ? 1f : k_DorothyHeight;
             importer.useFileScale = true;
             importer.importCameras = false;
             importer.importLights = false;
