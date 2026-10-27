@@ -695,7 +695,8 @@ A small round vignette illustration: a gloomy yellow castle in the Winkie countr
 - 备注：原著里女巫的城堡在西方的温基国，主色是黄色；不要电影里的绿皮肤女巫形象。
 
 ### [ART-088] 小站 · 第八章 回家
-- 状态：v1已完成；v2银鞋返工进行中（2026-10-27）
+- 状态：已完成（2026-10-27 v2返工已出，待审核）
+- ChatGPT 备注（2026-10-27）：推荐 `concept/ART-088_node_home_v2.png`，1254×1254，内置 image_gen 参考v1局部编辑。鞋面蝴蝶结与高跟已去掉，改平底便鞋，保留日出和农舍构图；金色日出反光较强、鞋面仍有细小皮革/银色纹理，不是亮片装饰，待Claude审核。原v1保留。
 - 画风：选定画风
 - 输出文件：concept/ART-088_node_home_v1.png
 - 尺寸：1024x1024
@@ -1066,7 +1067,8 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 ```
 
 ### [ART-130] 新多萝西四视图：12 岁、奥兹装（给 Tripo）
-- 状态：待做（在 ART-129 通过之后做，脸和身形照 ART-129 定稿）
+- 状态：已完成（出图待Claude审核，推荐v3）
+- ChatGPT 备注（2026-10-27）：内置 image_gen，参考已通过129 v3整图及头像出图。推荐 `concept/ART-130_dorothy12_oz_turnaround_v3.png`（2172×724，3:1宽画布），已等分 `_front` / `_left` / `_back` / `_right`（各543×724）；人物等比、无裁手。v1/v2下巴误有宽帽带蝴蝶结，不推荐；v3改细粉色绳结与短直尾，背面无五官、后颈为奶油色布条结和直尾。蓝白格子裙、白领、粉帽、低跟银鞋齐全；生成附加了白短袜，鞋面有细窄带/接缝，裙扣与帽褶的细节有跨视角差异，送Tripo前请审核。未达到原请求2048×1024，未拉伸图片。具体模型版本工具未提供；完整实际提示词见 `concept/ART-127-131_generation_prompts_20261027_v1.json`。
 - 为什么：第一章原著里她换上蓝白格子裙，现在游戏只能一直穿堪萨斯的裙子。
 - 输出文件：`concept/ART-130_dorothy12_oz_turnaround_v1.png`，拆四张
 - 尺寸和规则同 ART-129
@@ -1108,7 +1110,7 @@ Character design sheet of a small round songbird from the land of Oz, in three c
 
 
 ### [ART-132] 稻草人四视图（给 Tripo，第二章主角）
-- 状态：待做
+- 状态：已完成（待 Claude 审核）
 - 为什么：第二章「稻草人」灰盒已能从头玩到尾（2026-10-27，Claude 工作会话），稻草人现在是方块拼的替身。要照原著做成 Tripo 模型，之后绑骨、走路要比多萝西"软"（PRD 角色表）。
 - 输出文件：`concept/ART-132_scarecrow_turnaround_v1.png`，拆成 `_front` `_left` `_back` `_right`
 - 尺寸：2048x1024，**A-pose**（手臂向下约 45 度，手指张开、完整），全身占画面高度 90% 以上，四栏完整不跨线，浅灰纯色底，没有投影，没有文字
@@ -1121,8 +1123,11 @@ Character design sheet of a small round songbird from the land of Oz, in three c
 Character turnaround sheet for a 3D game model, four full-body views in a row: front, left side, back, right side. A-pose (arms down at about 45 degrees, fingers open and complete), feet slightly apart. Identical height, proportions, outfit, colours and details in every view. Orthographic, even soft studio light, no cast shadows, plain light gray background, no text, no labels. The Scarecrow from the 1900 book: a man-shaped figure stuffed with straw; his head is a small cloth sack stuffed with straw, with simple eyes, a nose and a smiling mouth painted on it in dark paint; an old, pointed blue hat that once belonged to a Munchkin, a little crumpled and askew; a blue suit of clothes, worn and faded, buttoned coat and loose trousers, also stuffed with straw; old boots with a deep roll of blue at the tops; wisps of straw poking out at the collar, the cuffs and the boot tops. Soft, floppy, light, cheerful and a little clumsy. NOT the 1939 film's scarecrow: no brown burlap face, no black hat, no rope belt. {STYLE}
 ```
 
+
+- ChatGPT 备注（2026-10-27）：内置 image_gen（模型版本未提供）。推荐 v2 整图 2172×724，已等分四张 543×724；四视图方向正确、背面无五官。v1 两个侧面朝同方向且有跨栏，仅保留作记录。v2 未达原定 2048×1024，侧视服饰细节有差异，鼻子仍略立体、嘴像缝线而非纯绘制，人物比例偏幼态，需 Claude 审核后再送建模。完整提示词与交付细节见 concept/ART-132-133_generation_notes_v1.md。
+
 ### [ART-133] 玉米地的乌鸦设定图（给 Tripo）
-- 状态：待做
+- 状态：已完成（待 Claude 审核）
 - 为什么：第二章玉米地里有三只乌鸦在啄玉米，多萝西和托托走近时飞走，还是稻草人指路的线索之一（"乌鸦从来不往那边飞"）。现在是黑方块。
 - 输出文件：`concept/ART-133_cornfield_crow_v1.png`
 - 尺寸：1536x1024
@@ -1132,4 +1137,40 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 
 ```text
 Character design sheet of a crow from a Munchkin cornfield, the same bird in three poses side by side: perched in side view on a corn stalk, standing in front view with its head down pecking, and flying with wings spread seen from a high three-quarter angle to show the wing shape. A plump, round, friendly cartoon crow: glossy blue-black feathers in simple clean colour blocks, a short strong dark beak, bright round bead eyes, a short fanned tail. Simple readable shapes suitable for a low-poly 3D game model and a simple wing-flap animation, no realistic feather detail. Plain light gray background, even soft light, no shadows, no text. {STYLE}
+```
+
+- ChatGPT 备注（2026-10-27）：内置 image_gen，1536×1024。三姿态齐全；羽片比低多边形目标多、偏写实，建模需简化，待审核。提示词和细节见 concept/ART-132-133_generation_notes_v1.md。
+
+## K. 场景总览参考图（2026-10-27 晚，Claude 总指挥；照 Sac 小王子的版式，见 `SourceArt/reference/sac_little_prince/img_02_*.jpg` 和 `docs/REFERENCE_SAC.md` A2）
+
+> 每章开工和做画面前都要有一张"总览图"：上半是一张全景效果图，下半是 6 个局部细节小图，右侧一两句文字，底部一条 5 色色板。图里**可以有**中英文说明小字（这是版式的一部分），但不要水印签名。尺寸 2048x1536，横版。全景要用斜俯视三分之一角度，能看出布局；局部用贴近地面的视角，能看出高度和造型。画风照 `{STYLE}`，晴朗、通透、饱和，硬阴影，不要雾蒙蒙。
+
+### [ART-136] 第一章总览：落地的草地与黄砖路起点
+- 状态：待做
+- 输出文件：`concept/ART-136_ch1_meadow_overview_v1.png`
+- 全景内容：灰色堪萨斯小屋落在一片起伏的绿草地上（屋角压着一双银鞋），屋前一个三色砖铺成的圆形小广场，黄、红、绿三条砖路从广场螺旋散开，黄砖路朝南延伸；东边一条下凹的小溪，溪边卵石；一棵果树上有三只小鸟（蓝白、红橙、黄绿）；远处一座蓝色圆顶的芒奇金小屋，树林围在草地边上。
+- 六个局部：小屋门口和银鞋；三色螺旋广场；小溪涉水处；鸟树；芒奇金小屋和蓝篱笆、向日葵；黄砖路走进树林边。
+- 提示词：
+```
+Scene overview sheet in the layout of a game art bible: one large panoramic three-quarter aerial view on top, six close-up detail panels below, short bilingual captions (Chinese and English) and a five-swatch colour palette at the bottom. A rolling green meadow in the land of Oz under a clear blue sky, hard sunlight, saturated greens, no haze: a small weathered grey Kansas farmhouse that has just landed, a pair of plain silver shoes under one corner; in front of it a round plaza paved in yellow, red and green bricks in a spiral, three brick roads curling out of it, the yellow brick road leading away south; a sunken brook with pebbles on the east; a fruit tree with three small round songbirds (blue-white, red-orange, yellow-green); a blue-domed Munchkin house with a blue fence and sunflowers in the distance; woods around the edge. Detail panels: the house door and the silver shoes; the spiral plaza; the brook crossing; the bird tree; the Munchkin house with fence and sunflowers; the yellow brick road entering the woods. No watermark, no signature. {STYLE}
+```
+
+### [ART-137] 第二章总览：芒奇金田野、玉米地与岔路口
+- 状态：待做
+- 输出文件：`concept/ART-137_ch2_cornfield_overview_v1.png`
+- 全景内容：黄砖路穿过芒奇金人的田野，蓝色篱笆、圆顶小屋、一口石井；路边一大片玉米地，地中央一根木杆上挂着稻草人（蓝色旧衣、尖帽、画上去的脸），几只乌鸦；前方一个岔路口，路标被风吹倒在地；远处森林的边缘。
+- 六个局部：稻草人和杆子（乌鸦在玉米上）；玉米地的篱笆口；石井；岔路口和倒下的路标；黄砖路进森林的入口；一座圆顶小屋门口。
+- 提示词：
+```
+Scene overview sheet in the layout of a game art bible: one large panoramic three-quarter aerial view on top, six close-up detail panels below, short bilingual captions (Chinese and English) and a five-swatch colour palette at the bottom. The yellow brick road running through Munchkin farmland under a clear blue sky, hard sunlight, saturated colours, no haze: blue fences, blue-domed round houses, a stone well; a big cornfield beside the road with a scarecrow on a wooden pole in the middle (old blue Munchkin clothes, pointed blue hat, a painted face) and a few crows on the corn; ahead a fork in the road with its signpost blown down; the edge of a dark forest in the distance. Detail panels: the scarecrow on his pole with crows; the gap in the cornfield fence; the stone well; the fork and the fallen signpost; the road entering the forest; a round house doorway. No watermark, no signature. {STYLE}
+```
+
+### [ART-138] 第三章总览：森林、小木屋与铁皮人
+- 状态：待做
+- 输出文件：`concept/ART-138_ch3_forest_overview_v1.png`
+- 全景内容：幽暗但美丽的森林，阳光从树叶缝里漏成一道道光柱，黄砖路穿过；路边一个林间空地上站着举斧头锈住的铁皮人（全身锡皮、关节铆接、漏斗帽，不要电影造型）；一间废弃的小木屋，屋里高架子上一只油壶；一根横倒挡路的树枝；森林出口处远远一点翡翠绿光。
+- 六个局部：铁皮人举斧的样子；小木屋外观；屋里架子上的油壶；挡路的树枝；一只甲虫在路面上；森林出口和远处绿光。
+- 提示词：
+```
+Scene overview sheet in the layout of a game art bible: one large panoramic three-quarter aerial view on top, six close-up detail panels below, short bilingual captions (Chinese and English) and a five-swatch colour palette at the bottom. A dim but beautiful forest with shafts of sunlight through the leaves, the yellow brick road passing through; in a clearing beside the road stands the Tin Woodman rusted stiff with his axe raised (a man made entirely of tin, riveted joints, a funnel for a hat, from the 1900 book, not the film); an abandoned little log cabin with an oil can on a high shelf inside; a fallen branch across the road; at the far end the forest opens and a faint emerald glow shows on the horizon. Detail panels: the Tin Woodman with the raised axe; the cabin outside; the oil can on the shelf; the fallen branch across the road; a beetle on the bricks; the forest exit with the green glow. No watermark, no signature. {STYLE}
 ```
