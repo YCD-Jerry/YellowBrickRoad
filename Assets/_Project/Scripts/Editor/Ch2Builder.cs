@@ -70,6 +70,7 @@ namespace YBR.EditorTools
             Ch2Afternoon(sun);
 
             var environment = new GameObject("Environment");
+            OzClouds.Build(environment.transform, 12, 200f, 66f, 14);     // fair-weather sky (ART-137)
             var surface = environment.AddComponent<NavMeshSurface>();
             surface.agentTypeID = NavAgents.Dog();
             surface.collectObjects = CollectObjects.All;
@@ -736,6 +737,32 @@ namespace YBR.EditorTools
                 var rock = Place(Pick(NatureArt.Rocks), boulders, p, Range(0.5f, 0.8f));
                 if (rock != null)
                     AddBoundsCapsule(rock, 0.9f);
+            }
+
+            // Far farmhouses, blue-roofed, between the fruit trees and the far woods (ART-137's distance).
+            // Plain boxes until the Tripo house: SM_FarmhouseBlue, origin on its base's centre, door to +z. Solid.
+            foreach (var (x, z) in new[] { (-34f, 33f), (35f, 34f), (-47f, -10f), (47f, -15f) })
+            {
+                var at = OnGround(x, z);
+                var toCentre = new Vector3(-x, 0f, -z);
+                var house = Ch2Prop("SM_FarmhouseBlue", root, at, Quaternion.LookRotation(toCentre).eulerAngles.y, placeholder =>
+                {
+                    Box("Walls", placeholder, placeholder.position + Vector3.up * 1.3f, new Vector3(4.4f, 2.6f, 4.4f), "Ch2_WellStone", collider: false)
+                        .transform.rotation = placeholder.rotation;
+                    Box("Roof", placeholder, placeholder.position + Vector3.up * 3.5f, new Vector3(5f, 1.8f, 5f), "Ch2_FenceBlue", collider: false)
+                        .transform.rotation = placeholder.rotation;
+                    Box("Door", placeholder, placeholder.position + Vector3.up * 0.9f + placeholder.forward * 2.21f, new Vector3(0.9f, 1.8f, 0.05f), "Wood", collider: false)
+                        .transform.rotation = placeholder.rotation;
+                });
+                var solid = house.gameObject.AddComponent<BoxCollider>();
+                solid.center = new Vector3(0f, 2.2f, 0f);
+                solid.size = new Vector3(5f, 4.4f, 5f);
+                for (int i = 0; i < 6; i++)
+                {
+                    float a = i * 0.5f - 1.25f;
+                    var f = at + Quaternion.Euler(0f, house.eulerAngles.y, 0f) * new Vector3(Mathf.Sin(a) * 3.4f, 0f, Mathf.Cos(a) * 3.4f);
+                    PlaceSunflower(sunflowers, OnGround(f.x, f.z), toCentre, Range(0.85f, 1.05f));
+                }
             }
 
             // The far woods: a ring out past the farms, so every horizon is trees (trunks solid).

@@ -68,6 +68,7 @@ namespace YBR.EditorTools
             ForestLight(sun);
 
             var environment = new GameObject("Environment");
+            OzClouds.Build(environment.transform, 13, 190f, 70f, 12);     // seen through the gaps in the crowns
             var surface = environment.AddComponent<NavMeshSurface>();
             surface.agentTypeID = NavAgents.Dog();
             surface.collectObjects = CollectObjects.All;
