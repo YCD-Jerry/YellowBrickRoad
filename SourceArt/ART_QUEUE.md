@@ -1048,7 +1048,8 @@ Friendly and shy. Not from the 1939 film. {STYLE}
 ```
 
 ### [ART-129] 新多萝西四视图：12 岁、堪萨斯装（给 Tripo，2026-10-27 用户要求）
-- 状态：待做
+- 状态：进行中
+- Claude 审核（2026-10-27 晚）：正面头像 `concept/ART-129_dorothy12_face_study_v1.png` **通过**，用户已确认；按这张脸出四视图。
 - 为什么：用户试玩后觉得 ART-010 的多萝西太小（像 9 岁），做成 3D 后眼睛有恐怖谷感、不够可爱。改成 12 岁左右，脸更动画电影化。`STYLE_GUIDE.md` 的 `{DOROTHY}` 已更新，按新描述画。
 - 输出文件：`concept/ART-129_dorothy12_kansas_turnaround_v1.png`，拆成 `_front` `_left` `_back` `_right`
 - 尺寸：2048x1024，**A-pose**（手臂向下约 45 度，手指张开、完整），全身占画面高度 90% 以上，四栏完整不跨线，浅灰纯色底，没有投影，没有文字
@@ -1081,15 +1082,17 @@ Character design sheet of a small round songbird from the land of Oz, in three c
 ```
 
 ### [ART-128] 石板上的粉笔字（字图，中英各一张）
-- 状态：待做
+- 状态：已完成（源图）；alpha 提取和接入由 Claude 做（2026-10-27 晚）
 - 为什么：女巫的帽子变成一块石板，原著说上面是"大大的白色粉笔字"。现在石板只是一块空的深灰板。字是玩家能看到的，照规则由 GPT 出字图，不用字体仿。
 - 文字：中文「让多萝西去翡翠城」；英文「LET DOROTHY GO TO THE CITY OF EMERALDS」（与 `ch1_slate` 一致）
 - 输出文件：`concept/lettering/LT_ch1_slate_zh.png`、`LT_ch1_slate_en.png`
 - 尺寸：1024x720（和石板 0.4×0.28 米同比例），**透明底**，只有字
 - 要求：手写白色粉笔字，笔画有粉笔的颗粒和断续，像老师在小学石板上写的；居中，四周留约 8% 空白；英文分 2~3 行。
 
+- ChatGPT 备注（2026-10-27）：内置 image_gen；推荐 lettering/LT_ch1_slate_zh_black_source_v1.png 和 LT_ch1_slate_en_black_source_v1.png。透明稿不推荐接入，未满足最终透明底/1024x720规格。提示词、自查见 lettering/ART-128_generation_notes_v1.md。
+
 ### [AUD-002] 第一章声音（找现成的 CC0 素材）
-- 状态：待做
+- 状态：进行中（2026-10-27 晚改由 Claude 工作会话找，GPT 不用做）
 - 输出：`audio/free_assets_ch1/`，照 AUD-001 的格式写 README 和来源授权
 - 需要：芒奇金帽檐的小铃铛（轻、清脆、一串）；银鞋踩在硬砖路上的轻轻叮叮声（可以是小金属脚步）；小溪流水（可循环）；树上的鸟叫（明亮、不吵，可循环）；多萝西的抽泣（轻，不要大哭）；女巫原地转三圈消失的轻柔魔法声（不要电子音）；开门那一刻的温暖和弦（短，2–4 秒）。音乐不用找：开门那一刻会用《Over the Rainbow》的编曲（用户负责）。
 
