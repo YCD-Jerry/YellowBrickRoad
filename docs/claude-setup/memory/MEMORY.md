@@ -1,1 +1,2 @@
+- [Never recompile while playing](never-recompile-while-playing.md) — run D:\GameDev\_eval\guard.ps1 before any recompile/rebuild; stop if it fails
 - [GitHub is the backup](github-is-the-backup.md) — write all project knowledge into the repo and push after every commit; account may vanish

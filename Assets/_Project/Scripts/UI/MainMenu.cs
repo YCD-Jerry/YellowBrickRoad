@@ -112,6 +112,14 @@ namespace YBR.UI
         // The package may pick the language after Start (first visit, browser language).
         void OnLocaleChanged(UnityEngine.Localization.Locale _) => RefreshLanguageLabel();
 
+        /// <summary>Set once the title page has been shown this session: coming back from a chapter (the pause
+        /// menu's Map, or a chapter's end) opens straight on the journey map.</summary>
+        static bool s_TitleSeen;
+
+        // Play mode starts without a domain reload (Enter Play Mode Options), so statics must be reset.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => s_TitleSeen = false;
+
         IEnumerator Start()
         {
             RefreshLanguageLabel();
@@ -121,7 +129,8 @@ namespace YBR.UI
                 if (IsOpen(i))
                     newest = i;
             Select(newest);
-            Show(m_Title);
+            Show(s_TitleSeen ? m_Map : m_Title);
+            s_TitleSeen = true;
             if (m_Music != null && m_Music.clip != null)
             {
                 m_Music.volume = 0f;
