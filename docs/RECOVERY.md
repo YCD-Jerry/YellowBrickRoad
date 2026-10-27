@@ -39,7 +39,7 @@
 - Tripo（3D 生成）：heliex626 登录，Pro 会员，用网页版 studio.tripo3d.ai。2026-10-26 晚剩约 3100 额度。
 - Claude：geliex626（会换的话，新账号照第 2 节恢复）。
 - ChatGPT / Codex：出概念图和艺术字，工作目录 `SourceArt/`。
-- 还没开：Mixamo（目前用 Tripo 的预设动作代替）。Auto-Rig Pro 没买（2026-10-26 决定先不买）。
+- Mixamo：用户的 Adobe 账号（2026-10-27 登录）。Auto-Rig Pro 没买（2026-10-26 决定先不买）。
 
 ## 4. 角色流程（Tripo 网页版，照 Sac 的小王子做法）
 
@@ -52,6 +52,7 @@ Sac 的原文：https://x.com/Saccc_c/status/2110694725640474759 。
 5. 导出：FBX，"Blender"预设给 Blender 用，"Mixamo"预设给 Unity Humanoid 用。导出不扣额度。
 6. 人形角色直接用 Tripo 的"绑定 → 人形，骨骼预设 Mixamo"（20 额度），效果很好。四足（托托）不能用 Tripo 绑定，没有头、脖子、尾巴的骨头；托托用 `SourceArt/blender/build/toto_tripo.py` 在 Blender 里绑。
 7. 动作：Tripo"动画 → 预设"里搜"待机 / 行走 / 跑步"，套用和导出都不扣额度。导出时打开"原地播放动画"，**每个动作单独导出一次**，导完检查文件里是不是那段动作（勾选框容易点错）。
+7b. 更自然的动作用 **Mixamo**（mixamo.com，用户用 Adobe 账号登录；2026-10-27 起）：不必上传角色（上传 Tripo 绑好的 FBX 会卡在 Processing），直接在默认 X Bot 上搜动作，勾 "In Place"，Download 时 Format 选 FBX Binary、Skin 选 **Without Skin**、30 fps。Unity 里按 Humanoid 导入、各自生成 avatar，就能套到任何 Mixamo 骨骼的角色上。多萝西现用："Happy Walk"、"Jogging"、"Running"、"Throw"（手最快在 0.9 s，0.82 s 出手）。
 8. Unity 导入、材质、动画机都由 `Assets/_Project/Scripts/Editor/CharacterArt.cs` 生成，菜单 `YBR/Setup/5. Import Characters`；然后重建场景（`YBR/Build/...`）。
 
 ## 5. 规矩

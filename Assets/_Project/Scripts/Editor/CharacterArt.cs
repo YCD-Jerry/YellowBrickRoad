@@ -28,18 +28,20 @@ namespace YBR.EditorTools
         /// <summary>Tripo normalises the model to 1 unit tall; Dorothy is a nine-year-old of 1.22 m.</summary>
         const float k_DorothyHeight = 1.22f;
 
-        /// <summary>Clip files imported for Dorothy (in Animations/; Idle is in the model file). Throw is
-        /// optional and plays once; the rest loop.</summary>
-        static readonly string[] k_DorothyClips = { "Idle", "Walk", "Run", "Throw" };
+        /// <summary>Clip files imported for Dorothy (in Animations/; Idle is in the model file). Walk, Jog, Run
+        /// and Throw are Mixamo clips (2026-10-27: "Happy Walk", "Jogging", "Running" in place, and "Throw",
+        /// downloaded without skin from X Bot); Throw plays once, the rest loop.</summary>
+        static readonly string[] k_DorothyClips = { "Idle", "Walk", "Jog", "Run", "Throw" };
+        static readonly string[] k_MixamoClips = { "Walk", "Jog", "Run", "Throw" };
         public const string ThrowTrigger = "Throw";
 
         /// <summary>
-        /// Locomotion: clip, the travel speed (m/s) it is blended at, and its playback rate. Tripo's walk looked
-        /// odd on her, so she always runs (the user's choice, 2026-10-27): a slower run at walking pace, a
-        /// quicker one when she sprints. Walk stays imported for the other figures.
+        /// Locomotion: clip, the travel speed (m/s) it is blended at, and its playback rate. She always runs
+        /// when she moves (the user's choice, 2026-10-27): a light jog at walking pace, a full run when she
+        /// sprints. Walk stays imported for the other figures.
         /// </summary>
         static readonly (string clip, float speed, float rate)[] k_DorothyLocomotion =
-            { ("Idle", 0f, 1f), ("Run", 2.4f, 0.8f), ("Run", 5f, 1.15f) };
+            { ("Idle", 0f, 1f), ("Jog", 2.4f, 1f), ("Run", 5f, 1f) };
 
         // Animator parameters, shared with CompanionAnimator.
         public const string SpeedParam = "Speed";
@@ -86,8 +88,9 @@ namespace YBR.EditorTools
             {
                 if (clip == "Idle")
                     continue;
+                // Mixamo's skeleton-only files carry their own T-pose: each gets its own avatar.
                 if (AssetImporter.GetAtPath($"{DorothyFolder}/Animations/A_Dorothy_{clip}.fbx") is ModelImporter anim)
-                    HumanoidImport(anim, avatar, clip, material);
+                    HumanoidImport(anim, k_MixamoClips.Contains(clip) ? null : avatar, clip, material);
             }
             BuildDorothyController();
         }
@@ -181,10 +184,11 @@ namespace YBR.EditorTools
                 into.AddCondition(AnimatorConditionMode.If, 0f, ThrowTrigger);
                 into.duration = 0.1f;
                 into.canTransitionToSelf = false;
+                // Back to moving once the follow-through settles (about 1.5 s of the 2.2 s clip).
                 var back = throwState.AddTransition(locomotion);
                 back.hasExitTime = true;
-                back.exitTime = 0.85f;
-                back.duration = 0.2f;
+                back.exitTime = 0.68f;
+                back.duration = 0.25f;
             }
             AssetDatabase.SaveAssets();
         }

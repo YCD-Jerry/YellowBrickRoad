@@ -36,10 +36,10 @@ namespace YBR.Narrative
         [SerializeField] Light m_WarmGlow;
         [Tooltip("Her Animator; its \"Throw\" trigger plays the throw, if the controller has one.")]
         [SerializeField] Animator m_DorothyAnimator;
-        [Tooltip("Seconds into the throw when the stick leaves her hand.")]
-        [SerializeField] float m_ThrowRelease = 0.42f;
+        [Tooltip("Seconds into the throw when the stick leaves her hand (Mixamo \"Throw\": the hand is fastest at 0.9 s).")]
+        [SerializeField] float m_ThrowRelease = 0.82f;
         [Tooltip("Seconds she stands still for the throw.")]
-        [SerializeField] float m_ThrowDuration = 0.9f;
+        [SerializeField] float m_ThrowDuration = 1.4f;
 
         [Header("Toto")]
         [SerializeField] CompanionFollower m_Toto;
