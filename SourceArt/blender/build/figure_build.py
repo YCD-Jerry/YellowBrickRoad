@@ -43,6 +43,8 @@ FIGURES = {
     "DorothyOz": ("dorothy12_oz", 1.45, "Dorothy", None),
     # ART-134: the Tin Woodman (Chapter 3), a head taller than Dorothy; funnel hat included in his height.
     "TinWoodman": ("tin_woodman", 1.80, "TinWoodman", None),
+    # ART-132 v4: the Scarecrow (Chapter 2), blank face for the FaceExpression decal; hat included in his height.
+    "Scarecrow": ("scarecrow", 1.70, "Scarecrow", None),
 }
 
 
