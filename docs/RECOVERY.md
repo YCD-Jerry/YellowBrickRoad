@@ -14,8 +14,9 @@
 2. `SourceArt/TEAM.md`：目标、分工、进度、留言板、决定记录。
 3. `docs/PRD.md`：设计文档。`SourceArt/STYLE_GUIDE.md`：画风。`SourceArt/ART_QUEUE.md`、`SourceArt/CHANNEL.md`：和 GPT（Codex）的美术任务板和交接。
 4. 本文件。
+5. `docs/claude-setup/JERRY-SUMMARY.md`：Jerry 是谁、怎么跟他沟通、所有项目（不止黄砖路）的现状。`docs/claude-setup/memory/account-memory-export-2026-10-27.md` 是旧账号记忆的逐字导出（2026-10-27）。
 
-可以直接对新 Claude 说："读 CLAUDE.md、SourceArt/TEAM.md 和 docs/RECOVERY.md，然后接着做。"
+可以直接对新 Claude 说："读 CLAUDE.md、SourceArt/TEAM.md、docs/RECOVERY.md 和 docs/claude-setup/JERRY-SUMMARY.md，然后接着做。"
 
 ## 2. 恢复本机环境
 
