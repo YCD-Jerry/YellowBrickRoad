@@ -1033,7 +1033,7 @@ b) A small round wicker basket with one handle, a loaf of bread inside and a whi
 ```
 
 ### [ART-127] 另外两个芒奇金人四视图（给 Tripo，2026-10-27 用户要求）
-- 状态：待做
+- 状态：通过（2026-10-27 晚 Claude 审核：`ART-127a_munchkin_elder_turnaround_altB_v1.png` 白胡子老爷爷、`ART-127b_munchkin_moustache_turnaround_altB_v1.png` 八字胡，都和 ART-124 的衣帽靴一致，铃铛帽檐正确；用 altB 的拆分图送 Tripo）
 - 为什么：现在三个芒奇金人都用 ART-124 同一个模型，脸一模一样。用户要每人一张脸，照 ART-120c（`concept/ART-120c_ch1_end1_v2.png`）门口三个人的样子来：左边白胡子的老爷爷，中间圆脸、八字胡的那位（ART-124 是第三位：短络腮胡）。
 - 输出文件：`concept/ART-127a_munchkin_elder_turnaround_v1.png`、`concept/ART-127b_munchkin_moustache_turnaround_v1.png`，各自拆成 `_front` `_left` `_back` `_right`
 - 尺寸：2048x1024，A-pose，和 ART-124 一样的规则（全身占画面 90% 以上、四栏完整、灰底）
@@ -1047,9 +1047,11 @@ b) A plump, round-faced man in his forties with a big curled brown moustache and
 Friendly and shy. Not from the 1939 film. {STYLE}
 ```
 
+- ChatGPT 备选补充（2026-10-27，用户另行要求）：已出 ART-127a_munchkin_elder_turnaround_altB_v1.png、ART-127b_munchkin_moustache_turnaround_altB_v1.png，各拆四视图；第三栏纯背面无五官。另重出原短胡子 ART-124_munchkin_turnaround_altB_v2.png。仅备选出图，不覆盖主聊天状态及审核。提示词与建模输入提醒见 concept/ART-124-127_altB_generation_notes_v1.md。
+
 ### [ART-129] 新多萝西四视图：12 岁、堪萨斯装（给 Tripo，2026-10-27 用户要求）
 - 状态：进行中
-- Claude 审核（2026-10-27 晚）：正面头像 `concept/ART-129_dorothy12_face_study_v1.png` **通过**，用户已确认；按这张脸出四视图。
+- Claude 审核（2026-10-27 晚）：正面头像 `concept/ART-129_dorothy12_face_study_v1.png` **通过**，用户已确认。四视图 `ART-129_dorothy12_kansas_turnaround_v3.png`（及 _front/_left/_back/_right）**通过**：四视角一致，布条扎发无蝴蝶结，碎花裙、围裙、卷袖、系带靴齐全。送 Tripo（总指挥已安排）。
 - 为什么：用户试玩后觉得 ART-010 的多萝西太小（像 9 岁），做成 3D 后眼睛有恐怖谷感、不够可爱。改成 12 岁左右，脸更动画电影化。`STYLE_GUIDE.md` 的 `{DOROTHY}` 已更新，按新描述画。
 - 输出文件：`concept/ART-129_dorothy12_kansas_turnaround_v1.png`，拆成 `_front` `_left` `_back` `_right`
 - 尺寸：2048x1024，**A-pose**（手臂向下约 45 度，手指张开、完整），全身占画面高度 90% 以上，四栏完整不跨线，浅灰纯色底，没有投影，没有文字
