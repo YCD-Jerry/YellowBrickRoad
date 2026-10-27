@@ -1,0 +1,154 @@
+[
+ {
+  "file": "SFX-30_bell_a.ogg",
+  "seconds": 0.806,
+  "channels": 1,
+  "lufs": -23.3,
+  "peak_dbfs": -6.1,
+  "gain_db": 10.8
+ },
+ {
+  "file": "SFX-30_bell_b.ogg",
+  "seconds": 0.429,
+  "channels": 1,
+  "lufs": -26.2,
+  "peak_dbfs": -6.1,
+  "gain_db": -6.0
+ },
+ {
+  "file": "SFX-30_bell_c.ogg",
+  "seconds": 0.619,
+  "channels": 1,
+  "lufs": -21.5,
+  "peak_dbfs": -7.1,
+  "gain_db": 17.1
+ },
+ {
+  "file": "SFX-31_brick_step_a.ogg",
+  "seconds": 0.214,
+  "channels": 1,
+  "lufs": -70.0,
+  "peak_dbfs": -9.1,
+  "gain_db": 4.7
+ },
+ {
+  "file": "SFX-31_brick_step_b.ogg",
+  "seconds": 0.237,
+  "channels": 1,
+  "lufs": -70.0,
+  "peak_dbfs": -8.9,
+  "gain_db": 2.9
+ },
+ {
+  "file": "SFX-31_brick_step_c.ogg",
+  "seconds": 0.234,
+  "channels": 1,
+  "lufs": -70.0,
+  "peak_dbfs": -9.1,
+  "gain_db": 5.6
+ },
+ {
+  "file": "SFX-31_brick_step_d.ogg",
+  "seconds": 0.178,
+  "channels": 1,
+  "lufs": -70.0,
+  "peak_dbfs": -8.9,
+  "gain_db": 10.3
+ },
+ {
+  "file": "AMB-11_brook_loop.ogg",
+  "seconds": 40.0,
+  "channels": 1,
+  "lufs": -30.3,
+  "peak_dbfs": -16.0,
+  "gain_db": 12.2
+ },
+ {
+  "file": "SFX-32_bird_a.ogg",
+  "seconds": 2.55,
+  "channels": 1,
+  "lufs": -22.1,
+  "peak_dbfs": -4.3,
+  "gain_db": 4.3
+ },
+ {
+  "file": "SFX-32_bird_b.ogg",
+  "seconds": 3.2,
+  "channels": 1,
+  "lufs": -22.1,
+  "peak_dbfs": -6.3,
+  "gain_db": 2.5
+ },
+ {
+  "file": "SFX-32_bird_c.ogg",
+  "seconds": 1.25,
+  "channels": 1,
+  "lufs": -22.2,
+  "peak_dbfs": -8.4,
+  "gain_db": 4.4
+ },
+ {
+  "file": "SFX-32_bird_d.ogg",
+  "seconds": 1.7,
+  "channels": 1,
+  "lufs": -21.6,
+  "peak_dbfs": -6.2,
+  "gain_db": 14.2
+ },
+ {
+  "file": "AMB-12_morning_birds_loop.ogg",
+  "seconds": 29.9,
+  "channels": 2,
+  "lufs": -28.2,
+  "peak_dbfs": -10.9,
+  "gain_db": -4.9
+ },
+ {
+  "file": "SFX-33_sniff.ogg",
+  "seconds": 0.534,
+  "channels": 1,
+  "lufs": -26.3,
+  "peak_dbfs": -12.3,
+  "gain_db": 5.5
+ },
+ {
+  "file": "SFX-34_vanish_a.ogg",
+  "seconds": 1.55,
+  "channels": 1,
+  "lufs": -22.0,
+  "peak_dbfs": -6.5,
+  "gain_db": -3.5
+ },
+ {
+  "file": "SFX-34_vanish_b.ogg",
+  "seconds": 0.803,
+  "channels": 1,
+  "lufs": -28.6,
+  "peak_dbfs": -6.2,
+  "gain_db": -2.2
+ },
+ {
+  "file": "SFX-35_lock_click_a.ogg",
+  "seconds": 0.325,
+  "channels": 1,
+  "lufs": -70.0,
+  "peak_dbfs": -6.2,
+  "gain_db": -6.0
+ },
+ {
+  "file": "SFX-35_lock_click_b.ogg",
+  "seconds": 0.177,
+  "channels": 1,
+  "lufs": -70.0,
+  "peak_dbfs": -6.0,
+  "gain_db": -6.3
+ },
+ {
+  "file": "AMB-10_oz_meadow_loop.ogg",
+  "seconds": 60.0,
+  "channels": 2,
+  "lufs": -35.9,
+  "peak_dbfs": -7.3,
+  "gain_db": -5.5
+ }
+]

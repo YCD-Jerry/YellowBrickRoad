@@ -615,7 +615,7 @@ A full-frame background for a storybook journey map page in a video game: warm a
 - 备注：中间要留白给 9 个小站和右侧的章节名。纸是浅色的（现在的旁白纸太深，深色墨水字看不清）。
 
 ### [ART-081] 小站 · 第一章 奥兹国的第一天
-- 状态：已完成
+- 状态：v1已完成；v2银鞋返工进行中（2026-10-27）
 - 画风：选定画风
 - 输出文件：concept/ART-081_node_first_day_v1.png
 - 尺寸：1024x1024
@@ -694,7 +694,7 @@ A small round vignette illustration: a gloomy yellow castle in the Winkie countr
 - 备注：原著里女巫的城堡在西方的温基国，主色是黄色；不要电影里的绿皮肤女巫形象。
 
 ### [ART-088] 小站 · 第八章 回家
-- 状态：已完成
+- 状态：v1已完成；v2银鞋返工待做（2026-10-27）
 - 画风：选定画风
 - 输出文件：concept/ART-088_node_home_v1.png
 - 尺寸：1024x1024
@@ -1050,13 +1050,14 @@ Friendly and shy. Not from the 1939 film. {STYLE}
 - ChatGPT 备选补充（2026-10-27，用户另行要求）：已出 ART-127a_munchkin_elder_turnaround_altB_v1.png、ART-127b_munchkin_moustache_turnaround_altB_v1.png，各拆四视图；第三栏纯背面无五官。另重出原短胡子 ART-124_munchkin_turnaround_altB_v2.png。仅备选出图，不覆盖主聊天状态及审核。提示词与建模输入提醒见 concept/ART-124-127_altB_generation_notes_v1.md。
 
 ### [ART-129] 新多萝西四视图：12 岁、堪萨斯装（给 Tripo，2026-10-27 用户要求）
-- 状态：进行中
+- 状态：通过（2026-10-27 Claude 已审核并送 Tripo）
 - Claude 审核（2026-10-27 晚）：正面头像 `concept/ART-129_dorothy12_face_study_v1.png` **通过**，用户已确认。四视图 `ART-129_dorothy12_kansas_turnaround_v3.png`（及 _front/_left/_back/_right）**通过**：四视角一致，布条扎发无蝴蝶结，碎花裙、围裙、卷袖、系带靴齐全。送 Tripo（总指挥已安排）。
 - 为什么：用户试玩后觉得 ART-010 的多萝西太小（像 9 岁），做成 3D 后眼睛有恐怖谷感、不够可爱。改成 12 岁左右，脸更动画电影化。`STYLE_GUIDE.md` 的 `{DOROTHY}` 已更新，按新描述画。
 - 输出文件：`concept/ART-129_dorothy12_kansas_turnaround_v1.png`，拆成 `_front` `_left` `_back` `_right`
 - 尺寸：2048x1024，**A-pose**（手臂向下约 45 度，手指张开、完整），全身占画面高度 90% 以上，四栏完整不跨线，浅灰纯色底，没有投影，没有文字
 - 衣服和 ART-010 v3 一样（褪色灰玫瑰碎花裙、旧奶油色围裙、袖子卷到手肘、棕色系带短靴、布条在后颈低扎、垂两小段，不要蝴蝶结、不要双辫）。脸照新描述：大而简单的眼睛、哑光虹膜、一个柔和高光、浅浅的笑。
 - 自查：先单独画一张正面大头像确认可爱、不吓人，再出四视图；四个视角的发型、布条、围裙系带要完全一致（背面最重要，Tripo 会照背面做）。
+- ChatGPT 备注（2026-10-27）：内置 image_gen；头像1254×1254，推荐整图 `concept/ART-129_dorothy12_kansas_turnaround_v3.png`（2172×724），已等分 `_front` / `_left` / `_back` / `_right`（各543×724）。为避免手指跨栏改3:1宽画布，未拉伸人物；原请求2048×1024未达。v1/v2保留、不推荐拆分。实际提示词见 `concept/ART-127-131_generation_prompts_20261027_v1.json`。
 - 提示词：
 
 ```text
@@ -1096,8 +1097,9 @@ Character design sheet of a small round songbird from the land of Oz, in three c
 - ChatGPT 备注（2026-10-27）：内置 image_gen；推荐 lettering/LT_ch1_slate_zh_black_source_v1.png 和 LT_ch1_slate_en_black_source_v1.png。透明稿不推荐接入，未满足最终透明底/1024x720规格。提示词、自查见 lettering/ART-128_generation_notes_v1.md。
 
 ### [AUD-002] 第一章声音（找现成的 CC0 素材）
-- 状态：进行中（2026-10-27 晚改由 Claude 工作会话找，GPT 不用做）
-- 输出：`audio/free_assets_ch1/`，照 AUD-001 的格式写 README 和来源授权
+- 状态：已完成（2026-10-27 晚，Claude 工作会话；抽泣一项缺，见下）
+- 输出：`audio/free_assets_ch1/`（README_v1.md、SOURCE_LICENSES_v1.md、manifest_v1.json、build_ch1_audio.py、source/），进游戏文件 `Assets/_Project/Audio/Ch1/` 19 个 ogg
+- Claude 备注（2026-10-27）：全部来自 OpenGameArt 的 CC0 条目。`SFX-30_bell_a/b/c` 小铃铛三变体；`SFX-31_brick_step_a–d` 砖路脚步四变体（OwlishMedia）；`AMB-11_brook_loop` 溪流 40 s 无缝循环（Thimras 公园溪流）；`SFX-32_bird_a–d` 四句鸟叫 + `AMB-12_morning_birds_loop` 晨鸟 30 s 循环（isaiah658、syncopika）；`SFX-33_sniff` 吸鼻子（OwlishMedia）；`SFX-34_vanish_a/b` 女巫消失（Ogrebane 气流、ViRiX 和弦）；`SFX-35_lock_click_a/b` 锁门（rubberduck，AUD-001 包）；`AMB-10_oz_meadow_loop` 奥兹草地 60 s 立体声循环（Bashar3A 微风 + isaiah658 远鸟 + Wolfgang_ 虫鸣三层混合）。开门/关门复用序章 SFX-11。**缺**：女孩轻声抽泣——OGA 的 CC0 人声包里没有，先用 SFX-33 顶着，README 列了 Pixabay/Freesound 候选请用户下载。"开门那一刻的温暖和弦"没找：用户说那一刻用《Over the Rainbow》。没有试听，挑选靠来源说明、频谱和波形，请用户试玩时重点听铃铛和消失声。接线对照表在 README_v1.md，已发给总指挥；`Ch1Director.cs` 由总指挥接线。
 - 需要：芒奇金帽檐的小铃铛（轻、清脆、一串）；银鞋踩在硬砖路上的轻轻叮叮声（可以是小金属脚步）；小溪流水（可循环）；树上的鸟叫（明亮、不吵，可循环）；多萝西的抽泣（轻，不要大哭）；女巫原地转三圈消失的轻柔魔法声（不要电子音）；开门那一刻的温暖和弦（短，2–4 秒）。音乐不用找：开门那一刻会用《Over the Rainbow》的编曲（用户负责）。
 
 

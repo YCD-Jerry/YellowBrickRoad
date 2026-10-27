@@ -6,18 +6,23 @@ using UnityEngine;
 namespace YBR.EditorTools
 {
     /// <summary>
-    /// The prologue's sounds (SourceArt/audio/gen_ch0_audio.py, codes from AUD-001) and their import
-    /// settings: long music and ambience loops stay compressed in memory, short effects decompress.
+    /// The game's sounds (Ch0: SourceArt/audio/gen_ch0_audio.py, codes from AUD-001; Ch1:
+    /// SourceArt/audio/free_assets_ch1/build_ch1_audio.py, codes from AUD-002) and their import settings:
+    /// long music and ambience loops stay compressed in memory, short effects decompress.
     /// </summary>
     public static class AudioArt
     {
         public const string Folder = "Assets/_Project/Audio/Ch0";
+        public const string Ch1Folder = "Assets/_Project/Audio/Ch1";
+        static readonly string[] k_Folders = { Folder, Ch1Folder };
 
+        /// <summary>Every clip of every chapter, by name. Codes never collide (Ch1 starts at SFX-30 / AMB-10).</summary>
         public static AudioClip[] Clips()
         {
-            if (!AssetDatabase.IsValidFolder(Folder))
+            var folders = k_Folders.Where(AssetDatabase.IsValidFolder).ToArray();
+            if (folders.Length == 0)
                 return new AudioClip[0];
-            return AssetDatabase.FindAssets("t:AudioClip", new[] { Folder })
+            return AssetDatabase.FindAssets("t:AudioClip", folders)
                 .Select(guid => AssetDatabase.LoadAssetAtPath<AudioClip>(AssetDatabase.GUIDToAssetPath(guid)))
                 .Where(c => c != null).OrderBy(c => c.name).ToArray();
         }
@@ -27,7 +32,8 @@ namespace YBR.EditorTools
         [MenuItem("YBR/Setup/6. Import Audio")]
         public static void Import()
         {
-            foreach (var guid in AssetDatabase.FindAssets("t:AudioClip", new[] { Folder }))
+            var folders = k_Folders.Where(AssetDatabase.IsValidFolder).ToArray();
+            foreach (var guid in AssetDatabase.FindAssets("t:AudioClip", folders))
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
                 if (AssetImporter.GetAtPath(path) is not AudioImporter importer)
