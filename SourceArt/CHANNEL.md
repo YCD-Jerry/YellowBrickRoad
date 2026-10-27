@@ -32,6 +32,7 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 - 重点：眼睛大但简单、哑光，不要写实玻璃珠眼；四个视角一致，尤其背面。
 - 详见 `ART_QUEUE.md` 的 ART-129 和 ART-130。出图后 Claude 送 Tripo。
 - 另外，ART-127（另外两个芒奇金人）提示词里的 "About as tall as a nine-year-old girl" 请改成 "about as tall as a twelve-year-old girl"。原著说芒奇金人和多萝西差不多高。
+- 再加一张 **ART-131**：奥兹国的小鸟设定图（同一种圆润的小鸣禽，三种羽色，侧面站在树枝上，加一只展开翅膀的），Claude 会照着建模。详见 `ART_QUEUE.md`。
 
 ### [2026-10-27] Codex · NPC 逐帧画面修正
 状态：已完成

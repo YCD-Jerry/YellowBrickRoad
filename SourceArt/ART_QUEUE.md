@@ -1068,6 +1068,18 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 衣服（原著）：干净的蓝白小方格棉布裙（短泡泡袖、白色小翻领），粉色遮阳帽（帽带系在下巴下），柔和的银色平底鞋（不是红鞋、没有亮片、不要高跟），没有围裙。还是不要蝴蝶结。
 - 提示词：同 ART-129，把衣服那段换成上面这段英文：`a clean blue-and-white gingham cotton dress with short puffed sleeves and a small white collar, a pink sunbonnet tied under her chin, soft silver low-heeled slippers (not red, no sequins)`。
 
+### [ART-131] 奥兹国的小鸟设定图（给 Claude 建模，2026-10-27 用户要求）
+- 状态：待做
+- 为什么：第一章的树上要有小鸟（原著："birds with rare and brilliant plumage sang and fluttered in the trees"）。现在只是三个彩色方块。用户要求小鸟照 GPT 的图来做，但之前的插画里没有画过小鸟。
+- 输出文件：`concept/ART-131_oz_songbirds_v1.png`
+- 尺寸：1536x1024
+- 内容：同一种圆润可爱的小鸣禽，**三种羽色**（红配橙、金黄配绿、宝蓝配白），每种画一只侧面全身（站在一根小树枝上），右边再画一只张开翅膀的正面或俯视，看清翅膀形状。画风和 ART-120 系列插画一致（柔和 3D 绘本风），造型简单、块面清楚，适合做成低多边形 3D 模型；不要写实羽毛细节，不要文字。
+- 提示词：
+
+```text
+Character design sheet of a small round songbird from the land of Oz, in three colourways side by side: scarlet with orange breast, golden yellow with leaf-green wings, sapphire blue with white breast. Each perched in side view on a short twig, plus one bird shown from above with wings spread to show the wing shape. Plump round body, small round head, short pointed beak, short fanned tail, bright friendly eyes. Simple clean shapes and colour blocks suitable for a low-poly 3D game model, no realistic feather detail. Plain light gray background, even soft light, no shadows, no text. {STYLE}
+```
+
 ### [ART-128] 石板上的粉笔字（字图，中英各一张）
 - 状态：待做
 - 为什么：女巫的帽子变成一块石板，原著说上面是"大大的白色粉笔字"。现在石板只是一块空的深灰板。字是玩家能看到的，照规则由 GPT 出字图，不用字体仿。
