@@ -30,7 +30,7 @@ namespace YBR.EditorTools
         const float k_DorothyHeight = 1.45f;
 
         /// <summary>Clip files imported for Dorothy, all in Animations/. Idle is Tripo's preset on the first
-        /// (nine-year-old) model; Walk, Jog, Run and Throw are Mixamo clips (2026-10-27: "Happy Walk", "Jogging",
+        /// (nine-year-old) model; Walk, Jog, Run and Throw are Mixamo clips (2026-10-27: "Walking" (the plain one; "Happy Walk" bounced too much for the Witch and the Munchkins, who share it), "Jogging",
         /// "Running" in place, and "Throw", downloaded without skin from X Bot); Throw plays once, the rest loop.
         /// Every clip file keeps its own avatar, since none shares the current model's proportions (the
         /// twelve-year-old model from 2026-10-27 carries no animation of its own).</summary>
