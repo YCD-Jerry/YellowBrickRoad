@@ -46,6 +46,8 @@ namespace YBR.Narrative
         [SerializeField] Transform m_ScarecrowHead;
         [Tooltip("The eye that winks.")]
         [SerializeField] Transform m_ScarecrowEye;
+        [Tooltip("His painted face on the Tripo model (FaceExpression, ART-132F); empty with the box stand-in.")]
+        [SerializeField] FaceExpression m_ScarecrowFace;
         [SerializeField] Transform m_ScarecrowHand;
         [SerializeField] Interactable m_LookAtScarecrow;
         [SerializeField] Interactable m_LiftFromPole;
@@ -253,16 +255,33 @@ namespace YBR.Narrative
                 (Scarecrow, L("ch2_sc_001")),
                 (Dorothy, L("ch2_dor_007")),
                 (Scarecrow, L("ch2_sc_002")),
-                (Dorothy, L("ch2_dor_008")),
+                (Dorothy, L("ch2_dor_008")));
+            ShowFace(FaceExpression.Face.Worried);           // bored stiff on his pole
+            yield return Conversation(
                 (Scarecrow, L("ch2_sc_003")),
                 (Dorothy, L("ch2_dor_009")),
                 (Scarecrow, L("ch2_sc_004")));
+            ShowFace(FaceExpression.Face.Smile);
             SetPlayerControl(true);
         }
 
-        /// <summary>One painted eye closes and opens again.</summary>
+        /// <summary>His face for the lines that follow (the user, 2026-10-28: the face changes with what he says).</summary>
+        void ShowFace(FaceExpression.Face face)
+        {
+            if (m_ScarecrowFace != null)
+                m_ScarecrowFace.Set(face);
+        }
+
+        /// <summary>One painted eye closes and opens again (on the Tripo model: the closed-eye smile, a moment).</summary>
         IEnumerator Wink()
         {
+            if (m_ScarecrowFace != null)
+            {
+                m_ScarecrowFace.Set(FaceExpression.Face.Happy);
+                yield return new WaitForSeconds(0.55f);
+                m_ScarecrowFace.Set(FaceExpression.Face.Smile);
+                yield break;
+            }
             if (m_ScarecrowEye == null)
                 yield break;
             var open = m_ScarecrowEye.localScale;
@@ -308,17 +327,29 @@ namespace YBR.Narrative
             // A stretch and a yawn: he leans back, then bows to her.
             yield return Bow(m_Scarecrow, -12f, 1.0f);
             yield return Bow(m_Scarecrow, 20f, 1.0f);
+            // Down, and glad of it; puzzled by the Emerald City; sad that he has no brains; thinking about
+            // whether Oz could give him some; and glad again when she says come along.
+            ShowFace(FaceExpression.Face.Happy);
+            yield return Conversation((Scarecrow, L("ch2_sc_005")));
+            ShowFace(FaceExpression.Face.Smile);
             yield return Conversation(
-                (Scarecrow, L("ch2_sc_005")),
                 (Scarecrow, L("ch2_sc_006")),
-                (Dorothy, L("ch2_dor_010")),
+                (Dorothy, L("ch2_dor_010")));
+            ShowFace(FaceExpression.Face.Puzzled);
+            yield return Conversation(
                 (Scarecrow, L("ch2_sc_007")),
-                (Dorothy, L("ch2_dor_011")),
+                (Dorothy, L("ch2_dor_011")));
+            ShowFace(FaceExpression.Face.Sad);
+            yield return Conversation(
                 (Scarecrow, L("ch2_sc_008")),
-                (Dorothy, L("ch2_dor_012")),
+                (Dorothy, L("ch2_dor_012")));
+            ShowFace(FaceExpression.Face.Thinking);
+            yield return Conversation(
                 (Scarecrow, L("ch2_sc_009")),
-                (Dorothy, L("ch2_dor_013")),
-                (Scarecrow, L("ch2_sc_010")));
+                (Dorothy, L("ch2_dor_013")));
+            ShowFace(FaceExpression.Face.Happy);
+            yield return Conversation((Scarecrow, L("ch2_sc_010")));
+            ShowFace(FaceExpression.Face.Smile);
             // Toto smells round the stuffed man and growls.
             m_TotoBark.Bark();
             yield return new WaitForSeconds(0.5f);
@@ -359,11 +390,15 @@ namespace YBR.Narrative
         {
             SetPlayerControl(false);
             yield return Face(m_Scarecrow, m_Player.transform.position);
-            yield return Conversation((Dorothy, L("ch2_dor_015")), (Scarecrow, L("ch2_sc_012")));
-            // He looks down the right road while he "doesn't help".
+            yield return Conversation((Dorothy, L("ch2_dor_015")));
+            ShowFace(FaceExpression.Face.Sad);                // "I have no brains, so I can't help."
+            yield return Conversation((Scarecrow, L("ch2_sc_012")));
+            // He looks down the right road while he "doesn't help", thinking it through after all.
+            ShowFace(FaceExpression.Face.Thinking);
             if (m_RightRoad != null)
                 yield return Face(m_Scarecrow, m_RightRoad.PointAt(Mathf.Min(8f, m_RightRoad.Length)), 0.6f);
             yield return Conversation((Scarecrow, L("ch2_sc_013")), (Scarecrow, L("ch2_sc_014")));
+            ShowFace(FaceExpression.Face.Smile);
             yield return Face(m_Scarecrow, m_Player.transform.position);
             yield return Conversation((Dorothy, L("ch2_dor_016")));
             SetPlayerControl(true);
@@ -385,7 +420,9 @@ namespace YBR.Narrative
             SetPlayerControl(false);
             yield return Face(m_Scarecrow, m_Player.transform.position);
             AudioDirector.PlayAt("SFX-25", m_Scarecrow.position, 0.5f);
+            ShowFace(FaceExpression.Face.Happy);              // "What luck! If only I had brains."
             yield return Conversation((Scarecrow, L("ch2_sc_015")), (Dorothy, L("ch2_dor_017")));
+            ShowFace(FaceExpression.Face.Smile);
             SetPlayerControl(true);
         }
 

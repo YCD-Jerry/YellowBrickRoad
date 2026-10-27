@@ -163,6 +163,9 @@ namespace YBR.EditorTools
             Set(director, "m_Landing", scarecrowParts.Landing);
             Set(director, "m_ScarecrowHead", scarecrowParts.Head);
             Set(director, "m_ScarecrowEye", scarecrowParts.Eye);
+            var scarecrowFace = scarecrow.GetComponentInChildren<FaceExpression>();
+            if (scarecrowFace != null)
+                Set(director, "m_ScarecrowFace", scarecrowFace);
             Set(director, "m_ScarecrowHand", scarecrowParts.Hand);
             Set(director, "m_LookAtScarecrow", scarecrowParts.Look);
             Set(director, "m_LiftFromPole", scarecrowParts.Lift);
