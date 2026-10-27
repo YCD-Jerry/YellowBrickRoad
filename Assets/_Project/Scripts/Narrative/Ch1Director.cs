@@ -54,7 +54,10 @@ namespace YBR.Narrative
         [Header("Dorothy's Oz clothes")]
         [SerializeField] Renderer m_DorothyBody;
         [SerializeField] Material m_GinghamDress;
+        [Tooltip("Old pink box for the sunbonnet; empty once the Oz-clothes model (with its bonnet) is in.")]
         [SerializeField] GameObject m_Bonnet;
+        [Tooltip("Dorothy in her Oz clothes (gingham, sunbonnet, silver shoes): swapped in for the Kansas model at the washstand.")]
+        [SerializeField] GameObject m_DorothyOz;
 
         [Header("Storybook illustrations (ART queue; empty until painted)")]
         [SerializeField] Texture2D m_IntroArt;
@@ -92,7 +95,8 @@ namespace YBR.Narrative
             m_Slate.SetActive(false);
             m_ShoesOnTable.SetActive(false);
             m_Basket.SetActive(false);
-            m_Bonnet.SetActive(false);
+            if (m_Bonnet != null)
+                m_Bonnet.SetActive(false);
             // Gray until the door opens.
             m_Grade.SetSaturation(m_Grade.BaseSaturation);
 
@@ -176,8 +180,9 @@ namespace YBR.Narrative
 
             // 1-8 The basket, then out and lock the door.
             yield return WaitForInteract(m_BasketPickup);
-            m_Basket.transform.SetParent(m_Hand, false);
-            m_Basket.transform.localPosition = Vector3.zero;
+            // Hanging from her right hand by its handle (the basket's origin is its base, 33 cm below the handle top).
+            m_Basket.transform.SetPositionAndRotation(m_Hand.position - Vector3.up * 0.31f, Quaternion.LookRotation(Flat(m_Player.transform.right)));
+            m_Basket.transform.SetParent(m_Hand, true);
             yield return Conversation((Dorothy, L("ch1_dor_021")));
             yield return LockTheDoor();
 
@@ -388,6 +393,24 @@ namespace YBR.Narrative
             SetPlayerControl(true);
         }
 
+        /// <summary>Her gingham, sunbonnet and the silver shoes: the Oz-clothes model takes over from the Kansas one.</summary>
+        void PutOnOzClothes()
+        {
+            var kansas = m_Player.transform.Find("Body");
+            if (m_DorothyOz != null && kansas != null)
+            {
+                kansas.gameObject.SetActive(false);
+                m_DorothyOz.SetActive(true);
+                if (m_Player.TryGetComponent<HumanoidAnimator>(out var driver))
+                    driver.Configure(m_DorothyOz.GetComponent<Animator>());
+                return;
+            }
+            if (m_DorothyBody != null && m_GinghamDress != null)
+                m_DorothyBody.sharedMaterial = m_GinghamDress;
+            if (m_Bonnet != null)
+                m_Bonnet.SetActive(true);
+        }
+
         IEnumerator Weep()
         {
             var rests = new Quaternion[m_Munchkins.Length];
@@ -450,9 +473,7 @@ namespace YBR.Narrative
                 yield return Conversation((Dorothy, L("ch1_dor_018")));
                 yield return m_Hud.FadeTo(1f, 0.6f);
                 AudioDirector.PlayFlat("SFX-23", 0.8f);
-                if (m_DorothyBody != null && m_GinghamDress != null)
-                    m_DorothyBody.sharedMaterial = m_GinghamDress;
-                m_Bonnet.SetActive(true);
+                PutOnOzClothes();
                 yield return new WaitForSeconds(0.4f);
                 yield return m_Hud.FadeTo(0f, 0.6f);
                 yield return Conversation((null, L("ch1_narr_dress")));

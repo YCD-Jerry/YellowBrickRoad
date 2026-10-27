@@ -22,6 +22,10 @@ namespace YBR.EditorTools
         // file carries the Idle take; Walk and Run come from their own exports of the same rig (in place).
         public const string DorothyFolder = "Assets/_Project/Art/Characters/Dorothy";
         public const string DorothyModelPath = DorothyFolder + "/SK_Dorothy.fbx";
+        /// <summary>The same girl in her Oz clothes (ART-130: gingham, pink sunbonnet, silver shoes).</summary>
+        public const string DorothyOzModelPath = DorothyFolder + "/SK_DorothyOz.fbx";
+        const string k_DorothyOzMaterialPath = DorothyFolder + "/Materials/M_DorothyOz.mat";
+        const string k_DorothyOzTexture = DorothyFolder + "/Textures/T_DorothyOz_BaseColor.png";
         public const string DorothyControllerPath = DorothyFolder + "/Dorothy.controller";
         const string k_DorothyMaterialPath = DorothyFolder + "/Materials/M_DorothyKansas.mat";
         const string k_DorothyTexture = DorothyFolder + "/Textures/T_Dorothy_BaseColor.png";
@@ -85,6 +89,8 @@ namespace YBR.EditorTools
             ProjectSetup.EnsureFolder(DorothyFolder + "/Materials");
             var material = GetOrCreateMaterial(k_DorothyMaterialPath, Color.white, 0.2f, k_DorothyTexture);
             HumanoidImport(model, null, "Idle", material);
+            if (AssetImporter.GetAtPath(DorothyOzModelPath) is ModelImporter oz)
+                HumanoidImport(oz, null, "Idle", GetOrCreateMaterial(k_DorothyOzMaterialPath, Color.white, 0.2f, k_DorothyOzTexture));
             foreach (var clip in k_DorothyClips)
             {
                 // Each clip file carries its own rig (Tripo's first Dorothy, Mixamo's X Bot): each gets its own avatar.
@@ -102,7 +108,7 @@ namespace YBR.EditorTools
         {
             // figure_build.py already sizes the model to her height in metres; the clip files (Mixamo's X Bot)
             // are only retargeted, so their scale doesn't change hers.
-            importer.globalScale = importer.assetPath == DorothyModelPath ? 1f : k_DorothyHeight;
+            importer.globalScale = importer.assetPath == DorothyModelPath || importer.assetPath == DorothyOzModelPath ? 1f : k_DorothyHeight;
             importer.useFileScale = true;
             importer.importCameras = false;
             importer.importLights = false;

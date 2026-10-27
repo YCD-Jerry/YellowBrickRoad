@@ -38,6 +38,9 @@ FIGURES = {
     # 0.01 root, and Unity's Humanoid avatar took those as metres (human scale 71.6 instead of ~0.72): every
     # clip played her 100 m tall. Exported from here like the others, her bones are in metres.
     "Dorothy": ("dorothy12", 1.45, "Dorothy", None),
+    # ART-130: the same girl in her Oz clothes (blue gingham, pink sunbonnet, silver shoes); Chapter 1 swaps
+    # her in when she dresses at the washstand.
+    "DorothyOz": ("dorothy12_oz", 1.45, "Dorothy", None),
 }
 
 
@@ -180,8 +183,10 @@ def export(objects, path, armature=True):
         add_leaf_bones=False, primary_bone_axis="Y", secondary_bone_axis="X", bake_anim=False)
 
 
-def build(root):
+def build(root, only=None):
     for name, (folder, height, unity_folder, cut) in FIGURES.items():
+        if only and name not in only:
+            continue
         if not os.path.isdir(os.path.join(root, "SourceArt", "tripo", folder)):
             print(f"[figure_build] {name}: no Tripo export in SourceArt/tripo/{folder} yet, skipped")
             continue
@@ -223,4 +228,6 @@ def build(root):
 
 if __name__ == "__main__" and "--" in sys.argv:
     args = sys.argv[sys.argv.index("--") + 1:]
-    build(args[args.index("--root") + 1])
+    # --only Name1,Name2 builds just those (the rest are left as they are on disk).
+    only = args[args.index("--only") + 1].split(",") if "--only" in args else None
+    build(args[args.index("--root") + 1], only)
