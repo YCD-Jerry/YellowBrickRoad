@@ -236,6 +236,20 @@ namespace YBR.Narrative
             SceneManager.LoadScene(hasMap ? "MainMenu" : SceneManager.GetActiveScene().name);
         }
 
+        void OnDestroy()
+        {
+            // Left mid-poppies (the map, a reload): never carry the drowsy slow-down into the next scene.
+            if (!GamePause.IsPaused)
+                Time.timeScale = 1f;
+        }
+
+        /// <summary>The poppies' slow-down, never while the pause menu holds time at 0 (it puts back what it found).</summary>
+        static void SetTimeScale(float scale)
+        {
+            if (!GamePause.IsPaused)
+                Time.timeScale = scale;
+        }
+
         void Update()
         {
             // Fallen into deep water: back to the bank she came from (the walls keep her out; this is the net).
@@ -354,8 +368,13 @@ namespace YBR.Narrative
                 OntoNavMesh(agent, target);
         }
 
-        void SeatDorothy(Transform seat)
+        /// <summary>
+        /// Her controller and walk off before she is moved by hand (an enabled CharacterController with
+        /// gravity fights a scripted hop), and the deep-water net off while she is over the river.
+        /// </summary>
+        void HoldDorothy()
         {
+            m_OnRaft = true;
             m_Player.enabled = false;
             m_Player.GetComponent<CharacterController>().enabled = false;
             if (m_Player.TryGetComponent<HumanoidAnimator>(out var walkAnim))
@@ -363,9 +382,13 @@ namespace YBR.Narrative
             var animator = m_Player.GetComponentInChildren<Animator>();
             if (animator != null && animator.runtimeAnimatorController != null)
                 animator.SetFloat("Speed", 0f);
+        }
+
+        void SeatDorothy(Transform seat)
+        {
+            HoldDorothy();
             Player.SetParent(seat, true);
             Player.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
-            m_OnRaft = true;
         }
 
         void UnseatDorothy(Vector3 to, Quaternion facing)
@@ -518,13 +541,15 @@ namespace YBR.Narrative
             m_Toto.Stay();
             yield return Seat(m_Toto.transform, m_Toto.Agent, m_RaftSeats[1]);
             // Dorothy steps aboard: her controller is off, she rides the seat; the look driver stays hers.
+            HoldDorothy();
             var from = Player.position;
+            var fromRot = Player.rotation;
             for (float t = 0f; t < 0.7f; t += Time.deltaTime)
             {
                 float k = Mathf.SmoothStep(0f, 1f, t / 0.7f);
                 var p = Vector3.Lerp(from, m_RaftSeats[0].position, k);
                 p.y += 0.4f * Mathf.Sin(Mathf.PI * k);
-                Player.position = p;
+                Player.SetPositionAndRotation(p, Quaternion.Slerp(fromRot, m_RaftSeats[0].rotation, k));
                 yield return null;
             }
             SeatDorothy(m_RaftSeats[0]);
@@ -619,7 +644,9 @@ namespace YBR.Narrative
             var bank = m_StorkDrop.position;
             m_Stork.gameObject.SetActive(true);
             m_Stork.position = new Vector3(bank.x + 30f, bank.y + 22f, bank.z + 30f);
-            var perch = Grounded(Player.position + Player.forward * 2.5f + Player.right * 1.5f);
+            var perch = Player.position + Player.forward * 2.5f + Player.right * 1.5f;
+            perch.z = Mathf.Max(perch.z, m_Landing.position.z);      // on the bank, never out on the water's slope
+            perch = Grounded(perch);
             yield return Glide(m_Stork, new[] { perch + Vector3.up * 3f, perch }, 9f, ground: false);
             yield return Face(m_Stork, Player.position, 0.3f);
             yield return Face(Player, m_Stork.position, 0.3f);
@@ -659,7 +686,7 @@ namespace YBR.Narrative
                 m_Vignette.intensity.value = Mathf.Lerp(m_RestVignetteStrength, 0.62f, k);
             }
             m_Player.SpeedMultiplier = Mathf.Lerp(1f, 0.38f, k);
-            Time.timeScale = Mathf.Lerp(1f, 0.82f, k);
+            SetTimeScale(Mathf.Lerp(1f, 0.82f, k));
         }
 
         /// <summary>A figure lies down where it stands: tipped over on its side, agent off.</summary>
@@ -686,18 +713,19 @@ namespace YBR.Narrative
         {
             float fromX = m_DrowsyFrom.position.x, toX = m_DrowsyTo.position.x;
             bool totoDown = false;
+            Coroutine totoSleeping = null;
             float deep = 0f;
             float k = 0f;
             while (true)
             {
                 k = Mathf.Max(k, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(fromX, toX, Player.position.x)));
                 SetDrowsy(k);
-                if (k > 0.3f)
+                if (k > 0.3f && !GamePause.IsPaused)
                     deep += Time.unscaledDeltaTime;
                 if (!totoDown && k > 0.45f)
                 {
                     totoDown = true;
-                    StartCoroutine(TotoSleeps());
+                    totoSleeping = StartCoroutine(TotoSleeps());
                 }
                 if (k >= 0.98f || deep > 28f)
                     break;
@@ -715,8 +743,12 @@ namespace YBR.Narrative
             m_LionAgent.enabled = false;
             StartCoroutine(Glide(m_Lion, new[] { lionBed }, 2.2f));
             yield return m_Hud.FadeTo(1f, 2.2f);
-            Time.timeScale = 1f;
+            // The fade runs on unscaled time, so the menu may be open now: wait for it before time comes back.
+            yield return new WaitUntil(() => !GamePause.IsPaused);
             SetDrowsy(0f);
+            // Toto may still be on his way to his bed: he wakes beside her, not there.
+            if (totoSleeping != null)
+                StopCoroutine(totoSleeping);
             yield return m_Hud.ShowNarration(null, L("ch5_narr_sleep"), L("ch5_narr_carry"));
             // Awake on the green bank by the river, friends round her; the Lion lies in the poppies.
             UnseatDorothy(m_WakeSpot.position, Quaternion.Euler(0f, 90f, 0f));
@@ -742,6 +774,7 @@ namespace YBR.Narrative
         IEnumerator TotoSleeps()
         {
             m_Toto.Stay();
+            m_Toto.Agent.enabled = false;       // the glide moves him, not his agent
             var bed = Grounded(m_TotoSleeps.position);
             yield return Glide(m_Toto.transform, new[] { bed }, 2f);
             m_TotoAnim?.SetSitting(true);
@@ -842,8 +875,9 @@ namespace YBR.Narrative
             AudioDirector.PlayAt("SFX-25", m_Truck.position, 0.6f);
             yield return m_Hud.ShowNarration(null, L("ch5_narr_truck"));
             // Harnessed in ranks before the shaft: the mice take their places and the truck rolls to the Lion.
+            // Pulled up alongside him on the river side, the team past him, so no mouse runs through the Lion.
             var lionBed = m_Lion.position;
-            var toLion = new Vector3(lionBed.x - 1.6f, 0f, lionBed.z);
+            var toLion = new Vector3(lionBed.x, 0f, lionBed.z - 2.0f);
             yield return MiceHaul(Grounded(toLion), Quaternion.Euler(0f, 90f, 0f), 1.4f);
             // The Lion is rolled onto the truck.
             m_Lion.SetParent(m_TruckBed, true);
@@ -907,7 +941,9 @@ namespace YBR.Narrative
             {
                 int rank = i / 8, file = i % 8;
                 var slot = m_Truck.position + forward * (1.9f + rank * 0.35f) + right * (-0.7f + file * 0.2f);
-                runs.Add(StartCoroutine(Glide(m_Mice[i], new[] { Grounded(slot) }, 3f)));
+                // Round the truck's near side, not through it (or the Lion lying on it).
+                var beside = m_Truck.position + right * (file < 4 ? -1.2f : 1.2f) + forward * (0.4f + rank * 0.35f);
+                runs.Add(StartCoroutine(Glide(m_Mice[i], new[] { Grounded(beside), Grounded(slot) }, 3f)));
             }
             var truckTurn = m_Truck.rotation;
             for (float t = 0f; t < 0.6f; t += Time.deltaTime)
