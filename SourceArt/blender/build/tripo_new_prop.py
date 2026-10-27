@@ -1,0 +1,94 @@
+"""New props from Tripo (HD Model H3.1, textured, no skeleton) that replace box placeholders: sized to a
+given height, origin at the base centre, exported with the project's FBX settings (-Z forward, Y up) next
+to a PNG base colour. Chapter builders pick them up by path (SM_<Name>.fbx + T_<Name>_BaseColor.png).
+
+  blender -b --factory-startup --python SourceArt/blender/build/tripo_new_prop.py -- --root D:/GameDev/YellowBrickRoad --only Crow
+  uv run --no-project --with pillow python SourceArt/blender/build/tripo_new_prop.py --to-png Assets/_Project/Art/Environment/Ch2
+"""
+import os
+import shutil
+import sys
+
+try:
+    import bpy
+    from mathutils import Vector
+except ImportError:   # --to-png runs outside Blender
+    bpy = None
+
+PROPS = {
+    # name: (Tripo folder, file stem, height in metres, Unity folder under Assets/_Project/Art)
+    "Crow": ("crow", "crow_tripo_h31_v1", 0.30, "Environment/Ch2"),            # ART-133, a plump crow standing
+    "CornStalk": ("corn_stalk", "corn_stalk_tripo_h31_v1", 1.9, "Environment/Ch2"),   # ART-146
+    "StoneWell": ("stone_well", "stone_well_tripo_h31_v1", 2.2, "Environment/Ch2"),   # ART-147
+    "Haystack": ("haystack", "haystack_tripo_h31_v1", 0.8, "Environment/Ch2"),        # ART-148 (scaled 1.5-2.2x in scene)
+    "OilCan": ("oil_can", "oil_can_tripo_h31_v1", 0.15, "Props"),                     # ART-135
+    "TinAxe": ("tin_axe", "tin_axe_tripo_h31_v1", 0.9, "Props"),                      # ART-134 axe, haft upright
+}
+
+
+def build(root, only=None):
+    for name, (folder, stem, height, unity_folder) in PROPS.items():
+        if only and name not in only:
+            continue
+        src = os.path.join(root, "SourceArt", "tripo", folder, f"{stem}.fbx")
+        if not os.path.isfile(src):
+            print(f"[new_prop] {name}: no {src}, skipped")
+            continue
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        bpy.ops.import_scene.fbx(filepath=src)
+        meshes = [o for o in bpy.data.objects if o.type == "MESH"]
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in meshes:
+            o.select_set(True)
+        bpy.context.view_layer.objects.active = meshes[0]
+        bpy.ops.object.parent_clear(type="CLEAR_KEEP_TRANSFORM")
+        if len(meshes) > 1:
+            bpy.ops.object.join()
+        body = bpy.context.view_layer.objects.active
+        bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+        cs = [body.matrix_world @ v.co for v in body.data.vertices]
+        lo = Vector((min(c.x for c in cs), min(c.y for c in cs), min(c.z for c in cs)))
+        hi = Vector((max(c.x for c in cs), max(c.y for c in cs), max(c.z for c in cs)))
+        scale = height / (hi.z - lo.z)
+        base = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))
+        for v in body.data.vertices:
+            v.co = (v.co - base) * scale
+        bpy.ops.object.shade_smooth()
+        body.name = body.data.name = f"SM_{name}"
+        for m in body.data.materials:
+            m.name = f"M_{name}"
+        tris = sum(len(p.vertices) - 2 for p in body.data.polygons)
+        out = os.path.join(root, "Assets", "_Project", "Art", unity_folder)
+        os.makedirs(out, exist_ok=True)
+        bpy.ops.export_scene.fbx(
+            filepath=os.path.join(out, f"SM_{name}.fbx"), use_selection=True, object_types={"MESH"},
+            apply_unit_scale=True, apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y",
+            bake_space_transform=True, mesh_smooth_type="FACE", bake_anim=False, path_mode="STRIP")
+        textures = os.path.join(root, "SourceArt", "tripo", folder, f"{stem}.fbm")
+        for f in os.listdir(textures):
+            if "basecolor" in f.lower() or "base_color" in f.lower():
+                # Copied as is; convert_textures() below turns a JPEG into the PNG the builders look for.
+                shutil.copyfile(os.path.join(textures, f), os.path.join(out, f"T_{name}_BaseColor" + os.path.splitext(f)[1].lower()))
+        size = (hi - lo) * scale
+        print(f"[new_prop] {name}: {tris} tris, {size.x:.2f} x {size.y:.2f} x {size.z:.2f} m (x, depth, height), "
+              f"front {'-Y' if abs(lo.y) > abs(hi.y) else '+Y'} by extent -> {out}")
+
+
+def to_png(folder):
+    """Outside Blender: every T_*_BaseColor.jpeg/.jpg in `folder` becomes a PNG (Unity's builders load the PNG)."""
+    from PIL import Image
+    for f in os.listdir(folder):
+        low = f.lower()
+        if low.startswith("t_") and low.endswith((".jpeg", ".jpg")) and "basecolor" in low:
+            src = os.path.join(folder, f)
+            Image.open(src).convert("RGB").save(os.path.join(folder, os.path.splitext(f)[0] + ".png"))
+            os.remove(src)
+            print(f"[new_prop] {f} -> .png")
+
+
+if __name__ == "__main__" and "--to-png" in sys.argv:
+    to_png(sys.argv[sys.argv.index("--to-png") + 1])
+elif __name__ == "__main__" and "--" in sys.argv:
+    args = sys.argv[sys.argv.index("--") + 1:]
+    only = args[args.index("--only") + 1].split(",") if "--only" in args else None
+    build(args[args.index("--root") + 1], only)

@@ -1356,7 +1356,8 @@ A small round stone water well by a country road: a low circular wall of grey fi
 - ChatGPT 备注：内置 image_gen，1312×1199。井圈、木架、蓝灰瓦、辘轳、摇柄和木桶完整；顶部留白较窄，石材细节偏丰富，建模可简化。
 
 ### [ART-148] 干草堆（给 Tripo）
-- 状态：已完成（待 Claude 审核）
+- 状态：通过（送 Tripo）
+- Claude 审核（2026-10-28 凌晨，美术流水线会话）：通过：圆顶大块面干草、顶上木桩、散草适量。
 - 输出文件：`concept/ART-148_haystack_v1.png`
 - 参考图：一张，正面偏三分之一斜俯视；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
 - 尺寸依据：圆顶形，底径约 1 m 高 0.8 m（场景里再放大 1.5–2.2 倍）
@@ -1373,7 +1374,7 @@ A single round haystack: a dome of golden-yellow dry hay with a wooden pole poki
 - ChatGPT 备注：内置 image_gen，1312×1199；单堆和木桩齐全，无地面。草丝偏密，建模需简化。
 
 ### [ART-150] 第六章总览：翡翠城
-- 状态：进行中（Codex）
+- 状态：已完成（待 Claude 审核）
 - 输出文件：`concept/ART-150_ch6_emerald_city_overview_v1.png`
 - 版式：同 K 节（上半全景、下半六个局部、中英小字、五色色板）；参考版式 `SourceArt/reference/sac_little_prince/img_02_*.jpg`
 - 六个局部：城门外看城（黄砖路尽头、绿城墙、绿光）；大门（翡翠镶框、铃铛和拉绳）；一条街（绿大理石房子、绿玻璃窗、小店、推车卖绿柠檬水）；宫殿正面（大门、台阶、柱廊、翡翠穹顶、绿胡子士兵）；觐见室（大圆厅高拱顶、翡翠、绿大理石宝座）；客房（绿床、小喷泉、衣柜、窗外花园）
@@ -1384,8 +1385,11 @@ A single round haystack: a dome of golden-yellow dry hay with a wooden pole poki
 Scene overview sheet in the layout of a game art bible: one large panoramic three-quarter aerial view on top, six close-up detail panels below, short bilingual captions (Chinese and English) and a five-swatch colour palette at the bottom. The Emerald City from the 1900 book, seen through green spectacles so everything is green: a high thick wall of green marble studded with emeralds around a city of green marble houses with round-arched doors and green glass windows, streets paved with green marble blocks with emeralds in the joints, a great palace with an emerald dome in the centre; a faint green glow over everything, even the sky and the sun tinted green; happy citizens in green clothes, no horses or animals, little handcarts. Detail panels: the city seen from outside at the end of the yellow brick road; the great gate framed in emeralds with a bell and a bell-rope; a street with shops (green sweets and popcorn in a window) and a cart selling green lemonade; the palace front with steps, a colonnade and a soldier with a long green beard; the throne room, a great round hall with a high arched roof and a green marble throne glittering with gems; a guest room with a green bed, a little fountain spraying green perfume into a green marble basin, a wardrobe and a window onto a garden. No watermark, no signature. {STYLE}
 ```
 
+
+- ChatGPT 备注：内置 image_gen，1448×1086。全景六局部和色板齐，绿调明显；青金色点缀较多，文字为繁体及模型生成需校对，城门拉绳不明显，仅作参考。
+
 ### [ART-151] EC_CityGate 翡翠城大门（给 Tripo）
-- 状态：待开始
+- 状态：已完成（待 Claude 审核）
 - 输出文件：`concept/ART-151_ec_citygate_v1.png`
 - 参考图：斜视 + 正立面各一张（两张）；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
 - 尺寸依据：门洞 4 宽 × 6 高，整体 8 × 9 m
@@ -1396,8 +1400,11 @@ Scene overview sheet in the layout of a game art bible: one large panoramic thre
 The great gate of the Emerald City: two thick closed doors in a tall arched gateway, the frame and lintel studded with large glittering emeralds set in green marble, a bell with a bell-rope beside the gate. Green marble wall stubs on either side. Everything green marble and emerald as seen through green spectacles. Plain light gray background, even soft studio light, no cast shadows, no text, no people, nothing else in frame; clean readable shapes suitable for low-poly 3D modelling. {STYLE}
 ```
 
+
+- ChatGPT 备注：内置 image_gen，1774×887，拆 front 与 threequarter；两面闭门、钟和拉绳齐。建筑风格与宝石细节较华丽，角视略偏正，需审核。
+
 ### [ART-152] EC_WallSegment 城墙一段（给 Tripo）
-- 状态：待开始
+- 状态：进行中（Codex）
 - 输出文件：`concept/ART-152_ec_wallsegment_v1.png`
 - 参考图：一段正面一张；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
 - 尺寸依据：10 长 × 8 高 × 2 厚 m，可重复拼接
