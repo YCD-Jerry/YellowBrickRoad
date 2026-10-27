@@ -79,7 +79,8 @@ def to_png(folder):
     from PIL import Image
     for f in os.listdir(folder):
         low = f.lower()
-        if low.startswith("t_") and low.endswith((".jpeg", ".jpg")) and "basecolor" in low:
+        # Only this script's own exports (JPEG from Tripo); older props such as the basket keep their .jpg.
+        if low.startswith("t_") and low.endswith(".jpeg") and "basecolor" in low:
             src = os.path.join(folder, f)
             Image.open(src).convert("RGB").save(os.path.join(folder, os.path.splitext(f)[0] + ".png"))
             os.remove(src)
