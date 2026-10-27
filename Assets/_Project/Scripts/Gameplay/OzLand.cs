@@ -5,7 +5,7 @@ namespace YBR.Gameplay
 {
     /// <summary>
     /// The lie of the land in Chapter 1's Munchkin meadow: gentle rolling hills, flat round the farmhouse
-    /// and the Munchkin's house, with a shallow channel for the brook. Plain math, so the scene builder
+    /// and the Munchkin's house, with a sunken channel for the brook. Plain math, so the scene builder
     /// (ground mesh, where plants stand) and the roads (bent onto it at load) agree to the centimetre.
     /// </summary>
     public static class OzLand
@@ -16,8 +16,14 @@ namespace YBR.Gameplay
             new(10f, 34f), new(13f, 18f), new(11f, 4f), new(15f, -6f), new(24f, -12f), new(36f, -16f), new(52f, -19f),
         };
 
-        const float k_BrookDepth = 0.35f;
-        const float k_BrookBank = 2.4f;
+        // A real cut in the meadow (the user, 2026-10-27: "it should be sunken, I should step into water"):
+        // a flat bed under the stream, banks rising over the last metres to the meadow.
+        const float k_BrookDepth = 0.65f;
+        const float k_BrookBed = 0.5f;
+        const float k_BrookBank = 2.2f;
+
+        /// <summary>How far the water stands above the brook's bed (m); about a child's shin.</summary>
+        public const float BrookWater = 0.3f;
 
         static Vector2[] s_Brook;
         static Rect s_BrookBox;
@@ -110,8 +116,7 @@ namespace YBR.Gameplay
             float distance = DistanceToPolyline(p, brook, out _);
             if (distance >= k_BrookBank)
                 return 0f;
-            float t = 1f - distance / k_BrookBank;
-            return k_BrookDepth * t * t * (3f - 2f * t);
+            return k_BrookDepth * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(k_BrookBed, k_BrookBank, distance)));
         }
 
         /// <summary>Planar distance from p to a polyline, and the arc length of the nearest point on it.</summary>

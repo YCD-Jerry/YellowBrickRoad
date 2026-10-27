@@ -814,7 +814,7 @@ namespace YBR.EditorTools
             field.transform.SetParent(parent);
             GrassField.Lane Lane(Vector2[] points, float halfWidth) => new() { Points = points, HalfWidth = halfWidth };
             field.Configure(material,
-                new[] { Lane(s_Yellow, 1.3f), Lane(s_Red, 1.3f), Lane(s_Green, 1.3f), Lane(OzLand.Brook, 1.0f) },
+                new[] { Lane(s_Yellow, 1.3f), Lane(s_Red, 1.3f), Lane(s_Green, 1.3f), Lane(OzLand.Brook, 1.5f) },
                 new[] { new Vector3(k_RoadStart.x, k_RoadStart.z, k_PlazaRadius - 0.1f), new Vector3(-24f, 22f, 2.6f), new Vector3(4.3f, -3.6f, 1.0f) },
                 new[] { new Rect(-4.6f, -4.2f, 9.2f, 8.4f) },
                 new[] { new Vector3(flowerSpot.x, flowerSpot.z, 4.5f), new Vector3(12f, 6f, 4f), new Vector3(-14f, -20f, 5f) });
@@ -923,14 +923,15 @@ namespace YBR.EditorTools
 
         static void BuildBrook(Transform parent, out Vector3 spot)
         {
-            // A little brook winding past east of the house in its shallow channel (OzLand cuts it). The water
-            // sheet is wider than the stream, its level 14 cm above the bed, so its edges dip under the
-            // banks and the shore follows the ground, with foam where it meets it (YBR/OzWater). Walked
-            // through, so no collider.
+            // A little brook winding past east of the house, sunk in its channel (OzLand cuts it 0.65 m deep).
+            // The water stands OzLand.BrookWater over the bed, well below the meadow, so Dorothy wades in it
+            // up to her shins; the sheet is wider than the stream, so its edges dip under the banks and the
+            // shore follows the ground, with foam where it meets it (YBR/OzWater). Colliders: the water
+            // none (walked through); the banks and bed are the ground mesh's own.
             var brook = new GameObject("Brook").transform;
             brook.SetParent(parent);
             var line = OzLand.CatmullRom(OzLand.BrookBends, 0.5f).ToArray();
-            Ribbon("Water", brook, line, 2.4f, "Brook", (centre, _) => OzLand.Height(centre.x, centre.y) + 0.14f);
+            Ribbon("Water", brook, line, 3.0f, "Brook", (centre, _) => OzLand.Height(centre.x, centre.y) + OzLand.BrookWater);
             spot = new Vector3(OzLand.BrookBends[2].x, 0f, OzLand.BrookBends[2].y);
 
             // Pebbles in the shallows and along both banks, more on the outside of the bends; small and
@@ -947,15 +948,16 @@ namespace YBR.EditorTools
                 {
                     if (random.NextDouble() < 0.35)
                         continue;
-                    // Mostly at the water's edge (0.55 to 1.0 m out), now and then one out in the stream.
+                    // Mostly at the water's edge (about 1.3 m out) and up the bank, now and then one out in
+                    // the stream.
                     float side = random.NextDouble() < 0.5 ? -1f : 1f;
-                    float offset = random.NextDouble() < 0.15 ? Range(0f, 0.4f) : Range(0.55f, 1.0f);
+                    float offset = random.NextDouble() < 0.15 ? Range(0f, 0.7f) : Range(1.0f, 1.7f);
                     var p = line[i] + right * side * offset + forward * Range(-0.25f, 0.25f);
                     var asset = NatureArt.Model(NatureArt.Stones[random.Next(NatureArt.Stones.Length)]);
                     if (asset == null)
                         continue;
                     var stone = (GameObject)PrefabUtility.InstantiatePrefab(asset, stones);
-                    stone.transform.SetPositionAndRotation(new Vector3(p.x, OzLand.Height(p.x, p.y) - 0.02f, p.y),
+                    stone.transform.SetPositionAndRotation(new Vector3(p.x, OzLand.GroundHeight(p.x, p.y) - 0.02f, p.y),
                         Quaternion.Euler(Range(-8f, 8f), Range(0f, 360f), Range(-8f, 8f)));
                     stone.transform.localScale = Vector3.one * Range(0.35f, 0.75f);
                     foreach (var collider in stone.GetComponentsInChildren<Collider>())
