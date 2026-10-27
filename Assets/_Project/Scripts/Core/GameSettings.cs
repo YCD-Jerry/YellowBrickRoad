@@ -38,6 +38,12 @@ namespace YBR.Core
         /// <summary>Highest chapter that can be entered; chapter 0 always can.</summary>
         public static int UnlockedChapter;
 
+        /// <summary>
+        /// Developer mode: every chapter on the map can be entered without finishing the ones before it
+        /// (the user, 2026-10-27). Set false before a public release.
+        /// </summary>
+        public const bool DeveloperMode = true;
+
         /// <summary>Raised after <see cref="Apply"/>, so open screens can refresh.</summary>
         public static event Action Changed;
 

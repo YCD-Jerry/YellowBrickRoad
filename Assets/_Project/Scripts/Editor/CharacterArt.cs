@@ -156,6 +156,54 @@ namespace YBR.EditorTools
                 if (avatar == null || !avatar.isHuman)
                     Debug.LogError("[YBR] No Humanoid avatar for " + importer.assetPath);
             }
+            LiftSunkenBody(importer);
+        }
+
+        /// <summary>
+        /// Mixamo's in-place downloads come in with the body (RootT.y, the hips, in units of the figure's own
+        /// hip height) at about 0 instead of about 1: the hips on the ground and the legs 0.6-0.7 m under it.
+        /// That is why every figure walking with them sank into the ground, in every chapter (the user,
+        /// 2026-10-27). Such a clip gets a height offset that stands its body at k_StandingBody on average, as
+        /// a Tripo idle does (0.98). Checked with D:/GameDev/_eval/foot_runtime.cs (lowest toe per speed).
+        /// </summary>
+        static void LiftSunkenBody(ModelImporter importer)
+        {
+            const float k_StandingBody = 0.975f;
+            var clips = importer.clipAnimations;
+            if (clips.Length == 0)
+                return;
+            bool changed = false;
+            foreach (var clip in AssetDatabase.LoadAllAssetsAtPath(importer.assetPath).OfType<AnimationClip>())
+            {
+                if (clip.name.StartsWith("__preview") || !clip.humanMotion)
+                    continue;
+                var binding = AnimationUtility.GetCurveBindings(clip).FirstOrDefault(b => b.propertyName == "RootT.y");
+                var curve = binding.propertyName == null ? null : AnimationUtility.GetEditorCurve(clip, binding);
+                if (curve == null || curve.length == 0)
+                    continue;
+                float mean = 0f;
+                const int samples = 24;
+                for (int i = 0; i < samples; i++)
+                    mean += curve.Evaluate(clip.length * i / samples) / samples;
+                for (int c = 0; c < clips.Length; c++)
+                {
+                    if (clips[c].name != clip.name)
+                        continue;
+                    // The curve is read without the offset; a positive offset (it moves the baked root up) sinks
+                    // the body further, so it is the other way round. Measured through the Animator: 0.96
+                    // took Jog from -0.7 m to -1.4 m.
+                    float offset = mean < 0.5f ? mean - k_StandingBody : clips[c].heightOffset;
+                    if (Mathf.Abs(offset - clips[c].heightOffset) > 0.001f)
+                    {
+                        clips[c].heightOffset = offset;
+                        changed = true;
+                    }
+                }
+            }
+            if (!changed)
+                return;
+            importer.clipAnimations = clips;
+            importer.SaveAndReimport();
         }
 
         static AnimationClip DorothyClip(string name)
@@ -165,6 +213,15 @@ namespace YBR.EditorTools
             if (clip == null)
                 Debug.LogWarning("[YBR] Dorothy has no clip " + name);
             return clip;
+        }
+
+        /// <summary>IK pass on the base layer, so FootGrounder can set the feet on the ground.</summary>
+        public static void IkPass(AnimatorController controller)
+        {
+            var layers = controller.layers;
+            layers[0].iKPass = true;
+            controller.layers = layers;
+            EditorUtility.SetDirty(controller);
         }
 
         /// <summary>Locomotion blend tree by travel speed (HumanoidAnimator sets "Speed").</summary>
@@ -190,6 +247,7 @@ namespace YBR.EditorTools
                 children.Add(new ChildMotion { motion = DorothyClip(clip), threshold = speed, timeScale = rate, directBlendParameter = SpeedParam });
             tree.children = children.ToArray();
             controller.layers[0].stateMachine.defaultState = locomotion;
+            IkPass(controller);
 
             // The prologue's stick throw, when its clip is in: from anywhere on the trigger, back to moving after.
             var throwClip = AssetDatabase.LoadAllAssetsAtPath($"{DorothyFolder}/Animations/A_Dorothy_Throw.fbx")

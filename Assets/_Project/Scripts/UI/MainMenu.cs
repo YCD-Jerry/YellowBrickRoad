@@ -140,7 +140,7 @@ namespace YBR.UI
         }
 
         bool IsOpen(int chapter) =>
-            chapter <= GameSettings.UnlockedChapter && chapter < m_Scenes.Length && !string.IsNullOrEmpty(m_Scenes[chapter]);
+            (GameSettings.DeveloperMode || chapter <= GameSettings.UnlockedChapter) && chapter < m_Scenes.Length && !string.IsNullOrEmpty(m_Scenes[chapter]);
 
         void Update()
         {

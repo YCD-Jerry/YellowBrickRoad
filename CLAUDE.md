@@ -28,6 +28,7 @@ A Unity 6.3 URP web game (WebGPU) adapting the 1900 *Wonderful Wizard of Oz*, ne
 - **Colliders:** decide one for every object placed, and say so in the commit. Solid: rocks, bushes, tree trunks, fences, furniture, buildings, door leaves in every state (open too), characters and Toto (kinematic). Not solid: grass, flowers, pebbles, water, effects. NavMesh is baked from physics colliders, so moving things go on the ignored layer.
 - **Check imported models' real size** in the scene (a placement once overwrote the tree pack's x100 root and every tree was 5 cm tall).
 - **Prefer ready-made assets**: free CC0 packs (Quaternius, Poly Haven, Kenney…) before modelling or generating art yourself; record licences. Characters come from Tripo (the user logs in and spends credits).
+- **Never model characters or complex buildings yourself** (user decision 2026-10-27): graybox them as plain boxes and get the real model from Tripo (GPT turnaround → Tripo). Most of the Emerald City will be Tripo too.
 - **Lettering is GPT's job.** Every decorative word (titles, menu words, chapter names) is ordered from GPT as an image (`LT_<key>_zh/en.png` in `SourceArt/concept/lettering/`); don't imitate it with fonts. Talk to GPT through `SourceArt/CHANNEL.md` (newest message first) and `ART_QUEUE.md`.
 - Menu buttons are words only (no plate behind them); they swell slightly on hover.
 - Interact key is always **F**, in code, prompts and docs.

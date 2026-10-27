@@ -8,7 +8,8 @@ namespace YBR.Gameplay
     /// Blender, 4 m long) is laid end to end along it, every vertex bent round the curve and set onto the
     /// ground mesh (OzLand.GroundHeight). The bent mesh is made when the road loads, so only the small module ships.
     /// It is cut into chunks of a few modules, each its own renderer, so the stretches off screen aren't drawn.
-    /// Walked on, so no collider: the ground under it carries everyone.
+    /// In play each chunk also gets a MeshCollider, so feet (FootGrounder) and walkers stand on the bricks'
+    /// tops, not on the ground a few centimetres below them.
     /// </summary>
     [ExecuteAlways]
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
@@ -201,6 +202,8 @@ namespace YBR.Gameplay
                 chunk.transform.SetParent(transform, false);
                 chunk.GetComponent<MeshFilter>().sharedMesh = mesh;
                 chunk.GetComponent<MeshRenderer>().sharedMaterials = materials;
+                if (Application.isPlaying)
+                    chunk.AddComponent<MeshCollider>().sharedMesh = mesh;
                 m_Chunks.Add(chunk);
             }
         }

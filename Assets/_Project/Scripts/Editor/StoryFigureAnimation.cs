@@ -42,7 +42,7 @@ namespace YBR.EditorTools
                     new ChildMotion { motion = walk, threshold = 1.1f, timeScale = 0.75f }
                 };
                 machine.defaultState = state;
-                EditorUtility.SetDirty(controller);
+                CharacterArt.IkPass(controller);
                 s_StoryFigureController = controller;
             }
             // Tripo's Witch avatar retargets these shared clips 180 degrees behind the root's

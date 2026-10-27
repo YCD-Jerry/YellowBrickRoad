@@ -19,10 +19,22 @@ namespace YBR.Gameplay
         NavMeshAgent m_Agent;
         Vector3 m_LastPosition;
 
-        public void Configure(Animator animator) => m_Animator = animator;
+        public void Configure(Animator animator)
+        {
+            m_Animator = animator;
+            Ground();
+        }
+
+        /// <summary>Feet on the real ground, not the flat plane the clips were made on (FootGrounder).</summary>
+        void Ground()
+        {
+            if (m_Animator != null && m_Animator.isHuman && !m_Animator.TryGetComponent<FootGrounder>(out _))
+                m_Animator.gameObject.AddComponent<FootGrounder>();
+        }
 
         void Awake()
         {
+            Ground();
             m_Controller = GetComponent<CharacterController>();
             m_Agent = GetComponent<NavMeshAgent>();
             m_LastPosition = transform.position;

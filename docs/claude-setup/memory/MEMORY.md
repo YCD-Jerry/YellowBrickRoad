@@ -1,3 +1,5 @@
 - [Never recompile while playing](never-recompile-while-playing.md) — run D:\GameDev\_eval\guard.ps1 before any recompile/rebuild; stop if it fails
 - [GitHub is the backup](github-is-the-backup.md) — write all project knowledge into the repo and push after every commit; account may vanish
 - [Reply in Chinese](reply-in-chinese.md) — since 2026-10-27 evening replies are Chinese again; replaces the English-only rule
+- [No handmade characters or buildings](no-handmade-characters-or-buildings.md) — boxes as placeholders; characters and complex buildings come from Tripo
+- [Speech-to-text names](speech-to-text-names.md) — "Triple AI" = Tripo, "Cloud" = Claude, 多罗西 = 多萝西
