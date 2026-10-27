@@ -1859,3 +1859,37 @@ One single red poppy plant, full plant from the stem base to the flower, three-q
 
 - ChatGPT 备注：内置 image_gen，1024×1536；一花四大瓣、黑花心与垂花苞齐，花蕊/叶裂细节偏多，极低模需简化。
 
+### [ART-185] 第五章旁白插画（3 张）
+- 状态：待开始（2026-10-28 上午，Claude 第五章会话）
+- 画风：选定画风
+- 用途：第五章的旁白页，全屏显示（同 ART-120 的做法），四周淡出到深色，图里没有文字。原著第八、九章，**不是 1939 电影**：银鞋，没有雪、没有好女巫、没有水晶球。
+- 尺寸：1536x1024
+- 输出文件（文件名照写，Claude 按名字接入 `Assets/_Project/Art/Narration/N5_Intro.png`、`N5_End1.png`、`N5_End2.png`）：
+  - concept/ART-185a_ch5_intro_v1.png（开场第二页：河挡住了路，铁皮人做木筏）
+  - concept/ART-185b_ch5_end1_v1.png（结尾第一页：口袋里的小哨子）
+  - concept/ART-185c_ch5_end2_v1.png（结尾第二页：救了他们的东西都很小）
+- 参考：总览 `concept/ART-170_ch5_poppy_field_overview_v1.png`（大河、南岸树林、北岸罂粟），章节卡 `concept/ART-179_card_ch5_v2.png`。人物照 STYLE_GUIDE；稻草人、铁皮人、狮子照 ART-132 / ART-134 / ART-140 的设定。
+- 提示词（`{DOROTHY_OZ}` 同 ART-120；`{TOTO}`、`{STYLE}` 照 STYLE_GUIDE）：
+
+```text
+a) A bright clear morning at the edge of a forest beside a broad, swift blue river; on the far bank a sunny meadow scattered with scarlet poppies. The Tin Woodman, a man made all of tin with a funnel cap, is chopping down a slender young tree with his axe; several trimmed logs lie at the water's edge being lashed together into a small raft. The Scarecrow in his blue Munchkin clothes and the big tawny Cowardly Lion watch; {DOROTHY_OZ} holding {TOTO} in her arms looks across the water. {STYLE}
+
+b) Close, warm and quiet: a tiny silver whistle on a thin cord lying in {DOROTHY_OZ}'s open palm, a little gray field mouse wearing a small gold crown sitting upright on the grass beside her hand looking up; soft green grass and a few red poppies out of focus behind. {STYLE}
+
+c) Late afternoon, seen from a little behind and above: {DOROTHY_OZ} with {TOTO}, the Scarecrow, the Tin Woodman and the Cowardly Lion walking north along a yellow brick road through green fields, the poppy field and the river behind them; in the grass beside the road, very small, a long wooden pole, a white stork flying away high in the sky, and a few field mice running home through the grass. Gentle, hopeful, a faint green glow on the far horizon. {STYLE}
+```
+
+### [AUD-003] 第五章声音（找现成的 CC0 素材）
+- 状态：待开始（2026-10-28 上午，Claude 第五章会话）
+- 做法照 AUD-002：只找 **CC0** 现成素材（OpenGameArt、Freesound CC0、Kenney 等），记录来源和许可；不合成、不用需要登录才能下的文件（找到了就把链接写进 README 请用户下）。Codex 只放进 `SourceArt/audio/free_assets_ch5/`（README_v1.md、SOURCE_LICENSES_v1.md、source/），**不改 Unity**，Claude 接线。
+- 要的声音（键名第五章用 50 段，括号里是剧情时刻，`docs/chapters/ch5_poppy_field.md`）：
+  1. AMB-50 大河流水循环 30–60 s，宽而平稳，不要瀑布（南岸、渡河、北岸）
+  2. SFX-50 木筏落水 / 重物入水溅水 2–3 个变体（狮子跳水、木筏下水）
+  3. SFX-51 游水划水声循环 5–10 s（狮子拖筏）
+  4. SFX-52 撑杆入水、木头吱嘎 2–3 个变体（撑杆过河）
+  5. SFX-53 大鸟扇翅膀（起飞、降落各一）（鹳）
+  6. SFX-54 老鼠吱吱 4–6 个短句 + 一段几十只小脚跑过草地的沙沙声（田鼠）
+  7. SFX-55 小银哨子一声，清亮、短、不刺耳（女王的哨子）
+  8. SFX-56 砍树：斧子砍木头 3 个变体 + 小树倒地（铁皮人砍树，现在用 SFX-23 顶着）
+  9. SFX-57 猫的嘶叫 / 低吼 1–2 个（野猫，不要太凶）
+- 验收：每条写出处页面、作者、许可、时长；能解码；循环的标明是否无缝。
