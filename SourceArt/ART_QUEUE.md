@@ -1317,7 +1317,7 @@ Scene overview sheet in the layout of a game art bible: one large panoramic thre
 ## N. 第二章道具单体图（2026-10-28 凌晨，Claude 美术流水线会话；总指挥交办，给 Tripo H3.1；尺寸见 `docs/chapters/ch2_scarecrow.md`）
 
 ### [ART-146] 玉米秆一株（给 Tripo）
-- 状态：待开始
+- 状态：已完成（待 Claude 审核）
 - 输出文件：`concept/ART-146_corn_stalk_v1.png`
 - 参考图：一张竖图（1024×1536）；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
 - 尺寸依据：约 0.9 × 1.9 m 一株，秆、几片长叶、两三个玉米穗（带须）
@@ -1328,8 +1328,11 @@ Scene overview sheet in the layout of a game art bible: one large panoramic thre
 One single corn (maize) stalk, full plant from the stem base to the tassel at the top, three-quarter front view, filling a tall frame: a sturdy green stalk, five or six long broad leaves, two or three ears of corn with yellow-green husks and brown silk hanging from the stalk. For a Munchkin cornfield in the land of Oz, storybook style, slightly plump and simple shapes. Plain light gray background, even soft studio light, no cast shadows, no text, no people, nothing else in frame; clean readable shapes suitable for low-poly 3D modelling. {STYLE}
 ```
 
+
+- ChatGPT 备注：内置 image_gen，1024×1536，单株三穗、无地面，根部生成少许根须、籽粒与须较细，建模时可简化。
+
 ### [ART-147] 石井（带木架辘轳和瓦顶）（给 Tripo）
-- 状态：待开始
+- 状态：已完成（待 Claude 审核）
 - 输出文件：`concept/ART-147_stone_well_v1.png`
 - 参考图：一张，正面偏三分之一斜俯视；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
 - 尺寸依据：井圈直径约 1.4 m 高 0.8 m，顶棚宽 1.7 m，整体高 2.2 m
@@ -1340,8 +1343,11 @@ One single corn (maize) stalk, full plant from the stem base to the tassel at th
 A small round stone water well by a country road: a low circular wall of grey fieldstones, two wooden posts holding a little pitched roof of blue-grey tiles, a wooden windlass with a crank handle and a rope, a wooden bucket hanging from the rope. Three-quarter view from slightly above. Storybook Oz style, simple chunky shapes. Plain light gray background, even soft studio light, no cast shadows, no text, no people, nothing else in frame; clean readable shapes suitable for low-poly 3D modelling. {STYLE}
 ```
 
+
+- ChatGPT 备注：内置 image_gen，1312×1199。井圈、木架、蓝灰瓦、辘轳、摇柄和木桶完整；顶部留白较窄，石材细节偏丰富，建模可简化。
+
 ### [ART-148] 干草堆（给 Tripo）
-- 状态：待开始
+- 状态：已完成（待 Claude 审核）
 - 输出文件：`concept/ART-148_haystack_v1.png`
 - 参考图：一张，正面偏三分之一斜俯视；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
 - 尺寸依据：圆顶形，底径约 1 m 高 0.8 m（场景里再放大 1.5–2.2 倍）
@@ -1354,8 +1360,11 @@ A single round haystack: a dome of golden-yellow dry hay with a wooden pole poki
 
 ## O. 翡翠城（第六章）参考图（2026-10-28 凌晨，Claude 美术流水线会话；总指挥交办，清单和原著描述见 `docs/EMERALD_CITY_ASSETS.md`，画风统一按该文件第一节 + STYLE B；排在 ART-146~148 之后）
 
+
+- ChatGPT 备注：内置 image_gen，1312×1199；单堆和木桩齐全，无地面。草丝偏密，建模需简化。
+
 ### [ART-150] 第六章总览：翡翠城
-- 状态：待开始
+- 状态：进行中（Codex）
 - 输出文件：`concept/ART-150_ch6_emerald_city_overview_v1.png`
 - 版式：同 K 节（上半全景、下半六个局部、中英小字、五色色板）；参考版式 `SourceArt/reference/sac_little_prince/img_02_*.jpg`
 - 六个局部：城门外看城（黄砖路尽头、绿城墙、绿光）；大门（翡翠镶框、铃铛和拉绳）；一条街（绿大理石房子、绿玻璃窗、小店、推车卖绿柠檬水）；宫殿正面（大门、台阶、柱廊、翡翠穹顶、绿胡子士兵）；觐见室（大圆厅高拱顶、翡翠、绿大理石宝座）；客房（绿床、小喷泉、衣柜、窗外花园）
@@ -1581,3 +1590,47 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 ```text
 Character turnaround sheet for a 3D game model, four full-body views in a row: front, left side, back, right side, A-pose, identical in every view, orthographic. The soldier with the green whiskers: a long green beard down to his belt, a green military uniform with brass buttons, an old-fashioned long musket on his shoulder. Everything green marble and emerald as seen through green spectacles. Plain light gray background, even soft studio light, no cast shadows, no text, no people, nothing else in frame; clean readable shapes suitable for low-poly 3D modelling. {STYLE}
 ```
+
+## P. 章节标题卡插画（2026-10-28，"沿着黄砖路"会话；总指挥交办，由总指挥在 CHANNEL 发单）
+
+> 每章开头的标题卡现在整章共用序章那张灰色堪萨斯原野（`UI_PrologueCard`）。改成一章一张：横幅 16:9（2048x1152），全幅插画，**画面下方三分之一留得安静**（章名字图、装饰线和一行简介叠在那里），顶部中间也别放重要东西（"第 N 章 · 共 8 章"）。图里**不要任何文字**、水印、签名。画风 `{STYLE}`，和序章卡同一种绘本质感、晴朗通透；人物小、远、背影或侧影，避免脸部特写。照原著，不是 1939 年电影（银鞋不是红宝石鞋）。交付文件名 `concept/ART-1xx_card_chN_v1.png`；Claude 审核通过后放进 `Assets/_Project/Art/UI/UI_Card_ChN.png`，生成器下次重建自动用上（`Hud.m_CardPaintings`，没有就退回序章图）。
+
+### [ART-175] 第一章卡：奥兹国的第一天
+- 状态：待下单
+- 参考：`concept/ART-136_ch1_meadow_overview_v2.png`
+- 内容：灰色小木屋落在一片明亮的草地上，小溪、彩色的花和鸟树，远处三色螺旋砖广场和一条向南的黄砖路；三个芒奇金人和北方的好女巫小小地站在屋前，多萝西和托托站在门口。晨光，饱和、清透。
+
+### [ART-176] 第二章卡：稻草人
+- 状态：待下单
+- 参考：`concept/ART-137_ch2_cornfield_overview_v1.png`
+- 内容：午后偏暖的阳光，黄砖路穿过芒奇金人的田野、蓝篱笆和圆顶小屋；路边一大片比人高的玉米，玉米地中央木杆上挂着稻草人（蓝色旧衣、尖帽、画的脸），两三只乌鸦；多萝西和托托在路上，小，背影。
+
+### [ART-177] 第三章卡：铁皮人
+- 状态：待下单
+- 参考：`concept/ART-138_ch3_forest_overview_v1.png`
+- 内容：高大密林里的黄砖路，几道阳光从树冠缝里落下；路旁一小片林间空地上，铁皮人举着斧头锈在原地（锈只在关节，按 ART-134），一棵砍了一半的树；远处一间小木屋。安静、略带忧伤，但不阴暗。
+
+### [ART-178] 第四章卡：胆小的狮子
+- 状态：待下单
+- 参考：`concept/ART-142_ch4_deep_forest_overview_v1.png`
+- 内容：更深更暗的林子，黄砖路上落满枯枝；一道深沟上横着一棵倒树当桥，远处能看到河；狮子在路边，尾巴卷着、低着头，有点难为情；多萝西、稻草人、铁皮人和托托小小地在桥这一头。
+
+### [ART-179] 第五章卡：罂粟花田
+- 状态：待下单
+- 参考：PRD 第 5 节第 5 章；原著第八、九章
+- 内容：一望无际的鲜红罂粟花田，远处地平线上隐约一点绿光（翡翠城，只要一点光，不要清晰城堡）；花田里多萝西和狮子睡倒的小身影，稻草人和铁皮人抬着多萝西往外走；一群田鼠从花间探头。梦一样的午后。
+
+### [ART-180] 第六章卡：翡翠城
+- 状态：待下单
+- 参考：`docs/EMERALD_CITY_ASSETS.md` 第一节
+- 内容：翡翠城的城墙和绿色的门在晴朗的天空下闪着绿光，城门前站着戴绿色眼镜的守门人；一行四人加托托站在门前，小，背影。整体绿色，但天和地仍有别的颜色，不要满屏同一种绿。
+
+### [ART-181] 第七章卡：西方女巫
+- 状态：待下单
+- 参考：原著第十二章
+- 内容：西方的黄色荒原和远处女巫的城堡，天上一群飞猴的剪影；风大、云快，有点紧张但仍是绘本的温度，不恐怖。女巫只有一只眼、戴着帽子、拿着伞，远远一个小剪影即可。
+
+### [ART-182] 第八章卡：回家
+- 状态：待下单
+- 参考：原著第二十三、二十四章
+- 内容：南方的好女巫格琳达的红色宫殿和花园，傍晚的金光；多萝西穿着银鞋，抱着托托，鞋跟要碰三下的那一刻（只画姿态，不画特效光束）；远处一条通向地平线的路，暗示回到堪萨斯。温暖、圆满。

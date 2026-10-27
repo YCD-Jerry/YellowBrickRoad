@@ -67,6 +67,10 @@ namespace YBR.UI
         [SerializeField] LocalizedTMP m_CardBlurb;
         [Tooltip("Where this chapter sits on the journey: \"Chapter N of 8\" (ui_card_progress / ui_card_prologue).")]
         [SerializeField] LocalizedTMP m_CardProgress;
+        [Tooltip("The card's painting; each chapter's own (UI_Card_ChN) when it has one, else the prologue's.")]
+        [SerializeField] RawImage m_CardPainting;
+        [Tooltip("UI_Card_Ch0..8 by chapter number; empty slots keep the painting already on the card.")]
+        [SerializeField] Texture2D[] m_CardPaintings;
 
         [Header("Fade")]
         [SerializeField] CanvasGroup m_Fade;
@@ -434,6 +438,8 @@ namespace YBR.UI
                 string nameKey = m_CardName.Has("ch_title_" + chapter) ? "ch_title_" + chapter : "ch_name_" + chapter;
                 m_CardName.Show(nameKey);
             }
+            if (chapter >= 0 && m_CardPainting != null && m_CardPaintings != null && chapter < m_CardPaintings.Length && m_CardPaintings[chapter] != null)
+                m_CardPainting.texture = m_CardPaintings[chapter];
             if (chapter >= 0 && m_CardBlurb != null)
                 m_CardBlurb.Set(Loc.Get("Ch" + chapter, $"ch{chapter}_card_blurb"));
             if (chapter >= 0 && m_CardProgress != null)

@@ -1292,7 +1292,11 @@ namespace YBR.EditorTools
 
             // Chapter title card (ART-062): the farmhouse alone on the prairie at dusk, name and ornament below.
             var card = FullScreen("TitleCard", root, Color.black);
-            UiPicture("Painting", card.transform, "UI_PrologueCard", Vector2.zero, Vector2.one);
+            var painting = UiPicture("Painting", card.transform, "UI_PrologueCard", Vector2.zero, Vector2.one);
+            // Each chapter's own card painting (UI_Card_ChN, ordered from GPT as ART-175 on) when it is in.
+            Set(hud, "m_CardPainting", painting.GetComponent<RawImage>());
+            SetArray(hud, "m_CardPaintings", Enumerable.Range(0, GameSettings.ChapterCount)
+                .Select(n => (Object)AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Project/Art/UI/UI_Card_Ch{n}.png")).ToArray());
             var cardTitle = Text("Title", card.transform, font, 78f, warmWhite, TextAlignmentOptions.Center);
             var cardTitleRect = (RectTransform)cardTitle.transform;
             cardTitleRect.anchorMin = new Vector2(0.1f, 0.14f);
