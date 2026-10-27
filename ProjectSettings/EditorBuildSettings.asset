@@ -26,6 +26,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/Ch5_PoppyField.unity
     guid: c34e20d37d8ac614491b790d25cb4b70
+  - enabled: 1
+    path: Assets/_Project/Scenes/Ch6_EmeraldCity.unity
+    guid: c5ef15317bb50574d8c568f3a32851b4
   m_configObjects:
     com.unity.addressableassets: {fileID: 11400000, guid: e38ae0908285be2479924af84f3a3c42, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

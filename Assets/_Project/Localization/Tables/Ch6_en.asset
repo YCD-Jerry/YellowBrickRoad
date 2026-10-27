@@ -1,0 +1,729 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Ch6_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: 2b5443084be535040b7ca3ab9058be8e, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 2469388288
+    m_Localized: "Chapter Six \xB7 The Emerald City"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2674909184
+    m_Localized: The green glow grows brighter. Behind the high green wall everyone
+      wears green spectacles, and Oz will see but one of them a day.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2674909185
+    m_Localized: Guardian of the Gates
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2674909186
+    m_Localized: Soldier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2674909187
+    m_Localized: Maid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2674909188
+    m_Localized: Oz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2674909189
+    m_Localized: Child
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2674909190
+    m_Localized: Lion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2674909191
+    m_Localized: Tin Woodman
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103488
+    m_Localized: Scarecrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103489
+    m_Localized: They walked on another day through the lovely country, and the green
+      glow in the sky grew brighter and brighter, as if the end of their journey
+      were near.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103490
+    m_Localized: In the afternoon the road of yellow brick came to its end at a great
+      wall, high and thick and of a bright green colour, studded with emeralds that
+      glittered in the sun. In the wall was one gate, and beside the gate hung a
+      bell.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103491
+    m_Localized: Look, the green glow is just behind that wall. We have come to the
+      Emerald City!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103492
+    m_Localized: What a high wall. Ten times higher than the tallest cornstalk.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103493
+    m_Localized: The gate is shut. I... I would not dare to knock.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103494
+    m_Localized: The wall was high and thick and of a bright green colour. In front
+      of the gate hung a bell.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103495
+    m_Localized: Dorothy pushed the button and heard a silvery tinkle sound within.
+      Then the big gate swung slowly open, and they all passed through and found
+      themselves in a high arched room, the walls of which glistened with countless
+      emeralds.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103496
+    m_Localized: What do you wish in the Emerald City?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103497
+    m_Localized: We came here to see the Great Oz.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103498
+    m_Localized: It has been many years since anyone asked me to see Oz. He is powerful
+      and terrible, and if you come on an idle or foolish errand to bother the wise
+      reflections of the Great Wizard, he might be angry and destroy you all in an
+      instant.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103499
+    m_Localized: But it is not a foolish errand, nor an idle one; it is important.
+      And we have been told that Oz is a good Wizard.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103500
+    m_Localized: So he is; and he rules the Emerald City wisely and well. But to
+      those who are not honest, or who approach him from curiosity, he is most terrible,
+      and few have ever dared ask to see his face. I am the Guardian of the Gates,
+      and since you demand to see the Great Oz I must take you to his Palace. But
+      first you must put on the spectacles.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103501
+    m_Localized: Why?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103502
+    m_Localized: Because if you did not wear spectacles the brightness and glory
+      of the Emerald City would blind you. Even those who live in the City must wear
+      spectacles night and day. They are all locked on, for Oz so ordered it when
+      the City was first built, and I have the only key that will unlock them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103503
+    m_Localized: The Guardian of the Gates opened a big box, and Dorothy saw that
+      it was filled with spectacles of every size and shape, all with green glasses
+      in them. He found a pair for each of them, and a tiny pair for Toto. Two golden
+      bands passed round the back of the head and were locked together by a little
+      key.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103504
+    m_Localized: There. Now no one can take them off, unless I unlock them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103505
+    m_Localized: Oh, everything has turned green!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103506
+    m_Localized: That is how the Emerald City should look. I will put on my own,
+      and show you to the Palace.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103507
+    m_Localized: Then the Guardian of the Gates put on his own glasses, and taking
+      a big golden key from a peg on the wall, he opened another gate.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103508
+    m_Localized: Follow the street straight on; the Palace is at the end of it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103509
+    m_Localized: The streets were lined with beautiful houses all built of green
+      marble and studded everywhere with sparkling emeralds. The pavement was of
+      the same green marble, and where the blocks were joined together were rows
+      of emeralds. The window panes were of green glass; even the sky and the sun
+      were green. Many people were walking about, all dressed in green clothes and
+      with greenish skins.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103510
+    m_Localized: They are all looking at us. But nobody says a word.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103511
+    m_Localized: That shop sells green candy and green popcorn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103512
+    m_Localized: There are no horses here, nor animals of any kind. They carry everything
+      in little carts.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103513
+    m_Localized: The children hide behind their mothers when they see me. I... I
+      don't mean to frighten anyone.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103514
+    m_Localized: One green lemonade, one green penny!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103515
+    m_Localized: Everyone seems happy and contented. Let us go on to the Palace;
+      it is just ahead.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103516
+    m_Localized: What do you wish?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103517
+    m_Localized: We came here to see the Great Oz.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103518
+    m_Localized: Step inside, and I will carry your message to him.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103519
+    m_Localized: They passed through the Palace Gates and were led into a big room
+      with a green carpet and lovely green furniture set with emeralds. The soldier
+      had them wipe their feet upon a green mat before entering, and went to carry
+      their message. They had to wait a long time.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103520
+    m_Localized: I have never seen him. But I spoke to him as he sat behind his screen
+      and gave him your message.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103521
+    m_Localized: What did he say?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103522
+    m_Localized: He says that he will grant you an audience, if you so desire; but
+      each one of you must enter his presence alone, and he will admit but one each
+      day. Therefore, as you must remain in the Palace for several days, I will have
+      you shown to rooms where you may rest in comfort after your journey.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103523
+    m_Localized: Thank you. That is very kind of Oz.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103524
+    m_Localized: Follow me and I will show you your room.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103525
+    m_Localized: Here is your room. Make yourself perfectly at home, and if you wish
+      for anything ring the bell.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103526
+    m_Localized: It is the sweetest little room I have ever seen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103527
+    m_Localized: Oz will send for you tomorrow morning.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103528
+    m_Localized: 'Look, Toto: the sheets are green silk, and the fountain sprays
+      perfume.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103529
+    m_Localized: Dorothy lay down in the green silk bed and soon fell asleep. The
+      Scarecrow stood patiently in a corner of his room all night; the Tin Woodman
+      lay quite still; the Lion curled up by the door, and each thought about the
+      Oz who would see but one of them a day.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103530
+    m_Localized: The next morning, after breakfast, the green maiden came to fetch
+      Dorothy.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103531
+    m_Localized: Oz will see you now. You must go in alone. Through the hall; the
+      Throne Room is at the end of the passage.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103532
+    m_Localized: It was a big, round room with a high arched roof, and the walls
+      and ceiling and floor were covered with large emeralds set closely together.
+      In the centre of the room was a big throne of green marble, shaped like a chair
+      and sparkling with gems.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103533
+    m_Localized: I am Oz, the Great and Terrible. Who are you, and why do you seek
+      me?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103534
+    m_Localized: I am Dorothy, the Small and Meek. I have come to you for help.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103535
+    m_Localized: Where did you get the silver shoes?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103536
+    m_Localized: I got them from the Wicked Witch of the East, when my house fell
+      on her and killed her.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103537
+    m_Localized: Where did you get the mark upon your forehead?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103538
+    m_Localized: That is where the Good Witch of the North kissed me when she bade
+      me good-bye and sent me to you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103539
+    m_Localized: What do you wish me to do?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103540
+    m_Localized: Send me back to Kansas, where my Aunt Em and Uncle Henry are. I
+      don't like your country, although it is so beautiful. And I am sure Aunt Em
+      will be dreadfully worried over my being away so long.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103541
+    m_Localized: Why should I do this for you?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103542
+    m_Localized: Because you are strong and I am weak; because you are a Great Wizard
+      and I am only a little girl.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103543
+    m_Localized: But you were strong enough to kill the Wicked Witch of the East.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103544
+    m_Localized: That just happened. I could not help it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103545
+    m_Localized: Well, I will give you my answer. You have no right to expect me
+      to send you back to Kansas unless you do something for me in return. In this
+      country everyone must pay for everything he gets. If you wish me to use my
+      magic power to send you home again you must do something for me first. Help
+      me and I will help you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103546
+    m_Localized: What must I do?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103547
+    m_Localized: Kill the Wicked Witch of the West.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103548
+    m_Localized: But I cannot!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103549
+    m_Localized: You killed the Witch of the East and you wear the silver shoes,
+      which bear a powerful charm. There is now but one Wicked Witch left in all
+      this land, and when you can tell me she is dead I will send you back to Kansas,
+      but not before.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103550
+    m_Localized: I never killed anything, willingly. And even if I wanted to, how
+      could I kill the Wicked Witch? If you, who are Great and Terrible, cannot kill
+      her yourself, how do you expect me to do it?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297792
+    m_Localized: I do not know; but that is my answer, and until the Wicked Witch
+      dies you will not see your uncle and aunt again. Remember that the Witch is
+      Wicked, tremendously Wicked, and ought to be killed. Now go, and do not ask
+      to see me again until you have done your task.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297793
+    m_Localized: Sorrowfully Dorothy left the Throne Room and went back to where
+      the Lion and the Scarecrow and the Tin Woodman were waiting to hear what Oz
+      had said to her.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297794
+    m_Localized: There is no hope for me, for Oz will not send me home until I have
+      killed the Wicked Witch of the West; and that I can never do.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297795
+    m_Localized: Don't fret. Tomorrow it is my turn. Perhaps he will say something
+      different to me.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297796
+    m_Localized: We are all here with you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297797
+    m_Localized: Going in alone... I shiver just to think of it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297798
+    m_Localized: Another night passed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297799
+    m_Localized: It is my turn. I will go and see whether he will give me brains.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297800
+    m_Localized: The Scarecrow went into the Throne Room. On the throne sat, not
+      the great Head, but a most lovely Lady. She was dressed in green silk gauze
+      and wore upon her flowing green locks a crown of jewels. Growing from her shoulders
+      were wings, gorgeous in colour and so light that they fluttered if the slightest
+      breath of air reached them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297801
+    m_Localized: '"I am Oz, the Great and Terrible. Who are you, and why do you seek
+      me?" "I am only a Scarecrow, stuffed with straw. Therefore I have no brains,
+      and I come to you praying that you will put brains in my head instead of straw,
+      so that I may become as much a man as any other in your dominions." "I never
+      grant favors without some return. If you will kill for me the Wicked Witch
+      of the West, I will bestow upon you a great many brains."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297802
+    m_Localized: 'He was a lovely Lady. But she said what he said to you: kill the
+      Wicked Witch of the West.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297803
+    m_Localized: But...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297804
+    m_Localized: I'm afraid we're in for it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297805
+    m_Localized: Tomorrow I will go. I should like to see what shape he takes for
+      me.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297806
+    m_Localized: The Tin Woodman went into the Throne Room. On the throne was neither
+      the Head nor the Lady, but a most terrible Beast. It was nearly as big as an
+      elephant, with a head like that of a rhinoceros, only there were five eyes
+      in its face. There were five long arms growing out of its body, and it also
+      had five long, slim legs, and thick, woolly hair covered every part of it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297807
+    m_Localized: '"I am Oz, the Great and Terrible. Who are you, and why do you seek
+      me?" "I am a Woodman, and made of tin. Therefore I have no heart, and cannot
+      love. I pray you to give me a heart that I may be as other men are." "If you
+      desire it, you must earn it. Help Dorothy to kill the Wicked Witch of the West.
+      When the Witch is dead, come to me, and I will then give you the biggest and
+      kindest and most loving heart in all the Land of Oz."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297808
+    m_Localized: He was a terrible Beast, with five eyes and five arms. But he said
+      the same thing.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297809
+    m_Localized: A Head, a Lady, a Beast. What will the Lion see tomorrow?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297810
+    m_Localized: Whatever it is, he wants the same one thing.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297811
+    m_Localized: It is my turn. If... if it is a Beast, I shall roar my loudest and
+      frighten him; if it is the lovely Lady, I shall pretend to spring upon her.
+      If it is the great Head... I shall be at his mercy.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297812
+    m_Localized: The Lion went into the Throne Room. Before the throne was nothing,
+      but over it hung a Ball of Fire, so fierce and glowing he could scarcely bear
+      to gaze upon it. He tried to go nearer, but the heat was so intense that it
+      singed his whiskers, and he crept back tremblingly to a spot nearer the door.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297813
+    m_Localized: '"I am Oz, the Great and Terrible. Who are you, and why do you seek
+      me?" "I am a Cowardly Lion, afraid of everything. I came to you to beg that
+      you give me courage, so that in reality I may become the King of Beasts, as
+      men call me." "Bring me proof that the Wicked Witch is dead, and that moment
+      I will give you courage. But as long as the Witch lives you must remain a coward."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297814
+    m_Localized: It was a Ball of Fire! It singed my whiskers. He says... he will
+      give me courage when the Witch is dead.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297815
+    m_Localized: He said the same thing to all four of us.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297816
+    m_Localized: What shall we do now?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297817
+    m_Localized: What shall we do now?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297818
+    m_Localized: There is only one thing we can do, and that is to go to the land
+      of the Winkies, seek out the Wicked Witch, and destroy her.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297819
+    m_Localized: But suppose we cannot?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297820
+    m_Localized: Then I shall never have courage.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297821
+    m_Localized: And I shall never have brains.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297822
+    m_Localized: And I shall never have a heart.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297823
+    m_Localized: And I shall never see Aunt Em and Uncle Henry.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297824
+    m_Localized: I suppose we must try it; but I am sure I do not want to kill anybody,
+      even to see Aunt Em again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297825
+    m_Localized: I will go with you; but I'm too much of a coward to kill the Witch.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297826
+    m_Localized: I will go too; but I shall not be of much help to you, I am such
+      a fool.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297827
+    m_Localized: I haven't the heart to harm even a Witch; but if you go I certainly
+      shall go with you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297828
+    m_Localized: Guardian, please unlock our spectacles. We are going west.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297829
+    m_Localized: West? Very well. Give me the spectacles; back into the box they
+      go.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297830
+    m_Localized: The Guardian of the Gates unlocked their spectacles with his key
+      and put them back into the great box. The green went out of their eyes, and
+      the world had its own colours again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297831
+    m_Localized: Which road leads to the Wicked Witch of the West?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297832
+    m_Localized: There is no road. No one ever wishes to go that way.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297833
+    m_Localized: How, then, are we to find her?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297834
+    m_Localized: That will be easy, for when she knows you are in the country of
+      the Winkies she will find you, and make you all her slaves.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297835
+    m_Localized: Perhaps not, for we mean to destroy her.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297836
+    m_Localized: Oh, that is different. No one has ever destroyed her before, so
+      I naturally thought she would make slaves of you, as she has of the rest. But
+      take care; for she is wicked and fierce, and may not allow you to destroy her.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297837
+    m_Localized: Keep to the West, where the sun sets, and you cannot fail to find
+      her.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297838
+    m_Localized: Where the sun sets. Easy to remember.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297839
+    m_Localized: Come, Toto. We go west.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297840
+    m_Localized: They thanked the Guardian of the Gates and walked out of the Emerald
+      City. There was no road, only the fields, and the sun going down in the west.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297841
+    m_Localized: 'Oz had seen all four of them, in a different shape each time, and
+      each time he had asked for the same one thing. Dorothy thought: what he asks
+      is what none of us wants to do. But the four of us go together.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297842
+    m_Localized: End of Chapter Six
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297843
+    m_Localized: Go to the gate and ring the bell (press F)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297844
+    m_Localized: Take the green spectacles from the chest (press F)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297845
+    m_Localized: Follow the street to the Palace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297846
+    m_Localized: Follow the maid to your room
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297847
+    m_Localized: Through the hall to the Throne Room
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297848
+    m_Localized: Go up to the throne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297849
+    m_Localized: Go back to your friends in the hall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297850
+    m_Localized: Wait for your friend to come back (you may walk about)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297851
+    m_Localized: 'Back to the gate: ask the Guardian to unlock the spectacles (press
+      F)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297852
+    m_Localized: Leave the city and go west
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297853
+    m_Localized: F  Ring the bell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297854
+    m_Localized: F  Take the spectacles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297855
+    m_Localized: F  Ask the Guardian to unlock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297856
+    m_Localized: The bell is on the pillar to the right of the gate. Go up to it
+      and press F.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297857
+    m_Localized: The chest is on the right of the Guardian's room. Go up to it and
+      press F.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297858
+    m_Localized: The Palace is at the end of the street, on the north side of the
+      square.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297859
+    m_Localized: The maid is waiting for you. The room is on the west side of the
+      hall.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297860
+    m_Localized: The Throne Room's door is at the end of the passage behind the hall.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297861
+    m_Localized: Go closer, and stand before the throne.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297862
+    m_Localized: Back the way you came; your friends are waiting in the hall.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297863
+    m_Localized: Back down the street to the gate; the Guardian is in his little
+      room.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297864
+    m_Localized: Out of the gate and to the left, toward where the sun sets.
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

@@ -1,0 +1,281 @@
+using System.Collections.Generic;
+using System.Linq;
+using Unity.AI.Navigation;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.Rendering;
+using YBR.Audio;
+using YBR.Core;
+using YBR.Gameplay;
+using YBR.Narrative;
+
+namespace YBR.EditorTools
+{
+    /// <summary>
+    /// Chapter 6, "The Emerald City" (docs/chapters/ch6_emerald_city.md; book chapters X, XI and the
+    /// start of XII): the yellow brick road ends at the high green wall; the bell, the Guardian of the
+    /// Gates and the spectacles; the street of green marble; the palace, the soldier with the green
+    /// whiskers, the guest room; the four audiences with Oz (the great Head for Dorothy, the Lady, the
+    /// Beast and the Ball of Fire for the others); the way west. The land outside is OzLand's meadow
+    /// flattened at the wall (OzProps6); every building and figure is a box named after
+    /// docs/EMERALD_CITY_ASSETS.md, for Tripo to replace at the same path.
+    /// Built from code like the other chapters: run "YBR/Build/Chapter 6 (The Emerald City)", never
+    /// hand-edit the scene.
+    /// </summary>
+    public static partial class Ch0GrayboxBuilder
+    {
+        const string k_Ch6ScenePath = "Assets/_Project/Scenes/Ch6_EmeraldCity.unity";
+        const string k_Ch6VolumePath = "Assets/_Project/Art/Graybox/Ch6_Volume.asset";
+
+        // The yellow brick road up to the gate.
+        static readonly Vector2[] k_Ch6RoadBends = { new(0.5f, -66f), new(-1f, -56f), new(1f, -46f), new(-0.5f, -36f), new(0.8f, -26f), new(0f, -16f), new(0f, -8f), new(0f, -3.2f) };
+        static readonly Vector3 k_Ch6Start = new(0f, 0f, -34f);
+        static readonly Vector2 k_Ch6End = new(-26f, -9f);
+
+        static Vector2[] s_Ch6Road;
+
+        [MenuItem("YBR/Build/Chapter 6 (The Emerald City)")]
+        public static void BuildChapter6()
+        {
+            s_Materials.Clear();
+            s_StoryFigureController = null;
+            ProjectSetup.EnsureFolder(k_MaterialDir);
+            OzMaterials();
+            ScarecrowMaterials();
+            Ch3Materials();
+            Ch4Materials();         // the Lion's and the Tin Woodman's boxes are Chapter 4's
+            Ch6Materials();
+            s_Ch6Road = Curve(k_Ch6RoadBends);
+
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            SetupLighting(out var sun);
+            OzLight(sun);           // REFERENCE_SAC B16: a hard, near-white sun, thin blue haze, clear sky
+
+            var environment = new GameObject("Environment");
+            OzClouds.Build(environment.transform, 16, 220f, 72f, 14);     // fair-weather sky
+            var surface = environment.AddComponent<NavMeshSurface>();
+            surface.agentTypeID = NavAgents.Dog();
+            surface.collectObjects = CollectObjects.All;
+            surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
+            surface.layerMask = ~(1 << k_IgnoreRaycastLayer);
+            environment.AddComponent<NavMeshRuntimeBaker>();
+
+            var land = new GameObject("Country").transform;
+            land.SetParent(environment.transform);
+            BuildCh6Ground(land, "Ch6_Meadow");
+            var paths = new GameObject("Paths").transform;
+            paths.SetParent(land);
+            BrickRoad("Yellow", paths, s_Ch6Road, 0.055f);
+            BuildCh6Country(land, Ch6Bare, 61);
+            BuildCh6Grass(land);
+
+            // ---- The city (EMERALD_CITY_ASSETS.md section G: every placeholder under Environment/EmeraldCity) ----
+            var city = new GameObject("EmeraldCity").transform;
+            city.SetParent(environment.transform);
+            BuildCh6Floors(city);
+            var gate = BuildCityWalls(city);
+            var gateRoom = BuildGateRoom(city);
+            var street = BuildStreet(city, 62);
+            var palace = BuildPalace(city);
+
+            // The people of the city (section E).
+            var people = new GameObject("People").transform;
+            people.SetParent(city);
+            var guardian = Person6("EC_GateGuardian", people, OnStreet6(0f, 3.2f), 180f, 1.75f, "Ch6_GreenCloth", true);
+            var soldier = Person6("EC_Soldier", people, OnStreet6(2.6f, 68.4f), 180f, 1.8f, "Ch6_GreenClothDark", true, beard: true);
+            Slab("Gun", soldier.Root, new Vector3(0.32f, 1.0f, 0f), new Vector3(0.06f, 1.6f, 0.06f), "EmeraldDark").layer = k_IgnoreRaycastLayer;
+            var maid = Person6("EC_Maid", people, OnStreet6(3f, 83f), 180f, 1.65f, "Ch6_GreenCloth", true);
+
+            // Spots.
+            var spots = new GameObject("Spots").transform;
+            spots.SetParent(city);
+            Transform Spot6(string name, Vector3 at, float yaw = 0f) => Marker(name, spots, at, yaw);
+            var streetStart = Spot6("StreetStart", OnStreet6(0f, 9.2f));
+            var palaceGateSpot = Spot6("PalaceGateSpot", OnStreet6(0f, 69f));
+            var hallSpot = Spot6("HallSpot", OnStreet6(-3f, 79f));
+            var hallWaits = new[] { Spot6("HallWaitScarecrow", OnStreet6(3f, 77f)), Spot6("HallWaitTin", OnStreet6(5f, 80.5f)), Spot6("HallWaitLion", OnStreet6(-2f, 83f)) };
+            var roomDoor = Spot6("RoomDoor", OnStreet6(-9f, 77f));
+            var roomSpot = Spot6("RoomSpot", OnStreet6(k_GuestRoomCentre.x + 0.5f, k_GuestRoomCentre.z));
+            var throneDoor = Spot6("ThroneDoor", OnStreet6(0f, k_ThroneRoomCentre.z - k_ThroneRoomRadius));
+            var throneStand = Spot6("ThroneStand", OnStreet6(0f, k_ThroneRoomCentre.z + 3.5f));
+            var guardianGate = Spot6("GuardianGate", OnStreet6(0f, 0.9f), 180f);
+            var guardianPost = Spot6("GuardianPost", OnStreet6(0f, 3.2f), 180f);
+            var maidPost = Spot6("MaidPost", OnStreet6(3f, 83f));
+            var endSpot = Spot6("ChapterEnd", OnGround6(k_Ch6End.x, k_Ch6End.y));
+            var askGuardian = Spot("AskGuardian", spots, OnStreet6(0f, 2.2f, 1f), Ch6("ch6_prompt_ask"), 3.5f, guardian.Body);
+
+            // ---- Dorothy on the road, Toto, the Scarecrow with the basket, the Tin Woodman, the Lion ----
+            var player = BuildDorothy(OnGround6(k_Ch6Start.x, k_Ch6Start.z), 0f, out var hand, out var glow, out var cameraTarget);
+            var toto = BuildToto(OnGround6(k_Ch6Start.x + 0.9f, k_Ch6Start.z - 0.8f), out var totoMouth, out var totoBark, out var totoUnderBed);
+            Object.DestroyImmediate(totoUnderBed);
+            player.AddComponent<Footsteps>().Configure("SFX-01", "SFX-02", 0.62f, 0.45f, "SFX-31");
+            toto.gameObject.AddComponent<Footsteps>().Configure("SFX-06", "SFX-06", 1.7f, 0.35f);
+            var scarecrow = ScarecrowFigure(land, OnGround6(k_Ch6Start.x - 1.6f, k_Ch6Start.z - 1.6f), 0f, out var scarecrowParts);
+            BasketProp(scarecrowParts.Hand);
+            var tinMan = TinBoxFigure(land, OnGround6(k_Ch6Start.x + 1.8f, k_Ch6Start.z - 2.2f), 0f, out _);
+            var lion = LionFigure(land, OnGround6(k_Ch6Start.x - 0.4f, k_Ch6Start.z - 4.2f), 0f, out var lionParts);
+            lion.GetComponent<NavMeshAgent>().enabled = true;
+            lion.GetComponent<CompanionFollower>().enabled = true;
+
+            // Where each pair of spectacles sits: a mount on the head (a bone when there is a model).
+            var mounts = new Transform[5];
+            mounts[0] = HeadMount6("SpectacleMount", player.transform, new Vector3(0f, 1.42f, 0.1f), new Vector3(0f, 0.09f, 0.08f));
+            mounts[1] = totoMouth != null ? HeadMount6("SpectacleMount", totoMouth, totoMouth.position + new Vector3(0f, 0.09f, -0.03f), Vector3.zero, totoMouth) : null;
+            mounts[2] = Marker("SpectacleMount", scarecrowParts.Head, Vector3.zero);
+            mounts[2].localPosition = new Vector3(0f, 0.02f, 0.17f);
+            mounts[3] = HeadMount6("SpectacleMount", tinMan, tinMan.position + new Vector3(0f, 1.66f, 0.17f), new Vector3(0f, 0.1f, 0.1f));
+            mounts[4] = Marker("SpectacleMount", lionParts.Head, Vector3.zero);
+            mounts[4].localPosition = new Vector3(0f, 0.12f, 0.52f);
+
+            // ---- Camera, colour, systems, HUD ----
+            var rig = BuildCameraRig(cameraTarget, player.transform.position);
+            rig.Camera.backgroundColor = new Color(0.55f, 0.7f, 0.9f);
+            rig.Camera.clearFlags = CameraClearFlags.Skybox;
+            // Rooms pull the camera in: the Guardian's room, the hall, the guest room, the corridor.
+            RoomZone6("GateRoomZone", city, gateRoom.Room.position + new Vector3(0f, 2f, 0f), new Vector3(6f, 4f, 6f), rig.Look, 2.6f, 25f);
+            RoomZone6("HallZone", city, new Vector3(0f, 2.5f, k_PalaceCentre.z), new Vector3(19f, 5f, 19f), rig.Look, 3.6f, 30f);
+            RoomZone6("GuestRoomZone", city, new Vector3(k_GuestRoomCentre.x, 2f, k_GuestRoomCentre.z), new Vector3(6.5f, 3.6f, 5.5f), rig.Look, 2.4f, 20f);
+            RoomZone6("CorridorZone", city, new Vector3(0f, 2.5f, k_PalaceCentre.z + 10.5f), new Vector3(3.6f, 5f, 3f), rig.Look, 2.6f, 25f);
+
+            var volumeGo = new GameObject("GlobalVolume");
+            var volume = volumeGo.AddComponent<Volume>();
+            volume.isGlobal = true;
+            volume.sharedProfile = CreateVolumeProfile(k_Ch6VolumePath, 0f);       // Oz, in full colour
+            OzPost(volume.sharedProfile);
+            var grade = volumeGo.AddComponent<ColorGrade>();
+
+            var systems = new GameObject("Systems");
+            var cursor = systems.AddComponent<CursorController>();
+            systems.AddComponent<DebugHotkeys>();
+            var audioDirector = systems.AddComponent<AudioDirector>();
+            SetArray(audioDirector, "m_Clips", AudioArt.Clips());
+
+            var hud = BuildHud(player.GetComponent<PlayerInteractor>());
+            MenuBuilder.BuildPauseMenu(hud, cursor);
+            MenuUi.EventSystem();
+
+            // ---- Director ----
+            var director = systems.AddComponent<Ch6Director>();
+            Set(director, "m_Hud", hud);
+            Set(director, "m_Cursor", cursor);
+            Set(director, "m_Look", rig.Look);
+            Set(director, "m_PlayerCamera", rig.PlayerCam);
+            Set(director, "m_CameraFx", rig.Fx);
+            Set(director, "m_Grade", grade);
+            Set(director, "m_Player", player.GetComponent<PlayerController>());
+            Set(director, "m_Interactor", player.GetComponent<PlayerInteractor>());
+            Set(director, "m_Hand", hand);
+            Set(director, "m_WarmGlow", glow);
+            Set(director, "m_Toto", toto);
+            Set(director, "m_TotoBark", totoBark);
+            if (toto.TryGetComponent<CompanionAnimator>(out var totoAnim))
+                Set(director, "m_TotoAnim", totoAnim);
+
+            Set(director, "m_StreetStart", streetStart);
+            Set(director, "m_PalaceGateSpot", palaceGateSpot);
+            Set(director, "m_HallSpot", hallSpot);
+            SetArray(director, "m_HallWaits", hallWaits.Cast<Object>().ToArray());
+            Set(director, "m_RoomDoor", roomDoor);
+            Set(director, "m_RoomSpot", roomSpot);
+            Set(director, "m_ThroneDoor", throneDoor);
+            Set(director, "m_ThroneStand", throneStand);
+            Set(director, "m_GuardianGate", guardianGate);
+            Set(director, "m_GuardianPost", guardianPost);
+            Set(director, "m_MaidPost", maidPost);
+            Set(director, "m_ChapterEnd", endSpot);
+            SetArray(director, "m_GateLeaves", gate.Leaves.Cast<Object>().ToArray());
+            SetArray(director, "m_InnerLeaves", gateRoom.InnerLeaves.Cast<Object>().ToArray());
+            SetArray(director, "m_PalaceLeaves", palace.GateLeaves.Cast<Object>().ToArray());
+            Set(director, "m_RingBell", gate.Bell);
+            Set(director, "m_OpenChest", gateRoom.Chest);
+            Set(director, "m_AskGuardian", askGuardian);
+            SetArray(director, "m_Spectacles", gateRoom.Spectacles.Cast<Object>().ToArray());
+            SetArray(director, "m_SpectacleMounts", mounts.Cast<Object>().ToArray());
+            Set(director, "m_Guardian", guardian.Root);
+            Set(director, "m_GuardianFollower", guardian.Root.GetComponent<CompanionFollower>());
+            Set(director, "m_Soldier", soldier.Root);
+            Set(director, "m_SoldierFollower", soldier.Root.GetComponent<CompanionFollower>());
+            Set(director, "m_Maid", maid.Root);
+            Set(director, "m_MaidFollower", maid.Root.GetComponent<CompanionFollower>());
+            SetArray(director, "m_Citizens", street.Citizens.Select(c => (Object)c.Root).ToArray());
+            Set(director, "m_Child", street.Child.Root);
+            Set(director, "m_Scarecrow", scarecrow);
+            Set(director, "m_ScarecrowFollower", scarecrow.GetComponent<CompanionFollower>());
+            Set(director, "m_ScarecrowAgent", scarecrow.GetComponent<NavMeshAgent>());
+            Set(director, "m_TinMan", tinMan);
+            Set(director, "m_TinFollower", tinMan.GetComponent<CompanionFollower>());
+            Set(director, "m_TinAgent", tinMan.GetComponent<NavMeshAgent>());
+            Set(director, "m_Lion", lion);
+            Set(director, "m_LionFollower", lion.GetComponent<CompanionFollower>());
+            Set(director, "m_LionAgent", lion.GetComponent<NavMeshAgent>());
+            Set(director, "m_GreatHead", palace.GreatHead);
+            Set(director, "m_OzEyes", palace.OzEyes);
+            Set(director, "m_OzJaw", palace.OzJaw);
+            Set(director, "m_OzLight", palace.OzLight);
+            Set(director, "m_LovelyLady", palace.LovelyLady);
+            Set(director, "m_TerribleBeast", palace.TerribleBeast);
+            Set(director, "m_BallOfFire", palace.BallOfFire);
+            Set(director, "m_TableauCamera", palace.Tableau);
+            Texture2D Art(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Project/Art/Narration/{name}.png");
+            Set(director, "m_IntroArt", Art("N6_Intro"));
+            SetArray(director, "m_EndArt", new Object[] { Art("N6_End1"), Art("N6_End2") });
+
+            EditorSceneManager.SaveScene(scene, k_Ch6ScenePath);
+            MenuBuilder.ApplySceneList();
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[YBR] Built {k_Ch6ScenePath}");
+        }
+
+        /// <summary>
+        /// A spectacle mount on a figure's head: on the Humanoid head bone when the figure has a model
+        /// (world scale 1, BoneMount), else a marker under its root at <paramref name="fallbackWorld"/>.
+        /// </summary>
+        static Transform HeadMount6(string name, Transform figure, Vector3 fallbackWorld, Vector3 boneOffset, Transform bone = null)
+        {
+            if (bone == null)
+            {
+                var animator = figure.GetComponentInChildren<Animator>();
+                if (animator != null && animator.isHuman)
+                    bone = animator.GetBoneTransform(HumanBodyBones.Head);
+            }
+            if (bone != null)
+                return BoneMount(name, bone, bone.position + figure.forward * boneOffset.z + Vector3.up * boneOffset.y, figure.rotation);
+            var mount = Marker(name, figure, fallbackWorld);
+            return mount;
+        }
+
+        /// <summary>Where nothing grows outside: the road, the start, the gate's approach, the chapter's end.</summary>
+        static bool Ch6Bare(Vector3 p)
+        {
+            var flat = new Vector2(p.x, p.z);
+            return OzLand.DistanceToPolyline(flat, s_Ch6Road, out _) < 3.2f
+                || Vector2.Distance(flat, new Vector2(k_Ch6Start.x, k_Ch6Start.z)) < 5f
+                || (p.z > -14f && Mathf.Abs(p.x) < 12f)
+                || Vector2.Distance(flat, k_Ch6End) < 3f
+                || p.z > -4f;
+        }
+
+        /// <summary>The meadow's shader grass (GrassField, OzGrass) over the country outside the walls, kept off the road.</summary>
+        static void BuildCh6Grass(Transform parent)
+        {
+            const string materialPath = k_MaterialDir + "/OzGrass.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
+            if (material == null)
+            {
+                Debug.LogWarning($"[YBR] Missing {materialPath}: build Chapter 1 once for the grass material.");
+                return;
+            }
+            var field = new GameObject("Grass").AddComponent<GrassField>();
+            field.transform.SetParent(parent);
+            field.Shape(new Vector2(0f, -20f), 26f, 60f, 7f, 2.5f, new[] { new Rect(-58f, -68f, 116f, 65f) }, 0.08f, 0.05f, 26);
+            GrassField.Lane Lane(Vector2[] points, float halfWidth) => new() { Points = points, HalfWidth = halfWidth };
+            field.Configure(material,
+                new[] { Lane(s_Ch6Road, 1.4f) },
+                new[] { new Vector3(k_Ch6Start.x, k_Ch6Start.z, 2f) },
+                System.Array.Empty<Rect>(),
+                new[] { new Vector3(-14f, -20f, 5f), new Vector3(16f, -24f, 5f) });
+        }
+    }
+}

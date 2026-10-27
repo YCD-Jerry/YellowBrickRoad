@@ -1,0 +1,156 @@
+key	zh-Hans	en
+# Keys marked 原著 in docs/chapters/ch6_emerald_city.md quote L. Frank Baum, The Wonderful Wizard of Oz (1900, Project Gutenberg #55, public domain), chapters X, XI and XII. Chinese is our own translation, never a published one.
+ch6_title	第六章 · 翡翠城	Chapter Six · The Emerald City
+ch6_card_blurb	绿光越来越亮。高大的绿墙后面，人人都戴着绿眼镜，奥兹每天只见一个人。	The green glow grows brighter. Behind the high green wall everyone wears green spectacles, and Oz will see but one of them a day.
+ch6_spk_guardian	守门人	Guardian of the Gates
+ch6_spk_soldier	士兵	Soldier
+ch6_spk_maid	女仆	Maid
+ch6_spk_oz	奥兹	Oz
+ch6_spk_child	孩子	Child
+ch6_spk_lion	狮子	Lion
+ch6_spk_tinman	铁皮人	Tin Woodman
+ch6_spk_scarecrow	稻草人	Scarecrow
+# Opening pages
+ch6_intro_1	他们又走了一天，一路上尽是美丽的田野。天空中那道绿光越来越亮，仿佛就在前面不远处。	They walked on another day through the lovely country, and the green glow in the sky grew brighter and brighter, as if the end of their journey were near.
+ch6_intro_2	下午，黄砖路到了尽头：一道高大厚实的绿色城墙拦在眼前，墙上镶满了翡翠，在太阳底下闪闪发亮。墙上只有一道大门，门边挂着一只铃铛。	In the afternoon the road of yellow brick came to its end at a great wall, high and thick and of a bright green colour, studded with emeralds that glittered in the sun. In the wall was one gate, and beside the gate hung a bell.
+# 6-1 The road's end (Musing)
+ch6_dor_001	你们看，绿光就在墙后面。我们到翡翠城了！	Look, the green glow is just behind that wall. We have come to the Emerald City!
+ch6_sc_001	这墙真高，比最高的玉米秆还高十倍。	What a high wall. Ten times higher than the tallest cornstalk.
+ch6_lion_001	门是关着的。我……我可不敢去敲。	The gate is shut. I... I would not dare to knock.
+ch6_narr_wall	城墙又高又厚，闪着明亮的绿色。大门前面挂着一只铃铛。	The wall was high and thick and of a bright green colour. In front of the gate hung a bell.
+ch6_narr_bell	多萝西拉了拉铃绳，里面传来一声清脆的银铃声。大门缓缓打开了，他们走进去，来到一间高高拱顶的小房间，墙上嵌满了翡翠。	Dorothy pushed the button and heard a silvery tinkle sound within. Then the big gate swung slowly open, and they all passed through and found themselves in a high arched room, the walls of which glistened with countless emeralds.
+ch6_guard_001	你们来翡翠城想做什么？	What do you wish in the Emerald City?
+ch6_dor_002	我们来见伟大的奥兹。	We came here to see the Great Oz.
+ch6_guard_002	好多年没有人提出要见奥兹了。他又强大又可怕。你们要是为了无聊的小事来打扰这位伟大的巫师，他一生气，说不定会把你们统统毁掉。	It has been many years since anyone asked me to see Oz. He is powerful and terrible, and if you come on an idle or foolish errand to bother the wise reflections of the Great Wizard, he might be angry and destroy you all in an instant.
+ch6_sc_002	我们的事不无聊，也不小，是很要紧的事。而且听说奥兹是个好巫师。	But it is not a foolish errand, nor an idle one; it is important. And we have been told that Oz is a good Wizard.
+ch6_guard_003	他是好巫师，把翡翠城治理得又好又公平。可对不诚实的人，或者只是好奇想来看看的人，他可怕得很，几乎没有人敢要求见他的面。我是守门人，既然你们一定要见伟大的奥兹，我就带你们去宫殿。不过，你们得先戴上眼镜。	So he is; and he rules the Emerald City wisely and well. But to those who are not honest, or who approach him from curiosity, he is most terrible, and few have ever dared ask to see his face. I am the Guardian of the Gates, and since you demand to see the Great Oz I must take you to his Palace. But first you must put on the spectacles.
+ch6_dor_003	为什么？	Why?
+ch6_guard_004	因为不戴眼镜的话，翡翠城的光辉会把你们的眼睛晃瞎。就连住在城里的人也要日夜戴着眼镜。眼镜都是锁上的，这是城刚建起来的时候奥兹下的命令，只有我有能打开它们的钥匙。	Because if you did not wear spectacles the brightness and glory of the Emerald City would blind you. Even those who live in the City must wear spectacles night and day. They are all locked on, for Oz so ordered it when the City was first built, and I have the only key that will unlock them.
+# 6-2 The spectacles
+ch6_narr_spectacles	守门人打开一只大箱子，里面装满了各种尺寸、各种样子的眼镜，镜片全是绿色的。他替每个人挑了一副，连托托也有一副小小的。两条金带绕到脑后，用一把小钥匙锁住。	The Guardian of the Gates opened a big box, and Dorothy saw that it was filled with spectacles of every size and shape, all with green glasses in them. He found a pair for each of them, and a tiny pair for Toto. Two golden bands passed round the back of the head and were locked together by a little key.
+ch6_guard_005	都戴好了。这下谁也摘不下来，除非我开锁。	There. Now no one can take them off, unless I unlock them.
+ch6_dor_004	哇，什么都变成绿的了！	Oh, everything has turned green!
+ch6_guard_006	这就是翡翠城该有的颜色。我也戴上我的，这就带你们去宫殿。	That is how the Emerald City should look. I will put on my own, and show you to the Palace.
+ch6_narr_locked	守门人也戴上自己的眼镜，从墙上的钉子上取下一把大金钥匙，打开了另一道门。	Then the Guardian of the Gates put on his own glasses, and taking a big golden key from a peg on the wall, he opened another gate.
+ch6_guard_007	顺着这条大街一直走，走到头就是宫殿。	Follow the street straight on; the Palace is at the end of it.
+# 6-3 The street of green marble
+ch6_narr_street	街道两旁全是漂亮的房子，都用绿色大理石砌成，到处镶着闪亮的翡翠。路面也是绿色大理石，石块的接缝里嵌着一排排翡翠。窗玻璃是绿的，连天空和太阳也带着绿色。街上的人穿着绿衣服，皮肤也泛着绿。	The streets were lined with beautiful houses all built of green marble and studded everywhere with sparkling emeralds. The pavement was of the same green marble, and where the blocks were joined together were rows of emeralds. The window panes were of green glass; even the sky and the sun were green. Many people were walking about, all dressed in green clothes and with greenish skins.
+ch6_dor_005	他们都在看我们。可是没有一个人说话。	They are all looking at us. But nobody says a word.
+ch6_sc_003	那家店卖的是绿糖果和绿爆米花。	That shop sells green candy and green popcorn.
+ch6_tin_001	这儿没有马，也没有别的动物。东西都用小推车推。	There are no horses here, nor animals of any kind. They carry everything in little carts.
+ch6_lion_002	孩子们一看见我就躲到妈妈身后去了。我……我没想吓人。	The children hide behind their mothers when they see me. I... I don't mean to frighten anyone.
+ch6_child_001	一杯绿柠檬水，一个绿便士！	One green lemonade, one green penny!
+ch6_dor_006	人人都很快乐、很满足。我们去宫殿吧，就在前面。	Everyone seems happy and contented. Let us go on to the Palace; it is just ahead.
+# 6-4 The palace
+ch6_soldier_001	你们来做什么？	What do you wish?
+ch6_dor_007	我们来见伟大的奥兹。	We came here to see the Great Oz.
+ch6_soldier_002	请进。我去把你们的话带给他。	Step inside, and I will carry your message to him.
+ch6_narr_soldier_goes	他们走进宫殿的大门，进到一个大房间。地毯是绿色的，家具上镶着翡翠。士兵让他们先在门口的绿垫子上擦干净鞋子，就进去通报了。他们等了很久。	They passed through the Palace Gates and were led into a big room with a green carpet and lovely green furniture set with emeralds. The soldier had them wipe their feet upon a green mat before entering, and went to carry their message. They had to wait a long time.
+ch6_soldier_003	你见到奥兹了吗？	I have never seen him. But I spoke to him as he sat behind his screen and gave him your message.
+ch6_dor_008	他怎么说？	What did he say?
+ch6_soldier_004	他说，只要你们愿意，他可以接见你们。但你们每个人必须单独去见他，而且他一天只见一个人。所以你们要在宫殿里住上几天。我这就带你们去房间，赶了一路，先好好歇一歇。	He says that he will grant you an audience, if you so desire; but each one of you must enter his presence alone, and he will admit but one each day. Therefore, as you must remain in the Palace for several days, I will have you shown to rooms where you may rest in comfort after your journey.
+ch6_dor_009	谢谢你。奥兹真好。	Thank you. That is very kind of Oz.
+ch6_maid_001	跟我来，我带你去你的房间。	Follow me and I will show you your room.
+ch6_maid_002	这是你的房间。请把这儿当成自己的家，想要什么就拉铃。	Here is your room. Make yourself perfectly at home, and if you wish for anything ring the bell.
+ch6_dor_010	这是我见过的最可爱的小房间。	It is the sweetest little room I have ever seen.
+ch6_maid_003	奥兹明天早上会派人来叫你。	Oz will send for you tomorrow morning.
+ch6_dor_011	托托，你看，床单是绿丝绸的，喷泉喷的是香水。	Look, Toto: the sheets are green silk, and the fountain sprays perfume.
+ch6_narr_night	多萝西躺在绿丝绸的床上，很快就睡着了。稻草人整夜站在房间的角落里，铁皮人躺着一动不动，狮子蜷在门口，一边想着那个一天只见一个人的奥兹。	Dorothy lay down in the green silk bed and soon fell asleep. The Scarecrow stood patiently in a corner of his room all night; the Tin Woodman lay quite still; the Lion curled up by the door, and each thought about the Oz who would see but one of them a day.
+# 6-5 The great Head (book XI)
+ch6_narr_morning	第二天早上，吃过早饭，绿衣女仆来接多萝西。	The next morning, after breakfast, the green maiden came to fetch Dorothy.
+ch6_maid_004	奥兹要见你了。你得一个人进去。穿过大厅，走廊尽头就是觐见室。	Oz will see you now. You must go in alone. Through the hall; the Throne Room is at the end of the passage.
+ch6_narr_throne_room	那是一个大大的圆厅，高高的拱顶，墙上、天花板上、地上都镶着大块的翡翠。厅正中立着一把绿色大理石宝座，形状像一把椅子，嵌满宝石，闪闪发光。	It was a big, round room with a high arched roof, and the walls and ceiling and floor were covered with large emeralds set closely together. In the centre of the room was a big throne of green marble, shaped like a chair and sparkling with gems.
+ch6_oz_001	我是奥兹，伟大而可怕的奥兹。你是谁？为什么来找我？	I am Oz, the Great and Terrible. Who are you, and why do you seek me?
+ch6_dor_012	我是多萝西，渺小而温顺的多萝西。我来请你帮忙。	I am Dorothy, the Small and Meek. I have come to you for help.
+ch6_oz_002	你的银鞋是哪儿来的？	Where did you get the silver shoes?
+ch6_dor_013	是东方的恶女巫的。我的房子落在她身上，把她压死了。	I got them from the Wicked Witch of the East, when my house fell on her and killed her.
+ch6_oz_003	你额头上的印记是哪儿来的？	Where did you get the mark upon your forehead?
+ch6_dor_014	是北方的好女巫吻的。她跟我道别，让我来找你。	That is where the Good Witch of the North kissed me when she bade me good-bye and sent me to you.
+ch6_oz_004	你要我做什么？	What do you wish me to do?
+ch6_dor_015	送我回堪萨斯，回到艾姆婶婶和亨利叔叔身边。你的国家虽然美丽，我还是不喜欢。我离开这么久，艾姆婶婶一定急坏了。	Send me back to Kansas, where my Aunt Em and Uncle Henry are. I don't like your country, although it is so beautiful. And I am sure Aunt Em will be dreadfully worried over my being away so long.
+ch6_oz_005	我为什么要替你做这件事？	Why should I do this for you?
+ch6_dor_016	因为你强大，我弱小；因为你是伟大的巫师，我只是一个小女孩。	Because you are strong and I am weak; because you are a Great Wizard and I am only a little girl.
+ch6_oz_006	可你强大得足以压死东方的恶女巫。	But you were strong enough to kill the Wicked Witch of the East.
+ch6_dor_017	那是碰巧的。我没有办法。	That just happened. I could not help it.
+ch6_oz_007	好，我给你我的回答。你没有权利要我送你回堪萨斯，除非你替我做一件事。在这个国家，每个人得到什么，都要付出什么。你要我用魔法送你回家，就得先替我做一件事。你帮我，我就帮你。	Well, I will give you my answer. You have no right to expect me to send you back to Kansas unless you do something for me in return. In this country everyone must pay for everything he gets. If you wish me to use my magic power to send you home again you must do something for me first. Help me and I will help you.
+ch6_dor_018	我要做什么？	What must I do?
+ch6_oz_008	杀死西方的恶女巫。	Kill the Wicked Witch of the West.
+ch6_dor_019	可我做不到！	But I cannot!
+ch6_oz_009	你压死了东方的女巫，你脚上穿着有强大魔力的银鞋。这片土地上只剩下一个恶女巫了。等你能告诉我她死了，我就送你回堪萨斯，在那之前不行。	You killed the Witch of the East and you wear the silver shoes, which bear a powerful charm. There is now but one Wicked Witch left in all this land, and when you can tell me she is dead I will send you back to Kansas, but not before.
+ch6_dor_020	我从来没有存心杀过什么东西。就算我想，又怎么杀得了恶女巫？你这么伟大、这么可怕，自己都杀不了她，怎么能指望我呢？	I never killed anything, willingly. And even if I wanted to, how could I kill the Wicked Witch? If you, who are Great and Terrible, cannot kill her yourself, how do you expect me to do it?
+ch6_oz_010	我不知道。可这就是我的回答。恶女巫不死，你就再也见不到你的叔叔婶婶。记住，那个女巫是恶的，恶极了，她该死。现在去吧，事情没办成之前，别再来求见我。	I do not know; but that is my answer, and until the Wicked Witch dies you will not see your uncle and aunt again. Remember that the Witch is Wicked, tremendously Wicked, and ought to be killed. Now go, and do not ask to see me again until you have done your task.
+ch6_narr_dismissed	多萝西难过地走出觐见室。稻草人、铁皮人和狮子都在等着，想知道奥兹对她说了什么。	Sorrowfully Dorothy left the Throne Room and went back to where the Lion and the Scarecrow and the Tin Woodman were waiting to hear what Oz had said to her.
+ch6_dor_021	没有希望了。奥兹说，我不杀死西方的恶女巫，他就不送我回家。可我永远也做不到。	There is no hope for me, for Oz will not send me home until I have killed the Wicked Witch of the West; and that I can never do.
+ch6_sc_004	别急。明天轮到我。也许他对我说的不一样。	Don't fret. Tomorrow it is my turn. Perhaps he will say something different to me.
+ch6_tin_002	我们都在这儿陪你。	We are all here with you.
+ch6_lion_003	一个人进去……我光是想想就发抖。	Going in alone... I shiver just to think of it.
+# 6-6 The other audiences (storybook pages painted by the throne room's own camera)
+ch6_narr_next_day	又过了一夜。	Another night passed.
+ch6_sc_005	该我去了。我去试试，看他会不会给我脑子。	It is my turn. I will go and see whether he will give me brains.
+ch6_narr_lady_1	稻草人走进觐见室。宝座上坐的不是大头，而是一位极美丽的夫人：绿色的薄纱长裙，头上一顶绿宝石的王冠，肩上长着一对翅膀，颜色鲜艳，薄得风一吹就会动。	The Scarecrow went into the Throne Room. On the throne sat, not the great Head, but a most lovely Lady. She was dressed in green silk gauze and wore upon her flowing green locks a crown of jewels. Growing from her shoulders were wings, gorgeous in colour and so light that they fluttered if the slightest breath of air reached them.
+ch6_narr_lady_2	“我是奥兹，伟大而可怕的奥兹。你是谁？为什么来找我？”“我只是一个稻草人，肚子里塞的是草，所以没有脑子。我来求您，把我头里的草换成脑子，让我也像您国家里的人一样做个真正的人。”“我从不白白赐予恩惠。要是你替我杀死西方的恶女巫，我就给你很多很多脑子。”	"I am Oz, the Great and Terrible. Who are you, and why do you seek me?" "I am only a Scarecrow, stuffed with straw. Therefore I have no brains, and I come to you praying that you will put brains in my head instead of straw, so that I may become as much a man as any other in your dominions." "I never grant favors without some return. If you will kill for me the Wicked Witch of the West, I will bestow upon you a great many brains."
+ch6_sc_006	他变成了一位美丽的夫人。可她说的和对你说的一样：杀死西方的恶女巫。	He was a lovely Lady. But she said what he said to you: kill the Wicked Witch of the West.
+ch6_dor_022	可是……	But...
+ch6_sc_007	看来我们是躲不过了。	I'm afraid we're in for it.
+ch6_tin_003	明天我去。我倒要看看，他对我又是什么样子。	Tomorrow I will go. I should like to see what shape he takes for me.
+ch6_narr_beast_1	铁皮人走进觐见室。宝座上既没有大头也没有夫人，而是一头极可怕的野兽：大得像一头象，头像犀牛，脸上长着五只眼睛，身上伸出五条长胳膊，还有五条又细又长的腿，浑身是浓密的毛。	The Tin Woodman went into the Throne Room. On the throne was neither the Head nor the Lady, but a most terrible Beast. It was nearly as big as an elephant, with a head like that of a rhinoceros, only there were five eyes in its face. There were five long arms growing out of its body, and it also had five long, slim legs, and thick, woolly hair covered every part of it.
+ch6_narr_beast_2	“我是奥兹，伟大而可怕的奥兹。你是谁？为什么来找我？”“我是一个伐木工，身体是铁皮做的，所以没有心，不会爱。求您给我一颗心，让我像别人一样。”“想要就得自己挣。帮多萝西杀死西方的恶女巫。女巫死了再来找我，我会给你全奥兹国最大、最善良、最有爱的一颗心。”	"I am Oz, the Great and Terrible. Who are you, and why do you seek me?" "I am a Woodman, and made of tin. Therefore I have no heart, and cannot love. I pray you to give me a heart that I may be as other men are." "If you desire it, you must earn it. Help Dorothy to kill the Wicked Witch of the West. When the Witch is dead, come to me, and I will then give you the biggest and kindest and most loving heart in all the Land of Oz."
+ch6_tin_004	他是一头可怕的野兽，五只眼睛，五条胳膊。可说的还是那句话。	He was a terrible Beast, with five eyes and five arms. But he said the same thing.
+ch6_sc_008	一个大头，一位夫人，一头野兽。明天狮子看见的又会是什么？	A Head, a Lady, a Beast. What will the Lion see tomorrow?
+ch6_tin_005	不管是什么，他要的都是同一件事。	Whatever it is, he wants the same one thing.
+ch6_lion_004	该我了。我……我要是见到的是野兽，就大吼一声吓他；要是美丽的夫人，就假装扑上去。要是大头……我就任他摆布。	It is my turn. If... if it is a Beast, I shall roar my loudest and frighten him; if it is the lovely Lady, I shall pretend to spring upon her. If it is the great Head... I shall be at his mercy.
+ch6_narr_fire_1	狮子走进觐见室。宝座前空空的，宝座上方悬着一团火球，烧得又猛又亮，他几乎没法看它。他想走近些，火太烫，烧着了他的胡须，他只好发着抖退回门边。	The Lion went into the Throne Room. Before the throne was nothing, but over it hung a Ball of Fire, so fierce and glowing he could scarcely bear to gaze upon it. He tried to go nearer, but the heat was so intense that it singed his whiskers, and he crept back tremblingly to a spot nearer the door.
+ch6_narr_fire_2	“我是奥兹，伟大而可怕的奥兹。你是谁？为什么来找我？”“我是一头胆小的狮子，什么都怕。我来求您给我勇气，好让我真的成为百兽之王。”“把恶女巫死了的证据拿来，那一刻我就给你勇气。可只要女巫活着，你就只能做一个胆小鬼。”	"I am Oz, the Great and Terrible. Who are you, and why do you seek me?" "I am a Cowardly Lion, afraid of everything. I came to you to beg that you give me courage, so that in reality I may become the King of Beasts, as men call me." "Bring me proof that the Wicked Witch is dead, and that moment I will give you courage. But as long as the Witch lives you must remain a coward."
+ch6_lion_005	是一团火球！烧着了我的胡子。他说……等女巫死了再给我勇气。	It was a Ball of Fire! It singed my whiskers. He says... he will give me courage when the Witch is dead.
+ch6_dor_023	他对我们四个说的都是同一句话。	He said the same thing to all four of us.
+ch6_lion_006	那现在该怎么办？	What shall we do now?
+# 6-7 West (book XII)
+ch6_dor_024	我们现在该怎么办？	What shall we do now?
+ch6_lion_007	只有一件事可做：去温基人的国土，找到恶女巫，除掉她。	There is only one thing we can do, and that is to go to the land of the Winkies, seek out the Wicked Witch, and destroy her.
+ch6_dor_025	可要是做不到呢？	But suppose we cannot?
+ch6_lion_008	那我就永远没有勇气。	Then I shall never have courage.
+ch6_sc_009	我就永远没有脑子。	And I shall never have brains.
+ch6_tin_006	我就永远没有心。	And I shall never have a heart.
+ch6_dor_026	我就永远见不到艾姆婶婶和亨利叔叔了。	And I shall never see Aunt Em and Uncle Henry.
+ch6_dor_027	我想我们只能试一试。可是我真的不想杀任何人，就算是为了再见到艾姆婶婶。	I suppose we must try it; but I am sure I do not want to kill anybody, even to see Aunt Em again.
+ch6_lion_009	我跟你一起去。可我太胆小，杀不了女巫。	I will go with you; but I'm too much of a coward to kill the Witch.
+ch6_sc_010	我也去。不过我是个傻瓜，帮不上什么忙。	I will go too; but I shall not be of much help to you, I am such a fool.
+ch6_tin_007	我连伤害一个女巫的心都没有。可你要是去，我一定跟你去。	I haven't the heart to harm even a Witch; but if you go I certainly shall go with you.
+ch6_dor_028	守门人，请帮我们开锁。我们要去西边了。	Guardian, please unlock our spectacles. We are going west.
+ch6_guard_008	去西边？好吧。把眼镜都还给我，放回箱子里。	West? Very well. Give me the spectacles; back into the box they go.
+ch6_narr_unlocked	守门人用钥匙打开每一副眼镜，把它们放回大箱子里。绿色从他们眼前退去，世界又是原来的颜色了。	The Guardian of the Gates unlocked their spectacles with his key and put them back into the great box. The green went out of their eyes, and the world had its own colours again.
+ch6_dor_029	哪条路通向西方的恶女巫？	Which road leads to the Wicked Witch of the West?
+ch6_guard_009	没有路。没有人想往那边走。	There is no road. No one ever wishes to go that way.
+ch6_dor_030	那我们怎么找到她？	How, then, are we to find her?
+ch6_guard_010	那容易。她一知道你们到了温基人的国土，就会来找你们，把你们都变成她的奴隶。	That will be easy, for when she knows you are in the country of the Winkies she will find you, and make you all her slaves.
+ch6_dor_031	也许不会。我们是要去除掉她的。	Perhaps not, for we mean to destroy her.
+ch6_guard_011	哦，那就不一样了。从来没有人除掉过她，所以我自然以为她会把你们变成奴隶。可你们要小心，她又恶又凶，不会让你们轻易除掉她。	Oh, that is different. No one has ever destroyed her before, so I naturally thought she would make slaves of you, as she has of the rest. But take care; for she is wicked and fierce, and may not allow you to destroy her.
+ch6_guard_012	一直往西走，朝着太阳落下的方向，你们一定能找到她。	Keep to the West, where the sun sets, and you cannot fail to find her.
+ch6_sc_011	太阳落下的方向。好记。	Where the sun sets. Easy to remember.
+ch6_dor_032	托托，来。我们往西走。	Come, Toto. We go west.
+ch6_end_1	他们谢过守门人，走出了翡翠城。没有路，只有田野，和落向西边的太阳。	They thanked the Guardian of the Gates and walked out of the Emerald City. There was no road, only the fields, and the sun going down in the west.
+ch6_end_2	奥兹见了他们四个人，每次都是另一副样子，可每次要的都是同一件事。多萝西想：他要的东西，是我们谁都不想做的。可是我们四个一起走。	Oz had seen all four of them, in a different shape each time, and each time he had asked for the same one thing. Dorothy thought: what he asks is what none of us wants to do. But the four of us go together.
+ch6_end_card	第六章 · 完	End of Chapter Six
+# Objectives, hints, prompts
+ch6_obj_gate	到城门前，按铃（按 F）	Go to the gate and ring the bell (press F)
+ch6_obj_spectacles	从箱子里取绿眼镜（按 F）	Take the green spectacles from the chest (press F)
+ch6_obj_palace	沿大街走到宫殿	Follow the street to the Palace
+ch6_obj_room	跟着女仆去你的房间	Follow the maid to your room
+ch6_obj_throne	穿过大厅，去觐见室	Through the hall to the Throne Room
+ch6_obj_head	走到宝座前	Go up to the throne
+ch6_obj_back	回大厅找伙伴们	Go back to your friends in the hall
+ch6_obj_wait	等伙伴回来（可以四处走走）	Wait for your friend to come back (you may walk about)
+ch6_obj_leave	回城门，请守门人开锁（按 F）	Back to the gate: ask the Guardian to unlock the spectacles (press F)
+ch6_obj_west	出城，往西走	Leave the city and go west
+ch6_prompt_bell	F  按铃	F  Ring the bell
+ch6_prompt_chest	F  取眼镜	F  Take the spectacles
+ch6_prompt_ask	F  请守门人开锁	F  Ask the Guardian to unlock
+ch6_hint_gate	铃铛在大门右边的柱子上，走过去按 F。	The bell is on the pillar to the right of the gate. Go up to it and press F.
+ch6_hint_chest	箱子在守门人房间的右边，走到跟前按 F。	The chest is on the right of the Guardian's room. Go up to it and press F.
+ch6_hint_palace	宫殿在大街尽头，广场的北边。	The Palace is at the end of the street, on the north side of the square.
+ch6_hint_room	女仆在等你。房间在大厅西边。	The maid is waiting for you. The room is on the west side of the hall.
+ch6_hint_throne	觐见室的门在大厅后面的走廊尽头。	The Throne Room's door is at the end of the passage behind the hall.
+ch6_hint_head	再走近些，站到宝座前面。	Go closer, and stand before the throne.
+ch6_hint_back	原路回大厅，伙伴们在等你。	Back the way you came; your friends are waiting in the hall.
+ch6_hint_leave	沿大街回到城门，守门人在他的小房间里。	Back down the street to the gate; the Guardian is in his little room.
+ch6_hint_west	出了大门往左，朝太阳落下的方向走。	Out of the gate and to the left, toward where the sun sets.

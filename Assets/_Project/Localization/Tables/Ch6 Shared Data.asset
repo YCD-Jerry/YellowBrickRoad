@@ -1,0 +1,608 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: Ch6 Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: Ch6
+  m_TableCollectionNameGuidString: 2b5443084be535040b7ca3ab9058be8e
+  m_Entries:
+  - m_Id: 2469388288
+    m_Key: ch6_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2674909184
+    m_Key: ch6_card_blurb
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2674909185
+    m_Key: ch6_spk_guardian
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2674909186
+    m_Key: ch6_spk_soldier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2674909187
+    m_Key: ch6_spk_maid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2674909188
+    m_Key: ch6_spk_oz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2674909189
+    m_Key: ch6_spk_child
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2674909190
+    m_Key: ch6_spk_lion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2674909191
+    m_Key: ch6_spk_tinman
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103488
+    m_Key: ch6_spk_scarecrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103489
+    m_Key: ch6_intro_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103490
+    m_Key: ch6_intro_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103491
+    m_Key: ch6_dor_001
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103492
+    m_Key: ch6_sc_001
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103493
+    m_Key: ch6_lion_001
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103494
+    m_Key: ch6_narr_wall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103495
+    m_Key: ch6_narr_bell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103496
+    m_Key: ch6_guard_001
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103497
+    m_Key: ch6_dor_002
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103498
+    m_Key: ch6_guard_002
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103499
+    m_Key: ch6_sc_002
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103500
+    m_Key: ch6_guard_003
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103501
+    m_Key: ch6_dor_003
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103502
+    m_Key: ch6_guard_004
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103503
+    m_Key: ch6_narr_spectacles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103504
+    m_Key: ch6_guard_005
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103505
+    m_Key: ch6_dor_004
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103506
+    m_Key: ch6_guard_006
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103507
+    m_Key: ch6_narr_locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103508
+    m_Key: ch6_guard_007
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103509
+    m_Key: ch6_narr_street
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103510
+    m_Key: ch6_dor_005
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103511
+    m_Key: ch6_sc_003
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103512
+    m_Key: ch6_tin_001
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103513
+    m_Key: ch6_lion_002
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103514
+    m_Key: ch6_child_001
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103515
+    m_Key: ch6_dor_006
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103516
+    m_Key: ch6_soldier_001
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103517
+    m_Key: ch6_dor_007
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103518
+    m_Key: ch6_soldier_002
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103519
+    m_Key: ch6_narr_soldier_goes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103520
+    m_Key: ch6_soldier_003
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103521
+    m_Key: ch6_dor_008
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103522
+    m_Key: ch6_soldier_004
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103523
+    m_Key: ch6_dor_009
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103524
+    m_Key: ch6_maid_001
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103525
+    m_Key: ch6_maid_002
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103526
+    m_Key: ch6_dor_010
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103527
+    m_Key: ch6_maid_003
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103528
+    m_Key: ch6_dor_011
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103529
+    m_Key: ch6_narr_night
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103530
+    m_Key: ch6_narr_morning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103531
+    m_Key: ch6_maid_004
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103532
+    m_Key: ch6_narr_throne_room
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103533
+    m_Key: ch6_oz_001
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103534
+    m_Key: ch6_dor_012
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103535
+    m_Key: ch6_oz_002
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103536
+    m_Key: ch6_dor_013
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103537
+    m_Key: ch6_oz_003
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103538
+    m_Key: ch6_dor_014
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103539
+    m_Key: ch6_oz_004
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103540
+    m_Key: ch6_dor_015
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103541
+    m_Key: ch6_oz_005
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103542
+    m_Key: ch6_dor_016
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103543
+    m_Key: ch6_oz_006
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103544
+    m_Key: ch6_dor_017
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103545
+    m_Key: ch6_oz_007
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103546
+    m_Key: ch6_dor_018
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103547
+    m_Key: ch6_oz_008
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103548
+    m_Key: ch6_dor_019
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103549
+    m_Key: ch6_oz_009
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2679103550
+    m_Key: ch6_dor_020
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297792
+    m_Key: ch6_oz_010
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297793
+    m_Key: ch6_narr_dismissed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297794
+    m_Key: ch6_dor_021
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297795
+    m_Key: ch6_sc_004
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297796
+    m_Key: ch6_tin_002
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297797
+    m_Key: ch6_lion_003
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297798
+    m_Key: ch6_narr_next_day
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297799
+    m_Key: ch6_sc_005
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297800
+    m_Key: ch6_narr_lady_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297801
+    m_Key: ch6_narr_lady_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297802
+    m_Key: ch6_sc_006
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297803
+    m_Key: ch6_dor_022
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297804
+    m_Key: ch6_sc_007
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297805
+    m_Key: ch6_tin_003
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297806
+    m_Key: ch6_narr_beast_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297807
+    m_Key: ch6_narr_beast_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297808
+    m_Key: ch6_tin_004
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297809
+    m_Key: ch6_sc_008
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297810
+    m_Key: ch6_tin_005
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297811
+    m_Key: ch6_lion_004
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297812
+    m_Key: ch6_narr_fire_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297813
+    m_Key: ch6_narr_fire_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297814
+    m_Key: ch6_lion_005
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297815
+    m_Key: ch6_dor_023
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297816
+    m_Key: ch6_lion_006
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297817
+    m_Key: ch6_dor_024
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297818
+    m_Key: ch6_lion_007
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297819
+    m_Key: ch6_dor_025
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297820
+    m_Key: ch6_lion_008
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297821
+    m_Key: ch6_sc_009
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297822
+    m_Key: ch6_tin_006
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297823
+    m_Key: ch6_dor_026
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297824
+    m_Key: ch6_dor_027
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297825
+    m_Key: ch6_lion_009
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297826
+    m_Key: ch6_sc_010
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297827
+    m_Key: ch6_tin_007
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297828
+    m_Key: ch6_dor_028
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297829
+    m_Key: ch6_guard_008
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297830
+    m_Key: ch6_narr_unlocked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297831
+    m_Key: ch6_dor_029
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297832
+    m_Key: ch6_guard_009
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297833
+    m_Key: ch6_dor_030
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297834
+    m_Key: ch6_guard_010
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297835
+    m_Key: ch6_dor_031
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297836
+    m_Key: ch6_guard_011
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297837
+    m_Key: ch6_guard_012
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297838
+    m_Key: ch6_sc_011
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297839
+    m_Key: ch6_dor_032
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297840
+    m_Key: ch6_end_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297841
+    m_Key: ch6_end_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297842
+    m_Key: ch6_end_card
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297843
+    m_Key: ch6_obj_gate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297844
+    m_Key: ch6_obj_spectacles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297845
+    m_Key: ch6_obj_palace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297846
+    m_Key: ch6_obj_room
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297847
+    m_Key: ch6_obj_throne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297848
+    m_Key: ch6_obj_head
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297849
+    m_Key: ch6_obj_back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297850
+    m_Key: ch6_obj_wait
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297851
+    m_Key: ch6_obj_leave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297852
+    m_Key: ch6_obj_west
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297853
+    m_Key: ch6_prompt_bell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297854
+    m_Key: ch6_prompt_chest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297855
+    m_Key: ch6_prompt_ask
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297856
+    m_Key: ch6_hint_gate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297857
+    m_Key: ch6_hint_chest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297858
+    m_Key: ch6_hint_palace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297859
+    m_Key: ch6_hint_room
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297860
+    m_Key: ch6_hint_throne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297861
+    m_Key: ch6_hint_head
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297862
+    m_Key: ch6_hint_back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297863
+    m_Key: ch6_hint_leave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2683297864
+    m_Key: ch6_hint_west
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 4900697664268009623
+  references:
+    version: 2
+    RefIds:
+    - rid: 4900697664268009623
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1793139892290

@@ -1893,3 +1893,21 @@ c) Late afternoon, seen from a little behind and above: {DOROTHY_OZ} with {TOTO}
   8. SFX-56 砍树：斧子砍木头 3 个变体 + 小树倒地（铁皮人砍树，现在用 SFX-23 顶着）
   9. SFX-57 猫的嘶叫 / 低吼 1–2 个（野猫，不要太凶）
 - 验收：每条写出处页面、作者、许可、时长；能解码；循环的标明是否无缝。
+
+## R. 第六章 · 翡翠城（2026-10-28 早，Claude 第六章工作会话）
+
+> 第六章「翡翠城」的灰盒已能从地图进入、从头玩到尾（`docs/chapters/ch6_emerald_city.md`，`Ch6Builder.cs`）。翡翠城总览 ART-150 和一级资产 ART-151~168 已在 O 节下单，这里**不重复**；只补四幅觐见布景的参考。画面以 `docs/REFERENCE_SAC.md` 为准，先读第 B 节。排在 ART-170~173 之后。
+
+### [ART-183] 第六章觐见布景四幅：大头、美丽的夫人、可怕的野兽、火球
+- 状态：待做
+- 为什么：原著第十一章奥兹四天四副样子。游戏里多萝西亲眼见大头（玩家镜头），其他三次是"绘本页"：觐见室里的布景由相机画成插图。现在四个化身都是方块（`OZ_GreatHead` 方块头 + 发光球、`OZ_LovelyLady` 方块人 + 翅膀、`OZ_TerribleBeast` 五眼五臂方块、`OZ_BallOfFire` 发光球）。这四小图给 Tripo（夫人、野兽、ART-165 的大头已有）和给 Unity 特效（火球）定画面，也给绘本页的构图定稿。ART-165 大头、ART-162 觐见室、ART-163 宝座已下单，本单只要四幅**布景**（化身在宝座上 / 旁 / 上方的样子）。
+- 输出文件：`concept/ART-183_ch6_audiences_v1.png`，再拆 `_head` `_lady` `_beast` `_fire` 四张
+- 尺寸：整图 2048x1152，四格横排（每格 16:9 可单独截）；每格是同一个机位：从觐见室门口看向宝座，绿大理石圆厅、高拱顶、墙上大翡翠，正中绿大理石宝座
+- 内容：① 宝座中央悬着一个没有身体的巨大光头，眼睛转向观者，嘴微张，身后一团柔光；② 宝座上坐着美丽的夫人，绿薄纱裙，肩上薄翅，头戴绿宝石冠；③ 宝座前一头犀牛头的毛茸茸野兽，脸上五只眼、五条胳膊、五条细腿，大得像象；④ 宝座上方悬一团猛烈的火球，热得发白，宝座空着。全按 1900 原著，不要电影的幕布和操纵台。
+- 自查：四格机位、宝座、厅完全一致，只换化身；火球那格要能看出热（空气扭曲、地上的橙光）。
+- 画风：选定画风
+- 提示词：
+
+```text
+Four panels in a row, the same camera in each: looking from the doorway of a great round throne room toward its throne. Green marble walls and a high arched roof set with large emeralds, a throne of green marble in the centre, sparkling with gems, everything lit soft green. Panel one: an enormous bald head without any body hovers over the seat of the throne, its eyes turned toward the viewer, its mouth slightly open, a soft ball of light behind it. Panel two: a most lovely lady sits on the throne, in a gown of green silk gauze, gauzy wings on her shoulders, a crown of green jewels on her flowing hair. Panel three: a terrible beast stands before the throne, as big as an elephant, with a head like a rhinoceros but five eyes, five long arms, five slim legs, and thick woolly hair. Panel four: the throne is empty and above it hangs a fierce ball of fire, so bright it is nearly white, orange light on the marble floor and the air shimmering with heat. From the 1900 Wizard of Oz book, not the film: no curtains, no machinery. No text, no watermark. {STYLE}
+```
