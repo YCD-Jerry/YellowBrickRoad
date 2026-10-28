@@ -92,10 +92,11 @@ namespace YBR.EditorTools
                     return;
                 bool own = t.TryGetComponent<Renderer>(out _) || t.TryGetComponent<Collider>(out _);
                 bool small = foot.width <= 14f && foot.height <= 14f;
-                // An empty node holding several things (148 sunflowers, Chapter 1, 2026-10-29) is a group, not a
-                // thing: one is only a model placed whole (a tree) or a small piece built of parts (under 3 m).
-                bool oneThing = own || UnityEditor.PrefabUtility.IsAnyPrefabInstanceRoot(t.gameObject) || (foot.width <= 3f && foot.height <= 3f);
-                if (small && !oneThing && t.childCount > 0)
+                // An empty node holding several things is a group, never one thing (Chapter 1's 148 sunflowers and
+                // Chapter 2's Flowers, Rocks and Sunflowers moved or went whole, 2026-10-29): it is always opened.
+                // One thing is what has its own renderer or collider, or a model placed whole (a tree).
+                bool oneThing = own || UnityEditor.PrefabUtility.IsAnyPrefabInstanceRoot(t.gameObject) || t.childCount <= 1;
+                if (!oneThing)
                 {
                     foreach (Transform child in t)
                         Visit(child);
