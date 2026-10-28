@@ -17,7 +17,7 @@
 | 2-0 | 标题卡、开场旁白 | 黑场；旁白页按空格翻 |
 | 2-1 | 沿黄砖路往北走，路边有井、干草堆、鞠躬的芒奇金人三处细节 | 自由走，台词用 `Musing` 自动推进；镜头永远是玩家的 |
 | 2-2 | 走近玉米地：乌鸦飞走，稻草人眨眼、点头，按 F 和他说话 | 对话时多萝西站住（`SetPlayerControl(false)`），镜头仍可转 |
-| 2-3 | **按住 F** 把他从杆子上抱下来 | 他落地、伸懒腰；自我介绍；托托对他低吼；篮子交给他拿 |
+| 2-3 | **按住 F** 助力稻草人重回地面 | 他落地、伸懒腰；自我介绍；托托对他低吼；篮子交给他拿 |
 | 2-4 | 和稻草人一起走到岔路口 | 稻草人用 NavMesh 跟随（和托托一样的 `CompanionFollower`） |
 | 2-5 | 路标倒了；稻草人"帮不上忙"，但给出两条线索；选一条路 | 选错：托托叫、稻草人温柔提示，绕回来再选；**没有失败** |
 | 2-6 | 选对后主题句；走到森林边缘 | 结尾旁白、章末卡、回地图 |
@@ -54,11 +54,11 @@
 - `ch2_dor_008` ｜ 多萝西 ｜ 我很好，谢谢你。你好吗？ ｜ **原著** I'm pretty well, thank you. How do you do?
 - `ch2_sc_003` ｜ 稻草人 ｜ 我不太好。白天黑夜都挂在这上面吓乌鸦，实在太无聊了。 ｜ **原著** I'm not feeling well, for it is very tedious being perched up here night and day to scare away crows.
 - `ch2_dor_009` ｜ 多萝西 ｜ 你不能下来吗？ ｜ **原著** Can't you get down?
-- `ch2_sc_004` ｜ 稻草人 ｜ 不能，这根杆子从我背后插进去了。要是你肯帮我把杆子拿掉，我会非常感激你。 ｜ **原著** No, for this pole is stuck up my back. If you will please take away the pole I shall be greatly obliged to you.
+- `ch2_sc_004` ｜ 稻草人 ｜ 不能，这根杆子从我背后插进去了。要是你肯帮我一把，让我重回地面，我会非常感激你。 ｜ No, for this pole is stuck up my back. If you will please help me back to the ground, I shall be greatly obliged to you.（改自原著 "If you will please take away the pole"：不写多萝西的具体动作，见下注）
 
 ### 2-3 放他下来（按住 F）
 
-- 落地旁白 `ch2_narr_lift` ｜ 旁白 ｜ 多萝西伸出两只手，把他从杆子上抱了下来。他里面塞的是稻草，轻得很。 ｜ **原著** Dorothy reached up both arms and lifted the figure off the pole, for, being stuffed with straw, it was quite light.
+- 落地旁白 `ch2_narr_lift` ｜ 旁白 ｜ 在多萝西的助力下，稻草人终于离开了杆子，稳稳地回到了地面上。 ｜ With Dorothy's help the Scarecrow left his pole at last, and stood safe on the ground again.（不再引原著 "reached up both arms and lifted the figure off the pole"，见下注）
 - `ch2_sc_005` ｜ 稻草人 ｜ 太感谢你了。我觉得自己像个新人了。 ｜ **原著** Thank you very much. I feel like a new man.
 - `ch2_sc_006` ｜ 稻草人 ｜ 你是谁呀？你要去哪儿？ ｜ **原著** Who are you? And where are you going?
 - `ch2_dor_010` ｜ 多萝西 ｜ 我叫多萝西。我要去翡翠城，请伟大的奥兹送我回堪萨斯。 ｜ **原著** My name is Dorothy, and I am going to the Emerald City, to ask the Great Oz to send me back to Kansas.
@@ -95,7 +95,9 @@
 
 ### 目标、提示、按键
 
-见 `Ch2.tsv` 的 `ch2_obj_*`、`ch2_hint_*`、`ch2_prompt_*`。互动键永远是 **F**；按住 F 的只有"把他抱下来"一处（1.8 秒）。
+见 `Ch2.tsv` 的 `ch2_obj_*`、`ch2_hint_*`、`ch2_prompt_*`。互动键永远是 **F**；按住 F 的只有"助力稻草人重回地面"一处（1.8 秒）。
+
+> **用词规定（用户 2026-10-28）**：本章所有文字（目标、提示、旁白、台词）都不写多萝西把稻草人"抱下来""拿掉杆子"这类具体动作，因为游戏里还做不出她真的把他弄下来的动作；只用"助力""帮一把""重回地面"这类说法。
 
 ## 场景布局（灰盒，Ch2Builder）
 

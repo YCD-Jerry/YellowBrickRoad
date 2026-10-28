@@ -110,13 +110,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1626333201
-    m_Localized: No, for this pole is stuck up my back. If you will please take away
-      the pole I shall be greatly obliged to you.
+    m_Localized: No, for this pole is stuck up my back. If you will please help me
+      back to the ground, I shall be greatly obliged to you.
     m_Metadata:
       m_Items: []
   - m_Id: 1626333202
-    m_Localized: Dorothy reached up both arms and lifted the figure off the pole,
-      for, being stuffed with straw, it was quite light.
+    m_Localized: With Dorothy's help the Scarecrow left his pole at last, and stood
+      safe on the ground again.
     m_Metadata:
       m_Items: []
   - m_Id: 1626333203
@@ -252,7 +252,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1626333232
-    m_Localized: Lift the Scarecrow off his pole (hold F)
+    m_Localized: Help the Scarecrow back to the ground (hold F)
     m_Metadata:
       m_Items: []
   - m_Id: 1626333233
