@@ -37,10 +37,12 @@ FIGURES = {
     # The twelve-year-old Dorothy (ART-129). Straight from Tripo her skeleton is in centimetres under a
     # 0.01 root, and Unity's Humanoid avatar took those as metres (human scale 71.6 instead of ~0.72): every
     # clip played her 100 m tall. Exported from here like the others, her bones are in metres.
-    "Dorothy": ("dorothy12", 1.45, "Dorothy", None),
+    # 2026-10-28: the user had GPT redraw her (ART-130 dorothy14 v2) and ruled that EVERY Dorothy uses that one
+    # model, so the Kansas and the Oz Dorothy are both built from the dorothy14_oz Tripo export.
+    "Dorothy": ("dorothy14_oz", 1.45, "Dorothy", None),
     # ART-130: the same girl in her Oz clothes (blue gingham, pink sunbonnet, silver shoes); Chapter 1 swaps
     # her in when she dresses at the washstand.
-    "DorothyOz": ("dorothy12_oz", 1.45, "Dorothy", None),
+    "DorothyOz": ("dorothy14_oz", 1.45, "Dorothy", None),
     # ART-134: the Tin Woodman (Chapter 3), a head taller than Dorothy; funnel hat included in his height.
     "TinWoodman": ("tin_woodman", 1.80, "TinWoodman", None),
     # ART-132 v4: the Scarecrow (Chapter 2), blank face for the FaceExpression decal; hat included in his height.
@@ -215,10 +217,6 @@ def build(root, only=None):
         export([armature, body], os.path.join(out, f"SK_{name}.fbx"))
         if hat is not None:
             export([hat], os.path.join(out, "SM_WitchHat.fbx"), armature=False)
-        if name == "Dorothy":
-            # Her texture and material live in Dorothy/Textures and Materials (CharacterArt).
-            print(f"[figure_build] {name}: {len(body.data.polygons)} faces, {height} m -> {out}")
-            continue
         textures = os.path.join(root, "SourceArt", "tripo", folder, f"{folder}_tripo_p2_v1_rigged.fbm")
         source = next(os.path.join(textures, f) for f in os.listdir(textures))
         shutil.copyfile(source, os.path.join(out, f"T_{name}_BaseColor" + os.path.splitext(source)[1]))
