@@ -258,6 +258,9 @@ namespace YBR.EditorTools
             rig.Camera.backgroundColor = new Color(0.62f, 0.78f, 0.95f);
             rig.Camera.clearFlags = CameraClearFlags.Skybox;
             rig.Camera.farClipPlane = Mathf.Max(rig.Camera.farClipPlane, 400f);
+            // Chapters' local volumes stand on Ignore Raycast (Chapter 4's DarkWoods, so ground rays miss its box).
+            var cameraData = rig.Camera.GetUniversalAdditionalCameraData();
+            cameraData.volumeLayerMask |= 1 << k_IgnoreRaycastLayer;
 
             Volume ChapterVolume(string name, float weight)
             {
