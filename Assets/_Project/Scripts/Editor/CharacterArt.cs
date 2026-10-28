@@ -197,7 +197,10 @@ namespace YBR.EditorTools
                     // The curve is read without the offset; a positive offset (it moves the baked root up) sinks
                     // the body further, so it is the other way round. Measured through the Animator: 0.96
                     // took Jog from -0.7 m to -1.4 m.
-                    float offset = mean < 0.5f ? mean - k_StandingBody : clips[c].heightOffset;
+                    // Both ways: Mixamo's "Breathing Idle" comes in with the body at about 2 (it floated
+                    // 0.78 m above the ground, 2026-10-28), the in-place walks at about 0; a clip that already
+                    // stands near 1 (a Tripo idle) gets no offset, and a replaced file never keeps the old one.
+                    float offset = Mathf.Abs(mean - k_StandingBody) > 0.1f ? mean - k_StandingBody : 0f;
                     if (Mathf.Abs(offset - clips[c].heightOffset) > 0.001f)
                     {
                         clips[c].heightOffset = offset;

@@ -11,6 +11,7 @@ namespace YBR.Gameplay
     public class HumanoidAnimator : MonoBehaviour
     {
         static readonly int k_Speed = Animator.StringToHash("Speed");
+        const float k_DeadZone = 0.1f;               // m/s; below this the figure is standing
 
         [SerializeField] Animator m_Animator;
         [SerializeField] float m_SpeedDamping = 0.1f;
@@ -56,7 +57,10 @@ namespace YBR.Gameplay
             m_LastPosition = transform.position;
 
             velocity.y = 0f;
-            m_Animator.SetFloat(k_Speed, velocity.magnitude, m_SpeedDamping, Time.deltaTime);
+            // Dead zone: controller and agent velocities jitter a few cm/s while standing, which pulled a
+            // little Walk into the blend and swung the idle legs side to side (user, 2026-10-28).
+            float speed = velocity.magnitude < k_DeadZone ? 0f : velocity.magnitude;
+            m_Animator.SetFloat(k_Speed, speed, m_SpeedDamping, Time.deltaTime);
         }
     }
 }

@@ -10,7 +10,8 @@ namespace YBR.Gameplay
     /// ground under it (terrain, the brick road, floors; figures and triggers are skipped), keeps its
     /// animated height above that ground and tilts to the slope; the hips drop by whichever foot's ground
     /// is lower, so both can reach. Needs "IK Pass" on the controller's base layer (CharacterArt and
-    /// StoryFigureAnimation set it). Added by HumanoidAnimator, so every walking figure has it.
+    /// StoryFigureAnimation set it). Added by HumanoidAnimator, so every walking figure has it. Only the
+    /// foot position is driven; the rotation goal twisted the feet (see Place).
     /// </summary>
     [RequireComponent(typeof(Animator))]
     public class FootGrounder : MonoBehaviour
@@ -65,11 +66,13 @@ namespace YBR.Gameplay
         {
             float weight = grounded ? 1f : 0f;
             m_Animator.SetIKPositionWeight(goal, weight);
-            m_Animator.SetIKRotationWeight(goal, weight * 0.7f);
+            // Position only. With the rotation goal on (0.7) the user saw every walking figure's feet twist
+            // inward, toes down and shins buckled (2026-10-28 playtest), so the clip keeps its own foot
+            // rotation; the slope tilt in Probe() stays computed for when this is revisited.
+            m_Animator.SetIKRotationWeight(goal, 0f);
             if (!grounded)
                 return;
             m_Animator.SetIKPosition(goal, position);
-            m_Animator.SetIKRotation(goal, rotation);
         }
     }
 }

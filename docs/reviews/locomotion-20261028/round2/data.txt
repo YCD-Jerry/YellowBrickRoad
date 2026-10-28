@@ -1,0 +1,5 @@
+Sampled through the Animator in a preview scene (D:/GameDev/_eval/loco_review2.cs), 2026-10-28 12:25.
+Idle = Mixamo Breathing Idle, 9.933 s, rate 1: lowest vertex -0.007 / -0.009 / -0.010 / -0.016 m
+Walk = Mixamo Walking, rate 1.28 (0.807 s cycle, 1.4 m/s): -0.037 / 0.015 / -0.037 / 0.024 m
+Run  = Mixamo Running, rate 1.40 (0.452 s cycle, 4.2 m/s): -0.005 / 0.104 / 0.040 / 0.070 m
+Breathing Idle RootT.y mean 2.059 (Walking 0.005, Running 0.037); LiftSunkenBody now offsets both ways -> Idle heightOffset 1.084.

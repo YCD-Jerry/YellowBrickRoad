@@ -38,13 +38,13 @@ ModelImporter:
     clipAnimations:
     - serializedVersion: 16
       name: Idle
-      takeName: idle.001
-      internalID: 8406360129791286164
+      takeName: mixamo.com
+      internalID: -203655887218126122
       firstFrame: 0
-      lastFrame: 368
+      lastFrame: 298
       wrapMode: 0
       orientationOffsetY: 0
-      level: 0
+      level: 1.0844907
       cycleOffset: 0
       loop: 0
       hasAdditiveReferencePose: 0
