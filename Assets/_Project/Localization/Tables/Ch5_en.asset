@@ -70,7 +70,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 930078727
-    m_Localized: 'You pick the trees and I will chop. Small ones are best: light
+    m_Localized: 'Leave it to me. Stand back, and I will pick small trees: light
       wood floats.'
     m_Metadata:
       m_Items: []
@@ -507,7 +507,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 934273039
-    m_Localized: Ask the Tin Woodman to fell trees for the raft (press F, {0}/{1})
+    m_Localized: Fell the small trees by the bank for the raft (press F, {0}/{1})
     m_Metadata:
       m_Items: []
   - m_Id: 934273040
@@ -539,7 +539,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 934273047
-    m_Localized: F  Ask the Tin Woodman to chop this tree
+    m_Localized: F  Chop this tree
     m_Metadata:
       m_Items: []
   - m_Id: 934273048
@@ -555,8 +555,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 934273051
-    m_Localized: 'The small trees by the bank: go to one and press F to ask the Tin
-      Woodman to chop.'
+    m_Localized: 'The small trees by the bank: walk up to one and press F to chop.'
     m_Metadata:
       m_Items: []
   - m_Id: 934273052
@@ -583,6 +582,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 934273057
     m_Localized: The yellow brick road runs north from the river.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 308677834694656
+    m_Localized: You are the Tin Woodman now, axe in hand.
     m_Metadata:
       m_Items: []
   references:
