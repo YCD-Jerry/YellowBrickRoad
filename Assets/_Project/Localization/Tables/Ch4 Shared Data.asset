@@ -571,6 +571,30 @@ MonoBehaviour:
     m_Key: ch4_revive
     m_Metadata:
       m_Items: []
+  - m_Id: 382616556527616
+    m_Key: ch4_dor_021
+    m_Metadata:
+      m_Items: []
+  - m_Id: 382616854323200
+    m_Key: ch4_narr_glint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 382616854323201
+    m_Key: ch4_sc_016
+    m_Metadata:
+      m_Items: []
+  - m_Id: 382616854323202
+    m_Key: ch4_tin_011
+    m_Metadata:
+      m_Items: []
+  - m_Id: 382616854323203
+    m_Key: ch4_lion_033
+    m_Metadata:
+      m_Items: []
+  - m_Id: 382616854323204
+    m_Key: ch4_dor_022
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

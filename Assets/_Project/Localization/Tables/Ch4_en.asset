@@ -527,11 +527,10 @@ MonoBehaviour:
       them. On the other side of the water they could see the road of yellow brick
       running through a beautiful country, with green meadows dotted with bright
       flowers and all the road bordered with trees hanging full of delicious fruits.
-      And far beyond, on the horizon, a spark of green.
     m_Metadata:
       m_Items: []
   - m_Id: 930078822
-    m_Localized: How shall we cross the river?
+    m_Localized: But... how shall we cross the river?
     m_Metadata:
       m_Items: []
   - m_Id: 930078823
@@ -683,6 +682,32 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 356721192067072
     m_Localized: Revive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 382616556527616
+    m_Localized: Look! On the horizon... something is shining green.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 382616854323200
+    m_Localized: The green light pulsed, brighter each time, as if it were beckoning
+      to them from very far away.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 382616854323201
+    m_Localized: The green city the crow told us about!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 382616854323202
+    m_Localized: The Emerald City. That is where Oz is.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 382616854323203
+    m_Localized: So far away... but looking at it, my heart is beating fast. And
+      this time it isn't fear.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 382616854323204
+    m_Localized: Then that's where we'll go. Come on, Toto.
     m_Metadata:
       m_Items: []
   references:

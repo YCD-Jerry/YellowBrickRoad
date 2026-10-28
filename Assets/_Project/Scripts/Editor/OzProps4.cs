@@ -227,6 +227,29 @@ namespace YBR.EditorTools
             }
         }
 
+        /// <summary>
+        /// The Emerald City far beyond the river: a cluster of tall glowing green blocks on the horizon
+        /// (emissive; the director pulses them when the friends first see it). Chapter 4's own copy of what
+        /// Chapter 3 used to build (the sighting moved here, the user, 2026-10-29). Not solid, no shadows.
+        /// </summary>
+        static List<Renderer> BuildFarEmeraldCity(Transform parent, Vector3 at)
+        {
+            var city = new GameObject("EmeraldCityFar").transform;
+            city.SetParent(parent);
+            city.position = at;
+            var renderers = new List<Renderer>();
+            foreach (var (dx, dz, w, h) in new[] { (0f, 0f, 3.2f, 13f), (-4.5f, 2f, 2.6f, 8f), (5f, -1f, 2.8f, 9f), (-9f, -2f, 2.2f, 6f), (9.5f, 2.5f, 2.4f, 7f), (2f, 5f, 2f, 5f) })
+            {
+                var tower = Slab("Tower", city, new Vector3(dx, h / 2f, dz), new Vector3(w, h, w), "Ch4_Emerald");
+                tower.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                renderers.Add(tower.GetComponent<Renderer>());
+                var spire = Slab("Spire", city, new Vector3(dx, h + 1.2f, dz), new Vector3(w * 0.4f, 2.4f, w * 0.4f), "Ch4_Emerald");
+                spire.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                renderers.Add(spire.GetComponent<Renderer>());
+            }
+            return renderers;
+        }
+
         // ---------------------------------------------------------------- Figures (boxes until Tripo)
 
         const string k_LionFolder = "Assets/_Project/Art/Characters/CowardlyLion";

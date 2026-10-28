@@ -1094,7 +1094,12 @@ namespace YBR.Narrative
                     renderer.SetPropertyBlock(block);
         }
 
-        /// <summary>The river before them, the far country, and the green spark on the horizon pulsing twice.</summary>
+        /// <summary>
+        /// The river before them and the far country; then Dorothy sees a green light on the horizon and
+        /// they all look: the Emerald City, pulsing brighter each time, and the friends' joy (moved here
+        /// from the end of Chapter 3; the user, 2026-10-29. In the book they first see it in chapter X).
+        /// Then how to cross, and the night by the river.
+        /// </summary>
         IEnumerator TheRiver()
         {
             SetPlayerControl(false);
@@ -1104,25 +1109,87 @@ namespace YBR.Narrative
             yield return Face(m_Scarecrow, north, 0.5f);
             yield return Face(m_TinMan, north, 0.5f);
             yield return Face(m_Lion, north, 0.5f);
-            StartCoroutine(GlintPulses());
             yield return m_Hud.ShowNarration(null, L("ch4_narr_river"));
+
+            // A flicker far off; she sees it first and turns to it, and so do they.
+            var city = GlintCentre();
+            var toward = city - Player.position;
+            toward.y = 0f;
+            toward.Normalize();
+            var right = Vector3.Cross(Vector3.up, toward);
+            yield return GlintFlicker();
+            yield return Face(Player, city, 0.6f);
+            yield return Conversation((Dorothy, L("ch4_dor_021")));
+            StartCoroutine(Face(m_Scarecrow, city, 0.5f));
+            StartCoroutine(Face(m_TinMan, city, 0.6f));
+            StartCoroutine(Face(m_Lion, city, 0.6f));
+            var rising = StartCoroutine(GlintRises());
+
+            // Toto dashes to the bank barking; the Scarecrow and the Lion come up beside her.
+            m_TotoBark.Bark();
+            m_Toto.MoveTo(Grounded(Player.position + toward * 3f + right * 0.6f), true);
+            m_ScarecrowFollower.MoveTo(Grounded(Player.position + toward * 1.4f - right * 1.9f), false);
+            m_LionFollower.MoveTo(Grounded(Player.position + toward * 0.8f + right * 2.4f), false);
+            yield return m_Hud.ShowNarration(null, L("ch4_narr_glint"));
+            yield return Face(m_Scarecrow, city, 0.3f);
+            yield return Conversation((Scarecrow, L("ch4_sc_016")), (TinMan, L("ch4_tin_011")));
+            yield return Face(m_Lion, city, 0.3f);
+            StartCoroutine(Squash(1.14f, 0.7f));     // he swells, proud and glad
+            yield return Conversation((Lion, L("ch4_lion_033")), (Dorothy, L("ch4_dor_022")));
+            m_TotoBark.Bark();
+            yield return rising;
+
             yield return Conversation((Dorothy, L("ch4_dor_020")), (Scarecrow, L("ch4_sc_015")), (TinMan, L("ch4_tin_010")), (Lion, L("ch4_lion_032")));
         }
 
-        IEnumerator GlintPulses()
+        /// <summary>The middle of the far green light.</summary>
+        Vector3 GlintCentre()
         {
-            for (int pulse = 0; pulse < 2; pulse++)
+            var sum = Vector3.zero;
+            int count = 0;
+            if (m_Glint != null)
+                foreach (var renderer in m_Glint)
+                    if (renderer != null)
+                    {
+                        sum += renderer.bounds.center;
+                        count++;
+                    }
+            return count > 0 ? sum / count : Player.position + Vector3.forward * 180f;
+        }
+
+        /// <summary>The first sign: two quick, faint flickers.</summary>
+        IEnumerator GlintFlicker()
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                for (float t = 0f; t < 0.5f; t += Time.deltaTime)
+                {
+                    SetGlint(Mathf.Lerp(0.6f, 2.2f, Mathf.Sin(Mathf.PI * t / 0.5f)));
+                    yield return null;
+                }
+                yield return new WaitForSeconds(0.25f);
+            }
+            SetGlint(0.9f);
+        }
+
+        /// <summary>Three slow pulses, each brighter than the last, settling to a steady glow.</summary>
+        IEnumerator GlintRises()
+        {
+            float[] peaks = { 3.5f, 5.5f, 8f };
+            float rest = 0.9f;
+            foreach (var peak in peaks)
             {
                 const float seconds = 1.6f;
                 for (float t = 0f; t < seconds; t += Time.deltaTime)
                 {
                     float k = Mathf.Sin(Mathf.PI * t / seconds);
-                    SetGlint(Mathf.Lerp(0.6f, 6f, k * k));
+                    SetGlint(Mathf.Lerp(rest, peak, k * k));
                     yield return null;
                 }
-                yield return new WaitForSeconds(0.5f);
+                rest += 0.5f;
+                yield return new WaitForSeconds(0.4f);
             }
-            SetGlint(1.4f);
+            SetGlint(2.4f);
         }
     }
 }

@@ -78,7 +78,7 @@ namespace YBR.EditorTools
             ProjectSetup.EnsureFolder(k_MaterialDir);
             OzMaterials();
             ScarecrowMaterials();
-            Ch3Materials();         // the far Emerald City's glow and the notch's heartwood are Chapter 3's materials
+            Ch3Materials();         // the notch's heartwood is Chapter 3's material
             Ch4Materials();
             s_Ch4RoadSouth = Curve(TileExport.SeamRoad(k_Ch4RoadSouthBends));   // the road over the south seam (Chapter 3's)
             s_Ch4RoadMid = Curve(k_Ch4RoadMidBends);
@@ -127,7 +127,7 @@ namespace YBR.EditorTools
             var gates = BuildGulf(forest, "Gulf2", k_Gulf2, k_BridgeTreeBase.x, 2.8f, 32);
             var bridge = BuildBridgeTree(forest, k_BridgeTreeBase, k_BridgeTreeLength, k_Gulf2, Ch4("ch4_prompt_chop_tree"), Ch4("ch4_prompt_chop_root"));
             BuildRiver(forest);
-            var glint = BuildEmeraldGlint(forest, k_Ch4EmeraldSpot);
+            var glint = BuildFarEmeraldCity(forest, k_Ch4EmeraldSpot);
             BuildDeepSunShafts(forest);
             BuildDeepForest(forest, Ch4Bare, -60f, k_Ch4ForestEnd, s_Ch4RoadMid, 23);
             BuildDeepForestGrass(forest);
@@ -278,6 +278,12 @@ namespace YBR.EditorTools
                 floor.SetColor("_BaseColor", new Color(0.54f, 0.58f, 0.44f));
                 EditorUtility.SetDirty(floor);
             }
+            // The Emerald City far off on the horizon: glowing green (the director pulses it when they first see it).
+            var emerald = Mat("Ch4_Emerald", new Color(0.2f, 0.9f, 0.45f));
+            emerald.EnableKeyword("_EMISSION");
+            emerald.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            emerald.SetColor("_EmissionColor", new Color(0.3f, 1f, 0.5f) * 1.4f);
+            EditorUtility.SetDirty(emerald);
             Mat("Ch4_LionFur", new Color(0.8f, 0.58f, 0.28f));
             Mat("Ch4_Mane", new Color(0.5f, 0.3f, 0.12f));
             Metal("Ch4_Tin", new Color(0.8f, 0.82f, 0.85f), 0.8f, 0.9f);

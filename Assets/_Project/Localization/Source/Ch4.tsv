@@ -110,8 +110,14 @@ ch4_lion_031	可我怕得腿都软了。	But my legs were shaking the whole time
 ch4_sc_014	怕着怕着还是做了。我想，这大概就叫勇气吧。	Afraid, and did it anyway. I think that is what they call courage.
 # 4-6 The river
 ch4_narr_thin	这一场险让他们比什么时候都更想走出森林。他们走得飞快。让他们高兴的是，越往前走，树越稀疏。	This adventure made the travelers more anxious than ever to get out of the forest, and they walked so fast that Dorothy became tired. To their great joy the trees became thinner the farther they advanced.
-ch4_narr_river	忽然，一条宽阔的大河出现在他们眼前，河水急急地流着。河对岸，黄砖路穿过一片美丽的田野，绿草地上开满鲜花，路两旁的树上挂满了甜美的果子。再远处的地平线上，闪着一点绿光。	Suddenly they came upon a broad river, flowing swiftly just before them. On the other side of the water they could see the road of yellow brick running through a beautiful country, with green meadows dotted with bright flowers and all the road bordered with trees hanging full of delicious fruits. And far beyond, on the horizon, a spark of green.
-ch4_dor_020	我们怎么过河呢？	How shall we cross the river?
+ch4_narr_river	忽然，一条宽阔的大河出现在他们眼前，河水急急地流着。河对岸，黄砖路穿过一片美丽的田野，绿草地上开满鲜花，路两旁的树上挂满了甜美的果子。	Suddenly they came upon a broad river, flowing swiftly just before them. On the other side of the water they could see the road of yellow brick running through a beautiful country, with green meadows dotted with bright flowers and all the road bordered with trees hanging full of delicious fruits.
+ch4_dor_021	你们看！地平线上……有什么东西在发绿光。	Look! On the horizon... something is shining green.
+ch4_narr_glint	那点绿光一闪一闪，一次比一次亮，像是在远远地向他们招手。	The green light pulsed, brighter each time, as if it were beckoning to them from very far away.
+ch4_sc_016	乌鸦说过的那座绿色的城！	The green city the crow told us about!
+ch4_tin_011	翡翠城。奥兹就在那里。	The Emerald City. That is where Oz is.
+ch4_lion_033	那么远……可是看着它，我的心跳得好快。这回，不是因为害怕。	So far away... but looking at it, my heart is beating fast. And this time it isn't fear.
+ch4_dor_022	那我们就去那儿。托托，走吧。	Then that's where we'll go. Come on, Toto.
+ch4_dor_020	可是……我们怎么过河呢？	But... how shall we cross the river?
 ch4_sc_015	这好办。让铁皮人给我们做一只木筏，我们就能漂到对岸去。	That is easily done. The Tin Woodman must build us a raft, so we can float to the other side.
 ch4_tin_010	明天吧。今天大家都累了。	Tomorrow. We are all tired today.
 ch4_lion_032	我……我可以今晚守着大家。我会害怕，可我守着。	I... I can keep watch tonight. I'll be afraid, but I'll keep watch.
