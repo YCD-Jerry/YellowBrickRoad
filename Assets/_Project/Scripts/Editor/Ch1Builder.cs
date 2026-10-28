@@ -159,18 +159,54 @@ namespace YBR.EditorTools
             var corner = new GameObject("Corner").transform;
             corner.SetParent(meadow);
             corner.position = new Vector3(4.3f, 0f, -3.6f);
-            var beam = Box("Beam", corner, corner.position + new Vector3(0f, 0.18f, 0f), new Vector3(1.3f, 0.36f, 0.4f), "Wood");
-            beam.transform.rotation = Quaternion.Euler(0f, 35f, 0f);
-            var feet = new GameObject("WitchFeet").transform;
-            feet.SetParent(corner, false);
-            var cornerShoes = new GameObject("CornerShoes").transform;
-            cornerShoes.SetParent(corner, false);
-            for (int side = -1; side <= 1; side += 2)
+            GameObject beam;
+            Transform feet, cornerShoes;
+            var feetModel = PropModel($"{k_EnvironmentArt}/SM_WitchFeetBeam.fbx");
+            if (feetModel != null)
             {
-                var leg = Box("Leg", feet, Vector3.zero, new Vector3(0.1f, 0.1f, 0.5f), "Stocking", collider: false);
-                leg.transform.SetPositionAndRotation(corner.position + new Vector3(0.25f + side * 0.1f, 0.07f, -0.45f), Quaternion.Euler(0f, 35f, 0f));
-                var shoe = Box("SilverShoe", cornerShoes, Vector3.zero, new Vector3(0.12f, 0.08f, 0.22f), "Silver", collider: false);
-                shoe.transform.SetPositionAndRotation(corner.position + new Vector3(0.42f + side * 0.1f, 0.05f, -0.68f), Quaternion.Euler(0f, 35f, 0f));
+                // ART-193 from Tripo: the sill beam, her legs in plain dark stockings and the silver shoes, as three
+                // parts (the legs vanish, the shoes stay). Origin under the beam's middle, the feet towards -z.
+                // Solid: a box round the beam; the legs and shoes are not.
+                var placed = (GameObject)PrefabUtility.InstantiatePrefab(feetModel, corner);
+                placed.name = "WitchFeetBeam";
+                // Turned so the feet stick out south-east, into the open meadow, away from the house's walls.
+                placed.transform.SetPositionAndRotation(corner.position, Quaternion.Euler(0f, -32f, 0f));
+                var skin = TripoSkin("WitchFeetBeam");
+                // The shoes their own silver: the same picture, metallic and a little cooler.
+                var silver = Mat("Ch1_WitchShoesSilver", new Color(1.15f, 1.2f, 1.28f));
+                silver.SetTexture("_BaseMap", skin != null ? skin.GetTexture("_BaseMap") : null);
+                silver.SetFloat("_Metallic", 0.35f);
+                silver.SetFloat("_Smoothness", 0.7f);
+                EditorUtility.SetDirty(silver);
+                Transform Part(string suffix) => placed.GetComponentsInChildren<Transform>().First(t => t.name.EndsWith(suffix));
+                beam = Part("_Beam").gameObject;
+                feet = Part("_Legs");
+                cornerShoes = Part("_Shoes");
+                foreach (var renderer in placed.GetComponentsInChildren<Renderer>())
+                    renderer.sharedMaterial = renderer.transform == cornerShoes ? silver : skin ?? renderer.sharedMaterial;
+                var beamRenderer = beam.GetComponent<Renderer>();
+                var solid = beam.AddComponent<BoxCollider>();
+                var size = beamRenderer.localBounds;
+                solid.center = size.center;
+                solid.size = size.size;
+                feet.name = "WitchFeet";
+                cornerShoes.name = "CornerShoes";
+            }
+            else
+            {
+                beam = Box("Beam", corner, corner.position + new Vector3(0f, 0.18f, 0f), new Vector3(1.3f, 0.36f, 0.4f), "Wood");
+                beam.transform.rotation = Quaternion.Euler(0f, 35f, 0f);
+                feet = new GameObject("WitchFeet").transform;
+                feet.SetParent(corner, false);
+                cornerShoes = new GameObject("CornerShoes").transform;
+                cornerShoes.SetParent(corner, false);
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    var leg = Box("Leg", feet, Vector3.zero, new Vector3(0.1f, 0.1f, 0.5f), "Stocking", collider: false);
+                    leg.transform.SetPositionAndRotation(corner.position + new Vector3(0.25f + side * 0.1f, 0.07f, -0.45f), Quaternion.Euler(0f, 35f, 0f));
+                    var shoe = Box("SilverShoe", cornerShoes, Vector3.zero, new Vector3(0.12f, 0.08f, 0.22f), "Silver", collider: false);
+                    shoe.transform.SetPositionAndRotation(corner.position + new Vector3(0.42f + side * 0.1f, 0.05f, -0.68f), Quaternion.Euler(0f, 35f, 0f));
+                }
             }
             var cornerSpot = corner.gameObject.AddComponent<Interactable>();
             cornerSpot.Configure(UI("ui_prompt_look"), InteractionKind.Press, 2.4f, beam.GetComponent<Renderer>());
