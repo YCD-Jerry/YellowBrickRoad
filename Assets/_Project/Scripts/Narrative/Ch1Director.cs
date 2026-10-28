@@ -84,19 +84,23 @@ namespace YBR.Narrative
 
         IEnumerator Start()
         {
-            m_Hud.SetFadeInstant(1f);
-            SetPlayerControl(false);
-            m_Toto.Stay();
-            foreach (var target in new[] { m_DoorInside, m_DoorOutside, m_DoorReopen, m_Washstand, m_Cupboard, m_TableShoes, m_BasketPickup, m_Corner })
-                target.enabled = false;
-            foreach (var target in m_LookAround)
-                target.enabled = false;
+            // This chapter's own things first: on the big map the tile wakes long before its turn.
+            DisableInteractions();
             m_Witch.gameObject.SetActive(false);
             foreach (var m in m_Munchkins)
                 m.gameObject.SetActive(false);
             m_Slate.SetActive(false);
             m_ShoesOnTable.SetActive(false);
             m_Basket.SetActive(false);
+            // Its turn (on the big map Chapter 1 is where the road begins; in its own scene this does nothing).
+            if (InWorld)
+                yield return WaitForTurn();
+
+            OpeningBlack();
+            SetPlayerControl(false);
+            m_Toto.Stay();
+            if (InWorld && WorldMap.WorldRig.Instance.Basket != null)
+                WorldMap.WorldRig.Instance.Basket.SetActive(false);    // she takes it from the cupboard later on
             if (m_Bonnet != null)
                 m_Bonnet.SetActive(false);
             // Gray until the door opens.
@@ -107,11 +111,11 @@ namespace YBR.Narrative
             Sound?.SetIndoors(true);
 
             // 1-0 Title and the jolt that wakes her.
-            yield return m_Hud.ShowTitleCard(L("ch1_title"), 1);
+            yield return OpeningTitle(L("ch1_title"), 1);
             yield return m_Hud.ShowNarration(null, new[] { L("ch1_intro_1"), L("ch1_intro_2") }, new[] { null, m_IntroArt });
 
             // 1-1 Beside her bed. Toto puts his cold little nose in her face and whines.
-            yield return m_Hud.FadeTo(0f, 1.5f);
+            yield return OpeningFadeIn(1.5f);
             AudioDirector.PlayAt("SFX-08", m_Toto.transform.position, 0.8f);
             yield return Conversation((Dorothy, L("ch1_dor_001")));
             SetPlayerControl(true);
@@ -182,10 +186,18 @@ namespace YBR.Narrative
 
             // 1-8 The basket, then out and lock the door.
             yield return WaitForInteract(m_BasketPickup);
-            // Hanging from her right hand by its handle, swinging out clear of her skirt (CarriedBasket).
-            var carried = m_Basket.GetComponent<CarriedBasket>();
+            // Hanging from her right hand by its handle, swinging out clear of her skirt (CarriedBasket). On the
+            // big map it is the World's one basket, carried on down the road; the cupboard's stays in the tile.
+            var basket = m_Basket;
+            if (InWorld && WorldMap.WorldRig.Instance.Basket != null)
+            {
+                basket = WorldMap.WorldRig.Instance.Basket;
+                m_Basket.SetActive(false);
+                basket.SetActive(true);
+            }
+            var carried = basket.GetComponent<CarriedBasket>();
             if (carried == null)
-                carried = m_Basket.AddComponent<CarriedBasket>();
+                carried = basket.AddComponent<CarriedBasket>();
             carried.Hold(m_Hand, m_Player.transform);
             yield return Conversation((Dorothy, L("ch1_dor_021")));
             yield return LockTheDoor();
@@ -205,11 +217,7 @@ namespace YBR.Narrative
             yield return m_Hud.FadeTo(1f, 1.8f);
             Sound?.PlayMusic(null, 3f);
             yield return m_Hud.ShowNarration(null, new[] { L("ch1_end_1"), L("ch1_end_2"), L("ch1_end_3") }, m_EndArt);
-            GameSettings.CompleteChapter(1);
-            bool hasMap = Application.CanStreamedLevelBeLoaded("MainMenu");
-            m_Hud.SetContinueText(UI(hasMap ? "ui_to_map" : "ui_restart"));
-            yield return m_Hud.ShowNarration(L("ch1_end_card"));
-            SceneManager.LoadScene(hasMap ? "MainMenu" : SceneManager.GetActiveScene().name);
+            yield return EndChapter(1, L("ch1_end_card"));
         }
 
         // ---- 1-4 ----
@@ -257,7 +265,7 @@ namespace YBR.Narrative
             Vector3 Stand(Vector3 flat)
             {
                 var p = dorothy + flat;
-                return new Vector3(p.x, OzLand.GroundHeight(p.x, p.z) + m_TreeLine.position.y, p.z);
+                return new Vector3(p.x, GroundAt(p) + FigureLift, p.z);
             }
 
             if (birds.HasValue)
@@ -443,15 +451,61 @@ namespace YBR.Narrative
             yield return Face(m_Player.transform, m_Witch.position, 0.5f);
         }
 
+        /// <summary>How far above the ground the story figures' pivots stand (half their capsule).</summary>
+        float FigureLift => m_Witch.TryGetComponent<CapsuleCollider>(out var capsule) ? capsule.height * 0.5f : 0.74f;
+
+        void DisableInteractions()
+        {
+            foreach (var target in new[] { m_DoorInside, m_DoorOutside, m_DoorReopen, m_Washstand, m_Cupboard, m_TableShoes, m_BasketPickup, m_Corner })
+                target.enabled = false;
+            foreach (var target in m_LookAround)
+                target.enabled = false;
+        }
+
+        /// <summary>
+        /// On the big map, Dorothy's own things (her two bodies and the old bonnet box) are the World's Dorothy's,
+        /// found by the names Ch1Builder gives them (BuildDorothy, DorothyOzBody); the basket is WorldRig's, and
+        /// the base class already took her hand and the warm light from WorldRig.
+        /// </summary>
+        protected override void BindCast()
+        {
+            if (m_Player == null)
+                return;
+            var kansas = m_Player.transform.Find("Body");
+            if (kansas != null)
+                m_DorothyBody = kansas.GetComponent<Renderer>();
+            var oz = m_Player.transform.Find("BodyOz");
+            if (oz != null)
+                m_DorothyOz = oz.gameObject;
+            var bonnet = m_Player.transform.Find("Bonnet");
+            m_Bonnet = bonnet != null ? bonnet.gameObject : null;
+        }
+
+        /// <summary>The tile came back after Chapter 1: the visitors gone, the door open, nothing left to do here.</summary>
+        protected override void ApplyDoneState()
+        {
+            DisableInteractions();
+            m_Witch.gameObject.SetActive(false);
+            foreach (var m in m_Munchkins)
+                m.gameObject.SetActive(false);
+            m_Slate.SetActive(false);
+            m_ShoesOnTable.SetActive(false);
+            m_Basket.SetActive(false);
+            m_CornerShoes.SetActive(false);
+            m_WitchFeet.SetActive(false);
+            m_Door.localRotation = Quaternion.Euler(0f, 100f, 0f);
+            m_DoorShut.gameObject.SetActive(false);
+        }
+
         IEnumerator KissCut()
         {
             var stand = m_Witch.position;
             var dorothy = m_Player.transform.position;
             var toWitch = Flat(stand - dorothy);
             toWitch = toWitch.sqrMagnitude > 0.01f ? toWitch.normalized : m_Player.transform.forward;
-            float lift = stand.y - OzLand.GroundHeight(stand.x, stand.z);
+            float lift = stand.y - GroundAt(stand);
             var close = dorothy + toWitch * 0.62f;
-            close.y = OzLand.GroundHeight(close.x, close.z) + lift;
+            close.y = GroundAt(close) + lift;
 
             yield return m_Hud.FadeTo(1f, 0.35f);
             m_Witch.SetPositionAndRotation(close, Quaternion.LookRotation(-toWitch));
@@ -475,7 +529,10 @@ namespace YBR.Narrative
             }
             float along = Mathf.Max(0f, m_Road.Locate(munchkin.position, out _));
             yield return WalkTo(munchkin, m_Road.PointAt(along + 2f), 1.3f);
-            yield return WalkTo(munchkin, m_Road.PointAt(along + 45f), 1.3f, disableAtEnd: true);
+            // Then bend by bend down the middle of the road, never cutting across the grass (the user, 2026-10-28).
+            for (float d = along + 4f; d < along + 45f; d += 2f)
+                yield return WalkTo(munchkin, m_Road.PointAt(d), 1.3f, followNavMesh: false);
+            munchkin.gameObject.SetActive(false);
         }
 
         IEnumerator Weep()

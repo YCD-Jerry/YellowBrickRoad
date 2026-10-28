@@ -65,15 +65,23 @@ namespace YBR.EditorTools
         static Vector3 OnGround(float x, float z, float lift = 0f) => new(x, OzLand.GroundHeight(x, z) + lift, z);
 
         [MenuItem("YBR/Build/Chapter 1 (The First Day in Oz)")]
-        public static void BuildChapter1()
+        public static void BuildChapter1() => BuildChapter1(false);
+
+        /// <summary>Chapter 1 as a tile of the big map (YBR/Build/World calls it; docs/BIGMAP_C_STEP.md).</summary>
+        [MenuItem("YBR/Build/Tiles/Chapter 1")]
+        public static void BuildChapter1Tile() => BuildChapter1(true);
+
+        static void BuildChapter1(bool asTile)
         {
+            using var tile = TileExport.Begin(1, asTile);      // the tile: the hills flatten towards its seam
             s_Materials.Clear();
             s_StoryFigureController = null;
             ProjectSetup.EnsureFolder(k_MaterialDir);
             OzMaterials();
             // Everything that meets at the fork stops under the plaza's rim.
             var fork = new Vector2(k_RoadStart.x, k_RoadStart.z);
-            s_Yellow = OutsidePlaza(Curve(k_YellowBends), fork);
+            // The yellow brick road is the one that crosses the seam into Chapter 2 (straightened there in the tile).
+            s_Yellow = OutsidePlaza(Curve(TileExport.SeamRoad(k_YellowBends)), fork);
             s_Red = OutsidePlaza(Curve(k_RedBends), fork);
             s_Green = OutsidePlaza(Curve(k_GreenBends), fork);
 
@@ -222,7 +230,8 @@ namespace YBR.EditorTools
             }
 
             // ---- Dorothy beside her bed, Toto at her feet ----
-            var player = BuildDorothy(new Vector3(2.1f, k_FloorTop, -1.95f), 270f, out var hand, out var glow, out var cameraTarget);
+            // She wakes in her Kansas frock (as at the end of the prologue) and puts on the gingham at the washstand.
+            var player = BuildDorothy(new Vector3(2.1f, k_FloorTop, -1.95f), 270f, out var hand, out var glow, out var cameraTarget, CharacterArt.DorothyKansasModelPath);
             var toto = BuildToto(new Vector3(2.0f, k_FloorTop, -1.1f), out _, out var totoBark, out var totoUnderBed);
             Object.DestroyImmediate(totoUnderBed);
             player.AddComponent<Footsteps>().Configure("SFX-01", "SFX-02", 0.62f, 0.45f, "SFX-31");   // silver shoes on the bricks
@@ -320,6 +329,12 @@ namespace YBR.EditorTools
             {
                 Object.DestroyImmediate(s_FurnitureTemplate);
                 s_FurnitureTemplate = null;
+            }
+            if (asTile)
+            {
+                TileExport.SaveTile(scene, 1);
+                AssetDatabase.SaveAssets();
+                return;
             }
             EditorSceneManager.SaveScene(scene, k_Ch1ScenePath);
             MenuBuilder.ApplySceneList();
@@ -1848,8 +1863,63 @@ namespace YBR.EditorTools
                 trunk.center = new Vector3(0f, 1.5f, 0f);
                 return tree;
             }
+            // The Tripo trees (ART-188, the user 2026-10-28: "the trees look rough"): a round-crowned tree, a
+            // birch and the red-fruited tree, from GPT's sheets; heights in metres at scale 1 (they are 8, 8.9
+            // and 5.5 m as modelled). Only their LOD0 for now: LOD1 and LOD2 break the crown apart.
+            // Trunk radius (m) for the solid capsule; the crown is walked under.
+            var tripoTrees = new (string kind, float height, float trunk)[] { ("Round", 7f, 0.35f), ("Birch", 7.5f, 0.2f), ("Fruit", 5.5f, 0.45f) };
+            GameObject TripoTree(string kind, Vector3 p, float scale)
+            {
+                var asset = PropModel($"{k_EnvironmentArt}/SM_Tree_{kind}.fbx");
+                if (asset == null)
+                    return null;
+                var spec = System.Array.Find(tripoTrees, t => t.kind == kind);
+                var tree = (GameObject)PrefabUtility.InstantiatePrefab(asset, trees);
+                tree.transform.SetPositionAndRotation(OnGround(p.x, p.z), Quaternion.Euler(0f, Range(0f, 360f), 0f));
+                var near = tree.GetComponentsInChildren<Renderer>().FirstOrDefault(r => r.name.EndsWith("_LOD0"));
+                float modelHeight = near != null && near.bounds.size.y > 0.1f ? near.bounds.size.y : spec.height;
+                float size = spec.height / modelHeight * scale;
+                tree.transform.localScale *= size;
+                var skin = TripoSkin("Tree_" + kind);
+                foreach (var renderer in tree.GetComponentsInChildren<Renderer>())
+                {
+                    if (skin != null)
+                        renderer.sharedMaterial = skin;
+                    if (renderer.name.EndsWith("_LOD2"))
+                        renderer.enabled = false;
+                }
+                if (tree.TryGetComponent<LODGroup>(out var lods))
+                {
+                    var levels = lods.GetLODs();
+                    var lod0 = levels.Where(l => l.renderers.Any(r => r != null && r.name.EndsWith("_LOD0"))).Select(l => l.renderers).FirstOrDefault();
+                    // LOD0 only, culled when small, until the art pipeline's billboards replace LOD1/LOD2.
+                    if (lod0 != null)
+                        lods.SetLODs(new[] { new LOD(0.025f, lod0) });
+                    foreach (var renderer in tree.GetComponentsInChildren<Renderer>())
+                        if (renderer.name.EndsWith("_LOD1"))
+                            renderer.enabled = false;
+                }
+                var trunkGo = new GameObject("Trunk");
+                trunkGo.transform.SetParent(tree.transform, false);
+                trunkGo.transform.SetPositionAndRotation(tree.transform.position, Quaternion.identity);
+                var treeScale = tree.transform.lossyScale;
+                trunkGo.transform.localScale = new Vector3(1f / treeScale.x, 1f / treeScale.y, 1f / treeScale.z);
+                var trunk = trunkGo.AddComponent<CapsuleCollider>();
+                trunk.radius = spec.trunk * scale;
+                trunk.height = 3f;
+                trunk.center = new Vector3(0f, 1.5f, 0f);
+                return tree;
+            }
             GameObject Tree(Vector3 p, float scale)
             {
+                if (AssetImporter.GetAtPath($"{k_EnvironmentArt}/SM_Tree_Round.fbx") != null)
+                {
+                    // Mostly round-crowned trees, birches among them, a fruit tree now and then.
+                    float pick = R();
+                    var tripo = TripoTree(pick < 0.6f ? "Round" : pick < 0.88f ? "Birch" : "Fruit", p, scale);
+                    if (tripo != null)
+                        return tripo;
+                }
                 // Round two: more of the stylized trees among the textured ones (15% -> 30%).
                 if (R() < 0.3f)
                     return PlaceTree(Pick(NatureArt.Trees), p, scale);
@@ -1932,7 +2002,8 @@ namespace YBR.EditorTools
                     Tree(p, 0.8f);
             }
             birdSpot = new Vector3(8f, 0f, -9f);
-            var birdTree = Tree(birdSpot, 0.85f);
+            // The birds' tree is the red-fruited one, as in ART-136.
+            var birdTree = TripoTree("Fruit", birdSpot, 1f) ?? Tree(birdSpot, 0.85f);
             // "Birds with rare and brilliant plumage": three songbirds in the branches, Tripo's model from
             // ART-131 in three plumages (SourceArt/blender/build/songbird_build.py and songbird_textures.py);
             // little boxes until it is built. No collider: they are looked at, never touched.
@@ -1946,7 +2017,7 @@ namespace YBR.EditorTools
             var crown = new List<Vector3>();
             if (birdTree != null)
                 foreach (var filter in birdTree.GetComponentsInChildren<MeshFilter>())
-                    if (filter.sharedMesh != null)
+                    if (filter.sharedMesh != null && !filter.name.EndsWith("_LOD1") && !filter.name.EndsWith("_LOD2"))
                         crown.AddRange(filter.sharedMesh.vertices.Select(filter.transform.TransformPoint));
             for (int i = 0; i < birdColours.Length; i++)
             {

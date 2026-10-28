@@ -14,22 +14,25 @@ namespace YBR.Gameplay
         [Tooltip("Highest camera pitch above the player while inside, in degrees.")]
         [SerializeField] float m_MaxPitch = 30f;
 
+        // On the big map the chapter's own camera is gone from the tile: use the World's (BIGMAP C step).
+        CameraLookDriver Driver => m_Driver != null ? m_Driver : m_Driver = WorldMap.WorldRig.Instance != null ? WorldMap.WorldRig.Instance.Look : null;
+
         void OnTriggerEnter(Collider other)
         {
-            if (m_Driver != null && other.GetComponent<PlayerController>() != null)
+            if (Driver != null && other.GetComponent<PlayerController>() != null)
             {
-                m_Driver.SetRadius(m_Radius);
-                m_Driver.SetMaxPitch(m_MaxPitch);
+                Driver.SetRadius(m_Radius);
+                Driver.SetMaxPitch(m_MaxPitch);
                 Audio.AudioDirector.Instance?.SetIndoors(true);
             }
         }
 
         void OnTriggerExit(Collider other)
         {
-            if (m_Driver != null && other.GetComponent<PlayerController>() != null)
+            if (Driver != null && other.GetComponent<PlayerController>() != null)
             {
-                m_Driver.ResetRadius();
-                m_Driver.ResetMaxPitch();
+                Driver.ResetRadius();
+                Driver.ResetMaxPitch();
                 Audio.AudioDirector.Instance?.SetIndoors(false);
             }
         }
