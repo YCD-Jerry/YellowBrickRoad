@@ -172,6 +172,8 @@ Claude 在 Blender 里整理、绑骨，再接 Mixamo 动作 → 导入 Unity
 
 ## 8. 当前进度（完成一步就更新这里）
 
+- [2026-10-28] Codex：艾姆 ART-192 v4 后脑发髻修正和堪萨斯多萝西 ART-189 v2 无辫返工已出图并拆分，待审核；细节与路径见 CHANNEL。
+
 - [2026-10-28] Codex：ART-191/192 长辈 T-pose、ART-193/194 女巫腿与银鞋设定图和 ART-190 六张铁皮人故事插画已生成，待 Claude 审核；各图路径和不足见 CHANNEL 与 ART_QUEUE。
 
 - **第二章跟进共用改动（2026-10-28 晚，"第二章"会话）**：大地图 C 步（dbb99c4：地块构建、走廊墙、WaitForTurn/EndChapter、稻草人入队 Adopt、篮子用 WorldRig 那只，REBIND 只有 m_Basket）；伙伴结伴同行后，对话前稻草人先走到 3.5 m 内、说完再散开（3a98444）；多萝西提篮改用第一章的 CarriedBasket、跑步回到普通 Run，重建 b9788fb（采样脚贴地）。用户确认抱稻草人保持"按住 F"。没有试玩。
