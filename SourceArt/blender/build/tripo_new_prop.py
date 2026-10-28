@@ -102,7 +102,7 @@ def to_png(folder):
     for f in os.listdir(folder):
         low = f.lower()
         # Only this script's own exports (JPEG from Tripo); older props such as the basket keep their .jpg.
-        if low.startswith("t_") and low.endswith((".jpeg", ".jpg")) and "basecolor" in low and name != "T_Basket_BaseColor.jpg":
+        if low.startswith("t_") and low.endswith((".jpeg", ".jpg")) and "basecolor" in low and f != "T_Basket_BaseColor.jpg":
             src = os.path.join(folder, f)
             Image.open(src).convert("RGB").save(os.path.join(folder, os.path.splitext(f)[0] + ".png"))
             os.remove(src)

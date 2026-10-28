@@ -19,7 +19,8 @@ from mathutils import Vector
 
 PROPS = {
     # name: (Tripo folder, file stem, old FBX (relative to Assets/_Project/Art), front-marking material of the old model)
-    "MunchkinHouse": ("munchkin_house", "munchkin_house_tripo_h31_v1", "Environment/Ch1/SM_MunchkinHouse.fbx", "M_MunchkinDoor"),
+    # v2 (2026-10-28 evening): ART-186 multiview, HD H3.1, 4K, 40000 tris; replaces the v1 from ART-125 (user: "too cartoony").
+    "MunchkinHouse": ("munchkin_house_v2", "munchkin_house_tripo_h31_v2", "Environment/Ch1/SM_MunchkinHouse.fbx", "M_MunchkinDoor"),
     "FenceSection": ("fence", "fence_tripo_h31_v1", "Environment/Ch1/SM_FenceSection.fbx", None),
     "Sunflower": ("sunflower", "sunflower_tripo_h31_v1", "Environment/Ch1/SM_Sunflower.fbx", "M_SunflowerPetal"),
 }

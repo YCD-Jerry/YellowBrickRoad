@@ -1916,7 +1916,8 @@ c) Late afternoon, seen from a little behind and above: {DOROTHY_OZ} with {TOTO}
 ## S. 两座房子重做（2026-10-28 中午，Claude 美术流水线会话；用户决定，见 TEAM.md §9；排在翡翠城之前）
 
 ### [ART-186] 芒奇金小屋带花四视图（给 Tripo，替换第一章现版）
-- 状态：已出图待审核
+- 状态：通过（送 Tripo）
+- Claude 审核（2026-10-28 傍晚，美术流水线会话）：通过：分片蓝瓦穹顶和顶珠、石砌墙基、石烟囱、拱形石门框、蓝木门带铁铰链和门环、踏步石、红橙攀援花簇都有，五个视角一致，直接作 Tripo HD 多视图输入（正/左/背/右）。用户要求（第一章会话转达）：一定照这张图做，瓦、石、门、花要立体，不能是粘土那种光滑感。
 - 为什么：用户试玩说现在的 Tripo 小屋「过于卡通化、细节不多」，要照 ART-136 v2 总览图里那座：墙上缠满红橙色的花、细节更多。审过后 Tripo HD H3.1 高面数档（≤ 40000 三角面，Remove Lighting + PBR）重做，尺寸、原点、门向与现版 `Art/Environment/Ch1/SM_MunchkinHouse.fbx` 完全一致，覆盖同路径。
 - 输出文件：`concept/ART-186_munchkin_house_flowers_v1.png`（整图）+ 拆成 `_front` `_left` `_back` `_right` + `_threequarter`
 - 参考：体量和门窗照 ART-125（`concept/ART-125_munchkin_house_v1.png`），花和气氛照 ART-136 v2 全景右上和局部五「芒奇金小屋」

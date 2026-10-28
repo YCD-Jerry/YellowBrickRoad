@@ -1,0 +1,5 @@
+HD Model H3.1, multiview ART-186 v1, 4K, triangles 40000, remove lighting, PBR, 55 credits each.
+Try 1 (front/left/right/back): 37575 tris, good relief, but TWO chimneys: the GPT right view draws the chimney on the wrong side (front, left and back agree on one chimney at the left-rear). Not used.
+Try 2 (front/left/back, right view dropped): see try2_*.
+Try 2 (front/left/back): 37492 tris, one chimney at the left-rear as in ART-186, tiles/stones/flowers in real relief. USED. Exported 4K, Blender preset; aligned by tripo_prop_swap.py to the old house: 4.98 x 5.03 x 5.08 m, door towards Unity -z, origin at base centre.
+Credits 3393 -> 3283 (two tries).
