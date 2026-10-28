@@ -1,0 +1,70 @@
+# 森林统筹（第一到四章），2026-10-28 起，第三章会话
+
+总指挥派的活（用户原话）：「从第一章到后面几章，所有的里头有很多树其实长得一模一样，而且被重复用了很多次了。我们不要这些树，这太多了……把整片森林里的所有树都进行一定程度的统筹，并不需要全部都换掉，但要让这个大森林变得郁郁葱葱一些。我甚至觉得你可以再多设计一两款树，专门用在这片繁茂的森林里头。」
+
+## 1. 盘点（改之前，按各章场景文件里的预制体实例数，`D:/GameDev/_eval/forest_inventory.py`）
+
+| 模型 | Ch1 | Ch2 | Ch3 | Ch4 | 合计 |
+|---|---|---|---|---|---|
+| `Tripo/SM_Tree_Birch.fbx` | 86 | 0 | 0 | 0 | 86 |
+| `Tripo/SM_Tree_Fruit.fbx` | 38 | 0 | 0 | 0 | 38 |
+| `Tripo/SM_Tree_Pine.fbx` | 83 | 0 | 0 | 0 | 83 |
+| `Tripo/SM_Tree_Round.fbx` | 193 | 0 | 0 | 0 | 193 |
+| `Quaternius_StylizedNature/CommonTree_1.fbx` | 0 | 2 | 20 | 0 | 22 |
+| `Quaternius_StylizedNature/CommonTree_2.fbx` | 0 | 2 | 21 | 0 | 23 |
+| `Quaternius_StylizedNature/CommonTree_3.fbx` | 0 | 4 | 21 | 0 | 25 |
+| `Quaternius_StylizedNature/CommonTree_4.fbx` | 0 | 5 | 20 | 0 | 25 |
+| `Quaternius_StylizedNature/CommonTree_5.fbx` | 0 | 9 | 14 | 0 | 23 |
+| `Quaternius_TexturedTrees/Birch_1.fbx` | 0 | 5 | 10 | 5 | 20 |
+| `Quaternius_TexturedTrees/Birch_10.fbx` | 0 | 9 | 8 | 7 | 24 |
+| `Quaternius_TexturedTrees/Birch_2.fbx` | 0 | 2 | 11 | 10 | 23 |
+| `Quaternius_TexturedTrees/Birch_3.fbx` | 0 | 2 | 7 | 4 | 13 |
+| `Quaternius_TexturedTrees/Birch_4.fbx` | 0 | 5 | 6 | 7 | 18 |
+| `Quaternius_TexturedTrees/Birch_5.fbx` | 0 | 3 | 13 | 8 | 24 |
+| `Quaternius_TexturedTrees/Birch_6.fbx` | 0 | 3 | 10 | 5 | 18 |
+| `Quaternius_TexturedTrees/Birch_7.fbx` | 0 | 4 | 6 | 6 | 16 |
+| `Quaternius_TexturedTrees/Birch_8.fbx` | 0 | 8 | 5 | 4 | 17 |
+| `Quaternius_TexturedTrees/Birch_9.fbx` | 0 | 2 | 6 | 7 | 15 |
+| `Quaternius_TexturedTrees/Pine_1.fbx` | 0 | 23 | 24 | 34 | 81 |
+| `Quaternius_TexturedTrees/Pine_2.fbx` | 0 | 12 | 24 | 23 | 59 |
+| `Quaternius_TexturedTrees/Pine_3.fbx` | 0 | 24 | 19 | 26 | 69 |
+| `Quaternius_TexturedTrees/Pine_4.fbx` | 0 | 21 | 27 | 40 | 88 |
+| `Quaternius_TexturedTrees/Pine_5.fbx` | 0 | 16 | 15 | 39 | 70 |
+| `Quaternius_TexturedTrees/Tree_1.fbx` | 0 | 24 | 20 | 31 | 75 |
+| `Quaternius_TexturedTrees/Tree_10.fbx` | 0 | 20 | 19 | 25 | 64 |
+| `Quaternius_TexturedTrees/Tree_2.fbx` | 0 | 20 | 13 | 31 | 64 |
+| `Quaternius_TexturedTrees/Tree_3.fbx` | 0 | 29 | 18 | 33 | 80 |
+| `Quaternius_TexturedTrees/Tree_4.fbx` | 0 | 23 | 27 | 26 | 76 |
+| `Quaternius_TexturedTrees/Tree_5.fbx` | 0 | 22 | 28 | 27 | 77 |
+| `Quaternius_TexturedTrees/Tree_6.fbx` | 0 | 26 | 20 | 23 | 69 |
+| `Quaternius_TexturedTrees/Tree_7.fbx` | 0 | 23 | 20 | 37 | 80 |
+| `Quaternius_TexturedTrees/Tree_8.fbx` | 0 | 29 | 16 | 27 | 72 |
+| `Quaternius_TexturedTrees/Tree_9.fbx` | 0 | 29 | 21 | 22 | 72 |
+| **合计** | 400 | 406 | 489 | 507 | 1802 |
+
+- 第一章 400 棵全是 Tripo 的四种树（ART-188：圆冠、白桦、果树、松树），已经有 LOD（模型 → 交叉面片 → 剔除）。
+- 第二、三、四章 1402 棵全是 Quaternius 的低模树（CC0）：25 个模型，同一个模型最多重复 88 次（Pine_4），十种 Tree_* 每种 64–80 次，没有 LOD，也没有色调变化（第三章只有约 20% 的树冠换了一种浅色）。
+- 第三、四章的森林最密（489、507 棵），重复感最重的就是这两章。
+
+## 2. 共享的"森林种植"规则（`Scripts/Editor/ForestPlanting.cs`，`Ch0GrayboxBuilder.Forest`）
+
+- **混种**：按离路远近分区。林缘（路边）：圆冠 34%、白桦 32%、果树 20%、松树 14%；林内：圆冠 30%、松树 24%、林中高树（ART-196）18%、白桦 14%、古树（ART-195）8%、果树 6%。古树和高树的模型到了自动加入（路径 `Art/Environment/Forest/SM_Tree_Ancient.fbx`、`SM_Tree_Tall.fbx`），没到就按其余几种的比例分。离路 34 m 以外有 30% 是旧的 Quaternius 低模树当填充（远处看不出重复）。
+- **每棵树**：高度是该种树标准高度的 0.8–1.3 倍，林缘再乘 0.85、林内乘 1.12（林缘矮、林内高）；随机朝向；树冠三种色调之一（原色、偏暖的金绿、偏冷的深绿），每种色调是一份材质，开 GPU instancing，不用 MaterialPropertyBlock（那样会打断 SRP Batcher）。
+- **疏密**：一张慢变化的噪声图决定成丛和林间空地；各章自己的网格间距不变。
+- **林下**：蕨类和阔叶植物（成小片，不实心）、灌木（实心）、小树苗（同几种 Tripo 树缩到 1.2–2.1 m，不实心）、石头（实心），树密的地方多。倒木：项目里还没有 CC0 倒木模型，先空着（见第 5 节）。
+- **路**：黄砖路路面（半宽 1.4 m）外再留 0.5 m，任何树干、灌木、蕨类、石头都不进这一条；树冠可以在头顶上方伸过路。各章原来的"树干离路中线至少多少米"规则照旧保留。
+- **通行**：各章自己的 bare 判断（空地、门口、互动点、伙伴路线）照旧生效；林下只有灌木和石头是实心的，它们也离路至少 0.5 m。
+- **LOD**：Tripo 树照第一章（模型 → 交叉面片 → 剔除），小树苗和林下植物只有模型并在屏幕上很小时剔除，远处填充树在 2% 屏幕高度时剔除。
+
+## 3. 每章的结果
+
+（每做完一章补一段：前后对比截图、实例数、三角面、材质数。）
+
+## 4. 性能
+
+（WebGPU：每章报全细节三角面、渲染器数、材质数；draw call 用编辑器 Game 视图的统计，路上低机位。）
+
+## 5. 还没做的
+
+- 古树（ART-195）、林中高树（ART-196）：GPT 出图 → 美术流水线做 Tripo，到了放到 `Art/Environment/Forest/`，重建各章即可。
+- 倒木、真正的蕨类：项目里的 Quaternius 包没有，要找 CC0 包（Quaternius Ultimate Nature / Stylized Nature MegaKit 完整版）。

@@ -262,11 +262,18 @@ namespace YBR.EditorTools
             SetArray(director, "m_StoryArt", Enumerable.Range(1, 6).Select(i => (Object)Art("N3_Story_" + i)).ToArray());
             SetArray(director, "m_EndArt", new Object[] { Art("N3_End1"), Art("N3_End2") });
 
+            // Nothing on the yellow brick road but what the story puts there (the user's rule, TEAM 9); the
+            // tile's own clearance (in SaveTile) sees these too.
+            RoadClearance.Allow(beetle.gameObject);
+            RoadClearance.Allow(branch);
+            foreach (var piece in branchParts.Pieces)
+                RoadClearance.Allow(piece.gameObject);
             if (asTile)
             {
                 TileExport.SaveTile(scene, 3);
                 return;
             }
+            RoadClearance.Apply(scene);
             EditorSceneManager.SaveScene(scene, k_Ch3ScenePath);
             MenuBuilder.ApplySceneList();
             AssetDatabase.SaveAssets();
@@ -274,29 +281,6 @@ namespace YBR.EditorTools
         }
 
         static UnityEngine.Localization.LocalizedString Ch3(string key) => Loc.Get("Ch3", key);
-
-        /// <summary>
-        /// (Chapter 4 uses it at its end; Chapter 3 no longer does, the user moved the sighting there, 2026-10-28.)
-        /// The Emerald City, far beyond the forest: a cluster of tall glowing green blocks on the horizon
-        /// (emissive; the director pulses them). Far outside the ground, not solid, no shadows.
-        /// </summary>
-        static List<Renderer> BuildEmeraldGlint(Transform parent, Vector3 at)
-        {
-            var city = new GameObject("EmeraldCityFar").transform;
-            city.SetParent(parent);
-            city.position = at;
-            var renderers = new List<Renderer>();
-            foreach (var (dx, dz, w, h) in new[] { (0f, 0f, 3.2f, 13f), (-4.5f, 2f, 2.6f, 8f), (5f, -1f, 2.8f, 9f), (-9f, -2f, 2.2f, 6f), (9.5f, 2.5f, 2.4f, 7f), (2f, 5f, 2f, 5f) })
-            {
-                var tower = Slab("Tower", city, new Vector3(dx, h / 2f, dz), new Vector3(w, h, w), "Ch3_Emerald");
-                tower.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
-                renderers.Add(tower.GetComponent<Renderer>());
-                var spire = Slab("Spire", city, new Vector3(dx, h + 1.2f, dz), new Vector3(w * 0.4f, 2.4f, w * 0.4f), "Ch3_Emerald");
-                spire.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
-                renderers.Add(spire.GetComponent<Renderer>());
-            }
-            return renderers;
-        }
 
         /// <summary>
         /// The tile's invisible walls: the meadow ring (radius 48) is closed where the road leaves it, so as a tile
@@ -381,11 +365,6 @@ namespace YBR.EditorTools
             Mat("Ch3_HeartWood", new Color(0.82f, 0.7f, 0.46f));
             Mat("Ch3_Leaves", new Color(0.2f, 0.38f, 0.14f));
             Mat("Ch3_Beetle", new Color(0.1f, 0.15f, 0.08f)).SetFloat("_Smoothness", 0.6f);
-            var emerald = Mat("Ch3_Emerald", new Color(0.2f, 0.9f, 0.45f));
-            emerald.EnableKeyword("_EMISSION");
-            emerald.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
-            emerald.SetColor("_EmissionColor", new Color(0.3f, 1f, 0.5f) * 1.4f);
-            EditorUtility.SetDirty(emerald);
             // Light leaking through the leaves: an unlit, nearly clear warm haze.
             var shaft = Mat("Ch3_SunShaft", new Color(1f, 0.95f, 0.7f, 0.03f));
             shaft.shader = Shader.Find("Universal Render Pipeline/Unlit");
@@ -456,8 +435,10 @@ namespace YBR.EditorTools
             }
             if (profile.TryGet<UnityEngine.Rendering.Universal.DepthOfField>(out var depth))
             {
-                depth.gaussianStart.Override(30f);
-                depth.gaussianEnd.Override(80f);
+                // Out to 220 m (was 80): the near woods keep their layers, the clouds seen through the crowns
+                // stay readable (the commander, 2026-10-28, with chapter 2's shared OzPost change).
+                depth.gaussianStart.Override(35f);
+                depth.gaussianEnd.Override(220f);
             }
             EditorUtility.SetDirty(profile);
             AssetDatabase.SaveAssets();
@@ -1109,7 +1090,8 @@ namespace YBR.EditorTools
         }
 
         /// <summary>
-        /// The forest: big Quaternius trees (CC0) on a jittered grid over the whole land, close on both
+        /// The forest: the shared Forest (ForestPlanting.cs: Tripo trees mixed by depth, three crown tints,
+        /// clumps and glades, ferns, bushes, saplings and stones below) on a jittered grid over the whole land, close on both
         /// sides of the road (their crowns meet over it, their trunks stay off it), none on the clearing,
         /// the cottage, the brook or the road; thinning past k_ForestEnd and gone soon after. Bushes
         /// (solid), ferns and flowers (walked through) and a few rocks (solid) below.
@@ -1123,56 +1105,7 @@ namespace YBR.EditorTools
             float Range(float min, float max) => min + (max - min) * R();
             string Pick(string[] names) => names[random.Next(names.Length)];
 
-            var trees = new GameObject("Trees").transform;
-            trees.SetParent(root);
-            GameObject PlaceTree(string model, Vector3 p, float scale)
-            {
-                var asset = NatureArt.TreeModel(model) ?? NatureArt.Model(model);
-                if (asset == null)
-                    return null;
-                var tree = (GameObject)PrefabUtility.InstantiatePrefab(asset, trees);
-                // On top of the model's own root transform (the textured-trees FBXs come in at x100, tipped -90).
-                tree.transform.SetPositionAndRotation(OnGround(p.x, p.z), Quaternion.Euler(0f, Range(0f, 360f), 0f) * asset.transform.rotation);
-                tree.transform.localScale = asset.transform.localScale * scale;
-                foreach (var renderer in tree.GetComponentsInChildren<Renderer>())
-                {
-                    var materials = renderer.sharedMaterials;
-                    for (int m = 0; m < materials.Length; m++)
-                        if (materials[m] != null && materials[m].name == "M_TT_Tree_Leaves" && R() < 0.2f)
-                            materials[m] = NatureArt.LeafColour("Leaves_Light");
-                        else if (materials[m] != null && materials[m].name == "M_TT_Birch_Leaves" && R() < 0.3f)
-                            materials[m] = NatureArt.LeafColour("Birch_Leaves_Yellow");
-                    renderer.sharedMaterials = materials;
-                }
-                // The trunk on its own upright, unscaled child, whatever the model's root does.
-                var trunkGo = new GameObject("Trunk");
-                trunkGo.transform.SetParent(tree.transform, false);
-                trunkGo.transform.SetPositionAndRotation(tree.transform.position, Quaternion.identity);
-                var lossy = tree.transform.lossyScale;
-                trunkGo.transform.localScale = new Vector3(1f / lossy.x, 1f / lossy.y, 1f / lossy.z);
-                var trunk = trunkGo.AddComponent<CapsuleCollider>();
-                trunk.radius = 0.32f * scale;
-                trunk.height = 4f;
-                trunk.center = new Vector3(0f, 2f, 0f);
-                return tree;
-            }
-            void Tree(Vector3 p, float scale)
-            {
-                float pick = R();
-                // Pines keep their branches low, at Dorothy's eye height: none of them by the road.
-                if (pick < 0.3f && OzLand.DistanceToPolyline(new Vector2(p.x, p.z), s_Ch3Road, out _) < 9f)
-                    pick = 0.3f + 0.7f * R();
-                // Round two: more kinds of tree (the first round had too few): the stylized pack's common
-                // trees among the textured pack's oaks, birches and pines.
-                if (pick < 0.25f)
-                    PlaceTree(Pick(NatureArt.Pines), p, scale * 1.15f);
-                else if (pick < 0.42f)
-                    PlaceTree(Pick(NatureArt.LeafyTrees.Where(n => n.StartsWith("Birch")).ToArray()), p, scale * 0.85f);
-                else if (pick < 0.6f)
-                    PlaceTree(Pick(NatureArt.Trees), p, scale * 1.05f);
-                else
-                    PlaceTree(Pick(NatureArt.LeafyTrees.Where(n => n.StartsWith("Tree")).ToArray()), p, scale * 1.1f);
-            }
+            var forest = new Forest(root, 19, OzLand.GroundHeight, new[] { s_Ch3Road }, Ch3Bare);
             const float spacing = 4.4f;
             for (float z = -54f; z <= k_ForestEnd + 8f; z += spacing)
                 for (float x = -54f; x <= 54f; x += spacing)
@@ -1187,7 +1120,6 @@ namespace YBR.EditorTools
                     // so their crowns arch high over the bricks instead of hanging into Dorothy's face (the user,
                     // 2026-10-27: the leaves were far too close to the road; the trees' size was right).
                     float offRoad = OzLand.DistanceToPolyline(new Vector2(p.x, p.z), s_Ch3Road, out _);
-                    float scale = offRoad < 5f ? Range(1.45f, 1.75f) : Range(1.2f, 1.6f);
                     if (offRoad < k_RoadsideTrees)
                     {
                         var away = AwayFromRoad(p);
@@ -1195,8 +1127,13 @@ namespace YBR.EditorTools
                         if (Ch3Bare(p))
                             continue;
                     }
-                    Tree(p, scale);
+                    // The shared forest (ForestPlanting.cs, 2026-10-28): Tripo trees mixed by depth, clumps and glades.
+                    if (R() < 0.4f * (1f - forest.Thicket(p)))
+                        continue;
+                    forest.Tree(p, 1.2f);
                 }
+            forest.Understorey(new Vector2(-54f, -54f), new Vector2(54f, k_ForestEnd + 4f), 1400, p => p.z > k_ForestEnd + 4f);
+            Debug.Log(forest.Report("Ch3"));
 
             GameObject Place(string model, Transform under, Vector3 p, float scale)
             {

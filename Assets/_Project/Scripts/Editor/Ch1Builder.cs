@@ -1975,23 +1975,13 @@ namespace YBR.EditorTools
                 trunk.center = new Vector3(0f, 1.5f, 0f);
                 return tree;
             }
-            GameObject Pine(Vector3 p, float scale) => TripoTree("Pine", p, scale) ?? PlaceTree(Pick(NatureArt.Pines), p, scale);
-            GameObject Tree(Vector3 p, float scale)
-            {
-                if (AssetImporter.GetAtPath($"{k_EnvironmentArt}/SM_Tree_Round.fbx") != null)
-                {
-                    // Mostly round-crowned trees, birches among them, a fruit tree now and then.
-                    float pick = R();
-                    var tripo = TripoTree(pick < 0.6f ? "Round" : pick < 0.88f ? "Birch" : "Fruit", p, scale);
-                    if (tripo != null)
-                        return tripo;
-                }
-                // Round two: more of the stylized trees among the textured ones (15% -> 30%).
-                if (R() < 0.3f)
-                    return PlaceTree(Pick(NatureArt.Trees), p, scale);
-                string model = Pick(NatureArt.LeafyTrees);
-                return PlaceTree(model, p, model.StartsWith("Birch") ? scale * 0.75f : scale * 1.1f);
-            }
+            // The shared forest (ForestPlanting.cs, the commander's forest pass, 2026-10-29): every ring, belt and
+            // wood below plants through it, so the Tripo trees are mixed by how far from a road they stand, each a
+            // random size and turn with one of three crown tints, and nothing grows within 0.5 m of the bricks.
+            // The birds' tree stays the fruit tree (TripoTree("Fruit"), the songbirds perch on its model).
+            var forest = new Forest(root, 7, OzLand.GroundHeight, new[] { s_Yellow, s_Red, s_Green }, Bare);
+            GameObject Pine(Vector3 p, float scale) => forest.Tree(p, scale);
+            GameObject Tree(Vector3 p, float scale) => forest.Tree(p, scale);
             for (int i = 0; i < 44; i++)
             {
                 float angle = i * Mathf.PI * 2f / 44f + Range(-0.06f, 0.06f);
@@ -2067,6 +2057,9 @@ namespace YBR.EditorTools
                 else
                     Tree(p, 0.8f);
             }
+            // Below the woods (not on the meadow round the house, not in the farms): ferns, bushes, saplings, stones.
+            forest.Understorey(new Vector2(-64f, -186f), new Vector2(64f, 64f), 900, p => p.magnitude < 24f);
+            Debug.Log(forest.Report("Ch1"));
             birdSpot = new Vector3(8f, 0f, -9f);
             // The birds' tree is the red-fruited one, as in ART-136.
             var birdTree = TripoTree("Fruit", birdSpot, 1f) ?? Tree(birdSpot, 0.85f);

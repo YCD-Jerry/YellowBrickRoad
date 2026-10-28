@@ -814,7 +814,7 @@ namespace YBR.EditorTools
         }
 
         /// <summary>
-        /// The deep forest: big Quaternius trees (CC0) on a jittered grid, closer and bigger than Chapter
+        /// The deep forest: the shared Forest (ForestPlanting.cs) on a jittered grid, closer and bigger than Chapter
         /// 3's, none where <paramref name="bare"/> says so (roads, gulfs, the bridge tree, the start),
         /// thinning past <paramref name="thinFrom"/> and gone 8 m later; bushes (solid), ferns and flowers
         /// (walked through) and rocks (solid) below. Every trunk is a solid capsule.
@@ -828,44 +828,10 @@ namespace YBR.EditorTools
             float Range(float min, float max) => min + (max - min) * R();
             string Pick(string[] names) => names[random.Next(names.Length)];
 
-            var trees = new GameObject("Trees").transform;
-            trees.SetParent(root);
-            void PlaceTree(string model, Vector3 p, float scale)
-            {
-                var asset = NatureArt.TreeModel(model) ?? NatureArt.Model(model);
-                if (asset == null)
-                    return;
-                var tree = (GameObject)PrefabUtility.InstantiatePrefab(asset, trees);
-                tree.transform.SetPositionAndRotation(OnGround4(p.x, p.z), Quaternion.Euler(0f, Range(0f, 360f), 0f) * asset.transform.rotation);
-                tree.transform.localScale = asset.transform.localScale * scale;
-                foreach (var renderer in tree.GetComponentsInChildren<Renderer>())
-                {
-                    var materials = renderer.sharedMaterials;
-                    for (int m = 0; m < materials.Length; m++)
-                        if (materials[m] != null && materials[m].name == "M_TT_Tree_Leaves" && R() < 0.1f)
-                            materials[m] = NatureArt.LeafColour("Leaves_Light");
-                    renderer.sharedMaterials = materials;
-                }
-                var trunkGo = new GameObject("Trunk");
-                trunkGo.transform.SetParent(tree.transform, false);
-                trunkGo.transform.SetPositionAndRotation(tree.transform.position, Quaternion.identity);
-                var lossy = tree.transform.lossyScale;
-                trunkGo.transform.localScale = new Vector3(1f / lossy.x, 1f / lossy.y, 1f / lossy.z);
-                var trunk = trunkGo.AddComponent<CapsuleCollider>();
-                trunk.radius = 0.34f * scale;
-                trunk.height = 4f;
-                trunk.center = new Vector3(0f, 2f, 0f);
-            }
-            void Tree(Vector3 p, float scale)
-            {
-                float pick = R();
-                if (pick < 0.35f)
-                    PlaceTree(Pick(NatureArt.Pines), p, scale * 1.2f);
-                else if (pick < 0.45f)
-                    PlaceTree(Pick(NatureArt.LeafyTrees.Where(n => n.StartsWith("Birch")).ToArray()), p, scale * 0.85f);
-                else
-                    PlaceTree(Pick(NatureArt.LeafyTrees.Where(n => n.StartsWith("Tree")).ToArray()), p, scale * 1.15f);
-            }
+            // The shared forest (ForestPlanting.cs, the commander's forest pass, 2026-10-29): Tripo trees mixed by
+            // depth, random size and turn, three crown tints, clumps and glades, ferns, bushes, saplings and stones
+            // below, nothing within 0.5 m of the road's bricks. Chapter 4's land and its bare places as before.
+            var forest = new Forest(root, seed, Ch4Ground, new[] { nearRoad }, bare);
             const float spacing = 4.0f;
             for (float z = southEdge; z <= thinFrom + 8f; z += spacing)
                 for (float x = -56f; x <= 56f; x += spacing)
@@ -875,10 +841,13 @@ namespace YBR.EditorTools
                         continue;
                     if (p.z > thinFrom && R() < Mathf.InverseLerp(thinFrom, thinFrom + 8f, p.z) + 0.3f)
                         continue;
-                    float offRoad = OzLand.DistanceToPolyline(new Vector2(p.x, p.z), nearRoad, out _);
-                    float scale = offRoad < 5.5f ? Range(1.55f, 1.9f) : Range(1.25f, 1.65f);
-                    Tree(p, scale);
+                    if (R() < 0.4f * (1f - forest.Thicket(p)))
+                        continue;
+                    // Closer and bigger than chapter 3's: the deep forest.
+                    forest.Tree(p, 1.3f);
                 }
+            forest.Understorey(new Vector2(-56f, southEdge), new Vector2(56f, thinFrom + 4f), 1500, p => p.z > thinFrom + 4f);
+            Debug.Log(forest.Report("Ch4"));
 
             GameObject Place(string model, Transform under, Vector3 p, float scale)
             {

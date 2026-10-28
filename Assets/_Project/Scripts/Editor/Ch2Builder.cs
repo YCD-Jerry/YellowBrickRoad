@@ -1019,6 +1019,8 @@ namespace YBR.EditorTools
             // The far woods: a ring out past the farms, so every horizon is trees (trunks solid).
             var woods = new GameObject("FarWoods").transform;
             woods.SetParent(root);
+            // The shared forest (ForestPlanting.cs, the commander's forest pass, 2026-10-29).
+            var farForest = new Forest(woods, 29, OzLand.GroundHeight, new[] { s_Ch2Road, s_Ch2Right, s_Ch2Wrong }, Ch2Bare);
             for (float a = 0f; a < Mathf.PI * 2f; a += 0.055f)
             {
                 foreach (float radius in new[] { 52f, 58f, 64f })
@@ -1028,18 +1030,7 @@ namespace YBR.EditorTools
                         continue;
                     if (OzLand.DistanceToPolyline(new Vector2(p.x, p.z), OzLand.Brook, out _) < 3f || R() < 0.15f)
                         continue;
-                    var asset = NatureArt.TreeModel(R() < 0.3f ? Pick(NatureArt.Pines) : Pick(NatureArt.LeafyTrees.Where(n => n.StartsWith("Tree")).ToArray()));
-                    if (asset == null)
-                        continue;
-                    var tree = (GameObject)PrefabUtility.InstantiatePrefab(asset, woods);
-                    tree.transform.SetPositionAndRotation(OnGround(p.x, p.z), Quaternion.Euler(0f, Range(0f, 360f), 0f) * asset.transform.rotation);
-                    tree.transform.localScale = asset.transform.localScale * Range(1.2f, 1.6f);
-                    var trunk = new GameObject("Trunk").AddComponent<CapsuleCollider>();
-                    trunk.transform.SetParent(woods);
-                    trunk.transform.position = OnGround(p.x, p.z);
-                    trunk.radius = 0.45f;
-                    trunk.height = 4f;
-                    trunk.center = new Vector3(0f, 2f, 0f);
+                    farForest.Tree(p, 1.15f);
                 }
             }
         }
@@ -1075,7 +1066,7 @@ namespace YBR.EditorTools
         }
 
         /// <summary>
-        /// The farms' trees, flowers and bushes (Quaternius, CC0): fruit trees loosely about the fields, a
+        /// The farms' trees (the shared Forest), flowers and bushes (Quaternius, CC0): trees loosely about the fields, a
         /// dense wall of trees across the north where the forest begins (with a gap for the road), bushes
         /// and flower clumps. Trunks and bushes solid; flowers and grass walked through.
         /// </summary>
@@ -1112,60 +1103,16 @@ namespace YBR.EditorTools
                 return new Vector3(radius, 0f, 0f);
             }
 
-            var trees = new GameObject("Trees").transform;
-            trees.SetParent(root);
-            GameObject PlaceTree(string model, Vector3 p, float scale)
-            {
-                var asset = NatureArt.TreeModel(model) ?? NatureArt.Model(model);
-                if (asset == null)
-                    return null;
-                var tree = (GameObject)PrefabUtility.InstantiatePrefab(asset, trees);
-                // On top of the model's own root transform (the textured-trees FBXs come in at x100, tipped -90).
-                tree.transform.SetPositionAndRotation(OnGround(p.x, p.z), Quaternion.Euler(0f, Range(0f, 360f), 0f) * asset.transform.rotation);
-                tree.transform.localScale = asset.transform.localScale * scale;
-                foreach (var renderer in tree.GetComponentsInChildren<Renderer>())
-                {
-                    var materials = renderer.sharedMaterials;
-                    for (int m = 0; m < materials.Length; m++)
-                    {
-                        if (materials[m] == null)
-                            continue;
-                        if (materials[m].name == "M_TT_Tree_Leaves" && R() < 0.3f)
-                            materials[m] = NatureArt.LeafColour(NatureArt.LeafColours[random.Next(3)]);
-                        else if (materials[m].name == "M_TT_Birch_Leaves" && R() < 0.4f)
-                            materials[m] = NatureArt.LeafColour("Birch_Leaves_Yellow");
-                    }
-                    renderer.sharedMaterials = materials;
-                }
-                // The trunk on its own upright, unscaled child, whatever the model's root does.
-                var trunkGo = new GameObject("Trunk");
-                trunkGo.transform.SetParent(tree.transform, false);
-                trunkGo.transform.SetPositionAndRotation(tree.transform.position, Quaternion.identity);
-                var lossy = tree.transform.lossyScale;
-                trunkGo.transform.localScale = new Vector3(1f / lossy.x, 1f / lossy.y, 1f / lossy.z);
-                var trunk = trunkGo.AddComponent<CapsuleCollider>();
-                trunk.radius = 0.3f * scale;
-                trunk.height = 3f;
-                trunk.center = new Vector3(0f, 1.5f, 0f);
-                return tree;
-            }
-            void Tree(Vector3 p, float scale)
-            {
-                if (R() < 0.15f)
-                    PlaceTree(Pick(NatureArt.Trees), p, scale);
-                else
-                {
-                    string model = Pick(NatureArt.LeafyTrees);
-                    PlaceTree(model, p, model.StartsWith("Birch") ? scale * 0.75f : scale * 1.1f);
-                }
-            }
+            // The shared forest (ForestPlanting.cs, the commander's forest pass, 2026-10-29): Tripo trees mixed
+            // by how far from the road, random size and turn, three crown tints; nothing within 0.5 m of the bricks.
+            var forest = new Forest(root, 17, OzLand.GroundHeight, new[] { s_Ch2Road, s_Ch2Right, s_Ch2Wrong }, Ch2Bare);
             // Fruit trees about the farms, thicker toward the edges.
             for (int i = 0; i < 70; i++)
             {
                 var p = OnFarms(44f);
                 if (p.z > 40f || (p.magnitude < 20f && R() < 0.6f))
                     continue;
-                Tree(p, Range(0.75f, 1.1f));
+                forest.Tree(p, 0.85f);
             }
             // The forest's edge: two staggered rows of big trees across the north, open only where the road enters.
             for (float x = -40f; x <= 40f; x += 2.3f)
@@ -1179,12 +1126,12 @@ namespace YBR.EditorTools
                         continue;
                     if (Off(p, s_Ch2Wrong) < 2.6f)
                         continue;
-                    if (R() < 0.3f)
-                        PlaceTree(Pick(NatureArt.Pines), p, Range(1.1f, 1.4f));
-                    else
-                        Tree(p, Range(1.15f, 1.4f));
+                    forest.Tree(p, 1.1f);
                 }
             }
+            // Below the forest's edge: ferns, bushes, saplings and stones, outside the fields.
+            forest.Understorey(new Vector2(-42f, 41f), new Vector2(42f, 50f), 260);
+            Debug.Log(forest.Report("Ch2"));
             static float Off(Vector3 p, Vector2[] line) => OzLand.DistanceToPolyline(new Vector2(p.x, p.z), line, out _);
 
             var flowers = new GameObject("Flowers").transform;
