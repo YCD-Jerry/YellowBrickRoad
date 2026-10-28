@@ -99,8 +99,11 @@ namespace YBR.EditorTools
             // Henry: the Tripo model (ART-191, 1.85 m with his hat) as a story figure (solid kinematic capsule,
             // NavMesh obstacle, Idle/Walk/Run from how fast the director moves him). He stands just right of the
             // door looking out at the sky (no sitting clip yet; standing on the doorstep would block the door).
-            var henry = AssetDatabase.LoadAssetAtPath<GameObject>(k_HenryModelPath) != null
-                ? StoryFigure("Henry", kansas.transform, new Vector3(1.7f, k_HenryHalfHeight, -3.75f), 180f, Color.gray, k_HenryHalfHeight, Color.gray, "Henry/SK_Henry", 1f, out _)
+            // His height comes from the model itself (1.85 m first, 1.78 m once re-delivered), so the root and
+            // the capsule follow whatever lands at the path.
+            float henryHalf = ModelHalfHeight(k_HenryModelPath);
+            var henry = henryHalf > 0f
+                ? StoryFigure("Henry", kansas.transform, new Vector3(1.7f, henryHalf, -3.75f), 180f, Color.gray, henryHalf, Color.gray, "Henry/SK_Henry", 1f, out _)
                 : Figure("Henry", kansas.transform, new Vector3(0.4f, 0.62f, -3.6f), 180f, "Henry", 0.62f);
             var em = Figure("Em", kansas.transform, new Vector3(2.55f, k_FloorTop + 0.8f, 0.3f), 90f, "Em", 0.8f);
 
@@ -896,7 +899,26 @@ namespace YBR.EditorTools
 
         const string k_HouseExteriorPath = EnvironmentArt.Folder + "/SM_HouseExterior.fbx";
         const string k_HenryModelPath = "Assets/_Project/Art/Characters/Henry/SK_Henry.fbx";
-        const float k_HenryHalfHeight = 0.925f;      // 1.85 m with his hat: his root sits halfway up
+
+        /// <summary>
+        /// Half a rigged model's standing height (its bind-pose skin, hat included), where a story figure's
+        /// root sits and how tall its capsule is; 0 if there is no such model.
+        /// </summary>
+        static float ModelHalfHeight(string path)
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (asset == null)
+                return 0f;
+            float min = float.MaxValue, max = float.MinValue;
+            foreach (var skin in asset.GetComponentsInChildren<SkinnedMeshRenderer>())
+                foreach (var v in skin.sharedMesh.vertices)
+                {
+                    float y = asset.transform.InverseTransformPoint(skin.transform.TransformPoint(v)).y;
+                    min = Mathf.Min(min, y);
+                    max = Mathf.Max(max, y);
+                }
+            return max > min ? (max - min) / 2f : 0f;
+        }
 
         /// <summary>
         /// The Tripo farmhouse shell (ART-187 v2, SM_HouseExterior) over the house parts, at the house's

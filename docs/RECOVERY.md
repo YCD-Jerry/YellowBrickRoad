@@ -31,7 +31,7 @@
 | Unity | Unity 6.3，用 Unity Hub 打开项目。Claude 通过 `unity` 命令行和项目里的 `com.unity.pipeline` 包控制编辑器（见 CLAUDE.md 的 Tools 一节） |
 | Blender | 5.2，路径 `C:\Program Files\Blender Foundation\Blender 5.2\blender.exe`。Blender MCP 插件：`uvx mcp-for-blender install-addon`，然后在 Blender 里启用 "Blender MCP" 并 Start MCP Server |
 | 浏览器 | 装 Claude in Chrome 扩展，**用和 Claude 桌面版同一个 Claude 账号登录**，否则连不上（2026-10-26 踩过） |
-| 网络 | 一直开 VPN；命令行工具走 `http://127.0.0.1:10090`（`git -c http.proxy=...`、`HTTPS_PROXY`） |
+| 网络 | 一直开 VPN；命令行工具走 `http://127.0.0.1:10090`（`git -c http.proxy=...`、`HTTPS_PROXY`）。**git push 失败时**（2026-10-28 序章会话踩过：`fatal: the remote end hung up unexpectedly`、`schannel: failed to receive handshake, SSL/TLS connection failed`）：git 不走 Windows 系统代理，直接重试没用，改成 `git -c http.proxy=http://127.0.0.1:10090 -c https.proxy=http://127.0.0.1:10090 push`，LFS 文件也会跟着走代理。推完用 `git status -sb` 确认没有 `ahead` |
 
 ## 3. 账号（只记哪个账号做什么，不记密码）
 
