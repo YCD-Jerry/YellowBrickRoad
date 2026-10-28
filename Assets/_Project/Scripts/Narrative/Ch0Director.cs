@@ -62,6 +62,11 @@ namespace YBR.Narrative
         [SerializeField] Light m_StickGlow;
         [SerializeField] float m_StickGlowIntensity = 2.5f;
         [SerializeField] Transform m_Henry;
+        [Tooltip("Henry's Animator when he sits at the door (Ch0_Henry.controller: SitIdle, StandUp, Locomotion); none = he stands.")]
+        [SerializeField] Animator m_HenryAnimator;
+        [Tooltip("Seconds of his stand-up, and how far forward his hips end up from where they sat (m).")]
+        [SerializeField] float m_HenryStandUp;
+        [SerializeField] float m_HenryRise;
         [SerializeField] Transform m_HenryRunTarget;
         [SerializeField] Transform m_HenryAtDoor;
         [SerializeField] Transform m_HenryInShed;
@@ -497,6 +502,8 @@ namespace YBR.Narrative
         /// <summary>"I'll go look after the stock": Henry runs round the house to the barn, opens the door, goes in and pulls it shut.</summary>
         IEnumerator HenryToTheBarn()
         {
+            if (m_HenryAnimator != null && m_HenryStandUp > 0f)
+                yield return HenryStandsUp();
             yield return WalkTo(m_Henry, m_HenryRunTarget.position, 4f, disableAtEnd: false);
             if (m_ShedDoor != null)
             {
@@ -514,6 +521,31 @@ namespace YBR.Narrative
             {
                 yield return RotateLocal(m_ShedDoor, Quaternion.identity, 0.6f);
                 AudioDirector.PlayAt("SFX-14", m_ShedDoor.position, 0.7f);
+            }
+        }
+
+        /// <summary>
+        /// He gets up off his chair by the door: the stand-up plays where he sat, then, on the frame it hands
+        /// over to his standing clips, his root steps forward to where the clip left his hips, so he doesn't
+        /// jump back. His capsule grows from sitting to standing height.
+        /// </summary>
+        IEnumerator HenryStandsUp()
+        {
+            m_HenryAnimator.Play("StandUp", 0, 0f);
+            yield return new WaitForSeconds(m_HenryStandUp);
+            m_Henry.position += m_Henry.forward * m_HenryRise;
+            m_HenryAnimator.Play("Locomotion", 0, 0f);
+            // Standing: the capsule centred on his root, which sits halfway up him (the ground here is y = 0).
+            float height = 2f * m_Henry.position.y;
+            if (m_Henry.TryGetComponent<CapsuleCollider>(out var capsule))
+            {
+                capsule.center = Vector3.zero;
+                capsule.height = height;
+            }
+            if (m_Henry.TryGetComponent<NavMeshObstacle>(out var obstacle))
+            {
+                obstacle.center = Vector3.zero;
+                obstacle.height = height;
             }
         }
 

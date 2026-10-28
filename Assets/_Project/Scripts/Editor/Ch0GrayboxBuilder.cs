@@ -105,6 +105,11 @@ namespace YBR.EditorTools
             var henry = henryHalf > 0f
                 ? StoryFigure("Henry", kansas.transform, new Vector3(1.7f, henryHalf, -3.75f), 180f, Color.gray, henryHalf, Color.gray, "Henry/SK_Henry", 1f, out _)
                 : Figure("Henry", kansas.transform, new Vector3(0.4f, 0.62f, -3.6f), 180f, "Henry", 0.62f);
+            // "Uncle Henry sat upon the doorstep": on a kitchen chair carried out beside the door, when his sitting clips are in.
+            Animator henryAnimator = null;
+            float henryStandUp = 0f, henryRise = 0f;
+            if (henryHalf > 0f)
+                henryAnimator = SeatHenry(henry, kansas.transform, out henryStandUp, out henryRise);
             var em = Figure("Em", kansas.transform, new Vector3(2.55f, k_FloorTop + 0.8f, 0.3f), 90f, "Em", 0.8f);
 
             var stick = BuildStick(kansas.transform, new Vector3(-4.5f, 0.2f, -4.5f));
@@ -267,6 +272,12 @@ namespace YBR.EditorTools
             Set(director, "m_StickPickup", stick.GetComponent<Interactable>());
             Set(director, "m_StickGlow", stick.GetComponentInChildren<Light>(true));
             Set(director, "m_Henry", henry);
+            if (henryAnimator != null)
+            {
+                Set(director, "m_HenryAnimator", henryAnimator);
+                SetFloat(director, "m_HenryStandUp", henryStandUp);
+                SetFloat(director, "m_HenryRise", henryRise);
+            }
             Set(director, "m_HenryRunTarget", henryRunTarget);
             Set(director, "m_HenryAtDoor", henryAtDoor);
             Set(director, "m_HenryInShed", henryInShed);
@@ -899,6 +910,104 @@ namespace YBR.EditorTools
 
         const string k_HouseExteriorPath = EnvironmentArt.Folder + "/SM_HouseExterior.fbx";
         const string k_HenryModelPath = "Assets/_Project/Art/Characters/Henry/SK_Henry.fbx";
+
+        const string k_HenryAnimations = "Assets/_Project/Art/Characters/Henry/Animations";
+        const string k_Ch0HenryControllerPath = "Assets/_Project/Art/Graybox/Ch0_Henry.controller";
+
+        /// <summary>
+        /// Henry sits by the door until the cyclone (A_Henry_SitIdle, Mixamo "Sitting Idle": hips 0.54 m up,
+        /// feet flat 0.33 m ahead, so a seat about 0.45 m high). The doorstep is 0.12 m, too low for that,
+        /// so he sits on one of the kitchen chairs (PR_Chair, seat 0.45-0.47 m) set out right of the door,
+        /// facing the prairie, clear of the doorway. His own controller (the prologue's, rebuilt each
+        /// build): SitIdle to start, StandUp (A_Henry_StandUp) and the shared Idle/Walk/Run, which the
+        /// director plays by name. Seated, his capsule is short and reaches forward over his knees.
+        /// Returns his Animator, or null (he stands) when the clips are not in.
+        /// </summary>
+        static Animator SeatHenry(Transform henry, Transform kansas, out float standUp, out float rise)
+        {
+            standUp = rise = 0f;
+            AnimationClip Clip(string file) => AssetDatabase.LoadAllAssetsAtPath($"{k_HenryAnimations}/{file}.fbx")
+                .OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__preview"));
+            var sit = Clip("A_Henry_SitIdle");
+            var stand = Clip("A_Henry_StandUp");
+            var animator = henry.GetComponentInChildren<Animator>();
+            if (sit == null || stand == null || animator == null)
+                return null;
+
+            AnimationClip Shared(string file, string name) => AssetDatabase.LoadAllAssetsAtPath($"{CharacterArt.DorothyFolder}/Animations/{file}.fbx")
+                .OfType<AnimationClip>().First(c => c.name == name);
+            var controller = Locomotion(k_Ch0HenryControllerPath, Shared("A_Dorothy_Idle", "Idle"), Shared("A_Dorothy_Walk", "Walk"), Shared("A_Dorothy_Run", "Run"));
+            var machine = controller.layers[0].stateMachine;
+            var seated = machine.AddState("SitIdle");
+            seated.motion = sit;
+            machine.AddState("StandUp").motion = stand;
+            machine.defaultState = seated;
+            EditorUtility.SetDirty(controller);
+            AssetDatabase.SaveAssets();
+            animator.runtimeAnimatorController = controller;
+
+            // How far forward his hips travel standing up (the root steps that far when the clip hands over).
+            var model = PrefabUtility.GetCorrespondingObjectFromSource(animator.gameObject);
+            float sitZ = HipsAt(model, sit, 0f).z, upZ = HipsAt(model, stand, stand.length).z;
+            rise = Mathf.Max(0f, upZ - sitZ);
+            standUp = stand.length;
+
+            var furniture = AssetDatabase.LoadAssetAtPath<GameObject>(EnvironmentArt.FurniturePath);
+            var chairAsset = furniture != null ? furniture.transform.Find("PR_Chair") : null;
+            if (chairAsset != null)
+            {
+                // Under his hips (his root), seat facing the way he does; solid like every chair.
+                var chair = Object.Instantiate(chairAsset.gameObject, kansas);
+                chair.name = "HenryChair";
+                chair.transform.SetPositionAndRotation(new Vector3(henry.position.x, 0f, henry.position.z), henry.rotation * Quaternion.Euler(0f, 180f, 0f));
+                chair.AddComponent<BoxCollider>();
+            }
+
+            // Seated: a short capsule from the ground to above his hat, reaching forward over his knees.
+            float half = henry.position.y;
+            const float seatedHeight = 1.3f;
+            var seatedCentre = new Vector3(0f, -half + seatedHeight / 2f, 0.15f);
+            if (henry.TryGetComponent<CapsuleCollider>(out var capsule))
+            {
+                capsule.height = seatedHeight;
+                capsule.radius = 0.32f;
+                capsule.center = seatedCentre;
+            }
+            if (henry.TryGetComponent<NavMeshObstacle>(out var obstacle))
+            {
+                obstacle.height = seatedHeight;
+                obstacle.center = seatedCentre;
+            }
+            return animator;
+        }
+
+        /// <summary>Where a clip puts a model's hips at time t (model space, the model at the origin facing +z).</summary>
+        static Vector3 HipsAt(GameObject model, AnimationClip clip, float t)
+        {
+            var scene = EditorSceneManager.NewPreviewScene();
+            try
+            {
+                var go = (GameObject)Object.Instantiate(model);
+                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(go, scene);
+                go.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+                var animator = go.GetComponent<Animator>();
+                animator.applyRootMotion = false;
+                animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                var graph = UnityEngine.Playables.PlayableGraph.Create("hips");
+                var output = UnityEngine.Animations.AnimationPlayableOutput.Create(graph, "out", animator);
+                var play = UnityEngine.Animations.AnimationClipPlayable.Create(graph, clip);
+                UnityEngine.Playables.PlayableOutputExtensions.SetSourcePlayable(output, play);
+                UnityEngine.Playables.PlayableExtensions.SetTime(play, (double)t);
+                graph.Evaluate(0f);
+                var hips = animator.GetBoneTransform(HumanBodyBones.Hips).position;
+                graph.Destroy();
+                return hips;
+            }
+            finally
+            {
+                EditorSceneManager.ClosePreviewScene(scene);
+            }
+        }
 
         /// <summary>
         /// Half a rigged model's standing height (its bind-pose skin, hat included), where a story figure's
