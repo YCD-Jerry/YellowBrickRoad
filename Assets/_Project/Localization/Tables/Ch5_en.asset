@@ -57,8 +57,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 930078724
     m_Localized: To be sure, the broad river now cut them off from this beautiful
-      land. But the raft was nearly done, and after the Tin Woodman had cut a few
-      more logs and fastened them together with wooden pins, they were ready to start.
+      land. To cross it, they would first have to build a raft.
     m_Metadata:
       m_Items: []
   - m_Id: 930078725
@@ -83,8 +82,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 930078730
-    m_Localized: The Tin Woodman fastened the logs together with wooden pins. The
-      raft was done, and lay at the water's edge waiting for them.
+    m_Localized: The three young trees had become logs. The raft was done, and lay
+      at the water's edge waiting for them.
     m_Metadata:
       m_Items: []
   - m_Id: 930078731
@@ -92,23 +91,21 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 930078732
-    m_Localized: Don't be frightened, Toto. I'll hold you.
+    m_Localized: Don't be scared, Toto. I'm here.
     m_Metadata:
       m_Items: []
   - m_Id: 930078733
-    m_Localized: The Tin Woodman and I will pole; Dorothy sits in the middle.
+    m_Localized: The Tin Woodman and I will pole. Dorothy, stand in the middle.
     m_Metadata:
       m_Items: []
   - m_Id: 930078734
-    m_Localized: I'll lie at the back. I'm... a little afraid of water.
+    m_Localized: I'll stay at the back. I... I'm a little afraid of water.
     m_Metadata:
       m_Items: []
   - m_Id: 930078735
-    m_Localized: Dorothy, holding Toto in her arms, sat down in the middle of the
-      raft. When the Cowardly Lion stepped upon the raft it tipped badly, for he
-      was big and heavy; but the Scarecrow and the Tin Woodman stood upon the other
-      end to steady it, and they had long poles in their hands to push the raft through
-      the water.
+    m_Localized: They were all aboard, the Lion at the very back. The Scarecrow and
+      the Tin Woodman had long poles in their hands, and they pushed the raft off
+      from the bank.
     m_Metadata:
       m_Items: []
   - m_Id: 930078736
@@ -161,9 +158,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 930078745
-    m_Localized: The Lion sprang into the water, and the Tin Woodman caught fast
-      hold of his tail. Then the Lion began to swim with all his might toward the
-      shore. It was hard work, although he was so big.
+    m_Localized: So the Lion sprang into the water and swam with all his might toward
+      the shore, the raft behind him. It was hard work, although he was so big.
     m_Metadata:
       m_Items: []
   - m_Id: 930078746
@@ -171,11 +167,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 930078747
-    m_Localized: By and by they were drawn out of the current, and Dorothy took the
-      Tin Woodman's long pole and helped push the raft to the land. They were all
-      tired out when they reached the shore at last and stepped off upon the pretty
-      green grass, and they knew that the stream had carried them a long way past
-      the road of yellow brick.
+    m_Localized: By and by they were drawn out of the current, and the raft came
+      in to the bank. At last they stepped upon the pretty green grass, but the stream
+      had carried them a long way past the road of yellow brick.
     m_Metadata:
       m_Items: []
   - m_Id: 930078748
@@ -232,10 +226,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 930078760
-    m_Localized: So the Stork flew into the air and over the water till she came
-      to where the Scarecrow was perched upon his pole. Then the Stork with her great
-      claws grabbed the Scarecrow by the arm and carried him up into the air and
-      back to the bank, where Dorothy and the Lion and the Tin Woodman and Toto were.
+    m_Localized: So the Stork flew into the air and over the water, caught the Scarecrow
+      in her claws, carried him up into the air and back to the bank, where Dorothy
+      and the Lion and the Tin Woodman and Toto were.
     m_Metadata:
       m_Items: []
   - m_Id: 930078761
@@ -273,7 +266,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 930078767
-    m_Localized: Toto yawned, and lay down among the flowers, fast asleep.
+    m_Localized: Toto ran a little way, then dropped among the flowers, fast asleep.
     m_Metadata:
       m_Items: []
   - m_Id: 930078768
@@ -281,17 +274,16 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 930078769
-    m_Localized: Dorothy's eyes closed in spite of herself and she forgot where she
-      was and fell among the poppies, fast asleep.
+    m_Localized: Dorothy's eyes closed in spite of herself, and she forgot where
+      she was, fast asleep among the poppies.
     m_Metadata:
       m_Items: []
   - m_Id: 930078770
-    m_Localized: The Scarecrow and the Tin Woodman, who were not made of flesh, were
-      not troubled by the scent of the flowers. They carried the sleeping girl and
-      Toto to a pretty spot beside the river, far enough from the poppy field to
-      prevent her breathing any more of the poison, and laid her gently on the soft
-      grass to wait for the fresh breeze to waken her. But the Lion had fallen among
-      the poppies only a little way from the end of the field.
+    m_Localized: The Scarecrow and the Tin Woodman, not being made of flesh, were
+      not troubled by the scent of the flowers. They brought Dorothy and Toto out
+      of the poppies to a pretty spot beside the river, on the soft green grass,
+      where the fresh breeze would waken her. But the Lion had fallen too, only a
+      little way from the end of the field.
     m_Metadata:
       m_Items: []
   - m_Id: 930078771
@@ -299,7 +291,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 930078772
-    m_Localized: Soundly. The Tin Woodman and I carried you out.
+    m_Localized: Very sound asleep. The Tin Woodman and I brought you out.
     m_Metadata:
       m_Items: []
   - m_Id: 930078773
@@ -318,9 +310,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 930078776
     m_Localized: The Tin Woodman heard a low growl, and saw a great yellow Wildcat
-      come bounding through the grass, its ears lying close to its head and its mouth
-      wide open, showing two rows of ugly teeth. It was chasing a little gray field
-      mouse.
+      come bounding through the grass. It was chasing a little gray field mouse.
     m_Metadata:
       m_Items: []
   - m_Id: 930078777
@@ -403,22 +393,20 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 930078794
-    m_Localized: The Tin Woodman chopped some branches and made a little truck with
-      four wooden wheels and a shaft. And every mouse of the thousands brought a
-      string, one end tied to the shaft and the other about its own neck.
+    m_Localized: The Tin Woodman chopped some branches and made a little truck, with
+      four wooden wheels and a shaft. The mice lined up in ranks before the shaft.
     m_Metadata:
       m_Items: []
   - m_Id: 930078795
-    m_Localized: The truck was a thousand times bigger than any of the mice who were
-      to draw it; but when all the mice had been harnessed, they were able to pull
-      it quite easily. The Scarecrow and the Tin Woodman lifted the Lion onto the
-      truck, though he was heavy.
+    m_Localized: Although the truck was a thousand times bigger than any of the mice,
+      they all pulled together and it moved along easily. The Lion went onto the
+      truck, and the mice drew him out of the poppy bed.
     m_Metadata:
       m_Items: []
   - m_Id: 930078796
-    m_Localized: The Lion was drawn out onto the green grass where he could breathe
-      the sweet, fresh air. The mice were unharnessed and scampered away through
-      the grass to their homes.
+    m_Localized: The Lion was drawn out to the green fields, where he could breathe
+      the sweet, fresh air again. Then the mice scampered away through the grass
+      to their homes.
     m_Metadata:
       m_Items: []
   - m_Id: 930078797
@@ -439,8 +427,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 934273024
-    m_Localized: They sat down beside the Lion to wait. After a long while he yawned
-      and awoke, and was glad to find himself still alive.
+    m_Localized: They sat down beside the Lion until he should awaken. After a long
+      while he woke, and was very glad to find himself still alive.
     m_Metadata:
       m_Items: []
   - m_Id: 934273025

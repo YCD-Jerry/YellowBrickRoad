@@ -416,6 +416,16 @@ namespace YBR.Narrative
         /// <summary>The Tin Woodman swings his axe: a bow and a chop sound, <paramref name="swings"/> times.</summary>
         IEnumerator Chops(Vector3 at, int swings)
         {
+            // The Tripo Tin Woodman swings his axe (his downward chop), so what the pages say he does
+            // (raising his axe at the wildcat, chopping branches for the truck) is what is seen; the box bows.
+            var animator = m_TinMan.GetComponentInChildren<Animator>();
+            if (m_ChopClip != null && animator != null && animator.avatar != null)
+            {
+                yield return Face(m_TinMan, at, 0.25f);
+                for (int i = 0; i < swings; i++)
+                    yield return Chop(animator, at);
+                yield break;
+            }
             for (int i = 0; i < swings; i++)
             {
                 yield return Bow(m_TinMan, 34f, 0.5f);
