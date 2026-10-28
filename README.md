@@ -9,6 +9,10 @@ A 3D storybook web game based on L. Frank Baum's 1900 novel *The Wonderful Wizar
 
 ---
 
+## 开发日志
+
+每天一篇，记录做了什么、为什么这样决定、走过的弯路：[docs/devlog/](docs/devlog/README.md)。
+
 ## 现在做到哪里
 
 | 部分 | 状态 |
