@@ -118,6 +118,13 @@ namespace YBR.UI
 
             for (int i = 0; i < m_Nodes.Length; i++)
                 m_Nodes[i].Setup(i, IsOpen(i), Select);
+
+            // The very first start goes straight into the prologue, nothing in between (the user, 2026-10-28).
+            if (!ChapterFlow.HasPlayed && IsOpen(0))
+            {
+                m_Leaving = true;
+                ChapterFlow.Open(0);
+            }
         }
 
         void OnDestroy()
@@ -139,6 +146,8 @@ namespace YBR.UI
 
         IEnumerator Start()
         {
+            if (m_Leaving)
+                yield break;
             RefreshLanguageLabel();
             // Open on the newest chapter the player can play.
             int newest = 0;
@@ -146,7 +155,8 @@ namespace YBR.UI
                 if (IsOpen(i))
                     newest = i;
             Select(newest);
-            Show(s_TitleSeen ? m_Map : m_Title);
+            // The pause menu's Map opens the map itself, not the title (the user, 2026-10-28).
+            Show(ChapterFlow.TakeOpenMap() || s_TitleSeen ? m_Map : m_Title);
             s_TitleSeen = true;
             if (m_Music != null && m_Music.clip != null)
             {
@@ -304,13 +314,7 @@ namespace YBR.UI
             m_Fade.blocksRaycasts = true;
             yield return Fade(m_Fade, 1f, 1f);
             // "World#N": the big map, opened at chapter N (docs/BIGMAP_DESIGN.md 3.4); else a chapter's own scene.
-            int mark = scene.IndexOf('#');
-            if (mark > 0 && int.TryParse(scene.Substring(mark + 1), out int chapter))
-            {
-                WorldMap.WorldStart.Request(chapter);
-                scene = scene.Substring(0, mark);
-            }
-            SceneManager.LoadScene(scene);
+            ChapterFlow.Load(scene);
         }
 
         // ---- Language ----

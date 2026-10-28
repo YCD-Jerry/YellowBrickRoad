@@ -270,10 +270,8 @@ namespace YBR.Narrative
 
             // The prologue is done: Chapter 1 opens on the journey map, which is where we go next.
             GameSettings.CompleteChapter(0);
-            bool hasMap = Application.CanStreamedLevelBeLoaded("MainMenu");
-            m_Hud.SetContinueText(UI(hasMap ? "ui_to_map" : "ui_restart"));
-            yield return m_Hud.ShowNarration(L("ch0_end_card"));
-            SceneManager.LoadScene(hasMap ? "MainMenu" : SceneManager.GetActiveScene().name);
+            // Straight on into Chapter 1 (the user, 2026-10-28: no title, no map between chapters).
+            ChapterFlow.AfterChapter(0);
         }
 
         // ---- 0-2 Fetch ----

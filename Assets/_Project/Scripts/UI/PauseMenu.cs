@@ -111,7 +111,11 @@ namespace YBR.UI
         {
             Unfreeze();
             Time.timeScale = 1f;
-            SceneManager.LoadScene(m_MapScene);
+            // Straight onto the journey map, where a stop opens its chapter (the user, 2026-10-28).
+            if (m_MapScene == ChapterFlow.MenuScene)
+                ChapterFlow.OpenMap();
+            else
+                SceneManager.LoadScene(m_MapScene);
         }
 
         void ShowPage(bool settings)

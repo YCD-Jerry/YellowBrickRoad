@@ -231,7 +231,8 @@ namespace YBR.EditorTools
             var ch1 = WorldLayout.PoseOf(1);
             var start = ch1.position + ch1.rotation * new Vector3(0f, OzLand.GroundHeight(0f, -5.2f), -5.2f);
             float yaw = (ch1.rotation * Quaternion.Euler(0f, 180f, 0f)).eulerAngles.y;
-            var player = BuildDorothy(start, yaw, out var hand, out var glow, out var cameraTarget);
+            // In the prologue's Kansas frock until she dresses at the washstand (as Chapter 1, 2426162).
+            var player = BuildDorothy(start, yaw, out var hand, out var glow, out var cameraTarget, CharacterArt.DorothyKansasModelPath);
             var toto = BuildToto(start + ch1.rotation * new Vector3(0.9f, 0f, 0.8f), out _, out var totoBark, out var totoUnderBed);
             Object.DestroyImmediate(totoUnderBed);
             player.AddComponent<Footsteps>().Configure("SFX-01", "SFX-02", 0.62f, 0.45f, "SFX-31");

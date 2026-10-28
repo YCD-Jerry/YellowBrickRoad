@@ -125,9 +125,11 @@ namespace YBR.Narrative
         }
 
         /// <summary>
-        /// The chapter's last step, after its closing pages: mark it done; in a chapter's own scene (or the map's
-        /// last chapter) show the end card and go back to the map as always; on the big map with a chapter
-        /// still ahead, fade back in and give her the road again.
+        /// The chapter's last step, after its closing pages: mark it done and go straight on to the next chapter's
+        /// opening, never the title or the map (the user, 2026-10-28: 「任何一章结束后……直接跳到自动进入第二章的剧情」).
+        /// On the big map with a chapter still ahead the road simply goes on: fade back in and give her control.
+        /// Otherwise the next chapter's scene loads (the map only when there is no next chapter yet). `endCard`
+        /// is no longer shown; it stays in the signature so the chapters' calls need no change.
         /// </summary>
         protected IEnumerator EndChapter(int chapter, LocalizedString endCard)
         {
@@ -142,10 +144,7 @@ namespace YBR.Narrative
                     yield break;
                 }
             }
-            bool hasMap = Application.CanStreamedLevelBeLoaded("MainMenu");
-            m_Hud.SetContinueText(UI(hasMap ? "ui_to_map" : "ui_restart"));
-            yield return m_Hud.ShowNarration(endCard);
-            SceneManager.LoadScene(hasMap ? "MainMenu" : SceneManager.GetActiveScene().name);
+            ChapterFlow.AfterChapter(chapter);
         }
 
         /// <summary>

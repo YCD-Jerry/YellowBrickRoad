@@ -23,20 +23,20 @@ namespace YBR.EditorTools
         public const string SceneName = "MainMenu";
 
         /// <summary>Chapter scenes in map order; empty until a chapter is built.</summary>
-        static readonly string[] k_ChapterScenes = { "Ch0_Prologue", "Ch1_FirstDay", "Ch2_Scarecrow", "Ch3_TinWoodman", "Ch4_CowardlyLion", "Ch5_PoppyField", "Ch6_EmeraldCity", "", "" };
+        static readonly string[] k_ChapterScenes = ChapterFlow.Scenes;
 
         /// <summary>
         /// Chapters 1-4 as one big map (docs/BIGMAP_DESIGN.md): the map's stops open the World at that chapter,
         /// and the build ships the World and its tiles instead of those chapters' own scenes. Off, everything is
         /// exactly as before (the fallback, design 6); rebuild the main menu after changing it.
         /// </summary>
-        public static readonly bool k_UseWorld = true;      // the user, 2026-10-28 evening: 「把大地图做出来」
+        public static bool k_UseWorld => ChapterFlow.UseWorld;      // the switch lives in ChapterFlow (the game reads it too)
 
         static bool OnTheBigMap(int chapter) => k_UseWorld && WorldMap.WorldLayout.Has(chapter);
 
         /// <summary>What each stop on the map opens: a chapter's scene, or "World#N".</summary>
         static string[] MenuScenes() =>
-            k_ChapterScenes.Select((scene, chapter) => OnTheBigMap(chapter) ? $"{WorldMap.WorldLayout.WorldScene}#{chapter}" : scene).ToArray();
+            k_ChapterScenes.Select((scene, chapter) => string.IsNullOrEmpty(scene) ? scene : ChapterFlow.Entry(chapter)).ToArray();
 
         /// <summary>The road on the map (canvas px inside the map area, origin bottom-left): it winds
         /// right along the top and back along the bottom, like a path drawn across a page.</summary>

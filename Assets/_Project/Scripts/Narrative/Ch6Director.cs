@@ -183,14 +183,10 @@ namespace YBR.Narrative
             yield return m_Hud.FadeTo(1f, 1.8f);
             Sound?.PlayMusic(null, 3f);
             yield return m_Hud.ShowNarration(null, new[] { L("ch6_end_1"), L("ch6_end_2") }, m_EndArt);
-            GameSettings.CompleteChapter(6);
-            bool hasMap = Application.CanStreamedLevelBeLoaded("MainMenu");
-            m_Hud.SetContinueText(UI(hasMap ? "ui_to_map" : "ui_restart"));
-            yield return m_Hud.ShowNarration(L("ch6_end_card"));
             foreach (var rt in m_Tableaux)
                 if (rt != null)
                     rt.Release();
-            SceneManager.LoadScene(hasMap ? "MainMenu" : SceneManager.GetActiveScene().name);
+            yield return EndChapter(6, L("ch6_end_card"));
         }
 
         void Update()
