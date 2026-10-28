@@ -11,6 +11,7 @@ using UnityEngine.SceneManagement;
 using YBR.Audio;
 using YBR.Core;
 using YBR.Gameplay;
+using YBR.WorldMap;
 
 namespace YBR.Narrative
 {
@@ -122,10 +123,8 @@ namespace YBR.Narrative
 
         IEnumerator Start()
         {
+            // This chapter's own things first: on the big map the tile loads long before its turn.
             m_TinHipRest = new[] { m_TinHipL.localRotation, m_TinHipR.localRotation };
-            m_Hud.SetFadeInstant(1f);
-            SetPlayerControl(false);
-            m_Toto.Stay();
             foreach (var spot in new[] { m_LookAtTinMan, m_OilNeck, m_OilArms, m_OilLegs, m_OilJaw, m_CanSpot, m_ChopBranch })
                 if (spot != null)
                     spot.enabled = false;
@@ -137,20 +136,27 @@ namespace YBR.Narrative
             m_TinAgent.enabled = false;
             m_TinFollower.enabled = false;
             SetGlint(0.25f);
-            m_ForestFog = RenderSettings.fogDensity;
-            m_Grade.SetSaturation(0f);
             StartCoroutine(BeetleCrawls());
+
+            // Then, its turn come (never waited for in the chapter's own scene), Dorothy, the HUD and the light.
+            if (InWorld)
+                yield return WaitForTurn();
+            OpeningBlack();
+            SetPlayerControl(false);
+            m_Toto.Stay();
+            m_ForestFog = ChapterFog;
+            m_Grade.SetSaturation(0f);
 
             yield return LocalizationSettings.InitializationOperation;
             Sound?.SetAmbience(AudioDirector.Ambience.Oz);
             Sound?.SetIndoors(false);
 
             // 3-0 Title and the opening pages.
-            yield return m_Hud.ShowTitleCard(L("ch3_title"), 3);
+            yield return OpeningTitle(L("ch3_title"), 3);
             yield return m_Hud.ShowNarration(null, new[] { L("ch3_intro_1"), L("ch3_intro_2") }, new[] { null, m_IntroArt });
 
             // 3-1 Into the forest: she walks, the friends follow, and a groan is heard.
-            yield return m_Hud.FadeTo(0f, 1.5f);
+            yield return OpeningFadeIn(1.5f);
             Sound?.PlayMusic("MUS-06", 3f);
             SetPlayerControl(true);
             m_Toto.Follow(m_Player.transform);
@@ -234,11 +240,46 @@ namespace YBR.Narrative
             yield return m_Hud.FadeTo(1f, 1.8f);
             Sound?.PlayMusic(null, 3f);
             yield return m_Hud.ShowNarration(null, new[] { L("ch3_end_1"), L("ch3_end_2") }, m_EndArt);
-            GameSettings.CompleteChapter(3);
-            bool hasMap = Application.CanStreamedLevelBeLoaded("MainMenu");
-            m_Hud.SetContinueText(UI(hasMap ? "ui_to_map" : "ui_restart"));
-            yield return m_Hud.ShowNarration(L("ch3_end_card"));
-            SceneManager.LoadScene(hasMap ? "MainMenu" : SceneManager.GetActiveScene().name);
+            yield return EndChapter(3, L("ch3_end_card"));
+            // On the big map the road goes on: the friends, held for the glint, walk with her again.
+            m_TinFollower.Follow(m_Player.transform);
+            m_ScarecrowFollower.Follow(m_Player.transform);
+            m_Toto.Follow(m_Player.transform);
+        }
+
+        /// <summary>On the big map: the Scarecrow (and his basket) are the ones walking with her since chapter 2.</summary>
+        protected override void BindCast()
+        {
+            var scarecrow = WorldCast.Get(CastRole.Scarecrow);
+            if (scarecrow != null)
+            {
+                m_Scarecrow = scarecrow;
+                m_ScarecrowFollower = scarecrow.GetComponent<CompanionFollower>();
+            }
+            if (WorldRig.Instance != null && WorldRig.Instance.Basket != null)
+                m_Basket = WorldRig.Instance.Basket;
+        }
+
+        /// <summary>
+        /// On the big map, back in this tile after the chapter: the crooked trees felled, the road clear, the
+        /// oil-can gone from the bench (it is in the basket), the beetle gone, no prompts. His own copy here is
+        /// dropped by the World (he walks with her).
+        /// </summary>
+        protected override void ApplyDoneState()
+        {
+            if (m_ChopTrees != null)
+                foreach (var spot in m_ChopTrees)
+                    if (spot != null && FindTree(spot) is { } tree)
+                        tree.gameObject.SetActive(false);
+            if (m_BranchCollider != null)
+                m_BranchCollider.enabled = false;
+            if (m_BranchObstacle != null)
+                m_BranchObstacle.enabled = false;
+            if (m_OilCan != null)
+                m_OilCan.gameObject.SetActive(false);
+            if (m_Beetle != null)
+                m_Beetle.gameObject.SetActive(false);
+            SetGlint(0f);
         }
 
         // ---- 3-1 ----
@@ -521,6 +562,8 @@ namespace YBR.Narrative
             ShoulderAxe();
             m_TinFollower.enabled = true;
             m_TinFollower.Follow(m_Player.transform);
+            // He walks with her from here on (on the big map: out of this tile, into the World).
+            WorldCast.Adopt(CastRole.TinWoodman, m_TinMan);
             m_ScarecrowFollower.Follow(m_Player.transform);
             m_Toto.Follow(m_Player.transform);
             SetPlayerControl(true);
@@ -806,7 +849,7 @@ namespace YBR.Narrative
             {
                 t += Time.deltaTime;
                 var p = home + Vector3.right * (Mathf.Sin(t * 0.35f) * 0.9f);
-                p.y = OzLand.GroundHeight(p.x, p.z) + 0.05f;
+                p.y = GroundAt(p) + 0.05f;
                 var heading = Mathf.Cos(t * 0.35f) >= 0f ? Vector3.right : Vector3.left;
                 m_Beetle.SetPositionAndRotation(p, Quaternion.LookRotation(heading));
                 yield return null;
@@ -899,15 +942,15 @@ namespace YBR.Narrative
             while (!m_OutOfForest)
             {
                 float k = Mathf.InverseLerp(fromZ, toZ, m_Player.transform.position.z);
-                RenderSettings.fogDensity = Mathf.Lerp(m_ForestFog, open, Mathf.SmoothStep(0f, 1f, k));
+                SetFog(Mathf.Lerp(m_ForestFog, open, Mathf.SmoothStep(0f, 1f, k)));
                 yield return null;
             }
             for (float t = 0f; t < 2f; t += Time.deltaTime)
             {
-                RenderSettings.fogDensity = Mathf.Lerp(RenderSettings.fogDensity, open, t / 2f);
+                SetFog(Mathf.Lerp(RenderSettings.fogDensity, open, t / 2f));
                 yield return null;
             }
-            RenderSettings.fogDensity = open;
+            SetFog(open);
         }
 
         void SetGlint(float strength)

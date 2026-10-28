@@ -10,6 +10,7 @@ using YBR.Audio;
 using YBR.Core;
 using YBR.Gameplay;
 using YBR.Narrative;
+using YBR.WorldMap;
 
 namespace YBR.EditorTools
 {
@@ -100,15 +101,23 @@ namespace YBR.EditorTools
         static Vector2[] s_Ch3Road;
 
         [MenuItem("YBR/Build/Chapter 3 (The Tin Woodman)")]
-        public static void BuildChapter3()
+        public static void BuildChapter3() => BuildChapter3(false);
+
+        /// <summary>Chapter 3 as a tile of the big map (YBR/Build/World calls it by name; docs/BIGMAP_C_STEP.md).</summary>
+        [MenuItem("YBR/Build/Tiles/Chapter 3")]
+        public static void BuildChapter3Tile() => BuildChapter3(true);
+
+        static void BuildChapter3(bool asTile)
         {
+            // As a tile the land flattens toward the seams; for the chapter's own scene this does nothing.
+            using var tile = TileExport.Begin(3, asTile);
             s_Materials.Clear();
             s_StoryFigureController = null;
             ProjectSetup.EnsureFolder(k_MaterialDir);
             OzMaterials();
             ScarecrowMaterials();
             Ch3Materials();
-            s_Ch3Road = Curve(k_Ch3RoadBends);
+            s_Ch3Road = Curve(TileExport.SeamRoad(k_Ch3RoadBends));
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             SetupLighting(out var sun);
@@ -126,6 +135,8 @@ namespace YBR.EditorTools
             var forest = new GameObject("Forest").transform;
             forest.SetParent(environment.transform);
             BuildMeadowGround(forest);
+            if (asTile)
+                SeamCorridor(forest);
             var groundRenderer = forest.Find("Ground")?.GetComponent<Renderer>();
             if (groundRenderer != null)
                 groundRenderer.sharedMaterial = s_Materials["Ch3_ForestFloor"];
@@ -154,6 +165,8 @@ namespace YBR.EditorTools
             toto.gameObject.AddComponent<Footsteps>().Configure("SFX-06", "SFX-06", 1.7f, 0.35f);
             var scarecrow = ScarecrowFigure(forest, OnGround(k_Ch3Start.x - 1.3f, k_Ch3Start.z - 1.2f), 0f, out var scarecrowParts);
             var basket = BasketProp(scarecrowParts.Hand);
+            TileExport.Cast(scarecrow.gameObject, CastRole.Scarecrow);
+            TileExport.Cast(tinMan.gameObject, CastRole.TinWoodman);
 
             // ---- Camera, colour, systems, HUD ----
             var rig = BuildCameraRig(cameraTarget, player.transform.position);
@@ -252,6 +265,11 @@ namespace YBR.EditorTools
             SetArray(director, "m_StoryArt", Enumerable.Range(1, 6).Select(i => (Object)Art("N3_Story_" + i)).ToArray());
             SetArray(director, "m_EndArt", new Object[] { Art("N3_End1"), Art("N3_End2") });
 
+            if (asTile)
+            {
+                TileExport.SaveTile(scene, 3);
+                return;
+            }
             EditorSceneManager.SaveScene(scene, k_Ch3ScenePath);
             MenuBuilder.ApplySceneList();
             AssetDatabase.SaveAssets();
@@ -259,6 +277,58 @@ namespace YBR.EditorTools
         }
 
         static UnityEngine.Localization.LocalizedString Ch3(string key) => Loc.Get("Ch3", key);
+
+        /// <summary>
+        /// The tile's invisible walls: the meadow ring (radius 48) is closed where the road leaves it, so as a tile
+        /// it opens there and two corridors, 8 m either side of the road, run on to the seams (z -58 and 64), where
+        /// the chapters before and after carry on. Solid box colliders on Ignore Raycast, as the ring's.
+        /// </summary>
+        static void SeamCorridor(Transform forest)
+        {
+            var ring = forest.Find("Boundary");
+            if (ring != null)
+                Object.DestroyImmediate(ring.gameObject);
+            var boundary = new GameObject("Boundary").transform;
+            boundary.SetParent(forest);
+            const float radius = 48f, west = -7f, east = 9f, south = -58f, north = 64f;
+            List<Vector2> Arc(float x0, float x1, int steps)
+            {
+                // From the south crossing at x0 to the north crossing at x1, round its west (x0 < 0) or east side.
+                float a0 = Mathf.Atan2(-Mathf.Sqrt(radius * radius - x0 * x0), x0);
+                float a1 = Mathf.Atan2(Mathf.Sqrt(radius * radius - x1 * x1), x1);
+                if (x0 < 0f && a1 > a0) a1 -= Mathf.PI * 2f;     // west: the long way round through 180 deg
+                if (x0 > 0f && a1 < a0) a1 += Mathf.PI * 2f;
+                var points = new List<Vector2>();
+                for (int i = 0; i <= steps; i++)
+                {
+                    float angle = Mathf.Lerp(a0, a1, (float)i / steps);
+                    points.Add(new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius);
+                }
+                return points;
+            }
+            // West: up the south corridor, round the west of the ring, up the north corridor.
+            var westSide = new List<Vector2> { new(west, south) };
+            westSide.AddRange(Arc(west, west, 28));
+            westSide.Add(new Vector2(west, north));
+            var eastSide = new List<Vector2> { new(east, south) };
+            eastSide.AddRange(Arc(east, east, 28));
+            eastSide.Add(new Vector2(east, north));
+            int n = 0;
+            foreach (var side in new[] { westSide, eastSide })
+                for (int i = 0; i + 1 < side.Count; i++)
+                {
+                    var a = side[i];
+                    var b = side[i + 1];
+                    float length = Vector2.Distance(a, b);
+                    if (length < 0.01f)
+                        continue;
+                    var wall = new GameObject("Wall" + n++) { layer = k_IgnoreRaycastLayer };
+                    wall.transform.SetParent(boundary);
+                    var middle = (a + b) / 2f;
+                    wall.transform.SetPositionAndRotation(OnGround(middle.x, middle.y, 2f), Quaternion.LookRotation(new Vector3(b.x - a.x, 0f, b.y - a.y)));
+                    wall.AddComponent<BoxCollider>().size = new Vector3(0.5f, 12f, length + 0.5f);
+                }
+        }
 
         /// <summary>Chapter 3's own colours (sRGB), named so they never overwrite another chapter's materials.</summary>
         static void Ch3Materials()
