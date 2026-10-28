@@ -53,5 +53,6 @@
 ## 三、等 Tripo 充值后（ART-186/187 之后）
 
 - **亨利叔叔先做**（用户 2026-10-28 晚：「序章里应该要生成叔叔，让 ChatGPT 来做，然后送到 Tripo」）：ART-013 v2 是 A-pose 且手臂几乎下垂（约 65°），不合 Sac 流程，要 GPT 出 **T-pose 四视图 v3**（参照 ART-130 多萝西的做法），再 Tripo Smart Mesh P2.0 → Mixamo 绑骨，交付 `Art/Characters/Henry/SK_Henry.fbx`。
+- **亨利叔叔已到**（SK_Henry，ART-191，9b8c60d 接进序章）：现在站在门右边看天。还缺 **ANI-0-7 `A_Henry_SitStep`**：坐在门口台阶上看天的循环（Mixamo "Sitting Idle"，坐低台阶，约 4–8 s 循环），加 **`A_Henry_StandUp`**（从坐姿起身，约 1–1.5 s，接现有 Run 跑向牲口棚）。有了就把他放回台阶上（原著 0-1"亨利叔叔坐在门口看天"），起身时让开门口。
 - 亨利叔叔（ART-013）、艾姆婶婶（ART-014）：Tripo 人形 → Mixamo。要的动作：亨利坐门口看天（待机）、跑向牲口棚（4 m/s，用现有 Run）、开门；艾姆背对着洗碗（待机循环）、走到活板门、顺梯子爬下去（约 1.2 s，Mixamo "Climbing Down Ladder"）。
 - 堪萨斯版多萝西 `SK_DorothyKansas`（总指挥已派美术流水线，不占 Tripo）。
