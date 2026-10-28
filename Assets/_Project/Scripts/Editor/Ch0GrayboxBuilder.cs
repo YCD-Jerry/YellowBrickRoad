@@ -110,7 +110,12 @@ namespace YBR.EditorTools
             float henryStandUp = 0f, henryRise = 0f;
             if (henryHalf > 0f)
                 henryAnimator = SeatHenry(henry, kansas.transform, out henryStandUp, out henryRise);
-            var em = Figure("Em", kansas.transform, new Vector3(2.55f, k_FloorTop + 0.8f, 0.3f), 90f, "Em", 0.8f);
+            // Em: the Tripo model (ART-192) as a story figure like Henry, height from the model (1.65 m with her
+            // bun), solid. At the washstand with her back to the room, her capsule just clear of it (x 2.8).
+            float emHalf = ModelHalfHeight(k_EmModelPath);
+            var em = emHalf > 0f
+                ? StoryFigure("Em", kansas.transform, new Vector3(2.45f, k_FloorTop + emHalf, 0.3f), 90f, Color.gray, emHalf, Color.gray, "Em/SK_Em", 1f, out _)
+                : Figure("Em", kansas.transform, new Vector3(2.55f, k_FloorTop + 0.8f, 0.3f), 90f, "Em", 0.8f);
 
             var stick = BuildStick(kansas.transform, new Vector3(-4.5f, 0.2f, -4.5f));
             var shedDoor = ApplyYardModels(kansas.transform, shed, shedRoof, stick);
@@ -910,6 +915,7 @@ namespace YBR.EditorTools
 
         const string k_HouseExteriorPath = EnvironmentArt.Folder + "/SM_HouseExterior.fbx";
         const string k_HenryModelPath = "Assets/_Project/Art/Characters/Henry/SK_Henry.fbx";
+        const string k_EmModelPath = "Assets/_Project/Art/Characters/Em/SK_Em.fbx";
 
         const string k_HenryAnimations = "Assets/_Project/Art/Characters/Henry/Animations";
         const string k_Ch0HenryControllerPath = "Assets/_Project/Art/Graybox/Ch0_Henry.controller";
