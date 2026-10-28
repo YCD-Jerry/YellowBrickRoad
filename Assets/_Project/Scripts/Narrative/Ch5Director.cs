@@ -118,6 +118,7 @@ namespace YBR.Narrative
         readonly List<Transform> m_Mice = new();
         Vector3 m_BankReturn;
         bool m_OnRaft;
+        Transform m_StorkVisual;
         bool m_Asleep;
         Vignette m_Vignette;
         ColorAdjustments m_Adjustments;
@@ -252,6 +253,7 @@ namespace YBR.Narrative
 
         void Update()
         {
+            StorkBob();
             // Fallen into deep water: back to the bank she came from (the walls keep her out; this is the net).
             if (m_OnRaft || m_Asleep || m_DeepWater == null || !m_Player.enabled)
                 return;
@@ -666,6 +668,23 @@ namespace YBR.Narrative
             yield return Musing(4f, (Scarecrow, L("ch5_sc_005b")));
             FollowAll();
             SetPlayerControl(true);
+        }
+
+        /// <summary>
+        /// The stork (an unrigged Tripo model) flies by its root; in the air its body rises and falls a
+        /// little with each wingbeat, easing out as it comes down to the ground.
+        /// </summary>
+        void StorkBob()
+        {
+            if (m_Stork == null || !m_Stork.gameObject.activeInHierarchy)
+                return;
+            if (m_StorkVisual == null)
+                m_StorkVisual = m_Stork.Find("Visual");
+            if (m_StorkVisual == null)
+                return;
+            float above = GroundBelow(m_Stork.position, out var ground) ? m_Stork.position.y - ground : 6f;
+            float air = Mathf.InverseLerp(0.2f, 1.5f, above);
+            m_StorkVisual.localPosition = Vector3.up * (0.07f * air * Mathf.Sin(Time.time * 4.2f));
         }
 
         IEnumerator StorkLeaves(Vector3 from)

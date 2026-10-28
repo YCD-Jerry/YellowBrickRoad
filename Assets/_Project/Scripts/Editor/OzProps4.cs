@@ -254,6 +254,7 @@ namespace YBR.EditorTools
             // The rigged one walks (Tripo's quadruped Walk preset): a controller of Chapter 4's own with
             // that one looping state; BeastGait sets its rate from how fast the figure moves.
             var controller = rigged != null ? BeastController(folder, name) : null;
+            float lift = 0f;
             if (controller != null)
             {
                 // Not `??`: a missing component is Unity's fake null, which `??` takes for an object.
@@ -262,6 +263,7 @@ namespace YBR.EditorTools
                 animator.runtimeAnimatorController = controller;
                 animator.applyRootMotion = false;
                 animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                lift = StandOnWalk(model, controller.animationClips.FirstOrDefault());
             }
             var texture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{folder}/T_{name}_BaseColor.png");
             Material material = null;
@@ -291,6 +293,7 @@ namespace YBR.EditorTools
                 model.transform.SetParent(parent, false);
                 model.transform.SetLocalPositionAndRotation(Vector3.zero, asset.transform.localRotation);
             }
+            model.transform.localPosition = Vector3.up * lift;
             return model;
         }
 
@@ -312,9 +315,10 @@ namespace YBR.EditorTools
                     importer.SaveAndReimport();
                 }
             }
-            var clip = AssetDatabase.LoadAllAssetsAtPath(clipPath).OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__preview"));
-            if (clip == null)
+            var source = AssetDatabase.LoadAllAssetsAtPath(clipPath).OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__preview"));
+            if (source == null)
                 return null;
+            var clip = WithoutScaleCurves(source, $"Assets/_Project/Art/Graybox/Ch4_{name}_Walk.anim");
             string path = $"Assets/_Project/Art/Graybox/Ch4_{name}.controller";
             // Kept, not recreated, so its GUID (and every scene's reference to it) stays put across builds.
             var controller = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(path)
@@ -325,6 +329,70 @@ namespace YBR.EditorTools
             machine.defaultState = state;
             EditorUtility.SetDirty(controller);
             return controller;
+        }
+
+        /// <summary>
+        /// A copy of a Tripo beast clip saved at <paramref name="path"/> with every scale curve left out (the
+        /// user, 2026-10-28: the Lion walked smaller than Dorothy). Tripo's quadruped preset was made on the
+        /// 1 m model and keys every bone's scale at 1, but our SK_ model's root bone carries its real size
+        /// (x2.36 for the Lion), so playing the clip shrank him to 0.83 m. Rotations and positions are kept.
+        /// Rewritten in place each build, so its GUID (and the controller's reference) stays.
+        /// </summary>
+        static AnimationClip WithoutScaleCurves(AnimationClip source, string path)
+        {
+            var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
+            if (clip == null)
+            {
+                clip = new AnimationClip();
+                AssetDatabase.CreateAsset(clip, path);
+            }
+            clip.ClearCurves();
+            clip.frameRate = source.frameRate;
+            foreach (var binding in AnimationUtility.GetCurveBindings(source))
+                if (!binding.propertyName.StartsWith("m_LocalScale"))
+                    AnimationUtility.SetEditorCurve(clip, binding, AnimationUtility.GetEditorCurve(source, binding));
+            var settings = AnimationUtility.GetAnimationClipSettings(source);
+            settings.loopTime = true;
+            AnimationUtility.SetAnimationClipSettings(clip, settings);
+            EditorUtility.SetDirty(clip);
+            return clip;
+        }
+
+        /// <summary>
+        /// Lifts a rigged beast so its feet are on the ground while it walks: the clip is sampled across a
+        /// cycle with the model unturned at the origin, the skin's lowest point averaged, and the model's
+        /// local height to give it returned (Tripo's walk carries the legs lower than the bind pose: the Lion
+        /// sank 0.08-0.13 m, the Kalidah 0.23 m). The pose is put back to the clip's first frame.
+        /// </summary>
+        static float StandOnWalk(GameObject model, AnimationClip clip)
+        {
+            var skins = model.GetComponentsInChildren<SkinnedMeshRenderer>();
+            if (clip == null || skins.Length == 0)
+                return 0f;
+            var parent = model.transform.parent;
+            var local = model.transform.localRotation;
+            model.transform.SetParent(null, false);
+            model.transform.SetPositionAndRotation(Vector3.zero, local);
+            var baked = new Mesh();
+            float sum = 0f;
+            const int samples = 8;
+            for (int i = 0; i < samples; i++)
+            {
+                clip.SampleAnimation(model, clip.length * i / samples);
+                float lowest = float.MaxValue;
+                foreach (var skin in skins)
+                {
+                    skin.BakeMesh(baked, false);
+                    foreach (var v in baked.vertices)
+                        lowest = Mathf.Min(lowest, (skin.transform.position + skin.transform.rotation * v).y);
+                }
+                sum += lowest;
+            }
+            Object.DestroyImmediate(baked);
+            clip.SampleAnimation(model, 0f);
+            model.transform.SetParent(parent, false);
+            model.transform.SetLocalPositionAndRotation(Vector3.zero, local);
+            return -(sum / samples);
         }
 
         /// <summary>The rig's head bone: the first bone named "head" (not its end or top marker).</summary>

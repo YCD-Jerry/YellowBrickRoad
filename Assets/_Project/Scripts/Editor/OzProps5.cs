@@ -263,6 +263,31 @@ namespace YBR.EditorTools
         // ---------------------------------------------------------------- The creatures (boxes until Tripo)
 
         /// <summary>
+        /// The Tripo model Art/Environment/Ch5/{name}.fbx (no rig, origin on its base's centre, head to +z)
+        /// under <paramref name="visual"/>, textured with T_{name}_BaseColor.png; false when it isn't in,
+        /// and the caller builds its boxes. Not solid, ignored layer.
+        /// </summary>
+        static bool Ch5Model(Transform visual, string name)
+        {
+            const string folder = "Assets/_Project/Art/Environment/Ch5";
+            var model = PropModel($"{folder}/{name}.fbx");
+            if (model == null)
+                return false;
+            var skin = Mat($"Ch5_{name}Tripo", Color.white);
+            skin.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{folder}/T_{name.Substring(3)}_BaseColor.png"));
+            skin.SetFloat("_Smoothness", 0.25f);
+            EditorUtility.SetDirty(skin);
+            var instance = (GameObject)PrefabUtility.InstantiatePrefab(model, visual);
+            instance.name = "Model";
+            instance.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            foreach (var renderer in instance.GetComponentsInChildren<Renderer>())
+                renderer.sharedMaterial = skin;
+            foreach (var collider in instance.GetComponentsInChildren<Collider>())
+                Object.DestroyImmediate(collider);
+            return true;
+        }
+
+        /// <summary>
         /// SM_Stork (book VIII): a white box body on two stick legs with a long beak, 1.2 m tall, pivot at
         /// its feet; not solid (it only flies and lands for a moment), ignored layer, inactive until it comes.
         /// Returns its root; the "Grip" marker under its body is where it carries the Scarecrow.
@@ -274,6 +299,18 @@ namespace YBR.EditorTools
             root.transform.position = new Vector3(40f, 30f, 45f);
             var visual = new GameObject("Visual").transform;
             visual.SetParent(root.transform, false);
+            if (!Ch5Model(visual, "SM_Stork"))
+                StorkBoxes(visual);
+            grip = Marker("Grip", visual, Vector3.zero);
+            grip.localPosition = new Vector3(0f, 0.55f, 0f);
+            foreach (var child in root.GetComponentsInChildren<Transform>())
+                child.gameObject.layer = k_IgnoreRaycastLayer;
+            root.SetActive(false);
+            return root.transform;
+        }
+
+        static void StorkBoxes(Transform visual)
+        {
             Slab("Body", visual, new Vector3(0f, 0.85f, 0f), new Vector3(0.36f, 0.34f, 0.8f), "Ch5_Stork");
             Slab("Neck", visual, new Vector3(0f, 1.05f, 0.5f), new Vector3(0.1f, 0.4f, 0.1f), "Ch5_Stork");
             Slab("Head", visual, new Vector3(0f, 1.25f, 0.56f), new Vector3(0.16f, 0.14f, 0.2f), "Ch5_Stork");
@@ -282,12 +319,6 @@ namespace YBR.EditorTools
                 Slab("Wing", visual, new Vector3(x, 0.95f, -0.05f), new Vector3(0.9f, 0.04f, 0.5f), "Ch5_Stork");
             foreach (float x in new[] { -0.08f, 0.08f })
                 Slab("Leg", visual, new Vector3(x, 0.34f, 0f), new Vector3(0.04f, 0.68f, 0.04f), "Ch5_Beak");
-            grip = Marker("Grip", visual, Vector3.zero);
-            grip.localPosition = new Vector3(0f, 0.55f, 0f);
-            foreach (var child in root.GetComponentsInChildren<Transform>())
-                child.gameObject.layer = k_IgnoreRaycastLayer;
-            root.SetActive(false);
-            return root.transform;
         }
 
         /// <summary>
@@ -332,6 +363,13 @@ namespace YBR.EditorTools
             root.transform.position = feet;
             var visual = new GameObject("Visual").transform;
             visual.SetParent(root.transform, false);
+            // The Tripo mice (one mesh for all forty field mice; the Queen has her own, crown and all).
+            if (Ch5Model(visual, name))
+            {
+                foreach (var child in root.GetComponentsInChildren<Transform>())
+                    child.gameObject.layer = k_IgnoreRaycastLayer;
+                return root.transform;
+            }
             Slab("Body", visual, new Vector3(0f, 0.035f * s, 0f), new Vector3(0.05f, 0.05f, 0.1f) * s, crowned ? "Ch5_QueenFur" : "Ch5_Mouse");
             Slab("Head", visual, new Vector3(0f, 0.045f * s, 0.06f * s), new Vector3(0.04f, 0.04f, 0.04f) * s, crowned ? "Ch5_QueenFur" : "Ch5_Mouse");
             foreach (float x in new[] { -0.015f, 0.015f })
@@ -414,6 +452,10 @@ namespace YBR.EditorTools
         /// the scene stays small. SM_Poppy is the Tripo model at Art/Environment/Ch5/SM_Poppy.fbx when it
         /// is in (its texture T_Poppy_BaseColor.png), else the placeholder: a red cube head on a thin green
         /// stem. Not solid, ignored layer. Returns how many flowers were sown.
+        /// Three levels by distance from the road and the story's spots (the commander, 2026-10-28: 1.42 M
+        /// vertices was too heavy for the web): the full plant within k_PoppyNear, SM_Poppy_LOD1 (about 200
+        /// triangles, the petals' outline kept) out to k_PoppyMid, SM_Poppy_LOD2 (about 64) beyond; all one
+        /// texture. Each chunk drops out past k_PoppyCull metres.
         /// </summary>
         static int BuildPoppies(Transform parent, System.Func<Vector3, bool> bare, int seed)
         {
@@ -421,7 +463,9 @@ namespace YBR.EditorTools
             ProjectSetup.EnsureFolder(folder);
             foreach (var guid in AssetDatabase.FindAssets("t:Mesh", new[] { folder }))
                 AssetDatabase.DeleteAsset(AssetDatabase.GUIDToAssetPath(guid));
-            var plant = PoppyPlant(folder, out var materials);
+            var plant = PoppyPlant(folder, out var materials, out var lighter);
+            var counts = new int[3];
+            long vertices = 0;
             var root = new GameObject("Poppies") { layer = k_IgnoreRaycastLayer };
             root.transform.SetParent(parent);
             var random = new System.Random(seed);
@@ -446,8 +490,12 @@ namespace YBR.EditorTools
                             var ground = OnGround5(p.x, p.z);
                             var lean = Quaternion.Euler(Range(-10f, 10f), Range(0f, 360f), Range(-10f, 10f));
                             float size = Range(0.75f, 1.25f);       // 0.45-0.75 m
-                            for (int sub = 0; sub < plant.subMeshCount; sub++)
-                                plants.Add(new CombineInstance { mesh = plant, subMeshIndex = sub, transform = Matrix4x4.TRS(ground, lean, Vector3.one * size) });
+                            float story = StoryDistance5(p);
+                            int level = lighter.Count < 2 || story < k_PoppyNear ? 0 : story < k_PoppyMid ? 1 : 2;
+                            var one = level == 0 ? plant : lighter[level - 1];
+                            counts[level]++;
+                            for (int sub = 0; sub < one.subMeshCount; sub++)
+                                plants.Add(new CombineInstance { mesh = one, subMeshIndex = sub, transform = Matrix4x4.TRS(ground, lean, Vector3.one * size) });
                             total++;
                         }
                     if (plants.Count == 0)
@@ -464,6 +512,8 @@ namespace YBR.EditorTools
                     mesh.CombineMeshes(parts.ToArray(), false, false);
                     foreach (var part in parts)
                         Object.DestroyImmediate(part.mesh);
+                    mesh.RecalculateBounds();
+                    vertices += mesh.vertexCount;
                     AssetDatabase.CreateAsset(mesh, $"{folder}/{mesh.name}.asset");
                     var go = new GameObject($"PoppyChunk_{chunkIndex}", typeof(MeshFilter), typeof(MeshRenderer)) { layer = k_IgnoreRaycastLayer };
                     go.transform.SetParent(root.transform);
@@ -471,17 +521,37 @@ namespace YBR.EditorTools
                     var renderer = go.GetComponent<MeshRenderer>();
                     renderer.sharedMaterials = materials;
                     renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    // Culled by distance: one LOD, gone once the chunk is about k_PoppyCull metres off (a 50 degree view).
+                    var lods = go.AddComponent<LODGroup>();
+                    lods.localReferencePoint = mesh.bounds.center;
+                    lods.size = chunk;
+                    lods.SetLODs(new[] { new LOD(chunk / (2f * k_PoppyCull * Mathf.Tan(25f * Mathf.Deg2Rad)), new Renderer[] { renderer }) });
                     chunkIndex++;
                 }
+            Debug.Log($"[YBR] Ch5 poppies: {total} plants ({counts[0]} full, {counts[1]} LOD1, {counts[2]} LOD2), {chunkIndex} chunks, {vertices} vertices");
             return total;
+        }
+
+        /// <summary>A poppy is the full model within k_PoppyNear of the road or a story spot, LOD1 out to k_PoppyMid, LOD2 beyond; a chunk is culled past k_PoppyCull.</summary>
+        const float k_PoppyNear = 7f, k_PoppyMid = 17f, k_PoppyCull = 70f;
+
+        /// <summary>How far from where the player looks closely: the north road, where the stork sets him down, where Toto, Dorothy and the Lion sleep, the meadow and the truck.</summary>
+        static float StoryDistance5(Vector3 p)
+        {
+            var flat = new Vector2(p.x, p.z);
+            float nearest = OzLand.DistanceToPolyline(flat, s_Ch5RoadNorth, out _);
+            foreach (var spot in new[] { k_StorkDrop, k_TotoSleeps, k_LionSleeps, k_WakeSpot, k_TruckAt, new Vector2(k_DrowsyTo, 17f) })
+                nearest = Mathf.Min(nearest, Vector2.Distance(flat, spot));
+            return nearest;
         }
 
         /// <summary>
         /// One poppy, SM_Poppy: the Tripo mesh when Art/Environment/Ch5/SM_Poppy.fbx is in, else a mesh
         /// made here and saved as the placeholder (submesh 0 the head, 1 the stem; 0.6 m, origin on its base).
         /// </summary>
-        static Mesh PoppyPlant(string folder, out Material[] materials)
+        static Mesh PoppyPlant(string folder, out Material[] materials, out List<Mesh> lighter)
         {
+            lighter = new List<Mesh>();
             var model = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Art/Environment/Ch5/SM_Poppy.fbx");
             var filter = model != null ? model.GetComponentInChildren<MeshFilter>() : null;
             if (filter != null && filter.sharedMesh != null)
@@ -500,6 +570,22 @@ namespace YBR.EditorTools
                 }).ToArray();
                 baked.CombineMeshes(pieces, false, true);
                 AssetDatabase.CreateAsset(baked, $"{folder}/SM_Poppy.asset");
+                // The lighter plants (SourceArt/blender/build/poppy_lod.py): the same texture, the same submeshes.
+                foreach (var name in new[] { "SM_Poppy_LOD1", "SM_Poppy_LOD2" })
+                {
+                    var lod = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Project/Art/Environment/Ch5/{name}.fbx");
+                    var lodFilter = lod != null ? lod.GetComponentInChildren<MeshFilter>() : null;
+                    if (lodFilter == null || lodFilter.sharedMesh == null || lodFilter.sharedMesh.subMeshCount != baked.subMeshCount)
+                        break;
+                    var light = new Mesh { name = name, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+                    light.CombineMeshes(Enumerable.Range(0, lodFilter.sharedMesh.subMeshCount).Select(sub => new CombineInstance
+                    {
+                        mesh = lodFilter.sharedMesh, subMeshIndex = sub,
+                        transform = lod.transform.worldToLocalMatrix * lodFilter.transform.localToWorldMatrix,
+                    }).ToArray(), false, true);
+                    AssetDatabase.CreateAsset(light, $"{folder}/{name}.asset");
+                    lighter.Add(light);
+                }
                 return baked;
             }
             materials = new[] { s_Materials["Ch5_Poppy"], s_Materials["Ch5_PoppyStem"] };

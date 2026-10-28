@@ -170,6 +170,7 @@ Claude 在 Blender 里整理、绑骨，再接 Mixamo 动作 → 导入 Unity
 
 ## 8. 当前进度（完成一步就更新这里）
 
+- **第五章：罂粟三档、Tripo 鹳和田鼠；狮子恢复正常大小**（2026-10-28 下午，"第五章"会话，用户授权改 OzProps4）：花田顶点 142 万 → 499,178（7/17 m 三档 + 70 m 剔除）；鹳、田鼠、女王换 Tripo；狮子和卡利达的 Tripo 走路动作去掉缩放曲线（原来把狮子缩到 0.83 m），并按走路姿势贴地。第四章场景需要第四章会话重建才生效。走路姿势的根本修复（X Bot T-pose 参考）仍等 Mixamo 下载。没有试玩。
 - **走路修复、野兽绑骨、翡翠城大件**（2026-10-28 中午，"美术流水线"会话）：①用户反馈的脚扭曲/待机摇摆：FootGrounder 只留位置 IK、HumanoidAnimator Speed 死区 0.1、多萝西 Idle 换 Mixamo Breathing Idle（LiftSunkenBody 双向归一），采样 `docs/reviews/locomotion-20261028/round2/`，序章和第一章已重建（d2ac0df）。②狮子、卡利达 Tripo 动物绑骨：`SK_CowardlyLion`（40 骨）/ `SK_Kalidah`（45 骨）+ 各自 `Animations/A_<Name>_Walk.fbx`（Tripo 四足预设只有行走；文本生成的 Idle/Run 是人形片段套不上，40 分作废，总指挥决定第四章用 Walk 变速）（bb5dad3）。③翡翠城大件七件进 `Art/Environment/Ch6/`：城门、城墙段、门房、宫殿正面、宫殿门、宝座、大头（尺寸见 ART_QUEUE 各条），由第六章会话接线；两扇门都是合着的整体，开门用方块门叶。④ART-186/187 两座房子的 GPT 单已下。⑤稻草人/铁皮人 Mixamo 动作集 + 铁皮人 Chop（a36eb0c、d2ac0df）。Tripo 积分 1135 → 700。Unity 整个下午在播放模式，新文件的 .meta 还没进库。没有试玩。
 - [2026-10-28] Codex：ART-186 和 ART-187 五视图已出图待审核，各已拆图；ART-187 v1/v2 侧墙均偏窄，不能当严格尺寸图，需按任务数值建模校准。完整交接与文件路径见 CHANNEL 顶部、ART_QUEUE S 节。
 
