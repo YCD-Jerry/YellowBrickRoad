@@ -120,6 +120,9 @@ namespace YBR.Narrative
             m_WarmGlow.intensity = 0f;
             m_Wind.SetImmediate(0.05f);
             m_Look.SetYaw(m_Player.transform.eulerAngles.y);
+            // The old tight follow all through the prologue, not the 2-9 m stroll (PartyStroll): the yard and
+            // the rooms are small, and fetch waits for him to bring the stick within 2.4 m of her.
+            m_Toto.Spread = 0f;
             m_Toto.Follow(m_Player.transform);
 
             yield return LocalizationSettings.InitializationOperation;
@@ -268,7 +271,7 @@ namespace YBR.Narrative
             m_CameraFx.Shake(0.5f, 0.8f);
             yield return new WaitForSeconds(2.5f);
 
-            // The prologue is done: Chapter 1 opens on the journey map, which is where we go next.
+            // The prologue is done; Chapter 1 follows straight on.
             GameSettings.CompleteChapter(0);
             // Straight on into Chapter 1 (the user, 2026-10-28: no title, no map between chapters).
             ChapterFlow.AfterChapter(0);
