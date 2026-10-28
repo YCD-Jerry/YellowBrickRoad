@@ -280,7 +280,7 @@ namespace YBR.EditorTools
 
         /// <summary>
         /// The tile's invisible walls: the meadow ring (radius 48) is closed where the road leaves it, so as a tile
-        /// it opens there and two corridors, 8 m either side of the road, run on to the seams (z -58 and 64), where
+        /// it opens there and two corridors, 8 m either side of the road, run on to the seams (WorldLayout's anchors), where
         /// the chapters before and after carry on. Solid box colliders on Ignore Raycast, as the ring's.
         /// </summary>
         static void SeamCorridor(Transform forest)
@@ -290,7 +290,10 @@ namespace YBR.EditorTools
                 Object.DestroyImmediate(ring.gameObject);
             var boundary = new GameObject("Boundary").transform;
             boundary.SetParent(forest);
-            const float radius = 48f, west = -7f, east = 9f, south = -58f, north = 64f;
+            const float radius = 48f, west = -7f, east = 9f;
+            // The seams are the big map's anchors for this chapter (WorldLayout), so a moved anchor moves the walls.
+            var chunk = WorldLayout.Get(3);
+            float south = chunk.Entry.y, north = chunk.Exit.y;
             List<Vector2> Arc(float x0, float x1, int steps)
             {
                 // From the south crossing at x0 to the north crossing at x1, round its west (x0 < 0) or east side.
