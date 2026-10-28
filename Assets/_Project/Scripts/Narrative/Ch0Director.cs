@@ -44,8 +44,8 @@ namespace YBR.Narrative
         [SerializeField] float m_PickUpGrab;
         [Tooltip("Seconds she stands still for the pick-up.")]
         [SerializeField] float m_PickUpDuration;
-        [Tooltip("How far from the stick she stops to crouch (m): her hand reaches 0.1-0.2 m ahead of her feet.")]
-        [SerializeField] float m_PickUpReach = 0.4f;
+        [Tooltip("How far from the stick she stops to kneel (m): on one knee her hand reaches about 0.2 m ahead of her feet.")]
+        [SerializeField] float m_PickUpReach = 0.3f;
 
         [Header("Toto")]
         [SerializeField] CompanionFollower m_Toto;

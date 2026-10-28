@@ -1165,7 +1165,9 @@ namespace YBR.EditorTools
         }
 
         const string k_Ch0DorothyControllerPath = "Assets/_Project/Art/Graybox/Ch0_Dorothy.controller";
-        const string k_PickUpClipPath = CharacterArt.DorothyFolder + "/Animations/A_Dorothy_PickUpGround.fbx";
+        // Down on one knee (Mixamo "Pull Plant", kneeling start to end; commander 2026-10-28: the skirt covers her
+        // legs and her knee and shoes stay within 2 cm of the ground). The squatting A_Dorothy_PickUpGround stays in the project.
+        const string k_PickUpClipPath = CharacterArt.DorothyFolder + "/Animations/A_Dorothy_PickUpGround2.fbx";
 
         /// <summary>
         /// The prologue's copy of Dorothy's controller (CharacterArt rebuilds the shared one in place, so
@@ -1189,12 +1191,14 @@ namespace YBR.EditorTools
             state.motion = clip;
             var into = machine.AddAnyStateTransition(state);
             into.AddCondition(AnimatorConditionMode.If, 0f, "PickUp");
-            into.duration = 0.15f;
+            // The clip kneels from its first frame to its last, so the blends in and out are what lower
+            // her onto her knee and lift her off it: long enough not to snap.
+            into.duration = 0.3f;
             into.canTransitionToSelf = false;
             var back = state.AddTransition(machine.defaultState);
             back.hasExitTime = true;
             back.exitTime = 0.9f;
-            back.duration = 0.25f;
+            back.duration = 0.45f;
             EditorUtility.SetDirty(controller);
             AssetDatabase.SaveAssets();
 
@@ -1209,7 +1213,9 @@ namespace YBR.EditorTools
             var scene = EditorSceneManager.NewPreviewScene();
             try
             {
-                var go = (GameObject)Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(CharacterArt.DorothyModelPath));
+                // Measured on the prologue's own Dorothy (Kansas), falling back to the Oz one.
+                var go = (GameObject)Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(CharacterArt.DorothyKansasModelPath)
+                    ?? AssetDatabase.LoadAssetAtPath<GameObject>(CharacterArt.DorothyModelPath));
                 UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(go, scene);
                 var animator = go.GetComponent<Animator>();
                 animator.applyRootMotion = false;
