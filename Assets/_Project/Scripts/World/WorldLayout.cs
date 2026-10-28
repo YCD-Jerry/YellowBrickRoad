@@ -40,7 +40,8 @@ namespace YBR.WorldMap
         {
             new() { Chapter = 1, Yaw = 180f, Travel = new(0f, -1f), HasExit = true, Exit = new(4f, -180f) },
             new() { Chapter = 2, Yaw = 0f, Travel = new(0f, 1f), HasEntry = true, Entry = new(2f, -54f), HasExit = true, Exit = new(3f, 55f) },
-            new() { Chapter = 3, Yaw = 0f, Travel = new(0f, 1f), HasEntry = true, Entry = new(1f, -58f), HasExit = true, Exit = new(0f, 64f) },
+            // Chapter 3's ground ends at z 60 (OzLand.GroundNorth), so its seam stands just inside it.
+            new() { Chapter = 3, Yaw = 0f, Travel = new(0f, 1f), HasEntry = true, Entry = new(1f, -58f), HasExit = true, Exit = new(0f, 58f) },
             new() { Chapter = 4, Yaw = 0f, Travel = new(0f, 1f), HasEntry = true, Entry = new(1f, -66f) },
         };
 
@@ -54,6 +55,11 @@ namespace YBR.WorldMap
         public static string TileScene(int chapter) => $"Ch{chapter}_Tile";
 
         public const string WorldScene = "World";
+
+        /// <summary>Where the World and its tiles live (loaded by path in the editor, by name in a build).</summary>
+        public const string Folder = "Assets/_Project/Scenes/World";
+
+        public static string TilePath(int chapter) => $"{Folder}/{TileScene(chapter)}.unity";
 
         /// <summary>The chapter's land frame: hills flatten towards each seam it has.</summary>
         public static LandFrame Frame(int chapter)

@@ -67,6 +67,17 @@ namespace YBR.WorldMap
         /// <summary>The chapter was walked into across a seam (so its opening keeps the picture: title over the live view).</summary>
         public static bool BegunBySeam(int chapter) => s_BegunBySeam == chapter;
 
+        /// <summary>
+        /// A chapter whose tile has no working director yet (its session hasn't wired it for the map): it counts as
+        /// done straight away, so the road and the chapters after it are open. Not saved.
+        /// </summary>
+        public static void Skip(int chapter)
+        {
+            s_Done.Add(chapter);
+            while (IsDone(Current) && WorldLayout.Has(Current + 1))
+                Current++;
+        }
+
         public static void Complete(int chapter)
         {
             if (!s_Done.Add(chapter))

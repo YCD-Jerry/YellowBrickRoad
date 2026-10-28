@@ -1,0 +1,230 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.SceneManagement;
+using YBR.Gameplay;
+using YBR.Narrative;
+
+namespace YBR.WorldMap
+{
+    /// <summary>
+    /// The big map's loader (docs/BIGMAP_DESIGN.md 2.2): opens the World at a chapter (from the map or the save),
+    /// then keeps the tile Dorothy is in and the ones either side of it, loading ahead in the background and
+    /// letting go of the one two behind. A wall stands on each seam until both tiles there are ready, and on the
+    /// seam two behind her (she may walk back one chapter, no further).
+    /// </summary>
+    public class WorldStreamer : MonoBehaviour
+    {
+        [SerializeField] PlayerController m_Player;
+        [Tooltip("One wall per seam: [0] between Chapters 1 and 2, [1] between 2 and 3, ...")]
+        [SerializeField] Collider[] m_SeamGates;
+        [Tooltip("Keep every tile loaded (for checks on a strong machine).")]
+        [SerializeField] bool m_KeepAllLoaded;
+        [Tooltip("Shut a seam until the chapter before it is done. Off: she may run ahead of the story.")]
+        [SerializeField] bool m_HoldForStory;
+        [Tooltip("Metres into a chapter before the tile two behind is let go.")]
+        [SerializeField] float m_UnloadAfter = 40f;
+
+        readonly Dictionary<int, Scene> m_Loaded = new();
+        readonly HashSet<int> m_Loading = new();
+        bool m_Booted;
+
+        IEnumerator Start()
+        {
+            var rig = WorldRig.Instance;
+            int chapter = WorldStart.Consume();
+            WorldStory.Reset(chapter);
+            if (rig != null && rig.Hud != null)
+                rig.Hud.SetFadeInstant(1f);
+            SetGates(true);
+
+            yield return Load(chapter);
+            var chunk = ChunkRoot.ForChapter(chapter);
+            for (float t = 0f; chunk != null && !chunk.Ready && t < 30f; t += Time.unscaledDeltaTime)
+                yield return null;
+            if (chunk != null)
+                PlaceCast(chunk);
+            SkipIdleChapters();
+
+            // A chapter with a working director opens itself (black, title, fade in); otherwise open the picture here.
+            var atmosphere = FindAnyObjectByType<WorldAtmosphere>();
+            if (atmosphere != null)
+                atmosphere.Switch(chapter, 0f);
+            if (!HasWorkingDirector(chapter) && rig != null)
+            {
+                if (rig.Hud != null)
+                    StartCoroutine(rig.Hud.FadeTo(0f, 1.5f));
+                if (rig.Toto != null)
+                    rig.Toto.Follow(m_Player.transform);
+            }
+            m_Booted = true;
+        }
+
+        void Update()
+        {
+            if (!m_Booted || m_Player == null)
+                return;
+            int here = WorldLayout.ChapterAt(m_Player.transform.position.z);
+            for (int n = WorldLayout.First; n <= WorldLayout.Last; n++)
+            {
+                bool wanted = m_KeepAllLoaded || Mathf.Abs(n - here) <= 1;
+                if (wanted && !m_Loaded.ContainsKey(n) && !m_Loading.Contains(n))
+                    StartCoroutine(Load(n));
+                bool farInto = m_Player.transform.position.z > WorldLayout.EntryWorldZ(here) + m_UnloadAfter;
+                if (!wanted && m_Loaded.ContainsKey(n) && n < here && farInto && CastAllPast(n))
+                    Unload(n);
+            }
+            SkipIdleChapters();
+            if (!m_HoldForStory)
+                RunAhead(here);
+            for (int s = 0; s < m_SeamGates.Length; s++)
+            {
+                int before = WorldLayout.First + s, after = before + 1;
+                bool open = Ready(before) && Ready(after)
+                    && here <= after                                  // never more than one chapter back
+                    && (!m_HoldForStory || WorldStory.IsDone(before));
+                if (m_SeamGates[s] != null)
+                    m_SeamGates[s].enabled = !open;
+            }
+        }
+
+        bool Ready(int chapter) => ChunkRoot.ForChapter(chapter) is { } chunk && chunk.Ready;
+
+        IEnumerator Load(int chapter)
+        {
+            if (m_Loaded.ContainsKey(chapter) || !m_Loading.Add(chapter))
+                yield break;
+            var parameters = new LoadSceneParameters(LoadSceneMode.Additive);
+#if UNITY_EDITOR
+            // In the editor a tile needn't be in the build's scene list.
+            var load = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(WorldLayout.TilePath(chapter), parameters);
+#else
+            var load = SceneManager.LoadSceneAsync(WorldLayout.TileScene(chapter), parameters);
+#endif
+            if (load == null)
+            {
+                Debug.LogWarning($"[YBR] World: no tile for Chapter {chapter} ({WorldLayout.TilePath(chapter)}); build it with YBR/Build/World.");
+                m_Loading.Remove(chapter);
+                yield break;
+            }
+            load.priority = m_Booted ? 0 : 10;
+            while (!load.isDone)
+                yield return null;
+            var scene = SceneManager.GetSceneByPath(WorldLayout.TilePath(chapter));
+            if (!scene.IsValid())
+                scene = SceneManager.GetSceneByName(WorldLayout.TileScene(chapter));
+            m_Loaded[chapter] = scene;
+            m_Loading.Remove(chapter);
+        }
+
+        void Unload(int chapter)
+        {
+            var scene = m_Loaded[chapter];
+            m_Loaded.Remove(chapter);
+            if (scene.IsValid() && scene.isLoaded)
+                SceneManager.UnloadSceneAsync(scene);
+        }
+
+        /// <summary>Everyone walking with her has left chapter n's stretch (nobody goes with the tile).</summary>
+        bool CastAllPast(int chapter)
+        {
+            float exit = WorldLayout.Has(chapter + 1) ? WorldLayout.EntryWorldZ(chapter + 1) : float.PositiveInfinity;
+            foreach (var role in new[] { CastRole.Toto, CastRole.Scarecrow, CastRole.TinWoodman, CastRole.Lion })
+            {
+                var member = WorldCast.Get(role);
+                if (member == null || member.position.z >= exit)
+                    continue;
+                // A straggler more than a chapter behind: bring him up behind her, where she isn't looking.
+                if (m_Player.transform.position.z - member.position.z > m_UnloadAfter)
+                    Bring(member, m_Player.transform.position - m_Player.transform.forward * 3f);
+                else
+                    return false;
+            }
+            return true;
+        }
+
+        static void Bring(Transform who, Vector3 near)
+        {
+            if (NavMesh.SamplePosition(near, out var hit, 6f, NavMesh.AllAreas))
+                near = hit.position;
+            if (who.TryGetComponent<NavMeshAgent>(out var agent) && agent.isActiveAndEnabled)
+                agent.Warp(near);
+            else
+                who.position = near;
+        }
+
+        /// <summary>Dorothy and Toto where the chapter starts (its own start, carried to the map).</summary>
+        void PlaceCast(ChunkRoot chunk)
+        {
+            if (chunk.ChapterStart != null && m_Player != null)
+            {
+                var controller = m_Player.GetComponent<CharacterController>();
+                if (controller != null)
+                    controller.enabled = false;
+                m_Player.transform.SetPositionAndRotation(chunk.ChapterStart.position, chunk.ChapterStart.rotation);
+                if (controller != null)
+                    controller.enabled = true;
+            }
+            var toto = WorldCast.Get(CastRole.Toto);
+            if (toto != null)
+                Bring(toto, chunk.TotoStart != null ? chunk.TotoStart.position : m_Player.transform.position + m_Player.transform.right);
+        }
+
+        /// <summary>
+        /// She has walked on into a later chapter with the story behind her unfinished: those chapters end where
+        /// they stand (their directors stop, the HUD lets go of them) and this one's story may begin.
+        /// </summary>
+        void RunAhead(int here)
+        {
+            if (here <= WorldStory.Current || !WorldStory.Crossed(here, m_Player.transform.position))
+                return;
+            var rig = WorldRig.Instance;
+            for (int n = WorldStory.Current; n < here; n++)
+            {
+                var chunk = ChunkRoot.ForChapter(n);
+                var director = chunk != null ? chunk.GetComponentInChildren<StoryDirector>(true) : null;
+                if (director != null)
+                {
+                    director.StopAllCoroutines();
+                    director.enabled = false;
+                }
+                WorldStory.Skip(n);
+            }
+            if (rig != null && rig.Hud != null)
+            {
+                rig.Hud.ClearObjective();
+                rig.Hud.HideTutorial();
+                rig.Hud.SetFadeInstant(0f);
+            }
+            if (rig != null && rig.Player != null)
+                rig.Player.InputEnabled = true;
+            if (rig != null && rig.Toto != null)
+                rig.Toto.Follow(m_Player.transform);
+        }
+
+        /// <summary>Chapters whose tile has no director at work (not wired for the map yet) don't hold the road.</summary>
+        void SkipIdleChapters()
+        {
+            foreach (var chunk in ChunkRoot.All)
+                if (chunk != null && !WorldStory.IsDone(chunk.Chapter) && chunk.Chapter <= WorldStory.Current && !HasWorkingDirector(chunk.Chapter))
+                    WorldStory.Skip(chunk.Chapter);
+        }
+
+        static bool HasWorkingDirector(int chapter)
+        {
+            var chunk = ChunkRoot.ForChapter(chapter);
+            if (chunk == null)
+                return true;     // not loaded yet: assume it will run
+            var director = chunk.GetComponentInChildren<StoryDirector>(true);
+            return director != null && director.isActiveAndEnabled;
+        }
+
+        void SetGates(bool shut)
+        {
+            foreach (var gate in m_SeamGates)
+                if (gate != null)
+                    gate.enabled = shut;
+        }
+    }
+}

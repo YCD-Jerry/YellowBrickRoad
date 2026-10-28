@@ -274,14 +274,14 @@ namespace YBR.EditorTools
         }
 
         /// <summary>Big flat meshes are the ground (more than 60 m each way).</summary>
-        static HashSet<GameObject> Grounds(IEnumerable<MeshFilter> filters)
+        internal static HashSet<GameObject> Grounds(IEnumerable<MeshFilter> filters)
         {
             var grounds = new HashSet<GameObject>();
             foreach (var f in filters)
             {
                 if (f.sharedMesh == null || (f.hideFlags & HideFlags.DontSave) != 0)
                     continue;
-                var size = f.GetComponent<Renderer>() is { } r ? r.bounds.size : Vector3.zero;
+                var size = f.TryGetComponent<Renderer>(out var r) ? r.bounds.size : Vector3.zero;
                 if (size.x > 60f && size.z > 60f && size.y < 40f)
                     grounds.Add(f.gameObject);
             }
@@ -300,6 +300,10 @@ namespace YBR.EditorTools
             foreach (var collider in colliders)
             {
                 if (collider.isTrigger || collider.TryGetComponent<Renderer>(out _) || collider is MeshCollider || collider is CharacterController)
+                    continue;
+                // Only walls nobody sees: a trunk's or a fence's collider sits beside the thing it stands for.
+                var group = collider.transform.parent;
+                if (group != null && group.GetComponentInChildren<Renderer>(true) != null)
                     continue;
                 var b = collider.bounds;
                 foreach (var s in seams)
