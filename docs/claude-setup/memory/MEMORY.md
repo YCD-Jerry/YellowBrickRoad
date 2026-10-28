@@ -5,3 +5,4 @@
 - [Speech-to-text names](speech-to-text-names.md) — "Triple AI" = Tripo, "Cloud" = Claude, 多罗西 = 多萝西
 - [Walk animation standard](walk-animation-standard.md) — gaits must look normal: neutral Mixamo clips, stride matched to speed, modest arm swing (user 2026-10-27)
 - [Mixamo avatar T-pose](mixamo-avatar-tpose.md) — Mixamo clips Copy From Other Avatar (X Bot T-pose); per-file avatars broke every gait
+- [Tripo follows the ChatGPT image](tripo-follows-chatgpt-image.md) — Tripo input and acceptance always match GPT's concept; no clay look (user 2026-10-28)
