@@ -44,6 +44,8 @@ namespace YBR.Narrative
         [SerializeField] float m_PickUpGrab;
         [Tooltip("Seconds she stands still for the pick-up.")]
         [SerializeField] float m_PickUpDuration;
+        [Tooltip("How far from the stick she stops to crouch (m): her hand reaches 0.1-0.2 m ahead of her feet.")]
+        [SerializeField] float m_PickUpReach = 0.4f;
 
         [Header("Toto")]
         [SerializeField] CompanionFollower m_Toto;
@@ -371,10 +373,25 @@ namespace YBR.Narrative
             bool animated = m_DorothyAnimator != null && m_PickUpGrab > 0f && HasTrigger(m_DorothyAnimator, "PickUp");
             if (animated)
             {
-                SetPlayerControl(false);
+                HoldStill(true);
                 var toStick = Vector3.ProjectOnPlane(m_Stick.position - m_Player.transform.position, Vector3.up);
                 if (toStick.sqrMagnitude > 0.01f)
-                    m_Player.transform.rotation = Quaternion.LookRotation(toStick.normalized, Vector3.up);
+                {
+                    var dir = toStick.normalized;
+                    m_Player.transform.rotation = Quaternion.LookRotation(dir, Vector3.up);
+                    // The prompt shows from 1.6 m, but her hand only reaches a hand's breadth ahead when she
+                    // crouches: she walks up to the stick first (through the CharacterController, so she
+                    // still bumps into Toto or a stone instead of passing through).
+                    var body = m_Player.GetComponent<CharacterController>();
+                    float walk = toStick.magnitude - m_PickUpReach, done = 0f;
+                    while (body != null && done < walk)
+                    {
+                        float step = Mathf.Min(1.2f * Time.deltaTime, walk - done);
+                        body.Move(dir * step);
+                        done += step;
+                        yield return null;
+                    }
+                }
                 m_DorothyAnimator.SetTrigger("PickUp");
                 yield return new WaitForSeconds(m_PickUpGrab);
             }
@@ -383,7 +400,7 @@ namespace YBR.Narrative
             if (animated)
             {
                 yield return new WaitForSeconds(Mathf.Max(0f, m_PickUpDuration - m_PickUpGrab));
-                SetPlayerControl(true);
+                HoldStill(false);
             }
         }
 
@@ -407,7 +424,7 @@ namespace YBR.Narrative
             bool animated = m_DorothyAnimator != null && HasTrigger(m_DorothyAnimator, "Throw");
             if (animated)
             {
-                SetPlayerControl(false);
+                HoldStill(true);
                 m_Player.transform.rotation = Quaternion.LookRotation(direction, Vector3.up);
                 m_DorothyAnimator.SetTrigger("Throw");
                 yield return new WaitForSeconds(m_ThrowRelease);
@@ -420,7 +437,7 @@ namespace YBR.Narrative
             if (animated)
             {
                 yield return new WaitForSeconds(Mathf.Max(0f, m_ThrowDuration - m_ThrowRelease));
-                SetPlayerControl(true);
+                HoldStill(false);
             }
         }
 
@@ -629,6 +646,13 @@ namespace YBR.Narrative
         }
 
         // ---- Helpers ----
+
+        /// <summary>Holds Dorothy still for a short action (a throw, a pick-up) while the player keeps looking round.</summary>
+        void HoldStill(bool still)
+        {
+            m_Player.InputEnabled = !still;
+            m_Interactor.enabled = !still;
+        }
 
         void SetPlayerControl(bool enabled)
         {
