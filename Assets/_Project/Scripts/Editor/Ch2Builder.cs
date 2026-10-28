@@ -105,13 +105,19 @@ namespace YBR.EditorTools
             Object.DestroyImmediate(totoUnderBed);
             player.AddComponent<Footsteps>().Configure("SFX-01", "SFX-02", 0.62f, 0.45f);
             toto.gameObject.AddComponent<Footsteps>().Configure("SFX-06", "SFX-06", 1.7f, 0.35f);
-            var basket = Box("Basket", hand, Vector3.zero, new Vector3(0.36f, 0.18f, 0.26f), "Basket", collider: false);
-            basket.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
-            basket.layer = k_IgnoreRaycastLayer;
-            var cloth = Box("Cloth", basket.transform, Vector3.zero, Vector3.one, "Cloth", collider: false);
-            cloth.transform.SetLocalPositionAndRotation(new Vector3(0f, 0.55f, 0f), Quaternion.identity);
-            cloth.transform.localScale = new Vector3(0.95f, 0.12f, 0.95f);
-            cloth.layer = k_IgnoreRaycastLayer;
+            // Chapter 1's Tripo basket, hanging by its handle from a grip in her right palm (as Chapter 1 does it).
+            // The director hangs it once her Animator has posed the hand, keeping its world size (her armature is
+            // scaled 0.01, so it is made under her root, not under the grip); not solid.
+            var dorothyAnimator = player.GetComponentInChildren<Animator>();
+            var rightHand = dorothyAnimator != null && dorothyAnimator.isHuman ? dorothyAnimator.GetBoneTransform(HumanBodyBones.RightHand) : null;
+            if (rightHand != null)
+            {
+                var grip = new GameObject("BasketGrip").transform;
+                grip.SetParent(rightHand, false);
+                grip.localPosition = new Vector3(0f, 0.08f, 0.02f);
+                hand = grip;
+            }
+            var basket = BasketModel(player.transform, hand.position - Vector3.up * 0.31f);
 
             // ---- Camera, colour, systems, HUD ----
             var rig = BuildCameraRig(cameraTarget, player.transform.position);
@@ -407,6 +413,10 @@ namespace YBR.EditorTools
                     // A clear patch round the pole, so he and the player can stand there.
                     if (Vector2.Distance(p, new Vector2(k_PolePosition.x, k_PolePosition.z)) < 1.4f)
                         continue;
+                    // A trodden lane from the fence gap to the pole: the Tripo corn (about 1.9 m) is taller than
+                    // Dorothy, and without it he can't be seen from the road.
+                    if (p.x > k_PolePosition.x && Mathf.Abs(p.y - k_PolePosition.z) < 1.0f)
+                        continue;
                     CornStalk(corn, OnGround(p.x, p.y), Range(0f, 360f), Range(0.85f, 1.05f));
                 }
 
@@ -462,19 +472,22 @@ namespace YBR.EditorTools
             var ground = OnGround(polePosition.x, polePosition.z);
             var facing = Quaternion.Euler(0f, yaw, 0f);
 
-            // The pole, stuck in the ground, and the crossbar his arms rest on.
+            // The pole, stuck in the ground, and the crossbar his arms rest on. He hangs "high on a pole", his feet
+            // k_FeetUp above the ground, so the Tripo corn (up to 2 m) does not hide him from the road.
+            const float k_FeetUp = 1.25f;
+            float poleHalf = (k_FeetUp + 1.9f) / 2f;
             var pole = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             pole.name = "Pole";
             pole.transform.SetParent(parent);
-            pole.transform.SetPositionAndRotation(ground + new Vector3(0f, 1.4f, 0f) - facing * Vector3.forward * 0.22f, facing);
-            pole.transform.localScale = new Vector3(0.12f, 1.4f, 0.12f);
+            pole.transform.SetPositionAndRotation(ground + new Vector3(0f, poleHalf, 0f) - facing * Vector3.forward * 0.22f, facing);
+            pole.transform.localScale = new Vector3(0.12f, poleHalf, 0.12f);
             pole.GetComponent<Renderer>().sharedMaterial = Mat("Wood", DefaultColor("Wood"));
-            var crossbar = Box("Crossbar", pole.transform, ground + new Vector3(0f, 2.1f, 0f) - facing * Vector3.forward * 0.22f, new Vector3(1.7f, 0.08f, 0.08f), "Wood");
+            var crossbar = Box("Crossbar", pole.transform, ground + new Vector3(0f, k_FeetUp + 1.2f, 0f) - facing * Vector3.forward * 0.22f, new Vector3(1.7f, 0.08f, 0.08f), "Wood");
             crossbar.transform.rotation = facing;
 
             var root = new GameObject("Scarecrow") { layer = k_IgnoreRaycastLayer };
             root.transform.SetParent(parent);
-            root.transform.SetPositionAndRotation(ground + new Vector3(0f, 0.9f, 0f), facing);
+            root.transform.SetPositionAndRotation(ground + new Vector3(0f, k_FeetUp, 0f), facing);
             var capsule = root.AddComponent<CapsuleCollider>();
             capsule.center = new Vector3(0f, 0.85f, 0f);
             capsule.radius = 0.3f;
@@ -574,7 +587,7 @@ namespace YBR.EditorTools
             landing.position = OnGround(landAt.x, landAt.z);
 
             var bodyRenderer = bodyRendererOverride != null ? bodyRendererOverride : body.GetComponent<Renderer>();
-            var look = Spot("LookAtScarecrow", parent, ground + facing * Vector3.forward * 0.6f + Vector3.up * 1.6f, Ch2("ch2_prompt_look"), 3.6f, bodyRenderer);
+            var look = Spot("LookAtScarecrow", parent, ground + facing * Vector3.forward * 0.6f + Vector3.up * (k_FeetUp + 0.7f), Ch2("ch2_prompt_look"), 3.6f, bodyRenderer);
             var lift = pole.AddComponent<Interactable>();
             lift.Configure(Ch2("ch2_prompt_free"), InteractionKind.Hold, 2.8f, bodyRenderer, 1.8f, root.transform);
 

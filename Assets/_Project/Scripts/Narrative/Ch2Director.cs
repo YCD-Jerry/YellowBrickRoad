@@ -88,6 +88,8 @@ namespace YBR.Narrative
                 m_ForkAlong = m_RightRoad.Locate(m_Fork.position, out _);
 
             yield return LocalizationSettings.InitializationOperation;
+            yield return null;                  // her Animator has posed the hand by now
+            HangBasket(m_Hand, m_Player.transform);
             Sound?.SetAmbience(AudioDirector.Ambience.Kansas);
             Sound?.SetIndoors(false);
 
@@ -364,11 +366,7 @@ namespace YBR.Narrative
             yield return new WaitForSeconds(0.5f);
             m_TotoBark.Bark();
             yield return Conversation((Dorothy, L("ch2_dor_014")), (Scarecrow, L("ch2_sc_011")));
-            if (m_Basket != null && m_ScarecrowHand != null)
-            {
-                m_Basket.transform.SetParent(m_ScarecrowHand, false);
-                m_Basket.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
-            }
+            HangBasket(m_ScarecrowHand, m_Scarecrow);
             m_ScarecrowFollower.enabled = true;
             m_ScarecrowFollower.Follow(m_Player.transform);
             m_Toto.Follow(m_Player.transform);
@@ -407,6 +405,21 @@ namespace YBR.Narrative
             yield return WaitUntilOrTimeout(() => WrongAlong(m_Player.transform.position) > end, 3600f);
             if (WrongAlong(m_Player.transform.position) > end && GameSettings.UnlockAchievement("area_ahead"))
                 StartCoroutine(m_Hud.ShowAchievement(UI("ach_area_ahead")));
+        }
+
+        /// <summary>
+        /// Hangs the basket by its handle from `hand` (the basket's origin is its base, 31 cm below the handle top),
+        /// its long side along the holder's shoulders, as Chapter 1 does; it then swings with the hand.
+        /// </summary>
+        void HangBasket(Transform hand, Transform holder)
+        {
+            if (m_Basket == null || hand == null)
+                return;
+            var across = holder.right;
+            across.y = 0f;
+            m_Basket.transform.SetParent(null, true);
+            m_Basket.transform.SetPositionAndRotation(hand.position - Vector3.up * 0.31f, Quaternion.LookRotation(across.normalized));
+            m_Basket.transform.SetParent(hand, true);
         }
 
         /// <summary>Dorothy and the Scarecrow turn to face each other before they talk (never to a back).</summary>
