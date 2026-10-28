@@ -205,6 +205,10 @@ namespace YBR.EditorTools
             Set(director, "m_TinMan", tinMan);
             Set(director, "m_TinFollower", tinMan.GetComponent<CompanionFollower>());
             Set(director, "m_TinAgent", tinMan.GetComponent<NavMeshAgent>());
+            // His chop (A_TinWoodman_Chop) only when the Tripo model carries him; the boxes bow.
+            if (tinMan.GetComponentInChildren<Animator>() != null)
+                Set(director, "m_ChopClip", AssetDatabase.LoadAllAssetsAtPath("Assets/_Project/Art/Characters/TinWoodman/Animations/A_TinWoodman_Chop.fbx")
+                    .OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__preview")));
             Set(director, "m_Lion", lion);
             Set(director, "m_LionFollower", lion.GetComponent<CompanionFollower>());
             Set(director, "m_LionAgent", lion.GetComponent<NavMeshAgent>());

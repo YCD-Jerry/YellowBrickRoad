@@ -2,8 +2,10 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.Animations;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
+using UnityEngine.Playables;
 using UnityEngine.SceneManagement;
 using YBR.Audio;
 using YBR.Core;
@@ -55,6 +57,8 @@ namespace YBR.Narrative
         [SerializeField] Transform m_TinMan;
         [SerializeField] CompanionFollower m_TinFollower;
         [SerializeField] NavMeshAgent m_TinAgent;
+        [Tooltip("His downward chop (A_TinWoodman_Chop, Mixamo, in place); empty with the box stand-in, who bows instead.")]
+        [SerializeField] AnimationClip m_ChopClip;
 
         [Header("The Lion")]
         [SerializeField] Transform m_Lion;
@@ -689,12 +693,61 @@ namespace YBR.Narrative
 
         IEnumerator Chops(Transform at, int swings)
         {
-            for (int i = 0; i < swings; i++)
+            var animator = m_TinMan.GetComponentInChildren<Animator>();
+            if (m_ChopClip == null || animator == null || animator.avatar == null)
             {
-                yield return Bow(m_TinMan, 34f, 0.5f);
-                AudioDirector.PlayAt("SFX-23", at.position, 0.8f);
-                yield return new WaitForSeconds(0.15f);
+                for (int i = 0; i < swings; i++)
+                {
+                    yield return Bow(m_TinMan, 34f, 0.5f);
+                    AudioDirector.PlayAt("SFX-23", at.position, 0.8f);
+                    yield return new WaitForSeconds(0.15f);
+                }
+                yield break;
             }
+            for (int i = 0; i < swings; i++)
+                yield return Chop(animator, at.position);
+        }
+
+        /// <summary>Where in the clip the blade lands (a share of its length, from sampling the right hand's lowest point).</summary>
+        const float k_ChopHit = 0.40f;     // the hand lowest at 0.9 s of 2.2 (sampled)
+        const float k_ChopSpeed = 1.25f;
+
+        /// <summary>
+        /// One downward chop: the clip is mixed over his own controller in a graph of its own (faded in
+        /// and out over 0.15 s), so the shared motion set is untouched and he is back in his blend tree
+        /// the moment the graph goes. The chop sound lands with the blade.
+        /// </summary>
+        IEnumerator Chop(Animator animator, Vector3 at)
+        {
+            var graph = PlayableGraph.Create("TinChop");
+            graph.SetTimeUpdateMode(DirectorUpdateMode.GameTime);
+            var output = AnimationPlayableOutput.Create(graph, "Chop", animator);
+            var mixer = AnimationMixerPlayable.Create(graph, 2);
+            var own = AnimatorControllerPlayable.Create(graph, animator.runtimeAnimatorController);
+            own.SetFloat("Speed", 0f);
+            var clip = AnimationClipPlayable.Create(graph, m_ChopClip);
+            clip.SetApplyFootIK(true);
+            clip.SetSpeed(k_ChopSpeed);
+            graph.Connect(own, 0, mixer, 0);
+            graph.Connect(clip, 0, mixer, 1);
+            output.SetSourcePlayable(mixer);
+            graph.Play();
+            float length = m_ChopClip.length / k_ChopSpeed;
+            const float fade = 0.15f;
+            bool hit = false;
+            for (float t = 0f; t < length; t += Time.deltaTime)
+            {
+                float w = Mathf.Clamp01(Mathf.Min(t, length - t) / fade);
+                mixer.SetInputWeight(0, 1f - w);
+                mixer.SetInputWeight(1, w);
+                if (!hit && t >= length * k_ChopHit)
+                {
+                    hit = true;
+                    AudioDirector.PlayAt("SFX-23", at, 0.8f);
+                }
+                yield return null;
+            }
+            graph.Destroy();
         }
 
         /// <summary>

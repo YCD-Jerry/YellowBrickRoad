@@ -239,15 +239,30 @@ namespace YBR.EditorTools
         /// Chapter 4's own. Its colliders are removed: the figure's capsule is the solid. Null when
         /// neither file is in, so the caller builds boxes. <paramref name="size"/> is its measured size.
         /// </summary>
-        static GameObject Ch4Model(Transform under, string folder, string name, out Vector3 size)
+        static GameObject Ch4Model(Transform under, string folder, string name, out Vector3 size) => Ch4Model(under, folder, name, out size, out _);
+
+        static GameObject Ch4Model(Transform under, string folder, string name, out Vector3 size, out Animator animator)
         {
             size = Vector3.zero;
-            var asset = AssetDatabase.LoadAssetAtPath<GameObject>($"{folder}/SK_{name}.fbx")
-                ?? AssetDatabase.LoadAssetAtPath<GameObject>($"{folder}/SM_{name}.fbx");
+            animator = null;
+            var rigged = AssetDatabase.LoadAssetAtPath<GameObject>($"{folder}/SK_{name}.fbx");
+            var asset = rigged != null ? rigged : AssetDatabase.LoadAssetAtPath<GameObject>($"{folder}/SM_{name}.fbx");
             if (asset == null)
                 return null;
             var model = (GameObject)PrefabUtility.InstantiatePrefab(asset, under);
             model.transform.SetLocalPositionAndRotation(Vector3.zero, asset.transform.localRotation);
+            // The rigged one walks (Tripo's quadruped Walk preset): a controller of Chapter 4's own with
+            // that one looping state; BeastGait sets its rate from how fast the figure moves.
+            var controller = rigged != null ? BeastController(folder, name) : null;
+            if (controller != null)
+            {
+                // Not `??`: a missing component is Unity's fake null, which `??` takes for an object.
+                if (!model.TryGetComponent(out animator))
+                    animator = model.AddComponent<Animator>();
+                animator.runtimeAnimatorController = controller;
+                animator.applyRootMotion = false;
+                animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            }
             var texture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{folder}/T_{name}_BaseColor.png");
             Material material = null;
             if (texture != null)
@@ -278,6 +293,43 @@ namespace YBR.EditorTools
             }
             return model;
         }
+
+        /// <summary>
+        /// Chapter 4's controller for a Tripo beast (Art/Graybox/Ch4_<name>.controller): one state playing
+        /// Animations/A_<name>_Walk.fbx, set to loop in its importer. Null when the clip is not in.
+        /// </summary>
+        static UnityEditor.Animations.AnimatorController BeastController(string folder, string name)
+        {
+            string clipPath = $"{folder}/Animations/A_{name}_Walk.fbx";
+            if (AssetImporter.GetAtPath(clipPath) is ModelImporter importer)
+            {
+                var clips = importer.clipAnimations.Length > 0 ? importer.clipAnimations : importer.defaultClipAnimations;
+                if (clips.Length > 0 && clips.Any(c => !c.loopTime))
+                {
+                    foreach (var c in clips)
+                        c.loopTime = true;
+                    importer.clipAnimations = clips;
+                    importer.SaveAndReimport();
+                }
+            }
+            var clip = AssetDatabase.LoadAllAssetsAtPath(clipPath).OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__preview"));
+            if (clip == null)
+                return null;
+            string path = $"Assets/_Project/Art/Graybox/Ch4_{name}.controller";
+            // Kept, not recreated, so its GUID (and every scene's reference to it) stays put across builds.
+            var controller = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(path)
+                ?? UnityEditor.Animations.AnimatorController.CreateAnimatorControllerAtPath(path);
+            var machine = controller.layers[0].stateMachine;
+            var state = machine.states.Select(c => c.state).FirstOrDefault(st => st.name == "Walk") ?? machine.AddState("Walk");
+            state.motion = clip;
+            machine.defaultState = state;
+            EditorUtility.SetDirty(controller);
+            return controller;
+        }
+
+        /// <summary>The rig's head bone: the first bone named "head" (not its end or top marker).</summary>
+        static Transform HeadBone(GameObject model) => model.GetComponentsInChildren<Transform>()
+            .FirstOrDefault(t => t.name.ToLowerInvariant().Contains("head") && !t.name.ToLowerInvariant().Contains("end") && !t.name.ToLowerInvariant().Contains("top"));
 
         struct LionParts
         {
@@ -327,11 +379,19 @@ namespace YBR.EditorTools
             // The Tripo lion (ART-140) when it is in, else the boxes. Its markers sit at shares of its
             // measured size: the head marker turns nothing on the static mesh (only the nose marker with
             // it) until the rigged SK_ version brings a head bone.
-            var model = Ch4Model(visual, k_LionFolder, "CowardlyLion", out var size);
+            var model = Ch4Model(visual, k_LionFolder, "CowardlyLion", out var size, out var animator);
             if (model != null)
             {
                 var renderer = model.GetComponentInChildren<Renderer>();
                 head.localPosition = new Vector3(0f, size.y * 0.74f, size.z * 0.34f);
+                if (animator != null)
+                {
+                    // Rigged: the head pivot sits on the head bone and its turns are laid onto it.
+                    var bone = HeadBone(model);
+                    if (bone != null)
+                        head.position = bone.position;
+                    root.AddComponent<BeastGait>().Configure(animator, 2.0f, head, bone);
+                }
                 parts = new LionParts { Visual = visual, Head = head, HeadRenderer = renderer, BodyRenderer = renderer };
                 parts.Saddle = Marker("Saddle", visual, Vector3.zero);
                 parts.Saddle.localPosition = new Vector3(0f, size.y * 0.6f, -size.z * 0.12f);
@@ -478,7 +538,10 @@ namespace YBR.EditorTools
             // SM_Kalidah: the placeholder the Tripo Kalidah (ART-141) replaces; sizes in docs/chapters/ch4_cowardly_lion.md.
             var visual = new GameObject("SM_Kalidah").transform;
             visual.SetParent(root.transform, false);
-            if (Ch4Model(visual, k_KalidahFolder, "Kalidah", out _) == null)     // the Tripo Kalidah (ART-141), else boxes
+            var model = Ch4Model(visual, k_KalidahFolder, "Kalidah", out _, out var animator);
+            if (animator != null)
+                root.AddComponent<BeastGait>().Configure(animator, 2.0f, null, null);
+            if (model == null)     // the Tripo Kalidah (ART-141), else boxes
             {
                 Slab("Body", visual, new Vector3(0f, 0.85f, -0.15f), new Vector3(1.0f, 1.0f, 1.8f), "Ch4_KalidahFur");
                 Slab("Head", visual, new Vector3(0f, 1.3f, 0.95f), new Vector3(0.6f, 0.55f, 0.6f), "Ch4_KalidahHead");
