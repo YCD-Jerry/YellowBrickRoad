@@ -382,6 +382,28 @@ namespace YBR.EditorTools
             }
             ground.GetComponent<Renderer>().sharedMaterial = groundMat;
 
+            // The same earth on out to the horizon, 600 m across, a hair below the yard's plane. Seen only,
+            // no collider: Toto's NavMesh is baked at load from physics colliders, so it stays the yard's size.
+            var farGround = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            farGround.name = "FarGround";
+            farGround.transform.SetParent(parent);
+            farGround.transform.position = new Vector3(0f, -0.02f, 0f);
+            farGround.transform.localScale = new Vector3(60f, 1f, 60f);
+            Object.DestroyImmediate(farGround.GetComponent<Collider>());
+            // Straw rather than earth: out there the ground between the tufts is more dead grass, and it
+            // closes the gaps the sparse far tufts leave.
+            var farMat = Mat("GroundFar", new Color(0.62f, 0.54f, 0.36f));
+            if (earth != null)
+            {
+                farMat.SetTexture("_BaseMap", earth);
+                farMat.SetTextureScale("_BaseMap", new Vector2(150f, 150f));
+                farMat.SetColor("_BaseColor", Color.Lerp(new Color(0.62f, 0.54f, 0.36f), Color.white, 0.55f));
+            }
+            farGround.GetComponent<Renderer>().sharedMaterial = farMat;
+            farGround.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+
+            BuildPrairieGrass(parent);
+
             // Invisible ring so the prairie feels endless but has an edge.
             var boundary = new GameObject("Boundary");
             boundary.transform.SetParent(parent);
@@ -411,6 +433,68 @@ namespace YBR.EditorTools
             float fenceLength = (fencePosts - 1) * 2.4f;
             fenceWall.center = new Vector3(-12f + fenceLength / 2f, 0.6f, -12f);
             fenceWall.size = new Vector3(fenceLength + 0.15f, 1.2f, 0.2f);
+        }
+
+        /// <summary>
+        /// The sea of sun-burnt grass to the horizon (PrairieGrass + the OzGrass shader, the prairie atlas
+        /// from SourceArt/tools/prairie_atlas.py), after ART-025. Thin in the trodden yard, none under the
+        /// house, the barn and the pump; thick where Dorothy can walk (inside the 38 m ring); then bigger,
+        /// sparser tufts out to 280 m, where the fog has it. Not solid.
+        /// </summary>
+        static void BuildPrairieGrass(Transform parent)
+        {
+            const string atlasPath = EnvironmentArt.Folder + "/Textures/T_PrairieGrassAtlas.png";
+            if (AssetImporter.GetAtPath(atlasPath) is not TextureImporter importer)
+            {
+                Debug.LogWarning($"[YBR] Missing {atlasPath}: run SourceArt/tools/prairie_atlas.py.");
+                return;
+            }
+            if (!importer.alphaIsTransparency || !importer.mipMapsPreserveCoverage || importer.wrapMode != TextureWrapMode.Clamp)
+            {
+                importer.alphaIsTransparency = true;
+                importer.mipmapEnabled = true;
+                importer.mipMapsPreserveCoverage = true;      // far tufts keep their body instead of thinning to nothing
+                importer.alphaTestReferenceValue = 0.45f;
+                importer.wrapMode = TextureWrapMode.Clamp;
+                importer.maxTextureSize = 1024;
+                importer.SaveAndReimport();
+            }
+            const string materialPath = k_MaterialDir + "/Ch0_PrairieGrass.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
+            if (material == null)
+            {
+                material = new Material(Shader.Find("YBR/OzGrass"));
+                AssetDatabase.CreateAsset(material, materialPath);
+            }
+            material.shader = Shader.Find("YBR/OzGrass");
+            material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(atlasPath));
+            material.SetFloat("_FadeStart", 230f);
+            material.SetFloat("_FadeEnd", 275f);
+            material.SetFloat("_WindStrength", 0.16f);    // the prairie wind is stronger than Oz's breeze
+            material.SetFloat("_Translucency", 0.8f);
+            material.enableInstancing = true;
+            EditorUtility.SetDirty(material);
+
+            var field = new GameObject("PrairieGrass").AddComponent<PrairieGrass>();
+            field.transform.SetParent(parent);
+            PrairieGrass.Ring Ring(float inner, float outer, float density, float scaleIn, float scaleOut, float chunk) =>
+                new() { Inner = inner, Outer = outer, Density = density, ScaleInner = scaleIn, ScaleOuter = scaleOut, ChunkSize = chunk, Fade = 12f };
+            field.Configure(material,
+                new[]
+                {
+                    // Neighbouring rings overlap by 12 m and cross-fade there, so no edge shows.
+                    Ring(0f, 50f, 9f, 1.0f, 1.3f, 12f),
+                    Ring(38f, 118f, 1.25f, 2.2f, 3.0f, 24f),
+                    Ring(106f, 280f, 0.16f, 3.4f, 4.6f, 40f),
+                },
+                new[]
+                {
+                    new Rect(-3.8f, -3.4f, 7.6f, 6.8f),       // the house
+                    new Rect(-0.8f, -4.2f, 1.6f, 1f),         // its doorstep
+                    new Rect(11.3f, 4.8f, 5.4f, 4.4f),        // the barn
+                    new Rect(-7.2f, -0.2f, 3.1f, 3.1f),       // the pump
+                },
+                new[] { new Vector3(0f, -1f, 6.5f), new Vector3(13.5f, 4f, 3f) });   // the yard, the barn door
         }
 
         /// <summary>
@@ -460,9 +544,9 @@ namespace YBR.EditorTools
                 return new Vector3(radius, 0f, 0f);
             }
 
-            // Grass: patches with a few loners between. Near tufts sway; distant ones stay still.
-            // Past 22 m the fog softens everything, so tufts thin out (to about a third at the edge)
-            // and use only the plain clumps, a quarter of the wispy ones' triangles.
+            // Grass: patches with a few loners between, all swaying, round the yard. The sea of grass
+            // round them and on to the horizon is PrairieGrass (BuildPrairieGrass); these paler 3D clumps
+            // only break up the trodden yard's edge (further out they read as specks among the cards).
             var grass = new GameObject("Grass").transform;
             grass.SetParent(root);
             string[] farGrasses = { "Grass_Common_Short", "Grass_Common_Tall" };
@@ -480,15 +564,15 @@ namespace YBR.EditorTools
                 if (tuft != null && p.magnitude < 30f)
                     tuft.AddComponent<WindSway>().Configure(WindAt(p));
             }
-            for (int patch = 0; patch < 150; patch++)
+            for (int patch = 0; patch < 25; patch++)
             {
-                var centre = OnPlain(58f);
+                var centre = OnPlain(16f);
                 int count = random.Next(5, 14);
                 for (int i = 0; i < count; i++)
                     Tuft(centre + new Vector3(Range(-2.6f, 2.6f), 0f, Range(-2.6f, 2.6f)));
             }
-            for (int i = 0; i < 350; i++)
-                Tuft(OnPlain(58f));
+            for (int i = 0; i < 60; i++)
+                Tuft(OnPlain(16f));
 
             var ground = new GameObject("GroundCover").transform;
             ground.SetParent(root);
