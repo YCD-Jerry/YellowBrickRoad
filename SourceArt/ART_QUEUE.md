@@ -2003,11 +2003,14 @@ Four panels in a row, the same camera in each: looking from the doorway of a gre
 ## U. 第三章 · 铁皮人往事六格连环画（2026-10-28 傍晚，总指挥；第三章会话转用户决定：去掉皮影戏，小屋门封死，往事改用 GPT 漫画）
 
 ### [ART-190] 铁皮人往事六格（第三章旁白页）
-- 状态：进行中（Codex 正在生成）
+- 状态：已出图待 Claude 审核
 - 用户原话（第三章会话）：「皮影戏我也不要了，把那个小屋的门封死吧……描绘铁皮人之前的故事，直接让 GPT 生成那种4格或6格漫画。」
 - **全部要求、人物设定、六格内容和提示词见 `docs/chapters/ch3_comic_brief.md`**（以该文件为准）。要点：六张独立插画，每张 1536×1024，STYLE B，同 ART-120/185 旁白插画；**图里不要任何文字和对话框**；同一组人物前后认得出；照 1900 原著第五章，不照电影（东方女巫不是绿皮肤、不戴尖帽骑扫帚）；不出血、不画断肢。
 - 输出：`concept/ART-190_ch3_story_1_v1.png` … `_6_v1.png`。
 - 之后：第三章会话接入 `Assets/_Project/Art/Narration/N3_Story_1..6.png`。
+
+- ChatGPT 备注：内置 image_gen；6 张 v1 均 1536×1024，3 和 6 推荐 v2（同尺寸），分别纠正第三张老妇人向女巫递篮子以及第六张移除多余樵夫。第 1、2、4 张樵夫偏少年；第 5 张近似人脸加锡身、姑娘从门外离开而非窗外，第 6 张锈痕偏少且表情较开心；人物连续性及风格请审核。
+
 
 ## V. 序章 · 亨利叔叔和艾姆婶婶 T-pose 重出（2026-10-28 傍晚，总指挥；序章会话转用户要求）
 
@@ -2035,18 +2038,25 @@ Four panels in a row, the same camera in each: looking from the doorway of a gre
 
 用户原话（第一章会话）：「是时候把东方坏女巫的身子给建出来了，毕竟她被房子压着，还有她脚上的鞋，这个是时候有一个合适的建模了。把提示词发送给 ChatGPT 吧。」现在屋角是方块：一根木梁、两根黑色长条当腿、两个银色方块当鞋。原著第二章：屋角的大木梁下伸出两只脚，穿着尖头银鞋（"two feet were sticking out, shod in silver shoes with pointed toes"）；女巫本人被屋子压着看不见，不久就化了，只剩鞋。所以**只做露在外面的部分**，不画身体、不画伤，适合孩子看。**不照 1939 电影**：没有红宝石鞋，也没有红白条纹袜。之后照图做 Tripo（用户定的规矩：Tripo 以 GPT 的图为准）。
 
+- **返工 v4（2026-10-28 深夜，总指挥）**：v3 两次进 Tripo 都在后脑长出第二张脸（白模就有，截图 `SourceArt/tripo/em/review/v3b_white_side_two_faces.png`）。原因是背视图的发髻太小、后脑是一片平的棕色，Tripo 读不出是后脑。**只改背视图和左右视图的后脑**，人物其余不动：发髻画大、盘在后脑中间偏上，看得出盘法和一两根发夹；后颈露出发际线和一截脖子、衣领后片；左右视图里后脑的圆弧和发髻的侧影要清楚凸出。输出 `concept/ART-192_em_tpose_v4.png` + 拆分视图（`_front` 可沿用 v3）。
+
 ### [ART-193] 屋角木梁下伸出的两条腿（道具设定图，给 Tripo）
-- 状态：进行中（Codex 正在生成）
+- 状态：已出图待 Claude 审核
 - 内容：一根风化的松木大梁（约 1.3 m 长、40 × 36 cm 截面，就是灰色堪萨斯木屋的墙角地梁），平放在地上；梁下伸出两条小腿和脚，从膝盖下方开始露出，并排、脚尖朝上微微外撇，像有人仰面躺在梁下。袜子是素色深灰黑的旧羊毛长袜（**无条纹**），脚上是一双**银鞋**：尖头、平跟、鞋面有细细的花纹和一颗小扣子，金属银色但不刺眼。整体平静、不吓人、绘本感，STYLE B，照 ART-136 v2 的画风和光感。
 - 视图：正面（从脚的方向看）、侧面、俯视、四分之三，四张并排一张整图，灰底 #808080，无文字、无阴影、无地面。
 - 英文提示词（可直接用）：*Prop concept sheet, four views side by side (front from the feet, side, top, three-quarter) on a flat #808080 grey background, no text, no ground, no cast shadows. A heavy weathered grey pine sill beam from the corner of an old Kansas farmhouse (about 1.3 m long, 40 x 36 cm section) lying on the ground; from under it stick out two lower legs from just below the knee, side by side, toes pointing up and slightly apart, as if someone lies on her back under the beam. Plain dark charcoal wool stockings with NO stripes. On the feet a pair of silver shoes with pointed toes, flat heels, a fine engraved pattern and one small button; soft silver, not chrome-bright. Calm, not scary, no injury, storybook illustration style, painterly, matching a sunny children's picture book (1900 Wonderful Wizard of Oz, W. W. Denslow era), not the 1939 film.*
 - 输出：`concept/ART-193_witch_feet_beam_v1.png`（整图）+ 拆成 `_front` `_side` `_top` `_threequarter`。
 - 之后：Tripo H3.1（去光照、PBR）→ 原点在梁底面中心 → `Assets/_Project/Art/Environment/Ch1/SM_WitchFeetBeam.fbx`；腿和鞋要能分开（剧情里腿消失、鞋留下），所以 Blender 里把"梁"、"腿"、"鞋"拆成三个子物体。第一章会话接线（梁实体碰撞，腿和鞋无碰撞）。
 
+- ChatGPT 备注：内置 image_gen，整图 1448×1086，2×2 排列并拆 front/side/top/threequarter；素色袜和银鞋具备，木梁像多块板且腿部穿出梁上开孔，鞋略有小跟及跨角度差异，待审核。
+
+
 ### [ART-194] 一双银鞋（道具设定图，给 Tripo）
-- 状态：进行中（Codex 正在生成）
+- 状态：已出图待 Claude 审核
 - 内容：和 ART-193 里一模一样的银鞋，一双并排放着，空鞋。尖头、平跟、细花纹、一颗小扣子，柔和的银色。原著说多萝西穿上正合脚：12 岁女孩的尺码（鞋长约 22 cm）。
 - 视图：正面、侧面、俯视、背面（鞋跟）、四分之三，灰底 #808080，无文字、无阴影。
 - 英文提示词：*Prop concept sheet, five views (front, side, top, back of the heels, three-quarter) on a flat #808080 grey background, no text, no shadows. A pair of empty silver shoes for a twelve-year-old girl (about 22 cm long): pointed toes, flat heels, a fine engraved floral pattern and one small round button on each; soft brushed silver, not chrome. Storybook illustration style matching the 1900 Wonderful Wizard of Oz (Denslow era); NOT ruby slippers, NOT the 1939 film.*
 - 输出：`concept/ART-194_silver_shoes_v1.png` + 拆成单视图。
 - 之后：Tripo H3.1 → `Assets/_Project/Art/Environment/Ch1/SM_SilverShoes.fbx`（原点在两只鞋底中间）；用在屋角拿鞋、桌上的鞋、试穿那段。
+
+- ChatGPT 备注：内置 image_gen，整图 1448×1086，按五组各自边界拆 front/side/top/back/threequarter；参考 ART-193 银鞋，图案和钮扣相似但细节不保证完全一致；鞋底偏棕、小跟可见，侧视略透视，请审核。
