@@ -134,7 +134,8 @@ namespace YBR.EditorTools
             }
 
             // ---- Characters ----
-            var player = BuildDorothy(new Vector3(-6f, 0f, -6f), 45f, out var hand, out var glow, out var cameraTarget);
+            // Kansas Dorothy (ART-189): the gingham and the sunbonnet come in the Munchkin country.
+            var player = BuildDorothy(new Vector3(-6f, 0f, -6f), 45f, out var hand, out var glow, out var cameraTarget, CharacterArt.DorothyKansasModelPath);
             var toto = BuildToto(new Vector3(-5f, 0f, -6.5f), out var totoMouth, out var totoBark, out var totoUnderBed);
             player.AddComponent<YBR.Audio.Footsteps>().Configure("SFX-01", "SFX-02", 0.62f, 0.45f);
             // Toto's paw patter clips hold several steps each, so one plays every few strides.
@@ -1102,7 +1103,9 @@ namespace YBR.EditorTools
 
         // ---------------------------------------------------------------- Characters
 
-        static GameObject BuildDorothy(Vector3 position, float yaw, out Transform hand, out Light glow, out Transform cameraTarget)
+        /// <param name="modelPath">Which Dorothy: the Oz one (SK_Dorothy) unless a chapter asks for another,
+        /// as the prologue does for Kansas (SK_DorothyKansas: the faded old frock, no sunbonnet, as in the book).</param>
+        static GameObject BuildDorothy(Vector3 position, float yaw, out Transform hand, out Light glow, out Transform cameraTarget, string modelPath = null)
         {
             var root = new GameObject("Dorothy") { tag = "Player", layer = k_IgnoreRaycastLayer };
             root.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
@@ -1114,7 +1117,8 @@ namespace YBR.EditorTools
             root.AddComponent<PlayerController>();
             root.AddComponent<PlayerInteractor>();
 
-            var model = AssetDatabase.LoadAssetAtPath<GameObject>(CharacterArt.DorothyModelPath);
+            var model = (modelPath != null ? AssetDatabase.LoadAssetAtPath<GameObject>(modelPath) : null)
+                ?? AssetDatabase.LoadAssetAtPath<GameObject>(CharacterArt.DorothyModelPath);
             if (model != null)
             {
                 // The Tripo Dorothy (SourceArt/tripo/dorothy), Humanoid, animated from her CharacterController.
