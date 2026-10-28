@@ -249,6 +249,12 @@ namespace YBR.EditorTools
 
             if (asTile)
             {
+                // The south boundary crosses the road 7 m from the seam with Chapter 3: on the big map the
+                // road goes on there. (Its renderer is only switched off, so the export's own seam-wall
+                // rule, which wants no renderer at all, keeps it; the user, 2026-10-28, met it as a wall.)
+                foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                    if (t.name == "SouthWall")
+                        TileExport.Drop(t.gameObject);
                 TileExport.SaveTile(scene, 4);
                 return;
             }
