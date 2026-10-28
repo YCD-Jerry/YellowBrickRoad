@@ -52,6 +52,7 @@
 | 会话 | 模型 | 拥有的文件 | 说明 |
 |---|---|---|---|
 | 黄砖路总指挥 | Fable 5.1 | TEAM.md 决定表、CHANNEL 发单、CLAUDE.md | 只做审核、派活、重要决定；不再亲自做实操 |
+| 序章 | Opus 5.5 High | `Ch0GrayboxBuilder.cs`、序章 director/props、序章 tsv、`docs/chapters/ch0_*`、`docs/reviews/ch0-*` | 2026-10-28 下午用户要求加开，和第一章并列；规矩同各章会话 |
 | 第一章 … 第五章（各一个） | Opus 5.5 High | `ChNBuilder.cs`、`OzPropsN.cs`、`ChNDirector.cs`、`ChN.tsv`、`docs/chapters/chN_*`、`docs/reviews/chN-*` | 本章一切实操；用户直接在该会话反馈试玩；共用脚本只调用，要改先问总指挥 |
 | 沿着黄砖路 | （已有） | 共用脚本：OzProps、OzClouds、CharacterArt、FootGrounder、HumanoidAnimator、PivotPose、StoryDirector、PlayerController、Hud、MenuBuilder、OzLand/RoadPath/GrassField | 章节会话要改共用脚本时由总指挥派给它 |
 | 美术流水线 | （已有） | `SourceArt/`、`Art/Characters`、`Art/Environment`、`Art/Props` 的模型和贴图、ART_QUEUE/CHANNEL | GPT 审图 → Tripo → Blender → 放到固定路径；不改场景代码 |
