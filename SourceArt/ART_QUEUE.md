@@ -1973,7 +1973,7 @@ Four panels in a row, the same camera in each: looking from the doorway of a gre
 
 
 ### [ART-189] 堪萨斯版多萝西四视图：旧碎花裙、不戴帽（给 Tripo，序章用）
-- 状态：返工进行中（Codex）
+- 状态：v2 已通过，Tripo 排在艾姆之后
 - 来由（总指挥 2026-10-28 傍晚）：原著里多萝西到芒奇金国才换上蓝白格子裙、戴遮阳帽；序章在堪萨斯要穿旧裙子。现在的 SK_Dorothy 帽子和头、裙子是同一块网格，删不掉，所以重新出图、重新走 Tripo。
 - 要求：**同一个人**——脸、发型、身材比例、年龄（12 岁）完全照 `ART-130` v2（dorothy14），只换衣服：褪色的灰玫瑰色碎花布裙（洗旧、膝下长度、短袖或半袖），旧围裙可选，棕色旧短靴（**不是银鞋**），**不戴帽子**。~~头发两条辫子露出~~（总指挥写错，见下方 v2 返工）。T-pose，正面/左/背/右四视图 + 四分之三，灰底，无文字，照 1900 原著不照电影。
 - 输出：`concept/ART-189_dorothy_kansas_v1.png`（整图）+ 拆成 `_front` `_left` `_back` `_right` `_threequarter`。
@@ -1983,8 +1983,12 @@ Four panels in a row, the same camera in each: looking from the doorway of a gre
 
 - **返工 v2（2026-10-28 晚，总指挥）**：v1 单子是总指挥写错了——"两条辫子"违反 STYLE_GUIDE `{DOROTHY}`（absolutely no braided pigtails）和 TEAM 第 2 节第 3 条（双麻花辫是 1939 电影的标志造型），v1 和据此做的 SK_DorothyKansas（8f101b9）都不合格，只作过渡。v2 照 STYLE_GUIDE 第 86 行 `{DOROTHY}` 的堪萨斯装：齐肩栗色波浪发**在后颈用一条打结的布条低扎、两小段布头垂下**（不要辫子、不要蝴蝶结、不要缎带圈），褪色灰玫瑰小白花碎花裙，**旧奶油色围裙**，**袖子卷到手肘**，棕色系带短靴，不戴帽；脸、身材、12 岁照 ART-130 v2；T-pose 四视图 + 四分之三，灰底无文字。输出 `concept/ART-189_dorothy_kansas_v2.png` + 拆分视图。之后美术流水线重做 Tripo，覆盖 `SK_DorothyKansas`。
 
+- ChatGPT 返工备注（2026-10-28）：v2 内置 image_gen；整图 2172×724，拆 5 视；已去双辫，波浪栗发后颈低扎及布条、旧奶油围裙、碎花裙、旧棕靴均有；背面头发仍有交叠发束，侧面头发偏盘髻，衣袖更接近短袖而非卷到手肘，供审核。
+
+
 ## T. 第一章树种（2026-10-28 傍晚，总指挥；用户反馈"树都比较粗糙"，免费 CC0 包都是同档低模，改走 GPT 设定图 → Tripo）
 - **Claude 审核（2026-10-28 晚，美术流水线）：通过 v1。** T-pose 标准，四视齐，`_left` 朝画面左、`_right` 朝右，可直接进 Tripo 多视图的 左侧/右侧 格；旧灰玫瑰碎花裙、白领、旧棕系带靴、不戴帽，和原著第一章的灰色堪萨斯相符，脸和 ART-130 是同一个女孩。两条辫子照单里的要求。下一步 Tripo P2.0 → `Art/Characters/Dorothy/SK_DorothyKansas.fbx`。
+- **Claude 审核 v2（2026-10-29，美术流水线，已对照 STYLE_GUIDE {DOROTHY}）：通过。** 后颈用一条布条低扎，打的是结、两头垂下来，没有蝴蝶结，也没有辫子；有旧奶油色围裙，灰玫瑰碎花裙，旧棕色系带短靴，栗色波浪发，T-pose，左右朝向都对。只有一处小偏差：袖子是短泡泡袖加一道卷边，在肘上方，不是卷到手肘，不影响建模。下一步 Tripo P2.0，覆盖 `SK_DorothyKansas`。
 
 ### [ART-188] 第一章四种树的设定图（给 Tripo）
 - 状态：已通过（v1），Tripo 进行中
@@ -2026,12 +2030,15 @@ Four panels in a row, the same camera in each: looking from the doorway of a gre
 
 
 ### [ART-192] 艾姆婶婶 T-pose 四视图 v3（给 Tripo）
-- 状态：返工进行中（Codex）
+- 状态：v4 已通过，Tripo 进行中
 - 人物照 ART-014 不变（原著第一章：瘦削、被草原的日晒磨去了颜色、不笑的农妇，旧布裙、围裙、发髻；灰扑扑的色调，不照电影）。只改姿势，要求同 ART-191（成年女子约 1.65 m）。
 - 输出：`concept/ART-192_em_tpose_v3.png` + 拆成 `_front` `_left` `_back` `_right` `_threequarter`。
 - 之后：Tripo P2.0 → Mixamo → `Art/Characters/Em/SK_Em.fbx`；序章会话接线。
 
 - ChatGPT 备注（2026-10-28）：内置 image_gen；整图 2172×724，按空隙拆五视；T-pose、服装及灰底保留，侧面手臂透视缩短，正面与斜视指尖靠近画边；身高尺度不能由图片验证，三分之四角度偏正，需审核。使用原 v2 四视图为人物与服装参考，仅要求改姿势并增加三分之四视角。
+
+- ChatGPT 返工备注（2026-10-28）：v4 内置 image_gen；整图 2172×724，拆 5 视；背后无脸、盘髻纹理、两侧髻更凸且有发簪、颈部可见，背面髻放大不明显、发簪偏长；是否消除 Tripo 后脑二次生脸只能由模型生成检验。
+- **Claude 审核 v4（2026-10-29，美术流水线）：通过。** 背视图里发髻大而清楚，有盘发纹理和发簪；左右视图后脑弧度和发髻都能看出来，不再是一片平的棕色。T-pose 和左右朝向都对。v3 两次在 Tripo 里后脑长出第二张脸，原因就是背视图读不出后脑。
 
 
 ## W. 第一章 · 东方坏女巫压在屋角下的脚和银鞋（2026-10-28 晚，第一章会话；用户试玩反馈）
