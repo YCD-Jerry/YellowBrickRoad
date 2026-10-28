@@ -728,7 +728,11 @@ namespace YBR.EditorTools
 
         static readonly string[] k_DeadLeafColours = { "Ch4_DeadLeaf", "Ch4_DeadLeafRed", "Ch4_DeadLeafGold" };
 
-        /// <summary>"Covered by dried branches and dead leaves" (book VI): thin sticks and dry leaves lying on the bricks. Not solid.</summary>
+        /// <summary>
+        /// "Covered by dried branches and dead leaves" (book VI): thin sticks and dry leaves in drifts along both
+        /// verges, never on the bricks themselves (the user, 2026-10-28: nothing may lie on the yellow brick
+        /// road; the build's RoadClearance used to move or delete hundreds of them). Not solid.
+        /// </summary>
         static void BuildDeadBranches(Transform parent, Vector2[] road, int count, int seed)
         {
             var root = new GameObject("DeadBranches") { layer = k_IgnoreRaycastLayer };
@@ -737,8 +741,13 @@ namespace YBR.EditorTools
             float Range(float a, float b) => a + (float)random.NextDouble() * (b - a);
             for (int i = 0; i < count; i++)
             {
-                var at = road[random.Next(2, road.Length - 2)];
-                float x = at.x + Range(-1.5f, 1.5f), z = at.y + Range(-0.3f, 0.3f);
+                int k = random.Next(2, road.Length - 2);
+                var at = road[k];
+                var along = (road[k + 1] - road[k - 1]).normalized;
+                var side = new Vector2(along.y, -along.x) * (random.NextDouble() < 0.5 ? -1f : 1f);
+                // Off the bricks (half width 1.6) and their 0.5 m margin, with room for the drift's own spread.
+                var spot = at + side * Range(2.9f, 4.2f);
+                float x = spot.x, z = spot.y;
                 // Look round two (ART-142, panel 1): the bricks read as leaf-strewn, so fewer and thinner
                 // sticks, and a drift of dry leaves in three autumn colours around each spot.
                 if (random.NextDouble() < 0.5)
