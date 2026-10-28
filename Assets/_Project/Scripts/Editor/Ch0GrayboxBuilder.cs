@@ -96,7 +96,12 @@ namespace YBR.EditorTools
             var henryAtDoor = Marker("HenryAtDoor", kansas.transform, new Vector3(12.55f, 0.75f, 4.5f));
             var henryInShed = Marker("HenryInShed", kansas.transform, new Vector3(12.55f, 0.75f, 6.6f));
             // Henry sits on the doorstep watching the sky; Em washes dishes at the washstand, back to the room.
-            var henry = Figure("Henry", kansas.transform, new Vector3(0.4f, 0.62f, -3.6f), 180f, "Henry", 0.62f);
+            // Henry: the Tripo model (ART-191, 1.85 m with his hat) as a story figure (solid kinematic capsule,
+            // NavMesh obstacle, Idle/Walk/Run from how fast the director moves him). He stands just right of the
+            // door looking out at the sky (no sitting clip yet; standing on the doorstep would block the door).
+            var henry = AssetDatabase.LoadAssetAtPath<GameObject>(k_HenryModelPath) != null
+                ? StoryFigure("Henry", kansas.transform, new Vector3(1.7f, k_HenryHalfHeight, -3.75f), 180f, Color.gray, k_HenryHalfHeight, Color.gray, "Henry/SK_Henry", 1f, out _)
+                : Figure("Henry", kansas.transform, new Vector3(0.4f, 0.62f, -3.6f), 180f, "Henry", 0.62f);
             var em = Figure("Em", kansas.transform, new Vector3(2.55f, k_FloorTop + 0.8f, 0.3f), 90f, "Em", 0.8f);
 
             var stick = BuildStick(kansas.transform, new Vector3(-4.5f, 0.2f, -4.5f));
@@ -890,6 +895,8 @@ namespace YBR.EditorTools
         }
 
         const string k_HouseExteriorPath = EnvironmentArt.Folder + "/SM_HouseExterior.fbx";
+        const string k_HenryModelPath = "Assets/_Project/Art/Characters/Henry/SK_Henry.fbx";
+        const float k_HenryHalfHeight = 0.925f;      // 1.85 m with his hat: his root sits halfway up
 
         /// <summary>
         /// The Tripo farmhouse shell (ART-187 v2, SM_HouseExterior) over the house parts, at the house's
