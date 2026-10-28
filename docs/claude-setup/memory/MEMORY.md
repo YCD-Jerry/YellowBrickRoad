@@ -3,3 +3,5 @@
 - [Reply in Chinese](reply-in-chinese.md) — since 2026-10-27 evening replies are Chinese again; replaces the English-only rule
 - [No handmade characters or buildings](no-handmade-characters-or-buildings.md) — boxes as placeholders; characters and complex buildings come from Tripo
 - [Speech-to-text names](speech-to-text-names.md) — "Triple AI" = Tripo, "Cloud" = Claude, 多罗西 = 多萝西
+- [Walk animation standard](walk-animation-standard.md) — gaits must look normal: neutral Mixamo clips, stride matched to speed, modest arm swing (user 2026-10-27)
+- [Mixamo avatar T-pose](mixamo-avatar-tpose.md) — Mixamo clips Copy From Other Avatar (X Bot T-pose); per-file avatars broke every gait

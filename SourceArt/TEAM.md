@@ -123,6 +123,7 @@ Claude 在 Blender 里整理、绑骨，再接 Mixamo 动作 → 导入 Unity
 6. 图里不要出现文字、水印、签名。例外：ART_QUEUE 里明确的“标题字 / 章节名”任务，只能出现任务写的字。
 7. 遵守第 2 节的版权要求。
 8. 需要账号、付款、同意条款的操作，一律交给用户。
+9. **Mixamo 动作的 avatar**（2026-10-28 查出所有角色走路腿歪、站着悬空的根因）：无皮肤的 Mixamo 文件没有 T-pose，**不许各自生成 avatar**，所有 Mixamo 动作文件都用 Copy From Other Avatar 指向唯一的 X Bot T-pose 参考；不复制动作 `.meta`、不往已有路径换 FBX、不用 heightOffset 补身高；导入后必须跑 `docs/reviews/gait-20261028/gait_diag.cs` 并通过，走路采样每个角色都采，还要量膝盖角度和左右对称。详情见 `docs/reviews/gait-20261028/README.md`。
 
 ---
 

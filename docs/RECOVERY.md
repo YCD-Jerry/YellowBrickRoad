@@ -52,7 +52,7 @@ Sac 的原文：https://x.com/Saccc_c/status/2110694725640474759 。
 5. 导出：FBX，"Blender"预设给 Blender 用，"Mixamo"预设给 Unity Humanoid 用。导出不扣额度。
 6. 人形角色直接用 Tripo 的"绑定 → 人形，骨骼预设 Mixamo"（20 额度），效果很好。四足（托托）不能用 Tripo 绑定，没有头、脖子、尾巴的骨头；托托用 `SourceArt/blender/build/toto_tripo.py` 在 Blender 里绑。
 7. 动作：Tripo"动画 → 预设"里搜"待机 / 行走 / 跑步"，套用和导出都不扣额度。导出时打开"原地播放动画"，**每个动作单独导出一次**，导完检查文件里是不是那段动作（勾选框容易点错）。
-7b. 更自然的动作用 **Mixamo**（mixamo.com，用户用 Adobe 账号登录；2026-10-27 起）：不必上传角色（上传 Tripo 绑好的 FBX 会卡在 Processing），直接在默认 X Bot 上搜动作，勾 "In Place"，Download 时 Format 选 FBX Binary、Skin 选 **Without Skin**、30 fps。Unity 里按 Humanoid 导入、各自生成 avatar，就能套到任何 Mixamo 骨骼的角色上。多萝西现用："Happy Walk"、"Jogging"、"Running"、"Throw"（手最快在 0.9 s，0.82 s 出手）。
+7b. 更自然的动作用 **Mixamo**（mixamo.com，用户用 Adobe 账号登录；2026-10-27 起）：不必上传角色（上传 Tripo 绑好的 FBX 会卡在 Processing），直接在默认 X Bot 上搜动作，勾 "In Place"，Download 时 Format 选 FBX Binary、Skin 选 Without Skin、30 fps。**无皮肤文件里没有 T-pose，绝不能"各自生成 avatar"**（2026-10-28 查出：所有角色走路腿歪、站着飘在空中，都是因为每个动作文件拿第一帧或残留的旧骨架当参考姿势，见 `docs/reviews/gait-20261028/README.md`）。正确做法：整个项目只有一个参考 avatar，就是在 Mixamo 选 X Bot、不加动作、With Skin、T-pose 下载的那个文件；所有 Mixamo 动作文件都按 Humanoid + **Copy From Other Avatar** 指向它。不复制动作文件的 `.meta`，不往已有路径换 FBX，不用 heightOffset 补身高；每次导入都跑 `docs/reviews/gait-20261028/gait_diag.cs`（参考姿势膝盖 < 5° 且左右相同，humanScale 和臀高同量级，站立 RootT.y 0.9–1.1）。现用片段："Walking"、"Running"、"Breathing Idle"、"Throw"。
 8. Unity 导入、材质、动画机都由 `Assets/_Project/Scripts/Editor/CharacterArt.cs` 生成，菜单 `YBR/Setup/5. Import Characters`；然后重建场景（`YBR/Build/...`）。
 
 ## 5. 规矩
