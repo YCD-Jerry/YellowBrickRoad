@@ -6,3 +6,4 @@
 - [Walk animation standard](walk-animation-standard.md) — gaits must look normal: neutral Mixamo clips, stride matched to speed, modest arm swing (user 2026-10-27)
 - [Mixamo avatar T-pose](mixamo-avatar-tpose.md) — Mixamo clips Copy From Other Avatar (X Bot T-pose); per-file avatars broke every gait
 - [Tripo follows the ChatGPT image](tripo-follows-chatgpt-image.md) — Tripo input and acceptance always match GPT's concept; no clay look (user 2026-10-28)
+- [Commit by path in the shared index](shared-index-commit-by-path.md) — sessions share one git index; commit with explicit paths or check git diff --cached first
