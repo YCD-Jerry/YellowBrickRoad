@@ -1973,7 +1973,7 @@ Four panels in a row, the same camera in each: looking from the doorway of a gre
 
 
 ### [ART-189] 堪萨斯版多萝西四视图：旧碎花裙、不戴帽（给 Tripo，序章用）
-- 状态：已通过（v1），Tripo 进行中
+- 状态：返工进行中（Codex）
 - 来由（总指挥 2026-10-28 傍晚）：原著里多萝西到芒奇金国才换上蓝白格子裙、戴遮阳帽；序章在堪萨斯要穿旧裙子。现在的 SK_Dorothy 帽子和头、裙子是同一块网格，删不掉，所以重新出图、重新走 Tripo。
 - 要求：**同一个人**——脸、发型、身材比例、年龄（12 岁）完全照 `ART-130` v2（dorothy14），只换衣服：褪色的灰玫瑰色碎花布裙（洗旧、膝下长度、短袖或半袖），旧围裙可选，棕色旧短靴（**不是银鞋**），**不戴帽子**。~~头发两条辫子露出~~（总指挥写错，见下方 v2 返工）。T-pose，正面/左/背/右四视图 + 四分之三，灰底，无文字，照 1900 原著不照电影。
 - 输出：`concept/ART-189_dorothy_kansas_v1.png`（整图）+ 拆成 `_front` `_left` `_back` `_right` `_threequarter`。
@@ -2026,7 +2026,7 @@ Four panels in a row, the same camera in each: looking from the doorway of a gre
 
 
 ### [ART-192] 艾姆婶婶 T-pose 四视图 v3（给 Tripo）
-- 状态：已出图待 Claude 审核
+- 状态：返工进行中（Codex）
 - 人物照 ART-014 不变（原著第一章：瘦削、被草原的日晒磨去了颜色、不笑的农妇，旧布裙、围裙、发髻；灰扑扑的色调，不照电影）。只改姿势，要求同 ART-191（成年女子约 1.65 m）。
 - 输出：`concept/ART-192_em_tpose_v3.png` + 拆成 `_front` `_left` `_back` `_right` `_threequarter`。
 - 之后：Tripo P2.0 → Mixamo → `Art/Characters/Em/SK_Em.fbx`；序章会话接线。
@@ -2060,3 +2060,17 @@ Four panels in a row, the same camera in each: looking from the doorway of a gre
 - 之后：Tripo H3.1 → `Assets/_Project/Art/Environment/Ch1/SM_SilverShoes.fbx`（原点在两只鞋底中间）；用在屋角拿鞋、桌上的鞋、试穿那段。
 
 - ChatGPT 备注：内置 image_gen，整图 1448×1086，按五组各自边界拆 front/side/top/back/threequarter；参考 ART-193 银鞋，图案和钮扣相似但细节不保证完全一致；鞋底偏棕、小跟可见，侧视略透视，请审核。
+
+## X. 大森林专用树（2026-10-28 深夜，总指挥；用户试玩反馈）
+
+用户原话：「从第一章到后面几章……有很多树其实长得一模一样，而且被重复用了很多次了……把整片森林里的所有树都进行一定程度的统筹……让这个大森林变得郁郁葱葱一些。我甚至觉得你可以再多设计一两款树，专门用在这片繁茂的森林里头。」画风同 ART-188（照 ART-136 v2 总览、STYLE B，写实比例、手绘感，不要卡通粘土感），每种正面 + 四分之三两视图并排，灰底 #808080，无文字无地面阴影，整棵树完整入画。之后美术流水线 Tripo H3.1 → 三档 LOD（≤8k / ≤1.5k / 面片），交付 `Art/Environment/Shared/SM_Tree_<名>.fbx`，各章共用。
+
+### [ART-195] 森林古树（oldoak）
+- 状态：待做（GPT 单）
+- 一棵很老的阔叶大树：粗壮扭曲的树干，表面有苔藓和树瘤，地面露出盘结的大树根，树冠宽大浓密、分几大团，深浅不一的绿；第三章东方森林和第四章林子的"主角树"，比圆冠树大一倍。
+- 输出：`concept/ART-195_tree_oldoak_v1.png` + `_front` `_threequarter`。
+
+### [ART-196] 林中高树（tallforest）
+- 状态：待做（GPT 单）
+- 细高直挺的林中乔木（像山毛榉/枫一类）：灰白光滑的树干笔直往上，下半截几乎无枝，树冠高高地挤在顶上、向上收窄；用来把森林撑得又密又高，适合成片种在古树和圆冠树之间。
+- 输出：`concept/ART-196_tree_tallforest_v1.png` + `_front` `_threequarter`。
