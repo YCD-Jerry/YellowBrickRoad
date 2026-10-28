@@ -825,8 +825,10 @@ namespace YBR.EditorTools
                 var spine = B(HumanBodyBones.UpperChest) ?? B(HumanBodyBones.Chest);
                 var shoulder = root.transform.InverseTransformPoint(B(HumanBodyBones.RightUpperArm).position);
                 var back = root.transform.InverseTransformPoint(spine.position);
-                var up = new Vector3(0.35f, 0.94f, 0f).normalized;          // grip to axe head, in his space
-                var axeHead = new Vector3(shoulder.x * 0.9f, shoulder.y + 0.08f, back.z - 0.32f);
+                // Steep enough to read as slung, high enough that the haft's end stays behind his waist (at the
+                // first try it showed between his legs from the front).
+                var up = new Vector3(0.5f, 0.87f, 0f).normalized;           // grip to axe head, in his space
+                var axeHead = new Vector3(shoulder.x * 0.9f, shoulder.y + 0.25f, back.z - 0.32f);
                 Object.DestroyImmediate(parts.AxeShoulder.gameObject);
                 parts.AxeShoulder = Marker("AxeBack", root.transform, Vector3.zero);
                 // The axe's own frame: its head down -y from the grip (0.62 m), its edge along +z.
