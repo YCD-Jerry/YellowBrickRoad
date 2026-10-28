@@ -1,0 +1,4 @@
+Fruit: LODGroup=3 size 6.3 x 5.2 x 5.5 m, base y 0.00, pivot offset from crown centre (0.05, 0.03); tris SM_Tree_Fruit_LOD0=7600 SM_Tree_Fruit_LOD1=1424 SM_Tree_Fruit_LOD2=284
+Round: LODGroup=3 size 6.9 x 6.2 x 8.0 m, base y 0.00, pivot offset from crown centre (0.07, -0.26); tris SM_Tree_Round_LOD0=7600 SM_Tree_Round_LOD1=1424 SM_Tree_Round_LOD2=284
+Birch: LODGroup=3 size 5.9 x 5.4 x 8.9 m, base y 0.01, pivot offset from crown centre (0.07, 0.02); tris SM_Tree_Birch_LOD0=7600 SM_Tree_Birch_LOD1=1424 SM_Tree_Birch_LOD2=284
+Pine: LODGroup=3 size 6.8 x 5.6 x 10.0 m, base y -0.02, pivot offset from crown centre (0.14, -0.10); tris SM_Tree_Pine_LOD0=7600 SM_Tree_Pine_LOD1=1424 SM_Tree_Pine_LOD2=284
