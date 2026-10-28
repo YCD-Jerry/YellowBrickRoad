@@ -31,6 +31,15 @@ PROPS = {
     "CowardlyLion": ("lion", "lion_tripo_p2_v1", 1.8, "Characters/CowardlyLion"),     # ART-140
     "Kalidah": ("kalidah", "kalidah_tripo_p2_v1", 1.6, "Characters/Kalidah"),         # ART-141
     "Poppy": ("poppy", "poppy_tripo_h31_v1", 0.6, "Environment/Ch5"),                 # ART-184, one plant, <= 800 tris
+    # Emerald City big pieces (docs/EMERALD_CITY_ASSETS.md sizes; the Chapter 6 session wires them). Gate and
+    # walls are sized by height, the palace facade and the gate room by width (negative = width).
+    "EC_CityGate": ("ec_citygate", "ec_citygate_tripo_h31_v1", 9.0, "Environment/Ch6"),            # ART-151, 8 x 9
+    "EC_WallSegment": ("ec_wallsegment", "ec_wallsegment_tripo_h31_v1", 8.0, "Environment/Ch6"),   # ART-152, 10 x 8 x 2
+    "EC_GateRoom": ("ec_gateroom", "ec_gateroom_tripo_h31_v1", -7.0, "Environment/Ch6"),           # ART-153, 6 x 6 x 7 (outer ~7)
+    "EC_PalaceFacade": ("ec_palacefacade", "ec_palacefacade_tripo_h31_v1", -40.0, "Environment/Ch6"),  # ART-160, 40 x 20 x 25
+    "EC_PalaceGate": ("ec_palacegate", "ec_palacegate_tripo_h31_v1", 7.0, "Environment/Ch6"),      # ART-161, 5 x 7
+    "EC_Throne": ("ec_throne", "ec_throne_tripo_h31_v1", 3.5, "Environment/Ch6"),                  # ART-163, 2 x 2 x 3.5
+    "OZ_GreatHead": ("oz_greathead", "oz_greathead_tripo_h31_v1", 3.0, "Environment/Ch6"),         # ART-165, head 3 m
 }
 
 

@@ -1,0 +1,1 @@
+HD Model H3.1, single image ART-152, triangles 8000, 2K, remove lighting, PBR, 45 credits (1040 -> 995).
