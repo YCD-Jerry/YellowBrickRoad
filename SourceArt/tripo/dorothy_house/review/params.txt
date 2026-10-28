@@ -1,0 +1,6 @@
+HD Model H3.1, multiview ART-187 v2, 4K, triangles 40000, remove lighting, PBR, 55 credits each.
+Try 1 (front/left/back): 36058 tris, weathered boards, shingles, brick chimney, iron-hinged door, step; but NO windows on either gable. Not used.
+Try 2 (front/left/right/back): see try2_*.
+Try 2 (front/left/right/back): 34654 tris, one brick chimney, a four-pane window in each gable, door with iron strap hinges, step. USED.
+Credits 3228 -> 3173.
+Delivered as SM_HouseExterior (not over SM_House): walls scaled to the plan 7.2 x 6.2 m, ridge 4.25 m (4.74 m with chimney), door towards Unity -z, openings bisected at the plan door (1.2 x 2.2 m) and gable windows (1.0 x 0.8 m, sill 1.1 m, 0.3 m towards the back). 46112 tris after the cuts. Tripo drew its gable windows about 0.3 m nearer the front than the plan, so a sliver of its frame is cut; the HS_ window inside fills the hole.

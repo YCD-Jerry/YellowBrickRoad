@@ -1,0 +1,155 @@
+"""Dorothy's Kansas farmhouse: the Tripo exterior (ART-187 v2, HD H3.1 multiview) made to fit the prologue's house.
+
+The prologue's SM_House (house_build.py) is a set of parts the story drives (HS_Floor, HS_Wall_*, HS_Roof,
+HS_Door, HS_Trapdoor: the room cutaway, the door leaf, the cyclone-cellar lid), so the Tripo model does not
+replace it. It is an exterior shell, SM_HouseExterior, that sits round it:
+  - long walls along x, the door wall towards Unity -z (Blender +Y here, as for the Chapter 1 props);
+  - the wall footprint (measured on the walls, below the eaves) scaled to the plan's 7.2 x 6.2 m outside,
+    centred on the house origin, its foot on the ground;
+  - the plan's openings cut out of the shell's walls, so the HS_ walls just inside show their own door and
+    windows through it: the door 1.2 x 2.2 m from the floor top (0.25 m) in the middle of the front wall, a
+    window 1.0 x 0.8 m with its sill at 1.1 m in each gable wall, centred 0.3 m towards the back.
+Exported with the project's FBX settings next to T_HouseExterior_BaseColor.png and _Normal.png.
+
+Headless:
+  blender -b --factory-startup --python SourceArt/blender/build/tripo_house_shell.py -- --root D:/GameDev/YellowBrickRoad
+"""
+import math
+import os
+import shutil
+import sys
+
+import bmesh
+import bpy
+from mathutils import Vector
+
+FOLDER, STEM = "dorothy_house", "dorothy_house_tripo_h31_v1"
+OUT = os.path.join("Assets", "_Project", "Art", "Environment", "Ch0")
+HALF_X, HALF_Y = 3.6, 3.1            # outer wall faces (house_build HALF_X, HALF_Z)
+FLOOR_TOP = 0.25
+DOOR_W, DOOR_H = 1.2, 2.2
+WIN_W, WIN_H, WIN_SILL, WIN_OFF = 1.0, 0.8, 1.1, 0.3   # WIN_OFF: along Unity +z (towards the back) = Blender -Y here
+RIDGE_Z = 2.6 + HALF_Y * math.tan(math.radians(28.0))   # house_build RIDGE_Y (walls 2.6 m, pitch 28 degrees)
+CUT_DEPTH = 0.35                     # how far from the wall plane faces count as that wall
+
+
+def load(path):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.fbx(filepath=path)
+    meshes = [o for o in bpy.data.objects if o.type == "MESH"]
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in meshes:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = meshes[0]
+    bpy.ops.object.parent_clear(type="CLEAR_KEEP_TRANSFORM")
+    if len(meshes) > 1:
+        bpy.ops.object.join()
+    body = bpy.context.view_layer.objects.active
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    return body
+
+
+def bounds(vs):
+    return (Vector((min(c.x for c in vs), min(c.y for c in vs), min(c.z for c in vs))),
+            Vector((max(c.x for c in vs), max(c.y for c in vs), max(c.z for c in vs))))
+
+
+def turn(body, angle):
+    body.rotation_euler = (0, 0, angle)
+    bpy.ops.object.transform_apply(rotation=True)
+
+
+def build(root):
+    body = load(os.path.join(root, "SourceArt", "tripo", FOLDER, f"{STEM}.fbx"))
+    vs = [v.co for v in body.data.vertices]
+    lo, hi = bounds(vs)
+    h = hi.z - lo.z
+    band = lambda a, b: [c for c in (v.co for v in body.data.vertices) if lo.z + a * h < c.z < lo.z + b * h]
+    # Long walls along x.
+    wl, wh = bounds(band(0.15, 0.35))
+    if wh.y - wl.y > wh.x - wl.x:
+        turn(body, math.pi / 2)
+    # Door wall towards +Y: the doorstep is the lowest thing that sticks out of the wall footprint.
+    vs = [v.co for v in body.data.vertices]
+    lo, hi = bounds(vs)
+    wl, wh = bounds(band(0.15, 0.35))
+    centre = (wl + wh) / 2
+    low = [c for c in vs if c.z < lo.z + 0.06 * h and not (wl.y + 0.02 < c.y < wh.y - 0.02)]
+    step_y = sum(c.y for c in low) / max(len(low), 1) - centre.y
+    if step_y < 0:
+        turn(body, math.pi)
+    vs = [v.co for v in body.data.vertices]
+    lo, hi = bounds(vs)
+    wl, wh = bounds(band(0.15, 0.35))
+    sx, sy = 2 * HALF_X / (wh.x - wl.x), 2 * HALF_Y / (wh.y - wl.y)
+    cx, cy = (wl.x + wh.x) / 2, (wl.y + wh.y) / 2
+    # Height: the ridge (highest point of the middle half of the roof, away from the chimney at one end) at the
+    # plan's ridge height, so the walls and roof pitch come out as house_build's.
+    mid = [c for c in (v.co for v in body.data.vertices) if abs(c.x - cx) < 0.25 * (wh.x - wl.x)]
+    sz = RIDGE_Z / (max(c.z for c in mid) - lo.z)
+    for v in body.data.vertices:
+        v.co = Vector(((v.co.x - cx) * sx, (v.co.y - cy) * sy, (v.co.z - lo.z) * sz))
+    lo, hi = bounds([v.co for v in body.data.vertices])
+    print(f"[house] scale x{sx:.3f} y{sy:.3f} z{sz:.3f}; now {hi.x-lo.x:.2f} x {hi.y-lo.y:.2f} x {hi.z:.2f} m (with eaves, step)")
+
+    # Openings: the shell is an open surface, so booleans cap the holes. Instead each opening's four sides are
+    # bisected into the mesh (straight edges) and the faces inside the box are deleted.
+    openings = [
+        ("door", (0.0, HALF_Y, FLOOR_TOP + DOOR_H / 2), (DOOR_W, 2 * CUT_DEPTH, DOOR_H), 1),
+        ("window +x", (HALF_X, -WIN_OFF, WIN_SILL + WIN_H / 2), (2 * CUT_DEPTH, WIN_W, WIN_H), 0),
+        ("window -x", (-HALF_X, -WIN_OFF, WIN_SILL + WIN_H / 2), (2 * CUT_DEPTH, WIN_W, WIN_H), 0),
+    ]
+    bm = bmesh.new()
+    bm.from_mesh(body.data)
+    for name, centre, size, depth_axis in openings:
+        c, half = Vector(centre), Vector(size) / 2
+        for axis in range(3):
+            if axis == depth_axis:
+                continue    # the depth axis is not bisected
+            for sign in (-1, 1):
+                co = c.copy()
+                co[axis] += sign * half[axis]
+                no = Vector((0, 0, 0))
+                no[axis] = 1
+                geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
+                bmesh.ops.bisect_plane(bm, geom=geom, plane_co=co, plane_no=no)
+        inside = [f for f in bm.faces if all(abs(f.calc_center_median()[k] - c[k]) < half[k] - 1e-4 for k in range(3))]
+        bmesh.ops.delete(bm, geom=inside, context="FACES")
+        print(f"[house] {name}: {len(inside)} faces cut")
+    bm.to_mesh(body.data)
+    bm.free()
+
+    bpy.ops.object.shade_smooth()
+    body.name = body.data.name = "SM_HouseExterior"
+    # The boolean cutters bring an empty material slot; keep only the house's own material.
+    keep = [m for m in body.data.materials if m is not None]
+    for poly in body.data.polygons:
+        if body.data.materials[poly.material_index] is None:
+            poly.material_index = 0
+    while len(body.data.materials) > len(keep):
+        body.data.materials.pop(index=len(body.data.materials) - 1)
+    for i, m in enumerate(keep):
+        body.data.materials[i] = m
+        m.name = "M_HouseExterior"
+    tris = sum(len(p.vertices) - 2 for p in body.data.polygons)
+    dest = os.path.join(root, OUT)
+    os.makedirs(dest, exist_ok=True)
+    bpy.ops.object.select_all(action="DESELECT")
+    body.select_set(True)
+    bpy.ops.export_scene.fbx(
+        filepath=os.path.join(dest, "SM_HouseExterior.fbx"), use_selection=True, object_types={"MESH"},
+        apply_unit_scale=True, apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y",
+        bake_space_transform=True, mesh_smooth_type="FACE", bake_anim=False, path_mode="STRIP")
+    textures = os.path.join(root, "SourceArt", "tripo", FOLDER, f"{STEM}.fbm")
+    for f in os.listdir(textures):
+        low = f.lower()
+        if "basecolor" in low:
+            shutil.copyfile(os.path.join(textures, f), os.path.join(dest, "T_HouseExterior_BaseColor" + os.path.splitext(f)[1].lower()))
+        elif "normal" in low:
+            shutil.copyfile(os.path.join(textures, f), os.path.join(dest, "T_HouseExterior_Normal" + os.path.splitext(f)[1].lower()))
+    print(f"[house] SM_HouseExterior: {tris} tris -> {dest}")
+
+
+if __name__ == "__main__" and "--" in sys.argv:
+    args = sys.argv[sys.argv.index("--") + 1:]
+    build(args[args.index("--root") + 1])
