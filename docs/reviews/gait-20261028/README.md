@@ -87,3 +87,9 @@ X Bot 对照是同一批片段放在它们自己的骨架上，用来区分"片�
 
 - 场景没重建：StoryFigure、稻草人、铁皮人的 controller 和第三、四章导演里的 Chop 片段引用要等各章重建场景时重新连上（片段 GUID 没变，片段名没变）。
 - 没有试玩；手感由用户验收。
+
+## 芒奇金人直腿（2026-10-28 傍晚，第一章会话；总指挥授权改这四个 .meta）
+
+`SK_Munchkin`、`SK_MunchkinElder`、`SK_MunchkinMoustache`、`SK_MunchkinThird` 的 avatar 参考姿势（`.meta` 里的 HumanDescription.skeleton）膝盖原来弯 20 / 11 / 13 / 13°。`munchkin_legs/munchkin_straight_legs.cs` 把小腿绕膝盖转直到 4°（和 X Bot 一样），髋到脚的方向和脚的世界旋转保持不变；网格和绑定姿势没动。重新导入后 gait_diag 四个都是 kneeL/R = 4/4。
+
+固定时间采样（`munchkin_legs/samples.txt`、`samples_sheet.png`，四个芒奇金人 + 女巫 + 多萝西 + X Bot 对照）：芒奇金人待机膝盖 27/23°，和 X Bot 原生一样（修前 42/38°）；走路左右差 9°、跑步 15°，也和 X Bot 一样；脚底最低点 −0.01～−0.07 m（游戏里 FootGrounder 会再把脚贴到地面）。还剩一点：芒奇金人待机时脚尖朝外 35–43°（X Bot 16–23°，多萝西 25–35°），这是模型自身脚骨的朝向，不是膝盖的问题；用户觉得八字脚明显再修。

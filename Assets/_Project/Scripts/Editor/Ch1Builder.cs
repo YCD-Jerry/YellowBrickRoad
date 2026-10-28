@@ -960,7 +960,9 @@ namespace YBR.EditorTools
                 for (int i = 0; i < 6; i++)
                 {
                     var p = farm.Yard + toRoad.normalized * 3.4f + new Vector2(Range(-2.5f, 2.5f), Range(-2.5f, 2.5f));
-                    if (Vector2.Distance(p, farm.Yard) > 2.9f)
+                    // Either side of the path to the door, never in front of it.
+                    var pathSide = new Vector2(-toRoad.normalized.y, toRoad.normalized.x);
+                    if (Vector2.Distance(p, farm.Yard) > 2.9f && Mathf.Abs(Vector2.Dot(p - farm.Yard, pathSide)) > 1.4f)
                         Sunflower(p, toRoad);
                 }
                 // A row along the wheat field's far edge.
@@ -1503,6 +1505,24 @@ namespace YBR.EditorTools
             var material = Mat("Ch1_" + name, Color.white);
             material.SetTexture("_BaseMap", texture);
             material.SetFloat("_Smoothness", 0.2f);
+            // Tripo's normal map where there is one (the house's tiles and stones, the fence's grain).
+            string normalPath = $"{k_EnvironmentArt}/T_{name}_Normal.png";
+            if (AssetImporter.GetAtPath(normalPath) is TextureImporter normalImporter)
+            {
+                if (normalImporter.textureType != TextureImporterType.NormalMap)
+                {
+                    normalImporter.textureType = TextureImporterType.NormalMap;
+                    normalImporter.SaveAndReimport();
+                }
+                material.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(normalPath));
+                material.SetFloat("_BumpScale", 1f);
+                material.EnableKeyword("_NORMALMAP");
+            }
+            else
+            {
+                material.SetTexture("_BumpMap", null);
+                material.DisableKeyword("_NORMALMAP");
+            }
             EditorUtility.SetDirty(material);
             return material;
         }
