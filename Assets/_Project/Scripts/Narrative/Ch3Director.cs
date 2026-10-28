@@ -2,8 +2,10 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.Animations;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
+using UnityEngine.Playables;
 using UnityEngine.SceneManagement;
 using YBR.Audio;
 using YBR.Core;
@@ -92,6 +94,10 @@ namespace YBR.Narrative
         [SerializeField] Transform m_ChopStand;
         [Tooltip("One per leaning tree across the road: the player, steering the Tin Woodman, chops each with F.")]
         [SerializeField] Interactable[] m_ChopTrees;
+        [Tooltip("His one downward chop (Mixamo, not looping), played over his controller for each tree; empty: the arms swing by pivots.")]
+        [SerializeField] AnimationClip m_ChopClip;
+        [Tooltip("Seconds into the chop clip when the axe bites (measured by the builder: the right hand at its lowest).")]
+        [SerializeField] float m_ChopHit = 1f;
         [SerializeField] float m_TinWalkSpeed = 2.2f;
 
         [Header("The beetle")]
@@ -455,6 +461,47 @@ namespace YBR.Narrative
             SetPlayerControl(true);
         }
 
+        /// <summary>
+        /// The chop clip once, over his own controller (standing, so its idle): a graph mixing a copy of the
+        /// controller and the clip, eased in and out over 0.2 s; `hit` runs when the axe bites. When it ends
+        /// the graph goes and the Animator's controller carries on as before.
+        /// </summary>
+        IEnumerator ChopClip(Animator animator, System.Action hit)
+        {
+            const float ease = 0.2f;
+            var graph = PlayableGraph.Create("TinChop");
+            var output = AnimationPlayableOutput.Create(graph, "Chop", animator);
+            var mixer = AnimationMixerPlayable.Create(graph, 2);
+            var controller = AnimatorControllerPlayable.Create(graph, animator.runtimeAnimatorController);
+            var clip = AnimationClipPlayable.Create(graph, m_ChopClip);
+            clip.SetApplyFootIK(true);
+            graph.Connect(controller, 0, mixer, 0);
+            graph.Connect(clip, 0, mixer, 1);
+            output.SetSourcePlayable(mixer);
+            graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
+            bool bitten = false;
+            float length = m_ChopClip.length;
+            for (float t = 0f; t < length; )
+            {
+                float w = Mathf.SmoothStep(0f, 1f, Mathf.Min(t / ease, (length - t) / ease));
+                mixer.SetInputWeight(0, 1f - w);
+                mixer.SetInputWeight(1, w);
+                clip.SetTime(t);
+                graph.Evaluate(0f);
+                if (!bitten && t >= m_ChopHit)
+                {
+                    bitten = true;
+                    hit();
+                }
+                yield return null;
+                if (!GamePause.IsPaused)
+                    t += Time.deltaTime;
+            }
+            if (!bitten)
+                hit();
+            graph.Destroy();
+        }
+
         IEnumerator RotateBoth(Quaternion left, Quaternion right, float seconds)
         {
             var fromL = m_TinShoulderL.localRotation;
@@ -733,6 +780,17 @@ namespace YBR.Narrative
         {
             var tree = FindTree(spot);
             yield return Face(m_TinMan, spot.transform.position, 0.25f);
+            var animator = m_TinMan.GetComponentInChildren<Animator>();
+            if (m_ChopClip != null && animator != null && animator.runtimeAnimatorController != null)
+            {
+                yield return ChopClip(animator, () =>
+                {
+                    AudioDirector.PlayAt("SFX-23", spot.transform.position, 0.9f);
+                    if (tree != null)
+                        StartCoroutine(TreeFalls(tree));
+                });
+                yield break;
+            }
             var restL = m_TinShoulderL.localRotation;
             var restR = m_TinShoulderR.localRotation;
             yield return RotateBoth(Quaternion.Euler(-165f, 0f, 10f), Quaternion.Euler(-165f, 0f, -10f), 0.4f);

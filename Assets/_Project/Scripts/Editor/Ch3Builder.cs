@@ -43,6 +43,39 @@ namespace YBR.EditorTools
         static readonly Vector3 k_ChoppedTree = new(-8.9f, 0f, -4.4f);
         static readonly Vector3 k_CottageSpot = new(-10f, 0f, 5f);
         /// <summary>
+        /// When the axe bites in `clip`: sampled every 1/30 s on a copy of `animator`'s model, the moment after
+        /// the right hand's highest point that the hand is lowest (the end of the downward swing).
+        /// </summary>
+        static float ChopHitTime(Animator animator, AnimationClip clip)
+        {
+            var copy = Object.Instantiate(animator.gameObject);
+            copy.transform.position = new Vector3(0f, 3000f, 0f);
+            var copyAnimator = copy.GetComponent<Animator>();
+            var hand = copyAnimator.GetBoneTransform(HumanBodyBones.RightHand);
+            var graph = UnityEngine.Playables.PlayableGraph.Create("ChopProbe");
+            var output = UnityEngine.Animations.AnimationPlayableOutput.Create(graph, "Probe", copyAnimator);
+            var playable = UnityEngine.Animations.AnimationClipPlayable.Create(graph, clip);
+            UnityEngine.Playables.PlayableOutputExtensions.SetSourcePlayable(output, playable);
+            var heights = new List<float>();
+            for (float t = 0f; t <= clip.length; t += 1f / 30f)
+            {
+                UnityEngine.Playables.PlayableExtensions.SetTime(playable, t);
+                graph.Evaluate();
+                heights.Add(hand.position.y);
+            }
+            graph.Destroy();
+            Object.DestroyImmediate(copy);
+            int top = heights.IndexOf(heights.Max());
+            int low = top;
+            for (int i = top; i < heights.Count; i++)
+                if (heights[i] < heights[low])
+                    low = i;
+            float hit = low / 30f;
+            Debug.Log($"[YBR] Tin Woodman's chop: {clip.length:F2} s, hand highest at {top / 30f:F2} s, axe bites at {hit:F2} s");
+            return hit;
+        }
+
+        /// <summary>
         /// The Tripo cottage (ART-135) measured by raycasts (2026-10-28): its walls are one sheet, at 1.31 x its
         /// file scale 4.13 x 3.86 m outside, centred (-0.225, -0.15) off its origin; its door 1.0 m wide,
         /// floor to 2.42 m. The scale makes that door a man's height (at 0.97 it was 1.55 m). The box room
@@ -206,6 +239,14 @@ namespace YBR.EditorTools
             Set(director, "m_ChopBranch", branchParts.Chop);
             Set(director, "m_ChopStand", branchParts.Stand);
             SetArray(director, "m_ChopTrees", branchParts.Trees.Cast<Object>().ToArray());
+            // His chop (d2ac0df) for the three crooked trees, and the moment in it when the axe bites.
+            var chop = AssetDatabase.LoadAllAssetsAtPath("Assets/_Project/Art/Characters/TinWoodman/Animations/A_TinWoodman_Chop.fbx")
+                .OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__preview"));
+            if (chop != null && tinMan.GetComponentInChildren<Animator>() is { } tinAnimator)
+            {
+                Set(director, "m_ChopClip", chop);
+                SetFloat(director, "m_ChopHit", ChopHitTime(tinAnimator, chop));
+            }
             Set(director, "m_Beetle", beetle);
             SetArray(director, "m_Glint", glint.Cast<Object>().ToArray());
             Texture2D Art(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Project/Art/Narration/{name}.png");
