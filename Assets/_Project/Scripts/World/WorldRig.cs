@@ -27,6 +27,8 @@ namespace YBR.WorldMap
         [SerializeField] PlayerInteractor m_Interactor;
         [SerializeField] Transform m_Hand;
         [SerializeField] Light m_WarmGlow;
+        [Tooltip("The basket of bread: Dorothy's from Chapter 1, the Scarecrow carries it from Chapter 2 on; one for the whole road.")]
+        [SerializeField] GameObject m_Basket;
 
         [Header("Toto")]
         [SerializeField] CompanionFollower m_Toto;
@@ -45,6 +47,7 @@ namespace YBR.WorldMap
         public PlayerInteractor Interactor => m_Interactor;
         public Transform Hand => m_Hand;
         public Light WarmGlow => m_WarmGlow;
+        public GameObject Basket => m_Basket;
         public CompanionFollower Toto => m_Toto;
         public Barker TotoBark => m_TotoBark;
         public CompanionAnimator TotoAnim => m_TotoAnim;
