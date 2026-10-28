@@ -64,11 +64,11 @@ ch2_obj_choose	选一条路	Choose a road
 ch2_obj_forest	走向森林的边缘	Walk to the edge of the forest
 # Prompts
 ch2_prompt_look	F  看一看	F  Take a look
-ch2_prompt_free	按住 F  把他抱下来	Hold F  Lift him down
+ch2_prompt_free	按住 F  助力稻草人重回地面	Hold F  Help the Scarecrow back to the ground
 # Hints (after a minute without progress)
 ch2_hint_road	黄砖路一直往北去，托托已经跑到前面了。	The yellow brick road runs on north. Toto has run ahead.
 ch2_hint_scarecrow	玉米地里那个稻草人……他好像在看你。	That Scarecrow in the cornfield... he seems to be looking at you.
-ch2_hint_free	走到杆子跟前，按住 F 把他抱下来。	Walk up to the pole and hold F to lift him down.
+ch2_hint_free	走到杆子跟前，按住 F 助力稻草人重回地面。	Walk up to the pole and hold F to help the Scarecrow back to the ground.
 ch2_hint_fork	沿着黄砖路往前走，稻草人会跟着你。	Walk on along the yellow brick road. The Scarecrow will follow.
 ch2_hint_choose	稻草人说的每一句话，都在指着同一条路。	Everything the Scarecrow said points to the same road.
 ch2_hint_forest	沿着更黄的那条路，一直走到森林边。	Follow the yellower road all the way to the trees.

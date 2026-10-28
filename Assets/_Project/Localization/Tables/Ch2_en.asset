@@ -272,7 +272,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1626333237
-    m_Localized: Hold F  Lift him down
+    m_Localized: Hold F  Help the Scarecrow back to the ground
     m_Metadata:
       m_Items: []
   - m_Id: 1626333238
@@ -284,7 +284,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1626333240
-    m_Localized: Walk up to the pole and hold F to lift him down.
+    m_Localized: Walk up to the pole and hold F to help the Scarecrow back to the
+      ground.
     m_Metadata:
       m_Items: []
   - m_Id: 1626333241

@@ -220,70 +220,162 @@ namespace YBR.EditorTools
 
         // ---------------------------------------------------------------- Roads
 
-        /// <summary>
-        /// The yellow brick road from the south to the fork, the yellower branch beyond it (both the Blender
-        /// module bent onto the land), and the old faded road: a flat band on the ground with loose bricks
-        /// scattered along it, so "aren't the bricks that way yellower?" is something you can see. Walked
-        /// on, so no colliders.
-        /// </summary>
-        /// <summary>Metres of real brick on the old road past the fork, before it starts to fall apart.</summary>
-        const float k_OldRoadBricks = 7f;
-        /// <summary>Metres from the fork over which the old road's bricks thin out to nothing.</summary>
-        const float k_OldRoadFade = 26f;
+        /// <summary>Radius of the round brick plaza at the fork (Chapter 1's); the old road starts under its rim.</summary>
+        const float k_Ch2PlazaRadius = 2.6f;
+        const string k_OldRoadMeshPath = "Assets/_Project/Art/Graybox/Ch2_OldRoadBricks.asset";
 
+        /// <summary>
+        /// The yellow brick road, one unbroken Blender module from the south through the fork to the forest; a round
+        /// brick plaza over it at the fork (Chapter 1's spiral plaza, all yellow), so the two roads part from a
+        /// place instead of one road's bricks lying on the other's (the user, 2026-10-28); and the old road
+        /// from the plaza's rim to the farm: single bricks laid in courses on a dirt track, thinning out little by
+        /// little over its whole length, so "aren't the bricks that way yellower?" is something you can see.
+        /// Walked on, so no colliders.
+        /// </summary>
         static void BuildCh2Roads(Transform parent, out RoadPath mainRoad, out RoadPath rightRoad, out Transform fork)
         {
             var paths = new GameObject("Paths").transform;
             paths.SetParent(parent);
-            // One road all the way: south to the fork and on to the forest.
             mainRoad = BrickRoad("Yellow", paths, s_Ch2Road, 0.055f);
             rightRoad = mainRoad;
+            Ch2Plaza(paths, OnGround(k_Ch2Fork.x, k_Ch2Fork.y), 0.07f);
 
-            // The old road: at the fork it is yellow brick like the other (the same module, the first few
-            // metres), then the bricks grow fewer and smaller the farther you go, until it is only a dirt
-            // track (the user, 2026-10-28). The dirt runs under the whole of it.
             var wrongAll = Curve(k_Ch2WrongBends);
-            float run = 0f;
-            var brickPart = new List<Vector2> { wrongAll[0] };
-            for (int i = 1; i < wrongAll.Length && run < k_OldRoadBricks; i++)
+            Ribbon("OldRoad", paths, wrongAll.Where(p => Vector2.Distance(p, k_Ch2Fork) > k_Ch2PlazaRadius - 0.35f).ToArray(), 2.4f, "Ch2_Dirt", (_, p) => OzLand.GroundHeight(p.x, p.y) + 0.03f);
+            OldRoadPaving(paths, wrongAll);
+            fork = Marker("Fork", paths, OnGround(k_Ch2Fork.x, k_Ch2Fork.y));
+        }
+
+        /// <summary>Chapter 1's round spiral plaza (Blender), every brick in the yellow road's colours; a little above the road.</summary>
+        static void Ch2Plaza(Transform parent, Vector3 centre, float lift)
+        {
+            string path = $"{k_RoadModels}/SM_PlazaYellow.fbx";
+            var module = RoadModule(path);
+            if (module == null)
+                return;
+            var plaza = new GameObject("BrickPlaza", typeof(MeshFilter), typeof(MeshRenderer));
+            plaza.transform.SetParent(parent);
+            plaza.transform.position = centre + Vector3.up * lift;
+            plaza.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            plaza.GetComponent<MeshFilter>().sharedMesh = module;
+            // The module's slots carry three palettes (M_RoadYellow/Red/Green_Brick0..Kerb); all take the yellow road's own materials.
+            var source = AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentInChildren<MeshRenderer>().sharedMaterials;
+            var slots = new[] { "Brick0", "Brick1", "Brick2", "Mortar", "Kerb" };
+            plaza.GetComponent<MeshRenderer>().sharedMaterials = source.Select((m, i) =>
             {
-                run += Vector2.Distance(wrongAll[i - 1], wrongAll[i]);
-                brickPart.Add(wrongAll[i]);
+                string slot = slots.FirstOrDefault(s => m != null && m.name.EndsWith(s)) ?? slots[Mathf.Min(i, slots.Length - 1)];
+                return s_Materials.TryGetValue("RoadYellow_" + slot, out var own) ? own : m;
+            }).ToArray();
+        }
+
+        /// <summary>
+        /// The old road's paving, one mesh (saved at k_OldRoadMeshPath): bricks 24 x 12 cm laid crosswise in running
+        /// bond from the plaza's rim, every course at first, then fewer and fewer, edges first, the survivors
+        /// skewed and sunk into the dirt, until near the farm gate only a stray brick or two is left.
+        /// Three brick colours (the yellow road's Brick0-2 materials). Not solid.
+        /// </summary>
+        static void OldRoadPaving(Transform parent, Vector2[] line)
+        {
+            const float course = 0.135f, brickLong = 0.24f, brickShort = 0.12f, joint = 0.015f, halfWidth = 1.08f;
+            var lengths = new float[line.Length];
+            for (int i = 1; i < line.Length; i++)
+                lengths[i] = lengths[i - 1] + Vector2.Distance(line[i - 1], line[i]);
+            float total = lengths[^1];
+            Vector2 At(float s, out Vector2 forward)
+            {
+                int i = 1;
+                while (i < line.Length - 1 && lengths[i] < s)
+                    i++;
+                forward = (line[i] - line[i - 1]).normalized;
+                float t = Mathf.InverseLerp(lengths[i - 1], lengths[i], s);
+                return Vector2.Lerp(line[i - 1], line[i], t);
             }
-            var oldBricks = BrickRoad("Yellow", paths, brickPart.ToArray(), 0.055f);
-            if (oldBricks != null)
-                oldBricks.name = "OldRoadBricks";
-            Ribbon("OldRoad", paths, wrongAll.Where(p => Vector2.Distance(p, k_Ch2Fork) > 2.5f).ToArray(), 2.4f, "Ch2_Dirt", (_, p) => OzLand.GroundHeight(p.x, p.y) + 0.03f);
-            var loose = new GameObject("LooseBricks").transform;
-            loose.SetParent(paths);
+            float start = 0f;
+            while (start < total && Vector2.Distance(At(start, out _), k_Ch2Fork) < k_Ch2PlazaRadius - 0.25f)
+                start += 0.05f;
+
             var random = new System.Random(23);
-            float Range(float a, float b) => a + (float)random.NextDouble() * (b - a);
-            run = 0f;
-            for (int i = 1; i + 1 < wrongAll.Length; i++)
+            float R() => (float)random.NextDouble();
+            var vertices = new List<Vector3>();
+            var normals = new List<Vector3>();
+            var uvs = new List<Vector2>();
+            var triangles = new[] { new List<int>(), new List<int>(), new List<int>() };
+            void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 normal, List<int> tris)
             {
-                run += Vector2.Distance(wrongAll[i - 1], wrongAll[i]);
-                if (run < k_OldRoadBricks - 0.5f)
-                    continue;
-                // From solid paving to nothing: how much is left here (1 at the end of the bricks, 0 far out).
-                float left = Mathf.Clamp01(1f - (run - k_OldRoadBricks) / (k_OldRoadFade - k_OldRoadBricks));
-                if (left <= 0f)
-                    break;
-                var forward = (wrongAll[i + 1] - wrongAll[i - 1]).normalized;
+                int n = vertices.Count;
+                vertices.AddRange(new[] { a, b, c, d });
+                normals.AddRange(new[] { normal, normal, normal, normal });
+                foreach (var v in new[] { a, b, c, d })
+                    uvs.Add(new Vector2(v.x, v.z) * 0.5f);
+                tris.AddRange(new[] { n, n + 1, n + 2, n, n + 2, n + 3 });
+            }
+            void Brick(Vector3 centre, Vector3 across, Vector3 along, float height, List<int> tris)
+            {
+                var x = across * (brickLong / 2f);
+                var z = along * (brickShort / 2f);
+                var top = centre + Vector3.up * (height / 2f);
+                var bottom = centre - Vector3.up * (height / 2f);
+                Quad(top - x - z, top - x + z, top + x + z, top + x - z, Vector3.up, tris);
+                Quad(bottom - x + z, top - x + z, top - x - z, bottom - x - z, -across, tris);
+                Quad(bottom + x - z, top + x - z, top + x + z, bottom + x + z, across, tris);
+                Quad(bottom - x - z, top - x - z, top + x - z, bottom + x - z, -along, tris);
+                Quad(bottom + x + z, top + x + z, top - x + z, bottom - x + z, along, tris);
+            }
+
+            int row = 0;
+            for (float s = start; s < total - 1f; s += course, row++)
+            {
+                var centreLine = At(s, out var forward);
                 var right = new Vector2(forward.y, -forward.x);
-                float heading = -Vector2.SignedAngle(Vector2.up, forward);
-                int tries = Mathf.RoundToInt(Mathf.Lerp(1f, 7f, left));
-                for (int k = 0; k < tries; k++)
+                // How much paving is left here: whole at the plaza, half way about 60% along, nothing at the gate.
+                float t = Mathf.Clamp01((s - start) / (total - 1f - start));
+                float left = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.06f, 0.97f, t));
+                float offset = (row % 2) * (brickLong + joint) / 2f;
+                for (float a = -halfWidth - offset; a < halfWidth; a += brickLong + joint)
                 {
-                    if (random.NextDouble() > Mathf.Lerp(0.15f, 0.95f, left))
+                    float across = a + brickLong / 2f;
+                    if (Mathf.Abs(across) > halfWidth - brickLong * 0.35f)
                         continue;
-                    var p = wrongAll[i] + right * Range(-1.0f, 1.0f) + forward * Range(-0.25f, 0.25f);
-                    float size = Mathf.Lerp(0.45f, 1f, left);
-                    var brick = Box("Brick", loose, OnGround(p.x, p.y, 0.03f * size + 0.025f), new Vector3(0.24f * size, 0.06f * size + 0.02f, 0.12f * size), "RoadYellow_Brick1", collider: false);
-                    // Still in courses near the fork; scattered any old way further out.
-                    brick.transform.rotation = Quaternion.Euler(0f, left > 0.6f ? heading + Range(-12f, 12f) : Range(0f, 180f), 0f);
+                    float edge = Mathf.Abs(across) / halfWidth;
+                    float keep = left * (1f - 0.7f * edge * edge * (1f - left));
+                    if (t > 0.02f && R() > keep)
+                        continue;
+                    // The fewer there are, the more the survivors have shifted, turned and sunk.
+                    float loose = 1f - left;
+                    var p = centreLine + right * (across + (R() - 0.5f) * 0.08f * loose) + forward * (R() - 0.5f) * 0.1f * loose;
+                    float yaw = (R() - 0.5f) * (4f + 70f * loose * loose);
+                    var along = Quaternion.Euler(0f, -yaw, 0f) * new Vector3(forward.x, 0f, forward.y);
+                    var acrossDir = Vector3.Cross(Vector3.up, along);
+                    float height = 0.06f;
+                    float sink = Mathf.Lerp(0.04f, 0.0f, left) + R() * 0.01f;
+                    var centre = new Vector3(p.x, OzLand.GroundHeight(p.x, p.y) + 0.065f - height / 2f - sink, p.y);
+                    Brick(centre, acrossDir, along, height, triangles[random.Next(3)]);
                 }
             }
-            fork = Marker("Fork", paths, OnGround(k_Ch2Fork.x, k_Ch2Fork.y));
+
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(k_OldRoadMeshPath);
+            if (mesh == null)
+            {
+                mesh = new Mesh { name = "Ch2_OldRoadBricks" };
+                AssetDatabase.CreateAsset(mesh, k_OldRoadMeshPath);
+            }
+            mesh.Clear();
+            mesh.indexFormat = IndexFormat.UInt32;
+            mesh.SetVertices(vertices);
+            mesh.SetNormals(normals);
+            mesh.SetUVs(0, uvs);
+            mesh.subMeshCount = 3;
+            for (int i = 0; i < 3; i++)
+                mesh.SetTriangles(triangles[i], i);
+            mesh.RecalculateBounds();
+            mesh.RecalculateTangents();
+            EditorUtility.SetDirty(mesh);
+
+            var paving = new GameObject("OldRoadBricks", typeof(MeshFilter), typeof(MeshRenderer));
+            paving.transform.SetParent(parent);
+            paving.GetComponent<MeshFilter>().sharedMesh = mesh;
+            paving.GetComponent<MeshRenderer>().sharedMaterials = new[] { "Brick0", "Brick1", "Brick2" }
+                .Select(slot => s_Materials.TryGetValue("RoadYellow_" + slot, out var m) ? m : Mat("Ch2_OldBrick", new Color(0.7f, 0.64f, 0.46f))).ToArray();
         }
 
         // ---------------------------------------------------------------- Farms
@@ -1060,7 +1152,7 @@ namespace YBR.EditorTools
                 new[] { Lane(s_Ch2Road, 1.4f), Lane(s_Ch2Right, 1.4f), Lane(s_Ch2Wrong, 1.6f), Lane(OzLand.Brook, 1.5f) },
                 new[] {
                     new Vector3(k_Ch2House1.x, k_Ch2House1.z, 3.2f), new Vector3(k_Ch2House2.x, k_Ch2House2.z, 3.2f),
-                    new Vector3(k_Ch2Fork.x, k_Ch2Fork.y, 2.4f), new Vector3(k_WellSpot.x, k_WellSpot.z, 1.4f),
+                    new Vector3(k_Ch2Fork.x, k_Ch2Fork.y, k_Ch2PlazaRadius + 0.3f), new Vector3(k_WellSpot.x, k_WellSpot.z, 1.4f),
                     new Vector3(k_HaySpot.x + 2.5f, k_HaySpot.z, 3.5f), new Vector3(k_Ch2WrongBends[^1].x, k_Ch2WrongBends[^1].y, 3f) },
                 new[] { new Rect(k_Cornfield.xMin - 0.3f, k_Cornfield.yMin - 0.3f, k_Cornfield.width + 0.6f, k_Cornfield.height + 0.6f) },
                 new[] { new Vector3(-10f, -30f, 4f), new Vector3(10f, 20f, 4f), new Vector3(-12f, 12f, 4.5f) });
