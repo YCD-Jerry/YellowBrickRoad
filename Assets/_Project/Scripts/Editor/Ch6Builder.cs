@@ -222,6 +222,7 @@ namespace YBR.EditorTools
             Set(director, "m_IntroArt", Art("N6_Intro"));
             SetArray(director, "m_EndArt", new Object[] { Art("N6_End1"), Art("N6_End2") });
 
+            RoadClearance.Apply(scene);       // nothing stands on the yellow brick road (TEAM §9)
             EditorSceneManager.SaveScene(scene, k_Ch6ScenePath);
             MenuBuilder.ApplySceneList();
             AssetDatabase.SaveAssets();

@@ -189,6 +189,74 @@ namespace YBR.EditorTools
                 slab.layer = k_HouseLayer;
         }
 
+        // ---------------------------------------------------------------- The Tripo models (EMERALD_CITY_ASSETS.md)
+
+        const string k_Ch6Art = "Assets/_Project/Art/Environment/Ch6";
+
+        /// <summary>
+        /// The Tripo model Art/Environment/Ch6/SM_<paramref name="file"/>.fbx (no rig, origin on its base's
+        /// centre, its front to +Z) under <paramref name="under"/> at the local origin, turned by
+        /// <paramref name="yaw"/> and scaled by <paramref name="scale"/>, wearing T_<paramref name="texture"/>_BaseColor.png
+        /// (the file's own name when not given) on a material of Chapter 6's own. Its own colliders are
+        /// removed (the caller decides), its layer is <paramref name="under"/>'s. Null when the file isn't in:
+        /// the caller keeps its boxes.
+        /// </summary>
+        static GameObject Ch6Model(Transform under, string file, float yaw = 0f, Vector3? scale = null, string texture = null)
+        {
+            var model = PropModel($"{k_Ch6Art}/SM_{file}.fbx");
+            if (model == null)
+                return null;
+            texture ??= file;
+            var skin = Mat($"Ch6_{texture}Tripo", Color.white);
+            var map = AssetDatabase.LoadAssetAtPath<Texture2D>($"{k_Ch6Art}/T_{texture}_BaseColor.png");
+            if (map != null)
+                skin.SetTexture("_BaseMap", map);
+            skin.SetFloat("_Smoothness", 0.35f);
+            EditorUtility.SetDirty(skin);
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(model, under);
+            go.name = "SM_" + file;
+            go.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.Euler(0f, yaw, 0f));
+            go.transform.localScale = scale ?? Vector3.one;
+            foreach (var renderer in go.GetComponentsInChildren<Renderer>())
+                renderer.sharedMaterial = skin;
+            foreach (var collider in go.GetComponentsInChildren<Collider>())
+                Object.DestroyImmediate(collider);
+            foreach (var child in go.GetComponentsInChildren<Transform>())
+                child.gameObject.layer = under.gameObject.layer;
+            return go;
+        }
+
+        /// <summary>A Tripo model's size at scale 1 (its mesh bounds), or zero when the file isn't in.</summary>
+        static Vector3 Ch6ModelSize(string file)
+        {
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>($"{k_Ch6Art}/SM_{file}.fbx");
+            var filter = model != null ? model.GetComponentInChildren<MeshFilter>() : null;
+            return filter != null && filter.sharedMesh != null ? Vector3.Scale(filter.sharedMesh.bounds.size, filter.transform.lossyScale) : Vector3.zero;
+        }
+
+        /// <summary>A box collider on <paramref name="root"/> round everything <paramref name="model"/> draws (in the root's own axes).</summary>
+        static BoxCollider FitBox(Transform root, GameObject model, float shrink = 1f)
+        {
+            var toRoot = root.worldToLocalMatrix;
+            var bounds = new Bounds();
+            bool first = true;
+            foreach (var filter in model.GetComponentsInChildren<MeshFilter>())
+            {
+                var b = filter.sharedMesh.bounds;
+                var m = toRoot * filter.transform.localToWorldMatrix;
+                for (int i = 0; i < 8; i++)
+                {
+                    var corner = m.MultiplyPoint3x4(b.center + Vector3.Scale(b.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1)));
+                    if (first) { bounds = new Bounds(corner, Vector3.zero); first = false; }
+                    else bounds.Encapsulate(corner);
+                }
+            }
+            var box = root.gameObject.AddComponent<BoxCollider>();
+            box.center = bounds.center;
+            box.size = new Vector3(bounds.size.x * shrink, bounds.size.y, bounds.size.z * shrink);
+            return box;
+        }
+
         // ---------------------------------------------------------------- Placeholders (EMERALD_CITY_ASSETS.md section G)
 
         /// <summary>
@@ -201,6 +269,15 @@ namespace YBR.EditorTools
             var root = new GameObject(name) { layer = k_HouseLayer };
             root.transform.SetParent(under);
             root.transform.SetPositionAndRotation(ground, Quaternion.Euler(0f, yaw, 0f));
+            // The Tripo house when it is in: as wide as the plot along the street (the commander: House_A may be
+            // stretched to the frontage), its own height and depth. Solid: one box round it.
+            var native = Ch6ModelSize(name);
+            if (native != Vector3.zero)
+            {
+                var model = Ch6Model(root.transform, name, 0f, new Vector3(size.x / native.x, 1f, 1f));
+                FitBox(root.transform, model);
+                return root.transform;
+            }
             var body = Slab("Body", root.transform, new Vector3(0f, size.y / 2f, 0f), size, "EmeraldStone", null, collider: true);
             body.layer = k_HouseLayer;
             float face = size.z / 2f + 0.03f;
@@ -352,6 +429,23 @@ namespace YBR.EditorTools
             var walls = new GameObject("Walls").transform;
             walls.SetParent(city);
             var segmentSize = new Vector3(10f, k_WallHeight, k_WallThick);
+            // The Tripo wall piece (18.6 x 8 x 4.25) when it is in: each straight run is split into whole
+            // pieces, each stretched a little along its length to fill the run exactly. One box each.
+            var piece = Ch6ModelSize("EC_WallSegment");
+            void Run(Vector3 from, Vector3 to, float yaw)
+            {
+                float length = Vector3.Distance(from, to);
+                int count = Mathf.Max(1, Mathf.RoundToInt(length / piece.x));
+                for (int i = 0; i < count; i++)
+                {
+                    var at = Vector3.Lerp(from, to, (i + 0.5f) / count);
+                    var segment = new GameObject("EC_WallSegment") { layer = k_HouseLayer };
+                    segment.transform.SetParent(walls);
+                    segment.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
+                    var model = Ch6Model(segment.transform, "EC_WallSegment", 0f, new Vector3(length / count / piece.x, 1f, 1f));
+                    FitBox(segment.transform, model);
+                }
+            }
             void Segment(Vector3 at, float yaw)
             {
                 var segment = StoneProp("EC_WallSegment", walls, at, yaw, segmentSize);
@@ -360,20 +454,33 @@ namespace YBR.EditorTools
                     Slab("Emerald", segment, new Vector3(x, k_WallHeight - 0.6f, k_WallThick / 2f + 0.02f), new Vector3(0.5f, 0.5f, 0.04f), "EmeraldGlass").layer = k_HouseLayer;
                 Slab("Parapet", segment, new Vector3(0f, k_WallHeight + 0.3f, k_WallThick / 2f - 0.2f), new Vector3(10f, 0.6f, 0.4f), "EmeraldDark", null, collider: true).layer = k_HouseLayer;
             }
-            // South wall, either side of the gate (x ±4 is the gate's).
-            for (float x = 9f; x <= 39f; x += 10f)
+            var gateFrameSize = Ch6ModelSize("EC_CityGate_Frame");
+            if (piece != Vector3.zero)
             {
-                Segment(new Vector3(-x, 0f, 0f), 180f);
-                Segment(new Vector3(x, 0f, 0f), 180f);
+                float gateHalf = gateFrameSize != Vector3.zero ? gateFrameSize.x / 2f : 4f;
+                Run(new Vector3(-k_CityHalfWidth, 0f, 0f), new Vector3(-gateHalf, 0f, 0f), 180f);
+                Run(new Vector3(gateHalf, 0f, 0f), new Vector3(k_CityHalfWidth, 0f, 0f), 180f);
+                Run(new Vector3(-k_CityHalfWidth, 0f, k_CityDepth), new Vector3(k_CityHalfWidth, 0f, k_CityDepth), 0f);
+                Run(new Vector3(-k_CityHalfWidth, 0f, 0f), new Vector3(-k_CityHalfWidth, 0f, k_CityDepth), -90f);
+                Run(new Vector3(k_CityHalfWidth, 0f, 0f), new Vector3(k_CityHalfWidth, 0f, k_CityDepth), 90f);
             }
-            // North wall.
-            for (float x = -40f; x <= 40f; x += 10f)
-                Segment(new Vector3(x, 0f, k_CityDepth), 0f);
-            // West and east walls.
-            for (float z = 5f; z <= 115f; z += 10f)
+            else
             {
-                Segment(new Vector3(-k_CityHalfWidth, 0f, z), -90f);
-                Segment(new Vector3(k_CityHalfWidth, 0f, z), 90f);
+                // South wall, either side of the gate (x ±4 is the gate's).
+                for (float x = 9f; x <= 39f; x += 10f)
+                {
+                    Segment(new Vector3(-x, 0f, 0f), 180f);
+                    Segment(new Vector3(x, 0f, 0f), 180f);
+                }
+                // North wall.
+                for (float x = -40f; x <= 40f; x += 10f)
+                    Segment(new Vector3(x, 0f, k_CityDepth), 0f);
+                // West and east walls.
+                for (float z = 5f; z <= 115f; z += 10f)
+                {
+                    Segment(new Vector3(-k_CityHalfWidth, 0f, z), -90f);
+                    Segment(new Vector3(k_CityHalfWidth, 0f, z), 90f);
+                }
             }
             foreach (var (x, z) in new[] { (-k_CityHalfWidth, 0f), (k_CityHalfWidth, 0f), (-k_CityHalfWidth, k_CityDepth), (k_CityHalfWidth, k_CityDepth) })
             {
@@ -393,6 +500,34 @@ namespace YBR.EditorTools
             var gate = new GameObject("EC_CityGate") { layer = k_HouseLayer };
             gate.transform.SetParent(city);
             gate.transform.position = Vector3.zero;
+            // The Tripo gate when it is in, its door cut out by SourceArt/blender/build/ec_door_cut.py: the
+            // frame turned to face the road (south), solid by its own mesh (the opening stays clear); its two
+            // leaves on hinges at the opening's edges, opening inward as the boxes did. Its bells hang on the
+            // pillars, so the box bell goes; the bell's F spot stays by the east pillar.
+            var frame = Ch6Model(gate.transform, "EC_CityGate_Frame", 180f, texture: "EC_CityGate");
+            if (frame != null)
+            {
+                foreach (var filter in frame.GetComponentsInChildren<MeshFilter>())
+                    filter.gameObject.AddComponent<MeshCollider>().sharedMesh = filter.sharedMesh;
+                float half = Mathf.Abs(Ch6ModelSize("EC_CityGate_LeafL").x) > 0f ? 2.15f : 2f;
+                var tripoLeaves = new Transform[2];
+                for (int i = 0; i < 2; i++)
+                {
+                    float side = i == 0 ? -1f : 1f;
+                    var hinge = new GameObject("GateLeaf" + (i == 0 ? "_Left" : "_Right")) { layer = k_IgnoreRaycastLayer };
+                    hinge.transform.SetParent(gate.transform);
+                    hinge.transform.position = new Vector3(side * half, 0f, 0f);
+                    // Turned to face south, the model's right leaf is the world's left.
+                    var leaf = Ch6Model(hinge.transform, i == 0 ? "EC_CityGate_LeafR" : "EC_CityGate_LeafL", 180f, texture: "EC_CityGate");
+                    // Hung by what it draws, not its file origin: its outer edge on the hinge, the rest across the opening.
+                    var drawn = leaf.GetComponentInChildren<Renderer>().bounds;
+                    leaf.transform.position += new Vector3(hinge.transform.position.x - side * drawn.size.x / 2f - drawn.center.x, 0f, 0f);
+                    FitBox(hinge.transform, leaf, 0.95f);
+                    tripoLeaves[i] = hinge.transform;
+                }
+                var tripoRing = Spot("RingBell", gate.transform, new Vector3(2.0f, 1.2f, -2.2f), Ch6("ch6_prompt_bell"), 3.5f, null);
+                return new GateParts { Leaves = tripoLeaves, Bell = tripoRing, BellRenderer = null };
+            }
             foreach (float side in new[] { -1f, 1f })
             {
                 var pillar = Slab("Pillar", gate.transform, new Vector3(side * 3f, 4.5f, 0f), new Vector3(2f, 9f, k_WallThick + 0.4f), "EmeraldStone", null, collider: true);
@@ -468,12 +603,21 @@ namespace YBR.EditorTools
             chest.transform.SetPositionAndRotation(OnStreet6(2.1f, 4.9f), Quaternion.Euler(0f, -90f, 0f));
             var box = Slab("Body", chest.transform, new Vector3(0f, 0.35f, 0f), new Vector3(1.2f, 0.7f, 0.8f), "Ch6_Wood", null, collider: true);
             box.layer = k_HouseLayer;
+            // The Tripo chest (open, full of spectacles) when it is in: the box keeps the collider, its look goes.
+            var chestModel = Ch6Model(chest.transform, "EC_SpectacleChest");
+            if (chestModel != null)
+                box.GetComponent<Renderer>().enabled = false;
             var lid = new GameObject("Lid").transform;
             lid.SetParent(chest.transform, false);
             lid.localPosition = new Vector3(0f, 0.7f, -0.4f);
             lid.localRotation = Quaternion.Euler(-100f, 0f, 0f);       // open
             Slab("Board", lid, new Vector3(0f, 0.05f, 0.4f), new Vector3(1.2f, 0.1f, 0.8f), "Ch6_Wood").layer = k_HouseLayer;
             Slab("Lock", chest.transform, new Vector3(0f, 0.55f, 0.42f), new Vector3(0.12f, 0.12f, 0.04f), "EmeraldGold").layer = k_HouseLayer;
+            if (chestModel != null)
+            {
+                lid.gameObject.SetActive(false);
+                chest.transform.Find("Lock").gameObject.SetActive(false);
+            }
             var spectacles = new Transform[5];
             for (int i = 0; i < 5; i++)
             {
@@ -491,6 +635,16 @@ namespace YBR.EditorTools
             root.transform.SetParent(under, false);
             root.transform.localPosition = local;
             root.transform.localScale = Vector3.one * scale;
+            // The Tripo pair (0.15 wide, origin under it): lifted so the lenses sit where the boxes' did.
+            var tripo = Ch6Model(root.transform, "EC_Spectacles");
+            if (tripo != null)
+            {
+                tripo.transform.localPosition = new Vector3(0f, -0.025f, -0.06f);
+                foreach (var child in root.GetComponentsInChildren<Transform>(true))
+                    child.gameObject.layer = k_IgnoreRaycastLayer;
+                root.SetActive(false);
+                return root.transform;
+            }
             foreach (float x in new[] { -0.04f, 0.04f })
                 Slab("Lens", root.transform, new Vector3(x, 0f, 0f), new Vector3(0.065f, 0.045f, 0.012f), "EmeraldGlass").layer = k_IgnoreRaycastLayer;
             Slab("Bridge", root.transform, new Vector3(0f, 0f, 0f), new Vector3(0.02f, 0.01f, 0.01f), "EmeraldGold").layer = k_IgnoreRaycastLayer;
@@ -609,11 +763,24 @@ namespace YBR.EditorTools
 
             // The lemonade cart (EC_LemonadeCart 1.6 x 0.9 x 1.4), its seller and the child with the green penny; a handcart.
             var cart = StoneProp("EC_LemonadeCart", furniture, OnStreet6(3.4f, 40f), 90f, new Vector3(1.6f, 0.9f, 0.9f), "Ch6_Wood");
+            // The Tripo cart (1.6 x 1.5 x 1.0) when it is in: the box's look gives way to it, one box round it.
+            var cartModel = Ch6Model(cart, "EC_LemonadeCart");
+            if (cartModel != null)
+            {
+                var placeholder = cart.Find("Body");
+                Object.DestroyImmediate(placeholder.GetComponent<Collider>());
+                placeholder.GetComponent<Renderer>().enabled = false;
+                FitBox(cart, cartModel);
+            }
+            else
             foreach (float z in new[] { -0.5f, 0.5f })
                 Cyl("Wheel", cart, new Vector3(0f, 0.3f, z), 0.3f, 0.1f, "EmeraldDark", new Vector3(0f, 0f, 90f)).layer = k_HouseLayer;
-            Slab("Jug", cart, new Vector3(0.3f, 1.15f, 0f), new Vector3(0.3f, 0.5f, 0.3f), "Ch6_Lemonade").layer = k_HouseLayer;
-            for (float x = -0.5f; x <= 0f; x += 0.25f)
-                Slab("Cup", cart, new Vector3(x, 1.0f, 0.2f), new Vector3(0.1f, 0.2f, 0.1f), "Ch6_Lemonade").layer = k_HouseLayer;
+            if (cartModel == null)
+            {
+                Slab("Jug", cart, new Vector3(0.3f, 1.15f, 0f), new Vector3(0.3f, 0.5f, 0.3f), "Ch6_Lemonade").layer = k_HouseLayer;
+                for (float x = -0.5f; x <= 0f; x += 0.25f)
+                    Slab("Cup", cart, new Vector3(x, 1.0f, 0.2f), new Vector3(0.1f, 0.2f, 0.1f), "Ch6_Lemonade").layer = k_HouseLayer;
+            }
             var seller = Person6("EC_LemonadeSeller", furniture, OnStreet6(4.4f, 40f), -90f, 1.7f, "Ch6_GreenCloth", false);
             var child = Person6("EC_Child", furniture, OnStreet6(2.2f, 40.4f), 90f, 1.1f, "Ch6_GreenCloth", false);
             var handcart = StoneProp("EC_Handcart", furniture, OnStreet6(-3.8f, 47f), 0f, new Vector3(1.4f, 0.6f, 0.8f), "Ch6_Wood");
@@ -821,12 +988,19 @@ namespace YBR.EditorTools
             throne.transform.SetParent(throneRoom.transform);
             throne.transform.SetPositionAndRotation(OnStreet6(0f, throneZ, 0.4f), Quaternion.Euler(0f, 180f, 0f));
             parts.Throne = throne.transform;
+            // The Tripo throne (3 x 3.5 x 2.9) when it is in: one box round it.
+            var throneModel = Ch6Model(throne.transform, "EC_Throne");
+            if (throneModel != null)
+                FitBox(throne.transform, throneModel);
+            else
+            {
             Slab("Seat", throne.transform, new Vector3(0f, 0.5f, 0f), new Vector3(2f, 1f, 2f), "EmeraldStone", null, collider: true).layer = k_HouseLayer;
             Slab("Back", throne.transform, new Vector3(0f, 2f, -0.8f), new Vector3(2f, 3f, 0.4f), "EmeraldStone", null, collider: true).layer = k_HouseLayer;
             foreach (float side in new[] { -1f, 1f })
                 Slab("Arm", throne.transform, new Vector3(side * 0.85f, 1.25f, 0.2f), new Vector3(0.3f, 0.5f, 1.6f), "EmeraldStone", null, collider: true).layer = k_HouseLayer;
             for (float y = 1.2f; y <= 3.2f; y += 1f)
                 Slab("Emerald", throne.transform, new Vector3(0f, y, -0.58f), new Vector3(0.5f, 0.5f, 0.04f), "EmeraldGlass").layer = k_HouseLayer;
+            }
             StoneProp("EC_Screen", throneRoom.transform, OnStreet6(5f, throneZ - 1f, 0.4f), -30f, new Vector3(3f, 2.5f, 0.1f), "Ch6_GreenClothDark");
 
             // The four shapes of Oz (book XI), each hidden until its day.
@@ -850,6 +1024,19 @@ namespace YBR.EditorTools
             jaw.SetParent(head.transform, false);
             jaw.localPosition = new Vector3(0f, 0.75f, -1.12f);
             Slab("Mouth", jaw, new Vector3(0f, 0f, 0f), new Vector3(1.2f, 0.28f, 0.1f), "Ch6_OzEye").layer = k_IgnoreRaycastLayer;
+            // The Tripo head (2.4 x 3 x 2.8, one mesh) when it is in, its face to the door (south). Its eyes
+            // and mouth are painted on, so the box features go; the Eyes and Jaw pivots stay for the director.
+            var headModel = Ch6Model(head.transform, "OZ_GreatHead", 180f);
+            if (headModel != null)
+            {
+                headModel.transform.localPosition = new Vector3(0f, 0f, 0f);
+                foreach (var feature in new[] { "Head", "Nose" })
+                    head.transform.Find(feature).gameObject.SetActive(false);
+                foreach (Transform eye in eyes)
+                    eye.gameObject.SetActive(false);
+                foreach (Transform part in jaw)
+                    part.gameObject.SetActive(false);
+            }
             parts.GreatHead = head.transform;
             parts.OzEyes = eyes;
             parts.OzJaw = jaw;
