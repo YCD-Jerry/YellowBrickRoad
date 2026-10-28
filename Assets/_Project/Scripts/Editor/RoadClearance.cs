@@ -92,6 +92,15 @@ namespace YBR.EditorTools
                     return;
                 bool own = t.TryGetComponent<Renderer>(out _) || t.TryGetComponent<Collider>(out _);
                 bool small = foot.width <= 14f && foot.height <= 14f;
+                // An empty node holding several things (148 sunflowers, Chapter 1, 2026-10-29) is a group, not a
+                // thing: one is only a model placed whole (a tree) or a small piece built of parts (under 3 m).
+                bool oneThing = own || UnityEditor.PrefabUtility.IsAnyPrefabInstanceRoot(t.gameObject) || (foot.width <= 3f && foot.height <= 3f);
+                if (small && !oneThing && t.childCount > 0)
+                {
+                    foreach (Transform child in t)
+                        Visit(child);
+                    return;
+                }
                 if (small)
                 {
                     // An unseen collider of its own is a wall unless it is trunk-sized (a tree's trunk beside its tree).
@@ -141,7 +150,8 @@ namespace YBR.EditorTools
                 }
             }
             string text = $"  road clear: {moved} moved, {removed} removed\n" + report;
-            Debug.Log($"[YBR] Road clearance in {scene.name}:\n{text}");
+            string where = !string.IsNullOrEmpty(scene.name) ? scene.name : !string.IsNullOrEmpty(scene.path) ? scene.path : "the scene being built";
+            Debug.Log($"[YBR] Road clearance in {where}:\n{text}");
             return text;
         }
 
