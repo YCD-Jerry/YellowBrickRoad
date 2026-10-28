@@ -154,6 +154,7 @@ namespace YBR.Narrative
             Sound?.PlayMusic(null, 3f);
             yield return m_Hud.ShowNarration(null, new[] { L("ch2_end_1"), L("ch2_end_2"), L("ch2_end_3") }, m_EndArt);
             yield return EndChapter(2, L("ch2_end_card"));
+            StrollAgain();          // on the big map the road goes on
         }
 
         // ---- The big map (docs/BIGMAP_C_STEP.md) ----
@@ -470,6 +471,12 @@ namespace YBR.Narrative
         /// <summary>Dorothy and the Scarecrow turn to face each other before they talk (never to a back).</summary>
         IEnumerator FaceEachOther()
         {
+            // Walking with her he roams 2-9 m round her (PartyStroll); to talk he comes in close first.
+            if (m_ScarecrowFollower != null && m_ScarecrowFollower.enabled)
+            {
+                m_ScarecrowFollower.Spread = 0f;
+                yield return WaitUntilOrTimeout(() => PlanarDistance(m_Scarecrow.position, m_Player.transform.position) < 3.5f, 6f);
+            }
             StartCoroutine(Face(m_Player.transform, m_Scarecrow.position, 0.4f));
             yield return Face(m_Scarecrow, m_Player.transform.position, 0.4f);
         }
@@ -522,6 +529,7 @@ namespace YBR.Narrative
             yield return FaceEachOther();
             yield return Conversation((Dorothy, L("ch2_dor_016")));
             SetPlayerControl(true);
+            StrollAgain();
 
             m_Hud.SetObjective(L("ch2_obj_choose"));
             while (true)
@@ -544,6 +552,14 @@ namespace YBR.Narrative
             yield return Conversation((Scarecrow, L("ch2_sc_015")), (Dorothy, L("ch2_dor_017")));
             ShowFace(FaceExpression.Face.Smile);
             SetPlayerControl(true);
+            StrollAgain();
+        }
+
+        /// <summary>After a talk he goes back to roaming round her.</summary>
+        void StrollAgain()
+        {
+            if (m_ScarecrowFollower != null)
+                m_ScarecrowFollower.Spread = 1f;
         }
 
         static Vector3 Flat(Vector3 v) => new(v.x, 0f, v.z);
