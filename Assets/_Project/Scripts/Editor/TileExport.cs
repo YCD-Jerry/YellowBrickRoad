@@ -305,6 +305,10 @@ namespace YBR.EditorTools
                 var group = collider.transform.parent;
                 if (group != null && group.GetComponentInChildren<Renderer>(true) != null)
                     continue;
+                // Nor anyone in the story (a figure's body collider on its root, its model below).
+                if (collider.GetComponentInChildren<Renderer>(true) != null || collider.GetComponentInParent<CastMember>(true) != null
+                    || collider.GetComponent<UnityEngine.AI.NavMeshAgent>() != null)
+                    continue;
                 var b = collider.bounds;
                 foreach (var s in seams)
                 {
