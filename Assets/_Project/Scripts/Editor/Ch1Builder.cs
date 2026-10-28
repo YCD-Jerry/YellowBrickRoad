@@ -1591,6 +1591,27 @@ namespace YBR.EditorTools
             return flower;
         }
 
+        /// <summary>
+        /// The far LODs' material for a Tripo tree (T_Tree_<kind>_Billboard.png, the art pipeline's crossed
+        /// billboards): URP Lit, alpha clipped at 0.5, both faces, nearly matte. Null while there is no picture.
+        /// </summary>
+        static Material TreeBillboard(string kind)
+        {
+            var picture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{k_EnvironmentArt}/T_Tree_{kind}_Billboard.png");
+            if (picture == null)
+                return null;
+            var material = Mat("Ch1_TreeBillboard_" + kind, Color.white);
+            material.SetTexture("_BaseMap", picture);
+            material.SetFloat("_Smoothness", 0.05f);
+            material.SetFloat("_AlphaClip", 1f);
+            material.SetFloat("_Cutoff", 0.5f);
+            material.EnableKeyword("_ALPHATEST_ON");
+            material.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Off);
+            material.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
         /// <summary>A sunflower whose stem would grow out of a tree trunk (the trees come after the farms) is dropped.</summary>
         static void ClearSunflowersFromTrunks(Transform meadow)
         {
@@ -1865,9 +1886,9 @@ namespace YBR.EditorTools
             }
             // The Tripo trees (ART-188, the user 2026-10-28: "the trees look rough"): a round-crowned tree, a
             // birch and the red-fruited tree, from GPT's sheets; heights in metres at scale 1 (they are 8, 8.9
-            // and 5.5 m as modelled). Only their LOD0 for now: LOD1 and LOD2 break the crown apart.
+            // and 5.5 m as modelled). LOD0 is the model; LOD1 and LOD2 are the art pipeline's crossed billboards.
             // Trunk radius (m) for the solid capsule; the crown is walked under.
-            var tripoTrees = new (string kind, float height, float trunk)[] { ("Round", 7f, 0.35f), ("Birch", 7.5f, 0.2f), ("Fruit", 5.5f, 0.45f) };
+            var tripoTrees = new (string kind, float height, float trunk)[] { ("Round", 7f, 0.35f), ("Birch", 7.5f, 0.2f), ("Fruit", 5.5f, 0.45f), ("Pine", 9f, 0.3f) };
             GameObject TripoTree(string kind, Vector3 p, float scale)
             {
                 var asset = PropModel($"{k_EnvironmentArt}/SM_Tree_{kind}.fbx");
@@ -1881,23 +1902,27 @@ namespace YBR.EditorTools
                 float size = spec.height / modelHeight * scale;
                 tree.transform.localScale *= size;
                 var skin = TripoSkin("Tree_" + kind);
+                var billboard = TreeBillboard(kind);
                 foreach (var renderer in tree.GetComponentsInChildren<Renderer>())
                 {
-                    if (skin != null)
-                        renderer.sharedMaterial = skin;
-                    if (renderer.name.EndsWith("_LOD2"))
-                        renderer.enabled = false;
+                    bool far = renderer.name.EndsWith("_LOD1") || renderer.name.EndsWith("_LOD2");
+                    var material = far ? billboard : skin;
+                    if (material != null)
+                        renderer.sharedMaterial = material;
+                    renderer.shadowCastingMode = far ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On;
                 }
                 if (tree.TryGetComponent<LODGroup>(out var lods))
                 {
-                    var levels = lods.GetLODs();
-                    var lod0 = levels.Where(l => l.renderers.Any(r => r != null && r.name.EndsWith("_LOD0"))).Select(l => l.renderers).FirstOrDefault();
-                    // LOD0 only, culled when small, until the art pipeline's billboards replace LOD1/LOD2.
-                    if (lod0 != null)
-                        lods.SetLODs(new[] { new LOD(0.025f, lod0) });
-                    foreach (var renderer in tree.GetComponentsInChildren<Renderer>())
-                        if (renderer.name.EndsWith("_LOD1"))
+                    Renderer[] Level(string suffix) => tree.GetComponentsInChildren<Renderer>().Where(r => r.name.EndsWith(suffix)).ToArray();
+                    // The model near, the billboards further off; gone only when tiny.
+                    if (billboard != null)
+                        lods.SetLODs(new[] { new LOD(0.12f, Level("_LOD0")), new LOD(0.015f, Level("_LOD1")), new LOD(0.005f, Level("_LOD2")) });
+                    else
+                    {
+                        lods.SetLODs(new[] { new LOD(0.025f, Level("_LOD0")) });
+                        foreach (var renderer in Level("_LOD1").Concat(Level("_LOD2")))
                             renderer.enabled = false;
+                    }
                 }
                 var trunkGo = new GameObject("Trunk");
                 trunkGo.transform.SetParent(tree.transform, false);
@@ -1910,6 +1935,7 @@ namespace YBR.EditorTools
                 trunk.center = new Vector3(0f, 1.5f, 0f);
                 return tree;
             }
+            GameObject Pine(Vector3 p, float scale) => TripoTree("Pine", p, scale) ?? PlaceTree(Pick(NatureArt.Pines), p, scale);
             GameObject Tree(Vector3 p, float scale)
             {
                 if (AssetImporter.GetAtPath($"{k_EnvironmentArt}/SM_Tree_Round.fbx") != null)
@@ -1938,7 +1964,7 @@ namespace YBR.EditorTools
                 float angle = i * Mathf.PI * 2f / 26f + Range(-0.05f, 0.05f);
                 var p = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * Range(40f, 46f);
                 if (!Bare(p))
-                    PlaceTree(Pick(NatureArt.Pines), p, Range(0.9f, 1.2f));
+                    Pine(p, Range(0.9f, 1.2f));
             }
             // More trees, many kinds (the user, 2026-10-27: "the field has far too few trees ... lush, full of
             // hope"): a second ring among the first, woods beyond the meadow's invisible wall, belts either side
@@ -1948,7 +1974,7 @@ namespace YBR.EditorTools
             {
                 float pick = R();
                 if (pick < 0.15f)
-                    PlaceTree(Pick(NatureArt.Pines), p, scale * 1.05f);
+                    Pine(p, scale * 1.05f);
                 else
                     Tree(p, scale);
             }
