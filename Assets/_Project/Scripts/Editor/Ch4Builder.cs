@@ -258,6 +258,9 @@ namespace YBR.EditorTools
                 TileExport.SaveTile(scene, 4);
                 return;
             }
+            // Nothing stands on the yellow brick road (the user, 2026-10-28; TEAM decision log): trees, rocks,
+            // plants, props and the fallen branches and leaves within 0.5 m of its bricks are moved off or taken out.
+            RoadClearance.Apply(scene);
             EditorSceneManager.SaveScene(scene, k_Ch4ScenePath);
             MenuBuilder.ApplySceneList();
             AssetDatabase.SaveAssets();
