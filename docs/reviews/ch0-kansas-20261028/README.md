@@ -15,3 +15,10 @@ STYLE_GUIDE 的 {DOROTHY}：头发"gathered at the nape with a plain knotted str
 - 对的地方：褪色玫瑰碎花裙、白色小圆领、没有遮阳帽、棕色系带短靴、身高和 SK_Dorothy 一样。
 
 已报总指挥决定要不要返工（GPT 图 → Tripo）。序章先用这一版。
+
+## v2（2026-10-29，美术流水线按 STYLE_GUIDE 重做，路径不变）
+序章重建后核对（`ch0_anim_check.cs`、`ch0_kansas_gait.cs`、`ch0_stick_check.cs`，截图 `v2_front.jpg`、`v2_back.jpg`）：
+- 连头发顶高 1.48 m，avatar 有效；Idle、Walk、Run 和 X Bot 相差 ≤2°，最低点 −1.2～0 cm（站、走）；手上挂点 lossy 1、树枝 0.06×0.06×0.70 m；跪下捡（PickUpGround2）在 1.55 s 抓到树枝。
+- 对照 {DOROTHY}：**没有辫子了**，头发在后颈低扎；**有围裙**（奶油色，两个口袋）；褪色玫瑰碎花裙、小圆领、不戴帽子、棕色系带短靴都对。
+- 还剩一处小出入：袖子仍是短泡泡袖，不是"卷到手肘"。只是细节，已报总指挥定要不要再改。
+- 脚尖外八约 12°，和 v1 一样，是模型的站姿带来的。
