@@ -8,6 +8,7 @@ using UnityEngine.SceneManagement;
 using YBR.Audio;
 using YBR.Core;
 using YBR.Gameplay;
+using YBR.WorldMap;
 
 namespace YBR.Narrative
 {
@@ -74,16 +75,19 @@ namespace YBR.Narrative
 
         IEnumerator Start()
         {
-            m_Hud.SetFadeInstant(1f);
-            SetPlayerControl(false);
-            m_Toto.Stay();
+            // This chapter's own things first (on the big map the tile wakes long before its turn).
             m_LookAtScarecrow.enabled = false;
             m_LiftFromPole.enabled = false;
             // He hangs on his pole: no walking until Dorothy lifts him down.
             m_ScarecrowAgent.enabled = false;
             m_ScarecrowFollower.enabled = false;
-            m_Grade.SetSaturation(0f);
 
+            if (InWorld)
+                yield return WaitForTurn();
+            OpeningBlack();
+            SetPlayerControl(false);
+            m_Toto.Stay();
+            m_Grade.SetSaturation(0f);
             if (m_RightRoad != null && m_Fork != null)
                 m_ForkAlong = m_RightRoad.Locate(m_Fork.position, out _);
 
@@ -94,11 +98,11 @@ namespace YBR.Narrative
             Sound?.SetIndoors(false);
 
             // 2-0 Title and the opening pages.
-            yield return m_Hud.ShowTitleCard(L("ch2_title"), 2);
+            yield return OpeningTitle(L("ch2_title"), 2);
             yield return m_Hud.ShowNarration(null, new[] { L("ch2_intro_1"), L("ch2_intro_2") }, new[] { null, m_IntroArt });
 
             // 2-1 The Munchkin farms: she walks and looks; the lines move on by themselves.
-            yield return m_Hud.FadeTo(0f, 1.5f);
+            yield return OpeningFadeIn(1.5f);
             Sound?.PlayMusic("MUS-02", 3f);
             SetPlayerControl(true);
             m_Toto.Follow(m_Player.transform);
@@ -149,11 +153,39 @@ namespace YBR.Narrative
             yield return m_Hud.FadeTo(1f, 1.8f);
             Sound?.PlayMusic(null, 3f);
             yield return m_Hud.ShowNarration(null, new[] { L("ch2_end_1"), L("ch2_end_2"), L("ch2_end_3") }, m_EndArt);
-            GameSettings.CompleteChapter(2);
-            bool hasMap = Application.CanStreamedLevelBeLoaded("MainMenu");
-            m_Hud.SetContinueText(UI(hasMap ? "ui_to_map" : "ui_restart"));
-            yield return m_Hud.ShowNarration(L("ch2_end_card"));
-            SceneManager.LoadScene(hasMap ? "MainMenu" : SceneManager.GetActiveScene().name);
+            yield return EndChapter(2, L("ch2_end_card"));
+        }
+
+        // ---- The big map (docs/BIGMAP_C_STEP.md) ----
+
+        /// <summary>On the big map: the one basket of bread is the World's (this tile's went with its Dorothy); the Scarecrow is whoever walks with her.</summary>
+        protected override void BindCast()
+        {
+            if (WorldRig.Instance != null && WorldRig.Instance.Basket != null)
+                m_Basket = WorldRig.Instance.Basket;
+            var walking = WorldCast.Get(CastRole.Scarecrow);
+            if (walking != null && walking != m_Scarecrow)
+            {
+                m_Scarecrow = walking;
+                m_ScarecrowFollower = walking.GetComponent<CompanionFollower>();
+                m_ScarecrowAgent = walking.GetComponent<NavMeshAgent>();
+                m_ScarecrowLean = walking.GetComponent<BodyLean>();
+                m_ScarecrowFace = walking.GetComponentInChildren<FaceExpression>(true);
+            }
+        }
+
+        /// <summary>The chapter is done and its tile came back: the pole stands empty, the crows have flown, nothing to press.</summary>
+        protected override void ApplyDoneState()
+        {
+            m_LookAtScarecrow.enabled = false;
+            m_LiftFromPole.enabled = false;
+            if (m_Crows != null)
+                foreach (var crow in m_Crows)
+                    if (crow != null)
+                        crow.gameObject.SetActive(false);
+            // This tile's own Scarecrow, if he is still here (the one walking with her lives in the World scene).
+            if (m_Scarecrow != null && ChunkRoot.Of(m_Scarecrow) == ChunkRoot.Of(this) && WorldCast.Get(CastRole.Scarecrow) != m_Scarecrow)
+                m_Scarecrow.gameObject.SetActive(false);
         }
 
         // ---- 2-1 ----
@@ -367,6 +399,8 @@ namespace YBR.Narrative
             m_TotoBark.Bark();
             yield return Conversation((Dorothy, L("ch2_dor_014")), (Scarecrow, L("ch2_sc_011")));
             HangBasket(m_ScarecrowHand, m_Scarecrow);
+            // He joins her for the rest of the road (on the big map he moves to the World scene, basket and all).
+            WorldCast.Adopt(CastRole.Scarecrow, m_Scarecrow);
             m_ScarecrowFollower.enabled = true;
             m_ScarecrowFollower.Follow(m_Player.transform);
             m_Toto.Follow(m_Player.transform);
@@ -453,6 +487,9 @@ namespace YBR.Narrative
         {
             if (m_WrongRoadLine == null || m_WrongRoadLine.Length < 2)
                 return -1f;
+            // The line is in this chapter's own coordinates; on the big map the point is a world one.
+            if (ChunkRoot.Of(this) is { } tile)
+                point = tile.ToLand(point);
             float distance = OzLand.DistanceToPolyline(new Vector2(point.x, point.z), m_WrongRoadLine, out float along);
             return distance <= m_RoadHalfWidth + 0.6f ? along : -1f;
         }

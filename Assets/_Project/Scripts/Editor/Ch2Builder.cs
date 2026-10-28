@@ -10,6 +10,7 @@ using YBR.Audio;
 using YBR.Core;
 using YBR.Gameplay;
 using YBR.Narrative;
+using YBR.WorldMap;
 
 namespace YBR.EditorTools
 {
@@ -52,8 +53,14 @@ namespace YBR.EditorTools
         static Vector2[] s_Ch2Road, s_Ch2Right, s_Ch2Wrong;
 
         [MenuItem("YBR/Build/Chapter 2 (The Scarecrow)")]
-        public static void BuildChapter2()
+        public static void BuildChapter2() => BuildChapter2(false);
+        /// <summary>Chapter 2 as a tile of the big map (YBR/Build/World calls it by name; docs/BIGMAP_C_STEP.md).</summary>
+        [MenuItem("YBR/Build/Tiles/Chapter 2")]
+        public static void BuildChapter2Tile() => BuildChapter2(true);
+
+        static void BuildChapter2(bool asTile)
         {
+            using var tile = TileExport.Begin(2, asTile);      // a tile: the land flattens towards the seams; own scene: nothing
             s_Materials.Clear();
             s_StoryFigureController = null;
             ProjectSetup.EnsureFolder(k_MaterialDir);
@@ -61,7 +68,8 @@ namespace YBR.EditorTools
             Ch2Materials();
             // One unbroken road from the south, through the fork, to the forest (the user, 2026-10-28: the real
             // road must read as one road, not two joined); the old road leaves it at the fork.
-            s_Ch2Road = Curve(k_Ch2RoadBends.Concat(k_Ch2RightBends.Skip(1)).ToArray());
+            // On the big map it runs on straight to the seams (TileExport.SeamRoad; unchanged in the chapter's own scene).
+            s_Ch2Road = Curve(TileExport.SeamRoad(k_Ch2RoadBends.Concat(k_Ch2RightBends.Skip(1)).ToArray()));
             s_Ch2Right = Curve(k_Ch2RightBends);
             // The old road's band starts clear of the yellow bricks at the fork.
             s_Ch2Wrong = Curve(k_Ch2WrongBends).Where(p => Vector2.Distance(p, k_Ch2Fork) > 1.6f).ToArray();
@@ -83,6 +91,12 @@ namespace YBR.EditorTools
             var farms = new GameObject("Farms").transform;
             farms.SetParent(environment.transform);
             BuildMeadowGround(farms);
+            if (asTile)
+            {
+                // The meadow's round wall crosses the road at z +-48; on the big map the road runs on through both seams.
+                TileExport.Drop(farms.Find("Boundary").gameObject);
+                BuildCh2TileCorridor(farms);
+            }
             BuildCh2Roads(farms, out var mainRoad, out var rightRoad, out var fork);
             BuildBrook(farms, out _);
             BuildMunchkinHouse(farms, OnGround(k_Ch2House1.x, k_Ch2House1.z));
@@ -90,6 +104,7 @@ namespace YBR.EditorTools
             var spots = BuildRoadside(farms);
             var cornfield = BuildCornfield(farms, out var crows, out var cornfieldSpot);
             var scarecrow = BuildScarecrow(cornfield, k_PolePosition, 90f, out var scarecrowParts);
+            TileExport.Cast(scarecrow.gameObject, CastRole.Scarecrow);
             BuildFallenSignpost(farms, new Vector3(-1.9f, 0f, 15.6f), 25f);
             BuildFarmGate(farms, k_Ch2WrongBends[^1]);
             BuildFarmPlants(farms);
@@ -186,6 +201,11 @@ namespace YBR.EditorTools
             Set(director, "m_IntroArt", Art("N2_Intro"));
             SetArray(director, "m_EndArt", new Object[] { Art("N2_End1"), Art("N2_End2"), Art("N2_End3") });
 
+            if (asTile)
+            {
+                TileExport.SaveTile(scene, 2);
+                return;
+            }
             EditorSceneManager.SaveScene(scene, k_Ch2ScenePath);
             MenuBuilder.ApplySceneList();
             AssetDatabase.SaveAssets();
@@ -353,11 +373,13 @@ namespace YBR.EditorTools
                 }
             }
 
-            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(k_OldRoadMeshPath);
+            // The tile's land is flattened towards the seams, so its paving is a mesh of its own.
+            string meshPath = TileExport.IsBuilding ? k_OldRoadMeshPath.Replace(".asset", "_Tile.asset") : k_OldRoadMeshPath;
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);
             if (mesh == null)
             {
                 mesh = new Mesh { name = "Ch2_OldRoadBricks" };
-                AssetDatabase.CreateAsset(mesh, k_OldRoadMeshPath);
+                AssetDatabase.CreateAsset(mesh, meshPath);
             }
             mesh.Clear();
             mesh.indexFormat = IndexFormat.UInt32;
@@ -376,6 +398,60 @@ namespace YBR.EditorTools
             paving.GetComponent<MeshFilter>().sharedMesh = mesh;
             paving.GetComponent<MeshRenderer>().sharedMaterials = new[] { "Brick0", "Brick1", "Brick2" }
                 .Select(slot => s_Materials.TryGetValue("RoadYellow_" + slot, out var m) ? m : Mat("Ch2_OldBrick", new Color(0.7f, 0.64f, 0.46f))).ToArray();
+        }
+
+        // ---------------------------------------------------------------- The big map's tile
+
+        /// <summary>Where the road crosses the tile's seams (Scripts/World/WorldLayout.cs, chapter 2's entry and exit).</summary>
+        static readonly Vector2 k_Ch2Entry = new(2f, -54f), k_Ch2Exit = new(3f, 55f);
+
+        /// <summary>
+        /// The tile's invisible walls (solid boxes on Ignore Raycast, so the NavMesh is baked without them), in place of
+        /// the meadow's round one: the same circle, radius 48, but open where the road leaves it south and north, and
+        /// from each opening two walls 8 m either side of the road run on to the seam, where the next chapter's
+        /// tile takes over. Only built for the tile.
+        /// </summary>
+        static void BuildCh2TileCorridor(Transform parent)
+        {
+            const float radius = 48f, half = 8f;
+            var boundary = new GameObject("TileBoundary").transform;
+            boundary.SetParent(parent);
+            int index = 0;
+            void Wall(Vector2 a, Vector2 b)
+            {
+                float length = Vector2.Distance(a, b);
+                if (length < 0.01f)
+                    return;
+                var wall = new GameObject("Wall" + index++) { layer = k_IgnoreRaycastLayer };
+                wall.transform.SetParent(boundary);
+                var middle = (a + b) / 2f;
+                wall.transform.SetPositionAndRotation(OnGround(middle.x, middle.y, 2f), Quaternion.LookRotation(new Vector3(b.x - a.x, 0f, b.y - a.y)));
+                wall.AddComponent<BoxCollider>().size = new Vector3(0.5f, 12f, length + 0.5f);
+            }
+            void Arc(float from, float to)
+            {
+                int steps = Mathf.CeilToInt(Mathf.Abs(to - from) / 0.18f);
+                for (int i = 0; i < steps; i++)
+                {
+                    float a0 = Mathf.Lerp(from, to, (float)i / steps), a1 = Mathf.Lerp(from, to, (float)(i + 1) / steps);
+                    Wall(new Vector2(Mathf.Cos(a0), Mathf.Sin(a0)) * radius, new Vector2(Mathf.Cos(a1), Mathf.Sin(a1)) * radius);
+                }
+            }
+            float Up(float x) => Mathf.Sqrt(radius * radius - x * x);
+            // The four corners where the corridors leave the circle.
+            var southEast = new Vector2(k_Ch2Entry.x + half, -Up(k_Ch2Entry.x + half));
+            var southWest = new Vector2(k_Ch2Entry.x - half, -Up(k_Ch2Entry.x - half));
+            var northEast = new Vector2(k_Ch2Exit.x + half, Up(k_Ch2Exit.x + half));
+            var northWest = new Vector2(k_Ch2Exit.x - half, Up(k_Ch2Exit.x - half));
+            float Angle(Vector2 p) => Mathf.Atan2(p.y, p.x);
+            // East half: north-east corner round by the east to the south-east one; west half likewise round by the west.
+            Arc(Angle(northEast), Angle(southEast));
+            Arc(Angle(southWest) + Mathf.PI * 2f, Angle(northWest));
+            // The corridors, out to the seams.
+            Wall(southEast, new Vector2(southEast.x, k_Ch2Entry.y));
+            Wall(southWest, new Vector2(southWest.x, k_Ch2Entry.y));
+            Wall(northEast, new Vector2(northEast.x, k_Ch2Exit.y));
+            Wall(northWest, new Vector2(northWest.x, k_Ch2Exit.y));
         }
 
         // ---------------------------------------------------------------- Farms
