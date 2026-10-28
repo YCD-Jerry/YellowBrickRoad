@@ -1798,7 +1798,8 @@ Scene overview sheet in the layout of a game art bible: one large panoramic thre
 - ChatGPT 备注：内置 image_gen，1448×1086；一全景六局部齐。稻草人抱横杆漂浮而非抱直立杆，铁皮人抓杆而非狮尾，旁白文字需校对，仅作气氛参考。
 
 ### [ART-171] 田鼠女王和田鼠（给 Tripo，第五章配角）
-- 状态：通过（送 Tripo）
+- 状态：已建模（Tripo）
+- 建模：2026-10-28 13:40 Tripo P2.0 多视图完成（不绑骨），`Assets/_Project/Art/Environment/Ch5/``SM_MouseQueen.fbx`（8602 面，0.30 m 长含尾，戴金冠）+ `SM_FieldMouse.fbx`（8277 面，0.22 m 长），底面中心原点、头朝 +z，带 `T_<Name>_BaseColor.png`（4K）；源文件和截图 `SourceArt/tripo/<name>/`。
 - Claude 审核（2026-10-28 早，美术流水线会话）：通过（用 v2 女王 + v1 普通鼠）：四足站姿清楚（正面是四足站、不是坐），小金冠在女王头上；毛发细节 Tripo 会简化。
 - 为什么：第五章第九章的主角们：一只戴小王冠的灰田鼠女王和几千只田鼠（游戏里四十只，同一个模型实例化），现在是 12 cm 的灰方块。
 - 输出文件：`concept/ART-171_field_mouse_queen_turnaround_v1.png`，拆成 `_front` `_left` `_back` `_right`；另一张 `concept/ART-171b_field_mouse_turnaround_v1.png`（普通田鼠，不戴王冠，同样拆四张）
@@ -1837,7 +1838,8 @@ Creature turnaround sheet for a 3D game model, four full-body views in a row: fr
 - ChatGPT 返工（2026-10-28）：内置 image_gen，v2 2172×724，猫脸更短、淡斑纹、细尾无鬃；前后耳朵贴头，侧视耳朵仍略隆，侧面较像大猫、花纹跨视稍差。按空隙非等宽拆四视，背面无脸。
 
 ### [ART-173] 鹳（给 Tripo，第五章配角）
-- 状态：通过（送 Tripo）
+- 状态：已建模（Tripo）
+- 建模：2026-10-28 13:40 Tripo P2.0 多视图完成（不绑骨），`Assets/_Project/Art/Environment/Ch5/``SM_Stork.fbx`（站姿，1.3 m 高），底面中心原点、头朝 +z，带 `T_<Name>_BaseColor.png`（4K）；源文件和截图 `SourceArt/tripo/<name>/`。
 - Claude 审核（2026-10-28 早，美术流水线会话）：通过：站姿四视图一致，白身黑翼尖、橙喙橙腿；飞行图可作参考。
 - 为什么：第八章把稻草人从河中央的杆子上提回岸上的鹳；要飞、要落地、要用爪子抓稻草人的胳膊；现在是白方块身加橙色喙和腿。
 - 输出文件：`concept/ART-173_stork_turnaround_v1.png`，拆成 `_front` `_left` `_back` `_right`；再加一张 `concept/ART-173b_stork_flying_v1.png`（展翅飞行的侧视和俯视）

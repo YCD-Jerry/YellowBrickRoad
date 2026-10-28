@@ -40,6 +40,11 @@ PROPS = {
     "EC_PalaceGate": ("ec_palacegate", "ec_palacegate_tripo_h31_v1", 7.0, "Environment/Ch6"),      # ART-161, 5 x 7
     "EC_Throne": ("ec_throne", "ec_throne_tripo_h31_v1", 3.5, "Environment/Ch6"),                  # ART-163, 2 x 2 x 3.5
     "OZ_GreatHead": ("oz_greathead", "oz_greathead_tripo_h31_v1", 3.0, "Environment/Ch6"),         # ART-165, head 3 m
+    # Chapter 5's creatures (docs/chapters/ch5_poppy_field.md placeholder sizes; the Chapter 5 session wires them).
+    # Static SM_ versions from the P2.0 multiview exports; by length (negative = longest horizontal) for the mice.
+    "MouseQueen": ("mouse_queen", "mouse_queen_tripo_p2_v1", -0.30, "Environment/Ch5"),   # ART-171 v2, a little bigger than a mouse
+    "FieldMouse": ("field_mouse", "field_mouse_tripo_p2_v1", -0.22, "Environment/Ch5"),   # ART-171b, 0.22 m with tail
+    "Stork": ("stork", "stork_tripo_p2_v1", 1.3, "Environment/Ch5"),                      # ART-173, 1.3 m tall standing
 }
 
 
@@ -97,7 +102,7 @@ def to_png(folder):
     for f in os.listdir(folder):
         low = f.lower()
         # Only this script's own exports (JPEG from Tripo); older props such as the basket keep their .jpg.
-        if low.startswith("t_") and low.endswith(".jpeg") and "basecolor" in low:
+        if low.startswith("t_") and low.endswith((".jpeg", ".jpg")) and "basecolor" in low and name != "T_Basket_BaseColor.jpg":
             src = os.path.join(folder, f)
             Image.open(src).convert("RGB").save(os.path.join(folder, os.path.splitext(f)[0] + ".png"))
             os.remove(src)
