@@ -2004,3 +2004,19 @@ Four panels in a row, the same camera in each: looking from the doorway of a gre
 - **全部要求、人物设定、六格内容和提示词见 `docs/chapters/ch3_comic_brief.md`**（以该文件为准）。要点：六张独立插画，每张 1536×1024，STYLE B，同 ART-120/185 旁白插画；**图里不要任何文字和对话框**；同一组人物前后认得出；照 1900 原著第五章，不照电影（东方女巫不是绿皮肤、不戴尖帽骑扫帚）；不出血、不画断肢。
 - 输出：`concept/ART-190_ch3_story_1_v1.png` … `_6_v1.png`。
 - 之后：第三章会话接入 `Assets/_Project/Art/Narration/N3_Story_1..6.png`。
+
+## V. 序章 · 亨利叔叔和艾姆婶婶 T-pose 重出（2026-10-28 傍晚，总指挥；序章会话转用户要求）
+
+用户原话（序章会话）：「序章里应该要生成叔叔，这个可以让 ChatGPT 来做，然后送到 Tripo 去生成」。ART-013 v2 / ART-014 是 A-pose（手臂下垂约 65°），不合 Sac 流程（T-pose 四视图 → Tripo Smart Mesh P2.0 → Mixamo），所以照 ART-130 多萝西的做法重出 v3。
+
+### [ART-191] 亨利叔叔 T-pose 四视图 v3（给 Tripo）
+- 状态：待做（GPT 单，排最前，用户主动要的）
+- 人物照 ART-013 v2 不变（原著第一章：堪萨斯老农，灰胡子，严肃寡言，干活人的手，旧工作服、靴子；灰扑扑的色调，不照电影）。**只改姿势**：标准 T-pose，手臂水平伸直，掌心朝下，双脚与肩同宽；正面/左/背/右四视图 + 四分之三，灰底，无文字，比例和多萝西 ART-130 v2 同一画风同一尺度（成年男子约 1.78 m）。
+- 输出：`concept/ART-191_henry_tpose_v3.png` + 拆成 `_front` `_left` `_back` `_right` `_threequarter`。
+- 之后：美术流水线 Tripo P2.0 → Mixamo 骨架 → `Art/Characters/Henry/SK_Henry.fbx`；序章会话接线。
+
+### [ART-192] 艾姆婶婶 T-pose 四视图 v3（给 Tripo）
+- 状态：待做（GPT 单，紧跟 ART-191）
+- 人物照 ART-014 不变（原著第一章：瘦削、被草原的日晒磨去了颜色、不笑的农妇，旧布裙、围裙、发髻；灰扑扑的色调，不照电影）。只改姿势，要求同 ART-191（成年女子约 1.65 m）。
+- 输出：`concept/ART-192_em_tpose_v3.png` + 拆成 `_front` `_left` `_back` `_right` `_threequarter`。
+- 之后：Tripo P2.0 → Mixamo → `Art/Characters/Em/SK_Em.fbx`；序章会话接线。
