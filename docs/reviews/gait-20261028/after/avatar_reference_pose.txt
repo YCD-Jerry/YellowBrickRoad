@@ -1,0 +1,44 @@
+Dorothy/Animations/A_Dorothy_Idle.fbx setup=CopyFromOther src=XBot_TPoseAvatar scale=1 skin=False human=True skelBones=65 humanScale=1.050 hipsY=1.043 kneeL/R=4/4 legFromDown=2 armPitchL/R=0/0
+   clip Idle len=9.93 RootT.y=0.954 offset=0.000
+Dorothy/Animations/A_Dorothy_Jog.fbx setup=CopyFromOther src=XBot_TPoseAvatar scale=1 skin=False human=True skelBones=65 humanScale=1.050 hipsY=1.043 kneeL/R=4/4 legFromDown=2 armPitchL/R=0/0
+   clip Jog len=2.57 RootT.y=0.941 offset=0.000
+Dorothy/Animations/A_Dorothy_PickUp.fbx setup=CopyFromOther src=XBot_TPoseAvatar scale=1 skin=False human=True skelBones=65 humanScale=1.050 hipsY=1.043 kneeL/R=4/4 legFromDown=2 armPitchL/R=0/0
+   clip PickUp len=3.43 RootT.y=0.946 offset=0.000
+Dorothy/Animations/A_Dorothy_Run.fbx setup=CopyFromOther src=XBot_TPoseAvatar scale=1 skin=False human=True skelBones=65 humanScale=1.050 hipsY=1.043 kneeL/R=4/4 legFromDown=2 armPitchL/R=0/0
+   clip Run len=0.63 RootT.y=0.951 offset=0.000
+Dorothy/Animations/A_Dorothy_Sleep.fbx setup=CopyFromOther src=XBot_TPoseAvatar scale=1 skin=False human=True skelBones=65 humanScale=1.050 hipsY=1.043 kneeL/R=4/4 legFromDown=2 armPitchL/R=0/0
+   clip Sleep len=1.70 RootT.y=1.045 offset=0.000
+Dorothy/Animations/A_Dorothy_Throw.fbx setup=CopyFromOther src=XBot_TPoseAvatar scale=1 skin=False human=True skelBones=65 humanScale=1.050 hipsY=1.043 kneeL/R=4/4 legFromDown=2 armPitchL/R=0/0
+   clip Throw len=2.20 RootT.y=0.962 offset=0.000
+Dorothy/Animations/A_Dorothy_Walk.fbx setup=CopyFromOther src=XBot_TPoseAvatar scale=1 skin=False human=True skelBones=65 humanScale=1.050 hipsY=1.043 kneeL/R=4/4 legFromDown=2 armPitchL/R=0/0
+   clip Walk len=1.03 RootT.y=0.938 offset=0.000
+Dorothy/Animations/A_Dorothy_Wave.fbx setup=CopyFromOther src=XBot_TPoseAvatar scale=1 skin=False human=True skelBones=65 humanScale=1.050 hipsY=1.043 kneeL/R=4/4 legFromDown=2 armPitchL/R=0/0
+   clip Wave len=0.53 RootT.y=0.981 offset=0.000
+Dorothy/SK_Dorothy.fbx setup=CreateFromThisModel src=- scale=1 skin=True human=True skelBones=66 humanScale=0.732 hipsY=0.716 kneeL/R=7/7 legFromDown=5 armPitchL/R=-2/-2
+Dorothy/SK_DorothyOz.fbx setup=CreateFromThisModel src=- scale=1 skin=True human=True skelBones=66 humanScale=0.719 hipsY=0.688 kneeL/R=10/10 legFromDown=5 armPitchL/R=-2/-2
+Mixamo/XBot_TPose.fbx setup=CreateFromThisModel src=- scale=1 skin=True human=True skelBones=67 humanScale=1.050 hipsY=1.043 kneeL/R=4/4 legFromDown=2 armPitchL/R=0/0
+Munchkin/SK_Munchkin.fbx setup=CreateFromThisModel src=- scale=1 skin=True human=True skelBones=67 humanScale=0.692 hipsY=0.667 kneeL/R=20/20 legFromDown=8 armPitchL/R=-2/-2
+Munchkin/SK_MunchkinElder.fbx setup=CreateFromThisModel src=- scale=1 skin=True human=True skelBones=67 humanScale=0.711 hipsY=0.686 kneeL/R=11/11 legFromDown=6 armPitchL/R=-2/-2
+Munchkin/SK_MunchkinMoustache.fbx setup=CreateFromThisModel src=- scale=1 skin=True human=True skelBones=67 humanScale=0.673 hipsY=0.622 kneeL/R=13/13 legFromDown=5 armPitchL/R=-2/-2
+Munchkin/SK_MunchkinThird.fbx setup=CreateFromThisModel src=- scale=1 skin=True human=True skelBones=67 humanScale=0.709 hipsY=0.680 kneeL/R=13/13 legFromDown=7 armPitchL/R=-2/-2
+Scarecrow/Animations/A_Scarecrow_Fall.fbx setup=CopyFromOther src=XBot_TPoseAvatar scale=1 skin=False human=True skelBones=65 humanScale=1.050 hipsY=1.043 kneeL/R=4/4 legFromDown=2 armPitchL/R=0/0
+   clip Fall len=2.60 RootT.y=0.389 offset=0.000
+Scarecrow/Animations/A_Scarecrow_Idle.fbx setup=CopyFromOther src=XBot_TPoseAvatar scale=1 skin=False human=True skelBones=65 humanScale=1.050 hipsY=1.043 kneeL/R=4/4 legFromDown=2 armPitchL/R=0/0
+   clip Idle len=2.93 RootT.y=0.974 offset=0.000
+Scarecrow/Animations/A_Scarecrow_Run.fbx setup=CopyFromOther src=XBot_TPoseAvatar scale=1 skin=False human=True skelBones=65 humanScale=1.050 hipsY=1.043 kneeL/R=4/4 legFromDown=2 armPitchL/R=0/0
+   clip Run len=0.63 RootT.y=0.951 offset=0.000
+Scarecrow/Animations/A_Scarecrow_Walk.fbx setup=CopyFromOther src=XBot_TPoseAvatar scale=1 skin=False human=True skelBones=65 humanScale=1.050 hipsY=1.043 kneeL/R=4/4 legFromDown=2 armPitchL/R=0/0
+   clip Walk len=1.03 RootT.y=0.938 offset=0.000
+Scarecrow/SK_Scarecrow.fbx setup=CreateFromThisModel src=- scale=1 skin=True human=True skelBones=67 humanScale=0.811 hipsY=0.787 kneeL/R=3/3 legFromDown=6 armPitchL/R=-2/-2
+TinWoodman/Animations/A_TinWoodman_Chop.fbx setup=CopyFromOther src=XBot_TPoseAvatar scale=1 skin=False human=True skelBones=65 humanScale=1.050 hipsY=1.043 kneeL/R=4/4 legFromDown=2 armPitchL/R=0/0
+   clip Chop len=2.27 RootT.y=0.876 offset=0.000
+TinWoodman/Animations/A_TinWoodman_Cry.fbx setup=CopyFromOther src=XBot_TPoseAvatar scale=1 skin=False human=True skelBones=65 humanScale=1.050 hipsY=1.043 kneeL/R=4/4 legFromDown=2 armPitchL/R=0/0
+   clip Cry len=6.27 RootT.y=0.967 offset=0.000
+TinWoodman/Animations/A_TinWoodman_Idle.fbx setup=CopyFromOther src=XBot_TPoseAvatar scale=1 skin=False human=True skelBones=65 humanScale=1.050 hipsY=1.043 kneeL/R=4/4 legFromDown=2 armPitchL/R=0/0
+   clip Idle len=9.93 RootT.y=0.954 offset=0.000
+TinWoodman/Animations/A_TinWoodman_Run.fbx setup=CopyFromOther src=XBot_TPoseAvatar scale=1 skin=False human=True skelBones=65 humanScale=1.050 hipsY=1.043 kneeL/R=4/4 legFromDown=2 armPitchL/R=0/0
+   clip Run len=0.63 RootT.y=0.951 offset=0.000
+TinWoodman/Animations/A_TinWoodman_Walk.fbx setup=CopyFromOther src=XBot_TPoseAvatar scale=1 skin=False human=True skelBones=65 humanScale=1.050 hipsY=1.043 kneeL/R=4/4 legFromDown=2 armPitchL/R=0/0
+   clip Walk len=1.03 RootT.y=0.938 offset=0.000
+TinWoodman/SK_TinWoodman.fbx setup=CreateFromThisModel src=- scale=1 skin=True human=True skelBones=67 humanScale=0.871 hipsY=0.840 kneeL/R=5/5 legFromDown=10 armPitchL/R=-2/-2
+Witch/SK_WitchNorth.fbx setup=CreateFromThisModel src=- scale=1 skin=True human=True skelBones=67 humanScale=0.824 hipsY=0.812 kneeL/R=8/8 legFromDown=2 armPitchL/R=-2/-2

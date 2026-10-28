@@ -45,3 +45,45 @@ Humanoid 重定向先把动作换算成"相对参考姿势（应当是 T-pose）
 1. 用户在 Mixamo 下载 X Bot T-pose（With Skin），放到 `SourceArt/mixamo/X Bot TPose.fbx`。
 2. Claude 改 `CharacterArt.HumanoidImport`：Mixamo 动作文件一律用 Copy From Other Avatar 指向它，删掉 `LiftSunkenBody` 的 heightOffset 补丁；重新导入所有 A_*.fbx。
 3. 每个角色用 `gait_diag.cs` 和固定时间采样验收，再重建各章。`CharacterArt.cs` 和 `StoryFigureAnimation.cs` 是共享脚本，要总指挥点头。
+
+## 修复结果（2026-10-28 傍晚，美术流水线会话；总指挥批准改 CharacterArt.cs）
+
+**做了什么**
+
+1. X Bot T-pose（Mixamo，With Skin，T-pose，FBX Binary）放在 `Assets/_Project/Art/Characters/Mixamo/XBot_TPose.fbx`（原件备份 `SourceArt/mixamo/X Bot TPose.fbx`），Humanoid、Create From This Model，不导入动画和材质。
+2. `CharacterArt.ImportMixamoClips()`（`YBR/Setup/5. Import Characters` 里在多萝西之前跑）：扫描 `Characters/*/Animations/A_*.fbx`，凡骨骼是 `mixamorig` 的一律 Humanoid + **Copy From Other Avatar = XBot_TPoseAvatar**，片段名取文件名最后一段（A_Dorothy_Walk → Walk），Idle/Walk/Jog/Run 循环、其余只播一次，原地，heightOffset 0。狮子和卡利达的 Tripo 动物片段不碰。多萝西的片段不再走 `HumanoidImport`。
+3. `LiftSunkenBody` 改成只把旧的 heightOffset 清零（名字保留，因为 StoryFigureAnimation 还在调用它；StoryFigureAnimation.cs 没改）。
+4. 17 个 Mixamo 片段的 `.meta` 全部重置成只剩 GUID（旧骨架、复制来的设置全清掉，GUID 不变，引用不断），再重新导入：多萝西 Idle/Walk/Jog/Run/Throw/Sleep/PickUp/Wave，稻草人 Idle/Walk/Run/Fall，铁皮人 Idle/Walk/Run/Chop/Cry。
+5. 躺着的片段（Sleep）文件里根节点记在站立高度，身体悬在 0.76 m：它的 Root Transform Position (Y) 改为 Based Upon **Feet**（Unity 自带选项，不是 heightOffset），现在臀 0.075 m、头 0.05 m 贴地（`after/lying_clips.txt`）。
+
+**gait_diag 四条（`after/avatar_reference_pose.txt`）：全部通过**
+
+| 项 | 修复前 | 修复后 |
+|---|---|---|
+| 参考姿势膝盖 左/右 | Walk 40/24，Run 36/21，Throw/Sleep/Chop 18/24 | 全部 **4/4**（X Bot T-pose） |
+| humanScale / 臀高 | 151.7 / 1.47（差 100 倍）；Idle 0.716（借了多萝西） | **1.050 / 1.043** |
+| 站立片段 RootT.y | Walk 0.005，Idle 2.06 | **0.938–0.981**（Idle/Walk/Jog/Run/Throw/PickUp/Wave/Cry） |
+| heightOffset | -0.97～+1.08 | **全部 0** |
+
+例外都是动作本身：Chop 0.876（劈下去整个人蹲低）、Fall 0.389（倒地）、Sleep 原始曲线 1.045 但按脚着地后贴地。
+
+**固定时间采样（`after/samples.txt`、`after/samples_sheet.png`；行：多萝西、稻草人、铁皮人、芒奇金人、X Bot 对照；列：Idle/Walk/Run 各 0、¼、½、¾ 周期）**
+
+X Bot 对照是同一批片段放在它们自己的骨架上，用来区分"片段本来就这样"和"重定向出错"：
+
+| | 待机膝盖 L/R | 走路左右差 | 跑步左右差 | 支撑脚脚尖（+朝外） |
+|---|---|---|---|---|
+| X Bot（原生） | 27/23 | 9° | 15° | 约 0° |
+| 多萝西 | 31/27 | 9° | 15° | 10–15° |
+| 稻草人 | 20/14 | 9° | 14° | 7–11° |
+| 铁皮人 | 28/24 | 9° | 13° | 10–14° |
+| 芒奇金人（NPC） | 42/38 | 9° | 15° | 15–18° |
+
+- 多萝西、稻草人、铁皮人和 X Bot 相差 ≤ 4°：重定向忠实，待机微屈膝和那点左右差是 Mixamo 片段本身。没有脚往里扭（支撑脚脚尖都朝外 7–18°，没有负值）。跑步摆动脚的"脚尖朝向"出现 100–170° 是脚后踢、脚尖朝后朝上时水平投影翻过来，不是扭脚。
+- 最低点 −0.01～−0.04 m（游戏里 FootGrounder 按地面再贴），没有悬空也没有陷地。
+- **芒奇金人比 X Bot 多弯 12–15°**：不是片段的问题，是 `SK_Munchkin` 自己的静止姿势膝盖就弯 20°（gait_diag 里 SK_Munchkin kneeL/R=20/20，其他 Tripo 模型 3–10°），目标 avatar 以弯膝为"直"。要修得改芒奇金模型的 avatar（静止姿势把腿拉直），归第一章/figure_build，不在这次范围。
+
+**没做的 / 要别人做的**
+
+- 场景没重建：StoryFigure、稻草人、铁皮人的 controller 和第三、四章导演里的 Chop 片段引用要等各章重建场景时重新连上（片段 GUID 没变，片段名没变）。
+- 没有试玩；手感由用户验收。

@@ -33,6 +33,20 @@ namespace YBR.EditorTools
         /// (user decision 2026-10-27; the Witch and Munchkins were sized to stand level with her).</summary>
         const float k_DorothyHeight = 1.45f;
 
+        /// <summary>
+        /// The one reference avatar for every Mixamo clip (2026-10-28, docs/reviews/gait-20261028): X Bot downloaded
+        /// from Mixamo With Skin in T-pose. Mixamo's no-skin clip files carry no T-pose, so an avatar built from one
+        /// of them takes a bent first frame (or a stale skeleton left in a reused .meta) as its reference, and every
+        /// figure retargeted from it walked with bent, uneven knees, sank or floated. Each clip copies this avatar.
+        /// </summary>
+        public const string MixamoReferencePath = "Assets/_Project/Art/Characters/Mixamo/XBot_TPose.fbx";
+        /// <summary>Mixamo clips that loop (by the name after A_Name_); the rest play once (Throw, Chop, PickUp...).</summary>
+        static readonly HashSet<string> k_LoopingClips = new() { "Idle", "Walk", "Jog", "Run" };
+        /// <summary>Mixamo clips that lie on the ground the whole time: their file keeps the root at standing height,
+        /// so the body hovered 0.76 m up (A_Dorothy_Sleep, 2026-10-28). Root Y is based on the feet instead, Unity's
+        /// own setting for such clips (not a height offset).</summary>
+        static readonly HashSet<string> k_LyingClips = new() { "Sleep" };
+
         /// <summary>Clip files imported for Dorothy, all in Animations/. Idle is Tripo's preset on the first
         /// (nine-year-old) model; Walk, Jog, Run and Throw are Mixamo clips (2026-10-27: "Walking" (the plain one; "Happy Walk" bounced too much for the Witch and the Munchkins, who share it), "Jogging",
         /// "Running" in place, and "Throw", downloaded without skin from X Bot); Throw plays once, the rest loop.
@@ -76,6 +90,7 @@ namespace YBR.EditorTools
         public static void Import()
         {
             ImportToto();
+            ImportMixamoClips();
             ImportDorothy();
             Debug.Log("[YBR] Characters imported.");
         }
@@ -96,13 +111,107 @@ namespace YBR.EditorTools
             HumanoidImport(model, null, "Idle", material);
             if (AssetImporter.GetAtPath(DorothyOzModelPath) is ModelImporter oz)
                 HumanoidImport(oz, null, "Idle", GetOrCreateMaterial(k_DorothyOzMaterialPath, Color.white, 0.2f, k_DorothyOzTexture));
-            foreach (var clip in k_DorothyClips)
-            {
-                // Each clip file carries its own rig (Tripo's first Dorothy, Mixamo's X Bot): each gets its own avatar.
-                if (AssetImporter.GetAtPath($"{DorothyFolder}/Animations/A_Dorothy_{clip}.fbx") is ModelImporter anim)
-                    HumanoidImport(anim, null, clip, material);
-            }
+            // Her clip files (k_DorothyClips and the story clips) are Mixamo's, imported by ImportMixamoClips
+            // against the one X Bot T-pose avatar.
             BuildDorothyController();
+        }
+
+        /// <summary>
+        /// Every Mixamo clip file in Characters/*/Animations (A_*.fbx whose skeleton is Mixamo's: "mixamorig" bones;
+        /// the Tripo animal clips of the Lion and the Kalidah are left alone) is imported Humanoid, Copy From Other
+        /// Avatar = the X Bot T-pose reference, one clip named after the file (A_Dorothy_Walk -> "Walk"), in place,
+        /// no height offset. Run docs/reviews/gait-20261028/gait_diag.cs after any change.
+        /// </summary>
+        public static void ImportMixamoClips()
+        {
+            if (AssetImporter.GetAtPath(MixamoReferencePath) is not ModelImporter reference)
+            {
+                Debug.LogError("[YBR] Missing the Mixamo reference " + MixamoReferencePath);
+                return;
+            }
+            reference.globalScale = 1f;
+            reference.useFileScale = true;
+            reference.importCameras = false;
+            reference.importLights = false;
+            reference.animationType = ModelImporterAnimationType.Human;
+            reference.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+            reference.sourceAvatar = null;
+            reference.importAnimation = false;
+            reference.materialImportMode = ModelImporterMaterialImportMode.None;
+            reference.SaveAndReimport();
+            var avatar = AssetDatabase.LoadAllAssetsAtPath(MixamoReferencePath).OfType<Avatar>().FirstOrDefault();
+            if (avatar == null || !avatar.isHuman || !avatar.isValid)
+            {
+                Debug.LogError("[YBR] The X Bot reference did not build a Humanoid avatar: " + MixamoReferencePath);
+                return;
+            }
+
+            var paths = AssetDatabase.FindAssets("A_ t:Model", new[] { "Assets/_Project/Art/Characters" })
+                .Select(AssetDatabase.GUIDToAssetPath)
+                .Where(p => p.Contains("/Animations/A_") && p.EndsWith(".fbx", System.StringComparison.OrdinalIgnoreCase))
+                .Distinct()
+                .ToArray();
+            foreach (string path in paths)
+            {
+                if (!IsMixamoFile(path) || AssetImporter.GetAtPath(path) is not ModelImporter importer)
+                    continue;
+                string file = System.IO.Path.GetFileNameWithoutExtension(path);
+                string clipName = file.Substring(file.LastIndexOf('_') + 1);
+                importer.globalScale = 1f;
+                importer.useFileScale = true;
+                importer.importCameras = false;
+                importer.importLights = false;
+                importer.isReadable = false;
+                importer.animationType = ModelImporterAnimationType.Human;
+                importer.avatarSetup = ModelImporterAvatarSetup.CopyFromOther;
+                importer.sourceAvatar = avatar;
+                importer.importAnimation = true;
+                importer.materialImportMode = ModelImporterMaterialImportMode.None;
+                var takes = importer.importedTakeInfos;
+                if (takes.Length == 0)
+                {
+                    Debug.LogWarning("[YBR] No take in " + path);
+                    continue;
+                }
+                var take = takes[0];
+                importer.clipAnimations = new[]
+                {
+                    new ModelImporterClipAnimation
+                    {
+                        name = clipName,
+                        takeName = take.name,
+                        firstFrame = take.startTime * take.sampleRate,
+                        lastFrame = take.stopTime * take.sampleRate,
+                        loopTime = k_LoopingClips.Contains(clipName),
+                        lockRootRotation = true,
+                        lockRootHeightY = true,
+                        lockRootPositionXZ = true,
+                        keepOriginalOrientation = true,
+                        keepOriginalPositionY = !k_LyingClips.Contains(clipName),
+                        keepOriginalPositionXZ = true,
+                        heightOffset = 0f,
+                        heightFromFeet = k_LyingClips.Contains(clipName),
+                    },
+                };
+                importer.SaveAndReimport();
+            }
+            Debug.Log($"[YBR] Mixamo clips imported against {MixamoReferencePath}.");
+        }
+
+        /// <summary>A Mixamo export: its skeleton's bones are named mixamorig:*.</summary>
+        static bool IsMixamoFile(string assetPath)
+        {
+            var bytes = System.IO.File.ReadAllBytes(System.IO.Path.GetFullPath(assetPath));
+            var needle = System.Text.Encoding.ASCII.GetBytes("mixamorig");
+            for (int i = 0, n = bytes.Length - needle.Length; i <= n; i++)
+            {
+                int k = 0;
+                while (k < needle.Length && bytes[i + k] == needle[k])
+                    k++;
+                if (k == needle.Length)
+                    return true;
+            }
+            return false;
         }
 
         /// <summary>
@@ -165,51 +274,18 @@ namespace YBR.EditorTools
         }
 
         /// <summary>
-        /// Mixamo's in-place downloads come in with the body (RootT.y, the hips, in units of the figure's own
-        /// hip height) at about 0 instead of about 1: the hips on the ground and the legs 0.6-0.7 m under it.
-        /// That is why every figure walking with them sank into the ground, in every chapter (the user,
-        /// 2026-10-27). Such a clip gets a height offset that stands its body at k_StandingBody on average, as
-        /// a Tripo idle does (0.98). Checked with D:/GameDev/_eval/foot_runtime.cs (lowest toe per speed).
+        /// Clears the height offset an earlier version patched into Mixamo clips. Their sinking (body at RootT.y 0)
+        /// and floating (2.06) came from wrong reference avatars, not from the clips; with every clip copying the X
+        /// Bot T-pose avatar the body stands at about 1 (docs/reviews/gait-20261028), so nothing is patched in.
+        /// Kept by name because StoryFigureAnimation calls it for the companions' motion sets.
         /// </summary>
         internal static void LiftSunkenBody(ModelImporter importer)
         {
-            const float k_StandingBody = 0.975f;
             var clips = importer.clipAnimations;
-            if (clips.Length == 0)
+            if (clips.Length == 0 || clips.All(c => Mathf.Approximately(c.heightOffset, 0f)))
                 return;
-            bool changed = false;
-            foreach (var clip in AssetDatabase.LoadAllAssetsAtPath(importer.assetPath).OfType<AnimationClip>())
-            {
-                if (clip.name.StartsWith("__preview") || !clip.humanMotion)
-                    continue;
-                var binding = AnimationUtility.GetCurveBindings(clip).FirstOrDefault(b => b.propertyName == "RootT.y");
-                var curve = binding.propertyName == null ? null : AnimationUtility.GetEditorCurve(clip, binding);
-                if (curve == null || curve.length == 0)
-                    continue;
-                float mean = 0f;
-                const int samples = 24;
-                for (int i = 0; i < samples; i++)
-                    mean += curve.Evaluate(clip.length * i / samples) / samples;
-                for (int c = 0; c < clips.Length; c++)
-                {
-                    if (clips[c].name != clip.name)
-                        continue;
-                    // The curve is read without the offset; a positive offset (it moves the baked root up) sinks
-                    // the body further, so it is the other way round. Measured through the Animator: 0.96
-                    // took Jog from -0.7 m to -1.4 m.
-                    // Both ways: Mixamo's "Breathing Idle" comes in with the body at about 2 (it floated
-                    // 0.78 m above the ground, 2026-10-28), the in-place walks at about 0; a clip that already
-                    // stands near 1 (a Tripo idle) gets no offset, and a replaced file never keeps the old one.
-                    float offset = Mathf.Abs(mean - k_StandingBody) > 0.1f ? mean - k_StandingBody : 0f;
-                    if (Mathf.Abs(offset - clips[c].heightOffset) > 0.001f)
-                    {
-                        clips[c].heightOffset = offset;
-                        changed = true;
-                    }
-                }
-            }
-            if (!changed)
-                return;
+            for (int c = 0; c < clips.Length; c++)
+                clips[c].heightOffset = 0f;
             importer.clipAnimations = clips;
             importer.SaveAndReimport();
         }

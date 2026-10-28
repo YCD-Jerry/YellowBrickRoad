@@ -1,0 +1,15 @@
+﻿command	success	result	parameters
+script eval_file	true	{"output":null,"diagnostics":[],"success":true,"result":"A_Dorothy_Sleep.fbx on SK_DorothyOz.fbx len 1.70
+  t=0.00 hipsY 0.075 headY 0.047
+  t=0.25 hipsY 0.074 headY 0.050
+  t=0.50 hipsY 0.073 headY 0.052
+  t=0.75 hipsY 0.074 headY 0.050
+  t=1.00 hipsY 0.075 headY 0.048
+A_Scarecrow_Fall.fbx on SK_Scarecrow.fbx len 2.60
+  t=0.00 hipsY 0.662 headY 1.098
+  t=0.25 hipsY 0.490 headY 0.853
+  t=0.50 hipsY 0.174 headY 0.192
+  t=0.75 hipsY 0.120 headY 0.091
+  t=1.00 hipsY 0.118 headY 0.104
+"}	{"file":"D:\\GameDev\\_eval\\sleep_check.cs"}
+
