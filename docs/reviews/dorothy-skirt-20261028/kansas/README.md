@@ -15,3 +15,9 @@
 | PickUpGround（蹲下） | 1984，**未解决**，见上一级 README 末尾 |
 
 试过把 SkirtSpring 的留空从 3.5 cm 加到 5 cm 和 8 cm，Run3 只降到 62 和 56，压不到 20 以下，所以保留默认值。剩下的是跑步时小腿甩到侧面那一下：她的裙子比 Oz 版短、窄，侧面两根裙骨往外摆的余量不够。
+
+## v2（2026-10-29）：按 ART-189 v2 重做
+
+v1 照单子画了两条辫子，违反 STYLE_GUIDE（双麻花辫是电影造型）。v2 改成后颈布条低扎、围裙、碎花裙。Tripo P2.0 多视图，四边面 12000，实得 12467 面，花 140 积分。按新流程，白模先从六个角度看过：后脑是布条扎的头发，只有一张脸，然后才贴图。截图在 `SourceArt/tripo/dorothy_kansas_v2/review/`。
+
+裙子（8 帧逐顶点）：Idle、Walk、Jog、PickUp、Sleep 都是 0；Run 122（几乎都是后跟踢起时的鞋）；Run3 30；PickUpGround2 263（主要是后脚鞋底从跪着的裙摆后面露出来）；PickUpGround 1981（蹲下时盖不住，序章现在用的就是这段）。gait_diag：humanScale 0.795，膝 6/6。

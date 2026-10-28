@@ -1,13 +1,13 @@
 SkirtSpring: on
-Assets/_Project/Art/Characters/Dorothy/SK_DorothyKansas.fbx: skirt verts 1365, skirt tris 1340, leg verts 7783
+Assets/_Project/Art/Characters/Dorothy/SK_DorothyKansas.fbx: skirt verts 1824, skirt tris 1624, leg verts 6265
 Idle   (9.93s): 0 0 0 0 0 0 0 0   -> 0 poking vertices over 8 frames, deepest 0.0 cm (below the hem, fine: 0), highest ankle 0.10 m, lowest vertex -1.1 cm  [ ]
-Walk   (1.03s): 0 0 0 0 0 0 0 0   -> 0 poking vertices over 8 frames, deepest 0.0 cm (below the hem, fine: 27), highest ankle 0.23 m, lowest vertex -1.2 cm  [ ]
-Jog    (2.57s): 0 0 0 0 0 0 0 0   -> 0 poking vertices over 8 frames, deepest 0.0 cm (below the hem, fine: 40), highest ankle 0.30 m, lowest vertex -1.2 cm  [ ]
-Run    (0.63s): 9(10.5cm) 0 6(10.8cm) 20(9.0cm) 12(16.0cm) 0 79(9.0cm) 39(6.6cm)   -> 165 poking vertices over 8 frames, deepest 16.0 cm (below the hem, fine: 244), highest ankle 0.60 m, lowest vertex -0.8 cm  [ back/shin:26 side/shin:11 front/shin:29 side/shoe:99 ]
-Run2   (0.73s): 0 8(11.3cm) 0 0 0 5(10.4cm) 5(11.9cm) 0   -> 18 poking vertices over 8 frames, deepest 11.9 cm (below the hem, fine: 83), highest ankle 0.27 m, lowest vertex -1.4 cm  [ side/shin:18 ]
-Run3   (0.60s): 0 7(2.5cm) 0 2(0.5cm) 5(1.5cm) 34(11.9cm) 0 2(13.6cm)   -> 50 poking vertices over 8 frames, deepest 13.6 cm (below the hem, fine: 96), highest ankle 0.41 m, lowest vertex -1.1 cm  [ side/shin:46 front/shin:4 ]
-PickUp (3.43s): 0 0 0 0 0 0 0 0   -> 0 poking vertices over 8 frames, deepest 0.0 cm (below the hem, fine: 16), highest ankle 0.10 m, lowest vertex -0.7 cm  [ ]
-PickUpGround (3.53s): 0 2(10.6cm) 87(24.9cm) 95(24.4cm) 97(24.2cm) 979(22.9cm) 105(23.7cm) 0   -> 1365 poking vertices over 8 frames, deepest 24.9 cm (below the hem, fine: 451), highest ankle 0.15 m, lowest vertex -1.8 cm  [ side/shin:856 back/shin:43 front/shin:57 side/shoe:396 front/shoe:13 ]
-PickUpGround2 (3.47s): 172(5.7cm) 79(5.9cm) 5(1.2cm) 4(1.0cm) 8(2.0cm) 27(12.0cm) 139(6.5cm) 101(5.8cm)   -> 535 poking vertices over 8 frames, deepest 12.0 cm (below the hem, fine: 835), highest ankle 0.14 m, lowest vertex -4.9 cm  [ side/shoe:278 back/shin:27 front/shoe:138 front/shin:32 back/shoe:57 side/shin:3 ]
-Sleep  (1.70s): 0 0 0 0 0 0 0 0   -> 0 poking vertices over 8 frames, deepest 0.0 cm (below the hem, fine: 0), highest ankle 0.01 m, lowest vertex -14.6 cm  [ ]
-TOTAL poking leg vertices: 2133
+Walk   (1.03s): 0 0 0 0 0 0 0 0   -> 0 poking vertices over 8 frames, deepest 0.0 cm (below the hem, fine: 3), highest ankle 0.23 m, lowest vertex -1.2 cm  [ ]
+Jog    (2.57s): 0 0 0 0 0 0 0 0   -> 0 poking vertices over 8 frames, deepest 0.0 cm (below the hem, fine: 8), highest ankle 0.30 m, lowest vertex -1.2 cm  [ ]
+Run    (0.63s): 0 0 5(5.8cm) 0 1(1.9cm) 6(12.0cm) 92(8.0cm) 18(4.9cm)   -> 122 poking vertices over 8 frames, deepest 12.0 cm (below the hem, fine: 252), highest ankle 0.60 m, lowest vertex -0.5 cm  [ side/shoe:113 side/shin:1 side/knee:6 back/shin:2 ]
+Run2   (0.73s): 0 7(13.9cm) 0 0 0 6(11.8cm) 2(12.6cm) 0   -> 15 poking vertices over 8 frames, deepest 13.9 cm (below the hem, fine: 18), highest ankle 0.27 m, lowest vertex -1.2 cm  [ side/knee:15 ]
+Run3   (0.60s): 0 5(3.0cm) 0 0 7(5.3cm) 16(14.3cm) 0 2(9.6cm)   -> 30 poking vertices over 8 frames, deepest 14.3 cm (below the hem, fine: 32), highest ankle 0.41 m, lowest vertex -0.6 cm  [ side/knee:15 side/shin:15 ]
+PickUp (3.43s): 0 0 0 0 0 0 0 0   -> 0 poking vertices over 8 frames, deepest 0.0 cm (below the hem, fine: 2), highest ankle 0.10 m, lowest vertex -0.8 cm  [ ]
+PickUpGround (3.53s): 0 0 73(24.8cm) 85(25.0cm) 90(25.0cm) 1646(21.4cm) 87(24.2cm) 0   -> 1981 poking vertices over 8 frames, deepest 25.0 cm (below the hem, fine: 68), highest ankle 0.15 m, lowest vertex -1.1 cm  [ front/shin:16 back/shin:29 side/shin:897 side/knee:35 back/knee:4 side/shoe:993 front/shoe:7 ]
+PickUpGround2 (3.47s): 151(5.4cm) 6(2.6cm) 0 1(2.7cm) 6(4.5cm) 0 37(1.8cm) 62(3.0cm)   -> 263 poking vertices over 8 frames, deepest 5.4 cm (below the hem, fine: 218), highest ankle 0.14 m, lowest vertex -4.9 cm  [ front/shin:9 side/shoe:211 back/shin:4 side/shin:2 front/shoe:37 ]
+Sleep  (1.70s): 0 0 0 0 0 0 0 0   -> 0 poking vertices over 8 frames, deepest 0.0 cm (below the hem, fine: 0), highest ankle 0.01 m, lowest vertex -14.7 cm  [ ]
+TOTAL poking leg vertices: 2411

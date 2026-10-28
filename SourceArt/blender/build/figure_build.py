@@ -45,7 +45,7 @@ FIGURES = {
     "DorothyOz": ("dorothy14_oz", 1.45, "Dorothy", None),
     # ART-189: the same girl in Kansas (faded grey-rose print dress, old boots, braids, no bonnet) for the prologue;
     # her own Tripo model since the bonnet of the other one is fused to the head. Skirt bones as for the others.
-    "DorothyKansas": ("dorothy_kansas", 1.45, "Dorothy", None),
+    "DorothyKansas": ("dorothy_kansas_v2", 1.45, "Dorothy", None),   # ART-189 v2 (2026-10-29): hair tied at the nape, apron; v1 had braids
     # ART-134: the Tin Woodman (Chapter 3), a head taller than Dorothy; funnel hat included in his height.
     "TinWoodman": ("tin_woodman", 1.80, "TinWoodman", None),
     # ART-132 v4: the Scarecrow (Chapter 2), blank face for the FaceExpression decal; hat included in his height.
