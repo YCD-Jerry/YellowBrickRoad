@@ -19,7 +19,9 @@ namespace YBR.Core
         public static InputAction Interact { get { EnsureEnabled(); return s_Interact; } }
         public static InputAction Advance { get { EnsureEnabled(); return s_Advance; } }
         public static InputAction Pause { get { EnsureEnabled(); return s_Pause; } }
-        static InputAction s_Move, s_Look, s_Sprint, s_Interact, s_Advance, s_Pause;
+        /// <summary>E skips the rest of a conversation or a narration page (the user, 2026-10-28). Interact stays F.</summary>
+        public static InputAction Skip { get { EnsureEnabled(); return s_Skip; } }
+        static InputAction s_Move, s_Look, s_Sprint, s_Interact, s_Advance, s_Pause, s_Skip;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
@@ -60,6 +62,9 @@ namespace YBR.Core
 
             s_Pause = s_Map.AddAction("Pause", InputActionType.Button, "<Keyboard>/escape");
             s_Pause.AddBinding("<Gamepad>/start");
+
+            s_Skip = s_Map.AddAction("Skip", InputActionType.Button, "<Keyboard>/e");
+            s_Skip.AddBinding("<Gamepad>/buttonNorth");
 
             s_Map.Enable();
         }

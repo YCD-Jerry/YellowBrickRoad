@@ -100,23 +100,37 @@ namespace YBR.WorldMap
             yield return null;
             while (m_Work.Count > 0)
                 yield return null;
-            surface.collectObjects = CollectObjects.Children;
-            var data = new NavMeshData(surface.agentTypeID)
-            {
-                name = surface.gameObject.name,
-                position = surface.transform.position,
-                rotation = surface.transform.rotation,
-            };
-            surface.navMeshData = data;
-            surface.AddData();
-            var bake = surface.UpdateNavMesh(data);
-            while (!bake.isDone)
+            var bake = StartBake(surface);
+            // A bake that fails or never ends must not hold the tile (and its seam) shut.
+            for (float t = 0f; bake != null && !bake.isDone && t < 30f; t += Time.unscaledDeltaTime)
                 yield return null;
             // Agents that woke before there was a NavMesh under them: put them on it.
             foreach (var agent in GetComponentsInChildren<NavMeshAgent>())
                 if (agent.isActiveAndEnabled && !agent.isOnNavMesh)
                     agent.Warp(agent.transform.position);
             m_Baking = false;
+        }
+
+        static AsyncOperation StartBake(NavMeshSurface surface)
+        {
+            try
+            {
+                surface.collectObjects = CollectObjects.Children;
+                var data = new NavMeshData(surface.agentTypeID)
+                {
+                    name = surface.gameObject.name,
+                    position = surface.transform.position,
+                    rotation = surface.transform.rotation,
+                };
+                surface.navMeshData = data;
+                surface.AddData();
+                return surface.UpdateNavMesh(data);
+            }
+            catch (System.Exception e)
+            {
+                UnityEngine.Debug.LogException(e, surface);
+                return null;
+            }
         }
 
         void Awake()
@@ -136,7 +150,18 @@ namespace YBR.WorldMap
             while (m_Work.Count > 0 && clock.Elapsed.TotalMilliseconds < k_BudgetMs)
             {
                 var (owner, steps) = m_Work.Peek();
-                if (owner == null || !steps.MoveNext())
+                bool more;
+                try
+                {
+                    more = owner != null && steps.MoveNext();
+                }
+                catch (System.Exception e)
+                {
+                    // A piece that fails is dropped, never left blocking the tile (its seam would stay shut).
+                    UnityEngine.Debug.LogException(e, owner);
+                    more = false;
+                }
+                if (!more)
                     m_Work.Dequeue();
             }
         }

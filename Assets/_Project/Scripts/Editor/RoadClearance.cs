@@ -1,0 +1,268 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.SceneManagement;
+using YBR.Gameplay;
+using YBR.Narrative;
+using YBR.WorldMap;
+
+namespace YBR.EditorTools
+{
+    /// <summary>
+    /// Nothing stands on the yellow brick road (the user, 2026-10-28: 「以后不可以出现任何东西，包括树或者什么
+    /// 其他的东西和这些砖块的表面重叠……黄砖路是翡翠城的意志延伸」). A build check for every scene with roads:
+    /// a tree, rock, bush, prop or fence whose footprint comes within <see cref="Margin"/> of a road's bricks is
+    /// moved straight off it (set back on the ground there), or taken out when it can't be; each one is reported.
+    /// TileExport runs it on every tile; a chapter builder calls <see cref="Apply"/> before saving its own scene.
+    /// Left alone: the roads and plazas themselves, grass, the ground, invisible walls, story figures and companions,
+    /// what a director points at (story props the chapter put on the road on purpose), and <see cref="Allow"/>ed things.
+    /// </summary>
+    public static class RoadClearance
+    {
+        /// <summary>Clear space beside the bricks, each side (m).</summary>
+        public const float Margin = 0.5f;
+
+        static readonly HashSet<GameObject> s_Allowed = new();
+
+        /// <summary>A builder's deliberate exception (a story prop that belongs on the road); cleared after each Apply.</summary>
+        public static void Allow(GameObject go)
+        {
+            if (go != null)
+                s_Allowed.Add(go);
+        }
+
+        struct Lane
+        {
+            public Vector2[] Points;
+            public float Reach;     // half the road's width plus the margin
+            public Rect Box;
+        }
+
+        /// <summary>Clears every road in the scene; returns the report (also logged).</summary>
+        public static string Apply(Scene scene, ICollection<GameObject> keep = null)
+        {
+            var report = new StringBuilder();
+            var roots = scene.GetRootGameObjects();
+            var lanes = new List<Lane>();
+            foreach (var road in roots.SelectMany(r => r.GetComponentsInChildren<RoadPath>(true)))
+            {
+                var points = road.Points;
+                if (points == null || points.Length < 2)
+                    continue;
+                // The course is in world coordinates here: scenes are built at the origin, tiles before they are posed.
+                var world = points;
+                float reach = road.HalfWidth + Margin;
+                var min = world[0];
+                var max = world[0];
+                foreach (var p in world)
+                {
+                    min = Vector2.Min(min, p);
+                    max = Vector2.Max(max, p);
+                }
+                lanes.Add(new Lane { Points = world, Reach = reach, Box = Rect.MinMaxRect(min.x - reach, min.y - reach, max.x + reach, max.y + reach) });
+            }
+            if (lanes.Count == 0)
+            {
+                s_Allowed.Clear();
+                return "";
+            }
+
+            var keepSet = new HashSet<GameObject>(keep ?? new GameObject[0]);
+            foreach (var director in roots.SelectMany(r => r.GetComponentsInChildren<StoryDirector>(true)))
+                foreach (var target in DirectorTargets(director))
+                    keepSet.Add(target);
+            var grounds = TileExport.Grounds(roots.SelectMany(r => r.GetComponentsInChildren<MeshFilter>(true)));
+            var groundColliders = grounds.Select(g => g.GetComponent<Collider>()).Where(c => c != null).ToArray();
+            Physics.SyncTransforms();
+
+            // The things to check: the topmost object of each visible or solid group, outside the exempt kinds.
+            var candidates = new HashSet<Transform>();
+            foreach (var t in roots.SelectMany(r => r.GetComponentsInChildren<Transform>(true)))
+            {
+                if ((t.hideFlags & HideFlags.DontSave) != 0 || Exempt(t, grounds, keepSet))
+                    continue;
+                bool seen = t.TryGetComponent<Renderer>(out var r) && r.enabled;
+                bool solid = t.TryGetComponent<Collider>(out var c) && !c.isTrigger && seen;
+                if (seen || solid)
+                    candidates.Add(t);
+            }
+            var units = candidates.Where(t =>
+            {
+                for (var p = t.parent; p != null; p = p.parent)
+                    if (candidates.Contains(p))
+                        return false;
+                return true;
+            }).ToList();
+
+            int moved = 0, removed = 0;
+            foreach (var unit in units)
+            {
+                if (unit == null)
+                    continue;
+                if (!Footprint(unit, out var foot) || foot.width > 14f || foot.height > 14f)
+                    continue;       // nothing to measure, or a whole field or house: not a thing on the road
+                if (!Overlap(lanes, foot, out var lane, out var nearest, out float gap))
+                    continue;
+                // Push it straight off the bricks, away from the road's middle, then onto the ground there.
+                var centre = foot.center;
+                var away = centre - nearest;
+                if (away.sqrMagnitude < 0.0001f)
+                    away = RoadNormal(lane.Points, nearest);
+                away.Normalize();
+                float push = lane.Reach - gap + 0.1f;
+                var shift = new Vector3(away.x, 0f, away.y) * push;
+                var before = unit.position;
+                var after = before + shift;
+                after.y += GroundAt(groundColliders, after) - GroundAt(groundColliders, before);
+                unit.position = after;
+                foot.center += new Vector2(shift.x, shift.z);
+                if (Overlap(lanes, foot, out _, out _, out _))
+                {
+                    report.AppendLine($"  road clear: removed {Path(unit)} (no room beside the road)");
+                    Object.DestroyImmediate(unit.gameObject);
+                    removed++;
+                }
+                else
+                {
+                    report.AppendLine($"  road clear: moved {Path(unit)} {push:F2} m off the road");
+                    moved++;
+                }
+            }
+            s_Allowed.Clear();
+            string text = $"  road clear: {moved} moved, {removed} removed\n" + report;
+            Debug.Log($"[YBR] Road clearance in {scene.name}:\n{text}");
+            return text;
+        }
+
+        static IEnumerable<GameObject> DirectorTargets(StoryDirector director)
+        {
+            var p = new UnityEditor.SerializedObject(director).GetIterator();
+            while (p.Next(true))
+                if (p.propertyType == UnityEditor.SerializedPropertyType.ObjectReference && p.objectReferenceValue != null)
+                {
+                    if (p.objectReferenceValue is GameObject g)
+                        yield return g;
+                    else if (p.objectReferenceValue is Component c)
+                        yield return c.gameObject;
+                }
+        }
+
+        static bool Exempt(Transform t, HashSet<GameObject> grounds, HashSet<GameObject> keep)
+        {
+            if (grounds.Contains(t.gameObject) || keep.Contains(t.gameObject) || s_Allowed.Contains(t.gameObject))
+                return true;
+            for (var p = t; p != null; p = p.parent)
+            {
+                if (keep.Contains(p.gameObject) || s_Allowed.Contains(p.gameObject))
+                    return true;
+                if (p.GetComponent<RoadPath>() != null || p.GetComponent<GrassField>() != null || p.GetComponent<StoryDirector>() != null
+                    || p.GetComponent<CastMember>() != null || p.GetComponent<NavMeshAgent>() != null || p.GetComponent<Animator>() != null
+                    || p.GetComponent<PlayerController>() != null || p.GetComponent<Camera>() != null || p.GetComponent<Light>() != null)
+                    return true;
+                string name = p.name;
+                if (name.Contains("Road") || name.Contains("Plaza") || name.Contains("Brick") || name.Contains("Bridge")
+                    || name.Contains("Boundary") || name.Contains("Clouds") || name.Contains("Sky"))
+                    return true;
+            }
+            return false;
+        }
+
+        /// <summary>Where it stands on the ground (x, z): its solid parts if it has any (a tree's trunk), else what is seen.</summary>
+        static bool Footprint(Transform unit, out Rect foot)
+        {
+            Bounds? bounds = null;
+            void Add(Bounds b) => bounds = bounds.HasValue ? Encapsulated(bounds.Value, b) : b;
+            foreach (var c in unit.GetComponentsInChildren<Collider>())
+                if (!c.isTrigger && c.enabled)
+                    Add(c.bounds);
+            if (!bounds.HasValue)
+                foreach (var r in unit.GetComponentsInChildren<Renderer>())
+                    if (r.enabled)
+                        Add(r.bounds);
+            if (!bounds.HasValue)
+            {
+                foot = default;
+                return false;
+            }
+            var b = bounds.Value;
+            // A tall thing with nothing solid (a canopy over its trunk): only its middle stands on the ground.
+            float keep = b.size.y > 3f && unit.GetComponentInChildren<Collider>() == null ? 0.3f : 1f;
+            var size = new Vector2(b.size.x, b.size.z) * keep;
+            foot = new Rect(new Vector2(b.center.x, b.center.z) - size / 2f, size);
+            return true;
+        }
+
+        static Bounds Encapsulated(Bounds a, Bounds b)
+        {
+            a.Encapsulate(b);
+            return a;
+        }
+
+        /// <summary>Does the footprint come within a road's reach? The nearest road point and how far off it is.</summary>
+        static bool Overlap(List<Lane> lanes, Rect foot, out Lane hit, out Vector2 nearest, out float gap)
+        {
+            hit = default;
+            nearest = default;
+            gap = float.MaxValue;
+            bool any = false;
+            foreach (var lane in lanes)
+            {
+                if (!lane.Box.Overlaps(foot))
+                    continue;
+                var pts = lane.Points;
+                for (int i = 0; i + 1 < pts.Length; i++)
+                {
+                    // Along each stretch of the course, a few points (they are about half a metre apart).
+                    for (int k = 0; k <= 2; k++)
+                    {
+                        var p = Vector2.Lerp(pts[i], pts[i + 1], k / 2f);
+                        float d = DistanceToRect(p, foot);
+                        if (d < lane.Reach && d < gap)
+                        {
+                            gap = d;
+                            nearest = p;
+                            hit = lane;
+                            any = true;
+                        }
+                    }
+                }
+            }
+            return any;
+        }
+
+        static float DistanceToRect(Vector2 p, Rect r)
+        {
+            float dx = Mathf.Max(r.xMin - p.x, 0f, p.x - r.xMax);
+            float dy = Mathf.Max(r.yMin - p.y, 0f, p.y - r.yMax);
+            return Mathf.Sqrt(dx * dx + dy * dy);
+        }
+
+        static Vector2 RoadNormal(Vector2[] pts, Vector2 at)
+        {
+            int best = 0;
+            for (int i = 0; i + 1 < pts.Length; i++)
+                if ((pts[i] - at).sqrMagnitude < (pts[best] - at).sqrMagnitude)
+                    best = i;
+            var along = pts[Mathf.Min(best + 1, pts.Length - 1)] - pts[Mathf.Max(best - 1, 0)];
+            return new Vector2(-along.y, along.x);
+        }
+
+        static float GroundAt(Collider[] grounds, Vector3 at)
+        {
+            var ray = new Ray(new Vector3(at.x, at.y + 60f, at.z), Vector3.down);
+            float best = at.y;
+            float bestDistance = float.MaxValue;
+            foreach (var g in grounds)
+                if (g.Raycast(ray, out var hit, 200f) && hit.distance < bestDistance)
+                {
+                    bestDistance = hit.distance;
+                    best = hit.point.y;
+                }
+            return best;
+        }
+
+        static string Path(Transform t) => t.parent == null ? t.name : Path(t.parent) + "/" + t.name;
+    }
+}

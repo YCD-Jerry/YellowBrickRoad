@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.AI.Navigation;
 using UnityEngine.AI;
 using UnityEngine.SceneManagement;
 using YBR.Gameplay;
@@ -28,7 +29,13 @@ namespace YBR.WorldMap
 
         readonly Dictionary<int, Scene> m_Loaded = new();
         readonly HashSet<int> m_Loading = new();
+        readonly Dictionary<int, float> m_LoadedAt = new();
+        readonly HashSet<int> m_Linked = new();
+        readonly Dictionary<Transform, float> m_Stuck = new();
         bool m_Booted;
+
+        /// <summary>A tile still not ready this long after loading opens its seams anyway (never a wall for good).</summary>
+        const float k_ReadyTimeout = 20f;
 
         IEnumerator Start()
         {
@@ -79,6 +86,8 @@ namespace YBR.WorldMap
             SkipIdleChapters();
             if (!m_HoldForStory)
                 RunAhead(here);
+            RelinkSeams();
+            KeepCastClose();
             for (int s = 0; s < m_SeamGates.Length; s++)
             {
                 int before = WorldLayout.First + s, after = before + 1;
@@ -90,7 +99,81 @@ namespace YBR.WorldMap
             }
         }
 
-        bool Ready(int chapter) => ChunkRoot.ForChapter(chapter) is { } chunk && chunk.Ready;
+        bool Ready(int chapter)
+        {
+            var chunk = ChunkRoot.ForChapter(chapter);
+            if (chunk == null)
+                return false;
+            if (chunk.Ready)
+                return true;
+            // Something in the tile never finished: say so, and let her through rather than leave a wall.
+            if (m_LoadedAt.TryGetValue(chapter, out float at) && Time.time - at > k_ReadyTimeout)
+            {
+                if (m_Linked.Add(-chapter))
+                    Debug.LogWarning($"[YBR] World: Chapter {chapter}'s tile is still not ready after {k_ReadyTimeout} s; its seams open anyway.");
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// The seams' NavMesh links join two tiles' NavMeshes, which are baked after the links woke: each time a
+        /// tile becomes ready, the links are put down again so they join what is there now (Toto and the others
+        /// were left behind at the seam, the user, 2026-10-28).
+        /// </summary>
+        void RelinkSeams()
+        {
+            bool changed = false;
+            foreach (var chunk in ChunkRoot.All)
+                if (chunk != null && chunk.Ready && m_Linked.Add(chunk.Chapter))
+                    changed = true;
+            if (!changed)
+                return;
+            foreach (var link in GetComponentsInChildren<NavMeshLink>(true))
+            {
+                link.enabled = false;
+                link.enabled = true;
+            }
+        }
+
+        /// <summary>
+        /// Everyone following her keeps up: one far behind, or stuck where his path can't reach her (a seam, a
+        /// gulf), is brought up close behind the camera, out of sight, and walks on with her from there.
+        /// </summary>
+        void KeepCastClose()
+        {
+            var player = m_Player.transform.position;
+            foreach (var role in new[] { CastRole.Toto, CastRole.Scarecrow, CastRole.TinWoodman, CastRole.Lion })
+            {
+                var member = WorldCast.Get(role);
+                if (member == null || !member.TryGetComponent<CompanionFollower>(out var follower) || follower.CurrentMode != CompanionFollower.Mode.Follow)
+                    continue;
+                var gap = new Vector2(member.position.x - player.x, member.position.z - player.z).magnitude;
+                var agent = follower.Agent;
+                bool cutOff = agent == null || !agent.isOnNavMesh
+                    || (!agent.pathPending && agent.hasPath && agent.pathStatus != NavMeshPathStatus.PathComplete)
+                    || (!agent.pathPending && agent.velocity.sqrMagnitude < 0.01f && gap > 8f);
+                float stuckFor = cutOff && gap > 8f ? (m_Stuck.TryGetValue(member, out float t) ? t : 0f) + Time.deltaTime : 0f;
+                m_Stuck[member] = stuckFor;
+                if (gap > 30f || stuckFor > 2f)
+                {
+                    Bring(member, BehindView(player));
+                    follower.Follow(m_Player.transform);
+                    m_Stuck[member] = 0f;
+                }
+            }
+        }
+
+        /// <summary>A spot a few metres behind the camera (so nobody sees him appear), near her.</summary>
+        Vector3 BehindView(Vector3 player)
+        {
+            var camera = Camera.main;
+            var back = camera != null ? -camera.transform.forward : -m_Player.transform.forward;
+            back.y = 0f;
+            back = back.sqrMagnitude > 0.01f ? back.normalized : Vector3.back;
+            float behind = camera != null ? Vector3.Distance(camera.transform.position, player) + 2f : 4f;
+            return player + back * Mathf.Min(behind, 7f);
+        }
 
         IEnumerator Load(int chapter)
         {
@@ -116,6 +199,7 @@ namespace YBR.WorldMap
             if (!scene.IsValid())
                 scene = SceneManager.GetSceneByName(WorldLayout.TileScene(chapter));
             m_Loaded[chapter] = scene;
+            m_LoadedAt[chapter] = Time.time;
             m_Loading.Remove(chapter);
         }
 
@@ -123,6 +207,8 @@ namespace YBR.WorldMap
         {
             var scene = m_Loaded[chapter];
             m_Loaded.Remove(chapter);
+            m_LoadedAt.Remove(chapter);
+            m_Linked.Remove(chapter);
             if (scene.IsValid() && scene.isLoaded)
                 SceneManager.UnloadSceneAsync(scene);
         }

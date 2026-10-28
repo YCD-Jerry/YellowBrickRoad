@@ -171,8 +171,11 @@ namespace YBR.UI
                          RectTransformUtility.RectangleContainsScreenPoint((RectTransform)m_SkipGroup.transform, mouse.position.ReadValue(), null);
             float target = NarrationShowing && !m_SkipRequested ? (hover ? 1f : 0.55f) : 0f;
             m_SkipGroup.alpha = Mathf.MoveTowards(m_SkipGroup.alpha, target, step);
-            if (NarrationShowing && ((hover && mouse.leftButton.wasPressedThisFrame) || GameInput.Pause.WasPressedThisFrame()))
+            if (NarrationShowing && ((hover && mouse.leftButton.wasPressedThisFrame) || GameInput.Pause.WasPressedThisFrame() || GameInput.Skip.WasPressedThisFrame()))
                 m_SkipRequested = true;
+            // E on a spoken line skips it, and the rest of its conversation (StoryDirector.Conversation / Musing).
+            if (m_Talking && !GamePause.IsPaused && GameInput.Skip.WasPressedThisFrame())
+                m_TalkSkipped = true;
         }
 
         // ---- Objective and tutorial ----
@@ -260,7 +263,47 @@ namespace YBR.UI
         /// One subtitle line, held until Space or a click; with <paramref name="autoSeconds"/> it also moves
         /// on by itself after that long (for lines spoken while Dorothy is free to walk about).
         /// </summary>
+        bool m_Talking;
+        bool m_TalkSkipped;
+        int m_TalkRuns;
+
+        /// <summary>E was pressed during this conversation: its remaining lines are skipped too.</summary>
+        public bool TalkSkipped => m_TalkSkipped;
+
+        /// <summary>A conversation begins (its lines share one E-skip) / ends.</summary>
+        public void BeginTalkRun()
+        {
+            if (m_TalkRuns++ == 0)
+                m_TalkSkipped = false;
+        }
+
+        public void EndTalkRun()
+        {
+            if (--m_TalkRuns <= 0)
+            {
+                m_TalkRuns = 0;
+                m_TalkSkipped = false;
+            }
+        }
+
         public IEnumerator Talk(LocalizedString speaker, LocalizedString line, float autoSeconds = 0f)
+        {
+            if (m_TalkRuns == 0)
+                m_TalkSkipped = false;      // a line said on its own: E skips just it
+            if (m_TalkSkipped)
+                yield break;
+            m_Talking = true;
+            try
+            {
+                yield return TalkLine(speaker, line, autoSeconds);
+            }
+            finally
+            {
+                m_Talking = false;
+            }
+        }
+
+        IEnumerator TalkLine(LocalizedString speaker, LocalizedString line, float autoSeconds)
         {
             if (m_Subtitle != null)
             {
@@ -275,14 +318,16 @@ namespace YBR.UI
                 m_SpeakerText.Clear();
             m_LineText.Set(line);
             yield return FadeGroup(m_SubtitleGroup, 1f, 0.2f);
-            // A moment before Space counts, so a quick double press doesn't skip a line unread.
-            yield return new WaitForSeconds(0.35f);
-            if (autoSeconds > 0f)
-                yield return WaitForAdvanceOr(autoSeconds);
-            else
+            // A moment before Space counts, so a quick double press doesn't skip a line unread (E skips at once).
+            for (float t = 0f; t < 0.35f && !m_TalkSkipped; t += Time.deltaTime)
+                yield return null;
+            if (!m_TalkSkipped)
             {
-                yield return WaitForAdvance();
-                Audio.AudioDirector.PlayFlat("UI-01", 0.35f);
+                var wait = autoSeconds > 0f ? WaitForAdvanceOr(autoSeconds) : WaitForAdvance();
+                while (!m_TalkSkipped && wait.MoveNext())
+                    yield return wait.Current;
+                if (autoSeconds <= 0f && !m_TalkSkipped)
+                    Audio.AudioDirector.PlayFlat("UI-01", 0.35f);
             }
             yield return FadeGroup(m_SubtitleGroup, 0f, 0.15f);
         }

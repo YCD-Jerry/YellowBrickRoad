@@ -223,6 +223,9 @@ namespace YBR.EditorTools
                 log.AppendLine($"  ground cut: {Path(g.transform)} ({cut.vertexCount} vertices)");
             }
 
+            // ---- Nothing stands on the yellow brick road (the user, 2026-10-28) ----
+            log.Append(RoadClearance.Apply(scene, keep));
+
             // ---- References still pointing at what went ----
             int missing = 0;
             foreach (var behaviour in scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<MonoBehaviour>(true)))
@@ -299,14 +302,15 @@ namespace YBR.EditorTools
                 seams.Add(c.Exit);
             foreach (var collider in colliders)
             {
-                if (collider.isTrigger || collider.TryGetComponent<Renderer>(out _) || collider is MeshCollider || collider is CharacterController)
+                if (collider.isTrigger || Seen(collider.gameObject) || collider is MeshCollider || collider is CharacterController)
                     continue;
-                // Only walls nobody sees: a trunk's or a fence's collider sits beside the thing it stands for.
+                // Only walls nobody sees (a renderer switched off counts as none: Chapter 4's SouthWall, 2026-10-28):
+                // a trunk's or a fence's collider sits beside the thing it stands for.
                 var group = collider.transform.parent;
-                if (group != null && group.GetComponentInChildren<Renderer>(true) != null)
+                if (group != null && SeenBelow(group))
                     continue;
                 // Nor anyone in the story (a figure's body collider on its root, its model below).
-                if (collider.GetComponentInChildren<Renderer>(true) != null || collider.GetComponentInParent<CastMember>(true) != null
+                if (SeenBelow(collider.transform) || collider.GetComponentInParent<CastMember>(true) != null
                     || collider.GetComponent<UnityEngine.AI.NavMeshAgent>() != null)
                     continue;
                 var b = collider.bounds;
@@ -321,6 +325,16 @@ namespace YBR.EditorTools
                     }
                 }
             }
+        }
+
+        static bool Seen(GameObject g) => g.TryGetComponent<Renderer>(out var r) && r.enabled;
+
+        static bool SeenBelow(Transform t)
+        {
+            foreach (var r in t.GetComponentsInChildren<Renderer>(true))
+                if (r.enabled)
+                    return true;
+            return false;
         }
 
         static void CaptureAtmosphere(ChunkAtmosphere a, Light[] lights, Volume[] volumes, Camera[] cameras)

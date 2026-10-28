@@ -331,15 +331,40 @@ namespace YBR.Narrative
         /// <summary>A conversation: each (speaker, line) waits for Space. A null speaker is narration.</summary>
         protected IEnumerator Conversation(params (LocalizedString speaker, LocalizedString line)[] lines)
         {
-            foreach (var (speaker, line) in lines)
-                yield return m_Hud.Talk(speaker, line);
+            // E skips the rest of the conversation (the user, 2026-10-28); Space still goes line by line.
+            m_Hud.BeginTalkRun();
+            try
+            {
+                foreach (var (speaker, line) in lines)
+                {
+                    if (m_Hud.TalkSkipped)
+                        break;
+                    yield return m_Hud.Talk(speaker, line);
+                }
+            }
+            finally
+            {
+                m_Hud.EndTalkRun();
+            }
         }
 
         /// <summary>Lines that move on by themselves (Space still hurries them), while the player walks about.</summary>
         protected IEnumerator Musing(float secondsEach, params (LocalizedString speaker, LocalizedString line)[] lines)
         {
-            foreach (var (speaker, line) in lines)
-                yield return m_Hud.Talk(speaker, line, secondsEach);
+            m_Hud.BeginTalkRun();
+            try
+            {
+                foreach (var (speaker, line) in lines)
+                {
+                    if (m_Hud.TalkSkipped)
+                        break;
+                    yield return m_Hud.Talk(speaker, line, secondsEach);
+                }
+            }
+            finally
+            {
+                m_Hud.EndTalkRun();
+            }
         }
 
         // ---- Moving story figures ----

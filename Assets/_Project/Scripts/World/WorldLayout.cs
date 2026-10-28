@@ -139,16 +139,19 @@ namespace YBR.WorldMap
         public static Vector2[] SeamRoad(int chapter, IReadOnlyList<Vector2> bends)
         {
             var c = Get(chapter);
-            const float clear = 2f * SeamStraight + 1f;
+            // A bend kept just past the straight's far end made a kink (the user, 2026-10-28: "断层", between
+            // Chapters 2 and 3). Bends are dropped by how far along the road they lie, not how far away they are,
+            // so the curve has at least 6 m to ease into the straight.
+            const float clear = 3f * SeamStraight;
             var points = new List<Vector2>(bends);
             if (c.HasEntry)
             {
-                points.RemoveAll(p => Vector2.Distance(p, c.Entry) < clear);
+                points.RemoveAll(p => Vector2.Dot(p - c.Entry, c.Travel) < clear);
                 points.InsertRange(0, new[] { c.Entry, c.Entry + c.Travel * SeamStraight, c.Entry + c.Travel * 2f * SeamStraight });
             }
             if (c.HasExit)
             {
-                points.RemoveAll(p => Vector2.Distance(p, c.Exit) < clear);
+                points.RemoveAll(p => Vector2.Dot(c.Exit - p, c.Travel) < clear);
                 points.AddRange(new[] { c.Exit - c.Travel * 2f * SeamStraight, c.Exit - c.Travel * SeamStraight, c.Exit });
             }
             return points.ToArray();
