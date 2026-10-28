@@ -303,6 +303,13 @@ namespace YBR.UI
             m_Leaving = true;
             m_Fade.blocksRaycasts = true;
             yield return Fade(m_Fade, 1f, 1f);
+            // "World#N": the big map, opened at chapter N (docs/BIGMAP_DESIGN.md 3.4); else a chapter's own scene.
+            int mark = scene.IndexOf('#');
+            if (mark > 0 && int.TryParse(scene.Substring(mark + 1), out int chapter))
+            {
+                WorldMap.WorldStart.Request(chapter);
+                scene = scene.Substring(0, mark);
+            }
             SceneManager.LoadScene(scene);
         }
 

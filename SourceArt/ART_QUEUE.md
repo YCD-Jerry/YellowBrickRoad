@@ -1973,7 +1973,7 @@ Four panels in a row, the same camera in each: looking from the doorway of a gre
 
 
 ### [ART-189] 堪萨斯版多萝西四视图：旧碎花裙、不戴帽（给 Tripo，序章用）
-- 状态：已出图待 Claude 审核
+- 状态：已通过（v1），Tripo 进行中
 - 来由（总指挥 2026-10-28 傍晚）：原著里多萝西到芒奇金国才换上蓝白格子裙、戴遮阳帽；序章在堪萨斯要穿旧裙子。现在的 SK_Dorothy 帽子和头、裙子是同一块网格，删不掉，所以重新出图、重新走 Tripo。
 - 要求：**同一个人**——脸、发型、身材比例、年龄（12 岁）完全照 `ART-130` v2（dorothy14），只换衣服：褪色的灰玫瑰色碎花布裙（洗旧、膝下长度、短袖或半袖），旧围裙可选，棕色旧短靴（**不是银鞋**），**不戴帽子**，头发两条辫子露出。T-pose，正面/左/背/右四视图 + 四分之三，灰底，无文字，照 1900 原著不照电影。
 - 输出：`concept/ART-189_dorothy_kansas_v1.png`（整图）+ 拆成 `_front` `_left` `_back` `_right` `_threequarter`。
@@ -1982,9 +1982,10 @@ Four panels in a row, the same camera in each: looking from the doorway of a gre
 - ChatGPT 备注（2026-10-28）：内置 image_gen，整图 2172×724；按人物间空隙非等宽拆为 front/left/back/right/threequarter。参考 ART-130 dorothy14 v2 的角色及后来的 storybook v1 绘本脸方向；无帽、双辫、旧灰玫瑰碎花裙、旧棕靴、T-pose；正面最左手和三分之四最右手距画边仅数像素，侧面手臂有透视缩短；与参考图脸部一致性和新发型需审核。提示词见 `concept/ART-189_generation_prompt_v1.md`。
 
 ## T. 第一章树种（2026-10-28 傍晚，总指挥；用户反馈"树都比较粗糙"，免费 CC0 包都是同档低模，改走 GPT 设定图 → Tripo）
+- **Claude 审核（2026-10-28 晚，美术流水线）：通过 v1。** T-pose 标准，四视齐，`_left` 朝画面左、`_right` 朝右，可直接进 Tripo 多视图的 左侧/右侧 格；旧灰玫瑰碎花裙、白领、旧棕系带靴、不戴帽，和原著第一章的灰色堪萨斯相符，脸和 ART-130 是同一个女孩。两条辫子照单里的要求。下一步 Tripo P2.0 → `Art/Characters/Dorothy/SK_DorothyKansas.fbx`。
 
 ### [ART-188] 第一章四种树的设定图（给 Tripo）
-- 状态：已出图待 Claude 审核
+- 状态：已通过（v1），Tripo 进行中
 - 画风：照 `concept/ART-136` v2 第一章总览和 STYLE B，晴朗通透、手绘感、写实比例，不要卡通粘土感；照 1900 原著不照电影。
 - 四种树，每种一张图：**正面 + 四分之三** 两个视图并排，灰底（#808080），无地面阴影、无文字，整棵树完整入画（含树根和树冠顶）：
   1. `fruit`：挂红果的大果树（ART-136 左上那棵"鸟树"），粗干、宽冠、果子清楚；
@@ -1995,6 +1996,7 @@ Four panels in a row, the same camera in each: looking from the doorway of a gre
 - 用途：美术流水线照图做 Tripo H3.1（去光照、PBR），原点树干底部中心；Blender 里出三档 LOD（近 ≤8k 三角、中 ≤1.5k、远 ≤300 或面片），交付 `Assets/_Project/Art/Environment/Ch1/SM_Tree_<Fruit|Round|Birch|Pine>.fbx` + `T_Tree_<名>_BaseColor.png`；第一章会话接线（近处和剧情区用 Tripo 树，远圈先留 Quaternius；树干胶囊碰撞照旧）。其他章以后按需复用。
 
 - ChatGPT 备注（2026-10-28）：内置 image_gen，四种整图与 front、threequarter 各一张均已交付；fruit 1774×887、round 和 birch 1536×1024、pine 1448×1086，按两树间空隙拆分。果树枝叶果子细、普通阔叶树叶团繁密、白桦叶略黄绿、松树针叶偏宽片；两视枝叶并非精确旋转对应，不能保证严格建模一致性；树根完整且灰底无地面。模型与 LOD 尚未生成。实际提示词 `concept/ART-188_generation_prompts_v1.md`。
+- **Claude 审核（2026-10-28 晚，美术流水线）：四种都通过 v1。** 每张整树入画、树根完整、灰底无地面，两视剪影各不相同：果树粗干宽冠、红果清楚；圆冠树分团；白桦白干黑斑；松树塔形。两视枝叶对不上不要紧，H3.1 用正面单图生成，四分之三只作对照。下一步 Tripo H3.1 → 三档 LOD → `Art/Environment/Ch1/SM_Tree_*`。
 
 ## U. 第三章 · 铁皮人往事六格连环画（2026-10-28 傍晚，总指挥；第三章会话转用户决定：去掉皮影戏，小屋门封死，往事改用 GPT 漫画）
 

@@ -1,6 +1,6 @@
 # 大地图设计：第一到第四章拼成一条黄砖路
 
-> 状态：**设计稿，等总指挥批准**。批准前不改任何代码。
+> 状态：**总指挥 2026-10-28 晚批准（带修改，见第 7、8 节）**。A、B 步已完成（第 8 节）；C 步清单已发给各章会话。
 > 作者："大地图"会话（Opus 5.5 High），2026-10-28 傍晚。
 > 用户原话（2026-10-28 傍晚）：「把这四个地图合到一块。毕竟是沿着黄砖路走，所以理所应当的黄砖路应该是长长的一条。当然我知道这样地图加载起来会非常慢，所以你可以以分段加载。但无论怎么样，你要把这四个地图给它拼到一块上。形成一个大地图。」
 > 范围：第一章 `Ch1_FirstDay`、第二章 `Ch2_Scarecrow`、第三章 `Ch3_TinWoodman`、第四章 `Ch4_CowardlyLion`。序章、第五章、第六章这次不并，但留好第五章的接口（第 1.6 节）。
@@ -177,13 +177,13 @@
 
 `WorldStory`（世界场景）记着当前章、每块的导演和完成状态；同一时刻只有一个导演在"演"，其余导演要么在等 `WaitForTurn`，要么已经 `ApplyDoneState`。
 
-### 3.2 章节标题卡
+### 3.2 章节标题卡（总指挥 2026-10-28 晚改定）
 
-跨过第 N 章的入口线 → `WaitForTurn` 放行 → 导演照原来的开场走：黑屏、标题卡、开场旁白页、淡入。第一轮**保持现在的开场不变**（改动最小，用户一看就懂"新的一章开始了"）。
+> 总指挥原话：「接缝处不要黑屏。用户要的就是一条连续的路，走过去时黑屏会打断这种感觉。跨过接缝时，章节标题卡在画面上方淡入、停 3–4 秒、淡出，玩家一直能控制、能转镜头。各章开场的旁白页照用（是叠在画面上的一页纸）。第一章的开场黑屏保留，因为那是从序章坠落过来的。」
 
-跨入新章时**不瞬移玩家**：她就在入口线上，导演开场的 `SetPlayerControl(false)` 让她站住，黑屏挡住天光切换。第二到四章开场原来会把她放到出生点（离入口 8~14 m），世界模式下这一步跳过；需要她站到某个位置的剧情，导演自己用 `WalkTo` 走过去。
-
-第二轮可以做"不黑屏"的版本：标题卡叠在实时画面上，她一边走一边出现字，旁白页改成字幕。这是用户要拍板的感觉问题，第一轮不做。
+- **走过接缝进入新章**（`ContinuousOpening` 为真）：不黑屏；`Hud.ShowTitleBanner` 在画面上方淡入章号和章名（用标题卡的字图，不带插画也不带黑底），停 3.5 秒后淡出；导演不等它，玩家一直能走、能转镜头。开场旁白页照常显示（叠在实时画面上的一页纸）。
+- **从选章/读档进入，或第一章**：和现在一样（黑屏 → 标题卡 → 旁白页 → 淡入）。第一章在大地图上永远是起点，所以它的开场黑屏保留。
+- 跨入新章时**不瞬移玩家**；需要她站到某处的剧情，导演用 `WalkTo` 带过去。
 
 ### 3.3 存档和读档
 
@@ -338,6 +338,17 @@ B 和 C 的界线：C 依赖 B 的 `WaitForTurn`、`EndChapter`、`OzLand` 新�
 
 ## 7. 待总指挥决定的事
 
+**总指挥 2026-10-28 晚的回复**（原问题留在下面）：
+
+1. 同意：第一章转 180°，二到四章只平移。
+2. 同意：天光跟着剧情变。实现上在**本章开始的那一刻**切换（走过接缝时 6 秒淡变，从选章进入时立刻），不在上一章章末黑屏时切，因为接缝不再黑屏。
+3. **改**：接缝处不黑屏，见 3.2 节。
+4. 同意：按章存档。
+5. 同意：回头最多回到上一块。
+6、7. **改**："沿着黄砖路"会话没在运行，B 步（共享脚本）归大地图会话；只改第 4 节列出的地方，`k_UseWorld = false` 时每一章必须和现在完全一样。A、B 做完再进 C；C 由大地图会话给各章会话发清单并抄送总指挥；B 编译要避开别的章正在重建的时候。
+
+原问题：
+
 1. 批准第 1.2 节的方向（第一章转 180°，二到四章只平移）。
 2. 批准"天光跟剧情走，不跟位置走"（1.5 节）。
 3. 批准第一轮保留黑屏开场和标题卡（3.2 节），不黑屏版本留给用户以后拍板。
@@ -345,3 +356,71 @@ B 和 C 的界线：C 依赖 B 的 `WaitForTurn`、`EndChapter`、`OzLand` 新�
 5. 回头只许回一块（3.6 节）。
 6. `Hud.cs` 的加载卡和加载提示派给谁（我或沿着黄砖路）。
 7. 4.2 节的顺序，以及 B 步派给"沿着黄砖路"会话。
+
+---
+
+## 8. A、B 步实现说明（2026-10-28 晚，大地图会话）
+
+都已编译通过。`MenuBuilder.k_UseWorld` 默认是 `false`，所以菜单、场景列表、存档和每一章的场景都和以前一样。
+
+### 8.1 新文件（大地图会话）
+
+| 文件 | 内容 |
+|---|---|
+| `Scripts/World/LandFrame.cs` | 地块框（`YBR.Gameplay`）：南/北接缝的 z、20 m 过渡、`HillScale(z)`、`Contains(z)` |
+| `Scripts/World/WorldLayout.cs` | 表：第一章转 180°、出口 (4, -180)；第二章 (2, -54)→(3, 55)；第三章 (1, -58)→(0, 64)；第四章入口 (1, -66)。算出的平移：第二章 (-6, 0, 234)、第三章 (-4, 0, 347)、第四章 (-5, 0, 477)。`SeamRoad` 给主路两端加直段 |
+| `Scripts/World/ChunkRoot.cs` | 地块根：本章坐标和世界坐标互换、`GroundHeight(world)`、切片队列（每帧 4 ms）、异步烘导航、`Ready` |
+| `Scripts/World/CastMember.cs`、`WorldCast.cs` | 伙伴标记；`Adopt(角色, 物体)`、`Get`、`Changed`；地块加载进来时去掉重复的伙伴，并按剧情收养该在队里的 |
+| `Scripts/World/WorldStory.cs` | 当前章、完成表、`IsTurn`、`Begin`、`BegunBySeam`、`Complete` |
+| `Scripts/World/WorldStart.cs` | `WorldStart.Request/Consume`；`WorldSave`（键 `ybr.world.chapter`） |
+| `Scripts/World/WorldRig.cs` | 世界里唯一的 HUD、镜头、多萝西、托托 |
+| `Scripts/World/ChunkAtmosphere.cs`、`WorldAtmosphere.cs` | 每章天光（导出时自动抄）；本章开始时淡变过去 |
+| `Scripts/Editor/TileExport.cs` | `Begin(章, asTile)`、`Drop`、`Cast`、`SeamRoad`、`SaveTile`（见 8.3） |
+
+### 8.2 共享脚本的改动（只在地块里或世界模式下生效）
+
+| 文件 | 改动 |
+|---|---|
+| `OzLand.cs` | `Height/GroundHeight(x, z, in LandFrame)`；构建期的 `OzLand.Frame` 和 `UseFrame(frame)`；不传框时和原来完全一样 |
+| `RoadPath.cs` | 有 `ChunkRoot` 时：在本章坐标里铺路、按地块框贴地；模块数取整，再微微拉伸（≤ 2%），让两端正好落在接缝上；在世界里分帧构建；`Locate`/`PointAt` 进出都用世界坐标 |
+| `GrassField.cs` | 有 `ChunkRoot` 时：本章坐标、按地块框贴地、接缝外不长草、在世界里分帧构建 |
+| `NavMeshRuntimeBaker.cs` | 在世界里交给 `ChunkRoot.BakeAsync`：只收集子物体、异步烘；烘完把提前醒来、还不在导航网格上的寻路体放回网格 |
+| `StoryDirector.cs` | `InWorld`、`WorldChapter`、`WaitForTurn()`、`ContinuousOpening`、`OpeningBlack()`、`OpeningTitle(title, n)`、`OpeningFadeIn(s)`、`EndChapter(n, endCard)`、`virtual BindCast()`、`virtual ApplyDoneState()`、`SetFog(d)`、`ChapterFog`、`GroundAt(world)`；在世界里 Awake 时从 `WorldRig` 补上 HUD、镜头、多萝西和托托 |
+| `Hud.cs` | `ShowTitleBanner(title, n)`（3.2 节）、`FadeAlpha` |
+| `MainMenu.cs` | 场景名是 `World#N` 时，先 `WorldStart.Request(N)` 再加载 `World` |
+| `MenuBuilder.cs` | `k_UseWorld`（默认 false）；为真时地图上第 1~4 站打开 `World#N`，场景列表换成 `World` 加四个地块 |
+
+加载卡和加载提示（`Hud`）放到 D 步，和 `World` 场景一起做。第 4.1 节说的给 `BuildMeadowGround` 加裁剪参数不需要了：`TileExport` 存地块时直接按地块框切地面网格。
+
+### 8.3 各章 builder 的做法（C 步）
+
+builder 构建**两次**：菜单项照旧建单章场景（行为一点不变）；新加的 `BuildChapterNTile()` 用同一段代码建地块。
+
+```csharp
+[MenuItem("YBR/Build/Chapter 2 (The Scarecrow)")]
+public static void BuildChapter2() => BuildChapter2(false);
+public static void BuildChapter2Tile() => BuildChapter2(true);     // YBR/Build/World 调它
+
+static void BuildChapter2(bool asTile)
+{
+    using var tile = TileExport.Begin(2, asTile);      // 地块：地面向接缝变平；单章：什么都不做
+    ...
+    s_Ch2Road = Curve(TileExport.SeamRoad(bends));    // 只给穿过接缝的那条主路
+    ...
+    TileExport.Cast(scarecrowRoot, CastRole.Scarecrow);   // 伙伴标记（两次都加；单章里不起作用）
+    ...
+    if (asTile) { TileExport.SaveTile(scene, 2); return; }
+    EditorSceneManager.SaveScene(scene, k_Ch2ScenePath);  // 单章：照旧
+    ...
+}
+```
+
+`SaveTile` 会自动做这些事：
+
+- 记下多萝西和托托的起点（`ChapterStart`、`TotoStart`），抄下本章的天光。
+- 去掉世界里已经有一份的东西：多萝西、托托、玩家镜头（只去主镜头和导演的 `m_PlayerCamera`，剧情用的镜头保留）、`CameraLookDriver`、`CameraFx`、HUD、暂停菜单、EventSystem、屏幕画布、太阳、全局 Volume、`ColorGrade`、`Clouds`，以及导演物体上的 `CursorController`、`DebugHotkeys`、`AudioDirector`。
+- 去掉接缝 25 m 以内、挡在路上（锚点左右 4 m）的隐形墙。
+- 去掉接缝以外的东西，导演引用的物体除外。
+- 按地块框切开地面网格（大于 60×60 m 的网格）。
+- 把剩下的东西挂到 `Chunk` 根下，摆到地图上的位置，存成 `Assets/_Project/Scenes/World/ChN_Tile.unity`。
+- 在控制台列出所有 `REBIND`：还指向被去掉的物体、而基类又不会补的引用。这些要在导演的 `BindCast` 里补上。

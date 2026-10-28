@@ -452,6 +452,55 @@ namespace YBR.UI
             NarrationShowing = false;
         }
 
+        CanvasGroup m_Banner;
+        LocalizedTMP m_BannerTitle;
+        ChoiceLettering[] m_BannerLettering;
+
+        /// <summary>
+        /// On the big map, walking into a chapter across a seam (docs/BIGMAP_DESIGN.md 3.2): the title card's
+        /// number and name, without its painting or black, at the top of the live picture. It fades in, holds
+        /// `holdSeconds` and fades out; nothing waits on it, nothing is blocked, the camera stays hers.
+        /// </summary>
+        public IEnumerator ShowTitleBanner(LocalizedString title, int chapter, float holdSeconds = 3.5f)
+        {
+            if (m_CardTitle == null || m_CardGroup == null)
+                yield break;
+            if (m_Banner == null)
+            {
+                // A copy of the card's lettering, made once, on the HUD's canvas over everything but the fade.
+                var host = new GameObject("TitleBanner", typeof(RectTransform), typeof(CanvasGroup));
+                var rect = (RectTransform)host.transform;
+                rect.SetParent(m_CardGroup.transform.parent, false);
+                rect.SetSiblingIndex(m_CardGroup.transform.GetSiblingIndex());
+                rect.anchorMin = Vector2.zero;
+                rect.anchorMax = Vector2.one;
+                rect.offsetMin = rect.offsetMax = Vector2.zero;
+                var copy = Instantiate(m_CardTitle.gameObject, rect, false);
+                var copyRect = (RectTransform)copy.transform;
+                copyRect.anchorMin = new Vector2(0.1f, 0.7f);
+                copyRect.anchorMax = new Vector2(0.9f, 0.86f);
+                copyRect.offsetMin = copyRect.offsetMax = Vector2.zero;
+                copyRect.localScale = Vector3.one * 0.72f;
+                m_Banner = host.GetComponent<CanvasGroup>();
+                m_Banner.blocksRaycasts = false;
+                m_Banner.interactable = false;
+                m_BannerTitle = copy.GetComponent<LocalizedTMP>();
+                m_BannerLettering = copy.GetComponentsInChildren<ChoiceLettering>(true);
+            }
+            m_Banner.alpha = 0f;
+            yield return title.GetLocalizedStringAsync();
+            m_BannerTitle.Set(title);
+            if (chapter >= 0 && m_BannerLettering.Length >= 2)
+            {
+                m_BannerLettering[0].Show("ch_number_" + chapter);
+                var chapterName = m_BannerLettering[1];
+                chapterName.Show(chapterName.Has("ch_title_" + chapter) ? "ch_title_" + chapter : "ch_name_" + chapter);
+            }
+            yield return FadeGroup(m_Banner, 1f, 1.4f);
+            yield return Wait(holdSeconds);
+            yield return FadeGroup(m_Banner, 0f, 1.6f);
+        }
+
         /// <summary>
         /// Until Space or a click, or `seconds` of unpaused time. While the game is paused the clock stops and
         /// Space belongs to the pause menu (Chapter 5 found lines moving on behind it).
@@ -497,6 +546,9 @@ namespace YBR.UI
         // ---- Fade ----
 
         public void SetFadeInstant(float alpha) => m_Fade.alpha = alpha;
+
+        /// <summary>How black the screen is now (0 clear, 1 black).</summary>
+        public float FadeAlpha => m_Fade != null ? m_Fade.alpha : 0f;
 
         public IEnumerator FadeTo(float alpha, float seconds) => FadeGroup(m_Fade, alpha, seconds);
 

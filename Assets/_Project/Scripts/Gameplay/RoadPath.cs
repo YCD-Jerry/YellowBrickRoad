@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Rendering;
+using YBR.WorldMap;
 
 namespace YBR.Gameplay
 {
@@ -10,6 +11,9 @@ namespace YBR.Gameplay
     /// It is cut into chunks of a few modules, each its own renderer, so the stretches off screen aren't drawn.
     /// In play each chunk also gets a MeshCollider, so feet (FootGrounder) and walkers stand on the bricks'
     /// tops, not on the ground a few centimetres below them.
+    /// On the big map (docs/BIGMAP_DESIGN.md 1.3) the road lies in its tile: its course and the ground are in the
+    /// chapter's own coordinates (ChunkRoot), the modules are stretched a little so a whole number of them ends
+    /// exactly on each seam, and the World builds it a slice a frame. In a chapter's own scene none of that happens.
     /// </summary>
     [ExecuteAlways]
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
@@ -26,6 +30,7 @@ namespace YBR.Gameplay
 
         readonly System.Collections.Generic.List<GameObject> m_Chunks = new();
         float[] m_Run;
+        int m_Generation;
 
         public Vector2[] Points => m_Points;
         public float HalfWidth => m_HalfWidth;
@@ -62,17 +67,26 @@ namespace YBR.Gameplay
         /// <summary>How far along the road the point nearest p is, and how far p is from the road's middle.</summary>
         public float Locate(Vector3 p, out float across)
         {
+            var tile = ChunkRoot.Of(this);
+            if (tile != null)
+                p = tile.ToLand(p);
             across = OzLand.DistanceToPolyline(new Vector2(p.x, p.z), m_Points, out float along);
             return along;
         }
 
         /// <summary>The point on the road's middle, on the ground, `along` metres from its start.</summary>
-        public Vector3 PointAt(float along) => Sample(along, out _);
+        public Vector3 PointAt(float along)
+        {
+            var tile = ChunkRoot.Of(this);
+            var p = Sample(along, out _, tile);
+            return tile != null ? tile.ToWorld(p) : p;
+        }
 
         void OnEnable() => Build();
 
         void OnDisable()
         {
+            m_Generation++;
             foreach (var chunk in m_Chunks)
             {
                 if (chunk == null)
@@ -103,7 +117,8 @@ namespace YBR.Gameplay
             }
         }
 
-        Vector3 Sample(float along, out Vector3 forward)
+        /// <summary>The road's middle `along` metres in, in its course's coordinates (a tile's own, or the world's).</summary>
+        Vector3 Sample(float along, out Vector3 forward, ChunkRoot tile)
         {
             var runs = Runs;
             int last = m_Points.Length - 1;
@@ -122,13 +137,30 @@ namespace YBR.Gameplay
             var before = i > 0 ? (a - m_Points[i - 1]).normalized : here;
             var dir = t < 0.5f ? Vector2.Lerp(before, here, 0.5f + Mathf.Clamp01(t)) : Vector2.Lerp(here, next, Mathf.Clamp01(t) - 0.5f);
             forward = new Vector3(dir.x, 0f, dir.y).normalized;
-            return new Vector3(p.x, OzLand.GroundHeight(p.x, p.y), p.y);
+            return new Vector3(p.x, Ground(p.x, p.y, tile), p.y);
         }
+
+        static float Ground(float x, float z, ChunkRoot tile) =>
+            tile != null ? OzLand.GroundHeight(x, z, tile.Frame) : OzLand.GroundHeight(x, z);
 
         void Build()
         {
-            if (m_Module == null || m_Points == null || m_Points.Length < 2 || !m_Module.isReadable)
+            if (ChunkRoot.Defers(this))
+            {
+                ChunkRoot.Of(this).Enqueue(this, BuildSteps());
                 return;
+            }
+            var steps = BuildSteps();
+            while (steps.MoveNext()) { }
+        }
+
+        /// <summary>The road, one chunk of modules per step.</summary>
+        System.Collections.IEnumerator BuildSteps()
+        {
+            if (m_Module == null || m_Points == null || m_Points.Length < 2 || !m_Module.isReadable)
+                yield break;
+            int generation = m_Generation;
+            var tile = ChunkRoot.Of(this);
             var source = m_Module.vertices;
             var bounds = m_Module.bounds;
             // Which of the module's axes is along the road (longest), across it, and up (thinnest)?
@@ -146,18 +178,31 @@ namespace YBR.Gameplay
             float acrossMid = bounds.center[acrossAxis];
 
             int modules = Mathf.CeilToInt(Length / moduleLength);
+            float stretch = 1f;
+            if (tile != null)
+            {
+                // On the map: a whole number of modules, stretched a hair, so the road ends on its seams.
+                modules = Mathf.Max(1, Mathf.RoundToInt(Length / moduleLength));
+                stretch = Length / (modules * moduleLength);
+            }
             var uv = m_Module.uv;
             bool hasUv = uv.Length == source.Length;
             var subTriangles = new int[m_Module.subMeshCount][];
             for (int sub = 0; sub < subTriangles.Length; sub++)
                 subTriangles[sub] = m_Module.GetTriangles(sub);
             var origin = transform.position;
+            // Course coordinates to this object's own: the world less where it stands, or a tile's own through its root.
+            var toLocal = tile != null ? transform.worldToLocalMatrix * tile.transform.localToWorldMatrix : Matrix4x4.Translate(-origin);
             var materials = GetComponent<MeshRenderer>().sharedMaterials;
             GetComponent<MeshFilter>().sharedMesh = null;      // the chunks draw the road
 
             int perChunk = Mathf.Max(1, m_ModulesPerChunk);
             for (int first = 0; first < modules; first += perChunk)
             {
+                if (first > 0)
+                    yield return null;
+                if (generation != m_Generation)
+                    yield break;
                 int count = Mathf.Min(perChunk, modules - first);
                 var vertices = new Vector3[source.Length * count];
                 var uvs = hasUv ? new Vector2[vertices.Length] : null;
@@ -166,12 +211,12 @@ namespace YBR.Gameplay
                     for (int v = 0; v < source.Length; v++)
                     {
                         var s = source[v];
-                        float along = (first + m) * moduleLength + (s[alongAxis] - alongMin);
-                        var middle = Sample(along, out var forward);
+                        float along = ((first + m) * moduleLength + (s[alongAxis] - alongMin)) * stretch;
+                        var middle = Sample(along, out var forward, tile);
                         var right = Vector3.Cross(Vector3.up, forward);
                         var world = middle + right * ((s[acrossAxis] - acrossMid) * acrossSign);
-                        world.y = OzLand.GroundHeight(world.x, world.z) + s[upAxis] * upSign + m_Lift;
-                        vertices[m * source.Length + v] = world - origin;
+                        world.y = Ground(world.x, world.z, tile) + s[upAxis] * upSign + m_Lift;
+                        vertices[m * source.Length + v] = tile != null ? toLocal.MultiplyPoint3x4(world) : world - origin;
                         if (uvs != null)
                             uvs[m * source.Length + v] = uv[v];
                     }

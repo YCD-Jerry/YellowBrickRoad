@@ -5,10 +5,12 @@ using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.Localization;
+using UnityEngine.SceneManagement;
 using YBR.Audio;
 using YBR.Core;
 using YBR.Gameplay;
 using YBR.UI;
+using YBR.WorldMap;
 
 namespace YBR.Narrative
 {
@@ -48,8 +50,157 @@ namespace YBR.Narrative
 
         protected virtual void Awake()
         {
+            if (InWorld)
+            {
+                TakeRig(WorldRig.Instance);
+                BindCast();
+                WorldCast.Changed += OnCastChanged;
+            }
             GameInput.EnsureEnabled();
             LetPlayerThroughCompanions();
+        }
+
+        // ---------------------------------------------------------------- The big map (docs/BIGMAP_DESIGN.md 3)
+        // In a chapter's own scene none of this does anything: InWorld is false, WaitForTurn is never awaited
+        // (call it as `if (InWorld) yield return WaitForTurn();`), EndChapter does what every chapter did before.
+
+        /// <summary>This director is in a tile on the big map (the World scene is loaded).</summary>
+        protected bool InWorld => WorldRig.Instance != null && ChunkRoot.Of(this) != null;
+
+        /// <summary>This director's chapter (its tile's), or -1 in a chapter's own scene.</summary>
+        protected int WorldChapter => ChunkRoot.Of(this) is { } tile ? tile.Chapter : -1;
+
+        /// <summary>This chapter was walked into across a seam: open over the live picture, no black (the commander, 2026-10-28).</summary>
+        protected bool ContinuousOpening => InWorld && WorldStory.BegunBySeam(WorldChapter);
+
+        /// <summary>
+        /// Hold here until it is this chapter's turn: the one before is done and Dorothy has crossed into this
+        /// tile (or the World started here). If the chapter is already done (she walked back into its tile),
+        /// ApplyDoneState and wait for ever. Put everything that touches Dorothy, the HUD or the light after it.
+        /// </summary>
+        protected IEnumerator WaitForTurn()
+        {
+            if (!InWorld)
+                yield break;
+            int chapter = WorldChapter;
+            if (WorldStory.IsDone(chapter))
+            {
+                ApplyDoneState();
+                while (true)
+                    yield return null;
+            }
+            while (!WorldStory.IsTurn(chapter, m_Player.transform.position))
+                yield return null;
+            BindCast();
+            WorldStory.Begin(chapter);
+        }
+
+        /// <summary>Black before the opening, unless she walked in across a seam.</summary>
+        protected void OpeningBlack()
+        {
+            if (!ContinuousOpening)
+                m_Hud.SetFadeInstant(1f);
+        }
+
+        /// <summary>
+        /// The chapter's title: the full card as always, or walked in across a seam, a banner at the top of the
+        /// live picture that fades in, holds 3-4 s and fades out while she walks on (it doesn't wait for it).
+        /// </summary>
+        protected IEnumerator OpeningTitle(LocalizedString title, int chapter)
+        {
+            if (ContinuousOpening)
+            {
+                StartCoroutine(m_Hud.ShowTitleBanner(title, chapter));
+                yield break;
+            }
+            yield return m_Hud.ShowTitleCard(title, chapter);
+        }
+
+        /// <summary>Out of the opening's black (nothing to do when there was none).</summary>
+        protected IEnumerator OpeningFadeIn(float seconds)
+        {
+            if (ContinuousOpening && m_Hud.FadeAlpha <= 0f)
+                yield break;
+            yield return m_Hud.FadeTo(0f, seconds);
+        }
+
+        /// <summary>
+        /// The chapter's last step, after its closing pages: mark it done; in a chapter's own scene (or the map's
+        /// last chapter) show the end card and go back to the map as always; on the big map with a chapter
+        /// still ahead, fade back in and give her the road again.
+        /// </summary>
+        protected IEnumerator EndChapter(int chapter, LocalizedString endCard)
+        {
+            GameSettings.CompleteChapter(chapter);
+            if (InWorld)
+            {
+                WorldStory.Complete(chapter);
+                if (WorldStory.HasNext(chapter))
+                {
+                    yield return m_Hud.FadeTo(0f, 1.5f);
+                    SetPlayerControl(true);
+                    yield break;
+                }
+            }
+            bool hasMap = Application.CanStreamedLevelBeLoaded("MainMenu");
+            m_Hud.SetContinueText(UI(hasMap ? "ui_to_map" : "ui_restart"));
+            yield return m_Hud.ShowNarration(endCard);
+            SceneManager.LoadScene(hasMap ? "MainMenu" : SceneManager.GetActiveScene().name);
+        }
+
+        /// <summary>
+        /// On the big map: point the companion fields at the ones walking with her (WorldCast), since this tile's
+        /// own copies are dropped once someone joined. Called on waking, when the turn comes and whenever someone
+        /// joins; keep it idempotent. Nothing to do for Dorothy and Toto (the rig's, set before this).
+        /// </summary>
+        protected virtual void BindCast() { }
+
+        /// <summary>On the big map, the tile came back after the chapter was done: set it as the story left it (no replay).</summary>
+        protected virtual void ApplyDoneState() { }
+
+        /// <summary>Sets the fog; on the big map it also tells the World's light to leave the fog to this chapter.</summary>
+        protected void SetFog(float density)
+        {
+            if (InWorld)
+                WorldAtmosphere.TakeFog();
+            RenderSettings.fogDensity = density;
+        }
+
+        /// <summary>The chapter's own fog (what it was built with), even while the World's light is still easing in.</summary>
+        protected float ChapterFog => InWorld && ChunkRoot.Of(this).GetComponentInChildren<ChunkAtmosphere>() is { } a ? a.FogDensity : RenderSettings.fogDensity;
+
+        /// <summary>The ground's height under a world point, in this chapter's land (tile frame on the big map).</summary>
+        protected float GroundAt(Vector3 world) => ChunkRoot.GroundHeightAt(this, world);
+
+        void OnCastChanged()
+        {
+            if (this == null)
+            {
+                WorldCast.Changed -= OnCastChanged;
+                return;
+            }
+            BindCast();
+            LetPlayerThroughCompanions();
+        }
+
+        /// <summary>A tile's director has no camera, HUD, Dorothy or Toto of its own: it takes the World's.</summary>
+        void TakeRig(WorldRig rig)
+        {
+            if (rig == null)
+                return;
+            m_Hud = rig.Hud;
+            m_Cursor = rig.Cursor;
+            m_Look = rig.Look;
+            m_PlayerCamera = rig.PlayerCamera;
+            m_CameraFx = rig.CameraFx;
+            m_Grade = rig.Grade;
+            m_Player = rig.Player;
+            m_Interactor = rig.Interactor;
+            m_Hand = rig.Hand;
+            m_WarmGlow = rig.WarmGlow;
+            m_Toto = rig.Toto;
+            m_TotoBark = rig.TotoBark;
+            m_TotoAnim = rig.TotoAnim;
         }
 
         /// <summary>

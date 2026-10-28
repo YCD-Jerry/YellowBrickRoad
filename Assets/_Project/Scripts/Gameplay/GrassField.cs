@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using YBR.WorldMap;
 
 namespace YBR.Gameplay
 {
@@ -10,6 +11,8 @@ namespace YBR.Gameplay
     /// round the house, thick near it and thinning out, kept off the roads, paths, brook and houses.
     /// Sown when the scene loads (a fixed seed, so always the same meadow) into chunks that are culled
     /// on their own; the OzGrass shader sways them in the wind. Walked through, so no collider.
+    /// On the big map (docs/BIGMAP_DESIGN.md 1.4) it is sown in its tile's own coordinates, stops at the seams,
+    /// and the World sows it a cell a frame; in a chapter's own scene none of that happens.
     /// </summary>
     [ExecuteAlways]
     public class GrassField : MonoBehaviour
@@ -50,6 +53,9 @@ namespace YBR.Gameplay
 
         readonly List<GameObject> m_Chunks = new();
         Rect[] m_LaneBounds;
+        int m_Generation;
+        // On the big map: the tile this field lies in (its spots are in the chapter's own coordinates), else null.
+        ChunkRoot m_Tile;
 
         /// <summary>
         /// Where and how thick, before Configure: a field centred elsewhere than the world's middle, or one sown
@@ -89,6 +95,7 @@ namespace YBR.Gameplay
 
         void OnDisable()
         {
+            m_Generation++;
             foreach (var chunk in m_Chunks)
             {
                 if (chunk == null)
@@ -113,8 +120,24 @@ namespace YBR.Gameplay
 
         void Build()
         {
-            if (m_Material == null)
+            if (ChunkRoot.Defers(this))
+            {
+                ChunkRoot.Of(this).Enqueue(this, BuildSteps());
                 return;
+            }
+            var steps = BuildSteps();
+            while (steps.MoveNext()) { }
+        }
+
+        /// <summary>The field, a few cells per step.</summary>
+        System.Collections.IEnumerator BuildSteps()
+        {
+            if (m_Material == null)
+                yield break;
+            int generation = m_Generation;
+            m_Tile = ChunkRoot.Of(this);
+            // Spot coordinates to this object's own: as they are, or a tile's own through its root.
+            var toLocal = m_Tile != null ? transform.worldToLocalMatrix * m_Tile.transform.localToWorldMatrix : Matrix4x4.identity;
             m_LaneBounds = new Rect[m_Lanes.Length];
             for (int i = 0; i < m_Lanes.Length; i++)
             {
@@ -146,6 +169,10 @@ namespace YBR.Gameplay
             {
                 for (int cz = 0; cz < cells; cz++)
                 {
+                    if (m_Tile != null && (cx > 0 || cz > 0))
+                        yield return null;
+                    if (generation != m_Generation)
+                        yield break;
                     vertices.Clear();
                     uvs.Clear();
                     colours.Clear();
@@ -164,7 +191,8 @@ namespace YBR.Gameplay
                         if (keep * m_DenseDensity >= density)
                             continue;
                         int cell = Cell(p, kind);
-                        AddTuft(new Vector3(x, OzLand.GroundHeight(x, z), z), yaw, scale, cell, tint, vertices, uvs, colours, normals, triangles);
+                        var root = m_Tile != null ? toLocal.MultiplyPoint3x4(new Vector3(x, OzLand.GroundHeight(x, z, m_Tile.Frame), z)) : new Vector3(x, OzLand.GroundHeight(x, z), z);
+                        AddTuft(root, yaw, scale, cell, tint, vertices, uvs, colours, normals, triangles);
                         TuftCount++;
                     }
                     if (vertices.Count == 0)
@@ -198,6 +226,8 @@ namespace YBR.Gameplay
             float r = (p - m_Centre).magnitude;
             if (r >= m_OuterRadius)
                 return 0f;
+            if (m_Tile != null && !m_Tile.Frame.Contains(p.y))
+                return 0f;      // nothing past the seams: the next chapter's field takes over there
             if (m_OnlyIn.Length > 0)
             {
                 bool inside = false;

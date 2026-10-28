@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -23,6 +24,19 @@ namespace YBR.EditorTools
 
         /// <summary>Chapter scenes in map order; empty until a chapter is built.</summary>
         static readonly string[] k_ChapterScenes = { "Ch0_Prologue", "Ch1_FirstDay", "Ch2_Scarecrow", "Ch3_TinWoodman", "Ch4_CowardlyLion", "Ch5_PoppyField", "Ch6_EmeraldCity", "", "" };
+
+        /// <summary>
+        /// Chapters 1-4 as one big map (docs/BIGMAP_DESIGN.md): the map's stops open the World at that chapter,
+        /// and the build ships the World and its tiles instead of those chapters' own scenes. Off, everything is
+        /// exactly as before (the fallback, design 6); rebuild the main menu after changing it.
+        /// </summary>
+        public static readonly bool k_UseWorld = false;
+
+        static bool OnTheBigMap(int chapter) => k_UseWorld && WorldMap.WorldLayout.Has(chapter);
+
+        /// <summary>What each stop on the map opens: a chapter's scene, or "World#N".</summary>
+        static string[] MenuScenes() =>
+            k_ChapterScenes.Select((scene, chapter) => OnTheBigMap(chapter) ? $"{WorldMap.WorldLayout.WorldScene}#{chapter}" : scene).ToArray();
 
         /// <summary>The road on the map (canvas px inside the map area, origin bottom-left): it winds
         /// right along the top and back along the bottom, like a path drawn across a page.</summary>
@@ -93,12 +107,23 @@ namespace YBR.EditorTools
             var scenes = new List<EditorBuildSettingsScene>();
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) != null)
                 scenes.Add(new EditorBuildSettingsScene(ScenePath, true));
-            foreach (var chapter in k_ChapterScenes)
+            var paths = new List<string>();
+            for (int n = 0; n < k_ChapterScenes.Length; n++)
             {
-                string path = $"Assets/_Project/Scenes/{chapter}.unity";
-                if (!string.IsNullOrEmpty(chapter) && AssetDatabase.LoadAssetAtPath<SceneAsset>(path) != null)
-                    scenes.Add(new EditorBuildSettingsScene(path, true));
+                if (!OnTheBigMap(n))
+                {
+                    if (!string.IsNullOrEmpty(k_ChapterScenes[n]))
+                        paths.Add($"Assets/_Project/Scenes/{k_ChapterScenes[n]}.unity");
+                    continue;
+                }
+                // The big map: the World once, where its first chapter stood, then each chapter's tile.
+                if (n == WorldMap.WorldLayout.First)
+                    paths.Add($"{TileExport.TileFolder}/{WorldMap.WorldLayout.WorldScene}.unity");
+                paths.Add(TileExport.TilePath(n));
             }
+            foreach (var path in paths)
+                if (AssetDatabase.LoadAssetAtPath<SceneAsset>(path) != null)
+                    scenes.Add(new EditorBuildSettingsScene(path, true));
             EditorBuildSettings.scenes = scenes.ToArray();
         }
 
@@ -239,7 +264,7 @@ namespace YBR.EditorTools
             for (int i = 0; i < k_Stops.Length; i++)
                 nodes[i] = Stop(area, i);
             SetArray(menu, "m_Nodes", nodes);
-            SetStrings(menu, "m_Scenes", k_ChapterScenes);
+            SetStrings(menu, "m_Scenes", MenuScenes());
 
             // The chosen chapter, on the right.
             var info = Rect("Info", map.transform);

@@ -52,8 +52,32 @@ namespace YBR.Gameplay
             }
         }
 
-        /// <summary>Ground height at (x, z).</summary>
-        public static float Height(float x, float z) => Hills(x, z) - BrookDip(x, z);
+        /// <summary>Ground height at (x, z), in the land frame being built (none: the chapter's own scene).</summary>
+        public static float Height(float x, float z) => Height(x, z, Frame);
+
+        /// <summary>Ground height at (x, z) in a chapter's frame on the big map: the hills flatten towards its seams.</summary>
+        public static float Height(float x, float z, in LandFrame frame) =>
+            (frame.IsNone ? Hills(x, z) : Hills(x, z) * frame.HillScale(z)) - BrookDip(x, z);
+
+        /// <summary>
+        /// The land frame the builders are working in: none for a chapter's own scene, a tile's while TileExport
+        /// builds it (docs/BIGMAP_DESIGN.md 1.4). At run time the roads and grass pass their tile's frame instead.
+        /// </summary>
+        public static LandFrame Frame { get; private set; }
+
+        /// <summary>Build in `frame` until the result is disposed.</summary>
+        public static System.IDisposable UseFrame(LandFrame frame) => new FrameScope(frame);
+
+        sealed class FrameScope : System.IDisposable
+        {
+            readonly LandFrame m_Before;
+            public FrameScope(LandFrame frame)
+            {
+                m_Before = Frame;
+                Frame = frame;
+            }
+            public void Dispose() => Frame = m_Before;
+        }
 
         /// <summary>
         /// The ground mesh is Height sampled on a grid of 1 m squares from west to east and south to north (the
@@ -69,35 +93,52 @@ namespace YBR.Gameplay
         };
 
         static float[] s_Grid;
+        static readonly Dictionary<LandFrame, float[]> s_FrameGrids = new();
 
         /// <summary>
         /// The ground mesh's own surface at (x, z): Height at the grid's corners, cut into the mesh's
         /// triangles. What stands on the ground (the roads above all) sits on this, not on Height, or it
         /// sinks into the mesh wherever the land dips between two grid lines.
         /// </summary>
-        public static float GroundHeight(float x, float z)
+        public static float GroundHeight(float x, float z) => GroundHeight(x, z, Frame);
+
+        /// <summary>The ground mesh's surface at (x, z) in a chapter's frame on the big map (see Height).</summary>
+        public static float GroundHeight(float x, float z, in LandFrame frame)
         {
             if (x < GroundWest || z < GroundSouth || x >= GroundEast || z >= GroundNorth)
-                return Height(x, z);
+                return Height(x, z, frame);
             const int row = GroundEast - GroundWest + 1;
             const int rows = GroundNorth - GroundSouth + 1;
-            if (s_Grid == null)
+            float[] grid;
+            if (frame.IsNone)
             {
-                var grid = new float[row * rows];
-                for (int j = 0; j < rows; j++)
-                    for (int i = 0; i < row; i++)
-                        grid[j * row + i] = Height(GroundWest + i, GroundSouth + j);
-                s_Grid = grid;
+                if (s_Grid == null)
+                    s_Grid = SampleGrid(frame, row, rows);
+                grid = s_Grid;
+            }
+            else if (!s_FrameGrids.TryGetValue(frame, out grid))
+            {
+                grid = SampleGrid(frame, row, rows);
+                s_FrameGrids[frame] = grid;
             }
             float gx = x - GroundWest, gz = z - GroundSouth;
             int ci = (int)gx, cj = (int)gz;
             float fx = gx - ci, fz = gz - cj;
             int a = cj * row + ci;
-            float h00 = s_Grid[a], h10 = s_Grid[a + 1], h01 = s_Grid[a + row], h11 = s_Grid[a + row + 1];
+            float h00 = grid[a], h10 = grid[a + 1], h01 = grid[a + row], h11 = grid[a + row + 1];
             // Each square is split corner (i+1, j) to corner (i, j+1), as the mesh's triangles are.
             return fx + fz <= 1f
                 ? h00 + fx * (h10 - h00) + fz * (h01 - h00)
                 : h11 + (1f - fx) * (h01 - h11) + (1f - fz) * (h10 - h11);
+        }
+
+        static float[] SampleGrid(in LandFrame frame, int row, int rows)
+        {
+            var grid = new float[row * rows];
+            for (int j = 0; j < rows; j++)
+                for (int i = 0; i < row; i++)
+                    grid[j * row + i] = Height(GroundWest + i, GroundSouth + j, frame);
+            return grid;
         }
 
         /// <summary>The hills alone, before the brook's channel is cut.</summary>
