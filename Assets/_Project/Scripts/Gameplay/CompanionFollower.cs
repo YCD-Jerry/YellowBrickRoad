@@ -1,11 +1,15 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
 namespace YBR.Gameplay
 {
     /// <summary>
-    /// NavMesh companion (Toto first, the Scarecrow and Tin Man later). Directors switch between
+    /// NavMesh companion (Toto, the Scarecrow, the Tin Woodman, the Lion). Directors switch between
     /// following, going somewhere, and leading the player while waiting when they fall behind.
+    /// Following is a stroll of his own (<see cref="PartyStroll"/>): a spot near her, ahead, beside or
+    /// behind, changed every few seconds, at a walk, a jog or a stop to look round, by his temper; too far
+    /// behind he runs to catch up. <see cref="Spread"/> 0 is the old tight follow (narrow places).
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent))]
     public class CompanionFollower : MonoBehaviour
@@ -19,20 +23,39 @@ namespace YBR.Gameplay
         }
 
         [SerializeField] Transform m_Target;
+        [Tooltip("Tight follow (Spread 0) only: how close he keeps.")]
         [SerializeField] float m_FollowDistance = 2.2f;
+        [Tooltip("Tight follow (Spread 0) only: farther than this and he runs.")]
         [SerializeField] float m_CatchUpDistance = 6f;
         [SerializeField] float m_WalkSpeed = 2.6f;
+        [Tooltip("His full run (catching up); the stroll's walk and jog are slower.")]
         [SerializeField] float m_RunSpeed = 6f;
         [SerializeField] float m_RepathInterval = 0.2f;
+        [Tooltip("How he walks with her; Auto takes it from his name.")]
+        [SerializeField] PartyStroll.Temper m_Temper = PartyStroll.Temper.Auto;
+
+        static readonly List<CompanionFollower> s_Party = new();
+        static readonly List<Vector3> s_KeepClear = new();
+        static float s_KeepClearTime = -1f;
 
         NavMeshAgent m_Agent;
         Mode m_Mode = Mode.Idle;
         Vector3 m_Destination;
         float m_LeadWaitDistance;
         float m_RepathTimer;
+        PartyStroll m_Stroll;
+        Vector3 m_HerLast;
+        Vector3 m_HerVelocity;
+        Vector3 m_Heading = Vector3.forward;
+        Vector3 m_LookAt;
+        bool m_WasPaused;
+        readonly List<Vector3> m_Others = new();
 
         public Mode CurrentMode => m_Mode;
         public NavMeshAgent Agent => m_Agent;
+
+        /// <summary>How wide he strolls round her while following: 1 the full circle, 0 the old tight follow.</summary>
+        public float Spread { get; set; } = 1f;
 
         /// <summary>True while leading and stopped to wait for the player.</summary>
         public bool IsWaiting { get; private set; }
@@ -51,7 +74,16 @@ namespace YBR.Gameplay
             }
         }
 
-        void Awake() => m_Agent = GetComponent<NavMeshAgent>();
+        void Awake()
+        {
+            m_Agent = GetComponent<NavMeshAgent>();
+            var temper = m_Temper == PartyStroll.Temper.Auto ? PartyStroll.FromName(name) : m_Temper;
+            m_Stroll = new PartyStroll(temper, GetInstanceID());
+        }
+
+        void OnEnable() => s_Party.Add(this);
+
+        void OnDisable() => s_Party.Remove(this);
 
         void Start() => SnapToNavMesh();
 
@@ -67,6 +99,24 @@ namespace YBR.Gameplay
             m_Mode = Mode.Follow;
             m_Agent.isStopped = false;
             IsWaiting = false;
+            if (target != null)
+            {
+                // She is no agent, so the companions' avoidance cannot see her: a small obstacle (not
+                // carving the mesh) makes them step round her instead of brushing through.
+                if (!target.TryGetComponent<NavMeshObstacle>(out _) && !target.TryGetComponent<NavMeshAgent>(out _))
+                {
+                    var obstacle = target.gameObject.AddComponent<NavMeshObstacle>();
+                    obstacle.shape = NavMeshObstacleShape.Capsule;
+                    obstacle.radius = 0.4f;
+                    obstacle.height = 1.6f;
+                    obstacle.center = new Vector3(0f, 0.8f, 0f);
+                    obstacle.carving = false;
+                }
+                m_HerLast = target.position;
+                var forward = Vector3.ProjectOnPlane(target.forward, Vector3.up);
+                if (forward.sqrMagnitude > 0.01f)
+                    m_Heading = forward.normalized;
+            }
         }
 
         public void MoveTo(Vector3 destination, bool run)
@@ -95,11 +145,16 @@ namespace YBR.Gameplay
             m_Mode = Mode.Idle;
             IsWaiting = false;
             if (m_Agent.isOnNavMesh)
+            {
+                m_Agent.isStopped = false;
                 m_Agent.ResetPath();
+            }
         }
 
         void Update()
         {
+            if (m_Mode == Mode.Follow && m_Target != null)
+                TrackHer();
             if (!m_Agent.enabled || !m_Agent.isOnNavMesh)
                 return;
 
@@ -111,12 +166,81 @@ namespace YBR.Gameplay
             switch (m_Mode)
             {
                 case Mode.Follow:
-                    UpdateFollow(repath);
+                    if (Spread > 0.01f)
+                        UpdateStroll(repath);
+                    else
+                        UpdateFollow(repath);
                     break;
                 case Mode.Lead:
                     UpdateLead(repath);
                     break;
             }
+        }
+
+        /// <summary>Her speed and heading, smoothed (the heading stays put while she stands).</summary>
+        void TrackHer()
+        {
+            float dt = Time.deltaTime;
+            if (dt <= 0f)
+                return;
+            var moved = m_Target.position - m_HerLast;
+            moved.y = 0f;
+            m_HerLast = m_Target.position;
+            m_HerVelocity = Vector3.Lerp(m_HerVelocity, moved / dt, Mathf.Clamp01(dt * 4f));
+            if (m_HerVelocity.magnitude > 0.5f)
+                m_Heading = Vector3.Slerp(m_Heading, m_HerVelocity.normalized, Mathf.Clamp01(dt * 2.5f)).normalized;
+        }
+
+        void UpdateStroll(bool repath)
+        {
+            if (m_Target == null)
+                return;
+            float herSpeed = m_HerVelocity.magnitude;
+            if (repath)
+            {
+                m_Others.Clear();
+                foreach (var other in s_Party)
+                    if (other != this && other.m_Mode == Mode.Follow && other.isActiveAndEnabled)
+                        m_Others.Add(other.m_Stroll.Goal);
+                m_Stroll.Tick(Time.time, m_Target.position, m_Heading, herSpeed, transform.position, m_Others, KeepClear(),
+                    p => NavMesh.SamplePosition(p, out _, 1.2f, NavMesh.AllAreas), Mathf.Clamp01(Spread));
+            }
+
+            bool paused = m_Stroll.Current == PartyStroll.Gait.Pause;
+            if (paused)
+            {
+                if (!m_WasPaused)
+                {
+                    // Something to look at while he stands: her, the way ahead, or off to one side.
+                    float roll = Random.value;
+                    var side = Quaternion.Euler(0f, Random.Range(-110f, 110f), 0f) * m_Heading;
+                    m_LookAt = roll < 0.35f ? m_Target.position : transform.position + (roll < 0.65f ? m_Heading : side) * 5f;
+                }
+                m_Agent.isStopped = true;
+                FaceTowards(m_LookAt, 120f);
+            }
+            else
+            {
+                m_Agent.isStopped = false;
+                m_Agent.stoppingDistance = 0.4f;
+                m_Agent.speed = m_Stroll.Speed(herSpeed, m_RunSpeed);
+                if (repath && NavMesh.SamplePosition(m_Stroll.Goal, out var hit, 2f, NavMesh.AllAreas))
+                    m_Agent.SetDestination(hit.position);
+            }
+            m_WasPaused = paused;
+        }
+
+        /// <summary>Every live interaction point (doors included), refreshed once a second for the whole party.</summary>
+        static List<Vector3> KeepClear()
+        {
+            if (Time.time - s_KeepClearTime < 1f && s_KeepClearTime >= 0f)
+                return s_KeepClear;
+            s_KeepClearTime = Time.time;
+            s_KeepClear.Clear();
+            foreach (var point in FindObjectsByType<Interactable>(FindObjectsSortMode.None))
+                if (point.isActiveAndEnabled)
+                    s_KeepClear.Add(point.transform.position);
+            return s_KeepClear;
         }
 
         void UpdateFollow(bool repath)
@@ -146,7 +270,7 @@ namespace YBR.Gameplay
             m_Agent.isStopped = IsWaiting;
             if (IsWaiting)
             {
-                FaceTowards(m_Target.position);
+                FaceTowards(m_Target.position, 360f);
                 return;
             }
 
@@ -154,11 +278,11 @@ namespace YBR.Gameplay
                 m_Agent.SetDestination(m_Destination);
         }
 
-        void FaceTowards(Vector3 point)
+        void FaceTowards(Vector3 point, float degreesPerSecond)
         {
             var flat = Vector3.ProjectOnPlane(point - transform.position, Vector3.up);
             if (flat.sqrMagnitude > 0.0001f)
-                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(flat), 360f * Time.deltaTime);
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(flat), degreesPerSecond * Time.deltaTime);
         }
     }
 }
