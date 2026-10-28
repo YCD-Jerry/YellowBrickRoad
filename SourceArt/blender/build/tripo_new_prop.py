@@ -40,6 +40,13 @@ PROPS = {
     "EC_PalaceGate": ("ec_palacegate", "ec_palacegate_tripo_h31_v1", 7.0, "Environment/Ch6"),      # ART-161, 5 x 7
     "EC_Throne": ("ec_throne", "ec_throne_tripo_h31_v1", 3.5, "Environment/Ch6"),                  # ART-163, 2 x 2 x 3.5
     "OZ_GreatHead": ("oz_greathead", "oz_greathead_tripo_h31_v1", 3.0, "Environment/Ch6"),         # ART-165, head 3 m
+    # Chapter 6's opening street (2026-10-29, commander): two houses, the lemonade cart, the spectacle chest and the
+    # spectacles; houses sized by height, the rest by their longest side (negative) or height.
+    "EC_House_A": ("ec_house_a", "ec_house_a_tripo_h31_v1", 9.0, "Environment/Ch6"),              # ART-156, 8 x 8 x 9
+    "EC_House_B": ("ec_house_b", "ec_house_b_tripo_h31_v1", 12.0, "Environment/Ch6"),             # ART-157, 8 x 8 x 12
+    "EC_LemonadeCart": ("ec_lemonadecart", "ec_lemonadecart_tripo_h31_v1", -1.6, "Environment/Ch6"),  # ART-159, 1.6 long
+    "EC_SpectacleChest": ("ec_spectaclechest", "ec_spectaclechest_tripo_h31_v1", -1.2, "Environment/Ch6"),  # ART-154, 1.2 long
+    "EC_Spectacles": ("ec_spectacles", "ec_spectacles_tripo_h31_v1", -0.15, "Environment/Ch6"),   # ART-155, 0.15 wide
     # Chapter 5's creatures (docs/chapters/ch5_poppy_field.md placeholder sizes; the Chapter 5 session wires them).
     # Static SM_ versions from the P2.0 multiview exports; by length (negative = longest horizontal) for the mice.
     "MouseQueen": ("mouse_queen", "mouse_queen_tripo_p2_v1", -0.30, "Environment/Ch5"),   # ART-171 v2, a little bigger than a mouse
