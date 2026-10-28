@@ -120,16 +120,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039130642
-    m_Localized: The cottage was bare, with a bed in one corner. High on a shelf
-      stood an oil-can.
+    m_Localized: The cottage door was shut. On the bench by the door stood an oil-can.
     m_Metadata:
       m_Items: []
   - m_Id: 1039130643
-    m_Localized: An oil-can! But it's too high. I can't reach it.
+    m_Localized: An oil-can! It must be his.
     m_Metadata:
       m_Items: []
   - m_Id: 1039130644
-    m_Localized: Lift me up. I'm stuffed with straw, I'm as light as anything.
+    m_Localized: Quick, take it to him.
     m_Metadata:
       m_Items: []
   - m_Id: 1039130645
@@ -137,7 +136,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039130646
-    m_Localized: Thank you, Scarecrow. Quick, let's go back and oil him.
+    m_Localized: Got it. Quick, let's go back and oil him.
     m_Metadata:
       m_Items: []
   - m_Id: 1039130647
@@ -229,46 +228,28 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039130666
-    m_Localized: I was born the son of a woodman who chopped down trees in the forest
-      and sold the wood for a living. When I grew up, I too became a woodchopper,
-      and after my father died I took care of my old mother as long as she lived.
-      Then I made up my mind that instead of living alone I would marry, so that
-      I might not become lonely.
+    m_Localized: I was born the son of a woodman who chopped down trees in the forest,
+      and when I grew up, I too became a woodchopper.
     m_Metadata:
       m_Items: []
   - m_Id: 1039130667
-    m_Localized: There was one of the Munchkin girls who was so beautiful that I
-      soon grew to love her with all my heart. She promised to marry me as soon as
-      I could earn enough money to build a better house for her; so I set to work
-      harder than ever. But the girl lived with an old woman who did not want her
-      to marry anyone. So the old woman went to the Wicked Witch of the East, and
-      promised her two sheep and a cow if she would prevent the marriage.
+    m_Localized: I fell in love with a beautiful Munchkin girl, and meant to build
+      her a better house and marry her as soon as I could earn enough money.
     m_Metadata:
       m_Items: []
   - m_Id: 1039130668
-    m_Localized: Thereupon the Wicked Witch enchanted my axe, and when I was chopping
-      away at my best one day, the axe slipped all at once and cut off my left leg.
-      So I went to a tinsmith and had him make me a new leg out of tin. After this
-      the enchanted axe cut off my right leg, my arms, one after the other, and then
-      my head; and each time the tinsmith made me a new one out of tin.
+    m_Localized: But the old woman she lived with did not want her to marry, so she
+      went to the Wicked Witch of the East, who enchanted my axe.
     m_Metadata:
       m_Items: []
   - m_Id: 1039130669
-    m_Localized: At last the axe cut right through my body, splitting me into two
-      halves. Once more the tinsmith came to my help and made me a body of tin, fastening
-      my tin arms and legs and head to it, by means of joints, so that I could move
-      around as well as ever. But, alas! I had now no heart, so that I lost all my
-      love for the Munchkin girl, and did not care whether I married her or not.
+    m_Localized: Again and again the axe slipped from my hands, and each time a tinsmith
+      made me a new part out of tin.
     m_Metadata:
       m_Items: []
   - m_Id: 1039130670
-    m_Localized: 'My body shone so brightly in the sun that I felt very proud of
-      it. There was only one danger: that my joints would rust. But there came a
-      day when I forgot to oil them, and, being caught in a rainstorm, I was left
-      to stand in the woods until you came to help me. During the year I stood there
-      I had time to think that the greatest loss I had known was the loss of my heart.
-      No one can love who has not a heart, and so I am resolved to ask Oz to give
-      me one.'
+    m_Localized: At last I was all tin; but I had no heart, and so I lost all my
+      love for the Munchkin girl.
     m_Metadata:
       m_Items: []
   - m_Id: 1039130671
@@ -533,6 +514,27 @@ MonoBehaviour:
   - m_Id: 77483784265728
     m_Localized: 'A groan in the dark forest: a Tin Woodman rusted stiff, waiting
       for an oil-can, and for a heart.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 349247093334016
+    m_Localized: Let me tell you my story.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 349247340797952
+    m_Localized: One day I forgot my oil-can and was caught in a rainstorm, and I
+      rusted where I stood. I stood in the woods a whole year, until you came.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 349247340797953
+    m_Localized: Take the oil-can from the bench (F)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 349247340797954
+    m_Localized: Go to the bench by the door and press F.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 349247340797955
+    m_Localized: F  Take the oil-can
     m_Metadata:
       m_Items: []
   references:

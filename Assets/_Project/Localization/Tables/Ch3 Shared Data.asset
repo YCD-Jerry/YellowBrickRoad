@@ -463,6 +463,26 @@ MonoBehaviour:
     m_Key: ch3_card_blurb
     m_Metadata:
       m_Items: []
+  - m_Id: 349247093334016
+    m_Key: ch3_tin_story
+    m_Metadata:
+      m_Items: []
+  - m_Id: 349247340797952
+    m_Key: ch3_story_6
+    m_Metadata:
+      m_Items: []
+  - m_Id: 349247340797953
+    m_Key: ch3_obj_can
+    m_Metadata:
+      m_Items: []
+  - m_Id: 349247340797954
+    m_Key: ch3_hint_can
+    m_Metadata:
+      m_Items: []
+  - m_Id: 349247340797955
+    m_Key: ch3_prompt_can
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

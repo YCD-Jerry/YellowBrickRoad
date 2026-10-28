@@ -25,9 +25,9 @@
 |---|---|---|
 | 3-0 | 标题卡、开场旁白 | 黑场；旁白页按空格翻 |
 | 3-1 | 沿黄砖路往北走，听见呻吟；在路西边有阳光的空地找到铁皮人，按 F 看一看 | 自由走，路上的台词用 `Musing` 自动推进；对话时多萝西站住（`SetPlayerControl(false)`），镜头永远是玩家的 |
-| 3-2 | 他的眼睛瞟向小木屋；进屋，油壶在高架子上；**按住 F** 把稻草人举起来够下来 | 稻草人被举起、取壶、交给多萝西 |
+| 3-2 | 他的眼睛瞟向小木屋；门关着，油壶在门口长椅上；**按 F** 拿起 | 多萝西拿起油壶 |
 | 3-3 | 依次给**脖子、手臂、腿**上油（三个互动点，各按住 F） | 每上一处他多说一点、多动一点：转头 → 放下斧头 → 原地踏步；腿上好后他加入（NavMesh 跟随） |
-| 3-4 | 听他的故事 | 旁白页五页（标题"铁皮人的故事"，插画以后补）；脑子还是心的小争论 |
+| 3-4 | 听他的故事 | 六页旁白，每页一格 GPT 漫画；脑子还是心的小争论 |
 | 3-5 | 一起往北；树枝挡路，按 F 请他砍开 | 他走到树枝前抡斧三下，树枝散开，路通了（碰撞体和 NavMesh 障碍一起关掉） |
 | 3-6 | 他踩到甲虫，哭了，眼泪让下巴锈住；再上一次油 | 主题第二次出现："一个没有心的人，会为一只甲虫哭吗？" |
 | 3-7 | 走出森林；地平线上绿光一闪 | 雾随她北行渐散；多萝西面朝北，翡翠城的绿光脉动两下；结尾旁白、"未完待续"、回地图 |
@@ -60,13 +60,12 @@
 - `ch3_dor_005` ｜ 多萝西 ｜ 那边有一间小木屋。他是想让我们去那儿吗？ ｜ There's a little cottage over there. Does he want us to go there?
 - `ch3_tin_hum_2` ｜ 铁皮人 ｜ 嗯！嗯嗯！ ｜ Mm! Mm-hm!
 
-### 3-2 小木屋和油壶（按住 F）
+### 3-2 小木屋和油壶（按 F，2026-10-28 用户改：门封死、不进屋，油壶在门口长椅上）
 
-- 进屋 `ch3_narr_cottage` ｜ 旁白 ｜ 小木屋里空荡荡的，角落里有一张床。高高的架子上，放着一只油壶。 ｜ The cottage was bare, with a bed in one corner. High on a shelf stood an oil-can.（原著 V："You will find an oil-can on a shelf in my cottage."）
-- `ch3_dor_006` ｜ 多萝西 ｜ 油壶！可是太高了，我够不着。 ｜ An oil-can! But it's too high. I can't reach it.
-- `ch3_sc_004` ｜ 稻草人 ｜ 把我举起来吧。我是稻草塞的，轻得很。 ｜ Lift me up. I'm stuffed with straw, I'm as light as anything.
-- 举起、取壶 `ch3_sc_005` ｜ 稻草人 ｜ 拿到啦！给你。 ｜ Got it! Here you are.
-- `ch3_dor_007` ｜ 多萝西 ｜ 谢谢你，稻草人。我们快回去给他上油。 ｜ Thank you, Scarecrow. Quick, let's go back and oil him.
+- 走近 `ch3_narr_cottage` ｜ 旁白 ｜ 小木屋的门关着。门口的长椅上，放着一只油壶。 ｜ The cottage door was shut. On the bench by the door stood an oil-can.
+- `ch3_dor_006` ｜ 多萝西 ｜ 油壶！一定是他的。 ｜ An oil-can! It must be his.
+- 按 F 拿起 → `ch3_sc_004` ｜ 稻草人 ｜ 快拿去给他上油吧。 ｜ Quick, take it to him.
+- `ch3_dor_007` ｜ 多萝西 ｜ 拿到了。我们快回去给他上油。 ｜ Got it. Quick, let's go back and oil him.
 
 ### 3-3 上油：脖子、手臂、腿
 
@@ -90,9 +89,10 @@
 - `ch3_dor_012` ｜ 多萝西 ｜ 有你在，我们都很高兴。 ｜ We'd be glad of your company.（原著：Dorothy added that she would be pleased to have his company）
 - `ch3_tin_009` ｜ 铁皮人 ｜ 请把油壶放进你的篮子里。万一我淋了雨，又锈住了，我会非常需要它。 ｜ **原著（V）** Please put the oil-can in your basket. For if I should get caught in the rain, and rust again, I would need the oil-can badly.
 
-### 3-4 他的故事（旁白页，标题 `ch3_story_title` 铁皮人的故事）
+### 3-4 他的故事（六格漫画，2026-10-28 用户改：不要皮影戏，让 GPT 画漫画；`docs/chapters/ch3_comic_brief.md`）
 
-- `ch3_story_1` … `ch3_story_5` ｜ 铁皮人 ｜ 五页，全部 **原著（V）**（删节）：樵夫的儿子 → 爱上芒奇金姑娘，老太婆求东方恶女巫 → 斧头被施法，砍掉左腿、右腿、手臂、头，锡匠一块块补 → 身体劈成两半，锡皮身体，"可是，唉！我没有心了" → 淋雨生锈站了一年，"我失去的东西里，最要紧的是那颗心"。
+上完腿的油，他就在原地讲。先一句 `ch3_tin_story`（我给你们讲讲我的故事吧），再六页旁白，每页一格漫画（`Art/Narration/N3_Story_1..6.png`，图没到时只显示字幕）+ 一行字幕 `ch3_story_1..6`，全部 **原著（V）**（删节）：樵夫的儿子 → 爱上芒奇金姑娘 → 老妇人求东方恶女巫给斧头下咒 → 斧头一次次滑脱、锡匠一块块换成锡 → 全身是锡、没有了心、不再爱姑娘 → 忘带油壶、大雨里锈住一年。
+
 - `ch3_sc_007` ｜ 稻草人 ｜ 不管怎么说，我还是要脑子，不要心。一个傻瓜就算有了心，也不知道拿它怎么办。 ｜ **原著（V）** All the same, I shall ask for brains instead of a heart; for a fool would not know what to do with a heart if he had one.
 - `ch3_tin_010` ｜ 铁皮人 ｜ 我要心。脑子不会让人快乐，而快乐是世界上最好的东西。 ｜ **原著（V）** I shall take the heart; for brains do not make one happy, and happiness is the best thing in the world.
 - `ch3_dor_013` ｜ 多萝西 ｜ 我……我说不好谁对。走吧，我们一起去问问奥兹。 ｜ I... I can't tell which of you is right. Come on, let's go and ask Oz together.
@@ -131,7 +131,7 @@
 
 ### 目标、提示、按键
 
-见 `Ch3.tsv` 的 `ch3_obj_*`、`ch3_hint_*`、`ch3_prompt_*`。互动键永远是 **F**；按住 F 的有：举起稻草人（1.8 秒）、四次上油（各 1.2 秒）。
+见 `Ch3.tsv` 的 `ch3_obj_*`、`ch3_hint_*`、`ch3_prompt_*`。互动键永远是 **F**；按住 F 的有：四次上油（各 1.2 秒）。
 
 ## 场景布局（灰盒，Ch3Builder）
 
@@ -139,7 +139,7 @@
 
 - 黄砖路从南（1, -46）往北到（1, 56），始终在 x∈[-2, 2]。
 - 呻吟触发点（1, -14）；铁皮人在路西的空地（-7, -6），面朝路（东），身边一棵砍了一半的大树；空地上有两道"漏下来的阳光"（向下的聚光灯）。
-- 小木屋（-10, 5），门朝东南对着铁皮人；屋里角落一张床，背墙高架子（2.1 m）上放油壶。
+- 小木屋（-10, 5），门朝东南对着铁皮人；门封死不能进（2026-10-28 用户），油壶放在门口长椅上（座面 0.70 m）。
 - 挡路树枝横在路上 z≈22；甲虫在路上 z≈31；森林出口标记（0, 42）；翡翠城的绿光是远在 z≈170 的几根自发光绿塔加一盏绿灯。
 - 起点（1, -43），多萝西、托托、稻草人（提着篮子）。
 

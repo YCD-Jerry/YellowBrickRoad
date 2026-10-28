@@ -25,11 +25,10 @@ ch3_sc_003	他在看什么？他的眼睛一直往那边瞟。	What is he lookin
 ch3_dor_005	那边有一间小木屋。他是想让我们去那儿吗？	There's a little cottage over there. Does he want us to go there?
 ch3_tin_hum_2	嗯！嗯嗯！	Mm! Mm-hm!
 # 3-2 The cottage and the oil-can
-ch3_narr_cottage	小木屋里空荡荡的，角落里有一张床。高高的架子上，放着一只油壶。	The cottage was bare, with a bed in one corner. High on a shelf stood an oil-can.
-ch3_dor_006	油壶！可是太高了，我够不着。	An oil-can! But it's too high. I can't reach it.
-ch3_sc_004	把我举起来吧。我是稻草塞的，轻得很。	Lift me up. I'm stuffed with straw, I'm as light as anything.
-ch3_sc_005	拿到啦！给你。	Got it! Here you are.
-ch3_dor_007	谢谢你，稻草人。我们快回去给他上油。	Thank you, Scarecrow. Quick, let's go back and oil him.
+ch3_narr_cottage	小木屋的门关着。门口的长椅上，放着一只油壶。	The cottage door was shut. On the bench by the door stood an oil-can.
+ch3_dor_006	油壶！一定是他的。	An oil-can! It must be his.
+ch3_sc_004	快拿去给他上油吧。	Quick, take it to him.
+ch3_dor_007	拿到了。我们快回去给他上油。	Got it. Quick, let's go back and oil him.
 # 3-3 Oiling: neck, arms, legs
 ch3_dor_008	你的关节在哪儿？	Where are your joints?
 ch3_tin_hum_3	嗯……嗯……	Mmm... mm...
@@ -54,6 +53,13 @@ ch3_tin_009	请把油壶放进你的篮子里。万一我淋了雨，又锈住�
 ch3_sc_007	不管怎么说，我还是要脑子，不要心。一个傻瓜就算有了心，也不知道拿它怎么办。	All the same, I shall ask for brains instead of a heart; for a fool would not know what to do with a heart if he had one.
 ch3_tin_010	我要心。脑子不会让人快乐，而快乐是世界上最好的东西。	I shall take the heart; for brains do not make one happy, and happiness is the best thing in the world.
 ch3_dor_013	我……我说不好谁对。走吧，我们一起去问问奥兹。	I... I can't tell which of you is right. Come on, let's go and ask Oz together.
+ch3_tin_story	我给你们讲讲我的故事吧。	Let me tell you my story.
+ch3_story_1	我是一个樵夫的儿子。父亲在森林里砍树，我长大后，也当了樵夫。	I was born the son of a woodman who chopped down trees in the forest, and when I grew up, I too became a woodchopper.
+ch3_story_2	我爱上了一位美丽的芒奇金姑娘，打算一挣够钱，就盖一座好房子娶她。	I fell in love with a beautiful Munchkin girl, and meant to build her a better house and marry her as soon as I could earn enough money.
+ch3_story_3	和她同住的老妇人不愿意她出嫁，就去求东方的恶女巫，给我的斧头下了咒。	But the old woman she lived with did not want her to marry, so she went to the Wicked Witch of the East, who enchanted my axe.
+ch3_story_4	斧头一次又一次从我手里滑脱。每一次，锡匠都用锡给我做一块新的身子。	Again and again the axe slipped from my hands, and each time a tinsmith made me a new part out of tin.
+ch3_story_5	最后我全身都成了锡，可是没有了心，我也就不再爱那位姑娘了。	At last I was all tin; but I had no heart, and so I lost all my love for the Munchkin girl.
+ch3_story_6	有一天我忘了带油壶，一场大雨把我锈在了这里。我在林子里一站就是一年，直到你们来了。	One day I forgot my oil-can and was caught in a rainstorm, and I rusted where I stood. I stood in the woods a whole year, until you came.
 # 3-5 The blocked road
 ch3_narr_branch	他们刚重新上路不久，就走到一个地方，树和树枝长得又密又乱，把路全盖住了，谁也过不去。	Soon after they had begun their journey again they came to a place where the trees and branches grew so thick over the road that the travelers could not pass.
 ch3_dor_014	树枝把路全挡住了。	The branches have blocked the whole road.
@@ -86,18 +92,18 @@ ch3_obj_road	沿着黄砖路走进森林	Follow the yellow brick road into the f
 ch3_obj_groan	找到呻吟声的来源	Find where the groaning comes from
 ch3_obj_look	去看看那个发亮的人	Go and look at the shining figure
 ch3_obj_cottage	去小木屋找油壶	Look for the oil-can in the cottage
-ch3_obj_lift	把稻草人举起来够油壶（按住 F）	Lift the Scarecrow up to the shelf (hold F)
+ch3_obj_can	拿起长椅上的油壶（F）	Take the oil-can from the bench (F)
+ch3_hint_can	走到门口的长椅边，按 F。	Go to the bench by the door and press F.
 ch3_obj_oil_neck	给铁皮人的脖子上油（按住 F）	Oil the Tin Woodman's neck (hold F)
 ch3_obj_oil_arms	给他的手臂上油（按住 F）	Oil his arms (hold F)
 ch3_obj_oil_legs	给他的腿上油（按住 F）	Oil his legs (hold F)
 ch3_obj_onward	和伙伴们一起沿黄砖路往北走	Walk north along the yellow brick road with your friends
 ch3_obj_chop	现在由你操控铁皮人：砍倒挡路的歪树	You are the Tin Woodman now: chop down the crooked trees across the road
-ch3_obj_story	进小木屋，听铁皮人讲他的故事	Go into the cottage and hear the Tin Woodman's story
 ch3_obj_oil_jaw	给他的下巴上油（按住 F）	Oil his jaw (hold F)
 ch3_obj_exit	走出森林	Walk out of the forest
 # Prompts
 ch3_prompt_look	F  看一看	F  Take a look
-ch3_prompt_shelf	按住 F  把稻草人举起来	Hold F  Lift the Scarecrow up
+ch3_prompt_can	F  拿起油壶	F  Take the oil-can
 ch3_prompt_oil	按住 F  上油	Hold F  Oil it
 ch3_prompt_chop	F  砍	F  Chop
 # Hints (after a minute without progress)
@@ -105,14 +111,8 @@ ch3_hint_road	黄砖路一直往北，走进树林深处。	The yellow brick roa
 ch3_hint_groan	声音是从路西边那片有阳光的空地传来的。	The sound comes from the sunlit clearing west of the road.
 ch3_hint_look	走到他跟前，按 F 看一看。	Walk up to him and press F to take a look.
 ch3_hint_cottage	他一直看着西北边那间小木屋。	He keeps looking at the little cottage to the north-west.
-ch3_hint_lift	站到架子下面，按住 F。稻草人轻得很。	Stand under the shelf and hold F. The Scarecrow is very light.
 ch3_hint_oil	走到他锈住的关节旁边，按住 F 上油。	Go to the rusted joint and hold F to oil it.
 ch3_hint_onward	沿着黄砖路往北走，伙伴们会跟着你。	Walk north along the yellow brick road. Your friends will follow.
 ch3_hint_chop	走到每棵歪倒的树前，按 F 一斧头砍倒。	Walk up to each crooked tree and press F to fell it with one swing.
-ch3_hint_story	走进铁皮人的小木屋。	Go into the Tin Woodman's cottage.
 ch3_hint_jaw	他的下巴锈住了，走到他跟前按住 F 上油。	His jaw is rusted. Go up to him and hold F to oil it.
 ch3_hint_exit	继续沿黄砖路往北，树会越来越稀。	Keep north along the yellow brick road; the trees will thin out.
-ch3_play_1	他本是樵夫，爱上了一位芒奇金姑娘。	He was a woodman, in love with a Munchkin girl.
-ch3_play_2	女巫对斧头下了咒，一次次砍伤他。	A witch cursed his axe; again and again it cut him.
-ch3_play_3	锡匠给他换上锡皮，却换不回一颗心。	A tinsmith made him new in tin, but could not make a heart.
-ch3_play_4	一场雨，他锈在原地，一站就是一年。	Then the rain came, and he rusted where he stood, for a year.

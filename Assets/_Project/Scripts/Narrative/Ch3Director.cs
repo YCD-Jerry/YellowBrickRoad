@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.Animations;
@@ -38,8 +39,6 @@ namespace YBR.Narrative
         [Header("The Scarecrow")]
         [SerializeField] Transform m_Scarecrow;
         [SerializeField] CompanionFollower m_ScarecrowFollower;
-        [SerializeField] NavMeshAgent m_ScarecrowAgent;
-        [SerializeField] Transform m_ScarecrowHand;
         [SerializeField] GameObject m_Basket;
 
         [Header("The Tin Woodman")]
@@ -75,14 +74,9 @@ namespace YBR.Narrative
 
         [Header("The cottage")]
         [SerializeField] Transform m_Cottage;
-        [Tooltip("Off to one side of the cottage door: the companions wait here while she goes in (never in the doorway).")]
-        [SerializeField] Transform m_CottageWait;
-        [SerializeField] Interactable m_Shelf;
-        [Tooltip("Where the Scarecrow stands to be lifted.")]
-        [SerializeField] Transform m_ShelfStand;
+        [Tooltip("The oil-can on the bench by his (shut) door: F picks it up.")]
+        [SerializeField] Interactable m_CanSpot;
         [SerializeField] Transform m_OilCan;
-        [Tooltip("His story, acted in shadows on the cottage's back wall.")]
-        [SerializeField] ShadowPlay m_ShadowPlay;
 
         [Header("The blocked road")]
         [SerializeField] GameObject m_Branch;
@@ -111,6 +105,8 @@ namespace YBR.Narrative
         [Header("Storybook illustrations (ART queue; empty until painted)")]
         [SerializeField] Texture2D m_IntroArt;
         [SerializeField] Texture2D[] m_EndArt;
+        [Tooltip("His story as six comic panels, one per page with its caption ch3_story_N; a missing panel shows the caption alone.")]
+        [SerializeField] Texture2D[] m_StoryArt;
 
         static LocalizedString L(string key) => Loc.Get(k_Table, key);
         static LocalizedString TinMan => L("ch3_spk_tinman");
@@ -130,7 +126,7 @@ namespace YBR.Narrative
             m_Hud.SetFadeInstant(1f);
             SetPlayerControl(false);
             m_Toto.Stay();
-            foreach (var spot in new[] { m_LookAtTinMan, m_OilNeck, m_OilArms, m_OilLegs, m_OilJaw, m_Shelf, m_ChopBranch })
+            foreach (var spot in new[] { m_LookAtTinMan, m_OilNeck, m_OilArms, m_OilLegs, m_OilJaw, m_CanSpot, m_ChopBranch })
                 if (spot != null)
                     spot.enabled = false;
             if (m_ChopTrees != null)
@@ -179,16 +175,16 @@ namespace YBR.Narrative
             m_Hud.ClearObjective();
             yield return MeetTheTinMan();
 
-            // 3-2 The oil-can on the high shelf of his cottage.
+            // 3-2 The oil-can on the bench by his cottage door.
             m_Hud.SetObjective(L("ch3_obj_cottage"));
             Mark(m_Cottage);
             yield return WaitWithHint(() => PlanarDistance(m_Player.transform.position, m_Cottage.position) < 3.5f, L("ch3_hint_cottage"));
             Unmark(m_Cottage);
-            yield return Musing(4.5f, (null, L("ch3_narr_cottage")), (Dorothy, L("ch3_dor_006")), (Scarecrow, L("ch3_sc_004")));
-            m_Hud.SetObjective(L("ch3_obj_lift"));
-            yield return WaitForInteract(m_Shelf, L("ch3_hint_lift"));
+            yield return Musing(4.5f, (null, L("ch3_narr_cottage")), (Dorothy, L("ch3_dor_006")));
+            m_Hud.SetObjective(L("ch3_obj_can"));
+            yield return WaitForInteract(m_CanSpot, L("ch3_hint_can"));
             m_Hud.ClearObjective();
-            yield return LiftTheScarecrow();
+            yield return TakeTheCan();
 
             // 3-3 Neck, arms, legs: each oiling frees a little more of him.
             m_Hud.SetObjective(L("ch3_obj_oil_neck"));
@@ -305,37 +301,14 @@ namespace YBR.Narrative
 
         // ---- 3-2 ----
 
-        /// <summary>
-        /// She lifts the Scarecrow (he is light) up to the shelf: he floats up, takes the can, comes down
-        /// and hands it to her; it rides in her hand until the Tin Woodman asks for it to go in the basket.
-        /// </summary>
-        IEnumerator LiftTheScarecrow()
+        /// <summary>She picks the oil-can up off the bench; it rides in her hand until the Tin Woodman asks for it to go in the basket.</summary>
+        IEnumerator TakeTheCan()
         {
             SetPlayerControl(false);
-            m_Toto.Stay();
-            m_ScarecrowFollower.MoveTo(m_ShelfStand.position, false);
-            yield return WaitUntilOrTimeout(() => m_ScarecrowFollower.HasArrived, 8f);
-            m_ScarecrowFollower.Stay();
-            yield return Face(m_Scarecrow, m_Shelf.FocusPoint, 0.3f);
-            yield return Face(m_Player.transform, m_Scarecrow.position, 0.3f);
-            // Off the NavMesh while he is in the air, or the agent drags him back down.
-            m_ScarecrowAgent.enabled = false;
-            var foot = m_Scarecrow.position;
-            float lift = Mathf.Clamp(m_Shelf.FocusPoint.y - foot.y - 0.9f, 0.6f, 1.1f);
-            AudioDirector.PlayAt("SFX-23", foot, 0.6f);
-            yield return Hover(m_Scarecrow, foot, foot + Vector3.up * lift, 0.9f);
-            m_OilCan.SetParent(m_ScarecrowHand, false);
-            m_OilCan.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
-            yield return new WaitForSeconds(0.4f);
-            yield return Hover(m_Scarecrow, foot + Vector3.up * lift, foot, 0.8f);
-            m_ScarecrowAgent.enabled = true;
-            if (NavMesh.SamplePosition(foot, out var hit, 2f, NavMesh.AllAreas))
-                m_ScarecrowAgent.Warp(hit.position);
-            yield return Conversation((Scarecrow, L("ch3_sc_005")));
+            yield return Face(m_Player.transform, m_OilCan.position, 0.3f);
+            AudioDirector.PlayAt("SFX-23", m_OilCan.position, 0.4f);
             HoldCan();
-            yield return Conversation((Dorothy, L("ch3_dor_007")));
-            m_ScarecrowFollower.Follow(m_Player.transform);
-            m_Toto.Follow(m_Player.transform);
+            yield return Conversation((Scarecrow, L("ch3_sc_004")), (Dorothy, L("ch3_dor_007")));
             SetPlayerControl(true);
         }
 
@@ -355,16 +328,6 @@ namespace YBR.Narrative
                 return;
             m_OilCan.SetParent(m_Basket.transform, false);
             m_OilCan.SetLocalPositionAndRotation(new Vector3(0.12f, 0.55f, 0f), Quaternion.Euler(0f, 30f, 0f));
-        }
-
-        static IEnumerator Hover(Transform who, Vector3 from, Vector3 to, float seconds)
-        {
-            for (float t = 0f; t < seconds; t += Time.deltaTime)
-            {
-                who.position = Vector3.Lerp(from, to, Mathf.SmoothStep(0f, 1f, t / seconds));
-                yield return null;
-            }
-            who.position = to;
         }
 
         // ---- 3-3 ----
@@ -620,36 +583,14 @@ namespace YBR.Narrative
 
         IEnumerator HisStory()
         {
-            // Told as a shadow play on his cottage wall, a line of caption per act (the user, 2026-10-27);
-            // it replaces the five pages of narration. Dorothy is held while it plays; the view stays free.
-            m_Hud.SetObjective(L("ch3_obj_story"));
-            Mark(m_Cottage);
-            // The others wait outside, clear of the doorway (companions never block where she must go).
-            if (m_CottageWait != null)
-            {
-                m_ScarecrowFollower.MoveTo(m_CottageWait.position + m_CottageWait.right * 1.2f, false);
-                m_TinFollower.MoveTo(m_CottageWait.position - m_CottageWait.right * 1.2f, false);
-                m_Toto.Stay();
-            }
-            yield return WaitWithHint(() => PlanarDistance(m_Player.transform.position, m_Cottage.position) < 1.7f, L("ch3_hint_story"));
-            Unmark(m_Cottage);
-            m_Hud.ClearObjective();
+            // Told right where he stood rusted, as six comic panels (the user, 2026-10-28: no shadow play,
+            // the cottage stays shut). Each page is a panel and its caption, as the chapter's other narration
+            // pages; Dorothy is held while they show.
             SetPlayerControl(false);
-            if (m_ShadowPlay != null)
-            {
-                yield return Face(m_Player.transform, m_ShadowPlay.transform.position, 0.5f);
-                int act = 0;
-                for (float t = 0f; t < ShadowPlay.Duration; )
-                {
-                    m_ShadowPlay.Evaluate(t);
-                    if (act < ShadowPlay.ActStarts.Length && t >= ShadowPlay.ActStarts[act])
-                        m_Hud.Say(null, L("ch3_play_" + (++act)), 9f);
-                    yield return null;
-                    if (!GamePause.IsPaused)
-                        t += Time.deltaTime;
-                }
-                m_ShadowPlay.Evaluate(ShadowPlay.Duration);
-            }
+            yield return Conversation((TinMan, L("ch3_tin_story")));
+            var pages = Enumerable.Range(1, 6).Select(i => L("ch3_story_" + i)).ToArray();
+            var panels = Enumerable.Range(0, 6).Select(i => m_StoryArt != null && i < m_StoryArt.Length ? (Texture)m_StoryArt[i] : null).ToArray();
+            yield return m_Hud.ShowNarration(null, pages, panels);
             yield return Face(m_TinMan, m_Player.transform.position, 0.4f);
             yield return Talking((Scarecrow, L("ch3_sc_007")), (TinMan, L("ch3_tin_010")), (Dorothy, L("ch3_dor_013")));
             m_TinFollower.Follow(m_Player.transform);
