@@ -26,11 +26,13 @@ namespace YBR.Gameplay
             new Keyframe(0.25f, 0.30f), new Keyframe(0.35f, 0.28f), new Keyframe(0.45f, 0.25f),
             new Keyframe(0.55f, 0.23f), new Keyframe(0.65f, 0.22f), new Keyframe(0.75f, 0.17f), new Keyframe(0.9f, 0.16f));
         [Tooltip("The carrying arm is eased this far out from the side, on top of its own swing (deg).")]
-        [SerializeField] float m_ArmOut = 10f;
+        [SerializeField] float m_ArmOut = 16f;
         [Tooltip("How much of its swing the pendulum keeps from one frame to the next (0: none, 1: never settles).")]
-        [SerializeField] float m_Inertia = 0.92f;
+        [SerializeField] float m_Inertia = 0.85f;
+        [Tooltip("It swings at most this far from hanging straight down, before it is kept out of the skirt (deg).")]
+        [SerializeField] float m_MaxSwing = 35f;
         [Tooltip("The basket swings out from the handle this far at most (deg).")]
-        [SerializeField] float m_MaxTilt = 60f;
+        [SerializeField] float m_MaxTilt = 50f;
 
         Transform m_UpperArm;
         Vector3 m_Base, m_LastBase;
@@ -85,7 +87,10 @@ namespace YBR.Gameplay
             var velocity = (m_Base - m_LastBase) * m_Inertia;
             m_LastBase = m_Base;
             m_Base += velocity + Physics.gravity * dt * dt;
-            m_Base = grip + (m_Base - grip).normalized * m_Drop;
+            var swing = (m_Base - grip).normalized;
+            if (Vector3.Angle(swing, Vector3.down) > m_MaxSwing)
+                swing = Vector3.RotateTowards(Vector3.down, swing, m_MaxSwing * Mathf.Deg2Rad, 0f);
+            m_Base = grip + swing * m_Drop;
 
             // Out of the skirt: at the heights its widest point and its base hang, it must be this far out.
             float feet = m_Body.position.y;

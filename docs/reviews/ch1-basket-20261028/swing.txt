@@ -1,0 +1,18 @@
+Walk 0.00 handOut=0.26 handFwd=0.01 gap=0.014 tilt=37 basket=(0.39, 0.44, -0.06) intoSkirt=0.036
+Walk 0.13 handOut=0.26 handFwd=0.15 gap=0.014 tilt=37 basket=(0.38, 0.49, 0.07) intoSkirt=0.020
+Walk 0.25 handOut=0.23 handFwd=0.21 gap=0.014 tilt=39 basket=(0.38, 0.50, 0.17) intoSkirt=0.000
+Walk 0.38 handOut=0.23 handFwd=0.12 gap=0.014 tilt=40 basket=(0.39, 0.48, 0.15) intoSkirt=0.000
+Walk 0.51 handOut=0.23 handFwd=-0.02 gap=0.014 tilt=42 basket=(0.39, 0.46, 0.02) intoSkirt=0.031
+Walk 0.63 handOut=0.21 handFwd=-0.12 gap=0.009 tilt=46 basket=(0.40, 0.44, -0.11) intoSkirt=0.017
+Walk 0.76 handOut=0.20 handFwd=-0.16 gap=0.006 tilt=49 basket=(0.41, 0.43, -0.16) intoSkirt=0.000
+Walk 0.89 handOut=0.23 handFwd=-0.09 gap=0.014 tilt=43 basket=(0.40, 0.43, -0.11) intoSkirt=0.036
+Walk WORST gap=0.014 tilt=49 intoSkirt=0.036 (clip Walk from A_Dorothy_Walk.fbx)
+Run 0.00 handOut=0.16 handFwd=0.25 gap=0.012 tilt=50 basket=(0.37, 0.58, 0.25) intoSkirt=0.000
+Run 0.13 handOut=0.13 handFwd=0.21 gap=0.030 tilt=53 basket=(0.37, 0.61, 0.21) intoSkirt=0.000
+Run 0.26 handOut=0.19 handFwd=0.09 gap=0.004 tilt=48 basket=(0.38, 0.52, 0.12) intoSkirt=0.015
+Run 0.38 handOut=0.25 handFwd=-0.09 gap=0.014 tilt=38 basket=(0.38, 0.49, -0.01) intoSkirt=0.183
+Run 0.51 handOut=0.20 handFwd=-0.14 gap=0.014 tilt=43 basket=(0.36, 0.63, -0.11) intoSkirt=0.000
+Run 0.64 handOut=0.19 handFwd=-0.13 gap=0.014 tilt=44 basket=(0.37, 0.62, -0.14) intoSkirt=0.115
+Run 0.77 handOut=0.24 handFwd=0.00 gap=0.014 tilt=40 basket=(0.38, 0.51, -0.07) intoSkirt=0.000
+Run 0.90 handOut=0.21 handFwd=0.21 gap=0.014 tilt=46 basket=(0.39, 0.50, 0.16) intoSkirt=0.000
+Run WORST gap=0.030 tilt=53 intoSkirt=0.183 (clip Run from A_Dorothy_Run.fbx)
