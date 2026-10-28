@@ -442,17 +442,28 @@ namespace YBR.Narrative
         }
 
         /// <summary>
-        /// Hangs the basket by its handle from `hand` (the basket's origin is its base, 31 cm below the handle top),
+        /// Hangs the basket by its handle from `hand` (the basket's origin is its base, 25 cm below the handle top since it was scaled to 0.8),
         /// its long side along the holder's shoulders, as Chapter 1 does; it then swings with the hand.
         /// </summary>
         void HangBasket(Transform hand, Transform holder)
         {
             if (m_Basket == null || hand == null)
                 return;
+            // Dorothy carries it with a steady arm, clear of her skirt (CarriedBasket, Chapter 1's; the user, 2026-10-28).
+            bool dorothy = holder == m_Player.transform;
+            if (!m_Basket.TryGetComponent<CarriedBasket>(out var carried) && dorothy)
+                carried = m_Basket.AddComponent<CarriedBasket>();
+            if (dorothy)
+            {
+                carried.Hold(hand, holder);
+                return;
+            }
+            if (carried != null)
+                carried.enabled = false;
             var across = holder.right;
             across.y = 0f;
             m_Basket.transform.SetParent(null, true);
-            m_Basket.transform.SetPositionAndRotation(hand.position - Vector3.up * 0.31f, Quaternion.LookRotation(across.normalized));
+            m_Basket.transform.SetPositionAndRotation(hand.position - Vector3.up * 0.25f, Quaternion.LookRotation(across.normalized));
             m_Basket.transform.SetParent(hand, true);
         }
 

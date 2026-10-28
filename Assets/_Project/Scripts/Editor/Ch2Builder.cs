@@ -132,7 +132,7 @@ namespace YBR.EditorTools
                 grip.localPosition = new Vector3(0f, 0.08f, 0.02f);
                 hand = grip;
             }
-            var basket = BasketModel(player.transform, hand.position - Vector3.up * 0.31f);
+            var basket = BasketModel(player.transform, hand.position - Vector3.up * 0.25f);
 
             // ---- Camera, colour, systems, HUD ----
             var rig = BuildCameraRig(cameraTarget, player.transform.position);
