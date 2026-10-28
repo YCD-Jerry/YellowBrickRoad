@@ -1934,7 +1934,8 @@ Turnaround sheet of one small round Munchkin cottage from the 1900 Wizard of Oz,
 
 
 ### [ART-187] 多萝西的房子外观高细节四视图（给 Tripo，序章 + 第一章）
-- 状态：已出图待审核
+- 状态：通过（v2，送 Tripo）
+- Claude 审核（2026-10-28 晚，美术流水线会话）：v2 通过：一间屋、无阁楼、风化横板墙、木瓦屋顶、砖烟囱、单扇门带铁铰链、两面山墙各一扇四格窗、门前木台阶，符合序章设定（旋风洞活板门在室内地板，外观不需要）。选 v2：侧墙宽度比例（约 0.72）比 v1（约 0.65）更接近 6.2/7.2。Tripo 用正/左/背三视图（ART-186 时四视图曾长出两根烟囱）。外壳单独交付为 SM_HouseExterior（现 SM_House 是一组 HS_ 零件，剖面视角、门、活板门都靠它们，不能被单个网格覆盖）。
 - 为什么：现在 `house_build.py` 搭的 `Art/Environment/Ch0/SM_House.fbx` 外观太粗糙（用户，2026-10-28）。审过后 Tripo HD H3.1（≤ 40000 面）只做**外壳**，室内家具和内墙保留现有；门洞、窗洞必须和现有室内对上（门能进出、窗能看出去）。
 - 输出文件：`concept/ART-187_dorothy_house_exterior_v1.png`（整图）+ 拆成 `_front` `_left` `_back` `_right` + `_threequarter`
 - 参考：已通过的 ART-020 v2（`concept/ART-020_house_turnaround_v2.png`）和 ART-001 / ART-004 的外景；灰色调但有质感
@@ -1970,3 +1971,15 @@ Four panels in a row, the same camera in each: looking from the doorway of a gre
 
 - ChatGPT 备注：内置 image_gen，先生成空厅并各自编辑以保持同机位，四张单图 1672×940/941，拼图 6688×941（两图底部补1像素黑边）；四张独立16:9横排与2048×1152总图比例不相容，未压扁。已提供 plate / head / lady / beast / fire；野兽肢体数未能核实、遮住宝座，毛发偏写实，火球光强，供审核。
 
+## T. 第一章树种（2026-10-28 傍晚，总指挥；用户反馈"树都比较粗糙"，免费 CC0 包都是同档低模，改走 GPT 设定图 → Tripo）
+
+### [ART-188] 第一章四种树的设定图（给 Tripo）
+- 状态：待做（排在 ART-187 之后，最优先的 GPT 单）
+- 画风：照 `concept/ART-136` v2 第一章总览和 STYLE B，晴朗通透、手绘感、写实比例，不要卡通粘土感；照 1900 原著不照电影。
+- 四种树，每种一张图：**正面 + 四分之三** 两个视图并排，灰底（#808080），无地面阴影、无文字，整棵树完整入画（含树根和树冠顶）：
+  1. `fruit`：挂红果的大果树（ART-136 左上那棵"鸟树"），粗干、宽冠、果子清楚；
+  2. `round`：圆冠阔叶树，奥兹的普通林木，冠体分团；
+  3. `birch`：白桦，白干黑斑、细枝、浅绿冠；
+  4. `pine`：松/杉，深绿、塔形。
+- 输出：`concept/ART-188_tree_<fruit|round|birch|pine>_v1.png`（整图）+ 拆成 `_front` `_threequarter`。
+- 用途：美术流水线照图做 Tripo H3.1（去光照、PBR），原点树干底部中心；Blender 里出三档 LOD（近 ≤8k 三角、中 ≤1.5k、远 ≤300 或面片），交付 `Assets/_Project/Art/Environment/Ch1/SM_Tree_<Fruit|Round|Birch|Pine>.fbx` + `T_Tree_<名>_BaseColor.png`；第一章会话接线（近处和剧情区用 Tripo 树，远圈先留 Quaternius；树干胶囊碰撞照旧）。其他章以后按需复用。
