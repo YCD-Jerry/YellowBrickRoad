@@ -47,6 +47,11 @@ FIGURES = {
     "TinWoodman": ("tin_woodman", 1.80, "TinWoodman", None),
     # ART-132 v4: the Scarecrow (Chapter 2), blank face for the FaceExpression decal; hat included in his height.
     "Scarecrow": ("scarecrow", 1.70, "Scarecrow", None),
+    # ART-191/192 (prologue, T-pose v3 of ART-013/014; built once their Tripo exports are in SourceArt/tripo/):
+    # Uncle Henry, a grown farmer of about 1.75 m under a hat that adds 0.1 m, and Aunt Em, about 1.62 m with
+    # her hair bun on top. (A try from the A-pose v2 images was stopped by the commander, 2026-10-28.)
+    "Henry": ("henry", 1.85, "Henry", None),
+    "Em": ("em", 1.68, "Em", None),
 }
 
 
@@ -194,6 +199,46 @@ SKIRT_CURVE = float(os.environ.get("SKIRT_CURVE", 1.0))            # 0 = smooths
 SKIRT_SIDE_BLEND = 0.07     # m either side of the centre line over which left blends into right
 SKIRT_SHIN_RADIUS = 0.075   # m from a shin bone: closer than this (and below the knee) is leg, not skirt
 
+# Skirt bones (2026-10-28, commander's step 2): four bones under the Hips, front/back/left/right, from the waist
+# to the hem. Not Humanoid bones, so the avatar is unchanged; Scripts/Gameplay/SkirtSpring.cs swings them clear
+# of the thighs and shins every frame. SKIRT_MODE=weights falls back to the leg weights alone.
+SKIRT_MODE = os.environ.get("SKIRT_MODE", "bones")
+SKIRT_BONE_BLEND = float(os.environ.get("SKIRT_BONE_BLEND", 0.10))   # m below the waist over which the Hips hand over to the skirt bones
+SKIRT_BONES = {   # name: outward direction (x, y) in Blender; her toes point -y, +x is her left
+    "Skirt_Front": (0.0, -1.0),
+    "Skirt_Back": (0.0, 1.0),
+    "Skirt_Left": (1.0, 0.0),
+    "Skirt_Right": (-1.0, 0.0),
+}
+
+
+def add_skirt_bones(armature, body, hips, waist, hem, shell):
+    """Adds the four skirt bones under mixamorig:Hips: head on the body axis just under the waist, tail at the hem
+    in its direction (the hem's radius measured there)."""
+    from mathutils import Vector as V
+    inv = armature.matrix_world.inverted()
+    low = [c for _, c in shell if c.z < hem + 0.05]
+    bpy.ops.object.select_all(action="DESELECT")
+    armature.select_set(True)
+    bpy.context.view_layer.objects.active = armature
+    bpy.ops.object.mode_set(mode="EDIT")
+    eb = armature.data.edit_bones
+    parent = eb["mixamorig:Hips"]
+    head = V((hips.x, hips.y, waist - 0.03))
+    for name, (nx, ny) in SKIRT_BONES.items():
+        sector = [c for c in low if ((c.x - hips.x) * nx + (c.y - hips.y) * ny) > 0.85 * ((c.x - hips.x) ** 2 + (c.y - hips.y) ** 2) ** 0.5]
+        radius = sum(((c.x - hips.x) * nx + (c.y - hips.y) * ny) for c in sector) / max(len(sector), 1)
+        tail = V((hips.x + nx * radius, hips.y + ny * radius, hem))
+        b = eb.get(name) or eb.new(name)
+        b.head = inv @ head
+        b.tail = inv @ tail
+        b.roll = 0.0
+        b.parent = parent
+        b.use_deform = True
+        b.use_connect = False
+        print(f"[figure_build] {name}: hem radius {radius:.3f} m")
+    bpy.ops.object.mode_set(mode="OBJECT")
+
 
 def skirt_weights(armature, body):
     """Re-weights the skirt shell of a Dorothy model (bones mixamorig:*). Returns (vertex count, waist z, hem z)."""
@@ -235,6 +280,10 @@ def skirt_weights(armature, body):
             continue     # the shin itself
         shell.append((v, c))
     hem = min(c.z for _, c in shell)
+    skirt_bones = SKIRT_MODE == "bones"
+    if skirt_bones:
+        add_skirt_bones(armature, body, hips, waist, hem, shell)
+        groups.update({n: body.vertex_groups.get(n) or body.vertex_groups.new(name=n) for n in SKIRT_BONES})
     for v, c in shell:
         t = min(1.0, max(0.0, (waist - c.z) / (waist - hem)))
         t = SKIRT_CURVE * t + (1 - SKIRT_CURVE) * t * t * (3 - 2 * t)   # little at the waist
@@ -249,13 +298,26 @@ def skirt_weights(armature, body):
         shin = SKIRT_SHIN_BACK * back * below_knee
         for g in v.groups:
             body.vertex_groups[g.group].remove([v.index])
-        w = {
-            "mixamorig:Hips": 1.0 - leg,
-            "mixamorig:LeftUpLeg": leg * left * (1 - shin),
-            "mixamorig:RightUpLeg": leg * (1 - left) * (1 - shin),
-            "mixamorig:LeftLeg": leg * left * shin,
-            "mixamorig:RightLeg": leg * (1 - left) * shin,
-        }
+        if skirt_bones:
+            # Each skirt bone takes the share in its direction (cos^2 over four directions 90 degrees apart
+            # sums to 1); SkirtSpring swings the bones clear of the legs at run time. The bones pivot at the
+            # waist, so the skirt moves with them as a rigid cone: all of it below a short blend at the waist
+            # (the linear ramp of the leg weights left the cloth at knee height half on the Hips, and the knees
+            # came through there).
+            u = min(1.0, max(0.0, (waist - c.z) / SKIRT_BONE_BLEND))
+            leg = u * u * (3 - 2 * u)
+            w = {"mixamorig:Hips": 1.0 - leg}
+            for bname, (nx, ny) in SKIRT_BONES.items():
+                cos = max(0.0, (dx * nx + dy * ny) / r)
+                w[bname] = leg * cos * cos
+        else:
+            w = {
+                "mixamorig:Hips": 1.0 - leg,
+                "mixamorig:LeftUpLeg": leg * left * (1 - shin),
+                "mixamorig:RightUpLeg": leg * (1 - left) * (1 - shin),
+                "mixamorig:LeftLeg": leg * left * shin,
+                "mixamorig:RightLeg": leg * (1 - left) * shin,
+            }
         for n, val in w.items():
             if val > 1e-4:
                 groups[n].add([v.index], val, "REPLACE")

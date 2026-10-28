@@ -1,5 +1,5 @@
 // Dorothy's skirt against her legs (2026-10-28): for Idle/Walk/Jog/Run/PickUp/Sleep, 8 fixed times each, bake the
-// skinned mesh and test every shin/knee vertex that is at skirt height: a horizontal ray from the body's axis
+// skinned mesh and test every knee/shin/shoe vertex that is at skirt height: a horizontal ray from the body's axis
 // (through the posed hips) out through the vertex; if it crosses the skirt surface before reaching the vertex,
 // the leg shows through. Counts and the deepest poke per frame; contact sheets front/side/back. Edit mode only.
 if (UnityEditor.EditorApplication.isPlaying) throw new System.Exception("Edit mode required");
@@ -7,7 +7,7 @@ var modelPath = "Assets/_Project/Art/Characters/Dorothy/SK_DorothyOz.fbx";
 var texPath = "Assets/_Project/Art/Characters/Dorothy/Textures/T_DorothyOz_BaseColor.png";
 var outDir = "D:/GameDev/YellowBrickRoad/docs/reviews/dorothy-skirt-20261028";
 System.IO.Directory.CreateDirectory(outDir);
-var clipNames = new[] { "Idle", "Walk", "Jog", "Run", "PickUp", "Sleep" };
+var clipNames = new[] { "Idle", "Walk", "Jog", "Run", "Run2", "PickUp", "Sleep" };
 const int frames = 8, W = 240;
 var sb = new System.Text.StringBuilder();
 var scene = UnityEditor.SceneManagement.EditorSceneManager.NewPreviewScene();
@@ -16,6 +16,9 @@ try {
  UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(go, scene); go.transform.SetPositionAndRotation(UnityEngine.Vector3.zero, UnityEngine.Quaternion.identity);
  var anim = go.GetComponentInChildren<UnityEngine.Animator>(); anim.applyRootMotion = false; anim.cullingMode = UnityEngine.AnimatorCullingMode.AlwaysAnimate;
  var smr = go.GetComponentInChildren<UnityEngine.SkinnedMeshRenderer>();
+ var spring = System.Environment.GetEnvironmentVariable("NO_SKIRT_SPRING") == "1" ? null : anim.gameObject.AddComponent<YBR.Gameplay.SkirtSpring>();
+ if (spring != null) spring.Init();
+ sb.AppendLine("SkirtSpring: " + (spring != null ? "on" : "off"));
  var mat = new UnityEngine.Material(UnityEngine.Shader.Find("Universal Render Pipeline/Lit"));
  mat.SetTexture("_BaseMap", UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Texture2D>(texPath)); mat.SetFloat("_Smoothness", 0.15f);
  smr.sharedMaterial = mat;
@@ -59,13 +62,15 @@ try {
   if (clip == null) { sb.AppendLine(cn + ": no clip"); continue; }
   var sheet = new UnityEngine.Texture2D(W * frames, W * 3 / 2 * 3, UnityEngine.TextureFormat.RGB24, false);
   var line = new System.Text.StringBuilder($"{cn,-6} ({clip.length:0.00}s):");
-  int clipPokes = 0, clipUnder = 0; float clipDeep = 0; var cats = new System.Collections.Generic.Dictionary<string, int>();
+  int clipPokes = 0, clipUnder = 0; float clipDeep = 0, maxHeel = 0; var cats = new System.Collections.Generic.Dictionary<string, int>();
   for (int f = 0; f < frames; f++) {
    var graph = UnityEngine.Playables.PlayableGraph.Create("skirt");
    var output = UnityEngine.Animations.AnimationPlayableOutput.Create(graph, "o", anim);
    var play = UnityEngine.Animations.AnimationClipPlayable.Create(graph, clip); play.SetApplyFootIK(false);
    UnityEngine.Playables.PlayableOutputExtensions.SetSourcePlayable(output, play);
    UnityEngine.Playables.PlayableExtensions.SetTime(play, (double)(clip.length * f / frames)); graph.Evaluate(0f);
+   if (spring != null) spring.Settle();
+   foreach (var fb in new[] { UnityEngine.HumanBodyBones.LeftFoot, UnityEngine.HumanBodyBones.RightFoot }) maxHeel = UnityEngine.Mathf.Max(maxHeel, anim.GetBoneTransform(fb).position.y);
    var m = new UnityEngine.Mesh(); smr.BakeMesh(m); var pv = m.vertices;
    var wp = new UnityEngine.Vector3[pv.Length]; for (int i = 0; i < pv.Length; i++) wp[i] = smr.transform.position + smr.transform.rotation * pv[i];
    var axis = hipsT.position;
@@ -90,7 +95,7 @@ try {
     if (outside) {
      pokes++; deep = UnityEngine.Mathf.Max(deep, dist - nearest);
      float fd = UnityEngine.Vector3.Dot(dir, fwd); string side = fd > 0.5f ? "front" : fd < -0.5f ? "back" : "side";
-     var restP = smr.transform.position + smr.transform.rotation * rv[i]; string part = restP.y > 0.40f ? "knee" : "shin";
+     var restP = smr.transform.position + smr.transform.rotation * rv[i]; string part = restP.y > 0.40f ? "knee" : restP.y < 0.12f ? "shoe" : "shin";
      string key = side + "/" + part; cats[key] = cats.TryGetValue(key, out var cc) ? cc + 1 : 1;
     }
    }
@@ -107,8 +112,8 @@ try {
    UnityEngine.Object.DestroyImmediate(g2); UnityEngine.Object.DestroyImmediate(m); smr.enabled = true;
    graph.Destroy();
   }
-  sheet.Apply(); System.IO.File.WriteAllBytes(outDir + "/" + cn + ".png", UnityEngine.ImageConversion.EncodeToPNG(sheet)); UnityEngine.Object.DestroyImmediate(sheet);
-  line.Append($"   -> {clipPokes} poking vertices over {frames} frames, deepest {clipDeep * 100:0.0} cm (below the hem, fine: {clipUnder})  [");
+  sheet.Apply(); var png = UnityEngine.ImageConversion.EncodeToPNG(sheet); try { System.IO.File.WriteAllBytes(outDir + "/" + cn + ".png", png); } catch (System.IO.IOException) { System.IO.File.WriteAllBytes(outDir + "/" + cn + "_" + System.DateTime.Now.ToString("HHmmss") + ".png", png); sb.AppendLine(cn + ".png was locked; written with a time suffix"); } UnityEngine.Object.DestroyImmediate(sheet);
+  line.Append($"   -> {clipPokes} poking vertices over {frames} frames, deepest {clipDeep * 100:0.0} cm (below the hem, fine: {clipUnder}), highest ankle {maxHeel:0.00} m  [");
   foreach (var kv in cats) line.Append($" {kv.Key}:{kv.Value}"); line.Append(" ]");
   sb.AppendLine(line.ToString()); totalPokes += clipPokes;
  }
