@@ -190,7 +190,7 @@ namespace YBR.EditorTools
             material.SetFloat("_ShadeFloor", 0.3f);
             material.SetFloat("_Brightness", 1.05f);
             material.SetFloat("_Silver", 0.8f);
-            material.SetFloat("_Softness", 0.32f);
+            material.SetFloat("_Softness", 0.24f);
             material.SetFloat("_NoiseScale", 1.6f);
             material.SetFloat("_Opacity", 0.97f);
             material.SetFloat("_BaseFade", 6f);

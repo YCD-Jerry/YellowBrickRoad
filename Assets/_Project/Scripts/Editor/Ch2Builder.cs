@@ -105,7 +105,8 @@ namespace YBR.EditorTools
             var cornfield = BuildCornfield(farms, out var crows, out var cornfieldSpot);
             var scarecrow = BuildScarecrow(cornfield, k_PolePosition, 90f, out var scarecrowParts);
             TileExport.Cast(scarecrow.gameObject, CastRole.Scarecrow);
-            BuildFallenSignpost(farms, new Vector3(-1.9f, 0f, 15.6f), 25f);
+            var signpost = BuildFallenSignpost(farms, new Vector3(-1.9f, 0f, 15.6f), 25f);
+            RoadClearance.Allow(signpost);      // blown down at the fork on purpose (2-5)
             BuildFarmGate(farms, k_Ch2WrongBends[^1]);
             BuildFarmPlants(farms);
             BuildCh2Fields(farms);
@@ -206,6 +207,7 @@ namespace YBR.EditorTools
                 TileExport.SaveTile(scene, 2);
                 return;
             }
+            RoadClearance.Apply(scene);       // nothing grows on the yellow brick road (TEAM §9)
             EditorSceneManager.SaveScene(scene, k_Ch2ScenePath);
             MenuBuilder.ApplySceneList();
             AssetDatabase.SaveAssets();

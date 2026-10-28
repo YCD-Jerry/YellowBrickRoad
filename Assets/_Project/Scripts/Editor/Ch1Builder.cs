@@ -372,6 +372,8 @@ namespace YBR.EditorTools
                 AssetDatabase.SaveAssets();
                 return;
             }
+            // Nothing grows or stands on a brick road (the user's rule, TEAM 9); the report is in the console.
+            RoadClearance.Apply(scene);
             EditorSceneManager.SaveScene(scene, k_Ch1ScenePath);
             MenuBuilder.ApplySceneList();
             AssetDatabase.SaveAssets();
@@ -459,8 +461,9 @@ namespace YBR.EditorTools
             var depth = Add<UnityEngine.Rendering.Universal.DepthOfField>("DepthOfField");
             depth.mode.Override(UnityEngine.Rendering.Universal.DepthOfFieldMode.Gaussian);
             depth.gaussianStart.Override(45f);
-            depth.gaussianEnd.Override(120f);
-            depth.gaussianMaxRadius.Override(0.8f);
+            // Far edge pushed out and the blur halved (commander, 2026-10-28) so the sky's clouds and far landmarks read clearly; the near woods keep their depth.
+            depth.gaussianEnd.Override(350f);
+            depth.gaussianMaxRadius.Override(0.5f);
             depth.highQualitySampling.Override(false);
             EditorUtility.SetDirty(profile);
             AssetDatabase.SaveAssets();
@@ -986,7 +989,8 @@ namespace YBR.EditorTools
 
             void Sunflower(Vector2 at, Vector2 face)
             {
-                if (sunflowerModel == null)
+                // Never on the bricks or their kerb (the road's half width 1.2 m, half a metre clear, the leaves).
+                if (sunflowerModel == null || OzLand.DistanceToPolyline(at, s_Yellow, out _) < 2.2f)
                     return;
                 var look = new Vector3(face.x, 0f, face.y) + new Vector3(Range(-0.3f, 0.3f), 0f, Range(-0.3f, 0.3f));
                 PlaceSunflower(sunflowers, OnGround(at.x, at.y), look, Range(0.85f, 1.15f));
