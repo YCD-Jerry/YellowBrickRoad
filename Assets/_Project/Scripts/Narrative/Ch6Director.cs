@@ -115,6 +115,7 @@ namespace YBR.Narrative
         bool m_OzSpeaking;
         bool m_Spectacled;
         float m_FireBob;
+        Transform m_HeadModel;
 
         Transform Player => m_Player.transform;
 
@@ -200,6 +201,10 @@ namespace YBR.Narrative
                     m_OzEyes.rotation = Quaternion.Slerp(m_OzEyes.rotation, Quaternion.LookRotation(to), 2f * Time.deltaTime);
                 if (m_OzJaw != null)
                     m_OzJaw.localScale = new Vector3(1f, m_OzSpeaking ? 1f + 1.6f * Mathf.Abs(Mathf.Sin(Time.time * 9f)) : 1f, 1f);
+                // The Tripo head (its face painted on, nothing to roll or open) floats, very slowly.
+                m_HeadModel ??= m_GreatHead.Find("SM_OZ_GreatHead");
+                if (m_HeadModel != null)
+                    m_HeadModel.localPosition = Vector3.up * (0.12f * Mathf.Sin(Time.time * 0.55f));
             }
             if (m_BallOfFire != null && m_BallOfFire.gameObject.activeSelf)
             {

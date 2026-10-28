@@ -504,6 +504,17 @@ namespace YBR.EditorTools
             // frame turned to face the road (south), solid by its own mesh (the opening stays clear); its two
             // leaves on hinges at the opening's edges, opening inward as the boxes did. Its bells hang on the
             // pillars, so the box bell goes; the bell's F spot stays by the east pillar.
+            // The Guardian's gatehouse (SM_EC_GateRoom, 7 x 5.1 x 3.8, its little door never opens) against the
+            // wall's outer face west of the gate, facing the road. It can't be the gate room itself: its door is
+            // 0.8 x 1.5 m and it is 3.8 m deep (the commander's call: an outside look only). One box.
+            var gatehouse = new GameObject("EC_GateRoom_Lodge") { layer = k_HouseLayer };
+            gatehouse.transform.SetParent(walls);
+            gatehouse.transform.SetPositionAndRotation(OnGround6(-10.5f, -(k_WallThick + 0.25f) - 1.9f), Quaternion.Euler(0f, 180f, 0f));
+            var lodge = Ch6Model(gatehouse.transform, "EC_GateRoom");
+            if (lodge != null)
+                FitBox(gatehouse.transform, lodge);
+            else
+                Object.DestroyImmediate(gatehouse);
             var frame = Ch6Model(gate.transform, "EC_CityGate_Frame", 180f, texture: "EC_CityGate");
             if (frame != null)
             {
@@ -883,7 +894,43 @@ namespace YBR.EditorTools
             Wall("Entablature", palace.transform, new Vector3(0f, 12.5f, front - 2.5f), new Vector3(width, 1f, 1.6f));
             Wall("Steps", palace.transform, new Vector3(0f, k_StreetTop / 2f + 0.06f, front - 1.5f), new Vector3(12f, 0.12f, 3f), "EmeraldPaving");
             Ball("Dome", palace.transform, palace.transform.InverseTransformPoint(new Vector3(0f, height + 2f, k_PalaceCentre.z)), 14f, "EmeraldGlass").layer = k_HouseLayer;
-            parts.GateLeaves = DoorLeaves("PalaceLeaf", palace.transform, OnStreet6(0f, front), 5f, 7f, 0.3f, "EmeraldDark");
+            // The Tripo palace (35 x 33 x 40, its door cut out by ec_door_cut.py) when it is in. Its door is at
+            // the top of its own steps (sill 4.39 m, 6.94 m behind its front), so it is sunk until the sill is
+            // the street and turned to face the square: the door plane is the hall's front (z 72), the steps go
+            // under the square, and it still stands 29 m over it. The box shell above keeps its colliders and
+            // loses its look; the hall, guest room, corridor and throne room inside are as they were.
+            const float tripoSill = 4.39f, tripoDoorDepth = 6.94f, tripoDoorWidth = 2.7f, tripoDoorHeight = 9.4f;
+            var shell = Ch6Model(palace.transform, "EC_PalaceFacade_Frame", 180f, texture: "EC_PalaceFacade");
+            if (shell != null)
+            {
+                shell.transform.position = new Vector3(0f, k_StreetTop - tripoSill, front + tripoDoorDepth);
+                foreach (Transform child in palace.transform)
+                    if (child.GetComponent<Renderer>() is { } look && child != shell.transform)
+                        look.enabled = false;
+                // The box front left a 5 m gap; the drawn door is 2.7 m: solid jambs either side of it.
+                foreach (float side in new[] { -1f, 1f })
+                    Wall("DoorJamb", palace.transform, new Vector3(side * (tripoDoorWidth / 2f + 0.6f), tripoDoorHeight / 2f, front), new Vector3(1.2f, tripoDoorHeight, thick)).GetComponent<Renderer>().enabled = false;
+                // Inside, the hall's south wall is seen from the hall only (the Tripo shell's inside is not
+                // drawn): an inward-facing skin either side of the door and over it.
+                void Skin(float x0, float x1, float y0, float y1)
+                {
+                    var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                    quad.name = "HallSouthSkin";
+                    Object.DestroyImmediate(quad.GetComponent<Collider>());
+                    quad.transform.SetParent(palace.transform);
+                    quad.transform.SetPositionAndRotation(new Vector3((x0 + x1) / 2f, k_StreetTop + (y0 + y1) / 2f, front + thick / 2f + 0.02f), Quaternion.Euler(0f, 180f, 0f));
+                    quad.transform.localScale = new Vector3(x1 - x0, y1 - y0, 1f);
+                    quad.GetComponent<Renderer>().sharedMaterial = s_Materials["EmeraldStone"];
+                    quad.layer = k_HouseLayer;
+                }
+                Skin(-10f, -tripoDoorWidth / 2f, 0f, 10f);
+                Skin(tripoDoorWidth / 2f, 10f, 0f, 10f);
+                Skin(-tripoDoorWidth / 2f, tripoDoorWidth / 2f, tripoDoorHeight, 10f);
+            }
+            // Its leaves: boxes the size of the drawn door with the Tripo shell (the commander), else the old 5 x 7.
+            parts.GateLeaves = shell != null
+                ? DoorLeaves("PalaceLeaf", palace.transform, OnStreet6(0f, front), tripoDoorWidth, tripoDoorHeight, 0.25f, "EmeraldDark")
+                : DoorLeaves("PalaceLeaf", palace.transform, OnStreet6(0f, front), 5f, 7f, 0.3f, "EmeraldDark");
             // Hall light and the gate's own.
             RoomLight6("HallLight", palace.transform, new Vector3(0f, 7f, k_PalaceCentre.z - 3f), 18f, 1.6f, new Color(0.8f, 1f, 0.88f));
 
@@ -972,6 +1019,30 @@ namespace YBR.EditorTools
                 }
             }
             var doorLintel = Wall("DoorLintel", throneRoom.transform, throneRoom.transform.position + new Vector3(0f, (k_ThroneRoomHeight + 10f) / 2f, -k_ThroneRoomRadius), new Vector3(segmentLength, k_ThroneRoomHeight - 10f, thick));
+            // The throne room's door: SM_EC_PalaceGate (5.4 x 7, cut by ec_door_cut.py) facing the corridor, its
+            // leaves standing open into the room (nothing in the story shuts them); the wall over it closed.
+            var throneGate = new GameObject("EC_PalaceGate") { layer = k_HouseLayer };
+            throneGate.transform.SetParent(throneRoom.transform);
+            throneGate.transform.position = OnStreet6(0f, k_ThroneRoomCentre.z - k_ThroneRoomRadius);
+            var gateFrame = Ch6Model(throneGate.transform, "EC_PalaceGate_Frame", 180f, texture: "EC_PalaceGate");
+            if (gateFrame != null)
+            {
+                foreach (var filter in gateFrame.GetComponentsInChildren<MeshFilter>())
+                    filter.gameObject.AddComponent<MeshCollider>().sharedMesh = filter.sharedMesh;
+                Wall("DoorTop", throneRoom.transform, throneRoom.transform.position + new Vector3(0f, 8.5f, -k_ThroneRoomRadius), new Vector3(segmentLength, 3f, thick));
+                for (int i = 0; i < 2; i++)
+                {
+                    float side = i == 0 ? -1f : 1f;
+                    var hinge = new GameObject("ThroneDoorLeaf" + (i == 0 ? "_Left" : "_Right")) { layer = k_HouseLayer };
+                    hinge.transform.SetParent(throneGate.transform);
+                    hinge.transform.position = throneGate.transform.position + new Vector3(side * 1.85f, 0f, 0f);
+                    var leaf = Ch6Model(hinge.transform, i == 0 ? "EC_PalaceGate_LeafR" : "EC_PalaceGate_LeafL", 180f, texture: "EC_PalaceGate");
+                    var drawn = leaf.GetComponentInChildren<Renderer>().bounds;
+                    leaf.transform.position += new Vector3(hinge.transform.position.x - side * drawn.size.x / 2f - drawn.center.x, 0f, 0f);
+                    FitBox(hinge.transform, leaf, 0.95f);
+                    hinge.transform.localRotation = Quaternion.Euler(0f, side * 100f, 0f);
+                }
+            }
             var ceiling = Cyl("Ceiling", throneRoom.transform, new Vector3(0f, k_ThroneRoomHeight + 0.2f, 0f), k_ThroneRoomRadius + 0.4f, 0.4f, "EmeraldDark");
             ceiling.layer = k_HouseLayer;
             var ceilingBox = ceiling.AddComponent<BoxCollider>();
@@ -1029,6 +1100,13 @@ namespace YBR.EditorTools
             var headModel = Ch6Model(head.transform, "OZ_GreatHead", 180f);
             if (headModel != null)
             {
+                // A faint glow of its own colours (the commander): emission from its base map.
+                var skin = headModel.GetComponentInChildren<Renderer>().sharedMaterial;
+                skin.EnableKeyword("_EMISSION");
+                skin.SetTexture("_EmissionMap", skin.GetTexture("_BaseMap"));
+                skin.SetColor("_EmissionColor", new Color(0.35f, 0.5f, 0.4f));
+                skin.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+                EditorUtility.SetDirty(skin);
                 headModel.transform.localPosition = new Vector3(0f, 0f, 0f);
                 foreach (var feature in new[] { "Head", "Nose" })
                     head.transform.Find(feature).gameObject.SetActive(false);

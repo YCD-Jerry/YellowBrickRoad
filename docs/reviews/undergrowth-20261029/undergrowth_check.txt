@@ -1,0 +1,10 @@
+SM_UG_BroadPlant: 0.69 x 0.75 x 0.90 m (h), base y 0.00, 360 tris, M_UG_Leaves(tex)
+SM_UG_Fern: 2.36 x 2.21 x 0.70 m (h), base y 0.00, 288 tris, M_UG_Leaves(tex)
+SM_UG_GroundLeaves: 1.29 x 1.34 x 0.25 m (h), base y 0.00, 112 tris, M_UG_GroundLeaves(tex)
+SM_UG_Log: 2.41 x 0.71 x 0.70 m (h), base y 0.00, 202 tris, M_UG_Wood,M_UG_LightWood
+SM_UG_Log_Moss: 0.78 x 2.33 x 0.60 m (h), base y 0.00, 614 tris, M_UG_Wood,M_UG_Green,M_UG_Mushroom_Top,M_UG_Mushroom_Bottom,M_UG_DarkGreen
+SM_UG_Mushroom: 0.24 x 0.34 x 0.20 m (h), base y 0.00, 880 tris, M_UG_Mushrooms(tex)
+SM_UG_Mushroom_Shelf: 0.63 x 0.51 x 0.35 m (h), base y 0.00, 1200 tris, M_UG_Mushrooms(tex)
+SM_UG_Rock_Moss: 0.80 x 0.87 x 0.60 m (h), base y 0.00, 68 tris, M_UG_Rock,M_UG_Green
+SM_UG_Shrub: 1.33 x 1.37 x 1.10 m (h), base y 0.00, 900 tris, M_UG_Leaves_TwistedTree(tex)
+SM_UG_Stump_Moss: 1.20 x 0.91 x 0.55 m (h), base y 0.00, 232 tris, M_UG_Wood,M_UG_Green

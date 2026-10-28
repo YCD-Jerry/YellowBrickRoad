@@ -9,13 +9,16 @@ model and writes three FBX next to it, for Chapter 6's builder:
 All three keep the gate's own origin, so put back together they are the whole gate; the builder hangs
 each leaf on its hinge by the edge it draws (OzProps6.BuildCityWalls).
 
-The door is every face whose centre lies inside the arched opening (half width W, the arch springing
-at height S and reaching T at the middle) and within D of the door plane (the model's middle); the
-leaves split at x = 0. Same UVs and texture (T_<name>_BaseColor.png), same axes and units as the
+The door is every face whose centre lies inside the arched opening (half width W, from the sill up,
+the arch springing at height S and reaching T at the middle) and within D of the door plane (P along
+the model's depth, Blender y; 0 is the model's middle); the leaves split at x = 0. SM_EC_PalaceFacade's
+door stands on its steps (sill 4.39 m) and deep in its front (P = -6.9). Same UVs and texture (T_<name>_BaseColor.png), same axes and units as the
 source (Unity: +Z out of the door, Y up), so the frame sits exactly where the whole gate did.
 
 Headless:
-  blender -b --factory-startup --python SourceArt/blender/build/ec_door_cut.py -- --root D:/GameDev/YellowBrickRoad --name EC_CityGate --width 2.15 --spring 5.4 --top 7.5 --depth 0.3
+  blender -b --factory-startup --python SourceArt/blender/build/ec_door_cut.py -- --root D:/GameDev/YellowBrickRoad --name EC_CityGate --width 2.15 --spring 5.4 --top 7.5 --depth 0.6
+  ... --name EC_PalaceFacade --width 1.6 --sill 4.39 --spring 12.4 --top 13.8 --plane -6.9 --depth 0.45
+  ... --name EC_PalaceGate --width 1.85 --spring 4.6 --top 5.9 --plane 0.15 --depth 0.65
 """
 import math
 import os
@@ -40,7 +43,7 @@ def export(objects, path):
         bake_space_transform=True, mesh_smooth_type="FACE", bake_anim=False, path_mode="STRIP")
 
 
-def build(root, name, half, spring, top, depth):
+def build(root, name, half, spring, top, depth, plane=0.0, sill=0.0):
     folder = os.path.join(root, "Assets", "_Project", "Art", "Environment", "Ch6")
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.fbx(filepath=os.path.join(folder, f"SM_{name}.fbx"))
@@ -55,7 +58,7 @@ def build(root, name, half, spring, top, depth):
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 
     def in_door(c):
-        if abs(c.x) >= half or abs(c.y) > depth or c.z < -0.01:
+        if abs(c.x) >= half or abs(c.y - plane) > depth or c.z < sill - 0.05:
             return False
         rise = (top - spring) * math.sqrt(max(0.0, 1.0 - (c.x / half) ** 2))
         return c.z < spring + rise
@@ -96,4 +99,4 @@ def build(root, name, half, spring, top, depth):
 if __name__ == "__main__" and "--" in sys.argv:
     a = sys.argv[sys.argv.index("--") + 1:]
     build(arg(a, "--root"), arg(a, "--name"), float(arg(a, "--width", "2.15")), float(arg(a, "--spring", "5.4")),
-          float(arg(a, "--top", "7.5")), float(arg(a, "--depth", "0.3")))
+          float(arg(a, "--top", "7.5")), float(arg(a, "--depth", "0.3")), float(arg(a, "--plane", "0")), float(arg(a, "--sill", "0")))
