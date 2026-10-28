@@ -77,32 +77,38 @@ namespace YBR.EditorTools
             var groundColliders = grounds.Select(g => g.GetComponent<Collider>()).Where(c => c != null).ToArray();
             Physics.SyncTransforms();
 
-            // The things to check: the topmost object of each visible or solid group, outside the exempt kinds.
-            var candidates = new HashSet<Transform>();
-            foreach (var t in roots.SelectMany(r => r.GetComponentsInChildren<Transform>(true)))
+            // The things to check: each tree, rock, bush, prop or fence piece, found from the top down. A group too
+            // big to be one thing (a wood of trees, a field) is looked into; a big thing of its own (a house) is left.
+            var units = new List<Transform>();
+            void Visit(Transform t)
             {
                 if ((t.hideFlags & HideFlags.DontSave) != 0 || Exempt(t, grounds, keepSet))
-                    continue;
-                bool seen = t.TryGetComponent<Renderer>(out var r) && r.enabled;
-                bool solid = t.TryGetComponent<Collider>(out var c) && !c.isTrigger && seen;
-                if (seen || solid)
-                    candidates.Add(t);
+                    return;
+                if (!Footprint(t, out var foot))
+                    return;
+                bool own = t.TryGetComponent<Renderer>(out _) || t.TryGetComponent<Collider>(out _);
+                bool small = foot.width <= 14f && foot.height <= 14f;
+                if (small)
+                {
+                    // An unseen collider of its own is a wall unless it is trunk-sized (a tree's trunk beside its tree).
+                    bool unseenOnly = !SeenBelow(t);
+                    if (!unseenOnly || (foot.width <= 2f && foot.height <= 2f))
+                        units.Add(t);
+                    return;
+                }
+                if (own)
+                    return;
+                foreach (Transform child in t)
+                    Visit(child);
             }
-            var units = candidates.Where(t =>
-            {
-                for (var p = t.parent; p != null; p = p.parent)
-                    if (candidates.Contains(p))
-                        return false;
-                return true;
-            }).ToList();
+            foreach (var root in roots)
+                Visit(root.transform);
 
             int moved = 0, removed = 0;
             foreach (var unit in units)
             {
-                if (unit == null)
+                if (unit == null || !Footprint(unit, out var foot))
                     continue;
-                if (!Footprint(unit, out var foot) || foot.width > 14f || foot.height > 14f)
-                    continue;       // nothing to measure, or a whole field or house: not a thing on the road
                 if (!Overlap(lanes, foot, out var lane, out var nearest, out float gap))
                     continue;
                 // Push it straight off the bricks, away from the road's middle, then onto the ground there.
@@ -187,11 +193,21 @@ namespace YBR.EditorTools
                 return false;
             }
             var b = bounds.Value;
-            // A tall thing with nothing solid (a canopy over its trunk): only its middle stands on the ground.
-            float keep = b.size.y > 3f && unit.GetComponentInChildren<Collider>() == null ? 0.3f : 1f;
-            var size = new Vector2(b.size.x, b.size.z) * keep;
+            // A tall thing with nothing solid (a canopy over its trunk): only a metre at its middle stands on the
+            // ground, about where its trunk is (so a tree and its trunk collider, kept apart, move alike).
+            var size = new Vector2(b.size.x, b.size.z);
+            if (b.size.y > 3f && unit.GetComponentInChildren<Collider>() == null)
+                size = Vector2.Min(size, Vector2.one);
             foot = new Rect(new Vector2(b.center.x, b.center.z) - size / 2f, size);
             return true;
+        }
+
+        static bool SeenBelow(Transform t)
+        {
+            foreach (var r in t.GetComponentsInChildren<Renderer>(true))
+                if (r.enabled)
+                    return true;
+            return false;
         }
 
         static Bounds Encapsulated(Bounds a, Bounds b)
