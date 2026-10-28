@@ -10,6 +10,7 @@ using YBR.Audio;
 using YBR.Core;
 using YBR.Gameplay;
 using YBR.Narrative;
+using YBR.WorldMap;
 
 namespace YBR.EditorTools
 {
@@ -63,8 +64,15 @@ namespace YBR.EditorTools
         static Vector2[] s_Ch4RoadSouth, s_Ch4RoadMid, s_Ch4RoadNorth;
 
         [MenuItem("YBR/Build/Chapter 4 (The Cowardly Lion)")]
-        public static void BuildChapter4()
+        public static void BuildChapter4() => BuildChapter4(false);
+
+        /// <summary>Chapter 4 as a tile of the big map (docs/BIGMAP_C_STEP.md): YBR/Build/World calls it by reflection.</summary>
+        [MenuItem("YBR/Build/Tiles/Chapter 4")]
+        public static void BuildChapter4Tile() => BuildChapter4(true);
+
+        static void BuildChapter4(bool asTile)
         {
+            using var tile = TileExport.Begin(4, asTile);   // as a tile the land flattens towards its seam; else nothing
             s_Materials.Clear();
             s_StoryFigureController = null;
             ProjectSetup.EnsureFolder(k_MaterialDir);
@@ -72,7 +80,7 @@ namespace YBR.EditorTools
             ScarecrowMaterials();
             Ch3Materials();         // the far Emerald City's glow and the notch's heartwood are Chapter 3's materials
             Ch4Materials();
-            s_Ch4RoadSouth = Curve(k_Ch4RoadSouthBends);
+            s_Ch4RoadSouth = Curve(TileExport.SeamRoad(k_Ch4RoadSouthBends));   // the road over the south seam (Chapter 3's)
             s_Ch4RoadMid = Curve(k_Ch4RoadMidBends);
             s_Ch4RoadNorth = Curve(k_Ch4RoadNorthBends);
 
@@ -134,9 +142,12 @@ namespace YBR.EditorTools
             var scarecrow = ScarecrowFigure(forest, OnGround4(k_Ch4Start.x - 1.4f, k_Ch4Start.z - 1.4f), 0f, out var scarecrowParts);
             BasketProp(scarecrowParts.Hand);
             var tinMan = TinBoxFigure(forest, OnGround4(k_Ch4Start.x + 1.6f, k_Ch4Start.z - 2.2f), 0f, out _);
+            TileExport.Cast(scarecrow.gameObject, CastRole.Scarecrow);
+            TileExport.Cast(tinMan.gameObject, CastRole.TinWoodman);
 
             // ---- The Lion in the trees, the Kalidahs hidden in theirs ----
             var lion = LionFigure(forest, OnGround4(k_LionHide.x, k_LionHide.y), 90f, out var lionParts);
+            TileExport.Cast(lion.gameObject, CastRole.Lion);
             var slap = Spot("SlapLion", lion, lionParts.Nose.position, Ch4("ch4_prompt_slap"), 3.0f, lionParts.HeadRenderer);
             var rideScarecrow = Spot("RideScarecrow", lion, lionParts.Saddle.position, Ch4("ch4_prompt_ride_sc"), 3.6f, lionParts.BodyRenderer);
             var rideDorothy = Spot("RideDorothy", lion, lionParts.Saddle.position, Ch4("ch4_prompt_ride_me"), 3.6f, lionParts.BodyRenderer);
@@ -236,6 +247,11 @@ namespace YBR.EditorTools
             Set(director, "m_IntroArt", Art("N4_Intro"));
             SetArray(director, "m_EndArt", new Object[] { Art("N4_End1"), Art("N4_End2") });
 
+            if (asTile)
+            {
+                TileExport.SaveTile(scene, 4);
+                return;
+            }
             EditorSceneManager.SaveScene(scene, k_Ch4ScenePath);
             MenuBuilder.ApplySceneList();
             AssetDatabase.SaveAssets();

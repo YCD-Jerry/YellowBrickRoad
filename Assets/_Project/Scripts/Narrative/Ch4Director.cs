@@ -6,10 +6,10 @@ using UnityEngine.Animations;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
 using UnityEngine.Playables;
-using UnityEngine.SceneManagement;
 using YBR.Audio;
 using YBR.Core;
 using YBR.Gameplay;
+using YBR.WorldMap;
 
 namespace YBR.Narrative
 {
@@ -120,9 +120,7 @@ namespace YBR.Narrative
 
         IEnumerator Start()
         {
-            m_Hud.SetFadeInstant(1f);
-            SetPlayerControl(false);
-            m_Toto.Stay();
+            // Only this chapter's own things before its turn (on the big map the tile loads well ahead of her).
             foreach (var spot in new[] { m_SlapLion, m_RideScarecrow, m_RideDorothy, m_CallLion, m_ChopTree, m_ChopRoot })
                 if (spot != null)
                     spot.enabled = false;
@@ -134,10 +132,17 @@ namespace YBR.Narrative
             foreach (var kalidah in m_Kalidahs)
                 if (kalidah != null)
                     kalidah.gameObject.SetActive(false);
+            SetGlint(0.25f);
+
+            if (InWorld)
+                yield return WaitForTurn();
+            OpeningBlack();
+            SetPlayerControl(false);
+            m_Toto.Stay();
+            // Where each goes back to after riding or crossing (on the big map: the World scene's root, null).
             foreach (var who in new[] { Player, m_Toto.transform, m_Scarecrow, m_TinMan })
                 m_HomeParents[who] = who.parent;
-            SetGlint(0.25f);
-            m_ForestFog = RenderSettings.fogDensity;
+            m_ForestFog = ChapterFog;
             m_Grade.SetSaturation(0f);
 
             yield return LocalizationSettings.InitializationOperation;
@@ -145,11 +150,11 @@ namespace YBR.Narrative
             Sound?.SetIndoors(false);
 
             // 4-0 Title and the opening pages.
-            yield return m_Hud.ShowTitleCard(L("ch4_title"), 4);
+            yield return OpeningTitle(L("ch4_title"), 4);
             yield return m_Hud.ShowNarration(null, new[] { L("ch4_intro_1"), L("ch4_intro_2") }, new Texture[] { null, m_IntroArt });
 
             // 4-1 The dark road: she walks, the three follow, and the talk moves on by itself.
-            yield return m_Hud.FadeTo(0f, 1.5f);
+            yield return OpeningFadeIn(1.5f);
             Sound?.PlayMusic("MUS-06", 3f);
             SetPlayerControl(true);
             FollowAll();
@@ -198,11 +203,26 @@ namespace YBR.Narrative
             yield return m_Hud.FadeTo(1f, 1.8f);
             Sound?.PlayMusic(null, 3f);
             yield return m_Hud.ShowNarration(null, new[] { L("ch4_end_1"), L("ch4_end_2") }, m_EndArt);
-            GameSettings.CompleteChapter(4);
-            bool hasMap = Application.CanStreamedLevelBeLoaded("MainMenu");
-            m_Hud.SetContinueText(UI(hasMap ? "ui_to_map" : "ui_restart"));
-            yield return m_Hud.ShowNarration(L("ch4_end_card"));
-            SceneManager.LoadScene(hasMap ? "MainMenu" : SceneManager.GetActiveScene().name);
+            yield return EndChapter(4, L("ch4_end_card"));
+        }
+
+        /// <summary>On the big map the Scarecrow and the Tin Woodman are the ones already walking with her (WorldCast).</summary>
+        protected override void BindCast()
+        {
+            var scarecrow = WorldCast.Get(CastRole.Scarecrow);
+            if (scarecrow != null)
+            {
+                m_Scarecrow = scarecrow;
+                m_ScarecrowFollower = scarecrow.GetComponent<CompanionFollower>();
+                m_ScarecrowAgent = scarecrow.GetComponent<NavMeshAgent>();
+            }
+            var tinMan = WorldCast.Get(CastRole.TinWoodman);
+            if (tinMan != null)
+            {
+                m_TinMan = tinMan;
+                m_TinFollower = tinMan.GetComponent<CompanionFollower>();
+                m_TinAgent = tinMan.GetComponent<NavMeshAgent>();
+            }
         }
 
         // ---- The party ----
@@ -466,6 +486,7 @@ namespace YBR.Narrative
             // 4-3 He is one of the party now.
             OntoNavMesh(m_LionAgent, m_Lion.position);
             m_LionFollower.enabled = true;
+            WorldCast.Adopt(CastRole.Lion, m_Lion);     // on the big map he walks on with her from here
             yield return m_Hud.ShowNarration(null, L("ch4_narr_join"));
             yield return Conversation((Dorothy, L("ch4_dor_013")), (Lion, L("ch4_lion_017")));
             yield return m_Hud.ShowNarration(null, L("ch4_narr_friends"));
@@ -976,15 +997,15 @@ namespace YBR.Narrative
             while (!m_OutOfForest)
             {
                 float k = Mathf.InverseLerp(fromZ, toZ, Player.position.z);
-                RenderSettings.fogDensity = Mathf.Lerp(m_ForestFog, open, Mathf.SmoothStep(0f, 1f, k));
+                SetFog(Mathf.Lerp(m_ForestFog, open, Mathf.SmoothStep(0f, 1f, k)));
                 yield return null;
             }
             for (float t = 0f; t < 2f; t += Time.deltaTime)
             {
-                RenderSettings.fogDensity = Mathf.Lerp(RenderSettings.fogDensity, open, t / 2f);
+                SetFog(Mathf.Lerp(RenderSettings.fogDensity, open, t / 2f));
                 yield return null;
             }
-            RenderSettings.fogDensity = open;
+            SetFog(open);
         }
 
         void SetGlint(float strength)
