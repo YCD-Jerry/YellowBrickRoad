@@ -177,6 +177,91 @@ def cap_head(body, centre, radii, hair_uv, hair_uv_span=0.0015):
     bpy.ops.object.join()
 
 
+# Dorothy's skirt (2026-10-28, user playtest: "how can the shins go through the skirt?"). Tripo bound each half
+# of the skirt wholly to one thigh, so the skirt followed the thighs but not the knees: the knee sits inside the
+# skirt (0.42 m, hem 0.33 m) and when it bends the shin kicks back and up through the back panel and the sides.
+# The skirt is re-weighted from its position, no new bones (the Humanoid skeleton stays as it is):
+#   - down the skirt the share that follows the legs grows from 0 at the waist to SKIRT_LEG_SHARE at the hem,
+#     the rest stays on the Hips;
+#   - that share is split between the left and the right leg smoothly across the front and the back;
+#   - on the back panel near the hem part of it goes to the shin (LeftLeg/RightLeg), so the hem lifts when
+#     the shin kicks back.
+SKIRT_LEG_SHARE = float(os.environ.get("SKIRT_LEG_SHARE", 0.9))     # at the hem (tried 0.65-0.9; 0.9 clips least)
+SKIRT_SHIN_BACK = float(os.environ.get("SKIRT_SHIN_BACK", 0.6))    # of the leg share, on the back of the hem
+SKIRT_SHIN_SIDE = float(os.environ.get("SKIRT_SHIN_SIDE", 0.5))     # how far round to the sides the shin share reaches (0 = back only, 1 = all round)
+SKIRT_SHIN_RISE = float(os.environ.get("SKIRT_SHIN_RISE", 0.10))    # m above the knee the shin share starts
+SKIRT_CURVE = float(os.environ.get("SKIRT_CURVE", 1.0))            # 0 = smoothstep down the skirt, 1 = linear (more leg at knee height)
+SKIRT_SIDE_BLEND = 0.07     # m either side of the centre line over which left blends into right
+SKIRT_SHIN_RADIUS = 0.075   # m from a shin bone: closer than this (and below the knee) is leg, not skirt
+
+
+def skirt_weights(armature, body):
+    """Re-weights the skirt shell of a Dorothy model (bones mixamorig:*). Returns (vertex count, waist z, hem z)."""
+    bones = armature.data.bones
+    aw = armature.matrix_world
+    hips = aw @ bones["mixamorig:Hips"].head_local
+    knee_z = (aw @ bones["mixamorig:LeftLeg"].head_local).z
+    mw = body.matrix_world
+    names = {g.index: g.name for g in body.vertex_groups}
+    groups = {n: body.vertex_groups.get(n) or body.vertex_groups.new(name=n) for n in (
+        "mixamorig:Hips", "mixamorig:LeftUpLeg", "mixamorig:RightUpLeg", "mixamorig:LeftLeg", "mixamorig:RightLeg")}
+    waist = hips.z + 0.06
+    # A vertex is leg (kept as Tripo weighted it) when it lies close to a shin bone; everything else from the
+    # waist down that is not hand or arm is skirt. (Going by the dominant group left part of the hem on the
+    # shins, and those vertices tore into spikes when the shin kicked back.)
+    shins = []
+    for side in ("Left", "Right"):
+        b = bones[f"mixamorig:{side}Leg"]
+        shins.append((aw @ b.head_local, aw @ b.tail_local))
+
+    def near_shin(c):
+        best = 9.0
+        for a, b in shins:
+            ab = b - a
+            t = max(0.0, min(1.0, (c - a).dot(ab) / ab.length_squared))
+            best = min(best, (c - (a + ab * t)).length)
+        return best
+
+    shell = []
+    for v in body.data.vertices:
+        c = mw @ v.co
+        if c.z > waist or c.z < 0.2:
+            continue
+        dom = max(v.groups, key=lambda g: g.weight, default=None)
+        dn = names.get(dom.group, "") if dom is not None else ""
+        if any(k in dn for k in ("Hand", "Arm", "Shoulder", "Spine")):
+            continue
+        if c.z < knee_z + 0.03 and near_shin(c) < SKIRT_SHIN_RADIUS:
+            continue     # the shin itself
+        shell.append((v, c))
+    hem = min(c.z for _, c in shell)
+    for v, c in shell:
+        t = min(1.0, max(0.0, (waist - c.z) / (waist - hem)))
+        t = SKIRT_CURVE * t + (1 - SKIRT_CURVE) * t * t * (3 - 2 * t)   # little at the waist
+        leg = SKIRT_LEG_SHARE * t
+        dx, dy = c.x - hips.x, c.y - hips.y
+        r = max((dx * dx + dy * dy) ** 0.5, 1e-6)
+        u = min(1.0, max(0.0, (dx + SKIRT_SIDE_BLEND) / (2 * SKIRT_SIDE_BLEND)))
+        left = u * u * (3 - 2 * u)                                # +x is her left
+        cosb = dy / r                                             # +y is behind her (her toes point -y)
+        back = min(1.0, max(0.0, (cosb + SKIRT_SHIN_SIDE) / (1.0 + SKIRT_SHIN_SIDE)))
+        below_knee = min(1.0, max(0.0, (knee_z + SKIRT_SHIN_RISE - c.z) / 0.08))
+        shin = SKIRT_SHIN_BACK * back * below_knee
+        for g in v.groups:
+            body.vertex_groups[g.group].remove([v.index])
+        w = {
+            "mixamorig:Hips": 1.0 - leg,
+            "mixamorig:LeftUpLeg": leg * left * (1 - shin),
+            "mixamorig:RightUpLeg": leg * (1 - left) * (1 - shin),
+            "mixamorig:LeftLeg": leg * left * shin,
+            "mixamorig:RightLeg": leg * (1 - left) * shin,
+        }
+        for n, val in w.items():
+            if val > 1e-4:
+                groups[n].add([v.index], val, "REPLACE")
+    return len(shell), waist, hem
+
+
 def export(objects, path, armature=True):
     bpy.ops.object.select_all(action="DESELECT")
     for o in objects:
@@ -211,12 +296,19 @@ def build(root, only=None):
             hat.location = hat.location * height
             print(f"[figure_build] {name} hat brim centre (Blender, m): {tuple(round(v * height, 4) for v in brim)}")
         bpy.context.view_layer.update()
+        if name.startswith("Dorothy"):
+            n, waist, hem = skirt_weights(armature, body)
+            print(f"[figure_build] {name}: skirt re-weighted, {n} vertices, waist {waist:.3f} m, hem {hem:.3f} m")
 
         out = os.path.join(root, "Assets", "_Project", "Art", "Characters", unity_folder)
         os.makedirs(out, exist_ok=True)
         export([armature, body], os.path.join(out, f"SK_{name}.fbx"))
         if hat is not None:
             export([hat], os.path.join(out, "SM_WitchHat.fbx"), armature=False)
+        if name.startswith("Dorothy"):
+            # Her textures and materials live in Dorothy/Textures and Materials (CharacterArt).
+            print(f"[figure_build] {name}: {len(body.data.polygons)} faces, {height} m -> {out}")
+            continue
         textures = os.path.join(root, "SourceArt", "tripo", folder, f"{folder}_tripo_p2_v1_rigged.fbm")
         source = next(os.path.join(textures, f) for f in os.listdir(textures))
         shutil.copyfile(source, os.path.join(out, f"T_{name}_BaseColor" + os.path.splitext(source)[1]))

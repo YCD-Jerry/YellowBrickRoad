@@ -1,0 +1,8 @@
+Assets/_Project/Art/Characters/Dorothy/SK_DorothyOz.fbx: skirt verts 2036, skirt tris 2394, leg verts 2130
+Idle   (9.93s): 0 0 0 0 0 0 0 0   -> 0 poking vertices over 8 frames, deepest 0.0 cm
+Walk   (1.03s): 19(4.8cm) 1(0.7cm) 35(12.4cm) 107(17.8cm) 1(0.5cm) 0 29(6.8cm) 424(26.4cm)   -> 616 poking vertices over 8 frames, deepest 26.4 cm
+Jog    (2.57s): 232(13.7cm) 403(25.4cm) 31(7.8cm) 0 266(17.0cm) 868(23.4cm) 107(24.9cm) 0   -> 1907 poking vertices over 8 frames, deepest 25.4 cm
+Run    (0.63s): 924(15.8cm) 108(21.3cm) 937(34.1cm) 697(19.7cm) 795(16.1cm) 477(38.7cm) 1056(36.7cm) 914(21.0cm)   -> 5908 poking vertices over 8 frames, deepest 38.7 cm
+PickUp (3.43s): 0 0 0 0 0 21(5.3cm) 0 0   -> 21 poking vertices over 8 frames, deepest 5.3 cm
+Sleep  (1.70s): 364(70.0cm) 374(69.8cm) 360(69.9cm) 344(70.1cm) 335(67.8cm) 341(70.3cm) 363(70.6cm) 374(69.6cm)   -> 2855 poking vertices over 8 frames, deepest 70.6 cm
+TOTAL poking leg vertices: 11307

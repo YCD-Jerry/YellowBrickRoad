@@ -124,6 +124,17 @@ def build(root, only=None, out=None):
             base = Vector((fc.x, fc.y, lo.z))
         else:
             nfront = front_of(body)
+            if name == "MunchkinHouse":
+                # v2 (ART-186): a clump of flowers at the back of the wall's foot reaches farther than the stepping
+                # stones, so "farthest low vertex" turned the door to the back (2026-10-28). The stepping stones are
+                # the lowest thing on the model: their direction from the body's centre is the front.
+                lo, hi = bounds(body)
+                hh = hi.z - lo.z
+                mid = [v.co for v in body.data.vertices if lo.z + 0.3 * hh < v.co.z < lo.z + 0.6 * hh]
+                mc = sum((Vector((q.x, q.y, 0)) for q in mid), Vector()) / max(len(mid), 1)
+                ground = [v.co for v in body.data.vertices if v.co.z < lo.z + 0.03 * hh]
+                gc = sum((Vector((q.x, q.y, 0)) for q in ground), Vector()) / max(len(ground), 1)
+                nfront = (gc - mc).normalized()
             turn = math.atan2(ofront.y, ofront.x) - math.atan2(nfront.y, nfront.x)
             body.rotation_euler = (0, 0, turn)
             bpy.ops.object.transform_apply(rotation=True)
