@@ -42,8 +42,18 @@ namespace YBR.EditorTools
         static readonly Vector2 k_ClearingCentre = new(-6.5f, -3f);
         static readonly Vector3 k_ChoppedTree = new(-8.9f, 0f, -4.4f);
         static readonly Vector3 k_CottageSpot = new(-10f, 0f, 5f);
-        /// <summary>The doorway's offset along the front wall (the Tripo cottage's door), and that model's fit to the box walls.</summary>
-        const float k_CottageDoorX = 0.62f, k_CottageModelScale = 0.97f;
+        /// <summary>
+        /// The Tripo cottage (ART-135) measured by raycasts (2026-10-28): its walls are one sheet, at 1.31 x its
+        /// file scale 4.13 x 3.86 m outside, centred (-0.225, -0.15) off its origin; its door 1.0 m wide,
+        /// floor to 2.42 m. The scale makes that door a man's height (at 0.97 it was 1.55 m). The box room
+        /// is fitted to those walls (half-sizes to the walls' middles), the doorway to that door.
+        /// </summary>
+        const string k_AxeModel = "Assets/_Project/Art/Props/SM_TinAxe.fbx";
+        const float k_CottageModelScale = 1.31f, k_CottageHalfX = 1.95f, k_CottageHalfZ = 1.81f;
+        static readonly Vector3 k_CottageModelOffset = new(0.225f, 0f, 0.15f);
+        const float k_CottageDoorX = 0.675f, k_CottageDoorWidth = 1.05f, k_CottageDoorHeight = 2.42f;
+        /// <summary>Its sill (and so the room's floor) stands this high, up two steps from the ground.</summary>
+        const float k_CottageFloor = 0.49f;
         const float k_CottageYaw = 150f;                    // its door faces south-east, toward him
         static readonly Vector2 k_BranchSpot = new(0f, 22f);
         static readonly Vector2 k_BeetleSpot = new(0.6f, 31f);
@@ -412,7 +422,8 @@ namespace YBR.EditorTools
             // Where the axe leans once he can lower it: head on the ground, haft against the trunk.
             axeRest = Marker("AxeRest", tree, Vector3.zero);
             var restAt = treeBase + notchFacing * Vector3.forward * 0.62f + notchFacing * Vector3.right * 0.45f;
-            axeRest.SetPositionAndRotation(OnGround(restAt.x, restAt.z, 0.9f), notchFacing * Quaternion.Euler(-22f, 0f, 0f));
+            // (The Tripo axe is held a third of the way up its haft, so its head hangs 0.62 m below the grip.)
+            axeRest.SetPositionAndRotation(OnGround(restAt.x, restAt.z, AssetDatabase.LoadAssetAtPath<GameObject>(k_AxeModel) != null ? 0.62f : 0.9f), notchFacing * Quaternion.Euler(-22f, 0f, 0f));
             return clearing;
         }
 
@@ -559,6 +570,25 @@ namespace YBR.EditorTools
             Cyl("Haft", axe, new Vector3(0f, -0.42f, 0f), 0.025f, 0.9f, "Ch3_Haft");
             Slab("AxeHead", axe, new Vector3(0f, -0.8f, 0.07f), new Vector3(0.05f, 0.2f, 0.26f), "Ch3_AxeSteel");
             Slab("Edge", axe, new Vector3(0f, -0.8f, 0.21f), new Vector3(0.012f, 0.26f, 0.06f), "Ch3_EyeShine");
+            // The Tripo axe (0.9 m, butt of the haft on its origin, haft up +y, blade toward -x) in place of the
+            // pieces when it is in: gripped a third of the way up the haft, head down the arm's line, edge forward.
+            var axeModel = AssetDatabase.LoadAssetAtPath<GameObject>(k_AxeModel);
+            if (axeModel != null)
+            {
+                foreach (Transform piece in axe.Cast<Transform>().ToArray())
+                    Object.DestroyImmediate(piece.gameObject);
+                var real = (GameObject)PrefabUtility.InstantiatePrefab(axeModel, axe);
+                real.name = "Model";
+                var turn = Quaternion.LookRotation(Vector3.left, Vector3.down);     // +y to -y, -x to +z
+                real.transform.SetLocalPositionAndRotation(-(turn * new Vector3(0.07f, 0.25f, 0f)), turn * axeModel.transform.rotation);
+                var skin = Mat("Ch3_TinAxeTripo", Color.white);
+                skin.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Props/T_TinAxe_BaseColor.png"));
+                skin.SetFloat("_Metallic", 0.5f);
+                skin.SetFloat("_Smoothness", 0.5f);
+                EditorUtility.SetDirty(skin);
+                foreach (var r in real.GetComponentsInChildren<Renderer>())
+                    r.sharedMaterial = skin;
+            }
             foreach (var child in axe.GetComponentsInChildren<Transform>())
                 child.gameObject.layer = k_IgnoreRaycastLayer;
             parts.Axe = axe;
@@ -708,8 +738,11 @@ namespace YBR.EditorTools
             var root = new GameObject("Cottage").transform;
             root.SetParent(parent);
             root.SetPositionAndRotation(OnGround(at.x, at.z), Quaternion.Euler(0f, yaw, 0f));
-            const float half = 2.6f, height = 2.9f, thick = 0.24f;
-            var floor = Slab("Floor", root, new Vector3(0f, 0.06f, 0f), new Vector3(half * 2f, 0.12f, half * 2f), "Ch3_Plank", collider: true);
+            const float halfX = k_CottageHalfX, half = k_CottageHalfZ, height = 2.9f, thick = 0.24f;
+            // The floor is level with the model's sill, so she walks up its two steps and straight in.
+            // Everything in the room stands on it: `up` lifts what was laid out for a floor at 0.12.
+            const float floorTop = k_CottageFloor, up = floorTop - 0.12f;
+            var floor = Slab("Floor", root, new Vector3(0f, floorTop / 2f, 0f), new Vector3(halfX * 2f, floorTop, half * 2f), "Ch3_Plank", collider: true);
             floor.layer = k_HouseLayer;
             // The shell (walls, logs, roof, window) is SM_WoodcutterCottage, the placeholder the Tripo cottage
             // (ART-135) replaces: its boxes keep their colliders, their renderers go off under the model.
@@ -720,25 +753,25 @@ namespace YBR.EditorTools
                 var wall = Slab(name, shell, local, size, "Ch3_Log", collider: true);
                 wall.layer = k_HouseLayer;
             }
-            Wall("BackWall", new Vector3(0f, height / 2f, -half), new Vector3(half * 2f, height, thick));
-            Wall("LeftWall", new Vector3(-half, height / 2f, 0f), new Vector3(thick, height, half * 2f));
-            Wall("RightWall", new Vector3(half, height / 2f, 0f), new Vector3(thick, height, half * 2f));
+            Wall("BackWall", new Vector3(0f, height / 2f, -half), new Vector3(halfX * 2f, height, thick));
+            Wall("LeftWall", new Vector3(-halfX, height / 2f, 0f), new Vector3(thick, height, half * 2f));
+            Wall("RightWall", new Vector3(halfX, height / 2f, 0f), new Vector3(thick, height, half * 2f));
             // The doorway sits a little to the +x side, where the Tripo cottage (ART-135) has its door.
-            const float door = 1.5f, doorX = k_CottageDoorX;
-            float left = doorX - door / 2f + half, right = half - (doorX + door / 2f);
-            Wall("FrontWallL", new Vector3(-half + left / 2f, height / 2f, half), new Vector3(left, height, thick));
-            Wall("FrontWallR", new Vector3(half - right / 2f, height / 2f, half), new Vector3(right, height, thick));
-            Wall("Lintel", new Vector3(doorX, height - 0.3f, half), new Vector3(door, 0.6f, thick));
+            const float door = k_CottageDoorWidth, doorX = k_CottageDoorX, doorTop = k_CottageDoorHeight;
+            float left = doorX - door / 2f + halfX, right = halfX - (doorX + door / 2f);
+            Wall("FrontWallL", new Vector3(-halfX + left / 2f, height / 2f, half), new Vector3(left, height, thick));
+            Wall("FrontWallR", new Vector3(halfX - right / 2f, height / 2f, half), new Vector3(right, height, thick));
+            Wall("Lintel", new Vector3(doorX, (doorTop + height) / 2f, half), new Vector3(door, height - doorTop, thick));
             // Log courses: thin bands along the outside of each wall, so the walls read as logs.
-            foreach (var (dx, dz, along) in new[] { (0f, -half - 0.13f, true), (0f, half + 0.13f, true), (-half - 0.13f, 0f, false), (half + 0.13f, 0f, false) })
+            foreach (var (dx, dz, along) in new[] { (0f, -half - 0.13f, true), (0f, half + 0.13f, true), (-halfX - 0.13f, 0f, false), (halfX + 0.13f, 0f, false) })
                 for (float y = 0.3f; y < height - 0.2f; y += 0.45f)
-                    Slab("Log", shell, new Vector3(dx, y, dz), along ? new Vector3(half * 2f + 0.3f, 0.12f, 0.06f) : new Vector3(0.06f, 0.12f, half * 2f + 0.3f), "Ch3_Log");
-            var roof = Slab("Roof", shell, new Vector3(0f, height + 0.1f, 0f), new Vector3(half * 2f + 0.9f, 0.2f, half * 2f + 0.9f), "Ch3_Thatch", collider: true);
-            Slab("Ridge", shell, new Vector3(0f, height + 0.55f, 0f), new Vector3(half * 2f + 0.3f, 0.7f, 1.6f), "Ch3_Thatch", new Vector3(0f, 0f, 0f));
+                    Slab("Log", shell, new Vector3(dx, y, dz), along ? new Vector3(halfX * 2f + 0.3f, 0.12f, 0.06f) : new Vector3(0.06f, 0.12f, half * 2f + 0.3f), "Ch3_Log");
+            var roof = Slab("Roof", shell, new Vector3(0f, height + 0.1f, 0f), new Vector3(halfX * 2f + 0.9f, 0.2f, half * 2f + 0.9f), "Ch3_Thatch", collider: true);
+            Slab("Ridge", shell, new Vector3(0f, height + 0.55f, 0f), new Vector3(halfX * 2f + 0.3f, 0.7f, 1.6f), "Ch3_Thatch", new Vector3(0f, 0f, 0f));
             // Daylight through the doorway, and a soft warm fill so the room is never black (no shadows).
             var fill = new GameObject("RoomLight");
             fill.transform.SetParent(root, false);
-            fill.transform.localPosition = new Vector3(0f, 2.2f, 0.4f);
+            fill.transform.localPosition = new Vector3(0f, 2.2f + up, 0.4f);
             var fillLight = fill.AddComponent<Light>();
             fillLight.type = LightType.Point;
             fillLight.color = new Color(1f, 0.9f, 0.72f);
@@ -747,7 +780,7 @@ namespace YBR.EditorTools
             fillLight.range = 7.5f;
             fillLight.shadows = LightShadows.None;
             // A small window in the right wall lets a square of light in.
-            var window = Slab("Window", shell, new Vector3(half, 1.7f, -0.6f), new Vector3(thick + 0.04f, 0.7f, 0.8f), "Window");
+            var window = Slab("Window", shell, new Vector3(halfX, 1.7f, -0.6f), new Vector3(thick + 0.04f, 0.7f, 0.8f), "Window");
             window.GetComponent<Renderer>().sharedMaterial = Mat("Window", DefaultColor("Window"));
             var cottageModel = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Art/Environment/Ch3/SM_WoodcutterCottage.fbx");
             if (cottageModel != null)
@@ -755,9 +788,8 @@ namespace YBR.EditorTools
                 foreach (var r in shell.GetComponentsInChildren<Renderer>())
                     r.enabled = false;
                 var real = (GameObject)PrefabUtility.InstantiatePrefab(cottageModel, shell);
-                real.transform.SetLocalPositionAndRotation(Vector3.zero, cottageModel.transform.rotation);
-                // Its log walls (5.6 m outside) brought onto the box walls (5.44 m), so the screen, the shelf and
-                // the bed stand against its inside walls rather than out in the room.
+                // Centred on the box room and scaled so its walls stand on the box walls (k_CottageModelScale).
+                real.transform.SetLocalPositionAndRotation(k_CottageModelOffset, cottageModel.transform.rotation);
                 real.transform.localScale = cottageModel.transform.localScale * k_CottageModelScale;
                 var texture = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Environment/Ch3/T_WoodcutterCottage_BaseColor.png");
                 if (texture != null)
@@ -765,9 +797,7 @@ namespace YBR.EditorTools
                     var skin = Mat("Ch3_WoodcutterCottage", Color.white);
                     skin.SetTexture("_BaseMap", texture);
                     skin.SetFloat("_Smoothness", 0.2f);
-                    // The model's walls are one-sided: drawn both ways, the room inside has walls too.
-                    skin.SetFloat("_Cull", (float)CullMode.Off);
-                    skin.doubleSidedGI = true;
+                    skin.SetFloat("_Cull", (float)CullMode.Back);
                     EditorUtility.SetDirty(skin);
                     foreach (var r in real.GetComponentsInChildren<Renderer>())
                         r.sharedMaterial = skin;
@@ -778,38 +808,51 @@ namespace YBR.EditorTools
             // the doorway goes, the model file itself is untouched. Then a plank door leaf on a hinge that F
             // swings open and shut (SwingDoor), solid in both; on the ignored layer, as moving things are.
             if (cottageModel != null)
-                CutDoorway(shell, root, new Vector3(k_CottageDoorX, 0f, half), door, 2.25f);
+            {
+                CutDoorway(shell, root, new Vector3(doorX, 0f, half + thick / 2f), door, doorTop);
+                LineInside(shell);
+            }
+            // The model's two steps up to the door, solid (it has no colliders of its own).
+            foreach (var (top, z0, z1) in new[] { (0.28f, half + 0.69f, half + 0.99f), (floorTop, half + 0.12f, half + 0.69f) })
+            {
+                var step = Slab("Step", shell, new Vector3(doorX, top / 2f, (z0 + z1) / 2f), new Vector3(1.35f, top, z1 - z0), null, collider: true);
+                step.GetComponent<Renderer>().enabled = false;
+            }
             var hinge = new GameObject("DoorHinge") { layer = k_IgnoreRaycastLayer }.transform;
             hinge.SetParent(root, false);
-            hinge.localPosition = new Vector3(k_CottageDoorX - door / 2f + 0.04f, 0.12f, half - 0.02f);
-            var leaf = Slab("DoorLeaf", hinge, new Vector3(door / 2f - 0.04f, 1.08f, 0f), new Vector3(door - 0.1f, 2.16f, 0.07f), "Ch3_Plank", collider: true);
+            hinge.localPosition = new Vector3(doorX - door / 2f + 0.04f, floorTop, half - 0.02f);
+            float leafHeight = doorTop - floorTop - 0.04f;
+            var leaf = Slab("DoorLeaf", hinge, new Vector3(door / 2f - 0.04f, leafHeight / 2f, 0f), new Vector3(door - 0.1f, leafHeight, 0.07f), "Ch3_Plank", collider: true);
             leaf.layer = k_IgnoreRaycastLayer;
-            Slab("Brace", leaf.transform, new Vector3(0f, 0.1f, 0.6f), new Vector3(0.9f, 0.06f, 0.6f), "Ch3_Log", new Vector3(0f, 0f, 35f)).layer = k_IgnoreRaycastLayer;
-            var handle = Spot("DoorHandle", root, root.TransformPoint(new Vector3(k_CottageDoorX, 1.1f, half)), UI("ui_prompt_open"), 1.8f, leaf.GetComponent<Renderer>());
+            Slab("Brace", leaf.transform, new Vector3(0f, 0.1f, 0.6f), new Vector3(0.7f, 0.06f, 0.6f), "Ch3_Log", new Vector3(0f, 0f, 35f)).layer = k_IgnoreRaycastLayer;
+            var handle = Spot("DoorHandle", root, root.TransformPoint(new Vector3(doorX, floorTop + 1.0f, half)), UI("ui_prompt_open"), 1.8f, leaf.GetComponent<Renderer>());
             var swing = root.gameObject.AddComponent<SwingDoor>();
             swing.Configure(hinge, handle, 105f);
             // Where the companions wait while she goes in: off to one side of the door, well clear of it.
             parts.Wait = Marker("CottageWait", root, Vector3.zero);
-            var waitAt = root.TransformPoint(new Vector3(k_CottageDoorX - 3.2f, 0f, half + 2.6f));
+            var waitAt = root.TransformPoint(new Vector3(doorX - 3.2f, 0f, half + 2.6f));
             parts.Wait.position = OnGround(waitAt.x, waitAt.z);
             // The bed in the far left corner.
-            Slab("Bed", root, new Vector3(-1.85f, 0.32f, -1.5f), new Vector3(0.95f, 0.4f, 1.95f), "Ch3_Plank", collider: true);
-            Slab("Mattress", root, new Vector3(-1.85f, 0.58f, -1.5f), new Vector3(0.88f, 0.14f, 1.85f), "Ch3_Blanket");
-            Slab("Pillow", root, new Vector3(-1.85f, 0.7f, -2.2f), new Vector3(0.6f, 0.12f, 0.35f), "Cloth");
+            float bedX = -halfX + thick / 2f + 0.5f, bedZ = -half + thick / 2f + 1.0f;
+            Slab("Bed", root, new Vector3(bedX, 0.32f + up, bedZ), new Vector3(0.95f, 0.4f, 1.95f), "Ch3_Plank", collider: true);
+            Slab("Mattress", root, new Vector3(bedX, 0.58f + up, bedZ), new Vector3(0.88f, 0.14f, 1.85f), "Ch3_Blanket");
+            Slab("Pillow", root, new Vector3(bedX, 0.7f + up, bedZ - 0.7f), new Vector3(0.6f, 0.12f, 0.35f), "Cloth");
             // The shelf, high on the back wall, on two brackets; the can on it.
-            var shelfAt = new Vector3(0.9f, 2.08f, -half + thick / 2f + 0.22f);
-            Slab("Shelf", root, shelfAt, new Vector3(1.4f, 0.05f, 0.44f), "Ch3_Plank", collider: true);
-            foreach (float dx in new[] { -0.5f, 0.5f })
+            // Right of the screen, in the corner the doorway faces.
+            const float shelfX = 1.2f;
+            var shelfAt = new Vector3(shelfX, 2.08f + up, -half + thick / 2f + 0.22f);
+            Slab("Shelf", root, shelfAt, new Vector3(1.0f, 0.05f, 0.44f), "Ch3_Plank", collider: true);
+            foreach (float dx in new[] { -0.36f, 0.36f })
                 Slab("Bracket", root, shelfAt + new Vector3(dx, -0.14f, -0.08f), new Vector3(0.06f, 0.24f, 0.24f), "Ch3_Plank");
             var can = OilCanProp(root, shelfAt + new Vector3(0.1f, 0.025f, 0f));
             var canRenderer = can.GetComponentInChildren<Renderer>();
             parts.OilCan = can;
             parts.ShelfStand = Marker("ShelfStand", root, Vector3.zero);
-            parts.ShelfStand.localPosition = new Vector3(0.9f, 0.12f, -half + 1.0f);
-            var shelfSpot = Spot("ShelfSpot", root, root.TransformPoint(new Vector3(0.9f, 1.5f, -half + 0.9f)), Ch3("ch3_prompt_shelf"), 2.4f, canRenderer);
+            parts.ShelfStand.localPosition = new Vector3(shelfX, floorTop, -half + 1.0f);
+            var shelfSpot = Spot("ShelfSpot", root, root.TransformPoint(new Vector3(shelfX, 1.5f + up, -half + 0.9f)), Ch3("ch3_prompt_shelf"), 2.4f, canRenderer);
             shelfSpot.Configure(Ch3("ch3_prompt_shelf"), InteractionKind.Hold, 2.4f, canRenderer, 1.8f, can);
             parts.Shelf = shelfSpot;
-            parts.ShadowPlay = BuildShadowPlay(root, half, thick);
+            parts.ShadowPlay = BuildShadowPlay(root, half, thick, up);
             return root;
         }
 
@@ -818,12 +861,14 @@ namespace YBR.EditorTools
         /// patch of wall, 2.2 x 1.3 m above the bed, with a lamp on the floor in front of it. The puppets are
         /// flat boxes made by ShadowPlay itself. Nothing here is solid.
         /// </summary>
-        static ShadowPlay BuildShadowPlay(Transform cottage, float half, float thick)
+        static ShadowPlay BuildShadowPlay(Transform cottage, float half, float thick, float up)
         {
+            // Over the bed, between the left wall and the shelf.
+            const float screenX = -0.62f;
             var size = new Vector2(2.2f, 1.3f);
             var play = new GameObject("ShadowPlay").transform;
             play.SetParent(cottage, false);
-            play.SetLocalPositionAndRotation(new Vector3(-1.1f, 1.68f, -half + thick / 2f + 0.01f), Quaternion.identity);
+            play.SetLocalPositionAndRotation(new Vector3(screenX, 1.68f + up, -half + thick / 2f + 0.01f), Quaternion.identity);
             Material Unlit(string name, Color color)
             {
                 var material = Mat(name, color);
@@ -851,12 +896,12 @@ namespace YBR.EditorTools
                 edge.GetComponent<Renderer>().sharedMaterial = Unlit("Ch3_ShadowEdge", new Color(0.45f, 0.3f, 0.15f));
             }
             // The oil lamp on the floor that throws the shadows: a box and a warm light.
-            var lampAt = cottage.TransformPoint(new Vector3(-1.1f, 0.12f, -1.2f));
+            var lampAt = cottage.TransformPoint(new Vector3(screenX + 0.35f, 0.12f + up, -half + 0.75f));
             var lampBox = Box("ShadowLamp", cottage, lampAt + Vector3.up * 0.1f, new Vector3(0.12f, 0.2f, 0.12f), "Ch3_Brass", collider: false);
             lampBox.layer = k_IgnoreRaycastLayer;
             var lightGo = new GameObject("ShadowLampLight");
             lightGo.transform.SetParent(cottage, false);
-            lightGo.transform.localPosition = new Vector3(-1.1f, 0.6f, -1.3f);
+            lightGo.transform.localPosition = new Vector3(screenX + 0.35f, 0.6f + up, -half + 0.65f);
             var lamp = lightGo.AddComponent<Light>();
             lamp.type = LightType.Point;
             lamp.color = new Color(1f, 0.73f, 0.4f);
@@ -866,6 +911,45 @@ namespace YBR.EditorTools
             var component = play.gameObject.AddComponent<ShadowPlay>();
             component.Configure(screenRenderer, ink, lamp, size);
             return component;
+        }
+
+        /// <summary>
+        /// The Tripo walls are a single sheet facing out, so seen from inside they were lit as if from outside
+        /// (dark and blue). Each mesh under `shell` gets a twin facing in (triangles and normals turned), lit by
+        /// the room's own lamp; the twin casts no shadow. Saved beside the doorway cut.
+        /// </summary>
+        static void LineInside(Transform shell)
+        {
+            const string folder = "Assets/_Project/Art/Graybox/Ch3_Cottage";
+            ProjectSetup.EnsureFolder(folder);
+            foreach (var filter in shell.GetComponentsInChildren<MeshFilter>())
+            {
+                var renderer = filter.GetComponent<Renderer>();
+                if (filter.sharedMesh == null || renderer == null || !renderer.enabled)
+                    continue;
+                var inside = Object.Instantiate(filter.sharedMesh);
+                inside.name = filter.sharedMesh.name.Replace("(Clone)", "") + "_Inside";
+                var normals = inside.normals;
+                for (int i = 0; i < normals.Length; i++)
+                    normals[i] = -normals[i];
+                inside.normals = normals;
+                for (int sub = 0; sub < inside.subMeshCount; sub++)
+                {
+                    var triangles = inside.GetTriangles(sub);
+                    for (int i = 0; i < triangles.Length; i += 3)
+                        (triangles[i + 1], triangles[i + 2]) = (triangles[i + 2], triangles[i + 1]);
+                    inside.SetTriangles(triangles, sub);
+                }
+                string path = $"{folder}/{inside.name}.asset";
+                AssetDatabase.DeleteAsset(path);
+                AssetDatabase.CreateAsset(inside, path);
+                var twin = new GameObject("Inside");
+                twin.transform.SetParent(filter.transform, false);
+                twin.AddComponent<MeshFilter>().sharedMesh = inside;
+                var twinRenderer = twin.AddComponent<MeshRenderer>();
+                twinRenderer.sharedMaterials = renderer.sharedMaterials;
+                twinRenderer.shadowCastingMode = ShadowCastingMode.Off;
+            }
         }
 
         /// <summary>
@@ -895,7 +979,7 @@ namespace YBR.EditorTools
                     {
                         var middle = toCottage.MultiplyPoint3x4((vertices[triangles[i]] + vertices[triangles[i + 1]] + vertices[triangles[i + 2]]) / 3f);
                         bool inDoorway = Mathf.Abs(middle.x - at.x) < door / 2f && middle.y > at.y - 0.05f && middle.y < height
-                            && middle.z > at.z - 0.6f && middle.z < at.z + 0.6f;
+                            && middle.z > at.z - 0.3f && middle.z < at.z + 0.3f;
                         if (inDoorway)
                         {
                             removed++;
