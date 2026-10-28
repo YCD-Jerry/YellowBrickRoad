@@ -28,7 +28,13 @@ try {
   var nrm = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Texture2D>(dir + $"T_Tree_{name}_Normal.png"); if (nrm) { mat.SetTexture("_BumpMap", nrm); mat.EnableKeyword("_NORMALMAP"); }
   mat.SetFloat("_Smoothness", 0.1f);
   var rends = go.GetComponentsInChildren<UnityEngine.MeshRenderer>();
-  foreach (var r in rends) r.sharedMaterial = mat;
+  var bbPath = dir + $"T_Tree_{name}_Billboard.png";
+  if (UnityEditor.AssetImporter.GetAtPath(bbPath) is UnityEditor.TextureImporter bi && !bi.alphaIsTransparency) { bi.alphaIsTransparency = true; bi.SaveAndReimport(); }
+  // The billboards: alpha cutout at 0.5, both sides (as Chapter 1 is told to set them up).
+  var bb = new UnityEngine.Material(UnityEngine.Shader.Find("Universal Render Pipeline/Lit"));
+  bb.SetTexture("_BaseMap", UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Texture2D>(bbPath));
+  bb.SetFloat("_AlphaClip", 1f); bb.SetFloat("_Cutoff", 0.5f); bb.EnableKeyword("_ALPHATEST_ON"); bb.SetFloat("_Cull", 0f); bb.SetFloat("_Smoothness", 0.05f);
+  foreach (var r in rends) r.sharedMaterial = r.name.EndsWith("_LOD0") ? mat : bb;
   var lg = go.GetComponent<UnityEngine.LODGroup>();
   var b = rends[0].bounds;
   var line = $"{name}: LODGroup={(lg != null ? lg.lodCount.ToString() : "none")} size {b.size.x:0.0} x {b.size.z:0.0} x {b.size.y:0.0} m, base y {b.min.y:0.00}, pivot offset from crown centre ({b.center.x:0.00}, {b.center.z:0.00}); tris";
@@ -38,16 +44,16 @@ try {
   var sheet = new UnityEngine.Texture2D(W * 4, H, UnityEngine.TextureFormat.RGB24, false);
   float dist = b.size.y * 2.1f;
   for (int k = 0; k < 4; k++) {
-   int li = k < 3 ? k : 0;
+   int li = k < 3 ? k : 1;
    for (int j = 0; j < rends.Length; j++) rends[j].enabled = j == li;
-   var yaw = k < 3 ? 0f : 90f;
+   var yaw = k < 3 ? 0f : 45f;
    cam.transform.position = UnityEngine.Quaternion.Euler(0, yaw, 0) * new UnityEngine.Vector3(0, b.size.y * 0.5f, -dist);
    cam.transform.LookAt(new UnityEngine.Vector3(0, b.size.y * 0.5f, 0)); cam.Render();
    var old = UnityEngine.RenderTexture.active; UnityEngine.RenderTexture.active = rt;
    sheet.ReadPixels(new UnityEngine.Rect(0, 0, W, H), W * k, 0); UnityEngine.RenderTexture.active = old;
   }
   sheet.Apply(); System.IO.File.WriteAllBytes(outDir + $"/SM_Tree_{name}_lods.png", UnityEngine.ImageConversion.EncodeToPNG(sheet)); UnityEngine.Object.DestroyImmediate(sheet);
-  UnityEngine.Object.DestroyImmediate(go); UnityEngine.Object.DestroyImmediate(mat);
+  UnityEngine.Object.DestroyImmediate(go); UnityEngine.Object.DestroyImmediate(mat); UnityEngine.Object.DestroyImmediate(bb);
  }
  cam.targetTexture = null; UnityEngine.Object.DestroyImmediate(rt);
 } finally { UnityEditor.SceneManagement.EditorSceneManager.ClosePreviewScene(scene); }
