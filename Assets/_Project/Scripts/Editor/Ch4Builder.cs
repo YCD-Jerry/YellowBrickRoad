@@ -129,6 +129,7 @@ namespace YBR.EditorTools
             BuildRiver(forest);
             var glint = BuildFarEmeraldCity(forest, k_Ch4EmeraldSpot);
             BuildDeepSunShafts(forest);
+            BuildDarkWoods(environment.transform);
             BuildDeepForest(forest, Ch4Bare, -60f, k_Ch4ForestEnd, s_Ch4RoadMid, 23);
             BuildDeepForestGrass(forest);
             BuildRoadsideDressing(forest, new[] { s_Ch4RoadSouth, s_Ch4RoadMid, s_Ch4RoadNorth }, Ch4KeepClear, 24);
@@ -158,6 +159,12 @@ namespace YBR.EditorTools
 
             // ---- Camera, colour, systems, HUD ----
             var rig = BuildCameraRig(cameraTarget, player.transform.position);
+            // The dark woods' local volume sits on the ignored layer (raycasts for the ground must never hit its
+            // big trigger), so the camera reads volumes on that layer too.
+            {
+                var cameraData = UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(rig.Camera);
+                cameraData.volumeLayerMask |= 1 << k_IgnoreRaycastLayer;
+            }
             rig.Camera.backgroundColor = new Color(0.35f, 0.45f, 0.38f);
             rig.Camera.clearFlags = CameraClearFlags.Skybox;
 
@@ -325,8 +332,10 @@ namespace YBR.EditorTools
             RenderSettings.ambientSkyColor = new Color(0.5f, 0.58f, 0.64f);
             RenderSettings.ambientEquatorColor = new Color(0.46f, 0.54f, 0.32f);
             RenderSettings.ambientGroundColor = new Color(0.24f, 0.25f, 0.13f);
-            RenderSettings.fogColor = new Color(0.84f, 0.9f, 0.97f);
-            RenderSettings.fogDensity = 0.004f;
+            // A cool green mist among the trees (the commander, 2026-10-29: the Kalidahs' forest is "thick and
+            // dark" as in the book); the director thins it to a third on the way out to the river.
+            RenderSettings.fogColor = new Color(0.56f, 0.66f, 0.61f);
+            RenderSettings.fogDensity = 0.011f;
             DynamicGI.UpdateEnvironment();
         }
 
@@ -339,6 +348,52 @@ namespace YBR.EditorTools
             AssetDatabase.SaveAssets();
         }
 
+        const string k_DarkWoodsPath = "Assets/_Project/Art/Graybox/Ch4_DarkWoods.asset";
+
+        /// <summary>
+        /// The dark woods (the commander, 2026-10-29, back towards the book's gloomy forest): a local volume from
+        /// the south seam through the Kalidahs' woods, darker and cooler green, fading out over 10 m before the
+        /// bridge, so the walk goes dark, then lighter at the bridge, then open at the river (the global look
+        /// there is unchanged). A trigger on the ignored layer: not solid, not in the NavMesh.
+        /// </summary>
+        static void BuildDarkWoods(Transform parent)
+        {
+            var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(k_DarkWoodsPath);
+            if (profile == null)
+            {
+                profile = ScriptableObject.CreateInstance<VolumeProfile>();
+                AssetDatabase.CreateAsset(profile, k_DarkWoodsPath);     // kept, so its GUID stays put
+            }
+            foreach (var component in profile.components.ToArray())
+            {
+                profile.components.Remove(component);
+                Object.DestroyImmediate(component, true);
+            }
+            var adjustments = profile.Add<UnityEngine.Rendering.Universal.ColorAdjustments>(true);
+            adjustments.postExposure.Override(-0.6f);
+            adjustments.colorFilter.Override(new Color(0.82f, 0.95f, 0.88f));
+            adjustments.saturation.Override(-10f);
+            adjustments.contrast.Override(8f);
+            foreach (var component in profile.components)
+                if (!AssetDatabase.Contains(component))
+                    AssetDatabase.AddObjectToAsset(component, profile);
+            EditorUtility.SetDirty(profile);
+            AssetDatabase.SaveAssets();
+
+            var go = new GameObject("DarkWoods") { layer = k_IgnoreRaycastLayer };
+            go.transform.SetParent(parent, false);
+            const float south = -75f, north = 4f;
+            go.transform.position = new Vector3(0f, 10f, (south + north) / 2f);
+            var box = go.AddComponent<BoxCollider>();
+            box.isTrigger = true;
+            box.size = new Vector3(160f, 60f, north - south);
+            var volume = go.AddComponent<Volume>();
+            volume.isGlobal = false;
+            volume.blendDistance = 10f;
+            volume.priority = 1f;
+            volume.sharedProfile = profile;
+        }
+
         /// <summary>Pools of sunlight along the road (spot lights pointing down the sun), fewer than Chapter 3's: the crowns are closer here.</summary>
         static void BuildDeepSunShafts(Transform parent)
         {
@@ -347,7 +402,9 @@ namespace YBR.EditorTools
             var sunDirection = Quaternion.Euler(50f, 24f, 0f) * Vector3.forward;
             // Round one: more pools, so the road walks from light to shade to light (ART-142's shafts).
             foreach (var (x, z, strength) in new[] { (1f, -52f, 0.9f), (1f, -46f, 1f), (-4f, -38f, 0.8f), (0f, -24f, 0.9f), (-6f, -31f, 0.7f), (1f, -2f, 1f),
-                (0.5f, 7f, 0.8f), (2f, 19f, 0.9f), (1f, 28f, 1f), (k_BridgeTreeBase.x + 2f, k_BridgeTreeBase.z - 3f, 0.8f) })
+                (0.5f, 7f, 0.8f), (2f, 19f, 0.9f), (1f, 28f, 1f), (k_BridgeTreeBase.x + 2f, k_BridgeTreeBase.z - 3f, 0.8f),
+                // Dappled pools on the floor among the trees, off the road (the dark woods, 2026-10-29).
+                (-12f, -44f, 0.7f), (10f, -36f, 0.7f), (-9f, -20f, 0.75f), (13f, -14f, 0.7f), (-14f, -2f, 0.7f), (9f, 4f, 0.75f) })
             {
                 var ground = OnGround4(x, z);
                 var shaft = new GameObject("SunShaft");

@@ -841,10 +841,13 @@ namespace YBR.EditorTools
                         continue;
                     if (p.z > thinFrom && R() < Mathf.InverseLerp(thinFrom, thinFrom + 8f, p.z) + 0.3f)
                         continue;
-                    if (R() < 0.4f * (1f - forest.Thicket(p)))
+                    // South of the second gulf the crowns close over (the commander, 2026-10-29: the dark woods
+                    // as in the book); from the bridge on they open out towards the river.
+                    bool dark = p.z < k_Gulf2.Centre - k_Gulf2.HalfWidth;
+                    if (R() < (dark ? 0.18f : 0.4f) * (1f - forest.Thicket(p)))
                         continue;
-                    // Closer and bigger than chapter 3's: the deep forest.
-                    forest.Tree(p, 1.3f);
+                    // Closer and bigger than chapter 3's: the deep forest; taller still in the dark part.
+                    forest.Tree(p, dark ? 1.5f : 1.3f);
                 }
             forest.Understorey(new Vector2(-56f, southEdge), new Vector2(56f, thinFrom + 4f), 1500, p => p.z > thinFrom + 4f);
             Debug.Log(forest.Report("Ch4"));
