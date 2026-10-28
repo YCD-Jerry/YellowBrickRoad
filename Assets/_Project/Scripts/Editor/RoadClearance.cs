@@ -208,8 +208,11 @@ namespace YBR.EditorTools
             var b = bounds.Value;
             // A tall thing with nothing solid (a canopy over its trunk): only a metre at its middle stands on the
             // ground, about where its trunk is (so a tree and its trunk collider, kept apart, move alike).
+            // Only a single model is a tree: an empty node over many things on a slope is as tall, and is a group
+            // (Chapter 1's sunflowers measured 1 m that way and moved as one, 2026-10-29).
             var size = new Vector2(b.size.x, b.size.z);
-            if (b.size.y > 3f && unit.GetComponentInChildren<Collider>() == null)
+            bool single = unit.TryGetComponent<Renderer>(out _) || UnityEditor.PrefabUtility.IsAnyPrefabInstanceRoot(unit.gameObject);
+            if (single && b.size.y > 3f && unit.GetComponentInChildren<Collider>() == null)
                 size = Vector2.Min(size, Vector2.one);
             foot = new Rect(new Vector2(b.center.x, b.center.z) - size / 2f, size);
             return true;
