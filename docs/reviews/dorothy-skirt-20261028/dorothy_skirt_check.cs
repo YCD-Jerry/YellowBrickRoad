@@ -7,7 +7,7 @@ var modelPath = "Assets/_Project/Art/Characters/Dorothy/SK_DorothyOz.fbx";
 var texPath = "Assets/_Project/Art/Characters/Dorothy/Textures/T_DorothyOz_BaseColor.png";
 var outDir = "D:/GameDev/YellowBrickRoad/docs/reviews/dorothy-skirt-20261028";
 System.IO.Directory.CreateDirectory(outDir);
-var clipNames = new[] { "Idle", "Walk", "Jog", "Run", "Run2", "PickUp", "Sleep" };
+var clipNames = new[] { "Idle", "Walk", "Jog", "Run", "Run2", "Run3", "PickUp", "PickUpGround", "Sleep" };
 const int frames = 8, W = 240;
 var sb = new System.Text.StringBuilder();
 var scene = UnityEditor.SceneManagement.EditorSceneManager.NewPreviewScene();

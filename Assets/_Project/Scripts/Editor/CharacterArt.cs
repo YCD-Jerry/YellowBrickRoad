@@ -26,6 +26,10 @@ namespace YBR.EditorTools
         public const string DorothyOzModelPath = DorothyFolder + "/SK_DorothyOz.fbx";
         const string k_DorothyOzMaterialPath = DorothyFolder + "/Materials/M_DorothyOz.mat";
         const string k_DorothyOzTexture = DorothyFolder + "/Textures/T_DorothyOz_BaseColor.png";
+        /// <summary>The same girl in Kansas (ART-189: faded print dress, old boots, braids, no bonnet), for the prologue.</summary>
+        public const string DorothyKansasModelPath = DorothyFolder + "/SK_DorothyKansas.fbx";
+        const string k_DorothyKansasMaterialPath = DorothyFolder + "/Materials/M_DorothyKansasPrint.mat";
+        const string k_DorothyKansasTexture = DorothyFolder + "/Textures/T_DorothyKansas_BaseColor.jpg";
         public const string DorothyControllerPath = DorothyFolder + "/Dorothy.controller";
         const string k_DorothyMaterialPath = DorothyFolder + "/Materials/M_DorothyKansas.mat";
         const string k_DorothyTexture = DorothyFolder + "/Textures/T_Dorothy_BaseColor.png";
@@ -41,7 +45,7 @@ namespace YBR.EditorTools
         /// </summary>
         public const string MixamoReferencePath = "Assets/_Project/Art/Characters/Mixamo/XBot_TPose.fbx";
         /// <summary>Mixamo clips that loop (by the name after A_Name_); the rest play once (Throw, Chop, PickUp...).</summary>
-        static readonly HashSet<string> k_LoopingClips = new() { "Idle", "Walk", "Jog", "Run", "Run2" };
+        static readonly HashSet<string> k_LoopingClips = new() { "Idle", "Walk", "Jog", "Run", "Run2", "Run3" };
         /// <summary>Mixamo clips that lie on the ground the whole time: their file keeps the root at standing height,
         /// so the body hovered 0.76 m up (A_Dorothy_Sleep, 2026-10-28). Root Y is based on the feet instead, Unity's
         /// own setting for such clips (not a height offset).</summary>
@@ -60,13 +64,18 @@ namespace YBR.EditorTools
         /// when she moves (the user's choice, 2026-10-27): a light jog at walking pace, a full run when she
         /// sprints. Walk stays imported for the other figures.
         /// </summary>
-        static readonly (string clip, float speed, float rate)[] k_DorothyLocomotion =
-            { ("Idle", 0f, 1f), ("Walk", 1.4f, 1.28f), ("Run", 4.2f, 1.4f) };
+        static readonly (string clip, float speed, float rate, float offset)[] k_DorothyLocomotion =
+            { ("Idle", 0f, 1f, 0f), ("Walk", 1.4f, 1.28f, 0f), ("Run3", 4.2f, 1.43f, 0.08f) };
         // Thresholds are PlayerController's walk/run speeds; rates = threshold / the clip's native travel speed on
         // Dorothy (hips 0.716 m), measured through the Animator with D:/GameDev/_eval/clip_native_speed.cs
         // (2026-10-28: Mixamo "Walking" 1.09 m/s, "Running" 2.99 m/s), so the planted foot doesn't slide. The
         // "Jogging" file stays imported but is out of the tree: the player only ever moves at walk or run speed
         // and its in-between blend made her look either timid or swaggering (the user, 2026-10-28).
+        // Run3 (2026-10-28, commander): Mixamo's female "Run Forward", in place, arm space 44, instead of "Running"
+        // (Run, kept imported, still used by the story figures): its heel rises to 0.39 m, not 0.57, so her shoes
+        // stay inside the skirt, at about the same stride (native ~2.94 m/s). "Slow Run" (Run2) was tried first: its
+        // stride needs 2.5x playback at 4.2 m/s. Offset: Run3's left-foot contact comes 0.08 of a cycle later than
+        // Walk's, so the blend keeps the feet in step.
 
         // Animator parameters, shared with CompanionAnimator.
         public const string SpeedParam = "Speed";
@@ -111,6 +120,8 @@ namespace YBR.EditorTools
             HumanoidImport(model, null, "Idle", material);
             if (AssetImporter.GetAtPath(DorothyOzModelPath) is ModelImporter oz)
                 HumanoidImport(oz, null, "Idle", GetOrCreateMaterial(k_DorothyOzMaterialPath, Color.white, 0.2f, k_DorothyOzTexture));
+            if (AssetImporter.GetAtPath(DorothyKansasModelPath) is ModelImporter kansas)
+                HumanoidImport(kansas, null, "Idle", GetOrCreateMaterial(k_DorothyKansasMaterialPath, Color.white, 0.2f, k_DorothyKansasTexture));
             // Her clip files (k_DorothyClips and the story clips) are Mixamo's, imported by ImportMixamoClips
             // against the one X Bot T-pose avatar.
             BuildDorothyController();
@@ -222,7 +233,7 @@ namespace YBR.EditorTools
         {
             // figure_build.py already sizes the model to her height in metres; the clip files (Mixamo's X Bot)
             // are only retargeted, so their scale doesn't change hers.
-            importer.globalScale = importer.assetPath == DorothyModelPath || importer.assetPath == DorothyOzModelPath ? 1f : k_DorothyHeight;
+            importer.globalScale = importer.assetPath == DorothyModelPath || importer.assetPath == DorothyOzModelPath || importer.assetPath == DorothyKansasModelPath ? 1f : k_DorothyHeight;
             importer.useFileScale = true;
             importer.importCameras = false;
             importer.importLights = false;
@@ -327,8 +338,8 @@ namespace YBR.EditorTools
             tree.blendParameter = SpeedParam;
             tree.useAutomaticThresholds = false;
             var children = new List<ChildMotion>();
-            foreach (var (clip, speed, rate) in k_DorothyLocomotion)
-                children.Add(new ChildMotion { motion = DorothyClip(clip), threshold = speed, timeScale = rate, directBlendParameter = SpeedParam });
+            foreach (var (clip, speed, rate, offset) in k_DorothyLocomotion)
+                children.Add(new ChildMotion { motion = DorothyClip(clip), threshold = speed, timeScale = rate, cycleOffset = offset, directBlendParameter = SpeedParam });
             tree.children = children.ToArray();
             controller.layers[0].stateMachine.defaultState = locomotion;
             IkPass(controller);

@@ -17,11 +17,12 @@ namespace YBR.Gameplay
     {
         static readonly string[] k_Names = { "Skirt_Front", "Skirt_Back", "Skirt_Left", "Skirt_Right" };
 
-        [SerializeField] float m_HemHeight = 0.32f;       // the hem's height above the feet at rest, m
+        [SerializeField] float m_HemHeight = 0.32f;       // the hem's height above the feet at rest, m, when no mesh can be measured
         [SerializeField] float m_Margin = 0.035f;         // clearance kept between the cloth and the leg's surface, m
         [SerializeField] float m_Stiffness = 140f;        // spring back towards the rest angle
         [SerializeField] float m_Damping = 14f;           // a little under critical: one small bounce
-        [SerializeField] float m_MaxAngle = 80f;          // never further out than this from straight down, degrees
+        [SerializeField] float m_MaxAngle = 80f;          // never further out than this from straight down, degrees (100 was tried
+                                                          // for the crouch: the skirt stood out like a wing and the knee still showed)
 
         struct Bone
         {
@@ -106,6 +107,20 @@ namespace YBR.Gameplay
             m_Down = inv * Vector3.down;
             var root = transform;
             var outs = new[] { root.forward, -root.forward, -root.right, root.right };
+            var skin = GetComponentInChildren<SkinnedMeshRenderer>();
+            Vector3[] rest = null;
+            if (skin != null && skin.sharedMesh != null)
+            {
+                var baked = new Mesh();
+                skin.BakeMesh(baked);
+                rest = baked.vertices;
+                for (int v = 0; v < rest.Length; v++)
+                    rest[v] = skin.transform.position + skin.transform.rotation * rest[v];
+                if (Application.isPlaying)
+                    Destroy(baked);
+                else
+                    DestroyImmediate(baked);    // the editor checks call Init outside play mode
+            }
             m_Bones = new Bone[k_Names.Length];
             int n = 0;
             for (int i = 0; i < k_Names.Length; i++)
@@ -116,8 +131,9 @@ namespace YBR.Gameplay
                 // The hem point straight out from this bone's head, at the hem's height, on the skirt's surface:
                 // the bone ends there in figure_build, so its length and rest angle follow from the head alone.
                 var head = t.position;
-                float depth = head.y - (root.position.y + m_HemHeight);
-                var tail = new Vector3(root.position.x, root.position.y + m_HemHeight, root.position.z) + outs[i] * RestRadius(i);
+                MeasureHem(skin, rest, t, m_Hips.position, outs[i], i, out float hemY, out float radius);
+                float depth = head.y - hemY;
+                var tail = new Vector3(m_Hips.position.x, hemY, m_Hips.position.z) + outs[i] * radius;
                 var dir = (tail - head).normalized;
                 float angle = Vector3.Angle(Vector3.down, dir);
                 m_Bones[n++] = new Bone
@@ -126,7 +142,7 @@ namespace YBR.Gameplay
                     RestLocal = inv * t.rotation,
                     RestDir = inv * dir,
                     Out = inv * outs[i],
-                    Length = Mathf.Sqrt(depth * depth + RestRadius(i) * RestRadius(i)),
+                    Length = Mathf.Sqrt(depth * depth + radius * radius),
                     RestAngle = angle,
                     Angle = angle,
                 };
@@ -135,8 +151,49 @@ namespace YBR.Gameplay
             m_Ready = n > 0;
         }
 
-        /// <summary>The hem's radius at rest in each direction (measured in figure_build).</summary>
-        static float RestRadius(int i) => i switch { 0 => 0.18f, 1 => 0.22f, 2 => 0.23f, _ => 0.24f };
+        /// <summary>
+        /// The hem in this bone's direction, from the rest-pose mesh: the lowest vertices the bone carries most of,
+        /// their height and their distance out from the hips' axis. Each Dorothy's dress has its own length and
+        /// flare (the Kansas one is shorter and narrower); without a mesh, the Oz dress's measurements.
+        /// </summary>
+        void MeasureHem(SkinnedMeshRenderer skin, Vector3[] rest, Transform bone, Vector3 axis, Vector3 outDir, int i,
+            out float hemY, out float radius)
+        {
+            hemY = transform.position.y + m_HemHeight;
+            radius = i switch { 0 => 0.18f, 1 => 0.22f, 2 => 0.23f, _ => 0.24f };
+            int index = rest != null ? System.Array.IndexOf(skin.bones, bone) : -1;
+            if (index < 0)
+                return;
+            var weights = skin.sharedMesh.boneWeights;
+            float low = float.MaxValue;
+            for (int v = 0; v < rest.Length; v++)
+                if (Weight(weights[v], index) > 0.5f)
+                    low = Mathf.Min(low, rest[v].y);
+            if (low == float.MaxValue)
+                return;
+            float sum = 0f;
+            int count = 0;
+            for (int v = 0; v < rest.Length; v++)
+            {
+                if (rest[v].y > low + 0.03f || Weight(weights[v], index) <= 0.5f)
+                    continue;
+                var flat = rest[v] - axis;
+                flat.y = 0f;
+                float along = Vector3.Dot(flat, outDir);
+                if (along > 0.85f * flat.magnitude)
+                {
+                    sum += along;
+                    count++;
+                }
+            }
+            hemY = low;
+            if (count > 0)
+                radius = sum / count;
+        }
+
+        static float Weight(BoneWeight w, int index) =>
+            (w.boneIndex0 == index ? w.weight0 : 0f) + (w.boneIndex1 == index ? w.weight1 : 0f) +
+            (w.boneIndex2 == index ? w.weight2 : 0f) + (w.boneIndex3 == index ? w.weight3 : 0f);
 
         void LateUpdate() => Step(Time.deltaTime, false);
 
