@@ -119,6 +119,7 @@ namespace YBR.Narrative
             AudioDirector.PlayAt("SFX-08", m_Toto.transform.position, 0.8f);
             yield return Conversation((Dorothy, L("ch1_dor_001")));
             SetPlayerControl(true);
+            var totoIndoors = StartCoroutine(TotoCloseIndoors());
             m_Toto.Follow(m_Player.transform);
             m_Hud.SetObjective(L("ch1_obj_door"));
             yield return WaitForInteract(m_DoorInside, L("ch1_hint_door"));
@@ -211,6 +212,8 @@ namespace YBR.Narrative
             AudioDirector.PlayAt("SFX-25", m_Player.transform.position, 0.6f);
             yield return Conversation((Dorothy, L("ch1_dor_022")), (null, L("ch1_narr_road")));
             yield return WaitUntilOrTimeout(() => AlongRoad(m_Player.transform.position) > m_RoadWalk, 240f);
+            StopCoroutine(totoIndoors);
+            m_Toto.Spread = 1f;
 
             // 1-10 The Munchkin country, Boq's house, and on again in the morning.
             SetPlayerControl(false);
@@ -688,10 +691,25 @@ namespace YBR.Narrative
         }
 
         /// <summary>Is Toto inside the house's four walls?</summary>
-        bool TotoInHouse()
+        bool TotoInHouse() => InHouse(m_Toto.transform.position);
+
+        bool InHouse(Vector3 point)
         {
-            var local = m_House.InverseTransformPoint(m_Toto.transform.position);
+            var local = m_House.InverseTransformPoint(point);
             return Mathf.Abs(local.x) < 3.45f && Mathf.Abs(local.z) < 2.95f;
+        }
+
+        /// <summary>
+        /// Toto keeps at her heel in the little house (CompanionFollower.Spread 0) and strolls about her
+        /// outdoors (PartyStroll, 2026-10-28), as long as this chapter is playing.
+        /// </summary>
+        IEnumerator TotoCloseIndoors()
+        {
+            while (true)
+            {
+                m_Toto.Spread = InHouse(m_Player.transform.position) || TotoInHouse() ? 0f : 1f;
+                yield return null;
+            }
         }
 
         // ---- 1-9 ----
