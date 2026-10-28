@@ -45,7 +45,7 @@ namespace YBR.EditorTools
         /// </summary>
         public const string MixamoReferencePath = "Assets/_Project/Art/Characters/Mixamo/XBot_TPose.fbx";
         /// <summary>Mixamo clips that loop (by the name after A_Name_); the rest play once (Throw, Chop, PickUp...).</summary>
-        static readonly HashSet<string> k_LoopingClips = new() { "Idle", "Walk", "Jog", "Run", "Run2", "Run3", "SitIdle", "ReachLoop", "KneelReachDown", "CarryIdle", "CarryToto" };
+        static readonly HashSet<string> k_LoopingClips = new() { "Idle", "Walk", "Jog", "Run", "Run2", "Run3", "SitIdle", "ReachLoop", "KneelReachDown", "CarryIdle", "CarryToto", "WashIdle", "ClimbDown" };
         /// <summary>Mixamo clips that lie on the ground the whole time: their file keeps the root at standing height,
         /// so the body hovered 0.76 m up (A_Dorothy_Sleep, 2026-10-28). Root Y is based on the feet instead, Unity's
         /// own setting for such clips (not a height offset).</summary>
@@ -61,6 +61,7 @@ namespace YBR.EditorTools
             { "ReachLoop", (25f, 50f) },        // "Pull Plant", kneeling: the hand low by the ground, looping
             { "KneelReachDown", (25f, 50f) },   // the same, at the trapdoor's edge
             { "PullUp", (55f, 85f) },           // "Pull Plant": the tug up
+            { "OpenHatch", (55f, 130f) },       // Aunt Em, "Opening A Lid": bent down at the trapdoor, then the lift
         };
 
         /// <summary>Clip files imported for Dorothy, all in Animations/. Idle is Tripo's preset on the first
