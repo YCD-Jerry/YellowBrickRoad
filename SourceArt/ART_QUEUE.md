@@ -1809,7 +1809,7 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - ChatGPT 备注：内置 image_gen，女王推荐 `concept/ART-171_field_mouse_queen_turnaround_v2.png`，普通 `concept/ART-171b_field_mouse_turnaround_v1.png`，均2172×724，按间隙非等宽拆四视；v1 女王尾巴互相重叠未拆。两版正面仍呈坐姿而非四足站，毛发偏细，需建模前审核。
 
 ### [ART-172] 野猫（给 Tripo，第五章配角）
-- 状态：返工
+- 状态：已完成（返工 v2 待 Claude 审核）
 - Claude 审核（2026-10-28 早，美术流水线会话）：返工 v2：像母狮而不是野猫（和我们的狮子撞型）。要点：耳朵短而贴着头、脸更圆更短的猫脸、身上淡淡的虎斑或斑点、尾巴长而细、身材精瘦，仍是黄褐色；张嘴露齿保留。
 - 为什么：第九章追田鼠女王的野猫，只出现十几秒，被铁皮人举斧吓跑；现在是黄灰方块身加方块头。
 - 输出文件：`concept/ART-172_wildcat_turnaround_v1.png`，拆成 `_front` `_left` `_back` `_right`
@@ -1825,6 +1825,9 @@ Creature turnaround sheet for a 3D game model, four full-body views in a row: fr
 
 
 - ChatGPT 备注：内置 image_gen，2172×724，非等宽拆四视。耳朵贴头、露牙齐，背面无脸，但体型和尾尖鬃毛像母狮，面容偏凶，待审核。
+
+
+- ChatGPT 返工（2026-10-28）：内置 image_gen，v2 2172×724，猫脸更短、淡斑纹、细尾无鬃；前后耳朵贴头，侧视耳朵仍略隆，侧面较像大猫、花纹跨视稍差。按空隙非等宽拆四视，背面无脸。
 
 ### [ART-173] 鹳（给 Tripo，第五章配角）
 - 状态：通过（送 Tripo）
@@ -1864,7 +1867,7 @@ One single red poppy plant, full plant from the stem base to the flower, three-q
 - ChatGPT 备注：内置 image_gen，1024×1536；一花四大瓣、黑花心与垂花苞齐，花蕊/叶裂细节偏多，极低模需简化。
 
 ### [ART-185] 第五章旁白插画（3 张）
-- 状态：待开始（2026-10-28 上午，Claude 第五章会话）
+- 状态：已完成（待 Claude 审核）
 - 画风：选定画风
 - 用途：第五章的旁白页，全屏显示（同 ART-120 的做法），四周淡出到深色，图里没有文字。原著第八、九章，**不是 1939 电影**：银鞋，没有雪、没有好女巫、没有水晶球。
 - 尺寸：1536x1024
@@ -1883,6 +1886,9 @@ b) Close, warm and quiet: a tiny silver whistle on a thin cord lying in {DOROTHY
 c) Late afternoon, seen from a little behind and above: {DOROTHY_OZ} with {TOTO}, the Scarecrow, the Tin Woodman and the Cowardly Lion walking north along a yellow brick road through green fields, the poppy field and the river behind them; in the grass beside the road, very small, a long wooden pole, a white stork flying away high in the sky, and a few field mice running home through the grass. Gentle, hopeful, a faint green glow on the far horizon. {STYLE}
 ```
 
+
+- ChatGPT 备注：内置 image_gen，三张均 1536×1024。推荐 `concept/ART-185a_ch5_intro_v2.png`（v1 狗像梗犬、v2 改柔毛；鞋低跟、远处多小城）、`concept/ART-185b_ch5_end1_v1.png`（田鼠偏写实、哨子偏现代）、`concept/ART-185c_ch5_end2_v3.png`（v1/v2 发带像蝴蝶结，v3 移除；狗耳形需审核）。角色近景与设定细节可能有差异。
+
 ### [AUD-003] 第五章声音（找现成的 CC0 素材）
 - 状态：待开始（2026-10-28 上午，Claude 第五章会话）
 - 做法照 AUD-002：只找 **CC0** 现成素材（OpenGameArt、Freesound CC0、Kenney 等），记录来源和许可；不合成、不用需要登录才能下的文件（找到了就把链接写进 README 请用户下）。Codex 只放进 `SourceArt/audio/free_assets_ch5/`（README_v1.md、SOURCE_LICENSES_v1.md、source/），**不改 Unity**，Claude 接线。
@@ -1898,12 +1904,42 @@ c) Late afternoon, seen from a little behind and above: {DOROTHY_OZ} with {TOTO}
   9. SFX-57 猫的嘶叫 / 低吼 1–2 个（野猫，不要太凶）
 - 验收：每条写出处页面、作者、许可、时长；能解码；循环的标明是否无缝。
 
+## S. 两座房子重做（2026-10-28 中午，Claude 美术流水线会话；用户决定，见 TEAM.md §9；排在翡翠城之前）
+
+### [ART-186] 芒奇金小屋带花四视图（给 Tripo，替换第一章现版）
+- 状态：待出图
+- 为什么：用户试玩说现在的 Tripo 小屋「过于卡通化、细节不多」，要照 ART-136 v2 总览图里那座：墙上缠满红橙色的花、细节更多。审过后 Tripo HD H3.1 高面数档（≤ 40000 三角面，Remove Lighting + PBR）重做，尺寸、原点、门向与现版 `Art/Environment/Ch1/SM_MunchkinHouse.fbx` 完全一致，覆盖同路径。
+- 输出文件：`concept/ART-186_munchkin_house_flowers_v1.png`（整图）+ 拆成 `_front` `_left` `_back` `_right` + `_threequarter`
+- 参考：体量和门窗照 ART-125（`concept/ART-125_munchkin_house_v1.png`），花和气氛照 ART-136 v2 全景右上和局部五「芒奇金小屋」
+- 尺寸：五张图同一座房子：正、左、背、右四视图（正交、同一比例，整图 2048x1024 或各单张 1024x1024）+ 一张四分之三斜俯视；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无篱笆、无向日葵、无地面
+- 内容：圆形白墙的小屋，光滑的蓝色圆穹顶（蓝色瓦片有可见的拼接纹）、顶上一小截石砌烟囱；一扇蓝色木门（板缝、铁铰链、门环）在正面，门两侧各一扇圆窗（蓝框、十字窗棂），背面和侧面再各一扇圆窗；门前两级石踏脚和一小块石板；屋檐下一圈木檐板；**红橙色的攀援花（像蔷薇/凌霄）从门边沿墙攀到穹顶边缘，叶子深绿，花成簇**；墙面有抹灰的手感。块面清楚、细节都是贴在体块上的，适合 Tripo 建模。
+- 画风：选定画风
+- 提示词：
+
+```text
+Turnaround sheet of one small round Munchkin cottage from the 1900 Wizard of Oz, five views of the same building: front, left, back, right (orthographic, same scale, same size) and one three-quarter view from slightly above. A round white plastered wall, a smooth blue domed roof made of blue tiles with visible seams, a small stone chimney on top; a blue wooden plank door with iron hinges and a ring knocker in the front, one round window with a blue cross frame on each side of the door and one on each other side; two stone steps and a small flagstone in front of the door; a wooden eave board under the roof edge. Climbing flowers in red and orange (like climbing roses) grow from beside the door up the wall to the edge of the dome, in clusters, with dark green leaves. Storybook style, plump simple shapes, rich but readable detail suitable for a 3D model. Plain light gray background, even soft studio light, no cast shadows, no text, no people, no fence, no sunflowers, no ground. {STYLE}
+```
+
+### [ART-187] 多萝西的房子外观高细节四视图（给 Tripo，序章 + 第一章）
+- 状态：待出图
+- 为什么：现在 `house_build.py` 搭的 `Art/Environment/Ch0/SM_House.fbx` 外观太粗糙（用户，2026-10-28）。审过后 Tripo HD H3.1（≤ 40000 面）只做**外壳**，室内家具和内墙保留现有；门洞、窗洞必须和现有室内对上（门能进出、窗能看出去）。
+- 输出文件：`concept/ART-187_dorothy_house_exterior_v1.png`（整图）+ 拆成 `_front` `_left` `_back` `_right` + `_threequarter`
+- 参考：已通过的 ART-020 v2（`concept/ART-020_house_turnaround_v2.png`）和 ART-001 / ART-004 的外景；灰色调但有质感
+- 尺寸（**必须照这个，Tripo 出来后按它对齐**）：外形 7.2 m 宽（门所在的长边）× 6.2 m 深，墙高 2.6 m，屋脊与门墙平行、坡度 28°，屋脊高约 4.2 m；一扇单扇门 1.2 × 2.2 m 在正面长墙正中（离地 0.25 m 的地板高度起）；两扇窗各在左右两面山墙上，1.0 宽 × 0.8 高，窗台离地 1.1 m，窗中心偏向门这一侧 0.3 m；一个砖砌烟囱在屋顶一端；门前一小段木门廊台阶（可以有两根细柱撑一小片檐）
+- 内容：堪萨斯的小农舍：风化发灰的横向木板墙、板缝清楚、钉痕；屋顶木瓦（灰褐）；单扇木板门带铁铰链；两扇四格木框窗；砖烟囱；门前木台阶和小门廊。灰、旧，但有手工质感，不脏不破。正、左、背、右四张正交视图 + 一张四分之三斜俯视，浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面、无草
+- 画风：选定画风
+- 提示词：
+
+```text
+Turnaround sheet of one small Kansas farmhouse from the 1900 Wizard of Oz, five views of the same building: front, left, back, right (orthographic, same scale, same size) and one three-quarter view from slightly above. Proportions: 7.2 m wide on the door side, 6.2 m deep, walls 2.6 m high, a gable roof with the ridge parallel to the door wall at a 28 degree pitch, ridge about 4.2 m high. One single plank door 1.2 by 2.2 m centred on the front long wall, with a small wooden porch step and two thin posts holding a little roof over it; one four-pane window 1.0 by 0.8 m on each gable end wall, sill 1.1 m up, set slightly towards the door side; a brick chimney at one end of the roof. Weathered gray horizontal clapboard walls with clear board seams and nail marks, gray-brown wooden shingle roof, iron hinges on the door. Gray and old but with hand-made texture, not dirty, not broken. Storybook style, simple readable shapes suitable for a 3D model. Plain light gray background, even soft studio light, no cast shadows, no text, no people, no ground, no grass. {STYLE}
+```
+
 ## R. 第六章 · 翡翠城（2026-10-28 早，Claude 第六章工作会话）
 
 > 第六章「翡翠城」的灰盒已能从地图进入、从头玩到尾（`docs/chapters/ch6_emerald_city.md`，`Ch6Builder.cs`）。翡翠城总览 ART-150 和一级资产 ART-151~168 已在 O 节下单，这里**不重复**；只补四幅觐见布景的参考。画面以 `docs/REFERENCE_SAC.md` 为准，先读第 B 节。排在 ART-170~173 之后。
 
 ### [ART-183] 第六章觐见布景四幅：大头、美丽的夫人、可怕的野兽、火球
-- 状态：待做
+- 状态：已完成（四图待 Claude 审核）
 - 为什么：原著第十一章奥兹四天四副样子。游戏里多萝西亲眼见大头（玩家镜头），其他三次是"绘本页"：觐见室里的布景由相机画成插图。现在四个化身都是方块（`OZ_GreatHead` 方块头 + 发光球、`OZ_LovelyLady` 方块人 + 翅膀、`OZ_TerribleBeast` 五眼五臂方块、`OZ_BallOfFire` 发光球）。这四小图给 Tripo（夫人、野兽、ART-165 的大头已有）和给 Unity 特效（火球）定画面，也给绘本页的构图定稿。ART-165 大头、ART-162 觐见室、ART-163 宝座已下单，本单只要四幅**布景**（化身在宝座上 / 旁 / 上方的样子）。
 - 输出文件：`concept/ART-183_ch6_audiences_v1.png`，再拆 `_head` `_lady` `_beast` `_fire` 四张
 - 尺寸：整图 2048x1152，四格横排（每格 16:9 可单独截）；每格是同一个机位：从觐见室门口看向宝座，绿大理石圆厅、高拱顶、墙上大翡翠，正中绿大理石宝座
@@ -1915,3 +1951,6 @@ c) Late afternoon, seen from a little behind and above: {DOROTHY_OZ} with {TOTO}
 ```text
 Four panels in a row, the same camera in each: looking from the doorway of a great round throne room toward its throne. Green marble walls and a high arched roof set with large emeralds, a throne of green marble in the centre, sparkling with gems, everything lit soft green. Panel one: an enormous bald head without any body hovers over the seat of the throne, its eyes turned toward the viewer, its mouth slightly open, a soft ball of light behind it. Panel two: a most lovely lady sits on the throne, in a gown of green silk gauze, gauzy wings on her shoulders, a crown of green jewels on her flowing hair. Panel three: a terrible beast stands before the throne, as big as an elephant, with a head like a rhinoceros but five eyes, five long arms, five slim legs, and thick woolly hair. Panel four: the throne is empty and above it hangs a fierce ball of fire, so bright it is nearly white, orange light on the marble floor and the air shimmering with heat. From the 1900 Wizard of Oz book, not the film: no curtains, no machinery. No text, no watermark. {STYLE}
 ```
+
+- ChatGPT 备注：内置 image_gen，先生成空厅并各自编辑以保持同机位，四张单图 1672×940/941，拼图 6688×941（两图底部补1像素黑边）；四张独立16:9横排与2048×1152总图比例不相容，未压扁。已提供 plate / head / lady / beast / fire；野兽肢体数未能核实、遮住宝座，毛发偏写实，火球光强，供审核。
+
