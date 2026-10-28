@@ -1,0 +1,1 @@
+HD Model H3.1, single image ART-161, triangles 6000, 2K, remove lighting, PBR, 45 credits. Part-based generation (trial) was tried for a separate door leaf but it disables textures, so not used: one piece, leaves closed.

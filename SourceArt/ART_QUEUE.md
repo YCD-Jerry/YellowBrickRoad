@@ -1398,7 +1398,8 @@ Scene overview sheet in the layout of a game art bible: one large panoramic thre
 - ChatGPT 备注：内置 image_gen，1448×1086。全景六局部和色板齐，绿调明显；青金色点缀较多，文字为繁体及模型生成需校对，城门拉绳不明显，仅作参考。
 
 ### [ART-151] EC_CityGate 翡翠城大门（给 Tripo）
-- 状态：通过（送 Tripo）
+- 状态：已建模（Tripo）
+- 建模：2026-10-28 13:25 Tripo H3.1 完成，`Assets/_Project/Art/Environment/Ch6/SM_EC_CityGate.fbx，25551 面，9 m 高 × 10.85 宽，门扇合着（第六章用方块门叶），4K，底面中心原点、正面朝 +z，带 `T_<Name>_BaseColor.png`；源文件和截图 `SourceArt/tripo/<name>/`。
 - Claude 审核（2026-10-28 早，美术流水线会话）：通过：翡翠镶边的双扇拱门、两侧门柱、右柱挂铃和拉绳，正面 + 四分之三两视角一致。
 - Claude 审核（2026-10-28 凌晨，美术流水线会话）：通过：双扇门、翡翠门框门楣、铃铛拉绳、两侧墙墩，正立面 + 斜视两张清楚。
 - 输出文件：`concept/ART-151_ec_citygate_v1.png`
@@ -1415,7 +1416,8 @@ The great gate of the Emerald City: two thick closed doors in a tall arched gate
 - ChatGPT 备注：内置 image_gen，1774×887，拆 front 与 threequarter；两面闭门、钟和拉绳齐。建筑风格与宝石细节较华丽，角视略偏正，需审核。
 
 ### [ART-152] EC_WallSegment 城墙一段（给 Tripo）
-- 状态：通过（送 Tripo）
+- 状态：已建模（Tripo）
+- 建模：2026-10-28 13:25 Tripo H3.1 完成，`Assets/_Project/Art/Environment/Ch6/SM_EC_WallSegment.fbx，6929 面，8 m 高、18.6 m 长四开间，2K，底面中心原点、正面朝 +z，带 `T_<Name>_BaseColor.png`；源文件和截图 `SourceArt/tripo/<name>/`。
 - Claude 审核（2026-10-28 早，美术流水线会话）：通过：四开间一段，可平铺拼接，顶上翡翠尖饰、檐下一排翡翠。
 - Claude 审核（2026-10-28 凌晨，美术流水线会话）：通过：一段四跨、上沿翡翠、顶部走道护墙，两端平切可拼接。
 - 输出文件：`concept/ART-152_ec_wallsegment_v1.png`
@@ -1432,7 +1434,8 @@ One straight segment of the Emerald City wall: green marble blocks, a row of eme
 - ChatGPT 备注：内置 image_gen，1536×1024。宝石、顶部走道护墙完整；两端形成突出的装饰柱而非平切，直接重复拼接需建模时修正。
 
 ### [ART-153] EC_GateRoom 门房（给 Tripo）
-- 状态：通过（送 Tripo）
+- 状态：已建模（Tripo）
+- 建模：2026-10-28 13:25 Tripo H3.1 完成，`Assets/_Project/Art/Environment/Ch6/SM_EC_GateRoom.fbx，21214 面，7 m 宽外壳、5.1 m 高，只有外观，4K，底面中心原点、正面朝 +z，带 `T_<Name>_BaseColor.png`；源文件和截图 `SourceArt/tripo/<name>/`。
 - Claude 审核（2026-10-28 早，美术流水线会话）：通过：外观（尖顶门房、绿门、铜环）+ 剖面内景（桌凳、灯）两张。备注：内景的眼镜箱以 ART-154 为准。
 - Claude 审核（2026-10-28 凌晨，美术流水线会话）：通过：外观小石屋 + 内景剖面（高拱顶、翡翠、桌凳、灯）都对。
 - 输出文件：`concept/ART-153_ec_gateroom_v1.png`
@@ -1549,7 +1552,8 @@ A small two-wheeled wooden handcart for selling green lemonade: a big glass jug 
 - ChatGPT 备注：内置 image_gen，1312×1199；两轮车、饮料壶、杯与篷齐，额外有柠檬装饰，构造偏精细。
 
 ### [ART-160] EC_PalaceFacade 宫殿正面（给 Tripo）
-- 状态：通过（送 Tripo）
+- 状态：已建模（Tripo）
+- 建模：2026-10-28 13:25 Tripo H3.1 完成，`Assets/_Project/Art/Environment/Ch6/SM_EC_PalaceFacade.fbx，38011 面，35 宽 × 40 深 × 33 高（整座宫殿含穹顶和前台阶，台阶端朝 +z），4K，底面中心原点、正面朝 +z，带 `T_<Name>_BaseColor.png`；源文件和截图 `SourceArt/tripo/<name>/`。
 - Claude 审核（2026-10-28 早，美术流水线会话）：通过：正面 / 四分之三 / 顶视三张一致，大翡翠圆顶 + 四角小塔 + 大台阶 + 柱廊；体量大，Tripo 分块生成（主体一块、台阶一块）。
 - 输出文件：`concept/ART-160_ec_palacefacade_v1.png`
 - 参考图：正立面 + 斜视 + 俯视（三张）；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
@@ -1565,7 +1569,8 @@ The front of the Palace of Oz: a wide flight of steps, a great central door, col
 - ChatGPT 备注：内置 image_gen，1942×809，拆 front / threequarter / top；俯视视角有透视、三视建筑细节略变，白金色较显眼，低模细节偏多。
 
 ### [ART-161] EC_PalaceGate 宫殿大门（给 Tripo）
-- 状态：通过（送 Tripo）
+- 状态：已建模（Tripo）
+- 建模：2026-10-28 13:25 Tripo H3.1 完成，`Assets/_Project/Art/Environment/Ch6/SM_EC_PalaceGate.fbx，4894 面，7 m 高 × 5.4 宽，门扇合着（分部件模式不出贴图，没用），2K，底面中心原点、正面朝 +z，带 `T_<Name>_BaseColor.png`；源文件和截图 `SourceArt/tripo/<name>/`。
 - Claude 审核（2026-10-28 早，美术流水线会话）：通过：圆拱双扇绿门，门把和拱顶翡翠，跟 ART-151 城门能区分（无铃）。
 - 输出文件：`concept/ART-161_ec_palacegate_v1.png`
 - 参考图：一张；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
@@ -1597,7 +1602,8 @@ The throne room of Oz: a great round hall with a high arched ceiling, walls, cei
 - ChatGPT 备注：内置 image_gen，1774×887；拆 interior / ceiling，两视在穹顶宝石布局不完全一致，供概念建模审核。
 
 ### [ART-163] EC_Throne 宝座（给 Tripo）
-- 状态：通过（送 Tripo）
+- 状态：已建模（Tripo）
+- 建模：2026-10-28 13:25 Tripo H3.1 完成，`Assets/_Project/Art/Environment/Ch6/SM_EC_Throne.fbx，7001 面，3.5 m 高、3 m 宽（含圆台座），2K，底面中心原点、正面朝 +z，带 `T_<Name>_BaseColor.png`；源文件和截图 `SourceArt/tripo/<name>/`。
 - Claude 审核（2026-10-28 早，美术流水线会话）：通过：带圆形台座的翡翠宝座，正面 + 四分之三一致，扶手和靠背翡翠清楚。
 - 输出文件：`concept/ART-163_ec_throne_v1.png`
 - 参考图：正面 + 斜视（两张）；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
@@ -1629,7 +1635,8 @@ A folding screen of three panels, green with gold edges, tall enough to hide a m
 - ChatGPT 备注：内置 image_gen，1214×1295，三片绿底金边齐；高宽比例可能比原标 3×2.5 m 窄，供审核。
 
 ### [ART-165] OZ_GreatHead 巨大的头（给 Tripo）
-- 状态：通过（送 Tripo）
+- 状态：已建模（Tripo）
+- 建模：2026-10-28 13:25 Tripo H3.1 完成，`Assets/_Project/Art/Environment/Ch6/SM_OZ_GreatHead.fbx，19198 面，3 m 高，单件（眼口未分件），4K，底面中心原点、正面朝 +z，带 `T_<Name>_BaseColor.png`；源文件和截图 `SourceArt/tripo/<name>/`。
 - Claude 审核（2026-10-28 早，美术流水线会话）：通过：光头绿巨头，正面 + 侧面；Tripo 多视图两张够用。备注：只要头，没有身体，符合原著。
 - 输出文件：`concept/ART-165_oz_greathead_v1.png`
 - 参考图：正面 + 侧面（两张）；浅灰纯色底，均匀柔光，无投影，无文字，无人物，无地面环境；块面清楚适合低多边形建模；画风：选定画风
@@ -1907,7 +1914,7 @@ c) Late afternoon, seen from a little behind and above: {DOROTHY_OZ} with {TOTO}
 ## S. 两座房子重做（2026-10-28 中午，Claude 美术流水线会话；用户决定，见 TEAM.md §9；排在翡翠城之前）
 
 ### [ART-186] 芒奇金小屋带花四视图（给 Tripo，替换第一章现版）
-- 状态：待出图
+- 状态：已出图待审核
 - 为什么：用户试玩说现在的 Tripo 小屋「过于卡通化、细节不多」，要照 ART-136 v2 总览图里那座：墙上缠满红橙色的花、细节更多。审过后 Tripo HD H3.1 高面数档（≤ 40000 三角面，Remove Lighting + PBR）重做，尺寸、原点、门向与现版 `Art/Environment/Ch1/SM_MunchkinHouse.fbx` 完全一致，覆盖同路径。
 - 输出文件：`concept/ART-186_munchkin_house_flowers_v1.png`（整图）+ 拆成 `_front` `_left` `_back` `_right` + `_threequarter`
 - 参考：体量和门窗照 ART-125（`concept/ART-125_munchkin_house_v1.png`），花和气氛照 ART-136 v2 全景右上和局部五「芒奇金小屋」
@@ -1920,8 +1927,11 @@ c) Late afternoon, seen from a little behind and above: {DOROTHY_OZ} with {TOTO}
 Turnaround sheet of one small round Munchkin cottage from the 1900 Wizard of Oz, five views of the same building: front, left, back, right (orthographic, same scale, same size) and one three-quarter view from slightly above. A round white plastered wall, a smooth blue domed roof made of blue tiles with visible seams, a small stone chimney on top; a blue wooden plank door with iron hinges and a ring knocker in the front, one round window with a blue cross frame on each side of the door and one on each other side; two stone steps and a small flagstone in front of the door; a wooden eave board under the roof edge. Climbing flowers in red and orange (like climbing roses) grow from beside the door up the wall to the edge of the dome, in clusters, with dark green leaves. Storybook style, plump simple shapes, rich but readable detail suitable for a 3D model. Plain light gray background, even soft studio light, no cast shadows, no text, no people, no fence, no sunflowers, no ground. {STYLE}
 ```
 
+- ChatGPT 备注（2026-10-28）：内置 image_gen；整图和 front/left/back/right/threequarter 已按实际空隙拆分（非等分），整图 2172×724。参考 ART-125 和 ART-136 v2；蓝瓦、白墙、红橙攀花、圆窗、烟囱俱全。正面略带侧面透视；各视角花枝及窗/烟囱位置不完全一致，属于概念参考，待 Claude 审核。实际提示词见 concept/ART-186-187_generation_prompts_v1.md。
+
+
 ### [ART-187] 多萝西的房子外观高细节四视图（给 Tripo，序章 + 第一章）
-- 状态：待出图
+- 状态：已出图待审核
 - 为什么：现在 `house_build.py` 搭的 `Art/Environment/Ch0/SM_House.fbx` 外观太粗糙（用户，2026-10-28）。审过后 Tripo HD H3.1（≤ 40000 面）只做**外壳**，室内家具和内墙保留现有；门洞、窗洞必须和现有室内对上（门能进出、窗能看出去）。
 - 输出文件：`concept/ART-187_dorothy_house_exterior_v1.png`（整图）+ 拆成 `_front` `_left` `_back` `_right` + `_threequarter`
 - 参考：已通过的 ART-020 v2（`concept/ART-020_house_turnaround_v2.png`）和 ART-001 / ART-004 的外景；灰色调但有质感
@@ -1933,6 +1943,9 @@ Turnaround sheet of one small round Munchkin cottage from the 1900 Wizard of Oz,
 ```text
 Turnaround sheet of one small Kansas farmhouse from the 1900 Wizard of Oz, five views of the same building: front, left, back, right (orthographic, same scale, same size) and one three-quarter view from slightly above. Proportions: 7.2 m wide on the door side, 6.2 m deep, walls 2.6 m high, a gable roof with the ridge parallel to the door wall at a 28 degree pitch, ridge about 4.2 m high. One single plank door 1.2 by 2.2 m centred on the front long wall, with a small wooden porch step and two thin posts holding a little roof over it; one four-pane window 1.0 by 0.8 m on each gable end wall, sill 1.1 m up, set slightly towards the door side; a brick chimney at one end of the roof. Weathered gray horizontal clapboard walls with clear board seams and nail marks, gray-brown wooden shingle roof, iron hinges on the door. Gray and old but with hand-made texture, not dirty, not broken. Storybook style, simple readable shapes suitable for a 3D model. Plain light gray background, even soft studio light, no cast shadows, no text, no people, no ground, no grass. {STYLE}
 ```
+
+- ChatGPT 备注（2026-10-28）：内置 image_gen；v1、v2 整图均 2172×724，各已按实际空隙拆为 front/left/back/right/threequarter。v2 尝试强调侧墙应为正面 86% 宽，但图中侧墙仍明显偏窄，窗位与精确尺寸无法验证；两版仅作外观材质参考，不可当严格同尺度建模依据。建模必须依单子数字逐项校准 7.2×6.2 m、墙高、门窗尺寸位置及屋顶坡度，并与室内对齐。门口采用低台阶，兼容旧风格指南“无门廊”和新单允许小门廊的要求。实际提示词见 concept/ART-186-187_generation_prompts_v1.md。
+
 
 ## R. 第六章 · 翡翠城（2026-10-28 早，Claude 第六章工作会话）
 
