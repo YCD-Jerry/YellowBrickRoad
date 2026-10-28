@@ -72,6 +72,13 @@ namespace YBR.Narrative
         [SerializeField] Transform m_HenryInShed;
         [SerializeField] Transform m_ShedDoor;
         [SerializeField] Transform m_Em;
+        [Tooltip("Em's Animator when her clips are in (Ch0_Em.controller: WashIdle, OpenHatch, ClimbDown, Locomotion); none = she walks and sinks.")]
+        [SerializeField] Animator m_EmAnimator;
+        [Tooltip("Seconds of her hatch-opening at its playback speed, and when in it her hands start to lift the lid.")]
+        [SerializeField] float m_EmOpenHatch;
+        [SerializeField] float m_EmHatchLift;
+        [Tooltip("How far past the hole's middle she kneels to reach the lid's free edge (m): its edge is 0.5 m out, her kneeling hand about 0.2 m ahead.")]
+        [SerializeField] float m_EmHatchReach = 0.7f;
         [SerializeField] Transform m_TrapdoorHole;
         [SerializeField] Transform m_TrapdoorLid;
         [SerializeField] Transform m_UnderBedSpot;
@@ -156,10 +163,10 @@ namespace YBR.Narrative
             StartCoroutine(HenryToTheBarn());
             yield return new WaitForSeconds(3.5f);
 
-            // 0-4 Aunt Em opens the trap door; Toto bolts under the bed.
-            StartCoroutine(RotateLocal(m_TrapdoorLid, Quaternion.Euler(m_LidOpenAngle, 0f, 0f), 0.6f));
-            AudioDirector.PlayAt("SFX-12", m_TrapdoorLid.position);
-            AudioDirector.PlayAt("SFX-13", m_TrapdoorLid.position);
+            // 0-4 Aunt Em opens the trap door; Toto bolts under the bed. With her clips in she walks over
+            // and lifts the lid herself (EmClimbsDown); without them it swings open at once.
+            if (m_EmAnimator == null)
+                OpenTrapdoor(0.6f);
             m_Hud.Say(Em, L("ch0_em_001"));
             StartCoroutine(EmClimbsDown());
             m_TotoBark.Bark();
@@ -549,16 +556,72 @@ namespace YBR.Narrative
             }
         }
 
+        void OpenTrapdoor(float seconds)
+        {
+            StartCoroutine(RotateLocal(m_TrapdoorLid, Quaternion.Euler(m_LidOpenAngle, 0f, 0f), seconds));
+            AudioDirector.PlayAt("SFX-12", m_TrapdoorLid.position);
+            AudioDirector.PlayAt("SFX-13", m_TrapdoorLid.position);
+        }
+
+        /// <summary>
+        /// "Quick, Dorothy! Run for the cellar!" Em leaves the washstand for the trap door's free edge (the
+        /// side away from its hinge), kneels and pulls the lid up as her hands rise (the kneeling "Pull Plant"), steps over
+        /// the hole and climbs down the ladder (A_Em_ClimbDown played backwards) until she is under the floor.
+        /// Without her clips she walks onto the hole and sinks.
+        /// </summary>
         IEnumerator EmClimbsDown()
         {
-            yield return WalkTo(m_Em, m_TrapdoorHole.position, 1.5f, disableAtEnd: false);
-            var start = m_Em.position;
-            for (float t = 0f; t < 1.2f; t += Time.deltaTime)
+            if (m_EmAnimator == null)
             {
-                m_Em.position = start + Vector3.down * (1.8f * t / 1.2f);
+                yield return WalkTo(m_Em, m_TrapdoorHole.position, 1.5f, disableAtEnd: false);
+                var start = m_Em.position;
+                for (float t = 0f; t < 1.2f; t += Time.deltaTime)
+                {
+                    m_Em.position = start + Vector3.down * (1.8f * t / 1.2f);
+                    yield return null;
+                }
+                m_Em.gameObject.SetActive(false);
+                yield break;
+            }
+
+            // The free edge: from the hinge, across the hole and a step beyond it.
+            var hole = m_TrapdoorHole.position;
+            var away = Vector3.ProjectOnPlane(hole - m_TrapdoorLid.position, Vector3.up).normalized;
+            var edge = hole + away * m_EmHatchReach;
+            m_EmAnimator.CrossFadeInFixedTime("Locomotion", 0.3f);
+            yield return WalkTo(m_Em, edge, 1.5f, disableAtEnd: false);
+            yield return RotateTo(m_Em, Quaternion.LookRotation(-away, Vector3.up), 0.25f);
+
+            // She kneels, takes the handle when her hand is lowest, and the lid rises with her pull.
+            m_EmAnimator.CrossFadeInFixedTime("OpenHatch", 0.3f);
+            yield return new WaitForSeconds(m_EmHatchLift);
+            OpenTrapdoor(Mathf.Max(0.3f, m_EmOpenHatch - m_EmHatchLift));
+            yield return new WaitForSeconds(Mathf.Max(0f, m_EmOpenHatch - m_EmHatchLift));
+
+            // Up off her knee, over the hole and down the ladder, facing it.
+            m_EmAnimator.CrossFadeInFixedTime("Locomotion", 0.45f);
+            yield return new WaitForSeconds(0.45f);
+            yield return WalkTo(m_Em, hole, 0.8f, disableAtEnd: false, followNavMesh: false);
+            m_EmAnimator.CrossFadeInFixedTime("ClimbDown", 0.2f);
+            var top = m_Em.position;
+            const float depth = 1.9f, speed = 0.6f;
+            for (float d = 0f; d < depth; d += speed * Time.deltaTime)
+            {
+                m_Em.position = top + Vector3.down * d;
                 yield return null;
             }
             m_Em.gameObject.SetActive(false);
+        }
+
+        static IEnumerator RotateTo(Transform target, Quaternion to, float seconds)
+        {
+            var from = target.rotation;
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                target.rotation = Quaternion.Slerp(from, to, t / seconds);
+                yield return null;
+            }
+            target.rotation = to;
         }
 
         // ---- Flying house ----

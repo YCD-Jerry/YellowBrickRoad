@@ -116,6 +116,10 @@ namespace YBR.EditorTools
             var em = emHalf > 0f
                 ? StoryFigure("Em", kansas.transform, new Vector3(2.45f, k_FloorTop + emHalf, 0.3f), 90f, Color.gray, emHalf, Color.gray, "Em/SK_Em", 1f, out _)
                 : Figure("Em", kansas.transform, new Vector3(2.55f, k_FloorTop + 0.8f, 0.3f), 90f, "Em", 0.8f);
+            Animator emAnimator = null;
+            float emOpenHatch = 0f, emHatchLift = 0f;
+            if (emHalf > 0f)
+                emAnimator = RigEm(em, out emOpenHatch, out emHatchLift);
 
             var stick = BuildStick(kansas.transform, new Vector3(-4.5f, 0.2f, -4.5f));
             var shedDoor = ApplyYardModels(kansas.transform, shed, shedRoof, stick);
@@ -288,6 +292,12 @@ namespace YBR.EditorTools
             Set(director, "m_HenryInShed", henryInShed);
             Set(director, "m_ShedDoor", shedDoor);
             Set(director, "m_Em", em);
+            if (emAnimator != null)
+            {
+                Set(director, "m_EmAnimator", emAnimator);
+                SetFloat(director, "m_EmOpenHatch", emOpenHatch);
+                SetFloat(director, "m_EmHatchLift", emHatchLift);
+            }
             Set(director, "m_TrapdoorHole", house.TrapdoorHole);
             Set(director, "m_TrapdoorLid", house.TrapdoorLid);
             Set(director, "m_UnderBedSpot", house.UnderBedSpot);
@@ -917,6 +927,57 @@ namespace YBR.EditorTools
         const string k_HenryModelPath = "Assets/_Project/Art/Characters/Henry/SK_Henry.fbx";
         const string k_EmModelPath = "Assets/_Project/Art/Characters/Em/SK_Em.fbx";
 
+        const string k_EmAnimations = "Assets/_Project/Art/Characters/Em/Animations";
+        const string k_Ch0EmControllerPath = "Assets/_Project/Art/Graybox/Ch0_Em.controller";
+        // The trap door is in the floor, so Em kneels and pulls it up with Dorothy's kneeling "Pull Plant"
+        // (A_Dorothy_PickUpGround2, 3.47 s), at 1.25x. A_Em_OpenHatch ("Opening A Lid") lifts at waist
+        // height, her hand never below 0.65 m: a chest lid, not a floor hatch.
+        const string k_EmHatchClip = CharacterArt.DorothyFolder + "/Animations/A_Dorothy_PickUpGround2.fbx";
+        const float k_EmHatchRate = 1.25f;
+
+        /// <summary>
+        /// Em's own controller (the prologue's, rebuilt each build): WashIdle to start (Mixamo "Looking Down":
+        /// head bowed over the basin, her back to the room), OpenHatch (kneeling pull, k_EmHatchClip), ClimbDown (Mixamo has only
+        /// climbing up, so it plays backwards, looping, while the director lowers her) and the shared
+        /// Idle/Walk/Run, which the director plays by name. Out: how long the hatch-opening takes at that
+        /// speed and when her hands start lifting (her right hand lowest: she has hold of the handle).
+        /// Null (she stands and sinks as before) when the clips are not in.
+        /// </summary>
+        static Animator RigEm(Transform em, out float openHatch, out float hatchLift)
+        {
+            openHatch = hatchLift = 0f;
+            AnimationClip Clip(string file) => AssetDatabase.LoadAllAssetsAtPath($"{k_EmAnimations}/{file}.fbx")
+                .OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__preview"));
+            var wash = Clip("A_Em_WashIdle");
+            var hatch = AssetDatabase.LoadAllAssetsAtPath(k_EmHatchClip).OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__preview"));
+            var climb = Clip("A_Em_ClimbDown");
+            var animator = em.GetComponentInChildren<Animator>();
+            if (wash == null || hatch == null || climb == null || animator == null)
+                return null;
+
+            AnimationClip Shared(string file, string name) => AssetDatabase.LoadAllAssetsAtPath($"{CharacterArt.DorothyFolder}/Animations/{file}.fbx")
+                .OfType<AnimationClip>().First(c => c.name == name);
+            var controller = Locomotion(k_Ch0EmControllerPath, Shared("A_Dorothy_Idle", "Idle"), Shared("A_Dorothy_Walk", "Walk"), Shared("A_Dorothy_Run", "Run"));
+            var machine = controller.layers[0].stateMachine;
+            var washing = machine.AddState("WashIdle");
+            washing.motion = wash;
+            var opening = machine.AddState("OpenHatch");
+            opening.motion = hatch;
+            opening.speed = k_EmHatchRate;
+            var down = machine.AddState("ClimbDown");
+            down.motion = climb;
+            down.speed = -1f;
+            machine.defaultState = washing;
+            EditorUtility.SetDirty(controller);
+            AssetDatabase.SaveAssets();
+            animator.runtimeAnimatorController = controller;
+
+            var model = PrefabUtility.GetCorrespondingObjectFromSource(animator.gameObject);
+            openHatch = hatch.length / k_EmHatchRate;
+            hatchLift = LowestRightHandTime(hatch, model) / k_EmHatchRate;
+            return animator;
+        }
+
         const string k_HenryAnimations = "Assets/_Project/Art/Characters/Henry/Animations";
         const string k_Ch0HenryControllerPath = "Assets/_Project/Art/Graybox/Ch0_Henry.controller";
 
@@ -1213,14 +1274,17 @@ namespace YBR.EditorTools
             return controller;
         }
 
-        /// <summary>Seconds into the clip when Dorothy's right hand is lowest (sampled every 0.05 s on her model).</summary>
-        static float LowestRightHandTime(AnimationClip clip)
+        /// <summary>
+        /// Seconds into the clip when the right hand is lowest (sampled every 0.05 s), on the given model, else
+        /// on the prologue's own Dorothy (Kansas), falling back to the Oz one.
+        /// </summary>
+        static float LowestRightHandTime(AnimationClip clip, GameObject model = null)
         {
             var scene = EditorSceneManager.NewPreviewScene();
             try
             {
-                // Measured on the prologue's own Dorothy (Kansas), falling back to the Oz one.
-                var go = (GameObject)Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(CharacterArt.DorothyKansasModelPath)
+                var go = (GameObject)Object.Instantiate(model
+                    ?? AssetDatabase.LoadAssetAtPath<GameObject>(CharacterArt.DorothyKansasModelPath)
                     ?? AssetDatabase.LoadAssetAtPath<GameObject>(CharacterArt.DorothyModelPath));
                 UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(go, scene);
                 var animator = go.GetComponent<Animator>();
