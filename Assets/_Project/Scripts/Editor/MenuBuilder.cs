@@ -30,7 +30,7 @@ namespace YBR.EditorTools
         /// and the build ships the World and its tiles instead of those chapters' own scenes. Off, everything is
         /// exactly as before (the fallback, design 6); rebuild the main menu after changing it.
         /// </summary>
-        public static readonly bool k_UseWorld = false;
+        public static readonly bool k_UseWorld = true;      // the user, 2026-10-28 evening: 「把大地图做出来」
 
         static bool OnTheBigMap(int chapter) => k_UseWorld && WorldMap.WorldLayout.Has(chapter);
 

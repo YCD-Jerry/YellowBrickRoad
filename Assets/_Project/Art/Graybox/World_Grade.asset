@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: World_Grade
   m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.VolumeProfile
   components:
-  - {fileID: 8843083927946653091}
-  - {fileID: 4932425964388360768}
---- !u!114 &4932425964388360768
+  - {fileID: 7022002039177284871}
+  - {fileID: 538823743713961027}
+--- !u!114 &538823743713961027
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -43,7 +43,7 @@ MonoBehaviour:
   rounded:
     m_OverrideState: 1
     m_Value: 0
---- !u!114 &8843083927946653091
+--- !u!114 &7022002039177284871
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}

@@ -236,9 +236,12 @@ namespace YBR.EditorTools
             Object.DestroyImmediate(totoUnderBed);
             player.AddComponent<Footsteps>().Configure("SFX-01", "SFX-02", 0.62f, 0.45f, "SFX-31");
             toto.gameObject.AddComponent<Footsteps>().Configure("SFX-06", "SFX-06", 1.7f, 0.35f);
-            // The one basket for the whole road, in her right hand (as Chapter 2 hangs it).
-            var dorothyAnimator = player.GetComponentInChildren<Animator>();
-            var rightHand = dorothyAnimator != null && dorothyAnimator.isHuman ? dorothyAnimator.GetBoneTransform(HumanBodyBones.RightHand) : null;
+            // As Chapter 1 builds her: her Oz clothes a second model, hidden until she dresses (Chapter 1) or the
+            // World starts at a later chapter (WorldStreamer); the one basket for the whole road hangs from a grip
+            // in that model's right hand.
+            var ozBody = DorothyOzBody(player);
+            var ozAnimator = ozBody != null ? ozBody.GetComponent<Animator>() : player.GetComponentInChildren<Animator>();
+            var rightHand = ozAnimator != null && ozAnimator.isHuman ? ozAnimator.GetBoneTransform(HumanBodyBones.RightHand) : null;
             if (rightHand != null)
             {
                 var grip = new GameObject("BasketGrip").transform;
@@ -267,7 +270,8 @@ namespace YBR.EditorTools
             }
             var lightA = ChapterVolume("ChapterLightA", 1f);
             var lightB = ChapterVolume("ChapterLightB", 0f);
-            // Saturation only, over every chapter's grading (Kansas gray is Chapter 1's director's to set).
+            // Saturation only, over every chapter's grading. Its base is Kansas gray (Chapter 1 opens in it and
+            // fades it out at the door); the later chapters set full colour themselves, as does a World started there.
             var gradeGo = new GameObject("Grade");
             gradeGo.transform.SetParent(world.transform, false);
             var gradeVolume = gradeGo.AddComponent<Volume>();
@@ -281,7 +285,7 @@ namespace YBR.EditorTools
             EditorUtility.SetDirty(gradeVolume.sharedProfile);
             var grade = gradeGo.AddComponent<ColorGrade>();
             var gradeSo = new SerializedObject(grade);
-            gradeSo.FindProperty("m_BaseSaturation").floatValue = 0f;
+            gradeSo.FindProperty("m_BaseSaturation").floatValue = ColorGrade.k_KansasSaturation;
             gradeSo.ApplyModifiedPropertiesWithoutUndo();
 
             // ---- Systems, HUD, pause ----

@@ -45,6 +45,7 @@ namespace YBR.WorldMap
                 yield return null;
             if (chunk != null)
                 PlaceCast(chunk);
+            Dress(chapter);
             SkipIdleChapters();
 
             // A chapter with a working director opens itself (black, title, fade in); otherwise open the picture here.
@@ -201,6 +202,31 @@ namespace YBR.WorldMap
                 rig.Player.InputEnabled = true;
             if (rig != null && rig.Toto != null)
                 rig.Toto.Follow(m_Player.transform);
+            Dress(here);
+        }
+
+        /// <summary>
+        /// Dorothy as the story has her by this chapter: from Chapter 2 on in her Oz clothes (the second model
+        /// Chapter 1 has her put on) and Oz in full colour; Chapter 1 opens in Kansas gray unless its story is off.
+        /// </summary>
+        void Dress(int chapter)
+        {
+            var rig = WorldRig.Instance;
+            if (rig == null || rig.Player == null)
+                return;
+            if (rig.Grade != null && (chapter > WorldLayout.First || !HasWorkingDirector(chapter)))
+                rig.Grade.SetSaturation(0f);
+            if (chapter <= WorldLayout.First)
+                return;
+            var player = rig.Player.transform;
+            var kansas = player.Find("Body");
+            var oz = player.Find("BodyOz");
+            if (kansas == null || oz == null || oz.gameObject.activeSelf)
+                return;
+            kansas.gameObject.SetActive(false);
+            oz.gameObject.SetActive(true);
+            if (player.TryGetComponent<HumanoidAnimator>(out var driver))
+                driver.Configure(oz.GetComponent<Animator>());
         }
 
         /// <summary>Chapters whose tile has no director at work (not wired for the map yet) don't hold the road.</summary>
