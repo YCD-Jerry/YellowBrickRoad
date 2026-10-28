@@ -13,7 +13,8 @@ ch5_intro_2	当然，宽阔的大河把他们和这片美丽的田野隔开了�
 # 5-1 The south bank: the raft (Musing: they move on by themselves)
 ch5_dor_001	河那么宽，水流得那么急。	The river is so wide, and it runs so fast.
 ch5_sc_001	铁皮人会给我们做一只木筏的。只要再砍几棵树。	The Tin Woodman will build us a raft. He only needs a few more trees.
-ch5_tin_001	你挑树，我来砍。小一点的最好，木头轻，浮得起来。	You pick the trees and I will chop. Small ones are best: light wood floats.
+ch5_tin_001	交给我。你们站远一点，我来挑小树——木头轻，浮得起来。	Leave it to me. Stand back, and I will pick small trees: light wood floats.
+ch5_narr_be_tin	现在你是铁皮人，斧头就在手里。	You are the Tin Woodman now, axe in hand.
 ch5_tin_002	站远一点。它会倒向河的另一边。	Stand back. It will fall away from the river.
 ch5_sc_002	再来一棵，木筏就够宽了。	One more and the raft will be wide enough.
 ch5_narr_raft	铁皮人把木头用木钉钉在一起。木筏做好了，躺在水边，正等着他们。	The Tin Woodman fastened the logs together with wooden pins. The raft was done, and lay at the water's edge waiting for them.
@@ -110,7 +111,7 @@ ch5_end_1	他们沿着河边柔软的草地走回黄砖路，太阳照在身上�
 ch5_end_2	她想起这一天：一个没有心的人救了一只老鼠的命；一个胆小鬼游过了大河。她数了数，救了他们的东西都很小：一根杆子，一只鹳，几千只田鼠。	She thought about the day: a man with no heart had saved a mouse's life; a coward had swum the great river. And she counted the things that had saved them, every one of them small: a pole, a stork, thousands of mice.
 ch5_end_card	第五章 · 完	End of Chapter Five
 # Objectives
-ch5_obj_chop	请铁皮人砍倒河边的小树做木筏（按 F，{0}/{1}）	Ask the Tin Woodman to fell trees for the raft (press F, {0}/{1})
+ch5_obj_chop	砍倒河边的小树做木筏（按 F，{0}/{1}）	Fell the small trees by the bank for the raft (press F, {0}/{1})
 ch5_obj_board	上木筏（按 F）	Board the raft (press F)
 ch5_obj_tail	抓住狮子的尾巴（按 F）	Take hold of the Lion's tail (press F)
 ch5_obj_back	沿河往回走，去找稻草人	Walk back along the river to find the Scarecrow
@@ -119,12 +120,12 @@ ch5_obj_wildcat	请铁皮人赶走野猫（按 F）	Ask the Tin Woodman to drive
 ch5_obj_watch	看田鼠们把狮子拉出来	Watch the field mice haul the Lion out
 ch5_obj_onward	沿黄砖路往北走	Follow the yellow brick road north
 # Prompts
-ch5_prompt_chop	F  请铁皮人砍这棵树	F  Ask the Tin Woodman to chop this tree
+ch5_prompt_chop	F  砍这棵树	F  Chop this tree
 ch5_prompt_board	F  上木筏	F  Board the raft
 ch5_prompt_tail	F  抓住他的尾巴	F  Take hold of his tail
 ch5_prompt_wildcat	F  请铁皮人赶走野猫	F  Ask the Tin Woodman to drive it off
 # Hints (after a minute without progress)
-ch5_hint_chop	河边的小树，走到树前按 F 请铁皮人砍。	The small trees by the bank: go to one and press F to ask the Tin Woodman to chop.
+ch5_hint_chop	河边的小树：走到树前，按 F 砍。	The small trees by the bank: walk up to one and press F to chop.
 ch5_hint_board	木筏在水边，走到跟前按 F。	The raft is at the water's edge. Go to it and press F.
 ch5_hint_tail	狮子在水里，他的尾巴就在筏边，按 F。	The Lion is in the water; his tail is right at the raft's edge. Press F.
 ch5_hint_back	沿着河岸往西走，路在上游。	Walk west along the bank; the road is upstream.

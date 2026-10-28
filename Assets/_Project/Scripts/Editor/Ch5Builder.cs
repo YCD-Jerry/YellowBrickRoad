@@ -159,6 +159,7 @@ namespace YBR.EditorTools
             var tail = Marker("Tail", lionParts.Visual, Vector3.zero);
             tail.localPosition = new Vector3(0f, 0.9f, -1.25f);
             var grabTail = Spot("GrabTail", lion, tail.position, Ch5("ch5_prompt_tail"), 4.5f, lionParts.BodyRenderer);
+            var tinBody = TinBodyForPlayer(tinMan, player.transform);
             var whistle = BuildWhistle(hand);
             var driveWildcat = Spot("DriveWildcat", paths, OnGround5(k_QueenTo.x + 1.2f, k_QueenTo.y + 0.6f, 0.8f), Ch5("ch5_prompt_wildcat"), 4.5f, null);
 
@@ -224,6 +225,10 @@ namespace YBR.EditorTools
             Set(director, "m_TinMan", tinMan);
             Set(director, "m_TinFollower", tinMan.GetComponent<CompanionFollower>());
             Set(director, "m_TinAgent", tinMan.GetComponent<NavMeshAgent>());
+            Set(director, "m_TinBody", tinBody);
+            if (tinBody != null)
+                Set(director, "m_ChopClip", AssetDatabase.LoadAllAssetsAtPath("Assets/_Project/Art/Characters/TinWoodman/Animations/A_TinWoodman_Chop.fbx")
+                    .OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__preview")));
             Set(director, "m_Lion", lion);
             Set(director, "m_LionFollower", lion.GetComponent<CompanionFollower>());
             Set(director, "m_LionAgent", lion.GetComponent<NavMeshAgent>());
@@ -267,6 +272,30 @@ namespace YBR.EditorTools
         }
 
         static UnityEngine.Localization.LocalizedString Ch5(string key) => Loc.Get("Ch5", key);
+
+        /// <summary>
+        /// The player is the Tin Woodman while the raft's trees come down (the user, 2026-10-28: "we are the
+        /// Tin Woodman, let us chop"): a copy of his Tripo model, axe and all, under Dorothy's controller as
+        /// "BodyTin", off until the director swaps it in. Only its Animator, skin and FootGrounder are kept
+        /// (no colliders, no posing scripts: her CharacterController is the solid). Null with the box Tin
+        /// Woodman, and the director keeps the old way (he chops at her word).
+        /// </summary>
+        static GameObject TinBodyForPlayer(Transform tinMan, Transform player)
+        {
+            var animator = tinMan.GetComponentInChildren<Animator>();
+            if (animator == null || animator.avatar == null || animator.transform == tinMan)
+                return null;
+            var copy = Object.Instantiate(animator.gameObject, player, false);
+            copy.name = "BodyTin";
+            copy.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            foreach (var behaviour in copy.GetComponentsInChildren<MonoBehaviour>(true))
+                if (behaviour is not FootGrounder)
+                    Object.DestroyImmediate(behaviour);
+            foreach (var collider in copy.GetComponentsInChildren<Collider>(true))
+                Object.DestroyImmediate(collider);
+            copy.SetActive(false);
+            return copy;
+        }
 
         /// <summary>Chapter 5's own colours (sRGB), named so they never overwrite another chapter's materials.</summary>
         static void Ch5Materials()

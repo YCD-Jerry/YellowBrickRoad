@@ -2,8 +2,10 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.Animations;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
+using UnityEngine.Playables;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
@@ -59,6 +61,10 @@ namespace YBR.Narrative
         [SerializeField] Transform m_TinMan;
         [SerializeField] CompanionFollower m_TinFollower;
         [SerializeField] NavMeshAgent m_TinAgent;
+        [Tooltip("His model under Dorothy's controller (BodyTin): the player is the Tin Woodman while the raft's trees come down. Empty with the box stand-in.")]
+        [SerializeField] GameObject m_TinBody;
+        [Tooltip("His downward chop (A_TinWoodman_Chop, Mixamo, in place).")]
+        [SerializeField] AnimationClip m_ChopClip;
 
         [Header("The Lion")]
         [SerializeField] Transform m_Lion;
@@ -118,6 +124,7 @@ namespace YBR.Narrative
         readonly List<Transform> m_Mice = new();
         Vector3 m_BankReturn;
         bool m_OnRaft;
+        Transform m_DorothyBody;
         Transform m_StorkVisual;
         bool m_Asleep;
         Vignette m_Vignette;
@@ -178,10 +185,16 @@ namespace YBR.Narrative
             SetPlayerControl(true);
             FollowAll();
             yield return Musing(4.5f, (Dorothy, L("ch5_dor_001")), (Scarecrow, L("ch5_sc_001")), (TinMan, L("ch5_tin_001")));
+            // The player is the Tin Woodman for the felling (the user, 2026-10-28), when his model is in.
+            bool asTin = m_TinBody != null && m_ChopClip != null;
+            if (asTin)
+                yield return BecomeTin();
             m_Hud.SetObjective(L("ch5_obj_chop"), s => string.Format(s, 0, m_ChopTrees.Length));
             int felled = 0;
-            yield return WaitForAll(m_ChopTrees, FellTree, done => { felled = done; m_Hud.SetObjective(L("ch5_obj_chop"), s => string.Format(s, done, m_ChopTrees.Length)); }, L("ch5_hint_chop"));
+            yield return WaitForAll(m_ChopTrees, asTin ? ChopAsTin : FellTree, done => { felled = done; m_Hud.SetObjective(L("ch5_obj_chop"), s => string.Format(s, done, m_ChopTrees.Length)); }, L("ch5_hint_chop"));
             m_Hud.ClearObjective();
+            if (asTin)
+                yield return BecomeDorothy();
             yield return RaftIsReady();
 
             // 5-2 Aboard, across, and down the river.
@@ -230,11 +243,8 @@ namespace YBR.Narrative
             yield return m_Hud.FadeTo(1f, 1.8f);
             Sound?.PlayMusic(null, 3f);
             yield return m_Hud.ShowNarration(null, new[] { L("ch5_end_1"), L("ch5_end_2") }, m_EndArt);
-            GameSettings.CompleteChapter(5);
-            bool hasMap = Application.CanStreamedLevelBeLoaded("MainMenu");
-            m_Hud.SetContinueText(UI(hasMap ? "ui_to_map" : "ui_restart"));
-            yield return m_Hud.ShowNarration(L("ch5_end_card"));
-            SceneManager.LoadScene(hasMap ? "MainMenu" : SceneManager.GetActiveScene().name);
+            // Straight on into Chapter 6's opening, no map in between (the user, via the big map session).
+            yield return EndChapter(5, L("ch5_end_card"));
         }
 
         void OnDestroy()
@@ -432,6 +442,14 @@ namespace YBR.Narrative
             if (index == 0)
                 yield return Conversation((TinMan, L("ch5_tin_002")));
             yield return Chops(tree.position, 3);
+            yield return TreeComesDown(index);
+            FollowAll();
+        }
+
+        /// <summary>The tree tips over away from the road and the river, and its logs appear on the raft.</summary>
+        IEnumerator TreeComesDown(int index)
+        {
+            var tree = m_RaftTrees[index];
             // Away from the road and the river: it tips over the far side and crashes down.
             var away = tree.position - new Vector3(0f, tree.position.y, tree.position.z);
             away = away.sqrMagnitude > 0.01f ? away.normalized : Vector3.right;
@@ -463,7 +481,125 @@ namespace YBR.Narrative
             AudioDirector.PlayAt("SFX-25", m_Raft.position, 0.5f);
             if (index == 1)
                 yield return Musing(4f, (Scarecrow, L("ch5_sc_002")));
-            FollowAll();
+        }
+
+        // ---- 5-1, played as the Tin Woodman ----
+
+        Transform CameraTarget => Player.Find("CameraTarget");
+
+        /// <summary>
+        /// The player becomes the Tin Woodman (the user, 2026-10-28: "we are the Tin Woodman, let us chop"):
+        /// under a short dark, Dorothy's body is left standing where she was (Toto stays by her), her
+        /// controller goes to where the Tin Woodman stood and wears his model, axe in hand; the walking
+        /// figure of him is put away. The camera stays the player's and rises to his eye height.
+        /// </summary>
+        IEnumerator BecomeTin()
+        {
+            SetPlayerControl(false);
+            StayAll();
+            yield return m_Hud.FadeTo(1f, 0.45f);
+            m_DorothyBody = Player.Find("Body");
+            if (m_DorothyBody != null)
+            {
+                if (m_DorothyBody.TryGetComponent<Animator>(out var dorothy))
+                    dorothy.SetFloat("Speed", 0f);
+                m_DorothyBody.SetParent(m_HomeParents[Player], true);
+            }
+            var stand = m_TinMan.position;
+            var facing = m_TinMan.rotation;
+            m_TinAgent.enabled = false;
+            m_TinMan.gameObject.SetActive(false);
+            m_Player.Teleport(stand, facing);
+            m_TinBody.SetActive(true);
+            if (m_Player.TryGetComponent<HumanoidAnimator>(out var walk))
+                walk.Configure(m_TinBody.GetComponent<Animator>());
+            if (CameraTarget != null)
+                CameraTarget.localPosition = new Vector3(0f, 1.65f, 0f);
+            if (m_DorothyBody != null)
+                m_Toto.Follow(m_DorothyBody);
+            yield return m_Hud.FadeTo(0f, 0.45f);
+            m_Hud.Say(null, L("ch5_narr_be_tin"), 4f);
+            SetPlayerControl(true);
+        }
+
+        /// <summary>The trees are down: under a short dark he is himself again beside the raft and she is back in her own body.</summary>
+        IEnumerator BecomeDorothy()
+        {
+            SetPlayerControl(false);
+            yield return m_Hud.FadeTo(1f, 0.45f);
+            var stand = Player.position;
+            var facing = Player.rotation;
+            m_TinBody.SetActive(false);
+            if (m_DorothyBody != null)
+            {
+                m_Player.Teleport(Grounded(m_DorothyBody.position), Quaternion.Euler(0f, m_DorothyBody.eulerAngles.y, 0f));
+                m_DorothyBody.SetParent(Player, false);
+                m_DorothyBody.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+                if (m_Player.TryGetComponent<HumanoidAnimator>(out var walk))
+                    walk.Configure(m_DorothyBody.GetComponent<Animator>());
+            }
+            if (CameraTarget != null)
+                CameraTarget.localPosition = new Vector3(0f, 1.35f, 0f);
+            m_TinMan.SetPositionAndRotation(stand, facing);
+            m_TinMan.gameObject.SetActive(true);
+            OntoNavMesh(m_TinAgent, stand);
+            yield return m_Hud.FadeTo(0f, 0.45f);
+        }
+
+        /// <summary>The player, as the Tin Woodman, fells the tree they chose: three chops, and down it comes.</summary>
+        IEnumerator ChopAsTin(Interactable which)
+        {
+            int index = System.Array.IndexOf(m_ChopTrees, which);
+            if (index < 0)
+                yield break;
+            var tree = m_RaftTrees[index];
+            yield return Face(Player, tree.position, 0.3f);
+            if (index == 0)
+                m_Hud.Say(TinMan, L("ch5_tin_002"), 3f);
+            var animator = m_TinBody.GetComponent<Animator>();
+            for (int i = 0; i < 3; i++)
+                yield return Chop(animator, tree.position);
+            yield return TreeComesDown(index);
+        }
+
+        /// <summary>Where in the clip the blade lands (as Chapter 4 sampled it) and how fast it plays.</summary>
+        const float k_ChopHit = 0.40f, k_ChopSpeed = 1.25f;
+
+        /// <summary>
+        /// One downward chop: the clip mixed over his own controller in a graph of its own (faded in and out
+        /// over 0.15 s), as in Chapter 4; the chop sound lands with the blade.
+        /// </summary>
+        IEnumerator Chop(Animator animator, Vector3 at)
+        {
+            var graph = PlayableGraph.Create("TinChop");
+            graph.SetTimeUpdateMode(DirectorUpdateMode.GameTime);
+            var output = AnimationPlayableOutput.Create(graph, "Chop", animator);
+            var mixer = AnimationMixerPlayable.Create(graph, 2);
+            var own = AnimatorControllerPlayable.Create(graph, animator.runtimeAnimatorController);
+            own.SetFloat("Speed", 0f);
+            var clip = AnimationClipPlayable.Create(graph, m_ChopClip);
+            clip.SetApplyFootIK(true);
+            clip.SetSpeed(k_ChopSpeed);
+            graph.Connect(own, 0, mixer, 0);
+            graph.Connect(clip, 0, mixer, 1);
+            output.SetSourcePlayable(mixer);
+            graph.Play();
+            float length = m_ChopClip.length / k_ChopSpeed;
+            const float fade = 0.15f;
+            bool hit = false;
+            for (float t = 0f; t < length; t += Time.deltaTime)
+            {
+                float w = Mathf.Clamp01(Mathf.Min(t, length - t) / fade);
+                mixer.SetInputWeight(0, 1f - w);
+                mixer.SetInputWeight(1, w);
+                if (!hit && t >= length * k_ChopHit)
+                {
+                    hit = true;
+                    AudioDirector.PlayAt("SFX-23", at, 0.8f);
+                }
+                yield return null;
+            }
+            graph.Destroy();
         }
 
         /// <summary>The raft lies ready at the water's edge (book VIII: "lashed together with wooden pins").</summary>
