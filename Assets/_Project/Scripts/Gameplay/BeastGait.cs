@@ -27,6 +27,8 @@ namespace YBR.Gameplay
         NavMeshAgent m_Agent;
         Vector3 m_LastPosition;
         float m_Rate;
+        Quaternion m_AnimatedHead, m_TurnedHead;
+        bool m_Turned;
 
         public void Configure(Animator animator, float walkSpeed, Transform headPivot, Transform headBone)
         {
@@ -61,10 +63,22 @@ namespace YBR.Gameplay
         {
             if (m_HeadPivot == null || m_HeadBone == null)
                 return;
+            // Standing, the cycle is held (speed 0) and the Animator stops writing the pose, so the bone
+            // still holds last frame's turned rotation: start from the pose it last animated, never from
+            // that, or the turn piles up every frame (the user, 2026-10-28: his head spun and his front
+            // reared up when he bent it at Toto).
+            var local = m_HeadBone.localRotation;
+            if (m_Turned && local == m_TurnedHead)
+                local = m_AnimatedHead;
+            else
+                m_AnimatedHead = local;
             // The pivot's turn, taken in its parent's frame, applied about the bone's own position.
             var parent = m_HeadPivot.parent != null ? m_HeadPivot.parent.rotation : Quaternion.identity;
             var turn = parent * m_HeadPivot.localRotation * Quaternion.Inverse(parent);
-            m_HeadBone.rotation = turn * m_HeadBone.rotation;
+            var boneParent = m_HeadBone.parent != null ? m_HeadBone.parent.rotation : Quaternion.identity;
+            m_HeadBone.rotation = turn * (boneParent * local);
+            m_TurnedHead = m_HeadBone.localRotation;
+            m_Turned = true;
         }
     }
 }

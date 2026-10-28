@@ -396,6 +396,14 @@ MonoBehaviour:
     m_Localized: Collected {0} / {1}
     m_Metadata:
       m_Items: []
+  - m_Id: 1927585817681920
+    m_Localized: Asking for It
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1927585901568000
+    m_Localized: 'Chapter Four: stood still and stared a Kalidah in the face.'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

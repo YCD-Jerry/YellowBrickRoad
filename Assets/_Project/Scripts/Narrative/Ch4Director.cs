@@ -701,6 +701,7 @@ namespace YBR.Narrative
             Mark(m_BridgeNorth);
             yield return WaitWithHint(() => Player.position.z > m_BridgeSouth.position.z + 3.5f, L("ch4_hint_cross"));
             yield return KalidahsAppear();
+            var dare = StartCoroutine(KalidahDare());
             yield return WaitWithHint(() => Player.position.z > m_BridgeNorth.position.z - 1.5f, L("ch4_hint_cross"));
             Unmark(m_BridgeNorth);
             m_Hud.ClearObjective();
@@ -709,7 +710,81 @@ namespace YBR.Narrative
             m_Hud.SetObjective(L("ch4_obj_chop_root"));
             yield return WaitForInteract(m_ChopRoot, L("ch4_hint_chop_root"));
             m_Hud.ClearObjective();
+            StopCoroutine(dare);
             yield return TreeDrops();
+        }
+
+        // ---- The hidden achievement "Asking for It" (the user, 2026-10-28) ----
+
+        const float k_DareReach = 4.5f;      // from a Kalidah's middle: a pace or two from its nose
+        const float k_DareAngle = 45f;       // she faces it
+        const float k_DareSeconds = 3f;      // and stands there, staring it out
+
+        /// <summary>
+        /// While the Kalidahs are at the bridge and she is free: stand close in front of one, facing it, without
+        /// moving, and after three seconds it knocks her flat. Revived on the same spot, turned away, the story
+        /// goes on where it was. The first time unlocks "kalidah_dare".
+        /// </summary>
+        IEnumerator KalidahDare()
+        {
+            float still = 0f;
+            var last = Player.position;
+            while (true)
+            {
+                yield return null;
+                var moved = Player.position - last;
+                moved.y = 0f;
+                last = Player.position;
+                bool standing = Time.deltaTime > 0f && moved.magnitude / Time.deltaTime < 0.2f;
+                var kalidah = m_Player.InputEnabled && standing ? DaredKalidah() : null;
+                still = kalidah != null ? still + Time.deltaTime : 0f;
+                if (still < k_DareSeconds)
+                    continue;
+                yield return KalidahSwipe(kalidah);
+                still = 0f;
+                last = Player.position;
+            }
+        }
+
+        /// <summary>The Kalidah she stands close in front of, facing, if any.</summary>
+        Transform DaredKalidah()
+        {
+            var facing = Vector3.ProjectOnPlane(Player.forward, Vector3.up);
+            foreach (var kalidah in m_Kalidahs)
+            {
+                if (kalidah == null || !kalidah.gameObject.activeInHierarchy)
+                    continue;
+                var to = kalidah.position - Player.position;
+                to.y = 0f;
+                if (to.magnitude < k_DareReach && Vector3.Angle(facing, to) < k_DareAngle)
+                    return kalidah;
+            }
+            return null;
+        }
+
+        /// <summary>One swipe of the paw: black, a page with "Revive" for its button, and back on her feet.</summary>
+        IEnumerator KalidahSwipe(Transform kalidah)
+        {
+            SetPlayerControl(false);
+            var home = kalidah.position;
+            var homeRot = kalidah.rotation;
+            var spot = Player.position;
+            var toward = kalidah.position - spot;
+            toward.y = 0f;
+            m_Hud.Say(Growl, L("ch4_growl_line"), 1.5f);
+            yield return Face(kalidah, spot, 0.2f);
+            yield return Glide(kalidah, new[] { Grounded(spot + toward.normalized * 1.7f) }, 9f);
+            AudioDirector.PlayAt("SFX-23", spot, 1f);
+            yield return m_Hud.FadeTo(1f, 0.12f);
+            kalidah.SetPositionAndRotation(home, homeRot);
+            m_Hud.SetContinueText(L("ch4_revive"));
+            yield return m_Hud.ShowNarration(null, L("ch4_dare_down"));
+            m_Hud.SetContinueText(UI("ui_continue"));
+            m_Player.Teleport(spot, Quaternion.LookRotation(toward.sqrMagnitude > 0.001f ? -toward : -Player.forward));
+            yield return m_Hud.FadeTo(0f, 0.8f);
+            SetPlayerControl(true);
+            if (GameSettings.UnlockAchievement("kalidah_dare"))
+                StartCoroutine(m_Hud.ShowAchievement(UI("ach_kalidah_dare")));
         }
 
         IEnumerator Chops(Transform at, int swings)

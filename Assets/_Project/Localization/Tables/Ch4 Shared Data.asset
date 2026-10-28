@@ -563,6 +563,14 @@ MonoBehaviour:
     m_Key: ch4_card_blurb
     m_Metadata:
       m_Items: []
+  - m_Id: 356721070432256
+    m_Key: ch4_dare_down
+    m_Metadata:
+      m_Items: []
+  - m_Id: 356721192067072
+    m_Key: ch4_revive
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -25,6 +25,7 @@ namespace YBR.Core
         {
             new("door_dog"),        // Chapter 1: locked the door with Toto still inside
             new("area_ahead"),      // Chapter 2: walked the wrong road to its end ("Let's explore the area ahead of us later!")
+            new("kalidah_dare"),    // Chapter 4: stood still and stared a Kalidah in the face, and was knocked flat ("Asking for It")
         };
     }
 }

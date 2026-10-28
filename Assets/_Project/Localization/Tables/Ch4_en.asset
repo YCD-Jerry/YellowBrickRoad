@@ -676,6 +676,15 @@ MonoBehaviour:
       is courage.
     m_Metadata:
       m_Items: []
+  - m_Id: 356721070432256
+    m_Localized: One swipe of the Kalidah's paw, and you are down. ...Standing still
+      to stare a Kalidah in the face is never a good idea.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 356721192067072
+    m_Localized: Revive
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
