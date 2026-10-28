@@ -44,7 +44,7 @@ namespace YBR.EditorTools
         static readonly Vector3 k_Ch2House1 = new(8f, 0f, -10f);     // on the flat land round the origin
         static readonly Vector3 k_Ch2House2 = new(-24f, 0f, 22f);    // OzLand's flat yard
         static readonly Vector3 k_WellSpot = new(3.2f, 0f, -36f);
-        static readonly Vector3 k_HaySpot = new(-5.5f, 0f, -24f);
+        static readonly Vector3 k_HaySpot = new(5.5f, 0f, -27f);     // in the gap of the east roadside fence
         static readonly Vector3 k_MunchkinSpot = new(4.2f, 0f, -13.5f);
         static readonly Vector3 k_ForestEdge = new(3f, 0f, 45f);
         static readonly Vector3 k_Ch2Start = new(1.5f, 0f, -43f);
@@ -352,11 +352,13 @@ namespace YBR.EditorTools
             AddBoundsCapsule(wellModel.gameObject, 0.95f);
             spots.Add(well);
 
-            // Haystacks "piled up like little hills": three domes, solid.
+            // Haystacks "piled up like little hills": three stacks, solid, the tallest a little over 2 m, in the
+            // gap of the east roadside fence so nothing stands between them and the road. The spot (the
+            // director's "Hay") stays near the road; the stacks stand east of it.
             var hay = new GameObject("Hay").transform;
             hay.SetParent(roadside);
             hay.position = OnGround(k_HaySpot.x, k_HaySpot.z);
-            foreach (var (offset, size) in new[] { (new Vector3(0f, 0f, 0f), 2.2f), (new Vector3(2.4f, 0f, 1.2f), 1.7f), (new Vector3(-1.8f, 0f, 2.0f), 1.5f) })
+            foreach (var (offset, size) in new[] { (new Vector3(1.4f, 0f, -0.5f), 2.7f), (new Vector3(3.1f, 0f, 2.0f), 2.0f), (new Vector3(3.3f, 0f, -2.6f), 1.8f) })
             {
                 var p = hay.position + offset;
                 Haystack(hay, OnGround(p.x, p.z), size);
@@ -761,7 +763,12 @@ namespace YBR.EditorTools
                 bool east = Mathf.Abs(w.xMin) < Mathf.Abs(w.xMax);
                 float x = east ? w.xMin : w.xMax;
                 for (float z = w.yMin; z + 2f <= w.yMax; z += 2f)
+                {
+                    // No bay across the brook or down its banks (the east field's fence meets it near z = -8).
+                    if (OzLand.DistanceToPolyline(new Vector2(x, z + 1f), OzLand.Brook, out _) < 2.8f)
+                        continue;
                     FenceBay(fences, OnGround(x, z), Vector3.forward);
+                }
             }
 
             // Flower beds: tight clumps by the houses' doors and round the well.
@@ -877,7 +884,7 @@ namespace YBR.EditorTools
                 || Vector2.Distance(flat, new Vector2(k_Ch2House2.x, k_Ch2House2.z)) < 4.5f
                 || Vector2.Distance(flat, k_Ch2Fork) < 3.5f
                 || Vector2.Distance(flat, new Vector2(k_WellSpot.x, k_WellSpot.z)) < 2.5f
-                || Vector2.Distance(flat, new Vector2(k_HaySpot.x, k_HaySpot.z)) < 4f
+                || Vector2.Distance(flat, new Vector2(k_HaySpot.x, k_HaySpot.z)) < 5.5f     // the stacks reach 5 m east of the spot
                 || Vector2.Distance(flat, new Vector2(k_MunchkinSpot.x, k_MunchkinSpot.z)) < 2f
                 || Vector2.Distance(flat, new Vector2(k_Ch2Start.x, k_Ch2Start.z)) < 3f
                 || Vector2.Distance(flat, k_Ch2WrongBends[^1]) < 8f
@@ -1041,7 +1048,7 @@ namespace YBR.EditorTools
                 new[] {
                     new Vector3(k_Ch2House1.x, k_Ch2House1.z, 3.2f), new Vector3(k_Ch2House2.x, k_Ch2House2.z, 3.2f),
                     new Vector3(k_Ch2Fork.x, k_Ch2Fork.y, 2.4f), new Vector3(k_WellSpot.x, k_WellSpot.z, 1.4f),
-                    new Vector3(k_HaySpot.x, k_HaySpot.z, 3f), new Vector3(k_Ch2WrongBends[^1].x, k_Ch2WrongBends[^1].y, 3f) },
+                    new Vector3(k_HaySpot.x + 2.5f, k_HaySpot.z, 3.5f), new Vector3(k_Ch2WrongBends[^1].x, k_Ch2WrongBends[^1].y, 3f) },
                 new[] { new Rect(k_Cornfield.xMin - 0.3f, k_Cornfield.yMin - 0.3f, k_Cornfield.width + 0.6f, k_Cornfield.height + 0.6f) },
                 new[] { new Vector3(-10f, -30f, 4f), new Vector3(10f, 20f, 4f), new Vector3(-12f, 12f, 4.5f) });
         }
