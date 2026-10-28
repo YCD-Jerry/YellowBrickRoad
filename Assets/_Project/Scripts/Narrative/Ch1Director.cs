@@ -35,6 +35,7 @@ namespace YBR.Narrative
 
         [Header("Outside")]
         [SerializeField] Interactable[] m_LookAround;           // flowers, birds, brook
+        [SerializeField] Transform[] m_Birds;                   // the songbirds, framed while she watches them
         [SerializeField] Interactable m_Corner;
         [SerializeField] GameObject m_WitchFeet;
         [SerializeField] GameObject m_CornerShoes;
@@ -157,14 +158,14 @@ namespace YBR.Narrative
             if (birds != null)
             {
                 yield return WaitForInteract(birds, L("ch1_hint_look"));
-                AudioDirector.PlayAt("SFX-32", birds.transform.position + Vector3.up * 3.8f, 0.7f);   // one of them answers
+                AudioDirector.PlayAt("SFX-32", BirdsCentre(birds.transform.position + Vector3.up * 3.8f), 0.7f);   // one of them answers
             }
             seen++;
             m_Hud.RefreshObjective();
             m_Hud.ClearObjective();
 
             // 1-4 Little bells: three Munchkins and a little old woman are suddenly there.
-            yield return MeetTheWitch(birds != null ? birds.transform.position : (Vector3?)null);
+            yield return MeetTheWitch(birds != null ? BirdsCentre(birds.transform.position + Vector3.up * 2.4f) : (Vector3?)null);
             // 1-5 The feet under the house, the silver shoes.
             yield return TheSilverShoes();
             // 1-6 No way home; the slate; the kiss; she vanishes.
@@ -181,9 +182,11 @@ namespace YBR.Narrative
 
             // 1-8 The basket, then out and lock the door.
             yield return WaitForInteract(m_BasketPickup);
-            // Hanging from her right hand by its handle (the basket's origin is its base, 33 cm below the handle top).
-            m_Basket.transform.SetPositionAndRotation(m_Hand.position - Vector3.up * 0.31f, Quaternion.LookRotation(Flat(m_Player.transform.right)));
-            m_Basket.transform.SetParent(m_Hand, true);
+            // Hanging from her right hand by its handle, swinging out clear of her skirt (CarriedBasket).
+            var carried = m_Basket.GetComponent<CarriedBasket>();
+            if (carried == null)
+                carried = m_Basket.AddComponent<CarriedBasket>();
+            carried.Hold(m_Hand, m_Player.transform);
             yield return Conversation((Dorothy, L("ch1_dor_021")));
             yield return LockTheDoor();
 
@@ -213,6 +216,21 @@ namespace YBR.Narrative
 
         /// <summary>How close the camera comes behind Dorothy while she watches the birds (m).</summary>
         const float k_BirdWatchRadius = 1.8f;
+
+        /// <summary>The middle of the songbirds (where the view holds while she watches them), or the fallback.</summary>
+        Vector3 BirdsCentre(Vector3 fallback)
+        {
+            var sum = Vector3.zero;
+            int count = 0;
+            if (m_Birds != null)
+                foreach (var bird in m_Birds)
+                    if (bird != null)
+                    {
+                        sum += bird.position;
+                        count++;
+                    }
+            return count > 0 ? sum / count + Vector3.up * 0.1f : fallback;
+        }
 
         Interactable LookSpot(string name)
         {
@@ -244,8 +262,8 @@ namespace YBR.Narrative
 
             if (birds.HasValue)
             {
-                // Look up at the birds in the tree: Dorothy turns to it, the view eases onto it and stays.
-                var tree = birds.Value + Vector3.up * 2.4f;
+                // Look up at the birds in the tree: Dorothy turns to them, the view eases onto them and stays.
+                var tree = birds.Value;
                 m_Look.LookEnabled = false;
                 // Close behind her, so the group can appear just behind the camera, out of view.
                 m_Look.SetRadius(k_BirdWatchRadius);
@@ -294,7 +312,7 @@ namespace YBR.Narrative
             yield return WaitForInteract(m_Corner, L("ch1_hint_corner"));
             m_Hud.ClearObjective();
             SetPlayerControl(false);
-            yield return Face(m_Witch, m_Player.transform.position);
+            yield return FaceEachOther();
             yield return Conversation(
                 (Dorothy, L("ch1_dor_007")),
                 (Witch, L("ch1_witch_003")),
@@ -319,7 +337,7 @@ namespace YBR.Narrative
             yield return WalkTo(m_Witch, m_Corner.transform.position, 1.1f);
             m_CornerShoes.transform.SetParent(m_Witch, true);
             yield return WalkTo(m_Witch, stand, 1.1f);
-            yield return Face(m_Witch, m_Player.transform.position);
+            yield return FaceEachOther();
             yield return Conversation(
                 (Witch, L("ch1_witch_007")),
                 (Munchkin, L("ch1_mk1_002")));
@@ -334,6 +352,7 @@ namespace YBR.Narrative
 
         IEnumerator TheWayToOz()
         {
+            yield return FaceEachOther();
             yield return Conversation(
                 (Dorothy, L("ch1_dor_011")),
                 (Munchkin, L("ch1_mk1_003")),
@@ -365,25 +384,23 @@ namespace YBR.Narrative
                 (Dorothy, L("ch1_dor_016")),
                 (Witch, L("ch1_witch_014")));
 
-            // The kiss on her forehead: a soft shine she doesn't notice yet.
+            // The kiss on her forehead: a soft shine she doesn't notice yet. A cut, not a walk (the user,
+            // 2026-10-28: "nobody needs to walk over for the kiss"): the view dips, she is close and bends
+            // to Dorothy's forehead, the view dips again and she stands where she stood.
             m_Slate.SetActive(false);
-            var stand = m_Witch.position;
-            var close = Vector3.MoveTowards(m_Player.transform.position, stand, 0.6f);
-            yield return WalkTo(m_Witch, close, 0.8f, followNavMesh: false);
-            yield return Bow(m_Witch, 20f, 0.8f);
-            StartCoroutine(KissGlow());
-            yield return WalkTo(m_Witch, stand, 0.8f, followNavMesh: false);
-            yield return Face(m_Witch, m_Player.transform.position);
+            yield return KissCut();
+            yield return FaceEachOther();
             yield return Conversation(
                 (Witch, L("ch1_witch_015")),
                 (Witch, L("ch1_witch_016")),
                 (Munchkin, L("ch1_mk2_002")));
 
-            // The Munchkins bow and go off through the trees; she turns three times and is gone.
-            foreach (var m in m_Munchkins)
+            // The Munchkins bow and go home down the yellow brick road, one after another; she turns three
+            // times and is gone.
+            for (int i = 0; i < m_Munchkins.Length; i++)
             {
-                StartCoroutine(Bow(m));
-                StartCoroutine(WalkTo(m, m_TreeLine.position + Random.insideUnitSphere * 2f, 1.3f, disableAtEnd: true));
+                StartCoroutine(Bow(m_Munchkins[i]));
+                StartCoroutine(LeaveByTheRoad(m_Munchkins[i], 0.9f + 0.7f * i));
             }
             yield return new WaitForSeconds(1f);
             yield return Vanish(m_Witch);
@@ -410,6 +427,55 @@ namespace YBR.Narrative
                 m_DorothyBody.sharedMaterial = m_GinghamDress;
             if (m_Bonnet != null)
                 m_Bonnet.SetActive(true);
+        }
+
+        /// <summary>
+        /// Dorothy and the Witch turn to each other, and the Munchkins to Dorothy: every exchange is face to
+        /// face (the user, 2026-10-28, after the Witch spoke to Dorothy's back). Only Dorothy's body turns;
+        /// the view stays the player's.
+        /// </summary>
+        IEnumerator FaceEachOther()
+        {
+            foreach (var m in m_Munchkins)
+                if (m.gameObject.activeInHierarchy)
+                    StartCoroutine(Face(m, m_Player.transform.position, 0.5f));
+            StartCoroutine(Face(m_Witch, m_Player.transform.position, 0.5f));
+            yield return Face(m_Player.transform, m_Witch.position, 0.5f);
+        }
+
+        IEnumerator KissCut()
+        {
+            var stand = m_Witch.position;
+            var dorothy = m_Player.transform.position;
+            var toWitch = Flat(stand - dorothy);
+            toWitch = toWitch.sqrMagnitude > 0.01f ? toWitch.normalized : m_Player.transform.forward;
+            float lift = stand.y - OzLand.GroundHeight(stand.x, stand.z);
+            var close = dorothy + toWitch * 0.62f;
+            close.y = OzLand.GroundHeight(close.x, close.z) + lift;
+
+            yield return m_Hud.FadeTo(1f, 0.35f);
+            m_Witch.SetPositionAndRotation(close, Quaternion.LookRotation(-toWitch));
+            m_Player.transform.rotation = Quaternion.LookRotation(toWitch);
+            yield return m_Hud.FadeTo(0f, 0.35f);
+            yield return Bow(m_Witch, 22f, 0.9f);
+            yield return KissGlow();
+            yield return m_Hud.FadeTo(1f, 0.35f);
+            m_Witch.SetPositionAndRotation(stand, Quaternion.LookRotation(-toWitch));
+            yield return m_Hud.FadeTo(0f, 0.35f);
+        }
+
+        /// <summary>Onto the yellow brick road, then away along it until out of sight (the user, 2026-10-28).</summary>
+        IEnumerator LeaveByTheRoad(Transform munchkin, float delay)
+        {
+            yield return new WaitForSeconds(delay);
+            if (m_Road == null)
+            {
+                yield return WalkTo(munchkin, m_TreeLine.position, 1.3f, disableAtEnd: true);
+                yield break;
+            }
+            float along = Mathf.Max(0f, m_Road.Locate(munchkin.position, out _));
+            yield return WalkTo(munchkin, m_Road.PointAt(along + 2f), 1.3f);
+            yield return WalkTo(munchkin, m_Road.PointAt(along + 45f), 1.3f, disableAtEnd: true);
         }
 
         IEnumerator Weep()

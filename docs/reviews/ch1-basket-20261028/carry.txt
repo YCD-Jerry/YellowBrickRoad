@@ -1,0 +1,18 @@
+Walk 0.000 handOut=0.268 tilt=30 gripGap=0.014 basketBottomY=0.42 basketOut=0.39 fwd=0.06 basketVertsInSkirt=150 depth=0.029
+Walk 0.125 handOut=0.267 tilt=30 gripGap=0.014 basketBottomY=0.43 basketOut=0.39 fwd=0.06 basketVertsInSkirt=154 depth=0.033
+Walk 0.250 handOut=0.260 tilt=30 gripGap=0.014 basketBottomY=0.41 basketOut=0.39 fwd=0.07 basketVertsInSkirt=102 depth=0.028
+Walk 0.375 handOut=0.249 tilt=30 gripGap=0.014 basketBottomY=0.40 basketOut=0.37 fwd=0.07 basketVertsInSkirt=59 depth=0.020
+Walk 0.500 handOut=0.240 tilt=30 gripGap=0.014 basketBottomY=0.43 basketOut=0.36 fwd=0.05 basketVertsInSkirt=193 depth=0.063
+Walk 0.625 handOut=0.246 tilt=30 gripGap=0.014 basketBottomY=0.42 basketOut=0.37 fwd=0.04 basketVertsInSkirt=97 depth=0.061
+Walk 0.750 handOut=0.255 tilt=30 gripGap=0.014 basketBottomY=0.38 basketOut=0.38 fwd=0.04 basketVertsInSkirt=137 depth=0.063
+Walk 0.875 handOut=0.261 tilt=30 gripGap=0.014 basketBottomY=0.39 basketOut=0.39 fwd=0.05 basketVertsInSkirt=167 depth=0.030
+Walk WORST basket verts in skirt=193 depth=0.063 maxTilt=30 minHandOut=0.240
+Run 0.000 handOut=0.281 tilt=30 gripGap=0.014 basketBottomY=0.38 basketOut=0.41 fwd=0.14 basketVertsInSkirt=0 depth=0.000
+Run 0.125 handOut=0.282 tilt=30 gripGap=0.014 basketBottomY=0.42 basketOut=0.41 fwd=0.15 basketVertsInSkirt=1112 depth=0.212
+Run 0.250 handOut=0.280 tilt=30 gripGap=0.014 basketBottomY=0.42 basketOut=0.40 fwd=0.14 basketVertsInSkirt=0 depth=0.000
+Run 0.375 handOut=0.283 tilt=30 gripGap=0.014 basketBottomY=0.38 basketOut=0.41 fwd=0.10 basketVertsInSkirt=454 depth=0.173
+Run 0.500 handOut=0.278 tilt=30 gripGap=0.014 basketBottomY=0.40 basketOut=0.40 fwd=0.09 basketVertsInSkirt=683 depth=0.198
+Run 0.625 handOut=0.274 tilt=30 gripGap=0.014 basketBottomY=0.44 basketOut=0.40 fwd=0.09 basketVertsInSkirt=0 depth=0.000
+Run 0.750 handOut=0.280 tilt=30 gripGap=0.014 basketBottomY=0.43 basketOut=0.40 fwd=0.09 basketVertsInSkirt=0 depth=0.000
+Run 0.875 handOut=0.285 tilt=30 gripGap=0.014 basketBottomY=0.39 basketOut=0.41 fwd=0.12 basketVertsInSkirt=1105 depth=0.170
+Run WORST basket verts in skirt=1112 depth=0.212 maxTilt=30 minHandOut=0.274

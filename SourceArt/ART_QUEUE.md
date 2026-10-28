@@ -2001,7 +2001,7 @@ Four panels in a row, the same camera in each: looking from the doorway of a gre
 ## U. 第三章 · 铁皮人往事六格连环画（2026-10-28 傍晚，总指挥；第三章会话转用户决定：去掉皮影戏，小屋门封死，往事改用 GPT 漫画）
 
 ### [ART-190] 铁皮人往事六格（第三章旁白页）
-- 状态：待做（GPT 单，排在 ART-188/189 之后）
+- 状态：进行中（Codex 正在生成）
 - 用户原话（第三章会话）：「皮影戏我也不要了，把那个小屋的门封死吧……描绘铁皮人之前的故事，直接让 GPT 生成那种4格或6格漫画。」
 - **全部要求、人物设定、六格内容和提示词见 `docs/chapters/ch3_comic_brief.md`**（以该文件为准）。要点：六张独立插画，每张 1536×1024，STYLE B，同 ART-120/185 旁白插画；**图里不要任何文字和对话框**；同一组人物前后认得出；照 1900 原著第五章，不照电影（东方女巫不是绿皮肤、不戴尖帽骑扫帚）；不出血、不画断肢。
 - 输出：`concept/ART-190_ch3_story_1_v1.png` … `_6_v1.png`。
@@ -2012,13 +2012,39 @@ Four panels in a row, the same camera in each: looking from the doorway of a gre
 用户原话（序章会话）：「序章里应该要生成叔叔，这个可以让 ChatGPT 来做，然后送到 Tripo 去生成」。ART-013 v2 / ART-014 是 A-pose（手臂下垂约 65°），不合 Sac 流程（T-pose 四视图 → Tripo Smart Mesh P2.0 → Mixamo），所以照 ART-130 多萝西的做法重出 v3。
 
 ### [ART-191] 亨利叔叔 T-pose 四视图 v3（给 Tripo）
-- 状态：待做（GPT 单，排最前，用户主动要的）
+- 状态：已出图待 Claude 审核
 - 人物照 ART-013 v2 不变（原著第一章：堪萨斯老农，灰胡子，严肃寡言，干活人的手，旧工作服、靴子；灰扑扑的色调，不照电影）。**只改姿势**：标准 T-pose，手臂水平伸直，掌心朝下，双脚与肩同宽；正面/左/背/右四视图 + 四分之三，灰底，无文字，比例和多萝西 ART-130 v2 同一画风同一尺度（成年男子约 1.78 m）。
 - 输出：`concept/ART-191_henry_tpose_v3.png` + 拆成 `_front` `_left` `_back` `_right` `_threequarter`。
 - 之后：美术流水线 Tripo P2.0 → Mixamo 骨架 → `Art/Characters/Henry/SK_Henry.fbx`；序章会话接线。
 
+- ChatGPT 备注（2026-10-28）：内置 image_gen；整图 2172×724，按空隙拆五视；T-pose、服装及灰底保留，侧面手臂透视缩短，正面与斜视指尖靠近画边；身高尺度不能由图片验证，三分之四角度偏正，需审核。使用原 v2 四视图为人物与服装参考，仅要求改姿势并增加三分之四视角。
+
+
 ### [ART-192] 艾姆婶婶 T-pose 四视图 v3（给 Tripo）
-- 状态：待做（GPT 单，紧跟 ART-191）
+- 状态：已出图待 Claude 审核
 - 人物照 ART-014 不变（原著第一章：瘦削、被草原的日晒磨去了颜色、不笑的农妇，旧布裙、围裙、发髻；灰扑扑的色调，不照电影）。只改姿势，要求同 ART-191（成年女子约 1.65 m）。
 - 输出：`concept/ART-192_em_tpose_v3.png` + 拆成 `_front` `_left` `_back` `_right` `_threequarter`。
 - 之后：Tripo P2.0 → Mixamo → `Art/Characters/Em/SK_Em.fbx`；序章会话接线。
+
+- ChatGPT 备注（2026-10-28）：内置 image_gen；整图 2172×724，按空隙拆五视；T-pose、服装及灰底保留，侧面手臂透视缩短，正面与斜视指尖靠近画边；身高尺度不能由图片验证，三分之四角度偏正，需审核。使用原 v2 四视图为人物与服装参考，仅要求改姿势并增加三分之四视角。
+
+
+## W. 第一章 · 东方坏女巫压在屋角下的脚和银鞋（2026-10-28 晚，第一章会话；用户试玩反馈）
+
+用户原话（第一章会话）：「是时候把东方坏女巫的身子给建出来了，毕竟她被房子压着，还有她脚上的鞋，这个是时候有一个合适的建模了。把提示词发送给 ChatGPT 吧。」现在屋角是方块：一根木梁、两根黑色长条当腿、两个银色方块当鞋。原著第二章：屋角的大木梁下伸出两只脚，穿着尖头银鞋（"two feet were sticking out, shod in silver shoes with pointed toes"）；女巫本人被屋子压着看不见，不久就化了，只剩鞋。所以**只做露在外面的部分**，不画身体、不画伤，适合孩子看。**不照 1939 电影**：没有红宝石鞋，也没有红白条纹袜。之后照图做 Tripo（用户定的规矩：Tripo 以 GPT 的图为准）。
+
+### [ART-193] 屋角木梁下伸出的两条腿（道具设定图，给 Tripo）
+- 状态：进行中（Codex 正在生成）
+- 内容：一根风化的松木大梁（约 1.3 m 长、40 × 36 cm 截面，就是灰色堪萨斯木屋的墙角地梁），平放在地上；梁下伸出两条小腿和脚，从膝盖下方开始露出，并排、脚尖朝上微微外撇，像有人仰面躺在梁下。袜子是素色深灰黑的旧羊毛长袜（**无条纹**），脚上是一双**银鞋**：尖头、平跟、鞋面有细细的花纹和一颗小扣子，金属银色但不刺眼。整体平静、不吓人、绘本感，STYLE B，照 ART-136 v2 的画风和光感。
+- 视图：正面（从脚的方向看）、侧面、俯视、四分之三，四张并排一张整图，灰底 #808080，无文字、无阴影、无地面。
+- 英文提示词（可直接用）：*Prop concept sheet, four views side by side (front from the feet, side, top, three-quarter) on a flat #808080 grey background, no text, no ground, no cast shadows. A heavy weathered grey pine sill beam from the corner of an old Kansas farmhouse (about 1.3 m long, 40 x 36 cm section) lying on the ground; from under it stick out two lower legs from just below the knee, side by side, toes pointing up and slightly apart, as if someone lies on her back under the beam. Plain dark charcoal wool stockings with NO stripes. On the feet a pair of silver shoes with pointed toes, flat heels, a fine engraved pattern and one small button; soft silver, not chrome-bright. Calm, not scary, no injury, storybook illustration style, painterly, matching a sunny children's picture book (1900 Wonderful Wizard of Oz, W. W. Denslow era), not the 1939 film.*
+- 输出：`concept/ART-193_witch_feet_beam_v1.png`（整图）+ 拆成 `_front` `_side` `_top` `_threequarter`。
+- 之后：Tripo H3.1（去光照、PBR）→ 原点在梁底面中心 → `Assets/_Project/Art/Environment/Ch1/SM_WitchFeetBeam.fbx`；腿和鞋要能分开（剧情里腿消失、鞋留下），所以 Blender 里把"梁"、"腿"、"鞋"拆成三个子物体。第一章会话接线（梁实体碰撞，腿和鞋无碰撞）。
+
+### [ART-194] 一双银鞋（道具设定图，给 Tripo）
+- 状态：进行中（Codex 正在生成）
+- 内容：和 ART-193 里一模一样的银鞋，一双并排放着，空鞋。尖头、平跟、细花纹、一颗小扣子，柔和的银色。原著说多萝西穿上正合脚：12 岁女孩的尺码（鞋长约 22 cm）。
+- 视图：正面、侧面、俯视、背面（鞋跟）、四分之三，灰底 #808080，无文字、无阴影。
+- 英文提示词：*Prop concept sheet, five views (front, side, top, back of the heels, three-quarter) on a flat #808080 grey background, no text, no shadows. A pair of empty silver shoes for a twelve-year-old girl (about 22 cm long): pointed toes, flat heels, a fine engraved floral pattern and one small round button on each; soft brushed silver, not chrome. Storybook illustration style matching the 1900 Wonderful Wizard of Oz (Denslow era); NOT ruby slippers, NOT the 1939 film.*
+- 输出：`concept/ART-194_silver_shoes_v1.png` + 拆成单视图。
+- 之后：Tripo H3.1 → `Assets/_Project/Art/Environment/Ch1/SM_SilverShoes.fbx`（原点在两只鞋底中间）；用在屋角拿鞋、桌上的鞋、试穿那段。

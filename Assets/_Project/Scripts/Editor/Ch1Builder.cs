@@ -29,11 +29,11 @@ namespace YBR.EditorTools
         const string k_RoadModels = "Assets/_Project/Art/Environment/Ch1";
 
         // The three roads fork at the meadow's south edge and wind away over the hills: yellow brick
-        // south, red brick west, green brick east. Each is a curve through these points (x, z).
+        // south, red brick west, deep blue brick east (k_GreenBends: it was green). Each is a curve through these points (x, z).
         static readonly Vector3 k_RoadStart = new(0f, 0f, -11f);
         static readonly Vector2[] k_YellowBends =
         {
-            new(0f, -11f), new(0f, -15f), new(-1.2f, -20f), new(-2f, -25f), new(1.5f, -30f), new(4.5f, -35f),
+            new(0f, -11f), new(0f, -15f), new(0f, -17f), new(-1.2f, -20f), new(-2f, -25f), new(1.5f, -30f), new(4.5f, -35f),
             new(2f, -40f), new(3f, -44f), new(6f, -49f), new(3f, -54f), new(4f, -59f),
             // On through the Munchkins' farms (the user, 2026-10-27: two or three times longer, fields round it).
             new(2f, -66f), new(5f, -74f), new(9f, -82f), new(7f, -91f), new(3f, -100f), new(4f, -110f),
@@ -41,12 +41,14 @@ namespace YBR.EditorTools
         };
         static readonly Vector2[] k_RedBends =
         {
-            new(0f, -11f), new(-3.4641f, -9f), new(-6.5f, -9.5f), new(-10f, -15f), new(-15f, -26f), new(-20f, -28f),
+            // Out of the plaza straight from its centre (the mouth at 190 degrees, inside the red band), then away.
+            new(0f, -11f), new(-3.94f, -11.69f), new(-6.89f, -12.22f), new(-10f, -15f), new(-15f, -26f), new(-20f, -28f),
             new(-24f, -34f), new(-29f, -38f), new(-35f, -43f), new(-40f, -49f),
         };
         static readonly Vector2[] k_GreenBends =
         {
-            new(0f, -11f), new(3.4641f, -9f), new(6.5f, -9.5f), new(10f, -15f), new(15f, -22f), new(19f, -28f),
+            // Out of the plaza straight from its centre (the mouth at -10 degrees, inside the blue band), then away.
+            new(0f, -11f), new(3.94f, -11.69f), new(6.89f, -12.22f), new(10f, -15f), new(15f, -22f), new(19f, -28f),
             new(24f, -32f), new(30f, -35f), new(35f, -41f), new(41f, -46f),
         };
         // Sampled every half metre, for laying the roads and keeping plants off them.
@@ -54,7 +56,7 @@ namespace YBR.EditorTools
         static Vector2[] Curve(Vector2[] bends) => OzLand.CatmullRom(bends, 0.5f).ToArray();
 
         /// <summary>Radius of the brick plaza at the fork; paths and roads start or end just inside its rim.</summary>
-        const float k_PlazaRadius = 2.6f;
+        const float k_PlazaRadius = 5f;
 
         static Vector2[] OutsidePlaza(Vector2[] line, Vector2 fork) =>
             line.Where(p => Vector2.Distance(p, fork) > k_PlazaRadius - 0.35f).ToArray();
@@ -98,6 +100,7 @@ namespace YBR.EditorTools
             PlanFarms();
             BuildCountryside(meadow);
             var lookAround = new List<Interactable>();
+            s_Birds.Clear();
             BuildMeadowPlants(meadow, out var flowerSpot, out var birdSpot);
             ClearSunflowersFromTrunks(meadow);
             BuildMeadowGrass(meadow, flowerSpot);
@@ -138,7 +141,9 @@ namespace YBR.EditorTools
 
             // ---- Outside: three things to look at ----
             lookAround.Add(Spot("Flowers", meadow, OnGround(flowerSpot.x, flowerSpot.z, 0.4f), UI("ui_prompt_look"), 2.4f, null));
-            lookAround.Add(Spot("Birds", meadow, OnGround(birdSpot.x, birdSpot.z, 1.2f), UI("ui_prompt_look"), 2.8f, null));
+            // On the house side of the bird tree, where the birds sit (BuildMeadowPlants).
+            var birdWatch = birdSpot + new Vector3(-birdSpot.x, 0f, -birdSpot.z).normalized * 3.2f;
+            lookAround.Add(Spot("Birds", meadow, OnGround(birdWatch.x, birdWatch.z, 1.2f), UI("ui_prompt_look"), 2.2f, null));
             lookAround.Add(Spot("Brook", meadow, OnGround(brookSpot.x, brookSpot.z, 0.3f), UI("ui_prompt_look"), 2.4f, null));
 
             // ---- The corner of the house: two feet in silver shoes under a block of wood ----
@@ -300,6 +305,7 @@ namespace YBR.EditorTools
             Set(director, "m_WitchHat", witchHat);
             Set(director, "m_Slate", slate);
             SetArray(director, "m_Munchkins", munchkins);
+            SetArray(director, "m_Birds", s_Birds.ToArray());
             Set(director, "m_TreeLine", treeLine);
             Set(director, "m_DorothyBody", player.transform.Find("Body").GetComponent<Renderer>());
             Set(director, "m_GinghamDress", gingham);
@@ -671,6 +677,8 @@ namespace YBR.EditorTools
             var basket = (GameObject)PrefabUtility.InstantiatePrefab(model, parent);
             basket.name = "Basket";
             basket.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, 20f, 0f));
+            // 27 cm across, a child's bread basket (the model is 34): it hangs clear of her skirt (CarriedBasket).
+            basket.transform.localScale = Vector3.one * 0.8f;
             foreach (var renderer in basket.GetComponentsInChildren<Renderer>())
                 renderer.sharedMaterial = material;
             foreach (var child in basket.GetComponentsInChildren<Transform>())
@@ -833,6 +841,8 @@ namespace YBR.EditorTools
         }
 
         static Farm[] s_Farms = System.Array.Empty<Farm>();
+        /// <summary>The songbirds in the bird tree, for the director's view while Dorothy watches them.</summary>
+        static readonly List<Transform> s_Birds = new();
 
         static Vector2 YellowAt(Vector2 p, out Vector2 along)
         {
@@ -1040,8 +1050,40 @@ namespace YBR.EditorTools
             // Yellow a deep gold: the warm light and the filmic grade wash paler bricks out to beige.
             ["Yellow"] = new[] { new Color(0.95f, 0.66f, 0.14f), new Color(0.88f, 0.58f, 0.12f), new Color(0.98f, 0.76f, 0.26f), new Color(0.44f, 0.38f, 0.28f), new Color(0.82f, 0.55f, 0.14f) },
             ["Red"] = new[] { new Color(0.62f, 0.25f, 0.18f), new Color(0.54f, 0.20f, 0.15f), new Color(0.70f, 0.33f, 0.23f), new Color(0.42f, 0.36f, 0.32f), new Color(0.50f, 0.22f, 0.17f) },
-            ["Green"] = new[] { new Color(0.36f, 0.58f, 0.36f), new Color(0.29f, 0.50f, 0.31f), new Color(0.46f, 0.67f, 0.43f), new Color(0.34f, 0.39f, 0.32f), new Color(0.27f, 0.45f, 0.29f) },
+            // The third road is deep blue, the Munchkins' colour, like their domes (the user, 2026-10-28; it was
+            // green). Its Blender module and slots are still called Green. (Linear values: .gamma below.)
+            ["Blue"] = new[] { new Color(0.006f, 0.024f, 0.26f), new Color(0.004f, 0.016f, 0.19f), new Color(0.012f, 0.040f, 0.34f), new Color(0.10f, 0.11f, 0.16f), new Color(0.003f, 0.009f, 0.11f) },
         };
+
+        static readonly string[] k_RoadSlots = { "Brick0", "Brick1", "Brick2", "Mortar", "Kerb" };
+
+        /// <summary>The palette a Blender road material belongs to, from its name (M_Road<Kind>_<Slot>).</summary>
+        static string RoadPalette(string materialName, string fallback)
+        {
+            foreach (var kind in new[] { "Yellow", "Red", "Green", "Blue" })
+                if (materialName.StartsWith("M_Road" + kind))
+                    return kind == "Green" ? "Blue" : kind;
+            return fallback == "Green" ? "Blue" : fallback;
+        }
+
+        /// <summary>Our URP brick material for one palette slot (k_RoadSlots), with the fine fired-brick grain.</summary>
+        static Material RoadMaterial(string palette, int slot)
+        {
+            RoadGrain(out var grain, out var grainNormal);
+            bool mortar = k_RoadSlots[slot] == "Mortar";
+            var material = Mat($"Road{palette}_{k_RoadSlots[slot]}", k_RoadPalettes[palette][slot].gamma);
+            // Fired brick: a hard, faint sheen and a fine gritty grain; the mortar dull and coarse.
+            material.SetFloat("_Smoothness", mortar ? 0.05f : 0.34f);
+            material.SetTexture("_BaseMap", grain);
+            material.SetTexture("_BumpMap", grainNormal);
+            material.SetFloat("_BumpScale", mortar ? 1.2f : 0.7f);
+            material.EnableKeyword("_NORMALMAP");
+            // The modules' UVs are in metres; one grain tile is 40 cm.
+            material.SetTextureScale("_BaseMap", Vector2.one * 2.5f);
+            material.SetTextureScale("_BumpMap", Vector2.one * 2.5f);
+            EditorUtility.SetDirty(material);
+            return material;
+        }
 
         /// <summary>A brick road of the given kind laid along a curve (the module is bent onto it at load).</summary>
         static RoadPath BrickRoad(string kind, Transform parent, Vector2[] line, float lift)
@@ -1064,31 +1106,14 @@ namespace YBR.EditorTools
         /// <summary>Our own URP materials in a Blender road module's colours, matched to its slots by name (Brick0-2, Mortar, Kerb).</summary>
         static Material[] RoadMaterials(string kind, Material[] source)
         {
-            RoadGrain(out var grain, out var grainNormal);
-            var slots = new[] { "Brick0", "Brick1", "Brick2", "Mortar", "Kerb" };
             var materials = new Material[source.Length];
             for (int i = 0; i < source.Length; i++)
             {
-                // The plaza contains all three palettes in one mesh; use each slot's own colour.
-                string slotKind = source[i] != null
-                    ? k_RoadPalettes.Keys.FirstOrDefault(k => source[i].name.StartsWith("M_Road" + k)) ?? kind
-                    : kind;
-                var palette = k_RoadPalettes[slotKind];
-                int slot = System.Array.FindIndex(slots, s => source[i] != null && source[i].name.EndsWith(s));
+                string name = source[i] != null ? source[i].name : "";
+                int slot = System.Array.FindIndex(k_RoadSlots, s => name.EndsWith(s));
                 if (slot < 0)
-                    slot = Mathf.Min(i, slots.Length - 1);
-                bool mortar = slots[slot] == "Mortar";
-                var material = materials[i] = Mat($"Road{slotKind}_{slots[slot]}", palette[slot].gamma);
-                // Fired brick: a hard, faint sheen and a fine gritty grain; the mortar dull and coarse.
-                material.SetFloat("_Smoothness", mortar ? 0.05f : 0.34f);
-                material.SetTexture("_BaseMap", grain);
-                material.SetTexture("_BumpMap", grainNormal);
-                material.SetFloat("_BumpScale", mortar ? 1.2f : 0.7f);
-                material.EnableKeyword("_NORMALMAP");
-                // The module's UVs are in metres; one grain tile is 40 cm.
-                material.SetTextureScale("_BaseMap", Vector2.one * 2.5f);
-                material.SetTextureScale("_BumpMap", Vector2.one * 2.5f);
-                EditorUtility.SetDirty(material);
+                    slot = Mathf.Min(i, k_RoadSlots.Length - 1);
+                materials[i] = RoadMaterial(RoadPalette(name, kind), slot);
             }
             return materials;
         }
@@ -1116,24 +1141,133 @@ namespace YBR.EditorTools
         }
 
         /// <summary>
-        /// The round three-colour spiral plaza where the roads part (Blender, flat: the fork is in the farm's flat
-        /// yard). It sits a little above the roads, whose ends stop under its rim. Walked on: no collider.
+        /// The round plaza where the three roads part, after ART-136 v2 (the user, 2026-10-28: "let the three
+        /// roads spiral inside the circle"): bricks laid in rings, each coloured by the band it falls in, three
+        /// bands (yellow, deep blue, red) winding one and a quarter turns in to a centre stone and each opening
+        /// at the rim onto its own road. A kerb round the rim, open where the roads come in. Built here rather
+        /// than in Blender so every brick sits on the ground under it. The roads' ends stop under it. Walked
+        /// on: no collider (the ground's is under it).
         /// </summary>
         static void BrickPlaza(Transform parent, Vector3 centre, float lift)
         {
-            string path = $"{k_RoadModels}/SM_PlazaYellow.fbx";
-            var module = RoadModule(path);
-            if (module == null)
-                return;
+            const float joint = 0.02f, brickHeight = 0.06f, pitch = 0.17f, brickLong = 0.30f, kerbWidth = 0.18f;
+            const float turns = 1.25f;
+            var palettes = new[] { "Yellow", "Blue", "Red" };
+            // Where the roads leave the rim (degrees, x towards z; k_*Bends): yellow -90, blue -10, red 190. The
+            // bands part half way between them, so each road opens out of its own colour.
+            const float yellowToBlue = -50f, blueToRed = 90f, redToYellow = 230f;
+            var random = new System.Random(7);
+            var c = new Vector2(centre.x, centre.z);
+            float Ground(float x, float z) => OzLand.GroundHeight(x, z) + lift;
+
+            // Untwisted in the outer 0.7 m, so the bands meet their roads square.
+            int Band(float r, float angle)
+            {
+                float u = angle + 360f * turns * Mathf.Clamp01(1f - r / (k_PlazaRadius - 0.7f));
+                u = Mathf.Repeat(u - (redToYellow - 360f), 360f) + redToYellow - 360f;
+                return u < yellowToBlue ? 0 : u < blueToRed ? 1 : 2;
+            }
+
+            var vertices = new List<Vector3>();
+            var uvs = new List<Vector2>();
+            var triangles = new List<int>[palettes.Length * k_RoadSlots.Length];
+            for (int i = 0; i < triangles.Length; i++)
+                triangles[i] = new List<int>();
+
+            void Quad(Vector3 a, Vector3 b, Vector3 d, Vector3 e, int submesh, bool top)
+            {
+                int start = vertices.Count;
+                foreach (var v in new[] { a, b, d, e })
+                {
+                    vertices.Add(v - new Vector3(centre.x, 0f, centre.z));
+                    uvs.Add(top ? new Vector2(v.x, v.z) : new Vector2(v.x + v.z, v.y));
+                }
+                triangles[submesh].AddRange(new[] { start, start + 1, start + 2, start, start + 2, start + 3 });
+            }
+
+            Vector3 OnPlaza(float r, float a, float rise)
+            {
+                float x = c.x + r * Mathf.Cos(a * Mathf.Deg2Rad), z = c.y + r * Mathf.Sin(a * Mathf.Deg2Rad);
+                return new Vector3(x, Ground(x, z) + rise, z);
+            }
+
+            // A block between two radii and two angles, its top on the ground (+ `rise`), `height` deep.
+            void Block(float r0, float r1, float a0, float a1, float rise, float height, int submesh)
+            {
+                var t00 = OnPlaza(r0, a0, rise); var t01 = OnPlaza(r0, a1, rise);
+                var t11 = OnPlaza(r1, a1, rise); var t10 = OnPlaza(r1, a0, rise);
+                var down = Vector3.down * height;
+                Quad(t00, t01, t11, t10, submesh, true);
+                Quad(t10, t11, t11 + down, t10 + down, submesh, false);   // outer
+                Quad(t01, t00, t00 + down, t01 + down, submesh, false);   // inner
+                Quad(t00, t10, t10 + down, t00 + down, submesh, false);   // start
+                Quad(t11, t01, t01 + down, t11 + down, submesh, false);   // end
+            }
+
+            // The mortar bed under it all, a little below the brick tops, following the ground.
+            const int bedRings = 12, bedSegments = 96;
+            for (int ring = 0; ring < bedRings; ring++)
+                for (int seg = 0; seg < bedSegments; seg++)
+                {
+                    float r0 = k_PlazaRadius * ring / bedRings, r1 = k_PlazaRadius * (ring + 1) / bedRings;
+                    float a0 = 360f * seg / bedSegments, a1 = 360f * (seg + 1) / bedSegments;
+                    Quad(OnPlaza(r0, a0, -0.03f), OnPlaza(r0, a1, -0.03f), OnPlaza(r1, a1, -0.03f), OnPlaza(r1, a0, -0.03f), 3, true);
+                }
+
+            // Bricks in rings, every other ring set half a brick round.
+            float inner = 0.34f, outer = k_PlazaRadius - kerbWidth;
+            int rings = Mathf.CeilToInt((outer - inner) / pitch);
+            for (int ring = 0; ring < rings; ring++)
+            {
+                float r0 = inner + ring * pitch + joint / 2f, r1 = Mathf.Min(outer, inner + (ring + 1) * pitch) - joint / 2f, mid = (r0 + r1) / 2f;
+                int count = Mathf.Max(6, Mathf.RoundToInt(2f * Mathf.PI * mid / (brickLong + joint)));
+                float step = 360f / count, gap = joint / mid * Mathf.Rad2Deg / 2f, offset = ring % 2 == 0 ? 0f : step / 2f;
+                for (int i = 0; i < count; i++)
+                {
+                    float a0 = offset + i * step + gap, a1 = offset + (i + 1) * step - gap;
+                    int band = Band(mid, (a0 + a1) / 2f);
+                    double pick = random.NextDouble();
+                    int shade = pick < 0.5 ? 0 : pick < 0.8 ? 1 : 2;
+                    Block(r0, r1, a0, a1, (float)(random.NextDouble() - 0.5) * 0.004f, brickHeight, band * k_RoadSlots.Length + shade);
+                }
+            }
+            // The centre stone.
+            Block(0f, inner - joint, 0f, 360f, 0.004f, brickHeight, 4);
+
+            // The kerb: stones round the rim, in the colour of the band they edge, open where a road comes in.
+            var roadAngles = new[] { s_Yellow, s_Green, s_Red }
+                .Where(line => line != null && line.Length > 0)
+                .Select(line => Mathf.Atan2(line[0].y - c.y, line[0].x - c.x) * Mathf.Rad2Deg).ToArray();
+            float mouthHalf = Mathf.Asin(1.35f / k_PlazaRadius) * Mathf.Rad2Deg;
+            int stones = Mathf.RoundToInt(2f * Mathf.PI * k_PlazaRadius / 0.45f);
+            for (int i = 0; i < stones; i++)
+            {
+                float a0 = 360f * i / stones + 0.3f, a1 = 360f * (i + 1) / stones - 0.3f, mid = (a0 + a1) / 2f;
+                if (roadAngles.Any(road => Mathf.Abs(Mathf.DeltaAngle(mid, road)) < mouthHalf))
+                    continue;
+                int band = Band(k_PlazaRadius, mid);
+                Block(k_PlazaRadius - kerbWidth + joint / 2f, k_PlazaRadius, a0, a1, 0.025f, brickHeight + 0.06f, band * k_RoadSlots.Length + 4);
+            }
+
+            var mesh = new Mesh { name = "Ch1_SpiralPlaza", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            mesh.SetVertices(vertices);
+            mesh.SetUVs(0, uvs);
+            mesh.subMeshCount = triangles.Length;
+            for (int i = 0; i < triangles.Length; i++)
+                mesh.SetTriangles(triangles[i], i);
+            mesh.RecalculateNormals();
+            mesh.RecalculateTangents();
+            mesh.RecalculateBounds();
+
             var plaza = new GameObject("SpiralBrickPlaza", typeof(MeshFilter), typeof(MeshRenderer));
             plaza.transform.SetParent(parent);
-            plaza.transform.position = OnGround(centre.x, centre.z, lift);
-            // RoadModule uses the raw imported mesh; FBX's horizontal basis faces the other way.
-            // Align yellow/south, red/northwest, green/northeast with the three road mouths.
-            plaza.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
-            plaza.GetComponent<MeshFilter>().sharedMesh = module;
-            plaza.GetComponent<MeshRenderer>().sharedMaterials =
-                RoadMaterials("Yellow", AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentInChildren<MeshRenderer>().sharedMaterials);
+            plaza.transform.position = new Vector3(centre.x, 0f, centre.z);
+            plaza.GetComponent<MeshFilter>().sharedMesh = mesh;
+            var materials = new Material[triangles.Length];
+            for (int band = 0; band < palettes.Length; band++)
+                for (int slot = 0; slot < k_RoadSlots.Length; slot++)
+                    materials[band * k_RoadSlots.Length + slot] = RoadMaterial(palettes[band], slot);
+            plaza.GetComponent<MeshRenderer>().sharedMaterials = materials;
         }
 
         /// <summary>
@@ -1295,8 +1429,10 @@ namespace YBR.EditorTools
             // Three roads leave the plaza and wind over the hills; the house stands in open grass, with no
             // path of its own down to the plaza (user's call, 2026-10-27).
             // Brick tops this high above the ground; the mortar between them lies 3 cm lower and must stay
-            // above it. Three separate mouths, at 120 degrees, meet the spiral plaza's rim.
-            BrickRoad("Green", paths, s_Green, 0.055f);
+            // above it. Each road leaves the spiral plaza straight out from its centre.
+            var blue = BrickRoad("Green", paths, s_Green, 0.055f);     // deep blue now (k_RoadPalettes); the module is still Green
+            if (blue != null)
+                blue.name = "BlueBrickRoad";
             BrickRoad("Red", paths, s_Red, 0.055f);
             yellow = BrickRoad("Yellow", paths, s_Yellow, 0.055f);
             BrickPlaza(paths, k_RoadStart, 0.07f);
@@ -1712,16 +1848,13 @@ namespace YBR.EditorTools
                 trunk.center = new Vector3(0f, 1.5f, 0f);
                 return tree;
             }
-            void Tree(Vector3 p, float scale)
+            GameObject Tree(Vector3 p, float scale)
             {
                 // Round two: more of the stylized trees among the textured ones (15% -> 30%).
                 if (R() < 0.3f)
-                    PlaceTree(Pick(NatureArt.Trees), p, scale);
-                else
-                {
-                    string model = Pick(NatureArt.LeafyTrees);
-                    PlaceTree(model, p, model.StartsWith("Birch") ? scale * 0.75f : scale * 1.1f);
-                }
+                    return PlaceTree(Pick(NatureArt.Trees), p, scale);
+                string model = Pick(NatureArt.LeafyTrees);
+                return PlaceTree(model, p, model.StartsWith("Birch") ? scale * 0.75f : scale * 1.1f);
             }
             for (int i = 0; i < 44; i++)
             {
@@ -1799,16 +1932,38 @@ namespace YBR.EditorTools
                     Tree(p, 0.8f);
             }
             birdSpot = new Vector3(8f, 0f, -9f);
-            Tree(birdSpot, 0.85f);
+            var birdTree = Tree(birdSpot, 0.85f);
             // "Birds with rare and brilliant plumage": three songbirds in the branches, Tripo's model from
             // ART-131 in three plumages (SourceArt/blender/build/songbird_build.py and songbird_textures.py);
             // little boxes until it is built. No collider: they are looked at, never touched.
             var birdColours = new[] { new Color(0.9f, 0.25f, 0.2f), new Color(0.98f, 0.8f, 0.2f), new Color(0.2f, 0.55f, 0.95f) };
             var plumages = new[] { "Red", "Yellow", "Blue" };
             var songbird = PropModel($"{k_EnvironmentArt}/SM_Songbird.fbx");
+            // They sit on the outside of the crown on the side Dorothy comes from (the house), where the view
+            // can find them: inside the leaves they were hidden (user, 2026-10-28). Each perches on the crown's
+            // outermost point in its direction and at its height, read from the tree's own mesh.
+            var toHouse = new Vector3(-birdSpot.x, 0f, -birdSpot.z).normalized;
+            var crown = new List<Vector3>();
+            if (birdTree != null)
+                foreach (var filter in birdTree.GetComponentsInChildren<MeshFilter>())
+                    if (filter.sharedMesh != null)
+                        crown.AddRange(filter.sharedMesh.vertices.Select(filter.transform.TransformPoint));
             for (int i = 0; i < birdColours.Length; i++)
             {
-                var perch = OnGround(birdSpot.x, birdSpot.z) + new Vector3(Range(-1.4f, 1.4f), Range(3.2f, 4.6f), Range(-1.4f, 1.4f));
+                float spread = Range(-1.4f, 1.4f) * 22f, height = Range(3.4f, 4.4f);
+                Range(-1.4f, 1.4f);     // (the old third jitter, kept so the rest of the meadow's random layout stays put)
+                var outward = Quaternion.Euler(0f, spread, 0f) * toHouse;
+                var axis = OnGround(birdSpot.x, birdSpot.z) + Vector3.up * height;
+                var perch = axis + outward * 1.8f;
+                float furthest = 0f;
+                foreach (var point in crown)
+                {
+                    var flat = new Vector3(point.x - axis.x, 0f, point.z - axis.z);
+                    if (Mathf.Abs(point.y - axis.y) > 0.35f || Vector3.Angle(flat, outward) > 14f || flat.magnitude <= furthest)
+                        continue;
+                    furthest = flat.magnitude;
+                    perch = point + outward * 0.03f;
+                }
                 var plumage = AssetDatabase.LoadAssetAtPath<Texture2D>($"{k_EnvironmentArt}/T_Songbird_{plumages[i]}.png");
                 var feathers = Mat("Bird" + i, plumage != null ? Color.white : birdColours[i]);
                 feathers.SetTexture("_BaseMap", plumage);
@@ -1819,13 +1974,17 @@ namespace YBR.EditorTools
                 {
                     bird = (GameObject)PrefabUtility.InstantiatePrefab(songbird, trees);
                     bird.name = "Bird" + i;
-                    bird.transform.SetPositionAndRotation(perch, Quaternion.Euler(0f, Range(0f, 360f), 0f));
+                    bird.transform.SetPositionAndRotation(perch, Quaternion.LookRotation(Quaternion.Euler(0f, Range(-60f, 60f), 0f) * outward));
                     foreach (var r in bird.GetComponentsInChildren<Renderer>())
                         r.sharedMaterial = feathers;
                 }
                 else
                     bird = Box("Bird" + i, trees, perch, new Vector3(0.2f, 0.16f, 0.3f), "Bird" + i, collider: false);
-                bird.AddComponent<Floaty>();
+                // Perched: only a small bob (Floaty's own 15 cm made them hover off the leaves).
+                var bob = new SerializedObject(bird.AddComponent<Floaty>());
+                bob.FindProperty("m_Height").floatValue = 0.03f;
+                bob.ApplyModifiedPropertiesWithoutUndo();
+                s_Birds.Add(bird.transform);
             }
             // Their songs (AUD-002 SFX-32): a phrase every so often from up in the branches.
             var song = new GameObject("BirdSong").transform;
