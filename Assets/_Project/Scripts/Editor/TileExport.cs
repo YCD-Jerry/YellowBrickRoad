@@ -63,6 +63,7 @@ namespace YBR.EditorTools
         public static IDisposable Begin(int chapter, bool asTile)
         {
             s_Drop.Clear();
+            RoadClearance.ResetAllowed();
             if (!asTile)
             {
                 Building = 0;

@@ -26,12 +26,19 @@ namespace YBR.EditorTools
 
         static readonly HashSet<GameObject> s_Allowed = new();
 
-        /// <summary>A builder's deliberate exception (a story prop that belongs on the road); cleared after each Apply.</summary>
+        /// <summary>
+        /// A builder's deliberate exception (a story prop that belongs on the road). Kept for the whole build, so the
+        /// chapter's own scene and its tile (TileExport.SaveTile runs Apply too) both see it; cleared when the next
+        /// build begins (TileExport.Begin).
+        /// </summary>
         public static void Allow(GameObject go)
         {
             if (go != null)
                 s_Allowed.Add(go);
         }
+
+        /// <summary>A new build begins: last build's exceptions no longer apply.</summary>
+        internal static void ResetAllowed() => s_Allowed.Clear();
 
         struct Lane
         {
@@ -64,10 +71,7 @@ namespace YBR.EditorTools
                 lanes.Add(new Lane { Points = world, Reach = reach, Box = Rect.MinMaxRect(min.x - reach, min.y - reach, max.x + reach, max.y + reach) });
             }
             if (lanes.Count == 0)
-            {
-                s_Allowed.Clear();
                 return "";
-            }
 
             var keepSet = new HashSet<GameObject>(keep ?? new GameObject[0]);
             foreach (var director in roots.SelectMany(r => r.GetComponentsInChildren<StoryDirector>(true)))
@@ -136,7 +140,6 @@ namespace YBR.EditorTools
                     moved++;
                 }
             }
-            s_Allowed.Clear();
             string text = $"  road clear: {moved} moved, {removed} removed\n" + report;
             Debug.Log($"[YBR] Road clearance in {scene.name}:\n{text}");
             return text;
