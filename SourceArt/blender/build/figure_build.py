@@ -51,9 +51,9 @@ FIGURES = {
     # ART-132 v4: the Scarecrow (Chapter 2), blank face for the FaceExpression decal; hat included in his height.
     "Scarecrow": ("scarecrow", 1.70, "Scarecrow", None),
     # ART-191/192 (prologue, T-pose v3 of ART-013/014; built once their Tripo exports are in SourceArt/tripo/):
-    # Uncle Henry, a grown farmer of about 1.75 m under a hat that adds 0.1 m, and Aunt Em, about 1.62 m with
+    # Uncle Henry, 1.78 m hat and all (ART-191; commander, 2026-10-28: 1.85 stood too tall beside Dorothy), and Aunt Em, about 1.62 m with
     # her hair bun on top. (A try from the A-pose v2 images was stopped by the commander, 2026-10-28.)
-    "Henry": ("henry", 1.85, "Henry", None),
+    "Henry": ("henry", 1.78, "Henry", None),
     "Em": ("em", 1.68, "Em", None),
 }
 
@@ -201,6 +201,7 @@ SKIRT_SHIN_RISE = float(os.environ.get("SKIRT_SHIN_RISE", 0.10))    # m above th
 SKIRT_CURVE = float(os.environ.get("SKIRT_CURVE", 1.0))            # 0 = smoothstep down the skirt, 1 = linear (more leg at knee height)
 SKIRT_SIDE_BLEND = 0.07     # m either side of the centre line over which left blends into right
 SKIRT_SHIN_RADIUS = 0.075   # m from a shin bone: closer than this (and below the knee) is leg, not skirt
+SKIRT_THIGH_RADIUS = 0.07   # m from a thigh bone, for a 1.45 m figure: closer than this is the thigh's skin, not skirt
 
 # Skirt bones (2026-10-28, commander's step 2): four bones under the Hips, front/back/left/right, from the waist
 # to the hem. Not Humanoid bones, so the avatar is unchanged; Scripts/Gameplay/SkirtSpring.cs swings them clear
@@ -264,13 +265,26 @@ def skirt_weights(armature, body, floor=0.2):
         b = bones[f"mixamorig:{side}Leg"]
         shins.append((aw @ b.head_local, aw @ b.tail_local))
 
-    def near_shin(c):
+    thighs = []
+    for side in ("Left", "Right"):
+        b = bones[f"mixamorig:{side}UpLeg"]
+        thighs.append((aw @ b.head_local, aw @ b.tail_local))
+
+    def near(c, segments):
         best = 9.0
-        for a, b in shins:
+        for a, b in segments:
             ab = b - a
             t = max(0.0, min(1.0, (c - a).dot(ab) / ab.length_squared))
             best = min(best, (c - (a + ab * t)).length)
         return best
+
+    def near_shin(c):
+        return near(c, shins)
+
+    # The thighs' skin inside the dress stays on the legs too (2026-10-28, the user: from below, her legs bent in
+    # the sprint; the skirt bones had been carrying the thigh skin with the cloth). A thigh's radius scales with
+    # the figure's height (7 cm for Dorothy at 1.45 m).
+    thigh_radius = SKIRT_THIGH_RADIUS * max((mw @ v.co).z for v in body.data.vertices) / 1.45
 
     shell = []
     for v in body.data.vertices:
@@ -283,6 +297,8 @@ def skirt_weights(armature, body, floor=0.2):
             continue
         if c.z < knee_z + 0.03 and near_shin(c) < SKIRT_SHIN_RADIUS:
             continue     # the shin itself
+        if c.z < waist - 0.05 and near(c, thighs) < thigh_radius:
+            continue     # the thigh itself
         shell.append((v, c))
     hem = min(c.z for _, c in shell)
     skirt_bones = SKIRT_MODE == "bones"

@@ -65,7 +65,7 @@ namespace YBR.EditorTools
         /// sprints. Walk stays imported for the other figures.
         /// </summary>
         static readonly (string clip, float speed, float rate, float offset)[] k_DorothyLocomotion =
-            { ("Idle", 0f, 1f, 0f), ("Walk", 1.4f, 1.28f, 0f), ("Run3", 4.2f, 1.43f, 0.08f) };
+            { ("Idle", 0f, 1f, 0f), ("Walk", 1.4f, 1.28f, 0f), ("Run", 4.2f, 1.30f, 0f) };
         // Thresholds are PlayerController's walk/run speeds; rates = threshold / the clip's native travel speed on
         // Dorothy (hips 0.716 m), measured through the Animator with D:/GameDev/_eval/clip_native_speed.cs
         // (2026-10-28: Mixamo "Walking" 1.09 m/s, "Running" 2.99 m/s), so the planted foot doesn't slide. The
@@ -76,6 +76,10 @@ namespace YBR.EditorTools
         // stay inside the skirt, at about the same stride (native ~2.94 m/s). "Slow Run" (Run2) was tried first: its
         // stride needs 2.5x playback at 4.2 m/s. Offset: Run3's left-foot contact comes 0.08 of a cycle later than
         // Walk's, so the blend keeps the feet in step.
+        // Back to Run the same evening (the user: "just let her sprint in the most ordinary way"; Run3's legs looked
+        // bent from below). The bend was the skirt bones carrying the thigh skin inside the dress, now fixed in
+        // figure_build; Run3 and Run2 stay imported. Rate 1.30, not 1.40: through the controller at 1.40 her planted
+        // foot moved back at 4.53 m/s while she ran at 4.2 (dorothy_loco_check.cs).
 
         // Animator parameters, shared with CompanionAnimator.
         public const string SpeedParam = "Speed";

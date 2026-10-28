@@ -7,7 +7,7 @@ var modelPath = "Assets/_Project/Art/Characters/Dorothy/SK_DorothyOz.fbx";
 var texPath = "Assets/_Project/Art/Characters/Dorothy/Textures/T_DorothyOz_BaseColor.png";
 var outDir = "D:/GameDev/YellowBrickRoad/docs/reviews/dorothy-skirt-20261028";
 System.IO.Directory.CreateDirectory(outDir);
-var clipNames = new[] { "Idle", "Walk", "Jog", "Run", "Run2", "Run3", "PickUp", "PickUpGround", "Sleep" };
+var clipNames = new[] { "Idle", "Walk", "Jog", "Run", "Run2", "Run3", "PickUp", "PickUpGround", "PickUpGround2", "Sleep" };
 const int frames = 8, W = 240;
 var sb = new System.Text.StringBuilder();
 var scene = UnityEditor.SceneManagement.EditorSceneManager.NewPreviewScene();
@@ -62,7 +62,7 @@ try {
   if (clip == null) { sb.AppendLine(cn + ": no clip"); continue; }
   var sheet = new UnityEngine.Texture2D(W * frames, W * 3 / 2 * 3, UnityEngine.TextureFormat.RGB24, false);
   var line = new System.Text.StringBuilder($"{cn,-6} ({clip.length:0.00}s):");
-  int clipPokes = 0, clipUnder = 0; float clipDeep = 0, maxHeel = 0; var cats = new System.Collections.Generic.Dictionary<string, int>();
+  int clipPokes = 0, clipUnder = 0; float clipDeep = 0, maxHeel = 0, minBody = 99f; var cats = new System.Collections.Generic.Dictionary<string, int>();
   for (int f = 0; f < frames; f++) {
    var graph = UnityEngine.Playables.PlayableGraph.Create("skirt");
    var output = UnityEngine.Animations.AnimationPlayableOutput.Create(graph, "o", anim);
@@ -73,6 +73,7 @@ try {
    foreach (var fb in new[] { UnityEngine.HumanBodyBones.LeftFoot, UnityEngine.HumanBodyBones.RightFoot }) maxHeel = UnityEngine.Mathf.Max(maxHeel, anim.GetBoneTransform(fb).position.y);
    var m = new UnityEngine.Mesh(); smr.BakeMesh(m); var pv = m.vertices;
    var wp = new UnityEngine.Vector3[pv.Length]; for (int i = 0; i < pv.Length; i++) wp[i] = smr.transform.position + smr.transform.rotation * pv[i];
+   foreach (var q in wp) minBody = UnityEngine.Mathf.Min(minBody, q.y);
    var axis = hipsT.position;
    // The body's own axis (hips to chest), so a lying pose is measured across her body, not across the floor.
    var chest = anim.GetBoneTransform(UnityEngine.HumanBodyBones.Chest) ?? anim.GetBoneTransform(UnityEngine.HumanBodyBones.Spine);
@@ -113,7 +114,7 @@ try {
    graph.Destroy();
   }
   sheet.Apply(); var png = UnityEngine.ImageConversion.EncodeToPNG(sheet); try { System.IO.File.WriteAllBytes(outDir + "/" + cn + ".png", png); } catch (System.IO.IOException) { System.IO.File.WriteAllBytes(outDir + "/" + cn + "_" + System.DateTime.Now.ToString("HHmmss") + ".png", png); sb.AppendLine(cn + ".png was locked; written with a time suffix"); } UnityEngine.Object.DestroyImmediate(sheet);
-  line.Append($"   -> {clipPokes} poking vertices over {frames} frames, deepest {clipDeep * 100:0.0} cm (below the hem, fine: {clipUnder}), highest ankle {maxHeel:0.00} m  [");
+  line.Append($"   -> {clipPokes} poking vertices over {frames} frames, deepest {clipDeep * 100:0.0} cm (below the hem, fine: {clipUnder}), highest ankle {maxHeel:0.00} m, lowest vertex {minBody * 100:0.0} cm  [");
   foreach (var kv in cats) line.Append($" {kv.Key}:{kv.Value}"); line.Append(" ]");
   sb.AppendLine(line.ToString()); totalPokes += clipPokes;
  }
