@@ -19,10 +19,10 @@ namespace YBR.Narrative
     /// Chapter 3, "The Tin Woodman" (docs/chapters/ch3_tin_woodman.md; book chapter V, the start of IV
     /// and VI): Dorothy, Toto and the Scarecrow walk the yellow brick road through a dark forest, follow
     /// a groan to a man of tin rusted stiff with his axe in the air, fetch the oil-can from the high shelf
-    /// in his cottage (Dorothy lifts the Scarecrow up to it), oil his neck, arms and legs in turn, hear
+    /// on the bench by his cottage door, oil his neck, arms and legs in turn, hear
     /// his story, and go on together: he chops the branches that block the road, steps on a beetle and
-    /// weeps till his jaw rusts, is oiled once more, and they walk out of the trees to a green glint on
-    /// the horizon. Steps 3-0 to 3-7 follow the script. Nothing here ever fails.
+    /// weeps till his jaw rusts, is oiled once more, and they walk out of the trees into the open
+    /// (the Emerald City's far glint is chapter 4's now). Steps 3-0 to 3-7 follow the script. Nothing here ever fails.
     /// </summary>
     public class Ch3Director : StoryDirector
     {
@@ -98,11 +98,6 @@ namespace YBR.Narrative
         [Header("The beetle")]
         [SerializeField] Transform m_Beetle;
 
-        [Header("The Emerald City, far off")]
-        [SerializeField] Renderer[] m_Glint;
-        [SerializeField] Light m_GlintLight;
-        [SerializeField] Color m_GlintColor = new(0.3f, 1f, 0.5f);
-
         [Header("Storybook illustrations (ART queue; empty until painted)")]
         [SerializeField] Texture2D m_IntroArt;
         [SerializeField] Texture2D[] m_EndArt;
@@ -117,6 +112,7 @@ namespace YBR.Narrative
         static readonly int k_EmissionColor = Shader.PropertyToID("_EmissionColor");
 
         float m_ForestFog;
+        Quaternion m_TinHeadRest;
         bool m_OutOfForest;
 
         protected override IEnumerable<Transform> Bystanders => new[] { m_Toto.transform, m_Player.transform, m_Scarecrow, m_TinMan };
@@ -125,6 +121,7 @@ namespace YBR.Narrative
         {
             // This chapter's own things first: on the big map the tile loads long before its turn.
             m_TinHipRest = new[] { m_TinHipL.localRotation, m_TinHipR.localRotation };
+            m_TinHeadRest = m_TinHead.localRotation;
             foreach (var spot in new[] { m_LookAtTinMan, m_OilNeck, m_OilArms, m_OilLegs, m_OilJaw, m_CanSpot, m_ChopBranch })
                 if (spot != null)
                     spot.enabled = false;
@@ -135,7 +132,6 @@ namespace YBR.Narrative
             // Rusted stiff: no walking until his legs are oiled.
             m_TinAgent.enabled = false;
             m_TinFollower.enabled = false;
-            SetGlint(0.25f);
             StartCoroutine(BeetleCrawls());
 
             // Then, its turn come (never waited for in the chapter's own scene), Dorothy, the HUD and the light.
@@ -227,7 +223,7 @@ namespace YBR.Narrative
             m_Hud.ClearObjective();
             yield return OilTheJaw();
 
-            // 3-7 Out of the forest: the fog lifts as she goes north, and far off, a green glint.
+            // 3-7 Out of the forest: the fog lifts as she goes north, and they look back at the trees.
             m_Hud.SetObjective(L("ch3_obj_exit"));
             Mark(m_ForestExit);
             StartCoroutine(FogLifts());
@@ -235,13 +231,13 @@ namespace YBR.Narrative
             Unmark(m_ForestExit);
             m_Hud.ClearObjective();
             m_OutOfForest = true;
-            yield return TheGlint();
+            yield return OutOfTheForest();
 
             yield return m_Hud.FadeTo(1f, 1.8f);
             Sound?.PlayMusic(null, 3f);
             yield return m_Hud.ShowNarration(null, new[] { L("ch3_end_1"), L("ch3_end_2") }, m_EndArt);
             yield return EndChapter(3, L("ch3_end_card"));
-            // On the big map the road goes on: the friends, held for the glint, walk with her again.
+            // On the big map the road goes on: the friends, held at the forest's edge, walk with her again.
             m_TinFollower.Follow(m_Player.transform);
             m_ScarecrowFollower.Follow(m_Player.transform);
             m_Toto.Follow(m_Player.transform);
@@ -279,7 +275,6 @@ namespace YBR.Narrative
                 m_OilCan.gameObject.SetActive(false);
             if (m_Beetle != null)
                 m_Beetle.gameObject.SetActive(false);
-            SetGlint(0f);
         }
 
         // ---- 3-1 ----
@@ -473,16 +468,21 @@ namespace YBR.Narrative
         IEnumerator ChopClip(Animator animator, System.Action hit)
         {
             const float ease = 0.2f;
+            // Played by the animation system each frame (game time), after his own controller, so it wins; a graph
+            // evaluated by hand from here was overwritten by the Animator later in the same frame (the user saw no chop).
             var graph = PlayableGraph.Create("TinChop");
             var output = AnimationPlayableOutput.Create(graph, "Chop", animator);
             var mixer = AnimationMixerPlayable.Create(graph, 2);
             var controller = AnimatorControllerPlayable.Create(graph, animator.runtimeAnimatorController);
+            controller.SetFloat("Speed", 0f);
             var clip = AnimationClipPlayable.Create(graph, m_ChopClip);
             clip.SetApplyFootIK(true);
+            clip.SetSpeed(0);
             graph.Connect(controller, 0, mixer, 0);
             graph.Connect(clip, 0, mixer, 1);
             output.SetSourcePlayable(mixer);
-            graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
+            graph.SetTimeUpdateMode(DirectorUpdateMode.GameTime);
+            graph.Play();
             bool bitten = false;
             float length = m_ChopClip.length;
             for (float t = 0f; t < length; )
@@ -491,7 +491,6 @@ namespace YBR.Narrative
                 mixer.SetInputWeight(0, 1f - w);
                 mixer.SetInputWeight(1, w);
                 clip.SetTime(t);
-                graph.Evaluate(0f);
                 if (!bitten && t >= m_ChopHit)
                 {
                     bitten = true;
@@ -544,6 +543,7 @@ namespace YBR.Narrative
             m_TinAgent.enabled = true;
             if (NavMesh.SamplePosition(m_TinMan.position, out var hit, 2f, NavMesh.AllAreas))
                 m_TinAgent.Warp(hit.position);
+            StartCoroutine(RotateLocal(m_TinHead, m_TinHeadRest, 0.5f));
             yield return Face(m_TinMan, m_Player.transform.position, 0.5f);
             yield return Bow(m_TinMan, 18f, 1.1f);
             yield return Bow(m_TinMan, 14f, 0.9f);
@@ -584,7 +584,7 @@ namespace YBR.Narrative
             m_TinHipR.localRotation = right;
         }
 
-        /// <summary>"So the Tin Woodman shouldered his axe": it rides on his right shoulder when he walks.</summary>
+        /// <summary>"So the Tin Woodman shouldered his axe": it floats behind his back when he walks (Ch3AxeOnBack).</summary>
         void ShoulderAxe()
         {
             if (m_Axe == null || m_AxeShoulder == null)
@@ -596,6 +596,13 @@ namespace YBR.Narrative
         /// <summary>Lines with the Tin Woodman's jaw working while he speaks.</summary>
         IEnumerator Talking(params (LocalizedString speaker, LocalizedString line)[] lines)
         {
+            // Once he can walk he turns his whole self to her and his head comes back straight on his
+            // shoulders (the user, 2026-10-28: he talked with his head turned aside, left over from the neck).
+            if (m_TinAgent != null && m_TinAgent.enabled)
+            {
+                StartCoroutine(RotateLocal(m_TinHead, m_TinHeadRest, 0.4f));
+                yield return Face(m_TinMan, m_Player.transform.position, 0.4f);
+            }
             foreach (var (speaker, line) in lines)
             {
                 Coroutine jaw = null;
@@ -953,51 +960,20 @@ namespace YBR.Narrative
             SetFog(open);
         }
 
-        void SetGlint(float strength)
-        {
-            if (m_Glint != null)
-            {
-                var block = new MaterialPropertyBlock();
-                block.SetColor(k_EmissionColor, m_GlintColor * strength);
-                foreach (var renderer in m_Glint)
-                    if (renderer != null)
-                        renderer.SetPropertyBlock(block);
-            }
-            if (m_GlintLight != null)
-                m_GlintLight.intensity = strength * 2f;
-        }
-
-        /// <summary>She turns north, and far off on the horizon the Emerald City flashes green, twice.</summary>
-        IEnumerator TheGlint()
+        /// <summary>
+        /// Out of the trees into the open: they stop and look back at the forest a moment, then on. (The far
+        /// green glint of the Emerald City moved to the end of chapter 4, the user, 2026-10-28.)
+        /// </summary>
+        IEnumerator OutOfTheForest()
         {
             SetPlayerControl(false);
             m_Toto.Stay();
             m_ScarecrowFollower.Stay();
             m_TinFollower.Stay();
-            var north = m_Player.transform.position + Vector3.forward * 20f;
-            yield return Face(m_Player.transform, north, 0.5f);
-            yield return Face(m_Scarecrow, north, 0.5f);
-            yield return Face(m_TinMan, north, 0.5f);
+            var back = m_Player.transform.position - Vector3.forward * 20f;
+            yield return Face(m_Player.transform, back, 0.6f);
             yield return m_Hud.ShowNarration(null, L("ch3_narr_exit"));
-            StartCoroutine(GlintPulses());
-            yield return new WaitForSeconds(1.2f);
-            yield return Talking((Dorothy, L("ch3_dor_017")), (Scarecrow, L("ch3_sc_010")), (TinMan, L("ch3_tin_015")), (Dorothy, L("ch3_dor_018")));
-        }
-
-        IEnumerator GlintPulses()
-        {
-            for (int pulse = 0; pulse < 2; pulse++)
-            {
-                const float seconds = 1.6f;
-                for (float t = 0f; t < seconds; t += Time.deltaTime)
-                {
-                    float k = Mathf.Sin(Mathf.PI * t / seconds);
-                    SetGlint(Mathf.Lerp(0.6f, 6f, k * k));
-                    yield return null;
-                }
-                yield return new WaitForSeconds(0.5f);
-            }
-            SetGlint(1.4f);
+            yield return Talking((Dorothy, L("ch3_dor_017")), (TinMan, L("ch3_tin_015")), (Scarecrow, L("ch3_sc_010")), (Dorothy, L("ch3_dor_018")));
         }
     }
 }

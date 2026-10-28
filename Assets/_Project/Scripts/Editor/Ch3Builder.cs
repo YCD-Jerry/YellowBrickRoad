@@ -18,8 +18,8 @@ namespace YBR.EditorTools
     /// Chapter 3, "The Tin Woodman" (docs/chapters/ch3_tin_woodman.md): the yellow brick road runs north
     /// through a dark forest (big Quaternius trees close on both sides, light falling in shafts through
     /// the leaves) past a sunlit clearing west of the road where the Tin Woodman stands rusted beside the
-    /// tree he was chopping, his cottage with the oil-can on its high shelf, a tangle of branches across
-    /// the road, a beetle on the bricks, and out of the trees to a far green glint: the Emerald City.
+    /// tree he was chopping, his cottage with the oil-can on the bench by its door, a tangle of branches across
+    /// the road, a beetle on the bricks, and out of the trees into the open.
     /// Same land as Chapters 1 and 2 (OzLand, so its brook runs east of the road). The Tin Woodman, axe,
     /// oil-can, cottage, beetle and branches are plain geometry until their models arrive (ART-134/135).
     /// Built from code like the other chapters: run "YBR/Build/Chapter 3 (The Tin Woodman)", never
@@ -96,7 +96,6 @@ namespace YBR.EditorTools
         static readonly Vector3 k_ForestExit = new(0f, 0f, 42f);
         /// <summary>Past here the trees thin out; past k_ForestEnd + 8 there are none.</summary>
         const float k_ForestEnd = 38f;
-        static readonly Vector3 k_EmeraldSpot = new(-4f, 0f, 230f);
 
         static Vector2[] s_Ch3Road;
 
@@ -152,7 +151,6 @@ namespace YBR.EditorTools
             var cottage = BuildCottage(forest, k_CottageSpot, k_CottageYaw, out var cottageParts);
             var branch = BuildBlockedRoad(forest, k_BranchSpot, out var branchParts);
             var beetle = BuildBeetle(forest, k_BeetleSpot);
-            var glint = BuildEmeraldGlint(forest, k_EmeraldSpot);
             BuildSunShafts(forest);
             BuildForestTrees(forest);
             BuildForestGrass(forest);
@@ -258,7 +256,6 @@ namespace YBR.EditorTools
                 SetFloat(director, "m_ChopHit", ChopHitTime(tinAnimator, chop));
             }
             Set(director, "m_Beetle", beetle);
-            SetArray(director, "m_Glint", glint.Cast<Object>().ToArray());
             Texture2D Art(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Project/Art/Narration/{name}.png");
             Set(director, "m_IntroArt", Art("N3_Intro"));
             // His story, six comic panels (docs/chapters/ch3_comic_brief.md); a missing one shows its caption alone.
@@ -277,6 +274,29 @@ namespace YBR.EditorTools
         }
 
         static UnityEngine.Localization.LocalizedString Ch3(string key) => Loc.Get("Ch3", key);
+
+        /// <summary>
+        /// (Chapter 4 uses it at its end; Chapter 3 no longer does, the user moved the sighting there, 2026-10-28.)
+        /// The Emerald City, far beyond the forest: a cluster of tall glowing green blocks on the horizon
+        /// (emissive; the director pulses them). Far outside the ground, not solid, no shadows.
+        /// </summary>
+        static List<Renderer> BuildEmeraldGlint(Transform parent, Vector3 at)
+        {
+            var city = new GameObject("EmeraldCityFar").transform;
+            city.SetParent(parent);
+            city.position = at;
+            var renderers = new List<Renderer>();
+            foreach (var (dx, dz, w, h) in new[] { (0f, 0f, 3.2f, 13f), (-4.5f, 2f, 2.6f, 8f), (5f, -1f, 2.8f, 9f), (-9f, -2f, 2.2f, 6f), (9.5f, 2.5f, 2.4f, 7f), (2f, 5f, 2f, 5f) })
+            {
+                var tower = Slab("Tower", city, new Vector3(dx, h / 2f, dz), new Vector3(w, h, w), "Ch3_Emerald");
+                tower.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+                renderers.Add(tower.GetComponent<Renderer>());
+                var spire = Slab("Spire", city, new Vector3(dx, h + 1.2f, dz), new Vector3(w * 0.4f, 2.4f, w * 0.4f), "Ch3_Emerald");
+                spire.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+                renderers.Add(spire.GetComponent<Renderer>());
+            }
+            return renderers;
+        }
 
         /// <summary>
         /// The tile's invisible walls: the meadow ring (radius 48) is closed where the road leaves it, so as a tile
@@ -794,16 +814,24 @@ namespace YBR.EditorTools
                     tear.position = headBone.position + root.transform.forward * 0.11f + root.transform.up * 0.06f + root.transform.right * (i == 0 ? -0.05f : 0.05f);
                 }
                 // The axe in his right fist (the fingers run along the hand bone's +y; the haft down past them),
-                // and the carrying place on his back by the right shoulder.
+                // and where it floats when he walks: a hand's breadth behind his back, head up past his right
+                // shoulder, haft slanting down to his left, edge out (the user, 2026-10-28, like Genshin's
+                // claymores; Ch3AxeOnBack drifts it gently up and down). On his root, not a bone, so it floats.
                 var hand = B(HumanBodyBones.RightHand);
                 var grip = BoneMount("AxeGrip", hand, hand.position, hand.rotation * Quaternion.Euler(0f, 0f, 180f));
                 parts.Axe.SetParent(grip, false);
                 parts.Axe.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
                 parts.HandR = grip;
                 var spine = B(HumanBodyBones.UpperChest) ?? B(HumanBodyBones.Chest);
-                var shoulderMount = BoneMount("AxeShoulder", spine, parts.AxeShoulder.position, parts.AxeShoulder.rotation);
+                var shoulder = root.transform.InverseTransformPoint(B(HumanBodyBones.RightUpperArm).position);
+                var back = root.transform.InverseTransformPoint(spine.position);
+                var up = new Vector3(0.35f, 0.94f, 0f).normalized;          // grip to axe head, in his space
+                var axeHead = new Vector3(shoulder.x * 0.9f, shoulder.y + 0.08f, back.z - 0.32f);
                 Object.DestroyImmediate(parts.AxeShoulder.gameObject);
-                parts.AxeShoulder = shoulderMount;
+                parts.AxeShoulder = Marker("AxeBack", root.transform, Vector3.zero);
+                // The axe's own frame: its head down -y from the grip (0.62 m), its edge along +z.
+                parts.AxeShoulder.SetLocalPositionAndRotation(axeHead - up * 0.62f, Quaternion.LookRotation(Vector3.back, -up));
+                parts.AxeShoulder.gameObject.AddComponent<Ch3AxeOnBack>();
                 model.AddComponent<PivotPose>().Configure(parts.Head, parts.ShoulderL, parts.ShoulderR, parts.HipL, parts.HipR, agent);
             }
 
@@ -983,7 +1011,8 @@ namespace YBR.EditorTools
             var random = new System.Random(53);
             float Range(float a, float b) => a + (float)random.NextDouble() * (b - a);
             var leafy = NatureArt.LeafyTrees.Where(n => n.StartsWith("Tree")).ToArray();
-            foreach (var (side, offset, tilt, model) in new[] { (-1f, -0.9f, 62f, 0), (1f, 0.3f, 58f, 2), (-1f, 1.5f, 66f, 4) })
+            // Two (the user, 2026-10-28: three was one too many).
+            foreach (var (side, offset, tilt, model) in new[] { (-1f, -0.9f, 62f, 0), (1f, 0.3f, 58f, 2) })
             {
                 var asset = NatureArt.TreeModel(leafy[model % leafy.Length]);
                 if (asset == null)
@@ -1003,8 +1032,8 @@ namespace YBR.EditorTools
                 parts.Trees.Add(Spot("ChopTree", root.transform, reach, Ch3("ch3_prompt_chop"), 2.6f, tree.GetComponentInChildren<Renderer>()));
             }
             var box = root.AddComponent<BoxCollider>();
-            box.center = new Vector3(0f, 1.2f, 0.3f);
-            box.size = new Vector3(5.6f, 2.4f, 3.4f);
+            box.center = new Vector3(0f, 1.2f, -0.3f);
+            box.size = new Vector3(5.6f, 2.4f, 2.6f);
             parts.Collider = box;
             var obstacle = root.AddComponent<NavMeshObstacle>();
             obstacle.shape = NavMeshObstacleShape.Box;
@@ -1044,28 +1073,6 @@ namespace YBR.EditorTools
             foreach (var child in beetle.GetComponentsInChildren<Transform>())
                 child.gameObject.layer = k_IgnoreRaycastLayer;
             return beetle.transform;
-        }
-
-        /// <summary>
-        /// The Emerald City, far beyond the forest: a cluster of tall glowing green blocks on the horizon
-        /// (emissive; the director pulses them). Far outside the ground, not solid, no shadows.
-        /// </summary>
-        static List<Renderer> BuildEmeraldGlint(Transform parent, Vector3 at)
-        {
-            var city = new GameObject("EmeraldCityFar").transform;
-            city.SetParent(parent);
-            city.position = at;
-            var renderers = new List<Renderer>();
-            foreach (var (dx, dz, w, h) in new[] { (0f, 0f, 3.2f, 13f), (-4.5f, 2f, 2.6f, 8f), (5f, -1f, 2.8f, 9f), (-9f, -2f, 2.2f, 6f), (9.5f, 2.5f, 2.4f, 7f), (2f, 5f, 2f, 5f) })
-            {
-                var tower = Slab("Tower", city, new Vector3(dx, h / 2f, dz), new Vector3(w, h, w), "Ch3_Emerald");
-                tower.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
-                renderers.Add(tower.GetComponent<Renderer>());
-                var spire = Slab("Spire", city, new Vector3(dx, h + 1.2f, dz), new Vector3(w * 0.4f, 2.4f, w * 0.4f), "Ch3_Emerald");
-                spire.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
-                renderers.Add(spire.GetComponent<Renderer>());
-            }
-            return renderers;
         }
 
         // ---------------------------------------------------------------- Trees and grass
