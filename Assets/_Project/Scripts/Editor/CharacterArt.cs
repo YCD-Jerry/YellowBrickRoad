@@ -45,11 +45,23 @@ namespace YBR.EditorTools
         /// </summary>
         public const string MixamoReferencePath = "Assets/_Project/Art/Characters/Mixamo/XBot_TPose.fbx";
         /// <summary>Mixamo clips that loop (by the name after A_Name_); the rest play once (Throw, Chop, PickUp...).</summary>
-        static readonly HashSet<string> k_LoopingClips = new() { "Idle", "Walk", "Jog", "Run", "Run2", "Run3", "SitIdle" };
+        static readonly HashSet<string> k_LoopingClips = new() { "Idle", "Walk", "Jog", "Run", "Run2", "Run3", "SitIdle", "ReachLoop", "KneelReachDown", "CarryIdle", "CarryToto" };
         /// <summary>Mixamo clips that lie on the ground the whole time: their file keeps the root at standing height,
         /// so the body hovered 0.76 m up (A_Dorothy_Sleep, 2026-10-28). Root Y is based on the feet instead, Unity's
         /// own setting for such clips (not a height offset).</summary>
         static readonly HashSet<string> k_LyingClips = new() { "Sleep" };
+        /// <summary>Mixamo clips that use only part of their file (by the name after A_Name_): first and last frame at
+        /// 30 fps, frame 0 the file's first. The prologue's story moves (docs/chapters/ch0_asset_needs.md, ANI-0-1..5) cut
+        /// from longer Mixamo takes, two of them from the same "Pull Plant" file (2026-10-28).</summary>
+        static readonly Dictionary<string, (float first, float last)> k_ClipFrames = new()
+        {
+            { "KneelDown", (29f, 64f) },        // "Kneeling Down": the 1.2 s it takes to go down, not the idle around it
+            { "StandUpHolding", (4f, 44f) },    // "Standing" (kneel to stand): the rise
+            { "Stumble", (0f, 59f) },           // "Stumble Backwards": slips and sits down hard; the sitting after is cut
+            { "ReachLoop", (25f, 50f) },        // "Pull Plant", kneeling: the hand low by the ground, looping
+            { "KneelReachDown", (25f, 50f) },   // the same, at the trapdoor's edge
+            { "PullUp", (55f, 85f) },           // "Pull Plant": the tug up
+        };
 
         /// <summary>Clip files imported for Dorothy, all in Animations/. Idle is Tripo's preset on the first
         /// (nine-year-old) model; Walk, Jog, Run and Throw are Mixamo clips (2026-10-27: "Walking" (the plain one; "Happy Walk" bounced too much for the Witch and the Munchkins, who share it), "Jogging",
@@ -195,8 +207,8 @@ namespace YBR.EditorTools
                     {
                         name = clipName,
                         takeName = take.name,
-                        firstFrame = take.startTime * take.sampleRate,
-                        lastFrame = take.stopTime * take.sampleRate,
+                        firstFrame = k_ClipFrames.TryGetValue(clipName, out var cut) ? take.startTime * take.sampleRate + cut.first : take.startTime * take.sampleRate,
+                        lastFrame = k_ClipFrames.TryGetValue(clipName, out var cut2) ? take.startTime * take.sampleRate + cut2.last : take.stopTime * take.sampleRate,
                         loopTime = k_LoopingClips.Contains(clipName),
                         lockRootRotation = true,
                         lockRootHeightY = true,
