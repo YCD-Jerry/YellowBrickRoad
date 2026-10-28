@@ -1,0 +1,6 @@
+SkirtSpring: on
+Assets/_Project/Art/Characters/Witch/SK_WitchNorth.fbx: skirt verts 2466, skirt tris 2310, leg verts 3230
+Idle   (9.93s): 0 0 0 0 0 0 0 0   -> 0 poking vertices over 8 frames, deepest 0.0 cm (below the hem, fine: 0), highest ankle 0.11 m  [ ]
+Walk   (1.03s): 17(1.2cm) 0 0 689(19.9cm) 46(2.4cm) 0 2(0.5cm) 709(18.5cm)   -> 1463 poking vertices over 8 frames, deepest 19.9 cm (below the hem, fine: 12), highest ankle 0.22 m  [ side/shoe:1461 side/shin:2 ]
+Run    (0.63s): 0 175(13.2cm) 92(6.4cm) 0 8(8.9cm) 401(22.4cm) 106(10.8cm) 0   -> 782 poking vertices over 8 frames, deepest 22.4 cm (below the hem, fine: 59), highest ankle 0.64 m  [ side/shoe:768 side/knee:9 side/shin:3 front/knee:2 ]
+TOTAL poking leg vertices: 2245

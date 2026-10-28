@@ -43,6 +43,9 @@ FIGURES = {
     # ART-130: the same girl in her Oz clothes (blue gingham, pink sunbonnet, silver shoes); Chapter 1 swaps
     # her in when she dresses at the washstand.
     "DorothyOz": ("dorothy14_oz", 1.45, "Dorothy", None),
+    # ART-189: the same girl in Kansas (faded grey-rose print dress, old boots, braids, no bonnet) for the prologue;
+    # her own Tripo model since the bonnet of the other one is fused to the head. Skirt bones as for the others.
+    "DorothyKansas": ("dorothy_kansas", 1.45, "Dorothy", None),
     # ART-134: the Tin Woodman (Chapter 3), a head taller than Dorothy; funnel hat included in his height.
     "TinWoodman": ("tin_woodman", 1.80, "TinWoodman", None),
     # ART-132 v4: the Scarecrow (Chapter 2), blank face for the FaceExpression decal; hat included in his height.
@@ -240,8 +243,10 @@ def add_skirt_bones(armature, body, hips, waist, hem, shell):
     bpy.ops.object.mode_set(mode="OBJECT")
 
 
-def skirt_weights(armature, body):
-    """Re-weights the skirt shell of a Dorothy model (bones mixamorig:*). Returns (vertex count, waist z, hem z)."""
+def skirt_weights(armature, body, floor=0.2):
+    """Re-weights the skirt shell of a Dorothy model, or the Witch's robe (bones mixamorig:*), from the waist down
+    to `floor` m (the Witch's robe reaches 0.17 m, so hers goes to the ground; shoes are left out by their Foot/Toe
+    weights). Returns (vertex count, waist z, hem z)."""
     bones = armature.data.bones
     aw = armature.matrix_world
     hips = aw @ bones["mixamorig:Hips"].head_local
@@ -270,11 +275,11 @@ def skirt_weights(armature, body):
     shell = []
     for v in body.data.vertices:
         c = mw @ v.co
-        if c.z > waist or c.z < 0.2:
+        if c.z > waist or c.z < floor:
             continue
         dom = max(v.groups, key=lambda g: g.weight, default=None)
         dn = names.get(dom.group, "") if dom is not None else ""
-        if any(k in dn for k in ("Hand", "Arm", "Shoulder", "Spine")):
+        if any(k in dn for k in ("Hand", "Arm", "Shoulder", "Spine", "Foot", "Toe")):
             continue
         if c.z < knee_z + 0.03 and near_shin(c) < SKIRT_SHIN_RADIUS:
             continue     # the shin itself
@@ -358,8 +363,10 @@ def build(root, only=None):
             hat.location = hat.location * height
             print(f"[figure_build] {name} hat brim centre (Blender, m): {tuple(round(v * height, 4) for v in brim)}")
         bpy.context.view_layer.update()
-        if name.startswith("Dorothy"):
-            n, waist, hem = skirt_weights(armature, body)
+        if name.startswith("Dorothy") or name == "WitchNorth":
+            # 2026-10-28: the Witch's robe was skinned to both legs and tore open between them when she walked
+            # (Chapter 1 playtest); it gets Dorothy's skirt bones and SkirtSpring too.
+            n, waist, hem = skirt_weights(armature, body, 0.0 if name == "WitchNorth" else 0.2)
             print(f"[figure_build] {name}: skirt re-weighted, {n} vertices, waist {waist:.3f} m, hem {hem:.3f} m")
 
         out = os.path.join(root, "Assets", "_Project", "Art", "Characters", unity_folder)
@@ -369,6 +376,10 @@ def build(root, only=None):
             export([hat], os.path.join(out, "SM_WitchHat.fbx"), armature=False)
         if name.startswith("Dorothy"):
             # Her textures and materials live in Dorothy/Textures and Materials (CharacterArt).
+            if name == "DorothyKansas":
+                textures = os.path.join(root, "SourceArt", "tripo", folder, f"{folder}_tripo_p2_v1_rigged.fbm")
+                source = next(os.path.join(textures, f) for f in os.listdir(textures))
+                shutil.copyfile(source, os.path.join(out, "Textures", f"T_{name}_BaseColor" + os.path.splitext(source)[1]))
             print(f"[figure_build] {name}: {len(body.data.polygons)} faces, {height} m -> {out}")
             continue
         textures = os.path.join(root, "SourceArt", "tripo", folder, f"{folder}_tripo_p2_v1_rigged.fbm")
