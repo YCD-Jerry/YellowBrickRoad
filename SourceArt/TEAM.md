@@ -125,6 +125,7 @@ Claude 在 Blender 里整理、绑骨，再接 Mixamo 动作 → 导入 Unity
 7. 遵守第 2 节的版权要求。
 8. 需要账号、付款、同意条款的操作，一律交给用户。
 9. **Mixamo 动作的 avatar**（2026-10-28 查出所有角色走路腿歪、站着悬空的根因）：无皮肤的 Mixamo 文件没有 T-pose，**不许各自生成 avatar**，所有 Mixamo 动作文件都用 Copy From Other Avatar 指向唯一的 X Bot T-pose 参考；不复制动作 `.meta`、不往已有路径换 FBX、不用 heightOffset 补身高；导入后必须跑 `docs/reviews/gait-20261028/gait_diag.cs` 并通过，走路采样每个角色都采，还要量膝盖角度和左右对称。详情见 `docs/reviews/gait-20261028/README.md`。
+10. **往人物手上挂道具**（2026-10-28 序章查出多萝西扔树枝时手里没树枝）：Tripo + Mixamo 绑骨的模型（新多萝西 SK_Dorothy/SK_DorothyOz 等）骨骼带 Armature 的厘米缩放，`mixamorig:RightHand` 的 lossyScale 是 **0.0145**。直接 `SetParent(手骨, false)` 的道具会缩成 1.5% 看不见，挂点的 localPosition 也是按厘米算的（0.07 = 1 mm）。做法：在手骨下建一个挂点，**`localScale = 1 / 手骨.lossyScale`**（每个轴分别除），位置用世界坐标放（掌心 = 手腕和 `RightIndexProximal` 连线的 0.6 处），朝向用世界方向定，道具再挂到这个挂点下。例子：`Ch0GrayboxBuilder.BuildDorothy` 里的 `StickGrip`。其他章挂篮子、油壶、提灯等，都请检查挂点的 lossyScale 是不是 1。
 
 ---
 
@@ -170,6 +171,7 @@ Claude 在 Blender 里整理、绑骨，再接 Mixamo 动作 → 导入 Unity
 
 ## 8. 当前进度（完成一步就更新这里）
 
+- **序章：Tripo 农舍外壳、树枝修复和提醒**（2026-10-28 晚，"序章"会话）：①ART-187 `SM_HouseExterior` 接进 `BuildHouse`（序章两座房子；第一章下次重建也会带上）。外壳的墙面量出来在 ±2.99 m（前后）/±3.47 m（山墙），夹在 HS_ 墙的厚度里，所以新组件 `HouseShellSwap` 按镜头位置换皮：屋外显示外壳、HS_ 墙和屋顶只投影；屋里反过来。外壳材质双面，隔着门窗看到的是对面墙的木板，不是天空。外壳无碰撞体，碰撞全用原来的方块墙、地板、门板。②扔树枝时手里没树枝：骨骼缩放问题，通用做法见第 6 节第 10 条。③树枝等着被捡时先闪三下、再慢慢发光，HUD 上加追踪点（ObjectiveMarkers）。④蹲下捡的接线已做好，等 ANI-0-6 `A_Dorothy_PickUpGround.fbx`。截图 `docs/reviews/ch0-house-20261028/`。没有试玩。
 - **第二章试玩反馈四条（2026-10-28，"第二章"会话，b920ec5）**：①岔路口不再是两段砖路叠在一起，换成第一章那种圆形砖广场（全黄），主路仍是一整条从广场下穿过，旧路从广场边出发；②旧路改成一块块砌的砖（一个网格），从广场边铺到农场门口，整条路上逐渐变稀、边上先掉、越往后越歪越陷；③稻草人待机原来是 Mixamo Happy Idle（故意选的吊儿郎当摇晃），换成 Breathing Idle（同路径同 GUID，按 X Bot 重导），第三到五章重建后也会生效；④抱下来的提示改成"按住 F 助力稻草人重回地面"（仍是按住）。截图 `docs/reviews/ch2-fork-20261028/`。没有试玩。
 - [2026-10-28] Codex：ART-189 堪萨斯版多萝西五视图已出图并拆分，待 Claude 审核；文件路径和自查见 CHANNEL 及 ART_QUEUE。
 

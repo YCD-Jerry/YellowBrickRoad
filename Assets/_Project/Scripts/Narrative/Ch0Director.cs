@@ -40,6 +40,10 @@ namespace YBR.Narrative
         [SerializeField] float m_ThrowRelease = 0.82f;
         [Tooltip("Seconds she stands still for the throw.")]
         [SerializeField] float m_ThrowDuration = 1.4f;
+        [Tooltip("Seconds into the crouching pick-up (\"PickUp\" trigger) when her hand is on the ground; 0 = no clip, the stick jumps to her hand.")]
+        [SerializeField] float m_PickUpGrab;
+        [Tooltip("Seconds she stands still for the pick-up.")]
+        [SerializeField] float m_PickUpDuration;
 
         [Header("Toto")]
         [SerializeField] CompanionFollower m_Toto;
@@ -52,6 +56,9 @@ namespace YBR.Narrative
         [SerializeField] GameObject m_KansasRoot;
         [SerializeField] Rigidbody m_Stick;
         [SerializeField] Interactable m_StickPickup;
+        [Tooltip("A little warm light on the stick that flashes, then glows, while it waits to be picked up.")]
+        [SerializeField] Light m_StickGlow;
+        [SerializeField] float m_StickGlowIntensity = 2.5f;
         [SerializeField] Transform m_Henry;
         [SerializeField] Transform m_HenryRunTarget;
         [SerializeField] Transform m_HenryAtDoor;
@@ -277,10 +284,12 @@ namespace YBR.Narrative
             while (fetched < m_FetchRounds)
             {
                 m_StickPickup.enabled = true;
+                var beacon = StartCoroutine(StickBeacon());
                 yield return WaitForInteract(m_StickPickup);
+                StopCoroutine(beacon);
+                EndStickBeacon();
                 m_StickPickup.enabled = false;
-                HoldStick(m_Hand);
-                AudioDirector.PlayAt("SFX-03", m_Hand.position, 0.7f);
+                yield return PickUpStick();
                 if (m_TotoAnim != null)
                     m_TotoAnim.SetSitting(false);
                 m_Toto.Follow(m_Player.transform);
@@ -328,6 +337,54 @@ namespace YBR.Narrative
                 yield return new WaitForSeconds(1f);
             }
             m_Toto.Follow(m_Player.transform);
+        }
+
+        /// <summary>
+        /// "Where's the stick?" in the long grass: three quick flashes of warm light on it, then a slow glow,
+        /// and a marker on the HUD (on the screen edge when it is out of view) until she picks it up.
+        /// </summary>
+        IEnumerator StickBeacon()
+        {
+            m_Hud.Markers?.Show(m_Stick.transform);
+            for (float t = 0f; ; t += Time.deltaTime)
+            {
+                float level = t < 1.5f ? Mathf.Max(0f, Mathf.Sin(t * Mathf.PI * 4f)) : 0.35f + 0.25f * Mathf.Sin((t - 1.5f) * 2.5f);
+                if (m_StickGlow != null)
+                    m_StickGlow.intensity = level * m_StickGlowIntensity;
+                yield return null;
+            }
+        }
+
+        void EndStickBeacon()
+        {
+            m_Hud.Markers?.Hide(m_Stick.transform);
+            if (m_StickGlow != null)
+                m_StickGlow.intensity = 0f;
+        }
+
+        /// <summary>
+        /// She turns to the stick, crouches and picks it up: it goes into her hand when her hand reaches the
+        /// ground. Without the crouching clip it goes into her hand at once.
+        /// </summary>
+        IEnumerator PickUpStick()
+        {
+            bool animated = m_DorothyAnimator != null && m_PickUpGrab > 0f && HasTrigger(m_DorothyAnimator, "PickUp");
+            if (animated)
+            {
+                SetPlayerControl(false);
+                var toStick = Vector3.ProjectOnPlane(m_Stick.position - m_Player.transform.position, Vector3.up);
+                if (toStick.sqrMagnitude > 0.01f)
+                    m_Player.transform.rotation = Quaternion.LookRotation(toStick.normalized, Vector3.up);
+                m_DorothyAnimator.SetTrigger("PickUp");
+                yield return new WaitForSeconds(m_PickUpGrab);
+            }
+            HoldStick(m_Hand);
+            AudioDirector.PlayAt("SFX-03", m_Hand.position, 0.7f);
+            if (animated)
+            {
+                yield return new WaitForSeconds(Mathf.Max(0f, m_PickUpDuration - m_PickUpGrab));
+                SetPlayerControl(true);
+            }
         }
 
         void HoldStick(Transform holder)

@@ -5,6 +5,7 @@ using Unity.AI.Navigation;
 using Unity.Cinemachine;
 using Unity.Cinemachine.TargetTracking;
 using UnityEditor;
+using UnityEditor.Animations;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.AI;
@@ -229,7 +230,17 @@ namespace YBR.EditorTools
             Set(director, "m_Hand", grip != null ? grip : hand);
             var dorothyAnimator = player.transform.Find("Body")?.GetComponent<Animator>();
             if (dorothyAnimator != null)
+            {
                 Set(director, "m_DorothyAnimator", dorothyAnimator);
+                // The prologue's own copy of her controller, with the crouching pick-up added when its clip is in.
+                var ch0Controller = Ch0DorothyController(out float grab, out float pickUpLength);
+                if (ch0Controller != null)
+                {
+                    dorothyAnimator.runtimeAnimatorController = ch0Controller;
+                    SetFloat(director, "m_PickUpGrab", grab);
+                    SetFloat(director, "m_PickUpDuration", pickUpLength);
+                }
+            }
             Set(director, "m_WarmGlow", glow);
             Set(director, "m_Toto", toto);
             Set(director, "m_TotoBark", totoBark);
@@ -245,6 +256,7 @@ namespace YBR.EditorTools
             Set(director, "m_KansasRoot", kansas);
             Set(director, "m_Stick", stick);
             Set(director, "m_StickPickup", stick.GetComponent<Interactable>());
+            Set(director, "m_StickGlow", stick.GetComponentInChildren<Light>(true));
             Set(director, "m_Henry", henry);
             Set(director, "m_HenryRunTarget", henryRunTarget);
             Set(director, "m_HenryAtDoor", henryAtDoor);
@@ -810,6 +822,8 @@ namespace YBR.EditorTools
                 }
             }
 
+            ApplyHouseExterior(root, parts);
+
             // Kansas: the door stands open outward, flat against the front wall, so it never blocks the room view.
             // In the air it stays shut.
             var door = house.transform.Find("HS_Door");
@@ -872,6 +886,52 @@ namespace YBR.EditorTools
                 parts.Loose.Add(bucket.transform);
 
             return parts;
+        }
+
+        const string k_HouseExteriorPath = EnvironmentArt.Folder + "/SM_HouseExterior.fbx";
+
+        /// <summary>
+        /// The Tripo farmhouse shell (ART-187 v2, SM_HouseExterior) over the house parts, at the house's
+        /// origin, in Kansas and in the air. Its wall faces (±2.99 m front and back, ±3.47 m gables, measured)
+        /// lie inside the HS_ walls' thickness and it covers HS_Roof, so
+        /// HouseShellSwap shows the shell while the camera is outdoors and the HS_ walls and roof (the
+        /// room's inner faces) while it is in the room. The door leaf, the trap door, the floor and the
+        /// windows' glass stay HS_ parts. No collider: the graybox walls and roof keep theirs.
+        /// </summary>
+        static void ApplyHouseExterior(Transform root, HouseParts parts)
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(k_HouseExteriorPath);
+            if (asset == null)
+                return;
+            const string materialPath = k_MaterialDir + "/Ch0_HouseExterior.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
+            if (material == null)
+            {
+                material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                AssetDatabase.CreateAsset(material, materialPath);
+            }
+            material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(EnvironmentArt.Folder + "/T_HouseExterior_BaseColor.png"));
+            var normal = AssetDatabase.LoadAssetAtPath<Texture2D>(EnvironmentArt.Folder + "/T_HouseExterior_Normal.png");
+            material.SetTexture("_BumpMap", normal);
+            if (normal != null)
+                material.EnableKeyword("_NORMALMAP");
+            material.SetFloat("_Smoothness", 0.12f);      // weathered boards and shingles, dull
+            // Both faces: from the yard, through the open door and the windows, the far walls show their
+            // planks from behind instead of the sky (the HS_ room walls are hidden while the camera is out).
+            material.SetFloat("_Cull", (float)CullMode.Off);
+            material.doubleSidedGI = true;
+            EditorUtility.SetDirty(material);
+
+            var shell = (GameObject)PrefabUtility.InstantiatePrefab(asset, root);
+            shell.name = "HouseExterior";
+            shell.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            var shellRenderers = shell.GetComponentsInChildren<Renderer>();
+            foreach (var r in shellRenderers)
+                r.sharedMaterial = material;
+
+            var room = parts.Walls.Where(r => r.name.StartsWith("HS_Wall_")).Concat(parts.Roof).ToArray();
+            root.gameObject.AddComponent<HouseShellSwap>().Configure(shellRenderers, room,
+                new Bounds(new Vector3(0f, 2.15f, 0f), new Vector3(6.8f, 4.3f, 5.8f)));
         }
 
         /// <summary>
@@ -951,7 +1011,93 @@ namespace YBR.EditorTools
             var interactable = stick.AddComponent<Interactable>();
             interactable.Configure(Loc.Get(Loc.UI, "ui_prompt_pickup"), InteractionKind.Press, 1.6f, stick.GetComponent<Renderer>());
             interactable.enabled = false;
+            // The waiting stick's flash and glow (Ch0Director.StickBeacon): off until then. A light, not a
+            // shader glow, so it also warms the grass round it and still reads through the gray grade.
+            var glowGo = new GameObject("StickGlow");
+            glowGo.transform.SetParent(stick.transform, false);
+            glowGo.transform.position = stick.transform.position + Vector3.up * 0.35f;
+            var glow = glowGo.AddComponent<Light>();
+            glow.type = LightType.Point;
+            glow.color = new Color(1f, 0.8f, 0.45f);
+            glow.range = 1.8f;
+            glow.intensity = 0f;
+            glow.shadows = LightShadows.None;
             return body;
+        }
+
+        const string k_Ch0DorothyControllerPath = "Assets/_Project/Art/Graybox/Ch0_Dorothy.controller";
+        const string k_PickUpClipPath = CharacterArt.DorothyFolder + "/Animations/A_Dorothy_PickUpGround.fbx";
+
+        /// <summary>
+        /// The prologue's copy of Dorothy's controller (CharacterArt rebuilds the shared one in place, so
+        /// this is copied fresh each build) with a crouching pick-up from the ground (Mixamo, ANI-0-6 in
+        /// docs/chapters/ch0_asset_needs.md) on a "PickUp" trigger. When her right hand is lowest is
+        /// measured from the clip itself, so the stick goes into her hand right then. Null if there is no
+        /// such clip yet: the scene keeps the shared controller and the stick jumps to her hand.
+        /// </summary>
+        static RuntimeAnimatorController Ch0DorothyController(out float grab, out float length)
+        {
+            grab = length = 0f;
+            var clip = AssetDatabase.LoadAllAssetsAtPath(k_PickUpClipPath).OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__preview"));
+            if (clip == null || AssetDatabase.LoadAssetAtPath<AnimatorController>(CharacterArt.DorothyControllerPath) == null)
+                return null;
+            AssetDatabase.DeleteAsset(k_Ch0DorothyControllerPath);
+            AssetDatabase.CopyAsset(CharacterArt.DorothyControllerPath, k_Ch0DorothyControllerPath);
+            var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(k_Ch0DorothyControllerPath);
+            var machine = controller.layers[0].stateMachine;
+            controller.AddParameter("PickUp", AnimatorControllerParameterType.Trigger);
+            var state = machine.AddState("PickUp");
+            state.motion = clip;
+            var into = machine.AddAnyStateTransition(state);
+            into.AddCondition(AnimatorConditionMode.If, 0f, "PickUp");
+            into.duration = 0.15f;
+            into.canTransitionToSelf = false;
+            var back = state.AddTransition(machine.defaultState);
+            back.hasExitTime = true;
+            back.exitTime = 0.9f;
+            back.duration = 0.25f;
+            EditorUtility.SetDirty(controller);
+            AssetDatabase.SaveAssets();
+
+            grab = LowestRightHandTime(clip);
+            length = clip.length * 0.9f + 0.1f;
+            return controller;
+        }
+
+        /// <summary>Seconds into the clip when Dorothy's right hand is lowest (sampled every 0.05 s on her model).</summary>
+        static float LowestRightHandTime(AnimationClip clip)
+        {
+            var scene = EditorSceneManager.NewPreviewScene();
+            try
+            {
+                var go = (GameObject)Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(CharacterArt.DorothyModelPath));
+                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(go, scene);
+                var animator = go.GetComponent<Animator>();
+                animator.applyRootMotion = false;
+                animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                var graph = UnityEngine.Playables.PlayableGraph.Create("pickup");
+                var output = UnityEngine.Animations.AnimationPlayableOutput.Create(graph, "out", animator);
+                var play = UnityEngine.Animations.AnimationClipPlayable.Create(graph, clip);
+                UnityEngine.Playables.PlayableOutputExtensions.SetSourcePlayable(output, play);
+                float lowest = float.MaxValue, when = clip.length * 0.4f;
+                for (float t = 0f; t <= clip.length; t += 0.05f)
+                {
+                    UnityEngine.Playables.PlayableExtensions.SetTime(play, (double)t);
+                    graph.Evaluate(0f);
+                    float y = animator.GetBoneTransform(HumanBodyBones.RightHand).position.y;
+                    if (y < lowest)
+                    {
+                        lowest = y;
+                        when = t;
+                    }
+                }
+                graph.Destroy();
+                return when;
+            }
+            finally
+            {
+                EditorSceneManager.ClosePreviewScene(scene);
+            }
         }
 
         // ---------------------------------------------------------------- Characters
@@ -983,13 +1129,21 @@ namespace YBR.EditorTools
                 root.AddComponent<HumanoidAnimator>().Configure(animator);
                 foreach (var child in visual.GetComponentsInChildren<Transform>())
                     child.gameObject.layer = k_IgnoreRaycastLayer;
-                // A grip in her right palm for things she holds in that hand (the prologue's stick).
+                // A grip in her right palm for things she holds in that hand (the prologue's stick). Her
+                // bones carry the rig's centimetre scale (0.0145), so the grip undoes it: what it holds keeps
+                // its real size (a held stick used to shrink to 1.5 % and vanish). Placed in the palm, between
+                // the wrist and the index knuckle, turned so a held stick (long along the grip's x once
+                // HoldStick turns it) lies across the fist, pointing forward from her hanging hand.
                 var rightHand = animator.GetBoneTransform(HumanBodyBones.RightHand);
                 if (rightHand != null)
                 {
                     var grip = new GameObject("StickGrip").transform;
                     grip.SetParent(rightHand, false);
-                    grip.localPosition = new Vector3(0f, 0.07f, 0.02f);
+                    var knuckle = animator.GetBoneTransform(HumanBodyBones.RightIndexProximal);
+                    grip.position = knuckle != null ? Vector3.Lerp(rightHand.position, knuckle.position, 0.6f) : rightHand.position;
+                    grip.rotation = Quaternion.LookRotation(-root.transform.right, root.transform.up);
+                    var boneScale = rightHand.lossyScale;
+                    grip.localScale = new Vector3(1f / boneScale.x, 1f / boneScale.y, 1f / boneScale.z);
                 }
             }
             else

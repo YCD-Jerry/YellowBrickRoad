@@ -12,6 +12,7 @@
 | ANI-0-2 | `CarryToto` | 0-6 抱着托托走向活板门 | 只要上半身：两臂在胸前抱一只小狗（约 30 cm），配现有 Walk/Jog 播（上半身遮罩）。另要一段原地抱着站的 `CarryIdle`。**现在代码里托托是跟着走，不是被抱着；这段到货后序章会话改导演，把托托挂到手上** | 约 1 s（与 Walk 同周期） | 循环 | Carrying / Holding Box Idle / Walking With Box（只取上半身） |
 | ANI-0-3 | `Stumble` | 0-6 走到屋子中间时房子猛地一晃 | 镜头晃 1.4 s，1.2 s 后黑屏 0.4 s：失去平衡 → 往侧边踉跄 → 跌坐在地上。不用起身（接黑屏） | 1.5–2 s | 否 | Stumble / Falling / Knocked Down / Sitting Down Fast |
 | ANI-0-4 | `KneelPull` | 0-8 托托掉进活板门洞，只露一只耳朵 | 按住 F 1.9 s：跪到洞边、手伸下去（循环），成功后 0.5 s 把托托往上拽起抱到怀里。拆两段：`KneelReachDown`（循环约 1.5 s）、`PullUp`（约 0.8 s，一次） | 共约 2.5 s | 第一段循环 | Kneeling / Picking Up / Pulling / Lifting |
+| **ANI-0-6** | **`PickUpGround`**（用户 2026-10-28 晚要求） | 0-2 捡树枝（两次） | 按 F 后转向树枝、**蹲下**从地上捡起、站起来。现有 `A_Dorothy_PickUp` 不蹲（臀高不变，手只伸到 0.9 m 高的桌面），不能用。序章代码已接好：放到 `A_Dorothy_PickUpGround.fbx` 后重建序章即可，捡起的时刻由重建时自动量出（右手最低那一帧） | 2–3.5 s | 否 | Picking Up（蹲下那个）/ Pick Up Object / Squat Pick Up |
 | ANI-0-5 | `LieDown` | 0-9 躺到床上去 | 按 F 后黑屏淡入 1.8 s：坐上床沿 → 侧身躺下，接现有的 `A_Dorothy_Sleep` 循环。只要过渡段 | 2–3 s | 否 | Lying Down / Getting In Bed / Sitting Down → Laying |
 
 验收（美术流水线交付前）：`docs/reviews/gait-20261028/gait_diag.cs` 四条全过；序章会话接线后再做固定时间采样（每段 0、¼、½、¾），看膝盖、手和床/洞口/托托的接触。
@@ -51,5 +52,6 @@
 
 ## 三、等 Tripo 充值后（ART-186/187 之后）
 
+- **亨利叔叔先做**（用户 2026-10-28 晚：「序章里应该要生成叔叔，让 ChatGPT 来做，然后送到 Tripo」）：ART-013 v2 是 A-pose 且手臂几乎下垂（约 65°），不合 Sac 流程，要 GPT 出 **T-pose 四视图 v3**（参照 ART-130 多萝西的做法），再 Tripo Smart Mesh P2.0 → Mixamo 绑骨，交付 `Art/Characters/Henry/SK_Henry.fbx`。
 - 亨利叔叔（ART-013）、艾姆婶婶（ART-014）：Tripo 人形 → Mixamo。要的动作：亨利坐门口看天（待机）、跑向牲口棚（4 m/s，用现有 Run）、开门；艾姆背对着洗碗（待机循环）、走到活板门、顺梯子爬下去（约 1.2 s，Mixamo "Climbing Down Ladder"）。
 - 堪萨斯版多萝西 `SK_DorothyKansas`（总指挥已派美术流水线，不占 Tripo）。
