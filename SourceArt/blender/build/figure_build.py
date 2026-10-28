@@ -54,7 +54,7 @@ FIGURES = {
     # Uncle Henry, 1.78 m hat and all (ART-191; commander, 2026-10-28: 1.85 stood too tall beside Dorothy), and Aunt Em, about 1.62 m with
     # her hair bun on top. (A try from the A-pose v2 images was stopped by the commander, 2026-10-28.)
     "Henry": ("henry", 1.78, "Henry", None),
-    "Em": ("em", 1.68, "Em", None),
+    "Em": ("em_h31", 1.68, "Em", None),   # H3.1 from the front view only (2026-10-29): P2.0 multiview gave her a second face three times
 }
 
 
