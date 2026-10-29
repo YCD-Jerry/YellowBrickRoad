@@ -2355,11 +2355,14 @@ namespace YBR.EditorTools
                 var bob = new SerializedObject(bird.AddComponent<Floaty>());
                 bob.FindProperty("m_Height").floatValue = 0.03f;
                 bob.ApplyModifiedPropertiesWithoutUndo();
+                // On the tree, so they go with it if RoadClearance moves it off the road (it did, 0.67 m, 2026-10-30).
+                if (birdTree != null)
+                    bird.transform.SetParent(birdTree.transform, true);
                 s_Birds.Add(bird.transform);
             }
             // Their songs (AUD-002 SFX-32): a phrase every so often from up in the branches.
             var song = new GameObject("BirdSong").transform;
-            song.SetParent(trees);
+            song.SetParent(birdTree != null ? birdTree.transform : trees);
             song.position = OnGround(birdSpot.x, birdSpot.z) + Vector3.up * 3.9f;
             song.gameObject.AddComponent<BirdSong>().Configure("SFX-32", 8f, 20f, 0.45f, 1.4f);
 
