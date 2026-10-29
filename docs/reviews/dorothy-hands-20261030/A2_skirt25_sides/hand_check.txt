@@ -1,0 +1,25 @@
+muscle dof 0: Left Arm Twist In-Out default -90..90
+muscle dof 1: Left Arm Front-Back default -100..100
+muscle dof 2: Left Arm Down-Up default -60..100
+== Dorothy: cloth tris 2541, hand/forearm verts 1692
+Idle  : 0 0 0 50 0 0 0 0  -> 50 hand/forearm vertices inside the cloth over 8 frames, deepest 1.9 cm
+Walk  : 665 648 476 629 750 400 179 211  -> 3958 hand/forearm vertices inside the cloth over 8 frames, deepest 16.6 cm
+Jog   : 57 256 2 114 6 14 21 305  -> 775 hand/forearm vertices inside the cloth over 8 frames, deepest 5.5 cm
+Run   : 0 0 6 98 0 0 0 566  -> 670 hand/forearm vertices inside the cloth over 8 frames, deepest 14.1 cm
+Throw : 519 144 0 0 0 200 392 497  -> 1752 hand/forearm vertices inside the cloth over 8 frames, deepest 15.2 cm
+Dorothy TOTAL 7205
+== DorothyOz: cloth tris 2541, hand/forearm verts 1692
+Idle  : 0 0 56 102 0 0 0 4  -> 162 hand/forearm vertices inside the cloth over 8 frames, deepest 3.9 cm
+Walk  : 749 725 522 755 874 541 144 423  -> 4733 hand/forearm vertices inside the cloth over 8 frames, deepest 19.3 cm
+Jog   : 49 196 12 101 10 12 22 320  -> 722 hand/forearm vertices inside the cloth over 8 frames, deepest 5.3 cm
+Run   : 0 0 57 175 0 0 0 613  -> 845 hand/forearm vertices inside the cloth over 8 frames, deepest 13.4 cm
+Throw : 359 228 0 0 17 349 418 388  -> 1759 hand/forearm vertices inside the cloth over 8 frames, deepest 15.8 cm
+DorothyOz TOTAL 8221
+== DorothyKansas: cloth tris 1736, hand/forearm verts 2094
+Idle  : 0 0 0 129 0 0 0 0  -> 129 hand/forearm vertices inside the cloth over 8 frames, deepest 1.2 cm
+Walk  : 58 909 562 918 1151 428 133 196  -> 4355 hand/forearm vertices inside the cloth over 8 frames, deepest 12.8 cm
+Jog   : 520 550 11 497 0 9 727 771  -> 3085 hand/forearm vertices inside the cloth over 8 frames, deepest 8.6 cm
+Run   : 0 0 750 150 0 0 0 847  -> 1747 hand/forearm vertices inside the cloth over 8 frames, deepest 5.4 cm
+Throw : 219 149 0 0 0 204 7 22  -> 601 hand/forearm vertices inside the cloth over 8 frames, deepest 5.4 cm
+DorothyKansas TOTAL 9917
+ALL MODELS: 25343

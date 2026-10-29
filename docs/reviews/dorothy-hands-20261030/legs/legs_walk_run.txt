@@ -1,0 +1,19 @@
+A25 oz: Walk   (1.03s): 0 0 1(1.8cm) 0 0 0 1(1.8cm) 0   -> 2 poking vertices over 8 frames, deepest 1.8 cm (below the hem, fine: 17), highest ankle 0.21 m, lowest vertex -1.9 cm  [ front/knee:1 back/knee:1 ]
+A25 oz: Run    (0.63s): 0 3(1.6cm) 180(9.3cm) 66(6.6cm) 2(2.7cm) 7(4.8cm) 222(13.9cm) 191(7.0cm)   -> 671 poking vertices over 8 frames, deepest 13.9 cm (below the hem, fine: 140), highest ankle 0.54 m, lowest vertex -2.1 cm  [ front/knee:3 side/shoe:571 front/shin:15 front/shoe:57 side/shin:2 back/shin:17 back/knee:3 back/shoe:3 ]
+A25 oz: TOTAL poking leg vertices: 673
+A25 kansas: Walk   (1.03s): 0 0 0 0 0 0 0 0   -> 0 poking vertices over 8 frames, deepest 0.0 cm (below the hem, fine: 3), highest ankle 0.23 m, lowest vertex -1.3 cm  [ ]
+A25 kansas: Run    (0.63s): 0 0 5(5.8cm) 5(1.0cm) 1(1.9cm) 6(12.0cm) 92(8.1cm) 214(5.5cm)   -> 323 poking vertices over 8 frames, deepest 12.0 cm (below the hem, fine: 252), highest ankle 0.60 m, lowest vertex -0.6 cm  [ side/shoe:309 front/shoe:5 side/shin:1 side/knee:6 back/shin:2 ]
+A25 kansas: TOTAL poking leg vertices: 323
+A25side oz: Walk   (1.03s): 0 0 1(1.8cm) 0 0 0 1(1.8cm) 0   -> 2 poking vertices over 8 frames, deepest 1.8 cm (below the hem, fine: 17), highest ankle 0.21 m, lowest vertex -1.9 cm  [ front/knee:1 back/knee:1 ]
+A25side oz: Run    (0.63s): 0 3(1.6cm) 180(7.9cm) 5(6.6cm) 2(2.7cm) 7(4.8cm) 216(9.8cm) 74(3.5cm)   -> 487 poking vertices over 8 frames, deepest 9.8 cm (below the hem, fine: 140), highest ankle 0.54 m, lowest vertex -2.1 cm  [ front/knee:3 side/shoe:447 front/shin:15 side/shin:2 back/shin:17 back/knee:3 ]
+A25side oz: TOTAL poking leg vertices: 489
+A25side kansas: Walk   (1.03s): 0 0 0 0 0 0 0 0   -> 0 poking vertices over 8 frames, deepest 0.0 cm (below the hem, fine: 3), highest ankle 0.23 m, lowest vertex -1.3 cm  [ ]
+A25side kansas: Run    (0.63s): 0 0 5(5.8cm) 0 1(1.9cm) 6(12.0cm) 92(8.1cm) 32(4.9cm)   -> 136 poking vertices over 8 frames, deepest 12.0 cm (below the hem, fine: 252), highest ankle 0.60 m, lowest vertex -0.6 cm  [ side/shoe:127 side/shin:1 side/knee:6 back/shin:2 ]
+A25side kansas: TOTAL poking leg vertices: 136
+A35side_arm44 oz: Walk   (1.03s): 0 0 1(1.8cm) 0 0 0 1(1.8cm) 0   -> 2 poking vertices over 8 frames, deepest 1.8 cm (below the hem, fine: 17), highest ankle 0.21 m, lowest vertex -1.9 cm  [ front/knee:1 back/knee:1 ]
+A35side_arm44 oz: Run    (0.63s): 0 3(1.6cm) 180(7.9cm) 17(6.6cm) 2(2.7cm) 7(4.8cm) 216(10.1cm) 85(3.7cm)   -> 510 poking vertices over 8 frames, deepest 10.1 cm (below the hem, fine: 140), highest ankle 0.54 m, lowest vertex -2.0 cm  [ front/knee:3 side/shoe:458 front/shin:15 front/shoe:12 side/shin:2 back/shin:17 back/knee:3 ]
+A35side_arm44 oz: TOTAL poking leg vertices: 512
+A35side_arm44 kansas: Walk   (1.03s): 0 0 0 0 0 0 0 0   -> 0 poking vertices over 8 frames, deepest 0.0 cm (below the hem, fine: 3), highest ankle 0.23 m, lowest vertex -1.3 cm  [ ]
+A35side_arm44 kansas: Run    (0.63s): 0 0 5(5.8cm) 0 1(1.9cm) 6(12.0cm) 92(8.1cm) 33(4.9cm)   -> 137 poking vertices over 8 frames, deepest 12.0 cm (below the hem, fine: 252), highest ankle 0.60 m, lowest vertex -0.6 cm  [ side/shoe:128 side/shin:1 side/knee:6 back/shin:2 ]
+A35side_arm44 kansas: TOTAL poking leg vertices: 137
+Committed baselines (a2ecc59 Oz, 0db1e0c Kansas): Oz Walk 2 / Run 454 (9.2 cm); Kansas Walk 0 / Run 122 (12.0 cm)

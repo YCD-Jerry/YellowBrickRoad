@@ -157,7 +157,7 @@ namespace YBR.EditorTools
         /// (a hanging arm about 20 degrees further out) and her hands stay clear of the bell skirt and
         /// apron (user, 2026-10-30: "his hands clip into the skirt while just walking"). Raised arms are unchanged.
         /// </summary>
-        const float k_DorothyArmDownLimit = -40f;
+        const float k_DorothyArmDownLimit = -44f;
 
         static void ArmsClearOfSkirt(ModelImporter importer)
         {

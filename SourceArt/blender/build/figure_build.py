@@ -55,6 +55,8 @@ FIGURES = {
     # her hair bun on top. (A try from the A-pose v2 images was stopped by the commander, 2026-10-28.)
     "Henry": ("henry", 1.78, "Henry", None),
     "Em": ("em_h31", 1.68, "Em", None),   # H3.1 from the front view only (2026-10-29): P2.0 multiview gave her a second face three times
+    # ART-167: the Guardian of the Gates (Chapter 6), 1.75 m without the hat per EMERALD_CITY_ASSETS; his top hat adds ~0.2 m.
+    "Guardian": ("ec_gateguardian", 1.95, "Guardian", None),
 }
 
 
@@ -202,6 +204,12 @@ SKIRT_CURVE = float(os.environ.get("SKIRT_CURVE", 1.0))            # 0 = smooths
 SKIRT_SIDE_BLEND = 0.07     # m either side of the centre line over which left blends into right
 SKIRT_SHIN_RADIUS = 0.075   # m from a shin bone: closer than this (and below the knee) is leg, not skirt
 SKIRT_THIGH_RADIUS = 0.07   # m from a thigh bone, for a 1.45 m figure: closer than this is the thigh's skin, not skirt
+# Dorothy's bell skirt drawn in where her hands swing past it (2026-10-30, user: her hands sank into the skirt and
+# apron as she walked; commander chose this over more skirt bones): from just below the waist to mid-thigh the cloth
+# stands this much less far out from the hips' axis, fading to nothing at the waist and at the knee, so the hem
+# keeps its width for the legs. Never closer than SKIRT_NARROW_CLEAR outside the thigh's skin.
+SKIRT_NARROW = float(os.environ.get("SKIRT_NARROW", "0.35"))
+SKIRT_NARROW_CLEAR = 0.03
 
 # Skirt bones (2026-10-28, commander's step 2): four bones under the Hips, front/back/left/right, from the waist
 # to the hem. Not Humanoid bones, so the avatar is unchanged; Scripts/Gameplay/SkirtSpring.cs swings them clear
@@ -244,7 +252,51 @@ def add_skirt_bones(armature, body, hips, waist, hem, shell):
     bpy.ops.object.mode_set(mode="OBJECT")
 
 
-def skirt_weights(armature, body, floor=0.2):
+def narrow_skirt(body, hips, waist, knee_z, thighs, near, thigh_radius, shell, amount):
+    """Draws the skirt shell in towards the hips' axis by up to `amount` (a fraction of its distance out) in the band
+    her hands swing through: full from 4 cm below the hips to mid-thigh, smoothly to nothing at the waist and at the
+    knee. Horizontal and sideways only; apron and dress at one height shrink alike, so the apron stays on top. A point that would
+    come within SKIRT_NARROW_CLEAR of the thigh's skin stops short. Returns the shell with the new positions."""
+    top = hips.z - 0.04
+    mid = (thighs[0][0].z + thighs[0][1].z) / 2
+
+    def smooth(x):
+        x = max(0.0, min(1.0, x))
+        return x * x * (3 - 2 * x)
+
+    inv = body.matrix_world.inverted()
+    out = []
+    moved = 0
+    for v, c in shell:
+        if c.z >= top:
+            k = smooth((waist - c.z) / max(1e-4, waist - top))
+        elif c.z >= mid:
+            k = 1.0
+        else:
+            k = smooth((c.z - knee_z) / max(1e-4, mid - knee_z))
+        if k <= 0:
+            out.append((v, c))
+            continue
+        flat = Vector((c.x - hips.x, c.y - hips.y, 0.0))
+        # Sideways only (x is her left-right): her hands pass at her sides, while the running knee needs the room
+        # in front (drawing the front in too made the Run check's knee pokes rise by half).
+        side = flat.x * flat.x / max(1e-8, flat.length_squared)
+        s = 1.0 - amount * k * side
+        while s < 1.0:
+            p = Vector((hips.x, hips.y, c.z)) + flat * s
+            if near(p, thighs) >= thigh_radius + SKIRT_NARROW_CLEAR:
+                break
+            s = min(1.0, s + 0.02)
+        if s < 1.0:
+            c = Vector((hips.x, hips.y, c.z)) + flat * s
+            v.co = inv @ c
+            moved += 1
+        out.append((v, c))
+    print(f"[figure_build] skirt drawn in by up to {amount:.0%} between z {mid:.3f} and {top:.3f}: {moved} vertices")
+    return out
+
+
+def skirt_weights(armature, body, floor=0.2, narrow=0.0):
     """Re-weights the skirt shell of a Dorothy model, or the Witch's robe (bones mixamorig:*), from the waist down
     to `floor` m (the Witch's robe reaches 0.17 m, so hers goes to the ground; shoes are left out by their Foot/Toe
     weights). Returns (vertex count, waist z, hem z)."""
@@ -301,6 +353,8 @@ def skirt_weights(armature, body, floor=0.2):
             continue     # the thigh itself
         shell.append((v, c))
     hem = min(c.z for _, c in shell)
+    if narrow > 0:
+        shell = narrow_skirt(body, hips, waist, knee_z, thighs, near, thigh_radius, shell, narrow)
     skirt_bones = SKIRT_MODE == "bones"
     if skirt_bones:
         add_skirt_bones(armature, body, hips, waist, hem, shell)
@@ -382,7 +436,8 @@ def build(root, only=None):
         if name.startswith("Dorothy") or name == "WitchNorth":
             # 2026-10-28: the Witch's robe was skinned to both legs and tore open between them when she walked
             # (Chapter 1 playtest); it gets Dorothy's skirt bones and SkirtSpring too.
-            n, waist, hem = skirt_weights(armature, body, 0.0 if name == "WitchNorth" else 0.2)
+            n, waist, hem = skirt_weights(armature, body, 0.0 if name == "WitchNorth" else 0.2,
+                                          0.0 if name == "WitchNorth" else SKIRT_NARROW)
             print(f"[figure_build] {name}: skirt re-weighted, {n} vertices, waist {waist:.3f} m, hem {hem:.3f} m")
 
         out = os.path.join(root, "Assets", "_Project", "Art", "Characters", unity_folder)

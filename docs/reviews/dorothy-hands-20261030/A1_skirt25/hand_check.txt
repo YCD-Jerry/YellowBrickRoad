@@ -1,0 +1,25 @@
+muscle dof 0: Left Arm Twist In-Out default -90..90
+muscle dof 1: Left Arm Front-Back default -100..100
+muscle dof 2: Left Arm Down-Up default -60..100
+== Dorothy: cloth tris 2541, hand/forearm verts 1692
+Idle  : 0 0 0 45 0 0 0 0  -> 45 hand/forearm vertices inside the cloth over 8 frames, deepest 1.9 cm
+Walk  : 665 648 447 603 746 368 87 117  -> 3681 hand/forearm vertices inside the cloth over 8 frames, deepest 16.6 cm
+Jog   : 57 247 2 114 6 14 21 309  -> 770 hand/forearm vertices inside the cloth over 8 frames, deepest 5.4 cm
+Run   : 0 0 6 87 0 0 0 573  -> 666 hand/forearm vertices inside the cloth over 8 frames, deepest 14.1 cm
+Throw : 509 139 0 0 0 195 387 497  -> 1727 hand/forearm vertices inside the cloth over 8 frames, deepest 15.2 cm
+Dorothy TOTAL 6889
+== DorothyOz: cloth tris 2541, hand/forearm verts 1692
+Idle  : 0 0 38 71 0 0 0 11  -> 120 hand/forearm vertices inside the cloth over 8 frames, deepest 2.7 cm
+Walk  : 723 725 494 755 831 526 0 304  -> 4358 hand/forearm vertices inside the cloth over 8 frames, deepest 19.3 cm
+Jog   : 49 192 12 101 10 12 22 315  -> 713 hand/forearm vertices inside the cloth over 8 frames, deepest 5.3 cm
+Run   : 0 0 55 172 0 0 0 611  -> 838 hand/forearm vertices inside the cloth over 8 frames, deepest 13.3 cm
+Throw : 344 188 0 0 8 329 423 386  -> 1678 hand/forearm vertices inside the cloth over 8 frames, deepest 15.8 cm
+DorothyOz TOTAL 7707
+== DorothyKansas: cloth tris 1733, hand/forearm verts 2094
+Idle  : 0 0 0 114 0 0 0 0  -> 114 hand/forearm vertices inside the cloth over 8 frames, deepest 1.0 cm
+Walk  : 34 907 482 782 1083 401 0 0  -> 3689 hand/forearm vertices inside the cloth over 8 frames, deepest 12.8 cm
+Jog   : 490 547 8 477 0 0 728 718  -> 2968 hand/forearm vertices inside the cloth over 8 frames, deepest 8.6 cm
+Run   : 0 0 726 150 0 0 0 847  -> 1723 hand/forearm vertices inside the cloth over 8 frames, deepest 5.4 cm
+Throw : 217 51 0 0 0 198 7 22  -> 495 hand/forearm vertices inside the cloth over 8 frames, deepest 4.8 cm
+DorothyKansas TOTAL 8989
+ALL MODELS: 23585
