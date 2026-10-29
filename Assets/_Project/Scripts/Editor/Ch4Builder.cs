@@ -370,7 +370,7 @@ namespace YBR.EditorTools
                 Object.DestroyImmediate(component, true);
             }
             var adjustments = profile.Add<UnityEngine.Rendering.Universal.ColorAdjustments>(true);
-            adjustments.postExposure.Override(-0.6f);
+            adjustments.postExposure.Override(-0.85f);     // -0.6 until RoadClearance pulled the low crowns off the road (lighter by about 0.25 stop)
             adjustments.colorFilter.Override(new Color(0.82f, 0.95f, 0.88f));
             adjustments.saturation.Override(-10f);
             adjustments.contrast.Override(8f);
