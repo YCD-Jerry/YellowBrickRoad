@@ -364,19 +364,25 @@ namespace YBR.EditorTools
                 profile = ScriptableObject.CreateInstance<VolumeProfile>();
                 AssetDatabase.CreateAsset(profile, k_DarkWoodsPath);     // kept, so its GUID stays put
             }
-            foreach (var component in profile.components.ToArray())
+            // One ColorAdjustments, kept and set in place: removing and re-adding it each build left the old
+            // one behind in the file as an orphan sub-asset (two blocks, the profile pointing at either).
+            if (!profile.TryGet<UnityEngine.Rendering.Universal.ColorAdjustments>(out var adjustments))
             {
-                profile.components.Remove(component);
-                Object.DestroyImmediate(component, true);
+                adjustments = profile.Add<UnityEngine.Rendering.Universal.ColorAdjustments>(true);
+                AssetDatabase.AddObjectToAsset(adjustments, profile);
             }
-            var adjustments = profile.Add<UnityEngine.Rendering.Universal.ColorAdjustments>(true);
+            foreach (var orphan in AssetDatabase.LoadAllAssetsAtPath(k_DarkWoodsPath).OfType<VolumeComponent>().ToArray())
+                if (!profile.components.Contains(orphan))
+                {
+                    AssetDatabase.RemoveObjectFromAsset(orphan);
+                    Object.DestroyImmediate(orphan, true);
+                }
+            adjustments.active = true;
             adjustments.postExposure.Override(-0.85f);     // -0.6 until RoadClearance pulled the low crowns off the road (lighter by about 0.25 stop)
             adjustments.colorFilter.Override(new Color(0.82f, 0.95f, 0.88f));
             adjustments.saturation.Override(-10f);
             adjustments.contrast.Override(8f);
-            foreach (var component in profile.components)
-                if (!AssetDatabase.Contains(component))
-                    AssetDatabase.AddObjectToAsset(component, profile);
+            EditorUtility.SetDirty(adjustments);
             EditorUtility.SetDirty(profile);
             AssetDatabase.SaveAssets();
 
