@@ -18,7 +18,7 @@ namespace YBR.Gameplay
         [SerializeField] Animator m_Animator;
         [Tooltip("Travel speed (m/s) the run cycle matches; faster than this the cycle plays faster.")]
         [SerializeField] float m_RunSpeed = 1.8f;
-        [SerializeField] float m_MaxPlaybackRate = 2.2f;
+        [SerializeField] float m_MaxPlaybackRate = 2.6f;
         [SerializeField] float m_SpeedDamping = 0.12f;
 
         NavMeshAgent m_Agent;
@@ -32,6 +32,9 @@ namespace YBR.Gameplay
         {
             m_Agent = GetComponent<NavMeshAgent>();
             m_LastPosition = transform.position;
+            // Scenes built before 2026-10-30 hold 2.2: Toto's 4.5 m/s catch-up needs 2.5x of the 1.8 m/s cycle,
+            // or his feet slide.
+            m_MaxPlaybackRate = Mathf.Max(m_MaxPlaybackRate, 2.6f);
         }
 
         public void SetSitting(bool sitting) => m_Animator.SetBool(k_Sit, sitting);

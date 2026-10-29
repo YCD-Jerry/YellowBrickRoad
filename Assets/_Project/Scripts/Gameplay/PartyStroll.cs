@@ -42,20 +42,23 @@ namespace YBR.Gameplay
             public float Lag;                  // farther than this from her and he runs
             public float Ahead;                // how much he likes spots ahead of her (score per metre)
             public float SideSwitch;           // chance a new spot is on her other side (crossing her path)
+            public float MaxRun, CatchRun;     // his top running speed, and the short burst when catching up (m/s)
         }
 
+        // The user, 2026-10-30: "not too far from her, at most about 3.5 times Dorothy's height" (1.48 m): every
+        // spot within 1.5-5 m of her. Toto "should run at a normal speed": 3.5 m/s, 4.5 for a short catch-up.
         static Profile For(Temper temper) => temper switch
         {
-            Temper.Steady => new Profile { Back = -4.5f, Front = 2.5f, SideMin = 1.6f, SideMax = 3.6f, RetargetMin = 5f, RetargetMax = 8f,
-                JogChance = 0.08f, PauseChance = 0.22f, PauseMin = 1.5f, PauseMax = 3.5f, Walk = 1.3f, Lag = 8f, Ahead = 0f, SideSwitch = 0.15f },
-            Temper.Roamer => new Profile { Back = -3f, Front = 6.5f, SideMin = 1.8f, SideMax = 7f, RetargetMin = 2.5f, RetargetMax = 5f,
-                JogChance = 0.45f, PauseChance = 0.25f, PauseMin = 1f, PauseMax = 3f, Walk = 1.5f, Lag = 9f, Ahead = 0.25f, SideSwitch = 0.35f },
-            Temper.Laggard => new Profile { Back = -7.5f, Front = 1.5f, SideMin = 1.8f, SideMax = 5f, RetargetMin = 4f, RetargetMax = 8f,
-                JogChance = 0.12f, PauseChance = 0.45f, PauseMin = 2f, PauseMax = 5f, Walk = 1.35f, Lag = 9.5f, Ahead = -0.1f, SideSwitch = 0.15f },
-            Temper.Lively => new Profile { Back = -2.5f, Front = 6f, SideMin = 0.9f, SideMax = 5.5f, RetargetMin = 1.5f, RetargetMax = 3.5f,
-                JogChance = 0.6f, PauseChance = 0.25f, PauseMin = 0.8f, PauseMax = 2f, Walk = 1.5f, Lag = 7.5f, Ahead = 0.25f, SideSwitch = 0.35f },
-            _ => new Profile { Back = -4f, Front = 3f, SideMin = 1.6f, SideMax = 4f, RetargetMin = 4f, RetargetMax = 7f,
-                JogChance = 0.2f, PauseChance = 0.25f, PauseMin = 1.5f, PauseMax = 3f, Walk = 1.4f, Lag = 9f, Ahead = 0.05f, SideSwitch = 0.2f },
+            Temper.Steady => new Profile { Back = -4f, Front = 2.5f, SideMin = 1.5f, SideMax = 3.5f, RetargetMin = 5f, RetargetMax = 8f,
+                JogChance = 0.08f, PauseChance = 0.22f, PauseMin = 1.5f, PauseMax = 3.5f, Walk = 1.3f, Ahead = 0f, SideSwitch = 0.15f, MaxRun = 99f, CatchRun = 99f },
+            Temper.Roamer => new Profile { Back = -3f, Front = 4.5f, SideMin = 1.5f, SideMax = 4.5f, RetargetMin = 2.5f, RetargetMax = 5f,
+                JogChance = 0.45f, PauseChance = 0.25f, PauseMin = 1f, PauseMax = 3f, Walk = 1.5f, Ahead = 0.25f, SideSwitch = 0.35f, MaxRun = 99f, CatchRun = 99f },
+            Temper.Laggard => new Profile { Back = -4.8f, Front = 1.5f, SideMin = 1.5f, SideMax = 4f, RetargetMin = 4f, RetargetMax = 8f,
+                JogChance = 0.12f, PauseChance = 0.45f, PauseMin = 2f, PauseMax = 5f, Walk = 1.35f, Ahead = -0.1f, SideSwitch = 0.15f, MaxRun = 99f, CatchRun = 99f },
+            Temper.Lively => new Profile { Back = -2.5f, Front = 4.5f, SideMin = 1f, SideMax = 4.5f, RetargetMin = 1.5f, RetargetMax = 3.5f,
+                JogChance = 0.6f, PauseChance = 0.25f, PauseMin = 0.8f, PauseMax = 2f, Walk = 1.5f, Ahead = 0.25f, SideSwitch = 0.35f, MaxRun = 3.5f, CatchRun = 4.5f },
+            _ => new Profile { Back = -3.5f, Front = 3f, SideMin = 1.5f, SideMax = 3.5f, RetargetMin = 4f, RetargetMax = 7f,
+                JogChance = 0.2f, PauseChance = 0.25f, PauseMin = 1.5f, PauseMax = 3f, Walk = 1.4f, Ahead = 0.05f, SideSwitch = 0.2f, MaxRun = 99f, CatchRun = 99f },
         };
 
         /// <summary>The temper a companion's name suggests (Toto, Scarecrow, TinWoodman/TinMan, Lion).</summary>
@@ -74,9 +77,15 @@ namespace YBR.Gameplay
         }
 
         /// <summary>Never nearer to her than this (m): she keeps room to turn and the camera stays clear.</summary>
-        public const float k_Personal = 1.8f;
+        public const float k_Personal = 1.5f;
+        /// <summary>No spot farther from her than this (m).</summary>
+        public const float k_Reach = 5f;
+        /// <summary>Farther than this (m, full spread) he stops dawdling and jogs back towards her.</summary>
+        public const float k_Drift = 5.5f;
+        /// <summary>Farther than this (m, full spread) he runs.</summary>
+        public const float k_Lag = 8f;
         /// <summary>Two companions' spots stay this far apart (m).</summary>
-        const float k_Apart = 2.4f;
+        const float k_Apart = 2f;
         /// <summary>Interaction points and doors keep this much room round them (m).</summary>
         public const float k_KeepClear = 1.8f;
 
@@ -101,19 +110,26 @@ namespace YBR.Gameplay
         public Gait Current { get; private set; } = Gait.Walk;
         /// <summary>His spot as an offset from her: x to her right, y along her heading.</summary>
         public Vector2 Offset => m_Offset;
+        /// <summary>His top running speed (m/s; 99 = whatever his own run is).</summary>
+        public float MaxRun => m_Profile.MaxRun;
+        /// <summary>His fastest, for a short catch-up (m/s; 99 = no limit of his own).</summary>
+        public float CatchRun => m_Profile.CatchRun;
         /// <summary>How fast he should go now (m/s), from his gait; <paramref name="run"/> is his full run.</summary>
         public float Speed(float herSpeed, float run)
         {
+            run = Mathf.Min(run, m_Profile.MaxRun);
             // A touch quicker than her while she walks, or nobody behind could ever pass her.
             float walk = herSpeed > 0.4f ? Mathf.Max(m_Profile.Walk, herSpeed + 0.35f) : m_Profile.Walk;
             float jog = Mathf.Max(Mathf.Lerp(walk, run, 0.45f), herSpeed * 1.3f);
-            return Current switch
+            float speed = Current switch
             {
                 Gait.Pause => 0f,
                 Gait.Jog => Mathf.Max(Mathf.Min(jog, run), herSpeed * 1.12f),   // never stuck at her heels when she runs
-                Gait.Run => Mathf.Max(run, herSpeed * 1.15f),     // catching up: always gaining on her
+                Gait.Run => Mathf.Min(Mathf.Max(run, herSpeed * 1.15f), Mathf.Max(run, m_Profile.CatchRun)),   // catching up: gaining on her
                 _ => Mathf.Min(walk, run),
             };
+            // Toto never past his burst, however fast she goes; the others have no limit of their own.
+            return Mathf.Min(speed, Mathf.Max(run, m_Profile.CatchRun));
         }
 
         /// <summary>
@@ -127,7 +143,8 @@ namespace YBR.Gameplay
             IReadOnlyList<Vector3> others, IReadOnlyList<Vector3> keepClear, Func<Vector3, bool> walkable, float spread)
         {
             float distance = Flat(self - her).magnitude;
-            float lag = Mathf.Lerp(4.5f, m_Profile.Lag, spread);
+            float lag = Mathf.Lerp(4.5f, k_Lag, spread);
+            float drift = Mathf.Lerp(3.5f, k_Drift, spread);
 
             // Too far behind: drop everything and run to a spot near her (a step behind or beside).
             if (!m_Catching && distance > lag)
@@ -153,7 +170,10 @@ namespace YBR.Gameplay
                 m_NextPick = time;
             }
             if (!m_Catching && time >= m_NextPick)
-                Pick(time, her, heading, self, moving, distance >= k_Personal, others, keepClear, walkable, spread);
+                Pick(time, her, heading, self, moving, distance >= k_Personal && distance < drift, others, keepClear, walkable, spread);
+            // Drifted too far: no more dawdling, back towards her at a jog.
+            if (!m_Catching && distance > drift)
+                m_PauseUntil = 0f;
 
             Goal = Place(her, heading, m_Offset);
             if (m_Catching)
@@ -164,7 +184,7 @@ namespace YBR.Gameplay
             {
                 // A spot that ran away from him (she walks on) is jogged to, whatever he chose.
                 float toGoal = Flat(Goal - self).magnitude;
-                Current = toGoal > 5f ? Gait.Jog : m_Chosen;
+                Current = toGoal > 5f || distance > drift ? Gait.Jog : m_Chosen;
                 if (!moving && toGoal < 0.5f)
                     Current = Gait.Pause;
             }
@@ -207,6 +227,8 @@ namespace YBR.Gameplay
                 }
                 if (offset.magnitude < k_Personal)
                     offset = offset.normalized * k_Personal;
+                if (offset.magnitude > k_Reach * Mathf.Lerp(0.6f, 1f, spread))
+                    offset = offset.normalized * k_Reach * Mathf.Lerp(0.6f, 1f, spread);
                 var spot = Place(her, heading, offset);
                 if (walkable != null && !walkable(spot))
                     continue;

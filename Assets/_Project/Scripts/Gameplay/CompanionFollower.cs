@@ -53,6 +53,12 @@ namespace YBR.Gameplay
         readonly List<Vector3> m_Others = new();
 
         public Mode CurrentMode => m_Mode;
+
+        /// <summary>His run when sent somewhere at a run (Toto's is a small dog's, 3.5 m/s: the user, 2026-10-30).</summary>
+        float RunSpeed => Mathf.Min(m_RunSpeed, m_Stroll.MaxRun);
+
+        /// <summary>His fastest, catching up with her (Toto 4.5 m/s for a short burst).</summary>
+        float CatchSpeed => Mathf.Min(m_RunSpeed, m_Stroll.CatchRun);
         public NavMeshAgent Agent => m_Agent;
 
         /// <summary>How wide he strolls round her while following: 1 the full circle, 0 the old tight follow.</summary>
@@ -126,7 +132,7 @@ namespace YBR.Gameplay
             m_Destination = destination;
             m_Agent.isStopped = false;
             m_Agent.stoppingDistance = 0.2f;
-            m_Agent.speed = run ? m_RunSpeed : m_WalkSpeed;
+            m_Agent.speed = run ? RunSpeed : m_WalkSpeed;
             if (m_Agent.isOnNavMesh)
                 m_Agent.SetDestination(destination);
         }
@@ -138,7 +144,7 @@ namespace YBR.Gameplay
             m_Target = waitFor;
             m_LeadWaitDistance = waitDistance;
             m_Agent.stoppingDistance = 0.3f;
-            m_Agent.speed = m_RunSpeed;
+            m_Agent.speed = RunSpeed;
         }
 
         public void Stay()
@@ -295,7 +301,7 @@ namespace YBR.Gameplay
             {
                 m_Agent.isStopped = false;
                 m_Agent.stoppingDistance = 0.3f;
-                m_Agent.speed = distance > m_CatchUpDistance ? m_RunSpeed : m_WalkSpeed;
+                m_Agent.speed = distance > m_CatchUpDistance ? CatchSpeed : m_WalkSpeed;
                 if (repath)
                 {
                     // A step short of her, on his side of her: never her own feet.
