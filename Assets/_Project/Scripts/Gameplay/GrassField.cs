@@ -573,7 +573,7 @@ namespace YBR.Gameplay
         int Cell(Vector2 p, float roll)
         {
             // Sown thicker than the builders asked, so fewer of the tufts are flowers (about as many as before).
-            float fewer = m_TuftScale > 1.5f ? 1f : 0.7f;
+            float fewer = m_TuftScale > 1.5f ? 1f : 0.35f;
             float daisy = m_DaisyChance * fewer, buttercup = m_ButtercupChance * fewer;
             foreach (var bank in m_FlowerBanks)
             {
@@ -588,7 +588,7 @@ namespace YBR.Gameplay
                 return 2;
             if (roll < daisy + buttercup)
                 return 3;
-            return roll < daisy + buttercup + 0.1f ? 1 : 0;
+            return roll < daisy + buttercup + 0.05f ? 1 : 0;      // wild grass, its white seed heads speckle the meadow if there are more
         }
 
         static readonly Vector2[] k_CellOrigins = { new(0f, 0f), new(0.5f, 0f), new(0f, 0.5f), new(0.5f, 0.5f) };

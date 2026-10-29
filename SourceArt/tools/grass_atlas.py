@@ -1,4 +1,4 @@
-"""Draws the meadow's grass-and-wildflower atlas for Chapter 1 (2 x 2 cells, transparent background):
+"""(Superseded 2026-10-30 by the CC0 atlas, grass_atlas_pack.py; kept for reference.) Draws the meadow's grass-and-wildflower atlas for Chapter 1 (2 x 2 cells, transparent background):
   cell 0 (bottom left)  dense grass blades
   cell 1 (bottom right) taller wild grass with seed heads
   cell 2 (top left)     daisies in grass

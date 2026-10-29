@@ -49,3 +49,13 @@
 
 - 美术流水线找到 CC0 的高质量草丛图集或模型（Quaternius、Poly Haven）后，换掉 `T_OzGrassAtlas.png`（同样 2×2 格、底边是地面）即可，着色器和分布不用改。
 - 草地不需要重建场景：草在场景加载时撒，材质和着色器是共用的，各章打开就是新草。
+
+## 第二轮：换上 CC0 草叶图集（2026-10-30）
+
+美术流水线拼好了 CC0 手绘草叶图集 `T_OzGrassAtlas_CC0.png`（2048²，草叶来自 OpenGameArt 上 FabinhoSC 的两组 CC0 草，雏菊和毛茛用 Quaternius MegaKit 的花头改的，许可见 `SourceArt/free_assets_grass/README.md`）。我这边：
+
+- `SourceArt/tools/grass_atlas_pack.py` 把它拼成 GrassField 读的排列，写回 `T_OzGrassAtlas.png`，所以各章构建器不用改。CC0 图是"上排密草、野草，下排雏菊、毛茛"，我们的是下排密草、野草（Unity 的 v 朝上），所以上下两排对调。另外 CC0 每格的草只占 60% 高，草簇会矮三分之一，所以把每格的草往上拉满（最多 1.5 倍，只拉高不加宽，草叶会细一点）。透明处照旧按 alpha 加权往外扩颜色。
+- 花的比例再降一半（`fewer` 0.7 → 0.35），野草从 10% 降到 5%：CC0 的雏菊大而白，野草的穗也是白的，多了以后草地上满是白点。溪边剩下的白花是第一章构建器设的花坛，本来就该多。
+- 旧的程序画图集脚本 `grass_atlas.py` 留着备查。
+
+截图：`after_cc0_1_low.jpg`、`after_cc0_2_eye.jpg`、`after_cc0_3_high.jpg`（同样三个机位）。草叶的形状比程序画的生动，近看也不再是一样的直条；雏菊的茎比较直，比较简单。性能不变，还是每簇 12 个三角形。
