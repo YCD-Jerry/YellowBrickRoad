@@ -1,0 +1,2 @@
+Ancient: LODGroup=3 size 13.9 x 12.7 x 11.8 m, base y 0.03, pivot offset from crown centre (-0.47, 0.03); tris SM_Tree_Ancient_LOD0=7600 SM_Tree_Ancient_LOD1=12 SM_Tree_Ancient_LOD2=8
+Tall: LODGroup=3 size 6.0 x 5.7 x 14.0 m, base y 0.01, pivot offset from crown centre (0.04, 0.00); tris SM_Tree_Tall_LOD0=7600 SM_Tree_Tall_LOD1=12 SM_Tree_Tall_LOD2=8

@@ -24,12 +24,16 @@ try:
 except ImportError:   # --to-png runs outside Blender
     bpy = None
 
+FOREST = os.path.join("Assets", "_Project", "Art", "Environment", "Forest")
 TREES = {
     # name: (Tripo folder, height in metres)
     "Fruit": ("tree_fruit", 5.5),    # the big apple tree the birds sit in (ART-136 top left)
     "Round": ("tree_round", 8.0),    # Oz's ordinary broadleaf
     "Birch": ("tree_birch", 9.0),
     "Pine": ("tree_pine", 10.0),
+    # The shared forest's own two (ART-195/196, 2026-10-30), in Environment/Forest where ForestPlanting looks for them.
+    "Ancient": ("tree_ancient", 12.0, FOREST),     # the old giant: twisted trunk, burls, moss, roots over the ground
+    "Tall": ("tree_tall", 14.0, FOREST),           # straight pale trunk, bare below, crown high and narrowing
 }
 LODS = (8000,)
 BILLBOARD_PX = 1024     # each view's square in the billboard texture
@@ -163,7 +167,7 @@ def billboard_mesh(obj_name, name, size, planes):
 
 
 def build(root, only=None):
-    for name, (folder, height) in TREES.items():
+    for name, (folder, height, *where) in TREES.items():
         if only and name not in only:
             continue
         stem = f"{folder}_tripo_h31_v1"
@@ -198,7 +202,7 @@ def build(root, only=None):
         for m in body.data.materials:
             m.name = f"M_Tree_{name}"
 
-        out = os.path.join(root, OUT)
+        out = os.path.join(root, where[0] if where else OUT)
         os.makedirs(out, exist_ok=True)
         lods = []
         for i, limit in enumerate(LODS):
@@ -233,8 +237,8 @@ def build(root, only=None):
 def to_png(root):
     """Outside Blender: the trees' JPEG maps become the PNGs the builders look for."""
     from PIL import Image
-    folder = os.path.join(root, OUT)
-    for f in os.listdir(folder):
+    for folder in (os.path.join(root, OUT), os.path.join(root, FOREST)):
+      for f in os.listdir(folder) if os.path.isdir(folder) else []:
         low = f.lower()
         if low.startswith("t_tree_") and low.endswith((".jpeg", ".jpg")):
             src = os.path.join(folder, f)
