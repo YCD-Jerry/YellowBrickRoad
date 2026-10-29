@@ -31,6 +31,29 @@ namespace YBR.EditorTools
         public static float PlazaLift(float roadLift) => roadLift + KerbRise + Clearance;
 
         /// <summary>
+        /// A copy of a flat plaza mesh laid on the ground's own slope: every vertex raised or lowered by how far the
+        /// ground under it differs from the ground at the plaza's centre (Chapter 2, 2026-10-30: the ground fell 4 cm
+        /// one side and rose 4 cm the other; the flat disc floated over the grass on one side and the road cut a line
+        /// across it on the other). `placed` is the plaza's transform, already where it goes; `groundAt` gives the
+        /// ground's height at a world x, z. Plazas built brick by brick on the ground (Chapter 1's) already are.
+        /// </summary>
+        public static Mesh LaidOnGround(Mesh flat, Transform placed, System.Func<float, float, float> groundAt)
+        {
+            var laid = Object.Instantiate(flat);
+            laid.name = flat.name + "_Laid";
+            float centre = groundAt(placed.position.x, placed.position.z);
+            var vertices = laid.vertices;
+            for (int i = 0; i < vertices.Length; i++)
+            {
+                var world = placed.TransformPoint(vertices[i]);
+                vertices[i].y += (groundAt(world.x, world.z) - centre) / Mathf.Max(0.0001f, placed.lossyScale.y);
+            }
+            laid.vertices = vertices;
+            laid.RecalculateBounds();
+            return laid;
+        }
+
+        /// <summary>
         /// The part of `line` from `Tuck` inside the plaza's rim on (the plaza at `centre`, `radius` across): its first
         /// point is exactly where the line crosses that inner circle, so every road runs the same way under the rim.
         /// Empty if the line never leaves the plaza.
