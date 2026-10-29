@@ -58,9 +58,6 @@ namespace YBR.EditorTools
         /// <summary>Radius of the brick plaza at the fork; paths and roads start or end just inside its rim.</summary>
         const float k_PlazaRadius = 5f;
 
-        static Vector2[] OutsidePlaza(Vector2[] line, Vector2 fork) =>
-            line.Where(p => Vector2.Distance(p, fork) > k_PlazaRadius - 0.35f).ToArray();
-
         /// <summary>A point on the ground, `lift` above it.</summary>
         static Vector3 OnGround(float x, float z, float lift = 0f) => new(x, OzLand.GroundHeight(x, z) + lift, z);
 
@@ -78,12 +75,12 @@ namespace YBR.EditorTools
             s_StoryFigureController = null;
             ProjectSetup.EnsureFolder(k_MaterialDir);
             OzMaterials();
-            // Everything that meets at the fork stops under the plaza's rim.
+            // Every road at the fork runs on under the plaza's rim (PlazaJoin).
             var fork = new Vector2(k_RoadStart.x, k_RoadStart.z);
             // The yellow brick road is the one that crosses the seam into Chapter 2 (straightened there in the tile).
-            s_Yellow = OutsidePlaza(Curve(TileExport.SeamRoad(k_YellowBends)), fork);
-            s_Red = OutsidePlaza(Curve(k_RedBends), fork);
-            s_Green = OutsidePlaza(Curve(k_GreenBends), fork);
+            s_Yellow = PlazaJoin.RoadFrom(Curve(TileExport.SeamRoad(k_YellowBends)), fork, k_PlazaRadius);
+            s_Red = PlazaJoin.RoadFrom(Curve(k_RedBends), fork, k_PlazaRadius);
+            s_Green = PlazaJoin.RoadFrom(Curve(k_GreenBends), fork, k_PlazaRadius);
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             SetupLighting(out var sun);
@@ -150,7 +147,8 @@ namespace YBR.EditorTools
             // ---- Outside: three things to look at ----
             lookAround.Add(Spot("Flowers", meadow, OnGround(flowerSpot.x, flowerSpot.z, 0.4f), UI("ui_prompt_look"), 2.4f, null));
             // On the house side of the bird tree, where the birds sit (BuildMeadowPlants).
-            var birdWatch = birdSpot + new Vector3(-birdSpot.x, 0f, -birdSpot.z).normalized * 3.2f;
+            // Far enough back that the view, behind her and looking up, finds them above her bonnet, not behind it.
+            var birdWatch = birdSpot + new Vector3(-birdSpot.x, 0f, -birdSpot.z).normalized * 5.5f;
             lookAround.Add(Spot("Birds", meadow, OnGround(birdWatch.x, birdWatch.z, 1.2f), UI("ui_prompt_look"), 2.2f, null));
             lookAround.Add(Spot("Brook", meadow, OnGround(brookSpot.x, brookSpot.z, 0.3f), UI("ui_prompt_look"), 2.4f, null));
 
@@ -158,7 +156,10 @@ namespace YBR.EditorTools
             Mat("Stocking", new Color(0.12f, 0.1f, 0.12f));
             var corner = new GameObject("Corner").transform;
             corner.SetParent(meadow);
-            corner.position = new Vector3(4.3f, 0f, -3.6f);
+            // Under the house's east wall at its southern corner (the user, 2026-10-29/30: "the house's bottom log on the
+            // east side is the beam, so she lies under the house"; "the beam still stands out on its own"): the house
+            // itself is what lies on her. The spot is on the feet's side.
+            corner.position = new Vector3(4.3f, 0f, -2.7f);
             GameObject beam;
             Transform feet, cornerShoes;
             var feetModel = PropModel($"{k_EnvironmentArt}/SM_WitchFeetBeam.fbx");
@@ -166,17 +167,19 @@ namespace YBR.EditorTools
             {
                 // ART-193 from Tripo: the sill beam, her legs in plain dark stockings and the silver shoes, as three
                 // parts (the legs vanish, the shoes stay). Origin under the beam's middle, the feet towards -z.
-                // Solid: a box round the beam; the legs and shoes are not.
+                // Not solid: the house over them is.
                 var placed = (GameObject)PrefabUtility.InstantiatePrefab(feetModel, corner);
                 placed.name = "WitchFeetBeam";
-                // Turned so the feet stick out south-east, into the open meadow, away from the house's walls.
-                placed.transform.SetPositionAndRotation(corner.position, Quaternion.Euler(0f, -32f, 0f));
+                // The feet (its -z) point east; everything above the ankles is in under the east wall's bottom log
+                // (the shell's sill: x 3.58, 0.1-0.4 m up; its south wall at z -3.15), so only the ankles and the
+                // shoes come out from under the house.
+                placed.transform.SetPositionAndRotation(new Vector3(3.30f, 0f, corner.position.z), Quaternion.Euler(0f, -90f, 0f));
                 var skin = TripoSkin("WitchFeetBeam");
                 // The shoes their own silver: the same picture, metallic and a little cooler.
-                var silver = Mat("Ch1_WitchShoesSilver", new Color(1.15f, 1.2f, 1.28f));
+                var silver = Mat("Ch1_WitchShoesSilver", new Color(1.05f, 1.1f, 1.2f));
                 silver.SetTexture("_BaseMap", skin != null ? skin.GetTexture("_BaseMap") : null);
-                silver.SetFloat("_Metallic", 0.35f);
-                silver.SetFloat("_Smoothness", 0.7f);
+                silver.SetFloat("_Metallic", 0.55f);     // white at 0.35, dark in the shade at 0.8 (2026-10-30)
+                silver.SetFloat("_Smoothness", 0.78f);
                 EditorUtility.SetDirty(silver);
                 Transform Part(string suffix) => placed.GetComponentsInChildren<Transform>().First(t => t.name.EndsWith(suffix));
                 beam = Part("_Beam").gameObject;
@@ -184,11 +187,8 @@ namespace YBR.EditorTools
                 cornerShoes = Part("_Shoes");
                 foreach (var renderer in placed.GetComponentsInChildren<Renderer>())
                     renderer.sharedMaterial = renderer.transform == cornerShoes ? silver : skin ?? renderer.sharedMaterial;
-                var beamRenderer = beam.GetComponent<Renderer>();
-                var solid = beam.AddComponent<BoxCollider>();
-                var size = beamRenderer.localBounds;
-                solid.center = size.center;
-                solid.size = size.size;
+                // The model's own beam would stand out against the wall as a separate block: the house is the beam.
+                beam.SetActive(false);
                 feet.name = "WitchFeet";
                 cornerShoes.name = "CornerShoes";
             }
@@ -209,7 +209,7 @@ namespace YBR.EditorTools
                 }
             }
             var cornerSpot = corner.gameObject.AddComponent<Interactable>();
-            cornerSpot.Configure(UI("ui_prompt_look"), InteractionKind.Press, 2.4f, beam.GetComponent<Renderer>());
+            cornerSpot.Configure(UI("ui_prompt_look"), InteractionKind.Press, 2.4f, cornerShoes.GetComponentInChildren<Renderer>());
 
             // ---- The Witch of the North and three Munchkins (stand-ins), waiting in the trees ----
             var treeLine = Marker("TreeLine", meadow, new Vector3(-15f, k_FigureHalfHeight, -15f));
@@ -352,6 +352,7 @@ namespace YBR.EditorTools
             SetArray(director, "m_Munchkins", munchkins);
             SetArray(director, "m_Birds", s_Birds.ToArray());
             Set(director, "m_TreeLine", treeLine);
+            Set(director, "m_WitchSmoke", WitchSmoke(meadow));
             Set(director, "m_DorothyBody", player.transform.Find("Body").GetComponent<Renderer>());
             Set(director, "m_GinghamDress", gingham);
             Set(director, "m_DorothyOz", ozBody);
@@ -1199,13 +1200,14 @@ namespace YBR.EditorTools
         /// The round plaza where the three roads part, after ART-136 v2 (the user, 2026-10-28: "let the three
         /// roads spiral inside the circle"): bricks laid in rings, each coloured by the band it falls in, three
         /// bands (yellow, deep blue, red) winding one and a quarter turns in to a centre stone and each opening
-        /// at the rim onto its own road. A kerb round the rim, open where the roads come in. Built here rather
-        /// than in Blender so every brick sits on the ground under it. The roads' ends stop under it. Walked
-        /// on: no collider (the ground's is under it).
+        /// at the rim onto its own road. Built here rather than in Blender so every brick sits on the ground under
+        /// it. The roads run on under its rim and it lies just above their kerbs (PlazaJoin), so it is brick to
+        /// brick all round with nothing between (the user, 2026-10-29/30). Walked on: no collider (the ground's is
+        /// under it).
         /// </summary>
         static void BrickPlaza(Transform parent, Vector3 centre, float lift)
         {
-            const float joint = 0.02f, brickHeight = 0.06f, pitch = 0.17f, brickLong = 0.30f, kerbWidth = 0.18f;
+            const float joint = 0.02f, brickHeight = 0.06f, ringWidth = 0.17f, brickLong = 0.30f;
             const float turns = 1.25f;
             var palettes = new[] { "Yellow", "Blue", "Red" };
             // Where the roads leave the rim (degrees, x towards z; k_*Bends): yellow -90, blue -10, red 190. The
@@ -1264,14 +1266,16 @@ namespace YBR.EditorTools
             for (int ring = 0; ring < bedRings; ring++)
                 for (int seg = 0; seg < bedSegments; seg++)
                 {
-                    float r0 = k_PlazaRadius * ring / bedRings, r1 = k_PlazaRadius * (ring + 1) / bedRings;
                     float a0 = 360f * seg / bedSegments, a1 = 360f * (seg + 1) / bedSegments;
+                    float r0 = k_PlazaRadius * ring / bedRings, r1 = k_PlazaRadius * (ring + 1) / bedRings;
                     Quad(OnPlaza(r0, a0, -0.03f), OnPlaza(r0, a1, -0.03f), OnPlaza(r1, a1, -0.03f), OnPlaza(r1, a0, -0.03f), 3, true);
                 }
 
             // Bricks in rings, every other ring set half a brick round.
-            float inner = 0.34f, outer = k_PlazaRadius - kerbWidth;
-            int rings = Mathf.CeilToInt((outer - inner) / pitch);
+            // Whole rings from the centre stone to the rim (about 17 cm each), so the last is no sliver.
+            float inner = 0.34f, outer = k_PlazaRadius;
+            int rings = Mathf.RoundToInt((outer - inner) / ringWidth);
+            float pitch = (outer - inner) / rings;
             for (int ring = 0; ring < rings; ring++)
             {
                 float r0 = inner + ring * pitch + joint / 2f, r1 = Mathf.Min(outer, inner + (ring + 1) * pitch) - joint / 2f, mid = (r0 + r1) / 2f;
@@ -1289,20 +1293,6 @@ namespace YBR.EditorTools
             // The centre stone.
             Block(0f, inner - joint, 0f, 360f, 0.004f, brickHeight, 4);
 
-            // The kerb: stones round the rim, in the colour of the band they edge, open where a road comes in.
-            var roadAngles = new[] { s_Yellow, s_Green, s_Red }
-                .Where(line => line != null && line.Length > 0)
-                .Select(line => Mathf.Atan2(line[0].y - c.y, line[0].x - c.x) * Mathf.Rad2Deg).ToArray();
-            float mouthHalf = Mathf.Asin(1.35f / k_PlazaRadius) * Mathf.Rad2Deg;
-            int stones = Mathf.RoundToInt(2f * Mathf.PI * k_PlazaRadius / 0.45f);
-            for (int i = 0; i < stones; i++)
-            {
-                float a0 = 360f * i / stones + 0.3f, a1 = 360f * (i + 1) / stones - 0.3f, mid = (a0 + a1) / 2f;
-                if (roadAngles.Any(road => Mathf.Abs(Mathf.DeltaAngle(mid, road)) < mouthHalf))
-                    continue;
-                int band = Band(k_PlazaRadius, mid);
-                Block(k_PlazaRadius - kerbWidth + joint / 2f, k_PlazaRadius, a0, a1, 0.025f, brickHeight + 0.06f, band * k_RoadSlots.Length + 4);
-            }
 
             var mesh = new Mesh { name = "Ch1_SpiralPlaza", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
             mesh.SetVertices(vertices);
@@ -1366,7 +1356,7 @@ namespace YBR.EditorTools
             GrassField.Lane Lane(Vector2[] points, float halfWidth) => new() { Points = points, HalfWidth = halfWidth };
             field.Configure(material,
                 new[] { Lane(s_Yellow, 1.3f), Lane(s_Red, 1.3f), Lane(s_Green, 1.3f), Lane(OzLand.Brook, 1.5f) },
-                new[] { new Vector3(k_RoadStart.x, k_RoadStart.z, k_PlazaRadius - 0.1f), new Vector3(-24f, 22f, 2.6f), new Vector3(4.3f, -3.6f, 1.0f) },
+                new[] { new Vector3(k_RoadStart.x, k_RoadStart.z, k_PlazaRadius - 0.1f), new Vector3(-24f, 22f, 2.6f), new Vector3(3.9f, -2.7f, 0.9f) },
                 new[] { new Rect(-4.6f, -4.2f, 9.2f, 8.4f) },
                 new[] { new Vector3(flowerSpot.x, flowerSpot.z, 4.5f), new Vector3(12f, 6f, 4f), new Vector3(-14f, -20f, 5f) });
 
@@ -1490,7 +1480,7 @@ namespace YBR.EditorTools
                 blue.name = "BlueBrickRoad";
             BrickRoad("Red", paths, s_Red, 0.055f);
             yellow = BrickRoad("Yellow", paths, s_Yellow, 0.055f);
-            BrickPlaza(paths, k_RoadStart, 0.07f);
+            BrickPlaza(paths, k_RoadStart, PlazaJoin.PlazaLift(0.055f));     // on the roads' ends, above their kerbs
             roadStart = Marker("RoadStart", paths, OnGround(k_RoadStart.x, k_RoadStart.z));
         }
 
@@ -1652,6 +1642,80 @@ namespace YBR.EditorTools
             return material;
         }
 
+        /// <summary>
+        /// The wisp of pale blue-green smoke the Witch of the North leaves as she goes (the user, 2026-10-29: her
+        /// spin and shrink looked comic; "let her turn into a wisp of smoke and vanish"): one soft puff that
+        /// rises, curls and thins in about two and a half seconds. Stopped until the director plays it.
+        /// </summary>
+        static ParticleSystem WitchSmoke(Transform parent)
+        {
+            var go = new GameObject("WitchSmoke");
+            go.transform.SetParent(parent);
+            var smoke = go.AddComponent<ParticleSystem>();
+            smoke.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = smoke.main;
+            main.playOnAwake = false;
+            main.loop = false;
+            main.duration = 1f;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(1.6f, 2.6f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.25f, 0.8f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.45f, 1.0f);
+            main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+            main.startColor = new Color(0.8f, 0.9f, 0.92f, 0.7f);
+            main.gravityModifier = -0.05f;
+            main.maxParticles = 120;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+
+            var emission = smoke.emission;
+            emission.rateOverTime = 0f;
+            emission.SetBursts(new[] { new ParticleSystem.Burst(0f, 40), new ParticleSystem.Burst(0.12f, 24), new ParticleSystem.Burst(0.3f, 12) });
+
+            // From her height, out of a small upward cone: a column that leans and curls as it rises.
+            var shape = smoke.shape;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.angle = 14f;
+            shape.radius = 0.3f;
+            shape.rotation = new Vector3(-90f, 0f, 0f);
+            shape.position = new Vector3(0f, 0.2f, 0f);
+
+            var noise = smoke.noise;
+            noise.enabled = true;
+            noise.strength = 0.35f;
+            noise.frequency = 0.6f;
+            noise.scrollSpeed = 0.4f;
+
+            var size = smoke.sizeOverLifetime;
+            size.enabled = true;
+            size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, 0.6f, 1f, 1.8f));
+
+            var spin = smoke.rotationOverLifetime;
+            spin.enabled = true;
+            spin.z = new ParticleSystem.MinMaxCurve(-0.7f, 0.7f);
+
+            var colour = smoke.colorOverLifetime;
+            colour.enabled = true;
+            var fade = new Gradient();
+            fade.SetKeys(
+                new[] { new GradientColorKey(new Color(0.78f, 0.9f, 0.9f), 0f), new GradientColorKey(new Color(0.94f, 0.97f, 1f), 1f) },
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.85f, 0.12f), new GradientAlphaKey(0.4f, 0.6f), new GradientAlphaKey(0f, 1f) });
+            colour.color = fade;
+
+            var renderer = go.GetComponent<ParticleSystemRenderer>();
+            var material = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit"));
+            material.SetFloat("_Surface", 1f);
+            material.SetFloat("_Blend", 0f);
+            material.SetOverrideTag("RenderType", "Transparent");
+            material.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha);
+            material.SetInt("_DstBlend", (int)BlendMode.OneMinusSrcAlpha);
+            material.SetInt("_ZWrite", 0);
+            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            material.renderQueue = (int)RenderQueue.Transparent;
+            material.SetTexture("_BaseMap", AssetDatabase.GetBuiltinExtraResource<Texture2D>("Default-Particle.psd"));
+            material.SetColor("_BaseColor", Color.white);
+            renderer.sharedMaterial = SaveMaterial("Ch1_WitchSmoke", material);
+            return smoke;
+        }
+
         /// <summary>A sunflower whose stem would grow out of a tree trunk (the trees come after the farms) is dropped.</summary>
         static void ClearSunflowersFromTrunks(Transform meadow)
         {
@@ -1739,6 +1803,180 @@ namespace YBR.EditorTools
             return material;
         }
 
+        /// <summary>
+        /// Where a Munchkin house's stone plinth runs, in the house's own space: the middle of the round wall and
+        /// its radius every 9 degrees (measured off the model at the plinth's height, 0.33-0.5 m; the model's wall
+        /// is not centred on its origin).
+        /// </summary>
+        static (Vector2 centre, float[] rim) MunchkinPlinth(GameObject house)
+        {
+            const int sectors = 40;
+            var band = new List<Vector3>();
+            foreach (var filter in house.GetComponentsInChildren<MeshFilter>())
+            {
+                var toHouse = house.transform.worldToLocalMatrix * filter.transform.localToWorldMatrix;
+                foreach (var v in filter.sharedMesh.vertices)
+                {
+                    var p = toHouse.MultiplyPoint3x4(v);
+                    if (p.y > 0.33f && p.y < 0.5f)
+                        band.Add(p);
+                }
+            }
+            var centre = band.Count > 0 ? new Vector2(band.Average(p => p.x), band.Average(p => p.z)) : Vector2.zero;
+            var rim = new float[sectors];
+            foreach (var p in band)
+            {
+                var d = new Vector2(p.x, p.z) - centre;
+                int sector = Mathf.FloorToInt(Mathf.Repeat(Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg, 360f) / (360f / sectors)) % sectors;
+                rim[sector] = Mathf.Max(rim[sector], d.magnitude);
+            }
+            // The steps and the door's stones stick out of the ring: each sector takes the middle of itself and
+            // its neighbours, and an empty one its neighbours'.
+            var smooth = new float[sectors];
+            for (int i = 0; i < sectors; i++)
+            {
+                var three = new[] { rim[(i + sectors - 1) % sectors], rim[i], rim[(i + 1) % sectors] }.Where(r => r > 0f).OrderBy(r => r).ToArray();
+                smooth[i] = three.Length == 0 ? 2.3f : three[three.Length / 2];
+            }
+            return (centre, smooth);
+        }
+
+        /// <summary>
+        /// A ring of stones under a Munchkin house's plinth, from just under it down into the ground (the user,
+        /// 2026-10-30: the model's plinth stood 0.35 m up on nothing, with daylight under it). Two courses of
+        /// rough stones in running bond with dark mortar behind the joints; where the ground falls away the
+        /// stones go down with it, always 0.25 m into the ground. Solid: the house's capsule covers it.
+        /// </summary>
+        static void MunchkinFooting(GameObject house)
+        {
+            var (centre, rim) = MunchkinPlinth(house);
+            int sectors = rim.Length;
+            var random = new System.Random(Mathf.RoundToInt(house.transform.position.x * 31f + house.transform.position.z * 17f));
+            float R() => (float)random.NextDouble();
+            var vertices = new List<Vector3>();
+            var triangles = new[] { new List<int>(), new List<int>() };
+            void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, int submesh)
+            {
+                int n = vertices.Count;
+                vertices.AddRange(new[] { a, b, c, d });
+                triangles[submesh].AddRange(new[] { n, n + 1, n + 2, n, n + 2, n + 3 });
+            }
+            float RimAt(float angle)
+            {
+                float f = Mathf.Repeat(angle, 360f) / (360f / sectors);
+                int i = Mathf.FloorToInt(f) % sectors;
+                return Mathf.Lerp(rim[i], rim[(i + 1) % sectors], f - Mathf.Floor(f));
+            }
+            // The ground under a point of the ring, in the house's space, 0.25 m down.
+            float Buried(Vector3 local)
+            {
+                var world = house.transform.TransformPoint(local);
+                return OzLand.GroundHeight(world.x, world.z) - house.transform.position.y - 0.25f;
+            }
+            Vector3 At(float angle, float r) => new(centre.x + r * Mathf.Cos(angle * Mathf.Deg2Rad), 0f, centre.y + r * Mathf.Sin(angle * Mathf.Deg2Rad));
+            Vector3 Y(Vector3 v, float y) => new(v.x, y, v.z);
+
+            const float top = 0.37f, middle = 0.17f, joint = 0.025f, depth = 0.22f, inset = 0.03f;
+            float step = 360f / sectors;
+            for (int course = 0; course < 2; course++)
+                for (int i = 0; i < sectors; i++)
+                {
+                    float a0 = (i + course * 0.5f) * step, a1 = a0 + step;
+                    float r0 = RimAt(a0) - inset + R() * 0.03f, r1 = RimAt(a1) - inset + R() * 0.03f;
+                    float gap = joint / ((r0 + r1) / 2f) * Mathf.Rad2Deg / 2f;
+                    a0 += gap;
+                    a1 -= gap;
+                    float y1 = course == 0 ? middle + (R() - 0.5f) * 0.03f : top - R() * 0.02f;
+                    var o0 = At(a0, r0); var o1 = At(a1, r1);
+                    var i0 = At(a0, r0 - depth); var i1 = At(a1, r1 - depth);
+                    float b0 = course == 0 ? Buried(o0) : middle + joint, b1 = course == 0 ? Buried(o1) : middle + joint;
+                    Quad(Y(o0, y1), Y(i0, y1), Y(i1, y1), Y(o1, y1), 0);       // top
+                    Quad(Y(o0, b0), Y(o0, y1), Y(o1, y1), Y(o1, b1), 0);       // face
+                    Quad(Y(i0, b0), Y(i0, y1), Y(o0, y1), Y(o0, b0), 0);       // ends
+                    Quad(Y(o1, b1), Y(o1, y1), Y(i1, y1), Y(i1, b1), 0);
+                }
+            // The mortar behind the joints: one ring a little inside the stones' faces.
+            for (int i = 0; i < sectors; i++)
+            {
+                float a0 = i * step, a1 = a0 + step;
+                var p0 = At(a0, RimAt(a0) - inset - 0.04f); var p1 = At(a1, RimAt(a1) - inset - 0.04f);
+                Quad(Y(p0, Buried(p0)), Y(p0, top - 0.01f), Y(p1, top - 0.01f), Y(p1, Buried(p1)), 1);
+            }
+
+            var mesh = new Mesh { name = "MunchkinFooting" };
+            mesh.SetVertices(vertices);
+            mesh.subMeshCount = 2;
+            mesh.SetTriangles(triangles[0], 0);
+            mesh.SetTriangles(triangles[1], 1);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            var footing = new GameObject("Footing", typeof(MeshFilter), typeof(MeshRenderer));
+            footing.transform.SetParent(house.transform, false);
+            footing.GetComponent<MeshFilter>().sharedMesh = mesh;
+            footing.GetComponent<MeshRenderer>().sharedMaterials = new[]
+                { Mat("MunchkinFootingStone", new Color(0.8f, 0.78f, 0.74f)), Mat("MunchkinFootingMortar", new Color(0.42f, 0.4f, 0.37f)) };
+        }
+
+        /// <summary>
+        /// Bushes and clumps of red and orange flowers along a Munchkin house's wall (the user, 2026-10-30: "no plants
+        /// round their houses at all; some lush ones, right beside the house"), answering the flowers climbing the
+        /// wall. The door's side is left open for the steps. Bushes solid (a capsule each), flowers not;
+        /// RoadClearance moves any that come onto a road.
+        /// </summary>
+        static void MunchkinGarden(GameObject house)
+        {
+            var (centre, rim) = MunchkinPlinth(house);
+            var garden = new GameObject("Garden").transform;
+            garden.SetParent(house.transform, false);
+            var random = new System.Random(Mathf.RoundToInt(house.transform.position.x * 13f - house.transform.position.z * 7f));
+            float Range(float min, float max) => min + (float)random.NextDouble() * (max - min);
+            var flowers = AssetDatabase.LoadAssetAtPath<Material>($"{NatureArt.Folder}/Materials/M_NatureFlowers.mat");
+            Material Tint(string name, Color colour)
+            {
+                string path = $"{k_MaterialDir}/{name}.mat";
+                var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+                if (material == null && flowers != null)
+                {
+                    material = new Material(flowers);
+                    AssetDatabase.CreateAsset(material, path);
+                }
+                if (material != null)
+                {
+                    material.SetColor("_BaseColor", colour);
+                    EditorUtility.SetDirty(material);
+                }
+                return material;
+            }
+            var reds = new[] { Tint("Ch1_GardenRed", new Color(1f, 0.22f, 0.16f)), Tint("Ch1_GardenOrange", new Color(1f, 0.55f, 0.15f)) };
+
+            // The door looks down the model's -z: 40 degrees either side of it stay clear.
+            const float door = -90f;
+            float step = 360f / rim.Length;
+            for (float angle = Range(0f, 6f); angle < 360f; angle += Range(9f, 14f))
+            {
+                if (Mathf.Abs(Mathf.DeltaAngle(angle, door)) < 40f)
+                    continue;
+                int sector = Mathf.FloorToInt(Mathf.Repeat(angle, 360f) / step) % rim.Length;
+                bool bush = random.NextDouble() < 0.5;
+                float r = rim[sector] + (bush ? Range(0.35f, 0.6f) : Range(0.15f, 0.4f));
+                var local = new Vector3(centre.x + r * Mathf.Cos(angle * Mathf.Deg2Rad), 0f, centre.y + r * Mathf.Sin(angle * Mathf.Deg2Rad));
+                var world = house.transform.TransformPoint(local);
+                var asset = NatureArt.Model(bush ? NatureArt.Bush : random.NextDouble() < 0.5 ? "Flower_3_Group" : "Flower_4_Group");
+                if (asset == null)
+                    continue;
+                var plant = (GameObject)PrefabUtility.InstantiatePrefab(asset, garden);
+                plant.transform.SetPositionAndRotation(OnGround(world.x, world.z), Quaternion.Euler(0f, Range(0f, 360f), 0f));
+                plant.transform.localScale = Vector3.one * (bush ? Range(0.38f, 0.55f) : Range(0.32f, 0.45f));
+                NatureArt.PaintForOz(plant);
+                if (bush)
+                    AddBoundsCapsule(plant, 0.8f);
+                else if (reds[0] != null)
+                    foreach (var renderer in plant.GetComponentsInChildren<Renderer>())
+                        renderer.sharedMaterials = renderer.sharedMaterials
+                            .Select(m => m != null && m.name == "M_NatureFlowers" ? reds[random.Next(2)] : m).ToArray();
+            }
+        }
+
         static void BuildMunchkinHouse(Transform parent, Vector3 position, float yaw = 0f)
         {
             // "Each was round, with a big dome for a roof", painted blue: the Blender model from ART-125
@@ -1781,6 +2019,8 @@ namespace YBR.EditorTools
                 solid.radius = 2.3f;
                 solid.height = 5.2f;
                 solid.center = new Vector3(0f, 2.6f, 0f);
+                MunchkinFooting(placed);
+                MunchkinGarden(placed);
                 return;
             }
 
@@ -2105,6 +2345,7 @@ namespace YBR.EditorTools
                     bird = (GameObject)PrefabUtility.InstantiatePrefab(songbird, trees);
                     bird.name = "Bird" + i;
                     bird.transform.SetPositionAndRotation(perch, Quaternion.LookRotation(Quaternion.Euler(0f, Range(-60f, 60f), 0f) * outward));
+                    bird.transform.localScale *= 1.4f;      // a storybook songbird, big enough to find in the leaves
                     foreach (var r in bird.GetComponentsInChildren<Renderer>())
                         r.sharedMaterial = feathers;
                 }

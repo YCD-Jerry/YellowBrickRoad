@@ -52,6 +52,8 @@ namespace YBR.Narrative
         [SerializeField] Transform[] m_Munchkins;
         [Tooltip("Where the Witch and the Munchkins come out of the trees (they walk up to Dorothy from that side).")]
         [SerializeField] Transform m_TreeLine;
+        [Tooltip("The wisp of smoke the Witch of the North leaves as she goes.")]
+        [SerializeField] ParticleSystem m_WitchSmoke;
 
         [Header("Dorothy's Oz clothes")]
         [SerializeField] Renderer m_DorothyBody;
@@ -318,9 +320,25 @@ namespace YBR.Narrative
                 (Dorothy, L("ch1_dor_006")),
                 (Witch, L("ch1_witch_002")));
             yield return Face(m_Witch, m_Corner.transform.position);
+            // They go and stand round the feet in a half ring, looking down at them, and leave the middle open for
+            // her (the user, 2026-10-30: "everyone should be standing round the witch's feet first").
+            var feet = m_CornerShoes.TryGetComponent<Renderer>(out var shoes) ? shoes.bounds.center : m_Corner.transform.position;
+            var outwards = Flat(m_Corner.transform.position - feet);
+            outwards = outwards.sqrMagnitude > 0.01f ? outwards.normalized : Vector3.right;
+            var group = new List<Transform> { m_Witch };
+            group.AddRange(m_Munchkins);
+            var angles = new[] { -40f, 40f, -75f, 75f };
+            var gathering = new List<Coroutine>();
+            for (int i = 0; i < group.Count; i++)
+                gathering.Add(StartCoroutine(StandRound(group[i], feet,
+                    Quaternion.Euler(0f, angles[i % angles.Length], 0f) * outwards * (1.5f + i / angles.Length * 0.8f))));
             SetPlayerControl(true);
             m_Hud.SetObjective(L("ch1_obj_corner"));
             yield return WaitForInteract(m_Corner, L("ch1_hint_corner"));
+            // Whoever is still on the way stops where they are.
+            foreach (var walk in gathering)
+                if (walk != null)
+                    StopCoroutine(walk);
             m_Hud.ClearObjective();
             SetPlayerControl(false);
             yield return FaceEachOther();
@@ -333,6 +351,13 @@ namespace YBR.Narrative
                 (Witch, L("ch1_witch_005")),
                 (Dorothy, L("ch1_dor_010")),
                 (Witch, L("ch1_witch_006")));
+        }
+
+        /// <summary>Walks to `offset` from the feet and looks down at them.</summary>
+        IEnumerator StandRound(Transform who, Vector3 feet, Vector3 offset)
+        {
+            yield return WalkTo(who, feet + offset, 1.1f);
+            yield return Face(who, feet, 0.5f);
         }
 
         // ---- 1-5 ----
@@ -533,7 +558,8 @@ namespace YBR.Narrative
             float along = Mathf.Max(0f, m_Road.Locate(munchkin.position, out _));
             yield return WalkTo(munchkin, m_Road.PointAt(along + 2f), 1.3f);
             // Then bend by bend down the middle of the road, never cutting across the grass (the user, 2026-10-28).
-            for (float d = along + 4f; d < along + 45f; d += 2f)
+            // Once she has gone in to get ready they are simply gone (the user, 2026-10-29).
+            for (float d = along + 4f; d < along + 45f && !InHouse(m_Player.transform.position); d += 2f)
                 yield return WalkTo(munchkin, m_Road.PointAt(d), 1.3f, followNavMesh: false);
             munchkin.gameObject.SetActive(false);
         }
@@ -570,22 +596,31 @@ namespace YBR.Narrative
             m_WarmGlow.intensity = 0f;
         }
 
-        /// <summary>"She whirled around on her left heel three times, and straightway disappeared."</summary>
+        /// <summary>
+        /// "She whirled around on her left heel three times, and straightway disappeared": in a wisp of pale smoke
+        /// (the user, 2026-10-29: the spinning and shrinking looked comic). The puff blooms round her, she is gone
+        /// inside it, and it rises and thins away.
+        /// </summary>
         IEnumerator Vanish(Transform who)
         {
-            var scale = who.localScale;
-            AudioDirector.PlayAt("SFX-34_vanish_a", who.position, 0.8f);   // the air rises as she spins
-            const float seconds = 1.4f;
-            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            AudioDirector.PlayAt("SFX-34_vanish_a", who.position, 0.8f);   // the air stirs
+            if (m_WitchSmoke != null)
             {
-                who.Rotate(Vector3.up, 3f * 360f * Time.deltaTime / seconds, Space.World);
-                float shrink = t / seconds > 0.6f ? 1f - (t / seconds - 0.6f) / 0.4f : 1f;
-                who.localScale = scale * Mathf.Max(0.01f, shrink);
+                m_WitchSmoke.transform.position = who.position - Vector3.up * FigureLift;
+                m_WitchSmoke.Play();
+            }
+            yield return new WaitForSeconds(0.25f);
+            // Hidden while the smoke is thickest.
+            var scale = who.localScale;
+            for (float t = 0f; t < 0.25f; t += Time.deltaTime)
+            {
+                who.localScale = scale * Mathf.Lerp(1f, 0.85f, t / 0.25f);
                 yield return null;
             }
-            AudioDirector.PlayAt("SFX-34_vanish_b", who.position, 0.7f);   // a warm chord where she was
             who.gameObject.SetActive(false);
             who.localScale = scale;
+            AudioDirector.PlayAt("SFX-34_vanish_b", who.position, 0.7f);   // a warm chord where she was
+            yield return new WaitForSeconds(1.2f);
         }
 
         // ---- 1-7 ----
@@ -693,10 +728,10 @@ namespace YBR.Narrative
         /// <summary>Is Toto inside the house's four walls?</summary>
         bool TotoInHouse() => InHouse(m_Toto.transform.position);
 
-        bool InHouse(Vector3 point)
+        bool InHouse(Vector3 point, float margin = 0f)
         {
             var local = m_House.InverseTransformPoint(point);
-            return Mathf.Abs(local.x) < 3.45f && Mathf.Abs(local.z) < 2.95f;
+            return Mathf.Abs(local.x) < 3.45f + margin && Mathf.Abs(local.z) < 2.95f + margin;
         }
 
         /// <summary>
@@ -705,9 +740,22 @@ namespace YBR.Narrative
         /// </summary>
         IEnumerator TotoCloseIndoors()
         {
+            // Switched only when it is plainly one or the other, and held at least a second: flipping between the
+            // two ways of following every frame at the door left him jittering under her skirt (the user, 2026-10-29).
+            bool close = true;
+            float held = 0f;
+            m_Toto.Spread = 0f;
             while (true)
             {
-                m_Toto.Spread = InHouse(m_Player.transform.position) || TotoInHouse() ? 0f : 1f;
+                held += Time.deltaTime;
+                bool inside = InHouse(m_Player.transform.position, -0.3f) || InHouse(m_Toto.transform.position, -0.3f);
+                bool wellOutside = !InHouse(m_Player.transform.position, 1.5f) && !InHouse(m_Toto.transform.position, 1.5f);
+                if (held > 1f && (close ? wellOutside : inside))
+                {
+                    close = !close;
+                    held = 0f;
+                    m_Toto.Spread = close ? 0f : 1f;
+                }
                 yield return null;
             }
         }
