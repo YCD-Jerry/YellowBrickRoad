@@ -763,7 +763,7 @@ namespace YBR.EditorTools
             // Benches, planter trees, the street fountain.
             foreach (var (x, z) in new[] { (-4.4f, 27f), (4.4f, 35f), (-4.4f, 43f) })
                 StoneProp("EC_Bench", furniture, OnStreet6(x, z), 90f, new Vector3(1.8f, 0.5f, 0.5f));
-            foreach (var (x, z) in new[] { (-4.4f, 20f), (4.4f, 20f), (-4.4f, 32f), (4.4f, 44f), (-4.4f, 50f), (4.4f, 50f) })
+            foreach (var (x, z) in new[] { (-4.4f, 20f), (4.4f, 20f), (-4.4f, 32f), (4.4f, 44f), (-4.4f, 45.5f), (4.4f, 45.5f) })      // clear of the lamps at z 50 and the handcart at 47
             {
                 var planter = StoneProp("EC_PlanterTree", furniture, OnStreet6(x, z), 0f, new Vector3(0.9f, 0.7f, 0.9f));
                 Cyl("Trunk", planter, new Vector3(0f, 1.5f, 0f), 0.08f, 1.6f, "Ch6_Bark").layer = k_HouseLayer;
@@ -1072,7 +1072,7 @@ namespace YBR.EditorTools
             for (float y = 1.2f; y <= 3.2f; y += 1f)
                 Slab("Emerald", throne.transform, new Vector3(0f, y, -0.58f), new Vector3(0.5f, 0.5f, 0.04f), "EmeraldGlass").layer = k_HouseLayer;
             }
-            StoneProp("EC_Screen", throneRoom.transform, OnStreet6(5f, throneZ - 1f, 0.4f), -30f, new Vector3(3f, 2.5f, 0.1f), "Ch6_GreenClothDark");
+            StoneProp("EC_Screen", throneRoom.transform, OnStreet6(5f, throneZ - 1f), -30f, new Vector3(3f, 2.5f, 0.1f), "Ch6_GreenClothDark");
 
             // The four shapes of Oz (book XI), each hidden until its day.
             var oz = new GameObject("Oz").transform;

@@ -116,6 +116,7 @@ namespace YBR.Narrative
         bool m_Spectacled;
         float m_FireBob;
         Transform m_HeadModel;
+        Renderer[] m_PalaceShell;
 
         Transform Player => m_Player.transform;
 
@@ -193,6 +194,7 @@ namespace YBR.Narrative
         void Update()
         {
             CitizensShyOfTheLion();
+            PalaceShellFromInside();
             if (m_GreatHead != null && m_GreatHead.gameObject.activeSelf && m_OzEyes != null)
             {
                 // The eyes turn to whoever stands before the throne (book XI: "the eyes turned slowly").
@@ -212,6 +214,27 @@ namespace YBR.Narrative
                 m_BallOfFire.localPosition += Vector3.up * (0.004f * Mathf.Sin(m_FireBob * 2.4f));
                 m_BallOfFire.localScale = Vector3.one * (1f + 0.08f * Mathf.Sin(m_FireBob * 7f));
             }
+        }
+
+        /// <summary>
+        /// The Tripo palace is one shell over rooms built inside it, and its facade's columns and arches run
+        /// through them (the hall's ceiling, the guest room). The rooms are closed, so from inside the shell is
+        /// never seen: it is not drawn while the camera is within the palace's walls (z 72.3..118, x ±20).
+        /// </summary>
+        void PalaceShellFromInside()
+        {
+            if (m_PalaceShell == null)
+            {
+                var shell = GameObject.Find("SM_EC_PalaceFacade_Frame");
+                m_PalaceShell = shell != null ? shell.GetComponentsInChildren<Renderer>() : System.Array.Empty<Renderer>();
+            }
+            var view = Camera.main;
+            if (m_PalaceShell.Length == 0 || view == null)
+                return;
+            var p = view.transform.position;
+            bool inside = p.z > 72.3f && p.z < 118f && Mathf.Abs(p.x) < 20f && p.y < 20f;
+            foreach (var r in m_PalaceShell)
+                r.enabled = !inside;
         }
 
         /// <summary>
