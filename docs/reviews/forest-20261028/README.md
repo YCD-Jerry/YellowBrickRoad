@@ -98,4 +98,4 @@
 ## 5. 还没做的
 
 - 古树（ART-195）、林中高树（ART-196）：GPT 出图 → 美术流水线做 Tripo，到了放到 `Art/Environment/Forest/`，重建各章即可。
-- 倒木、真正的蕨类：项目里的 Quaternius 包没有，要找 CC0 包（Quaternius Ultimate Nature / Stylized Nature MegaKit 完整版）。
+- ~~倒木、真正的蕨类~~：2026-10-29 美术流水线找到 Quaternius CC0 的林下植物十件（`Art/Environment/Forest/Undergrowth/`，来源和许可见 `SourceArt/free_assets_forest_undergrowth/README.md`），已接进 `Forest.Understorey`：蕨类成丛、灌木、倒木（带苔藓的旁边有蘑菇）、带苔藓的树桩、蘑菇、带苔藓的石头。第三章重建：蕨 620、蘑菇 461、灌木 106、倒木 73、石头 53、树桩 48，清路 0 件，最密视点 50.3 万（原来 56.3 万，新林下植物比旧的轻）。

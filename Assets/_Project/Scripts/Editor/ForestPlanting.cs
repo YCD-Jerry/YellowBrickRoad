@@ -20,12 +20,13 @@ namespace YBR.EditorTools
         /// giant (ART-195) and the tall forest tree (ART-196) deep in once they are in; the Quaternius low-poly
         /// trees only far from the road as filler. Each tree: random height 0.8-1.3 of its kind's, random turn,
         /// one of three crown tints. Trees are lower at the forest's edge (by the road) and taller deep in;
-        /// a noise field makes clumps and glades. Below them: ferns, bushes, saplings and stones.
+        /// a noise field makes clumps and glades. Below them: ferns, shrubs, fallen logs, mossy stumps, mushrooms,
+        /// saplings and stones (the undergrowth pack, Art/Environment/Forest/Undergrowth).
         ///
         /// Rules every chapter gets for free: nothing within 0.5 m of the yellow brick road's edge (trunks,
         /// bushes, ferns, stones; crowns may arch over it); the chapter's own `bare` test (clearings, doors,
-        /// interaction points, NavMesh lanes). Solid: tree trunks (capsule), bushes, stones. Not solid: ferns,
-        /// saplings (walked through, as grass). Far LODs as Chapter 1's: model, crossed billboards, culled.
+        /// interaction points, NavMesh lanes). Solid: tree trunks (capsule), shrubs, fallen logs, stumps, stones (box).
+        /// Not solid: ferns, mushrooms, saplings (walked through, as grass). Far LODs as Chapter 1's: model, crossed billboards, culled.
         /// </summary>
         sealed class Forest
         {
@@ -259,6 +260,10 @@ namespace YBR.EditorTools
             public void Understorey(Vector2 min, Vector2 max, int count, Func<Vector3, bool> skip = null)
             {
                 var saplingKinds = m_Kinds.Where(k => k.Name is "Round" or "Birch" or "Pine").ToArray();
+                // The forest undergrowth (Quaternius, CC0; the art pipeline, Art/Environment/Forest/Undergrowth): ferns,
+                // fallen logs, mossy stumps, mushrooms, a shrub and a mossy rock. The older meadow plants stand in
+                // where a model is missing.
+                bool undergrowth = ForestUndergrowthArt.Model(ForestUndergrowthArt.Ferns[0]) != null;
                 for (int i = 0; i < count; i++)
                 {
                     var p = new Vector3(Range(min.x, max.x), 0f, Range(min.y, max.y));
@@ -267,34 +272,109 @@ namespace YBR.EditorTools
                     if (R() > 0.35f + 0.65f * Thicket(p))
                         continue;
                     float pick = R();
-                    if (pick < 0.5f)
+                    if (pick < 0.42f)
                     {
-                        // Ferns and leafy plants, in little drifts; walked through.
-                        if (!Clear(p, 0.5f))
+                        // Ferns and leafy plants in little drifts; walked through.
+                        if (!Clear(p, 1.2f))
                             continue;
                         int drift = 1 + m_Random.Next(3);
                         for (int j = 0; j < drift; j++)
                         {
-                            var q = p + new Vector3(Range(-0.9f, 0.9f), 0f, Range(-0.9f, 0.9f));
-                            if (Clear(q, 0.5f))
+                            var q = p + new Vector3(Range(-1.3f, 1.3f), 0f, Range(-1.3f, 1.3f));
+                            if (!Clear(q, 1.2f))
+                                continue;
+                            if (undergrowth)
+                                Undergrowth(R() < 0.55f ? "SM_UG_Fern" : R() < 0.6f ? "SM_UG_GroundLeaves" : "SM_UG_BroadPlant", q, Range(0.8f, 1.25f), false, "Fern");
+                            else
                                 Plant(R() < 0.55f ? "Plant_7_Big" : R() < 0.6f ? "Plant_7" : "Plant_1", q, Range(0.9f, 1.6f), false);
                         }
                     }
-                    else if (pick < 0.75f)
+                    else if (pick < 0.56f)
                     {
-                        // A bush (solid, as every chapter's bushes).
-                        if (Clear(p, 1.8f))
+                        // A shrub (solid, as every chapter's bushes).
+                        if (!Clear(p, 1.8f))
+                            continue;
+                        if (undergrowth)
+                            Undergrowth(ForestUndergrowthArt.Shrub, p, Range(0.85f, 1.3f), true, "Shrub");
+                        else
                             Plant(NatureArt.Bush, p, Range(0.8f, 1.5f), true);
                     }
-                    else if (pick < 0.92f && saplingKinds.Length > 0)
+                    else if (pick < 0.66f && undergrowth)
+                    {
+                        // A fallen log (solid), mossy ones with a few mushrooms beside them.
+                        if (!Clear(p, 2f))
+                            continue;
+                        string log = ForestUndergrowthArt.Logs[m_Random.Next(ForestUndergrowthArt.Logs.Length)];
+                        var placed = Undergrowth(log, p, Range(0.85f, 1.2f), true, "Log");
+                        if (placed != null && log.EndsWith("Moss"))
+                            Mushrooms(p, 0.9f);
+                    }
+                    else if (pick < 0.72f && undergrowth)
+                    {
+                        // A mossy stump (solid), mushrooms at its foot.
+                        if (Clear(p, 0.9f) && Undergrowth(ForestUndergrowthArt.Stump, p, Range(0.85f, 1.3f), true, "Stump") != null)
+                            Mushrooms(p, 0.5f);
+                    }
+                    else if (pick < 0.8f && undergrowth)
+                    {
+                        // A ring of mushrooms on their own.
+                        if (Clear(p, 0.6f))
+                            Mushrooms(p, 0.3f);
+                    }
+                    else if (pick < 0.9f && saplingKinds.Length > 0)
                     {
                         // A sapling: a young tree of the forest's own kinds, chest to head high; walked through.
                         if (Clear(p, 0.4f))
                             Sapling(saplingKinds[m_Random.Next(saplingKinds.Length)], p);
                     }
                     else if (Clear(p, 1.5f))
-                        Plant(NatureArt.Rocks[m_Random.Next(NatureArt.Rocks.Length)], p, Range(0.6f, 1.2f), true);
+                    {
+                        if (undergrowth)
+                            Undergrowth(ForestUndergrowthArt.Rock, p, Range(0.8f, 1.6f), true, "Rock");
+                        else
+                            Plant(NatureArt.Rocks[m_Random.Next(NatureArt.Rocks.Length)], p, Range(0.6f, 1.2f), true);
+                    }
                 }
+            }
+
+            /// <summary>Two to four small mushrooms within `spread` of `p` (not solid).</summary>
+            void Mushrooms(Vector3 p, float spread)
+            {
+                int n = 2 + m_Random.Next(3);
+                for (int i = 0; i < n; i++)
+                {
+                    var q = p + new Vector3(Range(-spread, spread) - 0.3f, 0f, Range(-spread, spread));
+                    if (Clear(q, 0.3f))
+                        Undergrowth("SM_UG_Mushroom", q, Range(0.8f, 1.4f), false, "Mushroom");
+                }
+            }
+
+            /// <summary>
+            /// One of the undergrowth models (real size, origin at the base, its own materials): turned at random,
+            /// solid ones with a box from their own mesh (so a log's box lies along the log), culled when small.
+            /// </summary>
+            GameObject Undergrowth(string model, Vector3 p, float scale, bool solid, string what)
+            {
+                var asset = ForestUndergrowthArt.Model(model);
+                if (asset == null)
+                    return null;
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(asset, m_Under);
+                go.transform.SetPositionAndRotation(On(p.x, p.z), Quaternion.Euler(0f, Range(0f, 360f), 0f) * asset.transform.rotation);
+                go.transform.localScale = asset.transform.localScale * scale;
+                var renderers = go.GetComponentsInChildren<Renderer>();
+                foreach (var renderer in renderers)
+                    renderer.shadowCastingMode = solid ? ShadowCastingMode.On : ShadowCastingMode.Off;
+                var lods = go.AddComponent<LODGroup>();
+                lods.SetLODs(new[] { new LOD(solid ? 0.015f : 0.04f, renderers) });
+                lods.RecalculateBounds();
+                if (solid && go.GetComponentInChildren<MeshFilter>() is { sharedMesh: { } mesh } filter)
+                {
+                    var box = filter.gameObject.AddComponent<BoxCollider>();
+                    box.center = mesh.bounds.center;
+                    box.size = mesh.bounds.size;
+                }
+                Count(what);
+                return go;
             }
 
             void Plant(string model, Vector3 p, float scale, bool solid)
