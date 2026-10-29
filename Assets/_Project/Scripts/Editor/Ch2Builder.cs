@@ -245,6 +245,7 @@ namespace YBR.EditorTools
         /// <summary>Radius of the round brick plaza at the fork (Chapter 1's); the old road starts under its rim.</summary>
         const float k_Ch2PlazaRadius = 2.6f;
         const string k_OldRoadMeshPath = "Assets/_Project/Art/Graybox/Ch2_OldRoadBricks.asset";
+        const string k_PlazaMeshPath = "Assets/_Project/Art/Graybox/Ch2_Plaza.asset";
 
         /// <summary>
         /// The yellow brick road, one unbroken Blender module from the south through the fork to the forest; a round
@@ -260,10 +261,13 @@ namespace YBR.EditorTools
             paths.SetParent(parent);
             mainRoad = BrickRoad("Yellow", paths, s_Ch2Road, 0.055f);
             rightRoad = mainRoad;
-            Ch2Plaza(paths, OnGround(k_Ch2Fork.x, k_Ch2Fork.y), 0.07f);
+            // Just above the road's kerbs, so both legs of the road run on under it with nothing poking through
+            // (PlazaJoin; the user, 2026-10-30: the two roads going south met the plaza badly, the old road well).
+            Ch2Plaza(paths, OnGround(k_Ch2Fork.x, k_Ch2Fork.y), PlazaJoin.PlazaLift(0.055f));
 
-            var wrongAll = Curve(k_Ch2WrongBends);
-            Ribbon("OldRoad", paths, wrongAll.Where(p => Vector2.Distance(p, k_Ch2Fork) > k_Ch2PlazaRadius - 0.35f).ToArray(), 2.4f, "Ch2_Dirt", (_, p) => OzLand.GroundHeight(p.x, p.y) + 0.03f);
+            // The old road starts under the plaza's rim, the same way every road meets a plaza.
+            var wrongAll = PlazaJoin.RoadFrom(Curve(k_Ch2WrongBends), k_Ch2Fork, k_Ch2PlazaRadius);
+            Ribbon("OldRoad", paths, wrongAll, 2.4f, "Ch2_Dirt", (_, p) => OzLand.GroundHeight(p.x, p.y) + 0.03f);
             OldRoadPaving(paths, wrongAll);
             fork = Marker("Fork", paths, OnGround(k_Ch2Fork.x, k_Ch2Fork.y));
         }
@@ -279,7 +283,30 @@ namespace YBR.EditorTools
             plaza.transform.SetParent(parent);
             plaza.transform.position = centre + Vector3.up * lift;
             plaza.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
-            plaza.GetComponent<MeshFilter>().sharedMesh = module;
+            // Laid on the ground's own slope (a flat disc floated 13 cm over the grass on the low side, and the
+            // road's kerbs came up through it on the high side): every vertex raised or lowered by the ground
+            // under it. Saved as a mesh of its own (the tile's land is flattened towards the seams, so it has one too).
+            var bent = Object.Instantiate(module);
+            bent.name = "Ch2_Plaza";
+            var vertices = bent.vertices;
+            for (int i = 0; i < vertices.Length; i++)
+            {
+                var world = plaza.transform.TransformPoint(vertices[i]);
+                vertices[i].y += OnGround(world.x, world.z).y - centre.y;
+            }
+            bent.vertices = vertices;
+            bent.RecalculateBounds();
+            string meshPath = TileExport.IsBuilding ? k_PlazaMeshPath.Replace(".asset", "_Tile.asset") : k_PlazaMeshPath;
+            var saved = AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);
+            if (saved == null)
+                AssetDatabase.CreateAsset(bent, meshPath);
+            else
+            {
+                EditorUtility.CopySerialized(bent, saved);
+                Object.DestroyImmediate(bent);
+                bent = saved;
+            }
+            plaza.GetComponent<MeshFilter>().sharedMesh = bent;
             // The module's slots carry three palettes (M_RoadYellow/Red/Green_Brick0..Kerb); all take the yellow road's own materials.
             var source = AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentInChildren<MeshRenderer>().sharedMaterials;
             var slots = new[] { "Brick0", "Brick1", "Brick2", "Mortar", "Kerb" };
@@ -312,9 +339,7 @@ namespace YBR.EditorTools
                 float t = Mathf.InverseLerp(lengths[i - 1], lengths[i], s);
                 return Vector2.Lerp(line[i - 1], line[i], t);
             }
-            float start = 0f;
-            while (start < total && Vector2.Distance(At(start, out _), k_Ch2Fork) < k_Ch2PlazaRadius - 0.25f)
-                start += 0.05f;
+            const float start = 0f;      // the line already starts under the plaza's rim (PlazaJoin.RoadFrom)
 
             var random = new System.Random(23);
             float R() => (float)random.NextDouble();
