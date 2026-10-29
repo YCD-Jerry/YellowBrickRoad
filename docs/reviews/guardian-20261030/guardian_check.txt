@@ -1,0 +1,3 @@
+avatar: human=True valid=True
+size 1.01 x 0.75 x 2.18 m (h), feet y -0.15, 20482 tris, bones 65
+left arm from horizontal 65 deg, head bone y 1.57, facing +z: check
