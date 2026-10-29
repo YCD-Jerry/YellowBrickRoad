@@ -402,6 +402,10 @@ MonoBehaviour:
     m_Localized: "\u7B2C\u56DB\u7AE0\uFF1A\u7AD9\u5728\u5361\u5229\u8FBE\u9762\u524D\u4E00\u52A8\u4E0D\u52A8\uFF0C\u76EF\u7740\u5B83\u770B\u3002"
     m_Metadata:
       m_Items: []
+  - m_Id: 2337479687397376
+    m_Localized: "\u8FD9\u91CC\u597D\u50CF\u8FD8\u6709\u4E8B\u6CA1\u505A\u5B8C\u5462\u3002\u5148\u522B\u6025\u7740\u5F80\u524D\u8D70\u5427\u3002"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using YBR.UI;
 using YBR.WorldMap;
 
 namespace YBR.Core
@@ -24,13 +25,67 @@ namespace YBR.Core
         public const string MenuScene = "MainMenu";
         const string k_Played = "ybr.played";
 
+        const string k_FreeRoam = "ybr.dev.freeRoam";
+
         static bool s_OpenMap;
+        static bool s_ColdStart;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => s_OpenMap = false;
+        static void ResetStatics()
+        {
+            s_OpenMap = false;
+            s_ColdStart = true;
+        }
+
+        // Started straight in a chapter (from the editor, or a test build): that is playing too, and no cold start.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void FirstScene()
+        {
+            if (SceneManager.GetActiveScene().name == MenuScene)
+                return;
+            s_ColdStart = false;
+            MarkPlayed();
+        }
 
         /// <summary>Has this player started the game before (a chapter opened, or one finished)? If not, the title is skipped.</summary>
-        public static bool HasPlayed => PlayerPrefs.GetInt(k_Played, 0) == 1 || GameSettings.UnlockedChapter > 0;
+        public static bool HasPlayed => PlayerPrefs.GetInt(k_Played, 0) == 1 || GameSettings.UnlockedChapter > 0 || WorldSave.Has;
+
+        /// <summary>
+        /// Is the main menu opening as the game starts (not on the way back from a chapter, the pause menu's Map,
+        /// or a chapter's end)? Asked once. Only then, with nothing played before, does it go straight to the
+        /// prologue (the user, 2026-10-29: 「我是第一次玩的时候才应该直接进入序章的吧」).
+        /// </summary>
+        public static bool TakeColdStart()
+        {
+            bool cold = s_ColdStart;
+            s_ColdStart = false;
+            return cold;
+        }
+
+        /// <summary>
+        /// Walk on into the next chapter before this one's story is done (the commander, 2026-10-29). On in the
+        /// editor and development builds, off in a release build: there each seam on the big map stays shut until
+        /// the chapter before it is finished. YBR/Dev/Free Roam Across Chapters overrides it (saved per machine).
+        /// </summary>
+        public static bool DevFreeRoam
+        {
+            get
+            {
+                int set = PlayerPrefs.GetInt(k_FreeRoam, -1);
+                return set < 0 ? Application.isEditor || Debug.isDebugBuild : set == 1;
+            }
+            set
+            {
+                PlayerPrefs.SetInt(k_FreeRoam, value ? 1 : 0);
+                PlayerPrefs.Save();
+            }
+        }
+
+        static void MarkPlayed()
+        {
+            PlayerPrefs.SetInt(k_Played, 1);
+            PlayerPrefs.Save();
+        }
 
         public static bool Has(int chapter) => chapter >= 0 && chapter < Scenes.Length && !string.IsNullOrEmpty(Scenes[chapter]);
 
@@ -52,15 +107,15 @@ namespace YBR.Core
         /// <summary>Load a map entry ("World#N" opens the big map at chapter N).</summary>
         public static void Load(string entry)
         {
-            PlayerPrefs.SetInt(k_Played, 1);
-            PlayerPrefs.Save();
+            s_ColdStart = false;
+            MarkPlayed();
             int mark = entry.IndexOf('#');
             if (mark > 0 && int.TryParse(entry.Substring(mark + 1), out int chapter))
             {
                 WorldStart.Request(chapter);
                 entry = entry.Substring(0, mark);
             }
-            SceneManager.LoadScene(entry);
+            LoadingScreen.LoadScene(entry);
         }
 
         /// <summary>A chapter is over: on to the next one's opening, or the map when there is no next one yet.</summary>
@@ -70,7 +125,8 @@ namespace YBR.Core
         public static void OpenMap()
         {
             s_OpenMap = true;
-            SceneManager.LoadScene(MenuScene);
+            s_ColdStart = false;
+            LoadingScreen.LoadScene(MenuScene);
         }
 
         /// <summary>The main menu asks once whether to open on the map.</summary>

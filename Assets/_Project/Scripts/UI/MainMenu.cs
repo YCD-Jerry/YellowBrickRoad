@@ -119,8 +119,9 @@ namespace YBR.UI
             for (int i = 0; i < m_Nodes.Length; i++)
                 m_Nodes[i].Setup(i, IsOpen(i), Select);
 
-            // The very first start goes straight into the prologue, nothing in between (the user, 2026-10-28).
-            if (!ChapterFlow.HasPlayed && IsOpen(0))
+            // The very first start goes straight into the prologue, nothing in between (the user, 2026-10-28); only
+            // as the game starts, never on the way back from a chapter or the pause menu's Map (2026-10-29).
+            if (ChapterFlow.TakeColdStart() && !ChapterFlow.HasPlayed && IsOpen(0))
             {
                 m_Leaving = true;
                 ChapterFlow.Open(0);

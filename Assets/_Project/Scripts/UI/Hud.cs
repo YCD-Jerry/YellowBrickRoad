@@ -270,6 +270,9 @@ namespace YBR.UI
         /// <summary>E was pressed during this conversation: its remaining lines are skipped too.</summary>
         public bool TalkSkipped => m_TalkSkipped;
 
+        /// <summary>A conversation line is up (held until it is read).</summary>
+        public bool Talking => m_Talking;
+
         /// <summary>A conversation begins (its lines share one E-skip) / ends.</summary>
         public void BeginTalkRun()
         {

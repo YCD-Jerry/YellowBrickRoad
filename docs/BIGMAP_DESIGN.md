@@ -435,3 +435,9 @@ static void BuildChapter2(bool asTile)
 - **和设计的不同**：`WorldStreamer.m_HoldForStory` 默认关（用户这次要求"从小屋沿着黄砖路一路跑到底"）。走过一章还没完成的剧情、进入下一章时，前一章的导演就地停下（`RunAhead`），下一章的剧情照常开始。接缝的墙只在两边地块还没准备好、或者玩家已经往前走了两章时关上。
 - **检查**：编辑模式下三处接缝两侧地面都是 0（3 m 内误差 ±6 cm），路连续；截图在 `docs/reviews/bigmap-20261028/`（每处接缝三机位 + 总览）。
 - **还没做**：远景替身、加载卡（Hud）、接缝处的地面材质渐变、第一章的地块构建（第一章会话）、`k_UseWorld = true`（选章和网页包），以及实测内存和加载时间。
+
+## 10. 试玩反馈三条（2026-10-30，大地图会话）
+
+- **点地图进了序章**：原因在代码，不在存档。主菜单每次打开（包括暂停菜单的"地图"、章末返回）都会判断"第一次玩"；而"玩过"的标记 `ybr.played` 只在通过 ChapterFlow 进章时才写。所以从编辑器直接开章节或 World 场景测试，或存档里没有这个标记时，一回主菜单就被送进序章。另外，开发者模式（`GameSettings.DeveloperMode`）让所有站都能点，但不会提高 UnlockedChapter。现在的规则：只有游戏刚启动时第一个打开的就是主菜单（`ChapterFlow.TakeColdStart()`），并且从没玩过（`ybr.played`、UnlockedChapter > 0、大地图存档三者都没有），才直接进序章。从任何章节场景直接开始，也算玩过。点地图上的站一直走 `ChapterFlow.Load`，从来不经过"首次启动"这条路径。
+- **加载画面**：`UI/LoadingScreen.cs` 和 `UI/LoadingCrystal.cs`，全部在代码里生成，跨场景常驻，不需要重建场景。黑底，右下角一颗翡翠绿的拉长六边形（两条长边 1.5，四条短边 0.85，内角都是 120°）。它像轮子一样滚：绕着地边的前端角转 60°（缓入缓出 0.46 s），每次贴地停 0.16 s，滚两圈后淡出，再从左边重新开始。`ChapterFlow.Load/OpenMap` 改用 `LoadingScreen.LoadScene`（异步加载），大地图在 `WorldStreamer.Awake` 里接住，到第一个地块准备好再放开。固定时间采样（1/120 s，一整轮）：最低的角始终在地面上（穿地 0，离地 0），没有跳帧，质心高度在 0.74 到 1.18 之间起伏。帧条见 `docs/reviews/loading-crystal-20261030/frames.png`。
+- **章节边界**：`ChapterFlow.DevFreeRoam` 在编辑器和开发版里默认打开，正式版里关闭；菜单 `YBR/Dev/Free Roam Across Chapters` 可以切换（存在本机）。关闭时，本章剧情没完成，通往下一章的接缝就关着，不传送。多萝西走到接缝前 9 m 以内时，会自言自语一句（本章表里的 `chN_seam_wait`；没写的就用 UI 表里通用的 `seam_wait`），25 s 内不重复。再往前走，会被接缝上看不见的墙挡住。

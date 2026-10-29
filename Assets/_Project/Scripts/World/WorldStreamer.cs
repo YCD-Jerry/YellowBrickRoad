@@ -4,8 +4,11 @@ using UnityEngine;
 using Unity.AI.Navigation;
 using UnityEngine.AI;
 using UnityEngine.SceneManagement;
+using UnityEngine.Localization.Settings;
+using YBR.Core;
 using YBR.Gameplay;
 using YBR.Narrative;
+using YBR.UI;
 
 namespace YBR.WorldMap
 {
@@ -13,7 +16,9 @@ namespace YBR.WorldMap
     /// The big map's loader (docs/BIGMAP_DESIGN.md 2.2): opens the World at a chapter (from the map or the save),
     /// then keeps the tile Dorothy is in and the ones either side of it, loading ahead in the background and
     /// letting go of the one two behind. A wall stands on each seam until both tiles there are ready, and on the
-    /// seam two behind her (she may walk back one chapter, no further).
+    /// seam two behind her (she may walk back one chapter, no further). In a release build (no
+    /// <see cref="ChapterFlow.DevFreeRoam"/>) a seam also stays shut until the chapter before it is done: as
+    /// Dorothy comes up to it she says there is still something to do here, and the wall stops her softly.
     /// </summary>
     public class WorldStreamer : MonoBehaviour
     {
@@ -22,7 +27,7 @@ namespace YBR.WorldMap
         [SerializeField] Collider[] m_SeamGates;
         [Tooltip("Keep every tile loaded (for checks on a strong machine).")]
         [SerializeField] bool m_KeepAllLoaded;
-        [Tooltip("Shut a seam until the chapter before it is done. Off: she may run ahead of the story.")]
+        [Tooltip("Shut a seam until the chapter before it is done, even with ChapterFlow.DevFreeRoam. Off: only a release build holds her.")]
         [SerializeField] bool m_HoldForStory;
         [Tooltip("Metres into a chapter before the tile two behind is let go.")]
         [SerializeField] float m_UnloadAfter = 40f;
@@ -34,8 +39,18 @@ namespace YBR.WorldMap
         readonly Dictionary<Transform, float> m_Stuck = new();
         bool m_Booted;
 
+        float m_NudgedAt = -999f;
+
         /// <summary>A tile still not ready this long after loading opens its seams anyway (never a wall for good).</summary>
         const float k_ReadyTimeout = 20f;
+        /// <summary>How near a shut seam she says her line, and how long before she says it again.</summary>
+        const float k_NudgeDistance = 9f, k_NudgeAgain = 25f;
+
+        /// <summary>Seams wait for the story (a release build, or the switch on this streamer).</summary>
+        bool Hold => m_HoldForStory || !ChapterFlow.DevFreeRoam;
+
+        // The loading screen is up from the first frame, before the tile has even begun to load.
+        void Awake() => LoadingScreen.Begin(this, true);
 
         IEnumerator Start()
         {
@@ -67,6 +82,7 @@ namespace YBR.WorldMap
                     rig.Toto.Follow(m_Player.transform);
             }
             m_Booted = true;
+            LoadingScreen.End(this);
         }
 
         void Update()
@@ -84,7 +100,7 @@ namespace YBR.WorldMap
                     Unload(n);
             }
             SkipIdleChapters();
-            if (!m_HoldForStory)
+            if (!Hold)
                 RunAhead(here);
             RelinkSeams();
             KeepCastClose();
@@ -93,10 +109,40 @@ namespace YBR.WorldMap
                 int before = WorldLayout.First + s, after = before + 1;
                 bool open = Ready(before) && Ready(after)
                     && here <= after                                  // never more than one chapter back
-                    && (!m_HoldForStory || WorldStory.IsDone(before));
+                    && (!Hold || WorldStory.IsDone(before));
                 if (m_SeamGates[s] != null)
                     m_SeamGates[s].enabled = !open;
             }
+            if (Hold)
+                NudgeAtSeam(here);
+        }
+
+        /// <summary>
+        /// Near a seam the story still holds shut, Dorothy says to herself that something is left to do here
+        /// (the commander, 2026-10-29): the chapter's own line "chN_seam_wait" in its table if it has one, else
+        /// the common "seam_wait".
+        /// </summary>
+        void NudgeAtSeam(int here)
+        {
+            int after = here + 1;
+            if (!WorldLayout.Has(after) || WorldStory.IsDone(here) || Time.time - m_NudgedAt < k_NudgeAgain)
+                return;
+            float seam = WorldLayout.EntryWorldZ(after);
+            float z = m_Player.transform.position.z;
+            var rig = WorldRig.Instance;
+            if (z < seam - k_NudgeDistance || z > seam || rig == null || rig.Hud == null || rig.Hud.Talking || !m_Player.InputEnabled)
+                return;
+            m_NudgedAt = Time.time;
+            StartCoroutine(SayWait(here, rig.Hud));
+        }
+
+        static IEnumerator SayWait(int chapter, Hud hud)
+        {
+            string table = $"Ch{chapter}", key = $"ch{chapter}_seam_wait";
+            var op = LocalizationSettings.StringDatabase.GetTableAsync(table);
+            yield return op;
+            bool own = op.IsValid() && op.Result != null && op.Result.GetEntry(key) != null;
+            hud.Say(Loc.Get(Loc.UI, "spk_dorothy"), own ? Loc.Get(table, key) : Loc.Get(Loc.UI, "seam_wait"));
         }
 
         bool Ready(int chapter)

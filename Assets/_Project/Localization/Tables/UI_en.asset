@@ -404,6 +404,10 @@ MonoBehaviour:
     m_Localized: 'Chapter Four: stood still and stared a Kalidah in the face.'
     m_Metadata:
       m_Items: []
+  - m_Id: 2337479687397376
+    m_Localized: There is still something left to do here. I shouldn't hurry on yet.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

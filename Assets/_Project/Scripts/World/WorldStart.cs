@@ -29,6 +29,9 @@ namespace YBR.WorldMap
 
         public static int Load() => PlayerPrefs.GetInt(k_Chapter, WorldLayout.First);
 
+        /// <summary>Has the big map been played on this machine?</summary>
+        public static bool Has => PlayerPrefs.HasKey(k_Chapter);
+
         public static void Store(int chapter)
         {
             PlayerPrefs.SetInt(k_Chapter, Mathf.Clamp(chapter, WorldLayout.First, WorldLayout.Last));
