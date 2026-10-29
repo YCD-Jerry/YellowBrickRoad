@@ -185,8 +185,9 @@ namespace YBR.EditorTools
                     Renderer[] Level(string suffix) => tree.GetComponentsInChildren<Renderer>().Where(r => r.name.EndsWith(suffix)).ToArray();
                     if (kind.BillboardMaterial != null)
                         // The full model only within about 25 m (these trees are 7-14 m tall: at Chapter 1's 0.12 they stayed
-                        // full to 65 m and a forest view drew over a million triangles), the billboards beyond.
-                        lods.SetLODs(new[] { new LOD(0.3f, Level("_LOD0")), new LOD(0.015f, Level("_LOD1")), new LOD(0.005f, Level("_LOD2")) });
+                        // full to 65 m and a forest view drew over a million triangles), the billboards beyond. The ancient and
+                        // tall trees (12-14 m, wide crowns) switch earlier: at 0.3 Chapter 4's densest view reached 970k.
+                        lods.SetLODs(new[] { new LOD(kind.Name is "Ancient" or "Tall" ? 0.4f : 0.3f, Level("_LOD0")), new LOD(0.015f, Level("_LOD1")), new LOD(0.005f, Level("_LOD2")) });
                     else
                     {
                         lods.SetLODs(new[] { new LOD(0.025f, Level("_LOD0")) });
