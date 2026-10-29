@@ -280,10 +280,16 @@ namespace YBR.EditorTools
             gradeGo.transform.SetParent(world.transform, false);
             var gradeVolume = gradeGo.AddComponent<Volume>();
             gradeVolume.isGlobal = true;
-            gradeVolume.priority = 10f;
+            // Above the chapter light (0), below a tile's local volumes (1 and up): Chapter 4's dark woods keep their
+            // exposure and saturation (at priority 10 with exposure overridden this grade cancelled them, 2026-10-30).
+            gradeVolume.priority = 0.5f;
             gradeVolume.sharedProfile = CreateVolumeProfile(k_WorldGradePath, 0f);
             if (gradeVolume.sharedProfile.TryGet<ColorAdjustments>(out var adjustments))
-                adjustments.contrast.overrideState = false;
+            {
+                foreach (var parameter in adjustments.parameters)
+                    parameter.overrideState = false;
+                adjustments.saturation.overrideState = true;
+            }
             if (gradeVolume.sharedProfile.TryGet<Vignette>(out var vignette))
                 vignette.active = false;
             EditorUtility.SetDirty(gradeVolume.sharedProfile);
