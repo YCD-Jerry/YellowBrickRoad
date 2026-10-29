@@ -12,6 +12,8 @@
 
 **生成脚本：** `SourceArt/tools/grass_atlas_cc0.py`（`uv run --no-project --with pillow --with numpy python SourceArt/tools/grass_atlas_cc0.py`）
 
+**接进游戏（第二章，e2b0052）：** 改完上面的脚本后再跑一次 `SourceArt/tools/grass_atlas_pack.py`。它把上下两排对调（Unity 的 v 朝上，GrassField 的排列和这里相反），把每格的草往上拉满（原来只占格子 60% 高，最多拉到 1.5 倍），写回游戏用的 `Assets/_Project/Art/Environment/Ch1/T_OzGrassAtlas.png`。雏菊格和野草穗格太白、满地白点，第二章把这两格出现的比例调低了。效果截图在 `docs/reviews/grass-20261029/after_cc0_*`。
+
 ## 来源和许可（全部 CC0 1.0，公有领域）
 
 | 文件 | 用在 | 出处 | 作者 |
