@@ -947,7 +947,7 @@ namespace YBR.Narrative
             SetPlayerControl(false);
             var north = m_BridgeNorth.position;
             var right = Vector3.right;
-            var totoRun = StartCoroutine(CrossBridge(m_Toto.transform, m_Toto.Agent, 5f, Grounded(north + Vector3.forward * 1.5f + right * 1.2f)));
+            var totoRun = StartCoroutine(CrossBridge(m_Toto.transform, m_Toto.Agent, 4.5f, Grounded(north + Vector3.forward * 1.5f + right * 1.2f)));
             yield return new WaitForSeconds(0.5f);
             var tinRun = StartCoroutine(CrossBridge(m_TinMan, m_TinAgent, 3.6f, Grounded(north + Vector3.forward * 2.2f + right * 2.4f)));
             yield return new WaitForSeconds(0.8f);
