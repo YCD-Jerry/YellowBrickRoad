@@ -283,19 +283,11 @@ namespace YBR.EditorTools
             plaza.transform.SetParent(parent);
             plaza.transform.position = centre + Vector3.up * lift;
             plaza.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
-            // Laid on the ground's own slope (a flat disc floated 13 cm over the grass on the low side, and the
-            // road's kerbs came up through it on the high side): every vertex raised or lowered by the ground
-            // under it. Saved as a mesh of its own (the tile's land is flattened towards the seams, so it has one too).
-            var bent = Object.Instantiate(module);
+            // Laid on the ground's own slope (PlazaJoin.LaidOnGround: a flat disc floated over the grass on the low
+            // side, and the road cut a line across it on the high side). Saved as a mesh of its own (the tile's land
+            // is flattened towards the seams, so it has one too).
+            var bent = PlazaJoin.LaidOnGround(module, plaza.transform, (x, z) => OnGround(x, z).y);
             bent.name = "Ch2_Plaza";
-            var vertices = bent.vertices;
-            for (int i = 0; i < vertices.Length; i++)
-            {
-                var world = plaza.transform.TransformPoint(vertices[i]);
-                vertices[i].y += OnGround(world.x, world.z).y - centre.y;
-            }
-            bent.vertices = vertices;
-            bent.RecalculateBounds();
             string meshPath = TileExport.IsBuilding ? k_PlazaMeshPath.Replace(".asset", "_Tile.asset") : k_PlazaMeshPath;
             var saved = AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);
             if (saved == null)
