@@ -16,6 +16,8 @@ namespace YBR.EditorTools
     /// a tree, rock, bush, prop or fence whose footprint comes within <see cref="Margin"/> of a road's bricks is
     /// moved straight off it (set back on the ground there), or taken out when it can't be; each one is reported.
     /// TileExport runs it on every tile; a chapter builder calls <see cref="Apply"/> before saving its own scene.
+    /// Nor may anything hang low over the bricks (the commander, 2026-10-30): a branch, canopy or root less than
+    /// <see cref="Headroom"/> above the road over its bricks moves the whole tree off by as much as it takes.
     /// Left alone: the roads and plazas themselves, grass, the ground, invisible walls, story figures and companions,
     /// what a director points at (story props the chapter put on the road on purpose), and <see cref="Allow"/>ed things.
     /// </summary>
@@ -23,6 +25,9 @@ namespace YBR.EditorTools
     {
         /// <summary>Clear space beside the bricks, each side (m).</summary>
         public const float Margin = 0.5f;
+
+        /// <summary>Clear height over the bricks (m): nothing lower may hang over them.</summary>
+        public const float Headroom = 3f;
 
         static readonly HashSet<GameObject> s_Allowed = new();
 
@@ -44,6 +49,7 @@ namespace YBR.EditorTools
         {
             public Vector2[] Points;
             public float Reach;     // half the road's width plus the margin
+            public float Half;      // half the road's width: the bricks themselves
             public Rect Box;
         }
 
@@ -68,7 +74,7 @@ namespace YBR.EditorTools
                     min = Vector2.Min(min, p);
                     max = Vector2.Max(max, p);
                 }
-                lanes.Add(new Lane { Points = world, Reach = reach, Box = Rect.MinMaxRect(min.x - reach, min.y - reach, max.x + reach, max.y + reach) });
+                lanes.Add(new Lane { Points = world, Reach = reach, Half = road.HalfWidth, Box = Rect.MinMaxRect(min.x - reach, min.y - reach, max.x + reach, max.y + reach) });
             }
             if (lanes.Count == 0)
                 return "";
@@ -124,7 +130,13 @@ namespace YBR.EditorTools
                 if (unit == null || !Footprint(unit, out var foot))
                     continue;
                 if (!Overlap(lanes, foot, out var lane, out var nearest, out float gap))
+                {
+                    if (ClearOverhang(unit, lanes, groundColliders, report))
+                        moved++;
+                    else if (unit == null)
+                        removed++;
                     continue;
+                }
                 // Push it straight off the bricks, away from the road's middle, then onto the ground there.
                 var centre = foot.center;
                 var away = centre - nearest;
@@ -148,12 +160,111 @@ namespace YBR.EditorTools
                 {
                     report.AppendLine($"  road clear: moved {Path(unit)} {push:F2} m off the road");
                     moved++;
+                    ClearOverhang(unit, lanes, groundColliders, report);
                 }
             }
             string text = $"  road clear: {moved} moved, {removed} removed\n" + report;
             string where = !string.IsNullOrEmpty(scene.name) ? scene.name : !string.IsNullOrEmpty(scene.path) ? scene.path : "the scene being built";
             Debug.Log($"[YBR] Road clearance in {where}:\n{text}");
             return text;
+        }
+
+        /// <summary>
+        /// Moves a thing whose branches, canopy or roots hang over the bricks lower than <see cref="Headroom"/> on
+        /// out from the road until none do (a few steps), or takes it out; true when it was moved. A canopy wider
+        /// than the room beside the road can't be helped and goes.
+        /// </summary>
+        static bool ClearOverhang(Transform unit, List<Lane> lanes, Collider[] grounds, StringBuilder report)
+        {
+            float total = 0f;
+            for (int step = 0; step < 6; step++)
+            {
+                float ground = GroundAt(grounds, unit.position);
+                if (!LowOverBricks(unit, lanes, ground, out var lane, out var nearest, out float need))
+                {
+                    if (total <= 0f)
+                        return false;
+                    report.AppendLine($"  road clear: moved {Path(unit)} {total:F2} m out (it hung under {Headroom:F0} m over the road)");
+                    return true;
+                }
+                var away = new Vector2(unit.position.x, unit.position.z) - nearest;
+                if (away.sqrMagnitude < 0.0001f)
+                    away = RoadNormal(lane.Points, nearest);
+                away.Normalize();
+                float push = need + 0.15f;
+                var before = unit.position;
+                var after = before + new Vector3(away.x, 0f, away.y) * push;
+                after.y += GroundAt(grounds, after) - GroundAt(grounds, before);
+                unit.position = after;
+                total += push;
+                if (total > 12f)
+                    break;
+            }
+            report.AppendLine($"  road clear: removed {Path(unit)} (it hangs low over the road and no room beside it)");
+            Object.DestroyImmediate(unit.gameObject);
+            return false;
+        }
+
+        /// <summary>
+        /// Does any part of it lower than the headroom (only the nearest level of detail) lie over a road's bricks?
+        /// The road point under the worst of it, and how far that part must go to clear the bricks.
+        /// </summary>
+        static bool LowOverBricks(Transform unit, List<Lane> lanes, float ground, out Lane hit, out Vector2 nearest, out float need)
+        {
+            hit = default;
+            nearest = default;
+            need = 0f;
+            foreach (var r in unit.GetComponentsInChildren<MeshRenderer>())
+            {
+                if (!r.enabled || !r.TryGetComponent<MeshFilter>(out var mf) || mf.sharedMesh == null)
+                    continue;
+                var lod = r.GetComponentInParent<LODGroup>();
+                if (lod != null)
+                {
+                    var lods = lod.GetLODs();
+                    if (lods.Length > 0 && System.Array.IndexOf(lods[0].renderers, r) < 0)
+                        continue;
+                }
+                var b = r.bounds;
+                if (b.min.y - ground >= Headroom)
+                    continue;
+                var box = Rect.MinMaxRect(b.min.x, b.min.z, b.max.x, b.max.z);
+                if (!lanes.Any(l => l.Box.Overlaps(box)))
+                    continue;
+                var toWorld = r.localToWorldMatrix;
+                using var data = Mesh.AcquireReadOnlyMeshData(mf.sharedMesh);
+                var verts = new Unity.Collections.NativeArray<Vector3>(data[0].vertexCount, Unity.Collections.Allocator.Temp);
+                data[0].GetVertices(verts);
+                foreach (var v in verts)
+                {
+                    var w = toWorld.MultiplyPoint3x4(v);
+                    if (w.y - ground >= Headroom)
+                        continue;
+                    var q = new Vector2(w.x, w.z);
+                    foreach (var lane in lanes)
+                    {
+                        if (!lane.Box.Contains(q))
+                            continue;
+                        var pts = lane.Points;
+                        for (int i = 0; i + 1 < pts.Length; i++)
+                        {
+                            var a = pts[i];
+                            var ab = pts[i + 1] - a;
+                            float t = Mathf.Clamp01(Vector2.Dot(q - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-6f));
+                            var on = a + ab * t;
+                            float over = lane.Half - (q - on).magnitude;
+                            if (over > need)
+                            {
+                                need = over;
+                                nearest = on;
+                                hit = lane;
+                            }
+                        }
+                    }
+                }
+                verts.Dispose();
+            }
+            return need > 0f;
         }
 
         static IEnumerable<GameObject> DirectorTargets(StoryDirector director)
