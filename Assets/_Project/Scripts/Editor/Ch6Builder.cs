@@ -100,7 +100,11 @@ namespace YBR.EditorTools
             var roomSpot = Spot6("RoomSpot", OnStreet6(k_GuestRoomCentre.x + 0.5f, k_GuestRoomCentre.z));
             var throneDoor = Spot6("ThroneDoor", OnStreet6(0f, k_ThroneRoomCentre.z - k_ThroneRoomRadius));
             var throneStand = Spot6("ThroneStand", OnStreet6(0f, k_ThroneRoomCentre.z + 3.5f));
-            var guardianGate = Spot6("GuardianGate", OnStreet6(0f, 0.9f), 180f);
+            // The Guardian steps out just inside the shut leaves (they close against the frame's back, z 0.45-0.95).
+            var guardianGate = Spot6("GuardianGate", OnStreet6(0f, 1.4f), 180f);
+            // Where the companions wait in a row before the gate, facing it, while she rings and talks (the user,
+            // 2026-10-30: they stand respectfully, they do not stroll, and they do not crowd the gate room).
+            var gateWaits = new[] { Spot6("GateWaitScarecrow", OnGround6(0.2f, -3.6f)), Spot6("GateWaitTin", OnGround6(-1.3f, -3.6f)), Spot6("GateWaitLion", OnGround6(-3.2f, -4.2f)) };
             var guardianPost = Spot6("GuardianPost", OnStreet6(0f, 3.2f), 180f);
             var maidPost = Spot6("MaidPost", OnStreet6(3f, 83f));
             var endSpot = Spot6("ChapterEnd", OnGround6(k_Ch6End.x, k_Ch6End.y));
@@ -177,6 +181,7 @@ namespace YBR.EditorTools
             Set(director, "m_PalaceGateSpot", palaceGateSpot);
             Set(director, "m_HallSpot", hallSpot);
             SetArray(director, "m_HallWaits", hallWaits.Cast<Object>().ToArray());
+            SetArray(director, "m_GateWaits", gateWaits.Cast<Object>().ToArray());
             Set(director, "m_RoomDoor", roomDoor);
             Set(director, "m_RoomSpot", roomSpot);
             Set(director, "m_ThroneDoor", throneDoor);

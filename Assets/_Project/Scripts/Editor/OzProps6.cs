@@ -373,12 +373,31 @@ namespace YBR.EditorTools
                 var hinge = new GameObject(name + (i == 0 ? "_Left" : "_Right")) { layer = k_IgnoreRaycastLayer };
                 hinge.transform.SetParent(under);
                 hinge.transform.position = centreGround + new Vector3(side * opening / 2f, 0f, 0f);
-                var leaf = Slab("Leaf", hinge.transform, new Vector3(-side * opening / 4f, height / 2f, 0f), new Vector3(opening / 2f - 0.04f, height, thickness), material, null, collider: true);
+                var leaf = Slab("Leaf", hinge.transform, new Vector3(-side * opening / 4f, height / 2f, 0f), new Vector3(opening / 2f - 0.005f, height, thickness), material, null, collider: true);   // shut, the two meet: no slit of light between them
                 leaf.layer = k_IgnoreRaycastLayer;
+                CarveLeaf(leaf.transform);
                 Slab("Emerald", hinge.transform, new Vector3(-side * opening / 4f, height * 0.6f, thickness / 2f + 0.02f), new Vector3(0.3f, 0.3f, 0.04f), "EmeraldGlass").layer = k_IgnoreRaycastLayer;
                 leaves[i] = hinge.transform;
             }
             return leaves;
+        }
+
+        /// <summary>
+        /// A leaf's solid boxes also cut the NavMesh where they stand, shut or open: the leaves are on the
+        /// ignored layer (they move), so without this the companions, the Guardian and the townspeople walked
+        /// through shut gates and open leaves alike (the user, 2026-10-30). Cuts once the leaf stops swinging.
+        /// </summary>
+        static void CarveLeaf(Transform leaf)
+        {
+            foreach (var box in leaf.GetComponents<BoxCollider>())
+            {
+                var obstacle = leaf.gameObject.AddComponent<NavMeshObstacle>();
+                obstacle.shape = NavMeshObstacleShape.Box;
+                obstacle.center = box.center;
+                obstacle.size = box.size;
+                obstacle.carving = true;
+                obstacle.carveOnlyStationary = true;
+            }
         }
 
         /// <summary>A trigger box that pulls the player's orbit camera in close while she is inside a room.</summary>
@@ -520,20 +539,28 @@ namespace YBR.EditorTools
             {
                 foreach (var filter in frame.GetComponentsInChildren<MeshFilter>())
                     filter.gameObject.AddComponent<MeshCollider>().sharedMesh = filter.sharedMesh;
-                float half = Mathf.Abs(Ch6ModelSize("EC_CityGate_LeafL").x) > 0f ? 2.15f : 2f;
+                // Each leaf is fitted to exactly half the opening (2.15 m; drawn they were 2.41 and crossed in the
+                // middle) and 0.5 m thick, closed against the frame's back face. Its hinge is its front edge on
+                // the jamb, so swung open 90 degrees its thickness goes into the jamb's back and the leaf lies
+                // flat along the passage wall: no slit of light between leaf and frame (the user, 2026-10-30).
+                const float half = 2.15f, leafThick = 0.5f;
+                float back = frame.GetComponentInChildren<Renderer>().bounds.max.z - 0.04f;
                 var tripoLeaves = new Transform[2];
                 for (int i = 0; i < 2; i++)
                 {
                     float side = i == 0 ? -1f : 1f;
                     var hinge = new GameObject("GateLeaf" + (i == 0 ? "_Left" : "_Right")) { layer = k_IgnoreRaycastLayer };
                     hinge.transform.SetParent(gate.transform);
-                    hinge.transform.position = new Vector3(side * half, 0f, 0f);
+                    hinge.transform.position = new Vector3(side * half, 0f, back - leafThick);
                     // Turned to face south, the model's right leaf is the world's left.
                     var leaf = Ch6Model(hinge.transform, i == 0 ? "EC_CityGate_LeafR" : "EC_CityGate_LeafL", 180f, texture: "EC_CityGate");
                     // Hung by what it draws, not its file origin: its outer edge on the hinge, the rest across the opening.
                     var drawn = leaf.GetComponentInChildren<Renderer>().bounds;
-                    leaf.transform.position += new Vector3(hinge.transform.position.x - side * drawn.size.x / 2f - drawn.center.x, 0f, 0f);
-                    FitBox(hinge.transform, leaf, 0.95f);
+                    leaf.transform.localScale = Vector3.Scale(leaf.transform.localScale, new Vector3(half / drawn.size.x, 1f, leafThick / drawn.size.z));
+                    drawn = leaf.GetComponentInChildren<Renderer>().bounds;
+                    leaf.transform.position += new Vector3(side * half - side * half / 2f - drawn.center.x, 0f, back - leafThick / 2f - drawn.center.z);
+                    FitBox(hinge.transform, leaf);
+                    CarveLeaf(hinge.transform);
                     tripoLeaves[i] = hinge.transform;
                 }
                 var tripoRing = Spot("RingBell", gate.transform, new Vector3(2.0f, 1.2f, -2.2f), Ch6("ch6_prompt_bell"), 3.5f, null);
@@ -582,24 +609,34 @@ namespace YBR.EditorTools
             var room = new GameObject("EC_GateRoom") { layer = k_HouseLayer };
             room.transform.SetParent(city);
             room.transform.position = new Vector3(0f, 0f, 4.75f);
-            const float half = 3f, height = 7f, thick = 0.5f;
+            // With the Tripo gate the room is 8 m high: its leaves (7.6 m) open into it.
+            bool tripoGate = Ch6ModelSize("EC_CityGate_Frame") != Vector3.zero;
+            const float half = 3f, thick = 0.5f;
+            float height = tripoGate ? 8f : 7f;
             GameObject Wall(string name, Vector3 local, Vector3 size)
             {
                 var wall = Slab(name, room.transform, local, size, "EmeraldStone", null, collider: true);
                 wall.layer = k_HouseLayer;
                 return wall;
             }
-            Wall("WestWall", new Vector3(-half - thick / 2f, height / 2f, 0f), new Vector3(thick, height, half * 2f + thick * 2f));
-            Wall("EastWall", new Vector3(half + thick / 2f, height / 2f, 0f), new Vector3(thick, height, half * 2f + thick * 2f));
-            // South: either side of the gate's 4 m opening (the gate's own pillars stand just south of it).
-            Wall("SouthWallW", new Vector3(-2.6f, height / 2f, -half - thick / 2f), new Vector3(1.3f, height, thick));
-            Wall("SouthWallE", new Vector3(2.6f, height / 2f, -half - thick / 2f), new Vector3(1.3f, height, thick));
-            Wall("SouthLintel", new Vector3(0f, height - 0.5f, -half - thick / 2f), new Vector3(4f, 1f, thick));
+            // With the Tripo gate its frame (back face z 0.99) is the room's south wall: the side walls and roof
+            // run up to it, and the box south walls go (the open leaves stand where they were).
+            float south = tripoGate ? 0.95f - room.transform.position.z : -half - thick;
+            float north = half + thick, length = north - south, middle = (north + south) / 2f;
+            Wall("WestWall", new Vector3(-half - thick / 2f, height / 2f, middle), new Vector3(thick, height, length));
+            Wall("EastWall", new Vector3(half + thick / 2f, height / 2f, middle), new Vector3(thick, height, length));
+            if (!tripoGate)
+            {
+                // South: either side of the gate's 4 m opening (the gate's own pillars stand just south of it).
+                Wall("SouthWallW", new Vector3(-2.6f, height / 2f, -half - thick / 2f), new Vector3(1.3f, height, thick));
+                Wall("SouthWallE", new Vector3(2.6f, height / 2f, -half - thick / 2f), new Vector3(1.3f, height, thick));
+                Wall("SouthLintel", new Vector3(0f, height - 0.5f, -half - thick / 2f), new Vector3(4f, 1f, thick));
+            }
             // North: a 3 m door to the street.
             Wall("NorthWallW", new Vector3(-2.25f, height / 2f, half + thick / 2f), new Vector3(1.5f, height, thick));
             Wall("NorthWallE", new Vector3(2.25f, height / 2f, half + thick / 2f), new Vector3(1.5f, height, thick));
             Wall("NorthLintel", new Vector3(0f, (height + 4f) / 2f, half + thick / 2f), new Vector3(3f, height - 4f, thick));
-            Wall("Roof", new Vector3(0f, height + thick / 2f, 0f), new Vector3(half * 2f + thick * 2f, thick, half * 2f + thick * 2f));
+            Wall("Roof", new Vector3(0f, height + thick / 2f, middle), new Vector3(half * 2f + thick * 2f, thick, length));
             for (float y = 1.5f; y <= 6f; y += 1.5f)
                 foreach (float side in new[] { -1f, 1f })
                     for (float z = -2f; z <= 2f; z += 2f)
@@ -1040,6 +1077,7 @@ namespace YBR.EditorTools
                     var drawn = leaf.GetComponentInChildren<Renderer>().bounds;
                     leaf.transform.position += new Vector3(hinge.transform.position.x - side * drawn.size.x / 2f - drawn.center.x, 0f, 0f);
                     FitBox(hinge.transform, leaf, 0.95f);
+                    CarveLeaf(hinge.transform);
                     hinge.transform.localRotation = Quaternion.Euler(0f, side * 100f, 0f);
                 }
             }

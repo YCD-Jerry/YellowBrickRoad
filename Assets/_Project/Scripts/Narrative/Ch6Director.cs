@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.Localization;
@@ -38,6 +39,8 @@ namespace YBR.Narrative
         [SerializeField] Transform m_HallSpot;
         [Tooltip("Where the three companions wait in the hall, in order: Scarecrow, Tin Woodman, Lion.")]
         [SerializeField] Transform[] m_HallWaits;
+        [Tooltip("Where the three companions wait in a row before the city gate, facing it: Scarecrow, Tin Woodman, Lion.")]
+        [SerializeField] Transform[] m_GateWaits;
         [SerializeField] Transform m_RoomDoor;
         [SerializeField] Transform m_RoomSpot;
         [SerializeField] Transform m_ThroneDoor;
@@ -117,6 +120,8 @@ namespace YBR.Narrative
         float m_FireBob;
         Transform m_HeadModel;
         Renderer[] m_PalaceShell;
+        bool m_LineUpBegun;
+        bool m_LinedUp;
 
         Transform Player => m_Player.transform;
 
@@ -153,6 +158,7 @@ namespace YBR.Narrative
             Sound?.PlayMusic("MUS-06", 3f);
             SetPlayerControl(true);
             FollowAll();
+            StartCoroutine(LineUpWhenNear());
             yield return Musing(4.5f, (Dorothy, L("ch6_dor_001")), (Scarecrow, L("ch6_sc_001")), (Lion, L("ch6_lion_001")), (null, L("ch6_narr_wall")));
             m_Hud.SetObjective(L("ch6_obj_gate"));
             yield return WaitForInteract(m_RingBell, L("ch6_hint_gate"));
@@ -295,6 +301,38 @@ namespace YBR.Narrative
                 m_LionFollower.Stay();
         }
 
+        /// <summary>Once she is near the gate, the companions go and wait before it.</summary>
+        IEnumerator LineUpWhenNear()
+        {
+            var bell = m_RingBell.transform.position;
+            yield return new WaitUntil(() => m_LineUpBegun || Vector3.ProjectOnPlane(Player.position - bell, Vector3.up).magnitude < 10f);
+            if (!m_LineUpBegun)
+                yield return LineUpAtGate();
+        }
+
+        /// <summary>
+        /// The three companions walk to their places in a row before the gate and stand there facing it,
+        /// quite still, until she has her spectacles (the user, 2026-10-30: at the gate they wait respectfully;
+        /// they neither stroll about nor crowd into the little gate room).
+        /// </summary>
+        IEnumerator LineUpAtGate()
+        {
+            m_LineUpBegun = true;
+            var party = new[] { m_ScarecrowFollower, m_TinFollower, m_LionFollower };
+            var agents = new[] { m_ScarecrowAgent, m_TinAgent, m_LionAgent };
+            for (int i = 0; i < party.Length; i++)
+                if (agents[i].enabled)
+                    party[i].MoveTo(m_GateWaits[i].position, false);
+            yield return WaitUntilOrTimeout(() => party.Where((f, i) => agents[i].enabled).All(f => f.HasArrived), 12f);
+            for (int i = 0; i < party.Length; i++)
+                if (agents[i].enabled)
+                {
+                    party[i].Stay();
+                    StartCoroutine(Face(party[i].transform, party[i].transform.position + m_GateWaits[i].forward, 0.5f));
+                }
+            m_LinedUp = true;
+        }
+
         /// <summary>The three companions walk to their waiting places in the hall and stay there.</summary>
         IEnumerator CompanionsWait()
         {
@@ -327,10 +365,10 @@ namespace YBR.Narrative
         }
 
         /// <summary>Opens a pair of leaves inward (into the city, +Z) or closes them.</summary>
-        IEnumerator OpenDoors(Transform[] leaves, bool open, Vector3 soundAt)
+        IEnumerator OpenDoors(Transform[] leaves, bool open, Vector3 soundAt, float degrees = 105f)
         {
             AudioDirector.PlayAt("SFX-24", soundAt, 0.5f);
-            yield return Swing(leaves, open ? 105f : 0f, open ? 1.6f : 1.2f);
+            yield return Swing(leaves, open ? degrees : 0f, open ? 1.6f : 1.2f);
         }
 
         /// <summary>A figure walks (its follower's agent) to a point and stops there, or gives up after a while.</summary>
@@ -371,12 +409,16 @@ namespace YBR.Narrative
         IEnumerator TheGuardian()
         {
             SetPlayerControl(false);
-            StayAll();
+            m_Toto.Stay();
+            if (!m_LineUpBegun)
+                StartCoroutine(LineUpAtGate());
             AudioDirector.PlayFlat("UI-01", 0.8f);
             yield return Face(Player, m_RingBell.transform.position, 0.3f);
             yield return m_Hud.ShowNarration(null, L("ch6_narr_bell"));
+            yield return WaitUntilOrTimeout(() => m_LinedUp, 8f);
             m_Guardian.position = m_GuardianGate.position;
-            yield return OpenDoors(m_GateLeaves, true, m_GuardianGate.position);
+            // The city gate's leaves open square to the frame and lie flat along the passage walls.
+            yield return OpenDoors(m_GateLeaves, true, m_GuardianGate.position, 90f);
             yield return Face(m_Guardian, Player.position, 0.3f);
             yield return Face(Player, m_Guardian.position, 0.3f);
             yield return Conversation((Guardian, L("ch6_guard_001")), (Dorothy, L("ch6_dor_002")), (Guardian, L("ch6_guard_002")), (Scarecrow, L("ch6_sc_002")),
@@ -384,7 +426,8 @@ namespace YBR.Narrative
             // He goes back in to his chest; she follows and takes the spectacles.
             yield return WalkFigure(m_GuardianFollower, m_GuardianPost.position, false, 6f);
             yield return Face(m_Guardian, m_OpenChest.transform.position, 0.3f);
-            FollowAll();
+            // Only she (and Toto) go in to him; the others wait at the gate.
+            m_Toto.Follow(Player);
             SetPlayerControl(true);
         }
 
@@ -397,7 +440,7 @@ namespace YBR.Narrative
         IEnumerator TheSpectacles()
         {
             SetPlayerControl(false);
-            StayAll();
+            m_Toto.Stay();
             yield return Face(Player, m_OpenChest.transform.position, 0.3f);
             yield return m_Hud.ShowNarration(null, L("ch6_narr_spectacles"));
             yield return Face(m_Guardian, Player.position, 0.3f);
@@ -406,6 +449,12 @@ namespace YBR.Narrative
             {
                 if (m_Spectacles[i] == null || m_SpectacleMounts[i] == null)
                     continue;
+                if (i == 2)
+                {
+                    // The companions' pairs: he carries them out to where they wait in the gateway.
+                    yield return WalkFigure(m_GuardianFollower, m_GuardianGate.position, false, 6f);
+                    yield return Face(m_Guardian, m_GateWaits[1].position, 0.3f);
+                }
                 m_Spectacles[i].gameObject.SetActive(true);
                 m_Spectacles[i].SetParent(m_SpectacleMounts[i], false);
                 m_Spectacles[i].SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
@@ -415,6 +464,8 @@ namespace YBR.Narrative
                 AudioDirector.PlayAt("UI-01", m_SpectacleMounts[i].position, 0.3f);
                 yield return new WaitForSeconds(0.45f);
             }
+            yield return WalkFigure(m_GuardianFollower, m_GuardianPost.position, false, 6f);
+            yield return Face(m_Guardian, Player.position, 0.3f);
             yield return Conversation((Guardian, L("ch6_guard_005")));
             yield return Tint(true, 2f);
             yield return Conversation((Dorothy, L("ch6_dor_004")), (Guardian, L("ch6_guard_006")));
