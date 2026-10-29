@@ -1,0 +1,25 @@
+muscle dof 0: Left Arm Twist In-Out default -90..90
+muscle dof 1: Left Arm Front-Back default -100..100
+muscle dof 2: Left Arm Down-Up default -60..100
+== Dorothy: cloth tris 2541, hand/forearm verts 1692
+Idle  : 19 19 30 140 24 0 0 19  -> 251 hand/forearm vertices inside the cloth over 8 frames, deepest 4.5 cm
+Walk  : 830 665 612 747 1036 645 277 336  -> 5148 hand/forearm vertices inside the cloth over 8 frames, deepest 18.3 cm
+Jog   : 57 287 2 114 9 18 55 329  -> 871 hand/forearm vertices inside the cloth over 8 frames, deepest 6.9 cm
+Run   : 0 0 22 393 0 0 0 581  -> 996 hand/forearm vertices inside the cloth over 8 frames, deepest 15.8 cm
+Throw : 542 281 0 0 125 349 601 553  -> 2451 hand/forearm vertices inside the cloth over 8 frames, deepest 15.6 cm
+Dorothy TOTAL 9717
+== DorothyOz: cloth tris 2541, hand/forearm verts 1692
+Idle  : 34 104 140 276 48 0 0 96  -> 698 hand/forearm vertices inside the cloth over 8 frames, deepest 6.9 cm
+Walk  : 1015 725 650 755 1102 633 217 507  -> 5604 hand/forearm vertices inside the cloth over 8 frames, deepest 21.0 cm
+Jog   : 68 242 12 101 11 16 46 370  -> 866 hand/forearm vertices inside the cloth over 8 frames, deepest 6.1 cm
+Run   : 0 0 135 478 0 0 0 620  -> 1233 hand/forearm vertices inside the cloth over 8 frames, deepest 15.6 cm
+Throw : 371 348 0 0 88 534 483 416  -> 2240 hand/forearm vertices inside the cloth over 8 frames, deepest 16.3 cm
+DorothyOz TOTAL 10641
+== DorothyKansas: cloth tris 1736, hand/forearm verts 2094
+Idle  : 0 200 129 322 0 0 0 138  -> 789 hand/forearm vertices inside the cloth over 8 frames, deepest 3.9 cm
+Walk  : 608 909 851 968 1212 831 299 351  -> 6029 hand/forearm vertices inside the cloth over 8 frames, deepest 17.2 cm
+Jog   : 570 551 14 503 0 60 742 771  -> 3211 hand/forearm vertices inside the cloth over 8 frames, deepest 8.9 cm
+Run   : 0 0 804 171 0 0 42 849  -> 1866 hand/forearm vertices inside the cloth over 8 frames, deepest 7.8 cm
+Throw : 269 344 0 0 0 426 16 22  -> 1077 hand/forearm vertices inside the cloth over 8 frames, deepest 9.1 cm
+DorothyKansas TOTAL 12972
+ALL MODELS: 33330

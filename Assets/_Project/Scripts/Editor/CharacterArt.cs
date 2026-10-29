@@ -135,13 +135,60 @@ namespace YBR.EditorTools
             ProjectSetup.EnsureFolder(DorothyFolder + "/Materials");
             var material = GetOrCreateMaterial(k_DorothyMaterialPath, Color.white, 0.2f, k_DorothyTexture);
             HumanoidImport(model, null, "Idle", material);
+            ArmsClearOfSkirt(model);
             if (AssetImporter.GetAtPath(DorothyOzModelPath) is ModelImporter oz)
+            {
                 HumanoidImport(oz, null, "Idle", GetOrCreateMaterial(k_DorothyOzMaterialPath, Color.white, 0.2f, k_DorothyOzTexture));
+                ArmsClearOfSkirt(oz);
+            }
             if (AssetImporter.GetAtPath(DorothyKansasModelPath) is ModelImporter kansas)
+            {
                 HumanoidImport(kansas, null, "Idle", GetOrCreateMaterial(k_DorothyKansasMaterialPath, Color.white, 0.2f, k_DorothyKansasTexture));
+                ArmsClearOfSkirt(kansas);
+            }
             // Her clip files (k_DorothyClips and the story clips) are Mixamo's, imported by ImportMixamoClips
             // against the one X Bot T-pose avatar.
             BuildDorothyController();
+        }
+
+        /// <summary>
+        /// The arm's "Down-Up" muscle reaches only this far down on Dorothy's avatars (Unity's default is -60).
+        /// Muscle values are fractions of the range, so every arm-down pose of every retargeted clip hangs a third less low
+        /// (a hanging arm about 20 degrees further out) and her hands stay clear of the bell skirt and
+        /// apron (user, 2026-10-30: "his hands clip into the skirt while just walking"). Raised arms are unchanged.
+        /// </summary>
+        const float k_DorothyArmDownLimit = -40f;
+
+        static void ArmsClearOfSkirt(ModelImporter importer)
+        {
+            var description = importer.humanDescription;
+            var human = description.human;
+            bool changed = false;
+            for (int i = 0; i < human.Length; i++)
+            {
+                if (human[i].humanName != "LeftUpperArm" && human[i].humanName != "RightUpperArm")
+                    continue;
+                int bone = (int)(human[i].humanName == "LeftUpperArm" ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm);
+                // Limit axes follow the muscle order: x twist, y front-back, z down-up.
+                Vector3 Default(System.Func<int, float> get) => new(
+                    get(HumanTrait.MuscleFromBone(bone, 0)), get(HumanTrait.MuscleFromBone(bone, 1)), get(HumanTrait.MuscleFromBone(bone, 2)));
+                var min = Default(HumanTrait.GetMuscleDefaultMin);
+                min.z = k_DorothyArmDownLimit;
+                var limit = human[i].limit;
+                if (!limit.useDefaultValues && limit.min == min)
+                    continue;
+                limit.useDefaultValues = false;
+                limit.min = min;
+                limit.max = Default(HumanTrait.GetMuscleDefaultMax);
+                limit.center = Vector3.zero;
+                human[i].limit = limit;
+                changed = true;
+            }
+            if (!changed)
+                return;
+            description.human = human;
+            importer.humanDescription = description;
+            importer.SaveAndReimport();
         }
 
         /// <summary>

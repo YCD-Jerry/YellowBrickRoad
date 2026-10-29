@@ -1,0 +1,25 @@
+muscle dof 0: Left Arm Twist In-Out default -90..90
+muscle dof 1: Left Arm Front-Back default -100..100
+muscle dof 2: Left Arm Down-Up default -60..100
+== Dorothy: cloth tris 2541, hand/forearm verts 1692
+Idle  : 640 1019 699 1072 687 357 458 664  -> 5596 hand/forearm vertices inside the cloth over 8 frames, deepest 16.8 cm
+Walk  : 1354 966 737 767 1532 1095 559 608  -> 7618 hand/forearm vertices inside the cloth over 8 frames, deepest 25.0 cm
+Jog   : 490 593 101 350 73 435 433 640  -> 3115 hand/forearm vertices inside the cloth over 8 frames, deepest 12.0 cm
+Run   : 0 0 418 628 0 0 122 669  -> 1837 hand/forearm vertices inside the cloth over 8 frames, deepest 25.3 cm
+Throw : 1147 605 0 0 501 683 898 673  -> 4507 hand/forearm vertices inside the cloth over 8 frames, deepest 20.5 cm
+Dorothy TOTAL 22673
+== DorothyOz: cloth tris 2541, hand/forearm verts 1692
+Idle  : 908 1145 929 1182 856 704 728 900  -> 7352 hand/forearm vertices inside the cloth over 8 frames, deepest 16.0 cm
+Walk  : 1436 1015 753 784 1570 1076 300 695  -> 7629 hand/forearm vertices inside the cloth over 8 frames, deepest 27.3 cm
+Jog   : 450 524 121 321 76 340 392 676  -> 2900 hand/forearm vertices inside the cloth over 8 frames, deepest 10.6 cm
+Run   : 0 0 521 648 0 0 282 668  -> 2119 hand/forearm vertices inside the cloth over 8 frames, deepest 25.7 cm
+Throw : 987 828 0 0 413 828 803 602  -> 4461 hand/forearm vertices inside the cloth over 8 frames, deepest 22.8 cm
+DorothyOz TOTAL 24461
+== DorothyKansas: cloth tris 1736, hand/forearm verts 2094
+Idle  : 1522 1731 1491 1544 1229 1463 1180 1456  -> 11616 hand/forearm vertices inside the cloth over 8 frames, deepest 13.6 cm
+Walk  : 1549 1386 969 971 1459 1791 280 327  -> 8732 hand/forearm vertices inside the cloth over 8 frames, deepest 24.2 cm
+Jog   : 596 522 362 503 62 602 840 687  -> 4174 hand/forearm vertices inside the cloth over 8 frames, deepest 14.6 cm
+Run   : 0 0 864 156 0 0 717 930  -> 2667 hand/forearm vertices inside the cloth over 8 frames, deepest 16.8 cm
+Throw : 1246 965 0 0 337 831 914 429  -> 4722 hand/forearm vertices inside the cloth over 8 frames, deepest 15.2 cm
+DorothyKansas TOTAL 31911
+ALL MODELS: 79045
