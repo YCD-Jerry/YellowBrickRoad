@@ -878,6 +878,15 @@ namespace YBR.EditorTools
             var leafBox = leafCollider.AddComponent<BoxCollider>();
             leafBox.center = leaf.center;
             leafBox.size = leaf.size;
+            // Toto's NavMesh is baked without the ignored layer, so he would trot through the leaf: a carving
+            // obstacle of the same box cuts it out of his mesh, open or shut, and follows the door as it swings
+            // (door-navmesh-audit-20261030).
+            var leafCarve = leafCollider.AddComponent<NavMeshObstacle>();
+            leafCarve.shape = NavMeshObstacleShape.Box;
+            leafCarve.center = leaf.center;
+            leafCarve.size = leaf.size;
+            leafCarve.carving = true;
+            leafCarve.carveOnlyStationary = false;
 
             // The trap door lid rides on the graybox hinge, which the director rotates.
             var trap = house.transform.Find("HS_Trapdoor");
