@@ -4,10 +4,10 @@
   cell 2 (top left)     daisies in grass
   cell 3 (top right)    buttercups and purple spikes in grass
 Each cell's bottom edge is the ground. The game bends the cards in the wind and lights them; the
-colours here are the plants' own. Transparent pixels carry a mid green so mip-mapped edges don't
+colours here are the plants' own. Transparent pixels carry the nearest blades' green so mip-mapped edges don't
 go dark.
 
-  python -I SourceArt/tools/grass_atlas.py Assets/_Project/Art/Environment/Ch1/T_OzGrassAtlas.png
+  python SourceArt/tools/grass_atlas.py Assets/_Project/Art/Environment/Ch1/T_OzGrassAtlas.png
 """
 import math
 import random
@@ -129,7 +129,8 @@ def cell(kind, seed):
             top = stem(draw, x0, size, rng.uniform(0.38, 0.62) * size, rng.uniform(-0.08, 0.08))
             buttercup(draw, rng, top[0], top[1], size)
         grass(draw, rng, size, 8, tall=0.4)
-    return img.resize((CELL, CELL), Image.LANCZOS)
+    # Resize premultiplied, so the transparent black round the blades never darkens their edges.
+    return img.convert("RGBa").resize((CELL, CELL), Image.LANCZOS).convert("RGBA")
 
 
 def main(out):
@@ -137,12 +138,25 @@ def main(out):
     # PIL's y runs down; Unity's v runs up: cell 0 bottom left, 1 bottom right, 2 top left, 3 top right.
     for kind, (cx, cy) in enumerate(((0, 1), (1, 1), (0, 0), (1, 0))):
         atlas.paste(cell(kind, 100 + kind), (cx * CELL, cy * CELL))
-    # Bleed colour into the transparent pixels.
-    bleed = atlas.filter(ImageFilter.GaussianBlur(6))
-    base = Image.new("RGBA", atlas.size, (88, 128, 48, 255))
-    base.alpha_composite(Image.merge("RGBA", (*bleed.split()[:3], bleed.split()[3].point(lambda a: 255 if a > 0 else 0))))
-    out_img = Image.merge("RGBA", (*base.split()[:3], atlas.split()[3]))
-    out_img.paste(atlas, (0, 0), atlas)
+    # Bleed colour into the transparent pixels: blur colour weighted by alpha, then divide the alpha back
+    # out, so mip-mapped edges carry the blades' own greens instead of darkening toward transparent black
+    # (the old plain blur left a black rim round every tuft).
+    import numpy as np
+    px = np.asarray(atlas).astype(np.float32) / 255.0
+    alpha = px[..., 3:4]
+    premultiplied = Image.fromarray((np.concatenate([px[..., :3] * alpha, alpha], -1) * 255).astype(np.uint8), "RGBA")
+    filled = np.zeros_like(px[..., :3])
+    weight = np.zeros_like(alpha)
+    for radius in (2, 6, 16, 40, 90):
+        blurred = np.asarray(premultiplied.filter(ImageFilter.GaussianBlur(radius))).astype(np.float32) / 255.0
+        a = blurred[..., 3:4]
+        take = (weight < 0.5) & (a > 0.06)
+        filled = np.where(take, blurred[..., :3] / np.maximum(a, 1e-4), filled)
+        weight = np.where(take, 1.0, weight)
+    filled = np.where(weight > 0.5, filled, np.array([88, 128, 48], np.float32) / 255.0)
+    # Opaque pixels keep their own colour; the rest take the bleed, blended by their alpha.
+    rgb = px[..., :3] * alpha + filled * (1.0 - alpha)
+    out_img = Image.fromarray((np.concatenate([np.clip(rgb, 0, 1), alpha], -1) * 255 + 0.5).astype(np.uint8), "RGBA")
     out_img.save(out)
 
 

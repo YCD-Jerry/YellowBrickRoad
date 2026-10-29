@@ -1,16 +1,25 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.Rendering;
 using YBR.WorldMap;
 
 namespace YBR.Gameplay
 {
     /// <summary>
-    /// Oz's meadow grass and wildflowers: thousands of little crossed cards from the grass atlas (dense
-    /// blades, wild grass with seed heads, daisies, buttercups and purple spikes) sown over the hills
-    /// round the house, thick near it and thinning out, kept off the roads, paths, brook and houses.
-    /// Sown when the scene loads (a fixed seed, so always the same meadow) into chunks that are culled
-    /// on their own; the OzGrass shader sways them in the wind. Walked through, so no collider.
+    /// Oz's meadow grass and wildflowers: tufts of three crossed cards from the grass atlas (dense blades,
+    /// wild grass with seed heads, daisies, buttercups and purple spikes) sown over the hills round the
+    /// house, thick near it and thinning out, kept off the roads, paths, brook, houses and interaction points.
+    /// Sown when the scene loads (a fixed seed, so always the same meadow) on a jittered grid, so the ground
+    /// is covered evenly with no bald patches, into chunks drawn with GPU instancing (the grass review of
+    /// 2026-10-29: the old static cards stood in separate clumps with bare ground between and hard bottoms).
+    /// Each chunk's tufts are sorted by a random rank, so far off only the first few are drawn and the
+    /// OzGrass shader grows the survivors a little and fades them toward the ground's own colour; their
+    /// roots melt into the ground texture under them (found by raycasting the ground). The shader also bends
+    /// them in wind waves rolling across the field, flutters each blade, and leans them aside where
+    /// Dorothy, her friends and Toto walk (any CharacterController or NavMeshAgent). Walked through, so no
+    /// collider.
     /// On the big map (docs/BIGMAP_DESIGN.md 1.4) it is sown in its tile's own coordinates, stops at the seams,
     /// and the World sows it a cell a frame; in a chapter's own scene none of that happens.
     /// </summary>
@@ -27,7 +36,7 @@ namespace YBR.Gameplay
 
         [SerializeField] Material m_Material;
         [SerializeField] int m_Seed = 21;
-        [Tooltip("Tufts per square metre near the middle, and at the edge.")]
+        [Tooltip("Tufts per square metre near the middle, and at the edge (times k_Coverage for meadow grass).")]
         [SerializeField] float m_DenseDensity = 9f;
         [SerializeField] float m_SparseDensity = 3f;
         [Tooltip("Thick out to here (m from the middle), thinning to nothing at the outer radius.")]
@@ -51,11 +60,49 @@ namespace YBR.Gameplay
         [Tooltip("Tuft size, times the usual (wheat stands about twice as tall as meadow grass).")]
         [SerializeField] float m_TuftScale = 1f;
 
-        readonly List<GameObject> m_Chunks = new();
+        /// <summary>
+        /// Meadow grass is sown this many times as thick as the builders ask (they were tuned for the old
+        /// clumps); wheat, already sown solid in big tufts, is left as asked.
+        /// </summary>
+        const float k_Coverage = 1.7f;
+        const int k_Batch = 1023;       // instances per draw
+        /// <summary>Extra clearing round an interaction point with a solid collider (m).</summary>
+        const float k_InteractionClear = 0.35f;
+
+        sealed class Chunk
+        {
+            public Bounds LocalBounds;
+            public Bounds Bounds;
+            public float[] Ranks;                   // sorted
+            public Matrix4x4[][] World;             // per batch (moved along when this object moves)
+            public MaterialPropertyBlock[] Blocks;  // per batch: the tufts' atlas cells, tints and ranks, and the ground
+        }
+
+        readonly List<Chunk> m_Chunks = new();
         Rect[] m_LaneBounds;
+        Vector3[] m_Interactions = Array.Empty<Vector3>();
         int m_Generation;
+        Matrix4x4 m_LastToWorld;
         // On the big map: the tile this field lies in (its spots are in the chapter's own coordinates), else null.
         ChunkRoot m_Tile;
+        // The ground under the field, for the roots' colour.
+        Texture m_GroundMap;
+        Color m_GroundColor;
+        Vector4 m_GroundU, m_GroundV;
+        float m_GroundBlend;
+
+        static Mesh s_Tuft;
+        static readonly Plane[] s_Planes = new Plane[6];
+        static readonly int k_TuftData = Shader.PropertyToID("_TuftData");
+        static readonly int k_GroundMap = Shader.PropertyToID("_GroundMap");
+        static readonly int k_GroundColor = Shader.PropertyToID("_GroundColor");
+        static readonly int k_GroundU = Shader.PropertyToID("_GroundU");
+        static readonly int k_GroundV = Shader.PropertyToID("_GroundV");
+        static readonly int k_GroundBlend = Shader.PropertyToID("_GroundBlend");
+        static readonly int k_FadeEnd = Shader.PropertyToID("_FadeEnd");
+        static readonly int k_FadeStart = Shader.PropertyToID("_FadeStart");
+        static readonly int k_ThinStart = Shader.PropertyToID("_ThinStart");
+        static readonly int k_FarKeep = Shader.PropertyToID("_FarKeep");
 
         /// <summary>
         /// Where and how thick, before Configure: a field centred elsewhere than the world's middle, or one sown
@@ -86,37 +133,36 @@ namespace YBR.Gameplay
             m_FlowerBanks = flowerBanks;
             if (isActiveAndEnabled)
             {
-                OnDisable();
+                Clear();
                 Build();
             }
         }
 
-        void OnEnable() => Build();
+        void OnEnable()
+        {
+            RenderPipelineManager.beginCameraRendering += Draw;
+            Build();
+        }
 
         void OnDisable()
         {
+            RenderPipelineManager.beginCameraRendering -= Draw;
+            Clear();
+        }
+
+        void Clear()
+        {
             m_Generation++;
-            foreach (var chunk in m_Chunks)
-            {
-                if (chunk == null)
-                    continue;
-                var mesh = chunk.GetComponent<MeshFilter>().sharedMesh;
-                if (Application.isPlaying)
-                {
-                    Destroy(mesh);
-                    Destroy(chunk);
-                }
-                else
-                {
-                    DestroyImmediate(mesh);
-                    DestroyImmediate(chunk);
-                }
-            }
             m_Chunks.Clear();
         }
 
         /// <summary>How many tufts were sown (for checks).</summary>
         public int TuftCount { get; private set; }
+
+        /// <summary>How many tufts the last camera drew, over every field (for the frame-time estimate).</summary>
+        public static int LastDrawn { get; private set; }
+        static int s_DrawnFrame = -1;
+        static Camera s_DrawnCamera;
 
         void Build()
         {
@@ -129,15 +175,19 @@ namespace YBR.Gameplay
             while (steps.MoveNext()) { }
         }
 
-        /// <summary>The field, a few cells per step.</summary>
+        /// <summary>The field, a chunk per step.</summary>
         System.Collections.IEnumerator BuildSteps()
         {
             if (m_Material == null)
                 yield break;
+            if (!m_Material.enableInstancing)
+                m_Material.enableInstancing = true;
             int generation = m_Generation;
             m_Tile = ChunkRoot.Of(this);
             // Spot coordinates to this object's own: as they are, or a tile's own through its root.
             var toLocal = m_Tile != null ? transform.worldToLocalMatrix * m_Tile.transform.localToWorldMatrix : Matrix4x4.identity;
+            var spotToWorld = transform.localToWorldMatrix * toLocal;
+            m_LastToWorld = transform.localToWorldMatrix;
             m_LaneBounds = new Rect[m_Lanes.Length];
             for (int i = 0; i < m_Lanes.Length; i++)
             {
@@ -154,17 +204,19 @@ namespace YBR.Gameplay
                 float pad = m_Lanes[i].HalfWidth;
                 m_LaneBounds[i] = Rect.MinMaxRect(min.x - pad, min.y - pad, max.x + pad, max.y + pad);
             }
+            FindInteractions(spotToWorld.inverse);
+            FindGround(spotToWorld);
 
-            var random = new System.Random(m_Seed);
-            float R() => (float)random.NextDouble();
             TuftCount = 0;
+            float coverage = m_TuftScale > 1.5f ? 1f : k_Coverage;
+            float dense = m_DenseDensity * coverage;
+            // A jittered grid a tuft a cell at the densest; thinner places keep fewer of the cells.
+            float step = 1f / Mathf.Sqrt(Mathf.Max(dense, 0.01f));
+            int perSide = Mathf.Max(1, Mathf.RoundToInt(m_ChunkSize / step));
+            step = m_ChunkSize / perSide;
             int cells = Mathf.CeilToInt(2f * m_OuterRadius / m_ChunkSize);
             float origin = -cells * m_ChunkSize / 2f;
-            var vertices = new List<Vector3>();
-            var uvs = new List<Vector2>();
-            var colours = new List<Color32>();
-            var normals = new List<Vector3>();
-            var triangles = new List<int>();
+            var tufts = new List<(float rank, Matrix4x4 local, Vector4 data)>();
             for (int cx = 0; cx < cells; cx++)
             {
                 for (int cz = 0; cz < cells; cz++)
@@ -173,51 +225,300 @@ namespace YBR.Gameplay
                         yield return null;
                     if (generation != m_Generation)
                         yield break;
-                    vertices.Clear();
-                    uvs.Clear();
-                    colours.Clear();
-                    normals.Clear();
-                    triangles.Clear();
+                    // Each chunk its own numbers, so no chunk's meadow depends on another's.
+                    var random = new System.Random(m_Seed * 7919 + cx * 131 + cz);
+                    float R() => (float)random.NextDouble();
+                    tufts.Clear();
                     float x0 = m_Centre.x + origin + cx * m_ChunkSize, z0 = m_Centre.y + origin + cz * m_ChunkSize;
-                    int tries = Mathf.RoundToInt(m_ChunkSize * m_ChunkSize * m_DenseDensity);
-                    for (int n = 0; n < tries; n++)
+                    for (int gx = 0; gx < perSide; gx++)
                     {
-                        // Draw every number even for a rejected spot, so each chunk's meadow never
-                        // depends on another's.
-                        float x = x0 + R() * m_ChunkSize, z = z0 + R() * m_ChunkSize;
-                        float keep = R(), yaw = R() * Mathf.PI, scale = (0.6f + R() * 0.75f) * m_TuftScale, kind = R(), tint = R();
-                        var p = new Vector2(x, z);
-                        float density = Density(p);
-                        if (keep * m_DenseDensity >= density)
-                            continue;
-                        int cell = Cell(p, kind);
-                        var root = m_Tile != null ? toLocal.MultiplyPoint3x4(new Vector3(x, OzLand.GroundHeight(x, z, m_Tile.Frame), z)) : new Vector3(x, OzLand.GroundHeight(x, z), z);
-                        AddTuft(root, yaw, scale, cell, tint, vertices, uvs, colours, normals, triangles);
-                        TuftCount++;
+                        for (int gz = 0; gz < perSide; gz++)
+                        {
+                            float x = x0 + (gx + R()) * step, z = z0 + (gz + R()) * step;
+                            float keep = R(), yaw = R() * 360f, size = (0.6f + R() * 0.75f) * m_TuftScale, kind = R(), tint = R(), rank = R();
+                            var p = new Vector2(x, z);
+                            if (keep * dense >= Density(p) * coverage)
+                                continue;
+                            int cell = Cell(p, kind);
+                            // Flowers stand a bit taller than the plain grass; wild grass tallest.
+                            float height = (cell == 1 ? 0.56f : cell >= 2 ? 0.5f : 0.4f) * size;
+                            float ground = m_Tile != null ? OzLand.GroundHeight(x, z, m_Tile.Frame) : OzLand.GroundHeight(x, z);
+                            // Roots a little under the ground, so slopes never show a card's bottom edge.
+                            var root = toLocal.MultiplyPoint3x4(new Vector3(x, ground - 0.04f * height, z));
+                            var local = Matrix4x4.TRS(root, Quaternion.Euler(0f, yaw, 0f), new Vector3(height * 1.15f, height, height * 1.15f));
+                            var o = k_CellOrigins[cell];
+                            tufts.Add((rank, local, new Vector4(o.x, o.y, 1f + tint, 1f + rank)));      // 0 would mean "not a tuft" (OzGrass)
+                        }
                     }
-                    if (vertices.Count == 0)
+                    if (tufts.Count == 0)
                         continue;
-                    var mesh = new Mesh { name = $"Grass_{cx}_{cz}", hideFlags = HideFlags.DontSave };
-                    mesh.SetVertices(vertices);
-                    mesh.SetUVs(0, uvs);
-                    mesh.SetColors(colours);
-                    mesh.SetNormals(normals);
-                    if (vertices.Count > 65535)
-                        mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
-                    mesh.SetTriangles(triangles, 0);
-                    mesh.RecalculateBounds();
-                    var bounds = mesh.bounds;
-                    bounds.Expand(new Vector3(0.6f, 0.2f, 0.6f));      // room for the wind
-                    mesh.bounds = bounds;
-                    var chunk = new GameObject(mesh.name, typeof(MeshFilter), typeof(MeshRenderer)) { hideFlags = HideFlags.DontSave, layer = gameObject.layer };
-                    chunk.transform.SetParent(transform, false);
-                    chunk.GetComponent<MeshFilter>().sharedMesh = mesh;
-                    var renderer = chunk.GetComponent<MeshRenderer>();
-                    renderer.sharedMaterial = m_Material;
-                    renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                    m_Chunks.Add(chunk);
+                    TuftCount += tufts.Count;
+                    tufts.Sort((a, b) => a.rank.CompareTo(b.rank));
+                    m_Chunks.Add(MakeChunk(tufts));
                 }
             }
+        }
+
+        Chunk MakeChunk(List<(float rank, Matrix4x4 local, Vector4 data)> tufts)
+        {
+            int batches = (tufts.Count + k_Batch - 1) / k_Batch;
+            var chunk = new Chunk
+            {
+                Ranks = new float[tufts.Count],
+                World = new Matrix4x4[batches][],
+                Blocks = new MaterialPropertyBlock[batches],
+            };
+            var min = Vector3.positiveInfinity;
+            var max = Vector3.negativeInfinity;
+            for (int b = 0; b < batches; b++)
+            {
+                int start = b * k_Batch, count = Mathf.Min(k_Batch, tufts.Count - start);
+                var local = new Matrix4x4[count];
+                var data = new Vector4[count];
+                for (int i = 0; i < count; i++)
+                {
+                    var t = tufts[start + i];
+                    chunk.Ranks[start + i] = t.rank;
+                    local[i] = t.local;
+                    data[i] = t.data;
+                    Vector3 root = t.local.GetColumn(3);
+                    min = Vector3.Min(min, root);
+                    max = Vector3.Max(max, root);
+                }
+                chunk.World[b] = local;
+                var block = new MaterialPropertyBlock();
+                block.SetVectorArray(k_TuftData, data);
+                block.SetTexture(k_GroundMap, m_GroundMap);
+                block.SetColor(k_GroundColor, m_GroundColor);
+                block.SetVector(k_GroundU, m_GroundU);
+                block.SetVector(k_GroundV, m_GroundV);
+                block.SetFloat(k_GroundBlend, m_GroundBlend);
+                chunk.Blocks[b] = block;
+            }
+            // Room for the tufts themselves, the wind and a lean underfoot.
+            chunk.LocalBounds = new Bounds((min + max) / 2f, max - min + new Vector3(1.6f, 2.2f, 1.6f) * Mathf.Max(1f, m_TuftScale));
+            // Placed where the field stood when the others were (Draw moves them all on together).
+            Move(chunk, m_LastToWorld);
+            chunk.Bounds = TransformBounds(m_LastToWorld, chunk.LocalBounds);
+            return chunk;
+        }
+
+        /// <summary>Every tuft of a chunk moved by a change of this object's place (one copy of the matrices, not two).</summary>
+        static void Move(Chunk chunk, Matrix4x4 by)
+        {
+            foreach (var world in chunk.World)
+                for (int i = 0; i < world.Length; i++)
+                    world[i] = by * world[i];
+        }
+
+        static Bounds TransformBounds(Matrix4x4 m, Bounds b)
+        {
+            var centre = m.MultiplyPoint3x4(b.center);
+            var e = b.extents;
+            var extents = new Vector3(
+                Mathf.Abs(m.m00) * e.x + Mathf.Abs(m.m01) * e.y + Mathf.Abs(m.m02) * e.z,
+                Mathf.Abs(m.m10) * e.x + Mathf.Abs(m.m11) * e.y + Mathf.Abs(m.m12) * e.z,
+                Mathf.Abs(m.m20) * e.x + Mathf.Abs(m.m21) * e.y + Mathf.Abs(m.m22) * e.z);
+            return new Bounds(centre, extents * 2f);
+        }
+
+        /// <summary>Every visible chunk for this camera, thinned by distance like the shader does.</summary>
+        void Draw(ScriptableRenderContext context, Camera camera)
+        {
+            if (m_Chunks.Count == 0 || m_Material == null || camera.cameraType == CameraType.Preview || camera.cameraType == CameraType.Reflection)
+                return;
+            if ((camera.cullingMask & (1 << gameObject.layer)) == 0)
+                return;
+            if (s_DrawnFrame != Time.frameCount || s_DrawnCamera != camera)
+            {
+                s_DrawnFrame = Time.frameCount;
+                s_DrawnCamera = camera;
+                LastDrawn = 0;
+            }
+            Pushers.Refresh();
+            if (transform.localToWorldMatrix != m_LastToWorld)
+            {
+                var by = transform.localToWorldMatrix * m_LastToWorld.inverse;
+                m_LastToWorld = transform.localToWorldMatrix;
+                foreach (var chunk in m_Chunks)
+                {
+                    Move(chunk, by);
+                    chunk.Bounds = TransformBounds(m_LastToWorld, chunk.LocalBounds);
+                }
+            }
+            var mesh = Tuft();
+            GeometryUtility.CalculateFrustumPlanes(camera, s_Planes);
+            var eye = camera.transform.position;
+            float fadeStart = m_Material.GetFloat(k_FadeStart), fadeEnd = m_Material.GetFloat(k_FadeEnd);
+            float thinStart = m_Material.GetFloat(k_ThinStart), farKeep = m_Material.GetFloat(k_FarKeep);
+            int layer = gameObject.layer;
+            foreach (var chunk in m_Chunks)
+            {
+                if (!GeometryUtility.TestPlanesAABB(s_Planes, chunk.Bounds))
+                    continue;
+                float distance = Mathf.Sqrt(chunk.Bounds.SqrDistance(eye));
+                if (distance > fadeEnd)
+                    continue;
+                // The share the shader keeps at the chunk's nearest point, and a little over for its shrinking band.
+                float keep = Mathf.Lerp(1f, farKeep, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(thinStart, fadeStart, distance))) + 0.07f;
+                int want = Array.BinarySearch(chunk.Ranks, keep);
+                if (want < 0)
+                    want = ~want;
+                for (int b = 0; b < chunk.World.Length && want > 0; b++)
+                {
+                    int count = Mathf.Min(want, chunk.World[b].Length);
+                    Graphics.DrawMeshInstanced(mesh, 0, m_Material, chunk.World[b], count, chunk.Blocks[b],
+                        ShadowCastingMode.Off, true, layer, camera, LightProbeUsage.Off);
+                    want -= count;
+                    LastDrawn += count;
+                }
+            }
+        }
+
+        /// <summary>
+        /// The one tuft every instance draws: three cards a unit wide and high, 60° apart, each in two rows so
+        /// the wind bends it in a curve. Vertex colour a is the height up the card; uv covers atlas cell 0 (the
+        /// instance moves it to its own cell).
+        /// </summary>
+        static Mesh Tuft()
+        {
+            if (s_Tuft != null)
+                return s_Tuft;
+            var vertices = new List<Vector3>();
+            var uvs = new List<Vector2>();
+            var colours = new List<Color32>();
+            var normals = new List<Vector3>();
+            var triangles = new List<int>();
+            for (int card = 0; card < 3; card++)
+            {
+                float a = card * Mathf.PI / 3f;
+                var across = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * 0.5f;
+                int start = vertices.Count;
+                for (int row = 0; row < 3; row++)
+                {
+                    float h = row / 2f;
+                    vertices.Add(-across + Vector3.up * h);
+                    vertices.Add(across + Vector3.up * h);
+                    uvs.Add(new Vector2(0.005f, Mathf.Lerp(0.002f, 0.498f, h)));
+                    uvs.Add(new Vector2(0.495f, Mathf.Lerp(0.002f, 0.498f, h)));
+                    var colour = new Color32(255, 255, 255, (byte)(h * 255f));
+                    colours.Add(colour);
+                    colours.Add(colour);
+                    normals.Add(Vector3.up);
+                    normals.Add(Vector3.up);
+                }
+                for (int row = 0; row < 2; row++)
+                {
+                    int i = start + row * 2;
+                    triangles.Add(i);
+                    triangles.Add(i + 2);
+                    triangles.Add(i + 1);
+                    triangles.Add(i + 1);
+                    triangles.Add(i + 2);
+                    triangles.Add(i + 3);
+                }
+            }
+            s_Tuft = new Mesh { name = "GrassTuft", hideFlags = HideFlags.HideAndDontSave };
+            s_Tuft.SetVertices(vertices);
+            s_Tuft.SetUVs(0, uvs);
+            s_Tuft.SetColors(colours);
+            s_Tuft.SetNormals(normals);
+            s_Tuft.SetTriangles(triangles, 0);
+            s_Tuft.RecalculateBounds();
+            return s_Tuft;
+        }
+
+        /// <summary>
+        /// The ground under the field, for the shader to fade the roots into: its texture, colour and how
+        /// world x, z map to its uv, read by raycasting three points close together (any rotation or tiling).
+        /// Without one, the roots fade toward a plain meadow green.
+        /// </summary>
+        void FindGround(Matrix4x4 spotToWorld)
+        {
+            m_GroundMap = Texture2D.whiteTexture;
+            m_GroundColor = new Color(0.36f, 0.5f, 0.24f);
+            m_GroundU = new Vector4(1f / 6f, 0f, 0f, 0f);
+            m_GroundV = new Vector4(0f, 1f / 6f, 0f, 0f);
+            m_GroundBlend = 0.6f;
+            Physics.SyncTransforms();
+            var tries = new[] { Vector2.zero, new Vector2(12f, 5f), new Vector2(-9f, 11f), new Vector2(7f, -13f), new Vector2(-14f, -6f), new Vector2(25f, 0f), new Vector2(0f, -25f) };
+            foreach (var offset in tries)
+            {
+                var spot = m_Centre + offset;
+                if (!Ground(spotToWorld, spot, out var hit0, out var material) || !Ground(spotToWorld, spot + new Vector2(2f, 0f), out var hitX, out var mx)
+                    || !Ground(spotToWorld, spot + new Vector2(0f, 2f), out var hitZ, out var mz) || mx != material || mz != material)
+                    continue;
+                // uv = A (x, z) + b, solved from the three hits in world space.
+                Vector2 p0 = new(hit0.point.x, hit0.point.z), px = new(hitX.point.x, hitX.point.z), pz = new(hitZ.point.x, hitZ.point.z);
+                Vector2 e1 = px - p0, e2 = pz - p0;
+                float det = e1.x * e2.y - e1.y * e2.x;
+                Vector2 d1 = hitX.textureCoord - hit0.textureCoord, d2 = hitZ.textureCoord - hit0.textureCoord;
+                if (Mathf.Abs(det) < 1e-4f || (d1.sqrMagnitude < 1e-10f && d2.sqrMagnitude < 1e-10f))
+                    continue;
+                // Columns of A: d/dx and d/dz of uv.
+                var ddx = (d1 * e2.y - d2 * e1.y) / det;
+                var ddz = (d2 * e1.x - d1 * e2.x) / det;
+                var b = hit0.textureCoord - ddx * p0.x - ddz * p0.y;
+                // The material's own tiling and offset on top.
+                var scale = material.HasProperty("_BaseMap") ? material.GetTextureScale("_BaseMap") : Vector2.one;
+                var shift = material.HasProperty("_BaseMap") ? material.GetTextureOffset("_BaseMap") : Vector2.zero;
+                m_GroundU = new Vector4(ddx.x * scale.x, ddz.x * scale.x, b.x * scale.x + shift.x, 0f);
+                m_GroundV = new Vector4(ddx.y * scale.y, ddz.y * scale.y, b.y * scale.y + shift.y, 0f);
+                var map = material.HasProperty("_BaseMap") ? material.GetTexture("_BaseMap") : null;
+                m_GroundMap = map != null ? map : Texture2D.whiteTexture;
+                m_GroundColor = material.HasProperty("_BaseColor") ? material.GetColor("_BaseColor") : Color.white;
+                m_GroundBlend = 1f;
+                return;
+            }
+        }
+
+        /// <summary>The ground's hit at a spot: the lowest mesh collider with a textured material.</summary>
+        static bool Ground(Matrix4x4 spotToWorld, Vector2 spot, out RaycastHit ground, out Material material)
+        {
+            ground = default;
+            material = null;
+            var top = spotToWorld.MultiplyPoint3x4(new Vector3(spot.x, OzLand.GroundHeight(spot.x, spot.y) + 6f, spot.y));
+            float best = float.MaxValue;
+            foreach (var hit in Physics.RaycastAll(top, Vector3.down, 14f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (hit.collider is not MeshCollider || hit.point.y >= best)
+                    continue;
+                var renderer = hit.collider.GetComponent<Renderer>();
+                if (renderer == null || renderer.sharedMaterial == null || !renderer.sharedMaterial.HasProperty("_BaseMap"))
+                    continue;
+                best = hit.point.y;
+                ground = hit;
+                material = renderer.sharedMaterial;
+            }
+            return material != null;
+        }
+
+        /// <summary>Interaction points with a solid collider in this field's scene (and tile): no grass through them.</summary>
+        void FindInteractions(Matrix4x4 worldToSpot)
+        {
+            var found = new List<Vector3>();
+            foreach (var interactable in FindObjectsByType<Interactable>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (interactable.gameObject.scene != gameObject.scene || ChunkRoot.Of(interactable) != m_Tile)
+                    continue;
+                var bounds = new Bounds();
+                bool any = false;
+                foreach (var collider in interactable.GetComponentsInChildren<Collider>())
+                {
+                    if (collider.isTrigger)
+                        continue;
+                    if (any)
+                        bounds.Encapsulate(collider.bounds);
+                    else
+                        bounds = collider.bounds;
+                    any = true;
+                }
+                if (!any)
+                    continue;
+                var spot = worldToSpot.MultiplyPoint3x4(bounds.center);
+                found.Add(new Vector3(spot.x, spot.z, Mathf.Max(bounds.extents.x, bounds.extents.z) + k_InteractionClear));
+            }
+            m_Interactions = found.ToArray();
         }
 
         /// <summary>Tufts per square metre wanted at p (soft edges along roads and clearings).</summary>
@@ -251,6 +552,9 @@ namespace YBR.Gameplay
                 if (gap < 0.6f)
                     d *= gap / 0.6f;
             }
+            foreach (var c in m_Interactions)
+                if (Vector2.Distance(p, new Vector2(c.x, c.y)) < c.z)
+                    return 0f;
             for (int i = 0; i < m_Lanes.Length; i++)
             {
                 var lane = m_Lanes[i];
@@ -268,7 +572,9 @@ namespace YBR.Gameplay
         /// <summary>Which atlas cell: 0 dense grass, 1 wild grass, 2 daisies, 3 buttercups and spikes.</summary>
         int Cell(Vector2 p, float roll)
         {
-            float daisy = m_DaisyChance, buttercup = m_ButtercupChance;
+            // Sown thicker than the builders asked, so fewer of the tufts are flowers (about as many as before).
+            float fewer = m_TuftScale > 1.5f ? 1f : 0.7f;
+            float daisy = m_DaisyChance * fewer, buttercup = m_ButtercupChance * fewer;
             foreach (var bank in m_FlowerBanks)
             {
                 float t = 1f - Vector2.Distance(p, new Vector2(bank.x, bank.y)) / bank.z;
@@ -287,41 +593,50 @@ namespace YBR.Gameplay
 
         static readonly Vector2[] k_CellOrigins = { new(0f, 0f), new(0.5f, 0f), new(0f, 0.5f), new(0.5f, 0.5f) };
 
-        static void AddTuft(Vector3 root, float yaw, float scale, int cell, float tint, List<Vector3> vertices, List<Vector2> uvs,
-            List<Color32> colours, List<Vector3> normals, List<int> triangles)
+        /// <summary>
+        /// Whoever walks through the grass (Dorothy, her friends, Toto: any CharacterController or NavMeshAgent),
+        /// up to eight, handed to the OzGrass shader once a frame as _GrassPushers (feet x, y, z, radius) so the
+        /// grass leans away from them. Rescanned once a second; nothing in edit mode.
+        /// </summary>
+        static class Pushers
         {
-            // Flowers stand a bit taller than the plain grass; wild grass tallest.
-            float height = (cell == 1 ? 0.56f : cell >= 2 ? 0.5f : 0.4f) * scale;
-            float width = height * 1.15f;
-            var o = k_CellOrigins[cell];
-            // A little variety in the greens: some tufts fresher, some more golden.
-            var colour = Color.Lerp(new Color(0.92f, 0.96f, 0.86f), new Color(1.06f, 1.0f, 0.82f), tint);
-            byte r = (byte)Mathf.Clamp(colour.r * 230f, 0f, 255f), g = (byte)Mathf.Clamp(colour.g * 230f, 0f, 255f), b = (byte)Mathf.Clamp(colour.b * 230f, 0f, 255f);
-            for (int card = 0; card < 2; card++)
+            const int k_Max = 8;
+            static readonly List<(Transform transform, float radius)> s_Walkers = new();
+            static readonly Vector4[] s_Data = new Vector4[k_Max];
+            static readonly int k_Pushers = Shader.PropertyToID("_GrassPushers");
+            static readonly int k_PusherCount = Shader.PropertyToID("_GrassPusherCount");
+            static int s_Frame = -1;
+            static float s_NextScan;
+
+            public static void Refresh()
             {
-                float a = yaw + card * Mathf.PI * 0.5f;
-                var across = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * (width / 2f);
-                int start = vertices.Count;
-                vertices.Add(root - across);
-                vertices.Add(root + across);
-                vertices.Add(root - across + Vector3.up * height);
-                vertices.Add(root + across + Vector3.up * height);
-                uvs.Add(o + new Vector2(0.005f, 0.002f));
-                uvs.Add(o + new Vector2(0.495f, 0.002f));
-                uvs.Add(o + new Vector2(0.005f, 0.498f));
-                uvs.Add(o + new Vector2(0.495f, 0.498f));
-                colours.Add(new Color32(r, g, b, 0));
-                colours.Add(new Color32(r, g, b, 0));
-                colours.Add(new Color32(r, g, b, 255));
-                colours.Add(new Color32(r, g, b, 255));
-                for (int k = 0; k < 4; k++)
-                    normals.Add(Vector3.up);
-                triangles.Add(start);
-                triangles.Add(start + 2);
-                triangles.Add(start + 1);
-                triangles.Add(start + 1);
-                triangles.Add(start + 2);
-                triangles.Add(start + 3);
+                if (s_Frame == Time.frameCount)
+                    return;
+                s_Frame = Time.frameCount;
+                int n = 0;
+                if (Application.isPlaying)
+                {
+                    if (Time.unscaledTime >= s_NextScan)
+                    {
+                        s_NextScan = Time.unscaledTime + 1f;
+                        s_Walkers.Clear();
+                        foreach (var controller in FindObjectsByType<CharacterController>(FindObjectsSortMode.None))
+                            s_Walkers.Add((controller.transform, controller.radius * controller.transform.lossyScale.x + 0.3f));
+                        foreach (var agent in FindObjectsByType<NavMeshAgent>(FindObjectsSortMode.None))
+                            s_Walkers.Add((agent.transform, agent.radius + 0.25f));
+                    }
+                    foreach (var (walker, radius) in s_Walkers)
+                    {
+                        if (n == k_Max)
+                            break;
+                        if (walker == null || !walker.gameObject.activeInHierarchy)
+                            continue;
+                        var p = walker.position;
+                        s_Data[n++] = new Vector4(p.x, p.y, p.z, radius);
+                    }
+                }
+                Shader.SetGlobalVectorArray(k_Pushers, s_Data);
+                Shader.SetGlobalFloat(k_PusherCount, n);
             }
         }
     }
