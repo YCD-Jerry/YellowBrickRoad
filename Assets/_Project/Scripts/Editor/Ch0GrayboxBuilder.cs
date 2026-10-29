@@ -253,7 +253,8 @@ namespace YBR.EditorTools
             Set(director, "m_Player", player.GetComponent<PlayerController>());
             Set(director, "m_Interactor", player.GetComponent<PlayerInteractor>());
             // With the model in, the stick is held in her real right hand and leaves it mid-throw.
-            var grip = player.GetComponentsInChildren<Transform>().FirstOrDefault(t => t.name == "StickGrip");
+            // Held by one end: the stick is centred on StickHold, out along the grip from her fist.
+            var grip = player.GetComponentsInChildren<Transform>().FirstOrDefault(t => t.name == "StickHold");
             Set(director, "m_Hand", grip != null ? grip : hand);
             var dorothyAnimator = player.transform.Find("Body")?.GetComponent<Animator>();
             if (dorothyAnimator != null)
@@ -1152,6 +1153,34 @@ namespace YBR.EditorTools
             }
         }
 
+        /// <summary>A bone's rotation in model space when a clip poses the model at time t (the model at the origin facing +z).</summary>
+        static Quaternion BoneRotationAt(GameObject model, AnimationClip clip, float t, HumanBodyBones bone)
+        {
+            var scene = EditorSceneManager.NewPreviewScene();
+            try
+            {
+                var go = (GameObject)Object.Instantiate(model);
+                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(go, scene);
+                go.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+                var animator = go.GetComponent<Animator>();
+                animator.applyRootMotion = false;
+                animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                var graph = UnityEngine.Playables.PlayableGraph.Create("bone");
+                var output = UnityEngine.Animations.AnimationPlayableOutput.Create(graph, "out", animator);
+                var play = UnityEngine.Animations.AnimationClipPlayable.Create(graph, clip);
+                UnityEngine.Playables.PlayableOutputExtensions.SetSourcePlayable(output, play);
+                UnityEngine.Playables.PlayableExtensions.SetTime(play, (double)t);
+                graph.Evaluate(0f);
+                var rotation = animator.GetBoneTransform(bone).rotation;
+                graph.Destroy();
+                return rotation;
+            }
+            finally
+            {
+                EditorSceneManager.ClosePreviewScene(scene);
+            }
+        }
+
         /// <summary>Where a clip puts a model's hips at time t (model space, the model at the origin facing +z).</summary>
         static Vector3 HipsAt(GameObject model, AnimationClip clip, float t)
         {
@@ -1463,9 +1492,32 @@ namespace YBR.EditorTools
                     grip.SetParent(rightHand, false);
                     var knuckle = animator.GetBoneTransform(HumanBodyBones.RightIndexProximal);
                     grip.position = knuckle != null ? Vector3.Lerp(rightHand.position, knuckle.position, 0.6f) : rightHand.position;
-                    grip.rotation = Quaternion.LookRotation(-root.transform.right, root.transform.up);
+                    // Carried like a child carries a stick: by one end, pointing ahead of her hanging hand, turned
+                    // 20 deg out from her side and 15 deg down, so it swings past the outside of her skirt. Held
+                    // by its middle across the fist, its ends went through her apron as her arm swung (2026-10-30).
+                    // The direction is set for her hand as it hangs in her Idle (the model's bind pose is a T-pose,
+                    // and a direction set there swings round with the arm as it comes down): in model space,
+                    // ahead turned out and down; then made relative to the hand's Idle rotation.
+                    var ahead = Quaternion.AngleAxis(20f, Vector3.up) * Vector3.forward;
+                    ahead = Quaternion.AngleAxis(15f, Vector3.Cross(Vector3.up, ahead)) * ahead;
+                    var wanted = Quaternion.FromToRotation(Vector3.forward, ahead) * Quaternion.LookRotation(Vector3.left, Vector3.up);
+                    var idleClip = AssetDatabase.LoadAllAssetsAtPath($"{CharacterArt.DorothyFolder}/Animations/A_Dorothy_Idle.fbx")
+                        .OfType<AnimationClip>().FirstOrDefault(c => c.name == "Idle");
+                    if (idleClip != null)
+                        grip.localRotation = Quaternion.Inverse(BoneRotationAt(model, idleClip, 0f, HumanBodyBones.RightHand)) * wanted;
+                    else
+                        grip.rotation = root.transform.rotation * wanted;
                     var boneScale = rightHand.lossyScale;
                     grip.localScale = new Vector3(1f / boneScale.x, 1f / boneScale.y, 1f / boneScale.z);
+                    // Where a held stick's middle goes (HoldStick centres it on this): 0.27 m out along the
+                    // grip's x, the stick's length, so her fist is 8 cm from its back end.
+                    var hold = new GameObject("StickHold").transform;
+                    hold.SetParent(grip, false);
+                    hold.localPosition = new Vector3(0.27f, 0f, 0f);
+                    // The walk turns her wrist as the arm swings, and a stick turning with it crossed her apron
+                    // and dipped into the ground: AimedHold keeps that same direction against her body
+                    // instead, following only where her fist goes (off while she throws).
+                    hold.gameObject.AddComponent<AimedHold>().Configure(grip, root.transform, wanted, 0.27f);
                 }
             }
             else

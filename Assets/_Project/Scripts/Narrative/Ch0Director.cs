@@ -435,6 +435,10 @@ namespace YBR.Narrative
             var view = Camera.main != null ? Camera.main.transform.forward : m_Player.transform.forward;
             var direction = Vector3.ProjectOnPlane(view, Vector3.up).normalized;
             bool animated = m_DorothyAnimator != null && HasTrigger(m_DorothyAnimator, "Throw");
+            // In the throw the stick follows her hand's swing, not the steady carry (AimedHold).
+            var aim = m_Hand.GetComponent<AimedHold>();
+            if (aim != null)
+                aim.enabled = false;
             if (animated)
             {
                 HoldStill(true);
@@ -443,6 +447,8 @@ namespace YBR.Narrative
                 yield return new WaitForSeconds(m_ThrowRelease);
             }
             m_Stick.transform.SetParent(null, true);
+            if (aim != null)
+                aim.enabled = true;
             SetStickPhysics(true);
             m_Stick.linearVelocity = direction * 7.5f + Vector3.up * 4.5f;
             m_Stick.angularVelocity = Random.insideUnitSphere * 8f;
