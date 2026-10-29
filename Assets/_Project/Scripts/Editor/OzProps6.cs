@@ -363,6 +363,39 @@ namespace YBR.EditorTools
             return new Townsperson { Root = root.transform, Head = head, Body = body.GetComponent<Renderer>() };
         }
 
+        /// <summary>
+        /// The Tripo figure in place of a person's boxes once its model is in (e.g. "Guardian/SK_Guardian"):
+        /// feet on the root, the shared Idle / Walk / Run driven by how the root moves (its agent or the
+        /// director), the HeadMount riding the head bone, the capsule as tall as the figure (kinematic, solid
+        /// as before). Without the model the boxes stay.
+        /// </summary>
+        static Townsperson WithFigure6(Townsperson person, string model, float height)
+        {
+            var asset = FigureModel($"{k_CharacterArt}/{model}.fbx");
+            if (asset == null)
+                return person;
+            var figure = (GameObject)PrefabUtility.InstantiatePrefab(asset, person.Root);
+            figure.name = "Figure";
+            figure.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            ConfigureStoryFigureAnimation(person.Root.gameObject, figure);
+            var skin = FigureMaterial(model);
+            foreach (var renderer in figure.GetComponentsInChildren<Renderer>())
+                renderer.sharedMaterial = skin;
+            foreach (var child in figure.GetComponentsInChildren<Transform>())
+                child.gameObject.layer = k_IgnoreRaycastLayer;
+            var headBone = figure.GetComponentInChildren<Animator>().GetBoneTransform(HumanBodyBones.Head);
+            if (headBone != null)
+                person.Head.SetParent(headBone, true);
+            Object.DestroyImmediate(person.Root.Find("Visual").gameObject);
+            var capsule = person.Root.GetComponent<CapsuleCollider>();
+            capsule.center = new Vector3(0f, height / 2f, 0f);
+            capsule.height = height;
+            if (person.Root.TryGetComponent<NavMeshAgent>(out var agent))
+                agent.height = height;
+            person.Body = figure.GetComponentInChildren<Renderer>();
+            return person;
+        }
+
         /// <summary>A pair of hinged leaves: each pivots at its hinge; the director swings them. Solid (box each), ignored layer (dynamic: not baked into the NavMesh).</summary>
         static Transform[] DoorLeaves(string name, Transform under, Vector3 centreGround, float opening, float height, float thickness, string material)
         {

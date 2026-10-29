@@ -84,6 +84,8 @@ namespace YBR.EditorTools
             var people = new GameObject("People").transform;
             people.SetParent(city);
             var guardian = Person6("EC_GateGuardian", people, OnStreet6(0f, 3.2f), 180f, 1.75f, "Ch6_GreenCloth", true);
+            // The Guardian of the Gates is the Tripo figure (ART-167, 1.95 m with his tall hat) when it is in.
+            guardian = WithFigure6(guardian, "Guardian/SK_Guardian", 1.95f);
             var soldier = Person6("EC_Soldier", people, OnStreet6(2.6f, 68.4f), 180f, 1.8f, "Ch6_GreenClothDark", true, beard: true);
             Slab("Gun", soldier.Root, new Vector3(0.32f, 1.0f, 0f), new Vector3(0.06f, 1.6f, 0.06f), "EmeraldDark").layer = k_IgnoreRaycastLayer;
             var maid = Person6("EC_Maid", people, OnStreet6(3f, 83f), 180f, 1.65f, "Ch6_GreenCloth", true);
