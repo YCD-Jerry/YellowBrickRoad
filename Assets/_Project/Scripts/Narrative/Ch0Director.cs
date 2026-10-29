@@ -507,11 +507,18 @@ namespace YBR.Narrative
         // ---- Kansas extras ----
 
         /// <summary>"I'll go look after the stock": Henry runs round the house to the barn, opens the door, goes in and pulls it shut.</summary>
+        /// <summary>Henry's and Em's speeds (m/s): an ordinary walk, a hurried run; how fast they get going.</summary>
+        public const float k_WalkSpeed = 1.3f, k_RunSpeed = 3.5f;
+        const float k_PeopleAccel = 3f;
+
         IEnumerator HenryToTheBarn()
         {
             if (m_HenryAnimator != null && m_HenryStandUp > 0f)
                 yield return HenryStandsUp();
-            yield return WalkTo(m_Henry, m_HenryRunTarget.position, 4f, disableAtEnd: false);
+            // A grown man hurrying: from standing to a walk in about 0.4 s, a run (3.5 m/s) after about a
+            // second, slowing to a walk for the barn door. His clips play at the rates that match these
+            // speeds on his own legs (Ch0_Henry.controller), so his feet don't slide.
+            yield return WalkTo(m_Henry, m_HenryRunTarget.position, k_RunSpeed, disableAtEnd: false, accel: k_PeopleAccel, startSpeed: 0f, endSpeed: k_WalkSpeed);
             if (m_ShedDoor != null)
             {
                 AudioDirector.PlayAt("SFX-12", m_ShedDoor.position, 0.7f);
@@ -520,9 +527,9 @@ namespace YBR.Narrative
             // Through the doorway in straight lines: the inside of the barn is off the NavMesh, and a
             // path to it would end at the nearest outside wall and then cut through it.
             if (m_HenryAtDoor != null)
-                yield return WalkTo(m_Henry, m_HenryAtDoor.position, 2.5f, disableAtEnd: false, followNavMesh: false);
+                yield return WalkTo(m_Henry, m_HenryAtDoor.position, k_WalkSpeed, disableAtEnd: false, followNavMesh: false, accel: k_PeopleAccel, startSpeed: 0f, endSpeed: k_WalkSpeed);
             if (m_HenryInShed != null)
-                yield return WalkTo(m_Henry, m_HenryInShed.position, 2.5f, disableAtEnd: false, followNavMesh: false);
+                yield return WalkTo(m_Henry, m_HenryInShed.position, k_WalkSpeed, disableAtEnd: false, followNavMesh: false, accel: k_PeopleAccel, startSpeed: k_WalkSpeed, endSpeed: 0f);
             m_Henry.gameObject.SetActive(false);
             if (m_ShedDoor != null)
             {
@@ -540,8 +547,19 @@ namespace YBR.Narrative
         {
             m_HenryAnimator.Play("StandUp", 0, 0f);
             yield return new WaitForSeconds(m_HenryStandUp);
-            m_Henry.position += m_Henry.forward * m_HenryRise;
-            m_HenryAnimator.Play("Locomotion", 0, 0f);
+            // Blend into his standing clips over 0.4 s, his root stepping forward with the blend: the
+            // stand-up leaves his hips m_HenryRise ahead, the standing clips put them over the root, so
+            // moving the root by the blend's weight keeps his hips where they are.
+            const float blend = 0.4f;
+            var from = m_Henry.position;
+            var to = from + m_Henry.forward * m_HenryRise;
+            m_HenryAnimator.CrossFadeInFixedTime("Locomotion", blend);
+            for (float t = 0f; t < blend; t += Time.deltaTime)
+            {
+                m_Henry.position = Vector3.Lerp(from, to, t / blend);
+                yield return null;
+            }
+            m_Henry.position = to;
             // Standing: the capsule centred on his root, which sits halfway up him (the ground here is y = 0).
             float height = 2f * m_Henry.position.y;
             if (m_Henry.TryGetComponent<CapsuleCollider>(out var capsule))
@@ -573,7 +591,7 @@ namespace YBR.Narrative
         {
             if (m_EmAnimator == null)
             {
-                yield return WalkTo(m_Em, m_TrapdoorHole.position, 1.5f, disableAtEnd: false);
+                yield return WalkTo(m_Em, m_TrapdoorHole.position, k_WalkSpeed, disableAtEnd: false, accel: k_PeopleAccel);
                 var start = m_Em.position;
                 for (float t = 0f; t < 1.2f; t += Time.deltaTime)
                 {
@@ -589,7 +607,7 @@ namespace YBR.Narrative
             var away = Vector3.ProjectOnPlane(hole - m_TrapdoorLid.position, Vector3.up).normalized;
             var edge = hole + away * m_EmHatchReach;
             m_EmAnimator.CrossFadeInFixedTime("Locomotion", 0.3f);
-            yield return WalkTo(m_Em, edge, 1.5f, disableAtEnd: false);
+            yield return WalkTo(m_Em, edge, k_WalkSpeed, disableAtEnd: false, accel: k_PeopleAccel);
             yield return RotateTo(m_Em, Quaternion.LookRotation(-away, Vector3.up), 0.25f);
 
             // She kneels, takes the handle when her hand is lowest, and the lid rises with her pull.
@@ -601,7 +619,7 @@ namespace YBR.Narrative
             // Up off her knee, over the hole and down the ladder, facing it.
             m_EmAnimator.CrossFadeInFixedTime("Locomotion", 0.45f);
             yield return new WaitForSeconds(0.45f);
-            yield return WalkTo(m_Em, hole, 0.8f, disableAtEnd: false, followNavMesh: false);
+            yield return WalkTo(m_Em, hole, 0.8f, disableAtEnd: false, followNavMesh: false, accel: k_PeopleAccel);
             m_EmAnimator.CrossFadeInFixedTime("ClimbDown", 0.2f);
             var top = m_Em.position;
             const float depth = 1.9f, speed = 0.6f;
@@ -779,7 +797,13 @@ namespace YBR.Narrative
         /// at <paramref name="speed"/> m/s, turning smoothly into each leg. The last step to the
         /// destination is straight, for spots just off the mesh such as the trap door hole.
         /// </summary>
-        IEnumerator WalkTo(Transform walker, Vector3 destination, float speed, bool disableAtEnd, bool followNavMesh = true)
+        /// <remarks>
+        /// With <paramref name="accel"/> (m/s²) the walker eases in from <paramref name="startSpeed"/> and
+        /// out to <paramref name="endSpeed"/> at the destination, like a person starting off and slowing,
+        /// instead of jumping to full speed; without it the speed is constant, as before.
+        /// </remarks>
+        IEnumerator WalkTo(Transform walker, Vector3 destination, float speed, bool disableAtEnd, bool followNavMesh = true,
+            float accel = 0f, float startSpeed = 0f, float endSpeed = 0f)
         {
             destination.y = walker.position.y;
             var points = new System.Collections.Generic.List<Vector3>();
@@ -801,13 +825,24 @@ namespace YBR.Narrative
             }
             points.Add(destination);
 
-            foreach (var point in points)
+            float current = accel > 0f ? startSpeed : speed;
+            for (int index = 0; index < points.Count; index++)
             {
+                var point = points[index];
                 while (true)
                 {
                     var offset = point - walker.position;
                     var flat = new Vector3(offset.x, 0f, offset.z);
-                    float step = speed * Time.deltaTime;
+                    if (accel > 0f)
+                    {
+                        // What is left of the whole way, so it slows for the end and not for each corner.
+                        float left = offset.magnitude;
+                        for (int k = index + 1; k < points.Count; k++)
+                            left += Vector3.Distance(points[k - 1], points[k]);
+                        float wanted = Mathf.Min(speed, Mathf.Sqrt(endSpeed * endSpeed + 2f * accel * left));
+                        current = Mathf.MoveTowards(current, wanted, accel * Time.deltaTime);
+                    }
+                    float step = Mathf.Max(current, 0.05f) * Time.deltaTime;
                     if (offset.magnitude <= step)
                     {
                         walker.position = point;

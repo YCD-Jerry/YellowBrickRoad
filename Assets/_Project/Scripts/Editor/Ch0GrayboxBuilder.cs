@@ -159,6 +159,10 @@ namespace YBR.EditorTools
             // Kansas Dorothy (ART-189): the gingham and the sunbonnet come in the Munchkin country.
             var player = BuildDorothy(new Vector3(-6f, 0f, -6f), 45f, out var hand, out var glow, out var cameraTarget, CharacterArt.DorothyKansasModelPath);
             var toto = BuildToto(new Vector3(-5f, 0f, -6.5f), out var totoMouth, out var totoBark, out var totoUnderBed);
+            // A small dog's run in the prologue, not the companions' 6 m/s: 3.5 m/s, which his run cycle
+            // (matched to 1.8 m/s, sped up to 2.2x by CompanionAnimator) keeps pace with (user, 2026-10-30:
+            // "Toto runs far too fast").
+            SetFloat(toto, "m_RunSpeed", 3.5f);
             player.AddComponent<YBR.Audio.Footsteps>().Configure("SFX-01", "SFX-02", 0.62f, 0.45f);
             // Toto's paw patter clips hold several steps each, so one plays every few strides.
             toto.gameObject.AddComponent<YBR.Audio.Footsteps>().Configure("SFX-06", "SFX-06", 1.7f, 0.35f);
@@ -973,6 +977,8 @@ namespace YBR.EditorTools
             animator.runtimeAnimatorController = controller;
 
             var model = PrefabUtility.GetCorrespondingObjectFromSource(animator.gameObject);
+            FitLocomotion(controller, model);
+            AssetDatabase.SaveAssets();
             openHatch = hatch.length / k_EmHatchRate;
             hatchLift = LowestRightHandTime(hatch, model) / k_EmHatchRate;
             return animator;
@@ -1015,6 +1021,8 @@ namespace YBR.EditorTools
 
             // How far forward his hips travel standing up (the root steps that far when the clip hands over).
             var model = PrefabUtility.GetCorrespondingObjectFromSource(animator.gameObject);
+            FitLocomotion(controller, model);
+            AssetDatabase.SaveAssets();
             float sitZ = HipsAt(model, sit, 0f).z, upZ = HipsAt(model, stand, stand.length).z;
             rise = Mathf.Max(0f, upZ - sitZ);
             standUp = stand.length;
@@ -1046,6 +1054,93 @@ namespace YBR.EditorTools
                 obstacle.center = seatedCentre;
             }
             return animator;
+        }
+
+        /// <summary>
+        /// Retunes a figure's Locomotion blend (Ch0_Henry / Ch0_Em) for ordinary people's speeds on that
+        /// figure's own legs: Walk at Ch0Director.k_WalkSpeed, Run at k_RunSpeed, each played at the rate
+        /// that makes its planted foot keep pace with the ground (TravelSpeed on this model), so feet don't
+        /// slide. The shared StoryFigure blend (1.1 / 3.0 m/s at 1x) was measured on Dorothy's legs.
+        /// </summary>
+        static void FitLocomotion(AnimatorController controller, GameObject model)
+        {
+            var state = controller.layers[0].stateMachine.states.Select(s => s.state).FirstOrDefault(s => s.name == "Locomotion");
+            if (state?.motion is not BlendTree tree)
+                return;
+            var children = tree.children;
+            for (int i = 0; i < children.Length; i++)
+            {
+                if (children[i].motion is not AnimationClip clip || children[i].threshold <= 0f)
+                    continue;
+                bool run = clip.name.StartsWith("Run");
+                float target = run ? Ch0Director.k_RunSpeed : Ch0Director.k_WalkSpeed;
+                float natural = TravelSpeed(model, clip);
+                children[i].threshold = target;
+                children[i].timeScale = natural > 0.1f ? target / natural : 1f;
+            }
+            tree.children = children;
+            EditorUtility.SetDirty(tree);
+        }
+
+        /// <summary>
+        /// How fast an in-place walk or run carries this model (m/s at 1x): while a foot is planted (within
+        /// 3 cm of its lowest) it slides back under the hips at the travel speed. Both feet, the whole
+        /// cycle, sampled every 1/120 s.
+        /// </summary>
+        static float TravelSpeed(GameObject model, AnimationClip clip)
+        {
+            var scene = EditorSceneManager.NewPreviewScene();
+            try
+            {
+                var go = (GameObject)Object.Instantiate(model);
+                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(go, scene);
+                go.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+                var animator = go.GetComponent<Animator>();
+                animator.applyRootMotion = false;
+                animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                var graph = UnityEngine.Playables.PlayableGraph.Create("stride");
+                var output = UnityEngine.Animations.AnimationPlayableOutput.Create(graph, "out", animator);
+                var play = UnityEngine.Animations.AnimationClipPlayable.Create(graph, clip);
+                play.SetApplyFootIK(false);
+                UnityEngine.Playables.PlayableOutputExtensions.SetSourcePlayable(output, play);
+                const float dt = 1f / 120f;
+                int n = Mathf.CeilToInt(clip.length / dt);
+                var feet = new[] { HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot };
+                var y = new float[2, n + 1];
+                var z = new float[2, n + 1];
+                for (int i = 0; i <= n; i++)
+                {
+                    UnityEngine.Playables.PlayableExtensions.SetTime(play, (double)(i * dt));
+                    graph.Evaluate(0f);
+                    float hips = animator.GetBoneTransform(HumanBodyBones.Hips).position.z;
+                    for (int f = 0; f < 2; f++)
+                    {
+                        var p = animator.GetBoneTransform(feet[f]).position;
+                        y[f, i] = p.y;
+                        z[f, i] = p.z - hips;
+                    }
+                }
+                graph.Destroy();
+                double sum = 0;
+                int count = 0;
+                for (int f = 0; f < 2; f++)
+                {
+                    float low = float.MaxValue;
+                    for (int i = 0; i <= n; i++)
+                        low = Mathf.Min(low, y[f, i]);
+                    for (int i = 1; i <= n; i++)
+                        if (y[f, i] < low + 0.03f && y[f, i - 1] < low + 0.03f)
+                        {
+                            sum += -(z[f, i] - z[f, i - 1]) / dt;
+                            count++;
+                        }
+                }
+                return count > 0 ? (float)(sum / count) : 0f;
+            }
+            finally
+            {
+                EditorSceneManager.ClosePreviewScene(scene);
+            }
         }
 
         /// <summary>Where a clip puts a model's hips at time t (model space, the model at the origin facing +z).</summary>
