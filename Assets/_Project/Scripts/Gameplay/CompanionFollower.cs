@@ -49,6 +49,7 @@ namespace YBR.Gameplay
         Vector3 m_Heading = Vector3.forward;
         Vector3 m_LookAt;
         bool m_WasPaused;
+        bool m_SteppingOut;
         readonly List<Vector3> m_Others = new();
 
         public Mode CurrentMode => m_Mode;
@@ -166,6 +167,8 @@ namespace YBR.Gameplay
             switch (m_Mode)
             {
                 case Mode.Follow:
+                    if (StepOutOfHerWay(repath))
+                        break;
                     if (Spread > 0.01f)
                         UpdateStroll(repath);
                     else
@@ -243,6 +246,45 @@ namespace YBR.Gameplay
             return s_KeepClear;
         }
 
+        /// <summary>
+        /// Never under her feet: she walks through companions, so she can end up standing on him, and then
+        /// her obstacle and his avoidance push him to and fro on the spot (the user, 2026-10-29: Toto stuck
+        /// flickering under her skirt). Closer than 0.6 m he walks out to 1.2 m on his own side (beside her
+        /// if he is right on top of her) and keeps on until he is 1.1 m clear. True while he does.
+        /// </summary>
+        bool StepOutOfHerWay(bool repath)
+        {
+            if (m_Target == null)
+                return false;
+            var away = transform.position - m_Target.position;
+            away.y = 0f;
+            float distance = away.magnitude;
+            if (!m_SteppingOut && distance >= 0.6f)
+                return false;
+            if (m_SteppingOut && distance > 1.1f)
+            {
+                m_SteppingOut = false;
+                return false;
+            }
+            m_SteppingOut = true;
+            m_Agent.isStopped = false;
+            m_Agent.stoppingDistance = 0.1f;
+            m_Agent.speed = Mathf.Max(m_WalkSpeed, 1.6f);
+            if (repath)
+            {
+                var side = Vector3.Cross(Vector3.up, m_Heading);
+                var out1 = distance > 0.15f ? away / distance : side;
+                foreach (var direction in new[] { out1, -side, side, -m_Heading })
+                    if (NavMesh.SamplePosition(m_Target.position + direction * 1.2f, out var hit, 0.8f, NavMesh.AllAreas)
+                        && Vector3.Distance(hit.position, m_Target.position) > 0.9f)
+                    {
+                        m_Agent.SetDestination(hit.position);
+                        break;
+                    }
+            }
+            return true;
+        }
+
         void UpdateFollow(bool repath)
         {
             if (m_Target == null)
@@ -252,10 +294,16 @@ namespace YBR.Gameplay
             if (distance > m_FollowDistance)
             {
                 m_Agent.isStopped = false;
-                m_Agent.stoppingDistance = m_FollowDistance * 0.7f;
+                m_Agent.stoppingDistance = 0.3f;
                 m_Agent.speed = distance > m_CatchUpDistance ? m_RunSpeed : m_WalkSpeed;
                 if (repath)
-                    m_Agent.SetDestination(m_Target.position);
+                {
+                    // A step short of her, on his side of her: never her own feet.
+                    var toHim = transform.position - m_Target.position;
+                    toHim.y = 0f;
+                    var spot = m_Target.position + (toHim.sqrMagnitude > 0.01f ? toHim.normalized : -m_Heading) * m_FollowDistance * 0.8f;
+                    m_Agent.SetDestination(NavMesh.SamplePosition(spot, out var hit, 1.5f, NavMesh.AllAreas) ? hit.position : spot);
+                }
             }
             else if (distance < m_FollowDistance * 0.7f && m_Agent.hasPath)
             {
