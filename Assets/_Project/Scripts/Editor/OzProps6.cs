@@ -1205,7 +1205,22 @@ namespace YBR.EditorTools
             ceiling.layer = k_HouseLayer;
             var ceilingBox = ceiling.AddComponent<BoxCollider>();
             ceilingBox.size = new Vector3(1f, 1f, 1f);
-            Cyl("Floor", throneRoom.transform, new Vector3(0f, k_StreetTop - 0.01f, 0f), k_ThroneRoomRadius - 0.2f, 0.03f, "EmeraldPaving").layer = k_HouseLayer;
+            var throneFloor = Cyl("Floor", throneRoom.transform, new Vector3(0f, k_StreetTop - 0.01f, 0f), k_ThroneRoomRadius - 0.2f, 0.03f, "EmeraldPaving");
+            throneFloor.layer = k_HouseLayer;
+            // Book XI: "the walls and ceiling and floor were covered with large emeralds set closely together".
+            // T_EC_ThroneFloor (SourceArt/blender/build/throne_floor.py: close-set emeralds, a ring in a gold band, an
+            // eight-pointed star, on Poly Haven's CC0 Marble 01 tinted green) is the disc seen from above, which
+            // is how a cylinder's top cap is mapped.
+            var inlay = AssetDatabase.LoadAssetAtPath<Texture2D>($"{k_Ch6Art}/T_EC_ThroneFloor_BaseColor.png");
+            if (inlay != null)
+            {
+                var floorLook = Mat("Ch6_ThroneFloor", Color.white);
+                floorLook.SetColor("_BaseColor", Color.white);
+                floorLook.SetTexture("_BaseMap", inlay);
+                floorLook.SetFloat("_Smoothness", 0.55f);
+                EditorUtility.SetDirty(floorLook);
+                throneFloor.GetComponent<Renderer>().sharedMaterial = floorLook;
+            }
             var orb = Ball("Orb", throneRoom.transform, new Vector3(0f, k_ThroneRoomHeight + 4f, 0f), 8f, "EmeraldGlass");
             orb.layer = k_HouseLayer;
             // The Tripo room when it is in (the commander, 2026-10-30): EC_ThroneWallBay (ART-206, 4.7 x 12, its
