@@ -12,6 +12,7 @@ from above, 23.6 m across.
 Run: uv run --no-project --with pillow --with numpy python throne_floor.py <marble_diffuse.jpg> <out.png>
 """
 import math
+import random
 import sys
 
 import numpy as np
@@ -37,8 +38,16 @@ def tinted_marble(path):
     return Image.fromarray((np.clip(rgb, 0, 1) * 255).astype(np.uint8), "RGB")
 
 
-def emerald(draw, cx, cy, r, angle=0.0):
-    """A cut emerald seen from above: a square table and four facets, in a thin gold setting."""
+RNG = random.Random(1900)
+
+
+def vary(colour, amount):
+    return tuple(max(0, min(255, int(v * amount))) for v in colour)
+
+
+def emerald(draw, cx, cy, r, angle=0.0, shade=1.0):
+    """A cut emerald seen from above: a square table and four facets, in a thin gold setting. `shade` varies
+    its colour and brightness from its neighbours'; the facets differ gently (polished, not moulded)."""
     def corner(k, rr):
         a = math.radians(angle + 90 * k)
         return (cx + rr * math.cos(a), cy + rr * math.sin(a))
@@ -47,10 +56,10 @@ def emerald(draw, cx, cy, r, angle=0.0):
     gold = (196, 160, 72)
     draw.polygon([corner(k, r * 1.12) for k in range(4)], fill=gold)
     # Facets: lit from the top left, darker to the bottom right.
-    shades = [(70, 200, 120), (30, 140, 80), (16, 96, 56), (44, 168, 100)]
+    shades = [(64, 190, 116), (46, 160, 96), (38, 140, 84), (54, 176, 106)]
     for k in range(4):
-        draw.polygon([outer[k], outer[(k + 1) % 4], table[(k + 1) % 4], table[k]], fill=shades[k])
-    draw.polygon(table, fill=(96, 222, 150))
+        draw.polygon([outer[k], outer[(k + 1) % 4], table[(k + 1) % 4], table[k]], fill=vary(shades[k], shade))
+    draw.polygon(table, fill=vary((80, 206, 132), shade))
     # A glint on the table.
     gx, gy = corner(3, r * 0.22)
     draw.ellipse([gx - r * 0.08, gy - r * 0.08, gx + r * 0.08, gy + r * 0.08], fill=(210, 255, 225))
@@ -62,10 +71,10 @@ def main(marble_path, out_path):
     c = SIZE / 2
     radius = SIZE / 2
 
-    # The close-set lattice: lozenge emeralds 0.66 m point to point on a 0.76 m diagonal grid, nearly
-    # touching, inside the gold band.
-    step = 0.76 * PX
-    r = 0.33 * PX
+    # The close-set lattice: lozenge emeralds 0.36 m point to point on a 0.42 m diagonal grid, nearly
+    # touching, inside the gold band, each a little lighter or darker, greener or bluer than the next (±10%).
+    step = 0.42 * PX
+    r = 0.18 * PX
     inner = radius - 1.1 * PX
     star = 2.6 * PX
     n = int(radius / step) + 2
@@ -74,9 +83,9 @@ def main(marble_path, out_path):
             x = c + i * step + (step / 2 if j % 2 else 0)
             y = c + j * step * 0.5
             d = math.hypot(x - c, y - c)
-            if d + r > inner or d < star + r:
+            if d + r > inner or d < star - r:
                 continue
-            emerald(draw, x, y, r)
+            emerald(draw, x, y, r, shade=RNG.uniform(0.9, 1.1))
 
     # The gold band at the edge and a ring of larger emeralds in it.
     band_out, band_in = radius - 0.25 * PX, radius - 1.0 * PX
@@ -88,19 +97,29 @@ def main(marble_path, out_path):
         a = 2 * math.pi * k / count
         emerald(draw, c + ring * math.cos(a), c + ring * math.sin(a), 0.32 * PX, math.degrees(a))
 
-    # The eight-pointed star in the middle: a gold ring, eight long emeralds pointing out, one great one.
-    draw.ellipse([c - star, c - star, c + star, c + star], outline=(196, 160, 72), width=int(0.08 * PX))
-    for k in range(8):
-        a = 2 * math.pi * k / 8
-        tip = (c + star * 0.92 * math.cos(a), c + star * 0.92 * math.sin(a))
-        side = 0.42 * PX
+    # The eight-pointed star in the middle, the room's centre: a bright gold medallion in a double gold ring,
+    # sixteen rays (eight long in bright green and gold, eight short in gold), one great emerald.
+    gold, pale_gold = (222, 184, 84), (246, 216, 128)
+    draw.ellipse([c - star, c - star, c + star, c + star], fill=(40, 120, 80), outline=gold, width=int(0.12 * PX))
+    draw.ellipse([c - star * 0.9, c - star * 0.9, c + star * 0.9, c + star * 0.9], outline=pale_gold, width=int(0.05 * PX))
+    for k in range(16):
+        a = 2 * math.pi * k / 16
+        long = k % 2 == 0
+        length = star * (0.86 if long else 0.6)
+        side = (0.36 if long else 0.24) * PX
+        tip = (c + length * math.cos(a), c + length * math.sin(a))
         left = (c + side * math.cos(a + math.pi / 2), c + side * math.sin(a + math.pi / 2))
         right = (c + side * math.cos(a - math.pi / 2), c + side * math.sin(a - math.pi / 2))
-        draw.polygon([tip, left, right], fill=(196, 160, 72))
-        draw.polygon([(tip[0] * 0.94 + c * 0.06, tip[1] * 0.94 + c * 0.06),
-                      (left[0] * 0.8 + c * 0.2, left[1] * 0.8 + c * 0.2),
-                      (right[0] * 0.8 + c * 0.2, right[1] * 0.8 + c * 0.2)], fill=(34, 150, 86) if k % 2 else (60, 190, 112))
-    emerald(draw, c, c, 0.8 * PX)
+        draw.polygon([tip, left, right], fill=gold if long else pale_gold)
+        if long:
+            # A bright emerald inlaid down the middle of each long ray, lit side and shade side.
+            mid = (c + length * 0.88 * math.cos(a), c + length * 0.88 * math.sin(a))
+            inner_l = (c + side * 0.55 * math.cos(a + math.pi / 2), c + side * 0.55 * math.sin(a + math.pi / 2))
+            inner_r = (c + side * 0.55 * math.cos(a - math.pi / 2), c + side * 0.55 * math.sin(a - math.pi / 2))
+            draw.polygon([mid, inner_l, (c, c)], fill=(110, 236, 150))
+            draw.polygon([mid, inner_r, (c, c)], fill=(60, 196, 112))
+    draw.ellipse([c - 1.0 * PX, c - 1.0 * PX, c + 1.0 * PX, c + 1.0 * PX], fill=gold)
+    emerald(draw, c, c, 0.85 * PX, shade=1.15)
 
     # Soften the drawn edges a touch, then the marble's own veining over the stones, faintly.
     img = img.filter(ImageFilter.GaussianBlur(0.6))

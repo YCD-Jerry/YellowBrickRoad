@@ -1217,7 +1217,7 @@ namespace YBR.EditorTools
                 var floorLook = Mat("Ch6_ThroneFloor", Color.white);
                 floorLook.SetColor("_BaseColor", Color.white);
                 floorLook.SetTexture("_BaseMap", inlay);
-                floorLook.SetFloat("_Smoothness", 0.55f);
+                floorLook.SetFloat("_Smoothness", 0.78f);       // polished stones, not plastic (the commander)
                 EditorUtility.SetDirty(floorLook);
                 throneFloor.GetComponent<Renderer>().sharedMaterial = floorLook;
             }
@@ -1244,6 +1244,14 @@ namespace YBR.EditorTools
                     var dir = Quaternion.Euler(0f, angle, 0f) * Vector3.forward;
                     bay.transform.SetPositionAndRotation(throneRoom.transform.position + dir * k_ThroneRoomRadius + Vector3.up * k_StreetTop, Quaternion.Euler(0f, angle + 180f, 0f));
                 }
+                // The bays' stone is drawn very dark; book XI's room is bright: a faint glow of their own colours
+                // lifts them, so the carving reads (the commander, 2026-10-30).
+                var baySkin = throneRoom.transform.GetComponentsInChildren<Renderer>().First(r => r.name.StartsWith("SM_EC_ThroneWallBay")).sharedMaterial;
+                baySkin.EnableKeyword("_EMISSION");
+                baySkin.SetTexture("_EmissionMap", baySkin.GetTexture("_BaseMap"));
+                baySkin.SetColor("_EmissionColor", new Color(0.55f, 0.7f, 0.6f));
+                baySkin.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+                EditorUtility.SetDirty(baySkin);
                 // The bays are 12 m: the ceiling comes down onto them (until a dome caps them), the orb goes.
                 ceiling.transform.localPosition = new Vector3(0f, k_StreetTop + baySize.y + 0.2f, 0f);
                 orb.GetComponent<Renderer>().enabled = false;
@@ -1260,13 +1268,40 @@ namespace YBR.EditorTools
             }
             RoomLight6("ThroneLightS", throneRoom.transform, throneRoom.transform.position + new Vector3(0f, 8f, -4f), 26f, 2.8f, new Color(0.8f, 1f, 0.88f));
             RoomLight6("ThroneLightN", throneRoom.transform, throneRoom.transform.position + new Vector3(0f, 9f, 6f), 26f, 2.8f, new Color(0.8f, 1f, 0.88f));
+            // Book XI: the room is bright. A soft light down from where the dome's skylight will be, and four
+            // green fills low round the walls so the carved bays read (eight lights in all with the Head's, the
+            // most URP gives one object).
+            var skylight = new GameObject("Skylight").AddComponent<Light>();
+            skylight.transform.SetParent(throneRoom.transform);
+            skylight.transform.SetPositionAndRotation(throneRoom.transform.position + Vector3.up * 11.6f, Quaternion.Euler(90f, 0f, 0f));
+            skylight.type = LightType.Spot;
+            skylight.spotAngle = 150f;
+            skylight.innerSpotAngle = 60f;
+            skylight.range = 16f;
+            skylight.intensity = 9f;
+            skylight.color = new Color(1f, 0.97f, 0.88f);
+            skylight.shadows = LightShadows.None;
+            foreach (float angle in new[] { 45f, 135f, 225f, 315f })
+            {
+                var towards = Quaternion.Euler(0f, angle, 0f) * Vector3.forward;
+                RoomLight6("WallFill", throneRoom.transform, throneRoom.transform.position + towards * 7.8f + Vector3.up * 6f, 9f, 4.5f, new Color(0.62f, 1f, 0.76f));
+            }
 
-            // The dais and EC_Throne (2 x 2 x 3.5, facing the door), EC_Screen beside it.
+            // The dais (the commander: round steps, green marble, gold edges) and EC_Throne (facing the door).
             float throneZ = k_ThroneRoomCentre.z + 8f;
-            Wall("Dais", throneRoom.transform, OnStreet6(0f, throneZ) + new Vector3(0f, 0.2f, 0f), new Vector3(7f, 0.4f, 5f), "EmeraldDark");
+            const float tierHeight = 0.18f, daisTop = 2f * tierHeight;
+            float[] tierRadius = { 2.3f, 1.85f };
+            for (int i = 0; i < tierRadius.Length; i++)
+            {
+                var step = OnStreet6(0f, throneZ) + Vector3.up * (tierHeight * (i + 0.5f));
+                var tier = Cyl("DaisStep", throneRoom.transform, throneRoom.transform.InverseTransformPoint(step), tierRadius[i], tierHeight, "EmeraldStone");
+                tier.layer = k_HouseLayer;
+                tier.AddComponent<MeshCollider>();
+                Cyl("DaisRim", throneRoom.transform, throneRoom.transform.InverseTransformPoint(step + Vector3.up * (tierHeight / 2f - 0.02f)), tierRadius[i] + 0.03f, 0.05f, "EmeraldGold").layer = k_HouseLayer;
+            }
             var throne = new GameObject("EC_Throne") { layer = k_HouseLayer };
             throne.transform.SetParent(throneRoom.transform);
-            throne.transform.SetPositionAndRotation(OnStreet6(0f, throneZ, 0.4f), Quaternion.Euler(0f, 180f, 0f));
+            throne.transform.SetPositionAndRotation(OnStreet6(0f, throneZ, daisTop), Quaternion.Euler(0f, 180f, 0f));
             parts.Throne = throne.transform;
             // The Tripo throne (3 x 3.5 x 2.9) when it is in: one box round it.
             var throneModel = Ch6Model(throne.transform, "EC_Throne");
@@ -1281,7 +1316,10 @@ namespace YBR.EditorTools
             for (float y = 1.2f; y <= 3.2f; y += 1f)
                 Slab("Emerald", throne.transform, new Vector3(0f, y, -0.58f), new Vector3(0.5f, 0.5f, 0.04f), "EmeraldGlass").layer = k_HouseLayer;
             }
-            var screen = StoneProp("EC_Screen", throneRoom.transform, OnStreet6(5f, throneZ - 1f), -30f, new Vector3(3f, 2.5f, 0.1f), "Ch6_GreenClothDark");
+            // EC_Screen: Oz's screen (book XI, the soldier: "he sat behind his screen"; XV, Toto knocks it over).
+            // It stands against the wall north-east of the throne, its face to the room.
+            var screenAt = Quaternion.Euler(0f, 40f, 0f) * Vector3.forward * 9.3f;
+            var screen = StoneProp("EC_Screen", throneRoom.transform, OnStreet6(screenAt.x, k_ThroneRoomCentre.z + screenAt.z), 220f, new Vector3(3f, 2.5f, 0.1f), "Ch6_GreenClothDark");
             // The Tripo screen (ART-164) when it is in: the box keeps its collider, its look goes.
             if (Ch6Model(screen, "EC_Screen") != null)
                 screen.Find("Body").GetComponent<Renderer>().enabled = false;
@@ -1333,7 +1371,7 @@ namespace YBR.EditorTools
             parts.OzLight = RoomLight6("OzLight", head.transform, head.transform.position + new Vector3(0f, 1.6f, -1.5f), 16f, 3f, new Color(0.75f, 1f, 0.8f));
             head.SetActive(false);
 
-            var lady = Person6("OZ_LovelyLady", oz, OnStreet6(0f, throneZ - 1.6f, 0.4f), 180f, 1.8f, "Ch6_Veil", false);
+            var lady = Person6("OZ_LovelyLady", oz, OnStreet6(0f, throneZ - 1.2f, daisTop), 180f, 1.8f, "Ch6_Veil", false);
             foreach (float side in new[] { -1f, 1f })
                 Slab("Wing", lady.Root, new Vector3(side * 0.6f, 1.25f, -0.22f), new Vector3(0.9f, 1.2f, 0.05f), "Ch6_Veil", new Vector3(0f, 0f, side * 20f)).layer = k_IgnoreRaycastLayer;
             Cyl("Crown", lady.Root, new Vector3(0f, 1.72f, 0f), 0.16f, 0.14f, "EmeraldGold").layer = k_IgnoreRaycastLayer;
@@ -1345,7 +1383,7 @@ namespace YBR.EditorTools
 
             var beast = new GameObject("OZ_TerribleBeast") { layer = k_IgnoreRaycastLayer };
             beast.transform.SetParent(oz);
-            beast.transform.SetPositionAndRotation(OnStreet6(0f, throneZ - 2.2f, 0.4f), Quaternion.Euler(0f, 180f, 0f));
+            beast.transform.SetPositionAndRotation(OnStreet6(0f, throneZ - 1.4f, daisTop), Quaternion.Euler(0f, 180f, 0f));
             var beastBox = beast.AddComponent<BoxCollider>();
             beastBox.center = new Vector3(0f, 1.25f, 0f);
             beastBox.size = new Vector3(1.8f, 2.5f, 3f);
