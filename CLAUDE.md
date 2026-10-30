@@ -32,6 +32,7 @@ A Unity 6.3 URP web game (WebGPU) adapting the 1900 *Wonderful Wizard of Oz*, ne
 - **Lettering is GPT's job.** Every decorative word (titles, menu words, chapter names) is ordered from GPT as an image (`LT_<key>_zh/en.png` in `SourceArt/concept/lettering/`); don't imitate it with fonts. Talk to GPT through `SourceArt/CHANNEL.md` (newest message first) and `ART_QUEUE.md`.
 - Menu buttons are words only (no plate behind them); they swell slightly on hover.
 - Interact key is always **F**, in code, prompts and docs.
+- **README.md never mentions licences, authorisation, permissions or copyright** (user decision 2026-10-30: 「readme.md 和授权，权限有关的内容全部删除，以后也不要有」). Licence records stay in `SourceArt/` source lists; never add a licence, credits-and-licences or rights section to the README.
 - The user handles logins and purchases; never type passwords.
 
 ## Tools

@@ -5,7 +5,6 @@
 A 3D storybook web game based on L. Frank Baum's 1900 novel *The Wonderful Wizard of Oz*. Built with Unity 6.3 URP for the web (WebGPU).
 
 > 只依据 1900 年原著和 W.W. Denslow 的插画，不使用 1939 年米高梅电影的画面、造型和台词（银鞋，不是红宝石鞋）。
-> 例外：《Over the Rainbow》的词曲已获授权，用我们自己的编曲。
 
 ---
 
@@ -73,18 +72,3 @@ A 3D storybook web game based on L. Frank Baum's 1900 novel *The Wonderful Wizar
 - 游戏里的文字都写进字符串表，中英双语，不在代码里写死。
 - 放进场景的每样东西都要决定要不要碰撞体。
 - 能用现成的 CC0 素材，就不自己做。
-
-## 素材和授权
-
-- 原著文本：公有领域（Project Gutenberg #55）。
-- 草原植物：Quaternius *Stylized Nature MegaKit*，CC0。
-- 音效：Kenney、OpenGameArt、Freesound 上的 CC0 录音，来源清单在 `SourceArt/audio/free_assets_20261025/SOURCE_LICENSES_v1.md`。
-- 字体：Noto Sans SC、霞鹜文楷 LXGW WenKai、Libre Baskerville，均为 SIL OFL 1.1。
-- 插画、界面图、艺术字：由 ChatGPT 为本项目生成。
-- 《Over the Rainbow》：词曲已获授权（授权细节见授权清单 PR #2）。
-
-完整的素材和授权清单见 PR #2 的 `docs/credits_and_licences.md`。
-
-## 版权
-
-本仓库为私有项目，代码和项目原创内容保留所有权利。第三方素材按各自的授权使用。

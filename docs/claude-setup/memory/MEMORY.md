@@ -6,4 +6,9 @@
 - [Walk animation standard](walk-animation-standard.md) — gaits must look normal: neutral Mixamo clips, stride matched to speed, modest arm swing (user 2026-10-27)
 - [Mixamo avatar T-pose](mixamo-avatar-tpose.md) — Mixamo clips Copy From Other Avatar (X Bot T-pose); per-file avatars broke every gait
 - [Tripo follows the ChatGPT image](tripo-follows-chatgpt-image.md) — Tripo input and acceptance always match GPT's concept; no clay look (user 2026-10-28)
+- [Stage new scripts outside Assets](stage-new-scripts-outside-assets.md) — write inter-dependent C# files in D:\GameDev\_wip, move in together; Unity compiles mid-write
+- [Dorothy reviews check the style guide](dorothy-review-style-guide.md) — check Dorothy images against STYLE_GUIDE {DOROTHY}, not just the order (no twin plaits)
+- [Three tries, then stop](three-tries-then-stop.md) — three versions without improvement: stop, report numbers to the commander, change approach
+- [Import Characters lock](import-characters-lock.md) — only the art-pipeline session (美术流水线) runs Import Characters, via import_characters.ps1 + import.lock; other sessions ask it; guard exit 5 = wait
 - [Commit by path in the shared index](shared-index-commit-by-path.md) — sessions share one git index; commit with explicit paths or check git diff --cached first
+- [README has no licence text](readme-no-licence-text.md) — never put licence/授权/权限/copyright content in README.md (user 2026-10-30)
