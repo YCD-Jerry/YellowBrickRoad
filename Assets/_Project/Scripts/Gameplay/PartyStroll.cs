@@ -264,6 +264,45 @@ namespace YBR.Gameplay
             m_Offset = best;
         }
 
+        /// <summary>Half the angle of the wedge ahead of her in which a companion has to make way (degrees).</summary>
+        public const float k_WayCone = 40f;
+        /// <summary>How close (m) she may come, walking, before he makes way; she sees 0.35 s further ahead when she runs.</summary>
+        public const float k_WayNear = 1.5f;
+        /// <summary>How far (m) to the side of her line he steps.</summary>
+        public const float k_WaySide = 1.8f;
+
+        /// <summary>
+        /// She walks into companions (they do not collide, so they never block a door), so a companion in her
+        /// way steps aside instead (the user, 2026-10-30: "when Dorothy walks towards Toto he gets stuck in her
+        /// legs"). True when he is in the wedge ahead of her and close enough for her to walk into soon;
+        /// <paramref name="aside"/> is where he goes: level with where he is along her line, 1.8 m off it on
+        /// the side he is already on; <paramref name="speed"/> a jog that beats her to it.
+        /// </summary>
+        public static bool MakeWay(Vector3 her, Vector3 herVelocity, Vector3 self, out Vector3 aside, out float speed)
+        {
+            aside = self;
+            speed = 0f;
+            var velocity = Flat(herVelocity);
+            float herSpeed = velocity.magnitude;
+            if (herSpeed < 0.3f)
+                return false;
+            var heading = velocity / herSpeed;
+            var toHim = Flat(self - her);
+            float distance = toHim.magnitude;
+            if (distance > k_WayNear + herSpeed * 0.35f)
+                return false;
+            if (distance > 0.05f && Vector3.Angle(heading, toHim) > k_WayCone)
+                return false;
+            var right = Vector3.Cross(Vector3.up, heading);
+            float across = Vector3.Dot(toHim, right);
+            float side = Mathf.Abs(across) > 0.05f ? Mathf.Sign(across) : 1f;
+            float along = Mathf.Max(Vector3.Dot(toHim, heading), 0f);
+            aside = her + heading * along + right * side * k_WaySide;
+            aside.y = self.y;
+            speed = Mathf.Max(2.5f, herSpeed * 0.8f);
+            return true;
+        }
+
         static Vector3 Place(Vector3 her, Vector3 heading, Vector2 offset)
         {
             var right = Vector3.Cross(Vector3.up, heading);

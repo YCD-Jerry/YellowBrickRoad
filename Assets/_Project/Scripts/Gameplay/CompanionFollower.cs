@@ -50,6 +50,8 @@ namespace YBR.Gameplay
         Vector3 m_LookAt;
         bool m_WasPaused;
         bool m_SteppingOut;
+        bool m_MakingWay;
+        float m_MakingWayUntil;
         readonly List<Vector3> m_Others = new();
 
         public Mode CurrentMode => m_Mode;
@@ -173,6 +175,8 @@ namespace YBR.Gameplay
             switch (m_Mode)
             {
                 case Mode.Follow:
+                    if (MakeWayForHer())
+                        break;
                     if (StepOutOfHerWay(repath))
                         break;
                     if (Spread > 0.01f)
@@ -258,6 +262,38 @@ namespace YBR.Gameplay
         /// flickering under her skirt). Closer than 0.6 m he walks out to 1.2 m on his own side (beside her
         /// if he is right on top of her) and keeps on until he is 1.1 m clear. True while he does.
         /// </summary>
+        /// <summary>
+        /// She is walking at him: he steps to the side of her line at a jog (PartyStroll.MakeWay), on the
+        /// NavMesh, the other side if his own is not walkable. True while he does (and for 0.4 s after, so he
+        /// does not turn straight back into her path).
+        /// </summary>
+        bool MakeWayForHer()
+        {
+            if (m_Target == null)
+                return false;
+            if (PartyStroll.MakeWay(m_Target.position, m_HerVelocity, transform.position, out var aside, out float speed))
+            {
+                if (!NavMesh.SamplePosition(aside, out var hit, 1f, NavMesh.AllAreas))
+                {
+                    // His side is not walkable: the mirror point across her line.
+                    var mirror = m_Target.position + Vector3.Reflect(aside - m_Target.position, Vector3.Cross(Vector3.up, m_HerVelocity.normalized));
+                    if (!NavMesh.SamplePosition(mirror, out hit, 1f, NavMesh.AllAreas))
+                        return false;
+                }
+                m_MakingWay = true;
+                m_MakingWayUntil = Time.time + 0.4f;
+                m_Agent.isStopped = false;
+                m_Agent.stoppingDistance = 0.1f;
+                m_Agent.speed = Mathf.Min(speed, CatchSpeed);
+                m_Agent.SetDestination(hit.position);
+                return true;
+            }
+            if (m_MakingWay && Time.time < m_MakingWayUntil)
+                return true;
+            m_MakingWay = false;
+            return false;
+        }
+
         bool StepOutOfHerWay(bool repath)
         {
             if (m_Target == null)
