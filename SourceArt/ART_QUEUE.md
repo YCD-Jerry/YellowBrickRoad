@@ -2235,3 +2235,18 @@ The dome of the round throne room of Oz, 24 m across and 6 m high: green marble 
 ```text
 The complete dome roof of the round throne room of Oz, seen from outside on its own: a full, closed hemispherical dome 24 m across and 6 m high, green marble ribs running from a complete circular base ring up to a round skylight lantern at the top, panels between the ribs set with large emeralds. One three-quarter view from slightly above and one straight side elevation; the whole dome all the way round, no cutaway, no openings, no walls or building below it, nothing cut off. Everything green marble and emerald as seen through green spectacles. Plain light gray background, even soft studio light, no cast shadows, no text, no people, nothing else in frame; clean readable shapes suitable for 3D modelling. {STYLE}
 ```
+
+
+## Z. 森林里的苔藓石头（草稿，待总指挥下单；2026-10-30，美术流水线起草，第三章要）
+
+### [ART-208] Rock_Mossy 林中苔藓石头（给 Tripo）
+- 状态：草稿，待总指挥下单
+- 第三章（森林统筹）要：用户在地图上看到林下植物包里的 SM_UG_Rock_Moss（Quaternius 低模，平涂灰色、只有一面绿），嫌它和 Tripo 大树不是一套，已经从共享森林里撤掉了。换成一块带贴图的苔藓石头，风格接 ART-195 古树、ART-196 高树（手绘、厚重、暖光下的绿和褐）。
+- 尺寸：约 1 m 宽、0.6–0.7 m 高；原点在底部中心；三角面 2,000 以内；单个 LOD。
+- 参考图：四分之三斜视一张，浅灰纯色底，无投影，无文字；石头本身要有明显的块面和裂纹，苔藓长在顶面和背阴的一侧，往下自然变薄，边上有几小撮蕨叶或草也可以（不要太多，Tripo 会把它们并成一块）。
+- 输出：`concept/ART-208_rock_mossy_v1.png`。
+- 之后：美术流水线 Tripo H3.1（去光照、PBR、三角面 2,000）→ `Assets/_Project/Art/Environment/Forest/SM_Rock_Mossy.fbx`（ForestPlanting 已预留这个名字，实心盒碰撞体）→ 通知第三章重建。
+
+```text
+A single mossy forest boulder for a 3D game, about 1 m wide and 0.6 m tall, three-quarter view from slightly above: weathered grey-brown stone with clear chunky facets and a few cracks, thick soft green moss growing over the top and down the shaded side, thinning out naturally towards the ground, two or three tiny fern sprigs at its foot. Same hand-painted storybook style as an ancient oak with burls and moss: warm light, rich greens and browns. Plain light gray background, even soft studio light, no cast shadows, no text, nothing else in frame; clean readable shapes suitable for 3D modelling. {STYLE}
+```
