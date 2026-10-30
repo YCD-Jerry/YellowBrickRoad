@@ -314,10 +314,11 @@ namespace YBR.EditorTools
             // Flat colours read as grey boxes (the user's playtest, 2026-10-30): the stone carries T_Ch4_CliffStone,
             // the pack's own rock texture (Quaternius, CC0) turned grey with moss in its hollows, and the colour tints it.
             var stone = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Environment/Ch4/T_Ch4_CliffStone.png");
-            foreach (var (name, tint) in new[] { ("Ch4_Cliff", new Color(0.9f, 0.9f, 0.87f)), ("Ch4_CliffDark", new Color(0.66f, 0.66f, 0.63f)), ("Ch4_MossyRock", new Color(0.82f, 0.94f, 0.7f)) })
+            foreach (var (name, tint) in new[] { ("Ch4_Cliff", new Color(0.9f, 0.9f, 0.87f)), ("Ch4_CliffDark", new Color(0.66f, 0.66f, 0.63f)), ("Ch4_MossyRock", new Color(0.92f, 1f, 0.82f)) })
             {
                 var rock = Mat(name, tint);
                 rock.SetTexture("_BaseMap", stone);
+                rock.SetTextureScale("_BaseMap", new Vector2(2.5f, 2.5f));    // once over a 3 m rock read as a smooth face (the commander, 2026-10-30)
                 EditorUtility.SetDirty(rock);
             }
             Mat("Ch4_FarMeadow", new Color(0.42f, 0.62f, 0.3f));

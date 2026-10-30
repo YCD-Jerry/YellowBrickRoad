@@ -114,6 +114,7 @@ namespace YBR.Narrative
         bool m_OutOfForest;
         bool m_PastRoarSpot;
         Light m_PartyLight;
+        Light m_LionRim;
 
         Transform Player => m_Player.transform;
 
@@ -267,6 +268,25 @@ namespace YBR.Narrative
             light.range = 6.5f;
             light.intensity = 1.6f;
             light.color = new Color(1f, 0.93f, 0.82f);
+            light.shadows = LightShadows.None;
+            return light;
+        }
+
+        /// <summary>
+        /// In the dark trees he was small and dim at the roar (the commander, 2026-10-30): a warm light above and in front
+        /// of him (he faces her as he comes) lights his face and mane, so he is known at a glance (one behind him lit only
+        /// his far side). Off once he is one of the party.
+        /// </summary>
+        static Light RimLight(Transform who)
+        {
+            var go = new GameObject("RimLight");
+            go.transform.SetParent(who, false);
+            go.transform.localPosition = new Vector3(0f, 2.4f, 1.6f);
+            var light = go.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.range = 5f;
+            light.intensity = 6f;
+            light.color = new Color(1f, 0.85f, 0.6f);
             light.shadows = LightShadows.None;
             return light;
         }
@@ -425,6 +445,7 @@ namespace YBR.Narrative
             // trees it came from, Toto barks at them, and the two friends hurry up to her sides, so all of them
             // are in front of her when he comes out.
             m_Hud.Say(null, L("ch4_roar_line"), 2.5f);
+            m_LionRim = RimLight(m_Lion);
             StartCoroutine(Face(Player, m_Lion.position, 0.4f));
             m_TotoBark.Bark();
             var ahead = landing - Player.position;
@@ -550,6 +571,8 @@ namespace YBR.Narrative
             yield return RotateLocal(m_LionHead, Quaternion.identity, 0.5f);
 
             // 4-3 He is one of the party now.
+            if (m_LionRim != null)
+                Destroy(m_LionRim.gameObject);
             OntoNavMesh(m_LionAgent, m_Lion.position);
             m_LionFollower.enabled = true;
             WorldCast.Adopt(CastRole.Lion, m_Lion);     // on the big map he walks on with her from here
