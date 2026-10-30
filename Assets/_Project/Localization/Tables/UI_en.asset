@@ -408,6 +408,11 @@ MonoBehaviour:
     m_Localized: There is still something left to do here. I shouldn't hurry on yet.
     m_Metadata:
       m_Items: []
+  - m_Id: 2543269937405952
+    m_Localized: "WASD walk \xB7 Shift run \xB7 F interact \xB7 Space continue \xB7
+      E skip \xB7 M map \xB7 P settings \xB7 Esc menu"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

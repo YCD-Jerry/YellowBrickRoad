@@ -403,6 +403,10 @@ MonoBehaviour:
     m_Key: seam_wait
     m_Metadata:
       m_Items: []
+  - m_Id: 2543269937405952
+    m_Key: pause_keys
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

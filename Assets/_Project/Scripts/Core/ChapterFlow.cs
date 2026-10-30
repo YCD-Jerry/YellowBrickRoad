@@ -30,11 +30,19 @@ namespace YBR.Core
         static bool s_OpenMap;
         static bool s_ColdStart;
 
+        /// <summary>The journey map is open over a chapter (M in play): the chapter waits underneath, frozen.</summary>
+        public static bool MapOverlayOpen { get; private set; }
+        /// <summary>The chapter under the map overlay (its stop is the one picked when the map opens).</summary>
+        public static int OverlayChapter { get; private set; }
+        public static event System.Action MapOverlayClosed;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
             s_OpenMap = false;
             s_ColdStart = true;
+            MapOverlayOpen = false;
+            MapOverlayClosed = null;
         }
 
         // Started straight in a chapter (from the editor, or a test build): that is playing too, and no cold start.
@@ -107,6 +115,11 @@ namespace YBR.Core
         /// <summary>Load a map entry ("World#N" opens the big map at chapter N).</summary>
         public static void Load(string entry)
         {
+            // From the map over a frozen chapter, or the pause menu: the next scene starts unfrozen.
+            MapOverlayOpen = false;
+            Time.timeScale = 1f;
+            GamePause.IsPaused = false;
+            AudioListener.pause = false;
             s_ColdStart = false;
             MarkPlayed();
             int mark = entry.IndexOf('#');
@@ -127,6 +140,33 @@ namespace YBR.Core
             s_OpenMap = true;
             s_ColdStart = false;
             LoadingScreen.LoadScene(MenuScene);
+        }
+
+        /// <summary>
+        /// The journey map over the chapter being played (M, the user, 2026-10-30): the main menu's scene loaded
+        /// on top, opening on its map; Esc, M or its Back button close it again and play goes on where it was.
+        /// A stop picked on it opens that chapter as from the title. The caller freezes the game first.
+        /// </summary>
+        public static void OpenMapOverlay()
+        {
+            if (MapOverlayOpen)
+                return;
+            MapOverlayOpen = true;
+            string here = SceneManager.GetActiveScene().name;
+            int index = System.Array.IndexOf(Scenes, here);
+            OverlayChapter = here == WorldLayout.WorldScene ? WorldStory.Current : Mathf.Max(index, 0);
+            SceneManager.LoadSceneAsync(MenuScene, LoadSceneMode.Additive);
+        }
+
+        public static void CloseMapOverlay()
+        {
+            if (!MapOverlayOpen)
+                return;
+            MapOverlayOpen = false;
+            var menu = SceneManager.GetSceneByName(MenuScene);
+            if (menu.IsValid() && menu.isLoaded)
+                SceneManager.UnloadSceneAsync(menu);
+            MapOverlayClosed?.Invoke();
         }
 
         /// <summary>The main menu asks once whether to open on the map.</summary>

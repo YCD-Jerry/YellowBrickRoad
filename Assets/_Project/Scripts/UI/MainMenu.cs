@@ -85,12 +85,36 @@ namespace YBR.UI
         Coroutine m_Switch;
         Coroutine m_InfoPop;
 
+        /// <summary>Opened over a frozen chapter by M (<see cref="ChapterFlow.OpenMapOverlay"/>): the map only.</summary>
+        bool m_Overlay;
+
         void Awake()
         {
             GameInput.EnsureEnabled();
-            Time.timeScale = 1f;
-            AudioListener.pause = false;
-            GamePause.IsPaused = false;
+            m_Overlay = ChapterFlow.MapOverlayOpen && gameObject.scene != SceneManager.GetActiveScene();
+            if (m_Overlay)
+            {
+                // The chapter underneath keeps its own event system, listener and frozen clock.
+                foreach (var root in gameObject.scene.GetRootGameObjects())
+                {
+                    foreach (var events in root.GetComponentsInChildren<UnityEngine.EventSystems.EventSystem>(true))
+                        events.gameObject.SetActive(false);
+                    foreach (var listener in root.GetComponentsInChildren<AudioListener>(true))
+                        listener.enabled = false;
+                    // Drawn over the chapter's HUD and pause menu (the game's own camera stays the one that renders).
+                    foreach (var view in root.GetComponentsInChildren<Camera>(true))
+                        view.enabled = false;
+                    foreach (var canvas in root.GetComponentsInChildren<Canvas>(true))
+                        if (canvas.isRootCanvas)
+                            canvas.sortingOrder = 200;
+                }
+            }
+            else
+            {
+                Time.timeScale = 1f;
+                AudioListener.pause = false;
+                GamePause.IsPaused = false;
+            }
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
 
@@ -109,7 +133,13 @@ namespace YBR.UI
             if (m_AchievementsBack != null)
                 m_AchievementsBack.onClick.AddListener(() => Go(m_Title));
             m_MapSettings.onClick.AddListener(OpenSettings);
-            m_MapBack.onClick.AddListener(() => Go(m_Title));
+            m_MapBack.onClick.AddListener(() =>
+            {
+                if (m_Overlay)
+                    ChapterFlow.CloseMapOverlay();
+                else
+                    Go(m_Title);
+            });
             m_Language.onClick.AddListener(CycleLanguage);
             m_Go.onClick.AddListener(SetOut);
             m_SettingsPanel.Closed += () => Go(m_BeforeSettings != null ? m_BeforeSettings : m_Title);
@@ -121,7 +151,7 @@ namespace YBR.UI
 
             // The very first start goes straight into the prologue, nothing in between (the user, 2026-10-28); only
             // as the game starts, never on the way back from a chapter or the pause menu's Map (2026-10-29).
-            if (ChapterFlow.TakeColdStart() && !ChapterFlow.HasPlayed && IsOpen(0))
+            if (!m_Overlay && ChapterFlow.TakeColdStart() && !ChapterFlow.HasPlayed && IsOpen(0))
             {
                 m_Leaving = true;
                 ChapterFlow.Open(0);
@@ -150,6 +180,13 @@ namespace YBR.UI
             if (m_Leaving)
                 yield break;
             RefreshLanguageLabel();
+            if (m_Overlay)
+            {
+                Select(Mathf.Clamp(ChapterFlow.OverlayChapter, 0, m_Nodes.Length - 1));
+                Show(m_Map);
+                yield return Fade(m_Fade, 0f, 0.3f);
+                yield break;
+            }
             // Open on the newest chapter the player can play.
             int newest = 0;
             for (int i = 0; i < m_Nodes.Length; i++)
@@ -177,6 +214,11 @@ namespace YBR.UI
             {
                 m_MusicFade = Mathf.MoveTowards(m_MusicFade, m_Leaving ? 0f : 1f, Time.unscaledDeltaTime * (m_Leaving ? 0.8f : 0.3f));
                 m_Music.volume = m_MusicVolume * GameSettings.Music * m_MusicFade;
+            }
+            if (m_Overlay && !m_Leaving && m_Current == m_Map && (GameInput.Pause.WasPressedThisFrame() || GameInput.Map.WasPressedThisFrame()))
+            {
+                ChapterFlow.CloseMapOverlay();
+                return;
             }
             if (m_Leaving || !GameInput.Pause.WasPressedThisFrame())
                 return;

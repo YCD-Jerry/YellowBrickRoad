@@ -21,7 +21,10 @@ namespace YBR.Core
         public static InputAction Pause { get { EnsureEnabled(); return s_Pause; } }
         /// <summary>E skips the rest of a conversation or a narration page (the user, 2026-10-28). Interact stays F.</summary>
         public static InputAction Skip { get { EnsureEnabled(); return s_Skip; } }
-        static InputAction s_Move, s_Look, s_Sprint, s_Interact, s_Advance, s_Pause, s_Skip;
+        /// <summary>M opens the journey map over the game, P the settings (the user, 2026-10-30); again or Esc closes.</summary>
+        public static InputAction Map { get { EnsureEnabled(); return s_MapKey; } }
+        public static InputAction Settings { get { EnsureEnabled(); return s_SettingsKey; } }
+        static InputAction s_Move, s_Look, s_Sprint, s_Interact, s_Advance, s_Pause, s_Skip, s_MapKey, s_SettingsKey;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
@@ -65,6 +68,10 @@ namespace YBR.Core
 
             s_Skip = s_Map.AddAction("Skip", InputActionType.Button, "<Keyboard>/e");
             s_Skip.AddBinding("<Gamepad>/buttonNorth");
+
+            s_MapKey = s_Map.AddAction("Map", InputActionType.Button, "<Keyboard>/m");
+            s_MapKey.AddBinding("<Gamepad>/select");
+            s_SettingsKey = s_Map.AddAction("Settings", InputActionType.Button, "<Keyboard>/p");
 
             s_Map.Enable();
         }
