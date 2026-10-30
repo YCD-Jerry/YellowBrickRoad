@@ -2090,15 +2090,15 @@ Four panels in a row, the same camera in each: looking from the doorway of a gre
 - ChatGPT 备注（2026-10-29）：内置 image_gen，1536×1024，等分拆两个视角；灰白直干、下部少枝、高树冠齐；树皮有裂纹偏粗而非完全光滑，冠叶偏黄绿，两视枝叶近似但未严格一致，待审核。 实际提示词见 `concept/ART-195-196_generation_prompts_v1.md`。
 
 
-## Y. 第六章 · 翡翠城剩下的方块（草稿，待总指挥下单；2026-10-30，美术流水线起草）
+## Y. 第六章 · 翡翠城剩下的方块（2026-10-30 总指挥已下单：用户决定“全做，我充值”；美术流水线起草）
 
-> 全部是**草稿，待总指挥下单**，还没发 CHANNEL，GPT 先别动。依据 `docs/EMERALD_CITY_ASSETS.md`（尺寸、面数、碰撞）、`SourceArt/STYLE_GUIDE.md` STYLE B 和 `docs/REFERENCE_SAC.md` B16；只照 1900 原著，不照电影。
+> **已下单**（2026-10-30，用户：「全做，我充值」）。ART-197 不做：士兵直接用已通过的 ART-168。依据 `docs/EMERALD_CITY_ASSETS.md`（尺寸、面数、碰撞）、`SourceArt/STYLE_GUIDE.md` STYLE B 和 `docs/REFERENCE_SAC.md` B16；只照 1900 原著，不照电影。
 > 人物一律 **T-pose 四视图**：正面、左、背、右，再加一张四分之三；手臂水平伸直，掌心朝下，双脚与肩同宽；背视图要把后脑（头发、帽子）画清楚，背后不能有脸（ART-192 的教训：后脑读不出，Tripo 就长第二张脸）；拆成 `_front` `_left` `_back` `_right` `_threequarter`，`_left` 是脸朝画面左边的那张。
 > 人物比例和多萝西 ART-130 v2 同一画风同一尺度。翡翠城的人：绿衣、皮肤微微泛绿（原著里是戴着绿眼镜看出去的样子），快乐、富足、和气。
 > 已经有图、只差 Tripo 的：士兵 ART-168（A-pose 四视图，已通过；守门人用 A-pose 做出来没问题，所以可以不重画）、糖果店 ART-158、屏风 ART-164、小老头 ART-166。
 
 ### [ART-197] EC_Soldier 绿胡子士兵 T-pose 重画（仅当总指挥要 T-pose 时才下）
-- 状态：草稿，待总指挥下单
+- 状态：不做（用 ART-168）
 - 人物照 ART-168 不变（原著第十一章：宫殿门口的士兵，长长的绿胡子垂到腰带，绿军装、铜扣，一支老式长枪）。**只改姿势**为 T-pose；枪不拿在手里，背在背上用带子固定，免得 Tripo 把枪和手臂粘在一起。约 1.8 m。
 - 输出：`concept/ART-197_ec_soldier_tpose_v1.png` + 五个拆分。
 - 之后：Tripo P2.0 → Mixamo → `Art/Characters/Soldier/SK_Soldier.fbx`。
@@ -2108,7 +2108,7 @@ Character turnaround sheet for a 3D game model: front, left side, back and right
 ```
 
 ### [ART-198] EC_Maid 绿衣女仆 T-pose 四视图（给 Tripo）
-- 状态：草稿，待总指挥下单
+- 状态：待做（已下单 2026-10-30）
 - 原著第十一章：宫殿里一位穿漂亮绿丝绸长裙的年轻女仆，带多萝西去她的房间。约 1.65 m，长裙及踝，小围裙，头发盘起，和气。裙子不要太蓬（多萝西的钟形裙在 Unity 里手会穿进去）。
 - 输出：`concept/ART-198_ec_maid_tpose_v1.png` + 五个拆分。
 - 之后：Tripo P2.0 → Mixamo → `Art/Characters/Maid/SK_Maid.fbx`（第六章占位 EC_Maid）。
@@ -2118,7 +2118,7 @@ Character turnaround sheet for a 3D game model: front, left side, back and right
 ```
 
 ### [ART-199] EC_Citizen_M 翡翠城男居民 T-pose 四视图（给 Tripo）
-- 状态：草稿，待总指挥下单
+- 状态：待做（已下单 2026-10-30）
 - 原著第十一章：街上的人都穿绿衣、皮肤泛绿，看起来快乐、满足、富足。约 1.7 m，绿外套、绿裤、软帽，衣服样式朴素好换色（Unity 里会给几个色调）。卖柠檬水的人用他换一条围裙（EC_LemonadeSeller）。
 - 输出：`concept/ART-199_ec_citizen_m_tpose_v1.png` + 五个拆分。
 - 之后：`Art/Characters/Citizen/SK_Citizen_M.fbx`。
@@ -2128,7 +2128,7 @@ Character turnaround sheet for a 3D game model: front, left side, back and right
 ```
 
 ### [ART-200] EC_Citizen_F 翡翠城女居民 T-pose 四视图（给 Tripo）
-- 状态：草稿，待总指挥下单
+- 状态：待做（已下单 2026-10-30）
 - 同 ART-199，女，约 1.6 m，绿色长裙（不要太蓬）、短外套或披肩、小帽。
 - 输出：`concept/ART-200_ec_citizen_f_tpose_v1.png` + 五个拆分。
 - 之后：`Art/Characters/Citizen/SK_Citizen_F.fbx`。
@@ -2138,7 +2138,7 @@ Character turnaround sheet for a 3D game model: front, left side, back and right
 ```
 
 ### [ART-201] EC_Child 翡翠城孩子 T-pose 四视图（给 Tripo）
-- 状态：草稿，待总指挥下单
+- 状态：待做（已下单 2026-10-30）
 - 原著第十一章：孩子们用绿便士买绿柠檬水。约 1.1 m，绿罩衫、短裤，一个就够。
 - 输出：`concept/ART-201_ec_child_tpose_v1.png` + 五个拆分。
 - 之后：`Art/Characters/Citizen/SK_Child.fbx`。
@@ -2148,7 +2148,7 @@ Character turnaround sheet for a 3D game model: front, left side, back and right
 ```
 
 ### [ART-202] EC_WallTower 城墙角塔（给 Tripo）
-- 状态：草稿，待总指挥下单
+- 状态：待做（已下单 2026-10-30）
 - 原著第十章：高而厚的绿色城墙，墙上镶满翡翠。角塔接 ART-152 城墙段，风格要一样。5 径 × 12 高，圆形，顶上一圈垛口和翡翠尖顶。H3.1 2K，≤ 10k 面，实心。
 - 参考图：斜视 + 正立面。输出：`concept/ART-202_ec_walltower_v1.png` + `_front` `_threequarter`。
 
@@ -2157,7 +2157,7 @@ A round corner tower of the Emerald City wall: green marble blocks matching a th
 ```
 
 ### [ART-203] EC_Fountain_Street 街心小喷泉（给 Tripo）
-- 状态：草稿，待总指挥下单
+- 状态：待做（已下单 2026-10-30）
 - 绿大理石圆盆，中间短柱托小盆，翡翠点缀；水在 Unity 里做，模型只要石头。3 径 × 2 高，H3.1 2K，≤ 6k 面，实心。
 - 参考图：斜视一张。输出：`concept/ART-203_ec_fountain_street_v1.png`。
 
@@ -2166,7 +2166,7 @@ A small street fountain in the Emerald City: a round green marble basin about 3 
 ```
 
 ### [ART-204] EC_CourtyardFountain 宫殿庭院大喷泉（给 Tripo）
-- 状态：草稿，待总指挥下单
+- 状态：待做（已下单 2026-10-30）
 - 宫殿前广场的大喷泉，比街心的大一倍、更华丽：两层盆、翡翠镶边、底座台阶。6 径 × 4 高，H3.1 2K，≤ 8k 面，实心。风格接 ART-160 宫殿正面。
 - 参考图：斜视一张。输出：`concept/ART-204_ec_courtyard_fountain_v1.png`。
 
@@ -2175,7 +2175,7 @@ A grand fountain for the palace courtyard of the Emerald City: a wide round gree
 ```
 
 ### [ART-205] EC_Shop_Clothes 衣帽店门面（给 Tripo）
-- 状态：草稿，待总指挥下单
+- 状态：待做（已下单 2026-10-30）
 - 原著第十一章：小店卖绿鞋、绿帽、绿衣。和 ART-158 糖果店（已通过）配成一对，同样 6 × 5 × 6：橱窗里绿鞋、绿帽，门口挂着绿衣，遮阳篷换一种花色。H3.1 4K，≤ 18k 面，实心。
 - 参考图：正立面 + 斜视。输出：`concept/ART-205_ec_shop_clothes_v1.png` + `_front` `_threequarter`。
 
@@ -2184,7 +2184,7 @@ A small shop front of green marble, a companion to a sweet shop on the same stre
 ```
 
 ### [ART-206] EC_ThroneWallBay 觐见室墙的一格（给 Tripo）
-- 状态：草稿，待总指挥下单
+- 状态：待做（已下单 2026-10-30）
 - 觐见室（ART-162 参考图，24 径 × 18 高内空）整间交给 Tripo 会糊成一团，改成可重复的**一格墙**：一扇高尖拱窗（绿玻璃）、两侧壁柱、墙面镶大翡翠，上沿接穹顶；第六章沿圆周摆 16 格围成圆厅。约 4.7 宽 × 12 高 × 1 厚，微弧。H3.1 4K，≤ 8k 面，实心。地面的翡翠镶嵌用贴图，不用 Tripo。
 - 参考图：正立面（从室内看）+ 斜视。输出：`concept/ART-206_ec_throne_wallbay_v1.png` + `_front` `_threequarter`。
 
@@ -2193,7 +2193,7 @@ One repeatable bay of the inside wall of the round throne room of Oz, seen from 
 ```
 
 ### [ART-207] EC_ThroneDome 觐见室穹顶（给 Tripo）
-- 状态：草稿，待总指挥下单
+- 状态：待做（已下单 2026-10-30）
 - 接在 16 格墙上的穹顶，从下往上看：肋拱、镶大翡翠、正中圆形天窗（光从顶上来）。24 径 × 6 高。H3.1 4K，≤ 12k 面，不碰撞。
 - 参考图：仰视 + 侧面剖视。输出：`concept/ART-207_ec_throne_dome_v1.png` + `_below` `_side`。
 
