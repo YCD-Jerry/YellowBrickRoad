@@ -981,8 +981,14 @@ namespace YBR.EditorTools
             // The Tripo fountain (ART-203 / 204, the stone only) when it is in: the stone boxes give way, the
             // water and the capsule stay.
             if (Ch6Model(root.transform, name) != null)
+            {
                 foreach (var part in new[] { "Basin", "Column", "Top" })
                     root.transform.Find(part).GetComponent<Renderer>().enabled = false;
+                // The water inside the drawn basin's rim, not over it.
+                var water = root.transform.Find("Water");
+                water.localPosition = new Vector3(0f, height * 0.22f, 0f);
+                water.localScale = Vector3.Scale(water.localScale, new Vector3(0.78f, 1f, 0.78f));
+            }
             return root.transform;
         }
 
@@ -1206,7 +1212,8 @@ namespace YBR.EditorTools
             // inside on +z) sixteen times round the circle facing in, the south bay left for the door, and
             // EC_ThroneDome (ART-207, 24 across, 6 high) on top at 12 m. The slabs and the ceiling keep their
             // colliders and lose their look.
-            if (Ch6ModelSize("EC_ThroneWallBay") != Vector3.zero)
+            var baySize = Ch6ModelSize("EC_ThroneWallBay");
+            if (baySize != Vector3.zero)
             {
                 foreach (Transform part in throneRoom.transform)
                     if ((part.name == "Wall" || part.name == "Emerald") && part.GetComponent<Renderer>() is { } look)
@@ -1216,12 +1223,20 @@ namespace YBR.EditorTools
                     float angle = i * 22.5f;
                     if (Mathf.Abs(Mathf.DeltaAngle(angle, 180f)) < 1f)
                         continue;
-                    var bay = Ch6Model(throneRoom.transform, "EC_ThroneWallBay");
+                    // Drawn 6.9 wide: narrowed to the 4.7 m a sixteenth of the circle is, and 4% over, so neighbours
+                    // overlap and no sky shows between them.
+                    var bay = Ch6Model(throneRoom.transform, "EC_ThroneWallBay", 0f, new Vector3(1.04f * 2f * Mathf.PI * k_ThroneRoomRadius / 16f / Mathf.Abs(baySize.x), 1f, 1f));
                     var dir = Quaternion.Euler(0f, angle, 0f) * Vector3.forward;
                     bay.transform.SetPositionAndRotation(throneRoom.transform.position + dir * k_ThroneRoomRadius + Vector3.up * k_StreetTop, Quaternion.Euler(0f, angle + 180f, 0f));
                 }
+                // The bays are 12 m: the ceiling comes down onto them (until a dome caps them), the orb goes.
+                ceiling.transform.localPosition = new Vector3(0f, k_StreetTop + baySize.y + 0.2f, 0f);
+                orb.GetComponent<Renderer>().enabled = false;
             }
-            var dome = Ch6Model(throneRoom.transform, "EC_ThroneDome");
+            // Only a dome (about 6 m high) caps the bays: the 14 m piece delivered first (13f9cfe) is a part of a
+            // round room, open on one side, and stays out until a whole dome comes (the commander decides).
+            var domeSize = Ch6ModelSize("EC_ThroneDome");
+            var dome = domeSize != Vector3.zero && domeSize.y < 8f ? Ch6Model(throneRoom.transform, "EC_ThroneDome") : null;
             if (dome != null)
             {
                 dome.transform.position = throneRoom.transform.position + Vector3.up * (k_StreetTop + 12f);
