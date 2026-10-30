@@ -61,7 +61,80 @@ FIGURES = {
     "Soldier": ("ec_soldier", 2.0, "Soldier", None),
     # ART-166: Oz himself, the little old man, bald, 1.6 m.
     "LittleOldMan": ("oz_littleoldman", 1.6, "LittleOldMan", None),
+    # ART-198..201 (2026-10-30): the Emerald City's people, T-pose four-view sheets. Heights with headwear.
+    "Maid": ("ec_maid", 1.65, "Maid", None),
+    "CitizenM": ("ec_citizen_m", 1.75, "Citizen", None),
+    "CitizenF": ("ec_citizen_f", 1.65, "Citizen", None),
+    "Child": ("ec_child", 1.1, "Citizen", None),
 }
+
+# Tripo left loose bits floating beside some figures (2026-10-30: a small knob beside the townsman, a long thin rod
+# through the maid's head). For these, every loose part with under STRAY_FRACTION of the mesh's vertices that lies
+# for the most part (its median vertex) farther than STRAY_DISTANCE (on the 1 m model) from every bone is deleted
+# before the figure is sized, unless it sits on the clothes (buttons, flaps: most of its vertices within 1 cm of another
+# part); a rod through the head is near a bone, and the head, only where it crosses it.
+STRAY_CLEANUP = {"Maid", "CitizenM"}   # only where a stray was seen; on the child it took small real details
+STRAY_FRACTION = 0.05
+STRAY_DISTANCE = 0.12
+
+
+def remove_strays(armature, body):
+    """Deletes small loose parts that lie away from the skeleton (see STRAY_CLEANUP)."""
+    import bmesh as _bm
+    aw = armature.matrix_world
+    segs = [(aw @ b.head_local, aw @ b.tail_local) for b in armature.data.bones]
+    mw = body.matrix_world
+    bm = _bm.new()
+    bm.from_mesh(body.data)
+    bm.verts.ensure_lookup_table()
+    from mathutils import kdtree
+    tree = kdtree.KDTree(len(bm.verts))
+    for v in bm.verts:
+        tree.insert(mw @ v.co, v.index)
+    tree.balance()
+    seen = set()
+    doomed = []
+    total = len(bm.verts)
+    for v in bm.verts:
+        if v.index in seen:
+            continue
+        part, stack = [], [v]
+        seen.add(v.index)
+        while stack:
+            u = stack.pop()
+            part.append(u)
+            for e in u.link_edges:
+                w = e.other_vert(u)
+                if w.index not in seen:
+                    seen.add(w.index)
+                    stack.append(w)
+        if len(part) >= STRAY_FRACTION * total:
+            continue
+        def near(c):
+            best = 9.0
+            for a, b in segs:
+                ab = b - a
+                t = max(0.0, min(1.0, (c - a).dot(ab) / max(1e-9, ab.length_squared)))
+                best = min(best, (c - (a + ab * t)).length)
+            return best
+        dists = sorted(near(mw @ u.co) for u in part)
+        # Buttons and flaps sit on the clothes: most of their vertices have another part's vertex within 1 cm.
+        own = {u.index for u in part}
+        touching = sum(1 for u in part if any(i not in own for _, i, _ in tree.find_range(mw @ u.co, 0.01)))
+        # ...and a part that floats free stands well off everything else: most vertices with nothing within 3 cm.
+        clear = sum(1 for u in part if not any(i not in own for _, i, _ in tree.find_range(mw @ u.co, 0.03)))
+        if dists[len(dists) // 2] > STRAY_DISTANCE and touching < 0.3 * len(part) and clear > 0.5 * len(part):
+            cs = [mw @ u.co for u in part]
+            size = max(max(c[i] for c in cs) - min(c[i] for c in cs) for i in range(3))
+            mid = sum(cs, Vector()) / len(cs)
+            print(f"[figure_build] stray part: {len(part)} vertices, {size:.3f} long, at ({mid.x:.2f}, {mid.y:.2f}, {mid.z:.2f}), median {dists[len(dists) // 2]:.3f} from the bones")
+            doomed.extend(part)
+    if doomed:
+        _bm.ops.delete(bm, geom=doomed, context="VERTS")
+        bm.to_mesh(body.data)
+        body.data.update()
+    bm.free()
+    print(f"[figure_build] removed {len(doomed)} stray vertices of {total}")
 
 
 def import_rigged(root, folder):
@@ -424,6 +497,8 @@ def build(root, only=None):
             continue
         bpy.ops.wm.read_factory_settings(use_empty=True)
         armature, body, _ = import_rigged(root, folder)
+        if name in STRAY_CLEANUP:
+            remove_strays(armature, body)
         hat, brim = (None, None)
         if cut is not None:
             hat, brim = cut_hat(body, cut)
