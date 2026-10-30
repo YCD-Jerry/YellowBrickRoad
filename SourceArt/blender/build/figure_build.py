@@ -57,6 +57,10 @@ FIGURES = {
     "Em": ("em_h31", 1.68, "Em", None),   # H3.1 from the front view only (2026-10-29): P2.0 multiview gave her a second face three times
     # ART-167: the Guardian of the Gates (Chapter 6), 1.75 m without the hat per EMERALD_CITY_ASSETS; his top hat adds ~0.2 m.
     "Guardian": ("ec_gateguardian", 1.95, "Guardian", None),
+    # ART-168: the soldier with the green whiskers, 1.8 m, his shako and the musket on his back included (2.0 m in all).
+    "Soldier": ("ec_soldier", 2.0, "Soldier", None),
+    # ART-166: Oz himself, the little old man, bald, 1.6 m.
+    "LittleOldMan": ("oz_littleoldman", 1.6, "LittleOldMan", None),
 }
 
 

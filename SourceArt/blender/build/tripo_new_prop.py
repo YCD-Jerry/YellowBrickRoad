@@ -47,6 +47,9 @@ PROPS = {
     "EC_LemonadeCart": ("ec_lemonadecart", "ec_lemonadecart_tripo_h31_v1", -1.6, "Environment/Ch6"),  # ART-159, 1.6 long
     "EC_SpectacleChest": ("ec_spectaclechest", "ec_spectaclechest_tripo_h31_v1", -1.2, "Environment/Ch6"),  # ART-154, 1.2 long
     "EC_Spectacles": ("ec_spectacles", "ec_spectacles_tripo_h31_v1", -0.15, "Environment/Ch6"),   # ART-155, 0.15 wide
+    # 2026-10-30 (user: "全做，我充值"): the sweet shop front and the throne room screen.
+    "EC_Shop_Sweets": ("ec_shop_sweets", "ec_shop_sweets_tripo_h31_v1", 6.0, "Environment/Ch6"),   # ART-158, 6 x 5 x 6
+    "EC_Screen": ("ec_screen", "ec_screen_tripo_h31_v1", 2.5, "Environment/Ch6"),                  # ART-164, 3 x 0.1 x 2.5
     # Chapter 5's creatures (docs/chapters/ch5_poppy_field.md placeholder sizes; the Chapter 5 session wires them).
     # Static SM_ versions from the P2.0 multiview exports; by length (negative = longest horizontal) for the mice.
     "MouseQueen": ("mouse_queen", "mouse_queen_tripo_p2_v1", -0.30, "Environment/Ch5"),   # ART-171 v2, a little bigger than a mouse
