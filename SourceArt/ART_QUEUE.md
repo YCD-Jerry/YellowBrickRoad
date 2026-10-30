@@ -2220,7 +2220,7 @@ One repeatable bay of the inside wall of the round throne room of Oz, seen from 
 - ChatGPT 备注：内置 image_gen。墙底翡翠突饰可能影响重复拼接，弧度和尺寸需建模校准。
 
 ### [ART-207] EC_ThroneDome 觐见室穹顶（给 Tripo）
-- 状态：通过（送 Tripo）
+- 状态：待做 v2（已下单 2026-10-30）
 - Claude 审核（2026-10-30，美术流水线）：通过：仰视看是肋拱加中央天窗，侧视画成了外观。模型里穹顶要从里面看，构建时做成双面或者把法线翻过来。
 - 接在 16 格墙上的穹顶，从下往上看：肋拱、镶大翡翠、正中圆形天窗（光从顶上来）。24 径 × 6 高。H3.1 4K，≤ 12k 面，不碰撞。
 - 参考图：仰视 + 侧面剖视。输出：`concept/ART-207_ec_throne_dome_v1.png` + `_below` `_side`。
@@ -2230,3 +2230,8 @@ The dome of the round throne room of Oz, 24 m across and 6 m high: green marble 
 ```
 
 - ChatGPT 备注：内置 image_gen。侧剖视包含下方墙体，不能直接作为独立穹顶；穹顶与墙体需分离，天窗中心呈实心宝石。
+- **返工 v2（2026-10-30，总指挥）**：v1 在 Tripo 里做成了半个圆厅（下面一圈墙、一侧开口），镜像两次都对不上。墙已经由 ART-206 的 16 格墙组成，这里**只要穹顶本身**。请补一张**完整穹顶的外观四分之三斜视图**：从外面、略高处看，整个圆顶一圈都画到，不要剖面，不要下方墙体，不要开口；底边是一个完整的圆环。再加一张正侧面（同样完整、不剖）。输出：`concept/ART-207_ec_throne_dome_v2.png` + `_threequarter` `_side`。
+
+```text
+The complete dome roof of the round throne room of Oz, seen from outside on its own: a full, closed hemispherical dome 24 m across and 6 m high, green marble ribs running from a complete circular base ring up to a round skylight lantern at the top, panels between the ribs set with large emeralds. One three-quarter view from slightly above and one straight side elevation; the whole dome all the way round, no cutaway, no openings, no walls or building below it, nothing cut off. Everything green marble and emerald as seen through green spectacles. Plain light gray background, even soft studio light, no cast shadows, no text, no people, nothing else in frame; clean readable shapes suitable for 3D modelling. {STYLE}
+```
