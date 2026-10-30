@@ -8,8 +8,11 @@ namespace YBR.Gameplay
     /// user, 2026-10-28: "when she runs the basket should swing with her hand, not stay still"). It is kept out of
     /// the carrier's skirt (it used to go through it when she ran) by pushing only the basket: where it would come
     /// inside the skirt's width at its height it swings out from the handle, and only past its furthest tip is it
-    /// held off a little further. Placed every frame after the animation; its origin is its base, under the handle.
+    /// held off a little further. Placed every frame after the animation, and after HandSkirtGuard (order 90) has
+    /// turned the arm out at the shoulder, or the basket would be left behind where the hand was; its origin is its
+    /// base, under the handle.
     /// </summary>
+    [DefaultExecutionOrder(100)]
     public class CarriedBasket : MonoBehaviour
     {
         [SerializeField] Transform m_Hand;
