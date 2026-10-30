@@ -1252,6 +1252,19 @@ namespace YBR.EditorTools
                 baySkin.SetColor("_EmissionColor", new Color(0.55f, 0.7f, 0.6f));
                 baySkin.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
                 EditorUtility.SetDirty(baySkin);
+                // The sun found the seams between the bays and the ceiling and drew thin yellow streaks on the
+                // floor (the commander, 2026-10-30): a drum round the room, 14 m across and 14 high with its
+                // lid, that only casts shadows. Not seen, not solid.
+                var shade = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                shade.name = "SunShade";
+                Object.DestroyImmediate(shade.GetComponent<Collider>());
+                shade.transform.SetParent(throneRoom.transform, false);
+                shade.transform.localPosition = new Vector3(0f, 6.6f, 0f);
+                shade.transform.localScale = new Vector3(2f * 14.2f, 7.2f, 2f * 14.2f);
+                var shadeLook = shade.GetComponent<Renderer>();
+                shadeLook.sharedMaterial = s_Materials["EmeraldStone"];
+                shadeLook.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+                shade.layer = k_HouseLayer;
                 // The bays are 12 m: the ceiling comes down onto them (until a dome caps them), the orb goes.
                 ceiling.transform.localPosition = new Vector3(0f, k_StreetTop + baySize.y + 0.2f, 0f);
                 orb.GetComponent<Renderer>().enabled = false;
