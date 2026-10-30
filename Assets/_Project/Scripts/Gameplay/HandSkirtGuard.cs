@@ -12,6 +12,8 @@ namespace YBR.Gameplay
     /// enough (the elbow goes out with it, anything held in the hand follows), easing in and out over about 0.1 s.
     /// Arms that are clear of the cloth are left exactly as the clip has them. Installs itself on every figure whose
     /// skeleton has the skirt bones, as SkirtSpring does.
+    /// Order 90 matters: whatever places things at her hand reads the hand after this turn, so it runs later
+    /// (Chapter 1's CarriedBasket at 100, the prologue's AimedHold at 110). Keep this below 100.
     /// </summary>
     [DefaultExecutionOrder(90)]
     public class HandSkirtGuard : MonoBehaviour
