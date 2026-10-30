@@ -113,7 +113,16 @@ namespace YBR.EditorTools
             // ---- The house, landed ----
             var house = BuildHouse(meadow, Vector3.zero, flying: false);
             if (house.Door != null)
+            {
                 house.Door.localRotation = Quaternion.identity;          // shut until she opens it
+                // The leaf as modelled (house_build.py) is 1.17 x 2.18 m in a 1.2 x 2.2 m doorway: shut, a 3 cm
+                // slit down the latch side and 1 cm at the top showed the room inside (the user, 2026-10-30).
+                // From its hinge corner it now reaches 1.5 cm into the latch jamb and 2 cm into the lintel, hidden
+                // in the wall, and sits 0.8 cm lower over the sill.
+                var leaf = house.Door.GetComponent<MeshFilter>().sharedMesh.bounds;
+                house.Door.localScale = new Vector3(1.215f / leaf.max.x, 2.23f / leaf.max.y, 1f);
+                house.Door.localPosition += Vector3.down * 0.008f;
+            }
             // The shut door blocks Dorothy (collider) and Toto (a carving NavMesh obstacle, off the baked
             // layers): the NavMesh is baked once with the doorway open, and opening the door just turns
             // this off.
@@ -2181,6 +2190,7 @@ namespace YBR.EditorTools
                 float modelHeight = near != null && near.bounds.size.y > 0.1f ? near.bounds.size.y : spec.height;
                 float size = spec.height / modelHeight * scale;
                 tree.transform.localScale *= size;
+                TreeOnGround(tree, OzLand.GroundHeight);       // roots on the slope (the shared forest's rule); the trunk follows
                 var skin = TripoSkin("Tree_" + kind);
                 var billboard = TreeBillboard(kind);
                 foreach (var renderer in tree.GetComponentsInChildren<Renderer>())

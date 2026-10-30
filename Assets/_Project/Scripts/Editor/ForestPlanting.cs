@@ -29,6 +29,39 @@ namespace YBR.EditorTools
         /// interaction points, NavMesh lanes). Solid: tree trunks (capsule), shrubs, fallen logs, stumps, stones (box).
         /// Not solid: ferns, mushrooms (walked through, as grass). Far LODs as Chapter 1's: model, crossed billboards, culled; every change cross-fades.
         /// </summary>
+        /// <summary>The most a tree is sunk to settle its roots on a slope (m); steeper than that, it is not placed.</summary>
+        const float k_MaxTreeSink = 0.6f;
+
+        /// <summary>
+        /// Sinks a tree, already placed with its middle on the ground and scaled, until the whole bottom ring of its
+        /// model (every vertex within 0.1 m of its lowest, LOD0 only) is 3 cm into the ground (the user, 2026-10-30:
+        /// "a gap between the big tree and its grass"; the Tripo trees' roots spread 1-2 m, and on a slope the
+        /// downhill side floated up to 0.45 m, the old giant's 1.9 m). False, and nothing moved, when that takes more
+        /// than k_MaxTreeSink: a trunk buried deeper reads wrong, so the caller plants it elsewhere or smaller.
+        /// </summary>
+        static bool TreeOnGround(GameObject tree, Func<float, float, float> ground)
+        {
+            var filters = tree.GetComponentsInChildren<MeshFilter>().Where(f => f.sharedMesh != null).ToArray();
+            var near = filters.Where(f => f.name.EndsWith("_LOD0")).ToArray();
+            if (near.Length > 0)
+                filters = near;
+            var points = new List<Vector3>();
+            foreach (var filter in filters)
+            {
+                var toWorld = filter.transform.localToWorldMatrix;
+                points.AddRange(filter.sharedMesh.vertices.Select(v => toWorld.MultiplyPoint3x4(v)));
+            }
+            if (points.Count == 0)
+                return true;
+            float lowest = points.Min(v => v.y);
+            float sink = points.Where(v => v.y < lowest + 0.1f).Max(v => v.y - ground(v.x, v.z)) + 0.03f;
+            if (sink > k_MaxTreeSink)
+                return false;
+            if (sink > 0f)
+                tree.transform.position += Vector3.down * sink;
+            return true;
+        }
+
         sealed class Forest
         {
             /// <summary>A kind of tree: its model, height at scale 1, trunk radius, and weights at the edge and deep in.</summary>
@@ -156,10 +189,28 @@ namespace YBR.EditorTools
                     return null;
                 // Lower at the forest's edge, taller deep in.
                 float scale = Range(0.8f, 1.3f) * Mathf.Lerp(0.85f, 1.12f, depth) * size;
-                var tree = Tripo(kind, p, scale);
-                Trunk(tree, kind.Trunk * scale);
-                return tree;
+                // Where the slope under its roots is too steep to settle it (TreeOnGround), the tree tries a spot up to
+                // 2.5 m off, then a size smaller, then gives up.
+                for (int attempt = 0; attempt < 4; attempt++)
+                {
+                    var at = attempt == 0 ? p : p + new Vector3(Range(-2.5f, 2.5f), 0f, Range(-2.5f, 2.5f));
+                    float s = attempt < 2 ? scale : scale * 0.8f;
+                    if (attempt > 0 && !Clear(at, kind.Trunk))
+                        continue;
+                    var tree = Tripo(kind, at, s);
+                    if (tree == null)
+                        continue;
+                    if (attempt > 0)
+                        Moved++;
+                    Trunk(tree, kind.Trunk * s);
+                    return tree;
+                }
+                Dropped++;
+                return null;
             }
+
+            /// <summary>Trees moved or made smaller because their first spot was too steep, and trees given up.</summary>
+            public int Moved, Dropped;
 
             GameObject Tripo(Kind kind, Vector3 p, float scale)
             {
@@ -169,6 +220,11 @@ namespace YBR.EditorTools
                            ?? tree.GetComponentInChildren<Renderer>();
                 float modelHeight = near != null && near.bounds.size.y > 0.1f ? near.bounds.size.y : kind.Height;
                 tree.transform.localScale *= kind.Height / modelHeight * scale;
+                if (!TreeOnGround(tree, m_Ground))
+                {
+                    Object.DestroyImmediate(tree);
+                    return null;
+                }
                 var skin = kind.Skins?[m_Random.Next(kind.Skins.Length)];
                 foreach (var renderer in tree.GetComponentsInChildren<Renderer>())
                 {
@@ -409,7 +465,7 @@ namespace YBR.EditorTools
                         triangles += filter.sharedMesh.triangles.LongLength / 3;
                 int materials = renderers.SelectMany(r => r.sharedMaterials).Where(m => m != null).Distinct().Count();
                 var kinds = string.Join(", ", m_Counts.OrderByDescending(p => p.Value).Select(p => $"{p.Key} {p.Value}"));
-                return $"[YBR] Forest {chapter}: {kinds}; {renderers.Length} renderers at full detail, {materials} materials, {triangles:N0} triangles at full detail";
+                return $"[YBR] Forest {chapter}: {kinds}; {renderers.Length} renderers at full detail, {materials} materials, {triangles:N0} triangles at full detail; slopes: {Moved} trees moved or smaller, {Dropped} not planted";
             }
 
             /// <summary>The Tripo tree's own skin (its texture and normal map), shared by every chapter.</summary>
