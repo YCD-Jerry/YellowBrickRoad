@@ -172,6 +172,8 @@ namespace YBR.EditorTools
                 material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
                 AssetDatabase.CreateAsset(material, path);
             }
+            if (cutout && texturePath != null)
+                KeepCoverage(texturePath);
             var texture = texturePath != null ? AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath) : null;
             material.SetTexture("_BaseMap", texture);
             material.SetColor("_BaseColor", texture != null ? Color.white : new Color(0.36f, 0.29f, 0.22f));
@@ -187,6 +189,21 @@ namespace YBR.EditorTools
             material.enableInstancing = true;
             EditorUtility.SetDirty(material);
             return material;
+        }
+
+        /// <summary>
+        /// An alpha-cut leaf texture keeps as many pixels over the 0.5 cut-off in its small mips as at full size, so
+        /// far crowns do not break into speckles that shimmer as the player moves (the user, 2026-10-30: "the far
+        /// trees' leaves keep flickering"). Used by every leaf and billboard texture, ours and the forest's.
+        /// </summary>
+        public static void KeepCoverage(string texturePath)
+        {
+            if (AssetImporter.GetAtPath(texturePath) is not TextureImporter importer || importer.mipMapsPreserveCoverage)
+                return;
+            importer.mipmapEnabled = true;
+            importer.mipMapsPreserveCoverage = true;
+            importer.alphaTestReferenceValue = 0.5f;
+            importer.SaveAndReimport();
         }
 
         static void ConfigureTexture(string path, bool clamp)
