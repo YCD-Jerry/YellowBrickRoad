@@ -881,7 +881,7 @@ namespace YBR.EditorTools
                 for (float x = -0.5f; x <= 0f; x += 0.25f)
                     Slab("Cup", cart, new Vector3(x, 1.0f, 0.2f), new Vector3(0.1f, 0.2f, 0.1f), "Ch6_Lemonade").layer = k_HouseLayer;
             }
-            var seller = WithFigure6(Person6("EC_LemonadeSeller", furniture, OnStreet6(4.4f, 40f), -90f, 1.7f, "Ch6_GreenCloth", false), "Citizen/SK_Citizen_M", 1.7f);
+            var seller = WithFigure6(Person6("EC_LemonadeSeller", furniture, OnStreet6(4.4f, 40f), -90f, 1.7f, "Ch6_GreenCloth", false), "Citizen/SK_CitizenM", 1.7f);
             var child = WithFigure6(Person6("EC_Child", furniture, OnStreet6(2.2f, 40.4f), 90f, 1.1f, "Ch6_GreenCloth", false), "Citizen/SK_Child", 1.1f);
             var handcart = StoneProp("EC_Handcart", furniture, OnStreet6(-3.8f, 47f), 0f, new Vector3(1.4f, 0.6f, 0.8f), "Ch6_Wood");
             foreach (float x in new[] { -0.5f, 0.5f })
@@ -896,7 +896,7 @@ namespace YBR.EditorTools
                 var citizen = Person6(male ? "EC_Citizen_M" : "EC_Citizen_F", people, OnStreet6(x, z), Range(0f, 360f), male ? 1.7f : 1.6f, male ? "Ch6_GreenClothDark" : "Ch6_GreenCloth", true);
                 SetFloat(citizen.Root.GetComponent<CompanionFollower>(), "m_WalkSpeed", 1f);
                 citizen.Root.GetComponent<NavMeshAgent>().speed = 1f;
-                citizens.Add(WithFigure6(citizen, male ? "Citizen/SK_Citizen_M" : "Citizen/SK_Citizen_F", male ? 1.7f : 1.6f));
+                citizens.Add(WithFigure6(citizen, male ? "Citizen/SK_CitizenM" : "Citizen/SK_CitizenF", male ? 1.7f : 1.6f));
             }
 
             // Invisible walls: the street's sides (hidden by the house fronts; they close the gaps), the square's sides.
