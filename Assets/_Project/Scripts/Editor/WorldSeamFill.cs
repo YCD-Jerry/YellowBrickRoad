@@ -1,0 +1,193 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using YBR.Gameplay;
+using YBR.WorldMap;
+
+namespace YBR.EditorTools
+{
+    public static partial class Ch0GrayboxBuilder
+    {
+        /// <summary>
+        /// The seams' bare strip (the user, 2026-10-30: 「不同章节之间连接的地方很突兀，这一块没有草地，植物也比较稀疏」):
+        /// each chapter planted its meadow and forest round its own middle, so the last stretch before a seam was
+        /// thin on both sides. When a tile is saved, the <see cref="Band"/> metres next to each of its seams are
+        /// filled up to a density that goes from the chapter's own (measured 40-100 m in from the seam) to the
+        /// average of it and the neighbour's (on the seam): meadow grass topping up the chapter's own fields
+        /// (<see cref="GrassField.TopUp"/>, never doubling them), trees and undergrowth from the shared
+        /// <see cref="Forest"/>. Each chapter's measured densities are kept in SeamStats.json for its neighbours.
+        /// RoadClearance runs after, so nothing ends up on the road.
+        /// </summary>
+        public const float SeamFillBand = 40f;
+
+        const string k_SeamStatsPath = "Assets/_Project/Scenes/World/SeamStats.json";
+
+        [Serializable]
+        class SeamSide
+        {
+            public string Key;
+            public float Trees, Under, Grass;
+        }
+
+        [Serializable]
+        class SeamStats
+        {
+            public List<SeamSide> Sides = new();
+        }
+
+        /// <summary>Fills the seam bands of the chapter tile being saved (land coordinates, before it is posed).</summary>
+        internal static string FillSeams(Scene scene, int chapter)
+        {
+            var c = WorldLayout.Get(chapter);
+            var frame = WorldLayout.Frame(chapter);
+            var roots = scene.GetRootGameObjects();
+            var log = new StringBuilder();
+            var stats = LoadSeamStats();
+
+            // The yellow brick road and the other roads, in land coordinates (kept clear by the forest and grass).
+            var roads = roots.SelectMany(r => r.GetComponentsInChildren<RoadPath>(true)).Select(r => r.Points).Where(p => p != null && p.Length > 1).ToArray();
+            var meadows = roots.SelectMany(r => r.GetComponentsInChildren<GrassField>(true))
+                .Where(f => !f.name.Contains("Wheat") && f.name != "SeamGrass").ToArray();
+            var main = meadows.OrderByDescending(f => new SerializedObject(f).FindProperty("m_OuterRadius").floatValue).FirstOrDefault();
+            var trees = Positions(roots, "SM_Tree_");
+            var under = Positions(roots, "SM_UG_");
+
+            var sides = new List<(Vector2 anchor, float inward, int neighbour, string key)>();
+            if (c.HasEntry)
+                sides.Add((c.Entry, Mathf.Sign(c.Travel.y), chapter - 1, $"{chapter}S"));
+            if (c.HasExit)
+                sides.Add((c.Exit, -Mathf.Sign(c.Travel.y), chapter + 1, $"{chapter}N"));
+
+            // First what this chapter has a little way in from each seam, for the neighbours.
+            foreach (var (anchor, inward, neighbour, key) in sides)
+            {
+                var near = Rect.MinMaxRect(anchor.x - 60f, Mathf.Min(anchor.y + inward * 40f, anchor.y + inward * 100f), anchor.x + 60f, Mathf.Max(anchor.y + inward * 40f, anchor.y + inward * 100f));
+                float area = near.width * near.height;
+                var side = new SeamSide
+                {
+                    Key = key,
+                    Trees = trees.Count(p => near.Contains(p)) / area,
+                    Under = under.Count(p => near.Contains(p)) / area,
+                    Grass = main != null ? new SerializedObject(main).FindProperty("m_DenseDensity").floatValue : 9f,
+                };
+                stats.Sides.RemoveAll(s => s.Key == key);
+                stats.Sides.Add(side);
+            }
+            SaveSeamStats(stats);
+
+            foreach (var (anchor, inward, neighbour, key) in sides)
+            {
+                var own = stats.Sides.First(s => s.Key == key);
+                string theirs = neighbour < chapter ? $"{neighbour}N" : $"{neighbour}S";
+                var other = stats.Sides.FirstOrDefault(s => s.Key == theirs) ?? own;
+                // 0 on the seam, 1 at the band's inner edge: on the seam the two chapters' average, inside their own.
+                float Inside(Vector3 p) => Mathf.Clamp01((p.z - anchor.y) * inward / SeamFillBand);
+                float Target(float mine, float yours, Vector3 p) => Mathf.Lerp((mine + yours) / 2f, mine, Inside(p));
+                float zA = anchor.y, zB = anchor.y + inward * SeamFillBand;
+                var band = Rect.MinMaxRect(anchor.x - 70f, Mathf.Min(zA, zB), anchor.x + 70f, Mathf.Max(zA, zB));
+
+                var parent = new GameObject($"SeamFill_{key}").transform;
+                SceneManager.MoveGameObjectToScene(parent.gameObject, scene);
+                var forest = new Forest(parent, 7000 + chapter * 10 + (inward > 0 ? 1 : 2), (x, z) => OzLand.GroundHeight(x, z, frame), roads, null);
+
+                // Trees: a jittered grid as close as the thicker side wants, each slot kept by how much the spot is
+                // short of its target (the trees already there count).
+                float most = Mathf.Max(own.Trees, other.Trees);
+                int planted = 0;
+                if (most > 0.0005f)
+                {
+                    float spacing = 1f / Mathf.Sqrt(most);
+                    var random = new System.Random(chapter * 31 + (inward > 0 ? 3 : 5));
+                    float R() => (float)random.NextDouble();
+                    for (float z = band.yMin + spacing / 2f; z < band.yMax; z += spacing)
+                        for (float x = band.xMin + spacing / 2f; x < band.xMax; x += spacing)
+                        {
+                            var p = new Vector3(x + (R() - 0.5f) * 0.8f * spacing, 0f, z + (R() - 0.5f) * 0.8f * spacing);
+                            if (!band.Contains(new Vector2(p.x, p.z)))
+                                continue;
+                            float want = Target(own.Trees, other.Trees, p);
+                            float have = trees.Count(q => (q - new Vector2(p.x, p.z)).sqrMagnitude < 64f) / (Mathf.PI * 64f);
+                            if (have >= want || R() > (want - have) / most)
+                                continue;
+                            float gap = 0.6f / Mathf.Sqrt(Mathf.Max(want, 1e-4f));
+                            if (trees.Any(q => (q - new Vector2(p.x, p.z)).sqrMagnitude < gap * gap))
+                                continue;
+                            if (forest.Tree(p) == null)
+                                continue;
+                            trees.Add(new Vector2(p.x, p.z));
+                            planted++;
+                        }
+                }
+
+                // Undergrowth: four strips across the band, each topped up to its target.
+                int tries = 0;
+                for (int s = 0; s < 4; s++)
+                {
+                    float z0 = Mathf.Lerp(band.yMin, band.yMax, s / 4f), z1 = Mathf.Lerp(band.yMin, band.yMax, (s + 1) / 4f);
+                    var strip = Rect.MinMaxRect(band.xMin, z0, band.xMax, z1);
+                    float want = Target(own.Under, other.Under, new Vector3(0f, 0f, (z0 + z1) / 2f));
+                    int missing = Mathf.RoundToInt(want * strip.width * strip.height) - under.Count(q => strip.Contains(q));
+                    if (missing <= 0)
+                        continue;
+                    // About two in three tries place something (the forest's own thicket and pick odds).
+                    int n = Mathf.RoundToInt(missing * 1.5f);
+                    forest.Understorey(strip.min, strip.max, n);
+                    tries += n;
+                }
+
+                // Meadow grass over the whole band, sowing only what the chapter's own fields leave short.
+                if (main != null)
+                {
+                    var source = new SerializedObject(main);
+                    var grassGo = new GameObject("SeamGrass");
+                    grassGo.transform.SetParent(parent, false);
+                    var grass = grassGo.AddComponent<GrassField>();
+                    float dense = (own.Grass + other.Grass) / 2f;
+                    grass.Shape(band.center, 500f, 510f, dense, dense, new[] { band },
+                        source.FindProperty("m_DaisyChance").floatValue, source.FindProperty("m_ButtercupChance").floatValue, 9100 + chapter * 10 + (inward > 0 ? 1 : 2));
+                    grass.TopUp(meadows);
+                    grass.Configure((Material)source.FindProperty("m_Material").objectReferenceValue, main.Lanes, main.Clearings, main.Boxes, new Vector3[0]);
+                }
+                log.AppendLine($"  seam fill {key}: trees {planted} (target {own.Trees * 1000f:F1} -> {(own.Trees + other.Trees) * 500f:F1} per 1000 m2), undergrowth tries {tries}, meadow topped up to {(own.Grass + other.Grass) / 2f:F1}");
+                log.AppendLine("  " + forest.Report($"seam {key}"));
+            }
+            return log.ToString();
+        }
+
+        /// <summary>Land (x, z) of every placed model whose name starts so (trees: "SM_Tree_", undergrowth: "SM_UG_").</summary>
+        static List<Vector2> Positions(GameObject[] roots, string prefix)
+        {
+            var found = new List<Vector2>();
+            foreach (var root in roots)
+                foreach (var t in root.GetComponentsInChildren<Transform>(true))
+                    if (t.name.StartsWith(prefix) && (t.parent == null || !t.parent.name.StartsWith(prefix)) && !t.name.Contains("_LOD"))
+                        found.Add(new Vector2(t.position.x, t.position.z));
+            return found;
+        }
+
+        static SeamStats LoadSeamStats()
+        {
+            try
+            {
+                if (System.IO.File.Exists(k_SeamStatsPath))
+                    return JsonUtility.FromJson<SeamStats>(System.IO.File.ReadAllText(k_SeamStatsPath)) ?? new SeamStats();
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"[YBR] SeamStats unreadable, starting over: {e.Message}");
+            }
+            return new SeamStats();
+        }
+
+        static void SaveSeamStats(SeamStats stats)
+        {
+            stats.Sides.Sort((a, b) => string.CompareOrdinal(a.Key, b.Key));
+            System.IO.File.WriteAllText(k_SeamStatsPath, JsonUtility.ToJson(stats, true));
+            AssetDatabase.ImportAsset(k_SeamStatsPath);
+        }
+    }
+}

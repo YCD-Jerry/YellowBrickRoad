@@ -235,6 +235,9 @@ namespace YBR.EditorTools
                     break;
             }
 
+            // ---- The seams' bare strip filled with meadow, trees and undergrowth (the user, 2026-10-30) ----
+            log.Append(Ch0GrayboxBuilder.FillSeams(scene, chapter));
+
             // ---- Nothing stands on the yellow brick road (the user, 2026-10-28) ----
             log.Append(RoadClearance.Apply(scene, keep));
 

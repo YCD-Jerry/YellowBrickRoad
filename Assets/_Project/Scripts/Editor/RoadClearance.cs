@@ -180,7 +180,7 @@ namespace YBR.EditorTools
             for (int step = 0; step < 6; step++)
             {
                 float ground = GroundAt(grounds, unit.position);
-                if (!LowOverBricks(unit, lanes, ground, out var lane, out var nearest, out float need))
+                if (!LowOverBricks(unit, lanes, grounds, ground, out var lane, out var nearest, out float need))
                 {
                     if (total <= 0f)
                         return false;
@@ -209,7 +209,7 @@ namespace YBR.EditorTools
         /// Does any part of it lower than the headroom (only the nearest level of detail) lie over a road's bricks?
         /// The road point under the worst of it, and how far that part must go to clear the bricks.
         /// </summary>
-        static bool LowOverBricks(Transform unit, List<Lane> lanes, float ground, out Lane hit, out Vector2 nearest, out float need)
+        static bool LowOverBricks(Transform unit, List<Lane> lanes, Collider[] grounds, float ground, out Lane hit, out Vector2 nearest, out float need)
         {
             hit = default;
             nearest = default;
@@ -238,7 +238,9 @@ namespace YBR.EditorTools
                 foreach (var v in verts)
                 {
                     var w = toWorld.MultiplyPoint3x4(v);
-                    if (w.y - ground >= Headroom)
+                    // Roughly first (the ground at its foot), then exactly over the road there (a tree up a bank
+                    // reaches lower over the road below it: Chapter 4's pine at 2.3 m, 2026-10-30).
+                    if (w.y - ground >= Headroom + 4f)
                         continue;
                     var q = new Vector2(w.x, w.z);
                     foreach (var lane in lanes)
@@ -253,7 +255,7 @@ namespace YBR.EditorTools
                             float t = Mathf.Clamp01(Vector2.Dot(q - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-6f));
                             var on = a + ab * t;
                             float over = lane.Half - (q - on).magnitude;
-                            if (over > need)
+                            if (over > need && w.y - GroundAt(grounds, w) < Headroom)
                             {
                                 need = over;
                                 nearest = on;
@@ -283,6 +285,9 @@ namespace YBR.EditorTools
         static bool Exempt(Transform t, HashSet<GameObject> grounds, HashSet<GameObject> keep)
         {
             if (grounds.Contains(t.gameObject) || keep.Contains(t.gameObject) || s_Allowed.Contains(t.gameObject))
+                return true;
+            // Only its shadow is drawn (Chapter 4's shade canopies over the gulfs, 2026-10-30): nothing stands there.
+            if (t.TryGetComponent<Renderer>(out var shadowOnly) && shadowOnly.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly)
                 return true;
             for (var p = t; p != null; p = p.parent)
             {

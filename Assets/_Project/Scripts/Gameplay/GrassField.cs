@@ -59,6 +59,8 @@ namespace YBR.Gameplay
         [SerializeField] Rect[] m_OnlyIn = Array.Empty<Rect>();
         [Tooltip("Tuft size, times the usual (wheat stands about twice as tall as meadow grass).")]
         [SerializeField] float m_TuftScale = 1f;
+        [Tooltip("Fields this one only tops up: it sows what they leave short of its own density (the big map's seam bands).")]
+        [SerializeField] GrassField[] m_TopUp = Array.Empty<GrassField>();
 
         /// <summary>
         /// Meadow grass is sown this many times as thick as the builders ask (they were tuned for the old
@@ -120,6 +122,17 @@ namespace YBR.Gameplay
             m_ButtercupChance = buttercups;
             m_Seed = seed;
         }
+
+        /// <summary>
+        /// Sow only what these fields leave short of this one's density (the big map's seam bands, 2026-10-30):
+        /// where the chapter's own meadow is already thick nothing is added, where it thins out this fills in.
+        /// Call before Configure; the fields must share this one's spot coordinates (the same tile).
+        /// </summary>
+        public void TopUp(GrassField[] fields) => m_TopUp = fields ?? Array.Empty<GrassField>();
+
+        public Lane[] Lanes => m_Lanes;
+        public Vector3[] Clearings => m_Clearings;
+        public Rect[] Boxes => m_Boxes;
 
         /// <summary>Tuft size, times the usual; call before Configure.</summary>
         public void ScaleTufts(float scale) => m_TuftScale = scale;
@@ -188,22 +201,7 @@ namespace YBR.Gameplay
             var toLocal = m_Tile != null ? transform.worldToLocalMatrix * m_Tile.transform.localToWorldMatrix : Matrix4x4.identity;
             var spotToWorld = transform.localToWorldMatrix * toLocal;
             m_LastToWorld = transform.localToWorldMatrix;
-            m_LaneBounds = new Rect[m_Lanes.Length];
-            for (int i = 0; i < m_Lanes.Length; i++)
-            {
-                var points = m_Lanes[i].Points;
-                if (points == null || points.Length == 0)
-                    continue;
-                var min = points[0];
-                var max = points[0];
-                foreach (var p in points)
-                {
-                    min = Vector2.Min(min, p);
-                    max = Vector2.Max(max, p);
-                }
-                float pad = m_Lanes[i].HalfWidth;
-                m_LaneBounds[i] = Rect.MinMaxRect(min.x - pad, min.y - pad, max.x + pad, max.y + pad);
-            }
+            LaneBounds();
             FindInteractions(spotToWorld.inverse);
             FindGround(spotToWorld);
 
@@ -521,9 +519,44 @@ namespace YBR.Gameplay
             m_Interactions = found.ToArray();
         }
 
-        /// <summary>Tufts per square metre wanted at p (soft edges along roads and clearings).</summary>
+        /// <summary>Each lane's box, for the quick test before measuring the distance to it.</summary>
+        void LaneBounds()
+        {
+            m_LaneBounds = new Rect[m_Lanes.Length];
+            for (int i = 0; i < m_Lanes.Length; i++)
+            {
+                var points = m_Lanes[i].Points;
+                if (points == null || points.Length == 0)
+                    continue;
+                var min = points[0];
+                var max = points[0];
+                foreach (var p in points)
+                {
+                    min = Vector2.Min(min, p);
+                    max = Vector2.Max(max, p);
+                }
+                float pad = m_Lanes[i].HalfWidth;
+                m_LaneBounds[i] = Rect.MinMaxRect(min.x - pad, min.y - pad, max.x + pad, max.y + pad);
+            }
+        }
+
+        /// <summary>Tufts per square metre wanted at p, less what the fields it tops up already sow there.</summary>
         float Density(Vector2 p)
         {
+            float d = OwnDensity(p);
+            if (d <= 0f || m_TopUp.Length == 0)
+                return d;
+            foreach (var field in m_TopUp)
+                if (field != null && field != this)
+                    d -= field.OwnDensity(p);
+            return Mathf.Max(0f, d);
+        }
+
+        /// <summary>Tufts per square metre this field wants at p (soft edges along roads and clearings).</summary>
+        float OwnDensity(Vector2 p)
+        {
+            if (m_LaneBounds == null || m_LaneBounds.Length != m_Lanes.Length)
+                LaneBounds();
             float r = (p - m_Centre).magnitude;
             if (r >= m_OuterRadius)
                 return 0f;
