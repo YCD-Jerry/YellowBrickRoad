@@ -50,12 +50,26 @@ PROPS = {
     # 2026-10-30 (user: "全做，我充值"): the sweet shop front and the throne room screen.
     "EC_Shop_Sweets": ("ec_shop_sweets", "ec_shop_sweets_tripo_h31_v1", 6.0, "Environment/Ch6"),   # ART-158, 6 x 5 x 6
     "EC_Screen": ("ec_screen", "ec_screen_tripo_h31_v1", 2.5, "Environment/Ch6"),                  # ART-164, 3 x 0.1 x 2.5
+    # ART-202..207 (2026-10-30): the rest of Chapter 6's street, square and throne room.
+    "EC_WallTower": ("ec_walltower", "ec_walltower_tripo_h31_v1", 12.0, "Environment/Ch6"),                # ART-202, 5 across x 12
+    "EC_Fountain_Street": ("ec_fountain_street", "ec_fountain_street_tripo_h31_v1", -3.0, "Environment/Ch6"),  # ART-203, 3 across
+    "EC_CourtyardFountain": ("ec_courtyardfountain", "ec_courtyardfountain_tripo_h31_v1", -6.0, "Environment/Ch6"),  # ART-204, 6 across
+    "EC_Shop_Clothes": ("ec_shop_clothes", "ec_shop_clothes_tripo_h31_v1", 6.0, "Environment/Ch6"),        # ART-205, 6 x 5 x 6
+    "EC_ThroneWallBay": ("ec_throne_wallbay", "ec_throne_wallbay_tripo_h31_v2", 12.0, "Environment/Ch6"),  # ART-206, 4.7 x 12, 16 round the hall
+    # ART-207 v1: Tripo made part of a domed hall (wall ring with arched windows below, ribbed dome with a skylight),
+    # open on one side, not a whole dome; mirroring it did not close it. Delivered as is until a better source image.
+    "EC_ThroneDome": ("ec_throne_dome", "ec_throne_dome_tripo_h31_v1", -24.0, "Environment/Ch6"),
     # Chapter 5's creatures (docs/chapters/ch5_poppy_field.md placeholder sizes; the Chapter 5 session wires them).
     # Static SM_ versions from the P2.0 multiview exports; by length (negative = longest horizontal) for the mice.
     "MouseQueen": ("mouse_queen", "mouse_queen_tripo_p2_v1", -0.30, "Environment/Ch5"),   # ART-171 v2, a little bigger than a mouse
     "FieldMouse": ("field_mouse", "field_mouse_tripo_p2_v1", -0.22, "Environment/Ch5"),   # ART-171b, 0.22 m with tail
     "Stork": ("stork", "stork_tripo_p2_v1", 1.3, "Environment/Ch5"),                      # ART-173, 1.3 m tall standing
 }
+
+
+# Seen from inside as well (the throne room's dome): the faces are doubled with flipped normals, so it shows from
+# below whatever the material's culling.
+DOUBLE_SIDED = {"EC_ThroneDome"}
 
 
 def build(root, only=None):
@@ -86,6 +100,12 @@ def build(root, only=None):
         for v in body.data.vertices:
             v.co = (v.co - base) * scale
         bpy.ops.object.shade_smooth()
+        if name in DOUBLE_SIDED:
+            bpy.ops.object.mode_set(mode="EDIT")
+            bpy.ops.mesh.select_all(action="SELECT")
+            bpy.ops.mesh.duplicate()
+            bpy.ops.mesh.flip_normals()
+            bpy.ops.object.mode_set(mode="OBJECT")
         body.name = body.data.name = f"SM_{name}"
         for m in body.data.materials:
             m.name = f"M_{name}"
