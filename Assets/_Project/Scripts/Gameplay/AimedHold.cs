@@ -8,7 +8,9 @@ namespace YBR.Gameplay
     /// and a little down) while following where the hand is. The prologue's stick, centred on this
     /// transform, so the fist is near one end: it no longer sweeps through her apron or into the ground as
     /// the walk turns her wrist. Turned off for the throw, when the stick should follow her hand.
+    /// Runs after HandSkirtGuard (90) has turned her arm out of the skirt, so it reads the hand where it ends up.
     /// </summary>
+    [DefaultExecutionOrder(110)]
     public class AimedHold : MonoBehaviour
     {
         [SerializeField] Transform m_Hand;
