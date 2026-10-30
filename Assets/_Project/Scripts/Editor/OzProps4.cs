@@ -815,7 +815,7 @@ namespace YBR.EditorTools
                                     renderer.sharedMaterial = s_Materials["Ch4_MossyRock"];
                         }
                         else if (kind < 0.55)
-                            Place(NatureArt.Flowers[random.Next(NatureArt.Flowers.Length)], at, Range(0.22f, 0.36f));
+                            Place(NatureArt.Flowers[random.Next(NatureArt.Flowers.Length)], at, Range(0.12f, 0.2f));      // 0.25-0.4 m tall (were twice that: the user, 2026-10-30)
                         else
                             Place(NatureArt.Weeds[random.Next(NatureArt.Weeds.Length)], at, Range(0.6f, 1.1f));
                     }
@@ -861,6 +861,32 @@ namespace YBR.EditorTools
             forest.Understorey(new Vector2(-56f, southEdge), new Vector2(56f, thinFrom + 4f), 1500, p => p.z > thinFrom + 4f);
             Debug.Log(forest.Report("Ch4"));
 
+            // No trunks stand within a few metres of the gulfs, so the sun came down on those strips in full and they
+            // shone out of the dark woods (the user's playtest, 2026-10-30). Crowns leaning over from both banks:
+            // shadow-only discs high up, with gaps, so the strips are dappled like the rest. No collider, no renderer seen.
+            var shade = new GameObject("GulfCanopyShade").transform;
+            shade.SetParent(root);
+            var shadeMesh = Resources.GetBuiltinResource<Mesh>("Sphere.fbx");
+            var shadeMaterial = s_Materials["Ch4_Leaves"];
+            foreach (var (from, to) in new[] { (k_Gulf1.Centre - k_Gulf1.HalfWidth - 2.6f, k_Gulf1.Centre + k_Gulf1.HalfWidth + 2.6f),
+                                               (k_Gulf2.Centre - k_Gulf2.HalfWidth - 2.6f, k_Gulf2.Centre - k_Gulf2.HalfWidth + 1f) })
+                for (float z = from; z <= to; z += 3.2f)
+                    for (float x = -56f; x <= 56f; x += 3.2f)
+                    {
+                        if (R() < 0.3f)
+                            continue;       // a gap: a sun fleck
+                        var crown = new GameObject("Crown");
+                        crown.transform.SetParent(shade);
+                        float y = Ch4Ground(x, z) + Range(11f, 15f);
+                        crown.transform.SetPositionAndRotation(new Vector3(x + Range(-1.2f, 1.2f), y, z + Range(-1.2f, 1.2f)), Quaternion.Euler(0f, Range(0f, 360f), 0f));
+                        crown.transform.localScale = new Vector3(Range(3.5f, 5f), Range(1f, 1.6f), Range(3.5f, 5f));
+                        crown.AddComponent<MeshFilter>().sharedMesh = shadeMesh;
+                        var renderer = crown.AddComponent<MeshRenderer>();
+                        renderer.sharedMaterial = shadeMaterial;
+                        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+                        renderer.receiveShadows = false;
+                    }
+
             GameObject Place(string model, Transform under, Vector3 p, float scale)
             {
                 var asset = NatureArt.Model(model);
@@ -899,7 +925,7 @@ namespace YBR.EditorTools
             var flowers = new GameObject("Flowers").transform;
             flowers.SetParent(root);
             for (int i = 0; i < 14; i++)
-                Place(Pick(NatureArt.Flowers), flowers, InForest(46f), Range(0.25f, 0.4f));
+                Place(Pick(NatureArt.Flowers), flowers, InForest(46f), Range(0.14f, 0.22f));
             var rocks = new GameObject("Rocks").transform;
             rocks.SetParent(root);
             for (int i = 0; i < 16; i++)

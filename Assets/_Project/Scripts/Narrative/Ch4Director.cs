@@ -105,7 +105,6 @@ namespace YBR.Narrative
         static LocalizedString Lion => L("ch4_spk_lion");
         static LocalizedString TinMan => L("ch4_spk_tinman");
         static LocalizedString Scarecrow => L("ch4_spk_scarecrow");
-        static LocalizedString Roar => L("ch4_spk_roar");
         static LocalizedString Growl => L("ch4_spk_growl");
 
         static readonly int k_EmissionColor = Shader.PropertyToID("_EmissionColor");
@@ -113,6 +112,8 @@ namespace YBR.Narrative
         readonly Dictionary<Transform, Transform> m_HomeParents = new();
         float m_ForestFog;
         bool m_OutOfForest;
+        bool m_PastRoarSpot;
+        Light m_PartyLight;
 
         Transform Player => m_Player.transform;
 
@@ -159,8 +160,13 @@ namespace YBR.Narrative
             SetPlayerControl(true);
             FollowAll();
             m_Hud.SetObjective(L("ch4_obj_road"));
-            yield return Musing(4.5f, (Dorothy, L("ch4_dor_001")), (TinMan, L("ch4_tin_001")), (TinMan, L("ch4_tin_002")), (Scarecrow, L("ch4_sc_001")));
+            m_PartyLight = PartyLight();
+            // The talk runs while she walks; past the roar spot it stops after the line being said, so the roar
+            // comes where it was set and not wherever the talk happened to end (the user met it at the gulf, 2026-10-30).
+            var roadTalk = StartCoroutine(RoadTalk());
             yield return WaitWithHint(() => Player.position.z > m_RoarSpot.position.z, L("ch4_hint_road"));
+            m_PastRoarSpot = true;
+            yield return roadTalk;
             m_Hud.ClearObjective();
 
             // 4-2 The Lion bounds into the road; she slaps his nose.
@@ -198,6 +204,8 @@ namespace YBR.Narrative
             Unmark(m_ForestExit);
             m_Hud.ClearObjective();
             m_OutOfForest = true;
+            if (m_PartyLight != null)
+                Destroy(m_PartyLight.gameObject);
             yield return TheRiver();
 
             yield return m_Hud.FadeTo(1f, 1.8f);
@@ -226,6 +234,42 @@ namespace YBR.Narrative
         }
 
         // ---- The party ----
+
+        IEnumerator RoadTalk()
+        {
+            m_Hud.BeginTalkRun();
+            try
+            {
+                foreach (var (speaker, line) in new[] { (Dorothy, L("ch4_dor_001")), (TinMan, L("ch4_tin_001")), (TinMan, L("ch4_tin_002")), (Scarecrow, L("ch4_sc_001")) })
+                {
+                    if (m_Hud.TalkSkipped || m_PastRoarSpot)
+                        break;
+                    yield return m_Hud.Talk(speaker, line, 4.5f);
+                }
+            }
+            finally
+            {
+                m_Hud.EndTalkRun();
+            }
+        }
+
+        /// <summary>
+        /// The dark woods left Toto a black blot in the shade (the user, 2026-10-30): a soft light over her head picks
+        /// out whoever walks with her, the Lion too. No shadows; it goes when they come out of the forest.
+        /// </summary>
+        Light PartyLight()
+        {
+            var go = new GameObject("PartyFill");
+            go.transform.SetParent(Player, false);
+            go.transform.localPosition = new Vector3(0f, 2.4f, -0.6f);
+            var light = go.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.range = 6.5f;
+            light.intensity = 1.6f;
+            light.color = new Color(1f, 0.93f, 0.82f);
+            light.shadows = LightShadows.None;
+            return light;
+        }
 
         void FollowAll()
         {
@@ -371,9 +415,31 @@ namespace YBR.Narrative
         {
             SetPlayerControl(false);
             StayAll();
-            m_Hud.Say(Roar, L("ch4_roar_line"), 2.5f);
-            yield return new WaitForSeconds(0.7f);
-            yield return Leap(Grounded(m_AmbushLanding.position), 0.9f, 2.6f, crouch: false);
+            // He lands on the road a few steps ahead of her (she may be a line's walk past the spot), short of the gulf;
+            // if she has gone on past his trees, he has crept along in them beside her.
+            var landing = m_AmbushLanding.position;
+            landing = Grounded(new Vector3(landing.x, landing.y, Mathf.Clamp(Player.position.z + 4.5f, landing.z, m_DitchEdge1.position.z - 2.5f)));
+            if (m_Lion.position.z < Player.position.z + 3f)
+                m_Lion.position = Grounded(new Vector3(m_Lion.position.x, m_Lion.position.y, landing.z + 5f));
+            // The roar has no name yet, only the sound (the user, 2026-10-30: not "A roar: ROAR!"). She turns to the
+            // trees it came from, Toto barks at them, and the two friends hurry up to her sides, so all of them
+            // are in front of her when he comes out.
+            m_Hud.Say(null, L("ch4_roar_line"), 2.5f);
+            StartCoroutine(Face(Player, m_Lion.position, 0.4f));
+            m_TotoBark.Bark();
+            var ahead = landing - Player.position;
+            ahead.y = 0f;
+            ahead = ahead.sqrMagnitude > 0.01f ? ahead.normalized : Vector3.forward;
+            var side = Vector3.Cross(Vector3.up, ahead);
+            m_ScarecrowFollower.MoveTo(Grounded(Player.position + ahead * 1.6f - side * 1.5f), true);
+            m_TinFollower.MoveTo(Grounded(Player.position + ahead * 1.2f + side * 1.6f), true);
+            // He rises up in the trees, roaring, then springs onto the road.
+            yield return Face(m_Lion, landing, 0.3f);
+            yield return Squash(1.18f, 0.7f);
+            yield return WaitUntilOrTimeout(() => m_ScarecrowFollower.HasArrived && m_TinFollower.HasArrived, 1.0f);
+            m_ScarecrowFollower.Stay();
+            m_TinFollower.Stay();
+            yield return Leap(landing, 0.9f, 2.6f);
             yield return Face(m_Lion, m_Scarecrow.position, 0.25f);
             yield return Lunge(m_Scarecrow.position);
             StartCoroutine(ScarecrowSpins());
@@ -958,7 +1024,7 @@ namespace YBR.Narrative
             m_LionAgent.enabled = false;
             var beasts = KalidahMidpoint();
             yield return Face(m_Lion, beasts, 0.3f);
-            m_Hud.Say(Roar, L("ch4_roar_line"), 2.5f);
+            m_Hud.Say(Lion, L("ch4_roar_line"), 2.5f);
             StartCoroutine(Squash(1.25f, 0.6f));
             // The beasts stop short, a step back.
             foreach (var kalidah in m_Kalidahs)

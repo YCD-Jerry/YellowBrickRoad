@@ -33,13 +33,15 @@ namespace YBR.EditorTools
         // The road in three pieces: it breaks off at each gulf and goes on from the far bank.
         // Each piece stops a few metres short of the bank (and of the river): the last brick module
         // overhangs the polyline's end, and a road hanging out over a gulf looked wrong (the user, 2026-10-28).
-        static readonly Vector2[] k_Ch4RoadSouthBends = { new(1f, -58f), new(0f, -50f), new(1f, -43f), new(0f, -36f), new(1f, -29f), new(0f, -22f), new(0.8f, -17.5f) };
-        static readonly Vector2[] k_Ch4RoadMidBends = { new(0.5f, -2.5f), new(1f, 2f), new(0f, 6f), new(0.5f, 9.5f) };
+        // But 4 m of grass before the rim made the road look broken off in a meadow (2026-10-30): both ends now
+        // come to about a metre and a half from the rims (z -13.5 and -6.5), so the chasm is what cuts it.
+        static readonly Vector2[] k_Ch4RoadSouthBends = { new(1f, -58f), new(0f, -50f), new(1f, -43f), new(0f, -36f), new(1f, -29f), new(0f, -22f), new(0.9f, -15.8f) };
+        static readonly Vector2[] k_Ch4RoadMidBends = { new(0.5f, -4.6f), new(1f, 2f), new(0f, 6f), new(0.5f, 9.5f) };
         static readonly Vector2[] k_Ch4RoadNorthBends = { new(1f, 27f), new(0f, 32f), new(1f, 37f), new(0.5f, 40.5f) };
         static readonly Vector3 k_Ch4Start = new(1f, 0f, -52f);
         /// <summary>Past here the roar is heard; the Lion waits in the trees west of the road and lands on it ahead of her.</summary>
         static readonly Vector2 k_RoarSpot = new(1f, -38f);
-        static readonly Vector2 k_LionHide = new(-7f, -31f);
+        static readonly Vector2 k_LionHide = new(-5f, -28.5f);    // ahead and to the left of the roar spot, in the view down the road
         static readonly Vector2 k_AmbushLanding = new(1f, -33.5f);
         // The first gulf (k_Gulf1, centre z -10): where she stops, where he jumps from and to, where the others wait and get down.
         static readonly Vector2 k_DitchEdge1 = new(1f, -16f);
@@ -309,9 +311,15 @@ namespace YBR.EditorTools
             Mat("Ch4_Leaves", new Color(0.18f, 0.36f, 0.13f));
             Mat("Ch4_Rock", new Color(0.26f, 0.27f, 0.3f));
             // Round two (ART-142): the gulfs' stone, warm grey with a darker share, and mossy roadside boulders.
-            Mat("Ch4_Cliff", new Color(0.55f, 0.53f, 0.49f));
-            Mat("Ch4_CliffDark", new Color(0.4f, 0.39f, 0.37f));
-            Mat("Ch4_MossyRock", new Color(0.45f, 0.5f, 0.38f));
+            // Flat colours read as grey boxes (the user's playtest, 2026-10-30): the stone carries T_Ch4_CliffStone,
+            // the pack's own rock texture (Quaternius, CC0) turned grey with moss in its hollows, and the colour tints it.
+            var stone = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Environment/Ch4/T_Ch4_CliffStone.png");
+            foreach (var (name, tint) in new[] { ("Ch4_Cliff", new Color(0.9f, 0.9f, 0.87f)), ("Ch4_CliffDark", new Color(0.66f, 0.66f, 0.63f)), ("Ch4_MossyRock", new Color(0.82f, 0.94f, 0.7f)) })
+            {
+                var rock = Mat(name, tint);
+                rock.SetTexture("_BaseMap", stone);
+                EditorUtility.SetDirty(rock);
+            }
             Mat("Ch4_FarMeadow", new Color(0.42f, 0.62f, 0.3f));
         }
 
@@ -378,7 +386,7 @@ namespace YBR.EditorTools
                     Object.DestroyImmediate(orphan, true);
                 }
             adjustments.active = true;
-            adjustments.postExposure.Override(-0.85f);     // -0.6 until RoadClearance pulled the low crowns off the road (lighter by about 0.25 stop)
+            adjustments.postExposure.Override(-0.7f);      // -0.6 until RoadClearance pulled the low crowns off the road, then -0.85; at -0.85 Toto was a black blot in the shade (the user, 2026-10-30)
             adjustments.colorFilter.Override(new Color(0.82f, 0.95f, 0.88f));
             adjustments.saturation.Override(-10f);
             adjustments.contrast.Override(8f);
