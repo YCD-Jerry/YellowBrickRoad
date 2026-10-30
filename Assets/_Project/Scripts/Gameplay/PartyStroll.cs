@@ -43,6 +43,7 @@ namespace YBR.Gameplay
             public float Ahead;                // how much he likes spots ahead of her (score per metre)
             public float SideSwitch;           // chance a new spot is on her other side (crossing her path)
             public float MaxRun, CatchRun;     // his top running speed, and the short burst when catching up (m/s)
+            public float Body;                 // his body as a circle on the ground (m), for never overlapping her
         }
 
         // The user, 2026-10-30: "not too far from her, at most about 3.5 times Dorothy's height" (1.48 m): every
@@ -50,15 +51,15 @@ namespace YBR.Gameplay
         static Profile For(Temper temper) => temper switch
         {
             Temper.Steady => new Profile { Back = -4f, Front = 2.5f, SideMin = 1.5f, SideMax = 3.5f, RetargetMin = 5f, RetargetMax = 8f,
-                JogChance = 0.08f, PauseChance = 0.22f, PauseMin = 1.5f, PauseMax = 3.5f, Walk = 1.3f, Ahead = 0f, SideSwitch = 0.15f, MaxRun = 99f, CatchRun = 99f },
+                JogChance = 0.08f, PauseChance = 0.22f, PauseMin = 1.5f, PauseMax = 3.5f, Walk = 1.3f, Ahead = 0f, SideSwitch = 0.15f, MaxRun = 99f, CatchRun = 99f, Body = 0.32f },
             Temper.Roamer => new Profile { Back = -3f, Front = 4.5f, SideMin = 1.5f, SideMax = 4.5f, RetargetMin = 2.5f, RetargetMax = 5f,
-                JogChance = 0.45f, PauseChance = 0.25f, PauseMin = 1f, PauseMax = 3f, Walk = 1.5f, Ahead = 0.25f, SideSwitch = 0.35f, MaxRun = 99f, CatchRun = 99f },
+                JogChance = 0.45f, PauseChance = 0.25f, PauseMin = 1f, PauseMax = 3f, Walk = 1.5f, Ahead = 0.25f, SideSwitch = 0.35f, MaxRun = 99f, CatchRun = 99f, Body = 0.33f },
             Temper.Laggard => new Profile { Back = -4.8f, Front = 1.5f, SideMin = 1.5f, SideMax = 4f, RetargetMin = 4f, RetargetMax = 8f,
-                JogChance = 0.12f, PauseChance = 0.45f, PauseMin = 2f, PauseMax = 5f, Walk = 1.35f, Ahead = -0.1f, SideSwitch = 0.15f, MaxRun = 99f, CatchRun = 99f },
+                JogChance = 0.12f, PauseChance = 0.45f, PauseMin = 2f, PauseMax = 5f, Walk = 1.35f, Ahead = -0.1f, SideSwitch = 0.15f, MaxRun = 99f, CatchRun = 99f, Body = 0.9f },
             Temper.Lively => new Profile { Back = -2.5f, Front = 4.5f, SideMin = 1f, SideMax = 4.5f, RetargetMin = 1.5f, RetargetMax = 3.5f,
-                JogChance = 0.6f, PauseChance = 0.25f, PauseMin = 0.8f, PauseMax = 2f, Walk = 1.5f, Ahead = 0.25f, SideSwitch = 0.35f, MaxRun = 3.5f, CatchRun = 4.5f },
+                JogChance = 0.6f, PauseChance = 0.25f, PauseMin = 0.8f, PauseMax = 2f, Walk = 1.5f, Ahead = 0.25f, SideSwitch = 0.35f, MaxRun = 3.5f, CatchRun = 4.5f, Body = 0.33f },
             _ => new Profile { Back = -3.5f, Front = 3f, SideMin = 1.5f, SideMax = 3.5f, RetargetMin = 4f, RetargetMax = 7f,
-                JogChance = 0.2f, PauseChance = 0.25f, PauseMin = 1.5f, PauseMax = 3f, Walk = 1.4f, Ahead = 0.05f, SideSwitch = 0.2f, MaxRun = 99f, CatchRun = 99f },
+                JogChance = 0.2f, PauseChance = 0.25f, PauseMin = 1.5f, PauseMax = 3f, Walk = 1.4f, Ahead = 0.05f, SideSwitch = 0.2f, MaxRun = 99f, CatchRun = 99f, Body = 0.35f },
         };
 
         /// <summary>The temper a companion's name suggests (Toto, Scarecrow, TinWoodman/TinMan, Lion).</summary>
@@ -114,6 +115,8 @@ namespace YBR.Gameplay
         public float MaxRun => m_Profile.MaxRun;
         /// <summary>His fastest, for a short catch-up (m/s; 99 = no limit of his own).</summary>
         public float CatchRun => m_Profile.CatchRun;
+        /// <summary>His body as a circle on the ground (m): Toto 0.33 (0.72 x 0.35 m), the Lion 0.9.</summary>
+        public float Body => m_Profile.Body;
         /// <summary>How fast he should go now (m/s), from his gait; <paramref name="run"/> is his full run.</summary>
         public float Speed(float herSpeed, float run)
         {
@@ -264,43 +267,39 @@ namespace YBR.Gameplay
             m_Offset = best;
         }
 
-        /// <summary>Half the angle of the wedge ahead of her in which a companion has to make way (degrees).</summary>
-        public const float k_WayCone = 40f;
-        /// <summary>How close (m) she may come, walking, before he makes way; she sees 0.35 s further ahead when she runs.</summary>
-        public const float k_WayNear = 1.5f;
-        /// <summary>How far (m) to the side of her line he steps.</summary>
-        public const float k_WaySide = 1.8f;
+        /// <summary>Dorothy's body with her skirt, as a circle on the ground (m; the skirt is 0.61 x 0.79 m at rest, it flares walking).</summary>
+        public const float k_HerBody = 0.38f;
 
         /// <summary>
-        /// She walks into companions (they do not collide, so they never block a door), so a companion in her
-        /// way steps aside instead (the user, 2026-10-30: "when Dorothy walks towards Toto he gets stuck in her
-        /// legs"). True when he is in the wedge ahead of her and close enough for her to walk into soon;
-        /// <paramref name="aside"/> is where he goes: level with where he is along her line, 1.8 m off it on
-        /// the side he is already on; <paramref name="speed"/> a jog that beats her to it.
+        /// Where he has to be so that his circle and hers do not overlap: unchanged if they don't, else pushed
+        /// straight out from her centre to touching (ahead of her: carried along her way; beside her: half a
+        /// step aside). Right on her centre he goes the way she is walking, or to her right if she stands.
         /// </summary>
-        public static bool MakeWay(Vector3 her, Vector3 herVelocity, Vector3 self, out Vector3 aside, out float speed)
+        public static Vector3 Separate(Vector3 her, Vector3 self, float need, Vector3 herVelocity)
         {
-            aside = self;
-            speed = 0f;
-            var velocity = Flat(herVelocity);
-            float herSpeed = velocity.magnitude;
-            if (herSpeed < 0.3f)
-                return false;
-            var heading = velocity / herSpeed;
-            var toHim = Flat(self - her);
-            float distance = toHim.magnitude;
-            if (distance > k_WayNear + herSpeed * 0.35f)
-                return false;
-            if (distance > 0.05f && Vector3.Angle(heading, toHim) > k_WayCone)
-                return false;
-            var right = Vector3.Cross(Vector3.up, heading);
-            float across = Vector3.Dot(toHim, right);
-            float side = Mathf.Abs(across) > 0.05f ? Mathf.Sign(across) : 1f;
-            float along = Mathf.Max(Vector3.Dot(toHim, heading), 0f);
-            aside = her + heading * along + right * side * k_WaySide;
-            aside.y = self.y;
-            speed = Mathf.Max(2.5f, herSpeed * 0.8f);
-            return true;
+            var rel = Flat(self - her);
+            float distance = rel.magnitude;
+            if (distance >= need)
+                return self;
+            Vector3 away;
+            if (distance > 0.01f)
+                away = rel / distance;
+            else
+            {
+                var v = Flat(herVelocity);
+                away = v.sqrMagnitude > 0.01f ? v.normalized : Vector3.right;
+            }
+            var corrected = her + away * need;
+            corrected.y = self.y;
+            return corrected;
+        }
+
+        /// <summary>A destination moved out of her circle now and of where she will be in 0.3 s.</summary>
+        public static Vector3 KeepOut(Vector3 point, Vector3 her, Vector3 herVelocity, float need)
+        {
+            point = Separate(her, point, need, herVelocity);
+            var ahead = her + Flat(herVelocity) * 0.3f;
+            return Separate(ahead, point, need, herVelocity);
         }
 
         static Vector3 Place(Vector3 her, Vector3 heading, Vector2 offset)
