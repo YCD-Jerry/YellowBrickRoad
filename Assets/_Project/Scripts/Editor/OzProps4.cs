@@ -209,21 +209,21 @@ namespace YBR.EditorTools
             meadow.layer = k_IgnoreRaycastLayer;
             var road = Slab("FarRoad", far, new Vector3(0f, 0.02f, 110f), new Vector3(3.2f, 0.04f, 100f), "YellowBrick");
             road.layer = k_IgnoreRaycastLayer;
+            // The shared forest's Tripo trees (ForestPlanting.cs), not the pack's low-poly ones: those were another set
+            // and switched to billboards with a hard cut (the Chapter 3 session's forest pass, 2026-10-30). Out of reach
+            // over the river, so off the NavMesh like the rest of the far bank.
             var random = new System.Random(77);
             float Range(float a, float b) => a + (float)random.NextDouble() * (b - a);
+            var farRoad = new[] { new Vector2(0f, 60f), new Vector2(0f, 160f) };
+            var trees = new Forest(far, 77, Ch4Ground, new[] { farRoad }, p => Mathf.Abs(p.x) < 3.5f);
             for (int i = 0; i < 26; i++)
             {
                 float x = Range(-45f, 45f);
                 if (Mathf.Abs(x) < 3.5f) x += 8f * Mathf.Sign(x == 0f ? 1f : x);
-                var p = new Vector3(x, 0f, Range(66f, 130f));
-                var asset = NatureArt.TreeModel(NatureArt.LeafyTrees[random.Next(NatureArt.LeafyTrees.Length)]);
-                if (asset == null)
-                    continue;
-                var tree = (GameObject)PrefabUtility.InstantiatePrefab(asset, far);
-                tree.transform.SetPositionAndRotation(p, Quaternion.Euler(0f, Range(0f, 360f), 0f) * asset.transform.rotation);
-                tree.transform.localScale = asset.transform.localScale * Range(1.1f, 1.5f);
-                foreach (var child in tree.GetComponentsInChildren<Transform>())
-                    child.gameObject.layer = k_IgnoreRaycastLayer;
+                var tree = trees.Tree(new Vector3(x, 0f, Range(66f, 130f)), Range(1.1f, 1.4f));
+                if (tree != null)
+                    foreach (var child in tree.GetComponentsInChildren<Transform>())
+                        child.gameObject.layer = k_IgnoreRaycastLayer;
             }
         }
 

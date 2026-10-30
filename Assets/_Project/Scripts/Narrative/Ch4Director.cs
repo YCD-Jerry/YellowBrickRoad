@@ -445,6 +445,7 @@ namespace YBR.Narrative
             // trees it came from, Toto barks at them, and the two friends hurry up to her sides, so all of them
             // are in front of her when he comes out.
             m_Hud.Say(null, L("ch4_roar_line"), 2.5f);
+            AudioDirector.PlayAt("SFX-40_lion_roar_far_a", m_Lion.position, 1f);    // public domain (far_b would need a credit)
             m_LionRim = RimLight(m_Lion);
             StartCoroutine(Face(Player, m_Lion.position, 0.4f));
             m_TotoBark.Bark();
@@ -1048,6 +1049,7 @@ namespace YBR.Narrative
             var beasts = KalidahMidpoint();
             yield return Face(m_Lion, beasts, 0.3f);
             m_Hud.Say(Lion, L("ch4_roar_line"), 2.5f);
+            AudioDirector.PlayAt("SFX-41", m_Lion.position, 1f);     // near_a or near_b, both public domain
             StartCoroutine(Squash(1.25f, 0.6f));
             // The beasts stop short, a step back.
             foreach (var kalidah in m_Kalidahs)
