@@ -1,0 +1,31 @@
+muscle dof 0: Left Arm Twist In-Out default -90..90
+muscle dof 1: Left Arm Front-Back default -100..100
+muscle dof 2: Left Arm Down-Up default -60..100
+== Dorothy: cloth tris 2541, hand/forearm verts 1692
+Idle  : 19 0 0 10 40 0 0 19  -> 88 hand/forearm vertices inside the cloth over 8 frames, deepest 1.4 cm
+Walk  : 0 0 0 0 0 0 0 0  -> 0 hand/forearm vertices inside the cloth over 8 frames, deepest 0.0 cm
+Jog   : 0 4 9 0 0 0 11 0  -> 24 hand/forearm vertices inside the cloth over 8 frames, deepest 2.5 cm
+Run   : 0 0 0 0 0 0 0 0  -> 0 hand/forearm vertices inside the cloth over 8 frames, deepest 0.0 cm
+Throw : 21 0 0 0 23 0 20 47  -> 111 hand/forearm vertices inside the cloth over 8 frames, deepest 3.7 cm
+CarryIdle: 0 0 0 0 0 0 0 0  -> 0 hand/forearm vertices inside the cloth over 8 frames, deepest 0.0 cm
+PickUp: 0 0 0 0 0 9 0 0  -> 9 hand/forearm vertices inside the cloth over 8 frames, deepest 3.0 cm
+Dorothy TOTAL 232
+== DorothyOz: cloth tris 2541, hand/forearm verts 1692
+Idle  : 0 0 0 0 35 0 0 0  -> 35 hand/forearm vertices inside the cloth over 8 frames, deepest 1.3 cm
+Walk  : 0 0 0 0 0 0 0 0  -> 0 hand/forearm vertices inside the cloth over 8 frames, deepest 0.0 cm
+Jog   : 25 15 20 0 0 0 13 0  -> 73 hand/forearm vertices inside the cloth over 8 frames, deepest 3.4 cm
+Run   : 0 0 0 0 0 0 0 0  -> 0 hand/forearm vertices inside the cloth over 8 frames, deepest 0.0 cm
+Throw : 0 0 0 0 0 28 32 43  -> 103 hand/forearm vertices inside the cloth over 8 frames, deepest 5.5 cm
+CarryIdle: 0 0 0 0 0 0 0 0  -> 0 hand/forearm vertices inside the cloth over 8 frames, deepest 0.0 cm
+PickUp: 0 0 0 0 0 7 0 0  -> 7 hand/forearm vertices inside the cloth over 8 frames, deepest 2.5 cm
+DorothyOz TOTAL 218
+== DorothyKansas: cloth tris 1736, hand/forearm verts 2094
+Idle  : 0 0 0 0 0 0 0 0  -> 0 hand/forearm vertices inside the cloth over 8 frames, deepest 0.0 cm
+Walk  : 0 0 0 0 0 0 0 0  -> 0 hand/forearm vertices inside the cloth over 8 frames, deepest 0.0 cm
+Jog   : 0 0 0 0 0 0 0 0  -> 0 hand/forearm vertices inside the cloth over 8 frames, deepest 0.0 cm
+Run   : 0 0 0 0 0 0 0 0  -> 0 hand/forearm vertices inside the cloth over 8 frames, deepest 0.0 cm
+Throw : 0 0 0 0 0 0 0 0  -> 0 hand/forearm vertices inside the cloth over 8 frames, deepest 0.0 cm
+CarryIdle: 0 0 0 0 0 0 0 0  -> 0 hand/forearm vertices inside the cloth over 8 frames, deepest 0.0 cm
+PickUp: 0 0 0 0 0 2 0 0  -> 2 hand/forearm vertices inside the cloth over 8 frames, deepest 2.6 cm
+DorothyKansas TOTAL 2
+ALL MODELS: 452
