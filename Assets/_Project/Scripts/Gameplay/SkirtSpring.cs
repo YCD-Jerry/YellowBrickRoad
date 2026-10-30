@@ -195,6 +195,34 @@ namespace YBR.Gameplay
             (w.boneIndex0 == index ? w.weight0 : 0f) + (w.boneIndex1 == index ? w.weight1 : 0f) +
             (w.boneIndex2 == index ? w.weight2 : 0f) + (w.boneIndex3 == index ? w.weight3 : 0f);
 
+        /// <summary>
+        /// How much further out than at rest the cloth stands now, in the horizontal direction `dir` and `depth` m below
+        /// the skirt bones' heads (HandSkirtGuard adds this to the rest-pose skirt profile). Bones within 90 degrees of
+        /// `dir` share it by cos^2, as the cloth between two bones is weighted.
+        /// </summary>
+        public float ExtraRadius(Vector3 dir, float depth)
+        {
+            if (!m_Ready || depth <= 0f)
+                return 0f;
+            var hipsRot = m_Hips.rotation;
+            var down = hipsRot * m_Down;
+            dir = Vector3.ProjectOnPlane(dir, down).normalized;
+            float sum = 0f, weight = 0f;
+            foreach (var b in m_Bones)
+            {
+                float c = Vector3.Dot(Vector3.ProjectOnPlane(hipsRot * b.Out, down).normalized, dir);
+                if (c <= 0f)
+                    continue;
+                float w = c * c;
+                sum += w * depth * (Mathf.Tan(b.Angle * Mathf.Deg2Rad) - Mathf.Tan(b.RestAngle * Mathf.Deg2Rad));
+                weight += w;
+            }
+            return weight > 0f ? Mathf.Max(0f, sum / weight) : 0f;
+        }
+
+        /// <summary>World height of the skirt bones' heads (the waist the cloth hangs from), or NaN.</summary>
+        public float WaistY => m_Ready && m_Bones.Length > 0 ? m_Bones[0].T.position.y : float.NaN;
+
         void LateUpdate() => Step(Time.deltaTime, false);
 
         /// <summary>Puts every skirt bone straight where the legs push it, without the spring (fixed-time checks).</summary>

@@ -153,11 +153,11 @@ namespace YBR.EditorTools
 
         /// <summary>
         /// The arm's "Down-Up" muscle reaches only this far down on Dorothy's avatars (Unity's default is -60).
-        /// Muscle values are fractions of the range, so every arm-down pose of every retargeted clip hangs a third less low
-        /// (a hanging arm about 20 degrees further out) and her hands stay clear of the bell skirt and
+        /// Muscle values are fractions of the range, so every arm-down pose of every retargeted clip hangs a sixth less low
+        /// (a hanging arm about 8 degrees further out); HandSkirtGuard turns an arm out further only while it would sink in, and her hands stay clear of the bell skirt and
         /// apron (user, 2026-10-30: "his hands clip into the skirt while just walking"). Raised arms are unchanged.
         /// </summary>
-        const float k_DorothyArmDownLimit = -44f;
+        const float k_DorothyArmDownLimit = -50f;
 
         static void ArmsClearOfSkirt(ModelImporter importer)
         {
