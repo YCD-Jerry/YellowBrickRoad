@@ -70,6 +70,10 @@ namespace YBR.Narrative
         [SerializeField] Transform m_Maid;
         [SerializeField] CompanionFollower m_MaidFollower;
         [SerializeField] Transform[] m_Citizens;
+        [Tooltip("Where the citizens walk and stop: the street's sides and the square, clear of the middle lane and the doors.")]
+        [SerializeField] Transform[] m_CitizenWalks;
+        [Tooltip("Where the maid walks about the hall when she is free.")]
+        [SerializeField] Transform[] m_MaidWalks;
         [SerializeField] Transform m_Child;
 
         [Header("The Scarecrow")]
@@ -112,7 +116,8 @@ namespace YBR.Narrative
         static LocalizedString TinMan => L("ch6_spk_tinman");
         static LocalizedString Scarecrow => L("ch6_spk_scarecrow");
 
-        readonly List<Vector3> m_CitizenHomes = new();
+        readonly List<Stroller> m_Strollers = new();
+        Stroller m_MaidStroll;
         readonly List<RenderTexture> m_Tableaux = new();
         ColorAdjustments m_Adjustments;
         bool m_OzSpeaking;
@@ -136,7 +141,10 @@ namespace YBR.Narrative
                 if (spot != null)
                     spot.enabled = false;
             foreach (var citizen in m_Citizens)
-                m_CitizenHomes.Add(citizen.position);
+                if (citizen != null && citizen.TryGetComponent<CompanionFollower>(out var walker))
+                    m_Strollers.Add(new Stroller(walker, m_CitizenWalks));
+            if (m_MaidFollower != null)
+                m_MaidStroll = new Stroller(m_MaidFollower, m_MaidWalks) { Free = false };
             // The post volume's own copy (ColorGrade already clones it): the spectacles tint it.
             var volume = m_Grade.GetComponent<Volume>();
             if (volume != null)
@@ -199,7 +207,9 @@ namespace YBR.Narrative
 
         void Update()
         {
-            CitizensShyOfTheLion();
+            foreach (var stroller in m_Strollers)
+                stroller.Tick(m_Lion, m_Strollers);
+            m_MaidStroll?.Tick(null, null);
             PalaceShellFromInside();
             if (m_GreatHead != null && m_GreatHead.gameObject.activeSelf && m_OzEyes != null)
             {
@@ -244,36 +254,105 @@ namespace YBR.Narrative
         }
 
         /// <summary>
-        /// Book XI: "the children all ran away and hid behind their mothers when they saw the Lion". Each
-        /// citizen steps away from the Lion when he comes near, and drifts home again when he has gone.
+        /// A townsperson walking about on his own (the commander, 2026-10-30): to a walk point not far off
+        /// that nobody else is making for, a pause there (3-9 s, turned to look about), then the next, at an
+        /// easy walk, the shared Idle/Walk on his figure following. Book XI: "the children all ran away and hid
+        /// behind their mothers when they saw the Lion": with the Lion within 6 m he makes for the point
+        /// farthest from him. Not free (the maid in her scenes) he is left to the story.
         /// </summary>
-        void CitizensShyOfTheLion()
+        sealed class Stroller
         {
-            if (m_Lion == null || m_Citizens == null)
-                return;
-            for (int i = 0; i < m_Citizens.Length; i++)
+            readonly CompanionFollower m_Walker;
+            readonly Transform[] m_Points;
+            int m_Target = -1;
+            float m_PauseUntil;
+            float m_GaveUpAt;
+            bool m_Fleeing;
+
+            public bool Free = true;
+
+            public Stroller(CompanionFollower walker, Transform[] points)
             {
-                var citizen = m_Citizens[i];
-                if (citizen == null || !citizen.gameObject.activeInHierarchy)
-                    continue;
-                var home = m_CitizenHomes[i];
-                var fromLion = citizen.position - m_Lion.position;
-                fromLion.y = 0f;
-                float lionDistance = fromLion.magnitude;
-                Vector3 step = Vector3.zero;
-                if (lionDistance < 6f && (citizen.position - home).magnitude < 4f)
-                    step = fromLion.normalized * (1.8f * Time.deltaTime);
-                else if (lionDistance > 9f && (citizen.position - home).magnitude > 0.15f)
-                    step = (home - citizen.position).normalized * (1.0f * Time.deltaTime);
-                if (step.sqrMagnitude < 0.0000001f)
-                    continue;
-                var next = citizen.position + step;
-                next.y = home.y;
-                var face = lionDistance < 6f ? -fromLion : step;
-                face.y = 0f;
-                if (face.sqrMagnitude > 0.0001f)
-                    citizen.rotation = Quaternion.RotateTowards(citizen.rotation, Quaternion.LookRotation(face), 360f * Time.deltaTime);
-                citizen.position = next;
+                m_Walker = walker;
+                m_Points = points ?? System.Array.Empty<Transform>();
+                m_PauseUntil = Time.time + Random.Range(0f, 4f);
+            }
+
+            public void Tick(Transform lion, List<Stroller> others)
+            {
+                if (!Free || m_Points.Length == 0 || m_Walker == null || !m_Walker.gameObject.activeInHierarchy)
+                    return;
+                if (!m_Walker.enabled)
+                    m_Walker.enabled = true;
+                var at = m_Walker.transform.position;
+                if (lion != null && PlanarDistance(at, lion.position) < 6f && !m_Fleeing)
+                {
+                    // Away from him: the farthest point within 12 m.
+                    int best = -1;
+                    float bestFrom = 0f;
+                    for (int i = 0; i < m_Points.Length; i++)
+                    {
+                        float from = PlanarDistance(m_Points[i].position, lion.position);
+                        if (PlanarDistance(m_Points[i].position, at) < 12f && from > bestFrom && !Claimed(i, others))
+                        {
+                            best = i;
+                            bestFrom = from;
+                        }
+                    }
+                    if (best >= 0)
+                        Go(best);
+                    m_Fleeing = true;
+                    return;
+                }
+                if (m_Target >= 0 && m_Walker.CurrentMode == CompanionFollower.Mode.MoveTo && !m_Walker.HasArrived && Time.time < m_GaveUpAt)
+                    return;
+                if (m_Target >= 0 && m_Walker.CurrentMode == CompanionFollower.Mode.MoveTo)
+                {
+                    // Arrived: stand a while, looking about.
+                    m_Walker.Stay();
+                    m_Fleeing = false;
+                    m_PauseUntil = Time.time + Random.Range(3f, 9f);
+                    var look = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f) * Vector3.forward;
+                    m_Walker.transform.rotation = Quaternion.LookRotation(look);
+                    return;
+                }
+                if (Time.time < m_PauseUntil || (lion != null && PlanarDistance(at, lion.position) < 9f && m_Fleeing))
+                    return;
+                // The next point: a random one 3-12 m off that nobody else is making for.
+                for (int tries = 0; tries < 12; tries++)
+                {
+                    int i = Random.Range(0, m_Points.Length);
+                    float d = PlanarDistance(m_Points[i].position, at);
+                    if (i != m_Target && d > 3f && d < 12f && !Claimed(i, others))
+                    {
+                        Go(i);
+                        return;
+                    }
+                }
+                m_PauseUntil = Time.time + 2f;
+            }
+
+            void Go(int point)
+            {
+                m_Target = point;
+                m_GaveUpAt = Time.time + 25f;       // blocked on the way: he stops where he is
+                m_Walker.MoveTo(m_Points[point].position, false);
+            }
+
+            bool Claimed(int point, List<Stroller> others)
+            {
+                if (others == null)
+                    return false;
+                foreach (var other in others)
+                    if (other != this && other.m_Target == point)
+                        return true;
+                return false;
+            }
+
+            static float PlanarDistance(Vector3 a, Vector3 b)
+            {
+                a.y = b.y = 0f;
+                return Vector3.Distance(a, b);
             }
         }
 
@@ -331,6 +410,13 @@ namespace YBR.Narrative
                     StartCoroutine(Face(party[i].transform, party[i].transform.position + m_GateWaits[i].forward, 0.5f));
                 }
             m_LinedUp = true;
+        }
+
+        /// <summary>The maid goes back to her post, then walks about the hall when she likes.</summary>
+        IEnumerator MaidBackToHerWalks()
+        {
+            yield return WalkFigure(m_MaidFollower, m_MaidPost.position, false, 10f);
+            m_MaidStroll.Free = true;
         }
 
         /// <summary>The three companions walk to their waiting places in the hall and stay there.</summary>
@@ -516,6 +602,7 @@ namespace YBR.Narrative
             yield return Face(m_Soldier, Player.position, 0.3f);
             yield return Conversation((Soldier, L("ch6_soldier_003")), (Dorothy, L("ch6_dor_008")), (Soldier, L("ch6_soldier_004")), (Dorothy, L("ch6_dor_009")));
             // The maid takes them in: she leads, waiting for Dorothy; the others follow to the hall.
+            m_MaidStroll.Free = false;
             m_Maid.position = m_HallSpot.position;
             yield return Face(m_Maid, Player.position, 0.3f);
             yield return Conversation((Maid, L("ch6_maid_001")));
@@ -553,11 +640,12 @@ namespace YBR.Narrative
         /// </summary>
         IEnumerator TheGreatHead()
         {
+            m_MaidStroll.Free = false;
             yield return WalkFigure(m_MaidFollower, m_RoomDoor.position, false, 10f);
             yield return Face(m_Maid, Player.position, 0.3f);
             yield return m_Hud.ShowNarration(null, L("ch6_narr_morning"));
             yield return Conversation((Maid, L("ch6_maid_004")));
-            StartCoroutine(WalkFigure(m_MaidFollower, m_MaidPost.position, false, 10f));
+            StartCoroutine(MaidBackToHerWalks());
             m_GreatHead.gameObject.SetActive(true);
             m_Hud.SetObjective(L("ch6_obj_throne"));
             Mark(m_ThroneDoor);

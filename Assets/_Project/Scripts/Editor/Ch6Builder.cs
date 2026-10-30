@@ -87,13 +87,19 @@ namespace YBR.EditorTools
             // The Guardian of the Gates is the Tripo figure (ART-167, 1.95 m with his tall hat) when it is in.
             guardian = WithFigure6(guardian, "Guardian/SK_Guardian", 1.95f);
             var soldier = Person6("EC_Soldier", people, OnStreet6(2.6f, 68.4f), 180f, 1.8f, "Ch6_GreenClothDark", true, beard: true);
-            Slab("Gun", soldier.Root, new Vector3(0.32f, 1.0f, 0f), new Vector3(0.06f, 1.6f, 0.06f), "EmeraldDark").layer = k_IgnoreRaycastLayer;
-            var maid = Person6("EC_Maid", people, OnStreet6(3f, 83f), 180f, 1.65f, "Ch6_GreenCloth", true);
+            soldier = WithFigure6(soldier, "Soldier/SK_Soldier", 1.8f);
+            if (soldier.Root.Find("Figure") == null)
+                Slab("Gun", soldier.Root, new Vector3(0.32f, 1.0f, 0f), new Vector3(0.06f, 1.6f, 0.06f), "EmeraldDark").layer = k_IgnoreRaycastLayer;
+            var maid = WithFigure6(Person6("EC_Maid", people, OnStreet6(3f, 83f), 180f, 1.65f, "Ch6_GreenCloth", true), "Maid/SK_Maid", 1.65f);
+            // When she is free she walks slowly about the hall (the commander, 2026-10-30), clear of its doors.
+            SetFloat(maid.Root.GetComponent<CompanionFollower>(), "m_WalkSpeed", 1f);
 
             // Spots.
             var spots = new GameObject("Spots").transform;
             spots.SetParent(city);
             Transform Spot6(string name, Vector3 at, float yaw = 0f) => Marker(name, spots, at, yaw);
+            var maidWalks = new[] { Spot6("MaidWalk", OnStreet6(3f, 83f)), Spot6("MaidWalk", OnStreet6(7.5f, 75.5f)), Spot6("MaidWalk", OnStreet6(8f, 86f)),
+                Spot6("MaidWalk", OnStreet6(-4f, 87f)), Spot6("MaidWalk", OnStreet6(-7.5f, 84f)), Spot6("MaidWalk", OnStreet6(4f, 78.5f)) };
             var streetStart = Spot6("StreetStart", OnStreet6(0f, 9.2f));
             var palaceGateSpot = Spot6("PalaceGateSpot", OnStreet6(0f, 69f));
             var hallSpot = Spot6("HallSpot", OnStreet6(-3f, 79f));
@@ -207,6 +213,8 @@ namespace YBR.EditorTools
             Set(director, "m_Maid", maid.Root);
             Set(director, "m_MaidFollower", maid.Root.GetComponent<CompanionFollower>());
             SetArray(director, "m_Citizens", street.Citizens.Select(c => (Object)c.Root).ToArray());
+            SetArray(director, "m_CitizenWalks", street.Walks.Cast<Object>().ToArray());
+            SetArray(director, "m_MaidWalks", maidWalks.Cast<Object>().ToArray());
             Set(director, "m_Child", street.Child.Root);
             Set(director, "m_Scarecrow", scarecrow);
             Set(director, "m_ScarecrowFollower", scarecrow.GetComponent<CompanionFollower>());

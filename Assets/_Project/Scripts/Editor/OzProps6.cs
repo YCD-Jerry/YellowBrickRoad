@@ -275,7 +275,11 @@ namespace YBR.EditorTools
             if (native != Vector3.zero)
             {
                 var model = Ch6Model(root.transform, name, 0f, new Vector3(size.x / native.x, 1f, 1f));
-                FitBox(root.transform, model);
+                var box = FitBox(root.transform, model);
+                // Its front on the plot's front, in line with the street (the sweet shop is 2.9 deep on a 5 m plot).
+                float forward = size.z / 2f - (box.center.z + box.size.z / 2f);
+                model.transform.localPosition += new Vector3(0f, 0f, forward);
+                box.center += new Vector3(0f, 0f, forward);
                 return root.transform;
             }
             var body = Slab("Body", root.transform, new Vector3(0f, size.y / 2f, 0f), size, "EmeraldStone", null, collider: true);
@@ -545,7 +549,14 @@ namespace YBR.EditorTools
                 capsule.center = new Vector3(0f, 6f, 0f);
                 capsule.radius = 2.5f;
                 capsule.height = 12f;
-                Ball("Spire", tower.transform, new Vector3(0f, 12.6f, 0f), 2.2f, "EmeraldGlass").layer = k_HouseLayer;
+                var spire = Ball("Spire", tower.transform, new Vector3(0f, 12.6f, 0f), 2.2f, "EmeraldGlass");
+                spire.layer = k_HouseLayer;
+                // The Tripo tower (ART-202, 5 round x 12) when it is in: the drum and spire give way, the capsule stays.
+                if (Ch6Model(tower.transform, "EC_WallTower") != null)
+                {
+                    drum.GetComponent<Renderer>().enabled = false;
+                    spire.GetComponent<Renderer>().enabled = false;
+                }
             }
 
             // The gate.
@@ -742,6 +753,7 @@ namespace YBR.EditorTools
             public List<Townsperson> Citizens;
             public Townsperson Child, Seller;
             public Transform Cart;
+            public Transform[] Walks;
         }
 
         /// <summary>
@@ -775,12 +787,19 @@ namespace YBR.EditorTools
             East("EC_House_B", 38f, houseB, 3);
             East("EC_House_A", 47f, houseA, 2);
             // Shop fronts: an awning and the goods in the window (green candy, green hats).
-            Slab("Awning", sweets, new Vector3(0f, 3.1f, 3.1f), new Vector3(5f, 0.1f, 1.2f), "Ch6_GreenClothDark").layer = k_HouseLayer;
-            for (float x = -1.8f; x <= 1.8f; x += 0.6f)
-                Ball("Candy", sweets, new Vector3(x, 1.4f, 2.62f), 0.3f, "Ch6_Candy").layer = k_HouseLayer;
-            Slab("Awning", clothes, new Vector3(0f, 3.1f, 3.1f), new Vector3(5f, 0.1f, 1.2f), "Ch6_GreenClothDark").layer = k_HouseLayer;
-            for (float x = -1.8f; x <= 1.8f; x += 0.9f)
-                Slab("Hat", clothes, new Vector3(x, 2.3f, 2.7f), new Vector3(0.5f, 0.3f, 0.5f), "Ch6_GreenCloth").layer = k_HouseLayer;
+            // (The Tripo shops, ART-158 and ART-205, bring their own.)
+            if (sweets.Find("Body") != null)
+            {
+                Slab("Awning", sweets, new Vector3(0f, 3.1f, 3.1f), new Vector3(5f, 0.1f, 1.2f), "Ch6_GreenClothDark").layer = k_HouseLayer;
+                for (float x = -1.8f; x <= 1.8f; x += 0.6f)
+                    Ball("Candy", sweets, new Vector3(x, 1.4f, 2.62f), 0.3f, "Ch6_Candy").layer = k_HouseLayer;
+            }
+            if (clothes.Find("Body") != null)
+            {
+                Slab("Awning", clothes, new Vector3(0f, 3.1f, 3.1f), new Vector3(5f, 0.1f, 1.2f), "Ch6_GreenClothDark").layer = k_HouseLayer;
+                for (float x = -1.8f; x <= 1.8f; x += 0.9f)
+                    Slab("Hat", clothes, new Vector3(x, 2.3f, 2.7f), new Vector3(0.5f, 0.3f, 0.5f), "Ch6_GreenCloth").layer = k_HouseLayer;
+            }
             // Round the square: houses facing in.
             Building("EC_House_B", houses, OnCity6(-18f, 58f), 90f, houseB, 3);
             Building("EC_House_A", houses, OnCity6(-18f, 67f), 90f, houseA, 2);
@@ -862,8 +881,8 @@ namespace YBR.EditorTools
                 for (float x = -0.5f; x <= 0f; x += 0.25f)
                     Slab("Cup", cart, new Vector3(x, 1.0f, 0.2f), new Vector3(0.1f, 0.2f, 0.1f), "Ch6_Lemonade").layer = k_HouseLayer;
             }
-            var seller = Person6("EC_LemonadeSeller", furniture, OnStreet6(4.4f, 40f), -90f, 1.7f, "Ch6_GreenCloth", false);
-            var child = Person6("EC_Child", furniture, OnStreet6(2.2f, 40.4f), 90f, 1.1f, "Ch6_GreenCloth", false);
+            var seller = WithFigure6(Person6("EC_LemonadeSeller", furniture, OnStreet6(4.4f, 40f), -90f, 1.7f, "Ch6_GreenCloth", false), "Citizen/SK_Citizen_M", 1.7f);
+            var child = WithFigure6(Person6("EC_Child", furniture, OnStreet6(2.2f, 40.4f), 90f, 1.1f, "Ch6_GreenCloth", false), "Citizen/SK_Child", 1.1f);
             var handcart = StoneProp("EC_Handcart", furniture, OnStreet6(-3.8f, 47f), 0f, new Vector3(1.4f, 0.6f, 0.8f), "Ch6_Wood");
             foreach (float x in new[] { -0.5f, 0.5f })
                 Cyl("Wheel", handcart, new Vector3(x, 0.3f, 0f), 0.3f, 0.1f, "EmeraldDark", new Vector3(0f, 0f, 90f)).layer = k_HouseLayer;
@@ -872,7 +891,13 @@ namespace YBR.EditorTools
             people.SetParent(city);
             var citizens = new List<Townsperson>();
             foreach (var (x, z, male) in new[] { (-2.5f, 18f, true), (3f, 25f, false), (-3.2f, 34f, false), (1.5f, 46f, true), (-8f, 57f, true), (9f, 60f, false), (-6f, 66f, false), (12f, 56f, true) })
-                citizens.Add(Person6(male ? "EC_Citizen_M" : "EC_Citizen_F", people, OnStreet6(x, z), Range(0f, 360f), male ? 1.7f : 1.6f, male ? "Ch6_GreenClothDark" : "Ch6_GreenCloth", false));
+            {
+                // They walk (the commander, 2026-10-30): an agent each at an easy 1 m/s; the director sends them about.
+                var citizen = Person6(male ? "EC_Citizen_M" : "EC_Citizen_F", people, OnStreet6(x, z), Range(0f, 360f), male ? 1.7f : 1.6f, male ? "Ch6_GreenClothDark" : "Ch6_GreenCloth", true);
+                SetFloat(citizen.Root.GetComponent<CompanionFollower>(), "m_WalkSpeed", 1f);
+                citizen.Root.GetComponent<NavMeshAgent>().speed = 1f;
+                citizens.Add(WithFigure6(citizen, male ? "Citizen/SK_Citizen_M" : "Citizen/SK_Citizen_F", male ? 1.7f : 1.6f));
+            }
 
             // Invisible walls: the street's sides (hidden by the house fronts; they close the gaps), the square's sides.
             var keep = new GameObject("KeepToStreet").transform;
@@ -885,7 +910,58 @@ namespace YBR.EditorTools
                 Slab("SquareFront", keep, new Vector3(side * (k_SquareHalf - 1f), 3f, k_SquareEnd), new Vector3(2.6f, 6f, 0.3f), null, null, collider: true).GetComponent<Renderer>().enabled = false;
             }
             Debug.Log($"[YBR] Emerald City: {background} skyline houses");
-            return new StreetParts { Lamps = lamps.ToArray(), Citizens = citizens, Child = child, Seller = seller, Cart = cart };
+            return new StreetParts { Lamps = lamps.ToArray(), Citizens = citizens, Child = child, Seller = seller, Cart = cart, Walks = CitizenWalks6(city) };
+        }
+
+        /// <summary>
+        /// Where the citizens may walk and stop (the commander, 2026-10-30: they stroll about the street and the
+        /// square, never stand about on the way the party walks, never block a door). A grid over the street's
+        /// sides and the square, minus the middle lane, the palace steps, the fountains, the house and shop
+        /// doors and anything solid. Markers only.
+        /// </summary>
+        static Transform[] CitizenWalks6(Transform city)
+        {
+            Physics.SyncTransforms();
+            var root = new GameObject("CitizenWalks").transform;
+            root.SetParent(city);
+            var doors = new List<Vector2>();
+            foreach (var z in new[] { 15f, 22.5f, 30f, 38.5f, 47f })
+                doors.Add(new Vector2(-k_StreetHalf, z));
+            foreach (var z in new[] { 14f, 22.5f, 30.5f, 38f, 47f })
+                doors.Add(new Vector2(k_StreetHalf, z));
+            foreach (var z in new[] { 58f, 67f })
+            {
+                doors.Add(new Vector2(-18f + 4f, z));
+                doors.Add(new Vector2(18f - 4f, z));
+            }
+            bool Clear(Vector3 p)
+            {
+                var flat = new Vector2(p.x, p.z);
+                if (Mathf.Abs(p.x) < (p.z < k_StreetEnd ? 1.8f : 3f))
+                    return false;                                   // the way down the middle
+                if (p.z > 63f && Mathf.Abs(p.x) < 7f)
+                    return false;                                   // before the palace steps and door
+                if (Vector2.Distance(flat, new Vector2(0f, 30f)) < 2.8f || Vector2.Distance(flat, new Vector2(0f, 62f)) < 4.8f)
+                    return false;                                   // the fountains
+                foreach (var door in doors)
+                    if (Mathf.Abs(flat.y - door.y) < 2.2f && Mathf.Abs(flat.x - door.x) < 3.2f)
+                        return false;                               // a door
+                return !Physics.CheckSphere(p + Vector3.up * 0.9f, 0.6f, ~(1 << k_IgnoreRaycastLayer), QueryTriggerInteraction.Ignore);
+            }
+            var walks = new List<Transform>();
+            void Try(float x, float z)
+            {
+                var p = OnStreet6(x, z);
+                if (Clear(p))
+                    walks.Add(Marker("Walk", root, p));
+            }
+            for (float z = 13f; z <= 50f; z += 2.5f)
+                foreach (float x in new[] { -3.3f, -2.4f, 2.4f, 3.3f })
+                    Try(x, z);
+            for (float z = 54f; z <= 70f; z += 3f)
+                for (float x = -19f; x <= 19f; x += 3f)
+                    Try(x, z);
+            return walks.ToArray();
         }
 
         /// <summary>A round green marble basin (solid) with a column and a sheet of still water.</summary>
@@ -902,6 +978,11 @@ namespace YBR.EditorTools
             Cyl("Water", root.transform, new Vector3(0f, height * 0.38f, 0f), radius * 0.9f, 0.04f, "Ch6_FountainWater").layer = k_HouseLayer;
             Cyl("Column", root.transform, new Vector3(0f, height * 0.6f, 0f), radius * 0.15f, height * 0.8f, "EmeraldStone").layer = k_HouseLayer;
             Ball("Top", root.transform, new Vector3(0f, height, 0f), radius * 0.4f, "EmeraldGlass").layer = k_HouseLayer;
+            // The Tripo fountain (ART-203 / 204, the stone only) when it is in: the stone boxes give way, the
+            // water and the capsule stay.
+            if (Ch6Model(root.transform, name) != null)
+                foreach (var part in new[] { "Basin", "Column", "Top" })
+                    root.transform.Find(part).GetComponent<Renderer>().enabled = false;
             return root.transform;
         }
 
@@ -1119,7 +1200,34 @@ namespace YBR.EditorTools
             var ceilingBox = ceiling.AddComponent<BoxCollider>();
             ceilingBox.size = new Vector3(1f, 1f, 1f);
             Cyl("Floor", throneRoom.transform, new Vector3(0f, k_StreetTop - 0.01f, 0f), k_ThroneRoomRadius - 0.2f, 0.03f, "EmeraldPaving").layer = k_HouseLayer;
-            Ball("Orb", throneRoom.transform, new Vector3(0f, k_ThroneRoomHeight + 4f, 0f), 8f, "EmeraldGlass").layer = k_HouseLayer;
+            var orb = Ball("Orb", throneRoom.transform, new Vector3(0f, k_ThroneRoomHeight + 4f, 0f), 8f, "EmeraldGlass");
+            orb.layer = k_HouseLayer;
+            // The Tripo room when it is in (the commander, 2026-10-30): EC_ThroneWallBay (ART-206, 4.7 x 12, its
+            // inside on +z) sixteen times round the circle facing in, the south bay left for the door, and
+            // EC_ThroneDome (ART-207, 24 across, 6 high) on top at 12 m. The slabs and the ceiling keep their
+            // colliders and lose their look.
+            if (Ch6ModelSize("EC_ThroneWallBay") != Vector3.zero)
+            {
+                foreach (Transform part in throneRoom.transform)
+                    if ((part.name == "Wall" || part.name == "Emerald") && part.GetComponent<Renderer>() is { } look)
+                        look.enabled = false;
+                for (int i = 0; i < 16; i++)
+                {
+                    float angle = i * 22.5f;
+                    if (Mathf.Abs(Mathf.DeltaAngle(angle, 180f)) < 1f)
+                        continue;
+                    var bay = Ch6Model(throneRoom.transform, "EC_ThroneWallBay");
+                    var dir = Quaternion.Euler(0f, angle, 0f) * Vector3.forward;
+                    bay.transform.SetPositionAndRotation(throneRoom.transform.position + dir * k_ThroneRoomRadius + Vector3.up * k_StreetTop, Quaternion.Euler(0f, angle + 180f, 0f));
+                }
+            }
+            var dome = Ch6Model(throneRoom.transform, "EC_ThroneDome");
+            if (dome != null)
+            {
+                dome.transform.position = throneRoom.transform.position + Vector3.up * (k_StreetTop + 12f);
+                ceiling.GetComponent<Renderer>().enabled = false;
+                orb.GetComponent<Renderer>().enabled = false;
+            }
             RoomLight6("ThroneLightS", throneRoom.transform, throneRoom.transform.position + new Vector3(0f, 8f, -4f), 26f, 2.8f, new Color(0.8f, 1f, 0.88f));
             RoomLight6("ThroneLightN", throneRoom.transform, throneRoom.transform.position + new Vector3(0f, 9f, 6f), 26f, 2.8f, new Color(0.8f, 1f, 0.88f));
 
@@ -1143,7 +1251,10 @@ namespace YBR.EditorTools
             for (float y = 1.2f; y <= 3.2f; y += 1f)
                 Slab("Emerald", throne.transform, new Vector3(0f, y, -0.58f), new Vector3(0.5f, 0.5f, 0.04f), "EmeraldGlass").layer = k_HouseLayer;
             }
-            StoneProp("EC_Screen", throneRoom.transform, OnStreet6(5f, throneZ - 1f), -30f, new Vector3(3f, 2.5f, 0.1f), "Ch6_GreenClothDark");
+            var screen = StoneProp("EC_Screen", throneRoom.transform, OnStreet6(5f, throneZ - 1f), -30f, new Vector3(3f, 2.5f, 0.1f), "Ch6_GreenClothDark");
+            // The Tripo screen (ART-164) when it is in: the box keeps its collider, its look goes.
+            if (Ch6Model(screen, "EC_Screen") != null)
+                screen.Find("Body").GetComponent<Renderer>().enabled = false;
 
             // The four shapes of Oz (book XI), each hidden until its day.
             var oz = new GameObject("Oz").transform;
