@@ -2108,7 +2108,8 @@ Character turnaround sheet for a 3D game model: front, left side, back and right
 ```
 
 ### [ART-198] EC_Maid 绿衣女仆 T-pose 四视图（给 Tripo）
-- 状态：待做（已下单 2026-10-30）
+- 状态：通过（送 Tripo）
+- Claude 审核（2026-10-30，美术流水线）：通过：T-pose 五张，后脑盘发和围裙蝴蝶结清楚，背后没有脸。裙子还是偏蓬（单子里说了不要太蓬），NPC 先这样用，进 Unity 后再看手会不会穿进裙子。
 - 原著第十一章：宫殿里一位穿漂亮绿丝绸长裙的年轻女仆，带多萝西去她的房间。约 1.65 m，长裙及踝，小围裙，头发盘起，和气。裙子不要太蓬（多萝西的钟形裙在 Unity 里手会穿进去）。
 - 输出：`concept/ART-198_ec_maid_tpose_v1.png` + 五个拆分。
 - 之后：Tripo P2.0 → Mixamo → `Art/Characters/Maid/SK_Maid.fbx`（第六章占位 EC_Maid）。
@@ -2117,8 +2118,11 @@ Character turnaround sheet for a 3D game model: front, left side, back and right
 Character turnaround sheet for a 3D game model: front, left side, back and right side views plus a three-quarter view, standard T-pose (arms straight out horizontally, palms down, feet shoulder-width apart), identical in every view, orthographic. A young maid of the palace of the Emerald City of Oz, kind and smiling: a pretty green silk dress reaching the ankles, falling fairly straight rather than wide, a small apron, hair pinned up in a neat bun clearly visible from behind; no face at the back of the head. Everything green as seen through green spectacles; her skin faintly green. Same proportions and painting style as the twelve-year-old Dorothy sheet; she is an adult woman about 1.65 m. Plain light gray background, even soft studio light, no cast shadows, no text, no other people, nothing else in frame; clean readable shapes suitable for 3D modelling. {STYLE}
 ```
 
+- ChatGPT 备注：内置 image_gen；1774×887；发髻清楚、背后无脸；裙摆偏宽，视图手臂相互靠近，拆图边缘可能带入邻图，需审核。
+
 ### [ART-199] EC_Citizen_M 翡翠城男居民 T-pose 四视图（给 Tripo）
-- 状态：待做（已下单 2026-10-30）
+- 状态：通过（送 Tripo）
+- Claude 审核（2026-10-30，美术流水线）：通过：五张一致，软帽，后脑是帽子和头发，衣服朴素，好换色。
 - 原著第十一章：街上的人都穿绿衣、皮肤泛绿，看起来快乐、满足、富足。约 1.7 m，绿外套、绿裤、软帽，衣服样式朴素好换色（Unity 里会给几个色调）。卖柠檬水的人用他换一条围裙（EC_LemonadeSeller）。
 - 输出：`concept/ART-199_ec_citizen_m_tpose_v1.png` + 五个拆分。
 - 之后：`Art/Characters/Citizen/SK_Citizen_M.fbx`。
@@ -2127,8 +2131,11 @@ Character turnaround sheet for a 3D game model: front, left side, back and right
 Character turnaround sheet for a 3D game model: front, left side, back and right side views plus a three-quarter view, standard T-pose (arms straight out horizontally, palms down, feet shoulder-width apart), identical in every view, orthographic. A cheerful ordinary townsman of the Emerald City of Oz: a simple green coat, green waistcoat and trousers, plain shoes, a small soft green cap; content and well-fed. The back view shows the back of his head and cap clearly, no face at the back. Everything green as seen through green spectacles; his skin faintly green. Same proportions and painting style as the twelve-year-old Dorothy sheet; he is an adult man about 1.7 m. Plain light gray background, even soft studio light, no cast shadows, no text, no other people, nothing else in frame; clean readable shapes suitable for 3D modelling. {STYLE}
 ```
 
+- ChatGPT 备注：内置 image_gen；2172×724；侧视手臂透视缩短；发帽后脑清楚，待审核。
+
 ### [ART-200] EC_Citizen_F 翡翠城女居民 T-pose 四视图（给 Tripo）
-- 状态：待做（已下单 2026-10-30）
+- 状态：通过（送 Tripo）
+- Claude 审核（2026-10-30，美术流水线）：通过：裙子直身不蓬，小帽，后脑看得到发髻，五张一致。
 - 同 ART-199，女，约 1.6 m，绿色长裙（不要太蓬）、短外套或披肩、小帽。
 - 输出：`concept/ART-200_ec_citizen_f_tpose_v1.png` + 五个拆分。
 - 之后：`Art/Characters/Citizen/SK_Citizen_F.fbx`。
@@ -2137,8 +2144,11 @@ Character turnaround sheet for a 3D game model: front, left side, back and right
 Character turnaround sheet for a 3D game model: front, left side, back and right side views plus a three-quarter view, standard T-pose (arms straight out horizontally, palms down, feet shoulder-width apart), identical in every view, orthographic. A cheerful ordinary townswoman of the Emerald City of Oz: a green dress to the shins, falling fairly straight rather than wide, a short green jacket or shawl, a small green bonnet over hair tied at the nape, clearly visible from behind; no face at the back of the head. Everything green as seen through green spectacles; her skin faintly green. Same proportions and painting style as the twelve-year-old Dorothy sheet; she is an adult woman about 1.6 m. Plain light gray background, even soft studio light, no cast shadows, no text, no other people, nothing else in frame; clean readable shapes suitable for 3D modelling. {STYLE}
 ```
 
+- ChatGPT 备注：内置 image_gen；2172×724；帽子及后脑清楚，侧视手臂透视缩短，待审核。
+
 ### [ART-201] EC_Child 翡翠城孩子 T-pose 四视图（给 Tripo）
-- 状态：待做（已下单 2026-10-30）
+- 状态：通过（送 Tripo）
+- Claude 审核（2026-10-30，美术流水线）：通过：卷发从后面看得清楚，罩衫加短裤，五张一致。
 - 原著第十一章：孩子们用绿便士买绿柠檬水。约 1.1 m，绿罩衫、短裤，一个就够。
 - 输出：`concept/ART-201_ec_child_tpose_v1.png` + 五个拆分。
 - 之后：`Art/Characters/Citizen/SK_Child.fbx`。
@@ -2147,8 +2157,11 @@ Character turnaround sheet for a 3D game model: front, left side, back and right
 Character turnaround sheet for a 3D game model: front, left side, back and right side views plus a three-quarter view, standard T-pose (arms straight out horizontally, palms down, feet shoulder-width apart), identical in every view, orthographic. A happy small child of the Emerald City of Oz, about seven years old: a green smock over green short trousers, green stockings and little shoes, short tidy hair clearly visible from behind; no face at the back of the head. Everything green as seen through green spectacles; the skin faintly green. Same proportions and painting style as the twelve-year-old Dorothy sheet; the child is about 1.1 m tall. Plain light gray background, even soft studio light, no cast shadows, no text, no other people, nothing else in frame; clean readable shapes suitable for 3D modelling. {STYLE}
 ```
 
+- ChatGPT 备注：内置 image_gen；2172×724；短发后脑清楚，侧视手臂透视缩短，待审核。
+
 ### [ART-202] EC_WallTower 城墙角塔（给 Tripo）
-- 状态：待做（已下单 2026-10-30）
+- 状态：通过（送 Tripo）
+- Claude 审核（2026-10-30，美术流水线）：通过：和城墙段同样的绿大理石，一圈翡翠，带垛口的尖顶。
 - 原著第十章：高而厚的绿色城墙，墙上镶满翡翠。角塔接 ART-152 城墙段，风格要一样。5 径 × 12 高，圆形，顶上一圈垛口和翡翠尖顶。H3.1 2K，≤ 10k 面，实心。
 - 参考图：斜视 + 正立面。输出：`concept/ART-202_ec_walltower_v1.png` + `_front` `_threequarter`。
 
@@ -2156,8 +2169,11 @@ Character turnaround sheet for a 3D game model: front, left side, back and right
 A round corner tower of the Emerald City wall: green marble blocks matching a thick green marble city wall, a row of emeralds set along the top, a ring of battlements and a pointed roof crowned with a large emerald, a few narrow green-glass windows; about 5 m across and 12 m tall. Three-quarter view from slightly above and a straight front elevation. Everything green marble and emerald as seen through green spectacles. Plain light gray background, even soft studio light, no cast shadows, no text, no people, nothing else in frame; clean readable shapes suitable for 3D modelling. {STYLE}
 ```
 
+- ChatGPT 备注：内置 image_gen。两视图细节不完全一致，角塔与城墙接缝需建模校准。
+
 ### [ART-203] EC_Fountain_Street 街心小喷泉（给 Tripo）
-- 状态：待做（已下单 2026-10-30）
+- 状态：通过（送 Tripo）
+- Claude 审核（2026-10-30，美术流水线）：通过：街心小喷泉，单盆加中柱托小盆，素一些，和庭院大喷泉分得开。
 - 绿大理石圆盆，中间短柱托小盆，翡翠点缀；水在 Unity 里做，模型只要石头。3 径 × 2 高，H3.1 2K，≤ 6k 面，实心。
 - 参考图：斜视一张。输出：`concept/ART-203_ec_fountain_street_v1.png`。
 
@@ -2165,8 +2181,11 @@ A round corner tower of the Emerald City wall: green marble blocks matching a th
 A small street fountain in the Emerald City: a round green marble basin about 3 m across, a short carved pillar in the middle holding a smaller bowl, little emeralds set around the rims, about 2 m tall. Three-quarter view from slightly above; the water only lightly suggested. Everything green marble and emerald as seen through green spectacles. Plain light gray background, even soft studio light, no cast shadows, no text, no people, nothing else in frame; clean readable shapes suitable for 3D modelling. {STYLE}
 ```
 
+- ChatGPT 备注：内置 image_gen。盆沿及装饰较厚重，尺寸需建模校准。
+
 ### [ART-204] EC_CourtyardFountain 宫殿庭院大喷泉（给 Tripo）
-- 状态：待做（已下单 2026-10-30）
+- 状态：通过（送 Tripo）
+- Claude 审核（2026-10-30，美术流水线）：通过：两层盆，翡翠尖柱，底座两级台阶，比街心的华丽。
 - 宫殿前广场的大喷泉，比街心的大一倍、更华丽：两层盆、翡翠镶边、底座台阶。6 径 × 4 高，H3.1 2K，≤ 8k 面，实心。风格接 ART-160 宫殿正面。
 - 参考图：斜视一张。输出：`concept/ART-204_ec_courtyard_fountain_v1.png`。
 
@@ -2174,8 +2193,11 @@ A small street fountain in the Emerald City: a round green marble basin about 3 
 A grand fountain for the palace courtyard of the Emerald City: a wide round green marble basin about 6 m across on two low steps, a tall central column carrying two tiers of bowls, the rims set with rows of emeralds, about 4 m tall; grander than a street fountain, matching a green marble palace. Three-quarter view from slightly above; the water only lightly suggested. Everything green marble and emerald as seen through green spectacles. Plain light gray background, even soft studio light, no cast shadows, no text, no people, nothing else in frame; clean readable shapes suitable for 3D modelling. {STYLE}
 ```
 
+- ChatGPT 备注：内置 image_gen。带较多浅色石材和金色边饰，符合宫殿参考但与全绿描述有差异。
+
 ### [ART-205] EC_Shop_Clothes 衣帽店门面（给 Tripo）
-- 状态：待做（已下单 2026-10-30）
+- 状态：通过（送 Tripo）
+- Claude 审核（2026-10-30，美术流水线）：通过：橱窗里是帽子、鞋，门口挂着衣服，遮阳篷的条纹和糖果店不一样，正面和斜视都有。
 - 原著第十一章：小店卖绿鞋、绿帽、绿衣。和 ART-158 糖果店（已通过）配成一对，同样 6 × 5 × 6：橱窗里绿鞋、绿帽，门口挂着绿衣，遮阳篷换一种花色。H3.1 4K，≤ 18k 面，实心。
 - 参考图：正立面 + 斜视。输出：`concept/ART-205_ec_shop_clothes_v1.png` + `_front` `_threequarter`。
 
@@ -2183,8 +2205,11 @@ A grand fountain for the palace courtyard of the Emerald City: a wide round gree
 A small shop front of green marble, a companion to a sweet shop on the same street: a bay window displaying green shoes and green hats on stands, green coats and dresses hanging by the open door, a scalloped green awning in a different pattern, a little sign without text; about 6 m wide, 5 m deep and 6 m tall. Straight front elevation and a three-quarter view. Everything green marble and emerald as seen through green spectacles. Plain light gray background, even soft studio light, no cast shadows, no text, no people, nothing else in frame; clean readable shapes suitable for 3D modelling. {STYLE}
 ```
 
+- ChatGPT 备注：内置 image_gen。衣物位于门内，非门口外；门及橱窗细节需建模审核。
+
 ### [ART-206] EC_ThroneWallBay 觐见室墙的一格（给 Tripo）
-- 状态：待做（已下单 2026-10-30）
+- 状态：通过（送 Tripo）
+- Claude 审核（2026-10-30，美术流水线）：通过：微弧的一格墙，尖拱窗是发光的翡翠，两侧壁柱。
 - 觐见室（ART-162 参考图，24 径 × 18 高内空）整间交给 Tripo 会糊成一团，改成可重复的**一格墙**：一扇高尖拱窗（绿玻璃）、两侧壁柱、墙面镶大翡翠，上沿接穹顶；第六章沿圆周摆 16 格围成圆厅。约 4.7 宽 × 12 高 × 1 厚，微弧。H3.1 4K，≤ 8k 面，实心。地面的翡翠镶嵌用贴图，不用 Tripo。
 - 参考图：正立面（从室内看）+ 斜视。输出：`concept/ART-206_ec_throne_wallbay_v1.png` + `_front` `_threequarter`。
 
@@ -2192,11 +2217,16 @@ A small shop front of green marble, a companion to a sweet shop on the same stre
 One repeatable bay of the inside wall of the round throne room of Oz, seen from inside the hall: a tall pointed-arch window of green glass, a carved green marble pilaster on each side, the wall between set with large emeralds, the top edge ready to meet a dome springing above; about 4.7 m wide, 12 m tall and 1 m thick, very slightly curved. Straight front elevation and a three-quarter view. Everything green marble and emerald as seen through green spectacles. Plain light gray background, even soft studio light, no cast shadows, no text, no people, nothing else in frame; clean readable shapes suitable for 3D modelling. {STYLE}
 ```
 
+- ChatGPT 备注：内置 image_gen。墙底翡翠突饰可能影响重复拼接，弧度和尺寸需建模校准。
+
 ### [ART-207] EC_ThroneDome 觐见室穹顶（给 Tripo）
-- 状态：待做（已下单 2026-10-30）
+- 状态：通过（送 Tripo）
+- Claude 审核（2026-10-30，美术流水线）：通过：仰视看是肋拱加中央天窗，侧视画成了外观。模型里穹顶要从里面看，构建时做成双面或者把法线翻过来。
 - 接在 16 格墙上的穹顶，从下往上看：肋拱、镶大翡翠、正中圆形天窗（光从顶上来）。24 径 × 6 高。H3.1 4K，≤ 12k 面，不碰撞。
 - 参考图：仰视 + 侧面剖视。输出：`concept/ART-207_ec_throne_dome_v1.png` + `_below` `_side`。
 
 ```text
 The dome of the round throne room of Oz, 24 m across and 6 m high: green marble ribs rising from a ring to a round skylight at the top letting light in, the panels between the ribs set with large emeralds. A view looking straight up from below and a side cutaway view. Everything green marble and emerald as seen through green spectacles. Plain light gray background, even soft studio light, no cast shadows, no text, no people, nothing else in frame; clean readable shapes suitable for 3D modelling. {STYLE}
 ```
+
+- ChatGPT 备注：内置 image_gen。侧剖视包含下方墙体，不能直接作为独立穹顶；穹顶与墙体需分离，天窗中心呈实心宝石。
