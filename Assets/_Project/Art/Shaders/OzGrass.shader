@@ -81,6 +81,25 @@ Shader "YBR/OzGrass"
         TEXTURE2D(_GroundMap);
         SAMPLER(sampler_GroundMap);
 
+        // The big map's seams (SeamBlend): z of each, the ground colour before and after, the band either side.
+        // Within it the roots fade into the blended ground, as the ground strips are coloured.
+        float4 _YBR_SeamZ[4];
+        float4 _YBR_SeamBefore[4];
+        float4 _YBR_SeamAfter[4];
+        float _YBR_SeamBand;
+
+        half3 SeamGround(float z, half3 own)
+        {
+            UNITY_UNROLL
+            for (int i = 0; i < 4; i++)
+            {
+                float s = _YBR_SeamZ[i].x;
+                if (abs(z - s) < _YBR_SeamBand)
+                    return lerp(_YBR_SeamBefore[i].rgb, _YBR_SeamAfter[i].rgb, smoothstep(s - _YBR_SeamBand, s + _YBR_SeamBand, z));
+            }
+            return own;
+        }
+
         // Walkers the grass leans away from (GrassField): feet xyz, radius.
         float4 _GrassPushers[8];
         float _GrassPusherCount;
@@ -236,7 +255,7 @@ Shader "YBR/OzGrass"
 
                 // Roots into the ground under them; far tufts toward the ground's colour.
                 float2 groundUV = float2(dot(_GroundU.xy, input.positionWS.xz) + _GroundU.z, dot(_GroundV.xy, input.positionWS.xz) + _GroundV.z);
-                half3 ground = SAMPLE_TEXTURE2D(_GroundMap, sampler_GroundMap, groundUV).rgb * _GroundColor.rgb;
+                half3 ground = SAMPLE_TEXTURE2D(_GroundMap, sampler_GroundMap, groundUV).rgb * SeamGround(input.positionWS.z, _GroundColor.rgb);
                 half rootMix = 1.0 - smoothstep(0.0, _RootBlend, height);
                 half farMix = _FarBlend * smoothstep(_ThinStart, _FadeEnd, input.extra.z);
                 half groundMix = _GroundBlend * max(rootMix, farMix);

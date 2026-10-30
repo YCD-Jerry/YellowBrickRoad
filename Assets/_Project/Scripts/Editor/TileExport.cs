@@ -224,6 +224,17 @@ namespace YBR.EditorTools
                 log.AppendLine($"  ground cut: {Path(g.transform)} ({cut.vertexCount} vertices)");
             }
 
+            // ---- Strips near the seams, for the colour blend (SeamBlend, the user, 2026-10-30) ----
+            // The biggest ground that reaches a seam (Chapter 4's far meadow is bigger but nowhere near one).
+            foreach (var g in grounds.Where(g => g != null && g.TryGetComponent<MeshRenderer>(out _))
+                .OrderByDescending(g => { var b = g.GetComponent<Renderer>().bounds.size; return b.x * b.z; }))
+            {
+                string strips = SeamStrips(g, chapter);
+                log.Append(strips);
+                if (strips.Length > 0)
+                    break;
+            }
+
             // ---- Nothing stands on the yellow brick road (the user, 2026-10-28) ----
             log.Append(RoadClearance.Apply(scene, keep));
 
@@ -267,6 +278,70 @@ namespace YBR.EditorTools
                 Debug.LogWarning(log.ToString());
             else
                 Debug.Log(log.ToString());
+        }
+
+        /// <summary>
+        /// Splits the ground within <see cref="SeamBlend.Band"/> of each seam into sub-meshes <see cref="SeamBlend.Strip"/>
+        /// metres wide (by each triangle's middle, in world z once posed) and adds a <see cref="GroundTint"/> that
+        /// colours them; the collider keeps the same mesh.
+        /// </summary>
+        static string SeamStrips(GameObject ground, int chapter)
+        {
+            var filter = ground.GetComponent<MeshFilter>();
+            var renderer = ground.GetComponent<MeshRenderer>();
+            var material = renderer.sharedMaterial;
+            if (filter.sharedMesh == null || material == null || !material.HasProperty("_BaseColor"))
+                return "";
+            bool hasBefore = SeamBlend.SeamAfter(chapter - 1, out float before);
+            bool hasAfter = SeamBlend.SeamAfter(chapter, out float after);
+            if (!hasBefore && !hasAfter)
+                return "";
+            var pose = WorldLayout.PoseOf(chapter);
+            float WorldZ(Vector3 local) => (pose.position + pose.rotation * ground.transform.TransformPoint(local)).z;
+
+            var mesh = filter.sharedMesh;
+            var vertices = mesh.vertices;
+            var triangles = mesh.triangles;
+            var groups = new SortedDictionary<int, List<int>>();
+            for (int i = 0; i < triangles.Length; i += 3)
+            {
+                float z = WorldZ((vertices[triangles[i]] + vertices[triangles[i + 1]] + vertices[triangles[i + 2]]) / 3f);
+                int key = 0;
+                if (hasBefore && z - before < SeamBlend.Band)
+                    key = 1 + Mathf.Clamp(Mathf.FloorToInt((z - before) / SeamBlend.Strip), 0, 999);
+                else if (hasAfter && after - z < SeamBlend.Band)
+                    key = 1000 + Mathf.Clamp(Mathf.FloorToInt((after - z) / SeamBlend.Strip), 0, 999);
+                if (!groups.TryGetValue(key, out var list))
+                    groups[key] = list = new List<int>();
+                list.Add(triangles[i]);
+                list.Add(triangles[i + 1]);
+                list.Add(triangles[i + 2]);
+            }
+            if (groups.Count < 2)
+                return "";
+
+            var split = Object.Instantiate(mesh);
+            split.name = mesh.name;
+            split.subMeshCount = groups.Count;
+            var stripZ = new float[groups.Count];
+            int index = 0;
+            foreach (var (key, list) in groups)
+            {
+                split.SetTriangles(list, index, false);
+                stripZ[index] = key == 0 ? float.NaN
+                    : key < 1000 ? before + (key - 1 + 0.5f) * SeamBlend.Strip
+                    : after - (key - 1000 + 0.5f) * SeamBlend.Strip;
+                index++;
+            }
+            split.RecalculateBounds();
+            if (ground.TryGetComponent<MeshCollider>(out var collider) && collider.sharedMesh == mesh)
+                collider.sharedMesh = split;
+            filter.sharedMesh = split;
+            renderer.sharedMaterials = Enumerable.Repeat(material, groups.Count).ToArray();
+            if (!ground.TryGetComponent<GroundTint>(out var tint))
+                tint = ground.AddComponent<GroundTint>();
+            tint.Configure(chapter, material.GetColor("_BaseColor"), stripZ);
+            return $"  seam blend: {Path(ground.transform)} in {groups.Count - 1} strips of {SeamBlend.Strip:F0} m\n";
         }
 
         static IEnumerable<Object> References(Object o)

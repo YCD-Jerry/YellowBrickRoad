@@ -5,11 +5,13 @@ using UnityEngine.Rendering;
 namespace YBR.WorldMap
 {
     /// <summary>
-    /// The big map's one sun, fog, sky and grading (docs/BIGMAP_DESIGN.md 1.5). The light follows the story,
-    /// not the ground: when a chapter begins it eases from the last chapter's to this one's (a few seconds if
-    /// she walked in across the seam, at once if the World started there), and walking back into a finished
-    /// chapter's tile never turns the clock back. Directors that move the fog themselves (out of the forest)
-    /// call StoryDirector.SetFog, which tells this to leave the fog alone.
+    /// The big map's one sun, fog, sky and grading (docs/BIGMAP_DESIGN.md 1.5). It follows where Dorothy stands
+    /// (the user, 2026-10-30: no visible join between chapters): inside a chapter its own light; within
+    /// <see cref="SeamBlend.Band"/> metres of a seam a blend of the two chapters' by the same weight the ground and
+    /// grass use, half and half on the seam (the sky, which can't blend, changes there). The World's first frame
+    /// takes the chapter's light at once. Directors that move the fog themselves (out of the forest) call
+    /// StoryDirector.SetFog, which tells this to leave the fog alone until the next chapter begins; the fog then
+    /// eases back to the blend instead of jumping.
     /// </summary>
     public class WorldAtmosphere : MonoBehaviour
     {
@@ -18,11 +20,13 @@ namespace YBR.WorldMap
         [Tooltip("Two global volumes: the chapter's grading crossfades from one to the other.")]
         [SerializeField] Volume m_VolumeA;
         [SerializeField] Volume m_VolumeB;
-        [SerializeField] float m_WalkInSeconds = 6f;
+        [Tooltip("How fast the fog follows the blend (per second); it eases back after a director let it go.")]
+        [SerializeField] float m_FogFollow = 1.5f;
 
         static WorldAtmosphere s_Instance;
         bool m_FogTaken;
         Coroutine m_Blend;
+        bool m_FogSettled;
 
         void Awake() => s_Instance = this;
 
@@ -35,7 +39,8 @@ namespace YBR.WorldMap
                 s_Instance = null;
         }
 
-        void OnBegan(int chapter) => Switch(chapter, WorldStory.BegunBySeam(chapter) ? m_WalkInSeconds : 0f);
+        // A new chapter's story takes the fog back from the last one's director.
+        void OnBegan(int chapter) => m_FogTaken = false;
 
         /// <summary>A director sets the fog from now until the next chapter.</summary>
         public static void TakeFog()
@@ -55,6 +60,97 @@ namespace YBR.WorldMap
                 StopCoroutine(m_Blend);
             m_FogTaken = false;
             m_Blend = StartCoroutine(Blend(to, chunk.transform.rotation, seconds));
+        }
+
+        /// <summary>The light where Dorothy stands: one chapter's, or two blended across a seam.</summary>
+        void LateUpdate()
+        {
+            var rig = WorldRig.Instance;
+            if (m_Blend != null || rig == null || rig.Player == null)
+                return;
+            float z = rig.Player.transform.position.z;
+            int here = WorldLayout.ChapterAt(z);
+            int a = here, b = here;
+            float w = 0f;
+            if (SeamBlend.SeamAfter(here, out float after) && z > after - SeamBlend.Band)
+            {
+                b = here + 1;
+                w = SeamBlend.Weight(z, after);
+            }
+            else if (SeamBlend.SeamAfter(here - 1, out float before) && z < before + SeamBlend.Band)
+            {
+                a = here - 1;
+                w = SeamBlend.Weight(z, before);
+            }
+            var chunkA = ChunkRoot.ForChapter(a);
+            var chunkB = ChunkRoot.ForChapter(b);
+            var from = chunkA != null ? chunkA.GetComponent<ChunkAtmosphere>() : null;
+            var to = chunkB != null ? chunkB.GetComponent<ChunkAtmosphere>() : null;
+            if (from == null && to == null)
+                return;
+            if (from == null)
+            {
+                from = to;
+                chunkA = chunkB;
+            }
+            if (to == null)
+            {
+                to = from;
+                chunkB = chunkA;
+            }
+            Apply(from, chunkA.transform.rotation, to, chunkB.transform.rotation, w);
+        }
+
+        void Apply(ChunkAtmosphere a, Quaternion turnA, ChunkAtmosphere b, Quaternion turnB, float w)
+        {
+            if (m_Sun != null)
+            {
+                m_Sun.transform.rotation = Quaternion.Slerp(turnA * a.SunRotation, turnB * b.SunRotation, w);
+                m_Sun.color = Color.Lerp(a.SunColor, b.SunColor, w);
+                m_Sun.intensity = Mathf.Lerp(a.SunIntensity, b.SunIntensity, w);
+                m_Sun.shadowStrength = Mathf.Lerp(a.ShadowStrength, b.ShadowStrength, w);
+            }
+            var lead = w < 0.5f ? a : b;
+            RenderSettings.ambientMode = lead.AmbientMode;
+            RenderSettings.ambientLight = Color.Lerp(a.AmbientLight, b.AmbientLight, w);
+            RenderSettings.ambientSkyColor = Color.Lerp(a.AmbientSky, b.AmbientSky, w);
+            RenderSettings.ambientEquatorColor = Color.Lerp(a.AmbientEquator, b.AmbientEquator, w);
+            RenderSettings.ambientGroundColor = Color.Lerp(a.AmbientGround, b.AmbientGround, w);
+            RenderSettings.ambientIntensity = Mathf.Lerp(a.AmbientIntensity, b.AmbientIntensity, w);
+            if (!m_FogTaken)
+            {
+                RenderSettings.fog = lead.Fog;
+                RenderSettings.fogMode = lead.FogMode;
+                // Straight to the blend the first time; after that it follows, so a director's fog let go eases back.
+                float k = m_FogSettled ? 1f - Mathf.Exp(-m_FogFollow * Time.deltaTime) : 1f;
+                RenderSettings.fogColor = Color.Lerp(RenderSettings.fogColor, Color.Lerp(a.FogColor, b.FogColor, w), k);
+                RenderSettings.fogDensity = Mathf.Lerp(RenderSettings.fogDensity, Mathf.Lerp(a.FogDensity, b.FogDensity, w), k);
+                RenderSettings.fogStartDistance = Mathf.Lerp(RenderSettings.fogStartDistance, Mathf.Lerp(a.FogStart, b.FogStart, w), k);
+                RenderSettings.fogEndDistance = Mathf.Lerp(RenderSettings.fogEndDistance, Mathf.Lerp(a.FogEnd, b.FogEnd, w), k);
+                m_FogSettled = true;
+            }
+            if (m_Camera != null)
+            {
+                m_Camera.clearFlags = lead.ClearFlags;
+                m_Camera.backgroundColor = Color.Lerp(a.Background, b.Background, w);
+            }
+            // A sky can't be blended: it changes on the seam, where the fog is half one, half the other.
+            if (RenderSettings.skybox != lead.Skybox)
+            {
+                RenderSettings.skybox = lead.Skybox;
+                DynamicGI.UpdateEnvironment();
+            }
+            // The two chapters' grading, crossfaded.
+            if (m_VolumeA != null && m_VolumeB != null)
+            {
+                if (m_VolumeA.sharedProfile != a.Profile)
+                    m_VolumeA.sharedProfile = a.Profile;
+                if (m_VolumeB.sharedProfile != b.Profile)
+                    m_VolumeB.sharedProfile = b.Profile;
+                bool same = a.Profile == b.Profile;
+                m_VolumeA.weight = same ? 1f : 1f - w;
+                m_VolumeB.weight = same ? 0f : w;
+            }
         }
 
         IEnumerator Blend(ChunkAtmosphere to, Quaternion turn, float seconds)
