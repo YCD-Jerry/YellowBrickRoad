@@ -593,6 +593,25 @@ namespace YBR.EditorTools
             var root = new GameObject(name);
             root.transform.SetParent(parent);
             root.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
+            // ART-194 from Tripo: the pair side by side, 22 cm long, origin between the soles, toes to +z. Silver needs
+            // the metal (the art pipeline: about 0.8 metallic, 0.55 smooth); soles, heels and lining are brown in the picture.
+            var pairModel = PropModel($"{k_EnvironmentArt}/SM_SilverShoes.fbx");
+            if (pairModel != null)
+            {
+                var pair = (GameObject)PrefabUtility.InstantiatePrefab(pairModel, root.transform);
+                pair.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+                var skin = TripoSkin("SilverShoes");
+                if (skin != null)
+                {
+                    skin.SetFloat("_Metallic", 0.8f);
+                    skin.SetFloat("_Smoothness", 0.55f);
+                    EditorUtility.SetDirty(skin);
+                    foreach (var renderer in pair.GetComponentsInChildren<Renderer>())
+                        renderer.sharedMaterial = skin;
+                }
+                return root;
+            }
+            // Until then the shoes from under the house (ART-193's _Shoes part).
             var feetModel = PropModel($"{k_EnvironmentArt}/SM_WitchFeetBeam.fbx");
             if (feetModel != null)
             {
