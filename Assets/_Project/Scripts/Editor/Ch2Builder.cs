@@ -224,7 +224,6 @@ namespace YBR.EditorTools
             Mat("Cloth", new Color(0.95f, 0.94f, 0.9f));
             Mat("Ch2_FenceBlue", new Color(0.4f, 0.56f, 0.9f));
             Mat("Ch2_OldBrick", new Color(0.7f, 0.64f, 0.46f)).SetFloat("_Smoothness", 0.08f);
-            Mat("Ch2_Dirt", new Color(0.5f, 0.4f, 0.27f)).SetFloat("_Smoothness", 0.05f);
             Mat("Ch2_CornStalk", new Color(0.36f, 0.6f, 0.24f));
             Mat("Ch2_CornLeaf", new Color(0.46f, 0.68f, 0.28f));
             Mat("Ch2_CornEar", new Color(0.96f, 0.82f, 0.3f));
@@ -251,8 +250,8 @@ namespace YBR.EditorTools
         /// The yellow brick road, one unbroken Blender module from the south through the fork to the forest; a round
         /// brick plaza over it at the fork (Chapter 1's spiral plaza, all yellow), so the two roads part from a
         /// place instead of one road's bricks lying on the other's (the user, 2026-10-28); and the old road
-        /// from the plaza's rim to the farm: single bricks laid in courses on a dirt track, thinning out little by
-        /// little over its whole length, so "aren't the bricks that way yellower?" is something you can see.
+        /// from the plaza's rim to the farm: single bricks laid in courses in the grass, thinning out little by
+        /// little over its whole length (no dirt track: the user, 2026-10-31, wanted plain grass from the fork to the end), so "aren't the bricks that way yellower?" is something you can see.
         /// Walked on, so no colliders.
         /// </summary>
         static void BuildCh2Roads(Transform parent, out RoadPath mainRoad, out RoadPath rightRoad, out Transform fork)
@@ -267,7 +266,6 @@ namespace YBR.EditorTools
 
             // The old road starts under the plaza's rim, the same way every road meets a plaza.
             var wrongAll = PlazaJoin.RoadFrom(Curve(k_Ch2WrongBends), k_Ch2Fork, k_Ch2PlazaRadius);
-            Ribbon("OldRoad", paths, wrongAll, 2.4f, "Ch2_Dirt", (_, p) => OzLand.GroundHeight(p.x, p.y) + 0.03f);
             OldRoadPaving(paths, wrongAll);
             fork = Marker("Fork", paths, OnGround(k_Ch2Fork.x, k_Ch2Fork.y));
         }
@@ -312,7 +310,7 @@ namespace YBR.EditorTools
         /// <summary>
         /// The old road's paving, one mesh (saved at k_OldRoadMeshPath): bricks 24 x 12 cm laid crosswise in running
         /// bond from the plaza's rim, every course at first, then fewer and fewer, edges first, the survivors
-        /// skewed and sunk into the dirt, until near the farm gate only a stray brick or two is left.
+        /// skewed and sunk into the ground, until near the farm gate only a stray brick or two is left.
         /// Three brick colours (the yellow road's Brick0-2 materials). Not solid.
         /// </summary>
         static void OldRoadPaving(Transform parent, Vector2[] line)
@@ -476,37 +474,24 @@ namespace YBR.EditorTools
         // ---------------------------------------------------------------- Farms
 
         /// <summary>
-        /// A Munchkin fence "painted a dainty blue color": posts and two rails between two points on
-        /// the ground, solid along its whole length (one box collider).
+        /// A Munchkin fence "painted a dainty blue color" between two points on the ground: Chapter 1's Tripo bays
+        /// (FenceBay, solid, one box each), as many as fit, each stretched a little so the run ends on `to`.
         /// </summary>
         static GameObject Fence(Transform parent, Vector2 from, Vector2 to)
         {
             var root = new GameObject("Fence");
             root.transform.SetParent(parent);
-            var a = OnGround(from.x, from.y);
-            var b = OnGround(to.x, to.y);
-            var mid = (a + b) / 2f;
-            var flat = b - a;
-            flat.y = 0f;
-            float length = flat.magnitude;
-            root.transform.SetPositionAndRotation(mid, Quaternion.LookRotation(flat));
-            int posts = Mathf.Max(2, Mathf.RoundToInt(length / 2f) + 1);
-            for (int i = 0; i < posts; i++)
+            var run = to - from;
+            int bays = Mathf.Max(1, Mathf.RoundToInt(run.magnitude / 2f));
+            float stretch = run.magnitude / (2f * bays);
+            var along = new Vector3(run.x, 0f, run.y).normalized;
+            for (int i = 0; i < bays; i++)
             {
-                float t = (float)i / (posts - 1);
-                var p = Vector3.Lerp(a, b, t);
-                var post = Box("Post", root.transform, OnGround(p.x, p.z, 0.5f), new Vector3(0.12f, 1.0f, 0.12f), "Ch2_FenceBlue", collider: false);
-                post.transform.rotation = root.transform.rotation;
+                var foot = from + run * ((float)i / bays);
+                var bay = FenceBay(root.transform, OnGround(foot.x, foot.y), along);
+                if (bay != null)
+                    bay.transform.localScale = new Vector3(stretch, 1f, 1f);
             }
-            // Two rails, following the slope between the two ends.
-            foreach (float h in new[] { 0.45f, 0.82f })
-            {
-                var rail = Box("Rail", root.transform, mid + Vector3.up * h, new Vector3(0.06f, 0.1f, Vector3.Distance(a, b)), "Ch2_FenceBlue", collider: false);
-                rail.transform.rotation = Quaternion.LookRotation(b - a);
-            }
-            var solid = root.AddComponent<BoxCollider>();
-            solid.center = new Vector3(0f, 0.5f, 0f);
-            solid.size = new Vector3(0.2f, 1.0f, length);
             return root;
         }
 
@@ -806,9 +791,8 @@ namespace YBR.EditorTools
             farm.SetParent(parent);
             Fence(farm, roadEnd + new Vector2(-7f, 1.5f), roadEnd + new Vector2(-1.2f, 1.5f));
             Fence(farm, roadEnd + new Vector2(1.2f, 1.5f), roadEnd + new Vector2(7f, 1.5f));
-            // A shut gate between the two fence ends.
-            var gate = Box("Gate", farm, OnGround(roadEnd.x, roadEnd.y + 1.5f, 0.5f), new Vector3(2.4f, 0.9f, 0.08f), "Ch2_FenceBlue");
-            gate.transform.rotation = Quaternion.identity;
+            // The shut gate between the two fence ends: one more bay of the same fence (solid).
+            Fence(farm, roadEnd + new Vector2(-1.2f, 1.5f), roadEnd + new Vector2(1.2f, 1.5f)).name = "Gate";
             Haystack(farm, OnGround(roadEnd.x + 3f, roadEnd.y + 4f), 2f);
         }
 
@@ -1191,13 +1175,32 @@ namespace YBR.EditorTools
             field.transform.SetParent(parent);
             GrassField.Lane Lane(Vector2[] points, float halfWidth) => new() { Points = points, HalfWidth = halfWidth };
             field.Configure(material,
-                new[] { Lane(s_Ch2Road, 1.4f), Lane(s_Ch2Right, 1.4f), Lane(s_Ch2Wrong, 1.6f), Lane(OzLand.Brook, 1.5f) },
+                new[] { Lane(s_Ch2Road, 1.4f), Lane(s_Ch2Right, 1.4f), Lane(OldRoadPaved(), 1.1f), Lane(OzLand.Brook, 1.5f) },
                 new[] {
                     new Vector3(k_Ch2House1.x, k_Ch2House1.z, 3.2f), new Vector3(k_Ch2House2.x, k_Ch2House2.z, 3.2f),
                     new Vector3(k_Ch2Fork.x, k_Ch2Fork.y, k_Ch2PlazaRadius + 0.3f), new Vector3(k_WellSpot.x, k_WellSpot.z, 1.4f),
-                    new Vector3(k_HaySpot.x + 2.5f, k_HaySpot.z, 3.5f), new Vector3(k_Ch2WrongBends[^1].x, k_Ch2WrongBends[^1].y, 3f) },
+                    new Vector3(k_HaySpot.x + 2.5f, k_HaySpot.z, 3.5f) },
                 new[] { new Rect(k_Cornfield.xMin - 0.3f, k_Cornfield.yMin - 0.3f, k_Cornfield.width + 0.6f, k_Cornfield.height + 0.6f) },
                 new[] { new Vector3(-10f, -30f, 4f), new Vector3(10f, 20f, 4f), new Vector3(-12f, 12f, 4.5f) });
+        }
+
+        /// <summary>
+        /// The old road while its bricks still lie close (its first 30%, OldRoadPaving): grass stays off that
+        /// stretch only, and grows in among the scattered bricks beyond it, right up to the farm gate.
+        /// </summary>
+        static Vector2[] OldRoadPaved()
+        {
+            float total = 0f;
+            for (int i = 1; i < s_Ch2Wrong.Length; i++)
+                total += Vector2.Distance(s_Ch2Wrong[i - 1], s_Ch2Wrong[i]);
+            var paved = new List<Vector2> { s_Ch2Wrong[0] };
+            float s = 0f;
+            for (int i = 1; i < s_Ch2Wrong.Length && s < total * 0.3f; i++)
+            {
+                s += Vector2.Distance(s_Ch2Wrong[i - 1], s_Ch2Wrong[i]);
+                paved.Add(s_Ch2Wrong[i]);
+            }
+            return paved.ToArray();
         }
 
         static void SetVector2Array(Object target, string field, Vector2[] values)
