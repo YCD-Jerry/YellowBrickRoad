@@ -61,6 +61,11 @@ namespace YBR.Gameplay
         [SerializeField] float m_TuftScale = 1f;
         [Tooltip("Fields this one only tops up: it sows what they leave short of its own density (the big map's seam bands).")]
         [SerializeField] GrassField[] m_TopUp = Array.Empty<GrassField>();
+        [Tooltip("If any: a grid over m_MaskArea, m_MaskCell metres a cell, row by row (z), 1 where grass may grow: open ground, not under a building, rock or paving (the big map's ground cover).")]
+        [SerializeField] byte[] m_Mask = Array.Empty<byte>();
+        [SerializeField] Rect m_MaskArea;
+        [SerializeField] float m_MaskCell = 1f;
+        [SerializeField] int m_MaskWidth;
 
         /// <summary>
         /// Meadow grass is sown this many times as thick as the builders ask (they were tuned for the old
@@ -129,6 +134,18 @@ namespace YBR.Gameplay
         /// Call before Configure; the fields must share this one's spot coordinates (the same tile).
         /// </summary>
         public void TopUp(GrassField[] fields) => m_TopUp = fields ?? Array.Empty<GrassField>();
+
+        /// <summary>
+        /// Sow only where this grid says the ground is open (1): `open` row by row from area's min corner,
+        /// `width` cells a row, `cell` metres each; outside the area nothing. Call before Configure.
+        /// </summary>
+        public void Mask(Rect area, float cell, int width, byte[] open)
+        {
+            m_MaskArea = area;
+            m_MaskCell = cell;
+            m_MaskWidth = width;
+            m_Mask = open ?? Array.Empty<byte>();
+        }
 
         public Lane[] Lanes => m_Lanes;
         public Vector3[] Clearings => m_Clearings;
@@ -628,6 +645,8 @@ namespace YBR.Gameplay
             var nearest = new Vector2(Mathf.Clamp(m_Centre.x, area.xMin, area.xMax), Mathf.Clamp(m_Centre.y, area.yMin, area.yMax));
             if ((nearest - m_Centre).magnitude >= m_OuterRadius)
                 return true;
+            if (m_Mask.Length > 0 && !m_MaskArea.Overlaps(area))
+                return true;
             if (m_OnlyIn.Length == 0)
                 return false;
             foreach (var field in m_OnlyIn)
@@ -652,6 +671,13 @@ namespace YBR.Gameplay
                 foreach (var field in m_OnlyIn)
                     inside |= field.Contains(p);
                 if (!inside)
+                    return 0f;
+            }
+            if (m_Mask.Length > 0)
+            {
+                int ix = Mathf.FloorToInt((p.x - m_MaskArea.xMin) / m_MaskCell), iz = Mathf.FloorToInt((p.y - m_MaskArea.yMin) / m_MaskCell);
+                int at = iz * m_MaskWidth + ix;
+                if (ix < 0 || iz < 0 || ix >= m_MaskWidth || at >= m_Mask.Length || m_Mask[at] == 0)
                     return 0f;
             }
             float d = r <= m_InnerRadius ? m_DenseDensity

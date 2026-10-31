@@ -161,6 +161,96 @@ namespace YBR.EditorTools
             return log.ToString();
         }
 
+        /// <summary>Metres a cell of the ground cover's open-ground mask.</summary>
+        const float k_CoverCell = 1f;
+        /// <summary>The ground cover's density, as a share of the chapter's densest meadow.</summary>
+        const float k_CoverShare = 0.7f;
+
+        /// <summary>
+        /// Grass on all the tile's open ground (the user, 2026-10-31: 「有些草地上面是没有长草的，就总是会有那么一两小块
+        /// 地方……你看看要不要默认直接所有草地上面都平等的长草就好了」): the chapters' meadows are circles with clearings
+        /// (farm yards, rings round houses and haystacks), so bare patches showed inside them and everything past
+        /// their edge was bare. One more field over the whole ground tops them up (never doubles them) to an even
+        /// share of the densest meadow, everywhere except where something solid stands on the ground (paving,
+        /// buildings, rocks, trunks: a ray from above meets it before the ground, a 1 m mask), on the roads and
+        /// water (the meadows' lanes) and in the crop fields. Before the tile is posed (land coordinates).
+        /// </summary>
+        internal static string FillGround(Scene scene, int chapter)
+        {
+            var frame = WorldLayout.Frame(chapter);
+            var roots = scene.GetRootGameObjects();
+            var all = roots.SelectMany(r => r.GetComponentsInChildren<GrassField>(true)).Where(f => f.name != "GroundCover").ToArray();
+            var crops = all.Where(f => f.name.Contains("Wheat")).ToArray();
+            var meadows = all.Except(crops).ToArray();
+            var main = meadows.OrderByDescending(f => new SerializedObject(f).FindProperty("m_DenseDensity").floatValue).FirstOrDefault();
+            if (main == null)
+                return "  ground cover: no meadow to match\n";
+
+            // The ground: every collider called Ground (the terrain and its strips) or Meadow (Chapter 4's far bank).
+            bool IsGround(Collider c) => c.name.StartsWith("Ground") || c.name == "Meadow";
+            var grounds = roots.SelectMany(r => r.GetComponentsInChildren<Collider>(true)).Where(c => c.enabled && !c.isTrigger && IsGround(c)).ToArray();
+            if (grounds.Length == 0)
+                return "  ground cover: no ground collider\n";
+            var bounds = grounds[0].bounds;
+            foreach (var g in grounds)
+                bounds.Encapsulate(g.bounds);
+            var area = Rect.MinMaxRect(bounds.min.x, bounds.min.z, bounds.max.x, bounds.max.z);
+            int width = Mathf.CeilToInt(area.width / k_CoverCell), depth = Mathf.CeilToInt(area.height / k_CoverCell);
+
+            // Open ground: the first solid thing a ray from above meets is the ground (characters and anything that
+            // moves don't count: they would leave a bare spot where they stood at export).
+            Physics.SyncTransforms();
+            bool Moves(Collider c) => c.GetComponentInParent<UnityEngine.AI.NavMeshAgent>(true) != null || c.GetComponentInParent<CastMember>(true) != null
+                || c.GetComponentInParent<CharacterController>(true) != null || (c.attachedRigidbody != null && !c.attachedRigidbody.isKinematic);
+            var mask = new byte[width * depth];
+            int open = 0;
+            float top = bounds.max.y + 60f;
+            var hits = new RaycastHit[16];
+            for (int iz = 0; iz < depth; iz++)
+                for (int ix = 0; ix < width; ix++)
+                {
+                    float x = area.xMin + (ix + 0.5f) * k_CoverCell, z = area.yMin + (iz + 0.5f) * k_CoverCell;
+                    if (!frame.Contains(z))
+                        continue;
+                    int n = Physics.RaycastNonAlloc(new Vector3(x, top, z), Vector3.down, hits, top - bounds.min.y + 10f, ~0, QueryTriggerInteraction.Ignore);
+                    Collider first = null;
+                    float nearest = float.MaxValue;
+                    for (int h = 0; h < n; h++)
+                        if (hits[h].distance < nearest && hits[h].collider.gameObject.scene == scene && !Moves(hits[h].collider))
+                        {
+                            nearest = hits[h].distance;
+                            first = hits[h].collider;
+                        }
+                    if (first != null && IsGround(first))
+                    {
+                        mask[iz * width + ix] = 1;
+                        open++;
+                    }
+                }
+
+            var source = new SerializedObject(main);
+            float dense = source.FindProperty("m_DenseDensity").floatValue * k_CoverShare;
+            var cover = new GameObject("GroundCover").AddComponent<GrassField>();
+            var parent = main.transform.parent;
+            cover.transform.SetParent(parent, false);
+            float reach = area.size.magnitude;
+            cover.Shape(area.center, reach, reach + 5f, dense, dense, new[] { area },
+                source.FindProperty("m_DaisyChance").floatValue, source.FindProperty("m_ButtercupChance").floatValue, 9300 + chapter);
+            cover.Mask(area, k_CoverCell, width, mask);
+            cover.TopUp(meadows);
+            var lanes = meadows.SelectMany(f => f.Lanes ?? new GrassField.Lane[0]).ToArray();
+            // The meadows' own no-grass boxes (the crop fields beside them) and the crop fields themselves.
+            var boxes = new List<Rect>(meadows.SelectMany(f => f.Boxes ?? new Rect[0]));
+            foreach (var crop in crops)
+            {
+                var onlyIn = new SerializedObject(crop).FindProperty("m_OnlyIn");
+                for (int i = 0; i < onlyIn.arraySize; i++)
+                    boxes.Add(onlyIn.GetArrayElementAtIndex(i).rectValue);
+            }
+            cover.Configure((Material)source.FindProperty("m_Material").objectReferenceValue, lanes, new Vector3[0], boxes.ToArray(), new Vector3[0]);
+            return $"  ground cover: {open} m2 of open ground in {width * depth} m2, topped up to {dense:F1} a m2 (before the meadow factor), {cover.TuftCount} tufts; {lanes.Length} lanes, {boxes.Count} crop/no-grass boxes kept clear\n";
+        }
+
         /// <summary>Land (x, z) of every placed model whose name starts so (trees: "SM_Tree_", undergrowth: "SM_UG_").</summary>
         static List<Vector2> Positions(GameObject[] roots, string prefix)
         {

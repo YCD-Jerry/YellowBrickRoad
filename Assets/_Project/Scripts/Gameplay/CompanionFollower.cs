@@ -41,6 +41,7 @@ namespace YBR.Gameplay
         NavMeshAgent m_Agent;
         Mode m_Mode = Mode.Idle;
         Vector3 m_Destination;
+        bool m_MovePending;
         float m_LeadWaitDistance;
         float m_RepathTimer;
         PartyStroll m_Stroll;
@@ -93,9 +94,17 @@ namespace YBR.Gameplay
 
         void Start() => SnapToNavMesh();
 
+        /// <summary>
+        /// His agent is on and standing on a NavMesh: only then may it be stopped, started or sent anywhere (on the
+        /// big map agents stay off until their tile's NavMesh is baked; Unity throws "Resume can only be called on
+        /// an active agent that has been placed on a NavMesh"). Orders given before then are kept and carried
+        /// out by Update once he is on it.
+        /// </summary>
+        bool Walkable => m_Agent.isActiveAndEnabled && m_Agent.isOnNavMesh;
+
         public void SnapToNavMesh()
         {
-            if (NavMesh.SamplePosition(transform.position, out var hit, 3f, NavMesh.AllAreas))
+            if (m_Agent.isActiveAndEnabled && NavMesh.SamplePosition(transform.position, out var hit, 3f, NavMesh.AllAreas))
                 m_Agent.Warp(hit.position);
         }
 
@@ -103,7 +112,8 @@ namespace YBR.Gameplay
         {
             m_Target = target;
             m_Mode = Mode.Follow;
-            m_Agent.isStopped = false;
+            if (Walkable)
+                m_Agent.isStopped = false;
             IsWaiting = false;
             if (target != null)
             {
@@ -129,11 +139,14 @@ namespace YBR.Gameplay
         {
             m_Mode = Mode.MoveTo;
             m_Destination = destination;
-            m_Agent.isStopped = false;
             m_Agent.stoppingDistance = 0.2f;
             m_Agent.speed = run ? RunSpeed : m_WalkSpeed;
-            if (m_Agent.isOnNavMesh)
+            m_MovePending = !Walkable;
+            if (!m_MovePending)
+            {
+                m_Agent.isStopped = false;
                 m_Agent.SetDestination(destination);
+            }
         }
 
         public void Lead(Vector3 destination, Transform waitFor, float waitDistance)
@@ -150,7 +163,7 @@ namespace YBR.Gameplay
         {
             m_Mode = Mode.Idle;
             IsWaiting = false;
-            if (m_Agent.isOnNavMesh)
+            if (Walkable)
             {
                 m_Agent.isStopped = false;
                 m_Agent.ResetPath();
@@ -161,8 +174,15 @@ namespace YBR.Gameplay
         {
             if (m_Target != null)
                 TrackHer();
-            if (!m_Agent.enabled || !m_Agent.isOnNavMesh)
+            if (!Walkable)
                 return;
+            // Sent somewhere before he stood on a NavMesh: go now.
+            if (m_MovePending && m_Mode == Mode.MoveTo)
+            {
+                m_Agent.isStopped = false;
+                m_Agent.SetDestination(m_Destination);
+            }
+            m_MovePending = false;
 
             m_RepathTimer -= Time.deltaTime;
             bool repath = m_RepathTimer <= 0f;
