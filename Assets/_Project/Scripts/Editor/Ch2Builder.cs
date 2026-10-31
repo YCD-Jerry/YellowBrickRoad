@@ -48,6 +48,8 @@ namespace YBR.EditorTools
         static readonly Vector3 k_HaySpot = new(5.5f, 0f, -27f);     // in the gap of the east roadside fence
         static readonly Vector3 k_MunchkinSpot = new(4.2f, 0f, -13.5f);
         static readonly Vector3 k_ForestEdge = new(3f, 0f, 45f);
+        /// <summary>The far farmhouses (x, z): inside the tile's wall (radius 48), each in a clearing of its own (Ch2Bare).</summary>
+        static readonly Vector2[] k_FarHouses = { new(-31f, 30f), new(31f, 28f), new(-40f, -12f), new(40f, -8f) };
         static readonly Vector3 k_Ch2Start = new(1.5f, 0f, -43f);
 
         static Vector2[] s_Ch2Road, s_Ch2Right, s_Ch2Wrong;
@@ -1000,10 +1002,11 @@ namespace YBR.EditorTools
 
             // Far farmhouses between the fruit trees and the far woods (ART-137's distance): the Munchkins' round
             // blue-domed house (Chapter 1's Tripo SM_MunchkinHouse, solid capsule), its door (-z) toward the road.
-            foreach (var (x, z) in new[] { (-34f, 33f), (35f, 34f), (-47f, -10f), (47f, -15f) })
+            // (They stood on the tile's wall at radius 48, hidden in the trees; the commander, 2026-10-31.)
+            foreach (var far in k_FarHouses)
             {
-                var at = OnGround(x, z);
-                var toCentre = new Vector3(-x, 0f, -z);
+                var at = OnGround(far.x, far.y);
+                var toCentre = new Vector3(-far.x, 0f, -far.y);
                 BuildMunchkinHouse(root, at, Quaternion.LookRotation(-toCentre).eulerAngles.y);
                 // Sunflowers in an arc before the door, none on the path to it.
                 for (int i = 0; i < 6; i++)
@@ -1062,6 +1065,7 @@ namespace YBR.EditorTools
                 || Vector2.Distance(flat, new Vector2(k_MunchkinSpot.x, k_MunchkinSpot.z)) < 2f
                 || Vector2.Distance(flat, new Vector2(k_Ch2Start.x, k_Ch2Start.z)) < 3f
                 || Vector2.Distance(flat, k_Ch2WrongBends[^1]) < 8f
+                || k_FarHouses.Any(h => Vector2.Distance(flat, h) < 6.5f)
                 || k_Ch2Wheat.Any(w => w.Contains(flat));
         }
 
@@ -1178,7 +1182,8 @@ namespace YBR.EditorTools
                 new[] {
                     new Vector3(k_Ch2House1.x, k_Ch2House1.z, 3.2f), new Vector3(k_Ch2House2.x, k_Ch2House2.z, 3.2f),
                     new Vector3(k_Ch2Fork.x, k_Ch2Fork.y, k_Ch2PlazaRadius + 0.3f), new Vector3(k_WellSpot.x, k_WellSpot.z, 1.4f),
-                    new Vector3(k_HaySpot.x + 2.5f, k_HaySpot.z, 3.5f) },
+                    new Vector3(k_HaySpot.x + 2.5f, k_HaySpot.z, 3.5f) }
+                    .Concat(k_FarHouses.Select(h => new Vector3(h.x, h.y, 3.2f))).ToArray(),
                 new[] { new Rect(k_Cornfield.xMin - 0.3f, k_Cornfield.yMin - 0.3f, k_Cornfield.width + 0.6f, k_Cornfield.height + 0.6f) },
                 new[] { new Vector3(-10f, -30f, 4f), new Vector3(10f, 20f, 4f), new Vector3(-12f, 12f, 4.5f) });
         }
