@@ -19,12 +19,15 @@ namespace YBR.EditorTools
         /// filled up to a density that goes from the chapter's own (measured 40-100 m in from the seam) to the
         /// average of it and the neighbour's (on the seam): meadow grass topping up the chapter's own fields
         /// (<see cref="GrassField.TopUp"/>, never doubling them), trees and undergrowth from the shared
-        /// <see cref="Forest"/>. Each chapter's measured densities are kept in SeamStats.json for its neighbours.
+        /// <see cref="Forest"/>. Each chapter's measured densities are kept in ProjectSettings/YBR_SeamStats.json for its neighbours.
         /// RoadClearance runs after, so nothing ends up on the road.
         /// </summary>
         public const float SeamFillBand = 40f;
 
-        const string k_SeamStatsPath = "Assets/_Project/Scenes/World/SeamStats.json";
+        // Outside Assets: inside, Unity kept the json mapped as a TextAsset and a rebuild's write failed with Win32
+        // IO 1224, losing the tile (第三章, 2026-10-31). Unity leaves unknown files in ProjectSettings alone.
+        const string k_SeamStatsPath = "ProjectSettings/YBR_SeamStats.json";
+        const string k_OldSeamStatsPath = "Assets/_Project/Scenes/World/SeamStats.json";
 
         [Serializable]
         class SeamSide
@@ -173,8 +176,9 @@ namespace YBR.EditorTools
         {
             try
             {
-                if (System.IO.File.Exists(k_SeamStatsPath))
-                    return JsonUtility.FromJson<SeamStats>(System.IO.File.ReadAllText(k_SeamStatsPath)) ?? new SeamStats();
+                string path = System.IO.File.Exists(k_SeamStatsPath) ? k_SeamStatsPath : k_OldSeamStatsPath;
+                if (System.IO.File.Exists(path))
+                    return JsonUtility.FromJson<SeamStats>(System.IO.File.ReadAllText(path)) ?? new SeamStats();
             }
             catch (Exception e)
             {
@@ -186,8 +190,25 @@ namespace YBR.EditorTools
         static void SaveSeamStats(SeamStats stats)
         {
             stats.Sides.Sort((a, b) => string.CompareOrdinal(a.Key, b.Key));
-            System.IO.File.WriteAllText(k_SeamStatsPath, JsonUtility.ToJson(stats, true));
-            AssetDatabase.ImportAsset(k_SeamStatsPath);
+            string json = JsonUtility.ToJson(stats, true);
+            // A failed write only costs the neighbours' newest numbers, never the tile being saved.
+            for (int attempt = 1; ; attempt++)
+            {
+                try
+                {
+                    System.IO.File.WriteAllText(k_SeamStatsPath, json);
+                    break;
+                }
+                catch (System.IO.IOException e)
+                {
+                    if (attempt >= 5)
+                    {
+                        Debug.LogWarning($"[YBR] SeamStats not saved ({e.Message}); the tile goes on with these numbers.");
+                        break;
+                    }
+                    System.Threading.Thread.Sleep(200 * attempt);
+                }
+            }
         }
     }
 }
