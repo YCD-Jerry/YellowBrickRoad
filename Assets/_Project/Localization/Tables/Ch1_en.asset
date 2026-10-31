@@ -412,6 +412,19 @@ MonoBehaviour:
       the North has kissed you, and no one will dare to harm you.
     m_Metadata:
       m_Items: []
+  - m_Id: 1910802490580992
+    m_Localized: Then she came close to Dorothy and kissed her gently on the forehead.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1910802662547456
+    m_Localized: The Emerald City is still a long way off. Come along, Toto, we'll
+      keep to the yellow brick road!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1910802662547457
+    m_Localized: The road of yellow brick wound on and on, far into the distance.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

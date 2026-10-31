@@ -68,6 +68,8 @@ namespace YBR.Narrative
         [Header("Storybook illustrations (ART queue; empty until painted)")]
         [SerializeField] Texture2D m_IntroArt;
         [SerializeField] Texture2D m_KissArt;
+        [Tooltip("The Witch of the North kissing Dorothy's forehead (ART-211), the page that replaced the acted kiss.")]
+        [SerializeField] Texture2D m_KissCutArt;
         [SerializeField] Texture2D[] m_EndArt;
 
         static Vector3 Flat(Vector3 v) => new(v.x, 0f, v.z);
@@ -229,6 +231,10 @@ namespace YBR.Narrative
             Sound?.PlayMusic(null, 3f);
             yield return m_Hud.ShowNarration(null, new[] { L("ch1_end_1"), L("ch1_end_2"), L("ch1_end_3") }, m_EndArt);
             yield return EndChapter(1, L("ch1_end_card"));
+            // On the big map she walks on into Chapter 2 herself: a word to send the player on up the road (the
+            // commander, 2026-10-31). She can walk, so the lines move on by themselves.
+            if (InWorld)
+                yield return Musing(4.5f, (Dorothy, L("ch1_dor_onward")), (null, L("ch1_narr_onward")));
         }
 
         // ---- 1-4 ----
@@ -426,11 +432,11 @@ namespace YBR.Narrative
                 (Dorothy, L("ch1_dor_016")),
                 (Witch, L("ch1_witch_014")));
 
-            // The kiss on her forehead: a soft shine she doesn't notice yet. A cut, not a walk (the user,
-            // 2026-10-28: "nobody needs to walk over for the kiss"): the view dips, she is close and bends
-            // to Dorothy's forehead, the view dips again and she stands where she stood.
+            // The kiss on her forehead: an illustrated page, not acted (the user, 2026-10-31: "make it a picture
+            // GPT draws, straight away"), turned with Space like the other storybook pages.
             m_Slate.SetActive(false);
-            yield return KissCut();
+            AudioDirector.PlayFlat("SFX-25", 0.5f);
+            yield return m_Hud.ShowNarration(null, new[] { L("ch1_kiss_cut") }, new Texture[] { m_KissCutArt });
             yield return FaceEachOther();
             yield return Conversation(
                 (Witch, L("ch1_witch_015")),
@@ -622,27 +628,6 @@ namespace YBR.Narrative
             }
         }
 
-        IEnumerator KissCut()
-        {
-            var stand = m_Witch.position;
-            var dorothy = m_Player.transform.position;
-            var toWitch = Flat(stand - dorothy);
-            toWitch = toWitch.sqrMagnitude > 0.01f ? toWitch.normalized : m_Player.transform.forward;
-            float lift = stand.y - GroundAt(stand);
-            var close = dorothy + toWitch * 0.62f;
-            close.y = GroundAt(close) + lift;
-
-            yield return m_Hud.FadeTo(1f, 0.35f);
-            m_Witch.SetPositionAndRotation(close, Quaternion.LookRotation(-toWitch));
-            m_Player.transform.rotation = Quaternion.LookRotation(toWitch);
-            yield return m_Hud.FadeTo(0f, 0.35f);
-            yield return Bow(m_Witch, 22f, 0.9f);
-            yield return KissGlow();
-            yield return m_Hud.FadeTo(1f, 0.35f);
-            m_Witch.SetPositionAndRotation(stand, Quaternion.LookRotation(-toWitch));
-            yield return m_Hud.FadeTo(0f, 0.35f);
-        }
-
         /// <summary>Onto the yellow brick road, then away along it until out of sight (the user, 2026-10-28).</summary>
         IEnumerator LeaveByTheRoad(Transform munchkin, float delay)
         {
@@ -680,17 +665,6 @@ namespace YBR.Narrative
                 for (int i = 0; i < m_Munchkins.Length; i++)
                     m_Munchkins[i].localRotation = rests[i];
             }
-        }
-
-        IEnumerator KissGlow()
-        {
-            AudioDirector.PlayAt("SFX-25", m_Player.transform.position, 0.5f);
-            for (float t = 0f; t < 1.6f; t += Time.deltaTime)
-            {
-                m_WarmGlow.intensity = 2.5f * Mathf.Sin(Mathf.PI * t / 1.6f);
-                yield return null;
-            }
-            m_WarmGlow.intensity = 0f;
         }
 
         /// <summary>

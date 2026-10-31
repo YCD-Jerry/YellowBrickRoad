@@ -282,7 +282,10 @@ namespace YBR.Gameplay
         /// </summary>
         void LateUpdate()
         {
-            if (m_Target == null || !m_Agent.enabled || !m_Agent.isOnNavMesh)
+            if (!m_Agent.enabled || !m_Agent.isOnNavMesh)
+                return;
+            KeepOffEveryone();
+            if (m_Target == null)
                 return;
             // Riding (she sits on the Lion, or he is carried by her) or one above the other: not side by side.
             if (m_Target.IsChildOf(transform) || transform.IsChildOf(m_Target) || Mathf.Abs(m_Target.position.y - transform.position.y) > 1.2f)
@@ -305,6 +308,64 @@ namespace YBR.Gameplay
                     along = -along;
                 m_Agent.Move(along * short_ * 1.5f);
             }
+        }
+
+        /// <summary>How far round him other characters are looked for (m).</summary>
+        const float k_NearbyRadius = 1.5f;
+
+        /// <summary>Added to another character's capsule for robes, skirts and arms (the capsule is the body only).</summary>
+        const float k_ClothesMargin = 0.1f;
+
+        static readonly Collider[] s_Nearby = new Collider[32];
+        static readonly Dictionary<Collider, bool> s_IsCharacter = new();
+
+        /// <summary>
+        /// Nobody overlaps him either (the user, 2026-10-31, Toto under the Witch of the North's skirt: "nobody should
+        /// ever overlap Toto"): every character near him (story figures, the Munchkins, the Witches, companions, any
+        /// chapter's people) pushes him straight out of its circle, its capsule plus a margin for clothes. A character
+        /// is a capsule or character controller on something with an Animator or a NavMeshAgent, so tree trunks,
+        /// doors and zones are not. Her (his target) is left to the step after, which knows her skirt and pace;
+        /// another companion moves half the way, as it does the other half.
+        /// </summary>
+        void KeepOffEveryone()
+        {
+            var centre = transform.position + Vector3.up * 0.5f;
+            int count = Physics.OverlapSphereNonAlloc(centre, k_NearbyRadius, s_Nearby, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                var other = s_Nearby[i];
+                if (other == null || !IsCharacter(other))
+                    continue;
+                var them = other.transform;
+                if (them.IsChildOf(transform) || transform.IsChildOf(them) || (m_Target != null && (them.IsChildOf(m_Target) || m_Target.IsChildOf(them))))
+                    continue;
+                float radius = (other is CapsuleCollider capsule ? capsule.radius : ((CharacterController)other).radius)
+                    * Mathf.Max(Mathf.Abs(them.lossyScale.x), Mathf.Abs(them.lossyScale.z));
+                var at = other.bounds.center;
+                if (Mathf.Abs(other.bounds.min.y - transform.position.y) > 1.2f)
+                    continue;
+                float need = radius + k_ClothesMargin + m_Stroll.Body;
+                var corrected = PartyStroll.Separate(at, transform.position, need, transform.forward);
+                var push = corrected - transform.position;
+                push.y = 0f;
+                if (push.sqrMagnitude < 1e-8f)
+                    continue;
+                if (other.GetComponentInParent<CompanionFollower>() != null)
+                    push *= 0.5f;
+                m_Agent.Move(push);
+            }
+        }
+
+        static bool IsCharacter(Collider collider)
+        {
+            if (s_IsCharacter.TryGetValue(collider, out bool known))
+                return known;
+            if (s_IsCharacter.Count > 512)
+                s_IsCharacter.Clear();      // scenes and tiles come and go; destroyed colliders need not stay
+            bool shaped = collider is CapsuleCollider || collider is CharacterController;
+            bool alive = shaped && (collider.GetComponentInChildren<Animator>(true) != null || collider.GetComponentInParent<NavMeshAgent>() != null);
+            s_IsCharacter[collider] = alive;
+            return alive;
         }
 
         void UpdateFollow(bool repath)

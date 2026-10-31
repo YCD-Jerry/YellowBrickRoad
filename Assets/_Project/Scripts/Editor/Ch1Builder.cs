@@ -144,7 +144,7 @@ namespace YBR.EditorTools
 
             // The silver shoes, set on the table, and the basket of bread.
             Mat("Silver", new Color(0.82f, 0.84f, 0.88f)).SetFloat("_Metallic", 0.85f);
-            var shoesOnTable = Shoes("ShoesOnTable", house.Root, new Vector3(-1.75f, k_FloorTop + 0.82f, -0.25f), 30f);
+            var shoesOnTable = Shoes("ShoesOnTable", house.Root, new Vector3(-1.75f, k_FloorTop + 0.75f, -0.25f), 30f);   // soles on the table top (1.0 m)
             var tableShoes = Spot("TableShoes", house.Root, new Vector3(-1.75f, k_FloorTop + 0.85f, -0.25f), UI("ui_prompt_shoes"), 1.7f, shoesOnTable.GetComponentInChildren<Renderer>());
             // The basket of bread (ART-126b, Tripo, SourceArt/blender/build/prop_build.py: 34 cm across, origin on
             // its base). No collider: it is picked up, and carried it would push Dorothy about.
@@ -184,12 +184,7 @@ namespace YBR.EditorTools
                 // shoes come out from under the house.
                 placed.transform.SetPositionAndRotation(new Vector3(3.30f, 0f, corner.position.z), Quaternion.Euler(0f, -90f, 0f));
                 var skin = TripoSkin("WitchFeetBeam");
-                // The shoes their own silver: the same picture, metallic and a little cooler.
-                var silver = Mat("Ch1_WitchShoesSilver", new Color(1.05f, 1.1f, 1.2f));
-                silver.SetTexture("_BaseMap", skin != null ? skin.GetTexture("_BaseMap") : null);
-                silver.SetFloat("_Metallic", 0.55f);     // white at 0.35, dark in the shade at 0.8 (2026-10-30)
-                silver.SetFloat("_Smoothness", 0.78f);
-                EditorUtility.SetDirty(silver);
+                var silver = SilverShoes();
                 Transform Part(string suffix) => placed.GetComponentsInChildren<Transform>().First(t => t.name.EndsWith(suffix));
                 beam = Part("_Beam").gameObject;
                 feet = Part("_Legs");
@@ -371,6 +366,8 @@ namespace YBR.EditorTools
             Texture2D Art(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Project/Art/Narration/{name}.png");
             Set(director, "m_IntroArt", Art("N1_Intro"));
             Set(director, "m_KissArt", Art("N1_KissMark"));
+            // The kiss itself (ART-211, N1_Kiss.png); the kiss mark's picture stands in until GPT's arrives.
+            Set(director, "m_KissCutArt", Art("N1_Kiss") ?? Art("N1_KissMark"));
             SetArray(director, "m_EndArt", new Object[] { Art("N1_End1"), Art("N1_End2"), Art("N1_End3") });
 
             if (s_FurnitureTemplate != null)
@@ -574,12 +571,69 @@ namespace YBR.EditorTools
         static Renderer FindRenderer(Transform root, string name) =>
             root.GetComponentsInChildren<Renderer>(true).FirstOrDefault(r => r.name == name);
 
-        /// <summary>A pair of soft silver slippers (a stand-in until the prop is modelled).</summary>
+        /// <summary>The silver shoes' own material: the Tripo feet's picture, metallic and a little cooler.</summary>
+        static Material SilverShoes()
+        {
+            var skin = TripoSkin("WitchFeetBeam");
+            var silver = Mat("Ch1_WitchShoesSilver", new Color(1.05f, 1.1f, 1.2f));
+            silver.SetTexture("_BaseMap", skin != null ? skin.GetTexture("_BaseMap") : null);
+            silver.SetFloat("_Metallic", 0.55f);     // white at 0.35, dark in the shade at 0.8 (2026-10-30)
+            silver.SetFloat("_Smoothness", 0.78f);
+            EditorUtility.SetDirty(silver);
+            return silver;
+        }
+
+        /// <summary>
+        /// The pair of silver shoes Dorothy carries in and tries on: the very shoes from under the house (ART-193's
+        /// _Shoes part, the user 2026-10-31: the table still had the old stand-ins), standing on their soles with
+        /// their middle at <paramref name="position"/> (its y the soles' height). Boxes only while there is no model.
+        /// </summary>
         static GameObject Shoes(string name, Transform parent, Vector3 position, float yaw)
         {
             var root = new GameObject(name);
             root.transform.SetParent(parent);
             root.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
+            var feetModel = PropModel($"{k_EnvironmentArt}/SM_WitchFeetBeam.fbx");
+            if (feetModel != null)
+            {
+                var placed = (GameObject)PrefabUtility.InstantiatePrefab(feetModel, root.transform);
+                placed.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+                var shoes = placed.GetComponentsInChildren<Renderer>().First(r => r.name.EndsWith("_Shoes"));
+                foreach (var renderer in placed.GetComponentsInChildren<Renderer>())
+                    if (renderer != shoes)
+                        renderer.gameObject.SetActive(false);
+                shoes.sharedMaterial = SilverShoes();
+                // On the model they are on her feet as she lies, toes up: tipped flat on their soles (the pitch that
+                // makes the pair lowest), then a girl's size, 24 cm long (they fit Dorothy, not the Witch).
+                var vertices = shoes.GetComponent<MeshFilter>().sharedMesh.vertices;
+                var toModel = Matrix4x4.TRS(shoes.transform.localPosition, shoes.transform.localRotation, shoes.transform.localScale);
+                float bestPitch = 0f, lowest = float.MaxValue, length = 0.24f;
+                for (float pitch = -70f; pitch <= 70f; pitch += 1f)
+                {
+                    var turn = Quaternion.Euler(pitch, 0f, 0f);
+                    float min = float.MaxValue, max = float.MinValue, back = float.MaxValue, front = float.MinValue;
+                    foreach (var v in vertices)
+                    {
+                        var p = turn * toModel.MultiplyPoint3x4(v);
+                        min = Mathf.Min(min, p.y);
+                        max = Mathf.Max(max, p.y);
+                        back = Mathf.Min(back, p.z);
+                        front = Mathf.Max(front, p.z);
+                    }
+                    if (max - min < lowest)
+                    {
+                        lowest = max - min;
+                        bestPitch = pitch;
+                        length = front - back;
+                    }
+                }
+                placed.transform.localRotation = Quaternion.Euler(bestPitch, 0f, 0f);
+                // Model units to the placed root's: its own import scale is in the prefab's local scale.
+                placed.transform.localScale *= 0.24f / Mathf.Max(0.01f, length * placed.transform.localScale.z);
+                var bounds = shoes.bounds;
+                placed.transform.position += new Vector3(position.x - bounds.center.x, position.y - bounds.min.y, position.z - bounds.center.z);
+                return root;
+            }
             for (int side = -1; side <= 1; side += 2)
                 Box("Shoe", root.transform, Vector3.zero, new Vector3(0.1f, 0.07f, 0.22f), "Silver", collider: false)
                     .transform.localPosition = new Vector3(side * 0.07f, 0f, 0f);
