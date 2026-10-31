@@ -56,20 +56,30 @@ PROPS = {
     "EC_CourtyardFountain": ("ec_courtyardfountain", "ec_courtyardfountain_tripo_h31_v1", -6.0, "Environment/Ch6"),  # ART-204, 6 across
     "EC_Shop_Clothes": ("ec_shop_clothes", "ec_shop_clothes_tripo_h31_v1", 6.0, "Environment/Ch6"),        # ART-205, 6 x 5 x 6
     "EC_ThroneWallBay": ("ec_throne_wallbay", "ec_throne_wallbay_tripo_h31_v2", 12.0, "Environment/Ch6"),  # ART-206, 4.7 x 12, 16 round the hall
-    # ART-207 v1: Tripo made part of a domed hall (wall ring with arched windows below, ribbed dome with a skylight),
-    # open on one side, not a whole dome; mirroring it did not close it. Delivered as is until a better source image.
-    "EC_ThroneDome": ("ec_throne_dome", "ec_throne_dome_tripo_h31_v1", -24.0, "Environment/Ch6"),
+    # ART-207 v2 (2026-10-31): the whole closed dome from GPT's three-quarter view (v1 was half a domed hall, open on
+    # one side). 24 across.
+    "EC_ThroneDome": ("ec_throne_dome", "ec_throne_dome_tripo_h31_v2", -24.0, "Environment/Ch6"),
     # Chapter 5's creatures (docs/chapters/ch5_poppy_field.md placeholder sizes; the Chapter 5 session wires them).
     # Static SM_ versions from the P2.0 multiview exports; by length (negative = longest horizontal) for the mice.
     "MouseQueen": ("mouse_queen", "mouse_queen_tripo_p2_v1", -0.30, "Environment/Ch5"),   # ART-171 v2, a little bigger than a mouse
     "FieldMouse": ("field_mouse", "field_mouse_tripo_p2_v1", -0.22, "Environment/Ch5"),   # ART-171b, 0.22 m with tail
     "Stork": ("stork", "stork_tripo_p2_v1", 1.3, "Environment/Ch5"),                      # ART-173, 1.3 m tall standing
+    # ART-194: Dorothy's silver shoes side by side, 22 cm long (a twelve-year-old's), origin between their soles.
+    "SilverShoes": ("silver_shoes", "silver_shoes_tripo_h31_v1", -0.22, "Environment/Ch1"),
 }
 
 
 # Seen from inside as well (the throne room's dome): the faces are doubled with flipped normals, so it shows from
 # below whatever the material's culling.
 DOUBLE_SIDED = {"EC_ThroneDome"}
+
+# Tripo closes a dome with a flat floor across its rim; from inside the hall that floor is all one would see. Faces
+# low down (the bottom tenth) that look straight down are removed first, so the doubled inside shows instead.
+OPEN_BOTTOM = {"EC_ThroneDome"}
+
+# Base colours turned towards brushed silver: Tripo's light removal left ART-194's silver as ivory. Light, pale
+# pixels (the uppers, the strap, the button) lose their warm cast; the brown soles, heels and linings stay.
+SILVER = {"SilverShoes"}
 
 
 def build(root, only=None):
@@ -100,6 +110,16 @@ def build(root, only=None):
         for v in body.data.vertices:
             v.co = (v.co - base) * scale
         bpy.ops.object.shade_smooth()
+        if name in OPEN_BOTTOM:
+            import bmesh
+            bm = bmesh.new()
+            bm.from_mesh(body.data)
+            height_m = (hi.z - lo.z) * scale
+            floor = [f for f in bm.faces if f.normal.z < -0.9 and f.calc_center_median().z < 0.1 * height_m]
+            bmesh.ops.delete(bm, geom=floor, context="FACES")
+            bm.to_mesh(body.data)
+            bm.free()
+            print(f"[new_prop] {name}: removed {len(floor)} floor faces")
         if name in DOUBLE_SIDED:
             bpy.ops.object.mode_set(mode="EDIT")
             bpy.ops.mesh.select_all(action="SELECT")
@@ -126,6 +146,19 @@ def build(root, only=None):
               f"front {'-Y' if abs(lo.y) > abs(hi.y) else '+Y'} by extent -> {out}")
 
 
+def silver(image):
+    """Light, unsaturated pixels to a cool brushed silver; saturated or dark ones (leather, wood) as they were."""
+    import numpy as np
+    from PIL import Image
+    rgb = np.asarray(image).astype(np.float32) / 255
+    lum = rgb @ np.array([0.299, 0.587, 0.114], np.float32)
+    sat = rgb.max(axis=2) - rgb.min(axis=2)
+    weight = np.clip((lum - 0.45) / 0.2, 0, 1) * np.clip((0.35 - sat) / 0.15, 0, 1)
+    grey = (lum * 0.92)[..., None] * np.array([0.97, 1.0, 1.04], np.float32)
+    out = rgb * (1 - weight[..., None]) + grey * weight[..., None]
+    return Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8))
+
+
 def to_png(folder):
     """Outside Blender: every T_*_BaseColor.jpeg/.jpg in `folder` becomes a PNG (Unity's builders load the PNG)."""
     from PIL import Image
@@ -134,7 +167,10 @@ def to_png(folder):
         # Only this script's own exports (JPEG from Tripo); older props such as the basket keep their .jpg.
         if low.startswith("t_") and low.endswith((".jpeg", ".jpg")) and "basecolor" in low and f != "T_Basket_BaseColor.jpg":
             src = os.path.join(folder, f)
-            Image.open(src).convert("RGB").save(os.path.join(folder, os.path.splitext(f)[0] + ".png"))
+            image = Image.open(src).convert("RGB")
+            if any(f == f"T_{name}_BaseColor{os.path.splitext(f)[1]}" for name in SILVER):
+                image = silver(image)
+            image.save(os.path.join(folder, os.path.splitext(f)[0] + ".png"))
             os.remove(src)
             print(f"[new_prop] {f} -> .png")
 

@@ -2059,7 +2059,8 @@ Four panels in a row, the same camera in each: looking from the doorway of a gre
 
 
 ### [ART-194] 一双银鞋（道具设定图，给 Tripo）
-- 状态：已出图待 Claude 审核
+- 状态：通过，已建模（2026-10-31，美术流水线）：Tripo H3.1（四分之三单图）3724 三角面 → `Assets/_Project/Art/Environment/Ch1/SM_SilverShoes.fbx` + `T_SilverShoes_BaseColor.png`，鞋长 0.22 m、宽 0.16 m、高 0.08 m，原点在两只鞋底中间；源文件 `SourceArt/tripo/silver_shoes/`。去光照后鞋面成了象牙色，`tripo_new_prop.py` 的 SILVER 把浅色部分调回冷银灰，鞋底、鞋跟、内衬不动。对照图 `docs/reviews/shoes-dome-20261031/shoes.png`。
+- Claude 审核（2026-10-31，美术流水线）：通过：尖头、平跟、一颗扣子的横带、细花纹，五个视图一致，不是红宝石鞋；颜色偏暖的银，建模时校正。
 - 内容：和 ART-193 里一模一样的银鞋，一双并排放着，空鞋。尖头、平跟、细花纹、一颗小扣子，柔和的银色。原著说多萝西穿上正合脚：12 岁女孩的尺码（鞋长约 22 cm）。
 - 视图：正面、侧面、俯视、背面（鞋跟）、四分之三，灰底 #808080，无文字、无阴影。
 - 英文提示词：*Prop concept sheet, five views (front, side, top, back of the heels, three-quarter) on a flat #808080 grey background, no text, no shadows. A pair of empty silver shoes for a twelve-year-old girl (about 22 cm long): pointed toes, flat heels, a fine engraved floral pattern and one small round button on each; soft brushed silver, not chrome. Storybook illustration style matching the 1900 Wonderful Wizard of Oz (Denslow era); NOT ruby slippers, NOT the 1939 film.*
@@ -2220,7 +2221,7 @@ One repeatable bay of the inside wall of the round throne room of Oz, seen from 
 - ChatGPT 备注：内置 image_gen。墙底翡翠突饰可能影响重复拼接，弧度和尺寸需建模校准。
 
 ### [ART-207] EC_ThroneDome 觐见室穹顶（给 Tripo）
-- 状态：v2 审核通过，Tripo H3.1 生成中（2026-10-31，美术流水线）
+- 状态：v2 已建模（2026-10-31，美术流水线）：Tripo H3.1 11k 面，完整闭合；删掉 Tripo 封在底边的平板（865 面）再做双面，从下往上看是肋拱、翡翠和天窗。`SM_EC_ThroneDome.fbx` 同路径替换：24 × 23.8 m，高 8.5 m（比规格 6 m 高，第五章可压 y 轴），20,304 三角面。对照图 `docs/reviews/shoes-dome-20261031/dome.png`。
 - Claude 审核 v2（2026-10-31，美术流水线）：通过。三张都是完整闭合的穹顶：底边一整圈圆环，没有墙、没有剖面、没有开口；侧视宽高比约 3.5:1，和 24 × 6 的规格接近；16 根金肋、肋间菱形翡翠，和 v1 是一套。顶上天窗画成实心宝石，这没关系：在游戏里从下面往上看时它就是一块透光的绿宝石盖，构建时照样做成双面。用四分之三斜视图（`_threequarter`）单图送 H3.1。
 - Claude 审核（2026-10-30，美术流水线）：通过：仰视看是肋拱加中央天窗，侧视画成了外观。模型里穹顶要从里面看，构建时做成双面或者把法线翻过来。
 - 接在 16 格墙上的穹顶，从下往上看：肋拱、镶大翡翠、正中圆形天窗（光从顶上来）。24 径 × 6 高。H3.1 4K，≤ 12k 面，不碰撞。
