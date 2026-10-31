@@ -2220,7 +2220,7 @@ One repeatable bay of the inside wall of the round throne room of Oz, seen from 
 - ChatGPT 备注：内置 image_gen。墙底翡翠突饰可能影响重复拼接，弧度和尺寸需建模校准。
 
 ### [ART-207] EC_ThroneDome 觐见室穹顶（给 Tripo）
-- 状态：待做 v2（已下单 2026-10-30）
+- 状态：v2 已出图待 Claude 审核
 - Claude 审核（2026-10-30，美术流水线）：通过：仰视看是肋拱加中央天窗，侧视画成了外观。模型里穹顶要从里面看，构建时做成双面或者把法线翻过来。
 - 接在 16 格墙上的穹顶，从下往上看：肋拱、镶大翡翠、正中圆形天窗（光从顶上来）。24 径 × 6 高。H3.1 4K，≤ 12k 面，不碰撞。
 - 参考图：仰视 + 侧面剖视。输出：`concept/ART-207_ec_throne_dome_v1.png` + `_below` `_side`。
@@ -2237,10 +2237,12 @@ The complete dome roof of the round throne room of Oz, seen from outside on its 
 ```
 
 
+- ChatGPT 备注 ART-207 v2：内置 image_gen；完整圆顶外观无墙体，侧视略带透视，顶部像实心宝石，天窗透光及建模效果需审核。
+
 ## Z. 森林里的苔藓石头（草稿，待总指挥下单；2026-10-30，美术流水线起草，第三章要）
 
 ### [ART-208] Rock_Mossy 林中苔藓石头（给 Tripo）
-- 状态：待做（已下单 2026-10-30，总指挥批准）
+- 状态：已出图待 Claude 审核
 - 第三章（森林统筹）要：用户在地图上看到林下植物包里的 SM_UG_Rock_Moss（Quaternius 低模，平涂灰色、只有一面绿），嫌它和 Tripo 大树不是一套，已经从共享森林里撤掉了。换成一块带贴图的苔藓石头，风格接 ART-195 古树、ART-196 高树（手绘、厚重、暖光下的绿和褐）。
 - 尺寸：约 1 m 宽、0.6–0.7 m 高；原点在底部中心；三角面 2,000 以内；单个 LOD。
 - 参考图：四分之三斜视一张，浅灰纯色底，无投影，无文字；石头本身要有明显的块面和裂纹，苔藓长在顶面和背阴的一侧，往下自然变薄，边上有几小撮蕨叶或草也可以（不要太多，Tripo 会把它们并成一块）。
@@ -2250,3 +2252,15 @@ The complete dome roof of the round throne room of Oz, seen from outside on its 
 ```text
 A single mossy forest boulder for a 3D game, about 1 m wide and 0.6 m tall, three-quarter view from slightly above: weathered grey-brown stone with clear chunky facets and a few cracks, thick soft green moss growing over the top and down the shaded side, thinning out naturally towards the ground, two or three tiny fern sprigs at its foot. Same hand-painted storybook style as an ancient oak with burls and moss: warm light, rich greens and browns. Plain light gray background, even soft studio light, no cast shadows, no text, nothing else in frame; clean readable shapes suitable for 3D modelling. {STYLE}
 ```
+
+- ChatGPT 备注 ART-208：内置 image_gen；苔藓偏叶状、蕨类较多，颜色偏黄绿，供建模审核。
+
+## AA. 第一章改名（2026-10-31，总指挥；用户决定）
+
+### [ART-209] 章名字图：第一章改名「芒奇金人 / The Munchkins」
+- 状态：待做（已下单 2026-10-31）
+- 为什么：用户 2026-10-31：「把第一章的名字《奥兹国的第一天》改成芒奇金人」。和其他章名一致（稻草人、铁皮人、胆小的狮子）。
+- 文字：中文「芒奇金人」；英文「The Munchkins」（键 `ch_name_1`）
+- 输出：`concept/lettering/LT_ch_name_1_zh_v2.png`、`LT_ch_name_1_en_v2.png`（不覆盖 v1）
+- 要求：**和现有 `LT_ch_name_2/3/4` 完全同一套字体风格、颜色、描边和尺寸**，并排放在一起要像一套；透明底，只有字。先打开 `LT_ch_name_2_zh.png`、`LT_ch_name_2_en.png` 对照。
+
