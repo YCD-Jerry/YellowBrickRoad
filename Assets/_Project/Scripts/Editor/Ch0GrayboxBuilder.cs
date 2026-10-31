@@ -1904,7 +1904,7 @@ namespace YBR.EditorTools
             Set(hud, "m_ContinueGroup", continueGroup);
             Set(hud, "m_ContinueText", continueText);
 
-            // Chapter title card (ART-062): the farmhouse alone on the prairie at dusk, name and ornament below.
+            // Chapter title card (ART-062): the farmhouse alone on the prairie at dusk, the name below.
             var card = FullScreen("TitleCard", root, Color.black);
             var painting = UiPicture("Painting", card.transform, "UI_PrologueCard", Vector2.zero, Vector2.one);
             // Each chapter's own card painting (UI_Card_ChN, ordered from GPT as ART-175 on) when it is in.
@@ -1915,25 +1915,9 @@ namespace YBR.EditorTools
             var cardTitleRect = (RectTransform)cardTitle.transform;
             cardTitleRect.anchorMin = new Vector2(0.1f, 0.14f);
             cardTitleRect.anchorMax = new Vector2(0.9f, 0.3f);
-            var cardOrnament = UiPicture("Ornament", cardTitle.transform, "UI_Ornament", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f));
-            var cardOrnamentRect = (RectTransform)cardOrnament.transform;
-            cardOrnamentRect.sizeDelta = new Vector2(620f, 80f);
-            cardOrnamentRect.anchoredPosition = new Vector2(0f, -14f);
+            // Only the painting, the lettering and Skip: no ornament, blurb or "Chapter N of 8" (the user, 2026-10-31).
             Set(hud, "m_CardGroup", card);
             Set(hud, "m_CardTitle", cardTitle);
-            // Under the name, one line about the chapter; above it, where it sits on the journey (B15).
-            var blurb = Text("Blurb", card.transform, font, 30f, warmWhite, TextAlignmentOptions.Center);
-            var blurbRect = (RectTransform)blurb.transform;
-            blurbRect.anchorMin = new Vector2(0.18f, 0.035f);
-            blurbRect.anchorMax = new Vector2(0.82f, 0.115f);
-            blurb.Text.lineSpacing = 12f;
-            Set(hud, "m_CardBlurb", blurb);
-            var progress = Text("Progress", card.transform, font, 26f, new Color(warmWhite.r, warmWhite.g, warmWhite.b, 0.8f), TextAlignmentOptions.Center);
-            var progressRect = (RectTransform)progress.transform;
-            progressRect.anchorMin = new Vector2(0.3f, 0.9f);
-            progressRect.anchorMax = new Vector2(0.7f, 0.96f);
-            progress.Text.characterSpacing = 6f;
-            Set(hud, "m_CardProgress", progress);
             // Codex's lettering on the card: the number above the name (or the chapter's own title
             // painting, ch_title_N: the prologue's weathered pewter 灰色的家 from ART-101/102).
             MenuUi.ConfigureTextures();

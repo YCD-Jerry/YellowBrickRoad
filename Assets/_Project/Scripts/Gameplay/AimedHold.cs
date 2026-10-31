@@ -20,6 +20,19 @@ namespace YBR.Gameplay
         [Tooltip("From the fist to where the held thing is centred, along the aim's x (m).")]
         [SerializeField] float m_Reach = 0.27f;
 
+        // Where it sits in the fist (as built). Turned off for the throw, it goes back there: left where the
+        // carry last put it, against the body, the turned wrist swung it through her hand (the user, 2026-10-31).
+        Vector3 m_RestPosition;
+        Quaternion m_RestRotation;
+
+        void Awake()
+        {
+            m_RestPosition = transform.localPosition;
+            m_RestRotation = transform.localRotation;
+        }
+
+        void OnDisable() => transform.SetLocalPositionAndRotation(m_RestPosition, m_RestRotation);
+
         public void Configure(Transform hand, Transform body, Quaternion aim, float reach)
         {
             m_Hand = hand;

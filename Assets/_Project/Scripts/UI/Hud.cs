@@ -57,16 +57,12 @@ namespace YBR.UI
         [SerializeField] GameObject m_BodyDivider;
 
         [Header("Title card")]
-        [Tooltip("Full-screen chapter card (ART-062) with the chapter name and the ornament (ART-061).")]
+        [Tooltip("Full-screen chapter card (ART-062): the painting, the chapter's lettering and Skip, nothing else (the user, 2026-10-31).")]
         [SerializeField] CanvasGroup m_CardGroup;
         [SerializeField] LocalizedTMP m_CardTitle;
         [Tooltip("Codex's lettering for the chapter number and name; the title text shows when a picture is missing.")]
         [SerializeField] ChoiceLettering m_CardNumber;
         [SerializeField] ChoiceLettering m_CardName;
-        [Tooltip("One line about the chapter, under its name (chN_card_blurb in the chapter's table; REFERENCE_SAC B15).")]
-        [SerializeField] LocalizedTMP m_CardBlurb;
-        [Tooltip("Where this chapter sits on the journey: \"Chapter N of 8\" (ui_card_progress / ui_card_prologue).")]
-        [SerializeField] LocalizedTMP m_CardProgress;
         [Tooltip("The card's painting; each chapter's own (UI_Card_ChN) when it has one, else the prologue's.")]
         [SerializeField] RawImage m_CardPainting;
         [Tooltip("UI_Card_Ch0..8 by chapter number; empty slots keep the painting already on the card.")]
@@ -122,7 +118,10 @@ namespace YBR.UI
             if (m_IllustrationGroup != null)
                 m_IllustrationGroup.alpha = 0f;
             if (m_CardGroup != null)
+            {
                 m_CardGroup.alpha = 0f;
+                StripTitleCard();
+            }
             if (m_SkipGroup != null)
             {
                 m_SkipGroup.alpha = 0f;
@@ -171,11 +170,114 @@ namespace YBR.UI
                          RectTransformUtility.RectangleContainsScreenPoint((RectTransform)m_SkipGroup.transform, mouse.position.ReadValue(), null);
             float target = NarrationShowing && !m_SkipRequested ? (hover ? 1f : 0.55f) : 0f;
             m_SkipGroup.alpha = Mathf.MoveTowards(m_SkipGroup.alpha, target, step);
-            if (NarrationShowing && ((hover && mouse.leftButton.wasPressedThisFrame) || GameInput.Pause.WasPressedThisFrame() || GameInput.Skip.WasPressedThisFrame()))
+            if (NarrationShowing && ((hover && mouse.leftButton.wasPressedThisFrame) || GameInput.Pause.WasPressedThisFrame()))
                 m_SkipRequested = true;
-            // E on a spoken line skips it, and the rest of its conversation (StoryDirector.Conversation / Musing).
-            if (m_Talking && !GamePause.IsPaused && GameInput.Skip.WasPressedThisFrame())
-                m_TalkSkipped = true;
+            // E: during a scene (Dorothy held still, or a page or card up) skip the whole of it; while she walks
+            // about, it skips just the conversation on screen. Space still goes line by line.
+            if (!s_SceneSkip && !GamePause.IsPaused && GameInput.Skip.WasPressedThisFrame())
+            {
+                if (NarrationShowing || !PlayerFree)
+                    BeginSceneSkip();
+                else if (m_Talking)
+                    m_TalkSkipped = true;
+            }
+            if (s_SceneSkip)
+                UpdateSceneSkip();
+            if (m_SkipCurtain != null)
+                m_SkipCurtain.alpha = Mathf.MoveTowards(m_SkipCurtain.alpha, s_SceneSkip ? 1f : 0f, Time.unscaledDeltaTime * (s_SceneSkip ? 8f : 2f));
+        }
+
+        // ---- Skipping a whole scene (E) ----
+        // The user, 2026-10-31: 「把 E 改成直接结束这一轮长长的对话或者剧情，直接进入角色活动的模式，和按空格区分开。」
+        // The scene isn't cut short: behind a black curtain it runs on at k_SkipSpeed with every line, page,
+        // card and fade passing at once, so all it sets (objective, who joins, props, where everyone stands)
+        // lands exactly as if watched. It ends when Dorothy has been free to move for a moment.
+
+        const float k_SkipSpeed = 12f;
+        const float k_SkipFreeSeconds = 0.5f;     // game time she must stay free before the curtain lifts
+        const float k_SkipLongest = 30f;          // real seconds: never left behind black
+
+        static bool s_SceneSkip;
+        CanvasGroup m_SkipCurtain;
+        PlayerController m_PlayerControl;
+        float m_SkipSince;
+        float m_FreeFor;
+
+        /// <summary>E is fast-forwarding through a scene.</summary>
+        public static bool SceneSkipping => s_SceneSkip;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => s_SceneSkip = false;
+
+        bool PlayerFree
+        {
+            get
+            {
+                if (m_Interactor == null)
+                    return true;
+                if (m_PlayerControl == null)
+                    m_PlayerControl = m_Interactor.GetComponent<PlayerController>();
+                return m_Interactor.enabled && (m_PlayerControl == null || m_PlayerControl.InputEnabled);
+            }
+        }
+
+        void BeginSceneSkip()
+        {
+            s_SceneSkip = true;
+            m_SkipSince = Time.unscaledTime;
+            m_FreeFor = 0f;
+            m_SkipRequested = true;
+            m_TalkSkipped = true;
+            Curtain();
+            AudioListener.volume = 0f;
+        }
+
+        void UpdateSceneSkip()
+        {
+            if (GamePause.IsPaused)
+                return;
+            Time.timeScale = k_SkipSpeed;
+            m_TalkSkipped = true;
+            if (NarrationShowing)
+                m_SkipRequested = true;
+            m_FreeFor = PlayerFree && !NarrationShowing ? m_FreeFor + Time.deltaTime : 0f;
+            if (m_FreeFor > k_SkipFreeSeconds || Time.unscaledTime - m_SkipSince > k_SkipLongest)
+                EndSceneSkip();
+        }
+
+        void EndSceneSkip()
+        {
+            if (!s_SceneSkip)
+                return;
+            s_SceneSkip = false;
+            if (!GamePause.IsPaused)
+                Time.timeScale = 1f;
+            AudioListener.volume = GameSettings.Master;
+            if (m_TalkRuns == 0)
+                m_TalkSkipped = false;
+        }
+
+        void OnDestroy() => EndSceneSkip();
+
+        /// <summary>The black over everything (fade and Skip too) while a scene is skipped; made once.</summary>
+        void Curtain()
+        {
+            if (m_SkipCurtain != null || m_Fade == null)
+                return;
+            var host = new GameObject("SkipCurtain", typeof(RectTransform), typeof(CanvasGroup), typeof(Image));
+            var rect = (RectTransform)host.transform;
+            rect.SetParent(m_Fade.transform.parent, false);
+            rect.SetAsLastSibling();
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            var image = host.GetComponent<Image>();
+            image.color = Color.black;
+            image.raycastTarget = false;
+            m_SkipCurtain = host.GetComponent<CanvasGroup>();
+            m_SkipCurtain.alpha = 0f;
+            m_SkipCurtain.blocksRaycasts = false;
+            m_SkipCurtain.interactable = false;
         }
 
         // ---- Objective and tutorial ----
@@ -293,7 +395,7 @@ namespace YBR.UI
         {
             if (m_TalkRuns == 0)
                 m_TalkSkipped = false;      // a line said on its own: E skips just it
-            if (m_TalkSkipped)
+            if (m_TalkSkipped || s_SceneSkip)
                 yield break;
             m_Talking = true;
             try
@@ -348,7 +450,7 @@ namespace YBR.UI
         public IEnumerator ShowNarration(LocalizedString title, LocalizedString[] paragraphs, Texture[] images)
         {
             NarrationShowing = true;
-            m_SkipRequested = false;
+            m_SkipRequested = s_SceneSkip;
             m_ContinueGroup.alpha = 0f;
             m_NarrationBodyGroup.alpha = 0f;
             bool illustrated = images != null && System.Array.Exists(images, i => i != null);
@@ -477,7 +579,7 @@ namespace YBR.UI
             if (m_CardGroup == null)
                 yield break;
             NarrationShowing = true;
-            m_SkipRequested = false;
+            m_SkipRequested = s_SceneSkip;
             yield return title.GetLocalizedStringAsync();
             m_CardTitle.Set(title);
             if (chapter >= 0 && m_CardNumber != null && m_CardName != null)
@@ -488,16 +590,22 @@ namespace YBR.UI
             }
             if (chapter >= 0 && m_CardPainting != null && m_CardPaintings != null && chapter < m_CardPaintings.Length && m_CardPaintings[chapter] != null)
                 m_CardPainting.texture = m_CardPaintings[chapter];
-            if (chapter >= 0 && m_CardBlurb != null)
-                m_CardBlurb.Set(Loc.Get("Ch" + chapter, $"ch{chapter}_card_blurb"));
-            if (chapter >= 0 && m_CardProgress != null)
-                m_CardProgress.Set(Loc.Get(Loc.UI, chapter == 0 ? "ui_card_prologue" : "ui_card_progress"),
-                    // The prologue is the map's first stop but not a numbered chapter: "Chapter N of 8".
-                    text => string.Format(text, chapter, GameSettings.ChapterCount - 1));
             yield return Skippable(FadeGroup(m_CardGroup, 1f, 1.2f));
             yield return Skippable(WaitForAdvanceOr(holdSeconds));
             yield return FadeGroup(m_CardGroup, 0f, m_SkipRequested ? 0.35f : 1f);
             NarrationShowing = false;
+        }
+
+        /// <summary>
+        /// The card is the painting, the chapter's lettering and Skip only (the user, 2026-10-31): no "Chapter N of 8"
+        /// at the top, no ornament under the name, no line of white text under it. Scenes built before then still
+        /// carry those pieces; they are switched off here (the banner copies the card's title, so it loses them too).
+        /// </summary>
+        void StripTitleCard()
+        {
+            foreach (var piece in m_CardGroup.GetComponentsInChildren<Transform>(true))
+                if (piece.name is "Progress" or "Blurb" || (piece.name == "Ornament" && m_CardTitle != null && piece.parent == m_CardTitle.transform))
+                    piece.gameObject.SetActive(false);
         }
 
         CanvasGroup m_Banner;
@@ -556,7 +664,7 @@ namespace YBR.UI
         static IEnumerator WaitForAdvanceOr(float seconds)
         {
             yield return null;
-            for (float t = 0f; t < seconds; )
+            for (float t = 0f; t < seconds && !s_SceneSkip; )
             {
                 if (!GamePause.IsPaused)
                 {
@@ -577,7 +685,7 @@ namespace YBR.UI
 
         static IEnumerator Wait(float seconds)
         {
-            for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)
+            for (float t = 0f; t < seconds && !s_SceneSkip; t += Time.unscaledDeltaTime)
                 yield return null;
         }
 
@@ -587,7 +695,7 @@ namespace YBR.UI
         {
             // Skip the frame that may still carry the press which opened this page; while paused, Space is the menu's.
             yield return null;
-            while (GamePause.IsPaused || !GameInput.Advance.WasPressedThisFrame())
+            while (!s_SceneSkip && (GamePause.IsPaused || !GameInput.Advance.WasPressedThisFrame()))
                 yield return null;
         }
 
@@ -602,8 +710,9 @@ namespace YBR.UI
 
         static IEnumerator FadeGroup(CanvasGroup group, float target, float seconds)
         {
+            // While a scene is skipped every fade is instant (the curtain hides it all).
             float start = group.alpha;
-            for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)
+            for (float t = 0f; t < seconds && !s_SceneSkip; t += Time.unscaledDeltaTime)
             {
                 group.alpha = Mathf.Lerp(start, target, t / seconds);
                 yield return null;

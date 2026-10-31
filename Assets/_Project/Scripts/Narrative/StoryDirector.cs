@@ -331,7 +331,7 @@ namespace YBR.Narrative
         /// <summary>A conversation: each (speaker, line) waits for Space. A null speaker is narration.</summary>
         protected IEnumerator Conversation(params (LocalizedString speaker, LocalizedString line)[] lines)
         {
-            // E skips the rest of the conversation (the user, 2026-10-28); Space still goes line by line.
+            // E skips the whole scene, or while she walks about the rest of this conversation (Hud); Space goes line by line.
             m_Hud.BeginTalkRun();
             try
             {

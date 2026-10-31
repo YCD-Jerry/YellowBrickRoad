@@ -19,7 +19,7 @@ namespace YBR.Core
         public static InputAction Interact { get { EnsureEnabled(); return s_Interact; } }
         public static InputAction Advance { get { EnsureEnabled(); return s_Advance; } }
         public static InputAction Pause { get { EnsureEnabled(); return s_Pause; } }
-        /// <summary>E skips the rest of a conversation or a narration page (the user, 2026-10-28). Interact stays F.</summary>
+        /// <summary>E skips the whole scene, to where Dorothy can move again (the user, 2026-10-31; Hud). Space goes line by line; interact stays F.</summary>
         public static InputAction Skip { get { EnsureEnabled(); return s_Skip; } }
         /// <summary>M opens the journey map over the game, P the settings (the user, 2026-10-30); again or Esc closes.</summary>
         public static InputAction Map { get { EnsureEnabled(); return s_MapKey; } }
