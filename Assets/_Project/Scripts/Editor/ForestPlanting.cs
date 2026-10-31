@@ -72,7 +72,17 @@ namespace YBR.EditorTools
                 public GameObject Asset;
                 public Material[] Skins;
                 public Material BillboardMaterial;
+                /// <summary>The opaque far LODs' materials, [level 1 or 2 - 1][tint]; null when the kind still has billboards.</summary>
+                public Material[][] FarSkins;
             }
+
+            /// <summary>
+            /// Where each kind's opaque far LODs are (SourceArt/blender/build/tree_far_lods.py): its own model as LOD0, then
+            /// closed shells of the whole tree, about 600 and 110 triangles, with textures baked from the model. They replace
+            /// the alpha billboards, which with the switches to them made 77% of the far-tree flicker measured in Play mode
+            /// (the user, 2026-10-31: "just one thing: don't let those trees flicker any more").
+            /// </summary>
+            const string k_FarFolder = "Assets/_Project/Art/Environment/Forest/Far";
 
             /// <summary>The road's half width (the bricks) and the strip beside it kept clear of everything.</summary>
             public const float RoadHalfWidth = 1.6f, RoadClear = 0.5f;
@@ -135,7 +145,11 @@ namespace YBR.EditorTools
                 m_NoiseZ = R() * 500f;
                 foreach (var k in k_Kinds)
                 {
-                    var asset = PropModel(k.path);
+                    if (k.edge <= 0f && k.core <= 0f)
+                        continue;
+                    string farPath = $"{k_FarFolder}/SM_Tree_{k.name}.fbx";
+                    bool far = AssetImporter.GetAtPath(farPath) is ModelImporter;
+                    var asset = PropModel(far ? farPath : k.path);
                     if (asset == null)
                         continue;
                     var kind = new Kind { Name = k.name, Path = k.path, Height = k.height, Trunk = k.trunk, Edge = k.edge, Core = k.core, Asset = asset };
@@ -143,7 +157,10 @@ namespace YBR.EditorTools
                     var texture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{folder}/T_Tree_{k.name}_BaseColor.png");
                     var skin = texture != null ? ForestSkin(k.name, folder, texture) : null;
                     kind.Skins = skin == null ? null : k_Tints.Select((tint, i) => Tinted(skin, $"Forest_Tree_{k.name}_{(char)('A' + i)}", tint)).ToArray();
-                    kind.BillboardMaterial = ForestBillboard(k.name, folder);
+                    if (far)
+                        kind.FarSkins = new[] { 1, 2 }.Select(level => FarSkins(k.name, level)).ToArray();
+                    else
+                        kind.BillboardMaterial = ForestBillboard(k.name, folder);
                     m_Kinds.Add(kind);
                 }
             }
@@ -265,19 +282,27 @@ namespace YBR.EditorTools
                     Object.DestroyImmediate(tree);
                     return null;
                 }
-                var skin = kind.Skins?[m_Random.Next(kind.Skins.Length)];
+                int tint = kind.Skins == null ? 0 : m_Random.Next(kind.Skins.Length);
+                var skin = kind.Skins?[tint];
                 foreach (var renderer in tree.GetComponentsInChildren<Renderer>())
                 {
-                    bool far = renderer.name.EndsWith("_LOD1") || renderer.name.EndsWith("_LOD2");
-                    var material = far ? kind.BillboardMaterial : skin;
+                    int level = renderer.name.EndsWith("_LOD1") ? 1 : renderer.name.EndsWith("_LOD2") ? 2 : 0;
+                    var material = level == 0 ? skin : kind.FarSkins != null ? kind.FarSkins[level - 1][tint] : kind.BillboardMaterial;
                     if (material != null)
                         renderer.sharedMaterial = material;
-                    renderer.shadowCastingMode = far ? ShadowCastingMode.Off : ShadowCastingMode.On;
+                    // The near shell keeps casting so the shadow does not pop at the switch; the far one is past the
+                    // shadow distance anyway.
+                    renderer.shadowCastingMode = level == 0 || (level == 1 && kind.FarSkins != null) ? ShadowCastingMode.On : ShadowCastingMode.Off;
                 }
                 if (tree.TryGetComponent<LODGroup>(out var lods))
                 {
                     Renderer[] Level(string suffix) => tree.GetComponentsInChildren<Renderer>().Where(r => r.name.EndsWith(suffix)).ToArray();
-                    if (kind.BillboardMaterial != null)
+                    if (kind.FarSkins != null)
+                        // Model to about 20-25 m, the 600-triangle shell to about 60 m, the 110-triangle shell beyond: nothing
+                        // with alpha (the switches between opaque shells did not add flicker in Play mode), and Chapter 4's
+                        // densest view stays under the 1M budget.
+                        lods.SetLODs(new[] { new LOD(kind.Name == "Tall" ? 0.5f : 0.35f, Level("_LOD0")), new LOD(0.12f, Level("_LOD1")), new LOD(0.006f, Level("_LOD2")) });
+                    else if (kind.BillboardMaterial != null)
                         // The full model only within about 25 m (these trees are 7-14 m tall: at Chapter 1's 0.12 they stayed
                         // full to 65 m and a forest view drew over a million triangles), the billboards beyond. The ancient and
                         // tall trees (12-14 m, wide crowns) switch earlier: at 0.3 Chapter 4's densest view reached 970k.
@@ -540,6 +565,23 @@ namespace YBR.EditorTools
                 material.enableInstancing = true;
                 EditorUtility.SetDirty(material);
                 return material;
+            }
+
+            /// <summary>A far shell's material per tint, on its own baked texture, tinted as the model's skins so the switch
+            /// does not change colour.</summary>
+            static Material[] FarSkins(string name, int level)
+            {
+                var picture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{k_FarFolder}/T_Tree_{name}_Far{level}.png");
+                return k_Tints.Select((tint, i) =>
+                {
+                    var material = Mat($"Forest_TreeFar_{name}_{level}_{(char)('A' + i)}", Color.white);
+                    material.SetTexture("_BaseMap", picture);
+                    material.SetColor("_BaseColor", tint);
+                    material.SetFloat("_Smoothness", 0.15f);
+                    material.enableInstancing = true;
+                    EditorUtility.SetDirty(material);
+                    return material;
+                }).ToArray();
             }
 
             static Material ForestBillboard(string name, string folder)
