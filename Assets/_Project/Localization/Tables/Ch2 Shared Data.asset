@@ -267,6 +267,22 @@ MonoBehaviour:
     m_Key: ch2_card_blurb
     m_Metadata:
       m_Items: []
+  - m_Id: 1470064778797056
+    m_Key: ch2_prompt_chat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1470064908820480
+    m_Key: ch2_far_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1470064908820481
+    m_Key: ch2_far_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1470064908820482
+    m_Key: ch2_far_3
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

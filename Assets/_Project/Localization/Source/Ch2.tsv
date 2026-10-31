@@ -65,6 +65,10 @@ ch2_obj_forest	走向森林的边缘	Walk to the edge of the forest
 # Prompts
 ch2_prompt_look	F  看一看	F  Take a look
 ch2_prompt_free	按住 F  助力稻草人重回地面	Hold F  Help the Scarecrow back to the ground
+ch2_prompt_chat	F  聊几句	F  Have a word
+ch2_far_1	瞧，就是她，从东边来的女巫小姑娘！今年我们的庄稼长得从来没这么好过。	Look, it is she, the little witch from the east! Our fields have never grown so well as this year.
+ch2_far_2	那边玉米地里的稻草人，前天才扎好立起来，是专门吓唬乌鸦的。	The Scarecrow in the cornfield yonder was only put up the day before yesterday, to keep the crows off the corn.
+ch2_far_3	天黑前要是走累了，路边哪户人家都会请你进屋歇脚。芒奇金人从不让客人饿着肚子走。	If you tire before dark, any house along the road will take you in. A Munchkin never lets a guest go hungry.
 # Hints (after a minute without progress)
 ch2_hint_road	黄砖路一直往北去，托托已经跑到前面了。	The yellow brick road runs on north. Toto has run ahead.
 ch2_hint_scarecrow	玉米地里那个稻草人……他好像在看你。	That Scarecrow in the cornfield... he seems to be looking at you.

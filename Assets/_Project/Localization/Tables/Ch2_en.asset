@@ -305,6 +305,25 @@ MonoBehaviour:
       a Scarecrow in a cornfield who wants some brains.
     m_Metadata:
       m_Items: []
+  - m_Id: 1470064778797056
+    m_Localized: F  Have a word
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1470064908820480
+    m_Localized: Look, it is she, the little witch from the east! Our fields have
+      never grown so well as this year.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1470064908820481
+    m_Localized: The Scarecrow in the cornfield yonder was only put up the day before
+      yesterday, to keep the crows off the corn.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1470064908820482
+    m_Localized: If you tire before dark, any house along the road will take you
+      in. A Munchkin never lets a guest go hungry.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

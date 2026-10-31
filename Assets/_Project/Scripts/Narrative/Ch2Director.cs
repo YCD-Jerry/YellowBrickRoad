@@ -33,6 +33,8 @@ namespace YBR.Narrative
         [SerializeField] float m_RoadHalfWidth = 1.6f;
         [Tooltip("Things by the road Dorothy remarks on when she passes: Well, Hay, House.")]
         [SerializeField] Transform[] m_RoadSpots;
+        [Tooltip("F on the Munchkin at his gate: he turns to her, nods and says his few lines (Ch2.tsv ch2_far_n).")]
+        [SerializeField] Interactable m_FarmerTalk;
         [Tooltip("The roadside by the cornfield, where she first sees the Scarecrow.")]
         [SerializeField] Transform m_Cornfield;
         [SerializeField] Transform m_Fork;
@@ -78,6 +80,8 @@ namespace YBR.Narrative
             // This chapter's own things first (on the big map the tile wakes long before its turn).
             m_LookAtScarecrow.enabled = false;
             m_LiftFromPole.enabled = false;
+            if (m_FarmerTalk != null)
+                m_FarmerTalk.enabled = false;
             // He hangs on his pole: no walking until Dorothy lifts him down.
             m_ScarecrowAgent.enabled = false;
             m_ScarecrowFollower.enabled = false;
@@ -108,6 +112,7 @@ namespace YBR.Narrative
             m_Toto.Follow(m_Player.transform);
             m_Hud.SetObjective(L("ch2_obj_road"));
             Mark(m_Cornfield);
+            StartCoroutine(FarmerChat());
             yield return Musing(4.5f, (Dorothy, L("ch2_dor_001")), (null, L("ch2_narr_blue")));
             yield return WalkTheFarms();
             Unmark(m_Cornfield);
@@ -180,6 +185,7 @@ namespace YBR.Narrative
         {
             m_LookAtScarecrow.enabled = false;
             m_LiftFromPole.enabled = false;
+            StartCoroutine(FarmerChat());       // he stays at his gate on the big map, as chatty as before
             if (m_Crows != null)
                 foreach (var crow in m_Crows)
                     if (crow != null)
@@ -233,6 +239,44 @@ namespace YBR.Narrative
                     m_Hud.Say(UI("spk_hint"), L("ch2_hint_road"));
                 }
                 yield return null;
+            }
+        }
+
+        /// <summary>How many lines the Munchkin at his gate says (ch2_far_1..n).</summary>
+        const int k_FarmerLines = 3;
+
+        bool m_FarmerOut;
+
+        /// <summary>
+        /// The Munchkin at his gate (the user, 2026-10-31, as Chapter 1's Munchkins at home): from when she sets off,
+        /// F on him and he turns to her, nods and says his few lines, which move on by themselves while she walks
+        /// (Musing), then looks back the way he was; as often as she likes. A line already showing comes first.
+        /// </summary>
+        IEnumerator FarmerChat()
+        {
+            if (m_FarmerOut || m_FarmerTalk == null)
+                yield break;
+            m_FarmerOut = true;
+            var figure = m_FarmerTalk.transform.parent;
+            var facing = figure.forward;
+            bool asked = false;
+            m_FarmerTalk.Interacted += _ => asked = true;
+            m_FarmerTalk.enabled = true;
+            while (true)
+            {
+                asked = false;
+                yield return new WaitUntil(() => asked);
+                if (m_Hud.Talking)
+                    continue;
+                m_FarmerTalk.enabled = false;
+                yield return Face(figure, m_Player.transform.position);
+                StartCoroutine(Bow(figure, 12f, 0.7f));
+                var lines = new (LocalizedString, LocalizedString)[k_FarmerLines];
+                for (int n = 0; n < k_FarmerLines; n++)
+                    lines[n] = (UI("spk_munchkin"), L($"ch2_far_{n + 1}"));
+                yield return Musing(4f, lines);
+                yield return Face(figure, figure.position + facing, 0.6f);
+                m_FarmerTalk.enabled = true;
             }
         }
 

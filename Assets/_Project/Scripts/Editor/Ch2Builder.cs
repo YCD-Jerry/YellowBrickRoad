@@ -178,6 +178,7 @@ namespace YBR.EditorTools
             Set(director, "m_RightRoad", rightRoad);
             SetVector2Array(director, "m_WrongRoadLine", s_Ch2Wrong);
             SetArray(director, "m_RoadSpots", spots.ToArray());
+            Set(director, "m_FarmerTalk", spots.First(s => s.name == "House").GetComponentInChildren<Interactable>());
             Set(director, "m_Cornfield", cornfieldSpot);
             Set(director, "m_Fork", fork);
             Set(director, "m_ForestEdge", forestEdge);
@@ -500,6 +501,9 @@ namespace YBR.EditorTools
         /// Munchkin by his gate who bows. Well and haystacks are solid; the figure is a story figure
         /// (capsule, kinematic). Returns the spots the director watches, named Well, Hay, House.
         /// </summary>
+        /// <summary>The Munchkin at his gate: one of Chapter 1's own-faced Tripo Munchkins (ART-127), not the old ART-124 one.</summary>
+        static string FarmerModel => System.IO.File.Exists($"{k_CharacterArt}/Munchkin/SK_MunchkinMoustache.fbx") ? "Munchkin/SK_MunchkinMoustache" : "Munchkin/SK_Munchkin";
+
         static List<Transform> BuildRoadside(Transform parent)
         {
             var spots = new List<Transform>();
@@ -550,8 +554,11 @@ namespace YBR.EditorTools
                 (new Vector2(6.5f, -16f), new Vector2(12f, -16f)) })
                 Fence(roadside, from, to);
             var munchkin = StoryFigure("MunchkinFarmer", roadside, OnGround(k_MunchkinSpot.x, k_MunchkinSpot.z, k_FigureHalfHeight), 270f,
-                new Color(0.3f, 0.44f, 0.84f), k_FigureHalfHeight, new Color(0.26f, 0.38f, 0.74f), "Munchkin/SK_Munchkin", 1f, out _);
+                new Color(0.3f, 0.44f, 0.84f), k_FigureHalfHeight, new Color(0.26f, 0.38f, 0.74f), FarmerModel, 1f, out _);
             munchkin.name = "House";      // the director's spot name: the house he came out of is behind him
+            // F to have a word with him, as with Chapter 1's Munchkins at home (Ch2Director.FarmerChat).
+            Spot("Talk", munchkin, munchkin.position + Vector3.up * 0.3f, Ch2("ch2_prompt_chat"), 1.8f,
+                munchkin.GetComponentsInChildren<Renderer>().FirstOrDefault());
             spots.Add(munchkin);
             return spots;
         }
@@ -991,28 +998,20 @@ namespace YBR.EditorTools
                     AddBoundsCapsule(rock, 0.9f);
             }
 
-            // Far farmhouses, blue-roofed, between the fruit trees and the far woods (ART-137's distance).
-            // Plain boxes until the Tripo house: SM_FarmhouseBlue, origin on its base's centre, door to +z. Solid.
+            // Far farmhouses between the fruit trees and the far woods (ART-137's distance): the Munchkins' round
+            // blue-domed house (Chapter 1's Tripo SM_MunchkinHouse, solid capsule), its door (-z) toward the road.
             foreach (var (x, z) in new[] { (-34f, 33f), (35f, 34f), (-47f, -10f), (47f, -15f) })
             {
                 var at = OnGround(x, z);
                 var toCentre = new Vector3(-x, 0f, -z);
-                var house = Ch2Prop("SM_FarmhouseBlue", root, at, Quaternion.LookRotation(toCentre).eulerAngles.y, placeholder =>
-                {
-                    Box("Walls", placeholder, placeholder.position + Vector3.up * 1.3f, new Vector3(4.4f, 2.6f, 4.4f), "Ch2_WellStone", collider: false)
-                        .transform.rotation = placeholder.rotation;
-                    Box("Roof", placeholder, placeholder.position + Vector3.up * 3.5f, new Vector3(5f, 1.8f, 5f), "Ch2_FenceBlue", collider: false)
-                        .transform.rotation = placeholder.rotation;
-                    Box("Door", placeholder, placeholder.position + Vector3.up * 0.9f + placeholder.forward * 2.21f, new Vector3(0.9f, 1.8f, 0.05f), "Wood", collider: false)
-                        .transform.rotation = placeholder.rotation;
-                });
-                var solid = house.gameObject.AddComponent<BoxCollider>();
-                solid.center = new Vector3(0f, 2.2f, 0f);
-                solid.size = new Vector3(5f, 4.4f, 5f);
+                BuildMunchkinHouse(root, at, Quaternion.LookRotation(-toCentre).eulerAngles.y);
+                // Sunflowers in an arc before the door, none on the path to it.
                 for (int i = 0; i < 6; i++)
                 {
                     float a = i * 0.5f - 1.25f;
-                    var f = at + Quaternion.Euler(0f, house.eulerAngles.y, 0f) * new Vector3(Mathf.Sin(a) * 3.4f, 0f, Mathf.Cos(a) * 3.4f);
+                    if (Mathf.Abs(a) < 0.3f)
+                        continue;
+                    var f = at + Quaternion.LookRotation(toCentre) * new Vector3(Mathf.Sin(a) * 3.6f, 0f, Mathf.Cos(a) * 3.6f);
                     PlaceSunflower(sunflowers, OnGround(f.x, f.z), toCentre, Range(0.85f, 1.05f));
                 }
             }
