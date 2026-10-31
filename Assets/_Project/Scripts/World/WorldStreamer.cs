@@ -38,6 +38,7 @@ namespace YBR.WorldMap
         readonly HashSet<int> m_Linked = new();
         readonly Dictionary<Transform, float> m_Stuck = new();
         bool m_Booted;
+        bool m_TotoWaiting;
 
         float m_NudgedAt = -999f;
 
@@ -175,6 +176,10 @@ namespace YBR.WorldMap
                     changed = true;
             if (!changed)
                 return;
+            // Toto placed before his tile had a NavMesh (it timed out): on it now.
+            var toto = WorldCast.Get(CastRole.Toto);
+            if (m_TotoWaiting && toto != null)
+                m_TotoWaiting = !Bring(toto, toto.position, true);
             foreach (var link in GetComponentsInChildren<NavMeshLink>(true))
             {
                 link.enabled = false;
@@ -225,6 +230,15 @@ namespace YBR.WorldMap
         {
             if (m_Loaded.ContainsKey(chapter) || !m_Loading.Add(chapter))
                 yield break;
+            // Already open (in the editor, Play pressed with the tile open): take it as it is, never load it twice.
+            var open = SceneManager.GetSceneByPath(WorldLayout.TilePath(chapter));
+            if (open.IsValid() && open.isLoaded)
+            {
+                m_Loaded[chapter] = open;
+                m_LoadedAt[chapter] = Time.time;
+                m_Loading.Remove(chapter);
+                yield break;
+            }
             var parameters = new LoadSceneParameters(LoadSceneMode.Additive);
 #if UNITY_EDITOR
             // In the editor a tile needn't be in the build's scene list.
@@ -277,14 +291,25 @@ namespace YBR.WorldMap
             return true;
         }
 
-        static void Bring(Transform who, Vector3 near)
+        /// <summary>
+        /// Puts him near there, on the NavMesh if there is one; `wake` also switches on an agent that was waiting
+        /// for one (Toto, saved off in the World). Never warps where there is no NavMesh ("Failed to create agent").
+        /// </summary>
+        static bool Bring(Transform who, Vector3 near, bool wake = false)
         {
-            if (NavMesh.SamplePosition(near, out var hit, 6f, NavMesh.AllAreas))
+            bool onMesh = NavMesh.SamplePosition(near, out var hit, 6f, NavMesh.AllAreas);
+            if (onMesh)
                 near = hit.position;
-            if (who.TryGetComponent<NavMeshAgent>(out var agent) && agent.isActiveAndEnabled)
+            who.TryGetComponent<NavMeshAgent>(out var agent);
+            if (agent != null && agent.isActiveAndEnabled && onMesh)
+            {
                 agent.Warp(near);
-            else
-                who.position = near;
+                return true;
+            }
+            who.position = near;
+            if (agent != null && wake && onMesh && !agent.enabled)
+                agent.enabled = true;
+            return agent == null || (onMesh && agent.enabled);
         }
 
         /// <summary>Dorothy and Toto where the chapter starts (its own start, carried to the map).</summary>
@@ -301,7 +326,7 @@ namespace YBR.WorldMap
             }
             var toto = WorldCast.Get(CastRole.Toto);
             if (toto != null)
-                Bring(toto, chunk.TotoStart != null ? chunk.TotoStart.position : m_Player.transform.position + m_Player.transform.right);
+                m_TotoWaiting = !Bring(toto, chunk.TotoStart != null ? chunk.TotoStart.position : m_Player.transform.position + m_Player.transform.right, true);
         }
 
         /// <summary>

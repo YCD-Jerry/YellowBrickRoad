@@ -24,13 +24,16 @@ namespace YBR.WorldMap
         [SerializeField] Transform m_ChapterStart;
         [Tooltip("Where Toto stands then.")]
         [SerializeField] Transform m_TotoStart;
+        [Tooltip("Agents the tile was saved with switched off, to switch on once its NavMesh is baked (no agent wakes with no NavMesh under it).")]
+        [SerializeField] NavMeshAgent[] m_HeldAgents = new NavMeshAgent[0];
 
-        /// <summary>Milliseconds of tile work per frame.</summary>
-        const float k_BudgetMs = 4f;
+        /// <summary>Milliseconds of tile work per frame; more while the loading screen hides the picture.</summary>
+        const float k_BudgetMs = 4f, k_LoadingBudgetMs = 40f;
 
         static readonly List<ChunkRoot> s_All = new();
         readonly Queue<(Object owner, IEnumerator steps)> m_Work = new();
         bool m_Baking;
+        float m_WokeAt;
 
         public static IReadOnlyList<ChunkRoot> All => s_All;
 
@@ -49,6 +52,9 @@ namespace YBR.WorldMap
             m_ChapterStart = chapterStart;
             m_TotoStart = totoStart;
         }
+
+        /// <summary>TileExport: these agents are saved off and switched on when the tile's NavMesh is ready.</summary>
+        public void HoldAgents(NavMeshAgent[] agents) => m_HeldAgents = agents ?? new NavMeshAgent[0];
 
         /// <summary>The tile a component belongs to, or null in a chapter's own scene.</summary>
         public static ChunkRoot Of(Component c) => c != null ? c.GetComponentInParent<ChunkRoot>(true) : null;
@@ -100,10 +106,21 @@ namespace YBR.WorldMap
             yield return null;
             while (m_Work.Count > 0)
                 yield return null;
+            float worked = Time.realtimeSinceStartup;
             var bake = StartBake(surface);
             // A bake that fails or never ends must not hold the tile (and its seam) shut.
             for (float t = 0f; bake != null && !bake.isDone && t < 30f; t += Time.unscaledDeltaTime)
                 yield return null;
+            float now = Time.realtimeSinceStartup;
+            UnityEngine.Debug.Log($"[YBR] Tile Ch{m_Chapter} ready {now - m_WokeAt:F1} s after waking: grass and roads {worked - m_WokeAt:F1} s, NavMesh {now - worked:F1} s");
+            // The agents held off until now go on the NavMesh where they stand (copies the cast dropped are gone).
+            foreach (var agent in m_HeldAgents)
+                if (agent != null && agent.gameObject.activeInHierarchy && !agent.enabled
+                    && NavMesh.SamplePosition(agent.transform.position, out var hit, 4f, NavMesh.AllAreas))
+                {
+                    agent.transform.position = hit.position;
+                    agent.enabled = true;
+                }
             // Agents that woke before there was a NavMesh under them: put them on it.
             foreach (var agent in GetComponentsInChildren<NavMeshAgent>())
                 if (agent.isActiveAndEnabled && !agent.isOnNavMesh)
@@ -135,6 +152,7 @@ namespace YBR.WorldMap
 
         void Awake()
         {
+            m_WokeAt = Time.realtimeSinceStartup;
             s_All.Add(this);
             if (WorldRig.Instance != null)
                 WorldCast.SettleTile(this);
@@ -147,7 +165,8 @@ namespace YBR.WorldMap
             if (m_Work.Count == 0)
                 return;
             var clock = Stopwatch.StartNew();
-            while (m_Work.Count > 0 && clock.Elapsed.TotalMilliseconds < k_BudgetMs)
+            float budget = YBR.UI.LoadingScreen.Showing ? k_LoadingBudgetMs : k_BudgetMs;
+            while (m_Work.Count > 0 && clock.Elapsed.TotalMilliseconds < budget)
             {
                 var (owner, steps) = m_Work.Peek();
                 bool more;

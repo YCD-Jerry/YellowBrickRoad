@@ -268,6 +268,14 @@ namespace YBR.EditorTools
             atmosphereHolder.transform.SetParent(root.transform, false);
             var chunk = root.AddComponent<ChunkRoot>();
             chunk.Configure(chapter, frame, start, toto != null ? totoStart : null);
+            // The tile's NavMesh is baked after it loads: an agent saved on would wake with nothing under it
+            // ("Failed to create agent", the commander, 2026-10-31), so the tile switches them on after the bake.
+            var held = root.GetComponentsInChildren<UnityEngine.AI.NavMeshAgent>(true).Where(a => a.enabled).ToArray();
+            foreach (var agent in held)
+                agent.enabled = false;
+            chunk.HoldAgents(held);
+            if (held.Length > 0)
+                log.AppendLine($"  {held.Length} agents held off until the NavMesh: {string.Join(", ", held.Select(a => a.name))}");
             if (toto == null)
                 Object.DestroyImmediate(totoStart.gameObject);
             var pose = WorldLayout.PoseOf(chapter);

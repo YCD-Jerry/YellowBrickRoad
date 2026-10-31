@@ -167,6 +167,7 @@ namespace YBR.Gameplay
         {
             m_Generation++;
             m_Chunks.Clear();
+            m_NearValid = false;
         }
 
         /// <summary>How many tufts were sown (for checks).</summary>
@@ -201,6 +202,7 @@ namespace YBR.Gameplay
             var toLocal = m_Tile != null ? transform.worldToLocalMatrix * m_Tile.transform.localToWorldMatrix : Matrix4x4.identity;
             var spotToWorld = transform.localToWorldMatrix * toLocal;
             m_LastToWorld = transform.localToWorldMatrix;
+            m_NearValid = false;
             LaneBounds();
             FindInteractions(spotToWorld.inverse);
             FindGround(spotToWorld);
@@ -215,21 +217,35 @@ namespace YBR.Gameplay
             int cells = Mathf.CeilToInt(2f * m_OuterRadius / m_ChunkSize);
             float origin = -cells * m_ChunkSize / 2f;
             var tufts = new List<(float rank, Matrix4x4 local, Vector4 data)>();
+            bool first = true;
             for (int cx = 0; cx < cells; cx++)
             {
                 for (int cz = 0; cz < cells; cz++)
                 {
-                    if (m_Tile != null && (cx > 0 || cz > 0))
+                    float x0 = m_Centre.x + origin + cx * m_ChunkSize, z0 = m_Centre.y + origin + cz * m_ChunkSize;
+                    // A chunk where nothing could grow costs nothing, not even a frame (the seam bands' fields are a
+                    // big circle cut down to a strip: 4096 chunks walked a frame each, a tile not ready for minutes).
+                    if (Barren(new Rect(x0, z0, m_ChunkSize, m_ChunkSize)))
+                        continue;
+                    if (m_Tile != null && !first)
                         yield return null;
+                    first = false;
                     if (generation != m_Generation)
                         yield break;
                     // Each chunk its own numbers, so no chunk's meadow depends on another's.
                     var random = new System.Random(m_Seed * 7919 + cx * 131 + cz);
                     float R() => (float)random.NextDouble();
                     tufts.Clear();
-                    float x0 = m_Centre.x + origin + cx * m_ChunkSize, z0 = m_Centre.y + origin + cz * m_ChunkSize;
+                    NearLanes(new Rect(x0, z0, m_ChunkSize, m_ChunkSize));
                     for (int gx = 0; gx < perSide; gx++)
                     {
+                        // A chunk is 50-300 ms of work: on the map it goes a few rows a frame.
+                        if (m_Tile != null && gx > 0 && gx % k_RowsPerStep == 0)
+                        {
+                            yield return null;
+                            if (generation != m_Generation)
+                                yield break;
+                        }
                         for (int gz = 0; gz < perSide; gz++)
                         {
                             float x = x0 + (gx + R()) * step, z = z0 + (gz + R()) * step;
@@ -552,6 +568,74 @@ namespace YBR.Gameplay
             return Mathf.Max(0f, d);
         }
 
+        /// <summary>Rows of a chunk's grid sown per step on the map.</summary>
+        const int k_RowsPerStep = 8;
+
+        // The lane segments near the chunk being sown: the only ones a point there can be close enough to for the
+        // road to thin or clear the grass (half its width and 0.5 m), so measuring to them alone gives the same
+        // answer as to the whole road, for a few of its hundreds of points (Density was most of a tile's load).
+        Rect m_NearArea;
+        bool m_NearValid;
+        readonly List<Vector2> m_NearA = new(), m_NearB = new();
+        int[] m_NearFrom = Array.Empty<int>();
+
+        void NearLanes(Rect area)
+        {
+            m_NearA.Clear();
+            m_NearB.Clear();
+            if (m_NearFrom.Length != m_Lanes.Length + 1)
+                m_NearFrom = new int[m_Lanes.Length + 1];
+            for (int i = 0; i < m_Lanes.Length; i++)
+            {
+                m_NearFrom[i] = m_NearA.Count;
+                var points = m_Lanes[i].Points;
+                if (points == null)
+                    continue;
+                float reach = m_Lanes[i].HalfWidth + 0.5f;
+                for (int j = 0; j + 1 < points.Length; j++)
+                {
+                    Vector2 a = points[j], b = points[j + 1];
+                    if (Mathf.Max(a.x, b.x) < area.xMin - reach || Mathf.Min(a.x, b.x) > area.xMax + reach
+                        || Mathf.Max(a.y, b.y) < area.yMin - reach || Mathf.Min(a.y, b.y) > area.yMax + reach)
+                        continue;
+                    m_NearA.Add(a);
+                    m_NearB.Add(b);
+                }
+            }
+            m_NearFrom[m_Lanes.Length] = m_NearA.Count;
+            m_NearArea = area;
+            m_NearValid = true;
+        }
+
+        /// <summary>Distance to lane i's near segments (as OzLand.DistanceToPolyline; far ones can't matter).</summary>
+        float NearDistance(Vector2 p, int lane)
+        {
+            float best = float.MaxValue;
+            for (int s = m_NearFrom[lane]; s < m_NearFrom[lane + 1]; s++)
+            {
+                var a = m_NearA[s];
+                var ab = m_NearB[s] - a;
+                float length = ab.magnitude;
+                float t = length > 0f ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / (length * length)) : 0f;
+                best = Mathf.Min(best, Vector2.Distance(p, a + ab * t));
+            }
+            return best;
+        }
+
+        /// <summary>Nothing can grow anywhere in this rect: past the outer circle, or outside every OnlyIn rect.</summary>
+        bool Barren(Rect area)
+        {
+            var nearest = new Vector2(Mathf.Clamp(m_Centre.x, area.xMin, area.xMax), Mathf.Clamp(m_Centre.y, area.yMin, area.yMax));
+            if ((nearest - m_Centre).magnitude >= m_OuterRadius)
+                return true;
+            if (m_OnlyIn.Length == 0)
+                return false;
+            foreach (var field in m_OnlyIn)
+                if (field.xMin <= area.xMax && field.xMax >= area.xMin && field.yMin <= area.yMax && field.yMax >= area.yMin)
+                    return false;
+            return true;
+        }
+
         /// <summary>Tufts per square metre this field wants at p (soft edges along roads and clearings).</summary>
         float OwnDensity(Vector2 p)
         {
@@ -588,12 +672,13 @@ namespace YBR.Gameplay
             foreach (var c in m_Interactions)
                 if (Vector2.Distance(p, new Vector2(c.x, c.y)) < c.z)
                     return 0f;
+            bool near = m_NearValid && p.x >= m_NearArea.xMin && p.x <= m_NearArea.xMax && p.y >= m_NearArea.yMin && p.y <= m_NearArea.yMax;
             for (int i = 0; i < m_Lanes.Length; i++)
             {
                 var lane = m_Lanes[i];
                 if (lane.Points == null || lane.Points.Length < 2 || !m_LaneBounds[i].Contains(p))
                     continue;
-                float gap = OzLand.DistanceToPolyline(p, lane.Points, out _) - lane.HalfWidth;
+                float gap = (near ? NearDistance(p, i) : OzLand.DistanceToPolyline(p, lane.Points, out _)) - lane.HalfWidth;
                 if (gap < 0f)
                     return 0f;
                 if (gap < 0.5f)

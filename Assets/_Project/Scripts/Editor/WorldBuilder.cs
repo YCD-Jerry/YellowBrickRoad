@@ -235,6 +235,8 @@ namespace YBR.EditorTools
             var player = BuildDorothy(start, yaw, out var hand, out var glow, out var cameraTarget, CharacterArt.DorothyKansasModelPath);
             var toto = BuildToto(start + ch1.rotation * new Vector3(0.9f, 0f, 0.8f), out _, out var totoBark, out var totoUnderBed);
             Object.DestroyImmediate(totoUnderBed);
+            // No NavMesh exists until the first tile is baked: WorldStreamer switches his agent on when he is placed.
+            toto.GetComponent<UnityEngine.AI.NavMeshAgent>().enabled = false;
             player.AddComponent<Footsteps>().Configure("SFX-01", "SFX-02", 0.62f, 0.45f, "SFX-31");
             toto.gameObject.AddComponent<Footsteps>().Configure("SFX-06", "SFX-06", 1.7f, 0.35f);
             // As Chapter 1 builds her: her Oz clothes a second model, hidden until she dresses (Chapter 1) or the
