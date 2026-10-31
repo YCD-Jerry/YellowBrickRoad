@@ -1,6 +1,6 @@
 # YBR/Setup/5. Import Characters behind D:\GameDev\_eval\import.lock (TEAM §9, 2026-10-28) and, since TEAM §6 rule 11
 # (2026-10-31), the editor lock D:\GameDev\_eval\editor.lock: only the art-pipeline session imports, one session uses
-# the editor at a time. Afterwards everything is saved and hand_back.cs opens World and tiles 1-4 (rule 11 as of 04f0402),
+# the editor at a time. Afterwards everything is saved and hand_back.cs opens only the World (rule 11 as of a4ed455),
 # then both locks go.
 # Usage: import_characters.ps1 "why"
 param([string]$Why = "import")
