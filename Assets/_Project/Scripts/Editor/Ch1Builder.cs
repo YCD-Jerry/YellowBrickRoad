@@ -751,7 +751,8 @@ namespace YBR.EditorTools
             // Each house's middle and the way its door looks (the model's -z): the meadow house unturned, the farms' to the road.
             var homes = new List<(Vector2 house, Vector2 door)> { (new Vector2(-24f, 22f), Vector2.down) };
             homes.AddRange(s_Farms.Take(2).Select(f => (f.Yard, (f.RoadPoint - f.Yard).normalized)));
-            var models = new[] { "Munchkin/SK_Munchkin", "Munchkin/SK_MunchkinElder", "Munchkin/SK_Munchkin" };
+            // The current Munchkins (ART-127 set), never the old two-faced SK_Munchkin (the user, via the commander, 2026-10-31).
+            var models = new[] { "Munchkin/SK_MunchkinMoustache", "Munchkin/SK_MunchkinElder", "Munchkin/SK_MunchkinThird" };
             var sunflowers = parent.Find("Farms/Sunflowers");
             var spots = new List<Interactable>();
             for (int i = 0; i < homes.Count; i++)
