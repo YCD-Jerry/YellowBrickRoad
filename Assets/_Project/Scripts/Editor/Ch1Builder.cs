@@ -15,7 +15,7 @@ using YBR.UI;
 namespace YBR.EditorTools
 {
     /// <summary>
-    /// Chapter 1, "The First Day in Oz" (docs/chapters/ch1_first_day_in_oz.md): the prologue's house,
+    /// Chapter 1, "The Munchkins" (until 2026-10-31 "The First Day in Oz"; docs/chapters/ch1_first_day_in_oz.md): the prologue's house,
     /// landed in a green meadow of fruit trees, flowers and a brook, with a little blue Munchkin house
     /// in the distance and three paths at the edge, one of them yellow brick. The Witch of the North
     /// and the Munchkins are stand-in figures until their models arrive. Built from code like the
@@ -273,6 +273,7 @@ namespace YBR.EditorTools
                 string model = File.Exists($"{k_CharacterArt}/{munchkinModels[i]}.fbx") ? munchkinModels[i] : "Munchkin/SK_Munchkin";
                 munchkins[i] = StoryFigure("Munchkin" + (i + 1), meadow, witch.TransformPoint(munchkinStands[i]), 45f, munchkinBlues[i], k_FigureHalfHeight, munchkinBlues[i] * 0.85f, model, 0.975f + 0.025f * i, out _);
             }
+            var villagers = MunchkinsAtHome(meadow, munchkinBlues);
 
             // ---- Dorothy beside her bed, Toto at her feet ----
             // She wakes in her Kansas frock (as at the end of the prologue) and puts on the gingham at the washstand.
@@ -359,6 +360,7 @@ namespace YBR.EditorTools
             Set(director, "m_WitchHat", witchHat);
             Set(director, "m_Slate", slate);
             SetArray(director, "m_Munchkins", munchkins);
+            SetArray(director, "m_Villagers", villagers);
             SetArray(director, "m_Birds", s_Birds.ToArray());
             Set(director, "m_TreeLine", treeLine);
             Set(director, "m_WitchSmoke", WitchSmoke(meadow));
@@ -679,6 +681,43 @@ namespace YBR.EditorTools
             crown.transform.localScale = new Vector3(0.3f, 0.34f, 0.3f);
             crown.GetComponent<Renderer>().sharedMaterial = hatMaterial;
             return figure.transform;
+        }
+
+        /// <summary>
+        /// Munchkins at home (the user, 2026-10-31: some standing outside their houses, for a few words with Dorothy):
+        /// one at the meadow house and one at each of the first two farms (the chapter closes 80 m down the road,
+        /// past the second), a step from the door and beside its path, never on it. F talks (Ch1Director.Villagers),
+        /// as often as she likes. Solid: kinematic capsules, as every story figure. Any sunflower where one stands
+        /// goes.
+        /// </summary>
+        static Interactable[] MunchkinsAtHome(Transform parent, Color[] blues)
+        {
+            var root = new GameObject("MunchkinsAtHome").transform;
+            root.SetParent(parent);
+            // Each house's middle and the way its door looks (the model's -z): the meadow house unturned, the farms' to the road.
+            var homes = new List<(Vector2 house, Vector2 door)> { (new Vector2(-24f, 22f), Vector2.down) };
+            homes.AddRange(s_Farms.Take(2).Select(f => (f.Yard, (f.RoadPoint - f.Yard).normalized)));
+            var models = new[] { "Munchkin/SK_Munchkin", "Munchkin/SK_MunchkinElder", "Munchkin/SK_Munchkin" };
+            var sunflowers = parent.Find("Farms/Sunflowers");
+            var spots = new List<Interactable>();
+            for (int i = 0; i < homes.Count; i++)
+            {
+                var (house, door) = homes[i];
+                var side = new Vector2(-door.y, door.x) * (i % 2 == 0 ? 1f : -1f);
+                var at = house + door * 3.2f + side * 1.15f;
+                var look = door + side * 0.5f;
+                string model = File.Exists($"{k_CharacterArt}/{models[i]}.fbx") ? models[i] : "Munchkin/SK_Munchkin";
+                var figure = StoryFigure("MunchkinAtHome" + (i + 1), root, OnGround(at.x, at.y) + Vector3.up * k_FigureHalfHeight,
+                    Quaternion.LookRotation(new Vector3(look.x, 0f, look.y)).eulerAngles.y, blues[i % blues.Length], k_FigureHalfHeight,
+                    blues[i % blues.Length] * 0.85f, model, 0.97f + 0.03f * i, out _);
+                if (sunflowers != null)
+                    foreach (var flower in sunflowers.Cast<Transform>().ToList())
+                        if (Vector2.Distance(new Vector2(flower.position.x, flower.position.z), at) < 0.9f)
+                            Object.DestroyImmediate(flower.gameObject);
+                var highlight = figure.GetComponentsInChildren<Renderer>().FirstOrDefault();
+                spots.Add(Spot("Talk", figure, figure.position + Vector3.up * 0.3f, Loc.Get(Loc.Ch1, "ch1_prompt_chat"), 1.8f, highlight));
+            }
+            return spots.ToArray();
         }
 
         /// <summary>A static prop FBX from Blender (no rig, no materials of its own, no collider); null if not built.</summary>

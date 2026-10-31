@@ -11,7 +11,7 @@ using YBR.Gameplay;
 namespace YBR.Narrative
 {
     /// <summary>
-    /// Chapter 1, "The First Day in Oz" (docs/chapters/ch1_first_day_in_oz.md, book chapter II and the
+    /// Chapter 1, "The Munchkins" (until 2026-10-31 "The First Day in Oz"; docs/chapters/ch1_first_day_in_oz.md, book chapter II and the
     /// start of III): Dorothy wakes in the landed house, opens the door and the gray turns to colour,
     /// meets the Munchkins and the Witch of the North, gets the silver shoes, the slate and the kiss,
     /// gets ready, locks the door and finds the yellow brick road. Steps 1-0 to 1-10 follow the script.
@@ -54,6 +54,8 @@ namespace YBR.Narrative
         [SerializeField] Transform m_TreeLine;
         [Tooltip("The wisp of smoke the Witch of the North leaves as she goes.")]
         [SerializeField] ParticleSystem m_WitchSmoke;
+        [Tooltip("Munchkins at home by their doors (a Talk spot each, on the figure), out once she sets off down the road.")]
+        [SerializeField] Interactable[] m_Villagers;
 
         [Header("Dorothy's Oz clothes")]
         [SerializeField] Renderer m_DorothyBody;
@@ -94,6 +96,9 @@ namespace YBR.Narrative
             m_Slate.SetActive(false);
             m_ShoesOnTable.SetActive(false);
             m_Basket.SetActive(false);
+            if (!m_VillagersOut && m_Villagers != null)
+                foreach (var spot in m_Villagers)
+                    spot.transform.parent.gameObject.SetActive(false);
             // Its turn (on the big map Chapter 1 is where the road begins; in its own scene this does nothing).
             if (InWorld)
                 yield return WaitForTurn();
@@ -204,6 +209,7 @@ namespace YBR.Narrative
             carried.Hold(m_Hand, m_Player.transform);
             yield return Conversation((Dorothy, L("ch1_dor_021")));
             yield return LockTheDoor();
+            StartCoroutine(Villagers());
 
             // 1-9 Three paths; the yellow brick one.
             m_Hud.SetObjective(L("ch1_obj_road"));
@@ -523,6 +529,97 @@ namespace YBR.Narrative
             m_WitchFeet.SetActive(false);
             m_Door.localRotation = Quaternion.Euler(0f, 100f, 0f);
             m_DoorShut.gameObject.SetActive(false);
+            StartCoroutine(Villagers());
+        }
+
+        // ---- The Munchkins at home ----
+
+        /// <summary>How many lines each of the Munchkins at home says (Ch1.tsv ch1_vil_{n}_{line}).</summary>
+        static readonly int[] k_VillagerLines = { 2, 2, 3 };
+
+        bool m_VillagersOut;
+        Transform m_VillagerTalking;
+        Vector3[] m_VillagerFacing;     // the way each stands looking, as built
+
+        /// <summary>
+        /// The Munchkins at their doors (the user, 2026-10-31): out from when she locks the door, and on the big map
+        /// for good once the chapter is done. F on one: he turns to her, nods and says his few lines, which move on
+        /// by themselves while she walks (Musing), then looks back the way he was; as often as she likes. A story
+        /// line already showing comes first: F then does nothing.
+        /// </summary>
+        IEnumerator Villagers()
+        {
+            if (m_VillagersOut || m_Villagers == null || m_Villagers.Length == 0)
+                yield break;
+            m_VillagersOut = true;
+            m_VillagerFacing = new Vector3[m_Villagers.Length];
+            for (int i = 0; i < m_Villagers.Length; i++)
+                m_VillagerFacing[i] = m_Villagers[i].transform.parent.forward;
+            Interactable chosen = null;
+            void OnTalk(Interactable which) => chosen = which;
+            foreach (var spot in m_Villagers)
+            {
+                spot.transform.parent.gameObject.SetActive(true);
+                spot.enabled = true;
+                spot.Interacted += OnTalk;
+            }
+            StartCoroutine(VillagersFidget());
+            while (true)
+            {
+                chosen = null;
+                yield return new WaitUntil(() => chosen != null);
+                int index = System.Array.IndexOf(m_Villagers, chosen);
+                if (index < 0 || m_Hud.Talking)
+                    continue;
+                var figure = chosen.transform.parent;
+                chosen.enabled = false;
+                m_VillagerTalking = figure;
+                yield return Face(figure, m_Player.transform.position);
+                StartCoroutine(Bow(figure, 12f, 0.7f));
+                int count = k_VillagerLines[Mathf.Min(index, k_VillagerLines.Length - 1)];
+                var lines = new (LocalizedString, LocalizedString)[count];
+                for (int n = 0; n < count; n++)
+                    lines[n] = (Munchkin, L($"ch1_vil_{index + 1}_{n + 1}"));
+                yield return Musing(4f, lines);
+                yield return Face(figure, figure.position + m_VillagerFacing[index], 0.6f);
+                m_VillagerTalking = null;
+                chosen.enabled = true;
+            }
+        }
+
+        /// <summary>
+        /// Small things while they wait: the second Munchkin looks about him now and then, the third nods to himself;
+        /// the first just stands. Never the one she is talking to.
+        /// </summary>
+        IEnumerator VillagersFidget()
+        {
+            var figures = new Transform[m_Villagers.Length];
+            for (int i = 0; i < figures.Length; i++)
+                figures[i] = m_Villagers[i].transform.parent;
+            var next = new float[figures.Length];
+            for (int i = 0; i < next.Length; i++)
+                next[i] = Time.time + Random.Range(2f, 6f);
+            while (true)
+            {
+                for (int i = 1; i < figures.Length; i++)
+                {
+                    var figure = figures[i];
+                    if (Time.time < next[i] || figure == m_VillagerTalking || !figure.gameObject.activeInHierarchy)
+                        continue;
+                    if (i == 1)
+                    {
+                        var glance = Quaternion.Euler(0f, Random.Range(-35f, 35f), 0f) * m_VillagerFacing[i];
+                        StartCoroutine(Face(figure, figure.position + glance, 1.2f));
+                        next[i] = Time.time + Random.Range(4f, 7f);
+                    }
+                    else
+                    {
+                        StartCoroutine(Bow(figure, 8f, 0.8f));
+                        next[i] = Time.time + Random.Range(5f, 9f);
+                    }
+                }
+                yield return null;
+            }
         }
 
         IEnumerator KissCut()

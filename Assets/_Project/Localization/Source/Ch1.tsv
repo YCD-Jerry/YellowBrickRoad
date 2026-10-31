@@ -1,6 +1,6 @@
 key	zh-Hans	en
 # Keys marked 原著 in docs/chapters/ch1_first_day_in_oz.md quote L. Frank Baum (1900, public domain). Chinese is our own translation.
-ch1_title	第一章 · 奥兹国的第一天	Chapter One · The First Day in Oz
+ch1_title	第一章 · 芒奇金人	Chapter One · The Munchkins
 ch1_card_blurb	小屋落在一片明亮的土地上，芒奇金人和北方的好女巫来迎接她，还送她一双银鞋。	The house comes down in a bright land, where the Munchkins and the Good Witch of the North greet her, with a pair of silver shoes.
 ch1_intro_1	突然，一下又急又猛的震动把多萝西震醒了。要不是她正躺在软软的床上，说不定会受伤呢。	She was awakened by a shock, so sudden and severe that if Dorothy had not been lying on the soft bed she might have been hurt.
 ch1_intro_2	多萝西坐起来，发现屋子不动了。屋里也不黑，明亮的阳光从窗户照进来，洒满了整个小屋。	Dorothy sat up and noticed that the house was not moving; nor was it dark, for the bright sunshine came in at the window, flooding the little room.
@@ -78,3 +78,12 @@ ch1_dor_oops	哎呀！托托还在屋里呢！	Oh no! Toto's still inside!
 ch1_obj_letout	开门放托托出来	Let Toto out
 ch1_dor_sorry	对不起，托托，我不是故意把你关在里面的。	I'm sorry, Toto. I didn't mean to shut you in.
 ch1_dor_sorry2	好啦好啦，我们一起走，谁也不会被落下。	There, there. We'll go together, and nobody gets left behind.
+# Munchkins at home by their doors (any time after she sets out; F to talk, as often as she likes)
+ch1_prompt_chat	F  聊几句	F  Have a word
+ch1_vil_1_1	你好呀，小姑娘！我们芒奇金人最爱蓝色，房子、帽子、衣裳，全都是蓝的。	Good day, little girl! We Munchkins love blue best: our houses, our hats, our coats, all blue.
+ch1_vil_1_2	你的裙子是蓝白格子的，脚上又穿着银鞋，一看就是位好心的女巫。	Your frock is blue and white, and you wear the silver shoes, so you must be a kindly witch.
+ch1_vil_2_1	谢谢你压死了东方的坏女巫！她让我们日日夜夜给她干活，一干就是好多年。	Thank you for killing the Wicked Witch of the East! She made us work for her night and day, for many years.
+ch1_vil_2_2	现在我们自由了。今晚家家户户都要摆宴席、跳舞庆祝呢！	Now we are free. Tonight every house will feast and dance for joy!
+ch1_vil_3_1	你要去翡翠城？顺着黄砖路一直走，就能走到。	Off to the Emerald City? Keep to the road of yellow brick and it will take you there.
+ch1_vil_3_2	奥兹是伟大的魔法师，比所有的女巫都厉害。他一定有办法送你回家。	Oz is the Great Wizard, more powerful than all the witches. He will surely find a way to send you home.
+ch1_vil_3_3	路很长，有些地方又黑又吓人。不过北方女巫亲过你，谁也不敢伤害你。	It is a long road, dark and terrible in places. But the Witch of the North has kissed you, and no one will dare to harm you.

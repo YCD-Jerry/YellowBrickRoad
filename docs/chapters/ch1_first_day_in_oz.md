@@ -1,4 +1,6 @@
-# 第一章 · 奥兹国的第一天 / Chapter One · The First Day in Oz
+# 第一章 · 芒奇金人 / Chapter One · The Munchkins
+
+> 2026-10-31 改名（用户：「把第一章的名字《奥兹国的第一天》改成芒奇金人」）。文件名、场景名 `Ch1_FirstDay.unity` 和构建菜单 `YBR/Build/Chapter 1 (The First Day in Oz)` 保持不变，免得各会话的脚本失效。
 
 > 剧本和流程稿 **v2（精简版）** · 2026-10-25 · Claude
 > 状态：**用户已审阅（2026-10-26）**，四个问题都已决定，可以开始做。只是文字设计，还没有动 Unity。
@@ -103,7 +105,7 @@ WASD 移动、鼠标看、Shift 快跑、F 互动（**永远是 F**）、空格�
 
 | 键 | 说话人 | zh-Hans | en | 标注 |
 |---|---|---|---|---|
-| ch1_title | — | 第一章 · 奥兹国的第一天 | Chapter One · The First Day in Oz | 标题 |
+| ch1_title | — | 第一章 · 芒奇金人 | Chapter One · The Munchkins | 标题 |
 | ch1_intro_1 | 旁白页 | 突然，一下又急又猛的震动把多萝西震醒了。要不是她正躺在软软的床上，说不定会受伤呢。 | She was awakened by a shock, so sudden and severe that if Dorothy had not been lying on the soft bed she might have been hurt. | 原著 |
 | ch1_intro_2 | 旁白页 | 多萝西坐起来，发现屋子不动了。屋里也不黑，明亮的阳光从窗户照进来，洒满了整个小屋。 | Dorothy sat up and noticed that the house was not moving; nor was it dark, for the bright sunshine came in at the window, flooding the little room. | 原著 |
 | ch1_narr_reveal_1 | 旁白字幕 | 龙卷风把屋子放下得很轻——就龙卷风来说——放在了一片美丽得出奇的土地中央。 | The cyclone had set the house down very gently—for a cyclone—in the midst of a country of marvelous beauty. | 原著 |
@@ -233,7 +235,7 @@ WASD 移动、鼠标看、Shift 快跑、F 互动（**永远是 F**）、空格�
 ```tsv
 key	zh-Hans	en
 # Keys marked 原著 in docs/chapters/ch1_first_day_in_oz.md quote L. Frank Baum (1900, public domain). Chinese is our own translation.
-ch1_title	第一章 · 奥兹国的第一天	Chapter One · The First Day in Oz
+ch1_title	第一章 · 芒奇金人	Chapter One · The Munchkins
 ch1_intro_1	突然，一下又急又猛的震动把多萝西震醒了。要不是她正躺在软软的床上，说不定会受伤呢。	She was awakened by a shock, so sudden and severe that if Dorothy had not been lying on the soft bed she might have been hurt.
 ch1_intro_2	多萝西坐起来，发现屋子不动了。屋里也不黑，明亮的阳光从窗户照进来，洒满了整个小屋。	Dorothy sat up and noticed that the house was not moving; nor was it dark, for the bright sunshine came in at the window, flooding the little room.
 ch1_narr_reveal_1	龙卷风把屋子放下得很轻——就龙卷风来说——放在了一片美丽得出奇的土地中央。	The cyclone had set the house down very gently—for a cyclone—in the midst of a country of marvelous beauty.
@@ -379,3 +381,18 @@ ui_prompt_lock	F  关门，锁好	F  Close and lock the door
 ## 附：原文出处
 
 全部英文引文出自 Project Gutenberg 电子书 #55（*The Wonderful Wizard of Oz*，L. Frank Baum，1900），公有领域。只用原著和 W.W. Denslow 插画作参考，不用 1939 年米高梅电影的任何元素：没有红宝石鞋（是银鞋）、没有歌、没有电影台词、没有格琳达的造型、没有黄砖路起点的螺旋图案、没有芒奇金人合唱。艾姆婶婶和亨利叔叔本章不出现，只在多萝西的话里提到。
+
+## 彩蛋：在家门口的芒奇金人（2026-10-31，用户经总指挥）
+
+- 一共三个：草地上那座芒奇金房子门口一个，黄砖路边头两座农舍门口各一个。站在门口往外 3.2 m、小路旁边 1.15 m 的位置，不挡门，也不挡路。Dorothy 锁上门出发后他们才出来；在大地图上，第一章做完以后会一直站在那里。
+- 按 F（提示「聊几句」）：他转向 Dorothy，点一下头，说自己的 2–3 句话（`ch1_vil_N_M`）。这些话会自己往下翻，Dorothy 可以边听边走。说完他转回原来的朝向，可以反复聊。如果剧情台词正在显示，按 F 不会有反应。
+- 小动作：第二个人时不时左右张望，第三个人偶尔自己点点头，第一个人只是站着。
+- 台词内容贴着 1900 年原著，不用 1939 年电影的任何台词：
+  - 芒奇金人最喜欢蓝色；
+  - 蓝白格子裙配银鞋，所以把 Dorothy 当成好心的女巫；
+  - 感谢她压死了东方坏女巫；
+  - 今晚家家户户都要摆宴席跳舞；
+  - 黄砖路通往翡翠城；
+  - 奥兹是伟大的魔法师；
+  - 北方女巫吻过她，谁也不敢伤害她。
+- 碰撞体：人物是 kinematic 胶囊，和其他剧情人物一样。他们站的位置上原有的向日葵会被移走。
