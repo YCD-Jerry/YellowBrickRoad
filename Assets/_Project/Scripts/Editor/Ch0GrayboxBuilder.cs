@@ -346,6 +346,8 @@ namespace YBR.EditorTools
             brain.DefaultBlend = new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.Cut, 0f);
             var cameraFx = mainCamera.AddComponent<CameraFx>();
             camera.GetUniversalAdditionalCameraData().renderPostProcessing = true;
+            // Leaf edges shimmered with no anti-aliasing (the commander approved FXAA, 2026-10-30; CameraFx sets it too).
+            camera.GetUniversalAdditionalCameraData().antialiasing = AntialiasingMode.FastApproximateAntialiasing;
             mainCamera.transform.position = playerPosition + new Vector3(-3f, 2.5f, -3f);
 
             var playerCamGo = new GameObject("PlayerCamera");

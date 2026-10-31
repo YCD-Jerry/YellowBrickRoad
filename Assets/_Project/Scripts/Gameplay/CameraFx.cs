@@ -17,6 +17,14 @@ namespace YBR.Gameplay
         public float SwayDegrees { get; set; }
         public float SwayPeriod { get; set; } = 5f;
 
+        void Awake()
+        {
+            // FXAA on the main camera, here as well as in the builder so scenes built before it get it too: the far
+            // trees' leaf edges shimmered while walking with no anti-aliasing at all (measured -45%; TAA blurred).
+            if (TryGetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>(out var data))
+                data.antialiasing = UnityEngine.Rendering.Universal.AntialiasingMode.FastApproximateAntialiasing;
+        }
+
         public void Shake(float amplitude, float duration)
         {
             m_ShakeAmplitude = Mathf.Max(m_ShakeAmplitude * (m_ShakeTimeLeft / Mathf.Max(m_ShakeDuration, 0.0001f)), amplitude);
