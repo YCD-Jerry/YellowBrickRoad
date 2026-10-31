@@ -275,17 +275,44 @@ namespace YBR.EditorTools
             return root.transform;
         }
 
-        /// <summary>Dorothy's basket with its cloth, hung from a hand marker. Not solid.</summary>
+        /// <summary>
+        /// Dorothy's basket hung from a hand marker by its handle: the Tripo SM_Basket (origin at its base, 0.33 m to
+        /// the top of the handle, shown at 0.8 like hers in Chapter 1) under an unscaled "Basket" whose origin is the
+        /// grip, so what a director puts in it is not stretched. The old box and cloth when the model isn't in.
+        /// Not solid (carried).
+        /// </summary>
         static GameObject BasketProp(Transform hand)
         {
-            var basket = Box("Basket", hand, Vector3.zero, new Vector3(0.36f, 0.18f, 0.26f), "Basket", collider: false);
-            basket.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(k_BasketModel);
+            if (model == null)
+            {
+                var box = Box("Basket", hand, Vector3.zero, new Vector3(0.36f, 0.18f, 0.26f), "Basket", collider: false);
+                box.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+                box.layer = k_IgnoreRaycastLayer;
+                var cloth = Box("Cloth", box.transform, Vector3.zero, Vector3.one, "Cloth", collider: false);
+                cloth.transform.SetLocalPositionAndRotation(new Vector3(0f, 0.55f, 0f), Quaternion.identity);
+                cloth.transform.localScale = new Vector3(0.95f, 0.12f, 0.95f);
+                cloth.layer = k_IgnoreRaycastLayer;
+                return box;
+            }
+            var basket = new GameObject("Basket");
+            basket.transform.SetParent(hand, false);
             basket.layer = k_IgnoreRaycastLayer;
-            var cloth = Box("Cloth", basket.transform, Vector3.zero, Vector3.one, "Cloth", collider: false);
-            cloth.transform.SetLocalPositionAndRotation(new Vector3(0f, 0.55f, 0f), Quaternion.identity);
-            cloth.transform.localScale = new Vector3(0.95f, 0.12f, 0.95f);
-            cloth.layer = k_IgnoreRaycastLayer;
+            var mesh = (GameObject)PrefabUtility.InstantiatePrefab(model, basket.transform);
+            mesh.name = "SM_Basket";
+            // The fist closes round the handle a little below the hand bone; the handle's top sits in it.
+            mesh.transform.SetLocalPositionAndRotation(new Vector3(0f, -k_BasketGripDrop - 0.33f * k_BasketScale, 0f), Quaternion.identity);
+            mesh.transform.localScale = Vector3.one * k_BasketScale;
+            var material = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art/Props/M_Basket.mat");
+            if (material != null)
+                foreach (var renderer in mesh.GetComponentsInChildren<Renderer>())
+                    renderer.sharedMaterial = material;
+            foreach (var child in mesh.GetComponentsInChildren<Transform>())
+                child.gameObject.layer = k_IgnoreRaycastLayer;
             return basket;
         }
+
+        const string k_BasketModel = "Assets/_Project/Art/Props/SM_Basket.fbx";
+        const float k_BasketScale = 0.8f, k_BasketGripDrop = 0.06f;
     }
 }
