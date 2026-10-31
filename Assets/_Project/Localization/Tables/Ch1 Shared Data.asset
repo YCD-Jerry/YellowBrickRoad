@@ -323,6 +323,38 @@ MonoBehaviour:
     m_Key: ch1_card_blurb
     m_Metadata:
       m_Items: []
+  - m_Id: 1832900759642112
+    m_Key: ch1_prompt_chat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832901028077568
+    m_Key: ch1_vil_1_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832901028077569
+    m_Key: ch1_vil_1_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832901028077570
+    m_Key: ch1_vil_2_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832901028077571
+    m_Key: ch1_vil_2_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832901028077572
+    m_Key: ch1_vil_3_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832901028077573
+    m_Key: ch1_vil_3_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832901028077574
+    m_Key: ch1_vil_3_3
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

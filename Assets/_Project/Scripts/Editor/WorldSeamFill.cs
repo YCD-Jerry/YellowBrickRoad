@@ -247,8 +247,14 @@ namespace YBR.EditorTools
                 for (int i = 0; i < onlyIn.arraySize; i++)
                     boxes.Add(onlyIn.GetArrayElementAtIndex(i).rectValue);
             }
-            cover.Configure((Material)source.FindProperty("m_Material").objectReferenceValue, lanes, new Vector3[0], boxes.ToArray(), new Vector3[0]);
-            return $"  ground cover: {open} m2 of open ground in {width * depth} m2, topped up to {dense:F1} a m2 (before the meadow factor), {cover.TuftCount} tufts; {lanes.Length} lanes, {boxes.Count} crop/no-grass boxes kept clear\n";
+            // The meadows' clearings that reach a road are paving with no collider (the plazas where roads start or
+            // fork, the brick ends): those stay clear; the ones off the roads (farm yards, rings round houses and
+            // haystacks) get grass.
+            var paved = meadows.SelectMany(f => f.Clearings ?? new Vector3[0])
+                .Where(c => lanes.Any(l => l.Points != null && l.Points.Length > 1 && OzLand.DistanceToPolyline(new Vector2(c.x, c.y), l.Points, out _) < l.HalfWidth + c.z + 0.3f))
+                .Distinct().ToArray();
+            cover.Configure((Material)source.FindProperty("m_Material").objectReferenceValue, lanes, paved, boxes.ToArray(), new Vector3[0]);
+            return $"  ground cover: {open} m2 of open ground in {width * depth} m2, topped up to {dense:F1} a m2 (before the meadow factor), {cover.TuftCount} tufts; {lanes.Length} lanes, {paved.Length} paved clearings, {boxes.Count} crop/no-grass boxes kept clear\n";
         }
 
         /// <summary>Land (x, z) of every placed model whose name starts so (trees: "SM_Tree_", undergrowth: "SM_UG_").</summary>

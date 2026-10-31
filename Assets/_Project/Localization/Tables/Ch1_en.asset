@@ -19,7 +19,7 @@ MonoBehaviour:
     m_Items: []
   m_TableData:
   - m_Id: 1622138880
-    m_Localized: "Chapter One \xB7 The First Day in Oz"
+    m_Localized: "Chapter One \xB7 The Munchkins"
     m_Metadata:
       m_Items: []
   - m_Id: 1789911040
@@ -372,6 +372,44 @@ MonoBehaviour:
   - m_Id: 555225982164992
     m_Localized: The house comes down in a bright land, where the Munchkins and the
       Good Witch of the North greet her, with a pair of silver shoes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832900759642112
+    m_Localized: F  Have a word
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832901028077568
+    m_Localized: 'Good day, little girl! We Munchkins love blue best: our houses,
+      our hats, our coats, all blue.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832901028077569
+    m_Localized: Your frock is blue and white, and you wear the silver shoes, so
+      you must be a kindly witch.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832901028077570
+    m_Localized: Thank you for killing the Wicked Witch of the East! She made us
+      work for her night and day, for many years.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832901028077571
+    m_Localized: Now we are free. Tonight every house will feast and dance for joy!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832901028077572
+    m_Localized: Off to the Emerald City? Keep to the road of yellow brick and it
+      will take you there.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832901028077573
+    m_Localized: Oz is the Great Wizard, more powerful than all the witches. He will
+      surely find a way to send you home.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1832901028077574
+    m_Localized: It is a long road, dark and terrible in places. But the Witch of
+      the North has kissed you, and no one will dare to harm you.
     m_Metadata:
       m_Items: []
   references:
