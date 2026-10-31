@@ -99,13 +99,15 @@ namespace YBR.EditorTools
 
             static readonly (string name, string path, float height, float trunk, float edge, float core)[] k_Kinds =
             {
-                ("Round", "Assets/_Project/Art/Environment/Ch1/SM_Tree_Round.fbx", 7f, 0.35f, 0.34f, 0.30f),
+                ("Round", "Assets/_Project/Art/Environment/Ch1/SM_Tree_Round.fbx", 7f, 0.35f, 0.34f, 0.36f),
                 ("Birch", "Assets/_Project/Art/Environment/Ch1/SM_Tree_Birch.fbx", 7.5f, 0.2f, 0.28f, 0.11f),   // a little less, for the giants and fruit trees
                 ("Fruit", "Assets/_Project/Art/Environment/Ch1/SM_Tree_Fruit.fbx", 5.5f, 0.45f, 0.24f, 0.08f),
                 ("Pine", "Assets/_Project/Art/Environment/Ch1/SM_Tree_Pine.fbx", 9f, 0.3f, 0.14f, 0.24f),
                 // ART-195 the old giant and ART-196 the tall forest tree (the art pipeline puts them here).
-                ("Ancient", "Assets/_Project/Art/Environment/Forest/SM_Tree_Ancient.fbx", 12f, 0.75f, 0f, 0.12f),   // 0.08 gave too few once slopes moved some (the commander: 20+ in Chapter 3)
-                ("Tall", "Assets/_Project/Art/Environment/Forest/SM_Tree_Tall.fbx", 14f, 0.4f, 0f, 0.18f),
+                // Not planted for now (the user, 2026-10-31: the Tripo trees feel AI-made, "the biggest one is the oddest; leave it
+                // out"); its share went to the tall and round trees. Weight back to 0.12 to bring it back.
+                ("Ancient", "Assets/_Project/Art/Environment/Forest/SM_Tree_Ancient.fbx", 12f, 0.75f, 0f, 0f),
+                ("Tall", "Assets/_Project/Art/Environment/Forest/SM_Tree_Tall.fbx", 14f, 0.4f, 0f, 0.24f),
             };
 
             /// <summary>Three crown tints per kind: as painted, a warmer gold-green, a deeper cool green.</summary>
