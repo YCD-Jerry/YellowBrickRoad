@@ -19,7 +19,7 @@ if (Test-Path $lock) {
 $elock = "D:\GameDev\_eval\editor.lock"
 if (Test-Path $elock) {
     $eage = (Get-Date) - (Get-Item $elock).LastWriteTime
-    $owner = (Get-Content $elock -Raw).Trim()
+    $owner = (Get-Content $elock -Raw -Encoding UTF8).Trim()
     if ($eage.TotalMinutes -lt 20 -and -not ($args.Count -gt 0 -and $owner.StartsWith($args[0]))) {
         Write-Output ("EDITOR IS BUSY (" + $owner + ") - wait")
         exit 6
