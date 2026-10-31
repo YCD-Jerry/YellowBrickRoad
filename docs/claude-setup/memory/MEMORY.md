@@ -12,3 +12,4 @@
 - [Import Characters lock](import-characters-lock.md) — only the art-pipeline session (美术流水线) runs Import Characters, via import_characters.ps1 + import.lock; other sessions ask it; guard exit 5 = wait
 - [Commit by path in the shared index](shared-index-commit-by-path.md) — sessions share one git index; commit with explicit paths or check git diff --cached first
 - [README has no licence text](readme-no-licence-text.md) — never put licence/授权/权限/copyright content in README.md (user 2026-10-30)
+- [One editor, editor.lock](editor-lock-one-editor.md) — never start Unity; take editor.lock, guard.ps1 <name> (6 = wait), save all then run hand_back.cs (TEAM §6 rule 11)
