@@ -1,0 +1,99 @@
+# 2026-10-28 图片交付清单
+
+内置 image_gen；工具未提供具体模型版本。下列图像均已解码验证，供 Claude 审核和建模；不代表三维模型已生成或游戏已接入。
+
+涉及 ART-146–148、150–168、170–173、175–182、184，共 35 项。推荐：ART-175 v3、ART-179 v2、ART-180 v2、ART-171 女王 v2；其余用 v1。
+
+需要重点审核：田鼠正面呈坐姿；野猫像母狮；第五章总览中杆和拖筏动作不准；第六章卡发带仍近似蝴蝶结；第八章卡敲鞋跟动作不清。详见 ART_QUEUE 各条自查。
+
+## 图片和分图
+
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-146_corn_stalk_v1.png`（1024×1536）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-147_stone_well_v1.png`（1312×1199）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-148_haystack_v1.png`（1312×1199）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-150_ch6_emerald_city_overview_v1.png`（1448×1086）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-151_ec_citygate_v1.png`（1774×887）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-151_ec_citygate_v1_front.png`（970×887）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-151_ec_citygate_v1_threequarter.png`（804×887）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-152_ec_wallsegment_v1.png`（1536×1024）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-153_ec_gateroom_v1.png`（1774×887）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-153_ec_gateroom_v1_exterior.png`（950×887）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-153_ec_gateroom_v1_interior.png`（824×887）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-154_ec_spectaclechest_v1.png`（1312×1199）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-155_ec_spectacles_v1.png`（1536×1024）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-156_ec_house_a_v1.png`（1536×1024）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-156_ec_house_a_v1_front.png`（768×1024）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-156_ec_house_a_v1_threequarter.png`（768×1024）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-157_ec_house_b_v1.png`（1536×1024）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-157_ec_house_b_v1_front.png`（768×1024）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-157_ec_house_b_v1_threequarter.png`（768×1024）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-158_ec_shop_sweets_v1.png`（1774×887）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-158_ec_shop_sweets_v1_front.png`（902×887）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-158_ec_shop_sweets_v1_threequarter.png`（872×887）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-159_ec_lemonadecart_v1.png`（1312×1199）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-160_ec_palacefacade_v1.png`（1942×809）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-160_ec_palacefacade_v1_front.png`（700×809）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-160_ec_palacefacade_v1_threequarter.png`（660×809）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-160_ec_palacefacade_v1_top.png`（582×809）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-161_ec_palacegate_v1.png`（1199×1312）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-162_ec_throneroom_v1.png`（1774×887）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-162_ec_throneroom_v1_ceiling.png`（874×887）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-162_ec_throneroom_v1_interior.png`（900×887）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-163_ec_throne_v1.png`（1536×1024）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-163_ec_throne_v1_front.png`（768×1024）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-163_ec_throne_v1_threequarter.png`（768×1024）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-164_ec_screen_v1.png`（1214×1295）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-165_oz_greathead_v1.png`（1536×1024）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-165_oz_greathead_v1_front.png`（768×1024）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-165_oz_greathead_v1_side.png`（768×1024）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-166_oz_littleoldman_v1.png`（1774×887）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-166_oz_littleoldman_v1_back.png`（580×887）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-166_oz_littleoldman_v1_front.png`（545×887）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-166_oz_littleoldman_v1_left.png`（275×887）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-166_oz_littleoldman_v1_right.png`（374×887）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-167_ec_gateguardian_v1.png`（1774×887）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-167_ec_gateguardian_v1_back.png`（443×887）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-167_ec_gateguardian_v1_front.png`（443×887）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-167_ec_gateguardian_v1_left.png`（444×887）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-167_ec_gateguardian_v1_right.png`（444×887）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-168_ec_soldier_v1.png`（2172×724）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-168_ec_soldier_v1_back.png`（543×724）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-168_ec_soldier_v1_front.png`（543×724）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-168_ec_soldier_v1_left.png`（543×724）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-168_ec_soldier_v1_right.png`（543×724）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-170_ch5_poppy_field_overview_v1.png`（1448×1086）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-171_field_mouse_queen_turnaround_v1.png`（2172×724）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-171_field_mouse_queen_turnaround_v2.png`（2172×724）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-171_field_mouse_queen_turnaround_v2_back.png`（371×724）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-171_field_mouse_queen_turnaround_v2_front.png`（456×724）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-171_field_mouse_queen_turnaround_v2_left.png`（689×724）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-171_field_mouse_queen_turnaround_v2_right.png`（656×724）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-171b_field_mouse_turnaround_v1.png`（2172×724）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-171b_field_mouse_turnaround_v1_back.png`（371×724）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-171b_field_mouse_turnaround_v1_front.png`（456×724）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-171b_field_mouse_turnaround_v1_left.png`（689×724）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-171b_field_mouse_turnaround_v1_right.png`（656×724）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-172_wildcat_turnaround_v1.png`（2172×724）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-172_wildcat_turnaround_v1_back.png`（250×724）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-172_wildcat_turnaround_v1_front.png`（326×724）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-172_wildcat_turnaround_v1_left.png`（825×724）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-172_wildcat_turnaround_v1_right.png`（771×724）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-173_stork_turnaround_v1.png`（1774×887）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-173_stork_turnaround_v1_back.png`（315×887）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-173_stork_turnaround_v1_front.png`（365×887）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-173_stork_turnaround_v1_left.png`（520×887）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-173_stork_turnaround_v1_right.png`（574×887）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-173b_stork_flying_v1.png`（1774×887）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-175_card_ch1_v1.png`（1672×941）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-175_card_ch1_v2.png`（1672×941）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-175_card_ch1_v3.png`（1672×941）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-176_card_ch2_v1.png`（1672×941）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-177_card_ch3_v1.png`（1672×941）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-178_card_ch4_v1.png`（1672×941）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-179_card_ch5_v1.png`（1672×941）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-179_card_ch5_v2.png`（1672×941）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-180_card_ch6_v1.png`（1672×941）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-180_card_ch6_v2.png`（1672×941）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-181_card_ch7_v1.png`（1672×941）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-182_card_ch8_v1.png`（1672×941）
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-184_poppy_v1.png`（1024×1536）
