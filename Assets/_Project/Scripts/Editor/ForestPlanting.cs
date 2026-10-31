@@ -79,6 +79,10 @@ namespace YBR.EditorTools
 
             readonly Transform m_Trees, m_Under;
             readonly System.Random m_Random;
+            /// <summary>Which kind each tree is and its size: a sequence of its own, so the slope retries (which use
+            /// m_Random) cannot reshuffle the forest's mix of species from one build to the next.</summary>
+            readonly System.Random m_KindRandom;
+            float m_KindPhase;
             readonly Func<float, float, float> m_Ground;
             readonly Vector2[][] m_Roads;
             readonly Func<Vector3, bool> m_Bare;
@@ -96,11 +100,11 @@ namespace YBR.EditorTools
             static readonly (string name, string path, float height, float trunk, float edge, float core)[] k_Kinds =
             {
                 ("Round", "Assets/_Project/Art/Environment/Ch1/SM_Tree_Round.fbx", 7f, 0.35f, 0.34f, 0.30f),
-                ("Birch", "Assets/_Project/Art/Environment/Ch1/SM_Tree_Birch.fbx", 7.5f, 0.2f, 0.32f, 0.14f),
-                ("Fruit", "Assets/_Project/Art/Environment/Ch1/SM_Tree_Fruit.fbx", 5.5f, 0.45f, 0.20f, 0.06f),
+                ("Birch", "Assets/_Project/Art/Environment/Ch1/SM_Tree_Birch.fbx", 7.5f, 0.2f, 0.28f, 0.11f),   // a little less, for the giants and fruit trees
+                ("Fruit", "Assets/_Project/Art/Environment/Ch1/SM_Tree_Fruit.fbx", 5.5f, 0.45f, 0.24f, 0.08f),
                 ("Pine", "Assets/_Project/Art/Environment/Ch1/SM_Tree_Pine.fbx", 9f, 0.3f, 0.14f, 0.24f),
                 // ART-195 the old giant and ART-196 the tall forest tree (the art pipeline puts them here).
-                ("Ancient", "Assets/_Project/Art/Environment/Forest/SM_Tree_Ancient.fbx", 12f, 0.75f, 0f, 0.08f),
+                ("Ancient", "Assets/_Project/Art/Environment/Forest/SM_Tree_Ancient.fbx", 12f, 0.75f, 0f, 0.12f),   // 0.08 gave too few once slopes moved some (the commander: 20+ in Chapter 3)
                 ("Tall", "Assets/_Project/Art/Environment/Forest/SM_Tree_Tall.fbx", 14f, 0.4f, 0f, 0.18f),
             };
 
@@ -120,6 +124,8 @@ namespace YBR.EditorTools
                 m_Under = new GameObject("Understorey").transform;
                 m_Under.SetParent(root);
                 m_Random = new System.Random(seed);
+                m_KindRandom = new System.Random(seed * 31 + 7);
+                m_KindPhase = (float)m_KindRandom.NextDouble();
                 m_Ground = ground;
                 m_Roads = roads ?? Array.Empty<Vector2[]>();
                 m_Bare = bare ?? (_ => false);
@@ -167,7 +173,10 @@ namespace YBR.EditorTools
             Kind PickKind(float depth)
             {
                 float total = m_Kinds.Sum(k => Mathf.Lerp(k.Edge, k.Core, depth));
-                float pick = R() * total;
+                // An evenly spread sequence (golden-ratio steps from a random start), not a fresh random number each
+                // time: every kind's count lands close to its share instead of swinging by a third between builds.
+                m_KindPhase = (m_KindPhase + 0.6180339887f) % 1f;
+                float pick = m_KindPhase * total;
                 foreach (var kind in m_Kinds)
                 {
                     pick -= Mathf.Lerp(kind.Edge, kind.Core, depth);
@@ -188,29 +197,58 @@ namespace YBR.EditorTools
                 if (kind == null || !Clear(p, kind.Trunk))
                     return null;
                 // Lower at the forest's edge, taller deep in.
-                float scale = Range(0.8f, 1.3f) * Mathf.Lerp(0.85f, 1.12f, depth) * size;
-                // Where the slope under its roots is too steep to settle it (TreeOnGround), the tree tries a spot up to
-                // 2.5 m off, then a size smaller, then gives up.
-                for (int attempt = 0; attempt < 4; attempt++)
-                {
-                    var at = attempt == 0 ? p : p + new Vector3(Range(-2.5f, 2.5f), 0f, Range(-2.5f, 2.5f));
-                    float s = attempt < 2 ? scale : scale * 0.8f;
-                    if (attempt > 0 && !Clear(at, kind.Trunk))
-                        continue;
-                    var tree = Tripo(kind, at, s);
-                    if (tree == null)
-                        continue;
-                    if (attempt > 0)
-                        Moved++;
-                    Trunk(tree, kind.Trunk * s);
+                float scale = (0.8f + 0.5f * (float)m_KindRandom.NextDouble()) * Mathf.Lerp(0.85f, 1.12f, depth) * size;
+                // Where the slope under its roots is too steep to settle it (TreeOnGround): the same kind on flatter ground
+                // 2-8 m off (six tries), then a big tree with a smaller root spread near the spot; given up only when both
+                // fail. Settling the roots must not thin the forest (the commander, 2026-10-30: the first version lost
+                // 19 of Chapter 3's 27 old giants).
+                var tree = Settle(kind, p, scale, 6);
+                // The old giant's roots spread widest, so it fails most; a slightly smaller one first, still a giant.
+                if (tree == null && kind.Name == "Ancient")
+                    tree = Settle(kind, p, scale * 0.85f, 6);
+                if (tree != null)
                     return tree;
+                // Big trees first, so a giant that cannot stand stays a big tree; the birch, slimmest, only last (first, it
+                // took nearly every swap and ran to 150% of its share).
+                foreach (var other in new[] { "Tall", "Pine", "Round", "Birch" }.Select(n => m_Kinds.Find(k => k.Name == n)).Where(k => k != null && k != kind))
+                {
+                    tree = Settle(other, p, scale, 3);
+                    if (tree != null)
+                    {
+                        Swapped++;
+                        return tree;
+                    }
                 }
                 Dropped++;
                 return null;
             }
 
-            /// <summary>Trees moved or made smaller because their first spot was too steep, and trees given up.</summary>
-            public int Moved, Dropped;
+            /// <summary>`kind` at `p`, else at up to `tries` clear spots 2-8 m off; null when the ground is too steep at all of them.</summary>
+            GameObject Settle(Kind kind, Vector3 p, float scale, int tries)
+            {
+                for (int attempt = 0; attempt <= tries; attempt++)
+                {
+                    var at = p;
+                    if (attempt > 0)
+                    {
+                        float angle = Range(0f, Mathf.PI * 2f), distance = Range(2f, 8f);
+                        at = p + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * distance;
+                    }
+                    if (!Clear(at, kind.Trunk))
+                        continue;
+                    var tree = Tripo(kind, at, scale);
+                    if (tree == null)
+                        continue;
+                    if (attempt > 0)
+                        Moved++;
+                    Trunk(tree, kind.Trunk * scale);
+                    return tree;
+                }
+                return null;
+            }
+
+            /// <summary>Trees moved off a too-steep first spot, swapped for a kind with smaller roots, and given up.</summary>
+            public int Moved, Swapped, Dropped;
 
             GameObject Tripo(Kind kind, Vector3 p, float scale)
             {
@@ -465,7 +503,7 @@ namespace YBR.EditorTools
                         triangles += filter.sharedMesh.triangles.LongLength / 3;
                 int materials = renderers.SelectMany(r => r.sharedMaterials).Where(m => m != null).Distinct().Count();
                 var kinds = string.Join(", ", m_Counts.OrderByDescending(p => p.Value).Select(p => $"{p.Key} {p.Value}"));
-                return $"[YBR] Forest {chapter}: {kinds}; {renderers.Length} renderers at full detail, {materials} materials, {triangles:N0} triangles at full detail; slopes: {Moved} trees moved or smaller, {Dropped} not planted";
+                return $"[YBR] Forest {chapter}: {kinds}; {renderers.Length} renderers at full detail, {materials} materials, {triangles:N0} triangles at full detail; slopes: {Moved} trees moved, {Swapped} swapped for a smaller-rooted kind, {Dropped} not planted";
             }
 
             /// <summary>The Tripo tree's own skin (its texture and normal map), shared by every chapter.</summary>
