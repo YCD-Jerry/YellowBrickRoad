@@ -98,6 +98,10 @@ namespace YBR.EditorTools
                 }
                 material.shader = Shader.Find("YBR/FaceDecal");
                 material.SetTexture("_BaseMap", atlas);
+                // The first cell (Smile) by default, so one face shows before FaceExpression picks a cell (and in
+                // the editor, where it does not run); left at 1 x 1 the whole 4 x 3 atlas lands on his sack.
+                material.SetTextureScale("_BaseMap", new Vector2(1f / 4f, 1f / 3f));
+                material.SetTextureOffset("_BaseMap", new Vector2(0f, 2f / 3f));
                 EditorUtility.SetDirty(material);
                 var mount = BoneMount("FaceMount", head, head.position + root.forward * k_ScarecrowFaceFront + root.up * k_ScarecrowFaceUp, root.rotation);
                 var decal = GameObject.CreatePrimitive(PrimitiveType.Quad);
