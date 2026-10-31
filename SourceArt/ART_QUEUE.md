@@ -2281,3 +2281,17 @@ A single mossy forest boulder for a 3D game, about 1 m wide and 0.6 m tall, thre
   8. **回家 / Home Again**：堪萨斯的灰色木头被温暖的晨光照亮，一点银色（银鞋）。
 - 顺序：先做 1（第一章急用），再做 2–5，6–8 最后。每张交付后在 CHANNEL 回复路径。
 
+## AB. 铁皮人的脸改严肃（2026-10-31，美术流水线；总指挥派活，用户看模型后提的）
+
+### [ART-213] 铁皮人四视图 v2：脸改得庄重（给 Tripo，P2.0 重走）
+- 状态：待做（已下单 2026-10-31）
+- 为什么：用户看了游戏里的铁皮人：现在是卡通笑脸（`docs/reviews/scarecrow-face-20261031/tin_now.png`：大圆眼、长三角鼻、咧到耳边的铰链笑嘴），和第五章标题卡插画（`concept/ART-179_card_ch5_v2.png`）里那个沉静、庄重的铁皮人对不上。眼睛、鼻子和嘴都是网格做出来的，改贴图改不了，只能出新四视图重走 Tripo。
+- **只改脸，其余照 v1 不动**：身体、关节、铆钉、漏斗帽（帽侧小环可以去掉）、比例、颜色和 `ART-134_tin_woodman_turnaround_v1` 一模一样，A-pose，四栏（正、左、背、右），2048x1024，浅灰纯色底，无投影，无文字。不要画斧头。
+- 脸：照第五章标题卡里的铁皮人：锡罐头上一张**沉静、温和、有点忧郁的脸**；眉毛平、略压低；眼睛小一点、杏仁形，不要大圆眼；鼻子短而直，贴着脸，不要长三角锥；嘴是一条**闭着的**、几乎平的线，嘴角最多微微上扬，**不要露齿、不要咧嘴、不要大铰链笑**；下巴的铰链可以留一道细缝。仍然是锡皮做的脸（铆钉、焊缝），**不要真人脸，不要银色化妆的人脸**，不要 1939 电影造型。
+- 输出：`concept/ART-213_tin_woodman_turnaround_v2.png`，并拆成 `_front` `_left` `_back` `_right`；另加一张正面头部特写 `_face.png`（方便审核）。
+- 之后：美术流水线审核 → Tripo P2.0 多视图 → 六面看白模 → 贴图 → 自动绑骨 → 替换 `SK_TinWoodman.fbx`（同路径）→ gait_diag 检查步态 → 通知第三、四章重建。
+
+```text
+Character turnaround sheet for a 3D game model, four full-body views in a row: front, left side, back, right side. A-pose (arms down at about 45 degrees, fingers open and complete), feet slightly apart, nothing held in the hands. Identical height, proportions, details and colours in every view. Orthographic, even soft studio light, no cast shadows, plain light gray background, no text, no labels. The Tin Woodman from the 1900 book, exactly the same body as before: a man made entirely of polished tin, head, arms and legs jointed onto a cylindrical tin body with visible hinges and rows of rivets, an upside-down funnel for a hat with its narrow spout up, flat tin feet, a little rust only at the joints. His tin-can face is calm, gentle, dignified and a little melancholy: level, slightly lowered brows; small almond-shaped eyes; a short straight nose close to the face; a closed mouth that is a nearly straight line, at most the faintest smile, no teeth, no grin, a thin hinge line at the jaw. Still a face made of tin with rivets and seams, not a human face. NOT the 1939 film: no oil-can hat, no barrel belly, no human face with silver makeup. {STYLE}
+```
+

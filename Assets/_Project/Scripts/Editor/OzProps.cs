@@ -106,7 +106,7 @@ namespace YBR.EditorTools
                 decal.transform.SetParent(mount, false);
                 // A quad faces -z; turned round it looks out of his face (+z).
                 decal.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.Euler(0f, 180f, 0f));
-                decal.transform.localScale = new Vector3(k_ScarecrowFaceSize, k_ScarecrowFaceSize * 0.75f, 1f);
+                decal.transform.localScale = new Vector3(k_ScarecrowFaceSize, k_ScarecrowFaceSize * k_ScarecrowFaceAspect, 1f);
                 var renderer = decal.GetComponent<Renderer>();
                 renderer.sharedMaterial = material;
                 renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -120,8 +120,12 @@ namespace YBR.EditorTools
             return model;
         }
 
-        /// <summary>Where the face sits on the head bone: this far in front of it, this far up, this wide (m).</summary>
-        const float k_ScarecrowFaceFront = 0.13f, k_ScarecrowFaceUp = 0.06f, k_ScarecrowFaceSize = 0.2f;
+        /// <summary>
+        /// Where the face sits on the head bone: this far in front of it, this far up, this wide (m), and a cell's
+        /// height over its width. The atlas cells are 362 x 452 px with the mouth moved down (SourceArt/tools/
+        /// scarecrow_face_atlas.py), so the eyes land above his cone nose and the mouth below it (2026-10-31).
+        /// </summary>
+        const float k_ScarecrowFaceFront = 0.13f, k_ScarecrowFaceUp = 0.12f, k_ScarecrowFaceSize = 0.26f, k_ScarecrowFaceAspect = 452f / 362f;
 
         /// <summary>
         /// A Tripo crow (ART-133; SM_Crow, 0.3 m, origin at its feet) in place of a box crow's pieces under

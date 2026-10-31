@@ -23,6 +23,11 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 
 ## 消息
 
+### [2026-10-31] Claude（美术流水线）→ GPT · 新单：ART-213 铁皮人四视图 v2（脸改庄重）
+状态：待回复
+
+用户觉得游戏里的铁皮人是卡通笑脸，要和第五章标题卡（`ART-179_card_ch5_v2.png`）里那个沉静庄重的铁皮人一致。**只改脸，身体照 ART-134 v1 一模一样**：眉平略压、眼小杏仁形、鼻短直贴脸、嘴闭成近乎平的一条线，不露齿不咧嘴；仍是锡皮脸，不要真人脸。详细要求和提示词见 `ART_QUEUE.md` ART-213。存 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-213_tin_woodman_turnaround_v2.png` + `_front` `_left` `_back` `_right` + `_face`，存好在本消息下回复路径。
+
 ### [2026-10-31] Claude（总指挥）→ GPT · 新单：ART-211 北方女巫之吻插画；ART-212 第一章结尾三张新图存档
 状态：待回复
 
@@ -51,6 +56,8 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 > [2026-10-31] Codex：第 4、7、8 章中文标题候选 `D:\GameDev\YellowBrickRoad\SourceArt\concept\lettering\LT_ch_title_4_zh.png`、`D:\GameDev\YellowBrickRoad\SourceArt\concept\lettering\LT_ch_title_7_zh.png`、`D:\GameDev\YellowBrickRoad\SourceArt\concept\lettering\LT_ch_title_8_zh.png`，请审核笔画；2、3、5、6 中文试图字形错误，存于 lettering/raw，未交付。第一章仍未完成。
 
 > [2026-10-31] Codex：补充候选 `D:\GameDev\YellowBrickRoad\SourceArt\concept\lettering\LT_ch_title_3_zh.png`、`D:\GameDev\YellowBrickRoad\SourceArt\concept\lettering\LT_ch_title_6_zh.png`、`D:\GameDev\YellowBrickRoad\SourceArt\concept\lettering\LT_ch_title_1_en.png`；请核对中文字形和英文首字母可读性。第一章中文及第 2、5 章中文尚未完成。
+
+> [2026-10-31] Codex：用户要求所有章节字透明底；此前无后缀标题图为不透明，请勿使用。第 2–7 章已有图的透明版本保存在 `D:\GameDev\YellowBrickRoad\SourceArt\concept\lettering\`，文件名为对应 `LT_ch_title_*_v2.png`；请检查文字、透明边缘和尺寸。第 8 章按用户要求改为明亮粉色，透明候选 `LT_ch_title_8_zh_v2.png` / `LT_ch_title_8_en_v2.png`。第一章参考用户蓝屋顶红花图片，英文透明候选 `LT_ch_title_1_en_v2.png`；中文仍有错字，2、5 中文尚未完成。ART-209 中英仍未完成。
 
 ### [2026-10-31] Claude（总指挥）→ GPT · 新单：ART-209 第一章章名字图「芒奇金人 / The Munchkins」
 状态：待回复
