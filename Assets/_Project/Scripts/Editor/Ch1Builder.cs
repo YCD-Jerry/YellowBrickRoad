@@ -1669,23 +1669,24 @@ namespace YBR.EditorTools
             return flower;
         }
 
+        /// <summary>The shared forest's opaque far shells for Tripo trees (Forest/Far, d4dab05): the model as LOD0, then
+        /// closed shells of the whole tree, about 600 and 110 triangles, with textures baked from it.</summary>
+        const string k_FarTrees = "Assets/_Project/Art/Environment/Forest/Far";
+
         /// <summary>
-        /// The far LODs' material for a Tripo tree (T_Tree_<kind>_Billboard.png, the art pipeline's crossed
-        /// billboards): URP Lit, alpha clipped at 0.5, both faces, nearly matte. Null while there is no picture.
+        /// A far shell's material for a Tripo tree (T_Tree_<kind>_Far<level>.png): URP Lit, opaque, nearly matte; it
+        /// replaced the crossed alpha billboards, which flickered in the distance (the user, 2026-10-31). Null while
+        /// there is no picture.
         /// </summary>
-        static Material TreeBillboard(string kind)
+        static Material TreeFarSkin(string kind, int level)
         {
-            var picture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{k_EnvironmentArt}/T_Tree_{kind}_Billboard.png");
+            var picture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{k_FarTrees}/T_Tree_{kind}_Far{level}.png");
             if (picture == null)
                 return null;
-            var material = Mat("Ch1_TreeBillboard_" + kind, Color.white);
+            var material = Mat($"Ch1_TreeFar_{kind}_{level}", Color.white);
             material.SetTexture("_BaseMap", picture);
-            material.SetFloat("_Smoothness", 0.05f);
-            material.SetFloat("_AlphaClip", 1f);
-            material.SetFloat("_Cutoff", 0.5f);
-            material.EnableKeyword("_ALPHATEST_ON");
-            material.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Off);
-            material.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
+            material.SetFloat("_Smoothness", 0.15f);
+            material.enableInstancing = true;
             EditorUtility.SetDirty(material);
             return material;
         }
@@ -2214,12 +2215,13 @@ namespace YBR.EditorTools
             }
             // The Tripo trees (ART-188, the user 2026-10-28: "the trees look rough"): a round-crowned tree, a
             // birch and the red-fruited tree, from GPT's sheets; heights in metres at scale 1 (they are 8, 8.9
-            // and 5.5 m as modelled). LOD0 is the model; LOD1 and LOD2 are the art pipeline's crossed billboards.
+            // and 5.5 m as modelled). LOD0 is the model; LOD1 and LOD2 are the opaque shells from Forest/Far.
             // Trunk radius (m) for the solid capsule; the crown is walked under.
             var tripoTrees = new (string kind, float height, float trunk)[] { ("Round", 7f, 0.35f), ("Birch", 7.5f, 0.2f), ("Fruit", 5.5f, 0.45f), ("Pine", 9f, 0.3f) };
             GameObject TripoTree(string kind, Vector3 p, float scale)
             {
-                var asset = PropModel($"{k_EnvironmentArt}/SM_Tree_{kind}.fbx");
+                string farPath = $"{k_FarTrees}/SM_Tree_{kind}.fbx";
+                var asset = PropModel(AssetImporter.GetAtPath(farPath) is ModelImporter ? farPath : $"{k_EnvironmentArt}/SM_Tree_{kind}.fbx");
                 if (asset == null)
                     return null;
                 var spec = System.Array.Find(tripoTrees, t => t.kind == kind);
@@ -2231,21 +2233,23 @@ namespace YBR.EditorTools
                 tree.transform.localScale *= size;
                 TreeOnGround(tree, OzLand.GroundHeight);       // roots on the slope (the shared forest's rule); the trunk follows
                 var skin = TripoSkin("Tree_" + kind);
-                var billboard = TreeBillboard(kind);
+                var farSkins = new[] { TreeFarSkin(kind, 1), TreeFarSkin(kind, 2) };
+                bool shells = farSkins.All(m => m != null);
                 foreach (var renderer in tree.GetComponentsInChildren<Renderer>())
                 {
-                    bool far = renderer.name.EndsWith("_LOD1") || renderer.name.EndsWith("_LOD2");
-                    var material = far ? billboard : skin;
+                    int level = renderer.name.EndsWith("_LOD1") ? 1 : renderer.name.EndsWith("_LOD2") ? 2 : 0;
+                    var material = level == 0 ? skin : shells ? farSkins[level - 1] : null;
                     if (material != null)
                         renderer.sharedMaterial = material;
-                    renderer.shadowCastingMode = far ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On;
+                    // The near shell keeps casting so the shadow does not pop at the switch (as the shared forest).
+                    renderer.shadowCastingMode = level <= 1 ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
                 }
                 if (tree.TryGetComponent<LODGroup>(out var lods))
                 {
                     Renderer[] Level(string suffix) => tree.GetComponentsInChildren<Renderer>().Where(r => r.name.EndsWith(suffix)).ToArray();
-                    // The model near, the billboards further off; gone only when tiny.
-                    if (billboard != null)
-                        lods.SetLODs(new[] { new LOD(0.12f, Level("_LOD0")), new LOD(0.015f, Level("_LOD1")), new LOD(0.005f, Level("_LOD2")) });
+                    // The model near, the opaque shells further off (the shared forest's switches); nothing with alpha.
+                    if (shells)
+                        lods.SetLODs(new[] { new LOD(0.35f, Level("_LOD0")), new LOD(0.12f, Level("_LOD1")), new LOD(0.006f, Level("_LOD2")) });
                     else
                     {
                         lods.SetLODs(new[] { new LOD(0.025f, Level("_LOD0")) });
