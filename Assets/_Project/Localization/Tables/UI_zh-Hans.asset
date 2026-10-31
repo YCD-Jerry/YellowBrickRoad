@@ -31,7 +31,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 699392002
-    m_Localized: "\u6309\u7A7A\u683C\u7EE7\u7EED"
+    m_Localized: "\u7A7A\u683C \u7EE7\u7EED \xB7 E \u8DF3\u8FC7\u5267\u60C5"
     m_Metadata:
       m_Items: []
   - m_Id: 699392003
@@ -408,8 +408,8 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2543269937405952
     m_Localized: "WASD \u8D70\u8DEF \xB7 Shift \u8DD1 \xB7 F \u4E92\u52A8 \xB7 \u7A7A\u683C
-      \u7EE7\u7EED \xB7 E \u8DF3\u8FC7 \xB7 M \u5730\u56FE \xB7 P \u8BBE\u7F6E \xB7
-      Esc \u83DC\u5355"
+      \u7EE7\u7EED \xB7 E \u8DF3\u8FC7\u5267\u60C5 \xB7 M \u5730\u56FE \xB7 P \u8BBE\u7F6E
+      \xB7 Esc \u83DC\u5355"
     m_Metadata:
       m_Items: []
   references:

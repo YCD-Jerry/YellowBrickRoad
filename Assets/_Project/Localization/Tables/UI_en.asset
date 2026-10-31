@@ -31,7 +31,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 699392002
-    m_Localized: Press Space to continue
+    m_Localized: "Space to continue \xB7 E to skip the scene"
     m_Metadata:
       m_Items: []
   - m_Id: 699392003
@@ -410,7 +410,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2543269937405952
     m_Localized: "WASD walk \xB7 Shift run \xB7 F interact \xB7 Space continue \xB7
-      E skip \xB7 M map \xB7 P settings \xB7 Esc menu"
+      E skip scene \xB7 M map \xB7 P settings \xB7 Esc menu"
     m_Metadata:
       m_Items: []
   references:
