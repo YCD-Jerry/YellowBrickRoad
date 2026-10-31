@@ -47,7 +47,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 699392006
-    m_Localized: Hold Shift to run
+    m_Localized: Hold Shift or the right mouse button to run
     m_Metadata:
       m_Items: []
   - m_Id: 699392007
@@ -409,8 +409,29 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2543269937405952
-    m_Localized: "WASD walk \xB7 Shift run \xB7 F interact \xB7 Space continue \xB7
-      E skip scene \xB7 M map \xB7 P settings \xB7 Esc menu"
+    m_Localized: "WASD walk \xB7 Shift/right mouse run \xB7 F interact \xB7 Space
+      continue \xB7 E skip scene \xB7 I story skip mode \xB7 M map \xB7 P settings
+      \xB7 Esc menu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3002247020535808
+    m_Localized: 'Story skip mode: on (I to turn off)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3002247251222528
+    m_Localized: 'Story skip mode: off (I to turn on)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3002247251222529
+    m_Localized: Story skip mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3002247251222530
+    m_Localized: Story skip mode on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3002247251222531
+    m_Localized: Story skip mode off
     m_Metadata:
       m_Items: []
   references:

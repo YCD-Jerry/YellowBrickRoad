@@ -22,6 +22,7 @@ namespace YBR.Core
         const string k_InvertY = "ybr.invertY";
         const string k_Quality = "ybr.quality";
         const string k_Unlocked = "ybr.unlocked";
+        const string k_StorySkip = "ybr.storySkip";
 
         public static readonly string[] Languages = { "zh-Hans", "en" };
 
@@ -37,6 +38,8 @@ namespace YBR.Core
         public static int Quality = 1;
         /// <summary>Highest chapter that can be entered; chapter 0 always can.</summary>
         public static int UnlockedChapter;
+        /// <summary>Story skip mode (I, the user 2026-10-31): every scene passes behind black, only walking and F are left.</summary>
+        public static bool StorySkip;
 
         /// <summary>
         /// Developer mode: every chapter on the map can be entered without finishing the ones before it
@@ -68,6 +71,7 @@ namespace YBR.Core
             // Until the player picks, keep the platform's own default (the web build starts on the lighter level).
             Quality = PlayerPrefs.GetInt(k_Quality, QualitySettings.GetQualityLevel() == 0 ? 0 : 1);
             UnlockedChapter = Mathf.Clamp(PlayerPrefs.GetInt(k_Unlocked, 0), 0, ChapterCount - 1);
+            StorySkip = PlayerPrefs.GetInt(k_StorySkip, 0) == 1;
             s_Loaded = true;
         }
 
@@ -81,6 +85,7 @@ namespace YBR.Core
             PlayerPrefs.SetInt(k_InvertY, InvertY ? 1 : 0);
             PlayerPrefs.SetInt(k_Quality, Quality);
             PlayerPrefs.SetInt(k_Unlocked, UnlockedChapter);
+            PlayerPrefs.SetInt(k_StorySkip, StorySkip ? 1 : 0);
             PlayerPrefs.Save();
         }
 

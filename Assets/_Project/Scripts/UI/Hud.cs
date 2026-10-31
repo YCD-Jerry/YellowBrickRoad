@@ -157,6 +157,9 @@ namespace YBR.UI
             m_HoldFill.enabled = holding;
             m_HoldFill.fillAmount = holding ? m_Interactor.HoldProgress : 0f;
 
+            if (!GamePause.IsPaused && GameInput.SkipMode.WasPressedThisFrame())
+                ToggleSkipMode();
+            UpdateSkipMode();
             UpdateSkip(step);
         }
 
@@ -184,7 +187,11 @@ namespace YBR.UI
             if (s_SceneSkip)
                 UpdateSceneSkip();
             if (m_SkipCurtain != null)
-                m_SkipCurtain.alpha = Mathf.MoveTowards(m_SkipCurtain.alpha, s_SceneSkip ? 1f : 0f, Time.unscaledDeltaTime * (s_SceneSkip ? 8f : 2f));
+            {
+                bool black = s_SceneSkip || Time.unscaledTime < m_CurtainHoldUntil;
+                float speed = s_SceneSkip ? 8f : GameSettings.StorySkip ? 1f / k_ModeCurtainFade : 2f;
+                m_SkipCurtain.alpha = Mathf.MoveTowards(m_SkipCurtain.alpha, black ? 1f : 0f, Time.unscaledDeltaTime * speed);
+            }
         }
 
         // ---- Skipping a whole scene (E) ----
@@ -223,12 +230,16 @@ namespace YBR.UI
 
         void BeginSceneSkip()
         {
+            if (s_SceneSkip)
+                return;
             s_SceneSkip = true;
             m_SkipSince = Time.unscaledTime;
             m_FreeFor = 0f;
             m_SkipRequested = true;
             m_TalkSkipped = true;
             Curtain();
+            if (GameSettings.StorySkip && m_SkipCurtain != null)
+                m_SkipCurtain.alpha = 1f;       // skip mode: black at once, so no frame of the scene shows
             AudioListener.volume = 0f;
         }
 
@@ -241,8 +252,13 @@ namespace YBR.UI
             if (NarrationShowing)
                 m_SkipRequested = true;
             m_FreeFor = PlayerFree && !NarrationShowing ? m_FreeFor + Time.deltaTime : 0f;
-            if (m_FreeFor > k_SkipFreeSeconds || Time.unscaledTime - m_SkipSince > k_SkipLongest)
+            if (m_FreeFor > k_SkipFreeSeconds)
                 EndSceneSkip();
+            else if (Time.unscaledTime - m_SkipSince > k_SkipLongest)
+            {
+                EndSceneSkip();
+                m_ModeWaitFree = true;          // something is waiting on the player: show it, don't black it again
+            }
         }
 
         void EndSceneSkip()
@@ -253,6 +269,8 @@ namespace YBR.UI
             if (!GamePause.IsPaused)
                 Time.timeScale = 1f;
             AudioListener.volume = GameSettings.Master;
+            if (GameSettings.StorySkip)
+                m_CurtainHoldUntil = Time.unscaledTime + k_ModeCurtainHold;
             if (m_TalkRuns == 0)
                 m_TalkSkipped = false;
         }
@@ -278,6 +296,65 @@ namespace YBR.UI
             m_SkipCurtain.alpha = 0f;
             m_SkipCurtain.blocksRaycasts = false;
             m_SkipCurtain.interactable = false;
+            // Notices (skip mode on/off, achievements) stay readable over the black.
+            if (m_AchievementGroup != null && m_AchievementGroup.transform.parent == rect.parent)
+                m_AchievementGroup.transform.SetAsLastSibling();
+        }
+
+        // ---- Story skip mode (I) ----
+        // The user, 2026-10-31: 「凡是进入这种情况的，所有剧情一律不显示，只有交互。」 While it is on, every line,
+        // page, card and held scene starts the E skip by itself, so only walking and F are left; it is saved
+        // (GameSettings.StorySkip), so it lasts across scenes and loads. Back-to-back scenes would blink the
+        // black open and shut, so in this mode it drops at once, and lifts only after k_ModeCurtainHold of
+        // freedom: a scene that follows within that time starts while it is still black.
+
+        const float k_ModeHeldSeconds = 0.2f;     // real seconds Dorothy is held before it counts as a scene (not a pick-up)
+        const float k_ModeCurtainHold = 0.35f;    // real seconds the black stays after a skip ends
+        const float k_ModeCurtainFade = 0.35f;
+
+        float m_CurtainHoldUntil;
+        float m_HeldFor;
+        bool m_ModeWaitFree;
+        Coroutine m_Notice;
+
+        /// <summary>Story skip mode is on: no scene is shown, they all pass behind black.</summary>
+        public static bool SkipMode => GameSettings.StorySkip;
+
+        void ToggleSkipMode()
+        {
+            GameSettings.StorySkip = !GameSettings.StorySkip;
+            GameSettings.Save();
+            m_HeldFor = 0f;
+            m_ModeWaitFree = false;
+            if (m_AchievementGroup == null)
+                return;
+            if (m_Notice != null)
+                StopCoroutine(m_Notice);
+            m_Notice = StartCoroutine(ShowNotice(GameSettings.StorySkip ? "ui_skipmode_on" : "ui_skipmode_off"));
+        }
+
+        void UpdateSkipMode()
+        {
+            if (!GameSettings.StorySkip || s_SceneSkip || GamePause.IsPaused)
+                return;
+            bool free = PlayerFree;
+            if (free)
+                m_ModeWaitFree = false;
+            m_HeldFor = free ? 0f : m_HeldFor + Time.unscaledDeltaTime;
+            if (NarrationShowing || (!m_ModeWaitFree && m_HeldFor > k_ModeHeldSeconds))
+                BeginSceneSkip();
+        }
+
+        /// <summary>"Story skip mode on / off" in the achievement corner, for a moment.</summary>
+        IEnumerator ShowNotice(string key)
+        {
+            m_AchievementTitle.Set(Loc.Get(Loc.UI, "ui_skipmode"));
+            m_AchievementName.Set(Loc.Get(Loc.UI, key));
+            Audio.AudioDirector.PlayFlat("UI-01", 0.5f);
+            yield return FadeGroup(m_AchievementGroup, 1f, 0.3f);
+            yield return new WaitForSecondsRealtime(2.5f);
+            yield return FadeGroup(m_AchievementGroup, 0f, 0.6f);
+            m_Notice = null;
         }
 
         // ---- Objective and tutorial ----
@@ -370,7 +447,7 @@ namespace YBR.UI
         int m_TalkRuns;
 
         /// <summary>E was pressed during this conversation: its remaining lines are skipped too.</summary>
-        public bool TalkSkipped => m_TalkSkipped;
+        public bool TalkSkipped => m_TalkSkipped || GameSettings.StorySkip;
 
         /// <summary>A conversation line is up (held until it is read).</summary>
         public bool Talking => m_Talking;
@@ -395,7 +472,11 @@ namespace YBR.UI
         {
             if (m_TalkRuns == 0)
                 m_TalkSkipped = false;      // a line said on its own: E skips just it
-            if (m_TalkSkipped || s_SceneSkip)
+            // Skip mode: a line said while Dorothy is held means a scene, which then passes behind black;
+            // one said while she walks is just not shown.
+            if (GameSettings.StorySkip && !PlayerFree)
+                BeginSceneSkip();
+            if (m_TalkSkipped || s_SceneSkip || GameSettings.StorySkip)
                 yield break;
             m_Talking = true;
             try
@@ -450,6 +531,8 @@ namespace YBR.UI
         public IEnumerator ShowNarration(LocalizedString title, LocalizedString[] paragraphs, Texture[] images)
         {
             NarrationShowing = true;
+            if (GameSettings.StorySkip)
+                BeginSceneSkip();
             m_SkipRequested = s_SceneSkip;
             m_ContinueGroup.alpha = 0f;
             m_NarrationBodyGroup.alpha = 0f;
@@ -579,6 +662,8 @@ namespace YBR.UI
             if (m_CardGroup == null)
                 yield break;
             NarrationShowing = true;
+            if (GameSettings.StorySkip)
+                BeginSceneSkip();
             m_SkipRequested = s_SceneSkip;
             yield return title.GetLocalizedStringAsync();
             m_CardTitle.Set(title);

@@ -407,6 +407,26 @@ MonoBehaviour:
     m_Key: pause_keys
     m_Metadata:
       m_Items: []
+  - m_Id: 3002247020535808
+    m_Key: pause_skipmode_on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3002247251222528
+    m_Key: pause_skipmode_off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3002247251222529
+    m_Key: ui_skipmode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3002247251222530
+    m_Key: ui_skipmode_on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3002247251222531
+    m_Key: ui_skipmode_off
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

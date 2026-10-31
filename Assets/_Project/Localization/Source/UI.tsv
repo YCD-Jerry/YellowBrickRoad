@@ -13,7 +13,7 @@ ui_card_prologue	序章 · 旅程开始之前	Prologue · Before the journey
 # Tutorials
 ui_tut_move	WASD 移动	WASD to move
 ui_tut_look	点击画面，移动鼠标看四周	Click, then move the mouse to look around
-ui_tut_sprint	按住 Shift 快跑	Hold Shift to run
+ui_tut_sprint	按住 Shift 或鼠标右键快跑	Hold Shift or the right mouse button to run
 # Prompts
 ui_prompt_pickup	F  捡起树枝	F  Pick up the stick
 ui_prompt_throw	F  扔出去	F  Throw
@@ -106,4 +106,9 @@ ach_locked	还没有	Not yet
 ach_count	已收集 {0} / {1}	Collected {0} / {1}
 # Big map: a seam the story still holds shut (a chapter may give its own line, chN_seam_wait in its table)
 seam_wait	这里好像还有事没做完呢。先别急着往前走吧。	There is still something left to do here. I shouldn't hurry on yet.
-pause_keys	WASD 走路 · Shift 跑 · F 互动 · 空格 继续 · E 跳过剧情 · M 地图 · P 设置 · Esc 菜单	WASD walk · Shift run · F interact · Space continue · E skip scene · M map · P settings · Esc menu
+pause_keys	WASD 走路 · Shift/右键 跑 · F 互动 · 空格 继续 · E 跳过剧情 · I 剧情跳过模式 · M 地图 · P 设置 · Esc 菜单	WASD walk · Shift/right mouse run · F interact · Space continue · E skip scene · I story skip mode · M map · P settings · Esc menu
+pause_skipmode_on	剧情跳过模式：开（按 I 关闭）	Story skip mode: on (I to turn off)
+pause_skipmode_off	剧情跳过模式：关（按 I 开启）	Story skip mode: off (I to turn on)
+ui_skipmode	剧情跳过模式	Story skip mode
+ui_skipmode_on	已进入剧情跳过模式	Story skip mode on
+ui_skipmode_off	已退出剧情跳过模式	Story skip mode off

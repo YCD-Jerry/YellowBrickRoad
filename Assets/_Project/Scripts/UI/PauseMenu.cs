@@ -33,6 +33,7 @@ namespace YBR.UI
         bool m_MapOpen;
         bool m_SettingsByKey;
         int m_QuietFrame = -1;
+        LocalizedTMP m_SkipModeLabel;
 
         void Awake()
         {
@@ -71,7 +72,7 @@ namespace YBR.UI
             var rect = (RectTransform)keys.transform;
             rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
             rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.sizeDelta = new Vector2(820f, 70f);
+            rect.sizeDelta = new Vector2(900f, 80f);
             rect.anchoredPosition = new Vector2(0f, -330f);
             if (keys.TryGetComponent<TMP_Text>(out var text))
             {
@@ -80,6 +81,13 @@ namespace YBR.UI
                 text.alignment = TextAlignmentOptions.Center;
                 text.color = new Color(1f, 0.95f, 0.85f, 0.8f);
             }
+
+            // Whether story skip mode (I) is on, under the keys; set each time the menu opens.
+            var mode = Instantiate(keys, m_ToMap.transform.parent);
+            mode.name = "SkipMode";
+            mode.GetComponent<StaticLabel>().Configure(Loc.UI, null);
+            ((RectTransform)mode.transform).anchoredPosition = new Vector2(0f, -395f);
+            m_SkipModeLabel = mode.GetComponent<LocalizedTMP>();
         }
 
         void OnDestroy()
@@ -157,6 +165,8 @@ namespace YBR.UI
             m_SettingsByKey = false;
             Freeze();
             ShowPage(settings: false);
+            if (m_SkipModeLabel != null)
+                m_SkipModeLabel.Set(Loc.Get(Loc.UI, GameSettings.StorySkip ? "pause_skipmode_on" : "pause_skipmode_off"));
             SetVisible(m_Group, true);
         }
 

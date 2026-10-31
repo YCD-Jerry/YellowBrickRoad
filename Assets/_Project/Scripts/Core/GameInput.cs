@@ -22,9 +22,11 @@ namespace YBR.Core
         /// <summary>E skips the whole scene, to where Dorothy can move again (the user, 2026-10-31; Hud). Space goes line by line; interact stays F.</summary>
         public static InputAction Skip { get { EnsureEnabled(); return s_Skip; } }
         /// <summary>M opens the journey map over the game, P the settings (the user, 2026-10-30); again or Esc closes.</summary>
+        /// <summary>I turns story skip mode on or off (the user, 2026-10-31; Hud, saved in GameSettings).</summary>
+        public static InputAction SkipMode { get { EnsureEnabled(); return s_SkipMode; } }
         public static InputAction Map { get { EnsureEnabled(); return s_MapKey; } }
         public static InputAction Settings { get { EnsureEnabled(); return s_SettingsKey; } }
-        static InputAction s_Move, s_Look, s_Sprint, s_Interact, s_Advance, s_Pause, s_Skip, s_MapKey, s_SettingsKey;
+        static InputAction s_Move, s_Look, s_Sprint, s_Interact, s_Advance, s_Pause, s_Skip, s_SkipMode, s_MapKey, s_SettingsKey;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
@@ -53,6 +55,7 @@ namespace YBR.Core
 
             s_Sprint = s_Map.AddAction("Sprint", InputActionType.Button, "<Keyboard>/leftShift");
             s_Sprint.AddBinding("<Keyboard>/rightShift");
+            s_Sprint.AddBinding("<Mouse>/rightButton");      // held, like Shift (the user, 2026-10-31)
             s_Sprint.AddBinding("<Gamepad>/leftStickPress");
 
             s_Interact = s_Map.AddAction("Interact", InputActionType.Button, "<Keyboard>/f");
@@ -68,6 +71,8 @@ namespace YBR.Core
 
             s_Skip = s_Map.AddAction("Skip", InputActionType.Button, "<Keyboard>/e");
             s_Skip.AddBinding("<Gamepad>/buttonNorth");
+
+            s_SkipMode = s_Map.AddAction("SkipMode", InputActionType.Button, "<Keyboard>/i");
 
             s_MapKey = s_Map.AddAction("Map", InputActionType.Button, "<Keyboard>/m");
             s_MapKey.AddBinding("<Gamepad>/select");
