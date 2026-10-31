@@ -1269,13 +1269,24 @@ namespace YBR.EditorTools
                 ceiling.transform.localPosition = new Vector3(0f, k_StreetTop + baySize.y + 0.2f, 0f);
                 orb.GetComponent<Renderer>().enabled = false;
             }
-            // Only a dome (about 6 m high) caps the bays: the 14 m piece delivered first (13f9cfe) is a part of a
-            // round room, open on one side, and stays out until a whole dome comes (the commander decides).
+            // The whole dome (ART-207 v2, 2b0d90f: closed all round, open underneath, 24 across, 8.5 high) caps
+            // the bays, pressed to the 6 m the spec asks so the room is not a tower. The first piece (13f9cfe, 14 m
+            // high, a part of a round room open on one side) is never used.
             var domeSize = Ch6ModelSize("EC_ThroneDome");
-            var dome = domeSize != Vector3.zero && domeSize.y < 8f ? Ch6Model(throneRoom.transform, "EC_ThroneDome") : null;
+            // 8% wider and sunk 1.2 m, its rim outside and below the bays' pointed crowns, so no sky shows between
+            // them; lit faintly by its own colours, as the bays are.
+            var dome = domeSize != Vector3.zero && domeSize.y < 12f ? Ch6Model(throneRoom.transform, "EC_ThroneDome", 0f, new Vector3(1.08f, 6f / domeSize.y, 1.08f)) : null;
             if (dome != null)
             {
-                dome.transform.position = throneRoom.transform.position + Vector3.up * (k_StreetTop + 12f);
+                float bayTop = k_StreetTop + (baySize != Vector3.zero ? baySize.y : k_ThroneRoomHeight);
+                var drawn = dome.GetComponentInChildren<Renderer>().bounds;
+                dome.transform.position += new Vector3(throneRoom.transform.position.x - drawn.center.x, throneRoom.transform.position.y + bayTop - 1.2f - drawn.min.y, throneRoom.transform.position.z - drawn.center.z);
+                var domeSkin = dome.GetComponentInChildren<Renderer>().sharedMaterial;
+                domeSkin.EnableKeyword("_EMISSION");
+                domeSkin.SetTexture("_EmissionMap", domeSkin.GetTexture("_BaseMap"));
+                domeSkin.SetColor("_EmissionColor", new Color(0.4f, 0.5f, 0.44f));
+                domeSkin.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+                EditorUtility.SetDirty(domeSkin);
                 ceiling.GetComponent<Renderer>().enabled = false;
                 orb.GetComponent<Renderer>().enabled = false;
             }
