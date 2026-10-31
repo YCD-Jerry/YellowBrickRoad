@@ -127,6 +127,11 @@ Claude 在 Blender 里整理、绑骨，再接 Mixamo 动作 → 导入 Unity
 8. 需要账号、付款、同意条款的操作，一律交给用户。
 9. **Mixamo 动作的 avatar**（2026-10-28 查出所有角色走路腿歪、站着悬空的根因）：无皮肤的 Mixamo 文件没有 T-pose，**不许各自生成 avatar**，所有 Mixamo 动作文件都用 Copy From Other Avatar 指向唯一的 X Bot T-pose 参考；不复制动作 `.meta`、不往已有路径换 FBX、不用 heightOffset 补身高；导入后必须跑 `docs/reviews/gait-20261028/gait_diag.cs` 并通过，走路采样每个角色都采，还要量膝盖角度和左右对称。详情见 `docs/reviews/gait-20261028/README.md`。
 10. **往人物手上挂道具**（2026-10-28 序章查出多萝西扔树枝时手里没树枝）：Tripo + Mixamo 绑骨的模型（新多萝西 SK_Dorothy/SK_DorothyOz 等）骨骼带 Armature 的厘米缩放，`mixamorig:RightHand` 的 lossyScale 是 **0.0145**。直接 `SetParent(手骨, false)` 的道具会缩成 1.5% 看不见，挂点的 localPosition 也是按厘米算的（0.07 = 1 mm）。做法：在手骨下建一个挂点，**`localScale = 1 / 手骨.lossyScale`**（每个轴分别除），位置用世界坐标放（掌心 = 手腕和 `RightIndexProximal` 连线的 0.6 处），朝向用世界方向定，道具再挂到这个挂点下。例子：`Ch0GrayboxBuilder.BuildDorothy` 里的 `StickGrip`。其他章挂篮子、油壶、提灯等，都请检查挂点的 lossyScale 是不是 1。
+11. **Unity 编辑器只开一个，用完收回轻场景**（2026-10-31，用户反馈「加载 Unity 都加载了好多份……导入很多……长时间就显示黑屏」）。查出来的原因：编辑器关的时候开着 World 加四个地块（5 个大场景，都有没保存的改动），每次重开都会弹"恢复场景备份"，恢复一次就往 `Assets/_Recovery` 多塞一份（攒了 13 个，96 MB）；这 5 个场景开着时，每次重新编译要 40 多秒（平时 2–12 秒），几个会话排在后台的重建脚本在编辑器一起来时同时开跑，就是一连串的黑屏。规矩：
+    - 只有总指挥指定的那个会话（默认 Sonnet 助手）可以启动编辑器。启动前先用 `tasklist` 确认没有 `Unity.exe`（大写 U，`D:\Unity\Editors\...`；小写 `unity.exe mcp` 是命令行工具，不算）。别的会话发现编辑器没开，告诉总指挥，不要自己开。
+    - 重建、截图跑完，**保存场景，再打开 `Assets/_Project/Scenes/MainMenu.unity` 这一个场景**再交还编辑器，不许把 World 和地块留在编辑器里。
+    - 后台排队脚本先抢 `D:\GameDev\_eval\editor.lock`（写上会话名和时间，用完删掉）；`guard.ps1` 看到别人的锁不到 20 分钟就返回 6，表示等。同一时间只跑一个会话的重建。
+    - 弹出"恢复场景备份"时选不恢复：场景都是代码生成的，恢复出来的东西没用。
 
 ---
 

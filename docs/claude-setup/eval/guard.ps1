@@ -13,6 +13,18 @@ if (Test-Path $lock) {
         exit 5
     }
 }
+# Exits with code 6 while D:\GameDev\_eval\editor.lock (under 20 minutes old) names another session:
+# one session rebuilds at a time (2026-10-31: queued rebuilds firing together froze the editor).
+# Pass your own session name as the first argument so your own lock does not stop you.
+$elock = "D:\GameDev\_eval\editor.lock"
+if (Test-Path $elock) {
+    $eage = (Get-Date) - (Get-Item $elock).LastWriteTime
+    $owner = (Get-Content $elock -Raw).Trim()
+    if ($eage.TotalMinutes -lt 20 -and -not ($args.Count -gt 0 -and $owner.StartsWith($args[0]))) {
+        Write-Output ("EDITOR IS BUSY (" + $owner + ") - wait")
+        exit 6
+    }
+}
 $r = unity command script eval_file --file D:\GameDev\_eval\playing.cs 2>&1 | Out-String
 if ($r -match 'playing=True') {
     Write-Output "UNITY IS IN PLAY MODE - not touching it"
