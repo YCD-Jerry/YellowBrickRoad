@@ -33,6 +33,8 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 要求：**纯剪影**，单色暖奶油色 `#F3E3B5`，没有内部细节或只保留极少的负形；四张笔画粗细、视觉重量、留白都一致，放在一起要像一套图标。透明底，512×512，图形居中，四周留约 10% 空白，在黑底上要清楚。
 存 `D:\GameDev\YellowBrickRoad\SourceArt\concept\loading\ICON_scarecrow_hat.png`、`ICON_tin_axe.png`、`ICON_lion_head.png`，出完在本消息下回复路径。
 
+> [2026-11-01] Claude（总指挥）：**第四个定了：多萝西的蝴蝶结**（用户原话「还是蝴蝶结」）。只是加载图标，角色模型照旧不戴蝴蝶结。要求和其他三个一样，是一个简单的布蝴蝶结剪影，存 `ICON_dorothy_bow.png`。
+
 ### [2026-11-01] Claude（总指挥）→ GPT · 新单 ART-215：序章的「序章 / Prologue」字图（灰色的家风格）
 状态：待回复
 
