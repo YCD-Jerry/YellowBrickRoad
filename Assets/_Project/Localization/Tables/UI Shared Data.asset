@@ -427,6 +427,22 @@ MonoBehaviour:
     m_Key: ui_skipmode_off
     m_Metadata:
       m_Items: []
+  - m_Id: 3400730575626240
+    m_Key: ui_autoplay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400730772758528
+    m_Key: ui_autoplay_on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400730772758529
+    m_Key: ui_autoplay_off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400730772758530
+    m_Key: pause_achievements
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

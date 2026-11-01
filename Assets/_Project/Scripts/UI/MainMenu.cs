@@ -131,7 +131,13 @@ namespace YBR.UI
             if (m_TitleAchievements != null)
                 m_TitleAchievements.onClick.AddListener(OpenAchievements);
             if (m_AchievementsBack != null)
-                m_AchievementsBack.onClick.AddListener(() => Go(m_Title));
+                m_AchievementsBack.onClick.AddListener(() =>
+                {
+                    if (m_Overlay)
+                        ChapterFlow.CloseMapOverlay();
+                    else
+                        Go(m_Title);
+                });
             m_MapSettings.onClick.AddListener(OpenSettings);
             m_MapBack.onClick.AddListener(() =>
             {
@@ -183,7 +189,14 @@ namespace YBR.UI
             if (m_Overlay)
             {
                 Select(Mathf.Clamp(ChapterFlow.OverlayChapter, 0, m_Nodes.Length - 1));
-                Show(m_Map);
+                // The pause menu's Achievements opens that page over the game; M and its Map, the map.
+                if (ChapterFlow.OverlayAchievements && m_Achievements != null)
+                {
+                    RefreshAchievements();
+                    Show(m_Achievements);
+                }
+                else
+                    Show(m_Map);
                 yield return Fade(m_Fade, 0f, 0.3f);
                 yield break;
             }
@@ -215,7 +228,7 @@ namespace YBR.UI
                 m_MusicFade = Mathf.MoveTowards(m_MusicFade, m_Leaving ? 0f : 1f, Time.unscaledDeltaTime * (m_Leaving ? 0.8f : 0.3f));
                 m_Music.volume = m_MusicVolume * GameSettings.Music * m_MusicFade;
             }
-            if (m_Overlay && !m_Leaving && m_Current == m_Map && (GameInput.Pause.WasPressedThisFrame() || GameInput.Map.WasPressedThisFrame()))
+            if (m_Overlay && !m_Leaving && (m_Current == m_Map || m_Current == m_Achievements) && (GameInput.Pause.WasPressedThisFrame() || GameInput.Map.WasPressedThisFrame()))
             {
                 ChapterFlow.CloseMapOverlay();
                 return;
@@ -235,6 +248,12 @@ namespace YBR.UI
         {
             if (m_Achievements == null)
                 return;
+            RefreshAchievements();
+            Go(m_Achievements);
+        }
+
+        void RefreshAchievements()
+        {
             int done = 0;
             int count = Mathf.Min(m_AchievementIds.Length, m_AchievementNames.Length, Mathf.Min(m_AchievementStates.Length, m_AchievementRows.Length));
             for (int i = 0; i < count; i++)
@@ -248,7 +267,6 @@ namespace YBR.UI
             int total = done, all = count;
             if (m_AchievementCount != null)
                 m_AchievementCount.Set(Loc.Get(Loc.UI, "ach_count"), s => string.Format(s, total, all));
-            Go(m_Achievements);
         }
 
         void OpenSettings()

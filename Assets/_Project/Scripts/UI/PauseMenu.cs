@@ -33,7 +33,6 @@ namespace YBR.UI
         bool m_MapOpen;
         bool m_SettingsByKey;
         int m_QuietFrame = -1;
-        LocalizedTMP m_SkipModeLabel;
 
         void Awake()
         {
@@ -52,42 +51,38 @@ namespace YBR.UI
             if (m_Cursor != null)
                 m_Cursor.LockLost += OnLockLost;
             ChapterFlow.MapOverlayClosed += OnMapClosed;
-            AddKeyGuide();
+            AddAchievements();
         }
 
         /// <summary>
-        /// The keys, under the buttons (the user, 2026-10-30: M and P with the rest). Made here from the title's
-        /// label so every chapter's menu has it without rebuilding its scene.
+        /// Resume, Settings, Map and Achievements, nothing else (the user, 2026-11-01: 「这个界面就留着继续，设置，地图和
+        /// 成就吧」; the key guide copied from the title showed its lettering, a second 暂停, and is gone). Achievements is
+        /// made here from Map, so every chapter's menu has it without rebuilding its scene; the four are spread evenly.
         /// </summary>
-        void AddKeyGuide()
+        void AddAchievements()
         {
-            if (m_ToMap == null || m_ToMap.transform.parent.Find("Keys") != null)
+            if (m_ToMap == null || m_ToMap.transform.parent.Find("Achievements") != null)
                 return;
-            var title = m_Main.GetComponentInChildren<StaticLabel>(true);
-            if (title == null)
-                return;
-            var keys = Instantiate(title.gameObject, m_ToMap.transform.parent);
-            keys.name = "Keys";
-            keys.GetComponent<StaticLabel>().Configure(Loc.UI, "pause_keys");
-            var rect = (RectTransform)keys.transform;
-            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
-            rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.sizeDelta = new Vector2(900f, 80f);
-            rect.anchoredPosition = new Vector2(0f, -330f);
-            if (keys.TryGetComponent<TMP_Text>(out var text))
+            var button = Instantiate(m_ToMap.gameObject, m_ToMap.transform.parent);
+            button.name = "Achievements";
+            var label = button.GetComponentInChildren<StaticLabel>(true);
+            if (label != null)
             {
-                text.fontSize = 26f;
-                text.enableAutoSizing = false;
-                text.alignment = TextAlignmentOptions.Center;
-                text.color = new Color(1f, 0.95f, 0.85f, 0.8f);
+                label.Configure(Loc.UI, "pause_achievements");
+                // No lettering painted for it yet: the copy of Map's picture goes, the text shows.
+                if (label.TryGetComponent<LetteringLabel>(out var lettering))
+                    Destroy(lettering);
+                var picture = label.transform.Find("Lettering");
+                if (picture != null)
+                    Destroy(picture.gameObject);
+                if (label.TryGetComponent<TMP_Text>(out var text))
+                    text.enabled = true;
             }
-
-            // Whether story skip mode (I) is on, under the keys; set each time the menu opens.
-            var mode = Instantiate(keys, m_ToMap.transform.parent);
-            mode.name = "SkipMode";
-            mode.GetComponent<StaticLabel>().Configure(Loc.UI, null);
-            ((RectTransform)mode.transform).anchoredPosition = new Vector2(0f, -395f);
-            m_SkipModeLabel = mode.GetComponent<LocalizedTMP>();
+            button.GetComponent<Button>().onClick.AddListener(OpenAchievements);
+            float[] heights = { 40f, -80f, -190f, -300f };
+            var buttons = new[] { m_Resume.transform, m_OpenSettings.transform, m_ToMap.transform, button.transform };
+            for (int i = 0; i < buttons.Length; i++)
+                ((RectTransform)buttons[i]).anchoredPosition = new Vector2(0f, heights[i]);
         }
 
         void OnDestroy()
@@ -150,6 +145,15 @@ namespace YBR.UI
             ChapterFlow.OpenMapOverlay();
         }
 
+        /// <summary>The achievements page of the main menu, opened over the frozen game like the map (Esc or Back closes it).</summary>
+        void OpenAchievements()
+        {
+            SetVisible(m_Group, false);
+            m_Open = false;
+            m_MapOpen = true;
+            ChapterFlow.OpenMapOverlay(achievements: true);
+        }
+
         void OnMapClosed()
         {
             if (!m_MapOpen)
@@ -165,8 +169,6 @@ namespace YBR.UI
             m_SettingsByKey = false;
             Freeze();
             ShowPage(settings: false);
-            if (m_SkipModeLabel != null)
-                m_SkipModeLabel.Set(Loc.Get(Loc.UI, GameSettings.StorySkip ? "pause_skipmode_on" : "pause_skipmode_off"));
             SetVisible(m_Group, true);
         }
 

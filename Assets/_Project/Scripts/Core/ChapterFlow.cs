@@ -34,6 +34,8 @@ namespace YBR.Core
         public static bool MapOverlayOpen { get; private set; }
         /// <summary>The chapter under the map overlay (its stop is the one picked when the map opens).</summary>
         public static int OverlayChapter { get; private set; }
+        /// <summary>The overlay was opened on the achievements page (the pause menu's Achievements), not the map.</summary>
+        public static bool OverlayAchievements { get; private set; }
         public static event System.Action MapOverlayClosed;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -147,11 +149,12 @@ namespace YBR.Core
         /// on top, opening on its map; Esc, M or its Back button close it again and play goes on where it was.
         /// A stop picked on it opens that chapter as from the title. The caller freezes the game first.
         /// </summary>
-        public static void OpenMapOverlay()
+        public static void OpenMapOverlay(bool achievements = false)
         {
             if (MapOverlayOpen)
                 return;
             MapOverlayOpen = true;
+            OverlayAchievements = achievements;
             string here = SceneManager.GetActiveScene().name;
             int index = System.Array.IndexOf(Scenes, here);
             OverlayChapter = here == WorldLayout.WorldScene ? WorldStory.Current : Mathf.Max(index, 0);

@@ -4,7 +4,7 @@ spk_dorothy	多萝西	Dorothy
 spk_henry	亨利叔叔	Uncle Henry
 spk_em	艾姆婶婶	Aunt Em
 # Narration pages
-ui_continue	空格 继续 · E 跳过剧情	Space to continue · E to skip the scene
+ui_continue	空格 继续 · R 自动播放 · E 跳过剧情	Space to continue · R auto-play · E to skip the scene
 ui_restart	按空格重新开始	Press Space to play again
 ui_to_map	按空格回到旅程地图	Press Space to return to the map
 ui_skip	跳过  »	Skip  »
@@ -112,3 +112,7 @@ pause_skipmode_off	剧情跳过模式：关（按 I 开启）	Story skip mode: o
 ui_skipmode	剧情跳过模式	Story skip mode
 ui_skipmode_on	已进入剧情跳过模式	Story skip mode on
 ui_skipmode_off	已退出剧情跳过模式	Story skip mode off
+ui_autoplay	自动播放剧情	Auto-play
+ui_autoplay_on	已开始自动播放（再按 R 暂停）	Playing by itself (R to pause)
+ui_autoplay_off	已暂停自动播放	Auto-play paused
+pause_achievements	成就	Achievements

@@ -31,7 +31,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 699392002
-    m_Localized: "Space to continue \xB7 E to skip the scene"
+    m_Localized: "Space to continue \xB7 R auto-play \xB7 E to skip the scene"
     m_Metadata:
       m_Items: []
   - m_Id: 699392003
@@ -432,6 +432,22 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3002247251222531
     m_Localized: Story skip mode off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400730575626240
+    m_Localized: Auto-play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400730772758528
+    m_Localized: Playing by itself (R to pause)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400730772758529
+    m_Localized: Auto-play paused
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400730772758530
+    m_Localized: Achievements
     m_Metadata:
       m_Items: []
   references:

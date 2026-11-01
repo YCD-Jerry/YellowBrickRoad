@@ -124,6 +124,9 @@ namespace YBR.UI
             }
             if (m_SkipGroup != null)
             {
+                // Words only, no plate behind them, like every other button (the user, 2026-11-01: 「这个跳过为什么有一个矩形框？」).
+                if (m_SkipGroup.TryGetComponent<Image>(out var plate))
+                    plate.enabled = false;
                 m_SkipGroup.alpha = 0f;
                 m_SkipText.Set(Loc.Get(Loc.UI, "ui_skip"));
             }
@@ -159,6 +162,8 @@ namespace YBR.UI
 
             if (!GamePause.IsPaused && GameInput.SkipMode.WasPressedThisFrame())
                 ToggleSkipMode();
+            if (!GamePause.IsPaused && GameInput.AutoPlay.WasPressedThisFrame())
+                ToggleAutoPlay();
             UpdateSkipMode();
             UpdateSkip(step);
         }
@@ -330,7 +335,43 @@ namespace YBR.UI
                 return;
             if (m_Notice != null)
                 StopCoroutine(m_Notice);
-            m_Notice = StartCoroutine(ShowNotice(GameSettings.StorySkip ? "ui_skipmode_on" : "ui_skipmode_off"));
+            m_Notice = StartCoroutine(ShowNotice("ui_skipmode", GameSettings.StorySkip ? "ui_skipmode_on" : "ui_skipmode_off"));
+        }
+
+        // ---- Auto-play (R) ----
+        // The user, 2026-11-01: 「按 r 可以进入自动播放剧情模式，再按一下暂停。」 While it is on, every line and page that
+        // waits for Space moves on by itself after a pause long enough to read it (ReadSeconds); Space still hurries
+        // it. It lasts until R is pressed again or the game is closed (not saved).
+
+        static bool s_AutoPlay;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetAutoPlay() => s_AutoPlay = false;
+
+        /// <summary>The story is playing by itself (R).</summary>
+        public static bool AutoPlaying => s_AutoPlay;
+
+        void ToggleAutoPlay()
+        {
+            s_AutoPlay = !s_AutoPlay;
+            if (m_AchievementGroup == null)
+                return;
+            if (m_Notice != null)
+                StopCoroutine(m_Notice);
+            m_Notice = StartCoroutine(ShowNotice("ui_autoplay", s_AutoPlay ? "ui_autoplay_on" : "ui_autoplay_off"));
+        }
+
+        /// <summary>How long auto-play leaves <paramref name="text"/> up: a moment plus its length, Chinese read by the character, English by the letter.</summary>
+        static float ReadSeconds(string text)
+        {
+            if (string.IsNullOrEmpty(text))
+                return 3f;
+            int wide = 0;
+            foreach (char c in text)
+                if (c >= 0x2E80)
+                    wide++;
+            float seconds = 1.2f + wide * 0.16f + (text.Length - wide) * 0.05f;
+            return Mathf.Clamp(seconds, 2.2f, 9f);
         }
 
         void UpdateSkipMode()
@@ -345,10 +386,10 @@ namespace YBR.UI
                 BeginSceneSkip();
         }
 
-        /// <summary>"Story skip mode on / off" in the achievement corner, for a moment.</summary>
-        IEnumerator ShowNotice(string key)
+        /// <summary>A mode switched on or off ("Story skip mode" / "on"), in the achievement corner for a moment.</summary>
+        IEnumerator ShowNotice(string titleKey, string key)
         {
-            m_AchievementTitle.Set(Loc.Get(Loc.UI, "ui_skipmode"));
+            m_AchievementTitle.Set(Loc.Get(Loc.UI, titleKey));
             m_AchievementName.Set(Loc.Get(Loc.UI, key));
             Audio.AudioDirector.PlayFlat("UI-01", 0.5f);
             yield return FadeGroup(m_AchievementGroup, 1f, 0.3f);
@@ -509,7 +550,7 @@ namespace YBR.UI
                 yield return null;
             if (!m_TalkSkipped)
             {
-                var wait = autoSeconds > 0f ? WaitForAdvanceOr(autoSeconds) : WaitForAdvance();
+                var wait = autoSeconds > 0f ? WaitForAdvanceOr(autoSeconds) : WaitForAdvance(ReadSeconds(lineOp.Result));
                 while (!m_TalkSkipped && wait.MoveNext())
                     yield return wait.Current;
                 if (autoSeconds <= 0f && !m_TalkSkipped)
@@ -560,7 +601,8 @@ namespace YBR.UI
                 if (m_SkipRequested)
                     break;
                 var image = images != null && i < images.Length ? images[i] : null;
-                yield return paragraphs[i].GetLocalizedStringAsync();
+                var paragraphOp = paragraphs[i].GetLocalizedStringAsync();
+                yield return paragraphOp;
                 m_NarrationBody.Set(paragraphs[i]);
                 if (illustrated && m_IllustrationImage.texture != image)
                 {
@@ -575,7 +617,7 @@ namespace YBR.UI
                 yield return Skippable(FadeGroup(m_NarrationBodyGroup, 1f, 0.8f));
                 yield return Skippable(Wait(0.6f));
                 yield return Skippable(FadeGroup(m_ContinueGroup, 0.6f, 0.4f));
-                yield return Skippable(WaitForAdvance());
+                yield return Skippable(WaitForAdvance(ReadSeconds(paragraphOp.Result)));
                 if (!m_SkipRequested)
                     Audio.AudioDirector.PlayFlat("UI-01", 0.7f);
                 m_ContinueGroup.alpha = 0f;
@@ -776,12 +818,20 @@ namespace YBR.UI
 
         public void SetContinueText(LocalizedString text) => m_ContinueText.Set(text);
 
-        public static IEnumerator WaitForAdvance()
+        /// <summary>Until Space or a click; with auto-play on (R), also once <paramref name="autoSeconds"/> of unpaused time have passed.</summary>
+        public static IEnumerator WaitForAdvance(float autoSeconds = 3f)
         {
             // Skip the frame that may still carry the press which opened this page; while paused, Space is the menu's.
             yield return null;
+            float shown = 0f;
             while (!s_SceneSkip && (GamePause.IsPaused || !GameInput.Advance.WasPressedThisFrame()))
+            {
+                if (!GamePause.IsPaused)
+                    shown += Time.unscaledDeltaTime;
+                if (s_AutoPlay && shown >= autoSeconds)
+                    yield break;
                 yield return null;
+            }
         }
 
         // ---- Fade ----

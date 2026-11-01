@@ -24,9 +24,11 @@ namespace YBR.Core
         /// <summary>M opens the journey map over the game, P the settings (the user, 2026-10-30); again or Esc closes.</summary>
         /// <summary>I turns story skip mode on or off (the user, 2026-10-31; Hud, saved in GameSettings).</summary>
         public static InputAction SkipMode { get { EnsureEnabled(); return s_SkipMode; } }
+        /// <summary>R starts the story playing by itself (lines and pages move on after a reading pause); R again stops it (the user, 2026-11-01; Hud).</summary>
+        public static InputAction AutoPlay { get { EnsureEnabled(); return s_AutoPlay; } }
         public static InputAction Map { get { EnsureEnabled(); return s_MapKey; } }
         public static InputAction Settings { get { EnsureEnabled(); return s_SettingsKey; } }
-        static InputAction s_Move, s_Look, s_Sprint, s_Interact, s_Advance, s_Pause, s_Skip, s_SkipMode, s_MapKey, s_SettingsKey;
+        static InputAction s_Move, s_Look, s_Sprint, s_Interact, s_Advance, s_Pause, s_Skip, s_SkipMode, s_AutoPlay, s_MapKey, s_SettingsKey;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
@@ -73,6 +75,7 @@ namespace YBR.Core
             s_Skip.AddBinding("<Gamepad>/buttonNorth");
 
             s_SkipMode = s_Map.AddAction("SkipMode", InputActionType.Button, "<Keyboard>/i");
+            s_AutoPlay = s_Map.AddAction("AutoPlay", InputActionType.Button, "<Keyboard>/r");
 
             s_MapKey = s_Map.AddAction("Map", InputActionType.Button, "<Keyboard>/m");
             s_MapKey.AddBinding("<Gamepad>/select");
