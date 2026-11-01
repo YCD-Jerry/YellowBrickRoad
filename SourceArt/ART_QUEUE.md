@@ -2267,7 +2267,7 @@ A single mossy forest boulder for a 3D game, about 1 m wide and 0.6 m tall, thre
 - 要求：**和现有 `LT_ch_name_2/3/4` 完全同一套字体风格、颜色、描边和尺寸**，并排放在一起要像一套；透明底，只有字。先打开 `LT_ch_name_2_zh.png`、`LT_ch_name_2_en.png` 对照。
 
 ### [ART-210] 章节标题卡：每章一种字体风格（第一到第八章，`LT_ch_title_N`）
-- 状态：部分通过（2026-10-31，美术流水线）：英文 1–8、中文 3/4/6/7/8 通过，裁切成 `_v3` 进游戏；中文 1、2、5 待做。
+- 状态：部分通过（2026-10-31，美术流水线）：英文 1–8、中文 3/4/6/7/8 通过，裁切成 `_v3` 进游戏；中文 2、5 待做。中文 1「芒奇金人」用用户认可的 `raw/ART-210_1_zh_guide_attempt.png`（2026-11-01）：它本身已有干净的透明通道，透明处藏着的黑底和蓝光换成邻近字色、alpha < 8 清零后排成 `LT_ch_title_1_zh_v3.png`。
 - Claude 审核（2026-10-31，美术流水线）：13 张透明 v2 通过，逐字放大核过字形（家、翡、翠、坏、狮），暗底上透明边缘干净。第八章按用户要求改成亮粉色。用 `SourceArt/tools/title_lettering_fit.py` 按序章版式统一成 2048×768、字最大 2008×576 居中，存 `LT_ch_title_N_<lang>_v3.png`。不透明的无后缀版和 v2 原件挪到 `lettering/raw/`，重建只会带进 v3。
 - 为什么：用户 2026-10-31：「现在所有的章节标题都是翡翠字体，以后都会变成其他字体的，比如灰色的家现在就很不错，第一章可以参照蓝色的屋顶和小部分红色的花。每个章节字体都可以不一样！」进章时屏幕上方淡入的标题，现在除了序章都用地图上的翡翠字。
 - 范本：`Assets/_Project/Art/UI/Lettering/LT_ch_title_0_zh.png`（灰色的家：风化的灰色木/金属质感字，细金边，暗底上一圈柔光）。**版式、尺寸（2048×768）、字的大小和留白照它**，只换材质和颜色，字形要和本章的世界一致。中英各一张，英文同风格。
@@ -2286,7 +2286,7 @@ A single mossy forest boulder for a 3D game, about 1 m wide and 0.6 m tall, thre
 ## AB. 铁皮人的脸改严肃（2026-10-31，美术流水线；总指挥派活，用户看模型后提的）
 
 ### [ART-213] 铁皮人四视图 v2：脸改得庄重（给 Tripo，P2.0 重走）
-- 状态：待做（已下单 2026-10-31）
+- 状态：已出图待 Claude 审核
 - 为什么：用户看了游戏里的铁皮人：现在是卡通笑脸（`docs/reviews/scarecrow-face-20261031/tin_now.png`：大圆眼、长三角鼻、咧到耳边的铰链笑嘴），和第五章标题卡插画（`concept/ART-179_card_ch5_v2.png`）里那个沉静、庄重的铁皮人对不上。眼睛、鼻子和嘴都是网格做出来的，改贴图改不了，只能出新四视图重走 Tripo。
 - **只改脸，其余照 v1 不动**：身体、关节、铆钉、漏斗帽（帽侧小环可以去掉）、比例、颜色和 `ART-134_tin_woodman_turnaround_v1` 一模一样，A-pose，四栏（正、左、背、右），2048x1024，浅灰纯色底，无投影，无文字。不要画斧头。
 - 脸：照第五章标题卡里的铁皮人：锡罐头上一张**沉静、温和、有点忧郁的脸**；眉毛平、略压低；眼睛小一点、杏仁形，不要大圆眼；鼻子短而直，贴着脸，不要长三角锥；嘴是一条**闭着的**、几乎平的线，嘴角最多微微上扬，**不要露齿、不要咧嘴、不要大铰链笑**；下巴的铰链可以留一道细缝。仍然是锡皮做的脸（铆钉、焊缝），**不要真人脸，不要银色化妆的人脸**，不要 1939 电影造型。
@@ -2297,3 +2297,5 @@ A single mossy forest boulder for a 3D game, about 1 m wide and 0.6 m tall, thre
 Character turnaround sheet for a 3D game model, four full-body views in a row: front, left side, back, right side. A-pose (arms down at about 45 degrees, fingers open and complete), feet slightly apart, nothing held in the hands. Identical height, proportions, details and colours in every view. Orthographic, even soft studio light, no cast shadows, plain light gray background, no text, no labels. The Tin Woodman from the 1900 book, exactly the same body as before: a man made entirely of polished tin, head, arms and legs jointed onto a cylindrical tin body with visible hinges and rows of rivets, an upside-down funnel for a hat with its narrow spout up, flat tin feet, a little rust only at the joints. His tin-can face is calm, gentle, dignified and a little melancholy: level, slightly lowered brows; small almond-shaped eyes; a short straight nose close to the face; a closed mouth that is a nearly straight line, at most the faintest smile, no teeth, no grin, a thin hinge line at the jaw. Still a face made of tin with rivets and seams, not a human face. NOT the 1939 film: no oil-can hat, no barrel belly, no human face with silver makeup. {STYLE}
 ```
 
+
+- ChatGPT 备注：内置 image_gen；闭口且身体相近，但眼仍偏圆、鼻仍三角锥，眉略上扬，脸仍偏卡通，需审核；视图与头部为裁切图。
