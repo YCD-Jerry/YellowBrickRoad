@@ -2307,7 +2307,7 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 输出：`concept/lettering/LT_ch_number_0_zh_v2.png`、`LT_ch_number_0_en_v2.png`，透明底。
 
 ### [ART-216] 加载动画四个剪影图标
-- 状态：已下单（2026-11-01，总指挥）：稻草人尖帽、铁皮人斧头、狮子头。多萝西的蝴蝶结（用户 2026-11-01 定：「还是蝴蝶结」；只用于加载图标，角色仍不戴）。
+- 状态：**已取消**（2026-11-01，用户：已经有加载图标，先查黑屏是不是加载卡住）。原单：稻草人尖帽、铁皮人斧头、狮子头。多萝西的蝴蝶结（用户 2026-11-01 定：「还是蝴蝶结」；只用于加载图标，角色仍不戴）。
 - 要求：纯剪影，单色 #F3E3B5，四张视觉重量一致，透明 512×512，留 10% 边。
 - 输出：`concept/loading/ICON_scarecrow_hat.png`、`ICON_tin_axe.png`、`ICON_lion_head.png`、`ICON_dorothy_bow.png`。
 - 用途：替换 LoadingScreen 右下角的翡翠，由 Claude 按 motion-lab 做循环动画。
