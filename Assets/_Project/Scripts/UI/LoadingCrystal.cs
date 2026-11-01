@@ -12,6 +12,9 @@ namespace YBR.UI
     /// Drawn as one mesh: a soft halo, six crown facets lit from the upper left (they flash as they turn towards
     /// the light), a pale glowing table in the middle, and a small glint.
     /// </summary>
+    // Graphic itself asks only for a RectTransform (RawImage and Image ask for their CanvasRenderer themselves):
+    // without this the crystal was added with nothing to draw it, and the loading screen stayed plain black (2026-11-01).
+    [RequireComponent(typeof(CanvasRenderer))]
     public class LoadingCrystal : MaskableGraphic
     {
         /// <summary>The long sides and the short ones, in units.</summary>

@@ -12,6 +12,9 @@ namespace YBR.UI
     /// a change of scene (<see cref="LoadScene"/>: choosing a chapter, the map, a chapter's end), and the big
     /// map's first tile. Whoever is loading holds it with <see cref="Begin"/> and lets go with <see cref="End"/>;
     /// it fades out once nobody holds it. It lives across scenes and is built in code (no scene needs rebuilding).
+    /// Each time it goes it logs how long it was up and every frame that took over 0.1 s, with what was loading
+    /// then ("[YBR] Loading ...", in the browser's console too): a frame that long is the main thread stuck, when
+    /// nothing on screen can move.
     /// </summary>
     public class LoadingScreen : MonoBehaviour
     {
@@ -26,6 +29,13 @@ namespace YBR.UI
         LoadingCrystal m_Crystal;
         float m_FreeFor;
         bool m_Loading;
+
+        // The stall log: what is loading now (the next frame's time goes to it), and the frames over k_Stall.
+        const float k_Stall = 0.1f;
+        string m_Phase = "", m_LastPhase = "";
+        float m_UpFor, m_StallTotal;
+        int m_Frames;
+        readonly System.Text.StringBuilder m_Stalls = new();
 
         public static bool Showing => s_Instance != null && s_Instance.m_Group.alpha > 0f;
 
@@ -76,10 +86,15 @@ namespace YBR.UI
             var op = SceneManager.LoadSceneAsync(scene);
             if (op != null)
                 while (!op.isDone)
+                {
+                    m_Phase = op.progress < 0.9f ? $"reading {scene}" : $"waking {scene}";
                     yield return null;
+                }
             // A frame for the new scene's Start, where the big map takes the screen over for its tile.
+            m_Phase = $"{scene} Start";
             yield return null;
             yield return null;
+            m_Phase = "";
             m_Loading = false;
             End(this);
         }
@@ -88,6 +103,7 @@ namespace YBR.UI
         {
             float dt = Time.unscaledDeltaTime;
             m_Holders.RemoveWhere(h => h is Object o && o == null);
+            Measure(dt);
             if (m_Holders.Count > 0)
             {
                 m_FreeFor = 0f;
@@ -97,6 +113,43 @@ namespace YBR.UI
                 m_Group.alpha = Mathf.MoveTowards(m_Group.alpha, 0f, dt / k_Out);
             m_Group.blocksRaycasts = m_Group.alpha > 0f;
             m_Crystal.enabled = m_Group.alpha > 0f;
+        }
+
+        /// <summary>
+        /// Adds the frame just ended to the stall log, charged to what was loading during it, and writes the log
+        /// out once the screen has gone.
+        /// </summary>
+        void Measure(float dt)
+        {
+            if (m_Holders.Count > 0 || m_Group.alpha > 0f)
+            {
+                m_UpFor += dt;
+                m_Frames++;
+                if (dt > k_Stall)
+                {
+                    m_StallTotal += dt;
+                    m_Stalls.Append($"\n  {dt:F2} s at {m_UpFor:F1} s: {m_LastPhase}");
+                }
+            }
+            else if (m_Frames > 0)
+            {
+                Debug.Log($"[YBR] Loading screen up {m_UpFor:F1} s, {m_Frames} frames; {m_StallTotal:F1} s of it in frames over {k_Stall} s (nothing could move):{m_Stalls}");
+                m_UpFor = m_StallTotal = 0f;
+                m_Frames = 0;
+                m_Stalls.Clear();
+            }
+            m_LastPhase = PhaseNow();
+        }
+
+        /// <summary>What is loading now: the scene load's own step, else who holds the screen.</summary>
+        string PhaseNow()
+        {
+            if (m_Phase.Length > 0)
+                return m_Phase;
+            var names = new List<string>();
+            foreach (var holder in m_Holders)
+                names.Add(holder is Object o ? o.GetType().Name : holder.ToString());
+            return names.Count > 0 ? "held by " + string.Join(", ", names) : "fading out";
         }
 
         static LoadingScreen Build()
@@ -123,7 +176,7 @@ namespace YBR.UI
             blackRect.offsetMin = blackRect.offsetMax = Vector2.zero;
             black.GetComponent<Image>().color = Color.black;
 
-            var crystal = new GameObject("Crystal", typeof(RectTransform));
+            var crystal = new GameObject("Crystal", typeof(RectTransform), typeof(CanvasRenderer));
             crystal.transform.SetParent(go.transform, false);
             screen.m_Crystal = crystal.AddComponent<LoadingCrystal>();
             screen.m_Crystal.raycastTarget = false;
