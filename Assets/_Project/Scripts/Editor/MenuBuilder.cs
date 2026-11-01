@@ -278,9 +278,10 @@ namespace YBR.EditorTools
             var numberText = Label("Text", number, 40f, Gold, TextAlignmentOptions.Center);
             var chapterName = Place(Rect("Name", info), new Vector2(0.5f, 1f), new Vector2(0f, -200f), new Vector2(520f, 110f));
             var nameText = Emerald(Label("Text", chapterName, 70f, WarmWhite, TextAlignmentOptions.Center), 6f);
-            // Codex's emerald lettering for the chosen chapter (ART-110); the text stays as the fallback.
+            // The chosen chapter in its own lettering, as on its title card (ch_number_N, ch_title_N; the user,
+            // 2026-11-01); the emerald ch_name_N is kept for a chapter without its title, the text after that.
             var numberLettering = ChoiceLettering(numberText.Text, (RectTransform)numberText.transform, 76f, ChapterKeys("ch_number_"), 480f);
-            var nameLettering = ChoiceLettering(nameText.Text, (RectTransform)nameText.transform, 130f, ChapterKeys("ch_name_"), 520f);
+            var nameLettering = ChoiceLettering(nameText.Text, (RectTransform)nameText.transform, 130f, ChapterKeys("ch_title_").Concat(ChapterKeys("ch_name_")).ToArray(), 520f);
             var ornament = Place(Rect("Ornament", info), new Vector2(0.5f, 1f), new Vector2(0f, -275f), new Vector2(460f, 60f));
             Picture("Line", ornament, "UI_Ornament", new Color(0.88f, 0.72f, 0.45f, 0.9f));
             var line = Place(Rect("Line", info), new Vector2(0.5f, 1f), new Vector2(0f, -400f), new Vector2(500f, 190f));
@@ -383,7 +384,15 @@ namespace YBR.EditorTools
             ring.rectTransform.offsetMax = Vector2.one * 6f;
 
             var label = Place(Rect("Name", rect), new Vector2(0.5f, 0f), new Vector2(0f, -34f), new Vector2(300f, 44f));
-            Label("Text", label, 32f, WarmWhite, TextAlignmentOptions.Center, "ch_name_" + chapter);      // Codex's lettering (ART-110) comes with the key
+            // The stop's name in its chapter's own lettering (ch_title_N, as on the title card; the user, 2026-11-01).
+            // Those pictures have more margin than the old emerald ch_name_N, so they are drawn a little taller to
+            // read the same size; the text (ch_name_N) stays as the fallback.
+            var nameText = Label("Text", label, 32f, WarmWhite, TextAlignmentOptions.Center);
+            nameText.gameObject.AddComponent<StaticLabel>().Configure(Loc.UI, "ch_name_" + chapter);
+            if (Lettering("ch_title_" + chapter, "zh") != null || Lettering("ch_title_" + chapter, "en") != null)
+                AttachLettering(nameText, "ch_title_" + chapter, 36f, TextAlignmentOptions.Center);
+            else
+                AttachLettering(nameText, "ch_name_" + chapter, 32f, TextAlignmentOptions.Center);
 
             var node = rect.gameObject.AddComponent<ChapterNode>();
             Set(node, "m_Picture", picture);

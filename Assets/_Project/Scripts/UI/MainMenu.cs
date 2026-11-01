@@ -329,7 +329,7 @@ namespace YBR.UI
             if (m_ChapterNumberLettering != null)
                 m_ChapterNumberLettering.Show("ch_number_" + chapter);
             if (m_ChapterNameLettering != null)
-                m_ChapterNameLettering.Show("ch_name_" + chapter);
+                m_ChapterNameLettering.Show(m_ChapterNameLettering.Has("ch_title_" + chapter) ? "ch_title_" + chapter : "ch_name_" + chapter);
             if (m_GoLettering != null)
                 m_GoLettering.Show(goKey);
             if (m_InfoPop != null)
