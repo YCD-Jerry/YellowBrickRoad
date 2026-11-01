@@ -252,12 +252,21 @@ namespace YBR.EditorTools
             fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
             fitter.aspectRatio = 1536f / 1024f;
 
-            // The road and its stops, on the left two thirds.
-            var area = Rect("Road", map.transform);
+            // The road and its stops, left of the chapter column and under Back: laid out at 1920x1080 and scaled
+            // down to the room there, so on 16:10, 4:3 or a narrow window no stop runs under the column or the
+            // buttons (the user, 2026-11-01). The stops reach 886 px up and 1246 px across (with the 70 px margin).
+            var roadRoom = Rect("RoadRoom", map.transform);
+            roadRoom.anchorMin = Vector2.zero;
+            roadRoom.anchorMax = Vector2.one;
+            roadRoom.offsetMin = Vector2.zero;
+            roadRoom.offsetMax = new Vector2(-(k_InfoRight + k_InfoWidth + 24f), -k_TopBar);
+            var roadDesign = Rect("RoadDesign", roadRoom);
+            var area = Rect("Road", roadDesign);
             area.anchorMin = area.anchorMax = new Vector2(0f, 0f);
             area.pivot = Vector2.zero;
             area.anchoredPosition = new Vector2(70f, 0f);
             area.sizeDelta = new Vector2(1200f, 1080f);
+            roadRoom.gameObject.AddComponent<FitInside>().Configure(roadDesign, new Vector2(1270f, 900f));
             DrawRoad(area);
 
             var nodes = new ChapterNode[k_Stops.Length];
@@ -267,10 +276,13 @@ namespace YBR.EditorTools
             SetStrings(menu, "m_Scenes", MenuScenes());
 
             // The chosen chapter, on the right.
+            // A column of fixed width on the right edge, its top always k_TopBar under the screen's top, below
+            // Settings (they once sat on different anchors and met on narrow screens, 2026-11-01).
             var info = Rect("Info", map.transform);
-            info.anchorMin = new Vector2(0.67f, 0.18f);
-            info.anchorMax = new Vector2(0.95f, 0.86f);
-            info.offsetMin = info.offsetMax = Vector2.zero;
+            info.anchorMin = new Vector2(1f, 0f);
+            info.anchorMax = new Vector2(1f, 1f);
+            info.offsetMin = new Vector2(-(k_InfoRight + k_InfoWidth), 190f);
+            info.offsetMax = new Vector2(-k_InfoRight, -k_TopBar);
             var infoGroup = info.gameObject.AddComponent<CanvasGroup>();
             var header = Place(Rect("Header", info), new Vector2(0.5f, 1f), new Vector2(0f, -20f), new Vector2(520f, 40f));
             Label("Text", header, 34f, Gold, TextAlignmentOptions.Center, "menu_map").Text.characterSpacing = 18f;
@@ -345,6 +357,11 @@ namespace YBR.EditorTools
                 }
             }
         }
+
+        // The map page's frame: Back and Settings sit in the top k_TopBar px (their words reach 133 px down);
+        // the chapter column is k_InfoWidth wide, k_InfoRight in from the right edge.
+        const float k_TopBar = 170f;
+        const float k_InfoWidth = 538f, k_InfoRight = 96f;
 
         const float k_RingWidth = 6f;          // the ring reaches this far past the 140 px picture
         const float k_StopNameGap = 10f;       // ring to the top of the name's letters
