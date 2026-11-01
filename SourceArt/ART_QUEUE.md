@@ -2299,3 +2299,9 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 
 
 - ChatGPT 备注：内置 image_gen；闭口且身体相近，但眼仍偏圆、鼻仍三角锥，眉略上扬，脸仍偏卡通，需审核；视图与头部为裁切图。
+
+### [ART-215] 序章章号字「序章 / Prologue」（灰色的家风格）
+- 状态：已下单（2026-11-01，总指挥）。用户试玩：选章页序章的章号还是旧翡翠字。
+- 风格：照 ART-101/102 序章标题（灰色风化木），比标题小一号、更素。
+- 中文照底图 `concept/lettering/guides/GUIDE_ch_number_0_zh.png`，字形不改；英文「Prologue」。
+- 输出：`concept/lettering/LT_ch_number_0_zh_v2.png`、`LT_ch_number_0_en_v2.png`，透明底。
