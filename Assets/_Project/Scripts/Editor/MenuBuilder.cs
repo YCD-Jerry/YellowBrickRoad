@@ -43,7 +43,7 @@ namespace YBR.EditorTools
         static readonly Vector2[] k_Stops =
         {
             new(140f, 800f), new(400f, 720f), new(660f, 810f), new(920f, 720f),
-            new(1090f, 520f),
+            new(1100f, 500f),       // lowered from 520 so the Tin Woodman's name clears the lion's ring (2026-11-01)
             new(920f, 320f), new(660f, 240f), new(400f, 330f), new(140f, 250f),
         };
 
@@ -274,18 +274,23 @@ namespace YBR.EditorTools
             var infoGroup = info.gameObject.AddComponent<CanvasGroup>();
             var header = Place(Rect("Header", info), new Vector2(0.5f, 1f), new Vector2(0f, -20f), new Vector2(520f, 40f));
             Label("Text", header, 34f, Gold, TextAlignmentOptions.Center, "menu_map").Text.characterSpacing = 18f;
-            var number = Place(Rect("Number", info), new Vector2(0.5f, 1f), new Vector2(0f, -120f), new Vector2(520f, 50f));
+            var number = Place(Rect("Number", info), new Vector2(0.5f, 1f), new Vector2(0f, -110f), new Vector2(520f, 50f));
             var numberText = Label("Text", number, 40f, Gold, TextAlignmentOptions.Center);
-            var chapterName = Place(Rect("Name", info), new Vector2(0.5f, 1f), new Vector2(0f, -200f), new Vector2(520f, 110f));
+            var chapterName = Place(Rect("Name", info), new Vector2(0.5f, 1f), new Vector2(0f, -208f), new Vector2(520f, 110f));
             var nameText = Emerald(Label("Text", chapterName, 70f, WarmWhite, TextAlignmentOptions.Center), 6f);
             // The chosen chapter in its own lettering, as on its title card (ch_number_N, ch_title_N; the user,
             // 2026-11-01); the emerald ch_name_N is kept for a chapter without its title, the text after that.
-            var numberLettering = ChoiceLettering(numberText.Text, (RectTransform)numberText.transform, 76f, ChapterKeys("ch_number_"), 480f);
-            var nameLettering = ChoiceLettering(nameText.Text, (RectTransform)nameText.transform, 130f, ChapterKeys("ch_title_").Concat(ChapterKeys("ch_name_")).ToArray(), 520f);
+            // Both cropped to their letters (number 46 px, name 84 px tall); the number sits on the foot of its
+            // box and the name hangs from the top of its own, so 18 px always part them (the user, 2026-11-01).
+            var numberLettering = ChoiceLettering(numberText.Text, (RectTransform)numberText.transform, 46f, ChapterKeys("ch_number_"), 480f, cropToInk: true);
+            var nameLettering = ChoiceLettering(nameText.Text, (RectTransform)nameText.transform, 84f, ChapterKeys("ch_title_").Concat(ChapterKeys("ch_name_")).ToArray(), 520f, cropToInk: true);
+            Pin(numberText.transform.Find("Lettering"), new Vector2(0.5f, 0f));
+            Pin(nameText.transform.Find("Lettering"), new Vector2(0.5f, 1f));
             var ornament = Place(Rect("Ornament", info), new Vector2(0.5f, 1f), new Vector2(0f, -275f), new Vector2(460f, 60f));
             Picture("Line", ornament, "UI_Ornament", new Color(0.88f, 0.72f, 0.45f, 0.9f));
             var line = Place(Rect("Line", info), new Vector2(0.5f, 1f), new Vector2(0f, -400f), new Vector2(500f, 190f));
-            var lineText = Label("Text", line, 34f, WarmWhite, TextAlignmentOptions.Top);
+            // Dark ink on the parchment: the warm white was nearly lost on it (the user, 2026-11-01).
+            var lineText = Label("Text", line, 34f, new Color(0.29f, 0.204f, 0.125f), TextAlignmentOptions.Top);
             lineText.Text.lineSpacing = 18f;
             var go = Button("Go", info, new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(480f, 120f), null, Look.Light);
             var goLabel = Emerald(Label("Label", go.transform, 46f, WarmWhite, TextAlignmentOptions.Center), 6f);
@@ -341,6 +346,19 @@ namespace YBR.EditorTools
             }
         }
 
+        const float k_RingWidth = 6f;          // the ring reaches this far past the 140 px picture
+        const float k_StopNameGap = 10f;       // ring to the top of the name's letters
+        const float k_StopNameHeight = 42f;    // every stop name's letters, cropped from their picture
+        const float k_StopNameWidth = 230f;
+
+        /// <summary>Puts a lettering picture's pivot and anchor at <paramref name="at"/> of its box (keeping it there as it resizes).</summary>
+        static void Pin(Transform letters, Vector2 at)
+        {
+            var rect = (RectTransform)letters;
+            rect.anchorMin = rect.anchorMax = rect.pivot = at;
+            rect.anchoredPosition = Vector2.zero;
+        }
+
         /// <summary>One round stop: glow, the picture in a circle mask, a ring and its name underneath.</summary>
         static ChapterNode Stop(RectTransform area, int chapter)
         {
@@ -380,19 +398,31 @@ namespace YBR.EditorTools
                     picture.uvRect = new Rect(0.1f, 0.1f, 0.8f, 0.8f);
             }
             var ring = Picture("Ring", rect, "UI_Ring");
-            ring.rectTransform.offsetMin = Vector2.one * -6f;
-            ring.rectTransform.offsetMax = Vector2.one * 6f;
+            ring.rectTransform.offsetMin = Vector2.one * -k_RingWidth;
+            ring.rectTransform.offsetMax = Vector2.one * k_RingWidth;
 
-            var label = Place(Rect("Name", rect), new Vector2(0.5f, 0f), new Vector2(0f, -34f), new Vector2(300f, 44f));
-            // The stop's name in its chapter's own lettering (ch_title_N, as on the title card; the user, 2026-11-01).
-            // Those pictures have more margin than the old emerald ch_name_N, so they are drawn a little taller to
-            // read the same size; the text (ch_name_N) stays as the fallback.
+            // The stop's name in its chapter's own lettering (ch_title_N, as on the title card; the user, 2026-11-01),
+            // centred under its ring with k_StopNameGap between: each picture is cropped to its letters, which then
+            // all stand k_StopNameHeight tall (wider than k_StopNameWidth shrink as a whole). The emerald ch_name_N
+            // stands in for a chapter without its title, the text (ch_name_N) after that.
+            var label = Place(Rect("Name", rect), new Vector2(0.5f, 0f), new Vector2(0f, -k_RingWidth - k_StopNameGap), new Vector2(k_StopNameWidth, k_StopNameHeight));
+            label.pivot = new Vector2(0.5f, 1f);
             var nameText = Label("Text", label, 32f, WarmWhite, TextAlignmentOptions.Center);
             nameText.gameObject.AddComponent<StaticLabel>().Configure(Loc.UI, "ch_name_" + chapter);
-            if (Lettering("ch_title_" + chapter, "zh") != null || Lettering("ch_title_" + chapter, "en") != null)
-                AttachLettering(nameText, "ch_title_" + chapter, 36f, TextAlignmentOptions.Center);
-            else
-                AttachLettering(nameText, "ch_name_" + chapter, 32f, TextAlignmentOptions.Center);
+            string nameKey = Lettering("ch_title_" + chapter, "zh") != null || Lettering("ch_title_" + chapter, "en") != null ? "ch_title_" + chapter : "ch_name_" + chapter;
+            var chinese = Lettering(nameKey, "zh");
+            var english = Lettering(nameKey, "en");
+            if (chinese != null || english != null)
+            {
+                var letters = Rect("Lettering", nameText.transform);
+                letters.anchorMin = letters.anchorMax = letters.pivot = new Vector2(0.5f, 1f);
+                letters.anchoredPosition = Vector2.zero;
+                var image = letters.gameObject.AddComponent<RawImage>();
+                image.raycastTarget = false;
+                var lettering = nameText.gameObject.AddComponent<LetteringLabel>();
+                lettering.Configure(chinese, english, image, k_StopNameHeight);
+                lettering.ConfigureInk(InkRect(chinese), InkRect(english), k_StopNameWidth);
+            }
 
             var node = rect.gameObject.AddComponent<ChapterNode>();
             Set(node, "m_Picture", picture);

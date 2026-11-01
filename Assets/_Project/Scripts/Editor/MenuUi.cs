@@ -263,6 +263,47 @@ namespace YBR.EditorTools
             return AssetDatabase.LoadAssetAtPath<Texture2D>($"{LetteringFolder}/LT_{key}_{language}.png");
         }
 
+        static readonly Dictionary<string, Rect> s_Ink = new();
+
+        /// <summary>
+        /// The part of a lettering picture that holds its letters (alpha over 40, a few pixels' margin), as a uvRect,
+        /// so labels can size the letters themselves: GPT's pictures carry very different clear margins (the user,
+        /// 2026-11-01). Read from the PNG file, so the texture needn't be readable; default when there is no picture.
+        /// </summary>
+        public static Rect InkRect(Texture2D picture)
+        {
+            if (picture == null)
+                return default;
+            string path = AssetDatabase.GetAssetPath(picture);
+            if (s_Ink.TryGetValue(path, out var cached))
+                return cached;
+            var image = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            image.LoadImage(System.IO.File.ReadAllBytes(path));
+            var pixels = image.GetPixels32();
+            int w = image.width, h = image.height;
+            Object.DestroyImmediate(image);
+            int x0 = w, y0 = h, x1 = -1, y1 = -1;
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                    if (pixels[y * w + x].a > 40)
+                    {
+                        if (x < x0) x0 = x;
+                        if (x > x1) x1 = x;
+                        if (y < y0) y0 = y;
+                        if (y > y1) y1 = y;
+                    }
+            var ink = new Rect(0f, 0f, 1f, 1f);
+            if (x1 >= 0)
+            {
+                int pad = Mathf.Max(2, h / 128);
+                x0 = Mathf.Max(0, x0 - pad); y0 = Mathf.Max(0, y0 - pad);
+                x1 = Mathf.Min(w - 1, x1 + pad); y1 = Mathf.Min(h - 1, y1 + pad);
+                ink = new Rect(x0 / (float)w, y0 / (float)h, (x1 - x0 + 1) / (float)w, (y1 - y0 + 1) / (float)h);
+            }
+            s_Ink[path] = ink;
+            return ink;
+        }
+
         /// <summary>Puts Codex's lettering on a label when there is any for its key; the text stays as the fallback.</summary>
         public static void AttachLettering(LocalizedTMP label, string key, float fontSize, TextAlignmentOptions alignment)
         {
@@ -634,7 +675,7 @@ namespace YBR.EditorTools
         /// Lettering centred on <paramref name="host"/> that switches between <paramref name="keys"/> at runtime,
         /// hiding <paramref name="text"/> while a picture shows. <paramref name="maxWidth"/> shrinks long words.
         /// </summary>
-        public static ChoiceLettering ChoiceLettering(TMP_Text text, RectTransform host, float height, string[] keys, float maxWidth = 0f)
+        public static ChoiceLettering ChoiceLettering(TMP_Text text, RectTransform host, float height, string[] keys, float maxWidth = 0f, bool cropToInk = false)
         {
             var rect = Place(Rect("Lettering", host), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * 10f);
             var image = rect.gameObject.AddComponent<RawImage>();
@@ -647,6 +688,12 @@ namespace YBR.EditorTools
             SetStrings(lettering, "m_Keys", keys);
             SetArray(lettering, "m_Chinese", System.Array.ConvertAll(keys, k => (Object)Lettering(k, "zh")));
             SetArray(lettering, "m_English", System.Array.ConvertAll(keys, k => (Object)Lettering(k, "en")));
+            if (cropToInk)
+            {
+                // The height is then the letters' own, whatever margin each picture has.
+                SetRects(lettering, "m_ChineseInk", System.Array.ConvertAll(keys, k => InkRect(Lettering(k, "zh"))));
+                SetRects(lettering, "m_EnglishInk", System.Array.ConvertAll(keys, k => InkRect(Lettering(k, "en"))));
+            }
             return lettering;
         }
 
@@ -693,6 +740,16 @@ namespace YBR.EditorTools
             property.arraySize = values.Length;
             for (int i = 0; i < values.Length; i++)
                 property.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        public static void SetRects(Object target, string field, Rect[] values)
+        {
+            var serialized = new SerializedObject(target);
+            var property = serialized.FindProperty(field);
+            property.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++)
+                property.GetArrayElementAtIndex(i).rectValue = values[i];
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 

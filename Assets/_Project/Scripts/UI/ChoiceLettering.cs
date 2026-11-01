@@ -21,6 +21,9 @@ namespace YBR.UI
         [SerializeField] string[] m_Keys;
         [SerializeField] Texture2D[] m_Chinese;
         [SerializeField] Texture2D[] m_English;
+        [Tooltip("Part of each picture that holds the letters (worked out when the scene is built); empty = all of it.")]
+        [SerializeField] Rect[] m_ChineseInk;
+        [SerializeField] Rect[] m_EnglishInk;
 
         string m_FollowKey;
 
@@ -38,13 +41,16 @@ namespace YBR.UI
         public void Show(string key, string language = null)
         {
             m_FollowKey = language == null ? key : null;
-            var picture = Picture(key, language ?? CurrentLanguage());
+            language ??= CurrentLanguage();
+            var picture = Picture(key, language);
             m_Text.enabled = picture == null;
             m_Image.gameObject.SetActive(picture != null);
             if (picture == null)
                 return;
             m_Image.texture = picture;
-            float width = m_Height * picture.width / picture.height;
+            var ink = Ink(key, language);
+            m_Image.uvRect = ink;
+            float width = m_Height * picture.width * ink.width / (picture.height * ink.height);
             float fit = m_MaxWidth > 0f && width > m_MaxWidth ? m_MaxWidth / width : 1f;
             m_Image.rectTransform.sizeDelta = new Vector2(width, m_Height) * fit;
         }
@@ -56,6 +62,14 @@ namespace YBR.UI
         {
             int index = System.Array.IndexOf(m_Keys, key);
             return index < 0 ? null : language == "en" ? m_English[index] : m_Chinese[index];
+        }
+
+        Rect Ink(string key, string language)
+        {
+            int index = System.Array.IndexOf(m_Keys, key);
+            var inks = language == "en" ? m_EnglishInk : m_ChineseInk;
+            var ink = inks != null && index >= 0 && index < inks.Length ? inks[index] : default;
+            return ink.width > 0f && ink.height > 0f ? ink : new Rect(0f, 0f, 1f, 1f);
         }
 
         static string CurrentLanguage()
