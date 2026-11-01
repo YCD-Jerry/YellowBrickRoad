@@ -139,6 +139,7 @@ namespace YBR.Narrative
             AudioDirector.PlayAt("SFX-11_door_open", m_Door.position);
             StartCoroutine(RotateLocal(m_Door, Quaternion.Euler(0f, 100f, 0f), 0.9f));
             m_DoorShut.gameObject.SetActive(false);      // its collider and Toto's NavMesh obstacle
+            StartCoroutine(InsideTheDoorOpens());
             yield return new WaitForSeconds(0.4f);
             Sound?.PlayMusic("MUS-02", 2.5f);          // until the Over the Rainbow arrangement arrives
             AudioDirector.PlayFlat("SFX-25", 0.9f);
@@ -741,7 +742,8 @@ namespace YBR.Narrative
             m_Hud.SetObjective(L("ch1_obj_lock"));
             while (true)
             {
-                yield return WaitForInteract(m_DoorOutside);
+                yield return WaitForInteractOutside(m_DoorOutside);
+                m_DoorOpenedInside = false;
                 AudioDirector.PlayAt("SFX-11_door_close", m_Door.position);
                 yield return RotateLocal(m_Door, Quaternion.identity, 0.6f);
                 m_DoorShut.gameObject.SetActive(true);
@@ -759,10 +761,10 @@ namespace YBR.Narrative
                 yield return Conversation((Dorothy, L("ch1_dor_oops")));
                 SetPlayerControl(true);
                 m_Hud.SetObjective(L("ch1_obj_letout"));
-                yield return WaitForInteract(m_DoorReopen);
-                AudioDirector.PlayAt("SFX-11_door_open", m_Door.position);
-                m_DoorShut.gameObject.SetActive(false);
-                yield return RotateLocal(m_Door, Quaternion.Euler(0f, 100f, 0f), 0.6f);
+                // Let out from outside, or (should she be in there with him) opened from inside: either way it is open.
+                yield return WaitForInteractOutside(m_DoorReopen, () => m_DoorOpenedInside);
+                if (!m_DoorOpenedInside)
+                    yield return OpenTheDoor();
                 // He trots straight out to her.
                 m_Toto.MoveTo(m_Player.transform.position, run: true);
                 yield return WaitUntilOrTimeout(() => !TotoInHouse(), 6f);
@@ -793,6 +795,73 @@ namespace YBR.Narrative
                 yield return Conversation((Dorothy, L("ch1_dor_sorry2")));
                 m_Toto.Follow(m_Player.transform);
                 SetPlayerControl(true);
+            }
+        }
+
+        /// <summary>
+        /// How far beyond the walls' inner faces she must stand to count as outside the door (m): past the logs and
+        /// the doorway itself, so the door never shuts on her or with her inside.
+        /// </summary>
+        const float k_OutsideTheDoor = 0.5f;
+
+        bool m_DoorOpenedInside;
+
+        bool PlayerOutside() => !InHouse(m_Player.transform.position, k_OutsideTheDoor);
+
+        /// <summary>
+        /// Like WaitForInteract, but the spot only answers while she is outside the house: the outside spots are
+        /// 1.1 m from the door leaf and the reach ignores walls, so from just inside (or the doorway) she could
+        /// lock herself in (the user, 2026-11-01). Ends early if <paramref name="instead"/> comes true.
+        /// </summary>
+        IEnumerator WaitForInteractOutside(Interactable target, System.Func<bool> instead = null)
+        {
+            bool done = false;
+            void OnInteracted(Interactable _) => done = true;
+            target.Interacted += OnInteracted;
+            Mark(target.transform);
+            while (!done && (instead == null || !instead()))
+            {
+                target.enabled = PlayerOutside();
+                yield return null;
+            }
+            Unmark(target.transform);
+            target.Interacted -= OnInteracted;
+            target.enabled = false;
+        }
+
+        IEnumerator OpenTheDoor()
+        {
+            AudioDirector.PlayAt("SFX-11_door_open", m_Door.position);
+            m_DoorShut.gameObject.SetActive(false);
+            yield return RotateLocal(m_Door, Quaternion.Euler(0f, 100f, 0f), 0.6f);
+        }
+
+        /// <summary>
+        /// Inside, the door always opens (the user, 2026-11-01: "inside the house you can always open the door, unless
+        /// I say otherwise"): whenever it is shut and she is in the house, the inside spot offers to open it, at any
+        /// point of the chapter after its first opening. The story carries on as before; she can go out and lock it.
+        /// </summary>
+        IEnumerator InsideTheDoorOpens()
+        {
+            bool opening = false;
+            void OnInteracted(Interactable _)
+            {
+                if (!opening)
+                    StartCoroutine(Open());
+            }
+            IEnumerator Open()
+            {
+                opening = true;
+                m_DoorInside.enabled = false;
+                m_DoorOpenedInside = true;
+                yield return OpenTheDoor();
+                opening = false;
+            }
+            m_DoorInside.Interacted += OnInteracted;
+            while (true)
+            {
+                m_DoorInside.enabled = !opening && m_DoorShut.gameObject.activeSelf && InHouse(m_Player.transform.position);
+                yield return null;
             }
         }
 
