@@ -2311,3 +2311,8 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 要求：纯剪影，单色 #F3E3B5，四张视觉重量一致，透明 512×512，留 10% 边。
 - 输出：`concept/loading/ICON_scarecrow_hat.png`、`ICON_tin_axe.png`、`ICON_lion_head.png`、`ICON_dorothy_bow.png`。
 - 用途：替换 LoadingScreen 右下角的翡翠，由 Claude 按 motion-lab 做循环动画。
+
+### [ART-217] 暂停菜单「成就 / Achievements」字图
+- 状态：已下单（2026-11-01，总指挥）。暂停菜单新加了成就按钮（序章 406d58a），现在显示的是文字。
+- 风格：和 LT_pause_settings / LT_pause_map_zh_v2 一套，翡翠字，透明底。
+- 输出：`concept/lettering/LT_pause_achievements_zh.png`、`LT_pause_achievements_en.png`。
