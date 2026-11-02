@@ -157,6 +157,14 @@ namespace YBR.EditorTools
             return parts;
         }
 
+        /// <summary>Chapter 2's mossy rock (the pack's orange ones look like painted card) bedded in this chapter's own ground. Solid: its capsule.</summary>
+        static void Ch5MossyRock(Transform parent, float x, float z, float across, float yaw)
+        {
+            var rock = MossyRock(parent, new Vector3(x, 0f, z), across, yaw);
+            if (rock != null)
+                rock.transform.position = OnGround5(x, z) + Vector3.down * 0.2f * across;
+        }
+
         // ---------------------------------------------------------------- Trees for the raft
 
         struct RaftTree
@@ -932,9 +940,7 @@ namespace YBR.EditorTools
                     var stone = new Vector2(x, RiverCentre5(x) + side * Range(6.6f, 8.2f));
                     if (Clear(stone) && R() < 0.75f)
                     {
-                        var rock = Place(Pick(NatureArt.Rocks), root, stone, Range(0.35f, 0.8f));
-                        if (rock != null)
-                            AddBoundsCapsule(rock, 0.8f);
+                        Ch5MossyRock(root, stone.x, stone.y, Range(0.9f, 1.7f), Range(0f, 360f));
                     }
                     // Ferns along the top of the bank.
                     var fern = new Vector2(x + Range(-1f, 1f), RiverCentre5(x) + side * Range(8.8f, 10.6f));
@@ -1039,9 +1045,8 @@ namespace YBR.EditorTools
             rocks.SetParent(root);
             for (int i = 0; i < 10; i++)
             {
-                var rock = Place(Pick(NatureArt.Rocks), rocks, OnSouthBank(), Range(0.5f, 1.0f));
-                if (rock != null)
-                    SolidRock(rock, new[] { s_Ch5RoadSouth, s_Ch5RoadNorth }, (x, z) => OnGround5(x, z).y);
+                var bank = OnSouthBank();
+                Ch5MossyRock(rocks, bank.x, bank.z, Range(1.2f, 2.2f), Range(0f, 360f));
             }
         }
     }
