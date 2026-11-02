@@ -37,7 +37,7 @@ namespace YBR.Audio
         AudioSource[] m_Music;
         AudioSource m_Pulse;
         int m_ActiveMusic;
-        AudioSource m_Breeze, m_Cyclone, m_Storm, m_Meadow, m_Birds;
+        AudioSource m_Breeze, m_Cyclone, m_Storm, m_Rain, m_Meadow, m_Birds;
         AudioLowPassFilter m_BreezeFilter, m_WindFilter;
         AudioSource m_Sfx;
         Ambience m_Ambience = Ambience.Kansas;
@@ -52,6 +52,8 @@ namespace YBR.Audio
             m_Breeze = Source("AMB-01", true, Find("AMB-01"));
             m_Cyclone = Source("AMB-03", true, Find("AMB-03"));
             m_Storm = Source("AMB-04", true, Find("AMB-04"));
+            // A little rain in the clouds, under the storm (the user's note, 2026-11-02; SourceArt/audio/gen_rain_loop.py).
+            m_Rain = Source("AMB-05", true, Find("AMB-05"));
             // Oz (AUD-002): the meadow's breeze and far birds, with a nearer morning chorus laid over it.
             m_Meadow = Source("AMB-10", true, Find("AMB-10"));
             m_Birds = Source("AMB-12", true, Find("AMB-12"));
@@ -65,7 +67,7 @@ namespace YBR.Audio
                     m_WindFilter = m_OutdoorWind.gameObject.AddComponent<AudioLowPassFilter>();
                 m_WindFilter.cutoffFrequency = 22000f;
             }
-            foreach (var bed in new[] { m_Breeze, m_Cyclone, m_Storm, m_Meadow, m_Birds })
+            foreach (var bed in new[] { m_Breeze, m_Cyclone, m_Storm, m_Rain, m_Meadow, m_Birds })
             {
                 bed.volume = 0f;
                 if (bed.clip != null)
@@ -206,7 +208,7 @@ namespace YBR.Audio
         void Update()
         {
             float wind = Gameplay.WindController.GlobalIntensity;
-            float breeze = 0f, cyclone = 0f, storm = 0f, meadow = 0f, birds = 0f;
+            float breeze = 0f, cyclone = 0f, storm = 0f, rain = 0f, meadow = 0f, birds = 0f;
             switch (m_Ambience)
             {
                 case Ambience.Kansas:
@@ -217,6 +219,7 @@ namespace YBR.Audio
                     break;
                 case Ambience.Flight:
                     storm = 1f;
+                    rain = 0.16f;       // about 3 dB under the storm bed: only just there
                     break;
                 case Ambience.Oz:
                     meadow = 1f;
@@ -233,6 +236,7 @@ namespace YBR.Audio
             float sfx = Core.GameSettings.Sfx;
             m_Cyclone.volume = Mathf.MoveTowards(m_Cyclone.volume, cyclone * m_AmbienceVolume * sfx, step * 2f);
             m_Storm.volume = Mathf.MoveTowards(m_Storm.volume, storm * m_AmbienceVolume * sfx, step);
+            m_Rain.volume = Mathf.MoveTowards(m_Rain.volume, rain * m_AmbienceVolume * sfx, step * 0.25f);
             m_Meadow.volume = Mathf.MoveTowards(m_Meadow.volume, meadow * m_AmbienceVolume * sfx, step);
             m_Birds.volume = Mathf.MoveTowards(m_Birds.volume, birds * m_AmbienceVolume * sfx, step);
 

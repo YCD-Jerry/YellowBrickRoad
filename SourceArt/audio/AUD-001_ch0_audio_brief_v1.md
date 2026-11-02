@@ -45,6 +45,7 @@
 | AMB-02 | 起风层 | 叔叔说龙卷风要来后渐入 | 30–45秒 | 是 | Dry open-prairie wind strengthening in low broad gusts, sparse grass rustle and a little airborne dust, restrained and natural. Seamless loop, no trees, rain, thunder, voices or music. |
 | AMB-03 | 室外龙卷风层 | 升空前后，室外镜头 | 30–45秒 | 是 | Broad swirling cyclone wind heard outdoors, low airy rumble and moving dust, powerful but not frightening or shrill. Seamless loop, no impacts, thunder, screams, voices or music. |
 | AMB-04 | 室内风暴层 | 空中屋内持续 | 30–45秒 | 是 | Storm wind heard through the walls of a small wooden room, distant muffled air and soft low rumble, protected interior perspective. Seamless loop, no voices, music, impacts or sudden peaks. |
+| AMB-05 | 云里的轻雨 | 空中屋内，压在 AMB-04 下面，只隐约听到（用户 2026-11-02） | 24秒 | 是 | 自制，不用外部录音：`gen_rain_loop.py` 用数字合成（高频雨声、细碎雨点、木屋顶上的低沉雨滴），不涉及版权 |
 | SFX-01 | 草地脚步 | 多萝西户外每次落脚 | 0.2–0.5秒/个；6种 | 否 | One light child's boot footstep on dry prairie dirt with sparse brittle grass, soft close perspective, dry isolated recording, no ambience, voice or music. |
 | SFX-02 | 木地板脚步 | 屋内每次落脚 | 0.2–0.5秒/个；6种 | 否 | One light boot footstep on old wooden floorboards, a small warm creak, soft and intimate, isolated dry sound, no reverb tail, ambience, voices or music. |
 | SFX-03 | 捡起树枝 | F 捡起成功 | 0.2–0.4秒 | 否 | A hand gently lifting one short dry wooden stick from dusty grass, tiny scrape and soft rustle. Single isolated action, no voice, music or ambient wind. |
