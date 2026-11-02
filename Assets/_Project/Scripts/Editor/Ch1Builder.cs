@@ -1280,7 +1280,8 @@ namespace YBR.EditorTools
             ["Red"] = new[] { new Color(0.62f, 0.25f, 0.18f), new Color(0.54f, 0.20f, 0.15f), new Color(0.70f, 0.33f, 0.23f), new Color(0.42f, 0.36f, 0.32f), new Color(0.50f, 0.22f, 0.17f) },
             // The third road is deep blue, the Munchkins' colour, like their domes (the user, 2026-10-28; it was
             // green). Its Blender module and slots are still called Green. (Linear values: .gamma below.)
-            ["Blue"] = new[] { new Color(0.006f, 0.024f, 0.26f), new Color(0.004f, 0.016f, 0.19f), new Color(0.012f, 0.040f, 0.34f), new Color(0.10f, 0.11f, 0.16f), new Color(0.003f, 0.009f, 0.11f) },
+            // Lifted from near navy to the royal blue of the chapter's card (ART-218 v3; audit, 2026-11-03).
+            ["Blue"] = new[] { new Color(0.016f, 0.06f, 0.48f), new Color(0.011f, 0.042f, 0.37f), new Color(0.03f, 0.095f, 0.6f), new Color(0.14f, 0.15f, 0.21f), new Color(0.008f, 0.026f, 0.24f) },
         };
 
         static readonly string[] k_RoadSlots = { "Brick0", "Brick1", "Brick2", "Mortar", "Kerb" };
@@ -3015,7 +3016,93 @@ namespace YBR.EditorTools
                 if (bush != null)
                     AddBoundsCapsule(bush, 0.8f);
             }
+            DressTheFirstLook(root, flowerSpot);
         }
+
+        /// <summary>
+        /// What the first look from the door falls on (ART-136, ART-218 v3): banks of flowers against the house, either side of
+        /// the yard and on the far side of the plaza, with mossy rocks and a little of the Munchkins' fence. Its own random
+        /// numbers, so nothing planted before it moves. Flowers not solid; rocks and fence solid, and clear of every road.
+        /// </summary>
+        static void DressTheFirstLook(Transform root, Vector3 flowerSpot)
+        {
+            // Nothing between the camera and her while she watches the birds: a stem right in front of the lens crossed the picture.
+            foreach (var group in new[] { "Flowers", "Grass", "Undergrowth" })
+            {
+                var parent = root.Find(group);
+                for (int i = parent.childCount - 1; i >= 0; i--)
+                {
+                    var p = parent.GetChild(i).position;
+                    if (new Vector2(p.x - k_BirdWatch.x, p.z - k_BirdWatch.z).magnitude < k_BirdWatchClear)
+                        Object.DestroyImmediate(parent.GetChild(i).gameObject);
+                }
+            }
+
+            var dressed = new GameObject("FirstLook").transform;
+            dressed.SetParent(root);
+            var random = new System.Random(23);
+            float Range(float min, float max) => min + (max - min) * (float)random.NextDouble();
+            bool Clear(Vector2 p) =>
+                OzLand.DistanceToPolyline(p, s_Yellow, out _) > 1.25f && OzLand.DistanceToPolyline(p, s_Red, out _) > 1.25f && OzLand.DistanceToPolyline(p, s_Green, out _) > 1.25f
+                && OzLand.DistanceToPolyline(p, OzLand.Brook, out _) > 1.9f
+                && Vector2.Distance(p, new Vector2(k_RoadStart.x, k_RoadStart.z)) > k_PlazaRadius + 0.55f
+                && !(Mathf.Abs(p.x) < 3.75f && Mathf.Abs(p.y) < 3.2f)       // the house
+                && !(Mathf.Abs(p.x) < 1.25f && p.y < -3f && p.y > -6.5f)    // the way out of the door
+                && !k_CastStands.Any(s => Vector2.Distance(p, new Vector2(s.x, s.z)) < 0.55f);
+            void Drift(Vector2 centre, Vector2 halfSize, int count, float small, float big)
+            {
+                for (int i = 0; i < count; i++)
+                {
+                    // Thicker towards the middle of the drift.
+                    var p = centre + new Vector2(Range(-1f, 1f) * Mathf.Abs(Range(-1f, 1f)) * halfSize.x + Range(-0.2f, 0.2f), Range(-1f, 1f) * Mathf.Abs(Range(-1f, 1f)) * halfSize.y + Range(-0.2f, 0.2f));
+                    var asset = NatureArt.Model(NatureArt.Flowers[random.Next(NatureArt.Flowers.Length)]);
+                    if (asset == null || !Clear(p))
+                        continue;
+                    var flower = (GameObject)PrefabUtility.InstantiatePrefab(asset, dressed);
+                    flower.transform.SetPositionAndRotation(OnGround(p.x, p.y), Quaternion.Euler(0f, Range(0f, 360f), 0f));
+                    flower.transform.localScale = Vector3.one * Range(small, big);
+                    NatureArt.PaintForOz(flower);
+                    flower.AddComponent<WindSway>();
+                }
+            }
+            void Rock(Vector2 p, float metres)
+            {
+                var asset = ForestUndergrowthArt.Model(ForestUndergrowthArt.Rock);
+                if (asset == null || !Clear(p))
+                    return;
+                var rock = (GameObject)PrefabUtility.InstantiatePrefab(asset, dressed);
+                rock.transform.SetPositionAndRotation(OnGround(p.x, p.y) - Vector3.up * 0.08f, Quaternion.Euler(Range(-8f, 8f), Range(0f, 360f), Range(-8f, 8f)));
+                FitTo(rock, metres);
+                AddBoundsCapsule(rock, 0.8f);
+            }
+            void Fence(Vector2 from, Vector2 to)
+            {
+                var along = new Vector3(to.x - from.x, 0f, to.y - from.y);
+                FenceBay(dressed, OnGround(from.x, from.y), along);
+            }
+            // Against the house, either side of the door.
+            Drift(new Vector2(-2.6f, -3.75f), new Vector2(1.15f, 0.4f), 16, 0.34f, 0.5f);
+            Drift(new Vector2(2.6f, -3.75f), new Vector2(1.15f, 0.4f), 16, 0.34f, 0.5f);
+            // Either side of the yard, in the bottom corners of the first look; the west one runs into the bank she looks at.
+            Drift(new Vector2(-4.6f, -6.2f), new Vector2(2f, 1.5f), 34, 0.32f, 0.52f);
+            Drift(new Vector2(4.1f, -5.2f), new Vector2(1.2f, 0.9f), 14, 0.3f, 0.46f);
+            Drift(new Vector2(flowerSpot.x, flowerSpot.z), new Vector2(4.2f, 3.2f), 54, 0.34f, 0.56f);
+            // Beds on the far side of the plaza, between the roads, each with its rocks and a bit of fence behind.
+            var plaza = new Vector2(k_RoadStart.x, k_RoadStart.z);
+            foreach (float bearing in new[] { 142f, 218f })
+            {
+                Vector2 On(float degrees, float r) => plaza + new Vector2(Mathf.Sin(degrees * Mathf.Deg2Rad), Mathf.Cos(degrees * Mathf.Deg2Rad)) * r;
+                Drift(On(bearing, 7.1f), new Vector2(1.9f, 1.2f), 30, 0.32f, 0.5f);
+                Rock(On(bearing - 13f, 6.6f), 0.95f);
+                Rock(On(bearing + 11f, 6.9f), 0.7f);
+                Rock(On(bearing + 3f, 8.3f), 1.15f);
+                Fence(On(bearing - 14f, 8.5f), On(bearing, 8.9f));
+                Fence(On(bearing, 8.9f), On(bearing + 14f, 8.5f));
+            }
+        }
+
+        /// <summary>How far round where she watches the birds (m) no plant stands: the camera comes in to 1.8 m behind her.</summary>
+        const float k_BirdWatchClear = 2.6f;
 
         /// <summary>An unlit, alpha-blended picture material (chalk on the slate, painted words on wood).</summary>
         static Material TransparentUnlit(string name, Texture2D picture, Color tint)
