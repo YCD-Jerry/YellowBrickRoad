@@ -309,6 +309,13 @@ namespace YBR.EditorTools
             volume.isGlobal = true;
             volume.sharedProfile = CreateVolumeProfile(k_Ch1VolumePath, ColorGrade.KansasSaturation);    // gray until the door opens, if Kansas is gray
             OzPost(volume.sharedProfile);
+            if (volume.sharedProfile.TryGet<UnityEngine.Rendering.Universal.ColorAdjustments>(out var sunnier))
+                sunnier.postExposure.Override(0.16f);
+            if (volume.sharedProfile.TryGet<UnityEngine.Rendering.Universal.Bloom>(out var glow2))
+            {
+                glow2.threshold.Override(1f);
+                glow2.intensity.Override(0.55f);
+            }
             var grade = volumeGo.AddComponent<ColorGrade>();
 
             var systems = new GameObject("Systems");
@@ -343,6 +350,7 @@ namespace YBR.EditorTools
             var sunflowerField = meadow.GetComponentsInChildren<Transform>().FirstOrDefault(t => t.name == "Sunflowers");
             if (sunflowerField != null)
                 WakeSunflowers(sunflowerField);     // after the door light: the dust shares its soft material
+            BuildOzAir(meadow, RenderSettings.sun);
             Set(director, "m_DoorReopen", doorReopen);
             Set(director, "m_DoorAgain", doorAgain);
             Set(director, "m_Door", doorTransform);
@@ -422,8 +430,8 @@ namespace YBR.EditorTools
         /// </summary>
         static void OzLight(Light sun)
         {
-            sun.intensity = 2.0f;
-            sun.color = new Color(1f, 0.95f, 0.86f);
+            sun.intensity = 2.5f;       // the land of Oz in full sun (the user, 2026-11-02; was 2.0)
+            sun.color = new Color(1f, 0.95f, 0.82f);
             sun.transform.rotation = Quaternion.Euler(44f, 28f, 0f);
             sun.shadowStrength = 1f;
             RenderSettings.sun = sun;
@@ -446,9 +454,9 @@ namespace YBR.EditorTools
             RenderSettings.skybox = sky;
 
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.56f, 0.68f, 0.9f);
-            RenderSettings.ambientEquatorColor = new Color(0.74f, 0.74f, 0.64f);
-            RenderSettings.ambientGroundColor = new Color(0.28f, 0.34f, 0.18f);
+            RenderSettings.ambientSkyColor = new Color(0.62f, 0.74f, 0.96f);
+            RenderSettings.ambientEquatorColor = new Color(0.8f, 0.8f, 0.66f);
+            RenderSettings.ambientGroundColor = new Color(0.32f, 0.38f, 0.18f);
 
             // A thin, slightly blue distance haze: the far trees soften, the meadow itself stays clear.
             RenderSettings.fog = true;
@@ -2191,6 +2199,79 @@ namespace YBR.EditorTools
             Set(light, "m_Dust", dust);
             Set(light, "m_Effects", effects);
             return light;
+        }
+
+        /// <summary>
+        /// The sun in the air of Chapter 1's land: soft shafts of light by the trees and over the road (SunShaft), and pollen
+        /// round Dorothy (OzAir). Light and dust only: no colliders.
+        /// </summary>
+        static void BuildOzAir(Transform meadow, Light sun)
+        {
+            var root = new GameObject("OzAir").transform;
+            root.SetParent(meadow, false);
+            var soft = AssetDatabase.LoadAssetAtPath<Material>($"{k_MaterialDir}/Ch1_DoorLight.mat");
+            var along = -sun.transform.forward;
+            var spots = new[]
+            {
+                new Vector2(9.5f, -6f), new Vector2(13f, -2f), new Vector2(15f, -10f), new Vector2(-11f, -14f), new Vector2(-17f, -7f), new Vector2(-6f, -20f),
+                new Vector2(20f, 5f), new Vector2(-20f, 12f), new Vector2(8f, 17f), new Vector2(16f, -18f), new Vector2(-14f, 4f), new Vector2(3f, -24f),
+                new Vector2(-24f, -18f), new Vector2(26f, -8f),
+            };
+            for (int i = 0; i < spots.Length; i++)
+            {
+                var shaft = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                shaft.name = "SunShaft";
+                Object.DestroyImmediate(shaft.GetComponent<Collider>());
+                shaft.transform.SetParent(root, false);
+                float high = 6.5f + i % 3;
+                // Its middle up in the air along the sun's line from a point on the ground.
+                shaft.transform.position = OnGround(spots[i].x, spots[i].y) + along * high;
+                shaft.transform.localScale = new Vector3(2.6f + i % 4 * 0.9f, high * 2.4f, 1f);
+                var renderer = shaft.GetComponent<MeshRenderer>();
+                renderer.sharedMaterial = soft;
+                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
+                shaft.AddComponent<SunShaft>().Configure(0.16f + i % 3 * 0.035f, i * 1.7f, along);
+            }
+
+            var go = new GameObject("Pollen");
+            go.transform.SetParent(root, false);
+            var air = go.AddComponent<ParticleSystem>();
+            air.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            air.useAutoRandomSeed = false;
+            air.randomSeed = 1900;
+            var main = air.main;
+            main.playOnAwake = true;
+            main.loop = true;
+            main.prewarm = true;
+            main.duration = 10f;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(6f, 11f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.03f, 0.14f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.02f, 0.05f);
+            main.startColor = new Color(1f, 0.9f, 0.6f, 0.85f);
+            main.gravityModifier = -0.002f;
+            main.maxParticles = 400;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            var emission = air.emission;
+            emission.rateOverTime = 34f;
+            var shape = air.shape;
+            shape.shapeType = ParticleSystemShapeType.Box;
+            shape.scale = new Vector3(24f, 5f, 24f);
+            var noise = air.noise;
+            noise.enabled = true;
+            noise.strength = 0.08f;
+            noise.frequency = 0.2f;
+            noise.scrollSpeed = 0.1f;
+            var colour = air.colorOverLifetime;
+            colour.enabled = true;
+            var fade = new Gradient();
+            fade.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.25f), new GradientAlphaKey(1f, 0.75f), new GradientAlphaKey(0f, 1f) });
+            colour.color = fade;
+            var airRenderer = go.GetComponent<ParticleSystemRenderer>();
+            airRenderer.sharedMaterial = soft;
+            airRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            go.AddComponent<OzAir>();
         }
 
         /// <summary>The Witch's smoke, made small: the puff the slate comes and goes in.</summary>

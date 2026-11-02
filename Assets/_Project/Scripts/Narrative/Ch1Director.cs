@@ -599,6 +599,8 @@ namespace YBR.Narrative
             StartCoroutine(InsideTheDoorOpens());
             StartCoroutine(DoorAtAnyTime());
             StartCoroutine(Villagers());
+            if (!ColorGrade.GrayKansas)
+                m_Grade.SetSaturation(Ch1DoorLight.k_OzSaturation);
         }
 
         // ---- The Munchkins at home ----

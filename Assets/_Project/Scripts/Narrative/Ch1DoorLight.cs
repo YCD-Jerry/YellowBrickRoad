@@ -38,6 +38,8 @@ namespace YBR.Narrative
         const float k_BloomAtPeak = 7f;         // on top of the normal bloom: the doorway's light spreads over the picture
         const float k_ScatterAtPeak = 0.9f;
         const float k_FloorGlow = 0.22f;
+        /// <summary>Oz, once the door has opened: a little richer than the room (the user, 2026-11-02).</summary>
+        public const float k_OzSaturation = 14f;
 
         Volume m_Volume;
         ColorAdjustments m_Adjustments;
@@ -107,7 +109,10 @@ namespace YBR.Narrative
             float over = Over(t);
             float room = Room(t);
             if (m_Adjustments != null)
+            {
                 m_Adjustments.postExposure.value = m_BaseExposure + (1f - room) * k_DimStops + over * k_PeakStops;
+                m_Adjustments.saturation.value = k_OzSaturation * room;
+            }
             if (m_Bloom != null)
             {
                 m_Bloom.intensity.value = m_BaseBloom + over * k_BloomAtPeak;
@@ -189,7 +194,10 @@ namespace YBR.Narrative
             if (m_Volume == null)
                 return;
             if (m_Adjustments != null)
+            {
                 m_Adjustments.postExposure.value = m_BaseExposure;
+                m_Adjustments.saturation.value = k_OzSaturation;
+            }
             if (m_Bloom != null)
             {
                 m_Bloom.intensity.value = m_BaseBloom;
