@@ -268,6 +268,9 @@ namespace YBR.Narrative
         /// <summary>The view as she watches the birds: degrees right of them, and how far it looks up (LookToward drops the camera 0.8 of that).</summary>
         const float k_BirdViewYaw = 18f, k_BirdViewUp = 25f;
 
+        /// <summary>The view as she meets them: degrees round from straight at the Witch, with the house and the plaza behind them, and how far it looks down.</summary>
+        const float k_MeetViewYaw = 30f, k_MeetViewDown = 10f;
+
         /// <summary>The middle of the songbirds (where the view holds while she watches them), or the fallback.</summary>
         Vector3 BirdsCentre(Vector3 fallback)
         {
@@ -333,7 +336,10 @@ namespace YBR.Narrative
                 // The bells on their hats behind her; she turns round, and the view comes with her.
                 AudioDirector.PlayAt("SFX-30", m_Witch.position, 1f);     // the little bells on their hats
                 StartCoroutine(Face(m_Player.transform, m_Witch.position, 0.6f));
-                yield return m_Look.LookToward(m_Player.transform.position + Vector3.up * 1.2f, m_Witch.position + Vector3.up * 1.2f, 1.0f);
+                // Not straight at the Witch: from straight behind Dorothy she stood exactly in front of the Witch and hid her.
+                var eye = m_Player.transform.position + Vector3.up * 1.2f;
+                var aside = Quaternion.Euler(0f, k_MeetViewYaw, 0f) * Flat(m_Witch.position - eye).normalized;
+                yield return m_Look.LookToward(eye, eye + aside - Vector3.up * Mathf.Tan(k_MeetViewDown * Mathf.Deg2Rad), 1.0f);
                 m_Look.ResetRadius();
             }
             else

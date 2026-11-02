@@ -1860,7 +1860,8 @@ namespace YBR.EditorTools
         /// <summary>The Witch, the three Munchkins, Toto, when she meets them (x, z).</summary>
         static readonly Vector3[] k_CastStands =
         {
-            new(5.4f, 0f, -8.4f), new(5.9f, 0f, -9.6f), new(4.6f, 0f, -6.9f), new(5.7f, 0f, -5.9f), new(9.1f, 0f, -9.6f),
+            // A half ring open towards her, nobody behind anybody from where the view arrives (MeetTheWitch).
+            new(5.25f, 0f, -8.5f), new(5.2f, 0f, -10.5f), new(6.1f, 0f, -5.7f), new(7.9f, 0f, -5.1f), new(9.1f, 0f, -9.6f),
         };
 
         /// <summary>
