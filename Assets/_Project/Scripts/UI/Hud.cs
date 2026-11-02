@@ -195,6 +195,11 @@ namespace YBR.UI
             {
                 bool black = s_SceneSkip || Time.unscaledTime < m_CurtainHoldUntil;
                 float speed = s_SceneSkip ? 8f : GameSettings.StorySkip ? 1f / k_ModeCurtainFade : 2f;
+                if (m_SoundReturning)
+                {
+                    AudioListener.volume = Mathf.MoveTowards(AudioListener.volume, GameSettings.Master, Time.unscaledDeltaTime * GameSettings.Master / k_ModeCurtainFade);
+                    m_SoundReturning = AudioListener.volume < GameSettings.Master;
+                }
                 m_SkipCurtain.alpha = Mathf.MoveTowards(m_SkipCurtain.alpha, black ? 1f : 0f, Time.unscaledDeltaTime * speed);
             }
         }
@@ -229,7 +234,9 @@ namespace YBR.UI
                     return true;
                 if (m_PlayerControl == null)
                     m_PlayerControl = m_Interactor.GetComponent<PlayerController>();
-                return m_Interactor.enabled && (m_PlayerControl == null || m_PlayerControl.InputEnabled);
+                // F or the walk being theirs means the player is playing: Chapter 3's chopping (steering the Tin
+                // Woodman) and Chapter 5's raft (reaching for the stork's tail) hold Dorothy's walk but leave F on.
+                return m_Interactor.enabled || m_PlayerControl == null || m_PlayerControl.InputEnabled;
             }
         }
 
@@ -244,7 +251,16 @@ namespace YBR.UI
             m_TalkSkipped = true;
             Curtain();
             if (GameSettings.StorySkip && m_SkipCurtain != null)
-                m_SkipCurtain.alpha = 1f;       // skip mode: black at once, so no frame of the scene shows
+            {
+                // Skip mode: the picture as it stands, at once, so nothing of the scene shows and nothing goes
+                // black. Still covered from the scene before: that picture stays.
+                if (m_SkipCurtain.alpha <= 0f)
+                    FreezePicture();
+                m_SkipCurtain.alpha = 1f;
+            }
+            else if (m_SkipPicture != null)
+                m_SkipPicture.enabled = false;  // E: plain black
+            m_SoundReturning = false;
             AudioListener.volume = 0f;
         }
 
@@ -252,7 +268,7 @@ namespace YBR.UI
         {
             if (GamePause.IsPaused)
                 return;
-            Time.timeScale = k_SkipSpeed;
+            Time.timeScale = GameSettings.StorySkip ? k_ModeSpeed : k_SkipSpeed;
             m_TalkSkipped = true;
             if (NarrationShowing)
                 m_SkipRequested = true;
@@ -273,14 +289,28 @@ namespace YBR.UI
             s_SceneSkip = false;
             if (!GamePause.IsPaused)
                 Time.timeScale = 1f;
-            AudioListener.volume = GameSettings.Master;
-            if (GameSettings.StorySkip)
+            if (GameSettings.StorySkip && this != null && isActiveAndEnabled)
+            {
                 m_CurtainHoldUntil = Time.unscaledTime + k_ModeCurtainHold;
+                m_SoundReturning = true;
+            }
+            else
+                AudioListener.volume = GameSettings.Master;
             if (m_TalkRuns == 0)
                 m_TalkSkipped = false;
         }
 
-        void OnDestroy() => EndSceneSkip();
+        void OnDestroy()
+        {
+            EndSceneSkip();
+            if (m_SoundReturning)
+                AudioListener.volume = GameSettings.Master;
+            if (m_SkipFrame != null)
+            {
+                m_SkipFrame.Release();
+                Destroy(m_SkipFrame);
+            }
+        }
 
         /// <summary>The black over everything (fade and Skip too) while a scene is skipped; made once.</summary>
         void Curtain()
@@ -301,6 +331,15 @@ namespace YBR.UI
             m_SkipCurtain.alpha = 0f;
             m_SkipCurtain.blocksRaycasts = false;
             m_SkipCurtain.interactable = false;
+            var picture = new GameObject("Picture", typeof(RectTransform), typeof(RawImage));
+            var pictureRect = (RectTransform)picture.transform;
+            pictureRect.SetParent(rect, false);
+            pictureRect.anchorMin = Vector2.zero;
+            pictureRect.anchorMax = Vector2.one;
+            pictureRect.offsetMin = pictureRect.offsetMax = Vector2.zero;
+            m_SkipPicture = picture.GetComponent<RawImage>();
+            m_SkipPicture.raycastTarget = false;
+            m_SkipPicture.enabled = false;
             // Notices (skip mode on/off, achievements) stay readable over the black.
             if (m_AchievementGroup != null && m_AchievementGroup.transform.parent == rect.parent)
                 m_AchievementGroup.transform.SetAsLastSibling();
@@ -309,16 +348,22 @@ namespace YBR.UI
         // ---- Story skip mode (I) ----
         // The user, 2026-10-31: 「凡是进入这种情况的，所有剧情一律不显示，只有交互。」 While it is on, every line,
         // page, card and held scene starts the E skip by itself, so only walking and F are left; it is saved
-        // (GameSettings.StorySkip), so it lasts across scenes and loads. Back-to-back scenes would blink the
-        // black open and shut, so in this mode it drops at once, and lifts only after k_ModeCurtainHold of
-        // freedom: a scene that follows within that time starts while it is still black.
+        // (GameSettings.StorySkip), so it lasts across scenes and loads.
+        // The user, 2026-11-02: 总会闪黑一下，很烦. A scene can't finish in one frame (they are coroutines that walk
+        // people about, and all they set must land as if watched), so it still runs on, as fast as time allows; but
+        // what covers it is now the last frame of the game itself, frozen (FreezePicture), not black, and it
+        // melts back into the live picture in k_ModeCurtainFade, so a moved camera dissolves and a pick-up barely
+        // shows. Only when the screen is already black (a chapter opening) is there nothing to freeze.
 
-        const float k_ModeHeldSeconds = 0.2f;     // real seconds Dorothy is held before it counts as a scene (not a pick-up)
-        const float k_ModeCurtainHold = 0.35f;    // real seconds the black stays after a skip ends
-        const float k_ModeCurtainFade = 0.35f;
+        const float k_ModeSpeed = 20f;            // game time per frame tops out at Time.maximumDeltaTime (1/3 s) at 60 fps
+        const float k_ModeCurtainHold = 0.08f;    // real seconds it stays after a skip ends: a scene that follows at once stays covered
+        const float k_ModeCurtainFade = 0.2f;
+
+        RawImage m_SkipPicture;
+        RenderTexture m_SkipFrame;
+        bool m_SoundReturning;
 
         float m_CurtainHoldUntil;
-        float m_HeldFor;
         bool m_ModeWaitFree;
         Coroutine m_Notice;
 
@@ -329,7 +374,6 @@ namespace YBR.UI
         {
             GameSettings.StorySkip = !GameSettings.StorySkip;
             GameSettings.Save();
-            m_HeldFor = 0f;
             m_ModeWaitFree = false;
             if (m_AchievementGroup == null)
                 return;
@@ -388,9 +432,32 @@ namespace YBR.UI
             bool free = PlayerFree;
             if (free)
                 m_ModeWaitFree = false;
-            m_HeldFor = free ? 0f : m_HeldFor + Time.unscaledDeltaTime;
-            if (NarrationShowing || (!m_ModeWaitFree && m_HeldFor > k_ModeHeldSeconds))
+            if (NarrationShowing || (!m_ModeWaitFree && !free))
                 BeginSceneSkip();
+        }
+
+        /// <summary>Covers the screen with the game's own picture of this moment (black when it is black anyway).</summary>
+        void FreezePicture()
+        {
+            var view = Camera.main;
+            bool show = view != null && view.isActiveAndEnabled && FadeAlpha < 0.5f && !LoadingScreen.Showing && Screen.width > 0 && Screen.height > 0;
+            m_SkipPicture.enabled = show;
+            if (!show)
+                return;
+            if (m_SkipFrame == null || m_SkipFrame.width != Screen.width || m_SkipFrame.height != Screen.height)
+            {
+                if (m_SkipFrame != null)
+                {
+                    m_SkipFrame.Release();
+                    Destroy(m_SkipFrame);
+                }
+                m_SkipFrame = new RenderTexture(Screen.width, Screen.height, 24);
+            }
+            var target = view.targetTexture;
+            view.targetTexture = m_SkipFrame;
+            view.Render();
+            view.targetTexture = target;
+            m_SkipPicture.texture = m_SkipFrame;
         }
 
         /// <summary>A mode switched on or off ("Story skip mode" / "on"), in the achievement corner for a moment.</summary>
@@ -458,9 +525,18 @@ namespace YBR.UI
         /// <summary>A line that does not stop play; it fades out on its own.</summary>
         public void Say(LocalizedString speaker, LocalizedString line, float seconds = 0f)
         {
+            // Skip mode: no story lines; hints (where to go, a seam still shut) are play, not story.
+            if (GameSettings.StorySkip && !IsHint(line))
+                return;
             if (m_Subtitle != null)
                 StopCoroutine(m_Subtitle);
             m_Subtitle = StartCoroutine(SubtitleRoutine(speaker, line, seconds));
+        }
+
+        static bool IsHint(LocalizedString line)
+        {
+            string key = line.TableEntryReference.Key;
+            return key != null && (key.Contains("_hint") || key.Contains("seam_wait"));
         }
 
         IEnumerator SubtitleRoutine(LocalizedString speaker, LocalizedString line, float seconds)
@@ -755,7 +831,7 @@ namespace YBR.UI
         /// </summary>
         public IEnumerator ShowTitleBanner(LocalizedString title, int chapter, float holdSeconds = 3.5f)
         {
-            if (m_CardTitle == null || m_CardGroup == null)
+            if (m_CardTitle == null || m_CardGroup == null || GameSettings.StorySkip)
                 yield break;
             if (m_Banner == null)
             {
