@@ -869,8 +869,15 @@ namespace YBR.EditorTools
             // Kansas: the door stands open outward, flat against the front wall, so it never blocks the room view.
             // In the air it stays shut.
             var door = house.transform.Find("HS_Door");
+            // Open, it stands in plain view against the Tripo frame, whose lintel is at 2.14 m (tripo_house_shell.py), so
+            // the 2.19 m leaf is cut down to the frame's 1.89 m. Shut in the air it stays whole: its top is behind the
+            // lintel outdoors and fills the HS_ opening in the room.
+            const float k_OpenLeafHeight = 1.89f / 2.19f;
             if (!flying)
+            {
                 door.localRotation = Quaternion.Euler(0f, 100f, 0f);
+                door.localScale = Vector3.Scale(door.localScale, new Vector3(1f, k_OpenLeafHeight, 1f));
+            }
             parts.Door = door;
             // The door leaf is solid however it stands (open, Dorothy walks round it, not through it). On
             // its own child on the ignored layer, so the camera, which keeps off the house layer, isn't
@@ -878,6 +885,8 @@ namespace YBR.EditorTools
             var leaf = door.GetComponent<MeshFilter>().sharedMesh.bounds;
             var leafCollider = new GameObject("DoorLeafCollider") { layer = k_IgnoreRaycastLayer };
             leafCollider.transform.SetParent(door, false);
+            if (!flying)
+                leafCollider.transform.localScale = new Vector3(1f, 1f / k_OpenLeafHeight, 1f);     // the collider keeps its height
             var leafBox = leafCollider.AddComponent<BoxCollider>();
             leafBox.center = leaf.center;
             leafBox.size = leaf.size;

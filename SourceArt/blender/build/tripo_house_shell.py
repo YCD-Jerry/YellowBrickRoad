@@ -6,7 +6,7 @@ replace it. It is an exterior shell, SM_HouseExterior, that sits round it:
   - long walls along x, the door wall towards Unity -z (Blender +Y here, as for the Chapter 1 props);
   - the wall footprint (measured on the walls, below the eaves) scaled to the plan's 7.2 x 6.2 m outside,
     centred on the house origin, its foot on the ground;
-  - the openings cut out of the shell's walls: the door 1.2 x 2.2 m from the floor top (0.25 m) in the middle of
+  - the openings cut out of the shell's walls: the door 1.2 x 1.89 m from the floor top (0.25 m), under the model's lintel, in the middle of
     the front wall, and in each gable wall the four panes of the window Tripo painted, where it painted them
     (read off straight-on shots, 2026-11-02, GABLE_PANES), so its own frame and glazing bars stay and the room
     shows through. They were once cut at the plan's window (1.0 x 0.8 m), which was not where the model's
@@ -29,8 +29,8 @@ FOLDER, STEM = "dorothy_house", "dorothy_house_tripo_h31_v1"
 OUT = os.path.join("Assets", "_Project", "Art", "Environment", "Ch0")
 HALF_X, HALF_Y = 3.6, 3.1            # outer wall faces (house_build HALF_X, HALF_Z)
 FLOOR_TOP = 0.25
-DOOR_W, DOOR_H = 1.2, 2.2
-# Each gable's window panes: (Unity z from, z to) for its two columns, (height from, to) for its two rows.
+DOOR_W, DOOR_H = 1.2, 1.89   # up to the underside of Tripo's own lintel (2.14 m, read off a straight-on shot, 2026-11-02)
+# Each gable's window panes, keyed by the Unity x side: (Unity z from, z to) for its two columns, (height from, to) for its two rows.
 GABLE_PANES = {
     1: (((0.13, 0.68), (0.79, 1.33)), ((1.20, 1.60), (1.67, 2.08))),      # +x
     -1: (((0.02, 0.57), (0.66, 1.23)), ((1.20, 1.61), (1.67, 2.09))),     # -x
@@ -106,8 +106,8 @@ def build(root):
     for side, (columns, rows) in GABLE_PANES.items():
         for z0, z1 in columns:
             for h0, h1 in rows:
-                # Unity +z is Blender -Y here.
-                openings.append((f"pane x{side:+d} z{z0}", (side * HALF_X, -(z0 + z1) / 2, (h0 + h1) / 2), (2 * CUT_DEPTH, z1 - z0, h1 - h0), 0))
+                # Unity +z is Blender -Y here, and Unity +x is Blender -X.
+                openings.append((f"pane x{side:+d} z{z0}", (-side * HALF_X, -(z0 + z1) / 2, (h0 + h1) / 2), (2 * CUT_DEPTH, z1 - z0, h1 - h0), 0))
     bm = bmesh.new()
     bm.from_mesh(body.data)
     for name, centre, size, depth_axis in openings:
@@ -125,6 +125,8 @@ def build(root):
         inside = [f for f in bm.faces if all(abs(f.calc_center_median()[k] - c[k]) < half[k] - 1e-4 for k in range(3))]
         bmesh.ops.delete(bm, geom=inside, context="FACES")
         print(f"[house] {name}: {len(inside)} faces cut")
+    # The cuts leave n-gons that Unity's importer calls self-intersecting and drops: triangulate them here.
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4], quad_method="BEAUTY", ngon_method="BEAUTY")
     bm.to_mesh(body.data)
     bm.free()
 
