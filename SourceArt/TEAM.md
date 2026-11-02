@@ -176,6 +176,7 @@ Claude 在 Blender 里整理、绑骨，再接 Mixamo 动作 → 导入 Unity
 ---
 
 ## 8. 当前进度（完成一步就更新这里）
+- **P-1 第五、六章审计和修改**（2026-11-03，第五章会话）：报告在 `docs/reviews/audit-ch5-20261103/`、`audit-ch6-20261103/`。第五章：真树、花倒向她（`_PoppySleeper`）、稻草人吊在杆上、`Scurry`、删 4 页字、傍晚的犯困调亮、隐藏成就 `poppy_sniff`。第六章：世界米数大理石（`OzWorldTile`）、House_A 代 House_C、大厅压矮并贴雕花、32 个人、三次觐见用 ART-183 画页（`N6_*`）、柔光大头、隐藏成就 `green_penny`（总指挥同意改 Achievements.cs、UI.tsv）。缺口单：`docs/EMERALD_CITY_ASSETS.md` 开头。第七章计划：`docs/chapters/ch7_plan.md`，待总指挥审。全部未进 Play，运动未亲眼看过。
 
 - **同伴跟随 G-8、G-9，岔路 C2-1（2026-11-03，"第二章"会话，总指挥）**：换位点先做通行检查；人走更宽更高的 `WalkerMesh`，托托留原网格；丢了从镜头外带上来；她撞不开同伴（2b54f8f、74924979）。树干碰撞体按膝盖高度加宽，挨得太近的留够人过的缝；落后超过 8 m、看不见、绕路就带上来；缺碰撞体清单修完（cf41eb60）。序章、第三到六章和地块 3、4 已重建，World 和主菜单待大地图统一跑，第一、二章和地块 1、2 下次重建时带上留缝。数据和对照用户原话的结果：`SourceArt/reference/companion_follow.md`、`docs/reviews/companions-20261102/`。全部没进 Play。
 - **第五章云和远景（2026-11-03，"第五章"会话，总指挥）**：云换柔和参数，不再斑驳；远处加了远山、近山、树冠线和垫底的平地（不实心）；傍晚可切换：Ch5Builder 的 k_Ch5Evening 改 false 再重建就是白天，这一项等用户确认。这章先停，等 P-1。提交 b23df2d。没有试玩，白天分支没有重建验证。
