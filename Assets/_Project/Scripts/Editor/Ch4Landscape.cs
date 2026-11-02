@@ -507,7 +507,7 @@ namespace YBR.EditorTools
                 Object.DestroyImmediate(tree);
             }
             // Across the river, right down to the water: the tree line is what closes the view from the bank.
-            for (float z = 82f; z <= 165f; z += 9f)
+            for (float z = 122f; z <= 165f; z += 9f)
                 for (float x = -72f; x <= 72f; x += 7.5f)
                     MergeTree(new Vector3(x + Range(-2.5f, 2.5f), 0f, z + Range(-2f, 2f)), Mathf.Sign(x), "_LOD2");
             int part = 0;
@@ -529,6 +529,144 @@ namespace YBR.EditorTools
             AssetDatabase.SaveAssets();
             Debug.Log($"[YBR] Ch4 landscape: gulf walls {wallTriangles} tris, {walkable} shells she can reach, {beyond} merged far trees in {merging.Count} meshes");
         }
+
+        /// <summary>
+        /// The air of the place, so it is enchanted and not only dark: gold motes hanging in the woods all along the way, and past
+        /// the first gulf fireflies low in the shade. Plain URP particles, not solid. Also the eyes in the dark, kept hidden: the
+        /// director shows them when the first growl comes.
+        /// </summary>
+        static void BuildCh4Motes(Transform parent)
+        {
+            const string glowPath = "Assets/_Project/Art/Environment/Ch4/T_Ch4_Glow.png";
+            if (AssetDatabase.LoadAssetAtPath<Texture2D>(glowPath) == null)
+            {
+                var soft = new Texture2D(64, 64, TextureFormat.RGBA32, false);
+                for (int y = 0; y < 64; y++)
+                    for (int x = 0; x < 64; x++)
+                    {
+                        float d = Mathf.Clamp01(new Vector2(x - 31.5f, y - 31.5f).magnitude / 31.5f);
+                        float a = Mathf.Pow(1f - d, 2.4f);
+                        soft.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+                    }
+                soft.Apply();
+                System.IO.File.WriteAllBytes(glowPath, soft.EncodeToPNG());
+                Object.DestroyImmediate(soft);
+                AssetDatabase.ImportAsset(glowPath);
+            }
+            var glow = AssetDatabase.LoadAssetAtPath<Texture2D>(glowPath);
+            Material Additive(string name)
+            {
+                var material = Mat(name, Color.white);
+                material.shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+                material.SetTexture("_BaseMap", glow);
+                material.SetColor("_BaseColor", Color.white);
+                material.SetFloat("_Surface", 1f);
+                material.SetFloat("_Blend", 2f);
+                material.SetOverrideTag("RenderType", "Transparent");
+                material.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                material.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.One);
+                material.SetInt("_ZWrite", 0);
+                material.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+                material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                EditorUtility.SetDirty(material);
+                return material;
+            }
+            var air = new GameObject("Air").transform;
+            air.SetParent(parent, false);
+            air.gameObject.layer = k_IgnoreRaycastLayer;
+            void Particles(string name, Material material, Vector3 centre, Vector3 size, int count, float life, Vector2 scale, Color colour, float wander, int pulses)
+            {
+                var go = new GameObject(name) { layer = k_IgnoreRaycastLayer };
+                go.transform.SetParent(air, false);
+                go.transform.position = centre;
+                var particles = go.AddComponent<ParticleSystem>();
+                particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+                var main = particles.main;
+                main.loop = true;
+                main.prewarm = true;
+                main.startLifetime = new ParticleSystem.MinMaxCurve(life * 0.7f, life * 1.3f);
+                main.startSpeed = 0f;
+                main.startSize = new ParticleSystem.MinMaxCurve(scale.x, scale.y);
+                main.startColor = colour;
+                main.maxParticles = count;
+                main.simulationSpace = ParticleSystemSimulationSpace.World;
+                var emission = particles.emission;
+                emission.rateOverTime = count / life;
+                var shape = particles.shape;
+                shape.shapeType = ParticleSystemShapeType.Box;
+                shape.scale = size;
+                var noise = particles.noise;
+                noise.enabled = true;
+                noise.strength = wander;
+                noise.frequency = 0.25f;
+                noise.scrollSpeed = 0.12f;
+                var fade = particles.colorOverLifetime;
+                fade.enabled = true;
+                var gradient = new Gradient();
+                var alphas = new List<GradientAlphaKey> { new(0f, 0f) };
+                for (int i = 0; i < pulses; i++)
+                {
+                    float at = (i + 0.5f) / pulses;
+                    alphas.Add(new GradientAlphaKey(1f, at));
+                    if (i + 1 < pulses)
+                        alphas.Add(new GradientAlphaKey(0.08f, (i + 1f) / pulses));
+                }
+                alphas.Add(new GradientAlphaKey(0f, 1f));
+                gradient.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) }, alphas.ToArray());
+                fade.color = gradient;
+                var renderer = go.GetComponent<ParticleSystemRenderer>();
+                renderer.sharedMaterial = material;
+                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
+                renderer.maxParticleSize = 0.05f;
+                RoadClearance.Allow(go);
+                particles.Play();
+            }
+            var motes = Additive("Ch4_Motes");
+            Particles("GoldMotes", motes, new Vector3(0f, 3.4f, -8f), new Vector3(90f, 6f, 104f), 1400, 11f, new Vector2(0.05f, 0.12f), new Color(1f, 0.82f, 0.42f, 0.85f), 0.55f, 1);
+            Particles("Fireflies", motes, new Vector3(0f, 1.5f, -28f), new Vector3(70f, 2.4f, 66f), 240, 7f, new Vector2(0.11f, 0.2f), new Color(0.72f, 1f, 0.32f, 1f), 1.1f, 3);
+
+            // Eyes in the dark: two pairs back among the trunks, hidden till the growl.
+            var eyes = new GameObject("EyesInTheDark").transform;
+            eyes.SetParent(parent, false);
+            eyes.gameObject.layer = k_IgnoreRaycastLayer;
+            var eyeMaterial = Additive("Ch4_GlowEyes");
+            eyeMaterial.SetColor("_BaseColor", new Color(4.5f, 1.4f, 0.12f, 1f));
+            // Where she can see them from the growl's spot: a clear line past the trunks, one pair each side of the road.
+            Physics.SyncTransforms();
+            var from = OnGround4(k_GrowlSpot.x, k_GrowlSpot.y, 1.5f);
+            Vector3 Clear(float sign, float height)
+            {
+                for (float z = 11.5f; z >= 6f; z -= 0.5f)
+                    for (float x = 2.5f; x <= 7f; x += 0.5f)
+                    {
+                        var at = OnGround4(sign * x, z, height);
+                        // Well inside the view of someone looking on up the road, not at its edge.
+                        if (Mathf.Abs(at.x - from.x) < 0.55f * (at.z - from.z) && !Ch4Bare(new Vector3(at.x, 0f, at.z)) && !Physics.Linecast(from, at, ~(1 << k_IgnoreRaycastLayer)))
+                            return at;
+                    }
+                return OnGround4(sign * 4.5f, 10f, height);
+            }
+            foreach (var at in new[] { Clear(-1f, 1.75f), Clear(1f, 1.55f) })
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    var eye = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                    Object.DestroyImmediate(eye.GetComponent<Collider>());
+                    eye.name = "Eye";
+                    eye.layer = k_IgnoreRaycastLayer;
+                    eye.transform.SetParent(eyes, false);
+                    eye.transform.position = at + Vector3.right * (side * 0.17f);
+                    eye.transform.localScale = Vector3.one * 0.5f;
+                    var r = eye.GetComponent<MeshRenderer>();
+                    r.sharedMaterial = eyeMaterial;
+                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    RoadClearance.Allow(eye);
+                }
+            eyes.gameObject.SetActive(false);
+            s_Ch4Eyes = eyes;
+        }
+
+        static Transform s_Ch4Eyes;
 
         /// <summary>A forest tree with its near model taken away: only the far shells, for where nobody looks closely.</summary>
         static bool ShellsOnly(GameObject tree)

@@ -96,6 +96,8 @@ namespace YBR.Narrative
         [SerializeField] Interactable m_ChopRoot;
 
         [Header("The Kalidahs")]
+        [Tooltip("Two pairs of eyes back among the trunks, hidden till the first growl.")]
+        [SerializeField] Transform m_EyesInTheDark;
         [SerializeField] Transform[] m_Kalidahs;
 
         [Header("The Emerald City, far off")]
@@ -942,9 +944,68 @@ namespace YBR.Narrative
         /// <summary>Strange noises in the depths of the forest; the Lion whispers whose country this is (lines move on by themselves).</summary>
         IEnumerator TheGrowl()
         {
+            // Heard first, off in the trees; and then, if she looks, something looking back.
+            AudioDirector.PlayAt("SFX-40", Player.position + Vector3.forward * 14f + Vector3.right * 9f, 0.75f);
             m_Hud.Say(Growl, L("ch4_growl_line"), 2.5f);
+            StartCoroutine(EyesWatch(9f));
             yield return new WaitForSeconds(1.6f);
             yield return Musing(5f, (Lion, L("ch4_lion_024")), (Dorothy, L("ch4_dor_017")), (Lion, L("ch4_lion_025")), (Dorothy, L("ch4_dor_018")));
+        }
+
+        /// <summary>Eyes open back in the dark, turned to her, blink, and are gone; a look away, nothing is there.</summary>
+        IEnumerator EyesWatch(float seconds)
+        {
+            if (m_EyesInTheDark == null)
+                yield break;
+            m_EyesInTheDark.gameObject.SetActive(true);
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                float open = Mathf.SmoothStep(0f, 1f, t / 0.5f) * Mathf.SmoothStep(0f, 1f, (seconds - t) / 0.4f);
+                // A slow blink, each pair at its own time.
+                for (int i = 0; i < m_EyesInTheDark.childCount; i++)
+                {
+                    var eye = m_EyesInTheDark.GetChild(i);
+                    float blink = Mathf.Repeat(t * 0.31f + (i < 2 ? 0f : 0.37f), 1f) < 0.035f ? 0.1f : 1f;
+                    eye.localScale = new Vector3(0.3f, 0.3f * open * blink, 0.3f);
+                    eye.rotation = Quaternion.LookRotation(eye.position - Player.position - Vector3.up * 1.2f);
+                }
+                yield return null;
+            }
+            m_EyesInTheDark.gameObject.SetActive(false);
+        }
+
+        /// <summary>A Kalidah rears on its hind legs, fore legs out, and comes down again.</summary>
+        IEnumerator KalidahRears(Transform kalidah, float seconds)
+        {
+            var pose = kalidah.GetComponent<BeastLeapPose>();
+            var gait = kalidah.GetComponent<BeastGait>();
+            if (gait != null)
+                gait.Held = true;
+            var rot = kalidah.rotation;
+            var at = kalidah.position;
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                float k = Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / seconds));
+                k = Mathf.Pow(k, 0.6f);
+                kalidah.SetPositionAndRotation(at + Vector3.up * (0.15f * k), rot * Quaternion.Euler(-12f * k, 0f, 0f));
+                if (pose != null)
+                {
+                    pose.ForeReach = 42f * k;
+                    pose.HindReach = 10f * k;
+                    pose.HeadNod = 30f * k;
+                }
+                yield return null;
+            }
+            kalidah.SetPositionAndRotation(at, rot);
+            AudioDirector.PlayAt("SFX-23", at, 0.8f);
+            if (pose != null)
+            {
+                pose.ForeReach = 0f;
+                pose.HindReach = 0f;
+                pose.HeadNod = 0f;
+            }
+            if (gait != null)
+                gait.Held = false;
         }
 
         /// <summary>
@@ -1188,11 +1249,22 @@ namespace YBR.Narrative
                     continue;
                 kalidah.gameObject.SetActive(true);
                 float side = i == 0 ? -1f : 1f;
-                var points = new List<Vector3> { Grounded(new Vector3(x + side * 2.2f, 0f, z - 4f)), Grounded(new Vector3(x + side * 1.5f, 0f, z - 1.6f)) };
-                runs.Add(StartCoroutine(Glide(kalidah, points, 5.5f)));
+                var points = new List<Vector3> { Grounded(new Vector3(x + side * 2.6f, 0f, z - 5f)), Grounded(new Vector3(x + side * 1.9f, 0f, z - 2.4f)) };
+                runs.Add(StartCoroutine(Glide(kalidah, points, 7.5f)));
+                AudioDirector.PlayAt("SFX-41", kalidah.position, 0.85f);
             }
             m_Hud.Say(Growl, L("ch4_growl_line"), 2.5f);
-            yield return new WaitForSeconds(1.6f);
+            // Their weight on the ground as they come.
+            for (int step = 0; step < 4; step++)
+            {
+                AudioDirector.PlayAt("SFX-23", KalidahMidpoint(), 0.45f + 0.1f * step);
+                yield return new WaitForSeconds(0.32f);
+            }
+            foreach (var kalidah in m_Kalidahs)
+                if (kalidah != null)
+                    StartCoroutine(KalidahRears(kalidah, 1.1f));
+            AudioDirector.PlayAt("SFX-40", KalidahMidpoint(), 1f);
+            yield return new WaitForSeconds(0.5f);
             yield return m_Hud.ShowNarration(null, L("ch4_narr_kalidahs"));
             yield return Conversation((Lion, L("ch4_lion_028")), (Scarecrow, L("ch4_sc_012")));
             SetPlayerControl(true);
@@ -1316,16 +1388,19 @@ namespace YBR.Narrative
             var from = m_BridgeTree.position;
             var fromRot = m_BridgeTree.rotation;
             var toRot = fromRot * Quaternion.Euler(0f, 0f, 22f) * Quaternion.Euler(8f, 0f, 0f);
-            const float seconds = 1.3f;
+            // Into the black and out of sight, their howl going down with them; what they hit is a long way below, and faint.
+            AudioDirector.PlayAt("SFX-40", m_BridgeTree.position, 1f);
+            const float seconds = 2.2f, depth = 30f;
             for (float t = 0f; t < seconds; t += Time.deltaTime)
             {
                 float k = t / seconds;
                 float e = k * k;
-                m_BridgeTree.SetPositionAndRotation(from + Vector3.down * 9f * e, Quaternion.Slerp(fromRot, toRot, e));
+                m_BridgeTree.SetPositionAndRotation(from + Vector3.down * depth * e, Quaternion.Slerp(fromRot, toRot, Mathf.Min(1f, e * 2f)));
                 yield return null;
             }
-            m_BridgeTree.SetPositionAndRotation(from + Vector3.down * 9f, toRot);
-            AudioDirector.PlayAt("SFX-23", m_BridgeTree.position + Vector3.up * 8f, 1f);
+            m_BridgeTree.SetPositionAndRotation(from + Vector3.down * depth, toRot);
+            yield return new WaitForSeconds(0.7f);
+            AudioDirector.PlayAt("SFX-23", from + Vector3.down * 8f, 0.3f);
             yield return new WaitForSeconds(0.6f);
             foreach (var kalidah in m_Kalidahs)
                 if (kalidah != null)

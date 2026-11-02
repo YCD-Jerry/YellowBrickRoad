@@ -136,6 +136,7 @@ namespace YBR.EditorTools
             BuildDeepForestGrass(forest);
             BuildRoadsideDressing(forest, new[] { s_Ch4RoadSouth, s_Ch4RoadMid, s_Ch4RoadNorth }, Ch4KeepClear, 24);
             BuildCh4Landscape(forest);
+            BuildCh4Motes(forest);
 
             // ---- Dorothy on the road, Toto at her heels, the Scarecrow with the basket, the Tin Woodman ----
             var player = BuildDorothy(OnGround4(k_Ch4Start.x, k_Ch4Start.z), 0f, out var hand, out var glow, out var cameraTarget);
@@ -231,6 +232,7 @@ namespace YBR.EditorTools
                 Set(director, "m_ChopClip", AssetDatabase.LoadAllAssetsAtPath("Assets/_Project/Art/Characters/TinWoodman/Animations/A_TinWoodman_Chop.fbx")
                     .OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__preview")));
             Set(director, "m_RideClip", Ch4RideClip.Build());
+            Set(director, "m_EyesInTheDark", s_Ch4Eyes);
             Set(director, "m_Lion", lion);
             Set(director, "m_LionFollower", lion.GetComponent<CompanionFollower>());
             Set(director, "m_LionAgent", lion.GetComponent<NavMeshAgent>());
@@ -319,7 +321,11 @@ namespace YBR.EditorTools
             // the pack's own rock texture (Quaternius, CC0) turned grey with moss in its hollows, and the colour tints it.
             var stone = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Environment/Ch4/T_Ch4_CliffStone.png");
             Mat("Ch4_CutWood", new Color(0.56f, 0.42f, 0.26f));
-            Mat("Ch4_FarRoad", new Color(0.66f, 0.55f, 0.27f));
+            // The road on across the river in brick, not a yellow strip.
+            var farRoad = Mat("Ch4_FarRoad", new Color(1f, 0.95f, 0.8f));
+            farRoad.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Environment/Ch4/T_Ch4_FarBrick.png"));
+            EditorUtility.SetDirty(farRoad);
+            Mat("Ch4_GlowEyes", Color.white);
             // The pack's own bark (Quaternius, CC0), the bridge tree's stump.
             var stumpBark = Mat("Ch4_StumpBark", new Color(0.74f, 0.74f, 0.66f));
             stumpBark.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/ThirdParty/Quaternius_StylizedNature/Textures/Bark_NormalTree.png"));
@@ -345,19 +351,19 @@ namespace YBR.EditorTools
         /// </summary>
         static void DeepForestLight(Light sun)
         {
-            // Round two (ART-142): the light that gets through is golden, late-morning warm, and the
-            // shade under the crowns is lifted with a warmer green so the forest reads rich, not gloomy.
-            sun.intensity = 2.0f;
-            sun.color = new Color(1f, 0.89f, 0.68f);
+            // Dark under the trees is right; dull is not (quality audit, 2026-11-03: 「光要有魔力」). What gets through the crowns
+            // is a hard gold, brighter than Chapter 1's sun, so the flecks burn against the shade; the shade itself stays
+            // coloured, blue from above and green from the sides. Thick woods as in the book, by the crowns and not by a grey film.
+            sun.intensity = 3.2f;
+            sun.color = new Color(1f, 0.87f, 0.62f);
             sun.transform.rotation = Quaternion.Euler(50f, 24f, 0f);
-            sun.shadowStrength = 0.82f;
-            RenderSettings.ambientSkyColor = new Color(0.5f, 0.58f, 0.64f);
-            RenderSettings.ambientEquatorColor = new Color(0.46f, 0.54f, 0.32f);
-            RenderSettings.ambientGroundColor = new Color(0.24f, 0.25f, 0.13f);
-            // A cool green mist among the trees (the commander, 2026-10-29: the Kalidahs' forest is "thick and
-            // dark" as in the book); the director thins it to a third on the way out to the river.
-            RenderSettings.fogColor = new Color(0.56f, 0.66f, 0.61f);
-            RenderSettings.fogDensity = 0.011f;
+            sun.shadowStrength = 0.9f;
+            RenderSettings.ambientSkyColor = new Color(0.46f, 0.6f, 0.82f);
+            RenderSettings.ambientEquatorColor = new Color(0.4f, 0.56f, 0.3f);
+            RenderSettings.ambientGroundColor = new Color(0.25f, 0.27f, 0.12f);
+            // A blue distance among the trees, as Chapter 1's (a green one turned the horizon green, D2); the director thins it on the way to the river.
+            RenderSettings.fogColor = new Color(0.68f, 0.8f, 0.86f);
+            RenderSettings.fogDensity = 0.0085f;
             DynamicGI.UpdateEnvironment();
         }
 
@@ -365,7 +371,7 @@ namespace YBR.EditorTools
         static void DeepForestPost(VolumeProfile profile)
         {
             if (profile.TryGet<UnityEngine.Rendering.Universal.ColorAdjustments>(out var adjustments))
-                adjustments.postExposure.Override(0f);
+                adjustments.postExposure.Override(0.2f);     // outside the dark woods it is Oz in the sun
             EditorUtility.SetDirty(profile);
             AssetDatabase.SaveAssets();
         }
@@ -400,10 +406,10 @@ namespace YBR.EditorTools
                     Object.DestroyImmediate(orphan, true);
                 }
             adjustments.active = true;
-            adjustments.postExposure.Override(-0.7f);      // -0.6 until RoadClearance pulled the low crowns off the road, then -0.85; at -0.85 Toto was a black blot in the shade (the user, 2026-10-30)
-            adjustments.colorFilter.Override(new Color(0.82f, 0.95f, 0.88f));
-            adjustments.saturation.Override(-10f);
-            adjustments.contrast.Override(8f);
+            adjustments.postExposure.Override(-0.15f);      // -0.6 until RoadClearance pulled the low crowns off the road, then -0.85; at -0.85 Toto was a black blot in the shade (the user, 2026-10-30)
+            adjustments.colorFilter.Override(new Color(0.97f, 0.98f, 0.92f));
+            adjustments.saturation.Override(10f);
+            adjustments.contrast.Override(14f);
             EditorUtility.SetDirty(adjustments);
             EditorUtility.SetDirty(profile);
             AssetDatabase.SaveAssets();

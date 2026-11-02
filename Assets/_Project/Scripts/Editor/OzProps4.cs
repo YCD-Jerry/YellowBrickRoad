@@ -189,15 +189,26 @@ namespace YBR.EditorTools
             var random = new System.Random(77);
             float Range(float a, float b) => a + (float)random.NextDouble() * (b - a);
             var trees = new Forest(far, 77, Ch4FarGround, null, p => InFarCorridor(p.x, p.z));
-            for (int i = 0; i < 36; i++)
+            for (int i = 0; i < 150; i++)
             {
-                // The nearest of the far bank's trees, close to the water (Ch4Landscape's merged shells stand behind them).
-                float x = Range(-72f, 72f), z = Range(63f, 80f);
-                if (InFarCorridor(x, z)) x += 14f * Mathf.Sign(x == 0f ? 1f : x);
+                // Whole trees from the water back: this is the chapter's one open view, and shells showed their facets across the river.
+                float x = Range(-74f, 74f), z = 63f + 72f * (float)random.NextDouble() * (float)random.NextDouble();
+                if (InFarCorridor(x, z)) x += 18f * Mathf.Sign(x == 0f ? 1f : x);
                 var tree = trees.Tree(new Vector3(x, 0f, z), Range(1.1f, 1.4f));
                 if (tree != null)
+                {
                     foreach (var child in tree.GetComponentsInChildren<Transform>())
                         child.gameObject.layer = k_IgnoreRaycastLayer;
+                    // Near model as long as anyone can see it across the water.
+                    if (tree.TryGetComponent<LODGroup>(out var lods))
+                    {
+                        var levels = lods.GetLODs();
+                        float[] heights = { 0.04f, 0.012f, 0.004f };
+                        for (int l = 0; l < levels.Length && l < heights.Length; l++)
+                            levels[l].screenRelativeTransitionHeight = heights[l];
+                        lods.SetLODs(levels);
+                    }
+                }
             }
         }
 
@@ -212,15 +223,43 @@ namespace YBR.EditorTools
             city.SetParent(parent);
             city.position = at;
             var renderers = new List<Renderer>();
-            foreach (var (dx, dz, w, h) in new[] { (0f, 0f, 3.2f, 13f), (-4.5f, 2f, 2.6f, 8f), (5f, -1f, 2.8f, 9f), (-9f, -2f, 2.2f, 6f), (9.5f, 2.5f, 2.4f, 7f), (2f, 5f, 2f, 5f) })
+            // Chapter 6's own Tripo models, one glowing green at this distance, so the first sight of it is the city she will reach: walls and
+            // towers round the palace, its dome above them. Fitted by height; not solid, no shadows.
+            void Piece(string model, float dx, float dz, float height, float yaw, float slim)
             {
-                var tower = Slab("Tower", city, new Vector3(dx, h / 2f, dz), new Vector3(w, h, w), "Ch4_Emerald");
-                tower.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                renderers.Add(tower.GetComponent<Renderer>());
-                var spire = Slab("Spire", city, new Vector3(dx, h + 1.2f, dz), new Vector3(w * 0.4f, 2.4f, w * 0.4f), "Ch4_Emerald");
-                spire.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                renderers.Add(spire.GetComponent<Renderer>());
+                var asset = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Project/Art/Environment/Ch6/{model}.fbx");
+                if (asset == null)
+                    return;
+                var piece = (GameObject)PrefabUtility.InstantiatePrefab(asset, city);
+                piece.transform.SetPositionAndRotation(at + new Vector3(dx, 0f, dz), Quaternion.Euler(0f, yaw, 0f) * asset.transform.rotation);
+                piece.transform.localScale = asset.transform.localScale;
+                foreach (var collider in piece.GetComponentsInChildren<Collider>())
+                    Object.DestroyImmediate(collider);
+                var parts = piece.GetComponentsInChildren<Renderer>();
+                var box = parts.Select(r => r.bounds).Aggregate((p, q) => { p.Encapsulate(q); return p; });
+                // Slimmed in the world's level axes through a holder, whichever way the model's own axes lie.
+                var holder = new GameObject(model).transform;
+                holder.SetParent(city);
+                holder.position = at + new Vector3(dx, 0f, dz);
+                piece.transform.SetParent(holder, true);
+                float fit = height / Mathf.Max(0.01f, box.size.y);
+                holder.localScale = new Vector3(fit * slim, fit, fit * slim);
+                box = parts.Select(r => r.bounds).Aggregate((p, q) => { p.Encapsulate(q); return p; });
+                holder.position += Vector3.up * (at.y - box.min.y);
+                foreach (var part in parts)
+                {
+                    part.sharedMaterials = Enumerable.Repeat(s_Materials["Ch4_Emerald"], part.sharedMaterials.Length).ToArray();
+                    part.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    renderers.Add(part);
+                }
             }
+            // Tall and close together, as a city looks a long way off: towers climbing to the middle, the palace's dome a slim crown among them.
+            Piece("SM_EC_ThroneDome", 0f, 8f, 20f, 0f, 0.3f);
+            Piece("SM_EC_PalaceFacade", 0f, 2f, 11f, 180f, 0.75f);
+            foreach (var (dx, dz, height) in new[] { (-3.5f, 3f, 17f), (3.5f, 4f, 15f), (-7f, 1f, 14f), (7f, 0f, 16f), (-11f, -2f, 11f), (11.5f, -2f, 12f), (-15f, -4f, 9f), (15.5f, -4f, 9.5f), (-20f, -5f, 7f), (20f, -5f, 7.5f) })
+                Piece("SM_EC_WallTower", dx, dz, height, dx * 7f, 0.6f);
+            foreach (var dx in new[] { -18f, -9f, 9f, 18f })
+                Piece("SM_EC_WallSegment", dx, -7f, 4.5f, 180f, 1f);
             return renderers;
         }
 
@@ -592,6 +631,8 @@ namespace YBR.EditorTools
         /// orange box head; ART-141 brings the design. Pivot at its feet; solid (capsule along its length,
         /// kinematic, no agent: the director moves it); ignored layer; starts inactive, hidden in the trees.
         /// </summary>
+        const float k_KalidahScale = 1.3f;
+
         static Transform KalidahFigure(Transform parent, string name, Vector3 feet, float yaw)
         {
             var root = new GameObject(name) { layer = k_IgnoreRaycastLayer };
@@ -608,7 +649,18 @@ namespace YBR.EditorTools
             visual.SetParent(root.transform, false);
             var model = Ch4Model(visual, k_KalidahFolder, "Kalidah", out _, out var animator);
             if (animator != null)
+            {
                 root.AddComponent<BeastGait>().Configure(animator, 2.0f, null, null);
+                Transform[] Limb(int leg, int bonePart) => model.GetComponentsInChildren<Transform>().Where(t => t.name.EndsWith($"{leg}_Left_Limb_{bonePart}") || t.name.EndsWith($"{leg}_Right_Limb_{bonePart}")).ToArray();
+                var pose = root.AddComponent<BeastLeapPose>();
+                pose.Configure(Limb(0, 0), Limb(0, 1), Limb(1, 0), Limb(1, 1));
+                pose.ConfigureHead(HeadBone(model));
+            }
+            // "They were bigger than the Lion" (book VII).
+            visual.localScale = Vector3.one * k_KalidahScale;
+            capsule.center *= k_KalidahScale;
+            capsule.radius *= k_KalidahScale;
+            capsule.height *= k_KalidahScale;
             if (model == null)     // the Tripo Kalidah (ART-141), else boxes
             {
                 Slab("Body", visual, new Vector3(0f, 0.85f, -0.15f), new Vector3(1.0f, 1.0f, 1.8f), "Ch4_KalidahFur");
@@ -1085,7 +1137,7 @@ namespace YBR.EditorTools
                 for (float z = from; z <= to; z += 3.2f)
                     for (float x = -56f; x <= 56f; x += 3.2f)
                     {
-                        if (R() < 0.3f)
+                        if (R() < 0.5f)
                             continue;       // a gap: a sun fleck
                         var crown = new GameObject("Crown");
                         crown.transform.SetParent(shade);
