@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using YBR.Audio;
 using YBR.Gameplay;
 
 namespace YBR.Narrative
@@ -24,6 +25,8 @@ namespace YBR.Narrative
         const float k_WaveLean = 34f;           // degrees at its start
         const float k_WaveFade = 3.4f;          // seconds to about a third
         const float k_WaveLife = 7f;
+        const float k_AmongCorn = 1f;           // she is among the corn this near a stalk (m)
+        const float k_RustleEvery = 1.1f;       // she rustles it every so many metres
 
         [SerializeField] ParticleSystem m_Dust;
 
@@ -41,6 +44,8 @@ namespace YBR.Narrative
         Transform m_Player;
         float m_Time;
         int m_WaveCount;
+        float m_NearestStalk = float.MaxValue;
+        Vector3 m_LastRustle;
 
         public void Configure(ParticleSystem dust) => m_Dust = dust;
 
@@ -63,6 +68,7 @@ namespace YBR.Narrative
         {
             m_WaveCount++;
             m_Waves.Add((from, m_Time));
+            AudioDirector.PlayAt("SFX-63", from, 0.75f);
         }
 
         void Update()
@@ -76,6 +82,11 @@ namespace YBR.Narrative
             }
             var view = Camera.main;
             Step(Time.deltaTime, m_Player.position, view != null ? view.transform.position : m_Player.position);
+            if (m_NearestStalk < k_AmongCorn && Vector3.Distance(m_Player.position, m_LastRustle) > k_RustleEvery)
+            {
+                m_LastRustle = m_Player.position;
+                AudioDirector.PlayAt("SFX-62", m_Player.position, 0.4f);
+            }
         }
 
         /// <summary>Moves the field on by `dt` seconds with Dorothy at `her` and the player's view at `eye`.</summary>
@@ -85,6 +96,7 @@ namespace YBR.Narrative
                 Gather();
             m_Time += dt;
             m_Waves.RemoveAll(w => m_Time - w.at > k_WaveLife);
+            m_NearestStalk = float.MaxValue;
             for (int i = 0; i < m_Stalks.Length; i++)
             {
                 ref var stalk = ref m_Stalks[i];
@@ -94,6 +106,7 @@ namespace YBR.Narrative
                 var fromHer = stalk.At - her;
                 fromHer.y = 0f;
                 float distance = fromHer.magnitude;
+                m_NearestStalk = Mathf.Min(m_NearestStalk, distance);
                 if (distance < k_Near && distance > 0.01f)
                 {
                     float near = 1f - distance / k_Near;
