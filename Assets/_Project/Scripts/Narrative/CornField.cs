@@ -19,10 +19,10 @@ namespace YBR.Narrative
         const float k_HalfLife = 0.28f;
         const float k_ViewWidth = 1.5f;         // stalks this close to her line of view bow (m)
         const float k_ViewLean = 74f;           // degrees, on the line itself
-        const float k_WaveSpeed = 6.5f;         // m/s
-        const float k_WaveWidth = 2.4f;         // m
-        const float k_WaveLean = 20f;           // degrees at its start
-        const float k_WaveFade = 2.6f;          // seconds to about a third
+        const float k_WaveSpeed = 4.5f;         // m/s
+        const float k_WaveWidth = 3f;           // m
+        const float k_WaveLean = 34f;           // degrees at its start
+        const float k_WaveFade = 3.4f;          // seconds to about a third
         const float k_WaveLife = 7f;
 
         [SerializeField] ParticleSystem m_Dust;

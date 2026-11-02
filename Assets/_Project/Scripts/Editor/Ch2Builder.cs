@@ -42,7 +42,7 @@ namespace YBR.EditorTools
         static readonly Vector2[] k_Ch2WrongBends = { new(0f, 14f), new(-4f, 18f), new(-9f, 22f), new(-14f, 27f), new(-20f, 31f), new(-27f, 33f), new(-33.5f, 30.5f), new(-38.5f, 24f), new(-41.5f, 14f), new(-42.5f, 4f), new(-42f, -2f) };
         static readonly Vector2 k_Ch2Fork = new(0f, 14f);
         /// <summary>The cornfield (x, z), west of the road; the Scarecrow's pole stands in it facing the road.</summary>
-        static readonly Rect k_Cornfield = new(-14f, -6f, 11f, 14f);
+        static readonly Rect k_Cornfield = new(-16.5f, -14f, 13.2f, 25f);
         static readonly Vector3 k_PolePosition = new(-8f, 0f, 1f);
         static readonly Vector3 k_Ch2House1 = new(8f, 0f, -10f);     // on the flat land round the origin
         static readonly Vector3 k_Ch2House2 = new(-24f, 0f, 22f);    // OzLand's flat yard
