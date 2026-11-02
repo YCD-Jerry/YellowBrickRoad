@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -9,7 +10,7 @@ namespace YBR.UI
     /// way of setting words over a picture: a protection gradient behind the words instead of a box; a measure of
     /// about 30 CJK characters or 70 Latin ones; one fixed size per language, so a long line never shrinks the type,
     /// it takes more lines; the divider and the gradient follow the block of text up, so nothing runs into anything;
-    /// past four lines the text turns the page. Pure layout, no story: D:/GameDev/_eval/card_layout_check.cs measures every page with these same calls.
+    /// past four lines the text turns the page, at the end of a sentence. Pure layout, no story: D:/GameDev/_eval/card_layout_check.cs measures every page with these same calls.
     /// </summary>
     public static class StoryLayout
     {
@@ -78,21 +79,19 @@ namespace YBR.UI
 
         /// <summary>
         /// Sets `words` on a page: size and measure for its language, the block's height from the words, the divider above
-        /// it, the gradient behind it. Returns how many pages it takes (TMP turns them: body.pageToDisplay).
+        /// it, the gradient behind it. Returns the pages it takes, split at sentences; the first is already showing,
+        /// the block keeps the tallest one's height so the divider stays put as they turn.
         /// </summary>
-        public static int LayOutPage(TMP_Text body, RectTransform group, RectTransform divider, RectTransform scrim, bool illustrated, string words)
+        public static string[] LayOutPage(TMP_Text body, RectTransform group, RectTransform divider, RectTransform scrim, bool illustrated, string words)
         {
             bool chinese = IsChinese(words);
-            var canvasWidth = ((RectTransform)group.parent).rect.width;
-            float measure = Mathf.Min(chinese ? MeasureChinese : MeasureEnglish, canvasWidth - 2f * k_SideMargin);
+            float measure = Measure(words, ((RectTransform)group.parent).rect.width);
             body.enableAutoSizing = false;
             body.fontSize = chinese ? BodySizeChinese : BodySizeEnglish;
             body.lineSpacing = k_BodyLineSpacing;
             body.textWrappingMode = TextWrappingModes.Normal;
             body.alignment = TextAlignmentOptions.Top;
             body.overflowMode = TextOverflowModes.Overflow;
-            body.pageToDisplay = 1;
-            body.text = words ?? string.Empty;
 
             // The real line height and the line count, at this size and measure.
             var rect = body.rectTransform;
@@ -100,16 +99,12 @@ namespace YBR.UI
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;
             rect.offsetMin = rect.offsetMax = Vector2.zero;
-            float lineHeight = body.GetPreferredValues("字\n字", measure, 0f).y - body.GetPreferredValues("字", measure, 0f).y;
-            float need = body.GetPreferredValues(body.text, measure, 0f).y;
-            int lines = Mathf.Max(1, Mathf.RoundToInt((need - body.GetPreferredValues("字", measure, 0f).y) / lineHeight) + 1);
             int maxLines = illustrated ? MaxLinesIllustrated : MaxLinesPlain;
-            float height = need;
-            if (lines > maxLines)
-            {
-                height = body.GetPreferredValues("字", measure, 0f).y + lineHeight * (maxLines - 1);
-                body.overflowMode = TextOverflowModes.Page;
-            }
+            var pages = SplitPages(body, words ?? string.Empty, measure, maxLines);
+            float height = 0f;
+            foreach (var page in pages)
+                height = Mathf.Max(height, body.GetPreferredValues(page, measure, 0f).y);
+            body.text = pages[0];
 
             float block = height + DividerGap + DividerHeight;
             group.pivot = new Vector2(0.5f, 0f);
@@ -134,10 +129,80 @@ namespace YBR.UI
             if (scrim != null)
                 SetScrim(scrim, k_PageFoot + block + k_ScrimOverText);
 
-            if (body.overflowMode != TextOverflowModes.Page)
-                return 1;
-            body.ForceMeshUpdate();
-            return Mathf.Max(1, body.textInfo.pageCount);
+            return pages;
+        }
+
+        /// <summary>Lines `words` take at the body's current size.</summary>
+        public static int CountLines(TMP_Text body, string words, float measure)
+        {
+            float one = body.GetPreferredValues("字", measure, 0f).y;
+            float step = body.GetPreferredValues("字\n字", measure, 0f).y - one;
+            return Mathf.Max(1, Mathf.RoundToInt((body.GetPreferredValues(words, measure, 0f).y - one) / step) + 1);
+        }
+
+        /// <summary>The widest a page's words may be, for this text on this canvas.</summary>
+        public static float Measure(string words, float canvasWidth) =>
+            Mathf.Min(IsChinese(words) ? MeasureChinese : MeasureEnglish, canvasWidth - 2f * k_SideMargin);
+
+        /// <summary>
+        /// Whole sentences to a page, as many as fit in `maxLines`. A sentence too long for a page alone is cut between words.
+        /// </summary>
+        static string[] SplitPages(TMP_Text body, string words, float measure, int maxLines)
+        {
+            if (CountLines(body, words, measure) <= maxLines)
+                return new[] { words };
+            var pages = new List<string>();
+            string page = string.Empty;
+            foreach (var sentence in Sentences(words))
+            {
+                string joined = page + sentence;
+                if (page.Length > 0 && CountLines(body, joined.TrimEnd(), measure) > maxLines)
+                {
+                    pages.Add(page.TrimEnd());
+                    joined = sentence;
+                }
+                // Longer than a page by itself: take off a page at a time at spaces (Chinese anywhere).
+                while (CountLines(body, joined.TrimEnd(), measure) > maxLines)
+                {
+                    int cut = joined.Length;
+                    while (cut > 1 && CountLines(body, joined.Substring(0, cut).TrimEnd(), measure) > maxLines)
+                    {
+                        int space = joined.LastIndexOf(' ', cut - 2);
+                        cut = space > 0 ? space + 1 : cut - 1;
+                    }
+                    pages.Add(joined.Substring(0, cut).TrimEnd());
+                    joined = joined.Substring(cut);
+                }
+                page = joined;
+            }
+            if (page.Trim().Length > 0)
+                pages.Add(page.TrimEnd());
+            return pages.ToArray();
+        }
+
+        /// <summary>The sentences of a text, each with its closing marks and the space after it.</summary>
+        static IEnumerable<string> Sentences(string words)
+        {
+            int start = 0;
+            for (int i = 0; i < words.Length; i++)
+            {
+                char c = words[i];
+                if (c is not ('.' or '!' or '?' or '。' or '！' or '？' or '…'))
+                    continue;
+                int end = i + 1;
+                while (end < words.Length && (words[end] is '.' or '…' or '"' or '\'' or '”' or '’' or '」' or ')' or '）'))
+                    end++;
+                bool latin = c is '.' or '!' or '?';
+                if (latin && end < words.Length && words[end] != ' ' && words[end] != '\n')
+                    continue;       // inside a word or a number
+                while (end < words.Length && (words[end] == ' ' || words[end] == '\n'))
+                    end++;
+                yield return words.Substring(start, end - start);
+                start = end;
+                i = end - 1;
+            }
+            if (start < words.Length)
+                yield return words.Substring(start);
         }
 
         /// <summary>The gradient across the foot of the screen, `height` tall.</summary>

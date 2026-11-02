@@ -903,7 +903,7 @@ namespace YBR.UI
                 m_NarrationBody.Set(paragraphs[i]);
                 // A page without a picture in a run with pictures is a plain page, set in the middle on paper.
                 bool pictured = image != null;
-                int pages = StoryLayout.LayOutPage(m_NarrationBody.Text, (RectTransform)m_NarrationBodyGroup.transform,
+                var pages = StoryLayout.LayOutPage(m_NarrationBody.Text, (RectTransform)m_NarrationBodyGroup.transform,
                     m_BodyDivider != null ? (RectTransform)m_BodyDivider.transform : null, m_Scrim != null ? (RectTransform)m_Scrim.transform : null, pictured, TextOf(paragraphOp));
                 if (m_Scrim != null)
                     m_Scrim.SetActive(pictured);
@@ -925,17 +925,17 @@ namespace YBR.UI
                 yield return Skippable(Wait(0.6f));
                 yield return Skippable(FadeGroup(m_ContinueGroup, 0.6f, 0.4f));
                 // A long text turns its pages; the last waits below like any other.
-                for (int page = 1; page < pages && !m_SkipRequested; page++)
+                for (int page = 1; page < pages.Length && !m_SkipRequested; page++)
                 {
-                    yield return Skippable(WaitForAdvance(readSeconds / pages));
+                    yield return Skippable(WaitForAdvance(readSeconds / pages.Length));
                     if (m_SkipRequested)
                         break;
                     Audio.AudioDirector.PlayFlat("UI-01", 0.7f);
                     yield return Skippable(FadeGroup(m_NarrationBodyGroup, 0f, 0.25f));
-                    m_NarrationBody.Text.pageToDisplay = page + 1;
+                    m_NarrationBody.Text.text = pages[page];
                     yield return Skippable(FadeGroup(m_NarrationBodyGroup, 1f, 0.35f));
                 }
-                yield return Skippable(WaitForAdvance(readSeconds / pages));
+                yield return Skippable(WaitForAdvance(readSeconds / pages.Length));
                 if (!m_SkipRequested)
                     Audio.AudioDirector.PlayFlat("UI-01", 0.7f);
                 m_ContinueGroup.alpha = 0f;
