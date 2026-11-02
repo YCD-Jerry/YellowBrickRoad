@@ -134,6 +134,7 @@ Claude 在 Blender 里整理、绑骨，再接 Mixamo 动作 → 导入 Unity
     - 弹出"恢复场景备份"时选不恢复：场景都是代码生成的，恢复出来的东西没用。
     - **排队脚本的两条保险**（2026-11-03 夜查出）：持锁的脚本必须有总期限（25 分钟），超时就交还编辑器、删锁，不许无限等待（第三章一个没有超时的等待让所有会话白等了一小时）；编译不过就停，不许用旧代码接着重建（第一章撞到别人没写完的脚本时踩过）。
     - **编辑模式连续采样动作时，蒙皮要设 `SkinnedMeshRenderer.forceMatrixRecalculationPerRender = true`**，否则 `Camera.Render` 拍到的是旧姿势，骨骼数据却是对的（第二章的序列图因此连续 8 版都是假的）。
+    - **重建后看日志里的 `[YBR] Built` 或场景文件时间，不看 `invoke_menu` 的回复**（构建抛异常它也说成功）。构建抛异常会留下 Untitled 场景，这时 `SaveOpenScenes` 弹出原生 Save Scene 对话框，Editor 卡死，所有 eval 504，CPU 为 0（2026-11-03 卡了约 17 分钟）。列 Unity 进程的窗口找 `#32770`，发 WM_CLOSE 等于取消，不写文件。`D:\GameDev\_eval\save_named.cs` 只存有路径的场景。
 
 ---
 
@@ -182,6 +183,7 @@ Claude 在 Blender 里整理、绑骨，再接 Mixamo 动作 → 导入 Unity
 - [2026-11-03] 序章审计 973611c（序章会话，未试玩）：升空按原著重做成 18 秒一镜到底（慢慢转两圈上升，不再翻滚甩飞）；新天空 `YBR/GoldenSky`；多萝西的跪、够、踉跄、躺床动作接入导演。报告 `docs/reviews/audit-ch0-20261103/`。试过真实云墙漏斗，难看，已删。
 - **第一章标题卡换 ART-218 v4（2026-11-03，序章会话代做）**：标题回到底部居中，奶白柔光，字 0.85 倍；不用重建场景（字的位置在运行时设置，图片同路径）。卡片检查 248 项 0 失败，报告 `docs/reviews/card-ch1-v4-20261103/`。没有试玩。
 - **P-1 第二章审计和修改**（2026-11-03，"第二章"会话）：报告 `docs/reviews/audit-ch2-20261103/`。稻草人第一次走路（`ScarecrowFirstSteps`：滑下杆子、瘫坐、站起、绊一下、走稳，音乐等他）；玉米回应她和视线、走稳时起风（`CornField`）；光和天用第一章的；玉米提亮、地块扩大约两倍；橙石头换苔石。没有试玩。**全局教训：编辑模式连续采样时 `Camera.Render` 不更新蒙皮，要设 `SkinnedMeshRenderer.forceMatrixRecalculationPerRender = true`，否则人物停在旧姿势，骨骼数据却是对的。**
+- **ART-221 审图**（2026-11-03，"第二章"会话）：d 通过并接入 `N2_End3`；a、b、c 退回 v2，这三页暂时纯文字。第二章和地块 2 已重建，World 由总指挥统一排。`BuildBrook` 读第一章的 `s_Yellow/s_Red/s_Green`，Editor 刚重载、第一章还没构建时会空引用；第二章已在构建器里传入自己的路，第三章 `Ch3Builder.cs:147` 同样的调用未处理。
 - **大地图最后一轮**（2026-11-03，"大地图"会话）：主菜单（10 个成就）和 World 重建；第一到第四章饱和统一为 `Ch1DoorLight.k_OzSaturation`（第三、四章导演和 `WorldStreamer.Dress` 原来设回 0，过接缝会跳）；引用、材质、着色器、路面都查过，图在 `docs/reviews/world-20261103/`。没有试玩。
 - **World 的太阳过渡**（2026-11-03，"大地图"会话）：地块 1 一直用第一章的太阳（`k_Ch1SunYaw`），过第一、二章接缝后 28 米内转回共用朝向（`WorldAtmosphere.k_FirstSunTurn`），其他光和接缝照旧。开门第一眼对比图 `docs/reviews/world-20261103/first_look_world.png`。没有试玩。
 - **P-1 第五、六章审计和修改**（2026-11-03，第五章会话）：报告在 `docs/reviews/audit-ch5-20261103/`、`audit-ch6-20261103/`。第五章：真树、花倒向她（`_PoppySleeper`）、稻草人吊在杆上、`Scurry`、删 4 页字、傍晚的犯困调亮、隐藏成就 `poppy_sniff`。第六章：世界米数大理石（`OzWorldTile`）、House_A 代 House_C、大厅压矮并贴雕花、32 个人、三次觐见用 ART-183 画页（`N6_*`）、柔光大头、隐藏成就 `green_penny`（总指挥同意改 Achievements.cs、UI.tsv）。缺口单：`docs/EMERALD_CITY_ASSETS.md` 开头。第七章计划：`docs/chapters/ch7_plan.md`，待总指挥审。全部未进 Play，运动未亲眼看过。

@@ -103,6 +103,8 @@ namespace YBR.EditorTools
                 BuildCh2TileCorridor(farms);
             }
             BuildCh2Roads(farms, out var mainRoad, out var rightRoad, out var fork);
+            // The brook keeps its rocks off the roads named in Chapter 1's fields: here those are this chapter's.
+            (s_Yellow, s_Red, s_Green) = (s_Ch2Road, s_Ch2Right, s_Ch2Wrong);
             BuildBrook(farms, out _);
             BuildMunchkinHouse(farms, OnGround(k_Ch2House1.x, k_Ch2House1.z));
             BuildMunchkinHouse(farms, OnGround(k_Ch2House2.x, k_Ch2House2.z));
