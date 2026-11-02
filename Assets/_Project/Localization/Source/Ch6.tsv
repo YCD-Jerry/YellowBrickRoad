@@ -85,7 +85,6 @@ ch6_sc_004	别急。明天轮到我。也许他对我说的不一样。	Don't fr
 ch6_tin_002	我们都在这儿陪你。	We are all here with you.
 ch6_lion_003	一个人进去……我光是想想就发抖。	Going in alone... I shiver just to think of it.
 # 6-6 The other audiences (storybook pages painted by the throne room's own camera)
-ch6_narr_next_day	又过了一夜。	Another night passed.
 ch6_sc_005	该我去了。我去试试，看他会不会给我脑子。	It is my turn. I will go and see whether he will give me brains.
 ch6_narr_lady_1	稻草人走进觐见室。宝座上坐的不是大头，而是一位极美丽的夫人：绿色的薄纱长裙，头上一顶绿宝石的王冠，肩上长着一对翅膀，颜色鲜艳，薄得风一吹就会动。	The Scarecrow went into the Throne Room. On the throne sat, not the great Head, but a most lovely Lady. She was dressed in green silk gauze and wore upon her flowing green locks a crown of jewels. Growing from her shoulders were wings, gorgeous in colour and so light that they fluttered if the slightest breath of air reached them.
 ch6_narr_lady_2	“我是奥兹，伟大而可怕的奥兹。你是谁？为什么来找我？”“我只是一个稻草人，肚子里塞的是草，所以没有脑子。我来求您，把我头里的草换成脑子，让我也像您国家里的人一样做个真正的人。”“我从不白白赐予恩惠。要是你替我杀死西方的恶女巫，我就给你很多很多脑子。”	"I am Oz, the Great and Terrible. Who are you, and why do you seek me?" "I am only a Scarecrow, stuffed with straw. Therefore I have no brains, and I come to you praying that you will put brains in my head instead of straw, so that I may become as much a man as any other in your dominions." "I never grant favors without some return. If you will kill for me the Wicked Witch of the West, I will bestow upon you a great many brains."
@@ -142,6 +141,21 @@ ch6_obj_back	回大厅找伙伴们	Go back to your friends in the hall
 ch6_obj_wait	等伙伴回来（可以四处走走）	Wait for your friend to come back (you may walk about)
 ch6_obj_leave	回城门，请守门人开锁（按 F）	Back to the gate: ask the Guardian to unlock the spectacles (press F)
 ch6_obj_west	出城，往西走	Leave the city and go west
+ch6_spk_seller	卖柠檬水的	Lemonade Seller
+ch6_prompt_hello	F  打招呼	F  Say hello
+ch6_prompt_lemonade	F  买一杯绿柠檬水	F  Buy a green lemonade
+ch6_narr_hello_1	那位太太冲多萝西点点头，一个字也没说，眼睛却一直盯着她的银鞋子。	The lady nodded to Dorothy, said not a word, and went on looking at her silver shoes.
+ch6_narr_hello_2	橱窗里摆着绿帽子、绿鞋子和绿衣裳。这位太太回头看了看铁皮人，又赶紧转回去看帽子。	Green hats, green shoes and green clothes filled the window. The woman glanced round at the Tin Woodman, and quickly back at the hats.
+ch6_narr_hello_3	他抬了抬绿帽子，什么也没说，一直盯着稻草人看。	He lifted his green hat, said nothing, and went on staring at the Scarecrow.
+ch6_narr_hello_4	她推了推身边的朋友，两个人一起望着狮子，谁也不说话。	She nudged her friend, and they both gazed at the Lion, and neither said a word.
+ch6_narr_hello_5	他朝多萝西笑了笑。这里没有马，也没有别的牲口，人们用绿色的小车推着东西走来走去。他一句话也没说，又看他的朋友去了。	He smiled at Dorothy. There were no horses here, nor animals of any kind; people pushed their goods about in little green carts. He said nothing, and turned back to his friend.
+ch6_seller_001	一个绿便士一杯。	One green penny a glass.
+ch6_dor_lemonade	可我没有绿便士。	But I have no green penny.
+ch6_child_002	给你，我有两个。	Here. I have two.
+ch6_narr_lemonade	柠檬水是绿的，尝起来还是柠檬水。托托闻了闻，走开了。	The lemonade was green, and tasted like lemonade all the same. Toto sniffed at it and walked away.
+ch6_narr_day_scarecrow	第二天早上，士兵来叫稻草人。	The next morning the soldier came for the Scarecrow.
+ch6_narr_day_tin	又过了一夜，轮到铁皮人了。他把自己擦得亮亮的。	Another night passed, and it was the Tin Woodman's turn. He had polished himself bright.
+ch6_narr_day_lion	第四天早上，轮到狮子了。他一夜没睡，直说这回一定要勇敢。	On the fourth morning it was the Lion's turn. He had not slept, and kept saying that this time he would be brave.
 ch6_prompt_bell	F  按铃	F  Ring the bell
 ch6_prompt_chest	F  取眼镜	F  Take the spectacles
 ch6_prompt_ask	F  请守门人开锁	F  Ask the Guardian to unlock

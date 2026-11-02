@@ -724,6 +724,75 @@ MonoBehaviour:
     m_Localized: Out of the gate and to the left, toward where the sun sets.
     m_Metadata:
       m_Items: []
+  - m_Id: 2112092369838080
+    m_Localized: Lemonade Seller
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2112092407586816
+    m_Localized: F  Say hello
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2112092407586817
+    m_Localized: F  Buy a green lemonade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2112092407586818
+    m_Localized: The lady nodded to Dorothy, said not a word, and went on looking
+      at her silver shoes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2112092407586819
+    m_Localized: Green hats, green shoes and green clothes filled the window. The
+      woman glanced round at the Tin Woodman, and quickly back at the hats.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2112092407586820
+    m_Localized: He lifted his green hat, said nothing, and went on staring at the
+      Scarecrow.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2112092407586821
+    m_Localized: She nudged her friend, and they both gazed at the Lion, and neither
+      said a word.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2112092407586822
+    m_Localized: He smiled at Dorothy. There were no horses here, nor animals of
+      any kind; people pushed their goods about in little green carts. He said nothing,
+      and turned back to his friend.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2112092407586823
+    m_Localized: One green penny a glass.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2112092407586824
+    m_Localized: But I have no green penny.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2112092407586825
+    m_Localized: Here. I have two.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2112092407586826
+    m_Localized: The lemonade was green, and tasted like lemonade all the same. Toto
+      sniffed at it and walked away.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2112092407586827
+    m_Localized: The next morning the soldier came for the Scarecrow.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2112092407586828
+    m_Localized: Another night passed, and it was the Tin Woodman's turn. He had
+      polished himself bright.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2112092407586829
+    m_Localized: On the fourth morning it was the Lion's turn. He had not slept,
+      and kept saying that this time he would be brave.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

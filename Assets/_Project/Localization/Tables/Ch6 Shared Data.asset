@@ -595,6 +595,66 @@ MonoBehaviour:
     m_Key: ch6_hint_west
     m_Metadata:
       m_Items: []
+  - m_Id: 2112092369838080
+    m_Key: ch6_spk_seller
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2112092407586816
+    m_Key: ch6_prompt_hello
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2112092407586817
+    m_Key: ch6_prompt_lemonade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2112092407586818
+    m_Key: ch6_narr_hello_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2112092407586819
+    m_Key: ch6_narr_hello_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2112092407586820
+    m_Key: ch6_narr_hello_3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2112092407586821
+    m_Key: ch6_narr_hello_4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2112092407586822
+    m_Key: ch6_narr_hello_5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2112092407586823
+    m_Key: ch6_seller_001
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2112092407586824
+    m_Key: ch6_dor_lemonade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2112092407586825
+    m_Key: ch6_child_002
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2112092407586826
+    m_Key: ch6_narr_lemonade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2112092407586827
+    m_Key: ch6_narr_day_scarecrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2112092407586828
+    m_Key: ch6_narr_day_tin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2112092407586829
+    m_Key: ch6_narr_day_lion
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

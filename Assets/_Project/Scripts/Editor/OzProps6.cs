@@ -70,25 +70,22 @@ namespace YBR.EditorTools
                 EditorUtility.SetDirty(meadow);
             }
             // EMERALD_CITY_ASSETS.md section G: every placeholder is EmeraldStone, its windows EmeraldGlass.
-            var stone = Mat("EmeraldStone", new Color(0.16f, 0.5f, 0.36f));
-            stone.SetFloat("_Smoothness", 0.5f);
-            EditorUtility.SetDirty(stone);
+            var stone = WorldTile(Mat("EmeraldStone", new Color(0.16f, 0.5f, 0.36f)), "T_EC_Marble", 5f, 0.5f, new Color(0.62f, 0.78f, 0.7f));
             var glass = Mat("EmeraldGlass", new Color(0.5f, 0.92f, 0.72f));
             glass.SetFloat("_Smoothness", 0.92f);
             glass.EnableKeyword("_EMISSION");
             glass.SetColor("_EmissionColor", new Color(0.12f, 0.4f, 0.26f));
             EditorUtility.SetDirty(glass);
-            var paving = Mat("EmeraldPaving", new Color(0.2f, 0.46f, 0.36f));
-            paving.SetFloat("_Smoothness", 0.55f);
-            EditorUtility.SetDirty(paving);
-            var street = Mat("EmeraldStreet", new Color(0.3f, 0.6f, 0.46f));
-            street.SetFloat("_Smoothness", 0.6f);
-            EditorUtility.SetDirty(street);
+            var paving = WorldTile(Mat("EmeraldPaving", new Color(0.2f, 0.46f, 0.36f)), "T_EC_Marble", 6f, 0.55f, new Color(0.68f, 0.8f, 0.74f));
+            var street = WorldTile(Mat("EmeraldStreet", new Color(0.3f, 0.6f, 0.46f)), "T_EC_Paving", 3.2f, 0.62f, new Color(0.92f, 1f, 0.95f));
             var dark = Mat("EmeraldDark", new Color(0.09f, 0.3f, 0.22f));
             dark.SetFloat("_Smoothness", 0.4f);
             EditorUtility.SetDirty(dark);
             Metal("EmeraldGold", new Color(0.95f, 0.8f, 0.32f), 0.8f, 0.9f);
-            Mat("Ch6_Carpet", new Color(0.14f, 0.44f, 0.26f));
+            WorldTile(Mat("Ch6_Carpet", new Color(0.14f, 0.44f, 0.26f)), "T_EC_Paving", 2.4f, 0.7f, new Color(0.72f, 0.86f, 0.76f));
+            var halo = Mat("Ch6_OzHalo", new Color(0.7f, 1f, 0.8f));
+            halo.shader = Shader.Find("YBR/OzHalo");
+            EditorUtility.SetDirty(halo);
             Mat("Ch6_GreenCloth", new Color(0.22f, 0.6f, 0.32f));
             Mat("Ch6_GreenClothDark", new Color(0.14f, 0.42f, 0.24f));
             Mat("Ch6_GreenSkin", new Color(0.62f, 0.8f, 0.58f));
@@ -118,6 +115,21 @@ namespace YBR.EditorTools
             lamp.EnableKeyword("_EMISSION");
             lamp.SetColor("_EmissionColor", new Color(0.5f, 1.0f, 0.6f));
             EditorUtility.SetDirty(lamp);
+        }
+
+        /// <summary>The material on the world-metre stone shader (OzWorldTile) with its tile, when the texture is in.</summary>
+        static Material WorldTile(Material look, string texture, float metres, float smoothness, Color tint)
+        {
+            var map = AssetDatabase.LoadAssetAtPath<Texture2D>($"{k_Ch6Art}/{texture}_BaseColor.png");
+            if (map == null)
+                return look;
+            look.shader = Shader.Find("YBR/OzWorldTile");
+            look.SetTexture("_BaseMap", map);
+            look.SetColor("_BaseColor", tint);
+            look.SetFloat("_TileSize", metres);
+            look.SetFloat("_Smoothness", smoothness);
+            EditorUtility.SetDirty(look);
+            return look;
         }
 
         // ---------------------------------------------------------------- The ground and the floors
@@ -270,8 +282,14 @@ namespace YBR.EditorTools
             root.transform.SetParent(under);
             root.transform.SetPositionAndRotation(ground, Quaternion.Euler(0f, yaw, 0f));
             // The Tripo house when it is in: as wide as the plot along the street (the commander: House_A may be
-            // stretched to the frontage), its own height and depth. Solid: one box round it.
+            // stretched to the frontage), its own height and depth. Solid: one box round it. House_C has no model of its
+            // own yet: House_A at its plot's width stands in, so no bare block shows between the fronts.
             var native = Ch6ModelSize(name);
+            if (native == Vector3.zero && name == "EC_House_C" && Ch6ModelSize("EC_House_A") != Vector3.zero)
+            {
+                name = "EC_House_A";
+                native = Ch6ModelSize(name);
+            }
             if (native != Vector3.zero)
             {
                 var model = Ch6Model(root.transform, name, 0f, new Vector3(size.x / native.x, 1f, 1f));
@@ -754,7 +772,20 @@ namespace YBR.EditorTools
             public Townsperson Child, Seller;
             public Transform Cart;
             public Transform[] Walks;
+            public Transform[] Standers;
+            public Interactable[] Hellos;
+            public Interactable Lemonade;
         }
+
+        /// <summary>Where the people who have stopped stand (x, z, facing, man, can be greeted). The walkers keep clear of them.</summary>
+        static readonly (float x, float z, float yaw, bool male, bool greet)[] k_Standers6 =
+        {
+            (-4.1f, 21.6f, -90f, false, true), (-4.1f, 23.6f, -90f, false, false),      // the sweet shop's window
+            (4.1f, 29.6f, 90f, true, false), (4.1f, 31.6f, 90f, false, true),           // the clothes shop's window
+            (-10.2f, 56.2f, 60f, true, true), (-9.2f, 56.8f, -120f, false, false),      // by the pop-corn
+            (10.2f, 64.6f, -50f, false, false), (9.4f, 65.4f, 130f, false, true),       // by the hats
+            (-3.6f, 37.2f, 40f, true, true), (-3f, 38f, 220f, true, false),             // two old friends on the street
+        };
 
         /// <summary>
         /// The main street (x ±5, z 10..52) and the palace square: houses A/B/C and the two shops facing
@@ -832,6 +863,11 @@ namespace YBR.EditorTools
                 Slab("Pillar", arch.transform, new Vector3(side * 2.7f, 3f, 0f), new Vector3(0.6f, 6f, 1f), "EmeraldStone", null, collider: true).layer = k_HouseLayer;
             Slab("Lintel", arch.transform, new Vector3(0f, 6.5f, 0f), new Vector3(6f, 1f, 1f), "EmeraldStone", null, collider: true).layer = k_HouseLayer;
             Slab("Emerald", arch.transform, new Vector3(0f, 6.5f, -0.52f), new Vector3(0.8f, 0.8f, 0.04f), "EmeraldGlass").layer = k_HouseLayer;
+            // The palace's own carved gate frame over the boxes, which stay solid and go unseen.
+            if (Ch6Model(arch.transform, "EC_PalaceGate_Frame", 180f, new Vector3(1.15f, 1f, 1f), "EC_PalaceGate") != null)
+                foreach (Transform part in arch.transform)
+                    if (part.name != "SM_EC_PalaceGate_Frame" && part.GetComponent<Renderer>() is { } flat)
+                        flat.enabled = false;
             // Lamps (EC_StreetLamp, 0.4 x 3.5): a stone post and a glowing emerald cap. Solid post.
             var lamps = new List<Transform>();
             for (float z = 14f; z <= 50f; z += 12f)
@@ -852,11 +888,14 @@ namespace YBR.EditorTools
             // Benches, planter trees, the street fountain.
             foreach (var (x, z) in new[] { (-4.4f, 27f), (4.4f, 35f), (-4.4f, 43f) })
                 StoneProp("EC_Bench", furniture, OnStreet6(x, z), 90f, new Vector3(1.8f, 0.5f, 0.5f));
-            foreach (var (x, z) in new[] { (-4.4f, 20f), (4.4f, 20f), (-4.4f, 32f), (4.4f, 44f), (-4.4f, 45.5f), (4.4f, 45.5f) })      // clear of the lamps at z 50 and the handcart at 47
+            // Clear of the lamps at z 50 and the handcart at 47. A low stone tub with a gold rim and a young tree of the
+            // forest's own in it. Tub and trunk solid.
+            var grove = new Forest(furniture, seed + 5, (x, z) => OnStreet6(x, z).y + 0.55f, null, null);
+            foreach (var (x, z) in new[] { (-4.4f, 20f), (4.4f, 20f), (-4.4f, 32f), (4.4f, 44f), (-4.4f, 45.5f), (4.4f, 45.5f) })
             {
-                var planter = StoneProp("EC_PlanterTree", furniture, OnStreet6(x, z), 0f, new Vector3(0.9f, 0.7f, 0.9f));
-                Cyl("Trunk", planter, new Vector3(0f, 1.5f, 0f), 0.08f, 1.6f, "Ch6_Bark").layer = k_HouseLayer;
-                Ball("Crown", planter, new Vector3(0f, 2.5f, 0f), 1.1f, "Ch6_Leaves").layer = k_HouseLayer;
+                var planter = StoneProp("EC_PlanterTree", furniture, OnStreet6(x, z), 0f, new Vector3(1.1f, 0.55f, 1.1f));
+                Slab("Rim", planter, new Vector3(0f, 0.57f, 0f), new Vector3(1.16f, 0.05f, 1.16f), "EmeraldGold").layer = k_HouseLayer;
+                grove.Tree(OnStreet6(x, z), 0.42f);
             }
             Fountain6("EC_Fountain_Street", furniture, OnStreet6(0f, 30f), 1.5f, 2f);
             Fountain6("EC_CourtyardFountain", furniture, OnStreet6(0f, 62f), 3f, 4f);
@@ -886,11 +925,26 @@ namespace YBR.EditorTools
             var handcart = StoneProp("EC_Handcart", furniture, OnStreet6(-3.8f, 47f), 0f, new Vector3(1.4f, 0.6f, 0.8f), "Ch6_Wood");
             foreach (float x in new[] { -0.5f, 0.5f })
                 Cyl("Wheel", handcart, new Vector3(x, 0.3f, 0f), 0.3f, 0.1f, "EmeraldDark", new Vector3(0f, 0f, 90f)).layer = k_HouseLayer;
+            // Book XI: "men and women... some selling, green pop-corn..." Until the handcart's own model: more of the cart model.
+            void CartLook(Transform box, float yaw)
+            {
+                var look = Ch6Model(box, "EC_LemonadeCart", yaw);
+                if (look == null)
+                    return;
+                foreach (var child in box.GetComponentsInChildren<Renderer>())
+                    if (child.name == "Body" || child.name == "Wheel")
+                        child.enabled = false;
+            }
+            CartLook(handcart, 0f);
+            CartLook(StoneProp("EC_PopcornCart", furniture, OnStreet6(-9f, 55f), 40f, new Vector3(1.6f, 0.9f, 0.9f), "Ch6_Wood"), 0f);
+            CartLook(StoneProp("EC_HatCart", furniture, OnStreet6(9.5f, 66f), -130f, new Vector3(1.6f, 0.9f, 0.9f), "Ch6_Wood"), 0f);
             // Citizens (EC_Citizen_M / _F), about the street and the square; the director moves them off when the Lion comes.
             var people = new GameObject("Citizens").transform;
             people.SetParent(city);
             var citizens = new List<Townsperson>();
-            foreach (var (x, z, male) in new[] { (-2.5f, 18f, true), (3f, 25f, false), (-3.2f, 34f, false), (1.5f, 46f, true), (-8f, 57f, true), (9f, 60f, false), (-6f, 66f, false), (12f, 56f, true) })
+            foreach (var (x, z, male) in new[] { (-2.5f, 18f, true), (3f, 25f, false), (-3.2f, 34f, false), (1.5f, 46f, true), (-8f, 57f, true), (9f, 60f, false), (-6f, 66f, false), (12f, 56f, true),
+                (3.2f, 14f, false), (-3.3f, 25f, true), (2.4f, 33f, true), (-2.4f, 42f, false), (3.3f, 49f, false), (-3.3f, 49f, true),
+                (-11f, 62f, false), (11f, 67f, true), (-12f, 58f, true), (7f, 55f, false), (-7f, 60.5f, false), (8f, 69f, true), (-9f, 69f, true), (12f, 62f, false) })
             {
                 // They walk (the commander, 2026-10-30): an agent each at an easy 1 m/s; the director sends them about.
                 var citizen = Person6(male ? "EC_Citizen_M" : "EC_Citizen_F", people, OnStreet6(x, z), Range(0f, 360f), male ? 1.7f : 1.6f, male ? "Ch6_GreenClothDark" : "Ch6_GreenCloth", true);
@@ -898,6 +952,19 @@ namespace YBR.EditorTools
                 citizen.Root.GetComponent<NavMeshAgent>().speed = 1f;
                 citizens.Add(WithFigure6(citizen, male ? "Citizen/SK_CitizenM" : "Citizen/SK_CitizenF", male ? 1.7f : 1.6f));
             }
+
+            // People who have stopped: at a shop window, in twos on the square. They turn to look as she passes and, as
+            // in the book, say nothing to her ("no one spoke to them"); F to greet one gets a look. Kinematic capsules.
+            var standers = new List<Transform>();
+            var hellos = new List<Interactable>();
+            foreach (var (x, z, yaw, male, greet) in k_Standers6)
+            {
+                var person = WithFigure6(Person6(male ? "EC_Stander_M" : "EC_Stander_F", people, OnStreet6(x, z), yaw, male ? 1.7f : 1.6f, male ? "Ch6_GreenClothDark" : "Ch6_GreenCloth", false), male ? "Citizen/SK_CitizenM" : "Citizen/SK_CitizenF", male ? 1.7f : 1.6f);
+                standers.Add(person.Root);
+                if (greet)
+                    hellos.Add(Spot("Hello", people, OnStreet6(x, z, 1.1f), Ch6("ch6_prompt_hello"), 2.4f, person.Body));
+            }
+            var drink = Spot("BuyLemonade", furniture, OnStreet6(3f, 41.2f, 1f), Ch6("ch6_prompt_lemonade"), 2.6f, null);
 
             // Invisible walls: the street's sides (hidden by the house fronts; they close the gaps), the square's sides.
             var keep = new GameObject("KeepToStreet").transform;
@@ -910,7 +977,7 @@ namespace YBR.EditorTools
                 Slab("SquareFront", keep, new Vector3(side * (k_SquareHalf - 1f), 3f, k_SquareEnd), new Vector3(2.6f, 6f, 0.3f), null, null, collider: true).GetComponent<Renderer>().enabled = false;
             }
             Debug.Log($"[YBR] Emerald City: {background} skyline houses");
-            return new StreetParts { Lamps = lamps.ToArray(), Citizens = citizens, Child = child, Seller = seller, Cart = cart, Walks = CitizenWalks6(city) };
+            return new StreetParts { Lamps = lamps.ToArray(), Citizens = citizens, Child = child, Seller = seller, Cart = cart, Walks = CitizenWalks6(city), Standers = standers.ToArray(), Hellos = hellos.ToArray(), Lemonade = drink };
         }
 
         /// <summary>
@@ -937,6 +1004,9 @@ namespace YBR.EditorTools
             bool Clear(Vector3 p)
             {
                 var flat = new Vector2(p.x, p.z);
+                foreach (var (x, z, _, _, _) in k_Standers6)
+                    if (Vector2.Distance(flat, new Vector2(x, z)) < 1.6f)
+                        return false;                               // someone has stopped here
                 if (Mathf.Abs(p.x) < (p.z < k_StreetEnd ? 1.8f : 3f))
                     return false;                                   // the way down the middle
                 if (p.z > 63f && Mathf.Abs(p.x) < 7f)
@@ -1084,23 +1154,23 @@ namespace YBR.EditorTools
                     quad.GetComponent<Renderer>().sharedMaterial = s_Materials["EmeraldStone"];
                     quad.layer = k_HouseLayer;
                 }
-                Skin(-10f, -tripoDoorWidth / 2f, 0f, 10f);
-                Skin(tripoDoorWidth / 2f, 10f, 0f, 10f);
-                Skin(-tripoDoorWidth / 2f, tripoDoorWidth / 2f, tripoDoorHeight, 10f);
+                Skin(-10f, -tripoDoorWidth / 2f, 0f, 7.6f);
+                Skin(tripoDoorWidth / 2f, 10f, 0f, 7.6f);
             }
             // Its leaves: boxes the size of the drawn door with the Tripo shell (the commander), else the old 5 x 7.
             parts.GateLeaves = shell != null
                 ? DoorLeaves("PalaceLeaf", palace.transform, OnStreet6(0f, front), tripoDoorWidth, tripoDoorHeight, 0.25f, "EmeraldDark")
                 : DoorLeaves("PalaceLeaf", palace.transform, OnStreet6(0f, front), 5f, 7f, 0.3f, "EmeraldDark");
             // Hall light and the gate's own.
-            RoomLight6("HallLight", palace.transform, new Vector3(0f, 7f, k_PalaceCentre.z - 3f), 18f, 1.6f, new Color(0.8f, 1f, 0.88f));
+            RoomLight6("HallLight", palace.transform, new Vector3(0f, 6f, k_PalaceCentre.z - 3f), 20f, 2.4f, new Color(0.8f, 1f, 0.88f));
 
             // EC_PalaceHall: inside the front half, x ±10, z 72.6..85; its west wall opens to the guest room.
             var hall = new GameObject("EC_PalaceHall") { layer = k_HouseLayer };
             hall.transform.SetParent(palace.transform);
             hall.transform.position = OnCity6(0f, (front + back) / 2f);
             parts.Hall = hall.transform;
-            const float hallHalf = 10f, hallHeight = 10f;
+            // 7.6 m: at 10 its top stood out over the façade's arcade, a hollow green box seen from the square.
+            const float hallHalf = 10f, hallHeight = 7.6f;
             float hallBack = back - 0.3f, hallFront = front + 0.3f;
             Wall("HallWestS", hall.transform, new Vector3(-hallHalf, hallHeight / 2f, (hallFront + 76f) / 2f), new Vector3(thick, hallHeight, 76f - hallFront));
             Wall("HallWestN", hall.transform, new Vector3(-hallHalf, hallHeight / 2f, (78f + hallBack) / 2f), new Vector3(thick, hallHeight, hallBack - 78f));
@@ -1117,6 +1187,28 @@ namespace YBR.EditorTools
                 var capsule = column.AddComponent<CapsuleCollider>();
                 capsule.radius = 0.5f;
                 capsule.height = 2f;
+            }
+            // The throne room's carved bays round the hall too, pressed to its height and thin against the walls (no collider:
+            // the walls behind them stop her, and they stand within 0.5 m of those).
+            var hallBay = Ch6ModelSize("EC_ThroneWallBay");
+            if (hallBay != Vector3.zero)
+            {
+                void HallBay(float x, float z, float yaw, float wide)
+                {
+                    var bay = Ch6Model(hall.transform, "EC_ThroneWallBay", 0f, new Vector3(wide / Mathf.Abs(hallBay.x), hallHeight / Mathf.Abs(hallBay.y), Mathf.Min(1f, 0.5f / Mathf.Abs(hallBay.z))));
+                    bay.transform.SetPositionAndRotation(OnStreet6(x, z), Quaternion.Euler(0f, yaw, 0f));
+                }
+                foreach (float z in new[] { 74.8f, 78.8f, 82.8f })
+                    HallBay(hallHalf - 0.3f, z, -90f, 4.1f);
+                foreach (float z in new[] { 74.1f, 79.9f, 83.4f })
+                    HallBay(-hallHalf + 0.3f, z, 90f, z < 76f ? 3.4f : 3.6f);
+                foreach (float x in new[] { -8f, -4f, 4f, 8f })
+                {
+                    HallBay(x, hallBack - 0.3f, 180f, 4.1f);
+                    HallBay(x, hallFront + 0.3f, 0f, 4.1f);
+                    // And outside, facing the square: the hall's front shows over the façade's arcade.
+                    HallBay(x, front - 0.32f, 180f, 4.1f);
+                }
             }
             StoneProp("EC_Doormat", hall.transform, OnStreet6(0f, front + 1.2f), 0f, new Vector3(1f, 0.03f, 0.6f), "Ch6_GreenClothDark", solid: false);
             foreach (var (x, z) in new[] { (-8f, 80f), (8f, 80f) })
@@ -1358,7 +1450,16 @@ namespace YBR.EditorTools
             var head = new GameObject("OZ_GreatHead") { layer = k_IgnoreRaycastLayer };
             head.transform.SetParent(oz);
             head.transform.position = OnStreet6(0f, throneZ - 0.2f, 3.2f);
-            Ball("Glow", head.transform, new Vector3(0f, 1.6f, 1.9f), 4.6f, "Ch6_OzGlow").layer = k_IgnoreRaycastLayer;      // the ball of light behind the face
+            // The light behind the face: soft, no edge.
+            var halo = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            halo.name = "Glow";
+            Object.DestroyImmediate(halo.GetComponent<Collider>());
+            halo.transform.SetParent(head.transform, false);
+            halo.transform.localPosition = new Vector3(0f, 1.6f, 1.9f);
+            halo.transform.localScale = new Vector3(9f, 9f, 1f);
+            halo.GetComponent<Renderer>().sharedMaterial = s_Materials["Ch6_OzHalo"];
+            halo.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            halo.layer = k_IgnoreRaycastLayer;
             Slab("Head", head.transform, new Vector3(0f, 1.5f, 0f), new Vector3(2.4f, 3f, 2.2f), "Ch6_OzSkin").layer = k_IgnoreRaycastLayer;
             var eyes = new GameObject("Eyes").transform;
             eyes.SetParent(head.transform, false);

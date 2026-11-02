@@ -236,6 +236,10 @@ namespace YBR.EditorTools
             Texture2D Art(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Project/Art/Narration/{name}.png");
             Set(director, "m_IntroArt", Art("N6_Intro"));
             SetArray(director, "m_EndArt", new Object[] { Art("N6_End1"), Art("N6_End2") });
+            SetArray(director, "m_AudienceArt", new Object[] { Art("N6_Lady1"), Art("N6_Lady2"), Art("N6_Beast1"), Art("N6_Beast2"), Art("N6_Fire1"), Art("N6_Fire2") });
+            SetArray(director, "m_Standers", street.Standers.Cast<Object>().ToArray());
+            SetArray(director, "m_Hellos", street.Hellos.Cast<Object>().ToArray());
+            Set(director, "m_Lemonade", street.Lemonade);
 
             RoadClearance.Apply(scene);       // nothing stands on the yellow brick road (TEAM §9)
             EditorSceneManager.SaveScene(scene, k_Ch6ScenePath);

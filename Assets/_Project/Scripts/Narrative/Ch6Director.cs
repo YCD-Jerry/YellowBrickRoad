@@ -75,6 +75,14 @@ namespace YBR.Narrative
         [Tooltip("Where the maid walks about the hall when she is free.")]
         [SerializeField] Transform[] m_MaidWalks;
         [SerializeField] Transform m_Child;
+        /// <summary>The people who have stopped: they turn to look at her as she passes.</summary>
+        [SerializeField] Transform[] m_Standers;
+        /// <summary>F to greet one of them; none of them speaks (book XI: "no one spoke to them"): a look, a line.</summary>
+        [SerializeField] Interactable[] m_Hellos;
+        /// <summary>The lemonade cart: nothing asks her to buy (hidden achievement).</summary>
+        [SerializeField] Interactable m_Lemonade;
+        /// <summary>The three other audiences' pages, two each: the Lady, the Beast, the Fire (GPT's ART-183, each with its own framing and light).</summary>
+        [SerializeField] Texture2D[] m_AudienceArt;
 
         [Header("The Scarecrow")]
         [SerializeField] Transform m_Scarecrow;
@@ -112,6 +120,7 @@ namespace YBR.Narrative
         static LocalizedString Maid => L("ch6_spk_maid");
         static LocalizedString Oz => L("ch6_spk_oz");
         static LocalizedString Child => L("ch6_spk_child");
+        static LocalizedString Seller => L("ch6_spk_seller");
         static LocalizedString Lion => L("ch6_spk_lion");
         static LocalizedString TinMan => L("ch6_spk_tinman");
         static LocalizedString Scarecrow => L("ch6_spk_scarecrow");
@@ -143,6 +152,13 @@ namespace YBR.Narrative
             foreach (var citizen in m_Citizens)
                 if (citizen != null && citizen.TryGetComponent<CompanionFollower>(out var walker))
                     m_Strollers.Add(new Stroller(walker, m_CitizenWalks));
+            for (int i = 0; m_Hellos != null && i < m_Hellos.Length; i++)
+            {
+                string line = "ch6_narr_hello_" + (i + 1);
+                m_Hellos[i].Interacted += _ => m_Hud.Say(null, L(line), 4.5f);
+            }
+            if (m_Lemonade != null)
+                m_Lemonade.Interacted += BoughtLemonade;
             if (m_MaidFollower != null)
                 m_MaidStroll = new Stroller(m_MaidFollower, m_MaidWalks) { Free = false };
             // The post volume's own copy (ColorGrade already clones it): the spectacles tint it.
@@ -210,6 +226,13 @@ namespace YBR.Narrative
             foreach (var stroller in m_Strollers)
                 stroller.Tick(m_Lion, m_Strollers);
             m_MaidStroll?.Tick(null, null);
+            if (m_Standers != null)
+                foreach (var stander in m_Standers)
+                {
+                    var toHer = Vector3.ProjectOnPlane(Player.position - stander.position, Vector3.up);
+                    if (toHer.sqrMagnitude < 25f && toHer.sqrMagnitude > 0.01f)
+                        stander.rotation = Quaternion.RotateTowards(stander.rotation, Quaternion.LookRotation(toHer), 90f * Time.deltaTime);
+                }
             PalaceShellFromInside();
             if (m_GreatHead != null && m_GreatHead.gameObject.activeSelf && m_OzEyes != null)
             {
@@ -582,6 +605,27 @@ namespace YBR.Narrative
             m_Hud.ClearObjective();
         }
 
+        /// <summary>The green penny (book XI): the seller wants one, she has none, the child gives her his. She can go on walking.</summary>
+        void BoughtLemonade(Interactable spot)
+        {
+            spot.Interacted -= BoughtLemonade;
+            spot.enabled = false;
+            StartCoroutine(Lemonade());
+        }
+
+        IEnumerator Lemonade()
+        {
+            m_Hud.Say(Seller, L("ch6_seller_001"), 2.6f);
+            yield return new WaitForSeconds(2.6f);
+            m_Hud.Say(Dorothy, L("ch6_dor_lemonade"), 2.8f);
+            yield return new WaitForSeconds(2.8f);
+            m_Hud.Say(Child, L("ch6_child_002"), 2.8f);
+            yield return new WaitForSeconds(2.8f);
+            m_Hud.Say(null, L("ch6_narr_lemonade"), 4f);
+            if (GameSettings.UnlockAchievement("green_penny"))
+                yield return m_Hud.ShowAchievement(UI("ach_green_penny"));
+        }
+
         // ---- 6-4 ----
 
         /// <summary>
@@ -647,6 +691,7 @@ namespace YBR.Narrative
             yield return Conversation((Maid, L("ch6_maid_004")));
             StartCoroutine(MaidBackToHerWalks());
             m_GreatHead.gameObject.SetActive(true);
+            AudioDirector.PlayAt("SFX-15", m_GreatHead.position, 0.3f);
             m_Hud.SetObjective(L("ch6_obj_throne"));
             Mark(m_ThroneDoor);
             SetPlayerControl(true);
@@ -721,21 +766,21 @@ namespace YBR.Narrative
         /// </summary>
         IEnumerator TheOtherAudiences()
         {
-            yield return Audience(m_Scarecrow, m_ScarecrowFollower, Scarecrow, "ch6_sc_005", m_LovelyLady, "ch6_narr_lady_1", "ch6_narr_lady_2",
+            yield return Audience(0, "ch6_narr_day_scarecrow", "SFX-25", 0.5f, m_Scarecrow, m_ScarecrowFollower, Scarecrow, "ch6_sc_005", m_LovelyLady, "ch6_narr_lady_1", "ch6_narr_lady_2",
                 new[] { (Scarecrow, L("ch6_sc_006")), (Dorothy, L("ch6_dor_022")), (Scarecrow, L("ch6_sc_007")) }, m_HallWaits[0]);
-            yield return Audience(m_TinMan, m_TinFollower, TinMan, "ch6_tin_003", m_TerribleBeast, "ch6_narr_beast_1", "ch6_narr_beast_2",
+            yield return Audience(1, "ch6_narr_day_tin", "SFX-15", 0.9f, m_TinMan, m_TinFollower, TinMan, "ch6_tin_003", m_TerribleBeast, "ch6_narr_beast_1", "ch6_narr_beast_2",
                 new[] { (TinMan, L("ch6_tin_004")), (Scarecrow, L("ch6_sc_008")), (TinMan, L("ch6_tin_005")) }, m_HallWaits[1]);
-            yield return Audience(m_Lion, m_LionFollower, Lion, "ch6_lion_004", m_BallOfFire, "ch6_narr_fire_1", "ch6_narr_fire_2",
+            yield return Audience(2, "ch6_narr_day_lion", "SFX-24", 0.7f, m_Lion, m_LionFollower, Lion, "ch6_lion_004", m_BallOfFire, "ch6_narr_fire_1", "ch6_narr_fire_2",
                 new[] { (Lion, L("ch6_lion_005")), (Dorothy, L("ch6_dor_023")), (Lion, L("ch6_lion_006")) }, m_HallWaits[2]);
         }
 
-        IEnumerator Audience(Transform who, CompanionFollower follower, LocalizedString speaker, string goLine, Transform shape, string page1, string page2,
+        IEnumerator Audience(int day, string morning, string sound, float loudness, Transform who, CompanionFollower follower, LocalizedString speaker, string goLine, Transform shape, string page1, string page2,
             (LocalizedString speaker, LocalizedString line)[] report, Transform waitSpot)
         {
             // A night passes; in the morning he goes.
             SetPlayerControl(false);
             yield return m_Hud.FadeTo(1f, 1.5f);
-            yield return m_Hud.ShowNarration(null, L("ch6_narr_next_day"));
+            yield return m_Hud.ShowNarration(null, L(morning));
             yield return m_Hud.FadeTo(0f, 1.2f);
             yield return Face(who, Player.position, 0.3f);
             yield return Conversation((speaker, L(goLine)));
@@ -744,12 +789,23 @@ namespace YBR.Narrative
             follower.MoveTo(m_ThroneStand.position, false);
             yield return WaitUntilOrTimeout(() => follower.HasArrived, 18f);
             follower.Stay();
-            // What he sees: the throne room through its own camera, on the page.
-            shape.gameObject.SetActive(true);
-            var picture = Tableau();
+            // What he sees, on the page: each day its own light, its own framing, its own sound. The throne room through
+            // its own camera only if the paintings aren't in.
+            Texture wide, close;
+            if (m_AudienceArt != null && m_AudienceArt.Length > day * 2 + 1 && m_AudienceArt[day * 2] != null)
+            {
+                wide = m_AudienceArt[day * 2];
+                close = m_AudienceArt[day * 2 + 1];
+            }
+            else
+            {
+                shape.gameObject.SetActive(true);
+                wide = close = Tableau();
+                shape.gameObject.SetActive(false);
+            }
             SetPlayerControl(false);
-            yield return m_Hud.ShowNarration(null, new[] { L(page1), L(page2) }, new Texture[] { picture, picture });
-            shape.gameObject.SetActive(false);
+            AudioDirector.PlayAt(sound, Player.position, loudness);
+            yield return m_Hud.ShowNarration(null, new[] { L(page1), L(page2) }, new[] { wide, close });
             SetPlayerControl(true);
             follower.MoveTo(waitSpot.position, false);
             yield return WaitUntilOrTimeout(() => follower.HasArrived, 18f);
