@@ -14,3 +14,4 @@
 - [README has no licence text](readme-no-licence-text.md) — never put licence/授权/权限/copyright content in README.md (user 2026-10-30)
 - [One editor, editor.lock](editor-lock-one-editor.md) — never start Unity; take editor.lock, guard.ps1 <name> (6 = wait), save all then run hand_back.cs (TEAM §6 rule 11)
 - [All-done report line](all-done-report-line.md) — when a big update round is fully done, end with 报告长官！所有任务已执行完毕！请指示！ as its own last paragraph
+- [Quality first, no triangle budget](quality-first-no-budget.md) — user cancelled the 1M limit 2026-11-02; never cut quality for a number or the web, cut later
