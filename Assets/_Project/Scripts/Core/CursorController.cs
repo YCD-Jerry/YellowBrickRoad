@@ -8,16 +8,22 @@ namespace YBR.Core
     /// Click the game to capture the mouse for looking around; Esc releases it. In a browser, Esc while
     /// the mouse is captured is used up by the browser to release it, so the game never sees the key:
     /// <see cref="LockLost"/> tells the in-game menu when the capture ends without us ending it.
+    /// Holding Alt brings the pointer out while the key is down and hands the mouse straight back to the camera when it is
+    /// let go (G-11, Genshin's habit): it is the player's own hand, so the camera is never taken from them, and walking goes on.
     /// </summary>
     public class CursorController : MonoBehaviour
     {
         bool m_AllowLock = true;
         bool m_Locked;
         bool m_Held;
+        bool m_Peeking;
 
         public static bool IsLocked => Cursor.lockState == CursorLockMode.Locked;
 
         public bool AllowLock => m_AllowLock;
+
+        /// <summary>The pointer is out because Alt is held.</summary>
+        public bool Peeking => m_Peeking;
 
         /// <summary>
         /// Set by the in-game menu while it is open. Separate from <see cref="SetAllowLock"/>, which the
@@ -30,7 +36,10 @@ namespace YBR.Core
             {
                 m_Blocked = value;
                 if (value)
+                {
+                    EndPeek(relock: false);
                     Unlock();
+                }
             }
         }
 
@@ -43,7 +52,10 @@ namespace YBR.Core
         {
             m_AllowLock = allow;
             if (!allow)
+            {
+                EndPeek(relock: false);
                 Unlock();
+            }
         }
 
         void Awake() => GameInput.EnsureEnabled();
@@ -62,7 +74,21 @@ namespace YBR.Core
 
             if (GameInput.Pause.WasPressedThisFrame())
             {
+                EndPeek(relock: false);
                 Unlock();
+                return;
+            }
+
+            bool alt = GameInput.ShowCursor.IsPressed();
+            if (alt && IsLocked && Application.isFocused)
+                BeginPeek();
+            if (m_Peeking)
+            {
+                // Alt-Tab takes the focus with the key still down: the mouse stays free, as it does after any Alt-Tab.
+                if (!Application.isFocused)
+                    EndPeek(relock: false);
+                else if (!alt)
+                    EndPeek(relock: true);
                 return;
             }
 
@@ -71,7 +97,29 @@ namespace YBR.Core
                 Lock();
         }
 
-        void OnDisable() => Unlock();
+        void OnDisable()
+        {
+            EndPeek(relock: false);
+            Unlock();
+        }
+
+        void BeginPeek()
+        {
+            m_Peeking = true;
+            GameInput.ClickAdvances = false;
+            Unlock();
+        }
+
+        void EndPeek(bool relock)
+        {
+            if (!m_Peeking)
+                return;
+            m_Peeking = false;
+            GameInput.ClickAdvances = true;
+            // A browser may still refuse a capture without a click: then the next click takes it, as ever.
+            if (relock && m_AllowLock && !m_Blocked)
+                Lock();
+        }
 
         void Lock()
         {

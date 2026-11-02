@@ -15,6 +15,8 @@ namespace YBR.Gameplay
         public float HoldProgress { get; private set; }
 
         public event Action<Interactable> FocusChanged;
+        /// <summary>A hold has just closed, before its interaction runs (the ring's closing flourish, HoldRing).</summary>
+        public event Action HoldCompleted;
 
         void Awake()
         {
@@ -53,6 +55,7 @@ namespace YBR.Gameplay
                 if (HoldProgress >= 1f)
                 {
                     HoldProgress = 0f;
+                    HoldCompleted?.Invoke();
                     Current.Interact();
                 }
             }

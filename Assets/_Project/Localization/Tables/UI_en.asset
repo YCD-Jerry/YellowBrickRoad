@@ -499,6 +499,10 @@ MonoBehaviour:
     m_Localized: From the basket. A few bites will help.
     m_Metadata:
       m_Items: []
+  - m_Id: 3770557588824064
+    m_Localized: '{0} m'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

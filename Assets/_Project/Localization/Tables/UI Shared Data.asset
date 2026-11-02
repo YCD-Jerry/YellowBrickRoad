@@ -491,6 +491,10 @@ MonoBehaviour:
     m_Key: bag_bread_line
     m_Metadata:
       m_Items: []
+  - m_Id: 3770557588824064
+    m_Key: ui_marker_distance
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

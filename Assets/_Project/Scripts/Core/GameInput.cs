@@ -17,7 +17,17 @@ namespace YBR.Core
         public static InputAction Look { get { EnsureEnabled(); return s_Look; } }
         public static InputAction Sprint { get { EnsureEnabled(); return s_Sprint; } }
         public static InputAction Interact { get { EnsureEnabled(); return s_Interact; } }
-        public static InputAction Advance { get { EnsureEnabled(); return s_Advance; } }
+        public static AdvanceInput Advance { get { EnsureEnabled(); return default; } }
+
+        /// <summary>Space, Enter, the gamepad, or a click; the click is its own action so Alt can take it without rebinding anything.</summary>
+        public readonly struct AdvanceInput
+        {
+            public bool WasPressedThisFrame() => s_Advance.WasPressedThisFrame() || (ClickAdvances && s_AdvanceClick.WasPressedThisFrame());
+            public bool IsPressed() => s_Advance.IsPressed() || (ClickAdvances && s_AdvanceClick.IsPressed());
+        }
+
+        /// <summary>False while the pointer is out on Alt: a click is then for what is under it, not for moving the story on.</summary>
+        public static bool ClickAdvances { get; set; } = true;
         public static InputAction Pause { get { EnsureEnabled(); return s_Pause; } }
         /// <summary>E skips the whole scene, to where Dorothy can move again (the user, 2026-10-31; Hud). Space goes line by line; interact stays F.</summary>
         public static InputAction Skip { get { EnsureEnabled(); return s_Skip; } }
@@ -30,13 +40,16 @@ namespace YBR.Core
         public static InputAction Settings { get { EnsureEnabled(); return s_SettingsKey; } }
         /// <summary>B opens the bag (G-4; PauseMenu); again or Esc closes.</summary>
         public static InputAction BagKey { get { EnsureEnabled(); return s_BagKey; } }
-        static InputAction s_BagKey, s_Move, s_Look, s_Sprint, s_Interact, s_Advance, s_Pause, s_Skip, s_SkipMode, s_AutoPlay, s_MapKey, s_SettingsKey;
+        /// <summary>Alt, held, brings the mouse pointer out over the game (G-11, like Genshin; CursorController).</summary>
+        public static InputAction ShowCursor { get { EnsureEnabled(); return s_ShowCursor; } }
+        static InputAction s_ShowCursor, s_AdvanceClick, s_BagKey, s_Move, s_Look, s_Sprint, s_Interact, s_Advance, s_Pause, s_Skip, s_SkipMode, s_AutoPlay, s_MapKey, s_SettingsKey;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
             s_Map?.Dispose();
             s_Map = null;
+            ClickAdvances = true;
         }
 
         public static void EnsureEnabled()
@@ -67,8 +80,8 @@ namespace YBR.Core
 
             s_Advance = s_Map.AddAction("Advance", InputActionType.Button, "<Keyboard>/space");
             s_Advance.AddBinding("<Keyboard>/enter");
-            s_Advance.AddBinding("<Mouse>/leftButton");
             s_Advance.AddBinding("<Gamepad>/buttonSouth");
+            s_AdvanceClick = s_Map.AddAction("AdvanceClick", InputActionType.Button, "<Mouse>/leftButton");
 
             s_Pause = s_Map.AddAction("Pause", InputActionType.Button, "<Keyboard>/escape");
             s_Pause.AddBinding("<Gamepad>/start");
@@ -84,6 +97,9 @@ namespace YBR.Core
             s_SettingsKey = s_Map.AddAction("Settings", InputActionType.Button, "<Keyboard>/p");
             s_BagKey = s_Map.AddAction("Bag", InputActionType.Button, "<Keyboard>/b");
             s_BagKey.AddBinding("<Gamepad>/dpad/up");
+
+            s_ShowCursor = s_Map.AddAction("ShowCursor", InputActionType.Button, "<Keyboard>/leftAlt");
+            s_ShowCursor.AddBinding("<Keyboard>/rightAlt");
 
             s_Map.Enable();
         }
