@@ -329,6 +329,8 @@ namespace YBR.Gameplay
         const float k_LostDistance = 14f;
         /// <summary>A way back longer than this (m) counts as lost: he is on the far side of something.</summary>
         const float k_LostPath = 22f;
+        /// <summary>Farther than this (m) with a way back half as long again, or none, he is lost too (the user: never far from her).</summary>
+        const float k_FarBehind = 8f;
         /// <summary>How often the lost check runs (s).</summary>
         const float k_LostEvery = 0.25f;
 
@@ -362,7 +364,9 @@ namespace YBR.Gameplay
 
             bool longWay = !m_Agent.pathPending && m_Agent.hasPath
                 && (m_Agent.pathStatus != NavMeshPathStatus.PathComplete || (m_Agent.remainingDistance > k_LostPath && !float.IsInfinity(m_Agent.remainingDistance)));
-            bool lost = gap > k_LostDistance || (longWay && gap > 6f) || m_StuckFor > 2f;
+            bool roundabout = !m_Agent.pathPending && m_Agent.hasPath && gap > k_FarBehind
+                && (m_Agent.pathStatus != NavMeshPathStatus.PathComplete || m_Agent.remainingDistance > gap * 1.5f);
+            bool lost = gap > k_LostDistance || (longWay && gap > 6f) || roundabout || m_StuckFor > 2f;
             if (!lost || (InView(transform.position) && !blocked && m_StuckFor < 4f))
                 return;
             if (BringUpUnseen(her))

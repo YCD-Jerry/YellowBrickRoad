@@ -1044,7 +1044,11 @@ namespace YBR.EditorTools
             for (float x = -16f; x <= 16f; x += 4f)
             {
                 if (Mathf.Abs(x) < 3f) continue;
-                Cyl("Column", palace.transform, palace.transform.InverseTransformPoint(new Vector3(x, 6f, front - 2.5f)), 0.5f, 12f, "EmeraldStone").layer = k_HouseLayer;
+                var column = Cyl("Column", palace.transform, palace.transform.InverseTransformPoint(new Vector3(x, 6f, front - 2.5f)), 0.5f, 12f, "EmeraldStone");
+                column.layer = k_HouseLayer;
+                var solid = column.AddComponent<CapsuleCollider>();
+                solid.radius = 0.5f;
+                solid.height = 2f;
                 for (float y = 14f; y <= 22f; y += 4f)
                     Slab("Emerald", palace.transform, palace.transform.InverseTransformPoint(new Vector3(x, y, front - thick / 2f - 0.02f)), new Vector3(1f, 1f, 0.04f), "EmeraldGlass").layer = k_HouseLayer;
             }

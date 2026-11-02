@@ -1177,7 +1177,11 @@ namespace YBR.EditorTools
             var rocks = new GameObject("Rocks").transform;
             rocks.SetParent(root);
             for (int i = 0; i < 12; i++)
-                Place(Pick(NatureArt.Rocks), rocks, InForest(44f), Range(0.5f, 1.0f));
+            {
+                var rock = Place(Pick(NatureArt.Rocks), rocks, InForest(44f), Range(0.5f, 1.0f));
+                if (rock != null)
+                    SolidRock(rock, new[] { s_Ch3Road }, OzLand.GroundHeight);
+            }
         }
 
         /// <summary>The forest floor's shader grass (GrassField, OzGrass), kept off the road, the brook, the clearing and the cottage.</summary>

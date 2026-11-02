@@ -713,6 +713,11 @@ namespace YBR.EditorTools
                 stone.transform.SetPositionAndRotation(OnGround4(ground.x, z0 - back), Quaternion.identity);
                 var box = stone.GetComponentsInChildren<Renderer>().Select(r => r.bounds).Aggregate((a, b) => { a.Encapsulate(b); return a; });
                 stone.transform.localScale = new Vector3(wide / box.size.x, high / box.size.y, wide / box.size.z);
+                // A box, no higher than the stone: a capsule would stand up through the ramp over it.
+                box = stone.GetComponentsInChildren<Renderer>().Select(r => r.bounds).Aggregate((a, b) => { a.Encapsulate(b); return a; });
+                var solid = stone.AddComponent<BoxCollider>();
+                solid.center = stone.transform.InverseTransformPoint(box.center);
+                solid.size = new Vector3(box.size.x / stone.transform.lossyScale.x, box.size.y / stone.transform.lossyScale.y, box.size.z / stone.transform.lossyScale.z);
                 foreach (var part in stone.GetComponentsInChildren<Transform>())
                     part.gameObject.layer = k_IgnoreRaycastLayer;
                 foreach (var renderer in stone.GetComponentsInChildren<Renderer>())
@@ -1013,11 +1018,13 @@ namespace YBR.EditorTools
                             continue;
                         if (kind < 0.08)
                         {
-                            // Solid: the pack's rocks carry their own MeshCollider.
                             var rock = Place(NatureArt.Rocks[random.Next(NatureArt.Rocks.Length)], at, Range(0.35f, 0.6f));
                             if (rock != null)
+                            {
                                 foreach (var renderer in rock.GetComponentsInChildren<Renderer>())
                                     renderer.sharedMaterial = s_Materials["Ch4_MossyRock"];
+                                SolidRock(rock, roads, Ch4Ground);
+                            }
                         }
                         else if (kind < 0.55)
                             Place(NatureArt.Flowers[random.Next(NatureArt.Flowers.Length)], at, Range(0.12f, 0.2f));      // 0.25-0.4 m tall (were twice that: the user, 2026-10-30)
@@ -1138,8 +1145,11 @@ namespace YBR.EditorTools
             {
                 var rock = Place(Pick(NatureArt.Rocks), rocks, InForest(46f), Range(0.5f, 1.1f));
                 if (rock != null)       // round two: grey-green, not the pack's desert orange
+                {
                     foreach (var renderer in rock.GetComponentsInChildren<Renderer>())
                         renderer.sharedMaterial = s_Materials["Ch4_MossyRock"];
+                    SolidRock(rock, new[] { nearRoad }, Ch4Ground);
+                }
             }
         }
     }

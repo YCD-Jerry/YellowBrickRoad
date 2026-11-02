@@ -103,6 +103,14 @@ namespace YBR.EditorTools
             /// <summary>Where the Tripo mossy boulder goes when the art pipeline has made it.</summary>
             const string k_Boulder = "Assets/_Project/Art/Environment/Forest/SM_Rock_Mossy.fbx";
             readonly Dictionary<string, int> m_Counts = new();
+            readonly List<(Vector2 At, CapsuleCollider Capsule, float Floor)> m_Trunks = new();
+
+            /// <summary>
+            /// The narrowest gap the wider colliders may leave between two trunks (m): the walkers' mesh needs 0.72 and a
+            /// little for its voxels. Where trees stand closer, their colliders stay nearer the old width (the commander,
+            /// 2026-11-03: Chapter 4's east wood shut the companions out of gaps Dorothy could still take).
+            /// </summary>
+            const float k_PersonGap = 1.05f;
 
             /// <summary>Metres from the road over which trees grow from their edge height to their full height.</summary>
             public float EdgeDepth = 16f;
@@ -146,6 +154,10 @@ namespace YBR.EditorTools
                 m_Bare = bare ?? (_ => false);
                 m_NoiseX = R() * 500f;
                 m_NoiseZ = R() * 500f;
+                // Trunks already in the scene (a chapter may plant two forests) count for the gaps too.
+                foreach (var capsule in Object.FindObjectsByType<CapsuleCollider>(FindObjectsSortMode.None))
+                    if (capsule.name == "Trunk" && capsule.transform.parent != null)
+                        m_Trunks.Add((new Vector2(capsule.transform.position.x, capsule.transform.position.z), capsule, capsule.radius / SolidGrowth(capsule.transform.parent.name)));
                 foreach (var k in k_Kinds)
                 {
                     if (k.edge <= 0f && k.core <= 0f)
@@ -263,7 +275,7 @@ namespace YBR.EditorTools
                         continue;
                     if (attempt > 0)
                         Moved++;
-                    Trunk(tree, kind.Solid * scale);
+                    Trunk(tree, kind.Solid * scale, kind.Trunk * scale);
                     return tree;
                 }
                 return null;
@@ -343,7 +355,7 @@ namespace YBR.EditorTools
             }
 
             /// <summary>The trunk's solid capsule on its own upright, unscaled child.</summary>
-            static void Trunk(GameObject tree, float radius)
+            void Trunk(GameObject tree, float radius, float floor)
             {
                 var go = new GameObject("Trunk");
                 go.transform.SetParent(tree.transform, false);
@@ -354,6 +366,25 @@ namespace YBR.EditorTools
                 capsule.radius = radius;
                 capsule.height = 3.5f;
                 capsule.center = new Vector3(0f, 1.75f, 0f);
+                var at = new Vector2(tree.transform.position.x, tree.transform.position.z);
+                KeepGaps(at, capsule, floor);
+                m_Trunks.Add((at, capsule, floor));
+            }
+
+            /// <summary>Narrows this collider, then its neighbours', towards their old widths until a person's gap is left.</summary>
+            void KeepGaps(Vector2 at, CapsuleCollider capsule, float floor)
+            {
+                foreach (var (otherAt, other, otherFloor) in m_Trunks)
+                {
+                    if (other == null)
+                        continue;
+                    float tooNarrow = k_PersonGap - (Vector2.Distance(at, otherAt) - capsule.radius - other.radius);
+                    if (tooNarrow <= 0f)
+                        continue;
+                    float mine = Mathf.Min(tooNarrow, Mathf.Max(0f, capsule.radius - floor));
+                    capsule.radius -= mine;
+                    other.radius -= Mathf.Min(tooNarrow - mine, Mathf.Max(0f, other.radius - otherFloor));
+                }
             }
 
             /// <summary>

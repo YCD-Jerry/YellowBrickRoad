@@ -827,6 +827,36 @@ namespace YBR.EditorTools
         /// <summary>For CompanionChecks: what a tree's collider will be once its scene is rebuilt, as a share of what it is.</summary>
         internal static float TreeSolidGrowth(string treeName) => Forest.SolidGrowth(treeName);
 
+        /// <summary>
+        /// A rock made solid (the companions check found these with none), then moved straight off any road its collider
+        /// would come within half a metre of the bricks.
+        /// </summary>
+        static void SolidRock(GameObject rock, Vector2[][] roads, System.Func<float, float, float> ground)
+        {
+            AddBoundsCapsule(rock, 0.9f);
+            var capsule = rock.GetComponent<CapsuleCollider>();
+            if (capsule == null)
+                return;
+            float need = Forest.RoadHalfWidth + Forest.RoadClear + capsule.radius * rock.transform.lossyScale.x;
+            var at = new Vector2(rock.transform.position.x, rock.transform.position.z);
+            float FromRoads(Vector2 p)
+            {
+                float best = float.MaxValue;
+                foreach (var road in roads)
+                    if (road != null && road.Length > 1)
+                        best = Mathf.Min(best, OzLand.DistanceToPolyline(p, road, out _));
+                return best;
+            }
+            float off = FromRoads(at);
+            if (off >= need)
+                return;
+            var away = new Vector2(FromRoads(at + Vector2.right * 0.1f) - off, FromRoads(at + Vector2.up * 0.1f) - off);
+            if (away.sqrMagnitude < 1e-6f)
+                return;
+            var moved = at + away.normalized * (need - off);
+            rock.transform.position += new Vector3(moved.x - at.x, ground(moved.x, moved.y) - ground(at.x, at.y), moved.y - at.y);
+        }
+
         static void AddBoundsCapsule(GameObject model, float widthShare)
         {
             var renderers = model.GetComponentsInChildren<Renderer>();

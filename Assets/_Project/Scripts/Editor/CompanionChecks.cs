@@ -292,7 +292,9 @@ namespace YBR.EditorTools
                         float way = 0f;
                         for (int c = 1; c < m.Path.corners.Length; c++)
                             way += Vector3.Distance(m.Path.corners[c - 1], m.Path.corners[c]);
-                        if (improved && (gap > 14f || (gap > 6f && (m.Path.status != NavMeshPathStatus.PathComplete || way > 22f))))
+                        bool broken = m.Path.status != NavMeshPathStatus.PathComplete;
+                        bool seen = InView(m.Position) && !Physics.Linecast(her + Vector3.up * 1.2f, m.Position + Vector3.up * 1.2f, ~(1 << 2), QueryTriggerInteraction.Ignore);
+                        if (improved && !seen && (gap > 14f || (gap > 6f && (broken || way > 22f)) || (gap > 8f && (broken || way > gap * 1.5f))))
                             for (int i = 0; i < 24; i++)
                             {
                                 var near = her + Quaternion.Euler(0f, i * 15f, 0f) * Vector3.forward * (4f + i % 3 * 1.5f);

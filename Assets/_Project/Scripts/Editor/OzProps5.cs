@@ -1017,7 +1017,11 @@ namespace YBR.EditorTools
             var rocks = new GameObject("Rocks").transform;
             rocks.SetParent(root);
             for (int i = 0; i < 10; i++)
-                Place(Pick(NatureArt.Rocks), rocks, OnSouthBank(), Range(0.5f, 1.0f));
+            {
+                var rock = Place(Pick(NatureArt.Rocks), rocks, OnSouthBank(), Range(0.5f, 1.0f));
+                if (rock != null)
+                    SolidRock(rock, new[] { s_Ch5RoadSouth, s_Ch5RoadNorth }, (x, z) => OnGround5(x, z).y);
+            }
         }
     }
 }
