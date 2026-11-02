@@ -21,6 +21,7 @@ namespace YBR.Narrative
         [Header("The house")]
         [SerializeField] Transform m_House;
         [SerializeField] Transform m_Door;
+        [SerializeField] Ch1DoorLight m_DoorLight;
         [SerializeField] Collider m_DoorShut;
         [SerializeField] Interactable m_DoorInside;
         [SerializeField] Interactable m_DoorOutside;
@@ -116,6 +117,9 @@ namespace YBR.Narrative
                 m_Bonnet.SetActive(false);
             // Gray until the door opens, if Kansas is gray (ColorGrade.GrayKansas).
             m_Grade.SetSaturation(m_Grade.BaseSaturation);
+            // Otherwise the room is dim until the door opens.
+            if (!ColorGrade.GrayKansas)
+                m_DoorLight.Dim(m_Grade.GetComponent<UnityEngine.Rendering.Volume>());
 
             yield return LocalizationSettings.InitializationOperation;
             Sound?.SetAmbience(AudioDirector.Ambience.Kansas);
@@ -135,18 +139,27 @@ namespace YBR.Narrative
             m_Hud.SetObjective(L("ch1_obj_door"));
             yield return WaitForInteract(m_DoorInside, L("ch1_hint_door"));
 
-            // 1-2 The door opens and the colour floods in. Dorothy keeps walking and looking round the
-            // whole time: the player takes in Oz as it brightens.
+            // 1-2 The door opens and the light floods in (gray Kansas: the colour does). Dorothy keeps walking and looking
+            // round the whole time: the player takes in Oz as it settles.
             m_Hud.ClearObjective();
             AudioDirector.PlayAt("SFX-11_door_open", m_Door.position);
-            StartCoroutine(RotateLocal(m_Door, Quaternion.Euler(0f, 100f, 0f), 0.9f));
+            StartCoroutine(RotateLocal(m_Door, Quaternion.Euler(0f, 100f, 0f), Ch1DoorLight.k_DoorSeconds));
             m_DoorShut.gameObject.SetActive(false);      // its collider and Toto's NavMesh obstacle
             StartCoroutine(InsideTheDoorOpens());
-            yield return new WaitForSeconds(0.4f);
+            if (ColorGrade.GrayKansas)
+                yield return new WaitForSeconds(0.4f);
             Sound?.PlayMusic("MUS-02", 2.5f);          // until the Over the Rainbow arrangement arrives
             AudioDirector.PlayFlat("SFX-25", 0.9f);
             if (ColorGrade.GrayKansas)
                 yield return m_Grade.FadeTo(0f, 2.2f);
+            else
+            {
+                // The sound starts on the door's first frame and the music opens out as the light falls; the first line
+                // comes once the picture can be read.
+                StartCoroutine(m_DoorLight.Play());
+                for (float t = 0f; t < k_FirstLineAfterDoor && !YBR.UI.Hud.SceneSkipping && !YBR.UI.Hud.SkipMode; t += Time.deltaTime)
+                    yield return null;
+            }
             Sound?.SetIndoors(false);
             Sound?.SetAmbience(AudioDirector.Ambience.Oz);      // the meadow's breeze and birds take over from Kansas
             // She can move, so the lines move on by themselves rather than wait for Space.
@@ -821,6 +834,8 @@ namespace YBR.Narrative
             target.Interacted -= OnInteracted;
             target.enabled = false;
         }
+
+        const float k_FirstLineAfterDoor = 2.6f;
 
         IEnumerator OpenTheDoor()
         {

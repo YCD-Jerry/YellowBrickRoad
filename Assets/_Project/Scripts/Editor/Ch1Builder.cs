@@ -345,6 +345,7 @@ namespace YBR.EditorTools
                 Set(director, "m_TotoAnim", totoAnim);
 
             Set(director, "m_House", house.Root);
+            Set(director, "m_DoorLight", BuildDoorLight(house.Root));
             Set(director, "m_DoorReopen", doorReopen);
             Set(director, "m_Door", doorTransform);
             Set(director, "m_DoorShut", doorShut.GetComponent<Collider>());
@@ -2017,6 +2018,120 @@ namespace YBR.EditorTools
             material.SetColor("_BaseColor", Color.white);
             renderer.sharedMaterial = SaveMaterial("Ch1_WitchSmoke", material);
             return smoke;
+        }
+
+        /// <summary>
+        /// The light of the door's moment (Ch1DoorLight): a spot outside that the shell's doorway shapes as it opens, thin
+        /// edges of light round the shut door and a glow on the floor, facing the room so the yard never sees them, and the
+        /// dust. None has a collider.
+        /// </summary>
+        static Ch1DoorLight BuildDoorLight(Transform house)
+        {
+            var root = new GameObject("DoorLight");
+            root.transform.SetParent(house, false);
+            var effects = new GameObject("Effects");
+            effects.transform.SetParent(root.transform, false);
+            effects.SetActive(false);
+
+            var flood = new GameObject("Flood").AddComponent<Light>();
+            flood.transform.SetParent(effects.transform, false);
+            flood.transform.localPosition = new Vector3(0f, 2f, -5f);
+            flood.transform.localRotation = Quaternion.LookRotation(new Vector3(0f, 1.7f, 0f) - new Vector3(0f, 2f, -5f) + Vector3.down * 1.5f);
+            flood.type = LightType.Spot;
+            flood.spotAngle = 42f;
+            flood.innerSpotAngle = 24f;
+            flood.range = 12f;
+            flood.intensity = 0f;
+            flood.color = new Color(1f, 0.95f, 0.84f);
+            flood.shadows = LightShadows.Soft;
+
+            var material = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit"));
+            material.SetFloat("_Surface", 1f);
+            material.SetFloat("_Blend", 2f);
+            material.SetOverrideTag("RenderType", "Transparent");
+            material.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha);
+            material.SetInt("_DstBlend", (int)BlendMode.One);
+            material.SetInt("_ZWrite", 0);
+            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            material.EnableKeyword("_BLENDMODE_ADD");
+            material.renderQueue = (int)RenderQueue.Transparent;
+            material.SetTexture("_BaseMap", AssetDatabase.GetBuiltinExtraResource<Texture2D>("Default-Particle.psd"));
+            material.SetColor("_BaseColor", new Color(1f, 0.93f, 0.78f, 1f));
+            var line = new Material(material);     // the door's edges are hard lines, without the soft round picture
+            line.SetTexture("_BaseMap", null);
+            line = SaveMaterial("Ch1_DoorLightLine", line);
+            material = SaveMaterial("Ch1_DoorLight", material);
+
+            Renderer Edge(string name, Vector3 at, Vector3 size, Quaternion turn, Material look)
+            {
+                var edge = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                edge.name = name;
+                Object.DestroyImmediate(edge.GetComponent<Collider>());
+                edge.transform.SetParent(effects.transform, false);
+                edge.transform.localPosition = at;
+                edge.transform.localRotation = turn;
+                edge.transform.localScale = size;
+                var renderer = edge.GetComponent<MeshRenderer>();
+                renderer.sharedMaterial = look;
+                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
+                return renderer;
+            }
+            var towardRoom = Quaternion.identity;     // a quad faces -z, the way the door looks from the room
+            var edges = new[]
+            {
+                Edge("EdgeLatch", new Vector3(0.592f, 1.2f, -2.895f), new Vector3(0.016f, 1.88f, 1f), towardRoom, line),
+                Edge("EdgeHinge", new Vector3(-0.594f, 1.2f, -2.895f), new Vector3(0.008f, 1.88f, 1f), towardRoom, line),
+                Edge("EdgeSill", new Vector3(0f, 0.264f, -2.895f), new Vector3(1.2f, 0.018f, 1f), towardRoom, line),
+            };
+            var floorGlow = Edge("FloorGlow", new Vector3(0f, 0.262f, -2.5f), new Vector3(1.6f, 1.1f, 1f), Quaternion.Euler(90f, 0f, 0f), material);
+
+            var dustGo = new GameObject("Dust");
+            dustGo.transform.SetParent(effects.transform, false);
+            dustGo.transform.localPosition = new Vector3(0f, 1.25f, -1.3f);
+            var dust = dustGo.AddComponent<ParticleSystem>();
+            dust.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            dust.useAutoRandomSeed = false;
+            dust.randomSeed = 1900;
+            var main = dust.main;
+            main.playOnAwake = false;
+            main.loop = true;
+            main.prewarm = true;
+            main.duration = 8f;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(5f, 9f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.01f, 0.05f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.02f, 0.045f);
+            main.startColor = new Color(1f, 0.92f, 0.75f, 0.8f);
+            main.maxParticles = 150;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            var emission = dust.emission;
+            emission.rateOverTime = 16f;
+            var shape = dust.shape;
+            shape.shapeType = ParticleSystemShapeType.Box;
+            shape.scale = new Vector3(4.4f, 1.9f, 3f);
+            var noise = dust.noise;
+            noise.enabled = true;
+            noise.strength = 0.03f;
+            noise.frequency = 0.25f;
+            noise.scrollSpeed = 0.1f;
+            var colour = dust.colorOverLifetime;
+            colour.enabled = true;
+            var fade = new Gradient();
+            fade.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.2f), new GradientAlphaKey(1f, 0.8f), new GradientAlphaKey(0f, 1f) });
+            colour.color = fade;
+            var dustRenderer = dustGo.GetComponent<ParticleSystemRenderer>();
+            dustRenderer.sharedMaterial = material;
+            dustRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+            var light = root.AddComponent<Ch1DoorLight>();
+            Set(light, "m_RoomLight", house.Find("RoomLight").GetComponent<Light>());
+            Set(light, "m_Flood", flood);
+            SetArray(light, "m_Edges", edges);
+            Set(light, "m_FloorGlow", floorGlow);
+            Set(light, "m_Dust", dust);
+            Set(light, "m_Effects", effects);
+            return light;
         }
 
         /// <summary>A sunflower whose stem would grow out of a tree trunk (the trees come after the farms) is dropped.</summary>
