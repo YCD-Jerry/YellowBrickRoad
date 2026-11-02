@@ -523,11 +523,10 @@ namespace YBR.EditorTools
                 trunk.transform.localScale = new Vector3(0.9f, 2.8f, 0.9f);
                 trunk.GetComponent<Renderer>().sharedMaterial = s_Materials["Ch3_Bark"];
             }
-            // The notch, on the side he stands on (east), chopped a little more than half through.
+            // His side of the tree (east): the chips lie there.
             var toHim = (k_TinManSpot - k_ChoppedTree);
             toHim.y = 0f;
             var notchFacing = Quaternion.LookRotation(toHim.normalized);
-            // A bite out of the trunk, as an axe leaves it: a dark back, a flat lower lip, a slanted upper one. The trunk is about 0.42 m in radius there.
             // No bite on the trunk: slabs and wrapped patches all read false on this model (audit-ch3-20261103, row 14); the chips say it until the Tripo half-chopped tree comes.
             var random = new System.Random(41);
             float Range(float a, float b) => a + (float)random.NextDouble() * (b - a);
