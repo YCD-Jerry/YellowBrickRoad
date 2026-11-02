@@ -209,6 +209,7 @@ namespace YBR.EditorTools
                 SetBool(wind, "m_StormLook", true);
                 SetFloat(wind, "m_StormSunIntensity", 0.6f);
                 Set(wind, "m_Clouds", s_PrairieClouds);
+                Set(wind, "m_Vortex", BuildStormVortex(environment.transform));
                 Set(wind, "m_Grade", grade);
             }
             var dust = BuildDust(player.transform);
@@ -502,6 +503,31 @@ namespace YBR.EditorTools
                 }
                 renderer.sharedMaterials = materials;
             }
+        }
+
+        /// <summary>The cyclone's sky: a sphere inside the camera's far clip that WindController keeps round the camera and fades in. Seen only.</summary>
+        static Renderer BuildStormVortex(Transform parent)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            go.name = "StormVortex";
+            Object.DestroyImmediate(go.GetComponent<Collider>());
+            go.transform.SetParent(parent, false);
+            go.transform.localScale = Vector3.one * 760f;       // 380 m radius, the far clip is 400 m
+            const string path = k_MaterialDir + "/Ch0_StormVortex.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(Shader.Find("YBR/StormVortex"));
+                AssetDatabase.CreateAsset(material, path);
+            }
+            var renderer = go.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            renderer.lightProbeUsage = LightProbeUsage.Off;
+            renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            renderer.enabled = false;
+            return renderer;
         }
 
         static Transform s_PrairieClouds;
@@ -917,7 +943,7 @@ namespace YBR.EditorTools
             lamp.transform.position = P(0f, 2.2f, 0f);
             lamp.type = LightType.Point;
             lamp.range = 9f;
-            lamp.intensity = flying ? 0.8f : ColorGrade.GrayKansas ? 1.2f : 2.4f;
+            lamp.intensity = ColorGrade.GrayKansas ? (flying ? 0.8f : 1.2f) : (flying ? 2.6f : 2.4f);
             lamp.color = new Color(1f, 0.93f, 0.82f);
 
             return ApplyModels(parts, flying);
@@ -1933,7 +1959,7 @@ namespace YBR.EditorTools
             main.startLifetime = new ParticleSystem.MinMaxCurve(5f, 7f);
             main.startSpeed = new ParticleSystem.MinMaxCurve(4f, 7f);
             main.startSize = new ParticleSystem.MinMaxCurve(2f, 5f);
-            main.startColor = new Color(0.32f, 0.31f, 0.3f, 0.22f);
+            main.startColor = ColorGrade.GrayKansas ? new Color(0.32f, 0.31f, 0.3f, 0.22f) : new Color(0.46f, 0.38f, 0.29f, 0.24f);
             main.maxParticles = 1500;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
 
