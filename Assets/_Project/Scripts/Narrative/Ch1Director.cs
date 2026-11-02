@@ -197,11 +197,16 @@ namespace YBR.Narrative
             m_Hud.ClearObjective();
 
             // 1-4 Little bells: three Munchkins and a little old woman are suddenly there.
+            var totoListens = StartCoroutine(TotoListens());
             yield return MeetTheWitch(birds != null ? BirdsCentre(birds.transform.position + Vector3.up * 2.4f) : (Vector3?)null);
             // 1-5 The feet under the house, the silver shoes.
             yield return TheSilverShoes();
             // 1-6 No way home; the slate; the kiss; she vanishes.
             yield return TheWayToOz();
+            StopCoroutine(totoListens);
+            if (m_TotoAnim != null)
+                m_TotoAnim.SetSitting(false);
+            m_Toto.Follow(m_Player.transform);
 
             // 1-7 Getting ready, in any order.
             yield return Conversation((null, L("ch1_narr_ready")));
@@ -303,6 +308,7 @@ namespace YBR.Narrative
                 m_Player.Teleport(spot, Quaternion.LookRotation(Flat(birds.Value - spot)));
                 if (m_CastStands.Length > m_Munchkins.Length + 1 && m_Toto.Agent.isOnNavMesh)
                     m_Toto.Agent.Warp(m_CastStands[m_Munchkins.Length + 1].position);
+                m_Toto.Stay();
                 m_Look.SetRadius(k_BirdWatchRadius);
                 // The orbit keeps her in the middle of the view: swung a little right and low, so the birds on their
                 // limb are up to the left of her head, with the sky behind them.
@@ -915,6 +921,62 @@ namespace YBR.Narrative
             {
                 m_DoorInside.enabled = !opening && m_DoorShut.gameObject.activeSelf && InHouse(m_Player.transform.position);
                 yield return null;
+            }
+        }
+
+        const float k_TotoStaysWithin = 2.6f, k_TotoSitsBeside = 1.3f;
+
+        /// <summary>
+        /// While the Witch talks Toto stays beside Dorothy and listens (the user, 2026-11-02: "he can't run about, he
+        /// should be listening too, just moving a little"): he sits, wags, looks at who is there, takes a step or two.
+        /// If she walks off he trots after her and settles again.
+        /// </summary>
+        IEnumerator TotoListens()
+        {
+            m_Toto.Stay();
+            int beat = 0;
+            while (true)
+            {
+                var her = m_Player.transform.position;
+                var toHer = Flat(her - m_Toto.transform.position);
+                if (toHer.magnitude > k_TotoStaysWithin)
+                {
+                    if (m_TotoAnim != null)
+                        m_TotoAnim.SetSitting(false);
+                    var beside = her - toHer.normalized * k_TotoSitsBeside + Vector3.Cross(Vector3.up, toHer.normalized) * 0.5f;
+                    m_Toto.MoveTo(beside, run: false);
+                    yield return WaitUntilOrTimeout(() => m_Toto.HasArrived, 6f);
+                    m_Toto.Stay();
+                    continue;
+                }
+                switch (beat++ % 4)
+                {
+                    case 0:     // looks at Dorothy and sits
+                        yield return Face(m_Toto.transform, her, 0.5f);
+                        if (m_TotoAnim != null)
+                            m_TotoAnim.SetSitting(true);
+                        break;
+                    case 1:     // wags, sitting
+                        if (m_TotoAnim != null)
+                            m_TotoAnim.WagFor(2.2f);
+                        break;
+                    case 2:     // gets up and looks at the Witch
+                        if (m_TotoAnim != null)
+                            m_TotoAnim.SetSitting(false);
+                        if (m_Witch.gameObject.activeInHierarchy)
+                            yield return Face(m_Toto.transform, m_Witch.position, 0.6f);
+                        break;
+                    default:    // a step or two, staying by her
+                        var step = m_Toto.transform.position + Quaternion.Euler(0f, 37f * beat, 0f) * Vector3.forward * 0.45f;
+                        if (Flat(step - her).magnitude < k_TotoStaysWithin - 0.3f)
+                        {
+                            m_Toto.MoveTo(step, run: false);
+                            yield return WaitUntilOrTimeout(() => m_Toto.HasArrived, 2f);
+                            m_Toto.Stay();
+                        }
+                        break;
+                }
+                yield return new WaitForSeconds(2.2f + beat % 3);
             }
         }
 
