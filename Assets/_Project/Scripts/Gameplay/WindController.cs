@@ -36,14 +36,12 @@ namespace YBR.Gameplay
         [SerializeField] Color m_StormFogLook = new(0.42f, 0.36f, 0.29f);
         [SerializeField] Color m_StormSkyTint = new(0.34f, 0.38f, 0.34f);
         [SerializeField] float m_StormSkyExposure = 0.6f;
-        [Tooltip("A thick atmosphere turns the procedural sky a sick yellow-green, which the drained colour makes a storm sky.")]
-        [SerializeField] float m_StormSkyAtmosphere = 1.7f;
         [SerializeField] Color m_StormCloudLit = new(0.34f, 0.36f, 0.36f);
         [SerializeField] Color m_StormCloudShade = new(0.2f, 0.22f, 0.25f);
         [SerializeField] float m_StormSaturation = -38f;
 
         Color m_CalmSunColor, m_CalmAmbientSky, m_CalmAmbientEquator, m_CalmAmbientGround, m_CalmSkyTint, m_CalmCloudLit, m_CalmCloudShade;
-        float m_CalmSkyExposure, m_CalmSkyAtmosphere;
+        float m_CalmSkyExposure;
         float m_CalmCloudOpacity;
         Material m_Sky, m_CloudMaterial, m_VortexMaterial;
 
@@ -82,14 +80,16 @@ namespace YBR.Gameplay
             RenderSettings.skybox = m_Sky;
             m_CalmSkyTint = m_Sky.GetColor("_SkyTint");
             m_CalmSkyExposure = m_Sky.GetFloat("_Exposure");
-            m_CalmSkyAtmosphere = m_Sky.GetFloat("_AtmosphereThickness");
-            var clouds = m_Clouds.GetComponentsInChildren<Renderer>(true);
-            m_CloudMaterial = new Material(clouds[0].sharedMaterial);
-            foreach (var cloud in clouds)
-                cloud.sharedMaterial = m_CloudMaterial;
-            m_CalmCloudLit = m_CloudMaterial.GetColor("_LitColor");
-            m_CalmCloudShade = m_CloudMaterial.GetColor("_ShadeColor");
-            m_CalmCloudOpacity = m_CloudMaterial.GetFloat("_Opacity");
+            if (m_Clouds != null)
+            {
+                var clouds = m_Clouds.GetComponentsInChildren<Renderer>(true);
+                m_CloudMaterial = new Material(clouds[0].sharedMaterial);
+                foreach (var cloud in clouds)
+                    cloud.sharedMaterial = m_CloudMaterial;
+                m_CalmCloudLit = m_CloudMaterial.GetColor("_LitColor");
+                m_CalmCloudShade = m_CloudMaterial.GetColor("_ShadeColor");
+                m_CalmCloudOpacity = m_CloudMaterial.GetFloat("_Opacity");
+            }
             m_StormFogColor = m_StormFogLook;
             if (m_Vortex != null)
             {
@@ -145,12 +145,14 @@ namespace YBR.Gameplay
             RenderSettings.ambientGroundColor = Color.Lerp(m_CalmAmbientGround, m_StormAmbientGround, t);
             m_Sky.SetColor("_SkyTint", Color.Lerp(m_CalmSkyTint, m_StormSkyTint, t));
             m_Sky.SetFloat("_Exposure", Mathf.Lerp(m_CalmSkyExposure, m_StormSkyExposure, t));
-            m_Sky.SetFloat("_AtmosphereThickness", Mathf.Lerp(m_CalmSkyAtmosphere, m_StormSkyAtmosphere, t));
-            m_CloudMaterial.SetColor("_LitColor", Color.Lerp(m_CalmCloudLit, m_StormCloudLit, t));
-            m_CloudMaterial.SetColor("_ShadeColor", Color.Lerp(m_CalmCloudShade, m_StormCloudShade, t));
             // The vortex closes over the sky, and the fair-weather clouds go into it.
             float closing = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.25f, 0.9f, t));
-            m_CloudMaterial.SetFloat("_Opacity", m_CalmCloudOpacity * (1f - closing));
+            if (m_CloudMaterial != null)
+            {
+                m_CloudMaterial.SetColor("_LitColor", Color.Lerp(m_CalmCloudLit, m_StormCloudLit, t));
+                m_CloudMaterial.SetColor("_ShadeColor", Color.Lerp(m_CalmCloudShade, m_StormCloudShade, t));
+                m_CloudMaterial.SetFloat("_Opacity", m_CalmCloudOpacity * (1f - closing));
+            }
             if (m_VortexMaterial != null)
             {
                 m_Vortex.enabled = closing > 0.001f;

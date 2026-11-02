@@ -93,6 +93,19 @@ Shader "YBR/StormVortex"
                 return sum;
             }
 
+            // Billowy turbulence: round tops with creases between them, the way cumulus piles up.
+            float Billow(float3 p)
+            {
+                float sum = 0.0, amplitude = 0.5;
+                for (int i = 0; i < 5; i++)
+                {
+                    sum += amplitude * abs(2.0 * Noise(p) - 1.0);
+                    p = p * 2.03 + float3(1.7, 9.2, 3.4);
+                    amplitude *= 0.5;
+                }
+                return sum;
+            }
+
             half4 frag(Varyings input) : SV_Target
             {
                 float3 d = normalize(input.direction);
@@ -104,11 +117,11 @@ Shader "YBR/StormVortex"
                 float wound = angle + _Wind * logR - _Time.y * _Spin / (0.35 + r * 2.0);
                 float2 circle = float2(cos(wound), sin(wound));
                 // Sampled on a circle, so it closes round the axis; r stretches it along the spiral into streaks.
-                float3 p = float3(circle * _Detail, logR * _Detail * 1.4 + _Time.y * 0.03);
+                float3 p = float3(circle * _Detail, logR * _Detail * 2.4 + _Time.y * 0.03);
                 float warp = Fbm(p * 0.7 + 4.0);
-                float cloud = Fbm(p + warp * 1.1);
-                // Billows along the streaks, so it reads as cloud and not as motion blur.
-                cloud += (Fbm(p * 3.1 + warp * 2.0) - 0.5) * 0.42;
+                float cloud = Fbm(p + warp * 0.45);
+                // Billows along the bands, so it reads as cloud and not as motion blur.
+                cloud += (Billow(p * 1.9 + warp * 0.4) - 0.3) * 0.5;
                 // The arms: broad bands of thick and thin cloud.
                 float arms = 0.5 + 0.5 * sin(wound * _Arms + warp * 3.0);
                 float density = saturate((cloud - 0.28) * 1.9 + (arms - 0.5) * 0.35);

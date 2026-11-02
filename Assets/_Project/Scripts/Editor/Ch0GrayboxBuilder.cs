@@ -87,8 +87,6 @@ namespace YBR.EditorTools
             var kansas = new GameObject("Kansas");
             kansas.transform.SetParent(environment.transform);
             BuildPrairie(kansas.transform);
-            if (!ColorGrade.GrayKansas)
-                BuildPrairieClouds(kansas.transform);
             var house = BuildHouse(kansas.transform, Vector3.zero, flying: false);
             var shed = Box("Shed", kansas.transform, new Vector3(14f, 1.5f, 7f), new Vector3(5f, 3f, 4f), "Barn");
             var shedRoof = Box("ShedRoof", shed.transform.parent, new Vector3(14f, 3.2f, 7f), new Vector3(5.4f, 0.4f, 4.4f), "Roof");
@@ -159,8 +157,9 @@ namespace YBR.EditorTools
 
             // ---- Characters ----
             // Kansas Dorothy (ART-189): the gingham and the sunbonnet come in the Munchkin country.
-            var player = BuildDorothy(new Vector3(-6f, 0f, -6f), 45f, out var hand, out var glow, out var cameraTarget, CharacterArt.DorothyKansasModelPath);
-            var toto = BuildToto(new Vector3(-5f, 0f, -6.5f), out var totoMouth, out var totoBark, out var totoUnderBed);
+            // Facing along the yard with the house on her left and the low sun on her right, as in ART-004.
+            var player = BuildDorothy(new Vector3(-6f, 0f, -6f), 80f, out var hand, out var glow, out var cameraTarget, CharacterArt.DorothyKansasModelPath);
+            var toto = BuildToto(new Vector3(-4.7f, 0f, -5.9f), out var totoMouth, out var totoBark, out var totoUnderBed);
             // A small dog's run in the prologue, not the companions' 6 m/s: 3.5 m/s, which his run cycle
             // (matched to 1.8 m/s, sped up to 2.2x by CompanionAnimator) keeps pace with (user, 2026-10-30:
             // "Toto runs far too fast").
@@ -202,14 +201,15 @@ namespace YBR.EditorTools
             SetArray(audioDirector, "m_Clips", AudioArt.Clips());
             Set(audioDirector, "m_OutdoorWind", windLoop);
             var wind = systems.AddComponent<WindController>();
+            Renderer vortex = null;
             Set(wind, "m_Sun", sun);
             Set(wind, "m_Camera", camera);
             if (!ColorGrade.GrayKansas)
             {
                 SetBool(wind, "m_StormLook", true);
                 SetFloat(wind, "m_StormSunIntensity", 0.6f);
-                Set(wind, "m_Clouds", s_PrairieClouds);
-                Set(wind, "m_Vortex", BuildStormVortex(environment.transform));
+                vortex = BuildStormVortex(environment.transform);
+                Set(wind, "m_Vortex", vortex);
                 Set(wind, "m_Grade", grade);
             }
             var dust = BuildDust(player.transform);
@@ -232,17 +232,13 @@ namespace YBR.EditorTools
             MenuUi.EventSystem();
 
             // ---- Tornado lift-off cutscene ----
-            var lookTarget = Marker("CutsceneLookTarget", house.Root, new Vector3(0f, 2f, 0f));
             var tornadoCamGo = new GameObject("TornadoCamera");
             tornadoCamGo.transform.position = new Vector3(-11f, 1.5f, -10f);
             var tornadoCam = tornadoCamGo.AddComponent<CinemachineCamera>();
-            tornadoCam.LookAt = lookTarget;
             var lens = tornadoCam.Lens;
-            lens.FieldOfView = 52f;
+            lens.FieldOfView = 50f;
             tornadoCam.Lens = lens;
-            // Little damping: the house is flung fast and must stay in frame as it shrinks away.
-            var composer = tornadoCamGo.AddComponent<CinemachineRotationComposer>();
-            composer.Damping = new Vector2(0.15f, 0.15f);
+            // No composer: the cutscene poses this camera itself, frame by frame.
             tornadoCamGo.SetActive(false);
 
             var funnel = BuildFunnel(kansas.transform);
@@ -253,6 +249,7 @@ namespace YBR.EditorTools
             Set(tornado, "m_CameraFx", cameraFx);
             Set(tornado, "m_Wind", wind);
             SetArray(tornado, "m_HideDuring", new Object[] { player, toto.gameObject });
+            BuildCyclone(tornado, kansas.transform, house.Root, vortex, sun);
 
             var director = systems.AddComponent<Ch0Director>();
             Set(director, "m_Hud", hud);
@@ -282,6 +279,7 @@ namespace YBR.EditorTools
                 }
             }
             Set(director, "m_WarmGlow", glow);
+            Set(director, "m_LaughLight", BuildLaughLight(player.transform));
             Set(director, "m_Toto", toto);
             Set(director, "m_TotoBark", totoBark);
             Texture2D[] Art(params string[] names) =>
@@ -327,6 +325,7 @@ namespace YBR.EditorTools
             Set(director, "m_FlightTrapdoorLid", flyingHouse.TrapdoorLid);
             Set(director, "m_FlightTrapdoor", flightTrapdoor);
             Set(director, "m_FlightBed", flightBed);
+            Set(director, "m_FlightBedBody", flyingHouse.DorothyBed);
 
             EditorSceneManager.SaveScene(scene, k_ScenePath);
             MenuBuilder.ApplySceneList();
@@ -443,26 +442,23 @@ namespace YBR.EditorTools
             sun = sunGo.AddComponent<Light>();
             sun.type = LightType.Directional;
             sun.color = new Color(1f, 0.88f, 0.72f);
-            sun.intensity = 2.4f;
+            sun.intensity = 2.5f;
             sun.shadows = LightShadows.Soft;
             sun.shadowStrength = 0.92f;
-            sunGo.transform.rotation = Quaternion.Euler(15f, 72f, 0f);
+            // Low over the prairie to the south-east, raking along the door's wall: long shadows, the gable in mauve shade.
+            sunGo.transform.rotation = Quaternion.Euler(10f, -59.5f, 0f);
             RenderSettings.sun = sun;
 
             const string skyPath = k_MaterialDir + "/Ch0_PrairieSky_Warm.mat";
             var sky = AssetDatabase.LoadAssetAtPath<Material>(skyPath);
             if (sky == null)
             {
-                sky = new Material(Shader.Find("Skybox/Procedural"));
+                sky = new Material(Shader.Find("YBR/GoldenSky"));
                 AssetDatabase.CreateAsset(sky, skyPath);
             }
-            sky.SetFloat("_SunDisk", 2f);
-            sky.SetFloat("_SunSize", 0.05f);
-            sky.SetFloat("_SunSizeConvergence", 4f);
-            sky.SetFloat("_AtmosphereThickness", 1f);
-            sky.SetColor("_SkyTint", new Color(0.56f, 0.46f, 0.66f));
-            sky.SetColor("_GroundColor", new Color(0.72f, 0.56f, 0.32f));
-            sky.SetFloat("_Exposure", 1.2f);
+            sky.shader = Shader.Find("YBR/GoldenSky");
+            sky.SetColor("_SkyTint", Color.white);
+            sky.SetFloat("_Exposure", 1f);
             EditorUtility.SetDirty(sky);
             RenderSettings.skybox = sky;
 
@@ -473,7 +469,7 @@ namespace YBR.EditorTools
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Exponential;
             RenderSettings.fogDensity = 0.003f;
-            RenderSettings.fogColor = new Color(0.93f, 0.82f, 0.68f);
+            RenderSettings.fogColor = new Color(0.98f, 0.77f, 0.57f);
         }
 
         /// <summary>The sage bushes' pale leaves in a sun-burnt straw, so they don't glow white in the golden light.</summary>
@@ -530,26 +526,173 @@ namespace YBR.EditorTools
             return renderer;
         }
 
-        static Transform s_PrairieClouds;
-
-        /// <summary>The fair-weather clouds in the evening's colours: gold where the sun catches them, mauve underneath. Seen only.</summary>
-        static void BuildPrairieClouds(Transform parent)
+        /// <summary>
+        /// The cast of the great shot (TornadoCutscene), all switched off until it plays: the boards,
+        /// shingles and clods going round, the earth under the house and the scar it leaves, the lamp in its windows and the
+        /// dust at the wall's foot. Seen only, no colliders: nobody can walk here while they exist.
+        /// </summary>
+        static void BuildCyclone(TornadoCutscene tornado, Transform kansas, Transform house, Renderer vortex, Light sun)
         {
-            s_PrairieClouds = OzClouds.Build(parent, 3, 280f, 62f, 28);
-            const string path = k_MaterialDir + "/Ch0_PrairieCloud_Warm.mat";
-            var source = s_PrairieClouds.GetComponentInChildren<Renderer>().sharedMaterial;
-            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (material == null)
+            var root = new GameObject("Cyclone").transform;
+            root.SetParent(kansas);
+
+            MeshFilter SeenOnly(string name, Transform parent, Material material, ShadowCastingMode shadows)
             {
-                material = new Material(source);
-                AssetDatabase.CreateAsset(material, path);
+                var go = new GameObject(name);
+                go.transform.SetParent(parent, false);
+                go.AddComponent<MeshRenderer>().sharedMaterial = material;
+                go.GetComponent<MeshRenderer>().shadowCastingMode = shadows;
+                go.SetActive(false);
+                return go.AddComponent<MeshFilter>();
             }
-            material.CopyPropertiesFromMaterial(source);
-            material.SetColor("_LitColor", new Color(1f, 0.9f, 0.78f));
-            material.SetColor("_ShadeColor", new Color(0.8f, 0.72f, 0.78f));
-            EditorUtility.SetDirty(material);
-            foreach (var cloud in s_PrairieClouds.GetComponentsInChildren<Renderer>())
-                cloud.sharedMaterial = material;
+
+            var bounceGo = new GameObject("DustBounce");
+            bounceGo.transform.SetParent(root, false);
+            bounceGo.transform.rotation = Quaternion.LookRotation(Vector3.up);
+            var bounce = bounceGo.AddComponent<Light>();
+            bounce.type = LightType.Directional;
+            bounce.color = new Color(1f, 0.88f, 0.74f);
+            bounce.intensity = 0f;
+            bounce.shadows = LightShadows.None;
+            bounceGo.SetActive(false);
+            Set(tornado, "m_Bounce", bounce);
+
+            // Earth: the prairie's own, darker for what lay under the house.
+            var earth = AssetDatabase.LoadAssetAtPath<Texture2D>(EnvironmentArt.Folder + "/Textures/T_PrairieEarth.png");
+            var soil = SaveMaterial("Ch0_Soil", new Material(Shader.Find("Universal Render Pipeline/Lit")));
+            soil.SetTexture("_BaseMap", earth);
+            soil.SetTextureScale("_BaseMap", new Vector2(30f, 30f));
+            soil.SetColor("_BaseColor", new Color(0.56f, 0.5f, 0.42f));
+            soil.SetFloat("_Smoothness", 0.05f);
+            var scarSoil = SaveMaterial("Ch0_SoilScar", new Material(soil));
+            scarSoil.SetColor("_BaseColor", new Color(0.3f, 0.24f, 0.19f));
+            Set(tornado, "m_Clod", SeenOnly("HouseClod", house, soil, ShadowCastingMode.On));
+            var scar = SeenOnly("HouseScar", root, scarSoil, ShadowCastingMode.Off);
+            scar.transform.position = new Vector3(0f, 0.05f, 0f);
+            scar.transform.localScale = new Vector3(1f, 0.001f, 1f);
+            Set(tornado, "m_Scar", scar);
+
+            // Pieces of the farm: fence rails and boards, shingles, clods. Posed by the cutscene.
+            var debris = new GameObject("CycloneDebris").transform;
+            debris.SetParent(root);
+            void Pieces(int count, string prefix, string material, System.Func<int, Vector3> size)
+            {
+                for (int i = 0; i < count; i++)
+                    Box(prefix + i, debris, Vector3.zero, size(i), material, collider: false);
+            }
+            Pieces(34, "Board", "Wood", i => new Vector3(0.2f, 0.035f, 1.1f + (i * 7 % 10) * 0.16f));
+            Pieces(40, "Shingle", "Roof", i => new Vector3(0.42f, 0.03f, 0.3f));
+            Pieces(16, "Rail", "Wood", i => new Vector3(0.1f, 0.1f, 2.4f));
+            foreach (Transform piece in debris)
+            {
+                piece.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+                piece.gameObject.isStatic = false;
+            }
+            for (int i = 0; i < 20; i++)
+            {
+                var clod = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                clod.name = "Clod" + i;
+                Object.DestroyImmediate(clod.GetComponent<Collider>());
+                clod.transform.SetParent(debris);
+                clod.transform.localScale = new Vector3(0.5f + i % 3 * 0.25f, 0.34f + i % 2 * 0.2f, 0.45f + i % 4 * 0.14f);
+                clod.GetComponent<Renderer>().sharedMaterial = soil;
+                clod.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+            }
+            debris.gameObject.SetActive(false);
+            Set(tornado, "m_Debris", debris);
+
+            // Earth falling from under the house as it lifts.
+            var dirtGo = new GameObject("HouseDirt");
+            dirtGo.transform.SetParent(house, false);
+            dirtGo.transform.SetLocalPositionAndRotation(new Vector3(0f, -1.2f, 0f), Quaternion.Euler(90f, 0f, 0f));
+            var dirt = dirtGo.AddComponent<ParticleSystem>();
+            dirt.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var dirtMain = dirt.main;
+            dirtMain.loop = true;
+            dirtMain.playOnAwake = true;
+            dirtMain.startLifetime = new ParticleSystem.MinMaxCurve(2f, 3.5f);
+            dirtMain.startSpeed = new ParticleSystem.MinMaxCurve(0.2f, 1.2f);
+            dirtMain.startSize = new ParticleSystem.MinMaxCurve(0.05f, 0.24f);
+            dirtMain.startColor = new Color(0.27f, 0.21f, 0.16f, 0.95f);
+            dirtMain.gravityModifier = 0.7f;
+            dirtMain.maxParticles = 900;
+            dirtMain.simulationSpace = ParticleSystemSimulationSpace.World;
+            var dirtEmission = dirt.emission;
+            dirtEmission.rateOverTime = 0f;
+            var dirtShape = dirt.shape;
+            dirtShape.shapeType = ParticleSystemShapeType.Box;
+            dirtShape.scale = new Vector3(8f, 7f, 0.4f);
+            dirt.GetComponent<ParticleSystemRenderer>().sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(k_MaterialDir + "/TornadoDust.mat");
+            dirtGo.SetActive(false);
+            Set(tornado, "m_Dirt", dirt);
+
+            // The lamp in the windows, just inside the glass (AddWindowGlass); the cutscene brings it up.
+            var lampMaterial = SaveMaterial("Ch0_WindowLamp", new Material(Shader.Find("Universal Render Pipeline/Unlit")));
+            lampMaterial.SetColor("_BaseColor", new Color(2.6f, 1.75f, 0.85f));
+            var lamps = new List<Object>();
+            foreach (var (side, z0, z1, h0, h1) in new[] { (1f, -0.2f, 1.65f, 0.95f, 2.35f), (-1f, -0.3f, 1.55f, 0.95f, 2.35f) })
+            {
+                var lamp = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                lamp.name = side > 0f ? "WindowLamp_R" : "WindowLamp_L";
+                Object.DestroyImmediate(lamp.GetComponent<Collider>());
+                lamp.transform.SetParent(house, false);
+                lamp.transform.localPosition = new Vector3(side * 3.27f, (h0 + h1) / 2f, (z0 + z1) / 2f);
+                lamp.transform.localRotation = Quaternion.LookRotation(new Vector3(-side, 0f, 0f));
+                lamp.transform.localScale = new Vector3(z1 - z0, h1 - h0, 1f);
+                var renderer = lamp.GetComponent<MeshRenderer>();
+                renderer.sharedMaterial = lampMaterial;
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
+                lamp.SetActive(false);
+                lamps.Add(renderer);
+            }
+            SetArray(tornado, "m_Lamps", lamps.ToArray());
+            Set(tornado, "m_Vortex", vortex != null ? vortex.transform : null);
+            Set(tornado, "m_Sun", sun);
+        }
+
+        /// <summary>The light in Dorothy's laugh: warm motes rising and going out round her. World space, so they stay where the laugh was. Seen only.</summary>
+        static ParticleSystem BuildLaughLight(Transform dorothy)
+        {
+            var go = new GameObject("LaughLight");
+            go.transform.SetParent(dorothy, false);
+            go.transform.localPosition = new Vector3(0f, 0.9f, 0f);
+            var particles = go.AddComponent<ParticleSystem>();
+            particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = particles.main;
+            main.loop = false;
+            main.playOnAwake = false;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(1.6f, 3.2f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.15f, 0.55f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.05f, 0.14f);
+            main.startColor = new Color(2.6f, 1.7f, 0.65f, 1f);
+            main.gravityModifier = -0.04f;
+            main.maxParticles = 160;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            var emission = particles.emission;
+            emission.rateOverTime = 0f;
+            var shape = particles.shape;
+            shape.shapeType = ParticleSystemShapeType.Sphere;
+            shape.radius = 1f;
+            var fade = particles.colorOverLifetime;
+            fade.enabled = true;
+            var gradient = new Gradient();
+            gradient.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.2f), new GradientAlphaKey(0f, 1f) });
+            fade.color = gradient;
+            var material = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit"));
+            material.SetFloat("_Surface", 1f);
+            material.SetFloat("_Blend", 2f);
+            material.SetOverrideTag("RenderType", "Transparent");
+            material.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha);
+            material.SetInt("_DstBlend", (int)BlendMode.One);
+            material.SetInt("_ZWrite", 0);
+            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            material.renderQueue = (int)RenderQueue.Transparent;
+            material.SetTexture("_BaseMap", AssetDatabase.GetBuiltinExtraResource<Texture2D>("Default-Particle.psd"));
+            material.SetColor("_BaseColor", Color.white);
+            go.GetComponent<ParticleSystemRenderer>().sharedMaterial = SaveMaterial("LaughLight", material);
+            return particles;
         }
 
         static void BuildPrairie(Transform parent)
@@ -569,7 +712,7 @@ namespace YBR.EditorTools
                 groundMat.SetTexture("_BaseMap", earth);
                 groundMat.SetTextureScale("_BaseMap", new Vector2(30f, 30f));
                 // In the golden evening the baked earth reads pale tan, as in ART-004, not chocolate.
-                groundMat.SetColor("_BaseColor", ColorGrade.GrayKansas ? Color.Lerp(new Color(0.46f, 0.41f, 0.3f), Color.white, 0.7f) : new Color(1.45f, 1.32f, 1.1f));
+                groundMat.SetColor("_BaseColor", ColorGrade.GrayKansas ? Color.Lerp(new Color(0.46f, 0.41f, 0.3f), Color.white, 0.7f) : new Color(1.2f, 1.17f, 1.1f));
             }
             ground.GetComponent<Renderer>().sharedMaterial = groundMat;
 
@@ -1686,6 +1829,14 @@ namespace YBR.EditorTools
             controller.AddParameter("PickUp", AnimatorControllerParameterType.Trigger);
             var state = machine.AddState("PickUp");
             state.motion = clip;
+            // Her other story moves (ANI-0-1..5): the director crossfades to these by name.
+            foreach (var move in new[] { "KneelDown", "ReachLoop", "KneelReachDown", "PullUp", "StandUpHolding", "Stumble", "LieDown" })
+            {
+                var moveClip = AssetDatabase.LoadAllAssetsAtPath($"{CharacterArt.DorothyFolder}/Animations/A_Dorothy_{move}.fbx")
+                    .OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__preview"));
+                if (moveClip != null)
+                    machine.AddState(move).motion = moveClip;
+            }
             var into = machine.AddAnyStateTransition(state);
             into.AddCondition(AnimatorConditionMode.If, 0f, "PickUp");
             // The clip kneels from its first frame to its last, so the blends in and out are what lower
@@ -1989,9 +2140,9 @@ namespace YBR.EditorTools
             var main = particles.main;
             main.loop = true;
             main.playOnAwake = false;
-            main.startLifetime = new ParticleSystem.MinMaxCurve(5f, 7f);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(4f, 7f);
-            main.startSize = new ParticleSystem.MinMaxCurve(2f, 5f);
+            main.startLifetime = new ParticleSystem.MinMaxCurve(4f, 6f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(2f, 5f);
+            main.startSize = new ParticleSystem.MinMaxCurve(5f, 12f);
             main.startColor = ColorGrade.GrayKansas ? new Color(0.32f, 0.31f, 0.3f, 0.22f) : new Color(0.46f, 0.38f, 0.29f, 0.24f);
             main.maxParticles = 1500;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
@@ -1999,13 +2150,13 @@ namespace YBR.EditorTools
             var emission = particles.emission;
             emission.rateOverTime = 180f;
 
-            // Wide at the top, narrow at the ground, like a funnel. Emitting from the rim only keeps
-            // the middle clear, so the house stays visible inside it.
+            // The dust round the yard's edge (TornadoCutscene), rising and going round: well clear
+            // of the middle, so the house is seen and the camera comes through only the edge of it.
             var shape = particles.shape;
             shape.shapeType = ParticleSystemShapeType.Cone;
-            shape.angle = 30f;
-            shape.radius = 10f;
-            shape.radiusThickness = 0f;
+            shape.angle = 8f;
+            shape.radius = 40f;
+            shape.radiusThickness = 0.08f;
 
             var velocity = particles.velocityOverLifetime;
             velocity.enabled = true;

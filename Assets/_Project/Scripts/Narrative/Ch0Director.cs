@@ -34,6 +34,8 @@ namespace YBR.Narrative
         [Tooltip("Where she holds the stick: a grip on her right hand bone when the model is in, else a marker.")]
         [SerializeField] Transform m_Hand;
         [SerializeField] Light m_WarmGlow;
+        [Tooltip("The light in her laugh: a few warm motes rising round her (\"It was Toto that made Dorothy laugh\").")]
+        [SerializeField] ParticleSystem m_LaughLight;
         [Tooltip("Her Animator; its \"Throw\" trigger plays the throw, if the controller has one.")]
         [SerializeField] Animator m_DorothyAnimator;
         [Tooltip("Seconds into the throw when the stick leaves her hand (Mixamo \"Throw\": the hand is fastest at 0.9 s).")]
@@ -93,6 +95,11 @@ namespace YBR.Narrative
         [SerializeField] Transform m_FlightTrapdoorLid;
         [SerializeField] Interactable m_FlightTrapdoor;
         [SerializeField] Interactable m_FlightBed;
+        [Tooltip("Dorothy's bed in the air: she lies down along its length.")]
+        [SerializeField] Renderer m_FlightBedBody;
+        [Tooltip("How far up from the floor her root lies on the bed, and which way along it her feet go (+1 or -1 along its long side).")]
+        [SerializeField] float m_BedLie = 0.2f;
+        [SerializeField] float m_BedFeet = -1f;
 
         [Header("Storybook illustrations (SourceArt ART-050..055), one per narration paragraph")]
         [SerializeField] Texture2D[] m_IntroArt;
@@ -182,6 +189,7 @@ namespace YBR.Narrative
             yield return WaitUntilOrTimeout(() => m_Toto.HasArrived, 12f);
             m_TotoUnderBed.enabled = true;
             bool gotToto = false;
+            var kneeling = StartCoroutine(KneelWhileHeld(m_TotoUnderBed, m_UnderBedSpot.position, 0.95f, "ReachLoop"));
             void OnGotToto(Interactable _) => gotToto = true;
             m_TotoUnderBed.Interacted += OnGotToto;
             float searchTime = 0f;
@@ -211,6 +219,7 @@ namespace YBR.Narrative
                 }
                 yield return null;
             }
+            StopCoroutine(kneeling);
             m_TotoUnderBed.Interacted -= OnGotToto;
             m_TotoUnderBed.enabled = false;
             m_TotoBark.AutoBark = false;
@@ -220,26 +229,31 @@ namespace YBR.Narrative
             Celebrate(-60f);
             m_Hud.Say(Dorothy, L("ch0_dor_002"));
             m_Toto.Follow(m_Player.transform);
+            yield return GetUp();
 
             // 0-6 Halfway to the cellar the house lurches.
             m_Wind.RampTo(0.8f, 6f);
             m_Hud.SetObjective(L("ch0_obj_cellar"));
             yield return new WaitUntil(() => PlanarDistance(m_Player.transform.position, m_TrapdoorHole.position) < m_CellarTriggerRadius);
-            SetPlayerControl(false);
+            // "The house shook so hard that she lost her footing and sat down suddenly upon the floor."
+            HoldStill(true);
             m_Hud.ClearObjective();
             m_Hud.HideTutorial();
             m_Wind.RampTo(1f, 0.6f);
-            m_CameraFx.Shake(0.35f, 1.4f);
+            m_CameraFx.Shake(0.35f, 1.8f);
             AudioDirector.PlayFlat("SFX-15");
             m_Hud.Say(Dorothy, L("ch0_dor_003"), 1.5f);
-            yield return new WaitForSeconds(1.2f);
-            yield return m_Hud.FadeTo(1f, 0.4f);
+            Story("Stumble", 0.1f);
+            StartCoroutine(StumbleOnTheSpot());
+            // The clip goes on to fall flat on its back; the light goes as she sits, which is what the book has.
+            yield return new WaitForSeconds(k_StumbleSits);
+            yield return m_Hud.FadeTo(1f, 0.45f);
 
             // 0-7 Seen from outside: the cyclone lifts the house.
             Sound?.SetAmbience(AudioDirector.Ambience.Cyclone);
             Sound?.PlayMusic("MUS-04_lift", 1.5f, loop: false);
-            AudioDirector.PlayFlat("SFX-16");
             yield return m_Tornado.Play(m_Hud);
+            SetPlayerControl(false);
             EnterFlyingHouse();
             yield return m_Hud.ShowNarration(null, new[] { L("ch0_flight_1") }, m_FlightArt);
             yield return m_Hud.FadeTo(0f, 1.5f);
@@ -250,10 +264,13 @@ namespace YBR.Narrative
             m_Hud.Say(Dorothy, L("ch0_dor_004"), 2f);
             m_Hud.SetObjective(L("ch0_obj_save"));
             m_FlightTrapdoor.enabled = true;
+            kneeling = StartCoroutine(KneelWhileHeld(m_FlightTrapdoor, m_FlightTrapdoorHole.position, 0.72f, "KneelReachDown"));
             yield return WaitForInteract(m_FlightTrapdoor);
+            StopCoroutine(kneeling);
             m_FlightTrapdoor.enabled = false;
             AudioDirector.PlayAt("SFX-21", m_Player.transform.position);
             yield return PullTotoBack();
+            yield return GetUp();
             Sound?.SetPulse(false, 3f);
             Celebrate(-40f);
             m_Hud.Say(Dorothy, L("ch0_dor_005"));
@@ -267,9 +284,10 @@ namespace YBR.Narrative
             AudioDirector.PlayFlat("SFX-22");
             AudioDirector.PlayFlat("SFX-23", 0.8f);
             Sound?.PlayMusic("MUS-06_lullaby", 4f);
-            SetPlayerControl(false);
             m_Hud.ClearObjective();
-            yield return m_Hud.FadeTo(1f, 1.8f);
+            // She can still look round the room as she lies down; the house rocks more and more gently as the light goes.
+            yield return LieDown();
+            SetPlayerControl(false);
             m_CameraFx.SwayDegrees = 0f;
 
             yield return m_Hud.ShowNarration(null, new[] { L("ch0_end_1"), L("ch0_end_2") }, m_EndArt);
@@ -495,6 +513,8 @@ namespace YBR.Narrative
         void Celebrate(float saturationPeak)
         {
             AudioDirector.PlayFlat("SFX-25", 0.8f);
+            if (m_LaughLight != null)
+                m_LaughLight.Emit(40);
             // Peaks were written for a fully gray Kansas (-100); keep the same share of the way to full color.
             if (ColorGrade.GrayKansas)
                 m_Grade.Pulse(Mathf.Lerp(ColorGrade.KansasSaturation, 0f, (saturationPeak + 100f) / 100f));
@@ -505,7 +525,7 @@ namespace YBR.Narrative
         {
             for (float t = 0f; t < 2.5f; t += Time.deltaTime)
             {
-                m_WarmGlow.intensity = Mathf.Sin(Mathf.Clamp01(t / 2.5f) * Mathf.PI) * 2.5f;
+                m_WarmGlow.intensity = Mathf.Sin(Mathf.Clamp01(t / 2.5f) * Mathf.PI) * 4f;
                 yield return null;
             }
             m_WarmGlow.intensity = 0f;
@@ -720,9 +740,12 @@ namespace YBR.Narrative
         IEnumerator PullTotoBack()
         {
             m_TotoBark.AutoBark = false;
+            if (m_Kneeling)
+                Story("PullUp", 0.15f);
             var from = m_Toto.transform.position;
+            // Up beside her knee, not into her: she kneels right at the hole's edge.
             var away = Vector3.ProjectOnPlane(m_Player.transform.position - m_FlightTrapdoorHole.position, Vector3.up).normalized;
-            var to = m_FlightTrapdoorHole.position + away * 0.9f;
+            var to = m_FlightTrapdoorHole.position + Quaternion.Euler(0f, 62f, 0f) * away * 1.05f;
             for (float t = 0f; t < 0.5f; t += Time.deltaTime)
             {
                 float k = t / 0.5f;
@@ -740,6 +763,140 @@ namespace YBR.Narrative
             yield return RotateLocal(m_FlightTrapdoorLid, Quaternion.identity, 0.4f);
             AudioDirector.PlayAt("SFX-14", m_FlightTrapdoorLid.position);
             m_TotoBark.Bark();
+        }
+
+        // ---- Her story moves ----
+
+        // Lengths of Dorothy's clips, as imported (CharacterArt k_ClipFrames).
+        const float k_KneelSeconds = 1.17f, k_GetUpSeconds = 1.33f, k_StumbleSits = 1.15f, k_LieSeconds = 2.87f;
+        const float k_ReachWalk = 1.1f;
+
+        bool m_Kneeling;
+
+        void Story(string state, float blend)
+        {
+            if (m_DorothyAnimator != null)
+                m_DorothyAnimator.CrossFadeInFixedTime(state, blend);
+        }
+
+        /// <summary>
+        /// A Hold prompt from the first frame the key is down: she goes the last step to it, down on one knee, her hand
+        /// reaching. Let go, and she is up and free again. She stays down when the hold completes; <see cref="GetUp"/> follows.
+        /// </summary>
+        IEnumerator KneelWhileHeld(Interactable target, Vector3 at, float reach, string loop)
+        {
+            var body = m_Player.GetComponent<CharacterController>();
+            bool down = false, looping = false;
+            m_Kneeling = false;
+            float since = 0f;
+            while (true)
+            {
+                bool holding = m_Interactor.Current == target && m_Interactor.HoldProgress > 0f && GameInput.Interact.IsPressed() && !GamePause.IsPaused;
+                if (holding && !down)
+                {
+                    down = m_Kneeling = true;
+                    looping = false;
+                    since = 0f;
+                    m_Player.InputEnabled = false;
+                    Story("KneelDown", 0.2f);
+                }
+                else if (!holding && down)
+                {
+                    down = m_Kneeling = false;
+                    m_Player.InputEnabled = true;
+                    Story("Locomotion", 0.35f);
+                }
+                if (down)
+                {
+                    since += Time.deltaTime;
+                    var to = Vector3.ProjectOnPlane(at - m_Player.transform.position, Vector3.up);
+                    if (to.sqrMagnitude > 0.01f)
+                        m_Player.transform.rotation = Quaternion.RotateTowards(m_Player.transform.rotation, Quaternion.LookRotation(to), 360f * Time.deltaTime);
+                    if (to.magnitude > reach)
+                        body.Move(to.normalized * Mathf.Min(k_ReachWalk * Time.deltaTime, to.magnitude - reach));
+                    if (!looping && since >= k_KneelSeconds - 0.15f)
+                    {
+                        looping = true;
+                        Story(loop, 0.2f);
+                    }
+                }
+                yield return null;
+            }
+        }
+
+        /// <summary>
+        /// The stumble's clip staggers about 1.2 m backwards, which in this room put her through the furniture: her root
+        /// goes forward as her body goes back, so she sits down about where she stood. Through her controller, so it stops at a wall.
+        /// </summary>
+        IEnumerator StumbleOnTheSpot()
+        {
+            var body = m_Player.GetComponent<CharacterController>();
+            var ahead = m_Player.transform.forward;
+            for (float t = 0f; t < 1.6f; t += Time.deltaTime)
+            {
+                if (body != null && body.enabled && t > 0.3f)
+                    body.Move(ahead * (0.9f * Time.deltaTime));
+                yield return null;
+            }
+        }
+
+        /// <summary>Up off her knee and back to walking, the player's again.</summary>
+        IEnumerator GetUp()
+        {
+            if (m_Kneeling)
+            {
+                m_Kneeling = false;
+                Story("StandUpHolding", 0.25f);
+                yield return new WaitForSeconds(k_GetUpSeconds * 0.85f);
+                Story("Locomotion", 0.3f);
+            }
+            m_Player.InputEnabled = true;
+        }
+
+        /// <summary>
+        /// She goes to the side of the bed, turns along it, and lies down as the light goes: her body settles from the
+        /// bedside onto the mattress during the clip, which lies down at seat height. No collider and no foot-grounding while she does.
+        /// </summary>
+        IEnumerator LieDown()
+        {
+            m_Player.InputEnabled = false;
+            m_Interactor.enabled = false;
+            var bed = m_FlightBedBody.bounds;
+            bool alongX = bed.size.x > bed.size.z;
+            var along = (alongX ? Vector3.right : Vector3.forward) * m_BedFeet;
+            var across = alongX ? Vector3.forward : Vector3.right;
+            var player = m_Player.transform;
+            var centre = new Vector3(bed.center.x, player.position.y, bed.center.z);
+            float halfWidth = alongX ? bed.extents.z : bed.extents.x;
+            if (Vector3.Dot(player.position - centre, across) < 0f)
+                across = -across;
+            var bedside = centre + across * (halfWidth + 0.3f);
+            var from = player.position;
+            var fromTurn = player.rotation;
+            var turn = Quaternion.LookRotation(along);
+
+            if (m_Player.TryGetComponent<CharacterController>(out var body))
+                body.enabled = false;
+            if (m_DorothyAnimator != null && m_DorothyAnimator.TryGetComponent<FootGrounder>(out var grounder))
+                grounder.enabled = false;
+            const float step = 0.6f;
+            for (float t = 0f; t < step; t += Time.deltaTime)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, t / step);
+                player.SetPositionAndRotation(Vector3.Lerp(from, bedside, k), Quaternion.Slerp(fromTurn, turn, k));
+                yield return null;
+            }
+
+            Story("LieDown", 0.25f);
+            StartCoroutine(m_Hud.FadeTo(1f, k_LieSeconds));
+            float rock = m_CameraFx.SwayDegrees;
+            var lying = centre + Vector3.up * m_BedLie;
+            for (float t = 0f; t < k_LieSeconds; t += Time.deltaTime)
+            {
+                player.position = Vector3.Lerp(bedside, lying, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.35f, 1.9f, t)));
+                m_CameraFx.SwayDegrees = Mathf.Lerp(rock, rock * 0.45f, t / k_LieSeconds);
+                yield return null;
+            }
         }
 
         // ---- Tutorials ----
