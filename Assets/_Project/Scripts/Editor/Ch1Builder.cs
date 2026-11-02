@@ -229,21 +229,13 @@ namespace YBR.EditorTools
             // ---- The Witch of the North and three Munchkins (stand-ins), waiting in the trees ----
             var treeLine = Marker("TreeLine", meadow, new Vector3(-15f, k_FigureHalfHeight, -15f));
             var witch = StoryFigure("WitchOfTheNorth", meadow, treeLine.position, 45f, new Color(0.96f, 0.96f, 0.98f), k_FigureHalfHeight, new Color(0.97f, 0.97f, 1f), "Witch/SK_WitchNorth", 1f, out var witchHat);
-            // The slate her cap turns into: a framed school slate attached at her right palm.
-            // Its words are presented on the narration page until ART-128 lettering arrives.
+            // The slate she conjures: a framed school slate, hanging in the air where Ch1Director.ConjureSlate puts it
+            // (the user, 2026-11-02: not in her hand). Half as big again, to read at a distance. No collider: it is magic.
             Mat("Slate", new Color(0.2f, 0.22f, 0.23f));
             Mat("SlateFrame", new Color(0.58f, 0.42f, 0.26f));
             var slate = new GameObject("Slate");
-            slate.transform.SetParent(witch);
+            slate.transform.SetParent(meadow);
             slate.transform.SetPositionAndRotation(witch.position + witch.forward * 0.3f - Vector3.up * 0.02f, witch.rotation * Quaternion.Euler(-20f, 0f, 0f));
-            var slateHand = witch.GetComponentsInChildren<Transform>().FirstOrDefault(t => t.name == "mixamorig:RightHand");
-            if (slateHand != null)
-            {
-                // Board's lower right edge meets the palm; preserve its metre scale under Mixamo's x0.01 bones.
-                slate.transform.position = slateHand.position - witch.right * 0.20f + slate.transform.up * 0.12f;
-                slate.transform.SetParent(slateHand, true);
-                slate.AddComponent<HandHeldSlate>().Configure(slateHand, witch);
-            }
             var slateFace = Box("Face", slate.transform, slate.transform.position, new Vector3(0.4f, 0.28f, 0.015f), "Slate", collider: false);
             slateFace.transform.localRotation = Quaternion.identity;
             // GPT's chalk words (ART-128, LT_ch1_slate_zh/en) on the face Dorothy sees, swapped with the language.
@@ -268,6 +260,7 @@ namespace YBR.EditorTools
                 var rail = Box("Frame", slate.transform, slate.transform.position, size, "SlateFrame", collider: false);
                 rail.transform.SetLocalPositionAndRotation(offset, Quaternion.identity);
             }
+            slate.transform.localScale = Vector3.one * 1.5f;
             var munchkinBlues = new[] { new Color(0.28f, 0.42f, 0.82f), new Color(0.36f, 0.52f, 0.9f), new Color(0.22f, 0.34f, 0.7f) };
             var munchkins = new Transform[3];
             // Spread beside and behind her (her own frame: x across, z ahead), none hidden behind her.
@@ -364,8 +357,8 @@ namespace YBR.EditorTools
             Set(director, "m_RoadStart", roadStart);
             Set(director, "m_Road", road);
             Set(director, "m_Witch", witch);
-            Set(director, "m_WitchHat", witchHat);
             Set(director, "m_Slate", slate);
+            Set(director, "m_SlateSmoke", SlateSmoke(meadow));
             SetArray(director, "m_Munchkins", munchkins);
             SetArray(director, "m_Villagers", villagers);
             SetArray(director, "m_Birds", s_Birds.ToArray());
@@ -2132,6 +2125,25 @@ namespace YBR.EditorTools
             Set(light, "m_Dust", dust);
             Set(light, "m_Effects", effects);
             return light;
+        }
+
+        /// <summary>The Witch's smoke, made small: the puff the slate comes and goes in.</summary>
+        static ParticleSystem SlateSmoke(Transform parent)
+        {
+            var smoke = WitchSmoke(parent);
+            smoke.name = "SlateSmoke";
+            var main = smoke.main;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.9f, 1.7f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.08f, 0.32f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.18f, 0.42f);
+            main.startColor = new Color(0.86f, 0.92f, 0.94f, 0.55f);
+            var emission = smoke.emission;
+            emission.SetBursts(new[] { new ParticleSystem.Burst(0f, 12), new ParticleSystem.Burst(0.1f, 8) });
+            var shape = smoke.shape;
+            shape.shapeType = ParticleSystemShapeType.Sphere;
+            shape.radius = 0.22f;
+            shape.position = Vector3.zero;
+            return smoke;
         }
 
         /// <summary>A sunflower whose stem would grow out of a tree trunk (the trees come after the farms) is dropped.</summary>

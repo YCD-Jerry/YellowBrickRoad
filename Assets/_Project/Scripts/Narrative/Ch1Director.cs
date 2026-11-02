@@ -50,8 +50,9 @@ namespace YBR.Narrative
 
         [Header("The Witch of the North and the Munchkins")]
         [SerializeField] Transform m_Witch;
-        [SerializeField] Transform m_WitchHat;
         [SerializeField] GameObject m_Slate;
+        [Tooltip("The little smoke the slate comes and goes in.")]
+        [SerializeField] ParticleSystem m_SlateSmoke;
         [SerializeField] Transform[] m_Munchkins;
         [Tooltip("Where the Witch and the Munchkins come out of the trees (they walk up to Dorothy from that side).")]
         [SerializeField] Transform m_TreeLine;
@@ -420,13 +421,11 @@ namespace YBR.Narrative
             yield return Conversation((Dorothy, L("ch1_dor_012")));
             StopCoroutine(weeping);
 
-            // The cap on the tip of her nose, "One, two, three!", and it is a slate.
-            // Tipped forward off her head from where it sits (on the Tripo Witch it rides on her head bone).
-            yield return RotateLocal(m_WitchHat, m_WitchHat.localRotation * Quaternion.Euler(80f, 0f, 0f), 0.6f);
+            // "One, two, three!", a little smoke, and a slate hangs in the air between them; her cap stays on her head
+            // (the user, 2026-11-02: "she can keep her hat on", "let the board float in the air").
             yield return Conversation((Witch, L("ch1_witch_009")));
-            m_WitchHat.gameObject.SetActive(false);
-            m_Slate.SetActive(true);
-            AudioDirector.PlayFlat("SFX-25", 0.6f);
+            var slateFloats = StartCoroutine(ConjureSlate());
+            yield return new WaitForSeconds(k_SlateAppears);
             yield return m_Hud.ShowNarration(null, L("ch1_slate"));
             yield return Conversation(
                 (Witch, L("ch1_witch_010")),
@@ -441,6 +440,8 @@ namespace YBR.Narrative
 
             // The kiss on her forehead: an illustrated page, not acted (the user, 2026-10-31: "make it a picture
             // GPT draws, straight away"), turned with Space like the other storybook pages.
+            StopCoroutine(slateFloats);
+            PuffOfSlateSmoke();
             m_Slate.SetActive(false);
             AudioDirector.PlayFlat("SFX-25", 0.5f);
             yield return m_Hud.ShowNarration(null, new[] { L("ch1_kiss_cut") }, new Texture[] { m_KissCutArt });
@@ -464,6 +465,50 @@ namespace YBR.Narrative
             m_TotoBark.Bark();
             yield return Conversation((Dorothy, L("ch1_dor_017")));
             SetPlayerControl(true);
+        }
+
+        const float k_SlateAppears = 0.9f;
+        const float k_SlateAway = 0.95f, k_SlateHeight = 1.5f;
+
+        void PuffOfSlateSmoke()
+        {
+            if (m_SlateSmoke == null)
+                return;
+            m_SlateSmoke.transform.position = m_Slate.transform.position;
+            m_SlateSmoke.Play();
+        }
+
+        /// <summary>
+        /// The slate comes out of a little smoke in the air between the Witch and Dorothy, chalk side to her, grows to its
+        /// size with an ease-out, and hangs there, breathing slowly up and down, until it is stopped.
+        /// </summary>
+        IEnumerator ConjureSlate()
+        {
+            var toHer = Flat(m_Player.transform.position - m_Witch.position);
+            toHer = toHer.sqrMagnitude > 0.01f ? toHer.normalized : m_Witch.forward;
+            var ground = m_Witch.position - Vector3.up * FigureLift;
+            var at = ground + toHer * k_SlateAway + Vector3.up * k_SlateHeight;
+            var turn = Quaternion.LookRotation(toHer) * Quaternion.Euler(-6f, 0f, 0f);
+            var size = m_Slate.transform.localScale;
+            m_Slate.transform.SetPositionAndRotation(at, turn);
+            m_Slate.transform.localScale = size * 0.01f;
+            PuffOfSlateSmoke();
+            AudioDirector.PlayFlat("SFX-25", 0.6f);
+            yield return new WaitForSeconds(0.2f);
+            m_Slate.SetActive(true);
+            for (float t = 0f; t < 0.6f; t += Time.deltaTime)
+            {
+                float left = 1f - t / 0.6f;
+                m_Slate.transform.localScale = size * (1f - left * left * left);
+                yield return null;
+            }
+            m_Slate.transform.localScale = size;
+            for (float t = 0f; ; t += Time.deltaTime)
+            {
+                float breath = Mathf.Sin(t * Mathf.PI * 2f / 3.4f);
+                m_Slate.transform.SetPositionAndRotation(at + Vector3.up * (breath * 0.035f), turn * Quaternion.Euler(breath * 1.2f, 0f, 0f));
+                yield return null;
+            }
         }
 
         /// <summary>Her gingham, sunbonnet and the silver shoes: the Oz-clothes model takes over from the Kansas one.</summary>
