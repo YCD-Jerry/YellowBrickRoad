@@ -9,7 +9,7 @@ import bpy, sys, os
 
 root = sys.argv[sys.argv.index("--") + 1]
 pack = os.path.join(root, "Assets/_Project/Art/ThirdParty/Quaternius_TexturedTrees")
-out = os.path.join(root, "Assets/_Project/Art/Environment/Ch1")
+out = os.environ.get("BIRD_FAR_OUT", os.path.join(root, "Assets/_Project/Art/Environment/Ch1"))
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.fbx(filepath=os.path.join(pack, "Models/Tree_6.fbx"))
 tree = next(o for o in bpy.data.objects if o.type == "MESH")
@@ -40,7 +40,16 @@ r = g = b = n = 0.0
 for i in range(0, len(pixels), 4 * 7):
     if pixels[i + 3] > 0.5:
         r += pixels[i]; g += pixels[i + 1]; b += pixels[i + 2]; n += 1
-green = (r / n, g / n, b / n, 1.0)
+
+
+def to_linear(c):
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+# image.pixels of this picture are its sRGB values, and a material colour is linear: unconverted, the shell's crown baked nearly
+# white (commander, 2026-11-03). The tint is Ch1Builder.k_BirdLeafTint, which brings the pack's pale leaves to the forest's green.
+TINT = (0.73, 0.68, 0.44)
+green = tuple(to_linear(v) * t for v, t in zip((r / n, g / n, b / n), TINT)) + (1.0,)
 print("leaf green", green)
 for m in tree.data.materials:
     m.use_nodes = True

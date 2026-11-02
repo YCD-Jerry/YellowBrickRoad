@@ -350,7 +350,7 @@ namespace YBR.EditorTools
             var sunflowerField = meadow.GetComponentsInChildren<Transform>().FirstOrDefault(t => t.name == "Sunflowers");
             if (sunflowerField != null)
                 WakeSunflowers(sunflowerField);     // after the door light: the dust shares its soft material
-            BuildOzAir(meadow, RenderSettings.sun);
+            BuildOzAir(meadow);
             Set(director, "m_DoorReopen", doorReopen);
             Set(director, "m_DoorAgain", doorAgain);
             Set(director, "m_Door", doorTransform);
@@ -533,21 +533,32 @@ namespace YBR.EditorTools
         /// </summary>
         static void Ch1Horizon()
         {
+            // A painted gradient (T_OzSkyGradient.png, made by SourceArt/blender/build/oz_sky_gradient.py): a bright azure, paler
+            // and warmer down to the horizon, after ART-218 v3. The procedural sky went navy overhead, and green-yellow low down
+            // as soon as it was brightened (commander, 2026-11-03). It has no sun disc; the clouds are their own objects.
             const string path = k_MaterialDir + "/OzSky_Ch1.mat";
-            var shared = RenderSettings.skybox;
-            var sky = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (sky == null && shared != null)
+            string gradientPath = $"{k_EnvironmentArt}/T_OzSkyGradient.png";
+            if (AssetImporter.GetAtPath(gradientPath) is TextureImporter gradientImporter
+                && (gradientImporter.wrapMode != TextureWrapMode.Clamp || gradientImporter.textureCompression != TextureImporterCompression.Uncompressed || gradientImporter.mipmapEnabled))
             {
-                sky = new Material(shared);
+                gradientImporter.wrapMode = TextureWrapMode.Clamp;
+                gradientImporter.textureCompression = TextureImporterCompression.Uncompressed;
+                gradientImporter.mipmapEnabled = false;
+                gradientImporter.npotScale = TextureImporterNPOTScale.None;
+                gradientImporter.SaveAndReimport();
+            }
+            var sky = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (sky == null)
+            {
+                sky = new Material(Shader.Find("Skybox/Panoramic"));
                 AssetDatabase.CreateAsset(sky, path);
             }
-            if (sky == null)
-                return;
-            if (shared != null)
-                sky.CopyPropertiesFromMaterial(shared);
-            sky.SetFloat("_AtmosphereThickness", 0.72f);
-            sky.SetColor("_SkyTint", new Color(0.5f, 0.64f, 0.9f));
-            sky.SetColor("_GroundColor", new Color(0.36f, 0.5f, 0.32f));
+            sky.shader = Shader.Find("Skybox/Panoramic");
+            sky.SetTexture("_MainTex", AssetDatabase.LoadAssetAtPath<Texture2D>(gradientPath));
+            sky.SetFloat("_Mapping", 1f);       // latitude-longitude
+            sky.SetFloat("_ImageType", 0f);     // the whole sphere
+            sky.SetFloat("_Exposure", 1f);
+            sky.SetColor("_Tint", new Color(0.5f, 0.5f, 0.5f));
             EditorUtility.SetDirty(sky);
             RenderSettings.skybox = sky;
             RenderSettings.fogColor = new Color(0.74f, 0.84f, 0.96f);
@@ -1853,6 +1864,24 @@ namespace YBR.EditorTools
         /// solid trunk. <paramref name="perches"/> are three points on top of that limb, read from the bark: followed in from
         /// the limb's tip, 0.3, 0.92 and 1.42 m back along it (clear of the twig and the fork). <paramref name="barkTop"/> gives the top of the bark at a point near a height. Beyond its first LOD it is an opaque shell, so no leaf cards flicker.
         /// </summary>
+        /// <summary>Tree_Leaves' mean colour times this is the forest leaves' mean; bird_tree_far.py bakes the shell's green the same way.</summary>
+        static readonly Color k_BirdLeafTint = new(0.73f, 0.68f, 0.44f);
+
+        static Material BirdTreeTint(Material source, string name, Color tint)
+        {
+            string path = $"{k_MaterialDir}/{name}.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(source);
+                AssetDatabase.CreateAsset(material, path);
+            }
+            material.CopyPropertiesFromMaterial(source);
+            material.SetColor("_BaseColor", tint);
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
         static GameObject BirdTree(Transform parent, out Vector3[] perches, out System.Func<Vector3, float?> barkTop)
         {
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>(k_BirdTreeModel);
@@ -1862,6 +1891,11 @@ namespace YBR.EditorTools
             var filter = tree.GetComponentInChildren<MeshFilter>();
             var renderer = filter.GetComponent<Renderer>();
             var mesh = filter.sharedMesh;
+            // Its pack's leaves are much paler than the forest's and its trunk stands in the big crown's shadow, so the crown
+            // read as white and the trunk as black (commander, 2026-11-03): its own tinted copies, the pack's stay as they are.
+            renderer.sharedMaterials = renderer.sharedMaterials.Select(m => m.name.Contains("Bark")
+                ? BirdTreeTint(m, "Ch1_BirdTreeBark", new Color(1.55f, 1.45f, 1.3f))
+                : BirdTreeTint(m, "Ch1_BirdTreeLeaves", k_BirdLeafTint)).ToArray();
             int barkSlot = System.Array.FindIndex(renderer.sharedMaterials, m => m.name.Contains("Bark"));
             var bark = mesh.GetIndices(barkSlot);
             var verts = mesh.vertices;
@@ -2202,38 +2236,13 @@ namespace YBR.EditorTools
         }
 
         /// <summary>
-        /// The sun in the air of Chapter 1's land: soft shafts of light by the trees and over the road (SunShaft), and pollen
-        /// round Dorothy (OzAir). Light and dust only: no colliders.
+        /// The sun in the air of Chapter 1's land: pollen round Dorothy (OzAir). Dust only: no collider.
         /// </summary>
-        static void BuildOzAir(Transform meadow, Light sun)
+        static void BuildOzAir(Transform meadow)
         {
             var root = new GameObject("OzAir").transform;
             root.SetParent(meadow, false);
             var soft = AssetDatabase.LoadAssetAtPath<Material>($"{k_MaterialDir}/Ch1_DoorLight.mat");
-            var along = -sun.transform.forward;
-            var spots = new[]
-            {
-                new Vector2(9.5f, -6f), new Vector2(13f, -2f), new Vector2(15f, -10f), new Vector2(-11f, -14f), new Vector2(-17f, -7f), new Vector2(-6f, -20f),
-                new Vector2(20f, 5f), new Vector2(-20f, 12f), new Vector2(8f, 17f), new Vector2(16f, -18f), new Vector2(-14f, 4f), new Vector2(3f, -24f),
-                new Vector2(-24f, -18f), new Vector2(26f, -8f),
-            };
-            for (int i = 0; i < spots.Length; i++)
-            {
-                var shaft = GameObject.CreatePrimitive(PrimitiveType.Quad);
-                shaft.name = "SunShaft";
-                Object.DestroyImmediate(shaft.GetComponent<Collider>());
-                shaft.transform.SetParent(root, false);
-                float high = 6.5f + i % 3;
-                // Its middle up in the air along the sun's line from a point on the ground.
-                shaft.transform.position = OnGround(spots[i].x, spots[i].y) + along * high;
-                shaft.transform.localScale = new Vector3(3.2f + i % 4 * 1.1f, high * 1.7f, 1f);
-                var renderer = shaft.GetComponent<MeshRenderer>();
-                renderer.sharedMaterial = soft;
-                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                renderer.receiveShadows = false;
-                shaft.AddComponent<SunShaft>().Configure(0.075f + i % 3 * 0.02f, i * 1.7f, along);
-            }
-
             var go = new GameObject("Pollen");
             go.transform.SetParent(root, false);
             var air = go.AddComponent<ParticleSystem>();
