@@ -230,6 +230,7 @@ namespace YBR.EditorTools
             if (tinMan.GetComponentInChildren<Animator>() != null)
                 Set(director, "m_ChopClip", AssetDatabase.LoadAllAssetsAtPath("Assets/_Project/Art/Characters/TinWoodman/Animations/A_TinWoodman_Chop.fbx")
                     .OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__preview")));
+            Set(director, "m_RideClip", Ch4RideClip.Build());
             Set(director, "m_Lion", lion);
             Set(director, "m_LionFollower", lion.GetComponent<CompanionFollower>());
             Set(director, "m_LionAgent", lion.GetComponent<NavMeshAgent>());
@@ -455,8 +456,7 @@ namespace YBR.EditorTools
             float Off(Vector2[] line) => OzLand.DistanceToPolyline(flat, line, out _);
             return Off(s_Ch4RoadSouth) < 2.9f || Off(s_Ch4RoadMid) < 2.9f || Off(s_Ch4RoadNorth) < 2.9f
                 || Vector2.Distance(flat, new Vector2(k_Ch4Start.x, k_Ch4Start.z)) < 4f
-                || Mathf.Abs(p.z - k_Gulf1.Centre) < k_Gulf1.HalfWidth + 2.2f
-                || Mathf.Abs(p.z - k_Gulf2.Centre) < k_Gulf2.HalfWidth + 2.2f
+                || InGulf(p.x, p.z, 2.2f)
                 || Vector2.Distance(flat, new Vector2(k_BridgeTreeBase.x, k_BridgeTreeBase.z)) < 4.5f
                 || (Mathf.Abs(p.x - k_BridgeTreeBase.x) < 5f && p.z > k_BridgeTreeBase.z && p.z < k_BridgeTreeBase.z + 21f)   // where it falls
                 || Vector2.Distance(flat, k_LionHide) < 2.2f
@@ -469,8 +469,7 @@ namespace YBR.EditorTools
         static bool Ch4KeepClear(Vector2 at)
         {
             return Vector2.Distance(at, new Vector2(k_Ch4Start.x, k_Ch4Start.z)) < 3f
-                || Mathf.Abs(at.y - k_Gulf1.Centre) < k_Gulf1.HalfWidth + 1.5f
-                || Mathf.Abs(at.y - k_Gulf2.Centre) < k_Gulf2.HalfWidth + 1.5f
+                || InGulf(at.x, at.y, 1.5f)
                 || Vector2.Distance(at, new Vector2(k_BridgeTreeBase.x, k_BridgeTreeBase.z)) < 4f
                 || Vector2.Distance(at, k_LionHide) < 2.5f
                 || Vector2.Distance(at, k_AmbushLanding) < 3f
@@ -492,12 +491,12 @@ namespace YBR.EditorTools
             field.transform.SetParent(parent);
             GrassField.Lane Lane(Vector2[] points, float halfWidth) => new() { Points = points, HalfWidth = halfWidth };
             // The gulfs and the river as lanes too: GrassField samples OzLand, which knows nothing of the cuts.
-            Vector2[] Across(float z) => new[] { new Vector2(-70f, z), new Vector2(70f, z) };
+            Vector2[] Across(float z) => Enumerable.Range(-14, 29).Select(i => new Vector2(i * 5f, z + GulfShift(i * 5f))).ToArray();
             field.Configure(material,
                 new[] {
                     Lane(s_Ch4RoadSouth, 1.4f), Lane(s_Ch4RoadMid, 1.4f), Lane(s_Ch4RoadNorth, 1.4f),
                     Lane(Across(k_Gulf1.Centre), k_Gulf1.HalfWidth + 0.5f), Lane(Across(k_Gulf2.Centre), k_Gulf2.HalfWidth + 0.5f),
-                    Lane(Across(52f), 9f) },
+                    new GrassField.Lane { Points = new[] { new Vector2(-70f, 52f), new Vector2(70f, 52f) }, HalfWidth = 9f } },
                 // The brick modules overhang each piece's ends, so no grass there either (look round two).
                 new[] { new Vector3(k_Ch4Start.x, k_Ch4Start.z, 2f), new Vector3(k_BridgeTreeBase.x, k_BridgeTreeBase.z, 1.6f) }
                     .Concat(new[] { s_Ch4RoadSouth, s_Ch4RoadMid, s_Ch4RoadNorth }.SelectMany(r => new[] { r[0], r[r.Length - 1] }).Select(e => new Vector3(e.x, e.y, 2.4f))).ToArray(),

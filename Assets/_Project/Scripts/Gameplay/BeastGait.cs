@@ -38,6 +38,9 @@ namespace YBR.Gameplay
             m_HeadBone = headBone;
         }
 
+        /// <summary>Held on its standing frame whatever the root does (a leap: BeastLeapPose has the legs).</summary>
+        public bool Held { get; set; }
+
         void Awake()
         {
             TryGetComponent(out m_Agent);
@@ -54,8 +57,8 @@ namespace YBR.Gameplay
             else
                 speed = Time.deltaTime > 0f ? Vector3.Distance(transform.position, m_LastPosition) / Time.deltaTime : 0f;
             m_LastPosition = transform.position;
-            float target = speed < m_StandBelow ? 0f : Mathf.Clamp(speed / m_WalkSpeed, 0.5f, m_MaxRate);
-            m_Rate = Mathf.MoveTowards(m_Rate, target, Time.deltaTime / Mathf.Max(0.01f, m_Damping));
+            float target = Held || speed < m_StandBelow ? 0f : Mathf.Clamp(speed / m_WalkSpeed, 0.5f, m_MaxRate);
+            m_Rate = Held ? 0f : Mathf.MoveTowards(m_Rate, target, Time.deltaTime / Mathf.Max(0.01f, m_Damping));
             m_Animator.speed = m_Rate;
         }
 

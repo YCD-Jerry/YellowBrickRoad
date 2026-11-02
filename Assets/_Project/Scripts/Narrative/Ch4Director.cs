@@ -59,6 +59,8 @@ namespace YBR.Narrative
         [SerializeField] NavMeshAgent m_TinAgent;
         [Tooltip("His downward chop (A_TinWoodman_Chop, Mixamo, in place); empty with the box stand-in, who bows instead.")]
         [SerializeField] AnimationClip m_ChopClip;
+        [Tooltip("Sitting astride the Lion (A_RideLion); any humanoid wears it.")]
+        [SerializeField] AnimationClip m_RideClip;
 
         [Header("The Lion")]
         [SerializeField] Transform m_Lion;
@@ -372,37 +374,99 @@ namespace YBR.Narrative
         }
 
         /// <summary>
-        /// "Giving a great spring, he shot through the air" (book VII): a crouch, a parabola to
-        /// <paramref name="to"/> with his nose tipping up then down, a landing squash. Whatever sits on
-        /// his saddle flies with him.
+        /// "Giving a great spring, he shot through the air" (book VII). He gathers himself, the body sinking over folded legs, the hind
+        /// legs thrust, and he flies a true parabola with his body along its tangent, fore legs out, hind legs tucking; the fore feet
+        /// come down first and the body sinks into the landing. Whatever sits on his saddle flies with him, and stays more upright than he does.
         /// </summary>
         IEnumerator Leap(Vector3 to, float seconds, float height, bool crouch = true)
         {
             var from = m_Lion.position;
             var flat = to - from;
             flat.y = 0f;
+            float distance = flat.magnitude;
             var facing = flat.sqrMagnitude > 0.001f ? Quaternion.LookRotation(flat) : m_Lion.rotation;
+            var pose = m_Lion.GetComponent<BeastLeapPose>();
+            var gait = m_Lion.GetComponent<BeastGait>();
+            if (gait != null)
+                gait.Held = true;
+            void Pose(float sink, float fore, float hind)
+            {
+                m_LionVisual.localPosition = Vector3.down * (sink * k_LionCrouchDrop);
+                if (pose != null)
+                {
+                    pose.Crouch = sink;
+                    pose.ForeReach = fore;
+                    pose.HindReach = hind;
+                }
+            }
+            // The body turns about its middle, not its feet.
+            void Place(Vector3 feet, float pitch)
+            {
+                var turned = facing * Quaternion.Euler(pitch, 0f, 0f);
+                m_Lion.SetPositionAndRotation(feet + Vector3.up * k_LionMiddle - turned * Vector3.up * k_LionMiddle, turned);
+                if (m_LionSaddle != null)
+                    m_LionSaddle.localRotation = Quaternion.Euler(-pitch * 0.6f, 0f, 0f);
+            }
             if (crouch)
             {
                 yield return Face(m_Lion, to, 0.3f);
-                yield return Squash(0.76f, 0.4f);
+                // Down slowly, a beat held, then up and out fast.
+                for (float t = 0f; t < k_LionGather; t += Time.deltaTime)
+                {
+                    float k = Mathf.SmoothStep(0f, 1f, t / k_LionGather);
+                    Pose(k, 0f, 12f * k);
+                    Place(from, 7f * k);        // haunches low
+                    yield return null;
+                }
+                yield return new WaitForSeconds(0.1f);
+                for (float t = 0f; t < k_LionThrust; t += Time.deltaTime)
+                {
+                    float k = t / k_LionThrust;
+                    k *= k;
+                    Pose(1f - k, 40f * k, Mathf.Lerp(12f, -50f, k));
+                    Place(from, Mathf.Lerp(7f, -24f, k));
+                    yield return null;
+                }
             }
+            float slope = distance > 0.01f ? 4f * height / distance : 0f;
             for (float t = 0f; t < seconds; t += Time.deltaTime)
             {
                 float k = t / seconds;
                 var p = Vector3.Lerp(from, to, k);
                 p.y += height * 4f * k * (1f - k);
-                float pitch = Mathf.Lerp(-24f, 30f, k);
-                m_Lion.SetPositionAndRotation(p, facing * Quaternion.Euler(pitch, 0f, 0f));
-                float stretch = Mathf.Sin(Mathf.PI * k);
-                m_LionVisual.localScale = new Vector3(1f, 1f + 0.08f * stretch, 1f + 0.2f * stretch);
+                // Along the curve's tangent, kept a little shallower than it is.
+                float pitch = -Mathf.Atan(slope * (1f - 2f * k)) * Mathf.Rad2Deg * 0.72f;
+                Place(p, pitch);
+                Pose(0f, Mathf.Lerp(46f, 22f, Mathf.Sin(Mathf.PI * k)) + 18f * Mathf.SmoothStep(0.6f, 1f, k), Mathf.Lerp(-50f, 34f, Mathf.SmoothStep(0f, 0.55f, k)) - 26f * Mathf.SmoothStep(0.8f, 1f, k));
                 yield return null;
             }
-            m_Lion.SetPositionAndRotation(to, facing);
-            m_LionVisual.localScale = Vector3.one;
             AudioDirector.PlayAt("SFX-23", to, 0.7f);
-            yield return Squash(0.88f, 0.22f);
+            // Into the landing and up out of it.
+            const float sink = 0.16f, rise = 0.42f;
+            for (float t = 0f; t < sink; t += Time.deltaTime)
+            {
+                float k = t / sink;
+                Pose(0.75f * k * (2f - k), Mathf.Lerp(40f, 0f, k), Mathf.Lerp(8f, 10f, k));
+                Place(to, Mathf.Lerp(16f, 3f, k));
+                yield return null;
+            }
+            for (float t = 0f; t < rise; t += Time.deltaTime)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, t / rise);
+                Pose(0.75f * (1f - k), 0f, 10f * (1f - k));
+                Place(to, 3f * (1f - k));
+                yield return null;
+            }
+            Pose(0f, 0f, 0f);
+            Place(to, 0f);
+            if (gait != null)
+                gait.Held = false;
         }
+
+        /// <summary>The first gulf's leap: an arc this high takes about this long under a slightly generous gravity (13 m/s^2).</summary>
+        const float k_GulfLeapHeight = 2.4f, k_GulfLeapSeconds = 1.2f;
+        /// <summary>How far the body sinks in a full crouch, m; where it turns about in the air, above the feet; seconds of gathering and of thrust.</summary>
+        const float k_LionCrouchDrop = 0.3f, k_LionMiddle = 0.75f, k_LionGather = 0.55f, k_LionThrust = 0.12f;
 
         /// <summary>A short rush at <paramref name="target"/>, stopping a pace short.</summary>
         IEnumerator Lunge(Vector3 target)
@@ -589,43 +653,152 @@ namespace YBR.Narrative
 
         // ---- 4-4 ----
 
-        /// <summary>A figure climbs onto the Lion's back (off its mesh, parented to the saddle) with a little hop.</summary>
+        /// <summary>The seated pose laid over a rider's own controller, per rider (the same trick as Chop).</summary>
+        readonly Dictionary<Animator, (PlayableGraph graph, AnimationMixerPlayable mixer)> m_Riding = new();
+
+        /// <summary>Hips above the feet's root, as a share of the figure's human scale, in the ride pose (A_RideLion).</summary>
+        const float k_RideHipsY = 0.67f, k_RideHipsZ = 0.14f;
+
+        /// <summary>Where a figure's root goes on the saddle, for its hips to sit there: its own size decides.</summary>
+        static Vector3 RideSeat(Animator animator, float along)
+        {
+            float scale = animator != null && animator.isHuman ? animator.humanScale : 1f;
+            return new Vector3(0f, -k_RideHipsY * scale, along - k_RideHipsZ * scale);
+        }
+
+        void BeginRide(Animator animator)
+        {
+            if (animator == null || m_RideClip == null || m_Riding.ContainsKey(animator))
+                return;
+            var graph = PlayableGraph.Create("Ride");
+            graph.SetTimeUpdateMode(DirectorUpdateMode.GameTime);
+            var output = AnimationPlayableOutput.Create(graph, "Ride", animator);
+            var mixer = AnimationMixerPlayable.Create(graph, 2);
+            var own = AnimatorControllerPlayable.Create(graph, animator.runtimeAnimatorController);
+            own.SetFloat("Speed", 0f);
+            var clip = AnimationClipPlayable.Create(graph, m_RideClip);
+            clip.SetApplyFootIK(false);
+            graph.Connect(own, 0, mixer, 0);
+            graph.Connect(clip, 0, mixer, 1);
+            mixer.SetInputWeight(0, 1f);
+            mixer.SetInputWeight(1, 0f);
+            output.SetSourcePlayable(mixer);
+            graph.Play();
+            m_Riding[animator] = (graph, mixer);
+        }
+
+        void RideWeight(Animator animator, float weight)
+        {
+            if (animator != null && m_Riding.TryGetValue(animator, out var ride))
+            {
+                ride.mixer.SetInputWeight(0, 1f - weight);
+                ride.mixer.SetInputWeight(1, weight);
+            }
+        }
+
+        void EndRide(Animator animator)
+        {
+            if (animator != null && m_Riding.TryGetValue(animator, out var ride))
+            {
+                ride.graph.Destroy();
+                m_Riding.Remove(animator);
+            }
+        }
+
+        void OnDestroy()
+        {
+            foreach (var ride in m_Riding.Values)
+                if (ride.graph.IsValid())
+                    ride.graph.Destroy();
+            m_Riding.Clear();
+        }
+
+        /// <summary>He kneels; a figure climbs onto his back (off its mesh, parented to the saddle), settling into the seat as it goes; he rises.</summary>
         IEnumerator Mount(Transform who, NavMeshAgent agent, Vector3 offset)
         {
             agent.enabled = false;
-            var from = who.position;
-            var fromRot = who.rotation;
-            const float seconds = 0.7f;
-            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            var animator = who.GetComponentInChildren<Animator>();
+            BeginRide(animator);
+            yield return ClimbOn(who, animator, RideSeat(animator, offset.z), null, Vector3.zero);
+        }
+
+        /// <summary>The climb both Mount and MountDorothy use: <paramref name="also"/> (Toto) is carried up beside.</summary>
+        IEnumerator ClimbOn(Transform who, Animator animator, Vector3 seat, Transform also, Vector3 alsoAt)
+        {
+            var pose = m_Lion.GetComponent<BeastLeapPose>();
+            var gait = m_Lion.GetComponent<BeastGait>();
+            if (gait != null)
+                gait.Held = true;
+            const float kneel = 0.45f, climb = 0.85f, stand = 0.45f;
+            for (float t = 0f; t < kneel; t += Time.deltaTime)
             {
-                float k = Mathf.SmoothStep(0f, 1f, t / seconds);
-                var target = m_LionSaddle.TransformPoint(offset);
-                var p = Vector3.Lerp(from, target, k);
-                p.y += 0.7f * Mathf.Sin(Mathf.PI * k);
-                who.SetPositionAndRotation(p, Quaternion.Slerp(fromRot, m_LionSaddle.rotation, k));
+                float k = Mathf.SmoothStep(0f, 1f, t / kneel);
+                m_LionVisual.localPosition = Vector3.down * (0.75f * k * k_LionCrouchDrop);
+                if (pose != null)
+                    pose.Crouch = 0.75f * k;
                 yield return null;
             }
+            var from = who.position;
+            var fromRot = who.rotation;
+            var alsoFrom = also != null ? also.position : Vector3.zero;
+            for (float t = 0f; t < climb; t += Time.deltaTime)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, t / climb);
+                var p = Vector3.Lerp(from, m_LionSaddle.TransformPoint(seat), k);
+                p.y += 0.35f * Mathf.Sin(Mathf.PI * k);
+                who.SetPositionAndRotation(p, Quaternion.Slerp(fromRot, m_LionSaddle.rotation, k));
+                RideWeight(animator, Mathf.SmoothStep(0.15f, 0.85f, t / climb));
+                if (also != null)
+                {
+                    var q = Vector3.Lerp(alsoFrom, m_LionSaddle.TransformPoint(alsoAt), k);
+                    q.y += 0.5f * Mathf.Sin(Mathf.PI * k);
+                    also.SetPositionAndRotation(q, m_LionSaddle.rotation);
+                }
+                yield return null;
+            }
+            RideWeight(animator, 1f);
             who.SetParent(m_LionSaddle, true);
-            who.SetLocalPositionAndRotation(offset, Quaternion.identity);
+            who.SetLocalPositionAndRotation(seat, Quaternion.identity);
+            if (also != null)
+            {
+                also.SetParent(m_LionSaddle, true);
+                also.SetLocalPositionAndRotation(alsoAt, Quaternion.identity);
+            }
+            for (float t = 0f; t < stand; t += Time.deltaTime)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, t / stand);
+                m_LionVisual.localPosition = Vector3.down * (0.75f * (1f - k) * k_LionCrouchDrop);
+                if (pose != null)
+                    pose.Crouch = 0.75f * (1f - k);
+                yield return null;
+            }
+            m_LionVisual.localPosition = Vector3.zero;
+            if (pose != null)
+                pose.Crouch = 0f;
+            if (gait != null)
+                gait.Held = false;
         }
 
         /// <summary>A figure gets down at <paramref name="to"/> and is back on the mesh there.</summary>
         IEnumerator Dismount(Transform who, NavMeshAgent agent, Transform to)
         {
             who.SetParent(m_HomeParents.TryGetValue(who, out var home) ? home : null, true);
+            var animator = who.GetComponentInChildren<Animator>();
             var from = who.position;
             var fromRot = who.rotation;
             var target = Grounded(to.position);
             var toRot = Quaternion.Euler(0f, m_Lion.eulerAngles.y, 0f);
-            const float seconds = 0.5f;
+            const float seconds = 0.6f;
             for (float t = 0f; t < seconds; t += Time.deltaTime)
             {
                 float k = Mathf.SmoothStep(0f, 1f, t / seconds);
                 var p = Vector3.Lerp(from, target, k);
-                p.y += 0.4f * Mathf.Sin(Mathf.PI * k);
+                p.y += 0.25f * Mathf.Sin(Mathf.PI * k);
                 who.SetPositionAndRotation(p, Quaternion.Slerp(fromRot, toRot, k));
+                RideWeight(animator, 1f - k);
                 yield return null;
             }
+            EndRide(animator);
             who.SetPositionAndRotation(target, toRot);
             OntoNavMesh(agent, target);
         }
@@ -647,36 +820,38 @@ namespace YBR.Narrative
             var animator = m_Player.GetComponentInChildren<Animator>();
             if (animator != null && animator.runtimeAnimatorController != null)
                 animator.SetFloat("Speed", 0f);
-            var who = Player;
-            var toto = m_Toto.transform;
-            var from = who.position;
-            var fromRot = who.rotation;
-            var totoFrom = toto.position;
-            var totoOffset = new Vector3(0.3f, 0.35f, 0.3f);
-            const float seconds = 0.8f;
-            for (float t = 0f; t < seconds; t += Time.deltaTime)
-            {
-                float k = Mathf.SmoothStep(0f, 1f, t / seconds);
-                var p = Vector3.Lerp(from, m_LionSaddle.position, k);
-                p.y += 0.6f * Mathf.Sin(Mathf.PI * k);
-                who.SetPositionAndRotation(p, Quaternion.Slerp(fromRot, m_LionSaddle.rotation, k));
-                var tp = Vector3.Lerp(totoFrom, m_LionSaddle.TransformPoint(totoOffset), k);
-                tp.y += 0.5f * Mathf.Sin(Mathf.PI * k);
-                toto.SetPositionAndRotation(tp, m_LionSaddle.rotation);
-                yield return null;
-            }
-            who.SetParent(m_LionSaddle, true);
-            who.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
-            toto.SetParent(m_LionSaddle, true);
-            toto.SetLocalPositionAndRotation(totoOffset, Quaternion.identity);
+            BeginRide(animator);
+            // Toto sits in front of her, between her arms, on the mane.
+            var toto = m_Toto.GetComponentInChildren<Animator>();
+            if (toto != null && toto.runtimeAnimatorController != null)
+                toto.SetBool("Sit", true);
+            yield return ClimbOn(Player, animator, RideSeat(animator, 0f), m_Toto.transform, new Vector3(0f, -0.03f, 0.42f));
         }
 
-        void DismountDorothy(Transform to)
+        IEnumerator DismountDorothy(Transform to)
         {
             var who = Player;
             who.SetParent(m_HomeParents.TryGetValue(who, out var home) ? home : null, true);
+            var animator = m_Player.GetComponentInChildren<Animator>();
             var target = Grounded(to.position);
             var facing = Quaternion.Euler(0f, m_Lion.eulerAngles.y, 0f);
+            // She slides down his side and stands; Toto jumps down after her.
+            var from = who.position;
+            var fromRot = who.rotation;
+            const float seconds = 0.6f;
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, t / seconds);
+                var p = Vector3.Lerp(from, target, k);
+                p.y += 0.25f * Mathf.Sin(Mathf.PI * k);
+                who.SetPositionAndRotation(p, Quaternion.Slerp(fromRot, facing, k));
+                RideWeight(animator, 1f - k);
+                yield return null;
+            }
+            EndRide(animator);
+            var totoAnimator = m_Toto.GetComponentInChildren<Animator>();
+            if (totoAnimator != null && totoAnimator.runtimeAnimatorController != null)
+                totoAnimator.SetBool("Sit", false);
             m_Player.enabled = true;
             m_Player.Teleport(target, facing);
             if (m_Player.TryGetComponent<HumanoidAnimator>(out var walkAnim))
@@ -720,10 +895,10 @@ namespace YBR.Narrative
             m_LionFollower.Stay();
             m_LionFollower.enabled = false;
             m_LionAgent.enabled = false;        // off the mesh while he flies
-            yield return Leap(Grounded(m_LionLand1.position), 1.1f, 3.2f);
+            yield return Leap(Grounded(m_LionLand1.position), k_GulfLeapSeconds, k_GulfLeapHeight);
             yield return Dismount(m_Scarecrow, m_ScarecrowAgent, m_DismountScarecrow);
             yield return new WaitForSeconds(0.3f);
-            yield return Leap(Grounded(m_LionStand1.position), 1.1f, 3.2f);
+            yield return Leap(Grounded(m_LionStand1.position), k_GulfLeapSeconds, k_GulfLeapHeight);
             yield return Face(m_Lion, Player.position, 0.3f);
             yield return m_Hud.ShowNarration(null, L("ch4_narr_jump1"));
             yield return Conversation((Lion, L("ch4_lion_022")));
@@ -735,12 +910,12 @@ namespace YBR.Narrative
             m_Hud.ClearObjective();
             SetPlayerControl(false);
             yield return MountDorothy();
-            yield return Leap(Grounded(m_LionLand1.position), 1.25f, 3.4f);
-            DismountDorothy(m_DismountDorothy);
+            yield return Leap(Grounded(m_LionLand1.position), k_GulfLeapSeconds, k_GulfLeapHeight);
+            yield return DismountDorothy(m_DismountDorothy);
             yield return new WaitForSeconds(0.3f);
             yield return m_Hud.ShowNarration(null, L("ch4_narr_jump2"));
             yield return Conversation((Dorothy, L("ch4_dor_015")));
-            yield return Leap(Grounded(m_LionStand1.position), 1.1f, 3.2f);
+            yield return Leap(Grounded(m_LionStand1.position), k_GulfLeapSeconds, k_GulfLeapHeight);
             SetPlayerControl(true);
 
             // Third, the Tin Woodman, called for from the far bank.
@@ -750,7 +925,7 @@ namespace YBR.Narrative
             SetPlayerControl(false);
             yield return Face(Player, m_Lion.position, 0.3f);
             yield return Mount(m_TinMan, m_TinAgent, new Vector3(0f, 0.05f, -0.15f));
-            yield return Leap(Grounded(m_LionLand1.position), 1.2f, 3.2f);
+            yield return Leap(Grounded(m_LionLand1.position), k_GulfLeapSeconds, k_GulfLeapHeight);
             yield return Dismount(m_TinMan, m_TinAgent, m_DismountTin);
             OntoNavMesh(m_LionAgent, m_Lion.position);
             m_LionFollower.enabled = true;

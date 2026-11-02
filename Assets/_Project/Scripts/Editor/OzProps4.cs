@@ -19,25 +19,27 @@ namespace YBR.EditorTools
     {
         // ---------------------------------------------------------------- The land with its gulfs
 
-        /// <summary>A gulf across the road, running the whole width of the land: full depth over BedHalf, banks out to HalfWidth.</summary>
+        /// <summary>A gulf across the road, bending away either side of it (GulfShift): full depth over BedHalf, banks out to HalfWidth.
+        /// As good as bottomless (the user, 2026-11-02: 「万丈深渊」): the cut goes far below where the walls have faded to black.</summary>
         struct Gulf
         {
             public float Centre, HalfWidth, BedHalf, Depth;
         }
 
-        static readonly Gulf k_Gulf1 = new() { Centre = -10f, HalfWidth = 3.5f, BedHalf = 2f, Depth = 7f };
-        static readonly Gulf k_Gulf2 = new() { Centre = 18f, HalfWidth = 5f, BedHalf = 3.5f, Depth = 8f };
+        static readonly Gulf k_Gulf1 = new() { Centre = -10f, HalfWidth = 3.5f, BedHalf = 2.7f, Depth = 26f };
+        static readonly Gulf k_Gulf2 = new() { Centre = 18f, HalfWidth = 5f, BedHalf = 4.2f, Depth = 26f };
         /// <summary>The river bed's height; the water stands a little above it.</summary>
         const float k_RiverBed = -2.6f;
         const float k_RiverWater = -1.7f;
         const float k_RiverNear = 44f, k_RiverFull = 47f, k_RiverFarBank = 57f, k_RiverFar = 60f;
 
-        static float GulfDip(Gulf gulf, float z)
+        static float GulfDip(Gulf gulf, float x, float z)
         {
-            float distance = Mathf.Abs(z - gulf.Centre);
-            if (distance >= gulf.HalfWidth)
+            float keeps = GulfKeeps(x), narrow = GulfNarrows(x);
+            float distance = Mathf.Abs(z - gulf.Centre - GulfShift(x));
+            if (keeps <= 0f || distance >= gulf.HalfWidth * narrow)
                 return 0f;
-            return gulf.Depth * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(gulf.BedHalf, gulf.HalfWidth, distance)));
+            return keeps * gulf.Depth * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(gulf.BedHalf * narrow, gulf.HalfWidth * narrow, distance)));
         }
 
         /// <summary>
@@ -47,7 +49,7 @@ namespace YBR.EditorTools
         /// </summary>
         static float Ch4Ground(float x, float z)
         {
-            float g = OzLand.GroundHeight(x, z) - GulfDip(k_Gulf1, z) - GulfDip(k_Gulf2, z);
+            float g = OzLand.GroundHeight(x, z) - GulfDip(k_Gulf1, x, z) - GulfDip(k_Gulf2, x, z);
             if (z <= k_RiverNear)
                 return g;
             if (z < k_RiverFull)
@@ -80,16 +82,20 @@ namespace YBR.EditorTools
                     vertices[j * (across + 1) + i] = OnGround4(x, z);
                     uvs[j * (across + 1) + i] = new Vector2((float)i / across, (float)j / deep);
                 }
-            var triangles = new int[across * deep * 6];
-            int t = 0;
+            // The cells that fall into a gulf are a mesh of their own, solid but not drawn: the rock walls (Ch4Landscape) are what is
+            // seen there, and these long streaked faces showed through them.
+            var triangles = new List<int>(across * deep * 6);
+            var cut = new List<int>();
             for (int j = 0; j < deep; j++)
                 for (int i = 0; i < across; i++)
                 {
                     int a = j * (across + 1) + i, c = a + across + 1;
-                    triangles[t++] = a; triangles[t++] = c; triangles[t++] = a + 1;
-                    triangles[t++] = a + 1; triangles[t++] = c; triangles[t++] = c + 1;
+                    float x = OzLand.GroundWest + i, z = OzLand.GroundSouth + j;
+                    bool falls = GulfDip(k_Gulf1, x, z) + GulfDip(k_Gulf1, x + 1f, z) + GulfDip(k_Gulf1, x, z + 1f) + GulfDip(k_Gulf1, x + 1f, z + 1f)
+                        + GulfDip(k_Gulf2, x, z) + GulfDip(k_Gulf2, x + 1f, z) + GulfDip(k_Gulf2, x, z + 1f) + GulfDip(k_Gulf2, x + 1f, z + 1f) > 0.2f;
+                    (falls ? cut : triangles).AddRange(new[] { a, c, a + 1, a + 1, c, c + 1 });
                 }
-            var mesh = new Mesh { name = "Ch4_Ground", vertices = vertices, uv = uvs, triangles = triangles };
+            var mesh = new Mesh { name = "Ch4_Ground", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32, vertices = vertices, uv = uvs, triangles = triangles.ToArray() };
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
             var ground = new GameObject("Ground", typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider));
@@ -98,6 +104,12 @@ namespace YBR.EditorTools
             ground.GetComponent<MeshFilter>().sharedMesh = mesh;
             ground.GetComponent<MeshCollider>().sharedMesh = mesh;
             ground.GetComponent<Renderer>().sharedMaterial = s_Materials[material];
+            var cutMesh = new Mesh { name = "Ch4_GroundCut", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32, vertices = vertices, triangles = cut.ToArray() };
+            cutMesh.RecalculateBounds();
+            var cutSolid = new GameObject("GroundGulfCut", typeof(MeshCollider));
+            cutSolid.transform.SetParent(parent);
+            cutSolid.layer = k_HouseLayer;
+            cutSolid.GetComponent<MeshCollider>().sharedMesh = cutMesh;
 
             // The land's edges: invisible walls west, east and south (the river stops the north).
             var boundary = new GameObject("Boundary").transform;
@@ -108,8 +120,7 @@ namespace YBR.EditorTools
         }
 
         /// <summary>
-        /// A gulf's dressing: a few stones on its bed and ledges (not solid) and an invisible wall along each
-        /// bank so nobody walks off the edge (default layer: baked into the NavMesh, so the companions
+        /// A gulf's invisible wall along each bank, following its bend, so nobody walks off the edge (default layer: baked into the NavMesh, so the companions
         /// stop there too). <paramref name="gapX"/> and <paramref name="gapWidth"/> leave an opening where
         /// the bridge will lie, closed by two "Gate" pieces (returned) until the tree is down.
         /// </summary>
@@ -118,60 +129,33 @@ namespace YBR.EditorTools
             var root = new GameObject(name).transform;
             root.SetParent(parent);
             root.position = Vector3.zero;        // children are placed in world units
-            var random = new System.Random(seed);
-            float Range(float a, float b) => a + (float)random.NextDouble() * (b - a);
-            var rocks = new GameObject("Rocks").transform;
-            rocks.SetParent(root);
-            // The walls are one rock face (Ch4Landscape.cs). Here only a few stones, Quaternius (CC0), in proportion: they used to be
-            // stretched up to four times their width, a row of melted pillars (the user, 2026-11-02). None solid: nobody can
-            // reach them past the bank walls. Their tops stay below the rim, so the way over is never in their way.
-            GameObject Stone(Vector3 at, float size)
-            {
-                var asset = NatureArt.Model(NatureArt.Rocks[random.Next(NatureArt.Rocks.Length)]);
-                if (asset == null)
-                    return null;
-                var stone = (GameObject)PrefabUtility.InstantiatePrefab(asset, rocks);
-                stone.transform.SetPositionAndRotation(at, Quaternion.identity);
-                stone.transform.localScale = Vector3.one;
-                var box = stone.GetComponentsInChildren<Renderer>().Select(r => r.bounds).Aggregate((a, b) => { a.Encapsulate(b); return a; }).size;
-                float fit = size / Mathf.Max(box.x, box.y, box.z);
-                stone.transform.localScale = new Vector3(fit * Range(0.9f, 1.12f), fit * Range(0.9f, 1.12f), fit * Range(0.9f, 1.12f));
-                stone.transform.rotation = Quaternion.Euler(Range(-10f, 10f), Range(0f, 360f), Range(-10f, 10f));
-                foreach (var renderer in stone.GetComponentsInChildren<Renderer>())
-                    renderer.sharedMaterial = s_Materials[random.NextDouble() < 0.6 ? "Ch4_Cliff" : "Ch4_CliffDark"];
-                foreach (var collider in stone.GetComponentsInChildren<Collider>())
-                    Object.DestroyImmediate(collider);
-                return stone;
-            }
-            for (int i = 0; i < 16; i++)
-            {
-                float x = Range(-64f, 64f), z = gulf.Centre + Range(-gulf.BedHalf * 0.8f, gulf.BedHalf * 0.8f);
-                double kind = random.NextDouble();
-                Stone(OnGround4(x, z, -0.25f), kind < 0.6 ? Range(0.8f, 1.6f) : kind < 0.9 ? Range(1.8f, 2.6f) : Range(3f, 3.8f));
-            }
-            foreach (float side in new[] { -1f, 1f })
-                for (int i = 0; i < 7; i++)
-                {
-                    // On the ledges, part way down.
-                    float x = Range(-64f, 64f);
-                    Stone(OnGround4(x, gulf.Centre + side * (gulf.BedHalf + (gulf.HalfWidth - gulf.BedHalf) * Range(0.3f, 0.55f)), -0.2f), Range(0.7f, 1.5f));
-                }
             var gates = new List<GameObject>();
             var walls = new GameObject("BankWalls").transform;
             walls.SetParent(root);
             foreach (float side in new[] { -1f, 1f })
             {
-                float z = gulf.Centre + side * (gulf.HalfWidth + 0.25f);
-                float y = OzLand.GroundHeight(0f, z) + 1.5f;
+                // In straight pieces along the bank, short where it bends.
+                void Run(float from, float to)
+                {
+                    int pieces = Mathf.Max(1, Mathf.CeilToInt((to - from) / 3f));
+                    for (int i = 0; i < pieces; i++)
+                    {
+                        float x0 = Mathf.Lerp(from, to, (float)i / pieces), x1 = Mathf.Lerp(from, to, (i + 1f) / pieces);
+                        Vector3 At(float x) { float z = gulf.Centre + GulfShift(x) + side * (gulf.HalfWidth + 0.25f); return new Vector3(x, OzLand.GroundHeight(x, z) + 1.5f, z); }
+                        var (a, b) = (At(x0), At(x1));
+                        var along = b - a;
+                        Slab("BankWall", walls, (a + b) / 2f, new Vector3(new Vector2(along.x, along.z).magnitude + 0.3f, 3.4f, 0.5f), null, new Vector3(0f, -Mathf.Atan2(along.z, along.x) * Mathf.Rad2Deg, 0f), collider: true).GetComponent<Renderer>().enabled = false;
+                    }
+                }
                 if (gapWidth <= 0f)
                 {
-                    Slab("BankWall", walls, new Vector3(0f, y, z), new Vector3(140f, 3.4f, 0.5f), null, null, collider: true).GetComponent<Renderer>().enabled = false;
+                    Run(OzLand.GroundWest, OzLand.GroundEast);
                     continue;
                 }
-                float left = gapX - gapWidth / 2f, right = gapX + gapWidth / 2f;
-                Slab("BankWall", walls, new Vector3((left + OzLand.GroundWest) / 2f, y, z), new Vector3(left - OzLand.GroundWest, 3.4f, 0.5f), null, null, collider: true).GetComponent<Renderer>().enabled = false;
-                Slab("BankWall", walls, new Vector3((right + OzLand.GroundEast) / 2f, y, z), new Vector3(OzLand.GroundEast - right, 3.4f, 0.5f), null, null, collider: true).GetComponent<Renderer>().enabled = false;
-                var gate = Slab("Gate", walls, new Vector3(gapX, y, z), new Vector3(gapWidth + 0.2f, 3.4f, 0.5f), null, null, collider: true);
+                float left = gapX - gapWidth / 2f, right = gapX + gapWidth / 2f, gateZ = gulf.Centre + side * (gulf.HalfWidth + 0.25f);
+                Run(OzLand.GroundWest, left);
+                Run(right, OzLand.GroundEast);
+                var gate = Slab("Gate", walls, new Vector3(gapX, OzLand.GroundHeight(gapX, gateZ) + 1.5f, gateZ), new Vector3(gapWidth + 0.2f, 3.4f, 0.5f), null, null, collider: true);
                 gate.GetComponent<Renderer>().enabled = false;
                 gates.Add(gate);
             }
@@ -472,10 +456,13 @@ namespace YBR.EditorTools
                     if (bone != null)
                         head.position = bone.position;
                     root.AddComponent<BeastGait>().Configure(animator, 2.0f, head, bone);
+                    // Tripo's quadruped rig: 0 the fore legs, 1 the hind; bone 0 of each the upper leg, bone 1 the lower.
+                    Transform[] Limb(int leg, int bonePart) => model.GetComponentsInChildren<Transform>().Where(t => t.name.EndsWith($"{leg}_Left_Limb_{bonePart}") || t.name.EndsWith($"{leg}_Right_Limb_{bonePart}")).ToArray();
+                    root.AddComponent<BeastLeapPose>().Configure(Limb(0, 0), Limb(0, 1), Limb(1, 0), Limb(1, 1));
                 }
                 parts = new LionParts { Visual = visual, Head = head, HeadRenderer = renderer, BodyRenderer = renderer };
                 parts.Saddle = Marker("Saddle", visual, Vector3.zero);
-                parts.Saddle.localPosition = new Vector3(0f, size.y * 0.6f, -size.z * 0.12f);
+                parts.Saddle.localPosition = new Vector3(0f, size.y * 0.635f, -size.z * 0.06f);    // on his back, just behind the mane
                 parts.Nose = Marker("Nose", head, Vector3.zero);
                 parts.Nose.localPosition = new Vector3(0f, -size.y * 0.08f, size.z * 0.15f);
             }
@@ -1095,8 +1082,9 @@ namespace YBR.EditorTools
                             continue;       // a gap: a sun fleck
                         var crown = new GameObject("Crown");
                         crown.transform.SetParent(shade);
-                        float y = Ch4Ground(x, z) + Range(11f, 15f);
-                        crown.transform.SetPositionAndRotation(new Vector3(x + Range(-1.2f, 1.2f), y, z + Range(-1.2f, 1.2f)), Quaternion.Euler(0f, Range(0f, 360f), 0f));
+                        float bent = z + GulfShift(x);
+                        float y = OzLand.GroundHeight(x, bent) + Range(11f, 15f);
+                        crown.transform.SetPositionAndRotation(new Vector3(x + Range(-1.2f, 1.2f), y, bent + Range(-1.2f, 1.2f)), Quaternion.Euler(0f, Range(0f, 360f), 0f));
                         crown.transform.localScale = new Vector3(Range(3.5f, 5f), Range(1f, 1.6f), Range(3.5f, 5f));
                         crown.AddComponent<MeshFilter>().sharedMesh = shadeMesh;
                         var renderer = crown.AddComponent<MeshRenderer>();

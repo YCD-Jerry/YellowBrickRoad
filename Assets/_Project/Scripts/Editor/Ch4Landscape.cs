@@ -7,11 +7,12 @@ using YBR.Gameplay;
 namespace YBR.EditorTools
 {
     /// <summary>
-    /// Chapter 4's gulfs as rock and what lies beyond the land (the user, 2026-11-02: 「下面的大石块比较丑，另外远方空空如也」):
-    /// one continuous cliff face down each wall, following the ground's own cut, with ledges and a moss band; a dark bed under
-    /// thin mist; the gulfs running on past the land's edge, bending away into the woods; and past the edge the forest's
-    /// far shells, a far line of crowns and hills that the fog takes. Generated like the land itself. Nothing here is solid
-    /// except the first band of trees, which stands where she can walk.
+    /// Chapter 4's gulfs as rock and what lies beyond the land. Each wall is real relief (the user, 2026-11-02: 「那个悬崖壁其实就是
+    /// 一个贴图」): strata that step in and out, blocks, joints, ledges, on a dense grid. They fade to black with depth over a
+    /// black floor (「万丈深渊」), and each gulf bends away either side of the road, so the eye stops at the bend (「只能看到那个
+    /// 拐弯的地方」), and pinches out unseen in the woods. Past the land's edge the forest's far shells, a far line of crowns and
+    /// hills that the fog takes (k_Ch4FarScenery). Generated like the land itself. Nothing here is solid except the first band
+    /// of trees, which stands where she can walk.
     /// </summary>
     public static partial class Ch0GrayboxBuilder
     {
@@ -22,18 +23,30 @@ namespace YBR.EditorTools
         /// <summary>Metres of wall one repeat of the strata covers.</summary>
         const float k_CliffTile = 7f;
 
-        /// <summary>Where a gulf stops being cut (m from the road's line) and how far it has bent aside by then.</summary>
-        const float k_GulfBendFrom = 70f, k_GulfEnd = 170f, k_GulfBend = 45f;
+        /// <summary>The woods beyond the land's edge (merged far trees, crowns and hills). The bends hide most of it from the road;
+        /// kept on for the land's edge and the river. Off: nothing past the land but its ground and the far bank's.</summary>
+        const bool k_Ch4FarScenery = true;
 
-        /// <summary>The gulfs' sideways bend past the land's edge: the same for both, so they stay parallel and the far land's rows can follow them.</summary>
+        /// <summary>Where a gulf begins to bend (m from the road's line), where the curve gives way to a straight run, and where it has pinched out.</summary>
+        const float k_GulfBendFrom = 20f, k_GulfBendTo = 55f, k_GulfEnd = 95f;
+
+        /// <summary>How far south a gulf has bent at x: nothing at the road, more than its own width by x 40, so its far wall closes the view along it.
+        /// South on both sides: the two gulfs stay parallel, and neither runs into the river.</summary>
         static float GulfShift(float x)
         {
-            float past = Mathf.Max(0f, Mathf.Abs(x) - k_GulfBendFrom) / (k_GulfEnd - k_GulfBendFrom);
-            return Mathf.Sign(x) * past * past * k_GulfBend;
+            const float curve = 0.0133f, run = 0.7f;
+            float from = Mathf.Abs(x) - k_GulfBendFrom;
+            if (from <= 0f)
+                return 0f;
+            float span = k_GulfBendTo - k_GulfBendFrom;
+            return from < span ? -curve * from * from : -(curve * span * span + run * (from - span));
         }
 
         /// <summary>How much of its depth a gulf keeps at x: all of it on the land, none at its far ends.</summary>
-        static float GulfKeeps(float x) => 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(k_GulfBendFrom + 25f, k_GulfEnd - 5f, Mathf.Abs(x)));
+        static float GulfKeeps(float x) => 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(76f, k_GulfEnd, Mathf.Abs(x)));
+
+        /// <summary>How much of its width: it closes as it ends, a crack that pinches out.</summary>
+        static float GulfNarrows(float x) => 0.15f + 0.85f * GulfKeeps(x);
 
         /// <summary>The far bank past the land: low rolling ground, with a shallow valley along the road and the hills either side of it.</summary>
         static float FarBankRise(float x, float z)
@@ -58,8 +71,7 @@ namespace YBR.EditorTools
             if (Mathf.Abs(x) <= 70f && z >= OzLand.GroundSouth && z <= OzLand.GroundNorth)
                 return Ch4Ground(x, z);
             float past = Mathf.Max(0f, Mathf.Abs(x) - 70f) / 90f;
-            float shifted = z - GulfShift(x);
-            return OzLand.Height(x, z) + past * past * 6f - (GulfDip(k_Gulf1, shifted) + GulfDip(k_Gulf2, shifted)) * GulfKeeps(x);
+            return OzLand.Height(x, z) + past * past * 6f - GulfDip(k_Gulf1, x, z) - GulfDip(k_Gulf2, x, z);
         }
 
         /// <summary>Is (x, z) in or at a gulf, on the land or past it?</summary>
@@ -67,93 +79,22 @@ namespace YBR.EditorTools
         {
             if (GulfKeeps(x) <= 0.01f)
                 return false;
-            float shifted = z - GulfShift(x);
-            return Mathf.Abs(shifted - k_Gulf1.Centre) < k_Gulf1.HalfWidth + margin || Mathf.Abs(shifted - k_Gulf2.Centre) < k_Gulf2.HalfWidth + margin;
+            float shifted = z - GulfShift(x), narrow = GulfNarrows(x);
+            return Mathf.Abs(shifted - k_Gulf1.Centre) < k_Gulf1.HalfWidth * narrow + margin || Mathf.Abs(shifted - k_Gulf2.Centre) < k_Gulf2.HalfWidth * narrow + margin;
         }
 
-        /// <summary>The inverse of SmoothStep(0, 1, u).</summary>
-        static float InverseSmooth(float s) => 0.5f - Mathf.Sin(Mathf.Asin(1f - 2f * Mathf.Clamp01(s)) / 3f);
-
-        /// <summary>Triangles with flat faces and a colour at each corner.</summary>
-        sealed class FacetMesh
-        {
-            readonly List<Vector3> m_Vertices = new();
-            readonly List<Vector2> m_Uvs = new();
-            readonly List<Color> m_Colors = new();
-
-            public int Triangles => m_Vertices.Count / 3;
-
-            public void Tri(Vector3 a, Vector3 b, Vector3 c, Vector2 ua, Vector2 ub, Vector2 uc, Color ca, Color cb, Color cc)
-            {
-                m_Vertices.Add(a); m_Vertices.Add(b); m_Vertices.Add(c);
-                m_Uvs.Add(ua); m_Uvs.Add(ub); m_Uvs.Add(uc);
-                m_Colors.Add(ca); m_Colors.Add(cb); m_Colors.Add(cc);
-            }
-
-            /// <param name="rounded">Normals shared where corners meet, with tangents for a normal map; else flat faces.</param>
-            public Mesh Build(string name, bool rounded = false)
-            {
-                var mesh = new Mesh { name = name, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
-                mesh.SetVertices(m_Vertices);
-                mesh.SetUVs(0, m_Uvs);
-                mesh.SetColors(m_Colors);
-                mesh.SetTriangles(Enumerable.Range(0, m_Vertices.Count).ToArray(), 0);
-                if (rounded)
-                {
-                    var summed = new Dictionary<Vector3Int, Vector3>();
-                    Vector3Int Key(Vector3 v) => Vector3Int.RoundToInt(v * 200f);
-                    for (int i = 0; i + 2 < m_Vertices.Count; i += 3)
-                    {
-                        var face = Vector3.Cross(m_Vertices[i + 1] - m_Vertices[i], m_Vertices[i + 2] - m_Vertices[i]);
-                        for (int k = i; k < i + 3; k++)
-                        {
-                            summed.TryGetValue(Key(m_Vertices[k]), out var sum);
-                            summed[Key(m_Vertices[k])] = sum + face;
-                        }
-                    }
-                    mesh.SetNormals(m_Vertices.Select(v => summed[Key(v)].normalized).ToList());
-                    mesh.RecalculateTangents();
-                }
-                else
-                    mesh.RecalculateNormals();
-                mesh.RecalculateBounds();
-                return mesh;
-            }
-        }
-
-        /// <summary>The cliff stone, tinted corner by corner (the lit particle shader multiplies in the mesh's colours).</summary>
+        /// <summary>The rock of the walls: world-space, so nothing of a repeat or a seam follows the mesh (Art/Shaders/YBRCh4Rock.shader).</summary>
         static Material CliffFaceMaterial()
         {
             var material = Mat("Ch4_CliffFace", Color.white);
-            material.shader = Shader.Find("Universal Render Pipeline/Particles/Lit");
+            material.shader = Shader.Find("YBR/Ch4Rock");
             material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(k_CliffStrata));
-            material.SetColor("_BaseColor", new Color(1.08f, 1.08f, 1.08f));
-            material.SetFloat("_Smoothness", 0.08f);
             if (AssetImporter.GetAtPath(k_CliffStrataNormal) is TextureImporter importer && importer.textureType != TextureImporterType.NormalMap)
             {
                 importer.textureType = TextureImporterType.NormalMap;
                 importer.SaveAndReimport();
             }
             material.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(k_CliffStrataNormal));
-            material.SetFloat("_BumpScale", 1.2f);
-            material.EnableKeyword("_NORMALMAP");
-            EditorUtility.SetDirty(material);
-            return material;
-        }
-
-        static Material GulfMistMaterial()
-        {
-            var material = Mat("Ch4_GulfMist", Color.white);
-            material.shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
-            material.SetColor("_BaseColor", new Color(0.17f, 0.25f, 0.22f, 1f));
-            material.SetFloat("_Surface", 1f);
-            material.SetFloat("_Blend", 0f);
-            material.SetOverrideTag("RenderType", "Transparent");
-            material.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
-            material.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-            material.SetInt("_ZWrite", 0);
-            material.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
-            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
             EditorUtility.SetDirty(material);
             return material;
         }
@@ -181,124 +122,154 @@ namespace YBR.EditorTools
             return go;
         }
 
-        /// <summary>One gulf's two walls and its bed, x from one far end to the other.</summary>
-        static void GulfFaces(FacetMesh mesh, Gulf gulf, int seed)
+        /// <summary>The strata's thicknesses, metres, top down; they repeat below (and by then it is dark).</summary>
+        static readonly float[] k_Strata = { 1.25f, 0.55f, 1.8f, 0.4f, 0.9f, 1.5f, 0.6f, 2.2f, 0.45f, 1.1f, 1.7f, 0.5f, 1.3f, 0.75f, 2f };
+        /// <summary>Metres below the rim where a wall has gone fully black, and where the grid stops (over the black floor).</summary>
+        const float k_GulfBlackAt = 15f, k_GulfFloorAt = 17f;
+
+        /// <summary>
+        /// One gulf's walls and black floor, in pieces of about 40 m so a view draws only those it looks at. A wall is a grid, fine where
+        /// it can be seen: each corner goes in from the bank (never out, so the land's own cut stays behind it) by how far its stratum
+        /// stands out, its block, its joints and a little noise.
+        /// </summary>
+        static void BuildGulfWalls(Transform root, Gulf gulf, int seed, Material rock, Material black, List<Object> saved, ref int triangles)
         {
-            const float step = 1.5f;
-            const int rows = 11;
-            float NoiseAt(float a, float b) => Mathf.PerlinNoise(a + seed * 13.7f, b + seed * 5.3f);
-            int columns = Mathf.CeilToInt(2f * k_GulfEnd / step);
+            float Noise(float a, float b) => Mathf.PerlinNoise(a + seed * 13.7f, b + seed * 5.3f);
+            var columns = new List<float>();
+            for (float x = -k_GulfEnd; x <= k_GulfEnd + 0.01f; x += Mathf.Abs(x) < 72f ? 0.4f : 1.2f)
+                columns.Add(x);
+            var depths = new List<float> { 0f, 0.05f };
+            for (float d = 0.2f; d < k_GulfBlackAt - 3f; d += 0.2f)
+                depths.Add(d);
+            for (float d = k_GulfBlackAt - 3f; d <= k_GulfFloorAt; d += 0.5f)
+                depths.Add(d);
+            int rowCount = depths.Count + 2;     // two rows of lip under the turf first, so a gap in the land's coarser cut shows rock
             foreach (float side in new[] { -1f, 1f })
             {
-                var points = new Vector3[columns + 1, rows + 1];
-                var colors = new Color[columns + 1, rows + 1];
-                var uvs = new Vector2[columns + 1, rows + 1];
-                for (int c = 0; c <= columns; c++)
+                var points = new Vector3[columns.Count, rowCount];
+                var colors = new Color[columns.Count, rowCount];
+                for (int c = 0; c < columns.Count; c++)
                 {
-                    float x = -k_GulfEnd + c * step;
-                    float centre = gulf.Centre + GulfShift(x);
-                    float mossLine = 0.08f + 0.16f * NoiseAt(x * 0.13f, side);
-                    for (int r = 0; r <= rows; r++)
+                    float x = columns[c], keeps = GulfKeeps(x), narrow = GulfNarrows(x);
+                    float centre = gulf.Centre + GulfShift(x), half = gulf.HalfWidth * narrow;
+                    float rimZ = centre + side * (half + 0.02f);
+                    float rimY = Ch4FarGround(x, centre + side * (half + 1.3f));
+                    // The strata dip slowly along the wall, a little differently on each side.
+                    float dip = 2.6f * (Noise(x * 0.016f, side * 3f) - 0.5f) + 0.5f * (Noise(x * 0.07f, side * 7f) - 0.5f);
+                    float bulge = 0.75f * Noise(x * 0.05f, side * 11f) + 0.35f * Noise(x * 0.17f, side * 13f);
+                    float room = Mathf.Max(0.25f, half - 1.1f);        // never closes the gulf
+                    points[c, 0] = new Vector3(x, rimY - 0.1f, centre + side * (half + 1.3f));
+                    points[c, 1] = new Vector3(x, rimY - 0.07f, centre + side * (half + 0.45f));
+                    colors[c, 0] = colors[c, 1] = new Color(0.66f, 0.68f, 0.56f, 1f);
+                    for (int r = 0; r < depths.Count; r++)
                     {
-                        float t = (float)r / rows;
-                        // Down the cut in equal drops, so a row's height follows the ground's own profile.
-                        float across = gulf.BedHalf + InverseSmooth(1f - t) * (gulf.HalfWidth - gulf.BedHalf);
-                        if (r == 0)
-                            across = gulf.HalfWidth + 0.25f;
-                        float groundZ = centre + side * across;
-                        float y = Ch4FarGround(x, groundZ);
-                        // Ledges: the face steps out from the cut in three uneven bands, a little different along its length.
-                        float band = Mathf.Repeat(t * 3.2f + 0.8f * NoiseAt(x * 0.07f, side * 3f), 1f);
-                        float ledge = r == 0 ? 0.02f : 0.14f + 0.6f * band * GulfKeeps(x) + 0.3f * NoiseAt(x * 0.1f, t * 5f);
-                        // Each corner wanders in all three directions, so no courses or columns show.
-                        float rove = r == 0 ? 0f : 1f;
-                        var p = new Vector3(x + rove * (NoiseAt(x * 0.12f, t * 9f) - 0.5f) * 0.9f, y + (r == 0 ? -0.08f : rove * (NoiseAt(x * 0.12f + 9f, t * 7f) - 0.5f) * 0.5f * GulfKeeps(x)), groundZ - side * ledge);
-                        points[c, r] = p;
-                        // The strata lie along the wall, the texture's top uphill, a whole row at one height so they run unbroken from
-                        // column to column, and dip slowly up and down so no repeat lines up.
-                        uvs[c, r] = new Vector2(p.x / k_CliffTile + 0.8f * NoiseAt(x * 0.035f, side * 9f), -t * gulf.Depth * 1.15f * GulfKeeps(x) / k_CliffTile + side * 0.37f + 0.4f * NoiseAt(x * 0.04f, side * 5f));
-                        // Dark with depth, in uneven strata, moss hanging from the top and lying on the ledges.
-                        float light = Mathf.Lerp(1f, 0.3f, Mathf.Pow(t, 1.3f)) * (0.85f + 0.3f * NoiseAt(x * 0.05f, p.y * 1.7f));
-                        var colour = new Color(light, light, 0.95f * light);
-                        float moss = Mathf.Max(1f - Mathf.SmoothStep(mossLine * 0.7f, mossLine * 1.25f, t), 0.3f * Mathf.SmoothStep(0.72f, 0.95f, band) * (1f - t * 0.6f) * NoiseAt(x * 0.2f, t * 3f) * 2f);
-                        colors[c, r] = Color.Lerp(colour, new Color(0.5f * light + 0.02f, 0.72f * light + 0.03f, 0.3f * light + 0.01f), Mathf.Clamp01(moss));
+                        float d = depths[r], below = d + dip;
+                        // Which stratum, and how far through it.
+                        int layer = 0;
+                        float top = -8f;       // above the rim, so dips never run out of strata
+                        while (below >= top + k_Strata[layer % k_Strata.Length])
+                        {
+                            top += k_Strata[layer % k_Strata.Length];
+                            layer++;
+                        }
+                        float thick = k_Strata[layer % k_Strata.Length], through = (below - top) / thick;
+                        float Hash(float a) { float v = Mathf.Sin(a * 12.9898f + seed * 7.233f) * 43758.5453f; return v - Mathf.Floor(v); }
+                        // How far this stratum stands out, varying slowly along its length. Soft rock (thin strata) is cut back.
+                        float stands = Hash(layer + side) * 0.75f * (0.45f + 0.9f * Noise(x * 0.045f + layer * 3.3f, side)) + (thick < 0.7f ? -0.25f : 0.15f);
+                        // Its blocks: a step every few metres, each out a little more or less.
+                        float blockSize = 2.2f + 3.6f * Hash(layer * 1.7f + 4f), phase = Hash(layer * 2.3f + side) * blockSize;
+                        float block = Mathf.Floor((x + phase) / blockSize);
+                        float blockFrac = (x + phase) / blockSize - block;
+                        float blockEdge = Mathf.Min(blockFrac, 1f - blockFrac) * blockSize;
+                        stands += (Hash(block * 0.73f + layer * 5.1f + side) - 0.5f) * 0.55f * Mathf.SmoothStep(0f, 0.22f, blockEdge);
+                        // The joint between blocks, and the bedding plane between strata, cut back to dark lines.
+                        stands -= 0.28f * (1f - Mathf.SmoothStep(0f, 0.2f, blockEdge));
+                        stands -= 0.32f * (1f - Mathf.SmoothStep(0f, 0.14f, Mathf.Min(through, 1f - through) * thick));
+                        // Rough on a smaller scale.
+                        stands += 0.34f * (Noise(x * 0.8f, below * 1.1f) - 0.5f) + 0.15f * (Noise(x * 2.4f, below * 2.9f) - 0.5f);
+                        float inward = Mathf.Clamp(bulge * 0.7f + stands + 0.25f, 0.02f, room);
+                        // At the rim it comes back to the bank; down in the dark it stops mattering.
+                        inward *= Mathf.SmoothStep(0f, 0.9f, d);
+                        float wander = (Noise(x * 0.13f, d * 0.33f) - 0.5f) * 0.5f * Mathf.SmoothStep(0f, 1f, d);
+                        points[c, r + 2] = new Vector3(x + wander, rimY - 0.04f - d * keeps, rimZ - side * inward);
+                        // Each stratum its own stone; the dark comes on with depth and is whole by k_GulfBlackAt.
+                        float light = 0.62f + 0.5f * Hash(layer * 3.1f + 2f);
+                        float warm = Hash(layer * 4.7f + 9f);
+                        float gone = 1f - Mathf.SmoothStep(0f, 1f, d / k_GulfBlackAt);
+                        colors[c, r + 2] = new Color(light * (0.95f + 0.12f * warm), light * (0.93f + 0.03f * warm), light * (0.86f - 0.08f * warm), gone * gone);
                     }
                 }
-                for (int c = 0; c < columns; c++)
-                    for (int r = 0; r < rows; r++)
+                // Normals from the whole grid first, so the pieces meet without a crease.
+                var normals = new Vector3[columns.Count, rowCount];
+                for (int c = 0; c < columns.Count; c++)
+                    for (int r = 0; r < rowCount; r++)
                     {
-                        // Faces turned to the gulf's middle, the diagonal changing so the facets do not read as a grid.
-                        var (a, b, d, e) = (new Vector2Int(c, r), new Vector2Int(c + 1, r), new Vector2Int(c, r + 1), new Vector2Int(c + 1, r + 1));
-                        void Face(Vector2Int i, Vector2Int j, Vector2Int k)
-                        {
-                            if (side > 0f)
-                                (j, k) = (k, j);
-                            mesh.Tri(points[i.x, i.y], points[j.x, j.y], points[k.x, k.y], uvs[i.x, i.y], uvs[j.x, j.y], uvs[k.x, k.y], colors[i.x, i.y], colors[j.x, j.y], colors[k.x, k.y]);
-                        }
-                        if (Mathf.Repeat((c * 12.9898f + r * 78.233f) * 43.758f, 1f) < 0.5f)
-                        {
-                            Face(a, d, b);
-                            Face(b, d, e);
-                        }
-                        else
-                        {
-                            Face(a, d, e);
-                            Face(a, e, b);
-                        }
+                        var along = points[Mathf.Min(c + 1, columns.Count - 1), r] - points[Mathf.Max(c - 1, 0), r];
+                        var down = points[c, Mathf.Min(r + 1, rowCount - 1)] - points[c, Mathf.Max(r - 1, 0)];
+                        var normal = Vector3.Cross(along, down).normalized * side;
+                        normals[c, r] = normal;
                     }
+                const int perPiece = 100;
+                for (int start = 0; start < columns.Count - 1; start += perPiece)
+                {
+                    int end = Mathf.Min(start + perPiece, columns.Count - 1), span = end - start + 1;
+                    var v = new List<Vector3>(span * rowCount);
+                    var n = new List<Vector3>(span * rowCount);
+                    var k = new List<Color>(span * rowCount);
+                    var t = new List<int>((span - 1) * (rowCount - 1) * 6);
+                    for (int c = start; c <= end; c++)
+                        for (int r = 0; r < rowCount; r++)
+                        {
+                            v.Add(points[c, r]);
+                            n.Add(normals[c, r]);
+                            k.Add(colors[c, r]);
+                        }
+                    for (int c = 0; c < span - 1; c++)
+                        for (int r = 0; r < rowCount - 1; r++)
+                        {
+                            int a = c * rowCount + r, b = a + 1, d = a + rowCount, e = d + 1;
+                            if (side < 0f)
+                                t.AddRange(new[] { a, b, d, b, e, d });
+                            else
+                                t.AddRange(new[] { a, d, b, b, d, e });
+                        }
+                    var mesh = new Mesh { name = $"Ch4_Wall{seed}_{(side > 0f ? "N" : "S")}{start}", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+                    mesh.SetVertices(v);
+                    mesh.SetNormals(n);
+                    mesh.SetColors(k);
+                    mesh.SetTriangles(t, 0);
+                    mesh.RecalculateBounds();
+                    triangles += t.Count / 3;
+                    var wall = Show("GulfWall", root, mesh, rock, saved);
+                    wall.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                }
             }
-            // The bed, dark, under the mist.
-            for (int c = 0; c < columns; c += 2)
+            // The floor: black, wall to wall, over the land's own cut far below.
+            var fv = new List<Vector3>();
+            var ft = new List<int>();
+            for (float x = -k_GulfEnd; x <= k_GulfEnd + 0.01f; x += 2f)
             {
-                float x0 = -k_GulfEnd + c * step, x1 = x0 + 2f * step;
-                Vector3 At(float x, float s)
-                {
-                    float z = gulf.Centre + GulfShift(x) + s * gulf.BedHalf;
-                    return new Vector3(x, Ch4FarGround(x, z) + 0.05f, z);
-                }
-                var dark = new Color(0.13f, 0.17f, 0.13f);
-                var (p00, p01, p10, p11) = (At(x0, -1f), At(x0, 1f), At(x1, -1f), At(x1, 1f));
-                Vector2 Uv(Vector3 v) => new(v.x / k_CliffTile, v.z / k_CliffTile);
-                mesh.Tri(p00, p01, p11, Uv(p00), Uv(p01), Uv(p11), dark, dark, dark);
-                mesh.Tri(p00, p11, p10, Uv(p00), Uv(p11), Uv(p10), dark, dark, dark);
+                float centre = gulf.Centre + GulfShift(x), half = gulf.HalfWidth * GulfNarrows(x);
+                float y = Ch4FarGround(x, centre + half + 1.3f) - k_GulfFloorAt * GulfKeeps(x) + 0.1f;
+                fv.Add(new Vector3(x, y, centre - half));
+                fv.Add(new Vector3(x, y, centre + half));
+                int i = fv.Count - 2;
+                if (i > 0)
+                    ft.AddRange(new[] { i - 2, i - 1, i, i, i - 1, i + 1 });
             }
-        }
-
-        /// <summary>Thin sheets of mist low in a gulf, fading out towards the walls and along it in patches.</summary>
-        static void GulfMist(FacetMesh mesh, Gulf gulf, int seed)
-        {
-            const float step = 4f;
-            foreach (var (above, strength) in new[] { (0.7f, 0.42f), (1.7f, 0.26f), (2.9f, 0.13f) })
-                for (float x = -k_GulfEnd + 12f; x < k_GulfEnd - 12f; x += step)
-                {
-                    float[] across = { -1f, -0.45f, 0.45f, 1f };
-                    float[] weight = { 0f, 1f, 1f, 0f };
-                    Vector3 At(float px, float s)
-                    {
-                        float centre = gulf.Centre + GulfShift(px);
-                        float half = gulf.BedHalf + (gulf.HalfWidth - gulf.BedHalf) * Mathf.Clamp01(above / gulf.Depth);
-                        return new Vector3(px, Ch4FarGround(px, centre) + above * GulfKeeps(px), centre + s * half);
-                    }
-                    Color Tint(float px, float w)
-                    {
-                        float patch = Mathf.PerlinNoise(px * 0.05f + seed, above * 3f);
-                        return new Color(1f, 1f, 1f, strength * w * (0.45f + patch) * GulfKeeps(px));
-                    }
-                    for (int s = 0; s < 3; s++)
-                    {
-                        var (a, b, c, d) = (At(x, across[s]), At(x + step, across[s]), At(x, across[s + 1]), At(x + step, across[s + 1]));
-                        var (ca, cb, cc, cd) = (Tint(x, weight[s]), Tint(x + step, weight[s]), Tint(x, weight[s + 1]), Tint(x + step, weight[s + 1]));
-                        mesh.Tri(a, c, d, Vector2.zero, Vector2.zero, Vector2.zero, ca, cc, cd);
-                        mesh.Tri(a, d, b, Vector2.zero, Vector2.zero, Vector2.zero, ca, cd, cb);
-                    }
-                }
+            var floor = new Mesh { name = $"Ch4_Abyss{seed}", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            floor.SetVertices(fv);
+            floor.SetTriangles(ft, 0);
+            floor.RecalculateNormals();
+            floor.RecalculateBounds();
+            Show("GulfFloor", root, floor, black, saved);
         }
 
         /// <summary>The land past both edges, its rows following the gulfs' bend, dense where they are cut.</summary>
         static Mesh FarLandMesh()
         {
             var rows = new List<float>();
-            for (float z = -130f; z <= 170f; z += 6f)
+            for (float z = -130f; z <= 200f; z += 6f)
                 if (!(z > k_Gulf1.Centre - k_Gulf1.HalfWidth - 2f && z < k_Gulf1.Centre + k_Gulf1.HalfWidth + 2f) && !(z > k_Gulf2.Centre - k_Gulf2.HalfWidth - 2f && z < k_Gulf2.Centre + k_Gulf2.HalfWidth + 2f))
                     rows.Add(z);
             foreach (var gulf in new[] { k_Gulf1, k_Gulf2 })
@@ -326,7 +297,11 @@ namespace YBR.EditorTools
                     for (int r = 0; r + 1 < rows.Count; r++)
                     {
                         // Past the river is FarBankMesh's.
-                        if (rows[r] > 59f)
+                        if (rows[r] + GulfShift(columns[c]) > 59f)
+                            continue;
+                        // Into a gulf: the rock walls are what is seen there.
+                        if (InGulf(side * columns[c], rows[r] + GulfShift(columns[c]), 1f) || InGulf(side * columns[c + 1], rows[r] + GulfShift(columns[c + 1]), 1f)
+                            || InGulf(side * columns[c], rows[r + 1] + GulfShift(columns[c]), 1f) || InGulf(side * columns[c + 1], rows[r + 1] + GulfShift(columns[c + 1]), 1f))
                             continue;
                         int a = first + c * rows.Count + r, b = a + 1, d = a + rows.Count, e = d + 1;
                         if (side > 0f)
@@ -463,21 +438,22 @@ namespace YBR.EditorTools
             root.SetParent(parent);
             var saved = new List<Object>();
 
-            var faces = new FacetMesh();
-            GulfFaces(faces, k_Gulf1, 31);
-            GulfFaces(faces, k_Gulf2, 32);
-            Show("GulfCliffs", root, faces.Build("Ch4_GulfCliffs", true), CliffFaceMaterial(), saved);
-            var mist = new FacetMesh();
-            GulfMist(mist, k_Gulf1, 41);
-            GulfMist(mist, k_Gulf2, 42);
-            Show("GulfMist", root, mist.Build("Ch4_GulfMist"), GulfMistMaterial(), saved);
+            int wallTriangles = 0;
+            var rock = CliffFaceMaterial();
+            var black = Mat("Ch4_Abyss", Color.black);
+            black.shader = Shader.Find("YBR/Abyss");
+            EditorUtility.SetDirty(black);
+            BuildGulfWalls(root, k_Gulf1, 31, rock, black, saved, ref wallTriangles);
+            BuildGulfWalls(root, k_Gulf2, 32, rock, black, saved, ref wallTriangles);
 
             var land = Show("FarLand", root, FarLandMesh(), s_Materials["Ch4_ForestFloor"], saved);
             land.GetComponent<MeshRenderer>().receiveShadows = false;
             Show("FarBank", root, FarBankMesh(), s_Materials["Ch4_ForestFloor"], saved);
             Show("FarRoad", root, FarRoadMesh(), s_Materials["Ch4_FarRoad"], saved);
-            Show("FarCrowns", root, RidgeMesh("Ch4_FarCrowns", 150f, 24f, 7f, 7f, 5, 262f), FarSilhouette("Ch4_FarCrowns", new Color(0.1f, 0.2f, 0.14f)), saved);
-            Show("FarHills", root, RidgeMesh("Ch4_FarHills", 330f, 56f, 14f, 22f, 9, 400f), FarSilhouette("Ch4_FarHills", new Color(0.16f, 0.26f, 0.24f)), saved);
+            if (k_Ch4FarScenery)
+                Show("FarCrowns", root, RidgeMesh("Ch4_FarCrowns", 150f, 24f, 7f, 7f, 5, 262f), FarSilhouette("Ch4_FarCrowns", new Color(0.1f, 0.2f, 0.14f)), saved);
+            if (k_Ch4FarScenery)
+                Show("FarHills", root, RidgeMesh("Ch4_FarHills", 330f, 56f, 14f, 22f, 9, 400f), FarSilhouette("Ch4_FarHills", new Color(0.16f, 0.26f, 0.24f)), saved);
 
             // ---- The woods past the land's edge ----
             int walkable = 0, beyond = 0;
@@ -499,7 +475,7 @@ namespace YBR.EditorTools
             var merging = new Dictionary<(Material material, int column, int row), (List<Vector3> v, List<Vector3> n, List<Vector2> u, List<int> t)>();
             for (float z = -125f; z <= 165f; z += 9f)
                 foreach (float side in new[] { -1f, 1f })
-                    for (float ax = 72f; ax <= 132f; ax += 9f)
+                    for (float ax = 72f; ax <= (k_Ch4FarScenery ? 132f : 0f); ax += 9f)
                         // Along the river the view is open and these are the nearest trees: the larger shell there (no view
                         // from the dark woods has them in it for long, so the densest views do not pay for it).
                         MergeTree(new Vector3(side * ax + Range(-2.5f, 2.5f), 0f, z + GulfShift(side * ax) + Range(-2.5f, 2.5f)), side, z > 36f && ax < 95f ? "_LOD1" : "_LOD2");
@@ -551,7 +527,7 @@ namespace YBR.EditorTools
             foreach (var mesh in saved.Skip(1))
                 AssetDatabase.AddObjectToAsset(mesh, k_Ch4LandscapePath);
             AssetDatabase.SaveAssets();
-            Debug.Log($"[YBR] Ch4 landscape: cliffs {faces.Triangles} tris, mist {mist.Triangles}, {walkable} shells she can reach, {beyond} merged far trees in {merging.Count} meshes");
+            Debug.Log($"[YBR] Ch4 landscape: gulf walls {wallTriangles} tris, {walkable} shells she can reach, {beyond} merged far trees in {merging.Count} meshes");
         }
 
         /// <summary>A forest tree with its near model taken away: only the far shells, for where nobody looks closely.</summary>
