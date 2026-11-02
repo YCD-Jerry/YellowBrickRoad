@@ -1,0 +1,234 @@
+// Every TMP text on the HUD, pause menu and main menu against every string it may show, zh and en, at 1920x1080
+// and 4:3: the size it needs (GetPreferredValues at its own font size and box width) against its box, and text boxes
+// under one parent that would run into each other. A word with a lettering picture in that language is skipped (the
+// picture shows, not the text). Writes D:\GameDev\_eval\text_fit_report.txt. Nothing is saved: scenes are reopened.
+if (UnityEditor.EditorApplication.isPlaying) return "skipped: playing";
+var root = "Assets/_Project/";
+var db = new System.Collections.Generic.Dictionary<string, (string zh, string en)>();
+var chapterKeys = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<string>>();
+foreach (var table in new[] { "UI", "Ch0", "Ch1", "Ch2", "Ch3", "Ch4", "Ch5", "Ch6" })
+{
+    var keys = new System.Collections.Generic.List<string>();
+    foreach (var row in System.IO.File.ReadAllLines(root + "Localization/Source/" + table + ".tsv"))
+    {
+        var c = row.Split('\t');
+        if (c.Length < 3 || row.StartsWith("#") || c[0] == "key") continue;
+        db[c[0]] = (c[1].Replace("\\n", "\n"), c[2].Replace("\\n", "\n"));
+        keys.Add(c[0]);
+    }
+    chapterKeys[table] = keys;
+}
+// Which story keys are pages, from the directors' own calls; the rest of what they use are subtitle lines.
+var narration = new System.Collections.Generic.HashSet<string>();
+var usedKeys = new System.Collections.Generic.HashSet<string>();
+var continues = new System.Collections.Generic.HashSet<string> { "ui_continue" };
+foreach (var file in System.IO.Directory.GetFiles(root + "Scripts/Narrative", "*.cs"))
+{
+    var src = System.IO.File.ReadAllText(file);
+    foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(src, "ShowNarration\\((.*?)\\);", System.Text.RegularExpressions.RegexOptions.Singleline))
+        foreach (System.Text.RegularExpressions.Match k in System.Text.RegularExpressions.Regex.Matches(m.Groups[1].Value, "\"(\\w+)\""))
+            narration.Add(k.Groups[1].Value);
+    foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(src, "SetContinueText\\(\\w+\\(\"(\\w+)\"\\)\\)"))
+        continues.Add(m.Groups[1].Value);
+    foreach (System.Text.RegularExpressions.Match k in System.Text.RegularExpressions.Regex.Matches(src, "\"(\\w+)\""))
+        usedKeys.Add(k.Groups[1].Value);
+}
+bool Story(string k) => !(k.Contains("_obj_") || k.Contains("_prompt") || k.Contains("_spk_") || k.StartsWith("spk_") || k.Contains("_card") || k.EndsWith("_title") || narration.Contains(k)) && usedKeys.Contains(k);
+var rows = new System.Collections.Generic.List<string>();
+var seen = new System.Collections.Generic.HashSet<string>();
+int checkedStrings = 0;
+var unmapped = new System.Collections.Generic.SortedSet<string>();
+UnityEngine.Camera cam = null;
+string Path(UnityEngine.Transform t) { var p = t.name; for (var u = t.parent; u != null; u = u.parent) p = u.name + "/" + p; return p; }
+string Measure(TMPro.TMP_Text t, string s, out float needW, out float needH)
+{
+    bool auto = t.enableAutoSizing; float size = t.fontSize;
+    if (auto) { t.enableAutoSizing = false; t.fontSize = t.fontSizeMin; }
+    var box = t.rectTransform.rect.size;
+    var v = t.GetPreferredValues(s, box.x, 0f);
+    var one = t.GetPreferredValues(s, 99999f, 0f);
+    if (auto) { t.enableAutoSizing = true; t.fontSize = size; }
+    needW = t.textWrappingMode == TMPro.TextWrappingModes.NoWrap ? one.x : UnityEngine.Mathf.Min(v.x, box.x);
+    needH = v.y;
+    return s;
+}
+foreach (var (sceneName, table) in new[] { ("MainMenu", "UI"), ("Ch0_Prologue", "Ch0"), ("Ch1_FirstDay", "Ch1"), ("Ch2_Scarecrow", "Ch2"), ("Ch3_TinWoodman", "Ch3"), ("Ch4_CowardlyLion", "Ch4"), ("Ch5_PoppyField", "Ch5"), ("Ch6_EmeraldCity", "Ch6") })
+{
+    UnityEditor.SceneManagement.EditorSceneManager.OpenScene(root + "Scenes/" + sceneName + ".unity");
+    cam = new UnityEngine.GameObject("TmpCam").AddComponent<UnityEngine.Camera>();
+    var roles = new System.Collections.Generic.Dictionary<TMPro.TMP_Text, System.Collections.Generic.List<string>>();
+    void Add(TMPro.TMP_Text t, System.Collections.Generic.IEnumerable<string> keys) { if (t == null) return; if (!roles.TryGetValue(t, out var l)) roles[t] = l = new System.Collections.Generic.List<string>(); l.AddRange(keys); }
+    var all = new System.Collections.Generic.List<string>(chapterKeys[table]); all.AddRange(chapterKeys["UI"]);
+    System.Collections.Generic.IEnumerable<string> Where(System.Func<string, bool> f) => System.Linq.Enumerable.Where(all, f);
+    foreach (var hud in UnityEngine.Object.FindObjectsByType<YBR.UI.Hud>(UnityEngine.FindObjectsInactive.Include, UnityEngine.FindObjectsSortMode.None))
+    {
+        var so = new UnityEditor.SerializedObject(hud);
+        TMPro.TMP_Text T(string f) => (so.FindProperty(f).objectReferenceValue as YBR.UI.LocalizedTMP)?.Text;
+        // What Hud.Awake does at runtime, for scenes built before the fix (unsaved here).
+        YBR.UI.Hud.LayOutNotice(T("m_AchievementTitle"), T("m_AchievementName"));
+        YBR.UI.Hud.FitStoryText((UnityEngine.CanvasGroup)so.FindProperty("m_ObjectiveGroup").objectReferenceValue, (UnityEngine.CanvasGroup)so.FindProperty("m_TutorialGroup").objectReferenceValue, T("m_LineText"), T("m_NarrationBody"));
+        Add(T("m_ObjectiveText"), Where(k => k.Contains("_obj_")));
+        Add(T("m_TutorialText"), Where(k => k.StartsWith("ui_tut_") || k.Contains("_hint_")));
+        Add(T("m_PromptText"), Where(k => k.StartsWith("ui_prompt_") || k.Contains("_prompt")));
+        Add(T("m_SpeakerText"), Where(k => k.StartsWith("spk_") || k.Contains("_spk_")));
+        Add(T("m_LineText"), Where(k => table != "UI" && k.StartsWith("ch" + table.Substring(2)) && Story(k) || k == "seam_wait"));
+        Add(T("m_NarrationBody"), Where(k => narration.Contains(k)));
+        Add(T("m_ContinueText"), continues);
+        Add(T("m_SkipText"), new[] { "ui_skip" });
+        Add(T("m_CardTitle"), Where(k => k.StartsWith("ch_name_") || k.EndsWith("_title")));
+        Add(T("m_AchievementTitle"), new[] { "ach_unlocked", "ui_skipmode", "ui_autoplay" });
+        Add(T("m_AchievementName"), Where(k => (k.StartsWith("ach_") && !k.EndsWith("_line") && System.Array.IndexOf(new[] { "ach_count", "ach_done", "ach_locked", "ach_title", "ach_unlocked" }, k) < 0) || k.StartsWith("ui_skipmode_") || k.StartsWith("ui_autoplay_")));
+    }
+    foreach (var menu in UnityEngine.Object.FindObjectsByType<YBR.UI.MainMenu>(UnityEngine.FindObjectsInactive.Include, UnityEngine.FindObjectsSortMode.None))
+    {
+        var so = new UnityEditor.SerializedObject(menu);
+        TMPro.TMP_Text T(string f) => (so.FindProperty(f).objectReferenceValue as YBR.UI.LocalizedTMP)?.Text;
+        Add(T("m_ChapterLine"), Where(k => k.StartsWith("ch_line_")));
+        Add(T("m_ChapterNumber"), Where(k => k.StartsWith("ch_number_")));
+        Add(T("m_ChapterName"), Where(k => k.StartsWith("ch_name_")));
+        Add(T("m_GoLabel"), new[] { "menu_go", "menu_locked", "menu_coming" });
+        Add(T("m_AchievementCount"), new[] { "ach_count" });
+        var ids = so.FindProperty("m_AchievementIds");
+        for (int i = 0; i < ids.arraySize; i++)
+        {
+            string id = ids.GetArrayElementAtIndex(i).stringValue;
+            if (i < so.FindProperty("m_AchievementNames").arraySize) Add((so.FindProperty("m_AchievementNames").GetArrayElementAtIndex(i).objectReferenceValue as YBR.UI.LocalizedTMP)?.Text, new[] { "ach_" + id });
+            if (i < so.FindProperty("m_AchievementLines").arraySize) Add((so.FindProperty("m_AchievementLines").GetArrayElementAtIndex(i).objectReferenceValue as YBR.UI.LocalizedTMP)?.Text, new[] { "ach_" + id + "_line" });
+            if (i < so.FindProperty("m_AchievementStates").arraySize) Add((so.FindProperty("m_AchievementStates").GetArrayElementAtIndex(i).objectReferenceValue as YBR.UI.LocalizedTMP)?.Text, new[] { "ach_done", "ach_locked" });
+        }
+    }
+    foreach (var panel in UnityEngine.Object.FindObjectsByType<YBR.UI.SettingsPanel>(UnityEngine.FindObjectsInactive.Include, UnityEngine.FindObjectsSortMode.None))
+    {
+        var so = new UnityEditor.SerializedObject(panel);
+        TMPro.TMP_Text T(string f) => (so.FindProperty(f).objectReferenceValue as YBR.UI.LocalizedTMP)?.Text;
+        Add(T("m_InvertValue"), new[] { "set_on", "set_off" });
+        Add(T("m_QualityValue"), new[] { "set_quality_fine", "set_quality_smooth" });
+    }
+    foreach (var label in UnityEngine.Object.FindObjectsByType<YBR.UI.StaticLabel>(UnityEngine.FindObjectsInactive.Include, UnityEngine.FindObjectsSortMode.None))
+    {
+        string key = new UnityEditor.SerializedObject(label).FindProperty("m_Key").stringValue;
+        if (!string.IsNullOrEmpty(key)) Add(label.GetComponent<TMPro.TMP_Text>(), new[] { key });
+    }
+    foreach (var pause in UnityEngine.Object.FindObjectsByType<YBR.UI.PauseMenu>(UnityEngine.FindObjectsInactive.Include, UnityEngine.FindObjectsSortMode.None))
+    {
+        var to = new UnityEditor.SerializedObject(pause).FindProperty("m_ToMap").objectReferenceValue as UnityEngine.UI.Button;
+        if (to != null) Add(to.GetComponentInChildren<TMPro.TMP_Text>(true), new[] { "pause_achievements" });     // its runtime copy has this box; has no picture yet
+    }
+    foreach (var t in UnityEngine.Object.FindObjectsByType<TMPro.TMP_Text>(UnityEngine.FindObjectsInactive.Include, UnityEngine.FindObjectsSortMode.None))
+        if (!roles.ContainsKey(t)) unmapped.Add(sceneName + ": " + Path(t.transform));
+
+    foreach (var (tag, W, H) in new[] { ("1080p", 1920, 1080), ("4:3", 1440, 1080) })
+    {
+        var rt = new UnityEngine.RenderTexture(W, H, 16);
+        cam.targetTexture = rt;
+        foreach (var canvas in UnityEngine.Object.FindObjectsByType<UnityEngine.Canvas>(UnityEngine.FindObjectsInactive.Include, UnityEngine.FindObjectsSortMode.None))
+        {
+            if (!canvas.isRootCanvas) continue;
+            canvas.renderMode = UnityEngine.RenderMode.ScreenSpaceCamera; canvas.worldCamera = cam; canvas.planeDistance = 1f;
+            var scaler = canvas.GetComponent<UnityEngine.UI.CanvasScaler>();
+            if (scaler != null) { scaler.enabled = false; scaler.enabled = true; }
+        }
+        UnityEngine.Canvas.ForceUpdateCanvases();
+        foreach (var f in UnityEngine.Object.FindObjectsByType<YBR.UI.FitInside>(UnityEngine.FindObjectsInactive.Include, UnityEngine.FindObjectsSortMode.None)) f.Apply();
+        var tallest = new System.Collections.Generic.Dictionary<TMPro.TMP_Text, (float w, float h, string key)>();
+        foreach (var kv in roles)
+        {
+            var t = kv.Key;
+            var lettering = t.GetComponent<YBR.UI.LetteringLabel>();
+            var choice = t.GetComponent<YBR.UI.ChoiceLettering>() ?? t.GetComponentInParent<YBR.UI.ChoiceLettering>(true);
+            var box = t.rectTransform.rect.size;
+            foreach (var key in System.Linq.Enumerable.Distinct(kv.Value))
+            {
+                if (!db.TryGetValue(key, out var text)) continue;
+                foreach (var (lang, s0) in new[] { ("zh", text.zh), ("en", text.en) })
+                {
+                    if (string.IsNullOrEmpty(s0)) continue;
+                    if (lettering != null)
+                    {
+                        var so = new UnityEditor.SerializedObject(lettering);
+                        if (so.FindProperty(lang == "en" ? "m_English" : "m_Chinese").objectReferenceValue != null && key != "pause_achievements") continue;
+                    }
+                    if (YBR.EditorTools.MenuUi.Lettering(key, lang) != null && choice != null) continue;
+                    string s = s0.Replace("{0}", "12").Replace("{1}", "12");
+                    if (key.Contains("_obj_")) s = "◆  " + s;
+                    Measure(t, s, out float w, out float h);
+                    checkedStrings++;
+                    if (!tallest.TryGetValue(t, out var was) || h > was.h) tallest[t] = (w, h, key);
+                    // The subtitle band grows to fit a line at the smallest size (Hud.FitSubtitleBand), up to the prompt's row and past it only as reported here.
+                    float roomH = t.name == "Line" && t.transform.parent.name == "Subtitle" ? h : box.y;
+                    if (t.name == "Line" && h > 149f) rows.Add($"TALL\t{tag}\t{lang}\t{key}\t{Path(t.transform)}\tband {h + 58f:0} px");
+                    float overW = w - box.x, overH = h - roomH;
+                    if (overW > 1f || overH > 1f)
+                    {
+                        string id = $"{Path(t.transform)}|{key}|{lang}|{tag}";
+                        if (seen.Add(id))
+                            rows.Add($"OVER\t{tag}\t{lang}\t{key}\t{Path(t.transform)}\tneeds {w:0}x{h:0}, box {box.x:0}x{box.y:0}, over {UnityEngine.Mathf.Max(overW, 0f):0}x{UnityEngine.Mathf.Max(overH, 0f):0}\t{s.Replace("\n", " / ")}");
+                    }
+                }
+            }
+        }
+        // Pages with a painting put the body in a wider, lower box (Hud.SetPageLayout).
+        foreach (var hud in UnityEngine.Object.FindObjectsByType<YBR.UI.Hud>(UnityEngine.FindObjectsInactive.Include, UnityEngine.FindObjectsSortMode.None))
+        {
+            var so = new UnityEditor.SerializedObject(hud);
+            var body = (so.FindProperty("m_NarrationBody").objectReferenceValue as YBR.UI.LocalizedTMP)?.Text;
+            var group = so.FindProperty("m_NarrationBodyGroup").objectReferenceValue as UnityEngine.CanvasGroup;
+            if (body == null || group == null) continue;
+            var groupRect = (UnityEngine.RectTransform)group.transform;
+            var old = groupRect.sizeDelta;
+            groupRect.sizeDelta = new UnityEngine.Vector2(1400f, 260f);
+            UnityEngine.Canvas.ForceUpdateCanvases();
+            var box = body.rectTransform.rect.size;
+            foreach (var key in all)
+            {
+                if (!narration.Contains(key) || !db.TryGetValue(key, out var text)) continue;
+                foreach (var (lang, s0) in new[] { ("zh", text.zh), ("en", text.en) })
+                {
+                    Measure(body, s0, out float w, out float h);
+                    checkedStrings++;
+                    if (h - box.y > 1f && seen.Add($"painted|{key}|{lang}|{tag}"))
+                        rows.Add("OVER	" + tag + "	" + lang + "	" + key + "	HUD/Narration/BodyGroup/Body (painted page)	needs " + w.ToString("0") + "x" + h.ToString("0") + ", box " + box.x.ToString("0") + "x" + box.y.ToString("0") + ", over 0x" + (h - box.y).ToString("0") + "	" + s0.Replace('\n', ' '));
+                }
+            }
+            groupRect.sizeDelta = old;
+        }
+        // Sibling texts: where each one's tallest string actually lands in its box, by its alignment.
+        UnityEngine.Rect Ink(TMPro.TMP_Text t, float h)
+        {
+            var r = t.rectTransform.rect;
+            var a = t.alignment.ToString();
+            float y = a.Contains("Top") ? r.yMax - h : a.Contains("Bottom") ? r.yMin : r.center.y - h / 2f;
+            var lb = t.transform.parent.InverseTransformPoint(t.transform.TransformPoint(new UnityEngine.Vector3(r.xMin, y, 0f)));
+            var rt2 = t.transform.parent.InverseTransformPoint(t.transform.TransformPoint(new UnityEngine.Vector3(r.xMax, y + h, 0f)));
+            return UnityEngine.Rect.MinMaxRect(lb.x, lb.y, rt2.x, rt2.y);
+        }
+        var byParent = new System.Collections.Generic.Dictionary<UnityEngine.Transform, System.Collections.Generic.List<TMPro.TMP_Text>>();
+        foreach (var t in tallest.Keys) { if (!byParent.TryGetValue(t.transform.parent, out var l)) byParent[t.transform.parent] = l = new System.Collections.Generic.List<TMPro.TMP_Text>(); l.Add(t); }
+        foreach (var kv in byParent)
+            for (int i = 0; i < kv.Value.Count; i++)
+                for (int j = i + 1; j < kv.Value.Count; j++)
+                {
+                    var (a, b) = (kv.Value[i], kv.Value[j]);
+                    var ra = Ink(a, tallest[a].h); var rb = Ink(b, tallest[b].h);
+                    float ox = UnityEngine.Mathf.Min(ra.xMax, rb.xMax) - UnityEngine.Mathf.Max(ra.xMin, rb.xMin);
+                    float oy = UnityEngine.Mathf.Min(ra.yMax, rb.yMax) - UnityEngine.Mathf.Max(ra.yMin, rb.yMin);
+                    if (ox > 1f && oy > 1f)
+                    {
+                        string id = $"{Path(a.transform)}+{b.name}|{tag}";
+                        if (seen.Add(id))
+                            rows.Add($"CLASH\t{tag}\t-\t{tallest[a].key} + {tallest[b].key}\t{Path(a.transform)} + {b.name}\toverlap {oy:0} px high");
+                    }
+                }
+        cam.targetTexture = null;
+        UnityEngine.Object.DestroyImmediate(rt);
+    }
+}
+UnityEditor.SceneManagement.EditorSceneManager.OpenScene(root + "Scenes/World/World.unity");
+rows.Sort(System.StringComparer.Ordinal);
+var sb = new System.Text.StringBuilder();
+sb.AppendLine($"{checkedStrings} string checks; {rows.Count} problems");
+foreach (var r in rows) sb.AppendLine(r);
+sb.AppendLine("--- texts with no mapped strings (not checked):");
+foreach (var u in unmapped) sb.AppendLine(u);
+System.IO.File.WriteAllText("D:/GameDev/_eval/text_fit_report.txt", sb.ToString());
+return $"{checkedStrings} string checks; {rows.Count} problems; {unmapped.Count} unmapped";

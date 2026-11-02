@@ -439,11 +439,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3400730772758528
-    m_Localized: Playing by itself (R to pause)
+    m_Localized: On (R to pause)
     m_Metadata:
       m_Items: []
   - m_Id: 3400730772758529
-    m_Localized: Auto-play paused
+    m_Localized: Paused
     m_Metadata:
       m_Items: []
   - m_Id: 3400730772758530

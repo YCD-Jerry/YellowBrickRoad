@@ -113,6 +113,6 @@ ui_skipmode	剧情跳过模式	Story skip mode
 ui_skipmode_on	已进入剧情跳过模式	Story skip mode on
 ui_skipmode_off	已退出剧情跳过模式	Story skip mode off
 ui_autoplay	自动播放剧情	Auto-play
-ui_autoplay_on	已开始自动播放（再按 R 暂停）	Playing by itself (R to pause)
-ui_autoplay_off	已暂停自动播放	Auto-play paused
+ui_autoplay_on	已开始（再按 R 暂停）	On (R to pause)
+ui_autoplay_off	已暂停	Paused
 pause_achievements	成就	Achievements

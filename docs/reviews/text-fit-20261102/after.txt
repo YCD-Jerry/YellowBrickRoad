@@ -1,0 +1,76 @@
+5204 string checks; 0 problems
+--- texts with no mapped strings (not checked):
+Ch0_Prologue: HUD/Narration/Title
+Ch0_Prologue: HUD/TitleCard/Blurb
+Ch0_Prologue: HUD/TitleCard/Progress
+Ch0_Prologue: PauseMenu/Group/SettingsPage/SettingsCard/Audio
+Ch0_Prologue: PauseMenu/Group/SettingsPage/SettingsCard/Back/Arrow
+Ch0_Prologue: PauseMenu/Group/SettingsPage/SettingsCard/Choice set_language/Next
+Ch0_Prologue: PauseMenu/Group/SettingsPage/SettingsCard/Choice set_language/Previous
+Ch0_Prologue: PauseMenu/Group/SettingsPage/SettingsCard/Choice set_language/Value
+Ch0_Prologue: PauseMenu/Group/SettingsPage/SettingsCard/Choice set_quality/Next
+Ch0_Prologue: PauseMenu/Group/SettingsPage/SettingsCard/Choice set_quality/Previous
+Ch0_Prologue: PauseMenu/Group/SettingsPage/SettingsCard/Invert/Mark
+Ch1_FirstDay: HUD/Narration/Title
+Ch1_FirstDay: PauseMenu/Group/SettingsPage/SettingsCard/Audio
+Ch1_FirstDay: PauseMenu/Group/SettingsPage/SettingsCard/Back/Arrow
+Ch1_FirstDay: PauseMenu/Group/SettingsPage/SettingsCard/Choice set_language/Next
+Ch1_FirstDay: PauseMenu/Group/SettingsPage/SettingsCard/Choice set_language/Previous
+Ch1_FirstDay: PauseMenu/Group/SettingsPage/SettingsCard/Choice set_language/Value
+Ch1_FirstDay: PauseMenu/Group/SettingsPage/SettingsCard/Choice set_quality/Next
+Ch1_FirstDay: PauseMenu/Group/SettingsPage/SettingsCard/Choice set_quality/Previous
+Ch1_FirstDay: PauseMenu/Group/SettingsPage/SettingsCard/Invert/Mark
+Ch2_Scarecrow: HUD/Narration/Title
+Ch2_Scarecrow: PauseMenu/Group/SettingsPage/SettingsCard/Audio
+Ch2_Scarecrow: PauseMenu/Group/SettingsPage/SettingsCard/Back/Arrow
+Ch2_Scarecrow: PauseMenu/Group/SettingsPage/SettingsCard/Choice set_language/Next
+Ch2_Scarecrow: PauseMenu/Group/SettingsPage/SettingsCard/Choice set_language/Previous
+Ch2_Scarecrow: PauseMenu/Group/SettingsPage/SettingsCard/Choice set_language/Value
+Ch2_Scarecrow: PauseMenu/Group/SettingsPage/SettingsCard/Choice set_quality/Next
+Ch2_Scarecrow: PauseMenu/Group/SettingsPage/SettingsCard/Choice set_quality/Previous
+Ch2_Scarecrow: PauseMenu/Group/SettingsPage/SettingsCard/Invert/Mark
+Ch3_TinWoodman: HUD/Narration/Title
+Ch3_TinWoodman: PauseMenu/Group/SettingsPage/SettingsCard/Audio
+Ch3_TinWoodman: PauseMenu/Group/SettingsPage/SettingsCard/Back/Arrow
+Ch3_TinWoodman: PauseMenu/Group/SettingsPage/SettingsCard/Choice set_language/Next
+Ch3_TinWoodman: PauseMenu/Group/SettingsPage/SettingsCard/Choice set_language/Previous
+Ch3_TinWoodman: PauseMenu/Group/SettingsPage/SettingsCard/Choice set_language/Value
+Ch3_TinWoodman: PauseMenu/Group/SettingsPage/SettingsCard/Choice set_quality/Next
+Ch3_TinWoodman: PauseMenu/Group/SettingsPage/SettingsCard/Choice set_quality/Previous
+Ch3_TinWoodman: PauseMenu/Group/SettingsPage/SettingsCard/Invert/Mark
+Ch4_CowardlyLion: HUD/Narration/Title
+Ch4_CowardlyLion: PauseMenu/Group/SettingsPage/SettingsCard/Audio
+Ch4_CowardlyLion: PauseMenu/Group/SettingsPage/SettingsCard/Back/Arrow
+Ch4_CowardlyLion: PauseMenu/Group/SettingsPage/SettingsCard/Choice set_language/Next
+Ch4_CowardlyLion: PauseMenu/Group/SettingsPage/SettingsCard/Choice set_language/Previous
+Ch4_CowardlyLion: PauseMenu/Group/SettingsPage/SettingsCard/Choice set_language/Value
+Ch4_CowardlyLion: PauseMenu/Group/SettingsPage/SettingsCard/Choice set_quality/Next
+Ch4_CowardlyLion: PauseMenu/Group/SettingsPage/SettingsCard/Choice set_quality/Previous
+Ch4_CowardlyLion: PauseMenu/Group/SettingsPage/SettingsCard/Invert/Mark
+Ch5_PoppyField: HUD/Narration/Title
+Ch5_PoppyField: PauseMenu/Group/SettingsPage/SettingsCard/Audio
+Ch5_PoppyField: PauseMenu/Group/SettingsPage/SettingsCard/Back/Arrow
+Ch5_PoppyField: PauseMenu/Group/SettingsPage/SettingsCard/Choice set_language/Next
+Ch5_PoppyField: PauseMenu/Group/SettingsPage/SettingsCard/Choice set_language/Previous
+Ch5_PoppyField: PauseMenu/Group/SettingsPage/SettingsCard/Choice set_language/Value
+Ch5_PoppyField: PauseMenu/Group/SettingsPage/SettingsCard/Choice set_quality/Next
+Ch5_PoppyField: PauseMenu/Group/SettingsPage/SettingsCard/Choice set_quality/Previous
+Ch5_PoppyField: PauseMenu/Group/SettingsPage/SettingsCard/Invert/Mark
+Ch6_EmeraldCity: HUD/Narration/Title
+Ch6_EmeraldCity: PauseMenu/Group/SettingsPage/SettingsCard/Audio
+Ch6_EmeraldCity: PauseMenu/Group/SettingsPage/SettingsCard/Back/Arrow
+Ch6_EmeraldCity: PauseMenu/Group/SettingsPage/SettingsCard/Choice set_language/Next
+Ch6_EmeraldCity: PauseMenu/Group/SettingsPage/SettingsCard/Choice set_language/Previous
+Ch6_EmeraldCity: PauseMenu/Group/SettingsPage/SettingsCard/Choice set_language/Value
+Ch6_EmeraldCity: PauseMenu/Group/SettingsPage/SettingsCard/Choice set_quality/Next
+Ch6_EmeraldCity: PauseMenu/Group/SettingsPage/SettingsCard/Choice set_quality/Previous
+Ch6_EmeraldCity: PauseMenu/Group/SettingsPage/SettingsCard/Invert/Mark
+MainMenu: Menu/Settings/SettingsCard/Audio
+MainMenu: Menu/Settings/SettingsCard/Back/Arrow
+MainMenu: Menu/Settings/SettingsCard/Choice set_language/Next
+MainMenu: Menu/Settings/SettingsCard/Choice set_language/Previous
+MainMenu: Menu/Settings/SettingsCard/Choice set_language/Value
+MainMenu: Menu/Settings/SettingsCard/Choice set_quality/Next
+MainMenu: Menu/Settings/SettingsCard/Choice set_quality/Previous
+MainMenu: Menu/Settings/SettingsCard/Invert/Mark
+MainMenu: Menu/Title/Language/Value

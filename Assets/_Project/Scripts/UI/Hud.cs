@@ -131,7 +131,84 @@ namespace YBR.UI
                 m_SkipText.Set(Loc.Get(Loc.UI, "ui_skip"));
             }
             if (m_AchievementGroup != null)
+            {
                 m_AchievementGroup.alpha = 0f;
+                LayOutNotice(m_AchievementTitle.Text, m_AchievementName.Text);
+            }
+            FitStoryText(m_ObjectiveGroup, m_TutorialGroup, m_LineText.Text, m_NarrationBody.Text);
+        }
+
+        const float k_BandHeight = 150f, k_BandBottom = 21f;      // the subtitle band as built: its foot stays put
+        const float k_BandAroundLine = 58f;                       // the band's height that isn't the line's box
+
+        /// <summary>The subtitle band grows upward for a line too long for it even at the smallest size (only a few long English lines are).</summary>
+        void FitSubtitleBand(string text)
+        {
+            if (string.IsNullOrEmpty(text))
+                text = " ";
+            var line = m_LineText.Text;
+            float size = line.fontSize;
+            bool auto = line.enableAutoSizing;
+            line.enableAutoSizing = false;
+            line.fontSize = line.fontSizeMin;
+            float need = line.GetPreferredValues(text, line.rectTransform.rect.width, 0f).y;
+            line.fontSize = size;
+            line.enableAutoSizing = auto;
+            float height = Mathf.Max(k_BandHeight, need + k_BandAroundLine);
+            var band = (RectTransform)m_SubtitleGroup.transform;
+            band.sizeDelta = new Vector2(band.sizeDelta.x, height);
+            band.anchoredPosition = new Vector2(band.anchoredPosition.x, k_BandBottom + height / 2f);
+        }
+
+        /// <summary>
+        /// Room for the longest lines of both languages (D:/GameDev/_eval/text_fit.cs measures them all): objectives
+        /// and hints may take two lines; a subtitle or a page shrinks a little rather than leave its box (a three-line
+        /// subtitle used to run off the bottom of the screen). Here as well as in the builder, for scenes built earlier.
+        /// </summary>
+        public static void FitStoryText(CanvasGroup objective, CanvasGroup tutorial, TMPro.TMP_Text line, TMPro.TMP_Text body)
+        {
+            var objectiveRect = (RectTransform)objective.transform;
+            objectiveRect.sizeDelta = new Vector2(objectiveRect.sizeDelta.x, 96f);
+            var tutorialRect = (RectTransform)tutorial.transform;
+            tutorialRect.sizeDelta = new Vector2(tutorialRect.sizeDelta.x, 84f);
+            var lineRect = line.rectTransform;
+            lineRect.offsetMin = new Vector2(100f, 2f);
+            lineRect.offsetMax = new Vector2(-100f, -56f);
+            line.enableAutoSizing = true;
+            line.fontSizeMin = 24f;
+            line.fontSizeMax = 32f;
+            body.enableAutoSizing = true;
+            body.fontSizeMin = 28f;
+            body.fontSizeMax = 38f;
+        }
+
+        /// <summary>
+        /// The corner notice in two fixed rows, so a long name can never climb into the title (the user, 2026-11-02):
+        /// the name stays on one line and shrinks to fit. Here as well as in the builder, for scenes built earlier.
+        /// </summary>
+        public static void LayOutNotice(TMPro.TMP_Text title, TMPro.TMP_Text name)
+        {
+            var titleRect = title.rectTransform;
+            titleRect.anchorMin = new Vector2(0f, 1f);
+            titleRect.anchorMax = Vector2.one;
+            titleRect.pivot = new Vector2(0.5f, 1f);
+            titleRect.offsetMin = new Vector2(24f, -56f);
+            titleRect.offsetMax = new Vector2(-24f, -18f);
+            title.alignment = TMPro.TextAlignmentOptions.Center;
+            title.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+            title.enableAutoSizing = true;
+            title.fontSizeMin = 18f;
+            title.fontSizeMax = 26f;
+            var nameRect = name.rectTransform;
+            nameRect.anchorMin = Vector2.zero;
+            nameRect.anchorMax = Vector2.one;
+            nameRect.offsetMin = new Vector2(24f, 14f);
+            nameRect.offsetMax = new Vector2(-24f, -58f);
+            name.alignment = TMPro.TextAlignmentOptions.Center;
+            name.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+            name.enableAutoSizing = true;
+            name.fontSizeMin = 20f;
+            name.fontSizeMax = 40f;
         }
 
         void OnEnable()
@@ -582,6 +659,7 @@ namespace YBR.UI
             else
                 m_SpeakerText.Clear();
             m_LineText.Set(line);
+            FitSubtitleBand(TextOf(lineOp));
 
             if (seconds <= 0f)
                 seconds = Mathf.Clamp(1.8f + (TextOf(lineOp)?.Length ?? 0) * 0.07f, 2.5f, 6.5f);
@@ -662,6 +740,7 @@ namespace YBR.UI
             else
                 m_SpeakerText.Clear();
             m_LineText.Set(line);
+            FitSubtitleBand(TextOf(lineOp));
             yield return FadeGroup(m_SubtitleGroup, 1f, 0.2f);
             // A moment before Space counts, so a quick double press doesn't skip a line unread (E skips at once).
             for (float t = 0f; t < 0.35f && !m_TalkSkipped; t += Time.deltaTime)
@@ -794,9 +873,9 @@ namespace YBR.UI
             {
                 title.anchorMin = new Vector2(0.1f, 0.85f);
                 title.anchorMax = new Vector2(0.9f, 0.96f);
-                body.anchorMin = body.anchorMax = new Vector2(0.5f, 0.2f);
+                body.anchorMin = body.anchorMax = new Vector2(0.5f, 0.23f);
                 body.anchoredPosition = Vector2.zero;
-                body.sizeDelta = new Vector2(1400f, 200f);
+                body.sizeDelta = new Vector2(1400f, 260f);
             }
             else
             {

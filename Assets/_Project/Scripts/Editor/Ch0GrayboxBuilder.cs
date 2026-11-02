@@ -1832,10 +1832,9 @@ namespace YBR.EditorTools
             // Achievement toast, top right, under the Skip button's spot.
             var achievement = Group("Achievement", root, Vector2.one, new Vector2(-56f, -150f), new Vector2(560f, 130f), Vector2.one);
             UiPicture("Band", achievement.transform, "UI_SubtitleBand", Vector2.zero, Vector2.one);
-            var achievementTitle = Text("Title", achievement.transform, font, 26f, new Color(0.95f, 0.8f, 0.45f), TextAlignmentOptions.Top);
-            ((RectTransform)achievementTitle.transform).offsetMax = new Vector2(0f, -22f);
-            var achievementName = Text("Name", achievement.transform, font, 40f, warmWhite, TextAlignmentOptions.Bottom);
-            ((RectTransform)achievementName.transform).offsetMin = new Vector2(0f, 24f);
+            var achievementTitle = Text("Title", achievement.transform, font, 26f, new Color(0.95f, 0.8f, 0.45f), TextAlignmentOptions.Center);
+            var achievementName = Text("Name", achievement.transform, font, 40f, warmWhite, TextAlignmentOptions.Center);
+            Hud.LayOutNotice(achievementTitle.Text, achievementName.Text);
             Set(hud, "m_AchievementGroup", achievement);
             Set(hud, "m_AchievementTitle", achievementTitle);
             Set(hud, "m_AchievementName", achievementName);
@@ -1884,6 +1883,7 @@ namespace YBR.EditorTools
             var bodyGroup = Group("BodyGroup", narration.transform, new Vector2(0.5f, 0.5f), new Vector2(0f, -40f), new Vector2(1300f, 300f), new Vector2(0.5f, 0.5f));
             var body = Text("Body", bodyGroup.transform, font, 38f, warmWhite, TextAlignmentOptions.Center);
             body.Text.lineSpacing = 30f;
+            Hud.FitStoryText(objective, tutorial, line.Text, body.Text);
             // Codex's divider (ART-061) above the text on illustrated pages; it fades in with the text.
             var divider = UiPicture("Divider", bodyGroup.transform, "UI_Ornament", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f));
             var dividerRect = (RectTransform)divider.transform;

@@ -222,8 +222,10 @@ namespace YBR.EditorTools
                 rows[i] = row.gameObject.AddComponent<CanvasGroup>();
                 var name = Place(Rect("Name", row), new Vector2(0f, 1f), new Vector2(300f, -24f), new Vector2(600f, 48f));
                 names[i] = Emerald(Label("Text", name, 40f, WarmWhite, TextAlignmentOptions.Left, all[i].NameKey), 4f);
+                ShrinkToOneLine(((LocalizedTMP)names[i]).Text, 26f);
                 var line = Place(Rect("Line", row), new Vector2(0f, 1f), new Vector2(300f, -74f), new Vector2(600f, 40f));
                 lines[i] = Label("Text", line, 26f, new Color(0.9f, 0.86f, 0.78f), TextAlignmentOptions.Left, all[i].LineKey);
+                ShrinkToOneLine(((LocalizedTMP)lines[i]).Text, 18f);
                 var state = Place(Rect("State", row), new Vector2(1f, 0.5f), new Vector2(-90f, 0f), new Vector2(180f, 48f));
                 states[i] = Label("Text", state, 32f, Gold, TextAlignmentOptions.Right);
             }
@@ -304,6 +306,7 @@ namespace YBR.EditorTools
             // Dark ink on the parchment: the warm white was nearly lost on it (the user, 2026-11-01).
             var lineText = Label("Text", line, 34f, new Color(0.29f, 0.204f, 0.125f), TextAlignmentOptions.Top);
             lineText.Text.lineSpacing = 18f;
+            ShrinkToFit(lineText.Text, 26f);        // the longest English line needs it
             var go = Button("Go", info, new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(480f, 120f), null, Look.Light);
             var goLabel = Emerald(Label("Label", go.transform, 46f, WarmWhite, TextAlignmentOptions.Center), 6f);
             var goLettering = ChoiceLettering(goLabel.Text, (RectTransform)goLabel.transform, 84f, new[] { "menu_go", "menu_coming" }, 440f);
@@ -367,6 +370,20 @@ namespace YBR.EditorTools
         const float k_StopNameGap = 10f;       // ring to the top of the name's letters
         const float k_StopNameHeight = 42f;    // every stop name's letters, cropped from their picture
         const float k_StopNameWidth = 230f;
+
+        /// <summary>Lets a text get smaller, down to <paramref name="smallest"/>, rather than leave its box.</summary>
+        static void ShrinkToFit(TMP_Text text, float smallest)
+        {
+            text.fontSizeMax = text.fontSize;
+            text.fontSizeMin = smallest;
+            text.enableAutoSizing = true;
+        }
+
+        static void ShrinkToOneLine(TMP_Text text, float smallest)
+        {
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            ShrinkToFit(text, smallest);
+        }
 
         /// <summary>Puts a lettering picture's pivot and anchor at <paramref name="at"/> of its box (keeping it there as it resizes).</summary>
         static void Pin(Transform letters, Vector2 at)
