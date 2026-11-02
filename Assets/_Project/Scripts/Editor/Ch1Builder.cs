@@ -2052,7 +2052,7 @@ namespace YBR.EditorTools
         /// spin and shrink looked comic; "let her turn into a wisp of smoke and vanish"): one soft puff that
         /// rises, curls and thins in about two and a half seconds. Stopped until the director plays it.
         /// </summary>
-        static ParticleSystem WitchSmoke(Transform parent)
+        static ParticleSystem WitchSmoke(Transform parent, string materialName = "Ch1_WitchSmoke")
         {
             var go = new GameObject("WitchSmoke");
             go.transform.SetParent(parent);
@@ -2117,7 +2117,7 @@ namespace YBR.EditorTools
             material.renderQueue = (int)RenderQueue.Transparent;
             material.SetTexture("_BaseMap", AssetDatabase.GetBuiltinExtraResource<Texture2D>("Default-Particle.psd"));
             material.SetColor("_BaseColor", Color.white);
-            renderer.sharedMaterial = SaveMaterial("Ch1_WitchSmoke", material);
+            renderer.sharedMaterial = SaveMaterial(materialName, material);
             return smoke;
         }
 
@@ -2286,7 +2286,8 @@ namespace YBR.EditorTools
         /// <summary>The Witch's smoke, made small: the puff the slate comes and goes in.</summary>
         static ParticleSystem SlateSmoke(Transform parent)
         {
-            var smoke = WitchSmoke(parent);
+            // Its own material: SaveMaterial deletes and remakes, so sharing the name left the first smoke with none.
+            var smoke = WitchSmoke(parent, "Ch1_SlateSmoke");
             smoke.name = "SlateSmoke";
             var main = smoke.main;
             main.startLifetime = new ParticleSystem.MinMaxCurve(0.9f, 1.7f);
