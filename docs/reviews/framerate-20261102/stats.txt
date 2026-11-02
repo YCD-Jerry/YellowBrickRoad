@@ -1,0 +1,17 @@
+before         Ch1_FirstDay       batches 3202 draws 3264 setpass 186 tris 5938037 verts 7470632 shadowCasters 1306 frameMs 95.7 renderMs 23.7
+before         Ch3_TinWoodman     batches 5809 draws 5518 setpass 178 tris 15636234 verts 23744388 shadowCasters 1478 frameMs 16.3 renderMs 14.4
+before         Ch4_CowardlyLion   batches 10664 draws 10957 setpass 203 tris 18239540 verts 27155794 shadowCasters 4712 frameMs 62.9 renderMs 20.2
+after          Ch1_FirstDay       batches 3256 draws 3268 setpass 186 tris 5899932 verts 7556351 shadowCasters 1306 frameMs 140.4 renderMs 7.8
+after          Ch3_TinWoodman     batches 5666 draws 5810 setpass 178 tris 15453251 verts 23384899 shadowCasters 1478 frameMs 68.6 renderMs 11.1
+after          Ch4_CowardlyLion   batches 7228 draws 8460 setpass 189 tris 12445082 verts 17667689 shadowCasters 2356 frameMs 20.4 renderMs 631287.1
+before2        Ch1_FirstDay       batches 3237 draws 3271 setpass 188 tris 5961636 verts 7578594 shadowCasters 1306 frameMs 79.4 renderMs 12.8
+before2        Ch3_TinWoodman     batches 5595 draws 5788 setpass 178 tris 15208582 verts 23097770 shadowCasters 1478 frameMs 58.0 renderMs 8.5
+before2        Ch4_CowardlyLion   batches 9168 draws 10753 setpass 201 tris 17820283 verts 25674544 shadowCasters 4712 frameMs 65.0 renderMs 10.6
+after2         Ch4_CowardlyLion   batches 9634 draws 10915 setpass 204 tris 17334447 verts 25079568 shadowCasters 4712 frameMs 13.7 renderMs 11.9
+after2         Ch3_TinWoodman     batches 5484 draws 5742 setpass 178 tris 15203750 verts 22827708 shadowCasters 1478 frameMs 51.2 renderMs 8.3
+after2         Ch4_CowardlyLion   batches 8594 draws 10622 setpass 204 tris 15547234 verts 21200365 shadowCasters 4712 frameMs 9.9 renderMs 7.6
+after3         Ch1_FirstDay       batches 3226 draws 3273 setpass 227 tris 5925107 verts 7479605 shadowCasters 1306 frameMs 125.5 renderMs 42.8
+after3         Ch3_TinWoodman     batches 5617 draws 5803 setpass 262 tris 15508252 verts 23167488 shadowCasters 1478 frameMs 81.6 renderMs 25.2
+after3         Ch4_CowardlyLion   batches 10812 draws 11484 setpass 280 tris 18551160 verts 25543356 shadowCasters 4712 frameMs 100.1 renderMs 46.6
+grdOff         World              batches 206 draws 206 setpass 72 tris 293616 verts 344264 shadowCasters 8 frameMs 490.8 renderMs 4.7
+grdOn          World              batches 206 draws 206 setpass 72 tris 293616 verts 344264 shadowCasters 8 frameMs 29.9 renderMs 4.0

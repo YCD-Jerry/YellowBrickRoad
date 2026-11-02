@@ -1,0 +1,15 @@
+gpu AMD Radeon(TM) 880M Graphics api Direct3D12 vram 15252 MB cpu AMD Ryzen AI 9 H 365 w/ Radeon 880M x20 ram 30505 MB
+computeShaders True instancing True graphicsJobs False activeBuild WebGL
+quality PC vSync 0 targetFrameRate -1 lodBias 3 rp PC_RPAsset
+standalone APIs Direct3D12,Direct3D11 auto True
+interactionMode -1 idleTimeMs -1 runInBackground False
+enterPlayOptions False None asyncShaders True
+window MainToolbarWindow docked True visible True 1440x36
+window GameView docked True visible True 1440x730
+game view renders 3840x2160
+  gameview vSyncEnabled False
+  gameview lowResolutionForAspectRatios True
+  gameview showGizmos False
+screen 2880 x 1800 @ 60Hz dpi 192
+PC_RPAsset srpBatcher True grd Disabled occl False hdr True opaque True depth True opaqueDownsample None
+brgStripping 0

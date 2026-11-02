@@ -1,0 +1,117 @@
+--- ch1a
+scene Ch1_FirstDay at -2 -1 -18 yaw 20 1920x1080 rp PC_RPAsset bias 3 api Direct3D12 gpu AMD Radeon(TM) 880M Graphics
+renderers 3608 trees 1221 under 892 clouds 18 water 1 skinned 139 grassFields 3 lights 3 addLights 2 volumes 1
+tufts sown 197299
+BASE total 22.1 ms, cpu submit 4.5 ms, grass tufts drawn 844236
+UnityStats batches 3225 draws 3259 setpass 228 tris 5925996 verts 7532480 shadowCasters 989
+noGrass              base    24.3  variant    18.5  saves     5.8 ms  (cpu 3.6) batches 3225 setpass 228 tris 5925k casters 989
+noTrees              base    22.3  variant    16.9  saves     5.4 ms  (cpu 4.3) batches 3225 setpass 228 tris 5925k casters 989
+noUnder              base    21.5  variant    21.0  saves     0.5 ms  (cpu 4.3) batches 3225 setpass 228 tris 5925k casters 989
+noClouds             base    21.3  variant    21.3  saves     0.0 ms  (cpu 4.7) batches 3225 setpass 228 tris 5925k casters 989
+noShadows            base    21.7  variant    19.1  saves     2.6 ms  (cpu 4.2) batches 3225 setpass 228 tris 5925k casters 989
+noWind               base    22.2  variant    21.6  saves     0.6 ms  (cpu 4.6) batches 3225 setpass 228 tris 5925k casters 989
+BASE again 22.9 ms
+--- ch1b
+scene Ch1_FirstDay at -2 -1 -18 yaw 20 1920x1080 rp PC_RPAsset bias 3 api Direct3D12 gpu AMD Radeon(TM) 880M Graphics
+renderers 3608 trees 1221 under 892 clouds 18 water 1 skinned 139 grassFields 3 lights 3 addLights 2 volumes 1
+tufts sown 197299
+BASE total 21.7 ms, cpu submit 4.6 ms, grass tufts drawn 844236
+UnityStats batches 3200 draws 3265 setpass 228 tris 5973002 verts 7510602 shadowCasters 1306
+cascades2            base    21.3  variant    20.9  saves     0.4 ms  (cpu 4.4) batches 3200 setpass 228 tris 5973k casters 1306
+hardShadows          base    21.8  variant    20.8  saves     1.0 ms  (cpu 4.7) batches 3200 setpass 228 tris 5973k casters 1306
+noSSAO               base    22.8  variant    18.8  saves     4.0 ms  (cpu 4.5) batches 3200 setpass 228 tris 5973k casters 1306
+noPost               base    22.6  variant    20.2  saves     2.4 ms  (cpu 4.0) batches 3200 setpass 228 tris 5973k casters 1306
+noHDR                base    22.7  variant    22.2  saves     0.5 ms  (cpu 4.6) batches 3200 setpass 228 tris 5973k casters 1306
+ssaoAfterOpaque      base    22.2  variant    20.1  saves     2.1 ms  (cpu 4.6) batches 3200 setpass 228 tris 5973k casters 1306
+BASE again 22.6 ms
+--- ch1c
+scene Ch1_FirstDay at -2 -1 -18 yaw 20 1920x1080 rp PC_RPAsset bias 3 api Direct3D12 gpu AMD Radeon(TM) 880M Graphics
+renderers 3608 trees 1221 under 892 clouds 18 water 1 skinned 139 grassFields 3 lights 3 addLights 2 volumes 1
+tufts sown 197299
+BASE total 20.8 ms, cpu submit 4.5 ms, grass tufts drawn 844236
+UnityStats batches 1220 draws 1227 setpass 445 tris 5830040 verts 7367058 shadowCasters 1306
+lodBias2             base    20.4  variant    21.9  saves    -1.5 ms  (cpu 4.7) batches 1220 setpass 445 tris 5830k casters 1306
+GRD                  base    20.1  variant    20.8  saves    -0.7 ms  (cpu 4.4) batches 1220 setpass 445 tris 5830k casters 1306
+GRDocclusion         base    27.3  variant    24.0  saves     3.3 ms  (cpu 4.5) batches 1220 setpass 445 tris 5830k casters 1306
+as3840x2160          base    21.3  variant    51.2  saves   -29.8 ms  (cpu 4.7) batches 1220 setpass 445 tris 5830k casters 1306
+as2880x1460          base    21.4  variant    31.6  saves   -10.1 ms  (cpu 4.8) batches 1220 setpass 445 tris 5830k casters 1306
+as1440x730           base    21.2  variant    16.6  saves     4.6 ms  (cpu 4.2) batches 1220 setpass 445 tris 5830k casters 1306
+BASE again 23.7 ms
+--- ch3a
+scene Ch3_TinWoodman at 1 -1 -40 yaw 0 1920x1080 rp PC_RPAsset bias 3 api Direct3D12 gpu AMD Radeon(TM) 880M Graphics
+renderers 2894 trees 1122 under 1482 clouds 16 water 1 skinned 4 grassFields 1 lights 9 addLights 8 volumes 1
+tufts sown 57907
+BASE total 25.0 ms, cpu submit 4.2 ms, grass tufts drawn 851472
+UnityStats batches 5673 draws 5781 setpass 262 tris 15397087 verts 23314444 shadowCasters 1478
+noGrass              base    25.0  variant    19.4  saves     5.6 ms  (cpu 3.0) batches 5673 setpass 262 tris 15397k casters 1478
+noTrees              base    23.9  variant    17.7  saves     6.2 ms  (cpu 3.9) batches 5673 setpass 262 tris 15397k casters 1478
+noUnder              base    27.7  variant    24.6  saves     3.1 ms  (cpu 4.1) batches 5673 setpass 262 tris 15397k casters 1478
+noClouds             base    24.2  variant    24.3  saves    -0.1 ms  (cpu 4.2) batches 5673 setpass 262 tris 15397k casters 1478
+noShadows            base    24.8  variant    20.2  saves     4.6 ms  (cpu 4.0) batches 5673 setpass 262 tris 15397k casters 1478
+noWind               base    24.7  variant    23.7  saves     1.1 ms  (cpu 4.2) batches 5673 setpass 262 tris 15397k casters 1478
+BASE again 24.8 ms
+--- ch3b
+scene Ch3_TinWoodman at 1 -1 -40 yaw 0 1920x1080 rp PC_RPAsset bias 3 api Direct3D12 gpu AMD Radeon(TM) 880M Graphics
+renderers 2894 trees 1122 under 1482 clouds 16 water 1 skinned 4 grassFields 1 lights 9 addLights 8 volumes 1
+tufts sown 57907
+BASE total 23.8 ms, cpu submit 4.1 ms, grass tufts drawn 851472
+UnityStats batches 5661 draws 5787 setpass 262 tris 15313327 verts 23166509 shadowCasters 1478
+cascades2            base    23.4  variant    22.3  saves     1.1 ms  (cpu 4.2) batches 5661 setpass 262 tris 15313k casters 1478
+hardShadows          base    24.2  variant    21.8  saves     2.4 ms  (cpu 4.1) batches 5661 setpass 262 tris 15313k casters 1478
+noSSAO               base    23.9  variant    20.4  saves     3.5 ms  (cpu 4.1) batches 5661 setpass 262 tris 15313k casters 1478
+noPost               base    26.3  variant    24.8  saves     1.5 ms  (cpu 4.0) batches 5661 setpass 262 tris 15313k casters 1478
+noHDR                base    25.4  variant    25.3  saves     0.1 ms  (cpu 4.2) batches 5661 setpass 262 tris 15313k casters 1478
+ssaoAfterOpaque      base    25.8  variant    22.9  saves     3.0 ms  (cpu 4.1) batches 5661 setpass 262 tris 15313k casters 1478
+BASE again 26.0 ms
+--- ch3c
+scene Ch3_TinWoodman at 1 -1 -40 yaw 0 1920x1080 rp PC_RPAsset bias 3 api Direct3D12 gpu AMD Radeon(TM) 880M Graphics
+renderers 2894 trees 1122 under 1482 clouds 16 water 1 skinned 4 grassFields 1 lights 9 addLights 8 volumes 1
+tufts sown 57907
+BASE total 25.1 ms, cpu submit 4.3 ms, grass tufts drawn 851472
+UnityStats batches 2634 draws 2618 setpass 528 tris 15508552 verts 23663867 shadowCasters 1478
+lodBias2             base    23.5  variant    23.3  saves     0.2 ms  (cpu 4.0) batches 2634 setpass 528 tris 15508k casters 1478
+GRD                  base    23.0  variant    23.3  saves    -0.3 ms  (cpu 4.1) batches 2634 setpass 528 tris 15508k casters 1478
+GRDocclusion         base    24.0  variant    23.3  saves     0.7 ms  (cpu 4.2) batches 2634 setpass 528 tris 15508k casters 1478
+as3840x2160          base    24.8  variant    53.7  saves   -28.9 ms  (cpu 4.7) batches 2634 setpass 528 tris 15508k casters 1478
+as2880x1460          base    24.8  variant    34.2  saves    -9.3 ms  (cpu 4.7) batches 2634 setpass 528 tris 15508k casters 1478
+as1440x730           base    24.1  variant    19.1  saves     5.0 ms  (cpu 4.2) batches 2634 setpass 528 tris 15508k casters 1478
+BASE again 28.5 ms
+--- ch4a
+scene Ch4_CowardlyLion at 4 0 -15 yaw 85 1920x1080 rp PC_RPAsset bias 3 api Direct3D12 gpu AMD Radeon(TM) 880M Graphics
+renderers 4163 trees 1478 under 1240 clouds 18 water 1 skinned 5 grassFields 1 lights 18 addLights 17 volumes 2
+tufts sown 42844
+BASE total 18.5 ms, cpu submit 3.3 ms, grass tufts drawn 404325
+UnityStats batches 9720 draws 11153 setpass 279 tris 17707993 verts 25961138 shadowCasters 4712
+noGrass              base    18.4  variant    15.2  saves     3.1 ms  (cpu 2.4) batches 9720 setpass 279 tris 17707k casters 4712
+noTrees              base    18.4  variant    11.2  saves     7.2 ms  (cpu 2.9) batches 9720 setpass 279 tris 17707k casters 4712
+noUnder              base    19.3  variant    18.0  saves     1.3 ms  (cpu 3.4) batches 9720 setpass 279 tris 17707k casters 4712
+noClouds             base    19.0  variant    19.5  saves    -0.5 ms  (cpu 3.4) batches 9720 setpass 279 tris 17707k casters 4712
+noShadows            base    18.9  variant    14.6  saves     4.3 ms  (cpu 3.1) batches 9720 setpass 279 tris 17707k casters 4712
+noWind               base    19.0  variant    18.0  saves     1.0 ms  (cpu 3.5) batches 9720 setpass 279 tris 17707k casters 4712
+BASE again 18.8 ms
+--- ch4b
+scene Ch4_CowardlyLion at 4 0 -15 yaw 85 1920x1080 rp PC_RPAsset bias 3 api Direct3D12 gpu AMD Radeon(TM) 880M Graphics
+renderers 4163 trees 1478 under 1240 clouds 18 water 1 skinned 5 grassFields 1 lights 18 addLights 17 volumes 2
+tufts sown 42844
+BASE total 18.0 ms, cpu submit 3.5 ms, grass tufts drawn 404325
+UnityStats batches 10377 draws 11323 setpass 280 tris 18100544 verts 26104498 shadowCasters 4712
+cascades2            base    18.3  variant    16.5  saves     1.8 ms  (cpu 3.0) batches 10377 setpass 280 tris 18100k casters 4712
+hardShadows          base    18.0  variant    16.8  saves     1.2 ms  (cpu 3.1) batches 10377 setpass 280 tris 18100k casters 4712
+noSSAO               base    17.5  variant    14.5  saves     3.0 ms  (cpu 3.0) batches 10377 setpass 280 tris 18100k casters 4712
+noPost               base    18.6  variant    17.2  saves     1.4 ms  (cpu 3.3) batches 10377 setpass 280 tris 18100k casters 4712
+noHDR                base    22.3  variant    22.0  saves     0.3 ms  (cpu 4.4) batches 10377 setpass 280 tris 18100k casters 4712
+ssaoAfterOpaque      base    25.3  variant    23.9  saves     1.4 ms  (cpu 4.3) batches 10377 setpass 280 tris 18100k casters 4712
+BASE again 26.3 ms
+--- ch4c
+scene Ch4_CowardlyLion at 4 0 -15 yaw 85 1920x1080 rp PC_RPAsset bias 3 api Direct3D12 gpu AMD Radeon(TM) 880M Graphics
+renderers 4163 trees 1478 under 1240 clouds 18 water 1 skinned 5 grassFields 1 lights 18 addLights 17 volumes 2
+tufts sown 42844
+BASE total 18.3 ms, cpu submit 3.4 ms, grass tufts drawn 404325
+UnityStats batches 9901 draws 10914 setpass 279 tris 17617826 verts 25763504 shadowCasters 4712
+lodBias2             base    18.4  variant    18.2  saves     0.2 ms  (cpu 3.6) batches 9901 setpass 279 tris 17617k casters 4712
+GRD                  base    17.7  variant    18.2  saves    -0.5 ms  (cpu 3.3) batches 9901 setpass 279 tris 17617k casters 4712
+GRDocclusion         base    21.7  variant    20.7  saves     1.0 ms  (cpu 3.6) batches 9901 setpass 279 tris 17617k casters 4712
+as3840x2160          base    19.6  variant    46.0  saves   -26.4 ms  (cpu 4.1) batches 9901 setpass 279 tris 17617k casters 4712
+as2880x1460          base    20.2  variant    29.0  saves    -8.8 ms  (cpu 4.1) batches 9901 setpass 279 tris 17617k casters 4712
+as1440x730           base    18.8  variant    14.9  saves     3.9 ms  (cpu 3.5) batches 9901 setpass 279 tris 17617k casters 4712
+BASE again 18.9 ms
