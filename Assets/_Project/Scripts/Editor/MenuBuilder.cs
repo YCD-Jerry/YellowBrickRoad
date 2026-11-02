@@ -218,7 +218,10 @@ namespace YBR.EditorTools
             for (int i = 0; i < all.Length; i++)
             {
                 ids[i] = all[i].Id;
-                var row = Place(Rect("Row " + all[i].Id, card), new Vector2(0.5f, 1f), new Vector2(0f, -250f - i * 120f), new Vector2(820f, 104f));
+                // Past four rows the rows shrink together to stay above Back.
+                float pitch = Mathf.Min(120f, 480f / all.Length);
+                var row = Place(Rect("Row " + all[i].Id, card), new Vector2(0.5f, 1f), new Vector2(0f, -250f - i * pitch), new Vector2(820f, 104f));
+                row.localScale = Vector3.one * (pitch / 120f);
                 rows[i] = row.gameObject.AddComponent<CanvasGroup>();
                 var name = Place(Rect("Name", row), new Vector2(0f, 1f), new Vector2(300f, -24f), new Vector2(600f, 48f));
                 names[i] = Emerald(Label("Text", name, 40f, WarmWhite, TextAlignmentOptions.Left, all[i].NameKey), 4f);

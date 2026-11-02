@@ -57,6 +57,16 @@ namespace YBR.UI
             m_Pool.Push(marker);
         }
 
+        /// <summary>How far the nearest marked target is from a point; false when nothing is marked.</summary>
+        public bool NearestDistance(Vector3 from, out float distance)
+        {
+            distance = float.MaxValue;
+            foreach (var marker in m_Markers)
+                if (marker.Target != null && marker.Target.gameObject.activeInHierarchy)
+                    distance = Mathf.Min(distance, Vector3.Distance(from, marker.Target.position));
+            return distance < float.MaxValue;
+        }
+
         public void Clear()
         {
             while (m_Markers.Count > 0)

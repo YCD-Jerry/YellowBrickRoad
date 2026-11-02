@@ -12,10 +12,13 @@ namespace YBR.Core
             public readonly string Id;
             public readonly string NameKey;
             public readonly string LineKey;
+            /// <summary>The chapter a player sees on the page before earning it (G-1); -1 if unset.</summary>
+            public readonly int Chapter;
 
-            public Entry(string id)
+            public Entry(string id, int chapter = -1)
             {
                 Id = id;
+                Chapter = chapter;
                 NameKey = "ach_" + id;
                 LineKey = "ach_" + id + "_line";
             }
@@ -23,9 +26,9 @@ namespace YBR.Core
 
         public static readonly Entry[] All =
         {
-            new("door_dog"),        // Chapter 1: locked the door with Toto still inside
-            new("area_ahead"),      // Chapter 2: walked the wrong road to its end ("Let's explore the area ahead of us later!")
-            new("kalidah_dare"),    // Chapter 4: stood still and stared a Kalidah in the face, and was knocked flat ("Asking for It")
+            new("door_dog", 1),        // Chapter 1: locked the door with Toto still inside
+            new("area_ahead", 2),      // Chapter 2: walked the wrong road to its end ("Let's explore the area ahead of us later!")
+            new("kalidah_dare", 4),    // Chapter 4: stood still and stared a Kalidah in the face, and was knocked flat ("Asking for It")
         };
     }
 }

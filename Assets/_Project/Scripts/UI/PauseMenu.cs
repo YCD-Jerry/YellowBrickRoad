@@ -11,7 +11,8 @@ namespace YBR.UI
     /// play; in a browser it also opens when the browser releases the captured mouse (it eats that
     /// Esc). M opens the journey map over the frozen game and P the settings page straight away (the user,
     /// 2026-10-30); the same key or Esc closes them. Neither answers while the screen is black, loading or a
-    /// narration page is up. While it is open the game is frozen and quiet. It stays shut during narration pages,
+    /// narration page is up. B opens the bag the same way (BagPage; not a menu row: the user asked for only four, 2026-11-01).
+    /// While it is open the game is frozen and quiet. It stays shut during narration pages,
     /// where Esc skips the page instead.
     /// </summary>
     public class PauseMenu : MonoBehaviour
@@ -32,6 +33,8 @@ namespace YBR.UI
         bool m_OpenNextFrame;
         bool m_MapOpen;
         bool m_SettingsByKey;
+        BagPage m_Bag;
+        bool m_BagOpen;
         int m_QuietFrame = -1;
 
         void Awake()
@@ -52,6 +55,7 @@ namespace YBR.UI
                 m_Cursor.LockLost += OnLockLost;
             ChapterFlow.MapOverlayClosed += OnMapClosed;
             AddAchievements();
+            m_Bag = BagPage.Create(m_Settings, m_SettingsGroup.transform.parent, Close);
         }
 
         /// <summary>
@@ -112,7 +116,12 @@ namespace YBR.UI
                 return;
             if (m_Open)
             {
-                if (m_SettingsByKey && (GameInput.Pause.WasPressedThisFrame() || GameInput.Settings.WasPressedThisFrame()))
+                if (m_BagOpen)
+                {
+                    if (GameInput.Pause.WasPressedThisFrame() || GameInput.BagKey.WasPressedThisFrame())
+                        Close();
+                }
+                else if (m_SettingsByKey && (GameInput.Pause.WasPressedThisFrame() || GameInput.Settings.WasPressedThisFrame()))
                     Close();
                 else if (GameInput.Pause.WasPressedThisFrame())
                 {
@@ -136,6 +145,17 @@ namespace YBR.UI
             }
             else if (GameInput.Map.WasPressedThisFrame() && CanUseKeys)
                 OpenMap();
+            else if (GameInput.BagKey.WasPressedThisFrame() && CanUseKeys)
+                OpenBag();
+        }
+
+        void OpenBag()
+        {
+            Open();
+            SetVisible(m_Main, false);
+            SetVisible(m_SettingsGroup, false);
+            m_Bag.Show();
+            m_BagOpen = true;
         }
 
         void OpenMap()
@@ -188,6 +208,8 @@ namespace YBR.UI
                 return;
             SetVisible(m_Group, false);
             m_SettingsByKey = false;
+            m_BagOpen = false;
+            m_Bag.Hide();
             m_QuietFrame = Time.frameCount;
             Unfreeze();
         }

@@ -28,7 +28,9 @@ namespace YBR.Core
         public static InputAction AutoPlay { get { EnsureEnabled(); return s_AutoPlay; } }
         public static InputAction Map { get { EnsureEnabled(); return s_MapKey; } }
         public static InputAction Settings { get { EnsureEnabled(); return s_SettingsKey; } }
-        static InputAction s_Move, s_Look, s_Sprint, s_Interact, s_Advance, s_Pause, s_Skip, s_SkipMode, s_AutoPlay, s_MapKey, s_SettingsKey;
+        /// <summary>B opens the bag (G-4; PauseMenu); again or Esc closes.</summary>
+        public static InputAction BagKey { get { EnsureEnabled(); return s_BagKey; } }
+        static InputAction s_BagKey, s_Move, s_Look, s_Sprint, s_Interact, s_Advance, s_Pause, s_Skip, s_SkipMode, s_AutoPlay, s_MapKey, s_SettingsKey;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
@@ -80,6 +82,8 @@ namespace YBR.Core
             s_MapKey = s_Map.AddAction("Map", InputActionType.Button, "<Keyboard>/m");
             s_MapKey.AddBinding("<Gamepad>/select");
             s_SettingsKey = s_Map.AddAction("Settings", InputActionType.Button, "<Keyboard>/p");
+            s_BagKey = s_Map.AddAction("Bag", InputActionType.Button, "<Keyboard>/b");
+            s_BagKey.AddBinding("<Gamepad>/dpad/up");
 
             s_Map.Enable();
         }

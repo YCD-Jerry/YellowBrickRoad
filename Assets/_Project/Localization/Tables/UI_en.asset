@@ -410,8 +410,8 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2543269937405952
     m_Localized: "WASD walk \xB7 Shift/right mouse run \xB7 F interact \xB7 Space
-      continue \xB7 E skip scene \xB7 I story skip mode \xB7 M map \xB7 P settings
-      \xB7 Esc menu"
+      continue \xB7 E skip scene \xB7 I story skip mode \xB7 M map \xB7 B bag \xB7
+      P settings \xB7 Esc menu"
     m_Metadata:
       m_Items: []
   - m_Id: 3002247020535808
@@ -448,6 +448,55 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3400730772758530
     m_Localized: Achievements
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3762599870062592
+    m_Localized: Follow the yellow brick road
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3762600025251840
+    m_Localized: A hidden achievement, shown once earned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3762600025251841
+    m_Localized: The Bag
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3762600025251842
+    m_Localized: The road is long and a girl can carry only so much. Each thing is
+      kept for when it is needed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3762600025251843
+    m_Localized: Carrying {0} of {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3762600025251844
+    m_Localized: Empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3762600025251845
+    m_Localized: The bag is full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3762600025251846
+    m_Localized: "In the bag \xB7 B to open"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3762600025251847
+    m_Localized: A Pail of Water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3762600025251848
+    m_Localized: Drawn from the well, full and heavy.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3762600025251849
+    m_Localized: Bread
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3762600025251850
+    m_Localized: From the basket. A few bites will help.
     m_Metadata:
       m_Items: []
   references:

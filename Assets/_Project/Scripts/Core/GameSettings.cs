@@ -42,10 +42,25 @@ namespace YBR.Core
         public static bool StorySkip;
 
         /// <summary>
-        /// Developer mode: every chapter on the map can be entered without finishing the ones before it
-        /// (the user, 2026-10-27). Set false before a public release.
+        /// Developer mode (G-1, the user 2026-11-02): the achievements page shows every name and line; in player mode, the
+        /// default, an achievement not yet earned shows only its chapter. The switch is YBR/Dev/Developer Mode, in the
+        /// editor only: a build is always in player mode and has no way in.
         /// </summary>
-        public const bool DeveloperMode = true;
+#if UNITY_EDITOR
+        public static bool DeveloperMode
+        {
+            get => PlayerPrefs.GetInt("ybr.dev.mode", 0) == 1;
+            set => PlayerPrefs.SetInt("ybr.dev.mode", value ? 1 : 0);
+        }
+#else
+        public static bool DeveloperMode => false;
+#endif
+
+        /// <summary>
+        /// Every chapter on the map can be entered without finishing the ones before it (the user, 2026-10-27): in the
+        /// editor and development builds, whichever mode the achievements page is in. A release build unlocks them in order.
+        /// </summary>
+        public static bool AllChaptersOpen => Application.isEditor || Debug.isDebugBuild;
 
         /// <summary>Raised after <see cref="Apply"/>, so open screens can refresh.</summary>
         public static event Action Changed;

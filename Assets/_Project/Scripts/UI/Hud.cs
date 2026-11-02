@@ -136,6 +136,8 @@ namespace YBR.UI
                 LayOutNotice(m_AchievementTitle.Text, m_AchievementName.Text);
             }
             FitStoryText(m_ObjectiveGroup, m_TutorialGroup, m_LineText.Text, m_NarrationBody.Text);
+            gameObject.AddComponent<ObjectiveGuide>().Bind(this);
+            gameObject.AddComponent<BagNotice>().Bind(this);
         }
 
         const float k_BandHeight = 150f, k_BandBottom = 21f;      // the subtitle band as built: its foot stays put
@@ -168,7 +170,7 @@ namespace YBR.UI
         public static void FitStoryText(CanvasGroup objective, CanvasGroup tutorial, TMPro.TMP_Text line, TMPro.TMP_Text body)
         {
             var objectiveRect = (RectTransform)objective.transform;
-            objectiveRect.sizeDelta = new Vector2(objectiveRect.sizeDelta.x, 96f);
+            objectiveRect.sizeDelta = new Vector2(1240f, 96f);      // wide enough for the long English steps on one line
             var tutorialRect = (RectTransform)tutorial.transform;
             tutorialRect.sizeDelta = new Vector2(tutorialRect.sizeDelta.x, 84f);
             var lineRect = line.rectTransform;
@@ -587,17 +589,38 @@ namespace YBR.UI
 
         public void SetObjective(LocalizedString text, Func<string, string> format = null)
         {
-            m_ObjectiveText.Set(text, value => "◆  " + (format != null ? format(value) : value));
+            // The hanging indent: a second line starts under the words, not under the mark.
+            m_ObjectiveText.Set(text, value => "◆<indent=1.4em>" + LineBreaks.Keep(format != null ? format(value) : value) + "</indent>");
             m_ObjectiveVisible = true;
+            ObjectiveStamp++;
         }
 
-        public void RefreshObjective() => m_ObjectiveText.Reformat();
+        public void RefreshObjective()
+        {
+            m_ObjectiveText.Reformat();
+            ObjectiveStamp++;
+        }
 
-        public void ClearObjective() => m_ObjectiveVisible = false;
+        public void ClearObjective()
+        {
+            m_ObjectiveVisible = false;
+            ObjectiveStamp++;
+        }
+
+        // What ObjectiveGuide and BagNotice read.
+        public bool ObjectiveShowing => m_ObjectiveVisible;
+        /// <summary>Goes up whenever a step sets, counts or clears the objective: the story has moved.</summary>
+        public int ObjectiveStamp { get; private set; }
+        public LocalizedTMP ObjectiveLabel => m_ObjectiveText;
+        public RectTransform ObjectiveRect => (RectTransform)m_ObjectiveGroup.transform;
+        public bool SubtitleShowing => m_SubtitleGroup.alpha > 0.01f;
+        public bool PlayerHasControl => m_Interactor != null && m_Interactor.isActiveAndEnabled;
+        public bool PlayerHasTarget => PlayerHasControl && m_Interactor.Current != null;
+        public Transform PlayerTransform => m_Interactor != null ? m_Interactor.transform : null;
 
         public void ShowTutorial(LocalizedString text)
         {
-            m_TutorialText.Set(text);
+            m_TutorialText.Set(text, LineBreaks.Keep);
             m_TutorialVisible = true;
         }
 
@@ -629,7 +652,7 @@ namespace YBR.UI
         static readonly System.Text.RegularExpressions.Regex k_KeyF = new(@"(?<![A-Za-z])F(?![A-Za-z])");
 
         /// <summary>Draws the interact key as the little keycap (ART-063) instead of a bare letter F.</summary>
-        static string WithKeyIcons(string value) => k_KeyF.Replace(value, "<sprite name=\"KeyF\">");
+        static string WithKeyIcons(string value) => k_KeyF.Replace(LineBreaks.Keep(value), "<sprite name=\"KeyF\">");
 
         // ---- Subtitles ----
 

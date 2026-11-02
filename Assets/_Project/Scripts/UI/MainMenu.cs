@@ -218,7 +218,7 @@ namespace YBR.UI
         }
 
         bool IsOpen(int chapter) =>
-            (GameSettings.DeveloperMode || chapter <= GameSettings.UnlockedChapter) && chapter < m_Scenes.Length && !string.IsNullOrEmpty(m_Scenes[chapter]);
+            (GameSettings.AllChaptersOpen || chapter <= GameSettings.UnlockedChapter) && chapter < m_Scenes.Length && !string.IsNullOrEmpty(m_Scenes[chapter]);
 
         void Update()
         {
@@ -261,12 +261,33 @@ namespace YBR.UI
                 bool has = GameSettings.HasAchievement(m_AchievementIds[i]);
                 if (has)
                     done++;
+                ShowAchievementRow(i, has || GameSettings.DeveloperMode);
                 m_AchievementStates[i].Set(Loc.Get(Loc.UI, has ? "ach_done" : "ach_locked"));
                 m_AchievementRows[i].alpha = has ? 1f : 0.45f;
             }
             int total = done, all = count;
             if (m_AchievementCount != null)
                 m_AchievementCount.Set(Loc.Get(Loc.UI, "ach_count"), s => string.Format(s, total, all));
+        }
+
+        /// <summary>
+        /// A player sees only which chapter an achievement belongs to until it is earned: no name, no line (G-1). The row's
+        /// fixed label steps aside first, or its Start could put the name back after this.
+        /// </summary>
+        void ShowAchievementRow(int row, bool reveal)
+        {
+            var entry = System.Array.Find(Achievements.All, e => e.Id == m_AchievementIds[row]);
+            string name = reveal ? "ach_" + m_AchievementIds[row] : entry.Chapter >= 0 ? "ch_number_" + entry.Chapter : "ach_hidden_line";
+            SetRowText(m_AchievementNames[row], name);
+            if (row < m_AchievementLines.Length)
+                SetRowText(m_AchievementLines[row], reveal ? "ach_" + m_AchievementIds[row] + "_line" : "ach_hidden_line");
+        }
+
+        static void SetRowText(LocalizedTMP text, string key)
+        {
+            if (text.TryGetComponent<StaticLabel>(out var label))
+                label.enabled = false;
+            text.Set(Loc.Get(Loc.UI, key));
         }
 
         void OpenSettings()

@@ -443,6 +443,54 @@ MonoBehaviour:
     m_Key: pause_achievements
     m_Metadata:
       m_Items: []
+  - m_Id: 3762599870062592
+    m_Key: hud_follow_road
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3762600025251840
+    m_Key: ach_hidden_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3762600025251841
+    m_Key: bag_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3762600025251842
+    m_Key: bag_intro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3762600025251843
+    m_Key: bag_count
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3762600025251844
+    m_Key: bag_empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3762600025251845
+    m_Key: bag_full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3762600025251846
+    m_Key: bag_added
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3762600025251847
+    m_Key: bag_water_bucket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3762600025251848
+    m_Key: bag_water_bucket_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3762600025251849
+    m_Key: bag_bread
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3762600025251850
+    m_Key: bag_bread_line
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
