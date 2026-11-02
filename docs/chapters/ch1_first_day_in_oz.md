@@ -56,7 +56,7 @@ WASD 移动、鼠标看、Shift 快跑、F 互动（**永远是 F**）、空格�
 | 1-7 | 准备出发（{0}/3） | 旁白字幕 `ch1_narr_ready`。屋里三处发亮，**顺序随意**：①床边钉子上的蓝白格子裙：她在洗脸架前洗脸，画面上弹出一张绘本插画页 `ch1_kiss_page`（水盆里映出她额头上一个圆圆的、发亮的印子，2D 插画，不靠 3D 模型表现），配 `ch1_dor_018`；翻过这一页后画面淡出，换好裙子、戴上粉色遮阳帽，淡入（`ch1_narr_dress`）；②碗柜：往小篮子里装面包，盖一块白布；③桌上的银鞋：先看看旧鞋（`ch1_dor_019`），再试穿（`ch1_dor_020`、`ch1_narr_shoes`） | 依次走过去按 F，共 3 处 | 1:20 |
 | 1-8 | 锁好门 | 提起篮子：`ch1_dor_021`。出门转身 | F 关门锁好（旁白字幕 `ch1_narr_lock`） | 0:20 |
 | 1-9 | 找到黄砖铺的路 | 草地边三条小路：草径、土路、黄砖路（走错几步托托会叫你回来）。教学 `ui_tut_follow`。踩上黄砖：`ch1_dor_022`，银鞋发出清脆的叮叮声，旁白字幕 `ch1_narr_road`。走一小段后进入结尾 | 走到黄砖路上，走一小段 | 0:40 |
-| 1-10 | — | 结尾旁白页 3 页：`ch1_end_1`（芒奇金国一路的风景和鞠躬的人）、`ch1_end_2`（傍晚到了博克家，草坪上的宴会，住了一夜）、`ch1_end_3`（第二天告别朋友，再次沿着黄砖路出发）。显示“第一章 · 完”。在大地图上，玩家随后可以自己继续走，并自动播放两句引子：`ch1_dor_onward`、`ch1_narr_onward`，引导玩家沿黄砖路走向第二章 | 空格翻页 | 0:40 |
+| 1-10 | — | 结尾旁白页 2 页：`ch1_end_1`（芒奇金国一路的风景和鞠躬的人）、`ch1_end_3`（向芒奇金朋友们挥手道别，沿黄砖路出发）。博克晚餐那一页用户 2026-11-02 删掉了（「压根不重要」）。之后是第一章结束卡。 |
 
 **见面的站位（2026-11-02）**：看鸟只能在屋子右前方一个固定点 1 m 内触发（多萝西的固定点 (8, -9)），触发后画面淡出一下，把她放到固定点，视角落在三只鸟身上，玩家仍可随时转视角。女巫、三个芒奇金人和托托都站固定点，不再跟着多萝西的位置变化，所以不会嵌进小屋。鸟树换成 Tree_6（CC0，见 `SourceArt/free_assets_bird_tree/README.md`），三只鸟站在一根横枝上。银鞋离墙 0.28 m。
 
@@ -89,7 +89,6 @@ WASD 移动、鼠标看、Shift 快跑、F 互动（**永远是 F**）、空格�
 | 1 | `ch1_intro_1` | 第二章第 1 段第 1 句 | 无插画（黑底纯文字） |
 | 2 | `ch1_intro_2` | 第二章第 1 段末句 | 灰色的小屋里，一道明亮的金色阳光从山墙的小窗斜照进来铺满房间，是灰色里唯一的暖色；多萝西刚坐起来，托托站在关着的门前回头看她。 *The same faded gray one-room cabin, a single bright golden shaft of sunshine pouring through the small gable window and flooding the room, the only warm color in the gray; {DOROTHY} just sitting up in her small bed, {TOTO} at the closed door looking back at her.* |
 | 3 | `ch1_end_1` | 第三章“她一边走一边惊讶……芒奇金人的房子都是圆的” | 阳光下的黄砖路穿过淡蓝色篱笆和庄稼地，路边一座圆形、大圆顶、全蓝的小屋，几个戴尖顶铃铛帽的芒奇金人走出门朝她深深鞠躬，多萝西和托托走在路上。 *A sunny yellow brick road winding between neat pale-blue fences and rich fields of grain and vegetables, a round blue house with a big dome roof beside it, a few small Munchkins in blue pointed hats with tiny bells bowing low at their door; {DOROTHY_OZ} and {TOTO} walking along the road.* |
-| 4 | `ch1_end_2` | 第三章“傍晚……五个小提琴手……大长桌” | 傍晚，一座比别家大的蓝色圆顶房子前，绿草坪上芒奇金男男女女在跳舞，五个小小的小提琴手在拉琴，长桌上摆满水果、坚果、馅饼和蛋糕；多萝西坐在长椅上看，托托在她脚边。 *Golden evening on the green lawn before a larger round blue domed house: Munchkin men and women dancing, five little fiddlers playing, a long table loaded with fruits, nuts, pies and cakes; {DOROTHY_OZ} watching from a settee with {TOTO} at her feet.* |
 | 4b | `ch1_kiss_page` | 第二章“北方女巫的吻……留下一个圆圆的、发亮的印子，这是多萝西过了一会儿才发现的” | 近景：多萝西在洗脸架前低头看着搪瓷盆，水面倒映出她的脸，额头正中有一个圆圆的、柔和发光的印子，她惊讶地摸着额头，托托扒着洗脸架往上看。 *Close view: {DOROTHY} bending over the enamel washbasin on the old washstand, her face reflected in the water with a small round softly glowing mark in the middle of her forehead, one hand touching her forehead in wonder, {TOTO} with his paws up on the washstand looking up at her. Warm morning light, the gray cabin now in its real faded colours.* |
 | 5 | `ch1_end_3` | 第三章“她向朋友们道别，再一次沿着黄砖路出发了” | 从背后看：早晨，多萝西提着篮子、托托跟在旁边，沿着黄砖路走向远方，芒奇金人在院门口挥手。 *From behind, in fresh morning light: {DOROTHY_OZ} with her basket and {TOTO} trotting beside her, walking away along the yellow brick road between blue fences, small Munchkins waving from a gate behind them.* |
 
@@ -118,7 +117,6 @@ WASD 移动、鼠标看、Shift 快跑、F 互动（**永远是 F**）、空格�
 | ch1_narr_lock | 旁白字幕 | 她关上门，锁好，把钥匙小心地放进了裙子口袋里。 | She closed the door, locked it, and put the key carefully in the pocket of her dress. | 原著 |
 | ch1_narr_road | 旁白字幕 | 很快，她就轻快地朝翡翠城走去，银鞋踩在硬硬的黄砖路上，发出快活的叮叮声。 | Within a short time she was walking briskly toward the Emerald City, her silver shoes tinkling merrily on the hard, yellow road-bed. | 原著 |
 | ch1_end_1 | 旁白页 | 一路上，多萝西惊讶地发现这里的风景真美。路边时不时有一座房子，人们走出来看她，向她深深鞠躬。芒奇金人的房子都是圆的，顶上是个大圆顶，全都涂成了蓝色。 | She was surprised, as she walked along, to see how pretty the country was about her. Once in a while she would pass a house, and the people came out to look at her and bow low as she went by. The houses of the Munchkins were odd-looking dwellings, for each was round, with a big dome for a roof. | 原著节选 |
-| ch1_end_2 | 旁白页 | 傍晚，她来到一座比别家都大一些的房子前。草坪上，许多人正在跳舞。主人博克请她吃了一顿丰盛的晚饭，多萝西就在那里住了一夜。 | Toward evening she came to a house rather larger than the rest. On the green lawn before it many men and women were dancing. Dorothy ate a hearty supper and was waited upon by the rich Munchkin himself, whose name was Boq. | 原著节选 |
 | ch1_end_3 | 旁白页 | 第二天早上，她向朋友们道了别，又一次沿着黄砖路出发了。 | She bade her friends good-bye, and again started along the road of yellow brick. | 原著 |
 | ch1_end_card | — | 第一章 · 完 | End of Chapter One | |
 
@@ -249,8 +247,7 @@ ch1_narr_shoes	她脱下旧皮鞋，试了试银鞋。银鞋正合脚，就像�
 ch1_narr_lock	她关上门，锁好，把钥匙小心地放进了裙子口袋里。	She closed the door, locked it, and put the key carefully in the pocket of her dress.
 ch1_narr_road	很快，她就轻快地朝翡翠城走去，银鞋踩在硬硬的黄砖路上，发出快活的叮叮声。	Within a short time she was walking briskly toward the Emerald City, her silver shoes tinkling merrily on the hard, yellow road-bed.
 ch1_end_1	一路上，多萝西惊讶地发现这里的风景真美。路边时不时有一座房子，人们走出来看她，向她深深鞠躬。芒奇金人的房子都是圆的，顶上是个大圆顶，全都涂成了蓝色。	She was surprised, as she walked along, to see how pretty the country was about her. Once in a while she would pass a house, and the people came out to look at her and bow low as she went by. The houses of the Munchkins were odd-looking dwellings, for each was round, with a big dome for a roof.
-ch1_end_2	傍晚，她来到一座比别家都大一些的房子前。草坪上，许多人正在跳舞。主人博克请她吃了一顿丰盛的晚饭，多萝西就在那里住了一夜。	Toward evening she came to a house rather larger than the rest. On the green lawn before it many men and women were dancing. Dorothy ate a hearty supper and was waited upon by the rich Munchkin himself, whose name was Boq.
-ch1_end_3	第二天早上，她向朋友们道了别，又一次沿着黄砖路出发了。	She bade her friends good-bye, and again started along the road of yellow brick.
+ch1_end_3	她向芒奇金朋友们挥手道别，又一次沿着黄砖路出发了。	She waved good-bye to her Munchkin friends, and went on along the road of yellow brick.
 ch1_end_card	第一章 · 完	End of Chapter One
 ch1_obj_door	打开门看看	Open the door and look outside
 ch1_obj_look	看看四周（{0}/3）	Look around ({0}/3)

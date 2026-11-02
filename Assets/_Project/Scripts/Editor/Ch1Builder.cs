@@ -385,7 +385,7 @@ namespace YBR.EditorTools
             Set(director, "m_KissArt", Art("N1_KissMark"));
             // The kiss itself (ART-211, N1_Kiss.png); the kiss mark's picture stands in until GPT's arrives.
             Set(director, "m_KissCutArt", Art("N1_Kiss") ?? Art("N1_KissMark"));
-            SetArray(director, "m_EndArt", new Object[] { Art("N1_End1"), Art("N1_End2"), Art("N1_End3") });
+            SetArray(director, "m_EndArt", new Object[] { Art("N1_End1"), Art("N1_End3") });
 
             if (s_FurnitureTemplate != null)
             {

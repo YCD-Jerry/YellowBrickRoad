@@ -251,11 +251,11 @@ namespace YBR.Narrative
             StopCoroutine(totoIndoors);
             m_Toto.Spread = 1f;
 
-            // 1-10 The Munchkin country, Boq's house, and on again in the morning.
+            // 1-10 The Munchkin country, and on again. (Boq's supper is gone, the user, 2026-11-02: "not important at all".)
             SetPlayerControl(false);
             yield return m_Hud.FadeTo(1f, 1.8f);
             Sound?.PlayMusic(null, 3f);
-            yield return m_Hud.ShowNarration(null, new[] { L("ch1_end_1"), L("ch1_end_2"), L("ch1_end_3") }, m_EndArt);
+            yield return m_Hud.ShowNarration(null, new[] { L("ch1_end_1"), L("ch1_end_3") }, m_EndArt);
             yield return EndChapter(1, L("ch1_end_card"));
             // On the big map she walks on into Chapter 2 herself: a word to send the player on up the road (the
             // commander, 2026-10-31). She can walk, so the lines move on by themselves.
