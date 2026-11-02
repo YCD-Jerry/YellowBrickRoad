@@ -2316,3 +2316,8 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 状态：已下单（2026-11-01，总指挥）。暂停菜单新加了成就按钮（序章 406d58a），现在显示的是文字。
 - 风格：和 LT_pause_settings / LT_pause_map_zh_v2 一套，翡翠字，透明底。
 - 输出：`concept/lettering/LT_pause_achievements_zh.png`、`LT_pause_achievements_en.png`。
+
+### [ART-218] 第一章标题卡重画（照实际 3D 模型）
+- 状态：已下单（2026-11-01，总指挥）。用户：女巫和多萝西不该在小屋门口；广场没有绿色；三个芒奇金人要和模型一样。
+- 参考：`concept/ref/ART-218/`（第一章会话的编辑器截图，74ba931）。要求详见 CHANNEL.md。
+- 输出：`concept/ART-218_card_ch1_v1.png`，16:9，不小于 1672×941，无文字。通过后替换 UI_Card_Ch1。
