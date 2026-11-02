@@ -206,7 +206,9 @@ namespace YBR.Narrative
         /// Dorothy walks through her companions (the user, 2026-10-28, after Toto and the Scarecrow blocked
         /// the cottage door in Chapter 3: "never let them block a place we have to pass"). Every
         /// CompanionFollower's collider ignores her CharacterController; they still block each other
-        /// and still steer round her on the NavMesh, and solid things stay solid.
+        /// and still steer round her on the NavMesh, and solid things stay solid. She still can't shove them:
+        /// that is CompanionFollower.ClipHerStep, which stops her at his edge while he steps aside, and lets her
+        /// through if he can't, so nobody can ever be shut in or out by a companion (G-9).
         /// </summary>
         void LetPlayerThroughCompanions()
         {

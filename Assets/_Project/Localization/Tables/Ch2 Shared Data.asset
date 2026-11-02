@@ -283,6 +283,10 @@ MonoBehaviour:
     m_Key: ch2_far_3
     m_Metadata:
       m_Items: []
+  - m_Id: 2261049167306752
+    m_Key: ch2_sc_dead_end
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -97,9 +97,9 @@ namespace YBR.WorldMap
         public void Enqueue(Object owner, IEnumerator steps) => m_Work.Enqueue((owner, steps));
 
         /// <summary>Bakes the tile's NavMesh in the background from its own colliders only.</summary>
-        public void BakeAsync(NavMeshSurface surface) => StartCoroutine(Bake(surface));
+        public void BakeAsync(NavMeshSurface surface, NavMeshSurface walkers = null) => StartCoroutine(Bake(surface, walkers));
 
-        IEnumerator Bake(NavMeshSurface surface)
+        IEnumerator Bake(NavMeshSurface surface, NavMeshSurface walkers)
         {
             m_Baking = true;
             // Wait for the roads' colliders (queued as the tile wakes); then bake.
@@ -111,6 +111,12 @@ namespace YBR.WorldMap
             // A bake that fails or never ends must not hold the tile (and its seam) shut.
             for (float t = 0f; bake != null && !bake.isDone && t < 30f; t += Time.unscaledDeltaTime)
                 yield return null;
+            if (walkers != null)
+            {
+                bake = StartBake(walkers);
+                for (float t = 0f; bake != null && !bake.isDone && t < 30f; t += Time.unscaledDeltaTime)
+                    yield return null;
+            }
             float now = Time.realtimeSinceStartup;
             UnityEngine.Debug.Log($"[YBR] Tile Ch{m_Chapter} ready {now - m_WokeAt:F1} s after waking: grass and roads {worked - m_WokeAt:F1} s, NavMesh {now - worked:F1} s");
             // The agents held off until now go on the NavMesh where they stand (copies the cast dropped are gone).

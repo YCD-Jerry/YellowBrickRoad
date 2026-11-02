@@ -68,7 +68,7 @@ namespace YBR.EditorTools
             sealed class Kind
             {
                 public string Name, Path, Billboard;
-                public float Height, Trunk, Edge, Core;
+                public float Height, Trunk, Solid, Edge, Core;
                 public GameObject Asset;
                 public Material[] Skins;
                 public Material BillboardMaterial;
@@ -107,17 +107,20 @@ namespace YBR.EditorTools
             /// <summary>Metres from the road over which trees grow from their edge height to their full height.</summary>
             public float EdgeDepth = 16f;
 
-            static readonly (string name, string path, float height, float trunk, float edge, float core)[] k_Kinds =
+            // `solid` is the collider's radius at scale 1, measured from the models in Blender at knee height (r90 at about
+            // 10% of the height; G-8, 2026-11-02): the capsules were the width of the trunk higher up, so legs, Dorothy's
+            // and the companions', went into the flare and the roots. `trunk` still decides spacing, so no tree moves.
+            static readonly (string name, string path, float height, float trunk, float edge, float core, float solid)[] k_Kinds =
             {
-                ("Round", "Assets/_Project/Art/Environment/Ch1/SM_Tree_Round.fbx", 7f, 0.35f, 0.34f, 0.36f),
-                ("Birch", "Assets/_Project/Art/Environment/Ch1/SM_Tree_Birch.fbx", 7.5f, 0.2f, 0.28f, 0.11f),   // a little less, for the giants and fruit trees
-                ("Fruit", "Assets/_Project/Art/Environment/Ch1/SM_Tree_Fruit.fbx", 5.5f, 0.45f, 0.24f, 0.08f),
-                ("Pine", "Assets/_Project/Art/Environment/Ch1/SM_Tree_Pine.fbx", 9f, 0.3f, 0.14f, 0.24f),
+                ("Round", "Assets/_Project/Art/Environment/Ch1/SM_Tree_Round.fbx", 7f, 0.35f, 0.34f, 0.36f, 0.95f),
+                ("Birch", "Assets/_Project/Art/Environment/Ch1/SM_Tree_Birch.fbx", 7.5f, 0.2f, 0.28f, 0.11f, 0.4f),   // a little less, for the giants and fruit trees
+                ("Fruit", "Assets/_Project/Art/Environment/Ch1/SM_Tree_Fruit.fbx", 5.5f, 0.45f, 0.24f, 0.08f, 0.65f),
+                ("Pine", "Assets/_Project/Art/Environment/Ch1/SM_Tree_Pine.fbx", 9f, 0.3f, 0.14f, 0.24f, 0.62f),
                 // ART-195 the old giant and ART-196 the tall forest tree (the art pipeline puts them here).
                 // Not planted for now (the user, 2026-10-31: the Tripo trees feel AI-made, "the biggest one is the oddest; leave it
                 // out"); its share went to the tall and round trees. Weight back to 0.12 to bring it back.
-                ("Ancient", "Assets/_Project/Art/Environment/Forest/SM_Tree_Ancient.fbx", 12f, 0.75f, 0f, 0f),
-                ("Tall", "Assets/_Project/Art/Environment/Forest/SM_Tree_Tall.fbx", 14f, 0.4f, 0f, 0.24f),
+                ("Ancient", "Assets/_Project/Art/Environment/Forest/SM_Tree_Ancient.fbx", 12f, 0.75f, 0f, 0f, 3.2f),
+                ("Tall", "Assets/_Project/Art/Environment/Forest/SM_Tree_Tall.fbx", 14f, 0.4f, 0f, 0.24f, 0.85f),
             };
 
             /// <summary>Three crown tints per kind: as painted, a warmer gold-green, a deeper cool green.</summary>
@@ -152,7 +155,7 @@ namespace YBR.EditorTools
                     var asset = PropModel(far ? farPath : k.path);
                     if (asset == null)
                         continue;
-                    var kind = new Kind { Name = k.name, Path = k.path, Height = k.height, Trunk = k.trunk, Edge = k.edge, Core = k.core, Asset = asset };
+                    var kind = new Kind { Name = k.name, Path = k.path, Height = k.height, Trunk = k.trunk, Solid = k.solid, Edge = k.edge, Core = k.core, Asset = asset };
                     string folder = System.IO.Path.GetDirectoryName(k.path).Replace('\\', '/');
                     var texture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{folder}/T_Tree_{k.name}_BaseColor.png");
                     var skin = texture != null ? ForestSkin(k.name, folder, texture) : null;
@@ -260,7 +263,7 @@ namespace YBR.EditorTools
                         continue;
                     if (attempt > 0)
                         Moved++;
-                    Trunk(tree, kind.Trunk * scale);
+                    Trunk(tree, kind.Solid * scale);
                     return tree;
                 }
                 return null;
@@ -328,6 +331,15 @@ namespace YBR.EditorTools
             {
                 lods.fadeMode = LODFadeMode.CrossFade;
                 lods.animateCrossFading = true;
+            }
+
+            /// <summary>How much wider the kind's collider is now than it was (CompanionChecks, for scenes not yet rebuilt).</summary>
+            public static float SolidGrowth(string treeName)
+            {
+                foreach (var k in k_Kinds)
+                    if (treeName.Contains("SM_Tree_" + k.name))
+                        return k.solid / k.trunk;
+                return 1f;
             }
 
             /// <summary>The trunk's solid capsule on its own upright, unscaled child.</summary>

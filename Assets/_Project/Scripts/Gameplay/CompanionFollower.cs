@@ -10,6 +10,8 @@ namespace YBR.Gameplay
     /// Following is a stroll of his own (<see cref="PartyStroll"/>): a spot near her, ahead, beside or
     /// behind, changed every few seconds, at a walk, a jog or a stop to look round, by his temper; too far
     /// behind he runs to catch up. <see cref="Spread"/> 0 is the old tight follow (narrow places).
+    /// All but Toto walk on the wider <see cref="WalkerMesh"/>. Lost (too far, or no way to her), he is brought
+    /// up where the camera can't see it happen. Dorothy can't shove him: <see cref="ClipHerStep"/>.
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent))]
     public class CompanionFollower : MonoBehaviour
@@ -51,6 +53,22 @@ namespace YBR.Gameplay
         Vector3 m_LookAt;
         bool m_WasPaused;
         readonly List<Vector3> m_Others = new();
+        NavMeshQueryFilter m_Filter;
+        Camera m_Camera;
+        readonly Plane[] m_View = new Plane[6];
+        float m_ViewFrame = -1f;
+        float m_UnseenFor;
+        float m_StuckFor;
+        Vector3 m_LastSpot;
+        float m_LostCheck;
+        Vector3 m_EdgePush;
+        float m_EdgeRestUntil;
+        float m_PressedAt = -10f;
+        float m_PressedFor;
+        Vector3 m_PressedStep;
+        Vector3 m_PressedFrom;
+        bool m_LetHerThrough;
+        float m_GivingWayUntil = -10f;
 
         public Mode CurrentMode => m_Mode;
 
@@ -86,6 +104,31 @@ namespace YBR.Gameplay
             m_Agent = GetComponent<NavMeshAgent>();
             var temper = m_Temper == PartyStroll.Temper.Auto ? PartyStroll.FromName(name) : m_Temper;
             m_Stroll = new PartyStroll(temper, GetInstanceID());
+            UseOwnMesh(temper);
+        }
+
+        /// <summary>
+        /// Everyone but Toto on the walkers' mesh, set here so no scene needs rebuilding. The smaller give way to the
+        /// larger in the agents' own avoidance (Unity's is reciprocal velocity obstacles already, so no RVO library).
+        /// </summary>
+        void UseOwnMesh(PartyStroll.Temper temper)
+        {
+            m_Agent.obstacleAvoidanceType = ObstacleAvoidanceType.HighQualityObstacleAvoidance;
+            m_Agent.avoidancePriority = temper switch
+            {
+                PartyStroll.Temper.Lively => 70,
+                PartyStroll.Temper.Roamer => 50,
+                PartyStroll.Temper.Steady => 45,
+                _ => 30,
+            };
+            if (temper != PartyStroll.Temper.Lively && WalkerMesh.Exists)
+            {
+                bool on = m_Agent.enabled;
+                m_Agent.enabled = false;
+                m_Agent.agentTypeID = WalkerMesh.k_TypeId;
+                m_Agent.enabled = on;
+            }
+            m_Filter = new NavMeshQueryFilter { agentTypeID = m_Agent.agentTypeID, areaMask = NavMesh.AllAreas };
         }
 
         void OnEnable() => s_Party.Add(this);
@@ -104,7 +147,7 @@ namespace YBR.Gameplay
 
         public void SnapToNavMesh()
         {
-            if (m_Agent.isActiveAndEnabled && NavMesh.SamplePosition(transform.position, out var hit, 3f, NavMesh.AllAreas))
+            if (m_Agent.isActiveAndEnabled && NavMesh.SamplePosition(transform.position, out var hit, 3f, m_Filter))
                 m_Agent.Warp(hit.position);
         }
 
@@ -189,6 +232,8 @@ namespace YBR.Gameplay
             if (repath)
                 m_RepathTimer = m_RepathInterval;
 
+            if (GiveWay(repath))
+                return;
             switch (m_Mode)
             {
                 case Mode.Follow:
@@ -229,7 +274,8 @@ namespace YBR.Gameplay
                     if (other != this && other.m_Mode == Mode.Follow && other.isActiveAndEnabled)
                         m_Others.Add(other.m_Stroll.Goal);
                 m_Stroll.Tick(Time.time, m_Target.position, m_Heading, herSpeed, transform.position, m_Others, KeepClear(),
-                    p => NavMesh.SamplePosition(p, out _, 1.2f, NavMesh.AllAreas), Mathf.Clamp01(Spread));
+                    ClearLine, InView, Mathf.Clamp01(Spread));
+                WatchForLost();
             }
 
             bool paused = m_Stroll.Current == PartyStroll.Gait.Pause;
@@ -250,10 +296,209 @@ namespace YBR.Gameplay
                 m_Agent.isStopped = false;
                 m_Agent.stoppingDistance = 0.4f;
                 m_Agent.speed = m_Stroll.Speed(herSpeed, m_RunSpeed);
-                if (repath && NavMesh.SamplePosition(KeptOut(m_Stroll.Goal), out var hit, 2f, NavMesh.AllAreas))
+                if (repath && NavMesh.SamplePosition(KeptOut(m_Stroll.Goal), out var hit, 2f, m_Filter))
                     m_Agent.SetDestination(KeptOut(hit.position));
             }
             m_WasPaused = paused;
+        }
+
+        /// <summary>How far a straight walk on his mesh gets from `from` towards `to`; all the way if `from` is off the mesh.</summary>
+        Vector3 ClearLine(Vector3 from, Vector3 to)
+        {
+            if (!NavMesh.SamplePosition(from, out var start, 1.5f, m_Filter))
+                return to;
+            return NavMesh.Raycast(start.position, to, out var hit, m_Filter) ? hit.position : to;
+        }
+
+        /// <summary>Whether the player's camera has this spot in its frame (walls aside).</summary>
+        bool InView(Vector3 point)
+        {
+            if (m_Camera == null)
+                m_Camera = Camera.main;
+            if (m_Camera == null)
+                return true;
+            if (m_ViewFrame != Time.frameCount)
+            {
+                m_ViewFrame = Time.frameCount;
+                GeometryUtility.CalculateFrustumPlanes(m_Camera, m_View);
+            }
+            return GeometryUtility.TestPlanesAABB(m_View, new Bounds(point + Vector3.up * 0.8f, new Vector3(0.6f, 1.6f, 0.6f)));
+        }
+
+        /// <summary>Farther than this from her (m) he is lost, whatever the way back.</summary>
+        const float k_LostDistance = 14f;
+        /// <summary>A way back longer than this (m) counts as lost: he is on the far side of something.</summary>
+        const float k_LostPath = 22f;
+        /// <summary>How often the lost check runs (s).</summary>
+        const float k_LostEvery = 0.25f;
+
+        /// <summary>
+        /// Out of her sight a while: a new spot. Too far, walled off or not moving at all: brought up beside her, in a
+        /// place the camera can't see, and only while the camera can't see him leave (a stuck one goes anyway, late).
+        /// </summary>
+        void WatchForLost()
+        {
+            m_LostCheck += m_RepathInterval;
+            if (m_LostCheck < k_LostEvery)
+                return;
+            float elapsed = m_LostCheck;
+            m_LostCheck = 0f;
+            var her = m_Target.position;
+            float gap = Vector3.ProjectOnPlane(transform.position - her, Vector3.up).magnitude;
+
+            bool blocked = Physics.Linecast(her + Vector3.up * 1.2f, transform.position + Vector3.up * 1.2f, out var seen, ~(1 << 2), QueryTriggerInteraction.Ignore)
+                && !seen.transform.IsChildOf(m_Target) && !seen.transform.IsChildOf(transform);
+            m_UnseenFor = blocked ? m_UnseenFor + elapsed : 0f;
+            if (m_UnseenFor > 2.5f)
+            {
+                m_UnseenFor = 0f;
+                m_Stroll.PickSoon(Time.time);
+            }
+
+            bool going = m_Stroll.Current != PartyStroll.Gait.Pause;
+            bool still = going && gap > 6f && (transform.position - m_LastSpot).sqrMagnitude < 0.04f;
+            m_LastSpot = transform.position;
+            m_StuckFor = still ? m_StuckFor + elapsed : 0f;
+
+            bool longWay = !m_Agent.pathPending && m_Agent.hasPath
+                && (m_Agent.pathStatus != NavMeshPathStatus.PathComplete || (m_Agent.remainingDistance > k_LostPath && !float.IsInfinity(m_Agent.remainingDistance)));
+            bool lost = gap > k_LostDistance || (longWay && gap > 6f) || m_StuckFor > 2f;
+            if (!lost || (InView(transform.position) && !blocked && m_StuckFor < 4f))
+                return;
+            if (BringUpUnseen(her))
+                m_StuckFor = 0f;
+        }
+
+        /// <summary>He is put on a clear spot 5-8 m from her, outside the camera's frame. False if there is none just now.</summary>
+        bool BringUpUnseen(Vector3 her)
+        {
+            float start = Random.value * 360f;
+            for (float radius = 5f; radius <= 8f; radius += 1.5f)
+                for (int i = 0; i < 12; i++)
+                {
+                    var offset = Quaternion.Euler(0f, start + i * 30f, 0f) * Vector3.forward * radius;
+                    if (!NavMesh.SamplePosition(her + offset, out var hit, 1f, m_Filter) || InView(hit.position))
+                        continue;
+                    if (Vector3.ProjectOnPlane(ClearLine(her, hit.position) - hit.position, Vector3.up).sqrMagnitude > 0.1f)
+                        continue;
+                    m_Agent.Warp(hit.position);
+                    return true;
+                }
+            return false;
+        }
+
+        // ---- She can't shove him (G-9) ----
+
+        /// <summary>How long she may lean on him (s) before he lets her through: nobody is ever shut in by a companion.</summary>
+        const float k_LeanLimit = 1.2f;
+
+        /// <summary>His reach from his centre towards `direction`: his length along his body, his width across it.</summary>
+        float Reach(Vector3 direction)
+        {
+            direction.y = 0f;
+            float along = direction.sqrMagnitude > 1e-4f ? Vector3.Dot(direction.normalized, transform.forward) : 0f;
+            return Mathf.Lerp(Mathf.Min(m_Agent.radius, m_Stroll.Body), m_Stroll.Body, along * along);
+        }
+
+        /// <summary>
+        /// Her next step on the ground, stopped at any companion in her way and turned to slide round him: she leans,
+        /// he steps aside (<see cref="GiveWay"/>), and she never moves him herself. Already overlapping (she was put
+        /// there, or he lets her through) nothing is clipped, so she can always walk out.
+        /// </summary>
+        public static Vector3 ClipHerStep(Transform her, Vector3 step)
+        {
+            step.y = 0f;
+            if (step.sqrMagnitude < 1e-8f)
+                return step;
+            foreach (var him in s_Party)
+            {
+                if (!him.m_Agent.isActiveAndEnabled || !him.m_Agent.isOnNavMesh || her.IsChildOf(him.transform) || him.transform.IsChildOf(her))
+                    continue;
+                var rel = her.position - him.transform.position;
+                if (Mathf.Abs(rel.y) > 1.2f)
+                    continue;
+                rel.y = 0f;
+                float need = PartyStroll.k_HerBody + him.Reach(rel);
+                float now = rel.magnitude;
+                if (him.m_LetHerThrough)
+                {
+                    if (now > need + 0.25f)
+                        him.m_LetHerThrough = false;
+                    continue;
+                }
+                if (now < need - 0.03f || now < 1e-3f || (rel + step).magnitude >= need)
+                    continue;
+                var outward = rel / now;
+                float inward = -Vector3.Dot(step, outward);
+                if (inward <= 0f)
+                    continue;
+                if (Time.time - him.m_PressedAt > 0.3f)
+                    him.m_PressedFor = 0f;
+                him.m_PressedFor += Time.deltaTime;
+                him.m_PressedAt = Time.time;
+                him.m_PressedStep = step;
+                him.m_PressedFrom = her.position;
+                if (him.m_PressedFor > k_LeanLimit)
+                {
+                    him.m_LetHerThrough = true;
+                    continue;
+                }
+                step += outward * inward;
+            }
+            return step;
+        }
+
+        /// <summary>
+        /// She is leaning on him: a few unhurried steps out of her way, to whichever side he is already on (ahead along
+        /// her way if that side is walled). Standing about or strolling; a director's walk carries on. True while he is at it.
+        /// </summary>
+        bool GiveWay(bool repath)
+        {
+            if (m_Mode == Mode.MoveTo || m_Mode == Mode.Lead)
+                return false;
+            if (Time.time - m_PressedAt < 0.1f && Time.time >= m_GivingWayUntil)
+            {
+                var along = Vector3.ProjectOnPlane(m_PressedStep, Vector3.up).normalized;
+                var side = Vector3.Cross(Vector3.up, along);
+                var fromHer = transform.position - m_PressedFrom;
+                if (Vector3.Dot(side, fromHer) < 0f)
+                    side = -side;
+                var spot = transform.position + side * 1.4f + along * 0.3f;
+                if (Vector3.ProjectOnPlane(ClearLine(transform.position, spot) - spot, Vector3.up).magnitude > 0.6f)
+                {
+                    spot = transform.position - side * 1.4f + along * 0.3f;
+                    if (Vector3.ProjectOnPlane(ClearLine(transform.position, spot) - spot, Vector3.up).magnitude > 0.6f)
+                        spot = transform.position + along * 1.6f;
+                }
+                m_GivingWayUntil = Time.time + 0.9f;
+                m_Agent.isStopped = false;
+                m_Agent.stoppingDistance = 0.1f;
+                m_Agent.speed = m_WalkSpeed;
+                m_Agent.SetDestination(spot);
+            }
+            if (Time.time >= m_GivingWayUntil)
+                return false;
+            return true;
+        }
+
+        /// <summary>
+        /// A body wider than the mesh's margin (the Lion's) keeps that much farther from its edges: his path hugs them
+        /// and the mesh only knows 0.36 m. Gently; if pushed back and forth in a narrow place he leaves off for a moment.
+        /// </summary>
+        void KeepOffEdges()
+        {
+            float extra = Mathf.Max(m_Agent.radius, m_Stroll.Body * 0.8f) - (m_Agent.agentTypeID == WalkerMesh.k_TypeId ? WalkerMesh.k_Radius : 0.2f);
+            if (extra <= 0.01f || Time.time < m_EdgeRestUntil || !NavMesh.FindClosestEdge(transform.position, out var edge, m_Filter) || edge.distance >= extra)
+                return;
+            var away = Vector3.ProjectOnPlane(edge.normal, Vector3.up).normalized;
+            if (Vector3.Dot(away, m_EdgePush) < -0.3f)
+            {
+                m_EdgeRestUntil = Time.time + 1f;
+                m_EdgePush = Vector3.zero;
+                return;
+            }
+            m_EdgePush = away;
+            m_Agent.Move(away * Mathf.Min(extra - edge.distance, 0.8f * Time.deltaTime));
         }
 
         /// <summary>A destination of his own, moved out of her circle and out from under her next 0.3 s of steps.</summary>
@@ -285,12 +530,14 @@ namespace YBR.Gameplay
             if (!m_Agent.enabled || !m_Agent.isOnNavMesh)
                 return;
             KeepOffEveryone();
+            if (m_Mode == Mode.Follow)
+                KeepOffEdges();
             if (m_Target == null)
                 return;
             // Riding (she sits on the Lion, or he is carried by her) or one above the other: not side by side.
             if (m_Target.IsChildOf(transform) || transform.IsChildOf(m_Target) || Mathf.Abs(m_Target.position.y - transform.position.y) > 1.2f)
                 return;
-            float need = PartyStroll.k_HerBody + m_Stroll.Body;
+            float need = PartyStroll.k_HerBody + Reach(transform.position - m_Target.position);
             var corrected = PartyStroll.Separate(m_Target.position, transform.position, need, m_HerVelocity);
             var push = corrected - transform.position;
             push.y = 0f;
@@ -385,7 +632,7 @@ namespace YBR.Gameplay
                     var toHim = transform.position - m_Target.position;
                     toHim.y = 0f;
                     var spot = m_Target.position + (toHim.sqrMagnitude > 0.01f ? toHim.normalized : -m_Heading) * m_FollowDistance * 0.8f;
-                    m_Agent.SetDestination(KeptOut(NavMesh.SamplePosition(spot, out var hit, 1.5f, NavMesh.AllAreas) ? hit.position : spot));
+                    m_Agent.SetDestination(KeptOut(NavMesh.SamplePosition(spot, out var hit, 1.5f, m_Filter) ? hit.position : spot));
                 }
             }
             else if (distance < m_FollowDistance * 0.7f && m_Agent.hasPath)

@@ -324,6 +324,11 @@ MonoBehaviour:
       in. A Munchkin never lets a guest go hungry.
     m_Metadata:
       m_Items: []
+  - m_Id: 2261049167306752
+    m_Localized: The road ends at someone's gate. We must turn round, I think. It
+      is a very fine gate, though.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

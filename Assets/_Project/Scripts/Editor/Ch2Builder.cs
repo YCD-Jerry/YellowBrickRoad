@@ -37,7 +37,9 @@ namespace YBR.EditorTools
             new(-1f, -5f), new(0f, 2f), new(1f, 9f), new(0f, 14f),
         };
         static readonly Vector2[] k_Ch2RightBends = { new(0f, 14f), new(2f, 20f), new(4f, 27f), new(5f, 34f), new(4f, 41f), new(3f, 47f) };
-        static readonly Vector2[] k_Ch2WrongBends = { new(0f, 14f), new(-4f, 18f), new(-9f, 22f), new(-14f, 27f), new(-17f, 33f), new(-19f, 40f), new(-20f, 46f) };
+        // The old road (the user, 2026-11-02: longer, so it can mislead): north-west as before, then round the inside of the
+        // farms' wall (radius 48) for about 75 m in all, to the gate of the west farmhouse.
+        static readonly Vector2[] k_Ch2WrongBends = { new(0f, 14f), new(-4f, 18f), new(-9f, 22f), new(-14f, 27f), new(-20f, 31f), new(-27f, 33f), new(-33.5f, 30.5f), new(-38.5f, 24f), new(-41.5f, 14f), new(-42.5f, 4f), new(-42f, -2f) };
         static readonly Vector2 k_Ch2Fork = new(0f, 14f);
         /// <summary>The cornfield (x, z), west of the road; the Scarecrow's pole stands in it facing the road.</summary>
         static readonly Rect k_Cornfield = new(-14f, -6f, 11f, 14f);
@@ -49,7 +51,7 @@ namespace YBR.EditorTools
         static readonly Vector3 k_MunchkinSpot = new(4.2f, 0f, -13.5f);
         static readonly Vector3 k_ForestEdge = new(3f, 0f, 45f);
         /// <summary>The far farmhouses (x, z): inside the tile's wall (radius 48), each in a clearing of its own (Ch2Bare).</summary>
-        static readonly Vector2[] k_FarHouses = { new(-31f, 30f), new(31f, 28f), new(-40f, -12f), new(40f, -8f) };
+        static readonly Vector2[] k_FarHouses = { new(-22f, 39.5f), new(31f, 28f), new(-40f, -12f), new(40f, -8f) };
         static readonly Vector3 k_Ch2Start = new(1.5f, 0f, -43f);
 
         static Vector2[] s_Ch2Road, s_Ch2Right, s_Ch2Wrong;
@@ -107,7 +109,7 @@ namespace YBR.EditorTools
             var cornfield = BuildCornfield(farms, out var crows, out var cornfieldSpot);
             var scarecrow = BuildScarecrow(cornfield, k_PolePosition, 90f, out var scarecrowParts);
             TileExport.Cast(scarecrow.gameObject, CastRole.Scarecrow);
-            var signpost = BuildFallenSignpost(farms, new Vector3(-1.9f, 0f, 15.6f), 25f);
+            var signpost = BuildFallenSignpost(farms, new Vector3(k_SignpostSpot.x, 0f, k_SignpostSpot.y), 25f);
             RoadClearance.Allow(signpost);      // blown down at the fork on purpose (2-5)
             BuildFarmGate(farms, k_Ch2WrongBends[^1]);
             BuildFarmPlants(farms);
@@ -367,9 +369,9 @@ namespace YBR.EditorTools
             {
                 var centreLine = At(s, out var forward);
                 var right = new Vector2(forward.y, -forward.x);
-                // How much paving is left here: whole at the plaza, half way about 60% along, nothing at the gate.
+                // How much paving is left here: whole for a good way past the plaza, half way about 60% along, nothing at the gate.
                 float t = Mathf.Clamp01((s - start) / (total - 1f - start));
-                float left = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.06f, 0.97f, t));
+                float left = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.2f, 0.97f, t));
                 float offset = (row % 2) * (brickLong + joint) / 2f;
                 for (float a = -halfWidth - offset; a < halfWidth; a += brickLong + joint)
                 {
@@ -776,6 +778,9 @@ namespace YBR.EditorTools
             return root.transform;
         }
 
+        /// <summary>Between the two roads, in plain sight of the fork; it lay across the old road (the user, 2026-11-02: clear that road).</summary>
+        static readonly Vector2 k_SignpostSpot = new(-1.2f, 20.5f);
+
         /// <summary>The signpost at the fork, blown over: its post on the ground (solid) with two arms still nailed on.</summary>
         static GameObject BuildFallenSignpost(Transform parent, Vector3 at, float yaw)
         {
@@ -793,16 +798,20 @@ namespace YBR.EditorTools
             return root;
         }
 
-        /// <summary>The farm the old road leads to: a fence across its end with a gate, and a haystack behind.</summary>
+        /// <summary>
+        /// The farm the old road leads to, coming from the north: a fence across its end with a shut gate (solid), the
+        /// west farmhouse and a haystack (solid) behind. Plainly someone's yard, so plainly not the way to the Emerald
+        /// City; the player turns back. No wall or sign needed.
+        /// </summary>
         static void BuildFarmGate(Transform parent, Vector2 roadEnd)
         {
             var farm = new GameObject("Farmyard").transform;
             farm.SetParent(parent);
-            Fence(farm, roadEnd + new Vector2(-7f, 1.5f), roadEnd + new Vector2(-1.2f, 1.5f));
-            Fence(farm, roadEnd + new Vector2(1.2f, 1.5f), roadEnd + new Vector2(7f, 1.5f));
+            Fence(farm, roadEnd + new Vector2(-5f, -1.5f), roadEnd + new Vector2(-1.2f, -1.5f));
+            Fence(farm, roadEnd + new Vector2(1.2f, -1.5f), roadEnd + new Vector2(7f, -1.5f));
             // The shut gate between the two fence ends: one more bay of the same fence (solid).
-            Fence(farm, roadEnd + new Vector2(-1.2f, 1.5f), roadEnd + new Vector2(1.2f, 1.5f)).name = "Gate";
-            Haystack(farm, OnGround(roadEnd.x + 3f, roadEnd.y + 4f), 2f);
+            Fence(farm, roadEnd + new Vector2(-1.2f, -1.5f), roadEnd + new Vector2(1.2f, -1.5f)).name = "Gate";
+            Haystack(farm, OnGround(roadEnd.x - 3f, roadEnd.y - 5f), 2f);
         }
 
         // ---------------------------------------------------------------- Props the Tripo models replace
@@ -1054,7 +1063,9 @@ namespace YBR.EditorTools
             float Off(Vector2[] line) => OzLand.DistanceToPolyline(new Vector2(p.x, p.z), line, out _);
             var flat = new Vector2(p.x, p.z);
             var grown = new Rect(k_Cornfield.xMin - 1.5f, k_Cornfield.yMin - 1.5f, k_Cornfield.width + 3f, k_Cornfield.height + 3f);
-            return Off(s_Ch2Road) < 2.4f || Off(s_Ch2Right) < 2.4f || Off(s_Ch2Wrong) < 2.4f
+            // The old road's whole way is open grass, nothing to walk round: it has to look like the way on.
+            return Off(s_Ch2Road) < 2.4f || Off(s_Ch2Right) < 2.4f || Off(s_Ch2Wrong) < 5f
+                || Vector2.Distance(flat, k_SignpostSpot) < 2.5f
                 || Off(OzLand.Brook) < 2.0f
                 || grown.Contains(flat)
                 || Vector2.Distance(flat, new Vector2(k_Ch2House1.x, k_Ch2House1.z)) < 4.5f
@@ -1128,7 +1139,7 @@ namespace YBR.EditorTools
                         continue;
                     if (Mathf.Abs(p.x - k_ForestEdge.x) < 2.4f)
                         continue;
-                    if (Off(p, s_Ch2Wrong) < 2.6f)
+                    if (Off(p, s_Ch2Wrong) < 5f)
                         continue;
                     forest.Tree(p, 1.1f);
                 }
@@ -1153,7 +1164,12 @@ namespace YBR.EditorTools
             var rocks = new GameObject("Rocks").transform;
             rocks.SetParent(root);
             for (int i = 0; i < 8; i++)
-                Place(Pick(NatureArt.Rocks), rocks, OnFarms(40f), Range(0.5f, 0.9f));
+            {
+                // Solid, like every rock (the companions check found these with none).
+                var rock = Place(Pick(NatureArt.Rocks), rocks, OnFarms(40f), Range(0.5f, 0.9f));
+                if (rock != null)
+                    AddBoundsCapsule(rock, 0.9f);
+            }
         }
 
         /// <summary>The farms' shader grass (GrassField, OzGrass), kept off the roads, the brook, the field and the yards.</summary>
@@ -1189,7 +1205,7 @@ namespace YBR.EditorTools
         }
 
         /// <summary>
-        /// The old road while its bricks still lie close (its first 30%, OldRoadPaving): grass stays off that
+        /// The old road while its bricks still lie close (its first 40%, OldRoadPaving): grass stays off that
         /// stretch only, and grows in among the scattered bricks beyond it, right up to the farm gate.
         /// </summary>
         static Vector2[] OldRoadPaved()
@@ -1199,7 +1215,7 @@ namespace YBR.EditorTools
                 total += Vector2.Distance(s_Ch2Wrong[i - 1], s_Ch2Wrong[i]);
             var paved = new List<Vector2> { s_Ch2Wrong[0] };
             float s = 0f;
-            for (int i = 1; i < s_Ch2Wrong.Length && s < total * 0.3f; i++)
+            for (int i = 1; i < s_Ch2Wrong.Length && s < total * 0.4f; i++)
             {
                 s += Vector2.Distance(s_Ch2Wrong[i - 1], s_Ch2Wrong[i]);
                 paved.Add(s_Ch2Wrong[i]);

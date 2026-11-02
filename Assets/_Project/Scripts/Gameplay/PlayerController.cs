@@ -59,7 +59,8 @@ namespace YBR.Gameplay
             m_VerticalSpeed = m_Controller.isGrounded ? -2f : m_VerticalSpeed + m_Gravity * Time.deltaTime;
 
             var before = transform.position;
-            m_Controller.Move((m_PlanarVelocity + Vector3.up * m_VerticalSpeed) * Time.deltaTime);
+            // Companions are not pushed about (G-9): her step stops at them and slides round them.
+            m_Controller.Move(CompanionFollower.ClipHerStep(transform, m_PlanarVelocity * Time.deltaTime) + Vector3.up * m_VerticalSpeed * Time.deltaTime);
             var moved = transform.position - before;
             moved.y = 0f;
             DistanceMoved += moved.magnitude;

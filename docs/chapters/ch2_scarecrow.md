@@ -79,7 +79,7 @@
 - 线索一 `ch2_sc_013` ｜ 稻草人（看着对的那条） ｜ 不过……你看那边的砖，是不是比这边的更黄一点？ ｜ Though... look, aren't the bricks over that way a little yellower than these?
 - 线索二 `ch2_sc_014` ｜ 稻草人 ｜ 乌鸦从来不往那边飞。它们说那边有一座亮得晃眼的绿色城，一粒玉米都没有。 ｜ The crows never fly that way. They say there's a green city over there so bright it hurts their eyes, and not one kernel of corn.
 - `ch2_dor_016` ｜ 多萝西 ｜ 那我们去看看。 ｜ Then let's go and see.
-- 选错（走出 10 米） `ch2_hint_wrong` ｜ 稻草人 ｜ 咦，这边的砖越走越少……倒像是回农场的路。我们回去看看另一条？ ｜ Hm, the bricks are thinning out this way... it looks more like the road back to a farm. Shall we go back and try the other one?
+- 选错（走出 28 米，2026-11-02 用户要旧路更能误导） `ch2_hint_wrong` ｜ 稻草人 ｜ 咦，这边的砖越走越少……倒像是回农场的路。我们回去看看另一条？ ｜ Hm, the bricks are thinning out this way... it looks more like the road back to a farm. Shall we go back and try the other one?
 - 选对（走出 8 米） **主题句** `ch2_sc_015` ｜ 稻草人 ｜ 真走运！我要是有脑子就好了。 ｜ What luck! If only I had brains.
 - `ch2_dor_017` ｜ 多萝西 ｜ 走吧，稻草人。托托，快来！ ｜ Come on, Scarecrow. Toto, come along!
 
@@ -103,7 +103,7 @@
 
 地形复用 `OzLand`（只调用不改）：原点附近平坦，东边 x≈10–15 有第一章那条小溪的河道，所以小溪照样有水，黄砖路在它西边与它平行北上。
 
-- 黄砖路从南（z=-46）往北到岔路口（0, 14）；对的那条继续向北偏东到森林边（3, 47），砖是鲜黄的 Blender 模块；错的那条向西北到（-20, 46），是褪色缺砖的旧路（平面带子 + 散砖），尽头是一户农家的篱笆。
+- 黄砖路从南（z=-46）往北到岔路口（0, 14）；对的那条继续向北偏东到森林边（3, 47），砖是鲜黄的 Blender 模块；错的那条先向西北，再沿场地内圈绕到西边（-42, -2），约 75 米（2026-11-02 加长），是越走越稀的旧砖，直接铺在草地上，两旁 5 米没有树、石头和杂物，看着就像正路；尽头是西边那户农家的篱笆和关着的门（实心），稻草人说一句 `ch2_sc_dead_end`，走到头的成就不变。路标倒在两条路中间（-1.2, 20.5），不再横在旧路上。
 - 玉米地在路西侧 x∈[-14,-3]，z∈[-6, 8]，蓝篱笆围着，朝路的一边开口；稻草人在（-8, 1）的杆子上，面朝路；三只乌鸦停在他旁边的玉米上。
 - 路边细节：井（z≈-36）、干草堆（路东篱笆缺口，z≈-30…-25）、圆顶小屋（-24, 22 的平地，用第一章的 Blender 模型）和另一座在（16, -32）；蓝篱笆一段段沿路。
 - 森林边缘：z 44–48 一排密树（Quaternius 树包）。

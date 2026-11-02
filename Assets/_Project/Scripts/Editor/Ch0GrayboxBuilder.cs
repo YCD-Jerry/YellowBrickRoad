@@ -824,6 +824,9 @@ namespace YBR.EditorTools
         }
 
         /// <summary>An upright capsule on a placed model, its width a share of the model's footprint (a bush is airy at the edges).</summary>
+        /// <summary>For CompanionChecks: what a tree's collider will be once its scene is rebuilt, as a share of what it is.</summary>
+        internal static float TreeSolidGrowth(string treeName) => Forest.SolidGrowth(treeName);
+
         static void AddBoundsCapsule(GameObject model, float widthShare)
         {
             var renderers = model.GetComponentsInChildren<Renderer>();
@@ -2216,9 +2219,9 @@ namespace YBR.EditorTools
             var nameHost = (RectTransform)new GameObject("NameLettering", typeof(RectTransform)).transform;
             nameHost.SetParent(cardTitle.transform, false);
             nameHost.anchoredPosition = new Vector2(0f, -10f);
-            Set(hud, "m_CardNumber", MenuUi.ChoiceLettering(cardTitle.Text, numberHost, 80f, MenuUi.ChapterKeys("ch_number_"), 520f));
+            Set(hud, "m_CardNumber", MenuUi.ChoiceLettering(cardTitle.Text, numberHost, StoryLayout.CardNumberHeight, MenuUi.ChapterKeys("ch_number_"), StoryLayout.CardNumberWidth, cropToInk: true));
             var nameKeys = MenuUi.ChapterKeys("ch_title_").Concat(MenuUi.ChapterKeys("ch_name_")).ToArray();
-            Set(hud, "m_CardName", MenuUi.ChoiceLettering(cardTitle.Text, nameHost, 200f, nameKeys, 1100f));
+            Set(hud, "m_CardName", MenuUi.ChoiceLettering(cardTitle.Text, nameHost, StoryLayout.CardNameHeight, nameKeys, StoryLayout.CardNameWidth, cropToInk: true));
 
             // Skip, top right over every narration page and the title card: click it or press Esc. Words only, no plate.
             var skipGroup = Group("SkipGroup", root, Vector2.one, new Vector2(-56f, -44f), new Vector2(260f, 84f), Vector2.one);

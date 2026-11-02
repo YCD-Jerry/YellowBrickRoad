@@ -482,8 +482,11 @@ namespace YBR.Narrative
             if (end < 6f)
                 yield break;
             yield return WaitUntilOrTimeout(() => WrongAlong(m_Player.transform.position) > end, 3600f);
-            if (WrongAlong(m_Player.transform.position) > end && GameSettings.UnlockAchievement("area_ahead"))
+            if (WrongAlong(m_Player.transform.position) <= end)
+                yield break;
+            if (GameSettings.UnlockAchievement("area_ahead"))
                 StartCoroutine(m_Hud.ShowAchievement(UI("ach_area_ahead")));
+            yield return Musing(5f, (Scarecrow, L("ch2_sc_dead_end")));
         }
 
         /// <summary>
@@ -556,6 +559,9 @@ namespace YBR.Narrative
             return distance <= m_RoadHalfWidth + 0.6f ? along : -1f;
         }
 
+        /// <summary>How far down the old road (m) Toto barks and the Scarecrow wonders about it.</summary>
+        const float k_WrongRemarkAt = 28f;
+
         IEnumerator TheFork()
         {
             SetPlayerControl(false);
@@ -578,7 +584,8 @@ namespace YBR.Narrative
             m_Hud.SetObjective(L("ch2_obj_choose"));
             while (true)
             {
-                yield return WaitWithHint(() => RightAlong(m_Player.transform.position) > 8f || WrongAlong(m_Player.transform.position) > 10f, L("ch2_hint_choose"));
+                // The old road looks like the way on for a good while before anyone remarks on it (the user, 2026-11-02).
+                yield return WaitWithHint(() => RightAlong(m_Player.transform.position) > 8f || WrongAlong(m_Player.transform.position) > k_WrongRemarkAt, L("ch2_hint_choose"));
                 if (RightAlong(m_Player.transform.position) > 8f)
                     break;
                 // The old road: Toto barks, the Scarecrow wonders aloud, and they come back to try again.

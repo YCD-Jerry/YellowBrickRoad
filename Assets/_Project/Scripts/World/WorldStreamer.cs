@@ -182,6 +182,7 @@ namespace YBR.WorldMap
                 m_TotoWaiting = !Bring(toto, toto.position, true);
             foreach (var link in GetComponentsInChildren<NavMeshLink>(true))
             {
+                WalkerMesh.AddLink(link);
                 link.enabled = false;
                 link.enabled = true;
             }

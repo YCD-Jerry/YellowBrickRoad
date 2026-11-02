@@ -12,6 +12,41 @@ namespace YBR.EditorTools
         const string k_DogName = "Dog";
         const int k_DogId = 7001;
 
+        const string k_WalkerName = "Walker";
+
+        /// <summary>
+        /// Adds the type the people walk on (<see cref="YBR.Gameplay.WalkerMesh"/>): as wide as a person with his arms
+        /// down and as tall as one, so nobody's legs go through what Toto can trot past. Returns its ID.
+        /// </summary>
+        public static int Walker()
+        {
+            Dog();
+            var asset = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/NavMeshAreas.asset")[0];
+            var serialized = new SerializedObject(asset);
+            var settings = serialized.FindProperty("m_Settings");
+            var names = serialized.FindProperty("m_SettingNames");
+            int index = -1;
+            for (int i = 0; i < names.arraySize; i++)
+                if (names.GetArrayElementAtIndex(i).stringValue == k_WalkerName)
+                    index = i;
+            if (index < 0)
+            {
+                index = settings.arraySize;
+                settings.InsertArrayElementAtIndex(index);
+                names.InsertArrayElementAtIndex(index);
+                names.GetArrayElementAtIndex(index).stringValue = k_WalkerName;
+                settings.GetArrayElementAtIndex(index).FindPropertyRelative("agentTypeID").intValue = YBR.Gameplay.WalkerMesh.k_TypeId;
+            }
+            var walker = settings.GetArrayElementAtIndex(index);
+            walker.FindPropertyRelative("agentRadius").floatValue = YBR.Gameplay.WalkerMesh.k_Radius;
+            walker.FindPropertyRelative("agentHeight").floatValue = 1.7f;
+            walker.FindPropertyRelative("agentSlope").floatValue = 45f;
+            walker.FindPropertyRelative("agentClimb").floatValue = 0.3f;
+            walker.FindPropertyRelative("minRegionArea").floatValue = 0.5f;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            return YBR.Gameplay.WalkerMesh.k_TypeId;
+        }
+
         /// <summary>Adds the dog agent type if it is missing and returns its agent type ID.</summary>
         public static int Dog()
         {

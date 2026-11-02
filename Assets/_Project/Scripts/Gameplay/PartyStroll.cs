@@ -10,8 +10,12 @@ namespace YBR.Gameplay
     /// sometimes running, sometimes walking, sometimes stopping"). Every few seconds he picks a spot of his
     /// own near her, biased to where she is heading (ahead, beside or behind, clear of the others' spots and
     /// of interaction points), and a gait: walk, jog, or a stop to look round. Too far behind, he runs to
-    /// catch up. Plain logic with no Unity objects, so the same code can be simulated in the editor;
-    /// <see cref="CompanionFollower"/> turns it into NavMesh moves.
+    /// catch up. Plain logic with no Unity objects, so the same code can be simulated in the editor
+    /// (CompanionChecks); <see cref="CompanionFollower"/> turns it into NavMesh moves.
+    /// Spots are checked as Naughty Dog's buddies check theirs (Uncharted 4, after The Last of Us; notes in
+    /// SourceArt/reference/companion_follow.md): a straight walk from her to the spot must be clear, and so must the
+    /// next couple of metres from it along her way, so a spot is never behind a house she has walked past; and
+    /// his spot moves with her, so it is pulled back to the last clear point on that line all the time.
     /// </summary>
     public sealed class PartyStroll
     {
@@ -89,6 +93,16 @@ namespace YBR.Gameplay
         const float k_Apart = 2f;
         /// <summary>Interaction points and doors keep this much room round them (m).</summary>
         public const float k_KeepClear = 1.8f;
+        /// <summary>A straight walk that stops this short of a spot (m) still counts as reaching it.</summary>
+        const float k_ClearSlack = 0.25f;
+        /// <summary>A spot pulled in from a wall stops this far short of it (m).</summary>
+        const float k_WallStep = 0.3f;
+        /// <summary>Where he goes when there is no room beside her (m behind her).</summary>
+        const float k_Trail = 2.6f;
+        /// <summary>A spot needs this much clear ground beyond it, along her way (m).</summary>
+        const float k_RoomAhead = 2.5f;
+        /// <summary>How much he likes a spot the player can see (score).</summary>
+        const float k_InViewBonus = 0.8f;
 
         readonly Profile m_Profile;
         readonly System.Random m_Random;
@@ -115,6 +129,8 @@ namespace YBR.Gameplay
         public float MaxRun => m_Profile.MaxRun;
         /// <summary>His fastest, for a short catch-up (m/s; 99 = no limit of his own).</summary>
         public float CatchRun => m_Profile.CatchRun;
+        /// <summary>A fresh spot at the next tick (he has been out of her sight too long).</summary>
+        public void PickSoon(float time) => m_NextPick = Mathf.Min(m_NextPick, time);
         /// <summary>His body as a circle on the ground (m): Toto 0.33 (0.72 x 0.35 m), the Lion 0.9.</summary>
         public float Body => m_Profile.Body;
         /// <summary>How fast he should go now (m/s), from his gait; <paramref name="run"/> is his full run.</summary>
@@ -139,11 +155,12 @@ namespace YBR.Gameplay
         /// One step of his thinking. <paramref name="her"/>/<paramref name="heading"/>: where she is and which
         /// way she goes (flat, unit); <paramref name="herSpeed"/> m/s; <paramref name="self"/> where he is;
         /// <paramref name="others"/> the other companions' spots; <paramref name="keepClear"/> interaction
-        /// points; <paramref name="walkable"/> whether a spot can be stood on (null: everywhere);
+        /// points; <paramref name="clearLine"/> how far a straight walk gets from the first point to the second (null: all
+        /// the way); <paramref name="inView"/> whether the player's camera sees a spot (null: don't care);
         /// <paramref name="spread"/> 0..1 shrinks the circle (1 = full; tight places want less).
         /// </summary>
         public void Tick(float time, Vector3 her, Vector3 heading, float herSpeed, Vector3 self,
-            IReadOnlyList<Vector3> others, IReadOnlyList<Vector3> keepClear, Func<Vector3, bool> walkable, float spread)
+            IReadOnlyList<Vector3> others, IReadOnlyList<Vector3> keepClear, Func<Vector3, Vector3, Vector3> clearLine, Func<Vector3, bool> inView, float spread)
         {
             float distance = Flat(self - her).magnitude;
             float lag = Mathf.Lerp(4.5f, k_Lag, spread);
@@ -173,12 +190,12 @@ namespace YBR.Gameplay
                 m_NextPick = time;
             }
             if (!m_Catching && time >= m_NextPick)
-                Pick(time, her, heading, self, moving, distance >= k_Personal && distance < drift, others, keepClear, walkable, spread);
+                Pick(time, her, heading, self, moving, distance >= k_Personal && distance < drift, others, keepClear, clearLine, inView, spread);
             // Drifted too far: no more dawdling, back towards her at a jog.
             if (!m_Catching && distance > drift)
                 m_PauseUntil = 0f;
 
-            Goal = Place(her, heading, m_Offset);
+            Goal = Clear(her, heading, Place(her, heading, m_Offset), clearLine);
             if (m_Catching)
                 Current = Gait.Run;
             else if (time < m_PauseUntil)
@@ -193,8 +210,27 @@ namespace YBR.Gameplay
             }
         }
 
+        /// <summary>
+        /// A spot she can walk straight to: the spot, or the last clear point on the way to it, a step short of the
+        /// wall; if that is at her elbow, a little behind her instead.
+        /// </summary>
+        static Vector3 Clear(Vector3 her, Vector3 heading, Vector3 spot, Func<Vector3, Vector3, Vector3> clearLine)
+        {
+            if (clearLine == null)
+                return spot;
+            var reached = clearLine(her, spot);
+            if (Flat(reached - spot).magnitude < k_ClearSlack)
+                return spot;
+            var back = Flat(her - reached);
+            float left = back.magnitude;
+            if (left - k_WallStep >= k_Personal)
+                return reached + back / left * k_WallStep;
+            var behind = clearLine(her, her - heading * k_Trail);
+            return Flat(behind - her).magnitude > left ? behind : reached;
+        }
+
         void Pick(float time, Vector3 her, Vector3 heading, Vector3 self, bool moving, bool mayPause, IReadOnlyList<Vector3> others,
-            IReadOnlyList<Vector3> keepClear, Func<Vector3, bool> walkable, float spread)
+            IReadOnlyList<Vector3> keepClear, Func<Vector3, Vector3, Vector3> clearLine, Func<Vector3, bool> inView, float spread)
         {
             m_NextPick = time + Range(m_Profile.RetargetMin, m_Profile.RetargetMax);
             float roll = (float)m_Random.NextDouble();
@@ -233,9 +269,18 @@ namespace YBR.Gameplay
                 if (offset.magnitude > k_Reach * Mathf.Lerp(0.6f, 1f, spread))
                     offset = offset.normalized * k_Reach * Mathf.Lerp(0.6f, 1f, spread);
                 var spot = Place(her, heading, offset);
-                if (walkable != null && !walkable(spot))
-                    continue;
+                if (clearLine != null)
+                {
+                    // From her to the spot, and on from it the way she is going: a spot with a wall just past it
+                    // would be behind that wall a moment after she walks on.
+                    if (Flat(clearLine(her, spot) - spot).magnitude > k_ClearSlack)
+                        continue;
+                    if (moving && Flat(clearLine(spot, spot + heading * k_RoomAhead) - spot).magnitude < k_RoomAhead * 0.7f)
+                        continue;
+                }
                 float score = Range(0f, 0.6f);
+                if (inView != null && inView(spot))
+                    score += k_InViewBonus;
                 bool blocked = false;
                 if (keepClear != null)
                     foreach (var point in keepClear)
