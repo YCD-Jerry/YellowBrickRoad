@@ -491,12 +491,13 @@ namespace YBR.Narrative
                 Physics.SyncTransforms();
         }
 
-        /// <summary>Dorothy laughs: a chime, warm light, and color leaking through the gray for a moment.</summary>
+        /// <summary>Dorothy laughs: a chime, warm light, and in a gray Kansas color leaking through for a moment.</summary>
         void Celebrate(float saturationPeak)
         {
             AudioDirector.PlayFlat("SFX-25", 0.8f);
             // Peaks were written for a fully gray Kansas (-100); keep the same share of the way to full color.
-            m_Grade.Pulse(Mathf.Lerp(ColorGrade.k_KansasSaturation, 0f, (saturationPeak + 100f) / 100f));
+            if (ColorGrade.GrayKansas)
+                m_Grade.Pulse(Mathf.Lerp(ColorGrade.KansasSaturation, 0f, (saturationPeak + 100f) / 100f));
             StartCoroutine(Glow());
         }
 

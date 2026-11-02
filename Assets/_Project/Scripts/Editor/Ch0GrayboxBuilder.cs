@@ -87,6 +87,8 @@ namespace YBR.EditorTools
             var kansas = new GameObject("Kansas");
             kansas.transform.SetParent(environment.transform);
             BuildPrairie(kansas.transform);
+            if (!ColorGrade.GrayKansas)
+                BuildPrairieClouds(kansas.transform);
             var house = BuildHouse(kansas.transform, Vector3.zero, flying: false);
             var shed = Box("Shed", kansas.transform, new Vector3(14f, 1.5f, 7f), new Vector3(5f, 3f, 4f), "Barn");
             var shedRoof = Box("ShedRoof", shed.transform.parent, new Vector3(14f, 3.2f, 7f), new Vector3(5.4f, 0.4f, 4.4f), "Roof");
@@ -175,13 +177,15 @@ namespace YBR.EditorTools
             var look = rig.Look;
             var roomZones = new List<Collider> { BuildRoomZone(house.Root, look), BuildRoomZone(flyingHouse.Root, look) };
 
-            // ---- Post: real colors, pulled to gray ----
+            // ---- Post: real colors, pulled to gray if Kansas is gray (ColorGrade.GrayKansas) ----
             var volumeGo = new GameObject("GlobalVolume");
             var volume = volumeGo.AddComponent<Volume>();
             volume.isGlobal = true;
             volume.sharedProfile = CreateVolumeProfile();
             var grade = volumeGo.AddComponent<ColorGrade>();
             SetBool(grade, "m_TrueColors", ColorGrade.k_ShowTrueColors);
+            if (!ColorGrade.GrayKansas)
+                camera.clearFlags = CameraClearFlags.Skybox;
 
             // ---- Systems ----
             var systems = new GameObject("Systems");
@@ -200,6 +204,13 @@ namespace YBR.EditorTools
             var wind = systems.AddComponent<WindController>();
             Set(wind, "m_Sun", sun);
             Set(wind, "m_Camera", camera);
+            if (!ColorGrade.GrayKansas)
+            {
+                SetBool(wind, "m_StormLook", true);
+                SetFloat(wind, "m_StormSunIntensity", 0.6f);
+                Set(wind, "m_Clouds", s_PrairieClouds);
+                Set(wind, "m_Grade", grade);
+            }
             var dust = BuildDust(player.transform);
             // No storm dust inside the rooms.
             var dustTrigger = dust.trigger;
@@ -399,6 +410,11 @@ namespace YBR.EditorTools
 
         static void SetupLighting(out Light sun)
         {
+            if (!ColorGrade.GrayKansas)
+            {
+                GoldenLighting(out sun);
+                return;
+            }
             var sunGo = new GameObject("Sun");
             sun = sunGo.AddComponent<Light>();
             sun.type = LightType.Directional;
@@ -416,6 +432,100 @@ namespace YBR.EditorTools
             RenderSettings.fogColor = new Color(0.68f, 0.68f, 0.66f);
         }
 
+        /// <summary>
+        /// The hour before sunset, after ART-004: a warm, low sun from the west along the front of the house, long shadows over the yard, a
+        /// deep sky over a glowing horizon. WindController takes it all away as the cyclone comes.
+        /// </summary>
+        static void GoldenLighting(out Light sun)
+        {
+            var sunGo = new GameObject("Sun");
+            sun = sunGo.AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.color = new Color(1f, 0.88f, 0.72f);
+            sun.intensity = 2.4f;
+            sun.shadows = LightShadows.Soft;
+            sun.shadowStrength = 0.92f;
+            sunGo.transform.rotation = Quaternion.Euler(15f, 72f, 0f);
+            RenderSettings.sun = sun;
+
+            const string skyPath = k_MaterialDir + "/Ch0_PrairieSky_Warm.mat";
+            var sky = AssetDatabase.LoadAssetAtPath<Material>(skyPath);
+            if (sky == null)
+            {
+                sky = new Material(Shader.Find("Skybox/Procedural"));
+                AssetDatabase.CreateAsset(sky, skyPath);
+            }
+            sky.SetFloat("_SunDisk", 2f);
+            sky.SetFloat("_SunSize", 0.05f);
+            sky.SetFloat("_SunSizeConvergence", 4f);
+            sky.SetFloat("_AtmosphereThickness", 1f);
+            sky.SetColor("_SkyTint", new Color(0.56f, 0.46f, 0.66f));
+            sky.SetColor("_GroundColor", new Color(0.72f, 0.56f, 0.32f));
+            sky.SetFloat("_Exposure", 1.2f);
+            EditorUtility.SetDirty(sky);
+            RenderSettings.skybox = sky;
+
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.52f, 0.58f, 0.74f);
+            RenderSettings.ambientEquatorColor = new Color(0.8f, 0.72f, 0.6f);
+            RenderSettings.ambientGroundColor = new Color(0.42f, 0.36f, 0.28f);
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Exponential;
+            RenderSettings.fogDensity = 0.003f;
+            RenderSettings.fogColor = new Color(0.93f, 0.82f, 0.68f);
+        }
+
+        /// <summary>The sage bushes' pale leaves in a sun-burnt straw, so they don't glow white in the golden light.</summary>
+        static void WarmBush(GameObject bush)
+        {
+            if (ColorGrade.GrayKansas || bush == null)
+                return;
+            foreach (var renderer in bush.GetComponentsInChildren<Renderer>())
+            {
+                var materials = renderer.sharedMaterials;
+                for (int i = 0; i < materials.Length; i++)
+                {
+                    var source = materials[i];
+                    if (source == null || !source.HasProperty("_BaseMap") || source.GetTexture("_BaseMap")?.name != "T_BushKansas")
+                        continue;
+                    string path = k_MaterialDir + "/Ch0_Bush_Warm.mat";
+                    var warm = AssetDatabase.LoadAssetAtPath<Material>(path);
+                    if (warm == null)
+                    {
+                        warm = new Material(source);
+                        AssetDatabase.CreateAsset(warm, path);
+                    }
+                    warm.CopyPropertiesFromMaterial(source);
+                    warm.SetColor("_BaseColor", new Color(0.82f, 0.66f, 0.42f));
+                    EditorUtility.SetDirty(warm);
+                    materials[i] = warm;
+                }
+                renderer.sharedMaterials = materials;
+            }
+        }
+
+        static Transform s_PrairieClouds;
+
+        /// <summary>The fair-weather clouds in the evening's colours: gold where the sun catches them, mauve underneath. Seen only.</summary>
+        static void BuildPrairieClouds(Transform parent)
+        {
+            s_PrairieClouds = OzClouds.Build(parent, 3, 280f, 62f, 28);
+            const string path = k_MaterialDir + "/Ch0_PrairieCloud_Warm.mat";
+            var source = s_PrairieClouds.GetComponentInChildren<Renderer>().sharedMaterial;
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(source);
+                AssetDatabase.CreateAsset(material, path);
+            }
+            material.CopyPropertiesFromMaterial(source);
+            material.SetColor("_LitColor", new Color(1f, 0.9f, 0.78f));
+            material.SetColor("_ShadeColor", new Color(0.8f, 0.72f, 0.78f));
+            EditorUtility.SetDirty(material);
+            foreach (var cloud in s_PrairieClouds.GetComponentsInChildren<Renderer>())
+                cloud.sharedMaterial = material;
+        }
+
         static void BuildPrairie(Transform parent)
         {
             var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
@@ -425,14 +535,15 @@ namespace YBR.EditorTools
             // the ground instead of dipping under it (the plane is one-sided, so from below it vanishes).
             ground.layer = k_HouseLayer;
             ground.transform.localScale = new Vector3(12f, 1f, 12f);
-            var groundMat = Mat("Ground", new Color(0.46f, 0.41f, 0.3f));
+            var groundMat = Mat(ColorGrade.GrayKansas ? "Ground" : "Ground_Warm", new Color(0.46f, 0.41f, 0.3f));
             // Codex's sun-baked prairie earth (ART-073), one tile every 4 m across the 120 m plane.
             var earth = AssetDatabase.LoadAssetAtPath<Texture2D>(EnvironmentArt.Folder + "/Textures/T_PrairieEarth.png");
             if (earth != null)
             {
                 groundMat.SetTexture("_BaseMap", earth);
                 groundMat.SetTextureScale("_BaseMap", new Vector2(30f, 30f));
-                groundMat.SetColor("_BaseColor", Color.Lerp(new Color(0.46f, 0.41f, 0.3f), Color.white, 0.7f));
+                // In the golden evening the baked earth reads pale tan, as in ART-004, not chocolate.
+                groundMat.SetColor("_BaseColor", ColorGrade.GrayKansas ? Color.Lerp(new Color(0.46f, 0.41f, 0.3f), Color.white, 0.7f) : new Color(1.45f, 1.32f, 1.1f));
             }
             ground.GetComponent<Renderer>().sharedMaterial = groundMat;
 
@@ -446,12 +557,12 @@ namespace YBR.EditorTools
             Object.DestroyImmediate(farGround.GetComponent<Collider>());
             // Straw rather than earth: out there the ground between the tufts is more dead grass, and it
             // closes the gaps the sparse far tufts leave.
-            var farMat = Mat("GroundFar", new Color(0.62f, 0.54f, 0.36f));
+            var farMat = Mat(ColorGrade.GrayKansas ? "GroundFar" : "GroundFar_Warm", new Color(0.62f, 0.54f, 0.36f));
             if (earth != null)
             {
                 farMat.SetTexture("_BaseMap", earth);
                 farMat.SetTextureScale("_BaseMap", new Vector2(150f, 150f));
-                farMat.SetColor("_BaseColor", Color.Lerp(new Color(0.62f, 0.54f, 0.36f), Color.white, 0.55f));
+                farMat.SetColor("_BaseColor", ColorGrade.GrayKansas ? Color.Lerp(new Color(0.62f, 0.54f, 0.36f), Color.white, 0.55f) : new Color(1.25f, 1.05f, 0.7f));
             }
             farGround.GetComponent<Renderer>().sharedMaterial = farMat;
             farGround.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
@@ -654,6 +765,7 @@ namespace YBR.EditorTools
             for (int i = 0; i < 40; i++)
             {
                 var bush = Place(NatureArt.Bush, ground, OnPlain(55f), Range(0.28f, 0.45f));
+                WarmBush(bush);
                 if (bush != null)
                     AddBoundsCapsule(bush, 0.8f);
             }
@@ -805,7 +917,7 @@ namespace YBR.EditorTools
             lamp.transform.position = P(0f, 2.2f, 0f);
             lamp.type = LightType.Point;
             lamp.range = 9f;
-            lamp.intensity = flying ? 0.8f : 1.2f;
+            lamp.intensity = flying ? 0.8f : ColorGrade.GrayKansas ? 1.2f : 2.4f;
             lamp.color = new Color(1f, 0.93f, 0.82f);
 
             return ApplyModels(parts, flying);
@@ -1864,7 +1976,34 @@ namespace YBR.EditorTools
             return particles;
         }
 
-        static VolumeProfile CreateVolumeProfile() => CreateVolumeProfile(k_VolumePath, ColorGrade.k_ShowTrueColors ? 0f : ColorGrade.k_KansasSaturation);
+        static VolumeProfile CreateVolumeProfile()
+        {
+            var profile = CreateVolumeProfile(k_VolumePath, ColorGrade.k_ShowTrueColors ? 0f : ColorGrade.KansasSaturation);
+            if (!ColorGrade.GrayKansas)
+                GoldenPost(profile);
+            return profile;
+        }
+
+        /// <summary>Chapter 1's filmic post, warmed: the shadows lean mauve rather than blue, and the evening glows.</summary>
+        static void GoldenPost(VolumeProfile profile)
+        {
+            OzPost(profile);
+            if (profile.TryGet<ColorAdjustments>(out var adjustments))
+                { adjustments.postExposure.Override(0.15f); adjustments.contrast.Override(12f); }
+            if (profile.TryGet<SplitToning>(out var split))
+            {
+                split.shadows.Override(new Color(0.54f, 0.52f, 0.6f));
+                split.highlights.Override(new Color(0.62f, 0.58f, 0.52f));
+            }
+            if (profile.TryGet<Bloom>(out var bloom))
+            {
+                bloom.threshold.Override(0.95f);
+                bloom.intensity.Override(0.55f);
+                bloom.tint.Override(new Color(1f, 0.86f, 0.66f));
+            }
+            EditorUtility.SetDirty(profile);
+            AssetDatabase.SaveAssets();
+        }
 
         /// <summary>A chapter's own post profile (each scene gets its own asset, so rebuilding one never breaks another).</summary>
         static VolumeProfile CreateVolumeProfile(string path, float saturation)

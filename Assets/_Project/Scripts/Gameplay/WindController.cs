@@ -4,6 +4,7 @@ namespace YBR.Gameplay
 {
     /// <summary>
     /// One 0..1 storm intensity drives fog, light, dust, wind audio, grass sway and how hard it is to walk.
+    /// With m_StormLook the scene's own lighting is the calm end, and the sky, clouds and colour go with it.
     /// </summary>
     public class WindController : MonoBehaviour
     {
@@ -21,6 +22,26 @@ namespace YBR.Gameplay
         [SerializeField] float m_MaxDustRate = 500f;
         [SerializeField] float m_MaxSlowdown = 0.2f;
 
+        [Header("Storm look (the golden prologue): the calm end is the scene as built")]
+        [SerializeField] bool m_StormLook;
+        [SerializeField] Transform m_Clouds;
+        [SerializeField] ColorGrade m_Grade;
+        [SerializeField] Color m_StormSunColor = new(0.58f, 0.64f, 0.7f);
+        [SerializeField] Color m_StormAmbientSky = new(0.42f, 0.45f, 0.46f);
+        [SerializeField] Color m_StormAmbientEquator = new(0.44f, 0.45f, 0.4f);
+        [SerializeField] Color m_StormAmbientGround = new(0.3f, 0.29f, 0.25f);
+        [SerializeField] Color m_StormSkyTint = new(0.34f, 0.38f, 0.34f);
+        [SerializeField] float m_StormSkyExposure = 0.6f;
+        [Tooltip("A thick atmosphere turns the procedural sky a sick yellow-green, which the drained colour makes a storm sky.")]
+        [SerializeField] float m_StormSkyAtmosphere = 1.7f;
+        [SerializeField] Color m_StormCloudLit = new(0.34f, 0.36f, 0.36f);
+        [SerializeField] Color m_StormCloudShade = new(0.2f, 0.22f, 0.25f);
+        [SerializeField] float m_StormSaturation = -38f;
+
+        Color m_CalmSunColor, m_CalmAmbientSky, m_CalmAmbientEquator, m_CalmAmbientGround, m_CalmSkyTint, m_CalmCloudLit, m_CalmCloudShade;
+        float m_CalmSkyExposure, m_CalmSkyAtmosphere;
+        Material m_Sky, m_CloudMaterial;
+
         float m_Intensity;
         float m_Target;
         float m_RampSpeed;
@@ -35,6 +56,31 @@ namespace YBR.Gameplay
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => GlobalIntensity = 0f;
+
+        void Awake()
+        {
+            if (!m_StormLook)
+                return;
+            m_CalmFogDensity = RenderSettings.fogDensity;
+            m_CalmFogColor = RenderSettings.fogColor;
+            m_CalmSunIntensity = m_Sun.intensity;
+            m_CalmSunColor = m_Sun.color;
+            m_CalmAmbientSky = RenderSettings.ambientSkyColor;
+            m_CalmAmbientEquator = RenderSettings.ambientEquatorColor;
+            m_CalmAmbientGround = RenderSettings.ambientGroundColor;
+            // Copies, so play mode never edits the assets on disk.
+            m_Sky = new Material(RenderSettings.skybox);
+            RenderSettings.skybox = m_Sky;
+            m_CalmSkyTint = m_Sky.GetColor("_SkyTint");
+            m_CalmSkyExposure = m_Sky.GetFloat("_Exposure");
+            m_CalmSkyAtmosphere = m_Sky.GetFloat("_AtmosphereThickness");
+            var clouds = m_Clouds.GetComponentsInChildren<Renderer>(true);
+            m_CloudMaterial = new Material(clouds[0].sharedMaterial);
+            foreach (var cloud in clouds)
+                cloud.sharedMaterial = m_CloudMaterial;
+            m_CalmCloudLit = m_CloudMaterial.GetColor("_LitColor");
+            m_CalmCloudShade = m_CloudMaterial.GetColor("_ShadeColor");
+        }
 
         void Start()
         {
@@ -67,6 +113,22 @@ namespace YBR.Gameplay
             Apply();
         }
 
+        /// <summary>The golden evening closing in: the light goes cold and low, the sky and clouds bruise, the colour drains.</summary>
+        void ApplyStormLook(float t)
+        {
+            m_Sun.color = Color.Lerp(m_CalmSunColor, m_StormSunColor, t);
+            RenderSettings.ambientSkyColor = Color.Lerp(m_CalmAmbientSky, m_StormAmbientSky, t);
+            RenderSettings.ambientEquatorColor = Color.Lerp(m_CalmAmbientEquator, m_StormAmbientEquator, t);
+            RenderSettings.ambientGroundColor = Color.Lerp(m_CalmAmbientGround, m_StormAmbientGround, t);
+            m_Sky.SetColor("_SkyTint", Color.Lerp(m_CalmSkyTint, m_StormSkyTint, t));
+            m_Sky.SetFloat("_Exposure", Mathf.Lerp(m_CalmSkyExposure, m_StormSkyExposure, t));
+            m_Sky.SetFloat("_AtmosphereThickness", Mathf.Lerp(m_CalmSkyAtmosphere, m_StormSkyAtmosphere, t));
+            m_CloudMaterial.SetColor("_LitColor", Color.Lerp(m_CalmCloudLit, m_StormCloudLit, t));
+            m_CloudMaterial.SetColor("_ShadeColor", Color.Lerp(m_CalmCloudShade, m_StormCloudShade, t));
+            if (m_Grade != null)
+                m_Grade.SetSaturation(m_StormSaturation * t);
+        }
+
         void Apply()
         {
             float i = m_Intensity;
@@ -79,6 +141,8 @@ namespace YBR.Gameplay
                 m_Camera.backgroundColor = fogColor;
             if (m_Sun != null)
                 m_Sun.intensity = Mathf.Lerp(m_CalmSunIntensity, m_StormSunIntensity, i);
+            if (m_StormLook)
+                ApplyStormLook(Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.05f, 0.8f, i)));
 
             if (m_Dust != null)
             {

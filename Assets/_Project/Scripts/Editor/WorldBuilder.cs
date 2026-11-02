@@ -276,8 +276,8 @@ namespace YBR.EditorTools
             }
             var lightA = ChapterVolume("ChapterLightA", 1f);
             var lightB = ChapterVolume("ChapterLightB", 0f);
-            // Saturation only, over every chapter's grading. Its base is Kansas gray (Chapter 1 opens in it and
-            // fades it out at the door); the later chapters set full colour themselves, as does a World started there.
+            // Saturation only, over every chapter's grading. Its base is Kansas's (ColorGrade.KansasSaturation: when gray,
+            // Chapter 1 opens in it and fades it out at the door); the later chapters set full colour themselves, as does a World started there.
             var gradeGo = new GameObject("Grade");
             gradeGo.transform.SetParent(world.transform, false);
             var gradeVolume = gradeGo.AddComponent<Volume>();
@@ -296,9 +296,6 @@ namespace YBR.EditorTools
                 vignette.active = false;
             EditorUtility.SetDirty(gradeVolume.sharedProfile);
             var grade = gradeGo.AddComponent<ColorGrade>();
-            var gradeSo = new SerializedObject(grade);
-            gradeSo.FindProperty("m_BaseSaturation").floatValue = ColorGrade.k_KansasSaturation;
-            gradeSo.ApplyModifiedPropertiesWithoutUndo();
 
             // ---- Systems, HUD, pause ----
             var systems = new GameObject("Systems");

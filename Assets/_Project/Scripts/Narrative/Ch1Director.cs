@@ -114,7 +114,7 @@ namespace YBR.Narrative
                 WorldMap.WorldRig.Instance.Basket.SetActive(false);    // she takes it from the cupboard later on
             if (m_Bonnet != null)
                 m_Bonnet.SetActive(false);
-            // Gray until the door opens.
+            // Gray until the door opens, if Kansas is gray (ColorGrade.GrayKansas).
             m_Grade.SetSaturation(m_Grade.BaseSaturation);
 
             yield return LocalizationSettings.InitializationOperation;
@@ -145,7 +145,8 @@ namespace YBR.Narrative
             yield return new WaitForSeconds(0.4f);
             Sound?.PlayMusic("MUS-02", 2.5f);          // until the Over the Rainbow arrangement arrives
             AudioDirector.PlayFlat("SFX-25", 0.9f);
-            yield return m_Grade.FadeTo(0f, 2.2f);
+            if (ColorGrade.GrayKansas)
+                yield return m_Grade.FadeTo(0f, 2.2f);
             Sound?.SetIndoors(false);
             Sound?.SetAmbience(AudioDirector.Ambience.Oz);      // the meadow's breeze and birds take over from Kansas
             // She can move, so the lines move on by themselves rather than wait for Space.

@@ -313,7 +313,7 @@ namespace YBR.EditorTools
             var volumeGo = new GameObject("GlobalVolume");
             var volume = volumeGo.AddComponent<Volume>();
             volume.isGlobal = true;
-            volume.sharedProfile = CreateVolumeProfile(k_Ch1VolumePath, ColorGrade.k_KansasSaturation);    // gray until the door opens
+            volume.sharedProfile = CreateVolumeProfile(k_Ch1VolumePath, ColorGrade.KansasSaturation);    // gray until the door opens, if Kansas is gray
             OzPost(volume.sharedProfile);
             var grade = volumeGo.AddComponent<ColorGrade>();
 

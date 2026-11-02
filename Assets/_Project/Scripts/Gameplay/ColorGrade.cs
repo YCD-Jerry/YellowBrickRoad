@@ -6,33 +6,41 @@ using UnityEngine.Rendering.Universal;
 namespace YBR.Gameplay
 {
     /// <summary>
-    /// Assets keep their real colors; this pulls saturation down to make Kansas gray,
-    /// lets color leak through for a moment, and restores it all for the Oz reveal.
+    /// A scene's post volume, for what the story does to its saturation. Kansas is golden by default (the user,
+    /// 2026-11-02); k_GrayKansas brings back the old look: saturation pulled down to make Kansas gray, color leaking
+    /// through for a moment, and all of it restored for the Oz reveal.
     /// </summary>
     [RequireComponent(typeof(Volume))]
     public class ColorGrade : MonoBehaviour
     {
-        /// <summary>Optional art-review bypass. Disabled so Kansas retains the user's 50% colour grade
-        /// in both the prologue and the opening of Chapter 1.</summary>
+        /// <summary>Optional art-review bypass of every saturation change.</summary>
         public const bool k_ShowTrueColors = false;
 
-        /// <summary>How gray Kansas is: half the color (the user's choice, 2026-10-27), never fully gray.</summary>
-        public const float k_KansasSaturation = -50f;
+        /// <summary>The switch: true for the gray Kansas of 2026-10-27, and rebuild the prologue, Chapter 1 and the World.
+        /// False for the golden one: both are kept, to use as needed (the user, 2026-11-02).</summary>
+        const bool k_GrayKansas = false;
 
-        [SerializeField] float m_BaseSaturation = k_KansasSaturation;
+        /// <summary>How gray Kansas is when it is gray: half the color (the user's choice, 2026-10-27), never fully gray.</summary>
+        const float k_GraySaturation = -50f;
+
+        public static bool GrayKansas => k_GrayKansas;
+
+        /// <summary>Kansas's saturation under the switch.</summary>
+        public static float KansasSaturation => GrayKansas ? k_GraySaturation : 0f;
+
         [Tooltip("Ignore every saturation change and keep the real colors (art review).")]
         [SerializeField] bool m_TrueColors;
 
         ColorAdjustments m_Adjustments;
         Coroutine m_Running;
 
-        public float BaseSaturation => m_BaseSaturation;
+        public float BaseSaturation => KansasSaturation;
 
         void Awake()
         {
             // .profile clones the shared asset so play mode never edits it on disk.
             GetComponent<Volume>().profile.TryGet(out m_Adjustments);
-            SetSaturation(m_BaseSaturation);
+            SetSaturation(BaseSaturation);
         }
 
         public void SetSaturation(float value)
@@ -61,7 +69,7 @@ namespace YBR.Gameplay
         {
             yield return Tween(peak, rise);
             yield return new WaitForSeconds(hold);
-            yield return Tween(m_BaseSaturation, fall);
+            yield return Tween(BaseSaturation, fall);
             m_Running = null;
         }
 
