@@ -24,6 +24,7 @@ Shader "YBR/OzWater"
         _FoamDepth ("Foam where shallower than (m)", Float) = 0.035
         _Smoothness ("Smoothness", Range(0, 1)) = 0.92
         _SkyTint ("Sky reflection tint", Color) = (0.7, 0.82, 0.92, 1)
+        _Streaks ("Sky in long streaks running downstream", Range(0, 1)) = 0
     }
 
     SubShader
@@ -64,6 +65,7 @@ Shader "YBR/OzWater"
                 float _FoamDepth;
                 half _Smoothness;
                 half4 _SkyTint;
+                half _Streaks;
             CBUFFER_END
 
             struct Attributes
@@ -214,6 +216,12 @@ Shader "YBR/OzWater"
                 half fresnel = 0.02 + 0.98 * pow(1.0 - ndv, 5.0);
                 half3 reflected = GlossyEnvironmentReflection(reflect(-view, n), 1.0 - _Smoothness, 1.0) * _SkyTint.rgb;
                 colour = lerp(colour, reflected, fresnel);
+                // Long bands of sky sliding downstream: the surface reads as moving water even from above, where Fresnel gives
+                // almost nothing. Off by default, so other chapters' water is unchanged.
+                float streakFlow = _Time.y * _FlowSpeed;
+                half streak = smoothstep(0.52, 0.8, NoiseGrad(float2(i.uv.x * 7.0, i.uv.y * 0.9 - streakFlow * 0.9)).x)
+                    * smoothstep(0.3, 0.7, NoiseGrad(float2(i.uv.x * 3.0 + 5.0, i.uv.y * 0.4 - streakFlow * 0.5)).x);
+                colour = lerp(colour, reflected, streak * _Streaks);
                 float3 h = normalize(sun.direction + view);
                 // Small, sharp sparkles; a broad sheen here washed the whole stream white against the low sun.
                 half glint = pow(saturate(dot(n, h)), 900.0 * _Smoothness) * 1.2;

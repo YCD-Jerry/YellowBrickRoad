@@ -595,6 +595,15 @@ namespace YBR.EditorTools
             water.shader = Shader.Find("YBR/OzWater");
             water.SetFloat("_FoamDepth", 0.035f);
             water.SetFloat("_FlowSpeed", 0.5f);
+            // A bright clear stream under a blue sky (ART-136). The strong web of caustics read as cracked glass (audit, 2026-11-03).
+            water.SetFloat("_Caustics", 0.13f);
+            water.SetFloat("_RippleStrength", 0.55f);
+            water.SetFloat("_Refraction", 0.05f);
+            water.SetFloat("_Smoothness", 0.86f);
+            water.SetFloat("_Streaks", 0.5f);
+            water.SetVector("_Absorption", new Vector4(1.25f, 0.4f, 0.26f, 0f));
+            water.SetColor("_ScatterColor", new Color(0.2f, 0.52f, 0.72f));
+            water.SetColor("_SkyTint", new Color(0.85f, 0.95f, 1.1f));
             EditorUtility.SetDirty(water);
         }
 
@@ -1713,6 +1722,63 @@ namespace YBR.EditorTools
                         Object.DestroyImmediate(collider);
                 }
             }
+
+            // Mossy boulders at the water's edge and a few out in it, where the foam gathers round them, with ferns on the
+            // banks (ART-136: a stream among rocks, not a stripe in a lawn). Boulders solid; ferns not. Clear of where she looks.
+            var rocks = new GameObject("BrookRocks").transform;
+            rocks.SetParent(brook);
+            var rockModel = ForestUndergrowthArt.Model(ForestUndergrowthArt.Rock);
+            var dress = new System.Random(31);
+            float Dress(float a, float b) => a + (float)dress.NextDouble() * (b - a);
+            var lookAt = new Vector2(spot.x, spot.z);
+            for (int i = 3; i < line.Length - 2 && rockModel != null; i++)
+            {
+                var forward = (line[i + 1] - line[i - 1]).normalized;
+                var right = new Vector2(forward.y, -forward.x);
+                float side = dress.NextDouble() < 0.5 ? -1f : 1f;
+                bool inTheWater = dress.NextDouble() < 0.22;
+                if (dress.NextDouble() < 0.72)
+                {
+                    var p = line[i] + right * side * (inTheWater ? Dress(0.1f, 0.75f) : Dress(1.05f, 1.6f));
+                    if (Vector2.Distance(p, lookAt) > 1.6f)
+                    {
+                        var rock = (GameObject)PrefabUtility.InstantiatePrefab(rockModel, rocks);
+                        rock.transform.SetPositionAndRotation(new Vector3(p.x, OzLand.GroundHeight(p.x, p.y) - 0.06f, p.y), Quaternion.Euler(Dress(-10f, 10f), Dress(0f, 360f), Dress(-10f, 10f)));
+                        FitTo(rock, inTheWater ? Dress(0.38f, 0.6f) : Dress(0.45f, 1.05f));
+                        AddBoundsCapsule(rock, 0.8f);
+                    }
+                }
+                if (dress.NextDouble() < 0.8)
+                {
+                    var p = line[i] - right * side * Dress(1.55f, 2.3f) + forward * Dress(-0.4f, 0.4f);
+                    if (Vector2.Distance(p, lookAt) > 1.4f && OzLand.DistanceToPolyline(p, s_Green, out _) > 1.2f)
+                    {
+                        var plant = ForestUndergrowthArt.Model(ForestUndergrowthArt.Ferns[dress.Next(ForestUndergrowthArt.Ferns.Length)]);
+                        if (plant != null)
+                        {
+                            var fern = (GameObject)PrefabUtility.InstantiatePrefab(plant, rocks);
+                            fern.transform.SetPositionAndRotation(OnGround(p.x, p.y), Quaternion.Euler(0f, Dress(0f, 360f), 0f));
+                            FitTo(fern, Dress(0.55f, 0.95f));
+                            foreach (var collider in fern.GetComponentsInChildren<Collider>())
+                                Object.DestroyImmediate(collider);
+                        }
+                    }
+                }
+            }
+        }
+
+        /// <summary>Scales a model so its longest side is this many metres, whatever size it came in.</summary>
+        static void FitTo(GameObject model, float metres)
+        {
+            var renderers = model.GetComponentsInChildren<Renderer>();
+            if (renderers.Length == 0)
+                return;
+            var box = renderers[0].bounds;
+            foreach (var r in renderers)
+                box.Encapsulate(r.bounds);
+            float longest = Mathf.Max(box.size.x, box.size.y, box.size.z);
+            if (longest > 0.001f)
+                model.transform.localScale *= metres / longest;
         }
 
         // Munchkin house colours (sRGB, from ART-125: sky-blue wall, cobalt dome), matched to the Blender
