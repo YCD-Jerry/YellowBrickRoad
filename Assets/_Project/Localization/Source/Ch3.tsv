@@ -7,7 +7,7 @@ ch3_spk_scarecrow	稻草人	Scarecrow
 ch3_spk_groan	呻吟声	A groan
 # Opening pages
 ch3_intro_1	树长得又高又密，枝叶在黄砖路的上空交织在一起。树下几乎是黑的，树枝把白天的光都挡住了。可旅人们没有停下，一直往森林里走。	The trees grew so big and close together that their branches met over the road of yellow brick. It was almost dark under the trees, for the branches shut out the daylight; but the travelers did not stop, and went on into the forest.
-ch3_intro_2	第二天早上，阳光从树叶的缝隙里漏下来。托托早就跑出去追小鸟和松鼠了。	In the morning the sun came shining down through the trees, and Toto had long been out chasing birds and squirrels.
+ch3_intro_2	夜里，他们在路边一间空木屋里歇了脚。第二天早上，阳光从树叶的缝隙里漏下来。托托早就跑出去追小鸟和松鼠了。	They spent the night in an empty cottage by the road. In the morning the sun came shining down through the trees, and Toto had long been out chasing birds and squirrels.
 # 3-1 The road into the forest (Musing: they move on by themselves)
 ch3_dor_001	托托，别跑远。这里的树又高又密，天好像都暗了一点。	Don't run off, Toto. The trees are so tall and thick here, it's as if the day had gone dim.
 ch3_sc_001	这些树长得真密。不过没关系，路还在我们脚下呢。	These trees do grow thick. But never mind, the road is still under our feet.
@@ -22,7 +22,7 @@ ch3_dor_003	是你在呻吟吗？	Did you groan?
 ch3_tin_hum_1	嗯嗯。	Mm-hm.
 ch3_dor_004	他想说话，可是嘴张不开。你看，他的关节全锈住了。	He's trying to speak, but his mouth won't open. Look, his joints are all rusted.
 ch3_sc_003	他在看什么？他的眼睛一直往那边瞟。	What is he looking at? His eyes keep going that way.
-ch3_dor_005	那边有一间小木屋。他是想让我们去那儿吗？	There's a little cottage over there. Does he want us to go there?
+ch3_dor_005	那是我们昨晚住的小木屋。他是想让我们去那儿吗？	That's the cottage where we slept. Does he want us to go there?
 ch3_tin_hum_2	嗯！嗯嗯！	Mm! Mm-hm!
 # 3-2 The cottage and the oil-can
 ch3_narr_cottage	小木屋的门关着。门口的长椅上，放着一只油壶。	The cottage door was shut. On the bench by the door stood an oil-can.
@@ -72,6 +72,7 @@ ch3_narr_tears	他流下了几滴伤心和懊悔的眼泪。眼泪慢慢地淌�
 ch3_dor_015	铁皮人？你怎么了？	Tin Woodman? What's the matter?
 ch3_tin_hum_4	嗯——嗯嗯——	Mmm... mmmh...
 ch3_sc_009	他的下巴又锈住了！多萝西，快拿油壶！	His jaw has rusted again! Dorothy, quick, the oil-can!
+ch3_tin_spare	谢谢你。不过我现在够滑溜的了，再上油，我连斧头都要握不住了。	Thank you. But I am quite slippery enough now; a little more, and I should lose hold of my axe.
 ch3_tin_012	这给我上了一课：走路要看脚下。要是再踩死一只虫子，我肯定又会哭，一哭下巴就锈住，就说不了话了。	This will serve me a lesson to look where I step. For if I should kill another bug or beetle I should surely cry again, and crying rusts my jaws so that I cannot speak.
 ch3_tin_013	你们这些有心的人，有东西指引你们，永远不会做错事。可我没有心，所以我得格外小心。	You people with hearts have something to guide you, and need never do wrong; but I have no heart, and so I must be very careful.
 ch3_dor_016	可是……一个没有心的人，会为一只甲虫哭吗？	But... would someone with no heart cry for a beetle?

@@ -483,6 +483,10 @@ MonoBehaviour:
     m_Key: ch3_prompt_can
     m_Metadata:
       m_Items: []
+  - m_Id: 2278388583620608
+    m_Key: ch3_tin_spare
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

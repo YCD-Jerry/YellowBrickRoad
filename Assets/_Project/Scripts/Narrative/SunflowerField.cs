@@ -46,6 +46,7 @@ namespace YBR.Narrative
         {
             var heads = GetComponentsInChildren<SkinnedMeshRenderer>(true);
             m_Flowers = new Flower[heads.Length];
+            var still = new MaterialPropertyBlock();
             for (int i = 0; i < heads.Length; i++)
             {
                 var head = heads[i].transform;
@@ -62,6 +63,14 @@ namespace YBR.Narrative
                 };
                 f.Look = RestLook(f);
                 m_Flowers[i] = f;
+                // Out of the shader's wind (Chapter 2's whole plants, on the same material, have it): Lean moves these.
+                foreach (var part in root.GetComponentsInChildren<Renderer>(true))
+                {
+                    still.Clear();
+                    part.GetPropertyBlock(still);
+                    still.SetFloat("_YBR_WindStill", 1f);
+                    part.SetPropertyBlock(still);
+                }
                 Pose(f);
             }
         }

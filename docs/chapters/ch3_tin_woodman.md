@@ -40,7 +40,7 @@
 
 - `ch3_title` ｜ — ｜ 第三章 · 铁皮人 ｜ Chapter Three · The Tin Woodman
 - `ch3_intro_1` ｜ 旁白 ｜ 树长得又高又密，枝叶在黄砖路的上空交织在一起。树下几乎是黑的，树枝把白天的光都挡住了。可旅人们没有停下，一直往森林里走。 ｜ **原著（IV）** The trees grew so big and close together that their branches met over the road of yellow brick. It was almost dark under the trees, for the branches shut out the daylight; but the travelers did not stop, and went on into the forest.
-- `ch3_intro_2` ｜ 旁白 ｜ 第二天早上，阳光从树叶的缝隙里漏下来。托托早就跑出去追小鸟和松鼠了。 ｜ In the morning the sun came shining down through the trees, and Toto had long been out chasing birds and squirrels.（改自原著 V："When Dorothy awoke the sun was shining through the trees and Toto had long been out chasing birds around him and squirrels."）
+- `ch3_intro_2` ｜ 旁白 ｜ 夜里，他们在路边一间空木屋里歇了脚。第二天早上，阳光从树叶的缝隙里漏下来。托托早就跑出去追小鸟和松鼠了。 ｜ They spent the night in an empty cottage by the road. In the morning the sun came shining down through the trees, and Toto had long been out chasing birds and squirrels.（改自原著 V："When Dorothy awoke the sun was shining through the trees and Toto had long been out chasing birds around him and squirrels."）
 
 ### 3-1 森林与呻吟声
 
@@ -57,7 +57,7 @@
 - `ch3_tin_hum_1` ｜ 铁皮人 ｜ 嗯嗯。 ｜ Mm-hm.
 - `ch3_dor_004` ｜ 多萝西 ｜ 他想说话，可是嘴张不开。你看，他的关节全锈住了。 ｜ He's trying to speak, but his mouth won't open. Look, his joints are all rusted.
 - `ch3_sc_003` ｜ 稻草人 ｜ 他在看什么？他的眼睛一直往那边瞟。 ｜ What is he looking at? His eyes keep going that way.
-- `ch3_dor_005` ｜ 多萝西 ｜ 那边有一间小木屋。他是想让我们去那儿吗？ ｜ There's a little cottage over there. Does he want us to go there?
+- `ch3_dor_005` ｜ 多萝西 ｜ 那是我们昨晚住的小木屋。他是想让我们去那儿吗？ ｜ That's the cottage where we slept. Does he want us to go there?
 - `ch3_tin_hum_2` ｜ 铁皮人 ｜ 嗯！嗯嗯！ ｜ Mm! Mm-hm!
 
 ### 3-2 小木屋和油壶（按 F，2026-10-28 用户改：门封死、不进屋，油壶在门口长椅上）

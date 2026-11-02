@@ -46,8 +46,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039130626
-    m_Localized: In the morning the sun came shining down through the trees, and
-      Toto had long been out chasing birds and squirrels.
+    m_Localized: They spent the night in an empty cottage by the road. In the morning
+      the sun came shining down through the trees, and Toto had long been out chasing
+      birds and squirrels.
     m_Metadata:
       m_Items: []
   - m_Id: 1039130627
@@ -112,7 +113,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1039130640
-    m_Localized: There's a little cottage over there. Does he want us to go there?
+    m_Localized: That's the cottage where we slept. Does he want us to go there?
     m_Metadata:
       m_Items: []
   - m_Id: 1039130641
@@ -535,6 +536,11 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 349247340797955
     m_Localized: F  Take the oil-can
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2278388583620608
+    m_Localized: Thank you. But I am quite slippery enough now; a little more, and
+      I should lose hold of my axe.
     m_Metadata:
       m_Items: []
   references:

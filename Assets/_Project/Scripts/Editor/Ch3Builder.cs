@@ -151,7 +151,8 @@ namespace YBR.EditorTools
             var cottage = BuildCottage(forest, k_CottageSpot, k_CottageYaw, out var cottageParts);
             var branch = BuildBlockedRoad(forest, k_BranchSpot, out var branchParts);
             var beetle = BuildBeetle(forest, k_BeetleSpot);
-            BuildSunShafts(forest);
+            var shafts = BuildSunShafts(forest);
+            var fx = BuildOilFx(forest);
             BuildForestTrees(forest);
             BuildForestGrass(forest);
 
@@ -236,6 +237,7 @@ namespace YBR.EditorTools
             Set(director, "m_OilNeck", tin.OilNeck);
             Set(director, "m_OilArms", tin.OilArms);
             Set(director, "m_OilLegs", tin.OilLegs);
+            Set(director, "m_OilSpare", tin.OilSpare);
             Set(director, "m_OilJaw", tin.OilJaw);
             Set(director, "m_Cottage", cottage);
             Set(director, "m_CanSpot", cottageParts.Can);
@@ -256,6 +258,11 @@ namespace YBR.EditorTools
                 SetFloat(director, "m_ChopHit", ChopHitTime(tinAnimator, chop));
             }
             Set(director, "m_Beetle", beetle);
+            Set(director, "m_Shafts", shafts);
+            Set(director, "m_OilDrops", fx.Drops);
+            Set(director, "m_RustFlakes", fx.Flakes);
+            Set(director, "m_Glints", fx.Glints);
+            Set(director, "m_WoodChips", fx.Chips);
             Texture2D Art(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Project/Art/Narration/{name}.png");
             Set(director, "m_IntroArt", Art("N3_Intro"));
             // His story, six comic panels (docs/chapters/ch3_comic_brief.md); a missing one shows its caption alone.
@@ -399,12 +406,13 @@ namespace YBR.EditorTools
         {
             // docs/REFERENCE_SAC.md B16: a hard, bright sun and crisp shadows, next to no fog; the forest
             // is dark only because the crowns shade it, and where the sun gets through it is bright.
-            sun.intensity = 2.0f;
-            sun.color = new Color(1f, 0.95f, 0.8f);
-            sun.transform.rotation = Quaternion.Euler(52f, 28f, 0f);
+            sun.intensity = 2.5f;
+            sun.color = new Color(1f, 0.94f, 0.78f);
+            sun.transform.rotation = Quaternion.Euler(k_SunPitch, k_SunYaw, 0f);
             sun.shadowStrength = 1f;
             RenderSettings.sun = sun;
-            var sky = AssetDatabase.LoadAssetAtPath<Material>(k_MaterialDir + "/OzSky.mat");
+            // Chapter 1's painted sky: the old OzSky goes navy over the crowns (QUALITY_BAR D2).
+            var sky = AssetDatabase.LoadAssetAtPath<Material>(k_MaterialDir + "/OzSky_Ch1.mat") ?? AssetDatabase.LoadAssetAtPath<Material>(k_MaterialDir + "/OzSky.mat");
             if (sky != null)
                 RenderSettings.skybox = sky;
 
@@ -412,17 +420,18 @@ namespace YBR.EditorTools
             // Round two (the user's reference, B16): the grass in the shade was too dark. The fill under
             // the crowns comes up, warm-green from the sides and the ground, so the shade reads as cool
             // daylight, not dusk; no fog is added for it.
-            RenderSettings.ambientSkyColor = new Color(0.5f, 0.62f, 0.7f);
-            RenderSettings.ambientEquatorColor = new Color(0.47f, 0.58f, 0.38f);
-            RenderSettings.ambientGroundColor = new Color(0.24f, 0.29f, 0.16f);
+            RenderSettings.ambientSkyColor = new Color(0.52f, 0.66f, 0.72f);
+            RenderSettings.ambientEquatorColor = new Color(0.52f, 0.62f, 0.38f);
+            RenderSettings.ambientGroundColor = new Color(0.3f, 0.34f, 0.17f);
             // Shadows stay hard-edged but not black: under the crowns the grass keeps a fifth of the sun.
             sun.shadowStrength = 0.8f;
             DynamicGI.UpdateEnvironment();
 
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Exponential;
-            RenderSettings.fogColor = new Color(0.62f, 0.72f, 0.66f);
-            RenderSettings.fogDensity = 0.006f;
+            // A little warm air between the trees, so the wood goes back in layers instead of stopping flat.
+            RenderSettings.fogColor = new Color(0.66f, 0.76f, 0.55f);
+            RenderSettings.fogDensity = 0.011f;
         }
 
         /// <summary>On top of OzPost: a touch darker and greener, and the far blur closer in under the trees.</summary>
@@ -430,8 +439,8 @@ namespace YBR.EditorTools
         {
             if (profile.TryGet<UnityEngine.Rendering.Universal.ColorAdjustments>(out var adjustments))
             {
-                adjustments.postExposure.Override(0.05f);
-                adjustments.colorFilter.Override(new Color(0.96f, 1f, 0.97f));
+                adjustments.postExposure.Override(0.12f);
+                adjustments.colorFilter.Override(new Color(1f, 1f, 0.96f));
             }
             if (profile.TryGet<UnityEngine.Rendering.Universal.DepthOfField>(out var depth))
             {
@@ -518,14 +527,14 @@ namespace YBR.EditorTools
             var toHim = (k_TinManSpot - k_ChoppedTree);
             toHim.y = 0f;
             var notchFacing = Quaternion.LookRotation(toHim.normalized);
-            var notch = Slab("Notch", tree, new Vector3(0f, 1.05f, 0f) + notchFacing * Vector3.forward * 0.3f, new Vector3(0.62f, 0.36f, 0.34f), "Ch3_HeartWood");
-            notch.transform.rotation = notchFacing;
+            // A bite out of the trunk, as an axe leaves it: a dark back, a flat lower lip, a slanted upper one. The trunk is about 0.42 m in radius there.
+            // No bite on the trunk: slabs and wrapped patches all read false on this model (audit-ch3-20261103, row 14); the chips say it until the Tripo half-chopped tree comes.
             var random = new System.Random(41);
             float Range(float a, float b) => a + (float)random.NextDouble() * (b - a);
             for (int i = 0; i < 9; i++)
             {
                 var p = treeBase + notchFacing * new Vector3(Range(-0.8f, 0.8f), 0f, Range(0.5f, 1.6f));
-                var chip = Box("Chip", tree, OnGround(p.x, p.z, 0.02f), new Vector3(Range(0.1f, 0.2f), 0.03f, Range(0.05f, 0.1f)), "Ch3_HeartWood", collider: false);
+                var chip = Box("Chip", tree, OnGround(p.x, p.z, 0.02f), new Vector3(Range(0.14f, 0.28f), 0.035f, Range(0.07f, 0.14f)), "Ch3_HeartWood", collider: false);
                 chip.transform.rotation = Quaternion.Euler(0f, Range(0f, 360f), 0f);
             }
             // A crown of leaves up top, so it reads as a tree and not a post.
@@ -542,33 +551,156 @@ namespace YBR.EditorTools
         }
 
         /// <summary>
-        /// Spot lights pointing down along the sun, with a faint haze cylinder each: "a ray of sunshine
-        /// that fell between the trees". Two on the clearing, the rest along the road. No shadows, no
-        /// colliders.
+        /// "A ray of sunshine that fell between the trees", and the sun really does (InSunGap): the ground is lit by the sun
+        /// itself. On each ray, a soft shaft of air along the sun's line (YBR/OzLightShaft), a warm fill so the pool stands out from
+        /// the shade, and motes turning in it. Nothing solid. Ch3SunShafts brings each up as she nears it.
         /// </summary>
-        static void BuildSunShafts(Transform parent)
+        static Ch3SunShafts BuildSunShafts(Transform parent)
         {
             var root = new GameObject("SunShafts").transform;
             root.SetParent(parent);
-            var sunDirection = Quaternion.Euler(52f, 28f, 0f) * Vector3.forward;
-            foreach (var (x, z, strength) in new[] {
-                (k_TinManSpot.x + 0.4f, k_TinManSpot.z + 0.2f, 1.3f), (k_ClearingCentre.x - 2.5f, k_ClearingCentre.y + 3.5f, 0.8f),
-                (1f, -32f, 1f), (0.5f, -18f, 0.9f), (-0.5f, 8f, 1f), (0.5f, 27f, 0.9f), (k_CottageSpot.x + 4f, k_CottageSpot.z - 2f, 0.7f) })
+            var direction = Quaternion.Euler(k_SunPitch, k_SunYaw, 0f) * Vector3.forward;
+            var material = Mat("Ch3_LightShaft", Color.white);
+            material.shader = Shader.Find("YBR/OzLightShaft");
+            material.SetColor("_Color", new Color(1f, 0.93f, 0.7f));
+            material.renderQueue = (int)RenderQueue.Transparent;
+            material.enableInstancing = false;
+            EditorUtility.SetDirty(material);
+            var rays = new List<Renderer>();
+            var pools = new List<Light>();
+            var strengths = new List<float>();
+            const float length = 24f;
+            foreach (var (x, z, width, strength, _) in k_Rays)
             {
                 var ground = OnGround(x, z);
-                var shaft = new GameObject("SunShaft");
-                shaft.transform.SetParent(root);
-                shaft.transform.SetPositionAndRotation(ground - sunDirection * 16f, Quaternion.LookRotation(sunDirection));
-                var light = shaft.AddComponent<Light>();
+                var ray = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                ray.name = "Ray";
+                Object.DestroyImmediate(ray.GetComponent<Collider>());
+                ray.transform.SetParent(root);
+                // Local Y along the ray, its lower end a little into the ground; the shader turns it to the camera.
+                ray.transform.SetPositionAndRotation(ground - direction * (length / 2f - 1f), Quaternion.FromToRotation(Vector3.up, -direction));
+                ray.transform.localScale = new Vector3(width, length, 1f);
+                var renderer = ray.GetComponent<Renderer>();
+                renderer.sharedMaterial = material;
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
+                rays.Add(renderer);
+                strengths.Add(0.22f * strength);
+
+                var pool = new GameObject("Pool");
+                pool.transform.SetParent(root);
+                pool.transform.SetPositionAndRotation(ground - direction * 12f, Quaternion.LookRotation(direction));
+                var light = pool.AddComponent<Light>();
                 light.type = LightType.Spot;
-                light.color = new Color(1f, 0.95f, 0.76f);
-                light.intensity = 9f * strength;
-                light.range = 24f;
-                light.spotAngle = 26f;
-                light.innerSpotAngle = 10f;
+                light.color = new Color(1f, 0.93f, 0.72f);
+                light.intensity = 32f * strength;
+                light.range = 22f;
+                light.spotAngle = width * 3.6f + 8f;
+                light.innerSpotAngle = width * 1.2f;
                 light.shadows = LightShadows.None;
-                // No haze geometry (B16: no fog; its hard edges read as glass): the pool of light alone.
+                pools.Add(light);
+
+                var motes = Burst("Motes", ray.transform.parent, AssetDatabase.LoadAssetAtPath<Material>($"{k_MaterialDir}/Ch1_DoorLight.mat"), new Color(1f, 0.9f, 0.62f, 0.5f), 0.018f, 0.04f, 4f, 8f, 0.04f, -0.002f);
+                motes.transform.position = ground + Vector3.up * 1.6f;
+                var main = motes.main;
+                main.loop = true;
+                main.playOnAwake = true;
+                main.maxParticles = 60;
+                var emission = motes.emission;
+                emission.enabled = true;
+                emission.rateOverTime = 5f * strength;
+                var shape = motes.shape;
+                shape.shapeType = ParticleSystemShapeType.Box;
+                shape.scale = new Vector3(width * 0.8f, 3f, width * 0.8f);
             }
+            var leafMaterial = Mat("Ch3_LeafFall", new Color(0.52f, 0.62f, 0.2f));
+            leafMaterial.SetFloat("_Cull", (float)CullMode.Off);
+            leafMaterial.enableInstancing = true;
+            EditorUtility.SetDirty(leafMaterial);
+            var leaves = Burst("Leaves", root, leafMaterial, Color.white, 0.05f, 0.09f, 3.5f, 6.5f, 0.25f, 0.06f);
+            var leavesShape = leaves.shape;
+            leavesShape.shapeType = ParticleSystemShapeType.Box;
+            leavesShape.scale = new Vector3(14f, 1f, 14f);
+            var leavesRenderer = leaves.GetComponent<ParticleSystemRenderer>();
+            leavesRenderer.renderMode = ParticleSystemRenderMode.Mesh;
+            leavesRenderer.mesh = Resources.GetBuiltinResource<Mesh>("Quad.fbx");
+            var leavesMain = leaves.main;
+            leavesMain.startRotation3D = true;
+            leavesMain.startRotationX = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+            leavesMain.startRotationY = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+            leavesMain.startRotationZ = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+            var spin = leaves.rotationOverLifetime;
+            spin.enabled = true;
+            spin.separateAxes = true;
+            spin.x = new ParticleSystem.MinMaxCurve(-2f, 2f);
+            spin.y = new ParticleSystem.MinMaxCurve(-2f, 2f);
+            spin.z = new ParticleSystem.MinMaxCurve(-2f, 2f);
+            var cast = root.gameObject.AddComponent<Ch3SunShafts>();
+            cast.Configure(rays.ToArray(), pools.ToArray(), strengths.ToArray(), leaves);
+            return cast;
+        }
+
+        /// <summary>A particle system that stays quiet until told (Emit), in world space, not solid.</summary>
+        static ParticleSystem Burst(string name, Transform parent, Material material, Color colour, float sizeMin, float sizeMax, float lifeMin, float lifeMax, float speed, float gravity)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var system = go.AddComponent<ParticleSystem>();
+            system.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = system.main;
+            main.playOnAwake = false;
+            main.loop = false;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(lifeMin, lifeMax);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(speed * 0.3f, speed);
+            main.startSize = new ParticleSystem.MinMaxCurve(sizeMin, sizeMax);
+            main.startColor = colour;
+            main.gravityModifier = gravity;
+            main.maxParticles = 300;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            var emission = system.emission;
+            emission.enabled = false;
+            var shape = system.shape;
+            shape.shapeType = ParticleSystemShapeType.Sphere;
+            shape.radius = 0.05f;
+            var fade = system.colorOverLifetime;
+            fade.enabled = true;
+            var gradient = new Gradient();
+            gradient.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.1f), new GradientAlphaKey(1f, 0.75f), new GradientAlphaKey(0f, 1f) });
+            fade.color = gradient;
+            var renderer = go.GetComponent<ParticleSystemRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            go.layer = k_IgnoreRaycastLayer;
+            return system;
+        }
+
+        struct OilFx
+        {
+            public ParticleSystem Drops, Flakes, Glints, Chips;
+        }
+
+        /// <summary>What the oil does: gold drops, flakes of rust coming off, a glint on the freed joint, and the axe's chips. Moved to where each happens.</summary>
+        static OilFx BuildOilFx(Transform parent)
+        {
+            var root = new GameObject("OilFx").transform;
+            root.SetParent(parent);
+            var glow = AssetDatabase.LoadAssetAtPath<Material>($"{k_MaterialDir}/Ch1_DoorLight.mat");
+            var drops = Burst("OilDrops", root, glow, new Color(1f, 0.74f, 0.2f, 1f), 0.035f, 0.05f, 0.45f, 0.6f, 0.05f, 0.55f);
+            var flakes = Burst("RustFlakes", root, Mat("Ch3_Rust", new Color(0.6f, 0.3f, 0.12f)), Color.white, 0.012f, 0.03f, 0.8f, 1.5f, 0.55f, 0.7f);
+            var glints = Burst("Glints", root, glow, new Color(1f, 0.95f, 0.75f, 1f), 0.12f, 0.3f, 0.3f, 0.6f, 0.02f, 0f);
+            var chips = Burst("WoodChips", root, Mat("Ch3_HeartWood", new Color(0.82f, 0.7f, 0.46f)), Color.white, 0.03f, 0.08f, 0.6f, 1.2f, 2.4f, 1f);
+            foreach (var system in new[] { flakes, chips })
+            {
+                var renderer = system.GetComponent<ParticleSystemRenderer>();
+                renderer.renderMode = ParticleSystemRenderMode.Mesh;
+                renderer.mesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+                var main = system.main;
+                main.startRotation3D = true;
+                main.startRotationX = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+                main.startRotationY = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+            }
+            return new OilFx { Drops = drops, Flakes = flakes, Glints = glints, Chips = chips };
         }
 
         // ---------------------------------------------------------------- The Tin Woodman
@@ -578,7 +710,7 @@ namespace YBR.EditorTools
             public Transform Head, Jaw, ShoulderL, ShoulderR, HipL, HipR, HandR, Axe, AxeShoulder;
             public List<Transform> Pupils, Tears;
             public List<GameObject> NeckRust, ArmRust, LegRust, JawRust;
-            public Interactable Look, OilNeck, OilArms, OilLegs, OilJaw;
+            public Interactable Look, OilNeck, OilArms, OilLegs, OilJaw, OilSpare;
         }
 
         /// <summary>
@@ -833,10 +965,11 @@ namespace YBR.EditorTools
                 spot.Configure(Ch3("ch3_prompt_oil"), InteractionKind.Hold, radius, highlight, 1.2f, focus);
                 return spot;
             }
-            parts.OilNeck = Oil("OilNeck", head, Lit(head.Find("Skull").GetComponent<Renderer>()), 2.6f);
-            parts.OilArms = Oil("OilArms", parts.ShoulderR, Lit(parts.ShoulderR.Find("UpperArm").GetComponent<Renderer>()), 2.6f);
-            parts.OilLegs = Oil("OilLegs", parts.HipL, Lit(parts.HipL.Find("Thigh").GetComponent<Renderer>()), 2.6f);
-            parts.OilJaw = Oil("OilJaw", jaw, Lit(jaw.Find("Chin").GetComponent<Renderer>()), 2.6f);
+            parts.OilNeck = Oil("OilNeck", head, Lit(head.Find("Skull").GetComponent<Renderer>()), 1.75f);
+            parts.OilArms = Oil("OilArms", parts.ShoulderR, Lit(parts.ShoulderR.Find("UpperArm").GetComponent<Renderer>()), 1.7f);
+            parts.OilLegs = Oil("OilLegs", parts.HipL, Lit(parts.HipL.Find("Thigh").GetComponent<Renderer>()), 1.6f);
+            parts.OilJaw = Oil("OilJaw", jaw, Lit(jaw.Find("Chin").GetComponent<Renderer>()), 1.75f);
+            parts.OilSpare = Oil("OilSpare", head, Lit(head.Find("Skull").GetComponent<Renderer>()), 1.3f);
             return root.transform;
         }
 
@@ -995,13 +1128,13 @@ namespace YBR.EditorTools
             float Range(float a, float b) => a + (float)random.NextDouble() * (b - a);
             var leafy = NatureArt.LeafyTrees.Where(n => n.StartsWith("Tree")).ToArray();
             // Two (the user, 2026-10-28: three was one too many).
-            foreach (var (side, offset, tilt, model) in new[] { (-1f, -0.9f, 62f, 0), (1f, 0.3f, 58f, 2) })
+            foreach (var (side, offset, tilt, model) in new[] { (-1f, -1.7f, 76f, 0), (1f, 1.5f, 74f, 2) })
             {
                 var asset = NatureArt.TreeModel(leafy[model % leafy.Length]);
                 if (asset == null)
                     continue;
-                // Rooted 3.2 m off the road's middle, leaning toward (and past) it.
-                var foot = root.transform.position + root.transform.right * side * 3.2f + forward * offset;
+                // Rooted 4 m off the road's middle, leaning toward (and past) it.
+                var foot = root.transform.position + root.transform.right * side * 4f + forward * offset;
                 foot = OnGround(foot.x, foot.z);
                 var lean = -root.transform.right * side;
                 var bent = Quaternion.FromToRotation(Vector3.up, Vector3.up * Mathf.Cos(tilt * Mathf.Deg2Rad) + lean * Mathf.Sin(tilt * Mathf.Deg2Rad));
@@ -1009,6 +1142,14 @@ namespace YBR.EditorTools
                 tree.name = "LeaningTree";
                 tree.transform.SetPositionAndRotation(foot, bent * Quaternion.Euler(0f, Range(0f, 360f), 0f) * asset.transform.rotation);
                 tree.transform.localScale = asset.transform.localScale * Range(0.9f, 1.05f);
+                foreach (var part in tree.GetComponentsInChildren<Renderer>())
+                {
+                    var skins = part.sharedMaterials;
+                    for (int i = 0; i < skins.Length; i++)
+                        if (skins[i] != null && skins[i].name.Contains("Leaves"))
+                            skins[i] = LeaningLeaves(skins[i]);
+                    part.sharedMaterials = skins;
+                }
                 parts.Pieces.Add(tree.transform);
                 // Where he swings: on the trunk, at the road's edge on its own side.
                 var reach = foot + lean * 1.4f + Vector3.up * 0.9f;
@@ -1078,6 +1219,50 @@ namespace YBR.EditorTools
             return new Vector3(away.x, 0f, away.y);
         }
 
+        /// <summary>
+        /// The ground that gets the sun through the crowns: x, z, width of the ray, its strength, and how far either side of
+        /// its line no trunk stands. A crown spreads 5-6 m from its trunk, so his and the cottage's are wide; along the road a tree
+        /// or two goes and the crowns still nearly meet. His first.
+        /// </summary>
+        static readonly (float x, float z, float width, float strength, float clear)[] k_Rays =
+        {
+            (k_TinManSpot.x + 0.3f, k_TinManSpot.z, 3.4f, 1f, 7.5f), (k_CottageSpot.x + 3.2f, k_CottageSpot.z - 1.6f, 2.6f, 0.7f, 5f),
+            (1f, -32f, 3f, 0.7f, 2.4f), (0.5f, -18f, 2.6f, 0.65f, 2.2f), (-0.5f, 8f, 3f, 0.7f, 2.4f), (0.5f, 27f, 2.8f, 0.65f, 2.2f),
+        };
+        const float k_SunPitch = 52f, k_SunYaw = 28f;
+
+        /// <summary>No tree stands between the sun and a ray's foot: a crown 14-20 m up shades ground as far as 14 m downsun of it.</summary>
+        /// <summary>The pack's leaves are far paler than the forest's: the same leaves in its deep green.</summary>
+        static Material LeaningLeaves(Material pack)
+        {
+            string path = k_MaterialDir + "/Ch3_LeaningLeaves.mat";
+            var skin = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (skin == null)
+            {
+                skin = new Material(pack);
+                AssetDatabase.CreateAsset(skin, path);
+            }
+            skin.CopyPropertiesFromMaterial(pack);
+            skin.shaderKeywords = pack.shaderKeywords;
+            skin.SetColor("_BaseColor", new Color(0.48f, 0.56f, 0.3f));
+            EditorUtility.SetDirty(skin);
+            return skin;
+        }
+
+        static bool InSunGap(Vector2 flat)
+        {
+            var toSun = -(Quaternion.Euler(0f, k_SunYaw, 0f) * Vector3.forward);
+            var line = new Vector2(toSun.x, toSun.z);
+            foreach (var (x, z, _, _, clear) in k_Rays)
+            {
+                var from = flat - new Vector2(x, z);
+                float along = Vector2.Dot(from, line);
+                if (along > -2f && along < 14f && Mathf.Abs(from.x * line.y - from.y * line.x) < clear)
+                    return true;
+            }
+            return false;
+        }
+
         static bool Ch3Bare(Vector3 p)
         {
             var flat = new Vector2(p.x, p.z);
@@ -1086,7 +1271,8 @@ namespace YBR.EditorTools
                 || Off(OzLand.Brook) < 2.2f
                 || Vector2.Distance(flat, k_ClearingCentre) < 8.5f
                 || Vector2.Distance(flat, new Vector2(k_CottageSpot.x, k_CottageSpot.z)) < 5.2f
-                || Vector2.Distance(flat, new Vector2(k_Ch3Start.x, k_Ch3Start.z)) < 3.5f;
+                || Vector2.Distance(flat, new Vector2(k_Ch3Start.x, k_Ch3Start.z)) < 3.5f
+                || InSunGap(flat);
         }
 
         /// <summary>
@@ -1128,7 +1314,7 @@ namespace YBR.EditorTools
                             continue;
                     }
                     // The shared forest (ForestPlanting.cs, 2026-10-28): Tripo trees mixed by depth, clumps and glades.
-                    if (R() < 0.4f * (1f - forest.Thicket(p)))
+                    if (R() < 0.2f * (1f - forest.Thicket(p)))
                         continue;
                     forest.Tree(p, 1.2f);
                 }
@@ -1176,11 +1362,20 @@ namespace YBR.EditorTools
                 Place(Pick(NatureArt.Flowers), flowers, InForest(44f), Range(0.25f, 0.4f));
             var rocks = new GameObject("Rocks").transform;
             rocks.SetParent(root);
+            // The pack's rocks are painted for the desert; here the same stone in the wood's shade, grey-green.
+            var forestStone = Mat("Ch3_ForestStone", new Color(0.56f, 0.6f, 0.47f));
+            forestStone.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{NatureArt.Folder}/Textures/Rocks_Desert_Diffuse.png"));
+            forestStone.SetFloat("_Smoothness", 0.05f);
+            EditorUtility.SetDirty(forestStone);
             for (int i = 0; i < 12; i++)
             {
                 var rock = Place(Pick(NatureArt.Rocks), rocks, InForest(44f), Range(0.5f, 1.0f));
                 if (rock != null)
+                {
                     SolidRock(rock, new[] { s_Ch3Road }, OzLand.GroundHeight);
+                    foreach (var r in rock.GetComponentsInChildren<Renderer>())
+                        r.sharedMaterial = forestStone;
+                }
             }
         }
 

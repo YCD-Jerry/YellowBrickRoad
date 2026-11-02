@@ -12,6 +12,8 @@
 float _YBR_WindClock;
 // The storm (WindController, 0..1): the plants bend further and move faster.
 float _YBR_WindStorm;
+// One long stir through the whole wood (Ch3SunShafts, 0..1), with OzGrass.
+float _YBR_WindBreath;
 // Per renderer (a property block): this one stays still, because something stands on it (the birds' tree).
 float _YBR_WindStill;
 
@@ -75,7 +77,7 @@ float3 OzWindOS(float3 positionOS)
     // The meadow's wind: OzGrass's direction, speed and gust size.
     const float2 dir = float2(0.871, 0.491);
     float t = (_Time.y + _YBR_WindClock) * 1.3;
-    float storm = 1.0 + _YBR_WindStorm * 2.5;
+    float storm = 1.0 + _YBR_WindStorm * 2.5 + _YBR_WindBreath * 1.8;
     float2 gp = root.xz / 14.0 - dir * t * 0.32;
     float gust = smoothstep(0.35, 0.85, OzWindNoise(gp) * 0.65 + OzWindNoise(gp * 2.3 + 7.1) * 0.35);
 

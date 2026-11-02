@@ -103,6 +103,8 @@ Shader "YBR/OzGrass"
         // Walkers the grass leans away from (GrassField): feet xyz, radius.
         float4 _GrassPushers[8];
         float _GrassPusherCount;
+        // One long stir through the whole wood (Ch3SunShafts, 0..1), with OzWind.
+        float _YBR_WindBreath;
 
         #if defined(UNITY_INSTANCING_ENABLED)
             UNITY_INSTANCING_BUFFER_START(Tufts)
@@ -166,7 +168,7 @@ Shader "YBR/OzGrass"
             gust = smoothstep(0.35, 0.85, g);
             float sway = sin(t + dot(rootWS.xz, dir) * 0.35 + rootWS.x * 0.11) * 0.5 + 0.5;
             float h2 = height * height;
-            float bend = (_WindStrength * (0.3 + 0.7 * sway) + _GustStrength * gust) * h2;
+            float bend = (_WindStrength * (0.3 + 0.7 * sway) + _GustStrength * gust) * h2 * (1.0 + _YBR_WindBreath * 1.8);
             // Each blade on its own beat: the card's corners flutter apart.
             float seed = Hash21(rootWS.xz * 3.1 + input.positionOS.xz * 17.0) * 6.2832;
             float2 flutter = float2(sin(t * 3.7 + seed), cos(t * 3.1 + seed * 1.7)) * _Flutter * (0.5 + gust) * h2;
