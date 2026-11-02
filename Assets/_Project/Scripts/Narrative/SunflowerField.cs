@@ -20,12 +20,15 @@ namespace YBR.Narrative
         const float k_RestOpen = 0.12f;         // a little yellow shows on the buds, also from afar
         const float k_EyeHeight = 1.25f;
         const float k_PollenAt = 0.6f;
+        const float k_WindSway = 1.3f;          // degrees
+        const float k_WindGust = 2.6f;
 
         class Flower
         {
             public Transform Root, Head;
             public SkinnedMeshRenderer Skin;
             public Quaternion Shape;            // from "looks along +z" to the head's rotation, as modelled
+            public Quaternion Rest;             // the plant's own rotation, out of the wind
             public Vector3 Centre;
             public float Open, Delay, Waited, Shown = -1f;
             public Vector3 Look;
@@ -53,6 +56,7 @@ namespace YBR.Narrative
                     Head = head,
                     Skin = heads[i],
                     Shape = Quaternion.Inverse(Quaternion.LookRotation(root.forward)) * head.rotation,
+                    Rest = root.localRotation,
                     Centre = heads[i].bounds.center,
                     Delay = Mathf.Repeat(i * 0.618f, 1f) * 0.45f,
                 };
@@ -74,6 +78,30 @@ namespace YBR.Narrative
                 m_Player = player.transform;
             }
             Step(m_Player.position, Time.deltaTime);
+            Lean(Time.time);
+        }
+
+        /// <summary>
+        /// The meadow's wind (OzGrass's direction and gusts) on the whole plant: its head is an object of its own, so
+        /// YBR/OzFoliage's bend, worked out per object, would part it from the stem. The head's own look (Pose) is untouched.
+        /// </summary>
+        void Lean(float time)
+        {
+            if (m_Flowers == null)
+                return;
+            var wind = new Vector3(0.871f, 0f, 0.491f);
+            float t = time * 1.3f;
+            foreach (var f in m_Flowers)
+            {
+                var p = f.Root.position;
+                float gust = Mathf.PerlinNoise(p.x / 14f - wind.x * t * 0.32f, p.z / 14f - wind.z * t * 0.32f);
+                float sway = Mathf.Sin(t * 0.9f + f.Delay * 20f + p.x * 0.12f) * 0.5f + 0.5f;
+                float degrees = k_WindSway * (0.25f + 0.75f * sway) + k_WindGust * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.35f, 0.85f, gust));
+                var axis = Vector3.Cross(Vector3.up, wind);
+                if (f.Root.parent != null)
+                    axis = f.Root.parent.InverseTransformDirection(axis);
+                f.Root.localRotation = Quaternion.AngleAxis(degrees, axis) * f.Rest;
+            }
         }
 
         /// <summary>Advances every flower by dt with Dorothy standing at `dorothy`.</summary>

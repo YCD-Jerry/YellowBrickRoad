@@ -31,7 +31,23 @@ namespace YBR.Narrative
             m_Claws = claws;
         }
 
-        void Awake() => Ready();
+        void Awake()
+        {
+            Ready();
+            HoldTreeStill();
+        }
+
+        /// <summary>The tree it stands on stays out of the wind (YBR/OzFoliage), or the claws would part from the branch.</summary>
+        void HoldTreeStill()
+        {
+            var tree = transform.parent != null ? transform.parent.GetComponent<Renderer>() : null;
+            if (tree == null)
+                return;
+            var block = new MaterialPropertyBlock();
+            tree.GetPropertyBlock(block);
+            block.SetFloat("_YBR_WindStill", 1f);
+            tree.SetPropertyBlock(block);
+        }
 
         void Ready()
         {

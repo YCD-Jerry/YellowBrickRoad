@@ -62,6 +62,10 @@ namespace YBR.Gameplay
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => GlobalIntensity = 0f;
 
+        static readonly int k_WindStorm = Shader.PropertyToID("_YBR_WindStorm");
+
+        void OnDestroy() => Shader.SetGlobalFloat(k_WindStorm, 0f);
+
         void Awake()
         {
             if (!m_StormLook)
@@ -161,6 +165,7 @@ namespace YBR.Gameplay
         {
             float i = m_Intensity;
             GlobalIntensity = i;
+            Shader.SetGlobalFloat(k_WindStorm, i);      // the plants on YBR/OzFoliage
 
             RenderSettings.fogDensity = Mathf.Lerp(m_CalmFogDensity, m_StormFogDensity, i * i) * FogMultiplier;
             var fogColor = Color.Lerp(m_CalmFogColor, m_StormFogColor, i);
