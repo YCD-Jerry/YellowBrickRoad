@@ -135,6 +135,7 @@ namespace YBR.EditorTools
             BuildDeepForest(forest, Ch4Bare, -60f, k_Ch4ForestEnd, s_Ch4RoadMid, 23);
             BuildDeepForestGrass(forest);
             BuildRoadsideDressing(forest, new[] { s_Ch4RoadSouth, s_Ch4RoadMid, s_Ch4RoadNorth }, Ch4KeepClear, 24);
+            BuildCh4Landscape(forest);
 
             // ---- Dorothy on the road, Toto at her heels, the Scarecrow with the basket, the Tin Woodman ----
             var player = BuildDorothy(OnGround4(k_Ch4Start.x, k_Ch4Start.z), 0f, out var hand, out var glow, out var cameraTarget);
@@ -242,6 +243,8 @@ namespace YBR.EditorTools
             Set(director, "m_BridgeTree", bridge.Tree);
             Set(director, "m_TrunkCollider", bridge.TrunkCollider);
             Set(director, "m_BridgeDeck", bridge.Deck);
+            Set(director, "m_TreeNear", bridge.TreeNear);
+            Set(director, "m_TreeLying", bridge.TreeLying);
             SetArray(director, "m_Gates", gates.Cast<Object>().ToArray());
             Set(director, "m_BridgeSouth", bridge.SouthEnd);
             Set(director, "m_BridgeNorth", bridge.NorthEnd);
@@ -446,6 +449,7 @@ namespace YBR.EditorTools
                 || Mathf.Abs(p.z - k_Gulf1.Centre) < k_Gulf1.HalfWidth + 2.2f
                 || Mathf.Abs(p.z - k_Gulf2.Centre) < k_Gulf2.HalfWidth + 2.2f
                 || Vector2.Distance(flat, new Vector2(k_BridgeTreeBase.x, k_BridgeTreeBase.z)) < 4.5f
+                || (Mathf.Abs(p.x - k_BridgeTreeBase.x) < 5f && p.z > k_BridgeTreeBase.z && p.z < k_BridgeTreeBase.z + 21f)   // where it falls
                 || Vector2.Distance(flat, k_LionHide) < 2.2f
                 || Vector2.Distance(flat, k_AmbushLanding) < 3f
                 || k_KalidahStarts.Any(k => Vector2.Distance(flat, k) < 2.2f)

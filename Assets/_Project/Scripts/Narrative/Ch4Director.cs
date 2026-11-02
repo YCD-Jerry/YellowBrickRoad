@@ -80,6 +80,9 @@ namespace YBR.Narrative
         [SerializeField] Collider m_TrunkCollider;
         [Tooltip("The walkway on the lying trunk, with its ramps and rails; off until the tree is down.")]
         [SerializeField] GameObject m_BridgeDeck;
+        [Tooltip("The tree's near model, and its mesh with a lane through the crown for the walkway once it lies across.")]
+        [SerializeField] MeshFilter m_TreeNear;
+        [SerializeField] Mesh m_TreeLying;
         [Tooltip("The pieces of bank wall where the bridge meets them; off while the bridge stands.")]
         [SerializeField] GameObject[] m_Gates;
         [SerializeField] Transform m_BridgeSouth;
@@ -936,6 +939,11 @@ namespace YBR.Narrative
             graph.Destroy();
         }
 
+        /// <summary>How far above the bank the lying trunk's axis is (the builder's k_BridgeLift, which sets the deck on it).</summary>
+        const float k_TreeLift = 0.35f;
+        /// <summary>How far it turns: a little past level, to rest on the far rim, which is lower (the builder's k_BridgeTilt).</summary>
+        const float k_TreeLies = 92f;
+
         /// <summary>
         /// He chops it nearly through, the Lion pushes, and the tree tips over the gulf and lands on the
         /// far bank: the trunk's collider goes off, the deck comes on, the bank gates open.
@@ -963,13 +971,15 @@ namespace YBR.Narrative
             {
                 float k = t / seconds;
                 float e = k * k;
-                m_BridgeTree.SetPositionAndRotation(basePos + Vector3.up * 0.45f * e, baseRot * Quaternion.Euler(90f * e, 0f, 0f));
+                m_BridgeTree.SetPositionAndRotation(basePos + Vector3.up * k_TreeLift * e, baseRot * Quaternion.Euler(k_TreeLies * e, 0f, 0f));
                 yield return null;
             }
-            m_BridgeTree.SetPositionAndRotation(basePos + Vector3.up * 0.45f, baseRot * Quaternion.Euler(90f, 0f, 0f));
+            m_BridgeTree.SetPositionAndRotation(basePos + Vector3.up * k_TreeLift, baseRot * Quaternion.Euler(k_TreeLies, 0f, 0f));
+            if (m_TreeNear != null && m_TreeLying != null)
+                m_TreeNear.sharedMesh = m_TreeLying;      // as it lands, in the crash: the lane through the crown opens
             AudioDirector.PlayAt("SFX-23", m_BridgeNorth.position, 1f);
-            yield return RotateLocal(m_BridgeTree, baseRot * Quaternion.Euler(86f, 0f, 0f), 0.12f);
-            yield return RotateLocal(m_BridgeTree, baseRot * Quaternion.Euler(90f, 0f, 0f), 0.2f);
+            yield return RotateLocal(m_BridgeTree, baseRot * Quaternion.Euler(k_TreeLies - 4f, 0f, 0f), 0.12f);
+            yield return RotateLocal(m_BridgeTree, baseRot * Quaternion.Euler(k_TreeLies, 0f, 0f), 0.2f);
             if (m_TrunkCollider != null)
                 m_TrunkCollider.enabled = false;
             if (m_BridgeDeck != null)

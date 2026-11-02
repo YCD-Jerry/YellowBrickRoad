@@ -106,7 +106,7 @@ namespace YBR.EditorTools
         }
 
         /// <summary>
-        /// A gulf's dressing: jagged dark rocks on its bed (not solid) and an invisible wall along each
+        /// A gulf's dressing: a few stones on its bed and ledges (not solid) and an invisible wall along each
         /// bank so nobody walks off the edge (default layer: baked into the NavMesh, so the companions
         /// stop there too). <paramref name="gapX"/> and <paramref name="gapWidth"/> leave an opening where
         /// the bridge will lie, closed by two "Gate" pieces (returned) until the tree is down.
@@ -120,47 +120,39 @@ namespace YBR.EditorTools
             float Range(float a, float b) => a + (float)random.NextDouble() * (b - a);
             var rocks = new GameObject("Rocks").transform;
             rocks.SetParent(root);
-            // Look round two (ART-142): sharp spires on the bed and rock faces up both walls, so the gulf
-            // reads as a stone chasm, not a grassy dip. Quaternius rocks (CC0), none solid: nobody can
-            // reach them past the bank walls. Near the crossing (the road, the leaps, the bridge) the wall
-            // rocks stay below the rim, so the way over is never in their way.
-            float crossing = gapWidth > 0f ? gapX : 1f;
-            GameObject Stone(Vector3 at, Vector3 scale, float tilt)
+            // The walls are one rock face (Ch4Landscape.cs). Here only a few stones, Quaternius (CC0), in proportion: they used to be
+            // stretched up to four times their width, a row of melted pillars (the user, 2026-11-02). None solid: nobody can
+            // reach them past the bank walls. Their tops stay below the rim, so the way over is never in their way.
+            GameObject Stone(Vector3 at, float size)
             {
                 var asset = NatureArt.Model(NatureArt.Rocks[random.Next(NatureArt.Rocks.Length)]);
                 if (asset == null)
-                    return Box("Rock", rocks, at, scale, "Ch4_Rock", collider: false);
-                // scale is in metres: the model's own size at scale 1 is measured and divided out.
+                    return null;
                 var stone = (GameObject)PrefabUtility.InstantiatePrefab(asset, rocks);
                 stone.transform.SetPositionAndRotation(at, Quaternion.identity);
                 stone.transform.localScale = Vector3.one;
-                var size = stone.GetComponentsInChildren<Renderer>().Select(r => r.bounds).Aggregate((a, b) => { a.Encapsulate(b); return a; }).size;
-                stone.transform.localScale = new Vector3(scale.x / Mathf.Max(0.01f, size.x), scale.y / Mathf.Max(0.01f, size.y), scale.z / Mathf.Max(0.01f, size.z));
-                stone.transform.rotation = Quaternion.Euler(Range(-tilt, tilt), Range(0f, 360f), Range(-tilt, tilt));
-                // The pack's desert texture reads orange; ART-142's chasm is grey stone.
+                var box = stone.GetComponentsInChildren<Renderer>().Select(r => r.bounds).Aggregate((a, b) => { a.Encapsulate(b); return a; }).size;
+                float fit = size / Mathf.Max(box.x, box.y, box.z);
+                stone.transform.localScale = new Vector3(fit * Range(0.9f, 1.12f), fit * Range(0.9f, 1.12f), fit * Range(0.9f, 1.12f));
+                stone.transform.rotation = Quaternion.Euler(Range(-10f, 10f), Range(0f, 360f), Range(-10f, 10f));
                 foreach (var renderer in stone.GetComponentsInChildren<Renderer>())
-                    renderer.sharedMaterial = s_Materials[random.NextDouble() < 0.7 ? "Ch4_Cliff" : "Ch4_CliffDark"];
+                    renderer.sharedMaterial = s_Materials[random.NextDouble() < 0.6 ? "Ch4_Cliff" : "Ch4_CliffDark"];
                 foreach (var collider in stone.GetComponentsInChildren<Collider>())
                     Object.DestroyImmediate(collider);
                 return stone;
             }
-            for (int i = 0; i < 90; i++)
+            for (int i = 0; i < 16; i++)
             {
-                float x = Range(-44f, 44f), z = gulf.Centre + Range(-gulf.BedHalf, gulf.BedHalf);
-                float w = Range(0.6f, 1.3f);
-                Stone(OnGround4(x, z, -0.2f), new Vector3(w, Range(1.6f, 4.2f), w * Range(0.8f, 1.2f)), 12f);
+                float x = Range(-64f, 64f), z = gulf.Centre + Range(-gulf.BedHalf * 0.8f, gulf.BedHalf * 0.8f);
+                double kind = random.NextDouble();
+                Stone(OnGround4(x, z, -0.25f), kind < 0.6 ? Range(0.8f, 1.6f) : kind < 0.9 ? Range(1.8f, 2.6f) : Range(3f, 3.8f));
             }
             foreach (float side in new[] { -1f, 1f })
-                for (float x = -46f; x <= 46f; x += Range(1.4f, 2.2f))
+                for (int i = 0; i < 7; i++)
                 {
-                    bool nearCrossing = Mathf.Abs(x - crossing) < 5f;
-                    float d = Range(gulf.BedHalf, gulf.HalfWidth - 0.4f);
-                    float z = gulf.Centre + side * d;
-                    float rim = Ch4Ground(x, gulf.Centre + side * gulf.HalfWidth);
-                    var at = OnGround4(x, z, -0.3f);
-                    float height = (rim - at.y) + (nearCrossing ? -0.6f : Range(-0.5f, 1.0f));
-                    float w = Range(1.0f, 1.8f);
-                    Stone(at, new Vector3(w, Mathf.Max(1f, height), w), 8f);
+                    // On the ledges, part way down.
+                    float x = Range(-64f, 64f);
+                    Stone(OnGround4(x, gulf.Centre + side * (gulf.BedHalf + (gulf.HalfWidth - gulf.BedHalf) * Range(0.3f, 0.55f)), -0.2f), Range(0.7f, 1.5f));
                 }
             var gates = new List<GameObject>();
             var walls = new GameObject("BankWalls").transform;
@@ -650,6 +642,8 @@ namespace YBR.EditorTools
             public Transform Tree;
             public Collider TrunkCollider;
             public GameObject Deck;
+            public MeshFilter TreeNear;
+            public Mesh TreeLying;
             public Transform SouthEnd, NorthEnd;
             public Interactable ChopTree, ChopRoot;
             public Transform ChopStand, PushStand, RootStand;
@@ -657,8 +651,8 @@ namespace YBR.EditorTools
 
         /// <summary>
         /// "A great tree, standing close to the ditch" (book VII), <paramref name="length"/> m tall on the
-        /// gulf's south bank: a solid trunk (capsule, kinematic root so the director can tip it) with its
-        /// crown split to either side so the walkway between is clear once it lies across. The deck it
+        /// gulf's south bank: the forest's Tall tree (BridgeTreeModel) with a solid trunk (capsule, kinematic root
+        /// so the director can tip it), cut at the blade's height: a stump stays, the rest falls. The deck it
         /// becomes (a flat walking box on top of the lying trunk, ramps at both ends, invisible rails along
         /// both sides, all solid on the default layer) is built lying in place and kept inactive until the
         /// tree is down; nothing here is in the NavMesh bake (ignored layer, or inactive), the companions
@@ -671,32 +665,49 @@ namespace YBR.EditorTools
             tree.transform.SetParent(parent);
             tree.transform.position = ground;
             tree.AddComponent<Rigidbody>().isKinematic = true;
-            const float radius = 0.5f;
-            var trunk = Cyl("Trunk", tree.transform, new Vector3(0f, length / 2f, 0f), radius, length, "Ch4_Bark");
+            var model = BridgeTreeModel(tree.transform, ground, length, out float radius, out var near, out var lyingMesh, out var stumpMesh, out var nearMaterial);
             var capsule = tree.AddComponent<CapsuleCollider>();
-            capsule.center = new Vector3(0f, length / 2f, 0f);
+            capsule.center = new Vector3(0f, k_BridgeTreeHeight / 2f, 0f);
             capsule.radius = radius + 0.1f;
-            capsule.height = length + 0.2f;
-            // Roots at the foot, a notch where he chops (south side), the crown split left and right up top.
-            foreach (float a in new[] { 20f, 110f, 200f, 290f })
-            {
-                var dir = Quaternion.Euler(0f, a, 0f) * Vector3.forward;
-                Cyl("Root", tree.transform, dir * 0.55f + Vector3.up * 0.15f, 0.14f, 0.9f, "Ch4_Bark", new Vector3(75f, a, 0f));
-            }
-            Slab("Notch", tree.transform, new Vector3(0f, 1.0f, -radius * 0.75f), new Vector3(0.7f, 0.34f, 0.3f), "Ch3_HeartWood");
-            foreach (var (dx, dy, d) in new[] { (1.6f, length - 1.8f, 3.2f), (-1.5f, length - 1.4f, 2.9f), (1.9f, length - 0.2f, 2.4f), (-1.8f, length + 0.3f, 2.2f) })
-                Ball("Crown", tree.transform, new Vector3(dx, dy, 0f), d, "Ch4_Leaves");
+            capsule.height = k_BridgeTreeHeight + 0.2f;
+            // What stays when it falls: the stump, solid below the ramp's height, with its cut face.
+            var stump = new GameObject("BridgeStump") { layer = k_IgnoreRaycastLayer };
+            stump.transform.SetParent(parent);
+            // Where the near model's own node is (the FBX's child, turned and scaled as imported): the mesh is in its space.
+            stump.transform.SetPositionAndRotation(near.transform.position, near.transform.rotation);
+            stump.transform.localScale = near.transform.lossyScale;
+            stump.AddComponent<MeshFilter>().sharedMesh = stumpMesh;
+            stump.AddComponent<MeshRenderer>().sharedMaterial = nearMaterial;
+            var stumpSolid = new GameObject("BridgeStumpSolid") { layer = k_IgnoreRaycastLayer };
+            stumpSolid.transform.SetParent(parent);
+            stumpSolid.transform.position = ground;
+            var stumpCapsule = stumpSolid.AddComponent<CapsuleCollider>();
+            stumpCapsule.direction = 1;
+            stumpCapsule.radius = Mathf.Min(radius + 0.1f, (k_BridgeCut - 0.25f) / 2f);
+            stumpCapsule.height = k_BridgeCut - 0.25f;
+            stumpCapsule.center = new Vector3(0f, (k_BridgeCut - 0.25f) / 2f, 0f);
+            // The model is a shell: a solid core under the cut, so nobody sees into the stump between its roots.
+            var stumpCore = Cyl("StumpCore", parent, Vector3.zero, radius * 1.45f, k_BridgeCut, "Ch4_Bark");
+            stumpCore.transform.position = ground + Vector3.up * (k_BridgeCut / 2f - 0.02f);
+            stumpCore.layer = k_IgnoreRaycastLayer;
+            var stumpFace = Cyl("StumpFace", parent, Vector3.zero, radius * 1.4f, 0.04f, "Ch3_HeartWood");
+            stumpFace.transform.position = ground + Vector3.up * k_BridgeCut;
+            stumpFace.layer = k_IgnoreRaycastLayer;
+            var buttFace = Cyl("ButtFace", tree.transform, new Vector3(0f, k_BridgeCut + 0.02f, 0f), radius * 0.92f, 0.04f, "Ch3_HeartWood");
+            buttFace.layer = k_IgnoreRaycastLayer;
             foreach (var child in tree.GetComponentsInChildren<Transform>())
                 child.gameObject.layer = k_IgnoreRaycastLayer;
 
-            // The deck, lying where the trunk will: its top a little above the lying trunk's top (the
-            // trunk's axis ends up 0.45 m above the bank, see Ch4Director.TreeFalls).
-            float deckTop = ground.y + 0.45f + radius + 0.08f;
+            // The deck, lying where the trunk will: its top just on the lying trunk's top (the trunk's axis ends
+            // up k_BridgeLift above the bank, Ch4Director.TreeFalls), so nobody stands in it or floats over it.
+            float deckTop = ground.y + k_BridgeLift + radius + 0.03f;
             var deck = new GameObject("BridgeDeck");
             deck.transform.SetParent(parent);
             deck.transform.position = Vector3.zero;     // its pieces are placed in world units
             float z0 = ground.z, z1 = ground.z + length;
-            Slab("Walk", deck.transform, new Vector3(ground.x, deckTop - 0.06f, (z0 + z1) / 2f), new Vector3(1.3f, 0.12f, length), null, null, collider: true).GetComponent<Renderer>().enabled = false;
+            // It lies a little downhill: the far bank is lower, and the trunk rests on its rim (k_BridgeTilt), so the walk follows the trunk.
+            float deckEnd = deckTop - Mathf.Tan(k_BridgeTilt * Mathf.Deg2Rad) * length;
+            Slab("Walk", deck.transform, new Vector3(ground.x, (deckTop + deckEnd) / 2f - 0.06f, (z0 + z1) / 2f), new Vector3(1.3f, 0.12f, length / Mathf.Cos(k_BridgeTilt * Mathf.Deg2Rad)), null, new Vector3(k_BridgeTilt, 0f, 0f), collider: true).GetComponent<Renderer>().enabled = false;
             void Ramp(string name, float zStart, float hStart, float zEnd, float hEnd)
             {
                 float dz = zEnd - zStart, dh = hEnd - hStart;
@@ -704,24 +715,185 @@ namespace YBR.EditorTools
                 var ramp = Slab(name, deck.transform, new Vector3(ground.x, (hStart + hEnd) / 2f - 0.06f, (zStart + zEnd) / 2f), new Vector3(1.3f, 0.12f, run + 0.15f), null, new Vector3(-Mathf.Atan2(dh, dz) * Mathf.Rad2Deg, 0f, 0f), collider: true);
                 ramp.GetComponent<Renderer>().enabled = false;
             }
-            float southGround = Ch4Ground(ground.x, z0 - 2.4f), northGround = Ch4Ground(ground.x, z1 + 2.4f);
+            float southGround = Ch4Ground(ground.x, z0 - 2.4f), northGround = Ch4Ground(ground.x, z1 + 3.4f);
             Ramp("RampSouth", z0 - 2.4f, southGround, z0 + 0.05f, deckTop);
-            Ramp("RampNorth", z1 - 0.05f, deckTop, z1 + 2.4f, northGround);
+            Ramp("RampNorth", z1 - 0.05f, deckEnd, z1 + 3.4f, northGround);
             foreach (float side in new[] { -1f, 1f })
-                Slab("Rail", deck.transform, new Vector3(ground.x + side * 0.85f, deckTop + 0.6f, (z0 + z1) / 2f), new Vector3(0.2f, 1.4f, length + 5f), null, null, collider: true).GetComponent<Renderer>().enabled = false;
+                Slab("Rail", deck.transform, new Vector3(ground.x + side * 0.85f, deckTop, (z0 + z1) / 2f), new Vector3(0.2f, 3.4f, length + 5f), null, null, collider: true).GetComponent<Renderer>().enabled = false;
             deck.SetActive(false);
+            // The ramp up has something under it: two mossy stones, their tops just below it. Solid, on the ignored layer
+            // (out of the NavMesh; the ramp lies above them once the deck is on).
+            foreach (var (back, high, wide) in new[] { (1.75f, 0.26f, 1.0f), (0.95f, 0.56f, 1.15f) })
+            {
+                var asset = NatureArt.Model(NatureArt.Rocks[back > 1f ? 0 : 1]);
+                if (asset == null)
+                    continue;
+                var stone = (GameObject)PrefabUtility.InstantiatePrefab(asset, parent);
+                stone.name = "BridgeStep";
+                stone.transform.localScale = Vector3.one;
+                stone.transform.SetPositionAndRotation(OnGround4(ground.x, z0 - back), Quaternion.identity);
+                var box = stone.GetComponentsInChildren<Renderer>().Select(r => r.bounds).Aggregate((a, b) => { a.Encapsulate(b); return a; });
+                stone.transform.localScale = new Vector3(wide / box.size.x, high / box.size.y, wide / box.size.z);
+                foreach (var part in stone.GetComponentsInChildren<Transform>())
+                    part.gameObject.layer = k_IgnoreRaycastLayer;
+                foreach (var renderer in stone.GetComponentsInChildren<Renderer>())
+                    renderer.sharedMaterial = s_Materials["Ch4_MossyRock"];
+            }
 
-            var parts = new BridgeParts { Tree = tree.transform, TrunkCollider = capsule, Deck = deck };
+            var parts = new BridgeParts { Tree = tree.transform, TrunkCollider = capsule, Deck = deck, TreeNear = near, TreeLying = lyingMesh };
             parts.SouthEnd = Marker("BridgeSouth", parent, OnGround4(ground.x, z0 - 2.6f));
             parts.NorthEnd = Marker("BridgeNorth", parent, OnGround4(ground.x, z1 + 2.6f));
             parts.ChopStand = Marker("ChopStand", parent, OnGround4(ground.x - 1.5f, z0 - 1.2f));
             parts.ChopStand.LookAt(new Vector3(ground.x, parts.ChopStand.position.y, ground.z));
-            parts.PushStand = Marker("PushStand", parent, OnGround4(ground.x, z0 - 1.6f));
+            // Beside the stones on the ramp's line, not on them.
+            parts.PushStand = Marker("PushStand", parent, OnGround4(ground.x + 1.6f, z0 - 1.1f));
             parts.PushStand.LookAt(new Vector3(ground.x, parts.PushStand.position.y, ground.z));
-            parts.RootStand = Marker("RootStand", parent, OnGround4(ground.x + 1.6f, gulf.Centre + gulf.HalfWidth + 2.2f));
-            parts.ChopTree = Spot("ChopTree", parent, ground + new Vector3(0f, 1.2f, -1.6f), chopPrompt, 3.2f, trunk.GetComponent<Renderer>());
-            parts.ChopRoot = Spot("ChopRoot", parent, OnGround4(ground.x, gulf.Centre + gulf.HalfWidth + 3.6f, 1.0f), rootPrompt, 2.6f, trunk.GetComponent<Renderer>());
+            parts.RootStand = Marker("RootStand", parent, OnGround4(ground.x + 1.3f, gulf.Centre + gulf.HalfWidth + 2.2f));     // in the lane cut through the lying crown
+            parts.ChopTree = Spot("ChopTree", parent, ground + new Vector3(0f, 1.2f, -1.6f), chopPrompt, 3.2f, near.GetComponent<Renderer>());
+            parts.ChopRoot = Spot("ChopRoot", parent, OnGround4(ground.x, gulf.Centre + gulf.HalfWidth + 3.6f, 1.0f), rootPrompt, 2.6f, near.GetComponent<Renderer>());
             return parts;
+        }
+
+        /// <summary>Where he cuts it (m above the ground): the blade's height, and the top of the stump that stays.</summary>
+        const float k_BridgeCut = 0.8f;
+        /// <summary>How far above the bank the lying trunk's axis ends up (Ch4Director.k_TreeLift is the same number).</summary>
+        const float k_BridgeLift = 0.35f;
+        /// <summary>The tree's height; the walk along it is k_BridgeTreeLength.</summary>
+        const float k_BridgeTreeHeight = 20f;
+        /// <summary>Degrees past level it lies at (Ch4Director.k_TreeLies is 90 plus this): the far bank's rim is 0.6 m lower than the near one.</summary>
+        const float k_BridgeTilt = 2f;
+        const string k_BridgeMeshPath = "Assets/_Project/Art/Environment/Ch4/SM_BridgeTree.asset";
+
+        /// <summary>
+        /// The bridge tree is the forest's own Tall tree (ForestPlanting.cs, its materials, far shells and cross-fades),
+        /// scaled to <paramref name="length"/>; the cylinder with green balls on top is gone (the user, 2026-11-02: "this
+        /// stupid tree"). Tall because its trunk is bare and fairly straight for half its height; turned so the trunk's
+        /// lean goes least sideways across the walkway. Its near model is split in two meshes at the cut, the stump (which
+        /// stays) and the rest (which falls), plus a copy of the rest with a lane through the crown where the deck runs,
+        /// which the director swaps in as it lands: standing it keeps its whole crown, lying nobody walks through leaves.
+        /// </summary>
+        static GameObject BridgeTreeModel(Transform tree, Vector3 ground, float length, out float radius, out MeshFilter near, out Mesh lying, out Mesh stump, out Material material)
+        {
+            // Forest.Tree picks the kind by its own dice; ask until it deals a Tall (a throwaway forest, far from everything).
+            var holder = new GameObject("BridgeForestTmp").transform;
+            var forest = new Forest(holder, 91, Ch4Ground, null, _ => false);
+            GameObject model = null;
+            for (int i = 0; i < 400 && model == null; i++)
+            {
+                var dealt = forest.Tree(new Vector3(2000f + i * 40f, 0f, 2000f));
+                if (dealt != null && dealt.name.StartsWith("SM_Tree_Tall"))
+                    model = dealt;
+            }
+            if (model == null)
+                throw new System.InvalidOperationException("The forest dealt no Tall tree for the bridge");
+            model.transform.SetParent(tree, true);
+            model.name = "SM_Tree_Tall";
+            Object.DestroyImmediate(holder.gameObject);
+            var solid = model.transform.Find("Trunk");
+            if (solid != null)
+                Object.DestroyImmediate(solid.gameObject);
+
+            near = model.GetComponentsInChildren<MeshFilter>().First(f => f.name.EndsWith("_LOD0"));
+            material = near.GetComponent<Renderer>().sharedMaterial;
+            var nearFilter = near;
+            var source = near.sharedMesh;
+            var sourceVertices = source.vertices;
+
+            // Size and place: its height to the bridge's length, its foot on the ground, the bare trunk's axis over the base.
+            model.transform.rotation = Quaternion.identity;
+            Vector3[] World()
+            {
+                var m = nearFilter.transform.localToWorldMatrix;
+                return sourceVertices.Select(v => m.MultiplyPoint3x4(v)).ToArray();
+            }
+            // Taller than the walk is long: a Tall tree's trunk is bare for about half its height, and it has to span the
+            // gulf (10.8 m from the base to the far rim), or they would walk over thin branches. The crown lies on the far bank.
+            var sized = World();
+            model.transform.localScale *= k_BridgeTreeHeight / (sized.Max(v => v.y) - sized.Min(v => v.y));
+            float bestYaw = 0f, bestLean = float.MaxValue;
+            for (float yaw = 0f; yaw < 360f; yaw += 15f)
+            {
+                model.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+                var points = World();
+                float y0 = points.Min(v => v.y), lean = 0f, firstX = 0f;
+                bool first = true;
+                for (float h = 1.5f; h < 7.5f; h += 1f)
+                {
+                    var band = points.Where(v => v.y >= y0 + h && v.y < y0 + h + 1f).ToArray();
+                    if (band.Length == 0)
+                        continue;
+                    float x = band.Average(v => v.x);
+                    if (first)
+                        firstX = x;
+                    first = false;
+                    lean += Mathf.Abs(x - firstX);
+                }
+                if (lean < bestLean)
+                {
+                    bestLean = lean;
+                    bestYaw = yaw;
+                }
+            }
+            model.transform.rotation = Quaternion.Euler(0f, bestYaw, 0f);
+            var settled = World();
+            float bottom = settled.Min(v => v.y);
+            var trunk = settled.Where(v => v.y >= bottom + 2f && v.y < bottom + 7f).ToArray();
+            var axis = new Vector3(trunk.Average(v => v.x), 0f, trunk.Average(v => v.z));
+            model.transform.position += new Vector3(ground.x - axis.x, ground.y - bottom - 0.03f, ground.z - axis.z);
+            settled = World();
+            trunk = settled.Where(v => v.y >= ground.y + 2f && v.y < ground.y + 7f).ToArray();
+            radius = trunk.Average(v => Vector2.Distance(new Vector2(v.x, v.z), new Vector2(ground.x, ground.z)));
+
+            // The three meshes, by where each triangle's middle is, measured from the tree's foot.
+            var triangles = source.triangles;
+            var relative = settled.Select(v => v - ground).ToArray();
+            int[] Keep(System.Func<Vector3, bool> keep)
+            {
+                var kept = new List<int>();
+                for (int t = 0; t < triangles.Length; t += 3)
+                    if (keep((relative[triangles[t]] + relative[triangles[t + 1]] + relative[triangles[t + 2]]) / 3f))
+                        kept.AddRange(new[] { triangles[t], triangles[t + 1], triangles[t + 2] });
+                return kept.ToArray();
+            }
+            Mesh Part(string name, int[] kept)
+            {
+                var mesh = new Mesh { name = name, indexFormat = source.indexFormat, vertices = sourceVertices, normals = source.normals, tangents = source.tangents, uv = source.uv };
+                mesh.SetTriangles(kept, 0);
+                mesh.RecalculateBounds();
+                return mesh;
+            }
+            // The lying tree's "up" is its local -z when standing (the fall turns +y to +z and +z down). The lane: everything
+            // above the axis within 1.9 m of the deck's line, where the crown begins; what is below the deck stays under it.
+            // The trunk itself stays, and on the road's side (it comes in from the west, at x 0.5-1) the crown goes down to the ground.
+            const float laneFrom = 9.5f, laneEast = 1.9f, laneWest = -1.9f, trunkKeep = 0.62f;
+            bool InLane(Vector3 c)
+            {
+                if (c.y <= laneFrom || new Vector2(c.x, c.z).magnitude < trunkKeep)
+                    return false;
+                return c.x < laneWest || (c.z < 0.1f && c.x < laneEast);
+            }
+            var standing = Part("BridgeTree_Standing", Keep(c => c.y >= k_BridgeCut));
+            lying = Part("BridgeTree_Lying", Keep(c => c.y >= k_BridgeCut && !InLane(c)));
+            stump = Part("BridgeTree_Stump", Keep(c => c.y < k_BridgeCut));
+            AssetDatabase.DeleteAsset(k_BridgeMeshPath);
+            AssetDatabase.CreateAsset(standing, k_BridgeMeshPath);
+            AssetDatabase.AddObjectToAsset(lying, k_BridgeMeshPath);
+            AssetDatabase.AddObjectToAsset(stump, k_BridgeMeshPath);
+            AssetDatabase.SaveAssets();
+            near.sharedMesh = standing;
+
+            // The one tree the story looks at: the model further out than the forest's, then its far shells.
+            if (model.TryGetComponent<LODGroup>(out var lods))
+            {
+                var levels = lods.GetLODs();
+                float[] heights = { 0.25f, 0.06f, 0.006f };
+                for (int l = 0; l < levels.Length && l < heights.Length; l++)
+                    levels[l].screenRelativeTransitionHeight = heights[l];
+                lods.SetLODs(levels);
+                lods.RecalculateBounds();
+            }
+            Debug.Log($"[YBR] Bridge tree: Tall, yaw {bestYaw}, trunk radius {radius:F2}, kept {lying.triangles.Length / 3} of {standing.triangles.Length / 3} triangles lying, stump {stump.triangles.Length / 3}");
+            return model;
         }
 
         // ---------------------------------------------------------------- Dead branches and the forest
