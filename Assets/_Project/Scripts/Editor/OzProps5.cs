@@ -577,6 +577,50 @@ namespace YBR.EditorTools
         // ---------------------------------------------------------------- The poppy field
 
         /// <summary>
+        /// Chapter 5's light and sky (the commander, 2026-11-03, toward ART-085): a low gold sun in the west, which the
+        /// party walks into along the bank so the petals glow, YBR/OzEveningSky (no green ground band), peach haze,
+        /// clouds rose on the lit side and violet in the shade, shadows graded violet and highlights gold.
+        /// </summary>
+        static void Ch5Evening(Light sun, UnityEngine.Rendering.VolumeProfile profile, Transform clouds)
+        {
+            sun.transform.rotation = Quaternion.Euler(15f, 108f, 0f);
+            sun.color = new Color(1f, 0.83f, 0.62f);
+            sun.intensity = 2.3f;
+            string skyPath = $"{k_MaterialDir}/Ch5_EveningSky.mat";
+            AssetDatabase.DeleteAsset(skyPath);
+            var sky = new Material(Shader.Find("YBR/OzEveningSky"));
+            sky.SetVector("_SunDirection", -sun.transform.forward);
+            AssetDatabase.CreateAsset(sky, skyPath);
+            RenderSettings.skybox = sky;
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.72f, 0.7f, 0.92f);
+            RenderSettings.ambientEquatorColor = new Color(0.96f, 0.82f, 0.62f);
+            RenderSettings.ambientGroundColor = new Color(0.42f, 0.42f, 0.22f);
+            RenderSettings.fogColor = new Color(0.98f, 0.8f, 0.6f);
+            RenderSettings.fogDensity = 0.004f;
+            string cloudPath = $"{k_MaterialDir}/Ch5_EveningCloud.mat";
+            AssetDatabase.DeleteAsset(cloudPath);
+            var look = new Material(clouds.GetComponentInChildren<Renderer>().sharedMaterial);
+            look.SetColor("_LitColor", new Color(1f, 0.84f, 0.72f));
+            look.SetColor("_ShadeColor", new Color(0.92f, 0.68f, 0.92f));
+            look.SetFloat("_Brightness", 1.3f);
+            AssetDatabase.CreateAsset(look, cloudPath);
+            foreach (var cloud in clouds.GetComponentsInChildren<Renderer>())
+                cloud.sharedMaterial = look;
+            if (profile.TryGet<UnityEngine.Rendering.Universal.ColorAdjustments>(out var adjustments))
+            {
+                adjustments.colorFilter.Override(new Color(1f, 0.97f, 0.9f));
+                adjustments.saturation.Override(10f);
+            }
+            if (profile.TryGet<UnityEngine.Rendering.Universal.SplitToning>(out var split))
+            {
+                split.shadows.Override(new Color(0.53f, 0.47f, 0.64f));
+                split.highlights.Override(new Color(0.74f, 0.62f, 0.44f));
+            }
+            EditorUtility.SetDirty(profile);
+        }
+
+        /// <summary>
         /// The share of k_PoppiesPerSquareMetre at (x, z): the whole north bank either side of the road (the user,
         /// 2026-11-02: as thick as the grass, the land full of them), a little thinner toward the east so it still
         /// thickens as they walk west (book VIII: "the farther they went the more poppies"), feathered at the bank
@@ -588,22 +632,25 @@ namespace YBR.EditorTools
             float bank = Ch5NorthBank + 0.8f;
             if (z < bank || z > 51f || Mathf.Abs(x) > 69f)
                 return 0f;
+            // Every edge wanders and fades over metres, so the field thins out rather than stops (a noise of up to 3 m
+            // each way added to each distance).
+            float wander = (Mathf.PerlinNoise(x * 0.13f + 11f, z * 0.13f + 5f) - 0.5f) * 6f;
             float share = Mathf.Lerp(0.72f, 1f, Mathf.InverseLerp(62f, 16f, x));
-            share *= Mathf.Lerp(0.55f, 1f, Mathf.InverseLerp(bank, bank + 3f, z)) * Mathf.InverseLerp(51f, 47f, z) * Mathf.InverseLerp(69f, 65f, Mathf.Abs(x));
+            share *= Mathf.Lerp(0.55f, 1f, Mathf.InverseLerp(bank, bank + 4f, z + wander * 0.6f)) * Mathf.InverseLerp(51f, 42f, z + wander) * Mathf.InverseLerp(69f, 58f, Mathf.Abs(x) + wander);
             var p = new Vector2(x, z);
-            share *= Mathf.InverseLerp(6.5f, 9f, Vector2.Distance(p, new Vector2(2.2f, 19f)));
+            share *= Mathf.InverseLerp(6f, 14f, Vector2.Distance(p, new Vector2(2.2f, 19f)) + wander);
             float road = OzLand.DistanceToPolyline(p, s_Ch5RoadNorth, out _);
-            share *= Mathf.Lerp(0.5f, 1f, Mathf.InverseLerp(2.9f, 4.5f, road));
-            float Thin(Vector2 at, float radius, float keep) => Mathf.Lerp(keep, 1f, Mathf.InverseLerp(radius, radius + 1.2f, Vector2.Distance(p, at)));
+            share *= Mathf.Lerp(0.35f, 1f, Mathf.InverseLerp(2.9f, 7f, road + wander * 0.3f));
+            float Thin(Vector2 at, float radius, float keep) => Mathf.Lerp(keep, 1f, Mathf.InverseLerp(radius, radius + 3.2f, Vector2.Distance(p, at) + wander * 0.25f));
             share *= Thin(k_LionSleeps, 1.8f, 0.1f) * Thin(k_TotoSleeps, 0.8f, 0.1f) * Thin(new Vector2(k_DrowsyTo, 17f), 1.2f, 0.15f) * Thin(k_StorkDrop, 1.4f, 0.2f);
             // Where the mice run from the Lion to the truck.
             float run = OzLand.DistanceToPolyline(p, new[] { k_LionSleeps, k_TruckAt }, out _);
-            share *= Mathf.Lerp(0.4f, 1f, Mathf.InverseLerp(0.9f, 2f, run));
+            share *= Mathf.Lerp(0.4f, 1f, Mathf.InverseLerp(0.9f, 3.6f, run + wander * 0.25f));
             return share;
         }
 
-        /// <summary>The meadow's own density (GrassField: 7 asked, 1.7 x sown).</summary>
-        const float k_PoppiesPerSquareMetre = 12f;
+        /// <summary>A little over the meadow's own density (GrassField: 7 asked, 1.7 x sown) in flowers, and a fifth as many again in bud.</summary>
+        const float k_PoppiesPerSquareMetre = 16.5f, k_PoppyBudShare = 1f / 6f;
 
         /// <summary>
         /// The field (book VIII: "great clusters of scarlet poppies... so bright in colour they almost dazzled
@@ -617,7 +664,7 @@ namespace YBR.EditorTools
             ProjectSetup.EnsureFolder(folder);
             foreach (var guid in AssetDatabase.FindAssets("t:Object", new[] { folder }))
                 AssetDatabase.DeleteAsset(AssetDatabase.GUIDToAssetPath(guid));
-            var plant = PoppyPlant(folder);
+            var plant = PoppyPlant(folder, out var bud, out var headCentre);
             var plants = new List<Vector4>();
             var random = new System.Random(seed);
             float R() => (float)random.NextDouble();
@@ -630,7 +677,7 @@ namespace YBR.EditorTools
                     if (keep >= PoppyDensity(px, pz) || bare(p))
                         continue;
                     var ground = OnGround5(px, pz);
-                    plants.Add(new Vector4(ground.x, ground.y, ground.z, turn));
+                    plants.Add(new Vector4(ground.x, ground.y, ground.z, R() < k_PoppyBudShare ? turn + 360f : turn));
                 }
             var bed = ScriptableObject.CreateInstance<PoppyBed>();
             bed.Plants = plants.ToArray();
@@ -638,8 +685,8 @@ namespace YBR.EditorTools
             // Its wind is the grass's, number for number, so the two lean in the same gusts.
             AssetDatabase.DeleteAsset($"{k_MaterialDir}/Ch5_PoppyField.mat");       // the shader's numbers, not last build's
             var look = new Material(Shader.Find("YBR/OzPoppy"));
-            AssetDatabase.CreateAsset(look, $"{k_MaterialDir}/Ch5_PoppyField.mat");
             look.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Environment/Ch5/T_Poppy_BaseColor.png"));
+            look.SetVector("_HeadCentre", headCentre);
             look.enableInstancing = true;
             var grass = AssetDatabase.LoadAssetAtPath<Material>($"{k_MaterialDir}/OzGrass.mat");
             if (grass != null)
@@ -648,10 +695,10 @@ namespace YBR.EditorTools
                     look.SetFloat(number, grass.GetFloat(number));
                 look.SetVector("_WindDirection", grass.GetVector("_WindDirection"));
             }
-            EditorUtility.SetDirty(look);
+            AssetDatabase.CreateAsset(look, $"{k_MaterialDir}/Ch5_PoppyField.mat");
             var root = new GameObject("Poppies") { layer = k_IgnoreRaycastLayer };
             root.transform.SetParent(parent);
-            root.AddComponent<PoppyField>().Configure(plant, look, bed);
+            root.AddComponent<PoppyField>().Configure(plant, bud, look, bed);
             Debug.Log($"[YBR] Ch5 poppies: {plants.Count} plants, {plant.triangles.Length / 3} triangles each, {plants.Count * (long)plant.triangles.Length / 3} in the whole field if all were drawn");
             return plants.Count;
         }
@@ -659,9 +706,10 @@ namespace YBR.EditorTools
         /// <summary>
         /// One poppy: the Tripo mesh with its FBX axis and scale baked in, and its head tipped back 50 degrees above
         /// the stem. Delivered, the flower looks straight out to the side, and a field of them seen from eye
-        /// height is half edges; tipped, they look up at the sky as the painting's do.
+        /// height is half edges; tipped, they look up at the sky as the painting's do. `bud`: the same plant with
+        /// its open flower taken off, so the green stems and buds stand among the flowers (ART-085).
         /// </summary>
-        static Mesh PoppyPlant(string folder)
+        static Mesh PoppyPlant(string folder, out Mesh bud, out Vector3 headCentre)
         {
             var model = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Art/Environment/Ch5/SM_Poppy.fbx");
             var filter = model.GetComponentInChildren<MeshFilter>();
@@ -685,6 +733,30 @@ namespace YBR.EditorTools
             plant.normals = normals;
             plant.RecalculateBounds();
             AssetDatabase.CreateAsset(plant, $"{folder}/SM_PoppyField.asset");
+            // The flower's middle: where its dark stamens are, the mean of the head's vertices that dark.
+            var map = new Texture2D(2, 2);
+            map.LoadImage(System.IO.File.ReadAllBytes("Assets/_Project/Art/Environment/Ch5/T_Poppy_BaseColor.png"));
+            var uv = plant.uv;
+            headCentre = Vector3.zero;
+            int stamens = 0;
+            for (int i = 0; i < vertices.Length; i++)
+                if (vertices[i].y > 0.38f && map.GetPixelBilinear(uv[i].x, uv[i].y).grayscale < 0.3f)
+                {
+                    headCentre += vertices[i];
+                    stamens++;
+                }
+            headCentre = stamens > 0 ? headCentre / stamens : pivot + Vector3.up * 0.1f;
+            Object.DestroyImmediate(map);
+            bud = Object.Instantiate(plant);
+            bud.name = "SM_PoppyBud";
+            var kept = new List<int>();
+            var corners = plant.triangles;
+            for (int t = 0; t < corners.Length; t += 3)
+                if (vertices[corners[t]].y < 0.385f && vertices[corners[t + 1]].y < 0.385f && vertices[corners[t + 2]].y < 0.385f)
+                    kept.AddRange(new[] { corners[t], corners[t + 1], corners[t + 2] });
+            bud.triangles = kept.ToArray();
+            bud.RecalculateBounds();
+            AssetDatabase.CreateAsset(bud, $"{folder}/SM_PoppyBud.asset");
             return plant;
         }
 
@@ -765,32 +837,10 @@ namespace YBR.EditorTools
             string Pick(string[] names) => names[random.Next(names.Length)];
             var trees = new GameObject("Trees").transform;
             trees.SetParent(root);
-            void PlaceTree(string model, Vector3 p, float scale)
-            {
-                var asset = NatureArt.TreeModel(model) ?? NatureArt.Model(model);
-                if (asset == null)
-                    return;
-                var tree = (GameObject)PrefabUtility.InstantiatePrefab(asset, trees);
-                tree.transform.SetPositionAndRotation(OnGround5(p.x, p.z), Quaternion.Euler(0f, Range(0f, 360f), 0f) * asset.transform.rotation);
-                tree.transform.localScale = asset.transform.localScale * scale;
-                var trunkGo = new GameObject("Trunk");
-                trunkGo.transform.SetParent(tree.transform, false);
-                trunkGo.transform.SetPositionAndRotation(tree.transform.position, Quaternion.identity);
-                var lossy = tree.transform.lossyScale;
-                trunkGo.transform.localScale = new Vector3(1f / lossy.x, 1f / lossy.y, 1f / lossy.z);
-                var trunk = trunkGo.AddComponent<CapsuleCollider>();
-                trunk.radius = 0.34f * scale;
-                trunk.height = 4f;
-                trunk.center = new Vector3(0f, 2f, 0f);
-            }
-            void Tree(Vector3 p, float scale)
-            {
-                float pick = R();
-                if (pick < 0.3f)
-                    PlaceTree(Pick(NatureArt.Pines), p, scale * 1.15f);
-                else
-                    PlaceTree(Pick(NatureArt.LeafyTrees.Where(n => n.StartsWith("Tree")).ToArray()), p, scale * 1.1f);
-            }
+            // The shared forest (ForestPlanting.cs), as Chapters 1-4: this chapter still stood the old pack's trees, whose
+            // leaf textures are the pale, washed-out green the commander saw (2026-11-03).
+            var forest = new Forest(trees, seed, (x, z) => OnGround5(x, z).y, new[] { s_Ch5RoadSouth, s_Ch5RoadNorth }, bare);
+            void Tree(Vector3 p, float scale) => forest.Tree(p, scale * 0.72f);
             // South: the forest's edge, thin at the bank and thick 20 m back.
             const float spacing = 4.5f;
             for (float z = -58f; z <= thinTo; z += spacing)

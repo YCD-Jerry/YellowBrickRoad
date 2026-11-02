@@ -85,7 +85,7 @@ namespace YBR.EditorTools
             OzLight(sun);           // REFERENCE_SAC B16: a hard, near-white sun, thin blue haze, clear sky
 
             var environment = new GameObject("Environment");
-            OzClouds.Build(environment.transform, 15, 200f, 70f, 14);     // fair-weather sky
+            var clouds = OzClouds.Build(environment.transform, 15, 260f, 34f, 16);     // lower and farther than the other chapters: an evening sky, clouds along the horizon (ART-085)
             var surface = environment.AddComponent<NavMeshSurface>();
             surface.agentTypeID = NavAgents.Dog();
             surface.collectObjects = CollectObjects.All;
@@ -174,6 +174,7 @@ namespace YBR.EditorTools
             volume.isGlobal = true;
             volume.sharedProfile = CreateVolumeProfile(k_Ch5VolumePath, 0f);       // Oz, in full colour
             OzPost(volume.sharedProfile);
+            Ch5Evening(sun, volume.sharedProfile, clouds);
             var grade = volumeGo.AddComponent<ColorGrade>();
 
             var systems = new GameObject("Systems");
@@ -376,7 +377,7 @@ namespace YBR.EditorTools
             for (int j = 0; j < deep; j++)
                 for (int i = 0; i < across; i++)
                 {
-                    bool poppies = PoppyDensity(i - 70f + 0.5f, j - 70f + 0.5f) > 0.2f;
+                    bool poppies = PoppyDensity(i - 70f + 0.5f, j - 70f + 0.5f) > 0.22f;
                     meadow[j * across + i] = (byte)(poppies ? 0 : 1);
                     underPoppies[j * across + i] = (byte)(poppies ? 1 : 0);
                 }
@@ -389,10 +390,17 @@ namespace YBR.EditorTools
             under.transform.SetParent(parent);
             under.Shape(new Vector2(0f, 33f), 70f, 74f, 4f, 4f, null, 0.04f, 0.02f, 26);
             under.Mask(area, 1f, across, underPoppies);
-            under.ScaleTufts(0.62f);
+            under.ScaleTufts(0.72f);
+            // A scatter of white daisies among the flowers (ART-085).
+            var daisies = new GameObject("DaisiesInThePoppies").AddComponent<GrassField>();
+            daisies.transform.SetParent(parent);
+            daisies.Shape(new Vector2(0f, 33f), 70f, 74f, 0.28f, 0.28f, null, 3f, 0f, 27);
+            daisies.Mask(area, 1f, across, underPoppies);
+            daisies.ScaleTufts(0.95f);
             GrassField.Lane Lane(Vector2[] points, float halfWidth) => new() { Points = points, HalfWidth = halfWidth };
             // The river as a lane too: GrassField samples OzLand, which knows nothing of the cut.
             under.Configure(material, new[] { Lane(s_Ch5RoadNorth, 1.4f), Lane(RiverLine5(), k_Ch5RiverHalf + 0.6f) }, new Vector3[0], new Rect[0], new Vector3[0]);
+            daisies.Configure(material, new[] { Lane(s_Ch5RoadNorth, 1.4f), Lane(RiverLine5(), k_Ch5RiverHalf + 0.6f) }, new Vector3[0], new Rect[0], new Vector3[0]);
             field.Configure(material,
                 new[] { Lane(s_Ch5RoadSouth, 1.4f), Lane(s_Ch5RoadNorth, 1.4f), Lane(RiverLine5(), k_Ch5RiverHalf + 0.6f) },
                 new[] { new Vector3(k_Ch5Start.x, k_Ch5Start.z, 2f), new Vector3(k_RaftAt.x, k_RaftAt.z - 1.5f, 2.5f) },

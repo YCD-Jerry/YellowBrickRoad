@@ -10,13 +10,16 @@ namespace YBR.Gameplay
     /// model): one plant mesh drawn by GPU instancing, as GrassField draws its tufts. Each chunk's plants are
     /// sorted by a random rank, so far off only the first few are drawn and OzPoppy grows the survivors a little;
     /// the same mesh at every distance, nothing simplified. OzPoppy takes its wind from OzGrass's numbers and
-    /// the walkers from GrassField's _GrassPushers, so flowers and grass move as one field. The fluent quality
-    /// level keeps half of them. Walked through, so no collider.
+    /// the walkers from GrassField's _GrassPushers, so flowers and grass move as one field. Plant by plant the
+    /// colour, brightness, size, lean and stem differ, the colour drifting across the field in broad patches
+    /// from orange to crimson; about one in five is a stem still in bud. The fluent quality level draws a quarter.
+    /// Walked through, so no collider.
     /// </summary>
     [ExecuteAlways]
     public class PoppyField : MonoBehaviour
     {
         [SerializeField] Mesh m_Plant;
+        [SerializeField] Mesh m_Bud;
         [SerializeField] Material m_Material;
         [SerializeField] PoppyBed m_Bed;
         [SerializeField] float m_ChunkSize = 10f;
@@ -25,6 +28,7 @@ namespace YBR.Gameplay
 
         sealed class Chunk
         {
+            public Mesh Mesh;
             public Bounds Bounds;
             public float[] Ranks;
             public Matrix4x4[][] World;
@@ -43,10 +47,15 @@ namespace YBR.Gameplay
         /// <summary>How many plants were sown, and how many the last camera drew (for the report).</summary>
         public int PlantCount { get; private set; }
         public int LastDrawn { get; private set; }
+        public long LastTriangles { get; private set; }
 
-        public void Configure(Mesh plant, Material material, PoppyBed bed)
+        /// <summary>For a fixed-time look: the share of the field to draw, as a quality level would (below 0: as the settings say).</summary>
+        [System.NonSerialized] public float TestShare = -1f;
+
+        public void Configure(Mesh plant, Mesh bud, Material material, PoppyBed bed)
         {
             m_Plant = plant;
+            m_Bud = bud;
             m_Material = material;
             m_Bed = bed;
         }
@@ -71,25 +80,35 @@ namespace YBR.Gameplay
                 return;
             if (!m_Material.enableInstancing)
                 m_Material.enableInstancing = true;
-            var cells = new Dictionary<(int, int), List<(float rank, Matrix4x4 m, Vector4 data)>>();
+            var cells = new Dictionary<(int, int, bool), List<(float rank, Matrix4x4 m, Vector4 data)>>();
             var toWorld = transform.localToWorldMatrix;
             var random = new System.Random(5);
             float R() => (float)random.NextDouble();
             foreach (var plant in m_Bed.Plants)
             {
-                var key = (Mathf.FloorToInt(plant.x / m_ChunkSize), Mathf.FloorToInt(plant.z / m_ChunkSize));
+                bool bud = plant.w >= 360f;
+                var key = (Mathf.FloorToInt(plant.x / m_ChunkSize), Mathf.FloorToInt(plant.z / m_ChunkSize), bud);
                 if (!cells.TryGetValue(key, out var list))
                     cells[key] = list = new List<(float, Matrix4x4, Vector4)>();
-                float rank = R(), tint = R(), size = 1f + R() * 0.55f;       // 0.6-0.93 m, above the grass under them
-                var turn = Quaternion.Euler(-14f + R() * 28f, plant.w, -14f + R() * 28f);
+                float rank = R();
+                // Broad patches of colour across the field, and each plant its own.
+                float tint = Mathf.Clamp01(0.62f * Mathf.PerlinNoise(plant.x * 0.07f + 3f, plant.z * 0.07f + 8f) + 0.5f * R() - 0.06f);
+                float bright = 0.76f + R() * 0.38f;
+                float stem = bud ? 1f + R() * 0.45f : 0.72f + R() * 0.62f;
+                // Most middling, a few big blooms.
+                float big = R();
+                float size = 0.92f + big * big * 0.78f;
+                var turn = Quaternion.Euler(-20f + R() * 40f, plant.w, -20f + R() * 40f);
                 var m = toWorld * Matrix4x4.TRS(new Vector3(plant.x, plant.y, plant.z), turn, Vector3.one * size);
-                list.Add((rank, m, new Vector4(rank, tint, 0f, 0f)));
+                list.Add((rank, m, new Vector4(rank, tint, bright, stem)));
                 PlantCount++;
             }
-            foreach (var list in cells.Values)
+            foreach (var cell in cells)
             {
-                list.Sort((a, b) => a.rank.CompareTo(b.rank));
-                m_Chunks.Add(MakeChunk(list));
+                cell.Value.Sort((a, b) => a.rank.CompareTo(b.rank));
+                var chunk = MakeChunk(cell.Value);
+                chunk.Mesh = cell.Key.Item3 && m_Bud != null ? m_Bud : m_Plant;
+                m_Chunks.Add(chunk);
             }
         }
 
@@ -129,13 +148,14 @@ namespace YBR.Gameplay
                 return;
             if ((camera.cullingMask & (1 << gameObject.layer)) == 0)
                 return;
-            float share = Application.isPlaying && GameSettings.Quality == 0 ? 0.5f : 1f;
+            float share = TestShare >= 0f ? TestShare : Application.isPlaying && GameSettings.Quality == 0 ? 0.25f : 1f;
             m_Material.SetFloat(k_Share, share);
             GeometryUtility.CalculateFrustumPlanes(camera, s_Planes);
             var eye = camera.transform.position;
             float thinStart = m_Material.GetFloat(k_ThinStart), thinEnd = m_Material.GetFloat(k_ThinEnd);
             float farKeep = m_Material.GetFloat(k_FarKeep), fadeEnd = m_Material.GetFloat(k_FadeEnd);
             LastDrawn = 0;
+            LastTriangles = 0;
             foreach (var chunk in m_Chunks)
             {
                 if (!GeometryUtility.TestPlanesAABB(s_Planes, chunk.Bounds))
@@ -151,10 +171,11 @@ namespace YBR.Gameplay
                 for (int b = 0; b < chunk.World.Length && want > 0; b++)
                 {
                     int count = Mathf.Min(want, chunk.World[b].Length);
-                    Graphics.DrawMeshInstanced(m_Plant, 0, m_Material, chunk.World[b], count, chunk.Blocks[b],
+                    Graphics.DrawMeshInstanced(chunk.Mesh, 0, m_Material, chunk.World[b], count, chunk.Blocks[b],
                         ShadowCastingMode.Off, true, gameObject.layer, camera, LightProbeUsage.Off);
                     want -= count;
                     LastDrawn += count;
+                    LastTriangles += count * (long)chunk.Mesh.GetIndexCount(0) / 3;
                 }
             }
         }
