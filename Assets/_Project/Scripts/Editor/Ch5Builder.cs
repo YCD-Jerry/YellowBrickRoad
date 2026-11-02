@@ -30,6 +30,8 @@ namespace YBR.EditorTools
     {
         const string k_Ch5ScenePath = "Assets/_Project/Scenes/Ch5_PoppyField.unity";
         const string k_Ch5VolumePath = "Assets/_Project/Art/Graybox/Ch5_Volume.asset";
+        /// <summary>The whole chapter at a golden evening (the commander, 2026-11-03, for the user to confirm). False and a rebuild: the old midday of the other chapters.</summary>
+        const bool k_Ch5Evening = true;
 
         // The yellow brick road: out of the forest to the south bank, and on north from the north bank.
         static readonly Vector2[] k_Ch5RoadSouthBends = { new(0.5f, -58f), new(0f, -48f), new(1f, -38f), new(0f, -28f), new(0.5f, -18f), new(0.3f, -10f), new(0.2f, -7.2f) };
@@ -85,7 +87,9 @@ namespace YBR.EditorTools
             OzLight(sun);           // REFERENCE_SAC B16: a hard, near-white sun, thin blue haze, clear sky
 
             var environment = new GameObject("Environment");
-            var clouds = OzClouds.Build(environment.transform, 15, 260f, 34f, 16);     // lower and farther than the other chapters: an evening sky, clouds along the horizon (ART-085)
+            // The evening's clouds are lower and farther than the other chapters': along the horizon (ART-085).
+            var clouds = k_Ch5Evening ? OzClouds.Build(environment.transform, 15, 260f, 34f, 16) : OzClouds.Build(environment.transform, 15, 200f, 70f, 14);
+            Ch5FarCountry(environment.transform, k_Ch5Evening);
             var surface = environment.AddComponent<NavMeshSurface>();
             surface.agentTypeID = NavAgents.Dog();
             surface.collectObjects = CollectObjects.All;
@@ -168,13 +172,15 @@ namespace YBR.EditorTools
             var rig = BuildCameraRig(cameraTarget, player.transform.position);
             rig.Camera.backgroundColor = new Color(0.55f, 0.7f, 0.9f);
             rig.Camera.clearFlags = CameraClearFlags.Skybox;
+            rig.Camera.farClipPlane = 520f;      // the far hills stand at 400 m
 
             var volumeGo = new GameObject("GlobalVolume");
             var volume = volumeGo.AddComponent<Volume>();
             volume.isGlobal = true;
             volume.sharedProfile = CreateVolumeProfile(k_Ch5VolumePath, 0f);       // Oz, in full colour
             OzPost(volume.sharedProfile);
-            Ch5Evening(sun, volume.sharedProfile, clouds);
+            if (k_Ch5Evening)
+                Ch5Evening(sun, volume.sharedProfile, clouds);
             var grade = volumeGo.AddComponent<ColorGrade>();
 
             var systems = new GameObject("Systems");

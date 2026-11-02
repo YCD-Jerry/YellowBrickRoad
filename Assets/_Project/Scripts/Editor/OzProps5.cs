@@ -577,6 +577,118 @@ namespace YBR.EditorTools
         // ---------------------------------------------------------------- The poppy field
 
         /// <summary>
+        /// The far country round the horizon, so the field has depth (the commander, 2026-11-03): three ribbons, each
+        /// a closed ring of noise-topped crest drawn flat by YBR/OzFarSilhouette, from pale far hills to nearer
+        /// hills to a line of tree crowns. Beyond where anyone can walk. Not solid, ignored layer, no shadows.
+        /// </summary>
+        static void Ch5FarCountry(Transform parent, bool evening)
+        {
+            const string folder = "Assets/_Project/Art/Graybox/Ch5_Far";
+            ProjectSetup.EnsureFolder(folder);
+            var haze = evening ? new Color(0.98f, 0.8f, 0.6f) : new Color(0.74f, 0.84f, 0.96f);
+            var root = new GameObject("FarCountry") { layer = k_IgnoreRaycastLayer }.transform;
+            root.SetParent(parent);
+            var land = evening ? new Color(0.46f, 0.44f, 0.28f) : new Color(0.36f, 0.5f, 0.3f);
+            void Ribbon(string name, float radius, float height, float wide, float lumps, float lumpSize, Color top, Color bottom, float footHeight, float seed)
+            {
+                const int segments = 720;
+                var vertices = new Vector3[(segments + 1) * 2];
+                var uvs = new Vector2[vertices.Length];
+                var triangles = new int[segments * 6];
+                var centre = new Vector3(5f, 0f, 10f);
+                for (int i = 0; i <= segments; i++)
+                {
+                    float a = i % segments * Mathf.PI * 2f / segments;
+                    var round = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                    // Noise walked round a circle, so the ring closes on itself.
+                    float broad = Mathf.PerlinNoise(round.x * wide + seed, round.y * wide + seed);
+                    float fine = 1f - Mathf.Abs(Mathf.PerlinNoise(round.x * lumps + seed, round.y * lumps + seed) * 2f - 1f);
+                    float crest = height * (0.35f + 0.65f * broad) + lumpSize * fine;
+                    var foot = centre + new Vector3(round.x, 0f, round.y) * radius;
+                    vertices[i * 2] = foot + Vector3.down * 14f;
+                    vertices[i * 2 + 1] = foot + Vector3.up * crest;
+                    uvs[i * 2] = new Vector2((float)i / segments, 0f);
+                    uvs[i * 2 + 1] = new Vector2((float)i / segments, 1f);
+                    if (i < segments)
+                    {
+                        int t = i * 6, b = i * 2;
+                        triangles[t] = b;
+                        triangles[t + 1] = b + 1;
+                        triangles[t + 2] = b + 2;
+                        triangles[t + 3] = b + 2;
+                        triangles[t + 4] = b + 1;
+                        triangles[t + 5] = b + 3;
+                    }
+                }
+                var mesh = new Mesh { name = name, vertices = vertices, uv = uvs, triangles = triangles };
+                mesh.RecalculateBounds();
+                AssetDatabase.DeleteAsset($"{folder}/{name}.asset");
+                AssetDatabase.CreateAsset(mesh, $"{folder}/{name}.asset");
+                AssetDatabase.DeleteAsset($"{folder}/{name}.mat");
+                var look = new Material(Shader.Find("YBR/OzFarSilhouette"));
+                look.SetColor("_Top", top);
+                look.SetColor("_Foot", bottom);
+                look.SetFloat("_FootHeight", footHeight);
+                AssetDatabase.CreateAsset(look, $"{folder}/{name}.mat");
+                var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer)) { layer = k_IgnoreRaycastLayer };
+                go.transform.SetParent(root);
+                go.GetComponent<MeshFilter>().sharedMesh = mesh;
+                var renderer = go.GetComponent<MeshRenderer>();
+                renderer.sharedMaterial = look;
+                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
+            }
+            Ribbon("FarHills", 400f, 62f, 3.2f, 11f, 5f, evening ? new Color(0.68f, 0.56f, 0.72f) : new Color(0.56f, 0.66f, 0.8f), haze, 0.8f, 3f);
+            Ribbon("NearHills", 270f, 30f, 5f, 18f, 3.5f, evening ? new Color(0.46f, 0.42f, 0.5f) : new Color(0.38f, 0.54f, 0.5f), haze, 0.7f, 17f);
+            Ribbon("TreeLine", 165f, 9f, 8f, 95f, 7f, evening ? new Color(0.33f, 0.37f, 0.25f) : new Color(0.22f, 0.4f, 0.22f), land, 0.35f, 31f);
+            // The country between: a flat ring under the land's edge out to the far hills, so looking down from
+            // anywhere high there is land, not sky, between the field and the trees.
+            {
+                const int segments = 96;
+                var vertices = new Vector3[(segments + 1) * 2];
+                var uvs = new Vector2[vertices.Length];
+                var triangles = new int[segments * 6];
+                var centre = new Vector3(5f, -4f, 10f);
+                for (int i = 0; i <= segments; i++)
+                {
+                    float a = i % segments * Mathf.PI * 2f / segments;
+                    var round = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                    vertices[i * 2] = centre + round * 410f;
+                    vertices[i * 2 + 1] = centre + round * 62f;
+                    uvs[i * 2] = new Vector2(0f, 0f);
+                    uvs[i * 2 + 1] = new Vector2(0f, 1f);
+                    if (i < segments)
+                    {
+                        int t = i * 6, b = i * 2;
+                        triangles[t] = b;
+                        triangles[t + 1] = b + 1;
+                        triangles[t + 2] = b + 2;
+                        triangles[t + 3] = b + 2;
+                        triangles[t + 4] = b + 1;
+                        triangles[t + 5] = b + 3;
+                    }
+                }
+                var mesh = new Mesh { name = "FarLand", vertices = vertices, uv = uvs, triangles = triangles };
+                mesh.RecalculateBounds();
+                AssetDatabase.DeleteAsset($"{folder}/FarLand.asset");
+                AssetDatabase.CreateAsset(mesh, $"{folder}/FarLand.asset");
+                AssetDatabase.DeleteAsset($"{folder}/FarLand.mat");
+                var look = new Material(Shader.Find("YBR/OzFarSilhouette"));
+                look.SetColor("_Top", land);
+                look.SetColor("_Foot", haze);
+                look.SetFloat("_FootHeight", 0.75f);
+                AssetDatabase.CreateAsset(look, $"{folder}/FarLand.mat");
+                var go = new GameObject("FarLand", typeof(MeshFilter), typeof(MeshRenderer)) { layer = k_IgnoreRaycastLayer };
+                go.transform.SetParent(root);
+                go.GetComponent<MeshFilter>().sharedMesh = mesh;
+                var renderer = go.GetComponent<MeshRenderer>();
+                renderer.sharedMaterial = look;
+                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
+            }
+        }
+
+        /// <summary>
         /// Chapter 5's light and sky (the commander, 2026-11-03, toward ART-085): a low gold sun in the west, which the
         /// party walks into along the bank so the petals glow, YBR/OzEveningSky (no green ground band), peach haze,
         /// clouds rose on the lit side and violet in the shade, shadows graded violet and highlights gold.
@@ -601,9 +713,14 @@ namespace YBR.EditorTools
             string cloudPath = $"{k_MaterialDir}/Ch5_EveningCloud.mat";
             AssetDatabase.DeleteAsset(cloudPath);
             var look = new Material(clouds.GetComponentInChildren<Renderer>().sharedMaterial);
-            look.SetColor("_LitColor", new Color(1f, 0.84f, 0.72f));
-            look.SetColor("_ShadeColor", new Color(0.92f, 0.68f, 0.92f));
-            look.SetFloat("_Brightness", 1.3f);
+            // Soft: lit and shaded close together and a larger, gentler noise, or the puffs go blotchy like mould.
+            look.SetColor("_LitColor", new Color(1f, 0.8f, 0.76f));
+            look.SetColor("_ShadeColor", new Color(1f, 0.76f, 0.88f));
+            look.SetFloat("_ShadeFloor", 0.88f);
+            look.SetFloat("_Brightness", 1.12f);
+            look.SetFloat("_Silver", 0.35f);
+            look.SetFloat("_Softness", 0.85f);
+            look.SetFloat("_NoiseScale", 0.9f);
             AssetDatabase.CreateAsset(look, cloudPath);
             foreach (var cloud in clouds.GetComponentsInChildren<Renderer>())
                 cloud.sharedMaterial = look;
