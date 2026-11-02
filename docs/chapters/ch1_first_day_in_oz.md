@@ -404,3 +404,7 @@ ui_prompt_lock	F  关门，锁好	F  Close and lock the door
   - 奥兹是伟大的魔法师；
   - 北方女巫吻过她，谁也不敢伤害她。
 - 碰撞体：人物是 kinematic 胶囊，和其他剧情人物一样。他们站的位置上原有的向日葵会被移走。
+
+## 开门（2026-11-03 审计后）
+
+光升到全屏纯白，多萝西在白光里走到门外（`Ch1Director.ThroughTheDoor`），回落时奥兹铺满画面。音乐是 `MUS-07_door_light`，和门第一帧同时起，9 秒后交给 `MUS-02`。第一句话在 4.65 秒。她 4.05 秒前不能走，镜头一直能转。详情见 `docs/reviews/audit-ch1-20261103/`。
