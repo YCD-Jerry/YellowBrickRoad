@@ -254,6 +254,9 @@ namespace YBR.EditorTools
         /// (LT_key_lang_v2.png, v3…) wins over the first one.</summary>
         public static Texture2D Lettering(string key, string language)
         {
+            // One painted word (ART-217) for the same word in three places.
+            if (key is "ach_title" or "menu_achievements")
+                key = "pause_achievements";
             for (int version = 9; version >= 2; version--)
             {
                 var redraw = AssetDatabase.LoadAssetAtPath<Texture2D>($"{LetteringFolder}/LT_{key}_{language}_v{version}.png");
@@ -317,7 +320,10 @@ namespace YBR.EditorTools
             rect.anchoredPosition = Vector2.zero;
             var image = rect.gameObject.AddComponent<RawImage>();
             image.raycastTarget = false;
-            label.gameObject.AddComponent<LetteringLabel>().Configure(chinese, english, image, fontSize * 1.8f);
+            var lettering = label.gameObject.AddComponent<LetteringLabel>();
+            lettering.Configure(chinese, english, image, fontSize * 1.8f);
+            // Saved showing its picture: the empty image is a white square anywhere OnEnable doesn't run (the editor, screenshots).
+            lettering.Show(false);
         }
 
         public static Canvas Canvas(string name, int order)

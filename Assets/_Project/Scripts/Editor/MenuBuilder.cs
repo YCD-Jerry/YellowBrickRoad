@@ -202,8 +202,8 @@ namespace YBR.EditorTools
             Solid("Dim", screen.transform, new Color(0.03f, 0.025f, 0.02f, 0.55f));
             var card = Place(Rect("Card", screen.transform), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(960f, 860f));
             SoftBackdrop(card);
-            var title = Place(Rect("Title", card), new Vector2(0.5f, 1f), new Vector2(0f, -70f), new Vector2(600f, 90f));
-            Emerald(Label("Text", title, 62f, WarmWhite, TextAlignmentOptions.Center, "ach_title"), 10f);
+            var title = Place(Rect("Title", card), new Vector2(0.5f, 1f), new Vector2(0f, -56f), new Vector2(600f, 90f));
+            Emerald(Label("Text", title, 56f, WarmWhite, TextAlignmentOptions.Center, "ach_title"), 10f);
             var ornament = Place(Rect("Ornament", card), new Vector2(0.5f, 1f), new Vector2(0f, -130f), new Vector2(460f, 60f));
             Picture("Line", ornament, "UI_Ornament", new Color(0.88f, 0.72f, 0.45f, 0.9f));
             var count = Place(Rect("Count", card), new Vector2(0.5f, 1f), new Vector2(0f, -175f), new Vector2(600f, 44f));
@@ -459,6 +459,7 @@ namespace YBR.EditorTools
                 var lettering = nameText.gameObject.AddComponent<LetteringLabel>();
                 lettering.Configure(chinese, english, image, k_StopNameHeight);
                 lettering.ConfigureInk(InkRect(chinese), InkRect(english), k_StopNameWidth);
+                lettering.Show(false);
             }
 
             var node = rect.gameObject.AddComponent<ChapterNode>();
@@ -489,6 +490,7 @@ namespace YBR.EditorTools
             var resume = Emerald(Button("Resume", card, new Vector2(0.5f, 0.5f), new Vector2(0f, 0f), new Vector2(520f, 112f), "pause_resume", Look.Light, 60f));
             var settingsButton = Emerald(Button("Settings", card, new Vector2(0.5f, 0.5f), new Vector2(0f, -125f), new Vector2(520f, 100f), "pause_settings", Look.Light, 52f));
             var toMap = Emerald(Button("ToMap", card, new Vector2(0.5f, 0.5f), new Vector2(0f, -240f), new Vector2(520f, 100f), "pause_map", Look.Light, 52f));
+            var toAchievements = Emerald(Button("Achievements", card, new Vector2(0.5f, 0.5f), new Vector2(0f, -300f), new Vector2(520f, 100f), "pause_achievements", Look.Light, 52f));
 
             var settingsGroup = Screen("SettingsPage", group.transform);
             var panel = SettingsPage(settingsGroup.transform);
@@ -501,6 +503,7 @@ namespace YBR.EditorTools
             Set(pause, "m_Resume", resume);
             Set(pause, "m_OpenSettings", settingsButton);
             Set(pause, "m_ToMap", toMap);
+            Set(pause, "m_ToAchievements", toAchievements);
             Set(pause, "m_Hud", hud);
             Set(pause, "m_Cursor", cursor);
             return pause;

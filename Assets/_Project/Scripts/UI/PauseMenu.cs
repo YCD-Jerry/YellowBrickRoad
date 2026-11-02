@@ -24,6 +24,7 @@ namespace YBR.UI
         [SerializeField] Button m_Resume;
         [SerializeField] Button m_OpenSettings;
         [SerializeField] Button m_ToMap;
+        [SerializeField] Button m_ToAchievements;
         [SerializeField] Hud m_Hud;
         [SerializeField] CursorController m_Cursor;
         [SerializeField] string m_MapScene = "MainMenu";
@@ -61,19 +62,33 @@ namespace YBR.UI
         /// <summary>
         /// Resume, Settings, Map and Achievements, nothing else (the user, 2026-11-01: 「这个界面就留着继续，设置，地图和
         /// 成就吧」; the key guide copied from the title showed its lettering, a second 暂停, and is gone). Achievements is
-        /// made here from Map, so every chapter's menu has it without rebuilding its scene; the four are spread evenly.
+        /// built with the menu, with its lettering (ART-217); a scene not rebuilt since makes it here from Map, in text. The four are spread evenly.
         /// </summary>
         void AddAchievements()
         {
-            if (m_ToMap == null || m_ToMap.transform.parent.Find("Achievements") != null)
+            if (m_ToMap == null)
                 return;
+            var button = m_ToAchievements != null ? m_ToAchievements.gameObject : AchievementsFromMap();
+            if (button == null)
+                return;
+            button.GetComponent<Button>().onClick.AddListener(OpenAchievements);
+            float[] heights = { 40f, -80f, -190f, -300f };
+            var buttons = new[] { m_Resume.transform, m_OpenSettings.transform, m_ToMap.transform, button.transform };
+            for (int i = 0; i < buttons.Length; i++)
+                ((RectTransform)buttons[i]).anchoredPosition = new Vector2(0f, heights[i]);
+        }
+
+        GameObject AchievementsFromMap()
+        {
+            if (m_ToMap.transform.parent.Find("Achievements") != null)
+                return null;
             var button = Instantiate(m_ToMap.gameObject, m_ToMap.transform.parent);
             button.name = "Achievements";
             var label = button.GetComponentInChildren<StaticLabel>(true);
             if (label != null)
             {
                 label.Configure(Loc.UI, "pause_achievements");
-                // No lettering painted for it yet: the copy of Map's picture goes, the text shows.
+                // The copy of Map's picture goes, the text shows.
                 if (label.TryGetComponent<LetteringLabel>(out var lettering))
                     Destroy(lettering);
                 var picture = label.transform.Find("Lettering");
@@ -82,11 +97,7 @@ namespace YBR.UI
                 if (label.TryGetComponent<TMP_Text>(out var text))
                     text.enabled = true;
             }
-            button.GetComponent<Button>().onClick.AddListener(OpenAchievements);
-            float[] heights = { 40f, -80f, -190f, -300f };
-            var buttons = new[] { m_Resume.transform, m_OpenSettings.transform, m_ToMap.transform, button.transform };
-            for (int i = 0; i < buttons.Length; i++)
-                ((RectTransform)buttons[i]).anchoredPosition = new Vector2(0f, heights[i]);
+            return button;
         }
 
         void OnDestroy()
