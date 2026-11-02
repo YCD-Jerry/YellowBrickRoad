@@ -2226,12 +2226,12 @@ namespace YBR.EditorTools
                 float high = 6.5f + i % 3;
                 // Its middle up in the air along the sun's line from a point on the ground.
                 shaft.transform.position = OnGround(spots[i].x, spots[i].y) + along * high;
-                shaft.transform.localScale = new Vector3(2.6f + i % 4 * 0.9f, high * 2.4f, 1f);
+                shaft.transform.localScale = new Vector3(3.2f + i % 4 * 1.1f, high * 1.7f, 1f);
                 var renderer = shaft.GetComponent<MeshRenderer>();
                 renderer.sharedMaterial = soft;
                 renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 renderer.receiveShadows = false;
-                shaft.AddComponent<SunShaft>().Configure(0.16f + i % 3 * 0.035f, i * 1.7f, along);
+                shaft.AddComponent<SunShaft>().Configure(0.075f + i % 3 * 0.02f, i * 1.7f, along);
             }
 
             var go = new GameObject("Pollen");

@@ -545,7 +545,7 @@ namespace YBR.EditorTools
             var pailTop = pail.position;
             // The water stands just under the pail as it hangs; the pail's foot is 0.69 m under its handle.
             Disc("WellWater", rig, pailTop + Vector3.down * 0.73f, 1.18f, 0.01f);
-            var inPail = Disc("PailWater", pail, pailTop + Vector3.down * 0.3f, 0.36f, 0.01f);
+            var inPail = Disc("PailWater", pail, pailTop + Vector3.down * 0.42f, 0.29f, 0.01f);
             inPail.SetActive(false);
 
             var rope = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
