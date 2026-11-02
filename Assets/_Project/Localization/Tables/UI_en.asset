@@ -503,6 +503,43 @@ MonoBehaviour:
     m_Localized: '{0} m'
     m_Metadata:
       m_Items: []
+  - m_Id: 3775467755659264
+    m_Localized: Something for Later
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3775467864711168
+    m_Localized: 'Chapter Two: drew a pail of water at the blue well and took it
+      along.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3775467864711169
+    m_Localized: A Crust in the Basket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3775467864711170
+    m_Localized: 'The Witch: came before her with bread still in the bag.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3775467864711171
+    m_Localized: First, Some Bread
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3775467864711172
+    m_Localized: 'The Witch: ate the bread and felt better at once.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3775467864711173
+    m_Localized: Only a Pail of Water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3775467864711174
+    m_Localized: 'The Witch: threw the water she had drawn so long before.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3775467864711175
+    m_Localized: F  Draw water
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
