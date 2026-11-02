@@ -92,7 +92,7 @@ System.Action<string> shot = name =>
 System.Action<UnityEngine.Texture, UnityEngine.Color> setBg = (t, c) => { bg.texture = t; bg.color = c; bg.uvRect = new UnityEngine.Rect(0, 0, 1, 1); };
 
 // ------------------------------------------------ Hold ring, at 60 fps, 1.5 s hold.
-var lines = new[] { "按住 <sprite name=\"KeyF\">  伸手够托托", "Hold <sprite name=\"KeyF\">  Reach for Toto" };
+var lines = new[] { YBR.UI.Hud.WithHoldKey("按住 F  伸手够托托"), YBR.UI.Hud.WithHoldKey("Hold F  Reach for Toto") };
 var log = new System.Text.StringBuilder();
 for (int l = 0; l < lines.Length; l++)
 {
@@ -128,6 +128,32 @@ for (int l = 0; l < lines.Length; l++)
 }
 ring.Tick(5f, false, false, 0f, 0f);
 text.text = "";
+
+var gaps = new System.Text.StringBuilder();
+foreach (var raw in new[] { "按住 F  助力稻草人重回地面", "Hold F  Help the Scarecrow back to the ground", "按住 F  上油", "Hold F  Oil it", "按住 F  伸手够托托", "Hold F  Reach for Toto", "按住 F  抓住托托！", "Hold F  Grab Toto!" })
+{
+    text.text = YBR.UI.Hud.WithHoldKey(raw);
+    text.ForceMeshUpdate();
+    var info = text.textInfo;
+    int key = -1;
+    for (int i = 0; i < info.characterCount; i++)
+        if (info.characterInfo[i].elementType == TMPro.TMP_TextElementType.Sprite) key = i;
+    var k = info.characterInfo[key];
+    float cx = (k.bottomLeft.x + k.topRight.x) * 0.5f, size = UnityEngine.Mathf.Abs(k.topRight.y - k.bottomLeft.y);
+    float left = float.NegativeInfinity, right = float.PositiveInfinity;
+    for (int i = 0; i < info.characterCount; i++)
+    {
+        var c = info.characterInfo[i];
+        if (i == key || !c.isVisible) continue;
+        if (i < key) left = UnityEngine.Mathf.Max(left, c.topRight.x);
+        else right = UnityEngine.Mathf.Min(right, c.bottomLeft.x);
+    }
+    // The ring's stroke runs a little outside its radius; 1.24 is its growth as it closes.
+    float rest = size * 0.73f * 1.06f, peak = rest * 1.24f;
+    gaps.Append($"{raw} | key {size:0.0} rim rest {rest:0.0} peak {peak:0.0} | left {cx - left:0.0} right {right - cx:0.0} | width {text.preferredWidth:0}\n");
+}
+text.text = "";
+return gaps.ToString();
 
 // ------------------------------------------------ Marker: over the world, edge, behind, near, on backgrounds.
 var targets = new System.Collections.Generic.List<UnityEngine.Transform>();

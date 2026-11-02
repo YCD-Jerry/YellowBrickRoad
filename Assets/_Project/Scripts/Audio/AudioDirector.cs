@@ -219,7 +219,7 @@ namespace YBR.Audio
                     break;
                 case Ambience.Flight:
                     storm = 1f;
-                    rain = 0.16f;       // about 3 dB under the storm bed: only just there
+                    rain = 0.16f;       // about 4 dB under the storm bed: only just there
                     break;
                 case Ambience.Oz:
                     meadow = 1f;

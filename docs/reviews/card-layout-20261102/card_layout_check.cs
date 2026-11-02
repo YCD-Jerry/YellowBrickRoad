@@ -36,8 +36,11 @@ foreach (var file in System.IO.Directory.GetFiles(root + "/Assets/_Project/Scrip
             if (!keys.Contains(k.Groups[1].Value)) keys.Add(k.Groups[1].Value);
 }
 foreach (var k in pictured.Keys) if (!keys.Contains(k)) keys.Add(k);
-// Throne-room tableau pages are dynamic: every remaining ch6 page key pair with "page" in it is a plain measure.
-foreach (var k in words.Keys) if (k.StartsWith("ch6_oz_page") && !keys.Contains(k)) keys.Add(k);
+// The throne room's pages come in as arguments of Audience(...): every quoted key in those calls that is in the tables, set as a pictured page (the picture is a live camera, so a bright stand-in).
+var tableauKeys = new System.Collections.Generic.List<string>();
+foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(System.IO.File.ReadAllText(root + "/Assets/_Project/Scripts/Narrative/Ch6Director.cs"), @"Audience\([^;]*;"))
+    foreach (System.Text.RegularExpressions.Match k in System.Text.RegularExpressions.Regex.Matches(m.Value, "\"(ch6_[a-z0-9_]+)\""))
+        if (words.ContainsKey(k.Groups[1].Value) && !keys.Contains(k.Groups[1].Value)) { keys.Add(k.Groups[1].Value); pictured[k.Groups[1].Value] = "N1_End1"; tableauKeys.Add(k.Groups[1].Value); }
 keys.Sort(System.StringComparer.Ordinal);
 
 var hud = UnityEngine.Object.FindFirstObjectByType<YBR.UI.Hud>(UnityEngine.FindObjectsInactive.Include);
@@ -121,12 +124,22 @@ foreach (var key in keys)
         divider.SetActive(true);
         bodyGroup.alpha = 0f;
         var without = Render();
-        int pages = YBR.UI.StoryLayout.LayOutPage(body, groupRect, dividerRect, scrimRect, illustrated, pair[l]);
+        var pageTexts = YBR.UI.StoryLayout.LayOutPage(body, groupRect, dividerRect, scrimRect, illustrated, pair[l]);
+        int pages = pageTexts.Length;
+        // Every page's lines, and how its break falls: a page ending mid-sentence is reported.
+        float pageMeasure = YBR.UI.StoryLayout.Measure(pair[l], canvasRect.rect.width);
+        int mostLines = 0; bool cleanBreaks = true;
+        for (int pi = 0; pi < pages; pi++)
+        {
+            mostLines = System.Math.Max(mostLines, YBR.UI.StoryLayout.CountLines(body, pageTexts[pi], pageMeasure));
+            string bare = pageTexts[pi].TrimEnd('"', '\u201d', '\u2019');
+            if (pi < pages - 1 && (bare.Length == 0 || ".!?\u3002\uff01\uff1f\u2026".IndexOf(bare[bare.Length - 1]) < 0)) cleanBreaks = false;
+        }
         var withoutScrimmed = Render();
         bodyGroup.alpha = 1f;
         body.ForceMeshUpdate();
         var with = Render();
-        int lines = body.textInfo.lineCount;
+        int lines = mostLines;
         var (mean, worst, ink) = Contrast(with, withoutScrimmed);
         float gap = bottom(dividerRect) - top(groupRect);
         float blockTop = top(dividerRect);
@@ -144,7 +157,7 @@ foreach (var key in keys)
         bool inFrame = textLeft >= 60f && textRight <= 1860f && blockTop <= 1040f && textBottom >= 110f;
         bool textClearOfDivider = textTop + YBR.UI.StoryLayout.DividerGap * 0.5f <= bottom(dividerRect);
         bool sizeOk = body.fontSize >= (l == 0 ? 38f : 34f);
-        bool linesOk = pages > 1 || lines <= (illustrated ? YBR.UI.StoryLayout.MaxLinesIllustrated : YBR.UI.StoryLayout.MaxLinesPlain);
+        bool linesOk = cleanBreaks && lines <= (illustrated ? YBR.UI.StoryLayout.MaxLinesIllustrated : YBR.UI.StoryLayout.MaxLinesPlain);
         bool contrastOk = worst >= 4.5f;
         bool ok = inFrame && textClearOfDivider && sizeOk && linesOk && contrastOk && gap >= 24f;
         string verdict = ok ? "ok" : string.Join(",", System.Linq.Enumerable.Where(new[] { inFrame ? null : "frame", textClearOfDivider ? null : "divider", sizeOk ? null : "size", linesOk ? null : "lines", contrastOk ? null : "contrast", gap >= 24f ? null : "gap" }, x => x != null));

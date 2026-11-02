@@ -710,7 +710,9 @@ namespace YBR.UI
             // A soft tick the first time each new prompt appears (AUD-001 UI-02), never on repeats.
             if (target != null && m_PromptsSeen.Add(target))
                 Audio.AudioDirector.PlayFlat("UI-02", 0.6f);
-            if (target != null)
+            if (target != null && target.Kind == InteractionKind.Hold)
+                m_PromptText.Set(target.Prompt, WithHoldKey);
+            else if (target != null)
                 m_PromptText.Set(target.Prompt, WithKeyIcons);
             else if (m_ManualPrompt != null)
                 m_PromptText.Set(m_ManualPrompt, WithKeyIcons);
@@ -720,6 +722,12 @@ namespace YBR.UI
 
         /// <summary>Draws the interact key as the little keycap (ART-063) instead of a bare letter F.</summary>
         static string WithKeyIcons(string value) => k_KeyF.Replace(LineBreaks.Keep(value), "<sprite name=\"KeyF\">");
+
+        static readonly System.Text.RegularExpressions.Regex k_HoldKeyF = new(@"\s*(?<![A-Za-z])F(?![A-Za-z])\s*");
+
+        /// <summary>The same for a Hold prompt: the keycap gets the ring's width each side, whatever spaces the sentence had.</summary>
+        public static string WithHoldKey(string value) => k_HoldKeyF.Replace(LineBreaks.Keep(value),
+            HoldRing.KeySpace + "<sprite name=\"KeyF\">" + HoldRing.KeySpace);
 
         // ---- Subtitles ----
 

@@ -33,6 +33,9 @@ namespace YBR.UI
         public static float Curve(float progress) =>
             progress <= 0f ? 0f : 0.10f + 0.90f * (1f - Mathf.Pow(1f - Mathf.Clamp01(progress), 2.2f));
 
+        /// <summary>Space each side of the keycap in a Hold prompt, in ems of its text: clear of the ring at its widest as it closes.</summary>
+        public const string KeySpace = "<space=0.65em>";
+
         const float k_RingShare = 0.86f;        // the ring's radius in its texture (gen_ui_art.py HOLD_R)
         const float k_RingOverKey = 0.73f;      // ring radius / keycap height
         const float k_FlashSeconds = 0.24f;
