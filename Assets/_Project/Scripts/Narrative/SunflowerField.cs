@@ -16,7 +16,7 @@ namespace YBR.Narrative
         const float k_OpenSeconds = 2.6f, k_CloseSeconds = 5.5f;
         const float k_TurnHalfLife = 0.35f;
         const float k_MaxTurn = 80f;            // from the way the plant stands, so the neck never twists round
-        const float k_RestNod = 32f;
+        const float k_RestNod = 22f;
         const float k_RestOpen = 0.12f;         // a little yellow shows on the buds, also from afar
         const float k_EyeHeight = 1.25f;
         const float k_PollenAt = 0.6f;

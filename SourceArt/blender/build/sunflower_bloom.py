@@ -8,6 +8,7 @@ from mathutils import Vector, Matrix
 
 root = sys.argv[sys.argv.index("--") + 1]
 out = os.path.join(root, "Assets/_Project/Art/Environment/Ch1")
+fbx_out = os.environ.get("BLOOM_OUT", out)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.fbx(filepath=os.path.join(out, "SM_Sunflower.fbx"))
 tree = next(o for o in bpy.data.objects if o.type == "MESH")
@@ -88,7 +89,13 @@ for i, v in enumerate(head.data.vertices):
         moved -= out_dir * (0.25 * along * u)
     closed.data[i].co = moved
 
-# The Head's origin at the neck, for turning.
+# The Head's origin at the very top of the Stem, where the cut is, so the two stay joined however the head turns.
+stem_points = np.array([v.co[:] for v in stem.data.vertices])
+near_axis = stem_points[np.hypot(stem_points[:, 0] - neck[0], stem_points[:, 1] - neck[1]) < 0.14]
+cut_z = near_axis[:, 2].max()
+cut = near_axis[near_axis[:, 2] > cut_z - 0.05]
+neck = cut.mean(axis=0)
+print("stem cut at", neck, "from", len(cut))
 cursor = bpy.context.scene.cursor
 cursor.location = Vector(neck)
 for s in bpy.context.selected_objects:
@@ -100,7 +107,7 @@ print("head origin", head.location, "dims", tuple(round(d, 3) for d in head.dime
 
 stem.select_set(True)
 head.select_set(True)
-bpy.ops.export_scene.fbx(filepath=os.path.join(out, "SM_SunflowerBloom.fbx"), use_selection=True, apply_unit_scale=True, path_mode="STRIP",
+bpy.ops.export_scene.fbx(filepath=os.path.join(fbx_out, "SM_SunflowerBloom.fbx"), use_selection=True, apply_unit_scale=True, path_mode="STRIP",
                          mesh_smooth_type="FACE", use_mesh_modifiers=False, bake_anim=False, add_leaf_bones=False)
 print("EXPORTED")
 
