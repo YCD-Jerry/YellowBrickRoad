@@ -180,6 +180,7 @@ Claude 在 Blender 里整理、绑骨，再接 Mixamo 动作 → 导入 Unity
 ## 8. 当前进度（完成一步就更新这里）
 
 - [2026-11-03] 序章审计 973611c（序章会话，未试玩）：升空按原著重做成 18 秒一镜到底（慢慢转两圈上升，不再翻滚甩飞）；新天空 `YBR/GoldenSky`；多萝西的跪、够、踉跄、躺床动作接入导演。报告 `docs/reviews/audit-ch0-20261103/`。试过真实云墙漏斗，难看，已删。
+- **第一章标题卡换 ART-218 v4（2026-11-03，序章会话代做）**：标题回到底部居中，奶白柔光，字 0.85 倍；不用重建场景（字的位置在运行时设置，图片同路径）。卡片检查 248 项 0 失败，报告 `docs/reviews/card-ch1-v4-20261103/`。没有试玩。
 - **P-1 第二章审计和修改**（2026-11-03，"第二章"会话）：报告 `docs/reviews/audit-ch2-20261103/`。稻草人第一次走路（`ScarecrowFirstSteps`：滑下杆子、瘫坐、站起、绊一下、走稳，音乐等他）；玉米回应她和视线、走稳时起风（`CornField`）；光和天用第一章的；玉米提亮、地块扩大约两倍；橙石头换苔石。没有试玩。**全局教训：编辑模式连续采样时 `Camera.Render` 不更新蒙皮，要设 `SkinnedMeshRenderer.forceMatrixRecalculationPerRender = true`，否则人物停在旧姿势，骨骼数据却是对的。**
 - **大地图最后一轮**（2026-11-03，"大地图"会话）：主菜单（10 个成就）和 World 重建；第一到第四章饱和统一为 `Ch1DoorLight.k_OzSaturation`（第三、四章导演和 `WorldStreamer.Dress` 原来设回 0，过接缝会跳）；引用、材质、着色器、路面都查过，图在 `docs/reviews/world-20261103/`。没有试玩。
 - **World 的太阳过渡**（2026-11-03，"大地图"会话）：地块 1 一直用第一章的太阳（`k_Ch1SunYaw`），过第一、二章接缝后 28 米内转回共用朝向（`WorldAtmosphere.k_FirstSunTurn`），其他光和接缝照旧。开门第一眼对比图 `docs/reviews/world-20261103/first_look_world.png`。没有试玩。
