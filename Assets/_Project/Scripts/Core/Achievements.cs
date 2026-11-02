@@ -30,6 +30,8 @@ namespace YBR.Core
             new("draw_water", 2),      // Chapter 2's well: drew a pail of water for the bag (WellDraw)
             new("area_ahead", 2),      // Chapter 2: walked the wrong road to its end ("Let's explore the area ahead of us later!")
             new("kalidah_dare", 4),    // Chapter 4: stood still and stared a Kalidah in the face, and was knocked flat ("Asking for It")
+            new("poppy_sniff", 5),     // Chapter 5: smelled the big bloom by the bank, and Toto sneezed
+            new("green_penny", 6),     // Chapter 6: tried to buy a green lemonade with no green penny, and the child gave her one
             new("bread_carried", 7),   // The Witch's fight: walked in with bread in the bag (BattleBag; the fight isn't made yet)
             new("bread_heal", 7),      // The Witch's fight: ate the bread to get better (BattleBag; the fight isn't made yet)
             new("water_witch", 7),     // The Witch's fight: threw the pail she had drawn long before (BattleBag; the fight isn't made yet)

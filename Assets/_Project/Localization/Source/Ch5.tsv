@@ -9,7 +9,7 @@ ch5_spk_stork	鹳	Stork
 ch5_spk_queen	田鼠女王	Queen of the Mice
 # Opening pages
 ch5_intro_1	这一晚他们睡得很好。第二天早上，多萝西醒来时精神饱满，充满希望。她在河边的树上摘了桃子和李子当早餐。身后是他们平安走出来的黑森林，前面是一片阳光明媚的美丽田野，像在召唤他们去翡翠城。	Our little party of travelers awakened the next morning refreshed and full of hope, and Dorothy breakfasted like a princess off peaches and plums from the trees beside the river. Behind them was the dark forest they had passed safely through, and before them was a lovely, sunny country that seemed to beckon them on to the Emerald City.
-ch5_intro_2	当然，宽阔的大河把他们和这片美丽的田野隔开了。要过河，就得先做一只木筏。	To be sure, the broad river now cut them off from this beautiful land. To cross it, they would first have to build a raft.
+ch5_intro_2	他们沿着河走了一整天，太阳渐渐偏西。宽阔的大河还是把他们和这片美丽的田野隔开了。要过河，就得先做一只木筏。	They walked beside it all day, and the sun was getting low. To be sure, the broad river still cut them off from this beautiful land. To cross it, they would first have to build a raft.
 # 5-1 The south bank: the raft (Musing: they move on by themselves)
 ch5_dor_001	河那么宽，水流得那么急。	The river is so wide, and it runs so fast.
 ch5_sc_001	铁皮人会给我们做一只木筏的。只要再砍几棵树。	The Tin Woodman will build us a raft. He only needs a few more trees.
@@ -23,7 +23,6 @@ ch5_dor_002	托托，别怕，有我在。	Don't be scared, Toto. I'm here.
 # 5-2 Aboard and down the river
 ch5_sc_003	我和铁皮人撑杆，多萝西站在中间。	The Tin Woodman and I will pole. Dorothy, stand in the middle.
 ch5_lion_001	我待在后面。我……我有点怕水。	I'll stay at the back. I... I'm a little afraid of water.
-ch5_narr_aboard	大家都上了木筏，狮子待在最后头。稻草人和铁皮人拿着长长的杆子，撑着木筏离了岸。	They were all aboard, the Lion at the very back. The Scarecrow and the Tin Woodman had long poles in their hands, and they pushed the raft off from the bank.
 ch5_narr_current	起初一切顺利。可到了河中央，急流把木筏冲向下游，离黄砖路越来越远。河水越来越深，长杆几乎够不到河底了。	They got along quite well at first, but when they reached the middle of the river the swift current swept the raft downstream, farther and farther away from the road of yellow brick. And the water grew so deep that the long poles would not touch the bottom.
 ch5_narr_pole	稻草人使劲一撑，杆子插进了河泥里。他还没来得及拔出来，也没来得及松手，木筏就被冲走了——可怜的稻草人只好抱着杆子，挂在河中央。	The Scarecrow pushed so hard on his pole that it stuck fast in the mud at the bottom of the river. Then, before he could pull it out again, or let go, the raft was swept away, and the poor Scarecrow was left clinging to the pole in the middle of the river.
 ch5_sc_004	再见了！	Good-bye!
@@ -35,7 +34,6 @@ ch5_lion_002	我们必须靠岸。我想我可以游过去，你们抓住我的�
 ch5_lion_003	我会怕的。可是……我游。	I shall be afraid. But... I will swim.
 ch5_narr_tow	狮子跳进水里，拖着木筏拼命朝岸边游去。他虽然很壮，这活儿也累得够呛。	So the Lion sprang into the water and swam with all his might toward the shore, the raft behind him. It was hard work, although he was so big.
 ch5_lion_004	抓住我的尾巴！抓紧了！	Take hold of my tail! Hold tight!
-ch5_narr_ashore	渐渐地，木筏离开了急流，靠上了岸。大家终于踏上了美丽的绿草地，可他们已经被冲到离黄砖路很远的下游了。	By and by they were drawn out of the current, and the raft came in to the bank. At last they stepped upon the pretty green grass, but the stream had carried them a long way past the road of yellow brick.
 ch5_dor_005	你游过来了。狮子，你真了不起。	You swam the whole way. Lion, you were wonderful.
 ch5_tin_005	路在上游。我们沿河往回走。	The road lies upstream. We will walk back along the bank.
 # 5-3 Back along the bank: the stork
@@ -49,7 +47,6 @@ ch5_dor_008	我知道。可我们丢了稻草人，正想着怎么把他找回�
 ch5_stork_003	他在哪儿？	Where is he?
 ch5_dor_008b	在河里，抱着那根杆子。	Over there in the river, clinging to the pole.
 ch5_stork_004	要不是他又大又重，我就替你们把他带回来了。看样子他全是稻草塞的，倒是挺轻。我去试试。	If he wasn't so big and heavy I would get him for you. But he seems to be stuffed with straw, and is quite light. I will try.
-ch5_narr_stork	鹳飞到河上空，用爪子抓住稻草人，把他提到了空中，又放回岸上，放在多萝西、狮子、铁皮人和托托身边。	So the Stork flew into the air and over the water, caught the Scarecrow in her claws, carried him up into the air and back to the bank, where Dorothy and the Lion and the Tin Woodman and Toto were.
 ch5_sc_005	我还以为要永远待在河里了。谢谢你，好心的鹳。要是我能得到脑子，一定再来找你，报答你。	I was afraid I should have to stay in the river forever. But the kind Stork saved me, and if I ever get any brains I shall find the Stork again and do her some kindness in return.
 ch5_stork_005	不用谢。我喜欢帮有难处的人。我得走了，孩子们还在窝里等我呢。希望你们能找到翡翠城，奥兹会帮你们的。	That's all right. I always like to help anyone in trouble. But I must go now, for my babies are waiting in the nest for me. I hope you will find the Emerald City and that Oz will help you.
 ch5_sc_005b	回去的路上，我再也不碰撑杆了。	I shan't touch a pole again, all the way back.
@@ -88,7 +85,6 @@ ch5_sc_009	不会的。这只狮子是胆小鬼。他是我们的朋友，一根
 ch5_tin_011	我这就做。我的斧头很快。	I will make it now. My axe is quick.
 ch5_narr_truck	铁皮人砍了些树枝，做成一辆小推车：四个木头轮子，一根横杆。田鼠们在横杆前面排好了队。	The Tin Woodman chopped some branches and made a little truck, with four wooden wheels and a shaft. The mice lined up in ranks before the shaft.
 ch5_narr_haul	小推车比田鼠大一千倍，可它们一起拉，车就轻快地跑了起来。狮子上了车，田鼠们又把他拉出了花田。	Although the truck was a thousand times bigger than any of the mice, they all pulled together and it moved along easily. The Lion went onto the truck, and the mice drew him out of the poppy bed.
-ch5_narr_mice_go	狮子被拉到了草地上，可以呼吸新鲜的空气了。田鼠们一溜烟穿过草地，跑回家去了。	The Lion was drawn out to the green fields, where he could breathe the sweet, fresh air again. Then the mice scampered away through the grass to their homes.
 ch5_queen_008	你们要是再需要我们，就到田里来吹这个哨子，我们会马上来帮你们。再见！	If ever you need us again, come out into the field and call, and we shall hear you and come to your assistance. Good-bye!
 ch5_dor_014	谢谢你，女王陛下。	Thank you, Your Majesty.
 ch5_queen_009	把这个留着：一个小哨子。一吹，我们就来。	Keep this: a little whistle. Blow it, and we shall come.
@@ -98,7 +94,6 @@ ch5_lion_006	我跑得飞快，可那些花还是比我快。你们是怎么把�
 ch5_dor_016	是田鼠们。几千只，拉着铁皮人做的小车。	The field mice did it. Thousands of them, pulling a little truck the Tin Woodman made.
 ch5_lion_007	田鼠？我一直以为自己是百兽之王，原来救我的是这么小的东西。	Field mice? I have always thought myself the King of Beasts, and it was such little creatures that saved me.
 ch5_sc_009b	小也没关系。他们是朋友。	Small doesn't matter. They are friends.
-ch5_lion_008	真是一个奇怪的世界。	What a strange world it is.
 ch5_tin_012	是的。而你还活着。	It is. And you are alive.
 ch5_lion_009	活着。我真高兴。	Alive. I am very glad of it.
 ch5_dor_017	那我们走吧。路在那边。	Then let's go on. The road is just there.
@@ -121,6 +116,9 @@ ch5_obj_watch	看田鼠们把狮子拉出来	Watch the field mice haul the Lion 
 ch5_obj_onward	沿黄砖路往北走	Follow the yellow brick road north
 # Prompts
 ch5_prompt_chop	F  砍这棵树	F  Chop this tree
+ch5_prompt_sniff	F  闻一闻	F  Smell it
+ch5_dor_sniff	好香啊。这么红的花，我还从没见过。	How sweet it smells! I never saw flowers so red.
+ch5_narr_sniff	托托也把鼻子凑了过来，打了个大喷嚏，委屈地看着她，好像都是她的错。	Toto put his nose in too, sneezed enormously, and looked up at her as if it were all her fault.
 ch5_prompt_board	F  上木筏	F  Board the raft
 ch5_prompt_tail	F  抓住他的尾巴	F  Take hold of his tail
 ch5_prompt_wildcat	F  请铁皮人赶走野猫	F  Ask the Tin Woodman to drive it off

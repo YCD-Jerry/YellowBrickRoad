@@ -125,7 +125,7 @@ namespace YBR.EditorTools
             var river = BuildCh5River(land);
             var raftTrees = new List<RaftTree>();
             for (int i = 0; i < k_RaftTrees.Length; i++)
-                raftTrees.Add(BuildRaftTree(land, "RaftTree" + (i + 1), k_RaftTrees[i], 5.5f + i * 0.4f, Ch5("ch5_prompt_chop")));
+                raftTrees.Add(BuildRaftTree(land, "RaftTree" + (i + 1), k_RaftTrees[i], 5.5f + i * 0.4f, Ch5("ch5_prompt_chop"), 3100 + i * 13));
             var raft = BuildRaft(land, k_RaftAt, Ch5("ch5_prompt_board"));
             var routeMarkers = new GameObject("RaftRoute").transform;
             routeMarkers.SetParent(land);
@@ -138,6 +138,23 @@ namespace YBR.EditorTools
             var poleTin = BuildPole(land, "SM_Pole_Tin");
             var stork = BuildStork(land, out var storkGrip, out var storkFlight);
             var wildcat = BuildWildcat(land, OnGround5(k_WildcatFrom.x, k_WildcatFrom.y));
+            // The big bloom by the bank, a head taller than the field: F to smell it (not asked for; hidden achievement). Not solid.
+            var sniffAt = OnGround5(k_StorkDrop.x + 3f, k_StorkDrop.y + 0.6f);
+            var bloom = (GameObject)PrefabUtility.InstantiatePrefab(PropModel("Assets/_Project/Art/Environment/Ch5/SM_Poppy.fbx"), land);
+            bloom.name = "BigBloom";
+            bloom.transform.SetPositionAndRotation(sniffAt, Quaternion.Euler(0f, 30f, 0f));
+            bloom.transform.localScale *= 2.4f;
+            foreach (var part in bloom.GetComponentsInChildren<Transform>())
+                part.gameObject.layer = k_IgnoreRaycastLayer;
+            foreach (var part in bloom.GetComponentsInChildren<Collider>())
+                Object.DestroyImmediate(part);
+            var bloomLook = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            bloomLook.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Environment/Ch5/T_Poppy_BaseColor.png"));
+            AssetDatabase.DeleteAsset("Assets/_Project/Art/Environment/Ch5/BigBloom.mat");
+            AssetDatabase.CreateAsset(bloomLook, "Assets/_Project/Art/Environment/Ch5/BigBloom.mat");
+            foreach (var look in bloom.GetComponentsInChildren<Renderer>())
+                look.sharedMaterial = bloomLook;
+            var sniffPoppy = Spot("SniffPoppy", land, sniffAt + Vector3.up * 1.1f, Ch5("ch5_prompt_sniff"), 2.2f, bloom.GetComponentInChildren<Renderer>());
             var mouseTemplate = BuildMouse(land, "SM_FieldMouse", OnGround5(k_QueenFrom.x + 1f, k_QueenFrom.y + 1f), false);
             mouseTemplate.gameObject.SetActive(false);
             var queen = BuildMouse(land, "SM_MouseQueen", OnGround5(k_QueenFrom.x, k_QueenFrom.y), true);
@@ -265,6 +282,7 @@ namespace YBR.EditorTools
             Set(director, "m_StorkFlight", storkFlight);
             Set(director, "m_Wildcat", wildcat);
             Set(director, "m_DriveWildcat", driveWildcat);
+            Set(director, "m_SniffPoppy", sniffPoppy);
             Set(director, "m_MouseTemplate", mouseTemplate);
             Set(director, "m_Queen", queen);
             Set(director, "m_Truck", truck);
@@ -331,7 +349,18 @@ namespace YBR.EditorTools
             EditorUtility.SetDirty(river);
             Mat("Ch5_Bark", new Color(0.36f, 0.26f, 0.16f));
             Mat("Ch5_Leaves", new Color(0.24f, 0.46f, 0.18f));
-            Mat("Ch5_Raft", new Color(0.56f, 0.42f, 0.26f));
+            // The raft's logs and the truck's limbs: the Quaternius bark, so they read as the trees they were cut from.
+            var bark = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/ThirdParty/Quaternius_StylizedNature/Textures/Bark_NormalTree.png");
+            foreach (var (wood, colour) in new[] { ("Ch5_Raft", new Color(0.92f, 0.82f, 0.68f)), ("Ch5_Truck", new Color(0.86f, 0.76f, 0.62f)) })
+            {
+                var look = Mat(wood, colour);
+                if (bark == null)
+                    continue;
+                look.SetTexture("_BaseMap", bark);
+                look.SetTextureScale("_BaseMap", new Vector2(1.5f, 2f));
+                look.SetFloat("_Smoothness", 0.15f);
+                EditorUtility.SetDirty(look);
+            }
             Mat("Ch5_Rope", new Color(0.7f, 0.6f, 0.4f));
             Mat("Ch5_Pole", new Color(0.62f, 0.5f, 0.32f));
             Mat("Ch5_Stork", new Color(0.95f, 0.95f, 0.93f));
@@ -342,7 +371,6 @@ namespace YBR.EditorTools
             Mat("Ch5_QueenFur", new Color(0.7f, 0.66f, 0.62f));
             Mat("Ch5_MouseEar", new Color(0.85f, 0.6f, 0.6f));
             Metal("Ch5_Crown", new Color(0.95f, 0.78f, 0.25f), 0.8f, 0.9f);
-            Mat("Ch5_Truck", new Color(0.52f, 0.38f, 0.22f));
             Mat("Ch5_TruckDark", new Color(0.3f, 0.22f, 0.14f));
             Metal("Ch5_Whistle", new Color(0.85f, 0.87f, 0.9f), 0.85f, 0.95f);
             // Scarlet, saturated: "so bright in colour they almost dazzled Dorothy's eyes" (book VIII).

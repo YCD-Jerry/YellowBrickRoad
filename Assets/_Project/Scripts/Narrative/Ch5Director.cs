@@ -88,6 +88,7 @@ namespace YBR.Narrative
         [SerializeField] Transform[] m_RaftRoute;
         [SerializeField] Transform[] m_RaftDrift;
         [SerializeField] Transform[] m_RaftTow;
+        Transform m_PoleGrip;
         [SerializeField] Transform m_PoleStuck;
         [SerializeField] Transform m_PoleScarecrow;
         [SerializeField] Transform m_PoleTin;
@@ -104,6 +105,8 @@ namespace YBR.Narrative
         [SerializeField] StorkFlight m_StorkFlight;
         [SerializeField] Transform m_Wildcat;
         [SerializeField] Interactable m_DriveWildcat;
+        /// <summary>The big bloom by the bank: nothing asks her to smell it (hidden achievement).</summary>
+        [SerializeField] Interactable m_SniffPoppy;
         [SerializeField] Transform m_MouseTemplate;
         [SerializeField] Transform m_Queen;
         [SerializeField] Transform m_Truck;
@@ -145,6 +148,8 @@ namespace YBR.Narrative
             foreach (var spot in m_ChopTrees)
                 if (spot != null)
                     spot.enabled = false;
+            if (m_SniffPoppy != null)
+                m_SniffPoppy.Interacted += SniffedPoppy;
             foreach (var spot in new[] { m_BoardRaft, m_GrabTail, m_DriveWildcat })
                 if (spot != null)
                     spot.enabled = false;
@@ -252,6 +257,27 @@ namespace YBR.Narrative
             // Left mid-poppies (the map, a reload): never carry the drowsy slow-down into the next scene.
             if (!GamePause.IsPaused)
                 Time.timeScale = 1f;
+            Shader.SetGlobalVector(k_PoppySleeper, Vector4.zero);
+        }
+
+        static readonly int k_PoppySleeper = Shader.PropertyToID("_PoppySleeper");
+
+        /// <summary>Smelling the big bloom (the player's own idea): Toto sneezes.</summary>
+        void SniffedPoppy(Interactable spot)
+        {
+            spot.Interacted -= SniffedPoppy;
+            spot.enabled = false;
+            StartCoroutine(Sniff());
+        }
+
+        IEnumerator Sniff()
+        {
+            m_Hud.Say(Dorothy, L("ch5_dor_sniff"), 3f);
+            yield return new WaitForSeconds(3f);
+            m_TotoBark.Bark();
+            m_Hud.Say(null, L("ch5_narr_sniff"), 4f);
+            if (GameSettings.UnlockAchievement("poppy_sniff"))
+                yield return m_Hud.ShowAchievement(UI("ach_poppy_sniff"));
         }
 
         /// <summary>The poppies' slow-down, never while the pause menu holds time at 0 (it puts back what it found).</summary>
@@ -700,7 +726,6 @@ namespace YBR.Narrative
                 yield return null;
             }
             SeatDorothy(m_RaftSeats[0]);
-            yield return m_Hud.ShowNarration(null, L("ch5_narr_aboard"));
 
             // Poling across: both poles dip, the raft slides north.
             var polingScarecrow = StartCoroutine(Poling(m_PoleScarecrow, m_Scarecrow, 7.5f));
@@ -710,8 +735,13 @@ namespace YBR.Narrative
             // The pole sticks fast in the mud; he hangs on it while the raft goes on without him.
             m_PoleScarecrow.SetParent(m_HomeParents[m_Scarecrow], true);
             m_PoleScarecrow.SetPositionAndRotation(m_PoleStuck.position, Quaternion.Euler(-8f, 0f, 6f));
-            m_Scarecrow.SetParent(m_PoleScarecrow, true);
-            m_Scarecrow.SetLocalPositionAndRotation(new Vector3(0f, 1.9f, -0.2f), Quaternion.Euler(-12f, 180f, 0f));
+            // He clings to its top by one arm (book VIII), looking after the raft, his legs loose over the water.
+            m_Scarecrow.SetParent(m_HomeParents[m_Scarecrow], true);
+            m_PoleGrip = new GameObject("PoleGrip").transform;
+            m_PoleGrip.SetParent(m_PoleScarecrow, false);
+            m_PoleGrip.localPosition = new Vector3(0f, 3.8f, -0.05f);
+            m_Scarecrow.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(m_Raft.position - m_Scarecrow.position, Vector3.up));
+            m_Scarecrow.GetComponent<HangFromGrip>().Begin(m_PoleGrip);
             AudioDirector.PlayAt("SFX-23", m_PoleStuck.position, 0.5f);
             yield return m_Hud.ShowNarration(null, L("ch5_narr_current"), L("ch5_narr_pole"));
             var drifting = StartCoroutine(RaftAlong(m_RaftDrift, 2.6f));
@@ -752,7 +782,6 @@ namespace YBR.Narrative
             yield return RaftAlong(m_RaftTow, 1.7f);
             yield return swim;
             AudioDirector.PlayAt("SFX-23", m_Raft.position, 0.5f);
-            yield return m_Hud.ShowNarration(null, L("ch5_narr_ashore"));
             // Ashore: the walls back, everyone onto the bank and the mesh there.
             var landing = m_Landing.position;
             var facing = Quaternion.Euler(0f, -90f, 0f);     // west, back toward the road
@@ -803,13 +832,11 @@ namespace YBR.Narrative
                 (Stork, L("ch5_stork_003")), (Dorothy, L("ch5_dor_008b")), (Stork, L("ch5_stork_004")));
             // Up off the bank and out to the pole; she hangs over him, takes him by the arm (book VIII) and labours
             // back, legs down, beating hard with no glide, his legs trailing, and lets him down on the bank.
-            var pole = m_Scarecrow.position;
-            yield return m_StorkFlight.Fly(pole + Vector3.up * 1.75f, 2.2f, 7f, true, false);
+            var pole = m_PoleGrip.position;
+            yield return m_StorkFlight.Fly(pole + (m_Stork.position - m_StorkGrip.position), 2.2f, 7f, true, false);
             yield return m_StorkFlight.Hover(0.5f);
-            var home = m_HomeParents.TryGetValue(m_Scarecrow, out var parent) ? parent : null;
-            m_Scarecrow.SetParent(home, true);
             var hang = m_Scarecrow.GetComponent<HangFromGrip>();
-            hang.Begin(m_StorkGrip);
+            hang.Regrip(m_StorkGrip);
             AudioDirector.PlayAt("SFX-23", pole, 0.4f);
             yield return m_StorkFlight.Hover(0.45f);
             yield return m_StorkFlight.Fly(Grounded(bank) + Vector3.up * 1.8f, 3.2f, 5.5f, false, false, true);
@@ -819,7 +846,6 @@ namespace YBR.Narrative
             // Then she comes down beside them for her word.
             yield return m_StorkFlight.Fly(Grounded(bank + new Vector3(2.4f, 0f, 1.4f)), 0.6f, 3.5f, false, true);
             yield return Face(m_Stork, m_Scarecrow.position, 0.3f);
-            yield return m_Hud.ShowNarration(null, L("ch5_narr_stork"));
             yield return Conversation((Scarecrow, L("ch5_sc_005")), (Stork, L("ch5_stork_005")));
             StartCoroutine(StorkLeaves(bank));
             yield return Musing(4f, (Scarecrow, L("ch5_sc_005b")));
@@ -838,13 +864,14 @@ namespace YBR.Narrative
         void SetDrowsy(float k)
         {
             if (m_Adjustments != null)
-                m_Adjustments.postExposure.value = Mathf.Lerp(m_RestExposure, m_RestExposure - 1.6f, k);
+                m_Adjustments.postExposure.value = Mathf.Lerp(m_RestExposure, m_RestExposure - 0.75f, k);
             if (m_Vignette != null)
             {
-                m_Vignette.color.value = Color.Lerp(m_RestVignette, new Color(0.45f, 0.02f, 0.02f), k);
-                m_Vignette.intensity.value = Mathf.Lerp(m_RestVignetteStrength, 0.62f, k);
+                m_Vignette.color.value = Color.Lerp(m_RestVignette, new Color(0.5f, 0.08f, 0.06f), k);
+                m_Vignette.intensity.value = Mathf.Lerp(m_RestVignetteStrength, 0.5f, k);
             }
             m_Player.SpeedMultiplier = Mathf.Lerp(1f, 0.38f, k);
+            Shader.SetGlobalVector(k_PoppySleeper, new Vector4(Player.position.x, Player.position.y, Player.position.z, k));
             SetTimeScale(Mathf.Lerp(1f, 0.82f, k));
         }
 
@@ -1032,7 +1059,7 @@ namespace YBR.Narrative
             m_Truck.gameObject.SetActive(true);
             m_Truck.rotation = Quaternion.Euler(0f, 90f, 0f);     // its shaft toward the poppies (east)
             AudioDirector.PlayAt("SFX-25", m_Truck.position, 0.6f);
-            yield return m_Hud.ShowNarration(null, L("ch5_narr_truck"));
+            m_Hud.Say(null, L("ch5_narr_truck"), 4.5f);
             // Harnessed in ranks before the shaft: the mice take their places and the truck rolls to the Lion.
             // Pulled up alongside him on the river side, the team past him, so no mouse runs through the Lion.
             var lionBed = m_Lion.position;
@@ -1065,13 +1092,13 @@ namespace YBR.Narrative
                 float angle = (mouse.GetInstanceID() % 360) * Mathf.Deg2Rad;
                 StartCoroutine(MouseLeaves(mouse, Grounded(mouse.position + new Vector3(Mathf.Cos(angle) * 14f, 0f, 6f + Mathf.Abs(Mathf.Sin(angle)) * 14f))));
             }
-            yield return m_Hud.ShowNarration(null, L("ch5_narr_mice_go"));
             yield return Conversation((Queen, L("ch5_queen_008")), (Dorothy, L("ch5_dor_014")), (Queen, L("ch5_queen_009")));
             m_Whistle.SetActive(true);
             yield return Conversation((Dorothy, L("ch5_dor_015")));
             yield return MouseLeaves(m_Queen, Grounded(m_Queen.position + new Vector3(6f, 0f, 9f)));
             // The Lion wakes, after a while.
-            yield return m_Hud.ShowNarration(null, L("ch5_narr_lion_wakes"));
+            m_Hud.Say(null, L("ch5_narr_lion_wakes"), 3.5f);
+            yield return new WaitForSeconds(2f);
             for (float t = 0f; t < 1.0f; t += Time.deltaTime)
             {
                 m_LionVisual.localRotation = Quaternion.Slerp(Quaternion.Euler(0f, 0f, 78f), Quaternion.identity, Mathf.SmoothStep(0f, 1f, t));
@@ -1082,7 +1109,7 @@ namespace YBR.Narrative
             m_LionFollower.enabled = true;
             yield return Face(m_Lion, Player.position, 0.3f);
             yield return Conversation((Lion, L("ch5_lion_006")), (Dorothy, L("ch5_dor_016")), (Lion, L("ch5_lion_007")), (Scarecrow, L("ch5_sc_009b")),
-                (Lion, L("ch5_lion_008")), (TinMan, L("ch5_tin_012")), (Lion, L("ch5_lion_009")), (Dorothy, L("ch5_dor_017")));
+                (TinMan, L("ch5_tin_012")), (Lion, L("ch5_lion_009")), (Dorothy, L("ch5_dor_017")));
             m_Whistle.SetActive(false);        // into her pocket; it comes out again in a later chapter
             m_TotoAnim?.SetSitting(false);
             FollowAll();

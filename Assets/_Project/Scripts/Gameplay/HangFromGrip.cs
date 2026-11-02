@@ -26,6 +26,13 @@ namespace YBR.Gameplay
             enabled = true;
         }
 
+        /// <summary>From one thing to another without easing back through his standing pose (the pole to her claws).</summary>
+        public void Regrip(Transform grip)
+        {
+            m_Grip = grip;
+            m_LastGrip = grip.position;
+        }
+
         public void End()
         {
             m_Grip = null;

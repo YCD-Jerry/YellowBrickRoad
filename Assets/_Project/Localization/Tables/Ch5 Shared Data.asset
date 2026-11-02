@@ -495,6 +495,18 @@ MonoBehaviour:
     m_Key: ch5_narr_be_tin
     m_Metadata:
       m_Items: []
+  - m_Id: 2180177881718784
+    m_Key: ch5_prompt_sniff
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2180177961410560
+    m_Key: ch5_dor_sniff
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2180177965604864
+    m_Key: ch5_narr_sniff
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

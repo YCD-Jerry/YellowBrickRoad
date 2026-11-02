@@ -531,6 +531,22 @@ MonoBehaviour:
     m_Key: ui_prompt_draw
     m_Metadata:
       m_Items: []
+  - m_Id: 3799841476960256
+    m_Key: ach_poppy_sniff
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3799841573429248
+    m_Key: ach_poppy_sniff_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3799841573429249
+    m_Key: ach_green_penny
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3799841581817856
+    m_Key: ach_green_penny_line
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

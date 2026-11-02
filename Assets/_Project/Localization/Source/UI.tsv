@@ -109,6 +109,10 @@ ach_water_witch_line	决战：把早就打好的那桶水直接泼了过去。	T
 ui_prompt_draw	F  打水	F  Draw water
 ach_kalidah_dare	自寻死路	Asking for It
 ach_kalidah_dare_line	第四章：站在卡利达面前一动不动，盯着它看。	Chapter Four: stood still and stared a Kalidah in the face.
+ach_poppy_sniff	好香好香	A Very Sweet Smell
+ach_poppy_sniff_line	第五章：凑近闻了闻那朵大罂粟，托托打了个喷嚏。	Chapter Five: smelled the big poppy, and Toto sneezed.
+ach_green_penny	一个绿便士	One Green Penny
+ach_green_penny_line	第六章：想买绿柠檬水却没有钱，孩子把自己的绿便士给了她。	Chapter Six: had no money for a green lemonade, and a child gave her a green penny.
 ach_title	成就	Achievements
 ach_done	已达成	Done
 ach_locked	还没有	Not yet

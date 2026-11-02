@@ -168,31 +168,49 @@ namespace YBR.EditorTools
         }
 
         /// <summary>
-        /// A small tree on the south bank the Tin Woodman fells for the raft: a solid trunk (capsule,
-        /// kinematic root so the director can tip it) with a round crown. Pivot at its foot; ignored
-        /// layer (the NavMesh is baked from the ground only, and it goes away once it is chopped).
+        /// A tree on the south bank the Tin Woodman fells for the raft: one of the forest's own trees, not the
+        /// tall kind (it is to be felled by three blows), on a kinematic root so the director can tip it. Pivot
+        /// at its foot; ignored layer (the NavMesh is baked from the ground only, and it goes away once it is
+        /// chopped). Solid: its own trunk capsule.
         /// </summary>
-        static RaftTree BuildRaftTree(Transform parent, string name, Vector3 at, float height, UnityEngine.Localization.LocalizedString prompt)
+        static RaftTree BuildRaftTree(Transform parent, string name, Vector3 at, float height, UnityEngine.Localization.LocalizedString prompt, int seed)
         {
             var ground = OnGround5(at.x, at.z);
             var tree = new GameObject(name) { layer = k_IgnoreRaycastLayer };
             tree.transform.SetParent(parent);
             tree.transform.position = ground;
             tree.AddComponent<Rigidbody>().isKinematic = true;
-            const float radius = 0.22f;
-            var trunk = Cyl("Trunk", tree.transform, new Vector3(0f, height / 2f, 0f), radius, height, "Ch5_Bark");
-            var capsule = tree.AddComponent<CapsuleCollider>();
-            capsule.center = new Vector3(0f, height / 2f, 0f);
-            capsule.radius = radius + 0.08f;
-            capsule.height = height + 0.2f;
-            Ball("Crown", tree.transform, new Vector3(0f, height + 0.6f, 0f), 2.6f, "Ch5_Leaves");
-            Ball("Crown", tree.transform, new Vector3(0.7f, height - 0.3f, 0.4f), 1.8f, "Ch5_Leaves");
+            GameObject model = null;
+            for (int attempt = 0; attempt < 12 && model == null; attempt++)
+            {
+                var forest = new Forest(parent, seed + attempt * 97, (x, z) => OnGround5(x, z).y, null, null);
+                model = forest.Tree(ground, height / 7f);
+                var forestRoot = model != null ? model.transform.parent.parent : null;
+                if (model != null && model.name.Contains("Tall"))
+                {
+                    Object.DestroyImmediate(model);
+                    model = null;
+                }
+                if (model != null)
+                {
+                    tree.transform.position = model.transform.position;
+                    ground = model.transform.position;
+                    model.transform.SetParent(tree.transform, true);
+                }
+                if (forestRoot != null)
+                    Object.DestroyImmediate(forestRoot.gameObject);
+                else
+                    foreach (var left in parent.GetComponentsInChildren<Transform>(true).Where(t => t.name == "Forest" && t.parent == parent && t.childCount == 2 && t.GetChild(0).childCount == 0).ToArray())
+                        Object.DestroyImmediate(left.gameObject);
+            }
+            var capsule = model.GetComponentInChildren<CapsuleCollider>();
+            var trunk = model.GetComponentsInChildren<Renderer>().First(r => !r.name.EndsWith("_LOD1") && !r.name.EndsWith("_LOD2"));
             foreach (var child in tree.GetComponentsInChildren<Transform>())
                 child.gameObject.layer = k_IgnoreRaycastLayer;
             var toRoad = new Vector3(-Mathf.Sign(at.x == 0f ? 1f : at.x) * 1.6f, 0f, 0.4f);
             var stand = Marker(name + "Stand", parent, OnGround5(ground.x + toRoad.x, ground.z + toRoad.z));
             stand.LookAt(new Vector3(ground.x, stand.position.y, ground.z));
-            var chop = Spot("Chop" + name, parent, ground + new Vector3(0f, 1.0f, 0f), prompt, 3.2f, trunk.GetComponent<Renderer>());
+            var chop = Spot("Chop" + name, parent, ground + new Vector3(0f, 1.0f, 0f), prompt, 3.2f, trunk);
             return new RaftTree { Tree = tree.transform, Trunk = capsule, Chop = chop, Stand = stand };
         }
 
@@ -479,6 +497,7 @@ namespace YBR.EditorTools
             var root = new GameObject("SM_Wildcat") { layer = k_IgnoreRaycastLayer };
             root.transform.SetParent(parent);
             root.transform.position = feet;
+            root.AddComponent<Scurry>().Configure(0.07f, 2.6f, 7f);
             var capsule = root.AddComponent<CapsuleCollider>();
             capsule.direction = 2;
             capsule.center = new Vector3(0f, 0.3f, 0f);
@@ -509,6 +528,7 @@ namespace YBR.EditorTools
             var root = new GameObject(name) { layer = k_IgnoreRaycastLayer };
             root.transform.SetParent(parent);
             root.transform.position = feet;
+            root.AddComponent<Scurry>().Configure(0.022f, 16f, 9f);
             var visual = new GameObject("Visual").transform;
             visual.SetParent(root.transform, false);
             // The Tripo mice (one mesh for all forty field mice; the Queen has her own, crown and all).
@@ -538,8 +558,8 @@ namespace YBR.EditorTools
         }
 
         /// <summary>
-        /// SM_MouseTruck (book IX): the little truck the Tin Woodman makes, 1.2 x 2.2 m, a board on four
-        /// wheels, pivot at the bottom centre (the wheels' underside), not solid (the director drives it,
+        /// SM_MouseTruck (book IX: limbs with the leaves chopped off, four wheels cut from a trunk): 1.2 x 2.2 m,
+        /// five round limbs side by side on two axles, four sawn slices for wheels, a long shaft; pivot at the bottom centre (the wheels' underside), not solid (the director drives it,
         /// the Lion rides it); ignored layer; inactive until it is built. "Bed" is where the Lion lies.
         /// </summary>
         static Transform BuildMouseTruck(Transform parent, Vector3 at, out Transform bed)
@@ -547,14 +567,15 @@ namespace YBR.EditorTools
             var root = new GameObject("SM_MouseTruck") { layer = k_IgnoreRaycastLayer };
             root.transform.SetParent(parent);
             root.transform.position = at;
-            Slab("Board", root.transform, new Vector3(0f, 0.36f, 0f), new Vector3(1.2f, 0.1f, 2.2f), "Ch5_Truck");
+            for (int i = 0; i < 5; i++)
+                Cyl("Limb", root.transform, new Vector3(-0.48f + i * 0.24f, 0.36f, (i % 2) * 0.05f), 0.12f, 2.2f + (i % 3) * 0.07f, "Ch5_Truck", new Vector3(90f, 0f, 0f)).layer = k_IgnoreRaycastLayer;
             foreach (var (x, z) in new[] { (-0.62f, -0.75f), (0.62f, -0.75f), (-0.62f, 0.75f), (0.62f, 0.75f) })
                 Cyl("Wheel", root.transform, new Vector3(x, 0.2f, z), 0.2f, 0.1f, "Ch5_TruckDark", new Vector3(0f, 0f, 90f)).layer = k_IgnoreRaycastLayer;
-            Slab("Axle", root.transform, new Vector3(0f, 0.2f, -0.75f), new Vector3(1.3f, 0.05f, 0.05f), "Ch5_TruckDark");
-            Slab("Axle", root.transform, new Vector3(0f, 0.2f, 0.75f), new Vector3(1.3f, 0.05f, 0.05f), "Ch5_TruckDark");
-            Slab("Shaft", root.transform, new Vector3(0f, 0.3f, 1.6f), new Vector3(0.06f, 0.06f, 1.0f), "Ch5_Truck");
+            foreach (float z in new[] { -0.75f, 0.75f })
+                Cyl("Axle", root.transform, new Vector3(0f, 0.2f, z), 0.035f, 1.3f, "Ch5_TruckDark", new Vector3(0f, 0f, 90f)).layer = k_IgnoreRaycastLayer;
+            Cyl("Shaft", root.transform, new Vector3(0f, 0.32f, 1.7f), 0.04f, 1.2f, "Ch5_Truck", new Vector3(90f, 0f, 0f)).layer = k_IgnoreRaycastLayer;
             bed = Marker("Bed", root.transform, Vector3.zero);
-            bed.localPosition = new Vector3(0f, 0.41f, 0f);
+            bed.localPosition = new Vector3(0f, 0.48f, 0f);
             foreach (var child in root.GetComponentsInChildren<Transform>())
                 child.gameObject.layer = k_IgnoreRaycastLayer;
             root.SetActive(false);

@@ -56,8 +56,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 930078724
-    m_Localized: To be sure, the broad river now cut them off from this beautiful
-      land. To cross it, they would first have to build a raft.
+    m_Localized: They walked beside it all day, and the sun was getting low. To be
+      sure, the broad river still cut them off from this beautiful land. To cross
+      it, they would first have to build a raft.
     m_Metadata:
       m_Items: []
   - m_Id: 930078725
@@ -574,6 +575,19 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 308677834694656
     m_Localized: You are the Tin Woodman now, axe in hand.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2180177881718784
+    m_Localized: F  Smell it
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2180177961410560
+    m_Localized: How sweet it smells! I never saw flowers so red.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2180177965604864
+    m_Localized: Toto put his nose in too, sneezed enormously, and looked up at her
+      as if it were all her fault.
     m_Metadata:
       m_Items: []
   references:

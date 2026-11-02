@@ -63,6 +63,8 @@ Shader "YBR/OzPoppy"
         SAMPLER(sampler_BaseMap);
         float4 _GrassPushers[8];
         float _GrassPusherCount;
+        // Set by Chapter 5's director: where she is (xyz) and how drowsy (w). The flowers lean to her and breathe.
+        float4 _PoppySleeper;
 
         #if defined(UNITY_INSTANCING_ENABLED)
             UNITY_INSTANCING_BUFFER_START(Plants)
@@ -141,6 +143,15 @@ Shader "YBR/OzPoppy"
                 flatten = max(flatten, f);
             }
             offset += push * _PushStrength * 0.45 * height;
+            if (_PoppySleeper.w > 0.001)
+            {
+                float2 toHer = _PoppySleeper.xz - rootWS.xz;
+                float herDistance = length(toHer);
+                float close = saturate(1.0 - herDistance / 9.0);
+                float breath = sin(_Time.y * 1.1 - herDistance * 0.9) * 0.5 + 0.5;
+                offset += toHer / max(herDistance, 0.3) * close * _PoppySleeper.w * (0.1 + 0.26 * breath) * h2;
+                offset += dir * _PoppySleeper.w * 0.07 * sin(_Time.y * 0.8 + dot(rootWS.xz, dir) * 0.45) * h2;
+            }
             positionWS.xz += offset;
             positionWS.y -= (length(offset) * 0.35 + flatten * _PushStrength * 0.2) * height;
             return positionWS;
