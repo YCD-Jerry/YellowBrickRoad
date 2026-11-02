@@ -2359,3 +2359,9 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 状态：待下单（2026-11-03，第一章审计）。现在是方块拼的框和面。
 - 要求：一块旧木框石板，正面留空，粉笔字另贴。比例和现有的一致（看 `Slate`）。
 - 输出：`concept/ART-227_slate_v1.png`，给 Tripo H3.1。
+
+### [ART-228] 序章升空旁白页 v2：游戏里的房子，在漩涡云的眼下面（GPT，序章）
+- 状态：待出图（2026-11-03，序章审计）。现在的 ART-053 v1 云很好，但房子是白墙，游戏里是棕色原木；翻页时对不上。
+- 参考：云和构图照 `SourceArt/concept/ART-053_narr_flight_v1.png`（团状云卷成漩涡，亮的眼在上方，四周暗角，木板和土块绕着飞）。房子照游戏截图 `docs/reviews/audit-ch0-20261103/lift_after.jpg` 最后一行和 `compare_yard.jpg`：深棕色横原木墙，木瓦屋顶，红砖烟囱，单扇木门，山墙一扇四格窗亮着暖黄的灯，房子下面带一块浅浅的泥土。
+- 要求：STYLE B，1536x1024，房子不大，放在画面中下部、眼在它上方。没有门廊，没有人，图里没有文字、水印和签名。1900 年原著，不用 1939 电影的任何东西。
+- 输出：`SourceArt/concept/ART-228_narr_flight_v2.png`。到货后序章会话替换 `Assets/_Project/Art/Narration/N_Flight.png`。
