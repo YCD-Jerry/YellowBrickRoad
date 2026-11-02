@@ -373,7 +373,7 @@ namespace YBR.WorldMap
             if (rig == null || rig.Player == null)
                 return;
             if (rig.Grade != null && (chapter > WorldLayout.First || !HasWorkingDirector(chapter)))
-                rig.Grade.SetSaturation(0f);
+                rig.Grade.SetSaturation(Ch1DoorLight.k_OzSaturation);
             if (chapter <= WorldLayout.First)
                 return;
             var player = rig.Player.transform;

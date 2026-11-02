@@ -152,7 +152,7 @@ namespace YBR.Narrative
             SetPlayerControl(false);
             m_Toto.Stay();
             m_ForestFog = ChapterFog;
-            m_Grade.SetSaturation(0f);
+            m_Grade.SetSaturation(Ch1DoorLight.k_OzSaturation);     // the same Oz as Chapter 2: at 0 the big map lost colour at the seam
 
             yield return LocalizationSettings.InitializationOperation;
             Sound?.SetAmbience(AudioDirector.Ambience.Oz);
