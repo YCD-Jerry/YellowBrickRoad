@@ -329,6 +329,7 @@ namespace YBR.EditorTools
             Set(atmosphere, "m_Camera", rig.Camera);
             Set(atmosphere, "m_VolumeA", lightA);
             Set(atmosphere, "m_VolumeB", lightB);
+            Set(atmosphere, "m_Sky", RenderSettings.skybox);
 
             // ---- The seams: a wall until both sides are ready, and a link for the NavMesh ----
             var gates = new List<Object>();

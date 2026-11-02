@@ -8,7 +8,7 @@ namespace YBR.WorldMap
     /// The big map's one sun, fog, sky and grading (docs/BIGMAP_DESIGN.md 1.5). It follows where Dorothy stands
     /// (the user, 2026-10-30: no visible join between chapters): inside a chapter its own light; within
     /// <see cref="SeamBlend.Band"/> metres of a seam a blend of the two chapters' by the same weight the ground and
-    /// grass use, half and half on the seam (the sky, which can't blend, changes there). The World's first frame
+    /// grass use, half and half on the seam (one sky over them all, which can't blend). The World's first frame
     /// takes the chapter's light at once. Directors that move the fog themselves (out of the forest) call
     /// StoryDirector.SetFog, which tells this to leave the fog alone until the next chapter begins; the fog then
     /// eases back to the blend instead of jumping.
@@ -22,6 +22,8 @@ namespace YBR.WorldMap
         [SerializeField] Volume m_VolumeB;
         [Tooltip("How fast the fog follows the blend (per second); it eases back after a director let it go.")]
         [SerializeField] float m_FogFollow = 1.5f;
+        [Tooltip("The one sky over all four chapters, since a sky can't be blended and the chapters' skies don't match. Empty: each chapter's own, changing on the seam.")]
+        [SerializeField] Material m_Sky;
 
         static WorldAtmosphere s_Instance;
         bool m_FogTaken;
@@ -101,6 +103,8 @@ namespace YBR.WorldMap
             Apply(from, chunkA.transform.rotation, to, chunkB.transform.rotation, w);
         }
 
+        Material Sky(ChunkAtmosphere chapter) => m_Sky != null ? m_Sky : chapter.Skybox;
+
         void Apply(ChunkAtmosphere a, Quaternion turnA, ChunkAtmosphere b, Quaternion turnB, float w)
         {
             if (m_Sun != null)
@@ -134,10 +138,10 @@ namespace YBR.WorldMap
                 m_Camera.clearFlags = lead.ClearFlags;
                 m_Camera.backgroundColor = Color.Lerp(a.Background, b.Background, w);
             }
-            // A sky can't be blended: it changes on the seam, where the fog is half one, half the other.
-            if (RenderSettings.skybox != lead.Skybox)
+            // A sky can't be blended: if the chapters have their own, it changes on the seam, where the fog is half one, half the other.
+            if (RenderSettings.skybox != Sky(lead))
             {
-                RenderSettings.skybox = lead.Skybox;
+                RenderSettings.skybox = Sky(lead);
                 DynamicGI.UpdateEnvironment();
             }
             // The two chapters' grading, crossfaded.
@@ -211,7 +215,7 @@ namespace YBR.WorldMap
                 if (!skySwapped && k >= 0.5f)
                 {
                     // A sky can't be blended; it changes halfway, under the fog's own change.
-                    RenderSettings.skybox = to.Skybox;
+                    RenderSettings.skybox = Sky(to);
                     DynamicGI.UpdateEnvironment();
                     skySwapped = true;
                 }
