@@ -361,6 +361,13 @@ namespace YBR.UI
             m_Notice = StartCoroutine(ShowNotice("ui_autoplay", s_AutoPlay ? "ui_autoplay_on" : "ui_autoplay_off"));
         }
 
+        /// <summary>
+        /// A finished localized string's text, read at once: the package frees the handle soon after it completes, and
+        /// reading .Result after a later yield threw and killed the story's coroutine (406d58a, 2026-11-02).
+        /// </summary>
+        static string TextOf(UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle<string> op) =>
+            op.IsValid() ? op.Result : null;
+
         /// <summary>How long auto-play leaves <paramref name="text"/> up: a moment plus its length, Chinese read by the character, English by the letter.</summary>
         static float ReadSeconds(string text)
         {
@@ -467,7 +474,7 @@ namespace YBR.UI
             m_LineText.Set(line);
 
             if (seconds <= 0f)
-                seconds = Mathf.Clamp(1.8f + (lineOp.Result?.Length ?? 0) * 0.07f, 2.5f, 6.5f);
+                seconds = Mathf.Clamp(1.8f + (TextOf(lineOp)?.Length ?? 0) * 0.07f, 2.5f, 6.5f);
 
             yield return FadeGroup(m_SubtitleGroup, 1f, 0.25f);
             yield return new WaitForSeconds(seconds);
@@ -539,6 +546,7 @@ namespace YBR.UI
             }
             var lineOp = line.GetLocalizedStringAsync();
             yield return lineOp;
+            float readSeconds = ReadSeconds(TextOf(lineOp));
             if (speaker != null)
                 m_SpeakerText.Set(speaker);
             else
@@ -550,7 +558,7 @@ namespace YBR.UI
                 yield return null;
             if (!m_TalkSkipped)
             {
-                var wait = autoSeconds > 0f ? WaitForAdvanceOr(autoSeconds) : WaitForAdvance(ReadSeconds(lineOp.Result));
+                var wait = autoSeconds > 0f ? WaitForAdvanceOr(autoSeconds) : WaitForAdvance(readSeconds);
                 while (!m_TalkSkipped && wait.MoveNext())
                     yield return wait.Current;
                 if (autoSeconds <= 0f && !m_TalkSkipped)
@@ -603,6 +611,7 @@ namespace YBR.UI
                 var image = images != null && i < images.Length ? images[i] : null;
                 var paragraphOp = paragraphs[i].GetLocalizedStringAsync();
                 yield return paragraphOp;
+                float readSeconds = ReadSeconds(TextOf(paragraphOp));
                 m_NarrationBody.Set(paragraphs[i]);
                 if (illustrated && m_IllustrationImage.texture != image)
                 {
@@ -617,7 +626,7 @@ namespace YBR.UI
                 yield return Skippable(FadeGroup(m_NarrationBodyGroup, 1f, 0.8f));
                 yield return Skippable(Wait(0.6f));
                 yield return Skippable(FadeGroup(m_ContinueGroup, 0.6f, 0.4f));
-                yield return Skippable(WaitForAdvance(ReadSeconds(paragraphOp.Result)));
+                yield return Skippable(WaitForAdvance(readSeconds));
                 if (!m_SkipRequested)
                     Audio.AudioDirector.PlayFlat("UI-01", 0.7f);
                 m_ContinueGroup.alpha = 0f;
