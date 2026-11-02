@@ -369,11 +369,11 @@ namespace YBR.Gameplay
                 m_StuckFor = 0f;
         }
 
-        /// <summary>He is put on a clear spot 5-8 m from her, outside the camera's frame. False if there is none just now.</summary>
+        /// <summary>He is put on a clear spot 4-7 m from her, outside the camera's frame. False if there is none just now.</summary>
         bool BringUpUnseen(Vector3 her)
         {
             float start = Random.value * 360f;
-            for (float radius = 5f; radius <= 8f; radius += 1.5f)
+            for (float radius = 4f; radius <= 7f; radius += 1.5f)
                 for (int i = 0; i < 12; i++)
                 {
                     var offset = Quaternion.Euler(0f, start + i * 30f, 0f) * Vector3.forward * radius;
@@ -464,11 +464,15 @@ namespace YBR.Gameplay
                 if (Vector3.Dot(side, fromHer) < 0f)
                     side = -side;
                 var spot = transform.position + side * 1.4f + along * 0.3f;
-                if (Vector3.ProjectOnPlane(ClearLine(transform.position, spot) - spot, Vector3.up).magnitude > 0.6f)
+                if (!FreeToStep(spot))
                 {
                     spot = transform.position - side * 1.4f + along * 0.3f;
-                    if (Vector3.ProjectOnPlane(ClearLine(transform.position, spot) - spot, Vector3.up).magnitude > 0.6f)
+                    if (!FreeToStep(spot))
+                    {
                         spot = transform.position + along * 1.6f;
+                        if (!FreeToStep(spot))
+                            spot = transform.position;      // nowhere to go: she is let through (k_LeanLimit)
+                    }
                 }
                 m_GivingWayUntil = Time.time + 0.9f;
                 m_Agent.isStopped = false;
@@ -478,6 +482,20 @@ namespace YBR.Gameplay
             }
             if (Time.time >= m_GivingWayUntil)
                 return false;
+            return true;
+        }
+
+        /// <summary>A clear walk from him, and no nearer to any door or interaction point once it is inside that one's room.</summary>
+        bool FreeToStep(Vector3 spot)
+        {
+            if (Vector3.ProjectOnPlane(ClearLine(transform.position, spot) - spot, Vector3.up).magnitude > 0.6f)
+                return false;
+            foreach (var point in KeepClear())
+            {
+                float there = Vector3.ProjectOnPlane(spot - point, Vector3.up).magnitude;
+                if (there < PartyStroll.k_KeepClear && there < Vector3.ProjectOnPlane(transform.position - point, Vector3.up).magnitude)
+                    return false;
+            }
             return true;
         }
 

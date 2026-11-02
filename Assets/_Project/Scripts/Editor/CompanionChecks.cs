@@ -21,7 +21,7 @@ namespace YBR.EditorTools
     /// </summary>
     public static class CompanionChecks
     {
-        static readonly Regex k_NotSolidByRule = new("grass|flower|petal|cloud|water|brook|road|brick|plaza|fern|mushroom|leaf|leaves|ground|land|meadow|wheat|corn|sunflower|pebble|smoke|dust|sky|poppy|moss|shadow|glow|light|effect|stars?$", RegexOptions.IgnoreCase);
+        static readonly Regex k_NotSolidByRule = new("grass|flower|petal|clover|plant_|cloud|water|brook|road|brick|plaza|fern|mushroom|leaf|leaves|ground|land|meadow|wheat|corn|sunflower|pebble|smoke|dust|sky|poppy|moss|shadow|glow|light|effect|stars?$", RegexOptions.IgnoreCase);
 
         const float k_Step = 0.1f;
         const float k_Seconds = 300f;
@@ -160,10 +160,9 @@ namespace YBR.EditorTools
                     continue;
                 if (renderer.GetComponentInParent<Animator>() != null || renderer.GetComponentInParent<NavMeshAgent>() != null || renderer.GetComponentInParent<ParticleSystem>() != null)
                     continue;
-                string path = renderer.name;
-                for (var t = renderer.transform.parent; t != null; t = t.parent)
-                    path = t.name + "/" + path;
-                if (k_NotSolidByRule.IsMatch(path))
+                // The thing's own name and its model's: a parent like Meadow says nothing about what stands in it.
+                var model = PrefabUtility.GetNearestPrefabInstanceRoot(renderer);
+                if (k_NotSolidByRule.IsMatch(renderer.name + "/" + (model != null ? model.name : "")))
                     continue;
                 checkedCount++;
                 var low = new Vector3(b.center.x, b.min.y + b.size.y * 0.2f, b.center.z);
@@ -188,7 +187,10 @@ namespace YBR.EditorTools
             public int Corner;
             public readonly List<float> Gaps = new();
             public int Unseen, OverHer, Inside, Teleports, Samples;
+            public int Ahead, Behind, Paused, Walked, Jogged, Ran, OnPoint, OnToto;
+            public float Bearing, Turned;
             public readonly Dictionary<string, int> InsideOf = new();
+            public readonly Dictionary<string, int> FarAt = new();
         }
 
         /// <summary>The party on a Dorothy who walks to random places for five minutes. `improved` false: the way it was.</summary>
@@ -211,6 +213,7 @@ namespace YBR.EditorTools
             var planes = new Plane[6];
             var triangulation = NavMesh.CalculateTriangulation().vertices;
             var others = new List<Vector3>();
+            var points = Object.FindObjectsByType<Interactable>(FindObjectsSortMode.None).Select(p => p.transform.position).ToList();
 
             NavMeshQueryFilter FilterOf(Member m) => improved && m.Who.Temper != PartyStroll.Temper.Lively ? walker : dog;
             for (int tick = 0; tick * k_Step < k_Seconds; tick++)
@@ -280,15 +283,19 @@ namespace YBR.EditorTools
                         foreach (var o in party)
                             if (o != m)
                                 others.Add(o.Stroll.Goal);
-                        m.Stroll.Tick(time, her, heading, herSpeedNow, m.Position, others, null, improved ? ClearLine : null, improved ? InView : null, 1f);
+                        m.Stroll.Tick(time, her, heading, herSpeedNow, m.Position, others, points, improved ? ClearLine : null, improved ? InView : null, 1f);
                         var goal = PartyStroll.KeepOut(m.Stroll.Goal, her, heading * herSpeedNow, PartyStroll.k_HerBody + body + 0.15f);
                         if (NavMesh.SamplePosition(goal, out var on, 2f, filter) && NavMesh.SamplePosition(m.Position, out var self, 2f, filter)
                             && NavMesh.CalculatePath(self.position, on.position, filter, m.Path) && m.Path.status != NavMeshPathStatus.PathInvalid)
                             m.Corner = 1;
-                        if (improved && gap > 14f)
+                        // As WatchForLost: too far, or the way back is long or broken (he is on the far side of something).
+                        float way = 0f;
+                        for (int c = 1; c < m.Path.corners.Length; c++)
+                            way += Vector3.Distance(m.Path.corners[c - 1], m.Path.corners[c]);
+                        if (improved && (gap > 14f || (gap > 6f && (m.Path.status != NavMeshPathStatus.PathComplete || way > 22f))))
                             for (int i = 0; i < 24; i++)
                             {
-                                var near = her + Quaternion.Euler(0f, i * 15f, 0f) * Vector3.forward * (5f + i % 3);
+                                var near = her + Quaternion.Euler(0f, i * 15f, 0f) * Vector3.forward * (4f + i % 3 * 1.5f);
                                 if (NavMesh.SamplePosition(near, out var there, 1f, filter) && !InView(there.position) && Flat(ClearLine(her, there.position) - there.position).sqrMagnitude < 0.1f)
                                 {
                                     m.Position = there.position;
@@ -329,10 +336,52 @@ namespace YBR.EditorTools
                     if (NavMesh.SamplePosition(m.Position, out var a, 1f, filter))
                         m.Position = NavMesh.Raycast(a.position, apart, out var edge, filter) ? edge.position : apart;
 
+                    // Everybody keeps off Toto, as KeepOffEveryone does: he is pushed out of each one's circle.
+                    if (m.Who.Temper == PartyStroll.Temper.Lively)
+                        foreach (var o in party)
+                            if (o != m && NavMesh.SamplePosition(m.Position, out var t0, 1f, filter))
+                            {
+                                var clear = PartyStroll.Separate(o.Position, m.Position, o.Who.Radius + 0.1f + body, heading);
+                                m.Position = NavMesh.Raycast(t0.position, clear, out var t1, filter) ? t1.position : clear;
+                            }
+
                     if (tick % 5 != 0)
                         continue;
                     m.Samples++;
+                    var rel = Flat(m.Position - her);
+                    float along = Vector3.Dot(rel, heading);
+                    if (along > 1f)
+                        m.Ahead++;
+                    else if (along < -1f)
+                        m.Behind++;
+                    float bearing = Vector3.SignedAngle(heading, rel, Vector3.up);
+                    if (m.Samples > 1)
+                        m.Turned += Mathf.Abs(Mathf.DeltaAngle(m.Bearing, bearing));
+                    m.Bearing = bearing;
+                    switch (m.Stroll.Current)
+                    {
+                        case PartyStroll.Gait.Pause: m.Paused++; break;
+                        case PartyStroll.Gait.Walk: m.Walked++; break;
+                        case PartyStroll.Gait.Jog: m.Jogged++; break;
+                        default: m.Ran++; break;
+                    }
+                    if (points.Any(p => Flat(p - m.Position).magnitude < 1f))
+                        m.OnPoint++;
+                    if (m.Who.Temper == PartyStroll.Temper.Lively)
+                        foreach (var o in party)
+                            if (o != m && Flat(o.Position - m.Position).magnitude < o.Who.Radius + 0.17f - 0.02f)
+                            {
+                                m.OnToto++;
+                                break;
+                            }
                     m.Gaps.Add(Flat(m.Position - her).magnitude);
+                    if (Flat(m.Position - her).magnitude > 8f)
+                    {
+                        // Where she was (10 m cells) when he was far from her: a gap he can't take shows as one cell.
+                        string cell = $"({Mathf.Round(her.x / 10f) * 10f:F0},{Mathf.Round(her.z / 10f) * 10f:F0})";
+                        m.FarAt.TryGetValue(cell, out int far);
+                        m.FarAt[cell] = far + 1;
+                    }
                     if (Physics.Linecast(her + Vector3.up * 1.2f, m.Position + Vector3.up * 1.2f, ~(1 << 2), QueryTriggerInteraction.Ignore))
                         m.Unseen++;
                     if (Flat(m.Position - her).magnitude < PartyStroll.k_HerBody + m.Who.Radius - 0.05f)
@@ -359,7 +408,7 @@ namespace YBR.EditorTools
                 float Pct(int n) => 100f * n / Mathf.Max(1, m.Samples);
                 float P(float q) => gaps[Mathf.Clamp((int)(gaps.Count * q), 0, gaps.Count - 1)];
                 var inside = string.Join(", ", m.InsideOf.OrderByDescending(p => p.Value).Take(4).Select(p => $"{p.Key} {p.Value}"));
-                report.AppendLine($"  {m.Who.Name,-10} gap m p50 {P(0.5f):F1} p95 {P(0.95f):F1} max {gaps[^1]:F1}; over 8 m {Pct(m.Gaps.Count(g => g > 8f)):F1}%; out of her sight {Pct(m.Unseen):F1}%; on her {Pct(m.OverHer):F1}%; inside something {Pct(m.Inside):F1}%{(inside.Length > 0 ? " (" + inside + ")" : "")}; brought up {m.Teleports}");
+                report.AppendLine($"  {m.Who.Name,-10} gap m p50 {P(0.5f):F1} p95 {P(0.95f):F1} max {gaps[^1]:F1}; over 5.25 m {Pct(m.Gaps.Count(g => g > 5.25f)):F1}%; over 8 m {Pct(m.Gaps.Count(g => g > 8f)):F1}%; ahead {Pct(m.Ahead):F0}% behind {Pct(m.Behind):F0}%; pause {Pct(m.Paused):F0}% walk {Pct(m.Walked):F0}% jog {Pct(m.Jogged):F0}% run {Pct(m.Ran):F0}%; rounds of her a minute {m.Turned / 360f / (k_Seconds / 60f):F1}; within 1 m of a point {Pct(m.OnPoint):F1}%;{(m.Who.Temper == PartyStroll.Temper.Lively ? $" someone on Toto {Pct(m.OnToto):F1}%;" : "")} out of her sight {Pct(m.Unseen):F1}%; on her {Pct(m.OverHer):F1}%; inside something {Pct(m.Inside):F1}%{(inside.Length > 0 ? " (" + inside + ")" : "")}; brought up {m.Teleports}{(m.FarAt.Count > 0 ? "; she was at " + string.Join(" ", m.FarAt.OrderByDescending(p => p.Value).Take(4).Select(p => $"{p.Key} {p.Value}")) : "")}");
             }
         }
 

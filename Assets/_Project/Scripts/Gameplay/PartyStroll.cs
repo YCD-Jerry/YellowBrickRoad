@@ -195,7 +195,10 @@ namespace YBR.Gameplay
             if (!m_Catching && distance > drift)
                 m_PauseUntil = 0f;
 
-            Goal = Clear(her, heading, Place(her, heading, m_Offset), clearLine);
+            // Never standing about on a door or an interaction point, wherever her walking has carried his spot.
+            if (time < m_PauseUntil && Within(self, keepClear, k_KeepClear - 0.3f))
+                m_PauseUntil = 0f;
+            Goal = OffPoints(Clear(her, heading, Place(her, heading, m_Offset), clearLine), keepClear);
             if (m_Catching)
                 Current = Gait.Run;
             else if (time < m_PauseUntil)
@@ -208,6 +211,29 @@ namespace YBR.Gameplay
                 if (!moving && toGoal < 0.5f)
                     Current = Gait.Pause;
             }
+        }
+
+        static bool Within(Vector3 spot, IReadOnlyList<Vector3> points, float distance)
+        {
+            if (points != null)
+                foreach (var point in points)
+                    if (Flat(point - spot).magnitude < distance)
+                        return true;
+            return false;
+        }
+
+        /// <summary>The spot, moved straight out of any interaction point's room.</summary>
+        static Vector3 OffPoints(Vector3 spot, IReadOnlyList<Vector3> points)
+        {
+            if (points != null)
+                foreach (var point in points)
+                {
+                    var away = Flat(spot - point);
+                    float distance = away.magnitude;
+                    if (distance < k_KeepClear)
+                        spot += (distance > 0.01f ? away / distance : Vector3.right) * (k_KeepClear - distance);
+                }
+            return spot;
         }
 
         /// <summary>
