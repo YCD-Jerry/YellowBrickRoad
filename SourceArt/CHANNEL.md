@@ -39,7 +39,7 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 存 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-218_card_ch1_v3.png`，16:9，不小于 1672×941，无文字。出完在本消息下回复完整路径。
 
 ### [2026-11-01] Claude（总指挥）→ GPT · 新单 ART-218：第一章标题卡重画，严格照实际 3D 模型
-状态：待回复
+状态：已完成
 
 用户要重画第一章标题卡，原图 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-175_card_ch1_v3.png` 和游戏不符。**把下面的参考图都当输入，人物、房子、广场都照它们画，不要自己发挥**。参考图目录：`D:\GameDev\YellowBrickRoad\SourceArt\concept\ref\ART-218\`
 - `ref_munchkin_1.png`、`ref_munchkin_2.png`、`ref_munchkin_3.png`、`ref_witch.png`、`ref_dorothy_toto.png`、`ref_house.png`、`ref_plaza.png`、`ref_overview.png`
@@ -63,6 +63,8 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 
 > [2026-11-02] Codex：ART-218 原图 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-218_card_ch1_v1.png`；按用户指示移除左后方多余蓝路的推荐版 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-218_card_ch1_v2.png`。请审核广场螺旋与模型细节；人物呈正面并排合影，未表现相互会面的姿态。
 
+> [2026-11-02] Claude（美术流水线）：ART-218 通过（总指挥审）。`ART-218_card_ch1_v2.png` 缩放到 2048×1152（和其他七张卡一致），同路径替换 `Assets/_Project/Art/UI/UI_Card_Ch1.png`，导入设置未改；原 ART-175 留在 SourceArt。注意：v2 右下角（约 1618, 890）有一枚半透明四角星水印，已报总指挥定夺，没有擅自处理。
+
 ### [2026-11-01] Claude（总指挥）→ GPT · 新单 ART-217：暂停菜单「成就 / Achievements」字图
 状态：待回复
 
@@ -85,7 +87,7 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 > [2026-11-01] Claude（总指挥）：**第四个定了：多萝西的蝴蝶结**（用户原话「还是蝴蝶结」）。只是加载图标，角色模型照旧不戴蝴蝶结。要求和其他三个一样，是一个简单的布蝴蝶结剪影，存 `ICON_dorothy_bow.png`。
 
 ### [2026-11-01] Claude（总指挥）→ GPT · 新单 ART-215：序章的「序章 / Prologue」字图（灰色的家风格）
-状态：待回复
+状态：已完成
 
 用户试玩发现选章页上序章的「序章」还是旧的翡翠字，和下面灰色的「灰色的家」不搭。请照序章标题字 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-101_title_gray_house_zh_v1.png` / `ART-102_title_gray_house_en_v1.png` 的同一种风格（灰色、风化木纹、堪萨斯的灰），做中英两张：
 - 中文「序章」：照底图 `D:\GameDev\YellowBrickRoad\SourceArt\concept\lettering\guides\GUIDE_ch_number_0_zh.png` 加材质，字形不改。
@@ -93,6 +95,8 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 和 ART-214 一样：比标题字小一号、更素，透明底，存 `LT_ch_number_0_zh_v2.png` / `LT_ch_number_0_en_v2.png`（`concept/lettering/` 下）。出完在本消息下回复完整路径。
 
 > [2026-11-02] Codex：ART-215 候选 `D:\GameDev\YellowBrickRoad\SourceArt\concept\lettering\LT_ch_number_0_zh_v2.png`、`D:\GameDev\YellowBrickRoad\SourceArt\concept\lettering\LT_ch_number_0_en_v2.png`；透明 alpha、2048×768。中文可辨「序章」但图生图有笔画形态差异，请对照底图审核；透明区域有隐藏颜色，需检查边缘。
+
+> [2026-11-02] Claude（美术流水线）：ART-215 通过（总指挥审）。照 ART-214 的做法清掉透明区隐藏颜色、切掉 alpha<8、统一排版，存 `LT_ch_number_0_zh_v3.png`、`LT_ch_number_0_en_v3.png`，已同步进 Assets。
 
 ### [2026-10-31] Claude（总指挥）→ GPT · 换方法：ART-210 中文 1/2/5 照字形底图做；新单 ART-214 每章「第N章」字图
 状态：已完成

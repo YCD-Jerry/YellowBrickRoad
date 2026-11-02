@@ -2301,7 +2301,7 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - ChatGPT 备注：内置 image_gen；闭口且身体相近，但眼仍偏圆、鼻仍三角锥，眉略上扬，脸仍偏卡通，需审核；视图与头部为裁切图。
 
 ### [ART-215] 序章章号字「序章 / Prologue」（灰色的家风格）
-- 状态：已下单（2026-11-01，总指挥）。用户试玩：选章页序章的章号还是旧翡翠字。
+- 状态：**通过**（2026-11-02，总指挥审）；v3 已排版进 Assets（美术流水线），序章重建后生效。下单原因：用户试玩，选章页序章的章号还是旧翡翠字。
 - 风格：照 ART-101/102 序章标题（灰色风化木），比标题小一号、更素。
 - 中文照底图 `concept/lettering/guides/GUIDE_ch_number_0_zh.png`，字形不改；英文「Prologue」。
 - 输出：`concept/lettering/LT_ch_number_0_zh_v2.png`、`LT_ch_number_0_en_v2.png`，透明底。
@@ -2318,6 +2318,6 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 输出：`concept/lettering/LT_pause_achievements_zh.png`、`LT_pause_achievements_en.png`。
 
 ### [ART-218] 第一章标题卡重画（照实际 3D 模型）
-- 状态：已下单（2026-11-01，总指挥）。用户：女巫和多萝西不该在小屋门口；广场没有绿色；三个芒奇金人要和模型一样。
+- 状态：**通过**（2026-11-02，总指挥审，推荐版 `concept/ART-218_card_ch1_v2.png`）；已缩放到 2048×1152 同路径替换 UI_Card_Ch1，第一章重建后生效；原 ART-175 留在 SourceArt。右下角四角星水印待总指挥定夺。下单原因：用户说女巫和多萝西不该在小屋门口；广场没有绿色；三个芒奇金人要和模型一样。
 - 参考：`concept/ref/ART-218/`（第一章会话的编辑器截图，74ba931）。要求详见 CHANNEL.md。
 - 输出：`concept/ART-218_card_ch1_v1.png`，16:9，不小于 1672×941，无文字。通过后替换 UI_Card_Ch1。
