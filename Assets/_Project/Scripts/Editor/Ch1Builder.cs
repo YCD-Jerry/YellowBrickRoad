@@ -356,6 +356,8 @@ namespace YBR.EditorTools
             Set(director, "m_Door", doorTransform);
             Set(director, "m_DoorShut", doorShut.GetComponent<Collider>());
             Set(director, "m_DoorInside", doorInside);
+            // Off the middle of the doorway, at the top of the plaza, so the view past her runs down the roads (ThroughTheDoor).
+            Set(director, "m_DoorReveal", Marker("DoorReveal", meadow, OnGround(k_DoorReveal.x, k_DoorReveal.z), k_DoorRevealYaw));
             Set(director, "m_DoorOutside", doorOutside);
             Set(director, "m_Washstand", washstand);
             Set(director, "m_Cupboard", cupboard);
@@ -1845,6 +1847,9 @@ namespace YBR.EditorTools
 
         /// <summary>The birds' tree (CC0, Quaternius Textured LowPoly Trees), where it stands and where she watches it from.</summary>
         const string k_BirdTreeModel = "Assets/_Project/Art/ThirdParty/Quaternius_TexturedTrees/Models/Tree_6.fbx";
+        static readonly Vector3 k_DoorReveal = new(-0.25f, 0f, -7.4f);
+        const float k_DoorRevealYaw = 186f;
+
         static readonly Vector3 k_BirdTreeAt = new(11f, 0f, -3.5f);
         static readonly Vector3 k_BirdWatch = new(8f, 0f, -9f);
 

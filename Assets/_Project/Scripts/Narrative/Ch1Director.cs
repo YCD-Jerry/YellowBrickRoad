@@ -22,6 +22,8 @@ namespace YBR.Narrative
         [SerializeField] Transform m_House;
         [SerializeField] Transform m_Door;
         [SerializeField] Ch1DoorLight m_DoorLight;
+        [Tooltip("Where she stands, and which way she looks, when the light of the door falls back.")]
+        [SerializeField] Transform m_DoorReveal;
         [SerializeField] Collider m_DoorShut;
         [SerializeField] Interactable m_DoorInside;
         [SerializeField] Interactable m_DoorOutside;
@@ -150,19 +152,14 @@ namespace YBR.Narrative
             m_DoorShut.gameObject.SetActive(false);      // its collider and Toto's NavMesh obstacle
             StartCoroutine(InsideTheDoorOpens());
             if (ColorGrade.GrayKansas)
-                yield return new WaitForSeconds(0.4f);
-            Sound?.PlayMusic("MUS-02", 2.5f);          // until the Over the Rainbow arrangement arrives
-            AudioDirector.PlayFlat("SFX-25", 0.9f);
-            if (ColorGrade.GrayKansas)
-                yield return m_Grade.FadeTo(0f, 2.2f);
-            else
             {
-                // The sound starts on the door's first frame and the music opens out as the light falls; the first line
-                // comes once the picture can be read.
-                StartCoroutine(m_DoorLight.Play());
-                for (float t = 0f; t < k_FirstLineAfterDoor && !YBR.UI.Hud.SceneSkipping && !YBR.UI.Hud.SkipMode; t += Time.deltaTime)
-                    yield return null;
+                yield return new WaitForSeconds(0.4f);
+                Sound?.PlayMusic("MUS-02", 2.5f);
+                AudioDirector.PlayFlat("SFX-25", 0.9f);
+                yield return m_Grade.FadeTo(0f, 2.2f);
             }
+            else
+                yield return ThroughTheDoor();
             Sound?.SetIndoors(false);
             Sound?.SetAmbience(AudioDirector.Ambience.Oz);      // the meadow's breeze and birds take over from Kansas
             // She can move, so the lines move on by themselves rather than wait for Space.
@@ -894,7 +891,69 @@ namespace YBR.Narrative
             target.enabled = false;
         }
 
-        const float k_FirstLineAfterDoor = 2.6f;
+        /// <summary>From the door's first frame: she steps out inside the white; the view is hers again once the picture has settled; the first line waits until then.</summary>
+        const float k_StepOut = Ch1DoorLight.k_Rise + 0.1f, k_FirstLineAfterDoor = Ch1DoorLight.k_End + 0.6f;
+
+        /// <summary>The door's own music hands over to the meadow's under its tail.</summary>
+        const float k_MeadowMusicAfterDoor = 9f, k_MeadowMusicFade = 6f;
+
+        /// <summary>How close the camera stands behind her for the first look, and how far above level it looks down (LookToward lifts it 0.8 of that).</summary>
+        const float k_RevealRadius = 3.6f, k_RevealDown = 15f;
+
+        /// <summary>
+        /// The most important moment of the game (docs/QUALITY_BAR.md). From the room the doorway is a small picture with
+        /// her in front of it, so the light goes all the way to white and she steps out inside it: as it falls Oz comes up
+        /// filling the whole picture, with her small before it. The view stays the player's to turn; only her feet wait.
+        /// Sound and light start on the door's first frame.
+        /// </summary>
+        IEnumerator ThroughTheDoor()
+        {
+            AudioDirector.PlayFlat("MUS-07_door_light", 0.9f);
+            StartCoroutine(MeadowMusicAfterTheDoor());
+            StartCoroutine(m_DoorLight.Play());
+            SetPlayerControl(false);
+            bool stepped = false, free = false;
+            for (float t = 0f; t < k_FirstLineAfterDoor && !YBR.UI.Hud.SceneSkipping && !YBR.UI.Hud.SkipMode; t += Time.deltaTime)
+            {
+                if (!stepped && t >= k_StepOut)
+                {
+                    stepped = true;
+                    StepOutIntoTheLight();
+                }
+                if (!free && t >= Ch1DoorLight.k_End)
+                {
+                    free = true;
+                    m_Look.ResetRadius();
+                    SetPlayerControl(true);
+                }
+                yield return null;
+            }
+            // Under a skip she stays where she is, or walks on from the step.
+            m_Look.ResetRadius();
+            SetPlayerControl(true);
+        }
+
+        void StepOutIntoTheLight()
+        {
+            var at = m_DoorReveal.position;
+            at.y = GroundAt(at);
+            m_Player.Teleport(at, Quaternion.LookRotation(Flat(m_DoorReveal.forward)));
+            if (m_Toto.Agent.isOnNavMesh)
+                m_Toto.Agent.Warp(at + m_DoorReveal.right * 1.1f + m_DoorReveal.forward * 0.3f);
+            m_DoorLight.SteppedOut();
+            Sound?.SetIndoors(false);
+            Sound?.SetAmbience(AudioDirector.Ambience.Oz);
+            m_Look.SetRadius(k_RevealRadius);
+            var pivot = at + Vector3.up * 1.2f;
+            StartCoroutine(m_Look.LookToward(pivot, pivot + Flat(m_DoorReveal.forward) - Vector3.up * Mathf.Tan(k_RevealDown * Mathf.Deg2Rad), 0.05f));
+        }
+
+        IEnumerator MeadowMusicAfterTheDoor()
+        {
+            for (float t = 0f; t < k_MeadowMusicAfterDoor && !YBR.UI.Hud.SceneSkipping && !YBR.UI.Hud.SkipMode; t += Time.deltaTime)
+                yield return null;
+            Sound?.PlayMusic("MUS-02", k_MeadowMusicFade);       // until the Over the Rainbow arrangement arrives
+        }
 
         IEnumerator OpenTheDoor()
         {

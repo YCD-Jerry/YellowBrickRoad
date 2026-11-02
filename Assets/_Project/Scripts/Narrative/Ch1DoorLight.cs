@@ -27,10 +27,12 @@ namespace YBR.Narrative
         /// <summary>Seconds of the door's swing (Ch1Director) and of the climb, the fall and the whole.</summary>
         public const float k_DoorSeconds = 0.9f;
         public const float k_Rise = 0.8f;
-        public const float k_Fall = 2.8f;
-        public const float k_End = k_Rise + k_Fall;
+        /// <summary>How long the picture stays white (audit, 2026-11-03): Dorothy steps out of the room inside this (Ch1Director).</summary>
+        public const float k_Hold = 0.25f;
+        public const float k_Fall = 3f;
+        public const float k_End = k_Rise + k_Hold + k_Fall;
 
-        const float k_PeakStops = 4.4f;         // over the normal exposure, at the top
+        const float k_PeakStops = 7.5f;         // over the normal exposure, at the top: the whole picture goes white
         const float k_DimStops = -0.35f;        // the dim room
         const float k_DimLamp = 0.05f;
         const float k_DimAmbient = 0.12f;
@@ -46,7 +48,7 @@ namespace YBR.Narrative
         Bloom m_Bloom;
         float m_BaseExposure, m_BaseBloom, m_BaseScatter, m_BaseLamp, m_BaseReflections;
         SphericalHarmonicsL2 m_BaseAmbient;
-        bool m_Applied;
+        bool m_Applied, m_Outside;
         MaterialPropertyBlock m_Block;
         static readonly int k_BaseColor = Shader.PropertyToID("_BaseColor");
 
@@ -60,15 +62,15 @@ namespace YBR.Narrative
                 return 0f;
             if (t < k_Rise)
                 return EaseOut(t / k_Rise) * Mathf.Lerp(0.25f, 1f, DoorOpen(t));
-            return Over(k_Rise - 1e-4f) * Mathf.Pow(1f - SoftStart((t - k_Rise) / k_Fall), 3f);
+            return Over(k_Rise - 1e-4f) * Mathf.Pow(1f - SoftStart((t - k_Rise - k_Hold) / k_Fall), 3f);
         }
 
         /// <summary>0 dim to 1 normal: the room stays dark through the climb, so her silhouette holds, then comes back with the fall.</summary>
         public static float Room(float t)
         {
-            if (t < k_Rise)
+            if (t < k_Rise + k_Hold)
                 return 0f;
-            float left = 1f - SoftStart((t - k_Rise) / k_Fall);
+            float left = 1f - SoftStart((t - k_Rise - k_Hold) / k_Fall);
             return 1f - left * left;
         }
 
@@ -123,13 +125,16 @@ namespace YBR.Narrative
             RenderSettings.ambientProbe = m_BaseAmbient * Mathf.Lerp(k_DimAmbient, 1f, room);
             RenderSettings.reflectionIntensity = m_BaseReflections * Mathf.Lerp(k_DimAmbient, 1f, room);
             if (m_Flood != null)
-                m_Flood.intensity = k_FloodCandela * over;
+                m_Flood.intensity = m_Outside ? 0f : k_FloodCandela * over;
             float edge = t <= 0f ? 1f : 1f - Mathf.Clamp01(DoorOpen(t) * 5f);
             Tint(m_Edges, edge);
             Tint(m_FloorGlow, edge * k_FloorGlow);
             if (m_Dust != null)
                 Tint(m_Dust.GetComponent<Renderer>(), 1f - room);
         }
+
+        /// <summary>She has stepped out into the light: the room's flood no longer falls on her.</summary>
+        public void SteppedOut() => m_Outside = true;
 
         void Tint(Renderer[] renderers, float alpha)
         {
