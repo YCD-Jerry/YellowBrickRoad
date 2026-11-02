@@ -2326,3 +2326,21 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 状态：已下单（2026-11-02，总指挥）。用户决定重做，现状太简陋；不要灰调。先交概念图，用户认可后再做四视图、门板、室内。
 - 要求详见 CHANNEL.md。门窗必须是真开口；外墙面 7.2×6.2 m，门在长墙正中，门洞 1.2 m 宽（尺寸已由美术流水线按现有碰撞核对）。
 - 输出：`concept/ART-219_house_concept_v1.png`，然后 `ART-219_house_turnaround_v1`（四视图）、`ART-219_door_leaf_v1`、`ART-219_interior_v1`。
+
+### [ART-221] 第二章旁白插画 4 张（N2_Intro、N2_End1~3）
+- 状态：已下单（2026-11-03，第二章）。提示词和输出路径见 CHANNEL.md。没图时走纯文字页。
+
+### [ART-222] 路边苔石（Tripo，第二章和森林共用）
+- 状态：待下单（2026-11-03，第二章审计；总指挥点名橙石头假）。现在是森林包的低面数 `SM_UG_Rock_Moss`。
+- 要求：一块圆润的大石头，约 1.6 m 宽、1.1 m 高，底部平，上半部长青苔，绘本感，几何有起伏，不要低面数切面。Tripo H3.1。
+- 输出：`Assets/_Project/Art/Environment/Forest/SM_Rock_Mossy.fbx`。放到这个路径，第二章（`MossyRock`）和森林自动替换，碰撞体按包围盒算。
+
+### [ART-223] 稻草人的杆子和横梁（Tripo，第二章）
+- 状态：待下单（2026-11-03，第二章审计）。现在是圆柱加方块，又是本章记一辈子的镜头的背景。
+- 要求：一根风化木杆，约 2.9 m 高，粗 12 cm，高约 2.4 m 处绑一根 1.7 m 的横梁，绳结捆扎，木头开裂，顶端略歪。原点在底面中心。尺寸到货前对照场景再核一次。
+- 输出：`Assets/_Project/Art/Environment/Ch2/SM_ScarecrowPole.fbx`，贴图 `T_ScarecrowPole_BaseColor.png`。到货后第二章会话接线（现在代码还没有读这个路径）。
+
+### [ART-224] 倒下的路标（Tripo，第二章）
+- 状态：待下单（2026-11-03，第二章审计）。现在是方块。岔路谜题的道具。
+- 要求：一根倒在草里的木路标，约 2.4 m 长，两块空白的指路木牌（**牌上没有字**），旁边一截折断的矮桩，约 40 cm 高，风吹折的断口。
+- 输出：`Assets/_Project/Art/Environment/Ch2/SM_FallenSign.fbx`，贴图 `T_FallenSign_BaseColor.png`。到货后第二章会话接线。
