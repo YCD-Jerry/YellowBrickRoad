@@ -321,6 +321,15 @@ namespace YBR.EditorTools
             // the pack's own rock texture (Quaternius, CC0) turned grey with moss in its hollows, and the colour tints it.
             var stone = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Environment/Ch4/T_Ch4_CliffStone.png");
             Mat("Ch4_CutWood", new Color(0.56f, 0.42f, 0.26f));
+            // The broad river: running water as Chapter 5's, a little brighter for the sun on the open view.
+            var river = Mat("Ch4_River", new Color(0.16f, 0.36f, 0.5f));
+            river.shader = Shader.Find("YBR/OzWater");
+            river.SetColor("_ScatterColor", new Color(0.16f, 0.46f, 0.58f));
+            river.SetVector("_Absorption", new Vector4(2.2f, 0.8f, 0.4f, 0f));
+            river.SetFloat("_FlowSpeed", 1.1f);
+            river.SetFloat("_RippleStrength", 0.45f);
+            river.SetFloat("_FoamDepth", 0.05f);
+            EditorUtility.SetDirty(river);
             // The road on across the river in brick, not a yellow strip.
             var farRoad = Mat("Ch4_FarRoad", new Color(1f, 0.95f, 0.8f));
             farRoad.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Environment/Ch4/T_Ch4_FarBrick.png"));
@@ -354,13 +363,13 @@ namespace YBR.EditorTools
             // Dark under the trees is right; dull is not (quality audit, 2026-11-03: 「光要有魔力」). What gets through the crowns
             // is a hard gold, brighter than Chapter 1's sun, so the flecks burn against the shade; the shade itself stays
             // coloured, blue from above and green from the sides. Thick woods as in the book, by the crowns and not by a grey film.
-            sun.intensity = 3.2f;
-            sun.color = new Color(1f, 0.87f, 0.62f);
+            sun.intensity = 3.4f;
+            sun.color = new Color(1f, 0.84f, 0.55f);
             sun.transform.rotation = Quaternion.Euler(50f, 24f, 0f);
             sun.shadowStrength = 0.9f;
-            RenderSettings.ambientSkyColor = new Color(0.46f, 0.6f, 0.82f);
-            RenderSettings.ambientEquatorColor = new Color(0.4f, 0.56f, 0.3f);
-            RenderSettings.ambientGroundColor = new Color(0.25f, 0.27f, 0.12f);
+            RenderSettings.ambientSkyColor = new Color(0.52f, 0.6f, 0.72f);
+            RenderSettings.ambientEquatorColor = new Color(0.46f, 0.54f, 0.28f);
+            RenderSettings.ambientGroundColor = new Color(0.3f, 0.27f, 0.12f);
             // A blue distance among the trees, as Chapter 1's (a green one turned the horizon green, D2); the director thins it on the way to the river.
             RenderSettings.fogColor = new Color(0.68f, 0.8f, 0.86f);
             RenderSettings.fogDensity = 0.0085f;
@@ -407,7 +416,7 @@ namespace YBR.EditorTools
                 }
             adjustments.active = true;
             adjustments.postExposure.Override(-0.15f);      // -0.6 until RoadClearance pulled the low crowns off the road, then -0.85; at -0.85 Toto was a black blot in the shade (the user, 2026-10-30)
-            adjustments.colorFilter.Override(new Color(0.97f, 0.98f, 0.92f));
+            adjustments.colorFilter.Override(new Color(1f, 0.97f, 0.88f));
             adjustments.saturation.Override(10f);
             adjustments.contrast.Override(14f);
             EditorUtility.SetDirty(adjustments);

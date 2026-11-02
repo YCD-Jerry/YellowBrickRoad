@@ -177,7 +177,7 @@ namespace YBR.EditorTools
             water.transform.SetParent(river);
             water.transform.position = new Vector3(0f, k_RiverWater, (k_RiverNear + k_RiverFar) / 2f + 0.5f);
             water.transform.localScale = new Vector3(14.4f, 1f, (k_RiverFar - k_RiverNear + 1f) / 10f);
-            water.GetComponent<Renderer>().sharedMaterial = s_Materials["Brook"];
+            water.GetComponent<Renderer>().sharedMaterial = s_Materials["Ch4_River"];
             water.layer = k_IgnoreRaycastLayer;
             Slab("RiverWall", river, new Vector3(0f, OzLand.GroundHeight(0f, k_RiverNear) + 1.5f, k_RiverNear + 0.6f), new Vector3(140f, 3.4f, 0.5f), null, null, collider: true).GetComponent<Renderer>().enabled = false;
 
