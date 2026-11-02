@@ -340,6 +340,9 @@ namespace YBR.EditorTools
 
             Set(director, "m_House", house.Root);
             Set(director, "m_DoorLight", BuildDoorLight(house.Root));
+            var sunflowerField = meadow.GetComponentsInChildren<Transform>().FirstOrDefault(t => t.name == "Sunflowers");
+            if (sunflowerField != null)
+                WakeSunflowers(sunflowerField);     // after the door light: the dust shares its soft material
             Set(director, "m_DoorReopen", doorReopen);
             Set(director, "m_DoorAgain", doorAgain);
             Set(director, "m_Door", doorTransform);
@@ -1133,7 +1136,7 @@ namespace YBR.EditorTools
                 if (sunflowerModel == null || OzLand.DistanceToPolyline(at, s_Yellow, out _) < 2.2f)
                     return;
                 var look = new Vector3(face.x, 0f, face.y) + new Vector3(Range(-0.3f, 0.3f), 0f, Range(-0.3f, 0.3f));
-                PlaceSunflower(sunflowers, OnGround(at.x, at.y), look, Range(0.85f, 1.15f));
+                PlaceBloomingSunflower(sunflowers, OnGround(at.x, at.y), look, Range(0.85f, 1.15f));
             }
 
             // Distance along the road to its nearest sample to p.
@@ -1758,6 +1761,67 @@ namespace YBR.EditorTools
                 else
                     r.sharedMaterials = slots;
             return flower;
+        }
+
+        /// <summary>
+        /// Chapter 1's sunflower: PlaceSunflower's, cut into a stem and a head with a bud shape (sunflower_bloom.py) for
+        /// SunflowerField to open and turn. Walked through: no collider. Chapter 2's stay as they are.
+        /// </summary>
+        static GameObject PlaceBloomingSunflower(Transform parent, Vector3 ground, Vector3 look, float scale)
+        {
+            string path = $"{k_EnvironmentArt}/SM_SunflowerBloom.fbx";
+            if (AssetImporter.GetAtPath(path) is ModelImporter importer && (!importer.importBlendShapes || importer.importBlendShapeNormals != ModelImporterNormals.Calculate))
+            {
+                importer.importBlendShapes = true;
+                importer.importBlendShapeNormals = ModelImporterNormals.Calculate;
+                importer.SaveAndReimport();
+            }
+            var model = PropModel(path);
+            if (model == null)
+                return PlaceSunflower(parent, ground, look, scale);
+            var flower = (GameObject)PrefabUtility.InstantiatePrefab(model, parent);
+            flower.transform.SetPositionAndRotation(ground, Quaternion.LookRotation(look));
+            flower.transform.localScale = Vector3.one * scale;
+            var skin = TripoSkin("Sunflower");
+            foreach (var r in flower.GetComponentsInChildren<Renderer>())
+                if (skin != null)
+                    r.sharedMaterial = skin;
+            return flower;
+        }
+
+        /// <summary>The field's life: gold dust thrown up as a flower opens, and the SunflowerField itself.</summary>
+        static void WakeSunflowers(Transform sunflowers)
+        {
+            var go = new GameObject("Pollen");
+            go.transform.SetParent(sunflowers, false);
+            var pollen = go.AddComponent<ParticleSystem>();
+            pollen.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = pollen.main;
+            main.playOnAwake = false;
+            main.loop = false;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(1.2f, 2.4f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.08f, 0.3f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.018f, 0.04f);
+            main.startColor = new Color(1f, 0.86f, 0.45f, 0.9f);
+            main.gravityModifier = -0.012f;
+            main.maxParticles = 300;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            var emission = pollen.emission;
+            emission.enabled = false;
+            var shape = pollen.shape;
+            shape.shapeType = ParticleSystemShapeType.Sphere;
+            shape.radius = 0.28f;
+            var colour = pollen.colorOverLifetime;
+            colour.enabled = true;
+            var fade = new Gradient();
+            fade.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.15f), new GradientAlphaKey(0f, 1f) });
+            colour.color = fade;
+            var renderer = go.GetComponent<ParticleSystemRenderer>();
+            renderer.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>($"{k_MaterialDir}/Ch1_DoorLight.mat");
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var field = sunflowers.gameObject.AddComponent<SunflowerField>();
+            Set(field, "m_Pollen", pollen);
         }
 
         /// <summary>The birds' tree (CC0, Quaternius Textured LowPoly Trees), where it stands and where she watches it from.</summary>
@@ -2726,8 +2790,17 @@ namespace YBR.EditorTools
                 }
                 else
                     bird = Box("Bird" + i, trees, perches[i] + Vector3.up * 0.08f, new Vector3(0.2f, 0.16f, 0.3f), "Bird" + i, collider: false);
-                // Perched: no bob, or the feet leave the branch.
+                // Perched: no bob, or the feet leave the branch; it moves about its claws (PerchedBird).
                 bird.transform.SetParent(birdTree.transform, true);
+                if (songbird != null)
+                {
+                    var body = bird.GetComponentInChildren<MeshFilter>();
+                    var points = body.sharedMesh.vertices.Select(body.transform.TransformPoint).ToArray();
+                    float lowest = points.Min(v => v.y);
+                    var low = points.Where(v => v.y < lowest + 0.03f).ToArray();
+                    var claws = low.Aggregate(Vector3.zero, (a, b) => a + b) / low.Length;
+                    bird.AddComponent<PerchedBird>().Configure(i + 1, birdTree.transform.InverseTransformPoint(claws));
+                }
                 s_Birds.Add(bird.transform);
             }
             BirdTreeFar(birdTree, birdTree.GetComponentInChildren<MeshFilter>().GetComponent<Renderer>(),
