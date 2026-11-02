@@ -25,6 +25,12 @@ namespace YBR.WorldMap
         [Tooltip("The one sky over all four chapters, since a sky can't be blended and the chapters' skies don't match. Empty: each chapter's own, changing on the seam.")]
         [SerializeField] Material m_Sky;
 
+        /// <summary>
+        /// Chapter 1's sun stands beside the first look, not against it (the commander, 2026-11-03), so it holds all the way to
+        /// the seam and only then turns back to the sun the later chapters share, over this many metres of Chapter 2.
+        /// </summary>
+        const float k_FirstSunTurn = 28f;
+
         static WorldAtmosphere s_Instance;
         bool m_FogTaken;
         Coroutine m_Blend;
@@ -100,16 +106,19 @@ namespace YBR.WorldMap
                 to = from;
                 chunkB = chunkA;
             }
-            Apply(from, chunkA.transform.rotation, to, chunkB.transform.rotation, w);
+            float sunW = w;
+            if (a == WorldLayout.First && b == a + 1 && SeamBlend.SeamAfter(a, out float first))
+                sunW = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(first, first + k_FirstSunTurn, z));
+            Apply(from, chunkA.transform.rotation, to, chunkB.transform.rotation, w, sunW);
         }
 
         Material Sky(ChunkAtmosphere chapter) => m_Sky != null ? m_Sky : chapter.Skybox;
 
-        void Apply(ChunkAtmosphere a, Quaternion turnA, ChunkAtmosphere b, Quaternion turnB, float w)
+        void Apply(ChunkAtmosphere a, Quaternion turnA, ChunkAtmosphere b, Quaternion turnB, float w, float sunW)
         {
             if (m_Sun != null)
             {
-                m_Sun.transform.rotation = Quaternion.Slerp(turnA * a.SunRotation, turnB * b.SunRotation, w);
+                m_Sun.transform.rotation = Quaternion.Slerp(turnA * a.SunRotation, turnB * b.SunRotation, sunW);
                 m_Sun.color = Color.Lerp(a.SunColor, b.SunColor, w);
                 m_Sun.intensity = Mathf.Lerp(a.SunIntensity, b.SunIntensity, w);
                 m_Sun.shadowStrength = Mathf.Lerp(a.ShadowStrength, b.ShadowStrength, w);
