@@ -2324,5 +2324,5 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 
 ### [ART-219] 多萝西的家重新设计（给 Tripo）
 - 状态：已下单（2026-11-02，总指挥）。用户决定重做，现状太简陋；不要灰调。先交概念图，用户认可后再做四视图、门板、室内。
-- 要求详见 CHANNEL.md。门窗必须是真开口；占地约 6.9×5.9 m。
+- 要求详见 CHANNEL.md。门窗必须是真开口；外墙面 7.2×6.2 m，门在长墙正中，门洞 1.2 m 宽（尺寸已由美术流水线按现有碰撞核对）。
 - 输出：`concept/ART-219_house_concept_v1.png`，然后 `ART-219_house_turnaround_v1`（四视图）、`ART-219_door_leaf_v1`、`ART-219_interior_v1`。
