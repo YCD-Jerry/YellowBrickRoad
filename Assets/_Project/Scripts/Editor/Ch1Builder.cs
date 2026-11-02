@@ -1381,8 +1381,7 @@ namespace YBR.EditorTools
         /// brick all round with nothing between (the user, 2026-10-29/30). Walked on: no collider (the ground's is
         /// under it).
         /// </summary>
-        /// <summary>Shallow: the roads' ends run under the plaza to its centre, and a deeper bed let their bricks show as yellow ticks in the joints.</summary>
-        const float k_PlazaJointDepth = 0.012f;
+        const float k_PlazaJointDepth = 0.015f;
 
         static void BrickPlaza(Transform parent, Vector3 centre, float lift)
         {
@@ -1441,13 +1440,14 @@ namespace YBR.EditorTools
             }
 
             // The mortar bed under it all, a little below the brick tops, following the ground.
-            const int bedRings = 12, bedSegments = 96;
+            const int bedRings = 30, bedSegments = 240;
             for (int ring = 0; ring < bedRings; ring++)
                 for (int seg = 0; seg < bedSegments; seg++)
                 {
                     float a0 = 360f * seg / bedSegments, a1 = 360f * (seg + 1) / bedSegments;
                     float r0 = k_PlazaRadius * ring / bedRings, r1 = k_PlazaRadius * (ring + 1) / bedRings;
-                    Quad(OnPlaza(r0, a0, -k_PlazaJointDepth), OnPlaza(r0, a1, -k_PlazaJointDepth), OnPlaza(r1, a1, -k_PlazaJointDepth), OnPlaza(r1, a0, -k_PlazaJointDepth), 3, true);
+                    Quad(OnPlaza(r0, a0, -k_PlazaJointDepth), OnPlaza(r0, a1, -k_PlazaJointDepth), OnPlaza(r1, a1, -k_PlazaJointDepth), OnPlaza(r1, a0, -k_PlazaJointDepth),
+                        Band((r0 + r1) / 2f, (a0 + a1) / 2f) * k_RoadSlots.Length + 3, true);
                 }
 
             // Bricks in rings, every other ring set half a brick round.
@@ -1470,7 +1470,7 @@ namespace YBR.EditorTools
                 }
             }
             // The centre stone.
-            Block(0f, inner - joint, 0f, 360f, 0.012f, brickHeight, 4);
+            Block(0f, inner - joint, 0f, 360f, 0.03f, brickHeight, 4);     // standing a little proud: the roads' ends meet under it
 
 
             var mesh = new Mesh { name = "Ch1_SpiralPlaza", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
@@ -3108,6 +3108,23 @@ namespace YBR.EditorTools
                 Rock(On(bearing + 3f, 8.3f), 1.15f);
                 Fence(On(bearing - 14f, 8.5f), On(bearing, 8.9f));
                 Fence(On(bearing, 8.9f), On(bearing + 14f, 8.5f));
+            }
+            // The Munchkin house seen from the meadow stood alone on the grass (ART-136: a blue fence, sunflowers): a fence
+            // either side of its path, with sunflowers behind and flowers at their feet. Fence solid, flowers not.
+            var home = new Vector2(-24f, 22f);
+            foreach (float side in new[] { -1f, 1f })
+            {
+                var near = home + new Vector2(side * 1.7f, -4.3f);
+                var far = near + new Vector2(side * 2f, 0.1f);
+                var end = far + new Vector2(side * 1.7f, 1.05f);
+                Fence(near, far);
+                Fence(far, end);
+                for (int i = 0; i < 4; i++)
+                {
+                    var p = near + new Vector2(side * (0.35f + i * 0.95f + Range(-0.12f, 0.12f)), 0.75f + i * 0.14f + Range(-0.1f, 0.1f));
+                    PlaceSunflower(dressed, OnGround(p.x, p.y), OnGround(home.x, home.y - 12f), Range(0.9f, 1.15f));
+                }
+                Drift(near + new Vector2(side * 1.6f, -0.65f), new Vector2(1.5f, 0.35f), 12, 0.3f, 0.44f);
             }
         }
 
