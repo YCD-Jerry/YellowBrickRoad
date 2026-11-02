@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Localization;
@@ -82,17 +83,103 @@ namespace YBR.UI
         [SerializeField] LocalizedTMP m_AchievementTitle;
         [SerializeField] LocalizedTMP m_AchievementName;
 
-        /// <summary>A small toast in the top right: "Achievement unlocked" and its name, for a few seconds.</summary>
+        /// <summary>A small toast in the top right: "Achievement unlocked" and its name, for a few seconds, after any before it.</summary>
         public IEnumerator ShowAchievement(LocalizedString name, float seconds = 4f)
         {
             if (m_AchievementGroup == null)
                 yield break;
-            m_AchievementTitle.Set(Loc.Get(Loc.UI, "ach_unlocked"));
-            m_AchievementName.Set(name);
-            Audio.AudioDirector.PlayFlat("SFX-25", 0.7f);
-            yield return FadeGroup(m_AchievementGroup, 1f, 0.4f);
-            yield return new WaitForSecondsRealtime(seconds);
-            yield return FadeGroup(m_AchievementGroup, 0f, 0.8f);
+            var notice = Notify(Loc.Get(Loc.UI, "ach_unlocked"), name, seconds, null, "SFX-25", 0.7f);
+            while (notice != null && !notice.Done)
+                yield return null;
+        }
+
+        // ---- Notices ----
+        // Every notice in the game goes through here (the user, 2026-11-02: R "had no reaction" because its notice was
+        // under a page, a card or the black; 「通知应该点在最上层」). As toasts usually are: their own canvas on top of
+        // everything, the loading screen too, taking no raycasts; one at a time from a queue on unscaled time, so
+        // pause and skip leave them alone; a notice with a channel replaces that channel's last one instead of
+        // queueing (press R twice, see the last state at once).
+
+        const int k_NoticeSortingOrder = 32100;
+
+        public class Notice
+        {
+            public LocalizedString Title, Name;
+            public float Seconds;
+            public string Channel, Sound;
+            public float Volume;
+            public bool Done;
+        }
+
+        readonly List<Notice> m_Notices = new();
+        Notice m_NoticeNow;
+        float m_NoticeHeld;
+        Coroutine m_NoticeRun;
+
+        /// <summary>Puts a notice in the corner, on top of everything. Returns it, so a caller can wait for Done.</summary>
+        public Notice Notify(LocalizedString title, LocalizedString name, float seconds = 3f, string channel = null, string sound = "UI-01", float volume = 0.5f)
+        {
+            if (m_AchievementGroup == null)
+                return null;
+            var notice = new Notice { Title = title, Name = name, Seconds = seconds, Channel = channel, Sound = sound, Volume = volume };
+            if (channel != null)
+            {
+                foreach (var waiting in m_Notices)
+                    waiting.Done = waiting.Done || waiting.Channel == channel;
+                m_Notices.RemoveAll(waiting => waiting.Channel == channel);
+                if (m_NoticeNow != null && m_NoticeNow.Channel == channel)
+                {
+                    m_NoticeNow.Done = true;
+                    m_NoticeNow = notice;
+                    m_NoticeHeld = 0f;
+                    ShowNoticeWords(notice);
+                    return notice;
+                }
+            }
+            m_Notices.Add(notice);
+            m_NoticeRun ??= StartCoroutine(RunNotices());
+            return notice;
+        }
+
+        void ShowNoticeWords(Notice notice)
+        {
+            m_AchievementTitle.Set(notice.Title);
+            m_AchievementName.Set(notice.Name);
+            Audio.AudioDirector.PlayFlat(notice.Sound, notice.Volume);
+        }
+
+        IEnumerator RunNotices()
+        {
+            while (m_Notices.Count > 0)
+            {
+                m_NoticeNow = m_Notices[0];
+                m_Notices.RemoveAt(0);
+                ShowNoticeWords(m_NoticeNow);
+                for (float t = 0f; t < 0.3f; t += Time.unscaledDeltaTime)
+                {
+                    m_AchievementGroup.alpha = Mathf.Max(m_AchievementGroup.alpha, t / 0.3f);
+                    yield return null;
+                }
+                m_AchievementGroup.alpha = 1f;
+                for (m_NoticeHeld = 0f; m_NoticeHeld < m_NoticeNow.Seconds; m_NoticeHeld += Time.unscaledDeltaTime)
+                    yield return null;
+                var leaving = m_NoticeNow;
+                for (float t = 0f; t < 0.6f && m_NoticeNow == leaving; t += Time.unscaledDeltaTime)
+                {
+                    m_AchievementGroup.alpha = 1f - t / 0.6f;
+                    yield return null;
+                }
+                if (m_NoticeNow != leaving)
+                {
+                    // Replaced on its way out: put the new one up for its full time.
+                    m_Notices.Insert(0, m_NoticeNow);
+                    continue;
+                }
+                m_AchievementGroup.alpha = 0f;
+                leaving.Done = true;
+                m_NoticeNow = null;
+            }
+            m_NoticeRun = null;
         }
 
         const float k_FadeSpeed = 4f;
@@ -134,7 +221,11 @@ namespace YBR.UI
             {
                 m_AchievementGroup.alpha = 0f;
                 LayOutNotice(m_AchievementTitle.Text, m_AchievementName.Text);
+                var layer = m_AchievementGroup.gameObject.AddComponent<Canvas>();     // no raycaster: it can never catch a click
+                layer.overrideSorting = true;
+                layer.sortingOrder = k_NoticeSortingOrder;
             }
+            LayOutCardForAllLanguages();
             FitStoryText(m_ObjectiveGroup, m_TutorialGroup, m_LineText.Text, m_NarrationBody.Text);
             gameObject.AddComponent<ObjectiveGuide>().Bind(this);
             gameObject.AddComponent<BagNotice>().Bind(this);
@@ -241,7 +332,7 @@ namespace YBR.UI
 
             if (!GamePause.IsPaused && GameInput.SkipMode.WasPressedThisFrame())
                 ToggleSkipMode();
-            if (!GamePause.IsPaused && GameInput.AutoPlay.WasPressedThisFrame())
+            if (GameInput.AutoPlay.WasPressedThisFrame())
                 ToggleAutoPlay();
             UpdateSkipMode();
             UpdateSkip(step);
@@ -430,9 +521,6 @@ namespace YBR.UI
             m_SkipPicture = picture.GetComponent<RawImage>();
             m_SkipPicture.raycastTarget = false;
             m_SkipPicture.enabled = false;
-            // Notices (skip mode on/off, achievements) stay readable over the black.
-            if (m_AchievementGroup != null && m_AchievementGroup.transform.parent == rect.parent)
-                m_AchievementGroup.transform.SetAsLastSibling();
         }
 
         // ---- Story skip mode (I) ----
@@ -462,7 +550,6 @@ namespace YBR.UI
 
         float m_CurtainHoldUntil;
         bool m_ModeWaitFree;
-        Coroutine m_Notice;
 
         /// <summary>Story skip mode is on: no scene is shown, they all pass behind black.</summary>
         public static bool SkipMode => GameSettings.StorySkip;
@@ -477,11 +564,7 @@ namespace YBR.UI
                 m_ModeFade = 0f;
             }
             m_ModeWaitFree = false;
-            if (m_AchievementGroup == null)
-                return;
-            if (m_Notice != null)
-                StopCoroutine(m_Notice);
-            m_Notice = StartCoroutine(ShowNotice("ui_skipmode", GameSettings.StorySkip ? "ui_skipmode_on" : "ui_skipmode_off"));
+            Notify(Loc.Get(Loc.UI, "ui_skipmode"), Loc.Get(Loc.UI, GameSettings.StorySkip ? "ui_skipmode_on" : "ui_skipmode_off"), 2.5f, "skipmode");
         }
 
         // ---- Auto-play (R) ----
@@ -500,11 +583,7 @@ namespace YBR.UI
         void ToggleAutoPlay()
         {
             s_AutoPlay = !s_AutoPlay;
-            if (m_AchievementGroup == null)
-                return;
-            if (m_Notice != null)
-                StopCoroutine(m_Notice);
-            m_Notice = StartCoroutine(ShowNotice("ui_autoplay", s_AutoPlay ? "ui_autoplay_on" : "ui_autoplay_off"));
+            Notify(Loc.Get(Loc.UI, "ui_autoplay"), Loc.Get(Loc.UI, s_AutoPlay ? "ui_autoplay_on" : "ui_autoplay_off"), 2.5f, "autoplay");
         }
 
         /// <summary>
@@ -571,18 +650,6 @@ namespace YBR.UI
             view.Render();
             view.targetTexture = target;
             m_SkipPicture.texture = m_SkipFrame;
-        }
-
-        /// <summary>A mode switched on or off ("Story skip mode" / "on"), in the achievement corner for a moment.</summary>
-        IEnumerator ShowNotice(string titleKey, string key)
-        {
-            m_AchievementTitle.Set(Loc.Get(Loc.UI, titleKey));
-            m_AchievementName.Set(Loc.Get(Loc.UI, key));
-            Audio.AudioDirector.PlayFlat("UI-01", 0.5f);
-            yield return FadeGroup(m_AchievementGroup, 1f, 0.3f);
-            yield return new WaitForSecondsRealtime(2.5f);
-            yield return FadeGroup(m_AchievementGroup, 0f, 0.6f);
-            m_Notice = null;
         }
 
         // ---- Objective and tutorial ----
@@ -802,6 +869,13 @@ namespace YBR.UI
             bool illustrated = images != null && System.Array.Exists(images, i => i != null);
             SetPageLayout(illustrated);
 
+            // The words' shadow, once.
+            if (!m_BodyShadowed)
+            {
+                StoryLayout.AddShadow(m_NarrationBody.Text);
+                m_BodyShadowed = true;
+            }
+
             if (title != null)
             {
                 yield return title.GetLocalizedStringAsync();
@@ -827,6 +901,14 @@ namespace YBR.UI
                 yield return paragraphOp;
                 float readSeconds = ReadSeconds(TextOf(paragraphOp));
                 m_NarrationBody.Set(paragraphs[i]);
+                // A page without a picture in a run with pictures is a plain page, set in the middle on paper.
+                bool pictured = image != null;
+                int pages = StoryLayout.LayOutPage(m_NarrationBody.Text, (RectTransform)m_NarrationBodyGroup.transform,
+                    m_BodyDivider != null ? (RectTransform)m_BodyDivider.transform : null, m_Scrim != null ? (RectTransform)m_Scrim.transform : null, pictured, TextOf(paragraphOp));
+                if (m_Scrim != null)
+                    m_Scrim.SetActive(pictured);
+                if (m_Paper != null && !pictured)
+                    m_Paper.SetActive(true);
                 if (illustrated && m_IllustrationImage.texture != image)
                 {
                     m_IllustrationImage.texture = image;
@@ -837,10 +919,23 @@ namespace YBR.UI
                 }
                 if (illustrated && image != null)
                     yield return Skippable(FadeGroup(m_IllustrationGroup, 1f, 0.9f));
+                if (m_Paper != null && pictured)
+                    m_Paper.SetActive(false);
                 yield return Skippable(FadeGroup(m_NarrationBodyGroup, 1f, 0.8f));
                 yield return Skippable(Wait(0.6f));
                 yield return Skippable(FadeGroup(m_ContinueGroup, 0.6f, 0.4f));
-                yield return Skippable(WaitForAdvance(readSeconds));
+                // A long text turns its pages; the last waits below like any other.
+                for (int page = 1; page < pages && !m_SkipRequested; page++)
+                {
+                    yield return Skippable(WaitForAdvance(readSeconds / pages));
+                    if (m_SkipRequested)
+                        break;
+                    Audio.AudioDirector.PlayFlat("UI-01", 0.7f);
+                    yield return Skippable(FadeGroup(m_NarrationBodyGroup, 0f, 0.25f));
+                    m_NarrationBody.Text.pageToDisplay = page + 1;
+                    yield return Skippable(FadeGroup(m_NarrationBodyGroup, 1f, 0.35f));
+                }
+                yield return Skippable(WaitForAdvance(readSeconds / pages));
                 if (!m_SkipRequested)
                     Audio.AudioDirector.PlayFlat("UI-01", 0.7f);
                 m_ContinueGroup.alpha = 0f;
@@ -887,7 +982,6 @@ namespace YBR.UI
             if (m_IllustrationGroup == null)
                 return;
             var title = (RectTransform)m_NarrationTitle.transform;
-            var body = (RectTransform)m_NarrationBodyGroup.transform;
             if (m_Paper != null)
                 m_Paper.SetActive(!illustrated);
             if (m_Scrim != null)
@@ -896,17 +990,11 @@ namespace YBR.UI
             {
                 title.anchorMin = new Vector2(0.1f, 0.85f);
                 title.anchorMax = new Vector2(0.9f, 0.96f);
-                body.anchorMin = body.anchorMax = new Vector2(0.5f, 0.23f);
-                body.anchoredPosition = Vector2.zero;
-                body.sizeDelta = new Vector2(1400f, 260f);
             }
             else
             {
                 title.anchorMin = new Vector2(0.1f, 0.62f);
                 title.anchorMax = new Vector2(0.9f, 0.8f);
-                body.anchorMin = body.anchorMax = new Vector2(0.5f, 0.5f);
-                body.anchoredPosition = new Vector2(0f, -40f);
-                body.sizeDelta = new Vector2(1300f, 300f);
             }
             m_IllustrationGroup.alpha = 0f;
             m_IllustrationImage.texture = null;
@@ -958,6 +1046,22 @@ namespace YBR.UI
             foreach (var piece in m_CardGroup.GetComponentsInChildren<Transform>(true))
                 if (piece.name is "Progress" or "Blurb" || (piece.name == "Ornament" && m_CardTitle != null && piece.parent == m_CardTitle.transform))
                     piece.gameObject.SetActive(false);
+        }
+
+        bool m_BodyShadowed;
+
+        /// <summary>The card's lettering big, at the foot of the painting, over its own gradient (StoryLayout).</summary>
+        void LayOutCardForAllLanguages()
+        {
+            if (m_CardGroup == null || m_CardNumber == null || m_CardName == null || m_CardPainting == null)
+                return;
+            StoryLayout.LayOutCard((RectTransform)m_CardTitle.transform, (RectTransform)m_CardNumber.transform, (RectTransform)m_CardName.transform, m_CardNumber, m_CardName);
+            var scrim = new GameObject("CardScrim", typeof(RectTransform), typeof(RawImage));
+            var rect = (RectTransform)scrim.transform;
+            rect.SetParent(m_CardGroup.transform, false);
+            rect.SetSiblingIndex(m_CardPainting.transform.GetSiblingIndex() + 1);
+            scrim.GetComponent<RawImage>().raycastTarget = false;
+            StoryLayout.SetScrim(rect, StoryLayout.CardScrimHeight);
         }
 
         CanvasGroup m_Banner;

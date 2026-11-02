@@ -55,6 +55,13 @@ namespace YBR.UI
             m_Image.rectTransform.sizeDelta = new Vector2(width, m_Height) * fit;
         }
 
+        /// <summary>A new size for what it shows next.</summary>
+        public void SetSize(float height, float maxWidth)
+        {
+            m_Height = height;
+            m_MaxWidth = maxWidth;
+        }
+
         /// <summary>True when <paramref name="key"/> has a picture in the current language.</summary>
         public bool Has(string key) => Picture(key, CurrentLanguage()) != null;
 
