@@ -36,6 +36,8 @@ namespace YBR.Narrative
         [Header("Outside")]
         [SerializeField] Interactable[] m_LookAround;           // flowers, birds, brook
         [SerializeField] Transform[] m_Birds;                   // the songbirds, framed while she watches them
+        [Tooltip("Where they stand when she meets them: the Witch, the three Munchkins, then Toto.")]
+        [SerializeField] Transform[] m_CastStands;
         [SerializeField] Interactable m_Corner;
         [SerializeField] GameObject m_WitchFeet;
         [SerializeField] GameObject m_CornerShoes;
@@ -243,6 +245,9 @@ namespace YBR.Narrative
         /// <summary>How close the camera comes behind Dorothy while she watches the birds (m).</summary>
         const float k_BirdWatchRadius = 1.8f;
 
+        /// <summary>The view as she watches the birds: degrees right of them, and how far it looks up (LookToward drops the camera 0.8 of that).</summary>
+        const float k_BirdViewYaw = 18f, k_BirdViewUp = 25f;
+
         /// <summary>The middle of the songbirds (where the view holds while she watches them), or the fallback.</summary>
         Vector3 BirdsCentre(Vector3 fallback)
         {
@@ -266,52 +271,40 @@ namespace YBR.Narrative
             return null;
         }
 
-        /// <param name="birds">Where the birds are. Dorothy looks up at them with the view held on the tree
-        /// (the user asked for this one exception to free look, 2026-10-27, and it lasts only this beat); the
-        /// Witch and the Munchkins appear behind her meanwhile, and she turns round to find them. Without
-        /// birds they appear between her and the trees.</param>
+        /// <param name="birds">Where the birds are. Dorothy stands on the watching spot looking up at them, with the view
+        /// brought onto them and hers to turn; the Witch and the Munchkins appear off to one side meanwhile, and she turns
+        /// round to find them.</param>
         IEnumerator MeetTheWitch(Vector3? birds)
         {
             SetPlayerControl(false);
-            var dorothy = m_Player.transform.position;
-            // They stand on the side away from what she is looking at, so she has to turn round to see them.
-            var look = birds.HasValue ? birds.Value - dorothy : dorothy - m_TreeLine.position;
-            look.y = 0f;
-            look = look.sqrMagnitude > 0.01f ? look.normalized : Vector3.forward;
-            var toThem = -look;
-            var across = Vector3.Cross(Vector3.up, toThem);
-            Vector3 Stand(Vector3 flat)
-            {
-                var p = dorothy + flat;
-                return new Vector3(p.x, GroundAt(p) + FigureLift, p.z);
-            }
-
+            // Everyone on fixed stands, chosen clear of the house, the tree and each other (the user, 2026-11-02: from
+            // wherever she happened to press F the Witch could end up half inside the wall). Dorothy is set on the
+            // watching spot in a brief dip, so the view comes up with the birds in it; it stays the player's to turn.
+            yield return m_Hud.FadeTo(1f, 0.3f);
             if (birds.HasValue)
             {
-                // Look up at the birds in the tree: Dorothy turns to them, the view eases onto them and stays.
-                var tree = birds.Value;
-                m_Look.LookEnabled = false;
-                // Close behind her, so the group can appear just behind the camera, out of view.
+                var spot = LookSpot("Birds").transform.position;
+                spot.y = GroundAt(spot);
+                m_Player.Teleport(spot, Quaternion.LookRotation(Flat(birds.Value - spot)));
+                if (m_CastStands.Length > m_Munchkins.Length + 1 && m_Toto.Agent.isOnNavMesh)
+                    m_Toto.Agent.Warp(m_CastStands[m_Munchkins.Length + 1].position);
                 m_Look.SetRadius(k_BirdWatchRadius);
-                StartCoroutine(Face(m_Player.transform, birds.Value, 0.5f));
-                yield return m_Look.LookToward(m_Player.transform.position + Vector3.up * 1.2f, tree, 0.9f);
+                // The orbit keeps her in the middle of the view: swung a little right and low, so the birds on their
+                // limb are up to the left of her head, with the sky behind them.
+                var pivot = spot + Vector3.up * 1.2f;
+                var aim = Quaternion.Euler(0f, k_BirdViewYaw, 0f) * Flat(birds.Value - pivot).normalized;
+                yield return m_Look.LookToward(pivot, pivot + aim + Vector3.up * Mathf.Tan(k_BirdViewUp * Mathf.Deg2Rad), 0.1f);
             }
-
-            // Meanwhile they are simply there: beside and behind her (across, then distance from Dorothy),
-            // all beyond the close camera, none hidden behind another from where she stands; the Witch in the
-            // middle, nearest.
-            m_Witch.position = Stand(toThem * (k_BirdWatchRadius + 0.8f));
-            m_Witch.rotation = Quaternion.LookRotation(Flat(dorothy - m_Witch.position));
-            m_Witch.gameObject.SetActive(true);
-            float back = k_BirdWatchRadius + 0.8f - 1.7f;
-            var stops = new[] { new Vector2(-1.3f, 2.5f + back), new Vector2(1.0f, 2.4f + back), new Vector2(1.9f, 3.0f + back) };
-            for (int i = 0; i < m_Munchkins.Length; i++)
+            var dorothy = m_Player.transform.position;
+            void Place(Transform who, Transform stand)
             {
-                var stop = stops[i % stops.Length];
-                m_Munchkins[i].position = Stand(toThem * stop.y + across * stop.x);
-                m_Munchkins[i].rotation = Quaternion.LookRotation(Flat(dorothy - m_Munchkins[i].position));
-                m_Munchkins[i].gameObject.SetActive(true);
+                who.SetPositionAndRotation(stand.position, Quaternion.LookRotation(Flat(dorothy - stand.position)));
+                who.gameObject.SetActive(true);
             }
+            Place(m_Witch, m_CastStands[0]);
+            for (int i = 0; i < m_Munchkins.Length; i++)
+                Place(m_Munchkins[i], m_CastStands[i + 1]);
+            yield return m_Hud.FadeTo(0f, 0.3f);
 
             if (birds.HasValue)
             {
@@ -321,7 +314,6 @@ namespace YBR.Narrative
                 StartCoroutine(Face(m_Player.transform, m_Witch.position, 0.6f));
                 yield return m_Look.LookToward(m_Player.transform.position + Vector3.up * 1.2f, m_Witch.position + Vector3.up * 1.2f, 1.0f);
                 m_Look.ResetRadius();
-                m_Look.LookEnabled = true;
             }
             else
             {

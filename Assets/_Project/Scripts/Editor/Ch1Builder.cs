@@ -106,7 +106,12 @@ namespace YBR.EditorTools
             BuildCountryside(meadow);
             var lookAround = new List<Interactable>();
             s_Birds.Clear();
-            BuildMeadowPlants(meadow, out var flowerSpot, out var birdSpot);
+            BuildMeadowPlants(meadow, out var flowerSpot);
+            // Nothing tall where the view stands behind her at the bird watch (a tuft filled the frame).
+            var meadowGrass = meadow.Find("Plants/Grass");
+            if (meadowGrass != null)
+                foreach (var tuft in meadowGrass.Cast<Transform>().Where(t => Vector3.ProjectOnPlane(t.position - k_BirdWatch, Vector3.up).magnitude < 2.8f).ToArray())
+                    Object.DestroyImmediate(tuft.gameObject);
             ClearSunflowersFromTrunks(meadow);
             BuildMeadowGrass(meadow, flowerSpot);
 
@@ -155,10 +160,10 @@ namespace YBR.EditorTools
 
             // ---- Outside: three things to look at ----
             lookAround.Add(Spot("Flowers", meadow, OnGround(flowerSpot.x, flowerSpot.z, 0.4f), UI("ui_prompt_look"), 2.4f, null));
-            // On the house side of the bird tree, where the birds sit (BuildMeadowPlants).
-            // Far enough back that the view, behind her and looking up, finds them above her bonnet, not behind it.
-            var birdWatch = birdSpot + new Vector3(-birdSpot.x, 0f, -birdSpot.z).normalized * 5.5f;
-            lookAround.Add(Spot("Birds", meadow, OnGround(birdWatch.x, birdWatch.z, 1.2f), UI("ui_prompt_look"), 2.2f, null));
+            // One small place to watch the birds from (the user, 2026-11-02: pressed from anywhere near, everyone's stands
+            // followed her into the wall). She is set on its middle; far enough back that the view, behind her and looking
+            // up, finds the birds on their branch above her head.
+            lookAround.Add(Spot("Birds", meadow, OnGround(k_BirdWatch.x, k_BirdWatch.z, 1.2f), UI("ui_prompt_look"), 1f, null));
             lookAround.Add(Spot("Brook", meadow, OnGround(brookSpot.x, brookSpot.z, 0.3f), UI("ui_prompt_look"), 2.4f, null));
 
             // ---- The corner of the house: two feet in silver shoes under a block of wood ----
@@ -168,7 +173,7 @@ namespace YBR.EditorTools
             // Under the house's east wall at its southern corner (the user, 2026-10-29/30: "the house's bottom log on the
             // east side is the beam, so she lies under the house"; "the beam still stands out on its own"): the house
             // itself is what lies on her. The spot is on the feet's side.
-            corner.position = new Vector3(4.3f, 0f, -2.7f);
+            corner.position = new Vector3(4.6f, 0f, -2.7f);
             GameObject beam;
             Transform feet, cornerShoes;
             var feetModel = PropModel($"{k_EnvironmentArt}/SM_WitchFeetBeam.fbx");
@@ -179,10 +184,10 @@ namespace YBR.EditorTools
                 // Not solid: the house over them is.
                 var placed = (GameObject)PrefabUtility.InstantiatePrefab(feetModel, corner);
                 placed.name = "WitchFeetBeam";
-                // The feet (its -z) point east; everything above the ankles is in under the east wall's bottom log
-                // (the shell's sill: x 3.58, 0.1-0.4 m up; its south wall at z -3.15), so only the ankles and the
-                // shoes come out from under the house.
-                placed.transform.SetPositionAndRotation(new Vector3(3.30f, 0f, corner.position.z), Quaternion.Euler(0f, -90f, 0f));
+                // The feet (its -z) point east; the legs run in under the east wall's bottom log (the shell's sill:
+                // x 3.58, 0.1-0.4 m up; its south wall at z -3.15), and shins show between it and the shoes, which stand
+                // 0.28 m clear of the wall (the user, 2026-11-02: they sat hard against it).
+                placed.transform.SetPositionAndRotation(new Vector3(3.60f, OzLand.GroundHeight(4.05f, corner.position.z) - 0.01f, corner.position.z), Quaternion.Euler(0f, -90f, 0f));
                 var skin = TripoSkin("WitchFeetBeam");
                 var silver = SilverShoes();
                 Transform Part(string suffix) => placed.GetComponentsInChildren<Transform>().First(t => t.name.EndsWith(suffix));
@@ -357,6 +362,16 @@ namespace YBR.EditorTools
             SetArray(director, "m_Munchkins", munchkins);
             SetArray(director, "m_Villagers", villagers);
             SetArray(director, "m_Birds", s_Birds.ToArray());
+            // Where they stand when she meets them (Ch1Director.MeetTheWitch): west of her on open grass, clear of the
+            // house, the plaza's rim and the tree. The figures' pivots are at half height.
+            var castStands = new List<Transform>();
+            for (int i = 0; i < k_CastStands.Length; i++)
+            {
+                var at = k_CastStands[i];
+                castStands.Add(Marker(i == 0 ? "StandWitch" : i < k_CastStands.Length - 1 ? "StandMunchkin" + i : "StandToto", meadow,
+                    OnGround(at.x, at.z) + Vector3.up * (i < k_CastStands.Length - 1 ? k_FigureHalfHeight : 0f)));
+            }
+            SetArray(director, "m_CastStands", castStands.ToArray());
             Set(director, "m_TreeLine", treeLine);
             Set(director, "m_WitchSmoke", WitchSmoke(meadow));
             Set(director, "m_DorothyBody", player.transform.Find("Body").GetComponent<Renderer>());
@@ -1743,26 +1758,185 @@ namespace YBR.EditorTools
             return flower;
         }
 
-        /// <summary>The shared forest's opaque far shells for Tripo trees (Forest/Far, d4dab05): the model as LOD0, then
-        /// closed shells of the whole tree, about 600 and 110 triangles, with textures baked from it.</summary>
-        const string k_FarTrees = "Assets/_Project/Art/Environment/Forest/Far";
+        /// <summary>The birds' tree (CC0, Quaternius Textured LowPoly Trees), where it stands and where she watches it from.</summary>
+        const string k_BirdTreeModel = "Assets/_Project/Art/ThirdParty/Quaternius_TexturedTrees/Models/Tree_6.fbx";
+        static readonly Vector3 k_BirdTreeAt = new(11f, 0f, -3.5f);
+        static readonly Vector3 k_BirdWatch = new(8f, 0f, -9f);
+
+        /// <summary>How high the limb the birds stand on is (m): above the far treetops from where she stands, so they have the sky behind them.</summary>
+        const float k_BirdLimbHeight = 4f;
+        const float k_BirdScale = 2.6f;
+
+        /// <summary>The Witch, the three Munchkins, Toto, when she meets them (x, z).</summary>
+        static readonly Vector3[] k_CastStands =
+        {
+            new(5.4f, 0f, -8.4f), new(5.9f, 0f, -9.6f), new(4.6f, 0f, -6.9f), new(5.7f, 0f, -5.9f), new(9.1f, 0f, -9.6f),
+        };
 
         /// <summary>
-        /// A far shell's material for a Tripo tree (T_Tree_<kind>_Far<level>.png): URP Lit, opaque, nearly matte; it
-        /// replaced the crossed alpha billboards, which flickered in the distance (the user, 2026-10-31). Null while
-        /// there is no picture.
+        /// Plants the birds' tree: its longest level limb (from its bark, 30-72% of its height) found, scaled to
+        /// k_BirdLimbHeight, turned to run across the view from k_BirdWatch and a little towards it, roots in the ground, a
+        /// solid trunk. <paramref name="perches"/> are three points on top of that limb, read from the bark: followed in from
+        /// the limb's tip, 0.3, 0.92 and 1.42 m back along it (clear of the twig and the fork). <paramref name="barkTop"/> gives the top of the bark at a point near a height. Beyond its first LOD it is an opaque shell, so no leaf cards flicker.
         /// </summary>
-        static Material TreeFarSkin(string kind, int level)
+        static GameObject BirdTree(Transform parent, out Vector3[] perches, out System.Func<Vector3, float?> barkTop)
         {
-            var picture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{k_FarTrees}/T_Tree_{kind}_Far{level}.png");
-            if (picture == null)
-                return null;
-            var material = Mat($"Ch1_TreeFar_{kind}_{level}", Color.white);
-            material.SetTexture("_BaseMap", picture);
-            material.SetFloat("_Smoothness", 0.15f);
-            material.enableInstancing = true;
-            EditorUtility.SetDirty(material);
-            return material;
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(k_BirdTreeModel);
+            var tree = (GameObject)PrefabUtility.InstantiatePrefab(asset, parent);
+            tree.name = "BirdTree";
+            tree.transform.position = Vector3.zero;
+            var filter = tree.GetComponentInChildren<MeshFilter>();
+            var renderer = filter.GetComponent<Renderer>();
+            var mesh = filter.sharedMesh;
+            int barkSlot = System.Array.FindIndex(renderer.sharedMaterials, m => m.name.Contains("Bark"));
+            var bark = mesh.GetIndices(barkSlot);
+            var verts = mesh.vertices;
+            Vector3[] World() => verts.Select(filter.transform.TransformPoint).ToArray();
+            static Vector3 Mean(Vector3[] points) => points.Aggregate(Vector3.zero, (a, b) => a + b) / Mathf.Max(1, points.Length);
+
+            var world = World();
+            var barkPoints = bark.Distinct().Select(i => world[i]).ToArray();
+            float floor = world.Min(v => v.y), height = world.Max(v => v.y) - floor;
+            var axis = Mean(barkPoints.Where(v => v.y < floor + height * 0.1f).ToArray());
+            float best = -1f, limbAngle = 0f, limbHeight = height / 2f;
+            for (float angle = 0f; angle < 360f; angle += 15f)
+            {
+                var direction = Quaternion.Euler(0f, angle, 0f) * Vector3.forward;
+                var limb = barkPoints.Where(v =>
+                {
+                    var flat = new Vector3(v.x - axis.x, 0f, v.z - axis.z);
+                    return flat.magnitude > height * 0.08f && v.y > floor + height * 0.3f && v.y < floor + height * 0.72f && Vector3.Angle(flat, direction) < 10f;
+                }).ToArray();
+                if (limb.Length < 8)
+                    continue;
+                float score = limb.Max(v => new Vector2(v.x - axis.x, v.z - axis.z).magnitude) / height - (limb.Max(v => v.y) - limb.Min(v => v.y)) / height * 0.6f;
+                if (score > best)
+                {
+                    best = score;
+                    limbAngle = angle;
+                    limbHeight = limb.Average(v => v.y) - floor;
+                }
+            }
+            tree.transform.localScale *= k_BirdLimbHeight / limbHeight;
+            var towardsWatch = Vector3.ProjectOnPlane(k_BirdWatch - k_BirdTreeAt, Vector3.up).normalized;
+            var wanted = (new Vector3(towardsWatch.z, 0f, -towardsWatch.x) + towardsWatch * 1.2f).normalized;   // to her left and towards her: its outer end, which curves away, then runs square across her view
+            tree.transform.rotation = Quaternion.Euler(0f, Quaternion.LookRotation(wanted).eulerAngles.y - limbAngle, 0f) * tree.transform.rotation;
+            world = World();
+            floor = world.Min(v => v.y);
+            var foot = Mean(world.Where(v => v.y < floor + 0.8f).ToArray());
+            float ground = OzLand.GroundHeight(k_BirdTreeAt.x, k_BirdTreeAt.z);
+            tree.transform.position += new Vector3(k_BirdTreeAt.x - foot.x, ground - floor - 0.05f, k_BirdTreeAt.z - foot.z);
+
+            world = World();
+            barkPoints = bark.Distinct().Select(i => world[i]).ToArray();
+            var trunkAt = new Vector3(k_BirdTreeAt.x, 0f, k_BirdTreeAt.z);
+            float Reach(Vector3 v) => new Vector2(v.x - trunkAt.x, v.z - trunkAt.z).magnitude;
+            float limbUp = ground + k_BirdLimbHeight;
+            var outer = barkPoints.Where(v => Mathf.Abs(v.y - limbUp) < 1.6f && Vector3.Angle(new Vector3(v.x - trunkAt.x, 0f, v.z - trunkAt.z), wanted) < 25f).ToArray();
+            var tip = outer.OrderByDescending(Reach).First();
+            float length = Reach(tip);
+            var centres = new List<Vector3>();
+            var along = tip;
+            for (float r = length - 0.05f; r > length * 0.2f; r -= 0.1f)
+            {
+                var previous = along;
+                var slice = barkPoints.Where(v => Mathf.Abs(Reach(v) - r) < 0.14f && (v - previous).magnitude < 0.55f).ToArray();
+                if (slice.Length == 0)
+                    continue;
+                along = Mean(slice);
+                centres.Add(along);
+            }
+            float? TopOfBark(Vector3 near)
+            {
+                float? top = null;
+                for (int i = 0; i + 2 < bark.Length; i += 3)
+                {
+                    Vector3 a = world[bark[i]], b = world[bark[i + 1]], c = world[bark[i + 2]];
+                    float d = (b.z - c.z) * (a.x - c.x) + (c.x - b.x) * (a.z - c.z);
+                    if (Mathf.Abs(d) < 1e-7f)
+                        continue;
+                    float u = ((b.z - c.z) * (near.x - c.x) + (c.x - b.x) * (near.z - c.z)) / d;
+                    float v = ((c.z - a.z) * (near.x - c.x) + (a.x - c.x) * (near.z - c.z)) / d;
+                    if (u < 0f || v < 0f || u + v > 1f)
+                        continue;
+                    // The highest bark just round this height (not a branch overhead).
+                    float y = u * a.y + v * b.y + (1f - u - v) * c.y;
+                    if (y > near.y - 0.3f && y < near.y + 0.15f && (top == null || y > top))
+                        top = y;
+                }
+                return top;
+            }
+            barkTop = TopOfBark;
+            perches = new[] { 0.3f, 0.92f, 1.42f }.Select(back =>
+            {
+                var centre = centres[centres.Count - 1];
+                float walked = 0f;
+                for (int i = 1; i < centres.Count; i++)
+                {
+                    walked += (centres[i] - centres[i - 1]).magnitude;
+                    if (walked >= back)
+                    {
+                        centre = centres[i];
+                        break;
+                    }
+                }
+                return new Vector3(centre.x, TopOfBark(centre + Vector3.up * 0.1f) ?? centre.y, centre.z);
+            }).ToArray();
+
+            // Solid: the trunk (its own width, from the first ring of bark above the roots: it is low-poly). The crown is walked under.
+            float ring = barkPoints.Where(v => v.y > ground + 0.5f).Min(v => v.y);
+            var chest = barkPoints.Where(v => v.y < ring + 0.3f && v.y > ground + 0.5f).ToArray();
+            var middle = Mean(chest);
+            var trunkGo = new GameObject("Trunk");
+            trunkGo.transform.SetParent(tree.transform, false);
+            trunkGo.transform.SetPositionAndRotation(new Vector3(middle.x, ground, middle.z), Quaternion.identity);
+            var lossy = tree.transform.lossyScale;
+            trunkGo.transform.localScale = new Vector3(1f / lossy.x, 1f / lossy.y, 1f / lossy.z);
+            var trunk = trunkGo.AddComponent<CapsuleCollider>();
+            trunk.radius = chest.Max(v => new Vector2(v.x - middle.x, v.z - middle.z).magnitude);
+            trunk.height = 3f;
+            trunk.center = new Vector3(0f, 1.5f, 0f);
+            return tree;
+        }
+
+        /// <summary>
+        /// Past about 47 m the birds' tree is its own opaque shell (SourceArt/blender/build/bird_tree_far.py: about 600 and 110
+        /// triangles, baked from it), so its alpha leaf cards never flicker in the distance (the user: "don't let those trees
+        /// flicker any more"). Up close the cards are big and clean. The birds go with the near model.
+        /// </summary>
+        static void BirdTreeFar(GameObject tree, Renderer model, Renderer[] birds, float ground)
+        {
+            var asset = PropModel($"{k_EnvironmentArt}/SM_BirdTreeFar.fbx");
+            var modelAsset = AssetDatabase.LoadAssetAtPath<GameObject>(k_BirdTreeModel);
+            var far = (GameObject)PrefabUtility.InstantiatePrefab(asset, tree.transform.parent);
+            far.name = "BirdTreeFar";
+            // Turned as the tree was.
+            far.transform.rotation = tree.transform.rotation * Quaternion.Inverse(modelAsset.transform.rotation) * far.transform.rotation;
+            Renderer Shell(int level)
+            {
+                var shell = far.GetComponentsInChildren<Renderer>().First(r => r.name.EndsWith($"_LOD{level}"));
+                var material = Mat($"Ch1_BirdTreeFar_{level}", Color.white);
+                material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{k_EnvironmentArt}/T_BirdTreeFar_Far{level}.png"));
+                material.SetFloat("_Smoothness", 0.15f);
+                EditorUtility.SetDirty(material);
+                shell.sharedMaterial = material;
+                return shell;
+            }
+            var shell1 = Shell(1);
+            var shell2 = Shell(2);
+            shell2.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            far.transform.localScale *= model.bounds.size.y / shell1.bounds.size.y;
+            far.transform.position += new Vector3(model.bounds.center.x - shell1.bounds.center.x, ground - shell1.bounds.min.y, model.bounds.center.z - shell1.bounds.center.z);
+            far.transform.SetParent(tree.transform, true);
+            var lods = tree.AddComponent<LODGroup>();
+            // The project's LOD bias is 2: 0.3 is about 47 m at the game's view.
+            lods.SetLODs(new[]
+            {
+                new LOD(0.3f, new[] { model }.Concat(birds).ToArray()),
+                new LOD(0.12f, new[] { shell1 }),
+                new LOD(0.006f, new[] { shell2 }),
+            });
+            lods.RecalculateBounds();
         }
 
         /// <summary>
@@ -2172,7 +2346,7 @@ namespace YBR.EditorTools
         /// flower banks, fruit trees round the edge and a few bushes. Trees and bushes are solid; grass
         /// and flowers are walked through. Bare: the house yard, the paths and the brook.
         /// </summary>
-        static void BuildMeadowPlants(Transform parent, out Vector3 flowerSpot, out Vector3 birdSpot)
+        static void BuildMeadowPlants(Transform parent, out Vector3 flowerSpot)
         {
             var root = new GameObject("Plants").transform;
             root.SetParent(parent);
@@ -2287,65 +2461,9 @@ namespace YBR.EditorTools
                 trunk.center = new Vector3(0f, 1.5f, 0f);
                 return tree;
             }
-            // The Tripo trees (ART-188, the user 2026-10-28: "the trees look rough"): a round-crowned tree, a
-            // birch and the red-fruited tree, from GPT's sheets; heights in metres at scale 1 (they are 8, 8.9
-            // and 5.5 m as modelled). LOD0 is the model; LOD1 and LOD2 are the opaque shells from Forest/Far.
-            // Trunk radius (m) for the solid capsule; the crown is walked under.
-            var tripoTrees = new (string kind, float height, float trunk)[] { ("Round", 7f, 0.35f), ("Birch", 7.5f, 0.2f), ("Fruit", 5.5f, 0.45f), ("Pine", 9f, 0.3f) };
-            GameObject TripoTree(string kind, Vector3 p, float scale)
-            {
-                string farPath = $"{k_FarTrees}/SM_Tree_{kind}.fbx";
-                var asset = PropModel(AssetImporter.GetAtPath(farPath) is ModelImporter ? farPath : $"{k_EnvironmentArt}/SM_Tree_{kind}.fbx");
-                if (asset == null)
-                    return null;
-                var spec = System.Array.Find(tripoTrees, t => t.kind == kind);
-                var tree = (GameObject)PrefabUtility.InstantiatePrefab(asset, trees);
-                tree.transform.SetPositionAndRotation(OnGround(p.x, p.z), Quaternion.Euler(0f, Range(0f, 360f), 0f));
-                var near = tree.GetComponentsInChildren<Renderer>().FirstOrDefault(r => r.name.EndsWith("_LOD0"));
-                float modelHeight = near != null && near.bounds.size.y > 0.1f ? near.bounds.size.y : spec.height;
-                float size = spec.height / modelHeight * scale;
-                tree.transform.localScale *= size;
-                TreeOnGround(tree, OzLand.GroundHeight);       // roots on the slope (the shared forest's rule); the trunk follows
-                var skin = TripoSkin("Tree_" + kind);
-                var farSkins = new[] { TreeFarSkin(kind, 1), TreeFarSkin(kind, 2) };
-                bool shells = farSkins.All(m => m != null);
-                foreach (var renderer in tree.GetComponentsInChildren<Renderer>())
-                {
-                    int level = renderer.name.EndsWith("_LOD1") ? 1 : renderer.name.EndsWith("_LOD2") ? 2 : 0;
-                    var material = level == 0 ? skin : shells ? farSkins[level - 1] : null;
-                    if (material != null)
-                        renderer.sharedMaterial = material;
-                    // The near shell keeps casting so the shadow does not pop at the switch (as the shared forest).
-                    renderer.shadowCastingMode = level <= 1 ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
-                }
-                if (tree.TryGetComponent<LODGroup>(out var lods))
-                {
-                    Renderer[] Level(string suffix) => tree.GetComponentsInChildren<Renderer>().Where(r => r.name.EndsWith(suffix)).ToArray();
-                    // The model near, the opaque shells further off (the shared forest's switches); nothing with alpha.
-                    if (shells)
-                        lods.SetLODs(new[] { new LOD(0.35f, Level("_LOD0")), new LOD(0.12f, Level("_LOD1")), new LOD(0.006f, Level("_LOD2")) });
-                    else
-                    {
-                        lods.SetLODs(new[] { new LOD(0.025f, Level("_LOD0")) });
-                        foreach (var renderer in Level("_LOD1").Concat(Level("_LOD2")))
-                            renderer.enabled = false;
-                    }
-                }
-                var trunkGo = new GameObject("Trunk");
-                trunkGo.transform.SetParent(tree.transform, false);
-                trunkGo.transform.SetPositionAndRotation(tree.transform.position, Quaternion.identity);
-                var treeScale = tree.transform.lossyScale;
-                trunkGo.transform.localScale = new Vector3(1f / treeScale.x, 1f / treeScale.y, 1f / treeScale.z);
-                var trunk = trunkGo.AddComponent<CapsuleCollider>();
-                trunk.radius = spec.trunk * scale;
-                trunk.height = 3f;
-                trunk.center = new Vector3(0f, 1.5f, 0f);
-                return tree;
-            }
             // The shared forest (ForestPlanting.cs, the commander's forest pass, 2026-10-29): every ring, belt and
             // wood below plants through it, so the Tripo trees are mixed by how far from a road they stand, each a
             // random size and turn with one of three crown tints, and nothing grows within 0.5 m of the bricks.
-            // The birds' tree stays the fruit tree (TripoTree("Fruit"), the songbirds perch on its model).
             var forest = new Forest(root, 7, OzLand.GroundHeight, new[] { s_Yellow, s_Red, s_Green }, Bare);
             GameObject Pine(Vector3 p, float scale) => forest.Tree(p, scale);
             GameObject Tree(Vector3 p, float scale) => forest.Tree(p, scale);
@@ -2427,70 +2545,62 @@ namespace YBR.EditorTools
             // Below the woods (not on the meadow round the house, not in the farms): ferns, bushes, saplings, stones.
             forest.Understorey(new Vector2(-64f, -186f), new Vector2(64f, 64f), 900, p => p.magnitude < 24f);
             Debug.Log(forest.Report("Ch1"));
-            birdSpot = new Vector3(8f, 0f, -9f);
-            // The birds' tree is the red-fruited one, as in ART-136.
-            var birdTree = TripoTree("Fruit", birdSpot, 1f) ?? Tree(birdSpot, 0.85f);
-            // "Birds with rare and brilliant plumage": three songbirds in the branches, Tripo's model from
-            // ART-131 in three plumages (SourceArt/blender/build/songbird_build.py and songbird_textures.py);
-            // little boxes until it is built. No collider: they are looked at, never touched.
+            // The birds' tree (the user, 2026-11-02: the fruit tree was ugly and the birds up in it could not be seen): tall,
+            // with one long level limb across Dorothy's view, and the three songbirds standing on it. "Birds with rare and
+            // brilliant plumage": Tripo's model from ART-131 in three plumages (SourceArt/blender/build/songbird_build.py and
+            // songbird_textures.py). No collider on the birds: they are looked at, never touched.
+            var birdTree = BirdTree(trees, out var perches, out var barkTop);
             var birdColours = new[] { new Color(0.9f, 0.25f, 0.2f), new Color(0.98f, 0.8f, 0.2f), new Color(0.2f, 0.55f, 0.95f) };
             var plumages = new[] { "Red", "Yellow", "Blue" };
             var songbird = PropModel($"{k_EnvironmentArt}/SM_Songbird.fbx");
-            // They sit on the outside of the crown on the side Dorothy comes from (the house), where the view
-            // can find them: inside the leaves they were hidden (user, 2026-10-28). Each perches on the crown's
-            // outermost point in its direction and at its height, read from the tree's own mesh.
-            var toHouse = new Vector3(-birdSpot.x, 0f, -birdSpot.z).normalized;
-            var crown = new List<Vector3>();
-            if (birdTree != null)
-                foreach (var filter in birdTree.GetComponentsInChildren<MeshFilter>())
-                    if (filter.sharedMesh != null && !filter.name.EndsWith("_LOD1") && !filter.name.EndsWith("_LOD2"))
-                        crown.AddRange(filter.sharedMesh.vertices.Select(filter.transform.TransformPoint));
-            for (int i = 0; i < birdColours.Length; i++)
+            var towardsWatch = Vector3.ProjectOnPlane(k_BirdWatch - k_BirdTreeAt, Vector3.up).normalized;
+            for (int i = 0; i < perches.Length; i++)
             {
-                float spread = Range(-1.4f, 1.4f) * 22f, height = Range(3.4f, 4.4f);
-                Range(-1.4f, 1.4f);     // (the old third jitter, kept so the rest of the meadow's random layout stays put)
-                var outward = Quaternion.Euler(0f, spread, 0f) * toHouse;
-                var axis = OnGround(birdSpot.x, birdSpot.z) + Vector3.up * height;
-                var perch = axis + outward * 1.8f;
-                float furthest = 0f;
-                foreach (var point in crown)
-                {
-                    var flat = new Vector3(point.x - axis.x, 0f, point.z - axis.z);
-                    if (Mathf.Abs(point.y - axis.y) > 0.35f || Vector3.Angle(flat, outward) > 14f || flat.magnitude <= furthest)
-                        continue;
-                    furthest = flat.magnitude;
-                    perch = point + outward * 0.03f;
-                }
                 var plumage = AssetDatabase.LoadAssetAtPath<Texture2D>($"{k_EnvironmentArt}/T_Songbird_{plumages[i]}.png");
                 var feathers = Mat("Bird" + i, plumage != null ? Color.white : birdColours[i]);
                 feathers.SetTexture("_BaseMap", plumage);
                 feathers.SetFloat("_Smoothness", 0.25f);
                 EditorUtility.SetDirty(feathers);
+                // Side on to her and a little towards her, each its own way, so all three read against the sky.
+                var facing = Quaternion.LookRotation(Quaternion.Euler(0f, new[] { -55f, 50f, -40f }[i], 0f) * towardsWatch);
                 GameObject bird;
                 if (songbird != null)
                 {
                     bird = (GameObject)PrefabUtility.InstantiatePrefab(songbird, trees);
                     bird.name = "Bird" + i;
-                    bird.transform.SetPositionAndRotation(perch, Quaternion.LookRotation(Quaternion.Euler(0f, Range(-60f, 60f), 0f) * outward));
-                    bird.transform.localScale *= 1.4f;      // a storybook songbird, big enough to find in the leaves
+                    bird.transform.rotation = facing;
+                    bird.transform.localScale *= k_BirdScale;      // a storybook songbird, big enough to see from the ground
                     foreach (var r in bird.GetComponentsInChildren<Renderer>())
                         r.sharedMaterial = feathers;
+                    // Its lowest point (the feet) on the limb, a hair into the bark.
+                    var body = bird.GetComponentInChildren<MeshFilter>();
+                    float feet = body.sharedMesh.vertices.Min(v => body.transform.TransformPoint(v).y);
+                    // Its claws over the limb's centre line, then lowered until the first of them touches the bark.
+                    Vector3[] Claws()
+                    {
+                        var points = body.sharedMesh.vertices.Select(body.transform.TransformPoint).ToArray();
+                        float lowest = points.Min(v => v.y);
+                        return points.Where(v => v.y < lowest + 0.03f).ToArray();
+                    }
+                    var claws = Claws();
+                    var under = claws.Aggregate(Vector3.zero, (a, b) => a + b) / claws.Length;
+                    bird.transform.position += new Vector3(perches[i].x - under.x, perches[i].y - feet, perches[i].z - under.z);
+                    var clearances = Claws().Select(v => (v, top: barkTop(v))).Where(c => c.top.HasValue).Select(c => c.v.y - c.top.Value).ToArray();
+                    if (clearances.Length > 0)
+                        bird.transform.position += Vector3.down * (clearances.Min() + 0.003f);
                 }
                 else
-                    bird = Box("Bird" + i, trees, perch, new Vector3(0.2f, 0.16f, 0.3f), "Bird" + i, collider: false);
-                // Perched: only a small bob (Floaty's own 15 cm made them hover off the leaves).
-                var bob = new SerializedObject(bird.AddComponent<Floaty>());
-                bob.FindProperty("m_Height").floatValue = 0.03f;
-                bob.ApplyModifiedPropertiesWithoutUndo();
-                // On the tree, so they go with it if RoadClearance moves it off the road (it did, 0.67 m, 2026-10-30).
-                if (birdTree != null)
-                    bird.transform.SetParent(birdTree.transform, true);
+                    bird = Box("Bird" + i, trees, perches[i] + Vector3.up * 0.08f, new Vector3(0.2f, 0.16f, 0.3f), "Bird" + i, collider: false);
+                // Perched: no bob, or the feet leave the branch.
+                bird.transform.SetParent(birdTree.transform, true);
                 s_Birds.Add(bird.transform);
             }
+            BirdTreeFar(birdTree, birdTree.GetComponentInChildren<MeshFilter>().GetComponent<Renderer>(),
+                s_Birds.Select(b => b.GetComponentInChildren<Renderer>()).ToArray(), OzLand.GroundHeight(k_BirdTreeAt.x, k_BirdTreeAt.z));
             // Their songs (AUD-002 SFX-32): a phrase every so often from up in the branches.
             var song = new GameObject("BirdSong").transform;
-            song.SetParent(birdTree != null ? birdTree.transform : trees);
-            song.position = OnGround(birdSpot.x, birdSpot.z) + Vector3.up * 3.9f;
+            song.SetParent(birdTree.transform);
+            song.position = perches[1];
             song.gameObject.AddComponent<BirdSong>().Configure("SFX-32", 8f, 20f, 0.45f, 1.4f);
 
             // Undergrowth where the Little Prince's planet has ferns among the rocks. Round two: the pack
