@@ -1,0 +1,36 @@
+using YBR.Core;
+
+namespace YBR.Gameplay
+{
+    /// <summary>
+    /// What the fight with the Witch of the West will call, when it exists (the user, 2026-11-02; docs/chapters/ch7_battle_hooks.md).
+    /// The battle isn't made yet, so nothing calls these. Each returns true if the player did have the thing, and takes care of
+    /// the bag and the hidden achievement; the fight shows the achievement (UI key "ach_" + the id) when one is newly earned.
+    /// </summary>
+    public static class BattleBag
+    {
+        /// <summary>The fight begins: was she carrying bread? Unlocks "bread_carried" if so.</summary>
+        public static bool BringsBread(out bool newlyEarned)
+        {
+            bool has = Bag.Has(Bag.Bread);
+            newlyEarned = has && GameSettings.UnlockAchievement("bread_carried");
+            return has;
+        }
+
+        /// <summary>She eats the bread and is healed by the fight's own rule. Unlocks "bread_heal".</summary>
+        public static bool EatBread(out bool newlyEarned)
+        {
+            bool had = Bag.Remove(Bag.Bread);
+            newlyEarned = had && GameSettings.UnlockAchievement("bread_heal");
+            return had;
+        }
+
+        /// <summary>She throws the pail she brought from the well: the fight skips the long way. Unlocks "water_witch".</summary>
+        public static bool ThrowWater(out bool newlyEarned)
+        {
+            bool had = Bag.Remove(Bag.WaterBucket);
+            newlyEarned = had && GameSettings.UnlockAchievement("water_witch");
+            return had;
+        }
+    }
+}

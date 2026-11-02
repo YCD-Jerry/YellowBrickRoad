@@ -27,8 +27,12 @@ namespace YBR.Core
         public static readonly Entry[] All =
         {
             new("door_dog", 1),        // Chapter 1: locked the door with Toto still inside
+            new("draw_water", 2),      // Chapter 2's well: drew a pail of water for the bag (WellDraw)
             new("area_ahead", 2),      // Chapter 2: walked the wrong road to its end ("Let's explore the area ahead of us later!")
             new("kalidah_dare", 4),    // Chapter 4: stood still and stared a Kalidah in the face, and was knocked flat ("Asking for It")
+            new("bread_carried", 7),   // The Witch's fight: walked in with bread in the bag (BattleBag; the fight isn't made yet)
+            new("bread_heal", 7),      // The Witch's fight: ate the bread to get better (BattleBag; the fight isn't made yet)
+            new("water_witch", 7),     // The Witch's fight: threw the pail she had drawn long before (BattleBag; the fight isn't made yet)
         };
     }
 }

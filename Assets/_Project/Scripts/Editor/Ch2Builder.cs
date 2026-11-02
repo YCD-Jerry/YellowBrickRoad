@@ -508,6 +508,58 @@ namespace YBR.EditorTools
         /// <summary>The Munchkin at his gate: one of Chapter 1's own-faced Tripo Munchkins (ART-127), not the old ART-124 one.</summary>
         static string FarmerModel => System.IO.File.Exists($"{k_CharacterArt}/Munchkin/SK_MunchkinMoustache.fbx") ? "Munchkin/SK_MunchkinMoustache" : "Munchkin/SK_Munchkin";
 
+        /// <summary>The Tripo well cut so the pail can move (well_open.py); its texture is T_StoneWellOpen_BaseColor beside it.</summary>
+        const string k_WellModelName = "SM_StoneWellOpen";
+
+        /// <summary>
+        /// The well has water in it now, and F draws a pail for the bag (WellDraw; the user, 2026-11-02). The shaft had no
+        /// water in it: a dark disc inside the ring. A rope from the drum to the pail. The water, rope and pail have no
+        /// colliders; the capsule round the well stays.
+        /// </summary>
+        static void WellThatDraws(Transform well, Transform model)
+        {
+            var pail = model.Find("WellBucket");
+            if (pail == null)
+                return;
+            var water = Mat("Ch2_WellWater", new Color(0.07f, 0.17f, 0.2f));
+            water.SetFloat("_Smoothness", 0.96f);
+            EditorUtility.SetDirty(water);
+            // The pail and rope move in a plain upright frame: the model's own root may be turned or scaled.
+            var rig = new GameObject("WellRig").transform;
+            rig.SetParent(well, false);
+            rig.SetPositionAndRotation(well.position, Quaternion.identity);
+            pail.SetParent(rig, true);
+            GameObject Disc(string name, Transform parent, Vector3 at, float across, float high)
+            {
+                var disc = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                disc.name = name;
+                Object.DestroyImmediate(disc.GetComponent<Collider>());
+                disc.transform.position = at;
+                disc.transform.rotation = Quaternion.identity;
+                // Cylinder is 2 high: half of `high` on y.
+                disc.transform.localScale = new Vector3(across, high * 0.5f, across);
+                disc.transform.SetParent(parent, true);
+                disc.GetComponent<Renderer>().sharedMaterial = water;
+                return disc;
+            }
+            var pailTop = pail.position;
+            // The water stands just under the pail as it hangs; the pail's foot is 0.69 m under its handle.
+            Disc("WellWater", rig, pailTop + Vector3.down * 0.73f, 1.18f, 0.01f);
+            var inPail = Disc("PailWater", pail, pailTop + Vector3.down * 0.3f, 0.36f, 0.01f);
+            inPail.SetActive(false);
+
+            var rope = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            rope.name = "WellRope";
+            Object.DestroyImmediate(rope.GetComponent<Collider>());
+            rope.transform.SetParent(rig, false);
+            rope.GetComponent<Renderer>().sharedMaterial = Mat("Ch2_WellRope", new Color(0.46f, 0.36f, 0.22f));
+            rope.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+
+            var spot = Spot("DrawWater", well, well.position + Vector3.up * 1f, UI("ui_prompt_draw"), 2.1f, null);
+            well.gameObject.AddComponent<WellDraw>().Configure(spot, pail, rope.transform, inPail,
+                rig.InverseTransformPoint(pailTop + Vector3.up * 0.1f), UI("bag_full"), UI("ach_draw_water"));
+        }
+
         static List<Transform> BuildRoadside(Transform parent)
         {
             var spots = new List<Transform>();
@@ -519,7 +571,7 @@ namespace YBR.EditorTools
             var well = new GameObject("Well").transform;
             well.SetParent(roadside);
             well.position = OnGround(k_WellSpot.x, k_WellSpot.z);
-            var wellModel = Ch2Prop("SM_StoneWell", well, well.position, 0f, placeholder =>
+            var wellModel = Ch2Prop(k_WellModelName, well, well.position, 0f, placeholder =>
             {
                 var ring = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 ring.name = "Ring";
@@ -536,6 +588,7 @@ namespace YBR.EditorTools
             // Solid: a capsule round the stone ring and posts, sized from whichever model is there (the Tripo
             // well is 2.1 x 2.2 x 1.75 m, the placeholder 1.7 x 2.2 x 1.4).
             AddBoundsCapsule(wellModel.gameObject, 0.95f);
+            WellThatDraws(well, wellModel);
             spots.Add(well);
 
             // Haystacks "piled up like little hills": three stacks, solid, the tallest a little over 2 m, in the

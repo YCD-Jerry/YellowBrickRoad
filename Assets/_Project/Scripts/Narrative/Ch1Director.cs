@@ -780,6 +780,7 @@ namespace YBR.Narrative
             {
                 AudioDirector.PlayAt("SFX-03", which.transform.position, 0.7f);
                 m_Basket.SetActive(true);
+                Bag.Add(Bag.Bread);     // "she took some bread from the cupboard": the one thing the bag holds from the start
             }
             else if (which == m_TableShoes)
             {
