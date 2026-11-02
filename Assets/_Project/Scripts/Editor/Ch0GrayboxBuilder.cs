@@ -760,7 +760,11 @@ namespace YBR.EditorTools
             roofBack.transform.rotation = Quaternion.Euler(28f, 0f, 0f);
             AddHousePart(parts.Roof, roofBack);
             if (!flying)
+            {
                 Box("Doorstep", root, P(0f, 0.06f, -3.45f), new Vector3(1.4f, 0.12f, 0.6f), "Wood");
+                // Tripo's doorstep (0.25 to 0.32 m, tripo_house_shell.py keeps it whole): solid at its height, so feet stay on top of it.
+                Box("DoorstepTop", root, P(0f, 0.135f, -3.365f), new Vector3(1.4f, 0.27f, 0.53f), "Wood", visible: false);
+            }
 
             // Furniture from the book: a rusty stove, a cupboard for the dishes, a table, chairs, two beds.
             Box("Stove", root, P(2.75f, k_FloorTop + 0.5f, 2.35f), new Vector3(0.9f, 1f, 0.8f), "Stove");
@@ -878,6 +882,7 @@ namespace YBR.EditorTools
                 door.localRotation = Quaternion.Euler(0f, 100f, 0f);
                 door.localScale = Vector3.Scale(door.localScale, new Vector3(1f, k_OpenLeafHeight, 1f));
             }
+            AddDoorFaces(door);
             parts.Door = door;
             // The door leaf is solid however it stands (open, Dorothy walks round it, not through it). On
             // its own child on the ignored layer, so the camera, which keeps off the house layer, isn't
@@ -1248,6 +1253,71 @@ namespace YBR.EditorTools
         /// room's inner faces) while it is in the room. The door leaf, the trap door, the floor and the
         /// windows' glass stay HS_ parts. No collider: the graybox walls and roof keep theirs.
         /// </summary>
+        /// <summary>
+        /// The door leaf wears the door Tripo painted on the house (T_HouseDoor.png, tripo_house_shell.py bake_door), under
+        /// the same material as the house, so it weathers and darkens with it: a slab for its thickness and a
+        /// painted face each side, hinge straps at the hinge. HS_Door's own mesh, with its 3D latch, stays for its bounds only.
+        /// </summary>
+        static void AddDoorFaces(Transform door)
+        {
+            var painted = AssetDatabase.LoadAssetAtPath<Texture2D>(EnvironmentArt.Folder + "/T_HouseDoor.png");
+            var house = AssetDatabase.LoadAssetAtPath<Material>(k_MaterialDir + "/Ch0_HouseExterior.mat");
+            if (painted == null || house == null)
+                return;
+            Material Face(string name, Vector2 scale, Vector2 offset)
+            {
+                string path = k_MaterialDir + "/" + name + ".mat";
+                var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+                if (material == null)
+                {
+                    material = new Material(house);
+                    AssetDatabase.CreateAsset(material, path);
+                }
+                material.CopyPropertiesFromMaterial(house);
+                material.SetTexture("_BaseMap", painted);
+                material.SetTexture("_BumpMap", null);
+                material.DisableKeyword("_NORMALMAP");
+                material.SetTextureScale("_BaseMap", scale);
+                material.SetTextureOffset("_BaseMap", offset);
+                EditorUtility.SetDirty(material);
+                return material;
+            }
+            var outside = Face("Ch0_DoorLeaf", Vector2.one, Vector2.zero);
+            var inside = Face("Ch0_DoorLeafInside", new Vector2(-1f, 1f), Vector2.right);
+
+            var renderer = door.GetComponent<MeshRenderer>();
+            var size = door.GetComponent<MeshFilter>().sharedMesh.bounds;
+            renderer.enabled = false;
+            const float thickness = 0.06f;
+            var width = size.size.x;
+            var height = size.size.y;
+            var centre = new Vector3(size.center.x, size.center.y, 0f);
+
+            var slab = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            slab.name = "DoorSlab";
+            slab.layer = door.gameObject.layer;     // the indoor camera leaves the house layer out
+            Object.DestroyImmediate(slab.GetComponent<Collider>());
+            slab.transform.SetParent(door, false);
+            slab.transform.localPosition = centre;
+            slab.transform.localScale = new Vector3(width, height, thickness);
+            slab.GetComponent<MeshRenderer>().sharedMaterial = outside;
+
+            foreach (var (name, material, z, turn) in new[] { ("DoorFaceOutside", outside, -1f, 0f), ("DoorFaceInside", inside, 1f, 180f) })
+            {
+                var face = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                face.name = name;
+                face.layer = door.gameObject.layer;
+                Object.DestroyImmediate(face.GetComponent<Collider>());
+                face.transform.SetParent(door, false);
+                face.transform.localPosition = centre + new Vector3(0f, 0f, z * (thickness / 2f + 0.002f));
+                face.transform.localRotation = Quaternion.Euler(0f, turn, 0f);
+                face.transform.localScale = new Vector3(width, height, 1f);
+                var faceRenderer = face.GetComponent<MeshRenderer>();
+                faceRenderer.sharedMaterial = material;
+                faceRenderer.shadowCastingMode = ShadowCastingMode.Off;
+            }
+        }
+
         /// <summary>
         /// A pane of faint dark glass behind each gable window's glazing bars (the holes are the Tripo window's own
         /// panes, tripo_house_shell.py GABLE_PANES), seen from outside only, so the room shows dimly through it as

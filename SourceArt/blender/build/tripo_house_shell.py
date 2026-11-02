@@ -6,7 +6,9 @@ replace it. It is an exterior shell, SM_HouseExterior, that sits round it:
   - long walls along x, the door wall towards Unity -z (Blender +Y here, as for the Chapter 1 props);
   - the wall footprint (measured on the walls, below the eaves) scaled to the plan's 7.2 x 6.2 m outside,
     centred on the house origin, its foot on the ground;
-  - the openings cut out of the shell's walls: the door 1.2 x 1.89 m from the floor top (0.25 m), under the model's lintel, in the middle of
+  - T_HouseDoor.png baked from the door Tripo painted, straight on and hinge side left, for the real door leaf
+    (Ch0GrayboxBuilder.AddDoorFaces), before the cut takes it away;
+  - the openings cut out of the shell's walls: the door 1.2 x 1.89 m from the floor top (0.25 m), under the model's lintel, stopping at the doorstep (DOOR_FRONT), in the middle of
     the front wall, and in each gable wall the four panes of the window Tripo painted, where it painted them
     (read off straight-on shots, 2026-11-02, GABLE_PANES), so its own frame and glazing bars stay and the room
     shows through. They were once cut at the plan's window (1.0 x 0.8 m), which was not where the model's
@@ -30,6 +32,8 @@ OUT = os.path.join("Assets", "_Project", "Art", "Environment", "Ch0")
 HALF_X, HALF_Y = 3.6, 3.1            # outer wall faces (house_build HALF_X, HALF_Z)
 FLOOR_TOP = 0.25
 DOOR_W, DOOR_H = 1.2, 1.89   # up to the underside of Tripo's own lintel (2.14 m, read off a straight-on shot, 2026-11-02)
+DOOR_FRONT = 3.09                     # the door's cut stops here, where Tripo's doorstep starts (read off the step's faces, 2026-11-02)
+PAINTED_DOOR = (-0.63, 0.65, 0.35, 2.12)   # the painted door's Blender x from, to and height from, to
 # Each gable's window panes, keyed by the Unity x side: (Unity z from, z to) for its two columns, (height from, to) for its two rows.
 GABLE_PANES = {
     1: (((0.13, 0.68), (0.79, 1.33)), ((1.20, 1.60), (1.67, 2.08))),      # +x
@@ -65,6 +69,64 @@ def turn(body, angle):
     bpy.ops.object.transform_apply(rotation=True)
 
 
+def bake_door(body, path):
+    """The painted door, front faces only, from the texture alone (no light). Gaps between boards are filled from their neighbours."""
+    import numpy as np
+    x0, x1, z0, z1 = PAINTED_DOOR
+    w, h = 1024, 1416
+    tex = bpy.data.images.load(os.path.join(os.path.dirname(path), "T_HouseExterior_BaseColor.png"))
+    tw, th = tex.size
+    src = np.empty(tw * th * 4, dtype=np.float32)
+    tex.pixels.foreach_get(src)
+    src = src.reshape(th, tw, 4)
+    out = np.zeros((h, w, 3), dtype=np.float32)
+    done = np.zeros((h, w), dtype=bool)
+    me = body.data
+    uv = me.uv_layers.active.data
+    sx, sz = w / (x1 - x0), h / (z1 - z0)
+    for p in me.polygons:
+        if p.normal.y < 0.2:
+            continue
+        vs = [me.vertices[i].co for i in p.vertices]
+        if max(v.x for v in vs) < x0 or min(v.x for v in vs) > x1 or max(v.z for v in vs) < z0 or min(v.z for v in vs) > z1 or min(v.y for v in vs) < HALF_Y - CUT_DEPTH:
+            continue
+        uvs = [uv[l].uv for l in p.loop_indices]
+        for t in range(1, len(vs) - 1):
+            a, b, c = vs[0], vs[t], vs[t + 1]
+            ua, ub, uc = uvs[0], uvs[t], uvs[t + 1]
+            d = (b.z - c.z) * (a.x - c.x) + (c.x - b.x) * (a.z - c.z)
+            if abs(d) < 1e-10:
+                continue
+            for py in range(max(int((min(a.z, b.z, c.z) - z0) * sz), 0), min(int((max(a.z, b.z, c.z) - z0) * sz) + 1, h)):
+                for qx in range(max(int((min(a.x, b.x, c.x) - x0) * sx), 0), min(int((max(a.x, b.x, c.x) - x0) * sx) + 1, w)):
+                    X, Z = x0 + (qx + 0.5) / sx, z0 + (py + 0.5) / sz
+                    l1 = ((b.z - c.z) * (X - c.x) + (c.x - b.x) * (Z - c.z)) / d
+                    l2 = ((c.z - a.z) * (X - c.x) + (a.x - c.x) * (Z - c.z)) / d
+                    l3 = 1 - l1 - l2
+                    if l1 < 0 or l2 < 0 or l3 < 0:
+                        continue
+                    u, v = l1 * ua.x + l2 * ub.x + l3 * uc.x, l1 * ua.y + l2 * ub.y + l3 * uc.y
+                    out[py, qx] = src[int((v % 1) * th) % th, int((u % 1) * tw) % tw, :3]
+                    done[py, qx] = True
+    for _ in range(64):
+        if done.all():
+            break
+        total, count = np.zeros_like(out), np.zeros((h, w), dtype=np.float32)
+        for axis, shift in ((0, 1), (0, -1), (1, 1), (1, -1)):
+            total += np.roll(out * done[..., None], shift, axis)
+            count += np.roll(done, shift, axis)
+        grow = ~done & (count > 0)
+        out[grow] = total[grow] / count[grow, None]
+        done |= grow
+    rgba = np.concatenate((out, np.ones((h, w, 1), dtype=np.float32)), axis=2)
+    img = bpy.data.images.new("T_HouseDoor", w, h, alpha=False)
+    img.pixels.foreach_set(rgba.ravel())
+    img.filepath_raw = path
+    img.file_format = "PNG"
+    img.save()
+    print(f"[house] door baked: {path}")
+
+
 def build(root):
     body = load(os.path.join(root, "SourceArt", "tripo", FOLDER, f"{STEM}.fbx"))
     vs = [v.co for v in body.data.vertices]
@@ -98,10 +160,12 @@ def build(root):
     lo, hi = bounds([v.co for v in body.data.vertices])
     print(f"[house] scale x{sx:.3f} y{sy:.3f} z{sz:.3f}; now {hi.x-lo.x:.2f} x {hi.y-lo.y:.2f} x {hi.z:.2f} m (with eaves, step)")
 
+    bake_door(body, os.path.join(root, OUT, "T_HouseDoor.png"))
+
     # Openings: the shell is an open surface, so booleans cap the holes. Instead each opening's four sides are
     # bisected into the mesh (straight edges) and the faces inside the box are deleted.
     openings = [
-        ("door", (0.0, HALF_Y, FLOOR_TOP + DOOR_H / 2), (DOOR_W, 2 * CUT_DEPTH, DOOR_H), 1),
+        ("door", (0.0, (HALF_Y - CUT_DEPTH + DOOR_FRONT) / 2, FLOOR_TOP + DOOR_H / 2), (DOOR_W, DOOR_FRONT - (HALF_Y - CUT_DEPTH), DOOR_H), 1),
     ]
     for side, (columns, rows) in GABLE_PANES.items():
         for z0, z1 in columns:
@@ -113,14 +177,17 @@ def build(root):
     for name, centre, size, depth_axis in openings:
         c, half = Vector(centre), Vector(size) / 2
         for axis in range(3):
-            if axis == depth_axis:
-                continue    # the depth axis is not bisected
+            if axis == depth_axis and name != "door":
+                continue    # the depth axis is not bisected, but the doorstep keeps a straight edge
             for sign in (-1, 1):
                 co = c.copy()
                 co[axis] += sign * half[axis]
                 no = Vector((0, 0, 0))
                 no[axis] = 1
-                geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
+                # Only the faces round the opening: a plane through the whole mesh left a dark band up and down the
+                # wall along its line, where the split changed the smooth normals.
+                faces = [f for f in bm.faces if all(min(v.co[k] for v in f.verts) <= c[k] + half[k] and max(v.co[k] for v in f.verts) >= c[k] - half[k] for k in range(3))]
+                geom = list({v for f in faces for v in f.verts}) + list({e for f in faces for e in f.edges}) + faces
                 bmesh.ops.bisect_plane(bm, geom=geom, plane_co=co, plane_no=no)
         inside = [f for f in bm.faces if all(abs(f.calc_center_median()[k] - c[k]) < half[k] - 1e-4 for k in range(3))]
         bmesh.ops.delete(bm, geom=inside, context="FACES")
