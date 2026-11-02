@@ -904,7 +904,7 @@ namespace YBR.Narrative
         const float k_MeadowMusicAfterDoor = 9f, k_MeadowMusicFade = 6f;
 
         /// <summary>How close the camera stands behind her for the first look, and how far above level it looks down (LookToward lifts it 0.8 of that).</summary>
-        const float k_RevealRadius = 3.6f, k_RevealDown = 15f;
+        const float k_RevealRadius = 3.6f, k_RevealDown = 6f;
 
         /// <summary>
         /// The most important moment of the game (docs/QUALITY_BAR.md). From the room the doorway is a small picture with

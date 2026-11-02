@@ -85,6 +85,8 @@ namespace YBR.EditorTools
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             SetupLighting(out var sun);
             OzLight(sun);
+            // From the side of the first look, not against it: out of the door she faced the sun and the trees were dark (audit, 2026-11-03).
+            sun.transform.rotation = Quaternion.Euler(44f, k_Ch1SunYaw, 0f);
             Ch1Horizon();
 
             var environment = new GameObject("Environment");
@@ -372,6 +374,7 @@ namespace YBR.EditorTools
             Set(director, "m_RoadStart", roadStart);
             Set(director, "m_Road", road);
             Set(director, "m_Witch", witch);
+            witch.gameObject.AddComponent<ShortSteps>();
             Set(director, "m_Slate", slate);
             Set(director, "m_SlateSmoke", SlateSmoke(meadow));
             SetArray(director, "m_Munchkins", munchkins);
@@ -1378,6 +1381,9 @@ namespace YBR.EditorTools
         /// brick all round with nothing between (the user, 2026-10-29/30). Walked on: no collider (the ground's is
         /// under it).
         /// </summary>
+        /// <summary>Shallow: the roads' ends run under the plaza to its centre, and a deeper bed let their bricks show as yellow ticks in the joints.</summary>
+        const float k_PlazaJointDepth = 0.012f;
+
         static void BrickPlaza(Transform parent, Vector3 centre, float lift)
         {
             const float joint = 0.02f, brickHeight = 0.06f, ringWidth = 0.17f, brickLong = 0.30f;
@@ -1441,7 +1447,7 @@ namespace YBR.EditorTools
                 {
                     float a0 = 360f * seg / bedSegments, a1 = 360f * (seg + 1) / bedSegments;
                     float r0 = k_PlazaRadius * ring / bedRings, r1 = k_PlazaRadius * (ring + 1) / bedRings;
-                    Quad(OnPlaza(r0, a0, -0.03f), OnPlaza(r0, a1, -0.03f), OnPlaza(r1, a1, -0.03f), OnPlaza(r1, a0, -0.03f), 3, true);
+                    Quad(OnPlaza(r0, a0, -k_PlazaJointDepth), OnPlaza(r0, a1, -k_PlazaJointDepth), OnPlaza(r1, a1, -k_PlazaJointDepth), OnPlaza(r1, a0, -k_PlazaJointDepth), 3, true);
                 }
 
             // Bricks in rings, every other ring set half a brick round.
@@ -1464,7 +1470,7 @@ namespace YBR.EditorTools
                 }
             }
             // The centre stone.
-            Block(0f, inner - joint, 0f, 360f, 0.004f, brickHeight, 4);
+            Block(0f, inner - joint, 0f, 360f, 0.012f, brickHeight, 4);
 
 
             var mesh = new Mesh { name = "Ch1_SpiralPlaza", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
@@ -1529,7 +1535,8 @@ namespace YBR.EditorTools
             GrassField.Lane Lane(Vector2[] points, float halfWidth) => new() { Points = points, HalfWidth = halfWidth };
             field.Configure(material,
                 new[] { Lane(s_Yellow, 1.3f), Lane(s_Red, 1.3f), Lane(s_Green, 1.3f), Lane(OzLand.Brook, 1.5f) },
-                new[] { new Vector3(k_RoadStart.x, k_RoadStart.z, k_PlazaRadius - 0.1f), new Vector3(-24f, 22f, 2.6f), new Vector3(3.9f, -2.7f, 0.9f) },
+                // The last: where the camera comes down behind her as she watches the birds; a flower in the lens crossed the picture.
+                new[] { new Vector3(k_RoadStart.x, k_RoadStart.z, k_PlazaRadius - 0.1f), new Vector3(-24f, 22f, 2.6f), new Vector3(3.9f, -2.7f, 0.9f), new Vector3(6.7f, -10.1f, 1.5f) },
                 new[] { new Rect(-4.6f, -4.2f, 9.2f, 8.4f) },
                 new[] { new Vector3(flowerSpot.x, flowerSpot.z, 4.5f), new Vector3(12f, 6f, 4f), new Vector3(-14f, -20f, 5f) });
 
@@ -1741,7 +1748,7 @@ namespace YBR.EditorTools
                 if (dress.NextDouble() < 0.72)
                 {
                     var p = line[i] + right * side * (inTheWater ? Dress(0.1f, 0.75f) : Dress(1.05f, 1.6f));
-                    if (Vector2.Distance(p, lookAt) > 1.6f)
+                    if (Vector2.Distance(p, lookAt) > 1.6f && OzLand.DistanceToPolyline(p, s_Green, out _) > 1.8f && OzLand.DistanceToPolyline(p, s_Yellow, out _) > 1.8f && OzLand.DistanceToPolyline(p, s_Red, out _) > 1.8f)
                     {
                         var rock = (GameObject)PrefabUtility.InstantiatePrefab(rockModel, rocks);
                         rock.transform.SetPositionAndRotation(new Vector3(p.x, OzLand.GroundHeight(p.x, p.y) - 0.06f, p.y), Quaternion.Euler(Dress(-10f, 10f), Dress(0f, 360f), Dress(-10f, 10f)));
@@ -1752,7 +1759,7 @@ namespace YBR.EditorTools
                 if (dress.NextDouble() < 0.8)
                 {
                     var p = line[i] - right * side * Dress(1.55f, 2.3f) + forward * Dress(-0.4f, 0.4f);
-                    if (Vector2.Distance(p, lookAt) > 1.4f && OzLand.DistanceToPolyline(p, s_Green, out _) > 1.2f)
+                    if (Vector2.Distance(p, lookAt) > 1.4f && OzLand.DistanceToPolyline(p, s_Green, out _) > 1.6f && OzLand.DistanceToPolyline(p, s_Yellow, out _) > 1.6f && OzLand.DistanceToPolyline(p, s_Red, out _) > 1.6f)
                     {
                         var plant = ForestUndergrowthArt.Model(ForestUndergrowthArt.Ferns[dress.Next(ForestUndergrowthArt.Ferns.Length)]);
                         if (plant != null)
@@ -1914,6 +1921,8 @@ namespace YBR.EditorTools
 
         /// <summary>The birds' tree (CC0, Quaternius Textured LowPoly Trees), where it stands and where she watches it from.</summary>
         const string k_BirdTreeModel = "Assets/_Project/Art/ThirdParty/Quaternius_TexturedTrees/Models/Tree_6.fbx";
+        const float k_Ch1SunYaw = 120f;
+
         static readonly Vector3 k_DoorReveal = new(-0.25f, 0f, -7.4f);
         const float k_DoorRevealYaw = 186f;
 
@@ -3043,7 +3052,7 @@ namespace YBR.EditorTools
             var random = new System.Random(23);
             float Range(float min, float max) => min + (max - min) * (float)random.NextDouble();
             bool Clear(Vector2 p) =>
-                OzLand.DistanceToPolyline(p, s_Yellow, out _) > 1.25f && OzLand.DistanceToPolyline(p, s_Red, out _) > 1.25f && OzLand.DistanceToPolyline(p, s_Green, out _) > 1.25f
+                OzLand.DistanceToPolyline(p, s_Yellow, out _) > 1.6f && OzLand.DistanceToPolyline(p, s_Red, out _) > 1.6f && OzLand.DistanceToPolyline(p, s_Green, out _) > 1.6f
                 && OzLand.DistanceToPolyline(p, OzLand.Brook, out _) > 1.9f
                 && Vector2.Distance(p, new Vector2(k_RoadStart.x, k_RoadStart.z)) > k_PlazaRadius + 0.55f
                 && !(Mathf.Abs(p.x) < 3.75f && Mathf.Abs(p.y) < 3.2f)       // the house
@@ -3055,7 +3064,8 @@ namespace YBR.EditorTools
                 {
                     // Thicker towards the middle of the drift.
                     var p = centre + new Vector2(Range(-1f, 1f) * Mathf.Abs(Range(-1f, 1f)) * halfSize.x + Range(-0.2f, 0.2f), Range(-1f, 1f) * Mathf.Abs(Range(-1f, 1f)) * halfSize.y + Range(-0.2f, 0.2f));
-                    var asset = NatureArt.Model(NatureArt.Flowers[random.Next(NatureArt.Flowers.Length)]);
+                    // Fewer of the yellow spikes, which swamped the bank.
+                    var asset = NatureArt.Model(NatureArt.Flowers[random.NextDouble() < 0.68 ? random.Next(2) * 2 : random.Next(2) * 2 + 1]);
                     if (asset == null || !Clear(p))
                         continue;
                     var flower = (GameObject)PrefabUtility.InstantiatePrefab(asset, dressed);
