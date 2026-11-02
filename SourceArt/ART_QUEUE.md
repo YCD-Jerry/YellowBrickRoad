@@ -2318,7 +2318,7 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 输出：`concept/lettering/LT_pause_achievements_zh.png`、`LT_pause_achievements_en.png`。
 
 ### [ART-218] 第一章标题卡重画（照实际 3D 模型）
-- 状态：**通过**（2026-11-02，总指挥审，推荐版 `concept/ART-218_card_ch1_v2.png`）；已缩放到 2048×1152 同路径替换 UI_Card_Ch1，第一章重建后生效；原 ART-175 留在 SourceArt。右下角四角星水印待总指挥定夺。下单原因：用户说女巫和多萝西不该在小屋门口；广场没有绿色；三个芒奇金人要和模型一样。
+- 状态：**v4 通过并换入**（2026-11-03，总指挥审，`concept/ART-218_card_ch1_v4.png`，标题回到底部，见 `docs/reviews/card-ch1-v4-20261103/`）。更早：**通过**（2026-11-02，总指挥审，推荐版 `concept/ART-218_card_ch1_v2.png`）；已缩放到 2048×1152 同路径替换 UI_Card_Ch1，第一章重建后生效；原 ART-175 留在 SourceArt。右下角四角星水印待总指挥定夺。下单原因：用户说女巫和多萝西不该在小屋门口；广场没有绿色；三个芒奇金人要和模型一样。
 - 参考：`concept/ref/ART-218/`（第一章会话的编辑器截图，74ba931）。要求详见 CHANNEL.md。
 - 输出：`concept/ART-218_card_ch1_v1.png`，16:9，不小于 1672×941，无文字。通过后替换 UI_Card_Ch1。
 

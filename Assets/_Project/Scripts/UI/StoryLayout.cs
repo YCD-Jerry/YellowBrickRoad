@@ -247,11 +247,8 @@ namespace YBR.UI
             var style = new CardStyle { CentreX = 0.5f, Scale = 1f, Glow = k_GlowDark, ScrimAlpha = 1f };
             if (chapter == 1)
             {
-                // The Munchkins: the people fill the foot of this painting (Toto, Dorothy's legs), so the name goes up over the
-                // tree tops at the right, in a cream light that lifts blue letters off the dark trees. Back to the foot when ART-218 v4 leaves room.
-                style.AtTop = true;
-                style.CentreX = 0.79f;
-                style.Scale = 0.8f;
+                // The Munchkins: at the foot like the others, on the grass ART-218 v4 leaves under everyone's feet, in a cream light that lifts blue letters off the green; a little smaller, so the number stays under the witch's hem.
+                style.Scale = 0.85f;
                 style.Glow = k_GlowCream;
                 style.ScrimAlpha = 0.35f;
             }
