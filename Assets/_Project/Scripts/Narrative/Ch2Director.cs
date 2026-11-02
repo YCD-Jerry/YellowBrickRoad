@@ -54,6 +54,9 @@ namespace YBR.Narrative
         [Tooltip("Bends him at the waist for his bows (BodyLean on the Tripo model); empty with the box stand-in.")]
         [SerializeField] BodyLean m_ScarecrowLean;
         [SerializeField] Transform m_ScarecrowHand;
+        [Tooltip("His first steps: off the pole, a heap on the ground, up, and walking (the chapter's moment to remember).")]
+        [SerializeField] ScarecrowFirstSteps m_FirstSteps;
+        [SerializeField] CornField m_CornField;
         [SerializeField] Interactable m_LookAtScarecrow;
         [SerializeField] Interactable m_LiftFromPole;
         [SerializeField] GameObject m_Basket;
@@ -91,7 +94,7 @@ namespace YBR.Narrative
             OpeningBlack();
             SetPlayerControl(false);
             m_Toto.Stay();
-            m_Grade.SetSaturation(0f);
+            m_Grade.SetSaturation(Ch1DoorLight.k_OzSaturation);     // Oz is as rich as when the door opened on it
             if (m_RightRoad != null && m_Fork != null)
                 m_ForkAlong = m_RightRoad.Locate(m_Fork.position, out _);
 
@@ -176,6 +179,7 @@ namespace YBR.Narrative
                 m_ScarecrowFollower = walking.GetComponent<CompanionFollower>();
                 m_ScarecrowAgent = walking.GetComponent<NavMeshAgent>();
                 m_ScarecrowLean = walking.GetComponent<BodyLean>();
+                m_FirstSteps = walking.GetComponent<ScarecrowFirstSteps>();
                 m_ScarecrowFace = walking.GetComponentInChildren<FaceExpression>(true);
             }
         }
@@ -318,10 +322,11 @@ namespace YBR.Narrative
             {
                 float k = t / seconds;
                 var p = Vector3.Lerp(from, to, k);
-                // A lift at take-off and a quick flap.
+                // A lift at take-off, and the rise and dip of quick wingbeats; the model has no wings to move, so it rocks and
+                // doesn't squash.
                 p.y += 2.5f * Mathf.Sin(Mathf.PI * Mathf.Min(1f, k * 1.6f)) + 0.12f * Mathf.Sin(t * 28f);
                 crow.position = p;
-                crow.localScale = new Vector3(1f, 0.8f + 0.2f * Mathf.Sin(t * 28f), 1f);
+                crow.rotation = Quaternion.LookRotation(flat) * Quaternion.Euler(-14f + 7f * Mathf.Sin(t * 28f), 0f, 9f * Mathf.Sin(t * 14f));
                 yield return null;
             }
             crow.gameObject.SetActive(false);
@@ -384,36 +389,126 @@ namespace YBR.Narrative
 
         // ---- 2-3 ----
 
+        /// <summary>The clearing round his pole: how far from it he walks (m). The corn starts at 4.</summary>
+        const float k_ClearingWalk = 3.4f;
+
         /// <summary>
-        /// Off the pole and onto the ground: he is light, so he floats down over a moment, stretches,
-        /// and from here on walks with them (his NavMesh agent and follower come alive).
+        /// His first walk, from where he lands: round her at a little distance, in the clearing, ending beside her, so he
+        /// is in front of her all the way and never walks through her or the pole.
+        /// </summary>
+        Vector3[] FirstWalk(Vector3 start)
+        {
+            var her = Flat(m_Player.transform.position);
+            var pole = Flat(m_LiftFromPole.transform.position);
+            var out_ = Flat(start) - her;
+            if (out_.sqrMagnitude < 0.01f)
+                out_ = Vector3.forward;
+            out_ = out_.normalized;
+            Vector3 Keep(Vector3 p)
+            {
+                var fromPole = p - pole;
+                float d = fromPole.magnitude;
+                if (d > k_ClearingWalk)
+                    p = pole + fromPole / d * k_ClearingWalk;
+                else if (d < 0.8f && d > 0.01f)
+                    p = pole + fromPole / d * 0.8f;
+                var fromHer = p - her;
+                if (fromHer.magnitude < 1.5f && fromHer.sqrMagnitude > 0.01f)
+                    p = her + fromHer.normalized * 1.5f;
+                return p;
+            }
+            // Whichever way round her gives the longer walk.
+            Vector3[] Round(float turn)
+            {
+                var points = new Vector3[8];
+                float reach = Flat(start - m_Player.transform.position).magnitude;
+                for (int i = 0; i < points.Length; i++)
+                {
+                    float k = i / (points.Length - 1f);
+                    float radius = Mathf.Lerp(Mathf.Max(reach, 1.5f), 1.7f, k) + 0.5f * Mathf.Sin(Mathf.PI * k);
+                    points[i] = i == 0 ? Flat(start) : Keep(her + Quaternion.Euler(0f, turn * k, 0f) * out_ * radius);
+                }
+                return points;
+            }
+            float Length(Vector3[] points)
+            {
+                float sum = 0f;
+                for (int i = 1; i < points.Length; i++)
+                    sum += Vector3.Distance(points[i - 1], points[i]);
+                return sum;
+            }
+            var a = Round(120f);
+            var b = Round(-120f);
+            var path = Length(a) >= Length(b) ? a : b;
+            for (int i = 0; i < path.Length; i++)
+                path[i].y = NavMesh.SamplePosition(path[i] + Vector3.up * start.y, out var ground, 2.5f, NavMesh.AllAreas) ? ground.position.y : start.y;
+            return path;
+        }
+
+        /// <summary>
+        /// Where he comes down: beside the pole across the player's view, on the side away from her. She stands between the
+        /// view and the pole, and the fixed spot (m_Landing) had him heap himself up right behind her.
+        /// </summary>
+        Vector3 LandingInView()
+        {
+            var view = Camera.main;
+            var pole = m_LiftFromPole.transform.position;
+            var line = view != null ? Flat(pole - view.transform.position) : Vector3.zero;
+            if (line.sqrMagnitude < 0.01f)
+                return m_Landing.position;
+            var across = Vector3.Cross(Vector3.up, line.normalized) * 1.7f;
+            var her = Flat(m_Player.transform.position);
+            var spot = Flat(pole + across - her).sqrMagnitude >= Flat(pole - across - her).sqrMagnitude ? pole + across : pole - across;
+            return NavMesh.SamplePosition(new Vector3(spot.x, m_Landing.position.y, spot.z), out var ground, 2f, NavMesh.AllAreas) ? ground.position : m_Landing.position;
+        }
+
+        /// <summary>
+        /// Off the pole and onto the ground: he comes down in a heap and learns to walk in front of her (the chapter's
+        /// moment; no line over it, no page, the music holds its breath until he has it), and from here on he walks with
+        /// them (his NavMesh agent and follower come alive). The view stays the player's.
         /// </summary>
         IEnumerator LiftHimDown()
         {
             SetPlayerControl(false);
             m_Toto.Stay();
             AudioDirector.PlayAt("SFX-23", m_Scarecrow.position, 0.6f);
-            var from = m_Scarecrow.position;
-            var to = m_Landing.position;
-            var fromRotation = m_Scarecrow.rotation;
-            var toRotation = Quaternion.LookRotation(Flat(m_Player.transform.position - to));
-            const float seconds = 1.1f;
-            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            Sound?.PlayMusic(null, 0.8f);
+            var to = LandingInView();
+            if (m_FirstSteps != null)
             {
-                float k = Mathf.SmoothStep(0f, 1f, t / seconds);
-                var p = Vector3.Lerp(from, to, k);
-                p.y += 0.25f * Mathf.Sin(Mathf.PI * k);        // lifted up a little before he comes down
-                m_Scarecrow.SetPositionAndRotation(p, Quaternion.Slerp(fromRotation, toRotation, k));
-                yield return null;
+                m_FirstSteps.Landed += () => AudioDirector.PlayAt("SFX-22", m_Scarecrow.position, 0.7f);
+                m_FirstSteps.SureStep += () =>
+                {
+                    AudioDirector.PlayAt("SFX-25", m_Scarecrow.position, 0.6f);
+                    Sound?.PlayMusic("MUS-02", 2.5f);
+                    if (m_CornField != null)
+                        m_CornField.Wave(m_Scarecrow.position);
+                };
+                var path = FirstWalk(to);
+                m_FirstSteps.Begin(path, m_ScarecrowFace);
+                while (!m_FirstSteps.Done)
+                {
+                    if (YBR.UI.Hud.SceneSkipping)
+                        m_FirstSteps.Finish();
+                    // She watches him all the way.
+                    var look = Flat(m_Scarecrow.position - m_Player.transform.position);
+                    if (look.sqrMagnitude > 0.01f)
+                        m_Player.transform.rotation = Quaternion.RotateTowards(m_Player.transform.rotation, Quaternion.LookRotation(look), 150f * Time.deltaTime);
+                    yield return null;
+                }
+                to = m_Scarecrow.position;
             }
-            m_Scarecrow.SetPositionAndRotation(to, toRotation);
+            else
+            {
+                m_Scarecrow.SetPositionAndRotation(to, Quaternion.LookRotation(Flat(m_Player.transform.position - to)));
+                Sound?.PlayMusic("MUS-02", 2.5f);
+            }
             m_ScarecrowAgent.enabled = true;
-            if (NavMesh.SamplePosition(to, out var hit, 2f, NavMesh.AllAreas))
+            if (NavMesh.SamplePosition(to, out var hit, 2f, new NavMeshQueryFilter { agentTypeID = m_ScarecrowAgent.agentTypeID, areaMask = NavMesh.AllAreas }))
                 m_ScarecrowAgent.Warp(hit.position);
-            yield return m_Hud.ShowNarration(null, L("ch2_narr_lift"));
-            yield return Face(m_Player.transform, m_Scarecrow.position, 0.4f);
-            // A stretch and a yawn: he leans back at the waist, then bows to her.
-            yield return Lean(-10f, 1.0f);
+            StartCoroutine(Face(m_Player.transform, m_Scarecrow.position, 0.4f));
+            yield return Face(m_Scarecrow, m_Player.transform.position, 0.5f);
+            // A bow to her: he can, now.
             yield return Lean(22f, 1.1f);
             // Down, and glad of it; puzzled by the Emerald City; sad that he has no brains; thinking about
             // whether Oz could give him some; and glad again when she says come along.

@@ -80,8 +80,9 @@ namespace YBR.EditorTools
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             SetupLighting(out var sun);
+            // The same sun and sky as Chapter 1 (P-1: the land of Oz in full sun, no lower, cooler afternoon of its own).
             OzLight(sun);
-            Ch2Afternoon(sun);
+            Ch1Horizon();
 
             var environment = new GameObject("Environment");
             OzClouds.Build(environment.transform, 12, 200f, 66f, 14);     // fair-weather sky (ART-137)
@@ -149,6 +150,16 @@ namespace YBR.EditorTools
             volume.isGlobal = true;
             volume.sharedProfile = CreateVolumeProfile(k_Ch2VolumePath, 0f);       // Oz, in full colour
             OzPost(volume.sharedProfile);
+            if (volume.sharedProfile.TryGet<UnityEngine.Rendering.Universal.ColorAdjustments>(out var sunnier))
+            {
+                sunnier.postExposure.Override(0.16f);
+                sunnier.saturation.Override(Ch1DoorLight.k_OzSaturation);
+            }
+            if (volume.sharedProfile.TryGet<UnityEngine.Rendering.Universal.Bloom>(out var ozBloom))
+            {
+                ozBloom.threshold.Override(1f);
+                ozBloom.intensity.Override(0.55f);
+            }
             var grade = volumeGo.AddComponent<ColorGrade>();
 
             var systems = new GameObject("Systems");
@@ -198,6 +209,10 @@ namespace YBR.EditorTools
             Set(director, "m_ScarecrowHand", scarecrowParts.Hand);
             if (scarecrow.TryGetComponent<BodyLean>(out var lean))
                 Set(director, "m_ScarecrowLean", lean);
+            if (scarecrow.TryGetComponent<ScarecrowFirstSteps>(out var firstSteps))
+                Set(director, "m_FirstSteps", firstSteps);
+            Set(director, "m_CornField", cornfield.GetComponentInChildren<CornField>());
+            BuildOzAir(farms);
             Set(director, "m_LookAtScarecrow", scarecrowParts.Look);
             Set(director, "m_LiftFromPole", scarecrowParts.Lift);
             Set(director, "m_Basket", basket);
@@ -639,6 +654,7 @@ namespace YBR.EditorTools
 
             var corn = new GameObject("Corn").transform;
             corn.SetParent(field);
+            corn.gameObject.AddComponent<CornField>().Configure(GoldDust(corn, "Dust", new Color(1f, 0.86f, 0.45f, 0.9f), 0.018f, 0.045f, -0.012f, 1.2f, 2.6f, 0.25f));
             var random = new System.Random(31);
             float Range(float a, float b) => a + (float)random.NextDouble() * (b - a);
             // Dense rows, close enough that the ground hardly shows (ART-137: corn taller than Dorothy, a wall of it).
@@ -646,15 +662,33 @@ namespace YBR.EditorTools
                 for (float x = r.xMin + 0.8f; x < r.xMax - 0.5f; x += 0.6f)
                 {
                     var p = new Vector2(x + Range(-0.15f, 0.15f), z + Range(-0.15f, 0.15f));
-                    // A clear patch round the pole, so he and the player can stand there.
-                    if (Vector2.Distance(p, new Vector2(k_PolePosition.x, k_PolePosition.z)) < 1.4f)
+                    // A clearing round the pole: she stands in it (F reaches 2.8 m) and he takes his first steps in it.
+                    if (Vector2.Distance(p, new Vector2(k_PolePosition.x, k_PolePosition.z)) < 4f)
                         continue;
                     // A trodden lane from the fence gap to the pole: the Tripo corn (about 1.9 m) is taller than
                     // Dorothy, and without it he can't be seen from the road.
                     if (p.x > k_PolePosition.x && Mathf.Abs(p.y - k_PolePosition.z) < 1.0f)
                         continue;
-                    CornStalk(corn, OnGround(p.x, p.y), Range(0f, 360f), Range(0.85f, 1.05f));
+                    {
+                        // Ripe corn in the sun: a wall this dense shadows itself nearly black, so the stalks take no shadows from each other.
+                        var stalk = CornStalk(corn, OnGround(p.x, p.y), Range(0f, 360f), Range(0.85f, 1.05f));
+                        foreach (var part in stalk.GetComponentsInChildren<Renderer>())
+                            part.receiveShadows = false;
+                    }
                 }
+
+            // The model's picture is dark and its leaves mostly face away from the sun: ripe corn in full sun, a gold-green
+            // lift of its own picture, so the field isn't the darkest thing in a bright chapter.
+            var cornMaterial = AssetDatabase.LoadAssetAtPath<Material>($"{k_MaterialDir}/Ch2_CornStalk.mat");
+            if (cornMaterial != null && cornMaterial.GetTexture("_BaseMap") != null)
+            {
+                cornMaterial.SetColor("_BaseColor", new Color(1.45f, 1.4f, 1.05f));
+                cornMaterial.SetTexture("_EmissionMap", cornMaterial.GetTexture("_BaseMap"));
+                cornMaterial.SetColor("_EmissionColor", new Color(0.3f, 0.3f, 0.26f));
+                cornMaterial.EnableKeyword("_EMISSION");
+                cornMaterial.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+                EditorUtility.SetDirty(cornMaterial);
+            }
 
             // Three crows pecking at the corn near the pole, bobbing a little; they fly off when Toto barks.
             crows = new List<Transform>();
@@ -813,6 +847,9 @@ namespace YBR.EditorTools
                 handMarker = grip;
                 bodyRendererOverride = model.GetComponentInChildren<SkinnedMeshRenderer>();
                 root.AddComponent<BodyLean>().Configure(model.GetComponent<Animator>(), root.transform);
+                // Straw flies when he comes off the pole and when he lands. Bits of dust: no collider.
+                var straw = GoldDust(root.transform, "Straw", new Color(0.95f, 0.78f, 0.36f, 1f), 0.025f, 0.07f, 0.16f, 0.9f, 2f, 0.9f);
+                root.AddComponent<ScarecrowFirstSteps>().Configure(model.GetComponent<Animator>(), model.GetComponent<PivotPose>(), root.GetComponent<HumanoidAnimator>(), straw);
             }
             foreach (var child in root.GetComponentsInChildren<Transform>())
                 child.gameObject.layer = k_IgnoreRaycastLayer;
@@ -907,6 +944,66 @@ namespace YBR.EditorTools
             }
             root.name = name;
             return root;
+        }
+
+        /// <summary>Soft specks that don't play by themselves; a script calls Emit. In the world's space, so they stay where they were thrown.</summary>
+        static ParticleSystem GoldDust(Transform parent, string name, Color colour, float small, float big, float gravity, float shortest, float longest, float speed)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var dust = go.AddComponent<ParticleSystem>();
+            dust.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = dust.main;
+            main.playOnAwake = false;
+            main.loop = false;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(shortest, longest);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(speed * 0.25f, speed);
+            main.startSize = new ParticleSystem.MinMaxCurve(small, big);
+            main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+            main.startColor = colour;
+            main.gravityModifier = gravity;
+            main.maxParticles = 400;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            var emission = dust.emission;
+            emission.enabled = false;
+            var shape = dust.shape;
+            shape.shapeType = ParticleSystemShapeType.Sphere;
+            shape.radius = 0.25f;
+            var over = dust.colorOverLifetime;
+            over.enabled = true;
+            var fade = new Gradient();
+            fade.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(1f, 0.6f), new GradientAlphaKey(0f, 1f) });
+            over.color = fade;
+            var renderer = go.GetComponent<ParticleSystemRenderer>();
+            renderer.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>($"{k_MaterialDir}/Ch1_DoorLight.mat");
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            return dust;
+        }
+
+        /// <summary>
+        /// A mossy rock, about `across` metres, solid (the forest's, not the pack's orange ones, which by the road looked like
+        /// painted card: the commander, 2026-11-03). The Tripo boulder (Forest/SM_Rock_Mossy, ordered) when it is in.
+        /// </summary>
+        static GameObject MossyRock(Transform parent, Vector3 p, float across, float yaw)
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Art/Environment/Forest/SM_Rock_Mossy.fbx")
+                ?? ForestUndergrowthArt.Model(ForestUndergrowthArt.Rock);
+            if (asset == null)
+                return null;
+            var rock = (GameObject)PrefabUtility.InstantiatePrefab(asset, parent);
+            rock.name = "MossyRock";
+            rock.transform.SetPositionAndRotation(OnGround(p.x, p.z), Quaternion.Euler(0f, yaw, 0f) * asset.transform.rotation);
+            var renderers = rock.GetComponentsInChildren<Renderer>();
+            if (renderers.Length == 0)
+                return rock;
+            var bounds = renderers[0].bounds;
+            foreach (var r in renderers)
+                bounds.Encapsulate(r.bounds);
+            rock.transform.localScale *= across / Mathf.Max(0.01f, Mathf.Max(bounds.size.x, bounds.size.z));
+            AddBoundsCapsule(rock, 0.9f);
+            rock.transform.position += Vector3.down * 0.2f * across;     // bedded in the turf, not set down on it
+            return rock;
         }
 
         /// <summary>One corn plant, about 1.9 m (SM_CornStalk): stalk, two leaves, an ear. Walked through: no collider.</summary>
@@ -1057,9 +1154,7 @@ namespace YBR.EditorTools
                 var p = new Vector3(x, 0f, z);
                 if (Ch2Bare(p) || k_Ch2Wheat.Any(w => w.Contains(new Vector2(p.x, p.z))))
                     continue;
-                var rock = Place(Pick(NatureArt.Rocks), boulders, p, Range(0.5f, 0.8f));
-                if (rock != null)
-                    AddBoundsCapsule(rock, 0.9f);
+                MossyRock(boulders, p, Range(1.1f, 1.9f), Range(0f, 360f));
             }
 
             // Far farmhouses between the fruit trees and the far woods (ART-137's distance): the Munchkins' round
@@ -1098,17 +1193,6 @@ namespace YBR.EditorTools
                     farForest.Tree(p, 1.15f);
                 }
             }
-        }
-
-        /// <summary>
-        /// Chapter 2 is the afternoon before the evening (the user's reference, ART-137): Chapter 1's light
-        /// (OzLight, B16: hard sun, almost no haze) with the sun a little lower and warmer.
-        /// </summary>
-        static void Ch2Afternoon(Light sun)
-        {
-            sun.color = new Color(1f, 0.92f, 0.78f);
-            sun.transform.rotation = Quaternion.Euler(38f, 48f, 0f);
-            RenderSettings.ambientEquatorColor = new Color(0.78f, 0.74f, 0.62f);
         }
 
         static bool Ch2Bare(Vector3 p)
@@ -1219,9 +1303,7 @@ namespace YBR.EditorTools
             for (int i = 0; i < 8; i++)
             {
                 // Solid, like every rock (the companions check found these with none).
-                var rock = Place(Pick(NatureArt.Rocks), rocks, OnFarms(40f), Range(0.5f, 0.9f));
-                if (rock != null)
-                    AddBoundsCapsule(rock, 0.9f);
+                MossyRock(rocks, OnFarms(40f), Range(1.1f, 2.2f), Range(0f, 360f));
             }
         }
 
