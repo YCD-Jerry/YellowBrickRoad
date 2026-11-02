@@ -317,14 +317,23 @@ namespace YBR.EditorTools
             // Flat colours read as grey boxes (the user's playtest, 2026-10-30): the stone carries T_Ch4_CliffStone,
             // the pack's own rock texture (Quaternius, CC0) turned grey with moss in its hollows, and the colour tints it.
             var stone = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Environment/Ch4/T_Ch4_CliffStone.png");
-            foreach (var (name, tint) in new[] { ("Ch4_Cliff", new Color(0.9f, 0.9f, 0.87f)), ("Ch4_CliffDark", new Color(0.66f, 0.66f, 0.63f)), ("Ch4_MossyRock", new Color(0.92f, 1f, 0.82f)) })
+            Mat("Ch4_CutWood", new Color(0.56f, 0.42f, 0.26f));
+            Mat("Ch4_FarRoad", new Color(0.66f, 0.55f, 0.27f));
+            // The pack's own bark (Quaternius, CC0), the bridge tree's stump.
+            var stumpBark = Mat("Ch4_StumpBark", new Color(0.74f, 0.74f, 0.66f));
+            stumpBark.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/ThirdParty/Quaternius_StylizedNature/Textures/Bark_NormalTree.png"));
+            stumpBark.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/ThirdParty/Quaternius_StylizedNature/Textures/Bark_NormalTree_Normal.png"));
+            stumpBark.EnableKeyword("_NORMALMAP");
+            EditorUtility.SetDirty(stumpBark);
+            // The gulf's own boulders are the cliff's stone (Ch4Landscape), so they look fallen from it.
+            var strata = AssetDatabase.LoadAssetAtPath<Texture2D>(k_CliffStrata);
+            foreach (var (name, tint, texture, tiling) in new[] { ("Ch4_Cliff", new Color(0.9f, 0.9f, 0.87f), strata, 1.5f), ("Ch4_CliffDark", new Color(0.66f, 0.66f, 0.63f), strata, 1.5f), ("Ch4_MossyRock", new Color(0.92f, 1f, 0.82f), stone, 2.5f) })
             {
                 var rock = Mat(name, tint);
-                rock.SetTexture("_BaseMap", stone);
-                rock.SetTextureScale("_BaseMap", new Vector2(2.5f, 2.5f));    // once over a 3 m rock read as a smooth face (the commander, 2026-10-30)
+                rock.SetTexture("_BaseMap", texture);
+                rock.SetTextureScale("_BaseMap", new Vector2(tiling, tiling));    // once over a 3 m rock read as a smooth face (the commander, 2026-10-30)
                 EditorUtility.SetDirty(rock);
             }
-            Mat("Ch4_FarMeadow", new Color(0.42f, 0.62f, 0.3f));
         }
 
         /// <summary>

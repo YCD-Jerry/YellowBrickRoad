@@ -16,6 +16,11 @@ namespace YBR.EditorTools
     public static partial class Ch0GrayboxBuilder
     {
         const string k_Ch4LandscapePath = "Assets/_Project/Art/Environment/Ch4/SM_Ch4_Landscape.asset";
+        /// <summary>Poly Haven's Marble Cliff 03 (CC0; SourceArt/textures/polyhaven/LICENSE.md), its colour taken down: horizontal strata, 5.7 m across in life.</summary>
+        const string k_CliffStrata = "Assets/_Project/Art/Environment/Ch4/T_Ch4_CliffStrata.jpg";
+        const string k_CliffStrataNormal = "Assets/_Project/Art/Environment/Ch4/T_Ch4_CliffStrata_N.jpg";
+        /// <summary>Metres of wall one repeat of the strata covers.</summary>
+        const float k_CliffTile = 7f;
 
         /// <summary>Where a gulf stops being cut (m from the road's line) and how far it has bent aside by then.</summary>
         const float k_GulfBendFrom = 70f, k_GulfEnd = 170f, k_GulfBend = 45f;
@@ -30,9 +35,26 @@ namespace YBR.EditorTools
         /// <summary>How much of its depth a gulf keeps at x: all of it on the land, none at its far ends.</summary>
         static float GulfKeeps(float x) => 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(k_GulfBendFrom + 25f, k_GulfEnd - 5f, Mathf.Abs(x)));
 
-        /// <summary>The ground everywhere: Chapter 4's own on the land, and past its edges the same hills, rising a little, with the gulfs running on.</summary>
+        /// <summary>The far bank past the land: low rolling ground, with a shallow valley along the road and the hills either side of it.</summary>
+        static float FarBankRise(float x, float z)
+        {
+            float flanks = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(6f, 42f, Mathf.Abs(x - FarRoadX(z))));
+            float rolling = 1.5f + (Mathf.PerlinNoise(x * 0.019f + 3f, z * 0.019f + 7f) - 0.3f) * 11f;
+            float small = (Mathf.PerlinNoise(x * 0.06f + 21f, z * 0.06f + 2f) - 0.5f) * 1.6f;
+            return flanks * rolling + small * (0.3f + 0.7f * flanks);
+        }
+
+        /// <summary>The far road's line: it leaves the river straight on and wanders a little.</summary>
+        static float FarRoadX(float z) => z <= 60f ? 0f : 2.6f * Mathf.Sin((z - 60f) * 0.026f) - 2.4f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(60f, 230f, z));
+
+        /// <summary>The way the road and the view of the Emerald City go: no trees, widening with distance.</summary>
+        static bool InFarCorridor(float x, float z) => z > 58f && Mathf.Abs(x - FarRoadX(z)) < 7f + (z - 60f) * 0.1f;
+
+        /// <summary>The ground everywhere: Chapter 4's own on the land, and past its edges the same hills, rising a little, with the gulfs running on; past the river the far bank.</summary>
         static float Ch4FarGround(float x, float z)
         {
+            if (z > OzLand.GroundNorth)
+                return Mathf.Lerp(Ch4FarGround(x, OzLand.GroundNorth - 0.01f), FarBankRise(x, z), Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(OzLand.GroundNorth, 75f, z)));
             if (Mathf.Abs(x) <= 70f && z >= OzLand.GroundSouth && z <= OzLand.GroundNorth)
                 return Ch4Ground(x, z);
             float past = Mathf.Max(0f, Mathf.Abs(x) - 70f) / 90f;
@@ -68,14 +90,32 @@ namespace YBR.EditorTools
                 m_Colors.Add(ca); m_Colors.Add(cb); m_Colors.Add(cc);
             }
 
-            public Mesh Build(string name)
+            /// <param name="rounded">Normals shared where corners meet, with tangents for a normal map; else flat faces.</param>
+            public Mesh Build(string name, bool rounded = false)
             {
                 var mesh = new Mesh { name = name, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
                 mesh.SetVertices(m_Vertices);
                 mesh.SetUVs(0, m_Uvs);
                 mesh.SetColors(m_Colors);
                 mesh.SetTriangles(Enumerable.Range(0, m_Vertices.Count).ToArray(), 0);
-                mesh.RecalculateNormals();
+                if (rounded)
+                {
+                    var summed = new Dictionary<Vector3Int, Vector3>();
+                    Vector3Int Key(Vector3 v) => Vector3Int.RoundToInt(v * 200f);
+                    for (int i = 0; i + 2 < m_Vertices.Count; i += 3)
+                    {
+                        var face = Vector3.Cross(m_Vertices[i + 1] - m_Vertices[i], m_Vertices[i + 2] - m_Vertices[i]);
+                        for (int k = i; k < i + 3; k++)
+                        {
+                            summed.TryGetValue(Key(m_Vertices[k]), out var sum);
+                            summed[Key(m_Vertices[k])] = sum + face;
+                        }
+                    }
+                    mesh.SetNormals(m_Vertices.Select(v => summed[Key(v)].normalized).ToList());
+                    mesh.RecalculateTangents();
+                }
+                else
+                    mesh.RecalculateNormals();
                 mesh.RecalculateBounds();
                 return mesh;
             }
@@ -86,9 +126,17 @@ namespace YBR.EditorTools
         {
             var material = Mat("Ch4_CliffFace", Color.white);
             material.shader = Shader.Find("Universal Render Pipeline/Particles/Lit");
-            material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Environment/Ch4/T_Ch4_CliffStone.png"));
-            material.SetColor("_BaseColor", Color.white);
+            material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(k_CliffStrata));
+            material.SetColor("_BaseColor", new Color(1.08f, 1.08f, 1.08f));
             material.SetFloat("_Smoothness", 0.08f);
+            if (AssetImporter.GetAtPath(k_CliffStrataNormal) is TextureImporter importer && importer.textureType != TextureImporterType.NormalMap)
+            {
+                importer.textureType = TextureImporterType.NormalMap;
+                importer.SaveAndReimport();
+            }
+            material.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(k_CliffStrataNormal));
+            material.SetFloat("_BumpScale", 1.2f);
+            material.EnableKeyword("_NORMALMAP");
             EditorUtility.SetDirty(material);
             return material;
         }
@@ -149,8 +197,7 @@ namespace YBR.EditorTools
                 {
                     float x = -k_GulfEnd + c * step;
                     float centre = gulf.Centre + GulfShift(x);
-                    float mossLine = 0.16f + 0.24f * NoiseAt(x * 0.13f, side);
-                    float down = 0f;
+                    float mossLine = 0.08f + 0.16f * NoiseAt(x * 0.13f, side);
                     for (int r = 0; r <= rows; r++)
                     {
                         float t = (float)r / rows;
@@ -162,19 +209,19 @@ namespace YBR.EditorTools
                         float y = Ch4FarGround(x, groundZ);
                         // Ledges: the face steps out from the cut in three uneven bands, a little different along its length.
                         float band = Mathf.Repeat(t * 3.2f + 0.8f * NoiseAt(x * 0.07f, side * 3f), 1f);
-                        float ledge = r == 0 ? 0.02f : 0.14f + 0.6f * band * GulfKeeps(x) + 0.3f * NoiseAt(x * 0.3f, t * 5f);
+                        float ledge = r == 0 ? 0.02f : 0.14f + 0.6f * band * GulfKeeps(x) + 0.3f * NoiseAt(x * 0.1f, t * 5f);
                         // Each corner wanders in all three directions, so no courses or columns show.
                         float rove = r == 0 ? 0f : 1f;
-                        var p = new Vector3(x + rove * (NoiseAt(x * 0.9f, t * 9f) - 0.5f) * 1.3f, y + (r == 0 ? 0.05f : rove * (NoiseAt(x * 0.6f + 9f, t * 7f) - 0.5f) * 0.9f * GulfKeeps(x)), groundZ - side * ledge);
+                        var p = new Vector3(x + rove * (NoiseAt(x * 0.12f, t * 9f) - 0.5f) * 0.9f, y + (r == 0 ? -0.08f : rove * (NoiseAt(x * 0.12f + 9f, t * 7f) - 0.5f) * 0.5f * GulfKeeps(x)), groundZ - side * ledge);
                         points[c, r] = p;
-                        // Along the wall and down its surface: slopes and ledges keep the stone's scale; nothing stretches.
-                        down += r == 0 ? 0f : Vector3.Distance(p, points[c, r - 1]);
-                        uvs[c, r] = new Vector2(c * step / 5.5f, down / 5.5f + side * 0.37f);
+                        // The strata lie along the wall, the texture's top uphill, a whole row at one height so they run unbroken from
+                        // column to column, and dip slowly up and down so no repeat lines up.
+                        uvs[c, r] = new Vector2(p.x / k_CliffTile + 0.8f * NoiseAt(x * 0.035f, side * 9f), -t * gulf.Depth * 1.15f * GulfKeeps(x) / k_CliffTile + side * 0.37f + 0.4f * NoiseAt(x * 0.04f, side * 5f));
                         // Dark with depth, in uneven strata, moss hanging from the top and lying on the ledges.
-                        float light = Mathf.Lerp(1f, 0.2f, Mathf.Pow(t, 1.15f)) * (0.8f + 0.4f * NoiseAt(x * 0.05f, p.y * 1.7f));
-                        var colour = new Color(0.86f * light, 0.86f * light, 0.8f * light);
-                        float moss = Mathf.Max(1f - Mathf.SmoothStep(mossLine * 0.7f, mossLine * 1.25f, t), 0.5f * Mathf.SmoothStep(0.72f, 0.95f, band) * (1f - t * 0.6f) * NoiseAt(x * 0.2f, t * 3f) * 2f);
-                        colors[c, r] = Color.Lerp(colour, new Color(0.34f * light + 0.02f, 0.56f * light + 0.03f, 0.2f * light + 0.01f), Mathf.Clamp01(moss));
+                        float light = Mathf.Lerp(1f, 0.3f, Mathf.Pow(t, 1.3f)) * (0.85f + 0.3f * NoiseAt(x * 0.05f, p.y * 1.7f));
+                        var colour = new Color(light, light, 0.95f * light);
+                        float moss = Mathf.Max(1f - Mathf.SmoothStep(mossLine * 0.7f, mossLine * 1.25f, t), 0.3f * Mathf.SmoothStep(0.72f, 0.95f, band) * (1f - t * 0.6f) * NoiseAt(x * 0.2f, t * 3f) * 2f);
+                        colors[c, r] = Color.Lerp(colour, new Color(0.5f * light + 0.02f, 0.72f * light + 0.03f, 0.3f * light + 0.01f), Mathf.Clamp01(moss));
                     }
                 }
                 for (int c = 0; c < columns; c++)
@@ -211,7 +258,7 @@ namespace YBR.EditorTools
                 }
                 var dark = new Color(0.13f, 0.17f, 0.13f);
                 var (p00, p01, p10, p11) = (At(x0, -1f), At(x0, 1f), At(x1, -1f), At(x1, 1f));
-                Vector2 Uv(Vector3 v) => new(v.x / 5.5f, v.z / 5.5f);
+                Vector2 Uv(Vector3 v) => new(v.x / k_CliffTile, v.z / k_CliffTile);
                 mesh.Tri(p00, p01, p11, Uv(p00), Uv(p01), Uv(p11), dark, dark, dark);
                 mesh.Tri(p00, p11, p10, Uv(p00), Uv(p11), Uv(p10), dark, dark, dark);
             }
@@ -278,8 +325,8 @@ namespace YBR.EditorTools
                 for (int c = 0; c + 1 < columns.Count; c++)
                     for (int r = 0; r + 1 < rows.Count; r++)
                     {
-                        // Not over the far side's meadow (BuildRiver's own plane).
-                        if (columns[c] < 112f && rows[r] > 59f)
+                        // Past the river is FarBankMesh's.
+                        if (rows[r] > 59f)
                             continue;
                         int a = first + c * rows.Count + r, b = a + 1, d = a + rows.Count, e = d + 1;
                         if (side > 0f)
@@ -297,18 +344,96 @@ namespace YBR.EditorTools
             return mesh;
         }
 
+        /// <summary>The land north of the river, one sheet from side to side, so no edge of it shows.</summary>
+        static Mesh FarBankMesh()
+        {
+            var rows = new List<float>();
+            for (float z = 59f; z < 110f; z += 3f)
+                rows.Add(z);
+            for (float z = 110f; z <= 290f; z += 6f)
+                rows.Add(z);
+            int columns = 0;
+            var vertices = new List<Vector3>();
+            var uvs = new List<Vector2>();
+            var triangles = new List<int>();
+            const float across = OzLand.GroundEast - OzLand.GroundWest, deep = OzLand.GroundNorth - OzLand.GroundSouth;
+            for (float x = -172f; x <= 172f; x += 4f, columns++)
+                foreach (float z in rows)
+                {
+                    vertices.Add(new Vector3(x, Ch4FarGround(x, z) - 0.02f, z));
+                    uvs.Add(new Vector2((x - OzLand.GroundWest) / across, (z - OzLand.GroundSouth) / deep));
+                }
+            for (int c = 0; c + 1 < columns; c++)
+                for (int r = 0; r + 1 < rows.Count; r++)
+                {
+                    int a = c * rows.Count + r, b = a + 1, d = a + rows.Count, e = d + 1;
+                    triangles.AddRange(new[] { a, b, d, b, e, d });
+                }
+            var mesh = new Mesh { name = "Ch4_FarBank", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            mesh.SetVertices(vertices);
+            mesh.SetUVs(0, uvs);
+            mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
+        /// <summary>The road on, a ribbon lying on the far bank (the slab's ruled rectangle showed from the river).</summary>
+        static Mesh FarRoadMesh()
+        {
+            const float half = 1.6f;
+            var vertices = new List<Vector3>();
+            var uvs = new List<Vector2>();
+            var triangles = new List<int>();
+            for (float z = 58.5f; z <= 226f; z += 2f)
+            {
+                int first = vertices.Count;
+                float x = FarRoadX(z);
+                vertices.Add(new Vector3(x - half, Ch4FarGround(x - half, z) + 0.05f, z));
+                vertices.Add(new Vector3(x + half, Ch4FarGround(x + half, z) + 0.05f, z));
+                uvs.Add(new Vector2(0f, z / (2f * half)));
+                uvs.Add(new Vector2(1f, z / (2f * half)));
+                if (first > 0)
+                    triangles.AddRange(new[] { first - 2, first, first - 1, first - 1, first, first + 1 });
+            }
+            var mesh = new Mesh { name = "Ch4_FarRoad", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            mesh.SetVertices(vertices);
+            mesh.SetUVs(0, uvs);
+            mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
         /// <summary>
-        /// A far line of round tops, a strip facing the road along both sides: from nearby it is nothing, at this distance the
-        /// fog has it and only its outline against the sky is left.
+        /// A far line of round tops, a strip facing the road along both sides and across the north: from nearby it is nothing, at
+        /// this distance the fog has it and only its outline against the sky is left. The north strip sinks round the Emerald City.
         /// </summary>
-        static Mesh RidgeMesh(string name, float distance, float height, float bump, float bumpWidth, int seed)
+        static Mesh RidgeMesh(string name, float distance, float height, float bump, float bumpWidth, int seed, float north)
         {
             var vertices = new List<Vector3>();
             var triangles = new List<int>();
+            {
+                int first = vertices.Count, count = 0;
+                for (float x = -distance - 30f; x <= distance + 30f; x += 3f)
+                {
+                    float z = north + 40f * Mathf.PerlinNoise(x * 0.008f + seed, 19f);
+                    float lump = Mathf.Abs(Mathf.Sin(x / bumpWidth + 2.5f * Mathf.PerlinNoise(x * 0.012f, seed + 9f)));
+                    float top = height * (0.72f + 0.45f * Mathf.PerlinNoise(x * 0.01f + 40f, seed)) + bump * Mathf.Sqrt(lump);
+                    vertices.Add(new Vector3(x, -30f, z));
+                    vertices.Add(new Vector3(x, top * Mathf.SmoothStep(0.15f, 1f, Mathf.InverseLerp(12f, 90f, Mathf.Abs(x - k_Ch4EmeraldSpot.x))), z));
+                    count++;
+                }
+                for (int i = 0; i + 1 < count; i++)
+                {
+                    int a = first + i * 2;
+                    triangles.AddRange(new[] { a, a + 1, a + 3, a, a + 3, a + 2 });
+                }
+            }
             foreach (float side in new[] { -1f, 1f })
             {
                 int first = vertices.Count, count = 0;
-                for (float z = -320f; z <= 420f; z += 3f)
+                for (float z = -320f; z <= north + 60f; z += 3f)
                 {
                     float wander = Mathf.PerlinNoise(z * 0.008f + seed, side * 7f);
                     float x = side * (distance + 30f * wander);
@@ -341,7 +466,7 @@ namespace YBR.EditorTools
             var faces = new FacetMesh();
             GulfFaces(faces, k_Gulf1, 31);
             GulfFaces(faces, k_Gulf2, 32);
-            Show("GulfCliffs", root, faces.Build("Ch4_GulfCliffs"), CliffFaceMaterial(), saved);
+            Show("GulfCliffs", root, faces.Build("Ch4_GulfCliffs", true), CliffFaceMaterial(), saved);
             var mist = new FacetMesh();
             GulfMist(mist, k_Gulf1, 41);
             GulfMist(mist, k_Gulf2, 42);
@@ -349,12 +474,14 @@ namespace YBR.EditorTools
 
             var land = Show("FarLand", root, FarLandMesh(), s_Materials["Ch4_ForestFloor"], saved);
             land.GetComponent<MeshRenderer>().receiveShadows = false;
-            Show("FarCrowns", root, RidgeMesh("Ch4_FarCrowns", 150f, 24f, 7f, 7f, 5), FarSilhouette("Ch4_FarCrowns", new Color(0.1f, 0.2f, 0.14f)), saved);
-            Show("FarHills", root, RidgeMesh("Ch4_FarHills", 330f, 56f, 14f, 22f, 9), FarSilhouette("Ch4_FarHills", new Color(0.16f, 0.26f, 0.24f)), saved);
+            Show("FarBank", root, FarBankMesh(), s_Materials["Ch4_ForestFloor"], saved);
+            Show("FarRoad", root, FarRoadMesh(), s_Materials["Ch4_FarRoad"], saved);
+            Show("FarCrowns", root, RidgeMesh("Ch4_FarCrowns", 150f, 24f, 7f, 7f, 5, 262f), FarSilhouette("Ch4_FarCrowns", new Color(0.1f, 0.2f, 0.14f)), saved);
+            Show("FarHills", root, RidgeMesh("Ch4_FarHills", 330f, 56f, 14f, 22f, 9, 400f), FarSilhouette("Ch4_FarHills", new Color(0.16f, 0.26f, 0.24f)), saved);
 
             // ---- The woods past the land's edge ----
             int walkable = 0, beyond = 0;
-            var trees = new Forest(root, 57, Ch4FarGround, new[] { s_Ch4RoadSouth, s_Ch4RoadMid, s_Ch4RoadNorth }, p => InGulf(p.x, p.z, 3f) || (p.z > k_RiverNear - 3f && Mathf.Abs(p.x) < 76f));
+            var trees = new Forest(root, 57, Ch4FarGround, new[] { s_Ch4RoadSouth, s_Ch4RoadMid, s_Ch4RoadNorth }, p => InGulf(p.x, p.z, 3f) || (p.z > k_RiverNear - 3f && p.z < 61f && Mathf.Abs(p.x) < 76f) || InFarCorridor(p.x, p.z));
             var random = new System.Random(57);
             float Range(float a, float b) => a + (float)random.NextDouble() * (b - a);
             // The strip she can still walk to (the land's trees stop at 56 m, its wall stands at 68.5 m): the forest's far
@@ -367,37 +494,46 @@ namespace YBR.EditorTools
                         if (tree != null && ShellsOnly(tree))
                             walkable++;
                     }
-            // Past the wall, out of reach: the small shells merged into one mesh per material and side, the river's apart (a few
-            // draw calls, no LOD switch, so nothing to flicker; a view pays only for the side and stretch it looks at).
-            var merging = new Dictionary<(Material material, float side, bool river), (List<Vector3> v, List<Vector3> n, List<Vector2> u, List<int> t)>();
+            // Past the wall, out of reach: the small shells merged into one mesh per material and block (a few draw calls, no LOD
+            // switch, so nothing to flicker; a view pays only for the blocks it looks at).
+            var merging = new Dictionary<(Material material, int column, int row), (List<Vector3> v, List<Vector3> n, List<Vector2> u, List<int> t)>();
             for (float z = -125f; z <= 165f; z += 9f)
                 foreach (float side in new[] { -1f, 1f })
                     for (float ax = 72f; ax <= 132f; ax += 9f)
-                    {
-                        var tree = trees.Tree(new Vector3(side * ax + Range(-2.5f, 2.5f), 0f, z + GulfShift(side * ax) + Range(-2.5f, 2.5f)), 1.25f);
-                        if (tree == null)
-                            continue;
                         // Along the river the view is open and these are the nearest trees: the larger shell there (no view
                         // from the dark woods has them in it for long, so the densest views do not pay for it).
-                        string level = z > 36f && ax < 95f ? "_LOD1" : "_LOD2";
-                        var far = tree.GetComponentsInChildren<MeshFilter>().FirstOrDefault(f => f.name.EndsWith(level));
-                        var material = far != null ? far.GetComponent<Renderer>().sharedMaterial : null;
-                        if (far != null && material != null)
-                        {
-                            var key = (material, side, z > 36f);
-                            if (!merging.TryGetValue(key, out var pile))
-                                merging[key] = pile = (new List<Vector3>(), new List<Vector3>(), new List<Vector2>(), new List<int>());
-                            var toWorld = far.transform.localToWorldMatrix;
-                            int start = pile.v.Count;
-                            var source = far.sharedMesh;
-                            pile.v.AddRange(source.vertices.Select(v => toWorld.MultiplyPoint3x4(v)));
-                            pile.n.AddRange(source.normals.Select(v => toWorld.MultiplyVector(v).normalized));
-                            pile.u.AddRange(source.uv);
-                            pile.t.AddRange(source.triangles.Select(i => start + i));
-                            beyond++;
-                        }
-                        Object.DestroyImmediate(tree);
-                    }
+                        MergeTree(new Vector3(side * ax + Range(-2.5f, 2.5f), 0f, z + GulfShift(side * ax) + Range(-2.5f, 2.5f)), side, z > 36f && ax < 95f ? "_LOD1" : "_LOD2");
+            void MergeTree(Vector3 at, float side, string level)
+            {
+                var tree = trees.Tree(at, 1.25f);
+                if (tree == null)
+                    return;
+                var far = tree.GetComponentsInChildren<MeshFilter>().FirstOrDefault(f => f.name.EndsWith(level));
+                var material = far != null ? far.GetComponent<Renderer>().sharedMaterial : null;
+                // One tint of each model out here (the fog takes the difference): each tint would be a draw in every block.
+                if (material != null && material.name.EndsWith("_A") == false)
+                    material = AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GetAssetPath(material).Replace(material.name + ".mat", material.name[..^1] + "A.mat")) ?? material;
+                if (far != null && material != null)
+                {
+                    // In blocks, so the view culls them: a whole side as one mesh counted in full whenever any of it was in view.
+                    var key = (material, Mathf.Abs(at.x) > 69.5f ? (int)side * 100 : Mathf.FloorToInt(at.x / 72f), Mathf.FloorToInt(at.z / 80f));
+                    if (!merging.TryGetValue(key, out var pile))
+                        merging[key] = pile = (new List<Vector3>(), new List<Vector3>(), new List<Vector2>(), new List<int>());
+                    var toWorld = far.transform.localToWorldMatrix;
+                    int start = pile.v.Count;
+                    var source = far.sharedMesh;
+                    pile.v.AddRange(source.vertices.Select(v => toWorld.MultiplyPoint3x4(v)));
+                    pile.n.AddRange(source.normals.Select(v => toWorld.MultiplyVector(v).normalized));
+                    pile.u.AddRange(source.uv);
+                    pile.t.AddRange(source.triangles.Select(i => start + i));
+                    beyond++;
+                }
+                Object.DestroyImmediate(tree);
+            }
+            // Across the river, right down to the water: the tree line is what closes the view from the bank.
+            for (float z = 82f; z <= 165f; z += 9f)
+                for (float x = -72f; x <= 72f; x += 7.5f)
+                    MergeTree(new Vector3(x + Range(-2.5f, 2.5f), 0f, z + Range(-2f, 2f)), Mathf.Sign(x), "_LOD2");
             int part = 0;
             foreach (var pair in merging)
             {

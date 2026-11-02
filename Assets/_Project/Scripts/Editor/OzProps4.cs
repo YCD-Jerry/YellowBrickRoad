@@ -52,10 +52,12 @@ namespace YBR.EditorTools
                 return g;
             if (z < k_RiverFull)
                 return Mathf.Lerp(g, k_RiverBed, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(k_RiverNear, k_RiverFull, z)));
-            if (z <= k_RiverFarBank)
+            // The far waterline wanders towards the river, so it is no ruled line.
+            float bank = z + 2.5f * Mathf.PerlinNoise(x * 0.045f + 11f, 3.1f);
+            if (bank <= k_RiverFarBank)
                 return k_RiverBed;
-            if (z < k_RiverFar)
-                return Mathf.Lerp(k_RiverBed, 0f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(k_RiverFarBank, k_RiverFar, z)));
+            if (bank < k_RiverFar)
+                return Mathf.Lerp(k_RiverBed, 0f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(k_RiverFarBank, k_RiverFar, bank)));
             return 0f;
         }
 
@@ -197,22 +199,18 @@ namespace YBR.EditorTools
 
             var far = new GameObject("FarBank").transform;
             far.SetParent(river);
-            var meadow = Slab("Meadow", far, new Vector3(0f, -0.05f, 120f), new Vector3(220f, 0.1f, 120f), "Ch4_FarMeadow");
-            meadow.layer = k_IgnoreRaycastLayer;
-            var road = Slab("FarRoad", far, new Vector3(0f, 0.02f, 110f), new Vector3(3.2f, 0.04f, 100f), "YellowBrick");
-            road.layer = k_IgnoreRaycastLayer;
             // The shared forest's Tripo trees (ForestPlanting.cs), not the pack's low-poly ones: those were another set
             // and switched to billboards with a hard cut (the Chapter 3 session's forest pass, 2026-10-30). Out of reach
             // over the river, so off the NavMesh like the rest of the far bank.
             var random = new System.Random(77);
             float Range(float a, float b) => a + (float)random.NextDouble() * (b - a);
-            var farRoad = new[] { new Vector2(0f, 60f), new Vector2(0f, 160f) };
-            var trees = new Forest(far, 77, Ch4Ground, new[] { farRoad }, p => Mathf.Abs(p.x) < 3.5f);
-            for (int i = 0; i < 26; i++)
+            var trees = new Forest(far, 77, Ch4FarGround, null, p => InFarCorridor(p.x, p.z));
+            for (int i = 0; i < 36; i++)
             {
-                float x = Range(-45f, 45f);
-                if (Mathf.Abs(x) < 3.5f) x += 8f * Mathf.Sign(x == 0f ? 1f : x);
-                var tree = trees.Tree(new Vector3(x, 0f, Range(66f, 130f)), Range(1.1f, 1.4f));
+                // The nearest of the far bank's trees, close to the water (Ch4Landscape's merged shells stand behind them).
+                float x = Range(-72f, 72f), z = Range(63f, 80f);
+                if (InFarCorridor(x, z)) x += 14f * Mathf.Sign(x == 0f ? 1f : x);
+                var tree = trees.Tree(new Vector3(x, 0f, z), Range(1.1f, 1.4f));
                 if (tree != null)
                     foreach (var child in tree.GetComponentsInChildren<Transform>())
                         child.gameObject.layer = k_IgnoreRaycastLayer;
@@ -665,19 +663,20 @@ namespace YBR.EditorTools
             tree.transform.SetParent(parent);
             tree.transform.position = ground;
             tree.AddComponent<Rigidbody>().isKinematic = true;
-            var model = BridgeTreeModel(tree.transform, ground, length, out float radius, out var near, out var lyingMesh, out var stumpMesh, out var nearMaterial);
+            var model = BridgeTreeModel(tree.transform, ground, length, out float radius, out var near, out var lyingMesh, out var stumpMesh, out float stumpRadius);
             var capsule = tree.AddComponent<CapsuleCollider>();
             capsule.center = new Vector3(0f, k_BridgeTreeHeight / 2f, 0f);
             capsule.radius = radius + 0.1f;
             capsule.height = k_BridgeTreeHeight + 0.2f;
-            // What stays when it falls: the stump, solid below the ramp's height, with its cut face.
+            // What stays when it falls: a solid stump in the trunk's own bark, solid below the ramp's height, and its cut face.
             var stump = new GameObject("BridgeStump") { layer = k_IgnoreRaycastLayer };
             stump.transform.SetParent(parent);
-            // Where the near model's own node is (the FBX's child, turned and scaled as imported): the mesh is in its space.
-            stump.transform.SetPositionAndRotation(near.transform.position, near.transform.rotation);
-            stump.transform.localScale = near.transform.lossyScale;
+            stump.transform.position = ground;
             stump.AddComponent<MeshFilter>().sharedMesh = stumpMesh;
-            stump.AddComponent<MeshRenderer>().sharedMaterial = nearMaterial;
+            stump.AddComponent<MeshRenderer>().sharedMaterial = s_Materials["Ch4_StumpBark"];
+            var stumpFace = Cyl("StumpFace", parent, Vector3.zero, stumpRadius * 0.95f, 0.04f, "Ch4_CutWood");
+            stumpFace.transform.position = ground + Vector3.up * k_BridgeCut;
+            stumpFace.layer = k_IgnoreRaycastLayer;
             var stumpSolid = new GameObject("BridgeStumpSolid") { layer = k_IgnoreRaycastLayer };
             stumpSolid.transform.SetParent(parent);
             stumpSolid.transform.position = ground;
@@ -686,14 +685,7 @@ namespace YBR.EditorTools
             stumpCapsule.radius = Mathf.Min(radius + 0.1f, (k_BridgeCut - 0.25f) / 2f);
             stumpCapsule.height = k_BridgeCut - 0.25f;
             stumpCapsule.center = new Vector3(0f, (k_BridgeCut - 0.25f) / 2f, 0f);
-            // The model is a shell: a solid core under the cut, so nobody sees into the stump between its roots.
-            var stumpCore = Cyl("StumpCore", parent, Vector3.zero, radius * 1.45f, k_BridgeCut, "Ch4_Bark");
-            stumpCore.transform.position = ground + Vector3.up * (k_BridgeCut / 2f - 0.02f);
-            stumpCore.layer = k_IgnoreRaycastLayer;
-            var stumpFace = Cyl("StumpFace", parent, Vector3.zero, radius * 1.4f, 0.04f, "Ch3_HeartWood");
-            stumpFace.transform.position = ground + Vector3.up * k_BridgeCut;
-            stumpFace.layer = k_IgnoreRaycastLayer;
-            var buttFace = Cyl("ButtFace", tree.transform, new Vector3(0f, k_BridgeCut + 0.02f, 0f), radius * 0.92f, 0.04f, "Ch3_HeartWood");
+            var buttFace = Cyl("ButtFace", tree.transform, new Vector3(0f, k_BridgeCut + 0.02f, 0f), radius * 0.92f, 0.04f, "Ch4_CutWood");
             buttFace.layer = k_IgnoreRaycastLayer;
             foreach (var child in tree.GetComponentsInChildren<Transform>())
                 child.gameObject.layer = k_IgnoreRaycastLayer;
@@ -754,6 +746,46 @@ namespace YBR.EditorTools
             return parts;
         }
 
+        /// <summary>
+        /// The stump the fallen tree leaves, a lathe in the ground's axes round its foot: the trunk's width at the cut, swelling
+        /// to five blunt root buttresses low down, in a tiling bark (the tree's own texture is an atlas: corners looked up on the
+        /// trunk came out as a patchwork, or as one stretched smear).
+        /// </summary>
+        static Mesh BridgeStumpMesh(float radius)
+        {
+            const int sides = 20;
+            float[] heights = { -0.08f, 0.1f, 0.26f, 0.5f, k_BridgeCut, k_BridgeCut + 0.01f };
+            var vertices = new List<Vector3>();
+            var uvs = new List<Vector2>();
+            var triangles = new List<int>();
+            for (int r = 0; r < heights.Length; r++)
+                for (int a = 0; a <= sides; a++)
+                {
+                    float angle = a % sides * Mathf.PI * 2f / sides, y = heights[r];
+                    float swell = 1f - Mathf.SmoothStep(0f, 0.6f, y);
+                    float buttress = Mathf.Pow(Mathf.Max(0f, Mathf.Cos(5f * angle + 0.7f + 1.5f * Mathf.Sin(2f * angle))), 2f);
+                    float wide = radius * (1f + 0.06f * Mathf.Sin(3f * angle + 1f) + 0.04f * Mathf.Sin(7f * angle)) + swell * radius * (0.15f + 0.6f * buttress);
+                    if (r == heights.Length - 1)
+                        wide *= 0.9f;      // the bark's rim round the cut face
+                    var at = new Vector3(Mathf.Cos(angle) * wide, y, Mathf.Sin(angle) * wide);
+                    vertices.Add(at);
+                    uvs.Add(new Vector2(a * 2f / sides, y * 0.8f));     // two whole repeats round, so the ends meet
+                }
+            for (int r = 0; r + 1 < heights.Length; r++)
+                for (int a = 0; a < sides; a++)
+                {
+                    int i = r * (sides + 1) + a, j = i + 1, k = i + sides + 1, l = k + 1;
+                    triangles.AddRange(new[] { i, k, j, j, k, l });
+                }
+            var mesh = new Mesh { name = "BridgeTree_Stump" };
+            mesh.SetVertices(vertices);
+            mesh.SetUVs(0, uvs);
+            mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
         /// <summary>Where he cuts it (m above the ground): the blade's height, and the top of the stump that stays.</summary>
         const float k_BridgeCut = 0.8f;
         /// <summary>How far above the bank the lying trunk's axis ends up (Ch4Director.k_TreeLift is the same number).</summary>
@@ -768,11 +800,11 @@ namespace YBR.EditorTools
         /// The bridge tree is the forest's own Tall tree (ForestPlanting.cs, its materials, far shells and cross-fades),
         /// scaled to <paramref name="length"/>; the cylinder with green balls on top is gone (the user, 2026-11-02: "this
         /// stupid tree"). Tall because its trunk is bare and fairly straight for half its height; turned so the trunk's
-        /// lean goes least sideways across the walkway. Its near model is split in two meshes at the cut, the stump (which
-        /// stays) and the rest (which falls), plus a copy of the rest with a lane through the crown where the deck runs,
-        /// which the director swaps in as it lands: standing it keeps its whole crown, lying nobody walks through leaves.
+        /// lean goes least sideways across the walkway. Its near model loses what is below the cut (BridgeStumpMesh stands there)
+        /// and its long spiky roots are drawn in; a copy has a lane through the crown where the deck runs, which the director
+        /// swaps in as it lands: standing it keeps its whole crown, lying nobody walks through leaves.
         /// </summary>
-        static GameObject BridgeTreeModel(Transform tree, Vector3 ground, float length, out float radius, out MeshFilter near, out Mesh lying, out Mesh stump, out Material material)
+        static GameObject BridgeTreeModel(Transform tree, Vector3 ground, float length, out float radius, out MeshFilter near, out Mesh lying, out Mesh stump, out float stumpRadius)
         {
             // Forest.Tree picks the kind by its own dice; ask until it deals a Tall (a throwaway forest, far from everything).
             var holder = new GameObject("BridgeForestTmp").transform;
@@ -794,7 +826,6 @@ namespace YBR.EditorTools
                 Object.DestroyImmediate(solid.gameObject);
 
             near = model.GetComponentsInChildren<MeshFilter>().First(f => f.name.EndsWith("_LOD0"));
-            material = near.GetComponent<Renderer>().sharedMaterial;
             var nearFilter = near;
             var source = near.sharedMesh;
             var sourceVertices = source.vertices;
@@ -844,9 +875,24 @@ namespace YBR.EditorTools
             trunk = settled.Where(v => v.y >= ground.y + 2f && v.y < ground.y + 7f).ToArray();
             radius = trunk.Average(v => Vector2.Distance(new Vector2(v.x, v.z), new Vector2(ground.x, ground.z)));
 
-            // The three meshes, by where each triangle's middle is, measured from the tree's foot.
-            var triangles = source.triangles;
+            // Its roots are flat spikes as wide as 2.4 m at the cut: drawn in to the trunk, so neither the butt nor the stump wears them.
             var relative = settled.Select(v => v - ground).ToArray();
+            stumpRadius = radius * 1.25f;
+            var toLocal = nearFilter.transform.worldToLocalMatrix;
+            for (int v = 0; v < relative.Length; v++)
+            {
+                var c = relative[v];
+                float from = new Vector2(c.x, c.z).magnitude, limit = stumpRadius * (c.y < 4f ? 1f : 1000f);
+                if (from > limit)
+                {
+                    float kept = (limit + (from - limit) * 0.1f) / from;
+                    relative[v] = new Vector3(c.x * kept, c.y, c.z * kept);
+                    sourceVertices[v] = toLocal.MultiplyPoint3x4(relative[v] + ground);
+                }
+            }
+
+            // The meshes, by where each triangle's middle is, measured from the tree's foot.
+            var triangles = source.triangles;
             int[] Keep(System.Func<Vector3, bool> keep)
             {
                 var kept = new List<int>();
@@ -874,7 +920,7 @@ namespace YBR.EditorTools
             }
             var standing = Part("BridgeTree_Standing", Keep(c => c.y >= k_BridgeCut));
             lying = Part("BridgeTree_Lying", Keep(c => c.y >= k_BridgeCut && !InLane(c)));
-            stump = Part("BridgeTree_Stump", Keep(c => c.y < k_BridgeCut));
+            stump = BridgeStumpMesh(stumpRadius);
             AssetDatabase.DeleteAsset(k_BridgeMeshPath);
             AssetDatabase.CreateAsset(standing, k_BridgeMeshPath);
             AssetDatabase.AddObjectToAsset(lying, k_BridgeMeshPath);
@@ -892,7 +938,7 @@ namespace YBR.EditorTools
                 lods.SetLODs(levels);
                 lods.RecalculateBounds();
             }
-            Debug.Log($"[YBR] Bridge tree: Tall, yaw {bestYaw}, trunk radius {radius:F2}, kept {lying.triangles.Length / 3} of {standing.triangles.Length / 3} triangles lying, stump {stump.triangles.Length / 3}");
+            Debug.Log($"[YBR] Bridge tree: Tall, yaw {bestYaw}, trunk radius {radius:F2}, kept {lying.triangles.Length / 3} of {standing.triangles.Length / 3} triangles lying, stump {stump.triangles.Length / 3}, its radius {stumpRadius:F2}");
             return model;
         }
 
