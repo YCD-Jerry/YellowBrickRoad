@@ -6,9 +6,11 @@ replace it. It is an exterior shell, SM_HouseExterior, that sits round it:
   - long walls along x, the door wall towards Unity -z (Blender +Y here, as for the Chapter 1 props);
   - the wall footprint (measured on the walls, below the eaves) scaled to the plan's 7.2 x 6.2 m outside,
     centred on the house origin, its foot on the ground;
-  - the plan's openings cut out of the shell's walls, so the HS_ walls just inside show their own door and
-    windows through it: the door 1.2 x 2.2 m from the floor top (0.25 m) in the middle of the front wall, a
-    window 1.0 x 0.8 m with its sill at 1.1 m in each gable wall, centred 0.3 m towards the back.
+  - the openings cut out of the shell's walls: the door 1.2 x 2.2 m from the floor top (0.25 m) in the middle of
+    the front wall, and in each gable wall the four panes of the window Tripo painted, where it painted them
+    (read off straight-on shots, 2026-11-02, GABLE_PANES), so its own frame and glazing bars stay and the room
+    shows through. They were once cut at the plan's window (1.0 x 0.8 m), which was not where the model's
+    window is: a square hole through the frame with the room in it, like a picture stuck on.
 Exported with the project's FBX settings next to T_HouseExterior_BaseColor.png and _Normal.png.
 
 Headless:
@@ -28,7 +30,11 @@ OUT = os.path.join("Assets", "_Project", "Art", "Environment", "Ch0")
 HALF_X, HALF_Y = 3.6, 3.1            # outer wall faces (house_build HALF_X, HALF_Z)
 FLOOR_TOP = 0.25
 DOOR_W, DOOR_H = 1.2, 2.2
-WIN_W, WIN_H, WIN_SILL, WIN_OFF = 1.0, 0.8, 1.1, 0.3   # WIN_OFF: along Unity +z (towards the back) = Blender -Y here
+# Each gable's window panes: (Unity z from, z to) for its two columns, (height from, to) for its two rows.
+GABLE_PANES = {
+    1: (((0.13, 0.68), (0.79, 1.33)), ((1.20, 1.60), (1.67, 2.08))),      # +x
+    -1: (((0.02, 0.57), (0.66, 1.23)), ((1.20, 1.61), (1.67, 2.09))),     # -x
+}
 RIDGE_Z = 2.6 + HALF_Y * math.tan(math.radians(28.0))   # house_build RIDGE_Y (walls 2.6 m, pitch 28 degrees)
 CUT_DEPTH = 0.35                     # how far from the wall plane faces count as that wall
 
@@ -96,9 +102,12 @@ def build(root):
     # bisected into the mesh (straight edges) and the faces inside the box are deleted.
     openings = [
         ("door", (0.0, HALF_Y, FLOOR_TOP + DOOR_H / 2), (DOOR_W, 2 * CUT_DEPTH, DOOR_H), 1),
-        ("window +x", (HALF_X, -WIN_OFF, WIN_SILL + WIN_H / 2), (2 * CUT_DEPTH, WIN_W, WIN_H), 0),
-        ("window -x", (-HALF_X, -WIN_OFF, WIN_SILL + WIN_H / 2), (2 * CUT_DEPTH, WIN_W, WIN_H), 0),
     ]
+    for side, (columns, rows) in GABLE_PANES.items():
+        for z0, z1 in columns:
+            for h0, h1 in rows:
+                # Unity +z is Blender -Y here.
+                openings.append((f"pane x{side:+d} z{z0}", (side * HALF_X, -(z0 + z1) / 2, (h0 + h1) / 2), (2 * CUT_DEPTH, z1 - z0, h1 - h0), 0))
     bm = bmesh.new()
     bm.from_mesh(body.data)
     for name, centre, size, depth_axis in openings:

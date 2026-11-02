@@ -1239,6 +1239,49 @@ namespace YBR.EditorTools
         /// room's inner faces) while it is in the room. The door leaf, the trap door, the floor and the
         /// windows' glass stay HS_ parts. No collider: the graybox walls and roof keep theirs.
         /// </summary>
+        /// <summary>
+        /// A pane of faint dark glass behind each gable window's glazing bars (the holes are the Tripo window's own
+        /// panes, tripo_house_shell.py GABLE_PANES), seen from outside only, so the room shows dimly through it as
+        /// through a real window. No collider: the graybox walls keep theirs.
+        /// </summary>
+        static void AddWindowGlass(Transform shell)
+        {
+            const string path = k_MaterialDir + "/Ch0_WindowGlass.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                AssetDatabase.CreateAsset(material, path);
+            }
+            material.SetFloat("_Surface", 1f);
+            material.SetFloat("_Blend", 0f);
+            material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            material.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            material.SetFloat("_ZWrite", 0f);
+            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            material.renderQueue = (int)RenderQueue.Transparent;
+            material.SetOverrideTag("RenderType", "Transparent");
+            material.SetColor("_BaseColor", new Color(0.11f, 0.14f, 0.16f, 0.55f));
+            material.SetFloat("_Smoothness", 0.9f);
+            EditorUtility.SetDirty(material);
+
+            // x of the shell's gable faces (measured, ApplyHouseExterior's summary), well inside and larger than the opening, so its edge stays hidden behind the wall from any angle.
+            foreach (var (side, z0, z1, h0, h1) in new[] { (1f, -0.2f, 1.65f, 0.95f, 2.35f), (-1f, -0.3f, 1.55f, 0.95f, 2.35f) })
+            {
+                var glass = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                glass.name = side > 0f ? "WindowGlass_R" : "WindowGlass_L";
+                Object.DestroyImmediate(glass.GetComponent<Collider>());
+                glass.transform.SetParent(shell, false);
+                glass.transform.localPosition = new Vector3(side * 3.3f, (h0 + h1) / 2f, (z0 + z1) / 2f);
+                glass.transform.localRotation = Quaternion.LookRotation(new Vector3(-side, 0f, 0f));     // its face looks outward
+                glass.transform.localScale = new Vector3(z1 - z0, h1 - h0, 1f);
+                var renderer = glass.GetComponent<MeshRenderer>();
+                renderer.sharedMaterial = material;
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
+            }
+        }
+
         static void ApplyHouseExterior(Transform root, HouseParts parts)
         {
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>(k_HouseExteriorPath);
@@ -1269,6 +1312,8 @@ namespace YBR.EditorTools
             var shellRenderers = shell.GetComponentsInChildren<Renderer>();
             foreach (var r in shellRenderers)
                 r.sharedMaterial = material;
+
+            AddWindowGlass(shell.transform);
 
             var room = parts.Walls.Where(r => r.name.StartsWith("HS_Wall_")).Concat(parts.Roof).ToArray();
             root.gameObject.AddComponent<HouseShellSwap>().Configure(shellRenderers, room,
