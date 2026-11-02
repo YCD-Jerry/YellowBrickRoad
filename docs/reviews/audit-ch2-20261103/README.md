@@ -63,7 +63,8 @@
 
 | 东西 | 现状 | 要什么 |
 |---|---|---|
-| N2_Intro、N2_End1、N2_End2、N2_End3 | **没有文件，也不在美术队列** | GPT 插画（已写单） |
+| N2_Intro、N2_End1、N2_End2 | 纯文字页，v1 退回 | GPT 插画（ART-221 v2） |
+| N2_End3 | 已用 ART-221d v1 | 无 |
 | 路边大石头 | 森林包的低面数苔石 | Tripo 苔石 `Art/Environment/Forest/SM_Rock_Mossy.fbx`，放进去自动替换，森林也用 |
 | 稻草人的杆子和横梁 | 圆柱加方块 | Tripo 风化木杆 |
 | 倒下的路标 | 方块 | Tripo |
