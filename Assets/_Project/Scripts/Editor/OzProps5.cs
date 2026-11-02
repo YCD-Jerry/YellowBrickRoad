@@ -288,25 +288,173 @@ namespace YBR.EditorTools
         }
 
         /// <summary>
-        /// SM_Stork (book VIII): a white box body on two stick legs with a long beak, 1.2 m tall, pivot at
-        /// its feet; not solid (it only flies and lands for a moment), ignored layer, inactive until it comes.
-        /// Returns its root; the "Grip" marker under its body is where it carries the Scarecrow.
+        /// SM_Stork (book VIII: "a great Stork"): the Tripo model, a third bigger than delivered so she can carry a
+        /// man and spans 3 m, pivot at her feet; not solid (she only flies and lands for a moment), ignored layer,
+        /// inactive until she comes. Her flight (StorkFlight): the model's mesh with two blend shapes made here
+        /// (StorkShapes), and two wings cut from GPT's flying sheet. Returns her root; the "Grip" marker is in her
+        /// claws in the Carry shape. The boxes if the model is missing, then no flight.
         /// </summary>
-        static Transform BuildStork(Transform parent, out Transform grip)
+        static Transform BuildStork(Transform parent, out Transform grip, out StorkFlight flight)
         {
             var root = new GameObject("SM_Stork") { layer = k_IgnoreRaycastLayer };
             root.transform.SetParent(parent);
             root.transform.position = new Vector3(40f, 30f, 45f);
             var visual = new GameObject("Visual").transform;
             visual.SetParent(root.transform, false);
-            if (!Ch5Model(visual, "SM_Stork"))
+            flight = null;
+            var claw = new Vector3(0f, 0.55f, 0f);
+            if (Ch5Model(visual, "SM_Stork"))
+            {
+                visual.localScale = Vector3.one * 1.35f;
+                var model = visual.Find("Model").gameObject;
+                var filter = model.GetComponentInChildren<MeshFilter>();
+                var skin = model.GetComponentInChildren<MeshRenderer>().sharedMaterial;
+                var shaped = StorkShapes(filter.sharedMesh, model.transform.worldToLocalMatrix * filter.transform.localToWorldMatrix, skin, out claw);
+                Object.DestroyImmediate(model);
+                var body = new GameObject("Body", typeof(SkinnedMeshRenderer)).GetComponent<SkinnedMeshRenderer>();
+                body.transform.SetParent(visual, false);
+                body.sharedMesh = shaped;
+                body.sharedMaterial = skin;
+                body.localBounds = new Bounds(new Vector3(0f, 0.6f, 0f), Vector3.one * 2.4f);
+                body.updateWhenOffscreen = true;
+                flight = root.AddComponent<StorkFlight>();
+                Set(flight, "m_Body", body);
+                Set(flight, "m_WingLeft", StorkWing(visual, "WingLeft"));
+                Set(flight, "m_WingRight", StorkWing(visual, "WingRight"));
+            }
+            else
                 StorkBoxes(visual);
             grip = Marker("Grip", visual, Vector3.zero);
-            grip.localPosition = new Vector3(0f, 0.55f, 0f);
+            grip.localPosition = claw;
             foreach (var child in root.GetComponentsInChildren<Transform>())
                 child.gameObject.layer = k_IgnoreRaycastLayer;
             root.SetActive(false);
             return root.transform;
+        }
+
+        /// <summary>A wing: StorkFlight makes and bends its mesh; the texture is cut from ART-173b (SourceArt/blender/build/stork_wing.py).</summary>
+        static MeshRenderer StorkWing(Transform visual, string name)
+        {
+            const string path = "Assets/_Project/Art/Environment/Ch5/T_StorkWing_BaseColor.png";
+            if (AssetImporter.GetAtPath(path) is TextureImporter importer && (importer.wrapMode != TextureWrapMode.Clamp || !importer.alphaIsTransparency))
+            {
+                importer.wrapMode = TextureWrapMode.Clamp;
+                importer.alphaIsTransparency = true;
+                importer.SaveAndReimport();
+            }
+            var feathers = Mat("Ch5_StorkWing", Color.white);
+            feathers.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(path));
+            feathers.SetFloat("_Smoothness", 0.15f);
+            feathers.SetFloat("_AlphaClip", 1f);
+            feathers.SetFloat("_Cutoff", 0.5f);
+            feathers.SetFloat("_Cull", 0f);
+            feathers.EnableKeyword("_ALPHATEST_ON");
+            feathers.SetOverrideTag("RenderType", "TransparentCutout");
+            feathers.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
+            EditorUtility.SetDirty(feathers);
+            var wing = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
+            wing.transform.SetParent(visual, false);
+            var renderer = wing.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = feathers;
+            renderer.enabled = false;
+            return renderer;
+        }
+
+        /// <summary>
+        /// SM_Stork's mesh with two blend shapes, saved under Art/Graybox/Ch5_Stork (the model has no bones). Body
+        /// pitched level round the hip, the neck reaching forward, the head brought back up so the beak is level;
+        /// the folded wings' dark feathers drawn in against the body (the spread wings take their place). Shape 0
+        /// "Fly" has the legs trailing, shape 1 "Carry" has them hanging. Numbers read off the model's side view
+        /// (y up, z forward, feet at 0): hip (0.60, -0.06), neck base (0.93, 0.05), skull base (1.12, 0.09).
+        /// </summary>
+        static Mesh StorkShapes(Mesh source, Matrix4x4 bake, Material skin, out Vector3 claw)
+        {
+            const string folder = "Assets/_Project/Art/Graybox/Ch5_Stork";
+            ProjectSetup.EnsureFolder(folder);
+            var mesh = new Mesh { name = "SM_StorkFlight", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            mesh.CombineMeshes(Enumerable.Range(0, source.subMeshCount).Select(sub => new CombineInstance { mesh = source, subMeshIndex = sub, transform = bake }).ToArray(), true, true);
+            var v = mesh.vertices;
+            var n = mesh.normals;
+            var uv = mesh.uv;
+            var map = new Texture2D(2, 2);
+            map.LoadImage(System.IO.File.ReadAllBytes(AssetDatabase.GetAssetPath(skin.GetTexture("_BaseMap"))));
+            float Step(float from, float to, float x) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(from, to, x));
+            Vector3 Pivot(Vector3 p, Vector3 at, float degrees) => at + Quaternion.Euler(degrees, 0f, 0f) * (p - at);
+            var hip = new Vector3(0f, 0.60f, -0.06f);
+            var neck = new Vector3(0f, 0.93f, 0.05f);
+            var skull = new Vector3(0f, 1.12f, 0.09f);
+            var legRoot = new Vector3(0f, 0.52f, -0.06f);
+            var chest = new Vector3(0f, 0.9f, 0.05f);
+            var rump = new Vector3(0f, 0.52f, -0.24f);
+            const float body = 52f, neckMore = 18f, headMore = -90f;
+            // The folded wing's black: a dark vertex most of whose neighbours are dark too, so the thin lines between
+            // the white feathers stay where they are (moved alone, each makes a spike).
+            var dark = new bool[v.Length];
+            for (int i = 0; i < v.Length; i++)
+                dark[i] = v[i].y > 0.28f && v[i].y < 1f && v[i].z < 0.02f && Mathf.Abs(v[i].x) > 0.05f && map.GetPixelBilinear(uv[i].x, uv[i].y).grayscale < 0.33f;
+            var darkAround = new int[v.Length];
+            var around = new int[v.Length];
+            var corners = mesh.triangles;
+            for (int t = 0; t < corners.Length; t += 3)
+                for (int c = 0; c < 3; c++)
+                    for (int o = 1; o < 3; o++)
+                    {
+                        around[corners[t + c]]++;
+                        if (dark[corners[t + (c + o) % 3]])
+                            darkAround[corners[t + c]]++;
+                    }
+            var wing = new bool[v.Length];
+            for (int i = 0; i < v.Length; i++)
+                wing[i] = dark[i] && darkAround[i] >= around[i] * 0.6f;
+            (Vector3[] position, Vector3[] normal) Shape(float legMore)
+            {
+                var position = new Vector3[v.Length];
+                var normal = new Vector3[v.Length];
+                for (int i = 0; i < v.Length; i++)
+                {
+                    var p = v[i];
+                    bool legZone = Mathf.Abs(p.z + 0.06f) < 0.16f && p.y < 0.52f && Mathf.Abs(p.x) < 0.13f;
+                    float legs = legZone ? 1f - Step(0.42f, 0.52f, p.y) : 0f;
+                    // The folded wing's black feathers, drawn in toward the line down her back.
+                    if (!legZone && wing[i])
+                    {
+                        var line = rump - chest;
+                        var nearest = chest + line * Mathf.Clamp01(Vector3.Dot(p - chest, line) / line.sqrMagnitude);
+                        p = nearest + (p - nearest) * 0.4f;
+                    }
+                    float toNeck = Step(0.86f, 0.98f, p.y) * Step(-0.04f, 0.02f, p.z);
+                    float toHead = Mathf.Max(Step(1.08f, 1.16f, p.y) * toNeck, Step(0.13f, 0.17f, p.z) * Step(0.9f, 0.95f, p.y));
+                    Vector3 Whole(Vector3 q) => Pivot(q, hip, body);
+                    Vector3 Neck(Vector3 q) => Whole(Pivot(q, neck, neckMore));
+                    Vector3 Head(Vector3 q) => Neck(Pivot(q, skull, headMore));
+                    Vector3 Leg(Vector3 q) => Whole(Pivot(q, legRoot, legMore));
+                    Vector3 Blend(System.Func<Vector3, Vector3> whole, System.Func<Vector3, Vector3> neckPart, System.Func<Vector3, Vector3> head, System.Func<Vector3, Vector3> leg, Vector3 q) =>
+                        Vector3.Lerp(Vector3.Lerp(Vector3.Lerp(whole(q), neckPart(q), toNeck), head(q), toHead), leg(q), legs);
+                    position[i] = Blend(Whole, Neck, Head, Leg, p) - v[i];
+                    var zero = Blend(Whole, Neck, Head, Leg, Vector3.zero);
+                    normal[i] = (Blend(Whole, Neck, Head, Leg, n[i]) - zero).normalized - n[i];
+                }
+                return (position, normal);
+            }
+            var fly = Shape(28f);
+            var carry = Shape(-40f);
+            mesh.AddBlendShapeFrame("Fly", 100f, fly.position, fly.normal, null);
+            mesh.AddBlendShapeFrame("Carry", 100f, carry.position, carry.normal, null);
+            // Her claws in the Carry shape: the middle of everything within 4 cm of the ground as she stands.
+            claw = Vector3.zero;
+            int feet = 0;
+            for (int i = 0; i < v.Length; i++)
+                if (v[i].y < 0.04f)
+                {
+                    claw += v[i] + carry.position[i];
+                    feet++;
+                }
+            claw = feet > 0 ? claw / feet : Vector3.zero;
+            Object.DestroyImmediate(map);
+            mesh.RecalculateBounds();
+            AssetDatabase.DeleteAsset($"{folder}/SM_StorkFlight.asset");
+            AssetDatabase.CreateAsset(mesh, $"{folder}/SM_StorkFlight.asset");
+            return mesh;
         }
 
         static void StorkBoxes(Transform visual)
@@ -429,176 +577,117 @@ namespace YBR.EditorTools
         // ---------------------------------------------------------------- The poppy field
 
         /// <summary>
-        /// How thick the poppies stand at (x, z), flowers per square metre: none south of the north bank
-        /// or west of the meadow by the road, thicker toward the north (the user's brief) and toward the
-        /// west, where the party walks back to the road and falls asleep (book VIII: "the farther they
-        /// went the more poppies").
+        /// The share of k_PoppiesPerSquareMetre at (x, z): the whole north bank either side of the road (the user,
+        /// 2026-11-02: as thick as the grass, the land full of them), a little thinner toward the east so it still
+        /// thickens as they walk west (book VIII: "the farther they went the more poppies"), feathered at the bank
+        /// and the far edges. None in the green meadow by the road where she wakes; thin where the story lies down
+        /// or runs, so the sleepers and the mice can be seen.
         /// </summary>
         static float PoppyDensity(float x, float z)
         {
             float bank = Ch5NorthBank + 0.8f;
-            if (z < bank || x < 5f || x > 62f || z > 52f)
+            if (z < bank || z > 51f || Mathf.Abs(x) > 69f)
                 return 0f;
-            float north = Mathf.InverseLerp(bank, 42f, z);
-            float west = 1f - Mathf.InverseLerp(14f, 56f, x);
-            float edge = Mathf.InverseLerp(5f, 8f, x) * Mathf.InverseLerp(52f, 48f, z) * Mathf.InverseLerp(62f, 58f, x);
-            return (0.25f + 1.25f * (0.45f * north + 0.55f * west)) * edge;
+            float share = Mathf.Lerp(0.72f, 1f, Mathf.InverseLerp(62f, 16f, x));
+            share *= Mathf.Lerp(0.55f, 1f, Mathf.InverseLerp(bank, bank + 3f, z)) * Mathf.InverseLerp(51f, 47f, z) * Mathf.InverseLerp(69f, 65f, Mathf.Abs(x));
+            var p = new Vector2(x, z);
+            share *= Mathf.InverseLerp(6.5f, 9f, Vector2.Distance(p, new Vector2(2.2f, 19f)));
+            float road = OzLand.DistanceToPolyline(p, s_Ch5RoadNorth, out _);
+            share *= Mathf.Lerp(0.5f, 1f, Mathf.InverseLerp(2.9f, 4.5f, road));
+            float Thin(Vector2 at, float radius, float keep) => Mathf.Lerp(keep, 1f, Mathf.InverseLerp(radius, radius + 1.2f, Vector2.Distance(p, at)));
+            share *= Thin(k_LionSleeps, 1.8f, 0.1f) * Thin(k_TotoSleeps, 0.8f, 0.1f) * Thin(new Vector2(k_DrowsyTo, 17f), 1.2f, 0.15f) * Thin(k_StorkDrop, 1.4f, 0.2f);
+            // Where the mice run from the Lion to the truck.
+            float run = OzLand.DistanceToPolyline(p, new[] { k_LionSleeps, k_TruckAt }, out _);
+            share *= Mathf.Lerp(0.4f, 1f, Mathf.InverseLerp(0.9f, 2f, run));
+            return share;
         }
 
+        /// <summary>The meadow's own density (GrassField: 7 asked, 1.7 x sown).</summary>
+        const float k_PoppiesPerSquareMetre = 12f;
+
         /// <summary>
-        /// The field (book VIII: "great clusters of scarlet poppies... so bright in colour they almost
-        /// dazzled Dorothy's eyes"): one plant, SM_Poppy (origin on its base's centre, 0.6 m), copied and
-        /// combined into one mesh per 16 m chunk saved under Assets/_Project/Art/Graybox/Ch5_Poppies, so
-        /// the scene stays small. SM_Poppy is the Tripo model at Art/Environment/Ch5/SM_Poppy.fbx when it
-        /// is in (its texture T_Poppy_BaseColor.png), else the placeholder: a red cube head on a thin green
-        /// stem. Not solid, ignored layer. Returns how many flowers were sown.
-        /// Three levels by distance from the road and the story's spots (the commander, 2026-10-28: 1.42 M
-        /// vertices was too heavy for the web): the full plant within k_PoppyNear, SM_Poppy_LOD1 (about 200
-        /// triangles, the petals' outline kept) out to k_PoppyMid, SM_Poppy_LOD2 (about 64) beyond; all one
-        /// texture. Each chunk drops out past k_PoppyCull metres.
+        /// The field (book VIII: "great clusters of scarlet poppies... so bright in colour they almost dazzled
+        /// Dorothy's eyes"): SM_Poppy (Tripo, 662 triangles, 0.6 m) at every distance, GPU-instanced by PoppyField,
+        /// the places sown here on a jittered grid into PoppyBed.asset. Not solid, ignored layer. Returns how
+        /// many flowers were sown. The simplified LOD1 and LOD2 are gone (the user's "half-finished" poppies).
         /// </summary>
         static int BuildPoppies(Transform parent, System.Func<Vector3, bool> bare, int seed)
         {
             const string folder = "Assets/_Project/Art/Graybox/Ch5_Poppies";
             ProjectSetup.EnsureFolder(folder);
-            foreach (var guid in AssetDatabase.FindAssets("t:Mesh", new[] { folder }))
+            foreach (var guid in AssetDatabase.FindAssets("t:Object", new[] { folder }))
                 AssetDatabase.DeleteAsset(AssetDatabase.GUIDToAssetPath(guid));
-            var plant = PoppyPlant(folder, out var materials, out var lighter);
-            var counts = new int[3];
-            long vertices = 0;
-            var root = new GameObject("Poppies") { layer = k_IgnoreRaycastLayer };
-            root.transform.SetParent(parent);
+            var plant = PoppyPlant(folder);
+            var plants = new List<Vector4>();
             var random = new System.Random(seed);
             float R() => (float)random.NextDouble();
-            float Range(float a, float b) => a + (b - a) * R();
-            int total = 0, chunkIndex = 0;
-            const float chunk = 16f;
-            for (float cz = Ch5NorthBank; cz < 52f; cz += chunk)
-                for (float cx = 4f; cx < 64f; cx += chunk)
+            float step = 1f / Mathf.Sqrt(k_PoppiesPerSquareMetre);
+            for (float z = Ch5NorthBank; z < 51f; z += step)
+                for (float x = -70f; x < 70f; x += step)
                 {
-                    var plants = new List<CombineInstance>();
-                    // Sample the chunk on a half-metre grid and keep each cell with the local density's odds.
-                    for (float z = cz; z < cz + chunk; z += 0.5f)
-                        for (float x = cx; x < cx + chunk; x += 0.5f)
-                        {
-                            float density = PoppyDensity(x, z);
-                            if (density <= 0f || R() > density * 0.25f)
-                                continue;
-                            var p = new Vector3(x + Range(-0.25f, 0.25f), 0f, z + Range(-0.25f, 0.25f));
-                            if (bare(p))
-                                continue;
-                            var ground = OnGround5(p.x, p.z);
-                            var lean = Quaternion.Euler(Range(-10f, 10f), Range(0f, 360f), Range(-10f, 10f));
-                            float size = Range(0.75f, 1.25f);       // 0.45-0.75 m
-                            float story = StoryDistance5(p);
-                            int level = lighter.Count < 2 || story < k_PoppyNear ? 0 : story < k_PoppyMid ? 1 : 2;
-                            var one = level == 0 ? plant : lighter[level - 1];
-                            counts[level]++;
-                            for (int sub = 0; sub < one.subMeshCount; sub++)
-                                plants.Add(new CombineInstance { mesh = one, subMeshIndex = sub, transform = Matrix4x4.TRS(ground, lean, Vector3.one * size) });
-                            total++;
-                        }
-                    if (plants.Count == 0)
+                    float px = x + R() * step, pz = z + R() * step, keep = R(), turn = R() * 360f;
+                    var p = new Vector3(px, 0f, pz);
+                    if (keep >= PoppyDensity(px, pz) || bare(p))
                         continue;
-                    // One renderer per chunk; the plant's submeshes (head, stem) stay apart for their materials.
-                    var parts = new List<CombineInstance>();
-                    for (int sub = 0; sub < plant.subMeshCount; sub++)
-                    {
-                        var piece = new Mesh { indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
-                        piece.CombineMeshes(plants.Where(c => c.subMeshIndex == sub).ToArray(), true, true);
-                        parts.Add(new CombineInstance { mesh = piece, transform = Matrix4x4.identity });
-                    }
-                    var mesh = new Mesh { name = $"Ch5_Poppies_{chunkIndex}", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
-                    mesh.CombineMeshes(parts.ToArray(), false, false);
-                    foreach (var part in parts)
-                        Object.DestroyImmediate(part.mesh);
-                    mesh.RecalculateBounds();
-                    vertices += mesh.vertexCount;
-                    AssetDatabase.CreateAsset(mesh, $"{folder}/{mesh.name}.asset");
-                    var go = new GameObject($"PoppyChunk_{chunkIndex}", typeof(MeshFilter), typeof(MeshRenderer)) { layer = k_IgnoreRaycastLayer };
-                    go.transform.SetParent(root.transform);
-                    go.GetComponent<MeshFilter>().sharedMesh = mesh;
-                    var renderer = go.GetComponent<MeshRenderer>();
-                    renderer.sharedMaterials = materials;
-                    renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                    // Culled by distance: one LOD, gone once the chunk is about k_PoppyCull metres off (a 50 degree view).
-                    var lods = go.AddComponent<LODGroup>();
-                    lods.localReferencePoint = mesh.bounds.center;
-                    lods.size = chunk;
-                    lods.SetLODs(new[] { new LOD(chunk / (2f * k_PoppyCull * Mathf.Tan(25f * Mathf.Deg2Rad)), new Renderer[] { renderer }) });
-                    chunkIndex++;
+                    var ground = OnGround5(px, pz);
+                    plants.Add(new Vector4(ground.x, ground.y, ground.z, turn));
                 }
-            Debug.Log($"[YBR] Ch5 poppies: {total} plants ({counts[0]} full, {counts[1]} LOD1, {counts[2]} LOD2), {chunkIndex} chunks, {vertices} vertices");
-            return total;
-        }
-
-        /// <summary>A poppy is the full model within k_PoppyNear of the road or a story spot, LOD1 out to k_PoppyMid, LOD2 beyond; a chunk is culled past k_PoppyCull.</summary>
-        const float k_PoppyNear = 7f, k_PoppyMid = 17f, k_PoppyCull = 70f;
-
-        /// <summary>How far from where the player looks closely: the north road, where the stork sets him down, where Toto, Dorothy and the Lion sleep, the meadow and the truck.</summary>
-        static float StoryDistance5(Vector3 p)
-        {
-            var flat = new Vector2(p.x, p.z);
-            float nearest = OzLand.DistanceToPolyline(flat, s_Ch5RoadNorth, out _);
-            foreach (var spot in new[] { k_StorkDrop, k_TotoSleeps, k_LionSleeps, k_WakeSpot, k_TruckAt, new Vector2(k_DrowsyTo, 17f) })
-                nearest = Mathf.Min(nearest, Vector2.Distance(flat, spot));
-            return nearest;
+            var bed = ScriptableObject.CreateInstance<PoppyBed>();
+            bed.Plants = plants.ToArray();
+            AssetDatabase.CreateAsset(bed, $"{folder}/PoppyBed.asset");
+            // Its wind is the grass's, number for number, so the two lean in the same gusts.
+            AssetDatabase.DeleteAsset($"{k_MaterialDir}/Ch5_PoppyField.mat");       // the shader's numbers, not last build's
+            var look = new Material(Shader.Find("YBR/OzPoppy"));
+            AssetDatabase.CreateAsset(look, $"{k_MaterialDir}/Ch5_PoppyField.mat");
+            look.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Environment/Ch5/T_Poppy_BaseColor.png"));
+            look.enableInstancing = true;
+            var grass = AssetDatabase.LoadAssetAtPath<Material>($"{k_MaterialDir}/OzGrass.mat");
+            if (grass != null)
+            {
+                foreach (var number in new[] { "_WindStrength", "_WindSpeed", "_GustScale", "_GustStrength" })
+                    look.SetFloat(number, grass.GetFloat(number));
+                look.SetVector("_WindDirection", grass.GetVector("_WindDirection"));
+            }
+            EditorUtility.SetDirty(look);
+            var root = new GameObject("Poppies") { layer = k_IgnoreRaycastLayer };
+            root.transform.SetParent(parent);
+            root.AddComponent<PoppyField>().Configure(plant, look, bed);
+            Debug.Log($"[YBR] Ch5 poppies: {plants.Count} plants, {plant.triangles.Length / 3} triangles each, {plants.Count * (long)plant.triangles.Length / 3} in the whole field if all were drawn");
+            return plants.Count;
         }
 
         /// <summary>
-        /// One poppy, SM_Poppy: the Tripo mesh when Art/Environment/Ch5/SM_Poppy.fbx is in, else a mesh
-        /// made here and saved as the placeholder (submesh 0 the head, 1 the stem; 0.6 m, origin on its base).
+        /// One poppy: the Tripo mesh with its FBX axis and scale baked in, and its head tipped back 50 degrees above
+        /// the stem. Delivered, the flower looks straight out to the side, and a field of them seen from eye
+        /// height is half edges; tipped, they look up at the sky as the painting's do.
         /// </summary>
-        static Mesh PoppyPlant(string folder, out Material[] materials, out List<Mesh> lighter)
+        static Mesh PoppyPlant(string folder)
         {
-            lighter = new List<Mesh>();
             var model = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Art/Environment/Ch5/SM_Poppy.fbx");
-            var filter = model != null ? model.GetComponentInChildren<MeshFilter>() : null;
-            if (filter != null && filter.sharedMesh != null)
+            var filter = model.GetComponentInChildren<MeshFilter>();
+            var plant = new Mesh { name = "SM_PoppyField", indexFormat = UnityEngine.Rendering.IndexFormat.UInt16 };
+            plant.CombineMeshes(Enumerable.Range(0, filter.sharedMesh.subMeshCount).Select(sub => new CombineInstance
             {
-                var skin = Mat("Ch5_PoppyTripo", Color.white);
-                skin.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Environment/Ch5/T_Poppy_BaseColor.png"));
-                skin.SetFloat("_Smoothness", 0.3f);
-                EditorUtility.SetDirty(skin);
-                materials = Enumerable.Repeat(skin, filter.sharedMesh.subMeshCount).ToArray();
-                // The model's own transform under its root (FBX axis and scale) goes into the mesh once.
-                var baked = new Mesh { name = "SM_Poppy", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
-                var pieces = Enumerable.Range(0, filter.sharedMesh.subMeshCount).Select(sub => new CombineInstance
-                {
-                    mesh = filter.sharedMesh, subMeshIndex = sub,
-                    transform = model.transform.worldToLocalMatrix * filter.transform.localToWorldMatrix,
-                }).ToArray();
-                baked.CombineMeshes(pieces, false, true);
-                AssetDatabase.CreateAsset(baked, $"{folder}/SM_Poppy.asset");
-                // The lighter plants (SourceArt/blender/build/poppy_lod.py): the same texture, the same submeshes.
-                foreach (var name in new[] { "SM_Poppy_LOD1", "SM_Poppy_LOD2" })
-                {
-                    var lod = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Project/Art/Environment/Ch5/{name}.fbx");
-                    var lodFilter = lod != null ? lod.GetComponentInChildren<MeshFilter>() : null;
-                    if (lodFilter == null || lodFilter.sharedMesh == null || lodFilter.sharedMesh.subMeshCount != baked.subMeshCount)
-                        break;
-                    var light = new Mesh { name = name, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
-                    light.CombineMeshes(Enumerable.Range(0, lodFilter.sharedMesh.subMeshCount).Select(sub => new CombineInstance
-                    {
-                        mesh = lodFilter.sharedMesh, subMeshIndex = sub,
-                        transform = lod.transform.worldToLocalMatrix * lodFilter.transform.localToWorldMatrix,
-                    }).ToArray(), false, true);
-                    AssetDatabase.CreateAsset(light, $"{folder}/{name}.asset");
-                    lighter.Add(light);
-                }
-                return baked;
+                mesh = filter.sharedMesh, subMeshIndex = sub,
+                transform = model.transform.worldToLocalMatrix * filter.transform.localToWorldMatrix,
+            }).ToArray(), true, true);
+            var vertices = plant.vertices;
+            var normals = plant.normals;
+            var pivot = new Vector3(0f, 0.36f, 0f);
+            for (int i = 0; i < vertices.Length; i++)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.33f, 0.42f, vertices[i].y));
+                var tip = Quaternion.Euler(-50f * k, 0f, 0f);
+                vertices[i] = pivot + tip * (vertices[i] - pivot);
+                normals[i] = tip * normals[i];
             }
-            materials = new[] { s_Materials["Ch5_Poppy"], s_Materials["Ch5_PoppyStem"] };
-            const float height = 0.6f, head = 0.18f;
-            var plant = new Mesh { name = "SM_Poppy" };
-            plant.CombineMeshes(new[]
-            {
-                new CombineInstance { mesh = s_CubeMesh, transform = Matrix4x4.TRS(Vector3.up * (height + head * 0.4f), Quaternion.identity, new Vector3(head, head * 0.8f, head)) },
-                new CombineInstance { mesh = s_CubeMesh, transform = Matrix4x4.TRS(Vector3.up * height / 2f, Quaternion.identity, new Vector3(0.03f, height, 0.03f)) },
-            }, false, true);
-            AssetDatabase.CreateAsset(plant, $"{folder}/SM_Poppy.asset");
+            plant.vertices = vertices;
+            plant.normals = normals;
+            plant.RecalculateBounds();
+            AssetDatabase.CreateAsset(plant, $"{folder}/SM_PoppyField.asset");
             return plant;
         }
+
         /// <summary>
         /// The river's banks, round its bends: stones along the waterline (solid) and ferns on the bank top
         /// (walked through), both sides, clear of the roads' crossing, the raft's mooring and its landing.

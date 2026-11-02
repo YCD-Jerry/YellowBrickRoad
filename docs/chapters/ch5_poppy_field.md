@@ -173,7 +173,7 @@
 
 ## 罂粟三档、Tripo 鹳和田鼠、狮子尺寸（2026-10-28 下午）
 
-- 罂粟按离北段黄砖路和剧情点（鹳放下稻草人、托托/多萝西/狮子睡处、醒来草地、小推车）的距离分三档：7 m 内全模（662 面），17 m 内 `SM_Poppy_LOD1`（200 面，留花瓣轮廓），再远 `SM_Poppy_LOD2`（64 面）；两档由 `SourceArt/blender/build/poppy_lod.py` 从 SM_Poppy.fbx 减面，UV 和贴图同一张。每块合并网格加 LODGroup，约 70 m 外不画。顶点：方块版 86,304 → Tripo 全模 1,421,427 → 三档 499,178（全模 262、LOD1 534、LOD2 1001；LOD1 原定 20 m 是 529,838，超 50 万，总指挥同意收到 17 m）。
+- 罂粟（2026-11-03，用户 C5-1）：只用 Tripo 全模 SM_Poppy（662 面），LOD1/LOD2 已删。PoppyField 用 GPU 实例化，种在 PoppyBed.asset，每平方米 12 株（和草地一样密），铺满北岸道路两侧，共约 46,000 株；只留出她醒来的草地和睡倒、老鼠跑的地方。远处按随机序号变稀（9 m 起，48 m 留 14%，幸存的放大），渲染模型不变；风和踩踏与草同一套算法（OzPoppy.shader），风的数值在重建时从 OzGrass 复制。流畅档只画一半。花下换成矮草（GrassUnderPoppies）。
 - 鹳、田鼠、田鼠女王换 Tripo（ART-173/171b/171，`OzProps5.Ch5Model`：有 fbx 用模型和 T_<名>_BaseColor，没有退回方块）。40 只田鼠同一网格。都不实心。鹳飞行是根节点移动，`Ch5Director.StorkBob` 在空中让身体随扇翅轻轻上下，离地越近越小。
 - 狮子比人还小（用户试玩）：Tripo 四足走路动作每根骨头的缩放都写成 1，而我们的模型骨架带 2.36 倍尺寸，一播放就缩到 0.83 m。`OzProps4.BeastController` 现在用去掉缩放曲线的副本 `Art/Graybox/Ch4_<名>_Walk.anim`，走路时狮子高约 1.9 m、长约 2.4 m；`StandOnWalk` 按走路采样把脚抬回地面（原来陷 0.08–0.13 m，卡利达 0.23 m）。截图 `docs/reviews/ch5-poppy-20261028/`。
 

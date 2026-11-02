@@ -101,6 +101,7 @@ namespace YBR.Narrative
         [Header("The creatures")]
         [SerializeField] Transform m_Stork;
         [SerializeField] Transform m_StorkGrip;
+        [SerializeField] StorkFlight m_StorkFlight;
         [SerializeField] Transform m_Wildcat;
         [SerializeField] Interactable m_DriveWildcat;
         [SerializeField] Transform m_MouseTemplate;
@@ -125,7 +126,6 @@ namespace YBR.Narrative
         Vector3 m_BankReturn;
         bool m_OnRaft;
         Transform m_DorothyBody;
-        Transform m_StorkVisual;
         bool m_Asleep;
         Vignette m_Vignette;
         ColorAdjustments m_Adjustments;
@@ -263,7 +263,6 @@ namespace YBR.Narrative
 
         void Update()
         {
-            StorkBob();
             // Fallen into deep water: back to the bank she came from (the walls keep her out; this is the net).
             if (m_OnRaft || m_Asleep || m_DeepWater == null || !m_Player.enabled)
                 return;
@@ -791,23 +790,35 @@ namespace YBR.Narrative
             StayAll();
             var bank = m_StorkDrop.position;
             m_Stork.gameObject.SetActive(true);
-            m_Stork.position = new Vector3(bank.x + 30f, bank.y + 22f, bank.z + 30f);
             var perch = Player.position + Player.forward * 2.5f + Player.right * 1.5f;
             perch.z = Mathf.Max(perch.z, m_Landing.position.z);      // on the bank, never out on the water's slope
             perch = Grounded(perch);
-            yield return Glide(m_Stork, new[] { perch + Vector3.up * 3f, perch }, 9f, ground: false);
+            var comeFrom = new Vector3(bank.x + 30f, bank.y + 22f, bank.z + 30f);
+            m_Stork.SetPositionAndRotation(comeFrom, Quaternion.LookRotation(Vector3.ProjectOnPlane(perch - comeFrom, Vector3.up)));
+            // In over the field in a long descending curve, a few beats and a glide, rearing up to land.
+            yield return m_StorkFlight.Fly(perch, 2.5f, 7.5f, false, true);
             yield return Face(m_Stork, Player.position, 0.3f);
             yield return Face(Player, m_Stork.position, 0.3f);
             yield return Conversation((Stork, L("ch5_stork_001")), (Dorothy, L("ch5_dor_007")), (Stork, L("ch5_stork_002")), (Dorothy, L("ch5_dor_008")),
                 (Stork, L("ch5_stork_003")), (Dorothy, L("ch5_dor_008b")), (Stork, L("ch5_stork_004")));
-            // Off to the pole, the Scarecrow under her claws, back to the bank.
+            // Up off the bank and out to the pole; she hangs over him, takes him by the arm (book VIII) and labours
+            // back, legs down, beating hard with no glide, his legs trailing, and lets him down on the bank.
             var pole = m_Scarecrow.position;
-            yield return Glide(m_Stork, new[] { perch + Vector3.up * 4f, pole + Vector3.up * 1.6f }, 8f, ground: false);
-            m_Scarecrow.SetParent(m_StorkGrip, true);
-            m_Scarecrow.SetLocalPositionAndRotation(new Vector3(0f, -1.6f, 0f), Quaternion.Euler(20f, 0f, 0f));
+            yield return m_StorkFlight.Fly(pole + Vector3.up * 1.75f, 2.2f, 7f, true, false);
+            yield return m_StorkFlight.Hover(0.5f);
+            var home = m_HomeParents.TryGetValue(m_Scarecrow, out var parent) ? parent : null;
+            m_Scarecrow.SetParent(home, true);
+            var hang = m_Scarecrow.GetComponent<HangFromGrip>();
+            hang.Begin(m_StorkGrip);
             AudioDirector.PlayAt("SFX-23", pole, 0.4f);
-            yield return Glide(m_Stork, new[] { pole + Vector3.up * 5f, bank + Vector3.up * 2.2f }, 7f, ground: false);
+            yield return m_StorkFlight.Hover(0.45f);
+            yield return m_StorkFlight.Fly(Grounded(bank) + Vector3.up * 1.8f, 3.2f, 5.5f, false, false, true);
+            yield return m_StorkFlight.Hover(0.4f);
+            hang.End();
             yield return Unseat(m_Scarecrow, m_ScarecrowAgent, bank, 0.6f);
+            // Then she comes down beside them for her word.
+            yield return m_StorkFlight.Fly(Grounded(bank + new Vector3(2.4f, 0f, 1.4f)), 0.6f, 3.5f, false, true);
+            yield return Face(m_Stork, m_Scarecrow.position, 0.3f);
             yield return m_Hud.ShowNarration(null, L("ch5_narr_stork"));
             yield return Conversation((Scarecrow, L("ch5_sc_005")), (Stork, L("ch5_stork_005")));
             StartCoroutine(StorkLeaves(bank));
@@ -816,26 +827,9 @@ namespace YBR.Narrative
             SetPlayerControl(true);
         }
 
-        /// <summary>
-        /// The stork (an unrigged Tripo model) flies by its root; in the air its body rises and falls a
-        /// little with each wingbeat, easing out as it comes down to the ground.
-        /// </summary>
-        void StorkBob()
-        {
-            if (m_Stork == null || !m_Stork.gameObject.activeInHierarchy)
-                return;
-            if (m_StorkVisual == null)
-                m_StorkVisual = m_Stork.Find("Visual");
-            if (m_StorkVisual == null)
-                return;
-            float above = GroundBelow(m_Stork.position, out var ground) ? m_Stork.position.y - ground : 6f;
-            float air = Mathf.InverseLerp(0.2f, 1.5f, above);
-            m_StorkVisual.localPosition = Vector3.up * (0.07f * air * Mathf.Sin(Time.time * 4.2f));
-        }
-
         IEnumerator StorkLeaves(Vector3 from)
         {
-            yield return Glide(m_Stork, new[] { from + new Vector3(-10f, 6f, 12f), from + new Vector3(-50f, 30f, 50f) }, 10f, ground: false);
+            yield return m_StorkFlight.Fly(from + new Vector3(-50f, 30f, 50f), 10f, 8.5f, true, false);
             m_Stork.gameObject.SetActive(false);
         }
 

@@ -132,7 +132,7 @@ namespace YBR.EditorTools
             var poleStuck = Marker("PoleStuck", routeMarkers, k_PoleStuck);
             var poleScarecrow = BuildPole(land, "SM_Pole_Scarecrow");
             var poleTin = BuildPole(land, "SM_Pole_Tin");
-            var stork = BuildStork(land, out var storkGrip);
+            var stork = BuildStork(land, out var storkGrip, out var storkFlight);
             var wildcat = BuildWildcat(land, OnGround5(k_WildcatFrom.x, k_WildcatFrom.y));
             var mouseTemplate = BuildMouse(land, "SM_FieldMouse", OnGround5(k_QueenFrom.x + 1f, k_QueenFrom.y + 1f), false);
             mouseTemplate.gameObject.SetActive(false);
@@ -152,6 +152,7 @@ namespace YBR.EditorTools
             toto.gameObject.AddComponent<Footsteps>().Configure("SFX-06", "SFX-06", 1.7f, 0.35f);
             var scarecrow = ScarecrowFigure(land, OnGround5(k_Ch5Start.x - 1.6f, k_Ch5Start.z - 1.6f), 0f, out var scarecrowParts);
             BasketProp(scarecrowParts.Hand);
+            scarecrow.gameObject.AddComponent<HangFromGrip>().enabled = false;
             var tinMan = TinBoxFigure(land, OnGround5(k_Ch5Start.x + 1.8f, k_Ch5Start.z - 2.2f), 0f, out _);
             var lion = LionFigure(land, OnGround5(k_Ch5Start.x - 0.4f, k_Ch5Start.z - 4.2f), 0f, out var lionParts);
             lion.GetComponent<NavMeshAgent>().enabled = true;
@@ -254,6 +255,7 @@ namespace YBR.EditorTools
             Set(director, "m_Water", river.Water.GetComponent<Renderer>());
             Set(director, "m_Stork", stork);
             Set(director, "m_StorkGrip", storkGrip);
+            Set(director, "m_StorkFlight", storkFlight);
             Set(director, "m_Wildcat", wildcat);
             Set(director, "m_DriveWildcat", driveWildcat);
             Set(director, "m_MouseTemplate", mouseTemplate);
@@ -367,16 +369,34 @@ namespace YBR.EditorTools
                 Debug.LogWarning($"[YBR] Missing {materialPath}: build Chapter 1 once for the grass material.");
                 return;
             }
+            // Where poppies stand the meadow would hide them: there a short grass of its own instead (below).
+            const int across = 140, deep = 130;
+            var meadow = new byte[across * deep];
+            var underPoppies = new byte[across * deep];
+            for (int j = 0; j < deep; j++)
+                for (int i = 0; i < across; i++)
+                {
+                    bool poppies = PoppyDensity(i - 70f + 0.5f, j - 70f + 0.5f) > 0.2f;
+                    meadow[j * across + i] = (byte)(poppies ? 0 : 1);
+                    underPoppies[j * across + i] = (byte)(poppies ? 1 : 0);
+                }
+            var area = new Rect(-70f, -70f, across, deep);
             var field = new GameObject("Grass").AddComponent<GrassField>();
             field.transform.SetParent(parent);
             field.Shape(new Vector2(10f, 5f), 30f, 56f, 7f, 2.5f, null, 0.1f, 0.05f, 25);
+            field.Mask(area, 1f, across, meadow);
+            var under = new GameObject("GrassUnderPoppies").AddComponent<GrassField>();
+            under.transform.SetParent(parent);
+            under.Shape(new Vector2(0f, 33f), 70f, 74f, 4f, 4f, null, 0.04f, 0.02f, 26);
+            under.Mask(area, 1f, across, underPoppies);
+            under.ScaleTufts(0.62f);
             GrassField.Lane Lane(Vector2[] points, float halfWidth) => new() { Points = points, HalfWidth = halfWidth };
             // The river as a lane too: GrassField samples OzLand, which knows nothing of the cut.
+            under.Configure(material, new[] { Lane(s_Ch5RoadNorth, 1.4f), Lane(RiverLine5(), k_Ch5RiverHalf + 0.6f) }, new Vector3[0], new Rect[0], new Vector3[0]);
             field.Configure(material,
                 new[] { Lane(s_Ch5RoadSouth, 1.4f), Lane(s_Ch5RoadNorth, 1.4f), Lane(RiverLine5(), k_Ch5RiverHalf + 0.6f) },
                 new[] { new Vector3(k_Ch5Start.x, k_Ch5Start.z, 2f), new Vector3(k_RaftAt.x, k_RaftAt.z - 1.5f, 2.5f) },
-                // The poppy bed itself is the flowers' own: thinner grass there.
-                new[] { new Rect(14f, Ch5NorthBank + 2f, 46f, 34f) },
+                new Rect[0],
                 new[] { new Vector3(k_WakeSpot.x, k_WakeSpot.y, 5f), new Vector3(-8f, 24f, 5f) });
         }
     }
