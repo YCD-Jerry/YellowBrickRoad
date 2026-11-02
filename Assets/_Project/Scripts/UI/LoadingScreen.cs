@@ -39,6 +39,9 @@ namespace YBR.UI
 
         public static bool Showing => s_Instance != null && s_Instance.m_Group.alpha > 0f;
 
+        /// <summary>Something is loading and holding the screen up now (it is not just fading away).</summary>
+        public static bool Held => s_Instance != null && s_Instance.m_Holders.Count > 0;
+
         static LoadingScreen Instance
         {
             get

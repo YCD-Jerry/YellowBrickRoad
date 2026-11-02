@@ -260,6 +260,12 @@ namespace YBR.UI
             }
             else if (m_SkipPicture != null)
                 m_SkipPicture.enabled = false;  // E: plain black
+            // Coming out of a load: the loading screen stays up until this scene has passed, with no black between.
+            if (GameSettings.StorySkip && LoadingScreen.Showing)
+            {
+                LoadingScreen.Begin(this);
+                m_HoldsLoading = true;
+            }
             m_SoundReturning = false;
             AudioListener.volume = 0f;
         }
@@ -272,7 +278,7 @@ namespace YBR.UI
             m_TalkSkipped = true;
             if (NarrationShowing)
                 m_SkipRequested = true;
-            m_FreeFor = PlayerFree && !NarrationShowing ? m_FreeFor + Time.deltaTime : 0f;
+            m_FreeFor = PlayerFree && !NarrationShowing && m_ModeFade <= 0f ? m_FreeFor + Time.deltaTime : 0f;
             if (m_FreeFor > k_SkipFreeSeconds)
                 EndSceneSkip();
             else if (Time.unscaledTime - m_SkipSince > k_SkipLongest)
@@ -289,6 +295,11 @@ namespace YBR.UI
             s_SceneSkip = false;
             if (!GamePause.IsPaused)
                 Time.timeScale = 1f;
+            if (m_HoldsLoading)
+            {
+                m_HoldsLoading = false;
+                LoadingScreen.End(this);
+            }
             if (GameSettings.StorySkip && this != null && isActiveAndEnabled)
             {
                 m_CurtainHoldUntil = Time.unscaledTime + k_ModeCurtainHold;
@@ -353,12 +364,19 @@ namespace YBR.UI
         // people about, and all they set must land as if watched), so it still runs on, as fast as time allows; but
         // what covers it is now the last frame of the game itself, frozen (FreezePicture), not black, and it
         // melts back into the live picture in k_ModeCurtainFade, so a moved camera dissolves and a pick-up barely
-        // shows. Only when the screen is already black (a chapter opening) is there nothing to freeze.
+        // shows.
+        // The user, 2026-11-02: 闪黑的情况应该是普遍的. So in this mode nothing on the HUD goes black at all: FadeTo and
+        // SetFadeInstant keep the story's fade only as a number (m_ModeFade, which FadeAlpha answers with) and
+        // m_Fade stays clear; a fade towards black starts the skip, so whatever moves behind it is under the
+        // frozen picture, and the skip lasts until the fade is opened again. Out of a load the loading screen
+        // itself is the cover, held until the first scene has passed; at a chapter's end it comes up over the picture.
 
         const float k_ModeSpeed = 20f;            // game time per frame tops out at Time.maximumDeltaTime (1/3 s) at 60 fps
         const float k_ModeCurtainHold = 0.08f;    // real seconds it stays after a skip ends: a scene that follows at once stays covered
         const float k_ModeCurtainFade = 0.2f;
 
+        float m_ModeFade;
+        bool m_HoldsLoading;
         RawImage m_SkipPicture;
         RenderTexture m_SkipFrame;
         bool m_SoundReturning;
@@ -374,6 +392,11 @@ namespace YBR.UI
         {
             GameSettings.StorySkip = !GameSettings.StorySkip;
             GameSettings.Save();
+            if (!GameSettings.StorySkip && m_ModeFade > 0f)
+            {
+                m_Fade.alpha = m_ModeFade;      // back to the real fade, as the story left it
+                m_ModeFade = 0f;
+            }
             m_ModeWaitFree = false;
             if (m_AchievementGroup == null)
                 return;
@@ -429,18 +452,29 @@ namespace YBR.UI
         {
             if (!GameSettings.StorySkip || s_SceneSkip || GamePause.IsPaused)
                 return;
-            bool free = PlayerFree;
+            // A load in progress is no scene: its waits are real seconds, and the world mustn't race ahead of its tile.
+            if (LoadingScreen.Held)
+                return;
+            bool free = PlayerFree && m_ModeFade <= 0f;
             if (free)
                 m_ModeWaitFree = false;
             if (NarrationShowing || (!m_ModeWaitFree && !free))
                 BeginSceneSkip();
         }
 
-        /// <summary>Covers the screen with the game's own picture of this moment (black when it is black anyway).</summary>
+        /// <summary>
+        /// Skip mode, the big map's tile still being made under the loading screen: a page or card waits here. Watched,
+        /// they take far longer than that; skipped, an opening could finish before the streamer has placed the cast.
+        /// </summary>
+        bool StoryWaitsForLoad => GameSettings.StorySkip && LoadingScreen.Held && !m_HoldsLoading;
+
+        /// <summary>Covers the screen with the game's own picture of this moment; only with no camera at all does it stay black.</summary>
         void FreezePicture()
         {
             var view = Camera.main;
-            bool show = view != null && view.isActiveAndEnabled && FadeAlpha < 0.5f && !LoadingScreen.Showing && Screen.width > 0 && Screen.height > 0;
+            if (view == null || !view.isActiveAndEnabled)
+                view = Camera.allCamerasCount > 0 ? Camera.allCameras[0] : null;
+            bool show = view != null && Screen.width > 0 && Screen.height > 0;
             m_SkipPicture.enabled = show;
             if (!show)
                 return;
@@ -655,6 +689,8 @@ namespace YBR.UI
         /// </summary>
         public IEnumerator ShowNarration(LocalizedString title, LocalizedString[] paragraphs, Texture[] images)
         {
+            while (StoryWaitsForLoad)
+                yield return null;
             NarrationShowing = true;
             if (GameSettings.StorySkip)
                 BeginSceneSkip();
@@ -788,6 +824,8 @@ namespace YBR.UI
         {
             if (m_CardGroup == null)
                 yield break;
+            while (StoryWaitsForLoad)
+                yield return null;
             NarrationShowing = true;
             if (GameSettings.StorySkip)
                 BeginSceneSkip();
@@ -921,12 +959,46 @@ namespace YBR.UI
 
         // ---- Fade ----
 
-        public void SetFadeInstant(float alpha) => m_Fade.alpha = alpha;
+        public void SetFadeInstant(float alpha)
+        {
+            if (!GameSettings.StorySkip)
+            {
+                m_Fade.alpha = alpha;
+                return;
+            }
+            // Skip mode: never black (see Story skip mode above). During a load the loading screen covers it, and
+            // UpdateSkipMode starts the skip when the load lets go.
+            m_Fade.alpha = 0f;
+            m_ModeFade = alpha;
+            if (alpha > 0f && !LoadingScreen.Showing)
+                BeginSceneSkip();
+        }
 
         /// <summary>How black the screen is now (0 clear, 1 black).</summary>
-        public float FadeAlpha => m_Fade != null ? m_Fade.alpha : 0f;
+        public float FadeAlpha => GameSettings.StorySkip ? m_ModeFade : m_Fade != null ? m_Fade.alpha : 0f;
 
-        public IEnumerator FadeTo(float alpha, float seconds) => FadeGroup(m_Fade, alpha, seconds);
+        public IEnumerator FadeTo(float alpha, float seconds)
+        {
+            if (!GameSettings.StorySkip)
+                return FadeGroup(m_Fade, alpha, seconds);
+            SetFadeInstant(alpha);
+            return NoWait();
+        }
+
+        static IEnumerator NoWait()
+        {
+            yield break;
+        }
+
+        // Skip mode switched on with a real fade under way or held: it ends up as the number too, before this frame draws.
+        void LateUpdate()
+        {
+            if (GameSettings.StorySkip && m_Fade != null && m_Fade.alpha > 0f)
+            {
+                m_ModeFade = m_Fade.alpha;
+                m_Fade.alpha = 0f;
+            }
+        }
 
         static IEnumerator FadeGroup(CanvasGroup group, float target, float seconds)
         {
