@@ -205,16 +205,19 @@ namespace YBR.UI
                 yield return words.Substring(start);
         }
 
-        /// <summary>The gradient across the foot of the screen, `height` tall.</summary>
-        public static void SetScrim(RectTransform scrim, float height)
+        /// <summary>The gradient across the foot of the screen (or down from its top), `height` tall.</summary>
+        public static void SetScrim(RectTransform scrim, float height, bool fromTop = false)
         {
-            scrim.anchorMin = Vector2.zero;
-            scrim.anchorMax = new Vector2(1f, 0f);
-            scrim.pivot = new Vector2(0.5f, 0f);
+            scrim.anchorMin = new Vector2(0f, fromTop ? 1f : 0f);
+            scrim.anchorMax = new Vector2(1f, fromTop ? 1f : 0f);
+            scrim.pivot = new Vector2(0.5f, fromTop ? 1f : 0f);
             scrim.anchoredPosition = Vector2.zero;
             scrim.sizeDelta = new Vector2(0f, height);
             if (scrim.TryGetComponent<RawImage>(out var image))
+            {
                 image.texture = Scrim;
+                image.uvRect = fromTop ? new Rect(0f, 1f, 1f, -1f) : new Rect(0f, 0f, 1f, 1f);
+            }
         }
 
         // ---- The chapter's title card ----
@@ -223,30 +226,78 @@ namespace YBR.UI
         public const float CardNumberHeight = 92f, CardNumberWidth = 900f;
         const float k_CardFoot = 96f;
         const float k_CardGap = 22f;
+        const float k_CardTop = 40f;
+        const float k_GlowShare = 0.13f;        // the light's radius, of the lettering's height
 
-        /// <summary>
-        /// The card's lettering, big, at the foot of the painting over its own gradient, where paintings leave the least to
-        /// lose: the name, and the number above it. Hosts are the lettering's parents, children of `title`, whose
-        /// rect is stretched over the card here. Here as well as in the builder, for scenes built earlier.
-        /// </summary>
-        public static void LayOutCard(RectTransform title, RectTransform numberHost, RectTransform nameHost, ChoiceLettering number, ChoiceLettering name)
+        /// <summary>Where one card's lettering goes and what lights it. By default: at the foot, centred, over the gradient, a dark light.</summary>
+        public struct CardStyle
         {
-            title.anchorMin = Vector2.zero;
-            title.anchorMax = Vector2.one;
-            title.offsetMin = new Vector2(120f, k_CardFoot);
-            title.offsetMax = new Vector2(-120f, -(1080f - k_CardFoot - CardNameHeight - k_CardGap - CardNumberHeight));
-            foreach (var host in new[] { numberHost, nameHost })
-            {
-                host.anchorMin = host.anchorMax = new Vector2(0.5f, 0f);
-                host.pivot = new Vector2(0.5f, 0.5f);
-            }
-            nameHost.anchoredPosition = new Vector2(0f, CardNameHeight / 2f);
-            numberHost.anchoredPosition = new Vector2(0f, CardNameHeight + k_CardGap + CardNumberHeight / 2f);
-            number.SetSize(CardNumberHeight, CardNumberWidth);
-            name.SetSize(CardNameHeight, CardNameWidth);
+            public bool AtTop;
+            public float CentreX;       // of the lettering, across the card's width, 0..1
+            public float Scale;
+            public Color Glow;
+            public float ScrimAlpha;
         }
 
-        /// <summary>The height of the gradient behind the card's lettering.</summary>
-        public static float CardScrimHeight => k_CardFoot + CardNameHeight + k_CardGap + CardNumberHeight + k_ScrimOverText + 120f;
+        static readonly Color k_GlowDark = new(0.04f, 0.025f, 0.02f, 0.85f);
+        static readonly Color k_GlowCream = new(1f, 0.96f, 0.84f, 0.92f);
+
+        public static CardStyle CardStyleFor(int chapter)
+        {
+            var style = new CardStyle { CentreX = 0.5f, Scale = 1f, Glow = k_GlowDark, ScrimAlpha = 1f };
+            if (chapter == 1)
+            {
+                // The Munchkins: the people fill the foot of this painting (Toto, Dorothy's legs), so the name goes up over the
+                // tree tops at the right, in a cream light that lifts blue letters off the dark trees. Back to the foot when ART-218 v4 leaves room.
+                style.AtTop = true;
+                style.CentreX = 0.79f;
+                style.Scale = 0.8f;
+                style.Glow = k_GlowCream;
+                style.ScrimAlpha = 0.35f;
+            }
+            return style;
+        }
+
+        /// <summary>
+        /// The card's lettering, big, over its own gradient: the name, and the number above it, where this card's style says
+        /// (at the foot of the painting unless the painting needs otherwise). Hosts are the lettering's parents, children of
+        /// `title`, whose rect is set over that place here. Here as well as in the builder, for scenes built earlier.
+        /// </summary>
+        public static void LayOutCard(RectTransform title, RectTransform numberHost, RectTransform nameHost, ChoiceLettering number, ChoiceLettering name, RectTransform scrim, CardStyle style)
+        {
+            float nameHeight = CardNameHeight * style.Scale, numberHeight = CardNumberHeight * style.Scale;
+            float block = nameHeight + k_CardGap + numberHeight;
+            if (style.AtTop)
+            {
+                title.anchorMin = new Vector2(0f, 1f);
+                title.anchorMax = Vector2.one;
+                title.offsetMin = new Vector2(120f, -k_CardTop - block);
+                title.offsetMax = new Vector2(-120f, -k_CardTop);
+            }
+            else
+            {
+                title.anchorMin = Vector2.zero;
+                title.anchorMax = Vector2.one;
+                title.offsetMin = new Vector2(120f, k_CardFoot);
+                title.offsetMax = new Vector2(-120f, -(1080f - k_CardFoot - block));
+            }
+            foreach (var host in new[] { numberHost, nameHost })
+            {
+                host.anchorMin = host.anchorMax = new Vector2(style.CentreX, 0f);
+                host.pivot = new Vector2(0.5f, 0.5f);
+            }
+            nameHost.anchoredPosition = new Vector2(0f, nameHeight / 2f);
+            numberHost.anchoredPosition = new Vector2(0f, nameHeight + k_CardGap + numberHeight / 2f);
+            number.SetSize(numberHeight, CardNumberWidth * style.Scale);
+            name.SetSize(nameHeight, CardNameWidth * style.Scale);
+            number.SetGlow(style.Glow, numberHeight * k_GlowShare);
+            name.SetGlow(style.Glow, nameHeight * k_GlowShare);
+            if (scrim == null)
+                return;
+            SetScrim(scrim, (style.AtTop ? k_CardTop : k_CardFoot) + block + k_ScrimOverText + 120f, style.AtTop);
+            if (scrim.TryGetComponent<RawImage>(out var image))
+                image.color = new Color(1f, 1f, 1f, style.ScrimAlpha);
+        }
+
     }
 }

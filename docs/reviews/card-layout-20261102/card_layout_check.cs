@@ -176,12 +176,10 @@ narration.alpha = 0f;
 card.alpha = 1f;
 cardTitle.Text.text = "";
 var titleRect = (UnityEngine.RectTransform)cardTitle.transform;
-YBR.UI.StoryLayout.LayOutCard(titleRect, (UnityEngine.RectTransform)cardNumber.transform, (UnityEngine.RectTransform)cardName.transform, cardNumber, cardName);
 var cardScrim = new UnityEngine.GameObject("CardScrim", typeof(UnityEngine.RectTransform), typeof(UnityEngine.UI.RawImage));
 var cardScrimRect = (UnityEngine.RectTransform)cardScrim.transform;
 cardScrimRect.SetParent(card.transform, false);
 cardScrimRect.SetSiblingIndex(cardPainting.transform.GetSiblingIndex() + 1);
-YBR.UI.StoryLayout.SetScrim(cardScrimRect, YBR.UI.StoryLayout.CardScrimHeight);
 var so2 = new UnityEditor.SerializedObject(hud);
 var paintings = so2.FindProperty("m_CardPaintings");
 var numberImage = cardNumber.GetComponentInChildren<UnityEngine.UI.RawImage>(true);
@@ -190,16 +188,18 @@ for (int chapter = 0; chapter < paintings.arraySize; chapter++)
 {
     var painting = paintings.GetArrayElementAtIndex(chapter).objectReferenceValue as UnityEngine.Texture2D;
     if (painting != null) cardPainting.texture = painting;
+    YBR.UI.StoryLayout.LayOutCard(titleRect, (UnityEngine.RectTransform)cardNumber.transform, (UnityEngine.RectTransform)cardName.transform, cardNumber, cardName, cardScrimRect, YBR.UI.StoryLayout.CardStyleFor(chapter));
     for (int l = 0; l < 2; l++)
     {
         total++;
-        numberImage.enabled = nameImage.enabled = false;
-        var without = Render();
-        numberImage.enabled = nameImage.enabled = true;
         cardNumber.Show("ch_number_" + chapter, langs[l]);
         cardName.Show("ch_title_" + chapter, langs[l]);
         bool hasName = nameImage.gameObject.activeSelf && nameImage.texture != null;
         if (!hasName) { cardName.Show("ch_name_" + chapter, langs[l]); hasName = nameImage.gameObject.activeSelf; }
+        // The letters against what is really under them: the painting, the gradient and their own light.
+        numberImage.enabled = nameImage.enabled = false;
+        var without = Render();
+        numberImage.enabled = nameImage.enabled = true;
         var with = Render();
         var (mean, worst, ink) = Contrast(with, without);
         var numberSize = numberImage.rectTransform.rect.size; var nameSize = nameImage.rectTransform.rect.size;

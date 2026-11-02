@@ -1030,6 +1030,7 @@ namespace YBR.UI
             m_SkipRequested = s_SceneSkip;
             yield return title.GetLocalizedStringAsync();
             m_CardTitle.Set(title);
+            ApplyCardStyle(chapter);
             if (chapter >= 0 && m_CardNumber != null && m_CardName != null)
             {
                 m_CardNumber.Show("ch_number_" + chapter);
@@ -1057,19 +1058,27 @@ namespace YBR.UI
         }
 
         bool m_BodyShadowed;
+        RectTransform m_CardScrim;
 
-        /// <summary>The card's lettering big, at the foot of the painting, over its own gradient (StoryLayout).</summary>
+        void ApplyCardStyle(int chapter)
+        {
+            if (m_CardScrim != null)
+                StoryLayout.LayOutCard((RectTransform)m_CardTitle.transform, (RectTransform)m_CardNumber.transform, (RectTransform)m_CardName.transform,
+                    m_CardNumber, m_CardName, m_CardScrim, StoryLayout.CardStyleFor(chapter));
+        }
+
+        /// <summary>The card's lettering big, over its own gradient (StoryLayout); each card's own style is set as it shows.</summary>
         void LayOutCardForAllLanguages()
         {
             if (m_CardGroup == null || m_CardNumber == null || m_CardName == null || m_CardPainting == null)
                 return;
-            StoryLayout.LayOutCard((RectTransform)m_CardTitle.transform, (RectTransform)m_CardNumber.transform, (RectTransform)m_CardName.transform, m_CardNumber, m_CardName);
             var scrim = new GameObject("CardScrim", typeof(RectTransform), typeof(RawImage));
             var rect = (RectTransform)scrim.transform;
             rect.SetParent(m_CardGroup.transform, false);
             rect.SetSiblingIndex(m_CardPainting.transform.GetSiblingIndex() + 1);
             scrim.GetComponent<RawImage>().raycastTarget = false;
-            StoryLayout.SetScrim(rect, StoryLayout.CardScrimHeight);
+            m_CardScrim = rect;
+            ApplyCardStyle(-1);
         }
 
         CanvasGroup m_Banner;
@@ -1095,6 +1104,7 @@ namespace YBR.UI
                 rect.anchorMin = Vector2.zero;
                 rect.anchorMax = Vector2.one;
                 rect.offsetMin = rect.offsetMax = Vector2.zero;
+                ApplyCardStyle(-1);     // the copy's lettering is centred, whichever card showed last
                 var copy = Instantiate(m_CardTitle.gameObject, rect, false);
                 var copyRect = (RectTransform)copy.transform;
                 copyRect.anchorMin = new Vector2(0.1f, 0.7f);
@@ -1106,6 +1116,9 @@ namespace YBR.UI
                 m_Banner.interactable = false;
                 m_BannerTitle = copy.GetComponent<LocalizedTMP>();
                 m_BannerLettering = copy.GetComponentsInChildren<ChoiceLettering>(true);
+                var bannerStyle = StoryLayout.CardStyleFor(-1);
+                foreach (var lettering in m_BannerLettering)
+                    lettering.SetGlow(bannerStyle.Glow, 12f);
             }
             m_Banner.alpha = 0f;
             yield return title.GetLocalizedStringAsync();
