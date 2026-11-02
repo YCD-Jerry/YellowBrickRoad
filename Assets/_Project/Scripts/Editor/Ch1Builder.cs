@@ -150,6 +150,7 @@ namespace YBR.EditorTools
             var doorInside = Spot("DoorInside", house.Root, new Vector3(0f, 1f, -2.55f), UI("ui_prompt_open"), 1.6f, doorRenderer);
             var doorOutside = Spot("DoorOutside", house.Root, new Vector3(0f, 1f, -4.1f), UI("ui_prompt_lock"), 1.1f, doorRenderer);
             var doorReopen = Spot("DoorReopen", house.Root, new Vector3(0f, 1f, -4.1f), UI("ui_prompt_letout"), 1.1f, doorRenderer);
+            var doorAgain = Spot("DoorAgain", house.Root, new Vector3(0f, 1f, -4.1f), UI("ui_prompt_open"), 1.1f, doorRenderer);
             var washstand = Spot("WashstandSpot", house.Root, new Vector3(3.05f, k_FloorTop + 0.9f, 0.3f), UI("ui_prompt_dress"), 1.6f, FindRenderer(house.Root, "PR_Washstand"));
             var cupboard = Spot("CupboardSpot", house.Root, new Vector3(0.3f, k_FloorTop + 1f, 2.45f), UI("ui_prompt_basket"), 1.7f, FindRenderer(house.Root, "PR_Cupboard"));
 
@@ -340,6 +341,7 @@ namespace YBR.EditorTools
             Set(director, "m_House", house.Root);
             Set(director, "m_DoorLight", BuildDoorLight(house.Root));
             Set(director, "m_DoorReopen", doorReopen);
+            Set(director, "m_DoorAgain", doorAgain);
             Set(director, "m_Door", doorTransform);
             Set(director, "m_DoorShut", doorShut.GetComponent<Collider>());
             Set(director, "m_DoorInside", doorInside);

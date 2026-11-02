@@ -27,6 +27,8 @@ namespace YBR.Narrative
         [SerializeField] Interactable m_DoorOutside;
         [Tooltip("Outside the door, to open it again if Toto got shut in.")]
         [SerializeField] Interactable m_DoorReopen;
+        [Tooltip("Outside the shut door, once the story has moved on: open it again, at any time.")]
+        [SerializeField] Interactable m_DoorAgain;
         [SerializeField] Interactable m_Washstand;
         [SerializeField] Interactable m_Cupboard;
         [SerializeField] Interactable m_TableShoes;
@@ -234,6 +236,7 @@ namespace YBR.Narrative
             carried.Hold(m_Hand, m_Player.transform);
             yield return Conversation((Dorothy, L("ch1_dor_021")));
             yield return LockTheDoor();
+            StartCoroutine(DoorAtAnyTime());
             StartCoroutine(Villagers());
 
             // 1-9 Three paths; the yellow brick one.
@@ -554,7 +557,7 @@ namespace YBR.Narrative
 
         void DisableInteractions()
         {
-            foreach (var target in new[] { m_DoorInside, m_DoorOutside, m_DoorReopen, m_Washstand, m_Cupboard, m_TableShoes, m_BasketPickup, m_Corner })
+            foreach (var target in new[] { m_DoorInside, m_DoorOutside, m_DoorReopen, m_DoorAgain, m_Washstand, m_Cupboard, m_TableShoes, m_BasketPickup, m_Corner })
                 target.enabled = false;
             foreach (var target in m_LookAround)
                 target.enabled = false;
@@ -593,6 +596,8 @@ namespace YBR.Narrative
             m_WitchFeet.SetActive(false);
             m_Door.localRotation = Quaternion.Euler(0f, 100f, 0f);
             m_DoorShut.gameObject.SetActive(false);
+            StartCoroutine(InsideTheDoorOpens());
+            StartCoroutine(DoorAtAnyTime());
             StartCoroutine(Villagers());
         }
 
@@ -977,6 +982,65 @@ namespace YBR.Narrative
                         break;
                 }
                 yield return new WaitForSeconds(2.2f + beat % 3);
+            }
+        }
+
+        const float k_TotoFreedFrom = 14f;
+
+        /// <summary>
+        /// Once the story is past the lock the door is hers to open and shut whenever she comes by, also after the chapter
+        /// (the user, 2026-11-02: "the door can open at any time, so players can go back for the achievement"). From outside
+        /// F opens it or closes it; shutting Toto in earns the achievement. Inside, InsideTheDoorOpens opens it. If she walks
+        /// away with Toto still shut in, the door opens by itself out of her sight, so he is never lost.
+        /// </summary>
+        IEnumerator DoorAtAnyTime()
+        {
+            bool busy = false;
+            IEnumerator Open()
+            {
+                busy = true;
+                yield return OpenTheDoor();
+                busy = false;
+            }
+            IEnumerator Close()
+            {
+                busy = true;
+                AudioDirector.PlayAt("SFX-11_door_close", m_Door.position);
+                yield return RotateLocal(m_Door, Quaternion.identity, 0.6f);
+                m_DoorShut.gameObject.SetActive(true);
+                AudioDirector.PlayAt("SFX-35", m_Door.position, 0.8f);
+                if (m_Toto != null && TotoInHouse())
+                {
+                    m_TotoBark.Bark();
+                    if (GameSettings.UnlockAchievement("door_dog"))
+                        StartCoroutine(m_Hud.ShowAchievement(UI("ach_door_dog")));
+                }
+                busy = false;
+            }
+            void OnOpen(Interactable _)
+            {
+                if (!busy)
+                    StartCoroutine(Open());
+            }
+            void OnClose(Interactable _)
+            {
+                if (!busy)
+                    StartCoroutine(Close());
+            }
+            m_DoorAgain.Interacted += OnOpen;
+            m_DoorOutside.Interacted += OnClose;
+            while (true)
+            {
+                bool shut = m_DoorShut.gameObject.activeSelf;
+                bool outside = PlayerOutside();
+                m_DoorAgain.enabled = !busy && shut && outside;
+                m_DoorOutside.enabled = !busy && !shut && outside;
+                if (!busy && shut && m_Toto != null && TotoInHouse() && Flat(m_Player.transform.position - m_Door.position).magnitude > k_TotoFreedFrom)
+                {
+                    StartCoroutine(Open());
+                    m_Toto.Follow(m_Player.transform);
+                }
+                yield return null;
             }
         }
 
