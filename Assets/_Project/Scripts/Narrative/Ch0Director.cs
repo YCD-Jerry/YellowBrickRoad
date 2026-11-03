@@ -159,6 +159,9 @@ namespace YBR.Narrative
             // 0-2 Fetch.
             yield return PlayFetch();
 
+            // The second half of the prologue: the big map's first tile starts reading behind it (N-3).
+            WorldMap.WorldWarmup.Begin();
+
             // 0-3 The two winds meet.
             m_Hud.ClearObjective();
             yield return new WaitForSeconds(1.5f);

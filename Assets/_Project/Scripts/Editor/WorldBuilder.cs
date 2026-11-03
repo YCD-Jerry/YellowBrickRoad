@@ -38,6 +38,39 @@ namespace YBR.EditorTools
             BuildWorldScene();
         }
 
+        /// <summary>
+        /// The list WorldWarmup reads behind the prologue: the meshes, textures and materials the World and its first tile
+        /// use, as saved now (a tile rebuilt later leaves it stale, which only means less is read ahead). No objects placed.
+        /// </summary>
+        static void WriteWarmup(UnityEngine.SceneManagement.Scene world)
+        {
+            string tilePath = WorldLayout.TilePath(WorldLayout.First);
+            if (!System.IO.File.Exists(tilePath))
+                return;
+            var tile = EditorSceneManager.OpenScene(tilePath, OpenSceneMode.Additive);
+            var roots = new List<Object>(world.GetRootGameObjects());
+            roots.AddRange(tile.GetRootGameObjects());
+            long bytes = 0;
+            var assets = new List<Object>();
+            foreach (var o in EditorUtility.CollectDependencies(roots.ToArray()))
+                if (o is Mesh or Texture or Material && EditorUtility.IsPersistent(o) && AssetDatabase.GetAssetPath(o).StartsWith("Assets/"))
+                {
+                    assets.Add(o);
+                    bytes += UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(o);
+                }
+            EditorSceneManager.CloseScene(tile, true);
+            const string k_Path = "Assets/_Project/Resources/WorldWarmup.asset";
+            var warmup = AssetDatabase.LoadAssetAtPath<WorldWarmup>(k_Path);
+            if (warmup == null)
+            {
+                warmup = ScriptableObject.CreateInstance<WorldWarmup>();
+                AssetDatabase.CreateAsset(warmup, k_Path);
+            }
+            warmup.Fill(assets.ToArray());
+            EditorUtility.SetDirty(warmup);
+            Debug.Log($"[YBR] World warm-up list: {assets.Count} assets, about {bytes / (1024 * 1024)} MB in the editor's memory");
+        }
+
         [MenuItem("YBR/Build/World Scene Only (tiles as they are)")]
         public static void BuildWorldSceneOnly()
         {
@@ -359,6 +392,7 @@ namespace YBR.EditorTools
             SetArray(streamer, "m_SeamGates", gates.ToArray());
 
             EditorSceneManager.SaveScene(scene, k_WorldScenePath);
+            WriteWarmup(scene);
             MenuBuilder.ApplySceneList();
             AssetDatabase.SaveAssets();
             Debug.Log("[YBR] Built " + k_WorldScenePath);

@@ -123,10 +123,10 @@ namespace YBR.UI
                     Hide(group);
             m_Fade.alpha = 1f;
 
-            m_Start.onClick.AddListener(() => Go(m_Map));
+            m_Start.onClick.AddListener(StartJourney);
             foreach (var logo in new[] { m_LogoButton, m_LogoButtonEn })
                 if (logo != null)
-                    logo.onClick.AddListener(() => Go(m_Map));
+                    logo.onClick.AddListener(StartJourney);
             m_TitleSettings.onClick.AddListener(OpenSettings);
             if (m_TitleAchievements != null)
                 m_TitleAchievements.onClick.AddListener(OpenAchievements);
@@ -154,14 +154,23 @@ namespace YBR.UI
 
             for (int i = 0; i < m_Nodes.Length; i++)
                 m_Nodes[i].Setup(i, IsOpen(i), Select);
+        }
 
-            // The very first start goes straight into the prologue, nothing in between (the user, 2026-10-28); only
-            // as the game starts, never on the way back from a chapter or the pause menu's Map (2026-10-29).
-            if (!m_Overlay && ChapterFlow.TakeColdStart() && !ChapterFlow.HasPlayed && IsOpen(0))
+        /// <summary>
+        /// Start Journey: the journey map, except the first time the game is ever played, when it goes straight into the
+        /// prologue (N-3, the user, 2026-11-03: 「直接点击开始旅程后，就立即进入序章了，不会再进入一个大地图界面，仅限首次游玩」).
+        /// </summary>
+        void StartJourney()
+        {
+            if (ChapterFlow.HasPlayed || !IsOpen(0))
             {
-                m_Leaving = true;
-                ChapterFlow.Open(0);
+                Go(m_Map);
+                return;
             }
+            if (m_Leaving)
+                return;
+            PlayClick();
+            StartCoroutine(Leave(m_Scenes[0]));
         }
 
         void OnDestroy()
@@ -183,8 +192,6 @@ namespace YBR.UI
 
         IEnumerator Start()
         {
-            if (m_Leaving)
-                yield break;
             RefreshLanguageLabel();
             if (m_Overlay)
             {

@@ -83,6 +83,7 @@ namespace YBR.WorldMap
                     rig.Toto.Follow(m_Player.transform);
             }
             m_Booted = true;
+            WorldWarmup.Release();
             LoadingScreen.End(this);
         }
 

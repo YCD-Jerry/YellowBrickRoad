@@ -8,7 +8,7 @@ namespace YBR.Core
     /// <summary>
     /// Where the game goes between chapters (the user, 2026-10-28 evening, via the commander): a chapter's end
     /// opens the next chapter straight away, never the title or the map; the pause menu's Map opens the journey
-    /// map itself; and the very first start goes straight into the prologue. Chapters 1-4 are the big map
+    /// map itself; and Start Journey the very first time goes straight into the prologue (MainMenu). Chapters 1-4 are the big map
     /// (docs/BIGMAP_DESIGN.md), opened as "World#N"; the others are their own scenes.
     /// </summary>
     public static class ChapterFlow
@@ -28,7 +28,6 @@ namespace YBR.Core
         const string k_FreeRoam = "ybr.dev.freeRoam";
 
         static bool s_OpenMap;
-        static bool s_ColdStart;
 
         /// <summary>The journey map is open over a chapter (M in play): the chapter waits underneath, frozen.</summary>
         public static bool MapOverlayOpen { get; private set; }
@@ -42,35 +41,21 @@ namespace YBR.Core
         static void ResetStatics()
         {
             s_OpenMap = false;
-            s_ColdStart = true;
             MapOverlayOpen = false;
             MapOverlayClosed = null;
         }
 
-        // Started straight in a chapter (from the editor, or a test build): that is playing too, and no cold start.
+        // Started straight in a chapter (from the editor, or a test build): that is playing too.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void FirstScene()
         {
             if (SceneManager.GetActiveScene().name == MenuScene)
                 return;
-            s_ColdStart = false;
             MarkPlayed();
         }
 
-        /// <summary>Has this player started the game before (a chapter opened, or one finished)? If not, the title is skipped.</summary>
+        /// <summary>Has this player started the game before (a chapter opened, or one finished)? If not, Start Journey goes straight into the prologue.</summary>
         public static bool HasPlayed => PlayerPrefs.GetInt(k_Played, 0) == 1 || GameSettings.UnlockedChapter > 0 || WorldSave.Has;
-
-        /// <summary>
-        /// Is the main menu opening as the game starts (not on the way back from a chapter, the pause menu's Map,
-        /// or a chapter's end)? Asked once. Only then, with nothing played before, does it go straight to the
-        /// prologue (the user, 2026-10-29: 「我是第一次玩的时候才应该直接进入序章的吧」).
-        /// </summary>
-        public static bool TakeColdStart()
-        {
-            bool cold = s_ColdStart;
-            s_ColdStart = false;
-            return cold;
-        }
 
         /// <summary>
         /// Walk on into the next chapter before this one's story is done (the commander, 2026-10-29). On in the
@@ -122,14 +107,16 @@ namespace YBR.Core
             Time.timeScale = 1f;
             GamePause.IsPaused = false;
             AudioListener.pause = false;
-            s_ColdStart = false;
             MarkPlayed();
             int mark = entry.IndexOf('#');
             if (mark > 0 && int.TryParse(entry.Substring(mark + 1), out int chapter))
             {
                 WorldStart.Request(chapter);
                 entry = entry.Substring(0, mark);
+                WorldWarmup.Hurry();
             }
+            else
+                WorldWarmup.Release();
             LoadingScreen.LoadScene(entry);
         }
 
@@ -140,7 +127,7 @@ namespace YBR.Core
         public static void OpenMap()
         {
             s_OpenMap = true;
-            s_ColdStart = false;
+            WorldWarmup.Release();
             LoadingScreen.LoadScene(MenuScene);
         }
 
@@ -158,6 +145,7 @@ namespace YBR.Core
             string here = SceneManager.GetActiveScene().name;
             int index = System.Array.IndexOf(Scenes, here);
             OverlayChapter = here == WorldLayout.WorldScene ? WorldStory.Current : Mathf.Max(index, 0);
+            WorldWarmup.Hurry();
             SceneManager.LoadSceneAsync(MenuScene, LoadSceneMode.Additive);
         }
 
