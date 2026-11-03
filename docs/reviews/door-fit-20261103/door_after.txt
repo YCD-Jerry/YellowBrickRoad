@@ -1,0 +1,16 @@
+== ch1: House
+root House at (0.00, 0.00, 0.00) rot (0, 0, 0); door local pos (-0.600, 0.242, -3.000) scale (1.024, 0.858, 1.000) rot (0, 0, 0), parent HouseModel; swap True
+  leaf part HS_Door enabled False shut?
+  leaf part DoorSlab enabled True shut?
+  leaf part DoorFaceOutside enabled True shut?
+  leaf part DoorFaceInside enabled True shut?
+  leaf shut, room space: x -0.600..0.598, y 0.251..2.120, z -3.032..-2.968
+  DoorHeader: x -0.610..0.610, y 2.140..2.460, z -2.970..-2.900, enabled True
+== ch0: HouseInTheAir
+root HouseInTheAir at (0.00, 300.00, 0.00) rot (0, 0, 0); door local pos (-0.600, 0.242, -3.000) scale (1.024, 0.858, 1.000) rot (0, 0, 0), parent HouseModel; swap True
+  leaf part HS_Door enabled False shut?
+  leaf part DoorSlab enabled True shut?
+  leaf part DoorFaceOutside enabled True shut?
+  leaf part DoorFaceInside enabled True shut?
+  leaf shut, room space: x -0.600..0.598, y 0.251..2.120, z -3.032..-2.968
+  DoorHeader: x -0.610..0.610, y 2.140..2.460, z -2.970..-2.900, enabled True

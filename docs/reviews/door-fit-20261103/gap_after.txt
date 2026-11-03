@@ -1,0 +1,60 @@
+== ch1 House at (0.0, 0.0, 0.0): door scale (1.024, 0.858, 1.000) rot (0, 0, 0) pos (-0.600, 0.242, -3.000)
+  shell y=0.32: solid at centre
+  shell y=0.60: open x -0.599 .. 0.599
+  shell y=1.20: open x -0.599 .. 0.599
+  shell y=1.80: open x -0.599 .. 0.599
+  shell y=2.05: open x -0.599 .. 0.599
+  shell x=-0.50: open y 0.324 .. 2.126
+  shell x=0.00: open y 0.324 .. 2.126
+  shell x=0.50: open y 0.324 .. 2.131
+  room wall y=0.32: open x -1.499 .. 1.499
+  room wall y=0.60: open x -1.499 .. 1.499
+  room wall y=1.20: open x -1.499 .. 1.499
+  room wall y=1.80: open x -1.499 .. 1.499
+  room wall y=2.05: open x -1.499 .. 1.499
+  room wall x=-0.50: open y -0.199 .. 2.799
+  room wall x=0.00: open y -0.199 .. 2.799
+  room wall x=0.50: open y -0.199 .. 2.799
+  leaf shut: x -0.599 .. 0.596, y 0.251 .. 2.119
+  header: x -0.609 .. 0.609, y 2.141 .. 2.459
+  shut, everything drawn: 0 see-through pixels in the doorway
+== ch0 HouseInTheAir at (0.0, 300.0, 0.0): door scale (1.024, 0.858, 1.000) rot (0, 0, 0) pos (-0.600, 0.242, -3.000)
+  shell y=0.32: solid at centre
+  shell y=0.60: open x -0.599 .. 0.599
+  shell y=1.20: open x -0.599 .. 0.599
+  shell y=1.80: open x -0.599 .. 0.599
+  shell y=2.05: open x -0.599 .. 0.599
+  shell x=-0.50: open y 0.324 .. 2.126
+  shell x=0.00: open y 0.324 .. 2.126
+  shell x=0.50: open y 0.324 .. 2.131
+  room wall y=0.32: open x -1.499 .. 1.499
+  room wall y=0.60: open x -1.499 .. 1.499
+  room wall y=1.20: open x -1.499 .. 1.499
+  room wall y=1.80: open x -1.499 .. 1.499
+  room wall y=2.05: open x -1.499 .. 1.499
+  room wall x=-0.50: open y -0.199 .. 2.799
+  room wall x=0.00: open y -0.199 .. 2.799
+  room wall x=0.50: open y -0.199 .. 2.799
+  leaf shut: x -0.599 .. 0.596, y 0.251 .. 2.119
+  header: x -0.609 .. 0.609, y 2.141 .. 2.459
+  shut, everything drawn: 0 see-through pixels in the doorway
+== ch0 House at (0.0, 0.0, 0.0): door scale (1.024, 0.858, 1.000) rot (0, 100, 0) pos (-0.600, 0.242, -3.000)
+  shell y=0.32: solid at centre
+  shell y=0.60: open x -0.599 .. 0.599
+  shell y=1.20: open x -0.599 .. 0.599
+  shell y=1.80: open x -0.599 .. 0.599
+  shell y=2.05: open x -0.599 .. 0.599
+  shell x=-0.50: open y 0.324 .. 2.126
+  shell x=0.00: open y 0.324 .. 2.126
+  shell x=0.50: open y 0.324 .. 2.131
+  room wall y=0.32: open x -1.499 .. 1.499
+  room wall y=0.60: open x -1.499 .. 1.499
+  room wall y=1.20: open x -1.499 .. 1.499
+  room wall y=1.80: open x -1.499 .. 1.499
+  room wall y=2.05: open x -1.499 .. 1.499
+  room wall x=-0.50: open y -0.199 .. 2.799
+  room wall x=0.00: open y -0.199 .. 2.799
+  room wall x=0.50: open y -0.199 .. 2.799
+  leaf shut: x -0.599 .. 0.596, y 0.251 .. 2.119
+  header: x -0.609 .. 0.609, y 2.141 .. 2.459
+  shut, everything drawn: 0 see-through pixels in the doorway

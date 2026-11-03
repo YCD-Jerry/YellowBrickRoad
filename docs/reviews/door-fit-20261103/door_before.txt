@@ -1,0 +1,72 @@
+== ch1: 1 door(s)
+root House at (0.00, 0.00, 0.00) rot (0, 0, 0); door local pos (-0.600, 0.242, -3.000) scale (1.038, 0.877, 1.000) rot (0, 0, 0), parent HouseModel; swap True
+  leaf part HS_Door enabled False shut?
+  leaf part DoorSlab enabled True shut?
+  leaf part DoorFaceOutside enabled True shut?
+  leaf part DoorFaceInside enabled True shut?
+  unreadable HS_Trapdoor
+  unreadable HS_Floor
+  unreadable HS_Roof
+  unreadable HS_Wall_Back
+  unreadable HS_Wall_Front
+  unreadable HS_Wall_Left
+  unreadable HS_Wall_Right
+  unreadable HouseExterior
+  unreadable PR_Stove
+  unreadable PR_Cupboard
+  unreadable PR_Washstand
+  unreadable PR_Table
+  unreadable PR_OilLamp
+  unreadable PR_Bed_Em
+  unreadable PR_Bed_Dorothy
+  unreadable PR_Chair
+  unreadable PR_Chair
+  unreadable PR_Chair
+  unreadable PR_Chair
+  unreadable PR_Bucket
+  unreadable SM_SilverShoes
+  unreadable Basket
+  surfaces probed: CellarDark,DoorHeader,EdgeLatch,EdgeHinge,EdgeSill,FloorGlow
+  opening at y=0.45: x NaN .. NaN
+  opening at y=1.20: x NaN .. NaN
+  opening at y=1.90: x NaN .. NaN
+  opening at x=-0.45: y NaN .. 2.135; just above: DoorHeader@-2.97
+  opening at x=0.00: y 0.030 .. 2.135; just above: DoorHeader@-2.97
+  opening at x=0.45: y 0.030 .. 2.135; just above: DoorHeader@-2.97
+  leaf shut, room space: x -0.600..0.615, y 0.251..2.162, z -3.032..-2.968
+  DoorHeader: x -0.610..0.610, y 2.140..2.460, z -2.970..-2.900, enabled True
+== ch0: 2 door(s)
+root HouseInTheAir at (0.00, 300.00, 0.00) rot (0, 0, 0); door local pos (-0.600, 0.250, -3.000) scale (1.000, 0.863, 1.000) rot (0, 100, 0), parent HouseModel; swap True
+  leaf part HS_Door enabled False shut?
+  leaf part DoorSlab enabled True shut?
+  leaf part DoorFaceOutside enabled True shut?
+  leaf part DoorFaceInside enabled True shut?
+  unreadable HS_Trapdoor
+  unreadable HS_Door
+  unreadable HS_Floor
+  unreadable HS_Roof
+  unreadable HS_Wall_Back
+  unreadable HS_Wall_Front
+  unreadable HS_Wall_Left
+  unreadable HS_Wall_Right
+  unreadable HouseExterior
+  unreadable PR_Stove
+  unreadable PR_Cupboard
+  unreadable PR_Washstand
+  unreadable PR_Table
+  unreadable PR_OilLamp
+  unreadable PR_Bed_Em
+  unreadable PR_Bed_Dorothy
+  unreadable PR_Chair
+  unreadable PR_Chair
+  unreadable PR_Chair
+  unreadable PR_Chair
+  unreadable PR_Bucket
+  surfaces probed: CellarDark,DoorSlab,DoorFaceOutside,DoorFaceInside
+  opening at y=0.45: x 0.000 .. 0.000
+  opening at y=1.20: x 0.000 .. 0.000
+  opening at y=1.90: x 0.000 .. 0.000
+  opening at x=-0.45: y 1.200 .. 1.200; just above: DoorFaceOutside@-3.03
+  opening at x=0.00: y 1.200 .. 1.200; just above: DoorFaceOutside@-3.03
+  opening at x=0.45: y 1.200 .. 1.200; just above: DoorFaceOutside@-3.03
+  leaf shut, room space: x -0.600..0.570, y -299.741..-297.860, z -3.032..-2.968

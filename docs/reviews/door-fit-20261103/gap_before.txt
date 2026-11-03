@@ -1,0 +1,55 @@
+== ch1 House at (0.0, 0.0, 0.0): door scale (1.038, 0.877, 1.000) rot (0, 0, 0) pos (-0.600, 0.242, -3.000)
+  shell y=0.32: solid at centre
+  shell y=0.60: open x -0.599 .. 0.599
+  shell y=1.20: open x -0.599 .. 0.599
+  shell y=1.80: open x -0.599 .. 0.599
+  shell y=2.05: open x -0.599 .. 0.599
+  shell x=-0.50: open y 0.324 .. 2.126
+  shell x=0.00: open y 0.324 .. 2.126
+  shell x=0.50: open y 0.324 .. 2.131
+  room wall y=0.32: open x -1.499 .. 1.499
+  room wall y=0.60: open x -1.499 .. 1.499
+  room wall y=1.20: open x -1.499 .. 1.499
+  room wall y=1.80: open x -1.499 .. 1.499
+  room wall y=2.05: open x -1.499 .. 1.499
+  room wall x=-0.50: open y -0.199 .. 2.799
+  room wall x=0.00: open y -0.199 .. 2.799
+  room wall x=0.50: open y -0.199 .. 2.799
+  leaf shut: x -0.599 .. 0.614, y 0.251 .. 2.161
+  header: x -0.609 .. 0.609, y 2.141 .. 2.459
+== ch0 House at (0.0, 0.0, 0.0): door scale (1.000, 0.863, 1.000) rot (0, 100, 0) pos (-0.600, 0.250, -3.000)
+  shell y=0.32: solid at centre
+  shell y=0.60: open x -0.599 .. 0.599
+  shell y=1.20: open x -0.599 .. 0.599
+  shell y=1.80: open x -0.599 .. 0.599
+  shell y=2.05: open x -0.599 .. 0.599
+  shell x=-0.50: open y 0.324 .. 2.126
+  shell x=0.00: open y 0.324 .. 2.126
+  shell x=0.50: open y 0.324 .. 2.131
+  room wall y=0.32: open x -1.499 .. 1.499
+  room wall y=0.60: open x -1.499 .. 1.499
+  room wall y=1.20: open x -1.499 .. 1.499
+  room wall y=1.80: open x -1.499 .. 1.499
+  room wall y=2.05: open x -1.499 .. 1.499
+  room wall x=-0.50: open y -0.199 .. 2.799
+  room wall x=0.00: open y -0.199 .. 2.799
+  room wall x=0.50: open y -0.199 .. 2.799
+  leaf shut: x -0.599 .. 0.569, y 0.259 .. 2.139
+== ch0 HouseInTheAir at (0.0, 300.0, 0.0): door scale (1.000, 1.000, 1.000) rot (0, 0, 0) pos (-0.600, 0.250, -3.000)
+  shell y=0.32: solid at centre
+  shell y=0.60: open x -0.599 .. 0.599
+  shell y=1.20: open x -0.599 .. 0.599
+  shell y=1.80: open x -0.599 .. 0.599
+  shell y=2.05: open x -0.599 .. 0.599
+  shell x=-0.50: open y 0.324 .. 2.126
+  shell x=0.00: open y 0.324 .. 2.126
+  shell x=0.50: open y 0.324 .. 2.131
+  room wall y=0.32: open x -1.499 .. 1.499
+  room wall y=0.60: open x -1.499 .. 1.499
+  room wall y=1.20: open x -1.499 .. 1.499
+  room wall y=1.80: open x -1.499 .. 1.499
+  room wall y=2.05: open x -1.499 .. 1.499
+  room wall x=-0.50: open y -0.199 .. 2.799
+  room wall x=0.00: open y -0.199 .. 2.799
+  room wall x=0.50: open y -0.199 .. 2.799
+  leaf shut: x -0.599 .. 0.569, y 0.261 .. 2.439
