@@ -9,15 +9,9 @@ ch3_spk_groan	呻吟声	A groan
 ch3_intro_1	树长得又高又密，枝叶在黄砖路的上空交织在一起。树下几乎是黑的，树枝把白天的光都挡住了。可旅人们没有停下，一直往森林里走。	The trees grew so big and close together that their branches met over the road of yellow brick. It was almost dark under the trees, for the branches shut out the daylight; but the travelers did not stop, and went on into the forest.
 ch3_intro_2	夜里，他们在路边一间空木屋里歇了脚。第二天早上，阳光从树叶的缝隙里漏下来。托托早就跑出去追小鸟和松鼠了。	They spent the night in an empty cottage by the road. In the morning the sun came shining down through the trees, and Toto had long been out chasing birds and squirrels.
 # 3-1 The road into the forest (Musing: they move on by themselves)
-ch3_dor_001	托托，别跑远。这里的树又高又密，天好像都暗了一点。	Don't run off, Toto. The trees are so tall and thick here, it's as if the day had gone dim.
-ch3_sc_001	这些树长得真密。不过没关系，路还在我们脚下呢。	These trees do grow thick. But never mind, the road is still under our feet.
-ch3_narr_groan	这时，附近传来一声低低的呻吟。	Just then she heard a deep groan nearby.
 ch3_dor_002	那是什么？	What was that?
 ch3_sc_002	我想不出来。不过我们可以过去看看。	I cannot imagine, but we can go and see.
 ch3_groan_line	嗯……嗯嗯……	Mmm... mmmh...
-ch3_narr_find	多萝西发现，有什么东西在一道从树缝间漏下来的阳光里闪闪发亮。她跑过去，又猛地停住，轻轻叫了一声。	Dorothy discovered something shining in a ray of sunshine that fell between the trees. She ran to the place and then stopped short, with a little cry of surprise.
-ch3_narr_tinman	一棵大树被砍了一半，树边站着一个人，双手高举着一把斧头，他全身都是锡皮做的。他的头、手臂和腿都用关节接在身体上，可他一动不动地站在那里，好像根本动不了。	One of the big trees had been partly chopped through, and standing beside it, with an uplifted axe in his hands, was a man made entirely of tin. His head and arms and legs were jointed upon his body, but he stood perfectly motionless, as if he could not stir at all.
-ch3_narr_toto	多萝西惊讶地看着他，稻草人也是。托托尖声叫着，朝那两条锡皮腿咬了一口，把牙都硌疼了。	Dorothy looked at him in amazement, and so did the Scarecrow, while Toto barked sharply and made a snap at the tin legs, which hurt his teeth.
 ch3_dor_003	是你在呻吟吗？	Did you groan?
 ch3_tin_hum_1	嗯嗯。	Mm-hm.
 ch3_dor_004	他想说话，可是嘴张不开。你看，他的关节全锈住了。	He's trying to speak, but his mouth won't open. Look, his joints are all rusted.
@@ -25,20 +19,14 @@ ch3_sc_003	他在看什么？他的眼睛一直往那边瞟。	What is he lookin
 ch3_dor_005	那是我们昨晚住的小木屋。他是想让我们去那儿吗？	That's the cottage where we slept. Does he want us to go there?
 ch3_tin_hum_2	嗯！嗯嗯！	Mm! Mm-hm!
 # 3-2 The cottage and the oil-can
-ch3_narr_cottage	小木屋的门关着。门口的长椅上，放着一只油壶。	The cottage door was shut. On the bench by the door stood an oil-can.
 ch3_dor_006	油壶！一定是他的。	An oil-can! It must be his.
-ch3_sc_004	快拿去给他上油吧。	Quick, take it to him.
-ch3_dor_007	拿到了。我们快回去给他上油。	Got it. Quick, let's go back and oil him.
 # 3-3 Oiling: neck, arms, legs
 ch3_dor_008	你的关节在哪儿？	Where are your joints?
 ch3_tin_hum_3	嗯……嗯……	Mmm... mm...
-ch3_narr_neck	她给脖子上了油。锈得实在太厉害，稻草人托住那颗锡皮脑袋，轻轻地左右转动，直到它灵活起来，他自己就能转头了。	So she oiled it, and as it was quite badly rusted the Scarecrow took hold of the tin head and moved it gently from side to side until it worked freely, and then the man could turn it himself.
 ch3_tin_001	是的，是我在呻吟。我已经呻吟了一年多，从来没有人听见，也没有人来帮我。	Yes, I did. I've been groaning for more than a year, and no one has ever heard me before or come to help me.
 ch3_tin_002	现在，请给我手臂的关节上油。	Now oil the joints in my arms.
-ch3_narr_arms	多萝西给它们上了油，稻草人小心地把它们弯了又弯，直到锈全掉了，像新的一样。	And Dorothy oiled them and the Scarecrow bent them carefully until they were quite free from rust and as good as new.
 ch3_tin_003	真舒服啊。从我锈住那天起，我就一直把这把斧头举在半空，总算能把它放下来了。	This is a great comfort. I have been holding that axe in the air ever since I rusted, and I'm glad to be able to put it down at last.
 ch3_tin_004	现在，要是你再给我腿上的关节上油，我就完全好了。	Now, if you will oil the joints of my legs, I shall be all right once more.
-ch3_narr_legs	他们给他的腿上了油，直到他能自如地活动。他一遍又一遍地道谢，看来是一个非常有礼貌、非常懂得感激的人。	So they oiled his legs until he could move them freely; and he thanked them again and again for his release, for he seemed a very polite creature, and very grateful.
 ch3_tin_005	要不是你们来了，我可能会永远站在这里。你们救了我的命。你们怎么会到这儿来？	I might have stood there always if you had not come along; so you have certainly saved my life. How did you happen to be here?
 ch3_dor_009	我们要去翡翠城见伟大的奥兹。	We are on our way to the Emerald City to see the Great Oz.
 ch3_tin_006	你们为什么想见奥兹？	Why do you wish to see Oz?
@@ -61,32 +49,9 @@ ch3_story_4	斧头一次又一次从我手里滑脱。每一次，锡匠都用�
 ch3_story_5	最后我全身都成了锡，可是没有了心，我也就不再爱那位姑娘了。	At last I was all tin; but I had no heart, and so I lost all my love for the Munchkin girl.
 ch3_story_6	有一天我忘了带油壶，一场大雨把我锈在了这里。我在林子里一站就是一年，直到你们来了。	One day I forgot my oil-can and was caught in a rainstorm, and I rusted where I stood. I stood in the woods a whole year, until you came.
 # 3-5 The blocked road
-ch3_narr_branch	他们刚重新上路不久，就走到一个地方，树和树枝长得又密又乱，把路全盖住了，谁也过不去。	Soon after they had begun their journey again they came to a place where the trees and branches grew so thick over the road that the travelers could not pass.
-ch3_dor_014	树枝把路全挡住了。	The branches have blocked the whole road.
 ch3_tin_011	让我来。这是我的老本行。	Let me. This is my old trade.
-ch3_narr_chop	铁皮人抡起斧头干了起来。他砍得又快又好，很快就给大家开出了一条路。	But the Tin Woodman set to work with his axe and chopped so well that soon he cleared a passage for the entire party.
 ch3_sc_008	真走运，有你跟我们一起走！	What luck to have you along!
-# 3-6 The beetle (book chapter VI)
-ch3_narr_beetle	铁皮人一脚踩到了一只正从路上爬过的甲虫，把这可怜的小东西踩死了。他难过极了，因为他一向小心，从不伤害任何活物。	The Tin Woodman stepped upon a beetle that was crawling along the road, and killed the poor little thing. This made the Tin Woodman very unhappy, for he was always careful not to hurt any living creature.
-ch3_narr_tears	他流下了几滴伤心和懊悔的眼泪。眼泪慢慢地淌过他的脸，流到下巴的铰链上，就在那儿锈住了。	He wept several tears of sorrow and regret. These tears ran slowly down his face and over the hinges of his jaw, and there they rusted.
-ch3_dor_015	铁皮人？你怎么了？	Tin Woodman? What's the matter?
-ch3_tin_hum_4	嗯——嗯嗯——	Mmm... mmmh...
-ch3_sc_009	他的下巴又锈住了！多萝西，快拿油壶！	His jaw has rusted again! Dorothy, quick, the oil-can!
 ch3_tin_spare	谢谢你。不过我现在够滑溜的了，再上油，我连斧头都要握不住了。	Thank you. But I am quite slippery enough now; a little more, and I should lose hold of my axe.
-ch3_tin_012	这给我上了一课：走路要看脚下。要是再踩死一只虫子，我肯定又会哭，一哭下巴就锈住，就说不了话了。	This will serve me a lesson to look where I step. For if I should kill another bug or beetle I should surely cry again, and crying rusts my jaws so that I cannot speak.
-ch3_tin_013	你们这些有心的人，有东西指引你们，永远不会做错事。可我没有心，所以我得格外小心。	You people with hearts have something to guide you, and need never do wrong; but I have no heart, and so I must be very careful.
-ch3_dor_016	可是……一个没有心的人，会为一只甲虫哭吗？	But... would someone with no heart cry for a beetle?
-ch3_tin_014	……我不知道。走吧，我会看着脚下的。	...I don't know. Come, I shall watch where I step.
-ch3_narr_careful	从那以后，他走得非常小心，眼睛盯着路面。看见一只小蚂蚁在路上忙，他就从它上面跨过去，免得伤了它。	Thereafter he walked very carefully, with his eyes on the road, and when he saw a tiny ant toiling by he would step over it, so as not to harm it.
-# 3-7 Out of the forest
-ch3_narr_exit	树渐渐稀疏，光亮起来。森林到头了。	The trees thinned, and the light grew. The forest was coming to an end.
-ch3_dor_017	我们走出来了！你们看，天又这么亮了。	We're out! Look, the sky is bright again.
-ch3_sc_010	前面的路还长着呢。不过我一点也不累。	The road ahead is still long. But I'm not a bit tired.
-ch3_tin_015	我在那片林子里站了一年多。能再看见天空，真好。	I stood in that wood for more than a year. It is good to see the sky again.
-ch3_dor_018	那我们接着走吧。托托，走吧。	Then let's keep going. Come, Toto.
-# Closing pages
-ch3_end_1	他们走出森林，身后的树影慢慢合拢。黄砖路在他们前面一直伸向远方。	They walked out of the forest, and the shadows of the trees closed slowly behind them. The yellow brick road ran on ahead of them, far away.
-ch3_end_2	路还很长。但她已经不是一个人了。	The road was still long. But she was no longer alone.
 ch3_end_card	未完待续	To be continued
 # Objectives
 ch3_obj_road	沿着黄砖路走进森林	Follow the yellow brick road into the forest
@@ -100,7 +65,6 @@ ch3_obj_oil_arms	给他的手臂上油（按住 F）	Oil his arms (hold F)
 ch3_obj_oil_legs	给他的腿上油（按住 F）	Oil his legs (hold F)
 ch3_obj_onward	和伙伴们一起沿黄砖路往北走	Walk north along the yellow brick road with your friends
 ch3_obj_chop	现在由你操控铁皮人：砍倒挡路的歪树	You are the Tin Woodman now: chop down the crooked trees across the road
-ch3_obj_oil_jaw	给他的下巴上油（按住 F）	Oil his jaw (hold F)
 ch3_obj_exit	走出森林	Walk out of the forest
 # Prompts
 ch3_prompt_look	F  看一看	F  Take a look
@@ -115,5 +79,4 @@ ch3_hint_cottage	他一直看着西北边那间小木屋。	He keeps looking at 
 ch3_hint_oil	走到他锈住的关节旁边，按住 F 上油。	Go to the rusted joint and hold F to oil it.
 ch3_hint_onward	沿着黄砖路往北走，伙伴们会跟着你。	Walk north along the yellow brick road. Your friends will follow.
 ch3_hint_chop	走到每棵歪倒的树前，按 F 一斧头砍倒。	Walk up to each crooked tree and press F to fell it with one swing.
-ch3_hint_jaw	他的下巴锈住了，走到他跟前按住 F 上油。	His jaw is rusted. Go up to him and hold F to oil it.
 ch3_hint_exit	继续沿黄砖路往北，树会越来越稀。	Keep north along the yellow brick road; the trees will thin out.

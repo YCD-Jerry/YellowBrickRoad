@@ -18,10 +18,10 @@ namespace YBR.EditorTools
     /// Chapter 3, "The Tin Woodman" (docs/chapters/ch3_tin_woodman.md): the yellow brick road runs north
     /// through a dark forest (big Quaternius trees close on both sides, light falling in shafts through
     /// the leaves) past a sunlit clearing west of the road where the Tin Woodman stands rusted beside the
-    /// tree he was chopping, his cottage with the oil-can on the bench by its door, a tangle of branches across
-    /// the road, a beetle on the bricks, and out of the trees into the open.
+    /// tree he was chopping, his cottage with the oil-can on the bench by its door, two trees fallen across
+    /// the road, and out of the trees into the open.
     /// Same land as Chapters 1 and 2 (OzLand, so its brook runs east of the road). The Tin Woodman, axe,
-    /// oil-can, cottage, beetle and branches are plain geometry until their models arrive (ART-134/135).
+    /// oil-can and cottage are plain geometry until their models arrive (ART-134/135).
     /// Built from code like the other chapters: run "YBR/Build/Chapter 3 (The Tin Woodman)", never
     /// hand-edit the scene.
     /// </summary>
@@ -92,7 +92,6 @@ namespace YBR.EditorTools
         static readonly Vector3 k_CottageBench = new(-1.25f, 0.70f, 2.45f);
         const float k_CottageYaw = 150f;                    // its door faces south-east, toward him
         static readonly Vector2 k_BranchSpot = new(0f, 22f);
-        static readonly Vector2 k_BeetleSpot = new(0.6f, 31f);
         static readonly Vector3 k_ForestExit = new(0f, 0f, 42f);
         /// <summary>Past here the trees thin out; past k_ForestEnd + 8 there are none.</summary>
         const float k_ForestEnd = 38f;
@@ -144,13 +143,15 @@ namespace YBR.EditorTools
             var road = BrickRoad("Yellow", paths, s_Ch3Road, 0.055f);
             var groanSpot = Marker("GroanSpot", paths, OnGround(k_GroanSpot.x, k_GroanSpot.y));
             var forestExit = Marker("ForestExit", paths, OnGround(k_ForestExit.x, k_ForestExit.z));
+            // The brook keeps its rocks off the roads named in Chapter 1's fields: here, this chapter's one (empty until
+            // Chapter 1 has been built in this session, which threw).
+            (s_Yellow, s_Red, s_Green) = (s_Ch3Road, s_Ch3Road, s_Ch3Road);
             BuildBrook(forest, out _);
 
             var clearing = BuildClearing(forest, out var axeRest);
             var tinMan = BuildTinWoodman(clearing, k_TinManSpot, 90f, axeRest, out var tin);
             var cottage = BuildCottage(forest, k_CottageSpot, k_CottageYaw, out var cottageParts);
             var branch = BuildBlockedRoad(forest, k_BranchSpot, out var branchParts);
-            var beetle = BuildBeetle(forest, k_BeetleSpot);
             var shafts = BuildSunShafts(forest);
             var fx = BuildOilFx(forest);
             BuildForestTrees(forest);
@@ -228,28 +229,21 @@ namespace YBR.EditorTools
             Set(director, "m_Axe", tin.Axe);
             Set(director, "m_AxeRest", axeRest);
             Set(director, "m_AxeShoulder", tin.AxeShoulder);
-            SetArray(director, "m_Tears", tin.Tears.Cast<Object>().ToArray());
             SetArray(director, "m_NeckRust", tin.NeckRust.Cast<Object>().ToArray());
             SetArray(director, "m_ArmRust", tin.ArmRust.Cast<Object>().ToArray());
             SetArray(director, "m_LegRust", tin.LegRust.Cast<Object>().ToArray());
-            SetArray(director, "m_JawRust", tin.JawRust.Cast<Object>().ToArray());
             Set(director, "m_LookAtTinMan", tin.Look);
             Set(director, "m_OilNeck", tin.OilNeck);
             Set(director, "m_OilArms", tin.OilArms);
             Set(director, "m_OilLegs", tin.OilLegs);
             Set(director, "m_OilSpare", tin.OilSpare);
-            Set(director, "m_OilJaw", tin.OilJaw);
             Set(director, "m_Cottage", cottage);
             Set(director, "m_CanSpot", cottageParts.Can);
             Set(director, "m_OilCan", cottageParts.OilCan);
-            Set(director, "m_Branch", branch);
-            SetArray(director, "m_BranchPieces", branchParts.Pieces.Cast<Object>().ToArray());
-            Set(director, "m_BranchCollider", branchParts.Collider);
-            Set(director, "m_BranchObstacle", branchParts.Obstacle);
-            Set(director, "m_ChopBranch", branchParts.Chop);
             Set(director, "m_ChopStand", branchParts.Stand);
+            SetArray(director, "m_TreeBlocks", branchParts.Blocks.Cast<Object>().ToArray());
             SetArray(director, "m_ChopTrees", branchParts.Trees.Cast<Object>().ToArray());
-            // His chop (d2ac0df) for the three crooked trees, and the moment in it when the axe bites.
+            // His chop (d2ac0df) for the two crooked trees, and the moment in it when the axe bites.
             var chop = AssetDatabase.LoadAllAssetsAtPath("Assets/_Project/Art/Characters/TinWoodman/Animations/A_TinWoodman_Chop.fbx")
                 .OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__preview"));
             if (chop != null && tinMan.GetComponentInChildren<Animator>() is { } tinAnimator)
@@ -257,7 +251,6 @@ namespace YBR.EditorTools
                 Set(director, "m_ChopClip", chop);
                 SetFloat(director, "m_ChopHit", ChopHitTime(tinAnimator, chop));
             }
-            Set(director, "m_Beetle", beetle);
             Set(director, "m_Shafts", shafts);
             Set(director, "m_OilDrops", fx.Drops);
             Set(director, "m_RustFlakes", fx.Flakes);
@@ -267,14 +260,14 @@ namespace YBR.EditorTools
             Set(director, "m_IntroArt", Art("N3_Intro"));
             // His story, six comic panels (docs/chapters/ch3_comic_brief.md); a missing one shows its caption alone.
             SetArray(director, "m_StoryArt", Enumerable.Range(1, 6).Select(i => (Object)Art("N3_Story_" + i)).ToArray());
-            SetArray(director, "m_EndArt", new Object[] { Art("N3_End1"), Art("N3_End2") });
 
             // Nothing on the yellow brick road but what the story puts there (the user's rule, TEAM 9); the
             // tile's own clearance (in SaveTile) sees these too.
-            RoadClearance.Allow(beetle.gameObject);
             RoadClearance.Allow(branch);
             foreach (var piece in branchParts.Pieces)
                 RoadClearance.Allow(piece.gameObject);
+            foreach (var block in branchParts.Blocks)
+                RoadClearance.Allow(block);
             if (asTile)
             {
                 TileExport.SaveTile(scene, 3);
@@ -360,7 +353,6 @@ namespace YBR.EditorTools
             Metal("Ch3_TinDark", new Color(0.52f, 0.55f, 0.58f), 0.6f, 0.9f);
             Mat("Ch3_Rust", new Color(0.6f, 0.3f, 0.12f)).SetFloat("_Smoothness", 0.04f);
             Mat("Ch3_EyeShine", new Color(0.98f, 0.98f, 0.95f)).SetFloat("_Smoothness", 0.9f);
-            Mat("Ch3_Tear", new Color(0.62f, 0.82f, 1f)).SetFloat("_Smoothness", 0.95f);
             Metal("Ch3_AxeSteel", new Color(0.55f, 0.58f, 0.6f), 0.7f, 0.9f);
             Mat("Ch3_Haft", new Color(0.32f, 0.22f, 0.12f));
             Metal("Ch3_Brass", new Color(0.82f, 0.64f, 0.28f), 0.7f, 0.8f);
@@ -371,7 +363,6 @@ namespace YBR.EditorTools
             Mat("Ch3_Bark", new Color(0.3f, 0.22f, 0.14f));
             Mat("Ch3_HeartWood", new Color(0.82f, 0.7f, 0.46f));
             Mat("Ch3_Leaves", new Color(0.2f, 0.38f, 0.14f));
-            Mat("Ch3_Beetle", new Color(0.1f, 0.15f, 0.08f)).SetFloat("_Smoothness", 0.6f);
             // Light leaking through the leaves: an unlit, nearly clear warm haze.
             var shaft = Mat("Ch3_SunShaft", new Color(1f, 0.95f, 0.7f, 0.03f));
             shaft.shader = Shader.Find("Universal Render Pipeline/Unlit");
@@ -707,9 +698,9 @@ namespace YBR.EditorTools
         struct TinParts
         {
             public Transform Head, Jaw, ShoulderL, ShoulderR, HipL, HipR, HandR, Axe, AxeShoulder;
-            public List<Transform> Pupils, Tears;
-            public List<GameObject> NeckRust, ArmRust, LegRust, JawRust;
-            public Interactable Look, OilNeck, OilArms, OilLegs, OilJaw, OilSpare;
+            public List<Transform> Pupils;
+            public List<GameObject> NeckRust, ArmRust, LegRust;
+            public Interactable Look, OilNeck, OilArms, OilLegs, OilSpare;
         }
 
         /// <summary>
@@ -719,7 +710,7 @@ namespace YBR.EditorTools
         /// the neck, both shoulders and both hips are what the director turns. Root pivot at his feet;
         /// solid (capsule, kinematic), with a NavMesh agent and follower that stay off until his legs are
         /// oiled, on the ignored layer so the NavMesh isn't baked round him. The oil spots (hold F) are
-        /// his children so they follow him; the jaw's stays off until the beetle. `yaw` is where he faces.
+        /// his children so they follow him. `yaw` is where he faces.
         /// Plain geometry until the Tripo model (ART-134).
         /// </summary>
         static Transform BuildTinWoodman(Transform parent, Vector3 spot, float yaw, Transform axeRest, out TinParts parts)
@@ -752,8 +743,8 @@ namespace YBR.EditorTools
 
             parts = new TinParts
             {
-                Pupils = new List<Transform>(), Tears = new List<Transform>(),
-                NeckRust = new List<GameObject>(), ArmRust = new List<GameObject>(), LegRust = new List<GameObject>(), JawRust = new List<GameObject>(),
+                Pupils = new List<Transform>(),
+                NeckRust = new List<GameObject>(), ArmRust = new List<GameObject>(), LegRust = new List<GameObject>(),
             };
             var visual = new GameObject("Visual").transform;
             visual.SetParent(root.transform, false);
@@ -853,17 +844,8 @@ namespace YBR.EditorTools
             Ball("Hinge", jaw, new Vector3(0.145f, 0f, 0.02f), 0.05f, "Ch3_TinDark");
             foreach (int side in new[] { -1, 1 })
             {
-                var rust = Ball("Rust", jaw, new Vector3(side * 0.15f, 0.01f, 0.02f), 0.075f, "Ch3_Rust");
-                rust.SetActive(false);
-                parts.JawRust.Add(rust);
-            }
-            foreach (int side in new[] { -1, 1 })
-            {
                 Ball("Eye", head, new Vector3(side * 0.065f, 0.3f, 0.13f), 0.07f, "Ch2_Ink");
                 parts.Pupils.Add(Ball("Pupil", head, new Vector3(side * 0.065f, 0.3f, 0.158f), 0.03f, "Ch3_EyeShine").transform);
-                var tear = Ball("Tear", head, new Vector3(side * 0.065f, 0.26f, 0.15f), 0.035f, "Ch3_Tear");
-                tear.SetActive(false);
-                parts.Tears.Add(tear.transform);
             }
             Slab("Nose", head, new Vector3(0f, 0.24f, 0.15f), new Vector3(0.04f, 0.06f, 0.03f), "Ch3_TinDark");
             var funnel = new GameObject("Funnel").transform;
@@ -914,17 +896,6 @@ namespace YBR.EditorTools
                 Onto(parts.LegRust[2], B(HumanBodyBones.RightUpperLeg));
                 Onto(parts.LegRust[3], B(HumanBodyBones.RightLowerLeg));
                 var headBone = B(HumanBodyBones.Head);
-                for (int i = 0; i < parts.JawRust.Count; i++)
-                {
-                    Onto(parts.JawRust[i], headBone);
-                    parts.JawRust[i].transform.position = headBone.position + root.transform.right * (i == 0 ? -0.09f : 0.09f) - root.transform.up * 0.03f;
-                }
-                for (int i = 0; i < parts.Tears.Count; i++)
-                {
-                    var tear = parts.Tears[i];
-                    Onto(tear.gameObject, headBone);
-                    tear.position = headBone.position + root.transform.forward * 0.11f + root.transform.up * 0.06f + root.transform.right * (i == 0 ? -0.05f : 0.05f);
-                }
                 // The axe in his right fist (the fingers run along the hand bone's +y; the haft down past them),
                 // and where it floats when he walks: a hand's breadth behind his back, head up past his right
                 // shoulder, haft slanting down to his left, edge out (the user, 2026-10-28, like Genshin's
@@ -964,11 +935,10 @@ namespace YBR.EditorTools
                 spot.Configure(Ch3("ch3_prompt_oil"), InteractionKind.Hold, radius, highlight, 1.2f, focus);
                 return spot;
             }
-            parts.OilNeck = Oil("OilNeck", head, Lit(head.Find("Skull").GetComponent<Renderer>()), 1.75f);
-            parts.OilArms = Oil("OilArms", parts.ShoulderR, Lit(parts.ShoulderR.Find("UpperArm").GetComponent<Renderer>()), 1.7f);
-            parts.OilLegs = Oil("OilLegs", parts.HipL, Lit(parts.HipL.Find("Thigh").GetComponent<Renderer>()), 1.6f);
-            parts.OilJaw = Oil("OilJaw", jaw, Lit(jaw.Find("Chin").GetComponent<Renderer>()), 1.75f);
-            parts.OilSpare = Oil("OilSpare", head, Lit(head.Find("Skull").GetComponent<Renderer>()), 1.3f);
+            parts.OilNeck = Oil("OilNeck", head, Lit(head.Find("Skull").GetComponent<Renderer>()), 1.05f);
+            parts.OilArms = Oil("OilArms", parts.ShoulderR, Lit(parts.ShoulderR.Find("UpperArm").GetComponent<Renderer>()), 1.05f);
+            parts.OilLegs = Oil("OilLegs", parts.HipL, Lit(parts.HipL.Find("Thigh").GetComponent<Renderer>()), 1.05f);
+            parts.OilSpare = Oil("OilSpare", head, Lit(head.Find("Skull").GetComponent<Renderer>()), 1.05f);
             return root.transform;
         }
 
@@ -1049,10 +1019,56 @@ namespace YBR.EditorTools
             can.localRotation = Quaternion.Euler(0f, 25f, 0f);
             // At 15 cm it was a speck on the bench from the path (screenshot 2026-10-28); 27 cm reads.
             can.localScale = Vector3.one * 1.8f;
+            HangByHandle(can);
             var canRenderer = can.GetComponentInChildren<Renderer>();
             parts.OilCan = can;
             parts.Can = Spot("CanSpot", root, can.position + Vector3.up * 0.15f, Ch3("ch3_prompt_can"), 2.2f, canRenderer);
             return root;
+        }
+
+        /// <summary>
+        /// Readies the can (at its final size) to be carried by its handle: its origin moves to under the handle, spout and
+        /// body out on +z, so on her CarriedBasket they hang away from her skirt; a "SpoutTip" marks the end of the spout for
+        /// the oil. It stays where it was on the bench.
+        /// </summary>
+        static void HangByHandle(Transform can)
+        {
+            var model = can.Find("Model");
+            if (model == null)
+                return;
+            List<Vector3> Points()
+            {
+                var points = new List<Vector3>();
+                foreach (var filter in model.GetComponentsInChildren<MeshFilter>())
+                    foreach (var v in filter.sharedMesh.vertices)
+                        points.Add(can.InverseTransformPoint(filter.transform.TransformPoint(v)));
+                return points;
+            }
+            var all = Points();
+            float top = all.Max(p => p.y);
+            var spout = all.Where(p => p.y > top * 0.88f).ToArray();
+            float yaw = Mathf.Atan2(spout.Average(p => p.x), spout.Average(p => p.z)) * Mathf.Rad2Deg;
+            model.localRotation = Quaternion.Euler(0f, -yaw, 0f) * model.localRotation;
+            all = Points();
+            // The handle is what stands furthest back, at the body's height.
+            float back = all.Where(p => p.y < top * 0.6f).Min(p => p.z);
+            var handle = all.Where(p => p.z < back + 0.008f).ToArray();
+            var foot = all.Where(p => p.y < top * 0.05f).ToArray();
+            var shift = new Vector3(-foot.Average(p => p.x), 0f, -(back + 0.006f));
+            model.localPosition += shift;
+            float scale = can.localScale.y;
+            can.position -= can.parent.TransformVector(can.localRotation * (shift * scale));
+
+            var tip = new GameObject("SpoutTip").transform;
+            tip.SetParent(can, false);
+            tip.localPosition = Points().OrderByDescending(p => p.y).First();
+            tip.gameObject.layer = can.gameObject.layer;
+
+            var carry = can.gameObject.AddComponent<CarriedBasket>();
+            SetFloat(carry, "m_Drop", handle.Average(p => p.y) * scale);
+            SetFloat(carry, "m_Belly", 0.02f);
+            SetFloat(carry, "m_HalfWidth", 0.03f);
+            carry.enabled = false;
         }
 
         /// <summary>A brass oil-can: a squat body, a long thin spout, a loop handle. Pivot at its base; not solid.</summary>
@@ -1088,26 +1104,26 @@ namespace YBR.EditorTools
             return can.transform;
         }
 
-        // ---------------------------------------------------------------- The blocked road and the beetle
+        // ---------------------------------------------------------------- The blocked road
 
         struct BranchParts
         {
             public List<Transform> Pieces;
-            public Collider Collider;
-            public NavMeshObstacle Obstacle;
-            public Interactable Chop;
             /// <summary>One per leaning tree, at its trunk over the road: the Tin Woodman chops it (F).</summary>
             public List<Interactable> Trees;
+            /// <summary>Each tree's solid trunk, in the same order.</summary>
+            public List<GameObject> Blocks;
             public Transform Stand;
         }
 
         /// <summary>
-        /// "The trees and branches grew so thick over the road that the travelers could not pass": three
-        /// real trees grown crooked across the road (the user, 2026-10-27), each chopped down by the Tin
-        /// Woodman under the player's control, one swing each; one box collider for Dorothy and a carving
-        /// NavMesh obstacle for the companions (both go off when he chops), on the ignored layer so the
-        /// baked NavMesh runs through; invisible walls either side so nobody squeezes round. Returns the
-        /// root (its trees fall and vanish when chopped).
+        /// "The trees and branches grew so thick over the road that the travelers could not pass": two of the forest's
+        /// tall trees grown over from either roadside, each chopped down by the Tin Woodman under the player's control.
+        /// Their trunks cross the road at chest height, their crowns lie past its far side. Solid is only what is seen: each
+        /// trunk its own capsule of its own width, plus a carving NavMesh obstacle under it for him and the others, both gone
+        /// when that tree is cut. A 5.6 m box over both and invisible walls out to the sides stopped people where the way was
+        /// plainly open (the user, 2026-11-03, N-8), so no invisible walls: the chopping starts when she comes near or passes.
+        /// Colliders: the trunks solid, on the ignored layer so the baked NavMesh runs through; leaves and spots not.
         /// </summary>
         static GameObject BuildBlockedRoad(Transform parent, Vector2 at, out BranchParts parts)
         {
@@ -1120,82 +1136,102 @@ namespace YBR.EditorTools
             root.transform.SetParent(parent);
             root.transform.SetPositionAndRotation(OnGround(at.x, at.y), Quaternion.LookRotation(forward));
 
-            // Three real trees (Quaternius, CC0) grown crooked from the roadsides, leaning right across the
-            // road: their trunks cross it at about chest height, their crowns lie over the far side.
-            parts = new BranchParts { Pieces = new List<Transform>(), Trees = new List<Interactable>() };
-            var random = new System.Random(53);
-            float Range(float a, float b) => a + (float)random.NextDouble() * (b - a);
-            var leafy = NatureArt.LeafyTrees.Where(n => n.StartsWith("Tree")).ToArray();
-            // Two (the user, 2026-10-28: three was one too many).
-            foreach (var (side, offset, tilt, model) in new[] { (-1f, -1.7f, 76f, 0), (1f, 1.5f, 74f, 2) })
+            parts = new BranchParts { Pieces = new List<Transform>(), Trees = new List<Interactable>(), Blocks = new List<GameObject>() };
+            // The forest's own tall tree (ART-196): a long bare trunk, so the trunk crosses the road and the crown comes down
+            // past its far side. The pack's trees have 5 m of bark, and their crowns lay on the bricks whatever was done.
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Art/Environment/Forest/SM_Tree_Tall.fbx");
+            if (asset == null)
+                throw new System.InvalidOperationException("Chapter 3: no SM_Tree_Tall for the trees across the road");
+            var skins = AssetDatabase.FindAssets("Forest_Tree_Tall_ t:Material").Select(AssetDatabase.GUIDToAssetPath).OrderBy(n => n)
+                .Select(AssetDatabase.LoadAssetAtPath<Material>).ToArray();
+            const float roadHalf = 2.6f;
+            // Two (the user, 2026-10-28: three was one too many), close enough along the road that he can reach both from
+            // the south side.
+            foreach (var (side, offset, chest, yaw, skin) in new[] { (-1f, -1.2f, 1.05f, 40f, 0), (1f, 0.6f, 1.25f, 200f, 2) })
             {
-                var asset = NatureArt.TreeModel(leafy[model % leafy.Length]);
-                if (asset == null)
-                    continue;
-                // Rooted 4 m off the road's middle, leaning toward (and past) it.
-                var foot = root.transform.position + root.transform.right * side * 4f + forward * offset;
-                foot = OnGround(foot.x, foot.z);
-                var lean = -root.transform.right * side;
-                var bent = Quaternion.FromToRotation(Vector3.up, Vector3.up * Mathf.Cos(tilt * Mathf.Deg2Rad) + lean * Mathf.Sin(tilt * Mathf.Deg2Rad));
                 var tree = (GameObject)PrefabUtility.InstantiatePrefab(asset, root.transform);
                 tree.name = "LeaningTree";
-                tree.transform.SetPositionAndRotation(foot, bent * Quaternion.Euler(0f, Range(0f, 360f), 0f) * asset.transform.rotation);
-                tree.transform.localScale = asset.transform.localScale * Range(0.9f, 1.05f);
+                tree.transform.SetPositionAndRotation(root.transform.position, Quaternion.Euler(0f, yaw, 0f) * asset.transform.rotation);
+                var size = new Bounds(tree.transform.position, Vector3.zero);
                 foreach (var part in tree.GetComponentsInChildren<Renderer>())
-                {
-                    var skins = part.sharedMaterials;
-                    for (int i = 0; i < skins.Length; i++)
-                        if (skins[i] != null && skins[i].name.Contains("Leaves"))
-                            skins[i] = LeaningLeaves(skins[i]);
-                    part.sharedMaterials = skins;
-                }
+                    size.Encapsulate(part.bounds);
+                tree.transform.localScale = asset.transform.localScale * (14f / size.size.y);
+                if (skins.Length > 0)
+                    foreach (var part in tree.GetComponentsInChildren<Renderer>())
+                        part.sharedMaterials = part.sharedMaterials.Select(_ => skins[skin % skins.Length]).ToArray();
+                // Stood up, its trunk's real width and where the crown starts; rooted so that crown clears the far edge.
+                MeasureTrunk(tree, root.transform.position, Vector3.up, out float crown, out float trunkRadius);
+                float rootedOff = Mathf.Clamp(crown - roadHalf - 0.4f, roadHalf + 0.8f, 7f);
+                float tilt = Mathf.Atan2(rootedOff, chest) * Mathf.Rad2Deg;
+                var foot = root.transform.position + root.transform.right * side * rootedOff + forward * offset;
+                foot = OnGround(foot.x, foot.z);
+                var lean = -root.transform.right * side;
+                var axis = Vector3.up * Mathf.Cos(tilt * Mathf.Deg2Rad) + lean * Mathf.Sin(tilt * Mathf.Deg2Rad);
+                tree.transform.SetPositionAndRotation(foot, Quaternion.FromToRotation(Vector3.up, axis) * tree.transform.rotation);
                 parts.Pieces.Add(tree.transform);
+
+                float length = Mathf.Min((rootedOff + roadHalf) / Mathf.Sin(tilt * Mathf.Deg2Rad), crown);
+                Debug.Log($"[Ch3] leaning tree: crown starts {crown:F2} m up, trunk radius {trunkRadius:F2}, rooted {rootedOff:F2} m off, tilt {tilt:F0}, solid {length:F2} m");
+
+                var block = new GameObject("TrunkBlock") { layer = k_IgnoreRaycastLayer };
+                block.transform.SetParent(root.transform);
+                float flat = length * Mathf.Sin(tilt * Mathf.Deg2Rad);
+                var middle = foot + lean * (flat / 2f);
+                block.transform.SetPositionAndRotation(OnGround(middle.x, middle.z), Quaternion.LookRotation(lean));
+                var obstacle = block.AddComponent<NavMeshObstacle>();
+                obstacle.shape = NavMeshObstacleShape.Box;
+                obstacle.center = new Vector3(0f, 1f, 0f);
+                obstacle.size = new Vector3(trunkRadius * 2f, 2f, flat);
+                obstacle.carving = true;
+                var trunk = new GameObject("Trunk") { layer = k_IgnoreRaycastLayer };
+                trunk.transform.SetParent(block.transform);
+                trunk.transform.SetPositionAndRotation(foot, Quaternion.LookRotation(axis));
+                var capsule = trunk.AddComponent<CapsuleCollider>();
+                capsule.direction = 2;
+                capsule.radius = trunkRadius;
+                capsule.height = length + trunkRadius * 2f;
+                capsule.center = new Vector3(0f, 0f, length / 2f);
+                parts.Blocks.Add(block);
+
                 // Where he swings: on the trunk, at the road's edge on its own side.
-                var reach = foot + lean * 1.4f + Vector3.up * 0.9f;
-                parts.Trees.Add(Spot("ChopTree", root.transform, reach, Ch3("ch3_prompt_chop"), 2.6f, tree.GetComponentInChildren<Renderer>()));
+                var reach = foot + lean * (rootedOff - roadHalf) + Vector3.up * 0.9f;
+                parts.Trees.Add(Spot("ChopTree", root.transform, reach, Ch3("ch3_prompt_chop"), 2.8f, tree.GetComponentInChildren<Renderer>()));
             }
-            var box = root.AddComponent<BoxCollider>();
-            box.center = new Vector3(0f, 1.2f, -0.3f);
-            box.size = new Vector3(5.6f, 2.4f, 2.6f);
-            parts.Collider = box;
-            var obstacle = root.AddComponent<NavMeshObstacle>();
-            obstacle.shape = NavMeshObstacleShape.Box;
-            obstacle.center = box.center;
-            obstacle.size = box.size;
-            obstacle.carving = true;
-            parts.Obstacle = obstacle;
             foreach (var child in root.GetComponentsInChildren<Transform>())
                 child.gameObject.layer = k_IgnoreRaycastLayer;
-            // Nobody slips round the ends: invisible walls out to the trees, baked (default layer).
-            var walls = new GameObject("SideWalls").transform;
-            walls.SetParent(parent);
-            walls.SetPositionAndRotation(root.transform.position, root.transform.rotation);
-            foreach (float side in new[] { -1f, 1f })
-                Slab("SideWall", walls, new Vector3(side * 5.2f, 1.5f, 0f), new Vector3(5f, 3f, 0.6f), null, null, collider: true).GetComponent<Renderer>().enabled = false;
 
-            // Where he stands to chop, and the spot the player asks him from, just south of the boughs.
+            // Where she stops and he takes over, just south of the trunks, clear of their obstacles.
             parts.Stand = Marker("ChopStand", parent, Vector3.zero);
-            var stand = root.transform.position - forward * 1.7f + root.transform.right * 0.5f;
+            var stand = root.transform.position - forward * 2.9f + root.transform.right * 0.5f;
             parts.Stand.SetPositionAndRotation(OnGround(stand.x, stand.z), Quaternion.LookRotation(forward));
-            parts.Chop = Spot("ChopBranch", parent, root.transform.position - forward * 1.4f + Vector3.up * 1.0f, Ch3("ch3_prompt_chop"), 3.2f,
-                parts.Pieces.Count > 0 ? parts.Pieces[0].GetComponentInChildren<Renderer>() : null);
             return root;
         }
 
-        /// <summary>A little beetle on the bricks: a dark domed body, a head, two feelers. Not solid; the director crawls it.</summary>
-        static Transform BuildBeetle(Transform parent, Vector2 at)
+        /// <summary>A tree's trunk radius a metre or so up, and how far along `axis` the trunk stays a trunk: where the mesh first spreads wide.</summary>
+        static void MeasureTrunk(GameObject tree, Vector3 foot, Vector3 axis, out float crown, out float radius)
         {
-            var beetle = new GameObject("Beetle") { layer = k_IgnoreRaycastLayer };
-            beetle.transform.SetParent(parent);
-            beetle.transform.SetPositionAndRotation(OnGround(at.x, at.y, 0.05f), Quaternion.Euler(0f, 90f, 0f));
-            var body = Ball("Body", beetle.transform, Vector3.zero, 1f, "Ch3_Beetle");
-            body.transform.localScale = new Vector3(0.13f, 0.08f, 0.2f);
-            Ball("Head", beetle.transform, new Vector3(0f, -0.005f, 0.11f), 0.07f, "Ch3_Beetle");
-            foreach (int side in new[] { -1, 1 })
-                Slab("Feeler", beetle.transform, new Vector3(side * 0.03f, 0.02f, 0.17f), new Vector3(0.008f, 0.008f, 0.08f), "Ch2_Ink", new Vector3(-20f, side * 25f, 0f));
-            foreach (var child in beetle.GetComponentsInChildren<Transform>())
-                child.gameObject.layer = k_IgnoreRaycastLayer;
-            return beetle.transform;
+            const float bin = 0.25f;
+            var widest = new Dictionary<int, float>();
+            radius = 0f;
+            foreach (var filter in tree.GetComponentsInChildren<MeshFilter>())
+                foreach (var v in filter.sharedMesh.vertices)
+                {
+                    var offset = filter.transform.TransformPoint(v) - foot;
+                    float along = Vector3.Dot(offset, axis);
+                    float out_ = (offset - axis * along).magnitude;
+                    int key = Mathf.FloorToInt(along / bin);
+                    widest[key] = widest.TryGetValue(key, out float w) ? Mathf.Max(w, out_) : out_;
+                    if (along > 0.6f && along < 1.6f)
+                        radius = Mathf.Max(radius, out_);
+                }
+            radius = Mathf.Clamp(radius, 0.15f, 0.6f);
+            crown = widest.Keys.DefaultIfEmpty(0).Max() * bin;
+            foreach (var key in widest.Keys.OrderBy(k => k))
+                if (key * bin > 2f && widest[key] > radius + 1.2f)
+                {
+                    crown = key * bin;
+                    break;
+                }
         }
 
         // ---------------------------------------------------------------- Trees and grass
@@ -1231,23 +1267,6 @@ namespace YBR.EditorTools
         const float k_SunPitch = 52f, k_SunYaw = 28f;
 
         /// <summary>No tree stands between the sun and a ray's foot: a crown 14-20 m up shades ground as far as 14 m downsun of it.</summary>
-        /// <summary>The pack's leaves are far paler than the forest's: the same leaves in its deep green.</summary>
-        static Material LeaningLeaves(Material pack)
-        {
-            string path = k_MaterialDir + "/Ch3_LeaningLeaves.mat";
-            var skin = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (skin == null)
-            {
-                skin = new Material(pack);
-                AssetDatabase.CreateAsset(skin, path);
-            }
-            skin.CopyPropertiesFromMaterial(pack);
-            skin.shaderKeywords = pack.shaderKeywords;
-            skin.SetColor("_BaseColor", new Color(0.48f, 0.56f, 0.3f));
-            EditorUtility.SetDirty(skin);
-            return skin;
-        }
-
         static bool InSunGap(Vector2 flat)
         {
             var toSun = -(Quaternion.Euler(0f, k_SunYaw, 0f) * Vector3.forward);

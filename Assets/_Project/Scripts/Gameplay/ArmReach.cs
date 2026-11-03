@@ -4,7 +4,8 @@ namespace YBR.Gameplay
 {
     /// <summary>
     /// Lifts one arm over whatever the Animator played, so the hand goes to a point (two-bone, after animation). Added
-    /// by a story beat for as long as it needs: Dorothy raising the oil-can to the Tin Woodman's joints.
+    /// by a story beat for as long as it needs: Dorothy raising the oil-can to the Tin Woodman's joints. It can carry what
+    /// is in that hand too, placed after the arm has moved, its own way up however the wrist turns.
     /// </summary>
     [DefaultExecutionOrder(2000)]
     public class ArmReach : MonoBehaviour
@@ -12,6 +13,10 @@ namespace YBR.Gameplay
         Transform m_Upper, m_Lower, m_Hand;
         Vector3 m_Target;
         float m_Weight, m_WeightTarget, m_Speed = 2.5f;
+        Transform m_Held, m_Palm;
+        float m_HeldBelow;
+        Quaternion m_HeldTurn;
+        float m_HeldTurnSpeed = 360f;
 
         public static ArmReach On(Animator animator, bool right)
         {
@@ -39,7 +44,35 @@ namespace YBR.Gameplay
             m_Speed = 1f / Mathf.Max(seconds, 0.01f);
         }
 
+        /// <summary>Carries `thing` at `palm` (a point on the hand), `below` metres of its own up-axis under the fist.</summary>
+        public void Hold(Transform thing, Transform palm, float below)
+        {
+            m_Held = thing;
+            m_Palm = palm;
+            m_HeldBelow = below;
+            m_HeldTurn = thing.rotation;
+        }
+
+        /// <summary>Turns what it carries to `rotation` (world) at `degreesPerSecond`.</summary>
+        public void Turn(Quaternion rotation, float degreesPerSecond)
+        {
+            m_HeldTurn = rotation;
+            m_HeldTurnSpeed = degreesPerSecond;
+        }
+
+        /// <summary>Stops carrying.</summary>
+        public void LetGo() => m_Held = null;
+
         void LateUpdate()
+        {
+            Bend();
+            if (m_Held == null || m_Palm == null)
+                return;
+            var turn = Quaternion.RotateTowards(m_Held.rotation, m_HeldTurn, m_HeldTurnSpeed * Time.deltaTime);
+            m_Held.SetPositionAndRotation(m_Palm.position - turn * Vector3.up * m_HeldBelow, turn);
+        }
+
+        void Bend()
         {
             m_Weight = Mathf.MoveTowards(m_Weight, m_WeightTarget, m_Speed * Time.deltaTime);
             if (m_Weight <= 0f || m_Upper == null || m_Lower == null || m_Hand == null)

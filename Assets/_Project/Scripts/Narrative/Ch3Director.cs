@@ -20,9 +20,9 @@ namespace YBR.Narrative
     /// and VI): Dorothy, Toto and the Scarecrow walk the yellow brick road through a dark forest, follow
     /// a groan to a man of tin rusted stiff with his axe in the air, fetch the oil-can from the high shelf
     /// on the bench by his cottage door, oil his neck, arms and legs in turn, hear
-    /// his story, and go on together: he chops the branches that block the road, steps on a beetle and
-    /// weeps till his jaw rusts, is oiled once more, and they walk out of the trees into the open
-    /// (the Emerald City's far glint is chapter 4's now). Steps 3-0 to 3-7 follow the script. Nothing here ever fails.
+    /// his story, and go on together: he chops the trees that block the road, and they walk out of the wood
+    /// into the next chapter, with no closing pages (the beetle and the closing lines are gone: the user, 2026-11-03).
+    /// Nothing here ever fails.
     /// </summary>
     public class Ch3Director : StoryDirector
     {
@@ -62,16 +62,13 @@ namespace YBR.Narrative
         [SerializeField] Transform m_AxeRest;
         [Tooltip("On his right shoulder, where he carries the axe when he walks.")]
         [SerializeField] Transform m_AxeShoulder;
-        [SerializeField] Transform[] m_Tears;
         [SerializeField] GameObject[] m_NeckRust;
         [SerializeField] GameObject[] m_ArmRust;
         [SerializeField] GameObject[] m_LegRust;
-        [SerializeField] GameObject[] m_JawRust;
         [SerializeField] Interactable m_LookAtTinMan;
         [SerializeField] Interactable m_OilNeck;
         [SerializeField] Interactable m_OilArms;
         [SerializeField] Interactable m_OilLegs;
-        [SerializeField] Interactable m_OilJaw;
         [SerializeField] Interactable m_OilSpare;
 
         [Header("The cottage")]
@@ -81,23 +78,17 @@ namespace YBR.Narrative
         [SerializeField] Transform m_OilCan;
 
         [Header("The blocked road")]
-        [SerializeField] GameObject m_Branch;
-        [SerializeField] Transform[] m_BranchPieces;
-        [SerializeField] Collider m_BranchCollider;
-        [SerializeField] NavMeshObstacle m_BranchObstacle;
-        [SerializeField] Interactable m_ChopBranch;
-        [Tooltip("Where the Tin Woodman stands to chop.")]
+        [Tooltip("Just south of the trees: walking this near (or past it) starts the chopping.")]
         [SerializeField] Transform m_ChopStand;
         [Tooltip("One per leaning tree across the road: the player, steering the Tin Woodman, chops each with F.")]
         [SerializeField] Interactable[] m_ChopTrees;
+        [Tooltip("Each tree's solid trunk, in the same order: they go as it is cut.")]
+        [SerializeField] GameObject[] m_TreeBlocks;
         [Tooltip("His one downward chop (Mixamo, not looping), played over his controller for each tree; empty: the arms swing by pivots.")]
         [SerializeField] AnimationClip m_ChopClip;
         [Tooltip("Seconds into the chop clip when the axe bites (measured by the builder: the right hand at its lowest).")]
         [SerializeField] float m_ChopHit = 1f;
         [SerializeField] float m_TinWalkSpeed = 2.2f;
-
-        [Header("The beetle")]
-        [SerializeField] Transform m_Beetle;
 
         [Header("The forest's answer, and the oil")]
         [SerializeField] Ch3SunShafts m_Shafts;
@@ -108,7 +99,6 @@ namespace YBR.Narrative
 
         [Header("Storybook illustrations (ART queue; empty until painted)")]
         [SerializeField] Texture2D m_IntroArt;
-        [SerializeField] Texture2D[] m_EndArt;
         [Tooltip("His story as six comic panels, one per page with its caption ch3_story_N; a missing panel shows the caption alone.")]
         [SerializeField] Texture2D[] m_StoryArt;
 
@@ -132,7 +122,7 @@ namespace YBR.Narrative
             // This chapter's own things first: on the big map the tile loads long before its turn.
             m_TinHipRest = new[] { m_TinHipL.localRotation, m_TinHipR.localRotation };
             m_TinHeadRest = m_TinHead.localRotation;
-            foreach (var spot in new[] { m_LookAtTinMan, m_OilNeck, m_OilArms, m_OilLegs, m_OilJaw, m_OilSpare, m_CanSpot, m_ChopBranch })
+            foreach (var spot in new[] { m_LookAtTinMan, m_OilNeck, m_OilArms, m_OilLegs, m_OilSpare, m_CanSpot })
                 if (spot != null)
                     spot.enabled = false;
             if (m_ChopTrees != null)
@@ -143,7 +133,6 @@ namespace YBR.Narrative
             m_TinAgent.enabled = false;
             m_TinFollower.enabled = false;
             ShowTinWear(0f);
-            StartCoroutine(BeetleCrawls());
 
             // Then, its turn come (never waited for in the chapter's own scene), Dorothy, the HUD and the light.
             if (InWorld)
@@ -169,15 +158,11 @@ namespace YBR.Narrative
             m_Toto.Follow(m_Player.transform);
             m_ScarecrowFollower.Follow(m_Player.transform);
             m_Hud.SetObjective(L("ch3_obj_road"));
-            yield return Musing(4.5f, (Dorothy, L("ch3_dor_001")), (Scarecrow, L("ch3_sc_001")));
             yield return WaitWithHint(() => PlanarDistance(m_Player.transform.position, m_GroanSpot.position) < 6f, L("ch3_hint_road"));
+            // She keeps walking through it: nothing here stops the keyboard for a line or two (the user, 2026-11-03).
             m_Hud.ClearObjective();
-            SetPlayerControl(false);
-            m_Hud.Say(Groan, L("ch3_groan_line"), 3f);
             StartCoroutine(GroanCarries());
-            yield return new WaitForSeconds(2.2f);
-            yield return Conversation((null, L("ch3_narr_groan")), (Dorothy, L("ch3_dor_002")), (Scarecrow, L("ch3_sc_002")));
-            SetPlayerControl(true);
+            yield return Musing(3f, (Groan, L("ch3_groan_line")), (Dorothy, L("ch3_dor_002")), (Scarecrow, L("ch3_sc_002")));
 
             // The groan comes again and again until she finds its source.
             m_Hud.SetObjective(L("ch3_obj_groan"));
@@ -194,11 +179,12 @@ namespace YBR.Narrative
             Mark(m_Cottage);
             yield return WaitWithHint(() => PlanarDistance(m_Player.transform.position, m_Cottage.position) < 3.5f, L("ch3_hint_cottage"));
             Unmark(m_Cottage);
-            yield return Musing(4.5f, (null, L("ch3_narr_cottage")), (Dorothy, L("ch3_dor_006")));
+            StartCoroutine(Musing(3.5f, (Dorothy, L("ch3_dor_006"))));
             m_Hud.SetObjective(L("ch3_obj_can"));
             yield return WaitForInteract(m_CanSpot, L("ch3_hint_can"));
             m_Hud.ClearObjective();
-            yield return TakeTheCan();
+            AudioDirector.PlayAt("SFX-23", m_OilCan.position, 0.4f);
+            HoldCan();
 
             // 3-3 Neck, arms, legs: each oiling frees a little more of him.
             m_Hud.SetObjective(L("ch3_obj_oil_neck"));
@@ -215,31 +201,19 @@ namespace YBR.Narrative
             // 3-4 His story.
             yield return HisStory();
 
-            // 3-5 On together, to the branches that block the road.
+            // 3-5 On together, to the trees that block the road. Near them, or past them through the wood.
             m_Hud.SetObjective(L("ch3_obj_onward"));
             OnceMoreOpen(true);
             Mark(m_ChopStand);
-            yield return WaitWithHint(() => PlanarDistance(m_Player.transform.position, m_ChopStand.position) < 6f, L("ch3_hint_onward"));
+            yield return WaitWithHint(() => PlanarDistance(m_Player.transform.position, m_ChopStand.position) < 6f
+                || Vector3.Dot(m_Player.transform.position - m_ChopStand.position, m_ChopStand.forward) > 0f, L("ch3_hint_onward"));
             Unmark(m_ChopStand);
             OnceMoreOpen(false);
             SetPlayerControl(false);
-            yield return Conversation((null, L("ch3_narr_branch")), (Dorothy, L("ch3_dor_014")), (TinMan, L("ch3_tin_011")));
+            yield return Conversation((TinMan, L("ch3_tin_011")));
             yield return ChopTheBranches();
 
-            // 3-6 The beetle, the tears, and the jaw that rusts: the theme, the second time.
-            m_Hud.SetObjective(L("ch3_obj_onward"));
-            OnceMoreOpen(true);
-            yield return WaitWithHint(() => PlanarDistance(m_Player.transform.position, m_Beetle.position) < 5f
-                && PlanarDistance(m_TinMan.position, m_Beetle.position) < 9f, L("ch3_hint_onward"));
-            m_Hud.ClearObjective();
-            OnceMoreOpen(false);
-            yield return TheBeetle();
-            m_Hud.SetObjective(L("ch3_obj_oil_jaw"));
-            yield return WaitForInteract(m_OilJaw, L("ch3_hint_jaw"));
-            m_Hud.ClearObjective();
-            yield return OilTheJaw();
-
-            // 3-7 Out of the forest: the fog lifts as she goes north, and they look back at the trees.
+            // 3-6 Out of the forest: the fog lifts as she goes north, and the next chapter takes over from there.
             m_Hud.SetObjective(L("ch3_obj_exit"));
             OnceMoreOpen(true);
             Mark(m_ForestExit);
@@ -247,17 +221,12 @@ namespace YBR.Narrative
             yield return WaitWithHint(() => PlanarDistance(m_Player.transform.position, m_ForestExit.position) < 5f, L("ch3_hint_exit"));
             Unmark(m_ForestExit);
             m_Hud.ClearObjective();
+            OnceMoreOpen(false);
             m_OutOfForest = true;
-            yield return OutOfTheForest();
-
-            yield return m_Hud.FadeTo(1f, 1.8f);
             Sound?.PlayMusic(null, 3f);
-            yield return m_Hud.ShowNarration(null, new[] { L("ch3_end_1"), L("ch3_end_2") }, m_EndArt);
+            if (!InWorld)
+                yield return m_Hud.FadeTo(1f, 1.2f);
             yield return EndChapter(3, L("ch3_end_card"));
-            // On the big map the road goes on: the friends, held at the forest's edge, walk with her again.
-            m_TinFollower.Follow(m_Player.transform);
-            m_ScarecrowFollower.Follow(m_Player.transform);
-            m_Toto.Follow(m_Player.transform);
         }
 
         /// <summary>On the big map: the Scarecrow (and his basket) are the ones walking with her since chapter 2.</summary>
@@ -275,7 +244,7 @@ namespace YBR.Narrative
 
         /// <summary>
         /// On the big map, back in this tile after the chapter: the crooked trees felled, the road clear, the
-        /// oil-can gone from the bench (it is in the basket), the beetle gone, no prompts. His own copy here is
+        /// oil-can gone from the bench (it is in the basket), no prompts. His own copy here is
         /// dropped by the World (he walks with her).
         /// </summary>
         protected override void ApplyDoneState()
@@ -284,14 +253,12 @@ namespace YBR.Narrative
                 foreach (var spot in m_ChopTrees)
                     if (spot != null && FindTree(spot) is { } tree)
                         tree.gameObject.SetActive(false);
-            if (m_BranchCollider != null)
-                m_BranchCollider.enabled = false;
-            if (m_BranchObstacle != null)
-                m_BranchObstacle.enabled = false;
+            if (m_TreeBlocks != null)
+                foreach (var block in m_TreeBlocks)
+                    if (block != null)
+                        block.SetActive(false);
             if (m_OilCan != null)
                 m_OilCan.gameObject.SetActive(false);
-            if (m_Beetle != null)
-                m_Beetle.gameObject.SetActive(false);
         }
 
         // ---- 3-1 ----
@@ -328,12 +295,15 @@ namespace YBR.Narrative
         {
             m_OncedMore = true;
             OnceMoreOpen(false);
+            HoldCan();
             AudioDirector.PlayAt("SFX-61", m_TinHead.position, 0.25f);
             if (m_Glints != null)
                 m_Glints.Emit(new ParticleSystem.EmitParams { position = m_TinHead.position, applyShapeToPosition = true }, 12);
             m_Hud.Say(TinMan, L("ch3_tin_spare"), 4.5f);
             if (GameSettings.UnlockAchievement("oil_spare"))
                 yield return m_Hud.ShowAchievement(UI("ach_oil_spare"));
+            yield return new WaitForSeconds(3f);
+            StowCan();
         }
 
         /// <summary>His groan somewhere ahead, and the trees handing it on, fainter each time.</summary>
@@ -356,7 +326,6 @@ namespace YBR.Narrative
             m_Toto.Stay();
             yield return Face(m_Player.transform, m_TinMan.position, 0.4f);
             yield return Face(m_Scarecrow, m_TinMan.position, 0.4f);
-            yield return m_Hud.ShowNarration(null, L("ch3_narr_find"), L("ch3_narr_tinman"));
             m_TotoBark.Bark();
             var side = Vector3.ProjectOnPlane(m_Player.transform.position - m_TinMan.position, Vector3.up).normalized;
             m_Toto.MoveTo(m_TinMan.position + side * 0.75f, true);
@@ -366,7 +335,7 @@ namespace YBR.Narrative
             yield return new WaitForSeconds(0.3f);
             AudioDirector.PlayAt("SFX-08", m_Toto.transform.position, 0.7f);
             m_Toto.MoveTo(m_Player.transform.position + Vector3.Cross(Vector3.up, side) * 0.9f, false);
-            yield return m_Hud.ShowNarration(null, L("ch3_narr_toto"));
+            yield return new WaitForSeconds(0.5f);
             yield return Conversation((Dorothy, L("ch3_dor_003")));
             AudioDirector.PlayAt("SFX-60", m_TinMan.position, 0.8f);
             yield return Conversation((TinMan, L("ch3_tin_hum_1")), (Dorothy, L("ch3_dor_004")));
@@ -403,24 +372,48 @@ namespace YBR.Narrative
 
         // ---- 3-2 ----
 
-        /// <summary>She picks the oil-can up off the bench; it rides in her hand until the Tin Woodman asks for it to go in the basket.</summary>
-        IEnumerator TakeTheCan()
+        CarriedBasket m_CanCarry;
+        Transform m_CanGrip;
+        ArmReach m_CanReach;
+        float m_CanSize;
+        bool m_CanInHand;
+
+        /// <summary>The animator of the body she is wearing: the hand's on the big map, where she has two; in this chapter's own scene m_Hand is only a marker on her root.</summary>
+        Animator DorothyBody => m_Hand != null && m_Hand.GetComponentInParent<Animator>() is { } worn ? worn : m_Player.GetComponentInChildren<Animator>();
+
+        /// <summary>
+        /// A point in her palm, at real size. A Tripo + Mixamo hand bone's lossy scale is 0.0145, and on the big map m_Hand
+        /// is a grip with no correction, so a can parented to it shrank to nothing (the user, 2026-11-03; TEAM 6 rule 10).
+        /// </summary>
+        Transform CanGrip()
         {
-            SetPlayerControl(false);
-            yield return Face(m_Player.transform, m_OilCan.position, 0.3f);
-            AudioDirector.PlayAt("SFX-23", m_OilCan.position, 0.4f);
-            HoldCan();
-            yield return Conversation((Scarecrow, L("ch3_sc_004")), (Dorothy, L("ch3_dor_007")));
-            SetPlayerControl(true);
+            if (m_CanGrip != null)
+                return m_CanGrip;
+            var body = DorothyBody;
+            var hand = body != null && body.isHuman ? body.GetBoneTransform(HumanBodyBones.RightHand) : m_Hand;
+            m_CanGrip = new GameObject("CanGrip").transform;
+            m_CanGrip.SetParent(hand, false);
+            var knuckle = body != null && body.isHuman ? body.GetBoneTransform(HumanBodyBones.RightIndexProximal) : null;
+            m_CanGrip.position = knuckle != null ? Vector3.Lerp(hand.position, knuckle.position, 0.6f) : hand.position;
+            var scale = hand.lossyScale;
+            m_CanGrip.localScale = new Vector3(1f / scale.x, 1f / scale.y, 1f / scale.z);
+            return m_CanGrip;
         }
 
-        /// <summary>The oil-can in Dorothy's hand.</summary>
+        /// <summary>The oil-can in Dorothy's hand, hanging by its handle, kept off her skirt as her basket is (CarriedBasket).</summary>
         void HoldCan()
         {
             if (m_OilCan == null || m_Hand == null)
                 return;
-            m_OilCan.SetParent(m_Hand, false);
-            m_OilCan.SetLocalPositionAndRotation(new Vector3(0f, -0.04f, 0.06f), Quaternion.Euler(0f, -40f, 0f));
+            if (m_CanSize <= 0f)
+                m_CanSize = m_OilCan.lossyScale.y;
+            if (m_CanCarry == null)
+                m_CanCarry = m_OilCan.GetComponent<CarriedBasket>();
+            m_CanInHand = true;
+            m_OilCan.SetParent(m_Player.transform, true);
+            m_OilCan.localScale = Vector3.one * (m_CanSize / m_Player.transform.lossyScale.y);
+            if (m_CanCarry != null)
+                m_CanCarry.Hold(CanGrip(), m_Player.transform);
         }
 
         /// <summary>The oil-can in the basket the Scarecrow carries.</summary>
@@ -428,8 +421,23 @@ namespace YBR.Narrative
         {
             if (m_OilCan == null || m_Basket == null)
                 return;
+            m_CanInHand = false;
+            m_CanReach?.LetGo();
+            if (m_CanCarry != null)
+                m_CanCarry.enabled = false;
             m_OilCan.SetParent(m_Basket.transform, false);
             m_OilCan.SetLocalPositionAndRotation(new Vector3(0.12f, 0.55f, 0f), Quaternion.Euler(0f, 30f, 0f));
+        }
+
+        /// <summary>Once the arm has come down, the can goes back to hanging at her side.</summary>
+        IEnumerator CanBackToHanging(float after)
+        {
+            yield return new WaitForSeconds(after);
+            if (!m_CanInHand)
+                yield break;
+            m_CanReach?.LetGo();
+            if (m_CanCarry != null)
+                m_CanCarry.Hold(CanGrip(), m_Player.transform);
         }
 
         // ---- 3-3 ----
@@ -445,44 +453,45 @@ namespace YBR.Narrative
             toHer = toHer.sqrMagnitude > 0.01f ? toHer.normalized : m_TinMan.forward;
             yield return Face(m_Player.transform, m_TinMan.position, 0.25f);
 
-            var animator = m_Player.GetComponentInChildren<Animator>();
-            var pourFrom = at + toHer * 0.22f + Vector3.up * 0.06f;
-            ArmReach reach = null;
-            if (animator != null && animator.isHuman)
+            // Her fist stops a can's spout-length off him, on her side (the can never goes through him), as high as she
+            // can reach: arm's length is all the two-bone lift will give, and his neck is above her head.
+            var animator = DorothyBody;
+            var pourFrom = at + toHer * 0.38f + Vector3.up * 0.06f;
+            var tip = m_OilCan != null ? m_OilCan.Find("SpoutTip") : null;
+            bool holds = m_OilCan != null && m_CanCarry != null && animator != null && animator.isHuman;
+            if (holds)
             {
-                reach = ArmReach.On(animator, true);
-                reach.Raise(pourFrom, 0.55f);
+                m_CanReach = ArmReach.On(animator, true);
+                m_CanCarry.enabled = false;
+                m_CanReach.Hold(m_OilCan, CanGrip(), Vector3.Distance(m_OilCan.position, CanGrip().position));
+                m_CanReach.Raise(pourFrom, 0.55f);
             }
             yield return new WaitForSeconds(0.6f);
 
-            // The can tips over the joint. Its spout is its own +y (the Tripo can, ART-135, stands with it straight up).
-            Quaternion canRest = Quaternion.identity;
-            if (m_OilCan != null)
+            // The can tips about her fist until the spout points at the joint.
+            var upright = m_OilCan != null ? m_OilCan.rotation : Quaternion.identity;
+            if (holds && tip != null)
             {
-                canRest = m_OilCan.localRotation;
-                var from = m_OilCan.rotation;
-                var spout = from * Vector3.up;
-                var tipped = Quaternion.FromToRotation(spout, ((at - m_OilCan.position).normalized + Vector3.down * 0.6f).normalized) * from;
-                for (float t = 0f; t < 0.35f; t += Time.deltaTime)
-                {
-                    m_OilCan.rotation = Quaternion.Slerp(from, tipped, Mathf.SmoothStep(0f, 1f, t / 0.35f));
-                    yield return null;
-                }
-                m_OilCan.rotation = tipped;
+                var palm = CanGrip().position;
+                m_CanReach.Turn(Quaternion.FromToRotation(tip.position - palm, at - palm) * upright, 220f);
             }
+            yield return new WaitForSeconds(0.4f);
             for (int i = 0; i < 4; i++)
             {
                 if (m_OilDrops != null)
                 {
-                    var start = m_OilCan != null ? m_OilCan.position + m_OilCan.rotation * Vector3.up * 0.27f : pourFrom;
+                    var start = tip != null ? tip.position : pourFrom;
                     m_OilDrops.Emit(new ParticleSystem.EmitParams { position = start, velocity = (at - start) * 1.2f, applyShapeToPosition = false }, 1);
                 }
                 AudioDirector.PlayAt("SFX-35", at, 0.28f);
                 yield return new WaitForSeconds(0.34f);
             }
-            if (m_OilCan != null)
-                m_OilCan.localRotation = canRest;
-            reach?.Lower(0.7f);
+            if (holds)
+            {
+                m_CanReach.Turn(upright, 200f);
+                m_CanReach.Lower(0.7f);
+                StartCoroutine(CanBackToHanging(0.75f));
+            }
             yield return new WaitForSeconds(0.35f);
 
             // It takes: the rust comes off in flakes, and the joint glints.
@@ -627,7 +636,6 @@ namespace YBR.Narrative
             yield return RotateLocal(m_TinJaw, Quaternion.Euler(12f, 0f, 0f), 0.5f);
             yield return new WaitForSeconds(0.25f);
             yield return RotateLocal(m_TinJaw, Quaternion.identity, 0.3f);
-            yield return m_Hud.ShowNarration(null, L("ch3_narr_neck"));
             yield return Talking((TinMan, L("ch3_tin_001")), (TinMan, L("ch3_tin_002")));
             m_ScarecrowFollower.Follow(m_Player.transform);
             m_Toto.Follow(m_Player.transform);
@@ -679,7 +687,6 @@ namespace YBR.Narrative
             }
             StartCoroutine(TinBrightens(0.7f));
             ForestAnswers(0.65f, 0.6f);
-            yield return m_Hud.ShowNarration(null, L("ch3_narr_arms"));
             yield return Talking((TinMan, L("ch3_tin_003")), (TinMan, L("ch3_tin_004")));
             m_ScarecrowFollower.Follow(m_Player.transform);
             m_Toto.Follow(m_Player.transform);
@@ -770,7 +777,6 @@ namespace YBR.Narrative
             AudioDirector.PlayAt("SFX-32", m_TinMan.position + Vector3.up * 6f + Vector3.forward * 5f, 0.5f);
             yield return new WaitForSeconds(0.6f);
             AudioDirector.PlayAt("SFX-32", m_TinMan.position + Vector3.up * 7f - Vector3.right * 6f, 0.4f);
-            yield return m_Hud.ShowNarration(null, L("ch3_narr_legs"));
             // Free: onto the NavMesh, a bow of thanks, and the talk that makes him one of the party.
             m_TinAgent.enabled = true;
             if (NavMesh.SamplePosition(m_TinMan.position, out var hit, 2f, NavMesh.AllAreas))
@@ -945,17 +951,11 @@ namespace YBR.Narrative
             m_PlayerCamera.LookAt = dorothyTarget;
             Destroy(cameraTarget.gameObject);
             ShoulderAxe();
-            if (m_BranchCollider != null)
-                m_BranchCollider.enabled = false;
-            if (m_BranchObstacle != null)
-                m_BranchObstacle.enabled = false;
-            yield return new WaitForSeconds(0.4f);
-            yield return m_Hud.ShowNarration(null, L("ch3_narr_chop"));
-            yield return Talking((Scarecrow, L("ch3_sc_008")));
             m_TinFollower.Follow(m_Player.transform);
             m_ScarecrowFollower.Follow(m_Player.transform);
             m_Toto.Follow(m_Player.transform);
             SetPlayerControl(true);
+            StartCoroutine(Musing(3.5f, (Scarecrow, L("ch3_sc_008"))));
         }
 
         bool m_SteeringTin;
@@ -1002,6 +1002,8 @@ namespace YBR.Narrative
         IEnumerator OneSwing(Interactable spot)
         {
             var tree = FindTree(spot);
+            int index = System.Array.IndexOf(m_ChopTrees, spot);
+            var block = m_TreeBlocks != null && index >= 0 && index < m_TreeBlocks.Length ? m_TreeBlocks[index] : null;
             yield return Face(m_TinMan, spot.transform.position, 0.25f);
             var animator = m_TinMan.GetComponentInChildren<Animator>();
             if (m_ChopClip != null && animator != null && animator.runtimeAnimatorController != null)
@@ -1010,6 +1012,8 @@ namespace YBR.Narrative
                 {
                     AudioDirector.PlayAt("SFX-56_chop", spot.transform.position, 0.9f);
                     ChipsFly(spot.transform.position);
+                    if (block != null)
+                        block.SetActive(false);
                     if (tree != null)
                         StartCoroutine(TreeFalls(tree));
                 });
@@ -1021,6 +1025,8 @@ namespace YBR.Narrative
             yield return RotateBoth(Quaternion.Euler(-60f, 0f, 10f), Quaternion.Euler(-60f, 0f, -10f), 0.14f);
             AudioDirector.PlayAt("SFX-56_chop", spot.transform.position, 0.9f);
             ChipsFly(spot.transform.position);
+            if (block != null)
+                block.SetActive(false);
             if (tree != null)
                 StartCoroutine(TreeFalls(tree));
             yield return new WaitForSeconds(0.35f);
@@ -1087,104 +1093,6 @@ namespace YBR.Narrative
 
         // ---- 3-6 ----
 
-        /// <summary>The beetle crawls slowly back and forth across the bricks until he steps on it.</summary>
-        IEnumerator BeetleCrawls()
-        {
-            if (m_Beetle == null)
-                yield break;
-            var home = m_Beetle.position;
-            float t = 0f;
-            while (m_Beetle.gameObject.activeSelf)
-            {
-                t += Time.deltaTime;
-                var p = home + Vector3.right * (Mathf.Sin(t * 0.35f) * 0.9f);
-                p.y = GroundAt(p) + 0.05f;
-                var heading = Mathf.Cos(t * 0.35f) >= 0f ? Vector3.right : Vector3.left;
-                m_Beetle.SetPositionAndRotation(p, Quaternion.LookRotation(heading));
-                yield return null;
-            }
-        }
-
-        /// <summary>
-        /// He steps onto the beetle, stops, and weeps: two tears run down to the hinges of his jaw and
-        /// rust there, so he can only hum again.
-        /// </summary>
-        IEnumerator TheBeetle()
-        {
-            SetPlayerControl(false);
-            m_Toto.Stay();
-            m_ScarecrowFollower.Stay();
-            m_TinFollower.MoveTo(m_Beetle.position, false);
-            yield return WaitUntilOrTimeout(() => m_TinFollower.HasArrived, 7f);
-            m_TinFollower.Stay();
-            m_Beetle.gameObject.SetActive(false);
-            yield return Face(m_Player.transform, m_TinMan.position, 0.4f);
-            yield return Face(m_Scarecrow, m_TinMan.position, 0.4f);
-            yield return m_Hud.ShowNarration(null, L("ch3_narr_beetle"));
-            // The head bows; the tears fall.
-            var rest = m_TinHead.localRotation;
-            yield return RotateLocal(m_TinHead, rest * Quaternion.Euler(22f, 0f, 0f), 0.9f);
-            yield return Tears();
-            foreach (var patch in m_JawRust)
-                if (patch != null)
-                    patch.SetActive(true);
-            yield return m_Hud.ShowNarration(null, L("ch3_narr_tears"));
-            yield return RotateLocal(m_TinHead, rest, 0.6f);
-            yield return Conversation((Dorothy, L("ch3_dor_015")));
-            AudioDirector.PlayAt("SFX-60", m_TinMan.position, 0.8f);
-            yield return Conversation((TinMan, L("ch3_tin_hum_4")), (Scarecrow, L("ch3_sc_009")));
-            HoldCan();
-            SetPlayerControl(true);
-        }
-
-        /// <summary>Two drops slide from the eyes down the face to the jaw hinges, where they stay.</summary>
-        IEnumerator Tears()
-        {
-            if (m_Tears == null || m_Tears.Length == 0)
-                yield break;
-            var starts = new Vector3[m_Tears.Length];
-            for (int i = 0; i < m_Tears.Length; i++)
-            {
-                m_Tears[i].gameObject.SetActive(true);
-                starts[i] = m_Tears[i].localPosition;
-            }
-            const float seconds = 1.8f;
-            for (float t = 0f; t < seconds; t += Time.deltaTime)
-            {
-                float k = Mathf.SmoothStep(0f, 1f, t / seconds);
-                for (int i = 0; i < m_Tears.Length; i++)
-                    m_Tears[i].localPosition = starts[i] + new Vector3(0f, -0.2f * k, 0.01f * Mathf.Sin(Mathf.PI * k));
-                yield return null;
-            }
-            yield return new WaitForSeconds(0.5f);
-            for (int i = 0; i < m_Tears.Length; i++)
-            {
-                m_Tears[i].localPosition = starts[i];
-                m_Tears[i].gameObject.SetActive(false);
-            }
-        }
-
-        /// <summary>The jaw oiled: the lesson he draws, and the question Dorothy asks (the theme).</summary>
-        IEnumerator OilTheJaw()
-        {
-            SetPlayerControl(false);
-            yield return Face(m_Player.transform, m_TinMan.position, 0.3f);
-            yield return Oil(m_TinJaw, m_JawRust);
-            yield return new WaitForSeconds(0.5f);
-            yield return RotateLocal(m_TinJaw, Quaternion.Euler(12f, 0f, 0f), 0.3f);
-            yield return RotateLocal(m_TinJaw, Quaternion.identity, 0.3f);
-            yield return Face(m_TinHead, m_Player.transform.position, 0.3f);
-            yield return Talking((TinMan, L("ch3_tin_012")), (TinMan, L("ch3_tin_013")), (Dorothy, L("ch3_dor_016")), (TinMan, L("ch3_tin_014")));
-            yield return m_Hud.ShowNarration(null, L("ch3_narr_careful"));
-            StowCan();
-            m_TinFollower.Follow(m_Player.transform);
-            m_ScarecrowFollower.Follow(m_Player.transform);
-            m_Toto.Follow(m_Player.transform);
-            SetPlayerControl(true);
-        }
-
-        // ---- 3-7 ----
-
         /// <summary>The forest's fog thins as she walks north out of the trees.</summary>
         IEnumerator FogLifts()
         {
@@ -1202,22 +1110,6 @@ namespace YBR.Narrative
                 yield return null;
             }
             SetFog(open);
-        }
-
-        /// <summary>
-        /// Out of the trees into the open: they stop and look back at the forest a moment, then on. (The far
-        /// green glint of the Emerald City moved to the end of chapter 4, the user, 2026-10-28.)
-        /// </summary>
-        IEnumerator OutOfTheForest()
-        {
-            SetPlayerControl(false);
-            m_Toto.Stay();
-            m_ScarecrowFollower.Stay();
-            m_TinFollower.Stay();
-            var back = m_Player.transform.position - Vector3.forward * 20f;
-            yield return Face(m_Player.transform, back, 0.6f);
-            yield return m_Hud.ShowNarration(null, L("ch3_narr_exit"));
-            yield return Talking((Dorothy, L("ch3_dor_017")), (TinMan, L("ch3_tin_015")), (Scarecrow, L("ch3_sc_010")), (Dorothy, L("ch3_dor_018")));
         }
     }
 }
