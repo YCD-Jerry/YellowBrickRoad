@@ -1,6 +1,6 @@
 // The Kansas evening after ART-004: a peach horizon under mauve banks of cloud, gold where the low sun catches them, and the sun itself
 // just above the prairie. Procedural, so the clouds drift and the sun follows the scene's light. WindController dims it with the storm
-// (_SkyTint, _Exposure) as the vortex closes over it.
+// storm's own gradient (_Storm): dark, and still coloured; the storm's clouds are real ones (OzClouds) in front of it.
 Shader "YBR/GoldenSky"
 {
     Properties
@@ -15,6 +15,11 @@ Shader "YBR/GoldenSky"
         _CloudLit ("Cloud lit", Color) = (1, 0.8, 0.58, 1)
         _Cover ("Cloud cover", Range(0.3, 0.8)) = 0.47
         _Drift ("Cloud drift", Float) = 0.004
+        _Storm ("Storm", Range(0, 1)) = 0
+        _StormHorizon ("Storm horizon", Color) = (0.2, 0.14, 0.13, 1)
+        _StormMiddle ("Storm middle sky", Color) = (0.1, 0.14, 0.17, 1)
+        _StormZenith ("Storm zenith", Color) = (0.07, 0.09, 0.15, 1)
+        _StormBelow ("Storm below the horizon", Color) = (0.03, 0.04, 0.09, 1)
     }
 
     SubShader
@@ -42,6 +47,11 @@ Shader "YBR/GoldenSky"
                 half4 _CloudLit;
                 float _Cover;
                 float _Drift;
+                float _Storm;
+                half4 _StormHorizon;
+                half4 _StormMiddle;
+                half4 _StormZenith;
+                half4 _StormBelow;
             CBUFFER_END
 
             struct Attributes { float4 positionOS : POSITION; };
@@ -125,6 +135,12 @@ Shader "YBR/GoldenSky"
 
                 // Below the horizon: the prairie's far haze.
                 colour = lerp(_Horizon.rgb * 0.9, colour, smoothstep(-0.02, 0.0, d.y));
+
+                // The storm's sky under its clouds: a band of bruised amber low down, deep teal and indigo over it, ink below.
+                half3 storm = lerp(_StormHorizon.rgb, _StormMiddle.rgb, smoothstep(0.0, 0.3, up));
+                storm = lerp(storm, _StormZenith.rgb, smoothstep(0.12, 0.6, up));
+                storm = lerp(_StormBelow.rgb, storm, smoothstep(-0.25, 0.0, d.y));
+                colour = lerp(colour, storm, _Storm);
                 return half4(colour * _SkyTint.rgb * _Exposure, 1.0);
             }
             ENDHLSL

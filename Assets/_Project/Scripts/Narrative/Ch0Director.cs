@@ -83,6 +83,8 @@ namespace YBR.Narrative
         [SerializeField] float m_EmHatchReach = 0.7f;
         [SerializeField] Transform m_TrapdoorHole;
         [SerializeField] Transform m_TrapdoorLid;
+        [Tooltip("The cellar ladder: tucked under the lid until it opens.")]
+        [SerializeField] Transform m_CellarLadder;
         [SerializeField] Transform m_UnderBedSpot;
         [SerializeField] TornadoCutscene m_Tornado;
 
@@ -93,6 +95,9 @@ namespace YBR.Narrative
         [SerializeField] Transform[] m_FlightTotoRunPoints;
         [SerializeField] Transform m_FlightTrapdoorHole;
         [SerializeField] Transform m_FlightTrapdoorLid;
+        [Tooltip("The ladder, still hanging in the hole with the house in the air.")]
+        [SerializeField] Transform m_FlightLadder;
+        [SerializeField] LadderCling m_TotoCling;
         [SerializeField] Interactable m_FlightTrapdoor;
         [SerializeField] Interactable m_FlightBed;
         [Tooltip("Dorothy's bed in the air: she lies down along its length.")]
@@ -609,12 +614,29 @@ namespace YBR.Narrative
             StartCoroutine(RotateLocal(m_TrapdoorLid, Quaternion.Euler(m_LidOpenAngle, 0f, 0f), seconds));
             AudioDirector.PlayAt("SFX-12", m_TrapdoorLid.position);
             AudioDirector.PlayAt("SFX-13", m_TrapdoorLid.position);
+            if (m_CellarLadder != null)
+                StartCoroutine(SlideLadder(m_CellarLadder, LadderTuck, seconds));
+        }
+
+        /// <summary>How far the ladder sits down the hole under a shut lid (m along its rails): its top only stands proud with the lid up.</summary>
+        public const float LadderTuck = 0.56f;
+
+        static IEnumerator SlideLadder(Transform ladder, float along, float seconds)
+        {
+            var from = ladder.position;
+            var to = from + ladder.up * along;
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                ladder.position = Vector3.Lerp(from, to, Mathf.SmoothStep(0f, 1f, t / seconds));
+                yield return null;
+            }
+            ladder.position = to;
         }
 
         /// <summary>
         /// "Quick, Dorothy! Run for the cellar!" Em leaves the washstand for the trap door's free edge (the
         /// side away from its hinge), kneels and pulls the lid up as her hands rise (the kneeling "Pull Plant"), steps over
-        /// the hole and climbs down the ladder (A_Em_ClimbDown played backwards) until she is under the floor.
+        /// the hole onto the ladder and climbs down it into the dark (A_Em_ClimbDown, driven backwards, her hands and feet on its rungs).
         /// Without her clips she walks onto the hole and sinks.
         /// </summary>
         IEnumerator EmClimbsDown()
@@ -646,20 +668,37 @@ namespace YBR.Narrative
             OpenTrapdoor(Mathf.Max(0.3f, m_EmOpenHatch - m_EmHatchLift));
             yield return new WaitForSeconds(Mathf.Max(0f, m_EmOpenHatch - m_EmHatchLift));
 
-            // Up off her knee, over the hole and down the ladder, facing it.
-            m_EmAnimator.CrossFadeInFixedTime("Locomotion", 0.45f);
-            yield return new WaitForSeconds(0.45f);
-            yield return WalkTo(m_Em, hole, 0.8f, disableAtEnd: false, followNavMesh: false, accel: k_PeopleAccel);
-            m_EmAnimator.CrossFadeInFixedTime("ClimbDown", 0.2f);
-            var top = m_Em.position;
-            const float depth = 1.9f, speed = 0.6f;
-            for (float d = 0f; d < depth; d += speed * Time.deltaTime)
+            // Up off her knee and a step down onto the ladder, facing it.
+            m_EmAnimator.SetFloat(k_ClimbTime, 1f);
+            m_EmAnimator.CrossFadeInFixedTime("ClimbDown", 0.55f);
+            yield return new WaitForSeconds(0.2f);
+            var ground = m_Em.position;
+            var top = EmOnLadder(hole, away);
+            for (float t = 0f; t < 0.55f; t += Time.deltaTime)
             {
-                m_Em.position = top + Vector3.down * d;
+                float k = Mathf.SmoothStep(0f, 1f, t / 0.55f);
+                m_Em.position = Vector3.Lerp(ground, top, k) + Vector3.up * (Mathf.Sin(k * Mathf.PI) * 0.06f);
+                yield return null;
+            }
+
+            // Each cycle of the clip goes up one flight of its own (hands, feet and all, EmClimbStep up, EmClimbSlope along), so running
+            // it backwards her limbs stay on their rungs and, when it comes round, she steps down exactly that much in the same frame.
+            for (float phase = 0f; phase < k_EmClimbCycles; phase += Time.deltaTime / k_EmClimbSeconds)
+            {
+                m_EmAnimator.SetFloat(k_ClimbTime, 1f - Mathf.Repeat(phase, 1f));
+                m_Em.position = top + (Vector3.down * EmClimbStep + away * EmClimbSlope) * Mathf.Floor(phase);
                 yield return null;
             }
             m_Em.gameObject.SetActive(false);
         }
+
+        static readonly int k_ClimbTime = Animator.StringToHash("ClimbTime");
+        public const float EmClimbStep = 0.52f, EmClimbSlope = 0.2f;
+        const float k_EmClimbSeconds = 1.2f;
+        const float k_EmClimbCycles = 4.6f;     // the top of her head through the dark at the foot of the shaft
+
+        /// <summary>Em's root with her clip at its end, hands on the ladder's top rung. From the clip's measured hands and feet against Ch0GrayboxBuilder's ladder.</summary>
+        public static Vector3 EmOnLadder(Vector3 hole, Vector3 away) => hole + Vector3.down * 0.396f + away * 0.171f + Vector3.left * 0.015f;
 
         static IEnumerator RotateTo(Transform target, Quaternion to, float seconds)
         {
@@ -692,6 +731,7 @@ namespace YBR.Narrative
             m_Look.SetMaxPitch(30f);       // stay under the ceiling of the flying house
             m_PlayerCamera.PreviousStateIsValid = false;
             m_CameraFx.SwayDegrees = 3.5f;
+            m_Wind.SetCloudBase(m_FlightPlayerSpawn.position.y, below: true);
             m_Wind.SetImmediate(0.9f);
             Sound?.SetAmbience(AudioDirector.Ambience.Flight);
             Sound?.PlayMusic("MUS-05_floating", 3f);
@@ -724,28 +764,44 @@ namespace YBR.Narrative
             m_Toto.MoveTo(edge, run: true);
             yield return WaitUntilOrTimeout(() => m_Toto.HasArrived, 5f);
 
-            // Off the NavMesh and into the hole: only his ear stays above the floor, legs paddling.
+            // Off the NavMesh and into the hole, and he catches the ladder on the way: forepaws over its top rung, head above the floor, hind legs scrabbling.
             m_Toto.Agent.enabled = false;
             if (m_TotoAnim != null)
                 m_TotoAnim.SetPaddling(true);
             var from = m_Toto.transform.position;
-            var to = m_FlightTrapdoorHole.position + Vector3.down * 0.32f;
+            var fromTurn = m_Toto.transform.rotation;
+            TotoOnLadder(m_FlightLadder, out var rung, out var to, out var hanging);
+            m_TotoCling.Grip(rung, m_FlightLadder.right, -m_FlightLadder.up, 0.25f);
             for (float t = 0f; t < 0.35f; t += Time.deltaTime)
             {
-                m_Toto.transform.position = Vector3.Lerp(from, to, t / 0.35f);
+                float k = t / 0.35f;
+                m_Toto.transform.SetPositionAndRotation(Vector3.Lerp(from, to, k) + Vector3.up * (Mathf.Sin(k * Mathf.PI) * 0.12f), Quaternion.Slerp(fromTurn, hanging, k));
                 yield return null;
             }
-            m_Toto.transform.position = to;
+            m_Toto.transform.SetPositionAndRotation(to, hanging);
             AudioDirector.PlayAt("SFX-20", to);
             m_CameraFx.Shake(0.12f, 0.4f);
         }
+
+        /// <summary>Toto on the ladder: the rung his forepaws hold, where his root goes for that, and how he hangs: nose up its rails, belly to them.</summary>
+        public static void TotoOnLadder(Transform ladder, out Vector3 rung, out Vector3 root, out Quaternion hanging)
+        {
+            rung = ladder.TransformPoint(0f, k_TotoRung, 0f);
+            hanging = Quaternion.LookRotation(ladder.up, -ladder.forward);
+            root = rung - hanging * k_TotoPaw;
+        }
+
+        const float k_TotoRung = 0.2185f;       // the ladder's top rung (ladder_build.py), a little above the floor
+        static readonly Vector3 k_TotoPaw = new(0f, 0.05f, 0.27f);
 
         IEnumerator PullTotoBack()
         {
             m_TotoBark.AutoBark = false;
             if (m_Kneeling)
                 Story("PullUp", 0.15f);
+            m_TotoCling.Release(0.15f);
             var from = m_Toto.transform.position;
+            var fromTurn = m_Toto.transform.rotation;
             // Up beside her knee, not into her: she kneels right at the hole's edge.
             var away = Vector3.ProjectOnPlane(m_Player.transform.position - m_FlightTrapdoorHole.position, Vector3.up).normalized;
             var to = m_FlightTrapdoorHole.position + Quaternion.Euler(0f, 62f, 0f) * away * 1.05f;
@@ -753,6 +809,7 @@ namespace YBR.Narrative
             {
                 float k = t / 0.5f;
                 m_Toto.transform.position = Vector3.Lerp(from, to, k) + Vector3.up * Mathf.Sin(k * Mathf.PI) * 0.4f;
+                m_Toto.transform.rotation = Quaternion.Slerp(fromTurn, Quaternion.LookRotation(away), k);
                 yield return null;
             }
             m_Toto.Agent.enabled = true;
@@ -763,6 +820,8 @@ namespace YBR.Narrative
                 m_TotoAnim.SetPaddling(false);
                 m_TotoAnim.WagFor(1.6f);
             }
+            // The lid coming down sends the ladder back down the hole.
+            StartCoroutine(SlideLadder(m_FlightLadder, -LadderTuck, 0.4f));
             yield return RotateLocal(m_FlightTrapdoorLid, Quaternion.identity, 0.4f);
             AudioDirector.PlayAt("SFX-14", m_FlightTrapdoorLid.position);
             m_TotoBark.Bark();

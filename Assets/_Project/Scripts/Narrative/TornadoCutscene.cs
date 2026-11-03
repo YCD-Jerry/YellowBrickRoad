@@ -13,7 +13,7 @@ namespace YBR.Narrative
     /// the air", in the still eye of the cyclone, "as easily as you could carry a feather". One unbroken crane: it starts
     /// low in the yard as the two winds meet and the house shudders, the house tears up with its clod of earth and turns
     /// slowly upward, the camera rises after it and comes level, and the last thing seen is a small house with a lit
-    /// window under the eye, cloud wound round it on every side (YBR/StormVortex). The narration page after it (ART-053) answers that picture.
+    /// window going up into the black cloud. The narration page after it (ART-053) follows.
     /// Every frame is a pure function of its time (<see cref="Pose"/>), so it can be sampled in edit mode. The player can
     /// still look about a little.
     /// </summary>
@@ -28,8 +28,6 @@ namespace YBR.Narrative
         [SerializeField] float m_Duration = 18f;
 
         [Header("The cyclone")]
-        [Tooltip("The sky all round (YBR/StormVortex): its eye leans into the last frame.")]
-        [SerializeField] Transform m_Vortex;
         [SerializeField] Light m_Sun;
         [Tooltip("The dim glow up from the dust, which keeps the earth under the house from going black.")]
         [SerializeField] Light m_Bounce;
@@ -55,7 +53,7 @@ namespace YBR.Narrative
         const float k_Tilt = 7f;                    // degrees: it rides easily, it does not tumble
         const float k_Orbit = 42f;                  // degrees the camera goes round against the cloud
         const float k_StartFov = 50f, k_EndFov = 66f;
-        const float k_EyeLean = 60f;                // degrees the vortex's eye leans into frame, above the house
+        const float k_CloudsFollow = 0.72f;         // how much of the climb the clouds keep ahead of: it gains on them
         const float k_LookX = 26f, k_LookY = 16f;   // how far the player can look off the shot, degrees
 
         static readonly int k_BaseColor = Shader.PropertyToID("_BaseColor");
@@ -181,11 +179,9 @@ namespace YBR.Narrative
             lens.FieldOfView = FieldOfView;
             m_VCam.Lens = lens;
 
-            // The sky: the eye leans into frame, and its light comes down on the roof.
-            float lean = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(6f, 14f, t));
-            var eye = Vector3.Slerp(Vector3.up, Quaternion.AngleAxis(k_EyeLean, Vector3.Cross(Vector3.up, inward)) * Vector3.up, lean);
-            if (m_Vortex != null)
-                m_Vortex.rotation = Quaternion.FromToRotation(Vector3.up, eye);
+            // The light comes down on the roof through the cloud.
+            if (m_Wind != null)
+                m_Wind.SetCloudBase(height * k_CloudsFollow);
             if (m_Sun != null)
             {
                 float light = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1f, 9f, t));
@@ -249,8 +245,8 @@ namespace YBR.Narrative
             m_Debris.gameObject.SetActive(false);
             m_Funnel.Stop();
             m_Dirt.Stop();
-            if (m_Vortex != null)
-                m_Vortex.rotation = Quaternion.identity;
+            if (m_Wind != null)
+                m_Wind.SetCloudBase(0f);
             if (m_Sun != null)
                 m_Sun.transform.rotation = m_SunRotation;
             if (m_Wind != null)
