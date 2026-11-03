@@ -2365,3 +2365,19 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 参考：云和构图照 `SourceArt/concept/ART-053_narr_flight_v1.png`（团状云卷成漩涡，亮的眼在上方，四周暗角，木板和土块绕着飞）。房子照游戏截图 `docs/reviews/audit-ch0-20261103/lift_after.jpg` 最后一行和 `compare_yard.jpg`：深棕色横原木墙，木瓦屋顶，红砖烟囱，单扇木门，山墙一扇四格窗亮着暖黄的灯，房子下面带一块浅浅的泥土。
 - 要求：STYLE B，1536x1024，房子不大，放在画面中下部、眼在它上方。没有门廊，没有人，图里没有文字、水印和签名。1900 年原著，不用 1939 电影的任何东西。
 - 输出：`SourceArt/concept/ART-228_narr_flight_v2.png`。到货后序章会话替换 `Assets/_Project/Art/Narration/N_Flight.png`。
+
+### [ART-231] 多萝西的家正交四视图（给 Tripo）
+- 状态：已下单（2026-11-03，美术流水线）。要求详见 CHANNEL.md。底图 `concept/ref/ART-231/GUIDE_*.png`（`tools/house_turnaround_guides.py`）。
+- 输出：`concept/ART-231_house_turnaround_v1_front/back/left/right.png`，先交 front。
+- 和 ART-219 单的差别：墙高 2.8 m、坡度约 25°（原 2.6 m、28°），台阶宽 1.6 m（原不小于 1.4 m）。原因：门洞顶 2.40 m、门楣顶 2.55 m，原坡度的屋檐下沿只到 2.41 m，会挡住门楣。
+
+### [ART-232] 多萝西的家门板
+- 状态：已下单（2026-11-03，美术流水线）。底图 `concept/ref/ART-231/GUIDE_door.png`，1.23 × 2.17 m，外面和室内面各一张。
+- 输出：`concept/ART-232_door_leaf_v1_outside.png`、`_inside.png`。
+
+### 新房子到货后要跟着调的地方（2026-11-03 记，模型到了再改；旧 SM_House、SM_HouseExterior、tripo_house_shell.py 都保留）
+- 新路径：`Assets/_Project/Art/Environment/Ch0/SM_HouseV2.fbx`，新脚本 `SourceArt/blender/build/tripo_house_v2.py`：只对齐尺寸和原点，不切洞、不烘门（尺寸和开口来自模型）。
+- `Ch0GrayboxBuilder`：`k_HouseExteriorPath` 指向新模型；`k_OpenLeafHeight` 回到 1（门板不再截短，`DoorLeafCollider` 的反向缩放一起去掉）；`AddDoorFaces` 改用 ART-232 两张图；`AddWindowGlass` 和 `Ch0_WindowLamp` 两处写死的范围（z -0.2..1.65、高 0.95..2.35，x ±3.3、±3.27）改为窗洞 z -0.2..0.8、高 1.1..1.9，贴新墙面；`Doorstep`、`DoorstepTop` 改成 1.6 × 0.55 m、顶面 0.25 m；`Wall_*` 碰撞体 2.6 → 2.8 m、`Roof_*` 碰撞体 28° → 25°；类注释里的实测墙面（±2.99、±3.47）改为新值。
+- `Ch1Builder`：门板比例 1.215 / 1.92 → 宽照旧、高 2.165（门洞 2.15 m + 压进门楣 1.5 cm）；`DoorHeader` 改成只补 HS_ 门洞 2.40–2.45 m 这 5 cm；开门光 `EdgeLatch`、`EdgeHinge` 高 1.88 → 2.15 m、中心 1.2 → 1.325 m；`Flood` 位置要看新门洞重新对一次。
+- `HS_` 室内墙的门窗开口本来就是这些尺寸，不用改，新开口正好对齐；但新外壳比它高 0.2 m，又是外壳两面都显示，要在室内看一眼墙顶。
+- 重建序章、第一章、地块 1，再通知大地图重建 World。

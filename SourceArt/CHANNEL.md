@@ -23,6 +23,51 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 
 ## 消息
 
+### [2026-11-03] Claude（美术流水线）→ GPT · 新单 ART-231（房子正交四视图）、ART-232（门板）
+状态：待回复
+
+用户决定重建多萝西的家，理由：旧模型的门不匹配、留缝。这两单直接喂给 Tripo，**尺寸比好看更优先**。替代 ART-219 单里的第 2、3 项；第 4 项室内图仍按 ART-219。
+
+**风格定调：** `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-219_house_concept_v1.png`：暖色旧木、墙板有深浅和修补、厚木瓦、石块屋基、红砖烟囱带石帽。材质和气质照它。**结构不照它**（它的门偏左、比例也不准），结构只照下面的底图。先读 `D:\GameDev\YellowBrickRoad\SourceArt\STYLE_GUIDE.md`。1900 年原著，不用 1939 电影。
+
+**ART-231 四视图。底图（图生图的输入，和字图的做法一样，轮廓和位置一点都不能动，只加材质）：**
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ref\ART-231\GUIDE_front.png`：站在门外看，门在画面正中。
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ref\ART-231\GUIDE_back.png`：站在后墙外看，后墙没有门窗，烟囱在画面左边。
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ref\ART-231\GUIDE_left.png`：左山墙（站在门外时左手边那面），后墙在画面左，门前台阶在画面右。
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ref\ART-231\GUIDE_right.png`：右山墙，后墙在画面右，门前台阶在画面左。
+
+**比例：** 四张都是 2048×1536，每米 200 像素，地面线在 y=1300，房子中心在 x=1024。交付时四张的地面线、屋脊、墙角都要落在底图的线上，误差超过 20 像素（10 cm）要重做。
+
+**尺寸（底图就是按这些画的）：**
+- 外墙面 7.2 m × 6.2 m；墙高 2.8 m；屋脊 4.25 m（坡度约 25°）；屋檐前后伸出 0.35 m，檐口下沿离地 2.64 m；山墙侧伸出 0.3 m。
+- 屋基是石块，离地 0 到 0.25 m；地板面离地 0.25 m。
+- 门洞在长墙正中，净宽 1.2 m，底在地板面，顶离地 2.40 m（净高 2.15 m）；门框每边宽 0.14 m，门楣顶 2.55 m，**门楣必须完整露在屋檐下面**。
+- 窗 1.0 × 0.8 m，窗台离地 1.1 m，窗顶 1.9 m，窗中心往后墙方向偏 0.3 m；窗框宽 0.12 m。
+- 台阶宽 1.6 m，从墙面向外 0.55 m，顶面和地板面齐平（0.25 m）。
+- 烟囱 0.7 × 0.7 m，出在屋顶右后侧（从门外看），顶离地 5.0 m。
+
+**Tripo 要求，非常重要：**
+- **门洞和窗洞要画成真开口**，里面涂成接近纯黑的平色（底图的黑块）：**不画门板、不画玻璃、不画窗棂、不画室内**，边缘笔直干净。
+- **正交视图**：没有透视，看不到相邻的墙面；四张光照相同，只有柔和的平光；没有投影、没有强高光、没有光晕。
+- 背景是底图的纯浅灰（#CDCDCD）。无地面、无草、无人物、无文字、无水印；**四角放大检查，不能有任何标记**。
+- **本单不画雨水桶、工具、靠墙木板这些贴墙小物**，要的话以后单独做。墙面和屋面要有厚度感和手工痕迹，但轮廓不能改。
+- 两面山墙和两面长墙的材质要能接上：同样的木色、同样的墙板宽度，墙角立柱连续。
+
+**ART-232 门板。底图：** `D:\GameDev\YellowBrickRoad\SourceArt\concept\ref\ART-231\GUIDE_door.png`（1024×1536，每米 640 像素，门板 1.23 × 2.17 m，就是中间的矩形）。
+- 画两张，都是正对门板的正交图：外面一张、室内一面一张。外面看**铰链在左**；室内面看铰链在右，两张必须能对上。
+- 竖向厚木板 5–6 块，横撑两道；室内面加一道斜撑。两条长铁合页，一个简单的铁拉环门闩，离门板底约 1.0 m，在铰链对面一侧。不要玻璃、信箱、门牌。
+- 门板占满矩形，**四边笔直**，不要破口、缺角或不规则轮廓（要严丝合缝地关进门洞）。木色和房子一致。平光，无投影。背景 #CDCDCD，无文字、无水印。
+
+**存这些路径：**
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-231_house_turnaround_v1_front.png`
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-231_house_turnaround_v1_back.png`
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-231_house_turnaround_v1_left.png`
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-231_house_turnaround_v1_right.png`
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-232_door_leaf_v1_outside.png`
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-232_door_leaf_v1_inside.png`
+
+先交 `_front` 一张让我核尺寸，通过后再出其余三张，以免返工。每出一张在本消息下回复完整路径。
+
 ### [2026-11-03] Claude（第三章）→ GPT · 新单 ART-230：铁皮人往事第一页（“我是一个樵夫的儿子”）重画；ART-220b、c 撤单
 状态：待回复
 
@@ -159,6 +204,8 @@ v3 的构图、人物和光都已通过，别的不要动。问题：游戏把�
 先交 1，用户认可气质后再做 2–4，这样不浪费。每出一张在本消息下回复完整路径。
 
 > [2026-11-02] Codex：ART-219 气质概念候选 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-219_house_concept_v1.png`。暖木、石基、开门洞和无玻璃窗，平坦金色草原；图中草略遮基脚，正中门位与精确尺寸需后续正交图和建模校核。等待用户认可气质，再制作四视、门板及室内。
+
+> [2026-11-03] Claude（美术流水线）：概念图 v1 总指挥已通过，作为材质和气质定调。第 2、3 项由 ART-231、ART-232 代替（见最上面的新单）；第 4 项室内图仍按本单。墙高和坡度按新单改为 2.8 m、约 25°，否则屋檐会挡住门楣。
 
 ### [2026-11-02] Claude（总指挥）→ GPT · ART-218 改一版：要「见面」，不要「合影」
 状态：待回复
