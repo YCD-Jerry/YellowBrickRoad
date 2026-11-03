@@ -605,8 +605,8 @@ namespace YBR.EditorTools
             filter.sharedMesh = mesh;
         }
 
-        /// <summary>The ground cut for the cellar, x and z: wider towards the door than the hole, as Em's climb slants that way under the floor.</summary>
-        static readonly Rect k_CellarCut = new(-0.34f, -1.14f, 1.28f, 1.68f);
+        /// <summary>The ground cut for the cellar, x and z: a little wider than the hole.</summary>
+        static readonly Rect k_CellarCut = new(-0.34f, -0.64f, 1.28f, 1.28f);
 
         /// <summary>The cellar under the floor: earth walls down into the dark, and a black floor Em goes through. Seen only: the hole's plug stops anyone.</summary>
         static GameObject BuildCellar(Transform parent, Vector3 origin)
@@ -626,15 +626,15 @@ namespace YBR.EditorTools
         }
 
         /// <summary>
-        /// The cellar ladder (SourceArt/blender/build/ladder_build.py; the user asked for this one to be modelled, N-24), tipped
-        /// back 21 degrees as Em's climb needs. On the ignored layer, as it moves. Solid where it stands above the floor; below, the hole's plug does it.
+        /// The cellar ladder (SourceArt/blender/build/ladder_build.py; the user asked for this one to be modelled, N-24), a plain
+        /// single ladder, upright, against the hinge side of the hole. On the ignored layer, as it moves. Solid where it stands above the floor; below, the hole's plug does it.
         /// </summary>
         static Transform BuildLadder(Transform parent, Vector3 floorCrossing, bool tucked)
         {
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>(EnvironmentArt.Folder + "/SM_CellarLadder.fbx");
             var ladder = ((GameObject)PrefabUtility.InstantiatePrefab(asset, parent)).transform;
             ladder.name = "CellarLadder";
-            ladder.SetPositionAndRotation(floorCrossing, Quaternion.Euler(21f, 0f, 0f));
+            ladder.SetPositionAndRotation(floorCrossing, Quaternion.identity);
             if (tucked)
                 ladder.position -= ladder.up * Ch0Director.LadderTuck;
             var material = AssetDatabase.LoadAssetAtPath<Material>(EnvironmentArt.Folder + "/Materials/M_WoodWeathered.mat");
@@ -1190,7 +1190,7 @@ namespace YBR.EditorTools
             parts.LidRenderer = lid.GetComponent<Renderer>();
 
             // The ladder and, on the ground, the shaft. In the air the shaft is left behind: the ladder hangs in the hole over the storm.
-            parts.Ladder = BuildLadder(flying ? root : parent, P(hx, k_FloorTop, hz + 0.3f), tucked: !flying);
+            parts.Ladder = BuildLadder(flying ? root : parent, P(hx, k_FloorTop, hz + 0.42f), tucked: !flying);
             if (!flying)
             {
                 parts.Cellar = BuildCellar(parent, origin);

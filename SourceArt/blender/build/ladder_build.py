@@ -1,10 +1,9 @@
 """The cellar ladder of Uncle Henry's house (playtest N-24; the user asked for this one to be modelled in Blender, no Tripo).
-Home-made: two rough-hewn rails, not quite straight, with round rungs pushed through them and showing a little past
-the far side. Rung spacing comes from Em's climbing clip: her hands and feet rise 0.52 m a cycle, two rungs, at 21
-degrees from upright, so 0.2785 m along the rails. Rails stand 0.41 m apart, where the clip's hands are.
+A plain single ladder that stands upright (the user: not an A-frame). Home-made: two rough-hewn rails, not quite straight,
+with round rungs pushed through them and showing a little past the far side. Rung spacing comes from Em's climbing clip:
+her hands and feet go 0.557 m a cycle, two rungs, so 0.2785 m. Rails stand 0.41 m apart, where the clip's hands are.
 
-Coordinates: Blender X across, Z along the rails (Unity tips the whole ladder 21 degrees), origin where the rails
-cross the floor. Rung k is at z = -0.06 + 0.2785 k. UVs are 1 unit = 1 m with the grain along the wood, for M_WoodWeathered.
+Coordinates: Blender X across, Z up the rails, origin where the rails cross the floor. Rung k is at z = -0.06 + 0.2785 k. UVs are 1 unit = 1 m with the grain along the wood, for M_WoodWeathered.
 Exported for Unity with the house/yard settings (-Z forward, Y up).
 
 Headless:  blender -b --factory-startup --python ladder_build.py -- --root D:/GameDev/YellowBrickRoad

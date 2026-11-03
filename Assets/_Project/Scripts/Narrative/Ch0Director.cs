@@ -615,19 +615,20 @@ namespace YBR.Narrative
             AudioDirector.PlayAt("SFX-12", m_TrapdoorLid.position);
             AudioDirector.PlayAt("SFX-13", m_TrapdoorLid.position);
             if (m_CellarLadder != null)
-                StartCoroutine(SlideLadder(m_CellarLadder, LadderTuck, seconds));
+                StartCoroutine(SlideLadder(m_CellarLadder, LadderTuck, seconds, 0.5f, 1f));
         }
 
         /// <summary>How far the ladder sits down the hole under a shut lid (m along its rails): its top only stands proud with the lid up.</summary>
         public const float LadderTuck = 0.56f;
 
-        static IEnumerator SlideLadder(Transform ladder, float along, float seconds)
+        /// <summary>Slides between `start` and `end` of `seconds` (fractions): the ladder keeps out of the way of the lid swinging over it.</summary>
+        static IEnumerator SlideLadder(Transform ladder, float along, float seconds, float start, float end)
         {
             var from = ladder.position;
             var to = from + ladder.up * along;
             for (float t = 0f; t < seconds; t += Time.deltaTime)
             {
-                ladder.position = Vector3.Lerp(from, to, Mathf.SmoothStep(0f, 1f, t / seconds));
+                ladder.position = Vector3.Lerp(from, to, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(start, end, t / seconds)));
                 yield return null;
             }
             ladder.position = to;
@@ -673,32 +674,38 @@ namespace YBR.Narrative
             m_EmAnimator.CrossFadeInFixedTime("ClimbDown", 0.55f);
             yield return new WaitForSeconds(0.2f);
             var ground = m_Em.position;
+            var standing = m_Em.rotation;
+            var climbing = standing * Quaternion.Euler(-EmClimbLean, 0f, 0f);
             var top = EmOnLadder(hole, away);
             for (float t = 0f; t < 0.55f; t += Time.deltaTime)
             {
                 float k = Mathf.SmoothStep(0f, 1f, t / 0.55f);
-                m_Em.position = Vector3.Lerp(ground, top, k) + Vector3.up * (Mathf.Sin(k * Mathf.PI) * 0.06f);
+                m_Em.SetPositionAndRotation(Vector3.Lerp(ground, top, k) + Vector3.up * (Mathf.Sin(k * Mathf.PI) * 0.06f), Quaternion.Slerp(standing, climbing, k));
                 yield return null;
             }
 
-            // Each cycle of the clip goes up one flight of its own (hands, feet and all, EmClimbStep up, EmClimbSlope along), so running
-            // it backwards her limbs stay on their rungs and, when it comes round, she steps down exactly that much in the same frame.
+            // Each cycle of the clip goes up one flight of its own, two rungs, hands, feet and all, so running it backwards
+            // her limbs stay on their rungs and, when it comes round, she steps down exactly that much in the same frame.
             for (float phase = 0f; phase < k_EmClimbCycles; phase += Time.deltaTime / k_EmClimbSeconds)
             {
                 m_EmAnimator.SetFloat(k_ClimbTime, 1f - Mathf.Repeat(phase, 1f));
-                m_Em.position = top + (Vector3.down * EmClimbStep + away * EmClimbSlope) * Mathf.Floor(phase);
+                m_Em.position = top + Vector3.down * (EmClimbStep * Mathf.Floor(phase));
                 yield return null;
             }
             m_Em.gameObject.SetActive(false);
         }
 
         static readonly int k_ClimbTime = Animator.StringToHash("ClimbTime");
-        public const float EmClimbStep = 0.52f, EmClimbSlope = 0.2f;
+        /// <summary>
+        /// The clip climbs a ladder that leans 21 degrees (0.52 m up and 0.2 m on each cycle). The cellar's stands upright
+        /// (the user, N-24), so she is tipped back by that much, all of her, which keeps every hand and foot where it was on the rungs.
+        /// </summary>
+        public const float EmClimbStep = 0.557f, EmClimbLean = 21f;
         const float k_EmClimbSeconds = 1.2f;
-        const float k_EmClimbCycles = 4.6f;     // the top of her head through the dark at the foot of the shaft
+        const float k_EmClimbCycles = 4.1f;     // the top of her head through the dark at the foot of the shaft
 
         /// <summary>Em's root with her clip at its end, hands on the ladder's top rung. From the clip's measured hands and feet against Ch0GrayboxBuilder's ladder.</summary>
-        public static Vector3 EmOnLadder(Vector3 hole, Vector3 away) => hole + Vector3.down * 0.396f + away * 0.171f + Vector3.left * 0.015f;
+        public static Vector3 EmOnLadder(Vector3 hole, Vector3 away) => hole + Vector3.down * 0.539f - away * 0.122f + Vector3.left * 0.015f;
 
         static IEnumerator RotateTo(Transform target, Quaternion to, float seconds)
         {
@@ -821,7 +828,7 @@ namespace YBR.Narrative
                 m_TotoAnim.WagFor(1.6f);
             }
             // The lid coming down sends the ladder back down the hole.
-            StartCoroutine(SlideLadder(m_FlightLadder, -LadderTuck, 0.4f));
+            StartCoroutine(SlideLadder(m_FlightLadder, -LadderTuck, 0.4f, 0f, 0.5f));
             yield return RotateLocal(m_FlightTrapdoorLid, Quaternion.identity, 0.4f);
             AudioDirector.PlayAt("SFX-14", m_FlightTrapdoorLid.position);
             m_TotoBark.Bark();

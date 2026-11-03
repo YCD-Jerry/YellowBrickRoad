@@ -35,19 +35,19 @@ lid.localRotation = UnityEngine.Quaternion.Euler(so.FindProperty("m_LidOpenAngle
 ladder.position += ladder.up * YBR.Narrative.Ch0Director.LadderTuck;
 var away = UnityEngine.Vector3.ProjectOnPlane(hole.position - lid.position, UnityEngine.Vector3.up).normalized;
 var top = YBR.Narrative.Ch0Director.EmOnLadder(hole.position, away);
-em.rotation = UnityEngine.Quaternion.LookRotation(-away);
+em.rotation = UnityEngine.Quaternion.LookRotation(-away) * UnityEngine.Quaternion.Euler(-YBR.Narrative.Ch0Director.EmClimbLean, 0f, 0f);
 var work = go.AddComponent<UnityEngine.Light>(); work.type = UnityEngine.LightType.Point; work.range = 6f; work.intensity = 3f; work.color = new UnityEngine.Color(1f, 0.95f, 0.85f);
 ea.Rebind(); ea.Play("ClimbDown", 0, 0f);
 var phases = new[] { 0f, 0.3f, 0.6f, 1.0f, 1.5f, 2.2f };
-var side = new UnityEngine.Vector3(0.55f, -0.75f, -0.75f);
+var side = new UnityEngine.Vector3(0.55f, -0.8f, -0.5f);
 cam.fieldOfView = 75f;
 for (int c = 0; c < phases.Length; c++)
 {
     float p = phases[c];
     ea.SetFloat("ClimbTime", 1f - UnityEngine.Mathf.Repeat(p, 1f));
     ea.Update(0.02f);
-    em.position = top + (UnityEngine.Vector3.down * YBR.Narrative.Ch0Director.EmClimbStep + away * YBR.Narrative.Ch0Director.EmClimbSlope) * UnityEngine.Mathf.Floor(p);
-    Look(hole.position + side, hole.position + new UnityEngine.Vector3(-0.1f, -0.35f, 0.1f));
+    em.position = top + UnityEngine.Vector3.down * (YBR.Narrative.Ch0Director.EmClimbStep * UnityEngine.Mathf.Floor(p));
+    Look(hole.position + side, hole.position + new UnityEngine.Vector3(-0.1f, -0.45f, 0.3f));
     Grab(0, c);
     // Through a cut-away: a low camera in the room, looking across at her hands on the rungs.
     var lh = ea.GetBoneTransform(UnityEngine.HumanBodyBones.LeftHand); var rh = ea.GetBoneTransform(UnityEngine.HumanBodyBones.RightHand);
@@ -62,7 +62,7 @@ for (int c = 0; c < phases.Length; c++)
     float p = phases[c] * 2.2f;
     ea.SetFloat("ClimbTime", 1f - UnityEngine.Mathf.Repeat(p, 1f));
     ea.Update(0.02f);
-    em.position = top + (UnityEngine.Vector3.down * YBR.Narrative.Ch0Director.EmClimbStep + away * YBR.Narrative.Ch0Director.EmClimbSlope) * UnityEngine.Mathf.Floor(p);
+    em.position = top + UnityEngine.Vector3.down * (YBR.Narrative.Ch0Director.EmClimbStep * UnityEngine.Mathf.Floor(p));
     cam.fieldOfView = 42f;
     Look(hole.position + new UnityEngine.Vector3(0.1f, 1.7f, -1.25f), hole.position + UnityEngine.Vector3.down * 0.6f);
     Grab(1, c);
@@ -92,6 +92,7 @@ for (int c = 0; c < Cols; c++)
     var pl = cling.GetType().GetField("m_PawL", flags).GetValue(cling) as UnityEngine.Transform;
     if (c == 0) log.AppendLine($"toto root {toto.position} rung {rung} pawL dist {UnityEngine.Vector3.Distance(pl.position, rung - fl2.right * 0.075f):0.000}");
 }
+work.intensity = 0.8f;
 var close = new[] { new UnityEngine.Vector3(-0.55f, 0.05f, -0.1f), new UnityEngine.Vector3(0.55f, 0.15f, 0.0f), new UnityEngine.Vector3(0.05f, 0.75f, -0.55f), new UnityEngine.Vector3(-0.3f, -0.55f, -0.35f), new UnityEngine.Vector3(0.45f, -0.4f, -0.45f), new UnityEngine.Vector3(0.1f, 2.1f, -0.75f) };
 for (int c = 0; c < close.Length; c++)
 {
