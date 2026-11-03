@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>黄砖路 · 剧情编辑器</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f6f3ec;
+  --panel: #fbf9f4;
+  --card: #fffdf9;
+  --ink: #2a2723;
+  --ink-2: #5e5850;
+  --ink-3: #8f887d;
+  --line: #e4ded2;
+  --line-2: #d3cbbc;
+  --accent: #2f6f5e;
+  --accent-soft: #e1eee9;
+  --warn: #9a5b00;
+  --warn-bg: #fdf1dc;
+  --bad: #a83a2c;
+  --bad-bg: #fbe8e4;
+  --s-orig: #b4560f;     --s-orig-bg: #fbe7d3;
+  --s-none: #6d675d;     --s-none-bg: #eeeae1;
+  --s-rewrite: #2d5f9e;  --s-rewrite-bg: #e2ebf7;
+  --s-part: #3e7f6c;     --s-part-bg: #e3f0ea;
+  --s-book: #4a6b3a;     --s-book-bg: #e9f0e0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #1d1c19; --panel: #23211e; --card: #292723; --ink: #ece7dd; --ink-2: #b6afa2; --ink-3: #868074;
+    --line: #38352f; --line-2: #4a463e; --accent: #7cc4ae; --accent-soft: #24382f;
+    --warn: #e6b567; --warn-bg: #3a2f1b; --bad: #ec8f80; --bad-bg: #3d231e;
+    --s-orig: #eda76a; --s-orig-bg: #40291a; --s-none: #b3ac9f; --s-none-bg: #35322c;
+    --s-rewrite: #8fb6ea; --s-rewrite-bg: #212f42; --s-part: #84c9b2; --s-part-bg: #20352d;
+    --s-book: #a9c88f; --s-book-bg: #2a3423;
+  }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 14px/1.6 "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+  display: grid; grid-template-columns: 252px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: "side top" "side main"; overflow: hidden;
+}
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* 左栏 */
+#side { grid-area: side; background: var(--panel); border-right: 1px solid var(--line); overflow-y: auto; padding: 18px 10px 40px; }
+#side h1 { font-size: 16px; margin: 0 8px 14px; font-weight: 600; letter-spacing: .02em; }
+.nav-item { display: flex; align-items: baseline; gap: 6px; width: 100%; text-align: left; background: none; border: 0; border-radius: 6px; padding: 5px 8px; color: var(--ink-2); }
+.nav-item:hover { background: var(--line); color: var(--ink); }
+.nav-item.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.nav-item .n { margin-left: auto; font-size: 12px; color: var(--ink-3); font-weight: 400; font-variant-numeric: tabular-nums; }
+.nav-chapter { font-weight: 600; color: var(--ink); margin-top: 6px; }
+.nav-chapter small { font-weight: 400; color: var(--ink-3); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.nav-sub { padding-left: 20px; font-size: 13.5px; }
+.nav-sub2 { padding-left: 34px; font-size: 13px; }
+
+/* 顶栏 */
+#top { grid-area: top; background: var(--panel); border-bottom: 1px solid var(--line); padding: 12px 24px 10px; }
+.row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+#search { flex: 1 1 240px; min-width: 160px; max-width: 420px; padding: 6px 10px; border: 1px solid var(--line-2); border-radius: 7px; background: var(--card); }
+#speaker { padding: 6px 8px; border: 1px solid var(--line-2); border-radius: 7px; background: var(--card); max-width: 170px; }
+.btn { border: 1px solid var(--line-2); background: var(--card); border-radius: 7px; padding: 5px 12px; }
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+#changesBtn { margin-left: auto; }
+#changesBtn.has { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; align-items: center; }
+.chip { border: 1px solid var(--line); background: transparent; color: var(--ink-2); border-radius: 999px; padding: 1px 10px; font-size: 12.5px; }
+.chip:hover { border-color: var(--line-2); color: var(--ink); }
+.chip.on { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.chip .n { opacity: .65; margin-left: 3px; font-variant-numeric: tabular-nums; }
+.chip-gap { width: 10px; }
+#hint { margin-top: 8px; font-size: 12.5px; color: var(--ink-3); }
+#hint code { font: 12px Consolas, monospace; color: var(--ink-2); }
+
+/* 中间 */
+#main { grid-area: main; overflow-y: auto; padding: 20px 24px 120px; scroll-behavior: auto; }
+#list { max-width: 820px; margin: 0 auto; }
+.view-title { font-size: 19px; font-weight: 600; margin: 0 0 2px; }
+.view-sub { color: var(--ink-3); font-size: 13px; margin: 0 0 18px; }
+.chapter-head { font-size: 17px; font-weight: 600; margin: 30px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line-2); }
+.section-head { font-size: 12.5px; color: var(--ink-3); margin: 22px 2px 8px; }
+.empty { color: var(--ink-3); padding: 48px 0; text-align: center; }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 11px 16px 9px; margin-bottom: 9px; content-visibility: auto; contain-intrinsic-size: auto 130px; }
+.card:focus-within { border-color: var(--line-2); box-shadow: 0 1px 8px rgba(60, 50, 30, .07); }
+.card.marked-delete { background: var(--bad-bg); }
+.card.marked-delete .zh, .card.marked-delete .en { text-decoration: line-through; text-decoration-color: var(--bad); text-decoration-thickness: 1px; }
+.head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 3px; min-height: 22px; }
+.who { font-weight: 600; font-size: 13.5px; color: var(--ink); background: none; border: 0; padding: 0; }
+.who.link:hover { color: var(--accent); text-decoration: underline; }
+.who.narr { font-weight: 400; color: var(--ink-3); }
+.src { font-size: 11.5px; padding: 0 7px; border-radius: 4px; line-height: 18px; white-space: nowrap; }
+.src-原创 { color: var(--s-orig); background: var(--s-orig-bg); font-weight: 600; }
+.src-未标注 { color: var(--s-none); background: var(--s-none-bg); }
+.src-改写 { color: var(--s-rewrite); background: var(--s-rewrite-bg); }
+.src-原著节选 { color: var(--s-part); background: var(--s-part-bg); }
+.src-原著 { color: var(--s-book); background: var(--s-book-bg); }
+.cat { font-size: 11.5px; color: var(--ink-3); }
+.key { margin-left: auto; font: 11.5px Consolas, "Cascadia Mono", monospace; color: var(--ink-3); user-select: all; overflow-wrap: anywhere; text-align: right; }
+.state { font-size: 12px; color: var(--accent); white-space: nowrap; }
+.state.err { color: var(--bad); }
+
+.edit { display: block; width: 100%; border-radius: 5px; margin: 0 -6px; padding: 2px 6px; width: calc(100% + 12px); white-space: pre-wrap; overflow-wrap: anywhere; min-height: 1.5em; outline: 0; cursor: text; }
+.edit:hover { background: var(--bg); }
+.edit:focus { background: var(--bg); box-shadow: inset 0 0 0 1px var(--line-2); }
+.edit:empty::before { content: attr(data-empty); color: var(--ink-3); }
+.edit.dirty { box-shadow: inset 2px 0 0 var(--accent); }
+.zh { font-size: 16.5px; line-height: 1.8; color: var(--ink); letter-spacing: .01em; }
+.en { font: 14px/1.6 Georgia, "Times New Roman", "Microsoft YaHei UI", serif; color: var(--ink-2); margin-top: 2px; }
+.warn { margin: 6px 0 2px; padding: 4px 9px; font-size: 12.5px; background: var(--warn-bg); color: var(--warn); border-radius: 5px; }
+.conflict { margin: 6px 0 2px; padding: 6px 9px; font-size: 12.5px; background: var(--bad-bg); color: var(--bad); border-radius: 5px; }
+.conflict button { margin-left: 6px; font-size: 12px; padding: 0 8px; }
+.foot { display: flex; align-items: flex-start; gap: 12px; margin-top: 6px; font-size: 12.5px; color: var(--ink-3); }
+.note { flex: 1; border: 0; background: none; resize: none; padding: 1px 6px; margin-left: -6px; border-radius: 5px; min-height: 22px; font-size: 12.5px; line-height: 1.5; color: var(--warn); white-space: pre-wrap; overflow-wrap: anywhere; outline: 0; cursor: text; }
+.note:empty::before { content: "备注给 Claude…"; color: var(--ink-3); opacity: .75; }
+.note:hover { background: var(--bg); }
+.note:focus { background: var(--bg); box-shadow: inset 0 0 0 1px var(--line-2); }
+.del { display: inline-flex; gap: 4px; align-items: center; white-space: nowrap; cursor: pointer; line-height: 22px; }
+.del input { margin: 0; accent-color: var(--bad); }
+.del.on { color: var(--bad); }
+
+/* 差异 */
+#drawer { position: fixed; inset: 0; background: rgba(20, 16, 10, .35); display: none; z-index: 20; }
+#drawer.open { display: block; }
+#drawerBox { position: absolute; top: 0; right: 0; bottom: 0; width: min(720px, 100%); background: var(--panel); border-left: 1px solid var(--line-2); display: flex; flex-direction: column; }
+#drawerHead { display: flex; align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--line); gap: 12px; }
+#drawerHead h2 { font-size: 16px; margin: 0; font-weight: 600; }
+#drawerBody { overflow-y: auto; padding: 14px 20px 40px; flex: 1; }
+.diff { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 9px 13px; margin-bottom: 9px; }
+.diff-head { display: flex; gap: 8px; align-items: baseline; font-size: 12.5px; color: var(--ink-3); margin-bottom: 4px; }
+.diff-head .go { background: none; border: 0; padding: 0; font: 12.5px Consolas, monospace; color: var(--accent); }
+.diff-head .go:hover { text-decoration: underline; }
+.diff-head .undo { margin-left: auto; font-size: 12px; padding: 0 8px; }
+.old, .new { padding: 2px 8px; border-radius: 4px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.7; }
+.old { background: var(--bad-bg); color: var(--ink-2); }
+.new { background: var(--accent-soft); margin-top: 3px; }
+.old mark, .new mark { background: none; color: inherit; font-weight: 700; }
+.old mark { text-decoration: line-through; }
+
+@media (max-width: 760px) {
+  body { grid-template-columns: 1fr; grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "side" "top" "main"; }
+  #side { max-height: 30vh; border-right: 0; border-bottom: 1px solid var(--line); }
+  #top, #main { padding-left: 16px; padding-right: 16px; }
+}
+</style>
+</head>
+<body>
+<nav id="side" aria-label="章节"><h1>黄砖路 · 剧情编辑器</h1><div id="tree"></div></nav>
+
+<header id="top">
+  <div class="row">
+    <input id="search" type="search" placeholder="全文搜索（中文、英文、key、备注，搜遍全部章节）" autocomplete="off">
+    <select id="speaker" aria-label="说话人"></select>
+    <button class="btn" id="changesBtn">本次改动 0</button>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div id="hint">改完要在 Unity 里跑 <code>YBR/Setup/3. Import Localization Tables</code>，或告诉 Claude，游戏里才会变。英文太长可能放不下，这里不检查，进游戏看一眼。</div>
+</header>
+
+<main id="main"><div id="list"></div></main>
+
+<div id="drawer" role="dialog" aria-label="本次所有改动">
+  <div id="drawerBox">
+    <div id="drawerHead"><h2 id="drawerTitle">本次所有改动</h2><button class="btn" id="drawerClose" style="margin-left:auto">关闭</button></div>
+    <div id="drawerBody"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+// ---------- 状态 ----------
+const state = {
+  entries: [], byKey: new Map(), chapters: [], categories: [], sources: [],
+  notes: {}, changes: [], stamps: null,
+  scope: { file: null, category: null, speaker: null }, // file=null 是全部章节
+  source: null, flag: null, speakerFilter: "", query: "",
+};
+const OPEN_KEY = "story_editor_scope";
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+
+const SOURCE_TIPS = {
+  "原创": "章文档标成空白或“我们加的”：原著里没有，是 Claude 写的",
+  "未标注": "章文档没提到这条（后来加的，或目标、提示这类）。没有人声称它来自原著，多半也是 Claude 写的",
+  "改写": "原著有这件事，台词是 Claude 按原著写的",
+  "原著节选": "原著的词句，删掉了中间的部分",
+  "原著": "章文档说是照抄原著的英文；中文是我们自己译的",
+};
+// “Claude 写的”= 原创 + 未标注，单独的一个筛选项
+const CLAUDE = "__claude__";
+const isClaude = (e) => e.source === "原创" || e.source === "未标注";
+
+// ---------- 接口 ----------
+async function api(path, body) {
+  const options = body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {};
+  const reply = await fetch(path, options);
+  const data = await reply.json();
+  if (!reply.ok) throw new Error(data.error || reply.status);
+  return data;
+}
+
+async function load() {
+  const data = await api("/api/data");
+  state.entries = data.entries;
+  state.byKey = new Map(data.entries.map((e) => [e.key, e]));
+  state.chapters = data.chapters;
+  state.categories = data.categories;
+  state.sources = data.sources;
+  state.notes = data.notes;
+  state.changes = data.changes;
+  state.stamps = data.stamps;
+  state.notesFile = data.notesFile;
+}
+
+// ---------- 筛选 ----------
+function inScope(e) {
+  const s = state.scope;
+  if (state.query) return true; // 搜索总是搜全部章节
+  if (s.file && e.file !== s.file) return false;
+  if (s.category && e.category !== s.category) return false;
+  if (s.speaker && e.speaker !== s.speaker) return false;
+  return true;
+}
+function matchSource(e) {
+  if (!state.source) return true;
+  return state.source === CLAUDE ? isClaude(e) : e.source === state.source;
+}
+function matchFlag(e) {
+  const note = state.notes[e.key];
+  if (state.flag === "note") return !!(note && note.note);
+  if (state.flag === "delete") return !!(note && note.delete);
+  return true;
+}
+function matchQuery(e) {
+  if (!state.query) return true;
+  const q = state.query.toLowerCase();
+  const note = state.notes[e.key];
+  return [e.zh, e.en, e.key, e.speaker, note && note.note].some((t) => t && t.toLowerCase().includes(q));
+}
+function visible() {
+  return state.entries.filter((e) => inScope(e) && matchSource(e) && matchFlag(e) && matchQuery(e)
+    && (!state.speakerFilter || e.speaker === state.speakerFilter));
+}
+
+// ---------- 左栏 ----------
+function renderTree() {
+  const tree = $("tree");
+  tree.textContent = "";
+  const s = state.scope;
+  const item = (cls, label, count, on, click, extra) => {
+    const b = el("button", "nav-item " + cls + (on ? " on" : ""));
+    b.append(el("span", "", label));
+    if (extra) b.append(el("small", "", extra));
+    b.append(el("span", "n", count));
+    b.onclick = click;
+    tree.append(b);
+  };
+  item("nav-chapter", "全部章节", state.entries.length, !s.file && !state.query, () => go({}));
+  for (const chapter of state.chapters) {
+    const rows = state.entries.filter((e) => e.file === chapter.id);
+    const open = s.file === chapter.id;
+    const subtitle = chapter.title.includes("·") ? chapter.title.split("·").pop().trim() : "";
+    item("nav-chapter", chapter.label, rows.length, open && !s.category, () => go({ file: chapter.id }), subtitle);
+    if (!open) continue;
+    for (const category of state.categories) {
+      const inCat = rows.filter((e) => e.category === category);
+      if (!inCat.length) continue;
+      item("nav-sub", category, inCat.length, s.category === category && !s.speaker, () => go({ file: chapter.id, category }));
+      if (category === "对白" && s.category === "对白") {
+        const speakers = [];
+        for (const e of inCat) if (!speakers.includes(e.speaker)) speakers.push(e.speaker);
+        speakers.sort((a, b) => inCat.filter((e) => e.speaker === b).length - inCat.filter((e) => e.speaker === a).length);
+        for (const name of speakers) {
+          item("nav-sub2", name, inCat.filter((e) => e.speaker === name).length, s.speaker === name,
+            () => go({ file: chapter.id, category, speaker: name }));
+        }
+      }
+    }
+  }
+}
+
+function go(scope) {
+  state.scope = { file: scope.file || null, category: scope.category || null, speaker: scope.speaker || null };
+  state.query = "";
+  $("search").value = "";
+  state.speakerFilter = "";
+  try { localStorage.setItem(OPEN_KEY, JSON.stringify(state.scope)); } catch (e) { /* 无痕窗口 */ }
+  renderAll();
+  $("main").scrollTop = 0;
+}
+
+// ---------- 顶栏 ----------
+function renderChips() {
+  const box = $("chips");
+  box.textContent = "";
+  const base = state.entries.filter((e) => inScope(e) && matchFlag(e) && matchQuery(e) && (!state.speakerFilter || e.speaker === state.speakerFilter));
+  const chip = (label, value, count, tip) => {
+    const b = el("button", "chip" + (state.source === value ? " on" : ""));
+    b.append(el("span", "", label), el("span", "n", count));
+    if (tip) b.title = tip;
+    b.onclick = () => { state.source = state.source === value ? null : value; renderAll(); $("main").scrollTop = 0; };
+    box.append(b);
+  };
+  chip("全部来源", null, base.length);
+  chip("Claude 写的", CLAUDE, base.filter(isClaude).length, "原创 + 未标注：没有人声称它来自原著的所有文字");
+  for (const source of state.sources) chip(source, source, base.filter((e) => e.source === source).length, SOURCE_TIPS[source]);
+  box.append(el("span", "chip-gap"));
+  const flagChip = (label, value, count) => {
+    const b = el("button", "chip" + (state.flag === value ? " on" : ""));
+    b.append(el("span", "", label), el("span", "n", count));
+    b.onclick = () => { state.flag = state.flag === value ? null : value; renderAll(); $("main").scrollTop = 0; };
+    box.append(b);
+  };
+  const notes = Object.values(state.notes);
+  flagChip("有备注", "note", notes.filter((n) => n.note).length);
+  flagChip("想删掉", "delete", notes.filter((n) => n.delete).length);
+}
+
+function renderSpeakers() {
+  const select = $("speaker");
+  const rows = state.entries.filter(inScope);
+  const counts = new Map();
+  for (const e of rows) if (e.speaker) counts.set(e.speaker, (counts.get(e.speaker) || 0) + 1);
+  const names = [...counts.keys()].sort((a, b) => counts.get(b) - counts.get(a));
+  select.textContent = "";
+  select.append(new Option("所有说话人", ""));
+  for (const name of names) select.append(new Option(`${name}（${counts.get(name)}）`, name));
+  if (!counts.has(state.speakerFilter)) state.speakerFilter = "";
+  select.value = state.speakerFilter;
+}
+
+function renderChangesButton() {
+  const count = state.changes.length;
+  const button = $("changesBtn");
+  const warned = state.changes.filter((c) => c.warnings && c.warnings.length).length;
+  button.textContent = `本次改动 ${count}` + (warned ? ` · ${warned} 条要看` : "");
+  button.classList.toggle("has", count > 0);
+}
+
+// ---------- 卡片 ----------
+function editable(entry, field, cls, placeholder) {
+  const box = el("div", "edit " + cls);
+  const text = entry[field];
+  box.textContent = text;
+  box.dataset.empty = placeholder;
+  box.dataset.key = entry.key;
+  box.dataset.field = field;
+  box.spellcheck = false;
+  box.contentEditable = plainOnly ? "plaintext-only" : "true";
+  box.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter") { ev.preventDefault(); box.blur(); }           // tsv 一格不能换行
+    if (ev.key === "Escape") { box.textContent = entry[field]; box.blur(); }
+  });
+  box.addEventListener("paste", (ev) => {
+    ev.preventDefault();
+    document.execCommand("insertText", false, (ev.clipboardData.getData("text/plain") || "").replace(/[\t\r\n]+/g, " "));
+  });
+  box.addEventListener("blur", () => commit(box));
+  return box;
+}
+const plainOnly = (() => { const d = document.createElement("div"); d.contentEditable = "plaintext-only"; return d.contentEditable === "plaintext-only"; })();
+
+function card(entry) {
+  const box = el("article", "card");
+  box.dataset.key = entry.key;
+  const head = el("div", "head");
+  const spkKey = speakerKey(entry);
+  const label = entry.speaker || entry.category;
+  const who = el(spkKey ? "button" : "span", "who" + (entry.speaker === "旁白" || !entry.speaker ? " narr" : "") + (spkKey ? " link" : ""), label);
+  if (spkKey) {
+    who.title = "改这个名字（换说话人要改代码，写进备注告诉 Claude）";
+    who.onclick = () => jump(spkKey);
+  }
+  head.append(who);
+  const src = el("span", "src src-" + entry.source, entry.source);
+  src.title = SOURCE_TIPS[entry.source] + (entry.sourceNote ? `\n依据：${entry.sourceNote}` : "") + (entry.sourceAt ? `\n${entry.sourceAt}` : "");
+  head.append(src);
+  if (entry.speaker) head.append(el("span", "cat", entry.category === "对白" || entry.speaker === "旁白" ? (entry.speaker === "旁白" ? entry.category : "") : entry.category));
+  const stateLabel = el("span", "state");
+  head.append(stateLabel, el("span", "key", entry.key));
+  box.append(head);
+  box.append(editable(entry, "zh", "zh", "（中文是空的）"), editable(entry, "en", "en", "（英文是空的）"));
+  box.append(el("div", "warns"));
+
+  const note = state.notes[entry.key] || {};
+  if (note.delete) box.classList.add("marked-delete");
+  const foot = el("div", "foot");
+  const noteBox = el("div", "note");
+  noteBox.textContent = note.note || "";
+  noteBox.contentEditable = plainOnly ? "plaintext-only" : "true";
+  noteBox.spellcheck = false;
+  noteBox.dataset.note = entry.key;
+  noteBox.setAttribute("aria-label", "备注给 Claude");
+  noteBox.addEventListener("blur", () => commitNote(entry.key, box));
+  const del = el("label", "del" + (note.delete ? " on" : ""));
+  del.title = "这个工具不真删（真删要改代码）。勾上之后 Claude 看 " + state.notesFile + " 去删";
+  const check = el("input");
+  check.type = "checkbox";
+  check.checked = !!note.delete;
+  check.onchange = () => commitNote(entry.key, box);
+  del.append(check, el("span", "", "想删掉"));
+  foot.append(noteBox, del);
+  box.append(foot);
+  refreshCard(box, entry);
+  return box;
+}
+
+// 这条台词的说话人对应哪个可改的名字 key（ch3_spk_tinman / spk_dorothy …）
+function speakerKey(entry) {
+  if (!entry.speaker || entry.speaker === "旁白") return null;
+  if (entry.category === "人名") return null;
+  const candidates = state.entries.filter((e) => e.category === "人名" && e.zh === entry.speaker);
+  if (!candidates.length) return null;
+  return (candidates.find((e) => e.file === entry.file) || candidates[0]).key;
+}
+
+function jump(key) {
+  const entry = state.byKey.get(key);
+  if (!entry) return;
+  state.source = null; state.flag = null;
+  go({ file: entry.file, category: entry.category });
+  focusCard(key);
+}
+
+function focusCard(key) {
+  const target = document.querySelector(`.card[data-key="${CSS.escape(key)}"]`);
+  if (!target) return;
+  target.scrollIntoView({ block: "center" });
+  const zh = target.querySelector(".zh");
+  if (zh) zh.focus();
+}
+
+function refreshCard(box, entry) {
+  // 占位符和 F 键的提醒由服务端算（rules.warnings_for），只提醒，不拦
+  const warns = box.querySelector(".warns");
+  warns.textContent = "";
+  for (const field of ["zh", "en"]) {
+    const change = state.changes.find((c) => c.key === entry.key && c.field === field);
+    box.querySelector(`.edit.${field}`).classList.toggle("dirty", !!change);
+    for (const text of (change && change.warnings) || []) warns.append(el("div", "warn", (field === "zh" ? "中文：" : "英文：") + text));
+  }
+}
+
+// ---------- 保存 ----------
+const inFlight = new WeakMap();
+
+async function commit(box, force) {
+  const key = box.dataset.key, field = box.dataset.field;
+  const entry = state.byKey.get(key);
+  const value = box.textContent.replace(/[\t\r\n]+/g, " ");
+  if (!entry || value === entry[field]) return;
+  if (inFlight.get(box)) return;
+  inFlight.set(box, true);
+  const cardBox = box.closest(".card");
+  const label = cardBox.querySelector(".state");
+  label.className = "state";
+  label.textContent = "保存中…";
+  try {
+    const reply = await api("/api/save", { file: entry.file, key, field, value, expect: entry[field], force: !!force });
+    if (reply.conflict) { showConflict(box, entry, field, value, reply.current); label.textContent = ""; return; }
+    entry[field] = reply.value;
+    if (box.textContent !== reply.value) box.textContent = reply.value;
+    state.changes = reply.changes;
+    label.textContent = `已保存 ${reply.time}`;
+    clearConflict(cardBox);
+    refreshCard(cardBox, entry);
+    renderChangesButton();
+  } catch (failure) {
+    label.className = "state err";
+    label.textContent = "没存上：" + failure.message;
+  } finally {
+    inFlight.set(box, false);
+  }
+}
+
+function clearConflict(cardBox) { const c = cardBox.querySelector(".conflict"); if (c) c.remove(); }
+
+function showConflict(box, entry, field, mine, theirs) {
+  const cardBox = box.closest(".card");
+  clearConflict(cardBox);
+  const panel = el("div", "conflict", `别的会话刚改过这一格，文件里现在是：「${theirs}」。`);
+  const keep = el("button", "btn", "用我的覆盖");
+  const take = el("button", "btn", "用文件里的");
+  keep.onclick = () => { entry[field] = theirs; box.textContent = mine; commit(box, true); };
+  take.onclick = () => { entry[field] = theirs; box.textContent = theirs; clearConflict(cardBox); };
+  panel.append(keep, take);
+  cardBox.querySelector(".warns").after(panel);
+}
+
+async function commitNote(key, cardBox) {
+  const noteBox = cardBox.querySelector(".note");
+  const check = cardBox.querySelector(".del input");
+  const text = noteBox.textContent.trim();
+  const before = state.notes[key] || {};
+  if (text === (before.note || "") && check.checked === !!before.delete) return;
+  const label = cardBox.querySelector(".state");
+  try {
+    const reply = await api("/api/note", { key, delete: check.checked, note: text });
+    if (reply.note || reply.delete) state.notes[key] = { delete: reply.delete, note: reply.note, time: reply.time };
+    else delete state.notes[key];
+    label.className = "state";
+    label.textContent = "备注已存";
+    cardBox.classList.toggle("marked-delete", check.checked);
+    cardBox.querySelector(".del").classList.toggle("on", check.checked);
+    renderChips();
+  } catch (failure) {
+    label.className = "state err";
+    label.textContent = "备注没存上：" + failure.message;
+  }
+}
+
+document.addEventListener("keydown", (ev) => {
+  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "s") {
+    ev.preventDefault();
+    const active = document.activeElement;
+    if (active && active.classList.contains("edit")) commit(active);
+    else if (active && active.classList.contains("note")) commitNote(active.dataset.note, active.closest(".card"));
+  }
+  if (ev.key === "Escape" && $("drawer").classList.contains("open")) $("drawer").classList.remove("open");
+});
+
+// ---------- 列表 ----------
+function scopeTitle() {
+  const s = state.scope;
+  if (state.query) return { title: `搜索“${state.query}”`, sub: "在全部章节里搜" };
+  const chapter = state.chapters.find((c) => c.id === s.file);
+  const name = chapter ? chapter.title : "全部章节";
+  const parts = [s.category, s.speaker].filter(Boolean).join(" · ");
+  return { title: parts ? `${name} · ${parts}` : name, sub: "按剧情顺序（从 Director 调用顺序推的，分支和可选内容是近似）" };
+}
+
+function renderList() {
+  const list = $("list");
+  list.textContent = "";
+  const rows = visible();
+  const { title, sub } = scopeTitle();
+  list.append(el("h2", "view-title", title), el("p", "view-sub", `${rows.length} 条 · ${sub}`));
+  if (!rows.length) { list.append(el("div", "empty", "这里没有符合条件的文字")); return; }
+  const fragment = document.createDocumentFragment();
+  let file = null;
+  const shownSections = new Set();
+  const multi = new Set(rows.map((e) => e.file)).size > 1;
+  for (const entry of rows) {
+    if (multi && entry.file !== file) {
+      const chapter = state.chapters.find((c) => c.id === entry.file);
+      fragment.append(el("div", "chapter-head", chapter ? chapter.title : entry.file));
+      file = entry.file;
+    }
+    const sectionId = entry.file + "/" + entry.section;
+    if (entry.section && !shownSections.has(sectionId) && !state.query) {
+      shownSections.add(sectionId);
+      if (!entry.section.startsWith("Keys ") && entry.section.length < 120) fragment.append(el("div", "section-head", entry.section));
+    }
+    fragment.append(card(entry));
+  }
+  list.append(fragment);
+}
+
+function renderAll() {
+  renderTree();
+  renderSpeakers();
+  renderChips();
+  renderChangesButton();
+  renderList();
+}
+
+// ---------- 差异 ----------
+function markDiff(oldText, newText) {
+  // 掐头去尾找出中间不同的那段
+  let start = 0;
+  while (start < oldText.length && start < newText.length && oldText[start] === newText[start]) start++;
+  let end = 0;
+  while (end < oldText.length - start && end < newText.length - start
+    && oldText[oldText.length - 1 - end] === newText[newText.length - 1 - end]) end++;
+  const fill = (cls, text) => {
+    const box = el("div", cls);
+    box.append(text.slice(0, start));
+    box.append(el("mark", "", text.slice(start, text.length - end)));
+    box.append(text.slice(text.length - end));
+    return box;
+  };
+  return [fill("old", oldText), fill("new", newText)];
+}
+
+function renderDrawer() {
+  const body = $("drawerBody");
+  body.textContent = "";
+  $("drawerTitle").textContent = `本次所有改动（${state.changes.length}）`;
+  if (!state.changes.length) { body.append(el("div", "empty", "这次打开后还没有改动")); return; }
+  const tip = el("p", "view-sub", "“本次”指这个编辑器窗口启动以来。已经都写进 tsv 了；撤销就是把这一格写回原来的字。");
+  body.append(tip);
+  for (const change of state.changes) {
+    const box = el("div", "diff");
+    const head = el("div", "diff-head");
+    const go2 = el("button", "go", change.key);
+    go2.onclick = () => { $("drawer").classList.remove("open"); jump(change.key); };
+    const undo = el("button", "btn undo", "撤销");
+    undo.onclick = () => undoChange(change);
+    head.append(go2, el("span", "", (change.field === "zh" ? "中文" : "英文") + " · " + change.time), undo);
+    box.append(head, ...markDiff(change.original, change.current));
+    for (const text of change.warnings || []) box.append(el("div", "warn", text));
+    body.append(box);
+  }
+}
+
+async function undoChange(change) {
+  const entry = state.byKey.get(change.key);
+  const reply = await api("/api/save", { file: change.file, key: change.key, field: change.field, value: change.original, expect: change.current });
+  if (reply.conflict) { alert(`别的会话又改过这一格，文件里现在是：${reply.current}\n没有撤销。`); return; }
+  if (entry) {
+    entry[change.field] = reply.value;
+    const box = document.querySelector(`.edit[data-key="${CSS.escape(change.key)}"][data-field="${change.field}"]`);
+    if (box) box.textContent = reply.value;
+  }
+  state.changes = reply.changes;
+  const cardBox = document.querySelector(`.card[data-key="${CSS.escape(change.key)}"]`);
+  if (cardBox && entry) refreshCard(cardBox, entry);
+  renderChangesButton();
+  renderDrawer();
+}
+
+// ---------- 别的会话改了文件：没在编辑的格子跟着刷新 ----------
+async function checkExternal() {
+  if (document.hidden) return;
+  let stamps;
+  try { stamps = await api("/api/stamps"); } catch (e) { return; }
+  if (JSON.stringify(stamps) === JSON.stringify(state.stamps)) return;
+  const data = await api("/api/data");
+  state.stamps = data.stamps;
+  state.changes = data.changes;
+  state.notes = data.notes;
+  const active = document.activeElement;
+  for (const fresh of data.entries) {
+    const entry = state.byKey.get(fresh.key);
+    if (!entry) continue;
+    for (const field of ["zh", "en"]) {
+      if (entry[field] === fresh[field]) continue;
+      const box = document.querySelector(`.edit[data-key="${CSS.escape(fresh.key)}"][data-field="${field}"]`);
+      if (box === active) continue; // 正在改的那格不动，保存时会提示冲突
+      entry[field] = fresh[field];
+      if (box) box.textContent = fresh[field];
+    }
+  }
+  if (data.entries.length !== state.entries.length) {
+    state.entries = data.entries;
+    state.byKey = new Map(data.entries.map((e) => [e.key, e]));
+    renderAll();
+  } else {
+    renderChangesButton();
+    renderChips();
+  }
+}
+
+// ---------- 启动 ----------
+let searchTimer = 0;
+$("search").addEventListener("input", (ev) => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => { state.query = ev.target.value.trim(); renderAll(); $("main").scrollTop = 0; }, 160);
+});
+$("speaker").addEventListener("change", (ev) => { state.speakerFilter = ev.target.value; renderAll(); $("main").scrollTop = 0; });
+$("changesBtn").onclick = () => { renderDrawer(); $("drawer").classList.add("open"); };
+$("drawerClose").onclick = () => $("drawer").classList.remove("open");
+$("drawer").addEventListener("click", (ev) => { if (ev.target === $("drawer")) $("drawer").classList.remove("open"); });
+
+(async function start() {
+  try { await load(); }
+  catch (failure) { $("list").textContent = "读不到数据：" + failure.message; return; }
+  try {
+    const saved = JSON.parse(localStorage.getItem(OPEN_KEY) || "null");
+    if (saved && (!saved.file || state.chapters.some((c) => c.id === saved.file))) state.scope = saved;
+  } catch (e) { /* 没有就从头开始 */ }
+  if (!state.scope.file) state.scope.file = state.chapters[0] && state.chapters[0].id;
+  renderAll();
+  setInterval(checkExternal, 8000);
+  window.addEventListener("focus", checkExternal);
+})();
+</script>
+</body>
+</html>
