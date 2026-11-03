@@ -118,12 +118,8 @@ WASD 移动、鼠标看、Shift 快跑、F 互动（**永远是 F**）、空格�
 | ch1_intro_1 | 旁白页 | 突然，一下又急又猛的震动把多萝西震醒了。要不是她正躺在软软的床上，说不定会受伤呢。 | She was awakened by a shock, so sudden and severe that if Dorothy had not been lying on the soft bed she might have been hurt. | 原著 |
 | ch1_intro_2 | 旁白页 | 多萝西坐起来，发现屋子不动了。屋里也不黑，明亮的阳光从窗户照进来，洒满了整个小屋。 | Dorothy sat up and noticed that the house was not moving; nor was it dark, for the bright sunshine came in at the window, flooding the little room. | 原著 |
 | ch1_narr_reveal_1 | 旁白字幕 | 龙卷风把屋子放下得很轻——就龙卷风来说——放在了一片美丽得出奇的土地中央。 | The cyclone had set the house down very gently—for a cyclone—in the midst of a country of marvelous beauty. | 原著 |
-| ch1_narr_reveal_2 | 旁白字幕 | 这里到处是绿油油的草地和挂满果子的大树，花开得一坡一坡的，羽毛鲜艳的鸟儿在树丛里唱歌、飞来飞去。 | There were lovely patches of greensward all about, with stately trees bearing rich and luscious fruits. Banks of gorgeous flowers were on every hand, and birds with rare and brilliant plumage sang and fluttered in the trees and bushes. | 原著 |
 | ch1_narr_ready | 旁白字幕 | 只剩下多萝西一个人了。她开始为去翡翠城的旅程做准备。 | When Dorothy was left alone she set about making ready for the journey to the City of Emeralds. | 原著节选 |
-| ch1_narr_dress | 旁白字幕 | 那是一条蓝白格子的布裙。蓝色洗了很多次，有点褪色了，可还是很好看。 | It was gingham, with checks of white and blue; and although the blue was somewhat faded with many washings, it was still a pretty frock. | 原著 |
 | ch1_narr_shoes | 旁白字幕 | 她脱下旧皮鞋，试了试银鞋。银鞋正合脚，就像是专门为她做的一样。 | She took off her old leather shoes and tried on the silver ones, which fitted her as well as if they had been made for her. | 原著 |
-| ch1_narr_lock | 旁白字幕 | 她关上门，锁好，把钥匙小心地放进了裙子口袋里。 | She closed the door, locked it, and put the key carefully in the pocket of her dress. | 原著 |
-| ch1_narr_road | 旁白字幕 | 很快，她就轻快地朝翡翠城走去，银鞋踩在硬硬的黄砖路上，发出快活的叮叮声。 | Within a short time she was walking briskly toward the Emerald City, her silver shoes tinkling merrily on the hard, yellow road-bed. | 原著 |
 | ch1_end_1 | 旁白页 | 一路上，多萝西惊讶地发现这里的风景真美。路边时不时有一座房子，人们走出来看她，向她深深鞠躬。芒奇金人的房子都是圆的，顶上是个大圆顶，全都涂成了蓝色。 | She was surprised, as she walked along, to see how pretty the country was about her. Once in a while she would pass a house, and the people came out to look at her and bow low as she went by. The houses of the Munchkins were odd-looking dwellings, for each was round, with a big dome for a roof. | 原著节选 |
 | ch1_end_3 | 旁白页 | 第二天早上，她向朋友们道了别，又一次沿着黄砖路出发了。 | She bade her friends good-bye, and again started along the road of yellow brick. | 原著 |
 | ch1_end_card | — | 第一章 · 完 | End of Chapter One | |
@@ -248,13 +244,9 @@ ch1_title	第一章 · 芒奇金人	Chapter One · The Munchkins
 ch1_intro_1	突然，一下又急又猛的震动把多萝西震醒了。要不是她正躺在软软的床上，说不定会受伤呢。	She was awakened by a shock, so sudden and severe that if Dorothy had not been lying on the soft bed she might have been hurt.
 ch1_intro_2	多萝西坐起来，发现屋子不动了。屋里也不黑，明亮的阳光从窗户照进来，洒满了整个小屋。	Dorothy sat up and noticed that the house was not moving; nor was it dark, for the bright sunshine came in at the window, flooding the little room.
 ch1_narr_reveal_1	龙卷风把屋子放下得很轻——就龙卷风来说——放在了一片美丽得出奇的土地中央。	The cyclone had set the house down very gently—for a cyclone—in the midst of a country of marvelous beauty.
-ch1_narr_reveal_2	这里到处是绿油油的草地和挂满果子的大树，花开得一坡一坡的，羽毛鲜艳的鸟儿在树丛里唱歌、飞来飞去。	There were lovely patches of greensward all about, with stately trees bearing rich and luscious fruits. Banks of gorgeous flowers were on every hand, and birds with rare and brilliant plumage sang and fluttered in the trees and bushes.
 ch1_narr_ready	只剩下多萝西一个人了。她开始为去翡翠城的旅程做准备。	When Dorothy was left alone she set about making ready for the journey to the City of Emeralds.
-ch1_narr_dress	那是一条蓝白格子的布裙。蓝色洗了很多次，有点褪色了，可还是很好看。	It was gingham, with checks of white and blue; and although the blue was somewhat faded with many washings, it was still a pretty frock.
 ch1_narr_shoes	她脱下旧皮鞋，试了试银鞋。银鞋正合脚，就像是专门为她做的一样。	She took off her old leather shoes and tried on the silver ones, which fitted her as well as if they had been made for her.
-ch1_narr_lock	她关上门，锁好，把钥匙小心地放进了裙子口袋里。	She closed the door, locked it, and put the key carefully in the pocket of her dress.
-ch1_narr_road	很快，她就轻快地朝翡翠城走去，银鞋踩在硬硬的黄砖路上，发出快活的叮叮声。	Within a short time she was walking briskly toward the Emerald City, her silver shoes tinkling merrily on the hard, yellow road-bed.
-ch1_end_1	一路上，多萝西惊讶地发现这里的风景真美。路边时不时有一座房子，人们走出来看她，向她深深鞠躬。芒奇金人的房子都是圆的，顶上是个大圆顶，全都涂成了蓝色。	She was surprised, as she walked along, to see how pretty the country was about her. Once in a while she would pass a house, and the people came out to look at her and bow low as she went by. The houses of the Munchkins were odd-looking dwellings, for each was round, with a big dome for a roof.
+ch1_end_1	一路上，多萝西惊讶地发现这里的风景真美。	She was surprised, as she walked along, to see how pretty the country was about her.
 ch1_end_3	她向芒奇金朋友们挥手道别，又一次沿着黄砖路出发了。	She waved good-bye to her Munchkin friends, and went on along the road of yellow brick.
 ch1_end_card	第一章 · 完	End of Chapter One
 ch1_obj_door	打开门看看	Open the door and look outside
@@ -408,3 +400,7 @@ ui_prompt_lock	F  关门，锁好	F  Close and lock the door
 ## 开门（2026-11-03 审计后）
 
 光升到全屏纯白，多萝西在白光里走到门外（`Ch1Director.ThroughTheDoor`），回落时奥兹铺满画面。音乐是 `MUS-07_door_light`，和门第一帧同时起，9 秒后交给 `MUS-02`。第一句话在 4.65 秒。她 4.05 秒前不能走，镜头一直能转。详情见 `docs/reviews/audit-ch1-20261103/`。
+
+## 字和画面重复（N-18，2026-11-03）
+
+用户：「凡是文字和画面已经有相当多重叠的，直接把这段文字给砍掉」。删了 `ch1_narr_reveal_2`（眼前的风景）、`ch1_narr_dress`（换裙子）、`ch1_narr_lock`（锁门）、`ch1_narr_road`（走上路）、`ch1_narr_onward`（路通向远方）；`ch1_end_1` 只留第一句，房子和鞠躬交给 ART-229 的图。上文表格里提到这些键的地方以这里为准。

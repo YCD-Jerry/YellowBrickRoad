@@ -165,8 +165,7 @@ namespace YBR.Narrative
             // She can move, so the lines move on by themselves rather than wait for Space.
             yield return Musing(4.5f,
                 (Dorothy, L("ch1_dor_002")),
-                (null, L("ch1_narr_reveal_1")),
-                (null, L("ch1_narr_reveal_2")));
+                (null, L("ch1_narr_reveal_1")));
 
             // 1-3 Look around, one thing at a time (the user's pacing, 2026-10-27): the flowers, then the
             // brook, then the birds. While she watches the birds the Witch and the Munchkins arrive behind
@@ -243,7 +242,7 @@ namespace YBR.Narrative
             m_Hud.HideTutorial();
             m_Hud.ClearObjective();
             AudioDirector.PlayAt("SFX-25", m_Player.transform.position, 0.6f);
-            yield return Conversation((Dorothy, L("ch1_dor_022")), (null, L("ch1_narr_road")));
+            yield return Conversation((Dorothy, L("ch1_dor_022")));
             yield return WaitUntilOrTimeout(() => AlongRoad(m_Player.transform.position) > m_RoadWalk, 240f);
             StopCoroutine(totoIndoors);
             m_Toto.Spread = 1f;
@@ -257,7 +256,7 @@ namespace YBR.Narrative
             // On the big map she walks on into Chapter 2 herself: a word to send the player on up the road (the
             // commander, 2026-10-31). She can walk, so the lines move on by themselves.
             if (InWorld)
-                yield return Musing(4.5f, (Dorothy, L("ch1_dor_onward")), (null, L("ch1_narr_onward")));
+                yield return Musing(4.5f, (Dorothy, L("ch1_dor_onward")));
         }
 
         // ---- 1-4 ----
@@ -777,7 +776,6 @@ namespace YBR.Narrative
                 PutOnOzClothes();
                 yield return new WaitForSeconds(0.4f);
                 yield return m_Hud.FadeTo(0f, 0.6f);
-                yield return Conversation((null, L("ch1_narr_dress")));
             }
             else if (which == m_Cupboard)
             {
@@ -842,7 +840,6 @@ namespace YBR.Narrative
             }
             AudioDirector.PlayAt("SFX-35", m_Door.position, 0.8f);     // the lock clicks
             m_Hud.ClearObjective();
-            yield return Conversation((null, L("ch1_narr_lock")));
 
             if (rescued)
             {
