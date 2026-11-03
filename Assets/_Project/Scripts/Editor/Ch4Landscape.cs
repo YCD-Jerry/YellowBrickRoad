@@ -431,6 +431,9 @@ namespace YBR.EditorTools
             return mesh;
         }
 
+        /// <summary>A road laid this build, for the materials of the pieces at its broken ends.</summary>
+        static RoadPath s_RoadEndKind;
+
         /// <summary>Everything in this file. Saves the meshes as one asset, so the scene and the tile only point at them.</summary>
         static void BuildCh4Landscape(Transform parent)
         {
@@ -450,6 +453,8 @@ namespace YBR.EditorTools
             land.GetComponent<MeshRenderer>().receiveShadows = false;
             Show("FarBank", root, FarBankMesh(), s_Materials["Ch4_ForestFloor"], saved);
             Show("FarRoad", root, FarRoadMesh(), s_Materials["Ch4_FarRoad"], saved);
+            if (s_RoadEndKind != null)
+                BuildRoadEnds(root, s_RoadEndKind.GetComponent<MeshRenderer>().sharedMaterials, RoadModule($"{k_RoadModels}/SM_RoadYellow.fbx"), AssetDatabase.LoadAssetAtPath<GameObject>($"{k_RoadModels}/SM_RoadYellow.fbx").GetComponentInChildren<MeshRenderer>().sharedMaterials, saved);
             if (k_Ch4FarScenery)
                 Show("FarCrowns", root, RidgeMesh("Ch4_FarCrowns", 150f, 24f, 7f, 7f, 5, 262f), FarSilhouette("Ch4_FarCrowns", new Color(0.1f, 0.2f, 0.14f)), saved);
             if (k_Ch4FarScenery)

@@ -50,11 +50,11 @@
 ### 4-2 狮子
 
 - `ch4_roar_line` ｜ 吼声 ｜ 吼——！
-- `ch4_narr_lion` ｜ 旁白 ｜ **原著（VI）** Just as he spoke there came from the forest a terrible roar, and the next moment a great Lion bounded into the road…
-- `ch4_narr_toto`、`ch4_narr_slap` ｜ 旁白 ｜ **原著（VI，拆开）** Little Toto, now that he had an enemy to face… / Dorothy, fearing Toto would be killed, and heedless of danger, rushed forward and slapped the Lion upon his nose as hard as she could, while she cried out:
+- `ch4_narr_lion` ｜ 旁白 ｜ **原著（VI）** Just as he spoke there came from the forest a terrible roar, and the next moment a great Lion bounded into the road… ｜ **2026-11-03 删（用户 N-15、N-18：字和画面重复）**
+- `ch4_narr_toto`、`ch4_narr_slap` ｜ 旁白 ｜ **原著（VI，拆开）** Little Toto, now that he had an enemy to face… / Dorothy, fearing Toto would be killed, and heedless of danger, rushed forward and slapped the Lion upon his nose as hard as she could, while she cried out: ｜ **2026-11-03 删（用户 N-15、N-18：字和画面重复）**
 - 按 F → `ch4_dor_002` ｜ 多萝西 ｜ **原著（VI）** Don't you dare to bite Toto! You ought to be ashamed of yourself, a big beast like you, to bite a poor little dog!
-- `ch4_lion_001` … `ch4_lion_016`、`ch4_dor_003` … `ch4_dor_012`、`ch4_sc_002` … `ch4_sc_005`、`ch4_tin_003` … `ch4_tin_006` ｜ **原著（VI）**，顺序照原文：我没咬他 / 可你想咬，大胆小鬼 / 我知道，可我有什么办法 / 稻草人是塞的、铁皮人是锡皮的、托托是"肉做的狗" / 为什么会是胆小鬼：这是个谜，只要吼就都让路 / 百兽之王不该是胆小鬼 / **一遇到危险，我的心就跳得厉害** / 也许你有心脏病 / **要是有，你该高兴才对，因为那证明你有一颗心。我没有心，所以也不会有心脏病** / 要是我没有心，就不会是胆小鬼了 / 你有脑子吗 / 大概有吧，我从没看过 / 我要去求脑子、我要去求心、我要回堪萨斯 / 你们觉得奥兹能给我勇气吗 / 就像给我脑子一样容易 / 那我跟你们一起去 / 非常欢迎你，你能帮我们赶走别的野兽 / 可这也没让我勇敢一点。
-- `ch4_narr_pickup` ｜ 旁白 ｜ **原著（VI，改为旁白）** she picked up the Scarecrow and set him upon his feet, while she patted him into shape again.
+- `ch4_lion_001` … `ch4_lion_016`、`ch4_dor_003` … `ch4_dor_012`、`ch4_sc_002` … `ch4_sc_005`、`ch4_tin_003` … `ch4_tin_006` ｜ **原著（VI）**，顺序照原文：我没咬他 / 可你想咬，大胆小鬼 / 我知道，可我有什么办法 / 稻草人是塞的、铁皮人是锡皮的、托托是"肉做的狗" / 为什么会是胆小鬼：这是个谜，只要吼就都让路 / 百兽之王不该是胆小鬼 / **一遇到危险，我的心就跳得厉害** / 也许你有心脏病 / **要是有，你该高兴才对，因为那证明你有一颗心。我没有心，所以也不会有心脏病** / 要是我没有心，就不会是胆小鬼了 / 你有脑子吗 / 大概有吧，我从没看过 / 我要去求脑子、我要去求心、我要回堪萨斯 / 你们觉得奥兹能给我勇气吗 / 就像给我脑子一样容易 / 那我跟你们一起去 / 非常欢迎你，你能帮我们赶走别的野兽 / 可这也没让我勇敢一点。 ｜ **2026-11-03 改为「呜...」，提示改为「F 停下！」，`ch4_dor_003` 改为「你想咬他！你就是个大胆小鬼。」（用户 N-15）**
+- `ch4_narr_pickup` ｜ 旁白 ｜ **原著（VI，改为旁白）** she picked up the Scarecrow and set him upon his feet, while she patted him into shape again. ｜ **2026-11-03 删（用户 N-15、N-18：字和画面重复）**
 
 ### 4-3 加入
 
@@ -63,13 +63,13 @@
 
 ### 4-4 第一道沟（三次 F）
 
-- `ch4_narr_ditch1`、`ch4_narr_ditch1b` ｜ 旁白 ｜ **原著（VII）** …a great ditch that crossed the road and divided the forest as far as they could see on either side…
+- `ch4_narr_ditch1`、`ch4_narr_ditch1b` ｜ 旁白 ｜ **原著（VII）** …a great ditch that crossed the road and divided the forest as far as they could see on either side… ｜ **2026-11-03 删（用户 N-15、N-18：字和画面重复）**
 - `ch4_dor_014` ｜ **原著（VII）** What shall we do? ｜ `ch4_tin_007` ｜ **原著（VII）** I haven't the faintest idea. ｜ `ch4_sc_006` ｜ **原著（VII）** We cannot fly, that is certain…
 - `ch4_lion_018` ｜ 狮子 ｜ **原著（VII）** I think I could jump over it.
 - `ch4_sc_007`、`ch4_lion_019`、`ch4_sc_008`、`ch4_lion_020` ｜ **原著（VII）** …you can carry us all over on your back, one at a time / Who will go first? / I will… the fall would not hurt me at all / I am terribly afraid of falling, myself…
-- F（驮稻草人）→ `ch4_sc_009`、`ch4_lion_021` ｜ **原著（VII）** Why don't you run and jump? / Because that isn't the way we Lions do these things. → `ch4_narr_jump1` ｜ **原著（VII）**
-- `ch4_lion_022` ｜ 轮到你了，小姑娘（我们加的）→ F（坐上去）→ `ch4_narr_jump2` ｜ **原著（VII）** …it seemed as if she were flying through the air…
-- `ch4_dor_015` ｜ 铁皮人还在那边！（我们加的）→ F（请他回去驮）→ `ch4_narr_jump3` ｜ **原著（VII）** The Lion went back a third time and got the Tin Woodman… he panted like a big dog that has been running too long.
+- F（驮稻草人）→ `ch4_sc_009`、`ch4_lion_021` ｜ **原著（VII）** Why don't you run and jump? / Because that isn't the way we Lions do these things. → `ch4_narr_jump1` ｜ **原著（VII）** ｜ **2026-11-03 删（用户 N-15、N-18：字和画面重复）**
+- `ch4_lion_022` ｜ 轮到你了，小姑娘（我们加的）→ F（坐上去）→ `ch4_narr_jump2` ｜ **原著（VII）** …it seemed as if she were flying through the air… ｜ **2026-11-03 删（用户 N-15、N-18：字和画面重复）**
+- `ch4_dor_015` ｜ 铁皮人还在那边！（我们加的）→ F（请他回去驮）→ `ch4_narr_jump3` ｜ **原著（VII）** The Lion went back a third time and got the Tin Woodman… he panted like a big dog that has been running too long. ｜ **2026-11-03 删（用户 N-15、N-18：字和画面重复）**
 - `ch4_lion_023`、`ch4_dor_016` ｜ 我跳的时候怕得要命，可我还是跳了 / 你跳了三次呢（我们加的，主题）
 
 ### 4-5 卡利达与第二道沟
@@ -77,12 +77,12 @@
 - `ch4_narr_gloom` ｜ **原著（VII）** They found the forest very thick on this side, and it looked dark and gloomy…
 - `ch4_growl_line` ｜ 低吼 ｜ 呜——噜…… ｜ `ch4_lion_024`（小声）… ｜ **原著（VII）** it was in this part of the country that the Kalidahs lived.
 - `ch4_dor_017`、`ch4_lion_025`、`ch4_dor_018` ｜ **原著（VII）** What are the Kalidahs? / They are monstrous beasts with bodies like bears and heads like tigers… / I'm not surprised that you are. They must be dreadful beasts.
-- `ch4_narr_ditch2` ｜ **原著（VII）** …another gulf across the road. But this one was so broad and deep that the Lion knew at once he could not leap across it. ｜ `ch4_lion_026`（我们加的）
+- `ch4_narr_ditch2` ｜ **原著（VII）** …another gulf across the road. But this one was so broad and deep that the Lion knew at once he could not leap across it. ｜ `ch4_lion_026`（我们加的） ｜ **2026-11-03 删（用户 N-15、N-18：字和画面重复）**
 - `ch4_sc_010`、`ch4_lion_027` ｜ **原著（VII）** Here is a great tree, standing close to the ditch… / That is a first-rate idea. One would almost suspect you had brains in your head, instead of straw. ｜ `ch4_tin_008` 让我来
-- F（砍树）→ `ch4_narr_fell` ｜ **原著（VII）** The Woodman set to work at once… the big tree tipped and fell with a crash across the ditch, with its top branches on the other side. ｜ `ch4_sc_011` 桥搭好了
-- 走上桥 → `ch4_narr_kalidahs` ｜ **原著（VII）** …two great beasts with bodies like bears and heads like tigers. ｜ `ch4_lion_028` **原著** They are the Kalidahs! ｜ `ch4_sc_012` **原著** Quick! Let us cross over.
-- 到对岸 → `ch4_narr_roar` ｜ **原著（VII）** The Lion, although he was certainly afraid, turned to face the Kalidahs, and then he gave so loud and terrible a roar… ｜ `ch4_narr_chase` ｜ **原著（VII）** ｜ `ch4_lion_029` ｜ **原著（VII，删节）** We are lost… But stand close behind me… ｜ `ch4_sc_013` ｜ **原著（VII，改为直接引语）** Wait a minute!… chop away the end of the tree that rested on their side of the ditch.
-- F（砍树根）→ `ch4_narr_fall` ｜ **原著（VII，删节）** …the tree fell with a crash into the gulf, carrying the snarling brutes with it.
+- F（砍树）→ `ch4_narr_fell` ｜ **原著（VII）** The Woodman set to work at once… the big tree tipped and fell with a crash across the ditch, with its top branches on the other side. ｜ `ch4_sc_011` 桥搭好了 ｜ **2026-11-03 删（用户 N-15、N-18：字和画面重复）**
+- 走上桥 → `ch4_narr_kalidahs` ｜ **原著（VII）** …two great beasts with bodies like bears and heads like tigers. ｜ `ch4_lion_028` **原著** They are the Kalidahs! ｜ `ch4_sc_012` **原著** Quick! Let us cross over. ｜ **2026-11-03 删（用户 N-15、N-18：字和画面重复）**
+- 到对岸 → `ch4_narr_roar` ｜ **原著（VII）** The Lion, although he was certainly afraid, turned to face the Kalidahs, and then he gave so loud and terrible a roar… ｜ `ch4_narr_chase` ｜ **原著（VII）** ｜ `ch4_lion_029` ｜ **原著（VII，删节）** We are lost… But stand close behind me… ｜ `ch4_sc_013` ｜ **原著（VII，改为直接引语）** Wait a minute!… chop away the end of the tree that rested on their side of the ditch. ｜ **2026-11-03 删（用户 N-15、N-18：字和画面重复）**
+- F（砍树根）→ `ch4_narr_fall` ｜ **原著（VII，删节）** …the tree fell with a crash into the gulf, carrying the snarling brutes with it. ｜ **2026-11-03 删（用户 N-15、N-18：字和画面重复）**
 - `ch4_lion_030` ｜ **原著（VII）** Well, I see we are going to live a little while longer… my heart is beating yet. ｜ `ch4_tin_009` ｜ **原著（VII）** Ah, I wish I had a heart to beat.
 - `ch4_dor_019`、`ch4_lion_031`、`ch4_sc_014` ｜ 你刚才可一点也不像胆小鬼 / 可我怕得腿都软了 / 怕着怕着还是做了，这大概就叫勇气吧（我们加的，主题）
 
@@ -90,7 +90,7 @@
 
 望见翡翠城（我们加的，用户 2026-10-29 从第三章末尾挪来）：
 - `ch4_dor_021` ｜ 多萝西 ｜ 你们看！地平线上……有什么东西在发绿光。
-- `ch4_narr_glint` ｜ 旁白 ｜ 那点绿光一闪一闪，一次比一次亮，像是在远远地向他们招手。
+- `ch4_narr_glint` ｜ 旁白 ｜ 那点绿光一闪一闪，一次比一次亮，像是在远远地向他们招手。 ｜ **2026-11-03 删（用户 N-15、N-18：字和画面重复）**
 - `ch4_sc_016` ｜ 稻草人 ｜ 乌鸦说过的那座绿色的城！
 - `ch4_tin_011` ｜ 铁皮人 ｜ 翡翠城。奥兹就在那里。
 - `ch4_lion_033` ｜ 狮子 ｜ 那么远……可是看着它，我的心跳得好快。这回，不是因为害怕。

@@ -108,11 +108,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 930078736
-    m_Localized: I didn't bite him.
+    m_Localized: Ow...
     m_Metadata:
       m_Items: []
   - m_Id: 930078737
-    m_Localized: No, but you tried to. You are nothing but a big coward.
+    m_Localized: You tried to bite him! You are nothing but a big coward.
     m_Metadata:
       m_Items: []
   - m_Id: 930078738
@@ -567,7 +567,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 930078830
-    m_Localized: Save Toto! Slap the Lion's nose (press F)
+    m_Localized: Save Toto! Run up to the Lion (press F)
     m_Metadata:
       m_Items: []
   - m_Id: 930078831
@@ -608,7 +608,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 930078840
-    m_Localized: F  Slap his nose
+    m_Localized: F  Stop!
     m_Metadata:
       m_Items: []
   - m_Id: 930078841
@@ -637,7 +637,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 930078847
-    m_Localized: Run up to the Lion and press F to slap his nose.
+    m_Localized: Run up to the Lion and press F to stop him.
     m_Metadata:
       m_Items: []
   - m_Id: 930078848

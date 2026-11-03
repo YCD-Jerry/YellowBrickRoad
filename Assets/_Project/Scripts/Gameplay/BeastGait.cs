@@ -7,7 +7,8 @@ namespace YBR.Gameplay
     /// A four-legged Tripo beast (the Cowardly Lion, the Kalidahs; Chapter 4) with only a walk cycle so
     /// far: the cycle's playback rate follows how fast the figure really moves (its agent when it walks
     /// itself, else how fast a script carries the root), held on its first frame when it stands and at
-    /// most <see cref="m_MaxRate"/> times when it runs. Until Idle and Run clips come this is the whole
+    /// most <see cref="m_MaxRate"/> times when it runs; stopping, it finishes the step, to a phase of the cycle
+    /// where all four legs stand under it, so it never stands caught mid-stride. Until Idle and Run clips come this is the whole
     /// gait. The story turns an empty head pivot; after the animation that turn is laid onto the head bone.
     /// </summary>
     public class BeastGait : MonoBehaviour
@@ -23,12 +24,14 @@ namespace YBR.Gameplay
         [Tooltip("The empty pivot the story turns (its rest is identity); null for none.")]
         [SerializeField] Transform m_HeadPivot;
         [SerializeField] Transform m_HeadBone;
+        [Tooltip("Where in the cycle (0-1) its legs stand most nearly under it.")]
+        [SerializeField] float[] m_StandPhases;
 
         NavMeshAgent m_Agent;
         Vector3 m_LastPosition;
         float m_Rate;
         Quaternion m_AnimatedHead, m_TurnedHead;
-        bool m_Turned;
+        bool m_Turned, m_Squared;
 
         public void Configure(Animator animator, float walkSpeed, Transform headPivot, Transform headBone)
         {
@@ -37,6 +40,8 @@ namespace YBR.Gameplay
             m_HeadPivot = headPivot;
             m_HeadBone = headBone;
         }
+
+        public void ConfigureStand(params float[] phases) => m_StandPhases = phases;
 
         /// <summary>Held on its standing frame whatever the root does (a leap: BeastLeapPose has the legs).</summary>
         public bool Held { get; set; }
@@ -59,6 +64,22 @@ namespace YBR.Gameplay
             m_LastPosition = transform.position;
             float target = Held || speed < m_StandBelow ? 0f : Mathf.Clamp(speed / m_WalkSpeed, 0.5f, m_MaxRate);
             m_Rate = Held ? 0f : Mathf.MoveTowards(m_Rate, target, Time.deltaTime / Mathf.Max(0.01f, m_Damping));
+            if (target > 0f)
+                m_Squared = false;
+            else if (!Held && !m_Squared && m_StandPhases != null && m_StandPhases.Length > 0 && m_Animator.runtimeAnimatorController != null)
+            {
+                // Stopped: a last slow step, up to the next phase where it stands square.
+                float phase = Mathf.Repeat(m_Animator.GetCurrentAnimatorStateInfo(0).normalizedTime, 1f);
+                foreach (float stand in m_StandPhases)
+                    m_Squared |= Mathf.Abs(Mathf.DeltaAngle(phase * 360f, stand * 360f)) < 8f;
+                if (!m_Squared)
+                {
+                    m_Rate = 0.9f;
+                    m_Animator.speed = m_Rate;
+                    return;
+                }
+                m_Rate = 0f;
+            }
             m_Animator.speed = m_Rate;
         }
 

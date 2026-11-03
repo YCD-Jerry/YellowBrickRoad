@@ -30,14 +30,11 @@ namespace YBR.EditorTools
         const string k_Ch4ScenePath = "Assets/_Project/Scenes/Ch4_CowardlyLion.unity";
         const string k_Ch4VolumePath = "Assets/_Project/Art/Graybox/Ch4_Volume.asset";
 
-        // The road in three pieces: it breaks off at each gulf and goes on from the far bank.
-        // Each piece stops a few metres short of the bank (and of the river): the last brick module
-        // overhangs the polyline's end, and a road hanging out over a gulf looked wrong (the user, 2026-10-28).
-        // But 4 m of grass before the rim made the road look broken off in a meadow (2026-10-30): both ends now
-        // come to about a metre and a half from the rims (z -13.5 and -6.5), so the chasm is what cuts it.
-        static readonly Vector2[] k_Ch4RoadSouthBends = { new(1f, -58f), new(0f, -50f), new(1f, -43f), new(0f, -36f), new(1f, -29f), new(0f, -22f), new(0.9f, -15.8f) };
-        static readonly Vector2[] k_Ch4RoadMidBends = { new(0.5f, -4.6f), new(1f, 2f), new(0f, 6f), new(0.5f, 9.5f) };
-        static readonly Vector2[] k_Ch4RoadNorthBends = { new(1f, 27f), new(0f, 32f), new(1f, 37f), new(0.5f, 40.5f) };
+        // The road in three pieces, each running right to the rim of its gulf and, at the north, to the river's bank. The whole modules stop short
+        // of each end and the last stretch goes to pieces (BuildRoadEnds): the chasm cut this road, and nobody copied it till it ran out (the user, 2026-11-03).
+        static readonly Vector2[] k_Ch4RoadSouthBends = { new(1f, -58f), new(0f, -50f), new(1f, -43f), new(0f, -36f), new(1f, -29f), new(0f, -22f), new(0.9f, -15.8f), new(0.9f, -13.65f) };
+        static readonly Vector2[] k_Ch4RoadMidBends = { new(0.7f, -6.35f), new(0.5f, -4.6f), new(1f, 2f), new(0f, 6f), new(0.5f, 9.5f), new(0.5f, 12.85f) };
+        static readonly Vector2[] k_Ch4RoadNorthBends = { new(1f, 23.15f), new(1f, 27f), new(0f, 32f), new(1f, 37f), new(0.5f, 40.5f), new(0.5f, 43.4f) };
         static readonly Vector3 k_Ch4Start = new(1f, 0f, -52f);
         /// <summary>Past here the roar is heard; the Lion waits in the trees west of the road and lands on it ahead of her.</summary>
         static readonly Vector2 k_RoarSpot = new(1f, -38f);
@@ -50,7 +47,6 @@ namespace YBR.EditorTools
         static readonly Vector2 k_WaitScarecrow1 = new(-1.8f, -17.5f);
         static readonly Vector2 k_WaitTin1 = new(3.2f, -17.8f);
         static readonly Vector2 k_DismountScarecrow = new(-1.6f, -3.6f);
-        static readonly Vector2 k_DismountDorothy = new(1f, -4.4f);
         static readonly Vector2 k_DismountTin = new(3.2f, -3.4f);
         // The Kalidahs' woods and the second gulf (k_Gulf2, centre z 18): the bridge tree on its south bank.
         static readonly Vector2 k_GrowlSpot = new(0.5f, 2f);
@@ -105,9 +101,10 @@ namespace YBR.EditorTools
             BuildCh4Ground(forest, "Ch4_ForestFloor");
             var paths = new GameObject("Paths").transform;
             paths.SetParent(forest);
-            BrickRoad("Yellow", paths, s_Ch4RoadSouth, 0.055f);
-            BrickRoad("Yellow", paths, s_Ch4RoadMid, 0.055f);
-            BrickRoad("Yellow", paths, s_Ch4RoadNorth, 0.055f);
+            s_Ch4RoadEnds.Clear();
+            s_RoadEndKind = BrickRoad("Yellow", paths, WholeModules(s_Ch4RoadSouth, false, true), 0.055f);
+            BrickRoad("Yellow", paths, WholeModules(s_Ch4RoadMid, true, true), 0.055f);
+            BrickRoad("Yellow", paths, WholeModules(s_Ch4RoadNorth, true, true), 0.055f);
             BuildDeadBranches(paths, s_Ch4RoadSouth, 90, 61);
             BuildDeadBranches(paths, s_Ch4RoadMid, 24, 62);
             Transform Spot4(string name, Vector2 at) => Marker(name, paths, OnGround4(at.x, at.y));
@@ -119,7 +116,6 @@ namespace YBR.EditorTools
             var waitScarecrow1 = Spot4("WaitScarecrow1", k_WaitScarecrow1);
             var waitTin1 = Spot4("WaitTin1", k_WaitTin1);
             var dismountScarecrow = Spot4("DismountScarecrow", k_DismountScarecrow);
-            var dismountDorothy = Spot4("DismountDorothy", k_DismountDorothy);
             var dismountTin = Spot4("DismountTin", k_DismountTin);
             var growlSpot = Spot4("GrowlSpot", k_GrowlSpot);
             var ditchEdge2 = Spot4("DitchEdge2", k_DitchEdge2);
@@ -216,7 +212,6 @@ namespace YBR.EditorTools
             Set(director, "m_WaitScarecrow1", waitScarecrow1);
             Set(director, "m_WaitTin1", waitTin1);
             Set(director, "m_DismountScarecrow", dismountScarecrow);
-            Set(director, "m_DismountDorothy", dismountDorothy);
             Set(director, "m_DismountTin", dismountTin);
             Set(director, "m_GrowlSpot", growlSpot);
             Set(director, "m_DitchEdge2", ditchEdge2);
@@ -245,6 +240,7 @@ namespace YBR.EditorTools
             Set(director, "m_CallLion", callLion);
             Set(director, "m_BridgeTree", bridge.Tree);
             Set(director, "m_TrunkCollider", bridge.TrunkCollider);
+            Set(director, "m_TreeLandsAt", bridge.LandsAt);
             Set(director, "m_BridgeDeck", bridge.Deck);
             Set(director, "m_TreeNear", bridge.TreeNear);
             Set(director, "m_TreeLying", bridge.TreeLying);
@@ -320,7 +316,31 @@ namespace YBR.EditorTools
             // Flat colours read as grey boxes (the user's playtest, 2026-10-30): the stone carries T_Ch4_CliffStone,
             // the pack's own rock texture (Quaternius, CC0) turned grey with moss in its hollows, and the colour tints it.
             var stone = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Environment/Ch4/T_Ch4_CliffStone.png");
-            Mat("Ch4_CutWood", new Color(0.56f, 0.42f, 0.26f));
+            // The rings of a cut trunk, drawn here once: pale sapwood, dark bark edge, a little off round.
+            const string ringsPath = "Assets/_Project/Art/Environment/Ch4/T_Ch4_TreeRings.png";
+            if (AssetDatabase.LoadAssetAtPath<Texture2D>(ringsPath) == null)
+            {
+                var drawn = new Texture2D(512, 512, TextureFormat.RGB24, false);
+                for (int y = 0; y < 512; y++)
+                    for (int x = 0; x < 512; x++)
+                    {
+                        var at = new Vector2(x - 255.5f, y - 255.5f) / 255.5f;
+                        float r = at.magnitude + 0.035f * Mathf.PerlinNoise(at.x * 3f + 7f, at.y * 3f + 2f);
+                        float rings = 0.5f + 0.5f * Mathf.Sin(r * 95f + 2.5f * Mathf.PerlinNoise(at.x * 5f, at.y * 5f));
+                        var wood = Color.Lerp(new Color(0.84f, 0.66f, 0.42f), new Color(0.6f, 0.42f, 0.24f), Mathf.Pow(rings, 2.2f));
+                        wood = Color.Lerp(wood, new Color(0.5f, 0.34f, 0.2f), Mathf.Clamp01((0.32f - r) * 2.2f));      // the heartwood, darker
+                        wood = Color.Lerp(wood, new Color(0.26f, 0.17f, 0.11f), Mathf.Clamp01(Mathf.InverseLerp(0.93f, 0.98f, r)));     // the bark's edge
+                        wood *= 0.92f + 0.16f * Mathf.PerlinNoise(x * 0.12f, y * 0.02f);
+                        drawn.SetPixel(x, y, wood);
+                    }
+                drawn.Apply();
+                System.IO.File.WriteAllBytes(ringsPath, drawn.EncodeToPNG());
+                Object.DestroyImmediate(drawn);
+                AssetDatabase.ImportAsset(ringsPath);
+            }
+            var cutWood = Mat("Ch4_CutWood", Color.white);
+            cutWood.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(ringsPath));
+            EditorUtility.SetDirty(cutWood);
             // The broad river: running water as Chapter 5's, a little brighter for the sun on the open view.
             var river = Mat("Ch4_River", new Color(0.16f, 0.36f, 0.5f));
             river.shader = Shader.Find("YBR/OzWater");
@@ -473,6 +493,8 @@ namespace YBR.EditorTools
                 || Vector2.Distance(flat, new Vector2(k_Ch4Start.x, k_Ch4Start.z)) < 4f
                 || InGulf(p.x, p.z, 2.2f)
                 || Vector2.Distance(flat, new Vector2(k_BridgeTreeBase.x, k_BridgeTreeBase.z)) < 4.5f
+                || Vector2.Distance(flat, new Vector2(k_BridgeTreeBase.x + k_StumpAside.x, k_BridgeTreeBase.z + k_StumpAside.y)) < 3.4f
+                || Vector2.Distance(flat, new Vector2(k_BridgeTreeBase.x + 3.3f, k_BridgeTreeBase.z - 3.5f)) < 3.2f   // where the friends stand back to watch her cross
                 || (Mathf.Abs(p.x - k_BridgeTreeBase.x) < 5f && p.z > k_BridgeTreeBase.z && p.z < k_BridgeTreeBase.z + 21f)   // where it falls
                 || Vector2.Distance(flat, k_LionHide) < 2.2f
                 || Vector2.Distance(flat, k_AmbushLanding) < 3f
@@ -486,6 +508,8 @@ namespace YBR.EditorTools
             return Vector2.Distance(at, new Vector2(k_Ch4Start.x, k_Ch4Start.z)) < 3f
                 || InGulf(at.x, at.y, 1.5f)
                 || Vector2.Distance(at, new Vector2(k_BridgeTreeBase.x, k_BridgeTreeBase.z)) < 4f
+                || Vector2.Distance(at, new Vector2(k_BridgeTreeBase.x + k_StumpAside.x, k_BridgeTreeBase.z + k_StumpAside.y)) < 3f
+                || Vector2.Distance(at, new Vector2(k_BridgeTreeBase.x + 3.3f, k_BridgeTreeBase.z - 3.5f)) < 2.8f
                 || Vector2.Distance(at, k_LionHide) < 2.5f
                 || Vector2.Distance(at, k_AmbushLanding) < 3f
                 || k_KalidahStarts.Any(k => Vector2.Distance(at, k) < 2.5f)
