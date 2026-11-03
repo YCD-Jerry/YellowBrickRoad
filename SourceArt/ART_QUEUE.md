@@ -2361,13 +2361,13 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 输出：`concept/ART-227_slate_v1.png`，给 Tripo H3.1。
 
 ### [ART-228] 序章升空旁白页 v2：游戏里的房子，在漩涡云的眼下面（GPT，序章）
-- 状态：待出图（2026-11-03，序章审计）。现在的 ART-053 v1 云很好，但房子是白墙，游戏里是棕色原木；翻页时对不上。
+- 状态：**暂停**（2026-11-04，总指挥）。用户 N-25 不要旋涡，新天空已改成乌云；等用户看完再决定撤单还是改图，先不换图。v2 候选 `concept/ART-228_narr_flight_v2.png` 已到，未采用。原状态：待出图（2026-11-03，序章审计）。现在的 ART-053 v1 云很好，但房子是白墙，游戏里是棕色原木；翻页时对不上。
 - 参考：云和构图照 `SourceArt/concept/ART-053_narr_flight_v1.png`（团状云卷成漩涡，亮的眼在上方，四周暗角，木板和土块绕着飞）。房子照游戏截图 `docs/reviews/audit-ch0-20261103/lift_after.jpg` 最后一行和 `compare_yard.jpg`：深棕色横原木墙，木瓦屋顶，红砖烟囱，单扇木门，山墙一扇四格窗亮着暖黄的灯，房子下面带一块浅浅的泥土。
 - 要求：STYLE B，1536x1024，房子不大，放在画面中下部、眼在它上方。没有门廊，没有人，图里没有文字、水印和签名。1900 年原著，不用 1939 电影的任何东西。
 - 输出：`SourceArt/concept/ART-228_narr_flight_v2.png`。到货后序章会话替换 `Assets/_Project/Art/Narration/N_Flight.png`。
 
 ### [ART-231] 多萝西的家正交四视图（给 Tripo）
-- 状态：已下单（2026-11-03，美术流水线）。要求详见 CHANNEL.md。底图 `concept/ref/ART-231/GUIDE_*.png`（`tools/house_turnaround_guides.py`）。
+- 状态：正面通过（2026-11-04，美术流水线，叠底图量过，都在 10 cm 内），等后三张。规格改为 4:3、不限分辨率（imagegen 出 1448×1086）。要求详见 CHANNEL.md。底图 `concept/ref/ART-231/GUIDE_*.png`（`tools/house_turnaround_guides.py`）。
 - 输出：`concept/ART-231_house_turnaround_v1_front/back/left/right.png`，先交 front。
 - 和 ART-219 单的差别：墙高 2.8 m、坡度约 25°（原 2.6 m、28°），台阶宽 1.6 m（原不小于 1.4 m）。原因：门洞顶 2.40 m、门楣顶 2.55 m，原坡度的屋檐下沿只到 2.41 m，会挡住门楣。
 
