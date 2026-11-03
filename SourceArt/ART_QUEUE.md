@@ -2366,6 +2366,11 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 要求：STYLE B，1536x1024，房子不大，放在画面中下部、眼在它上方。没有门廊，没有人，图里没有文字、水印和签名。1900 年原著，不用 1939 电影的任何东西。
 - 输出：`SourceArt/concept/ART-228_narr_flight_v2.png`。到货后序章会话替换 `Assets/_Project/Art/Narration/N_Flight.png`。
 
+### [ART-229] 第一章结尾第一页重画（N1_End1，GPT，第一章）
+- 状态：已下单（2026-11-04，第一章）。用户试玩 N-1：现在的图和实际不符。要求详见 CHANNEL.md。ART-212 同时撤单。
+- 参考：`concept/ref/ART-229/`（真实场景截图，先看 `ref_contact_sheet.jpg`）。
+- 输出：`concept/ART-229_ch1_end1_v1.png`，3:2、1536×1024，和现有结尾页一样；不用放大，出不了就交 4:3 原尺寸。无文字。通过后第一章替换 `Assets/_Project/Art/Narration/N1_End1.png`。
+
 ### [ART-231] 多萝西的家正交四视图（给 Tripo）
 - 状态：正面通过（2026-11-04，美术流水线，叠底图量过，都在 10 cm 内），等后三张。规格改为 4:3、不限分辨率（imagegen 出 1448×1086）。要求详见 CHANNEL.md。底图 `concept/ref/ART-231/GUIDE_*.png`（`tools/house_turnaround_guides.py`）。
 - 输出：`concept/ART-231_house_turnaround_v1_front/back/left/right.png`，先交 front。
