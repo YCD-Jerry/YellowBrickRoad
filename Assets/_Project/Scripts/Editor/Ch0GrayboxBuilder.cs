@@ -1577,7 +1577,7 @@ namespace YBR.EditorTools
         /// </summary>
         static void SealDoorway(Transform root, Material wall)
         {
-            var wood = Mat("DoorJamb", new Color(0.3f, 0.21f, 0.12f));
+            var wood = Mat("DoorJamb", new Color(0.66f, 0.5f, 0.32f));     // the colour of the posts: darker, in their shade it still read as a gap
             void Part(string name, Vector3 centre, Vector3 size, Material material)
             {
                 var part = Box(name, root, root.position + centre, size, "House", collider: false);      // Box takes world space; the flying house is high up
