@@ -9,48 +9,48 @@ using YBR.Gameplay;
 namespace YBR.UI
 {
     /// <summary>
-    /// The way-marker (G-10; the user, 2026-11-02: 「非常简单的2D 黄色圆圈……能不能把它弄得高级一点？」): a small emerald on its point,
-    /// the point resting on the place, with a soft ink shadow and a gold bezel so it holds on sky, grass and yellow brick alike.
-    /// Over the world it tracks exactly; a soft ring lies on the ground beneath it when the ground there is in view, which is
-    /// what ties it to the world. Off screen or behind, it slides to a rounded edge of the screen and a gold arrowhead turns
-    /// round it toward the place (directly behind, it sits low and points down). A quiet distance shows from far away, gone
-    /// within ten metres. Getting close folds the stone away so it never covers the thing; finishing the step (Hide)
-    /// sends up one ripple and it is gone. Everything runs through <see cref="Step"/> with explicit time, so it can be sampled.
+    /// The way-marker: a small white diamond with a thin dark edge and one line of distance under it, and nothing else
+    /// (N-5; the user, 2026-11-03: 「就应该有最为简单的、明确的元素，不要有太多的装饰，就起到一个引导的作用」). Over the world it sits
+    /// on the place; off screen or behind it stays at the screen's edge with a small arrow toward the place. It fades in,
+    /// fades out when the step is done, and fades out as the player arrives, so it never covers the thing. It is drawn on the
+    /// HUD, so it shows through walls and trees. The emerald version it replaced is kept in
+    /// docs/reviews/ui-motion-20261102/old_emerald_marker/. Time is passed to <see cref="Step"/>, so it can be sampled.
     /// </summary>
     public class ObjectiveMarkers : MonoBehaviour
     {
 #pragma warning disable CS0414, CS0649
-        // Filled by the chapter builders; the old round marker's pictures, no longer drawn.
+        // Filled by the chapter builders; the first round marker's pictures, no longer drawn.
         [SerializeField] Texture2D m_Glow;
         [SerializeField] Texture2D m_Dot;
 #pragma warning restore CS0414, CS0649
 
-        const float k_Lift = 1.0f;              // the stone's point, above the target's origin (m)
-        const float k_GemSize = 84f;
-        const float k_TipBelowCentre = 0.445f;  // the stone's point under the picture's middle, of its size (gen_ui_art.py)
-        const float k_EdgeTop = 108f;
-        const float k_EdgeBottom = 190f;        // clear of the subtitles and prompts
-        const float k_EdgeSides = 96f;
-        const float k_RippleEvery = 3.6f;
-        const float k_RippleSeconds = 1.5f;
-        const float k_LeaveSeconds = 0.46f;
-        const float k_GroundRadius = 0.75f;     // m
-        const float k_LabelFrom = 10f;          // no number nearer than this (m)
+        const float k_Lift = 1.0f;              // above the target's origin (m)
+        const float k_DiamondSize = 32f;        // the picture; the diamond fills about 85% of it
+        const float k_ArrowSize = 20f;
+        const float k_ArrowFromCentre = 25f;
+        const float k_LabelBelow = 25f;
+        const float k_EdgeTop = 96f;
+        const float k_EdgeBottom = 170f;        // clear of the subtitles and prompts
+        const float k_EdgeSides = 80f;
+        const float k_FadeIn = 0.25f;
+        const float k_FadeOut = 0.2f;
+        const float k_NearGone = 2.5f;          // m: fully faded
+        const float k_NearStart = 4.5f;         // m: starts to fade
 
-        static readonly Color k_Gold = new(0.98f, 0.82f, 0.45f, 1f);
-        static readonly Color k_Cream = new(1f, 0.97f, 0.86f, 1f);
-        static readonly Color k_Ink = new(0.055f, 0.105f, 0.085f, 1f);
+        // Four dark copies round the digits give them the same thin edge as the diamond, without a font material.
+        static readonly Vector2[] k_EdgeOffsets = { new(-1.2f, -1.2f), new(1.2f, -1.2f), new(-1.2f, 1.2f), new(1.2f, 1.2f) };
+        static readonly Color k_Ink = new(0.05f, 0.06f, 0.07f, 1f);
 
         class Marker
         {
             public Transform Target;
-            public RectTransform Root, Gem;
-            public Image Halo, Warm, Stone, Glint, Chevron, Ripple, Ground, LabelBack;
-            public TMP_Text Label, LabelShadow;
-            public float Born, Leaving = -1f, EdgeAngle, EdgeSpin, OnScreen, Seed;
-            public bool Arrived, Placed, GroundFound, Blocked;
-            public Vector3 World, GroundPoint;
-            public float NextProbe, NextBlock;
+            public RectTransform Root;
+            public Image Diamond, Arrow;
+            public TMP_Text Label;
+            public readonly TMP_Text[] LabelEdge = new TMP_Text[k_EdgeOffsets.Length];
+            public float Born, Leaving = -1f, EdgeAngle, EdgeSpin, OnScreen;
+            public bool Placed;
+            public Vector3 World;
             public int Shown = -1;
         }
 
@@ -64,7 +64,6 @@ namespace YBR.UI
         TMP_FontAsset m_Font;
         LocalizedString m_DistanceText;
         string m_DistanceFormat = "{0} m";
-        int m_Seed;
 
         void Awake()
         {
@@ -123,8 +122,7 @@ namespace YBR.UI
                 marker.Target = target;
                 marker.Born = m_Now;
                 marker.Leaving = -1f;
-                marker.Placed = marker.GroundFound = marker.Blocked = false;
-                marker.NextProbe = marker.NextBlock = 0f;
+                marker.Placed = false;
                 marker.Shown = -1;
                 marker.Root.gameObject.SetActive(true);
             }
@@ -139,8 +137,6 @@ namespace YBR.UI
             var marker = m_Markers[index];
             m_Markers.RemoveAt(index);
             marker.Leaving = m_Now;
-            // On screen: a small arrival. Off it: it simply goes quickly.
-            marker.Arrived = marker.Placed && marker.OnScreen > 0.5f;
             m_Leaving.Add(marker);
         }
 
@@ -170,22 +166,16 @@ namespace YBR.UI
             root.anchorMin = root.anchorMax = root.pivot = new Vector2(0.5f, 0.5f);
             root.sizeDelta = Vector2.zero;
 
-            var marker = new Marker { Root = root, Seed = (m_Seed++ % 7) * 0.9f };
-            marker.Ground = UiMotion.Part("Ground", root, "Marker_Ground", 100f, k_Gold);
-            var gemGo = new GameObject("Gem", typeof(RectTransform));
-            gemGo.transform.SetParent(root, false);
-            marker.Gem = (RectTransform)gemGo.transform;
-            marker.Gem.sizeDelta = Vector2.zero;
-            marker.Ripple = UiMotion.Part("Ripple", marker.Gem, "Ring_Thin", 100f, k_Gold);
-            marker.Halo = UiMotion.Part("Halo", marker.Gem, "Marker_Halo", k_GemSize * 1.9f, Color.white);
-            marker.Warm = UiMotion.Part("Warm", marker.Gem, "Soft_Disc", k_GemSize * 1.3f, k_Gold);
-            marker.Chevron = UiMotion.Part("Chevron", marker.Gem, "Marker_Chevron", 54f, Color.white);
-            marker.Stone = UiMotion.Part("Stone", marker.Gem, "Marker_Gem", k_GemSize, Color.white);
-            marker.Glint = UiMotion.Part("Glint", marker.Gem, "Marker_Glint", k_GemSize, k_Cream);
-            marker.LabelBack = UiMotion.Part("LabelBack", root, "Marker_Halo", 100f, Color.white);
-            ((RectTransform)marker.LabelBack.transform).sizeDelta = new Vector2(150f, 150f);
-            marker.LabelShadow = Label("Shadow", root, k_Ink);
-            marker.Label = Label("Distance", root, k_Cream);
+            var marker = new Marker { Root = root };
+            marker.Arrow = UiMotion.Part("Arrow", root, "Marker_Arrow", k_ArrowSize, Color.white);
+            marker.Diamond = UiMotion.Part("Diamond", root, "Marker_Diamond", k_DiamondSize, Color.white);
+            for (int i = 0; i < k_EdgeOffsets.Length; i++)
+            {
+                marker.LabelEdge[i] = Label("Edge", root, k_Ink);
+                marker.LabelEdge[i].rectTransform.anchoredPosition = new Vector2(0f, -k_LabelBelow) + k_EdgeOffsets[i];
+            }
+            marker.Label = Label("Distance", root, Color.white);
+            marker.Label.rectTransform.anchoredPosition = new Vector2(0f, -k_LabelBelow);
             return marker;
         }
 
@@ -196,7 +186,7 @@ namespace YBR.UI
             var text = go.AddComponent<TextMeshProUGUI>();
             if (m_Font != null)
                 text.font = m_Font;
-            text.fontSize = 24f;
+            text.fontSize = 22f;
             text.color = color;
             text.alignment = TextAlignmentOptions.Center;
             text.textWrappingMode = TextWrappingModes.NoWrap;
@@ -236,8 +226,7 @@ namespace YBR.UI
             for (int i = m_Leaving.Count - 1; i >= 0; i--)
             {
                 var marker = m_Leaving[i];
-                float seconds = marker.Arrived ? k_LeaveSeconds : 0.18f;
-                if (now - marker.Leaving >= seconds)
+                if (now - marker.Leaving >= k_FadeOut)
                 {
                     m_Leaving.RemoveAt(i);
                     marker.Root.gameObject.SetActive(false);
@@ -249,7 +238,7 @@ namespace YBR.UI
             }
         }
 
-        // The rounded edge they slide along: a superellipse, so the corners stay clear of the objective text.
+        // The line it stays inside: a rounded rectangle, so the corners stay clear of the objective text.
         static Vector2 EdgeCentre => new(0f, (k_EdgeBottom - k_EdgeTop) * 0.5f);
 
         static Vector2 EdgeHalf(Vector2 canvas) =>
@@ -288,13 +277,12 @@ namespace YBR.UI
             if (!m.Root.gameObject.activeSelf)
                 m.Root.gameObject.SetActive(true);
 
-            // Where it falls on the canvas.
             var v = view.WorldToViewportPoint(m.World);
             bool behind = v.z < 0f;
             var point = Vector2.Scale(new Vector2(v.x - 0.5f, v.y - 0.5f), canvas);
             if (behind)
             {
-                // Mirrored through the centre, and kept low: directly behind reads as "turn round".
+                // Mirrored through the centre, and kept low: directly behind, the arrow points down.
                 point = -point;
                 point.y = -Mathf.Abs(point.y) - canvas.y * 0.2f;
             }
@@ -309,151 +297,63 @@ namespace YBR.UI
                 m.EdgeSpin = 0f;
                 m.OnScreen = on ? 1f : 0f;
             }
-            // On screen it is locked to the world; along the edge it glides (a target swinging behind must not jump across).
-            m.EdgeAngle = Mathf.SmoothDampAngle(m.EdgeAngle * Mathf.Rad2Deg, angle * Mathf.Rad2Deg, ref m.EdgeSpin, 0.09f, Mathf.Infinity, Mathf.Max(dt, 0.0001f)) * Mathf.Deg2Rad;
-            m.OnScreen = Mathf.MoveTowards(m.OnScreen, on ? 1f : 0f, dt / 0.16f);
-            float w = UiMotion.InOutCubic(m.OnScreen);
-            var edge = EdgePoint(m.EdgeAngle, canvas);
+            // Locked to the world on screen; along the edge it only glides enough that a turn never makes it jump across.
+            m.EdgeAngle = Mathf.SmoothDampAngle(m.EdgeAngle * Mathf.Rad2Deg, angle * Mathf.Rad2Deg, ref m.EdgeSpin, 0.08f, Mathf.Infinity, Mathf.Max(dt, 0.0001f)) * Mathf.Deg2Rad;
+            m.OnScreen = Mathf.MoveTowards(m.OnScreen, on ? 1f : 0f, dt / 0.15f);
+            float w = Mathf.SmoothStep(0f, 1f, m.OnScreen);
             var exact = on ? point : EdgePoint(angle, canvas);
-            var position = Vector2.Lerp(edge, exact, w);
-            m.Root.anchoredPosition = position;
+            m.Root.anchoredPosition = Vector2.Lerp(EdgePoint(m.EdgeAngle, canvas), exact, w);
 
             float distance = Vector3.Distance(player, m.Target != null ? m.Target.position : m.World);
-            float age = now - m.Born;
-
-            // Coming: a soft spring up from half size. Close to it: folds away. Done: one last swell.
-            float appear = UiMotion.OutCubic(age / 0.38f);
-            float pop = Mathf.Lerp(0.5f, 1f, UiMotion.Spring(age, 0.72f, 2.6f));
-            float near = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(2.4f, 4.2f, distance));
-            float far = Mathf.Lerp(0.82f, 1f, Mathf.InverseLerp(60f, 10f, distance));
-            float leave = 1f, swell = 1f;
+            float alpha = Mathf.Clamp01((now - m.Born) / k_FadeIn);
+            alpha *= Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(k_NearGone, k_NearStart, distance));
             if (m.Leaving >= 0f)
-            {
-                float t = (now - m.Leaving) / (m.Arrived ? k_LeaveSeconds : 0.18f);
-                leave = 1f - UiMotion.InQuad(t);
-                if (m.Arrived)
-                    swell = 1f + 0.28f * UiMotion.OutQuint(t);
-                near = Mathf.Max(near, 0.6f);   // finishing right beside it still shows the arrival
-            }
+                alpha *= 1f - Mathf.Clamp01((now - m.Leaving) / k_FadeOut);
 
-            if (now >= m.NextBlock && m.Leaving < 0f)
-                Probe(m, now, view);
+            UiMotion.Tint(m.Diamond, Color.white, alpha);
 
-            float master = appear * leave * (m.Blocked && on ? 0.72f : 1f);
-            float scale = pop * swell * far * Mathf.Lerp(0.35f, 1f, near) * Mathf.Lerp(0.86f, 1f, w);
+            var arrow = (RectTransform)m.Arrow.transform;
+            arrow.anchoredPosition = new Vector2(Mathf.Cos(m.EdgeAngle), Mathf.Sin(m.EdgeAngle)) * k_ArrowFromCentre;
+            arrow.localEulerAngles = new Vector3(0f, 0f, m.EdgeAngle * Mathf.Rad2Deg);
+            UiMotion.Tint(m.Arrow, Color.white, (1f - w) * alpha);
 
-            // The stone: its point on the place when over the world, its middle on the edge when not.
-            float bob = 2.5f * Mathf.Sin(now * 1.4f + m.Seed) * w;
-            m.Gem.anchoredPosition = new Vector2(0f, k_GemSize * k_TipBelowCentre * scale * w + bob);
-            m.Gem.localScale = Vector3.one * scale;
-            float stone = master * near;
-            UiMotion.Tint(m.Stone, Color.white, stone);
-            UiMotion.Tint(m.Halo, Color.white, stone * 0.62f);
-            UiMotion.Tint(m.Warm, k_Gold, stone * 0.3f);
-            float shimmer = 0.25f + 0.35f * (0.5f + 0.5f * Mathf.Sin((now + m.Seed) * Mathf.PI * 2f / k_RippleEvery));
-            UiMotion.Tint(m.Glint, k_Cream, stone * shimmer);
-
-            // The ripple: every few seconds, and at once when it first comes and as it leaves.
-            float rippleT = age < k_RippleSeconds ? age / k_RippleSeconds : Mathf.Repeat(now + m.Seed, k_RippleEvery) / k_RippleSeconds;
-            if (m.Leaving >= 0f)
-                rippleT = (now - m.Leaving) / k_LeaveSeconds;
-            float rippleAlpha = rippleT < 1f ? (1f - rippleT) * (1f - rippleT) * (m.Leaving >= 0f ? 0.9f : 0.55f) : 0f;
-            m.Ripple.transform.localScale = Vector3.one * Mathf.Lerp(0.42f, 1.5f, UiMotion.OutCubic(rippleT));
-            UiMotion.Tint(m.Ripple, k_Gold, rippleAlpha * master * near);
-
-            // The arrowhead, only off screen, turning round the stone toward the place.
-            var chevron = (RectTransform)m.Chevron.transform;
-            chevron.anchoredPosition = new Vector2(Mathf.Cos(m.EdgeAngle), Mathf.Sin(m.EdgeAngle)) * 58f;
-            chevron.localEulerAngles = new Vector3(0f, 0f, m.EdgeAngle * Mathf.Rad2Deg);
-            UiMotion.Tint(m.Chevron, Color.white, (1f - w) * master);
-
-            DrawGround(m, view, canvas, distance, now, w, leave);
-            DrawLabel(m, distance, position, canvas, w, master);
+            DrawLabel(m, distance, alpha);
         }
 
-        /// <summary>Looks down for the ground under the target and asks whether the place can be seen, a few times a second.</summary>
-        void Probe(Marker m, float now, Camera view)
+        void DrawLabel(Marker m, float distance, float alpha)
         {
-            m.NextBlock = now + 0.25f;
-            if (m.Target == null)
-                return;
-            if (now >= m.NextProbe)
+            bool show = alpha > 0.002f;
+            if (m.Label.enabled != show)
             {
-                m.NextProbe = now + 1f;
-                m.GroundFound = Physics.Raycast(m.Target.position + Vector3.up * 1.2f, Vector3.down, out var ground, 6f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-                if (m.GroundFound)
-                    m.GroundPoint = ground.point;
+                m.Label.enabled = show;
+                foreach (var edge in m.LabelEdge)
+                    edge.enabled = show;
             }
-            var to = m.GroundFound ? m.GroundPoint + Vector3.up * 0.3f : m.World;
-            m.Blocked = false;
-            if (Physics.Linecast(view.transform.position, to, out var hit, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) &&
-                (hit.point - to).sqrMagnitude > 1f &&
-                (m_Player == null || !hit.transform.IsChildOf(m_Player.transform.root)))
-                m.Blocked = true;
-        }
-
-        /// <summary>A ring lying on the ground, in the picture's own perspective: this is what seats the stone in the world.</summary>
-        void DrawGround(Marker m, Camera view, Vector2 canvas, float distance, float now, float w, float leave)
-        {
-            float alpha = 0f;
-            if (m.GroundFound && !m.Blocked && w > 0.5f)
-                alpha = Mathf.InverseLerp(28f, 18f, distance) * Mathf.InverseLerp(0.6f, 1.6f, distance);
-            if (alpha <= 0.001f)
-            {
-                UiMotion.Tint(m.Ground, k_Gold, 0f);
+            if (!show)
                 return;
-            }
-            float radius = k_GroundRadius * (1f + 0.05f * Mathf.Sin(now * 1.1f + m.Seed)) * (2f - leave);
-            var centre = view.WorldToViewportPoint(m.GroundPoint);
-            var flatForward = Vector3.ProjectOnPlane(view.transform.forward, Vector3.up).normalized;
-            var side = view.WorldToViewportPoint(m.GroundPoint + view.transform.right * radius);
-            var ahead = view.WorldToViewportPoint(m.GroundPoint + flatForward * radius);
-            if (centre.z <= 0f || side.z <= 0f || ahead.z <= 0f)
-            {
-                UiMotion.Tint(m.Ground, k_Gold, 0f);
-                return;
-            }
-            var rect = (RectTransform)m.Ground.transform;
-            rect.anchoredPosition = Vector2.Scale(new Vector2(centre.x - 0.5f, centre.y - 0.5f), canvas) - m.Root.anchoredPosition;
-            float rx = Vector2.Scale(new Vector2(side.x - centre.x, side.y - centre.y), canvas).magnitude;
-            float ry = Vector2.Scale(new Vector2(ahead.x - centre.x, ahead.y - centre.y), canvas).magnitude;
-            // Its line sits at 0.92 of the picture's half.
-            rect.sizeDelta = new Vector2(rx, Mathf.Max(ry, 2f)) * (2f / 0.92f);
-            UiMotion.Tint(m.Ground, k_Gold, alpha * 0.9f * leave);
-        }
-
-        void DrawLabel(Marker m, float distance, Vector2 position, Vector2 canvas, float w, float master)
-        {
-            float alpha = Mathf.InverseLerp(k_LabelFrom - 2f, k_LabelFrom + 2f, distance) * master * 0.92f;
-            if (alpha <= 0.001f)
-            {
-                if (m.Label.enabled)
-                    m.Label.enabled = m.LabelShadow.enabled = false;
-                UiMotion.Tint(m.LabelBack, Color.white, 0f);
-                return;
-            }
             // Nearest metre under a hundred, then fives: nothing flickers as she walks.
             int shown = distance < 100f ? Mathf.RoundToInt(distance) : Mathf.RoundToInt(distance / 5f) * 5;
             if (shown != m.Shown)
             {
                 m.Shown = shown;
-                m.Label.text = m.LabelShadow.text = m_DistanceFormat.Replace("{0}", shown.ToString());
+                string value = m_DistanceFormat.Replace("{0}", shown.ToString());
+                m.Label.text = value;
+                foreach (var edge in m.LabelEdge)
+                    edge.text = value;
             }
-            if (!m.Label.enabled)
-                m.Label.enabled = m.LabelShadow.enabled = true;
-            // Under the point over the world, under the stone on the edge; above it when the arrowhead is the one pointing down.
-            float below = Mathf.Lerp(Mathf.Sin(m.EdgeAngle) < -0.5f ? -60f : 60f, 20f, w);
-            var at = new Vector2(0f, -below);
-            ((RectTransform)m.LabelBack.transform).anchoredPosition = at;
-            UiMotion.Tint(m.LabelBack, Color.white, alpha * 0.72f);
-            m.Label.rectTransform.anchoredPosition = at;
-            m.LabelShadow.rectTransform.anchoredPosition = at + new Vector2(1.4f, -1.4f);
-            var color = k_Cream;
+            // When the arrow points down it takes the place under the diamond, so the number goes above.
+            float y = Mathf.Sin(m.EdgeAngle) < -0.5f && m.OnScreen < 0.5f ? k_LabelBelow : -k_LabelBelow;
+            m.Label.rectTransform.anchoredPosition = new Vector2(0f, y);
+            var color = Color.white;
             color.a = alpha;
             m.Label.color = color;
-            var shadow = k_Ink;
-            shadow.a = alpha * 0.8f;
-            m.LabelShadow.color = shadow;
+            var ink = k_Ink;
+            ink.a = alpha;
+            for (int i = 0; i < m.LabelEdge.Length; i++)
+            {
+                m.LabelEdge[i].rectTransform.anchoredPosition = new Vector2(0f, y) + k_EdgeOffsets[i];
+                m.LabelEdge[i].color = ink;
+            }
         }
     }
 }

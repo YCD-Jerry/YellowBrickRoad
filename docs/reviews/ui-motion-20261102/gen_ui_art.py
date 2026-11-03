@@ -294,6 +294,37 @@ def draw_marker_ground(size=512, ss=2):
     return c.image()
 
 
+# ---------------------------------------------------------------- the plain marker (N-5, replaces the emerald)
+PLAIN_WHITE = np.array([1.0, 1.0, 1.0])
+PLAIN_INK = np.array([0.05, 0.06, 0.07])
+
+
+def draw_plain_diamond(size=128, ss=4):
+    # White, with a thin dark edge so it holds on bright ground. Shown at 32 px: 7 texels of edge are about 1.75 px.
+    u = size / 128.0
+    x, y = grid(size, size, ss)
+    x, y = x / u, y / u
+    px = 1.0 / u
+    sd = sd_poly(x, y, [(64, 13), (115, 64), (64, 115), (13, 64)])
+    c = Canvas(size, size, ss)
+    c.over(PLAIN_INK, cover(sd - 7.0, px))
+    c.over(PLAIN_WHITE, cover(sd, px))
+    return c.image()
+
+
+def draw_plain_arrow(size=64, ss=4):
+    # A small plain triangle pointing right; the code turns it. Shown at 20 px.
+    u = size / 64.0
+    x, y = grid(size, size, ss)
+    x, y = x / u, y / u
+    px = 1.0 / u
+    sd = sd_poly(x, y, [(50, 32), (18, 13), (18, 51)])
+    c = Canvas(size, size, ss)
+    c.over(PLAIN_INK, cover(sd - 5.5, px))
+    c.over(PLAIN_WHITE, cover(sd, px))
+    return c.image()
+
+
 # ---------------------------------------------------------------- the hold ring (G-12)
 HOLD_R = 0.86        # ring radius / half the texture
 
@@ -363,6 +394,10 @@ def draw_star(size=128, ss=4):
 def main():
     out = sys.argv[1]
     os.makedirs(out, exist_ok=True)
+    if len(sys.argv) > 2 and sys.argv[2] == "plain":
+        draw_plain_diamond().save(os.path.join(out, "Marker_Diamond.png"))
+        draw_plain_arrow().save(os.path.join(out, "Marker_Arrow.png"))
+        return
     if len(sys.argv) > 2 and sys.argv[2] == "candidates":
         for name, fn in {"A_dart": lambda s: draw_dart(s), "B_kite": draw_kite, "C_bead": draw_winged}.items():
             for s in (32, 48, 64, 128):

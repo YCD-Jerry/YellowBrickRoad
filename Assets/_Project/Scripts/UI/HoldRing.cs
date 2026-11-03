@@ -50,7 +50,7 @@ namespace YBR.UI
         CanvasGroup m_Group;
         TMP_Text m_Text;
         RectTransform m_Under, m_Over, m_Rig;
-        Image m_Disc, m_Track, m_SweepImage, m_Jewel, m_Head, m_Flash, m_Bloom, m_Spark, m_Key;
+        Image m_Disc, m_Track, m_SweepImage, m_Head, m_Flash, m_Bloom, m_Spark, m_Key;
         float m_FindAt;
         bool m_WasPressed;
         float m_Focus, m_Tension, m_Sweep, m_RetreatFrom, m_RetreatAge = 99f, m_PressAge = 99f, m_DoneAge = 99f;
@@ -131,8 +131,7 @@ namespace YBR.UI
             m_SweepImage.fillOrigin = (int)Image.Origin360.Top;
             m_SweepImage.fillClockwise = true;
             m_Head = UiMotion.Part("Head", m_Rig, "Soft_Dot", 20f, k_Cream);
-            m_Jewel = UiMotion.Part("Jewel", m_Rig, "Hold_Jewel", 20f, Color.white);
-            m_Key = UiMotion.Part("Key", m_Over, "Hold_Jewel", 43f, Color.white);
+            m_Key = UiMotion.Part("Key", m_Over, "Soft_Dot", 43f, Color.white);
             var sheet = m_Text != null && m_Text.spriteAsset != null ? m_Text.spriteAsset.spriteSheet as Texture2D : null;
             if (sheet != null)
                 m_Key.sprite = Sprite.Create(sheet, new Rect(0f, 0f, sheet.width, sheet.height), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
@@ -284,10 +283,6 @@ namespace YBR.UI
             ((RectTransform)m_Head.transform).anchoredPosition = new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * radius;
             SetSize(m_Head, m_Diameter * 0.30f * (1f + 0.25f * flash));
             UiMotion.Tint(m_Head, k_Cream, !closing && f.Sweep > 0.02f && f.Sweep < 0.999f ? alpha * Mathf.Lerp(0.6f, 1f, tension) : 0f);
-
-            ((RectTransform)m_Jewel.transform).anchoredPosition = Vector2.up * radius;
-            SetSize(m_Jewel, m_Diameter * 0.30f * (closing ? 1f + 0.35f * (1f - UiMotion.OutCubic(d / 0.3f)) : 1f + 0.12f * flash));
-            UiMotion.Tint(m_Jewel, Color.white, alpha);
 
             // The glow keeps growing with real time held, so the slow tail of the sweep is still visibly alive.
             float glow = closing
