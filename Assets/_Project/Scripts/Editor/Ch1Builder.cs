@@ -122,19 +122,6 @@ namespace YBR.EditorTools
             if (house.Door != null)
             {
                 house.Door.localRotation = Quaternion.identity;          // shut until she opens it
-                // The leaf as modelled (house_build.py) is 1.17 x 2.18 m in a 1.2 x 2.2 m doorway: shut, a 3 cm
-                // slit down the latch side and 1 cm at the top showed the room inside (the user, 2026-10-30).
-                // From its hinge corner it now reaches 1.5 cm into the latch jamb and 2 cm past the Tripo frame's lintel
-                // (underside 2.14 m, tripo_house_shell.py), hidden in the wall, and sits 0.8 cm lower over the sill.
-                // Open it stands in plain view against that frame, so it is no taller than the frame.
-                var leaf = house.Door.GetComponent<MeshFilter>().sharedMesh.bounds;
-                house.Door.localScale = new Vector3(1.215f / leaf.max.x, 1.92f / leaf.max.y, 1f);
-                house.Door.localPosition += Vector3.down * 0.008f;
-                // The room's HS_ doorway runs up to 2.45 m: a board fills it down to the frame's lintel, flush with the
-                // wall's room side and behind the shell's face, so the shorter leaf leaves no slit. No collider: the
-                // graybox lintel keeps its own, and nothing that walks reaches this high.
-                var header = Box("DoorHeader", house.Root, new Vector3(0f, 2.3f, -2.935f), new Vector3(1.22f, 0.32f, 0.07f), "House", collider: false);
-                header.GetComponent<Renderer>().sharedMaterial = house.Walls.First(r => r.name.StartsWith("HS_Wall_")).sharedMaterial;
             }
             // The shut door blocks Dorothy (collider) and Toto (a carving NavMesh obstacle, off the baked
             // layers): the NavMesh is baked once with the doorway open, and opening the door just turns

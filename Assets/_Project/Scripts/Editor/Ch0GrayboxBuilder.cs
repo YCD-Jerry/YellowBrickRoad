@@ -1187,15 +1187,14 @@ namespace YBR.EditorTools
             // Kansas: the door stands open outward, flat against the front wall, so it never blocks the room view.
             // In the air it stays shut.
             var door = house.transform.Find("HS_Door");
-            // Open, it stands in plain view against the Tripo frame, whose lintel is at 2.14 m (tripo_house_shell.py), so
-            // the 2.19 m leaf is cut down to the frame's 1.89 m. Shut in the air it stays whole: its top is behind the
-            // lintel outdoors and fills the HS_ opening in the room.
-            const float k_OpenLeafHeight = 1.89f / 2.19f;
+            // The leaf to the opening's real size, one door for every house (docs/reviews/door-fit-20261103): the model's
+            // was 1.17 m in the 1.2 m hole, a 3 cm slit down the latch side (the user, 2026-10-30 and 2026-11-03).
+            var modelled = door.GetComponent<MeshFilter>().sharedMesh.bounds;
+            door.localScale = new Vector3(k_DoorLeafWidth / modelled.max.x, k_DoorLeafHeight / modelled.max.y, 1f);
+            door.localPosition += Vector3.down * 0.008f;
+            SealDoorway(root, parts.Walls.First(r => r.name.StartsWith("HS_Wall_")).sharedMaterial);
             if (!flying)
-            {
                 door.localRotation = Quaternion.Euler(0f, 100f, 0f);
-                door.localScale = Vector3.Scale(door.localScale, new Vector3(1f, k_OpenLeafHeight, 1f));
-            }
             AddDoorFaces(door);
             parts.Door = door;
             // The door leaf is solid however it stands (open, Dorothy walks round it, not through it). On
@@ -1204,8 +1203,6 @@ namespace YBR.EditorTools
             var leaf = door.GetComponent<MeshFilter>().sharedMesh.bounds;
             var leafCollider = new GameObject("DoorLeafCollider") { layer = k_IgnoreRaycastLayer };
             leafCollider.transform.SetParent(door, false);
-            if (!flying)
-                leafCollider.transform.localScale = new Vector3(1f, 1f / k_OpenLeafHeight, 1f);     // the collider keeps its height
             var leafBox = leafCollider.AddComponent<BoxCollider>();
             leafBox.center = leaf.center;
             leafBox.size = leaf.size;
@@ -1567,6 +1564,38 @@ namespace YBR.EditorTools
         /// room's inner faces) while it is in the room. The door leaf, the trap door, the floor and the
         /// windows' glass stay HS_ parts. No collider: the graybox walls and roof keep theirs.
         /// </summary>
+        /// <summary>The leaf: from its hinge at x -0.6 to just short of the far jamb, from the floor (0.25 m) to just under the top jamb.</summary>
+        const float k_DoorLeafWidth = 1.198f, k_DoorLeafHeight = 1.878f;
+
+        /// <summary>
+        /// Lines the doorway so it can't be seen through. Measured straight on (docs/reviews/door-fit-20261103): the Tripo
+        /// shell's hole is x +-0.6, y 0.325 to 2.13, but its own posts stand at x +-0.645, and between hole and post it is
+        /// painted black, which read as a gap either side of the door. Jambs cover those strips and run back past the leaf,
+        /// with a stop on the room side behind each edge, as on a real door; the leaf swings clear of them, out through
+        /// the frame. Above the frame a board fills the room's taller opening up to 2.46 m. No colliders: the graybox walls
+        /// keep theirs and the leaf has its own. On the house layer, so the indoor camera cuts them away with the wall.
+        /// </summary>
+        static void SealDoorway(Transform root, Material wall)
+        {
+            var wood = Mat("DoorJamb", new Color(0.3f, 0.21f, 0.12f));
+            void Part(string name, Vector3 centre, Vector3 size, Material material)
+            {
+                var part = Box(name, root, centre, size, "House", collider: false);
+                part.layer = k_HouseLayer;
+                part.GetComponent<Renderer>().sharedMaterial = material;
+            }
+            const float front = -3.14f, back = -2.9f, depth = back - front, mid = (front + back) / 2f;
+            foreach (float side in new[] { -1f, 1f })
+            {
+                Part(side < 0f ? "DoorJambHinge" : "DoorJambLatch", new Vector3(side * 0.624f, 1.2325f, mid), new Vector3(0.048f, 1.815f, depth), wood);
+                Part(side < 0f ? "DoorJambStopHinge" : "DoorJambStopLatch", new Vector3(side * 0.5875f, 1.19f, -2.948f), new Vector3(0.025f, 1.88f, 0.036f), wood);
+            }
+            Part("DoorJambTop", new Vector3(0f, 2.1425f, mid), new Vector3(1.296f, 0.035f, depth), wood);
+            Part("DoorJambStopTop", new Vector3(0f, 2.11f, -2.948f), new Vector3(1.2f, 0.03f, 0.036f), wood);
+            Part("DoorJambSill", new Vector3(0f, 0.2875f, -3.0685f), new Vector3(1.296f, 0.075f, 0.063f), wood);
+            Part("DoorHeader", new Vector3(0f, 2.3f, -2.935f), new Vector3(1.22f, 0.32f, 0.07f), wall);
+        }
+
         /// <summary>
         /// The door leaf wears the door Tripo painted on the house (T_HouseDoor.png, tripo_house_shell.py bake_door), under
         /// the same material as the house, so it weathers and darkens with it: a slab for its thickness and a
