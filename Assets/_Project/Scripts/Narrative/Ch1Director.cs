@@ -251,7 +251,7 @@ namespace YBR.Narrative
             SetPlayerControl(false);
             yield return m_Hud.FadeTo(1f, 1.8f);
             Sound?.PlayMusic(null, 3f);
-            yield return m_Hud.ShowNarration(null, new[] { L("ch1_end_1"), L("ch1_end_3") }, m_EndArt);
+            yield return m_Hud.ShowNarration(null, new[] { L("ch1_end_1"), null }, m_EndArt);     // the last page is the picture alone (N-18)
             yield return EndChapter(1, L("ch1_end_card"));
             // On the big map she walks on into Chapter 2 herself: a word to send the player on up the road (the
             // commander, 2026-10-31). She can walk, so the lines move on by themselves.
@@ -455,7 +455,7 @@ namespace YBR.Narrative
             PuffOfSlateSmoke();
             m_Slate.SetActive(false);
             AudioDirector.PlayFlat("SFX-25", 0.5f);
-            yield return m_Hud.ShowNarration(null, new[] { L("ch1_kiss_cut") }, new Texture[] { m_KissCutArt });
+            yield return m_Hud.ShowNarration(null, new LocalizedString[] { null }, new Texture[] { m_KissCutArt });     // the picture says it all (N-18)
             yield return FaceEachOther();
             yield return Conversation(
                 (Witch, L("ch1_witch_015")),

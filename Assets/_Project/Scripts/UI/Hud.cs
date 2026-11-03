@@ -862,7 +862,7 @@ namespace YBR.UI
 
         /// <summary>
         /// Storybook pages with an illustration above the text (`images[i]` for paragraph i; null for none).
-        /// A page whose picture changes crossfades it along with the text.
+        /// A page whose picture changes crossfades it along with the text. A null paragraph is a page of picture only.
         /// </summary>
         public IEnumerator ShowNarration(LocalizedString title, LocalizedString[] paragraphs, Texture[] images)
         {
@@ -876,6 +876,10 @@ namespace YBR.UI
             m_NarrationBodyGroup.alpha = 0f;
             bool illustrated = images != null && System.Array.Exists(images, i => i != null);
             SetPageLayout(illustrated);
+            // A picture-only first page has no dark band to fade in and out.
+            bool opensWordless = paragraphs.Length > 0 && paragraphs[0] == null;
+            if (opensWordless && m_Scrim != null)
+                m_Scrim.SetActive(false);
 
             // The words' shadow, once.
             if (!m_BodyShadowed)
@@ -896,7 +900,7 @@ namespace YBR.UI
             if (m_TitleOrnament != null)
                 m_TitleOrnament.SetActive(title != null);
             if (m_BodyDivider != null)
-                m_BodyDivider.SetActive(title == null);
+                m_BodyDivider.SetActive(title == null && !opensWordless);
 
             yield return Skippable(FadeGroup(m_NarrationGroup, 1f, 0.8f));
 
@@ -905,16 +909,26 @@ namespace YBR.UI
                 if (m_SkipRequested)
                     break;
                 var image = images != null && i < images.Length ? images[i] : null;
-                var paragraphOp = paragraphs[i].GetLocalizedStringAsync();
-                yield return paragraphOp;
-                float readSeconds = ReadSeconds(TextOf(paragraphOp));
-                m_NarrationBody.Set(paragraphs[i]);
+                bool wordless = paragraphs[i] == null;
+                string paragraphText = null;
+                if (!wordless)
+                {
+                    var paragraphOp = paragraphs[i].GetLocalizedStringAsync();
+                    yield return paragraphOp;
+                    paragraphText = TextOf(paragraphOp);
+                    m_NarrationBody.Set(paragraphs[i]);
+                }
+                else
+                    m_NarrationBody.Clear();
+                float readSeconds = ReadSeconds(paragraphText);
                 // A page without a picture in a run with pictures is a plain page, set in the middle on paper.
                 bool pictured = image != null;
-                var pages = StoryLayout.LayOutPage(m_NarrationBody.Text, (RectTransform)m_NarrationBodyGroup.transform,
-                    m_BodyDivider != null ? (RectTransform)m_BodyDivider.transform : null, m_Scrim != null ? (RectTransform)m_Scrim.transform : null, pictured, TextOf(paragraphOp));
+                var pages = wordless ? new[] { string.Empty } : StoryLayout.LayOutPage(m_NarrationBody.Text, (RectTransform)m_NarrationBodyGroup.transform,
+                    m_BodyDivider != null ? (RectTransform)m_BodyDivider.transform : null, m_Scrim != null ? (RectTransform)m_Scrim.transform : null, pictured, paragraphText);
                 if (m_Scrim != null)
-                    m_Scrim.SetActive(pictured);
+                    m_Scrim.SetActive(pictured && !wordless);
+                if (m_BodyDivider != null)
+                    m_BodyDivider.SetActive(title == null && !wordless);
                 if (m_Paper != null && !pictured)
                     m_Paper.SetActive(true);
                 if (illustrated && m_IllustrationImage.texture != image)
