@@ -17,3 +17,8 @@
 - [Quality first, no triangle budget](quality-first-no-budget.md) — user cancelled the 1M limit 2026-11-02; never cut quality for a number or the web, cut later
 - [TaskStop may not stop](taskstop-verify-it-stopped.md) — a stopped background sh script can keep running; verify before reporting it cancelled
 - [Overnight work and daily research](overnight-and-daily-research.md) — hourly checks while the user sleeps, start new useful work; daily X and GitHub scan saved to docs/research/
+- [Jobs never wait holding the lock](job-never-waits-holding-lock.md) — background editor jobs have a total deadline; save your own scene after a rebuild; a job once blocked everyone for an hour
+- [No async readback in evals](no-async-readback-in-eval.md) — looped AsyncGPUReadback crashed the editor 2026-11-03; one-pixel ReadPixels, small batches, verify the active scene
+- [Stale skinning in edit-mode renders](camera-render-stale-skinning.md) — set forceMatrixRecalculationPerRender before sampling motion, or meshes keep their old pose
+- [Build throw, then Save dialog](build-throw-then-save-dialog.md) — invoke_menu says success even if the builder threw; SaveOpenScenes on Untitled opens a modal dialog that freezes the editor
+- [Story editor workflow](story-editor-workflow.md) — user edits story text in tools/story_editor; never close its black window; never overwrite their tsv edits; commander imports and commits
