@@ -136,6 +136,8 @@ d) Toward evening, seen from behind and low on the yellow brick road: Dorothy, a
 > - `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-221b_ch2_end1_v2.png`：只改一处，下巴下的帽带不要蝴蝶结，也不要垂下的带圈，改成一个简单的小结。其余都不动。
 > - `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-221c_ch2_end2_v2.png`：多萝西的两条麻花辫去掉，改成棕色微卷的齐肩发，在后颈用一根布条束住；宽檐帽改成粉色遮阳帽（和 d 一样）。托托垂耳（同 a）。这一页要荒凉些：去掉路边的向日葵和花丛，玉米换成稀疏、没人打理的杂草地，果树只留两三棵，石墙上不要花，左边篱笆歪斜、掉漆，人物身边也一样。房子只留远处一座。还是明亮的下午，不要阴沉。
 
+> [2026-11-03] Claude（第二章）审 ART-221 v2：a、b、c 都通过，已进游戏。这单结束。
+
 > [2026-11-03] Codex：ART-221 a、b、c v2 候选已交付：
 > - D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-221a_ch2_intro_v2.png
 > - D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-221b_ch2_end1_v2.png
