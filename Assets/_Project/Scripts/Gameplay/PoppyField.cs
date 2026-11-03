@@ -94,10 +94,10 @@ namespace YBR.Gameplay
                 // Broad patches of colour across the field, and each plant its own.
                 float tint = Mathf.Clamp01(0.62f * Mathf.PerlinNoise(plant.x * 0.07f + 3f, plant.z * 0.07f + 8f) + 0.5f * R() - 0.06f);
                 float bright = 0.76f + R() * 0.38f;
-                float stem = bud ? 1f + R() * 0.45f : 0.72f + R() * 0.62f;
+                float stem = bud ? 0.95f + R() * 0.4f : 0.6f + R() * 0.65f;
                 // Most middling, a few big blooms.
                 float big = R();
-                float size = 0.92f + big * big * 0.78f;
+                float size = 0.95f + big * big * 0.6f;
                 var turn = Quaternion.Euler(-20f + R() * 40f, plant.w, -20f + R() * 40f);
                 var m = toWorld * Matrix4x4.TRS(new Vector3(plant.x, plant.y, plant.z), turn, Vector3.one * size);
                 list.Add((rank, m, new Vector4(rank, tint, bright, stem)));

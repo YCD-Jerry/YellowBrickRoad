@@ -183,7 +183,7 @@ namespace YBR.Narrative
             SetPlayerControl(true);
             FollowAll();
             StartCoroutine(LineUpWhenNear());
-            yield return Musing(4.5f, (Dorothy, L("ch6_dor_001")), (Scarecrow, L("ch6_sc_001")), (Lion, L("ch6_lion_001")), (null, L("ch6_narr_wall")));
+            yield return Musing(4.5f, (Dorothy, L("ch6_dor_001")), (Scarecrow, L("ch6_sc_001")), (Lion, L("ch6_lion_001")));
             m_Hud.SetObjective(L("ch6_obj_gate"));
             yield return WaitForInteract(m_RingBell, L("ch6_hint_gate"));
             m_Hud.ClearObjective();
@@ -523,7 +523,6 @@ namespace YBR.Narrative
                 StartCoroutine(LineUpAtGate());
             AudioDirector.PlayFlat("UI-01", 0.8f);
             yield return Face(Player, m_RingBell.transform.position, 0.3f);
-            yield return m_Hud.ShowNarration(null, L("ch6_narr_bell"));
             yield return WaitUntilOrTimeout(() => m_LinedUp, 8f);
             m_Guardian.position = m_GuardianGate.position;
             // The city gate's leaves open square to the frame and lie flat along the passage walls.
@@ -578,7 +577,6 @@ namespace YBR.Narrative
             yield return Conversation((Guardian, L("ch6_guard_005")));
             yield return Tint(true, 2f);
             yield return Conversation((Dorothy, L("ch6_dor_004")), (Guardian, L("ch6_guard_006")));
-            yield return m_Hud.ShowNarration(null, L("ch6_narr_locked"));
             yield return OpenDoors(m_InnerLeaves, true, m_StreetStart.position);
             yield return Conversation((Guardian, L("ch6_guard_007")));
             FollowAll();
@@ -596,7 +594,6 @@ namespace YBR.Narrative
             m_Hud.SetObjective(L("ch6_obj_palace"));
             Mark(m_PalaceGateSpot);
             yield return WaitWithHint(() => Player.position.z > m_StreetStart.position.z + 1.5f, null);
-            yield return m_Hud.ShowNarration(null, L("ch6_narr_street"));
             yield return Musing(5f, (Dorothy, L("ch6_dor_005")), (Scarecrow, L("ch6_sc_003")), (TinMan, L("ch6_tin_001")));
             yield return WaitWithHint(() => Player.position.z > 30f, null);
             yield return Musing(5f, (Lion, L("ch6_lion_002")), (Child, L("ch6_child_001")), (Dorothy, L("ch6_dor_006")));
@@ -687,7 +684,6 @@ namespace YBR.Narrative
             m_MaidStroll.Free = false;
             yield return WalkFigure(m_MaidFollower, m_RoomDoor.position, false, 10f);
             yield return Face(m_Maid, Player.position, 0.3f);
-            yield return m_Hud.ShowNarration(null, L("ch6_narr_morning"));
             yield return Conversation((Maid, L("ch6_maid_004")));
             StartCoroutine(MaidBackToHerWalks());
             m_GreatHead.gameObject.SetActive(true);
@@ -698,7 +694,6 @@ namespace YBR.Narrative
             yield return WaitWithHint(() => Player.position.z > m_ThroneDoor.position.z + 0.5f && Mathf.Abs(Player.position.x) < 2.5f, L("ch6_hint_throne"));
             Unmark(m_ThroneDoor);
             m_Hud.ClearObjective();
-            yield return m_Hud.ShowNarration(null, L("ch6_narr_throne_room"));
             m_Hud.SetObjective(L("ch6_obj_head"));
             Mark(m_ThroneStand);
             yield return WaitWithHint(() => PlanarDistance(Player.position, m_ThroneStand.position) < 3f, L("ch6_hint_head"));
@@ -725,7 +720,6 @@ namespace YBR.Narrative
             yield return OzTalk(L("ch6_oz_009"));
             yield return Conversation((Dorothy, L("ch6_dor_020")));
             yield return OzTalk(L("ch6_oz_010"));
-            yield return m_Hud.ShowNarration(null, L("ch6_narr_dismissed"));
             // Back to the others in the hall.
             m_Hud.SetObjective(L("ch6_obj_back"));
             Mark(m_HallSpot);
@@ -864,7 +858,6 @@ namespace YBR.Narrative
                 yield return new WaitForSeconds(0.3f);
             }
             yield return Tint(false, 2f);
-            yield return m_Hud.ShowNarration(null, L("ch6_narr_unlocked"));
             yield return Conversation((Dorothy, L("ch6_dor_029")), (Guardian, L("ch6_guard_009")), (Dorothy, L("ch6_dor_030")), (Guardian, L("ch6_guard_010")),
                 (Dorothy, L("ch6_dor_031")), (Guardian, L("ch6_guard_011")), (Guardian, L("ch6_guard_012")));
             yield return Face(m_Guardian, m_ChapterEnd.position, 0.4f);

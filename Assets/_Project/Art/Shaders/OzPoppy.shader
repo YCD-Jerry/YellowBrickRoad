@@ -21,10 +21,10 @@ Shader "YBR/OzPoppy"
         _GustStrength ("Gust bend (m at the tip)", Float) = 0.16
         _Flutter ("Head flutter (m)", Float) = 0.03
         _PushStrength ("Lean underfoot", Range(0, 1.5)) = 0.9
-        _ThinStart ("Thinning starts (m)", Float) = 9
-        _ThinEnd ("Thinning ends (m)", Float) = 48
-        _FarKeep ("Share kept at the end", Range(0.02, 1)) = 0.14
-        _FarGrow ("Size of the survivors far off", Float) = 1.9
+        _ThinStart ("Thinning starts (m)", Float) = 10
+        _ThinEnd ("Thinning ends (m)", Float) = 54
+        _FarKeep ("Share kept at the end", Range(0.02, 1)) = 0.18
+        _FarGrow ("Size of the survivors far off", Float) = 2.1
         _FadeEnd ("Gone by (m)", Float) = 130
         [HideInInspector] _Share ("Share of the field drawn (PoppyField)", Float) = 1
     }
@@ -104,6 +104,9 @@ Shader "YBR/OzPoppy"
             float3 rootWS = TransformObjectToWorld(float3(0, 0, 0));
             // A longer or shorter stem under the same head.
             float3 stretched = input.positionOS.xyz;
+            // The head larger on its stem, as the picture's are.
+            float headPart = smoothstep(0.33, 0.42, stretched.y);
+            stretched = float3(0, 0.36, 0) + (stretched - float3(0, 0.36, 0)) * (1.0 + 0.4 * headPart);
             stretched.y += min(stretched.y, 0.36) * (plant.w - 1.0);
             float3 positionWS = TransformObjectToWorld(stretched);
             height = saturate(stretched.y / 0.6);

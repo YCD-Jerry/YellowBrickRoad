@@ -23,7 +23,7 @@ namespace YBR.EditorTools
         const float k_Ch5RiverCentre = 5f;
         /// <summary>Half the river's width, bank to bank; the bed is flat over BedHalf.</summary>
         const float k_Ch5RiverHalf = 9f, k_Ch5RiverBedHalf = 6f;
-        const float k_Ch5RiverBed = -2.6f, k_Ch5Water = -1.7f;
+        const float k_Ch5RiverBed = -2.6f, k_Ch5Water = -1.2f;       // full to near the top of its banks (the user, 2026-11-03: more water)
         /// <summary>The land is flat this far from the river's middle and takes OzLand's hills beyond.</summary>
         const float k_Ch5FlatHalf = 16f, k_Ch5HillsFrom = 30f;
 
@@ -776,27 +776,28 @@ namespace YBR.EditorTools
         static float PoppyDensity(float x, float z)
         {
             float bank = Ch5NorthBank + 0.8f;
-            if (z < bank || z > 51f || Mathf.Abs(x) > 69f)
+            if (z < bank || z > 60f || Mathf.Abs(x) > 69f)
                 return 0f;
             // Every edge wanders and fades over metres, so the field thins out rather than stops (a noise of up to 3 m
             // each way added to each distance).
             float wander = (Mathf.PerlinNoise(x * 0.13f + 11f, z * 0.13f + 5f) - 0.5f) * 6f;
-            float share = Mathf.Lerp(0.72f, 1f, Mathf.InverseLerp(62f, 16f, x));
-            share *= Mathf.Lerp(0.55f, 1f, Mathf.InverseLerp(bank, bank + 4f, z + wander * 0.6f)) * Mathf.InverseLerp(51f, 42f, z + wander) * Mathf.InverseLerp(69f, 58f, Mathf.Abs(x) + wander);
+            float share = Mathf.Lerp(0.86f, 1f, Mathf.InverseLerp(62f, 16f, x));
+            share *= Mathf.Lerp(0.75f, 1f, Mathf.InverseLerp(bank, bank + 2.5f, z + wander * 0.6f)) * Mathf.InverseLerp(60f, 53f, z + wander) * Mathf.InverseLerp(69f, 58f, Mathf.Abs(x) + wander);
             var p = new Vector2(x, z);
-            share *= Mathf.InverseLerp(6f, 14f, Vector2.Distance(p, new Vector2(2.2f, 19f)) + wander);
+            // The one small green place: where she wakes (the user, 2026-11-03: everywhere else, flowers).
+            share *= Mathf.InverseLerp(3.5f, 7f, Vector2.Distance(p, new Vector2(2.2f, 19f)) + wander * 0.4f);
             float road = OzLand.DistanceToPolyline(p, s_Ch5RoadNorth, out _);
-            share *= Mathf.Lerp(0.35f, 1f, Mathf.InverseLerp(2.9f, 7f, road + wander * 0.3f));
+            share *= Mathf.Lerp(0.5f, 1f, Mathf.InverseLerp(2.2f, 4f, road + wander * 0.2f));
             float Thin(Vector2 at, float radius, float keep) => Mathf.Lerp(keep, 1f, Mathf.InverseLerp(radius, radius + 3.2f, Vector2.Distance(p, at) + wander * 0.25f));
-            share *= Thin(k_LionSleeps, 1.8f, 0.1f) * Thin(k_TotoSleeps, 0.8f, 0.1f) * Thin(new Vector2(k_DrowsyTo, 17f), 1.2f, 0.15f) * Thin(k_StorkDrop, 1.4f, 0.2f);
+            share *= Thin(k_LionSleeps, 1.5f, 0.3f) * Thin(k_TotoSleeps, 0.7f, 0.35f) * Thin(new Vector2(k_DrowsyTo, 17f), 0.8f, 0.5f) * Thin(k_StorkDrop, 1f, 0.5f);
             // Where the mice run from the Lion to the truck.
             float run = OzLand.DistanceToPolyline(p, new[] { k_LionSleeps, k_TruckAt }, out _);
-            share *= Mathf.Lerp(0.4f, 1f, Mathf.InverseLerp(0.9f, 3.6f, run + wander * 0.25f));
+            share *= Mathf.Lerp(0.72f, 1f, Mathf.InverseLerp(0.6f, 2.2f, run + wander * 0.25f));
             return share;
         }
 
-        /// <summary>A little over the meadow's own density (GrassField: 7 asked, 1.7 x sown) in flowers, and a fifth as many again in bud.</summary>
-        const float k_PoppiesPerSquareMetre = 16.5f, k_PoppyBudShare = 1f / 6f;
+        /// <summary>Flowers before ground (the user, 2026-11-03: still not as many as the picture); one in six in bud. Flowing keeps a quarter.</summary>
+        const float k_PoppiesPerSquareMetre = 22f, k_PoppyBudShare = 1f / 6f;
 
         /// <summary>
         /// The field (book VIII: "great clusters of scarlet poppies... so bright in colour they almost dazzled
@@ -815,7 +816,7 @@ namespace YBR.EditorTools
             var random = new System.Random(seed);
             float R() => (float)random.NextDouble();
             float step = 1f / Mathf.Sqrt(k_PoppiesPerSquareMetre);
-            for (float z = Ch5NorthBank; z < 51f; z += step)
+            for (float z = Ch5NorthBank; z < 60f; z += step)
                 for (float x = -70f; x < 70f; x += step)
                 {
                     float px = x + R() * step, pz = z + R() * step, keep = R(), turn = R() * 360f;

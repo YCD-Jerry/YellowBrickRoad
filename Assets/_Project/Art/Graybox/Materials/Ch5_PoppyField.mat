@@ -30,16 +30,16 @@ Material:
     m_Ints: []
     m_Floats:
     - _FadeEnd: 130
-    - _FarGrow: 1.9
-    - _FarKeep: 0.14
+    - _FarGrow: 2.1
+    - _FarKeep: 0.18
     - _Flutter: 0.03
     - _GustScale: 14
     - _GustStrength: 0.16
     - _PushStrength: 0.9
     - _RootShade: 0.62
     - _Share: 1
-    - _ThinEnd: 48
-    - _ThinStart: 9
+    - _ThinEnd: 54
+    - _ThinStart: 10
     - _Translucency: 0.9
     - _WindSpeed: 1.3
     - _WindStrength: 0.12

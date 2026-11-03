@@ -215,10 +215,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2679103519
-    m_Localized: They passed through the Palace Gates and were led into a big room
-      with a green carpet and lovely green furniture set with emeralds. The soldier
-      had them wipe their feet upon a green mat before entering, and went to carry
-      their message. They had to wait a long time.
+    m_Localized: The soldier had them wipe their feet upon a green mat before entering,
+      and went in to give their message. They waited a long time.
     m_Metadata:
       m_Items: []
   - m_Id: 2679103520
@@ -415,10 +413,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2683297800
     m_Localized: The Scarecrow went into the Throne Room. On the throne sat, not
-      the great Head, but a most lovely Lady. She was dressed in green silk gauze
-      and wore upon her flowing green locks a crown of jewels. Growing from her shoulders
-      were wings, gorgeous in colour and so light that they fluttered if the slightest
-      breath of air reached them.
+      the great Head, but someone else.
     m_Metadata:
       m_Items: []
   - m_Id: 2683297801
@@ -450,10 +445,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2683297806
     m_Localized: The Tin Woodman went into the Throne Room. On the throne was neither
-      the Head nor the Lady, but a most terrible Beast. It was nearly as big as an
-      elephant, with a head like that of a rhinoceros, only there were five eyes
-      in its face. There were five long arms growing out of its body, and it also
-      had five long, slim legs, and thick, woolly hair covered every part of it.
+      the Head nor the Lady.
     m_Metadata:
       m_Items: []
   - m_Id: 2683297807
@@ -485,10 +477,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2683297812
-    m_Localized: The Lion went into the Throne Room. Before the throne was nothing,
-      but over it hung a Ball of Fire, so fierce and glowing he could scarcely bear
-      to gaze upon it. He tried to go nearer, but the heat was so intense that it
-      singed his whiskers, and he crept back tremblingly to a spot nearer the door.
+    m_Localized: The Lion went into the Throne Room. He tried to go nearer, but the
+      heat singed his whiskers, and he crept back trembling to the door.
     m_Metadata:
       m_Items: []
   - m_Id: 2683297813

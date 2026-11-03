@@ -17,14 +17,11 @@ ch5_tin_001	交给我。你们站远一点，我来挑小树——木头轻，�
 ch5_narr_be_tin	现在你是铁皮人，斧头就在手里。	You are the Tin Woodman now, axe in hand.
 ch5_tin_002	站远一点。它会倒向河的另一边。	Stand back. It will fall away from the river.
 ch5_sc_002	再来一棵，木筏就够宽了。	One more and the raft will be wide enough.
-ch5_narr_raft	三棵小树都变成了木头。木筏做好了，躺在水边，正等着他们。	The three young trees had become logs. The raft was done, and lay at the water's edge waiting for them.
 ch5_tin_003	好了。大家上来吧。	There. Everybody aboard.
 ch5_dor_002	托托，别怕，有我在。	Don't be scared, Toto. I'm here.
 # 5-2 Aboard and down the river
 ch5_sc_003	我和铁皮人撑杆，多萝西站在中间。	The Tin Woodman and I will pole. Dorothy, stand in the middle.
 ch5_lion_001	我待在后面。我……我有点怕水。	I'll stay at the back. I... I'm a little afraid of water.
-ch5_narr_current	起初一切顺利。可到了河中央，急流把木筏冲向下游，离黄砖路越来越远。河水越来越深，长杆几乎够不到河底了。	They got along quite well at first, but when they reached the middle of the river the swift current swept the raft downstream, farther and farther away from the road of yellow brick. And the water grew so deep that the long poles would not touch the bottom.
-ch5_narr_pole	稻草人使劲一撑，杆子插进了河泥里。他还没来得及拔出来，也没来得及松手，木筏就被冲走了——可怜的稻草人只好抱着杆子，挂在河中央。	The Scarecrow pushed so hard on his pole that it stuck fast in the mud at the bottom of the river. Then, before he could pull it out again, or let go, the raft was swept away, and the poor Scarecrow was left clinging to the pole in the middle of the river.
 ch5_sc_004	再见了！	Good-bye!
 ch5_dor_003	稻草人！	Scarecrow!
 ch5_narr_drift	他们没法回去救他。他想：现在可比没遇见多萝西的时候还糟。那时我至少立在玉米地里，好歹能吓吓乌鸦。现在挂在河中央，一点用也没有。恐怕我永远也得不到脑子了。	They were unable to go back for him. He thought: I am now worse off than when I first met Dorothy. Then, I was stuck on a pole in a cornfield, where I could make-believe scare the crows, at any rate. But surely there is no use for a Scarecrow stuck on a pole in the middle of a river. I am afraid I shall never have any brains, after all.
@@ -32,14 +29,12 @@ ch5_tin_004	得想办法靠岸，不然我们会被冲到西方坏女巫的地�
 ch5_dor_004	那我就永远回不了堪萨斯了。	And then I should get no back to Kansas.
 ch5_lion_002	我们必须靠岸。我想我可以游过去，你们抓住我的尾巴，我拖着木筏走。	We must get to land. I think I can swim to the shore and pull the raft after me, if you will only hold fast to the tip of my tail.
 ch5_lion_003	我会怕的。可是……我游。	I shall be afraid. But... I will swim.
-ch5_narr_tow	狮子跳进水里，拖着木筏拼命朝岸边游去。他虽然很壮，这活儿也累得够呛。	So the Lion sprang into the water and swam with all his might toward the shore, the raft behind him. It was hard work, although he was so big.
 ch5_lion_004	抓住我的尾巴！抓紧了！	Take hold of my tail! Hold tight!
 ch5_dor_005	你游过来了。狮子，你真了不起。	You swam the whole way. Lion, you were wonderful.
 ch5_tin_005	路在上游。我们沿河往回走。	The road lies upstream. We will walk back along the bank.
 # 5-3 Back along the bank: the stork
 ch5_dor_006	可怜的稻草人，还挂在河中央。	Poor Scarecrow, still hanging in the middle of the river.
 ch5_lion_005	我们得想办法救他。我去游，他太轻，我驮得动。	We must find a way to help him. I could swim out; he is light enough to carry.
-ch5_narr_poppies_1	岸上开着大簇大簇的鲜红罂粟花，花色那么亮，几乎晃得多萝西睁不开眼。	Great clusters of scarlet poppies grew along the bank, so bright in colour they almost dazzled Dorothy's eyes.
 ch5_stork_001	你们是谁？要到哪儿去？	Who are you and where are you going?
 ch5_dor_007	我是多萝西。这是我的朋友，铁皮人和胆小的狮子。我们要去翡翠城。	I am Dorothy, and these are my friends, the Tin Woodman and the Cowardly Lion; and we are going to the Emerald City.
 ch5_stork_002	这可不是去那儿的路。	This isn't the road.
@@ -54,7 +49,6 @@ ch5_sc_005b	回去的路上，我再也不碰撑杆了。	I shan't touch a pole 
 ch5_narr_poppies_2	他们走着走着，罂粟越开越多，别的花却越来越少。不久，他们就走进了一大片罂粟花田。大家都知道，罂粟花多的地方，那香味浓得谁闻了都要睡去；要是没人把睡着的人抬出花田，他就会一直睡下去。	They walked along listening to the singing of the brightly colored birds and looking at the lovely flowers which now became so thick that the ground was carpeted with them. Now it is well known that when there are many of these flowers together their odor is so powerful that anyone who breathes it falls asleep, and if the sleeper is not carried away from the scent of the flowers, he sleeps on and on forever.
 ch5_dor_009	这花真好看，可我的眼睛好沉。	They are so pretty... but my eyes are getting heavy.
 ch5_sc_006	我们得快点走出去，花太多了。多萝西，别停下。	We must hurry and get out of them; there are too many. Keep walking, Dorothy.
-ch5_narr_toto_sleeps	托托跑着跑着，倒在花里睡着了。	Toto ran a little way, then dropped among the flowers, fast asleep.
 ch5_dor_010	我……我站不住了……	I... I can't stand up any more...
 ch5_narr_sleep	多萝西的眼睛不听话地闭上了。她忘了自己在哪儿，在罂粟花里沉沉地睡着了。	Dorothy's eyes closed in spite of herself, and she forgot where she was, fast asleep among the poppies.
 ch5_narr_carry	稻草人和铁皮人不是肉做的，花香对他们没有用。他们把多萝西和托托带出了花田，带到河边一片柔软的绿草地上，让清风把她吹醒。可狮子也倒在了离花田边不远的地方。	The Scarecrow and the Tin Woodman, not being made of flesh, were not troubled by the scent of the flowers. They brought Dorothy and Toto out of the poppies to a pretty spot beside the river, on the soft green grass, where the fresh breeze would waken her. But the Lion had fallen too, only a little way from the end of the field.
@@ -64,7 +58,6 @@ ch5_tin_006	这儿的风是新鲜的，你很快就会好。	The breeze is fresh
 ch5_dor_012	狮子呢？	Where is the Lion?
 ch5_narr_lion_asleep	狮子还躺在花田里，离尽头只有一点点。他太重了，稻草人和铁皮人抬不动。他们只好让他躺在那里，永远做着他的梦。	The Lion lay among the poppies, only a little way from the end of the field. He was much too heavy for the Scarecrow and the Tin Woodman to lift. They left him lying there, dreaming his dreams.
 # 5-5 The Queen of the Field Mice
-ch5_narr_wildcat	铁皮人忽然听见一声低吼。一只黄色的大野猫从草地上跑过来，在追一只灰色的小田鼠。	The Tin Woodman heard a low growl, and saw a great yellow Wildcat come bounding through the grass. It was chasing a little gray field mouse.
 ch5_tin_007	这只小东西没伤过你，你不该追它。	You have no right to chase such a poor little harmless creature.
 ch5_narr_fled	铁皮人虽然没有心，可他知道，野猫想咬死这么一只无害的小东西是不对的。他举起斧头，野猫吓得转身就逃，一溜烟钻进了花田。	The Tin Woodman had no heart, yet he knew it was wrong for the Wildcat to try to kill such a pretty, harmless creature. He raised his axe, and the Wildcat turned and fled into the poppies.
 ch5_queen_001	哦，谢谢你！太感谢你救了我的命。	Oh, thank you! Thank you ever so much for saving my life.
@@ -77,19 +70,15 @@ ch5_dor_013	托托！不许动。这位是女王。	Toto! Stay. This is a Queen.
 ch5_queen_004	你能保证那只狗不咬我们吗？	Will you promise that the dog shall not bite us?
 # 5-6 The mice haul the Lion out
 ch5_queen_005	我的臣民们来了。我们总是守着女王的。	My people are coming. They never leave their Queen alone.
-ch5_narr_mice_come	话音刚落，田鼠们从四面八方跑来，有几千只。它们围着女王，站住了。	A moment later the field mice came running from all directions, thousands of them, and stood in a ring about their Queen.
 ch5_queen_006	有什么是我们能为你做的，好报答你救我的恩情？	Is there anything we can do to repay you for saving the life of our Queen?
 ch5_sc_008	有！你们能救救我们的朋友胆小的狮子吗？他在罂粟花田里睡着了。	Oh, yes! You can save our friend, the Cowardly Lion, who is asleep in the poppy bed.
 ch5_queen_007	狮子！他会把我们都吃掉的！	A Lion! Why, he would eat us all up.
 ch5_sc_009	不会的。这只狮子是胆小鬼。他是我们的朋友，一根毫毛也不会伤你们的。只要你们把他从花田里拖出来——让铁皮人做一辆小推车，你们拉。	Not at all. This Lion is a coward. He is our friend and comrade, and would not hurt you. If you will only drag him out of the poppies, let the Tin Woodman make a truck, and you shall pull it.
 ch5_tin_011	我这就做。我的斧头很快。	I will make it now. My axe is quick.
-ch5_narr_truck	铁皮人砍了些树枝，做成一辆小推车：四个木头轮子，一根横杆。田鼠们在横杆前面排好了队。	The Tin Woodman chopped some branches and made a little truck, with four wooden wheels and a shaft. The mice lined up in ranks before the shaft.
-ch5_narr_haul	小推车比田鼠大一千倍，可它们一起拉，车就轻快地跑了起来。狮子上了车，田鼠们又把他拉出了花田。	Although the truck was a thousand times bigger than any of the mice, they all pulled together and it moved along easily. The Lion went onto the truck, and the mice drew him out of the poppy bed.
 ch5_queen_008	你们要是再需要我们，就到田里来吹这个哨子，我们会马上来帮你们。再见！	If ever you need us again, come out into the field and call, and we shall hear you and come to your assistance. Good-bye!
 ch5_dor_014	谢谢你，女王陛下。	Thank you, Your Majesty.
 ch5_queen_009	把这个留着：一个小哨子。一吹，我们就来。	Keep this: a little whistle. Blow it, and we shall come.
 ch5_dor_015	我会好好收着的。	I'll keep it safe.
-ch5_narr_lion_wakes	他们在狮子身边等着。过了好一会儿，狮子醒了过来。能活着，他很高兴。	They sat down beside the Lion until he should awaken. After a long while he woke, and was very glad to find himself still alive.
 ch5_lion_006	我跑得飞快，可那些花还是比我快。你们是怎么把我弄出来的？	I ran as fast as I could, but the flowers were too strong for me. How did you ever get me out?
 ch5_dor_016	是田鼠们。几千只，拉着铁皮人做的小车。	The field mice did it. Thousands of them, pulling a little truck the Tin Woodman made.
 ch5_lion_007	田鼠？我一直以为自己是百兽之王，原来救我的是这么小的东西。	Field mice? I have always thought myself the King of Beasts, and it was such little creatures that saved me.

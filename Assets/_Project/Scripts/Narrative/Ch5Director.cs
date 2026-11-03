@@ -217,7 +217,7 @@ namespace YBR.Narrative
             // 5-3 Back along the bank: the stork.
             m_Hud.SetObjective(L("ch5_obj_back"));
             Mark(m_StorkDrop);
-            yield return Musing(5f, (Dorothy, L("ch5_dor_006")), (Lion, L("ch5_lion_005")), (null, L("ch5_narr_poppies_1")));
+            yield return Musing(5f, (Dorothy, L("ch5_dor_006")), (Lion, L("ch5_lion_005")));
             yield return WaitWithHint(() => Player.position.x < m_StorkSpot.position.x, L("ch5_hint_back"));
             yield return TheStork();
             Unmark(m_StorkDrop);
@@ -646,7 +646,6 @@ namespace YBR.Narrative
                 if (log != null)
                     log.SetActive(true);
             yield return Face(Player, m_Raft.position, 0.3f);
-            yield return m_Hud.ShowNarration(null, L("ch5_narr_raft"));
             yield return Conversation((TinMan, L("ch5_tin_003")), (Dorothy, L("ch5_dor_002")));
             SetPlayerControl(true);
         }
@@ -743,7 +742,6 @@ namespace YBR.Narrative
             m_Scarecrow.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(m_Raft.position - m_Scarecrow.position, Vector3.up));
             m_Scarecrow.GetComponent<HangFromGrip>().Begin(m_PoleGrip);
             AudioDirector.PlayAt("SFX-23", m_PoleStuck.position, 0.5f);
-            yield return m_Hud.ShowNarration(null, L("ch5_narr_current"), L("ch5_narr_pole"));
             var drifting = StartCoroutine(RaftAlong(m_RaftDrift, 2.6f));
             yield return Conversation((Scarecrow, L("ch5_sc_004")), (Dorothy, L("ch5_dor_003")));
             yield return m_Hud.ShowNarration(null, L("ch5_narr_drift"));
@@ -768,7 +766,6 @@ namespace YBR.Narrative
         IEnumerator TheTow()
         {
             yield return Face(Player, m_Lion.position, 0.25f);
-            yield return m_Hud.ShowNarration(null, L("ch5_narr_tow"));
             // The Lion leads; the raft follows a length behind, both on the water.
             var lead = new List<Vector3>();
             foreach (var p in m_RaftTow)
@@ -965,7 +962,6 @@ namespace YBR.Narrative
             yield return Glide(m_Toto.transform, new[] { bed }, 2f);
             m_TotoAnim?.SetSitting(true);
             yield return LieDown(m_Toto.transform, m_Toto.Agent, 80f, 0.8f);
-            m_Hud.Say(null, L("ch5_narr_toto_sleeps"), 4f);
         }
 
         // ---- 5-5 ----
@@ -986,7 +982,6 @@ namespace YBR.Narrative
             var queenRun = StartCoroutine(Glide(m_Queen, new[] { stop }, 2.6f));
             var catChase = StartCoroutine(Glide(m_Wildcat, new[] { Grounded(stop + new Vector3(2.6f, 0f, 1.2f)) }, 3.3f));
             yield return Face(Player, m_Wildcat.position, 0.3f);
-            yield return m_Hud.ShowNarration(null, L("ch5_narr_wildcat"));
             yield return queenRun;
             // The Tin Woodman steps between them.
             m_TinFollower.MoveTo(Grounded(stop + new Vector3(1.2f, 0f, 0.4f)), true);
@@ -1044,7 +1039,6 @@ namespace YBR.Narrative
                 runs.Add(StartCoroutine(Glide(mouse, new[] { Grounded(ring) }, 2.2f + 0.3f * (i % 4))));
                 m_Mice.Add(mouse);
             }
-            yield return m_Hud.ShowNarration(null, L("ch5_narr_mice_come"));
             foreach (var run in runs)
                 yield return run;
             yield return Conversation((Queen, L("ch5_queen_006")), (Scarecrow, L("ch5_sc_008")), (Queen, L("ch5_queen_007")), (Scarecrow, L("ch5_sc_009")), (TinMan, L("ch5_tin_011")));
@@ -1059,7 +1053,6 @@ namespace YBR.Narrative
             m_Truck.gameObject.SetActive(true);
             m_Truck.rotation = Quaternion.Euler(0f, 90f, 0f);     // its shaft toward the poppies (east)
             AudioDirector.PlayAt("SFX-25", m_Truck.position, 0.6f);
-            m_Hud.Say(null, L("ch5_narr_truck"), 4.5f);
             // Harnessed in ranks before the shaft: the mice take their places and the truck rolls to the Lion.
             // Pulled up alongside him on the river side, the team past him, so no mouse runs through the Lion.
             var lionBed = m_Lion.position;
@@ -1075,7 +1068,6 @@ namespace YBR.Narrative
                 yield return null;
             }
             m_Lion.SetLocalPositionAndRotation(Vector3.zero, Quaternion.Euler(0f, 90f, 0f));
-            yield return m_Hud.ShowNarration(null, L("ch5_narr_haul"));
             // Back west to the grass, the truck turned round, the mice pulling.
             var setDown = Grounded(m_LionSetDown.position);
             yield return MiceHaul(new Vector3(setDown.x + 1.2f, setDown.y, setDown.z), Quaternion.Euler(0f, -90f, 0f), 1.0f);
@@ -1097,7 +1089,6 @@ namespace YBR.Narrative
             yield return Conversation((Dorothy, L("ch5_dor_015")));
             yield return MouseLeaves(m_Queen, Grounded(m_Queen.position + new Vector3(6f, 0f, 9f)));
             // The Lion wakes, after a while.
-            m_Hud.Say(null, L("ch5_narr_lion_wakes"), 3.5f);
             yield return new WaitForSeconds(2f);
             for (float t = 0f; t < 1.0f; t += Time.deltaTime)
             {

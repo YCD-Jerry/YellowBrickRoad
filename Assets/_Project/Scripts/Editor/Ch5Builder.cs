@@ -39,12 +39,12 @@ namespace YBR.EditorTools
         static readonly Vector3 k_Ch5Start = new(1f, 0f, -16f);
         // Three small trees on the south bank for the raft, and where the raft is lashed together at the water's edge.
         static readonly Vector3[] k_RaftTrees = { new(-6.5f, 0f, -9f), new(7f, 0f, -10f), new(-4f, 0f, -13.5f) };
-        static readonly Vector3 k_RaftAt = new(3.5f, -1.55f, -2.0f);
+        static readonly Vector3 k_RaftAt = new(3.5f, -1.05f, -2.0f);
         // The crossing: pushed north, caught by the current where the Scarecrow's pole sticks, carried east, towed in.
-        static readonly Vector3[] k_RaftRoute = { new(4.5f, -1.55f, 1.5f), new(7f, -1.55f, 4.2f), new(10f, -1.55f, 5.5f) };
+        static readonly Vector3[] k_RaftRoute = { new(4.5f, -1.05f, 1.5f), new(7f, -1.05f, 4.2f), new(10f, -1.05f, 5.5f) };
         static readonly Vector3 k_PoleStuck = new(10f, -2.4f, 6.3f);
-        static readonly Vector3[] k_RaftDrift = { new(16f, -1.55f, 6.2f), new(26f, -1.55f, 6.8f), new(36f, -1.55f, 6.5f) };
-        static readonly Vector3[] k_RaftTow = { new(40f, -1.55f, 9.5f), new(42f, -1.55f, 11.9f) };
+        static readonly Vector3[] k_RaftDrift = { new(16f, -1.05f, 6.2f), new(26f, -1.05f, 6.8f), new(36f, -1.05f, 6.5f) };
+        static readonly Vector3[] k_RaftTow = { new(40f, -1.05f, 9.5f), new(42f, -1.05f, 11.9f) };
         static readonly Vector2 k_Landing = new(42f, 15.6f);
         /// <summary>West of here, walking back along the bank, the stork is seen; the Scarecrow is set down at k_StorkDrop.</summary>
         static readonly Vector2 k_StorkSpot = new(28f, 16.5f);
@@ -338,14 +338,18 @@ namespace YBR.EditorTools
                 meadow.SetColor("_BaseColor", new Color(0.82f, 0.88f, 0.76f));
                 EditorUtility.SetDirty(meadow);
             }
-            // The river: Chapter 1's clear running water (YBR/OzWater), deeper and bluer, flowing east faster.
+            // The river (YBR/OzRiver): by world metres, the depth's own colour, and a mirror of this evening and these banks.
             var river = Mat("Ch5_River", new Color(0.14f, 0.3f, 0.46f));
-            river.shader = Shader.Find("YBR/OzWater");
-            river.SetColor("_ScatterColor", new Color(0.12f, 0.36f, 0.5f));
-            river.SetVector("_Absorption", new Vector4(2.8f, 1.0f, 0.5f, 0f));
-            river.SetFloat("_FlowSpeed", 1.1f);
-            river.SetFloat("_RippleStrength", 0.45f);
-            river.SetFloat("_FoamDepth", 0.05f);
+            river.shader = Shader.Find("YBR/OzRiver");
+            river.SetFloat("_Centre", k_Ch5RiverCentre);
+            river.SetFloat("_BankOff", k_Ch5RiverHalf - 0.4f);
+            // Set here, not left to the shader's defaults: a saved material keeps its old numbers.
+            river.SetColor("_Shallow", new Color(0.42f, 0.66f, 0.58f));
+            river.SetColor("_Deep", new Color(0.2f, 0.42f, 0.52f));
+            river.SetColor("_BankNorth", new Color(0.86f, 0.38f, 0.26f));
+            river.SetColor("_BankSouth", new Color(0.46f, 0.54f, 0.3f));
+            river.SetColor("_Trees", new Color(0.42f, 0.46f, 0.36f));
+            river.SetFloat("_RippleStrength", 0.2f);
             EditorUtility.SetDirty(river);
             Mat("Ch5_Bark", new Color(0.36f, 0.26f, 0.16f));
             Mat("Ch5_Leaves", new Color(0.24f, 0.46f, 0.18f));
