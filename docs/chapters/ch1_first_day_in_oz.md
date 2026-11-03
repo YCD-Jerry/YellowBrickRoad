@@ -405,4 +405,4 @@ ui_prompt_lock	F  关门，锁好	F  Close and lock the door
 
 用户：「凡是文字和画面已经有相当多重叠的，直接把这段文字给砍掉」。删了 `ch1_narr_reveal_2`（眼前的风景）、`ch1_narr_dress`（换裙子）、`ch1_narr_lock`（锁门）、`ch1_narr_road`（走上路）、`ch1_narr_onward`（路通向远方）；`ch1_end_1` 只留第一句，房子和鞠躬交给 ART-229 的图。上文表格里提到这些键的地方以这里为准。
 
-`ch1_kiss_cut`、`ch1_end_3` 也删了：女巫之吻和结尾第三页现在只有图（`Hud.ShowNarration` 的空段落）。`ch1_kiss_page` 保留。
+`ch1_kiss_cut`、`ch1_end_3` 也删了：女巫之吻和结尾第三页现在只有图（`Hud.ShowNarration` 的空段落）。`ch1_kiss_page` 也删了：亮印在图上，多萝西紧接着自己说（`ch1_dor_018`）。

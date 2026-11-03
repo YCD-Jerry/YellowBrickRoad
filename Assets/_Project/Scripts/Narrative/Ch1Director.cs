@@ -769,7 +769,7 @@ namespace YBR.Narrative
             {
                 // Washing, she finds the round, shining mark the kiss left (an illustrated page, not 3D).
                 AudioDirector.PlayAt("SFX-09", which.transform.position, 0.6f);
-                yield return m_Hud.ShowNarration(null, new[] { L("ch1_kiss_page") }, new Texture[] { m_KissArt });
+                yield return m_Hud.ShowNarration(null, new LocalizedString[] { null }, new Texture[] { m_KissArt });     // the mark is in the picture, and she says it next (N-18)
                 yield return Conversation((Dorothy, L("ch1_dor_018")));
                 yield return m_Hud.FadeTo(1f, 0.6f);
                 AudioDirector.PlayFlat("SFX-23", 0.8f);
