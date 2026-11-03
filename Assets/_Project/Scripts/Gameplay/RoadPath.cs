@@ -28,9 +28,14 @@ namespace YBR.Gameplay
         [Tooltip("Modules per chunk (each chunk is culled on its own).")]
         [SerializeField] int m_ModulesPerChunk = 4;
 
+        static readonly System.Collections.Generic.List<RoadPath> s_All = new();
+
         readonly System.Collections.Generic.List<GameObject> m_Chunks = new();
         float[] m_Run;
         int m_Generation;
+
+        /// <summary>Every road now on the map (a tile's road comes and goes with its tile).</summary>
+        public static System.Collections.Generic.IReadOnlyList<RoadPath> All => s_All;
 
         public Vector2[] Points => m_Points;
         public float HalfWidth => m_HalfWidth;
@@ -60,7 +65,7 @@ namespace YBR.Gameplay
             if (isActiveAndEnabled)
             {
                 OnDisable();
-                Build();
+                OnEnable();
             }
         }
 
@@ -82,10 +87,16 @@ namespace YBR.Gameplay
             return tile != null ? tile.ToWorld(p) : p;
         }
 
-        void OnEnable() => Build();
+        void OnEnable()
+        {
+            if (!s_All.Contains(this))
+                s_All.Add(this);
+            Build();
+        }
 
         void OnDisable()
         {
+            s_All.Remove(this);
             m_Generation++;
             foreach (var chunk in m_Chunks)
             {

@@ -106,7 +106,7 @@ namespace YBR.Narrative
 
             // 2-0 Title and the opening pages.
             yield return OpeningTitle(L("ch2_title"), 2);
-            yield return m_Hud.ShowNarration(null, new[] { L("ch2_intro_1"), L("ch2_intro_2") }, new[] { null, m_IntroArt });
+            yield return m_Hud.ShowNarration(null, new[] { L("ch2_intro_1") }, new[] { m_IntroArt });
 
             // 2-1 The Munchkin farms: she walks and looks; the lines move on by themselves.
             yield return OpeningFadeIn(1.5f);
@@ -122,7 +122,6 @@ namespace YBR.Narrative
             m_Hud.ClearObjective();
 
             // 2-2 The cornfield: the crows, and a Scarecrow who winks.
-            yield return Musing(5f, (null, L("ch2_narr_corn")));
             m_Hud.SetObjective(L("ch2_obj_scarecrow"));
             StartCoroutine(CrowsTakeFright());
             yield return WaitForInteract(m_LookAtScarecrow, L("ch2_hint_scarecrow"));
@@ -294,22 +293,30 @@ namespace YBR.Narrative
         {
             if (m_Crows == null || m_Crows.Length == 0)
                 yield break;
-            yield return WaitUntilOrTimeout(() => PlanarDistance(m_Player.transform.position, m_Scarecrow.position) < 8f, 600f);
+            yield return WaitUntilOrTimeout(() => PlanarDistance(m_Player.transform.position, m_Scarecrow.position) < k_CrowsFlyAt, 600f);
             m_TotoBark.Bark();
             var flights = new List<Coroutine>();
             for (int i = 0; i < m_Crows.Length; i++)
                 if (m_Crows[i] != null)
-                    flights.Add(StartCoroutine(FlyAway(m_Crows[i], 0.15f * i)));
+                    flights.Add(StartCoroutine(FlyAway(m_Crows[i], 0.45f * i)));
             yield return new WaitForSeconds(0.6f);
             if (!m_Hud.NarrationShowing)
                 yield return Musing(4f, (Dorothy, L("ch2_dor_005")));
         }
 
+        /// <summary>She is this near the Scarecrow (m) when the crows go: the road passes 8 m from him, so she is still walking up and can watch them.</summary>
+        const float k_CrowsFlyAt = 11f;
+        /// <summary>A slow, heavy flight (N-4, the user: "fly slower ... so the player can see them really fly away").</summary>
+        const float k_CrowFlight = 10f;
+
         IEnumerator FlyAway(Transform crow, float delay)
         {
             yield return new WaitForSeconds(delay);
-            if (crow.TryGetComponent<Floaty>(out var floaty))
-                floaty.enabled = false;
+            if (crow.TryGetComponent<StalkBird>(out var perched))
+                perched.enabled = false;
+            // Off its stalk (the stalk's lean carried it till now).
+            crow.SetParent(m_CrowFlight != null ? m_CrowFlight.parent : crow.parent.parent, true);
+            var size = crow.localScale;
             var from = crow.position;
             var to = m_CrowFlight != null ? m_CrowFlight.position : from + new Vector3(-20f, 14f, 20f);
             to += Random.insideUnitSphere * 2.5f;
@@ -317,16 +324,19 @@ namespace YBR.Narrative
             flat.y = 0f;
             if (flat.sqrMagnitude > 0.01f)
                 crow.rotation = Quaternion.LookRotation(flat);
-            const float seconds = 3.5f;
-            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            for (float t = 0f; t < k_CrowFlight; t += Time.deltaTime)
             {
-                float k = t / seconds;
-                var p = Vector3.Lerp(from, to, k);
-                // A lift at take-off, and the rise and dip of quick wingbeats; the model has no wings to move, so it rocks and
+                float k = t / k_CrowFlight;
+                // Gathers way at first, then a steady flight.
+                float way = (k < 0.12f ? k * k / 0.24f : k - 0.06f) / 0.94f;
+                var p = Vector3.Lerp(from, to, way);
+                // A lift at take-off, and the rise and dip of slow wingbeats; the model has no wings to move, so it rocks and
                 // doesn't squash.
-                p.y += 2.5f * Mathf.Sin(Mathf.PI * Mathf.Min(1f, k * 1.6f)) + 0.12f * Mathf.Sin(t * 28f);
+                p.y += 2.5f * Mathf.Sin(Mathf.PI * Mathf.Min(1f, k * 1.6f)) + 0.16f * Mathf.Sin(t * 9f);
                 crow.position = p;
-                crow.rotation = Quaternion.LookRotation(flat) * Quaternion.Euler(-14f + 7f * Mathf.Sin(t * 28f), 0f, 9f * Mathf.Sin(t * 14f));
+                crow.rotation = Quaternion.LookRotation(flat) * Quaternion.Euler(-14f + 7f * Mathf.Sin(t * 9f), 0f, 8f * Mathf.Sin(t * 4.5f));
+                // Far off by now: gone without a pop.
+                crow.localScale = size * Mathf.Clamp01((1f - k) / 0.1f);
                 yield return null;
             }
             crow.gameObject.SetActive(false);
@@ -337,7 +347,6 @@ namespace YBR.Narrative
         {
             SetPlayerControl(false);
             yield return Face(m_Player.transform, m_Scarecrow.position, 0.4f);
-            yield return m_Hud.ShowNarration(null, L("ch2_narr_face"));
             yield return Wink();
             yield return new WaitForSeconds(0.3f);
             yield return Bow(m_ScarecrowHead, 18f, 0.9f);

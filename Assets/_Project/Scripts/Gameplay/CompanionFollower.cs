@@ -12,6 +12,8 @@ namespace YBR.Gameplay
     /// behind he runs to catch up. <see cref="Spread"/> 0 is the old tight follow (narrow places).
     /// All but Toto walk on the wider <see cref="WalkerMesh"/>. Lost (too far, or no way to her), he is brought
     /// up where the camera can't see it happen. Dorothy can't shove him: <see cref="ClipHerStep"/>.
+    /// While she walks a road he walks it with her (<see cref="UpdateRoadWalk"/>). Shaking on the spot is noticed within a
+    /// second and stopped (<see cref="ResolveShaking"/>).
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent))]
     public class CompanionFollower : MonoBehaviour
@@ -69,6 +71,12 @@ namespace YBR.Gameplay
         Vector3 m_PressedFrom;
         bool m_LetHerThrough;
         float m_GivingWayUntil = -10f;
+        RoadPath m_Road;
+        float m_OnRoadFor, m_OffRoadFor, m_StoodFor;
+        bool m_RoadWalking;
+        readonly JitterWatch m_Shaking = new();
+        float m_CalmUntil = -10f, m_LastShaking = -10f;
+        bool m_Calming;
 
         public Mode CurrentMode => m_Mode;
 
@@ -232,6 +240,20 @@ namespace YBR.Gameplay
             if (repath)
                 m_RepathTimer = m_RepathInterval;
 
+            if (Time.time < m_CalmUntil)
+            {
+                m_Calming = true;
+                m_Agent.isStopped = true;
+                return;
+            }
+            if (m_Calming)
+            {
+                m_Calming = false;
+                m_Agent.isStopped = false;
+                if (m_Mode == Mode.MoveTo && !HasArrived)
+                    m_Agent.SetDestination(m_Destination);
+            }
+
             if (GiveWay(repath))
                 return;
             switch (m_Mode)
@@ -268,6 +290,13 @@ namespace YBR.Gameplay
                 return;
             float herSpeed = m_HerVelocity.magnitude;
             if (repath)
+                m_RoadWalking = WalkingTheRoad(herSpeed);
+            if (m_RoadWalking && m_Road != null)
+            {
+                UpdateRoadWalk(repath, herSpeed);
+                return;
+            }
+            if (repath)
             {
                 m_Others.Clear();
                 foreach (var other in s_Party)
@@ -280,25 +309,111 @@ namespace YBR.Gameplay
 
             bool paused = m_Stroll.Current == PartyStroll.Gait.Pause;
             if (paused)
-            {
-                if (!m_WasPaused)
-                {
-                    // Something to look at while he stands: her, the way ahead, or off to one side.
-                    float roll = Random.value;
-                    var side = Quaternion.Euler(0f, Random.Range(-110f, 110f), 0f) * m_Heading;
-                    m_LookAt = roll < 0.35f ? m_Target.position : transform.position + (roll < 0.65f ? m_Heading : side) * 5f;
-                }
-                m_Agent.isStopped = true;
-                FaceTowards(m_LookAt, 120f);
-            }
+                StandAndLook();
             else
             {
                 m_Agent.isStopped = false;
                 m_Agent.stoppingDistance = 0.4f;
                 m_Agent.speed = m_Stroll.Speed(herSpeed, m_RunSpeed);
                 if (repath && NavMesh.SamplePosition(KeptOut(m_Stroll.Goal), out var hit, 2f, m_Filter))
-                    m_Agent.SetDestination(KeptOut(hit.position));
+                    m_Agent.SetDestination(OffEdge(KeptOut(hit.position)));
             }
+            m_WasPaused = paused;
+        }
+
+        void StandAndLook()
+        {
+            if (!m_WasPaused)
+            {
+                // Something to look at while he stands: her, the way ahead, or off to one side.
+                float roll = Random.value;
+                var side = Quaternion.Euler(0f, Random.Range(-110f, 110f), 0f) * m_Heading;
+                m_LookAt = roll < 0.35f ? m_Target.position : transform.position + (roll < 0.65f ? m_Heading : side) * 5f;
+            }
+            m_Agent.isStopped = true;
+            FaceTowards(m_LookAt, 120f);
+        }
+
+        // ---- On the road with her (N-14) ----
+
+        /// <summary>She is on a road this near its edge (m).</summary>
+        const float k_RoadMargin = 0.5f;
+        /// <summary>On a road this long (s) and the party closes up; off it this long and they spread out again.</summary>
+        const float k_RoadOnAfter = 0.4f, k_RoadOffAfter = 1f;
+        /// <summary>She has stood this long (s): they are free to wander round her.</summary>
+        const float k_RoadStandFor = 5f;
+        /// <summary>He heads this many seconds of her walk past his place, so the agent never brakes for it.</summary>
+        const float k_RoadLead = 0.8f;
+
+        /// <summary>Whether he walks the road with her now; checks which road she is on, staying with the one she was on.</summary>
+        bool WalkingTheRoad(float herSpeed)
+        {
+            RoadPath found = null;
+            float best = float.MaxValue;
+            foreach (var road in RoadPath.All)
+            {
+                road.Locate(m_Target.position, out float across);
+                if (across > road.HalfWidth + k_RoadMargin)
+                    continue;
+                if (road == m_Road)
+                    across -= 0.3f;
+                if (across < best)
+                {
+                    best = across;
+                    found = road;
+                }
+            }
+            if (found != null)
+            {
+                m_OffRoadFor = 0f;
+                m_OnRoadFor += m_RepathInterval;
+                if (m_Road != null || m_OnRoadFor >= k_RoadOnAfter)
+                    m_Road = found;
+            }
+            else
+            {
+                m_OnRoadFor = 0f;
+                m_OffRoadFor += m_RepathInterval;
+                if (m_OffRoadFor >= k_RoadOffAfter)
+                    m_Road = null;
+            }
+            m_StoodFor = herSpeed > 0.4f ? 0f : m_StoodFor + m_RepathInterval;
+            return m_Road != null && m_StoodFor < k_RoadStandFor;
+        }
+
+        /// <summary>The spot `across` metres off the road's middle, to its right, `along` metres along it; and which way the road runs there.</summary>
+        Vector3 RoadSpot(float along, float across, out Vector3 forward)
+        {
+            forward = Vector3.ProjectOnPlane(m_Road.PointAt(along + 0.5f) - m_Road.PointAt(along - 0.5f), Vector3.up).normalized;
+            return m_Road.PointAt(along) + Vector3.Cross(Vector3.up, forward) * across;
+        }
+
+        void UpdateRoadWalk(bool repath, float herSpeed)
+        {
+            if (repath)
+            {
+                var her = m_Target.position;
+                float herAlong = m_Road.Locate(her, out _);
+                float hisAlong = m_Road.Locate(transform.position, out _);
+                var middle = RoadSpot(herAlong, 0f, out var forward);
+                float herAcross = Vector3.Dot(Vector3.ProjectOnPlane(her - middle, Vector3.up), Vector3.Cross(Vector3.up, forward));
+                int travel = Vector3.Dot(m_Heading, forward) >= 0f ? 1 : -1;
+                m_Stroll.TickRoad(Time.time, herAlong, herAcross, travel, herSpeed, hisAlong, Vector3.ProjectOnPlane(transform.position - her, Vector3.up).magnitude, m_Road.HalfWidth);
+                m_Stroll.SetGoal(RoadSpot(m_Stroll.RoadAlong, m_Stroll.RoadAcross, out _));
+                WatchForLost();
+                if (m_Stroll.Current != PartyStroll.Gait.Pause)
+                {
+                    m_Agent.isStopped = false;
+                    m_Agent.stoppingDistance = 0.1f;
+                    m_Agent.speed = m_Stroll.RoadSpeedNow(m_RunSpeed);
+                    var ahead = PartyStroll.KeepOffPoints(RoadSpot(m_Stroll.RoadAlong + travel * herSpeed * k_RoadLead, m_Stroll.RoadAcross, out _), KeepClear());
+                    if (NavMesh.SamplePosition(KeptOut(ahead), out var hit, 2f, m_Filter))
+                        m_Agent.SetDestination(OffEdge(KeptOut(hit.position)));
+                }
+            }
+            bool paused = m_Stroll.Current == PartyStroll.Gait.Pause;
+            if (paused)
+                StandAndLook();
             m_WasPaused = paused;
         }
 
@@ -523,6 +638,55 @@ namespace YBR.Gameplay
             m_Agent.Move(away * Mathf.Min(extra - edge.distance, 0.8f * Time.deltaTime));
         }
 
+        /// <summary>A spot as far from the mesh's edge as his body keeps (<see cref="KeepOffEdges"/>): a spot nearer than that has him pushed off it and walking back to it, over and over.</summary>
+        Vector3 OffEdge(Vector3 spot)
+        {
+            float extra = Mathf.Max(m_Agent.radius, m_Stroll.Body * 0.8f) - (m_Agent.agentTypeID == WalkerMesh.k_TypeId ? WalkerMesh.k_Radius : 0.2f);
+            if (extra <= 0.01f || !NavMesh.FindClosestEdge(spot, out var edge, m_Filter) || edge.distance >= extra)
+                return spot;
+            return spot + Vector3.ProjectOnPlane(edge.normal, Vector3.up).normalized * (extra - edge.distance + 0.05f);
+        }
+
+        // ---- Shaking on the spot (N-20) ----
+
+        /// <summary>
+        /// He has been shaking for a second: he stops dead, everything that was pushing him leaves off, and he is given
+        /// somewhere else to be (or, on a director's walk that has all but got there, he has arrived). Shaking again soon
+        /// after and the camera can't see him, he is brought up elsewhere; if it can, he stands a little longer.
+        /// </summary>
+        void ResolveShaking()
+        {
+            float now = Time.time;
+            bool again = now - m_LastShaking < 5f;
+            m_LastShaking = now;
+            m_Shaking.Reset();
+            m_CalmUntil = now + (again ? 2f : 1f);
+            m_Agent.velocity = Vector3.zero;
+            m_Agent.isStopped = true;
+            bool unseen = !InView(transform.position);
+#if UNITY_EDITOR
+            Debug.Log($"[Companion] {name} shaking at {transform.position} in {m_Mode}, road {(m_RoadWalking ? "yes" : "no")}, {(again ? "again" : "first time")}");
+#endif
+            switch (m_Mode)
+            {
+                case Mode.Follow:
+                    m_Stroll.PickSoon(now);
+                    if (again && unseen && m_Target != null)
+                        BringUpUnseen(m_Target.position);
+                    break;
+                case Mode.MoveTo:
+                    float left = Vector3.ProjectOnPlane(m_Destination - transform.position, Vector3.up).magnitude;
+                    if (left < 1.5f)
+                    {
+                        m_Destination = transform.position;
+                        m_Agent.ResetPath();
+                    }
+                    else if (again && unseen && NavMesh.SamplePosition(m_Destination, out var hit, 2f, m_Filter))
+                        m_Agent.Warp(hit.position);
+                    break;
+            }
+        }
+
         /// <summary>A destination of his own, moved out of her circle and out from under her next 0.3 s of steps.</summary>
         Vector3 KeptOut(Vector3 point) => PartyStroll.KeepOut(point, m_Target.position, m_HerVelocity, PartyStroll.k_HerBody + m_Stroll.Body + 0.15f);
 
@@ -550,9 +714,20 @@ namespace YBR.Gameplay
         void LateUpdate()
         {
             if (!m_Agent.enabled || !m_Agent.isOnNavMesh)
+            {
+                m_Shaking.Reset();
                 return;
+            }
+            KeepApart();
+            if (Time.time >= m_CalmUntil && m_Shaking.Feed(Time.deltaTime, transform.position, transform.eulerAngles.y))
+                ResolveShaking();
+        }
+
+        void KeepApart()
+        {
+            bool calm = Time.time < m_CalmUntil;
             KeepOffEveryone();
-            if (m_Mode == Mode.Follow)
+            if (m_Mode == Mode.Follow && !calm)
                 KeepOffEdges();
             if (m_Target == null)
                 return;
@@ -570,7 +745,7 @@ namespace YBR.Gameplay
             var rel = transform.position - m_Target.position;
             rel.y = 0f;
             float short_ = need - rel.magnitude;
-            if (short_ > 0.01f)
+            if (short_ > 0.01f && !calm)
             {
                 var along = Vector3.Cross(Vector3.up, rel.sqrMagnitude > 1e-4f ? rel.normalized : m_Heading);
                 if (Vector3.Dot(along, m_HerVelocity) > 0f)

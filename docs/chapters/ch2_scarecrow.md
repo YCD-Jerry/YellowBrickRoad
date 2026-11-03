@@ -32,21 +32,21 @@
 
 - `ch2_title` ｜ — ｜ 第二章 · 稻草人 ｜ Chapter Two · The Scarecrow
 - `ch2_intro_1` ｜ 旁白 ｜ 太阳明亮，鸟儿唱得很甜。一个小女孩被突然卷出自己的国家，放到一片陌生的土地上，照理说该很难过，可多萝西心里并没有你想的那么难过。 ｜ **原著** The sun shone bright and the birds sang sweetly, and Dorothy did not feel nearly so bad as you might think a little girl would who had been suddenly whisked away from her own country and set down in the midst of a strange land.
-- `ch2_intro_2` ｜ 旁白 ｜ 路两边是整整齐齐的篱笆，涂着淡淡的蓝色；篱笆那边，是一片片长得满满的庄稼和菜地。看得出来，芒奇金人是很好的农夫。 ｜ **原著** There were neat fences at the sides of the road, painted a dainty blue color, and beyond them were fields of grain and vegetables in abundance. Evidently the Munchkins were good farmers and able to raise large crops.
+- （`ch2_intro_2` 2026-11-03 删除，N-18：文字和插画、路上的蓝篱笆重复）
 
 ### 2-1 田野（自由走，自动推进）
 
 - `ch2_dor_001` ｜ 多萝西 ｜ 托托，这儿的篱笆全是蓝色的！ ｜ Toto, every fence here is blue!
-- `ch2_narr_blue` ｜ 旁白 ｜ 芒奇金人的房子都是圆的，顶上是个大圆顶，全涂成了蓝色。在这个东方的国度里，蓝色是大家最喜欢的颜色。 ｜ **原著** The houses of the Munchkins were odd-looking dwellings, for each was round, with a big dome for a roof. All were painted blue, for in this country of the East blue was the favorite color.
+- `ch2_narr_blue` ｜ 旁白 ｜ 在这个东方的国度里，蓝色是大家最喜欢的颜色。（N-18：前半句房子的样子玩家看得见，已删）
 - 走近井 `ch2_dor_002` ｜ 多萝西 ｜ 这口井也是蓝的。真想知道，打上来的水是不是也是蓝的。 ｜ Even the well is blue. I wonder if the water comes up blue too.
 - 走近干草堆 `ch2_dor_003` ｜ 多萝西 ｜ 干草堆得像小山一样。他们一定收了好多好多庄稼。 ｜ The hay is piled up like little hills. They must have grown an awful lot.
 - 走近小屋 `ch2_dor_004` ｜ 多萝西 ｜ 有人从屋里出来，朝我们鞠躬呢。托托，我们也点点头吧。 ｜ Someone's come out of the house to bow to us. Let's nod back, Toto.（原著：people came out to look at her and bow low as she went by）
 
 ### 2-2 玉米地
 
-- 走到玉米地旁 `ch2_narr_corn` ｜ 旁白 ｜ 篱笆那边是一大片玉米地。不远处，一个稻草人高高地挂在杆子上，守着熟了的玉米，不让鸟儿来吃。 ｜ **原著** There was a great cornfield beyond the fence, and not far away she saw a Scarecrow, placed high on a pole to keep the birds from the ripe corn.
+- （`ch2_narr_corn` 2026-11-03 删除，N-18：玉米地和杆子上的稻草人就在眼前）
 - 乌鸦被托托吓飞（朝错路的方向飞） `ch2_dor_005` ｜ 多萝西 ｜ 嘘，托托，别叫。你把乌鸦全吓跑啦。 ｜ Hush, Toto, don't bark. You've frightened all the crows away.
-- 按 F 看稻草人 → `ch2_narr_face` ｜ 旁白 ｜ 他的头是一只塞满稻草的小布袋，上面画着眼睛、鼻子和嘴巴。一顶芒奇金人的旧尖帽子戴在头上，身上是一套褪了色的蓝衣服，里面也塞满了稻草。 ｜ **原著** Its head was a small sack stuffed with straw, with eyes, nose, and mouth painted on it to represent a face. An old, pointed blue hat, that had belonged to some Munchkin, was perched on his head, and the rest of the figure was a blue suit of clothes, worn and faded, which had also been stuffed with straw.
+- 按 F 看稻草人 →（`ch2_narr_face` 2026-11-03 删除，N-18：他就在她面前，直接眨眼）
 - 他眨眼、点头 → `ch2_dor_006` ｜ 多萝西 ｜ 托托，你看见了吗？他……朝我眨眼了！堪萨斯的稻草人可从来不眨眼。 ｜ Toto, did you see that? He... he winked at me! None of the scarecrows in Kansas ever wink.（原著：none of the scarecrows in Kansas ever wink）
 - `ch2_sc_001` ｜ 稻草人 ｜ 你好呀。 ｜ **原著** Good day.
 - `ch2_dor_007` ｜ 多萝西 ｜ 是你在说话吗？ ｜ **原著** Did you speak?
@@ -88,9 +88,9 @@
 - `ch2_sc_016` ｜ 稻草人 ｜ 路要是进了森林，就一定会从森林里出来。翡翠城在这条路的另一头，所以路通到哪儿，我们就走到哪儿。 ｜ **原著** If this road goes in, it must come out, and as the Emerald City is at the other end of the road, we must go wherever it leads us.
 - `ch2_dor_018` ｜ 多萝西 ｜ 这谁都知道呀。 ｜ **原著** Anyone would know that.
 - `ch2_sc_017` ｜ 稻草人 ｜ 当然。所以我才知道。要是得有脑子才想得出来，我就不会说了。 ｜ **原著** Certainly; that is why I know it. If it required brains to figure it out, I never should have said it.
-- `ch2_end_1` ｜ 旁白 ｜ 走了几个钟头，路变得坑坑洼洼，稻草人常常被凸起的黄砖绊倒。他从来不会受伤，多萝西把他扶起来，他就和她一起笑自己的笨样子。 ｜ **原著**（删节）After a few hours the road began to be rough, and the Scarecrow often stumbled over the yellow bricks. It never hurt him, however, and Dorothy would pick him up and set him upon his feet again, while he joined her in laughing merrily at his own mishap.
-- `ch2_end_2` ｜ 旁白 ｜ 这里的农庄不像后面那些照料得那么好。房子越来越少，果树也越来越少，越往前走，这片土地就越荒凉、越冷清。 ｜ **原著** The farms were not nearly so well cared for here as they were farther back. There were fewer houses and fewer fruit trees, and the farther they went the more dismal and lonesome the country became.
-- `ch2_end_3` ｜ 旁白 ｜ 傍晚，他们来到一座大森林前。树长得又高又密，枝叶在黄砖路的上空交织在一起。 ｜ **原著** Toward evening they came to a great forest, where the trees grew so big and close together that their branches met over the road of yellow brick.
+- `ch2_end_1` ｜ 旁白 ｜ 走了几个钟头，路变得坑坑洼洼。稻草人常常被绊倒，可他从来不会受伤。（N-18：一起笑的部分插画已画）
+- `ch2_end_2` ｜ 旁白 ｜ 这里的农庄不像后面那些照料得那么好。越往前走，这片土地就越冷清。（N-18：房子和果树变少，插画已画）
+- `ch2_end_3` ｜ 旁白 ｜ 傍晚，他们来到一座大森林前。（N-18：树高枝密交织，插画已画）
 - `ch2_end_card` ｜ — ｜ 第二章 · 完 ｜ End of Chapter Two
 
 ### 目标、提示、按键

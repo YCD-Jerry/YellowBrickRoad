@@ -333,7 +333,8 @@ namespace YBR.EditorTools
         /// The old road's paving, one mesh (saved at k_OldRoadMeshPath): bricks 24 x 12 cm laid crosswise in running
         /// bond from the plaza's rim, every course at first, then fewer and fewer, edges first, the survivors
         /// skewed and sunk into the ground, until near the farm gate only a stray brick or two is left.
-        /// Three brick colours (the yellow road's Brick0-2 materials). Not solid.
+        /// Its kerbs go the same way, long bricks along both edges, gaps opening as it goes (N-16: the fork had lost them).
+        /// Three brick colours and the kerb (the yellow road's Brick0-2 and Kerb materials). Not solid.
         /// </summary>
         static void OldRoadPaving(Transform parent, Vector2[] line)
         {
@@ -358,7 +359,7 @@ namespace YBR.EditorTools
             var vertices = new List<Vector3>();
             var normals = new List<Vector3>();
             var uvs = new List<Vector2>();
-            var triangles = new[] { new List<int>(), new List<int>(), new List<int>() };
+            var triangles = new[] { new List<int>(), new List<int>(), new List<int>(), new List<int>() };
             void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 normal, List<int> tris)
             {
                 int n = vertices.Count;
@@ -368,10 +369,10 @@ namespace YBR.EditorTools
                     uvs.Add(new Vector2(v.x, v.z) * 0.5f);
                 tris.AddRange(new[] { n, n + 1, n + 2, n, n + 2, n + 3 });
             }
-            void Brick(Vector3 centre, Vector3 across, Vector3 along, float height, List<int> tris)
+            void Brick(Vector3 centre, Vector3 across, Vector3 along, float height, List<int> tris, float wide = brickLong, float deep = brickShort)
             {
-                var x = across * (brickLong / 2f);
-                var z = along * (brickShort / 2f);
+                var x = across * (wide / 2f);
+                var z = along * (deep / 2f);
                 var top = centre + Vector3.up * (height / 2f);
                 var bottom = centre - Vector3.up * (height / 2f);
                 Quad(top - x - z, top - x + z, top + x + z, top + x - z, Vector3.up, tris);
@@ -412,6 +413,26 @@ namespace YBR.EditorTools
                 }
             }
 
+            // The kerbs: end to end while the paving is whole, then broken runs, tilted and sunk, gone before the paving is.
+            const float kerbLong = 0.42f, kerbWide = 0.11f, kerbHeight = 0.1f;
+            foreach (float side in new[] { -1f, 1f })
+                for (float s = start; s < total - 1f; s += kerbLong + joint)
+                {
+                    float t = Mathf.Clamp01((s - start) / (total - 1f - start));
+                    float left = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.1f, 0.8f, t));
+                    if (t > 0.02f && R() > left)
+                        continue;
+                    float loose = 1f - left;
+                    var centreLine = At(s + kerbLong / 2f, out var forward);
+                    var right = new Vector2(forward.y, -forward.x);
+                    var p = centreLine + right * side * (halfWidth + kerbWide / 2f + (R() - 0.5f) * 0.1f * loose);
+                    float yaw = (R() - 0.5f) * (2f + 30f * loose * loose);
+                    var along = Quaternion.Euler(0f, -yaw, 0f) * new Vector3(forward.x, 0f, forward.y);
+                    float sink = Mathf.Lerp(0f, 0.05f, loose) + R() * 0.008f;
+                    var centre = new Vector3(p.x, OzLand.GroundHeight(p.x, p.y) + 0.065f + PlazaJoin.KerbRise - kerbHeight / 2f - sink, p.y);
+                    Brick(centre, Vector3.Cross(Vector3.up, along), along, kerbHeight, triangles[3], kerbWide, kerbLong);
+                }
+
             // The tile's land is flattened towards the seams, so its paving is a mesh of its own.
             string meshPath = TileExport.IsBuilding ? k_OldRoadMeshPath.Replace(".asset", "_Tile.asset") : k_OldRoadMeshPath;
             var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);
@@ -425,8 +446,8 @@ namespace YBR.EditorTools
             mesh.SetVertices(vertices);
             mesh.SetNormals(normals);
             mesh.SetUVs(0, uvs);
-            mesh.subMeshCount = 3;
-            for (int i = 0; i < 3; i++)
+            mesh.subMeshCount = 4;
+            for (int i = 0; i < 4; i++)
                 mesh.SetTriangles(triangles[i], i);
             mesh.RecalculateBounds();
             mesh.RecalculateTangents();
@@ -435,7 +456,7 @@ namespace YBR.EditorTools
             var paving = new GameObject("OldRoadBricks", typeof(MeshFilter), typeof(MeshRenderer));
             paving.transform.SetParent(parent);
             paving.GetComponent<MeshFilter>().sharedMesh = mesh;
-            paving.GetComponent<MeshRenderer>().sharedMaterials = new[] { "Brick0", "Brick1", "Brick2" }
+            paving.GetComponent<MeshRenderer>().sharedMaterials = new[] { "Brick0", "Brick1", "Brick2", "Kerb" }
                 .Select(slot => s_Materials.TryGetValue("RoadYellow_" + slot, out var m) ? m : Mat("Ch2_OldBrick", new Color(0.7f, 0.64f, 0.46f))).ToArray();
         }
 
@@ -692,16 +713,15 @@ namespace YBR.EditorTools
                 EditorUtility.SetDirty(cornMaterial);
             }
 
-            // Three crows pecking at the corn near the pole, bobbing a little; they fly off when Toto barks.
+            // Three crows on the corn by the clearing, in sight of the road, pecking at the tassels; they fly off when
+            // Toto barks. Each stands on a stalk's own top and rides its lean (N-4: their feet were on nothing, in the clearing).
+            // Not solid.
             crows = new List<Transform>();
-            var crowRoot = new GameObject("Crows").transform;
-            crowRoot.SetParent(field);
-            foreach (var (dx, dz, yaw) in new[] { (-1.9f, 1.4f, 120f), (1.2f, -1.7f, 300f), (-2.4f, -0.9f, 60f) })
+            foreach (var (dx, dz, yaw) in new[] { (2.6f, 4.3f, 200f), (1.2f, -4.8f, 340f), (-3.4f, 3.4f, 120f) })
             {
-                var p = k_PolePosition + new Vector3(dx, 0f, dz);
+                var stalk = NearestStalk(corn, k_PolePosition + new Vector3(dx, 0f, dz));
                 var crow = new GameObject("Crow") { layer = k_IgnoreRaycastLayer };
-                crow.transform.SetParent(crowRoot);
-                crow.transform.SetPositionAndRotation(OnGround(p.x, p.z, 1.75f), Quaternion.Euler(0f, yaw, 0f));
+                crow.transform.SetPositionAndRotation(StalkTop(stalk), Quaternion.Euler(0f, yaw, 0f));
                 var body = Box("Body", crow.transform, Vector3.zero, new Vector3(0.18f, 0.16f, 0.34f), "Ch2_Crow", collider: false);
                 body.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.Euler(-12f, 0f, 0f));
                 Box("Head", crow.transform, Vector3.zero, new Vector3(0.12f, 0.12f, 0.14f), "Ch2_Crow", collider: false)
@@ -713,12 +733,82 @@ namespace YBR.EditorTools
                 foreach (var child in crow.GetComponentsInChildren<Transform>())
                     child.gameObject.layer = k_IgnoreRaycastLayer;
                 CrowModel(crow.transform);          // the Tripo crow (ART-133) when it is in
-                crow.AddComponent<Floaty>();
+                crow.transform.localScale = Vector3.one * k_CrowSize;
+                FeetOnRoot(crow.transform);
+                crow.transform.SetParent(stalk, true);
+                crow.AddComponent<StalkBird>();
                 crows.Add(crow.transform);
             }
 
             roadsideSpot = Marker("CornfieldSpot", field, OnGround(r.xMax + 0.9f, k_PolePosition.z));
             return field;
+        }
+
+        /// <summary>How much bigger than before the crows are, so a flight far over the field can be followed (N-4).</summary>
+        const float k_CrowSize = 1.7f;
+        /// <summary>A crow's feet sink this far into the tassel, which sways a little in the shader's wind (m).</summary>
+        const float k_CrowSink = 0.04f;
+
+        /// <summary>The corn plant standing nearest `spot`.</summary>
+        static Transform NearestStalk(Transform corn, Vector3 spot)
+        {
+            Transform best = null;
+            float nearest = float.MaxValue;
+            foreach (Transform child in corn)
+            {
+                if (child.GetComponentInChildren<MeshFilter>() == null)
+                    continue;
+                float d = Vector2.Distance(new Vector2(child.position.x, child.position.z), new Vector2(spot.x, spot.z));
+                if (d < nearest)
+                {
+                    nearest = d;
+                    best = child;
+                }
+            }
+            return best;
+        }
+
+        /// <summary>The top of a corn plant's stem: its highest point within a hand of its own upright, not a leaf's tip out to one side.</summary>
+        static Vector3 StalkTop(Transform stalk)
+        {
+            const float reach = 0.22f;
+            var top = stalk.position;
+            top.y = float.MinValue;
+            foreach (var filter in stalk.GetComponentsInChildren<MeshFilter>())
+            {
+                if (filter.sharedMesh == null)
+                    continue;
+                foreach (var vertex in filter.sharedMesh.vertices)
+                {
+                    var p = filter.transform.TransformPoint(vertex);
+                    if (p.y > top.y && Vector2.Distance(new Vector2(p.x, p.z), new Vector2(stalk.position.x, stalk.position.z)) < reach)
+                        top = p;
+                }
+            }
+            return top + Vector3.down * k_CrowSink;
+        }
+
+        /// <summary>
+        /// Slides a bird's model so its claws are at its root: the root is its feet, and it turns about them. The claws are
+        /// the lowest points under its body, not its lowest of all: a crow's tail hangs lower than its feet.
+        /// </summary>
+        static void FeetOnRoot(Transform bird)
+        {
+            const float underBody = 0.16f, clawHeight = 0.02f;
+            var model = bird.Find("Model");
+            var renderer = model != null ? model.GetComponentInChildren<Renderer>() : null;
+            var filter = renderer != null ? renderer.GetComponent<MeshFilter>() : null;
+            if (filter == null || filter.sharedMesh == null)
+                return;
+            var body = renderer.bounds.center;
+            var under = filter.sharedMesh.vertices.Select(v => filter.transform.TransformPoint(v))
+                .Where(p => Vector2.Distance(new Vector2(p.x, p.z), new Vector2(body.x, body.z)) < underBody).ToList();
+            if (under.Count == 0)
+                return;
+            float lowest = under.Min(p => p.y);
+            var low = under.Where(p => p.y < lowest + clawHeight).ToList();
+            var claws = low.Aggregate(Vector3.zero, (a, b) => a + b) / low.Count;
+            model.position += bird.position - claws;
         }
 
         struct ScarecrowParts

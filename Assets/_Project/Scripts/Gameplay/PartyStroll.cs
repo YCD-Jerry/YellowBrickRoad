@@ -16,6 +16,9 @@ namespace YBR.Gameplay
     /// SourceArt/reference/companion_follow.md): a straight walk from her to the spot must be clear, and so must the
     /// next couple of metres from it along her way, so a spot is never behind a house she has walked past; and
     /// his spot moves with her, so it is pulled back to the last clear point on that line all the time.
+    /// While she walks a road he walks it with her instead (<see cref="TickRoad"/>; N-14, the user, 2026-11-03: "just go
+    /// forward together with Dorothy, roughly on the road too", the odd stop or turn being fine): a place of his own in
+    /// the party, at her pace, measured along the road.
     /// </summary>
     public sealed class PartyStroll
     {
@@ -112,10 +115,15 @@ namespace YBR.Gameplay
         float m_SteppedOut = -10f;
         bool m_Catching;
         Gait m_Chosen = Gait.Walk;
+        readonly RoadPlace m_RoadPlace;
+        float m_RoadAhead, m_RoadGap, m_RoadSide = 1f, m_RoadNext, m_RoadPauseUntil, m_RoadHerSpeed, m_RoadHisAlong;
+        int m_RoadTravel;
+        bool m_RoadCatching;
 
         public PartyStroll(Temper temper, int seed)
         {
             m_Profile = For(temper);
+            m_RoadPlace = RoadPlaceFor(temper);
             m_Random = new System.Random(seed);
             m_Offset = new Vector2(Sign() * Range(m_Profile.SideMin, m_Profile.SideMax), Range(m_Profile.Back, 0f));
         }
@@ -130,7 +138,11 @@ namespace YBR.Gameplay
         /// <summary>His fastest, for a short catch-up (m/s; 99 = no limit of his own).</summary>
         public float CatchRun => m_Profile.CatchRun;
         /// <summary>A fresh spot at the next tick (he has been out of her sight too long).</summary>
-        public void PickSoon(float time) => m_NextPick = Mathf.Min(m_NextPick, time);
+        public void PickSoon(float time)
+        {
+            m_NextPick = Mathf.Min(m_NextPick, time);
+            m_RoadNext = Mathf.Min(m_RoadNext, time);
+        }
         /// <summary>His body as a circle on the ground (m): Toto 0.33 (0.72 x 0.35 m), the Lion 0.9.</summary>
         public float Body => m_Profile.Body;
         /// <summary>How fast he should go now (m/s), from his gait; <paramref name="run"/> is his full run.</summary>
@@ -211,6 +223,112 @@ namespace YBR.Gameplay
                 if (!moving && toGoal < 0.5f)
                     Current = Gait.Pause;
             }
+        }
+
+        /// <summary>Where each keeps to on the road: how far ahead of her (m; less than 0 is behind), how far to her side (m).</summary>
+        struct RoadPlace
+        {
+            public float AheadMin, AheadMax, GapMin, GapMax, RetargetMin, RetargetMax, PauseChance;
+        }
+
+        // Toto trots a little in front; the Scarecrow at her side; the Tin Woodman at her other shoulder, a step back; the
+        // Lion, whose body is 1.8 m across, behind where he leaves her room.
+        static RoadPlace RoadPlaceFor(Temper temper) => temper switch
+        {
+            Temper.Lively => new RoadPlace { AheadMin = 1.2f, AheadMax = 3f, GapMin = 0.6f, GapMax = 1.1f, RetargetMin = 4f, RetargetMax = 7f, PauseChance = 0.12f },
+            Temper.Roamer => new RoadPlace { AheadMin = 0.2f, AheadMax = 1.8f, GapMin = 1.2f, GapMax = 1.5f, RetargetMin = 7f, RetargetMax = 12f, PauseChance = 0.1f },
+            Temper.Laggard => new RoadPlace { AheadMin = -3.6f, AheadMax = -2.6f, GapMin = 0.5f, GapMax = 1f, RetargetMin = 8f, RetargetMax = 14f, PauseChance = 0.1f },
+            _ => new RoadPlace { AheadMin = -1.8f, AheadMax = -0.5f, GapMin = 1.2f, GapMax = 1.5f, RetargetMin = 8f, RetargetMax = 14f, PauseChance = 0.08f },
+        };
+
+        const float k_RoadPauseMin = 0.8f, k_RoadPauseMax = 1.6f;
+        /// <summary>He may walk this far off the bricks' edge (m).</summary>
+        const float k_RoadOver = 0.25f;
+        /// <summary>The fastest he makes up ground on his place at a walk (m/s over her speed), and the slowest he lets it go (as a part of her speed).</summary>
+        const float k_RoadGain = 1.6f, k_RoadEase = 0.45f;
+
+        /// <summary>His place on the road: metres along it from its start.</summary>
+        public float RoadAlong { get; private set; }
+        /// <summary>His place on the road: metres off its middle, to the road's right.</summary>
+        public float RoadAcross { get; private set; }
+
+        /// <summary>His spot now, in the world, when the follower worked it out from the road (the others keep clear of it).</summary>
+        public void SetGoal(Vector3 goal) => Goal = goal;
+
+        /// <summary>A spot moved straight out of any interaction point's room.</summary>
+        public static Vector3 KeepOffPoints(Vector3 spot, IReadOnlyList<Vector3> points) => OffPoints(spot, points);
+
+        /// <summary>
+        /// One step of his thinking while she walks a road. All in the road's own metres: <paramref name="herAlong"/> and
+        /// <paramref name="hisAlong"/> along it, <paramref name="herAcross"/> off its middle; <paramref name="travel"/> +1 or -1,
+        /// the way she goes along it; <paramref name="distance"/> how far he is from her.
+        /// </summary>
+        public void TickRoad(float time, float herAlong, float herAcross, int travel, float herSpeed, float hisAlong, float distance, float halfWidth)
+        {
+            bool moving = herSpeed > 0.4f;
+            if (m_RoadTravel == 0)
+            {
+                PickRoadPlace(time);
+                m_RoadSide = Sign();
+            }
+            else if (m_RoadTravel != travel)
+                m_RoadAhead = -m_RoadAhead;     // she turned round: whoever was behind her is in front now, nobody runs through her
+            m_RoadTravel = travel;
+
+            if (!m_RoadCatching && distance > k_Lag)
+            {
+                m_RoadCatching = true;
+                m_RoadPauseUntil = 0f;
+            }
+            else if (m_RoadCatching && distance < k_Lag * 0.5f)
+                m_RoadCatching = false;
+
+            if (time >= m_RoadNext && !m_RoadCatching)
+            {
+                // The odd stop to look round, only while she is walking; a run is nobody's moment to dawdle.
+                if (moving && herSpeed < 2f && distance < k_Drift && m_Random.NextDouble() < m_RoadPlace.PauseChance)
+                    m_RoadPauseUntil = time + Range(k_RoadPauseMin, k_RoadPauseMax);
+                PickRoadPlace(time);
+            }
+
+            // To her side, on the road: the side with room for it.
+            float edge = halfWidth + k_RoadOver;
+            float across = Mathf.Clamp(herAcross + m_RoadSide * m_RoadGap, -edge, edge);
+            if (Mathf.Abs(across - herAcross) < m_RoadGap * 0.7f)
+            {
+                m_RoadSide = -m_RoadSide;
+                across = Mathf.Clamp(herAcross + m_RoadSide * m_RoadGap, -edge, edge);
+            }
+            RoadAcross = across;
+            RoadAlong = herAlong + travel * m_RoadAhead;
+            m_RoadHerSpeed = herSpeed;
+            m_RoadHisAlong = hisAlong;
+
+            if (m_RoadCatching)
+                Current = Gait.Run;
+            else if (time < m_RoadPauseUntil || (!moving && distance < k_Drift))
+                Current = Gait.Pause;
+            else
+                Current = Gait.Walk;
+        }
+
+        void PickRoadPlace(float time)
+        {
+            m_RoadNext = Mathf.Max(time, m_RoadPauseUntil) + Range(m_RoadPlace.RetargetMin, m_RoadPlace.RetargetMax);
+            m_RoadAhead = Range(m_RoadPlace.AheadMin, m_RoadPlace.AheadMax);
+            m_RoadGap = Range(m_RoadPlace.GapMin, m_RoadPlace.GapMax);
+        }
+
+        /// <summary>His speed on the road (m/s): hers, a little more to make up ground on his place, a little less if he is past it.</summary>
+        public float RoadSpeedNow(float run)
+        {
+            float top = Mathf.Max(Mathf.Min(run, m_Profile.MaxRun), m_Profile.CatchRun < 99f ? m_Profile.CatchRun : run);
+            if (Current == Gait.Pause)
+                return 0f;
+            if (Current == Gait.Run)
+                return Mathf.Min(Mathf.Max(run, m_RoadHerSpeed * 1.15f), top);
+            float behind = (RoadAlong - m_RoadHisAlong) * m_RoadTravel;
+            return Mathf.Clamp(m_RoadHerSpeed + Mathf.Clamp(behind * 0.7f, -m_RoadHerSpeed * k_RoadEase, k_RoadGain), 0.6f, top);
         }
 
         static bool Within(Vector3 spot, IReadOnlyList<Vector3> points, float distance)

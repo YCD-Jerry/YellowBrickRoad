@@ -2328,7 +2328,7 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 输出：`concept/ART-219_house_concept_v1.png`，然后 `ART-219_house_turnaround_v1`（四视图）、`ART-219_door_leaf_v1`、`ART-219_interior_v1`。
 
 ### [ART-221] 第二章旁白插画 4 张（N2_Intro、N2_End1~3）
-- 状态：d 通过，已接入 `N2_End3.png`；a、b、c 退回 v2（2026-11-03，第二章，见 CHANNEL.md）。没图的页走纯文字。
+- 状态：完成（2026-11-03，第二章）。a、b、c 用 v2，d 用 v1，都已接入 `N2_Intro`、`N2_End1`、`N2_End2`、`N2_End3`。
 
 ### [ART-222] 路边苔石（Tripo，第二章和森林共用）
 - 状态：待下单（2026-11-03，第二章审计；总指挥点名橙石头假）。现在是森林包的低面数 `SM_UG_Rock_Moss`。

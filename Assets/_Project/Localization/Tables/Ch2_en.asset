@@ -44,9 +44,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1626333187
-    m_Localized: The houses of the Munchkins were odd-looking dwellings, for each
-      was round, with a big dome for a roof. All were painted blue, for in this country
-      of the East blue was the favorite color.
+    m_Localized: In this country of the East blue was the favorite color.
     m_Metadata:
       m_Items: []
   - m_Id: 1626333188
@@ -223,20 +221,16 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1626333226
     m_Localized: After a few hours the road began to be rough, and the Scarecrow
-      often stumbled over the yellow bricks. It never hurt him, however, and Dorothy
-      would pick him up and set him upon his feet again, while he joined her in laughing
-      merrily at his own mishap.
+      often stumbled. But he was never hurt.
     m_Metadata:
       m_Items: []
   - m_Id: 1626333227
     m_Localized: The farms were not nearly so well cared for here as they were farther
-      back. There were fewer houses and fewer fruit trees, and the farther they went
-      the more dismal and lonesome the country became.
+      back, and the farther they went, the more dismal and lonesome the country became.
     m_Metadata:
       m_Items: []
   - m_Id: 1626333228
-    m_Localized: Toward evening they came to a great forest, where the trees grew
-      so big and close together that their branches met over the road of yellow brick.
+    m_Localized: Toward evening they came to a great forest.
     m_Metadata:
       m_Items: []
   - m_Id: 1626333229
