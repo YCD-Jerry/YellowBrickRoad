@@ -4,16 +4,16 @@ spk_dorothy	多萝西	Dorothy
 spk_henry	亨利叔叔	Uncle Henry
 spk_em	艾姆婶婶	Aunt Em
 # Narration pages
-ui_continue	空格 继续 · R 自动播放 · E 跳过剧情	Space to continue · R auto-play · E to skip the scene
-ui_restart	按空格重新开始	Press Space to play again
-ui_to_map	按空格回到旅程地图	Press Space to return to the map
+ui_continue	[Advance] 继续 · [AutoPlay] 自动播放 · [Skip] 跳过剧情	[Advance] to continue · [AutoPlay] auto-play · [Skip] to skip the scene
+ui_restart	按[Advance]重新开始	Press [Advance] to play again
+ui_to_map	按[Advance]回到旅程地图	Press [Advance] to return to the map
 ui_skip	跳过  »	Skip  »
 ui_card_progress	第 {0} 章 · 共 {1} 章	Chapter {0} of {1}
 ui_card_prologue	序章 · 旅程开始之前	Prologue · Before the journey
 # Tutorials
-ui_tut_move	WASD 移动	WASD to move
+ui_tut_move	[Move] 移动	[Move] to move
 ui_tut_look	点击画面，移动鼠标看四周	Click, then move the mouse to look around
-ui_tut_sprint	按住 Shift 或鼠标右键快跑	Hold Shift or the right mouse button to run
+ui_tut_sprint	按住 [Sprint] 或鼠标右键快跑	Hold [Sprint] or the right mouse button to run
 # Prompts
 ui_prompt_pickup	F  捡起树枝	F  Pick up the stick
 ui_prompt_throw	F  扔出去	F  Throw
@@ -121,14 +121,14 @@ ach_locked	还没有	Not yet
 ach_count	已收集 {0} / {1}	Collected {0} / {1}
 # Big map: a seam the story still holds shut (a chapter may give its own line, chN_seam_wait in its table)
 seam_wait	这里好像还有事没做完呢。先别急着往前走吧。	There is still something left to do here. I shouldn't hurry on yet.
-pause_keys	WASD 走路 · Shift/右键 跑 · F 互动 · 空格 继续 · E 跳过剧情 · I 剧情跳过模式 · M 地图 · B 背包 · U 设置 · Esc 菜单	WASD walk · Shift/right mouse run · F interact · Space continue · E skip scene · I story skip mode · M map · B bag · U settings · Esc menu
-pause_skipmode_on	剧情跳过模式：开（按 I 关闭）	Story skip mode: on (I to turn off)
-pause_skipmode_off	剧情跳过模式：关（按 I 开启）	Story skip mode: off (I to turn on)
+pause_keys	[Move] 走路 · [Sprint]/右键 跑 · [Interact] 互动 · [Advance] 继续 · [Skip] 跳过剧情 · [SkipMode] 剧情跳过模式 · [Map] 地图 · [Bag] 背包 · [Settings] 设置 · Esc 菜单	[Move] walk · [Sprint]/right mouse run · [Interact] interact · [Advance] continue · [Skip] skip scene · [SkipMode] story skip mode · [Map] map · [Bag] bag · [Settings] settings · Esc menu
+pause_skipmode_on	剧情跳过模式：开（按 [SkipMode] 关闭）	Story skip mode: on ([SkipMode] to turn off)
+pause_skipmode_off	剧情跳过模式：关（按 [SkipMode] 开启）	Story skip mode: off ([SkipMode] to turn on)
 ui_skipmode	剧情跳过模式	Story skip mode
 ui_skipmode_on	已进入剧情跳过模式	Story skip mode on
 ui_skipmode_off	已退出剧情跳过模式	Story skip mode off
 ui_autoplay	自动播放剧情	Auto-play
-ui_autoplay_on	已开始（再按 R 暂停）	On (R to pause)
+ui_autoplay_on	已开始（再按 [AutoPlay] 暂停）	On ([AutoPlay] to pause)
 ui_autoplay_off	已暂停	Paused
 pause_achievements	成就	Achievements
 hud_follow_road	沿着黄砖路	Follow the yellow brick road
@@ -138,9 +138,40 @@ bag_intro	路还很长，能带上的东西却不多。每一样都要留给用�
 bag_count	带着 {0} / {1} 样东西	Carrying {0} of {1}
 bag_empty	空着	Empty
 bag_full	背包满了	The bag is full
-bag_added	放进背包了 · 按 B 打开	In the bag · B to open
+bag_added	放进背包了 · 按 [Bag] 打开	In the bag · [Bag] to open
 bag_water_bucket	一桶水	A Pail of Water
 bag_water_bucket_line	从井里打上来的，满满一桶，沉甸甸的。	Drawn from the well, full and heavy.
 bag_bread	面包	Bread
 bag_bread_line	从篮子里带的，吃一点就好受多了。	From the basket. A few bites will help.
 ui_marker_distance	{0} 米	{0} m
+key_title	键盘	Keyboard
+key_intro	点一项，再按新的键。	Click a row, then press the new key.
+key_wait	按一个新键。Esc 取消。	Press a new key. Esc to cancel.
+key_swapped	这个键已有用途，两项互换了。	That key was in use: the two have swapped.
+key_refused	这个键不能用，换一个吧。	That key can't be used. Try another.
+key_restored	都回到默认了。	All back to the defaults.
+key_reset	恢复默认	Restore Defaults
+key_act_up	向前	Forward
+key_act_down	向后	Back
+key_act_left	向左	Left
+key_act_right	向右	Right
+key_act_sprint	跑	Run
+key_act_interact	互动	Interact
+key_act_advance	继续	Continue
+key_act_skip	跳过这一幕	Skip the Scene
+key_act_skipmode	剧情跳过模式	Story Skip Mode
+key_act_autoplay	自动播放	Auto-play
+key_act_map	地图	Map
+key_act_settings	设置	Settings
+key_act_bag	背包	Bag
+key_act_cursor	露出鼠标	Show the Pointer
+key_name_space	空格	Space
+key_name_enter	回车	Enter
+key_name_tab	Tab	Tab
+key_name_backspace	退格	Backspace
+key_name_leftShift	Shift	Shift
+key_name_rightShift	右 Shift	Right Shift
+key_name_leftCtrl	Ctrl	Ctrl
+key_name_rightCtrl	右 Ctrl	Right Ctrl
+key_name_leftAlt	Alt	Alt
+key_name_rightAlt	右 Alt	Right Alt

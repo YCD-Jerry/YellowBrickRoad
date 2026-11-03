@@ -31,15 +31,16 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 699392002
-    m_Localized: "Space to continue \xB7 R auto-play \xB7 E to skip the scene"
+    m_Localized: "[Advance] to continue \xB7 [AutoPlay] auto-play \xB7 [Skip] to
+      skip the scene"
     m_Metadata:
       m_Items: []
   - m_Id: 699392003
-    m_Localized: Press Space to play again
+    m_Localized: Press [Advance] to play again
     m_Metadata:
       m_Items: []
   - m_Id: 699392004
-    m_Localized: WASD to move
+    m_Localized: '[Move] to move'
     m_Metadata:
       m_Items: []
   - m_Id: 699392005
@@ -47,7 +48,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 699392006
-    m_Localized: Hold Shift or the right mouse button to run
+    m_Localized: Hold [Sprint] or the right mouse button to run
     m_Metadata:
       m_Items: []
   - m_Id: 699392007
@@ -75,7 +76,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 812654347149312
-    m_Localized: Press Space to return to the map
+    m_Localized: Press [Advance] to return to the map
     m_Metadata:
       m_Items: []
   - m_Id: 812654456201216
@@ -409,17 +410,17 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2543269937405952
-    m_Localized: "WASD walk \xB7 Shift/right mouse run \xB7 F interact \xB7 Space
-      continue \xB7 E skip scene \xB7 I story skip mode \xB7 M map \xB7 B bag \xB7
-      U settings \xB7 Esc menu"
+    m_Localized: "[Move] walk \xB7 [Sprint]/right mouse run \xB7 [Interact] interact
+      \xB7 [Advance] continue \xB7 [Skip] skip scene \xB7 [SkipMode] story skip mode
+      \xB7 [Map] map \xB7 [Bag] bag \xB7 [Settings] settings \xB7 Esc menu"
     m_Metadata:
       m_Items: []
   - m_Id: 3002247020535808
-    m_Localized: 'Story skip mode: on (I to turn off)'
+    m_Localized: 'Story skip mode: on ([SkipMode] to turn off)'
     m_Metadata:
       m_Items: []
   - m_Id: 3002247251222528
-    m_Localized: 'Story skip mode: off (I to turn on)'
+    m_Localized: 'Story skip mode: off ([SkipMode] to turn on)'
     m_Metadata:
       m_Items: []
   - m_Id: 3002247251222529
@@ -439,7 +440,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3400730772758528
-    m_Localized: On (R to pause)
+    m_Localized: On ([AutoPlay] to pause)
     m_Metadata:
       m_Items: []
   - m_Id: 3400730772758529
@@ -480,7 +481,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3762600025251846
-    m_Localized: "In the bag \xB7 B to open"
+    m_Localized: "In the bag \xB7 [Bag] to open"
     m_Metadata:
       m_Items: []
   - m_Id: 3762600025251847
@@ -563,6 +564,130 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3816943550193664
     m_Localized: 'Chapter Three: oiled him once more, when he was already free.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314820284416
+    m_Localized: Keyboard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559104
+    m_Localized: Click a row, then press the new key.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559105
+    m_Localized: Press a new key. Esc to cancel.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559106
+    m_Localized: 'That key was in use: the two have swapped.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559107
+    m_Localized: That key can't be used. Try another.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559108
+    m_Localized: All back to the defaults.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559109
+    m_Localized: Restore Defaults
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559110
+    m_Localized: Forward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559111
+    m_Localized: Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559112
+    m_Localized: Left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559113
+    m_Localized: Right
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559114
+    m_Localized: Run
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559115
+    m_Localized: Interact
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559116
+    m_Localized: Continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559117
+    m_Localized: Skip the Scene
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559118
+    m_Localized: Story Skip Mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559119
+    m_Localized: Auto-play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559120
+    m_Localized: Map
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559121
+    m_Localized: Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559122
+    m_Localized: Bag
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559123
+    m_Localized: Show the Pointer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559124
+    m_Localized: Space
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559125
+    m_Localized: Enter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559126
+    m_Localized: Tab
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559127
+    m_Localized: Backspace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559128
+    m_Localized: Shift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559129
+    m_Localized: Right Shift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559130
+    m_Localized: Ctrl
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559131
+    m_Localized: Right Ctrl
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559132
+    m_Localized: Alt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559133
+    m_Localized: Right Alt
     m_Metadata:
       m_Items: []
   references:

@@ -51,6 +51,7 @@ namespace YBR.UI
         TMP_Text m_Text;
         RectTransform m_Under, m_Over, m_Rig;
         Image m_Disc, m_Track, m_SweepImage, m_Head, m_Flash, m_Bloom, m_Spark, m_Key;
+        TextMeshProUGUI m_KeyLetter;     // the player's own key in the ring, when interact is not on F (the keycap is a picture of F; N-31)
         float m_FindAt;
         bool m_WasPressed;
         float m_Focus, m_Tension, m_Sweep, m_RetreatFrom, m_RetreatAge = 99f, m_PressAge = 99f, m_DoneAge = 99f;
@@ -136,6 +137,17 @@ namespace YBR.UI
             if (sheet != null)
                 m_Key.sprite = Sprite.Create(sheet, new Rect(0f, 0f, sheet.width, sheet.height), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
             m_Spark = UiMotion.Part("Spark", m_Over, "Spark_Star", 56f, k_Cream);
+            var letter = new GameObject("KeyLetter", typeof(RectTransform)).GetComponent<RectTransform>();
+            letter.SetParent(m_Over, false);
+            letter.anchorMin = letter.anchorMax = letter.pivot = new Vector2(0.5f, 0.5f);
+            letter.sizeDelta = new Vector2(160f, 60f);
+            m_KeyLetter = letter.gameObject.AddComponent<TextMeshProUGUI>();
+            if (m_Text != null)
+                m_KeyLetter.font = m_Text.font;
+            m_KeyLetter.alignment = TextAlignmentOptions.Center;
+            m_KeyLetter.textWrappingMode = TextWrappingModes.NoWrap;
+            m_KeyLetter.raycastTarget = false;
+            m_KeyLetter.color = k_Cream;
 
             Render(new Frame { PressAge = 99f, DoneAge = 99f, Fade = 1f });
         }
@@ -311,7 +323,18 @@ namespace YBR.UI
             float keyScale = 1f + 0.10f * flash + (closing ? 0.16f * (1f - UiMotion.OutCubic(d / 0.32f)) : 0f);
             m_Key.transform.localScale = Vector3.one * keyScale;
             SetSize(m_Key, m_KeySize);
-            UiMotion.Tint(m_Key, Color.Lerp(Color.white, new Color(1f, 0.93f, 0.72f, 1f), tension * 0.6f), keyUp ? (closing ? keep : 1f) * (closing ? 1f : f.Fade) : 0f);
+            bool ownKey = !KeyBindings.InteractIsDefault;
+            UiMotion.Tint(m_Key, Color.Lerp(Color.white, new Color(1f, 0.93f, 0.72f, 1f), tension * 0.6f), !ownKey && keyUp ? (closing ? keep : 1f) * (closing ? 1f : f.Fade) : 0f);
+            if (m_KeyLetter != null)
+            {
+                // No keycap in the sentence then, so the ring stands above it: the key shows whenever the ring does.
+                m_KeyLetter.alpha = ownKey ? f.Focus * f.Fade : 0f;
+                if (ownKey)
+                {
+                    m_KeyLetter.text = KeyBindings.InteractLabel;
+                    m_KeyLetter.fontSize = m_KeySize * 0.7f;
+                }
+            }
         }
 
         static void SetSize(Image image, float size) => ((RectTransform)image.transform).sizeDelta = Vector2.one * size;

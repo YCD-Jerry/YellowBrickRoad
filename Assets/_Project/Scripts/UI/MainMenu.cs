@@ -235,6 +235,12 @@ namespace YBR.UI
                 m_MusicFade = Mathf.MoveTowards(m_MusicFade, m_Leaving ? 0f : 1f, Time.unscaledDeltaTime * (m_Leaving ? 0.8f : 0.3f));
                 m_Music.volume = m_MusicVolume * GameSettings.Music * m_MusicFade;
             }
+            if (m_SettingsPanel.KeysOpen)
+            {
+                if (GameInput.Pause.WasPressedThisFrame())
+                    m_SettingsPanel.CloseKeys();
+                return;
+            }
             if (m_Overlay && !m_Leaving && (m_Current == m_Map || m_Current == m_Achievements) && (GameInput.Pause.WasPressedThisFrame() || GameInput.Map.WasPressedThisFrame()))
             {
                 ChapterFlow.CloseMapOverlay();

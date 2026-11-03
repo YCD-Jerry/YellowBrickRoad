@@ -38,6 +38,43 @@ namespace YBR.UI
         public event Action Closed;
 
         bool m_Syncing;
+        KeysPage m_Keys;
+        CanvasGroup m_CardGroup;
+
+        /// <summary>The keyboard page is up: its Esc goes back to this page, and nothing else answers while it waits for a key.</summary>
+        public bool KeysOpen => m_Keys != null && m_Keys.Open;
+
+        public void CloseKeys()
+        {
+            m_Keys.Hide();
+            m_CardGroup.alpha = 1f;
+            m_CardGroup.blocksRaycasts = m_CardGroup.interactable = true;
+        }
+
+        void OpenKeys()
+        {
+            m_CardGroup.alpha = 0f;
+            m_CardGroup.blocksRaycasts = m_CardGroup.interactable = false;
+            m_Keys.Show();
+        }
+
+        /// <summary>The keyboard page and its button, made at run time from Back, as the bag is: no scene needs rebuilding (N-31).</summary>
+        void BuildKeys()
+        {
+            m_CardGroup = gameObject.AddComponent<CanvasGroup>();
+            m_Keys = KeysPage.Create(this, CloseKeys);
+            var copy = Instantiate(m_Back.gameObject, transform);
+            copy.name = "Keyboard";
+            var rect = (RectTransform)copy.transform;
+            rect.anchoredPosition = new Vector2(1220f, rect.anchoredPosition.y);
+            var arrow = copy.transform.Find("Arrow");
+            if (arrow != null && arrow.TryGetComponent<TMPro.TMP_Text>(out var mark))
+                mark.text = "→";
+            var label = copy.transform.Find("Label");
+            if (label != null && label.TryGetComponent<StaticLabel>(out var words))
+                words.Configure(Loc.UI, "key_title");
+            copy.GetComponent<Button>().onClick.AddListener(OpenKeys);
+        }
 
         void Awake()
         {
@@ -62,6 +99,7 @@ namespace YBR.UI
                 Commit();
             });
             m_Back.onClick.AddListener(() => Closed?.Invoke());
+            BuildKeys();
         }
 
         void OnEnable()
@@ -76,6 +114,8 @@ namespace YBR.UI
             GameSettings.Changed -= Sync;
             LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
             GameSettings.Save();      // a drag that ended off the slider is saved here
+            if (KeysOpen)
+                CloseKeys();
         }
 
         void OnLocaleChanged(Locale _) => Sync();

@@ -11,6 +11,11 @@ namespace YBR.Core
     {
         static InputActionMap s_Map;
 
+        /// <summary>All the actions, for KeyBindings (saved overrides, the keyboard page).</summary>
+        public static InputActionMap Actions { get { EnsureEnabled(); return s_Map; } }
+        /// <summary>Space or Enter as an action (the keyboard page); read it through <see cref="Advance"/>, which adds the click.</summary>
+        public static InputAction AdvanceAction { get { EnsureEnabled(); return s_Advance; } }
+
         // Each action builds the map on first use, so a script reload in play mode (which clears these
         // statics without running Awake again) can't leave callers holding null.
         public static InputAction Move { get { EnsureEnabled(); return s_Move; } }
@@ -104,6 +109,7 @@ namespace YBR.Core
             s_ShowCursor = s_Map.AddAction("ShowCursor", InputActionType.Button, "<Keyboard>/leftAlt");
             s_ShowCursor.AddBinding("<Keyboard>/rightAlt");
 
+            KeyBindings.Load();
             s_Map.Enable();
         }
     }

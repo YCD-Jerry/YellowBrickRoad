@@ -7,7 +7,7 @@ namespace YBR.UI
 {
     /// <summary>
     /// Binds a TMP text to a LocalizedString set from code, and re-renders when the language changes.
-    /// An optional formatter adds runtime values such as "(1/2)".
+    /// An optional formatter adds runtime values such as "(1/2)". The player's keys go in first (KeyBindings).
     /// </summary>
     [RequireComponent(typeof(TMP_Text))]
     public class LocalizedTMP : MonoBehaviour
@@ -30,6 +30,7 @@ namespace YBR.UI
                 return;
             }
             m_String.StringChanged += OnStringChanged;
+            YBR.Core.KeyBindings.Changed += Reformat;
         }
 
         public void Clear() => Set(null);
@@ -42,14 +43,18 @@ namespace YBR.UI
         void Unbind()
         {
             if (m_String != null)
+            {
                 m_String.StringChanged -= OnStringChanged;
+                YBR.Core.KeyBindings.Changed -= Reformat;
+            }
             m_String = null;
         }
 
         void OnStringChanged(string value)
         {
             m_LastValue = value ?? string.Empty;
-            Text.text = m_Format != null ? m_Format(m_LastValue) : m_LastValue;
+            string text = YBR.Core.KeyBindings.Apply(m_LastValue);
+            Text.text = m_Format != null ? m_Format(text) : text;
         }
     }
 }

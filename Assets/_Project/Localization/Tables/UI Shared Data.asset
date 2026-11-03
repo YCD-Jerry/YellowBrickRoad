@@ -555,6 +555,130 @@ MonoBehaviour:
     m_Key: ach_oil_spare_line
     m_Metadata:
       m_Items: []
+  - m_Id: 4137314820284416
+    m_Key: key_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559104
+    m_Key: key_intro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559105
+    m_Key: key_wait
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559106
+    m_Key: key_swapped
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559107
+    m_Key: key_refused
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559108
+    m_Key: key_restored
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559109
+    m_Key: key_reset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559110
+    m_Key: key_act_up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559111
+    m_Key: key_act_down
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559112
+    m_Key: key_act_left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559113
+    m_Key: key_act_right
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559114
+    m_Key: key_act_sprint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559115
+    m_Key: key_act_interact
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559116
+    m_Key: key_act_advance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559117
+    m_Key: key_act_skip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559118
+    m_Key: key_act_skipmode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559119
+    m_Key: key_act_autoplay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559120
+    m_Key: key_act_map
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559121
+    m_Key: key_act_settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559122
+    m_Key: key_act_bag
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559123
+    m_Key: key_act_cursor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559124
+    m_Key: key_name_space
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559125
+    m_Key: key_name_enter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559126
+    m_Key: key_name_tab
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559127
+    m_Key: key_name_backspace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559128
+    m_Key: key_name_leftShift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559129
+    m_Key: key_name_rightShift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559130
+    m_Key: key_name_leftCtrl
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559131
+    m_Key: key_name_rightCtrl
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559132
+    m_Key: key_name_leftAlt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4137314912559133
+    m_Key: key_name_rightAlt
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

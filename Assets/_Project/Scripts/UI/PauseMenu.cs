@@ -129,6 +129,12 @@ namespace YBR.UI
             // The press that closed the map overlay or the menu is not a new request.
             if (m_MapOpen || Time.frameCount == m_QuietFrame)
                 return;
+            if (m_Open && m_Settings.KeysOpen)
+            {
+                if (GameInput.Pause.WasPressedThisFrame())
+                    m_Settings.CloseKeys();
+                return;
+            }
             if (m_Open)
             {
                 // M from any page of the menu: on to the map, as its Achievements goes on to that page.

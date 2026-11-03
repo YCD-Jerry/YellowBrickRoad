@@ -1,0 +1,61 @@
+ok   14 rows  [14]
+ok   default Up  [<Keyboard>/w]
+ok   default Down  [<Keyboard>/s]
+ok   default Left  [<Keyboard>/a]
+ok   default Right  [<Keyboard>/d]
+ok   default Sprint  [<Keyboard>/leftShift]
+ok   default Interact  [<Keyboard>/f]
+ok   default Advance  [<Keyboard>/space]
+ok   default Skip  [<Keyboard>/e]
+ok   default SkipMode  [<Keyboard>/i]
+ok   default AutoPlay  [<Keyboard>/r]
+ok   default Map  [<Keyboard>/m]
+ok   default Settings  [<Keyboard>/u]
+ok   default Bag  [<Keyboard>/b]
+ok   default Cursor  [<Keyboard>/leftAlt]
+ok   interact default is F
+ok   settings default is U
+ok   default words  [B M U E I R]
+ok   move words  [WASD 移动]
+ok   F stays F at default
+ok   unknown token stays
+ok   bound  [Bound]
+ok   effectivePath  [<Keyboard>/g]
+ok   prompt follows  [G  看一看]
+ok   hold prompt follows
+ok   objective follows
+ok   a word is not a key  [From Fair G-]
+ok   gamepad binding untouched
+ok   same key
+ok   swap  [Swapped]
+ok   swap both ways  [<Keyboard>/g]
+ok   words after swap
+ok   refused <Keyboard>/escape  [<Keyboard>/b]
+ok   refused <Keyboard>/enter  [<Keyboard>/b]
+ok   refused <Keyboard>/upArrow  [<Keyboard>/b]
+ok   refused <Keyboard>/rightShift  [<Keyboard>/b]
+ok   refused <Keyboard>/rightAlt  [<Keyboard>/b]
+ok   no two rows share
+ok   saved  [39]
+ok   kept over a restart  [<Keyboard>/e]
+ok   words after restart
+ok   Esc is no row
+ok   Esc still Esc
+ok   restore tells
+ok   restore clears
+ok   restored Up  [<Keyboard>/w]
+ok   restored Down  [<Keyboard>/s]
+ok   restored Left  [<Keyboard>/a]
+ok   restored Right  [<Keyboard>/d]
+ok   restored Sprint  [<Keyboard>/leftShift]
+ok   restored Interact  [<Keyboard>/f]
+ok   restored Advance  [<Keyboard>/space]
+ok   restored Skip  [<Keyboard>/e]
+ok   restored SkipMode  [<Keyboard>/i]
+ok   restored AutoPlay  [<Keyboard>/r]
+ok   restored Map  [<Keyboard>/m]
+ok   restored Settings  [<Keyboard>/u]
+ok   restored Bag  [<Keyboard>/b]
+ok   restored Cursor  [<Keyboard>/leftAlt]
+ok   default after restart
+fails 0
