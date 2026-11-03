@@ -34,16 +34,31 @@ namespace YBR.Core
             get => m_Blocked;
             set
             {
+                if (value && !m_Blocked)
+                    m_RelockAfterBlock = IsLocked || m_Peeking;
+                bool closing = m_Blocked && !value;
                 m_Blocked = value;
                 if (value)
                 {
                     EndPeek(relock: false);
                     Unlock();
                 }
+                else if (closing)
+                {
+                    // Opened by a key with the mouse captured: it comes straight back. Let go by Esc: the next click takes it
+                    // back and is not also a next line (N-30). A browser may refuse the capture without a click: then the same.
+                    if (m_RelockAfterBlock && m_AllowLock)
+                        Lock();
+                    else if (m_FreedByEsc && m_AllowLock)
+                        GameInput.ClickCaptures = true;
+                    m_RelockAfterBlock = m_FreedByEsc = false;
+                }
             }
         }
 
         bool m_Blocked;
+        bool m_RelockAfterBlock;
+        bool m_FreedByEsc;
 
         /// <summary>The mouse was released by someone else (the browser), not by this script.</summary>
         public event Action LockLost;
@@ -55,6 +70,7 @@ namespace YBR.Core
             {
                 EndPeek(relock: false);
                 Unlock();
+                GameInput.ClickCaptures = false;
             }
         }
 
@@ -72,8 +88,20 @@ namespace YBR.Core
                 LockLost?.Invoke();
             }
 
+            if (GameInput.ClickCaptures && IsLocked && (Mouse.current == null || !Mouse.current.leftButton.isPressed))
+                GameInput.ClickCaptures = false;
+
             if (GameInput.Pause.WasPressedThisFrame())
             {
+                bool held = IsLocked || m_RelockAfterBlock;
+                m_RelockAfterBlock = false;
+                if (held)
+                {
+                    m_FreedByEsc = true;
+                    // The menu closed earlier this frame.
+                    if (!m_Blocked && GamePause.IsPaused && m_AllowLock)
+                        GameInput.ClickCaptures = true;
+                }
                 EndPeek(relock: false);
                 Unlock();
                 return;
@@ -101,6 +129,7 @@ namespace YBR.Core
         {
             EndPeek(relock: false);
             Unlock();
+            GameInput.ClickCaptures = false;
         }
 
         void BeginPeek()
@@ -124,6 +153,7 @@ namespace YBR.Core
         void Lock()
         {
             m_Locked = true;
+            m_FreedByEsc = false;
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
         }

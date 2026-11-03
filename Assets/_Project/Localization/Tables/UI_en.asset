@@ -411,7 +411,7 @@ MonoBehaviour:
   - m_Id: 2543269937405952
     m_Localized: "WASD walk \xB7 Shift/right mouse run \xB7 F interact \xB7 Space
       continue \xB7 E skip scene \xB7 I story skip mode \xB7 M map \xB7 B bag \xB7
-      P settings \xB7 Esc menu"
+      U settings \xB7 Esc menu"
     m_Metadata:
       m_Items: []
   - m_Id: 3002247020535808

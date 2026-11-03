@@ -22,16 +22,18 @@ namespace YBR.Core
         /// <summary>Space, Enter, the gamepad, or a click; the click is its own action so Alt can take it without rebinding anything.</summary>
         public readonly struct AdvanceInput
         {
-            public bool WasPressedThisFrame() => s_Advance.WasPressedThisFrame() || (ClickAdvances && s_AdvanceClick.WasPressedThisFrame());
-            public bool IsPressed() => s_Advance.IsPressed() || (ClickAdvances && s_AdvanceClick.IsPressed());
+            public bool WasPressedThisFrame() => s_Advance.WasPressedThisFrame() || (ClickAdvances && !ClickCaptures && s_AdvanceClick.WasPressedThisFrame());
+            public bool IsPressed() => s_Advance.IsPressed() || (ClickAdvances && !ClickCaptures && s_AdvanceClick.IsPressed());
         }
 
         /// <summary>False while the pointer is out on Alt: a click is then for what is under it, not for moving the story on.</summary>
         public static bool ClickAdvances { get; set; } = true;
+        /// <summary>A menu closed with the mouse let go: the next click only takes it back, and moves no line on (N-30; CursorController).</summary>
+        public static bool ClickCaptures { get; set; }
         public static InputAction Pause { get { EnsureEnabled(); return s_Pause; } }
         /// <summary>E skips the whole scene, to where Dorothy can move again (the user, 2026-10-31; Hud). Space goes line by line; interact stays F.</summary>
         public static InputAction Skip { get { EnsureEnabled(); return s_Skip; } }
-        /// <summary>M opens the journey map over the game, P the settings (the user, 2026-10-30); again or Esc closes.</summary>
+        /// <summary>M opens the journey map over the game, U the settings, at any time (the user, 2026-11-03, N-30); again or Esc closes.</summary>
         /// <summary>I turns story skip mode on or off (the user, 2026-10-31; Hud, saved in GameSettings).</summary>
         public static InputAction SkipMode { get { EnsureEnabled(); return s_SkipMode; } }
         /// <summary>R starts the story playing by itself (lines and pages move on after a reading pause); R again stops it (the user, 2026-11-01; Hud).</summary>
@@ -50,6 +52,7 @@ namespace YBR.Core
             s_Map?.Dispose();
             s_Map = null;
             ClickAdvances = true;
+            ClickCaptures = false;
         }
 
         public static void EnsureEnabled()
@@ -94,7 +97,7 @@ namespace YBR.Core
 
             s_MapKey = s_Map.AddAction("Map", InputActionType.Button, "<Keyboard>/m");
             s_MapKey.AddBinding("<Gamepad>/select");
-            s_SettingsKey = s_Map.AddAction("Settings", InputActionType.Button, "<Keyboard>/p");
+            s_SettingsKey = s_Map.AddAction("Settings", InputActionType.Button, "<Keyboard>/u");
             s_BagKey = s_Map.AddAction("Bag", InputActionType.Button, "<Keyboard>/b");
             s_BagKey.AddBinding("<Gamepad>/dpad/up");
 

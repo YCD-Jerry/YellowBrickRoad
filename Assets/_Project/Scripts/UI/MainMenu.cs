@@ -240,6 +240,15 @@ namespace YBR.UI
                 ChapterFlow.CloseMapOverlay();
                 return;
             }
+            // U goes to the settings from any page here too, and back (N-30).
+            if (!m_Leaving && m_Current != null && GameInput.Settings.WasPressedThisFrame())
+            {
+                if (m_Current == m_Settings)
+                    Go(m_BeforeSettings != null ? m_BeforeSettings : m_Title);
+                else
+                    OpenSettings();
+                return;
+            }
             if (m_Leaving || !GameInput.Pause.WasPressedThisFrame())
                 return;
             if (m_Current == m_Settings)

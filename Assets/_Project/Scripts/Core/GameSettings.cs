@@ -167,9 +167,29 @@ namespace YBR.Core
     /// <summary>Whether the in-game menu has the game paused; gameplay input ignores the player meanwhile.</summary>
     public static class GamePause
     {
-        public static bool IsPaused { get; set; }
+        static bool s_Paused;
+        static int s_ResumedFrame = -1;
+
+        /// <summary>
+        /// Still true for the rest of the frame the menu closes in: the Esc or Enter that closed it is not also a skip or a
+        /// next line for whatever runs after it in that frame (N-30).
+        /// </summary>
+        public static bool IsPaused
+        {
+            get => s_Paused || Time.frameCount == s_ResumedFrame;
+            set
+            {
+                if (s_Paused && !value)
+                    s_ResumedFrame = Time.frameCount;
+                s_Paused = value;
+            }
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => IsPaused = false;
+        static void ResetStatics()
+        {
+            s_Paused = false;
+            s_ResumedFrame = -1;
+        }
     }
 }

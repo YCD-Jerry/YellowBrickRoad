@@ -121,7 +121,7 @@ ach_locked	还没有	Not yet
 ach_count	已收集 {0} / {1}	Collected {0} / {1}
 # Big map: a seam the story still holds shut (a chapter may give its own line, chN_seam_wait in its table)
 seam_wait	这里好像还有事没做完呢。先别急着往前走吧。	There is still something left to do here. I shouldn't hurry on yet.
-pause_keys	WASD 走路 · Shift/右键 跑 · F 互动 · 空格 继续 · E 跳过剧情 · I 剧情跳过模式 · M 地图 · B 背包 · P 设置 · Esc 菜单	WASD walk · Shift/right mouse run · F interact · Space continue · E skip scene · I story skip mode · M map · B bag · P settings · Esc menu
+pause_keys	WASD 走路 · Shift/右键 跑 · F 互动 · 空格 继续 · E 跳过剧情 · I 剧情跳过模式 · M 地图 · B 背包 · U 设置 · Esc 菜单	WASD walk · Shift/right mouse run · F interact · Space continue · E skip scene · I story skip mode · M map · B bag · U settings · Esc menu
 pause_skipmode_on	剧情跳过模式：开（按 I 关闭）	Story skip mode: on (I to turn off)
 pause_skipmode_off	剧情跳过模式：关（按 I 开启）	Story skip mode: off (I to turn on)
 ui_skipmode	剧情跳过模式	Story skip mode

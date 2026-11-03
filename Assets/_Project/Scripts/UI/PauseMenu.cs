@@ -9,11 +9,12 @@ namespace YBR.UI
     /// <summary>
     /// The in-game menu (PRD 3, "菜单 Esc"): Resume, Settings, Back to the Map. Esc opens it during
     /// play; in a browser it also opens when the browser releases the captured mouse (it eats that
-    /// Esc). M opens the journey map over the frozen game and P the settings page straight away (the user,
-    /// 2026-10-30); the same key or Esc closes them. Neither answers while the screen is black, loading or a
-    /// narration page is up. B opens the bag the same way (BagPage; not a menu row: the user asked for only four, 2026-11-01).
-    /// While it is open the game is frozen and quiet. It stays shut during narration pages,
-    /// where Esc skips the page instead.
+    /// Esc). M opens the journey map over the frozen game and U the settings page straight away, at any time, over
+    /// conversations, narration pages, title cards and black alike (the user, 2026-11-03, N-30: 「地图可以在任何时候打开，
+    /// 设置同样也是一样。按 U 可以进入设置」); the same key or Esc closes them, and the story takes up where it stood. They wait only
+    /// while the loading screen is up or a scene is racing past behind the skip curtain. B opens the bag (BagPage; not a menu row:
+    /// the user asked for only four, 2026-11-01), not over a page or black. While it is open the game is frozen and quiet.
+    /// The Esc menu stays shut during narration pages, where Esc skips the page instead.
     /// </summary>
     public class PauseMenu : MonoBehaviour
     {
@@ -117,8 +118,11 @@ namespace YBR.UI
 
         bool CanOpen => !m_Open && !m_MapOpen && (m_Hud == null || !m_Hud.NarrationShowing);
 
-        /// <summary>M and P wait while the screen is black, loading, or a narration page is up.</summary>
-        bool CanUseKeys => CanOpen && !LoadingScreen.Showing && (m_Hud == null || m_Hud.FadeAlpha < 0.5f);
+        /// <summary>B waits while the screen is black, loading, or a narration page is up.</summary>
+        bool CanUseBag => CanOpen && !LoadingScreen.Showing && (m_Hud == null || m_Hud.FadeAlpha < 0.5f);
+
+        /// <summary>M and U open at any time, but for the loading screen and a scene racing past behind the skip curtain.</summary>
+        bool CanOpenAnyTime => !m_Open && !m_MapOpen && !LoadingScreen.Showing && !Hud.SceneSkipping;
 
         void Update()
         {
@@ -127,13 +131,28 @@ namespace YBR.UI
                 return;
             if (m_Open)
             {
+                // M from any page of the menu: on to the map, as its Achievements goes on to that page.
+                if (GameInput.Map.WasPressedThisFrame())
+                {
+                    SwitchToMap();
+                    return;
+                }
                 if (m_BagOpen)
                 {
                     if (GameInput.Pause.WasPressedThisFrame() || GameInput.BagKey.WasPressedThisFrame())
                         Close();
+                    else if (GameInput.Settings.WasPressedThisFrame())
+                    {
+                        m_BagOpen = false;
+                        m_Bag.Hide();
+                        ShowPage(settings: true);
+                        m_SettingsByKey = true;
+                    }
                 }
                 else if (m_SettingsByKey && (GameInput.Pause.WasPressedThisFrame() || GameInput.Settings.WasPressedThisFrame()))
                     Close();
+                else if (GameInput.Settings.WasPressedThisFrame())
+                    ShowPage(settings: m_SettingsGroup.alpha <= 0f);
                 else if (GameInput.Pause.WasPressedThisFrame())
                 {
                     if (m_SettingsGroup.alpha > 0f)
@@ -148,15 +167,15 @@ namespace YBR.UI
             m_OpenNextFrame = false;
             if (request && CanOpen)
                 Open();
-            else if (GameInput.Settings.WasPressedThisFrame() && CanUseKeys)
+            else if (GameInput.Settings.WasPressedThisFrame() && CanOpenAnyTime)
             {
                 Open();
                 ShowPage(settings: true);
                 m_SettingsByKey = true;
             }
-            else if (GameInput.Map.WasPressedThisFrame() && CanUseKeys)
+            else if (GameInput.Map.WasPressedThisFrame() && CanOpenAnyTime)
                 OpenMap();
-            else if (GameInput.BagKey.WasPressedThisFrame() && CanUseKeys)
+            else if (GameInput.BagKey.WasPressedThisFrame() && CanUseBag)
                 OpenBag();
         }
 
@@ -179,10 +198,28 @@ namespace YBR.UI
         /// <summary>The achievements page of the main menu, opened over the frozen game like the map (Esc or Back closes it).</summary>
         void OpenAchievements()
         {
+            LeaveForOverlay();
+            ChapterFlow.OpenMapOverlay(achievements: true);
+        }
+
+        void SwitchToMap()
+        {
+            LeaveForOverlay();
+            ChapterFlow.OpenMapOverlay();
+        }
+
+        /// <summary>The menu's pages go, the game stays frozen under the overlay; its closing unfreezes it (OnMapClosed).</summary>
+        void LeaveForOverlay()
+        {
             SetVisible(m_Group, false);
+            m_Settings.gameObject.SetActive(false);
+            if (m_BagOpen)
+            {
+                m_BagOpen = false;
+                m_Bag.Hide();
+            }
             m_Open = false;
             m_MapOpen = true;
-            ChapterFlow.OpenMapOverlay(achievements: true);
         }
 
         void OnMapClosed()

@@ -193,6 +193,9 @@ namespace YBR.UI
 
         public bool NarrationShowing { get; private set; }
 
+        /// <summary>Time for what the story shows: it stands still while a menu is open over it, as the story does (N-30).</summary>
+        static float StoryDelta => GamePause.IsPaused ? 0f : Time.unscaledDeltaTime;
+
         void Awake()
         {
             GameInput.EnsureEnabled();
@@ -332,7 +335,7 @@ namespace YBR.UI
 
             if (!GamePause.IsPaused && GameInput.SkipMode.WasPressedThisFrame())
                 ToggleSkipMode();
-            if (GameInput.AutoPlay.WasPressedThisFrame())
+            if (!GamePause.IsPaused && GameInput.AutoPlay.WasPressedThisFrame())
                 ToggleAutoPlay();
             UpdateSkipMode();
             UpdateSkip(step);
@@ -348,7 +351,8 @@ namespace YBR.UI
                          RectTransformUtility.RectangleContainsScreenPoint((RectTransform)m_SkipGroup.transform, mouse.position.ReadValue(), null);
             float target = NarrationShowing && !m_SkipRequested ? (hover ? 1f : 0.55f) : 0f;
             m_SkipGroup.alpha = Mathf.MoveTowards(m_SkipGroup.alpha, target, step);
-            if (NarrationShowing && ((hover && mouse.leftButton.wasPressedThisFrame) || GameInput.Pause.WasPressedThisFrame()))
+            // Behind the map or settings (N-30), Esc and clicks are theirs.
+            if (NarrationShowing && !GamePause.IsPaused && ((hover && mouse.leftButton.wasPressedThisFrame) || GameInput.Pause.WasPressedThisFrame()))
                 m_SkipRequested = true;
             // E: during a scene (Dorothy held still, or a page or card up) skip the whole of it; while she walks
             // about, it skips just the conversation on screen. Space still goes line by line.
@@ -990,7 +994,7 @@ namespace YBR.UI
         /// <summary>A slow push-in on the painting while its page is up, so it never sits dead still.</summary>
         static IEnumerator Drift(Transform picture)
         {
-            for (float t = 0f; t < 16f; t += Time.unscaledDeltaTime)
+            for (float t = 0f; t < 16f; t += StoryDelta)
             {
                 picture.localScale = Vector3.one * Mathf.Lerp(1f, 1.06f, Mathf.SmoothStep(0f, 1f, t / 16f));
                 yield return null;
@@ -1176,7 +1180,7 @@ namespace YBR.UI
 
         static IEnumerator Wait(float seconds)
         {
-            for (float t = 0f; t < seconds && !s_SceneSkip; t += Time.unscaledDeltaTime)
+            for (float t = 0f; t < seconds && !s_SceneSkip; t += StoryDelta)
                 yield return null;
         }
 
@@ -1245,7 +1249,7 @@ namespace YBR.UI
         {
             // While a scene is skipped every fade is instant (the curtain hides it all).
             float start = group.alpha;
-            for (float t = 0f; t < seconds && !s_SceneSkip; t += Time.unscaledDeltaTime)
+            for (float t = 0f; t < seconds && !s_SceneSkip; t += StoryDelta)
             {
                 group.alpha = Mathf.Lerp(start, target, t / seconds);
                 yield return null;
