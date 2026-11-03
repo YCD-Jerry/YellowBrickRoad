@@ -125,9 +125,12 @@ namespace YBR.UI
             name.Set(Loc.Get(Loc.UI, row.LabelKey));
             var key = Label("Key", button.transform, Vector2.zero, Vector2.zero, 38f, TextAlignmentOptions.MidlineRight);
             Stretch(key.Text.rectTransform, 300f, 12f);
+            // A key must read at a glance: the book's italic draws its U as a swash V, so the keys are in the upright face the prompts use.
+            if (m_Font.fallbackFontAssetTable != null && m_Font.fallbackFontAssetTable.Count > 0 && m_Font.fallbackFontAssetTable[0] != null)
+                key.Text.font = m_Font.fallbackFontAssetTable[0];
             key.Text.enableAutoSizing = true;
-            key.Text.fontSizeMin = 24f;
-            key.Text.fontSizeMax = 38f;
+            key.Text.fontSizeMin = 22f;
+            key.Text.fontSizeMax = 34f;
             button.onClick.AddListener(() => Begin(index));
             return new RowView { Row = row, Key = key.Text };
         }
