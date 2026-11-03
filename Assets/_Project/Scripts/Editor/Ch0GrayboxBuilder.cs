@@ -1580,7 +1580,7 @@ namespace YBR.EditorTools
             var wood = Mat("DoorJamb", new Color(0.3f, 0.21f, 0.12f));
             void Part(string name, Vector3 centre, Vector3 size, Material material)
             {
-                var part = Box(name, root, centre, size, "House", collider: false);
+                var part = Box(name, root, root.position + centre, size, "House", collider: false);      // Box takes world space; the flying house is high up
                 part.layer = k_HouseLayer;
                 part.GetComponent<Renderer>().sharedMaterial = material;
             }

@@ -15,6 +15,7 @@ foreach (var (shortName, scene) in new[] { ("ch1", "Assets/_Project/Scenes/Ch1_F
     var swap = root.GetComponent<YBR.Gameplay.HouseShellSwap>() ?? root.GetComponentInParent<YBR.Gameplay.HouseShellSwap>();
     log.AppendLine($"root {root.name} at {root.position:F2} rot {root.eulerAngles:F0}; door local pos {door.localPosition:F3} scale {door.localScale:F3} rot {door.localEulerAngles:F0}, parent {door.parent.name}; swap {swap != null}");
     foreach (var r in door.GetComponentsInChildren<UnityEngine.Renderer>(true)) log.AppendLine($"  leaf part {r.name} enabled {r.enabled} shut?");
+    UnityEngine.Vector3 W(float x, float y, float z) => root.TransformPoint(new UnityEngine.Vector3(x, y, z));
     // The leaf, shut.
     var open0 = door.localRotation;
     door.localRotation = UnityEngine.Quaternion.identity;
