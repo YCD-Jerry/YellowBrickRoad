@@ -131,7 +131,7 @@ Shader "YBR/GoldenSky"
                 float aligned = saturate(dot(d, sun));
                 float disc = smoothstep(0.99915, 0.9996, aligned);
                 float halo = pow(aligned, 900.0) * 0.8 + pow(aligned, 90.0) * 0.3 + pow(aligned, 12.0) * 0.12;
-                colour += half3(1.0, 0.8, 0.52) * (disc * 2.2 * (1.0 - cover * 0.7) + halo * (1.0 - cover * 0.5));
+                colour += half3(1.0, 0.8, 0.52) * (disc * 2.2 * (1.0 - cover * 0.7) + halo * (1.0 - cover * 0.5)) * (1.0 - smoothstep(0.0, 0.55, _Storm));
 
                 // Below the horizon: the prairie's far haze.
                 colour = lerp(_Horizon.rgb * 0.9, colour, smoothstep(-0.02, 0.0, d.y));

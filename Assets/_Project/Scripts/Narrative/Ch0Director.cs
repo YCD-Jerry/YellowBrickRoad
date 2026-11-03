@@ -170,6 +170,8 @@ namespace YBR.Narrative
             // 0-3 The two winds meet.
             m_Hud.ClearObjective();
             yield return new WaitForSeconds(1.5f);
+            // The weather goes on its own slow clock from here, whatever the wind and the story do; the great shot finishes it under black if she is quick.
+            m_Wind.TurnWeather(k_WeatherSeconds);
             m_Wind.RampTo(0.45f, 10f);
             Sound?.PlayTension(5f);
             yield return new WaitForSeconds(3f);
@@ -258,6 +260,7 @@ namespace YBR.Narrative
             yield return m_Hud.FadeTo(1f, 0.45f);
 
             // 0-7 Seen from outside: the cyclone lifts the house.
+            m_Wind.TurnWeather(0f);
             Sound?.SetAmbience(AudioDirector.Ambience.Cyclone);
             Sound?.PlayMusic("MUS-04_lift", 1.5f, loop: false);
             yield return m_Tornado.Play(m_Hud);
@@ -702,7 +705,8 @@ namespace YBR.Narrative
         /// </summary>
         public const float EmClimbStep = 0.557f, EmClimbLean = 21f;
         const float k_EmClimbSeconds = 1.2f;
-        const float k_EmClimbCycles = 4.1f;     // the top of her head through the dark at the foot of the shaft
+        const float k_EmClimbCycles = 4.4f;     // the top of her head through the black at the foot of the pit
+        const float k_WeatherSeconds = 40f;     // gold to storm
 
         /// <summary>Em's root with her clip at its end, hands on the ladder's top rung. From the clip's measured hands and feet against Ch0GrayboxBuilder's ladder.</summary>
         public static Vector3 EmOnLadder(Vector3 hole, Vector3 away) => hole + Vector3.down * 0.539f - away * 0.122f + Vector3.left * 0.015f;
@@ -738,7 +742,7 @@ namespace YBR.Narrative
             m_Look.SetMaxPitch(30f);       // stay under the ceiling of the flying house
             m_PlayerCamera.PreviousStateIsValid = false;
             m_CameraFx.SwayDegrees = 3.5f;
-            m_Wind.SetCloudBase(m_FlightPlayerSpawn.position.y, below: true);
+            m_Wind.SetCloudBase(m_FlightPlayerSpawn.position.y);
             m_Wind.SetImmediate(0.9f);
             Sound?.SetAmbience(AudioDirector.Ambience.Flight);
             Sound?.PlayMusic("MUS-05_floating", 3f);

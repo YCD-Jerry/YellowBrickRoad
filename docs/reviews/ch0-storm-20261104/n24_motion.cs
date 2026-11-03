@@ -27,6 +27,7 @@ void Grab(int r, int c)
 void Look(UnityEngine.Vector3 from, UnityEngine.Vector3 to) { go.transform.position = from; go.transform.LookAt(to); }
 var log = new System.Text.StringBuilder();
 
+foreach (var shell in UnityEngine.Object.FindObjectsByType<UnityEngine.MeshRenderer>(UnityEngine.FindObjectsInactive.Include, UnityEngine.FindObjectsSortMode.None)) if (shell.name == "HouseExterior") shell.enabled = false;
 // Row 0-1: Em. The house's walls and roof hidden so the camera can stand anywhere; a look across the hole and one from inside the shaft.
 wind.SetImmediate(0.7f);
 var em = Get<UnityEngine.Transform>("m_Em"); var ea = Get<UnityEngine.Animator>("m_EmAnimator");
@@ -72,7 +73,7 @@ em.gameObject.SetActive(false);
 // Row 2-3: Toto in the air, from Dorothy's height at the hole, and close.
 var kansas = Get<UnityEngine.GameObject>("m_KansasRoot"); var flight = Get<UnityEngine.GameObject>("m_FlightRoot");
 kansas.SetActive(false); flight.SetActive(true);
-wind.SetCloudBase(300f, true); wind.SetImmediate(0.9f);
+wind.SetCloudBase(300f); wind.SetImmediate(0.9f);
 var fl2 = Get<UnityEngine.Transform>("m_FlightLadder"); var fhole = Get<UnityEngine.Transform>("m_FlightTrapdoorHole");
 var ca = Get<YBR.Gameplay.CompanionAnimator>("m_TotoAnim"); var ta = (UnityEngine.Animator)new UnityEditor.SerializedObject(ca).FindProperty("m_Animator").objectReferenceValue;
 var cling = Get<YBR.Gameplay.LadderCling>("m_TotoCling");
@@ -101,6 +102,7 @@ for (int c = 0; c < close.Length; c++)
     Grab(3, c);
 }
 
+foreach (var shell in UnityEngine.Object.FindObjectsByType<UnityEngine.MeshRenderer>(UnityEngine.FindObjectsInactive.Include, UnityEngine.FindObjectsSortMode.None)) if (shell.name == "HouseExterior") shell.enabled = true;
 // Row 4: the great shot.
 work.enabled = false;
 kansas.SetActive(true); flight.SetActive(false); em.gameObject.SetActive(false);
@@ -109,7 +111,6 @@ foreach (var h in new UnityEngine.GameObject[] { Get<YBR.Gameplay.CompanionFollo
 var cut = UnityEngine.Object.FindFirstObjectByType<YBR.Narrative.TornadoCutscene>();
 var cs = new UnityEditor.SerializedObject(cut);
 var funnel = (UnityEngine.ParticleSystem)cs.FindProperty("m_Funnel").objectReferenceValue;
-var dirt = (UnityEngine.ParticleSystem)cs.FindProperty("m_Dirt").objectReferenceValue;
 var vcamGo = (UnityEngine.GameObject)cs.FindProperty("m_Camera").objectReferenceValue;
 var hide = cs.FindProperty("m_HideDuring"); for (int i = 0; i < hide.arraySize; i++) if (hide.GetArrayElementAtIndex(i).objectReferenceValue is UnityEngine.GameObject g) g.SetActive(false);
 vcamGo.SetActive(true);
@@ -118,7 +119,7 @@ var times = new[] { 2.5f, 5f, 8f, 11f, 14f, 17f };
 float now = 0f; const float dt = 1f / 15f; var none = UnityEngine.Vector2.zero;
 for (int c = 0; c < times.Length; c++)
 {
-    while (now < times[c]) { now += dt; cut.Pose(now, none); funnel.Simulate(dt, true, false, false); dirt.Simulate(dt, true, false, false); }
+    while (now < times[c]) { now += dt; cut.Pose(now, none); funnel.Simulate(dt, true, false, false); }
     cut.Pose(times[c], none);
     wind.SetImmediate(1f);
     go.transform.SetPositionAndRotation(vcamGo.transform.position, vcamGo.transform.rotation);

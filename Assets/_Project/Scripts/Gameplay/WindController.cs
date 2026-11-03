@@ -4,8 +4,8 @@ namespace YBR.Gameplay
 {
     /// <summary>
     /// One 0..1 storm intensity drives fog, light, dust, wind audio, grass sway and how hard it is to walk.
-    /// With m_StormLook the scene's own lighting is the calm end, and the sky and light go with it, and the storm's clouds
-    /// (m_Clouds, black sheets of OzClouds) come in overhead and press down. Dark, never gray (the user, N-25): no saturation taken off.
+    /// With m_StormLook the scene's own lighting is the calm end, and the weather (TurnWeather: sky, light, fog, the black sheets of
+    /// m_Clouds coming in and pressing down) goes on its own long slow clock, so the wind's jumps never show in the sky (N-26). Dark, never gray (N-25).
     /// </summary>
     public class WindController : MonoBehaviour
     {
@@ -27,8 +27,6 @@ namespace YBR.Gameplay
         [SerializeField] bool m_StormLook;
         [Tooltip("The storm's clouds: not there in the calm, closing and coming down with the storm.")]
         [SerializeField] Transform m_Clouds;
-        [Tooltip("The layer under the flying house, seen through the trap door. Only up there.")]
-        [SerializeField] GameObject m_CloudsBelow;
         [Tooltip("How much higher the clouds start than they end (m).")]
         [SerializeField] float m_CloudsPressDown = 55f;
         [SerializeField] ColorGrade m_Grade;
@@ -40,7 +38,9 @@ namespace YBR.Gameplay
         [SerializeField] float m_StormSaturation = 6f;
 
         Color m_CalmSunColor, m_CalmAmbientSky, m_CalmAmbientEquator, m_CalmAmbientGround;
-        float m_CalmCloudOpacity, m_CloudBase;
+        float m_CalmCloudOpacity;
+        float m_Gloom, m_GloomTarget, m_GloomSpeed;
+        static readonly int k_Lift = Shader.PropertyToID("_Lift");
         Material m_Sky, m_CloudMaterial;
 
         float m_Intensity;
@@ -83,17 +83,22 @@ namespace YBR.Gameplay
                 foreach (var cloud in clouds)
                     cloud.sharedMaterial = m_CloudMaterial;
                 m_CalmCloudOpacity = m_CloudMaterial.GetFloat("_Opacity");
-                m_CloudBase = m_Clouds.position.y;
             }
             m_StormFogColor = m_StormFogLook;
         }
 
-        /// <summary>Where the clouds' floor is: the yard's, the flying house's (with the layer under it), or up with the great shot.</summary>
-        public void SetCloudBase(float y, bool below = false)
+        /// <summary>The clouds' floor, the yard's or the flying house's. Once, at a cut: moving them re-rolls their drift (see YBR/StormCloud).</summary>
+        public void SetCloudBase(float y)
         {
-            m_CloudBase = y;
-            if (m_CloudsBelow != null)
-                m_CloudsBelow.SetActive(below);
+            if (m_Clouds != null)
+                m_Clouds.position = new Vector3(m_Clouds.position.x, y, m_Clouds.position.z);
+        }
+
+        /// <summary>From here to the full storm over `seconds`, whatever the wind is doing.</summary>
+        public void TurnWeather(float seconds)
+        {
+            m_GloomTarget = 1f;
+            m_GloomSpeed = seconds <= 0f ? float.MaxValue : (1f - m_Gloom) / seconds;
         }
 
         void Start()
@@ -117,6 +122,7 @@ namespace YBR.Gameplay
         public void SetImmediate(float value)
         {
             m_Intensity = m_Target = Mathf.Clamp01(value);
+            m_Gloom = m_GloomTarget = Mathf.InverseLerp(0.05f, 0.8f, m_Intensity);
             Apply();
         }
 
@@ -124,6 +130,8 @@ namespace YBR.Gameplay
         {
             if (!Mathf.Approximately(m_Intensity, m_Target))
                 m_Intensity = Mathf.MoveTowards(m_Intensity, m_Target, m_RampSpeed * Time.deltaTime);
+            if (!Mathf.Approximately(m_Gloom, m_GloomTarget))
+                m_Gloom = Mathf.MoveTowards(m_Gloom, m_GloomTarget, m_GloomSpeed * Time.deltaTime);
             Apply();
         }
 
@@ -142,9 +150,7 @@ namespace YBR.Gameplay
                 if (m_Clouds.gameObject.activeSelf != any)
                     m_Clouds.gameObject.SetActive(any);
                 m_CloudMaterial.SetFloat("_Opacity", m_CalmCloudOpacity * Mathf.SmoothStep(0f, 1f, closing * 2.5f));
-                var at = m_Clouds.position;
-                at.y = m_CloudBase + m_CloudsPressDown * (1f - closing);
-                m_Clouds.position = at;
+                m_CloudMaterial.SetFloat(k_Lift, m_CloudsPressDown * (1f - closing));
             }
             if (m_Grade != null)
                 m_Grade.SetSaturation(m_StormSaturation * t);
@@ -156,15 +162,16 @@ namespace YBR.Gameplay
             GlobalIntensity = i;
             Shader.SetGlobalFloat(k_WindStorm, i);      // the plants on YBR/OzFoliage
 
-            RenderSettings.fogDensity = Mathf.Lerp(m_CalmFogDensity, m_StormFogDensity, i * i) * FogMultiplier;
-            var fogColor = Color.Lerp(m_CalmFogColor, m_StormFogColor, i);
+            float weather = m_StormLook ? Mathf.SmoothStep(0f, 1f, m_Gloom) : i;
+            RenderSettings.fogDensity = Mathf.Lerp(m_CalmFogDensity, m_StormFogDensity, weather * weather) * FogMultiplier;
+            var fogColor = Color.Lerp(m_CalmFogColor, m_StormFogColor, weather);
             RenderSettings.fogColor = fogColor;
             if (m_Camera != null)
                 m_Camera.backgroundColor = fogColor;
             if (m_Sun != null)
-                m_Sun.intensity = Mathf.Lerp(m_CalmSunIntensity, m_StormSunIntensity, i);
+                m_Sun.intensity = Mathf.Lerp(m_CalmSunIntensity, m_StormSunIntensity, weather);
             if (m_StormLook)
-                ApplyStormLook(Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.05f, 0.8f, i)));
+                ApplyStormLook(weather);
 
             if (m_Dust != null)
             {

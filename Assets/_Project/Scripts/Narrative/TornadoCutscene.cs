@@ -10,9 +10,9 @@ namespace YBR.Narrative
 {
     /// <summary>
     /// The prologue's great shot, from the book: "The house whirled around two or three times and rose slowly through
-    /// the air", in the still eye of the cyclone, "as easily as you could carry a feather". One unbroken crane: it starts
-    /// low in the yard as the two winds meet and the house shudders, the house tears up with its clod of earth and turns
-    /// slowly upward, the camera rises after it and comes level, and the last thing seen is a small house with a lit
+    /// the air", in the still eye of the cyclone, "as easily as you could carry a feather". One unbroken shot from one
+    /// place (N-27): the camera stands in the yard as the two winds meet and the house shudders, the house tears off its
+    /// footing and turns slowly upward, the camera only looking up after it, and the last thing seen is a small house with a lit
     /// window going up into the black cloud. The narration page after it (ART-053) follows.
     /// Every frame is a pure function of its time (<see cref="Pose"/>), so it can be sampled in edit mode. The player can
     /// still look about a little.
@@ -35,11 +35,8 @@ namespace YBR.Narrative
         [SerializeField] Transform m_Debris;
 
         [Header("The house")]
-        [Tooltip("The earth it tears up with, under its floor, and the raw ground it leaves.")]
-        [SerializeField] MeshFilter m_Clod;
+        [Tooltip("The raw ground it leaves.")]
         [SerializeField] MeshFilter m_Scar;
-        [Tooltip("Earth falling from under it.")]
-        [SerializeField] ParticleSystem m_Dirt;
         [Tooltip("The lamp in its windows.")]
         [SerializeField] Renderer[] m_Lamps;
 
@@ -48,12 +45,10 @@ namespace YBR.Narrative
         [SerializeField] float m_HighFogMultiplier = 0.1f;
 
         const float k_Tear = 3.2f;                  // the two winds have met: it comes off the ground
-        const float k_Top = 100f;                   // how high it gets (m)
+        const float k_Top = 48f;                    // how high it gets (m): up into the cloud's floor only as the shot ends
         const float k_Turns = 2f;                   // "two or three times"; whole turns, so the door and lit window end facing the camera
         const float k_Tilt = 7f;                    // degrees: it rides easily, it does not tumble
-        const float k_Orbit = 42f;                  // degrees the camera goes round against the cloud
-        const float k_StartFov = 50f, k_EndFov = 66f;
-        const float k_CloudsFollow = 0.72f;         // how much of the climb the clouds keep ahead of: it gains on them
+        const float k_Fov = 50f;
         const float k_LookX = 26f, k_LookY = 16f;   // how far the player can look off the shot, degrees
 
         static readonly int k_BaseColor = Shader.PropertyToID("_BaseColor");
@@ -62,7 +57,6 @@ namespace YBR.Narrative
         CinemachineCamera m_VCam;
         Vector3 m_HouseStart, m_CameraStart;
         Quaternion m_HouseRotation, m_SunRotation;
-        float m_CameraRadius, m_CameraAzimuth;
 
         public float Duration => m_Duration;
 
@@ -123,21 +117,15 @@ namespace YBR.Narrative
             m_HouseStart = m_House.position;
             m_HouseRotation = m_House.rotation;
             m_CameraStart = m_Camera.transform.position;
-            m_CameraRadius = new Vector2(m_CameraStart.x, m_CameraStart.z).magnitude;
-            m_CameraAzimuth = Mathf.Atan2(m_CameraStart.z, m_CameraStart.x);
             if (m_Sun != null)
                 m_SunRotation = m_Sun.transform.rotation;
             m_LampBlock = new MaterialPropertyBlock();
 
             m_Bounce.gameObject.SetActive(true);
-            var clod = ClodMesh();
-            m_Clod.sharedMesh = clod;
-            m_Clod.gameObject.SetActive(true);
-            m_Scar.sharedMesh = clod;
+            m_Scar.sharedMesh = ScarMesh();
             m_Scar.gameObject.SetActive(false);
             m_Debris.gameObject.SetActive(true);
             m_Funnel.gameObject.SetActive(true);
-            m_Dirt.gameObject.SetActive(true);
             foreach (var lamp in m_Lamps)
                 lamp.gameObject.SetActive(true);
             if (m_Wind != null)
@@ -163,40 +151,29 @@ namespace YBR.Narrative
             if (m_Scar.gameObject.activeSelf != t >= k_Tear)
                 m_Scar.gameObject.SetActive(t >= k_Tear);
 
-            // The camera: low in the yard, then a long crane up after it, falling behind as it goes.
-            float along = Mathf.SmoothStep(0f, 1f, t / m_Duration);
-            float crane = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(3.8f, 13f, t));
-            float azimuth = m_CameraAzimuth + k_Orbit * Mathf.Deg2Rad * along;
-            float radius = Mathf.Lerp(m_CameraRadius, 28f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(4f, m_Duration, t)));
-            float y = Mathf.Lerp(m_CameraStart.y, height - 3.5f, crane);
-            var inward = -new Vector3(Mathf.Cos(azimuth), 0f, Mathf.Sin(azimuth));
-            var from = new Vector3(-inward.x * radius, y, -inward.z * radius);
-            var target = house + Vector3.up * Mathf.Lerp(2.2f, 5f, crane);
-            var aim = Quaternion.LookRotation(target - from, Vector3.up) * Quaternion.Euler(-look.y, look.x, 0f);
-            m_Camera.transform.SetPositionAndRotation(from, aim);
-            FieldOfView = Mathf.Lerp(k_StartFov, k_EndFov, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(k_Tear, 12f, t)));
+            // The camera stays where it stands (N-27): it only looks up after the house, and the player can look about from there.
+            float along = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(3.8f, 13f, t));
+            var inward = Vector3.ProjectOnPlane(-m_CameraStart, Vector3.up).normalized;
+            var target = house + Vector3.up * 2.2f;
+            var aim = Quaternion.LookRotation(target - m_CameraStart, Vector3.up) * Quaternion.Euler(-look.y, look.x, 0f);
+            m_Camera.transform.SetPositionAndRotation(m_CameraStart, aim);
+            FieldOfView = k_Fov;
             var lens = m_VCam.Lens;
             lens.FieldOfView = FieldOfView;
             m_VCam.Lens = lens;
 
             // The light comes down on the roof through the cloud.
-            if (m_Wind != null)
-                m_Wind.SetCloudBase(height * k_CloudsFollow);
             if (m_Sun != null)
             {
                 float light = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1f, 9f, t));
                 // From high over the camera's shoulder: a little dishonest, and it shows the walls and the roof.
                 var key = (Vector3.up * 0.75f - inward * 0.65f).normalized;
                 m_Sun.transform.rotation = Quaternion.Slerp(m_SunRotation, Quaternion.LookRotation(-key), light);
-                m_Sun.intensity = Mathf.Lerp(1f, 2.4f, light);
-                m_Sun.color = Color.Lerp(m_Sun.color, new Color(1f, 0.9f, 0.74f), light);
+                m_Sun.intensity = Mathf.Lerp(1.3f, 1.8f, light);
             }
 
             m_Bounce.intensity = Mathf.Lerp(0f, 0.65f, Mathf.InverseLerp(k_Tear, k_Tear + 2f, t));
             PoseDebris(t, height);
-
-            var dirt = m_Dirt.emission;
-            dirt.rateOverTime = t < k_Tear ? 0f : Mathf.Lerp(260f, 0f, Mathf.InverseLerp(k_Tear, k_Tear + 8f, t));
 
             float lit = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(k_Tear + 1f, k_Tear + 5f, t));
             m_LampBlock.SetColor(k_BaseColor, new Color(2.6f, 1.75f, 0.85f) * lit);
@@ -204,7 +181,7 @@ namespace YBR.Narrative
                 lamp.SetPropertyBlock(m_LampBlock);
 
             if (m_Wind != null)
-                m_Wind.FogMultiplier = Mathf.Lerp(m_FogMultiplier, m_HighFogMultiplier, crane);
+                m_Wind.FogMultiplier = Mathf.Lerp(m_FogMultiplier, m_HighFogMultiplier, along);
         }
 
         /// <summary>Slowly: a few metres by the time it has gone round once, most of the climb in the middle.</summary>
@@ -244,23 +221,20 @@ namespace YBR.Narrative
             m_Bounce.gameObject.SetActive(false);
             m_Debris.gameObject.SetActive(false);
             m_Funnel.Stop();
-            m_Dirt.Stop();
-            if (m_Wind != null)
-                m_Wind.SetCloudBase(0f);
             if (m_Sun != null)
                 m_Sun.transform.rotation = m_SunRotation;
             if (m_Wind != null)
                 m_Wind.FogMultiplier = 1f;
             var lens = m_VCam.Lens;
-            lens.FieldOfView = k_StartFov;
+            lens.FieldOfView = k_Fov;
             m_VCam.Lens = lens;
         }
 
         /// <summary>
-        /// The earth under the house: flat on top, just under ground level so nothing shows until it lifts, a rough belly of
-        /// soil beneath, wide enough to leave a torn rim of ground round the walls. Its UVs tile the prairie earth.
+        /// The raw ground the house leaves, rough-edged, wider than the walls, flat. It also closes the cellar's hole in the
+        /// ground, whose pit and ladder go before the shot. Its UVs tile the prairie earth.
         /// </summary>
-        static Mesh ClodMesh()
+        static Mesh ScarMesh()
         {
             const int sides = 96, rings = 16;
             const float wideX = 4.9f, wideZ = 4.4f, belly = 1.5f;
@@ -305,7 +279,7 @@ namespace YBR.Narrative
                     }
                 }
             }
-            var mesh = new Mesh { name = "HouseClod", vertices = vertices, uv = uv, triangles = triangles };
+            var mesh = new Mesh { name = "HouseScar", vertices = vertices, uv = uv, triangles = triangles };
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
             return mesh;

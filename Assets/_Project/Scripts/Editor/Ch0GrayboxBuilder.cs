@@ -465,9 +465,9 @@ namespace YBR.EditorTools
             sky.SetFloat("_Exposure", 1f);
             // The storm's own sky, under its clouds (WindController): dark and still coloured, never gray.
             sky.SetFloat("_Storm", 0f);
-            sky.SetColor("_StormHorizon", new Color(0.2f, 0.14f, 0.13f));
-            sky.SetColor("_StormMiddle", new Color(0.1f, 0.14f, 0.17f));
-            sky.SetColor("_StormZenith", new Color(0.07f, 0.09f, 0.15f));
+            sky.SetColor("_StormHorizon", new Color(0.13f, 0.12f, 0.17f));
+            sky.SetColor("_StormMiddle", new Color(0.1f, 0.12f, 0.2f));
+            sky.SetColor("_StormZenith", new Color(0.09f, 0.1f, 0.2f));
             sky.SetColor("_StormBelow", new Color(0.03f, 0.04f, 0.09f));
             EditorUtility.SetDirty(sky);
             RenderSettings.skybox = sky;
@@ -514,21 +514,19 @@ namespace YBR.EditorTools
         /// <summary>
         /// The storm's sky (N-25): the whole sky of black cloud, sheet over sheet, low overhead and out to the horizon, from
         /// the same clouds as every chapter in the storm's colours. WindController brings them in and presses them down. Under
-        /// the environment, as the flying house has them too, with a layer below it to see through the trap door. Seen only.
+        /// the environment, as the flying house has them too. Seen only.
         /// </summary>
         static void BuildStormClouds(WindController wind, Transform parent)
         {
             var root = new GameObject("StormClouds").transform;
             root.SetParent(parent, false);
-            OzClouds.Build(root, 29, 300f, 6f, 36);
+            // The low ring on the horizon only: its overhead clouds would hang 15 m over the yard, in front of the house as it rises.
+            var low = OzClouds.Build(root, 29, 300f, 6f, 36);
+            foreach (var cloud in low.Cast<Transform>().Where(c => new Vector2(c.localPosition.x, c.localPosition.z).magnitude < 200f).ToList())
+                Object.DestroyImmediate(cloud.gameObject);
             OzClouds.Build(root, 3, 270f, 36f, 34);
             OzClouds.Build(root, 11, 170f, 44f, 30);
             OzClouds.Build(root, 17, 90f, 34f, 26);
-            var below = new GameObject("StormCloudsBelow");
-            below.transform.SetParent(root, false);
-            below.transform.localPosition = Vector3.down * 75f;
-            OzClouds.Build(below.transform, 23, 110f, 4f, 30);
-            OzClouds.Build(below.transform, 31, 55f, 8f, 24);
 
             const string path = k_MaterialDir + "/Ch0_StormCloud.mat";
             var source = root.GetComponentInChildren<Renderer>().sharedMaterial;
@@ -539,11 +537,12 @@ namespace YBR.EditorTools
                 AssetDatabase.CreateAsset(material, path);
             }
             material.CopyPropertiesFromMaterial(source);
+            material.shader = Shader.Find("YBR/StormCloud");
             material.SetColor("_LitColor", new Color(0.46f, 0.47f, 0.6f));
             material.SetColor("_ShadeColor", new Color(0.44f, 0.43f, 0.55f));
             material.SetFloat("_ShadeFloor", 0.18f);
             material.SetFloat("_Brightness", 0.9f);
-            material.SetFloat("_Silver", 0.35f);
+            material.SetFloat("_Silver", 0.03f);     // no sun behind this: a bright rim drew a ring round every puff
             material.SetFloat("_Opacity", 1f);
             material.SetFloat("_FogScale", 0.12f);
             material.SetVector("_Wind", new Vector4(1.5f, 0f, 0.6f, 0f));
@@ -551,10 +550,8 @@ namespace YBR.EditorTools
             EditorUtility.SetDirty(material);
             foreach (var cloud in root.GetComponentsInChildren<Renderer>(true))
                 cloud.sharedMaterial = material;
-            below.SetActive(false);
             root.gameObject.SetActive(false);
             Set(wind, "m_Clouds", root);
-            Set(wind, "m_CloudsBelow", below);
         }
 
         /// <summary>The hole for the shaft in a ground plane: its own four pieces, same UVs. Its collider keeps the whole plane; the hole's plug is what stops anyone.</summary>
@@ -608,21 +605,84 @@ namespace YBR.EditorTools
         /// <summary>The ground cut for the cellar, x and z: a little wider than the hole.</summary>
         static readonly Rect k_CellarCut = new(-0.34f, -0.64f, 1.28f, 1.28f);
 
-        /// <summary>The cellar under the floor: earth walls down into the dark, and a black floor Em goes through. Seen only: the hole's plug stops anyone.</summary>
+        /// <summary>
+        /// The pit under the trap door (N-28), in the air as on the ground: black walls and a black floor that nothing lights, and thin black veils
+        /// from below Toto's reach down, so whatever goes down it, the ladder, Em, goes into the dark by degrees. A little space that looks bottomless. Seen only: the hole's plug stops anyone.
+        /// </summary>
         static GameObject BuildCellar(Transform parent, Vector3 origin)
         {
             var cellar = new GameObject("Cellar").transform;
             cellar.SetParent(parent);
             cellar.position = origin;
-            const float top = k_FloorTop - 0.005f, bottom = -1.25f, thick = 0.15f;
-            float high = (top + bottom) / 2f, tall = top - bottom;
+            var black = PitMaterial("Ch0_PitBlack", 1f, BlendMode.One, BlendMode.Zero, 1f, (int)RenderQueue.Geometry);
+            var veil = PitMaterial("Ch0_PitVeil", 0.42f, BlendMode.SrcAlpha, BlendMode.OneMinusSrcAlpha, 0f, (int)RenderQueue.Transparent);
+            const float top = k_FloorTop - 0.005f, thick = 0.15f;
+            float bottom = k_FloorTop - 1.75f, high = (top + bottom) / 2f, tall = top - bottom;
             float cx = k_CellarCut.center.x, cz = k_CellarCut.center.y, wx = k_CellarCut.width - 0.04f, wz = k_CellarCut.height - 0.04f;
-            Box("Wall_N", cellar, origin + new Vector3(cx, high, cz + (wz + thick) / 2f), new Vector3(wx + thick * 2f, tall, thick), "Cellar", collider: false);
-            Box("Wall_S", cellar, origin + new Vector3(cx, high, cz - (wz + thick) / 2f), new Vector3(wx + thick * 2f, tall, thick), "Cellar", collider: false);
-            Box("Wall_E", cellar, origin + new Vector3(cx + (wx + thick) / 2f, high, cz), new Vector3(thick, tall, wz), "Cellar", collider: false);
-            Box("Wall_W", cellar, origin + new Vector3(cx - (wx + thick) / 2f, high, cz), new Vector3(thick, tall, wz), "Cellar", collider: false);
-            Box("CellarDark", cellar, origin + new Vector3(cx, bottom, cz), new Vector3(wx + thick, 0.02f, wz + thick), "Pit", collider: false);
+            void Part(string name, Vector3 at, Vector3 size, Material material)
+            {
+                var part = Box(name, cellar, origin + at, size, "Pit", collider: false).GetComponent<Renderer>();
+                part.sharedMaterial = material;
+                part.shadowCastingMode = ShadowCastingMode.Off;
+                part.receiveShadows = false;
+                part.lightProbeUsage = LightProbeUsage.Off;
+                part.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            }
+            Part("Wall_N", new Vector3(cx, high, cz + (wz + thick) / 2f), new Vector3(wx + thick * 2f, tall, thick), black);
+            Part("Wall_S", new Vector3(cx, high, cz - (wz + thick) / 2f), new Vector3(wx + thick * 2f, tall, thick), black);
+            Part("Wall_E", new Vector3(cx + (wx + thick) / 2f, high, cz), new Vector3(thick, tall, wz), black);
+            Part("Wall_W", new Vector3(cx - (wx + thick) / 2f, high, cz), new Vector3(thick, tall, wz), black);
+            Part("CellarDark", new Vector3(cx, bottom, cz), new Vector3(wx + thick, 0.02f, wz + thick), black);
+            for (int i = 0; i < 7; i++)
+                Part("Veil" + i, new Vector3(cx, k_FloorTop - 0.4f - i * 0.14f, cz), new Vector3(wx, 0.001f, wz), veil);
             return cellar.gameObject;
+        }
+
+        static Material PitMaterial(string name, float alpha, BlendMode source, BlendMode destination, float depthWrite, int queue)
+        {
+            // Both houses share these: saved once, not over each other.
+            var material = AssetDatabase.LoadAssetAtPath<Material>($"{k_MaterialDir}/{name}.mat");
+            if (material == null)
+                material = SaveMaterial(name, new Material(Shader.Find("YBR/PureBlack")));
+            material.SetFloat("_Alpha", alpha);
+            material.SetFloat("_SrcBlend", (float)source);
+            material.SetFloat("_DstBlend", (float)destination);
+            material.SetFloat("_ZWrite", depthWrite);
+            material.renderQueue = queue;
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        /// <summary>
+        /// What the house has under it when it goes up without any earth (N-29): floorboards and joists over the shell's flat underside, just
+        /// below ground level so nothing shows while it stands, and clear of the cellar's cut so nothing shows down the pit. Rough lengths of the house's dark wood. Seen only.
+        /// </summary>
+        static void BuildUnderfloor(Transform root, Vector3 origin)
+        {
+            var under = new GameObject("Underfloor").transform;
+            under.SetParent(root);
+            under.position = origin;
+            var wood = AssetDatabase.LoadAssetAtPath<Material>(EnvironmentArt.Folder + "/Materials/M_WoodDark.mat");
+            void Board(string name, float x0, float x1, float z, float wide, float y, float deep)
+            {
+                var board = Box(name, under, origin + new Vector3((x0 + x1) / 2f, y, z), new Vector3(x1 - x0, deep, wide), "Wood", collider: false);
+                board.GetComponent<Renderer>().sharedMaterial = wood;
+            }
+            const float halfX = 3.48f, halfZ = 2.98f, wide = 0.44f, gap = 0.012f;
+            int n = Mathf.FloorToInt(2f * halfZ / (wide + gap));
+            for (int i = 0; i < n; i++)
+            {
+                float z = -halfZ + (i + 0.5f) * (wide + gap);
+                if (z + wide / 2f > k_CellarCut.yMin && z - wide / 2f < k_CellarCut.yMax)
+                {
+                    Board("Board" + i + "a", -halfX, k_CellarCut.xMin, z, wide, -0.045f, 0.03f);
+                    Board("Board" + i + "b", k_CellarCut.xMax, halfX, z, wide, -0.045f, 0.03f);
+                }
+                else
+                    Board("Board" + i, -halfX, halfX, z, wide, -0.045f, 0.03f);
+            }
+            foreach (float z in new[] { -2.6f, -1.3f, 1.3f, 2.6f })
+                Board("Joist" + z, -halfX, halfX, z, 0.12f, -0.095f, 0.07f);
         }
 
         /// <summary>
@@ -691,22 +751,19 @@ namespace YBR.EditorTools
             bounceGo.SetActive(false);
             Set(tornado, "m_Bounce", bounce);
 
-            // Earth: the prairie's own, darker for what lay under the house.
+            // The raw ground it leaves: the prairie's own earth, darker.
             var earth = AssetDatabase.LoadAssetAtPath<Texture2D>(EnvironmentArt.Folder + "/Textures/T_PrairieEarth.png");
-            var soil = SaveMaterial("Ch0_Soil", new Material(Shader.Find("Universal Render Pipeline/Lit")));
-            soil.SetTexture("_BaseMap", earth);
-            soil.SetTextureScale("_BaseMap", new Vector2(30f, 30f));
-            soil.SetColor("_BaseColor", new Color(0.56f, 0.5f, 0.42f));
-            soil.SetFloat("_Smoothness", 0.05f);
-            var scarSoil = SaveMaterial("Ch0_SoilScar", new Material(soil));
-            scarSoil.SetColor("_BaseColor", new Color(0.3f, 0.24f, 0.19f));
-            Set(tornado, "m_Clod", SeenOnly("HouseClod", house, soil, ShadowCastingMode.On));
+            var scarSoil = SaveMaterial("Ch0_SoilScar", new Material(Shader.Find("Universal Render Pipeline/Lit")));
+            scarSoil.SetTexture("_BaseMap", earth);
+            scarSoil.SetTextureScale("_BaseMap", new Vector2(30f, 30f));
+            scarSoil.SetColor("_BaseColor", new Color(0.72f, 0.62f, 0.52f));
+            scarSoil.SetFloat("_Smoothness", 0.05f);
             var scar = SeenOnly("HouseScar", root, scarSoil, ShadowCastingMode.Off);
             scar.transform.position = new Vector3(0f, 0.05f, 0f);
             scar.transform.localScale = new Vector3(1f, 0.001f, 1f);
             Set(tornado, "m_Scar", scar);
 
-            // Pieces of the farm: fence rails and boards, shingles, clods. Posed by the cutscene.
+            // Pieces of the farm: fence rails and boards, shingles. Posed by the cutscene.
             var debris = new GameObject("CycloneDebris").transform;
             debris.SetParent(root);
             void Pieces(int count, string prefix, string material, System.Func<int, Vector3> size)
@@ -722,43 +779,8 @@ namespace YBR.EditorTools
                 piece.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
                 piece.gameObject.isStatic = false;
             }
-            for (int i = 0; i < 20; i++)
-            {
-                var clod = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                clod.name = "Clod" + i;
-                Object.DestroyImmediate(clod.GetComponent<Collider>());
-                clod.transform.SetParent(debris);
-                clod.transform.localScale = new Vector3(0.5f + i % 3 * 0.25f, 0.34f + i % 2 * 0.2f, 0.45f + i % 4 * 0.14f);
-                clod.GetComponent<Renderer>().sharedMaterial = soil;
-                clod.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
-            }
             debris.gameObject.SetActive(false);
             Set(tornado, "m_Debris", debris);
-
-            // Earth falling from under the house as it lifts.
-            var dirtGo = new GameObject("HouseDirt");
-            dirtGo.transform.SetParent(house, false);
-            dirtGo.transform.SetLocalPositionAndRotation(new Vector3(0f, -1.2f, 0f), Quaternion.Euler(90f, 0f, 0f));
-            var dirt = dirtGo.AddComponent<ParticleSystem>();
-            dirt.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            var dirtMain = dirt.main;
-            dirtMain.loop = true;
-            dirtMain.playOnAwake = true;
-            dirtMain.startLifetime = new ParticleSystem.MinMaxCurve(2f, 3.5f);
-            dirtMain.startSpeed = new ParticleSystem.MinMaxCurve(0.2f, 1.2f);
-            dirtMain.startSize = new ParticleSystem.MinMaxCurve(0.05f, 0.24f);
-            dirtMain.startColor = new Color(0.27f, 0.21f, 0.16f, 0.95f);
-            dirtMain.gravityModifier = 0.7f;
-            dirtMain.maxParticles = 900;
-            dirtMain.simulationSpace = ParticleSystemSimulationSpace.World;
-            var dirtEmission = dirt.emission;
-            dirtEmission.rateOverTime = 0f;
-            var dirtShape = dirt.shape;
-            dirtShape.shapeType = ParticleSystemShapeType.Box;
-            dirtShape.scale = new Vector3(8f, 7f, 0.4f);
-            dirt.GetComponent<ParticleSystemRenderer>().sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(k_MaterialDir + "/TornadoDust.mat");
-            dirtGo.SetActive(false);
-            Set(tornado, "m_Dirt", dirt);
 
             // The lamp in the windows, just inside the glass (AddWindowGlass); the cutscene brings it up.
             var lampMaterial = SaveMaterial("Ch0_WindowLamp", new Material(Shader.Find("Universal Render Pipeline/Unlit")));
@@ -1189,12 +1211,13 @@ namespace YBR.EditorTools
             parts.TrapdoorLid = hinge;
             parts.LidRenderer = lid.GetComponent<Renderer>();
 
-            // The ladder and, on the ground, the shaft. In the air the shaft is left behind: the ladder hangs in the hole over the storm.
+            // The ladder and the black pit under it, in the air too: the user wants a hole that looks bottomless, not a view of the storm.
             parts.Ladder = BuildLadder(flying ? root : parent, P(hx, k_FloorTop, hz + 0.42f), tucked: !flying);
+            parts.Cellar = BuildCellar(flying ? root : parent, origin);
             if (!flying)
             {
-                parts.Cellar = BuildCellar(parent, origin);
                 parts.Ladder.SetParent(parts.Cellar.transform, true);
+                BuildUnderfloor(root, origin);
             }
 
             // Walls with a door gap centered in the front wall.
@@ -1298,7 +1321,7 @@ namespace YBR.EditorTools
             {
                 if (k_GrayboxFurniture.Contains(child.name) || child.name.StartsWith("Chair_"))
                     Object.DestroyImmediate(child.gameObject);
-                else if (child.name != "CellarLadder")
+                else if (child.name != "CellarLadder" && child.name != "Cellar" && child.name != "Underfloor")
                     StripRenderer(child.gameObject);
             }
 
@@ -2689,7 +2712,6 @@ namespace YBR.EditorTools
             "Bed" => new Color(0.86f, 0.83f, 0.76f),
             "Window" => new Color(0.75f, 0.8f, 0.85f),
             "Pit" => new Color(0.005f, 0.005f, 0.005f),
-            "Cellar" => new Color(0.14f, 0.1f, 0.07f),
             "Stick" => new Color(0.45f, 0.32f, 0.2f),
             "Toto" => new Color(0.07f, 0.07f, 0.07f),
             "Skin" => new Color(0.95f, 0.8f, 0.68f),
