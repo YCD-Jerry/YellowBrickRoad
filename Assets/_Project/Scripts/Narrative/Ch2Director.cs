@@ -121,7 +121,7 @@ namespace YBR.Narrative
             m_Hud.SetObjective(L("ch2_obj_road"));
             Mark(m_Cornfield);
             StartCoroutine(FarmerChat());
-            yield return Musing(4.5f, (Dorothy, L("ch2_dor_001")), (null, L("ch2_narr_blue")));
+            yield return Musing(4.5f, (Dorothy, L("ch2_dor_001")), (Dorothy, L("ch2_dor_kansas")), (null, L("ch2_narr_blue")));
             yield return WalkTheFarms();
             Unmark(m_Cornfield);
             m_Hud.ClearObjective();

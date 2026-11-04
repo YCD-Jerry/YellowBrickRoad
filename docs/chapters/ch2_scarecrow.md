@@ -37,6 +37,8 @@
 ### 2-1 田野（自由走，自动推进）
 
 - `ch2_dor_001` ｜ 多萝西 ｜ 托托，这儿的篱笆全是蓝色的！ ｜ Toto, every fence here is blue!
+- `ch2_dor_kansas` ｜ 多萝西 ｜ 家里什么都是灰的，托托。要是哪天堪萨斯也变蓝了，艾姆婶婶非得亲眼看见才肯信。 ｜ Everything at home is gray, Toto. If Kansas ever turned blue, Aunt Em wouldn't believe it till she saw it.
+  - 上一句是我们原创（N-73，用户要的 Kansas turning blue 的梗）：只说堪萨斯的灰和这里的蓝，不提党派和选举，不用 1939 电影台词；用户可在剧情编辑器里改。
 - `ch2_narr_blue` ｜ 旁白 ｜ 在这个东方的国度里，蓝色是大家最喜欢的颜色。（N-18：前半句房子的样子玩家看得见，已删）
 - 走近井 `ch2_dor_002` ｜ 多萝西 ｜ 这口井也是蓝的。真想知道，打上来的水是不是也是蓝的。 ｜ Even the well is blue. I wonder if the water comes up blue too.
 - 走近干草堆 `ch2_dor_003` ｜ 多萝西 ｜ 干草堆得像小山一样。他们一定收了好多好多庄稼。 ｜ The hay is piled up like little hills. They must have grown an awful lot.
