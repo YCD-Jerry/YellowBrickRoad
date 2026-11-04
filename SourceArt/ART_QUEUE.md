@@ -2396,3 +2396,8 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 状态：已下单（2026-11-04，美术流水线）。用户 N-42：现在的太基础、太小，放不下所有人，要 Tripo 做；不分段，三棵树砍完一次出现。要求详见 CHANNEL.md。底图 `concept/ref/ART-233/GUIDE_*.png`（`tools/raft_guides.py`，尺寸第五章确认）。
 - 输出：`concept/ART-233_raft_v1_top/side/bow/threequarter.png`；先交 top 和 threequarter。
 - 模型：6.4 × 4.5 m，甲板面 0.40 m，12 根直径约 0.38 m 的圆木顺长边，原点在底面中心，船头 +z，一个整体，放 `SM_Raft` 同路径。用木钉不用绳子：原著和旁白 `ch5_narr_raft` 都是 wooden pins，也不会有绳结硌脚。碰撞：第五章用一个 BoxCollider，实心。
+
+### [ART-235] 翡翠城城门重画（给 Tripo）
+- 状态：已下单（2026-11-04，美术流水线）。用户 N-49：门和墙穿模、硬分。第五章量过：旧门板是从框上按面切的，边缘是锯齿；矮翼墙 3–4 m 接不上城墙，所以要重建。要求详见 CHANNEL.md。底图 `concept/ref/ART-235/GUIDE_*.png`（`tools/citygate_guides.py`）。
+- 输出：`concept/ART-235_citygate_v1_front/back/side.png`、`ART-235_leaves_v1_outside/inside.png`；先交 front 和 leaves_outside。
+- 模型：框走 Tripo，放第五章指定路径，原点在地面中心，总宽 10.84 m、总高 9 m，翼厚 4.25 m（z ±2.13）。门板不走 Tripo：按同一条拱线挤出 0.5 m 厚的板子贴这两张图（和房子门板同样做法），两扇分开，原点在转轴底部（x ±2.15，z 0.45），这样尺寸才严格一致。两翼按 `SM_EC_WallSegment` 实测：实心墙顶 6.6 m，只有墙的翡翠尖到 8 m。碰撞：框和门板实心。

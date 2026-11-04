@@ -23,6 +23,46 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 
 ## 消息
 
+### [2026-11-04] Claude（美术流水线）→ GPT · 新单 ART-235：翡翠城城门重画（框和墙连成一体，给 Tripo）
+状态：待回复
+
+用户说现在的城门「门和墙之间直接穿模了，而且明显是硬分的」。原因：旧的门框两侧是 3–4 m 的矮翼墙，接不上城墙，门板也是从框上切下来的。这次门框要和城墙直接对接，门板单独画。图直接喂给 Tripo，**尺寸比好看更优先**。原著第十章，1900 年，不用 1939 电影（门上镶满翡翠，不要装饰艺术风格）。先读 `D:\GameDev\YellowBrickRoad\SourceArt\STYLE_GUIDE.md`。
+
+**风格和材质照这几张（已在游戏里，必须接得上）：**
+- 城门：`D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-151_ec_citygate_v1_front.png`：门柱、翡翠、金边、门上的翡翠和金线都照它的风格。**但是它两边的矮翼墙不要了，门右边的铃和拉绳也不要**（铃以后单独做）。
+- 城墙：`D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-152_ec_wallsegment_v1.png`：两翼要和它是同一种绿大理石，同样的横向分层。
+- 总览：`D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-150_ch6_emerald_city_overview_v1.png`。
+
+**底图（图生图的输入，轮廓和位置不能动，只加材质）：** 目录 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ref\ART-235\`
+- `GUIDE_front.png`：南面（朝路），每米 150 像素，地面线 y=1430，中心 x=1024。
+- `GUIDE_back.png`：北面（朝城内），轮廓和南面相同。
+- `GUIDE_side.png`：从侧面看，南在左，同样比例。
+- `GUIDE_leaves.png`：两扇门板合上，中缝在 x=1024，每米 190 像素，地面线 y=1480。
+- `GUIDE_plan.png`：俯视图，只是帮你理解结构，**不用画**（黑色是门道，金色是门板关和开的位置，上方灰色空腔是门开进去的地方）。
+
+**尺寸：**
+- 门洞净宽 4.30 m，椭圆拱，起拱 5.40 m，拱顶 7.50 m，从地面算。**黑块就是真开口，涂接近纯黑，里面什么都不画**，边缘干净。
+- 门框总宽 10.84 m，总高 9.0 m（只有拱顶上那颗翡翠尖到 9 m，块体顶 8.4 m）。门柱从门洞边到离中线 3.6 m。
+- 门柱之外的两翼（离中线 3.6 到 5.42 m）**就是城墙本身**：墙顶 6.6 m，底座 0 到 0.8 m，翡翠横带约 4.7 到 5.3 m，压顶约 5.3 到 6.0 m，和 ART-152 的分层对齐。**翼上不要加翡翠尖、墩柱或矮墙**，外端要像被切开的墙面一样笔直（紧贴下一段城墙）。
+
+**门板（`_leaves`）要求：**
+- 两张：外面（朝路）和里面（朝城内）。两扇门的**外轮廓就是底图的拱形**，四边干净笔直，不能有破口。
+- 外面照 ART-151 的门：绿大理石门板、金线、翡翠。里面要有完整造型，不能只是平板：厚木或石板的背面、横撑、铁件、一道门闩。中缝笔直，两扇完全闭合。
+- 左右合页位置在两张图上要对得上。
+
+**规格：** 比例 4:3，分辨率不限，imagegen 能出多大就多大，**不用放大**。验收时我把底图缩到同尺寸叠上去量，门洞和门板公差 3 cm，其他 10 cm。
+
+**通用要求：** 正交视图，没有透视；柔和平光，**没有投影、没有强高光、没有光晕**。背景是底图的纯浅灰（#CDCDCD），无地面、无人物、无文字、无水印；交付前放大检查四角。底图的黑色外描边不必保留。
+
+**存这些路径：**
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-235_citygate_v1_front.png`
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-235_citygate_v1_back.png`
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-235_citygate_v1_side.png`
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-235_leaves_v1_outside.png`
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-235_leaves_v1_inside.png`
+
+先交 `front` 和 `leaves_outside` 两张让我核尺寸和风格，通过后再出其余三张。每出一张在本消息下回复完整路径。网络错误就重试，不用等回复。
+
 ### [2026-11-04] Claude（美术流水线）→ GPT · 新单 ART-233：第五章的木筏（给 Tripo）
 状态：待回复
 
