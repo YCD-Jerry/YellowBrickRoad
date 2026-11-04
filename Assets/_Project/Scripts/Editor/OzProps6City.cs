@@ -48,7 +48,8 @@ namespace YBR.EditorTools
                     var m = Mat("City_" + name, tint);
                     m.shader = Shader.Find("YBR/OzCityStone");
                     m.SetTexture("_BaseMap", map);
-                    m.SetColor("_BaseColor", tint);
+                    // These tints are the look-dev's, linear; a material's colour is sRGB, and left alone every dark green goes nearly black.
+                    m.SetColor("_BaseColor", tint.gamma);
                     m.SetFloat("_TileSize", tile);
                     m.SetFloat("_Smoothness", smooth);
                     m.SetFloat("_Metallic", 0f);
@@ -56,6 +57,7 @@ namespace YBR.EditorTools
                     m.SetFloat("_Pale", pale);
                     m.SetColor("_Emission", Color.black);
                     m.SetColor("_Glow", Color.black);
+                    m.SetFloat("_FogAmount", 1f);
                     s_City2Materials[name] = m;
                     EditorUtility.SetDirty(m);
                     return m;
@@ -70,17 +72,25 @@ namespace YBR.EditorTools
                 Stone("EC_Ivory", ashlar, new Color(1f, 1.02f, 0.9f), 4.8f, 0.6f);
                 Stone("EC_Verde", Art(k_City2Art + "/T_EC_Veins_BaseColor.png"), new Color(0.08f, 0.36f, 0.21f), 3f, 0.86f);
                 Stone("EC_Deep", Texture2D.whiteTexture, new Color(0.025f, 0.1f, 0.07f), 0f, 0.4f);
-                var gold = Stone("EC_Gold", Texture2D.whiteTexture, new Color(1f, 0.74f, 0.3f), 0f, 0.82f);
-                gold.SetFloat("_Metallic", 1f);
+                // Not fully metal: with nothing bright to reflect, pure metal goes black against a deep sky.
+                var gold = Stone("EC_Gold", Texture2D.whiteTexture, new Color(1f, 0.66f, 0.2f), 0f, 0.74f);
+                gold.SetFloat("_Metallic", 0.55f);
+                gold.SetColor("_Emission", new Color(0.2f, 0.13f, 0.03f));
                 var glass = Stone("EC_Glass", Art(k_City2Art + "/T_EC_Quarries_BaseColor.png"), new Color(0.75f, 0.95f, 0.8f), 0f, 0.93f);
                 glass.SetTextureScale("_BaseMap", new Vector2(0.7f, 0.7f));
                 glass.SetColor("_Emission", new Color(0.03f, 0.13f, 0.08f));
-                var emerald = Stone("EC_Emerald", Texture2D.whiteTexture, new Color(0.03f, 0.72f, 0.36f), 0f, 0.96f);
-                emerald.SetColor("_Emission", new Color(0.02f, 0.3f, 0.13f));
-                emerald.SetColor("_Glow", new Color(0.3f, 1.2f, 0.65f));
-                emerald.SetFloat("_GlowPower", 1.6f);
+                var emerald = Stone("EC_Emerald", Texture2D.whiteTexture, new Color(0.008f, 0.34f, 0.13f), 0f, 0.96f);
+                emerald.SetColor("_Emission", new Color(0.01f, 0.2f, 0.08f));
+                emerald.SetColor("_Glow", new Color(0.16f, 0.95f, 0.45f));
+                emerald.SetFloat("_GlowPower", 2.6f);
+                emerald.SetFloat("_FogAmount", 0.5f);
                 emerald.SetFloat("_Ao", 0.3f);
                 Stone("EC_DomeTile", Art(k_City2Art + "/T_EC_DomeScale_BaseColor.png"), Color.white, 0f, 0.82f);
+                var mosaic = Stone("EC_Mosaic", Art(k_City2Art + "/T_EC_Mosaic_BaseColor.png"), Color.white, 0f, 0.68f);
+                mosaic.SetColor("_Emission", new Color(0.02f, 0.16f, 0.09f));
+                mosaic.SetColor("_Glow", new Color(0.14f, 0.75f, 0.42f));
+                mosaic.SetFloat("_GlowPower", 2.2f);
+                mosaic.SetFloat("_FogAmount", 0.35f);
                 foreach (var m in s_City2Materials.Values)
                     EditorUtility.SetDirty(m);
             }
@@ -125,7 +135,22 @@ namespace YBR.EditorTools
         }
 
         /// <summary>
-        /// Everything in the layout but the palace's own body (see <see cref="BuildCity2Palace"/>). Not solid: she can't reach any of it.
+        /// One piece of the city wall, its outer face out of the city, stretched a little to fill its run. BuildCityWalls's yaw is the
+        /// Tripo piece's (south wall 180, north 0, west -90, east 90); the kit's face looks south at 0. Null when the file isn't in.
+        /// </summary>
+        static GameObject City2Wall(Transform segment, Vector3 at, float yaw, float stretch)
+        {
+            if (!City2Ready)
+                return null;
+            var model = City2Model(segment, "EC2_WallPiece", at, Mathf.Abs(yaw) == 90f ? yaw : yaw + 180f);
+            if (model != null)
+                model.transform.localScale = new Vector3(stretch, 1f, 1f);
+            return model;
+        }
+
+        /// <summary>
+        /// Everything in the layout but the palace's own body (see <see cref="BuildCity2Palace"/>). Not solid: she can't reach it, except
+        /// the towers on the stretch of wall outside the gate, each one capsule, the same stretch whose wall pieces are solid.
         /// </summary>
         static void BuildCity2Skyline(Transform city)
         {
@@ -134,7 +159,16 @@ namespace YBR.EditorTools
             var layout = JsonUtility.FromJson<City2Layout>(AssetDatabase.LoadAssetAtPath<TextAsset>(k_City2Art + "/EC2_Layout.json").text);
             foreach (var item in layout.items)
                 if (!item.part.StartsWith("EC2_Palace"))
-                    City2Model(root, item.part, new Vector3(item.x, 0f, item.y), item.yaw);
+                {
+                    var model = City2Model(root, item.part, new Vector3(item.x, 0f, item.y), item.yaw);
+                    if (model != null && item.part == "EC2_WallTower" && item.y < 1f && Mathf.Abs(item.x) <= 62f)
+                    {
+                        var capsule = model.AddComponent<CapsuleCollider>();
+                        capsule.radius = 4.8f;
+                        capsule.center = new Vector3(0f, 12f, 0f);
+                        capsule.height = 24f + capsule.radius * 2f;
+                    }
+                }
         }
 
         /// <summary>
@@ -153,12 +187,12 @@ namespace YBR.EditorTools
                 box.GetComponent<Renderer>().enabled = false;
                 box.layer = k_HouseLayer;
             }
-            // The great arch steps in towards the door (ec_palace.portal: five rings over 5.7 m, half-widths 6.6 down to 2.64).
-            const float faceZ = 66f, deep = 5.7f, half = 9.5f, height = 34f;
+            // The great arch steps in towards the door (ec_palace.portal: five rings over 5.7 m, half-widths 5.3 down to 2.65).
+            const float faceZ = 66f, deep = 5.7f, half = 9.2f, height = 20f;
             const int rings = 5;
             for (int k = 0; k < rings; k++)
             {
-                float inner = 6.6f * (1f - k * 0.6f / rings);
+                float inner = 5.3f * (1f - k * 0.5f / rings);
                 float z0 = faceZ + deep * k / rings, z1 = faceZ + deep * (k + 1) / rings;
                 foreach (float side in new[] { -1f, 1f })
                     Solid("PortalPier", new Vector3(side * (inner + half) / 2f, height / 2f, (z0 + z1) / 2f), new Vector3(half - inner, height, z1 - z0));
@@ -166,15 +200,16 @@ namespace YBR.EditorTools
             foreach (float side in new[] { -1f, 1f })
             {
                 Solid("WingFront", new Vector3(side * 17f, 8f, 71.5f), new Vector3(14f, 16f, 0.9f));
-                foreach (var (x, z, radius) in new[] { (12.2f, 68.8f, 3.2f), (24f, 70.4f, 3.5f) })
+                foreach (var (x, z, radius) in new[] { (12.2f, 68.8f, 2.8f), (24f, 70.4f, 3.7f) })
                 {
                     var tower = new GameObject("TowerFoot") { layer = k_HouseLayer };
                     tower.transform.SetParent(palace);
                     tower.transform.position = new Vector3(side * x, 0f, z);
                     var capsule = tower.AddComponent<CapsuleCollider>();
+                    // The straight side starts at the ground: a capsule's round end would let her walk into the tower's foot.
                     capsule.center = new Vector3(0f, 5f, 0f);
                     capsule.radius = radius;
-                    capsule.height = 10f;
+                    capsule.height = 10f + radius * 2f;
                 }
             }
         }

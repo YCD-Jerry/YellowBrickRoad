@@ -12,6 +12,9 @@ foreach (var n in new[] { "EC2_PalacePortal", "SM_EC_PalaceFacade_Frame", "EC2_G
   var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
   info += n + " renderers " + rs.Length + " lod " + (g.GetComponent<UnityEngine.LODGroup>() != null) + " x " + b.min.x.ToString("F1") + ".." + b.max.x.ToString("F1") + " y " + b.min.y.ToString("F1") + ".." + b.max.y.ToString("F1") + " z " + b.min.z.ToString("F1") + ".." + b.max.z.ToString("F1") + "\n";
 }
+// A shader not yet compiled draws flat cyan: wait for it, or the shot shows a placeholder and looks like a broken shader.
+var wasAsync = UnityEditor.ShaderUtil.allowAsyncCompilation;
+UnityEditor.ShaderUtil.allowAsyncCompilation = false;
 var cam = new UnityEngine.GameObject("ReviewCamera") { hideFlags = UnityEngine.HideFlags.HideAndDontSave }.AddComponent<UnityEngine.Camera>();
 cam.nearClipPlane = 0.1f; cam.farClipPlane = 1500f;
 UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(cam).renderPostProcessing = true;
@@ -28,10 +31,38 @@ try {
   Shot("d_square", 0f, 1.7f, 53f, 0f, 20f, 80f, 66f);
   Shot("e_portal", 0f, 1.7f, 58f, 0f, 12f, 72f, 62f);
   Shot("f_door", 0f, 1.6f, 64f, 0f, 4f, 72f, 60f);
-  Shot("g_side", -18f, 1.7f, 58f, 8f, 18f, 74f, 62f);
+  Shot("g_side", -13f, 1.7f, 53f, 8f, 18f, 74f, 62f);
   Shot("h_far", -220f, 60f, -340f, 8f, 60f, 80f, 26f);
   Shot("i_fountain_court", -7f, 1.7f, 54f, 0f, 2.8f, 62f, 62f);
   Shot("j_fountain_street", -2.6f, 1.7f, 24f, 0f, 1.4f, 30f, 62f);
-} finally { UnityEngine.Object.DestroyImmediate(cam.gameObject); }
+  Shot("k_walk_road", 0f, 1.6f, -60f, 0f, 40f, 105f, 56f);
+  Shot("l_walk_street", 0f, 1.6f, 14f, 0f, 44f, 105f, 74f);
+  Shot("m_walk_square", 0f, 1.6f, 44f, 0f, 44f, 105f, 80f);
+  Shot("n_wall", 9f, 1.6f, -13f, -34f, 7f, 0f, 60f);
+  Shot("o_crystal_tele", 0f, 30f, -60f, 62f, 70f, 124f, 18f);
+  Shot("p_crystal_near", 30f, 3f, 88f, 62f, 40f, 112f, 70f);
+} finally { UnityEngine.Object.DestroyImmediate(cam.gameObject); UnityEditor.ShaderUtil.allowAsyncCompilation = wasAsync; }
+var spire = UnityEngine.GameObject.Find("EC2_GrandSpire");
+if (spire != null) {
+  var lodg = spire.GetComponent<UnityEngine.LODGroup>();
+  foreach (var r in spire.GetComponentsInChildren<UnityEngine.MeshRenderer>()) {
+    var mesh = r.GetComponent<UnityEngine.MeshFilter>().sharedMesh;
+    var uv = mesh.uv; float umax = 0f, vmax = 0f; foreach (var t in uv) { umax = UnityEngine.Mathf.Max(umax, UnityEngine.Mathf.Abs(t.x)); vmax = UnityEngine.Mathf.Max(vmax, UnityEngine.Mathf.Abs(t.y)); }
+    var cols = mesh.colors; float cmin = 1f, cmax = 0f; foreach (var c in cols) { cmin = UnityEngine.Mathf.Min(cmin, c.r); cmax = UnityEngine.Mathf.Max(cmax, c.r); }
+    info += r.name + " tris " + mesh.triangles.Length / 3 + " uvmax " + umax.ToString("F2") + "," + vmax.ToString("F2") + " colours " + cols.Length + " r " + cmin.ToString("F2") + ".." + cmax.ToString("F2") + " mats";
+    foreach (var m in r.sharedMaterials) info += " " + (m != null ? m.name + "(" + (m.mainTexture != null ? m.mainTexture.name : "none") + ")" : "null");
+    info += "\n";
+  }
+}
+info += "fog " + UnityEngine.RenderSettings.fog + " " + UnityEngine.RenderSettings.fogMode + " colour " + UnityEngine.RenderSettings.fogColor + " density " + UnityEngine.RenderSettings.fogDensity + " start " + UnityEngine.RenderSettings.fogStartDistance + " end " + UnityEngine.RenderSettings.fogEndDistance + " ambient " + UnityEngine.RenderSettings.ambientMode + " " + UnityEngine.RenderSettings.ambientLight + "\n";
+// What stands either side of the palace door: anything whose box takes in a point there, whatever its size.
+foreach (var r in UnityEngine.Object.FindObjectsByType<UnityEngine.Renderer>(UnityEngine.FindObjectsSortMode.None)) {
+  if (!r.enabled) continue;
+  var hit = false;
+  foreach (var z in new[] { 69f, 70f, 71f, 71.6f }) foreach (var x in new[] { -2.9f, -2.5f, 2.5f, 2.9f }) foreach (var y in new[] { 0.8f, 3f, 6f }) if (r.bounds.Contains(new UnityEngine.Vector3(x, y, z))) hit = true;
+  if (!hit) continue;
+  var path = r.name; var up = r.transform.parent; while (up != null) { path = up.name + "/" + path; up = up.parent; }
+  info += "door side: " + path + " c " + r.bounds.center + " s " + r.bounds.size + " " + r.sharedMaterial?.name + "\n";
+}
 System.IO.File.WriteAllText(root + "info.txt", info);
 return info;

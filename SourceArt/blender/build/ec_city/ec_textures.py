@@ -95,4 +95,34 @@ joint = np.clip((3.2 - d_px) / 2.0, 0, 1)
 arris = np.clip((9.0 - d_px) / 6.0, 0, 1) * (1 - joint)
 stone = stone * (1 - joint * 0.62) * (1 + arris * 0.05)
 Image.fromarray((np.clip(stone, 0, 1) * 255 + 0.5).astype(np.uint8)).convert("RGB").save(out + "/T_EC_Ashlar_BaseColor.png")
+# ---- Mosaic glass for the dome and the crystals: irregular emerald panes in thin gold leads (ART-160). One repeat, 12 x 12 cells.
+CELLS = 12
+g = np.random.default_rng(21)
+px = (np.arange(CELLS)[None, :] + g.random((CELLS, CELLS))) * SIZE / CELLS
+py = (np.arange(CELLS)[:, None] + g.random((CELLS, CELLS))) * SIZE / CELLS
+d1 = np.full((SIZE, SIZE), 1e12, dtype=np.float32)
+d2 = np.full((SIZE, SIZE), 1e12, dtype=np.float32)
+owner = np.zeros((SIZE, SIZE), dtype=np.int32)
+for i in range(CELLS * CELLS):
+    x0, y0 = px.flat[i], py.flat[i]
+    for wx in (-SIZE, 0, SIZE):
+        for wy in (-SIZE, 0, SIZE):
+            cx0, cy0 = x0 + wx, y0 + wy
+            if cx0 < -SIZE * 0.34 or cx0 > SIZE * 1.34 or cy0 < -SIZE * 0.34 or cy0 > SIZE * 1.34:
+                continue
+            d = (xx - cx0) ** 2 + (yy - cy0) ** 2
+            closer = d < d1
+            d2 = np.where(closer, d1, np.minimum(d2, d))
+            owner = np.where(closer, i, owner)
+            d1 = np.where(closer, d, d1)
+edge_px = (np.sqrt(d2) - np.sqrt(d1)) * 0.5
+tones = g.random(CELLS * CELLS)
+tone = tones[owner][..., None]
+low, midg, high = np.array([0.02, 0.3, 0.16]), np.array([0.035, 0.42, 0.23]), np.array([0.1, 0.6, 0.34])
+glass = np.where(tone < 0.72, low + (midg - low) * (tone / 0.72), midg + (high - midg) * ((tone - 0.72) / 0.28))
+# Each pane a little brighter towards its middle, like light through thick glass; a streak of colour across it.
+glass = glass * (0.82 + 0.42 * np.clip(edge_px[..., None] / 34.0, 0, 1))
+lead = np.clip((2.2 - edge_px) / 1.2, 0, 1)[..., None]
+glass = glass * (1 - lead) + np.array([0.72, 0.56, 0.22]) * lead
+Image.fromarray((np.clip(glass, 0, 1) * 255 + 0.5).astype(np.uint8)).save(out + "/T_EC_Mosaic_BaseColor.png")
 print("saved", out)

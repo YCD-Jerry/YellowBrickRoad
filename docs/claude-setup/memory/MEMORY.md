@@ -24,4 +24,6 @@
 - [Build throw, then Save dialog](build-throw-then-save-dialog.md) — invoke_menu says success even if the builder threw; SaveOpenScenes on Untitled opens a modal dialog that freezes the editor
 - [Shader globals outlive Play](shader-globals-outlive-play.md) — evals restore globals, runtime clears them at Play start; a stale storm made the woods shake (N-33)
 - [Story editor workflow](story-editor-workflow.md) — user edits story text in tools/story_editor; never close its black window; never overwrite their tsv edits; commander imports and commits
+- [Flat cyan = shader compiling](flat-cyan-is-async-shader.md) — flat cyan in an edit-mode shot is the async-compile placeholder; disable async compilation while shooting
 - [Pick up Codex deliveries](pick-up-codex-deliveries.md) — keep watch_codex.sh running on open orders; review deliveries at once, don't wait to be told
+- [Review style against the screenshot](review-art-style-against-screenshot.md) — GPT images must match the game screenshot in style, colour and faces, not only in elements

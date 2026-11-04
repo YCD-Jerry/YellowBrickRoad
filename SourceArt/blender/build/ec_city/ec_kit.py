@@ -11,7 +11,7 @@ import math
 from math import sin, cos, tan, pi, tau, atan2, sqrt
 
 # The materials every part may use. The names are the FBX slot names; Unity's EmeraldCityArt maps them.
-MATERIALS = ["EC_Marble", "EC_Jade", "EC_Trim", "EC_Deep", "EC_Gold", "EC_Glass", "EC_Emerald", "EC_DomeTile", "EC_Ivory", "EC_Verde"]
+MATERIALS = ["EC_Marble", "EC_Jade", "EC_Trim", "EC_Deep", "EC_Gold", "EC_Glass", "EC_Emerald", "EC_DomeTile", "EC_Ivory", "EC_Verde", "EC_Mosaic"]
 M = {name: i for i, name in enumerate(MATERIALS)}
 BRK = object()      # in a profile: a hard crease here
 
@@ -189,7 +189,7 @@ def lathe(mb, prof, n, cx=0.0, cy=0.0, cz=0.0, flat=False, th0=0.0, apothem=Fals
             for j in range(n):
                 j1 = (j + 1) % n
                 uv = None
-                if tile and mat == "EC_DomeTile":
+                if tile and mat in ("EC_DomeTile", "EC_Mosaic"):
                     u0, u1 = j / n * tile[0], (j + 1) / n * tile[0]
                     v0, v1 = arc[i] / tile[1], arc[i + 1] / tile[1]
                     uv = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
@@ -335,13 +335,13 @@ def arch(width, sill, spring, top, kind="lancet", n=10, cu=0.0):
             a = a0 + (a1 - a0) * i / n
             pts.append((cu + c - rad * cos(a), spring + rad * sin(a)))
     elif kind == "keel":
-        # Round shoulders drawing up to a small point: the shape of the city's doors.
+        # Art Nouveau's arch: a soft parabola, shoulders falling away from a rounded crown, no point.
         for i in range(1, n + 1):
-            t = i / n
-            pts.append((cu + w * (1 - t ** 1.45) ** 0.9, spring + h * (0.72 * sin(t * pi / 2) + 0.28 * t ** 4)))
+            x = 1.0 - i / n
+            pts.append((cu + w * x, spring + h * (1.0 - x ** 2.6)))
         for i in range(n - 1, 0, -1):
-            t = i / n
-            pts.append((cu - w * (1 - t ** 1.45) ** 0.9, spring + h * (0.72 * sin(t * pi / 2) + 0.28 * t ** 4)))
+            x = 1.0 - i / n
+            pts.append((cu - w * x, spring + h * (1.0 - x ** 2.6)))
     else:   # round
         for i in range(1, 2 * n):
             a = pi * i / (2 * n)

@@ -1,0 +1,655 @@
+{
+ "EC2_FountainCourt": {
+  "pools": [
+   {
+    "height": 0.67,
+    "innerRadius": 2.42,
+    "outerRadius": 2.42
+   },
+   {
+    "height": 2.818,
+    "innerRadius": 1.319,
+    "outerRadius": 1.497
+   },
+   {
+    "height": 4.425,
+    "innerRadius": 0.693,
+    "outerRadius": 0.785
+   }
+  ],
+  "jets": [
+   {
+    "name": "Jet_01",
+    "position": [
+     -1.798,
+     2.835,
+     -0.0
+    ],
+    "direction": [
+     -0.5,
+     -0.866,
+     -0.0
+    ],
+    "kind": "spill"
+   },
+   {
+    "name": "Jet_02",
+    "position": [
+     -0.899,
+     2.835,
+     -1.557
+    ],
+    "direction": [
+     -0.25,
+     -0.866,
+     -0.433
+    ],
+    "kind": "spill"
+   },
+   {
+    "name": "Jet_03",
+    "position": [
+     0.899,
+     2.835,
+     -1.557
+    ],
+    "direction": [
+     0.25,
+     -0.866,
+     -0.433
+    ],
+    "kind": "spill"
+   },
+   {
+    "name": "Jet_04",
+    "position": [
+     1.798,
+     2.835,
+     -0.0
+    ],
+    "direction": [
+     0.5,
+     -0.866,
+     -0.0
+    ],
+    "kind": "spill"
+   },
+   {
+    "name": "Jet_05",
+    "position": [
+     0.899,
+     2.835,
+     1.557
+    ],
+    "direction": [
+     0.25,
+     -0.866,
+     0.433
+    ],
+    "kind": "spill"
+   },
+   {
+    "name": "Jet_06",
+    "position": [
+     -0.899,
+     2.835,
+     1.557
+    ],
+    "direction": [
+     -0.25,
+     -0.866,
+     0.433
+    ],
+    "kind": "spill"
+   },
+   {
+    "name": "Jet_07",
+    "position": [
+     -0.995,
+     4.439,
+     -0.0
+    ],
+    "direction": [
+     -0.5,
+     -0.866,
+     -0.0
+    ],
+    "kind": "spill"
+   },
+   {
+    "name": "Jet_08",
+    "position": [
+     -0.498,
+     4.439,
+     -0.862
+    ],
+    "direction": [
+     -0.25,
+     -0.866,
+     -0.433
+    ],
+    "kind": "spill"
+   },
+   {
+    "name": "Jet_09",
+    "position": [
+     0.498,
+     4.439,
+     -0.862
+    ],
+    "direction": [
+     0.25,
+     -0.866,
+     -0.433
+    ],
+    "kind": "spill"
+   },
+   {
+    "name": "Jet_10",
+    "position": [
+     0.995,
+     4.439,
+     -0.0
+    ],
+    "direction": [
+     0.5,
+     -0.866,
+     -0.0
+    ],
+    "kind": "spill"
+   },
+   {
+    "name": "Jet_11",
+    "position": [
+     0.498,
+     4.439,
+     0.862
+    ],
+    "direction": [
+     0.25,
+     -0.866,
+     0.433
+    ],
+    "kind": "spill"
+   },
+   {
+    "name": "Jet_12",
+    "position": [
+     -0.498,
+     4.439,
+     0.862
+    ],
+    "direction": [
+     -0.25,
+     -0.866,
+     0.433
+    ],
+    "kind": "spill"
+   },
+   {
+    "name": "Jet_13",
+    "position": [
+     -0.188,
+     4.32,
+     -0.108
+    ],
+    "direction": [
+     -0.564,
+     0.759,
+     -0.325
+    ],
+    "kind": "arc"
+   },
+   {
+    "name": "Jet_14",
+    "position": [
+     -0.0,
+     4.32,
+     -0.217
+    ],
+    "direction": [
+     -0.0,
+     0.759,
+     -0.651
+    ],
+    "kind": "arc"
+   },
+   {
+    "name": "Jet_15",
+    "position": [
+     0.188,
+     4.32,
+     -0.108
+    ],
+    "direction": [
+     0.564,
+     0.759,
+     -0.325
+    ],
+    "kind": "arc"
+   },
+   {
+    "name": "Jet_16",
+    "position": [
+     0.188,
+     4.32,
+     0.108
+    ],
+    "direction": [
+     0.564,
+     0.759,
+     0.325
+    ],
+    "kind": "arc"
+   },
+   {
+    "name": "Jet_17",
+    "position": [
+     0.0,
+     4.32,
+     0.217
+    ],
+    "direction": [
+     0.0,
+     0.759,
+     0.651
+    ],
+    "kind": "arc"
+   },
+   {
+    "name": "Jet_18",
+    "position": [
+     -0.188,
+     4.32,
+     0.109
+    ],
+    "direction": [
+     -0.564,
+     0.759,
+     0.325
+    ],
+    "kind": "arc"
+   },
+   {
+    "name": "Jet_19",
+    "position": [
+     -0.0,
+     5.417,
+     -0.0
+    ],
+    "direction": [
+     -0.0,
+     1.0,
+     -0.0
+    ],
+    "kind": "spout"
+   },
+   {
+    "name": "Jet_20",
+    "position": [
+     -2.462,
+     1.05,
+     -0.49
+    ],
+    "direction": [
+     0.81,
+     0.564,
+     0.161
+    ],
+    "kind": "arc"
+   },
+   {
+    "name": "Jet_21",
+    "position": [
+     -1.394,
+     1.05,
+     -2.087
+    ],
+    "direction": [
+     0.459,
+     0.564,
+     0.687
+    ],
+    "kind": "arc"
+   },
+   {
+    "name": "Jet_22",
+    "position": [
+     0.49,
+     1.05,
+     -2.462
+    ],
+    "direction": [
+     -0.161,
+     0.564,
+     0.81
+    ],
+    "kind": "arc"
+   },
+   {
+    "name": "Jet_23",
+    "position": [
+     2.087,
+     1.05,
+     -1.394
+    ],
+    "direction": [
+     -0.687,
+     0.564,
+     0.459
+    ],
+    "kind": "arc"
+   },
+   {
+    "name": "Jet_24",
+    "position": [
+     2.462,
+     1.05,
+     0.49
+    ],
+    "direction": [
+     -0.81,
+     0.564,
+     -0.161
+    ],
+    "kind": "arc"
+   },
+   {
+    "name": "Jet_25",
+    "position": [
+     1.394,
+     1.05,
+     2.087
+    ],
+    "direction": [
+     -0.459,
+     0.564,
+     -0.687
+    ],
+    "kind": "arc"
+   },
+   {
+    "name": "Jet_26",
+    "position": [
+     -0.49,
+     1.05,
+     2.462
+    ],
+    "direction": [
+     0.161,
+     0.564,
+     -0.81
+    ],
+    "kind": "arc"
+   },
+   {
+    "name": "Jet_27",
+    "position": [
+     -2.087,
+     1.05,
+     1.394
+    ],
+    "direction": [
+     0.687,
+     0.564,
+     -0.459
+    ],
+    "kind": "arc"
+   }
+  ]
+ },
+ "EC2_FountainStreet": {
+  "pools": [
+   {
+    "height": 0.595,
+    "innerRadius": 1.1,
+    "outerRadius": 1.1
+   },
+   {
+    "height": 1.624,
+    "innerRadius": 0.619,
+    "outerRadius": 0.701
+   }
+  ],
+  "jets": [
+   {
+    "name": "Jet_01",
+    "position": [
+     -0.899,
+     1.638,
+     -0.0
+    ],
+    "direction": [
+     -0.5,
+     -0.866,
+     -0.0
+    ],
+    "kind": "spill"
+   },
+   {
+    "name": "Jet_02",
+    "position": [
+     -0.449,
+     1.638,
+     -0.778
+    ],
+    "direction": [
+     -0.25,
+     -0.866,
+     -0.433
+    ],
+    "kind": "spill"
+   },
+   {
+    "name": "Jet_03",
+    "position": [
+     0.449,
+     1.638,
+     -0.778
+    ],
+    "direction": [
+     0.25,
+     -0.866,
+     -0.433
+    ],
+    "kind": "spill"
+   },
+   {
+    "name": "Jet_04",
+    "position": [
+     0.899,
+     1.638,
+     -0.0
+    ],
+    "direction": [
+     0.5,
+     -0.866,
+     -0.0
+    ],
+    "kind": "spill"
+   },
+   {
+    "name": "Jet_05",
+    "position": [
+     0.449,
+     1.638,
+     0.778
+    ],
+    "direction": [
+     0.25,
+     -0.866,
+     0.433
+    ],
+    "kind": "spill"
+   },
+   {
+    "name": "Jet_06",
+    "position": [
+     -0.449,
+     1.638,
+     0.778
+    ],
+    "direction": [
+     -0.25,
+     -0.866,
+     0.433
+    ],
+    "kind": "spill"
+   },
+   {
+    "name": "Jet_07",
+    "position": [
+     -0.161,
+     1.516,
+     -0.093
+    ],
+    "direction": [
+     -0.564,
+     0.759,
+     -0.325
+    ],
+    "kind": "arc"
+   },
+   {
+    "name": "Jet_08",
+    "position": [
+     -0.0,
+     1.516,
+     -0.185
+    ],
+    "direction": [
+     -0.0,
+     0.759,
+     -0.651
+    ],
+    "kind": "arc"
+   },
+   {
+    "name": "Jet_09",
+    "position": [
+     0.161,
+     1.516,
+     -0.093
+    ],
+    "direction": [
+     0.564,
+     0.759,
+     -0.325
+    ],
+    "kind": "arc"
+   },
+   {
+    "name": "Jet_10",
+    "position": [
+     0.161,
+     1.516,
+     0.093
+    ],
+    "direction": [
+     0.564,
+     0.759,
+     0.325
+    ],
+    "kind": "arc"
+   },
+   {
+    "name": "Jet_11",
+    "position": [
+     0.0,
+     1.516,
+     0.185
+    ],
+    "direction": [
+     0.0,
+     0.759,
+     0.651
+    ],
+    "kind": "arc"
+   },
+   {
+    "name": "Jet_12",
+    "position": [
+     -0.161,
+     1.516,
+     0.093
+    ],
+    "direction": [
+     -0.564,
+     0.759,
+     0.325
+    ],
+    "kind": "arc"
+   },
+   {
+    "name": "Jet_13",
+    "position": [
+     -0.0,
+     2.372,
+     -0.0
+    ],
+    "direction": [
+     -0.0,
+     1.0,
+     -0.0
+    ],
+    "kind": "spout"
+   },
+   {
+    "name": "Jet_14",
+    "position": [
+     -1.113,
+     0.897,
+     -0.461
+    ],
+    "direction": [
+     0.763,
+     0.564,
+     0.316
+    ],
+    "kind": "arc"
+   },
+   {
+    "name": "Jet_15",
+    "position": [
+     0.461,
+     0.897,
+     -1.113
+    ],
+    "direction": [
+     -0.316,
+     0.564,
+     0.763
+    ],
+    "kind": "arc"
+   },
+   {
+    "name": "Jet_16",
+    "position": [
+     1.113,
+     0.897,
+     0.461
+    ],
+    "direction": [
+     -0.763,
+     0.564,
+     -0.316
+    ],
+    "kind": "arc"
+   },
+   {
+    "name": "Jet_17",
+    "position": [
+     -0.461,
+     0.897,
+     1.113
+    ],
+    "direction": [
+     0.316,
+     0.564,
+     -0.763
+    ],
+    "kind": "arc"
+   }
+  ]
+ }
+}

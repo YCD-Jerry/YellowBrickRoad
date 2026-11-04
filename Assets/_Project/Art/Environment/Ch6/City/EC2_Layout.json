@@ -1,0 +1,340 @@
+{
+ "items": [
+  {
+   "part": "EC2_PalacePortal",
+   "x": 0,
+   "y": 0,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_PalaceBody",
+   "x": 0,
+   "y": 0,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_RangeD",
+   "x": -25,
+   "y": 28,
+   "yaw": 90
+  },
+  {
+   "part": "EC2_RangeD",
+   "x": 25,
+   "y": 28,
+   "yaw": 90
+  },
+  {
+   "part": "EC2_GrandSpire",
+   "x": 62,
+   "y": 124,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_CrystalA",
+   "x": -68,
+   "y": 130,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_CrystalB",
+   "x": 108,
+   "y": 108,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_CrystalC",
+   "x": -108,
+   "y": 100,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_PrismA",
+   "x": -42,
+   "y": 118,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_PrismA",
+   "x": 88,
+   "y": 82,
+   "yaw": 40
+  },
+  {
+   "part": "EC2_PrismB",
+   "x": -74,
+   "y": 86,
+   "yaw": 25
+  },
+  {
+   "part": "EC2_PrismB",
+   "x": 118,
+   "y": 92,
+   "yaw": 15
+  },
+  {
+   "part": "EC2_PrismB",
+   "x": 38,
+   "y": 138,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_PrismC",
+   "x": -56,
+   "y": 62,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_PrismC",
+   "x": 112,
+   "y": 66,
+   "yaw": 10
+  },
+  {
+   "part": "EC2_PrismC",
+   "x": -112,
+   "y": 44,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_PrismC",
+   "x": 66,
+   "y": 30,
+   "yaw": 20
+  },
+  {
+   "part": "EC2_PrismC",
+   "x": -40,
+   "y": 18,
+   "yaw": 45
+  },
+  {
+   "part": "EC2_PrismC",
+   "x": 44,
+   "y": 16,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_DomeA",
+   "x": 80,
+   "y": 58,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_DomeC",
+   "x": -40,
+   "y": 56,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_DomeB",
+   "x": 104,
+   "y": 36,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_DomeB",
+   "x": -68,
+   "y": 30,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_DomeB",
+   "x": 38,
+   "y": 48,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_RangeA",
+   "x": -52,
+   "y": 34,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_RangeA",
+   "x": 56,
+   "y": 42,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_RangeC",
+   "x": 84,
+   "y": 22,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_RangeC",
+   "x": -80,
+   "y": 12,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_RangeB",
+   "x": -94,
+   "y": 60,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_RangeB",
+   "x": 120,
+   "y": 18,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_RangeB",
+   "x": -114,
+   "y": 74,
+   "yaw": 90
+  },
+  {
+   "part": "EC2_RangeA",
+   "x": -14,
+   "y": 146,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_RangeA",
+   "x": 14,
+   "y": 130,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_HighA",
+   "x": -66,
+   "y": 100,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_HighB",
+   "x": 62,
+   "y": 84,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_HighB",
+   "x": -104,
+   "y": 134,
+   "yaw": 90
+  },
+  {
+   "part": "EC2_WallTower",
+   "x": -136,
+   "y": 0,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_WallTower",
+   "x": -100,
+   "y": 0,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_WallTower",
+   "x": -62,
+   "y": 0,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_WallTower",
+   "x": -26,
+   "y": 0,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_WallTower",
+   "x": 26,
+   "y": 0,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_WallTower",
+   "x": 62,
+   "y": 0,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_WallTower",
+   "x": 100,
+   "y": 0,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_WallTower",
+   "x": 136,
+   "y": 0,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_WallTower",
+   "x": -136,
+   "y": 154,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_WallTower",
+   "x": -90,
+   "y": 154,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_WallTower",
+   "x": -45,
+   "y": 154,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_WallTower",
+   "x": 45,
+   "y": 154,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_WallTower",
+   "x": 90,
+   "y": 154,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_WallTower",
+   "x": 136,
+   "y": 154,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_WallTower",
+   "x": -136,
+   "y": 40,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_WallTower",
+   "x": -136,
+   "y": 78,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_WallTower",
+   "x": -136,
+   "y": 116,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_WallTower",
+   "x": 136,
+   "y": 40,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_WallTower",
+   "x": 136,
+   "y": 78,
+   "yaw": 0
+  },
+  {
+   "part": "EC2_WallTower",
+   "x": 136,
+   "y": 116,
+   "yaw": 0
+  }
+ ]
+}

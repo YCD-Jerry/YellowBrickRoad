@@ -3,6 +3,9 @@
 // _TileSize > 0: the texture tiles by the world's metres, as OzWorldTile does. 0: it follows the mesh's UVs (dome scales, windows).
 // _Fade flattens the marble's block-to-block tone; _Pale takes its green out so a tint can make ivory of it.
 // _Glow is jade's light under the skin, stronger at grazing angles.
+// _Breakup lets the stone's own veins roughen its shine, so a polished wall doesn't reflect like plastic.
+// _Lift is light the city seems to give back to itself: no wall in the Emerald City falls to black, even with its back to the sun.
+// _FogAmount: under 1, the glass keeps its colour through the haze that greys a far tower (ART-090's towers glow from miles off).
 Shader "YBR/OzCityStone"
 {
     Properties
@@ -13,11 +16,14 @@ Shader "YBR/OzCityStone"
         _Fade ("Flatten tone", Range(0, 1)) = 0
         _Pale ("Take out colour", Range(0, 1)) = 0
         _Smoothness ("Smoothness", Range(0, 1)) = 0.55
+        _Breakup ("Veins break up the shine", Range(0, 1)) = 0.25
         _Metallic ("Metallic", Range(0, 1)) = 0
         [HDR] _Emission ("Emission", Color) = (0, 0, 0, 0)
         [HDR] _Glow ("Glow at grazing angles", Color) = (0, 0, 0, 0)
         _GlowPower ("Glow falloff", Float) = 2
         _Ao ("Baked occlusion", Range(0, 1)) = 1
+        _Lift ("Light from the city itself", Color) = (0.1, 0.16, 0.13, 0)
+        _FogAmount ("How much fog it takes", Range(0, 1)) = 1
     }
     SubShader
     {
@@ -34,11 +40,14 @@ Shader "YBR/OzCityStone"
             float _Fade;
             float _Pale;
             float _Smoothness;
+            float _Breakup;
             float _Metallic;
             half4 _Emission;
             half4 _Glow;
             float _GlowPower;
             float _Ao;
+            half4 _Lift;
+            float _FogAmount;
         CBUFFER_END
         TEXTURE2D(_BaseMap);
         SAMPLER(sampler_BaseMap);
@@ -93,7 +102,8 @@ Shader "YBR/OzCityStone"
                 output.positionCS = TransformWorldToHClip(output.positionWS);
                 output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
                 output.fog = ComputeFogFactor(output.positionCS.z);
-                output.occlusion = lerp(1.0, input.color.r, _Ao);
+                // A floor: a vertex buried in a joint bakes to 0, and a thin rail of such vertices draws as a black wire.
+                output.occlusion = lerp(1.0, max(input.color.r, 0.35), _Ao);
                 return output;
             }
 
@@ -129,13 +139,13 @@ Shader "YBR/OzCityStone"
                 data.viewDirectionWS = view;
                 data.shadowCoord = TransformWorldToShadowCoord(input.positionWS);
                 data.fogCoord = input.fog;
-                data.bakedGI = SampleSH(n);
+                data.bakedGI = SampleSH(n) + _Lift.rgb;
                 data.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(input.positionCS);
                 data.shadowMask = half4(1, 1, 1, 1);
 
                 SurfaceData surface = (SurfaceData)0;
                 surface.albedo = albedo;
-                surface.smoothness = _Smoothness;
+                surface.smoothness = saturate(_Smoothness + (dot(tex, half3(0.3, 0.59, 0.11)) - 0.75) * _Breakup);
                 surface.metallic = _Metallic;
                 surface.occlusion = input.occlusion;
                 surface.alpha = 1;
@@ -145,7 +155,7 @@ Shader "YBR/OzCityStone"
                 half4 color = UniversalFragmentPBR(data, surface);
                 // Baked occlusion also darkens direct light a little: past the shadow distance nothing else would.
                 color.rgb *= lerp(1.0, input.occlusion, 0.55);
-                color.rgb = MixFog(color.rgb, input.fog);
+                color.rgb = lerp(color.rgb, MixFog(color.rgb, input.fog), _FogAmount);
                 return color;
             }
             ENDHLSL

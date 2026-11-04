@@ -24,17 +24,19 @@ try {
   $art='D:\GameDev\YellowBrickRoad\Assets\_Project\Art\Environment\Ch6\City'
   New-Item -ItemType Directory -Force $art | Out-Null
   Copy-Item 'D:\GameDev\_wip\ec2\City\*' $art -Force
+  # Parts the kit no longer makes go too, with their metas, so an old tower can't linger in the build.
+  Get-ChildItem $art -File | Where-Object { $_.Extension -ne '.meta' -and -not (Test-Path (Join-Path 'D:\GameDev\_wip\ec2\City' $_.Name)) } | ForEach-Object { "removed $($_.Name)"; Remove-Item $_.FullName -Force; Remove-Item "$($_.FullName).meta" -Force -ErrorAction SilentlyContinue }
   unity command script eval_file --file D:\GameDev\_eval\refresh.cs
   for ($i=0;$i -lt 90;$i++){ Start-Sleep 5; $s = unity command script recompile_status 2>&1 | Out-String; if ($s -match 'completed') { break } }
   Start-Sleep 8
-  $c = unity command console get --limit 80 2>&1 | Out-String
+  $c = unity command console get 2>&1 | Out-String
   $errs = [regex]::Matches($c,'[^"]*error CS[^"]{0,220}|Shader error[^"]{0,220}') | Select-Object -First 8 | ForEach-Object Value
   if ($errs) { "COMPILE ERRORS:"; $errs; return }
   "compiled $(Get-Date -Format s)"
   if (-not $NoBuild) {
     if ((Get-Date) -gt $deadline) { "out of time before the build"; return }
     unity command editor invoke_menu --path "YBR/Build/Chapter 6 (The Emerald City)" --timeout 900
-    $c = unity command console get --limit 40 2>&1 | Out-String
+    $c = unity command console get 2>&1 | Out-String
     [regex]::Matches($c,'\[YBR\][^"]{0,120}') | Select-Object -Last 6 | ForEach-Object Value
     if ($c -notmatch 'Built Assets/_Project/Scenes/Ch6') { "NO [YBR] Built LINE - the build may have thrown"; [regex]::Matches($c,'[^"]*(Exception|NullReference)[^"]{0,300}') | Select-Object -First 4 | ForEach-Object Value; return }
   }

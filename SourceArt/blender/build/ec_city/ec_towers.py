@@ -113,6 +113,9 @@ def belvedere(mb, cx, cy, z, apothem, n, q, th0=0.0):
 
 def spire_cap(mb, cx, cy, z, r, kind, q, ribs_n=16, th0=0.0):
     """The cap: a pointed egg (ART-090's towers), a tall lancet (the great tower) or a needle; ribs, a collar, a gold finial."""
+    if kind == "crystal":
+        lathe(mb, P("EC_Trim").to(r * 0.78, -0.12).to(r * 0.97, -0.04).brk().m("EC_Gold").torus(0.1 + r * 0.02, 0.16, 4), 24 if q >= 1 else 8, cx, cy, z)
+        return finial(mb, cx, cy, z + 0.12, s=r * 0.85, n=12 if q >= 2 else 6)
     if kind == "dome":
         h, fn = r * 1.25, egg(r, r * 1.25, 0.0, sharp=2.1, belly=0.6)
     elif kind == "egg":
@@ -142,7 +145,7 @@ def tower(name, apothem, height, q=1, n=12, cap="egg", wall_mat="EC_Jade", cap_r
     mb = MB(name)
     n_q = n if q >= 1 else max(8, n // 2)
     cap_r = apothem * cap_ratio
-    cap_h = {"dome": cap_r * 1.25, "egg": cap_r * 2.15, "lance": cap_r * 3.8, "needle": cap_r * 6.5}[cap]
+    cap_h = {"crystal": cap_r * 2.9, "dome": cap_r * 1.25, "egg": cap_r * 2.15, "lance": cap_r * 3.8, "needle": cap_r * 6.5}[cap]
     z = plinth(mb, 0.0, 0.0, 0.0, apothem, n_q, max(2.6, apothem * 0.9), q)
     shaft = height - cap_h - z - max(1.6, apothem * 0.6) - 1.9
     count = tiers or max(2, round(shaft / max(13.0, apothem * 5.0)))

@@ -1,0 +1,18 @@
+scene Ch6_EmeraldCity
+skyline children 54
+EC2_PalacePortal renderers 2 lod True x -15.1..15.1 y 0.1..24.0 z 65.1..72.0
+SM_EC_PalaceFacade_Frame renderers 2 lod True x -49.2..49.2 y 0.1..89.2 z 66.5..131.6
+EC2_GrandSpire renderers 3 lod True x 33.7..91.1 y -0.1..118.8 z 98.4..146.0
+SM_EC2_GrandSpire_LOD0 tris 16980 uvmax 28.97,118.79 colours 17487 r 0.00..1.00 mats City_EC_Mosaic(T_EC_Mosaic_BaseColor) City_EC_Trim(T_EC_Veins_BaseColor) City_EC_Gold(none) City_EC_Emerald(none)
+SM_EC2_GrandSpire_LOD1 tris 6642 uvmax 28.97,118.79 colours 7757 r 0.00..1.00 mats City_EC_Mosaic(T_EC_Mosaic_BaseColor) City_EC_Trim(T_EC_Veins_BaseColor) City_EC_Gold(none) City_EC_Emerald(none)
+SM_EC2_GrandSpire_LOD2 tris 555 uvmax 29.07,118.79 colours 0 r 1.00..0.00 mats City_EC_Mosaic(T_EC_Mosaic_BaseColor) City_EC_Trim(T_EC_Veins_BaseColor) City_EC_Emerald(none)
+fog True Exponential colour RGBA(0.840, 0.900, 0.970, 1.000) density 0.004 start 0 end 300 ambient Trilight RGBA(0.620, 0.740, 0.960, 1.000)
+door side: Environment/Clouds/Cloud c (-9.04, 122.46, -10.80) s (313.36, 241.76, 313.36) OzCloud
+door side: Environment/Clouds/Cloud c (-78.83, 111.78, 39.48) s (342.84, 224.94, 342.84) OzCloud
+door side: Environment/EmeraldCity/EC_PalaceFacade/EC2_PalacePortal/SM_EC2_PalacePortal_LOD0 c (0.00, 12.08, 68.56) s (30.23, 23.88, 6.88) City_EC_Ivory
+door side: Environment/EmeraldCity/EC_PalaceFacade/EC2_PalacePortal/SM_EC2_PalacePortal_LOD1 c (0.00, 12.08, 68.59) s (30.23, 23.88, 6.82) City_EC_Ivory
+door side: Environment/Country/Ground c (0.00, 0.16, 30.00) s (120.00, 5.48, 200.00) Ch6_Meadow
+door side: Environment/Country/FarGround c (0.00, -0.08, 10.00) s (520.00, 5.83, 420.00) Ch6_Meadow
+door side: Environment/Clouds/Cloud c (-201.20, 140.24, 1.58) s (419.90, 273.83, 419.90) OzCloud
+door side: Environment/EmeraldCity/EC_PalaceFacade/SM_EC_PalaceFacade_Frame/SM_EC2_PalaceBody_LOD0 c (0.00, 44.69, 99.06) s (98.43, 89.11, 65.09) City_EC_Trim
+door side: Environment/EmeraldCity/EC_PalaceFacade/SM_EC_PalaceFacade_Frame/SM_EC2_PalaceBody_LOD1 c (0.00, 44.69, 99.06) s (98.43, 89.11, 65.09) City_EC_Trim

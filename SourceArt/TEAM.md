@@ -179,7 +179,7 @@ Claude 在 Blender 里整理、绑骨，再接 Mixamo 动作 → 导入 Unity
 ---
 
 ## 8. 当前进度（完成一步就更新这里）
-- **N-66 翡翠城重建、N-81 喷泉、N-82 调研（2026-11-05 凌晨，建模会话）**：建筑库 `SourceArt/blender/build/ec_city/`，说明见 `docs/EMERALD_CITY_REBUILD.md`。宫殿 v2 和喷泉只过了 Blender 自审（`docs/reviews/ec2-palace-20261105/`、`ec2-fountain-20261105/`），游戏内还没看过。**第五章注意**：喷泉模型不含水，水面高度、半径和喷口数据在 `docs/reviews/ec2-fountain-20261105/README.md` 和 `EC2_Fountains.json`；模型里有 `Jet_NN` 空物体；新城到货后 `Fountain6` 会隐藏旧的 Water，所以水要由第五章接上。建模会话发给第五章和总指挥的跨会话消息都被对方扣住，没有送达，所以写在这里。
+- **N-66 翡翠城重建、N-81 喷泉、N-82 调研（2026-11-05 凌晨，建模会话）**：建筑库 `SourceArt/blender/build/ec_city/`，说明和全城清单见 `docs/EMERALD_CITY_REBUILD.md`。总指挥否决宫殿 v2（穹顶看不到、像清真寺、层次太平均）后改成 v3，已进第六章场景，编辑模式下真实光照对照在 `docs/reviews/ec2-city-20261105/`；用户还没试玩。喷泉模型不含水，水由第五章接（数据在 `docs/reviews/ec2-fountain-20261105/`）。城门（ART-235）、大厅内景、客房、觐见室、货摊还没动。
 
 - **N-10、第五六章 N-18**（2026-11-03，第五章会话）：罂粟 22 株/㎡，10 万株（眼前约 2300 万面，流畅档约 640 万），除醒来那块全铺满，花头放大、高低错落。河换 `YBR/OzRiver`（按世界米数，深度取色，镜像天空、太阳和两岸，岸边泡沫），水位抬 0.5 m，木筏航线一起抬。材质存旧值，河的颜色必须写在 Ch5Builder 里。第五章删 11 段、第六章删 8 段和画面重复的字，另改短 4 段。对比图 `docs/reviews/n10-20261103/compare_target.png`。未进 Play，水的流动没看过。
 

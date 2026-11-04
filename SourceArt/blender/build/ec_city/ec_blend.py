@@ -155,6 +155,12 @@ def look_materials():
             b.inputs["Roughness"].default_value = 0.05
             b.inputs["Emission Color"].default_value = (0.0, 0.7, 0.22, 1)
             b.inputs["Emission Strength"].default_value = 0.22
+        elif name == "EC_Mosaic":
+            mosaic = ROOT + "/SourceArt/blender/build/ec_city/out/T_EC_Mosaic_BaseColor.png"
+            _stone(m, bpy.data.images.load(mosaic), (1, 1, 1), 1.0, 0.1)
+            b = _principled(m)
+            b.inputs["Emission Color"].default_value = (0.2, 0.95, 0.5, 1)
+            b.inputs["Emission Strength"].default_value = 0.12
         elif name == "EC_DomeTile":
             scales = ROOT + "/SourceArt/blender/build/ec_city/out/T_EC_DomeScale_BaseColor.png"
             if os.path.exists(scales):

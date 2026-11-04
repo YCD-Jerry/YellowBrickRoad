@@ -10,7 +10,8 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 import ec_blend as B
-from ec_towers import tower, grand_spire
+from ec_towers import tower
+from ec_crystal import crystal_cluster, GRAND, CRYSTAL_A, CRYSTAL_B, CRYSTAL_C, PRISM_A, PRISM_B, PRISM_C
 from ec_street import house, shop
 from ec_props import street_arch, street_lamp, bench, tree_tub, fountain
 from ec_palace import palace_portal, palace_body, palace_leaf, domed_pavilion, low_range, high_block, turret
@@ -18,26 +19,21 @@ from ec_wall import wall_piece
 
 # name: (builder, kwargs). The builders all take q.
 PARTS = {
-    "EC2_GrandSpire": (grand_spire, {}),
+    "EC2_GrandSpire": (crystal_cluster, dict(items=GRAND)),
     "EC2_PalacePortal": (palace_portal, {}),
     "EC2_PalaceBody": (palace_body, {}),
     "EC2_RangeD": (low_range, dict(width=28.0, depth=10.0, floors=2)),
-    "EC2_TowerA": (tower, dict(apothem=4.4, height=62.0, cap="egg")),
-    "EC2_TowerB": (tower, dict(apothem=3.4, height=40.0, cap="egg", n=12)),
-    "EC2_TowerC": (tower, dict(apothem=5.6, height=82.0, cap="egg")),
-    "EC2_TowerD": (tower, dict(apothem=4.8, height=96.0, cap="egg")),
-    "EC2_TowerE": (tower, dict(apothem=3.8, height=118.0, cap="egg")),
-    "EC2_TowerF": (tower, dict(apothem=7.0, height=88.0, cap="egg", n=24, cap_ratio=1.12)),
-    "EC2_TowerG": (tower, dict(apothem=3.2, height=48.0, cap="needle", n=12)),
-    "EC2_NeedleA": (tower, dict(apothem=2.8, height=128.0, cap="needle", n=12)),
-    "EC2_NeedleB": (tower, dict(apothem=2.2, height=132.0, cap="needle", n=12)),
-    "EC2_TowerH": (tower, dict(apothem=4.0, height=30.0, cap="egg", n=12, tiers=2)),
+    "EC2_CrystalA": (crystal_cluster, dict(items=CRYSTAL_A)),
+    "EC2_CrystalB": (crystal_cluster, dict(items=CRYSTAL_B)),
+    "EC2_CrystalC": (crystal_cluster, dict(items=CRYSTAL_C)),
+    "EC2_PrismA": (crystal_cluster, dict(items=PRISM_A)),
+    "EC2_PrismB": (crystal_cluster, dict(items=PRISM_B)),
+    "EC2_PrismC": (crystal_cluster, dict(items=PRISM_C)),
     "EC2_DomeA": (domed_pavilion, dict(radius=15.0)),
     "EC2_DomeB": (domed_pavilion, dict(radius=7.0)),
     "EC2_DomeC": (domed_pavilion, dict(radius=10.0, drum_ratio=0.9)),
-    "EC2_HighA": (high_block, dict(width=24.0, depth=24.0, height=64.0)),
-    "EC2_HighB": (high_block, dict(width=30.0, depth=22.0, height=48.0, crown="egg")),
-    "EC2_HighC": (high_block, dict(width=20.0, depth=20.0, height=78.0, crown="lance")),
+    "EC2_HighA": (high_block, dict(width=24.0, depth=24.0, height=56.0)),
+    "EC2_HighB": (high_block, dict(width=30.0, depth=22.0, height=42.0)),
     "EC2_RangeA": (low_range, dict(width=36.0, depth=14.0, floors=2)),
     "EC2_RangeB": (low_range, dict(width=24.0, depth=12.0, floors=3)),
     "EC2_RangeC": (low_range, dict(width=44.0, depth=14.0, floors=2)),
@@ -45,51 +41,49 @@ PARTS = {
 }
 
 # (part, x, y, yaw). West and east of the streets the city runs out to x +-104; the walkable part is x +-24 south of y 72.
+# Heights climb to the back and the middle as in ART-090, but nothing tall stands in x +-34 behind the palace: seen from the street,
+# the sky round the dome is empty, and the tall things stand either side of it.
 LAYOUT = [
     ("EC2_PalacePortal", 0, 0, 0),
     ("EC2_PalaceBody", 0, 0, 0),
     ("EC2_RangeD", -25, 28, 90),
     ("EC2_RangeD", 25, 28, 90),
-    ("EC2_GrandSpire", 18, 136, 0),
-    ("EC2_NeedleA", 4, 126, 0),
-    ("EC2_NeedleB", 34, 128, 0),
-    ("EC2_TowerE", 44, 118, 0),
-    ("EC2_TowerD", -12, 128, 0),
-    ("EC2_TowerC", -33, 104, 0),
-    ("EC2_TowerF", 56, 108, 0),
-    ("EC2_TowerC", 72, 110, 40),
-    ("EC2_TowerA", -50, 112, 0),
-    ("EC2_TowerA", 92, 84, 15),
-    ("EC2_TowerG", -56, 66, 0),
-    ("EC2_TowerA", -86, 74, 25),
-    ("EC2_TowerB", -74, 42, 0),
-    ("EC2_TowerB", 98, 54, 30),
-    ("EC2_TowerG", 112, 76, 10),
-    ("EC2_TowerH", 124, 44, 0),
-    ("EC2_TowerH", -96, 30, 0),
-    ("EC2_TowerB", 66, 30, 20),
-    ("EC2_TowerH", 44, 18, 0),
-    ("EC2_TowerH", -42, 16, 45),
-    ("EC2_DomeA", 78, 56, 0),
-    ("EC2_DomeC", -44, 60, 0),
-    ("EC2_DomeB", 104, 38, 0),
-    ("EC2_DomeB", -66, 28, 0),
+    # First size.
+    ("EC2_GrandSpire", 62, 124, 0),
+    # Second size.
+    ("EC2_CrystalA", -68, 130, 0),
+    ("EC2_CrystalB", 108, 108, 0),
+    ("EC2_CrystalC", -108, 100, 0),
+    # Third size, thinning out towards the wall.
+    ("EC2_PrismA", -42, 118, 0),
+    ("EC2_PrismA", 88, 82, 40),
+    ("EC2_PrismB", -74, 86, 25),
+    ("EC2_PrismB", 118, 92, 15),
+    ("EC2_PrismB", 38, 138, 0),
+    ("EC2_PrismC", -56, 62, 0),
+    ("EC2_PrismC", 112, 66, 10),
+    ("EC2_PrismC", -112, 44, 0),
+    ("EC2_PrismC", 66, 30, 20),
+    ("EC2_PrismC", -40, 18, 45),
+    ("EC2_PrismC", 44, 16, 0),
+    # Low things between them.
+    ("EC2_DomeA", 80, 58, 0),
+    ("EC2_DomeC", -40, 56, 0),
+    ("EC2_DomeB", 104, 36, 0),
+    ("EC2_DomeB", -68, 30, 0),
     ("EC2_DomeB", 38, 48, 0),
     ("EC2_RangeA", -52, 34, 0),
-    ("EC2_RangeA", 54, 40, 0),
+    ("EC2_RangeA", 56, 42, 0),
     ("EC2_RangeC", 84, 22, 0),
-    ("EC2_RangeC", -78, 12, 0),
-    ("EC2_RangeB", -92, 58, 0),
+    ("EC2_RangeC", -80, 12, 0),
+    ("EC2_RangeB", -94, 60, 0),
     ("EC2_RangeB", 120, 18, 0),
-    ("EC2_HighA", -64, 90, 0),
-    ("EC2_HighB", 66, 84, 0),
-    ("EC2_HighC", -30, 132, 0),
-    ("EC2_HighA", 70, 136, 90),
-    ("EC2_HighB", -74, 116, 0),
-    ("EC2_HighB", 98, 112, 90),
-    ("EC2_HighC", -100, 96, 0),
-    ("EC2_RangeB", -112, 62, 90),
-    ("EC2_RangeA", -18, 144, 0),
+    ("EC2_RangeB", -114, 74, 90),
+    ("EC2_RangeA", -14, 146, 0),
+    ("EC2_RangeA", 14, 130, 0),
+    ("EC2_HighA", -66, 100, 0),
+    ("EC2_HighB", 62, 84, 0),
+    ("EC2_HighB", -104, 134, 90),
     # Towers along the wall, standing out of its line (ART-150). The wall itself is laid by OzProps6.BuildCityWalls.
     *[("EC2_WallTower", x, 0, 0) for x in (-136, -100, -62, -26, 26, 62, 100, 136)],
     *[("EC2_WallTower", x, 154, 0) for x in (-136, -90, -45, 45, 90, 136)],
@@ -113,8 +107,9 @@ def build(part, q):
 
 
 # Which details each part is exported at, nearest first (each becomes _LOD0, _LOD1, ...). Parts near where she walks start at 2.
-LEVELS = {"EC2_WallTower": (2, 1, 0), "EC2_PalacePortal": (2, 1), "EC2_PalaceBody": (2, 1), "EC2_HighA": (2, 1, 0), "EC2_HighB": (2, 1, 0), "EC2_TowerC": (2, 1, 0),
-          "EC2_RangeD": (2, 1, 0), "EC2_DomeB": (2, 1, 0)}
+LEVELS = {"EC2_WallTower": (2, 1, 0), "EC2_PalacePortal": (2, 1), "EC2_PalaceBody": (2, 1), "EC2_HighA": (2, 1, 0), "EC2_HighB": (2, 1, 0),
+          "EC2_RangeD": (2, 1, 0), "EC2_DomeB": (2, 1, 0), "EC2_GrandSpire": (2, 1, 0), "EC2_CrystalA": (2, 1, 0), "EC2_CrystalB": (2, 1, 0),
+          "EC2_CrystalC": (2, 1, 0)}
 EXTRA = {"EC2_PalaceLeafW": (palace_leaf, dict(side=-1), (2,)), "EC2_PalaceLeafE": (palace_leaf, dict(side=1), (2,))}
 # The street's houses and shops (OzProps6.Building's plots), three looks of each house.
 for letter, size, floors, styles in (("A", (8.0, 8.0, 9.0), 2, (0, 1, 2)), ("B", (8.0, 8.0, 12.0), 3, (1, 2, 0)), ("C", (7.0, 7.0, 7.0), 2, (2, 0, 1))):
@@ -250,6 +245,18 @@ def fountain_sheet(folder):
     B.render(folder + "/court_detail.png", 1100, 900, 28)
 
 
+def walk_sheet(folder, samples=20):
+    """What she sees walking in, at her own eye height: is the dome the biggest and highest thing, at every distance?"""
+    os.makedirs(folder, exist_ok=True)
+    mats = scene(1)
+    ground_and_wall(mats)
+    B.sky_world(top=(0.42, 0.62, 0.92), horizon=(0.9, 0.9, 0.86), strength=0.8)
+    B.sun(azimuth_deg=205, elevation_deg=42, energy=3.2)
+    for label, y, target_z, lens in (("far_road_-300", -300.0, 44.0, 42.0), ("road_-60", -60.0, 40.0, 24.0), ("street_14", 14.0, 44.0, 18.0), ("street_36", 36.0, 48.0, 16.0), ("square_52", 52.0, 40.0, 14.0), ("door_56", 56.0, 9.0, 24.0)):
+        B.camera((0.0, y, 1.6), (0.0, 105.0, target_z), lens)
+        B.render(f"{folder}/walk_{label}.png", 1280, 720, samples)
+
+
 def wall_sheet(folder):
     os.makedirs(folder, exist_ok=True)
     B.clean_scene()
@@ -279,6 +286,9 @@ def wall_sheet(folder):
 
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    if "--walk" in argv:
+        walk_sheet(argv[argv.index("--walk") + 1])
+        return
     if "--wall" in argv:
         wall_sheet(argv[argv.index("--wall") + 1])
         return

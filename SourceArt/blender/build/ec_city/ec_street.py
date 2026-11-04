@@ -93,11 +93,11 @@ def roof(mb, w, d, z, kind, q):
         cap(mb, plan, z + 0.1, "EC_DomeTile")
         balustrade(mb, plan, z + 0.1, q, h=0.8, spacing=0.34)
         lathe(mb, P("EC_Trim").to(r + 0.1, 0).to(r + 0.1, 0.5).brk().m("EC_Gold").torus(0.06, 0.16, 4), 32, 0, 0, z + 0.1)
-        fn = egg(r, r * 1.1, 0.0, sharp=2.0, belly=0.62)
+        fn = egg(r, r * 0.62, 0.0, sharp=2.4, belly=0.5)
         zd = z + 0.76
         lathe(mb, P("EC_DomeTile").to(*fn(0.0)).curve(fn, 18 if q >= 2 else 10), 40 if q >= 2 else 20, 0, 0, zd, tile=(32, 0.5))
         ribs(mb, fn, 8, 0, 0, zd, 14 if q >= 2 else 8, 0.08, 0.03)
-        finial(mb, 0.0, 0.0, zd + r * 1.08, s=0.45, n=8)
+        finial(mb, 0.0, 0.0, zd + r * 0.6, s=0.45, n=8)
     else:   # stepped gables and a lantern
         plan_sweep(mb, plan, P("EC_DomeTile").to(0.05, 0.0).to(-min(w, d) * 0.3, 1.6).brk(), z)
         lid = min(w, d) * 0.3
