@@ -1,0 +1,118 @@
+Controller Assets/_Project/Art/Characters/Toto/Toto.controller; model scale 1.000; CompanionAnimator run 1.8 max rate 2.6; agent base offset 0.000
+Skin Toto: 13402 vertices, paw vertices 641 631 676 653
+Standing (Idle): sole above the root's ground LH 0.1 RH 0.1 LF 0.0 RF 0.0 cm
+
+Each speed below: Speed and AnimSpeed set as CompanionAnimator sets them, damping left out.
+
+0.50 m/s (Walk alone), rate 1.00, cycle 1.012 s
+  LH lands 0.99 travels 0.122 m lifts 2.5 cm lowest sole -0.8 cm down 75%; moving back at 0.13 m/s (26% of the body); slides 27.6 cm a stance; sole height while moving back, highest +0.0 cm
+  RH lands 0.48 travels 0.120 m lifts 2.5 cm lowest sole -0.7 cm down 76%; moving back at 0.13 m/s (25% of the body); slides 28.3 cm a stance; sole height while moving back, highest +0.1 cm
+  LF lands 0.23 travels 0.126 m lifts 1.9 cm lowest sole -1.2 cm down 83%; moving back at 0.08 m/s (16% of the body); slides 35.1 cm a stance; sole height while moving back, highest -0.7 cm
+  RF lands 0.72 travels 0.126 m lifts 1.9 cm lowest sole -1.2 cm down 84%; moving back at 0.07 m/s (15% of the body); slides 36.0 cm a stance; sole height while moving back, highest -0.7 cm
+  LH rearward sweep 58% of the cycle at 0.21 m/s (41% of the body); slides 17.4 cm over it; sole over it -0.8 to +0.0 cm
+  RH rearward sweep 59% of the cycle at 0.20 m/s (40% of the body); slides 17.9 cm over it; sole over it -0.7 to +0.1 cm
+  LF rearward sweep 60% of the cycle at 0.21 m/s (42% of the body); slides 17.7 cm over it; sole over it -1.2 to -0.7 cm
+  RF rearward sweep 62% of the cycle at 0.20 m/s (41% of the body); slides 18.6 cm over it; sole over it -1.2 to -0.7 cm
+  order LF RH RF LH, gaps 26% 23% 28% 23%; left/right hind 1.0% fore 0.1%; fore/hind 1.04
+
+0.80 m/s (Walk alone, new), rate 1.00, cycle 0.420 s
+  LH lands 0.99 travels 0.181 m lifts 3.9 cm lowest sole -0.1 cm down 68%; moving back at 0.57 m/s (72% of the body); slides 6.5 cm a stance; sole height while moving back, highest +0.8 cm
+  RH lands 0.48 travels 0.178 m lifts 3.9 cm lowest sole -0.1 cm down 68%; moving back at 0.57 m/s (71% of the body); slides 6.6 cm a stance; sole height while moving back, highest +0.6 cm
+  LF lands 0.23 travels 0.181 m lifts 4.3 cm lowest sole -0.7 cm down 63%; moving back at 0.67 m/s (84% of the body); slides 3.6 cm a stance; sole height while moving back, highest +0.4 cm
+  RF lands 0.73 travels 0.178 m lifts 4.4 cm lowest sole -0.8 cm down 61%; moving back at 0.69 m/s (86% of the body); slides 3.1 cm a stance; sole height while moving back, highest +0.8 cm
+  LH rearward sweep 58% of the cycle at 0.75 m/s (94% of the body); slides 1.4 cm over it; sole over it -0.1 to +0.8 cm
+  RH rearward sweep 58% of the cycle at 0.74 m/s (92% of the body); slides 1.7 cm over it; sole over it -0.1 to +0.6 cm
+  LF rearward sweep 58% of the cycle at 0.75 m/s (94% of the body); slides 1.4 cm over it; sole over it -0.7 to +0.4 cm
+  RF rearward sweep 58% of the cycle at 0.73 m/s (91% of the body); slides 2.0 cm over it; sole over it -0.8 to +0.8 cm
+  order LF RH RF LH, gaps 25% 25% 26% 24%; left/right hind 1.5% fore 1.7%; fore/hind 1.00
+
+1.00 m/s (blended), rate 1.04, cycle 0.364 s
+  LH lands 0.99 travels 0.175 m lifts 3.9 cm lowest sole -0.1 cm down 65%; moving back at 0.67 m/s (67% of the body); slides 8.1 cm a stance; sole height while moving back, highest +1.4 cm
+  RH lands 0.48 travels 0.174 m lifts 3.9 cm lowest sole -0.1 cm down 65%; moving back at 0.67 m/s (67% of the body); slides 8.0 cm a stance; sole height while moving back, highest +1.2 cm
+  LF lands 0.24 travels 0.154 m lifts 3.2 cm lowest sole -0.9 cm down 52%; moving back at 0.67 m/s (67% of the body); slides 3.1 cm a stance; sole height while moving back, highest +0.8 cm
+  RF lands 0.76 travels 0.154 m lifts 3.2 cm lowest sole -0.9 cm down 53%; moving back at 0.66 m/s (66% of the body); slides 3.4 cm a stance; sole height while moving back, highest +0.9 cm
+  LH rearward sweep 57% of the cycle at 0.85 m/s (85% of the body); slides 3.6 cm over it; sole over it -0.1 to +1.4 cm
+  RH rearward sweep 56% of the cycle at 0.85 m/s (85% of the body); slides 3.3 cm over it; sole over it -0.1 to +1.2 cm
+  LF rearward sweep 59% of the cycle at 0.72 m/s (72% of the body); slides 6.3 cm over it; sole over it -0.9 to +0.8 cm
+  RF rearward sweep 58% of the cycle at 0.72 m/s (72% of the body); slides 5.9 cm over it; sole over it -0.9 to +0.9 cm
+  order LF RH RF LH, gaps 24% 28% 23% 25%; left/right hind 0.7% fore 0.2%; fore/hind 0.88
+
+1.50 m/s (his stroll's walk, Dorothy standing), rate 1.00, cycle 0.300 s
+  LH lands 0.98 travels 0.179 m lifts 5.0 cm lowest sole -0.1 cm down 53%; moving back at 1.08 m/s (72% of the body); slides 7.5 cm a stance; sole height while moving back, highest +0.9 cm
+  RH lands 0.48 travels 0.179 m lifts 5.0 cm lowest sole -0.1 cm down 53%; moving back at 1.08 m/s (72% of the body); slides 7.5 cm a stance; sole height while moving back, highest +0.9 cm
+  LF lands 0.50 travels 0.179 m lifts 5.4 cm lowest sole -0.7 cm down 48%; moving back at 1.22 m/s (82% of the body); slides 4.3 cm a stance; sole height while moving back, highest +1.0 cm
+  RF lands 0.00 travels 0.179 m lifts 5.4 cm lowest sole -0.7 cm down 48%; moving back at 1.22 m/s (82% of the body); slides 4.3 cm a stance; sole height while moving back, highest +1.0 cm
+  LH rearward sweep 43% of the cycle at 1.38 m/s (92% of the body); slides 2.5 cm over it; sole over it -0.1 to +0.9 cm
+  RH rearward sweep 43% of the cycle at 1.38 m/s (92% of the body); slides 2.5 cm over it; sole over it -0.1 to +0.9 cm
+  LF rearward sweep 46% of the cycle at 1.30 m/s (87% of the body); slides 3.1 cm over it; sole over it -0.7 to +1.0 cm
+  RF rearward sweep 46% of the cycle at 1.30 m/s (87% of the body); slides 3.1 cm over it; sole over it -0.7 to +1.0 cm
+  order RF RH LF LH, gaps 48% 2% 48% 2%; left/right hind 0.0% fore 0.0%; fore/hind 1.00
+
+1.80 m/s (blended), rate 1.02, cycle 0.281 s
+  LH lands 0.98 travels 0.177 m lifts 5.0 cm lowest sole -0.2 cm down 49%; moving back at 1.21 m/s (67% of the body); slides 8.6 cm a stance; sole height while moving back, highest +1.4 cm
+  RH lands 0.48 travels 0.177 m lifts 5.0 cm lowest sole -0.2 cm down 49%; moving back at 1.21 m/s (67% of the body); slides 8.6 cm a stance; sole height while moving back, highest +1.4 cm
+  LF lands 0.50 travels 0.175 m lifts 5.4 cm lowest sole -0.7 cm down 42%; moving back at 1.37 m/s (76% of the body); slides 5.3 cm a stance; sole height while moving back, highest +1.5 cm
+  RF lands 0.00 travels 0.175 m lifts 5.4 cm lowest sole -0.7 cm down 42%; moving back at 1.37 m/s (76% of the body); slides 5.3 cm a stance; sole height while moving back, highest +1.5 cm
+  LH rearward sweep 43% of the cycle at 1.48 m/s (82% of the body); slides 4.4 cm over it; sole over it -0.2 to +1.4 cm
+  RH rearward sweep 43% of the cycle at 1.48 m/s (82% of the body); slides 4.4 cm over it; sole over it -0.2 to +1.4 cm
+  LF rearward sweep 45% of the cycle at 1.39 m/s (77% of the body); slides 5.6 cm over it; sole over it -0.7 to +1.5 cm
+  RF rearward sweep 45% of the cycle at 1.39 m/s (77% of the body); slides 5.6 cm over it; sole over it -0.7 to +1.5 cm
+  order RF RH LF LH, gaps 48% 2% 48% 2%; left/right hind 0.0% fore 0.0%; fore/hind 0.99
+
+2.10 m/s (walk beside her at 1.75), rate 1.03, cycle 0.268 s
+  LH lands 0.98 travels 0.176 m lifts 5.3 cm lowest sole -0.2 cm down 43%; moving back at 1.41 m/s (67% of the body); slides 8.5 cm a stance; sole height while moving back, highest +2.0 cm
+  RH lands 0.48 travels 0.176 m lifts 5.3 cm lowest sole -0.2 cm down 43%; moving back at 1.41 m/s (67% of the body); slides 8.5 cm a stance; sole height while moving back, highest +2.0 cm
+  LF lands 0.49 travels 0.172 m lifts 5.6 cm lowest sole -0.7 cm down 39%; moving back at 1.55 m/s (74% of the body); slides 6.1 cm a stance; sole height while moving back, highest +2.0 cm
+  RF lands 0.99 travels 0.172 m lifts 5.6 cm lowest sole -0.7 cm down 39%; moving back at 1.55 m/s (74% of the body); slides 6.1 cm a stance; sole height while moving back, highest +2.0 cm
+  LH rearward sweep 41% of the cycle at 1.61 m/s (77% of the body); slides 6.2 cm over it; sole over it -0.2 to +2.0 cm
+  RH rearward sweep 41% of the cycle at 1.61 m/s (77% of the body); slides 6.2 cm over it; sole over it -0.2 to +2.0 cm
+  LF rearward sweep 44% of the cycle at 1.45 m/s (69% of the body); slides 8.1 cm over it; sole over it -0.7 to +2.0 cm
+  RF rearward sweep 44% of the cycle at 1.45 m/s (69% of the body); slides 8.1 cm over it; sole over it -0.7 to +2.0 cm
+  order RH LF LH RF, gaps 1% 49% 1% 49%; left/right hind 0.0% fore 0.0%; fore/hind 0.98
+
+2.40 m/s (jog), rate 1.02, cycle 0.257 s
+  LH lands 0.98 travels 0.174 m lifts 5.6 cm lowest sole -0.2 cm down 40%; moving back at 1.61 m/s (67% of the body); slides 9.0 cm a stance; sole height while moving back, highest +2.2 cm
+  RH lands 0.48 travels 0.174 m lifts 5.6 cm lowest sole -0.2 cm down 40%; moving back at 1.61 m/s (67% of the body); slides 9.0 cm a stance; sole height while moving back, highest +2.2 cm
+  LF lands 0.49 travels 0.171 m lifts 6.0 cm lowest sole -0.7 cm down 38%; moving back at 1.78 m/s (74% of the body); slides 6.6 cm a stance; sole height while moving back, highest +1.0 cm
+  RF lands 0.99 travels 0.171 m lifts 6.0 cm lowest sole -0.7 cm down 38%; moving back at 1.78 m/s (74% of the body); slides 6.6 cm a stance; sole height while moving back, highest +1.0 cm
+  LH rearward sweep 38% of the cycle at 1.81 m/s (75% of the body); slides 6.8 cm over it; sole over it -0.2 to +2.2 cm
+  RH rearward sweep 38% of the cycle at 1.81 m/s (75% of the body); slides 6.8 cm over it; sole over it -0.2 to +2.2 cm
+  LF rearward sweep 36% of the cycle at 1.86 m/s (77% of the body); slides 5.7 cm over it; sole over it -0.7 to +1.0 cm
+  RF rearward sweep 36% of the cycle at 1.86 m/s (77% of the body); slides 5.7 cm over it; sole over it -0.7 to +1.0 cm
+  order RH LF LH RF, gaps 1% 49% 1% 49%; left/right hind 0.0% fore 0.0%; fore/hind 0.98
+
+2.68 m/s (Run alone, new), rate 1.00, cycle 0.250 s
+  LH lands 0.98 travels 0.182 m lifts 6.1 cm lowest sole -0.2 cm down 38%; moving back at 1.86 m/s (69% of the body); slides 8.7 cm a stance; sole height while moving back, highest +1.7 cm
+  RH lands 0.48 travels 0.182 m lifts 6.1 cm lowest sole -0.2 cm down 38%; moving back at 1.86 m/s (69% of the body); slides 8.7 cm a stance; sole height while moving back, highest +1.7 cm
+  LF lands 0.49 travels 0.182 m lifts 6.4 cm lowest sole -0.7 cm down 36%; moving back at 2.03 m/s (76% of the body); slides 6.6 cm a stance; sole height while moving back, highest +0.8 cm
+  RF lands 0.99 travels 0.182 m lifts 6.4 cm lowest sole -0.7 cm down 36%; moving back at 2.03 m/s (76% of the body); slides 6.6 cm a stance; sole height while moving back, highest +0.8 cm
+  LH rearward sweep 33% of the cycle at 2.18 m/s (81% of the body); slides 5.4 cm over it; sole over it -0.2 to +1.7 cm
+  RH rearward sweep 33% of the cycle at 2.18 m/s (81% of the body); slides 5.4 cm over it; sole over it -0.2 to +1.7 cm
+  LF rearward sweep 34% of the cycle at 2.13 m/s (79% of the body); slides 5.6 cm over it; sole over it -0.7 to +0.8 cm
+  RF rearward sweep 34% of the cycle at 2.13 m/s (79% of the body); slides 5.6 cm over it; sole over it -0.7 to +0.8 cm
+  order RH LF LH RF, gaps 1% 49% 1% 49%; left/right hind 0.0% fore 0.0%; fore/hind 1.00
+
+3.50 m/s (his run), rate 1.31, cycle 0.191 s
+  LH lands 0.98 travels 0.182 m lifts 6.1 cm lowest sole -0.2 cm down 38%; moving back at 2.43 m/s (69% of the body); slides 8.7 cm a stance; sole height while moving back, highest +1.7 cm
+  RH lands 0.48 travels 0.182 m lifts 6.1 cm lowest sole -0.2 cm down 38%; moving back at 2.43 m/s (69% of the body); slides 8.7 cm a stance; sole height while moving back, highest +1.7 cm
+  LF lands 0.49 travels 0.182 m lifts 6.4 cm lowest sole -0.7 cm down 36%; moving back at 2.65 m/s (76% of the body); slides 6.6 cm a stance; sole height while moving back, highest +0.8 cm
+  RF lands 0.99 travels 0.182 m lifts 6.4 cm lowest sole -0.7 cm down 36%; moving back at 2.65 m/s (76% of the body); slides 6.6 cm a stance; sole height while moving back, highest +0.8 cm
+  LH rearward sweep 33% of the cycle at 2.85 m/s (81% of the body); slides 5.4 cm over it; sole over it -0.2 to +1.7 cm
+  RH rearward sweep 33% of the cycle at 2.85 m/s (81% of the body); slides 5.4 cm over it; sole over it -0.2 to +1.7 cm
+  LF rearward sweep 34% of the cycle at 2.78 m/s (79% of the body); slides 5.6 cm over it; sole over it -0.7 to +0.8 cm
+  RF rearward sweep 34% of the cycle at 2.78 m/s (79% of the body); slides 5.6 cm over it; sole over it -0.7 to +0.8 cm
+  order RH LF LH RF, gaps 1% 49% 1% 49%; left/right hind 0.0% fore 0.0%; fore/hind 1.00
+
+4.50 m/s (his catch-up), rate 1.68, cycle 0.149 s
+  LH lands 0.98 travels 0.182 m lifts 6.1 cm lowest sole -0.2 cm down 38%; moving back at 3.12 m/s (69% of the body); slides 8.7 cm a stance; sole height while moving back, highest +1.7 cm
+  RH lands 0.48 travels 0.182 m lifts 6.1 cm lowest sole -0.2 cm down 38%; moving back at 3.12 m/s (69% of the body); slides 8.7 cm a stance; sole height while moving back, highest +1.7 cm
+  LF lands 0.49 travels 0.182 m lifts 6.4 cm lowest sole -0.7 cm down 36%; moving back at 3.41 m/s (76% of the body); slides 6.6 cm a stance; sole height while moving back, highest +0.8 cm
+  RF lands 0.99 travels 0.182 m lifts 6.4 cm lowest sole -0.7 cm down 36%; moving back at 3.41 m/s (76% of the body); slides 6.6 cm a stance; sole height while moving back, highest +0.8 cm
+  LH rearward sweep 33% of the cycle at 3.66 m/s (81% of the body); slides 5.4 cm over it; sole over it -0.2 to +1.7 cm
+  RH rearward sweep 33% of the cycle at 3.66 m/s (81% of the body); slides 5.4 cm over it; sole over it -0.2 to +1.7 cm
+  LF rearward sweep 34% of the cycle at 3.57 m/s (79% of the body); slides 5.6 cm over it; sole over it -0.7 to +0.8 cm
+  RF rearward sweep 34% of the cycle at 3.57 m/s (79% of the body); slides 5.6 cm over it; sole over it -0.7 to +0.8 cm
+  order RH LF LH RF, gaps 1% 49% 1% 49%; left/right hind 0.0% fore 0.0%; fore/hind 1.00
+
+No NavMesh answered in edit mode for his agent type on the road. Triangulation holds 0 vertices; agent type 7001; surfaces 1
+Steepest over 30 cm along that stretch 16.4%

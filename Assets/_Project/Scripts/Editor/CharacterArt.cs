@@ -100,9 +100,6 @@ namespace YBR.EditorTools
         public const string SitParam = "Sit";
         public const string WagParam = "Wag";
 
-        /// <summary>Clip name, and the travel speed (m/s) it is blended at. Sit and Wag are states of their own.</summary>
-        static readonly (string clip, float speed)[] k_Locomotion = { ("Idle", 0f), ("Walk", 0.5f), ("Run", 1.8f) };
-
         /// <summary>
         /// Tripo's coat texture reads dark brown; the tint takes it toward the book's black dog, and the
         /// smoothness gives the coat its silky sheen.
@@ -494,8 +491,20 @@ namespace YBR.EditorTools
             return material;
         }
 
+        /// <summary>Idle from the model, then the clips baked on his skeleton (BeastGaitBake), each at the speed it is true at. Sit and Wag are states of their own.</summary>
+        internal static void FillTotoLocomotion(BlendTree tree)
+        {
+            tree.children = new ChildMotion[0];
+            tree.AddChild(Clip("Idle"), 0f);
+            foreach (var gait in YBR.Gameplay.CompanionAnimator.Gaits)
+                tree.AddChild(Clip(gait.Clip), gait.Stride / gait.Cycle);
+        }
+
         static AnimationClip Clip(string name)
         {
+            var baked = AssetDatabase.LoadAssetAtPath<AnimationClip>($"{TotoFolder}/Toto_{name}.anim");
+            if (baked != null)
+                return baked;
             foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(TotoModelPath))
                 if (asset is AnimationClip clip && clip.name == name)
                     return clip;
@@ -521,8 +530,7 @@ namespace YBR.EditorTools
             tree.blendType = BlendTreeType.Simple1D;
             tree.blendParameter = SpeedParam;
             tree.useAutomaticThresholds = false;
-            foreach (var (clip, speed) in k_Locomotion)
-                tree.AddChild(Clip(clip), speed);
+            FillTotoLocomotion(tree);
             locomotion.speedParameter = AnimSpeedParam;
             locomotion.speedParameterActive = true;
             machine.defaultState = locomotion;

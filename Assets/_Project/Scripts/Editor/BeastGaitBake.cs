@@ -37,6 +37,12 @@ namespace YBR.EditorTools
             public int[] Fore = { 0, 1, 2, -1, 3 };     // no toe
             public bool MirrorLeftLegs;     // the bind pose has one side caught mid-stride: stand the right legs as the left
             public float Scale = 1f;        // of the figure in its chapter, for its speeds
+            public string RootBone = "::Root";
+            public string[] Tails = { "Tail_0", "Tail_1", "Tail_2" };
+            public string[] Ears = { };
+            // A rig named by hand, not Tripo's Limb_n: upper, lower, foot, toe with {0} for L or R; no tip bone, so where the toes end is given from the last bone; no blade bone.
+            public string[] HindNames, ForeNames;
+            public Vector3 HindTip, ForeTip;
             public BeastClipSpec[] Clips;
         }
 
@@ -75,6 +81,35 @@ namespace YBR.EditorTools
                 new BeastClipSpec { State = "Stalk", Cycle = 1.1f, Stride = 0.7f, OnGround = 0.8f, LandsLeftHind = 0f, LandsLeftFore = 0.25f, LandsRightHind = 0.5f, LandsRightFore = 0.75f, LiftFore = 0.07f, LiftHind = 0.05f, Drop = 0.34f, ForeBack = -0.05f, HindBack = 0.12f, Blade = 20f, Bob = 0.012f, Rock = 1f, Sway = 1.6f, NeckPitch = 26f, HeadPitch = -14f, BodyPitch = 3f },
             },
         };
+
+        // Toto (the measures: docs/reviews/toto-20261104): his hand-keyed clips moved the paws at 31-47% of the body's speed. His legs are 17 cm and his fore legs stand straight, so the
+        // paws cover what those legs can: he rides a little lower and shortens the time down as he speeds up. Walk and Trot and Run keep the hind legs in step, so they blend.
+        static readonly BeastRigSpec k_TotoRig = new()
+        {
+            Name = "Toto",
+            RootBone = "root",
+            SpineBack = "spine",
+            Chest = "chest",
+            Neck = "neck",
+            Tails = new[] { "tail.1", "tail.2", "tail.3", "tail.4" },
+            Ears = new[] { "ear.L", "ear.R" },
+            HindNames = new[] { "thigh.{0}", "shin.{0}", "hindfoot.{0}", "hindpaw.{0}" },
+            ForeNames = new[] { "upperarm.{0}", "forearm.{0}", "frontpaw.{0}", null },
+            HindTip = new Vector3(0f, -0.007f, 0.035f),
+            ForeTip = new Vector3(0f, -0.015f, 0.035f),
+            Clips = new[]
+            {
+                TotoClip(0, 0.55f, 0f, 0.25f, 0.75f, 0.03f, 0.003f, 0.8f, 0.5f),
+                TotoClip(1, 0.4f, 0f, 0.53f, 0.03f, 0.04f, 0.006f, 1.5f, 0.7f),
+                TotoClip(2, 0.27f, 0f, 0.54f, 0.04f, 0.05f, 0.012f, 2.5f, 1f),
+            },
+        };
+
+        static BeastClipSpec TotoClip(int gait, float onGround, float leftHind, float leftFore, float rightFore, float lift, float bob, float rock, float sway)
+        {
+            var (name, stride, cycle) = CompanionAnimator.Gaits[gait];
+            return new BeastClipSpec { State = name, Cycle = cycle, Stride = stride, OnGround = onGround, LandsLeftHind = leftHind, LandsRightHind = leftHind + 0.5f, LandsLeftFore = leftFore, LandsRightFore = rightFore, LiftFore = lift, LiftHind = lift, Drop = 0.035f, ForeBack = 0.015f, Bob = bob, Rock = rock, Sway = sway };
+        }
 
         class BeastLeg
         {
@@ -116,10 +151,17 @@ namespace YBR.EditorTools
                     string side = left ? "Left" : "Right";
                     bool fore = kind == 0;
                     var parts = fore ? rig.Fore : rig.Hind;
-                    Transform Limb(int part) => part < 0 ? null : BeastBone(model, $"{kind}_{side}_Limb_{part}");
-                    var each = new BeastLeg { Upper = Limb(parts[0]), Lower = Limb(parts[1]), Foot = Limb(parts[2]), Toe = Limb(parts[3]), Tip = Limb(parts[4]), Fore = fore, Left = left };
-                    each.Blade = fore ? each.Upper.parent : null;
-                    each.TipRest = each.Tip.position;
+                    var names = fore ? rig.ForeNames : rig.HindNames;
+                    Transform Limb(int part)
+                    {
+                        if (names != null)
+                            return part >= names.Length || names[part] == null ? null : BeastBone(model, string.Format(names[part], left ? "L" : "R"));
+                        return parts[part] < 0 ? null : BeastBone(model, $"{kind}_{side}_Limb_{parts[part]}");
+                    }
+                    var each = new BeastLeg { Upper = Limb(0), Lower = Limb(1), Foot = Limb(2), Toe = Limb(3), Fore = fore, Left = left };
+                    each.Tip = names != null ? each.Toe ?? each.Foot : Limb(4);
+                    each.Blade = fore && names == null ? each.Upper.parent : null;
+                    each.TipRest = each.Tip.position + (names == null ? Vector3.zero : fore ? rig.ForeTip : rig.HindTip);
                     each.FootRest = each.Foot.position;
                     each.FootTurn = each.Foot.rotation;
                     if (each.Toe != null)
@@ -127,7 +169,7 @@ namespace YBR.EditorTools
                         each.ToeRest = each.Toe.position;
                         each.ToeTurn = each.Toe.rotation;
                     }
-                    if (fore)
+                    if (each.Blade != null)
                     {
                         var arm = each.Upper.position - each.Blade.position;
                         each.BladeSign = Mathf.Sign((Quaternion.AngleAxis(10f, Vector3.right) * arm).z - arm.z);
@@ -189,7 +231,7 @@ namespace YBR.EditorTools
             bool moving = clip.Stride > 0f;
             float sway = clip.Sway;
             // Hips: two dips a cycle, across to the side bearing weight, turning with the hind legs. Standing, the same bones only breathe.
-            var root = BeastBone(model, "::Root");
+            var root = BeastBone(model, rig.RootBone);
             root.position += new Vector3(moving ? 0.012f * sway * Mathf.Sin(w) : 0f, -clip.Drop + clip.Bob * Mathf.Cos(2f * w + 0.6f), 0f);
             if (moving)
                 BeastTurn(root, clip.BodyPitch + clip.Rock * Mathf.Cos(2f * w), 1.5f * sway * Mathf.Sin(w), 1.6f * sway * Mathf.Sin(w + 0.5f));
@@ -199,8 +241,14 @@ namespace YBR.EditorTools
             BeastTurn(BeastBone(model, rig.Neck), clip.NeckPitch + (moving ? -2.2f : -0.7f) * Mathf.Cos(2f * w + 1f), moving ? 1.5f * sway * Mathf.Sin(w - 0.8f) : 2.5f * Mathf.Sin(w), 0f);
             if (rig.Head != null)
                 BeastTurn(BeastBone(model, rig.Head), clip.HeadPitch, 0f, 0f);
-            for (int i = 0; i < 3; i++)
-                BeastTurn(BeastBone(model, $"Tail_{i}"), 0f, Mathf.Sin(w - (moving ? 0.7f : 0.9f) * i) * (4f + 2.5f * i), 0f);
+            for (int i = 0; i < rig.Tails.Length; i++)
+                BeastTurn(BeastBone(model, rig.Tails[i]), 0f, Mathf.Sin(w - (moving ? 0.7f : 0.9f) * i) * (4f + 2.5f * i), 0f);
+            // Ears lag the bounce, swinging out from the head.
+            foreach (var name in rig.Ears)
+            {
+                var ear = BeastBone(model, name);
+                BeastTurn(ear, 0f, 0f, Mathf.Sign(ear.position.x) * 3f * clip.Rock * Mathf.Cos(2f * w - 1.6f));
+            }
             foreach (var leg in legs)
             {
                 BeastPaw(clip, Mathf.Repeat(phase - Lands(clip, leg), 1f), leg.Fore ? clip.LiftFore : clip.LiftHind, out float forward, out float up, out float roll);
@@ -212,7 +260,7 @@ namespace YBR.EditorTools
             }
         }
 
-        static AnimationClip BeastClip(GameObject model, string path, float length, System.Action<float> pose)
+        static AnimationClip BeastClip(GameObject model, BeastRigSpec rig, string path, float length, System.Action<float> pose)
         {
             var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
             if (clip == null)
@@ -222,7 +270,7 @@ namespace YBR.EditorTools
             }
             clip.ClearCurves();
             clip.frameRate = 60f;
-            var bones = BeastBone(model, "::Root").GetComponentsInChildren<Transform>();
+            var bones = BeastBone(model, rig.RootBone).GetComponentsInChildren<Transform>();
             var root = bones[0];
             var restRotation = bones.Select(b => b.localRotation).ToArray();
             var restPosition = bones.Select(b => b.localPosition).ToArray();
@@ -295,7 +343,7 @@ namespace YBR.EditorTools
             var machine = controller.layers[0].stateMachine;
             foreach (var each in rig.Clips)
             {
-                var clip = BeastClip(model, $"Assets/_Project/Art/Graybox/Ch4_{rig.Name}_{each.State}.anim", each.Cycle, phase => BeastPose(model, rig, each, legs, phase));
+                var clip = BeastClip(model, rig, $"Assets/_Project/Art/Graybox/Ch4_{rig.Name}_{each.State}.anim", each.Cycle, phase => BeastPose(model, rig, each, legs, phase));
                 var state = machine.states.Select(c => c.state).FirstOrDefault(st => st.name == each.State) ?? machine.AddState(each.State);
                 state.motion = clip;
                 if (each == rig.Clips[0])
@@ -304,6 +352,32 @@ namespace YBR.EditorTools
             EditorUtility.SetDirty(controller);
             Object.DestroyImmediate(model);
             return controller;
+        }
+
+        /// <summary>
+        /// Bakes Toto's moving clips next to his model and puts them in his blend tree, in place, so every chapter has them at once with no rebuild.
+        /// Not in a chapter's build: he belongs to none. Run again if SK_Toto.fbx is exported again.
+        /// </summary>
+        [MenuItem("YBR/Build/Toto Gait")]
+        static void BakeTotoGait()
+        {
+            var model = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(CharacterArt.TotoModelPath));
+            model.hideFlags = HideFlags.HideAndDontSave;
+            model.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            if (model.TryGetComponent<Animator>(out var animator))
+                animator.enabled = false;
+            var legs = BeastLegs(model, k_TotoRig);
+            foreach (var each in k_TotoRig.Clips)
+                BeastClip(model, k_TotoRig, $"{CharacterArt.TotoFolder}/Toto_{each.State}.anim", each.Cycle, phase => BeastPose(model, k_TotoRig, each, legs, phase));
+            Object.DestroyImmediate(model);
+            AssetDatabase.SaveAssets();
+            var controller = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(CharacterArt.TotoControllerPath);
+            var tree = (UnityEditor.Animations.BlendTree)controller.layers[0].stateMachine.states.First(c => c.state.name == "Locomotion").state.motion;
+            CharacterArt.FillTotoLocomotion(tree);
+            EditorUtility.SetDirty(tree);
+            EditorUtility.SetDirty(controller);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[YBR] Toto gait baked");
         }
 
         /// <summary>Gives a figure its gait speeds and its paws' planting, from the clips baked for it. The model must stand in its Idle's first frame.</summary>
