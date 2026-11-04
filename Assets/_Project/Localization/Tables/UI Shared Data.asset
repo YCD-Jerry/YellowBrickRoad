@@ -695,6 +695,14 @@ MonoBehaviour:
     m_Key: ui_death_rewind
     m_Metadata:
       m_Items: []
+  - m_Id: 4518597098463232
+    m_Key: ach_toto_waits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4518597207515136
+    m_Key: ach_toto_waits_line
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

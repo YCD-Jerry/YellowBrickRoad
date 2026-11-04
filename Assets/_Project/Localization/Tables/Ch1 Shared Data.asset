@@ -367,6 +367,22 @@ MonoBehaviour:
     m_Key: ch1_narr_onward
     m_Metadata:
       m_Items: []
+  - m_Id: 3428632356708352
+    m_Key: ch1_hint_shoes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3428632545452032
+    m_Key: ch1_hint_dress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3428632549646336
+    m_Key: ch1_hint_bread
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3458827985870848
+    m_Key: ch1_obj_bells
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -423,6 +423,22 @@ MonoBehaviour:
     m_Localized: The road of yellow brick wound on and on, far into the distance.
     m_Metadata:
       m_Items: []
+  - m_Id: 3428632356708352
+    m_Localized: First the silver shoes, on the table.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3428632545452032
+    m_Localized: Now to the washstand, to wash and put on the gingham dress.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3428632549646336
+    m_Localized: Last of all, the bread on the cupboard.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3458827985870848
+    m_Localized: 'Little bells behind you: turn and see'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
