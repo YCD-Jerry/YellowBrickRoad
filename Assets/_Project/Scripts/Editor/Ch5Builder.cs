@@ -36,8 +36,6 @@ namespace YBR.EditorTools
         // The yellow brick road: out of the forest to the south bank, and on north from the north bank.
         static readonly Vector2[] k_Ch5RoadSouthBends = { new(0.5f, -58f), new(0f, -48f), new(1f, -38f), new(0f, -28f), new(0.5f, -18f), new(0.3f, -10f), new(0.2f, -7.2f), new(0.2f, -3.4f) };
         static readonly Vector2[] k_Ch5RoadNorthBends = { new(0.2f, 13.2f), new(0.2f, 17.2f), new(0.5f, 24f), new(0f, 32f), new(0.8f, 40f), new(0f, 50f), new(0.5f, 58f) };
-        /// <summary>Through the poppies from where the raft comes in to the road north, so a road runs all the way through the field (the user, N-47).</summary>
-        static readonly Vector2[] k_Ch5RoadFieldBends = { new(43.5f, 14.4f), new(41.5f, 17.5f), new(34f, 19.5f), new(24f, 20.8f), new(14f, 20.2f), new(6f, 20.6f), new(0.45f, 22f) };
         static readonly Vector3 k_Ch5Start = new(1f, 0f, -16f);
         // Three small trees on the south bank for the raft, and where the raft is lashed together at the water's edge.
         static readonly Vector3[] k_RaftTrees = { new(-6.5f, 0f, -9f), new(7f, 0f, -10f), new(-4f, 0f, -13.5f) };
@@ -45,15 +43,16 @@ namespace YBR.EditorTools
         // The crossing: pushed north, caught by the current where the Scarecrow's pole sticks, carried east, towed in.
         static readonly Vector3[] k_RaftRoute = { new(3f, -1.42f, 2.2f), new(6.5f, -1.42f, 4.6f), new(10f, -1.42f, 5.5f) };
         static readonly Vector3 k_PoleStuck = new(11.5f, -3f, 8.9f);
-        static readonly Vector3[] k_RaftDrift = { new(16f, -1.42f, 6.2f), new(26f, -1.42f, 6.8f), new(36f, -1.42f, 6.5f) };
-        static readonly Vector3[] k_RaftTow = { new(39f, -1.42f, 7f), new(41.5f, -1.42f, 8.2f), new(42.5f, -1.42f, 10.2f) };
-        static readonly Vector2 k_Landing = new(43f, 14.8f);
+        // Carried a long way down (the user, N-64): she can't get back to the road on foot before the poppies have her.
+        static readonly Vector3[] k_RaftDrift = { new(16f, -1.42f, 6.2f), new(26f, -1.42f, 6.8f), new(36f, -1.42f, 6.5f), new(46f, -1.42f, 6.4f), new(55f, -1.42f, 6.5f) };
+        static readonly Vector3[] k_RaftTow = { new(58f, -1.42f, 7f), new(60.5f, -1.42f, 8.2f), new(61.5f, -1.42f, 10.2f) };
+        static readonly Vector2 k_Landing = new(62f, 14.8f);
         /// <summary>West of here, walking back along the bank, the stork is seen; the Scarecrow is set down at k_StorkDrop.</summary>
-        static readonly Vector2 k_StorkSpot = new(28f, 16.5f);
-        static readonly Vector2 k_StorkDrop = new(13f, 16.2f);
-        /// <summary>The drowsiness grows between these two x along the bank, and she falls at the second.</summary>
-        const float k_DrowsyFrom = 23f, k_DrowsyTo = 12f;
-        static readonly Vector2 k_TotoSleeps = new(17.5f, 18f);
+        static readonly Vector2 k_StorkSpot = new(50f, 16.5f);
+        static readonly Vector2 k_StorkDrop = new(42f, 16.2f);
+        /// <summary>The drowsiness grows between these two x along the bank, and she falls at the second, 25 m short of the road.</summary>
+        const float k_DrowsyFrom = 37f, k_DrowsyTo = 26f;
+        static readonly Vector2 k_TotoSleeps = new(31f, 18f);
         // The green meadow by the road where she wakes and the mice come.
         static readonly Vector2 k_WakeSpot = new(2.2f, 18.2f);
         static readonly Vector2 k_WakeToto = new(1.2f, 17.2f);
@@ -62,7 +61,7 @@ namespace YBR.EditorTools
         static readonly Vector2 k_WakeLion = new(4.6f, 16.6f);
         static readonly Vector2 k_Ch5End = new(0.4f, 42f);
 
-        static Vector2[] s_Ch5RoadSouth, s_Ch5RoadNorth, s_Ch5RoadField;
+        static Vector2[] s_Ch5RoadSouth, s_Ch5RoadNorth;
 
         [MenuItem("YBR/Build/Chapter 5 (The Poppy Field)")]
         public static void BuildChapter5()
@@ -77,7 +76,6 @@ namespace YBR.EditorTools
             Ch5Materials();
             s_Ch5RoadSouth = Curve(k_Ch5RoadSouthBends);
             s_Ch5RoadNorth = Curve(k_Ch5RoadNorthBends);
-            s_Ch5RoadField = Curve(k_Ch5RoadFieldBends);
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             SetupLighting(out var sun);
@@ -105,13 +103,11 @@ namespace YBR.EditorTools
             for (int j = 0; j < 131; j++)
                 for (int i = 0; i < 141; i++)
                     roadGround[j * 141 + i] = Ch5Ground(roadGroundArea.x + i, roadGroundArea.y + j);
-            // The road runs up to the river on either side and goes to pieces there, and where the field's road leaves the bank
-            // (the user, N-41; Chapter 4's broken ends).
+            // The road runs up to the river on either side and goes to pieces there (the user, N-41; Chapter 4's broken ends).
             var roadTails = new List<Vector2[]>();
             var roadKind = BrickRoad("Yellow", paths, WholeModules(s_Ch5RoadSouth, false, true, roadTails), 0.055f);
             roadKind?.BakeGround(roadGroundArea, 1f, 141, roadGround);
             BrickRoad("Yellow", paths, WholeModules(s_Ch5RoadNorth, true, false, roadTails), 0.055f)?.BakeGround(roadGroundArea, 1f, 141, roadGround);
-            BrickRoad("Yellow", paths, WholeModules(s_Ch5RoadField, true, false, roadTails), 0.055f)?.BakeGround(roadGroundArea, 1f, 141, roadGround);
             if (roadKind != null)
             {
                 var roadEnds = new List<Object>();
@@ -278,6 +274,7 @@ namespace YBR.EditorTools
             Set(director, "m_Raft", raft.Root);
             SetArray(director, "m_RaftSeats", raft.Seats.Cast<Object>().ToArray());
             Set(director, "m_BoardRaft", raft.Board);
+            SetArray(director, "m_RaftRails", raft.Rails.Cast<Object>().ToArray());
             SetArray(director, "m_RaftRoute", raftRoute.Cast<Object>().ToArray());
             SetArray(director, "m_RaftDrift", raftDrift.Cast<Object>().ToArray());
             SetArray(director, "m_RaftTow", raftTow.Cast<Object>().ToArray());
@@ -396,7 +393,7 @@ namespace YBR.EditorTools
         {
             var flat = new Vector2(p.x, p.z);
             float Off(Vector2[] line) => OzLand.DistanceToPolyline(flat, line, out _);
-            return Off(s_Ch5RoadSouth) < 2.9f || Off(s_Ch5RoadNorth) < 2.9f || Off(s_Ch5RoadField) < 2.9f
+            return Off(s_Ch5RoadSouth) < 2.9f || Off(s_Ch5RoadNorth) < 2.9f
                 || Vector2.Distance(flat, new Vector2(k_Ch5Start.x, k_Ch5Start.z)) < 5f
                 || Mathf.Abs(p.z - RiverCentre5(p.x)) < k_Ch5RiverHalf + 1.2f
                 || k_RaftTrees.Any(t => Vector2.Distance(flat, new Vector2(t.x, t.z)) < 2.5f)
@@ -409,7 +406,7 @@ namespace YBR.EditorTools
         {
             var flat = new Vector2(p.x, p.z);
             float Off(Vector2[] line) => OzLand.DistanceToPolyline(flat, line, out _);
-            return Off(s_Ch5RoadNorth) < 2.1f || Off(s_Ch5RoadField) < 2.1f
+            return Off(s_Ch5RoadNorth) < 2.1f
                 || Ch5Ground(p.x, p.z) < k_Ch5Water + 0.06f
                 || Vector2.Distance(flat, k_Landing) < 2.2f
                 || Vector2.Distance(flat, k_WakeSpot) < 3.2f;
@@ -446,12 +443,6 @@ namespace YBR.EditorTools
             under.Shape(new Vector2(0f, 33f), 70f, 74f, 4f, 4f, null, 0.04f, 0.02f, 26);
             under.Mask(area, 1f, across, underPoppies);
             under.ScaleTufts(0.72f);
-            // A scatter of white daisies among the flowers (ART-085).
-            var daisies = new GameObject("DaisiesInThePoppies").AddComponent<GrassField>();
-            daisies.transform.SetParent(parent);
-            daisies.Shape(new Vector2(0f, 33f), 70f, 74f, 0.28f, 0.28f, null, 3f, 0f, 27);
-            daisies.Mask(area, 1f, across, underPoppies);
-            daisies.ScaleTufts(0.95f);
             GrassField.Lane Lane(Vector2[] points, float halfWidth) => new() { Points = points, HalfWidth = halfWidth };
             // The ground is Ch5Ground, not OzLand's, by up to 1.6 m along the river: on OzLand's height the grass by the banks
             // lay buried or hung in the air (the user, N-45: "only a green texture"). All of it stands on this now.
@@ -461,7 +452,7 @@ namespace YBR.EditorTools
             for (int j = 0; j < groundRows; j++)
                 for (int i = 0; i < groundRow; i++)
                     groundAt[j * groundRow + i] = Ch5Ground(area.x + i * groundCell, area.y + j * groundCell);
-            foreach (var each in new[] { field, under, daisies })
+            foreach (var each in new[] { field, under })
                 each.BakeGround(area, groundCell, groundRow, groundAt);
             // The slopes down to the water, a field of their own on a finer mask.
             const float cell = 0.5f;
@@ -480,12 +471,11 @@ namespace YBR.EditorTools
             slope.Mask(stripArea, cell, stripAcross, open);
             slope.BakeGround(area, groundCell, groundRow, groundAt);
             slope.ScaleTufts(0.85f);
-            slope.Configure(material, new[] { Lane(s_Ch5RoadSouth, 1.4f), Lane(s_Ch5RoadNorth, 1.4f), Lane(s_Ch5RoadField, 1.4f) }, new Vector3[0], new Rect[0], new Vector3[0]);
+            slope.Configure(material, new[] { Lane(s_Ch5RoadSouth, 1.4f), Lane(s_Ch5RoadNorth, 1.4f) }, new Vector3[0], new Rect[0], new Vector3[0]);
             // The river as a lane too: GrassField samples OzLand, which knows nothing of the cut.
-            under.Configure(material, new[] { Lane(s_Ch5RoadNorth, 1.4f), Lane(s_Ch5RoadField, 1.4f), Lane(RiverLine5(), k_Ch5RiverHalf + 0.6f) }, new Vector3[0], new Rect[0], new Vector3[0]);
-            daisies.Configure(material, new[] { Lane(s_Ch5RoadNorth, 1.4f), Lane(s_Ch5RoadField, 1.4f), Lane(RiverLine5(), k_Ch5RiverHalf + 0.6f) }, new Vector3[0], new Rect[0], new Vector3[0]);
+            under.Configure(material, new[] { Lane(s_Ch5RoadNorth, 1.4f), Lane(RiverLine5(), k_Ch5RiverHalf + 0.6f) }, new Vector3[0], new Rect[0], new Vector3[0]);
             field.Configure(material,
-                new[] { Lane(s_Ch5RoadSouth, 1.4f), Lane(s_Ch5RoadNorth, 1.4f), Lane(s_Ch5RoadField, 1.4f), Lane(RiverLine5(), k_Ch5RiverHalf + 0.6f) },
+                new[] { Lane(s_Ch5RoadSouth, 1.4f), Lane(s_Ch5RoadNorth, 1.4f), Lane(RiverLine5(), k_Ch5RiverHalf + 0.6f) },
                 new[] { new Vector3(k_Ch5Start.x, k_Ch5Start.z, 2f), new Vector3(k_RaftAt.x, k_RaftAt.z - 1.5f, 2.5f) },
                 new Rect[0],
                 new[] { new Vector3(k_WakeSpot.x, k_WakeSpot.y, 5f), new Vector3(-8f, 24f, 5f) });

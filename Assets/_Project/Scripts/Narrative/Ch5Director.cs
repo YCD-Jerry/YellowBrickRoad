@@ -17,8 +17,8 @@ namespace YBR.Narrative
 {
     /// <summary>
     /// Chapter 5, "The Poppy Field" (docs/chapters/ch5_poppy_field.md; book chapters VIII and IX): on
-    /// the south bank the Tin Woodman fells three trees (F each) and lashes a raft; everyone boards
-    /// (F), the Scarecrow and the Tin Woodman pole, the current takes the raft and leaves the Scarecrow
+    /// the south bank the Tin Woodman fells three trees (F each) and lashes a raft; everyone runs aboard
+    /// (F) and may walk about on it, the Scarecrow and the Tin Woodman pole, the current takes the raft and leaves the Scarecrow
     /// on his pole midstream, the Lion swims and tows them in (F to take his tail); walking back along
     /// the north bank a stork brings the Scarecrow, the poppies thicken till Toto sleeps, then Dorothy,
     /// then the Lion; she wakes on the green bank where the Tin Woodman saves the Queen of the Field
@@ -79,6 +79,8 @@ namespace YBR.Narrative
         [Tooltip("Dorothy, Toto, the Scarecrow, the Tin Woodman, the Lion.")]
         [SerializeField] Transform[] m_RaftSeats;
         [SerializeField] Interactable m_BoardRaft;
+        [Tooltip("The low invisible wall round the deck: on while she walks about aboard.")]
+        [SerializeField] Collider[] m_RaftRails;
         [SerializeField] Transform[] m_RaftRoute;
         [SerializeField] Transform[] m_RaftDrift;
         [SerializeField] Transform[] m_RaftTow;
@@ -117,6 +119,7 @@ namespace YBR.Narrative
         bool m_OnRaft;
         Transform m_DorothyBody;
         bool m_Asleep;
+        readonly Dictionary<Transform, Coroutine> m_Milling = new();
         Vignette m_Vignette;
         ColorAdjustments m_Adjustments;
         float m_RestExposure;
@@ -337,29 +340,11 @@ namespace YBR.Narrative
             }
         }
 
-        /// <summary>A figure is set on a seat (parented), its agent off, with a little hop.</summary>
-        IEnumerator Seat(Transform who, NavMeshAgent agent, Transform seat, float seconds = 0.6f)
-        {
-            if (agent != null)
-                agent.enabled = false;
-            var from = who.position;
-            var fromRot = who.rotation;
-            for (float t = 0f; t < seconds; t += Time.deltaTime)
-            {
-                float k = Mathf.SmoothStep(0f, 1f, t / seconds);
-                var p = Vector3.Lerp(from, seat.position, k);
-                p.y += 0.5f * Mathf.Sin(Mathf.PI * k);
-                who.SetPositionAndRotation(p, Quaternion.Slerp(fromRot, seat.rotation, k));
-                yield return null;
-            }
-            who.SetParent(seat, true);
-            who.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
-        }
-
         /// <summary>A figure steps off onto the ground at <paramref name="to"/> and is back on the mesh.</summary>
         IEnumerator Unseat(Transform who, NavMeshAgent agent, Vector3 to, float seconds = 0.5f)
         {
             who.SetParent(m_HomeParents.TryGetValue(who, out var home) ? home : null, true);
+            CarriedBy(who, null);
             var from = who.position;
             var fromRot = who.rotation;
             var target = Grounded(to);
@@ -375,39 +360,6 @@ namespace YBR.Narrative
             who.SetPositionAndRotation(target, toRot);
             if (agent != null)
                 OntoNavMesh(agent, target);
-        }
-
-        /// <summary>
-        /// Her controller and walk off before she is moved by hand (an enabled CharacterController with
-        /// gravity fights a scripted hop), and the deep-water net off while she is over the river.
-        /// </summary>
-        void HoldDorothy()
-        {
-            m_OnRaft = true;
-            m_Player.enabled = false;
-            m_Player.GetComponent<CharacterController>().enabled = false;
-            if (m_Player.TryGetComponent<HumanoidAnimator>(out var walkAnim))
-                walkAnim.enabled = false;
-            var animator = m_Player.GetComponentInChildren<Animator>();
-            if (animator != null && animator.runtimeAnimatorController != null)
-                animator.SetFloat("Speed", 0f);
-        }
-
-        void SeatDorothy(Transform seat)
-        {
-            HoldDorothy();
-            Player.SetParent(seat, true);
-            Player.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
-        }
-
-        void UnseatDorothy(Vector3 to, Quaternion facing)
-        {
-            Player.SetParent(m_HomeParents.TryGetValue(Player, out var home) ? home : null, true);
-            m_Player.enabled = true;
-            m_Player.Teleport(Grounded(to), facing);
-            if (m_Player.TryGetComponent<HumanoidAnimator>(out var walkAnim))
-                walkAnim.enabled = true;
-            m_OnRaft = false;
         }
 
         /// <summary>The Tin Woodman swings his axe: a bow and a chop sound, <paramref name="swings"/> times.</summary>
@@ -604,16 +556,15 @@ namespace YBR.Narrative
         /// <summary>The raft lies ready at the water's edge (book VIII: "lashed together with wooden pins").</summary>
         IEnumerator RaftIsReady()
         {
-            SetPlayerControl(false);
-            StayAll();
+            // She is herself again and walks where she likes, and they all come with her (the user, N-59, D-6).
+            SetPlayerControl(true);
+            FollowAll();
             // All of it at once, when all three trees are down (the user, N-42).
             PuffOfSmoke(m_Raft.position + Vector3.up * 0.3f);
             AudioDirector.PlayAt("SFX-25", m_Raft.position, 0.5f);
             yield return new WaitForSeconds(0.25f);
             m_Raft.gameObject.SetActive(true);
-            yield return Face(Player, m_Raft.position, 0.3f);
-            yield return Conversation((TinMan, L("ch5_tin_003")), (Dorothy, L("ch5_dor_002")));
-            SetPlayerControl(true);
+            yield return Musing(4.5f, (TinMan, L("ch5_tin_003")), (Dorothy, L("ch5_dor_002")));
         }
 
         // ---- 5-2 ----
@@ -649,6 +600,8 @@ namespace YBR.Narrative
                     var next = m_Raft.position + offset.normalized * step;
                     next.y = y;
                     m_Raft.SetPositionAndRotation(next, Quaternion.RotateTowards(m_Raft.rotation, Quaternion.LookRotation(offset), turnDegrees * Time.deltaTime));
+                    // Her controller walks on the deck's collider, which must be where the raft is.
+                    Physics.SyncTransforms();
                     yield return null;
                 }
             }
@@ -668,38 +621,109 @@ namespace YBR.Narrative
             }
         }
 
+        /// <summary>What a figure stands on while it moves: his legs answer to how he moves on it (N-60).</summary>
+        static void CarriedBy(Transform who, Transform carrier)
+        {
+            if (who.TryGetComponent<CompanionAnimator>(out var dog))
+                dog.Carrier = carrier;
+            if (who.TryGetComponent<HumanoidAnimator>(out var person))
+                person.Carrier = carrier;
+        }
+
         /// <summary>
-        /// Everyone boards (the player's camera rides with Dorothy, free to look), the Scarecrow and the
-        /// Tin Woodman pole north; midstream the current takes the raft, the Scarecrow's pole sticks in
-        /// the mud and he is left hanging on it (book VIII), the raft drifts east; the Lion offers to swim.
+        /// A companion comes to the raft: on his own feet to the bank behind it, however far off he was (the user, D-7: no
+        /// flying over), then up over the stern to his place. If the mesh fails him he still goes the rest of the way at a run.
+        /// </summary>
+        IEnumerator RunAboard(Transform who, CompanionFollower follower, NavMeshAgent agent, Transform seat)
+        {
+            var stern = m_Raft.TransformPoint(seat.localPosition.x * 0.6f, 0.4f, -3f);
+            var bank = Grounded(stern + m_Raft.forward * -1.6f);
+            follower.MoveTo(bank, true);
+            yield return WaitUntilOrTimeout(() => follower.HasArrived, 25f);
+            follower.Stay();
+            agent.enabled = false;
+            yield return Glide(who, new[] { stern, seat.position }, 3.4f, ground: false);
+            who.SetParent(seat, true);
+            who.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            CarriedBy(who, m_Raft);
+        }
+
+        /// <summary>
+        /// She runs up onto the deck and has it to walk about on (the user, N-60: smaller steps, the low walls round it keep
+        /// her out of the water); the raft carries her with it. The deep-water net is off while she is aboard.
+        /// </summary>
+        IEnumerator StepAboard(Transform seat)
+        {
+            m_OnRaft = true;
+            SetPlayerControl(false);
+            m_Player.enabled = false;
+            var body = m_Player.GetComponent<CharacterController>();
+            body.enabled = false;
+            yield return Glide(Player, new[] { seat.position }, 3.4f, ground: false);
+            Player.SetParent(m_Raft, true);
+            foreach (var rail in m_RaftRails)
+                rail.enabled = true;
+            body.enabled = true;
+            m_Player.enabled = true;
+            m_Player.SpeedMultiplier = 0.6f;
+            SetPlayerControl(true);
+        }
+
+        /// <summary>A figure aboard shifts his feet now and then, a step or two round his place on the deck, never into her.</summary>
+        IEnumerator Milling(Transform who, float radius)
+        {
+            while (true)
+            {
+                yield return new WaitForSeconds(Random.Range(3f, 8f));
+                var circle = Random.insideUnitCircle * radius;
+                var target = new Vector3(circle.x, 0f, circle.y);
+                var world = who.parent.TransformPoint(target);
+                if (Vector3.ProjectOnPlane(world - Player.position, Vector3.up).magnitude < 1.2f)
+                    continue;
+                var way = target - who.localPosition;
+                if (way.sqrMagnitude > 0.01f)
+                    while ((who.localPosition - target).sqrMagnitude > 0.0004f)
+                    {
+                        who.localPosition = Vector3.MoveTowards(who.localPosition, target, 0.75f * Time.deltaTime);
+                        who.localRotation = Quaternion.RotateTowards(who.localRotation, Quaternion.LookRotation(way), 240f * Time.deltaTime);
+                        yield return null;
+                    }
+            }
+        }
+
+        void StartMilling(Transform who, float radius) => m_Milling[who] = StartCoroutine(Milling(who, radius));
+
+        void StopMilling(Transform who)
+        {
+            if (m_Milling.TryGetValue(who, out var going) && going != null)
+                StopCoroutine(going);
+            m_Milling.Remove(who);
+        }
+
+        /// <summary>
+        /// She steps aboard and walks about as she likes (the camera always hers), her friends run to the raft and come
+        /// aboard, the Scarecrow and the Tin Woodman pole north; midstream the current takes the raft, the Scarecrow's pole
+        /// sticks in the mud and he is left hanging on it (book VIII), the raft drifts east; the Lion offers to swim.
         /// </summary>
         IEnumerator TheCrossing()
         {
-            SetPlayerControl(false);
             StayAll();
             m_RiverWallSouth.SetActive(false);
             m_RiverWallNorth.SetActive(false);
-            yield return Face(Player, m_Raft.position, 0.3f);
-            yield return Conversation((Scarecrow, L("ch5_sc_003")), (Lion, L("ch5_lion_001")));
-            yield return Seat(m_Scarecrow, m_ScarecrowAgent, m_RaftSeats[2]);
-            yield return Seat(m_TinMan, m_TinAgent, m_RaftSeats[3]);
-            yield return Seat(m_Lion, m_LionAgent, m_RaftSeats[4], 0.8f);
-            m_LionFollower.enabled = false;
-            m_Toto.Stay();
-            yield return Seat(m_Toto.transform, m_Toto.Agent, m_RaftSeats[1]);
-            // Dorothy steps aboard: her controller is off, she rides the seat; the look driver stays hers.
-            HoldDorothy();
-            var from = Player.position;
-            var fromRot = Player.rotation;
-            for (float t = 0f; t < 0.7f; t += Time.deltaTime)
+            yield return StepAboard(m_RaftSeats[0]);
+            var coming = new[]
             {
-                float k = Mathf.SmoothStep(0f, 1f, t / 0.7f);
-                var p = Vector3.Lerp(from, m_RaftSeats[0].position, k);
-                p.y += 0.4f * Mathf.Sin(Mathf.PI * k);
-                Player.SetPositionAndRotation(p, Quaternion.Slerp(fromRot, m_RaftSeats[0].rotation, k));
-                yield return null;
-            }
-            SeatDorothy(m_RaftSeats[0]);
+                StartCoroutine(RunAboard(m_Scarecrow, m_ScarecrowFollower, m_ScarecrowAgent, m_RaftSeats[2])),
+                StartCoroutine(RunAboard(m_TinMan, m_TinFollower, m_TinAgent, m_RaftSeats[3])),
+                StartCoroutine(RunAboard(m_Lion, m_LionFollower, m_LionAgent, m_RaftSeats[4])),
+                StartCoroutine(RunAboard(m_Toto.transform, m_Toto, m_Toto.Agent, m_RaftSeats[1])),
+            };
+            yield return Musing(4f, (Scarecrow, L("ch5_sc_003")), (Lion, L("ch5_lion_001")));
+            foreach (var one in coming)
+                yield return one;
+            m_LionFollower.enabled = false;
+            StartMilling(m_Toto.transform, 0.7f);
+            StartMilling(m_Lion, 0.5f);
 
             // Poling across: both poles dip, the raft slides north.
             var polingScarecrow = StartCoroutine(Poling(m_PoleScarecrow, m_Scarecrow, -1f, 7.5f));
@@ -711,6 +735,7 @@ namespace YBR.Narrative
             m_PoleScarecrow.SetPositionAndRotation(m_PoleStuck.position, Quaternion.Euler(-8f, 0f, 6f));
             // He clings to its top by one arm (book VIII), looking after the raft, his legs loose over the water.
             m_Scarecrow.SetParent(m_HomeParents[m_Scarecrow], true);
+            CarriedBy(m_Scarecrow, null);
             m_PoleGrip = new GameObject("PoleGrip").transform;
             m_PoleGrip.SetParent(m_PoleScarecrow, false);
             m_PoleGrip.localPosition = new Vector3(0f, 3.8f, -0.05f);
@@ -718,18 +743,23 @@ namespace YBR.Narrative
             m_Scarecrow.GetComponent<HangFromGrip>().Begin(m_PoleGrip);
             AudioDirector.PlayAt("SFX-23", m_PoleStuck.position, 0.5f);
             var drifting = StartCoroutine(RaftAlong(m_RaftDrift, 2.6f));
-            yield return Conversation((Scarecrow, L("ch5_sc_004")), (Dorothy, L("ch5_dor_003")));
+            yield return Musing(4.5f, (Scarecrow, L("ch5_sc_004")), (Dorothy, L("ch5_dor_003")));
+            SetPlayerControl(false);
             yield return m_Hud.ShowNarration(null, L("ch5_narr_drift"));
-            yield return Conversation((TinMan, L("ch5_tin_004")), (Dorothy, L("ch5_dor_004")), (Lion, L("ch5_lion_002")), (Lion, L("ch5_lion_003")));
+            SetPlayerControl(true);
+            yield return Musing(4.5f, (TinMan, L("ch5_tin_004")), (Dorothy, L("ch5_dor_004")), (Lion, L("ch5_lion_002")), (Lion, L("ch5_lion_003")));
             StopCoroutine(polingTin);
             m_PoleTin.gameObject.SetActive(false);
+            StartMilling(m_TinMan, 0.35f);
             yield return drifting;
-            // Over the stern and into the water behind it, facing the way it must go.
+            // Over the stern and into the water behind it, facing the way it must go. Pushing, his legs answer to the water.
+            StopMilling(m_Lion);
+            CarriedBy(m_Lion, null);
             yield return Glide(m_Lion, new[] { m_Raft.TransformPoint(0f, 0.4f, -3.4f), m_LionPush.position }, 3f, ground: false);
             m_Lion.SetParent(m_LionPush, true);
             m_Lion.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
             AudioDirector.PlayAt("SFX-23", m_LionPush.position, 0.9f);
-            yield return Conversation((Lion, L("ch5_lion_012")));
+            yield return Musing(4f, (Lion, L("ch5_lion_012")));
         }
 
         /// <summary>
@@ -741,14 +771,16 @@ namespace YBR.Narrative
         {
             yield return RaftAlong(m_RaftTow, 1.7f, 40f);
             AudioDirector.PlayAt("SFX-23", m_Raft.position, 0.5f);
-            // Ashore: the walls back, everyone onto the bank and the mesh there.
+            // Ashore: everyone over the bow and up the bank on their own feet, the walls back.
             var landing = m_Landing.position;
-            var facing = Quaternion.Euler(0f, -90f, 0f);     // west, back toward the road
-            m_Toto.Stay();
-            yield return Unseat(m_Toto.transform, m_Toto.Agent, landing + new Vector3(1.0f, 0f, 0.5f), 0.9f);
-            yield return Unseat(m_TinMan, m_TinAgent, landing + new Vector3(2.2f, 0f, 1.6f), 0.9f);
-            UnseatDorothy(landing, facing);
-            m_BankReturn = Grounded(landing);
+            StopMilling(m_Toto.transform);
+            StopMilling(m_TinMan);
+            float Hop(Transform who, Vector3 to) => Mathf.Max(0.6f, Vector3.Distance(who.position, to) / 4f);
+            var totoAshore = landing + new Vector3(1.0f, 0f, 0.5f);
+            StartCoroutine(Unseat(m_Toto.transform, m_Toto.Agent, totoAshore, Hop(m_Toto.transform, totoAshore)));
+            var tinAshore = landing + new Vector3(2.2f, 0f, 1.6f);
+            StartCoroutine(Unseat(m_TinMan, m_TinAgent, tinAshore, Hop(m_TinMan, tinAshore)));
+            yield return StepAshore(landing);
             m_RiverWallSouth.SetActive(true);
             m_RiverWallNorth.SetActive(true);
             // The Lion swims round the raft, climbs out and shakes the water off.
@@ -765,8 +797,27 @@ namespace YBR.Narrative
             m_LionVisual.localRotation = Quaternion.identity;
             OntoNavMesh(m_LionAgent, m_Lion.position);
             m_LionFollower.enabled = true;
-            yield return Conversation((Dorothy, L("ch5_dor_005")), (TinMan, L("ch5_tin_005")));
             FollowAll();
+            yield return Musing(4.5f, (Dorothy, L("ch5_dor_005")), (TinMan, L("ch5_tin_005")));
+        }
+
+        /// <summary>She runs off the bow and up the bank, wherever on the deck she was; hers again the moment she lands.</summary>
+        IEnumerator StepAshore(Vector3 landing)
+        {
+            SetPlayerControl(false);
+            m_Player.enabled = false;
+            var body = m_Player.GetComponent<CharacterController>();
+            body.enabled = false;
+            foreach (var rail in m_RaftRails)
+                rail.enabled = false;
+            Player.SetParent(m_HomeParents.TryGetValue(Player, out var home) ? home : null, true);
+            var ashore = Grounded(landing);
+            yield return Glide(Player, new[] { ashore }, 4f, ground: false);
+            body.enabled = true;
+            m_Player.enabled = true;
+            m_Player.SpeedMultiplier = 1f;
+            m_OnRaft = false;
+            m_BankReturn = ashore;
             SetPlayerControl(true);
         }
 
@@ -774,11 +825,12 @@ namespace YBR.Narrative
 
         /// <summary>
         /// A stork flies down to the bank, hears who is on the pole, lifts the Scarecrow off it and sets
-        /// him down beside them (book VIII), and flies on. Dorothy stands still to watch; the view is hers.
+        /// him down beside them (book VIII), and flies on. While she talks with the stork Dorothy can still take a slow step
+        /// (the user, N-62); while the stork is away and back she is quite free, only the poppies thicken ahead.
         /// </summary>
         IEnumerator TheStork()
         {
-            SetPlayerControl(false);
+            m_Player.SpeedMultiplier = 0.35f;
             StayAll();
             var bank = m_StorkDrop.position;
             m_Stork.gameObject.SetActive(true);
@@ -790,9 +842,11 @@ namespace YBR.Narrative
             // In over the field in a long descending curve, a few beats and a glide, rearing up to land.
             yield return m_StorkFlight.Fly(perch, 2.5f, 7.5f, false, true);
             yield return Face(m_Stork, Player.position, 0.3f);
-            yield return Face(Player, m_Stork.position, 0.3f);
-            yield return Conversation((Stork, L("ch5_stork_001")), (Dorothy, L("ch5_dor_007")), (Stork, L("ch5_stork_002")), (Dorothy, L("ch5_dor_008")),
+            yield return Musing(4f, (Stork, L("ch5_stork_001")), (Dorothy, L("ch5_dor_007")), (Stork, L("ch5_stork_002")), (Dorothy, L("ch5_dor_008")),
                 (Stork, L("ch5_stork_003")), (Dorothy, L("ch5_dor_008b")), (Stork, L("ch5_stork_004")));
+            m_Player.SpeedMultiplier = 1f;
+            FollowAll();
+            var heavy = StartCoroutine(HeavyAhead());
             // Up off the bank and out to the pole; she hangs over him, takes him by the arm (book VIII) and labours
             // back, legs down, beating hard with no glide, his legs trailing, and lets him down on the bank.
             var pole = m_PoleGrip.position;
@@ -809,11 +863,23 @@ namespace YBR.Narrative
             // Then she comes down beside them for her word.
             yield return m_StorkFlight.Fly(Grounded(bank + new Vector3(2.4f, 0f, 1.4f)), 0.6f, 3.5f, false, true);
             yield return Face(m_Stork, m_Scarecrow.position, 0.3f);
-            yield return Conversation((Scarecrow, L("ch5_sc_005")), (Stork, L("ch5_stork_005")));
+            yield return Musing(4f, (Scarecrow, L("ch5_sc_005")), (Stork, L("ch5_stork_005")));
             StartCoroutine(StorkLeaves(bank));
             yield return Musing(4f, (Scarecrow, L("ch5_sc_005b")));
             FollowAll();
-            SetPlayerControl(true);
+            StopCoroutine(heavy);
+            m_Player.SpeedMultiplier = 1f;
+        }
+
+        /// <summary>While the stork is away she is free, but the scent ahead slows her before she can walk out of the story: heavier the further west.</summary>
+        IEnumerator HeavyAhead()
+        {
+            float fromX = m_DrowsyFrom.position.x, toX = m_DrowsyTo.position.x;
+            while (true)
+            {
+                m_Player.SpeedMultiplier = Mathf.Lerp(1f, 0.1f, Mathf.InverseLerp(fromX, toX, Player.position.x));
+                yield return null;
+            }
         }
 
         IEnumerator StorkLeaves(Vector3 from)
@@ -865,9 +931,13 @@ namespace YBR.Narrative
             Coroutine totoSleeping = null;
             float deep = 0f;
             float k = 0f;
+            float inField = 0f;
             while (true)
             {
-                k = Mathf.Max(k, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(fromX, toX, Player.position.x)));
+                // West brings it on soonest, but anywhere in the field it comes in the end (the user, N-64: she can't walk round it to the road).
+                if (!GamePause.IsPaused)
+                    inField += Time.unscaledDeltaTime;
+                k = Mathf.Max(k, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(fromX, toX, Player.position.x)), Mathf.Clamp01(inField / 80f));
                 SetDrowsy(k);
                 if (k > 0.3f && !GamePause.IsPaused)
                     deep += Time.unscaledDeltaTime;
@@ -900,8 +970,6 @@ namespace YBR.Narrative
                 StopCoroutine(totoSleeping);
             yield return m_Hud.ShowNarration(null, L("ch5_narr_sleep"), L("ch5_narr_carry"));
             // Awake on the green bank by the river, friends round her; the Lion lies in the poppies.
-            UnseatDorothy(m_WakeSpot.position, Quaternion.Euler(0f, 90f, 0f));
-            m_Player.enabled = true;
             m_Player.Teleport(Grounded(m_WakeSpot.position), Quaternion.Euler(0f, 90f, 0f));
             m_BankReturn = Grounded(m_WakeSpot.position);
             var toto = m_Toto.transform;

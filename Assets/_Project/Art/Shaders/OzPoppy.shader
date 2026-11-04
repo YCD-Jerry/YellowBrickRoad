@@ -1,4 +1,5 @@
-// The poppy field (PoppyField, GPU instancing): the Tripo plant at every distance. Wind and walkers are OzGrass's
+// The poppy field (PoppyField, GPU instancing), the same shader for each of its models. _Tier: x to y the distance this
+// model draws at, each plant changing at its own (z: how far that wanders), so no line shows. Wind and walkers are OzGrass's
 // sums on the same numbers, so flowers and grass lean in the same gusts; height up the plant comes from the mesh
 // (a 0.6 m plant) rather than a vertex colour. _PlantData: x rank (0..1, past _ThinStart only the lower ranks stay,
 // the survivors a little bigger), y tint (0 orange-red, 1 crimson), z brightness, w how far the stem is stretched
@@ -9,7 +10,7 @@ Shader "YBR/OzPoppy"
     Properties
     {
         _BaseMap ("Plant", 2D) = "white" {}
-        _Orange ("Tint 0", Color) = (0.96, 0.34, 0.07, 1)
+        _Orange ("Tint 0", Color) = (0.93, 0.24, 0.05, 1)
         _Crimson ("Tint 1", Color) = (0.62, 0.025, 0.05, 1)
         _HeadCentre ("Flower's middle (object space, set by the builder)", Vector) = (0, 0.46, 0, 0)
         _Translucency ("Sun through the petals", Range(0, 2)) = 0.9
@@ -21,11 +22,12 @@ Shader "YBR/OzPoppy"
         _GustStrength ("Gust bend (m at the tip)", Float) = 0.16
         _Flutter ("Head flutter (m)", Float) = 0.03
         _PushStrength ("Lean underfoot", Range(0, 1.5)) = 0.9
-        _ThinStart ("Thinning starts (m)", Float) = 10
-        _ThinEnd ("Thinning ends (m)", Float) = 54
-        _FarKeep ("Share kept at the end", Range(0.02, 1)) = 0.18
+        _ThinStart ("Thinning starts (m)", Float) = 22
+        _ThinEnd ("Thinning ends (m)", Float) = 62
+        _FarKeep ("Share kept at the end", Range(0.02, 1)) = 0.16
         _FarGrow ("Size of the survivors far off", Float) = 2.1
-        _FadeEnd ("Gone by (m)", Float) = 130
+        _FadeEnd ("Gone by (m), the carpet in by then", Float) = 84
+        [HideInInspector] _Tier ("This model's range (PoppyField)", Vector) = (-100, 1000, 0, 0)
         [HideInInspector] _Share ("Share of the field drawn (PoppyField)", Float) = 1
     }
 
@@ -58,6 +60,7 @@ Shader "YBR/OzPoppy"
             float _FarGrow;
             float _FadeEnd;
             float _Share;
+            float4 _Tier;
         CBUFFER_END
 
         TEXTURE2D(_BaseMap);
@@ -115,7 +118,9 @@ Shader "YBR/OzPoppy"
             float d = distance(rootWS, GetCameraPositionWS());
             float far = smoothstep(_ThinStart, _ThinEnd, d);
             float keep = _Share * lerp(1.0, _FarKeep, far);
+            float own = d + (Hash21(rootWS.xz * 7.3) - 0.5) * _Tier.z;
             float grow = saturate((keep - rank) / 0.03) * lerp(1.0, _FarGrow, far) * saturate((_FadeEnd - d) / 12.0);
+            grow *= step(_Tier.x, own) * step(own, _Tier.y);
             positionWS = rootWS + (positionWS - rootWS) * grow;
 
             float2 dir = normalize(_WindDirection.xz + float2(1e-4, 0));

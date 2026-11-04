@@ -43,18 +43,24 @@ namespace YBR.Gameplay
 
         void OnEnable() => m_LastPosition = transform.position;
 
+        /// <summary>What he stands on while it moves (a raft): his walk is how fast he moves on it, not how fast it carries him (N-60).</summary>
+        public Transform Carrier { get; set; }
+        Transform m_LastCarrier;
+
         void Update()
         {
             if (m_Animator == null || m_Animator.runtimeAnimatorController == null)
                 return;
+            var here = Carrier != null ? Carrier.InverseTransformPoint(transform.position) : transform.position;
             Vector3 velocity;
             if (m_Controller != null && m_Controller.enabled)
                 velocity = m_Controller.velocity;
             else if (m_Agent != null && m_Agent.enabled && m_Agent.isOnNavMesh)
                 velocity = m_Agent.velocity;
             else
-                velocity = Time.deltaTime > 0f ? (transform.position - m_LastPosition) / Time.deltaTime : Vector3.zero;
-            m_LastPosition = transform.position;
+                velocity = Time.deltaTime > 0f && Carrier == m_LastCarrier ? (here - m_LastPosition) / Time.deltaTime : Vector3.zero;
+            m_LastPosition = here;
+            m_LastCarrier = Carrier;
 
             velocity.y = 0f;
             // Dead zone: controller and agent velocities jitter a few cm/s while standing, which pulled a
