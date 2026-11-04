@@ -167,6 +167,75 @@ namespace YBR.EditorTools
         /// invisible wall on the near bank, and the far side's meadow with the yellow brick road running
         /// on toward the green glint (a flat plane past the land's edge, not solid).
         /// </summary>
+        /// <summary>
+        /// What grows and lies at the water: ferns and broad plants along both edges, mossy stones on the bank and standing out of the shallows, thick by the road where she stops to look, so the
+        /// grass doesn't run flat into a flat river. Colliders: the stones on her bank are solid; those in the water and on the far bank are out of her reach behind the river's wall, and the plants are not solid.
+        /// </summary>
+        static void BuildRiverEdges(Transform river)
+        {
+            var edges = new GameObject("RiverEdges").transform;
+            edges.SetParent(river);
+            var dress = new System.Random(91);
+            float Dress(float a, float b) => a + (float)dress.NextDouble() * (b - a);
+            var rockModel = ForestUndergrowthArt.Model(ForestUndergrowthArt.Rock);
+            // Nearest the road the planting leaves her view of the water open.
+            bool OnTheWay(float x) => Mathf.Abs(x - k_Ch4ForestExit.x) < 2.6f;
+            void Fern(float x, float z, float y)
+            {
+                var plant = ForestUndergrowthArt.Model(ForestUndergrowthArt.Ferns[dress.Next(ForestUndergrowthArt.Ferns.Length)]);
+                if (plant == null)
+                    return;
+                var fern = (GameObject)PrefabUtility.InstantiatePrefab(plant, edges);
+                fern.transform.SetPositionAndRotation(new Vector3(x, y, z), Quaternion.Euler(0f, Dress(0f, 360f), 0f));
+                FitTo(fern, Dress(0.55f, 1.15f));
+                foreach (var collider in fern.GetComponentsInChildren<Collider>())
+                    Object.DestroyImmediate(collider);
+            }
+            void Stone(float x, float z, float y, float size, bool solid)
+            {
+                if (rockModel == null)
+                    return;
+                var stone = (GameObject)PrefabUtility.InstantiatePrefab(rockModel, edges);
+                // Sunk a third of its size: on the bank's slope its underside showed.
+                stone.transform.SetPositionAndRotation(new Vector3(x, y - size * 0.33f, z), Quaternion.Euler(Dress(-8f, 8f), Dress(0f, 360f), Dress(-8f, 8f)));
+                FitTo(stone, size);
+                foreach (var collider in stone.GetComponentsInChildren<Collider>())
+                    Object.DestroyImmediate(collider);
+                if (solid)
+                {
+                    var box = stone.GetComponentInChildren<Renderer>().bounds;
+                    var solidBox = stone.AddComponent<BoxCollider>();
+                    solidBox.center = stone.transform.InverseTransformPoint(box.center);
+                    solidBox.size = new Vector3(box.size.x / stone.transform.lossyScale.x, box.size.y / stone.transform.lossyScale.y, box.size.z / stone.transform.lossyScale.z);
+                }
+            }
+            for (float x = -46f; x <= 46f; x += 0.9f)
+            {
+                if (OnTheWay(x))
+                    continue;
+                float near = Mathf.InverseLerp(30f, 4f, Mathf.Abs(x - k_Ch4ForestExit.x));
+                if (dress.NextDouble() < 0.35f + 0.5f * near)
+                {
+                    float z = k_RiverNear - Dress(0.1f, 1.8f);
+                    Fern(x + Dress(-0.4f, 0.4f), z, Ch4Ground(x, z));
+                }
+                if (dress.NextDouble() < 0.5f)
+                {
+                    float z = k_RiverFarBank + Dress(0.6f, 3.2f);
+                    Fern(x + Dress(-0.4f, 0.4f), z, Ch4FarGround(x, z));
+                }
+                if (dress.NextDouble() < 0.1f + 0.14f * near)
+                {
+                    float z = k_RiverNear - Dress(0f, 1.2f);
+                    Stone(x, z, Ch4Ground(x, z), Dress(0.4f, 0.8f), true);
+                }
+                if (dress.NextDouble() < 0.09f)
+                    Stone(x, k_RiverFull + Dress(-1f, 1.5f), k_RiverWater - 0.1f, Dress(0.45f, 1.05f), false);
+                if (dress.NextDouble() < 0.09f)
+                    Stone(x, k_RiverFarBank - Dress(0f, 1.6f), k_RiverWater - 0.1f, Dress(0.45f, 1.05f), false);
+            }
+        }
+
         static void BuildRiver(Transform parent)
         {
             var river = new GameObject("River").transform;
@@ -180,6 +249,8 @@ namespace YBR.EditorTools
             water.GetComponent<Renderer>().sharedMaterial = s_Materials["Ch4_River"];
             water.layer = k_IgnoreRaycastLayer;
             Slab("RiverWall", river, new Vector3(0f, OzLand.GroundHeight(0f, k_RiverNear) + 1.5f, k_RiverNear + 0.6f), new Vector3(140f, 3.4f, 0.5f), null, null, collider: true).GetComponent<Renderer>().enabled = false;
+
+            BuildRiverEdges(river);
 
             var far = new GameObject("FarBank").transform;
             far.SetParent(river);
@@ -830,7 +901,7 @@ namespace YBR.EditorTools
             parts.PushStand.LookAt(new Vector3(standing.x, parts.PushStand.position.y, standing.z));
             // Where its foot ends up: the butt just on the bank where the walk starts, the axis over the walk's line.
             parts.LandsAt = Marker("TreeLandsAt", parent, new Vector3(ground.x, ground.y + k_BridgeLift, z0 + 0.05f - k_BridgeCut));
-            parts.RootStand = Marker("RootStand", parent, OnGround4(ground.x + 0.9f, gulf.Centre + gulf.HalfWidth + 1f));     // in the lane cut through the lying crown
+            parts.RootStand = Marker("RootStand", parent, OnGround4(ground.x + 1.35f, gulf.Centre + gulf.HalfWidth + 1.2f));     // his axe reaches 1.13 m and the log here is 0.3 thick; the beasts stop with this gap between them (docs/reviews/axe-reach)     // in the lane cut through the lying crown
             parts.ChopTree = Spot("ChopTree", parent, standing + new Vector3(0f, 1.2f, -1.6f), chopPrompt, 3.2f, near.GetComponent<Renderer>());
             // The Tin Woodman's own, for the player being him (N-54): not solid, a spot to press F at.
             parts.TinChopTree = Spot("TinChopTree", parent, standing + new Vector3(0f, 1.2f, -1.6f), Ch4("ch4_prompt_tin_tree"), 3.2f, near.GetComponent<Renderer>());

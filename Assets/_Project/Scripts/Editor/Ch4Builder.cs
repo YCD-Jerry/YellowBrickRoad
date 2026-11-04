@@ -253,6 +253,7 @@ namespace YBR.EditorTools
             Set(director, "m_ChopTree", bridge.ChopTree);
             Set(director, "m_ChopRoot", bridge.ChopRoot);
             Set(director, "m_TinChopTree", bridge.TinChopTree);
+            Set(director, "m_WoodChips", Burst("WoodChips", forest, Mat("Ch3_HeartWood", new Color(0.82f, 0.7f, 0.46f)), Color.white, 0.03f, 0.08f, 0.6f, 1.2f, 2.4f, 1f));
             SetArray(director, "m_Kalidahs", kalidahs.Cast<Object>().ToArray());
             SetArray(director, "m_Glint", glint.Cast<Object>().ToArray());
             Texture2D Art(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Project/Art/Narration/{name}.png");
@@ -537,7 +538,7 @@ namespace YBR.EditorTools
                 new[] {
                     Lane(s_Ch4RoadSouth, 1.4f), Lane(s_Ch4RoadMid, 1.4f), Lane(s_Ch4RoadNorth, 1.4f),
                     Lane(Across(k_Gulf1.Centre), k_Gulf1.HalfWidth + 0.5f), Lane(Across(k_Gulf2.Centre), k_Gulf2.HalfWidth + 0.5f),
-                    new GrassField.Lane { Points = new[] { new Vector2(-70f, 52f), new Vector2(70f, 52f) }, HalfWidth = 9f } },
+                    new GrassField.Lane { Points = new[] { new Vector2(-70f, 52.4f), new Vector2(70f, 52.4f) }, HalfWidth = 8f } },
                 // The brick modules overhang each piece's ends, so no grass there either (look round two).
                 new[] { new Vector3(k_Ch4Start.x, k_Ch4Start.z, 2f), new Vector3(k_BridgeTreeBase.x, k_BridgeTreeBase.z, 1.6f) }
                     .Concat(new[] { s_Ch4RoadSouth, s_Ch4RoadMid, s_Ch4RoadNorth }.SelectMany(r => new[] { r[0], r[r.Length - 1] }).Select(e => new Vector3(e.x, e.y, 2.4f))).ToArray(),

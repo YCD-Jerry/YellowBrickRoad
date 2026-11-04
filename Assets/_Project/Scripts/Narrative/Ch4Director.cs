@@ -25,6 +25,69 @@ namespace YBR.Narrative
     /// </summary>
     public class Ch4Director : StoryDirector
     {
+#if UNITY_EDITOR
+        // ch4_flow_sim.cs runs this chapter's real coroutines by fixed steps without play mode, where deltaTime is 0 and nothing ticks a coroutine.
+        // These hide UnityEngine.Time and the StoryDirector calls that wait on keys or on the clock; with t_Spawn null they change nothing.
+        public static System.Action<IEnumerator> t_Spawn;
+        public static float t_Dt, t_Time;
+        static class Time
+        {
+            public static float deltaTime => t_Spawn != null ? t_Dt : UnityEngine.Time.deltaTime;
+            public static float time => t_Spawn != null ? t_Time : UnityEngine.Time.time;
+        }
+        new Coroutine StartCoroutine(IEnumerator routine)
+        {
+            if (t_Spawn == null)
+                return base.StartCoroutine(routine);
+            t_Spawn(routine);
+            return null;
+        }
+        new IEnumerator Conversation(params (LocalizedString speaker, LocalizedString line)[] lines)
+        {
+            if (t_Spawn == null)
+                yield return base.Conversation(lines);
+        }
+        new IEnumerator Musing(float seconds, params (LocalizedString speaker, LocalizedString line)[] lines)
+        {
+            if (t_Spawn == null)
+                yield return base.Musing(seconds, lines);
+        }
+        new static IEnumerator Face(Transform who, Vector3 point, float seconds = 0.35f)
+        {
+            if (t_Spawn == null)
+                yield return StoryDirector.Face(who, point, seconds);
+            else
+            {
+                var flat = point - who.position;
+                flat.y = 0f;
+                if (flat.sqrMagnitude > 0.0001f)
+                    who.rotation = Quaternion.LookRotation(flat);
+            }
+        }
+        new static IEnumerator RotateLocal(Transform target, Quaternion to, float seconds)
+        {
+            if (t_Spawn == null)
+                yield return StoryDirector.RotateLocal(target, to, seconds);
+            else
+                target.localRotation = to;
+        }
+        new static IEnumerator WaitUntilOrTimeout(System.Func<bool> condition, float timeout)
+        {
+            if (t_Spawn == null)
+            {
+                yield return StoryDirector.WaitUntilOrTimeout(condition, timeout);
+                yield break;
+            }
+            for (float t = 0f; t < timeout && !condition(); t += t_Dt)
+                yield return null;
+        }
+        new IEnumerator WaitWithHint(System.Func<bool> done, LocalizedString hint)
+        {
+            while (!done())
+                yield return null;
+        }
+#endif
+
         /// <summary>The string table (Ch4.tsv).</summary>
         const string k_Table = "Ch4";
 
@@ -96,6 +159,8 @@ namespace YBR.Narrative
         [SerializeField] Interactable m_ChopRoot;
         [Tooltip("At the tree, for the player being the Tin Woodman.")]
         [SerializeField] Interactable m_TinChopTree;
+        [Tooltip("Flies from the bite at each blow.")]
+        [SerializeField] ParticleSystem m_WoodChips;
 
         [Header("The Kalidahs")]
         [Tooltip("Two pairs of eyes back among the trunks, hidden till the first growl.")]
@@ -617,7 +682,6 @@ namespace YBR.Narrative
         /// </summary>
         IEnumerator TheLionBounds()
         {
-            SetPlayerControl(false);
             StayAll();
             // He lands on the road a few steps ahead of her (she may be a line's walk past the spot), short of the gulf;
             // if she has gone on past his trees, he has crept along in them beside her.
@@ -631,7 +695,6 @@ namespace YBR.Narrative
             m_Hud.Say(null, L("ch4_roar_line"), 2.5f);
             AudioDirector.PlayAt("SFX-40_lion_roar_far_a", m_Lion.position, 1f);    // public domain (far_b would need a credit)
             m_LionRim = RimLight(m_Lion);
-            StartCoroutine(Face(Player, m_Lion.position, 0.4f));
             m_TotoBark.Bark();
             var ahead = landing - Player.position;
             ahead.y = 0f;
@@ -663,7 +726,6 @@ namespace YBR.Narrative
             m_TotoBark.Bark();
             yield return Face(m_Lion, m_Toto.transform.position, 0.3f);
             yield return RotateLocal(m_LionHead, Quaternion.Euler(-16f, 0f, 0f), 0.4f);
-            SetPlayerControl(true);
         }
 
         /// <summary>"Spinning over and over to the edge of the road": off the mesh, away from the Lion, round and down.</summary>
@@ -1030,8 +1092,6 @@ namespace YBR.Narrative
             m_Hud.SetObjective(L("ch4_obj_ride_sc"));
             yield return WaitForInteract(m_RideScarecrow, L("ch4_hint_ride"));
             m_Hud.ClearObjective();
-            SetPlayerControl(false);
-            yield return Face(Player, m_Lion.position, 0.3f);
             yield return Mount(m_Scarecrow, m_ScarecrowAgent, m_ScarecrowFollower, new Vector3(0f, 0.05f, -0.15f));
             yield return Conversation((Scarecrow, L("ch4_sc_009")), (Lion, L("ch4_lion_021")));
             m_LionFollower.Stay();
@@ -1043,7 +1103,6 @@ namespace YBR.Narrative
             yield return Leap(Grounded(m_LionStand1.position), k_GulfLeapSeconds, k_GulfLeapHeight);
             yield return Face(m_Lion, Player.position, 0.3f);
             yield return Conversation((Lion, L("ch4_lion_022")));
-            SetPlayerControl(true);
 
             // Second, Dorothy, with Toto in her arms: the player rides.
             m_Hud.SetObjective(L("ch4_obj_ride_me"));
@@ -1062,8 +1121,6 @@ namespace YBR.Narrative
             m_Hud.SetObjective(L("ch4_obj_ride_tin"));
             yield return WaitForInteract(m_CallLion, L("ch4_hint_ride"));
             m_Hud.ClearObjective();
-            SetPlayerControl(false);
-            yield return Face(Player, m_Lion.position, 0.3f);
             yield return Mount(m_TinMan, m_TinAgent, m_TinFollower, new Vector3(0f, 0.05f, -0.15f));
             yield return Leap(Grounded(m_LionLand1.position), k_GulfLeapSeconds, k_GulfLeapHeight);
             yield return Dismount(m_TinMan, m_TinAgent, m_TinFollower, 1f, m_DismountTin);
@@ -1164,7 +1221,7 @@ namespace YBR.Narrative
             yield return ChopTheTreeAsTin();
             yield return TreeFalls();
 
-            var start = new RewindPoint(Player, m_Toto.transform, m_Scarecrow, m_TinMan, m_Lion);
+            var start = new RewindPoint(Player, m_Toto.transform, m_Scarecrow, m_TinMan, m_Lion, m_Kalidahs[0], m_Kalidahs[1]);
             while (true)
             {
                 FriendsStandBack();
@@ -1198,6 +1255,13 @@ namespace YBR.Narrative
                         gait.Held = false;
                         gait.Stalking = false;
                     }
+                    if (kalidah.TryGetComponent<BeastLeapPose>(out var pose))
+                    {
+                        pose.ForeReach = 0f;
+                        pose.HindReach = 0f;
+                        pose.HeadNod = 0f;
+                        pose.PawStrike = 0f;
+                    }
                     kalidah.gameObject.SetActive(false);
                 }
             StayAll();
@@ -1219,13 +1283,14 @@ namespace YBR.Narrative
             // She keeps her feet: nothing here stops her. They burst out behind the friends, half a second later the friends run for it,
             // and the beasts come on low, a little at a time, until the Lion is across and they follow onto the tree (the user, 2026-11-03).
             yield return KalidahsAppear();
-            var dare = StartCoroutine(KalidahDare());
+            m_Daring = true;
+            StartCoroutine(KalidahDare());
             StartCoroutine(KalidahsHunt());
             yield return PartyFlees();
             yield return WaitWithHint(() => Player.position.z > m_BridgeNorth.position.z - 1.5f, L("ch4_hint_cross"));
             Unmark(m_BridgeNorth);
             m_Hud.ClearObjective();
-            StopCoroutine(dare);
+            m_Daring = false;
             while (m_SwipingKalidah != null)
                 yield return null;
             // Both on the tree before it can be cut from under them; then the player is the Tin Woodman, at once, with the beasts coming.
@@ -1349,7 +1414,7 @@ namespace YBR.Narrative
             yield return WaitUntilOrTimeout(() => m_TinFollower.HasArrived, 6f);
             m_TinFollower.Stay();
             yield return Face(m_TinMan, m_BridgeTree.position, 0.3f);
-            yield return Chops(m_BridgeTree, 3);
+            yield return Chops(m_BridgeTree.position, ((CapsuleCollider)m_TrunkCollider).radius, 3);
             yield return m_Hud.FadeTo(1f, 0.35f);
             EndTinTurn();
             yield return m_Hud.FadeTo(0f, 0.35f);
@@ -1392,15 +1457,69 @@ namespace YBR.Narrative
             yield return Face(kalidah, victim.position, 0.2f);
             yield return Glide(kalidah, new[] { Grounded(victim.position + toward.normalized * 1.8f) }, 7.5f);
             yield return Face(kalidah, victim.position, 0.12f);
-            var swing = StartCoroutine(KalidahRears(kalidah, 0.75f));
-            yield return new WaitForSeconds(0.4f);
+            yield return PawBlow(kalidah, victim);
+        }
+
+        /// <summary>It rises on its hind legs with one paw drawn up and back, the paw comes down across, and whoever it was goes over stiff, away from it. The black comes down on that.</summary>
+        IEnumerator PawBlow(Transform kalidah, Transform victim)
+        {
+            var pose = kalidah.GetComponent<BeastLeapPose>();
+            var gait = kalidah.GetComponent<BeastGait>();
+            if (gait != null)
+                gait.Held = true;
+            var rot = kalidah.rotation;
+            var at = kalidah.position;
+            void Set(float rise, float paw)
+            {
+                kalidah.SetPositionAndRotation(at + Vector3.up * (0.15f * rise), rot * Quaternion.Euler(-12f * rise, 0f, 0f));
+                if (pose == null)
+                    return;
+                pose.ForeReach = 30f * rise;
+                pose.HeadNod = 30f * rise;
+                pose.HindReach = 10f * rise;
+                pose.PawStrike = paw;
+            }
+            const float rising = 0.34f, lash = 0.12f;
+            for (float t = 0f; t < rising; t += Time.deltaTime)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, t / rising);
+                Set(k, 36f * k);
+                yield return null;
+            }
+            for (float t = 0f; t < lash; t += Time.deltaTime)
+            {
+                float k = t / lash;
+                Set(1f, Mathf.Lerp(36f, -42f, k * k));
+                yield return null;
+            }
             AudioDirector.PlayAt("SFX-23", victim.position, 1f);
-            yield return new WaitForSeconds(0.35f);
-            StopCoroutine(swing);
+            StartCoroutine(GoesOver(victim, kalidah.position));
+            yield return new WaitForSeconds(0.32f);
+        }
+
+        /// <summary>Down like a post, away from what struck them. Only ever just before the black: RewindPoint stands them up again.</summary>
+        IEnumerator GoesOver(Transform who, Vector3 from)
+        {
+            if (who.TryGetComponent<NavMeshAgent>(out var agent))
+                agent.enabled = false;
+            var away = who.position - from;
+            away.y = 0f;
+            away = away.sqrMagnitude > 0.01f ? away.normalized : -who.forward;
+            var axis = Vector3.Cross(Vector3.up, away);
+            var rest = who.rotation;
+            const float seconds = 0.42f;
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                float k = t / seconds;
+                who.rotation = Quaternion.AngleAxis(84f * k * k, axis) * rest;
+                yield return null;
+            }
+            who.rotation = Quaternion.AngleAxis(84f, axis) * rest;
         }
 
         // ---- The hidden achievement "Asking for It" (the user, 2026-10-28) ----
 
+        bool m_Daring;
         const float k_DareReach = 4.5f;      // from a Kalidah's middle: a pace or two from its nose
         const float k_DareAngle = 45f;       // she faces it
         const float k_DareSeconds = 3f;      // and stands there, staring it out
@@ -1414,7 +1533,7 @@ namespace YBR.Narrative
         {
             float still = 0f;
             var last = Player.position;
-            while (true)
+            while (m_Daring)
             {
                 yield return null;
                 var moved = Player.position - last;
@@ -1474,7 +1593,8 @@ namespace YBR.Narrative
                 StartCoroutine(m_Hud.ShowAchievement(UI("ach_kalidah_dare")));
         }
 
-        IEnumerator Chops(Transform at, int swings)
+        /// <summary>Three blows at the wood whose middle is at <paramref name="at"/>. Each lands on the side facing him, at the height of his swing.</summary>
+        IEnumerator Chops(Vector3 at, float radius, int swings)
         {
             var animator = m_TinMan.GetComponentInChildren<Animator>();
             // Since Chapter 3 he floats his axe behind his back when he walks (Ch3AxeOnBack): it comes to his hand to chop, and goes back after.
@@ -1497,18 +1617,44 @@ namespace YBR.Narrative
                 for (int i = 0; i < swings; i++)
                 {
                     yield return Bow(m_TinMan, 34f, 0.5f);
-                    AudioDirector.PlayAt("SFX-23", at.position, 0.8f);
+                    Bite(at, radius);
                     yield return new WaitForSeconds(0.15f);
                 }
                 yield break;
             }
             for (int i = 0; i < swings; i++)
-                yield return Chop(animator, at.position);
+                yield return Chop(animator, at, radius);
             if (axe != null)
             {
                 axe.SetParent(back, false);
                 axe.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
             }
+        }
+
+        /// <summary>The blade lands: the chop's own sound, chips off the wood on his side, and the whole tree feels it.</summary>
+        void Bite(Vector3 at, float radius)
+        {
+            var toHim = m_TinMan.position - at;
+            toHim.y = 0f;
+            var bite = at + (toHim.sqrMagnitude > 0.01f ? toHim.normalized : Vector3.back) * radius;
+            bite.y = m_TinMan.position.y + 1.05f;
+            AudioDirector.PlayAt("SFX-56_chop", bite, 0.9f);
+            if (m_WoodChips != null)
+                m_WoodChips.Emit(new ParticleSystem.EmitParams { position = bite, applyShapeToPosition = true }, 24);
+            StartCoroutine(TreeShudders());
+        }
+
+        /// <summary>A shiver up the trunk and out, a fraction of a degree: a tree this big doesn't sway for an axe.</summary>
+        IEnumerator TreeShudders()
+        {
+            var rest = m_BridgeTree.rotation;
+            const float seconds = 0.28f;
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                m_BridgeTree.rotation = rest * Quaternion.Euler(0.7f * Mathf.Sin(t * 60f) * (1f - t / seconds), 0f, 0f);
+                yield return null;
+            }
+            m_BridgeTree.rotation = rest;
         }
 
         /// <summary>Where in the clip the blade lands (a share of its length, from sampling the right hand's lowest point).</summary>
@@ -1520,7 +1666,7 @@ namespace YBR.Narrative
         /// and out over 0.15 s), so the shared motion set is untouched and he is back in his blend tree
         /// the moment the graph goes. The chop sound lands with the blade.
         /// </summary>
-        IEnumerator Chop(Animator animator, Vector3 at)
+        IEnumerator Chop(Animator animator, Vector3 at, float radius)
         {
             var graph = PlayableGraph.Create("TinChop");
             graph.SetTimeUpdateMode(DirectorUpdateMode.GameTime);
@@ -1546,7 +1692,7 @@ namespace YBR.Narrative
                 if (!hit && t >= length * k_ChopHit)
                 {
                     hit = true;
-                    AudioDirector.PlayAt("SFX-23", at, 0.8f);
+                    Bite(at, radius);
                 }
                 yield return null;
             }
@@ -1562,9 +1708,8 @@ namespace YBR.Narrative
         /// </summary>
         IEnumerator TreeFalls()
         {
-            SetPlayerControl(false);
+            SetPlayerControl(true);
             StayAll();
-            yield return Face(Player, m_BridgeTree.position, 0.3f);
             m_LionFollower.MoveTo(m_PushStand.position, false);
             yield return WaitUntilOrTimeout(() => m_LionFollower.HasArrived, 6f);
             yield return LionButts(m_BridgeTree.position, ((CapsuleCollider)m_TrunkCollider).radius);
@@ -1583,7 +1728,7 @@ namespace YBR.Narrative
             m_BridgeTree.SetPositionAndRotation(lands, baseRot * Quaternion.Euler(k_TreeLies, 0f, 0f));
             if (m_TreeNear != null && m_TreeLying != null)
                 m_TreeNear.sharedMesh = m_TreeLying;      // as it lands, in the crash: the lane through the crown opens
-            AudioDirector.PlayAt("SFX-23", m_BridgeNorth.position, 1f);
+            AudioDirector.PlayAt("SFX-56_fall", m_BridgeNorth.position, 1f);
             yield return RotateLocal(m_BridgeTree, baseRot * Quaternion.Euler(k_TreeLies - 4f, 0f, 0f), 0.12f);
             yield return RotateLocal(m_BridgeTree, baseRot * Quaternion.Euler(k_TreeLies, 0f, 0f), 0.2f);
             if (m_TrunkCollider != null)
@@ -1594,7 +1739,6 @@ namespace YBR.Narrative
                 if (gate != null)
                     gate.SetActive(false);
             yield return Conversation((Scarecrow, L("ch4_sc_011")));
-            SetPlayerControl(true);
         }
 
         /// <summary>The friends stand back either side of the bridge's foot, leaving her the way up, and watch her go (the user, 2026-11-03: they all turned their backs and walked off down the road).</summary>
@@ -1681,7 +1825,8 @@ namespace YBR.Narrative
             // On her heels, never past her: they take her pace on the tree, however she goes.
             while (who.position.z < northZ)
             {
-                float limit = Player.position.z < northZ ? Player.position.z - behindHer : northZ;
+                // Once she is off the tree they may pass her: the guide lets her stop short of the end marker, and they would wait behind her for ever.
+                float limit = Player.position.z < northZ - k_BankReached ? Player.position.z - behindHer : northZ;
                 float z = Mathf.MoveTowards(who.position.z, Mathf.Min(northZ, Mathf.Max(limit, who.position.z)), speed * Time.deltaTime);
                 who.position = Grounded(new Vector3(x, who.position.y, z));
                 who.rotation = Quaternion.RotateTowards(who.rotation, Quaternion.identity, 540f * Time.deltaTime);
@@ -1730,7 +1875,7 @@ namespace YBR.Narrative
 
         const float k_HuntGap = 4f;          // between the two of them, middle to middle: they never run into each other
         const float k_SecondsToCross = 18f;  // how long the player has with the axe, about, once all are over: from where the first beast then is to the bank
-        const float k_HalfwayShare = 0.45f;  // how far along the tree it may be while any of them is still on it
+        const float k_HalfwayShare = 0.36f;  // how far along the tree it may be while any of them is still on it
         bool m_Hunting, m_HuntOntoTree, m_PartyAcross, m_KalidahAtBank, m_RootBeingCut, m_Caught;
         float m_OnTreeSpeed = 1.2f;
         float m_HuntFlinchUntil = -10f;
@@ -1840,8 +1985,8 @@ namespace YBR.Narrative
             }
         }
 
-        /// <summary>From the far end marker back to where a beast's nose is over the bank (the marker stands 2.6 m past the gulf).</summary>
-        internal const float k_BankReached = 3f;
+        /// <summary>From the far end marker back to where a beast has walked the gulf and its nose is at the party on the far bank (the gulf's edge is 7.3 m before the marker, the log's butt 2.6).</summary>
+        internal const float k_BankReached = 4.7f;
         const float k_OnFoot = 2f;           // past the foot of the tree (BridgeSouth), far enough to count as up on it (1.5)
 
         /// <summary>
@@ -1894,7 +2039,7 @@ namespace YBR.Narrative
             var rootEnd = new Vector3(m_BridgeSouth.position.x, m_TinMan.position.y, m_TinMan.position.z);      // square at the log beside him
             yield return Face(m_TinMan, rootEnd, 0.3f);
             StartCoroutine(Face(Player, rootEnd, 0.3f));
-            yield return Chops(m_RootStand, 3);
+            yield return Chops(rootEnd, 0.3f, 3);
             // The gates close again, the deck is gone, and the tree carries the beasts down.
             m_Hunting = false;
             if (m_BridgeDeck != null)
@@ -1931,9 +2076,9 @@ namespace YBR.Narrative
             yield return m_Hud.FadeTo(0f, 0.35f);
             StartCoroutine(Panting(4f));
             yield return Conversation((Lion, L("ch4_lion_030")), (TinMan, L("ch4_tin_009")), (Dorothy, L("ch4_dor_019")), (Lion, L("ch4_lion_031")), (Scarecrow, L("ch4_sc_014")));
-            yield return Musing(5f, (null, L("ch4_narr_thin")));
             FollowAll();
             SetPlayerControl(true);
+            yield return Musing(5f, (null, L("ch4_narr_thin")));
         }
 
         // ---- 4-6 ----

@@ -14,6 +14,9 @@ namespace YBR.UI
     /// </summary>
     public static class DeathScreen
     {
+#if UNITY_EDITOR
+        public static bool t_Press;     // ch4_flow_sim.cs: as if a key went down
+#endif
         const int k_SortingOrder = 32000;      // Hud's notices are at 32100
         const float k_Fade = 0.8f, k_Hover = 1.08f;
         static readonly Color k_Ink = new(0.93f, 0.89f, 0.8f);
@@ -70,6 +73,13 @@ namespace YBR.UI
                 var keys = Keyboard.current;
                 if ((over && mouse.leftButton.wasPressedThisFrame) || (keys != null && (keys.fKey.wasPressedThisFrame || keys.spaceKey.wasPressedThisFrame || keys.enterKey.wasPressedThisFrame)))
                     break;
+#if UNITY_EDITOR
+                if (t_Press)
+                {
+                    t_Press = false;
+                    break;
+                }
+#endif
                 yield return null;
             }
             YBR.Audio.AudioDirector.PlayFlat("UI-01", 0.7f);

@@ -20,6 +20,8 @@ namespace YBR.Gameplay
         public float Crouch { get; set; }
         /// <summary>Degrees the fore legs swing forward.</summary>
         public float ForeReach { get; set; }
+        /// <summary>Degrees one fore leg swings forward beyond the other: a blow of the paw.</summary>
+        public float PawStrike { get; set; }
         /// <summary>Degrees the hind legs swing forward (negative: thrust out behind).</summary>
         public float HindReach { get; set; }
 
@@ -81,7 +83,7 @@ namespace YBR.Gameplay
                 if (m_Head != null)
                     m_HeadLayer = Layers(new[] { m_Head })[0];
             }
-            if (Crouch == 0f && ForeReach == 0f && HindReach == 0f && HeadNod == 0f && ChestDip == 0f)
+            if (Crouch == 0f && ForeReach == 0f && PawStrike == 0f && HindReach == 0f && HeadNod == 0f && ChestDip == 0f)
             {
                 // Back to the pose it last animated, if the Animator is not writing it again anyway.
                 if (m_Dirty)
@@ -101,7 +103,8 @@ namespace YBR.Gameplay
                 Turn(layer, side, ChestDip);
             Swing(m_ShoulderLayers, side, -ChestDip);
             // Unity's left-handed turn about +x swings a hanging leg backward, so forward is the negative angle.
-            Swing(m_ForeUp, side, -ForeReach + Crouch * 22f);
+            for (int i = 0; i < m_ForeUp.Length; i++)
+                Turn(m_ForeUp[i], side, -ForeReach + Crouch * 22f - (i == 0 ? PawStrike : 0f));
             Swing(m_ForeLow, side, -Crouch * 44f + Mathf.Max(0f, ForeReach) * 0.25f);
             Swing(m_HindUp, side, -HindReach - Crouch * 38f);
             Swing(m_HindLow, side, Crouch * 70f + Mathf.Max(0f, HindReach) * 0.8f);
