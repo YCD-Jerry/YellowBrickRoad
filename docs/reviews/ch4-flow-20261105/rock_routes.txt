@@ -1,0 +1,52 @@
+Trunk above the cut: centre (5.179, 1.210, 11.301) size (1.36, 0.14, 1.36); stump below it: centre (5.190, 0.539, 11.296) size (1.53, 0.10, 1.42); centres apart 0.013 m
+Mossy boulders in the scene: 63
+  with a collider: 63; nearest boulder edge to a road's middle: 2.08 m (the bricks' half width is 1.6)
+road YellowBrickRoad length ~40 from (1, 0, -58) to (0, -1, -18)
+road YellowBrickRoad length ~16 from (1, -1, 25) to (0, 0, 41)
+road YellowBrickRoad length ~16 from (1, 0, -5) to (1, 0, 11)
+Road steps 23, walker failed or detoured 0, Toto 0
+Marks: name, position, off the walkers' mesh (m), boulders within 3 m
+  YellowBrickRoad       (0.0, 0.0, 0.0)         0.02  0
+  YellowBrickRoad       (0.0, 0.0, 0.0)         0.02  0
+  YellowBrickRoad       (0.0, 0.0, 0.0)         0.02  0
+  DeadBranches          (0.0, 0.0, 0.0)         0.02  0
+  DeadBranches          (0.0, 0.0, 0.0)         0.02  0
+  RoarSpot              (1.0, -0.8, -38.0)      0.08  0
+  AmbushLanding         (1.0, -0.8, -33.5)      0.11  0
+  DitchEdge1            (1.0, -0.1, -16.0)      0.01  0
+  LionStand1            (1.0, 0.0, -14.6)       0.04  0
+  LionLand1             (1.0, 0.0, -5.2)        0.02  0
+  WaitScarecrow1        (-1.8, -0.5, -17.5)     0.06  1
+  WaitTin1              (3.2, -0.3, -17.8)      0.06  0
+  DismountScarecrow     (-1.6, 0.0, -3.6)       0.02  0
+  DismountTin           (3.2, 0.0, -3.4)        0.02  0
+  GrowlSpot             (0.5, 0.0, 2.0)         0.02  0
+  DitchEdge2            (1.2, 0.0, 11.0)        0.02  0
+  ForestExit            (0.5, -0.1, 41.5)       0.10  0
+  CallLion              (1.0, 1.0, -5.6)        0.99  0
+  BridgeSouth           (3.2, 0.0, 9.6)         0.04  0
+  BridgeNorth           (0.8, -1.3, 30.8)       0.06  0
+  Kalidah1              (-6.5, 0.0, 3.0)        0.02  0
+  Kalidah2              (7.0, 0.0, 5.5)         0.05  0
+  Scarecrow             (-0.4, 0.1, -53.4)      0.04  1
+  TinWoodman            (2.6, 0.2, -54.2)       0.03  0
+  Lion                  (-5.0, -0.7, -28.5)     0.09  0
+Routes:
+  first Kalidah to the south end (walker): PathComplete 11.7 m, straight 11.7
+  first Kalidah to the south end (Toto): PathComplete 11.7 m, straight 11.7
+  second Kalidah to the south end (walker): PathComplete 5.6 m, straight 5.6
+  second Kalidah to the south end (Toto): PathComplete 5.6 m, straight 5.6
+  start to first gulf (walker): PathComplete 36.0 m, straight 36.0
+  start to first gulf (Toto): PathComplete 36.0 m, straight 36.0
+  after first gulf to second gulf (walker): PathComplete 9.0 m, straight 9.0
+  after first gulf to second gulf (Toto): PathComplete 9.0 m, straight 9.0
+  north end to the forest's exit (walker): PathComplete 10.8 m, straight 10.8
+  north end to the forest's exit (Toto): PathComplete 10.8 m, straight 10.8
+  Scarecrow, start to his wait at the first gulf (walker): PathComplete 35.9 m, straight 35.9
+  Scarecrow, start to his wait at the first gulf (Toto): PathComplete 35.9 m, straight 35.9
+  Tin Woodman, start to his wait at the first gulf (walker): PathComplete 36.6 m, straight 36.4
+  Tin Woodman, start to his wait at the first gulf (Toto): PathComplete 36.6 m, straight 36.4
+  Scarecrow, dismount to the second gulf (walker): PathComplete 14.0 m, straight 14.0
+  Scarecrow, dismount to the second gulf (Toto): PathComplete 14.0 m, straight 14.0
+  Tin Woodman, dismount to the second gulf (walker): PathComplete 13.0 m, straight 13.0
+  Tin Woodman, dismount to the second gulf (Toto): PathComplete 13.0 m, straight 13.0
