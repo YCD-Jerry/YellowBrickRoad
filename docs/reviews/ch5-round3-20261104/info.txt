@@ -16,11 +16,11 @@ Dorothy at raft (-0.20, 1.10, 0.92) size (0.79, 1.64, 0.61)
 Toto at raft (0.75, 0.63, 0.49) size (0.35, 0.57, 0.72)
 Scarecrow at raft (-1.72, 1.41, 2.25) size (1.10, 2.37, 0.84)
 TinWoodman at raft (1.89, 1.21, 2.28) size (1.44, 1.99, 0.50)
-Lion at raft (-0.01, 1.21, -1.66) size (1.80, 2.62, 2.58)
+Lion at raft (-0.01, 1.10, -1.66) size (1.80, 2.62, 2.58)
 raft bounds (4.50, 0.38, 6.50)
 raft_top drawn 2270 tris 1329812
 raft_side drawn 36802 tris 21566060
-lion pushing bounds in raft space (0.89, -1.83, -5.34) .. (-0.92, 0.79, -2.75) water y -1.2 lion y -2.88..-0.26
+lion pushing bounds in raft space (0.89, -1.94, -5.34) .. (-0.92, 0.68, -2.75) water y -1.2 lion y -2.99..-0.37
 lion_push drawn 43479 tris 25463418
 river_across drawn 59665 tris 35007478
 river_along drawn 35429 tris 20804974
