@@ -2,8 +2,8 @@ CHAPTER 3: F works within the spot's radius, then he walks to his stand beside t
  tree 0: worst stand 1.50 m from the middle, trunk radius 0.60, reach 1.48 -> reaches, 0.58 m to spare
  tree 1: worst stand 1.50 m from the middle, trunk radius 0.60, reach 1.48 -> reaches, 0.58 m to spare
 CHAPTER 4: he is walked to a stand before he chops. 
- the standing tree: worst stand 1.53 m from the middle, trunk radius 0.74, reach 1.13 -> reaches, 0.34 m to spare
- the lying tree at the far bank: worst stand 0.90 m from the middle, trunk radius 0.30, reach 1.13 -> reaches, 0.53 m to spare
+ the standing tree: worst stand 1.53 m from the middle, trunk radius 0.72, reach 1.13 -> reaches, 0.32 m to spare
+ the lying tree at the far bank: worst stand 1.60 m from the middle, trunk radius 0.60, reach 1.13 -> reaches, 0.13 m to spare
 CHAPTER 5: the player is him; F works within the spot's radius. 
  tree 0: worst stand 3.20 m from the middle, trunk radius 0.84, reach 1.13 -> SHORT BY 1.23 m
  tree 1: worst stand 3.20 m from the middle, trunk radius 0.66, reach 1.13 -> SHORT BY 1.41 m

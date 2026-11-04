@@ -319,31 +319,6 @@ namespace YBR.EditorTools
             // Flat colours read as grey boxes (the user's playtest, 2026-10-30): the stone carries T_Ch4_CliffStone,
             // the pack's own rock texture (Quaternius, CC0) turned grey with moss in its hollows, and the colour tints it.
             var stone = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Environment/Ch4/T_Ch4_CliffStone.png");
-            // The rings of a cut trunk, drawn here once: pale sapwood, dark bark edge, a little off round.
-            const string ringsPath = "Assets/_Project/Art/Environment/Ch4/T_Ch4_TreeRings.png";
-            if (AssetDatabase.LoadAssetAtPath<Texture2D>(ringsPath) == null)
-            {
-                var drawn = new Texture2D(512, 512, TextureFormat.RGB24, false);
-                for (int y = 0; y < 512; y++)
-                    for (int x = 0; x < 512; x++)
-                    {
-                        var at = new Vector2(x - 255.5f, y - 255.5f) / 255.5f;
-                        float r = at.magnitude + 0.035f * Mathf.PerlinNoise(at.x * 3f + 7f, at.y * 3f + 2f);
-                        float rings = 0.5f + 0.5f * Mathf.Sin(r * 95f + 2.5f * Mathf.PerlinNoise(at.x * 5f, at.y * 5f));
-                        var wood = Color.Lerp(new Color(0.84f, 0.66f, 0.42f), new Color(0.6f, 0.42f, 0.24f), Mathf.Pow(rings, 2.2f));
-                        wood = Color.Lerp(wood, new Color(0.5f, 0.34f, 0.2f), Mathf.Clamp01((0.32f - r) * 2.2f));      // the heartwood, darker
-                        wood = Color.Lerp(wood, new Color(0.26f, 0.17f, 0.11f), Mathf.Clamp01(Mathf.InverseLerp(0.93f, 0.98f, r)));     // the bark's edge
-                        wood *= 0.92f + 0.16f * Mathf.PerlinNoise(x * 0.12f, y * 0.02f);
-                        drawn.SetPixel(x, y, wood);
-                    }
-                drawn.Apply();
-                System.IO.File.WriteAllBytes(ringsPath, drawn.EncodeToPNG());
-                Object.DestroyImmediate(drawn);
-                AssetDatabase.ImportAsset(ringsPath);
-            }
-            var cutWood = Mat("Ch4_CutWood", Color.white);
-            cutWood.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(ringsPath));
-            EditorUtility.SetDirty(cutWood);
             // The broad river: running water as Chapter 5's, a little brighter for the sun on the open view.
             var river = Mat("Ch4_River", new Color(0.16f, 0.36f, 0.5f));
             river.shader = Shader.Find("YBR/OzWater");
@@ -358,12 +333,16 @@ namespace YBR.EditorTools
             farRoad.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Environment/Ch4/T_Ch4_FarBrick.png"));
             EditorUtility.SetDirty(farRoad);
             Mat("Ch4_GlowEyes", Color.white);
-            // The pack's own bark (Quaternius, CC0), the bridge tree's stump.
-            var stumpBark = Mat("Ch4_StumpBark", new Color(1f, 0.97f, 0.9f));
-            stumpBark.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/ThirdParty/Quaternius_StylizedNature/Textures/Bark_NormalTree.png"));
-            stumpBark.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/ThirdParty/Quaternius_StylizedNature/Textures/Bark_NormalTree_Normal.png"));
-            stumpBark.EnableKeyword("_NORMALMAP");
-            EditorUtility.SetDirty(stumpBark);
+            // The bridge tree's own bark (ART-234).
+            foreach (var (name, texture) in new[] { ("Ch4_DeadTree", "T_DeadTree"), ("Ch4_DeadStump", "T_DeadTreeStump") })
+            {
+                var bark = Mat(name, Color.white);
+                bark.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Project/Art/Environment/Ch4/{texture}_BaseColor.png"));
+                bark.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Project/Art/Environment/Ch4/{texture}_Normal.png"));
+                bark.EnableKeyword("_NORMALMAP");
+                bark.SetFloat("_Smoothness", 0.2f);
+                EditorUtility.SetDirty(bark);
+            }
             // The gulf's own boulders are the cliff's stone (Ch4Landscape), so they look fallen from it.
             var strata = AssetDatabase.LoadAssetAtPath<Texture2D>(k_CliffStrata);
             foreach (var (name, tint, texture, tiling) in new[] { ("Ch4_Cliff", new Color(0.9f, 0.9f, 0.87f), strata, 1.5f), ("Ch4_CliffDark", new Color(0.66f, 0.66f, 0.63f), strata, 1.5f), ("Ch4_MossyRock", new Color(0.92f, 1f, 0.82f), stone, 2.5f) })

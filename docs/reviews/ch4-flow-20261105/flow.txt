@@ -3,7 +3,7 @@ Passed 43, failed 0
    0.0 s  her z+-3.3 toto z+-5.3 tin z+-4.3 sc z+-4.3 lion z+-4.3 k0 off tasks: TheSecondGulf 
    0.1 s  F: she asks the Tin Woodman
   ok   before the turn Dorothy has the keys
-   4.3 s  the player is the Tin Woodman; walks to the tree and presses F
+   7.2 s  the player is the Tin Woodman; walks to the tree and presses F
   ok   steering him
   ok   she is held
   ok   the camera follows him
@@ -11,13 +11,14 @@ Passed 43, failed 0
   ok   F is on
   ok   the Lion is clear of the way to the push stand
   10.0 s  her z+-2.9 toto z+-4.1 tin z+0.3 sc z+-0.9 lion z+-6.3 k0 off tasks: Chop 
-  20.0 s  her z+-2.9 toto z+-4.1 tin z+0.3 sc z+-0.9 lion z+0.1 k0 off tasks: TreeFalls 
-  20.5 s  tree down, deck on
+  20.0 s  her z+-2.9 toto z+-4.1 tin z+0.3 sc z+-0.9 lion z+-5.8 k0 off tasks: WaitUntilOrTimeout 
+  25.6 s  tree down, deck on
   ok   the view is hers again
   ok   F is measured from her
   ok   not steering
-  30.0 s  her z+20.2 toto z+22.7 tin z+23.4 sc z+23.8 lion z+23.0 k0 z+5.9 tasks: WaitUntilOrTimeout KalidahsHunt 
-  38.8 s  all across (try 1): the player is the Tin Woodman; first beast z+7.6, second z+2.9
+  30.0 s  her z+11.3 toto z+6.3 tin z+6.8 sc z+4.2 lion z+2.4 k0 z+-5.5 tasks: CrossBridge KalidahRears KalidahDare KalidahsHunt CrossBridge CrossBridge CrossBridge 
+  40.0 s  her z+20.2 toto z+22.7 tin z+23.4 sc z+23.8 lion z+23.0 k0 z+7.6 tasks: WaitUntilOrTimeout KalidahsHunt 
+  45.5 s  all across (try 1): the player is the Tin Woodman; first beast z+7.6, second z+2.9
   ok   Dorothy is across
   ok   the Lion is across
   ok   the Scarecrow is across
@@ -26,16 +27,16 @@ Passed 43, failed 0
   ok   she is held
   ok   both beasts are on the tree
   ok   both beasts still short of the bank
-  40.0 s  her z+20.2 toto z+22.7 tin z+23.4 sc z+23.8 lion z+23.0 k0 z+8.5 tasks: WaitWithHint KalidahsHunt 
-  50.0 s  her z+20.2 toto z+22.7 tin z+23.4 sc z+23.8 lion z+23.0 k0 z+16.0 tasks: WaitWithHint KalidahsHunt 
-  52.9 s  the death page, 14.1 s after all were across
+  50.0 s  her z+20.2 toto z+22.7 tin z+23.4 sc z+23.8 lion z+23.0 k0 z+11.0 tasks: WaitWithHint KalidahsHunt 
+  60.0 s  her z+20.2 toto z+22.7 tin z+23.4 sc z+23.8 lion z+23.0 k0 z+21.6 tasks: FadeGroup 
+  60.2 s  the death page, 14.7 s after all were across
   ok   the achievement was given
   ok   the page is up with a title and a button
   ok   the cursor is free
   ok   the second beast never passed the first
-  60.0 s  her z+4.6 toto z+-1.6 tin z+-1.7 sc z+-0.3 lion z+-0.9 k0 z+-7.4 tasks: KalidahsAppear Glide Glide FootfallsAndRoar 
-  70.0 s  her z+20.2 toto z+22.7 tin z+23.4 sc z+23.8 lion z+23.0 k0 z+6.4 tasks: WaitUntilOrTimeout KalidahsHunt 
-  76.0 s  all across (try 2): the player is the Tin Woodman; first beast z+7.6, second z+2.9
+  70.0 s  her z+5.2 toto z+-1.6 tin z+-1.7 sc z+-0.3 lion z+-0.9 k0 z+-8.0 tasks: KalidahsAppear Glide Glide FootfallsAndRoar 
+  80.0 s  her z+20.2 toto z+22.7 tin z+23.4 sc z+23.8 lion z+23.0 k0 z+6.6 tasks: WaitUntilOrTimeout KalidahsHunt 
+  87.4 s  all across (try 2): the player is the Tin Woodman; first beast z+7.6, second z+2.9
   ok   Dorothy is across
   ok   the Lion is across
   ok   the Scarecrow is across
@@ -44,10 +45,10 @@ Passed 43, failed 0
   ok   she is held
   ok   both beasts are on the tree
   ok   both beasts still short of the bank
-  79.1 s  F: chop the root
-  80.0 s  her z+20.2 toto z+22.7 tin z+20.5 sc z+23.8 lion z+23.0 k0 z+9.8 tasks: WaitUntilOrTimeout KalidahsHunt 
-  90.0 s  her z+20.2 toto z+22.7 tin z+15.1 sc z+23.8 lion z+23.0 k0 z+9.2 tasks: TreeDrops 
-  94.2 s  TheSecondGulf ended
+  90.0 s  her z+20.2 toto z+22.7 tin z+23.4 sc z+23.8 lion z+23.0 k0 z+9.5 tasks: WaitWithHint KalidahsHunt 
+  90.5 s  F: chop the root
+ 100.0 s  her z+20.2 toto z+22.7 tin z+15.1 sc z+23.8 lion z+23.0 k0 z+9.6 tasks: TreeDrops 
+ 107.8 s  TheSecondGulf ended
   ok   it did end, in time
   ok   there were two tries
   ok   the page came once

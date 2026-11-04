@@ -1816,11 +1816,14 @@ namespace YBR.Narrative
             AudioDirector.PlayAt("SFX-40", KalidahMidpoint(), 1f);
         }
 
+        const float k_StepOffFrom = 6f, k_StepOffTo = 2.4f;     // where the ramp leaves the log for the far marker, short of it: OzProps4 has the same numbers
+
         /// <summary>A companion hurries over the tree after her (off its mesh on the way, back on it on the far bank).</summary>
         IEnumerator CrossBridge(Transform who, NavMeshAgent agent, float speed, Vector3 landing, float behindHer = 0f)
         {
             agent.enabled = false;
             float x = m_BridgeSouth.position.x, northZ = m_BridgeNorth.position.z;
+            float LaneX(float along) => Mathf.Lerp(x, m_BridgeNorth.position.x, Mathf.InverseLerp(northZ - k_StepOffFrom, northZ - k_StepOffTo, along));
             yield return Glide(who, new[] { Grounded(new Vector3(x, who.position.y, m_BridgeSouth.position.z)) }, speed);
             // On her heels, never past her: they take her pace on the tree, however she goes.
             while (who.position.z < northZ)
@@ -1828,7 +1831,7 @@ namespace YBR.Narrative
                 // Once she is off the tree they may pass her: the guide lets her stop short of the end marker, and they would wait behind her for ever.
                 float limit = Player.position.z < northZ - k_BankReached ? Player.position.z - behindHer : northZ;
                 float z = Mathf.MoveTowards(who.position.z, Mathf.Min(northZ, Mathf.Max(limit, who.position.z)), speed * Time.deltaTime);
-                who.position = Grounded(new Vector3(x, who.position.y, z));
+                who.position = Grounded(new Vector3(LaneX(z), who.position.y, z));
                 who.rotation = Quaternion.RotateTowards(who.rotation, Quaternion.identity, 540f * Time.deltaTime);
                 yield return null;
             }
@@ -2039,7 +2042,7 @@ namespace YBR.Narrative
             var rootEnd = new Vector3(m_BridgeSouth.position.x, m_TinMan.position.y, m_TinMan.position.z);      // square at the log beside him
             yield return Face(m_TinMan, rootEnd, 0.3f);
             StartCoroutine(Face(Player, rootEnd, 0.3f));
-            yield return Chops(rootEnd, 0.3f, 3);
+            yield return Chops(rootEnd, 0.6f, 3);
             // The gates close again, the deck is gone, and the tree carries the beasts down.
             m_Hunting = false;
             if (m_BridgeDeck != null)

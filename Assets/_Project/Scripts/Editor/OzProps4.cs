@@ -797,10 +797,11 @@ namespace YBR.EditorTools
 
         /// <summary>
         /// "A great tree, standing close to the ditch" (book VII), <paramref name="length"/> m tall on the
-        /// gulf's south bank: the forest's Tall tree (BridgeTreeModel) with a solid trunk (capsule, kinematic root
+        /// gulf's south bank: the modelled dead tree and its stump (ART-234) with a solid trunk (capsule, kinematic root
         /// so the director can tip it), cut at the blade's height: a stump stays, the rest falls. The deck it
-        /// becomes (a flat walking box on top of the lying trunk, ramps at both ends, invisible rails along
-        /// both sides, all solid on the default layer) is built lying in place and kept inactive until the
+        /// becomes (a flat walking box on top of the lying trunk, a ramp up at the butt, a ramp off its side on the far bank,
+        /// since the crown forks where the old walk ran on, invisible rails, a solid for the part lying on the bank,
+        /// all solid on the default layer) is built lying in place and kept inactive until the
         /// tree is down; nothing here is in the NavMesh bake (ignored layer, or inactive), the companions
         /// are walked across by the director.
         /// </summary>
@@ -814,70 +815,82 @@ namespace YBR.EditorTools
             tree.transform.SetParent(parent);
             tree.transform.position = standing;
             tree.AddComponent<Rigidbody>().isKinematic = true;
-            BridgeTreeMeshes(out float radius, out var stumpMesh, out var logMesh);
+            float radius = k_BridgeTrunkRadius;
+            var stumpMesh = AssetDatabase.LoadAllAssetsAtPath(k_DeadStumpPath).OfType<Mesh>().First();
+            var logMesh = AssetDatabase.LoadAllAssetsAtPath(k_DeadTreePath).OfType<Mesh>().First();
             var capsule = tree.AddComponent<CapsuleCollider>();
             capsule.center = new Vector3(0f, k_BridgeTreeHeight / 2f, 0f);
-            capsule.radius = radius + 0.1f;
+            capsule.radius = radius;
             capsule.height = k_BridgeTreeHeight + 0.2f;
-            // What stays when it falls: a solid stump, solid below the ramp's height, and the log above it: real solids
-            // with the same rim and the same splintered cut (TrunkRim), so one looks broken from the other. Bark on one material, rings on the other.
+            // What stays when it falls: a solid stump and the log above it, modelled as one tree broken at the cut (the log's origin is on the cut).
             var stump = new GameObject("BridgeStump") { layer = k_IgnoreRaycastLayer };
             stump.transform.SetParent(parent);
             stump.transform.position = standing;
             stump.AddComponent<MeshFilter>().sharedMesh = stumpMesh;
-            stump.AddComponent<MeshRenderer>().sharedMaterials = new[] { s_Materials["Ch4_StumpBark"], s_Materials["Ch4_CutWood"] };
+            stump.AddComponent<MeshRenderer>().sharedMaterial = s_Materials["Ch4_DeadStump"];
             var log = new GameObject("BridgeLog") { layer = k_IgnoreRaycastLayer };
             log.transform.SetParent(tree.transform, false);
+            log.transform.localPosition = new Vector3(-0.02f, k_BridgeCut - 0.02f, 0.054f);     // the two rims' middles, as measured
             var near = log.AddComponent<MeshFilter>();
             near.sharedMesh = logMesh;
             var lyingMesh = logMesh;
-            log.AddComponent<MeshRenderer>().sharedMaterials = new[] { s_Materials["Ch4_StumpBark"], s_Materials["Ch4_CutWood"] };
+            log.AddComponent<MeshRenderer>().sharedMaterial = s_Materials["Ch4_DeadTree"];
             var stumpSolid = new GameObject("BridgeStumpSolid") { layer = k_IgnoreRaycastLayer };
             stumpSolid.transform.SetParent(parent);
             stumpSolid.transform.position = standing;
-            var stumpCapsule = stumpSolid.AddComponent<CapsuleCollider>();
-            stumpCapsule.direction = 1;
-            stumpCapsule.radius = Mathf.Min(radius + 0.1f, (k_BridgeCut - 0.25f) / 2f);
-            stumpCapsule.height = k_BridgeCut - 0.25f;
-            stumpCapsule.center = new Vector3(0f, (k_BridgeCut - 0.25f) / 2f, 0f);
+            var stumpBox = stumpSolid.AddComponent<BoxCollider>();      // the whole trunk's width: a capsule this low could only be 0.27 m wide
+            stumpBox.size = new Vector3(1.25f, k_BridgeCut, 1.25f);
+            stumpBox.center = new Vector3(0f, k_BridgeCut / 2f, 0f);
             foreach (var child in tree.GetComponentsInChildren<Transform>())
                 child.gameObject.layer = k_IgnoreRaycastLayer;
 
             // The deck, lying where the trunk will: its top just on the lying trunk's top (the trunk's axis ends
             // up k_BridgeLift above the bank, Ch4Director.TreeFalls), so nobody stands in it or floats over it.
-            float deckTop = ground.y + k_BridgeLift + radius + 0.03f;
+            float z0 = ground.z, northZ = z0 + length + 2.6f;
+            // The trunk's top at a distance along it, as measured on the model; the log lies a little downhill (k_BridgeTilt) and narrows.
+            float TopAt(float along) => ground.y + k_BridgeLift - Mathf.Tan(k_BridgeTilt * Mathf.Deg2Rad) * along + Mathf.Lerp(k_LogTopAtCut, k_LogTopAtFork, along / k_LogForks) + 0.04f;
+            float deckTop = TopAt(0f), deckEnd = TopAt(k_LogForks);
             var deck = new GameObject("BridgeDeck");
             deck.transform.SetParent(parent);
             deck.transform.position = Vector3.zero;     // its pieces are placed in world units
-            float z0 = ground.z, z1 = ground.z + length;
-            // It lies a little downhill: the far bank is lower, and the trunk rests on its rim (k_BridgeTilt), so the walk follows the trunk.
-            // The log's top falls away twice over along the walk: it lies at a slant and it narrows.
-            float deckEnd = deckTop - Mathf.Tan(k_BridgeTilt * Mathf.Deg2Rad) * length - (radius - BridgeTrunkRadius(k_BridgeCut + length));
-            Slab("Walk", deck.transform, new Vector3(ground.x, (deckTop + deckEnd) / 2f - 0.06f, (z0 + z1) / 2f), new Vector3(1.3f, 0.12f, Mathf.Sqrt(length * length + (deckTop - deckEnd) * (deckTop - deckEnd))), null, new Vector3(Mathf.Atan2(deckTop - deckEnd, length) * Mathf.Rad2Deg, 0f, 0f), collider: true).GetComponent<Renderer>().enabled = false;
-            void Ramp(string name, float zStart, float hStart, float zEnd, float hEnd)
+            float z1 = z0 + k_LogForks;
+            Slab("Walk", deck.transform, new Vector3(ground.x, (deckTop + deckEnd) / 2f - 0.06f, (z0 + z1) / 2f), new Vector3(1.3f, 0.12f, Mathf.Sqrt(k_LogForks * k_LogForks + (deckTop - deckEnd) * (deckTop - deckEnd))), null, new Vector3(Mathf.Atan2(deckTop - deckEnd, k_LogForks) * Mathf.Rad2Deg, 0f, 0f), collider: true).GetComponent<Renderer>().enabled = false;
+            void Ramp(string name, Vector3 from, Vector3 to)
             {
-                float dz = zEnd - zStart, dh = hEnd - hStart;
-                float run = Mathf.Sqrt(dz * dz + dh * dh);
-                var ramp = Slab(name, deck.transform, new Vector3(ground.x, (hStart + hEnd) / 2f - 0.06f, (zStart + zEnd) / 2f), new Vector3(1.3f, 0.12f, run + 0.15f), null, new Vector3(-Mathf.Atan2(dh, dz) * Mathf.Rad2Deg, 0f, 0f), collider: true);
+                var run = to - from;
+                float flat = new Vector2(run.x, run.z).magnitude;
+                var ramp = Slab(name, deck.transform, (from + to) / 2f + Vector3.down * 0.06f, new Vector3(1.3f, 0.12f, run.magnitude + 0.15f), null, new Vector3(-Mathf.Atan2(run.y, flat) * Mathf.Rad2Deg, Mathf.Atan2(run.x, run.z) * Mathf.Rad2Deg, 0f), collider: true);
                 ramp.GetComponent<Renderer>().enabled = false;
             }
-            float southGround = Ch4Ground(ground.x, z0 - 2.4f), northGround = Ch4Ground(ground.x, z1 + 3.4f);
-            Ramp("RampSouth", z0 - 2.4f, southGround, z0 + 0.05f, deckTop);
-            Ramp("RampNorth", z1 - 0.05f, deckEnd, z1 + 3.4f, northGround);
-            foreach (float side in new[] { -1f, 1f })
-                Slab("Rail", deck.transform, new Vector3(ground.x + side * 0.85f, deckTop, (z0 + z1) / 2f), new Vector3(0.2f, 3.4f, length + 5f), null, null, collider: true).GetComponent<Renderer>().enabled = false;
+            Ramp("RampSouth", new Vector3(ground.x, Ch4Ground(ground.x, z0 - 2.4f), z0 - 2.4f), new Vector3(ground.x, deckTop, z0 + 0.05f));
+            // Off its side on the far bank, down to the road, beside the crown: the same line Ch4Director.LaneX walks the others down. It starts where that line leaves the deck's edge.
+            float offX = ground.x - k_StepOffSide, offFrom = northZ - k_StepOffFrom, offTo = northZ - k_StepOffTo;
+            var off = new Vector3(offX, Ch4Ground(offX, offTo), offTo);
+            const float edgeShare = 0.25f;
+            float onZ = Mathf.Lerp(offFrom, offTo, edgeShare);
+            var on = new Vector3(Mathf.Lerp(ground.x, offX, edgeShare), TopAt(onZ - z0), onZ);
+            Ramp("RampOff", on, off);
+            float railLow = deckTop;
+            void Rail(string name, float x, float from, float to) =>
+                Slab(name, deck.transform, new Vector3(x, railLow, (from + to) / 2f), new Vector3(0.2f, 3.4f, to - from), null, null, collider: true).GetComponent<Renderer>().enabled = false;
+            Rail("RailEast", ground.x + 0.85f, z0 - 2.5f, z1 + 0.4f);
+            Rail("RailWest", ground.x - 0.85f, z0 - 2.5f, offFrom - 0.1f);
+            Slab("RailEnd", deck.transform, new Vector3(ground.x + 0.1f, railLow, z1 - 0.2f), new Vector3(1.6f, 3.4f, 0.2f), null, null, collider: true).GetComponent<Renderer>().enabled = false;
+            // The part of the trunk that lies on the bank: nobody walks through it down there. Its top stays under the deck and the ramp.
+            float logBankFrom = gulf.Centre + gulf.HalfWidth + 1f, logBankTo = z0 + 19f;
+            Slab("LogOnBank", deck.transform, new Vector3(ground.x, ground.y - 1.3f, (logBankFrom + logBankTo) / 2f), new Vector3(1.3f, 2f, logBankTo - logBankFrom), null, null, collider: true).GetComponent<Renderer>().enabled = false;
             deck.SetActive(false);
-            // The ramp up has something under it: two mossy stones, their tops just below it. Solid, on the ignored layer
+            // Both ramps have something under them: mossy stones, their tops just below. Solid, on the ignored layer
             // (out of the NavMesh; the ramp lies above them once the deck is on).
-            foreach (var (back, high, wide) in new[] { (1.75f, 0.26f, 1.0f), (0.95f, 0.56f, 1.15f) })
+            void Step(float x, float z, float high, float wide)
             {
-                var asset = NatureArt.Model(NatureArt.Rocks[back > 1f ? 0 : 1]);
+                var asset = NatureArt.Model(NatureArt.Rocks[z < z0 - 1f || z > offFrom + 2f ? 0 : 1]);
                 if (asset == null)
-                    continue;
+                    return;
                 var stone = (GameObject)PrefabUtility.InstantiatePrefab(asset, parent);
                 stone.name = "BridgeStep";
                 stone.transform.localScale = Vector3.one;
-                stone.transform.SetPositionAndRotation(OnGround4(ground.x, z0 - back), Quaternion.identity);
+                stone.transform.SetPositionAndRotation(OnGround4(x, z), Quaternion.identity);
                 var box = stone.GetComponentsInChildren<Renderer>().Select(r => r.bounds).Aggregate((a, b) => { a.Encapsulate(b); return a; });
                 stone.transform.localScale = new Vector3(wide / box.size.x, high / box.size.y, wide / box.size.z);
                 // A box, no higher than the stone: a capsule would stand up through the ramp over it.
@@ -890,10 +903,17 @@ namespace YBR.EditorTools
                 foreach (var renderer in stone.GetComponentsInChildren<Renderer>())
                     renderer.sharedMaterial = s_Materials["Ch4_MossyRock"];
             }
+            Step(ground.x, z0 - 1.75f, 0.26f, 1.0f);
+            Step(ground.x, z0 - 0.95f, 0.56f, 1.15f);
+            foreach (float share in new[] { 0.4f, 0.72f })
+            {
+                var under = Vector3.Lerp(on, off, share);
+                Step(under.x, under.z, under.y - Ch4Ground(under.x, under.z) - 0.1f, 1.25f);
+            }
 
             var parts = new BridgeParts { Tree = tree.transform, TrunkCollider = capsule, Deck = deck, TreeNear = near, TreeLying = lyingMesh };
             parts.SouthEnd = Marker("BridgeSouth", parent, OnGround4(ground.x, z0 - 2.6f));
-            parts.NorthEnd = Marker("BridgeNorth", parent, OnGround4(ground.x, z1 + 2.6f));
+            parts.NorthEnd = Marker("BridgeNorth", parent, OnGround4(offX, northZ));
             parts.ChopStand = Marker("ChopStand", parent, OnGround4(standing.x - 1.2f, standing.z - 0.95f));     // his axe reaches 1.13 m (docs/reviews/axe-reach)
             parts.ChopStand.LookAt(new Vector3(standing.x, parts.ChopStand.position.y, standing.z));
             // Square behind the way it falls: he drives his head into it from the south.
@@ -901,7 +921,7 @@ namespace YBR.EditorTools
             parts.PushStand.LookAt(new Vector3(standing.x, parts.PushStand.position.y, standing.z));
             // Where its foot ends up: the butt just on the bank where the walk starts, the axis over the walk's line.
             parts.LandsAt = Marker("TreeLandsAt", parent, new Vector3(ground.x, ground.y + k_BridgeLift, z0 + 0.05f - k_BridgeCut));
-            parts.RootStand = Marker("RootStand", parent, OnGround4(ground.x + 1.35f, gulf.Centre + gulf.HalfWidth + 1.2f));     // his axe reaches 1.13 m and the log here is 0.3 thick; the beasts stop with this gap between them (docs/reviews/axe-reach)     // in the lane cut through the lying crown
+            parts.RootStand = Marker("RootStand", parent, OnGround4(ground.x - 1.6f, gulf.Centre + gulf.HalfWidth + 1.2f));     // his axe reaches 1.13 m and the log here is 0.6 thick (docs/reviews/axe-reach); clear of a Kalidah (half width 1.4 m) on it
             parts.ChopTree = Spot("ChopTree", parent, standing + new Vector3(0f, 1.2f, -1.6f), chopPrompt, 3.2f, near.GetComponent<Renderer>());
             // The Tin Woodman's own, for the player being him (N-54): not solid, a spot to press F at.
             parts.TinChopTree = Spot("TinChopTree", parent, standing + new Vector3(0f, 1.2f, -1.6f), Ch4("ch4_prompt_tin_tree"), 3.2f, near.GetComponent<Renderer>());
@@ -909,222 +929,24 @@ namespace YBR.EditorTools
             return parts;
         }
 
-        /// <summary>The trunk's edge round the cut, as a share of its radius: both the stump and the log are drawn from this, so they fit.</summary>
-        static float TrunkRim(float angle) => 1f + 0.03f * Mathf.Sin(3f * angle + 1f) + 0.015f * Mathf.Sin(7f * angle);
-
-        /// <summary>How far the cut's surface stands off flat, m, at a share of the radius: axe-flat in the middle, torn in long splinters towards the bark.</summary>
-        static float CutSplinter(float angle, float share)
-        {
-            float tears = Mathf.Pow(Mathf.Abs(Mathf.Sin(angle * 4.5f + 1.3f)), 5f) + 0.5f * Mathf.Pow(Mathf.Abs(Mathf.Sin(angle * 11f + 0.4f)), 7f);
-            return 0.06f * tears * share * share * share;
-        }
-
-        /// <summary>A solid end on a trunk: rings of the cut's surface out to the rim, the ring-texture laid flat on it. Submesh 1 of its mesh.</summary>
-        static void CutFace(List<Vector3> vertices, List<Vector2> uvs, List<int> faces, Vector3 centre, float radius, int sides, bool facingUp)
-        {
-            const int rings = 6;
-            int first = vertices.Count;
-            vertices.Add(new Vector3(centre.x, k_BridgeCut, centre.z));
-            uvs.Add(new Vector2(0.5f, 0.5f));
-            for (int r = 1; r <= rings; r++)
-                for (int a = 0; a <= sides; a++)
-                {
-                    float angle = a % sides * Mathf.PI * 2f / sides, share = (float)r / rings;
-                    float wide = radius * TrunkRim(angle) * share;
-                    vertices.Add(new Vector3(centre.x + Mathf.Cos(angle) * wide, k_BridgeCut + CutSplinter(angle, share), centre.z + Mathf.Sin(angle) * wide));
-                    uvs.Add(new Vector2(0.5f + 0.48f * Mathf.Cos(angle) * share, 0.5f + 0.48f * Mathf.Sin(angle) * share));
-                }
-            void Tri(int i, int j, int k)
-            {
-                faces.Add(i);
-                faces.Add(facingUp ? j : k);
-                faces.Add(facingUp ? k : j);
-            }
-            for (int a = 0; a < sides; a++)
-                Tri(first, first + 1 + a + 1, first + 1 + a);
-            for (int r = 0; r + 1 < rings; r++)
-                for (int a = 0; a < sides; a++)
-                {
-                    int i = first + 1 + r * (sides + 1) + a, j = i + 1, k = i + sides + 1, l = k + 1;
-                    Tri(i, j, k);
-                    Tri(j, l, k);
-                }
-        }
-
-        /// <summary>
-        /// The stump the fallen tree leaves, a lathe in the ground's axes round its foot: the trunk's rim at the cut, swelling
-        /// to five blunt root buttresses low down, in a tiling bark (the tree's own texture is an atlas: corners looked up on the
-        /// trunk came out as a patchwork, or as one stretched smear), its top closed by the cut face.
-        /// </summary>
-        static Mesh BridgeStumpMesh(float radius)
-        {
-            const int sides = 40;
-            float[] heights = { -0.08f, 0.1f, 0.26f, 0.45f, 0.62f, k_BridgeCut };
-            var vertices = new List<Vector3>();
-            var uvs = new List<Vector2>();
-            var triangles = new List<int>();
-            for (int r = 0; r < heights.Length; r++)
-                for (int a = 0; a <= sides; a++)
-                {
-                    float angle = a % sides * Mathf.PI * 2f / sides, y = heights[r];
-                    float swell = 1f - Mathf.SmoothStep(0f, 1f, y / 0.62f);
-                    float buttress = Mathf.Pow(Mathf.Max(0f, Mathf.Cos(5f * angle + 0.7f + 1.5f * Mathf.Sin(2f * angle))), 2f);
-                    float wide = radius * TrunkRim(angle) + swell * radius * (0.3f + 0.75f * buttress);
-                    if (r == heights.Length - 1)
-                        y += CutSplinter(angle, 1f);
-                    vertices.Add(new Vector3(Mathf.Cos(angle) * wide, y, Mathf.Sin(angle) * wide));
-                    uvs.Add(new Vector2(a * 2f / sides, y * 0.8f));     // two whole repeats round, so the ends meet
-                }
-            for (int r = 0; r + 1 < heights.Length; r++)
-                for (int a = 0; a < sides; a++)
-                {
-                    int i = r * (sides + 1) + a, j = i + 1, k = i + sides + 1, l = k + 1;
-                    triangles.AddRange(new[] { i, k, j, j, k, l });
-                }
-            var cut = new List<int>();
-            CutFace(vertices, uvs, cut, Vector3.zero, radius, sides, true);
-            var mesh = new Mesh { name = "BridgeTree_Stump", subMeshCount = 2 };
-            mesh.SetVertices(vertices);
-            mesh.SetUVs(0, uvs);
-            mesh.SetTriangles(triangles, 0);
-            mesh.SetTriangles(cut, 1);
-            mesh.RecalculateNormals();
-            mesh.RecalculateTangents();
-            mesh.RecalculateBounds();
-            return mesh;
-        }
-
-        /// <summary>The dead tree's width at a height: stout and even along the walk, then running out to its broken top.</summary>
-        static float BridgeTrunkRadius(float height)
-        {
-            float walkEnd = k_BridgeCut + 16f;
-            return height <= walkEnd
-                ? Mathf.Lerp(k_BridgeTrunkRadius, 0.42f, Mathf.InverseLerp(k_BridgeCut, walkEnd, height))
-                : Mathf.Lerp(0.42f, 0.07f, Mathf.InverseLerp(walkEnd, k_BridgeTreeHeight, height));
-        }
-
-        /// <summary>
-        /// A long dead tree, all of it one solid mesh with nothing hollow to see into (the user, 2026-11-03: a skin with nothing inside, and a crown that would not lie right): no leaves, the trunk
-        /// a lathe from the cut to its broken top, its foot the same rim and cut as the stump's, a few bare limbs. Nothing grows from the top of the trunk or its walking side along
-        /// the walk's 16 m. Stands in for ART-234.
-        /// </summary>
-        static Mesh BridgeDeadTreeMesh()
-        {
-            const int sides = 40;
-            var vertices = new List<Vector3>();
-            var uvs = new List<Vector2>();
-            var triangles = new List<int>();
-            Vector2 Axis(float h)
-            {
-                float s = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(k_BridgeCut, 4f, h));
-                return new Vector2(0.12f * Mathf.Sin(h * 0.34f + 1f), 0.03f * Mathf.Sin(h * 0.27f)) * s;
-            }
-            int rings = 0;
-            for (float h = k_BridgeCut; h < k_BridgeTreeHeight + 0.01f; h += 0.5f, rings++)
-            {
-                var axis = Axis(h);
-                for (int a = 0; a <= sides; a++)
-                {
-                    float angle = a % sides * Mathf.PI * 2f / sides;
-                    float gnarl = rings == 0 ? 1f : 1f + 0.05f * (Mathf.PerlinNoise(Mathf.Cos(angle) * 1.4f + h * 0.22f + 5f, Mathf.Sin(angle) * 1.4f + 9f) - 0.5f) * 2f;
-                    float wide = BridgeTrunkRadius(h) * TrunkRim(angle) * gnarl;
-                    float y = rings == 0 ? h + CutSplinter(angle, 1f) : h;
-                    vertices.Add(new Vector3(axis.x + Mathf.Cos(angle) * wide, y, axis.y + Mathf.Sin(angle) * wide));
-                    uvs.Add(new Vector2(a * 2f / sides, y * 0.8f));
-                }
-            }
-            for (int r = 0; r + 1 < rings; r++)
-                for (int a = 0; a < sides; a++)
-                {
-                    int i = r * (sides + 1) + a, j = i + 1, k = i + sides + 1, l = k + 1;
-                    triangles.AddRange(new[] { i, k, j, j, k, l });
-                }
-            // The limbs: height, direction round the trunk (from +x towards +z, which lies downward once it has fallen), how steeply they rise, length, width.
-            void Limb(float height, float yaw, float rise, float length, float width, bool fork)
-            {
-                var axis = Axis(height);
-                var from = new Vector3(axis.x, height, axis.y);
-                float rad = yaw * Mathf.Deg2Rad;
-                var dir = new Vector3(Mathf.Cos(rad) * Mathf.Cos(rise * Mathf.Deg2Rad), Mathf.Sin(rise * Mathf.Deg2Rad), Mathf.Sin(rad) * Mathf.Cos(rise * Mathf.Deg2Rad));
-                const int segments = 5, round = 8;
-                int first = vertices.Count;
-                var at = from;
-                var bend = new Vector3(Mathf.Sin(yaw) * 0.16f, 0.1f, Mathf.Cos(yaw * 1.7f) * 0.16f);
-                for (int g = 0; g <= segments; g++)
-                {
-                    float k = (float)g / segments;
-                    float r = Mathf.Lerp(width, width * 0.22f, k);
-                    var up = Mathf.Abs(dir.y) > 0.9f ? Vector3.right : Vector3.up;
-                    var sideA = Vector3.Cross(dir, up).normalized;
-                    var sideB = Vector3.Cross(dir, sideA).normalized;
-                    for (int a = 0; a <= round; a++)
-                    {
-                        float angle = a % round * Mathf.PI * 2f / round;
-                        vertices.Add(at + (sideA * Mathf.Cos(angle) + sideB * Mathf.Sin(angle)) * r);
-                        uvs.Add(new Vector2(a * 0.5f / round, (height + length * k) * 0.8f));
-                    }
-                    at += dir * (length / segments);
-                    dir = (dir + bend).normalized;
-                }
-                for (int g = 0; g < segments; g++)
-                    for (int a = 0; a < round; a++)
-                    {
-                        int i = first + g * (round + 1) + a, j = i + 1, k = i + round + 1, l = k + 1;
-                        triangles.AddRange(new[] { i, j, k, j, l, k });
-                    }
-                if (fork)
-                    Limb(height + 0f, yaw + 38f, rise + 22f, length * 0.62f, width * 0.6f, false);
-            }
-            // Along the walk: only to the sides and under it, broken short.
-            Limb(9.5f, 12f, 12f, 1.3f, 0.12f, false);
-            Limb(12.5f, 158f, 16f, 1.6f, 0.13f, false);
-            Limb(14.5f, 80f, 10f, 1.8f, 0.14f, false);
-            // Past it: the bare head.
-            Limb(17f, 35f, 30f, 3.8f, 0.2f, true);
-            Limb(17.4f, 205f, 34f, 3.4f, 0.18f, true);
-            Limb(18f, 318f, 38f, 3.2f, 0.16f, true);
-            Limb(18.6f, 110f, 44f, 3f, 0.13f, true);
-            Limb(19.3f, 250f, 52f, 2.2f, 0.09f, false);
-            var cut = new List<int>();
-            CutFace(vertices, uvs, cut, Vector3.zero, k_BridgeTrunkRadius, sides, false);
-            var mesh = new Mesh { name = "BridgeTree_Dead", subMeshCount = 2 };
-            mesh.SetVertices(vertices);
-            mesh.SetUVs(0, uvs);
-            mesh.SetTriangles(triangles, 0);
-            mesh.SetTriangles(cut, 1);
-            mesh.RecalculateNormals();
-            mesh.RecalculateTangents();
-            mesh.RecalculateBounds();
-            return mesh;
-        }
-
         /// <summary>Where the tree stands from the walk's start: to the side the butt kicks off from, and back from the rim. x, z.</summary>
         static readonly Vector2 k_StumpAside = new(2f, -0.9f);
-        /// <summary>The dead tree's radius at the cut, m.</summary>
-        const float k_BridgeTrunkRadius = 0.64f;
+        const string k_DeadTreePath = "Assets/_Project/Art/Environment/Ch4/SM_DeadTree.fbx", k_DeadStumpPath = "Assets/_Project/Art/Environment/Ch4/SM_DeadTreeStump.fbx";
+        /// <summary>The dead tree's radius at the cut, m, measured on the model.</summary>
+        const float k_BridgeTrunkRadius = 0.72f;
+        /// <summary>The top of the lying log above its axis, at the cut and where the crown forks (m along), measured on the model.</summary>
+        const float k_LogTopAtCut = 0.72f, k_LogTopAtFork = 0.53f, k_LogForks = 15.2f;
+        /// <summary>Stepping off beside the crown (Ch4Director.LaneX has the same numbers): how far to the side, and from and to how far short of the far marker.</summary>
+        const float k_StepOffSide = 2.4f, k_StepOffFrom = 6f, k_StepOffTo = 2.4f;
 
         /// <summary>Where he cuts it (m above the ground): the blade's height, and the top of the stump that stays.</summary>
         const float k_BridgeCut = 0.8f;
-        /// <summary>How far above the bank the lying trunk's axis ends up (Ch4Director.k_TreeLift is the same number).</summary>
+        /// <summary>How far above the bank the lying trunk's axis ends up.</summary>
         const float k_BridgeLift = 0.35f;
-        /// <summary>The tree's height; the walk along it is k_BridgeTreeLength.</summary>
-        const float k_BridgeTreeHeight = 20f;
+        /// <summary>The tree's height: the cut, and the model's 19.17 m above it.</summary>
+        const float k_BridgeTreeHeight = 19.97f;
         /// <summary>Degrees past level it lies at (Ch4Director.k_TreeLies is 90 plus this): the far bank's rim is 0.6 m lower than the near one.</summary>
         const float k_BridgeTilt = 2f;
-        const string k_BridgeMeshPath = "Assets/_Project/Art/Environment/Ch4/SM_BridgeTree.asset";
-
-        /// <summary>The bridge tree's meshes, saved as one asset: the dead tree and its stump. Colliders are the builder's: a capsule while it stands, the deck when it lies.</summary>
-        static void BridgeTreeMeshes(out float radius, out Mesh stump, out Mesh tree)
-        {
-            radius = k_BridgeTrunkRadius;
-            stump = BridgeStumpMesh(k_BridgeTrunkRadius);
-            tree = BridgeDeadTreeMesh();
-            AssetDatabase.DeleteAsset(k_BridgeMeshPath);
-            AssetDatabase.CreateAsset(tree, k_BridgeMeshPath);
-            AssetDatabase.AddObjectToAsset(stump, k_BridgeMeshPath);
-            AssetDatabase.SaveAssets();
-            Debug.Log($"[YBR] Bridge tree: dead, trunk radius {radius:F2}, {tree.triangles.Length / 3} triangles, stump {stump.triangles.Length / 3}");
-        }
 
         // ---------------------------------------------------------------- Where the road gives out
 

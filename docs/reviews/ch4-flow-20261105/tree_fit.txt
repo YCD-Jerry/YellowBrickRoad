@@ -1,0 +1,31 @@
+Standing: cut y 0.789; log ring centre (5.191, 0.810, 11.306) size (1.43, 0.06, 1.44); stump rim centre (5.191, 0.774, 11.305) size (1.37, 0.07, 1.37); offset 0.001 m
+Standing tree height 19.94 m; stump solid at (5.20, 0.01, 11.30)
+Lying: along, ground, trunk bottom, trunk top in the walk (|x|<0.35), deck, deck minus top (feet sink if negative)
+Log runs z 12.21 to 31.48 (walk starts z 12.20, north marker (0.80, -1.28, 30.80))
+  00 ground 0.01 bottom -0.39 top 1.05 deck 3.23 diff 2.18
+  01 ground -5.16 bottom -0.40 top 1.00 deck 1.05 diff 0.05
+  02 ground -25.92 bottom -0.42 top 0.96 deck 1.00 diff 0.05
+  03 ground -25.89 bottom -0.45 top 0.91 deck 0.95 diff 0.04
+  04 ground -25.89 bottom -0.47 top 0.86 deck 0.91 diff 0.04
+  05 ground -25.91 bottom -0.50 top 0.83 deck 0.86 diff 0.03
+  06 ground -25.97 bottom -0.51 top 0.79 deck 0.81 diff 0.03
+  07 ground -26.05 bottom -0.55 top 0.74 deck 0.77 diff 0.03
+  08 ground -26.16 bottom -0.58 top 0.70 deck 0.72 diff 0.02
+  09 ground -26.30 bottom -0.61 top 0.65 deck 0.67 diff 0.02
+  10 ground -21.25 bottom -0.65 top 0.60 deck 0.62 diff 0.03
+  11 ground 2.58 bottom -0.69 top 0.56 deck 0.58 diff 0.02
+  12 ground -0.76 bottom -0.74 top 0.50 deck 0.53 diff 0.03
+  13 ground -0.91 bottom -0.76 top 0.46 deck 0.48 diff 0.03
+  14 ground -1.05 bottom -0.80 top 0.40 deck 0.43 diff 0.04
+  15 ground -1.18 bottom -0.81 top 0.34 deck -0.29 diff -0.63
+  16 ground -1.29 bottom -0.87 top 0.67 deck -0.29 diff -0.95
+  17 ground -1.37 bottom -1.39 top 1.62 deck -0.29 diff -1.90
+  18 ground -1.42 bottom -1.70 top 2.42 deck -0.29 diff -2.70
+  19 ground -1.42 bottom 0.95 top 2.43 deck -1.41 diff -3.84
+Over the walk (0 to 14): deepest into the bark 0.00 m, highest above it 2.18 m
+  ramp z 24.8 x 3.20 surface 0.52
+  ramp z 25.7 x 2.60 surface 0.49
+  ramp z 26.6 x 2.00 surface -0.06
+  ramp z 27.5 x 1.40 surface -0.61
+  ramp z 28.4 x 0.80 surface -1.15
+Solid at the stump after the fall (at 0.5 m, its middle): True

@@ -51,7 +51,7 @@ void Open(string scene) { UnityEditor.SceneManagement.EditorSceneManager.OpenSce
     var cap = (UnityEngine.CapsuleCollider)s.FindProperty("m_TrunkCollider").objectReferenceValue;
     Line("the standing tree", Flat(chop.position, tree.position), cap != null ? cap.radius * cap.transform.lossyScale.x : 0.64f, reach);
     var cut = new UnityEngine.Vector3(south.position.x, 0f, root.position.z);   // the log lies along the bridge line, and he chops it square beside him
-    Line("the lying tree at the far bank", Flat(root.position, cut), 0.3f, reach);
+    Line("the lying tree at the far bank", Flat(root.position, cut), 0.6f, reach);
 }
 {
     Open("Assets/_Project/Scenes/Ch5_PoppyField.unity");
