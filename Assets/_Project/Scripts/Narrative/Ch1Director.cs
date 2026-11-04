@@ -466,7 +466,7 @@ namespace YBR.Narrative
             m_CornerShoes.SetActive(false);
             m_ShoesOnTable.SetActive(true);
             var inHand = m_ShoesOnTable.AddComponent<CarriedBasket>();
-            inHand.Hold(HandOf(m_Witch), m_Witch, k_ShoesHang);
+            inHand.Hold(HandOf(m_Witch), m_Witch, k_ShoesHang, FigureLift, k_RobeWider);
             yield return new WaitForSeconds(0.5f);
             yield return WalkTo(m_Witch, stand, 1.1f);
             yield return FaceEachOther();
@@ -486,8 +486,12 @@ namespace YBR.Narrative
         /// <summary>The silver shoes in a hand: this far from the hand down to their soles (m), the distance the Witch gives them from (m), and how long they take from hand to hand (s).</summary>
         const float k_ShoesHang = 0.13f, k_ShoesGivenFrom = 0.9f, k_ShoesPassed = 0.45f;
 
+        /// <summary>How much wider the Witch's robe is than Dorothy's skirt at the height she carries them (m).</summary>
+        const float k_RobeWider = 0.04f;
+
         (Transform parent, Vector3 position, Quaternion rotation, Vector3 scale) m_ShoesHome;
 
+        /// <summary>The right hand of the body they are wearing now. m_Hand is on Dorothy's Oz body, which stands frozen until she changes at the washstand.</summary>
         static Transform HandOf(Transform who)
         {
             var animator = who.GetComponentInChildren<Animator>();
@@ -499,15 +503,16 @@ namespace YBR.Narrative
         IEnumerator ShoesToHer(CarriedBasket inHand)
         {
             inHand.enabled = false;
+            var her = HandOf(m_Player.transform);
             var from = inHand.transform.position;
             for (float t = 0f; t < k_ShoesPassed; t += Time.deltaTime)
             {
                 float k = Mathf.SmoothStep(0f, 1f, t / k_ShoesPassed);
-                inHand.transform.position = Vector3.Lerp(from, m_Hand.position - Vector3.up * k_ShoesHang, k) + Vector3.up * (0.08f * Mathf.Sin(Mathf.PI * k));
+                inHand.transform.position = Vector3.Lerp(from, her.position - Vector3.up * k_ShoesHang, k) + Vector3.up * (0.08f * Mathf.Sin(Mathf.PI * k));
                 yield return null;
             }
             inHand.enabled = true;
-            inHand.Hold(m_Hand, m_Player.transform, k_ShoesHang);
+            inHand.Hold(her, m_Player.transform, k_ShoesHang);
         }
 
         /// <summary>Out of her hand and onto the table, just where they belong.</summary>

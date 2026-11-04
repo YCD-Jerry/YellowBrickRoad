@@ -5,6 +5,7 @@ const string Scene = "Assets/_Project/Scenes/Ch1_FirstDay.unity";
 UnityEditor.SceneManagement.EditorSceneManager.OpenScene(Scene, UnityEditor.SceneManagement.OpenSceneMode.Single);
 var log = new System.Text.StringBuilder();
 var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+bool async = UnityEditor.ShaderUtil.allowAsyncCompilation; UnityEditor.ShaderUtil.allowAsyncCompilation = false;   // or a shader still compiling comes out flat cyan
 var director = UnityEngine.Object.FindFirstObjectByType<YBR.Narrative.Ch1Director>(UnityEngine.FindObjectsInactive.Include);
 object F(string n) { for (var ty = director.GetType(); ty != null; ty = ty.BaseType) { var f = ty.GetField(n, flags); if (f != null) return f.GetValue(director); } return null; }
 var player = UnityEngine.Object.FindFirstObjectByType<YBR.Gameplay.PlayerController>().transform;
@@ -44,7 +45,7 @@ var spot = new UnityEngine.Vector3(0f, 0f, -11f); spot.y = YBR.Gameplay.OzLand.G
 var everyone = new System.Collections.Generic.List<UnityEngine.Transform> { player, witch, toto }; everyone.AddRange(munchkins);
 void Render() { cam.targetTexture = rt; cam.Render(); cam.Render(); UnityEngine.RenderTexture.active = rt; tex.ReadPixels(new UnityEngine.Rect(0, 0, W, H), 0, 0); tex.Apply(); UnityEngine.RenderTexture.active = null; cam.targetTexture = null; }
 var carried = shoes.AddComponent<YBR.Gameplay.CarriedBasket>();
-void Row(int row, UnityEngine.Transform who, UnityEngine.Transform grip, float speed)
+void Row(int row, UnityEngine.Transform who, UnityEngine.Transform grip, float speed, float feetBelow, float wider)
 {
     foreach (var e in everyone) e.position = new UnityEngine.Vector3(40f, -30f, 40f);
     var a = who.GetComponentInChildren<UnityEngine.Animator>();
@@ -57,16 +58,16 @@ void Row(int row, UnityEngine.Transform who, UnityEngine.Transform grip, float s
     {
         float v = c == 0 ? 0f : speed;
         for (int k = 0; k < (c <= 1 ? 40 : 5); k++) { if (has) a.SetFloat("Speed", v); a.Update(dt); }
-        carried.Hold(grip, who, 0.13f);
+        carried.Hold(grip, who, 0.13f, feetBelow, wider);
         var look = spot + UnityEngine.Vector3.up * 0.85f;
         go.transform.position = look + new UnityEngine.Vector3(c % 2 == 0 ? 3.6f : 3.0f, 0.2f, c % 2 == 0 ? -2.4f : 2.8f); go.transform.LookAt(look);
         Render();
         sheet.SetPixels(W * c, H * (Rows - 1 - row), W, H, tex.GetPixels());
-        log.AppendLine($"{who.name} col {c}: shoes {shoes.transform.position - spot:F2}, hand {grip.position - spot:F2}");
+        log.AppendLine($"{who.name} col {c}: shoes {shoes.transform.position - spot:F2}, hand {grip.position - spot:F2}, apart {UnityEngine.Vector3.Distance(shoes.transform.position, grip.position):F2}");
     }
 }
-Row(0, player, hand, 1.4f);
-Row(1, witch, wa.GetBoneTransform(UnityEngine.HumanBodyBones.RightHand), 1.1f);
+Row(0, player, player.GetComponentInChildren<UnityEngine.Animator>().GetBoneTransform(UnityEngine.HumanBodyBones.RightHand), 1.4f, 0f, 0f);
+Row(1, witch, wa.GetBoneTransform(UnityEngine.HumanBodyBones.RightHand), 1.1f, witch.GetComponent<UnityEngine.CapsuleCollider>().height * 0.5f, 0.04f);
 System.IO.File.WriteAllBytes(folder + "/shoes_in_hand.jpg", sheet.EncodeToJPG(88));
 UnityEngine.Object.DestroyImmediate(carried); shoes.SetActive(false);
 // Toto at the door, as she first sees the room.
@@ -79,5 +80,6 @@ go.transform.position = house.TransformPoint(new UnityEngine.Vector3(0.2f, 1.5f,
 Render(); System.IO.File.WriteAllBytes(folder + "/toto_at_door.jpg", tex.EncodeToJPG(90));
 UnityEngine.Object.DestroyImmediate(go); UnityEngine.Object.DestroyImmediate(rt); UnityEngine.Object.DestroyImmediate(tex); UnityEngine.Object.DestroyImmediate(sheet);
 UnityEditor.SceneManagement.EditorSceneManager.OpenScene(Scene, UnityEditor.SceneManagement.OpenSceneMode.Single);
+UnityEditor.ShaderUtil.allowAsyncCompilation = async;
 System.IO.File.WriteAllText(folder + "/result.txt", log.ToString());
 return log.ToString();

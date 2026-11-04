@@ -37,15 +37,18 @@ namespace YBR.Gameplay
         [Tooltip("The basket swings out from the handle this far at most (deg).")]
         [SerializeField] float m_MaxTilt = 50f;
 
+        float m_FeetBelow, m_Wider;
         Transform m_UpperArm;
         Vector3 m_Base, m_LastBase;
         bool m_Started;
 
-        /// <summary>Takes the basket in `hand` (the hand bone, or a grip on it), alongside `body` (the carrier's root). A positive `drop` replaces m_Drop, for something with no long handle (Dorothy's silver shoes).</summary>
-        public void Hold(Transform hand, Transform body, float drop = 0f)
+        /// <summary>Takes the basket in `hand` (the hand bone, or a grip on it), alongside `body` (the carrier's root). A positive `drop` replaces m_Drop, for something with no long handle (Dorothy's silver shoes); `feetBelow` is for a story figure, whose root is at its middle; `wider` is how much wider than m_Skirt the carrier's clothes are (m).</summary>
+        public void Hold(Transform hand, Transform body, float drop = 0f, float feetBelow = 0f, float wider = 0f)
         {
             if (drop > 0f)
                 m_Drop = drop;
+            m_FeetBelow = feetBelow;
+            m_Wider = wider;
             m_Hand = hand;
             m_Body = body;
             m_UpperArm = null;
@@ -98,8 +101,8 @@ namespace YBR.Gameplay
             m_Base = grip + swing * m_Drop;
 
             // Out of the skirt: at the heights its widest point and its base hang, it must be this far out.
-            float feet = m_Body.position.y;
-            float clear = Mathf.Max(m_Skirt.Evaluate(m_Base.y + m_Belly - feet), m_Skirt.Evaluate(m_Base.y - feet)) + m_HalfWidth + 0.01f;
+            float feet = m_Body.position.y - m_FeetBelow;
+            float clear = Mathf.Max(m_Skirt.Evaluate(m_Base.y + m_Belly - feet), m_Skirt.Evaluate(m_Base.y - feet)) + m_Wider + m_HalfWidth + 0.01f;
             float sideways = Vector3.Dot(m_Base - m_Body.position, side);
             if (sideways < clear)
             {
