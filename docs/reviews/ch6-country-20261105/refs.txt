@@ -1,3 +1,3 @@
 ART-244 camera (1.2, 0.3, -21.0) fov 46 | Dorothy feet (712, 650) | Toto feet (798, 651) | Scarecrow feet (512, 652) | TinWoodman feet (935, 653) | Lion feet (232, 653) | her face y 515
-ART-245 camera (-38.0, 1.2, -30.0) fov 50 | Dorothy feet (791, 650) | Toto feet (749, 645) | Scarecrow feet (825, 653) | TinWoodman feet (908, 631) | Lion feet (996, 635) | her face y 564
-ART-246 camera (-34.0, 2.4, -27.0) fov 46 | Dorothy feet (739, 650) | Toto feet (667, 658) | Scarecrow feet (741, 649) | TinWoodman feet (939, 625) | Lion feet (952, 631) | her face y 481
+ART-245 camera (-21.0, 1.9, -59.0) fov 44 | Dorothy feet (801, 650) | Toto feet (662, 680) | Scarecrow feet (955, 621) | TinWoodman feet (991, 654) | Lion feet (1210, 605) | her face y 514
+ART-246 camera (-33.0, 1.6, -54.0) fov 42 | Dorothy feet (698, 650) | Toto feet (782, 654) | Scarecrow feet (866, 656) | TinWoodman feet (581, 651) | Lion feet (1053, 657) | her face y 501
