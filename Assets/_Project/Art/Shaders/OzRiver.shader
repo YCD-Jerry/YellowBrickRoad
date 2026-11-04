@@ -1,32 +1,28 @@
-// Chapter 5's broad river: a body of water, not a sheet. Everything goes by world metres, so it holds on a surface 140 m
-// long (OzWater, the brook's, stretches its ripples by the mesh's uv). Colour runs from clear shallows at the banks to
-// dark water down the middle, by the real depth; the current is four layers of ripples drawn out along the flow; at a low
-// angle the surface mirrors the evening sky, the sun's long path of glitter, and the two banks (worked out by where the
-// reflected ray meets each bank, so a mirrored shore wobbles with the ripples). Foam laps the shallows and the stones.
-// Transparent, no collider. Needs the URP depth and opaque textures.
+// Chapter 5's broad river, clean and clear like the brook but deeper (the user, N-44; OzWater stretches its ripples by
+// the mesh's uv, so it cannot hold on a surface this long). All by world metres. You see down to a bed of wet sand and
+// pebbles with light playing on it; it dims with the water's real depth, red first, so the middle goes a deep clear
+// blue-green. The surface adds the sky softly at a low angle, a soft darkening where trees stand over the far bank, and
+// small sparks of sun. No hard shapes on the water. Transparent, no collider. Needs the URP depth and opaque textures.
 Shader "YBR/OzRiver"
 {
     Properties
     {
-        _Shallow ("Shallow water", Color) = (0.34, 0.58, 0.5, 1)
-        _Deep ("Deep water", Color) = (0.12, 0.3, 0.4, 1)
-        _DepthScale ("Metres to the deep colour", Float) = 0.9
-        _Absorption ("Absorption per metre (RGB)", Vector) = (2.2, 1.1, 0.8, 0)
-        _SkyHorizon ("Sky at the horizon", Color) = (1, 0.74, 0.56, 1)
-        _SkyZenith ("Sky overhead", Color) = (0.58, 0.48, 0.72, 1)
-        _BankNorth ("North bank in the water", Color) = (0.82, 0.42, 0.26, 1)
-        _BankSouth ("South bank in the water", Color) = (0.34, 0.42, 0.22, 1)
-        _Trees ("Trees in the water", Color) = (0.32, 0.36, 0.28, 1)
+        _Absorption ("Absorption per metre (RGB)", Vector) = (0.5, 0.16, 0.12, 0)
+        _ScatterColor ("Scatter colour", Color) = (0.16, 0.46, 0.5, 1)
+        _BedColor ("Bed sand", Color) = (0.72, 0.62, 0.46, 1)
+        _PebbleColor ("Bed pebbles", Color) = (0.58, 0.54, 0.47, 1)
+        _Caustics ("Light on the bed", Range(0, 2)) = 0.5
+        _SkyHorizon ("Sky at the horizon", Color) = (1, 0.76, 0.58, 1)
+        _SkyZenith ("Sky overhead", Color) = (0.62, 0.54, 0.74, 1)
+        _Trees ("Trees in the water", Color) = (0.3, 0.36, 0.26, 1)
         _Centre ("River's middle (world z)", Float) = 5
         _BankOff ("Bank from the middle (m)", Float) = 8.6
-        _BankHigh ("Bank over the water (m)", Float) = 1.2
-        _TreeHigh ("Trees over the water (m)", Float) = 10
-        _FlowSpeed ("Flow speed east (m/s)", Float) = 1.3
-        _RippleStrength ("Ripple strength", Range(0, 1)) = 0.11
-        _Refraction ("Refraction", Range(0, 0.1)) = 0.035
-        _Glitter ("Sun glitter", Float) = 5
-        _FoamColor ("Foam", Color) = (0.97, 0.9, 0.82, 1)
-        _FoamDepth ("Foam where shallower than (m)", Float) = 0.16
+        _FlowSpeed ("Flow speed east (m/s)", Float) = 1.1
+        _RippleStrength ("Ripple strength", Range(0, 1)) = 0.14
+        _Refraction ("Refraction", Range(0, 0.1)) = 0.03
+        _Glitter ("Sun sparks", Float) = 3
+        _FoamColor ("Foam", Color) = (0.97, 0.94, 0.88, 1)
+        _FoamDepth ("Foam where shallower than (m)", Float) = 0.05
     }
 
     SubShader
@@ -53,19 +49,16 @@ Shader "YBR/OzRiver"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
-                half4 _Shallow;
-                half4 _Deep;
-                float _DepthScale;
                 float4 _Absorption;
+                half4 _ScatterColor;
+                half4 _BedColor;
+                half4 _PebbleColor;
+                half _Caustics;
                 half4 _SkyHorizon;
                 half4 _SkyZenith;
-                half4 _BankNorth;
-                half4 _BankSouth;
                 half4 _Trees;
                 float _Centre;
                 float _BankOff;
-                float _BankHigh;
-                float _TreeHigh;
                 float _FlowSpeed;
                 half _RippleStrength;
                 half _Refraction;
@@ -88,6 +81,7 @@ Shader "YBR/OzRiver"
             };
 
             float Hash(float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
+            float2 Hash2(float2 p) { return frac(sin(float2(dot(p, float2(127.1, 311.7)), dot(p, float2(269.5, 183.3)))) * 43758.5453); }
 
             float3 NoiseGrad(float2 p)
             {
@@ -101,17 +95,32 @@ Shader "YBR/OzRiver"
                 return float3(v, g);
             }
 
-            // The slope of the surface: long swells to fine chop, each drawn out along the flow and each moving at its own speed.
+            float2 Cells(float2 p, float t)
+            {
+                float2 i = floor(p);
+                float2 f = frac(p);
+                float d1 = 8.0, d2 = 8.0;
+                for (int y = -1; y <= 1; y++)
+                for (int x = -1; x <= 1; x++)
+                {
+                    float2 g = float2(x, y);
+                    float2 o = 0.5 + 0.4 * sin(t + 6.2831 * Hash2(i + g));
+                    float d = length(g + o - f);
+                    if (d < d1) { d2 = d1; d1 = d; }
+                    else if (d < d2) d2 = d;
+                }
+                return float2(d1, d2);
+            }
+
+            // Small ripples only, drawn out along the flow: long swells make hard shapes in what the water mirrors.
             float2 Ripples(float2 p, float t, float far, out float2 fine)
             {
-                float2 s = float2(0.28, 0.75);
-                float3 a = NoiseGrad(p * s * 0.32 - float2(t * 0.09, 0));
-                float3 b = NoiseGrad(p * s * 0.95 + float2(-t * 0.27, 4.1));
-                float3 c = NoiseGrad(p * s * 2.6 + float2(-t * 0.74, 9.3));
-                float3 d = NoiseGrad(p * float2(2.2, 4.4) + float2(-t * 2.2, 2.7));
-                float3 e = NoiseGrad(p * float2(-3.1, 5.3) + float2(-t * 2.9, 7.7));
+                float3 b = NoiseGrad(p * float2(0.45, 1.1) + float2(-t * 0.4, 4.1));
+                float3 c = NoiseGrad(p * float2(1.2, 2.8) + float2(-t * 1.0, 9.3));
+                float3 d = NoiseGrad(p * float2(2.6, 5.0) + float2(-t * 2.2, 2.7));
+                float3 e = NoiseGrad(p * float2(-3.3, 5.6) + float2(-t * 2.9, 7.7));
                 fine = (d.yz + e.yz) * 0.5;
-                return a.yz * 0.32 + b.yz * 0.3 + c.yz * 0.26 * far + fine * 0.14 * far;
+                return b.yz * 0.34 + c.yz * 0.34 * far + fine * 0.32 * far;
             }
 
             Varyings vert(Attributes input)
@@ -129,12 +138,13 @@ Shader "YBR/OzRiver"
             {
                 float3 view = normalize(GetWorldSpaceViewDir(i.positionWS));
                 float eye = distance(i.positionWS, GetCameraPositionWS());
-                float far = saturate(1.0 - eye / 90.0);                 // the fine layers go first, or they shimmer far off
+                float far = saturate(1.0 - eye / 80.0);
                 float2 fine;
-                float2 slope = Ripples(i.positionWS.xz, _Time.y * _FlowSpeed, far, fine) * _RippleStrength;
+                float t = _Time.y * _FlowSpeed;
+                float2 slope = Ripples(i.positionWS.xz, t, far, fine) * _RippleStrength;
                 float3 n = normalize(float3(-slope.x, 1.0, -slope.y));
 
-                // What lies below, bent by the ripples (never something in front of the water).
+                // What lies below, bent a little (never something in front of the water).
                 float2 screen = i.screenPos.xy / i.screenPos.w;
                 float2 bent = screen + slope * _Refraction * far;
                 float rawBent = SampleSceneDepth(bent);
@@ -151,50 +161,56 @@ Shader "YBR/OzRiver"
                 #endif
                 float3 bed = ComputeWorldSpacePosition(bent, rawForPos, UNITY_MATRIX_I_VP);
                 float column = max(i.positionWS.y - bed.y, 0.0);
-                float path = min(distance(i.positionWS, bed), 6.0);
+                float path = min(distance(i.positionWS, bed), 7.0);
 
-                // The water's own colour by how deep it stands; what is under it dims red first.
+                // The meadow's grass under the water becomes wet sand and pebbles, in the light the scene gave it.
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
-                half3 body = lerp(_Shallow.rgb, _Deep.rgb, 1.0 - exp(-column / _DepthScale));
-                float3 transmit = exp(-_Absorption.xyz * path);
-                half3 colour = below * transmit + body * (1.0 - transmit);
+                float2 stones = Cells(bed.xz * 4.5 + float2(NoiseGrad(bed.xz * 1.3).x, NoiseGrad(bed.zx * 1.3).x) * 1.2, 0.0);
+                half pebble = smoothstep(0.34, 0.2, stones.x) * smoothstep(0.42, 0.62, NoiseGrad(bed.xz * 0.9 + 3.0).x);
+                half grain = NoiseGrad(bed.xz * 18.0).x;
+                half3 bedAlbedo = lerp(_BedColor.rgb * (0.85 + 0.3 * grain), _PebbleColor.rgb * (0.8 + 0.35 * grain), pebble);
+                half lightHere = saturate(dot(below, half3(0.3, 0.55, 0.15)) / 0.3);
+                half grassy = saturate((below.g / (below.r + below.g + below.b + 0.001) - 0.34) * 18.0);
+                below = lerp(below, bedAlbedo * lerp(0.55, 1.0, lightHere), grassy * saturate(column / 0.05));
 
-                // The mirror. Up it goes: the sky, or a bank and the trees on it, if the ray meets one first.
+                // Sun on the bed, focused by the ripples, slowly moving.
+                float2 wavy = bed.xz + 0.5 * sin(bed.zx * 1.3 + _Time.y * 0.3);
+                float2 c1 = Cells(wavy * 1.1 + float2(-t * 0.25, 0.0), _Time.y * 0.7);
+                float2 c2 = Cells(wavy.yx * 1.7 + float2(4.1 - t * 0.3, 2.0), _Time.y * 0.9);
+                half web = (pow(saturate(1.0 - (c1.y - c1.x) * 2.4), 4.0) + pow(saturate(1.0 - (c2.y - c2.x) * 2.4), 4.0) * 0.6) * smoothstep(0.25, 0.7, NoiseGrad(bed.xz * 0.5 + _Time.y * 0.1).x);
+                below += sun.color * web * _Caustics * 0.5 * saturate(column / 0.1) * exp(-column * 0.55);
+
+                // Dimmed crossing the water, red first; the water gives back its own colour for what it took.
+                float3 transmit = exp(-_Absorption.xyz * path);
+                half3 colour = below * transmit + _ScatterColor.rgb * (1.0 - transmit);
+
+                // The sky at a low angle, soft, and a soft shade where the far bank's trees stand over it.
                 float3 r = reflect(-view, n);
                 r.y = abs(r.y);
                 half3 mirror = lerp(_SkyHorizon.rgb, _SkyZenith.rgb, pow(saturate(r.y), 0.55));
                 float3 toSun = sun.direction;
                 float along = saturate(dot(r, toSun));
-                mirror += sun.color * (pow(along, 24.0) * 0.45 + pow(along, 220.0) * 1.6);
+                mirror += sun.color * pow(along, 40.0) * 0.5;
                 float side = r.z >= 0.0 ? 1.0 : -1.0;
                 float reach = (_Centre + side * _BankOff - i.positionWS.z) / (abs(r.z) < 0.001 ? 0.001 * side : r.z);
                 if (reach > 0.0)
-                {
-                    float3 hit = i.positionWS + r * reach;
-                    float lumps = NoiseGrad(float2(hit.x * 0.09, side * 3.0)).x;
-                    float treeTop = _BankHigh + _TreeHigh * (0.45 + 0.6 * lumps);
-                    float height = hit.y - i.positionWS.y;
-                    mirror = lerp(mirror, _Trees.rgb, smoothstep(treeTop + 2.5, treeTop - 2.5, height));
-                    mirror = lerp(mirror, side > 0.0 ? _BankNorth.rgb : _BankSouth.rgb, smoothstep(_BankHigh + 1.2, _BankHigh - 0.6, height));
-                }
+                    mirror = lerp(mirror, _Trees.rgb, 0.8 * smoothstep(22.0, 3.0, r.y * reach));
                 half ndv = saturate(dot(n, view));
-                half fresnel = 0.06 + 0.94 * pow(1.0 - ndv, 3.0);
+                half fresnel = 0.02 + 0.98 * pow(1.0 - ndv, 5.0);
                 colour = lerp(colour, mirror, fresnel);
 
-                // The sun's path: a sharp spark on every wavelet that faces it, twinkling as the chop runs past.
+                // Small sparks of sun on the chop.
                 float3 h = normalize(toSun + view);
-                float3 sparkN = normalize(float3(-fine.x * 0.55, 1.0, -fine.y * 0.55));
-                half glitter = pow(saturate(dot(sparkN, h)), 700.0) * smoothstep(0.35, 0.8, NoiseGrad(i.positionWS.xz * 6.0 + _Time.y * float2(-2.1, 0.7)).x);
+                float3 sparkN = normalize(float3(-fine.x * 0.5, 1.0, -fine.y * 0.5));
+                half glitter = pow(saturate(dot(sparkN, h)), 800.0) * smoothstep(0.4, 0.8, NoiseGrad(i.positionWS.xz * 6.0 + _Time.y * float2(-2.1, 0.7)).x);
                 colour += sun.color * glitter * _Glitter * sun.shadowAttenuation * far;
 
-                // Foam where it laps the banks and stones, broken and carried along.
-                float t = _Time.y * _FlowSpeed;
+                // A thin lap of foam at the very edge.
                 half foamLine = 1.0 - saturate(column / _FoamDepth);
-                half foamNoise = NoiseGrad(i.positionWS.xz * float2(0.9, 2.6) - float2(t * 0.8, 0.0)).x * 0.6 + NoiseGrad(i.positionWS.xz * float2(3.0, 7.0) - float2(t * 1.4, 0.0)).x * 0.4;
-                half foam = saturate(foamLine * 1.7 - foamNoise * 1.1);
-                colour = lerp(colour, _FoamColor.rgb * lerp(0.7, 1.0, sun.shadowAttenuation), foam * 0.8);
+                half foamNoise = NoiseGrad(i.positionWS.xz * float2(1.5, 4.0) - float2(t * 0.8, 0.0)).x;
+                colour = lerp(colour, _FoamColor.rgb, saturate(foamLine * 1.4 - foamNoise * 0.7) * 0.65);
 
-                half alpha = saturate(column / 0.02);
+                half alpha = saturate(column / 0.015);
                 colour = MixFog(colour, i.fog);
                 return half4(colour, alpha);
             }

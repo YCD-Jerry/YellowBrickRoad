@@ -507,6 +507,14 @@ MonoBehaviour:
     m_Key: ch5_narr_sniff
     m_Metadata:
       m_Items: []
+  - m_Id: 2731572099801088
+    m_Key: ch5_lion_012
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2731572229824512
+    m_Key: ch5_lion_011
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

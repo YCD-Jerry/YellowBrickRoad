@@ -283,8 +283,7 @@ MonoBehaviour:
     m_Localized: The Scarecrow and the Tin Woodman, not being made of flesh, were
       not troubled by the scent of the flowers. They brought Dorothy and Toto out
       of the poppies to a pretty spot beside the river, on the soft green grass,
-      where the fresh breeze would waken her. But the Lion had fallen too, only a
-      little way from the end of the field.
+      where the fresh breeze would waken her.
     m_Metadata:
       m_Items: []
   - m_Id: 930078771
@@ -481,14 +480,13 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 934273036
     m_Localized: They followed the soft green grass along the river back to the road
-      of yellow brick, the sun warm on their backs. In Dorothy's pocket lay a little
-      whistle.
+      of yellow brick, the sun warm on their backs.
     m_Metadata:
       m_Items: []
   - m_Id: 934273037
-    m_Localized: 'She thought about the day: a man with no heart had saved a mouse''s
-      life; a coward had swum the great river. And she counted the things that had
-      saved them, every one of them small: a pole, a stork, thousands of mice.'
+    m_Localized: 'She thought about the day: a coward had swum the great river and
+      pushed them all ashore; and two friends the flowers could not touch had carried
+      her out of the poppies.'
     m_Metadata:
       m_Items: []
   - m_Id: 934273038
@@ -588,6 +586,15 @@ MonoBehaviour:
   - m_Id: 2180177965604864
     m_Localized: Toto put his nose in too, sneezed enormously, and looked up at her
       as if it were all her fault.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2731572099801088
+    m_Localized: Hold fast, all of you! I will push!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2731572229824512
+    m_Localized: Here. I ran as hard as I could the moment I smelled it, and very
+      nearly fell in there.
     m_Metadata:
       m_Items: []
   references:

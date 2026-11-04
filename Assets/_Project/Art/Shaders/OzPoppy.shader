@@ -36,6 +36,7 @@ Shader "YBR/OzPoppy"
 
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        #include "OzNearFade.hlsl"
 
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseMap_ST;
@@ -106,7 +107,7 @@ Shader "YBR/OzPoppy"
             float3 stretched = input.positionOS.xyz;
             // The head larger on its stem, as the picture's are.
             float headPart = smoothstep(0.33, 0.42, stretched.y);
-            stretched = float3(0, 0.36, 0) + (stretched - float3(0, 0.36, 0)) * (1.0 + 0.4 * headPart);
+            stretched = float3(0, 0.36, 0) + (stretched - float3(0, 0.36, 0)) * (1.0 + 0.76 * headPart);
             stretched.y += min(stretched.y, 0.36) * (plant.w - 1.0);
             float3 positionWS = TransformObjectToWorld(stretched);
             height = saturate(stretched.y / 0.6);
@@ -204,6 +205,7 @@ Shader "YBR/OzPoppy"
 
             half4 Frag(Varyings input, half facing : VFACE) : SV_Target
             {
+                OzNearFade(input.positionCS);
                 half3 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).rgb;
                 // Red petals to the book's scarlet ("so bright in colour they almost dazzled"), a little lighter or
                 // deeper plant by plant; the black stamens, green stem and leaves are left alone.
@@ -253,6 +255,7 @@ Shader "YBR/OzPoppy"
 
             half Frag(float4 positionCS : SV_POSITION) : SV_Target
             {
+                OzNearFade(positionCS);
                 return positionCS.z;
             }
             ENDHLSL

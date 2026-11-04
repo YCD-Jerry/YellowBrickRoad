@@ -185,3 +185,30 @@
 - 开场第二页不再说「木筏快做好了」，因为现在是玩家自己砍树；`ch5_narr_raft` 说三棵小树都变成了木头。
 - 反过来让画面对上文字：铁皮人举斧赶野猫、砍树枝做小推车，现在都播他的下劈动作（`Chops` 用 A_TinWoodman_Chop；方块版仍是弯腰）。
 - 数量「几千只田鼠」照原著保留（画面里是 40 只，是规模不是动作）。
+
+## 搁置：狮子昏迷、野猫、田鼠女王和小推车（2026-11-04，用户决定，N-48）
+
+用户原话：「我觉得为了方便制作，狮子昏迷那段我们就先删了吧。狮子没有昏迷，也不需要那个野猫还有那些田鼠女王了，这段我们暂且先删了，等以后整个游戏都做完了有精力我再来顾及这一块。多罗西被拯救回来的时候差不多就可以到奥兹城了。」
+
+**新流程：** 多萝西在花田里倒下时，狮子听话地自己跑出花田（原著第八章：叫他能跑多快就跑多快）。稻草人和铁皮人不怕花香，把多萝西和托托抬到河边草地。她醒来，问狮子在哪，狮子就在旁边（新词 `ch5_lion_011`）。大家一起走上黄砖路往北，第五章结束，下一步就是翡翠城。本文件上面 5-5、5-6 和相关表格写的是搁置前的版本，留作恢复时的参考。
+
+**怎么恢复（全部在 git 历史里）：**
+
+- 最后一版完整流程的提交是 `8023bfee`（代码和字符串），`git show 8023bfee:Assets/_Project/Scripts/Narrative/Ch5Director.cs` 里的 `TheWildcat`、`TheMice`、`MiceHaul`、`MouseLeaves`、`ThePoppies` 里狮子躺下的部分；Ch5Builder 里相应的 `Spot`、`Set` 和常量（`k_LionSleeps`、`k_QueenFrom/To`、`k_WildcatFrom/Flee`、`k_TruckAt`、`k_LionSetDown`）。
+- 字符串从 `git show 8023bfee:Assets/_Project/Localization/Source/Ch5.tsv` 拿：`ch5_spk_queen`、`ch5_queen_001..009`、`ch5_tin_007..012`、`ch5_sc_008`、`ch5_sc_009`、`ch5_sc_009b`、`ch5_dor_013..016`、`ch5_lion_006..009`、`ch5_narr_fled`、`ch5_narr_lion_asleep`、`ch5_obj_wildcat`、`ch5_obj_watch`、`ch5_prompt_wildcat`、`ch5_hint_wildcat`。只拿这些 key，不要整张表还原：用户在 story_editor 里改过的字不能丢。`ch5_end_1`、`ch5_end_2`、`ch5_narr_carry` 改写过，要配回去。
+- 美术没删：`OzProps5.BuildWildcat`、`BuildMouse`、`BuildMouseTruck`、`BuildWhistle` 和模型（ART-171、171b、172）都在，只是场景不再调用；`Scurry.cs` 也留着。
+- 抓尾巴（`ch5_obj_tail`、`ch5_prompt_tail`、`ch5_hint_tail`、`ch5_lion_004`）是另一件事，用户明确否定（N-46），不恢复：狮子在水里用头和身体推木筏。
+
+**影响：** 第六章和成就的文字里没有田鼠（`Ch6.tsv`、`UI.tsv` 已查）。原著第十四章他们在温基国迷路时，靠哨子叫来田鼠，女王告诉多萝西金帽能召飞猴。做到那段时要另想办法（原著里帽子衬里写着咒语，多萝西可以自己读到），`docs/chapters/ch7_plan.md` 已加注。第七章狼和乌鸦的“温和处理”原本以野猫为先例，现在没有这个先例了，仍要用户点头。
+
+## 木筏站位（N-42，2026-11-04）
+
+占位木筏 4.5 x 6.4 x 0.4 m（宽、长、高），原点在底面中心，船头 +z，Tripo 版本（ART-233）到货后原位替换，尺寸不变。
+
+| 谁 | 本地 x, z | 占地 |
+|---|---|---|
+| 多萝西 | -0.2, 0.9 | 约 0.5 x 0.5 |
+| 托托 | 0.75, 0.5 | 约 0.3 x 0.6 |
+| 稻草人 | -1.72, 2.3 | 约 0.6 x 0.5，撑杆在筏外 0.12 m |
+| 铁皮人 | 1.72, 2.3 | 约 0.6 x 0.5，撑杆在筏外 0.12 m |
+| 狮子 | 0, -1.75 | 约 0.8 x 2.6 |

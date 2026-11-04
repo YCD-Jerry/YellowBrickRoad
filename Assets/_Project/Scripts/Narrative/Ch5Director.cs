@@ -40,15 +40,13 @@ namespace YBR.Narrative
         [SerializeField] Transform m_DrowsyFrom;
         [SerializeField] Transform m_DrowsyTo;
         [SerializeField] Transform m_TotoSleeps;
-        [SerializeField] Transform m_LionSleeps;
         [SerializeField] Transform m_WakeSpot;
         [SerializeField] Transform m_WakeToto;
         [SerializeField] Transform m_WakeScarecrow;
         [SerializeField] Transform m_WakeTin;
-        [SerializeField] Transform m_QueenFrom;
-        [SerializeField] Transform m_QueenTo;
-        [SerializeField] Transform m_WildcatFlee;
-        [SerializeField] Transform m_LionSetDown;
+        [SerializeField] Transform m_WakeLion;
+        [Tooltip("On the raft, behind its stern, under water: the Lion's feet while he pushes.")]
+        [SerializeField] Transform m_LionPush;
         [SerializeField] Transform m_ChapterEnd;
 
         [Header("The Scarecrow")]
@@ -71,8 +69,6 @@ namespace YBR.Narrative
         [SerializeField] CompanionFollower m_LionFollower;
         [SerializeField] NavMeshAgent m_LionAgent;
         [SerializeField] Transform m_LionVisual;
-        [Tooltip("On his tail: take hold while he swims.")]
-        [SerializeField] Interactable m_GrabTail;
 
         [Header("The raft")]
         [SerializeField] Transform[] m_RaftTrees;
@@ -80,8 +76,6 @@ namespace YBR.Narrative
         [SerializeField] Interactable[] m_ChopTrees;
         [SerializeField] Transform[] m_ChopStands;
         [SerializeField] Transform m_Raft;
-        [Tooltip("The logs, hidden until each tree is down.")]
-        [SerializeField] GameObject[] m_RaftLogs;
         [Tooltip("Dorothy, Toto, the Scarecrow, the Tin Woodman, the Lion.")]
         [SerializeField] Transform[] m_RaftSeats;
         [SerializeField] Interactable m_BoardRaft;
@@ -92,6 +86,8 @@ namespace YBR.Narrative
         [SerializeField] Transform m_PoleStuck;
         [SerializeField] Transform m_PoleScarecrow;
         [SerializeField] Transform m_PoleTin;
+        /// <summary>A little smoke where a felled tree goes, and where the raft comes (the user: a sudden vanishing is against physics).</summary>
+        [SerializeField] ParticleSystem m_Smoke;
 
         [Header("The river")]
         [SerializeField] GameObject m_RiverWallSouth;
@@ -103,15 +99,8 @@ namespace YBR.Narrative
         [SerializeField] Transform m_Stork;
         [SerializeField] Transform m_StorkGrip;
         [SerializeField] StorkFlight m_StorkFlight;
-        [SerializeField] Transform m_Wildcat;
-        [SerializeField] Interactable m_DriveWildcat;
         /// <summary>The big bloom by the bank: nothing asks her to smell it (hidden achievement).</summary>
         [SerializeField] Interactable m_SniffPoppy;
-        [SerializeField] Transform m_MouseTemplate;
-        [SerializeField] Transform m_Queen;
-        [SerializeField] Transform m_Truck;
-        [SerializeField] Transform m_TruckBed;
-        [SerializeField] GameObject m_Whistle;
 
         [Header("Storybook illustrations (ART queue; empty until painted)")]
         [SerializeField] Texture2D m_IntroArt;
@@ -122,10 +111,8 @@ namespace YBR.Narrative
         static LocalizedString TinMan => L("ch5_spk_tinman");
         static LocalizedString Scarecrow => L("ch5_spk_scarecrow");
         static LocalizedString Stork => L("ch5_spk_stork");
-        static LocalizedString Queen => L("ch5_spk_queen");
 
         readonly Dictionary<Transform, Transform> m_HomeParents = new();
-        readonly List<Transform> m_Mice = new();
         Vector3 m_BankReturn;
         bool m_OnRaft;
         Transform m_DorothyBody;
@@ -150,12 +137,8 @@ namespace YBR.Narrative
                     spot.enabled = false;
             if (m_SniffPoppy != null)
                 m_SniffPoppy.Interacted += SniffedPoppy;
-            foreach (var spot in new[] { m_BoardRaft, m_GrabTail, m_DriveWildcat })
-                if (spot != null)
-                    spot.enabled = false;
-            foreach (var log in m_RaftLogs)
-                if (log != null)
-                    log.SetActive(false);
+            if (m_BoardRaft != null)
+                m_BoardRaft.enabled = false;
             m_Raft.gameObject.SetActive(false);
             foreach (var who in new[] { Player, m_Toto.transform, m_Scarecrow, m_TinMan, m_Lion })
                 m_HomeParents[who] = who.parent;
@@ -207,12 +190,7 @@ namespace YBR.Narrative
             yield return WaitForInteract(m_BoardRaft, L("ch5_hint_board"));
             m_Hud.ClearObjective();
             yield return TheCrossing();
-            m_Hud.SetObjective(L("ch5_obj_tail"));
-            m_Interactor.enabled = true;            // she stands still on the raft, but can reach for his tail
-            yield return WaitForInteract(m_GrabTail, L("ch5_hint_tail"));
-            m_Interactor.enabled = false;
-            m_Hud.ClearObjective();
-            yield return TheTow();
+            yield return ThePush();
 
             // 5-3 Back along the bank: the stork.
             m_Hud.SetObjective(L("ch5_obj_back"));
@@ -229,13 +207,7 @@ namespace YBR.Narrative
             yield return ThePoppies();
             m_Hud.ClearObjective();
 
-            // 5-5 The Queen of the Field Mice and the wildcat.
-            yield return TheWildcat();
-
-            // 5-6 The mice haul the Lion out.
-            yield return TheMice();
-
-            // 5-7 On north along the road.
+            // 5-5 On north along the road. (The Lion's sleep, the wildcat and the mice are set aside: docs/chapters/ch5_poppy_field.md.)
             m_Hud.SetObjective(L("ch5_obj_onward"));
             Mark(m_ChapterEnd);
             yield return Musing(5f, (Lion, L("ch5_lion_010")), (Dorothy, L("ch5_dor_018")), (Scarecrow, L("ch5_sc_010")));
@@ -502,18 +474,10 @@ namespace YBR.Narrative
             if (m_RaftTreeTrunks[index] != null)
                 m_RaftTreeTrunks[index].enabled = false;
             yield return new WaitForSeconds(0.5f);
-            // He trims it and carries the logs down to the water (shown: the tree goes, logs appear on the raft).
+            // He trims it and carries it down to the water: it goes in a little smoke; the raft comes when all three are down.
+            PuffOfSmoke(tree.position + away * 3f);
+            yield return new WaitForSeconds(0.25f);
             tree.gameObject.SetActive(false);
-            if (!m_Raft.gameObject.activeSelf)
-            {
-                m_Raft.gameObject.SetActive(true);
-                m_BoardRaft.enabled = false;
-            }
-            int perTree = Mathf.CeilToInt(m_RaftLogs.Length / (float)m_RaftTrees.Length);
-            for (int i = index * perTree; i < Mathf.Min(m_RaftLogs.Length, (index + 1) * perTree); i++)
-                if (m_RaftLogs[i] != null)
-                    m_RaftLogs[i].SetActive(true);
-            AudioDirector.PlayAt("SFX-25", m_Raft.position, 0.5f);
             if (index == 1)
                 yield return Musing(4f, (Scarecrow, L("ch5_sc_002")));
         }
@@ -642,9 +606,11 @@ namespace YBR.Narrative
         {
             SetPlayerControl(false);
             StayAll();
-            foreach (var log in m_RaftLogs)
-                if (log != null)
-                    log.SetActive(true);
+            // All of it at once, when all three trees are down (the user, N-42).
+            PuffOfSmoke(m_Raft.position + Vector3.up * 0.3f);
+            AudioDirector.PlayAt("SFX-25", m_Raft.position, 0.5f);
+            yield return new WaitForSeconds(0.25f);
+            m_Raft.gameObject.SetActive(true);
             yield return Face(Player, m_Raft.position, 0.3f);
             yield return Conversation((TinMan, L("ch5_tin_003")), (Dorothy, L("ch5_dor_002")));
             SetPlayerControl(true);
@@ -652,8 +618,17 @@ namespace YBR.Narrative
 
         // ---- 5-2 ----
 
-        /// <summary>The raft moves through points, bobbing a little on the water.</summary>
-        IEnumerator RaftAlong(IList<Transform> points, float speed, float turnDegrees = 60f)
+        void PuffOfSmoke(Vector3 at)
+        {
+            if (m_Smoke == null)
+                return;
+            m_Smoke.transform.position = at;
+            m_Smoke.Play();
+            AudioDirector.PlayAt("SFX-34_vanish_a", at, 0.45f);
+        }
+
+        /// <summary>The raft moves through points, bobbing a little on the water and slowly turning its bow the way it is going.</summary>
+        IEnumerator RaftAlong(IList<Transform> points, float speed, float turnDegrees = 25f)
         {
             float bob = 0f;
             foreach (var point in points)
@@ -673,21 +648,21 @@ namespace YBR.Narrative
                     }
                     var next = m_Raft.position + offset.normalized * step;
                     next.y = y;
-                    m_Raft.position = next;
+                    m_Raft.SetPositionAndRotation(next, Quaternion.RotateTowards(m_Raft.rotation, Quaternion.LookRotation(offset), turnDegrees * Time.deltaTime));
                     yield return null;
                 }
             }
         }
 
         /// <summary>A pole in a hand: shown, held upright, dipping into the water with each push.</summary>
-        IEnumerator Poling(Transform pole, Transform holder, float seconds)
+        IEnumerator Poling(Transform pole, Transform holder, float side, float seconds)
         {
             pole.gameObject.SetActive(true);
             pole.SetParent(holder, true);
             for (float t = 0f; t < seconds; t += Time.deltaTime)
             {
                 float k = 0.5f + 0.5f * Mathf.Sin(t * 2.4f);
-                pole.position = holder.position + holder.right * 0.45f + Vector3.up * Mathf.Lerp(-1.4f, -0.7f, k);
+                pole.position = holder.position + holder.right * side * 0.65f + Vector3.up * Mathf.Lerp(-1.4f, -0.7f, k);
                 pole.rotation = holder.rotation * Quaternion.Euler(Mathf.Lerp(-18f, 12f, k), 0f, 0f);
                 yield return null;
             }
@@ -727,8 +702,8 @@ namespace YBR.Narrative
             SeatDorothy(m_RaftSeats[0]);
 
             // Poling across: both poles dip, the raft slides north.
-            var polingScarecrow = StartCoroutine(Poling(m_PoleScarecrow, m_Scarecrow, 7.5f));
-            var polingTin = StartCoroutine(Poling(m_PoleTin, m_TinMan, 60f));
+            var polingScarecrow = StartCoroutine(Poling(m_PoleScarecrow, m_Scarecrow, -1f, 7.5f));
+            var polingTin = StartCoroutine(Poling(m_PoleTin, m_TinMan, 1f, 60f));
             yield return RaftAlong(m_RaftRoute, 1.2f);
             yield return polingScarecrow;
             // The pole sticks fast in the mud; he hangs on it while the raft goes on without him.
@@ -749,48 +724,39 @@ namespace YBR.Narrative
             StopCoroutine(polingTin);
             m_PoleTin.gameObject.SetActive(false);
             yield return drifting;
-            // He springs off the stern and swims; his tail streams behind him, within her reach.
-            m_Lion.SetParent(m_HomeParents[m_Lion], true);
-            var splash = m_Raft.position + m_Raft.forward * -1.9f;
-            splash.y = m_Raft.position.y - 0.75f;
-            yield return Glide(m_Lion, new[] { splash }, 3f, ground: false);
-            AudioDirector.PlayAt("SFX-23", splash, 0.9f);
-            yield return Face(m_Lion, m_RaftTow[0].position, 0.3f);
-            yield return Conversation((Lion, L("ch5_lion_004")));
+            // Over the stern and into the water behind it, facing the way it must go.
+            yield return Glide(m_Lion, new[] { m_Raft.TransformPoint(0f, 0.4f, -3.4f), m_LionPush.position }, 3f, ground: false);
+            m_Lion.SetParent(m_LionPush, true);
+            m_Lion.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            AudioDirector.PlayAt("SFX-23", m_LionPush.position, 0.9f);
+            yield return Conversation((Lion, L("ch5_lion_012")));
         }
 
         /// <summary>
-        /// The Tin Woodman takes his tail (the player's F; book VIII), the Lion swims hard for the north
-        /// bank, towing the raft, and everyone steps ashore far downstream; the Scarecrow is left midstream.
+        /// The Lion swims behind the raft and pushes it with his head and chest (the user, N-46; the book has them hold his
+        /// tail) for the north bank. She stands aboard and looks where she likes; everyone steps ashore far downstream, and
+        /// the Scarecrow is left midstream.
         /// </summary>
-        IEnumerator TheTow()
+        IEnumerator ThePush()
         {
-            yield return Face(Player, m_Lion.position, 0.25f);
-            // The Lion leads; the raft follows a length behind, both on the water.
-            var lead = new List<Vector3>();
-            foreach (var p in m_RaftTow)
-            {
-                var ahead = p.position;
-                ahead.y = m_Raft.position.y - 0.75f;
-                lead.Add(ahead);
-            }
-            lead[lead.Count - 1] = new Vector3(m_Landing.position.x - 1.5f, m_Raft.position.y - 0.4f, m_Landing.position.z - 1.4f);
-            var swim = StartCoroutine(Glide(m_Lion, lead, 1.9f, ground: false));
-            yield return RaftAlong(m_RaftTow, 1.7f);
-            yield return swim;
+            yield return RaftAlong(m_RaftTow, 1.7f, 40f);
             AudioDirector.PlayAt("SFX-23", m_Raft.position, 0.5f);
             // Ashore: the walls back, everyone onto the bank and the mesh there.
             var landing = m_Landing.position;
             var facing = Quaternion.Euler(0f, -90f, 0f);     // west, back toward the road
             m_Toto.Stay();
-            yield return Unseat(m_Toto.transform, m_Toto.Agent, landing + new Vector3(1.0f, 0f, 0.5f));
-            yield return Unseat(m_TinMan, m_TinAgent, landing + new Vector3(2.2f, 0f, 1.6f));
+            yield return Unseat(m_Toto.transform, m_Toto.Agent, landing + new Vector3(1.0f, 0f, 0.5f), 0.9f);
+            yield return Unseat(m_TinMan, m_TinAgent, landing + new Vector3(2.2f, 0f, 1.6f), 0.9f);
             UnseatDorothy(landing, facing);
             m_BankReturn = Grounded(landing);
             m_RiverWallSouth.SetActive(true);
             m_RiverWallNorth.SetActive(true);
-            // The Lion climbs out and shakes the water off.
-            yield return Glide(m_Lion, new[] { Grounded(landing + new Vector3(-2.4f, 0f, 1.2f)) }, 2.5f);
+            // The Lion swims round the raft, climbs out and shakes the water off.
+            m_Lion.SetParent(m_HomeParents[m_Lion], true);
+            var round = m_Raft.position + m_Raft.right * 3.4f;
+            round.y = m_Lion.position.y;
+            yield return Glide(m_Lion, new[] { round, round + m_Raft.forward * 4f }, 2.5f, ground: false);
+            yield return Glide(m_Lion, new[] { Grounded(landing + new Vector3(3.4f, 0f, 1.2f)) }, 2.5f, ground: false);
             for (float t = 0f; t < 0.8f; t += Time.deltaTime)
             {
                 m_LionVisual.localRotation = Quaternion.Euler(0f, 0f, 12f * Mathf.Sin(t * 40f));
@@ -920,11 +886,11 @@ namespace YBR.Narrative
             StayAll();
             m_Hud.Say(Dorothy, L("ch5_dor_010"), 3f);
             yield return new WaitForSeconds(1.2f);
-            var lionBed = Grounded(m_LionSleeps.position);
+            // The Lion, told to run for it (book VIII), bounds away for the road.
             m_LionFollower.Stay();
             m_LionFollower.enabled = false;
             m_LionAgent.enabled = false;
-            StartCoroutine(Glide(m_Lion, new[] { lionBed }, 2.2f));
+            StartCoroutine(Glide(m_Lion, new[] { Grounded(m_WakeLion.position) }, 6f));
             yield return m_Hud.FadeTo(1f, 2.2f);
             // The fade runs on unscaled time, so the menu may be open now: wait for it before time comes back.
             yield return new WaitUntil(() => !GamePause.IsPaused);
@@ -946,12 +912,15 @@ namespace YBR.Narrative
             OntoNavMesh(m_ScarecrowAgent, m_Scarecrow.position);
             m_TinMan.SetPositionAndRotation(Grounded(m_WakeTin.position), Quaternion.LookRotation(Vector3.ProjectOnPlane(Player.position - m_WakeTin.position, Vector3.up)));
             OntoNavMesh(m_TinAgent, m_TinMan.position);
-            m_Lion.SetPositionAndRotation(lionBed, Quaternion.Euler(0f, 20f, 0f));
-            m_LionVisual.localRotation = Quaternion.Euler(0f, 0f, 78f);
+            m_Lion.SetPositionAndRotation(Grounded(m_WakeLion.position), Quaternion.LookRotation(Vector3.ProjectOnPlane(Player.position - m_WakeLion.position, Vector3.up)));
+            OntoNavMesh(m_LionAgent, m_Lion.position);
             m_Asleep = false;
             yield return m_Hud.FadeTo(0f, 1.8f);
-            yield return Conversation((Dorothy, L("ch5_dor_011")), (Scarecrow, L("ch5_sc_007")), (TinMan, L("ch5_tin_006")), (Dorothy, L("ch5_dor_012")));
-            yield return m_Hud.ShowNarration(null, L("ch5_narr_lion_asleep"));
+            yield return Conversation((Dorothy, L("ch5_dor_011")), (Scarecrow, L("ch5_sc_007")), (TinMan, L("ch5_tin_006")), (Dorothy, L("ch5_dor_012")), (Lion, L("ch5_lion_011")), (Dorothy, L("ch5_dor_017")));
+            m_LionFollower.enabled = true;
+            m_TotoAnim?.SetSitting(false);
+            FollowAll();
+            SetPlayerControl(true);
         }
 
         IEnumerator TotoSleeps()
@@ -962,201 +931,6 @@ namespace YBR.Narrative
             yield return Glide(m_Toto.transform, new[] { bed }, 2f);
             m_TotoAnim?.SetSitting(true);
             yield return LieDown(m_Toto.transform, m_Toto.Agent, 80f, 0.8f);
-        }
-
-        // ---- 5-5 ----
-
-        /// <summary>
-        /// A wildcat chases a tiny grey mouse across the grass; the Tin Woodman stands in its way (the
-        /// player's F) and swings his axe, and it flees (the book has him cut its head off; here it runs).
-        /// The mouse is the Queen of all the field mice, and she promises to repay him.
-        /// </summary>
-        IEnumerator TheWildcat()
-        {
-            SetPlayerControl(false);
-            StayAll();
-            m_Queen.gameObject.SetActive(true);
-            m_Queen.position = Grounded(m_QueenFrom.position);
-            m_Wildcat.gameObject.SetActive(true);
-            var stop = Grounded(m_QueenTo.position);
-            var queenRun = StartCoroutine(Glide(m_Queen, new[] { stop }, 2.6f));
-            var catChase = StartCoroutine(Glide(m_Wildcat, new[] { Grounded(stop + new Vector3(2.6f, 0f, 1.2f)) }, 3.3f));
-            yield return Face(Player, m_Wildcat.position, 0.3f);
-            yield return queenRun;
-            // The Tin Woodman steps between them.
-            m_TinFollower.MoveTo(Grounded(stop + new Vector3(1.2f, 0f, 0.4f)), true);
-            yield return WaitUntilOrTimeout(() => m_TinFollower.HasArrived, 4f);
-            m_TinFollower.Stay();
-            yield return catChase;
-            yield return Face(m_TinMan, m_Wildcat.position, 0.25f);
-            yield return Face(m_Wildcat, m_TinMan.position, 0.25f);
-            yield return Conversation((TinMan, L("ch5_tin_007")));
-            SetPlayerControl(true);
-            m_Hud.SetObjective(L("ch5_obj_wildcat"));
-            yield return WaitForInteract(m_DriveWildcat, L("ch5_hint_wildcat"));
-            m_Hud.ClearObjective();
-            SetPlayerControl(false);
-            yield return Face(Player, m_Wildcat.position, 0.25f);
-            yield return Chops(m_Wildcat.position, 2);
-            AudioDirector.PlayAt("SFX-23", m_Wildcat.position, 0.6f);
-            yield return Glide(m_Wildcat, new[] { Grounded(m_Wildcat.position + new Vector3(3f, 0f, 2f)), Grounded(m_WildcatFlee.position) }, 7f);
-            m_Wildcat.gameObject.SetActive(false);
-            yield return m_Hud.ShowNarration(null, L("ch5_narr_fled"));
-            // The Queen comes out and speaks.
-            yield return Face(m_TinMan, m_Queen.position, 0.3f);
-            yield return Face(Player, m_Queen.position, 0.3f);
-            yield return Face(m_Queen, m_TinMan.position, 0.3f);
-            yield return Conversation((Queen, L("ch5_queen_001")), (TinMan, L("ch5_tin_008")), (Queen, L("ch5_queen_002")), (TinMan, L("ch5_tin_009")),
-                (Queen, L("ch5_queen_003")), (TinMan, L("ch5_tin_010")));
-            // Toto sees the mouse and would chase it; she holds him.
-            m_TotoBark.Bark();
-            yield return Conversation((Dorothy, L("ch5_dor_013")), (Queen, L("ch5_queen_004")));
-        }
-
-        // ---- 5-6 ----
-
-        /// <summary>
-        /// The Queen's call brings the field mice running; the Scarecrow's idea, the Tin Woodman's
-        /// truck; the mice are harnessed and haul the sleeping Lion out of the poppies to the green bank.
-        /// She can walk about and watch; the camera is hers. The Lion wakes, the Queen gives the whistle.
-        /// </summary>
-        IEnumerator TheMice()
-        {
-            yield return Conversation((Queen, L("ch5_queen_005")));
-            // Mice from every side.
-            var gather = Grounded(m_QueenTo.position);
-            const int count = 40;
-            var runs = new List<Coroutine>();
-            for (int i = 0; i < count; i++)
-            {
-                var mouse = Instantiate(m_MouseTemplate, m_MouseTemplate.parent);
-                mouse.name = "SM_FieldMouse";
-                mouse.gameObject.SetActive(true);
-                float angle = i * 137.5f * Mathf.Deg2Rad;
-                float radius = 7f + 6f * ((i * 7919) % 100) / 100f;
-                mouse.position = Grounded(gather + new Vector3(Mathf.Cos(angle) * radius, 0f, Mathf.Abs(Mathf.Sin(angle)) * radius + 0.5f));
-                var ring = gather + new Vector3(Mathf.Cos(angle) * (1.2f + 0.6f * (i % 3)), 0f, Mathf.Abs(Mathf.Sin(angle)) * (1.2f + 0.6f * (i % 3)) + 0.3f);
-                runs.Add(StartCoroutine(Glide(mouse, new[] { Grounded(ring) }, 2.2f + 0.3f * (i % 4))));
-                m_Mice.Add(mouse);
-            }
-            foreach (var run in runs)
-                yield return run;
-            yield return Conversation((Queen, L("ch5_queen_006")), (Scarecrow, L("ch5_sc_008")), (Queen, L("ch5_queen_007")), (Scarecrow, L("ch5_sc_009")), (TinMan, L("ch5_tin_011")));
-            // The truck: he chops at the trees' leavings, and the little truck stands ready.
-            SetPlayerControl(true);
-            m_Hud.SetObjective(L("ch5_obj_watch"));
-            m_TinFollower.MoveTo(Grounded(m_Truck.position + new Vector3(-1.6f, 0f, 0f)), false);
-            yield return WaitUntilOrTimeout(() => m_TinFollower.HasArrived, 6f);
-            m_TinFollower.Stay();
-            yield return Face(m_TinMan, m_Truck.position, 0.3f);
-            yield return Chops(m_Truck.position, 4);
-            m_Truck.gameObject.SetActive(true);
-            m_Truck.rotation = Quaternion.Euler(0f, 90f, 0f);     // its shaft toward the poppies (east)
-            AudioDirector.PlayAt("SFX-25", m_Truck.position, 0.6f);
-            // Harnessed in ranks before the shaft: the mice take their places and the truck rolls to the Lion.
-            // Pulled up alongside him on the river side, the team past him, so no mouse runs through the Lion.
-            var lionBed = m_Lion.position;
-            var toLion = new Vector3(lionBed.x, 0f, lionBed.z - 2.0f);
-            yield return MiceHaul(Grounded(toLion), Quaternion.Euler(0f, 90f, 0f), 1.4f);
-            // The Lion is rolled onto the truck.
-            m_Lion.SetParent(m_TruckBed, true);
-            for (float t = 0f; t < 0.9f; t += Time.deltaTime)
-            {
-                float k = Mathf.SmoothStep(0f, 1f, t / 0.9f);
-                m_Lion.localPosition = Vector3.Lerp(m_Lion.localPosition, Vector3.zero, k);
-                m_Lion.localRotation = Quaternion.Slerp(m_Lion.localRotation, Quaternion.Euler(0f, 90f, 0f), k);
-                yield return null;
-            }
-            m_Lion.SetLocalPositionAndRotation(Vector3.zero, Quaternion.Euler(0f, 90f, 0f));
-            // Back west to the grass, the truck turned round, the mice pulling.
-            var setDown = Grounded(m_LionSetDown.position);
-            yield return MiceHaul(new Vector3(setDown.x + 1.2f, setDown.y, setDown.z), Quaternion.Euler(0f, -90f, 0f), 1.0f);
-            m_Lion.SetParent(m_HomeParents[m_Lion], true);
-            m_Lion.SetPositionAndRotation(setDown, Quaternion.Euler(0f, -40f, 0f));
-            m_Lion.position = Grounded(m_Lion.position);
-            m_Hud.ClearObjective();
-            SetPlayerControl(false);
-            StayAll();
-            yield return Face(Player, m_Lion.position, 0.3f);
-            // The mice scatter home; the Queen stays a moment.
-            foreach (var mouse in m_Mice)
-            {
-                float angle = (mouse.GetInstanceID() % 360) * Mathf.Deg2Rad;
-                StartCoroutine(MouseLeaves(mouse, Grounded(mouse.position + new Vector3(Mathf.Cos(angle) * 14f, 0f, 6f + Mathf.Abs(Mathf.Sin(angle)) * 14f))));
-            }
-            yield return Conversation((Queen, L("ch5_queen_008")), (Dorothy, L("ch5_dor_014")), (Queen, L("ch5_queen_009")));
-            m_Whistle.SetActive(true);
-            yield return Conversation((Dorothy, L("ch5_dor_015")));
-            yield return MouseLeaves(m_Queen, Grounded(m_Queen.position + new Vector3(6f, 0f, 9f)));
-            // The Lion wakes, after a while.
-            yield return new WaitForSeconds(2f);
-            for (float t = 0f; t < 1.0f; t += Time.deltaTime)
-            {
-                m_LionVisual.localRotation = Quaternion.Slerp(Quaternion.Euler(0f, 0f, 78f), Quaternion.identity, Mathf.SmoothStep(0f, 1f, t));
-                yield return null;
-            }
-            m_LionVisual.localRotation = Quaternion.identity;
-            OntoNavMesh(m_LionAgent, m_Lion.position);
-            m_LionFollower.enabled = true;
-            yield return Face(m_Lion, Player.position, 0.3f);
-            yield return Conversation((Lion, L("ch5_lion_006")), (Dorothy, L("ch5_dor_016")), (Lion, L("ch5_lion_007")), (Scarecrow, L("ch5_sc_009b")),
-                (TinMan, L("ch5_tin_012")), (Lion, L("ch5_lion_009")), (Dorothy, L("ch5_dor_017")));
-            m_Whistle.SetActive(false);        // into her pocket; it comes out again in a later chapter
-            m_TotoAnim?.SetSitting(false);
-            FollowAll();
-            SetPlayerControl(true);
-        }
-
-        /// <summary>The mice form ranks before the truck's shaft and the whole team moves to <paramref name="to"/>, the truck facing <paramref name="facing"/>.</summary>
-        IEnumerator MiceHaul(Vector3 to, Quaternion facing, float speed)
-        {
-            var forward = facing * Vector3.forward;
-            var right = facing * Vector3.right;
-            // Ranks: 8 across, 5 deep, ahead of the shaft.
-            var runs = new List<Coroutine>();
-            for (int i = 0; i < m_Mice.Count; i++)
-            {
-                int rank = i / 8, file = i % 8;
-                var slot = m_Truck.position + forward * (1.9f + rank * 0.35f) + right * (-0.7f + file * 0.2f);
-                // Round the truck's near side, not through it (or the Lion lying on it).
-                var beside = m_Truck.position + right * (file < 4 ? -1.2f : 1.2f) + forward * (0.4f + rank * 0.35f);
-                runs.Add(StartCoroutine(Glide(m_Mice[i], new[] { Grounded(beside), Grounded(slot) }, 3f)));
-            }
-            var truckTurn = m_Truck.rotation;
-            for (float t = 0f; t < 0.6f; t += Time.deltaTime)
-            {
-                m_Truck.rotation = Quaternion.Slerp(truckTurn, facing, Mathf.SmoothStep(0f, 1f, t / 0.6f));
-                yield return null;
-            }
-            m_Truck.rotation = facing;
-            foreach (var run in runs)
-                yield return run;
-            // All together: the truck and every mouse keep their offsets while the team moves.
-            var offsets = new List<Vector3>();
-            foreach (var mouse in m_Mice)
-                offsets.Add(mouse.position - m_Truck.position);
-            while (true)
-            {
-                var offset = to - m_Truck.position;
-                offset.y = 0f;
-                float step = speed * Time.deltaTime;
-                bool last = offset.magnitude <= step;
-                var next = last ? to : m_Truck.position + offset.normalized * step;
-                next = Grounded(next);
-                var delta = next - m_Truck.position;
-                m_Truck.position = next;
-                for (int i = 0; i < m_Mice.Count; i++)
-                    m_Mice[i].position = Grounded(m_Mice[i].position + delta);
-                if (last)
-                    break;
-                yield return null;
-            }
-        }
-
-        IEnumerator MouseLeaves(Transform mouse, Vector3 to)
-        {
-            yield return Glide(mouse, new[] { to }, 3.5f);
-            mouse.gameObject.SetActive(false);
         }
     }
 }

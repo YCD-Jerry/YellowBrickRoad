@@ -1,0 +1,25 @@
+SM_Tree_Round_LOD2 / Forest_TreeFar_Round_2_B / YBR/OzFoliage / RGBA(1.060, 1.040, 0.860, 1.000) / T_Tree_Round_Far2
+SM_Tree_Tall_LOD0 / Forest_Tree_Tall_B / YBR/OzFoliage / RGBA(1.060, 1.040, 0.860, 1.000) / T_Tree_Tall_BaseColor
+SM_Tree_Birch_LOD0 / Forest_Tree_Birch_C / YBR/OzFoliage / RGBA(0.840, 0.920, 0.880, 1.000) / T_Tree_Birch_BaseColor
+SM_Tree_Tall_LOD2 / Forest_TreeFar_Tall_2_A / YBR/OzFoliage / RGBA(1.000, 1.000, 1.000, 1.000) / T_Tree_Tall_Far2
+SM_Tree_Birch_LOD2 / Forest_TreeFar_Birch_2_C / YBR/OzFoliage / RGBA(0.840, 0.920, 0.880, 1.000) / T_Tree_Birch_Far2
+SM_Tree_Round_LOD2 / Forest_TreeFar_Round_2_A / YBR/OzFoliage / RGBA(1.000, 1.000, 1.000, 1.000) / T_Tree_Round_Far2
+SM_Tree_Round_LOD1 / Forest_TreeFar_Round_1_A / YBR/OzFoliage / RGBA(1.000, 1.000, 1.000, 1.000) / T_Tree_Round_Far1
+SM_Tree_Fruit_LOD2 / Forest_TreeFar_Fruit_2_C / YBR/OzFoliage / RGBA(0.840, 0.920, 0.880, 1.000) / T_Tree_Fruit_Far2
+SM_Tree_Fruit_LOD0 / Forest_Tree_Fruit_C / YBR/OzFoliage / RGBA(0.840, 0.920, 0.880, 1.000) / T_Tree_Fruit_BaseColor
+SM_Tree_Round_LOD1 / Forest_TreeFar_Round_1_B / YBR/OzFoliage / RGBA(1.060, 1.040, 0.860, 1.000) / T_Tree_Round_Far1
+SM_Tree_Fruit_LOD1 / Forest_TreeFar_Fruit_1_C / YBR/OzFoliage / RGBA(0.840, 0.920, 0.880, 1.000) / T_Tree_Fruit_Far1
+SM_Tree_Fruit_LOD2 / Forest_TreeFar_Fruit_2_A / YBR/OzFoliage / RGBA(1.000, 1.000, 1.000, 1.000) / T_Tree_Fruit_Far2
+SM_Tree_Round_LOD0 / Forest_Tree_Round_B / YBR/OzFoliage / RGBA(1.060, 1.040, 0.860, 1.000) / T_Tree_Round_BaseColor
+SM_Tree_Round_LOD0 / Forest_Tree_Round / YBR/OzFoliage / RGBA(1.000, 1.000, 1.000, 1.000) / T_Tree_Round_BaseColor
+SM_Tree_Fruit_LOD0 / Forest_Tree_Fruit / YBR/OzFoliage / RGBA(1.000, 1.000, 1.000, 1.000) / T_Tree_Fruit_BaseColor
+SM_Tree_Pine_LOD2 / Forest_TreeFar_Pine_2_B / YBR/OzFoliage / RGBA(1.060, 1.040, 0.860, 1.000) / T_Tree_Pine_Far2
+SM_Tree_Fruit_LOD1 / Forest_TreeFar_Fruit_1_A / YBR/OzFoliage / RGBA(1.000, 1.000, 1.000, 1.000) / T_Tree_Fruit_Far1
+SM_Tree_Tall_LOD1 / Forest_TreeFar_Tall_1_A / YBR/OzFoliage / RGBA(1.000, 1.000, 1.000, 1.000) / T_Tree_Tall_Far1
+SM_Tree_Birch_LOD1 / Forest_TreeFar_Birch_1_C / YBR/OzFoliage / RGBA(0.840, 0.920, 0.880, 1.000) / T_Tree_Birch_Far1
+SM_Tree_Pine_LOD1 / Forest_TreeFar_Pine_1_B / YBR/OzFoliage / RGBA(1.060, 1.040, 0.860, 1.000) / T_Tree_Pine_Far1
+SM_Tree_Tall_LOD2 / Forest_TreeFar_Tall_2_B / YBR/OzFoliage / RGBA(1.060, 1.040, 0.860, 1.000) / T_Tree_Tall_Far2
+SM_Tree_Tall_LOD0 / Forest_Tree_Tall / YBR/OzFoliage / RGBA(1.000, 1.000, 1.000, 1.000) / T_Tree_Tall_BaseColor
+NorthWall / Lit / Universal Render Pipeline/Lit / RGBA(0.500, 0.500, 0.500, 1.000) / -
+SM_Tree_Tall_LOD1 / Forest_TreeFar_Tall_1_B / YBR/OzFoliage / RGBA(1.060, 1.040, 0.860, 1.000) / T_Tree_Tall_Far1
+SM_Tree_Pine_LOD0 / Forest_Tree_Pine_B / YBR/OzFoliage / RGBA(1.060, 1.040, 0.860, 1.000) / T_Tree_Pine_BaseColor

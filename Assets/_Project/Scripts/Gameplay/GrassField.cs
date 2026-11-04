@@ -66,6 +66,11 @@ namespace YBR.Gameplay
         [SerializeField] Rect m_MaskArea;
         [SerializeField] float m_MaskCell = 1f;
         [SerializeField] int m_MaskWidth;
+        [Tooltip("If any: a chapter whose ground is its own, not OzLand's: its height on a grid over m_BakedArea, m_BakedCell metres apart, row by row (z). Outside the area, OzLand.")]
+        [SerializeField] float[] m_BakedGround = Array.Empty<float>();
+        [SerializeField] Rect m_BakedArea;
+        [SerializeField] float m_BakedCell = 1f;
+        [SerializeField] int m_BakedWidth;
 
         /// <summary>
         /// Meadow grass is sown this many times as thick as the builders ask (they were tuned for the old
@@ -145,6 +150,31 @@ namespace YBR.Gameplay
             m_MaskCell = cell;
             m_MaskWidth = width;
             m_Mask = open ?? Array.Empty<byte>();
+        }
+
+        /// <summary>
+        /// The ground's height where it is not OzLand's (Chapter 5's river is cut into its own): `width` points a row, `cell`
+        /// metres apart. Call before Configure. Without it the grass stands on OzLand, as ever.
+        /// </summary>
+        public void BakeGround(Rect area, float cell, int width, float[] heights)
+        {
+            m_BakedArea = area;
+            m_BakedCell = cell;
+            m_BakedWidth = width;
+            m_BakedGround = heights ?? Array.Empty<float>();
+        }
+
+        bool BakedGround(float x, float z, out float height)
+        {
+            height = 0f;
+            float gx = (x - m_BakedArea.x) / m_BakedCell, gz = (z - m_BakedArea.y) / m_BakedCell;
+            int ci = Mathf.FloorToInt(gx), cj = Mathf.FloorToInt(gz);
+            if (ci < 0 || cj < 0 || ci >= m_BakedWidth - 1 || (cj + 2) * m_BakedWidth > m_BakedGround.Length)
+                return false;
+            float fx = gx - ci, fz = gz - cj;
+            int a = cj * m_BakedWidth + ci, c = a + m_BakedWidth;
+            height = Mathf.Lerp(Mathf.Lerp(m_BakedGround[a], m_BakedGround[a + 1], fx), Mathf.Lerp(m_BakedGround[c], m_BakedGround[c + 1], fx), fz);
+            return true;
         }
 
         public Lane[] Lanes => m_Lanes;
@@ -273,7 +303,8 @@ namespace YBR.Gameplay
                             int cell = Cell(p, kind);
                             // Flowers stand a bit taller than the plain grass; wild grass tallest.
                             float height = (cell == 1 ? 0.56f : cell >= 2 ? 0.5f : 0.4f) * size;
-                            float ground = m_Tile != null ? OzLand.GroundHeight(x, z, m_Tile.Frame) : OzLand.GroundHeight(x, z);
+                            if (m_BakedGround.Length == 0 || !BakedGround(x, z, out float ground))
+                                ground = m_Tile != null ? OzLand.GroundHeight(x, z, m_Tile.Frame) : OzLand.GroundHeight(x, z);
                             // Roots a little under the ground, so slopes never show a card's bottom edge.
                             var root = toLocal.MultiplyPoint3x4(new Vector3(x, ground - 0.04f * height, z));
                             var local = Matrix4x4.TRS(root, Quaternion.Euler(0f, yaw, 0f), new Vector3(height * 1.15f, height, height * 1.15f));

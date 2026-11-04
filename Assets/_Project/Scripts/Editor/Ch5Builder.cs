@@ -20,7 +20,7 @@ namespace YBR.EditorTools
     /// the Lion swims and tows the raft to the north bank far downstream; walking back along the bank
     /// a stork brings the Scarecrow, the scarlet poppies thicken until Toto and Dorothy sleep, and the
     /// Lion with them; on the green bank the Tin Woodman saves the Queen of the Field Mice from a
-    /// wildcat, and her thousands of mice haul the Lion out of the poppies on his little truck.
+    /// wildcat, and her thousands of mice haul the Lion out of the poppies on his little truck. [Set aside 2026-11-04: docs/chapters/ch5_poppy_field.md.]
     /// Same land as the earlier chapters (OzLand), with its own ground mesh with the river cut into it
     /// (OzProps5). Every creature and prop is the plainest box until Tripo (ART-171 to 173).
     /// Built from code like the other chapters: run "YBR/Build/Chapter 5 (The Poppy Field)", never
@@ -34,39 +34,35 @@ namespace YBR.EditorTools
         const bool k_Ch5Evening = true;
 
         // The yellow brick road: out of the forest to the south bank, and on north from the north bank.
-        static readonly Vector2[] k_Ch5RoadSouthBends = { new(0.5f, -58f), new(0f, -48f), new(1f, -38f), new(0f, -28f), new(0.5f, -18f), new(0.3f, -10f), new(0.2f, -7.2f) };
-        static readonly Vector2[] k_Ch5RoadNorthBends = { new(0.2f, 17.2f), new(0.5f, 24f), new(0f, 32f), new(0.8f, 40f), new(0f, 50f), new(0.5f, 58f) };
+        static readonly Vector2[] k_Ch5RoadSouthBends = { new(0.5f, -58f), new(0f, -48f), new(1f, -38f), new(0f, -28f), new(0.5f, -18f), new(0.3f, -10f), new(0.2f, -7.2f), new(0.2f, -3.4f) };
+        static readonly Vector2[] k_Ch5RoadNorthBends = { new(0.2f, 13.2f), new(0.2f, 17.2f), new(0.5f, 24f), new(0f, 32f), new(0.8f, 40f), new(0f, 50f), new(0.5f, 58f) };
+        /// <summary>Through the poppies from where the raft comes in to the road north, so a road runs all the way through the field (the user, N-47).</summary>
+        static readonly Vector2[] k_Ch5RoadFieldBends = { new(43.5f, 14.4f), new(41.5f, 17.5f), new(34f, 19.5f), new(24f, 20.8f), new(14f, 20.2f), new(6f, 20.6f), new(0.45f, 22f) };
         static readonly Vector3 k_Ch5Start = new(1f, 0f, -16f);
         // Three small trees on the south bank for the raft, and where the raft is lashed together at the water's edge.
         static readonly Vector3[] k_RaftTrees = { new(-6.5f, 0f, -9f), new(7f, 0f, -10f), new(-4f, 0f, -13.5f) };
-        static readonly Vector3 k_RaftAt = new(3.5f, -1.05f, -2.0f);
+        static readonly Vector3 k_RaftAt = new(1.6f, -1.42f, 0.1f);
         // The crossing: pushed north, caught by the current where the Scarecrow's pole sticks, carried east, towed in.
-        static readonly Vector3[] k_RaftRoute = { new(4.5f, -1.05f, 1.5f), new(7f, -1.05f, 4.2f), new(10f, -1.05f, 5.5f) };
-        static readonly Vector3 k_PoleStuck = new(10f, -2.4f, 6.3f);
-        static readonly Vector3[] k_RaftDrift = { new(16f, -1.05f, 6.2f), new(26f, -1.05f, 6.8f), new(36f, -1.05f, 6.5f) };
-        static readonly Vector3[] k_RaftTow = { new(40f, -1.05f, 9.5f), new(42f, -1.05f, 11.9f) };
-        static readonly Vector2 k_Landing = new(42f, 15.6f);
+        static readonly Vector3[] k_RaftRoute = { new(3f, -1.42f, 2.2f), new(6.5f, -1.42f, 4.6f), new(10f, -1.42f, 5.5f) };
+        static readonly Vector3 k_PoleStuck = new(11.5f, -3f, 8.9f);
+        static readonly Vector3[] k_RaftDrift = { new(16f, -1.42f, 6.2f), new(26f, -1.42f, 6.8f), new(36f, -1.42f, 6.5f) };
+        static readonly Vector3[] k_RaftTow = { new(39f, -1.42f, 7f), new(41.5f, -1.42f, 8.2f), new(42.5f, -1.42f, 10.2f) };
+        static readonly Vector2 k_Landing = new(43f, 14.8f);
         /// <summary>West of here, walking back along the bank, the stork is seen; the Scarecrow is set down at k_StorkDrop.</summary>
         static readonly Vector2 k_StorkSpot = new(28f, 16.5f);
         static readonly Vector2 k_StorkDrop = new(13f, 16.2f);
         /// <summary>The drowsiness grows between these two x along the bank, and she falls at the second.</summary>
         const float k_DrowsyFrom = 23f, k_DrowsyTo = 12f;
         static readonly Vector2 k_TotoSleeps = new(17.5f, 18f);
-        static readonly Vector2 k_LionSleeps = new(13f, 22.5f);
         // The green meadow by the road where she wakes and the mice come.
         static readonly Vector2 k_WakeSpot = new(2.2f, 18.2f);
         static readonly Vector2 k_WakeToto = new(1.2f, 17.2f);
         static readonly Vector2 k_WakeScarecrow = new(3.8f, 19.8f);
         static readonly Vector2 k_WakeTin = new(0.6f, 20.4f);
-        static readonly Vector2 k_QueenFrom = new(9f, 23f);
-        static readonly Vector2 k_QueenTo = new(1.8f, 21.4f);
-        static readonly Vector2 k_WildcatFrom = new(13f, 25f);
-        static readonly Vector2 k_WildcatFlee = new(24f, 40f);
-        static readonly Vector2 k_TruckAt = new(4.5f, 22.5f);
-        static readonly Vector2 k_LionSetDown = new(5.5f, 19.5f);
+        static readonly Vector2 k_WakeLion = new(4.6f, 16.6f);
         static readonly Vector2 k_Ch5End = new(0.4f, 42f);
 
-        static Vector2[] s_Ch5RoadSouth, s_Ch5RoadNorth;
+        static Vector2[] s_Ch5RoadSouth, s_Ch5RoadNorth, s_Ch5RoadField;
 
         [MenuItem("YBR/Build/Chapter 5 (The Poppy Field)")]
         public static void BuildChapter5()
@@ -81,6 +77,7 @@ namespace YBR.EditorTools
             Ch5Materials();
             s_Ch5RoadSouth = Curve(k_Ch5RoadSouthBends);
             s_Ch5RoadNorth = Curve(k_Ch5RoadNorthBends);
+            s_Ch5RoadField = Curve(k_Ch5RoadFieldBends);
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             SetupLighting(out var sun);
@@ -89,7 +86,6 @@ namespace YBR.EditorTools
             var environment = new GameObject("Environment");
             // The evening's clouds are lower and farther than the other chapters': along the horizon (ART-085).
             var clouds = k_Ch5Evening ? OzClouds.Build(environment.transform, 15, 260f, 34f, 16) : OzClouds.Build(environment.transform, 15, 200f, 70f, 14);
-            Ch5FarCountry(environment.transform, k_Ch5Evening);
             var surface = environment.AddComponent<NavMeshSurface>();
             surface.agentTypeID = NavAgents.Dog();
             surface.collectObjects = CollectObjects.All;
@@ -100,24 +96,47 @@ namespace YBR.EditorTools
             var land = new GameObject("Riverside").transform;
             land.SetParent(environment.transform);
             BuildCh5Ground(land, "Ch5_Meadow");
+            BuildCh5FarGround(land, "Ch5_Meadow");
             var paths = new GameObject("Paths").transform;
             paths.SetParent(land);
-            BrickRoad("Yellow", paths, s_Ch5RoadSouth, 0.055f);
-            BrickRoad("Yellow", paths, s_Ch5RoadNorth, 0.055f);
+            // On Ch5Ground, not OzLand: on OzLand's height the bricks by the river lay under the ground (the user, N-41, N-47).
+            var roadGroundArea = new Rect(-70f, -70f, 140f, 130f);
+            var roadGround = new float[141 * 131];
+            for (int j = 0; j < 131; j++)
+                for (int i = 0; i < 141; i++)
+                    roadGround[j * 141 + i] = Ch5Ground(roadGroundArea.x + i, roadGroundArea.y + j);
+            // The road runs up to the river on either side and goes to pieces there, and where the field's road leaves the bank
+            // (the user, N-41; Chapter 4's broken ends).
+            var roadTails = new List<Vector2[]>();
+            var roadKind = BrickRoad("Yellow", paths, WholeModules(s_Ch5RoadSouth, false, true, roadTails), 0.055f);
+            roadKind?.BakeGround(roadGroundArea, 1f, 141, roadGround);
+            BrickRoad("Yellow", paths, WholeModules(s_Ch5RoadNorth, true, false, roadTails), 0.055f)?.BakeGround(roadGroundArea, 1f, 141, roadGround);
+            BrickRoad("Yellow", paths, WholeModules(s_Ch5RoadField, true, false, roadTails), 0.055f)?.BakeGround(roadGroundArea, 1f, 141, roadGround);
+            if (roadKind != null)
+            {
+                var roadEnds = new List<Object>();
+                BuildRoadEnds(paths, roadKind.GetComponent<MeshRenderer>().sharedMaterials, RoadModule($"{k_RoadModels}/SM_RoadYellow.fbx"),
+                    AssetDatabase.LoadAssetAtPath<GameObject>($"{k_RoadModels}/SM_RoadYellow.fbx").GetComponentInChildren<MeshRenderer>().sharedMaterials,
+                    roadEnds, roadTails, Ch5Ground, (x, z) => Ch5Ground(x, z) > k_Ch5Water + 0.1f, "Ch5_RoadEnd", 5100);
+                const string roadEndsPath = "Assets/_Project/Art/Graybox/Ch5_RoadEnds.asset";
+                AssetDatabase.DeleteAsset(roadEndsPath);
+                for (int i = 0; i < roadEnds.Count; i++)
+                    if (i == 0)
+                        AssetDatabase.CreateAsset(roadEnds[i], roadEndsPath);
+                    else
+                        AssetDatabase.AddObjectToAsset(roadEnds[i], roadEndsPath);
+                AssetDatabase.SaveAssets();
+            }
             Transform Spot5(string name, Vector2 at) => Marker(name, paths, OnGround5(at.x, at.y));
             var landing = Spot5("Landing", k_Landing);
             var storkSpot = Spot5("StorkSpot", k_StorkSpot);
             var storkDrop = Spot5("StorkDrop", k_StorkDrop);
             var totoSleeps = Spot5("TotoSleeps", k_TotoSleeps);
-            var lionSleeps = Spot5("LionSleeps", k_LionSleeps);
             var wakeSpot = Spot5("WakeSpot", k_WakeSpot);
             var wakeToto = Spot5("WakeToto", k_WakeToto);
             var wakeScarecrow = Spot5("WakeScarecrow", k_WakeScarecrow);
             var wakeTin = Spot5("WakeTin", k_WakeTin);
-            var queenFrom = Spot5("QueenFrom", k_QueenFrom);
-            var queenTo = Spot5("QueenTo", k_QueenTo);
-            var wildcatFlee = Spot5("WildcatFlee", k_WildcatFlee);
-            var lionSetDown = Spot5("LionSetDown", k_LionSetDown);
+            var wakeLion = Spot5("WakeLion", k_WakeLion);
             var endSpot = Spot5("ChapterEnd", k_Ch5End);
             var drowsyFrom = Marker("DrowsyFrom", paths, OnGround5(k_DrowsyFrom, 17f));
             var drowsyTo = Marker("DrowsyTo", paths, OnGround5(k_DrowsyTo, 17f));
@@ -137,7 +156,6 @@ namespace YBR.EditorTools
             var poleScarecrow = BuildPole(land, "SM_Pole_Scarecrow");
             var poleTin = BuildPole(land, "SM_Pole_Tin");
             var stork = BuildStork(land, out var storkGrip, out var storkFlight);
-            var wildcat = BuildWildcat(land, OnGround5(k_WildcatFrom.x, k_WildcatFrom.y));
             // The big bloom by the bank, a head taller than the field: F to smell it (not asked for; hidden achievement). Not solid.
             var sniffAt = OnGround5(k_StorkDrop.x + 3f, k_StorkDrop.y + 0.6f);
             var bloom = (GameObject)PrefabUtility.InstantiatePrefab(PropModel("Assets/_Project/Art/Environment/Ch5/SM_Poppy.fbx"), land);
@@ -155,13 +173,9 @@ namespace YBR.EditorTools
             foreach (var look in bloom.GetComponentsInChildren<Renderer>())
                 look.sharedMaterial = bloomLook;
             var sniffPoppy = Spot("SniffPoppy", land, sniffAt + Vector3.up * 1.1f, Ch5("ch5_prompt_sniff"), 2.2f, bloom.GetComponentInChildren<Renderer>());
-            var mouseTemplate = BuildMouse(land, "SM_FieldMouse", OnGround5(k_QueenFrom.x + 1f, k_QueenFrom.y + 1f), false);
-            mouseTemplate.gameObject.SetActive(false);
-            var queen = BuildMouse(land, "SM_MouseQueen", OnGround5(k_QueenFrom.x, k_QueenFrom.y), true);
-            queen.gameObject.SetActive(false);
-            var truck = BuildMouseTruck(land, OnGround5(k_TruckAt.x, k_TruckAt.y), out var truckBed);
-            int poppies = BuildPoppies(land, Ch5Bare, 51);
+            int poppies = BuildPoppies(land, Ch5PoppyBare, 51);
             BuildCh5Woods(land, Ch5Bare, Ch5SouthBank - 3f, 23);
+            BuildCh5FarForest(land, 37);
             BuildCh5Banks(land, 29);
             BuildCh5Grass(land);
 
@@ -178,12 +192,7 @@ namespace YBR.EditorTools
             var lion = LionFigure(land, OnGround5(k_Ch5Start.x - 0.4f, k_Ch5Start.z - 4.2f), 0f, out var lionParts);
             lion.GetComponent<NavMeshAgent>().enabled = true;
             lion.GetComponent<CompanionFollower>().enabled = true;
-            var tail = Marker("Tail", lionParts.Visual, Vector3.zero);
-            tail.localPosition = new Vector3(0f, 0.9f, -1.25f);
-            var grabTail = Spot("GrabTail", lion, tail.position, Ch5("ch5_prompt_tail"), 4.5f, lionParts.BodyRenderer);
             var tinBody = TinBodyForPlayer(tinMan, player.transform);
-            var whistle = BuildWhistle(hand);
-            var driveWildcat = Spot("DriveWildcat", paths, OnGround5(k_QueenTo.x + 1.2f, k_QueenTo.y + 0.6f, 0.8f), Ch5("ch5_prompt_wildcat"), 4.5f, null);
 
             // ---- Camera, colour, systems, HUD ----
             var rig = BuildCameraRig(cameraTarget, player.transform.position);
@@ -233,15 +242,19 @@ namespace YBR.EditorTools
             Set(director, "m_DrowsyFrom", drowsyFrom);
             Set(director, "m_DrowsyTo", drowsyTo);
             Set(director, "m_TotoSleeps", totoSleeps);
-            Set(director, "m_LionSleeps", lionSleeps);
             Set(director, "m_WakeSpot", wakeSpot);
             Set(director, "m_WakeToto", wakeToto);
             Set(director, "m_WakeScarecrow", wakeScarecrow);
             Set(director, "m_WakeTin", wakeTin);
-            Set(director, "m_QueenFrom", queenFrom);
-            Set(director, "m_QueenTo", queenTo);
-            Set(director, "m_WildcatFlee", wildcatFlee);
-            Set(director, "m_LionSetDown", lionSetDown);
+            Set(director, "m_WakeLion", wakeLion);
+            Set(director, "m_LionPush", raft.LionPush);
+            // The Witch's smoke, a little less of it (the user, N-40).
+            var treeSmoke = WitchSmoke(land, "Ch5_TreeSmoke");
+            treeSmoke.name = "TreeSmoke";
+            treeSmoke.emission.SetBursts(new[] { new ParticleSystem.Burst(0f, 22), new ParticleSystem.Burst(0.12f, 12) });
+            var treeSmokeShape = treeSmoke.shape;
+            treeSmokeShape.radius = 0.8f;
+            Set(director, "m_Smoke", treeSmoke);
             Set(director, "m_ChapterEnd", endSpot);
             Set(director, "m_Scarecrow", scarecrow);
             Set(director, "m_ScarecrowFollower", scarecrow.GetComponent<CompanionFollower>());
@@ -258,13 +271,11 @@ namespace YBR.EditorTools
             Set(director, "m_LionFollower", lion.GetComponent<CompanionFollower>());
             Set(director, "m_LionAgent", lion.GetComponent<NavMeshAgent>());
             Set(director, "m_LionVisual", lionParts.Visual);
-            Set(director, "m_GrabTail", grabTail);
             SetArray(director, "m_RaftTrees", raftTrees.Select(t => (Object)t.Tree).ToArray());
             SetArray(director, "m_RaftTreeTrunks", raftTrees.Select(t => (Object)t.Trunk).ToArray());
             SetArray(director, "m_ChopTrees", raftTrees.Select(t => (Object)t.Chop).ToArray());
             SetArray(director, "m_ChopStands", raftTrees.Select(t => (Object)t.Stand).ToArray());
             Set(director, "m_Raft", raft.Root);
-            SetArray(director, "m_RaftLogs", raft.Logs.Cast<Object>().ToArray());
             SetArray(director, "m_RaftSeats", raft.Seats.Cast<Object>().ToArray());
             Set(director, "m_BoardRaft", raft.Board);
             SetArray(director, "m_RaftRoute", raftRoute.Cast<Object>().ToArray());
@@ -280,14 +291,7 @@ namespace YBR.EditorTools
             Set(director, "m_Stork", stork);
             Set(director, "m_StorkGrip", storkGrip);
             Set(director, "m_StorkFlight", storkFlight);
-            Set(director, "m_Wildcat", wildcat);
-            Set(director, "m_DriveWildcat", driveWildcat);
             Set(director, "m_SniffPoppy", sniffPoppy);
-            Set(director, "m_MouseTemplate", mouseTemplate);
-            Set(director, "m_Queen", queen);
-            Set(director, "m_Truck", truck);
-            Set(director, "m_TruckBed", truckBed);
-            Set(director, "m_Whistle", whistle);
             Texture2D Art(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Project/Art/Narration/{name}.png");
             Set(director, "m_IntroArt", Art("N5_Intro"));
             SetArray(director, "m_EndArt", new Object[] { Art("N5_End1"), Art("N5_End2") });
@@ -338,24 +342,27 @@ namespace YBR.EditorTools
                 meadow.SetColor("_BaseColor", new Color(0.82f, 0.88f, 0.76f));
                 EditorUtility.SetDirty(meadow);
             }
-            // The river (YBR/OzRiver): by world metres, the depth's own colour, and a mirror of this evening and these banks.
+            // The river (YBR/OzRiver): clear as the brook, deeper, by world metres. Set here, not left to the shader's
+            // defaults: a saved material keeps its old numbers.
             var river = Mat("Ch5_River", new Color(0.14f, 0.3f, 0.46f));
             river.shader = Shader.Find("YBR/OzRiver");
             river.SetFloat("_Centre", k_Ch5RiverCentre);
             river.SetFloat("_BankOff", k_Ch5RiverHalf - 0.4f);
-            // Set here, not left to the shader's defaults: a saved material keeps its old numbers.
-            river.SetColor("_Shallow", new Color(0.42f, 0.66f, 0.58f));
-            river.SetColor("_Deep", new Color(0.2f, 0.42f, 0.52f));
-            river.SetColor("_BankNorth", new Color(0.86f, 0.38f, 0.26f));
-            river.SetColor("_BankSouth", new Color(0.46f, 0.54f, 0.3f));
-            river.SetColor("_Trees", new Color(0.42f, 0.46f, 0.36f));
-            river.SetFloat("_RippleStrength", 0.2f);
+            river.SetVector("_Absorption", new Vector4(0.5f, 0.16f, 0.12f, 0f));
+            river.SetColor("_ScatterColor", new Color(0.16f, 0.46f, 0.5f));
+            river.SetColor("_SkyHorizon", new Color(1f, 0.76f, 0.58f));
+            river.SetColor("_SkyZenith", new Color(0.62f, 0.54f, 0.74f));
+            river.SetColor("_Trees", new Color(0.3f, 0.36f, 0.26f));
+            river.SetFloat("_RippleStrength", 0.14f);
+            river.SetFloat("_Caustics", 0.32f);
+            river.SetColor("_PebbleColor", new Color(0.66f, 0.58f, 0.46f));
+            river.SetFloat("_FoamDepth", 0.05f);
             EditorUtility.SetDirty(river);
             Mat("Ch5_Bark", new Color(0.36f, 0.26f, 0.16f));
             Mat("Ch5_Leaves", new Color(0.24f, 0.46f, 0.18f));
             // The raft's logs and the truck's limbs: the Quaternius bark, so they read as the trees they were cut from.
             var bark = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/ThirdParty/Quaternius_StylizedNature/Textures/Bark_NormalTree.png");
-            foreach (var (wood, colour) in new[] { ("Ch5_Raft", new Color(0.92f, 0.82f, 0.68f)), ("Ch5_Truck", new Color(0.86f, 0.76f, 0.62f)) })
+            foreach (var (wood, colour) in new[] { ("Ch5_Raft", new Color(0.72f, 0.74f, 0.66f)), ("Ch5_Truck", new Color(0.86f, 0.76f, 0.62f)) })
             {
                 var look = Mat(wood, colour);
                 if (bark == null)
@@ -389,13 +396,23 @@ namespace YBR.EditorTools
         {
             var flat = new Vector2(p.x, p.z);
             float Off(Vector2[] line) => OzLand.DistanceToPolyline(flat, line, out _);
-            return Off(s_Ch5RoadSouth) < 2.9f || Off(s_Ch5RoadNorth) < 2.9f
+            return Off(s_Ch5RoadSouth) < 2.9f || Off(s_Ch5RoadNorth) < 2.9f || Off(s_Ch5RoadField) < 2.9f
                 || Vector2.Distance(flat, new Vector2(k_Ch5Start.x, k_Ch5Start.z)) < 5f
                 || Mathf.Abs(p.z - RiverCentre5(p.x)) < k_Ch5RiverHalf + 1.2f
                 || k_RaftTrees.Any(t => Vector2.Distance(flat, new Vector2(t.x, t.z)) < 2.5f)
                 || Vector2.Distance(flat, k_WakeSpot) < 4.5f
-                || Vector2.Distance(flat, k_TruckAt) < 2.2f
                 || Vector2.Distance(flat, k_Landing) < 2.5f;
+        }
+
+        /// <summary>Where no poppy stands: as Ch5Bare, but down to the water's edge, not stopping at the top of the bank; the roads clear by less.</summary>
+        static bool Ch5PoppyBare(Vector3 p)
+        {
+            var flat = new Vector2(p.x, p.z);
+            float Off(Vector2[] line) => OzLand.DistanceToPolyline(flat, line, out _);
+            return Off(s_Ch5RoadNorth) < 2.1f || Off(s_Ch5RoadField) < 2.1f
+                || Ch5Ground(p.x, p.z) < k_Ch5Water + 0.06f
+                || Vector2.Distance(flat, k_Landing) < 2.2f
+                || Vector2.Distance(flat, k_WakeSpot) < 3.2f;
         }
 
         /// <summary>The meadow's shader grass (GrassField, OzGrass) over the whole bank, kept off the roads, the river and the poppy bed.</summary>
@@ -436,11 +453,39 @@ namespace YBR.EditorTools
             daisies.Mask(area, 1f, across, underPoppies);
             daisies.ScaleTufts(0.95f);
             GrassField.Lane Lane(Vector2[] points, float halfWidth) => new() { Points = points, HalfWidth = halfWidth };
+            // The ground is Ch5Ground, not OzLand's, by up to 1.6 m along the river: on OzLand's height the grass by the banks
+            // lay buried or hung in the air (the user, N-45: "only a green texture"). All of it stands on this now.
+            const float groundCell = 1f;
+            int groundRow = across + 1, groundRows = deep + 1;
+            var groundAt = new float[groundRow * groundRows];
+            for (int j = 0; j < groundRows; j++)
+                for (int i = 0; i < groundRow; i++)
+                    groundAt[j * groundRow + i] = Ch5Ground(area.x + i * groundCell, area.y + j * groundCell);
+            foreach (var each in new[] { field, under, daisies })
+                each.BakeGround(area, groundCell, groundRow, groundAt);
+            // The slopes down to the water, a field of their own on a finer mask.
+            const float cell = 0.5f;
+            int stripAcross = Mathf.RoundToInt(140f / cell), stripDeep = Mathf.RoundToInt(40f / cell);
+            var stripArea = new Rect(-70f, -15f, stripAcross * cell, stripDeep * cell);
+            var open = new byte[stripAcross * stripDeep];
+            for (int j = 0; j < stripDeep; j++)
+                for (int i = 0; i < stripAcross; i++)
+                {
+                    float x = stripArea.x + (i + 0.5f) * cell, z = stripArea.y + (j + 0.5f) * cell;
+                    open[j * stripAcross + i] = (byte)(Ch5Ground(x, z) > k_Ch5Water + 0.05f && Mathf.Abs(z - RiverCentre5(x)) < k_Ch5RiverHalf + 0.8f ? 1 : 0);
+                }
+            var slope = new GameObject("GrassOnTheSlope").AddComponent<GrassField>();
+            slope.transform.SetParent(parent);
+            slope.Shape(new Vector2(0f, 5f), 75f, 80f, 7f, 7f, null, 0.3f, 0.1f, 60);
+            slope.Mask(stripArea, cell, stripAcross, open);
+            slope.BakeGround(area, groundCell, groundRow, groundAt);
+            slope.ScaleTufts(0.85f);
+            slope.Configure(material, new[] { Lane(s_Ch5RoadSouth, 1.4f), Lane(s_Ch5RoadNorth, 1.4f), Lane(s_Ch5RoadField, 1.4f) }, new Vector3[0], new Rect[0], new Vector3[0]);
             // The river as a lane too: GrassField samples OzLand, which knows nothing of the cut.
-            under.Configure(material, new[] { Lane(s_Ch5RoadNorth, 1.4f), Lane(RiverLine5(), k_Ch5RiverHalf + 0.6f) }, new Vector3[0], new Rect[0], new Vector3[0]);
-            daisies.Configure(material, new[] { Lane(s_Ch5RoadNorth, 1.4f), Lane(RiverLine5(), k_Ch5RiverHalf + 0.6f) }, new Vector3[0], new Rect[0], new Vector3[0]);
+            under.Configure(material, new[] { Lane(s_Ch5RoadNorth, 1.4f), Lane(s_Ch5RoadField, 1.4f), Lane(RiverLine5(), k_Ch5RiverHalf + 0.6f) }, new Vector3[0], new Rect[0], new Vector3[0]);
+            daisies.Configure(material, new[] { Lane(s_Ch5RoadNorth, 1.4f), Lane(s_Ch5RoadField, 1.4f), Lane(RiverLine5(), k_Ch5RiverHalf + 0.6f) }, new Vector3[0], new Rect[0], new Vector3[0]);
             field.Configure(material,
-                new[] { Lane(s_Ch5RoadSouth, 1.4f), Lane(s_Ch5RoadNorth, 1.4f), Lane(RiverLine5(), k_Ch5RiverHalf + 0.6f) },
+                new[] { Lane(s_Ch5RoadSouth, 1.4f), Lane(s_Ch5RoadNorth, 1.4f), Lane(s_Ch5RoadField, 1.4f), Lane(RiverLine5(), k_Ch5RiverHalf + 0.6f) },
                 new[] { new Vector3(k_Ch5Start.x, k_Ch5Start.z, 2f), new Vector3(k_RaftAt.x, k_RaftAt.z - 1.5f, 2.5f) },
                 new Rect[0],
                 new[] { new Vector3(k_WakeSpot.x, k_WakeSpot.y, 5f), new Vector3(-8f, 24f, 5f) });

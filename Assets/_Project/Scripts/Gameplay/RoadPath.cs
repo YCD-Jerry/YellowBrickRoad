@@ -27,6 +27,11 @@ namespace YBR.Gameplay
         [SerializeField] float m_HalfWidth = 1.2f;
         [Tooltip("Modules per chunk (each chunk is culled on its own).")]
         [SerializeField] int m_ModulesPerChunk = 4;
+        [Tooltip("If any: a chapter whose ground is its own, not OzLand's: its height on a grid over m_BakedArea, m_BakedCell metres apart, row by row (z). Outside the area, OzLand.")]
+        [SerializeField] float[] m_BakedGround = System.Array.Empty<float>();
+        [SerializeField] Rect m_BakedArea;
+        [SerializeField] float m_BakedCell = 1f;
+        [SerializeField] int m_BakedWidth;
 
         static readonly System.Collections.Generic.List<RoadPath> s_All = new();
 
@@ -52,6 +57,23 @@ namespace YBR.Gameplay
                         m_Run[i] = m_Run[i - 1] + Vector2.Distance(m_Points[i - 1], m_Points[i]);
                 }
                 return m_Run;
+            }
+        }
+
+        /// <summary>
+        /// The ground's height where it is not OzLand's (Chapter 5's river is cut into its own): `width` points a row, `cell`
+        /// metres apart. Without it the road lies on OzLand, as ever.
+        /// </summary>
+        public void BakeGround(Rect area, float cell, int width, float[] heights)
+        {
+            m_BakedArea = area;
+            m_BakedCell = cell;
+            m_BakedWidth = width;
+            m_BakedGround = heights ?? System.Array.Empty<float>();
+            if (isActiveAndEnabled)
+            {
+                OnDisable();
+                OnEnable();
             }
         }
 
@@ -151,8 +173,21 @@ namespace YBR.Gameplay
             return new Vector3(p.x, Ground(p.x, p.y, tile), p.y);
         }
 
-        static float Ground(float x, float z, ChunkRoot tile) =>
-            tile != null ? OzLand.GroundHeight(x, z, tile.Frame) : OzLand.GroundHeight(x, z);
+        float Ground(float x, float z, ChunkRoot tile)
+        {
+            if (m_BakedGround.Length > 0)
+            {
+                float gx = (x - m_BakedArea.x) / m_BakedCell, gz = (z - m_BakedArea.y) / m_BakedCell;
+                int ci = Mathf.FloorToInt(gx), cj = Mathf.FloorToInt(gz);
+                if (ci >= 0 && cj >= 0 && ci < m_BakedWidth - 1 && (cj + 2) * m_BakedWidth <= m_BakedGround.Length)
+                {
+                    float fx = gx - ci, fz = gz - cj;
+                    int a = cj * m_BakedWidth + ci, c = a + m_BakedWidth;
+                    return Mathf.Lerp(Mathf.Lerp(m_BakedGround[a], m_BakedGround[a + 1], fx), Mathf.Lerp(m_BakedGround[c], m_BakedGround[c + 1], fx), fz);
+                }
+            }
+            return tile != null ? OzLand.GroundHeight(x, z, tile.Frame) : OzLand.GroundHeight(x, z);
+        }
 
         void Build()
         {

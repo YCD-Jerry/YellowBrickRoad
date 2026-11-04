@@ -23,7 +23,7 @@ namespace YBR.EditorTools
         const float k_Ch5RiverCentre = 5f;
         /// <summary>Half the river's width, bank to bank; the bed is flat over BedHalf.</summary>
         const float k_Ch5RiverHalf = 9f, k_Ch5RiverBedHalf = 6f;
-        const float k_Ch5RiverBed = -2.6f, k_Ch5Water = -1.2f;       // full to near the top of its banks (the user, 2026-11-03: more water)
+        const float k_Ch5RiverBed = -3.2f, k_Ch5Water = -1.2f;       // full to near the top of its banks (the user, 2026-11-03: more water)
         /// <summary>The land is flat this far from the river's middle and takes OzLand's hills beyond.</summary>
         const float k_Ch5FlatHalf = 16f, k_Ch5HillsFrom = 30f;
 
@@ -60,6 +60,10 @@ namespace YBR.EditorTools
         {
             float away = Mathf.Abs(z - RiverCentre5(x));
             float hills = OzLand.GroundHeight(x, z) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(k_Ch5FlatHalf, k_Ch5HillsFrom, away));
+            // Past the walkable ground the land lies down, or OzLand's far heights stand up over the trees as hills (N-43).
+            float past = Mathf.Max(Mathf.Abs(x) - OzLand.GroundEast, z - OzLand.GroundNorth, -60f - z);
+            if (past > 0f)
+                hills *= 1f - Mathf.SmoothStep(0f, 1f, past / 35f);
             if (away >= k_Ch5RiverHalf)
                 return hills;
             if (away <= k_Ch5RiverBedHalf)
@@ -138,7 +142,7 @@ namespace YBR.EditorTools
             water.transform.SetParent(river);
             water.transform.position = new Vector3(0f, k_Ch5Water, k_Ch5RiverCentre);
             // Wide enough for the bends; past the banks the plane is under the ground.
-            water.transform.localScale = new Vector3(14.2f, 1f, (k_Ch5RiverHalf * 2f + 5f) / 10f);
+            water.transform.localScale = new Vector3(42f, 1f, (k_Ch5RiverHalf * 2f + 5f) / 10f);
             water.GetComponent<Renderer>().sharedMaterial = s_Materials["Ch5_River"];
             water.layer = k_IgnoreRaycastLayer;
             var parts = new RiverParts { Water = water };
@@ -227,16 +231,17 @@ namespace YBR.EditorTools
         struct RaftParts
         {
             public Transform Root;
-            public GameObject[] Logs;
             public Transform[] Seats;
             public Interactable Board;
+            public Transform LionPush;
         }
 
         /// <summary>
-        /// SM_Raft (3 x 2 m, docs/chapters/ch5_poppy_field.md): six logs lashed side by side, pivot at
-        /// the bottom centre, floating with its underside at the water. Solid (one box, kinematic: the
-        /// director moves it) on the ignored layer. The logs start hidden and appear one by one as the
-        /// trees come down. Seats are where the party stands aboard.
+        /// SM_Raft, placeholder for Tripo's ART-233 (the user, N-42: too small for everyone): 4.5 x 6.4 m, big enough to stand
+        /// all five apart, logs along its length, pivot at the bottom centre, bow to +z. One box, solid and kinematic: the
+        /// director moves it; ignored layer. Hidden until all three trees are down. Seats are where the party stands
+        /// aboard (Lion 1.8 x 2.6 at the stern, Scarecrow and Tin Woodman at the bow on either side, Dorothy and Toto
+        /// amidships); LionPush is where the Lion's feet are while he swims behind it and pushes.
         /// </summary>
         static RaftParts BuildRaft(Transform parent, Vector3 at, UnityEngine.Localization.LocalizedString boardPrompt)
         {
@@ -244,18 +249,17 @@ namespace YBR.EditorTools
             root.transform.SetParent(parent);
             root.transform.position = at;
             root.AddComponent<Rigidbody>().isKinematic = true;
+            const float wide = 4.5f, along = 6.4f, radius = 0.19f, top = 0.4f;
             var box = root.AddComponent<BoxCollider>();
-            box.center = new Vector3(0f, 0.15f, 0f);
-            box.size = new Vector3(3f, 0.3f, 2f);
+            box.center = new Vector3(0f, top / 2f, 0f);
+            box.size = new Vector3(wide, top, along);
             var logs = new List<GameObject>();
-            for (int i = 0; i < 6; i++)
+            int count = Mathf.RoundToInt(wide / (radius * 2f));
+            for (int i = 0; i < count; i++)
             {
-                float z = -0.83f + i * 0.33f;
-                var log = Cyl("Log", root.transform, new Vector3(0f, 0.16f, z), 0.16f, 3f, "Ch5_Raft", new Vector3(0f, 0f, 90f));
-                logs.Add(log);
+                float x = -wide / 2f + radius + i * (wide - radius * 2f) / (count - 1);
+                logs.Add(Cyl("Log", root.transform, new Vector3(x, radius, 0f), radius, along - 0.1f + (i % 3) * 0.1f, "Ch5_Raft", new Vector3(90f, 0f, 0f)));
             }
-            foreach (float x in new[] { -1.1f, 1.1f })
-                Slab("Lashing", root.transform, new Vector3(x, 0.33f, 0f), new Vector3(0.08f, 0.04f, 2f), "Ch5_Rope");
             var seats = new[]
             {
                 Marker("SeatDorothy", root.transform, Vector3.zero),
@@ -264,16 +268,19 @@ namespace YBR.EditorTools
                 Marker("SeatTin", root.transform, Vector3.zero),
                 Marker("SeatLion", root.transform, Vector3.zero),
             };
-            seats[0].localPosition = new Vector3(0.1f, 0.32f, -0.1f);
-            seats[1].localPosition = new Vector3(0.7f, 0.32f, -0.5f);
-            seats[2].localPosition = new Vector3(-1.1f, 0.32f, 0.55f);     // the Scarecrow poles at the bow, left
-            seats[3].localPosition = new Vector3(1.1f, 0.32f, 0.55f);      // the Tin Woodman at the bow, right
-            seats[4].localPosition = new Vector3(-0.3f, 0.32f, -0.75f);    // the Lion lies across the stern
+            seats[0].localPosition = new Vector3(-0.2f, top, 0.9f);
+            seats[1].localPosition = new Vector3(0.75f, top, 0.5f);
+            seats[2].localPosition = new Vector3(-1.72f, top, 2.3f);
+            seats[3].localPosition = new Vector3(1.72f, top, 2.3f);
+            seats[4].localPosition = new Vector3(0f, top, -1.75f);
+            var push = Marker("LionPush", root.transform, Vector3.zero);
+            push.localPosition = new Vector3(0f, -1.33f, -along / 2f - 0.93f);
             foreach (var child in root.GetComponentsInChildren<Transform>())
                 child.gameObject.layer = k_IgnoreRaycastLayer;
-            var board = Spot("BoardRaft", root.transform, at + new Vector3(0f, 0.6f, -0.6f), boardPrompt, 3.6f, logs[0].GetComponent<Renderer>());
+            var board = Spot("BoardRaft", root.transform, at + new Vector3(0f, 0.6f, -2.2f), boardPrompt, 3.8f, logs[count / 2].GetComponent<Renderer>());
             board.transform.SetParent(root.transform, true);
-            return new RaftParts { Root = root.transform, Logs = logs.ToArray(), Seats = seats, Board = board };
+            root.SetActive(false);
+            return new RaftParts { Root = root.transform, Seats = seats, Board = board, LionPush = push };
         }
 
         /// <summary>SM_Pole: a 4 m push pole (pivot at its lower end, not solid). Hidden until the raft is built.</summary>
@@ -606,115 +613,133 @@ namespace YBR.EditorTools
         // ---------------------------------------------------------------- The poppy field
 
         /// <summary>
-        /// The far country round the horizon, so the field has depth (the commander, 2026-11-03): three ribbons, each
-        /// a closed ring of noise-topped crest drawn flat by YBR/OzFarSilhouette, from pale far hills to nearer
-        /// hills to a line of tree crowns. Beyond where anyone can walk. Not solid, ignored layer, no shadows.
+        /// The land past the walls, so the forest and the river run on out of sight instead of stopping at the land's edge
+        /// (N-43: no painted hills; the forest closes the view, as in Chapter 4's gulfs). Ch5Ground again, coarser; not solid.
         /// </summary>
-        static void Ch5FarCountry(Transform parent, bool evening)
+        static void BuildCh5FarGround(Transform parent, string material)
         {
-            const string folder = "Assets/_Project/Art/Graybox/Ch5_Far";
-            ProjectSetup.EnsureFolder(folder);
-            var haze = evening ? new Color(0.98f, 0.8f, 0.6f) : new Color(0.74f, 0.84f, 0.96f);
-            var root = new GameObject("FarCountry") { layer = k_IgnoreRaycastLayer }.transform;
+            const float reach = 200f, west = OzLand.GroundWest, east = OzLand.GroundEast, south = -60f, north = OzLand.GroundNorth;
+            var xs = new List<float>();
+            for (float x = -reach; x <= reach; x += 4f)
+                xs.Add(x);
+            var zs = new List<float>();
+            for (float z = -reach + 40f; z <= reach + 40f; z += Mathf.Abs(z - k_Ch5RiverCentre) < 16f ? 1f : 4f)
+                zs.Add(z);
+            var vertices = new List<Vector3>();
+            var uvs = new List<Vector2>();
+            var triangles = new List<int>();
+            foreach (float z in zs)
+                foreach (float x in xs)
+                {
+                    vertices.Add(new Vector3(x, Ch5Ground(x, z) - 0.06f, z));
+                    uvs.Add(new Vector2((x - west) / (east - west), (z - south) / (north - south)));
+                }
+            for (int j = 0; j < zs.Count - 1; j++)
+                for (int i = 0; i < xs.Count - 1; i++)
+                {
+                    // Under the walkable ground it would only fight with it.
+                    if (xs[i] >= west + 2f && xs[i + 1] <= east - 2f && zs[j] >= south + 2f && zs[j + 1] <= north - 2f)
+                        continue;
+                    int a = j * xs.Count + i, c = a + xs.Count;
+                    triangles.AddRange(new[] { a, c, a + 1, a + 1, c, c + 1 });
+                }
+            var mesh = new Mesh { name = "Ch5_FarGround", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            mesh.SetVertices(vertices);
+            mesh.SetUVs(0, uvs);
+            mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            const string path = "Assets/_Project/Art/Graybox/Ch5_FarGround.asset";
+            AssetDatabase.DeleteAsset(path);
+            AssetDatabase.CreateAsset(mesh, path);
+            var go = new GameObject("FarGround", typeof(MeshFilter), typeof(MeshRenderer)) { layer = k_IgnoreRaycastLayer };
+            go.transform.SetParent(parent);
+            go.GetComponent<MeshFilter>().sharedMesh = mesh;
+            go.GetComponent<Renderer>().sharedMaterial = s_Materials[material];
+        }
+
+        /// <summary>
+        /// The forest round the field (N-43), real trees all the way: the forest's own just past the walls on east, west and
+        /// north, and beyond them its far shells merged by block (Chapter 4's way) out to the haze. The river runs through.
+        /// Trunks past the walls need no collider, but the near rows keep theirs: nothing reaches them.
+        /// </summary>
+        static void BuildCh5FarForest(Transform parent, int seed)
+        {
+            var root = new GameObject("FarForest").transform;
             root.SetParent(parent);
-            var land = evening ? new Color(0.46f, 0.44f, 0.28f) : new Color(0.36f, 0.5f, 0.3f);
-            void Ribbon(string name, float radius, float height, float wide, float lumps, float lumpSize, Color top, Color bottom, float footHeight, float seed)
-            {
-                const int segments = 720;
-                var vertices = new Vector3[(segments + 1) * 2];
-                var uvs = new Vector2[vertices.Length];
-                var triangles = new int[segments * 6];
-                var centre = new Vector3(5f, 0f, 10f);
-                for (int i = 0; i <= segments; i++)
+            var random = new System.Random(seed);
+            float Range(float a, float b) => a + (b - a) * (float)random.NextDouble();
+            bool River(float x, float z) => Mathf.Abs(z - RiverCentre5(x)) < k_Ch5RiverHalf + 2f;
+            var forest = new Forest(root, seed, (x, z) => Ch5Ground(x, z), null, null);
+            const float inX = 69f, inSouth = -60f, inNorth = 60f;
+            bool Inside(float x, float z) => Mathf.Abs(x) < inX && z > inSouth && z < inNorth;
+            // Near rows, whole trees.
+            for (float z = -82f; z <= 84f; z += 5f)
+                for (float x = -98f; x <= 98f; x += 5f)
                 {
-                    float a = i % segments * Mathf.PI * 2f / segments;
-                    var round = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-                    // Noise walked round a circle, so the ring closes on itself.
-                    float broad = Mathf.PerlinNoise(round.x * wide + seed, round.y * wide + seed);
-                    float fine = 1f - Mathf.Abs(Mathf.PerlinNoise(round.x * lumps + seed, round.y * lumps + seed) * 2f - 1f);
-                    float crest = height * (0.35f + 0.65f * broad) + lumpSize * fine;
-                    var foot = centre + new Vector3(round.x, 0f, round.y) * radius;
-                    vertices[i * 2] = foot + Vector3.down * 14f;
-                    vertices[i * 2 + 1] = foot + Vector3.up * crest;
-                    uvs[i * 2] = new Vector2((float)i / segments, 0f);
-                    uvs[i * 2 + 1] = new Vector2((float)i / segments, 1f);
-                    if (i < segments)
-                    {
-                        int t = i * 6, b = i * 2;
-                        triangles[t] = b;
-                        triangles[t + 1] = b + 1;
-                        triangles[t + 2] = b + 2;
-                        triangles[t + 3] = b + 2;
-                        triangles[t + 4] = b + 1;
-                        triangles[t + 5] = b + 3;
-                    }
+                    float px = x + Range(-1.8f, 1.8f), pz = z + Range(-1.8f, 1.8f);
+                    if (Inside(px, pz) || River(px, pz))
+                        continue;
+                    forest.Tree(new Vector3(px, 0f, pz), Range(0.95f, 1.5f));
                 }
-                var mesh = new Mesh { name = name, vertices = vertices, uv = uvs, triangles = triangles };
+            // Far: merged shells, in blocks the view can cull.
+            var piles = new Dictionary<(Material, int, int), (List<Vector3> v, List<Vector3> n, List<Vector2> u, List<int> t)>();
+            int merged = 0;
+            for (float z = -160f; z <= 240f; z += 10f)
+                for (float x = -210f; x <= 210f; x += 10f)
+                {
+                    float px = x + Range(-3f, 3f), pz = z + Range(-3f, 3f);
+                    if ((Mathf.Abs(px) < 99f && pz > -83f && pz < 85f) || River(px, pz))
+                        continue;
+                    var tree = forest.Tree(new Vector3(px, 0f, pz), Range(1.1f, 1.9f));
+                    if (tree == null)
+                        continue;
+                    var far = tree.GetComponentsInChildren<MeshFilter>().FirstOrDefault(f => f.name.EndsWith(Mathf.Abs(px) < 118f && pz > -100f && pz < 104f ? "_LOD1" : "_LOD2"));
+                    var look = far != null ? far.GetComponent<Renderer>().sharedMaterial : null;
+                    // One tint of each model out here (the fog takes the difference): each tint would be a draw in every block.
+                    if (look != null && !look.name.EndsWith("_A"))
+                        look = AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GetAssetPath(look).Replace(look.name + ".mat", look.name.Substring(0, look.name.LastIndexOf('_')) + "_A.mat")) ?? look;
+                    if (far != null && look != null)
+                    {
+                        var key = (look, Mathf.FloorToInt(px / 80f), Mathf.FloorToInt(pz / 80f));
+                        if (!piles.TryGetValue(key, out var pile))
+                            piles[key] = pile = (new List<Vector3>(), new List<Vector3>(), new List<Vector2>(), new List<int>());
+                        var toWorld = far.transform.localToWorldMatrix;
+                        int start = pile.v.Count;
+                        var source = far.sharedMesh;
+                        pile.v.AddRange(source.vertices.Select(v => toWorld.MultiplyPoint3x4(v)));
+                        pile.n.AddRange(source.normals.Select(v => toWorld.MultiplyVector(v).normalized));
+                        pile.u.AddRange(source.uv);
+                        pile.t.AddRange(source.triangles.Select(i => start + i));
+                        merged++;
+                    }
+                    tree.SetActive(false);
+                    Object.DestroyImmediate(tree);
+                }
+            const string path = "Assets/_Project/Art/Graybox/Ch5_FarForest.asset";
+            AssetDatabase.DeleteAsset(path);
+            int part = 0;
+            foreach (var pair in piles)
+            {
+                var mesh = new Mesh { name = "Ch5_FarTrees" + part, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+                mesh.SetVertices(pair.Value.v);
+                mesh.SetNormals(pair.Value.n);
+                mesh.SetUVs(0, pair.Value.u);
+                mesh.SetTriangles(pair.Value.t, 0);
                 mesh.RecalculateBounds();
-                AssetDatabase.DeleteAsset($"{folder}/{name}.asset");
-                AssetDatabase.CreateAsset(mesh, $"{folder}/{name}.asset");
-                AssetDatabase.DeleteAsset($"{folder}/{name}.mat");
-                var look = new Material(Shader.Find("YBR/OzFarSilhouette"));
-                look.SetColor("_Top", top);
-                look.SetColor("_Foot", bottom);
-                look.SetFloat("_FootHeight", footHeight);
-                AssetDatabase.CreateAsset(look, $"{folder}/{name}.mat");
-                var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer)) { layer = k_IgnoreRaycastLayer };
+                MeshUtility.SetMeshCompression(mesh, ModelImporterMeshCompression.Medium);     // a saved asset over 100 MB cannot go to GitHub
+                if (part == 0)
+                    AssetDatabase.CreateAsset(mesh, path);
+                else
+                    AssetDatabase.AddObjectToAsset(mesh, path);
+                var go = new GameObject("FarTrees" + part++, typeof(MeshFilter), typeof(MeshRenderer)) { layer = k_IgnoreRaycastLayer };
                 go.transform.SetParent(root);
                 go.GetComponent<MeshFilter>().sharedMesh = mesh;
-                var renderer = go.GetComponent<MeshRenderer>();
-                renderer.sharedMaterial = look;
-                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                renderer.receiveShadows = false;
+                go.GetComponent<Renderer>().sharedMaterial = pair.Key.Item1;
+                go.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
-            Ribbon("FarHills", 400f, 62f, 3.2f, 11f, 5f, evening ? new Color(0.68f, 0.56f, 0.72f) : new Color(0.56f, 0.66f, 0.8f), haze, 0.8f, 3f);
-            Ribbon("NearHills", 270f, 30f, 5f, 18f, 3.5f, evening ? new Color(0.46f, 0.42f, 0.5f) : new Color(0.38f, 0.54f, 0.5f), haze, 0.7f, 17f);
-            Ribbon("TreeLine", 165f, 9f, 8f, 95f, 7f, evening ? new Color(0.33f, 0.37f, 0.25f) : new Color(0.22f, 0.4f, 0.22f), land, 0.35f, 31f);
-            // The country between: a flat ring under the land's edge out to the far hills, so looking down from
-            // anywhere high there is land, not sky, between the field and the trees.
-            {
-                const int segments = 96;
-                var vertices = new Vector3[(segments + 1) * 2];
-                var uvs = new Vector2[vertices.Length];
-                var triangles = new int[segments * 6];
-                var centre = new Vector3(5f, -4f, 10f);
-                for (int i = 0; i <= segments; i++)
-                {
-                    float a = i % segments * Mathf.PI * 2f / segments;
-                    var round = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
-                    vertices[i * 2] = centre + round * 410f;
-                    vertices[i * 2 + 1] = centre + round * 62f;
-                    uvs[i * 2] = new Vector2(0f, 0f);
-                    uvs[i * 2 + 1] = new Vector2(0f, 1f);
-                    if (i < segments)
-                    {
-                        int t = i * 6, b = i * 2;
-                        triangles[t] = b;
-                        triangles[t + 1] = b + 1;
-                        triangles[t + 2] = b + 2;
-                        triangles[t + 3] = b + 2;
-                        triangles[t + 4] = b + 1;
-                        triangles[t + 5] = b + 3;
-                    }
-                }
-                var mesh = new Mesh { name = "FarLand", vertices = vertices, uv = uvs, triangles = triangles };
-                mesh.RecalculateBounds();
-                AssetDatabase.DeleteAsset($"{folder}/FarLand.asset");
-                AssetDatabase.CreateAsset(mesh, $"{folder}/FarLand.asset");
-                AssetDatabase.DeleteAsset($"{folder}/FarLand.mat");
-                var look = new Material(Shader.Find("YBR/OzFarSilhouette"));
-                look.SetColor("_Top", land);
-                look.SetColor("_Foot", haze);
-                look.SetFloat("_FootHeight", 0.75f);
-                AssetDatabase.CreateAsset(look, $"{folder}/FarLand.mat");
-                var go = new GameObject("FarLand", typeof(MeshFilter), typeof(MeshRenderer)) { layer = k_IgnoreRaycastLayer };
-                go.transform.SetParent(root);
-                go.GetComponent<MeshFilter>().sharedMesh = mesh;
-                var renderer = go.GetComponent<MeshRenderer>();
-                renderer.sharedMaterial = look;
-                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                renderer.receiveShadows = false;
-            }
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[YBR] Ch5 far forest: {merged} merged trees in {part} meshes");
         }
 
         /// <summary>
@@ -775,29 +800,29 @@ namespace YBR.EditorTools
         /// </summary>
         static float PoppyDensity(float x, float z)
         {
-            float bank = Ch5NorthBank + 0.8f;
+            // Down to the water's edge, wherever the river's bend puts it (the user, N-45: the far bank is a flower field too).
+            float bank = RiverCentre5(x) + k_Ch5RiverHalf - 1.2f;
             if (z < bank || z > 60f || Mathf.Abs(x) > 69f)
                 return 0f;
             // Every edge wanders and fades over metres, so the field thins out rather than stops (a noise of up to 3 m
             // each way added to each distance).
             float wander = (Mathf.PerlinNoise(x * 0.13f + 11f, z * 0.13f + 5f) - 0.5f) * 6f;
             float share = Mathf.Lerp(0.86f, 1f, Mathf.InverseLerp(62f, 16f, x));
-            share *= Mathf.Lerp(0.75f, 1f, Mathf.InverseLerp(bank, bank + 2.5f, z + wander * 0.6f)) * Mathf.InverseLerp(60f, 53f, z + wander) * Mathf.InverseLerp(69f, 58f, Mathf.Abs(x) + wander);
+            share *= Mathf.Lerp(0.85f, 1f, Mathf.InverseLerp(bank, bank + 1.5f, z + wander * 0.3f)) * Mathf.InverseLerp(60f, 53f, z + wander) * Mathf.InverseLerp(69f, 58f, Mathf.Abs(x) + wander);
             var p = new Vector2(x, z);
             // The one small green place: where she wakes (the user, 2026-11-03: everywhere else, flowers).
             share *= Mathf.InverseLerp(3.5f, 7f, Vector2.Distance(p, new Vector2(2.2f, 19f)) + wander * 0.4f);
             float road = OzLand.DistanceToPolyline(p, s_Ch5RoadNorth, out _);
             share *= Mathf.Lerp(0.5f, 1f, Mathf.InverseLerp(2.2f, 4f, road + wander * 0.2f));
             float Thin(Vector2 at, float radius, float keep) => Mathf.Lerp(keep, 1f, Mathf.InverseLerp(radius, radius + 3.2f, Vector2.Distance(p, at) + wander * 0.25f));
-            share *= Thin(k_LionSleeps, 1.5f, 0.3f) * Thin(k_TotoSleeps, 0.7f, 0.35f) * Thin(new Vector2(k_DrowsyTo, 17f), 0.8f, 0.5f) * Thin(k_StorkDrop, 1f, 0.5f);
-            // Where the mice run from the Lion to the truck.
-            float run = OzLand.DistanceToPolyline(p, new[] { k_LionSleeps, k_TruckAt }, out _);
-            share *= Mathf.Lerp(0.72f, 1f, Mathf.InverseLerp(0.6f, 2.2f, run + wander * 0.25f));
+            float field = OzLand.DistanceToPolyline(p, s_Ch5RoadField, out _);
+            share *= Mathf.Lerp(0.5f, 1f, Mathf.InverseLerp(2.2f, 4f, field + wander * 0.2f));
+            share *= Thin(k_TotoSleeps, 0.7f, 0.35f) * Thin(new Vector2(k_DrowsyTo, 17f), 0.8f, 0.5f) * Thin(k_StorkDrop, 1f, 0.5f);
             return share;
         }
 
         /// <summary>Flowers before ground (the user, 2026-11-03: still not as many as the picture); one in six in bud. Flowing keeps a quarter.</summary>
-        const float k_PoppiesPerSquareMetre = 22f, k_PoppyBudShare = 1f / 6f;
+        const float k_PoppiesPerSquareMetre = 44f, k_PoppyBudShare = 1f / 6f;
 
         /// <summary>
         /// The field (book VIII: "great clusters of scarlet poppies... so bright in colour they almost dazzled
@@ -816,7 +841,7 @@ namespace YBR.EditorTools
             var random = new System.Random(seed);
             float R() => (float)random.NextDouble();
             float step = 1f / Mathf.Sqrt(k_PoppiesPerSquareMetre);
-            for (float z = Ch5NorthBank; z < 60f; z += step)
+            for (float z = Ch5NorthBank - 3.5f; z < 60f; z += step)
                 for (float x = -70f; x < 70f; x += step)
                 {
                     float px = x + R() * step, pz = z + R() * step, keep = R(), turn = R() * 360f;
@@ -941,7 +966,7 @@ namespace YBR.EditorTools
                     var stone = new Vector2(x, RiverCentre5(x) + side * Range(6.6f, 8.2f));
                     if (Clear(stone) && R() < 0.75f)
                     {
-                        Ch5MossyRock(root, stone.x, stone.y, Range(0.9f, 1.7f), Range(0f, 360f));
+                        Ch5MossyRock(root, stone.x, stone.y, Range(0.6f, 1.2f), Range(0f, 360f));
                     }
                     // Ferns along the top of the bank.
                     var fern = new Vector2(x + Range(-1f, 1f), RiverCentre5(x) + side * Range(8.8f, 10.6f));
