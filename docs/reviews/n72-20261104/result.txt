@@ -1,0 +1,2 @@
+m_Bread: Bread
+bread bounds (0.363, 1.125, 2.519) (0.707, 1.210, 2.727), material M_Bread, colliders 0

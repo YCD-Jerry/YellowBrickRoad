@@ -11,8 +11,8 @@ namespace YBR.Narrative
     /// the room is dim, with thin light at the door's edges and dust in the air. As it opens the light pours in and the picture
     /// overexposes, the more the wider the door, then falls back and shows Oz. Every frame is a pure function of the time since
     /// the door began to turn (ApplyAt), so the edit-mode samples run the very same numbers. After k_End everything is back at
-    /// its normal value wherever she is, and leaving the scene puts the sky's light back too. The door opens with the doorway
-    /// burning white and the room still to be seen (k_Waiting); the climb to full white waits for her own feet (Play; N-72).
+    /// its normal value wherever she is, and leaving the scene puts the sky's light back too. The door opens on a washed-out, overexposed
+    /// Oz in the doorway, with the room still to be seen (k_Waiting); the climb to full white waits for her own feet (Play; N-72).
     /// </summary>
     public class Ch1DoorLight : MonoBehaviour
     {
@@ -32,7 +32,7 @@ namespace YBR.Narrative
         public const float k_Hold = 0.25f;
         public const float k_Fall = 3f;
         public const float k_End = k_Rise + k_Hold + k_Fall;
-        /// <summary>How far up the climb the light waits while she is still in the room: the doorway is white, the room is not.</summary>
+        /// <summary>How far up the climb the light waits while she is still in the room: Oz in the doorway is pale and burnt out, the room still readable.</summary>
         public const float k_Waiting = 0.3f;
 
         const float k_PeakStops = 7.5f;         // over the normal exposure, at the top: the whole picture goes white

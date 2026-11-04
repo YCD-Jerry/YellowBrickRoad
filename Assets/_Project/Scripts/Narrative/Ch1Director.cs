@@ -955,7 +955,7 @@ namespace YBR.Narrative
         }
 
         /// <summary>
-        /// The most important moment of the game (docs/QUALITY_BAR.md). The door opens on a doorway of white light and she
+        /// The most important moment of the game (docs/QUALITY_BAR.md). The door opens on a pale, overexposed doorway and she
         /// walks out through it herself, keys and view hers throughout (N-72: no moving her by magic; D-6). Toto runs ahead.
         /// Her own step into the doorway sets it off: the light climbs to white with the door's music as she goes through,
         /// and as it falls Oz comes up filling the whole picture, with her small before it.
