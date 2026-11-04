@@ -1,0 +1,10 @@
+tile 3 wind trees 501; height above their origin m: min 5.1 median 10.7 p90 18.6 max 24.3
+breath global now 0, storm 0
+ch3_held step 0.00: mean change 0.14/255 a frame, peak 1.83, 0.3% of pixels change by more than 8
+ch3_wind step 0.10: mean change 0.48/255 a frame, peak 0.58, 1.1% of pixels change by more than 8
+ch3_wind_noshadow step 0.10: mean change 0.50/255 a frame, peak 0.82, 1.1% of pixels change by more than 8
+ch3_wind_stale_storm step 0.10: mean change 0.85/255 a frame, peak 0.93, 1.9% of pixels change by more than 8
+ch4_held step 0.00: mean change 0.00/255 a frame, peak 0.00, 0.0% of pixels change by more than 8
+ch4_wind step 0.10: mean change 0.08/255 a frame, peak 0.09, 0.3% of pixels change by more than 8
+ch4_wind_noshadow step 0.10: mean change 0.19/255 a frame, peak 0.24, 0.5% of pixels change by more than 8
+ch4_wind_stale_storm step 0.10: mean change 0.21/255 a frame, peak 0.28, 0.7% of pixels change by more than 8

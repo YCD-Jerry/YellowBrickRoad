@@ -56,7 +56,13 @@ namespace YBR.Gameplay
         public float FogMultiplier { get; set; } = 1f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => GlobalIntensity = 0f;
+        static void ResetStatics()
+        {
+            GlobalIntensity = 0f;
+            // Shader globals outlive play mode: a check that ran the storm in edit mode left 1 here, and the big map, which has no
+            // WindController to set it, then played with every plant in a full storm (N-33).
+            Shader.SetGlobalFloat("_YBR_WindStorm", 0f);
+        }
 
         static readonly int k_WindStorm = Shader.PropertyToID("_YBR_WindStorm");
 

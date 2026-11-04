@@ -21,6 +21,9 @@ namespace YBR.Gameplay
         static readonly int k_Strength = Shader.PropertyToID("_Strength");
         static readonly int k_Breath = Shader.PropertyToID("_YBR_WindBreath");
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => Shader.SetGlobalFloat("_YBR_WindBreath", 0f);     // globals outlive play mode (WindController)
+
         MaterialPropertyBlock m_Block;
         Transform m_Player;
         float[] m_PoolRest;

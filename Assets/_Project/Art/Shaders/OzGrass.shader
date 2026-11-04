@@ -105,6 +105,8 @@ Shader "YBR/OzGrass"
         float _GrassPusherCount;
         // One long stir through the whole wood (Ch3SunShafts, 0..1), with OzWind.
         float _YBR_WindBreath;
+        // Above zero it is the wind's clock, for fixed-time samples in editor checks (OzWind.hlsl).
+        float _YBR_WindClock;
 
         #if defined(UNITY_INSTANCING_ENABLED)
             UNITY_INSTANCING_BUFFER_START(Tufts)
@@ -161,7 +163,7 @@ Shader "YBR/OzGrass"
             }
 
             float2 dir = normalize(_WindDirection.xz + float2(1e-4, 0));
-            float t = _Time.y * _WindSpeed;
+            float t = (_YBR_WindClock > 0.0 ? _YBR_WindClock : _Time.y) * _WindSpeed;
             // Broad gusts travelling downwind, and a slow sway under them.
             float2 gp = rootWS.xz / max(_GustScale, 0.1) - dir * t * 0.32;
             float g = Noise2(gp) * 0.65 + Noise2(gp * 2.3 + 7.1) * 0.35;
