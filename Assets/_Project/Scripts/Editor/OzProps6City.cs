@@ -210,10 +210,39 @@ namespace YBR.EditorTools
         /// Everything in the layout but the palace's own body (see <see cref="BuildCity2Palace"/>). Not solid: she can't reach it, except
         /// the towers on the stretch of wall outside the gate, each one capsule, the same stretch whose wall pieces are solid.
         /// </summary>
+        [System.Serializable] class City2Star { public float x, y, z, size; }
+        [System.Serializable] class City2Stars { public City2Star[] stars; }
+
+        /// <summary>The star on the city's tip (ART-090), and a lesser one on each of the next three: a quad the shader turns to the camera. Not solid, casts nothing.</summary>
+        static void BuildCity2Stars(Transform root)
+        {
+            var data = AssetDatabase.LoadAssetAtPath<TextAsset>(k_City2Art + "/EC2_Stars.json");
+            if (data == null)
+                return;
+            var look = Mat("City_EC_Star", Color.white);
+            look.shader = Shader.Find("YBR/OzStar");
+            EditorUtility.SetDirty(look);
+            foreach (var star in JsonUtility.FromJson<City2Stars>(data.text).stars)
+            {
+                var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                quad.name = "CityStar";
+                Object.DestroyImmediate(quad.GetComponent<Collider>());
+                quad.transform.SetParent(root, false);
+                quad.transform.position = new Vector3(star.x, star.z, star.y);
+                quad.transform.localScale = Vector3.one * star.size;
+                quad.layer = k_IgnoreRaycastLayer;
+                var drawn = quad.GetComponent<Renderer>();
+                drawn.sharedMaterial = look;
+                drawn.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                drawn.receiveShadows = false;
+            }
+        }
+
         static void BuildCity2Skyline(Transform city)
         {
             var root = new GameObject("Skyline2") { layer = k_HouseLayer }.transform;
             root.SetParent(city);
+            BuildCity2Stars(root);
             var layout = JsonUtility.FromJson<City2Layout>(AssetDatabase.LoadAssetAtPath<TextAsset>(k_City2Art + "/EC2_Layout.json").text);
             foreach (var item in layout.items)
                 if (!item.part.StartsWith("EC2_Palace"))

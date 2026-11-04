@@ -439,6 +439,13 @@ def export(folder):
     if fountains:
         with open(os.path.join(folder, "EC2_Fountains.json"), "w", encoding="utf-8") as f:
             json.dump(fountains, f, indent=1)
+    stars = []
+    for part_, x_, y_, yaw_ in LAYOUT:
+        if part_ in ("EC2_GrandSpire", "EC2_CrystalA", "EC2_CrystalB", "EC2_CrystalC"):
+            tip = build(part_, 2).tips[0]
+            stars.append({"x": tip[0] + x_, "y": tip[1] + y_, "z": tip[2], "size": 1.0 if part_ == "EC2_GrandSpire" else 0.55})
+    with open(os.path.join(folder, "EC2_Stars.json"), "w", encoding="utf-8") as f:
+        json.dump({"stars": stars}, f)
     with open(os.path.join(folder, "EC2_Layout.json"), "w", encoding="utf-8") as f:
         json.dump({"items": [{"part": p, "x": x, "y": y, "yaw": yaw} for p, x, y, yaw in LAYOUT]}, f, indent=1)
 
