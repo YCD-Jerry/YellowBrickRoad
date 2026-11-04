@@ -142,6 +142,7 @@ namespace YBR.EditorTools
             var doorAgain = Spot("DoorAgain", house.Root, new Vector3(0f, 1f, -4.1f), UI("ui_prompt_open"), 1.1f, doorRenderer);
             var washstand = Spot("WashstandSpot", house.Root, new Vector3(3.05f, k_FloorTop + 0.9f, 0.3f), UI("ui_prompt_dress"), 1.6f, FindRenderer(house.Root, "PR_Washstand"));
             var cupboard = Spot("CupboardSpot", house.Root, new Vector3(0.3f, k_FloorTop + 1f, 2.45f), UI("ui_prompt_basket"), 1.7f, FindRenderer(house.Root, "PR_Cupboard"));
+            var bread = BreadModel(house.Root, new Vector3(0.3f + 0.24f, k_FloorTop + 0.875f, 2.67f - 0.05f));
 
             // The silver shoes, set on the table, and the basket of bread.
             Mat("Silver", new Color(0.82f, 0.84f, 0.88f)).SetFloat("_Metallic", 0.85f);
@@ -354,6 +355,7 @@ namespace YBR.EditorTools
             Set(director, "m_ShoesOnTable", shoesOnTable);
             Set(director, "m_BasketPickup", basketPickup);
             Set(director, "m_Basket", basket);
+            Set(director, "m_Bread", bread);
             SetArray(director, "m_LookAround", lookAround.ToArray());
             Set(director, "m_Corner", cornerSpot);
             Set(director, "m_WitchFeet", feet.gameObject);
@@ -388,7 +390,6 @@ namespace YBR.EditorTools
             Set(director, "m_KissArt", Art("N1_KissMark"));
             // The kiss itself (ART-211, N1_Kiss.png); the kiss mark's picture stands in until GPT's arrives.
             Set(director, "m_KissCutArt", Art("N1_Kiss") ?? Art("N1_KissMark"));
-            SetArray(director, "m_EndArt", new Object[] { Art("N1_End1"), Art("N1_End3") });
 
             if (s_FurnitureTemplate != null)
             {
@@ -869,6 +870,31 @@ namespace YBR.EditorTools
                 child.gameObject.layer = k_IgnoreRaycastLayer;
             visual.SetActive(false);
             return visual;
+        }
+
+        /// <summary>
+        /// The bread on the cupboard's counter, right of the bowls, in the open hutch (N-75; SourceArt/blender/build/bread_build.py;
+        /// origin on the counter). Taken with F. No collider: it sits on the cupboard, whose box stops her, and it goes away.
+        /// </summary>
+        static GameObject BreadModel(Transform parent, Vector3 position)
+        {
+            const string folder = "Assets/_Project/Art/Props";
+            var model = PropModel(folder + "/SM_Bread.fbx");
+            var material = AssetDatabase.LoadAssetAtPath<Material>(folder + "/M_Bread.mat");
+            if (material == null)
+            {
+                material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                AssetDatabase.CreateAsset(material, folder + "/M_Bread.mat");
+            }
+            material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(folder + "/T_Bread.png"));
+            material.SetFloat("_Smoothness", 0.25f);
+            EditorUtility.SetDirty(material);
+            var bread = (GameObject)PrefabUtility.InstantiatePrefab(model, parent);
+            bread.name = "Bread";
+            bread.transform.SetPositionAndRotation(parent.TransformPoint(position), parent.rotation);
+            foreach (var renderer in bread.GetComponentsInChildren<Renderer>())
+                renderer.sharedMaterial = material;
+            return bread;
         }
 
         /// <summary>The Tripo basket on the shelf, or the old box if its model isn't imported.</summary>

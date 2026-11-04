@@ -11,7 +11,8 @@ namespace YBR.Narrative
     /// the room is dim, with thin light at the door's edges and dust in the air. As it opens the light pours in and the picture
     /// overexposes, the more the wider the door, then falls back and shows Oz. Every frame is a pure function of the time since
     /// the door began to turn (ApplyAt), so the edit-mode samples run the very same numbers. After k_End everything is back at
-    /// its normal value wherever she is, and leaving the scene puts the sky's light back too.
+    /// its normal value wherever she is, and leaving the scene puts the sky's light back too. The door opens with the doorway
+    /// burning white and the room still to be seen (k_Waiting); the climb to full white waits for her own feet (Play; N-72).
     /// </summary>
     public class Ch1DoorLight : MonoBehaviour
     {
@@ -31,6 +32,8 @@ namespace YBR.Narrative
         public const float k_Hold = 0.25f;
         public const float k_Fall = 3f;
         public const float k_End = k_Rise + k_Hold + k_Fall;
+        /// <summary>How far up the climb the light waits while she is still in the room: the doorway is white, the room is not.</summary>
+        public const float k_Waiting = 0.3f;
 
         const float k_PeakStops = 7.5f;         // over the normal exposure, at the top: the whole picture goes white
         const float k_DimStops = -0.35f;        // the dim room
@@ -105,11 +108,11 @@ namespace YBR.Narrative
         }
 
         /// <summary>The picture at t seconds after the door began to turn; below 0, the dim room before it.</summary>
-        public void ApplyAt(float t)
+        public void ApplyAt(float t) => Apply(Over(t), Room(t), t <= 0f ? 1f : 1f - Mathf.Clamp01(DoorOpen(t) * 5f));
+
+        void Apply(float over, float room, float edge)
         {
             m_Applied = true;
-            float over = Over(t);
-            float room = Room(t);
             if (m_Adjustments != null)
             {
                 m_Adjustments.postExposure.value = m_BaseExposure + (1f - room) * k_DimStops + over * k_PeakStops;
@@ -126,15 +129,11 @@ namespace YBR.Narrative
             RenderSettings.reflectionIntensity = m_BaseReflections * Mathf.Lerp(k_DimAmbient, 1f, room);
             if (m_Flood != null)
                 m_Flood.intensity = m_Outside ? 0f : k_FloodCandela * over;
-            float edge = t <= 0f ? 1f : 1f - Mathf.Clamp01(DoorOpen(t) * 5f);
             Tint(m_Edges, edge);
             Tint(m_FloorGlow, edge * k_FloorGlow);
             if (m_Dust != null)
                 Tint(m_Dust.GetComponent<Renderer>(), 1f - room);
         }
-
-        /// <summary>She has stepped out into the light: the room's flood no longer falls on her.</summary>
-        public void SteppedOut() => m_Outside = true;
 
         void Tint(Renderer[] renderers, float alpha)
         {
@@ -168,13 +167,32 @@ namespace YBR.Narrative
             ApplyAt(-1f);
         }
 
-        /// <summary>The door has begun to turn: the whole moment, or at once under a skip.</summary>
-        public IEnumerator Play()
+        /// <summary>
+        /// The door has begun to turn: up to k_Waiting, held there until <paramref name="stepping"/> (she is in the doorway),
+        /// then on to full white and down over Oz. All of it at once under a skip.
+        /// </summary>
+        public IEnumerator Play(System.Func<bool> stepping)
         {
-            for (float t = 0f; t < k_End; t += Time.deltaTime)
+            float doorway = 0f;
+            for (; doorway < k_Rise && !Skipping; doorway += Time.deltaTime)
             {
-                if (Skipping)
-                    break;
+                Apply(Over(doorway) * k_Waiting, 0f, 1f - Mathf.Clamp01(DoorOpen(doorway) * 5f));
+                yield return null;
+            }
+            float waiting = Over(k_Rise - 1e-4f) * k_Waiting;
+            while (!stepping() && !Skipping)
+            {
+                Apply(waiting, 0f, 0f);
+                yield return null;
+            }
+            for (float t = 0f; t < k_Rise && !Skipping; t += Time.deltaTime)
+            {
+                Apply(Mathf.Lerp(waiting, Over(k_Rise - 1e-4f), EaseOut(t / k_Rise)), 0f, 0f);
+                yield return null;
+            }
+            m_Outside = true;       // the room's flood no longer falls on her
+            for (float t = k_Rise; t < k_End && !Skipping; t += Time.deltaTime)
+            {
                 ApplyAt(t);
                 yield return null;
             }

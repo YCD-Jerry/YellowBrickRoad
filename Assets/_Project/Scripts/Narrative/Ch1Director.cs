@@ -37,6 +37,7 @@ namespace YBR.Narrative
         [SerializeField] GameObject m_ShoesOnTable;
         [SerializeField] Interactable m_BasketPickup;
         [SerializeField] GameObject m_Basket;
+        [SerializeField] GameObject m_Bread;
 
         [Header("Outside")]
         [SerializeField] Interactable[] m_LookAround;           // flowers, birds, brook
@@ -78,7 +79,6 @@ namespace YBR.Narrative
         [SerializeField] Texture2D m_KissArt;
         [Tooltip("The Witch of the North kissing Dorothy's forehead (ART-211), the page that replaced the acted kiss.")]
         [SerializeField] Texture2D m_KissCutArt;
-        [SerializeField] Texture2D[] m_EndArt;
 
         static Vector3 Flat(Vector3 v) => new(v.x, 0f, v.z);
 
@@ -146,7 +146,6 @@ namespace YBR.Narrative
 
             // 1-2 The door opens and the light floods in (gray Kansas: the colour does). Dorothy keeps walking and looking
             // round the whole time: the player takes in Oz as it settles.
-            m_Hud.ClearObjective();
             AudioDirector.PlayAt("SFX-11_door_open", m_Door.position);
             StartCoroutine(RotateLocal(m_Door, Quaternion.Euler(0f, 100f, 0f), Ch1DoorLight.k_DoorSeconds));
             m_DoorShut.gameObject.SetActive(false);      // its collider and Toto's NavMesh obstacle
@@ -160,6 +159,7 @@ namespace YBR.Narrative
             }
             else
                 yield return ThroughTheDoor();
+            m_Hud.ClearObjective();
             Sound?.SetIndoors(false);
             Sound?.SetAmbience(AudioDirector.Ambience.Oz);      // the meadow's breeze and birds take over from Kansas
             // She can move, so the lines move on by themselves rather than wait for Space.
@@ -206,26 +206,29 @@ namespace YBR.Narrative
                 m_TotoAnim.SetSitting(false);
             m_Toto.Follow(m_Player.transform);
 
-            // 1-7 Getting ready, in any order.
+            // 1-7 Getting ready, in the user's order (N-75: "first the shoes, then the clothes, last the bread"), one lit at a time.
             yield return Conversation((null, L("ch1_narr_ready")));
             int ready = 0;
             m_Hud.SetObjective(L("ch1_obj_ready"), s => string.Format(s, ready));
             m_ShoesOnTable.SetActive(true);
-            yield return WaitForAll(new[] { m_Washstand, m_Cupboard, m_TableShoes }, GetReady,
-                count => { ready = count; m_Hud.RefreshObjective(); }, L("ch1_hint_ready"));
+            foreach (var (target, hint) in new[] { (m_TableShoes, "ch1_hint_shoes"), (m_Washstand, "ch1_hint_dress"), (m_Cupboard, "ch1_hint_bread") })
+            {
+                yield return WaitForInteract(target, L(hint));
+                SetPlayerControl(false);
+                yield return GetReady(target);
+                SetPlayerControl(true);
+                ready++;
+                m_Hud.RefreshObjective();
+            }
             m_Hud.ClearObjective();
 
-            // 1-8 The basket, then out and lock the door.
-            yield return WaitForInteract(m_BasketPickup);
+            // 1-8 The bread goes into the basket and the basket into her hand, then out and lock the door.
             // Hanging from her right hand by its handle, swinging out clear of her skirt (CarriedBasket). On the
             // big map it is the World's one basket, carried on down the road; the cupboard's stays in the tile.
             var basket = m_Basket;
             if (InWorld && WorldMap.WorldRig.Instance.Basket != null)
-            {
                 basket = WorldMap.WorldRig.Instance.Basket;
-                m_Basket.SetActive(false);
-                basket.SetActive(true);
-            }
+            basket.SetActive(true);
             var carried = basket.GetComponent<CarriedBasket>();
             if (carried == null)
                 carried = basket.AddComponent<CarriedBasket>();
@@ -247,11 +250,14 @@ namespace YBR.Narrative
             StopCoroutine(totoIndoors);
             m_Toto.Spread = 1f;
 
-            // 1-10 The Munchkin country, and on again. (Boq's supper is gone, the user, 2026-11-02: "not important at all".)
-            SetPlayerControl(false);
-            yield return m_Hud.FadeTo(1f, 1.8f);
-            Sound?.PlayMusic(null, 3f);
-            yield return m_Hud.ShowNarration(null, new[] { L("ch1_end_1"), null }, m_EndArt);     // the last page is the picture alone (N-18)
+            // 1-10 And on again: she just keeps walking the yellow brick road, no pages (N-76). In this chapter's own scene
+            // there is no road on, so there it fades to the next scene.
+            if (!InWorld)
+            {
+                SetPlayerControl(false);
+                yield return m_Hud.FadeTo(1f, 1.8f);
+                Sound?.PlayMusic(null, 3f);
+            }
             yield return EndChapter(1, L("ch1_end_card"));
             // On the big map she walks on into Chapter 2 herself: a word to send the player on up the road (the
             // commander, 2026-10-31). She can walk, so the lines move on by themselves.
@@ -263,6 +269,9 @@ namespace YBR.Narrative
 
         /// <summary>How close the camera comes behind Dorothy while she watches the birds (m).</summary>
         const float k_BirdWatchRadius = 1.8f;
+
+        /// <summary>How fast the Witch and the Munchkins come in from the trees (m/s), how long they get, and how near she must be before the Witch speaks (m).</summary>
+        const float k_CastWalksIn = 1.5f, k_CastArrivesWithin = 30f, k_WitchTalksWithin = 7f;
 
         /// <summary>The view as she watches the birds: degrees right of them, and how far it looks up (LookToward drops the camera 0.8 of that).</summary>
         const float k_BirdViewYaw = 18f, k_BirdViewUp = 25f;
@@ -293,45 +302,49 @@ namespace YBR.Narrative
             return null;
         }
 
-        /// <param name="birds">Where the birds are. Dorothy stands on the watching spot looking up at them, with the view
-        /// brought onto them and hers to turn; the Witch and the Munchkins appear off to one side meanwhile, and she turns
-        /// round to find them.</param>
+        /// <param name="birds">Where the birds are. Dorothy looks up at them, still free to walk, with the view brought onto
+        /// them and hers to turn; meanwhile the Witch and the Munchkins walk in from the trees to their stands (no dip, nobody
+        /// moved by magic: D-6, D-7), and she turns round to find them.</param>
         IEnumerator MeetTheWitch(Vector3? birds)
         {
-            SetPlayerControl(false);
-            // Everyone on fixed stands, chosen clear of the house, the tree and each other (the user, 2026-11-02: from
-            // wherever she happened to press F the Witch could end up half inside the wall). Dorothy is set on the
-            // watching spot in a brief dip, so the view comes up with the birds in it; it stays the player's to turn.
-            yield return m_Hud.FadeTo(1f, 0.3f);
             if (birds.HasValue)
             {
-                var spot = LookSpot("Birds").transform.position;
-                spot.y = GroundAt(spot);
-                m_Player.Teleport(spot, Quaternion.LookRotation(Flat(birds.Value - spot)));
-                if (m_CastStands.Length > m_Munchkins.Length + 1 && m_Toto.Agent.isOnNavMesh)
-                    m_Toto.Agent.Warp(m_CastStands[m_Munchkins.Length + 1].position);
-                m_Toto.Stay();
+                StartCoroutine(Face(m_Player.transform, birds.Value, 0.5f));
                 m_Look.SetRadius(k_BirdWatchRadius);
                 // The orbit keeps her in the middle of the view: swung a little right and low, so the birds on their
                 // limb are up to the left of her head, with the sky behind them.
-                var pivot = spot + Vector3.up * 1.2f;
+                var pivot = m_Player.transform.position + Vector3.up * 1.2f;
                 var aim = Quaternion.Euler(0f, k_BirdViewYaw, 0f) * Flat(birds.Value - pivot).normalized;
-                yield return m_Look.LookToward(pivot, pivot + aim + Vector3.up * Mathf.Tan(k_BirdViewUp * Mathf.Deg2Rad), 0.1f);
+                yield return m_Look.LookToward(pivot, pivot + aim + Vector3.up * Mathf.Tan(k_BirdViewUp * Mathf.Deg2Rad), 0.6f);
             }
-            var dorothy = m_Player.transform.position;
-            void Place(Transform who, Transform stand)
+            // Everyone to fixed stands, chosen clear of the house, the tree and each other (the user, 2026-11-02).
+            int walking = m_Munchkins.Length + 1;
+            IEnumerator WalkIn(Transform who, Transform stand, float delay, float aside)
             {
-                who.SetPositionAndRotation(stand.position, Quaternion.LookRotation(Flat(dorothy - stand.position)));
+                yield return new WaitForSeconds(delay);
+                var from = m_TreeLine.position + Vector3.right * aside;
+                from.y = GroundAt(from) + FigureLift;
+                who.SetPositionAndRotation(from, Quaternion.LookRotation(Flat(stand.position - from)));
                 who.gameObject.SetActive(true);
+                yield return WalkTo(who, stand.position, k_CastWalksIn);
+                yield return Face(who, m_Player.transform.position, 0.5f);
+                walking--;
             }
-            Place(m_Witch, m_CastStands[0]);
+            StartCoroutine(WalkIn(m_Witch, m_CastStands[0], 0f, 0f));
             for (int i = 0; i < m_Munchkins.Length; i++)
-                Place(m_Munchkins[i], m_CastStands[i + 1]);
-            yield return m_Hud.FadeTo(0f, 0.3f);
+                StartCoroutine(WalkIn(m_Munchkins[i], m_CastStands[i + 1], 0.5f + 0.4f * i, 1.1f * (i + 1)));
+
+            if (birds.HasValue)
+                yield return Musing(4.5f, (Dorothy, L("ch1_dor_004")));
+            yield return WaitUntilOrTimeout(() => walking == 0, k_CastArrivesWithin);
+            // If she has wandered off while they came, the Witch waits for her, with a marker.
+            Mark(m_Witch);
+            yield return WaitUntilOrTimeout(() => Flat(m_Witch.position - m_Player.transform.position).magnitude < k_WitchTalksWithin, 60f);
+            Unmark(m_Witch);
+            SetPlayerControl(false);
 
             if (birds.HasValue)
             {
-                yield return Conversation((Dorothy, L("ch1_dor_004")));
                 // The bells on their hats behind her; she turns round, and the view comes with her.
                 AudioDirector.PlayAt("SFX-30", m_Witch.position, 1f);     // the little bells on their hats
                 StartCoroutine(Face(m_Player.transform, m_Witch.position, 0.6f));
@@ -594,6 +607,8 @@ namespace YBR.Narrative
             m_Slate.SetActive(false);
             m_ShoesOnTable.SetActive(false);
             m_Basket.SetActive(false);
+            if (m_Bread != null)
+                m_Bread.SetActive(false);
             m_CornerShoes.SetActive(false);
             m_WitchFeet.SetActive(false);
             m_Door.localRotation = Quaternion.Euler(0f, 100f, 0f);
@@ -780,7 +795,8 @@ namespace YBR.Narrative
             else if (which == m_Cupboard)
             {
                 AudioDirector.PlayAt("SFX-03", which.transform.position, 0.7f);
-                m_Basket.SetActive(true);
+                if (m_Bread != null)
+                    m_Bread.SetActive(false);
                 Bag.Add(Bag.Bread);     // "she took some bread from the cupboard": the one thing the bag holds from the start
             }
             else if (which == m_TableShoes)
@@ -894,61 +910,70 @@ namespace YBR.Narrative
             target.enabled = false;
         }
 
-        /// <summary>From the door's first frame: she steps out inside the white; the view is hers again once the picture has settled; the first line waits until then.</summary>
-        const float k_StepOut = Ch1DoorLight.k_Rise + 0.1f, k_FirstLineAfterDoor = Ch1DoorLight.k_End + 0.6f;
+        /// <summary>From the moment she is in the doorway: the first line waits until the picture has settled.</summary>
+        const float k_FirstLineAfterDoor = Ch1DoorLight.k_End + 0.6f;
+
+        /// <summary>In the room's space, how far towards the door counts as in the doorway: past where she can stand with it shut, and how wide.</summary>
+        const float k_DoorwayZ = -2.75f, k_DoorwayHalfWidth = 1f;
 
         /// <summary>The door's own music hands over to the meadow's under its tail.</summary>
         const float k_MeadowMusicAfterDoor = 9f, k_MeadowMusicFade = 6f;
 
-        /// <summary>How close the camera stands behind her for the first look, and how far above level it looks down (LookToward lifts it 0.8 of that).</summary>
-        const float k_RevealRadius = 3.6f, k_RevealDown = 6f;
+        /// <summary>How close the camera stands behind her for the first look.</summary>
+        const float k_RevealRadius = 3.6f;
+
+        static bool Skipping => YBR.UI.Hud.SceneSkipping || YBR.UI.Hud.SkipMode;
+
+        bool InTheDoorway(Vector3 point)
+        {
+            var local = m_House.InverseTransformPoint(point);
+            return local.z < k_DoorwayZ && Mathf.Abs(local.x) < k_DoorwayHalfWidth;
+        }
 
         /// <summary>
-        /// The most important moment of the game (docs/QUALITY_BAR.md). From the room the doorway is a small picture with
-        /// her in front of it, so the light goes all the way to white and she steps out inside it: as it falls Oz comes up
-        /// filling the whole picture, with her small before it. The view stays the player's to turn; only her feet wait.
-        /// Sound and light start on the door's first frame.
+        /// The most important moment of the game (docs/QUALITY_BAR.md). The door opens on a doorway of white light and she
+        /// walks out through it herself, keys and view hers throughout (N-72: no moving her by magic; D-6). Toto runs ahead.
+        /// Her own step into the doorway sets it off: the light climbs to white with the door's music as she goes through,
+        /// and as it falls Oz comes up filling the whole picture, with her small before it.
         /// </summary>
         IEnumerator ThroughTheDoor()
         {
+            bool stepping = false;
+            StartCoroutine(m_DoorLight.Play(() => stepping));
+            StartCoroutine(TotoRunsOut());
+            while (!InTheDoorway(m_Player.transform.position) && !Skipping)
+                yield return null;
+            stepping = true;
             AudioDirector.PlayFlat("MUS-07_door_light", 0.9f);
             StartCoroutine(MeadowMusicAfterTheDoor());
-            StartCoroutine(m_DoorLight.Play());
-            SetPlayerControl(false);
-            bool stepped = false, free = false;
-            for (float t = 0f; t < k_FirstLineAfterDoor && !YBR.UI.Hud.SceneSkipping && !YBR.UI.Hud.SkipMode; t += Time.deltaTime)
+            Sound?.SetIndoors(false);
+            Sound?.SetAmbience(AudioDirector.Ambience.Oz);
+            bool drawnBack = false, reset = false;
+            for (float t = 0f; t < k_FirstLineAfterDoor && !Skipping; t += Time.deltaTime)
             {
-                if (!stepped && t >= k_StepOut)
+                if (!drawnBack && t >= Ch1DoorLight.k_Rise)     // inside the white
                 {
-                    stepped = true;
-                    StepOutIntoTheLight();
+                    drawnBack = true;
+                    m_Look.SetRadius(k_RevealRadius);
                 }
-                if (!free && t >= Ch1DoorLight.k_End)
+                if (!reset && t >= Ch1DoorLight.k_End)
                 {
-                    free = true;
+                    reset = true;
                     m_Look.ResetRadius();
-                    SetPlayerControl(true);
                 }
                 yield return null;
             }
-            // Under a skip she stays where she is, or walks on from the step.
             m_Look.ResetRadius();
-            SetPlayerControl(true);
         }
 
-        void StepOutIntoTheLight()
+        /// <summary>Out of the open door ahead of her and waiting on the grass, until she is out too.</summary>
+        IEnumerator TotoRunsOut()
         {
-            var at = m_DoorReveal.position;
-            at.y = GroundAt(at);
-            m_Player.Teleport(at, Quaternion.LookRotation(Flat(m_DoorReveal.forward)));
-            if (m_Toto.Agent.isOnNavMesh)
-                m_Toto.Agent.Warp(at + m_DoorReveal.right * 1.1f + m_DoorReveal.forward * 0.3f);
-            m_DoorLight.SteppedOut();
-            Sound?.SetIndoors(false);
-            Sound?.SetAmbience(AudioDirector.Ambience.Oz);
-            m_Look.SetRadius(k_RevealRadius);
-            var pivot = at + Vector3.up * 1.2f;
-            StartCoroutine(m_Look.LookToward(pivot, pivot + Flat(m_DoorReveal.forward) - Vector3.up * Mathf.Tan(k_RevealDown * Mathf.Deg2Rad), 0.05f));
+            yield return new WaitForSeconds(Ch1DoorLight.k_DoorSeconds * 0.6f);     // the door's obstacle has gone from the NavMesh
+            m_Toto.MoveTo(m_DoorReveal.position + m_DoorReveal.right * 1.1f + m_DoorReveal.forward * 0.3f, run: true);
+            while (!PlayerOutside())
+                yield return null;
+            m_Toto.Follow(m_Player.transform);
         }
 
         IEnumerator MeadowMusicAfterTheDoor()

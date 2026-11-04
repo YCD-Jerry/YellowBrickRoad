@@ -56,15 +56,15 @@ WASD 移动、鼠标看、Shift 快跑、F 互动（**永远是 F**）、空格�
 |---|---|---|---|---|
 | 1-0 | — | 章节标题卡 `ch1_title`。旁白页 2 页：`ch1_intro_1`（黑底纯文字，接着序章结尾的黑屏）、`ch1_intro_2`（有插画） | 空格翻页 | 0:30 |
 | 1-1 | 打开门看看 | 多萝西在自己的小床上。托托用凉凉的小鼻子拱她的脸，呜呜叫。屋里还是灰的，只有窗口那道阳光是暖的。`ch1_dor_001` | F 起床；走到门口 | 0:30 |
-| 1-2 | — | **变彩色。** 按 F 开门，颜色从门口涌进来，镜头慢慢推出门外。多萝西惊叫 `ch1_dor_002`。旁白字幕 `ch1_narr_reveal_1`、`ch1_narr_reveal_2`（盖在画面上，不切黑屏） | F 开门，然后看 | 0:40 |
+| 1-2 | — | **变彩色。** 按 F 开门，门洞白亮，托托先跑出去；她自己走出门，白光铺满再落下，奥兹出现（N-72，不瞬移，不锁键）。多萝西惊叫 `ch1_dor_002`。旁白字幕 `ch1_narr_reveal_1`、`ch1_narr_reveal_2`（盖在画面上，不切黑屏） | F 开门，然后看 | 0:40 |
 | 1-3 | 看看四周（{0}/3） | 自由走动。三处会发亮的风景：花坡、树上的鸟、小溪。走近按 F，多萝西各说一句（`ch1_dor_003`～`005`） | 走过去按 F，共 3 处 | 0:50 |
 | 1-4 | 去屋角看看 | 铃铛声。三个芒奇金人和北方女巫从树林里走出来，停在几步外说悄悄话。女巫走上前鞠躬说话。女巫指向屋角 | 空格推进；走到屋角按 F 看一看：大木梁下伸出两只穿尖头**银鞋**的脚（远景，不给特写） | 1:00 |
 | 1-5 | — | 对白：坏女巫是谁、北方女巫自我介绍。芒奇金人大叫一声：脚不见了，只剩银鞋。女巫抖掉鞋里的灰递给她；芒奇金人说鞋子有魔力但不知道是什么。多萝西把鞋拿进屋放在桌上（淡出淡入，不用玩家操作） | 空格推进；F 接过银鞋 | 1:00 |
 | 1-6 | — | 多萝西问回家的路：三个芒奇金人说东、南、西都是大沙漠，女巫说北方也一样。多萝西哭了，芒奇金人掏出手帕陪她哭。女巫把帽尖顶在鼻尖上数“一、二、三”，帽子变成石板，屏幕上显示粉笔字 `ch1_slate`。翡翠城、奥兹、要走着去、额头上的吻（2026-10-31 起不再用模型表演，改为一张全屏插画页 `ch1_kiss_cut`，插画是 ART-211，空格翻页）、黄砖路、告别。芒奇金人鞠躬离开，女巫用左脚跟转三圈消失，托托冲着空地汪汪叫 | 空格推进 | 2:00 |
-| 1-7 | 准备出发（{0}/3） | 旁白字幕 `ch1_narr_ready`。屋里三处发亮，**顺序随意**：①床边钉子上的蓝白格子裙：她在洗脸架前洗脸，画面上弹出一张绘本插画页 `ch1_kiss_page`（水盆里映出她额头上一个圆圆的、发亮的印子，2D 插画，不靠 3D 模型表现），配 `ch1_dor_018`；翻过这一页后画面淡出，换好裙子、戴上粉色遮阳帽，淡入（`ch1_narr_dress`）；②碗柜：往小篮子里装面包，盖一块白布；③桌上的银鞋：先看看旧鞋（`ch1_dor_019`），再试穿（`ch1_dor_020`、`ch1_narr_shoes`） | 依次走过去按 F，共 3 处 | 1:20 |
-| 1-8 | 锁好门 | 提起篮子：`ch1_dor_021`。出门转身 | F 关门锁好（旁白字幕 `ch1_narr_lock`） | 0:20 |
+| 1-7 | 准备出发（{0}/3） | 旁白字幕 `ch1_narr_ready`。屋里三处发亮，**顺序固定（N-75）：先换鞋，再换衣服，最后拿面包，一次只亮一个**：①床边钉子上的蓝白格子裙：她在洗脸架前洗脸，画面上弹出一张绘本插画页 `ch1_kiss_page`（水盆里映出她额头上一个圆圆的、发亮的印子，2D 插画，不靠 3D 模型表现），配 `ch1_dor_018`；翻过这一页后画面淡出，换好裙子、戴上粉色遮阳帽，淡入（`ch1_narr_dress`）；②碗柜：往小篮子里装面包，盖一块白布；③桌上的银鞋：先看看旧鞋（`ch1_dor_019`），再试穿（`ch1_dor_020`、`ch1_narr_shoes`） | 依次走过去按 F，共 3 处 | 1:20 |
+| 1-8 | 锁好门 | 拿到面包时篮子已在手上：`ch1_dor_021`。出门转身 | F 关门锁好（旁白字幕 `ch1_narr_lock`） | 0:20 |
 | 1-9 | 找到黄砖铺的路 | 草地边三条小路：草径、土路、黄砖路（走错几步托托会叫你回来）。教学 `ui_tut_follow`。踩上黄砖：`ch1_dor_022`，银鞋发出清脆的叮叮声，旁白字幕 `ch1_narr_road`。走一小段后进入结尾 | 走到黄砖路上，走一小段 | 0:40 |
-| 1-10 | — | 结尾旁白页 2 页：`ch1_end_1`（芒奇金国一路的风景和鞠躬的人）、`ch1_end_3`（向芒奇金朋友们挥手道别，沿黄砖路出发）。博克晚餐那一页用户 2026-11-02 删掉了（「压根不重要」）。之后是第一章结束卡。 |
+| 1-10 | — | 没有过场（N-76）：她一直沿黄砖路走，走过一段后第一章结束，下一句 `ch1_dor_onward`。 | — | — |
 
 **见面的站位（2026-11-02）**：看鸟只能在屋子右前方一个固定点 1 m 内触发（多萝西的固定点 (8, -9)），触发后画面淡出一下，把她放到固定点，视角落在三只鸟身上，玩家仍可随时转视角。女巫、三个芒奇金人和托托都站固定点，不再跟着多萝西的位置变化，所以不会嵌进小屋。鸟树换成 Tree_6（CC0，见 `SourceArt/free_assets_bird_tree/README.md`），三只鸟站在一根横枝上。银鞋离墙 0.28 m。
 
@@ -96,7 +96,6 @@ WASD 移动、鼠标看、Shift 快跑、F 互动（**永远是 F**）、空格�
 |---|---|---|---|
 | 1 | `ch1_intro_1` | 第二章第 1 段第 1 句 | 无插画（黑底纯文字） |
 | 2 | `ch1_intro_2` | 第二章第 1 段末句 | 灰色的小屋里，一道明亮的金色阳光从山墙的小窗斜照进来铺满房间，是灰色里唯一的暖色；多萝西刚坐起来，托托站在关着的门前回头看她。 *The same faded gray one-room cabin, a single bright golden shaft of sunshine pouring through the small gable window and flooding the room, the only warm color in the gray; {DOROTHY} just sitting up in her small bed, {TOTO} at the closed door looking back at her.* |
-| 3 | `ch1_end_1` | 第三章“她一边走一边惊讶……芒奇金人的房子都是圆的” | 阳光下的黄砖路穿过淡蓝色篱笆和庄稼地，路边一座圆形、大圆顶、全蓝的小屋，几个戴尖顶铃铛帽的芒奇金人走出门朝她深深鞠躬，多萝西和托托走在路上。 *A sunny yellow brick road winding between neat pale-blue fences and rich fields of grain and vegetables, a round blue house with a big dome roof beside it, a few small Munchkins in blue pointed hats with tiny bells bowing low at their door; {DOROTHY_OZ} and {TOTO} walking along the road.* |
 | 4b | `ch1_kiss_page` | 第二章“北方女巫的吻……留下一个圆圆的、发亮的印子，这是多萝西过了一会儿才发现的” | 近景：多萝西在洗脸架前低头看着搪瓷盆，水面倒映出她的脸，额头正中有一个圆圆的、柔和发光的印子，她惊讶地摸着额头，托托扒着洗脸架往上看。 *Close view: {DOROTHY} bending over the enamel washbasin on the old washstand, her face reflected in the water with a small round softly glowing mark in the middle of her forehead, one hand touching her forehead in wonder, {TOTO} with his paws up on the washstand looking up at her. Warm morning light, the gray cabin now in its real faded colours.* |
 | 5 | `ch1_end_3` | 第三章“她向朋友们道别，再一次沿着黄砖路出发了” | 从背后看：早晨，多萝西提着篮子、托托跟在旁边，沿着黄砖路走向远方，芒奇金人在院门口挥手。 *From behind, in fresh morning light: {DOROTHY_OZ} with her basket and {TOTO} trotting beside her, walking away along the yellow brick road between blue fences, small Munchkins waving from a gate behind them.* |
 
@@ -120,7 +119,6 @@ WASD 移动、鼠标看、Shift 快跑、F 互动（**永远是 F**）、空格�
 | ch1_narr_reveal_1 | 旁白字幕 | 龙卷风把屋子放下得很轻——就龙卷风来说——放在了一片美丽得出奇的土地中央。 | The cyclone had set the house down very gently—for a cyclone—in the midst of a country of marvelous beauty. | 原著 |
 | ch1_narr_ready | 旁白字幕 | 只剩下多萝西一个人了。她开始为去翡翠城的旅程做准备。 | When Dorothy was left alone she set about making ready for the journey to the City of Emeralds. | 原著节选 |
 | ch1_narr_shoes | 旁白字幕 | 她脱下旧皮鞋，试了试银鞋。银鞋正合脚，就像是专门为她做的一样。 | She took off her old leather shoes and tried on the silver ones, which fitted her as well as if they had been made for her. | 原著 |
-| ch1_end_1 | 旁白页 | 一路上，多萝西惊讶地发现这里的风景真美。路边时不时有一座房子，人们走出来看她，向她深深鞠躬。芒奇金人的房子都是圆的，顶上是个大圆顶，全都涂成了蓝色。 | She was surprised, as she walked along, to see how pretty the country was about her. Once in a while she would pass a house, and the people came out to look at her and bow low as she went by. The houses of the Munchkins were odd-looking dwellings, for each was round, with a big dome for a roof. | 原著节选 |
 | ch1_end_3 | 旁白页 | 第二天早上，她向朋友们道了别，又一次沿着黄砖路出发了。 | She bade her friends good-bye, and again started along the road of yellow brick. | 原著 |
 | ch1_end_card | — | 第一章 · 完 | End of Chapter One | |
 
@@ -209,7 +207,9 @@ WASD 移动、鼠标看、Shift 快跑、F 互动（**永远是 F**）、空格�
 | ch1_hint_door | 提示 | 托托一直在门口嗅来嗅去…… | Toto keeps sniffing at the door... | 1-1 |
 | ch1_hint_look | 提示 | 花、鸟、小溪……走近一点看看吧。 | Flowers, birds, a brook... go and take a closer look. | 1-3 |
 | ch1_hint_corner | 提示 | 芒奇金人都盯着屋子的一角。 | The Munchkins keep staring at one corner of the house. | 1-4 |
-| ch1_hint_ready | 提示 | 还差什么呢？看看床边的钉子、碗柜和桌子。 | What's still missing? Look at the peg by the bed, the cupboard and the table. | 1-7 |
+| ch1_hint_shoes | 提示 | 先去桌子那儿，试试那双银鞋吧。 | First the silver shoes, on the table. |
+| ch1_hint_dress | 提示 | 该去洗脸架那儿洗把脸，换上格子裙了。 | Now to the washstand, to wash and put on the gingham dress. |
+| ch1_hint_bread | 提示 | 最后，去碗柜上拿面包。 | Last of all, the bread on the cupboard. |
 | ch1_hint_road | 提示 | 托托跑到了黄色的那条路上，正回头看着你。 | Toto has run onto the yellow road and is looking back at you. | 1-9 |
 | ch1_hint_wrongway | 提示 | 托托汪汪叫着，想让你回到黄砖路上。 | Toto barks — he wants you back on the yellow brick road. | 1-9 走错路 |
 
@@ -246,7 +246,6 @@ ch1_intro_2	多萝西坐起来，发现屋子不动了。屋里也不黑，明�
 ch1_narr_reveal_1	龙卷风把屋子放下得很轻——就龙卷风来说——放在了一片美丽得出奇的土地中央。	The cyclone had set the house down very gently—for a cyclone—in the midst of a country of marvelous beauty.
 ch1_narr_ready	只剩下多萝西一个人了。她开始为去翡翠城的旅程做准备。	When Dorothy was left alone she set about making ready for the journey to the City of Emeralds.
 ch1_narr_shoes	她脱下旧皮鞋，试了试银鞋。银鞋正合脚，就像是专门为她做的一样。	She took off her old leather shoes and tried on the silver ones, which fitted her as well as if they had been made for her.
-ch1_end_1	一路上，多萝西惊讶地发现这里的风景真美。	She was surprised, as she walked along, to see how pretty the country was about her.
 ch1_end_3	她向芒奇金朋友们挥手道别，又一次沿着黄砖路出发了。	She waved good-bye to her Munchkin friends, and went on along the road of yellow brick.
 ch1_end_card	第一章 · 完	End of Chapter One
 ch1_obj_door	打开门看看	Open the door and look outside
@@ -304,7 +303,9 @@ ch1_dor_022	就是这条！黄砖铺的路。	This is it! The road of yellow bri
 ch1_hint_door	托托一直在门口嗅来嗅去……	Toto keeps sniffing at the door...
 ch1_hint_look	花、鸟、小溪……走近一点看看吧。	Flowers, birds, a brook... go and take a closer look.
 ch1_hint_corner	芒奇金人都盯着屋子的一角。	The Munchkins keep staring at one corner of the house.
-ch1_hint_ready	还差什么呢？看看床边的钉子、碗柜和桌子。	What's still missing? Look at the peg by the bed, the cupboard and the table.
+ch1_hint_shoes	先去桌子那儿，试试那双银鞋吧。	First the silver shoes, on the table.
+ch1_hint_dress	该去洗脸架那儿洗把脸，换上格子裙了。	Now to the washstand, to wash and put on the gingham dress.
+ch1_hint_bread	最后，去碗柜上拿面包。	Last of all, the bread on the cupboard.
 ch1_hint_road	托托跑到了黄色的那条路上，正回头看着你。	Toto has run onto the yellow road and is looking back at you.
 ch1_hint_wrongway	托托汪汪叫着，想让你回到黄砖路上。	Toto barks — he wants you back on the yellow brick road.
 ```
@@ -406,3 +407,13 @@ ui_prompt_lock	F  关门，锁好	F  Close and lock the door
 用户：「凡是文字和画面已经有相当多重叠的，直接把这段文字给砍掉」。删了 `ch1_narr_reveal_2`（眼前的风景）、`ch1_narr_dress`（换裙子）、`ch1_narr_lock`（锁门）、`ch1_narr_road`（走上路）、`ch1_narr_onward`（路通向远方）；`ch1_end_1` 只留第一句，房子和鞠躬交给 ART-229 的图。上文表格里提到这些键的地方以这里为准。
 
 `ch1_kiss_cut`、`ch1_end_3` 也删了：女巫之吻和结尾第三页现在只有图（`Hud.ShowNarration` 的空段落）。`ch1_kiss_page` 也删了：亮印在图上，多萝西紧接着自己说（`ch1_dor_018`）。
+
+## 不瞬移、不锁键（N-72、N-75、N-76、D-6、D-7，2026-11-04）
+
+用户：「当多罗西起床开门之后，他直接被瞬移到了门外，这是不对的。」「瞬移是不被允许的」「非必要不要锁我们的键盘」。
+
+- **出门：** 门开后门洞白亮，屋里还看得见（`Ch1DoorLight.k_Waiting`），托托先跑出去。她自己走到门洞，白光和门的音乐才起，白光落下时奥兹铺满画面。全程能走能转视角。
+- **见面：** 取消“淡出一下把她放到固定点”。按 F 看鸟后她仍能走，女巫和芒奇金人从树林走到各自站位；到了之后如果她走远了，女巫头上出标记等她走近（7 m 内）才开口。
+- **回房：** 鞋、衣服、面包三步按序，一次只亮一个。碗柜台面上有真面包（`SM_Bread`，`bread_build.py`），按 F 面包消失，篮子直接到手，不再多按一次“提起篮子”。
+- **已知小问题：** 换鞋先于换衣服，而银鞋和奥兹装是同一个模型，所以试完银鞋到换衣服之前，她脚上看着还是旧靴子。
+- **结尾：** 删了过场页和 `ch1_end_1`；`N1_End1`、`N1_End3` 不再使用，ART-229 v2 暂停。
