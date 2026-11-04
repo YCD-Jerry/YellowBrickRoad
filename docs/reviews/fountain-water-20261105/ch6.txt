@@ -1,0 +1,1 @@
+EC_CourtyardFountain active True children 7; EC_PerfumeFountain active True children 6; EC_Fountain_Street active True children 6; 

@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: EC2_FountainStreet_Pool0
+  m_Shader: {fileID: 4800000, guid: 6e584874ab538bb41a51caf1ccefbad0, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _FoamSize: 0.16
+    - _Opacity: 0.78
+    - _WaveLength: 0.22
+    - _WaveSpeed: 0.7
+    m_Colors:
+    - _Foam: {r: 1, g: 1, b: 1, a: 1}
+    - _RingA: {r: 1.0096157, g: 6, b: 3.1415927, a: 1}
+    - _RingB: {r: 0.63016105, g: 4, b: -2.7488768, a: 0.7}
+    - _Shallow: {r: 0.27999997, g: 0.62, b: 0.58, a: 1}
+    - _Sky: {r: 0.78, g: 0.9, b: 0.92, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
