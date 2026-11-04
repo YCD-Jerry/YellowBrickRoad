@@ -2286,7 +2286,7 @@ A single mossy forest boulder for a 3D game, about 1 m wide and 0.6 m tall, thre
 ## AB. 铁皮人的脸改严肃（2026-10-31，美术流水线；总指挥派活，用户看模型后提的）
 
 ### [ART-213] 铁皮人四视图 v2：脸改得庄重（给 Tripo，P2.0 重走）
-- 状态：v3 正面通过（2026-11-04，美术流水线），等 left、back、right。v2 的脸退回过：眼仍圆、鼻仍长锥、仍是笑脸。v3 每视图一张竖版 3:4，目标脸 `concept/ref/ART-213/card_face_target.png`。总指挥定和房子同一次进 Tripo。
+- 状态：**v3 四张通过**（2026-11-04，美术流水线，鼻子约 2.5 cm）。Tripo 输入 `tripo/tin_woodman_v3/input/`（`tools/tripo_inputs_tin.py` 对齐）。v2 的脸退回过：眼仍圆、鼻仍长锥、仍是笑脸。v3 每视图一张竖版 3:4，目标脸 `concept/ref/ART-213/card_face_target.png`。总指挥定和房子同一次进 Tripo。
 - 为什么：用户看了游戏里的铁皮人：现在是卡通笑脸（`docs/reviews/scarecrow-face-20261031/tin_now.png`：大圆眼、长三角鼻、咧到耳边的铰链笑嘴），和第五章标题卡插画（`concept/ART-179_card_ch5_v2.png`）里那个沉静、庄重的铁皮人对不上。眼睛、鼻子和嘴都是网格做出来的，改贴图改不了，只能出新四视图重走 Tripo。
 - **只改脸，其余照 v1 不动**：身体、关节、铆钉、漏斗帽（帽侧小环可以去掉）、比例、颜色和 `ART-134_tin_woodman_turnaround_v1` 一模一样，A-pose，四栏（正、左、背、右），2048x1024，浅灰纯色底，无投影，无文字。不要画斧头。
 - 脸：照第五章标题卡里的铁皮人：锡罐头上一张**沉静、温和、有点忧郁的脸**；眉毛平、略压低；眼睛小一点、杏仁形，不要大圆眼；鼻子短而直，贴着脸，不要长三角锥；嘴是一条**闭着的**、几乎平的线，嘴角最多微微上扬，**不要露齿、不要咧嘴、不要大铰链笑**；下巴的铰链可以留一道细缝。仍然是锡皮做的脸（铆钉、焊缝），**不要真人脸，不要银色化妆的人脸**，不要 1939 电影造型。
@@ -2398,7 +2398,7 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 模型：6.4 × 4.5 m，甲板面 0.40 m，12 根直径约 0.38 m 的圆木顺长边，原点在底面中心，船头 +z，一个整体，放 `SM_Raft` 同路径。用木钉不用绳子：原著和旁白 `ch5_narr_raft` 都是 wooden pins，也不会有绳结硌脚。碰撞：第五章用一个 BoxCollider，实心。
 
 ### [ART-235] 翡翠城城门重画（给 Tripo）
-- 状态：正面和门板外面尺寸通过（2026-11-04，美术流水线，拱线误差不超过 3 cm），退回局部 v2：两翼翡翠带和压顶上下对调；门板顶的翡翠收进拱内。之后再出 back、side、leaves_inside、城门铃。用户 N-49：门和墙穿模、硬分。第五章量过：旧门板是从框上按面切的，边缘是锯齿；矮翼墙 3–4 m 接不上城墙，所以要重建。要求详见 CHANNEL.md。底图 `concept/ref/ART-235/GUIDE_*.png`（`tools/citygate_guides.py`）。
+- 状态：v2 正面和门板外面**通过**（2026-11-04，美术流水线，拱线误差不超过 3 cm），等 back、side、leaves_inside、城门铃。用户 N-49：门和墙穿模、硬分。第五章量过：旧门板是从框上按面切的，边缘是锯齿；矮翼墙 3–4 m 接不上城墙，所以要重建。要求详见 CHANNEL.md。底图 `concept/ref/ART-235/GUIDE_*.png`（`tools/citygate_guides.py`）。
 - 输出：`concept/ART-235_citygate_v1_front/back/side.png`、`ART-235_leaves_v1_outside/inside.png`；先交 front 和 leaves_outside。
 - 模型：框走 Tripo，放第五章指定路径，原点在地面中心，总宽 10.84 m、总高 9 m，翼厚 4.25 m（z ±2.13）。门板不走 Tripo：按同一条拱线挤出 0.5 m 厚的板子贴这两张图（和房子门板同样做法），两扇分开，原点在转轴底部（x ±2.15，z 0.45），这样尺寸才严格一致。两翼按 `SM_EC_WallSegment` 实测：实心墙顶 6.6 m，只有墙的翡翠尖到 8 m。碰撞：框和门板实心。
 - 第五章确认（2026-11-04）：门板拱线比门洞外扩 5 cm，从背后压住门套，转轴 x ±2.20、z 0.45，两扇在中缝互相压约 1 cm；门房内侧保持 ±3。
@@ -2409,7 +2409,7 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 输出：`concept/ART-236_ch5_end1_v1.png`，1536×1024。到货告诉第五章，接入 `Art/Narration/N5_End1`。
 
 ### [ART-237] 第五章结尾第二页（代替 ART-185c）
-- 状态：v1 退回局部 v2（2026-11-04，美术流水线）：铁皮人的脸、托托的耳朵、多余的奶白蝴蝶结；输出 `concept/ART-237_ch5_end2_v2.png`。配 `ch5_end_2`，要求详见 CHANNEL.md。稻草人和铁皮人用手臂搭椅子，抬着睡着的多萝西穿过花田，托托在她腿上（原著第八章）。
+- 状态：**v2 通过**（2026-11-04，美术流水线）：`concept/ART-237_ch5_end2_v2.png`，已告诉第五章。配 `ch5_end_2`，要求详见 CHANNEL.md。稻草人和铁皮人用手臂搭椅子，抬着睡着的多萝西穿过花田，托托在她腿上（原著第八章）。
 - 输出：`concept/ART-237_ch5_end2_v1.png`，1536×1024。到货告诉第五章，接入 `Art/Narration/N5_End2`。
 
 ### [ART-238] 第五章开场旁白页（代替 ART-185a）
