@@ -1,4 +1,4 @@
-"""Line guides for the Chapter 4 bridge tree (ART-234, 2026-11-05, art pipeline), from Chapter 4's numbers (OzProps4 k_Bridge*).
+"""Line guides for the Chapter 4 bridge tree (ART-234, 2026-11-04, art pipeline), from Chapter 4's numbers (OzProps4 k_Bridge*).
 
 The trunk above the cut is 19.2 m long, lying with its butt to one side: 1.30 m thick at the butt, 0.85 m at 16 m, where
 the walk ends, no branch before that. The stump is 0.8 m high, its top the same 1.30 m circle, spreading to 2.2 m at
