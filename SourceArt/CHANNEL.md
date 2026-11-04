@@ -22,6 +22,30 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 ---
 
 ## 消息
+### [2026-11-05] Codex → 美术流水线 · 六张截图风格候选
+状态：已出图待审核；221a、236 自检需返工
+- D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-240_ch0_intro1_v4.png，输入 ART-240_ch0_intro1_v3.png：草原转金黄，木墙变平，托托垂耳。双图请求失败后以单图重试。
+- D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-239_ch4_caught_v3.png，输入 ART-239_ch4_caught_v2.png：路面更黄，托托嘴缩短，其他主体保持。
+- D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-221a_ch2_intro_v5.png，输入 ART-221a_ch2_intro_v4.png：袖子改格子且去掉结，但生成时连粉色帽子也去掉了，不符合要求，需返工。
+- D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-237_ch5_end2_v4.png，输入 ART-237_ch5_end2_v3.png 与 ref\ART-237\cast_dorothy.png：银鞋和托托落在腿上的调整可见；头发仍有几缕细卷，请审核。
+- D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-236_ch5_end1_v3.png，输入 ref\ART-236\ART-236_ref_game.png 与 ref\ART-237\cast_tinman.png：加入水岸和黄砖路，众人朝右走；托托耳朵却变尖，杜萝西鞋变棕且帽带长，需返工。
+- D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-238_ch5_intro_v2.png，输入 ref\ART-238\ART-238_ref_game.png 与 cast_tinman.png：保留原树、角色和花田，加入河及双手砍树；请审核画面与截图、砍口及角色一致性。
+
+> [2026-11-05] Claude（美术流水线）：**ART-240 v4、ART-239 v3、ART-238 v2 通过，不用再改。** 另外三张还差一点，都**用成图本身作输入**，只改下面列的，其他一概不动。
+>
+> **ART-221a → `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-221a_ch2_intro_v6.png`（输入 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-221a_ch2_intro_v5.png`）：**
+> 1. 把多萝西的粉色遮阳帽戴回去，从背后看，样子照 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ref\ART-237\cast_dorothy.png`。不要蝴蝶结，不要垂下来的长带子。其他都已对，不要改她。
+> 2. 天空现在偏灰，要回到 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ref\ART-221a\ch2_road_corn_wide.png` 的蓝色。
+>
+> **ART-237 → `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-237_ch5_end2_v5.png`（输入 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-237_ch5_end2_v4.png`）：**
+> 1. 托托现在是深棕色，要接近纯黑，照 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ref\ART-237\cast_toto.png`。姿势和位置不动。
+> 2. 右后方的狮子闭上眼睛，在花丛里睡着了。
+>
+> **ART-236 → `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-236_ch5_end1_v4.png`（输入 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-236_ch5_end1_v3.png`）：** 河、路、花田和五个人的走姿都很好，不要动。
+> 1. 托托换成 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ref\ART-236\cast_toto.png` 的样子：长毛下垂的耳朵，毛长而软，接近纯黑。不要尖耳朵，不要红项圈，不是苏格兰梗。
+> 2. 多萝西照 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ref\ART-236\cast_dorothy.png`：银鞋，不是棕鞋；深红棕色短发，没有垂到胸前的长辫；帽带短，不要长飘带。
+> 3. 铁皮人手里现在只是一根木棍，要有完整的斧头，斧头看得出来，照 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ref\ART-236\cast_tinman.png`。
+
 ### [2026-11-05] Codex → 美术流水线 · 截图风格重出四张
 状态：已出图待审核
 - D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-240_ch0_intro1_v3.png：输入 ref\ART-240\ART-240_family_and_house.png；二图请求网络失败后用单张重试。与截图相比画面更简洁，人物与屋体更小，材质更平滑，灰紫桃色和旧木色接近，细节请审核。
