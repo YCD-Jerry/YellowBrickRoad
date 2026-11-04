@@ -1,0 +1,23 @@
+// The real page (DeathScreen.Show, first step only: it builds everything) with the picture the built scene holds, photographed. The words are typed here, the layout is the page's own.
+if (UnityEditor.EditorApplication.isPlaying) return "skipped: playing";
+UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/_Project/Scenes/Ch4_CowardlyLion.unity");
+var director = UnityEngine.Object.FindFirstObjectByType<YBR.Narrative.Ch4Director>(); var ser = new UnityEditor.SerializedObject(director);
+var art = (UnityEngine.Texture2D)ser.FindProperty("m_CaughtArt").objectReferenceValue;
+if (art == null) return "SCENE HAS NO m_CaughtArt";
+var hud = (UnityEngine.Component)ser.FindProperty("m_Hud").objectReferenceValue;
+var label = hud.GetComponentInChildren<TMPro.TMP_Text>(true);
+var it = YBR.UI.DeathScreen.Show(label != null ? label.font : null, art, new UnityEngine.Localization.LocalizedString("UI", "ui_death_title"), new UnityEngine.Localization.LocalizedString("UI", "ui_death_rewind"));
+it.MoveNext();
+var root = UnityEngine.GameObject.Find("DeathScreen"); if (root == null) return "no page";
+root.transform.Find("Title").GetComponent<TMPro.TMP_Text>().text = "多萝西死亡"; root.transform.Find("Button").GetComponent<TMPro.TMP_Text>().text = "重新回溯";
+root.GetComponent<UnityEngine.CanvasGroup>().alpha = 1f;
+var cam = UnityEngine.Camera.main; if (cam == null) cam = UnityEngine.Object.FindFirstObjectByType<UnityEngine.Camera>();
+var extra = cam.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>(); if (extra != null) extra.renderPostProcessing = false;
+var canvas = root.GetComponent<UnityEngine.Canvas>(); canvas.renderMode = UnityEngine.RenderMode.ScreenSpaceCamera; canvas.worldCamera = cam; canvas.planeDistance = 1f;
+var rt = new UnityEngine.RenderTexture(1920, 1080, 24, UnityEngine.RenderTextureFormat.ARGB32); var tex = new UnityEngine.Texture2D(1920, 1080, UnityEngine.TextureFormat.RGB24, false);
+cam.targetTexture = rt; UnityEngine.Canvas.ForceUpdateCanvases(); cam.Render(); UnityEngine.Canvas.ForceUpdateCanvases(); cam.Render();
+UnityEngine.RenderTexture.active = rt; tex.ReadPixels(new UnityEngine.Rect(0, 0, 1920, 1080), 0, 0); tex.Apply(); UnityEngine.RenderTexture.active = null; cam.targetTexture = null;
+System.IO.File.WriteAllBytes("D:/GameDev/YellowBrickRoad/docs/reviews/ch4-flow-20261105/shots/death_page.png", UnityEngine.ImageConversion.EncodeToPNG(tex));
+UnityEngine.Object.DestroyImmediate(root); UnityEngine.Object.DestroyImmediate(tex); UnityEngine.Object.DestroyImmediate(rt);
+UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/_Project/Scenes/Ch4_CowardlyLion.unity", UnityEditor.SceneManagement.OpenSceneMode.Single);
+return "page shot, art " + art.name + " " + art.width + "x" + art.height;

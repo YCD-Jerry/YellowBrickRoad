@@ -40,10 +40,13 @@ namespace YBR.UI
             Fill(black.rectTransform, Vector2.zero, Vector2.one);
             if (art != null)
             {
+                // FitInParent fits to the parent and takes the anchors over, so the frame is what keeps the picture above the words.
+                var frame = new GameObject("Frame", typeof(RectTransform));
+                frame.transform.SetParent(root.transform, false);
+                Fill((RectTransform)frame.transform, new Vector2(0.14f, 0.3f), new Vector2(0.86f, 0.96f));
                 var picture = new GameObject("Picture").AddComponent<RawImage>();
-                picture.transform.SetParent(root.transform, false);
+                picture.transform.SetParent(frame.transform, false);
                 picture.texture = art;
-                Fill(picture.rectTransform, new Vector2(0.14f, 0.3f), new Vector2(0.86f, 0.96f));
                 var fit = picture.gameObject.AddComponent<AspectRatioFitter>();
                 fit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
                 fit.aspectRatio = (float)art.width / art.height;

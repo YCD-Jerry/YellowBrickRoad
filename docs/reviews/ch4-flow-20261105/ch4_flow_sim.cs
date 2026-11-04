@@ -46,7 +46,7 @@ bool Advance(System.Collections.Generic.Stack<System.Collections.IEnumerator> st
         var top = st.Peek();
         if (!top.MoveNext()) { st.Pop(); continue; }
         var c = top.Current;
-        if (c == null) { if (top.GetType().Name.Contains("FadeTo") || top.GetType().Name.Contains("<Show>")) continue; return true; }
+        if (c == null) { if (top.GetType().Name.Contains("FadeTo") || top.GetType().Name.Contains("FadeGroup") || top.GetType().Name.Contains("<Show>")) continue; return true; }
         if (c is UnityEngine.WaitForSeconds wfs) { wait = (float)secField.GetValue(wfs); return true; }
         if (c is System.Collections.IEnumerator ie) { st.Push(ie); continue; }
         return true;

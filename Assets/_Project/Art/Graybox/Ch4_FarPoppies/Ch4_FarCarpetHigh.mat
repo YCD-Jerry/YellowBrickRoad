@@ -16,7 +16,7 @@ Material:
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
-  m_CustomRenderQueue: -1
+  m_CustomRenderQueue: 1993
   stringTagMap: {}
   disabledShaderPasses: []
   m_LockedProperties: 
@@ -26,11 +26,11 @@ Material:
     m_Ints: []
     m_Floats:
     - _CellSize: 0.52
-    - _Coverage: 0.55
+    - _Coverage: 0.42
     - _FadeFrom: 0
     - _FadeTo: 0.01
-    - _Gain: 0.8
-    - _Gaps: 0.42
+    - _Gain: 0.66
+    - _Gaps: 0.3
     - _Translucency: 0.9
     m_Colors:
     - _Crimson: {r: 0.62, g: 0.025, b: 0.049999967, a: 1}
