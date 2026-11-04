@@ -11,7 +11,7 @@ import math
 from math import sin, cos, tan, pi, tau, atan2, sqrt
 
 # The materials every part may use. The names are the FBX slot names; Unity's EmeraldCityArt maps them.
-MATERIALS = ["EC_Marble", "EC_Jade", "EC_Trim", "EC_Deep", "EC_Gold", "EC_Glass", "EC_Emerald", "EC_DomeTile"]
+MATERIALS = ["EC_Marble", "EC_Jade", "EC_Trim", "EC_Deep", "EC_Gold", "EC_Glass", "EC_Emerald", "EC_DomeTile", "EC_Ivory", "EC_Verde"]
 M = {name: i for i, name in enumerate(MATERIALS)}
 BRK = object()      # in a profile: a hard crease here
 
@@ -268,16 +268,27 @@ def ribs(mb, fn, count, cx, cy, cz, n_up, width, height, mat="EC_Gold", th0=0.0,
 
 
 def finial(mb, cx, cy, z, s=1.0, n=10, gem=True):
-    """Gold: collar, urn, collar, spike; an emerald on the tip when gem."""
+    """Gold: collar, urn, collar; then a long emerald crystal, six-sided and faceted, or a gold spike when gem is off."""
     p = P("EC_Gold").to(0.34 * s, 0).ovolo(0.1 * s, 0.1 * s, 3).up(0.06 * s, -0.1 * s).brk()
     p.to(0.16 * s, 0.22 * s).torus(0.26 * s, 0.56 * s, 6).to(0.1 * s, 0.96 * s).brk().torus(0.09 * s, 0.1 * s, 3)
     if gem:
-        p.to(0.05 * s, 1.5 * s).to(0.04 * s, 1.7 * s).m("EC_Emerald").brk()
-        p.to(0.2 * s, 2.0 * s).to(0.0, 2.7 * s)
-    else:
-        p.to(0.0, 2.3 * s)
-    lathe(mb, p, n, cx, cy, z, flat=gem and n <= 8)
-    return z + 2.7 * s
+        p.to(0.17 * s, 1.14 * s).to(0.24 * s, 1.16 * s).to(0.13 * s, 1.22 * s)
+        lathe(mb, p, n, cx, cy, z)
+        lathe(mb, P("EC_Emerald").to(0.08 * s, 1.16 * s).to(0.27 * s, 1.56 * s).brk().to(0.27 * s, 2.3 * s).brk().to(0.0, 3.3 * s), 6, cx, cy, z, flat=True)
+        return z + 3.3 * s
+    p.to(0.0, 2.3 * s)
+    lathe(mb, p, n, cx, cy, z)
+    return z + 2.3 * s
+
+
+def wcolumn(mb, u, w, v0, v1, r, q, shaft="EC_Ivory"):
+    """A free-standing round column in wall space: a moulded base, a slim shaft, a gold capital."""
+    mb.push(lambda x, y, z: (x, z, -y))
+    h = v1 - v0
+    p = P("EC_Trim").to(r * 1.6, 0).up(r * 0.5).brk().ogee(-r * 0.6, r * 0.5, 3).m(shaft).to(r, r * 1.2).to(r * 0.84, h - r * 2.0).brk()
+    p.m("EC_Gold").torus(r * 0.16, r * 0.24, 3).to(r * 0.9, h - r * 1.7).ogee(r * 0.7, r * 1.2, 4).up(r * 0.3).brk().to(0.0, h)
+    lathe(mb, p, 16 if q >= 2 else 8, u, -w, v0)
+    mb.pop()
 
 
 # ---------------------------------------------------------------- Wall space: boxes, outlines, openings
@@ -541,7 +552,7 @@ def frieze(mb, u0, u1, v0, v1, q, wall_mat="EC_Jade", w0=0.0):
     h = v1 - v0
     wbox(mb, u0, u1, v0, v1, w0, w0 + 0.03, wall_mat)
     for v, m in ((v0, "EC_Gold"), (v1 - 0.035, "EC_Gold")):
-        wbox(mb, u0, u1, v, v + 0.035, w0, w0 + 0.06, m)
+        wbox(mb, u0 + 0.004, u1 - 0.004, v, v + 0.035, w0 + 0.002, w0 + 0.06, m)
     pitch = max(h * 1.5, 0.5)
     count = max(1, round((u1 - u0) / pitch))
     pitch = (u1 - u0) / count
@@ -554,3 +565,9 @@ def frieze(mb, u0, u1, v0, v1, q, wall_mat="EC_Jade", w0=0.0):
                 pts = [(cu + side * (h * 0.26 + pitch * 0.2 * t), cv - h * 0.22 * sin(t * pi * 1.1)) for t in [j / 7 for j in range(8)]]
                 pts += spiral(pts[-1][0] - side * h * 0.03, pts[-1][1] + h * 0.07, h * 0.07, h * 0.015, -pi / 2, side * 1.2, 6)[1:]
                 ribbon(mb, pts, h * 0.07, 0.025, w0=w0 + 0.03)
+
+
+def ccw(pts):
+    """The same outline, counter-clockwise."""
+    area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, pts[1:] + pts[:1]))
+    return pts if area > 0 else list(reversed(pts))

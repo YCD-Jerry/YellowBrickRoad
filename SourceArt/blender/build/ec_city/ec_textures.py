@@ -1,5 +1,5 @@
-"""The dome's fish-scale tile. A tiling base colour, with a slightly different green on every scale and a thin gold-dark edge.
-Run: uv run --no-project --with pillow --with numpy python ec_textures.py <out_folder>"""
+"""The city's own textures: dressed stone, window quarries and the dome's fish-scale tile. The scale: a tiling base colour, with a slightly different green on every scale and a thin gold-dark edge.
+Run: uv run --no-project --with pillow --with numpy python ec_textures.py <out_folder> <T_EC_Marble_BaseColor.png>"""
 import sys
 import numpy as np
 from PIL import Image
@@ -65,12 +65,34 @@ ca = np.mod(cell_a, 2 * PANES)
 cb = np.mod(cell_b, 2 * PANES)
 pane_rng = np.random.default_rng(5).random((2 * PANES, 2 * PANES))
 pick2 = pane_rng[ca.astype(int), cb.astype(int)][..., None]
-dark_g = np.array([0.03, 0.3, 0.2])
-mid_g = np.array([0.12, 0.62, 0.38])
-light_g = np.array([0.5, 0.92, 0.62])
-pane = np.where(pick2 < 0.6, dark_g + (mid_g - dark_g) * (pick2 / 0.6), mid_g + (light_g - mid_g) * ((pick2 - 0.6) / 0.4))
+dark_g = np.array([0.01, 0.16, 0.09])
+mid_g = np.array([0.03, 0.4, 0.2])
+light_g = np.array([0.32, 0.82, 0.5])
+pane = np.where(pick2 < 0.82, dark_g + (mid_g - dark_g) * (pick2 / 0.82), mid_g + (light_g - mid_g) * ((pick2 - 0.82) / 0.18))
 pane = pane * (0.82 + 0.5 * np.clip(d[..., None] * 3.0, 0, 1))
 lead = np.clip((0.045 - d) / 0.015, 0, 1)[..., None]
 pane = pane * (1 - lead) + np.array([0.06, 0.08, 0.05]) * lead
 Image.fromarray((np.clip(pane, 0, 1) * 255 + 0.5).astype(np.uint8)).save(out + "/T_EC_Quarries_BaseColor.png")
+
+# ---- Dressed stone: fine veins from the marble photo's detail only, coursed blocks with thin joints, each block a shade its own.
+# One repeat is 4.8 m: two blocks of 2.4 x 1.2 in each of four courses, every other course moved half a block. Grey, for tinting.
+marble = np.asarray(Image.open(sys.argv[2]).convert("L").resize((SIZE, SIZE), Image.LANCZOS), dtype=np.float32) / 255.0
+from PIL import ImageFilter
+blur = np.asarray(Image.fromarray((marble * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(40)), dtype=np.float32) / 255.0
+veins = np.clip(0.5 + (marble - blur) * 1.5, 0, 1)
+# The same veins alone, for polished stone and mouldings: no blocks, no patchwork.
+polished = 0.82 + (veins - 0.5) * 0.5
+Image.fromarray((np.clip(polished, 0, 1) * 255 + 0.5).astype(np.uint8)).convert("RGB").save(out + "/T_EC_Veins_BaseColor.png")
+course = (yy / SIZE * 4).astype(int)
+across = xx / SIZE * 2 + np.where(course % 2 == 1, 0.5, 0.0)
+block = np.floor(across).astype(int) % 2
+tone = np.random.default_rng(3).random((4, 2)) * 0.09 - 0.045
+stone = 0.8 + (veins - 0.5) * 0.3 + tone[course, block]
+fx = across - np.floor(across)
+fy = yy / SIZE * 4 - course
+d_px = np.minimum(np.minimum(fx, 1 - fx) * SIZE / 2, np.minimum(fy, 1 - fy) * SIZE / 4)
+joint = np.clip((3.2 - d_px) / 2.0, 0, 1)
+arris = np.clip((9.0 - d_px) / 6.0, 0, 1) * (1 - joint)
+stone = stone * (1 - joint * 0.62) * (1 + arris * 0.05)
+Image.fromarray((np.clip(stone, 0, 1) * 255 + 0.5).astype(np.uint8)).convert("RGB").save(out + "/T_EC_Ashlar_BaseColor.png")
 print("saved", out)

@@ -43,7 +43,6 @@ namespace YBR.EditorTools
             {
                 s_City2Materials = new Dictionary<string, Material>();
                 Texture2D Art(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>(name);
-                var marble = Art(k_Ch6Art + "/T_EC_Marble_BaseColor.png");
                 Material Stone(string name, Texture2D map, Color tint, float tile, float smooth, float fade = 0f, float pale = 0f)
                 {
                     var m = Mat("City_" + name, tint);
@@ -61,11 +60,15 @@ namespace YBR.EditorTools
                     EditorUtility.SetDirty(m);
                     return m;
                 }
-                Stone("EC_Marble", marble, new Color(0.56f, 0.82f, 0.66f), 7f, 0.62f, 0.45f);
-                var jade = Stone("EC_Jade", marble, new Color(0.55f, 0.95f, 0.72f), 9f, 0.8f, 0.6f);
+                var ashlar = Art(k_City2Art + "/T_EC_Ashlar_BaseColor.png");
+                Stone("EC_Marble", ashlar, new Color(0.34f, 0.72f, 0.5f), 4.8f, 0.62f);
+                var veins = Art(k_City2Art + "/T_EC_Veins_BaseColor.png");
+                var jade = Stone("EC_Jade", veins, new Color(0.42f, 0.9f, 0.62f), 7f, 0.8f);
                 jade.SetColor("_Glow", new Color(0.12f, 0.6f, 0.36f));
                 jade.SetFloat("_GlowPower", 2.4f);
-                Stone("EC_Trim", marble, new Color(1.25f, 1.28f, 1.05f), 3.5f, 0.5f, 0.5f, 1f);
+                Stone("EC_Trim", veins, new Color(1.02f, 1.04f, 0.88f), 3f, 0.55f);
+                Stone("EC_Ivory", ashlar, new Color(1f, 1.02f, 0.9f), 4.8f, 0.6f);
+                Stone("EC_Verde", Art(k_City2Art + "/T_EC_Veins_BaseColor.png"), new Color(0.08f, 0.36f, 0.21f), 3f, 0.86f);
                 Stone("EC_Deep", Texture2D.whiteTexture, new Color(0.025f, 0.1f, 0.07f), 0f, 0.4f);
                 var gold = Stone("EC_Gold", Texture2D.whiteTexture, new Color(1f, 0.74f, 0.3f), 0f, 0.82f);
                 gold.SetFloat("_Metallic", 1f);

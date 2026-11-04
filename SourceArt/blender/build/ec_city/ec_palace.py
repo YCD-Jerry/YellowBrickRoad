@@ -7,7 +7,7 @@ walls stand outside them, and the portal projects south, into the square, as far
 Coordinates are world (Unity x, Unity z, up), the street at z 0.14, so the palace stays where the game expects it."""
 from math import pi, tau, cos, sin
 from ec_kit import (MB, P, lathe, plan_sweep, rect_plan, cap, wall, move, wbox, arch, opening, frame_profile, tracery, gem, sweep,
-                    scroll_pair, finial, egg, ribs, ribbon, spiral, between, arch_top, frieze)
+                    scroll_pair, finial, egg, ribs, ribbon, spiral, between, arch_top, frieze, wcolumn, M, ccw)
 from ec_towers import shaft_tier, band, plinth, belvedere, spire_cap, tower, gem_ring, side_of, simple_tier
 
 STREET = 0.14
@@ -128,52 +128,59 @@ def balustrade(mb, plan, z, q, h=1.1, spacing=0.42):
 
 
 def great_dome(mb, cx, cy, z0, radius, q):
-    """The palace's dome over the throne room: a drum of tall windows, a colonnade of buttresses, ribs, a lantern."""
+    """The palace's dome over the throne room, the biggest thing in the middle of the city: a drum of tall round-headed windows,
+    an attic, a broad ribbed dome banded with gold and studded with gems, a small lantern and the city's largest crystal."""
     n = 32 if q >= 2 else 24
     z = z0
-    drum = radius * 0.62
+    drum = radius * 0.56
     z = shaft_tier(mb, cx, cy, z, drum, radius, n, q, wall_mat="EC_Marble", kind="round", depth=0.9, scroll=True)
     p = P("EC_Trim").to(radius, 0).cornice(1.1, 1.6).brk().m("EC_Gold").up(0.22).brk().m("EC_Trim").to(radius + 0.7, 2.0)
     lathe(mb, p, n, cx, cy, z, flat=True, apothem=True)
     z += 2.0
-    # An attic of round lights between the drum and the dome.
     z = shaft_tier(mb, cx, cy, z, 3.0, radius - 0.4, n, q, wall_mat="EC_Trim", kind="round", depth=0.4)
     z = band(mb, cx, cy, z, radius - 0.4, n, h=0.7, proj=0.5, mat="EC_Gold", gold_line=False, q=q)
     r = radius - 0.2
-    h = r * 1.28
-    fn = egg(r, h, 0.0, sharp=2.1, belly=0.62)
+    h = r * 1.08
+    fn = egg(r, h, 0.0, sharp=2.5, belly=0.54)
     up = 40 if q >= 2 else 20
     around = 96 if q >= 2 else 48
-    lathe(mb, P("EC_DomeTile").to(*fn(0.0)).curve(fn, up), around, cx, cy, z, tile=(24 * 6, 1.1))
-    ribs(mb, fn, 24, cx, cy, z, up, 0.42, 0.18, t0=0.0, t1=0.86)
-    # Bands of gems up the dome's panels, between the ribs.
+    lathe(mb, P("EC_Trim").to(r * 0.9, -0.15).to(r * 0.99, -0.05).brk().m("EC_Gold").torus(0.22, 0.34, 4), around, cx, cy, z)
+    lathe(mb, P("EC_DomeTile").to(*fn(0.0)).curve(fn, up), around, cx, cy, z + 0.2, tile=(24 * 6, 1.2))
+    z += 0.2
+    t_top = 0.93
+    ribs(mb, fn, 24, cx, cy, z, up, 0.5, 0.2, t0=0.0, t1=t_top)
+    # Gold hoops round the dome, and gems between the ribs.
+    for t_ in (0.28, 0.56):
+        rr, zz = fn(t_)
+        lathe(mb, P("EC_Gold").to(rr + 0.02, -0.14).torus(0.13, 0.28, 4), around, cx, cy, z + zz)
     if q >= 1:
-        for t, count, size in ((0.16, 24, 0.75), (0.36, 24, 0.6), (0.56, 12, 0.5)):
-            rr, zz = fn(t)
+        for t_, count, size in ((0.14, 24, 0.85), (0.42, 24, 0.68), (0.7, 12, 0.6)):
+            rr, zz = fn(t_)
             for k in range(count):
                 a = tau * (k + 0.5) / count
                 mb.push(wall(cx + rr * cos(a), cy + rr * sin(a), z + zz, cos(a), sin(a)))
-                gem(mb, 0.0, 0.0, size * 0.62, size, proud=0.22, rim=0.1)
+                gem(mb, 0.0, 0.0, size * 0.62, size, proud=0.24, rim=0.1)
                 mb.pop()
-    # The lantern.
-    rt, zt = fn(0.86)
+    # A small lantern: it should read as the dome's finial, not as another dome.
+    rt, zt = fn(t_top)
     z_l = z + zt
-    lr = max(rt, 1.8) * 0.92
-    lathe(mb, P("EC_Gold").to(rt + 0.5, -0.3).up(0.5).brk().to(lr, 0.35), 24, cx, cy, z_l)
-    z_l = shaft_tier(mb, cx, cy, z_l + 0.3, 3.4, lr, 12, q, wall_mat="EC_Trim", kind="round", depth=0.3)
-    z_l = band(mb, cx, cy, z_l, lr, 12, h=0.4, proj=0.3, mat="EC_Gold", gold_line=False)
-    return spire_cap(mb, cx, cy, z_l, lr * 1.08, "egg", q, ribs_n=12)
+    lr = radius * 0.11
+    lathe(mb, P("EC_Gold").to(rt + 0.4, -0.5).up(0.4).brk().to(lr + 0.3, 0.3).to(lr, 0.5), 24, cx, cy, z_l)
+    z_l = shaft_tier(mb, cx, cy, z_l + 0.5, 3.0, lr, 8, q, wall_mat="EC_Trim", kind="round", depth=0.25)
+    z_l = band(mb, cx, cy, z_l, lr, 8, h=0.4, proj=0.3, mat="EC_Gold", gold_line=False)
+    return spire_cap(mb, cx, cy, z_l, lr * 1.2, "egg", q, ribs_n=8)
 
 
 def portal(mb, q):
-    """The palace door within a great recessed arch, its rings stepping in: the frontispiece on the square's axis.
-    Its floor is the street, its inner end the door's plane (y 71.7 + the reveal), so the door and its leaves stay put."""
+    """The palace door within a great recessed arch, its rings stepping in; over it a frieze, and a pointed crest with the city's
+    great gem. The floor is the street, the inner end the door's plane, so the door and its leaves stay where the rooms expect them."""
     z0 = STREET
-    half = 9.5          # x +-9.5
+    half = 9.5
     face_y = 66.0
     deep = 5.7
-    top = 34.0
-    arch_w, spring, apex = 13.2, 15.5, 26.5
+    pier_top = 27.4
+    crest = 7.0
+    arch_w, spring, apex = 13.2, 14.5, 24.6
     n_arc = 24 if q >= 2 else 12
     rings = 5 if q >= 2 else 3
     step = 0.6 / rings
@@ -182,9 +189,9 @@ def portal(mb, q):
         s = 1.0 - k * step
         return arch(arch_w * s, 0.0, spring * (0.62 + 0.38 * s), apex * (0.66 + 0.34 * s), "keel", n=n_arc)
 
+    top_edge = [(-half + 2 * half * i / 24, pier_top + crest * (1 - abs(-1 + 2 * i / 24) ** 1.5)) for i in range(25)]
     mb.push(wall(0.0, face_y, z0, 0.0, -1.0))
-    between(mb, -half, half, arch_top(ring(0), 0.0, -half, half), [(-half, top), (half, top)], "EC_Marble")
-    # The base against the piers.
+    between(mb, -half, half, arch_top(ring(0), 0.0, -half, half), top_edge, "EC_Marble")
     for side in (-1, 1):
         a, b = sorted((side * half, side * arch_w / 2))
         wbox(mb, a - (0.28 if side < 0 else 0.0), b + (0.28 if side > 0 else 0.0), 0.0, 1.4, 0.0, 0.3, "EC_Trim", chamfer=0.06)
@@ -197,35 +204,35 @@ def portal(mb, q):
         am = [mb.v(p[0], p[1], w1) for p in outer]
         for i in range(1, n):
             j = (i + 1) % n
-            mb.face([ao[i], ao[j], am[j], am[i]], "EC_Trim" if k % 2 == 0 else "EC_Marble", smooth=False)
+            mb.face([ao[i], ao[j], am[j], am[i]], "EC_Trim" if k % 2 == 0 else "EC_Verde", smooth=False)
         bo = [mb.v(p[0], p[1], w1) for p in outer]
         bi = [mb.v(p[0], p[1], w1) for p in inner]
         for i in range(1, n):
             j = (i + 1) % n
-            mb.face([bi[i], bo[i], bo[j], bi[j]], "EC_Marble")
-        # Gems round the arch on each step; a gold line along its inner edge.
-        if q >= 1:
+            mb.face([bi[i], bo[i], bo[j], bi[j]], "EC_Verde" if k % 2 == 0 else "EC_Marble")
+        if q >= 1 and k % 2 == 0:
             for i in range(3, n - 1, 2 if q >= 2 else 4):
                 mx = (outer[i][0] + inner[i][0]) / 2
                 my = (outer[i][1] + inner[i][1]) / 2
                 gem(mb, mx, my, 0.16 + 0.015 * (rings - k), 0.22 + 0.02 * (rings - k), w0=w1, proud=0.09, rim=0.03)
         sweep(mb, inner[1:], [(-0.05, w1), (-0.05, w1 + 0.16), (0.06, w1 + 0.16), (0.1, w1)], "EC_Gold", closed=False, smooth=False)
-    # The recess's back wall round the door; a tall stained light over the door.
+    # The back of the recess, round the door; a tall stained light over the door.
     last = ring(rings)
-    door = arch(DOOR_W, 0.0, DOOR_SPRING, DOOR_TOP, "keel", n=10)
+    door = arch(DOOR_W, 0.0, DOOR_SPRING, DOOR_TOP, "round", n=14)
     mb.push(move(0.0, 0.0, -deep))
     half_last = max(abs(p[0]) for p in last)
     between(mb, -half_last, half_last, arch_top(door, 0.0, -half_last, half_last), arch_top(last), "EC_Marble")
     sweep(mb, door[1:], frame_profile(0.24, 0.16, 2), "EC_Trim", closed=False)
     sweep(mb, door[1:], [(0.24, 0.16), (0.24, 0.24), (0.28, 0.24), (0.32, 0.0)], "EC_Gold", closed=False, smooth=False)
-    light_top = max(p[1] for p in last) - 1.0
-    light_w = min(2.6, half_last * 1.1)
-    light = arch(light_w, 10.7, light_top - 2.6, light_top, "lancet", n=10)
-    mb.face([mb.v(p[0], p[1], 0.04) for p in light], "EC_Glass")
-    sweep(mb, light, frame_profile(0.2, 0.12, q), "EC_Trim")
-    tracery(mb, light_w, 10.7, light_top - 2.6, light_top, "lancet", 0.0, q, bars=3)
-    gem(mb, 0.0, 10.15, 0.34, 0.44, proud=0.14, rim=0.06)
-    # The door's reveal, into the door plane at y 72.
+    light_top = max(p[1] for p in last) - 0.9
+    light_w = min(2.8, half_last * 1.05)
+    light_base = DOOR_TOP + 1.2
+    if light_top - light_base > 1.0:
+        lspring = max(light_base + 0.4, light_top - light_w * 1.05)
+        light = arch(light_w, light_base, lspring, light_top, "lancet", n=10)
+        mb.face([mb.v(p[0], p[1], 0.04) for p in light], "EC_Glass")
+        sweep(mb, light, frame_profile(0.2, 0.12, q), "EC_Trim")
+        tracery(mb, light_w, light_base, lspring, light_top, "lancet", 0.0, q, bars=2)
     n = len(door)
     a = [mb.v(p[0], p[1], 0.0) for p in door]
     b = [mb.v(p[0], p[1], -0.3) for p in door]
@@ -233,51 +240,77 @@ def portal(mb, q):
         j = (i + 1) % n
         mb.face([a[i], a[j], b[j], b[i]], "EC_Deep", smooth=False)
     mb.pop()
-    # Above the arch: the great gem, smaller ones down the shoulders, a long gold line to each pier.
-    gem(mb, 0.0, apex + 2.8, 1.15, 1.95, proud=0.5, rim=0.2)
+    # The piers: a tall green panel over a shorter one, gems up each. Slim columns against them.
+    pier_u0, pier_u1 = arch_w / 2 + 1.0, half - 0.32
+    for side in (-1, 1):
+        a, b = sorted((side * pier_u0, side * pier_u1))
+        for v0, v1 in ((1.9, 8.4), (9.0, 24.4)):
+            wbox(mb, a, b, v0, v1, 0.0, 0.03, "EC_Verde")
+            panel = [(a + (b - a) * i / 3, v0) for i in range(3)] + [(b, v0 + (v1 - v0) * i / 8) for i in range(8)] + [(b - (b - a) * i / 3, v1) for i in range(3)] + [(a, v1 - (v1 - v0) * i / 8) for i in range(8)]
+            sweep(mb, panel, [(-0.1, 0.03), (-0.07, 0.13), (0.0, 0.13), (0.05, 0.03)], "EC_Gold", smooth=False)
+            cu = (a + b) / 2
+            count = max(1, int((v1 - v0) / 3.2))
+            for i in range(count):
+                gem(mb, cu, v0 + (v1 - v0) * (i + 0.5) / count, 0.3, 0.56, w0=0.03, proud=0.12, rim=0.06)
+    # Over the arch: a hood of gold following its curve, and a medallion in each spandrel, a gem in rings of gold and stone.
+    outer_arch = ring(0)
+    sweep(mb, outer_arch[2:-1], [(0.34, 0.0), (0.34, 0.1), (0.42, 0.14), (0.5, 0.1), (0.5, 0.0)], "EC_Gold", closed=False, smooth=False)
+    sweep(mb, outer_arch[2:-1], [(0.5, 0.0), (0.5, 0.06), (0.74, 0.06), (0.74, 0.0)], "EC_Verde", closed=False, smooth=False)
+    sweep(mb, outer_arch[2:-1], [(0.74, 0.0), (0.74, 0.08), (0.8, 0.08), (0.8, 0.0)], "EC_Gold", closed=False, smooth=False)
     if q >= 1:
         for side in (-1, 1):
-            for u, v, s in ((3.3, apex + 0.6, 0.55), (5.6, apex - 3.0, 0.46), (7.4, apex - 8.2, 0.4)):
-                gem(mb, side * u, v, s * 0.62, s, proud=0.14, rim=0.06)
-            pts = sorted(((side * (1.7 + 6.9 * t), apex + 2.0 - 9.5 * t ** 1.5) for t in [i / 16 for i in range(17)]), key=lambda p: p[0])
-            ribbon(mb, pts, 0.15, 0.08)
+            cu, cv = side * 6.0, apex - 2.2
+            rad = 1.05
+            for r_, prof, mat in ((rad, [(0.0, 0.0), (0.0, 0.14), (0.1, 0.18), (0.2, 0.14), (0.2, 0.0)], "EC_Gold"), (rad * 0.66, [(0.0, 0.0), (0.0, 0.1), (0.08, 0.1), (0.08, 0.0)], "EC_Gold")):
+                ring_pts = [(cu + r_ * cos(tau * i / 28), cv + r_ * sin(tau * i / 28)) for i in range(28)]
+                sweep(mb, ring_pts, prof, mat, smooth=False)
+            disc = [(cu + rad * cos(tau * i / 28), cv + rad * sin(tau * i / 28)) for i in range(28)]
+            mb.face([mb.v(pt[0], pt[1], 0.03) for pt in disc], "EC_Verde")
+            gem(mb, cu, cv, 0.42, 0.6, w0=0.03, proud=0.2, rim=0.08)
+            for i in range(8):
+                ang = tau * (i + 0.5) / 8
+                gem(mb, cu + rad * 0.83 * cos(ang), cv + rad * 0.83 * sin(ang), 0.07, 0.07, w0=0.03, proud=0.05, rim=0.0)
+    # The frieze across the pier tops, the great gem in the crest, gold along the crest's edge.
+    frieze(mb, -half, half, pier_top - 1.5, pier_top - 0.4, q, wall_mat="EC_Verde")
+    wbox(mb, -half - 0.1, half + 0.1, pier_top - 0.4, pier_top - 0.1, 0.0, 0.34, "EC_Trim", chamfer=0.06)
+    gem(mb, 0.0, pier_top + 3.0, 1.15, 1.95, proud=0.55, rim=0.22)
+    if q >= 1:
+        for side in (-1, 1):
+            for u, v, s in ((3.4, pier_top + 2.0, 0.42), (5.8, pier_top + 1.0, 0.32)):
+                gem(mb, side * u, v, s * 0.62, s, proud=0.14, rim=0.05)
+    edge = list(top_edge)
+    sweep(mb, edge, [(-0.4, 0.0), (-0.4, 0.28), (-0.06, 0.34), (0.0, 0.42), (0.1, 0.42), (0.12, 0.0)], "EC_Trim", closed=False, smooth=False)
+    sweep(mb, edge, [(-0.5, 0.0), (-0.5, 0.2), (-0.42, 0.2), (-0.42, 0.0)], "EC_Gold", closed=False, smooth=False)
     mb.pop()
-    # The piers' outer sides, and a column against each.
+    # Behind the crest, its back and the roof between; the piers' outer sides; pinnacles on the piers, the crystal on the crest.
+    mb.push(wall(0.0, face_y + deep, z0, 0.0, 1.0))
+    back_edge = [(-u, v) for u, v in reversed(top_edge)]
+    between(mb, -half, half, [(-half, pier_top - 8), (half, pier_top - 8)], back_edge, "EC_Marble")
+    mb.pop()
+    for a_, b_ in zip(top_edge, top_edge[1:]):
+        mb.face([mb.v(a_[0], face_y, z0 + a_[1]), mb.v(b_[0], face_y, z0 + b_[1]), mb.v(b_[0], face_y + deep, z0 + b_[1]), mb.v(a_[0], face_y + deep, z0 + a_[1])], "EC_DomeTile")
     for side in (-1, 1):
         mb.push(wall(side * half, face_y + deep / 2, z0, side * 1.0, 0.0))
-        wbox(mb, -deep / 2, deep / 2, 0.0, top, -0.02, 0.0, "EC_Marble")
+        wbox(mb, -deep / 2, deep / 2, 0.0, pier_top, -0.02, 0.0, "EC_Marble")
         mb.pop()
         lathe(mb, P("EC_Trim").to(0.46, 0).up(0.6).brk().ogee(-0.2, 0.3, 3).to(0.26, spring * 0.92).brk().m("EC_Gold").torus(0.1, 0.28, 4).m("EC_Trim").to(0.36, spring * 0.92 + 0.8).brk().to(0.0, spring * 0.92 + 1.4),
               12 if q >= 2 else 6, side * (arch_w / 2 + 0.55), face_y - 0.42, z0)
-    # The piers' faces: tall framed panels, each with a column of gems; a band of little keel arches under the cornice.
-    mb.push(wall(0.0, face_y, z0, 0.0, -1.0))
-    pier_u0, pier_u1 = arch_w / 2 + 1.05, half - 0.3
-    for side in (-1, 1):
-        a, b = sorted((side * pier_u0, side * pier_u1))
-        for v0, v1 in ((1.9, 12.0), (12.6, 23.0)):
-            panel = [(a, v0), (b, v0), (b, v1), (a, v1)]
-            panel = [(a + (b - a) * i / 4, v0) for i in range(4)] + [(b, v0 + (v1 - v0) * i / 8) for i in range(8)] + [(b - (b - a) * i / 4, v1) for i in range(4)] + [(a, v1 - (v1 - v0) * i / 8) for i in range(8)]
-            sweep(mb, panel, [(-0.1, 0.0), (-0.06, 0.1), (0.0, 0.1), (0.06, 0.0)], "EC_Trim", smooth=False)
-            cu = (a + b) / 2
-            count = max(2, int((v1 - v0) / 2.4))
-            for i in range(count):
-                gem(mb, cu, v0 + (v1 - v0) * (i + 0.5) / count, 0.24, 0.42, proud=0.1, rim=0.05)
-    frieze_v = 27.0 + 3.6
-    wbox(mb, -half, half, frieze_v - 0.3, frieze_v, 0.0, 0.26, "EC_Trim", chamfer=0.06)
-    wbox(mb, -half, half, frieze_v - 0.14, frieze_v - 0.08, 0.2, 0.32, "EC_Gold")
-    arcs = 11 if q >= 2 else 7
-    width = 2 * half / arcs
-    for i in range(arcs):
-        cu = -half + width * (i + 0.5)
-        outline = arch(width * 0.62, frieze_v + 0.1, frieze_v + 1.0, frieze_v + 1.85, "keel", n=6, cu=cu)
-        mb.face([mb.v(p[0], p[1], 0.05) for p in outline], "EC_Glass")
-        sweep(mb, outline, frame_profile(0.12, 0.14, q), "EC_Trim")
-    mb.pop()
-    # The cornice over the frontispiece.
-    plan = rect_plan(-half, face_y, half, 71.7)
-    plan_sweep(mb, plan, P("EC_Trim").to(0.0, 0.0).cornice(1.0, 1.4), z0 + top - 1.4)
-    cap(mb, rect_plan(-half - 1, face_y - 1, half + 1, 72.7), z0 + top, "EC_Trim")
-    return top
+        lathe(mb, P("EC_Trim").to(0.62, 0).up(0.3).brk().to(0.45, 0.45).to(0.45, 1.5).brk().m("EC_Gold").up(0.08, 0.1).brk().m("EC_Trim").to(0.0, 1.85), 8, side * (half - 0.45), face_y + 0.5, z0 + pier_top, flat=True)
+        finial(mb, side * (half - 0.45), face_y + 0.5, z0 + pier_top + 1.8, s=0.62, n=8)
+    finial(mb, 0.0, face_y + 0.4, z0 + pier_top + crest - 0.25, s=1.15, n=10)
+    return pier_top + crest
+
+
+def in_ivory(mb):
+    """The palace is the one building of pale stone (ART-160): an emerald only looks precious against something light."""
+    swap = {M["EC_Marble"]: M["EC_Ivory"], M["EC_Jade"]: M["EC_Verde"]}
+    mb.mats = [swap.get(m, m) for m in mb.mats]
+    return mb
+
+
+def turret(name, a, h, q, cap="dome", tiers=2):
+    """The palace's own tower: eight-sided, stocky, a plain base, long windows above, a ribbed dome and a crystal (ART-160)."""
+    return tower(name, a, h, q=q, n=8, cap=cap, wall_mat="EC_Marble", cap_ratio=1.22, tiers=tiers + 1, blind=1, rounds=False)
 
 
 def palace_portal(name, q=2):
@@ -285,90 +318,110 @@ def palace_portal(name, q=2):
     mb = MB(name)
     portal(mb, q)
     for side in (-1, 1):
-        _graft(mb, tower("portalTower", 2.7, 49.0, q=q, n=12, cap="egg", wall_mat="EC_Marble", tiers=4), side * 12.2, 68.8, STREET)
-    return mb
+        _graft(mb, turret("portalTower", 2.9, 46.0, q), side * 12.2, 68.8, STREET)
+    return in_ivory(mb)
 
 
 def palace_body(name, q=2):
-    """The shell round the rooms: wings, the mass over the hall, the hall's dome, the rotunda and the great dome. Top about 75 m."""
+    """The shell round the rooms: low galleries spreading wide, wings of two orders, the mass over the hall, the rotunda and the great
+    dome ringed with turrets. Top about 90 m."""
     mb = MB(name)
     z0 = STREET
-    levels = [(9.0, "keel", {"width_share": 0.6, "top_share": 0.88, "lights": 2}),
-              (9.0, "lancet", {"width_share": 0.46, "top_share": 0.9, "lights": 2}),
+    arcade = {"width_share": 0.78, "top_share": 0.9, "lights": 3, "sill_share": 0.03, "depth": 1.6}
+    levels = [(9.0, "keel", arcade),
+              (9.0, "lancet", {"width_share": 0.5, "top_share": 0.9, "lights": 2}),
               (3.6, "round", {"width_share": 0.4, "top_share": 0.86, "lights": 1, "gem_top": False, "depth": 0.3})]
+    low = [(9.0, "keel", arcade), (3.4, "round", {"width_share": 0.4, "top_share": 0.86, "lights": 1, "gem_top": False, "depth": 0.3})]
     top = 0.0
+
+    def columns(x0, x1, height):
+        count = max(1, round((x1 - x0) / 4.8))
+        for i in range(count + 1):
+            wx = x0 + (x1 - x0) * i / count
+            mb.push(wall(wx, 71.6, z0, 0.0, -1.0))
+            wcolumn(mb, 0.0, 0.5, 0.0, height, 0.24, q)
+            mb.pop()
+
     for side in (-1, 1):
         x0, x1 = (10.4, 24.0) if side > 0 else (-24.0, -10.4)
         top = block(mb, x0, 71.6, x1, 118.0, z0, levels, 4.8, q)
+        columns(x0, x1, 8.7)
+        gx0, gx1 = (24.0, 46.0) if side > 0 else (-46.0, -24.0)
+        block(mb, gx0, 71.6, gx1, 86.0, z0, low, 4.8, q, cornice=0.8)
+        columns(gx0, gx1, 8.7)
+        # Turrets: at the wings' south corners, the galleries' ends, and four round the great dome.
+        _graft(mb, turret("cornerTower", 3.3, 40.0, q), side * 24.0, 70.4, z0)
+        _graft(mb, turret("endTower", 3.2, 27.0, q, tiers=1), side * 46.0, 71.0, z0)
+        for y in (87.0, 123.0):
+            _graft(mb, turret("domeTower", 3.0, 62.0, q, tiers=3), side * 21.5, y, z0)
     # The body between the wings, behind the frontispiece, over the hall: it hides the hall's flat roof.
     plan = rect_plan(-10.4, 72.0, 10.4, 92.5)
     plan_sweep(mb, plan, P("EC_Marble").to(0.0, 7.8).to(0.0, top - z0).brk().m("EC_Trim").cornice(0.9, 1.2), z0)
     cap(mb, rect_plan(-11.3, 71.1, 11.3, 93.4), top + 1.2, "EC_Trim")
-    # Pavilions on the wings' south corners.
-    for side in (-1, 1):
-        _graft(mb, tower("cornerTower", 3.0, 38.0, q=q, n=12, cap="egg", wall_mat="EC_Marble", tiers=3), side * 24.0, 70.4, z0)
-    # The hall's dome, low and round, showing over the frontispiece.
-    r_h = 8.2
-    z_h = top + 1.2
-    great_h = shaft_tier(mb, 0.0, 83.0, z_h, 3.8, r_h, 24, q, wall_mat="EC_Trim", kind="round", depth=0.5)
-    band(mb, 0.0, 83.0, great_h, r_h, 24, h=0.6, proj=0.5, mat="EC_Gold", gold_line=False)
-    fn = egg(r_h, r_h * 1.05, 0.0, sharp=2.2, belly=0.58)
-    lathe(mb, P("EC_DomeTile").to(*fn(0.0)).curve(fn, 26 if q >= 2 else 14), 72 if q >= 2 else 36, 0.0, 83.0, great_h + 0.6, tile=(16 * 6, 1.0))
-    ribs(mb, fn, 16, 0.0, 83.0, great_h + 0.6, 22 if q >= 2 else 12, 0.24, 0.09)
-    finial(mb, 0.0, 83.0, great_h + 0.6 + r_h * 1.03, s=1.1, n=10)
-    # The throne room's rotunda, then the great dome on top.
-    plan_r = 16.5
+    # The rotunda, then the great dome on top.
+    plan_r = 20.0
     lathe(mb, P("EC_Marble").to(plan_r + 1.2, 0).to(plan_r + 1.0, top - z0).brk().m("EC_Trim").cornice(0.6, 1.2).to(plan_r, top - z0 + 1.2), 32, 0.0, 105.0, z0, flat=True, apothem=True)
     great_dome(mb, 0.0, 105.0, top + 1.2, plan_r, q)
-    return mb
+    return in_ivory(mb)
 
 
 def palace_leaf(name, side, q=2):
-    """One leaf of the palace door, its origin on its hinge, closed in the plane y 0: side +1 hangs on the east jamb and reaches west.
-    Half the keel arch; stiles, rails and panels in relief on both faces, a gem in each panel, gold scrollwork over the top."""
-    from ec_kit import wall_with_hole
+    """One leaf of the palace door, in the city gate's language (ART-235): deep green marble, a double gold line inside the edge, a
+    pointed panel, a row of gems round the head, a great gem split down the meeting edge, a tall gold pull. Origin on its hinge,
+    closed in the plane y 0; side +1 hangs on the east jamb and reaches west."""
     mb = MB(name)
     half = DOOR_W / 2
-    outline = arch(DOOR_W, 0.0, DOOR_SPRING, DOOR_TOP, "keel", n=14)
+    outline = arch(DOOR_W, 0.0, DOOR_SPRING, DOOR_TOP, "round", n=14)
     top_edge = arch_top(outline)
     thick = 0.25
-    # x from the leaf's meeting edge (0 in door space) to its hinge (side * half); drawn in door space, moved to the hinge.
-    for face, ny in ((-1.0, -1.0), (1.0, 1.0)):
-        # Seen from each face, u runs one way or the other: draw the leaf's span in whichever direction is left to right.
+    gold_line = [(-0.035, 0.0), (-0.02, 0.05), (0.02, 0.05), (0.035, 0.0)]
+    for ny in (-1.0, 1.0):
         sign = 1.0 if ny < 0 else -1.0
         mb.push(move(-side * half, 0.0))
         mb.push(wall(0.0, ny * thick / 2, 0.0, 0.0, ny))
-        lo, hi = sorted((0.0, side * sign * half))
-        line = [((p[0] * sign), p[1]) for p in top_edge]
-        line.sort(key=lambda p: p[0])
-        between(mb, lo, hi, [(lo, 0.0), (hi, 0.0)], line, "EC_Deep")
-        # The relief: a stile along the hinge and the meeting edge, rails, and three panels.
-        hinge_u = side * sign * half
-        s = 1.0 if hinge_u > 0 else -1.0
-        st = 0.2
-        spring = DOOR_SPRING
-        wbox(mb, lo, lo + st, 0.0, spring, 0.0, 0.08, "EC_Gold", chamfer=0.02)
-        wbox(mb, hi - st, hi, 0.0, spring, 0.0, 0.08, "EC_Gold", chamfer=0.02)
-        for v0, v1 in ((0.0, 0.3), (2.7, 2.92), (6.7, 6.92)):
-            wbox(mb, lo, hi, v0, v1, 0.0, 0.08, "EC_Gold", chamfer=0.02)
-        for v0, v1, size in ((0.3, 2.7, 0.5), (2.92, 6.7, 0.8)):
-            inner = (lo + st + 0.08, hi - st - 0.08)
-            wbox(mb, inner[0], inner[1], v0 + 0.1, v1 - 0.1, 0.0, 0.03, "EC_Marble")
-            r = [(inner[0], v0 + 0.1), (inner[1], v0 + 0.1), (inner[1], v1 - 0.1), (inner[0], v1 - 0.1)]
-            r = [(inner[0] + (inner[1] - inner[0]) * i / 4, v0 + 0.1) for i in range(4)] + [(inner[1], v0 + 0.1 + (v1 - v0 - 0.2) * i / 6) for i in range(6)] + [(inner[1] - (inner[1] - inner[0]) * i / 4, v1 - 0.1) for i in range(4)] + [(inner[0], v1 - 0.1 - (v1 - v0 - 0.2) * i / 6) for i in range(6)]
-            sweep(mb, r, [(-0.05, 0.03), (-0.03, 0.06), (0.0, 0.06), (0.03, 0.03)], "EC_Trim", smooth=False)
-            cu = (inner[0] + inner[1]) / 2
-            cv = (v0 + v1) / 2
-            gem(mb, cu, cv, size * 0.45, size * 0.72, w0=0.03, proud=0.1, rim=0.05)
-            if q >= 2:
-                for sgn in (-1, 1):
-                    for corner in (-1, 1):
-                        x0 = cu + sgn * size * 0.45
-                        pts = [(x0 + sgn * 0.26 * t, cv + corner * ((v1 - v0) * 0.18 + (v1 - v0) * 0.16 * t)) for t in [i / 7 for i in range(8)]]
-                        pts.sort(key=lambda p: p[0])
-                        ribbon(mb, pts, 0.05, 0.03, w0=0.03)
-        # A big gem in the arch's head of the leaf.
-        gem(mb, (lo + hi) / 2, 7.7, 0.32, 0.5, proud=0.12, rim=0.06)
+        s = side * sign        # which way the leaf runs from its meeting edge (u = 0) to its hinge, on this face
+        lo, hi = sorted((0.0, s * half))
+        line = sorted(((p[0] * sign, p[1]) for p in top_edge), key=lambda p: p[0])
+        between(mb, lo, hi, [(lo, 0.0), (hi, 0.0)], line, "EC_Verde")
+
+        def half_arch(inset):
+            inner = arch(DOOR_W - 2 * inset, inset, DOOR_SPRING, DOOR_TOP - inset, "round", n=14)
+            side_pts = [(p[0] * sign, p[1]) for p in inner]
+            keep = [p for p in side_pts if p[0] * s > 0.0]
+            meet = 0.08 * s
+            return ccw([(meet, inset)] + sorted(keep, key=lambda p: (p[1] > DOOR_SPRING, -abs(p[0]) if p[1] > DOOR_SPRING else p[1])) + [(meet, DOOR_TOP - inset)])
+
+        sweep(mb, half_arch(0.14), gold_line, "EC_Gold", smooth=False)
+        sweep(mb, half_arch(0.24), gold_line, "EC_Gold", smooth=False)
+        # The pointed panel, raised a little.
+        pw = half - 0.56
+        cu = s * (half / 2 - 0.03)
+        pointed = arch(pw, 0.5, 5.6, 7.15, "lancet", n=10, cu=cu)
+        mb.face([mb.v(p[0], p[1], 0.03) for p in pointed], "EC_Verde")
+        sweep(mb, pointed, [(0.0, 0.03), (0.03, 0.06), (0.06, 0.03), (0.08, 0.0)], "EC_Gold", smooth=False)
+        # Gems round the head, between the line and the panel.
+        for a_ in (0.2, 0.52, 0.84):
+            th = a_ * pi / 2
+            gu, gv = s * (half - 0.46) * sin(th), DOOR_SPRING + (DOOR_TOP - DOOR_SPRING - 0.46) * cos(th)
+            gem(mb, gu, gv, 0.09, 0.14, proud=0.05, rim=0.02)
+        gem(mb, cu, 2.0, 0.17, 0.3, w0=0.03, proud=0.07, rim=0.03)
+        # The great gem, half of it, on the meeting edge.
+        rw, rh, gv0 = 0.42, 0.66, 4.3
+        a0 = ccw([(0.0, gv0 - rh), (s * rw, gv0), (0.0, gv0 + rh)])
+        ring0 = [mb.v(p[0], p[1], 0.05) for p in a0]
+        ring1 = [mb.v(p[0] * 0.55, gv0 + (p[1] - gv0) * 0.55, 0.15) for p in a0]
+        for i in range(3):
+            j = (i + 1) % 3
+            mb.face([ring0[i], ring0[j], ring1[j], ring1[i]], "EC_Emerald")
+        mb.face(ring1, "EC_Emerald")
+        sweep(mb, a0, [(0.0, 0.05), (0.0, 0.09), (0.05, 0.09), (0.07, 0.0)], "EC_Gold", smooth=False)
+        # The pull: a gold rod with an emerald in it, standing off the leaf on two brackets.
+        u_pull = s * 0.62
+        wbox(mb, u_pull - 0.03, u_pull + 0.03, 2.9, 2.96, 0.0, 0.1, "EC_Gold")
+        wbox(mb, u_pull - 0.03, u_pull + 0.03, 3.64 + 1.4, 3.7 + 1.4, 0.0, 0.1, "EC_Gold")
+        mb.push(lambda x_, y_, z_: (x_, z_, -y_))
+        lathe(mb, P("EC_Gold").to(0.0, 2.7).to(0.04, 2.86).to(0.028, 3.0).to(0.028, 3.72).brk().m("EC_Emerald").to(0.07, 3.84).to(0.07, 4.2).to(0.028, 4.34).brk().m("EC_Gold").to(0.028, 5.0).to(0.04, 5.2).to(0.0, 5.36), 8, u_pull, -0.1, 0.0)
+        mb.pop()
         mb.pop()
         mb.pop()
     # The edges: round the outline and down the meeting edge.
@@ -377,8 +430,7 @@ def palace_leaf(name, side, q=2):
     pts = [(side * half, 0.0)] + line + [(0.0, 0.0)]
     for a_, b_ in zip(pts, pts[1:]):
         f = [mb.v(a_[0], -thick / 2, a_[1]), mb.v(b_[0], -thick / 2, b_[1]), mb.v(b_[0], thick / 2, b_[1]), mb.v(a_[0], thick / 2, a_[1])]
-        # Outward is away from the leaf's middle; which way round depends on the side.
-        mb.face(f if side < 0 else list(reversed(f)), "EC_Deep")
+        mb.face(f if side < 0 else list(reversed(f)), "EC_Verde")
     mb.pop()
     return mb
 

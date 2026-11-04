@@ -6,6 +6,7 @@ from ec_kit import MATERIALS, MB
 
 ROOT = "D:/GameDev/YellowBrickRoad"
 MARBLE = ROOT + "/Assets/_Project/Art/Environment/Ch6/T_EC_Marble_BaseColor.png"
+ASHLAR = ROOT + "/SourceArt/blender/build/ec_city/out/T_EC_Ashlar_BaseColor.png"
 
 
 def clean_scene():
@@ -113,15 +114,21 @@ def look_materials():
     """Look-dev stand-ins for what Unity's OzCityStone and URP/Lit will show."""
     img = bpy.data.images.load(MARBLE)
     img.colorspace_settings.name = "sRGB"
+    ash = bpy.data.images.load(ASHLAR)
+    veins = bpy.data.images.load(ASHLAR.replace("Ashlar", "Veins"))
     out = []
     for name in MATERIALS:
         m = bpy.data.materials.new(name)
         if name == "EC_Marble":
-            _stone(m, img, (0.5, 0.82, 0.62), 5.0, 0.3)
+            _stone(m, ash, (0.3, 0.68, 0.46), 4.8, 0.3)
         elif name == "EC_Jade":
-            _stone(m, img, (0.5, 0.92, 0.66), 7.0, 0.16, glow=(0.16, 0.85, 0.48), glow_strength=0.16)
+            _stone(m, veins, (0.4, 0.88, 0.6), 7.0, 0.16, glow=(0.16, 0.85, 0.48), glow_strength=0.16)
         elif name == "EC_Trim":
-            _stone(m, img, (1.45, 1.5, 1.2), 3.0, 0.42, pale=True)
+            _stone(m, veins, (1.04, 1.05, 0.9), 3.0, 0.42)
+        elif name == "EC_Ivory":
+            _stone(m, ash, (0.98, 1.0, 0.86), 4.8, 0.36)
+        elif name == "EC_Verde":
+            _stone(m, veins, (0.07, 0.34, 0.2), 3.0, 0.14)
         elif name == "EC_Deep":
             b = _principled(m)
             b.inputs["Base Color"].default_value = (0.02, 0.09, 0.06, 1)
@@ -132,17 +139,22 @@ def look_materials():
             b.inputs["Metallic"].default_value = 1.0
             b.inputs["Roughness"].default_value = 0.28
         elif name == "EC_Glass":
-            b = _principled(m)
-            b.inputs["Base Color"].default_value = (0.03, 0.34, 0.2, 1)
-            b.inputs["Roughness"].default_value = 0.08
+            q_img = ROOT + "/SourceArt/blender/build/ec_city/out/T_EC_Quarries_BaseColor.png"
+            if os.path.exists(q_img):
+                _stone(m, bpy.data.images.load(q_img), (0.8, 1.0, 0.85), 1.4, 0.08)
+                b = _principled(m)
+            else:
+                b = _principled(m)
+                b.inputs["Base Color"].default_value = (0.03, 0.34, 0.2, 1)
+                b.inputs["Roughness"].default_value = 0.08
             b.inputs["Emission Color"].default_value = (0.3, 1.0, 0.55, 1)
-            b.inputs["Emission Strength"].default_value = 0.22
+            b.inputs["Emission Strength"].default_value = 0.08
         elif name == "EC_Emerald":
             b = _principled(m)
-            b.inputs["Base Color"].default_value = (0.02, 0.62, 0.3, 1)
+            b.inputs["Base Color"].default_value = (0.0, 0.42, 0.14, 1)
             b.inputs["Roughness"].default_value = 0.05
-            b.inputs["Emission Color"].default_value = (0.1, 1.0, 0.45, 1)
-            b.inputs["Emission Strength"].default_value = 0.7
+            b.inputs["Emission Color"].default_value = (0.0, 0.7, 0.22, 1)
+            b.inputs["Emission Strength"].default_value = 0.22
         elif name == "EC_DomeTile":
             scales = ROOT + "/SourceArt/blender/build/ec_city/out/T_EC_DomeScale_BaseColor.png"
             if os.path.exists(scales):

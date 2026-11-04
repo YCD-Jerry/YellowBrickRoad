@@ -26,7 +26,7 @@ PARTS = {
     "EC2_TowerC": (tower, dict(apothem=5.6, height=82.0, cap="egg")),
     "EC2_TowerD": (tower, dict(apothem=4.8, height=96.0, cap="egg")),
     "EC2_TowerE": (tower, dict(apothem=3.8, height=118.0, cap="egg")),
-    "EC2_TowerF": (tower, dict(apothem=7.0, height=88.0, cap="onion", n=24, cap_ratio=1.12)),
+    "EC2_TowerF": (tower, dict(apothem=7.0, height=88.0, cap="egg", n=24, cap_ratio=1.12)),
     "EC2_TowerG": (tower, dict(apothem=3.2, height=48.0, cap="needle", n=12)),
     "EC2_NeedleA": (tower, dict(apothem=2.8, height=128.0, cap="needle", n=12)),
     "EC2_NeedleB": (tower, dict(apothem=2.2, height=132.0, cap="needle", n=12)),
@@ -35,7 +35,7 @@ PARTS = {
     "EC2_DomeB": (domed_pavilion, dict(radius=7.0)),
     "EC2_DomeC": (domed_pavilion, dict(radius=10.0, drum_ratio=0.9)),
     "EC2_HighA": (high_block, dict(width=24.0, depth=24.0, height=64.0)),
-    "EC2_HighB": (high_block, dict(width=30.0, depth=22.0, height=48.0, crown="onion")),
+    "EC2_HighB": (high_block, dict(width=30.0, depth=22.0, height=48.0, crown="egg")),
     "EC2_HighC": (high_block, dict(width=20.0, depth=20.0, height=78.0, crown="lance")),
     "EC2_RangeA": (low_range, dict(width=36.0, depth=14.0, floors=2)),
     "EC2_RangeB": (low_range, dict(width=24.0, depth=12.0, floors=3)),
@@ -54,9 +54,9 @@ LAYOUT = [
     ("EC2_TowerE", 44, 118, 0),
     ("EC2_TowerD", -12, 128, 0),
     ("EC2_TowerC", -33, 104, 0),
-    ("EC2_TowerF", 58, 96, 0),
+    ("EC2_TowerF", 56, 108, 0),
     ("EC2_TowerC", 72, 110, 40),
-    ("EC2_TowerA", -62, 96, 0),
+    ("EC2_TowerA", -50, 112, 0),
     ("EC2_TowerA", 92, 84, 15),
     ("EC2_TowerG", -56, 66, 0),
     ("EC2_TowerA", -86, 74, 25),
@@ -68,7 +68,7 @@ LAYOUT = [
     ("EC2_TowerB", 66, 30, 20),
     ("EC2_TowerH", 44, 18, 0),
     ("EC2_TowerH", -42, 16, 45),
-    ("EC2_DomeA", 75, 62, 0),
+    ("EC2_DomeA", 78, 56, 0),
     ("EC2_DomeC", -44, 60, 0),
     ("EC2_DomeB", 104, 38, 0),
     ("EC2_DomeB", -66, 28, 0),
@@ -79,8 +79,8 @@ LAYOUT = [
     ("EC2_RangeC", -78, 12, 0),
     ("EC2_RangeB", -92, 58, 0),
     ("EC2_RangeB", 120, 18, 0),
-    ("EC2_HighA", -46, 86, 0),
-    ("EC2_HighB", 42, 74, 0),
+    ("EC2_HighA", -64, 90, 0),
+    ("EC2_HighB", 66, 84, 0),
     ("EC2_HighC", -30, 132, 0),
     ("EC2_HighA", 70, 136, 90),
     ("EC2_HighB", -74, 116, 0),
@@ -89,6 +89,14 @@ LAYOUT = [
     ("EC2_RangeB", -112, 62, 90),
     ("EC2_RangeA", -18, 144, 0),
 ]
+
+
+# The palace on its own: three orthographic views and a perspective, for comparing with ART-150 and ART-160.
+PALACE_VIEWS = {
+    "front": ((0, -300, 55), (0, 90, 55), 90.0),
+    "side": ((340, 95, 55), (0, 95, 55), 90.0),
+    "top": ((0, 95, 400), (0, 95, 0), 90.0),
+}
 
 
 def build(part, q):
@@ -170,8 +178,56 @@ VIEWS = {
 }
 
 
+def palace_sheet(folder, q=2):
+    """Palace only: front, side, top, a perspective from the square and one from far off, the door in close-up, plus QA input."""
+    import math
+    from mathutils import Vector
+    os.makedirs(folder, exist_ok=True)
+    B.clean_scene()
+    mats = B.look_materials()
+    for part in ("EC2_PalaceBody", "EC2_PalacePortal"):
+        mb = build(part, q)
+        print(part, mb.tris)
+        B.to_object(mb, mats)
+    for part, x in (("EC2_PalaceLeafW", -2.0), ("EC2_PalaceLeafE", 2.0)):
+        e = EXTRA[part]
+        ob = B.to_object(e[0](part, q=q, **e[1]), mats)
+        ob.location = (x, 72.0, 0.14)
+    ground_only()
+    B.sky_world(top=(0.42, 0.62, 0.92), horizon=(0.86, 0.9, 0.95), strength=0.75)
+    B.sun(azimuth_deg=205, elevation_deg=40, energy=3.4)
+    for name, (eye, target, scale) in PALACE_VIEWS.items():
+        cam = B.camera(eye, target, 50.0, name)
+        cam.data.type = "ORTHO"
+        cam.data.ortho_scale = 130.0
+        B.render(f"{folder}/ortho_{name}.png", 1000, 1000, 24)
+    for name, eye, target, lens, w, h in (("persp_square", (-16, 44, 1.6), (0, 88, 30), 20.0, 1400, 800),
+                                          ("persp_far", (-120, -60, 18), (0, 90, 34), 45.0, 1400, 800),
+                                          ("door", (0, 58, 1.6), (0, 72, 8), 26.0, 1000, 800),
+                                          ("door_close", (0, 66.5, 1.6), (0, 72, 4), 30.0, 1000, 800)):
+        B.camera(eye, target, lens, name)
+        B.render(f"{folder}/{name}.png", w, h, 28)
+    bpy.ops.wm.save_as_mainfile(filepath=folder + "/palace_qa.blend")
+
+
+def ground_only():
+    me = bpy.data.meshes.new("Ground")
+    me.from_pydata([(-5000, -5000, 0.1), (5000, -5000, 0.1), (5000, 5000, 0.1), (-5000, 5000, 0.1)], [], [(0, 1, 2, 3)])
+    ob = bpy.data.objects.new("Ground", me)
+    m = bpy.data.materials.new("Square")
+    m.use_nodes = True
+    b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    b.inputs["Base Color"].default_value = (0.3, 0.5, 0.42, 1)
+    b.inputs["Roughness"].default_value = 0.5
+    me.materials.append(m)
+    bpy.context.scene.collection.objects.link(ob)
+
+
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    if "--palace" in argv:
+        palace_sheet(argv[argv.index("--palace") + 1])
+        return
 
     def arg(name, default=None):
         return argv[argv.index(name) + 1] if name in argv else default

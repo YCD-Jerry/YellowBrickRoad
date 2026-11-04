@@ -247,7 +247,7 @@ def shop(name, kind, w=6.0, d=5.0, h=6.0, q=2):
     wbox(mb, x_win0 + 0.12, x_win1 - 0.12, 0.14, stall - 0.12, 0.0, 0.04, "EC_Jade", chamfer=0.02)
     wbox(mb, x_win0 - 0.02, x_win1 + 0.02, stall - 0.03, stall + 0.05, 0.0, 0.22, "EC_Trim", chamfer=0.03)
     between(mb, x_win0, x_win1, [(x_win0, win_top), (x_win1, win_top)], [(x_win0, 3.9), (x_win1, 3.9)], "EC_Marble")
-    wbox(mb, x_win0, x_win1, win_top - 0.04, win_top + 0.02, 0.0, 0.16, "EC_Gold")
+    wbox(mb, x_win0 + 0.004, x_win1 - 0.004, win_top - 0.04, win_top + 0.02, 0.003, 0.16, "EC_Gold")
     # The recess: back, sides, floor, ceiling.
     rec = 1.5
     mb.push(move(0.0, 0.0, -rec))
@@ -267,7 +267,7 @@ def shop(name, kind, w=6.0, d=5.0, h=6.0, q=2):
         u = x_win0 + width * i / 3
         wbox(mb, u - 0.03, u + 0.03, stall, win_top, -0.06, 0.03, "EC_Gold")
     head = win_top - 0.72
-    wbox(mb, x_win0, x_win1, head - 0.03, head + 0.03, -0.06, 0.03, "EC_Gold")
+    wbox(mb, x_win0 + 0.004, x_win1 - 0.004, head - 0.03, head + 0.03, -0.06, 0.03, "EC_Gold")
     mb.face([mb.v(x_win0, head, -0.05), mb.v(x_win1, head, -0.05), mb.v(x_win1, win_top, -0.05), mb.v(x_win0, win_top, -0.05)], "EC_Glass")
     for i in range(3):
         c = x_win0 + width * (i + 0.5) / 3

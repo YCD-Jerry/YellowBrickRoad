@@ -11,13 +11,23 @@ def side_of(apothem, n):
     return 2 * apothem * tan(pi / n)
 
 
-def shaft_tier(mb, cx, cy, z0, h, apothem, n, q, wall_mat="EC_Jade", kind="lancet", lights=1, depth=0.5, th0=0.0, scroll=False):
-    """One tier of an n-sided shaft: a real lancet opening in each side, a colonnette standing at each corner."""
+def shaft_tier(mb, cx, cy, z0, h, apothem, n, q, wall_mat="EC_Jade", kind="lancet", lights=1, depth=0.5, th0=0.0, scroll=False, blind=False):
+    """One tier of an n-sided shaft: a real lancet opening in each side, a colonnette standing at each corner. Blind: no opening,
+    plain stone with a thin framed panel and a gem, the rest for the eye between the rows of windows."""
     s = side_of(apothem, n)
     for k in range(n):
         a = th0 + tau * k / n
         mb.push(wall(cx + apothem * cos(a), cy + apothem * sin(a), z0, cos(a), sin(a)))
-        w = s * 0.44 / lights
+        if blind:
+            mb.face([mb.v(-s / 2, 0.0, 0.0), mb.v(s / 2, 0.0, 0.0), mb.v(s / 2, h, 0.0), mb.v(-s / 2, h, 0.0)], wall_mat)
+            if q >= 1 and s > 0.9:
+                u0, u1, v0, v1 = -s * 0.32, s * 0.32, h * 0.12, h * 0.88
+                panel = [(u0 + (u1 - u0) * i / 3, v0) for i in range(3)] + [(u1, v0 + (v1 - v0) * i / 6) for i in range(6)] + [(u1 - (u1 - u0) * i / 3, v1) for i in range(3)] + [(u0, v1 - (v1 - v0) * i / 6) for i in range(6)]
+                sweep(mb, panel, [(-0.04, 0.0), (-0.02, 0.05), (0.02, 0.05), (0.04, 0.0)], "EC_Gold", smooth=False)
+                gem(mb, 0.0, h * 0.5, min(0.32, s * 0.2), min(0.62, s * 0.34), proud=0.1, rim=0.04)
+            mb.pop()
+            continue
+        w = s * 0.5 / lights
         sill = max(h * 0.05, 0.25)
         top = h * 0.95
         for i in range(lights):
@@ -103,10 +113,10 @@ def belvedere(mb, cx, cy, z, apothem, n, q, th0=0.0):
 
 def spire_cap(mb, cx, cy, z, r, kind, q, ribs_n=16, th0=0.0):
     """The cap: a pointed egg (ART-090's towers), a tall lancet (the great tower) or a needle; ribs, a collar, a gold finial."""
-    if kind == "egg":
+    if kind == "dome":
+        h, fn = r * 1.25, egg(r, r * 1.25, 0.0, sharp=2.1, belly=0.6)
+    elif kind == "egg":
         h, fn = r * 2.15, egg(r, r * 2.15, 0.0, sharp=1.7, belly=0.72)
-    elif kind == "onion":
-        h, fn = r * 2.6, onion(r, r * 2.6, 0.0)
     elif kind == "lance":
         h, fn = r * 3.8, egg(r, r * 3.8, 0.0, sharp=1.45, belly=0.82)
     else:   # needle
@@ -122,33 +132,36 @@ def spire_cap(mb, cx, cy, z, r, kind, q, ribs_n=16, th0=0.0):
     z += 0.12
     if q >= 1:
         ribs(mb, fn, ribs_n if q >= 2 else ribs_n // 2, cx, cy, z, up, max(0.06, r * 0.035), max(0.03, r * 0.012), th0=th0)
-    finial(mb, cx, cy, z + h * 0.97, s=max(0.7, r * 0.3), n=10 if q >= 2 else 6)
+    finial(mb, cx, cy, z + h * 0.97, s=max(0.55, r * 0.34), n=10 if q >= 2 else 6)
     return z + h
 
 
-def tower(name, apothem, height, q=1, n=16, cap="egg", wall_mat="EC_Jade", cap_ratio=1.18, tiers=None, gem_rings=True):
-    """A free-standing round tower, feet at the origin: the plinth, long tiers of lancets, a belt, a cap.
-    height is to the finial's foot."""
+def tower(name, apothem, height, q=1, n=12, cap="egg", wall_mat="EC_Jade", cap_ratio=1.18, tiers=None, gem_rings=True, blind=1, rounds=True):
+    """A free-standing tower, feet at the origin: the plinth, a plain lower part, long tiers of lancets each a little narrower,
+    a belt, a cap. height is to the finial's foot. A plain base and a rest between the rows keep it from reading as all slits."""
     mb = MB(name)
     n_q = n if q >= 1 else max(8, n // 2)
     cap_r = apothem * cap_ratio
-    cap_h = {"egg": cap_r * 2.15, "onion": cap_r * 2.6, "lance": cap_r * 3.8, "needle": cap_r * 6.5}[cap]
+    cap_h = {"dome": cap_r * 1.25, "egg": cap_r * 2.15, "lance": cap_r * 3.8, "needle": cap_r * 6.5}[cap]
     z = plinth(mb, 0.0, 0.0, 0.0, apothem, n_q, max(2.6, apothem * 0.9), q)
     shaft = height - cap_h - z - max(1.6, apothem * 0.6) - 1.9
-    count = tiers or max(2, round(shaft / max(11.0, apothem * 4.6)))
-    # Long tiers of lancets, each a little narrower than the one under it; a short tier of round lights between them.
-    short = min(3.2, shaft * 0.09)
+    count = tiers or max(2, round(shaft / max(13.0, apothem * 5.0)))
+    short = min(3.2, shaft * 0.09) if rounds else 0.0
     tall = (shaft - short * (count - 1) - 1.2 * (count - 1)) / count
     a = apothem
     taper = 0.05
     for i in range(count):
-        z = shaft_tier(mb, 0.0, 0.0, z, tall, a, n_q, q, wall_mat, scroll=True) if q >= 1 else simple_tier(mb, z, tall, a, n_q, wall_mat)
+        if q >= 1:
+            z = shaft_tier(mb, 0.0, 0.0, z, tall, a, n_q, q, wall_mat if i >= blind else "EC_Marble" if wall_mat == "EC_Jade" else wall_mat, scroll=i >= blind, blind=i < blind)
+        else:
+            z = simple_tier(mb, z, tall, a, n_q, wall_mat, glass=i >= blind)
         if i < count - 1:
             z = band(mb, 0.0, 0.0, z, a, n_q, h=0.6, proj=0.18, q=q)
-            if q >= 1:
-                z = shaft_tier(mb, 0.0, 0.0, z, short, a, n_q, q, "EC_Marble", kind="round", depth=0.3)
-            else:
-                z = simple_tier(mb, z, short, a, n_q, "EC_Marble")
+            if rounds:
+                if q >= 1:
+                    z = shaft_tier(mb, 0.0, 0.0, z, short, a, n_q, q, "EC_Marble", kind="round", depth=0.3)
+                else:
+                    z = simple_tier(mb, z, short, a, n_q, "EC_Marble")
             a2 = a * (1 - taper)
             z = band(mb, 0.0, 0.0, z, a, n_q, h=0.6, proj=0.16, q=q, next_apothem=a2)
             a = a2
@@ -200,7 +213,7 @@ def grand_spire(name, q=1):
     # The shoulder shafts: tall slim towers fused to the shaft, each its own height, like crystals on a stem.
     for x, y, a, h, cap_kind in ((-10.5, -3.0, 2.3, 118.0, "needle"), (10.2, -4.0, 2.0, 96.0, "needle"), (4.0, -10.6, 2.6, 78.0, "egg"),
                                  (-5.0, -10.2, 2.2, 62.0, "egg"), (-8.5, 7.0, 2.2, 88.0, "egg"), (8.0, 7.0, 2.4, 108.0, "needle")):
-        part = tower("shoulder", a, h, q=q, n=12 if q >= 1 else 8, cap=cap_kind, tiers=max(2, int(h / 18.0)))
+        part = tower("shoulder", a, h, q=q, n=12 if q >= 1 else 8, cap=cap_kind, tiers=max(2, int(h / 22.0)))
         offset = len(mb.vx)
         mb.vx.extend((px + x, py + y, pz) for px, py, pz in part.vx)
         for i, face in enumerate(part.faces):
@@ -212,9 +225,11 @@ def grand_spire(name, q=1):
     return mb
 
 
-def simple_tier(mb, z, h, apothem, n, wall_mat):
+def simple_tier(mb, z, h, apothem, n, wall_mat, glass=True):
     """The skyline's tier: a plain facet with a glass strip proud of it, no holes."""
     lathe(mb, P(wall_mat).to(apothem, 0).to(apothem, h), n, 0.0, 0.0, z, flat=True, apothem=True)
+    if not glass:
+        return z + h
     s = side_of(apothem, n)
     for k in range(n):
         a = tau * k / n
