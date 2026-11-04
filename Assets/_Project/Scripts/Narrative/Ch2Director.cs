@@ -85,9 +85,14 @@ namespace YBR.Narrative
             m_LiftFromPole.enabled = false;
             if (m_FarmerTalk != null)
                 m_FarmerTalk.enabled = false;
-            // He hangs on his pole: no walking until Dorothy lifts him down.
-            m_ScarecrowAgent.enabled = false;
-            m_ScarecrowFollower.enabled = false;
+            // He hangs on his pole: no walking until Dorothy lifts him down. Not the one already walking with her: if this
+            // tile wakes after he joined (the map started further on, or she walked back), BindCast has these fields on him, and
+            // switching him off left a hollow man nobody ever switched on again (N-32).
+            if (WorldCast.Get(CastRole.Scarecrow) != m_Scarecrow)
+            {
+                m_ScarecrowAgent.enabled = false;
+                m_ScarecrowFollower.enabled = false;
+            }
 
             if (InWorld)
                 yield return WaitForTurn();

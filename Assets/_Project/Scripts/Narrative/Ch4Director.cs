@@ -134,8 +134,12 @@ namespace YBR.Narrative
                 if (spot != null)
                     spot.enabled = false;
             // The Lion waits in the trees; he is nobody's companion yet.
-            m_LionAgent.enabled = false;
-            m_LionFollower.enabled = false;
+            // (This tile's Lion is gone if he already walks with her: N-32. The chapter still has to reach its done state.)
+            if (m_Lion != null)
+            {
+                m_LionAgent.enabled = false;
+                m_LionFollower.enabled = false;
+            }
             if (m_BridgeDeck != null)
                 m_BridgeDeck.SetActive(false);
             foreach (var kalidah in m_Kalidahs)

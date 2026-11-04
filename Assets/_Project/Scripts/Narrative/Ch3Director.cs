@@ -120,8 +120,12 @@ namespace YBR.Narrative
         IEnumerator Start()
         {
             // This chapter's own things first: on the big map the tile loads long before its turn.
-            m_TinHipRest = new[] { m_TinHipL.localRotation, m_TinHipR.localRotation };
-            m_TinHeadRest = m_TinHead.localRotation;
+            // (This tile's Tin Woodman is gone if he already walks with her: N-32. The chapter still has to reach its done state.)
+            if (m_TinMan != null)
+            {
+                m_TinHipRest = new[] { m_TinHipL.localRotation, m_TinHipR.localRotation };
+                m_TinHeadRest = m_TinHead.localRotation;
+            }
             foreach (var spot in new[] { m_LookAtTinMan, m_OilNeck, m_OilArms, m_OilLegs, m_OilSpare, m_CanSpot })
                 if (spot != null)
                     spot.enabled = false;
@@ -130,9 +134,12 @@ namespace YBR.Narrative
                     if (spot != null)
                         spot.enabled = false;
             // Rusted stiff: no walking until his legs are oiled.
-            m_TinAgent.enabled = false;
-            m_TinFollower.enabled = false;
-            ShowTinWear(0f);
+            if (m_TinMan != null)
+            {
+                m_TinAgent.enabled = false;
+                m_TinFollower.enabled = false;
+                ShowTinWear(0f);
+            }
 
             // Then, its turn come (never waited for in the chapter's own scene), Dorothy, the HUD and the light.
             if (InWorld)

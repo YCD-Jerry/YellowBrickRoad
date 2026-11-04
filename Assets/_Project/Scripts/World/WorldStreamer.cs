@@ -351,6 +351,11 @@ namespace YBR.WorldMap
                 }
                 WorldStory.Skip(n);
             }
+            // Those who walk with her by this chapter are this tile's from now on: SettleTile had only looked when the tile woke, with the
+            // story behind, and a skipped chapter's copy would have stood in its wood for good (N-32).
+            foreach (var chunk in ChunkRoot.All)
+                if (chunk != null)
+                    WorldCast.SettleTile(chunk);
             if (rig != null && rig.Hud != null)
             {
                 rig.Hud.ClearObjective();
