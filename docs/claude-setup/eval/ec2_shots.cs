@@ -30,6 +30,8 @@ try {
   Shot("f_door", 0f, 1.6f, 64f, 0f, 4f, 72f, 60f);
   Shot("g_side", -18f, 1.7f, 58f, 8f, 18f, 74f, 62f);
   Shot("h_far", -220f, 60f, -340f, 8f, 60f, 80f, 26f);
+  Shot("i_fountain_court", -7f, 1.7f, 54f, 0f, 2.8f, 62f, 62f);
+  Shot("j_fountain_street", -2.6f, 1.7f, 24f, 0f, 1.4f, 30f, 62f);
 } finally { UnityEngine.Object.DestroyImmediate(cam.gameObject); }
 System.IO.File.WriteAllText(root + "info.txt", info);
 return info;

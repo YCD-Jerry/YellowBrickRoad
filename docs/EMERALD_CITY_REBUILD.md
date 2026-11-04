@@ -10,18 +10,23 @@
 |---|---|
 | `ec_kit.py` | 网格构造器。墙面坐标系（u 沿墙、v 向上、w 出墙），同一套装饰既能用在平墙也能用在 24 边塔的每一面。真实开洞（有窗洞深度和退后的玻璃）、线脚沿轮廓扫掠、拱（尖拱 / 龙骨拱 / 圆拱）、Y 形窗花、宝石镶嵌、金色卷草、装饰带 |
 | `ec_towers.py` | 塔：基座、一段段收分的长窗、圆窗短段、腰带、外挑回廊、带鳞瓦和金肋的尖顶；主塔 `grand_spire` |
-| `ec_palace.py` | 宫殿：门廊（5 圈退进的大拱，门在最里面）、两翼、大厅上的穹顶、圆厅和大穹顶、门板；另有低矮楼群、圆顶亭、阶梯式高楼 |
+| `ec_palace.py` | 宫殿 v2：象牙色石材；门廊（5 圈退进的大拱，门在最里面）；两翼；低矮柱廊把底座拉宽到 x ±46；圆厅上 40 m 大穹顶；八角小塔；门板；另有低矮楼群、圆顶亭、阶梯式高楼 |
 | `ec_street.py` | 沿街房子（A/B/C 三种尺寸各 3 种样子）和两家店（橱窗里有真的货） |
+| `ec_props.py` | 街口拱门、街灯、长椅、树盆、喷泉（广场和街上两座，模型里不含水，水归第五章） |
 | `ec_city.py` | 零件表 `PARTS`、全城布局 `LAYOUT`（量自 ART-090）、预览渲染、导出 |
 | `ec_blend.py` | 转 Blender 对象、预览材质、相机、渲染 |
-| `ec_textures.py` | 鱼鳞瓦、菱格彩玻璃两张贴图 |
+| `ec_textures.py` | 自己生成 4 张贴图：鱼鳞瓦、菱格彩玻璃、带接缝的砌石（一块 2.4 × 1.2 m）、只有纹理没有接缝的抛光石 |
+| `ec_qa.py` | 查会闪烁的同平面重叠面，按材质对列出（`-- <零件或 all> [q]`）。通用检查用 `.claude/skills/blender-asset-qa` |
 
 常用命令：
 
 ```bash
 # 预览（--view art090 / gate / street / square / portal / top）
 blender -b --factory-startup --python ec_city.py -- --render out.png --view street --sky 0.55
-# 导出全部零件到一个文件夹（FBX 带 LOD、顶点里烘了 AO、EC2_Layout.json）
+# 宫殿自审图、喷泉自审图
+blender -b --factory-startup --python ec_city.py -- --palace docs/reviews/ec2-palace-20261105
+blender -b --factory-startup --python ec_city.py -- --fountain docs/reviews/ec2-fountain-20261105
+# 导出全部零件到一个文件夹（FBX 带 LOD、顶点里烘了 AO、EC2_Layout.json）；只导几个加 --only A,B
 blender -b --factory-startup --python ec_city.py -- --export D:/GameDev/_wip/ec2/City
 ```
 
@@ -54,6 +59,7 @@ ART-090 里主塔顶到地面 790 px，定为约 165 m；横向同比例，城�
 |---|---|
 | 门廊退进的拱墙、门廊两座塔、两翼正面 | 实心（盒子、胶囊，`BuildCity2Palace`） |
 | 门板 | 实心，切 NavMesh（`City2PalaceLeaves`，和城门一样） |
+| 喷泉的石座和石柱 | 实心，胶囊，和石座一样粗；水不实心 |
 | 沿街房子、店 | 实心，一个盒子 |
 | 远处全部塔楼、高楼 | 不实心：她到不了 |
 | 宫殿房间 | 不变 |
@@ -66,4 +72,8 @@ ART-090 里主塔顶到地面 790 px，定为约 165 m；横向同比例，城�
 
 ## 还没做（按顺序）
 
-城门和城墙暂不动（用户说城门改得不错）。街口拱门、街灯、长椅、喷泉出水（N-81）、广场铺地、街树的盆、大厅内景、第四章远景换成新城。
+城门和城墙暂不动（用户说城门改得不错）。喷泉的水（第五章）、广场铺地、大厅内景、客房家具、货摊和手推车、第四章远景换成新城。
+
+## 自审记录
+
+宫殿和喷泉的版本、问题和与参照图的对比，见 `docs/reviews/ec2-palace-20261105/`、`docs/reviews/ec2-fountain-20261105/`。
