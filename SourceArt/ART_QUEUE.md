@@ -2286,7 +2286,7 @@ A single mossy forest boulder for a 3D game, about 1 m wide and 0.6 m tall, thre
 ## AB. 铁皮人的脸改严肃（2026-10-31，美术流水线；总指挥派活，用户看模型后提的）
 
 ### [ART-213] 铁皮人四视图 v2：脸改得庄重（给 Tripo，P2.0 重走）
-- 状态：v2 身体通过、脸退回（2026-11-04，美术流水线）：眼仍圆、鼻仍长锥、仍是笑脸。下单 v3 只改脸，每视图一张竖版 3:4，先交 front，目标脸 `concept/ref/ART-213/card_face_target.png`。总指挥定和房子同一次进 Tripo。
+- 状态：v3 正面通过（2026-11-04，美术流水线），等 left、back、right。v2 的脸退回过：眼仍圆、鼻仍长锥、仍是笑脸。v3 每视图一张竖版 3:4，目标脸 `concept/ref/ART-213/card_face_target.png`。总指挥定和房子同一次进 Tripo。
 - 为什么：用户看了游戏里的铁皮人：现在是卡通笑脸（`docs/reviews/scarecrow-face-20261031/tin_now.png`：大圆眼、长三角鼻、咧到耳边的铰链笑嘴），和第五章标题卡插画（`concept/ART-179_card_ch5_v2.png`）里那个沉静、庄重的铁皮人对不上。眼睛、鼻子和嘴都是网格做出来的，改贴图改不了，只能出新四视图重走 Tripo。
 - **只改脸，其余照 v1 不动**：身体、关节、铆钉、漏斗帽（帽侧小环可以去掉）、比例、颜色和 `ART-134_tin_woodman_turnaround_v1` 一模一样，A-pose，四栏（正、左、背、右），2048x1024，浅灰纯色底，无投影，无文字。不要画斧头。
 - 脸：照第五章标题卡里的铁皮人：锡罐头上一张**沉静、温和、有点忧郁的脸**；眉毛平、略压低；眼睛小一点、杏仁形，不要大圆眼；鼻子短而直，贴着脸，不要长三角锥；嘴是一条**闭着的**、几乎平的线，嘴角最多微微上扬，**不要露齿、不要咧嘴、不要大铰链笑**；下巴的铰链可以留一道细缝。仍然是锡皮做的脸（铆钉、焊缝），**不要真人脸，不要银色化妆的人脸**，不要 1939 电影造型。
@@ -2405,7 +2405,7 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 另加 `SM_EC_GateBell`（Tripo）：铃身直径约 0.3 m，拉绳垂到手边，总高约 1.2 m，原点在顶部挂点；第五章挂在东门柱南面（约 x 2.6~3.4、y 2.5），第六章按 F 拉铃。不实心。图：`concept/ART-235_gatebell_v1_front/side.png`。
 
 ### [ART-236] 第五章结尾第一页（代替 ART-185b）
-- 状态：已下单（2026-11-04，美术流水线）。配 `ch5_end_1`，要求详见 CHANNEL.md。五人沿河边草地走回黄砖路，一侧大河，身后罂粟花田。不出现田鼠、女王、哨子、小推车、野猫，狮子不昏迷（N-48）。
+- 状态：v1 退回局部 v2（2026-11-04，美术流水线）：人物背对路走，要朝路；托托、铁皮人的脸和帽环、多萝西抬头、稻草人的眼睛；输出 `concept/ART-236_ch5_end1_v2.png`。配 `ch5_end_1`，要求详见 CHANNEL.md。五人沿河边草地走回黄砖路，一侧大河，身后罂粟花田。不出现田鼠、女王、哨子、小推车、野猫，狮子不昏迷（N-48）。
 - 输出：`concept/ART-236_ch5_end1_v1.png`，1536×1024。到货告诉第五章，接入 `Art/Narration/N5_End1`。
 
 ### [ART-237] 第五章结尾第二页（代替 ART-185c）
@@ -2413,5 +2413,5 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 输出：`concept/ART-237_ch5_end2_v1.png`，1536×1024。到货告诉第五章，接入 `Art/Narration/N5_End2`。
 
 ### [ART-238] 第五章开场旁白页（代替 ART-185a）
-- 状态：已下单（2026-11-04，美术流水线）。配 `ch5_intro_2`（第五章确认），要求详见 CHANNEL.md。傍晚，大河挡路，铁皮人砍第一棵小树，其他人在旁边等。不要木筏、圆木、绳子、教堂小镇、花海。
+- 状态：v1 退回局部 v2（2026-11-04，美术流水线）：铁皮人的脸和帽环、稻草人的眼睛、多萝西的发色；输出 `concept/ART-238_ch5_intro_v2.png`。配 `ch5_intro_2`（第五章确认），要求详见 CHANNEL.md。傍晚，大河挡路，铁皮人砍第一棵小树，其他人在旁边等。不要木筏、圆木、绳子、教堂小镇、花海。
 - 输出：`concept/ART-238_ch5_intro_v1.png`，1536×1024。到货告诉第五章，放 `Art/Narration/N5_Intro.png`。
