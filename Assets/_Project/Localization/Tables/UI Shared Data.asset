@@ -679,6 +679,22 @@ MonoBehaviour:
     m_Key: key_name_rightAlt
     m_Metadata:
       m_Items: []
+  - m_Id: 4483212565798912
+    m_Key: ach_kalidah_caught
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4483212733571072
+    m_Key: ach_kalidah_caught_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4483212733571073
+    m_Key: ui_death_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4483212733571074
+    m_Key: ui_death_rewind
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

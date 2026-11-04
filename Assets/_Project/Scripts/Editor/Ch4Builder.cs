@@ -252,10 +252,12 @@ namespace YBR.EditorTools
             Set(director, "m_RootStand", bridge.RootStand);
             Set(director, "m_ChopTree", bridge.ChopTree);
             Set(director, "m_ChopRoot", bridge.ChopRoot);
+            Set(director, "m_TinChopTree", bridge.TinChopTree);
             SetArray(director, "m_Kalidahs", kalidahs.Cast<Object>().ToArray());
             SetArray(director, "m_Glint", glint.Cast<Object>().ToArray());
             Texture2D Art(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Project/Art/Narration/{name}.png");
             Set(director, "m_IntroArt", Art("N4_Intro"));
+            Set(director, "m_CaughtArt", Art("N4_KalidahCaught"));     // ART-239; words on black until it is painted
             SetArray(director, "m_EndArt", new Object[] { Art("N4_End1"), Art("N4_End2") });
 
             if (asTile)

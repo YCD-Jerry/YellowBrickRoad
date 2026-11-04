@@ -599,8 +599,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 930078838
-    m_Localized: Ask the Tin Woodman to chop the end of the tree on this side (press
-      F)
+    m_Localized: The Kalidahs are on the tree! Chop the end on this side (press F)
     m_Metadata:
       m_Items: []
   - m_Id: 930078839
@@ -628,7 +627,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 930078845
-    m_Localized: F  Ask the Tin Woodman to chop the root
+    m_Localized: F  Chop the root
     m_Metadata:
       m_Items: []
   - m_Id: 930078846
@@ -712,6 +711,19 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2781233254752256
     m_Localized: Run! Get across the tree!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2912347835326464
+    m_Localized: F  Chop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2912348053430272
+    m_Localized: 'You are the Tin Woodman now: go to the big tree and press F to
+      chop'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2912348053430273
+    m_Localized: The big tree stands by the ditch. Go up to it and press F.
     m_Metadata:
       m_Items: []
   references:

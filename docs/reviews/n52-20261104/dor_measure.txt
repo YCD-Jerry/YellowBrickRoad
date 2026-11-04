@@ -1,0 +1,39 @@
+POSE H62
+ Dorothy seat local y -0.620, hips 30.2 cm above his back
+Dorothy human scale 0.73, seat local y -0.49 z -0.10, hips height over Lion's ground 1.51 m
+  seat and legs: 799 vertices sampled; over him 252; inside his skin 206 (82%), deepest -24.2 cm; nearest above his skin 0.0 cm; 10th -20.8, median -12.0 cm
+  across to his flank (from legs outside him): nearest 0.0, 10th 1.1, median 4.9 cm, 46 vertices
+ Scarecrow seat local y -0.838, hips 12.2 cm above his back
+Scarecrow human scale 0.81, seat local y -0.54 z -0.26, hips height over Lion's ground 1.33 m
+  seat and legs: 8714 vertices sampled; over him 3561; inside his skin 2136 (60%), deepest -31.5 cm; nearest above his skin -0.2 cm; 10th -24.4, median -7.7 cm
+  across to his flank (from legs outside him): nearest 0.0, 10th 2.3, median 10.9 cm, 1425 vertices
+ TinWoodman seat local y -0.848, hips 13.8 cm above his back
+TinWoodman human scale 0.87, seat local y -0.58 z -0.27, hips height over Lion's ground 1.35 m
+  seat and legs: 6159 vertices sampled; over him 2789; inside his skin 2047 (73%), deepest -39.6 cm; nearest above his skin -0.2 cm; 10th -27.6, median -12.0 cm
+  across to his flank (from legs outside him): nearest 0.0, 10th 2.1, median 11.8 cm, 742 vertices
+POSE H70
+ Dorothy seat local y -0.700, hips 22.2 cm above his back
+Dorothy human scale 0.73, seat local y -0.49 z -0.10, hips height over Lion's ground 1.43 m
+  seat and legs: 799 vertices sampled; over him 326; inside his skin 280 (86%), deepest -27.9 cm; nearest above his skin -0.1 cm; 10th -23.5, median -9.8 cm
+  across to his flank (from legs outside him): nearest 0.1, 10th 0.5, median 2.3 cm, 46 vertices
+ Scarecrow seat local y -0.838, hips 12.2 cm above his back
+Scarecrow human scale 0.81, seat local y -0.54 z -0.26, hips height over Lion's ground 1.33 m
+  seat and legs: 8714 vertices sampled; over him 3561; inside his skin 2136 (60%), deepest -31.5 cm; nearest above his skin -0.2 cm; 10th -24.4, median -7.7 cm
+  across to his flank (from legs outside him): nearest 0.0, 10th 2.3, median 10.9 cm, 1425 vertices
+ TinWoodman seat local y -0.848, hips 13.8 cm above his back
+TinWoodman human scale 0.87, seat local y -0.58 z -0.27, hips height over Lion's ground 1.35 m
+  seat and legs: 6159 vertices sampled; over him 2789; inside his skin 2047 (73%), deepest -39.6 cm; nearest above his skin -0.2 cm; 10th -27.6, median -12.0 cm
+  across to his flank (from legs outside him): nearest 0.0, 10th 2.1, median 11.8 cm, 742 vertices
+POSE H76
+ Dorothy seat local y -0.760, hips 16.2 cm above his back
+Dorothy human scale 0.73, seat local y -0.49 z -0.10, hips height over Lion's ground 1.37 m
+  seat and legs: 799 vertices sampled; over him 428; inside his skin 360 (84%), deepest -29.5 cm; nearest above his skin -0.2 cm; 10th -24.7, median -7.1 cm
+  across to his flank (from legs outside him): nearest 0.0, 10th 0.4, median 2.2 cm, 68 vertices
+ Scarecrow seat local y -0.838, hips 12.2 cm above his back
+Scarecrow human scale 0.81, seat local y -0.54 z -0.26, hips height over Lion's ground 1.33 m
+  seat and legs: 8714 vertices sampled; over him 3561; inside his skin 2136 (60%), deepest -31.5 cm; nearest above his skin -0.2 cm; 10th -24.4, median -7.7 cm
+  across to his flank (from legs outside him): nearest 0.0, 10th 2.3, median 10.9 cm, 1425 vertices
+ TinWoodman seat local y -0.848, hips 13.8 cm above his back
+TinWoodman human scale 0.87, seat local y -0.58 z -0.27, hips height over Lion's ground 1.35 m
+  seat and legs: 6159 vertices sampled; over him 2789; inside his skin 2047 (73%), deepest -39.6 cm; nearest above his skin -0.2 cm; 10th -27.6, median -12.0 cm
+  across to his flank (from legs outside him): nearest 0.0, 10th 2.1, median 11.8 cm, 742 vertices

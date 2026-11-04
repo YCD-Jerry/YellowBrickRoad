@@ -599,6 +599,18 @@ MonoBehaviour:
     m_Key: ch4_obj_run
     m_Metadata:
       m_Items: []
+  - m_Id: 2912347835326464
+    m_Key: ch4_prompt_tin_tree
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2912348053430272
+    m_Key: ch4_obj_tin_tree
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2912348053430273
+    m_Key: ch4_hint_tin_tree
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

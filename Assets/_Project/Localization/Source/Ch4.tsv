@@ -119,15 +119,18 @@ ch4_obj_ride_tin	请狮子回去驮铁皮人（按 F）	Ask the Lion to go back 
 ch4_obj_chop_tree	请铁皮人砍倒沟边的大树（按 F）	Ask the Tin Woodman to chop down the tree by the ditch (press F)
 ch4_obj_cross	从树桥上走到对岸	Cross to the other side on the tree
 ch4_obj_run	快跑！冲过树桥！	Run! Get across the tree!
-ch4_obj_chop_root	请铁皮人砍断这边的树根（按 F）	Ask the Tin Woodman to chop the end of the tree on this side (press F)
+ch4_obj_chop_root	卡利达上树了！砍断这边的树根（按 F）	The Kalidahs are on the tree! Chop the end on this side (press F)
 ch4_obj_river	走出森林，走到河边	Walk out of the forest to the river
 # Prompts
 ch4_prompt_slap	F  停下！	F  Stop!
 ch4_prompt_ride_sc	F  请狮子驮稻草人过去	F  Ask the Lion to carry the Scarecrow
 ch4_prompt_ride_me	F  坐上狮子的背	F  Climb on the Lion's back
 ch4_prompt_ride_tin	F  请狮子驮铁皮人过来	F  Ask the Lion to fetch the Tin Woodman
+ch4_prompt_tin_tree	F  砍树	F  Chop
+ch4_obj_tin_tree	你现在是铁皮人：走到大树前，按 F 砍树	You are the Tin Woodman now: go to the big tree and press F to chop
+ch4_hint_tin_tree	大树就在沟边。走到树前按 F。	The big tree stands by the ditch. Go up to it and press F.
 ch4_prompt_chop_tree	F  请铁皮人砍树	F  Ask the Tin Woodman to chop
-ch4_prompt_chop_root	F  请铁皮人砍断树根	F  Ask the Tin Woodman to chop the root
+ch4_prompt_chop_root	F  砍断树根	F  Chop the root
 # Hints (after a minute without progress)
 ch4_hint_road	黄砖路一直往北，枯枝下面还是砖。	The yellow brick road runs north; the bricks are still there under the dead branches.
 ch4_hint_slap	跑到狮子跟前，按 F 让他停下。	Run up to the Lion and press F to stop him.
@@ -136,7 +139,7 @@ ch4_hint_ditch	路在前面断了，走到沟边去。	The road breaks off ahead
 ch4_hint_ride	走到狮子身边，按 F。	Go up to the Lion and press F.
 ch4_hint_chop_tree	沟边那棵大树，走到树前按 F 请铁皮人砍。	The big tree by the ditch: go to it and press F to ask the Tin Woodman to chop.
 ch4_hint_cross	从树干上走过去，走稳一点。	Walk across on the trunk, steadily.
-ch4_hint_chop_root	树根在你这边的沟边，走过去按 F。	The root end is on your side of the ditch. Go to it and press F.
+ch4_hint_chop_root	树根就在你这边的沟边，走过去按 F。	The root end is on your side of the ditch. Go to it and press F.
 ch4_hint_river	继续沿黄砖路往北，树会越来越稀，前面有水声。	Keep north along the yellow brick road; the trees thin out, and there is water ahead.
 ch4_dare_down	卡利达只挥了一巴掌，你就倒在了地上。……一动不动地盯着卡利达看，可不是什么好主意。	One swipe of the Kalidah's paw, and you are down. ...Standing still to stare a Kalidah in the face is never a good idea.
 ch4_revive	复活	Revive

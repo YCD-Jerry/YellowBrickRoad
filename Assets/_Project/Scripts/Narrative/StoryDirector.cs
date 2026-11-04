@@ -235,6 +235,23 @@ namespace YBR.Narrative
             m_Cursor.SetAllowLock(true);
         }
 
+        /// <summary>
+        /// The death page (N-55): under the black, the picture and the achievement, then one word to go back. The caller goes on under the black and puts the story back
+        /// (<see cref="RewindPoint"/>). A null achievement gives none; null art is words on black.
+        /// </summary>
+        protected IEnumerator DorothyDies(Texture art, string achievement)
+        {
+            SetPlayerControl(false);
+            yield return m_Hud.FadeTo(1f, 0.15f);
+            if (achievement != null && GameSettings.UnlockAchievement(achievement))
+                StartCoroutine(m_Hud.ShowAchievement(UI("ach_" + achievement)));
+            bool blocked = m_Cursor.Blocked;
+            m_Cursor.Blocked = true;
+            var text = m_Hud.GetComponentInChildren<TMPro.TMP_Text>(true);
+            yield return YBR.UI.DeathScreen.Show(text != null ? text.font : null, art, UI("ui_death_title"), UI("ui_death_rewind"));
+            m_Cursor.Blocked = blocked;
+        }
+
         // ---- Markers ----
 
         /// <summary>A glowing marker over <paramref name="target"/>, seen through walls, until <see cref="Unmark"/>.</summary>

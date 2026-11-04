@@ -31,6 +31,7 @@ namespace YBR.Core
             new("area_ahead", 2),      // Chapter 2: walked the wrong road to its end ("Let's explore the area ahead of us later!")
             new("oil_spare", 3),       // Chapter 3: oiled the Tin Woodman once more, when he was already free
             new("kalidah_dare", 4),    // Chapter 4: stood still and stared a Kalidah in the face, and was knocked flat ("Asking for It")
+            new("kalidah_caught", 4),  // Chapter 4: never chopped the tree, and a Kalidah came over it (N-55)
             new("poppy_sniff", 5),     // Chapter 5: smelled the big bloom by the bank, and Toto sneezed
             new("green_penny", 6),     // Chapter 6: tried to buy a green lemonade with no green penny, and the child gave her one
             new("bread_carried", 7),   // The Witch's fight: walked in with bread in the bag (BattleBag; the fight isn't made yet)

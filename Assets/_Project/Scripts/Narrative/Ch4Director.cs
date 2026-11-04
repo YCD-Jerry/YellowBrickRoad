@@ -94,6 +94,8 @@ namespace YBR.Narrative
         [SerializeField] Transform m_RootStand;
         [SerializeField] Interactable m_ChopTree;
         [SerializeField] Interactable m_ChopRoot;
+        [Tooltip("At the tree, for the player being the Tin Woodman.")]
+        [SerializeField] Interactable m_TinChopTree;
 
         [Header("The Kalidahs")]
         [Tooltip("Two pairs of eyes back among the trunks, hidden till the first growl.")]
@@ -107,6 +109,8 @@ namespace YBR.Narrative
         [Header("Storybook illustrations (ART queue; empty until painted)")]
         [SerializeField] Texture2D m_IntroArt;
         [SerializeField] Texture2D[] m_EndArt;
+        [Tooltip("A Kalidah has caught Dorothy (ART-239). Words on black until it is painted.")]
+        [SerializeField] Texture2D m_CaughtArt;
 
         static LocalizedString L(string key) => Loc.Get(k_Table, key);
         static LocalizedString Lion => L("ch4_spk_lion");
@@ -130,7 +134,7 @@ namespace YBR.Narrative
         IEnumerator Start()
         {
             // Only this chapter's own things before its turn (on the big map the tile loads well ahead of her).
-            foreach (var spot in new[] { m_SlapLion, m_RideScarecrow, m_RideDorothy, m_CallLion, m_ChopTree, m_ChopRoot })
+            foreach (var spot in new[] { m_SlapLion, m_RideScarecrow, m_RideDorothy, m_CallLion, m_ChopTree, m_ChopRoot, m_TinChopTree })
                 if (spot != null)
                     spot.enabled = false;
             // The Lion waits in the trees; he is nobody's companion yet.
@@ -765,14 +769,19 @@ namespace YBR.Narrative
         /// <summary>The seated pose laid over a rider's own controller, per rider (the same trick as Chop).</summary>
         readonly Dictionary<Animator, (PlayableGraph graph, AnimationMixerPlayable mixer)> m_Riding = new();
 
-        /// <summary>Hips above the feet's root, as a share of the figure's human scale, in the ride pose (A_RideLion).</summary>
-        const float k_RideHipsY = 0.67f, k_RideHipsZ = 0.14f;
+        /// <summary>Hips ahead of the root, as a share of the figure's human scale, in the ride pose (A_RideLion).</summary>
+        const float k_RideHipsZ = 0.14f;
+        /// <summary>
+        /// The root's height under the saddle for the hips to sit on his back (N-52, measured on the baked skins: docs/reviews/n52-20261104): with the first seat they rode 40 cm above it, legs in the air.
+        /// A figure in trousers: -(k_RideDown + k_RideDownPerScale x its scale), hips 12-14 cm above his back. Dorothy sits 22 cm above it: any lower and her skirt comes through him and out at his flank.
+        /// </summary>
+        const float k_RideDown = 0.7f, k_RideDownPerScale = 0.17f, k_RideDownInASkirt = 0.7f;
 
-        /// <summary>Where a figure's root goes on the saddle, for its hips to sit there: its own size decides.</summary>
-        static Vector3 RideSeat(Animator animator, float along)
+        /// <summary>Where a figure's root goes on the saddle: its own size decides.</summary>
+        static Vector3 RideSeat(Animator animator, float along, bool inASkirt = false)
         {
             float scale = animator != null && animator.isHuman ? animator.humanScale : 1f;
-            return new Vector3(0f, -k_RideHipsY * scale, along - k_RideHipsZ * scale);
+            return new Vector3(0f, inASkirt ? -k_RideDownInASkirt : -k_RideDown - k_RideDownPerScale * scale, along - k_RideHipsZ * scale);
         }
 
         void BeginRide(Animator animator)
@@ -948,7 +957,7 @@ namespace YBR.Narrative
             var toto = m_Toto.GetComponentInChildren<Animator>();
             if (toto != null && toto.runtimeAnimatorController != null)
                 toto.SetBool("Sit", true);
-            yield return ClimbOn(Player, animator, RideSeat(animator, 0f), m_Toto.transform, new Vector3(0f, -0.03f, 0.42f));
+            yield return ClimbOn(Player, animator, RideSeat(animator, 0f, inASkirt: true), m_Toto.transform, new Vector3(0f, -0.03f, 0.42f));
         }
 
         /// <summary>She gets down off his left flank; Toto jumps down after her, from the same side; he rises.</summary>
@@ -1072,6 +1081,8 @@ namespace YBR.Narrative
             yield return Musing(5f, (Lion, L("ch4_lion_024")), (Dorothy, L("ch4_dor_017")), (Lion, L("ch4_lion_025")), (Dorothy, L("ch4_dor_018")));
         }
 
+        const float k_EyeSize = 0.11f;
+
         /// <summary>Eyes open back in the dark, turned to her, blink, and are gone; a look away, nothing is there.</summary>
         IEnumerator EyesWatch(float seconds)
         {
@@ -1086,7 +1097,7 @@ namespace YBR.Narrative
                 {
                     var eye = m_EyesInTheDark.GetChild(i);
                     float blink = Mathf.Repeat(t * 0.31f + (i < 2 ? 0f : 0.37f), 1f) < 0.035f ? 0.1f : 1f;
-                    eye.localScale = new Vector3(0.5f, 0.5f * open * blink, 0.5f);
+                    eye.localScale = new Vector3(k_EyeSize, k_EyeSize * open * blink, k_EyeSize);
                     eye.rotation = Quaternion.LookRotation(eye.position - Player.position - Vector3.up * 1.2f);
                 }
                 yield return null;
@@ -1129,9 +1140,8 @@ namespace YBR.Narrative
         }
 
         /// <summary>
-        /// The wider gulf: the Scarecrow's idea, the Tin Woodman chops (F), the tree falls across; she
-        /// crosses, the Kalidahs come, the others cross after her, the Lion roars and crosses, the beasts
-        /// follow onto the tree, and the Tin Woodman chops the root end (F).
+        /// The wider gulf: the Scarecrow's idea; she asks, and the player is the Tin Woodman for the chop (N-54); the Lion butts the tree over. From there on it can be
+        /// played again: the crossing, the Kalidahs after them, and the chop. Too slow with the axe and a Kalidah comes over the tree, and it is the death page and back to here (N-55).
         /// </summary>
         IEnumerator TheSecondGulf()
         {
@@ -1143,8 +1153,58 @@ namespace YBR.Narrative
             m_Hud.SetObjective(L("ch4_obj_chop_tree"));
             yield return WaitForInteract(m_ChopTree, L("ch4_hint_chop_tree"));
             m_Hud.ClearObjective();
+            yield return ChopTheTreeAsTin();
             yield return TreeFalls();
 
+            var start = new RewindPoint(Player, m_Toto.transform, m_Scarecrow, m_TinMan, m_Lion);
+            while (true)
+            {
+                FriendsStandBack();
+                yield return TheCrossing();
+                if (!m_Caught)
+                    yield break;
+                yield return DorothyDies(m_CaughtArt, "kalidah_caught");
+                PutTheCrossingBack(start);
+                yield return m_Hud.FadeTo(0f, 0.8f);
+                SetPlayerControl(true);
+            }
+        }
+
+        /// <summary>
+        /// Under the black everyone is put back and the beasts are gone again. What is still running of the last try is stopped; the tree, the deck and the gates are as they were,
+        /// for they only change when the root is cut, and that try never cut it.
+        /// </summary>
+        void PutTheCrossingBack(RewindPoint start)
+        {
+            m_Hunting = false;
+            m_WatchingHer = false;
+            EndTinTurn();
+            m_LionFollower.enabled = true;
+            start.Restore();
+            m_LionVisual.localPosition = Vector3.zero;
+            foreach (var kalidah in m_Kalidahs)
+                if (kalidah != null)
+                {
+                    if (kalidah.TryGetComponent<BeastGait>(out var gait))
+                    {
+                        gait.Held = false;
+                        gait.Stalking = false;
+                    }
+                    kalidah.gameObject.SetActive(false);
+                }
+            StayAll();
+            m_Hud.ClearObjective();
+        }
+
+        /// <summary>From her crossing to the chop, or to a Kalidah on the bank. <see cref="m_Caught"/> says which.</summary>
+        IEnumerator TheCrossing()
+        {
+            m_Caught = false;
+            m_KalidahsLanded = 0;
+            m_HuntOntoTree = false;
+            m_PartyAcross = false;
+            m_KalidahAtBank = false;
+            m_RootBeingCut = false;
             m_Hud.SetObjective(L("ch4_obj_cross"));
             Mark(m_BridgeNorth);
             yield return WaitWithHint(() => Player.position.z > m_BridgeSouth.position.z + 3.5f, L("ch4_hint_cross"));
@@ -1153,20 +1213,182 @@ namespace YBR.Narrative
             yield return KalidahsAppear();
             var dare = StartCoroutine(KalidahDare());
             StartCoroutine(KalidahsHunt());
-            var flight = StartCoroutine(PartyFlees());
+            yield return PartyFlees();
             yield return WaitWithHint(() => Player.position.z > m_BridgeNorth.position.z - 1.5f, L("ch4_hint_cross"));
             Unmark(m_BridgeNorth);
             m_Hud.ClearObjective();
-            yield return flight;
-            // Both on the tree before it can be cut from under them.
-            yield return WaitUntilOrTimeout(() => KalidahsOnTree(), 8f);
-            StartCoroutine(Musing(3f, (Lion, L("ch4_lion_029")), (Scarecrow, L("ch4_sc_013"))));
-
-            m_Hud.SetObjective(L("ch4_obj_chop_root"));
-            yield return WaitForInteract(m_ChopRoot, L("ch4_hint_chop_root"));
-            m_Hud.ClearObjective();
             StopCoroutine(dare);
-            yield return TreeDrops();
+            while (m_SwipingKalidah != null)
+                yield return null;
+            // Both on the tree before it can be cut from under them; then the player is the Tin Woodman, at once, with the beasts coming.
+            yield return WaitUntilOrTimeout(KalidahsOnTree, 8f);
+            StartCoroutine(Musing(3f, (Lion, L("ch4_lion_029")), (Scarecrow, L("ch4_sc_013"))));
+            yield return BeginTinTurn(0.25f);
+            m_OnTreeSpeed = Mathf.Clamp((m_BridgeNorth.position.z - k_BankReached - m_Kalidahs[0].position.z) / k_SecondsToCross, 0.75f, 1.5f);
+            m_PartyAcross = true;
+            m_Hud.SetObjective(L("ch4_obj_chop_root"));
+
+            bool chosen = false;
+            void OnChop(Interactable _) => chosen = true;
+            m_ChopRoot.enabled = true;
+            m_ChopRoot.Interacted += OnChop;
+            Mark(m_ChopRoot.transform);
+            yield return WaitWithHint(() => chosen || m_KalidahAtBank, L("ch4_hint_chop_root"));
+            m_ChopRoot.Interacted -= OnChop;
+            m_ChopRoot.enabled = false;
+            Unmark(m_ChopRoot.transform);
+            m_Hud.ClearObjective();
+            if (chosen)
+            {
+                m_RootBeingCut = true;
+                yield return TreeDrops();
+                yield break;
+            }
+            yield return KalidahStrikes();
+            m_Caught = true;
+        }
+
+        // ---- The player as the Tin Woodman (as in Chapter 3: Dorothy stands, the camera and the keys go to him) ----
+
+        Transform m_TinView, m_DorothyView;
+        HumanoidAnimator m_TinWalk;
+        Animator m_TinAnimator;
+        bool m_SteeringTin;
+        const float k_TinWalkSpeed = 2.4f;
+
+        IEnumerator BeginTinTurn(float fade, System.Action underTheBlack = null)
+        {
+            SetPlayerControl(false);
+            StayAll();
+            yield return m_Hud.FadeTo(1f, fade);
+            underTheBlack?.Invoke();
+            m_TinView = new GameObject("TinCameraTarget").transform;
+            m_TinView.SetParent(m_TinMan, false);
+            m_TinView.localPosition = new Vector3(0f, 1.5f, 0f);
+            m_DorothyView = m_PlayerCamera.Follow;
+            m_PlayerCamera.Follow = m_TinView;
+            m_PlayerCamera.LookAt = m_TinView;
+            m_Interactor.Origin = m_TinMan;
+            m_Interactor.enabled = true;
+            m_TinAnimator = m_TinMan.GetComponentInChildren<Animator>();
+            if (m_TinMan.TryGetComponent(out m_TinWalk))
+                m_TinWalk.enabled = false;
+            m_TinFollower.Stay();
+            m_SteeringTin = true;
+            yield return m_Hud.FadeTo(0f, fade);
+        }
+
+        /// <summary>The keys and the view go back to Dorothy at once (the black, if any, is the caller's).</summary>
+        void EndTinTurn()
+        {
+            StopSteering();
+            if (m_TinView == null)
+                return;
+            m_Interactor.Origin = null;
+            m_Interactor.enabled = false;
+            m_PlayerCamera.Follow = m_DorothyView;
+            m_PlayerCamera.LookAt = m_DorothyView;
+            Destroy(m_TinView.gameObject);
+            m_TinView = null;
+        }
+
+        /// <summary>He stops being steered and walks by his own legs again; the camera stays on him.</summary>
+        void StopSteering()
+        {
+            m_SteeringTin = false;
+            m_Interactor.enabled = false;
+            if (m_TinWalk != null)
+                m_TinWalk.enabled = true;
+        }
+
+        void Update()
+        {
+            if (!m_SteeringTin || GamePause.IsPaused || !m_TinAgent.enabled || !m_TinAgent.isOnNavMesh)
+                return;
+            var input = Vector2.ClampMagnitude(GameInput.Move.ReadValue<Vector2>(), 1f);
+            var view = Camera.main != null ? Camera.main.transform : m_TinMan;
+            var forward = Vector3.ProjectOnPlane(view.forward, Vector3.up).normalized;
+            var direction = forward * input.y + Vector3.Cross(Vector3.up, forward) * input.x;
+            if (direction.sqrMagnitude > 0.0001f)
+            {
+                m_TinAgent.Move(direction * (k_TinWalkSpeed * Time.deltaTime));
+                m_TinMan.rotation = Quaternion.RotateTowards(m_TinMan.rotation, Quaternion.LookRotation(direction), 540f * Time.deltaTime);
+            }
+            // His walk reads the agent's speed, and Move leaves that at nothing: tell the legs here.
+            if (m_TinAnimator != null && m_TinAnimator.runtimeAnimatorController != null)
+                m_TinAnimator.SetFloat("Speed", direction.magnitude * k_TinWalkSpeed, 0.12f, Time.deltaTime);
+        }
+
+        /// <summary>
+        /// N-54 (the user, 2026-11-04): she asks and the player is the Tin Woodman; he walks up and chops. Under the first dark the others are moved out of the Lion's way, as the user
+        /// asked, so that when the view comes back to her the Lion has a clear run at the tree and the Tin Woodman stands where he chopped, beside it.
+        /// </summary>
+        IEnumerator ChopTheTreeAsTin()
+        {
+            yield return BeginTinTurn(0.45f, () =>
+            {
+                var tree = m_BridgeTree.position;
+                OutOfTheWay(m_Player.transform, tree + new Vector3(-4.4f, 0f, -4.6f), tree);
+                OutOfTheWay(m_Scarecrow, tree + new Vector3(-5.6f, 0f, -2.6f), tree);
+                OutOfTheWay(m_Toto.transform, tree + new Vector3(-3.2f, 0f, -5.8f), tree);
+                OutOfTheWay(m_Lion, tree + new Vector3(1.4f, 0f, -8f), tree);
+            });
+            m_Hud.SetObjective(L("ch4_obj_tin_tree"));
+            yield return WaitForInteract(m_TinChopTree, L("ch4_hint_tin_tree"));
+            m_Hud.ClearObjective();
+            StopSteering();
+            m_TinFollower.MoveTo(m_ChopStand.position, false);
+            yield return WaitUntilOrTimeout(() => m_TinFollower.HasArrived, 6f);
+            m_TinFollower.Stay();
+            yield return Face(m_TinMan, m_BridgeTree.position, 0.3f);
+            yield return Chops(m_BridgeTree, 3);
+            yield return m_Hud.FadeTo(1f, 0.35f);
+            EndTinTurn();
+            yield return m_Hud.FadeTo(0f, 0.35f);
+        }
+
+        /// <summary>Under the black only: to the nearest walkable place to that spot, on the mesh, turned to look at <paramref name="at"/>.</summary>
+        void OutOfTheWay(Transform who, Vector3 spot, Vector3 at)
+        {
+            var place = NavMesh.SamplePosition(Grounded(spot), out var hit, 3f, NavMesh.AllAreas) ? hit.position : Grounded(spot);
+            var flat = at - place;
+            flat.y = 0f;
+            var facing = flat.sqrMagnitude > 0.01f ? Quaternion.LookRotation(flat) : who.rotation;
+            if (who == Player)
+            {
+                m_Player.Teleport(place, facing);
+                return;
+            }
+            var agent = who.GetComponent<NavMeshAgent>();
+            if (agent != null && agent.enabled && agent.isOnNavMesh)
+                agent.Warp(place);
+            else
+                who.position = place;
+            who.rotation = facing;
+        }
+
+        /// <summary>The first beast is over the tree: it picks one of them, bounds up and swings, and the rest is the death page.</summary>
+        IEnumerator KalidahStrikes()
+        {
+            m_Hunting = false;
+            StopSteering();
+            var kalidah = m_Kalidahs[0];
+            var party = new[] { Player, m_Toto.transform, m_Scarecrow, m_TinMan, m_Lion };
+            var victim = party[Random.Range(0, party.Length)];
+            if (kalidah.TryGetComponent<BeastGait>(out var gait))
+                gait.Stalking = false;
+            var toward = kalidah.position - victim.position;
+            toward.y = 0f;
+            m_Hud.Say(Growl, L("ch4_growl_line"), 1.5f);
+            AudioDirector.PlayAt("SFX-41", kalidah.position, 1f);
+            yield return Face(kalidah, victim.position, 0.2f);
+            yield return Glide(kalidah, new[] { Grounded(victim.position + toward.normalized * 1.8f) }, 7.5f);
+            yield return Face(kalidah, victim.position, 0.12f);
+            var swing = StartCoroutine(KalidahRears(kalidah, 0.75f));
+            yield return new WaitForSeconds(0.4f);
+            AudioDirector.PlayAt("SFX-23", victim.position, 1f);
+            yield return new WaitForSeconds(0.35f);
+            StopCoroutine(swing);
         }
 
         // ---- The hidden achievement "Asking for It" (the user, 2026-10-28) ----
@@ -1327,19 +1549,14 @@ namespace YBR.Narrative
         const float k_TreeLies = 92f;
 
         /// <summary>
-        /// He chops it nearly through, the Lion pushes, and the tree tips over the gulf and lands on the
+        /// He has chopped it nearly through; the Lion comes up the clear way and butts it, and the tree tips over the gulf and lands on the
         /// far bank: the trunk's collider goes off, the deck comes on, the bank gates open.
         /// </summary>
         IEnumerator TreeFalls()
         {
             SetPlayerControl(false);
             StayAll();
-            m_TinFollower.MoveTo(m_ChopStand.position, false);
-            yield return WaitUntilOrTimeout(() => m_TinFollower.HasArrived, 8f);
-            m_TinFollower.Stay();
-            yield return Face(m_TinMan, m_BridgeTree.position, 0.3f);
             yield return Face(Player, m_BridgeTree.position, 0.3f);
-            yield return Chops(m_BridgeTree, 3);
             m_LionFollower.MoveTo(m_PushStand.position, false);
             yield return WaitUntilOrTimeout(() => m_LionFollower.HasArrived, 6f);
             yield return LionButts(m_BridgeTree.position, ((CapsuleCollider)m_TrunkCollider).radius);
@@ -1369,8 +1586,12 @@ namespace YBR.Narrative
                 if (gate != null)
                     gate.SetActive(false);
             yield return Conversation((Scarecrow, L("ch4_sc_011")));
-            // The friends stand back either side of the bridge's foot, leaving her the way up, and watch her go
-            // (the user, 2026-11-03: they all turned their backs and walked off down the road).
+            SetPlayerControl(true);
+        }
+
+        /// <summary>The friends stand back either side of the bridge's foot, leaving her the way up, and watch her go (the user, 2026-11-03: they all turned their backs and walked off down the road).</summary>
+        void FriendsStandBack()
+        {
             var foot = m_BridgeSouth.position;
             m_Toto.MoveTo(Grounded(foot + new Vector3(-1.2f, 0f, -1.6f)), false);
             m_ScarecrowFollower.MoveTo(Grounded(foot + new Vector3(-4f, 0f, -0.3f)), false);
@@ -1378,7 +1599,6 @@ namespace YBR.Narrative
             m_LionFollower.MoveTo(Grounded(foot + new Vector3(3.3f, 0f, -0.9f)), false);
             m_WatchingHer = true;
             StartCoroutine(WatchHer());
-            SetPlayerControl(true);
         }
 
         bool m_WatchingHer;
@@ -1501,7 +1721,10 @@ namespace YBR.Narrative
         // ---- The hunt ----
 
         const float k_HuntGap = 4f;          // between the two of them, middle to middle: they never run into each other
-        bool m_Hunting, m_HuntOntoTree;
+        const float k_SecondsToCross = 18f;  // how long the player has with the axe, about, once all are over: from where the first beast then is to the bank
+        const float k_HalfwayShare = 0.45f;  // how far along the tree it may be while any of them is still on it
+        bool m_Hunting, m_HuntOntoTree, m_PartyAcross, m_KalidahAtBank, m_RootBeingCut, m_Caught;
+        float m_OnTreeSpeed = 1.2f;
         float m_HuntFlinchUntil = -10f;
         int m_KalidahsLanded;
         Transform m_SwipingKalidah;
@@ -1569,19 +1792,7 @@ namespace YBR.Narrative
                     }
                     else if (m_HuntOntoTree)
                     {
-                        // In file, the first well ahead; behind her, not over her, and no further than the middle of the far half.
-                        float lead = northZ - 5f;
-                        if (Player.position.z < northZ)
-                            lead = Mathf.Min(lead, Player.position.z - 8f, m_Lion.position.z - 3.6f);
-                        float along = i == 0 ? lead : lead - k_HuntGap - 0.6f;
-                        goal = new Vector3(x, kalidah.position.y, Mathf.Max(along, kalidah.position.z));
-                        bool offTree = kalidah.position.z < southZ + 1.5f;
-                        speed = offTree ? 5f : 1.5f;
-                        // The second holds back until the first is up, so they never meet at the foot.
-                        if (offTree && i == 1 && m_Kalidahs[0] != null && m_Kalidahs[0].position.z < southZ + 1.5f)
-                            goal = new Vector3(x + 2.6f, kalidah.position.y, southZ - 2.6f);
-                        else if (offTree)
-                            goal = new Vector3(x, kalidah.position.y, southZ + 0.6f);
+                        (goal, speed) = HuntOnTree(i, kalidah.position, m_Kalidahs[0] != null ? m_Kalidahs[0].position.z : kalidah.position.z, x, southZ, northZ, Player.position.z, m_Lion.position.z, m_PartyAcross, m_RootBeingCut, m_OnTreeSpeed);
                     }
                     else
                     {
@@ -1603,6 +1814,9 @@ namespace YBR.Narrative
                     if (gaits[i] != null)
                         gaits[i].Stalking = speed <= 3f;
                 }
+                // Over the gulf and onto the bank where they stand: nothing is between it and them now.
+                if (m_PartyAcross && !m_RootBeingCut && m_Kalidahs[0] != null && m_Kalidahs[0].position.z >= northZ - k_BankReached)
+                    m_KalidahAtBank = true;
                 // Never in one another's space: the second gives way.
                 if (m_Kalidahs.Length > 1 && m_Kalidahs[0] != null && m_Kalidahs[1] != null && m_Kalidahs[1] != m_SwipingKalidah)
                 {
@@ -1616,6 +1830,35 @@ namespace YBR.Narrative
                 }
                 yield return null;
             }
+        }
+
+        /// <summary>From the far end marker back to where a beast's nose is over the bank (the marker stands 2.6 m past the gulf).</summary>
+        internal const float k_BankReached = 3f;
+        const float k_OnFoot = 2f;           // past the foot of the tree (BridgeSouth), far enough to count as up on it (1.5)
+
+        /// <summary>
+        /// Where a beast is heading on the tree, and how fast. The first holds a gap behind her and the Lion and no more than part of the way while any of them is on it, then, once all are
+        /// over, comes on to the bank. The second a body's length behind; off the tree it waits to the side until the first is up. Static, to be run by a fixed-time test without play
+        /// (the first version stopped short of its own "up on the tree" mark and never moved again: N-55).
+        /// </summary>
+        internal static (Vector3 goal, float speed) HuntOnTree(int i, Vector3 at, float firstZ, float x, float southZ, float northZ, float herZ, float lionZ, bool partyAcross, bool beingCut, float onTree)
+        {
+            if (at.z < southZ + 1.5f)
+            {
+                if (i == 1 && firstZ < southZ + 1.5f)
+                    return (new Vector3(x + 2.6f, at.y, southZ - 2.6f), 5f);
+                return (new Vector3(x, at.y, southZ + k_OnFoot), 5f);
+            }
+            float lead = northZ - k_BankReached + 0.5f;     // past the mark that says it has arrived: it stops 0.1 m short of a goal
+            if (beingCut)
+                lead = at.z;
+            else if (!partyAcross)
+            {
+                lead = Mathf.Min(southZ + (northZ - southZ) * k_HalfwayShare, herZ - 8f, lionZ - 3.6f);
+                lead = Mathf.Max(lead, southZ + k_OnFoot);
+            }
+            float along = i == 0 ? lead : Mathf.Min(lead - k_HuntGap - 0.6f, firstZ - k_HuntGap - 0.6f);
+            return (new Vector3(x, at.y, Mathf.Max(along, at.z)), onTree);
         }
 
         Vector3 KalidahMidpoint()
@@ -1632,24 +1875,20 @@ namespace YBR.Narrative
         }
 
         /// <summary>
-        /// He chops the end on their side; the tree, with the beasts on it, drops into the gulf. Nobody is
-        /// left on the deck: if Dorothy still stood on it, she is set down on the bank first.
+        /// He chops the end on their side; the tree, with the beasts on it, drops into the gulf. All of them are over before this can happen, so nobody is on the deck. The view stays on him until it has gone.
         /// </summary>
         IEnumerator TreeDrops()
         {
-            SetPlayerControl(false);
-            StayAll();
+            StopSteering();
             m_TinFollower.MoveTo(m_RootStand.position, false);
-            yield return WaitUntilOrTimeout(() => m_TinFollower.HasArrived, 8f);
+            yield return WaitUntilOrTimeout(() => m_TinFollower.HasArrived, 5f);
             m_TinFollower.Stay();
-            var rootEnd = new Vector3(m_BridgeSouth.position.x, m_TinMan.position.y, m_BridgeNorth.position.z - 2.4f);
+            var rootEnd = new Vector3(m_BridgeSouth.position.x, m_TinMan.position.y, m_TinMan.position.z);      // square at the log beside him
             yield return Face(m_TinMan, rootEnd, 0.3f);
-            yield return Face(Player, rootEnd, 0.3f);
+            StartCoroutine(Face(Player, rootEnd, 0.3f));
             yield return Chops(m_RootStand, 3);
             // The gates close again, the deck is gone, and the tree carries the beasts down.
             m_Hunting = false;
-            if (Player.position.z < m_BridgeNorth.position.z - 2.6f)
-                m_Player.Teleport(Grounded(m_RootStand.position - Vector3.right * 1.6f), Player.rotation);
             if (m_BridgeDeck != null)
                 m_BridgeDeck.SetActive(false);
             foreach (var gate in m_Gates)
@@ -1679,6 +1918,9 @@ namespace YBR.Narrative
             foreach (var kalidah in m_Kalidahs)
                 if (kalidah != null)
                     kalidah.gameObject.SetActive(false);
+            yield return m_Hud.FadeTo(1f, 0.35f);
+            EndTinTurn();
+            yield return m_Hud.FadeTo(0f, 0.35f);
             StartCoroutine(Panting(4f));
             yield return Conversation((Lion, L("ch4_lion_030")), (TinMan, L("ch4_tin_009")), (Dorothy, L("ch4_dor_019")), (Lion, L("ch4_lion_031")), (Scarecrow, L("ch4_sc_014")));
             yield return Musing(5f, (null, L("ch4_narr_thin")));

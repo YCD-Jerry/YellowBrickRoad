@@ -1,0 +1,10 @@
+CHAPTER 3: he is steered; F works within the spot's radius of him. 
+ tree 0: worst stand 4.20 m from the middle, trunk radius 0.25, reach 0.73 -> SHORT BY 3.22 m
+ tree 1: worst stand 4.20 m from the middle, trunk radius 0.25, reach 0.73 -> SHORT BY 3.22 m
+CHAPTER 4: he is walked to a stand before he chops. 
+ the standing tree: worst stand 1.53 m from the middle, trunk radius 0.74, reach 1.13 -> reaches, 0.34 m to spare
+ the lying tree at the far bank: worst stand 0.90 m from the middle, trunk radius 0.30, reach 1.13 -> reaches, 0.53 m to spare
+CHAPTER 5: the player is him; F works within the spot's radius. 
+ tree 0: worst stand 3.20 m from the middle, trunk radius 0.84, reach 1.13 -> SHORT BY 1.23 m
+ tree 1: worst stand 3.20 m from the middle, trunk radius 0.66, reach 1.13 -> SHORT BY 1.41 m
+ tree 2: worst stand 3.20 m from the middle, trunk radius 1.19, reach 1.13 -> SHORT BY 0.87 m

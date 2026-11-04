@@ -1,0 +1,13 @@
+Bridge foot z 9.60, far end z 30.80, length 21.20 m
+ t 0  first z+-1.5 second z+-1.7 gap 0.2 her z+3.6
+ t 4  first z+4.4 second z+1.5 gap 2.9 her z+16.4
+All across at 6.2 s; first beast at z+7.7, second z+3.0; on-tree speed 0.75 m/s
+ t 8  first z+9.0 second z+4.3 gap 4.7 her z+22.2
+ t 12  first z+12.1 second z+7.4 gap 4.7 her z+22.2
+ t 16  first z+15.1 second z+10.4 gap 4.7 her z+22.2
+ t 20  first z+18.1 second z+13.4 gap 4.7 her z+22.2
+First beast at the bank at 20.2 s, 14.0 s after all were across; second at z+13.5
+ eye 0 at (-6.09, -24.21, 15.00) size 0.11; solid within 0.9 m: False
+ eye 1 at (-5.92, -24.21, 15.00) size 0.11; solid within 0.9 m: False
+ eye 2 at (5.92, -24.26, 15.00) size 0.11; solid within 0.9 m: False
+ eye 3 at (6.09, -24.26, 15.00) size 0.11; solid within 0.9 m: False

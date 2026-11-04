@@ -720,7 +720,7 @@ namespace YBR.EditorTools
             public MeshFilter TreeNear;
             public Mesh TreeLying;
             public Transform SouthEnd, NorthEnd;
-            public Interactable ChopTree, ChopRoot;
+            public Interactable ChopTree, ChopRoot, TinChopTree;
             public Transform ChopStand, PushStand, RootStand, LandsAt;
         }
 
@@ -823,15 +823,17 @@ namespace YBR.EditorTools
             var parts = new BridgeParts { Tree = tree.transform, TrunkCollider = capsule, Deck = deck, TreeNear = near, TreeLying = lyingMesh };
             parts.SouthEnd = Marker("BridgeSouth", parent, OnGround4(ground.x, z0 - 2.6f));
             parts.NorthEnd = Marker("BridgeNorth", parent, OnGround4(ground.x, z1 + 2.6f));
-            parts.ChopStand = Marker("ChopStand", parent, OnGround4(standing.x - 1.5f, standing.z - 1.2f));
+            parts.ChopStand = Marker("ChopStand", parent, OnGround4(standing.x - 1.2f, standing.z - 0.95f));     // his axe reaches 1.13 m (docs/reviews/axe-reach)
             parts.ChopStand.LookAt(new Vector3(standing.x, parts.ChopStand.position.y, standing.z));
             // Square behind the way it falls: he drives his head into it from the south.
             parts.PushStand = Marker("PushStand", parent, OnGround4(standing.x + 0.2f, standing.z - 2.6f));
             parts.PushStand.LookAt(new Vector3(standing.x, parts.PushStand.position.y, standing.z));
             // Where its foot ends up: the butt just on the bank where the walk starts, the axis over the walk's line.
             parts.LandsAt = Marker("TreeLandsAt", parent, new Vector3(ground.x, ground.y + k_BridgeLift, z0 + 0.05f - k_BridgeCut));
-            parts.RootStand = Marker("RootStand", parent, OnGround4(ground.x + 1.3f, gulf.Centre + gulf.HalfWidth + 2.2f));     // in the lane cut through the lying crown
+            parts.RootStand = Marker("RootStand", parent, OnGround4(ground.x + 0.9f, gulf.Centre + gulf.HalfWidth + 1f));     // in the lane cut through the lying crown
             parts.ChopTree = Spot("ChopTree", parent, standing + new Vector3(0f, 1.2f, -1.6f), chopPrompt, 3.2f, near.GetComponent<Renderer>());
+            // The Tin Woodman's own, for the player being him (N-54): not solid, a spot to press F at.
+            parts.TinChopTree = Spot("TinChopTree", parent, standing + new Vector3(0f, 1.2f, -1.6f), Ch4("ch4_prompt_tin_tree"), 3.2f, near.GetComponent<Renderer>());
             parts.ChopRoot = Spot("ChopRoot", parent, OnGround4(ground.x, gulf.Centre + gulf.HalfWidth + 3.6f, 1.0f), rootPrompt, 2.6f, near.GetComponent<Renderer>());
             return parts;
         }

@@ -636,21 +636,25 @@ namespace YBR.EditorTools
             eyes.SetParent(parent, false);
             eyes.gameObject.layer = k_IgnoreRaycastLayer;
             var eyeMaterial = Additive("Ch4_GlowEyes");
-            eyeMaterial.SetColor("_BaseColor", new Color(4.5f, 1.4f, 0.12f, 1f));
+            eyeMaterial.SetColor("_BaseColor", new Color(1.5f, 0.62f, 0.08f, 1f));     // amber; at 4.5 the bloom took them to white (N-53)
             // Where she can see them from the growl's spot: a clear line past the trunks, one pair each side of the road.
             Physics.SyncTransforms();
             var from = OnGround4(k_GrowlSpot.x, k_GrowlSpot.y, 1.5f);
             Vector3 Clear(float sign, float height)
             {
-                for (float z = 11.5f; z >= 6f; z -= 0.5f)
-                    for (float x = 2.5f; x <= 7f; x += 0.5f)
+                const int solid = ~(1 << k_IgnoreRaycastLayer);
+                for (float z = 16f; z >= 6f; z -= 0.5f)
+                    for (float x = 2.5f; x <= 8f; x += 0.5f)
                     {
                         var at = OnGround4(sign * x, z, height);
-                        // Well inside the view of someone looking on up the road, not at its edge.
-                        if (Mathf.Abs(at.x - from.x) < 0.55f * (at.z - from.z) && !Ch4Bare(new Vector3(at.x, 0f, at.z)) && !Physics.Linecast(from, at, ~(1 << k_IgnoreRaycastLayer)))
+                        // Well inside the view of someone looking on up the road, not at its edge; and open air round them and behind them,
+                        // or they read as two lights on a stone (N-53, the user's report). Rocks and trees are on the ignored layer or not, so ask of both.
+                        var away = (at - from).normalized;
+                        if (Mathf.Abs(at.x - from.x) < 0.55f * (at.z - from.z) && !Ch4Bare(new Vector3(at.x, 0f, at.z)) && !Physics.Linecast(from, at, solid)
+                            && !Physics.CheckSphere(at, 0.9f, ~0) && !Physics.SphereCast(at, 0.5f, away, out _, 5f, ~0))
                             return at;
                     }
-                return OnGround4(sign * 4.5f, 10f, height);
+                return OnGround4(sign * 6f, 15f, height);
             }
             foreach (var at in new[] { Clear(-1f, 1.75f), Clear(1f, 1.55f) })
                 foreach (float side in new[] { -1f, 1f })
@@ -660,8 +664,8 @@ namespace YBR.EditorTools
                     eye.name = "Eye";
                     eye.layer = k_IgnoreRaycastLayer;
                     eye.transform.SetParent(eyes, false);
-                    eye.transform.position = at + Vector3.right * (side * 0.17f);
-                    eye.transform.localScale = Vector3.one * 0.5f;
+                    eye.transform.position = at + Vector3.right * (side * 0.085f);
+                    eye.transform.localScale = Vector3.one * 0.11f;
                     var r = eye.GetComponent<MeshRenderer>();
                     r.sharedMaterial = eyeMaterial;
                     r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
