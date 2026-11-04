@@ -2415,7 +2415,7 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 输出：`concept/ART-236_ch5_end1_v1.png`，1536×1024。到货告诉第五章，接入 `Art/Narration/N5_End1`。
 
 ### [ART-237] 第五章结尾第二页（代替 ART-185c）
-- 状态：v4 银鞋、托托位置和姿势通过，局部改 v5 `concept/ART-237_ch5_end2_v5.png`（2026-11-05，美术流水线）：托托要接近纯黑，狮子闭眼睡着。亮度/饱和度 v4 69/77，截图 65/83。
+- 状态：v4 银鞋、托托位置和姿势通过，局部改 v5 `concept/ART-237_ch5_end2_v5.png`（2026-11-05，美术流水线）：托托要接近纯黑；狮子保持睁眼（第五章确认：剧情里它醒着，不照原著睡倒）。亮度/饱和度 v4 69/77，截图 65/83。
 - 状态：v3 画风和抬人的姿势通过，局部改 v4 `concept/ART-237_ch5_end2_v4.png`（2026-11-05，美术流水线）：银鞋、托托在腿上、头发。截图 `concept/ref/ART-237/`。v2 未对照截图，且铁皮人照的是 ART-213 v3；新图到之前游戏里可先用它。以下是旧记录：
 - 状态：**v2 通过**（2026-11-04，美术流水线）：`concept/ART-237_ch5_end2_v2.png`，已告诉第五章。配 `ch5_end_2`，要求详见 CHANNEL.md。稻草人和铁皮人用手臂搭椅子，抬着睡着的多萝西穿过花田，托托在她腿上（原著第八章）。
 - 输出：`concept/ART-237_ch5_end2_v1.png`，1536×1024。到货告诉第五章，接入 `Art/Narration/N5_End2`。

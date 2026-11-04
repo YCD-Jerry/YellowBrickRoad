@@ -39,7 +39,7 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 >
 > **ART-237 → `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-237_ch5_end2_v5.png`（输入 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-237_ch5_end2_v4.png`）：**
 > 1. 托托现在是深棕色，要接近纯黑，照 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ref\ART-237\cast_toto.png`。姿势和位置不动。
-> 2. 右后方的狮子闭上眼睛，在花丛里睡着了。
+> 2. **（更正）狮子不要改，保持 v4 的样子，睁着眼。** 之前写的“闭眼睡着”作废，我们的剧情里狮子这时是醒着的。这张只改托托的颜色。
 >
 > **ART-236 → `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-236_ch5_end1_v4.png`（输入 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-236_ch5_end1_v3.png`）：** 河、路、花田和五个人的走姿都很好，不要动。
 > 1. 托托换成 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ref\ART-236\cast_toto.png` 的样子：长毛下垂的耳朵，毛长而软，接近纯黑。不要尖耳朵，不要红项圈，不是苏格兰梗。
