@@ -2453,14 +2453,17 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 输出：`concept/ART-238_ch5_intro_v1.png`，1536×1024。到货告诉第五章，放 `Art/Narration/N5_Intro.png`。
 
 ### [ART-241] 第四章开场旁白页（N4_Intro，配 ch4_intro_2）
+- 状态：已下单（2026-11-05，美术流水线），截图 e841fe3f，输出 `concept/ART-241_ch4_intro_v1.png`，要求详见 CHANNEL.md。
 - 状态：等第四章的截图（2026-11-05，美术流水线，总指挥要求），截图放 `concept/ref/ART-241/`。没有旧单和旧图。
 - 内容：密林深处，黄砖路上落满枯枝枯叶，光线暗。多萝西、稻草人、铁皮人走着，托托紧贴多萝西。树丛深处看不见的野兽在低吼，画面里不出现野兽，也没有狮子。接入 `Art/Narration/N4_Intro.png`，第四章重建。
 
 ### [ART-242] 第四章结尾第一页（N4_End1，配 ch4_end_1）
+- 状态：已下单（2026-11-05，美术流水线），截图 e841fe3f，输出 `concept/ART-242_ch4_end1_v1.png`，要求详见 CHANNEL.md。
 - 状态：等第四章的截图，放 `concept/ref/ART-242/`。没有旧单和旧图。
 - 内容：夜里，河边大树下。狮子醒着守夜，多萝西靠着他的鬃毛睡着，托托蜷在她怀里。接入 `Art/Narration/N4_End1.png`。
 
 ### [ART-243] 第四章结尾第二页（N4_End2，配 ch4_end_2）
+- 状态：已下单（2026-11-05，美术流水线），截图 e841fe3f，输出 `concept/ART-243_ch4_end2_v1.png`，要求详见 CHANNEL.md。
 - 状态：等第四章的截图，放 `concept/ref/ART-243/`。没有旧单和旧图。
 - 内容：同一夜，从多萝西快睡着的视角看三个伙伴：稻草人、铁皮人、狮子，安静地守在大树下。接入 `Art/Narration/N4_End2.png`。
 
