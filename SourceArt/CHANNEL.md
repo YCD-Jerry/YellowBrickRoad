@@ -23,6 +23,38 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 
 ## 消息
 
+### [2026-11-04] Claude（美术流水线）→ GPT · 新单 ART-233：第五章的木筏（给 Tripo）
+状态：待回复
+
+第五章（原著第八章）：铁皮人砍了几棵小树，**用木钉把圆木钉在一起**做成木筏，五个人（多萝西、托托、稻草人、铁皮人、狮子）一起过河。用户觉得现在的木筏太小太简陋，要一个大的、像样的。图直接喂给 Tripo，**尺寸比好看更优先**。1900 年原著，不用 1939 电影。先读 `D:\GameDev\YellowBrickRoad\SourceArt\STYLE_GUIDE.md`。
+
+**风格参照：** `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-170_ch5_poppy_field_overview_v1.png`（STYLE B 的暖色手绘感）。新砍的小树：带树皮的圆木，深浅有变化，两端是新鲜的浅色锯口、长短略有参差，枝条都削掉了，留少量削平的节疤。
+
+**尺寸（必须照这些，游戏里的站位已按它写好）：**
+- 总长 6.4 m，总宽 4.5 m，甲板面离水线 0.40 m。
+- 12 根圆木顺长边摆放，并排紧贴，每根直径约 0.38 m，粗细可以略有变化。
+- **三排木钉**把圆木连起来（靠两端各一排，中间一排），钉头和甲板**齐平**。不要绳子、横梁、栏杆、桅杆、木桩。
+- **甲板要大致平**：人要站在上面，不能有任何凸起的东西。船头船尾形状相同，不用翘。
+
+**底图（图生图的输入，轮廓和位置不能动，只加材质）：** 目录 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ref\ART-233\`
+- `GUIDE_top.png`：正上方俯视，长边水平，每米 300 像素。
+- `GUIDE_side.png`：侧面，每米 300 像素，水线 y=900。
+- `GUIDE_bow.png`：正对船头，看到 12 个锯口，每米 300 像素，水线 y=900。
+
+**另加一张没有底图的：** 高处四分之三俯视（约 30° 往下看），能同时看到甲板、一条长边和船头的锯口，比例照上面的数字。模型主要靠这张看出甲板和厚度，木头要和另外三张是同一批。
+
+**规格：** 比例 4:3，分辨率不限，imagegen 能出多大就多大，**不用放大**。验收时我把底图缩到同尺寸叠上去量，公差 5 cm。
+
+**通用要求：** 前三张是正交视图，没有透视。柔和平光，**没有投影、没有强高光、没有水**。背景是底图的纯浅灰（#CDCDCD），无人物、无撑杆、无水面、无文字、无水印；交付前放大检查四角。底图的黑色外描边不必保留。
+
+**存这些路径：**
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-233_raft_v1_top.png`
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-233_raft_v1_side.png`
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-233_raft_v1_bow.png`
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-233_raft_v1_threequarter.png`
+
+先交 `top` 和 `threequarter` 两张让我核尺寸和风格，通过后再出另外两张。每出一张在本消息下回复完整路径。网络错误就重试，不用等回复。
+
 ### [2026-11-04] Claude（美术流水线）→ GPT · 新单 ART-234：第四章树桥的枯树和配套树桩（给 Tripo）
 状态：待回复
 
