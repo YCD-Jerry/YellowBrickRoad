@@ -142,7 +142,7 @@ namespace YBR.EditorTools
                 loose.gameObject.AddComponent<Floaty>();
             flyingHouse.TrapdoorLid.localRotation = Quaternion.Euler(110f, 0f, 0f);
             var flightTrapdoor = flyingHouse.TrapdoorHole.gameObject.AddComponent<Interactable>();
-            flightTrapdoor.Configure(Loc.Get(Loc.UI, "ui_prompt_grab"), InteractionKind.Hold, 1.9f, flyingHouse.LidRenderer, 1.5f);
+            flightTrapdoor.Configure(Loc.Get(Loc.UI, "ui_prompt_grab"), InteractionKind.Hold, 1.9f, flyingHouse.LidRenderer, 2.2f);
             flightTrapdoor.enabled = false;
             var flightBed = flyingHouse.BedFocus.gameObject.AddComponent<Interactable>();
             flightBed.Configure(Loc.Get(Loc.UI, "ui_prompt_lie"), InteractionKind.Press, 1.8f, flyingHouse.DorothyBed);
@@ -840,7 +840,7 @@ namespace YBR.EditorTools
             main.playOnAwake = false;
             main.startLifetime = new ParticleSystem.MinMaxCurve(1.6f, 3.2f);
             main.startSpeed = new ParticleSystem.MinMaxCurve(0.15f, 0.55f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.05f, 0.14f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.08f, 0.22f);
             main.startColor = new Color(2.6f, 1.7f, 0.65f, 1f);
             main.gravityModifier = -0.04f;
             main.maxParticles = 160;
@@ -849,7 +849,7 @@ namespace YBR.EditorTools
             emission.rateOverTime = 0f;
             var shape = particles.shape;
             shape.shapeType = ParticleSystemShapeType.Sphere;
-            shape.radius = 1f;
+            shape.radius = 1.25f;
             var fade = particles.colorOverLifetime;
             fade.enabled = true;
             var gradient = new Gradient();
@@ -2204,11 +2204,11 @@ namespace YBR.EditorTools
 
             var glowGo = new GameObject("WarmGlow");
             glowGo.transform.SetParent(root.transform, false);
-            glowGo.transform.localPosition = new Vector3(0f, 1.2f, 0.6f);
+            glowGo.transform.localPosition = new Vector3(0f, 2.3f, 0.2f);
             glow = glowGo.AddComponent<Light>();
             glow.type = LightType.Point;
             glow.color = new Color(1f, 0.72f, 0.42f);
-            glow.range = 6f;
+            glow.range = 8f;
             glow.intensity = 0f;
             return root;
         }
@@ -2284,7 +2284,7 @@ namespace YBR.EditorTools
             SetArray(barker, "m_Barks", AudioArt.Clips().Where(c => c.name.StartsWith("SFX-07")).ToArray());
 
             underBed = root.AddComponent<Interactable>();
-            underBed.Configure(Loc.Get(Loc.UI, "ui_prompt_reach"), InteractionKind.Hold, 1.9f, highlight);
+            underBed.Configure(Loc.Get(Loc.UI, "ui_prompt_reach"), InteractionKind.Hold, 1.9f, highlight, 2f);   // long enough for the last step and the knee: KneelWhileHeld
             underBed.enabled = false;
             return follower;
         }

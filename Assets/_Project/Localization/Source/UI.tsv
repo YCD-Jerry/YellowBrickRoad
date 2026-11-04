@@ -94,6 +94,8 @@ ui_prompt_lock	F  关门，锁好	F  Close and lock the door
 ui_prompt_letout	F  开门放托托出来	F  Open the door for Toto
 # Achievements
 ach_unlocked	成就达成	Achievement Unlocked
+ach_toto_waits	快扔呀！	Throw It Already!
+ach_toto_waits_line	序章：举着树枝就是不扔，托托急得直叫。	Prologue: held on to the stick until Toto barked and barked.
 ach_door_dog	关门打狗	Who Shut the Dog In?
 ach_door_dog_line	第一章：锁门的时候，托托还在屋里。	Chapter One: locked the door with Toto still inside.
 ach_area_ahead	前面的世界，以后再来探索吧？	Let's explore the area ahead of us later!

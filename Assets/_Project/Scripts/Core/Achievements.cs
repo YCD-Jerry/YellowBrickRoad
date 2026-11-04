@@ -26,6 +26,7 @@ namespace YBR.Core
 
         public static readonly Entry[] All =
         {
+            new("toto_waits", 0),      // Prologue: held on to the stick, not throwing it, until Toto barked and barked (Ch0Director.WaitToThrow)
             new("door_dog", 1),        // Chapter 1: locked the door with Toto still inside
             new("draw_water", 2),      // Chapter 2's well: drew a pail of water for the bag (WellDraw)
             new("area_ahead", 2),      // Chapter 2: walked the wrong road to its end ("Let's explore the area ahead of us later!")

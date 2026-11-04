@@ -157,9 +157,10 @@ namespace YBR.Narrative
             yield return m_Hud.ShowTitleCard(L("ch0_title"), 0);
             yield return m_Hud.ShowNarration(null, new[] { L("ch0_intro_1"), L("ch0_intro_2"), L("ch0_intro_3") }, m_IntroArt);
             Sound?.PlayMusic("MUS-02_fetch", 3f);
-            yield return m_Hud.FadeTo(0f, 1.5f);
+            // Hers from the first of the light (D-6): nothing is happening in it that she could spoil.
             SetPlayerControl(true);
             StartCoroutine(MoveAndLookTutorial());
+            yield return m_Hud.FadeTo(0f, 1.5f);
 
             // 0-2 Fetch.
             yield return PlayFetch();
@@ -176,6 +177,12 @@ namespace YBR.Narrative
             Sound?.PlayTension(5f);
             yield return new WaitForSeconds(3f);
             m_Hud.Say(Henry, L("ch0_henry_001"));
+            // He calls over his shoulder to the open door; she looks up from the basin.
+            var door = new GameObject("TowardsTheDoor").transform;
+            door.SetParent(m_KansasRoot.transform, false);
+            door.position = m_Henry.position + Quaternion.Euler(0f, k_HenryCallsAcross, 0f) * m_Henry.forward * 3f + Vector3.up;
+            LookFor(m_Henry, door, 1.2f);
+            LookFor(m_Em, m_Henry, 2.4f);
             yield return new WaitForSeconds(1.2f);
             StartCoroutine(HenryToTheBarn());
             yield return new WaitForSeconds(3.5f);
@@ -185,6 +192,8 @@ namespace YBR.Narrative
             if (m_EmAnimator == null)
                 OpenTrapdoor(0.6f);
             m_Hud.Say(Em, L("ch0_em_001"));
+            LookFor(m_Em, m_Player.transform, 1.5f);
+            LookFor(m_Player.transform, m_Em, 1.5f);
             StartCoroutine(EmClimbsDown());
             m_TotoBark.Bark();
             m_Toto.MoveTo(m_UnderBedSpot.position, run: true);
@@ -192,6 +201,7 @@ namespace YBR.Narrative
             m_TotoBark.AutoBark = true;
             yield return new WaitForSeconds(1.5f);
             m_Hud.Say(Dorothy, L("ch0_dor_001"));
+            LookFor(m_Player.transform, m_Toto.transform, 2.5f);
             m_Hud.SetObjective(L("ch0_obj_find"));
             StartCoroutine(SprintTutorial());
 
@@ -238,6 +248,8 @@ namespace YBR.Narrative
                 m_TotoAnim.WagFor(1.6f);
             Celebrate(-60f);
             m_Hud.Say(Dorothy, L("ch0_dor_002"));
+            LookFor(m_Player.transform, m_Toto.transform, 2.5f);
+            LookFor(m_Toto.transform, m_Player.transform, 2.5f);
             m_Toto.Follow(m_Player.transform);
             yield return GetUp();
 
@@ -267,12 +279,13 @@ namespace YBR.Narrative
             SetPlayerControl(false);
             EnterFlyingHouse();
             yield return m_Hud.ShowNarration(null, new[] { L("ch0_flight_1") }, m_FlightArt);
-            yield return m_Hud.FadeTo(0f, 1.5f);
             SetPlayerControl(true);
+            yield return m_Hud.FadeTo(0f, 1.5f);
 
             // 0-8 Toto falls through the open trap door.
             yield return TotoFallsThrough();
             m_Hud.Say(Dorothy, L("ch0_dor_004"), 2f);
+            LookFor(m_Player.transform, m_Toto.transform, 2f);
             m_Hud.SetObjective(L("ch0_obj_save"));
             m_FlightTrapdoor.enabled = true;
             kneeling = StartCoroutine(KneelWhileHeld(m_FlightTrapdoor, m_FlightTrapdoorHole.position, 0.72f, "KneelReachDown"));
@@ -285,6 +298,8 @@ namespace YBR.Narrative
             Sound?.SetPulse(false, 3f);
             Celebrate(-40f);
             m_Hud.Say(Dorothy, L("ch0_dor_005"));
+            LookFor(m_Player.transform, m_Toto.transform, 3f);
+            LookFor(m_Toto.transform, m_Player.transform, 3f);
             yield return new WaitForSeconds(2.5f);
 
             // 0-9 Lie down.
@@ -339,8 +354,7 @@ namespace YBR.Narrative
                 m_Toto.Follow(m_Player.transform);
 
                 m_Hud.SetManualPrompt(UI("ui_prompt_throw"));
-                yield return null;
-                yield return new WaitUntil(() => GameInput.Interact.WasPressedThisFrame() && PlayerCanAct);
+                yield return WaitToThrow();
                 m_Hud.SetManualPrompt(null);
                 yield return ThrowStick();
                 m_TotoBark.Bark();
@@ -357,7 +371,10 @@ namespace YBR.Narrative
 
                 m_Toto.MoveTo(hit.position, run: true);
                 yield return WaitUntilOrTimeout(() => m_Toto.HasArrived, 8f);
-                HoldStick(m_TotoMouth);
+                // He stops over it while it comes up into his mouth; it never jumps there.
+                m_Toto.Stay();
+                HoldStick(m_TotoMouth, k_TotoTakes);
+                yield return new WaitForSeconds(k_TotoTakes);
                 m_Toto.Follow(m_Player.transform);
                 yield return WaitUntilOrTimeout(() => Vector3.Distance(m_Toto.transform.position, m_Player.transform.position) < 2.4f, 15f);
                 // Toto stops, then sets the stick down right in front of his forepaws and waits by it.
@@ -378,6 +395,8 @@ namespace YBR.Narrative
                 m_Hud.RefreshObjective();
                 Celebrate(-35f);
                 m_Hud.Say(Dorothy, L(fetched == 1 ? "ch0_dor_laugh_1" : "ch0_dor_laugh_2"));
+                LookFor(m_Player.transform, m_Toto.transform, 2.5f);
+                LookFor(m_Toto.transform, m_Player.transform, 2.5f, turnBody: true);
                 yield return new WaitForSeconds(1f);
             }
             m_Toto.Follow(m_Player.transform);
@@ -413,6 +432,7 @@ namespace YBR.Narrative
         IEnumerator PickUpStick()
         {
             bool animated = m_DorothyAnimator != null && m_PickUpGrab > 0f && HasTrigger(m_DorothyAnimator, "PickUp");
+            EndLook(m_Player.transform);
             if (animated)
             {
                 HoldStill(true);
@@ -564,7 +584,7 @@ namespace YBR.Narrative
             if (animated)
             {
                 HoldStill(true);
-                m_Player.transform.rotation = Quaternion.LookRotation(direction, Vector3.up);
+                yield return RotateTo(m_Player.transform, Quaternion.LookRotation(direction, Vector3.up), k_ThrowTurn);
                 m_DorothyAnimator.SetTrigger("Throw");
                 yield return new WaitForSeconds(m_ThrowRelease);
             }
@@ -580,6 +600,69 @@ namespace YBR.Narrative
                 yield return new WaitForSeconds(Mathf.Max(0f, m_ThrowDuration - m_ThrowRelease));
                 HoldStill(false);
             }
+        }
+
+        /// <summary>
+        /// Holding the stick and waiting for F to throw. A secret: go on holding it with Toto by her and he looks up at her and starts to bark,
+        /// more and more, and that is the prologue's achievement. The world answers her doing nothing, too.
+        /// </summary>
+        IEnumerator WaitToThrow()
+        {
+            yield return null;
+            var toto = TalkFacing.Of(m_Toto.transform);
+            float teased = 0f, nextBark = k_TeaseFirstBark;
+            while (!(GameInput.Interact.WasPressedThisFrame() && PlayerCanAct))
+            {
+                if (PlanarDistance(m_Toto.transform.position, m_Player.transform.position) < k_TeaseNear)
+                {
+                    teased += Time.deltaTime;
+                    if (teased >= nextBark)
+                    {
+                        nextBark = teased + Mathf.Lerp(k_TeaseBarkEvery, k_TeaseBarkEvery * 0.5f, teased / k_TeaseSeconds);
+                        toto.Look(m_Player.transform, true);
+                        m_TotoBark.Bark();
+                        if (m_TotoAnim != null)
+                            m_TotoAnim.WagFor(1.2f);
+                    }
+                    if (teased >= k_TeaseSeconds && GameSettings.UnlockAchievement("toto_waits"))
+                        StartCoroutine(m_Hud.ShowAchievement(UI("ach_toto_waits")));
+                }
+                yield return null;
+            }
+            toto.Stop();
+        }
+
+        const float k_TeaseSeconds = 20f, k_TeaseFirstBark = 6f, k_TeaseBarkEvery = 4f, k_TeaseNear = 6f;
+        const float k_TotoTakes = 0.25f, k_ThrowTurn = 0.22f;
+        /// <summary>From Henry's front to the door behind him, degrees: Em herself is too far round for a neck (N-61).</summary>
+        const float k_HenryCallsAcross = 115f;
+
+        readonly System.Collections.Generic.Dictionary<Transform, Coroutine> m_Looks = new();
+
+        /// <summary>
+        /// A line called across the yard while everyone goes on with what they are doing (N-61): heads turn, for that long, and the body only if asked.
+        /// This isn't a StoryDirector's Conversation since nobody here stops for a line, and Dorothy is the player's throughout.
+        /// </summary>
+        void LookFor(Transform who, Transform at, float seconds, bool turnBody = false)
+        {
+            if (m_Looks.TryGetValue(who, out var running) && running != null)
+                StopCoroutine(running);
+            m_Looks[who] = StartCoroutine(Looking(who, at, seconds, turnBody));
+        }
+
+        IEnumerator Looking(Transform who, Transform at, float seconds, bool turnBody)
+        {
+            var facing = TalkFacing.Of(who);
+            facing.Look(at, turnBody);
+            yield return new WaitForSeconds(seconds);
+            facing.Stop();
+        }
+
+        void EndLook(Transform who)
+        {
+            if (m_Looks.TryGetValue(who, out var running) && running != null)
+                StopCoroutine(running);
+            TalkFacing.Of(who).Stop();
         }
 
         static bool HasTrigger(Animator animator, string name)
@@ -613,12 +696,15 @@ namespace YBR.Narrative
                 Physics.SyncTransforms();
         }
 
+        public const int k_LaughMotes = 80;
+        public const float k_LaughGlow = 3.2f;
+
         /// <summary>Dorothy laughs: a chime, warm light, and in a gray Kansas color leaking through for a moment.</summary>
         void Celebrate(float saturationPeak)
         {
             AudioDirector.PlayFlat("SFX-25", 0.8f);
             if (m_LaughLight != null)
-                m_LaughLight.Emit(40);
+                m_LaughLight.Emit(k_LaughMotes);
             // Peaks were written for a fully gray Kansas (-100); keep the same share of the way to full color.
             if (ColorGrade.GrayKansas)
                 m_Grade.Pulse(Mathf.Lerp(ColorGrade.KansasSaturation, 0f, (saturationPeak + 100f) / 100f));
@@ -629,7 +715,7 @@ namespace YBR.Narrative
         {
             for (float t = 0f; t < 2.5f; t += Time.deltaTime)
             {
-                m_WarmGlow.intensity = Mathf.Sin(Mathf.Clamp01(t / 2.5f) * Mathf.PI) * 4f;
+                m_WarmGlow.intensity = Mathf.Sin(Mathf.Clamp01(t / 2.5f) * Mathf.PI) * k_LaughGlow;
                 yield return null;
             }
             m_WarmGlow.intensity = 0f;
@@ -935,7 +1021,7 @@ namespace YBR.Narrative
 
         // Lengths of Dorothy's clips, as imported (CharacterArt k_ClipFrames).
         const float k_KneelSeconds = 1.17f, k_GetUpSeconds = 1.33f, k_StumbleSits = 1.15f, k_LieSeconds = 2.87f;
-        const float k_ReachWalk = 1.1f;
+        const float k_ReachWalkAtMost = 0.8f;
 
         bool m_Kneeling;
 
@@ -946,40 +1032,55 @@ namespace YBR.Narrative
         }
 
         /// <summary>
-        /// A Hold prompt from the first frame the key is down: she goes the last step to it, down on one knee, her hand
-        /// reaching. Let go, and she is up and free again. She stays down when the hold completes; <see cref="GetUp"/> follows.
+        /// A Hold prompt from the first frame the key is down: she walks the last step to it on her legs (N-69: it used to slide her along on one knee),
+        /// then goes down on one knee, her hand reaching. Let go, and she is up and free again. She stays down when the hold completes; <see cref="GetUp"/> follows.
         /// </summary>
         IEnumerator KneelWhileHeld(Interactable target, Vector3 at, float reach, string loop)
         {
-            var body = m_Player.GetComponent<CharacterController>();
-            bool down = false, looping = false;
+            bool going = false, down = false, looping = false;
             m_Kneeling = false;
-            float since = 0f;
+            float since = 0f, walked = 0f;
             while (true)
             {
                 bool holding = m_Interactor.Current == target && m_Interactor.HoldProgress > 0f && GameInput.Interact.IsPressed() && !GamePause.IsPaused;
-                if (holding && !down)
+                var to = Vector3.ProjectOnPlane(at - m_Player.transform.position, Vector3.up);
+                if (holding && !going)
                 {
-                    down = m_Kneeling = true;
-                    looping = false;
-                    since = 0f;
+                    going = true;
+                    walked = 0f;
                     m_Player.InputEnabled = false;
-                    Story("KneelDown", 0.2f);
                 }
-                else if (!holding && down)
+                else if (!holding && going)
                 {
-                    down = m_Kneeling = false;
+                    going = false;
+                    m_Player.StoryDirection = Vector3.zero;
                     m_Player.InputEnabled = true;
-                    Story("Locomotion", 0.35f);
+                    if (down)
+                    {
+                        down = m_Kneeling = false;
+                        Story("Locomotion", 0.35f);
+                    }
+                }
+                if (going && !down)
+                {
+                    walked += Time.deltaTime;
+                    // Something in the way (the bed, Toto), and she kneels where she has got to.
+                    if (to.magnitude > reach && walked < k_ReachWalkAtMost)
+                        m_Player.StoryDirection = to.normalized;
+                    else
+                    {
+                        m_Player.StoryDirection = Vector3.zero;
+                        down = m_Kneeling = true;
+                        looping = false;
+                        since = 0f;
+                        Story("KneelDown", 0.2f);
+                    }
                 }
                 if (down)
                 {
                     since += Time.deltaTime;
-                    var to = Vector3.ProjectOnPlane(at - m_Player.transform.position, Vector3.up);
                     if (to.sqrMagnitude > 0.01f)
                         m_Player.transform.rotation = Quaternion.RotateTowards(m_Player.transform.rotation, Quaternion.LookRotation(to), 360f * Time.deltaTime);
-                    if (to.magnitude > reach)
-                        body.Move(to.normalized * Mathf.Min(k_ReachWalk * Time.deltaTime, to.magnitude - reach));
                     if (!looping && since >= k_KneelSeconds - 0.15f)
                     {
                         looping = true;
@@ -1009,6 +1110,7 @@ namespace YBR.Narrative
         /// <summary>Up off her knee and back to walking, the player's again.</summary>
         IEnumerator GetUp()
         {
+            m_Player.StoryDirection = Vector3.zero;
             if (m_Kneeling)
             {
                 m_Kneeling = false;
@@ -1037,6 +1139,13 @@ namespace YBR.Narrative
             if (Vector3.Dot(player.position - centre, across) < 0f)
                 across = -across;
             var bedside = centre + across * (halfWidth + 0.3f);
+            // To the bedside on her legs (N-69), up to 1.8 m of it: the last of the way and the turn are the settling below.
+            for (float t = 0f; t < 2f && PlanarDistance(player.position, bedside) > 0.08f; t += Time.deltaTime)
+            {
+                m_Player.StoryDirection = Vector3.ProjectOnPlane(bedside - player.position, Vector3.up).normalized;
+                yield return null;
+            }
+            m_Player.StoryDirection = Vector3.zero;
             var from = player.position;
             var fromTurn = player.rotation;
             var turn = Quaternion.LookRotation(along);
