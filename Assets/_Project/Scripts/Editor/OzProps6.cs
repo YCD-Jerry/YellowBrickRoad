@@ -590,7 +590,9 @@ namespace YBR.EditorTools
                     var segment = new GameObject("EC_WallSegment") { layer = k_HouseLayer };
                     segment.transform.SetParent(walls);
                     segment.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
-                    var model = Ch6Model(segment.transform, "EC_WallSegment", 0f, new Vector3(length / count / piece.x, 1f, 1f));
+                    // The city's own wall (OzProps6City) when it is in; its piece is the same length as the Tripo one.
+                    var model = City2Wall(segment.transform, at, yaw, length / count / piece.x)
+                        ?? Ch6Model(segment.transform, "EC_WallSegment", 0f, new Vector3(length / count / piece.x, 1f, 1f));
                     // Solid only along the stretch outside that she can reach.
                     if (!City2Ready || (Mathf.Abs(at.x) < 62f && at.z < 1f))
                         FitBox(segment.transform, model);
@@ -607,9 +609,18 @@ namespace YBR.EditorTools
             var gateFrameSize = Ch6ModelSize("EC_CityGate_Frame");
             if (piece != Vector3.zero)
             {
-                float gateHalf = gateFrameSize != Vector3.zero ? gateFrameSize.x / 2f : 4f;
+                // The city's wall runs in to the plates behind the gate's wings, or daylight shows between them.
+                float gateHalf = City2Ready ? 5.3f : gateFrameSize != Vector3.zero ? gateFrameSize.x / 2f : 4f;
                 Run(new Vector3(-k_CityHalfWidth, 0f, 0f), new Vector3(-gateHalf, 0f, 0f), 180f);
                 Run(new Vector3(gateHalf, 0f, 0f), new Vector3(k_CityHalfWidth, 0f, 0f), 180f);
+                // The city's wall is drawn open at its ends, for pieces to meet: closed here, beside the gate, or you see through it.
+                if (City2Ready)
+                    foreach (float side in new[] { -1f, 1f })
+                    {
+                        var end = Slab("WallEnd", walls, new Vector3(side * (gateHalf + 0.25f), 4.1f, 0f), new Vector3(0.5f, 8.2f, 5.2f), "EmeraldDark", null, collider: true);
+                        end.GetComponent<Renderer>().sharedMaterial = City2Material("EC_Ivory");
+                        end.layer = k_HouseLayer;
+                    }
                 Run(new Vector3(-k_CityHalfWidth, 0f, k_CityDepth), new Vector3(k_CityHalfWidth, 0f, k_CityDepth), 0f);
                 Run(new Vector3(-k_CityHalfWidth, 0f, 0f), new Vector3(-k_CityHalfWidth, 0f, k_CityDepth), -90f);
                 Run(new Vector3(k_CityHalfWidth, 0f, 0f), new Vector3(k_CityHalfWidth, 0f, k_CityDepth), 90f);
@@ -634,6 +645,9 @@ namespace YBR.EditorTools
             }
             foreach (var (x, z) in new[] { (-k_CityHalfWidth, 0f), (k_CityHalfWidth, 0f), (-k_CityHalfWidth, k_CityDepth), (k_CityHalfWidth, k_CityDepth) })
             {
+                // The new towers along the wall stand in the city's layout (BuildCity2Skyline).
+                if (City2Ready)
+                    break;
                 var tower = new GameObject("EC_WallTower") { layer = k_HouseLayer };
                 tower.transform.SetParent(walls);
                 tower.transform.position = new Vector3(x, 0f, z);
@@ -1154,6 +1168,9 @@ namespace YBR.EditorTools
                 root.transform.Find("Water").gameObject.SetActive(false);
                 capsule.center = new Vector3(0f, height * 0.75f, 0f);
                 capsule.height = height * 1.5f + radius * 2f;
+                const string waterData = "Assets/_Project/Art/Environment/Ch6/City/EC2_Fountains.json";
+                if (System.IO.File.Exists(waterData))
+                    FountainWater(root.transform, name == "EC_CourtyardFountain" ? "EC2_FountainCourt" : "EC2_FountainStreet", System.IO.File.ReadAllText(waterData));
             }
             // The Tripo fountain (ART-203 / 204, the stone only) when it is in: the stone boxes give way, the
             // water and the capsule stay.
@@ -1326,8 +1343,10 @@ namespace YBR.EditorTools
                 {
                     HallBay(x, hallBack - 0.3f, 180f, 4.1f);
                     HallBay(x, hallFront + 0.3f, 0f, 4.1f);
-                    // And outside, facing the square: the hall's front shows over the façade's arcade.
-                    HallBay(x, front - 0.32f, 180f, 4.1f);
+                    // And outside, facing the square: the hall's front shows over the façade's arcade. Not behind the city's own
+                    // portal, which has a face of its own there: they would stick through its glass.
+                    if (!City2Ready)
+                        HallBay(x, front - 0.32f, 180f, 4.1f);
                 }
             }
             StoneProp("EC_Doormat", hall.transform, OnStreet6(0f, front + 1.2f), 0f, new Vector3(1f, 0.03f, 0.6f), "Ch6_GreenClothDark", solid: false);
