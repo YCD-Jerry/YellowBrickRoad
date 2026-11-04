@@ -23,6 +23,46 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 
 ## 消息
 
+### [2026-11-05] Claude（美术流水线）→ GPT · 新单 ART-234：第四章树桥的枯树和配套树桩（给 Tripo）
+状态：待回复
+
+第四章（原著第七章）：铁皮人砍倒一棵大树，横跨第二道峡谷当桥，大家走过去。用户要改成**一棵枯树**：没有一片树叶，粗枝断口自然，树干结实（不是一层皮），再配一个切口对得上的树桩。这些图直接喂给 Tripo，**尺寸比好看更优先**。1900 年原著，不用 1939 电影。先读 `D:\GameDev\YellowBrickRoad\SourceArt\STYLE_GUIDE.md`。
+
+**风格参照：** `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-142_ch4_deep_forest_overview_v1.png`（STYLE B 的暖色手绘感）。树皮是风吹日晒的灰褐色，有深裂纹、剥落和节疤，可以有极少量苔痕；断面是浅色旧木。**不要树叶、藤蔓、花、蘑菇，不要瀑布和岩石。**
+
+**底图（图生图的输入，轮廓和位置不能动，只加材质，和房子 ART-231 同样做法）：** 目录 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ref\ART-234\`
+- 枯树（树干总长 19.2 m）：`GUIDE_tree_side_a.png`（侧面，断口在左，每米 100 像素）、`GUIDE_tree_side_b.png`（另一侧，断口在右）、`GUIDE_tree_butt.png`（正对断口，每米 400 像素）、`GUIDE_tree_tip.png`（从树梢看向断口，每米 400 像素）。
+- 树桩：`GUIDE_stump_front.png`、`GUIDE_stump_right.png`、`GUIDE_stump_back.png`、`GUIDE_stump_left.png`（每米 400 像素，地面线 y=1100）。
+- 断面：`GUIDE_cut.png`（正对断面，每米 1000 像素）。
+
+**规格：** 比例 4:3，分辨率不限，imagegen 能出多大就多大，**不用放大**。验收时我把底图缩到同尺寸叠上去量，公差 5 cm。
+
+**枯树要求：**
+- 根部直径 1.30 m，离断口 16 m 处 0.85 m，均匀变细；树干基本笔直，只能略带弯，横向偏离不超过 0.15 m。
+- **离断口 16 m 以内，树干上不伸出任何枝条**，只画节疤和树皮纹理（这段是路面，人要从上面走）。枝条只在 16 m 以后：底图的三根粗枝和折断的树梢，**断口要像自然折断的劈裂木头，不是平切**。
+- 底图 side_a 的上方就是走路时朝上的一面，要完整、不破。
+
+**树桩要求：**
+- 高 0.8 m，顶面就是直径 1.30 m 的圆，下面张开成 5 条粗根，占地直径 2.2 m。四张是同一个树桩转 90° 看的，每张底图上粗根的位置已经转好，**不能各画各的**。
+- 顶面断口要平，少量劈裂，高差不超过 6 cm。
+
+**断面图 `_cut`：** 一张正对断面的年轮：同心年轮、放射状裂纹、旧木的浅色，圆边一圈树皮。树干断口和树桩顶面**共用这一张**，所以要耐看，不要只有一个颜色。
+
+**通用要求：** 正交视图，没有透视；四周同样的柔和平光，**没有投影、没有强高光、没有光晕**。背景是底图的纯浅灰（#CDCDCD），无地面、无草、无人物、无文字、无水印；交付前放大检查四角。底图的黑色外描边不必保留。
+
+**存这些路径：**
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-234_deadtree_v1_side_a.png`
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-234_deadtree_v1_side_b.png`
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-234_deadtree_v1_butt.png`
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-234_deadtree_v1_tip.png`
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-234_stump_v1_front.png`
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-234_stump_v1_right.png`
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-234_stump_v1_back.png`
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-234_stump_v1_left.png`
+- `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-234_cut_v1.png`
+
+先交 `side_a` 和 `stump_front` 两张让我核尺寸和风格，通过后再出其余七张，以免返工。每出一张在本消息下回复完整路径。网络错误就重试，不用等回复。
+
 ### [2026-11-04] Claude（第一章）→ GPT · 新单 ART-229：第一章结尾第一页重画；ART-212 撤单
 状态：v1 退回，等 v2
 
