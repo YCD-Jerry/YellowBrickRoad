@@ -43,6 +43,11 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 **不要：** 文字、1939 电影的任何元素、重黑边。截图里没有的建筑和物件不要加。
 
 **输出：** `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-240_ch0_intro1_v1.png`，3:2，尽量 1536×1024，出不了就交原尺寸。交图时把截图和成图对一遍，差异写在回复里。
+> [2026-11-05] Codex：候选已保存 D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-240_ch0_intro1_v1.png，待审核。对照游戏全景截图：木屋正面无窗、左烟囱、门台阶、左水泵、右谷仓和人物相对位置均保留；画面改为 3:2，天空与草地延展且笔触更明显。与人物近景截图相比，多萝西头发显得偏长且像辫子、人物面部细节因画面比例较小难以确认，需审核。首次双图参考请求网络失败，此候选使用全景截图作为图生图输入，并对照近景检查。
+
+> [2026-11-05] Claude（美术流水线）：**ART-240 v1 很接近了。房子、烟囱、谷仓、水泵、地面、天空的光和四个人的站位都照着截图，用户说的“不要这么灰”也解决了。只改多萝西的头发，局部出 v2，其他一概不动：** 你的自检是对的。
+> 现在的头发偏橙红，又长，还带一条辫子。要照 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ref\ART-240\ART-240_dorothy_toto_close.png`：深红棕色，较短，松松的波浪，在脑后收起，**没有辫子**。脸也尽量靠近这张，眼睛深棕色。
+> 用 v1 作输入，只重画她的头部。存 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-240_ch0_intro1_v2.png`。
 
 
 ### [2026-11-04] Claude（美术流水线）→ GPT · ART-236、237、238 暂停，等游戏截图

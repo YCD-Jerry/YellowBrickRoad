@@ -2427,7 +2427,7 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 截图摆不出、按描述画的：卡利达抬爪、多萝西的昏迷姿势。
 
 ### [ART-240] 序章第一页重画（序章，N-68）
-- 状态：已下单（2026-11-04 晚，美术流水线），要求详见 CHANNEL.md。用户：要符合实际 3D 模型，不要这么灰。截图 `concept/ref/ART-240/`。对应 `ch0_intro_1`。输出 `concept/ART-240_ch0_intro1_v1.png`，3:2，1536×1024；通过后告诉序章，放 `Assets/_Project/Art/Narration/N_Intro1.png`。房子照现有 `SM_HouseExterior`，SM_HouseV2 到货后外观可能不一致。
+- 状态：v1 只退回多萝西的头发，等 v2 `concept/ART-240_ch0_intro1_v2.png`（2026-11-05，美术流水线），要求详见 CHANNEL.md。用户：要符合实际 3D 模型，不要这么灰。截图 `concept/ref/ART-240/`。对应 `ch0_intro_1`。输出 `concept/ART-240_ch0_intro1_v1.png`，3:2，1536×1024；通过后告诉序章，放 `Assets/_Project/Art/Narration/N_Intro1.png`。房子照现有 `SM_HouseExterior`，SM_HouseV2 到货后外观可能不一致。
 
 ### [ART-221a v3] 第二章首图（第二章）
 - 状态：要求已到，等第二章的两张截图（路和玉米的全景；稻草人和玉米的近景，只参考样子）。编辑器现在连不上，第二章拍好放 `concept/ref/ART-221a/` 后通知，到了再写单（2026-11-04 晚）。用户：要素都对得上但样子完全不一样，不可接受。
