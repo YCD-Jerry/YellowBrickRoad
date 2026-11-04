@@ -23,6 +23,8 @@ Shader "YBR/OzRiver"
         _Glitter ("Sun sparks", Float) = 3
         _FoamColor ("Foam", Color) = (0.97, 0.94, 0.88, 1)
         _FoamDepth ("Foam where shallower than (m)", Float) = 0.05
+        _FoamStrength ("Foam strength", Float) = 0.65
+        _RaftShade ("Water against the raft", Color) = (0.07, 0.12, 0.12, 1)
     }
 
     SubShader
@@ -65,7 +67,13 @@ Shader "YBR/OzRiver"
                 float _Glitter;
                 half4 _FoamColor;
                 float _FoamDepth;
+                float _FoamStrength;
+                half4 _RaftShade;
             CBUFFER_END
+
+            // Set by WaterContact while the raft is on the water; x of the half size is 0 when it isn't.
+            float4x4 _RaftToLocal;
+            float4 _RaftHalf;
 
             struct Attributes
             {
@@ -206,9 +214,21 @@ Shader "YBR/OzRiver"
                 colour += sun.color * glitter * _Glitter * sun.shadowAttenuation * far;
 
                 // A thin lap of foam at the very edge.
-                half foamLine = 1.0 - saturate(column / _FoamDepth);
                 half foamNoise = NoiseGrad(i.positionWS.xz * float2(1.5, 4.0) - float2(t * 0.8, 0.0)).x;
-                colour = lerp(colour, _FoamColor.rgb, saturate(foamLine * 1.4 - foamNoise * 0.7) * 0.65);
+                half foamLine = 1.0 - saturate(column / (_FoamDepth * (0.35 + foamNoise * 1.3)));
+
+                // Against the raft no foam: a dark waterline where the hull shows through, a little shade round it.
+                half hull = 0.0;
+                half shade = 0.0;
+                if (_RaftHalf.x > 0.0)
+                {
+                    float2 onRaft = mul(_RaftToLocal, float4(i.positionWS, 1.0)).xz;
+                    float off = length(max(abs(onRaft) - _RaftHalf.xy, 0.0));
+                    hull = smoothstep(1.2, 0.8, off) * smoothstep(0.42, 0.3, column);
+                    shade = smoothstep(0.7, 0.0, off) * 0.3;
+                }
+                colour = lerp(colour, _FoamColor.rgb, saturate(foamLine * 1.4 - foamNoise * 0.7) * _FoamStrength * (1.0 - hull));
+                colour = lerp(colour, _RaftShade.rgb, max(hull * 0.7, shade));
 
                 half alpha = saturate(column / 0.015);
                 colour = MixFog(colour, i.fog);

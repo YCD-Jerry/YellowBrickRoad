@@ -105,6 +105,7 @@ Material:
     - _EnvironmentReflections: 1
     - _FlowSpeed: 1.1
     - _FoamDepth: 0.05
+    - _FoamStrength: 0.32
     - _Glitter: 5
     - _GlossMapScale: 0
     - _Glossiness: 0
@@ -137,8 +138,9 @@ Material:
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _Deep: {r: 0.2, g: 0.42, b: 0.52, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
-    - _FoamColor: {r: 0.93, g: 0.96, b: 0.94, a: 1}
+    - _FoamColor: {r: 0.66, g: 0.66, b: 0.58, a: 1}
     - _PebbleColor: {r: 0.66, g: 0.58, b: 0.46, a: 1}
+    - _RaftShade: {r: 0.049999982, g: 0.079999976, b: 0.079999976, a: 1}
     - _ScatterColor: {r: 0.16, g: 0.46, b: 0.5, a: 1}
     - _Shallow: {r: 0.42, g: 0.66, b: 0.58, a: 1}
     - _SkyHorizon: {r: 1, g: 0.76, b: 0.58, a: 1}

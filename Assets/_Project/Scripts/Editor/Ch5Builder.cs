@@ -142,6 +142,7 @@ namespace YBR.EditorTools
             for (int i = 0; i < k_RaftTrees.Length; i++)
                 raftTrees.Add(BuildRaftTree(land, "RaftTree" + (i + 1), k_RaftTrees[i], 5.5f + i * 0.4f, Ch5("ch5_prompt_chop"), 3100 + i * 13));
             var raft = BuildRaft(land, k_RaftAt, Ch5("ch5_prompt_board"));
+            Set(raft.Root.gameObject.AddComponent<WaterContact>(), "m_Water", river.Water.GetComponent<Renderer>());
             var routeMarkers = new GameObject("RaftRoute").transform;
             routeMarkers.SetParent(land);
             Transform[] Route(string prefix, Vector3[] points) => points.Select((p, i) => Marker(prefix + (i + 1), routeMarkers, p)).ToArray();
@@ -355,6 +356,9 @@ namespace YBR.EditorTools
             river.SetFloat("_Caustics", 0.32f);
             river.SetColor("_PebbleColor", new Color(0.66f, 0.58f, 0.46f));
             river.SetFloat("_FoamDepth", 0.05f);
+            // A broken damp lap, not a white ruled line along the straight bank where the raft lies (the commander, 2026-11-05).
+            river.SetFloat("_FoamStrength", 0.32f);
+            river.SetColor("_FoamColor", new Color(0.66f, 0.66f, 0.58f));
             EditorUtility.SetDirty(river);
             Mat("Ch5_Bark", new Color(0.36f, 0.26f, 0.16f));
             Mat("Ch5_Leaves", new Color(0.24f, 0.46f, 0.18f));
