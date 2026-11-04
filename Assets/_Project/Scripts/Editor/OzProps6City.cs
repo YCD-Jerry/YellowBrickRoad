@@ -39,6 +39,9 @@ namespace YBR.EditorTools
 
         const float k_City2GateNotch = 6.5f;
 
+        /// <summary>The palace's rooms modelled (ec_hall.py). Without the file the old boxes are drawn as before.</summary>
+        static bool City2InsideIn => City2Ready && AssetDatabase.LoadAssetAtPath<GameObject>(k_City2Art + "/SM_EC2_Hall.fbx") != null;
+
         static Dictionary<string, Material> s_City2Materials;
 
         /// <summary>The kit's materials by FBX slot name, all on YBR/OzCityStone.</summary>
@@ -129,6 +132,8 @@ namespace YBR.EditorTools
                 var leaf = Stone("EC_Leaf", City2Texture(k_City2Art + "/T_EC_Leaf_BaseColor.png", false, 1024), Color.white, 0f, 0.28f);
                 leaf.SetFloat("_Breakup", 0f);
                 leaf.SetColor("_Lift", new Color(0.06f, 0.09f, 0.04f));
+                var cloth = Stone("EC_Cloth", City2Texture(k_City2Art + "/T_EC_Cloth_BaseColor.png", false, 512), new Color(0.05f, 0.3f, 0.13f), 0.5f, 0.12f);
+                cloth.SetFloat("_Breakup", 0f);
                 var crystal = Glass("EC_Crystal", Texture2D.whiteTexture, Color.white, 1f, 26f, 3.5f, 1.25f, 1.1f, 0.7f, 5f, 600f, 0.45f, 0.9f, 0.14f);
                 crystal.SetColor("_Deep", new Color(0.004f, 0.14f, 0.07f).gamma);
                 crystal.SetColor("_Mid", new Color(0.012f, 0.38f, 0.18f).gamma);
@@ -368,6 +373,90 @@ namespace YBR.EditorTools
             City2Model(gate, "EC2_GateBell", new Vector3(4.56f, 4.62f, -0.75f), 0f);
             var ring = Spot("RingBell", gate, new Vector3(3.6f, 1.2f, -2.2f), Ch6("ch6_prompt_bell"), 3.5f, null);
             return new GateParts { Leaves = leaves, Bell = ring, BellRenderer = null };
+        }
+
+        /// <summary>
+        /// The great hall (book XI: 'a big room with a green carpet and lovely green furniture set with emeralds'). What the old boxes drew goes; their colliders stay. New and
+        /// solid: a capsule round each of the six columns (two of them new), a box on each urn. The carpet is now a runner, the marble floor either side of it. Not solid: the chandeliers.
+        /// </summary>
+        static void DressCity2Hall(Transform hall)
+        {
+            foreach (var part in hall.GetComponentsInChildren<Renderer>())
+            {
+                part.enabled = part.name == "Carpet" || part.transform.parent.name == "EC_Doormat" || part.name == "EC_Doormat" || part.name.StartsWith("Hall");
+                if (part.name.StartsWith("Hall"))
+                    part.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+            }
+            var carpet = hall.Find("Carpet");
+            carpet.localScale = new Vector3(6f, carpet.localScale.y, carpet.localScale.z);
+            carpet.GetComponent<Renderer>().sharedMaterial = City2Material("EC_Cloth");
+            City2Model(hall, "EC2_Hall", Vector3.zero, 0f);
+            // The vault stands above the old ceiling and draws only its inside: a box of shadow round it all, and round the front, or the sun comes through.
+            void Shade(Vector3 centre, Vector3 size)
+            {
+                var slab = Slab("HallShade", hall, hall.InverseTransformPoint(centre), size, null);
+                var look = slab.GetComponent<Renderer>();
+                look.sharedMaterial = City2Material("EC_Verde");
+                look.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+            }
+            Shade(new Vector3(0f, 12.2f, 82f), new Vector3(22f, 0.4f, 21.6f));
+            foreach (float side in new[] { -1f, 1f })
+            {
+                Shade(new Vector3(side * 10.8f, 6f, 82f), new Vector3(0.4f, 12.4f, 21.6f));
+                Shade(new Vector3(side * 6.4f, 6f, 72.3f), new Vector3(8.4f, 12.4f, 0.3f));
+            }
+            Shade(new Vector3(0f, 11f, 72.3f), new Vector3(4.6f, 2.6f, 0.3f));
+            Shade(new Vector3(0f, 10f, 92f), new Vector3(22f, 4.6f, 0.3f));
+            foreach (float z in new[] { 76f, 88f })
+                RoomLight6("ChandelierLight", hall, new Vector3(0f, 6.4f, z), 15f, 1.7f, new Color(0.85f, 1f, 0.88f));
+            foreach (float side in new[] { -1f, 1f })
+            {
+                foreach (float z in new[] { 76f, 82f, 88f })
+                {
+                    var foot = new GameObject("ColumnFoot") { layer = k_HouseLayer };
+                    foot.transform.SetParent(hall);
+                    foot.transform.position = new Vector3(side * 6f, 0f, z);
+                    var capsule = foot.AddComponent<CapsuleCollider>();
+                    capsule.center = new Vector3(0f, 3f, 0f);
+                    capsule.radius = 0.72f;
+                    capsule.height = 6f + capsule.radius * 2f;
+                }
+                foreach (float z in new[] { 73.7f, 90.3f })
+                {
+                    var urn = Slab("Urn", hall, hall.InverseTransformPoint(new Vector3(side * 8.6f, 1f, z)), new Vector3(0.9f, 2f, 0.9f), null, null, collider: true);
+                    urn.GetComponent<Renderer>().enabled = false;
+                    urn.layer = k_HouseLayer;
+                }
+            }
+        }
+
+        /// <summary>
+        /// The guest room (book XI: the bed with its sheets of green silk and velvet counterpane, flowers in the window, a shelf of little green books, a wardrobe of green gowns).
+        /// The fountain stays as it was. What the old boxes drew goes; their colliders stay. New and solid: the wardrobe's open door, the little table. Not solid: the lamp, the flowers, the rug.
+        /// </summary>
+        static void DressCity2Guest(Transform room)
+        {
+            var fountain = room.Find("EC_PerfumeFountain");
+            foreach (var part in room.GetComponentsInChildren<Renderer>())
+                if (fountain == null || !part.transform.IsChildOf(fountain))
+                {
+                    // The walls and ceiling, unseen, still keep the sun out.
+                    if (part.name.StartsWith("Room"))
+                        part.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+                    else
+                        part.enabled = false;
+                }
+            City2Model(room, "EC2_GuestRoom", Vector3.zero, 0f);
+            var door = Slab("WardrobeDoor", room, room.InverseTransformPoint(new Vector3(-16.43f, 1.1f, 75.93f)), new Vector3(0.74f, 2f, 0.05f), null, null, collider: true);
+            door.GetComponent<Renderer>().enabled = false;
+            door.layer = k_HouseLayer;
+            var table = new GameObject("BedsideTable") { layer = k_HouseLayer };
+            table.transform.SetParent(room);
+            table.transform.position = new Vector3(-14.95f, 0f, 79.25f);
+            var capsule = table.AddComponent<CapsuleCollider>();
+            capsule.center = new Vector3(0f, 0.6f, 0f);
+            capsule.radius = 0.27f;
+            capsule.height = 1.2f;
         }
 
         /// <summary>

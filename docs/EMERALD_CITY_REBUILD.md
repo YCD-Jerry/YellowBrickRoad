@@ -64,6 +64,10 @@ Blender 渲染两面，Unity 只画正面。面的绕向反了，所有 Blender 
 
 另一个坑：`RoadClearance` 会把压到路上的东西挪开。城门就是横在路尽头的，新门框被挪了 0.38 m，和门板错位；已用 `RoadClearance.Allow` 豁免。重建日志里的 `road clear: moved` 要看一眼。
 
+## 室内的光（2026-11-05 夜）
+
+旧盒子留作碰撞时，渲染器不能直接关：关了就不投影，太阳光穿透屋顶照进屋里。要设 `ShadowCastingMode.ShadowsOnly`。大厅的穹顶比旧天花板高，外面另加了一圈只投影的 `HallShade`。
+
 ## 碰撞
 
 | 东西 | 碰撞 |
@@ -104,8 +108,8 @@ Blender 渲染两面，Unity 只画正面。面的绕向反了，所有 Blender 
 | 11 | 街面和广场 | 地面铺砌 | 广场 x ±22，z 52…72 | ART-150 | ✅ 大块铺石，接缝里嵌成排的祖母绿（原著第十一章）；广场中心图案还没做 |
 | 12 | 广场 | 广场喷泉 | `EC2_FountainCourt` | ART-150 | ✅ 模型；水归第五章 |
 | 13 | 广场尽头 | 宫殿外壳、门廊、门板 | `EC2_PalaceBody`、`EC2_PalacePortal` | ART-160、161 | ✅ |
-| 14 | 进门 | 大厅内景、柱子、门垫、长凳 | `EC_PalaceHall`、`EC_Doormat` | ART-160 | 🔲 |
-| 15 | 大厅西侧 | 客房、绿床、香水喷泉、衣柜 | `EC_GuestRoom` 等 | 第六章剧本 | 🔲 |
+| 14 | 进门 | 大厅内景、柱子、地毯、长凳、吊灯 | `EC2_Hall`（`ec_hall.py`） | 原著第十一章 | ✅ 门垫还是旧盒子 |
+| 15 | 大厅西侧 | 客房、绿床、窗台的花、一排绿书、衣柜和绿裙子 | `EC2_GuestRoom` | 原著第十一章 | ✅ 喷泉用原来的 |
 | 16 | 大厅北面 | 走廊、觐见室门 | `EC_PalaceGate`、`EC_ThroneWallBay` | ART-161、162 | 🔲 |
 | 17 | 觐见室 | 墙板、穹顶内面、宝座、屏风 | `EC_ThroneRoom`、`EC_ThroneDome`、`EC_Throne`、`EC_Screen` | ART-162、163、164 | 🔲 |
 

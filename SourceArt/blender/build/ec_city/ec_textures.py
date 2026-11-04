@@ -241,6 +241,14 @@ for row in range(8):
         leafmap[y0:y0 + c, col * c:(col + 1) * c] = cell
 save("T_EC_Leaf_BaseColor.png", leafmap)
 
+# ---- Velvet and silk: a fine even weave, a little slub. Tinted in the material.
+CS = 512
+yc, xc = np.mgrid[0:CS, 0:CS].astype(np.float32)
+weave = 0.5 + 0.25 * np.sin(xc / CS * np.pi * 2 * 128) * np.sin(yc / CS * np.pi * 2 * 128)
+slub = np.random.default_rng(77).normal(0.0, 1.0, (CS, CS)).astype(np.float32)
+clothv = np.clip(0.86 + 0.09 * weave + 0.035 * slub, 0, 1)
+save("T_EC_Cloth_BaseColor.png", np.stack([clothv, clothv, clothv], axis=-1))
+
 # ---- The inside of the crystals: long fracture planes and soft clouds. Grey, tiling. The shader multiplies two looks along the refracted ray.
 n3 = 1024
 inner = np.clip(0.35 + 0.22 * wnoise(n3, 50, 81) + veins(n3, 82, 1.2) * 0.9 + 0.5 * veins(n3, 85, 0.6), 0, 1)

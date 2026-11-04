@@ -791,8 +791,9 @@ namespace YBR.EditorTools
             {
                 var wall = Slab(name, room.transform, local, size, "EmeraldStone", null, collider: true);
                 wall.layer = k_HouseLayer;
+                // Unseen, but it still keeps the sun out.
                 if (City2GateIn)
-                    wall.GetComponent<Renderer>().enabled = false;
+                    wall.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
                 return wall;
             }
             // With the Tripo gate its frame (back face z 0.99) is the room's south wall: the side walls and roof
@@ -1313,8 +1314,11 @@ namespace YBR.EditorTools
                     quad.GetComponent<Renderer>().sharedMaterial = s_Materials["EmeraldStone"];
                     quad.layer = k_HouseLayer;
                 }
-                Skin(-10f, -doorWidth / 2f, 0f, 7.6f);
-                Skin(doorWidth / 2f, 10f, 0f, 7.6f);
+                if (!City2InsideIn)
+                {
+                    Skin(-10f, -doorWidth / 2f, 0f, 7.6f);
+                    Skin(doorWidth / 2f, 10f, 0f, 7.6f);
+                }
             }
             // Its leaves: boxes the size of the drawn door with the Tripo shell (the commander), else the old 5 x 7.
             parts.GateLeaves = city2 ? City2PalaceLeaves(palace.transform, OnStreet6(0f, front))
@@ -1351,7 +1355,7 @@ namespace YBR.EditorTools
             // The throne room's carved bays round the hall too, pressed to its height and thin against the walls (no collider:
             // the walls behind them stop her, and they stand within 0.5 m of those).
             var hallBay = Ch6ModelSize("EC_ThroneWallBay");
-            if (hallBay != Vector3.zero)
+            if (hallBay != Vector3.zero && !City2InsideIn)
             {
                 void HallBay(float x, float z, float yaw, float wide)
                 {
@@ -1374,7 +1378,9 @@ namespace YBR.EditorTools
             }
             StoneProp("EC_Doormat", hall.transform, OnStreet6(0f, front + 1.2f), 0f, new Vector3(1f, 0.03f, 0.6f), "Ch6_GreenClothDark", solid: false);
             foreach (var (x, z) in new[] { (-8f, 80f), (8f, 80f) })
-                StoneProp("Settle", hall.transform, OnStreet6(x, z), 0f, new Vector3(2f, 0.5f, 0.7f), "Ch6_GreenClothDark");
+                StoneProp("Settle", hall.transform, OnStreet6(x, z), City2InsideIn ? 90f : 0f, new Vector3(2f, 0.5f, 0.7f), "Ch6_GreenClothDark");
+            if (City2InsideIn)
+                DressCity2Hall(hall.transform);
 
             // The corridor from the hall's back wall to the throne room's door, roofed.
             var corridor = new GameObject("Corridor") { layer = k_HouseLayer };
@@ -1409,6 +1415,8 @@ namespace YBR.EditorTools
             var wardrobe = StoneProp("EC_Wardrobe", room.transform, OnStreet6(k_GuestRoomCentre.x - 2.6f, k_GuestRoomCentre.z - 1.8f), 90f, new Vector3(1.5f, 2.2f, 0.6f), "Ch6_Wood");
             Slab("Gown", wardrobe, new Vector3(0f, 1.2f, 0.34f), new Vector3(0.5f, 1.4f, 0.06f), "Ch6_GreenCloth").layer = k_HouseLayer;
             RoomLight6("RoomLight", room.transform, new Vector3(k_GuestRoomCentre.x, 3.2f, k_GuestRoomCentre.z), 7f, 1.2f, new Color(0.85f, 1f, 0.9f));
+            if (City2InsideIn)
+                DressCity2Guest(room.transform);
 
             // EC_ThroneRoom: 24 slabs on a 12 m circle, 18 m high, the door to the south; ceiling and orb.
             var throneRoom = new GameObject("EC_ThroneRoom") { layer = k_HouseLayer };
