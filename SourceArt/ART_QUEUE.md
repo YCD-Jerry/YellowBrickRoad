@@ -2372,12 +2372,12 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 输出：`concept/ART-229_ch1_end1_v1.png`，3:2、1536×1024，和现有结尾页一样；不用放大，出不了就交 4:3 原尺寸。无文字。通过后第一章替换 `Assets/_Project/Art/Narration/N1_End1.png`。
 
 ### [ART-231] 多萝西的家正交四视图（给 Tripo）
-- 状态：正面通过（2026-11-04，美术流水线，叠底图量过，都在 10 cm 内），等后三张。规格改为 4:3、不限分辨率（imagegen 出 1448×1086）。要求详见 CHANNEL.md。底图 `concept/ref/ART-231/GUIDE_*.png`（`tools/house_turnaround_guides.py`）。
+- 状态：尺寸全部通过（2026-11-04，美术流水线，四张叠底图，误差不超过 2 cm）；`_front` 定稿；`_back`、`_left`、`_right` 退回局部改 v2（墙角立柱、山墙三角改墙板、封檐板统一），输出 `ART-231_house_turnaround_v2_*.png`。规格改为 4:3、不限分辨率（imagegen 出 1448×1086）。要求详见 CHANNEL.md。底图 `concept/ref/ART-231/GUIDE_*.png`（`tools/house_turnaround_guides.py`）。
 - 输出：`concept/ART-231_house_turnaround_v1_front/back/left/right.png`，先交 front。
 - 和 ART-219 单的差别：墙高 2.8 m、坡度约 25°（原 2.6 m、28°），台阶宽 1.6 m（原不小于 1.4 m）。原因：门洞顶 2.40 m、门楣顶 2.55 m，原坡度的屋檐下沿只到 2.41 m，会挡住门楣。
 
 ### [ART-232] 多萝西的家门板
-- 状态：已下单（2026-11-03，美术流水线）。底图 `concept/ref/ART-231/GUIDE_door.png`，1.23 × 2.17 m，外面和室内面各一张。
+- 状态：外面通过（2026-11-04，美术流水线，比例 0.568）；室内面退回 v2：两处铰链、和外面同高、不伸出矩形，输出 `ART-232_door_leaf_v2_inside.png`。底图 `concept/ref/ART-231/GUIDE_door.png`，1.23 × 2.17 m，外面和室内面各一张。
 - 输出：`concept/ART-232_door_leaf_v1_outside.png`、`_inside.png`。
 
 ### 新房子到货后要跟着调的地方（2026-11-03 记，模型到了再改；旧 SM_House、SM_HouseExterior、tripo_house_shell.py 都保留）
