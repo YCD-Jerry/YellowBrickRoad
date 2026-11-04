@@ -20,11 +20,12 @@ namespace YBR.Narrative
         const float k_HalfLife = 0.28f;
         const float k_ViewWidth = 1.5f;         // stalks this close to her line of view bow (m)
         const float k_ViewLean = 74f;           // degrees, on the line itself
-        const float k_WaveSpeed = 4.5f;         // m/s
-        const float k_WaveWidth = 3f;           // m
-        const float k_WaveLean = 34f;           // degrees at its start
-        const float k_WaveFade = 3.4f;          // seconds to about a third
-        const float k_WaveLife = 7f;
+        const float k_WaveSpeed = 3.6f;         // m/s
+        const float k_WaveWidth = 4.2f;         // m
+        const float k_WaveLean = 42f;           // degrees at its start
+        const float k_WaveFade = 6f;            // seconds to about a third: still strong at the far fence
+        const float k_WaveRecoil = 0.4f;        // the corn swings back this share of the way toward him behind the front
+        const float k_WaveLife = 10f;
         const float k_AmongCorn = 1f;           // she is among the corn this near a stalk (m)
         const float k_RustleEvery = 1.1f;       // she rustles it every so many metres
 
@@ -137,16 +138,18 @@ namespace YBR.Narrative
                     float out_ = away.magnitude;
                     float front = (m_Time - at) * k_WaveSpeed;
                     float off = (out_ - front) / k_WaveWidth;
-                    if (Mathf.Abs(off) > 2.5f || out_ < 0.01f)
+                    if (off > 2.5f || off < -4.5f || out_ < 0.01f)
                         continue;
-                    want += away / out_ * (k_WaveLean * Mathf.Exp(-off * off) * Mathf.Exp(-(m_Time - at) / k_WaveFade));
+                    float behind = off + 1.8f;
+                    float gust = Mathf.Exp(-off * off) - k_WaveRecoil * Mathf.Exp(-behind * behind);
+                    want += away / out_ * (k_WaveLean * gust * Mathf.Exp(-(m_Time - at) / k_WaveFade));
                     if (off > -0.2f && off < 0.2f && stalk.DustedWave != m_WaveCount && stalk.Stagger < 0.16f)
                     {
                         stalk.DustedWave = m_WaveCount;
                         if (m_Dust != null)
                         {
                             m_Dust.transform.position = stalk.At + Vector3.up * 1.7f;
-                            m_Dust.Emit(5);
+                            m_Dust.Emit(8);
                         }
                     }
                 }

@@ -79,6 +79,7 @@ namespace YBR.Narrative
         public override Transform TalkBodyOf(string role) => role switch
         {
             "scarecrow" => m_Scarecrow,
+            "munchkin" => m_FarmerTalk != null ? m_FarmerTalk.transform.parent : null,
             _ => base.TalkBodyOf(role),
         };
 
@@ -156,7 +157,6 @@ namespace YBR.Narrative
             yield return TheFork();
 
             // 2-6 The edge of the forest, and the end of the chapter.
-            m_Hud.SetObjective(L("ch2_obj_forest"));
             Mark(m_ForestEdge);
             yield return WaitWithHint(() => PlanarDistance(m_Player.transform.position, m_ForestEdge.position) < 7f
                 || (m_RightRoad != null && RightAlong(m_Player.transform.position) > m_RightRoad.Length - m_ForkAlong - 7f), L("ch2_hint_forest"));
@@ -450,8 +450,13 @@ namespace YBR.Narrative
             var a = Round(120f);
             var b = Round(-120f);
             var path = Length(a) >= Length(b) ? a : b;
+            // On his own agent's NavMesh, so that nothing moves him when the agent comes on at the end of it (D-7).
+            var filter = new NavMeshQueryFilter { agentTypeID = m_ScarecrowAgent.agentTypeID, areaMask = NavMesh.AllAreas };
             for (int i = 0; i < path.Length; i++)
-                path[i].y = NavMesh.SamplePosition(path[i] + Vector3.up * start.y, out var ground, 2.5f, NavMesh.AllAreas) ? ground.position.y : start.y;
+            {
+                var above = path[i] + Vector3.up * start.y;
+                path[i] = NavMesh.SamplePosition(above, out var ground, 2.5f, filter) ? ground.position : above;
+            }
             return path;
         }
 
@@ -548,7 +553,7 @@ namespace YBR.Narrative
             yield return new WaitForSeconds(0.5f);
             m_TotoBark.Bark();
             yield return Conversation((Dorothy, L("ch2_dor_014")), (Scarecrow, L("ch2_sc_011")));
-            HangBasket(m_ScarecrowHand, m_Scarecrow);
+            yield return HandOverBasket();
             // He joins her for the rest of the road (on the big map he moves to the World scene, basket and all).
             WorldCast.Adopt(CastRole.Scarecrow, m_Scarecrow);
             m_ScarecrowFollower.enabled = true;
@@ -592,6 +597,59 @@ namespace YBR.Narrative
             if (GameSettings.UnlockAchievement("area_ahead"))
                 StartCoroutine(m_Hud.ShowAchievement(UI("ach_area_ahead")));
             yield return Musing(5f, (Scarecrow, L("ch2_sc_dead_end")));
+        }
+
+        /// <summary>He stands this far from her to take the basket (m).</summary>
+        const float k_HandOverGap = 0.85f;
+        /// <summary>The hands meet this high above her feet (m), and this far to the side their two hands are on (m).</summary>
+        const float k_HandOverHeight = 1.0f, k_HandOverSide = 0.14f;
+        /// <summary>How long the hands take to meet, and to go back down (s).</summary>
+        const float k_HandOverReach = 0.55f, k_HandOverBack = 0.6f;
+
+        /// <summary>
+        /// "Let me carry the basket": he steps up, she holds it out in her right hand, he bows a little and takes it by the
+        /// handle in his left. It used to jump across the gap between them.
+        /// </summary>
+        IEnumerator HandOverBasket()
+        {
+            var hers = m_Hand != null ? m_Hand.GetComponentInParent<Animator>() : null;
+            var his = m_ScarecrowHand != null ? m_ScarecrowHand.GetComponentInParent<Animator>() : null;
+            if (YBR.UI.Hud.SceneSkipping || m_Basket == null || hers == null || his == null || !m_ScarecrowAgent.isOnNavMesh)
+            {
+                HangBasket(m_ScarecrowHand, m_Scarecrow);
+                yield break;
+            }
+            var away = Flat(m_Scarecrow.position - m_Player.transform.position);
+            if (away.magnitude > k_HandOverGap + 0.1f)
+            {
+                var spot = m_Player.transform.position + away.normalized * k_HandOverGap;
+                float stops = m_ScarecrowAgent.stoppingDistance;
+                m_ScarecrowAgent.stoppingDistance = 0.05f;
+                m_ScarecrowAgent.SetDestination(spot);
+                yield return WaitUntilOrTimeout(() => PlanarDistance(m_Scarecrow.position, spot) < 0.15f, 3.5f);
+                m_ScarecrowAgent.ResetPath();
+                m_ScarecrowAgent.stoppingDistance = stops;
+            }
+            StartCoroutine(Face(m_Player.transform, m_Scarecrow.position, 0.3f));
+            yield return Face(m_Scarecrow, m_Player.transform.position, 0.3f);
+
+            var feet = m_Player.transform.position;
+            var between = Flat(m_Scarecrow.position - feet) * 0.5f;
+            var meet = feet + between + Vector3.up * k_HandOverHeight + m_Player.transform.right * k_HandOverSide;
+            if (m_Basket.TryGetComponent<CarriedBasket>(out var carried))
+                carried.enabled = false;
+            var her = ArmReach.On(hers, true);
+            her.Hold(m_Basket.transform, m_Hand, 0.25f);
+            her.Raise(meet, k_HandOverReach);
+            var him = ArmReach.On(his, false);
+            him.Raise(meet, k_HandOverReach);
+            StartCoroutine(Lean(14f, k_HandOverReach * 2f));
+            yield return new WaitForSeconds(k_HandOverReach + 0.1f);
+            her.LetGo();
+            HangBasket(m_ScarecrowHand, m_Scarecrow);
+            her.Lower(k_HandOverBack);
+            him.Lower(k_HandOverBack);
+            yield return new WaitForSeconds(k_HandOverBack);
         }
 
         /// <summary>
@@ -667,26 +725,31 @@ namespace YBR.Narrative
         /// <summary>How far down the old road (m) Toto barks and the Scarecrow wonders about it.</summary>
         const float k_WrongRemarkAt = 28f;
 
+        /// <summary>How far up the right road he wanders while he "can't help" (m past the fork).</summary>
+        const float k_UpTheRoad = 6f;
+
+        /// <summary>
+        /// Nothing stops her at the fork (D-6): the talk moves on by itself and she can walk off down either road while it does.
+        /// She can see the two roads for herself, and he wanders a few steps up the right one saying he has no idea.
+        /// </summary>
         IEnumerator TheFork()
         {
-            SetPlayerControl(false);
             StartCoroutine(WatchTheOldRoad());
-            yield return FaceEachOther();
-            yield return Conversation((Dorothy, L("ch2_dor_015")));
+            m_Hud.SetObjective(L("ch2_obj_choose"));
+            // Walking with her he roams 2-9 m round her (PartyStroll); to talk he keeps close.
+            m_ScarecrowFollower.Spread = 0f;
+            yield return Musing(4.5f, (Dorothy, L("ch2_dor_015")));
             ShowFace(FaceExpression.Face.Sad);                // "I have no brains, so I can't help."
-            yield return Conversation((Scarecrow, L("ch2_sc_012")));
-            // He looks down the right road while he "doesn't help", thinking it through after all.
+            yield return Musing(4.5f, (Scarecrow, L("ch2_sc_012")));
             ShowFace(FaceExpression.Face.Thinking);
             if (m_RightRoad != null)
-                yield return Face(m_Scarecrow, m_RightRoad.PointAt(Mathf.Min(m_ForkAlong + 8f, m_RightRoad.Length)), 0.6f);
-            yield return Conversation((Scarecrow, L("ch2_sc_013")), (Scarecrow, L("ch2_sc_014")));
+                m_ScarecrowFollower.MoveTo(m_RightRoad.PointAt(Mathf.Min(m_ForkAlong + k_UpTheRoad, m_RightRoad.Length)), false);
+            yield return Musing(4.5f, (Scarecrow, L("ch2_sc_013")), (Scarecrow, L("ch2_sc_014")));
             ShowFace(FaceExpression.Face.Smile);
-            yield return FaceEachOther();
-            yield return Conversation((Dorothy, L("ch2_dor_016")));
-            SetPlayerControl(true);
+            yield return Musing(4.5f, (Dorothy, L("ch2_dor_016")));
+            m_ScarecrowFollower.Follow(m_Player.transform);
             StrollAgain();
 
-            m_Hud.SetObjective(L("ch2_obj_choose"));
             while (true)
             {
                 // The old road looks like the way on for a good while before anyone remarks on it (the user, 2026-11-02).
@@ -695,20 +758,16 @@ namespace YBR.Narrative
                     break;
                 // The old road: Toto barks, the Scarecrow wonders aloud, and they come back to try again.
                 m_TotoBark.Bark();
-                m_Hud.Say(Scarecrow, L("ch2_hint_wrong"), 6f);
+                yield return Musing(6f, (Scarecrow, L("ch2_hint_wrong")));
                 yield return WaitUntilOrTimeout(() => WrongAlong(m_Player.transform.position) < 5f || RightAlong(m_Player.transform.position) > 8f, 600f);
             }
-            m_Hud.ClearObjective();
 
-            // The theme, the first time: he worked it out, and thinks it was luck.
-            SetPlayerControl(false);
-            yield return FaceEachOther();
+            // The theme, the first time: he worked it out, and thinks it was luck. They say it walking; she has chosen and is on her way.
+            m_Hud.SetObjective(L("ch2_obj_forest"));
             AudioDirector.PlayAt("SFX-25", m_Scarecrow.position, 0.5f);
             ShowFace(FaceExpression.Face.Happy);              // "What luck! If only I had brains."
-            yield return Conversation((Scarecrow, L("ch2_sc_015")), (Dorothy, L("ch2_dor_017")));
+            yield return Musing(4f, (Scarecrow, L("ch2_sc_015")), (Dorothy, L("ch2_dor_017")));
             ShowFace(FaceExpression.Face.Smile);
-            SetPlayerControl(true);
-            StrollAgain();
         }
 
         /// <summary>After a talk he goes back to roaming round her.</summary>
