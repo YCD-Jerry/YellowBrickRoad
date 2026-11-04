@@ -16,6 +16,9 @@ from ec_street import house, shop
 from ec_props import street_arch, street_lamp, bench, tree_tub, fountain
 from ec_palace import palace_portal, palace_body, palace_leaf, domed_pavilion, low_range, high_block, turret
 from ec_wall import wall_piece
+from ec_dress import topiary_cone, topiary_ball
+from ec_carts import cart
+from ec_gate import gate_frame, gate_leaf, gate_bell, gate_room, room_leaf, gate_lodge
 
 # name: (builder, kwargs). The builders all take q.
 PARTS = {
@@ -119,6 +122,20 @@ EXTRA["EC2_StreetArch"] = (street_arch, {}, (2, 1))
 EXTRA["EC2_StreetLamp"] = (street_lamp, {}, (2, 1))
 EXTRA["EC2_Bench"] = (bench, {}, (2,))
 EXTRA["EC2_TreeTub"] = (tree_tub, {}, (2, 1))
+EXTRA["EC2_TopiaryCone"] = (topiary_cone, {}, (2, 1))
+EXTRA["EC2_TopiaryBall"] = (topiary_ball, {}, (2, 1))
+EXTRA["EC2_GateFrame"] = (gate_frame, {}, (2, 1))
+EXTRA["EC2_LemonadeCart"] = (cart, dict(kind="lemonade"), (2, 1))
+EXTRA["EC2_PopcornCart"] = (cart, dict(kind="popcorn"), (2, 1))
+EXTRA["EC2_HatCart"] = (cart, dict(kind="hats"), (2, 1))
+EXTRA["EC2_Handcart"] = (cart, dict(kind="hand"), (2, 1))
+EXTRA["EC2_GateLeafW"] = (gate_leaf, dict(side=-1), (2,))
+EXTRA["EC2_GateLeafE"] = (gate_leaf, dict(side=1), (2,))
+EXTRA["EC2_GateBell"] = (gate_bell, {}, (2,))
+EXTRA["EC2_GateRoom"] = (gate_room, {}, (2,))
+EXTRA["EC2_Lodge"] = (gate_lodge, {}, (2, 1))
+EXTRA["EC2_RoomLeafW"] = (room_leaf, dict(side=-1), (2,))
+EXTRA["EC2_RoomLeafE"] = (room_leaf, dict(side=1), (2,))
 EXTRA["EC2_FountainCourt"] = (fountain, dict(r=3.0, tiers=3), (2, 1))
 EXTRA["EC2_FountainStreet"] = (fountain, dict(r=1.5, tiers=2), (2, 1))
 EXTRA["EC2_WallPiece"] = (wall_piece, {}, (2, 1, 0))

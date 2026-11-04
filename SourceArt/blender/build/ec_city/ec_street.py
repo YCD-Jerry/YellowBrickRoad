@@ -9,6 +9,7 @@ from ec_kit import (MB, P, lathe, plan_sweep, rect_plan, cap, wall, move, wbox, 
                     finial, egg, ribs, ribbon, spiral, between, arch_top, wall_with_hole, frieze)
 from ec_palace import pilaster, facade_bay, balustrade, _graft
 from ec_towers import tower
+from ec_dress import balconette, window_box, awning_over, wall_lantern, banner
 
 STYLES = [
     dict(window="keel", upper="round", roof="mansard", wall="EC_Marble"),
@@ -103,8 +104,11 @@ def roof(mb, w, d, z, kind, q):
         lid = min(w, d) * 0.3
         cap(mb, rect_plan(-w / 2 + lid, -d / 2 + lid, w / 2 - lid, d / 2 - lid), z + 1.6, "EC_DomeTile")
         mb.push(wall(0.0, -d / 2, z, 0.0, -1.0))
+        below = 0.0
         for i, (half, top) in enumerate(((w * 0.32, 0.8), (w * 0.22, 1.5), (w * 0.12, 2.2))):
-            wbox(mb, -half, half, 0.0, top, 0.0, 0.24, "EC_Marble", chamfer=0.05)
+            # Each step starts where the last stops: from the same height their fronts lay in one plane and flickered.
+            wbox(mb, -half, half, below, top, 0.0, 0.24, "EC_Marble", chamfer=0.05)
+            below = top + 0.1
             wbox(mb, -half - 0.05, half + 0.05, top, top + 0.1, 0.0, 0.3, "EC_Trim", chamfer=0.02)
         gem(mb, 0.0, 1.45, 0.26, 0.5, w0=0.24, proud=0.1, rim=0.05)
         mb.pop()
@@ -145,6 +149,33 @@ def house(name, w, d, h, floors, style=0, door=True, q=2):
     for i in range(bays + 1):
         u = -w / 2 + b * i
         pilaster(mb, u, ground if i not in (0, bays) else 0.0, body, 0.3 if i not in (0, bays) else 0.42, 0.12, q)
+    # What people have hung on it. Windows are as facade_bay cut them.
+    which = style % 3
+    for i in range(bays):
+        u0 = -w / 2 + b * i
+        cu = u0 + b / 2
+        if not (door and i == mid):
+            ww = b * 0.5
+            sill0 = ground * 0.22
+            if which == 0:
+                awning_over(mb, u0 + 0.12, u0 + b - 0.12, ground - 0.26, 1.05, 0.62, q)
+            elif which == 1 and q >= 1:
+                window_box(mb, cu, ww, sill0, q)
+        for f in range(1, floors):
+            v0 = ground + upper * (f - 1)
+            sill = v0 + upper * 0.14
+            ww = b * 0.46
+            if (i + f + which) % 2 == 0:
+                balconette(mb, cu, ww, sill, q)
+            elif q >= 1:
+                window_box(mb, cu, ww, sill, q)
+    if q >= 1:
+        for i in range(1, bays):
+            if (i + which) % 2 == 1:
+                wall_lantern(mb, -w / 2 + b * i, ground - 0.5, q)
+    if which == 2 and floors >= 2:
+        for u in (-w / 2, w / 2):
+            banner(mb, u, body - 1.0, min(3.4, body - ground + 0.6), q)
     mb.pop()
     for a, c, e, nx, ny in ((w / 2, -w / 2, d / 2, 0.0, 1.0), (-d / 2, d / 2, -w / 2, -1.0, 0.0), (d / 2, -d / 2, w / 2, 1.0, 0.0)):
         length = abs(c - a)

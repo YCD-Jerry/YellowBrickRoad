@@ -167,7 +167,7 @@ save("T_EC_Ashlar_Normal.png", normal_from(gaussian_filter(1 - np.clip((6.0 - d_
 # ---- The same blocks in clean ivory, for the palace: taking the colour out of the green marble left dirty stains.
 course = (yy3 / N * 4).astype(int)
 ivory_t = np.clip(0.62 + 0.14 * wnoise(N, 120, 22) + 0.14 * (block_tone - 0.5), 0, 1)
-ivory = ramp(ivory_t, [(0.0, (0.72, 0.68, 0.56)), (0.6, (0.87, 0.83, 0.7)), (1.0, (0.96, 0.93, 0.82))])
+ivory = ramp(ivory_t, [(0.0, (0.74, 0.71, 0.62)), (0.6, (0.88, 0.85, 0.76)), (1.0, (0.96, 0.94, 0.87))])
 vein_i = veins(N, 26, 0.9)
 ivory = ivory * (1 - vein_i[..., None] * 0.2)
 ivory = ivory * (1 - joint[..., None] * 0.55) * (1 + arris[..., None] * 0.04)
@@ -176,7 +176,7 @@ save("T_EC_AshlarPale_BaseColor.png", ivory)
 # ---- Polished stone with no blocks, grey, for tinting: ivory trim, verde, jade. Warm veins against a slight cloud.
 vein2 = veins(N, 51, 0.8)
 cloud2 = 0.5 + 0.24 * wnoise(N, 110, 52) + 0.1 * wnoise(N, 30, 53)
-polished = np.clip(0.8 + (cloud2 - 0.5) * 0.3 - vein2 * 0.26, 0, 1)
+polished = np.clip(0.84 + (cloud2 - 0.5) * 0.08 - vein2 * 0.12, 0, 1)
 save("T_EC_Veins_BaseColor.png", np.dstack((polished, polished * 0.985, polished * 0.95)))
 
 # ---- The pavement. Book XI: "a pavement of the same green marble, and where the blocks were joined together were rows of emeralds, set closely,
@@ -220,6 +220,26 @@ Image.fromarray((np.dstack((np.clip(pave, 0, 1), gem_mask)) * 255 + 0.5).astype(
 bump = np.clip(groove / JOINT, 0, 1) * 0.5
 bump = np.maximum(bump, gem_mask * (0.25 + 0.75 * np.sqrt(np.clip(1 - (r_bead / 11.0) ** 2, 0, 1))) * in_row)
 save("T_EC_Pave_Normal.png", normal_from(gaussian_filter(bump, 0.7), 5.0))
+
+# ---- Leaves: 8 x 8 opaque cells, rows 0-3 of the image's bottom deep cypress, rows 4-7 bright box. A midrib, darker at the root, lighter at the tip, a sunny side.
+LS = 1024
+c = LS // 8
+leafmap = np.zeros((LS, LS, 3), dtype=np.float32)
+g5 = np.random.default_rng(55)
+yl, xl = np.mgrid[0:c, 0:c].astype(np.float32)
+fxl, fyl = xl / c, yl / c        # 0 at the cell's left and top
+for row in range(8):
+    for col in range(8):
+        deep = row < 4
+        t_ = g5.random()
+        tone = ramp(np.array([[t_]], dtype=np.float32), [(0.0, (0.05, 0.22, 0.12)), (0.5, (0.09, 0.32, 0.15)), (1.0, (0.15, 0.42, 0.18))] if deep else [(0.0, (0.2, 0.46, 0.14)), (0.5, (0.32, 0.58, 0.18)), (1.0, (0.48, 0.7, 0.24))])[0, 0]
+        along = 1.0 - fyl       # 0 at the root, which is at the bottom of the cell as the image is stored
+        cell = tone[None, None, :] * (0.72 + 0.5 * along[..., None]) * (0.92 + 0.16 * fxl[..., None])
+        rib = np.exp(-(np.abs(fxl - 0.5) / 0.025) ** 2)[..., None]
+        cell = cell * (1 - rib * 0.3) + np.array((0.62, 0.74, 0.34), dtype=np.float32) * rib * 0.3
+        y0 = LS - (row + 1) * c
+        leafmap[y0:y0 + c, col * c:(col + 1) * c] = cell
+save("T_EC_Leaf_BaseColor.png", leafmap)
 
 # ---- The inside of the crystals: long fracture planes and soft clouds. Grey, tiling. The shader multiplies two looks along the refracted ray.
 n3 = 1024

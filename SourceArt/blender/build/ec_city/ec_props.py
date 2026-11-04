@@ -47,7 +47,7 @@ def street_arch(name, q=2):
     bk = [mb.v(p[0], depth / 2, p[1]) for p in hole]
     for i in range(1, n_pts):
         j = (i + 1) % n_pts
-        mb.face([fr[i], bk[i], bk[j], fr[j]], "EC_Marble")
+        mb.face([fr[i], fr[j], bk[j], bk[i]], "EC_Marble")
     for side in (-1, 1):
         mb.push(wall(side * outer, 0.0, 0.0, side * 1.0, 0.0))
         wbox(mb, -depth / 2, depth / 2, 0.0, top, -0.02, 0.0, "EC_Marble")

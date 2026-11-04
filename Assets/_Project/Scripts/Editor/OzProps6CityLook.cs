@@ -18,7 +18,7 @@ namespace YBR.EditorTools
         /// <summary>The sky, the sun, the ambient and the haze of Chapter 6, over what OzLight set.</summary>
         static void City2Sky(Light sun)
         {
-            sun.color = new Color(1f, 0.92f, 0.74f);
+            sun.color = new Color(1f, 0.94f, 0.8f);
             sun.intensity = 2.7f;
 
             string path = k_MaterialDir + "/Ch6_Sky.mat";
@@ -130,6 +130,11 @@ namespace YBR.EditorTools
             if (!City2Ready)
                 return;
             ProjectSetup.EnsureFolder(k_City2ProbeDir);
+            // Only when the look has changed (ec2_round.ps1 -Probes leaves this file): rewriting them on every rebuild now and then met a file still
+            // mapped, and Unity's modal 'Opening file failed' froze the editor for everyone. A stale reflection hurts nothing.
+            const string k_RebakeMark = "Temp/ybr_rebake_probes";
+            bool rebake = System.IO.File.Exists(k_RebakeMark);
+            System.IO.File.Delete(k_RebakeMark);
             bool wasAsync = ShaderUtil.allowAsyncCompilation;
             ShaderUtil.allowAsyncCompilation = false;       // or the bake takes the flat cyan placeholder for the walls
             try
@@ -152,12 +157,13 @@ namespace YBR.EditorTools
                     probe.nearClipPlane = 0.3f;
                     probe.farClipPlane = 1500f;
                     string path = $"{k_City2ProbeDir}/{name}.exr";
-                    if (!Lightmapping.BakeReflectionProbe(probe, path))
+                    if ((rebake || AssetDatabase.LoadAssetAtPath<Cubemap>(path) == null) && !Lightmapping.BakeReflectionProbe(probe, path))
                     {
                         Debug.LogError($"[YBR] Could not bake {name}");
                         return null;
                     }
-                    AssetDatabase.ImportAsset(path);
+                    if (rebake)
+                        AssetDatabase.ImportAsset(path);
                     var cube = AssetDatabase.LoadAssetAtPath<Cubemap>(path);
                     probe.mode = ReflectionProbeMode.Custom;
                     probe.customBakedTexture = cube;

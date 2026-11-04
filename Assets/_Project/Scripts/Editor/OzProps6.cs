@@ -615,11 +615,12 @@ namespace YBR.EditorTools
             if (piece != Vector3.zero)
             {
                 // The city's wall runs in to the plates behind the gate's wings, or daylight shows between them.
-                float gateHalf = City2Ready ? 5.3f : gateFrameSize != Vector3.zero ? gateFrameSize.x / 2f : 4f;
+                float gateHalf = City2GateIn ? k_City2GateNotch : City2Ready ? 5.3f : gateFrameSize != Vector3.zero ? gateFrameSize.x / 2f : 4f;
                 Run(new Vector3(-k_CityHalfWidth, 0f, 0f), new Vector3(-gateHalf, 0f, 0f), 180f);
                 Run(new Vector3(gateHalf, 0f, 0f), new Vector3(k_CityHalfWidth, 0f, 0f), 180f);
                 // The city's wall is drawn open at its ends, for pieces to meet: closed here, beside the gate, or you see through it.
-                if (City2Ready)
+                // (The modelled gate closes them itself.)
+                if (City2Ready && !City2GateIn)
                     foreach (float side in new[] { -1f, 1f })
                     {
                         var end = Slab("WallEnd", walls, new Vector3(side * (gateHalf + 0.25f), 4.1f, 0f), new Vector3(0.5f, 8.2f, 5.2f), "EmeraldDark", null, collider: true);
@@ -685,12 +686,15 @@ namespace YBR.EditorTools
             // 0.8 x 1.5 m and it is 3.8 m deep (the commander's call: an outside look only). One box.
             var gatehouse = new GameObject("EC_GateRoom_Lodge") { layer = k_HouseLayer };
             gatehouse.transform.SetParent(walls);
-            gatehouse.transform.SetPositionAndRotation(OnGround6(-10.5f, -(k_WallThick + 0.25f) - 1.9f), Quaternion.Euler(0f, 180f, 0f));
-            var lodge = Ch6Model(gatehouse.transform, "EC_GateRoom");
+            // West of the modelled gate's turret, and modelled itself (ec_gate.gate_lodge, its back on the wall) when that is in.
+            gatehouse.transform.SetPositionAndRotation(City2GateIn ? OnGround6(-14.6f, -4f) : OnGround6(-10.5f, -(k_WallThick + 0.25f) - 1.9f), Quaternion.Euler(0f, 180f, 0f));
+            var lodge = City2GateIn ? City2Model(gatehouse.transform, "EC2_Lodge", gatehouse.transform.position, 0f) : Ch6Model(gatehouse.transform, "EC_GateRoom");
             if (lodge != null)
                 FitBox(gatehouse.transform, lodge);
             else
                 Object.DestroyImmediate(gatehouse);
+            if (City2GateIn)
+                return BuildCity2Gate(gate.transform);
             var frame = Ch6Model(gate.transform, "EC_CityGate_Frame", 180f, texture: "EC_CityGate");
             if (frame != null)
             {
@@ -787,6 +791,8 @@ namespace YBR.EditorTools
             {
                 var wall = Slab(name, room.transform, local, size, "EmeraldStone", null, collider: true);
                 wall.layer = k_HouseLayer;
+                if (City2GateIn)
+                    wall.GetComponent<Renderer>().enabled = false;
                 return wall;
             }
             // With the Tripo gate its frame (back face z 0.99) is the room's south wall: the side walls and roof
@@ -807,15 +813,21 @@ namespace YBR.EditorTools
             Wall("NorthWallE", new Vector3(2.25f, height / 2f, half + thick / 2f), new Vector3(1.5f, height, thick));
             Wall("NorthLintel", new Vector3(0f, (height + 4f) / 2f, half + thick / 2f), new Vector3(3f, height - 4f, thick));
             Wall("Roof", new Vector3(0f, height + thick / 2f, middle), new Vector3(half * 2f + thick * 2f, thick, length));
-            for (float y = 1.5f; y <= 6f; y += 1.5f)
+            for (float y = 1.5f; y <= 6f && !City2GateIn; y += 1.5f)
                 foreach (float side in new[] { -1f, 1f })
                     for (float z = -2f; z <= 2f; z += 2f)
                         Slab("Emerald", room.transform, new Vector3(side * (half - 0.02f), y, z), new Vector3(0.04f, 0.4f, 0.4f), "EmeraldGlass").layer = k_HouseLayer;
             var innerLeaves = DoorLeaves("InnerLeaf", room.transform, room.transform.position + new Vector3(0f, k_StreetTop, half + thick / 2f), 3f, 4f, 0.2f, "EmeraldDark");
-            RoomLight6("Light", room.transform, room.transform.position + new Vector3(0f, 4.5f, 0f), 9f, 1.4f, new Color(0.75f, 1f, 0.85f));
+            RoomLight6("Light", room.transform, room.transform.position + new Vector3(0f, City2GateIn ? 5.2f : 4.5f, 0f), 9f, 1.4f, new Color(0.75f, 1f, 0.85f));
 
             // The table (asset list: 一张桌) and the chest.
-            StoneProp("Table", room.transform, OnStreet6(-2.1f, 4.9f), 0f, new Vector3(1.2f, 0.8f, 0.8f), "Ch6_Wood");
+            var table = StoneProp("Table", room.transform, OnStreet6(-2.1f, 4.9f), 0f, new Vector3(1.2f, 0.8f, 0.8f), "Ch6_Wood");
+            if (City2GateIn)
+            {
+                foreach (var part in table.GetComponentsInChildren<Renderer>())
+                    part.enabled = false;
+                DressCity2Room(room.transform, innerLeaves);
+            }
             var chest = new GameObject("EC_SpectacleChest") { layer = k_HouseLayer };
             chest.transform.SetParent(city);
             chest.transform.SetPositionAndRotation(OnStreet6(2.1f, 4.9f), Quaternion.Euler(0f, -90f, 0f));
@@ -1006,12 +1018,17 @@ namespace YBR.EditorTools
             // Clear of the lamps at z 50 and the handcart at 47. A low stone tub with a gold rim and a young tree of the
             // forest's own in it. Tub and trunk solid.
             var grove = new Forest(furniture, seed + 5, (x, z) => OnStreet6(x, z).y + 0.55f, null, null);
+            int planted = 0;
             foreach (var (x, z) in new[] { (-4.4f, 20f), (4.4f, 20f), (-4.4f, 32f), (4.4f, 44f), (-4.4f, 45.5f), (4.4f, 45.5f) })
             {
                 var planter = StoneProp("EC_PlanterTree", furniture, OnStreet6(x, z), 0f, new Vector3(1.1f, 0.55f, 1.1f));
                 Slab("Rim", planter, new Vector3(0f, 0.57f, 0f), new Vector3(1.16f, 0.05f, 1.16f), "EmeraldGold").layer = k_HouseLayer;
-                City2Dress(planter, "EC2_TreeTub");
-                grove.Tree(OnStreet6(x, z), 0.42f);
+                // Clipped trees (ART-150) rather than wild ones in tubs: the same solid tub, and nothing else solid.
+                if (!City2Dress(planter, planted++ % 3 == 1 ? "EC2_TopiaryBall" : "EC2_TopiaryCone"))
+                {
+                    City2Dress(planter, "EC2_TreeTub");
+                    grove.Tree(OnStreet6(x, z), 0.42f);
+                }
             }
             Fountain6("EC_Fountain_Street", furniture, OnStreet6(0f, 30f), 1.5f, 2f);
             Fountain6("EC_CourtyardFountain", furniture, OnStreet6(0f, 62f), 3f, 4f);
@@ -1019,7 +1036,8 @@ namespace YBR.EditorTools
             // The lemonade cart (EC_LemonadeCart 1.6 x 0.9 x 1.4), its seller and the child with the green penny; a handcart.
             var cart = StoneProp("EC_LemonadeCart", furniture, OnStreet6(3.4f, 40f), 90f, new Vector3(1.6f, 0.9f, 0.9f), "Ch6_Wood");
             // The Tripo cart (1.6 x 1.5 x 1.0) when it is in: the box's look gives way to it, one box round it.
-            var cartModel = Ch6Model(cart, "EC_LemonadeCart");
+            // The modelled cart before it: its selling side to the street, one box round it the same way.
+            var cartModel = City2Model(cart, "EC2_LemonadeCart", cart.position, -90f) ?? Ch6Model(cart, "EC_LemonadeCart");
             if (cartModel != null)
             {
                 var placeholder = cart.Find("Body");
@@ -1042,18 +1060,18 @@ namespace YBR.EditorTools
             foreach (float x in new[] { -0.5f, 0.5f })
                 Cyl("Wheel", handcart, new Vector3(x, 0.3f, 0f), 0.3f, 0.1f, "EmeraldDark", new Vector3(0f, 0f, 90f)).layer = k_HouseLayer;
             // Book XI: "men and women... some selling, green pop-corn..." Until the handcart's own model: more of the cart model.
-            void CartLook(Transform box, float yaw)
+            void CartLook(Transform box, float yaw, string modelled)
             {
-                var look = Ch6Model(box, "EC_LemonadeCart", yaw);
+                var look = City2Model(box, modelled, box.position, -box.eulerAngles.y) ?? Ch6Model(box, "EC_LemonadeCart", yaw);
                 if (look == null)
                     return;
                 foreach (var child in box.GetComponentsInChildren<Renderer>())
                     if (child.name == "Body" || child.name == "Wheel")
                         child.enabled = false;
             }
-            CartLook(handcart, 0f);
-            CartLook(StoneProp("EC_PopcornCart", furniture, OnStreet6(-9f, 55f), 40f, new Vector3(1.6f, 0.9f, 0.9f), "Ch6_Wood"), 0f);
-            CartLook(StoneProp("EC_HatCart", furniture, OnStreet6(9.5f, 66f), -130f, new Vector3(1.6f, 0.9f, 0.9f), "Ch6_Wood"), 0f);
+            CartLook(handcart, 0f, "EC2_Handcart");
+            CartLook(StoneProp("EC_PopcornCart", furniture, OnStreet6(-9f, 55f), 40f, new Vector3(1.6f, 0.9f, 0.9f), "Ch6_Wood"), 0f, "EC2_PopcornCart");
+            CartLook(StoneProp("EC_HatCart", furniture, OnStreet6(9.5f, 66f), -130f, new Vector3(1.6f, 0.9f, 0.9f), "Ch6_Wood"), 0f, "EC2_HatCart");
             // Citizens (EC_Citizen_M / _F), about the street and the square; the director moves them off when the Lion comes.
             var people = new GameObject("Citizens").transform;
             people.SetParent(city);

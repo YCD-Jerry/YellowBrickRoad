@@ -34,6 +34,11 @@ namespace YBR.EditorTools
 
         static bool City2Ready => AssetDatabase.LoadAssetAtPath<TextAsset>(k_City2Art + "/EC2_Layout.json") != null;
 
+        /// <summary>The modelled city gate (ec_gate.py). Without its file the Tripo gate and its patches are built as before.</summary>
+        static bool City2GateIn => City2Ready && AssetDatabase.LoadAssetAtPath<GameObject>(k_City2Art + "/SM_EC2_GateFrame.fbx") != null;
+
+        const float k_City2GateNotch = 6.5f;
+
         static Dictionary<string, Material> s_City2Materials;
 
         /// <summary>The kit's materials by FBX slot name, all on YBR/OzCityStone.</summary>
@@ -89,26 +94,30 @@ namespace YBR.EditorTools
                 }
                 var ashlar = City2Texture(k_City2Art + "/T_EC_Ashlar_BaseColor.png", false, 2048);
                 var ashlarBump = City2Texture(k_City2Art + "/T_EC_Ashlar_Normal.png", true, 2048);
-                var marble = Stone("EC_Marble", ashlar, Color.white, 4.8f, 0.7f);
+                var marble = Stone("EC_Marble", ashlar, Color.white, 4.8f, 0.55f);
                 marble.SetTexture("_BumpMap", ashlarBump);
                 marble.SetFloat("_BumpScale", 1f);
                 var veins = City2Texture(k_City2Art + "/T_EC_Veins_BaseColor.png", false, 2048);
-                var jade = Stone("EC_Jade", veins, new Color(0.3f, 0.78f, 0.42f), 7f, 0.82f);
-                jade.SetColor("_Glow", new Color(0.08f, 0.42f, 0.22f));
+                var jade = Stone("EC_Jade", ashlar, new Color(0.8f, 0.92f, 0.82f), 4.8f, 0.55f);
+                jade.SetTexture("_BumpMap", ashlarBump);
+                jade.SetFloat("_BumpScale", 1f);
+                jade.SetColor("_Glow", new Color(0.03f, 0.16f, 0.08f));
                 jade.SetFloat("_GlowPower", 2.4f);
-                Stone("EC_Trim", veins, new Color(1.04f, 0.97f, 0.78f), 3f, 0.6f);
+                // Cream in the shade too: its lift is warm, not the city's green, or every moulding out of the sun went olive.
+                Stone("EC_Trim", veins, new Color(1.04f, 0.99f, 0.86f), 3f, 0.6f).SetColor("_Lift", new Color(0.17f, 0.15f, 0.1f));
                 var ivory = Stone("EC_Ivory", City2Texture(k_City2Art + "/T_EC_AshlarPale_BaseColor.png", false, 2048), Color.white, 4.8f, 0.62f);
+                ivory.SetColor("_Lift", new Color(0.17f, 0.15f, 0.1f));
                 ivory.SetTexture("_BumpMap", ashlarBump);
                 ivory.SetFloat("_BumpScale", 1f);
-                Stone("EC_Verde", veins, new Color(0.04f, 0.34f, 0.17f), 3f, 0.88f);
+                Stone("EC_Verde", veins, new Color(0.04f, 0.34f, 0.17f), 3f, 0.66f);
                 Stone("EC_Deep", Texture2D.whiteTexture, new Color(0.025f, 0.1f, 0.07f), 0f, 0.4f);
                 // Real metal now that the probes give it a sky to reflect, with a little warmth of its own in the shade.
                 var gold = Stone("EC_Gold", Texture2D.whiteTexture, new Color(1f, 0.68f, 0.24f), 0f, 0.76f);
                 gold.SetFloat("_Metallic", 0.85f);
                 gold.SetColor("_Emission", new Color(0.08f, 0.05f, 0.012f));
                 var quarries = City2Texture(k_City2Art + "/T_EC_Quarries_BaseColor.png", false, 1024);
-                var glass = Glass("EC_Glass", quarries, Color.white, 0f, 12f, 0.5f, 0.9f, 0f, 1.5f, 10f, 500f, 0.1f, 0f, 1f);
-                glass.SetTextureScale("_BaseMap", new Vector2(0.7f, 0.7f));
+                var glass = Glass("EC_Glass", quarries, Color.white, 0f, 12f, 0.5f, 0.9f, 0f, 1.5f, 2.5f, 500f, 0.1f, 0f, 1f);
+                glass.SetTextureScale("_BaseMap", new Vector2(1.5f, 1.5f));
                 glass.SetFloat("_Room", 1f);
                 var emerald = Glass("EC_Emerald", Texture2D.whiteTexture, new Color(0.012f, 0.52f, 0.2f), 0f, 1.1f, 0.06f, 1.5f, 1.1f, 1.2f, 24f, 300f, 1.3f, 1.2f, 0.5f);
                 emerald.SetColor("_Pale", new Color(0.46f, 1f, 0.66f).gamma);
@@ -117,6 +126,9 @@ namespace YBR.EditorTools
                 var mosaic = Glass("EC_Mosaic", City2Texture(k_City2Art + "/T_EC_Mosaic_BaseColor.png", false, 4096), new Color(1.25f, 1.25f, 1.25f), 0f, 30f, 3.5f, 1.25f, 0.5f, 1.1f, 1.6f, 900f, 0.4f, 0.9f, 0.3f);
                 mosaic.SetColor("_Pale", new Color(0.4f, 1f, 0.62f).gamma);
                 mosaic.SetColor("_Emission", new Color(0.004f, 0.045f, 0.02f));
+                var leaf = Stone("EC_Leaf", City2Texture(k_City2Art + "/T_EC_Leaf_BaseColor.png", false, 1024), Color.white, 0f, 0.28f);
+                leaf.SetFloat("_Breakup", 0f);
+                leaf.SetColor("_Lift", new Color(0.06f, 0.09f, 0.04f));
                 var crystal = Glass("EC_Crystal", Texture2D.whiteTexture, Color.white, 1f, 26f, 3.5f, 1.25f, 1.1f, 0.7f, 5f, 600f, 0.45f, 0.9f, 0.14f);
                 crystal.SetColor("_Deep", new Color(0.004f, 0.14f, 0.07f).gamma);
                 crystal.SetColor("_Mid", new Color(0.012f, 0.38f, 0.18f).gamma);
@@ -226,7 +238,12 @@ namespace YBR.EditorTools
                 float inner = 5.3f * (1f - k * 0.5f / rings);
                 float z0 = faceZ + deep * k / rings, z1 = faceZ + deep * (k + 1) / rings;
                 foreach (float side in new[] { -1f, 1f })
+                {
                     Solid("PortalPier", new Vector3(side * (inner + half) / 2f, height / 2f, (z0 + z1) / 2f), new Vector3(half - inner, height, z1 - z0));
+                    // This ring's base and shaft, on its step (ec_palace.portal), down to the next ring's width.
+                    float next = 5.3f * (1f - (k + 1) * 0.5f / rings) - 0.05f;
+                    Solid("PortalBase", new Vector3(side * (inner + next) / 2f, 4f, z1 - 0.22f), new Vector3(inner - next, 8f, 0.44f));
+                }
             }
             foreach (float side in new[] { -1f, 1f })
             {
@@ -306,6 +323,73 @@ namespace YBR.EditorTools
             model.transform.localRotation = Quaternion.identity;
             foreach (float side in new[] { -1f, 1f })
                 Slab("Pier", arch, new Vector3(side * 4.2f, 5f, 0f), new Vector3(1.4f, 10f, 1.5f), null, null, collider: true).GetComponent<Renderer>().enabled = false;
+        }
+
+        /// <summary>
+        /// The modelled city gate (ec_gate.py, ART-151): same opening, hinges and leaf thickness as the Tripo gate, so the director's swing and the gate room don't change.
+        /// Solid, boxes: each jamb and pillar back to the wall's inner face, each wing and its pier, the lintel; a capsule round each turret. The leaves as ever.
+        /// Not solid: the bell and its rope.
+        /// </summary>
+        static GateParts BuildCity2Gate(Transform gate)
+        {
+            // It stands across the road's end on purpose: RoadClearance would move it off its leaves.
+            RoadClearance.Allow(gate.gameObject);
+            City2Model(gate, "EC2_GateFrame", Vector3.zero, 0f);
+            void Solid(string name, Vector3 centre, Vector3 size)
+            {
+                var box = Slab(name, gate, centre, size, null, null, collider: true);
+                box.GetComponent<Renderer>().enabled = false;
+                box.layer = k_HouseLayer;
+            }
+            const float half = 2.15f, back = 0.99f, leafThick = 0.5f;
+            var leaves = new Transform[2];
+            for (int i = 0; i < 2; i++)
+            {
+                float side = i == 0 ? -1f : 1f;
+                Solid("GateJamb", new Vector3(side * 3.1f, 5f, 0.45f), new Vector3(1.9f, 10f, 3.3f));
+                Solid("GateWing", new Vector3(side * 5.275f, 5f, 0.775f), new Vector3(2.45f, 10f, 2.65f));
+                var foot = new GameObject("TowerFoot") { layer = k_HouseLayer };
+                foot.transform.SetParent(gate);
+                foot.transform.position = new Vector3(side * 8.6f, 0f, -2.1f);
+                var capsule = foot.AddComponent<CapsuleCollider>();
+                capsule.center = new Vector3(0f, 5f, 0f);
+                capsule.radius = 2.5f;
+                capsule.height = 10f + capsule.radius * 2f;
+                var hinge = new GameObject("GateLeaf" + (i == 0 ? "_Left" : "_Right")) { layer = k_IgnoreRaycastLayer };
+                hinge.transform.SetParent(gate);
+                hinge.transform.position = new Vector3(side * half, 0f, back - leafThick);
+                var leaf = City2Model(hinge.transform, i == 0 ? "EC2_GateLeafW" : "EC2_GateLeafE", hinge.transform.position, 0f);
+                FitBox(hinge.transform, leaf);
+                CarveLeaf(hinge.transform);
+                leaves[i] = hinge.transform;
+            }
+            Solid("GateLintel", new Vector3(0f, 10.75f, 0.45f), new Vector3(half * 2f + 0.1f, 6.5f, 3.3f));
+            // By itself so it can swing: its origin is the pivot on the bracket (ec_gate.BELL_AT).
+            City2Model(gate, "EC2_GateBell", new Vector3(4.56f, 4.62f, -0.75f), 0f);
+            var ring = Spot("RingBell", gate, new Vector3(3.6f, 1.2f, -2.2f), Ch6("ch6_prompt_bell"), 3.5f, null);
+            return new GateParts { Leaves = leaves, Bell = ring, BellRenderer = null };
+        }
+
+        /// <summary>
+        /// The room behind the gate, modelled (ec_gate.gate_room, ART-153), with its door's leaves. The old boxes stay as its walls, roof, table and leaves, solid and
+        /// unseen. New and solid: each pilaster. Not solid: the lamp, the gems, the floor's inlay.
+        /// </summary>
+        static void DressCity2Room(Transform room, Transform[] leaves)
+        {
+            City2Model(room, "EC2_GateRoom", Vector3.zero, 0f);
+            for (int i = 0; i < 2; i++)
+            {
+                foreach (var part in leaves[i].GetComponentsInChildren<Renderer>())
+                    part.enabled = false;
+                City2Model(leaves[i], i == 0 ? "EC2_RoomLeafW" : "EC2_RoomLeafE", leaves[i].position, 0f);
+            }
+            foreach (float side in new[] { -1f, 1f })
+                foreach (float z in new[] { 1.1f, 3.345f, 5.505f, 7.75f })
+                {
+                    var pier = Slab("RoomPilaster", room, room.InverseTransformPoint(new Vector3(side * 2.84f, 2.5f, z)), new Vector3(0.32f, 5f, 0.54f), null, null, collider: true);
+                    pier.GetComponent<Renderer>().enabled = false;
+                    pier.layer = k_HouseLayer;
+                }
         }
 
         /// <summary>The palace door's two leaves on their hinges, solid, swung by the director as the old boxes were.</summary>

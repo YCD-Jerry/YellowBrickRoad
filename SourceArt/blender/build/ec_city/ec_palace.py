@@ -214,6 +214,32 @@ def portal(mb, q):
                 my = (outer[i][1] + inner[i][1]) / 2
                 gem(mb, mx, my, 0.14 + 0.015 * (rings - k), 0.2 + 0.02 * (rings - k), w0=w1, proud=0.09, rim=0.03)
         sweep(mb, inner[1:], [(-0.05, w1), (-0.05, w1 + 0.16), (0.06, w1 + 0.16), (0.1, w1)], "EC_Gold", closed=False, smooth=False)
+    if q >= 1:
+        for k in range(rings):
+            u_out, u_in = arch_w * (1.0 - k * step) / 2, arch_w * (1.0 - (k + 1) * step) / 2
+            w_back = -d_step * (k + 1)
+            top_v = spring * (0.62 + 0.38 * (1.0 - (k + 1) * step))
+            for side in (-1, 1):
+                a, b = sorted((side * (u_in - 0.05), side * u_out))
+                wbox(mb, a, b, 0.0, 0.5, w_back, w_back + 0.42, "EC_Trim", chamfer=0.05)
+                a2, b2 = sorted((side * (u_in - 0.02), side * u_out))
+                wbox(mb, a2, b2, 0.5, 0.78, w_back, w_back + 0.34, "EC_Trim", chamfer=0.05)
+                wbox(mb, a2, b2, 0.78, 0.84, w_back, w_back + 0.36, "EC_Gold", chamfer=0.015)
+                wbox(mb, a2, b2, top_v - 0.72, top_v - 0.66, w_back, w_back + 0.36, "EC_Gold", chamfer=0.015)
+                wbox(mb, a2, b2, top_v - 0.66, top_v - 0.18, w_back, w_back + 0.33, "EC_Trim", chamfer=0.04)
+                wbox(mb, a, b, top_v - 0.18, top_v, w_back, w_back + 0.44, "EC_Trim", chamfer=0.05)
+                if q >= 2:
+                    cu_ = (a2 + b2) / 2
+                    gem(mb, cu_, top_v - 0.42, 0.09, 0.15, w0=w_back + 0.33, proud=0.06, rim=0.02)
+                    gem(mb, cu_, 0.27, 0.09, 0.14, w0=w_back + 0.42, proud=0.05, rim=0.02)
+                # The shaft.
+                u_mid = side * (u_out + u_in) / 2
+                w_mid = w_back + 0.17
+                shaft_mat = "EC_Verde" if k % 2 == 0 else "EC_Trim"
+                mb.push(lambda x_, y_, z_, u_mid=u_mid, w_mid=w_mid: (u_mid + x_, z_, w_mid - y_))
+                mid = (0.84 + top_v - 0.72) / 2
+                lathe(mb, P(shaft_mat).to(0.135, 0.84).to(0.115, 0.92).to(0.1, mid - 0.1).brk().m("EC_Gold").to(0.125, mid - 0.06).to(0.125, mid + 0.06).brk().m(shaft_mat).to(0.1, mid + 0.1).to(0.115, top_v - 0.8).to(0.135, top_v - 0.72), 12 if q >= 2 else 6, 0.0, 0.0, 0.0)
+                mb.pop()
     # The back of the recess, round the door: glass, leaded in a fan from the door's head.
     last = ring(rings)
     door = arch(DOOR_W, 0.0, DOOR_SPRING, DOOR_TOP, "round", n=14)
@@ -284,16 +310,34 @@ def portal(mb, q):
         a, b = sorted((side * pier_u0, side * pier_u1))
         v0, v1 = 1.9, outer_spring - 0.6
         wbox(mb, a, b, v0, v1, 0.0, 0.03, "EC_Verde")
+        tile = 7.0
+        mb.face([mb.v(a, v0, 0.034), mb.v(b, v0, 0.034), mb.v(b, v1, 0.034), mb.v(a, v1, 0.034)], "EC_Mosaic", uv=[(a / tile, v0 / tile), (b / tile, v0 / tile), (b / tile, v1 / tile), (a / tile, v1 / tile)])
         panel = [(a + (b - a) * i / 3, v0) for i in range(3)] + [(b, v0 + (v1 - v0) * i / 8) for i in range(8)] + [(b - (b - a) * i / 3, v1) for i in range(3)] + [(a, v1 - (v1 - v0) * i / 8) for i in range(8)]
-        sweep(mb, panel, [(-0.1, 0.03), (-0.07, 0.13), (0.0, 0.13), (0.05, 0.03)], "EC_Gold", smooth=False)
+        sweep(mb, panel, [(-0.12, 0.03), (-0.09, 0.14), (0.0, 0.14), (0.06, 0.03)], "EC_Gold", smooth=False)
         cu = (a + b) / 2
-        for vv, s_ in ((v0 + (v1 - v0) * 0.3, 0.42), (v0 + (v1 - v0) * 0.72, 0.58)):
-            gem(mb, cu, vv, s_ * 0.56, s_, w0=0.03, proud=0.12, rim=0.06)
+        vm = (v0 + v1) / 2
+        gem(mb, cu, vm, 0.46, 1.9, w0=0.03, proud=0.2, rim=0.08)
+        for vv in (vm - 2.55, vm + 2.55):
+            gem(mb, cu, vv, 0.2, 0.34, w0=0.03, proud=0.1, rim=0.04)
+        if q >= 2:
+            for s2 in (-1, 1):
+                pts = []
+                for i in range(15):
+                    t = i / 14
+                    pts.append((cu + s2 * (0.66 + 0.26 * sin(t * tau)), vm - 2.2 + 4.4 * t))
+                ribbon(mb, pts, 0.09, 0.05)
     # A hood of gold following the arch, and from each shoulder a long whiplash line of gold rising to the crown.
     outer_arch = ring(0)
     sweep(mb, outer_arch[2:-1], [(0.34, 0.0), (0.34, 0.1), (0.42, 0.14), (0.5, 0.1), (0.5, 0.0)], "EC_Gold", closed=False, smooth=False)
     sweep(mb, outer_arch[2:-1], [(0.5, 0.0), (0.5, 0.06), (0.74, 0.06), (0.74, 0.0)], "EC_Verde", closed=False, smooth=False)
     sweep(mb, outer_arch[2:-1], [(0.74, 0.0), (0.74, 0.08), (0.8, 0.08), (0.8, 0.0)], "EC_Gold", closed=False, smooth=False)
+    if q >= 2:
+        for i in range(3, len(outer_arch) - 2):
+            a_, b_ = outer_arch[i], outer_arch[i + 1]
+            du, dv = b_[0] - a_[0], b_[1] - a_[1]
+            length = (du * du + dv * dv) ** 0.5 or 1.0
+            # outer_arch runs up the right side, over the top and down: its outside is to the right of the direction it runs.
+            gem(mb, (a_[0] + b_[0]) / 2 + dv / length * 0.62, (a_[1] + b_[1]) / 2 - du / length * 0.62, 0.075, 0.075, w0=0.06, proud=0.05, rim=0.012)
     if q >= 1:
         for side in (-1, 1):
             pts = []
@@ -301,12 +345,13 @@ def portal(mb, q):
                 t = i / 18
                 pts.append((side * (7.9 - 5.4 * t ** 1.3 + 0.32 * sin(t * tau * 1.2)), outer_spring - 0.2 + 7.4 * t ** 0.85))
             pts += spiral(pts[-1][0] + side * 0.32, pts[-1][1], 0.32, 0.06, pi if side > 0 else 0.0, -side * 1.3, 10)[1:]
-            ribbon(mb, pts, 0.16, 0.05)
+            ribbon(mb, pts, 0.22, 0.06)
             if q >= 2:
-                for t0, length, lean in ((0.26, 1.5, 0.7), (0.52, 1.2, 0.6)):
+                for t0, length, lean in ((0.2, 1.7, 0.7), (0.42, 1.5, 0.65), (0.64, 1.1, 0.6)):
                     base = pts[int(18 * t0)]
                     leaf = [(base[0] + side * length * lean * sin(s_ * pi / 2), base[1] + length * s_) for s_ in [j / 6 for j in range(7)]]
-                    ribbon(mb, leaf, 0.1, 0.04)
+                    ribbon(mb, leaf, 0.13, 0.05)
+                    gem(mb, leaf[-1][0], leaf[-1][1] + 0.14, 0.08, 0.14, proud=0.06, rim=0.02)
     # The great gem under the crown, gold along the edge.
     gem(mb, 0.0, apex + 1.9, 0.86, 1.3, proud=0.42, rim=0.17)
     edge = list(top_edge)
@@ -424,7 +469,16 @@ def palace_leaf(name, side, q=2):
         # The pointed panel, raised a little.
         pw = half - 0.56
         cu = s * (half / 2 - 0.03)
-        pointed = arch(pw, 0.5, 5.6, 7.15, "lancet", n=10, cu=cu)
+        low0, low1 = 0.55, 3.0
+        wbox(mb, cu - pw / 2, cu + pw / 2, low0, low1, 0.0, 0.07, "EC_Verde", chamfer=0.05)
+        rect = [(cu - pw / 2 + pw * i / 4, low0) for i in range(4)] + [(cu + pw / 2, low0 + (low1 - low0) * i / 4) for i in range(4)] + [(cu + pw / 2 - pw * i / 4, low1) for i in range(4)] + [(cu - pw / 2, low1 - (low1 - low0) * i / 4) for i in range(4)]
+        sweep(mb, rect, [(-0.04, 0.0), (-0.03, 0.1), (0.03, 0.1), (0.05, 0.0)], "EC_Gold", smooth=False)
+        inner = [(cu - pw / 2 + 0.16 + (pw - 0.32) * i / 4, low0 + 0.16) for i in range(4)] + [(cu + pw / 2 - 0.16, low0 + 0.16 + (low1 - low0 - 0.32) * i / 4) for i in range(4)] + [(cu + pw / 2 - 0.16 - (pw - 0.32) * i / 4, low1 - 0.16) for i in range(4)] + [(cu - pw / 2 + 0.16, low1 - 0.16 - (low1 - low0 - 0.32) * i / 4) for i in range(4)]
+        sweep(mb, inner, [(-0.02, 0.07), (-0.015, 0.1), (0.015, 0.1), (0.02, 0.07)], "EC_Gold", smooth=False)
+        for i in range(5):
+            su = cu - pw / 2 + pw * (i + 0.5) / 5
+            wbox(mb, su - 0.055, su + 0.055, 3.2, 3.31, 0.0, 0.05, "EC_Gold", chamfer=0.02)
+        pointed = arch(pw, 3.5, 5.75, 7.15, "lancet", n=10, cu=cu)
         mb.face([mb.v(p[0], p[1], 0.03) for p in pointed], "EC_Verde")
         sweep(mb, pointed, [(0.0, 0.03), (0.03, 0.06), (0.06, 0.03), (0.08, 0.0)], "EC_Gold", smooth=False)
         # Gems round the head, between the line and the panel.
@@ -432,7 +486,7 @@ def palace_leaf(name, side, q=2):
             th = a_ * pi / 2
             gu, gv = s * (half - 0.46) * sin(th), DOOR_SPRING + (DOOR_TOP - DOOR_SPRING - 0.46) * cos(th)
             gem(mb, gu, gv, 0.09, 0.14, proud=0.05, rim=0.02)
-        gem(mb, cu, 2.0, 0.17, 0.3, w0=0.03, proud=0.07, rim=0.03)
+        gem(mb, cu, (low0 + low1) / 2, 0.2, 0.44, w0=0.07, proud=0.08, rim=0.03)
         # The great gem, half of it, on the meeting edge.
         rw, rh, gv0 = 0.42, 0.66, 4.3
         a0 = ccw([(0.0, gv0 - rh), (s * rw, gv0), (0.0, gv0 + rh)])
@@ -442,13 +496,13 @@ def palace_leaf(name, side, q=2):
             j = (i + 1) % 3
             mb.face([ring0[i], ring0[j], ring1[j], ring1[i]], "EC_Emerald")
         mb.face(ring1, "EC_Emerald")
-        sweep(mb, a0, [(0.0, 0.05), (0.0, 0.09), (0.05, 0.09), (0.07, 0.0)], "EC_Gold", smooth=False)
+        sweep(mb, a0, [(0.0, 0.05), (0.0, 0.09), (0.05, 0.09), (0.07, 0.0)], "EC_Gold", closed=False, smooth=False)
         # The pull: a gold rod with an emerald in it, standing off the leaf on two brackets.
-        u_pull = s * 0.62
-        wbox(mb, u_pull - 0.03, u_pull + 0.03, 2.9, 2.96, 0.0, 0.1, "EC_Gold")
-        wbox(mb, u_pull - 0.03, u_pull + 0.03, 3.64 + 1.4, 3.7 + 1.4, 0.0, 0.1, "EC_Gold")
+        u_pull = s * 0.125
+        wbox(mb, u_pull - 0.03, u_pull + 0.03, 1.0, 1.06, 0.0, 0.12, "EC_Gold")
+        wbox(mb, u_pull - 0.03, u_pull + 0.03, 2.5, 2.56, 0.0, 0.12, "EC_Gold")
         mb.push(lambda x_, y_, z_: (x_, z_, -y_))
-        lathe(mb, P("EC_Gold").to(0.0, 2.7).to(0.04, 2.86).to(0.028, 3.0).to(0.028, 3.72).brk().m("EC_Emerald").to(0.07, 3.84).to(0.07, 4.2).to(0.028, 4.34).brk().m("EC_Gold").to(0.028, 5.0).to(0.04, 5.2).to(0.0, 5.36), 8, u_pull, -0.1, 0.0)
+        lathe(mb, P("EC_Gold").to(0.0, 0.82).to(0.04, 0.92).to(0.028, 1.02).to(0.028, 1.34).brk().m("EC_Emerald").to(0.055, 1.44).to(0.055, 2.1).to(0.028, 2.2).brk().m("EC_Gold").to(0.028, 2.54).to(0.04, 2.66).to(0.0, 2.78), 10, u_pull, -0.12, 0.0)
         mb.pop()
         mb.pop()
         mb.pop()
