@@ -1,7 +1,7 @@
 - [Never recompile while playing](never-recompile-while-playing.md) — run D:\GameDev\_eval\guard.ps1 before any recompile/rebuild; stop if it fails
 - [GitHub is the backup](github-is-the-backup.md) — write all project knowledge into the repo and push after every commit; account may vanish
 - [Reply in Chinese](reply-in-chinese.md) — since 2026-10-27 evening replies are Chinese again; replaces the English-only rule
-- [No handmade characters or buildings](no-handmade-characters-or-buildings.md) — boxes as placeholders; characters and complex buildings come from Tripo
+- [Characters from Tripo, buildings from the 建模 session](no-handmade-characters-or-buildings.md) — user changed this 2026-11-04: Tripo only for characters; buildings and fine props modelled in Blender by the 建模 session
 - [Speech-to-text names](speech-to-text-names.md) — "Triple AI" = Tripo, "Cloud" = Claude, 多罗西 = 多萝西
 - [Walk animation standard](walk-animation-standard.md) — gaits must look normal: neutral Mixamo clips, stride matched to speed, modest arm swing (user 2026-10-27)
 - [Mixamo avatar T-pose](mixamo-avatar-tpose.md) — Mixamo clips Copy From Other Avatar (X Bot T-pose); per-file avatars broke every gait
@@ -11,6 +11,7 @@
 - [Three tries, then stop](three-tries-then-stop.md) — three versions without improvement: stop, report numbers to the commander, change approach
 - [Import Characters lock](import-characters-lock.md) — only the art-pipeline session (美术流水线) runs Import Characters, via import_characters.ps1 + import.lock; other sessions ask it; guard exit 5 = wait
 - [Commit by path in the shared index](shared-index-commit-by-path.md) — sessions share one git index; commit with explicit paths or check git diff --cached first
+- [No file over 50 MB](no-file-over-50mb.md) — check generated asset sizes before committing; one 105 MB file blocked every session's push on 2026-11-04
 - [README has no licence text](readme-no-licence-text.md) — never put licence/授权/权限/copyright content in README.md (user 2026-10-30)
 - [One editor, editor.lock](editor-lock-one-editor.md) — never start Unity; take editor.lock, guard.ps1 <name> (6 = wait), save all then run hand_back.cs (TEAM §6 rule 11)
 - [All-done report line](all-done-report-line.md) — when a big update round is fully done, end with 报告长官！所有任务已执行完毕！请指示！ as its own last paragraph
@@ -21,4 +22,6 @@
 - [No async readback in evals](no-async-readback-in-eval.md) — looped AsyncGPUReadback crashed the editor 2026-11-03; one-pixel ReadPixels, small batches, verify the active scene
 - [Stale skinning in edit-mode renders](camera-render-stale-skinning.md) — set forceMatrixRecalculationPerRender before sampling motion, or meshes keep their old pose
 - [Build throw, then Save dialog](build-throw-then-save-dialog.md) — invoke_menu says success even if the builder threw; SaveOpenScenes on Untitled opens a modal dialog that freezes the editor
+- [Shader globals outlive Play](shader-globals-outlive-play.md) — evals restore globals, runtime clears them at Play start; a stale storm made the woods shake (N-33)
 - [Story editor workflow](story-editor-workflow.md) — user edits story text in tools/story_editor; never close its black window; never overwrite their tsv edits; commander imports and commits
+- [Pick up Codex deliveries](pick-up-codex-deliveries.md) — keep watch_codex.sh running on open orders; review deliveries at once, don't wait to be told
