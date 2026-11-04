@@ -2427,7 +2427,7 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 截图摆不出、按描述画的：卡利达抬爪、多萝西的昏迷姿势。
 
 ### [ART-240] 序章第一页重画（序章，N-68）
-- 状态：v1 只退回多萝西的头发，等 v2 `concept/ART-240_ch0_intro1_v2.png`（2026-11-05，美术流水线），要求详见 CHANNEL.md。用户：要符合实际 3D 模型，不要这么灰。截图 `concept/ref/ART-240/`。对应 `ch0_intro_1`。输出 `concept/ART-240_ch0_intro1_v1.png`，3:2，1536×1024；通过后告诉序章，放 `Assets/_Project/Art/Narration/N_Intro1.png`。房子照现有 `SM_HouseExterior`，SM_HouseV2 到货后外观可能不一致。
+- 状态：v1 退回，整张重出 v2 `concept/ART-240_ch0_intro1_v2.png`（2026-11-05，美术流水线；总指挥指出画风和游戏有距离，我上一轮只对了要素）：水彩感、天太紫、木头太橙、表情略呆、头发。要求详见 CHANNEL.md。用户：要符合实际 3D 模型，不要这么灰。截图 `concept/ref/ART-240/`。对应 `ch0_intro_1`。输出 `concept/ART-240_ch0_intro1_v1.png`，3:2，1536×1024；通过后告诉序章，放 `Assets/_Project/Art/Narration/N_Intro1.png`。房子照现有 `SM_HouseExterior`，SM_HouseV2 到货后外观可能不一致。
 
 ### [ART-221a v3] 第二章首图（第二章）
 - 状态：已下单（2026-11-05，美术流水线），要求详见 CHANNEL.md。截图 `concept/ref/ART-221a/`，构图以 `ch2_road_corn_wide.png` 为准。输出 `concept/ART-221a_ch2_intro_v3.png`。用户：要素都对得上但样子完全不一样，不可接受。
