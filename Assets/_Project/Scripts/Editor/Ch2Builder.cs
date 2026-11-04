@@ -735,6 +735,7 @@ namespace YBR.EditorTools
                 CrowModel(crow.transform);          // the Tripo crow (ART-133) when it is in
                 crow.transform.localScale = Vector3.one * k_CrowSize;
                 FeetOnRoot(crow.transform);
+                CrowFlying(crow.transform);
                 crow.transform.SetParent(stalk, true);
                 crow.AddComponent<StalkBird>();
                 crows.Add(crow.transform);
@@ -748,6 +749,148 @@ namespace YBR.EditorTools
         const float k_CrowSize = 1.7f;
         /// <summary>A crow's feet sink this far into the tassel, which sways a little in the shader's wind (m).</summary>
         const float k_CrowSink = 0.04f;
+
+        /// <summary>
+        /// What makes a crow fly (N-80): its model's mesh with the Fly shape, and two wings for CrowFlight to bend. The mesh
+        /// has no bones and its wings are folded (ART-133 is a perched model). Not solid, ignored layer.
+        /// </summary>
+        static void CrowFlying(Transform crow)
+        {
+            var model = crow.Find("Model");
+            var filter = model != null ? model.GetComponentInChildren<MeshFilter>() : null;
+            if (filter == null)
+                return;
+            var skin = model.GetComponentInChildren<MeshRenderer>().sharedMaterial;
+            var shaped = CrowShapes(filter.sharedMesh, crow.worldToLocalMatrix * filter.transform.localToWorldMatrix, skin, out var shoulder);
+            Object.DestroyImmediate(model.gameObject);
+            var body = new GameObject("Flesh", typeof(SkinnedMeshRenderer)).GetComponent<SkinnedMeshRenderer>();
+            body.transform.SetParent(crow, false);
+            body.sharedMesh = shaped;
+            body.sharedMaterial = skin;
+            body.localBounds = new Bounds(new Vector3(0f, 0.15f, 0f), Vector3.one * 0.8f);
+            body.updateWhenOffscreen = true;
+            var flight = crow.gameObject.AddComponent<CrowFlight>();
+            Set(flight, "m_Body", body);
+            Set(flight, "m_WingLeft", CrowWing(crow, "WingLeft"));
+            Set(flight, "m_WingRight", CrowWing(crow, "WingRight"));
+            var serialized = new SerializedObject(flight);
+            serialized.FindProperty("m_Shoulder").vector3Value = shoulder;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            foreach (var child in crow.GetComponentsInChildren<Transform>())
+                child.gameObject.layer = k_IgnoreRaycastLayer;
+        }
+
+        /// <summary>A wing: CrowFlight makes and bends its mesh; the texture is cut from ART-133 (SourceArt/blender/build/crow_wing.py).</summary>
+        static MeshRenderer CrowWing(Transform crow, string name)
+        {
+            const string path = "Assets/_Project/Art/Environment/Ch2/T_CrowWing_BaseColor.png";
+            if (AssetImporter.GetAtPath(path) is TextureImporter importer && (importer.wrapMode != TextureWrapMode.Clamp || !importer.alphaIsTransparency || !importer.mipMapsPreserveCoverage))
+            {
+                importer.wrapMode = TextureWrapMode.Clamp;
+                importer.alphaIsTransparency = true;
+                // Far off a cut-out thins to nothing as it mips, and these are watched flying away.
+                importer.mipMapsPreserveCoverage = true;
+                importer.alphaTestReferenceValue = 0.5f;
+                importer.SaveAndReimport();
+            }
+            var feathers = Mat("Ch2_CrowWing", Color.white);
+            feathers.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(path));
+            // The sheet's wing is drawn in dim light: up to the body's blue under the game's sun.
+            feathers.SetColor("_BaseColor", new Color(1.7f, 1.7f, 1.95f));
+            feathers.SetFloat("_Smoothness", 0.25f);
+            feathers.SetFloat("_AlphaClip", 1f);
+            feathers.SetFloat("_Cutoff", 0.5f);
+            feathers.SetFloat("_Cull", 0f);
+            feathers.EnableKeyword("_ALPHATEST_ON");
+            feathers.SetOverrideTag("RenderType", "TransparentCutout");
+            feathers.renderQueue = (int)RenderQueue.AlphaTest;
+            EditorUtility.SetDirty(feathers);
+            var wing = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
+            wing.transform.SetParent(crow, false);
+            var renderer = wing.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = feathers;
+            renderer.enabled = false;
+            return renderer;
+        }
+
+        /// <summary>
+        /// SM_Crow's mesh under its root (feet at 0, beak along +z), saved at one path so both scenes that use it keep it
+        /// across a rebuild, with one blend shape. Fly: the body pitched level round its middle, the head brought back up
+        /// so the beak isn't pointing at the ground, the legs drawn up, the folded wings drawn in (the spread wings take their
+        /// place). Numbers read off the model's side view, as (forward from the middle of its length, height above its
+        /// tail's tip). The bit of perch Tripo made with the feet (tan, under them) is left out: it stands on the corn.
+        /// </summary>
+        static Mesh CrowShapes(Mesh source, Matrix4x4 bake, Material skin, out Vector3 shoulder)
+        {
+            const string folder = "Assets/_Project/Art/Graybox/Ch2_Crow";
+            const string path = folder + "/SM_CrowFlight.asset";
+            ProjectSetup.EnsureFolder(folder);
+            var mesh = new Mesh { name = "SM_CrowFlight", indexFormat = IndexFormat.UInt32 };
+            mesh.CombineMeshes(Enumerable.Range(0, source.subMeshCount).Select(sub => new CombineInstance { mesh = source, subMeshIndex = sub, transform = bake }).ToArray(), true, true);
+            var v = mesh.vertices;
+            var n = mesh.normals;
+            var uv = mesh.uv;
+            var map = new Texture2D(2, 2);
+            map.LoadImage(System.IO.File.ReadAllBytes(AssetDatabase.GetAssetPath(skin.GetTexture("_BaseMap"))));
+            float lowest = v.Min(p => p.y), middle = (v.Min(p => p.z) + v.Max(p => p.z)) * 0.5f;
+            Vector3 Side(float forward, float height) => new(0f, lowest + height, middle + forward);
+            float Step(float from, float to, float x) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(from, to, x));
+            Vector3 Pivot(Vector3 p, Vector3 at, float degrees) => at + Quaternion.Euler(degrees, 0f, 0f) * (p - at);
+            var heart = Side(0.0035f, 0.155f);
+            var neck = Side(0.039f, 0.219f);
+            var hip = Side(-0.004f, 0.085f);
+            const float level = 48f, headBack = -42f, legsIn = 0.45f, wingsIn = 0.45f, bodyEdge = 0.05f;
+
+            // The perch: tan under its feet, or out past them to the sides.
+            var perch = new bool[v.Length];
+            for (int i = 0; i < v.Length; i++)
+            {
+                float height = v[i].y - lowest;
+                var c = map.GetPixelBilinear(uv[i].x, uv[i].y);
+                perch[i] = height < 0.085f && v[i].z - middle > -0.07f && (Mathf.Abs(v[i].x) > 0.075f || (c.r > 0.3f && c.r > c.b * 1.3f));
+            }
+            var triangles = mesh.triangles;
+            var kept = new List<int>(triangles.Length);
+            for (int t = 0; t < triangles.Length; t += 3)
+                if (!perch[triangles[t]] && !perch[triangles[t + 1]] && !perch[triangles[t + 2]])
+                    kept.AddRange(new[] { triangles[t], triangles[t + 1], triangles[t + 2] });
+            mesh.SetTriangles(kept, 0);
+
+            var position = new Vector3[v.Length];
+            var normal = new Vector3[v.Length];
+            for (int i = 0; i < v.Length; i++)
+            {
+                var p = v[i];
+                float height = p.y - lowest, forward = p.z - middle;
+                float towardHead = 0.8f * (height - 0.219f) + 0.6f * (forward - 0.039f);
+                float head = Step(-0.015f, 0.02f, towardHead);
+                float legs = Mathf.Abs(p.x) < 0.075f && forward > -0.055f ? 1f - Step(0.06f, 0.085f, height) : 0f;
+                float wings = (1f - head) * Step(0.05f, 0.08f, height) * (1f - legs);
+                if (Mathf.Abs(p.x) > bodyEdge && wings > 0f)
+                    p.x = Mathf.Lerp(p.x, Mathf.Sign(p.x) * (bodyEdge + (Mathf.Abs(p.x) - bodyEdge) * wingsIn), wings);
+                Vector3 Whole(Vector3 q) => Pivot(q, heart, level);
+                Vector3 Head(Vector3 q) => Whole(Pivot(q, neck, headBack));
+                Vector3 Leg(Vector3 q) => Whole(hip + (q - hip) * legsIn);
+                Vector3 Blend(Vector3 q) => Vector3.Lerp(Vector3.Lerp(Whole(q), Head(q), head), Leg(q), legs);
+                position[i] = Blend(p) - v[i];
+                normal[i] = (Blend(heart + n[i]) - Blend(heart)).normalized - n[i];
+            }
+            mesh.AddBlendShapeFrame("Fly", 100f, position, normal, null);
+            shoulder = Pivot(Side(-0.012f, 0.2f), heart, level) + Vector3.right * 0.045f;
+            Object.DestroyImmediate(map);
+            mesh.RecalculateBounds();
+            var saved = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (saved == null)
+            {
+                AssetDatabase.CreateAsset(mesh, path);
+                return mesh;
+            }
+            EditorUtility.CopySerialized(mesh, saved);
+            saved.name = "SM_CrowFlight";
+            Object.DestroyImmediate(mesh);
+            EditorUtility.SetDirty(saved);
+            return saved;
+        }
 
         /// <summary>The corn plant standing nearest `spot`.</summary>
         static Transform NearestStalk(Transform corn, Vector3 spot)

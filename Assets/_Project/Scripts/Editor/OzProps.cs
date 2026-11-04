@@ -146,7 +146,7 @@ namespace YBR.EditorTools
                 renderer.enabled = false;
             var model = (GameObject)PrefabUtility.InstantiatePrefab(asset, crow);
             model.name = "Model";
-            // Feet under the old body's middle; the export looks down Blender's -y, which comes in as +z.
+            // Feet under the old body's middle; its beak comes in along +x (read off the mesh, N-80).
             model.transform.SetLocalPositionAndRotation(new Vector3(0f, -0.1f, 0f), Quaternion.Euler(0f, k_CrowYaw, 0f) * asset.transform.rotation);
             var material = Mat("Ch2_CrowTripo", Color.white);
             material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Environment/Ch2/T_Crow_BaseColor.png"));
@@ -161,8 +161,8 @@ namespace YBR.EditorTools
             return model;
         }
 
-        /// <summary>Turn on the crow model so its beak points along its root's +z (checked in the review shots).</summary>
-        const float k_CrowYaw = 0f;
+        /// <summary>Turn on the crow model so its beak points along its root's +z. It was 0 till N-80: every crow flew sideways.</summary>
+        const float k_CrowYaw = -90f;
 
         /// <summary>The Scarecrow's colours, the same values Chapter 2 sets (Mat writes them on every build).</summary>
         static void ScarecrowMaterials()

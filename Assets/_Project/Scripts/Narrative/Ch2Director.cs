@@ -309,7 +309,7 @@ namespace YBR.Narrative
             var flights = new List<Coroutine>();
             for (int i = 0; i < m_Crows.Length; i++)
                 if (m_Crows[i] != null)
-                    flights.Add(StartCoroutine(FlyAway(m_Crows[i], 0.45f * i)));
+                    flights.Add(StartCoroutine(FlyAway(m_Crows[i], i)));
             yield return new WaitForSeconds(0.6f);
             if (!m_Hud.NarrationShowing)
                 yield return Musing(4f, (Dorothy, L("ch2_dor_005")));
@@ -317,37 +317,27 @@ namespace YBR.Narrative
 
         /// <summary>She is this near the Scarecrow (m) when the crows go: the road passes 8 m from him, so she is still walking up and can watch them.</summary>
         const float k_CrowsFlyAt = 11f;
-        /// <summary>A slow, heavy flight (N-4, the user: "fly slower ... so the player can see them really fly away").</summary>
-        const float k_CrowFlight = 10f;
+        /// <summary>The crows go this much farther than the flight marker, up and away, to be small before they vanish.</summary>
+        const float k_CrowFlightOn = 1.7f;
 
-        IEnumerator FlyAway(Transform crow, float delay)
+        /// <summary>Off its stalk and away, wings beating (N-80; CrowFlight). In turn, not together, each bowing its own way.</summary>
+        IEnumerator FlyAway(Transform crow, int which)
         {
-            yield return new WaitForSeconds(delay);
+            yield return new WaitForSeconds(0.35f * which);
             if (crow.TryGetComponent<StalkBird>(out var perched))
                 perched.enabled = false;
-            // Off its stalk (the stalk's lean carried it till now).
+            // The stalk's lean carried it till now.
             crow.SetParent(m_CrowFlight != null ? m_CrowFlight.parent : crow.parent.parent, true);
             var size = crow.localScale;
             var from = crow.position;
-            var to = m_CrowFlight != null ? m_CrowFlight.position : from + new Vector3(-20f, 14f, 20f);
-            to += Random.insideUnitSphere * 2.5f;
-            var flat = to - from;
-            flat.y = 0f;
-            if (flat.sqrMagnitude > 0.01f)
-                crow.rotation = Quaternion.LookRotation(flat);
-            for (float t = 0f; t < k_CrowFlight; t += Time.deltaTime)
+            var mark = m_CrowFlight != null ? m_CrowFlight.position : from + new Vector3(-20f, 14f, 20f);
+            var flight = crow.GetComponent<CrowFlight>();
+            var plan = flight.PlanTo(from + (mark - from) * k_CrowFlightOn, 1f - which, which * 0.9f);
+            for (float t = 0f; t < plan.Seconds; t += Time.deltaTime)
             {
-                float k = t / k_CrowFlight;
-                // Gathers way at first, then a steady flight.
-                float way = (k < 0.12f ? k * k / 0.24f : k - 0.06f) / 0.94f;
-                var p = Vector3.Lerp(from, to, way);
-                // A lift at take-off, and the rise and dip of slow wingbeats; the model has no wings to move, so it rocks and
-                // doesn't squash.
-                p.y += 2.5f * Mathf.Sin(Mathf.PI * Mathf.Min(1f, k * 1.6f)) + 0.16f * Mathf.Sin(t * 9f);
-                crow.position = p;
-                crow.rotation = Quaternion.LookRotation(flat) * Quaternion.Euler(-14f + 7f * Mathf.Sin(t * 9f), 0f, 8f * Mathf.Sin(t * 4.5f));
+                flight.Apply(CrowFlight.Sample(plan, t));
                 // Far off by now: gone without a pop.
-                crow.localScale = size * Mathf.Clamp01((1f - k) / 0.1f);
+                crow.localScale = size * Mathf.Clamp01((plan.Seconds - t) / 1.2f);
                 yield return null;
             }
             crow.gameObject.SetActive(false);
