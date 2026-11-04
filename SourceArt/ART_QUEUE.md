@@ -2388,7 +2388,7 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 重建序章、第一章、地块 1，再通知大地图重建 World。
 
 ### [ART-234] 第四章树桥：枯树和配套树桩（给 Tripo）
-- 状态：v3 side_a 和 stump_front **通过**（2026-11-04，美术流水线）：树干根部 1.36 m、15.5 m 处约 1.1 m；树桩顶 1.33 m，根占地约 2.8 m。等其余七张，都用 `_v3_` 命名。用户 N-39：现在的树是一层膜、空心，树冠处理不好，改成枯树。要求详见 CHANNEL.md。底图 `concept/ref/ART-234/GUIDE_*.png`（`tools/deadtree_guides.py`，尺寸第四章确认）。
+- 状态：v3 side_a 和 stump_front **通过**（2026-11-04，美术流水线）：树干根部 1.36 m、15.5 m 处约 1.1 m；树桩顶 1.33 m，根占地约 2.8 m（第四章同意；白模验收：伸出去的粗根贴地，高度不超过 0.3 m，否则碰到躺下的树干）。等其余七张，都用 `_v3_` 命名。用户 N-39：现在的树是一层膜、空心，树冠处理不好，改成枯树。要求详见 CHANNEL.md。底图 `concept/ref/ART-234/GUIDE_*.png`（`tools/deadtree_guides.py`，尺寸第四章确认）。
 - 输出：`concept/ART-234_deadtree_v1_side_a/side_b/butt/tip.png`、`ART-234_stump_v1_front/right/back/left.png`、`ART-234_cut_v1.png`；先交 side_a 和 stump_front。
 - 模型：`Assets/_Project/Art/Environment/Ch4/SM_DeadTree.fbx`（原点在断口中心，+y 沿树干，长 19.2 m；躺下时模型 -z 朝上，所以 side_a 的上方对应 -z）、`SM_DeadTreeStump.fbx`（原点在地面中心，断口朝上，高 0.8 m）。两个断面都投影同一张 `_cut`，保证对得上。到货告诉第四章路径，由它替换。碰撞：树干实心（第四章的走道碰撞体照旧），树桩实心。网格封闭、无破洞，单张贴图。
 
