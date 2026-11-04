@@ -5,7 +5,7 @@ namespace YBR.Gameplay
 {
     /// <summary>
     /// A four-legged Tripo beast (the Cowardly Lion, the Kalidahs; Chapter 4) with only a walk cycle so
-    /// far: the cycle's playback rate follows how fast the figure really moves (its agent when it walks
+    /// far (the Lion has an Idle too, WalkOrStand): the cycle's playback rate follows how fast the figure really moves (its agent when it walks
     /// itself, else how fast a script carries the root), held on its first frame when it stands and at
     /// most <see cref="m_MaxRate"/> times when it runs; stopping, it finishes the step, to a phase of the cycle
     /// where all four legs stand under it, so it never stands caught mid-stride. Until Idle and Run clips come this is the whole
@@ -17,7 +17,7 @@ namespace YBR.Gameplay
         [Tooltip("Travel speed (m/s) the walk cycle matches at 1x.")]
         [SerializeField] float m_WalkSpeed = 2f;
         [Tooltip("Fastest playback rate (running).")]
-        [SerializeField] float m_MaxRate = 1.6f;
+        [SerializeField] float m_MaxRate = 2.4f;
         [Tooltip("Below this (m/s) the beast stands: the cycle holds still.")]
         [SerializeField] float m_StandBelow = 0.15f;
         [SerializeField] float m_Damping = 0.15f;
@@ -27,7 +27,11 @@ namespace YBR.Gameplay
         [Tooltip("Where in the cycle (0-1) its legs stand most nearly under it.")]
         [SerializeField] float[] m_StandPhases;
 
+        static readonly int k_Walk = Animator.StringToHash("Walk"), k_Idle = Animator.StringToHash("Idle");
+
         NavMeshAgent m_Agent;
+        bool m_Walking;
+        float m_Settled;
         Vector3 m_LastPosition;
         float m_Rate;
         Quaternion m_AnimatedHead, m_TurnedHead;
@@ -62,6 +66,11 @@ namespace YBR.Gameplay
             else
                 speed = Time.deltaTime > 0f ? Vector3.Distance(transform.position, m_LastPosition) / Time.deltaTime : 0f;
             m_LastPosition = transform.position;
+            if (m_Animator.runtimeAnimatorController != null && m_Animator.HasState(0, k_Idle))
+            {
+                WalkOrStand(speed);
+                return;
+            }
             float target = Held || speed < m_StandBelow ? 0f : Mathf.Clamp(speed / m_WalkSpeed, 0.5f, m_MaxRate);
             m_Rate = Held ? 0f : Mathf.MoveTowards(m_Rate, target, Time.deltaTime / Mathf.Max(0.01f, m_Damping));
             if (target > 0f)
@@ -81,6 +90,29 @@ namespace YBR.Gameplay
                 m_Rate = 0f;
             }
             m_Animator.speed = m_Rate;
+        }
+
+        /// <summary>With an Idle clip: walks at the rate its speed asks, stands in Idle, and held, comes to Idle before it freezes, so it is never held mid-stride.</summary>
+        void WalkOrStand(float speed)
+        {
+            bool walk = !Held && speed >= m_StandBelow;
+            if (walk != m_Walking)
+            {
+                m_Walking = walk;
+                m_Settled = Time.time + 0.3f;
+                m_Animator.speed = 1f;
+                m_Animator.CrossFadeInFixedTime(walk ? k_Walk : k_Idle, walk ? 0.15f : 0.3f, 0);
+            }
+            if (walk)
+            {
+                m_Rate = Mathf.MoveTowards(m_Rate, Mathf.Clamp(speed / m_WalkSpeed, 0.5f, m_MaxRate), Time.deltaTime / Mathf.Max(0.01f, m_Damping));
+                m_Animator.speed = m_Rate;
+            }
+            else
+            {
+                m_Rate = 1f;
+                m_Animator.speed = Held && Time.time >= m_Settled ? 0f : 1f;
+            }
         }
 
         void LateUpdate()

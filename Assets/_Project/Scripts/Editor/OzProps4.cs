@@ -339,6 +339,22 @@ namespace YBR.EditorTools
         /// </summary>
         static UnityEditor.Animations.AnimatorController BeastController(string folder, string name)
         {
+            string path = $"Assets/_Project/Art/Graybox/Ch4_{name}.controller";
+            // The Lion's clips are worked out on his own skeleton (LionGaitBake), Walk and Idle; the others still have Tripo's Walk.
+            if (name == "CowardlyLion")
+            {
+                BakeLionGait(AssetDatabase.LoadAssetAtPath<GameObject>($"{folder}/SK_{name}.fbx"), out var walk, out var idle);
+                var lion = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(path)
+                    ?? UnityEditor.Animations.AnimatorController.CreateAnimatorControllerAtPath(path);
+                var states = lion.layers[0].stateMachine;
+                var walking = states.states.Select(c => c.state).FirstOrDefault(st => st.name == "Walk") ?? states.AddState("Walk");
+                walking.motion = walk;
+                var standing = states.states.Select(c => c.state).FirstOrDefault(st => st.name == "Idle") ?? states.AddState("Idle");
+                standing.motion = idle;
+                states.defaultState = standing;
+                EditorUtility.SetDirty(lion);
+                return lion;
+            }
             string clipPath = $"{folder}/Animations/A_{name}_Walk.fbx";
             if (AssetImporter.GetAtPath(clipPath) is ModelImporter importer)
             {
@@ -355,7 +371,6 @@ namespace YBR.EditorTools
             if (source == null)
                 return null;
             var clip = WithoutScaleCurves(source, $"Assets/_Project/Art/Graybox/Ch4_{name}_Walk.anim");
-            string path = $"Assets/_Project/Art/Graybox/Ch4_{name}.controller";
             // Kept, not recreated, so its GUID (and every scene's reference to it) stays put across builds.
             var controller = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(path)
                 ?? UnityEditor.Animations.AnimatorController.CreateAnimatorControllerAtPath(path);
@@ -512,8 +527,7 @@ namespace YBR.EditorTools
                     if (bone != null)
                         head.position = bone.position;
                     var gait = root.AddComponent<BeastGait>();
-                    gait.Configure(animator, 2.0f, head, bone);
-                    gait.ConfigureStand(k_LionStandPhases);
+                    gait.Configure(animator, k_LionWalkSpeed, head, bone);
                     // Tripo's quadruped rig: 0 the fore legs, 1 the hind; bone 0 of each the upper leg, bone 1 the lower.
                     Transform[] Limb(int leg, int bonePart) => model.GetComponentsInChildren<Transform>().Where(t => t.name.EndsWith($"{leg}_Left_Limb_{bonePart}") || t.name.EndsWith($"{leg}_Right_Limb_{bonePart}")).ToArray();
                     var leapPose = root.AddComponent<BeastLeapPose>();
@@ -522,6 +536,29 @@ namespace YBR.EditorTools
                     var shoulder = Limb(0, 0).Select(t => t.parent).ToArray();
                     if (shoulder.Length > 0 && shoulder[0].parent != null)
                         leapPose.ConfigureChest(new[] { shoulder[0].parent }, shoulder);
+                    // His paws stay where they land and stand on the surface under them.
+                    var idle = AssetDatabase.LoadAssetAtPath<AnimationClip>("Assets/_Project/Art/Graybox/Ch4_CowardlyLion_Idle.anim");
+                    if (idle != null)
+                        idle.SampleAnimation(model, 0f);
+                    var bones = model.GetComponentsInChildren<Transform>();
+                    Transform Paw(int leg, string side, int part) => bones.First(t => t.name.EndsWith($"{leg}_{side}_Limb_{part}"));
+                    var legs = new List<BeastFootPlant.Leg>();
+                    foreach (int leg in new[] { 1, 0 })
+                        foreach (string side in new[] { "Left", "Right" })
+                        {
+                            var tip = Paw(leg, side, leg == 0 ? 3 : 4);
+                            legs.Add(new BeastFootPlant.Leg
+                            {
+                                Upper = Paw(leg, side, 0),
+                                Lower = Paw(leg, side, 1),
+                                Foot = Paw(leg, side, 2),
+                                Tip = tip,
+                                Lands = LionLands(leg, side == "Left"),
+                                StandingHeight = tip.position.y - root.transform.position.y,
+                                Fore = leg == 0,
+                            });
+                        }
+                    root.AddComponent<BeastFootPlant>().Configure(animator, legs.ToArray(), k_LionOnGround);
                 }
                 parts = new LionParts { Visual = visual, Head = head, HeadRenderer = renderer, BodyRenderer = renderer };
                 parts.Saddle = Marker("Saddle", visual, Vector3.zero);

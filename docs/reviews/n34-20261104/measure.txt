@@ -1,0 +1,56 @@
+Lion walk 0.80 s, controller clips 2
+LION, the clip
+ LH lands 0.996 stride 0.81 m, lift 13 cm, within 1.5 cm of lowest for 67% of cycle
+ LF lands 0.242 stride 0.80 m, lift 15 cm, within 1.5 cm of lowest for 61% of cycle
+ RH lands 0.496 stride 0.81 m, lift 13 cm, within 1.5 cm of lowest for 67% of cycle
+ RF lands 0.742 stride 0.80 m, lift 15 cm, within 1.5 cm of lowest for 61% of cycle
+ order LF RH RF LH, gaps of the cycle 25% 25% 25% 25%
+ left/right stride difference: hind 0.0%, fore 0.0%; fore/hind 0.99
+ FLAT   LH worst height 1.2 cm, 0.65 after landing, hip to foot 0.69 of 0.78 m
+   RH worst height 1.2 cm, 0.65 after landing, hip to foot 0.69 of 0.78 m
+   LF worst height 2.9 cm, 0.00 after landing, hip to foot 0.69 of 0.69 m
+   RF worst height 2.9 cm, 0.00 after landing, hip to foot 0.69 of 0.69 m
+ body down 0 cm planted at 1.56 m/s, rate 1.00: slide in one stance, worst 0.3 cm; paw off the ground while on it, worst 2.9 cm; deepest below 0.0 cm
+ FLAT   LH worst height 1.2 cm, 0.65 after landing, hip to foot 0.68 of 0.78 m
+   RH worst height 1.5 cm, 0.65 after landing, hip to foot 0.68 of 0.78 m
+   LF worst height 2.9 cm, 0.00 after landing, hip to foot 0.69 of 0.69 m
+   RF worst height 2.8 cm, 0.00 after landing, hip to foot 0.69 of 0.69 m
+ body down 0 cm planted at 1.75 m/s, rate 1.12: slide in one stance, worst 0.3 cm; paw off the ground while on it, worst 2.9 cm; deepest below 0.0 cm
+ FLAT   LH worst height 0.8 cm, 0.64 after landing, hip to foot 0.69 of 0.78 m
+   RH worst height 0.0 cm, 0.26 after landing, hip to foot 0.59 of 0.78 m
+   LF worst height 1.4 cm, 0.03 after landing, hip to foot 0.69 of 0.69 m
+   RF worst height 2.6 cm, 0.01 after landing, hip to foot 0.69 of 0.69 m
+ body down 0 cm planted at 3.00 m/s, rate 1.92: slide in one stance, worst 0.2 cm; paw off the ground while on it, worst 2.6 cm; deepest below 0.0 cm
+ FLAT   LH worst height 1.0 cm, 0.00 after landing, hip to foot 0.56 of 0.78 m
+   RH worst height 1.0 cm, 0.45 after landing, hip to foot 0.66 of 0.78 m
+   LF worst height 4.9 cm, 0.65 after landing, hip to foot 0.69 of 0.69 m
+   RF worst height 4.9 cm, 0.65 after landing, hip to foot 0.69 of 0.69 m
+ body down 12 cm planted at 5.50 m/s, rate 2.40: slide in one stance, worst 15.1 cm; paw off the ground while on it, worst 4.9 cm; deepest below -1.0 cm
+ GROUND   LH worst height 0.1 cm, 0.60 after landing, hip to foot 0.48 of 0.78 m
+   RH worst height 1.1 cm, 0.31 after landing, hip to foot 0.47 of 0.78 m
+   LF worst height 1.1 cm, 0.52 after landing, hip to foot 0.51 of 0.69 m
+   RF worst height 1.9 cm, 0.02 after landing, hip to foot 0.69 of 0.69 m
+ body down 0 cm planted at 1.56 m/s, rate 1.00: slide in one stance, worst 0.6 cm; paw off the ground while on it, worst 1.9 cm; deepest below -1.9 cm
+ GROUND   LH worst height 0.1 cm, 0.62 after landing, hip to foot 0.48 of 0.78 m
+   RH worst height 1.1 cm, 0.30 after landing, hip to foot 0.46 of 0.78 m
+   LF worst height 1.1 cm, 0.51 after landing, hip to foot 0.49 of 0.69 m
+   RF worst height 2.7 cm, 0.01 after landing, hip to foot 0.69 of 0.69 m
+ body down 0 cm planted at 1.75 m/s, rate 1.12: slide in one stance, worst 0.9 cm; paw off the ground while on it, worst 2.7 cm; deepest below -2.2 cm
+ GROUND   LH worst height 0.0 cm, 0.64 after landing, hip to foot 0.49 of 0.78 m
+   RH worst height 1.1 cm, 0.30 after landing, hip to foot 0.47 of 0.78 m
+   LF worst height 1.0 cm, 0.51 after landing, hip to foot 0.50 of 0.69 m
+   RF worst height 2.6 cm, 0.01 after landing, hip to foot 0.69 of 0.69 m
+ body down 0 cm planted at 3.00 m/s, rate 1.92: slide in one stance, worst 0.9 cm; paw off the ground while on it, worst 2.6 cm; deepest below -2.2 cm
+ GROUND   LH worst height 12.5 cm, 0.60 after landing, hip to foot 0.78 of 0.78 m
+   RH worst height 9.7 cm, 0.60 after landing, hip to foot 0.78 of 0.78 m
+   LF worst height 8.8 cm, 0.50 after landing, hip to foot 0.68 of 0.69 m
+   RF worst height 8.3 cm, 0.50 after landing, hip to foot 0.67 of 0.69 m
+ body down 7 cm planted at 5.50 m/s, rate 2.40: slide in one stance, worst 16.2 cm; paw off the ground while on it, worst 12.5 cm; deepest below -6.8 cm
+ road at z -30, x 0.94: verts 349, top minus ground 13.3 cm, lowest minus ground -8.5 cm
+KALIDAH, Tripo's clip, 2.57 s (several steps in it: lands and gaps below read the furthest forward point only)
+ LH lands 0.142 stride 0.56 m, lift 17 cm, within 1.5 cm of lowest for 25% of cycle
+ LF lands 0.588 stride 0.40 m, lift 14 cm, within 1.5 cm of lowest for 16% of cycle
+ RH lands 0.304 stride 0.59 m, lift 18 cm, within 1.5 cm of lowest for 28% of cycle
+ RF lands 0.763 stride 0.41 m, lift 12 cm, within 1.5 cm of lowest for 18% of cycle
+ order LH RH LF RF, gaps of the cycle 16% 28% 18% 38%
+ left/right stride difference: hind 5.8%, fore 3.4%; fore/hind 0.71
