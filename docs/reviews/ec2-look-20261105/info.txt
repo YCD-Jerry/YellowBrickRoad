@@ -7,12 +7,12 @@ SM_EC2_GrandSpire_LOD0 tris 15762 uvmax 28.97,118.79 colours 15860 r 0.00..1.00 
 SM_EC2_GrandSpire_LOD1 tris 6012 uvmax 28.97,118.79 colours 6910 r 0.00..1.00 mats City_EC_Crystal(none) City_EC_Gold(none) City_EC_Trim(T_EC_Veins_BaseColor)
 SM_EC2_GrandSpire_LOD2 tris 555 uvmax 29.07,118.79 colours 777 r 1.00..1.00 mats City_EC_Crystal(none) City_EC_Trim(T_EC_Veins_BaseColor)
 fog True Exponential colour RGBA(0.950, 0.920, 0.780, 1.000) density 0.0024 start 0 end 300 ambient Trilight RGBA(0.560, 0.700, 0.760, 1.000)
-door side: Environment/EmeraldCity/EC_PalaceFacade/SM_EC_PalaceFacade_Frame/SM_EC2_PalaceBody_LOD1 c (0.00, 44.69, 99.06) s (98.43, 89.11, 65.09) City_EC_Trim
-door side: Environment/Country/FarGround c (0.00, -0.08, 10.00) s (520.00, 5.83, 420.00) Ch6_Meadow
-door side: Environment/Clouds/Cloud c (-78.83, 111.78, 39.48) s (342.84, 224.94, 342.84) OzCloud
-door side: Environment/EmeraldCity/EC_PalaceFacade/SM_EC_PalaceFacade_Frame/SM_EC2_PalaceBody_LOD0 c (0.00, 44.69, 99.06) s (98.43, 89.11, 65.09) City_EC_Trim
-door side: Environment/EmeraldCity/EC_PalaceFacade/EC2_PalacePortal/SM_EC2_PalacePortal_LOD0 c (0.00, 12.08, 68.56) s (30.23, 23.88, 6.88) City_EC_Ivory
-door side: Environment/EmeraldCity/EC_PalaceFacade/EC2_PalacePortal/SM_EC2_PalacePortal_LOD1 c (0.00, 12.08, 68.59) s (30.23, 23.88, 6.82) City_EC_Ivory
-door side: Environment/Clouds/Cloud c (-201.20, 140.24, 1.58) s (419.90, 273.83, 419.90) OzCloud
 door side: Environment/Country/Ground c (0.00, 0.16, 30.00) s (120.00, 5.48, 200.00) Ch6_Meadow
+door side: Environment/Clouds/Cloud c (-201.20, 140.24, 1.58) s (419.90, 273.83, 419.90) OzCloud
+door side: Environment/EmeraldCity/EC_PalaceFacade/EC2_PalacePortal/SM_EC2_PalacePortal_LOD1 c (0.00, 12.08, 68.59) s (30.23, 23.88, 6.82) City_EC_Ivory
+door side: Environment/EmeraldCity/EC_PalaceFacade/EC2_PalacePortal/SM_EC2_PalacePortal_LOD0 c (0.00, 12.08, 68.56) s (30.23, 23.88, 6.88) City_EC_Ivory
+door side: Environment/Clouds/Cloud c (-78.83, 111.78, 39.48) s (342.84, 224.94, 342.84) OzCloud
+door side: Environment/Country/FarGround c (0.00, -0.08, 10.00) s (520.00, 5.83, 420.00) Ch6_Meadow
+door side: Environment/EmeraldCity/EC_PalaceFacade/SM_EC_PalaceFacade_Frame/SM_EC2_PalaceBody_LOD1 c (0.00, 44.69, 99.06) s (98.43, 89.11, 65.09) City_EC_Trim
+door side: Environment/EmeraldCity/EC_PalaceFacade/SM_EC_PalaceFacade_Frame/SM_EC2_PalaceBody_LOD0 c (0.00, 44.69, 99.06) s (98.43, 89.11, 65.09) City_EC_Trim
 door side: Environment/Clouds/Cloud c (-9.04, 122.46, -10.80) s (313.36, 241.76, 313.36) OzCloud

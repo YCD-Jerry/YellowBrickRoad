@@ -85,7 +85,7 @@ namespace YBR.EditorTools
             dark.SetFloat("_Smoothness", 0.4f);
             EditorUtility.SetDirty(dark);
             Metal("EmeraldGold", new Color(0.95f, 0.8f, 0.32f), 0.8f, 0.9f);
-            WorldTile(Mat("Ch6_Carpet", new Color(0.14f, 0.44f, 0.26f)), "T_EC_Paving", 2.4f, 0.7f, new Color(0.72f, 0.86f, 0.76f));
+            WorldTile(Mat("Ch6_Carpet", new Color(0.14f, 0.44f, 0.26f)), "T_EC_Paving", 2.4f, City2Ready ? 0.42f : 0.7f, City2Ready ? new Color(0.14f, 0.42f, 0.25f) : new Color(0.72f, 0.86f, 0.76f));
             if (City2Ready)
             {
                 City2Pave(paving);
@@ -210,6 +210,7 @@ namespace YBR.EditorTools
                 Slab("PalaceFloor", floors, new Vector3(0f, (k_CityFloorTop + k_StreetTop) / 2f, 96f), new Vector3(40f, k_StreetTop - k_CityFloorTop, 48f), "Ch6_Carpet", null, collider: true),
             })
                 slab.layer = k_HouseLayer;
+            DressCity2Pave(floors);
         }
 
         // ---------------------------------------------------------------- The Tripo models (EMERALD_CITY_ASSETS.md)
@@ -835,7 +836,7 @@ namespace YBR.EditorTools
             var box = Slab("Body", chest.transform, new Vector3(0f, 0.35f, 0f), new Vector3(1.2f, 0.7f, 0.8f), "Ch6_Wood", null, collider: true);
             box.layer = k_HouseLayer;
             // The Tripo chest (open, full of spectacles) when it is in: the box keeps the collider, its look goes.
-            var chestModel = Ch6Model(chest.transform, "EC_SpectacleChest");
+            var chestModel = City2DoorIn ? City2Model(chest.transform, "EC2_SpectacleChest", chest.transform.position, 270f) : Ch6Model(chest.transform, "EC_SpectacleChest");
             if (chestModel != null)
                 box.GetComponent<Renderer>().enabled = false;
             var lid = new GameObject("Lid").transform;
@@ -866,6 +867,16 @@ namespace YBR.EditorTools
             root.transform.SetParent(under, false);
             root.transform.localPosition = local;
             root.transform.localScale = Vector3.one * scale;
+            // The city's own pair (ec_door.py): its origin is between the lenses, and it looks along the root's +z.
+            if (City2DoorIn)
+            {
+                var pair = City2Model(root.transform, "EC2_Spectacles", root.transform.position, 0f);
+                pair.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+                foreach (var child in root.GetComponentsInChildren<Transform>(true))
+                    child.gameObject.layer = k_IgnoreRaycastLayer;
+                root.SetActive(false);
+                return root.transform;
+            }
             // The Tripo pair (0.15 wide, origin under it): lifted so the lenses sit where the boxes' did.
             var tripo = Ch6Model(root.transform, "EC_Spectacles");
             if (tripo != null)
@@ -1387,8 +1398,15 @@ namespace YBR.EditorTools
             corridor.transform.SetParent(palace.transform);
             float corridorFrom = hallBack, corridorTo = k_ThroneRoomCentre.z - k_ThroneRoomRadius;
             foreach (float side in new[] { -1f, 1f })
-                Wall("CorridorWall", corridor.transform, new Vector3(side * 2f, 5f, (corridorFrom + corridorTo) / 2f), new Vector3(thick, 10f, corridorTo - corridorFrom + 0.6f));
-            Wall("CorridorRoof", corridor.transform, new Vector3(0f, 10f, (corridorFrom + corridorTo) / 2f), new Vector3(4.6f, thick, corridorTo - corridorFrom + 0.6f));
+                Wall("CorridorWall", corridor.transform, new Vector3(side * (City2DoorIn ? 2.3f : 2f), 5f, (corridorFrom + corridorTo) / 2f), new Vector3(thick, 10f, corridorTo - corridorFrom + 0.6f));
+            Wall("CorridorRoof", corridor.transform, new Vector3(0f, 10f, (corridorFrom + corridorTo) / 2f), new Vector3(City2DoorIn ? 5.2f : 4.6f, thick, corridorTo - corridorFrom + 0.6f));
+            // The drawn corridor (ec_door.py): its old slabs stay solid, 4 m apart now as both doors are, and keep the sun out.
+            if (City2DoorIn)
+            {
+                foreach (var look in corridor.GetComponentsInChildren<Renderer>())
+                    look.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+                City2Model(corridor.transform, "EC2_Corridor", Vector3.zero, 0f);
+            }
             RoomLight6("CorridorLight", corridor.transform, new Vector3(0f, 5f, (corridorFrom + corridorTo) / 2f), 8f, 1.2f, new Color(0.8f, 1f, 0.88f));
 
             // EC_GuestRoom (7 x 6 x 4) west of the hall, its door the hall's west opening at z 76..78.
@@ -1447,7 +1465,12 @@ namespace YBR.EditorTools
             var throneGate = new GameObject("EC_PalaceGate") { layer = k_HouseLayer };
             throneGate.transform.SetParent(throneRoom.transform);
             throneGate.transform.position = OnStreet6(0f, k_ThroneRoomCentre.z - k_ThroneRoomRadius);
-            var gateFrame = Ch6Model(throneGate.transform, "EC_PalaceGate_Frame", 180f, texture: "EC_PalaceGate");
+            var gateFrame = City2DoorIn ? null : Ch6Model(throneGate.transform, "EC_PalaceGate_Frame", 180f, texture: "EC_PalaceGate");
+            if (City2DoorIn)
+            {
+                Wall("DoorTop", throneRoom.transform, throneRoom.transform.position + new Vector3(0f, 8.5f, -k_ThroneRoomRadius), new Vector3(segmentLength, 3f, thick));
+                DressCity2ThroneDoor(throneGate.transform);
+            }
             if (gateFrame != null)
             {
                 foreach (var filter in gateFrame.GetComponentsInChildren<MeshFilter>())
@@ -1613,7 +1636,7 @@ namespace YBR.EditorTools
             var screenAt = Quaternion.Euler(0f, 40f, 0f) * Vector3.forward * 9.3f;
             var screen = StoneProp("EC_Screen", throneRoom.transform, OnStreet6(screenAt.x, k_ThroneRoomCentre.z + screenAt.z), 220f, new Vector3(3f, 2.5f, 0.1f), "Ch6_GreenClothDark");
             // The Tripo screen (ART-164) when it is in: the box keeps its collider, its look goes.
-            if (Ch6Model(screen, "EC_Screen") != null)
+            if ((City2DoorIn ? City2Model(screen, "EC2_Screen", screen.position, 180f - screen.eulerAngles.y) : Ch6Model(screen, "EC_Screen")) != null)
                 screen.Find("Body").GetComponent<Renderer>().enabled = false;
 
             // The four shapes of Oz (book XI), each hidden until its day.

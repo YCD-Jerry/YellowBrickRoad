@@ -89,9 +89,10 @@ namespace YBR.EditorTools
             floor.SetTexture("_BaseMap", map);
             floor.SetTexture("_BumpMap", City2Texture(k_City2Art + "/T_EC_Pave_Normal.png", true, 2048));
             floor.SetFloat("_BumpScale", 1f);
-            floor.SetColor("_BaseColor", Color.white);
+            // Deeper than its map: lit by the sun and the whole sky, the map's own green read as pale mint against the walls.
+            floor.SetColor("_BaseColor", new Color(0.56f, 0.68f, 0.6f));
             floor.SetFloat("_TileSize", 4.8f);
-            floor.SetFloat("_Smoothness", 0.72f);
+            floor.SetFloat("_Smoothness", 0.56f);
             floor.SetFloat("_Breakup", 0.12f);
             floor.SetFloat("_Metallic", 0f);
             floor.SetFloat("_Fade", 0f);

@@ -206,7 +206,7 @@ def _floor(mb, q):
             corner = [(cx_, cy_ - d), (cx_ + d, cy_), (cx_, cy_ + d), (cx_ - d, cy_)]
             if max(((p[0] - CX) ** 2 + (p[1] - CY) ** 2) ** 0.5 for p in corner) > rr:
                 continue
-            _toward(mb, [(p[0], p[1], z) for p in corner], "EC_Verde", centre)
+            _toward(mb, [(p[0], p[1], z) for p in corner], "EC_Inlay", centre)
             if q >= 1:
                 s = d * 0.3
                 top = [(cx_, cy_ - s * 0.55), (cx_ + s * 0.55, cy_), (cx_, cy_ + s * 0.55), (cx_ - s * 0.55, cy_)]
@@ -237,7 +237,7 @@ def _floor(mb, q):
         star.append((CX + rad * sin(a), CY + rad * cos(a), zs))
     for i in range(points):
         p0, p1 = star[i], star[(i + 1) % points]
-        _toward(mb, [(CX, CY, zs), p0, p1], "EC_Jade" if i % 2 == 0 else "EC_Verde", centre)
+        _toward(mb, [(CX, CY, zs), p0, p1], "EC_Trim" if i % 2 == 0 else "EC_Deep", centre)
         # A gold line round it, and down each ray.
         dx, dy = p1[0] - p0[0], p1[1] - p0[1]
         ln = sqrt(dx * dx + dy * dy)

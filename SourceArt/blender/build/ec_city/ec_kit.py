@@ -11,7 +11,7 @@ import math
 from math import sin, cos, tan, pi, tau, atan2, sqrt
 
 # The materials every part may use. The names are the FBX slot names; Unity's EmeraldCityArt maps them.
-MATERIALS = ["EC_Marble", "EC_Jade", "EC_Trim", "EC_Deep", "EC_Gold", "EC_Glass", "EC_Emerald", "EC_DomeTile", "EC_Ivory", "EC_Verde", "EC_Mosaic", "EC_Crystal", "EC_Leaf", "EC_Cloth", "EC_Sun"]
+MATERIALS = ["EC_Marble", "EC_Jade", "EC_Trim", "EC_Deep", "EC_Gold", "EC_Glass", "EC_Emerald", "EC_DomeTile", "EC_Ivory", "EC_Verde", "EC_Mosaic", "EC_Crystal", "EC_Leaf", "EC_Cloth", "EC_Sun", "EC_Inlay", "EC_Wood"]
 M = {name: i for i, name in enumerate(MATERIALS)}
 BRK = object()      # in a profile: a hard crease here
 

@@ -221,6 +221,16 @@ bump = np.clip(groove / JOINT, 0, 1) * 0.5
 bump = np.maximum(bump, gem_mask * (0.25 + 0.75 * np.sqrt(np.clip(1 - (r_bead / 11.0) ** 2, 0, 1))) * in_row)
 save("T_EC_Pave_Normal.png", normal_from(gaussian_filter(bump, 0.7), 5.0))
 
+# ---- Walnut for the Guardian's chest (ART-154): the grain runs along u, tiled by the world's metres.
+wood_n = 1024
+wood_rng = np.random.default_rng(41)
+long_grain = gaussian_filter(wood_rng.random((wood_n, wood_n)), (1.1, 60.0), mode="wrap")
+long_grain = (long_grain - long_grain.min()) / (long_grain.max() - long_grain.min())
+broad = gaussian_filter(wood_rng.random((wood_n, wood_n)), (12.0, 150.0), mode="wrap")
+broad = (broad - broad.min()) / (broad.max() - broad.min())
+wood_t = np.clip(0.2 + 0.8 * (0.55 * broad + 0.45 * long_grain), 0, 1).astype(np.float32)
+save("T_EC_Wood_BaseColor.png", ramp(wood_t, [(0.0, (0.16, 0.07, 0.035)), (0.5, (0.34, 0.16, 0.08)), (1.0, (0.56, 0.31, 0.16))]))
+
 # ---- Leaves: 8 x 8 opaque cells, rows 0-3 of the image's bottom deep cypress, rows 4-7 bright box. A midrib, darker at the root, lighter at the tip, a sunny side.
 LS = 1024
 c = LS // 8

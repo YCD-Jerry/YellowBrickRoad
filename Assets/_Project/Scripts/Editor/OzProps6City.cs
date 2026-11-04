@@ -39,6 +39,9 @@ namespace YBR.EditorTools
 
         const float k_City2GateNotch = 6.5f;
 
+        /// <summary>The door and corridor of the Throne Room, the screen, the chest and the spectacles (ec_door.py).</summary>
+        static bool City2DoorIn => City2Ready && AssetDatabase.LoadAssetAtPath<GameObject>(k_City2Art + "/SM_EC2_ThroneDoor.fbx") != null;
+
         /// <summary>The Throne Room modelled (ec_throne.py). Without the file the Tripo bays and dome are placed as before.</summary>
         static bool City2ThroneIn => City2Ready && AssetDatabase.LoadAssetAtPath<GameObject>(k_City2Art + "/SM_EC2_ThroneRoom.fbx") != null;
 
@@ -135,6 +138,9 @@ namespace YBR.EditorTools
                 var leaf = Stone("EC_Leaf", City2Texture(k_City2Art + "/T_EC_Leaf_BaseColor.png", false, 1024), Color.white, 0f, 0.28f);
                 leaf.SetFloat("_Breakup", 0f);
                 leaf.SetColor("_Lift", new Color(0.06f, 0.09f, 0.04f));
+                // Green underfoot. A floor looks straight up at the whole sky's light, walls don't: it wants a far darker stone to read as the same green, and less of a mirror.
+                Stone("EC_Inlay", veins, new Color(0.006f, 0.15f, 0.06f), 3f, 0.42f);
+                Stone("EC_Wood", City2Texture(k_City2Art + "/T_EC_Wood_BaseColor.png", false, 1024), new Color(1.5f, 1.45f, 1.4f), 1.2f, 0.38f).SetFloat("_Breakup", 0.1f);
                 Stone("EC_Sun", veins, new Color(1f, 1f, 0.92f), 3f, 0f).SetColor("_Emission", new Color(7f, 7f, 5.2f));
                 var cloth = Stone("EC_Cloth", City2Texture(k_City2Art + "/T_EC_Cloth_BaseColor.png", false, 512), new Color(0.05f, 0.3f, 0.13f), 0.5f, 0.12f);
                 cloth.SetFloat("_Breakup", 0f);
@@ -377,6 +383,40 @@ namespace YBR.EditorTools
             City2Model(gate, "EC2_GateBell", new Vector3(4.56f, 4.62f, -0.75f), 0f);
             var ring = Spot("RingBell", gate, new Vector3(3.6f, 1.2f, -2.2f), Ch6("ch6_prompt_bell"), 3.5f, null);
             return new GateParts { Leaves = leaves, Bell = ring, BellRenderer = null };
+        }
+
+        /// <summary>
+        /// The ground's design (ec_pave.py): a runner from the gate to the palace, kerbs, wheels round the fountains, a border round the square. Flat and not solid; it casts no shadow worth drawing.
+        /// </summary>
+        static void DressCity2Pave(Transform floors)
+        {
+            var pave = City2Model(floors, "EC2_Pave", Vector3.zero, 0f);
+            if (pave == null)
+                return;
+            RoadClearance.Allow(pave);
+            foreach (var look in pave.GetComponentsInChildren<Renderer>())
+                look.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
+        /// <summary>
+        /// The Throne Room's door (ec_door.py): the frame, two boxes for its solid jambs (a 4 m way through), and the leaves on hinges just inside the room, standing open as they always have.
+        /// </summary>
+        static void DressCity2ThroneDoor(Transform throneGate)
+        {
+            City2Model(throneGate, "EC2_ThroneDoor", Vector3.zero, 0f);
+            foreach (float side in new[] { -1f, 1f })
+            {
+                var jamb = throneGate.gameObject.AddComponent<BoxCollider>();
+                jamb.center = throneGate.InverseTransformPoint(new Vector3(side * 2.5f, 3.6f + k_StreetTop, 93.1f));
+                jamb.size = new Vector3(1f, 7.2f, 0.6f);
+                var hinge = new GameObject(side < 0f ? "ThroneDoorLeaf_Left" : "ThroneDoorLeaf_Right") { layer = k_HouseLayer };
+                hinge.transform.SetParent(throneGate);
+                hinge.transform.position = new Vector3(side * 2f, k_StreetTop, 93.42f);
+                var leaf = City2Model(hinge.transform, side < 0f ? "EC2_ThroneLeafW" : "EC2_ThroneLeafE", hinge.transform.position, 0f);
+                FitBox(hinge.transform, leaf, 0.95f);
+                CarveLeaf(hinge.transform);
+                hinge.transform.localRotation = Quaternion.Euler(0f, side * 100f, 0f);
+            }
         }
 
         /// <summary>

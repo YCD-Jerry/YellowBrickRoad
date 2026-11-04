@@ -104,7 +104,8 @@ def block(mb, x0, y0, x1, y1, z0, levels, bay, q, cornice=1.2, south_only=False)
 def balustrade(mb, plan, z, q, h=1.1, spacing=0.42):
     """Turned balusters between a rail and a plinth round the roof's edge; a post with an urn every few metres."""
     plan_sweep(mb, plan, P("EC_Trim").to(0.25, 0.0).up(0.2).to(0.0, 0.25), z)
-    plan_sweep(mb, plan, P("EC_Trim").to(0.2, h - 0.14).up(0.14, 0.05).brk().to(0.0, h), z)
+    # The rail has an underside: from the street that is the face you see, and without it the rail read as a loose bar in the air.
+    plan_sweep(mb, plan, P("EC_Trim").to(0.0, h - 0.14).to(0.2, h - 0.14).up(0.14, 0.05).brk().to(0.0, h), z)
     n = len(plan)
     for i in range(n):
         ax, ay = plan[i]
@@ -115,7 +116,7 @@ def balustrade(mb, plan, z, q, h=1.1, spacing=0.42):
             t = k / count
             x, y = ax + (bx - ax) * t, ay + (by - ay) * t
             if q >= 2:
-                lathe(mb, P("EC_Trim").to(0.07, 0.2).to(0.11, 0.42).to(0.05, h - 0.3).to(0.08, h - 0.16), 6, x, y, z)
+                lathe(mb, P("EC_Trim").to(0.08, 0.2).to(0.12, 0.42).to(0.075, h - 0.3).to(0.1, h - 0.14), 6, x, y, z)
             elif q >= 1:
                 lathe(mb, P("EC_Trim").to(0.09, 0.2).to(0.09, h - 0.16), 4, x, y, z, flat=True)
         posts = max(1, int(length / 9.0))
@@ -438,11 +439,13 @@ def palace_body(name, q=2):
     return in_ivory(mb)
 
 
-def palace_leaf(name, side, q=2):
+def palace_leaf(name, side, q=2, kz=1.0):
     """One leaf of the palace door, in the city gate's language (ART-235): deep green marble, a double gold line inside the edge, a
     pointed panel, a row of gems round the head, a great gem split down the meeting edge, a tall gold pull. Origin on its hinge,
-    closed in the plane y 0; side +1 hangs on the east jamb and reaches west."""
+    closed in the plane y 0; side +1 hangs on the east jamb and reaches west. kz draws it to another door's height."""
     mb = MB(name)
+    if kz != 1.0:
+        mb.push(lambda x_, y_, z_: (x_, y_, z_ * kz))
     half = DOOR_W / 2
     outline = arch(DOOR_W, 0.0, DOOR_SPRING, DOOR_TOP, "round", n=14)
     top_edge = arch_top(outline)

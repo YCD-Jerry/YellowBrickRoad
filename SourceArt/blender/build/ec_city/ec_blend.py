@@ -155,6 +155,14 @@ def look_materials():
             b.inputs["Roughness"].default_value = 0.05
             b.inputs["Emission Color"].default_value = (0.0, 0.7, 0.22, 1)
             b.inputs["Emission Strength"].default_value = 0.22
+        elif name == "EC_Inlay":
+            b = _principled(m)
+            b.inputs["Base Color"].default_value = (0.02, 0.17, 0.08, 1)
+            b.inputs["Roughness"].default_value = 0.3
+        elif name == "EC_Wood":
+            b = _principled(m)
+            b.inputs["Base Color"].default_value = (0.2, 0.08, 0.035, 1)
+            b.inputs["Roughness"].default_value = 0.55
         elif name == "EC_Sun":
             b = _principled(m)
             b.inputs["Base Color"].default_value = (1, 1, 0.9, 1)
