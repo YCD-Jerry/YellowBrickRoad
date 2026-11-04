@@ -1,0 +1,247 @@
+"""The whole Emerald City, laid out from ART-090's skyline. Heights and places were measured off the picture: its main tower's
+top is 790 px over the ground and is taken as 165 m; x is from the palace door's axis (0.19 m per px, then 1.1 for depth).
+
+Run: blender -b --factory-startup --python ec_city.py -- --render <png> [--view art090|street|gate|top] [--q 1]
+     blender -b --factory-startup --python ec_city.py -- --export <folder>      (FBX per part with LODs, layout.json)
+"""
+import json
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bpy
+import ec_blend as B
+from ec_towers import tower, grand_spire
+from ec_street import house, shop
+from ec_props import street_arch, street_lamp, bench, tree_tub
+from ec_palace import palace_portal, palace_body, palace_leaf, domed_pavilion, low_range, high_block
+
+# name: (builder, kwargs). The builders all take q.
+PARTS = {
+    "EC2_GrandSpire": (grand_spire, {}),
+    "EC2_PalacePortal": (palace_portal, {}),
+    "EC2_PalaceBody": (palace_body, {}),
+    "EC2_RangeD": (low_range, dict(width=28.0, depth=10.0, floors=2)),
+    "EC2_TowerA": (tower, dict(apothem=4.4, height=62.0, cap="egg")),
+    "EC2_TowerB": (tower, dict(apothem=3.4, height=40.0, cap="egg", n=12)),
+    "EC2_TowerC": (tower, dict(apothem=5.6, height=82.0, cap="egg")),
+    "EC2_TowerD": (tower, dict(apothem=4.8, height=96.0, cap="egg")),
+    "EC2_TowerE": (tower, dict(apothem=3.8, height=118.0, cap="egg")),
+    "EC2_TowerF": (tower, dict(apothem=7.0, height=88.0, cap="onion", n=24, cap_ratio=1.12)),
+    "EC2_TowerG": (tower, dict(apothem=3.2, height=48.0, cap="needle", n=12)),
+    "EC2_NeedleA": (tower, dict(apothem=2.8, height=128.0, cap="needle", n=12)),
+    "EC2_NeedleB": (tower, dict(apothem=2.2, height=132.0, cap="needle", n=12)),
+    "EC2_TowerH": (tower, dict(apothem=4.0, height=30.0, cap="egg", n=12, tiers=2)),
+    "EC2_DomeA": (domed_pavilion, dict(radius=15.0)),
+    "EC2_DomeB": (domed_pavilion, dict(radius=7.0)),
+    "EC2_DomeC": (domed_pavilion, dict(radius=10.0, drum_ratio=0.9)),
+    "EC2_HighA": (high_block, dict(width=24.0, depth=24.0, height=64.0)),
+    "EC2_HighB": (high_block, dict(width=30.0, depth=22.0, height=48.0, crown="onion")),
+    "EC2_HighC": (high_block, dict(width=20.0, depth=20.0, height=78.0, crown="lance")),
+    "EC2_RangeA": (low_range, dict(width=36.0, depth=14.0, floors=2)),
+    "EC2_RangeB": (low_range, dict(width=24.0, depth=12.0, floors=3)),
+    "EC2_RangeC": (low_range, dict(width=44.0, depth=14.0, floors=2)),
+}
+
+# (part, x, y, yaw). West and east of the streets the city runs out to x +-104; the walkable part is x +-24 south of y 72.
+LAYOUT = [
+    ("EC2_PalacePortal", 0, 0, 0),
+    ("EC2_PalaceBody", 0, 0, 0),
+    ("EC2_RangeD", -25, 28, 90),
+    ("EC2_RangeD", 25, 28, 90),
+    ("EC2_GrandSpire", 18, 136, 0),
+    ("EC2_NeedleA", 4, 126, 0),
+    ("EC2_NeedleB", 34, 128, 0),
+    ("EC2_TowerE", 44, 118, 0),
+    ("EC2_TowerD", -12, 128, 0),
+    ("EC2_TowerC", -33, 104, 0),
+    ("EC2_TowerF", 58, 96, 0),
+    ("EC2_TowerC", 72, 110, 40),
+    ("EC2_TowerA", -62, 96, 0),
+    ("EC2_TowerA", 92, 84, 15),
+    ("EC2_TowerG", -56, 66, 0),
+    ("EC2_TowerA", -86, 74, 25),
+    ("EC2_TowerB", -74, 42, 0),
+    ("EC2_TowerB", 98, 54, 30),
+    ("EC2_TowerG", 112, 76, 10),
+    ("EC2_TowerH", 124, 44, 0),
+    ("EC2_TowerH", -96, 30, 0),
+    ("EC2_TowerB", 66, 30, 20),
+    ("EC2_TowerH", 44, 18, 0),
+    ("EC2_TowerH", -42, 16, 45),
+    ("EC2_DomeA", 75, 62, 0),
+    ("EC2_DomeC", -44, 60, 0),
+    ("EC2_DomeB", 104, 38, 0),
+    ("EC2_DomeB", -66, 28, 0),
+    ("EC2_DomeB", 38, 48, 0),
+    ("EC2_RangeA", -52, 34, 0),
+    ("EC2_RangeA", 54, 40, 0),
+    ("EC2_RangeC", 84, 22, 0),
+    ("EC2_RangeC", -78, 12, 0),
+    ("EC2_RangeB", -92, 58, 0),
+    ("EC2_RangeB", 120, 18, 0),
+    ("EC2_HighA", -46, 86, 0),
+    ("EC2_HighB", 42, 74, 0),
+    ("EC2_HighC", -30, 132, 0),
+    ("EC2_HighA", 70, 136, 90),
+    ("EC2_HighB", -74, 116, 0),
+    ("EC2_HighB", 98, 112, 90),
+    ("EC2_HighC", -100, 96, 0),
+    ("EC2_RangeB", -112, 62, 90),
+    ("EC2_RangeA", -18, 144, 0),
+]
+
+
+def build(part, q):
+    fn, kw = PARTS[part]
+    if fn is tower:
+        return tower(part, kw["apothem"], kw["height"], q=q, **{k: v for k, v in kw.items() if k not in ("apothem", "height")})
+    return fn(part, q=q, **kw)
+
+
+# Which details each part is exported at, nearest first (each becomes _LOD0, _LOD1, ...). Parts near where she walks start at 2.
+LEVELS = {"EC2_PalacePortal": (2, 1), "EC2_PalaceBody": (2, 1), "EC2_HighA": (2, 1, 0), "EC2_HighB": (2, 1, 0), "EC2_TowerC": (2, 1, 0),
+          "EC2_RangeD": (2, 1, 0), "EC2_DomeB": (2, 1, 0)}
+EXTRA = {"EC2_PalaceLeafW": (palace_leaf, dict(side=-1), (2,)), "EC2_PalaceLeafE": (palace_leaf, dict(side=1), (2,))}
+# The street's houses and shops (OzProps6.Building's plots), three looks of each house.
+for letter, size, floors, styles in (("A", (8.0, 8.0, 9.0), 2, (0, 1, 2)), ("B", (8.0, 8.0, 12.0), 3, (1, 2, 0)), ("C", (7.0, 7.0, 7.0), 2, (2, 0, 1))):
+    for i, style in enumerate(styles):
+        EXTRA[f"EC2_House{letter}{i}"] = (house, dict(w=size[0], d=size[1], h=size[2], floors=floors, style=style), (2, 1, 0))
+EXTRA["EC2_StreetArch"] = (street_arch, {}, (2, 1))
+EXTRA["EC2_StreetLamp"] = (street_lamp, {}, (2, 1))
+EXTRA["EC2_Bench"] = (bench, {}, (2,))
+EXTRA["EC2_TreeTub"] = (tree_tub, {}, (2, 1))
+EXTRA["EC2_ShopSweets"] = (shop, dict(kind="sweets"), (2, 1))
+EXTRA["EC2_ShopClothes"] = (shop, dict(kind="clothes"), (2, 1))
+
+
+def scene(q, palace_q=2):
+    B.clean_scene()
+    mats = B.look_materials()
+    made = {}
+    total = 0
+    instances = 0
+    for part, x, y, yaw in LAYOUT:
+        ob = made.get(part)
+        if ob is None:
+            mb = build(part, palace_q if part.startswith("EC2_Palace") else q)
+            ob = B.to_object(mb, mats)
+            made[part] = ob
+            print(f"{part}: {mb.tris} tris")
+            total += mb.tris
+        else:
+            new = bpy.data.objects.new(part, ob.data)
+            bpy.context.scene.collection.objects.link(new)
+            ob = new
+        ob.location = (x, y, 0.0)
+        import math
+        ob.rotation_euler = (0, 0, math.radians(yaw))
+        instances += 1
+    print(f"unique tris {total}, {instances} placed")
+    return mats
+
+
+def ground_and_wall(mats):
+    """Preview only: the plain, and the wall's line, so the skyline has something to stand on (the game keeps its own walls)."""
+    from ec_kit import MB, P, plan_sweep, rect_plan, cap
+    mb = MB("PreviewWall")
+    plan = rect_plan(-136, 0, 136, 154)
+    plan_sweep(mb, plan, P("EC_Marble").to(0.0, 0.0).to(0.0, 4.7).brk().m("EC_Emerald").up(0.6).brk().m("EC_Trim").up(0.5, 0.2).up(0.2, -0.2).brk().m("EC_Marble").to(0.0, 7.0))
+    B.to_object(mb, mats)
+    me = bpy.data.meshes.new("Ground")
+    me.from_pydata([(-5000, -5000, 0), (5000, -5000, 0), (5000, 5000, 0), (-5000, 5000, 0)], [], [(0, 1, 2, 3)])
+    ob = bpy.data.objects.new("Ground", me)
+    m = bpy.data.materials.new("Meadow")
+    m.use_nodes = True
+    b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    b.inputs["Base Color"].default_value = (0.36, 0.5, 0.2, 1)
+    b.inputs["Roughness"].default_value = 0.9
+    me.materials.append(m)
+    bpy.context.scene.collection.objects.link(ob)
+
+
+VIEWS = {
+    # eye, target, lens, width, height
+    "art090": ((0, -1100, 24), (2, 100, 74), 170.0, 1206, 957),
+    "gate": ((0, -60, 1.6), (2, 40, 34), 24.0, 1600, 900),
+    "street": ((0, 16, 1.6), (0, 72, 26), 22.0, 1600, 900),
+    "square": ((10, 54, 1.6), (0, 76, 18), 20.0, 1600, 900),
+    "portal": ((0, 50, 1.6), (0, 70, 11), 24.0, 1600, 900),
+    "top": ((-170, -210, 130), (6, 70, 40), 40.0, 1600, 900),
+}
+
+
+def main():
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+
+    def arg(name, default=None):
+        return argv[argv.index(name) + 1] if name in argv else default
+
+    q = int(arg("--q", "1"))
+    if "--render" in argv:
+        mats = scene(q, int(arg("--palace-q", "2")))
+        ground_and_wall(mats)
+        B.sky_world(strength=float(arg("--sky", "0.75")))
+        B.sun(azimuth_deg=float(arg("--sun", "205")), elevation_deg=float(arg("--el", "34")), energy=3.0)
+        eye, target, lens, w, h = VIEWS[arg("--view", "art090")]
+        B.camera(eye, target, lens)
+        scale = float(arg("--scale", "0.6"))
+        B.render(arg("--render"), int(w * scale), int(h * scale), int(arg("--samples", "32")))
+
+
+def bake_ao(ob, samples=12, distance=4.0):
+    """Ambient occlusion into the vertices, so the far towers keep their depth past the sun's 50 m shadow distance."""
+    sc = bpy.context.scene
+    sc.render.engine = "CYCLES"
+    sc.cycles.device = "CPU"
+    sc.cycles.samples = samples
+    sc.world.light_settings.distance = distance
+    me = ob.data
+    attr = me.color_attributes.new("Col", "BYTE_COLOR", "POINT")
+    me.color_attributes.active_color = attr
+    bpy.ops.object.select_all(action="DESELECT")
+    ob.select_set(True)
+    bpy.context.view_layer.objects.active = ob
+    sc.render.bake.target = "VERTEX_COLORS"
+    bpy.ops.object.bake(type="AO", use_clear=True)
+
+
+def export(folder):
+    os.makedirs(folder, exist_ok=True)
+    jobs = [(p, PARTS[p][0], PARTS[p][1], LEVELS.get(p, (1, 0))) for p in PARTS] + [(p, e[0], e[1], e[2]) for p, e in EXTRA.items()]
+    only = None
+    if "--only" in sys.argv:
+        only = sys.argv[sys.argv.index("--only") + 1].split(",")
+    sizes = {}
+    for part, fn, kw, levels in jobs:
+        if only and part not in only:
+            continue
+        B.clean_scene()
+        mats = B.look_materials()
+        B.sky_world(strength=1.0)
+        obs = []
+        for i, q in enumerate(levels):
+            mb = tower(part, kw["apothem"], kw["height"], q=q, **{k: v for k, v in kw.items() if k not in ("apothem", "height")}) if fn is tower else fn(part, q=q, **kw)
+            mb.name = f"SM_{part}" + (f"_LOD{i}" if len(levels) > 1 else "")
+            ob = B.to_object(mb, mats)
+            if q >= 1:
+                bake_ao(ob, distance=5.0 if q >= 2 else 8.0)
+            obs.append(ob)
+            print(f"{mb.name}: {mb.tris} tris, q{q}")
+        bpy.ops.object.select_all(action="DESELECT")
+        for ob in obs:
+            ob.select_set(True)
+        path = os.path.join(folder, f"SM_{part}.fbx")
+        bpy.ops.export_scene.fbx(filepath=path, use_selection=True, object_types={"MESH"}, apply_unit_scale=True, apply_scale_options="FBX_SCALE_ALL",
+                                 axis_forward="-Z", axis_up="Y", bake_space_transform=True, mesh_smooth_type="FACE", bake_anim=False, path_mode="STRIP",
+                                 colors_type="SRGB", prioritize_active_color=True)
+        sizes[part] = os.path.getsize(path)
+        print(f"{part}: {sizes[part] / 1048576:.1f} MB")
+    with open(os.path.join(folder, "EC2_Layout.json"), "w", encoding="utf-8") as f:
+        json.dump({"items": [{"part": p, "x": x, "y": y, "yaw": yaw} for p, x, y, yaw in LAYOUT]}, f, indent=1)
+
+
+if __name__ == "__main__":
+    if "--export" in sys.argv:
+        export(sys.argv[sys.argv.index("--export") + 1])
+    else:
+        main()

@@ -40,6 +40,7 @@ namespace YBR.EditorTools
         public static void BuildChapter6()
         {
             s_Materials.Clear();
+            s_City2Materials = null;
             s_StoryFigureController = null;
             ProjectSetup.EnsureFolder(k_MaterialDir);
             OzMaterials();

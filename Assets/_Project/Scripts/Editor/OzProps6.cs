@@ -21,8 +21,11 @@ namespace YBR.EditorTools
     {
         // ---------------------------------------------------------------- The plan
 
-        /// <summary>The walls stand at x = ±44 and at z = 0 (the gate) and z = 120.</summary>
-        const float k_CityHalfWidth = 44f, k_CityDepth = 120f;
+        /// <summary>The walls stand at z = 0 (the gate), x = ±44 and z = 120; the rebuilt city (OzProps6City) goes out to x = ±136, z = 154. She only ever walks the middle of it (KeepToStreet).</summary>
+        static float k_CityHalfWidth => City2Ready ? 136f : 44f;
+        static float k_CityDepth => City2Ready ? 154f : 120f;
+        /// <summary>The part of the city's floor that is solid: all that can be reached. A floor of the whole city would slow the runtime NavMesh bake for nothing.</summary>
+        const float k_SolidFloorHalf = 44f, k_SolidFloorDepth = 120f;
         const float k_WallHeight = 8f, k_WallThick = 2f;
         /// <summary>The city floor's top (green marble everywhere inside the walls) and the paved street's top.</summary>
         const float k_CityFloorTop = 0.1f, k_StreetTop = 0.14f;
@@ -178,6 +181,8 @@ namespace YBR.EditorTools
             // Outside the walls to east and west the land is closed off level with the wall's face.
             Slab("WestOuter", boundary, new Vector3(-k_CityHalfWidth - 8f, 4f, 0f), new Vector3(16f, 12f, 0.6f), null, null, collider: true).GetComponent<Renderer>().enabled = false;
             Slab("EastOuter", boundary, new Vector3(k_CityHalfWidth + 8f, 4f, 0f), new Vector3(16f, 12f, 0.6f), null, null, collider: true).GetComponent<Renderer>().enabled = false;
+            if (City2Ready)
+                BuildCh6FarGround(parent, material);
         }
 
         /// <summary>
@@ -191,7 +196,8 @@ namespace YBR.EditorTools
             floors.SetParent(city);
             foreach (var slab in new[]
             {
-                Slab("CityFloor", floors, new Vector3(0f, k_CityFloorTop / 2f, k_CityDepth / 2f), new Vector3(k_CityHalfWidth * 2f, k_CityFloorTop, k_CityDepth), "EmeraldPaving", null, collider: true),
+                Slab("CityFloor", floors, new Vector3(0f, k_CityFloorTop / 2f, k_SolidFloorDepth / 2f), new Vector3(k_SolidFloorHalf * 2f, k_CityFloorTop, k_SolidFloorDepth), "EmeraldPaving", null, collider: true),
+                Slab("CityFloorFar", floors, new Vector3(0f, k_CityFloorTop / 2f - 0.01f, k_CityDepth / 2f), new Vector3(k_CityHalfWidth * 2f, k_CityFloorTop, k_CityDepth), "EmeraldPaving"),
                 Slab("GatePassage", floors, new Vector3(0f, (k_CityFloorTop + k_StreetTop) / 2f, k_StreetFrom / 2f), new Vector3(8f, k_StreetTop - k_CityFloorTop, k_StreetFrom), "EmeraldStreet", null, collider: true),
                 Slab("MainStreet", floors, new Vector3(0f, (k_CityFloorTop + k_StreetTop) / 2f, (k_StreetFrom + k_StreetEnd) / 2f), new Vector3(k_StreetHalf * 2f, k_StreetTop - k_CityFloorTop, k_StreetEnd - k_StreetFrom), "EmeraldStreet", null, collider: true),
                 Slab("PalaceSquare", floors, new Vector3(0f, (k_CityFloorTop + k_StreetTop) / 2f, (k_StreetEnd + k_SquareEnd) / 2f), new Vector3(k_SquareHalf * 2f, k_StreetTop - k_CityFloorTop, k_SquareEnd - k_StreetEnd), "EmeraldStreet", null, collider: true),
@@ -281,6 +287,9 @@ namespace YBR.EditorTools
             var root = new GameObject(name) { layer = k_HouseLayer };
             root.transform.SetParent(under);
             root.transform.SetPositionAndRotation(ground, Quaternion.Euler(0f, yaw, 0f));
+            // The city's own house or shop (OzProps6City), built to this plot, when it is in.
+            if (City2Building(root.transform, name, ground) != null)
+                return root.transform;
             // The Tripo house when it is in: as wide as the plot along the street (the commander: House_A may be
             // stretched to the frontage), its own height and depth. Solid: one box round it. House_C has no model of its
             // own yet: House_A at its plot's width stands in, so no bare block shows between the fronts.
@@ -582,7 +591,9 @@ namespace YBR.EditorTools
                     segment.transform.SetParent(walls);
                     segment.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
                     var model = Ch6Model(segment.transform, "EC_WallSegment", 0f, new Vector3(length / count / piece.x, 1f, 1f));
-                    FitBox(segment.transform, model);
+                    // Solid only along the stretch outside that she can reach.
+                    if (!City2Ready || (Mathf.Abs(at.x) < 62f && at.z < 1f))
+                        FitBox(segment.transform, model);
                 }
             }
             void Segment(Vector3 at, float yaw)
@@ -918,7 +929,9 @@ namespace YBR.EditorTools
             var skyline = new GameObject("Skyline").transform;
             skyline.SetParent(city);
             int background = 0;
-            for (float z = 16f; z <= 114f; z += 12f)
+            if (City2Ready)
+                BuildCity2Skyline(city);
+            else for (float z = 16f; z <= 114f; z += 12f)
                 for (float x = -38f; x <= 38f; x += 12f)
                 {
                     if (Mathf.Abs(x) < 16f && z < k_StreetEnd + 2f) continue;        // the street and its houses
@@ -942,7 +955,9 @@ namespace YBR.EditorTools
             Slab("Lintel", arch.transform, new Vector3(0f, 6.5f, 0f), new Vector3(6f, 1f, 1f), "EmeraldStone", null, collider: true).layer = k_HouseLayer;
             Slab("Emerald", arch.transform, new Vector3(0f, 6.5f, -0.52f), new Vector3(0.8f, 0.8f, 0.04f), "EmeraldGlass").layer = k_HouseLayer;
             // The palace's own carved gate frame over the boxes, which stay solid and go unseen.
-            if (Ch6Model(arch.transform, "EC_PalaceGate_Frame", 180f, new Vector3(1.15f, 1f, 1f), "EC_PalaceGate") != null)
+            if (City2Ready)
+                City2StreetArch(arch.transform);
+            else if (Ch6Model(arch.transform, "EC_PalaceGate_Frame", 180f, new Vector3(1.15f, 1f, 1f), "EC_PalaceGate") != null)
                 foreach (Transform part in arch.transform)
                     if (part.name != "SM_EC_PalaceGate_Frame" && part.GetComponent<Renderer>() is { } flat)
                         flat.enabled = false;
@@ -960,12 +975,15 @@ namespace YBR.EditorTools
                     capsule.center = new Vector3(0f, 1.75f, 0f);
                     capsule.radius = 0.2f;
                     capsule.height = 3.5f;
-                    Ball("Glow", lamp.transform, new Vector3(0f, 3.2f, 0f), 0.4f, "Ch6_LampGlow").layer = k_HouseLayer;
+                    var lampGlow = Ball("Glow", lamp.transform, new Vector3(0f, 3.2f, 0f), 0.4f, "Ch6_LampGlow");
+                    lampGlow.layer = k_HouseLayer;
+                    if (City2Dress(lamp.transform, "EC2_StreetLamp"))
+                        lampGlow.GetComponent<Renderer>().enabled = false;
                     lamps.Add(lamp.transform);
                 }
             // Benches, planter trees, the street fountain.
             foreach (var (x, z) in new[] { (-4.4f, 27f), (4.4f, 35f), (-4.4f, 43f) })
-                StoneProp("EC_Bench", furniture, OnStreet6(x, z), 90f, new Vector3(1.8f, 0.5f, 0.5f));
+                City2Dress(StoneProp("EC_Bench", furniture, OnStreet6(x, z), 90f, new Vector3(1.8f, 0.5f, 0.5f)), "EC2_Bench");
             // Clear of the lamps at z 50 and the handcart at 47. A low stone tub with a gold rim and a young tree of the
             // forest's own in it. Tub and trunk solid.
             var grove = new Forest(furniture, seed + 5, (x, z) => OnStreet6(x, z).y + 0.55f, null, null);
@@ -973,6 +991,7 @@ namespace YBR.EditorTools
             {
                 var planter = StoneProp("EC_PlanterTree", furniture, OnStreet6(x, z), 0f, new Vector3(1.1f, 0.55f, 1.1f));
                 Slab("Rim", planter, new Vector3(0f, 0.57f, 0f), new Vector3(1.16f, 0.05f, 1.16f), "EmeraldGold").layer = k_HouseLayer;
+                City2Dress(planter, "EC2_TreeTub");
                 grove.Tree(OnStreet6(x, z), 0.42f);
             }
             Fountain6("EC_Fountain_Street", furniture, OnStreet6(0f, 30f), 1.5f, 2f);
@@ -1022,7 +1041,7 @@ namespace YBR.EditorTools
             var citizens = new List<Townsperson>();
             foreach (var (x, z, male) in new[] { (-2.5f, 18f, true), (3f, 25f, false), (-3.2f, 34f, false), (1.5f, 46f, true), (-8f, 57f, true), (9f, 60f, false), (-6f, 66f, false), (12f, 56f, true),
                 (3.2f, 14f, false), (-3.3f, 25f, true), (2.4f, 33f, true), (-2.4f, 42f, false), (3.3f, 49f, false), (-3.3f, 49f, true),
-                (-11f, 62f, false), (11f, 67f, true), (-12f, 58f, true), (7f, 55f, false), (-7f, 60.5f, false), (8f, 69f, true), (-9f, 69f, true), (12f, 62f, false) })
+                (-11f, 62f, false), (13f, 60f, true), (-12f, 58f, true), (7f, 55f, false), (-7f, 60.5f, false), (10.5f, 62.5f, true), (-10.5f, 64f, true), (12f, 62f, false) })
             {
                 // They walk (the commander, 2026-10-30): an agent each at an easy 1 m/s; the director sends them about.
                 var citizen = Person6(male ? "EC_Citizen_M" : "EC_Citizen_F", people, OnStreet6(x, z), Range(0f, 360f), male ? 1.7f : 1.6f, male ? "Ch6_GreenClothDark" : "Ch6_GreenCloth", true);
@@ -1089,6 +1108,8 @@ namespace YBR.EditorTools
                     return false;                                   // the way down the middle
                 if (p.z > 63f && Mathf.Abs(p.x) < 7f)
                     return false;                                   // before the palace steps and door
+                if (City2Ready && p.z > 64f && Mathf.Abs(p.x) < 17f)
+                    return false;                                   // the portal and its towers, not built yet at this point
                 if (Vector2.Distance(flat, new Vector2(0f, 30f)) < 2.8f || Vector2.Distance(flat, new Vector2(0f, 62f)) < 4.8f)
                     return false;                                   // the fountains
                 foreach (var door in doors)
@@ -1209,16 +1230,28 @@ namespace YBR.EditorTools
             // under the square, and it still stands 29 m over it. The box shell above keeps its colliders and
             // loses its look; the hall, guest room, corridor and throne room inside are as they were.
             const float tripoSill = 4.39f, tripoDoorDepth = 6.94f, tripoDoorWidth = 2.7f, tripoDoorHeight = 9.4f;
-            var shell = Ch6Model(palace.transform, "EC_PalaceFacade_Frame", 180f, texture: "EC_PalaceFacade");
-            if (shell != null)
+            // The palace modelled by code (OzProps6City) when it is in; the Tripo shell otherwise. Its door is wider, in a portal
+            // that stands out over the square, so the old columns, steps and entablature in front of the hall lose their colliders.
+            bool city2 = City2Ready;
+            float doorWidth = city2 ? k_City2DoorWidth : tripoDoorWidth, doorHeight = city2 ? k_City2DoorHeight : tripoDoorHeight;
+            var shell = city2 ? null : Ch6Model(palace.transform, "EC_PalaceFacade_Frame", 180f, texture: "EC_PalaceFacade");
+            if (shell != null || city2)
             {
-                shell.transform.position = new Vector3(0f, k_StreetTop - tripoSill, front + tripoDoorDepth);
+                if (shell != null)
+                    shell.transform.position = new Vector3(0f, k_StreetTop - tripoSill, front + tripoDoorDepth);
                 foreach (Transform child in palace.transform)
-                    if (child.GetComponent<Renderer>() is { } look && child != shell.transform)
+                    if (child.GetComponent<Renderer>() is { } look && (shell == null || child != shell.transform))
                         look.enabled = false;
-                // The box front left a 5 m gap; the drawn door is 2.7 m: solid jambs either side of it.
+                if (city2)
+                {
+                    foreach (Transform child in palace.transform)
+                        if (child.name is "Column" or "Steps" or "Entablature" && child.GetComponent<Collider>() is { } old)
+                            Object.DestroyImmediate(old);
+                    BuildCity2Palace(palace.transform);
+                }
+                // The box front left a 5 m gap; the drawn door is narrower: solid jambs either side of it.
                 foreach (float side in new[] { -1f, 1f })
-                    Wall("DoorJamb", palace.transform, new Vector3(side * (tripoDoorWidth / 2f + 0.6f), tripoDoorHeight / 2f, front), new Vector3(1.2f, tripoDoorHeight, thick)).GetComponent<Renderer>().enabled = false;
+                    Wall("DoorJamb", palace.transform, new Vector3(side * (doorWidth / 2f + 0.6f), doorHeight / 2f, front), new Vector3(1.2f, doorHeight, thick)).GetComponent<Renderer>().enabled = false;
                 // Inside, the hall's south wall is seen from the hall only (the Tripo shell's inside is not
                 // drawn): an inward-facing skin either side of the door and over it.
                 void Skin(float x0, float x1, float y0, float y1)
@@ -1232,11 +1265,12 @@ namespace YBR.EditorTools
                     quad.GetComponent<Renderer>().sharedMaterial = s_Materials["EmeraldStone"];
                     quad.layer = k_HouseLayer;
                 }
-                Skin(-10f, -tripoDoorWidth / 2f, 0f, 7.6f);
-                Skin(tripoDoorWidth / 2f, 10f, 0f, 7.6f);
+                Skin(-10f, -doorWidth / 2f, 0f, 7.6f);
+                Skin(doorWidth / 2f, 10f, 0f, 7.6f);
             }
             // Its leaves: boxes the size of the drawn door with the Tripo shell (the commander), else the old 5 x 7.
-            parts.GateLeaves = shell != null
+            parts.GateLeaves = city2 ? City2PalaceLeaves(palace.transform, OnStreet6(0f, front))
+                : shell != null
                 ? DoorLeaves("PalaceLeaf", palace.transform, OnStreet6(0f, front), tripoDoorWidth, tripoDoorHeight, 0.25f, "EmeraldDark")
                 : DoorLeaves("PalaceLeaf", palace.transform, OnStreet6(0f, front), 5f, 7f, 0.3f, "EmeraldDark");
             // Hall light and the gate's own.
@@ -1680,6 +1714,21 @@ namespace YBR.EditorTools
                         continue;
                     PlaceTree(Pick(NatureArt.LeafyTrees.Where(n => n.StartsWith("Tree")).ToArray()), p, Range(1.2f, 1.7f));
                 }
+            // Past the boundary, only ever seen from the road: thinner, and not solid.
+            int nearTrees = placed;
+            for (float z = -190f; City2Ready && z <= -8f; z += 9f)
+                for (float x = -250f; x <= 250f; x += 9f)
+                {
+                    var p = new Vector3(x + Range(-3.5f, 3.5f), 0f, z + Range(-3.5f, 3.5f));
+                    if (Mathf.Abs(p.x) < 60f && p.z > -70f)
+                        continue;
+                    if (R() > 0.2f + 0.35f * Mathf.InverseLerp(-8f, -60f, p.z))
+                        continue;
+                    PlaceTree(Pick(NatureArt.LeafyTrees.Where(n => n.StartsWith("Tree")).ToArray()), p, Range(1.3f, 1.9f));
+                    if (trees.childCount > 0 && trees.GetChild(trees.childCount - 1).Find("Trunk") is { } trunkFar)
+                        Object.DestroyImmediate(trunkFar.gameObject);
+                }
+            Debug.Log($"[YBR] Chapter 6 country: {placed - nearTrees} far trees");
             GameObject Place(string model, Transform under, Vector3 p, float scale)
             {
                 var asset = NatureArt.Model(model);
