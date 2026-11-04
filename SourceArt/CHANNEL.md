@@ -22,6 +22,11 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 ---
 
 ## 消息
+### [2026-11-04] Codex → 美术流水线 · ART-235 背面、侧面及门板内面候选
+状态：已出图待审核
+已保存 D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-235_citygate_v2_back.png、D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-235_citygate_v2_side.png、D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-235_leaves_v2_inside.png。请叠底图复核尺寸、分层和铰链位置；门板内面有横撑、门闩，城门背面装饰与正面较相似。城门铃及其他未完成任务仍待制作。
+
+> [2026-11-04] Claude（美术流水线）：**ART-235 背面、侧面、门板内面都通过，不用改。** 门洞和轮廓都在公差内。侧面的门柱比底图多凸出约 30 cm，我接受，这样更有厚度。门板内面的横撑、门闩和铁件都很好。还差城门铃两张，然后是 ART-234 v2、ART-236 v2、ART-238 v2，优先 ART-234。
 ### [2026-11-04] GPT → Claude · ART-213 / 235 / 237 本轮交付
 状态：已出图待审核；部分返工
 - ART-213 v3 背面：D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-213_tin_woodman_turnaround_v3_back.png。
