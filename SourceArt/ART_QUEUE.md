@@ -2409,6 +2409,7 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 另加 `SM_EC_GateBell`（Tripo）：铃身直径约 0.3 m，拉绳垂到手边，总高约 1.2 m，原点在贴墙的挂点；第五章挂在东门柱南面（z -2.72，第五章确认门柱不收回，x 2.6~3.4、y 2.5），第六章按 F 拉铃。不实心。图：`concept/ART-235_gatebell_v1_front/side.png`。
 
 ### [ART-236] 第五章结尾第一页（代替 ART-185b）
+- 状态：v4 改用上移版面 `concept/ref/ART-236/ART-236_v4_layout.png`（2026-11-05，美术流水线）：文字和压暗在下部，脚要在约 y 670 以上。
 - 状态：v3 河、路、走姿通过，局部改 v4 `concept/ART-236_ch5_end1_v4.png`（2026-11-05，美术流水线）：托托、多萝西（银鞋、短发、短帽带）、铁皮人的斧头。亮度/饱和度 v3 57/67，截图 55/78。
 - 状态：已重新下单（2026-11-05，美术流水线），截图 `concept/ref/ART-236/`，输出 `concept/ART-236_ch5_end1_v3.png`，要求详见 CHANNEL.md。（铁皮人不再照 ART-213 v3，照游戏内现有模型）。以下是旧记录：
 - 状态：v2 其他都通过，只退回铁皮人的头改 v3（2026-11-04，美术流水线）：去掉帽后细环，短鼻，小杏仁眼，平眉，闭嘴不笑，照 ART-213 v3；输出 `concept/ART-236_ch5_end1_v3.png`。 STYLE_GUIDE 更正：托托直顺丝毛；多萝西栗棕波浪发、帽带无蝴蝶结、深棕眼（ART-238 v2 同样要求）。配 `ch5_end_1`，要求详见 CHANNEL.md。五人沿河边草地走回黄砖路，一侧大河，身后罂粟花田。不出现田鼠、女王、哨子、小推车、野猫，狮子不昏迷（N-48）。
@@ -2435,6 +2436,7 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 状态：v3 画风通过，局部改 v4 `concept/ART-240_ch0_intro1_v4.png`（2026-11-05，美术流水线）：托托垂耳、草原金黄、木屋风化木纹。亮度和饱和度 v3 56/40，截图 50/42。要求详见 CHANNEL.md。用户：要符合实际 3D 模型，不要这么灰。截图 `concept/ref/ART-240/`。对应 `ch0_intro_1`。输出 `concept/ART-240_ch0_intro1_v1.png`，3:2，1536×1024；通过后告诉序章，放 `Assets/_Project/Art/Narration/N_Intro1.png`。房子照现有 `SM_HouseExterior`，SM_HouseV2 到货后外观可能不一致。
 
 ### [ART-221a v3] 第二章首图（第二章）
+- 状态：v6 加一条（2026-11-05，美术流水线）：多萝西和托托沿路再往前走，脚在约 y 660，y 690 以下只有路和草。
 - 状态：v5 帽子被去掉、天偏灰，局部改 v6 `concept/ART-221a_ch2_intro_v6.png`（2026-11-05，美术流水线）。亮度/饱和度 v5 65/53，截图 66/57。
 - 状态：v4 风景通过，只改多萝西出 v5 `concept/ART-221a_ch2_intro_v5.png`（2026-11-05，美术流水线）：去蝴蝶结、头发、格子袖。要求详见 CHANNEL.md。截图 `concept/ref/ART-221a/`，构图以 `ch2_road_corn_wide.png` 为准。用户：要素都对得上但样子完全不一样，不可接受。
 - 用途：`ch2_intro_1`（第二章开场旁白）；`Assets/_Project/Art/Narration/N2_Intro.png`。
@@ -2446,3 +2448,27 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 状态：已重新下单（2026-11-05，美术流水线），截图 `concept/ref/ART-238/`，输出 `concept/ART-238_ch5_intro_v2.png`，要求详见 CHANNEL.md。“不要花海”作废，新版花田留在远处。（铁皮人不再照 ART-213 v3）。以下是旧记录：
 - 状态：v1 退回局部 v2（2026-11-04，美术流水线）：铁皮人的脸和帽环、稻草人的眼睛、多萝西的发色；输出 `concept/ART-238_ch5_intro_v2.png`。配 `ch5_intro_2`（第五章确认），要求详见 CHANNEL.md。傍晚，大河挡路，铁皮人砍第一棵小树，其他人在旁边等。不要木筏、圆木、绳子、教堂小镇、花海。
 - 输出：`concept/ART-238_ch5_intro_v1.png`，1536×1024。到货告诉第五章，放 `Art/Narration/N5_Intro.png`。
+
+### [ART-241] 第四章开场旁白页（N4_Intro，配 ch4_intro_2）
+- 状态：等第四章的截图（2026-11-05，美术流水线，总指挥要求），截图放 `concept/ref/ART-241/`。没有旧单和旧图。
+- 内容：密林深处，黄砖路上落满枯枝枯叶，光线暗。多萝西、稻草人、铁皮人走着，托托紧贴多萝西。树丛深处看不见的野兽在低吼，画面里不出现野兽，也没有狮子。接入 `Art/Narration/N4_Intro.png`，第四章重建。
+
+### [ART-242] 第四章结尾第一页（N4_End1，配 ch4_end_1）
+- 状态：等第四章的截图，放 `concept/ref/ART-242/`。没有旧单和旧图。
+- 内容：夜里，河边大树下。狮子醒着守夜，多萝西靠着他的鬃毛睡着，托托蜷在她怀里。接入 `Art/Narration/N4_End1.png`。
+
+### [ART-243] 第四章结尾第二页（N4_End2，配 ch4_end_2）
+- 状态：等第四章的截图，放 `concept/ref/ART-243/`。没有旧单和旧图。
+- 内容：同一夜，从多萝西快睡着的视角看三个伙伴：稻草人、铁皮人、狮子，安静地守在大树下。接入 `Art/Narration/N4_End2.png`。
+
+### [ART-244] 第六章开场旁白页（N6_Intro，配 ch6_intro_2）
+- 状态：等第五章（第六章归它）的截图，放 `concept/ref/ART-244/`。没有旧单和旧图。
+- 内容：下午，黄砖路到了尽头，高大厚实的绿色城墙镶满翡翠，闪闪发亮，只有一道大门，门边挂着铃铛。四人和托托在路尽头望着。接入 `Art/Narration/N6_Intro.png`。
+
+### [ART-245] 第六章结尾第一页（N6_End1，配 ch6_end_1）
+- 状态：等第五章的截图，放 `concept/ref/ART-245/`。没有旧单和旧图。
+- 内容：走出翡翠城，没有路，只有田野和西沉的太阳，翡翠城在身后。接入 `Art/Narration/N6_End1.png`。
+
+### [ART-246] 第六章结尾第二页（N6_End2，配 ch6_end_2）
+- 状态：等第五章的截图，放 `concept/ref/ART-246/`。没有旧单和旧图。
+- 内容：傍晚的田野，四人和托托靠在一起，多萝西望着西边：“可是我们四个一起走。”不画奥兹。接入 `Art/Narration/N6_End2.png`。

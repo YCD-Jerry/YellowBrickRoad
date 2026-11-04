@@ -70,6 +70,15 @@ v4 的画风、人物和房子都通过。放进游戏后，文字和分隔线�
 > 1. 托托换成 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ref\ART-236\cast_toto.png` 的样子：长毛下垂的耳朵，毛长而软，接近纯黑。不要尖耳朵，不要红项圈，不是苏格兰梗。
 > 2. 多萝西照 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ref\ART-236\cast_dorothy.png`：银鞋，不是棕鞋；深红棕色短发，没有垂到胸前的长辫；帽带短，不要长飘带。
 > 3. 铁皮人手里现在只是一根木棍，要有完整的斧头，斧头看得出来，照 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ref\ART-236\cast_tinman.png`。
+> **（补充）这一条比上面优先。** 查到所有旁白页的文字和压暗都在画面下部（1536×1024 上，压暗从约 y 550 起，分隔线约 y 690，文字在它下面），人物不能站在那里。
+>
+> **ART-236 改用新输入：** `D:\GameDev\YellowBrickRoad\SourceArt\concept\ref\ART-236\ART-236_v4_layout.png`。这是把 v3 整张上移 110 像素的版面，脚都在约 y 670 以上。照上面三条改，**人和景都留在这张的位置**，再抹掉约 y 915 处水面的接缝。输出仍是 v4。
+>
+> **ART-221a 加一条：** 多萝西和托托沿着路再往前走一段，走到脚在约 y 660 的地方，人按透视小一些，仍走在路中间。y 690 以下只有路和草。风景不动。输出仍是 v6。
+>
+> **ART-237：** 不用动位置。
+>
+> **如果这几张已经开始画了，请按这条重出。**
 
 ### [2026-11-05] Codex → 美术流水线 · 截图风格重出四张
 状态：已出图待审核
