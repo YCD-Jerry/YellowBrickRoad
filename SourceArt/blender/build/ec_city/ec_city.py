@@ -13,7 +13,8 @@ import ec_blend as B
 from ec_towers import tower, grand_spire
 from ec_street import house, shop
 from ec_props import street_arch, street_lamp, bench, tree_tub, fountain
-from ec_palace import palace_portal, palace_body, palace_leaf, domed_pavilion, low_range, high_block
+from ec_palace import palace_portal, palace_body, palace_leaf, domed_pavilion, low_range, high_block, turret
+from ec_wall import wall_piece
 
 # name: (builder, kwargs). The builders all take q.
 PARTS = {
@@ -40,6 +41,7 @@ PARTS = {
     "EC2_RangeA": (low_range, dict(width=36.0, depth=14.0, floors=2)),
     "EC2_RangeB": (low_range, dict(width=24.0, depth=12.0, floors=3)),
     "EC2_RangeC": (low_range, dict(width=44.0, depth=14.0, floors=2)),
+    "EC2_WallTower": (turret, dict(a=4.4, h=24.0, tiers=1)),
 }
 
 # (part, x, y, yaw). West and east of the streets the city runs out to x +-104; the walkable part is x +-24 south of y 72.
@@ -88,6 +90,10 @@ LAYOUT = [
     ("EC2_HighC", -100, 96, 0),
     ("EC2_RangeB", -112, 62, 90),
     ("EC2_RangeA", -18, 144, 0),
+    # Towers along the wall, standing out of its line (ART-150). The wall itself is laid by OzProps6.BuildCityWalls.
+    *[("EC2_WallTower", x, 0, 0) for x in (-136, -100, -62, -26, 26, 62, 100, 136)],
+    *[("EC2_WallTower", x, 154, 0) for x in (-136, -90, -45, 45, 90, 136)],
+    *[("EC2_WallTower", x, y, 0) for x in (-136, 136) for y in (40, 78, 116)],
 ]
 
 
@@ -107,7 +113,7 @@ def build(part, q):
 
 
 # Which details each part is exported at, nearest first (each becomes _LOD0, _LOD1, ...). Parts near where she walks start at 2.
-LEVELS = {"EC2_PalacePortal": (2, 1), "EC2_PalaceBody": (2, 1), "EC2_HighA": (2, 1, 0), "EC2_HighB": (2, 1, 0), "EC2_TowerC": (2, 1, 0),
+LEVELS = {"EC2_WallTower": (2, 1, 0), "EC2_PalacePortal": (2, 1), "EC2_PalaceBody": (2, 1), "EC2_HighA": (2, 1, 0), "EC2_HighB": (2, 1, 0), "EC2_TowerC": (2, 1, 0),
           "EC2_RangeD": (2, 1, 0), "EC2_DomeB": (2, 1, 0)}
 EXTRA = {"EC2_PalaceLeafW": (palace_leaf, dict(side=-1), (2,)), "EC2_PalaceLeafE": (palace_leaf, dict(side=1), (2,))}
 # The street's houses and shops (OzProps6.Building's plots), three looks of each house.
@@ -120,6 +126,7 @@ EXTRA["EC2_Bench"] = (bench, {}, (2,))
 EXTRA["EC2_TreeTub"] = (tree_tub, {}, (2, 1))
 EXTRA["EC2_FountainCourt"] = (fountain, dict(r=3.0, tiers=3), (2, 1))
 EXTRA["EC2_FountainStreet"] = (fountain, dict(r=1.5, tiers=2), (2, 1))
+EXTRA["EC2_WallPiece"] = (wall_piece, {}, (2, 1, 0))
 EXTRA["EC2_ShopSweets"] = (shop, dict(kind="sweets"), (2, 1))
 EXTRA["EC2_ShopClothes"] = (shop, dict(kind="clothes"), (2, 1))
 
@@ -243,8 +250,38 @@ def fountain_sheet(folder):
     B.render(folder + "/court_detail.png", 1100, 900, 28)
 
 
+def wall_sheet(folder):
+    os.makedirs(folder, exist_ok=True)
+    B.clean_scene()
+    mats = B.look_materials()
+    first = B.to_object(wall_piece("Wall", 2), mats)
+    for i in (-2, -1, 1):
+        ob = bpy.data.objects.new("Wall", first.data)
+        bpy.context.scene.collection.objects.link(ob)
+        ob.location = (i * 18.6, 0, 0)
+    t = PARTS["EC2_WallTower"]
+    tw = B.to_object(t[0]("Tower", q=2, **t[1]), mats)
+    tw.location = (27.9, 0, 0)
+    ground_only()
+    B.sky_world(top=(0.42, 0.62, 0.92), horizon=(0.86, 0.9, 0.95), strength=0.75)
+    B.sun(azimuth_deg=205, elevation_deg=40, energy=3.4)
+    B.camera((0, -19, 4.8), (0, 0, 4.8), 30.0)
+    B.render(folder + "/piece_front.png", 1500, 800, 24)
+    B.camera((22, -30, 1.6), (6, 0, 7.5), 30.0)
+    B.render(folder + "/run_eye.png", 1400, 800, 24)
+    B.camera((4, -9, 1.6), (1.5, -2, 5.0), 24.0)
+    B.render(folder + "/close.png", 1000, 900, 24)
+    B.camera((-5, 13, 4.0), (-5, 0, 4.5), 30.0)
+    B.render(folder + "/inner.png", 1100, 700, 20)
+    B.camera((14, -26, 1.6), (26, 0, 14), 34.0)
+    B.render(folder + "/tower.png", 900, 1100, 24)
+
+
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    if "--wall" in argv:
+        wall_sheet(argv[argv.index("--wall") + 1])
+        return
     if "--fountain" in argv:
         fountain_sheet(argv[argv.index("--fountain") + 1])
         return
