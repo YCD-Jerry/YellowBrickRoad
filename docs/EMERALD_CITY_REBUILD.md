@@ -95,7 +95,7 @@ Blender 渲染两面，Unity 只画正面。面的绕向反了，所有 Blender 
 
 | # | 玩家在哪看到 | 东西 | 路径 / 名字 | 参照 | 状态 |
 |---|---|---|---|---|---|
-| 1 | 第四章尽头、路上远望 | 全城天际线、主塔、大穹顶 | `EC2_*` 水晶和楼 | ART-090 | ✅ 第六章已进游戏；第四章远景 🔲 |
+| 1 | 第四章尽头、路上远望 | 全城天际线、主塔、大穹顶 | `EC2_*` 水晶和楼 | ART-090 | ✅ 第六章已进游戏；第四章远景 🔲 水晶切面、楼层、窗、塔顶的星（`EC2_Stars.json`、`YBR/OzStar`）✅ |
 | 2 | 走近城墙 | 城墙段、墙头、四角塔、沿墙的塔 | `EC_WallSegment`、`EC_WallTower` | ART-152、ART-150 | ✅ `EC2_WallPiece`、`EC2_WallTower`（`ec_wall.py`） |
 | 3 | 城门 | 门框、门板、门铃、门后屏墙、两座塔 | `EC2_GateFrame`、`EC2_GateLeafW/E`、`EC2_GateBell`（`ec_gate.py`） | ART-151 | ✅ 代码建模，造型照 ART-151；门洞、门轴、门板厚度都没变。旧 Tripo 门和它的临时补丁留作回退（`City2GateIn` 为假时照旧） |
 | 4 | 城门外 | 守门人小屋 | `EC2_Lodge` | ART-153 | ✅ 一个盒子，紧贴城墙；挪到 x -14.6 给塔让位 |
@@ -105,13 +105,14 @@ Blender 渲染两面，Unity 只画正面。面的绕向反了，所有 Blender 
 | 8 | 街上 | 街灯、长椅、树盆 | `EC2_Lamp` 等 | ART-150 | ✅ |
 | 9 | 街上 | 街上喷泉 | `EC2_FountainStreet` | ART-150 | ✅ 模型；水归第五章 |
 | 10 | 街上 | 柠檬水车、爆米花车、帽子车、手推车 | `EC2_LemonadeCart` 等（`ec_carts.py`） | ART-159 | ✅ 同样的实心盒子 |
-| 11 | 街面和广场 | 地面铺砌 | 广场 x ±22，z 52…72 | ART-150 | ✅ 大块铺石，接缝里嵌成排的祖母绿（原著第十一章）；广场中心图案还没做 |
+| 11 | 街面和广场 | 地面铺砌 | 广场 x ±22，z 52…72 | ART-150 | ✅ 大块铺石，接缝里嵌成排的祖母绿（原著第十一章）；广场中心图案还没做 地面图案 `EC2_Pave`（`ec_pave.py`）：绿底金边长条、路缘、喷泉光芒轮、广场边框 ✅ |
 | 12 | 广场 | 广场喷泉 | `EC2_FountainCourt` | ART-150 | ✅ 模型；水归第五章 |
 | 13 | 广场尽头 | 宫殿外壳、门廊、门板 | `EC2_PalaceBody`、`EC2_PalacePortal` | ART-160、161 | ✅ |
 | 14 | 进门 | 大厅内景、柱子、地毯、长凳、吊灯 | `EC2_Hall`（`ec_hall.py`） | 原著第十一章 | ✅ 门垫还是旧盒子 |
 | 15 | 大厅西侧 | 客房、绿床、窗台的花、一排绿书、衣柜和绿裙子 | `EC2_GuestRoom` | 原著第十一章 | ✅ 喷泉用原来的 |
-| 16 | 大厅北面 | 走廊、觐见室门 | `EC_PalaceGate`、`EC_ThroneWallBay` | ART-161、162 | 🔲 |
-| 17 | 觐见室 | 墙、穹顶、地面、宝座 | `EC2_ThroneRoom`、`EC2_Throne`（`ec_throne.py`） | 原著第十一章、ART-162、163 | ✅ 门框、门板、屏风还是 Tripo |
+| 16 | 大厅北面 | 走廊、觐见室的门、门板 | `EC2_Corridor`、`EC2_ThroneDoor`、`EC2_ThroneLeafW/E`（`ec_door.py`） | ART-161、162 | ✅ 走廊宽 4 m，和两头的门一样 |
+| 17 | 觐见室 | 墙、穹顶、地面、宝座、屏风 | `EC2_ThroneRoom`、`EC2_Throne`（`ec_throne.py`）、`EC2_Screen`（`ec_door.py`） | 原著第十一章、ART-162、163、164 | ✅ |
+| 18 | 门房内 | 眼镜箱和一堆眼镜、发给每个人的眼镜 | `EC2_SpectacleChest`、`EC2_Spectacles`（`ec_door.py`） | ART-154、155 | ✅ |
 
 之后：多萝西的房子和门（ART-231、232）、木筏（ART-233）、枯树和树桩（ART-234）。
 

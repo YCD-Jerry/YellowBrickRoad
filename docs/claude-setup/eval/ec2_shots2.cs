@@ -2,6 +2,9 @@ if (UnityEditor.EditorApplication.isPlaying) return "skipped: playing";
 var root = "D:/GameDev/YellowBrickRoad/docs/reviews/ec2-look-20261105/";
 System.IO.Directory.CreateDirectory(root);
 var sc = UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/_Project/Scenes/Ch6_EmeraldCity.unity");
+// The people stand in their idle, not their bind pose; without forceMatrixRecalculationPerRender a Camera.Render keeps the old skin.
+foreach (var r_ in UnityEngine.Object.FindObjectsByType<UnityEngine.SkinnedMeshRenderer>(UnityEngine.FindObjectsSortMode.None)) r_.forceMatrixRecalculationPerRender = true;
+foreach (var a_ in UnityEngine.Object.FindObjectsByType<UnityEngine.Animator>(UnityEngine.FindObjectsSortMode.None)) { if (a_.runtimeAnimatorController == null || !a_.gameObject.activeInHierarchy) continue; a_.Rebind(); foreach (var p_ in a_.parameters) if (p_.name == "Speed") a_.SetFloat("Speed", 0f); for (int i_ = 0; i_ < 30; i_++) a_.Update(0.1f); }
 var info = "scene " + sc.name + "\n";
 var skyline = UnityEngine.GameObject.Find("Skyline2");
 info += "skyline children " + (skyline != null ? skyline.transform.childCount : -1) + "\n";
@@ -30,7 +33,8 @@ void Shot(string name, float x, float y, float z, float tx, float ty, float tz, 
   cam.fieldOfView = fov; cam.transform.position = new UnityEngine.Vector3(x, y, z); cam.transform.LookAt(new UnityEngine.Vector3(tx, ty, tz));
   var rt = new UnityEngine.RenderTexture(1280, 720, 24); cam.targetTexture = rt; cam.Render();
   UnityEngine.RenderTexture.active = rt; var tex = new UnityEngine.Texture2D(1280, 720, UnityEngine.TextureFormat.RGB24, false); tex.ReadPixels(new UnityEngine.Rect(0, 0, 1280, 720), 0, 0); tex.Apply();
-  System.IO.File.WriteAllBytes(root + name + ".png", UnityEngine.ImageConversion.EncodeToPNG(tex));
+  // Something holds old images mapped now and then (error 1224): delete first, and a failure costs one image, not the rest of the round.
+  try { System.IO.File.Delete(root + name + ".png"); System.IO.File.WriteAllBytes(root + name + ".png", UnityEngine.ImageConversion.EncodeToPNG(tex)); } catch (System.Exception e) { info += "\nSAVE FAILED " + name + " " + e.Message; }
   UnityEngine.RenderTexture.active = null; cam.targetTexture = null; rt.Release(); UnityEngine.Object.DestroyImmediate(tex); }
 try {
   Shot("a_road_far", 0f, 2.2f, -60f, 4f, 40f, 60f, 60f);
@@ -53,7 +57,22 @@ try {
   Shot("q_wall_close", -1.5f, 1.6f, 22f, -5.5f, 3.2f, 27f, 62f);
   Shot("r_floor_close", 0.5f, 1.6f, 30f, 0.2f, 0f, 34f, 62f);
   Shot("s_window_close", 2f, 1.6f, 34f, 6f, 3.6f, 38f, 62f);
-  Shot("t_square_side", 16f, 1.6f, 56f, -6f, 16f, 80f, 70f);
+  Shot("t_square_side", 12f, 1.6f, 54f, -6f, 16f, 80f, 70f);
+  Shot("u_door_near", 0f, 1.6f, 64.5f, 0f, 3.2f, 72f, 60f);
+  Shot("v_gate_near", 0f, 1.6f, -9f, 0f, 5f, 0f, 62f);
+  Shot("v_gate_side", 5.5f, 1.6f, -5.5f, 0f, 4f, 0.5f, 62f);
+  Shot("v_gate_far", 0f, 1.6f, -30f, 0f, 7f, 0f, 50f);
+  Shot("v_bell", 3.2f, 1.6f, -3f, 4.5f, 2.6f, -0.7f, 62f);
+  Shot("w_room_n", 0.3f, 1.6f, 2.2f, 0f, 3.4f, 7.75f, 78f);
+  Shot("w_room_w", 2.2f, 1.6f, 6.9f, -3f, 3f, 3.6f, 78f);
+  Shot("w_room_s", 0f, 1.6f, 6.9f, 0f, 4.2f, 1.1f, 78f);
+  Shot("x_street_back", 2f, 1.6f, 19.5f, 0f, 6f, 8f, 66f);
+  Shot("y_turret", 5.2f, 1.6f, -7f, 8.6f, 9f, -2.1f, 44f);
+  Shot("y_arch_under", 0.5f, 1.6f, 16.5f, 0f, 8f, 13.5f, 70f);
+  Shot("z_carts", 0f, 1.6f, 36f, 3.4f, 1f, 40f, 50f);
+  Shot("u_jamb", -3.6f, 1.6f, 65f, 1f, 4f, 72f, 62f);
+  Shot("u_panel", -8.5f, 1.6f, 60f, -8f, 6f, 66f, 62f);
+  Shot("zz_road_clear", -4f, 3f, -92f, 6f, 46f, 60f, 44f);
 } finally { UnityEngine.Object.DestroyImmediate(cam.gameObject); UnityEditor.ShaderUtil.allowAsyncCompilation = wasAsync; UnityEngine.Shader.SetGlobalFloat("_EC_Spectacled", 0f); if (adj != null) { adj.colorFilter.value = filter0; adj.saturation.value = sat0; } }
 var spire = UnityEngine.GameObject.Find("EC2_GrandSpire");
 if (spire != null) {
@@ -77,5 +96,5 @@ foreach (var r in UnityEngine.Object.FindObjectsByType<UnityEngine.Renderer>(Uni
   var path = r.name; var up = r.transform.parent; while (up != null) { path = up.name + "/" + path; up = up.parent; }
   info += "door side: " + path + " c " + r.bounds.center + " s " + r.bounds.size + " " + r.sharedMaterial?.name + "\n";
 }
-System.IO.File.WriteAllText(root + "info.txt", info);
+try { System.IO.File.Delete(root + "info.txt"); System.IO.File.WriteAllText(root + "info.txt", info); } catch { }
 return info;
