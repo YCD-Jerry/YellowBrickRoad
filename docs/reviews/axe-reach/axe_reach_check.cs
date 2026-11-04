@@ -36,9 +36,9 @@ void Open(string scene) { UnityEditor.SceneManagement.EditorSceneManager.OpenSce
     var d = UnityEngine.Object.FindFirstObjectByType<YBR.Narrative.Ch3Director>(); var s = new UnityEditor.SerializedObject(d);
     var tin = (UnityEngine.Transform)s.FindProperty("m_TinMan").objectReferenceValue; var clip = (UnityEngine.AnimationClip)s.FindProperty("m_ChopClip").objectReferenceValue;
     float reach = Reach(tin, clip, s.FindProperty("m_ChopHit").floatValue, out var note);
-    sb.Append("CHAPTER 3: he is steered; F works within the spot's radius of him. " + note + "\n");
-    var spots = s.FindProperty("m_ChopTrees");
-    for (int i = 0; i < spots.arraySize; i++) { var spot = (YBR.Gameplay.Interactable)spots.GetArrayElementAtIndex(i).objectReferenceValue; var at = TreeAt(spot); Line("tree " + i, Flat(at, spot.FocusPoint) + RadiusOf(spot), TrunkOf(at), reach); }
+    sb.Append("CHAPTER 3: F works within the spot's radius, then he walks to his stand beside the trunk. " + note + "\n");
+    var spots = s.FindProperty("m_ChopTrees"); var blocks = s.FindProperty("m_TreeBlocks");
+    for (int i = 0; i < spots.arraySize; i++) { var trunk = ((UnityEngine.GameObject)blocks.GetArrayElementAtIndex(i).objectReferenceValue).GetComponentInChildren<UnityEngine.CapsuleCollider>(true); Line("tree " + i, trunk.radius + YBR.Narrative.Ch3Director.k_ChopStandOff, trunk.radius, reach); }
 }
 {
     Open("Assets/_Project/Scenes/Ch4_CowardlyLion.unity");

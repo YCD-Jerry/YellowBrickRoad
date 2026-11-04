@@ -936,28 +936,22 @@ namespace YBR.Narrative
                 foreach (var tree in m_ChopTrees)
                     if (tree != null)
                         trees.Add(tree);
-            Interactable chosen = null;
-            void OnChop(Interactable which) => chosen = which;
+            // Nearest first, one at a time (N-56): the far trunk lies 0.6 m behind the near one, too narrow to stand in.
+            m_Hud.SetObjective(L("ch3_obj_chop"));
             foreach (var tree in trees)
             {
+                bool chosen = false;
+                void OnChop(Interactable _) => chosen = true;
                 tree.enabled = true;
                 tree.Interacted += OnChop;
                 Mark(tree.transform);
-            }
-            int left = trees.Count;
-            m_Hud.SetObjective(L("ch3_obj_chop"));
-            SteerTin(left > 0);
-            while (left > 0)
-            {
-                yield return WaitWithHint(() => chosen != null, L("ch3_hint_chop"));
-                var tree = chosen;
-                chosen = null;
+                SteerTin(true);
+                yield return WaitWithHint(() => chosen, L("ch3_hint_chop"));
                 tree.Interacted -= OnChop;
                 tree.enabled = false;
                 Unmark(tree.transform);
                 SteerTin(false);
                 yield return OneSwing(tree);
-                SteerTin(--left > 0);
             }
             m_Hud.ClearObjective();
 
@@ -973,6 +967,10 @@ namespace YBR.Narrative
             SetPlayerControl(true);
             StartCoroutine(Musing(3.5f, (Scarecrow, L("ch3_sc_008"))));
         }
+
+        const float k_RoadHalf = 2.6f;
+        /// <summary>From the trunk's skin to his feet when he chops (N-56); `docs/reviews/axe-reach` reads it.</summary>
+        public const float k_ChopStandOff = 0.9f;
 
         bool m_SteeringTin;
         float m_TinStride;
@@ -1020,14 +1018,27 @@ namespace YBR.Narrative
             var tree = FindTree(spot);
             int index = System.Array.IndexOf(m_ChopTrees, spot);
             var block = m_TreeBlocks != null && index >= 0 && index < m_TreeBlocks.Length ? m_TreeBlocks[index] : null;
-            yield return Face(m_TinMan, spot.transform.position, 0.25f);
+            var bite = spot.transform.position;
+            if (block != null && block.GetComponentInChildren<CapsuleCollider>() is { } trunk)
+            {
+                // F reaches 2.8 m, his axe little over 1 m: he walks up to the trunk first, so the blade lands on it (N-56).
+                bite = BitePoint(spot, trunk, out var stand);
+                if (PlanarDistance(m_TinMan.position, stand) > 0.25f
+                    && PlanarDistance(m_TinMan.position, bite) > PlanarDistance(stand, bite))
+                {
+                    m_TinFollower.MoveTo(stand, false);
+                    yield return WaitUntilOrTimeout(() => PlanarDistance(m_TinMan.position, stand) <= 0.25f, 6f);
+                    m_TinFollower.Stay();
+                }
+            }
+            yield return Face(m_TinMan, bite, 0.25f);
             var animator = m_TinMan.GetComponentInChildren<Animator>();
             if (m_ChopClip != null && animator != null && animator.runtimeAnimatorController != null)
             {
                 yield return ChopClip(animator, () =>
                 {
-                    AudioDirector.PlayAt("SFX-56_chop", spot.transform.position, 0.9f);
-                    ChipsFly(spot.transform.position);
+                    AudioDirector.PlayAt("SFX-56_chop", bite, 0.9f);
+                    ChipsFly(bite);
                     if (block != null)
                         block.SetActive(false);
                     if (tree != null)
@@ -1039,14 +1050,37 @@ namespace YBR.Narrative
             var restR = m_TinShoulderR.localRotation;
             yield return RotateBoth(Quaternion.Euler(-165f, 0f, 10f), Quaternion.Euler(-165f, 0f, -10f), 0.4f);
             yield return RotateBoth(Quaternion.Euler(-60f, 0f, 10f), Quaternion.Euler(-60f, 0f, -10f), 0.14f);
-            AudioDirector.PlayAt("SFX-56_chop", spot.transform.position, 0.9f);
-            ChipsFly(spot.transform.position);
+            AudioDirector.PlayAt("SFX-56_chop", bite, 0.9f);
+            ChipsFly(bite);
             if (block != null)
                 block.SetActive(false);
             if (tree != null)
                 StartCoroutine(TreeFalls(tree));
             yield return new WaitForSeconds(0.35f);
             yield return RotateBoth(restL, restR, 0.35f);
+        }
+
+        /// <summary>
+        /// Where on the trunk the axe lands, from where he is: the point of its centre line abreast of him, between the
+        /// road's edge (the spot) and the road's middle, the trunk's height there suiting the swing; and where he stands
+        /// for it, the trunk's radius plus 0.9 m out on his own side.
+        /// </summary>
+        Vector3 BitePoint(Interactable spot, CapsuleCollider trunk, out Vector3 stand)
+        {
+            var foot = trunk.transform.TransformPoint(trunk.center - Vector3.forward * (trunk.height / 2f - trunk.radius));
+            var along = trunk.transform.forward;
+            var flat = Vector3.ProjectOnPlane(along, Vector3.up);
+            float slope = along.y / flat.magnitude;
+            flat.Normalize();
+            float edge = Vector3.Dot(spot.transform.position - foot, flat);
+            float across = Mathf.Clamp(Vector3.Dot(m_TinMan.position - foot, flat), edge, edge + k_RoadHalf);
+            var bite = foot + flat * across + Vector3.up * (slope * across);
+            var side = Vector3.ProjectOnPlane(m_TinMan.position - bite, Vector3.up);
+            side -= flat * Vector3.Dot(side, flat);
+            side = side.sqrMagnitude > 0.0001f ? side.normalized : -m_TinMan.forward;
+            stand = bite + side * (trunk.radius + k_ChopStandOff);
+            stand.y = m_TinMan.position.y;
+            return bite;
         }
 
         void ChipsFly(Vector3 at)

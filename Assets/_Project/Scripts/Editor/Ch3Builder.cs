@@ -57,12 +57,15 @@ namespace YBR.EditorTools
             var output = UnityEngine.Animations.AnimationPlayableOutput.Create(graph, "Probe", copyAnimator);
             var playable = UnityEngine.Animations.AnimationClipPlayable.Create(graph, clip);
             UnityEngine.Playables.PlayableOutputExtensions.SetSourcePlayable(output, playable);
+            const float rate = 60f;
             var heights = new List<float>();
-            for (float t = 0f; t <= clip.length; t += 1f / 30f)
+            var forwards = new List<float>();
+            for (float t = 0f; t <= clip.length; t += 1f / rate)
             {
                 UnityEngine.Playables.PlayableExtensions.SetTime(playable, t);
                 graph.Evaluate();
                 heights.Add(hand.position.y);
+                forwards.Add(Vector3.Dot(hand.position - copy.transform.position, copy.transform.forward));
             }
             graph.Destroy();
             Object.DestroyImmediate(copy);
@@ -71,8 +74,14 @@ namespace YBR.EditorTools
             for (int i = top; i < heights.Count; i++)
                 if (heights[i] < heights[low])
                     low = i;
-            float hit = low / 30f;
-            Debug.Log($"[YBR] Tin Woodman's chop: {clip.length:F2} s, hand highest at {top / 30f:F2} s, axe bites at {hit:F2} s");
+            // The bite is the hand's furthest forward on the way down: there the blade is furthest out (1.48 m, N-56). By
+            // the hand's lowest point the axe has already come back to 0.73 m.
+            int bite = top;
+            for (int i = top; i <= low; i++)
+                if (forwards[i] > forwards[bite])
+                    bite = i;
+            float hit = bite / rate;
+            Debug.Log($"[YBR] Tin Woodman's chop: {clip.length:F2} s, hand highest at {top / rate:F2} s, axe bites at {hit:F2} s");
             return hit;
         }
 
