@@ -41,9 +41,11 @@ namespace YBR.Gameplay
         Vector3 m_Base, m_LastBase;
         bool m_Started;
 
-        /// <summary>Takes the basket in `hand` (the hand bone, or a grip on it), alongside `body` (the carrier's root).</summary>
-        public void Hold(Transform hand, Transform body)
+        /// <summary>Takes the basket in `hand` (the hand bone, or a grip on it), alongside `body` (the carrier's root). A positive `drop` replaces m_Drop, for something with no long handle (Dorothy's silver shoes).</summary>
+        public void Hold(Transform hand, Transform body, float drop = 0f)
         {
+            if (drop > 0f)
+                m_Drop = drop;
             m_Hand = hand;
             m_Body = body;
             m_UpperArm = null;

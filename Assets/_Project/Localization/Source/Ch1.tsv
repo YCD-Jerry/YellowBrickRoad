@@ -10,6 +10,7 @@ ch1_narr_shoes	她脱下旧皮鞋，试了试银鞋。银鞋正合脚，就像�
 ch1_end_card	第一章 · 完	End of Chapter One
 ch1_obj_door	打开门看看	Open the door and look outside
 ch1_obj_look	看看四周（{0}/3）	Look around ({0}/3)
+ch1_obj_bells	身后传来铃铛声，回头看看	Little bells behind you: turn and see
 ch1_obj_corner	去屋角看看	Look at the corner of the house
 ch1_obj_ready	准备出发（{0}/3）	Get ready for the journey ({0}/3)
 ch1_obj_lock	锁好门	Lock the door

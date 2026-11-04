@@ -161,12 +161,15 @@ namespace YBR.Narrative
             // 1-1 Beside her bed. Toto puts his cold little nose in her face and whines.
             yield return OpeningFadeIn(1.5f);
             AudioDirector.PlayAt("SFX-08", m_Toto.transform.position, 0.8f);
-            yield return Conversation((Dorothy, L("ch1_dor_001")));
-            SetPlayerControl(true);
+            SetPlayerControl(true);     // the room is hers as soon as it can be seen (D-6); the line moves on by itself
             var totoIndoors = StartCoroutine(TotoCloseIndoors());
             m_Toto.Follow(m_Player.transform);
             m_Hud.SetObjective(L("ch1_obj_door"));
+            StartCoroutine(Musing(4.5f, (Dorothy, L("ch1_dor_001"))));
+            var totoAtDoor = StartCoroutine(TotoAtTheDoor());
             yield return WaitForInteract(m_DoorInside, L("ch1_hint_door"));
+            StopCoroutine(totoAtDoor);
+            m_Toto.Follow(m_Player.transform);
 
             // 1-2 The door opens and the light floods in (gray Kansas: the colour does). Dorothy keeps walking and looking
             // round the whole time: the player takes in Oz as it settles.
@@ -202,9 +205,7 @@ namespace YBR.Narrative
                 if (target == null)
                     continue;
                 yield return WaitForInteract(target, L("ch1_hint_look"));
-                SetPlayerControl(false);
-                yield return Conversation((Dorothy, L(line)));
-                SetPlayerControl(true);
+                yield return Musing(4.5f, (Dorothy, L(line)));
                 seen++;
                 m_Hud.RefreshObjective();
             }
@@ -231,16 +232,13 @@ namespace YBR.Narrative
             m_Toto.Follow(m_Player.transform);
 
             // 1-7 Getting ready, in the user's order (N-75: "first the shoes, then the clothes, last the bread"), one lit at a time.
-            yield return Conversation((null, L("ch1_narr_ready")));
+            yield return Musing(4.5f, (null, L("ch1_narr_ready")));
             int ready = 0;
             m_Hud.SetObjective(L("ch1_obj_ready"), s => string.Format(s, ready));
-            m_ShoesOnTable.SetActive(true);
             foreach (var (target, hint) in new[] { (m_TableShoes, "ch1_hint_shoes"), (m_Washstand, "ch1_hint_dress"), (m_Cupboard, "ch1_hint_bread") })
             {
                 yield return WaitForInteract(target, L(hint));
-                SetPlayerControl(false);
                 yield return GetReady(target);
-                SetPlayerControl(true);
                 ready++;
                 m_Hud.RefreshObjective();
             }
@@ -257,7 +255,7 @@ namespace YBR.Narrative
             if (carried == null)
                 carried = basket.AddComponent<CarriedBasket>();
             carried.Hold(m_Hand, m_Player.transform);
-            yield return Conversation((Dorothy, L("ch1_dor_021")));
+            StartCoroutine(Musing(4.5f, (Dorothy, L("ch1_dor_021"))));
             yield return LockTheDoor();
             StartCoroutine(DoorAtAnyTime());
             StartCoroutine(Villagers());
@@ -269,7 +267,7 @@ namespace YBR.Narrative
             m_Hud.HideTutorial();
             m_Hud.ClearObjective();
             AudioDirector.PlayAt("SFX-25", m_Player.transform.position, 0.6f);
-            yield return Conversation((Dorothy, L("ch1_dor_022")));
+            yield return Musing(4.5f, (Dorothy, L("ch1_dor_022")));
             yield return WaitUntilOrTimeout(() => AlongRoad(m_Player.transform.position) > m_RoadWalk, 240f);
             StopCoroutine(totoIndoors);
             m_Toto.Spread = 1f;
@@ -294,8 +292,8 @@ namespace YBR.Narrative
         /// <summary>How close the camera comes behind Dorothy while she watches the birds (m).</summary>
         const float k_BirdWatchRadius = 1.8f;
 
-        /// <summary>How fast the Witch and the Munchkins come in from the trees (m/s), how long they get, and how near she must be before the Witch speaks (m).</summary>
-        const float k_CastWalksIn = 1.5f, k_CastArrivesWithin = 30f, k_WitchTalksWithin = 7f;
+        /// <summary>How fast the Witch and the Munchkins come in from the trees (m/s), how near she must be before the Witch speaks (m), and how far from the birds she has left them (m).</summary>
+        const float k_CastWalksIn = 1.5f, k_WitchTalksWithin = 7f, k_LeftTheBirds = 1.5f;
 
         /// <summary>The view as she watches the birds: degrees right of them, and how far it looks up (LookToward drops the camera 0.8 of that).</summary>
         const float k_BirdViewYaw = 18f, k_BirdViewUp = 25f;
@@ -345,12 +343,14 @@ namespace YBR.Narrative
             int walking = m_Munchkins.Length + 1;
             IEnumerator WalkIn(Transform who, Transform stand, float delay, float aside)
             {
-                yield return new WaitForSeconds(delay);
+                if (delay > 0f)
+                    yield return new WaitForSeconds(delay);
                 var from = m_TreeLine.position + Vector3.right * aside;
                 from.y = GroundAt(from) + FigureLift;
-                who.SetPositionAndRotation(from, Quaternion.LookRotation(Flat(stand.position - from)));
+                who.SetPositionAndRotation(Skipping ? stand.position : from, Quaternion.LookRotation(Flat(stand.position - from)));
                 who.gameObject.SetActive(true);
-                yield return WalkTo(who, stand.position, k_CastWalksIn);
+                if (!Skipping)      // the player asked to pass this scene by: nobody has to watch them come
+                    yield return WalkTo(who, stand.position, k_CastWalksIn);
                 yield return Face(who, m_Player.transform.position, 0.5f);
                 walking--;
             }
@@ -358,18 +358,37 @@ namespace YBR.Narrative
             for (int i = 0; i < m_Munchkins.Length; i++)
                 StartCoroutine(WalkIn(m_Munchkins[i], m_CastStands[i + 1], 0.5f + 0.4f * i, 1.1f * (i + 1)));
 
+            var watching = m_Player.transform.position;
             if (birds.HasValue)
                 yield return Musing(4.5f, (Dorothy, L("ch1_dor_004")));
-            yield return WaitUntilOrTimeout(() => walking == 0, k_CastArrivesWithin);
-            // If she has wandered off while they came, the Witch waits for her, with a marker.
+            // The little bells on their hats, far off behind her, and something to do until they are here: without it the
+            // top-left line would tell her to follow the road (ObjectiveGuide). A marker over the Witch all the way in. The
+            // Witch speaks only when they have all arrived and she has come to them, however long that takes; she can't be
+            // left behind, so nothing times out.
+            AudioDirector.PlayFlat("SFX-30", 0.55f);
+            m_Hud.SetObjective(L("ch1_obj_bells"));
             Mark(m_Witch);
-            yield return WaitUntilOrTimeout(() => Flat(m_Witch.position - m_Player.transform.position).magnitude < k_WitchTalksWithin, 60f);
+            bool stayed = true;
+            bool Near() => !InHouse(m_Player.transform.position) && Flat(m_Witch.position - m_Player.transform.position).magnitude < k_WitchTalksWithin;
+            while (!Skipping && (walking > 0 || !Near()))
+            {
+                // Walking off: the close view of the birds goes back to her usual one.
+                if (stayed && Flat(m_Player.transform.position - watching).magnitude > k_LeftTheBirds)
+                {
+                    stayed = false;
+                    m_Look.ResetRadius();
+                }
+                yield return null;
+            }
+            yield return WaitUntilOrTimeout(() => walking == 0, 2f);    // skipping past someone who has only just set out
             Unmark(m_Witch);
+            m_Hud.ClearObjective();
             SetPlayerControl(false);
 
-            if (birds.HasValue)
+            if (birds.HasValue && stayed)
             {
-                // The bells on their hats behind her; she turns round, and the view comes with her.
+                // The bells close by; she has stood by the tree all this while, so she turns round, and the view comes with her.
+                // If she has walked over herself the view is hers already and stays so.
                 AudioDirector.PlayAt("SFX-30", m_Witch.position, 1f);     // the little bells on their hats
                 StartCoroutine(Face(m_Player.transform, m_Witch.position, 0.6f));
                 // Not straight at the Witch: from straight behind Dorothy she stood exactly in front of the Witch and hid her.
@@ -437,19 +456,76 @@ namespace YBR.Narrative
             // The feet are gone; only the shoes are left.
             m_WitchFeet.SetActive(false);
             AudioDirector.PlayAt("SFX-23", m_Corner.transform.position, 0.6f);
+            // The Witch stoops for them and brings them back in her hand; when it has been said whose they are she takes them
+            // over to Dorothy, who carries them in herself and sets them on the table (GetReady).
             var stand = m_Witch.position;
             yield return WalkTo(m_Witch, m_Corner.transform.position, 1.1f);
-            m_CornerShoes.transform.SetParent(m_Witch, true);
+            m_ShoesHome = (m_ShoesOnTable.transform.parent, m_ShoesOnTable.transform.localPosition, m_ShoesOnTable.transform.localRotation, m_ShoesOnTable.transform.localScale);
+            StartCoroutine(Bow(m_Witch, 32f, 1f));
+            yield return new WaitForSeconds(0.5f);
+            m_CornerShoes.SetActive(false);
+            m_ShoesOnTable.SetActive(true);
+            var inHand = m_ShoesOnTable.AddComponent<CarriedBasket>();
+            inHand.Hold(HandOf(m_Witch), m_Witch, k_ShoesHang);
+            yield return new WaitForSeconds(0.5f);
             yield return WalkTo(m_Witch, stand, 1.1f);
             yield return FaceEachOther();
             yield return Conversation(
                 (Witch, L("ch1_witch_007")),
                 (Munchkin, L("ch1_mk1_002")));
-            // Dorothy carries them in and sets them on the table.
-            yield return m_Hud.FadeTo(1f, 0.6f);
-            m_CornerShoes.SetActive(false);
-            yield return new WaitForSeconds(0.3f);
-            yield return m_Hud.FadeTo(0f, 0.6f);
+            var toWitch = Flat(m_Witch.position - m_Player.transform.position);
+            if (toWitch.magnitude > k_ShoesGivenFrom)
+                yield return WalkTo(m_Witch, m_Player.transform.position + toWitch.normalized * k_ShoesGivenFrom, 1.1f);
+            yield return FaceEachOther();
+            StartCoroutine(Bow(m_Witch, 12f, 0.9f));
+            yield return ShoesToHer(inHand);
+            AudioDirector.PlayAt("SFX-10", m_Player.transform.position, 0.5f);
+            yield return WalkTo(m_Witch, stand, 1.1f);
+        }
+
+        /// <summary>The silver shoes in a hand: this far from the hand down to their soles (m), the distance the Witch gives them from (m), and how long they take from hand to hand (s).</summary>
+        const float k_ShoesHang = 0.13f, k_ShoesGivenFrom = 0.9f, k_ShoesPassed = 0.45f;
+
+        (Transform parent, Vector3 position, Quaternion rotation, Vector3 scale) m_ShoesHome;
+
+        static Transform HandOf(Transform who)
+        {
+            var animator = who.GetComponentInChildren<Animator>();
+            var hand = animator != null && animator.isHuman ? animator.GetBoneTransform(HumanBodyBones.RightHand) : null;
+            return hand != null ? hand : who;
+        }
+
+        /// <summary>From the Witch's hand across to Dorothy's, on a small arc, and then they hang from hers.</summary>
+        IEnumerator ShoesToHer(CarriedBasket inHand)
+        {
+            inHand.enabled = false;
+            var from = inHand.transform.position;
+            for (float t = 0f; t < k_ShoesPassed; t += Time.deltaTime)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, t / k_ShoesPassed);
+                inHand.transform.position = Vector3.Lerp(from, m_Hand.position - Vector3.up * k_ShoesHang, k) + Vector3.up * (0.08f * Mathf.Sin(Mathf.PI * k));
+                yield return null;
+            }
+            inHand.enabled = true;
+            inHand.Hold(m_Hand, m_Player.transform, k_ShoesHang);
+        }
+
+        /// <summary>Out of her hand and onto the table, just where they belong.</summary>
+        void SetTheShoesDown()
+        {
+            if (m_ShoesOnTable.TryGetComponent<CarriedBasket>(out var inHand))
+            {
+                inHand.enabled = false;     // or its LateUpdate this frame would put them back in her hand
+                Destroy(inHand);
+            }
+            var shoes = m_ShoesOnTable.transform;
+            if (m_ShoesHome.parent != null)
+            {
+                shoes.SetParent(m_ShoesHome.parent, false);
+                shoes.SetLocalPositionAndRotation(m_ShoesHome.position, m_ShoesHome.rotation);
+                shoes.localScale = m_ShoesHome.scale;
+            }
+            m_ShoesOnTable.SetActive(true);
         }
 
         // ---- 1-6 ----
@@ -807,14 +883,16 @@ namespace YBR.Narrative
             if (which == m_Washstand)
             {
                 // Washing, she finds the round, shining mark the kiss left (an illustrated page, not 3D).
+                SetPlayerControl(false);    // for the page and the change of clothes (D-6: no longer than that)
                 AudioDirector.PlayAt("SFX-09", which.transform.position, 0.6f);
                 yield return m_Hud.ShowNarration(null, new LocalizedString[] { null }, new Texture[] { m_KissArt });     // the mark is in the picture, and she says it next (N-18)
-                yield return Conversation((Dorothy, L("ch1_dor_018")));
                 yield return m_Hud.FadeTo(1f, 0.6f);
                 AudioDirector.PlayFlat("SFX-23", 0.8f);
                 PutOnOzClothes();
                 yield return new WaitForSeconds(0.4f);
                 yield return m_Hud.FadeTo(0f, 0.6f);
+                SetPlayerControl(true);
+                yield return Musing(4.5f, (Dorothy, L("ch1_dor_018")));
             }
             else if (which == m_Cupboard)
             {
@@ -825,13 +903,16 @@ namespace YBR.Narrative
             }
             else if (which == m_TableShoes)
             {
-                yield return Conversation((Dorothy, L("ch1_dor_019")), (Dorothy, L("ch1_dor_020")));
+                SetTheShoesDown();
+                yield return Musing(4.5f, (Dorothy, L("ch1_dor_019")), (Dorothy, L("ch1_dor_020")));
+                SetPlayerControl(false);    // just for the fade
                 yield return m_Hud.FadeTo(1f, 0.5f);
                 m_ShoesOnTable.SetActive(false);
                 AudioDirector.PlayFlat("SFX-10", 0.7f);
                 yield return new WaitForSeconds(0.3f);
                 yield return m_Hud.FadeTo(0f, 0.5f);
-                yield return Conversation((null, L("ch1_narr_shoes")));
+                SetPlayerControl(true);
+                yield return Musing(4.5f, (null, L("ch1_narr_shoes")));
             }
         }
 
@@ -857,16 +938,13 @@ namespace YBR.Narrative
                     break;
 
                 // Toto is on the wrong side of the door.
-                SetPlayerControl(false);
-                m_Hud.ClearObjective();
                 m_TotoBark.Bark();
                 if (GameSettings.UnlockAchievement("door_dog"))
                     StartCoroutine(m_Hud.ShowAchievement(UI("ach_door_dog")));
+                m_Hud.SetObjective(L("ch1_obj_letout"));
+                StartCoroutine(Musing(4.5f, (Dorothy, L("ch1_dor_oops"))));
                 yield return new WaitForSeconds(0.5f);
                 m_TotoBark.Bark();
-                yield return Conversation((Dorothy, L("ch1_dor_oops")));
-                SetPlayerControl(true);
-                m_Hud.SetObjective(L("ch1_obj_letout"));
                 // Let out from outside, or (should she be in there with him) opened from inside: either way it is open.
                 yield return WaitForInteractOutside(m_DoorReopen, () => m_DoorOpenedInside);
                 if (!m_DoorOpenedInside)
@@ -883,23 +961,20 @@ namespace YBR.Narrative
 
             if (rescued)
             {
-                // A sad little whine; she kneels and says sorry, and he wags again.
-                SetPlayerControl(false);
+                // A sad little whine; she says sorry, and he wags again. All while she can walk (D-6).
                 m_Toto.Stay();
-                yield return Face(m_Player.transform, m_Toto.transform.position);
                 AudioDirector.PlayAt("SFX-08", m_Toto.transform.position, 0.9f);
                 if (m_TotoAnim != null)
                     m_TotoAnim.SetSitting(true);
-                yield return Conversation((Dorothy, L("ch1_dor_sorry")));
+                yield return Musing(4.5f, (Dorothy, L("ch1_dor_sorry")));
                 if (m_TotoAnim != null)
                 {
                     m_TotoAnim.SetSitting(false);
                     m_TotoAnim.WagFor(2f);
                 }
                 m_TotoBark.Bark();
-                yield return Conversation((Dorothy, L("ch1_dor_sorry2")));
                 m_Toto.Follow(m_Player.transform);
-                SetPlayerControl(true);
+                yield return Musing(4.5f, (Dorothy, L("ch1_dor_sorry2")));
             }
         }
 
@@ -988,6 +1063,28 @@ namespace YBR.Narrative
                 yield return null;
             }
             m_Look.ResetRadius();
+        }
+
+        /// <summary>Where Toto sniffs at the door in the room's space: beside it, not in her way (QUALITY_BAR B5). How long after she wakes he goes.</summary>
+        static readonly Vector3 k_TotoSniffs = new(1.2f, 0f, -1.5f);
+        const float k_TotoGoesToDoorAfter = 2.5f;
+
+        /// <summary>He has smelled something: at the door, nosing at it and wagging, as ch1_hint_door says, until it opens.</summary>
+        IEnumerator TotoAtTheDoor()
+        {
+            yield return new WaitForSeconds(k_TotoGoesToDoorAfter);
+            m_Toto.MoveTo(m_House.TransformPoint(k_TotoSniffs), run: false);
+            yield return WaitUntilOrTimeout(() => m_Toto.HasArrived, 8f);
+            m_Toto.Stay();
+            while (true)
+            {
+                yield return Face(m_Toto.transform, m_Door.position, 0.5f);
+                if (m_TotoAnim != null)
+                    m_TotoAnim.WagFor(1.5f);
+                yield return new WaitForSeconds(3.5f);
+                yield return Face(m_Toto.transform, m_Player.transform.position, 0.5f);
+                yield return new WaitForSeconds(1.5f);
+            }
         }
 
         /// <summary>Out of the open door ahead of her and waiting on the grass, until she is out too.</summary>
@@ -1204,13 +1301,35 @@ namespace YBR.Narrative
             return across <= m_RoadHalfWidth ? along : -1f;
         }
 
+        /// <summary>How long she may look for the road before Toto goes and stands on it (s).</summary>
+        const float k_TotoShowsTheRoadAfter = 20f;
+
+        /// <summary>On the yellow road and looking back at her, as ch1_hint_road says.</summary>
+        IEnumerator TotoOnTheRoad()
+        {
+            m_Toto.MoveTo(m_RoadStart.position, run: true);
+            yield return WaitUntilOrTimeout(() => m_Toto.HasArrived, 30f);
+            m_Toto.Stay();
+            m_TotoBark.Bark();
+            while (true)
+            {
+                yield return Face(m_Toto.transform, m_Player.transform.position, 0.4f);
+                yield return new WaitForSeconds(1.2f);
+            }
+        }
+
         IEnumerator FindTheRoad()
         {
             bool warned = false;
+            float looking = 0f;
+            Coroutine totoGoes = null;
             Mark(m_RoadStart);
             yield return WaitWithHint(() =>
             {
                 var position = m_Player.transform.position;
+                looking += Time.deltaTime;
+                if (totoGoes == null && looking > k_TotoShowsTheRoadAfter)
+                    totoGoes = StartCoroutine(TotoOnTheRoad());
                 // Off on one of the other two paths: Toto barks to call her back.
                 if (!warned && PlanarDistance(position, m_RoadStart.position) > 16f && AlongRoad(position) < 0f)
                 {
@@ -1221,6 +1340,11 @@ namespace YBR.Narrative
                 return AlongRoad(position) >= 0f;
             }, L("ch1_hint_road"));
             Unmark(m_RoadStart);
+            if (totoGoes != null)
+            {
+                StopCoroutine(totoGoes);
+                m_Toto.Follow(m_Player.transform);
+            }
         }
     }
 }
