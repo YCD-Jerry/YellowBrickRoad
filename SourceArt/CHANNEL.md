@@ -37,7 +37,7 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 4. **远景：** 只有两座房子：白墙、蓝色圆顶、红玫瑰，旁边几朵向日葵。后面是一排大树，有松树、白桦和结红果的矮树。
 5. **其他：** 右边亮绿的草地和白黄小花，右边的白桦树。天空干净，上深下浅的蓝，没有云。
 
-**要加的（截图里没有）：** 多萝西和托托背对镜头，走在路上，位置在路的中段。多萝西穿蓝白格子裙、粉色遮阳帽（帽带不打蝴蝶结）、银鞋，裙子和鞋照 `D:\GameDev\YellowBrickRoad\SourceArt\conceptef\ART-239\ART-239_ref_close.png`，头发深红棕色、较短，没有辫子。托托是小黑狗，长毛，耳朵下垂，照 `D:\GameDev\YellowBrickRoad\SourceArt\conceptef\ART-240\ART-240_dorothy_toto_close.png`。人物不要太大，这一页主要是看这片地方。
+**要加的（截图里没有）：** 多萝西和托托背对镜头，走在路上，位置在路的中段。多萝西穿蓝白格子裙、粉色遮阳帽（帽带不打蝴蝶结）、银鞋，裙子和鞋照 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ref\ART-239\ART-239_ref_close.png`，头发深红棕色、较短，没有辫子。托托是小黑狗，长毛，耳朵下垂，照 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ref\ART-240\ART-240_dorothy_toto_close.png`。人物不要太大，这一页主要是看这片地方。
 
 **不要：** 柏树、满山的蓝顶房子、水井、南瓜、路边的花丛、大片向日葵、白云。截图里没有的都不要加。也不要文字、1939 电影的任何元素、重黑边。
 
