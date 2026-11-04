@@ -2373,6 +2373,8 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 参考：`concept/ref/ART-229/`（真实场景截图，先看 `ref_contact_sheet.jpg`）。
 - 输出：`concept/ART-229_ch1_end1_v2.png`，3:2、1536×1024，和现有结尾页一样；不用放大，出不了就交 4:3 原尺寸。无文字。通过后第一章替换 `Assets/_Project/Art/Narration/N1_End1.png`。
 
+**2026-11-04 晚：** Tripo 这批取消，ART-231 至 235 的图改作“建模”会话的参考，尺寸和路径见 `tripo/HANDOFF_TO_MODELING_2026-11-04.md`；下面各条的“给 Tripo”只是旧记录。ART-213 v3 也不进 Tripo（用户 D-2）。
+
 ### [ART-231] 多萝西的家正交四视图（给 Tripo）
 - 状态：**通过**（2026-11-04，美术流水线，四张叠底图，外墙误差不超过 3 cm）。定稿：`_v1_front`、`_v2_back/left/right`，Tripo 输入在 `tripo/dorothy_house_v2/input/`，步骤见同目录 README。
 - 输出：`concept/ART-231_house_turnaround_v1_front/back/left/right.png`，先交 front。
@@ -2407,13 +2409,25 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 另加 `SM_EC_GateBell`（Tripo）：铃身直径约 0.3 m，拉绳垂到手边，总高约 1.2 m，原点在贴墙的挂点；第五章挂在东门柱南面（z -2.72，第五章确认门柱不收回，x 2.6~3.4、y 2.5），第六章按 F 拉铃。不实心。图：`concept/ART-235_gatebell_v1_front/side.png`。
 
 ### [ART-236] 第五章结尾第一页（代替 ART-185b）
+- 状态：**暂停，等第五章的游戏截图后重下单**（2026-11-04 晚，D-4；铁皮人不再照 ART-213 v3，照游戏内现有模型）。以下是旧记录：
 - 状态：v2 其他都通过，只退回铁皮人的头改 v3（2026-11-04，美术流水线）：去掉帽后细环，短鼻，小杏仁眼，平眉，闭嘴不笑，照 ART-213 v3；输出 `concept/ART-236_ch5_end1_v3.png`。 STYLE_GUIDE 更正：托托直顺丝毛；多萝西栗棕波浪发、帽带无蝴蝶结、深棕眼（ART-238 v2 同样要求）。配 `ch5_end_1`，要求详见 CHANNEL.md。五人沿河边草地走回黄砖路，一侧大河，身后罂粟花田。不出现田鼠、女王、哨子、小推车、野猫，狮子不昏迷（N-48）。
 - 输出：`concept/ART-236_ch5_end1_v1.png`，1536×1024。到货告诉第五章，接入 `Art/Narration/N5_End1`。
 
 ### [ART-237] 第五章结尾第二页（代替 ART-185c）
+- 状态：**暂停，等第五章的游戏截图后重下单**（2026-11-04 晚，D-4）。v2 未对照截图，且铁皮人照的是 ART-213 v3；新图到之前游戏里可先用它。以下是旧记录：
 - 状态：**v2 通过**（2026-11-04，美术流水线）：`concept/ART-237_ch5_end2_v2.png`，已告诉第五章。配 `ch5_end_2`，要求详见 CHANNEL.md。稻草人和铁皮人用手臂搭椅子，抬着睡着的多萝西穿过花田，托托在她腿上（原著第八章）。
 - 输出：`concept/ART-237_ch5_end2_v1.png`，1536×1024。到货告诉第五章，接入 `Art/Narration/N5_End2`。
 
+### [ART-239] 卡利达袭击多萝西，多萝西昏迷（第四章）
+- 状态：等第四章的游戏截图和要求（2026-11-04 晚，总指挥派单）。截图放 `concept/ref/ART-239/`，到了再写单。
+
+### [ART-240] 序章第一页重画（序章，N-68）
+- 状态：等序章的游戏截图（2026-11-04 晚）。用户：要符合实际 3D 模型，不要这么灰。截图放 `concept/ref/ART-240/`，到了再写单。
+
+### [ART-221a v3] 第二章首图（第二章）
+- 状态：等第二章的游戏截图（2026-11-04 晚）。用户：要素都对得上但样子完全不一样，不可接受。截图放 `concept/ref/ART-221a/`，到了再写单。
+
 ### [ART-238] 第五章开场旁白页（代替 ART-185a）
+- 状态：**暂停，等第五章的游戏截图后重下单**（2026-11-04 晚，D-4；铁皮人不再照 ART-213 v3）。以下是旧记录：
 - 状态：v1 退回局部 v2（2026-11-04，美术流水线）：铁皮人的脸和帽环、稻草人的眼睛、多萝西的发色；输出 `concept/ART-238_ch5_intro_v2.png`。配 `ch5_intro_2`（第五章确认），要求详见 CHANNEL.md。傍晚，大河挡路，铁皮人砍第一棵小树，其他人在旁边等。不要木筏、圆木、绳子、教堂小镇、花海。
 - 输出：`concept/ART-238_ch5_intro_v1.png`，1536×1024。到货告诉第五章，放 `Art/Narration/N5_Intro.png`。
