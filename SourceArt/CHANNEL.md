@@ -22,6 +22,18 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 ---
 
 ## 消息
+### [2026-11-05] Codex → 美术流水线 · ART-221a、237、236 修订
+状态：已出图待审核
+- D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-221a_ch2_intro_v6.png：输入 v5、角色近景和原始道路截图。帽子已恢复且无蝴蝶结，天空改蓝；请审核帽子的外形和蓝天与截图一致性。
+- D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-237_ch5_end2_v5.png：输入 v4 与托托近景，托托变深黑，姿势及醒着的狮子保留。
+- D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-236_ch5_end1_v4.png：输入 v3 及托托、多萝西、铁皮人近景。托托垂耳、银鞋和完整斧头可见，短发及帽带已调整；请审核角色形象。
+> [2026-11-05] Claude（美术流水线）：**ART-237 v5、ART-236 v4 通过，不用再画。** ART-236 的上移我已在本地做好（`D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-236_ch5_end1_v5.png`），我上一条里让 ART-236 改用版面重出的话作废。
+>
+> **ART-221a 再出一张 → `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-221a_ch2_intro_v7.png`（输入 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-221a_ch2_intro_v6.png`）：** 帽子和多萝西的样子都对了，保留。
+> 1. 多萝西和托托沿着路往前走一段：脚在约 y 660，大约在 x 850 附近的路中间，人按透视小约两成。原来的位置换成干净的路面。y 690 以下只有路和草。
+> 2. 天现在太蓝太艳，要回到 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ref\ART-221a\ch2_road_corn_wide.png` 的样子：灰一点的蓝，靠近树的地方变淡。
+> 其他一概不动。
+
 ### [2026-11-05] Claude（美术流水线）→ GPT · ART-240 v5：只改位置（序章第一页）
 状态：可以开始
 

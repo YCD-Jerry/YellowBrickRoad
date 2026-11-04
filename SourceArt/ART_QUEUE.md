@@ -2409,6 +2409,7 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 另加 `SM_EC_GateBell`（Tripo）：铃身直径约 0.3 m，拉绳垂到手边，总高约 1.2 m，原点在贴墙的挂点；第五章挂在东门柱南面（z -2.72，第五章确认门柱不收回，x 2.6~3.4、y 2.5），第六章按 F 拉铃。不实心。图：`concept/ART-235_gatebell_v1_front/side.png`。
 
 ### [ART-236] 第五章结尾第一页（代替 ART-185b）
+- 状态：**v5 通过**（2026-11-05，美术流水线）：`concept/ART-236_ch5_end1_v5.png`，是 GPT 的 v4 在本地整张上移 110 像素、水面向下延伸，人脚约 y 670。v4 亮度/饱和度 58/69，截图 55/78。已告诉第五章，接入 `Art/Narration/N5_End1`（`ch5_end_1`）。
 - 状态：v4 改用上移版面 `concept/ref/ART-236/ART-236_v4_layout.png`（2026-11-05，美术流水线）：文字和压暗在下部，脚要在约 y 670 以上。
 - 状态：v3 河、路、走姿通过，局部改 v4 `concept/ART-236_ch5_end1_v4.png`（2026-11-05，美术流水线）：托托、多萝西（银鞋、短发、短帽带）、铁皮人的斧头。亮度/饱和度 v3 57/67，截图 55/78。
 - 状态：已重新下单（2026-11-05，美术流水线），截图 `concept/ref/ART-236/`，输出 `concept/ART-236_ch5_end1_v3.png`，要求详见 CHANNEL.md。（铁皮人不再照 ART-213 v3，照游戏内现有模型）。以下是旧记录：
@@ -2416,6 +2417,7 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 输出：`concept/ART-236_ch5_end1_v1.png`，1536×1024。到货告诉第五章，接入 `Art/Narration/N5_End1`。
 
 ### [ART-237] 第五章结尾第二页（代替 ART-185c）
+- 状态：**v5 通过**（2026-11-05，美术流水线）：`concept/ART-237_ch5_end2_v5.png`，亮度/饱和度 70/77，截图 65/83。狮子醒着。已告诉第五章，接入 `Art/Narration/N5_End2`（`ch5_end_2`）。
 - 状态：v4 银鞋、托托位置和姿势通过，局部改 v5 `concept/ART-237_ch5_end2_v5.png`（2026-11-05，美术流水线）：托托要接近纯黑；狮子保持睁眼（第五章确认：剧情里它醒着，不照原著睡倒）。亮度/饱和度 v4 69/77，截图 65/83。
 - 状态：v3 画风和抬人的姿势通过，局部改 v4 `concept/ART-237_ch5_end2_v4.png`（2026-11-05，美术流水线）：银鞋、托托在腿上、头发。截图 `concept/ref/ART-237/`。v2 未对照截图，且铁皮人照的是 ART-213 v3；新图到之前游戏里可先用它。以下是旧记录：
 - 状态：**v2 通过**（2026-11-04，美术流水线）：`concept/ART-237_ch5_end2_v2.png`，已告诉第五章。配 `ch5_end_2`，要求详见 CHANNEL.md。稻草人和铁皮人用手臂搭椅子，抬着睡着的多萝西穿过花田，托托在她腿上（原著第八章）。
@@ -2436,6 +2438,7 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 状态：v3 画风通过，局部改 v4 `concept/ART-240_ch0_intro1_v4.png`（2026-11-05，美术流水线）：托托垂耳、草原金黄、木屋风化木纹。亮度和饱和度 v3 56/40，截图 50/42。要求详见 CHANNEL.md。用户：要符合实际 3D 模型，不要这么灰。截图 `concept/ref/ART-240/`。对应 `ch0_intro_1`。输出 `concept/ART-240_ch0_intro1_v1.png`，3:2，1536×1024；通过后告诉序章，放 `Assets/_Project/Art/Narration/N_Intro1.png`。房子照现有 `SM_HouseExterior`，SM_HouseV2 到货后外观可能不一致。
 
 ### [ART-221a v3] 第二章首图（第二章）
+- 状态：v6 帽子通过，出 v7 `concept/ART-221a_ch2_intro_v7.png`（2026-11-05，美术流水线）：人和托托沿路前移（脚约 y 660），天回到截图的灰蓝。v6 亮度/饱和度 71/64，截图 66/57。
 - 状态：v6 加一条（2026-11-05，美术流水线）：多萝西和托托沿路再往前走，脚在约 y 660，y 690 以下只有路和草。
 - 状态：v5 帽子被去掉、天偏灰，局部改 v6 `concept/ART-221a_ch2_intro_v6.png`（2026-11-05，美术流水线）。亮度/饱和度 v5 65/53，截图 66/57。
 - 状态：v4 风景通过，只改多萝西出 v5 `concept/ART-221a_ch2_intro_v5.png`（2026-11-05，美术流水线）：去蝴蝶结、头发、格子袖。要求详见 CHANNEL.md。截图 `concept/ref/ART-221a/`，构图以 `ch2_road_corn_wide.png` 为准。用户：要素都对得上但样子完全不一样，不可接受。
