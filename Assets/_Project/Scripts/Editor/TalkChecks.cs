@@ -5,7 +5,6 @@ using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.AI;
 using YBR.Gameplay;
 using YBR.Narrative;
 
@@ -38,6 +37,25 @@ namespace YBR.EditorTools
             if (!string.IsNullOrEmpty(back))
                 EditorSceneManager.OpenScene(back, OpenSceneMode.Single);
             return report.ToString();
+        }
+
+        /// <summary>
+        /// Some spot in its reach with solid ground under it and room for her. NavMeshes are baked at run time, so this asks the colliders;
+        /// a road's chunks have none in edit mode, but the ground runs under them.
+        /// </summary>
+        static bool CanStandWithinReach(Interactable point)
+        {
+            const int solid = ~(1 << 2);
+            foreach (float share in new[] { 0.9f, 0.6f, 0.3f })
+                for (int i = 0; i < 16; i++)
+                {
+                    var at = point.FocusPoint + Quaternion.Euler(0f, i * 22.5f, 0f) * Vector3.forward * point.Radius * share;
+                    if (!Physics.Raycast(at + Vector3.up * 2.5f, Vector3.down, out var hit, 6f, solid, QueryTriggerInteraction.Ignore))
+                        continue;
+                    if (!Physics.CheckCapsule(hit.point + Vector3.up * 0.45f, hit.point + Vector3.up * 1.4f, 0.28f, solid, QueryTriggerInteraction.Ignore))
+                        return true;
+                }
+            return false;
         }
 
         /// <summary>Every speaker of every director: what body the scene gives it, and whether it has a head to turn.</summary>
@@ -96,8 +114,7 @@ namespace YBR.EditorTools
             {
                 var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
                 var points = Object.FindObjectsByType<Interactable>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-                bool hasMesh = NavMesh.CalculateTriangulation().vertices.Length > 0;
-                report.AppendLine($"{scene.name}: {points.Length} points{(hasMesh ? "" : " (no baked mesh here: standing not checked)")}");
+                report.AppendLine($"{scene.name}: {points.Length} points");
                 foreach (var point in points)
                 {
                     total++;
@@ -106,8 +123,8 @@ namespace YBR.EditorTools
                         problems.Add("reach under " + k_SmallestReach + " m");
                     if (point.Prompt == null || point.Prompt.IsEmpty)
                         problems.Add("no prompt text");
-                    if (hasMesh && !NavMesh.SamplePosition(point.FocusPoint, out _, Mathf.Max(point.Radius, 0.1f), NavMesh.AllAreas))
-                        problems.Add("no walkable ground within reach");
+                    if (!CanStandWithinReach(point))
+                        problems.Add("nowhere to stand within reach");
                     if (problems.Count > 0)
                         bad++;
                     float gap = Vector3.ProjectOnPlane(point.FocusPoint - point.transform.position, Vector3.up).magnitude;

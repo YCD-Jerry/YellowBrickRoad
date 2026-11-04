@@ -172,6 +172,7 @@ namespace YBR.EditorTools
             int poppies = BuildPoppies(land, Ch5PoppyBare, 51);
             BuildCh5Woods(land, Ch5Bare, Ch5SouthBank - 3f, 23);
             BuildCh5FarForest(land, 37);
+            BuildCh4BackView(land);
             BuildCh5Banks(land, 29);
             BuildCh5Grass(land);
 

@@ -67,7 +67,11 @@ namespace YBR.EditorTools
         static float Ch4FarGround(float x, float z)
         {
             if (z > OzLand.GroundNorth)
-                return Mathf.Lerp(Ch4FarGround(x, OzLand.GroundNorth - 0.01f), FarBankRise(x, z), Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(OzLand.GroundNorth, 75f, z)));
+            {
+                // Over the river lies Chapter 5's field, on its own flat ground (N-65, ChapterFarViews).
+                float bank = Mathf.Lerp(Ch4FarGround(x, OzLand.GroundNorth - 0.01f), FarBankRise(x, z), Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(OzLand.GroundNorth, 75f, z)));
+                return Mathf.Lerp(bank, FieldGround(x, z), FieldKeeps(x, z));
+            }
             if (Mathf.Abs(x) <= 70f && z >= OzLand.GroundSouth && z <= OzLand.GroundNorth)
                 return Ch4Ground(x, z);
             float past = Mathf.Max(0f, Mathf.Abs(x) - 70f) / 90f;
@@ -132,8 +136,9 @@ namespace YBR.EditorTools
         /// it can be seen: each corner goes in from the bank (never out, so the land's own cut stays behind it) by how far its stratum
         /// stands out, its block, its joints and a little noise.
         /// </summary>
-        static void BuildGulfWalls(Transform root, Gulf gulf, int seed, Material rock, Material black, List<Object> saved, ref int triangles)
+        static void BuildGulfWalls(Transform root, Gulf gulf, int seed, Material rock, Material black, List<Object> saved, ref int triangles, System.Func<float, float, float> ground = null)
         {
+            ground ??= Ch4FarGround;
             float Noise(float a, float b) => Mathf.PerlinNoise(a + seed * 13.7f, b + seed * 5.3f);
             var columns = new List<float>();
             for (float x = -k_GulfEnd; x <= k_GulfEnd + 0.01f; x += Mathf.Abs(x) < 72f ? 0.4f : 1.2f)
@@ -153,7 +158,7 @@ namespace YBR.EditorTools
                     float x = columns[c], keeps = GulfKeeps(x), narrow = GulfNarrows(x);
                     float centre = gulf.Centre + GulfShift(x), half = gulf.HalfWidth * narrow;
                     float rimZ = centre + side * (half + 0.02f);
-                    float rimY = Ch4FarGround(x, centre + side * (half + 1.3f));
+                    float rimY = ground(x, centre + side * (half + 1.3f));
                     // The strata dip slowly along the wall, a little differently on each side.
                     float dip = 2.6f * (Noise(x * 0.016f, side * 3f) - 0.5f) + 0.5f * (Noise(x * 0.07f, side * 7f) - 0.5f);
                     float bulge = 0.75f * Noise(x * 0.05f, side * 11f) + 0.35f * Noise(x * 0.17f, side * 13f);
@@ -250,7 +255,7 @@ namespace YBR.EditorTools
             for (float x = -k_GulfEnd; x <= k_GulfEnd + 0.01f; x += 2f)
             {
                 float centre = gulf.Centre + GulfShift(x), half = gulf.HalfWidth * GulfNarrows(x);
-                float y = Ch4FarGround(x, centre + half + 1.3f) - k_GulfFloorAt * GulfKeeps(x) + 0.1f;
+                float y = ground(x, centre + half + 1.3f) - k_GulfFloorAt * GulfKeeps(x) + 0.1f;
                 fv.Add(new Vector3(x, y, centre - half));
                 fv.Add(new Vector3(x, y, centre + half));
                 int i = fv.Count - 2;
@@ -453,6 +458,7 @@ namespace YBR.EditorTools
             land.GetComponent<MeshRenderer>().receiveShadows = false;
             Show("FarBank", root, FarBankMesh(), s_Materials["Ch4_ForestFloor"], saved);
             Show("FarRoad", root, FarRoadMesh(), s_Materials["Ch4_FarRoad"], saved);
+            BuildCh5FarView(root);
             if (s_RoadEndKind != null)
                 BuildRoadEnds(root, s_RoadEndKind.GetComponent<MeshRenderer>().sharedMaterials, RoadModule($"{k_RoadModels}/SM_RoadYellow.fbx"), AssetDatabase.LoadAssetAtPath<GameObject>($"{k_RoadModels}/SM_RoadYellow.fbx").GetComponentInChildren<MeshRenderer>().sharedMaterials, saved);
             if (k_Ch4FarScenery)
@@ -462,7 +468,7 @@ namespace YBR.EditorTools
 
             // ---- The woods past the land's edge ----
             int walkable = 0, beyond = 0;
-            var trees = new Forest(root, 57, Ch4FarGround, new[] { s_Ch4RoadSouth, s_Ch4RoadMid, s_Ch4RoadNorth }, p => InGulf(p.x, p.z, 3f) || (p.z > k_RiverNear - 3f && p.z < 61f && Mathf.Abs(p.x) < 76f) || InFarCorridor(p.x, p.z));
+            var trees = new Forest(root, 57, Ch4FarGround, new[] { s_Ch4RoadSouth, s_Ch4RoadMid, s_Ch4RoadNorth }, p => InGulf(p.x, p.z, 3f) || (p.z > k_RiverNear - 3f && p.z < k_FieldNorth + k_FieldFromCh4 + 2f && Mathf.Abs(p.x) < k_FieldEast + 4f) || InFarCorridor(p.x, p.z));
             var random = new System.Random(57);
             float Range(float a, float b) => a + (float)random.NextDouble() * (b - a);
             // The strip she can still walk to (the land's trees stop at 56 m, its wall stands at 68.5 m): the forest's far

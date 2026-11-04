@@ -1,4 +1,4 @@
-Face to face: 11 speakers with no body or head.
+Face to face: 5 speakers with no body or head.
 Ch0_Prologue:
   no StoryDirector: its lines go through Hud.Say and face nobody
 Ch1_FirstDay:
@@ -15,16 +15,16 @@ Ch3_TinWoodman:
   NO BODY groan (a voice? then use Monologue; a person? add it to TalkBodyOf)
 Ch4_CowardlyLion:
   ok dorothy: Dorothy, head mixamorig:Head
-  NO BODY lion (a voice? then use Monologue; a person? add it to TalkBodyOf)
-  NO BODY tinman (a voice? then use Monologue; a person? add it to TalkBodyOf)
-  NO BODY scarecrow (a voice? then use Monologue; a person? add it to TalkBodyOf)
+  ok lion: Lion, head tripo::Head_0
+  ok tinman: TinWoodman, head mixamorig:Head
+  ok scarecrow: Scarecrow, head mixamorig:Head
   NO BODY growl (a voice? then use Monologue; a person? add it to TalkBodyOf)
 Ch5_PoppyField:
   ok dorothy: Dorothy, head mixamorig:Head
-  NO BODY lion (a voice? then use Monologue; a person? add it to TalkBodyOf)
-  NO BODY tinman (a voice? then use Monologue; a person? add it to TalkBodyOf)
-  NO BODY scarecrow (a voice? then use Monologue; a person? add it to TalkBodyOf)
-  NO BODY stork (a voice? then use Monologue; a person? add it to TalkBodyOf)
+  ok lion: Lion, head tripo::Head_0
+  ok tinman: TinWoodman, head mixamorig:Head
+  ok scarecrow: Scarecrow, head mixamorig:Head
+  NO HEAD stork: SM_Stork, no animator (only looked at)
 Ch6_EmeraldCity:
   ok dorothy: Dorothy, head mixamorig:Head
   ok guardian: EC_GateGuardian, head mixamorig:Head

@@ -191,8 +191,8 @@ namespace YBR.EditorTools
             var trees = new Forest(far, 77, Ch4FarGround, null, p => InFarCorridor(p.x, p.z));
             for (int i = 0; i < 150; i++)
             {
-                // Whole trees from the water back: this is the chapter's one open view, and shells showed their facets across the river.
-                float x = Range(-74f, 74f), z = 63f + 72f * (float)random.NextDouble() * (float)random.NextDouble();
+                // Whole trees behind Chapter 5's field (N-65): this is the chapter's one open view, and shells showed their facets across the river.
+                float x = Range(-k_FieldEast - 8f, k_FieldEast + 8f), z = k_FieldNorth + k_FieldFromCh4 + 3f + 40f * (float)random.NextDouble() * (float)random.NextDouble();
                 if (InFarCorridor(x, z)) x += 18f * Mathf.Sign(x == 0f ? 1f : x);
                 var tree = trees.Tree(new Vector3(x, 0f, z), Range(1.1f, 1.4f));
                 if (tree != null)

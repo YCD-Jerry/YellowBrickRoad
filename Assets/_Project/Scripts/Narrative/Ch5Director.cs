@@ -114,6 +114,15 @@ namespace YBR.Narrative
         static LocalizedString Scarecrow => L("ch5_spk_scarecrow");
         static LocalizedString Stork => L("ch5_spk_stork");
 
+        public override Transform TalkBodyOf(string role) => role switch
+        {
+            "scarecrow" => m_Scarecrow,
+            "tinman" => m_TinMan,
+            "lion" => m_Lion,
+            "stork" => m_Stork,
+            _ => base.TalkBodyOf(role),
+        };
+
         readonly Dictionary<Transform, Transform> m_HomeParents = new();
         Vector3 m_BankReturn;
         bool m_OnRaft;

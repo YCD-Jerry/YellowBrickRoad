@@ -118,6 +118,14 @@ namespace YBR.Narrative
         static LocalizedString Scarecrow => L("ch4_spk_scarecrow");
         static LocalizedString Growl => L("ch4_spk_growl");
 
+        public override Transform TalkBodyOf(string role) => role switch
+        {
+            "scarecrow" => m_Scarecrow,
+            "tinman" => m_TinMan,
+            "lion" => m_Lion,
+            _ => base.TalkBodyOf(role),
+        };
+
         static readonly int k_EmissionColor = Shader.PropertyToID("_EmissionColor");
 
         readonly Dictionary<Transform, Transform> m_HomeParents = new();

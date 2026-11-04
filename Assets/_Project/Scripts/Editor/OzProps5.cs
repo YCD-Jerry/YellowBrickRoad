@@ -64,6 +64,9 @@ namespace YBR.EditorTools
             float past = Mathf.Max(Mathf.Abs(x) - OzLand.GroundEast, z - OzLand.GroundNorth, -60f - z);
             if (past > 0f)
                 hills *= 1f - Mathf.SmoothStep(0f, 1f, past / 35f);
+            // South of her land, the gulf she can see the Kalidahs' woods across (N-65, ChapterFarViews).
+            if (z < -60f)
+                hills -= GulfDip(k_Ch5BackGulf, x, z);
             if (away >= k_Ch5RiverHalf)
                 return hills;
             if (away <= k_Ch5RiverBedHalf)
@@ -640,7 +643,7 @@ namespace YBR.EditorTools
             for (float x = -reach; x <= reach; x += 4f)
                 xs.Add(x);
             var zs = new List<float>();
-            for (float z = -reach + 40f; z <= reach + 40f; z += Mathf.Abs(z - k_Ch5RiverCentre) < 16f ? 1f : 4f)
+            for (float z = -reach + 40f; z <= reach + 40f; z += Mathf.Abs(z - k_Ch5RiverCentre) < 16f || (z > -90f && z < -56f) ? 1f : 4f)
                 zs.Add(z);
             var vertices = new List<Vector3>();
             var uvs = new List<Vector2>();
@@ -656,6 +659,9 @@ namespace YBR.EditorTools
                 {
                     // Under the walkable ground it would only fight with it.
                     if (xs[i] >= west + 2f && xs[i + 1] <= east - 2f && zs[j] >= south + 2f && zs[j + 1] <= north - 2f)
+                        continue;
+                    // Into the gulf: its rock walls are what is seen there.
+                    if (GulfDip(k_Ch5BackGulf, xs[i], zs[j]) + GulfDip(k_Ch5BackGulf, xs[i + 1], zs[j]) + GulfDip(k_Ch5BackGulf, xs[i], zs[j + 1]) + GulfDip(k_Ch5BackGulf, xs[i + 1], zs[j + 1]) > 0.2f)
                         continue;
                     int a = j * xs.Count + i, c = a + xs.Count;
                     triangles.AddRange(new[] { a, c, a + 1, a + 1, c, c + 1 });
@@ -687,7 +693,7 @@ namespace YBR.EditorTools
             root.SetParent(parent);
             var random = new System.Random(seed);
             float Range(float a, float b) => a + (b - a) * (float)random.NextDouble();
-            bool River(float x, float z) => Mathf.Abs(z - RiverCentre5(x)) < k_Ch5RiverHalf + 2f;
+            bool River(float x, float z) => Mathf.Abs(z - RiverCentre5(x)) < k_Ch5RiverHalf + 2f || InCh5BackGulf(x, z) || OnCh5BackRoad(x, z);
             var forest = new Forest(root, seed, (x, z) => Ch5Ground(x, z), null, null);
             const float inX = 69f, inSouth = -60f, inNorth = 60f;
             bool Inside(float x, float z) => (Mathf.Abs(x) < inX && z > inSouth && z < inNorth) || (Mathf.Abs(x) < k_FieldEast + 1f && z > Ch5NorthBank - 1f && z < k_FieldNorth + 1f);
