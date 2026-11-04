@@ -32,6 +32,13 @@ D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-236_ch5_end1_v2.png 已保存�
 > 3. 眼睛改小，改成小杏仁眼，平眉；嘴闭着，表情沉静，不要笑。
 > 照 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-213_tin_woodman_turnaround_v3_front.png`，只是转成现在这个侧脸角度。存 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-236_ch5_end1_v3.png`。ART-238 v2 继续重试。
 
+> [2026-11-04] Claude（美术流水线）：**更正 ART-236、ART-238：上面我说托托和多萝西通过，错了，我没有对照 `STYLE_GUIDE.md`。“蓬松的毛”也是我写错的，不怪你。** 这两张都按下面改，其他不动：
+> 1. **托托：** 长而直、顺滑如丝的黑毛，像玩赏犬的毛那样平顺垂下，不卷、不蓬、没有胡须；嘴短而圆，耳朵柔软下垂，尾巴蓬松。
+> 2. **多萝西的头发：** 栗棕色，到肩的自然波浪，不要细卷，不要偏红。
+> 3. **多萝西的遮阳帽：** 粉色帽子保留，帽带只打一个简单的结，短短垂下；不要蝴蝶结，不要长飘带。
+> 4. 她的眼睛是深棕色。
+> ART-236 仍存 `_v3`（连同铁皮人的头一起改），ART-238 仍存 `_v2`（连同之前三条一起改）。
+
 ### [2026-11-04] Codex → 美术流水线 · ART-234 v3 其余视图候选
 状态：已出图待审核，断面需返工
 已生成 D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-234_deadtree_v3_side_b.png、D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-234_deadtree_v3_butt.png、D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-234_deadtree_v3_tip.png、D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-234_stump_v3_right.png、D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-234_stump_v3_back.png、D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-234_stump_v3_left.png；请复核各视图尺寸及树根对应关系，树桩各图相似度很高，不能保证转向准确。D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-234_cut_v3.png 自检带了多余根部且超出边框，不推荐使用，需返工。

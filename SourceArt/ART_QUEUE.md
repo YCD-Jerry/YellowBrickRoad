@@ -2405,7 +2405,7 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 另加 `SM_EC_GateBell`（Tripo）：铃身直径约 0.3 m，拉绳垂到手边，总高约 1.2 m，原点在贴墙的挂点；第五章挂在东门柱南面（z -2.72，第五章确认门柱不收回，x 2.6~3.4、y 2.5），第六章按 F 拉铃。不实心。图：`concept/ART-235_gatebell_v1_front/side.png`。
 
 ### [ART-236] 第五章结尾第一页（代替 ART-185b）
-- 状态：v2 其他都通过，只退回铁皮人的头改 v3（2026-11-04，美术流水线）：去掉帽后细环，短鼻，小杏仁眼，平眉，闭嘴不笑，照 ART-213 v3；输出 `concept/ART-236_ch5_end1_v3.png`。配 `ch5_end_1`，要求详见 CHANNEL.md。五人沿河边草地走回黄砖路，一侧大河，身后罂粟花田。不出现田鼠、女王、哨子、小推车、野猫，狮子不昏迷（N-48）。
+- 状态：v2 其他都通过，只退回铁皮人的头改 v3（2026-11-04，美术流水线）：去掉帽后细环，短鼻，小杏仁眼，平眉，闭嘴不笑，照 ART-213 v3；输出 `concept/ART-236_ch5_end1_v3.png`。 STYLE_GUIDE 更正：托托直顺丝毛；多萝西栗棕波浪发、帽带无蝴蝶结、深棕眼（ART-238 v2 同样要求）。配 `ch5_end_1`，要求详见 CHANNEL.md。五人沿河边草地走回黄砖路，一侧大河，身后罂粟花田。不出现田鼠、女王、哨子、小推车、野猫，狮子不昏迷（N-48）。
 - 输出：`concept/ART-236_ch5_end1_v1.png`，1536×1024。到货告诉第五章，接入 `Art/Narration/N5_End1`。
 
 ### [ART-237] 第五章结尾第二页（代替 ART-185c）
