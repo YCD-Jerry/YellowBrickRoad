@@ -20,6 +20,8 @@ namespace YBR.Gameplay
 
         public bool InputEnabled { get; set; } = true;
         public float SpeedMultiplier { get; set; } = 1f;
+        /// <summary>A short walk the story asks of her (world direction, flat), with the input off: the same acceleration, turn, gait and bumps as walking.</summary>
+        public Vector3 StoryDirection { get; set; }
         public bool IsSprinting { get; private set; }
         public float DistanceMoved { get; private set; }
         public Vector3 PlanarVelocity => m_PlanarVelocity;
@@ -43,7 +45,7 @@ namespace YBR.Gameplay
                 forward = transform.forward;
             forward.Normalize();
             var right = Vector3.Cross(Vector3.up, forward);
-            var direction = forward * input.y + right * input.x;
+            var direction = StoryDirection.sqrMagnitude > 0f ? StoryDirection : forward * input.y + right * input.x;
 
             bool moving = direction.sqrMagnitude > 0.0001f;
             IsSprinting = moving && InputEnabled && GameInput.Sprint.IsPressed();

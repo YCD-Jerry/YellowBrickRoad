@@ -129,8 +129,8 @@ Material:
     - _BaseColor: {r: 0.97, g: 0.97, b: 0.99, a: 1}
     - _Color: {r: 0.96999997, g: 0.96999997, b: 0.98999995, a: 1}
     - _EmissionColor: {r: 0.42, g: 0.44, b: 0.5, a: 1}
-    - _LitColor: {r: 0.46, g: 0.47, b: 0.6, a: 1}
-    - _ShadeColor: {r: 0.44, g: 0.43, b: 0.55, a: 1}
+    - _LitColor: {r: 0.76, g: 0.76, b: 0.75, a: 1}
+    - _ShadeColor: {r: 0.52, g: 0.52, b: 0.53, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
     - _Wind: {r: 1.5, g: 0, b: 0.6, a: 0}
   m_BuildTextureStacks: []

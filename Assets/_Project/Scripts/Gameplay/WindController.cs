@@ -5,7 +5,7 @@ namespace YBR.Gameplay
     /// <summary>
     /// One 0..1 storm intensity drives fog, light, dust, wind audio, grass sway and how hard it is to walk.
     /// With m_StormLook the scene's own lighting is the calm end, and the weather (TurnWeather: sky, light, fog, the black sheets of
-    /// m_Clouds coming in and pressing down) goes on its own long slow clock, so the wind's jumps never show in the sky (N-26). Dark, never gray (N-25).
+    /// m_Clouds coming in and pressing down) goes on its own long slow clock, so the wind's jumps never show in the sky (N-26). Gray and heavy, never blue (N-70), with light and shade in it.
     /// </summary>
     public class WindController : MonoBehaviour
     {
@@ -30,11 +30,11 @@ namespace YBR.Gameplay
         [Tooltip("How much higher the clouds start than they end (m).")]
         [SerializeField] float m_CloudsPressDown = 55f;
         [SerializeField] ColorGrade m_Grade;
-        [SerializeField] Color m_StormSunColor = new(0.56f, 0.66f, 0.86f);
-        [SerializeField] Color m_StormAmbientSky = new(0.5f, 0.54f, 0.68f);
-        [SerializeField] Color m_StormAmbientEquator = new(0.5f, 0.46f, 0.5f);
-        [SerializeField] Color m_StormAmbientGround = new(0.42f, 0.32f, 0.24f);
-        [SerializeField] Color m_StormFogLook = new(0.2f, 0.19f, 0.24f);
+        [SerializeField] Color m_StormSunColor = new(0.8f, 0.79f, 0.77f);
+        [SerializeField] Color m_StormAmbientSky = new(0.52f, 0.52f, 0.53f);
+        [SerializeField] Color m_StormAmbientEquator = new(0.5f, 0.48f, 0.46f);
+        [SerializeField] Color m_StormAmbientGround = new(0.4f, 0.35f, 0.3f);
+        [SerializeField] Color m_StormFogLook = new(0.46f, 0.45f, 0.44f);
         [SerializeField] float m_StormSaturation = 6f;
 
         Color m_CalmSunColor, m_CalmAmbientSky, m_CalmAmbientEquator, m_CalmAmbientGround;
@@ -141,7 +141,7 @@ namespace YBR.Gameplay
             Apply();
         }
 
-        /// <summary>The golden evening closing in: the light goes cold and low, the sky bruises, the black clouds come in and press down.</summary>
+        /// <summary>The golden evening closing in: the light goes cold and low, the sky goes gray, the heavy clouds come in and press down.</summary>
         void ApplyStormLook(float t)
         {
             m_Sun.color = Color.Lerp(m_CalmSunColor, m_StormSunColor, t);

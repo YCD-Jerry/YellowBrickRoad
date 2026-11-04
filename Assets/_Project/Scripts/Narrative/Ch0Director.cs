@@ -407,8 +407,8 @@ namespace YBR.Narrative
         }
 
         /// <summary>
-        /// She turns to the stick, crouches and picks it up: it goes into her hand when her hand reaches the
-        /// ground. Without the crouching clip it goes into her hand at once.
+        /// She walks to the stick's nearer end, on her legs (N-69), turns along it so it lies straight out ahead of her and never under her,
+        /// goes down on one knee, takes it as her hand comes lowest and gets up. Toto steps out of her way first. Without the clip it goes into her hand at once.
         /// </summary>
         IEnumerator PickUpStick()
         {
@@ -416,42 +416,135 @@ namespace YBR.Narrative
             if (animated)
             {
                 HoldStill(true);
-                var toStick = Vector3.ProjectOnPlane(m_Stick.position - m_Player.transform.position, Vector3.up);
-                if (toStick.sqrMagnitude > 0.01f)
+                var spot = PickUpSpot(m_Stick.position, m_Stick.transform.forward, m_Player.transform.position, out var along);
+                TotoOutOfTheWay(spot, m_Stick.position);
+                for (float t = 0f; t < 3f && PlanarDistance(m_Player.transform.position, spot) > 0.06f; t += Time.deltaTime)
                 {
-                    var dir = toStick.normalized;
-                    m_Player.transform.rotation = Quaternion.LookRotation(dir, Vector3.up);
-                    // The prompt shows from 1.6 m, but her hand only reaches a hand's breadth ahead when she
-                    // crouches: she walks up to the stick first (through the CharacterController, so she
-                    // still bumps into Toto or a stone instead of passing through).
-                    var body = m_Player.GetComponent<CharacterController>();
-                    float walk = toStick.magnitude - m_PickUpReach, done = 0f;
-                    while (body != null && done < walk)
-                    {
-                        float step = Mathf.Min(1.2f * Time.deltaTime, walk - done);
-                        body.Move(dir * step);
-                        done += step;
-                        yield return null;
-                    }
+                    m_Player.StoryDirection = Vector3.ProjectOnPlane(spot - m_Player.transform.position, Vector3.up).normalized;
+                    yield return null;
                 }
+                m_Player.StoryDirection = Vector3.zero;
+                yield return RotateTo(m_Player.transform, Quaternion.LookRotation(along, Vector3.up), 0.3f);
                 m_DorothyAnimator.SetTrigger("PickUp");
+                m_ReachTo = m_Stick.position - along * (k_StickHalf - k_StickGripIn);
+                m_ReachSince = Time.time;
                 yield return new WaitForSeconds(m_PickUpGrab);
             }
-            HoldStick(m_Hand);
+            HoldStick(m_Hand, animated ? 0.25f : 0f);
             AudioDirector.PlayAt("SFX-03", m_Hand.position, 0.7f);
             if (animated)
             {
-                yield return new WaitForSeconds(Mathf.Max(0f, m_PickUpDuration - m_PickUpGrab));
+                // The clip goes on to reach down twice more: past that, on her knee, to where she starts to get up.
+                yield return new WaitForSeconds(Mathf.Max(0f, PickUpCutFrom - m_PickUpGrab));
+                m_DorothyAnimator.CrossFadeInFixedTime("PickUp", 0.2f, 0, PickUpCutTo);
+                yield return new WaitForSeconds(Mathf.Max(0f, m_PickUpDuration - PickUpCutTo));
                 HoldStill(false);
             }
         }
 
-        void HoldStick(Transform holder)
+        /// <summary>In A_Dorothy_PickUpGround, seconds: she leaves the clip after her hand has come up with the stick and comes back where it has come up from the last reach; her arm and her body are about the same at both (measured).</summary>
+        public const float PickUpCutFrom = 1.15f, PickUpCutTo = 2.55f;
+        /// <summary>Her right fingers, from her feet, as she takes it (t 0.9 of the clip; measured).</summary>
+        static readonly Vector3 k_PickUpHand = new(-0.04f, 0f, 0.24f);
+        const float k_StickHalf = 0.25f, k_StickGripIn = 0.07f;
+
+        /// <summary>Where she stands to take the stick, and which way she then faces: along it from its nearer end, with her fingers on it.</summary>
+        public static Vector3 PickUpSpot(Vector3 stick, Vector3 stickForward, Vector3 from, out Vector3 along)
+        {
+            var axis = Vector3.ProjectOnPlane(stickForward, Vector3.up);
+            axis = axis.sqrMagnitude > 0.001f ? axis.normalized : Vector3.forward;
+            var flat = Vector3.ProjectOnPlane(from - stick, Vector3.up);
+            along = Vector3.Dot(flat, axis) > 0f ? -axis : axis;
+            var grip = stick - along * (k_StickHalf - k_StickGripIn);
+            grip.y = from.y;
+            return grip - Quaternion.LookRotation(along, Vector3.up) * k_PickUpHand;
+        }
+
+        Vector3 m_ReachTo;
+        float m_ReachSince = -1f;
+
+        void LateUpdate()
+        {
+            if (m_ReachSince < 0f)
+                return;
+            float t = Time.time - m_ReachSince;
+            if (t > m_PickUpGrab + k_ReachLets)
+                m_ReachSince = -1f;
+            else
+                ReachDown(m_DorothyAnimator, m_ReachTo, ReachWeight(t, m_PickUpGrab));
+        }
+
+        const float k_ReachComes = 0.4f, k_ReachLets = 0.3f;
+
+        public static float ReachWeight(float t, float grab) =>
+            Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(grab - k_ReachComes, grab, t)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(grab, grab + k_ReachLets, t)));
+
+        /// <summary>The clip's hand stops 10 cm over the ground: her arm goes on down to the stick, and her back with it, as she takes it.</summary>
+        public static void ReachDown(Animator animator, Vector3 to, float weight)
+        {
+            var arm = animator.GetBoneTransform(HumanBodyBones.RightUpperArm);
+            var spine = animator.GetBoneTransform(HumanBodyBones.Spine);
+            var finger = animator.GetBoneTransform(HumanBodyBones.RightMiddleProximal);
+            if (finger == null)
+                finger = animator.GetBoneTransform(HumanBodyBones.RightHand);
+            if (arm == null || finger == null || weight <= 0f)
+                return;
+            // The arm alone is at its full length by then: she leans into it a little, a few rounds of each.
+            for (int round = 0; round < 4; round++)
+            {
+                foreach (var bone in new[] { arm, spine })
+                {
+                    if (bone == null)
+                        continue;
+                    var turn = Quaternion.FromToRotation(finger.position - bone.position, to - bone.position);
+                    bone.rotation = Quaternion.Slerp(Quaternion.identity, turn, weight) * bone.rotation;
+                }
+            }
+        }
+
+        /// <summary>He does not sit where she is about to kneel.</summary>
+        void TotoOutOfTheWay(Vector3 spot, Vector3 stick)
+        {
+            var middle = Vector3.Lerp(spot, stick, 0.5f);
+            var away = Vector3.ProjectOnPlane(m_Toto.transform.position - middle, Vector3.up);
+            if (away.magnitude > 1.1f)
+                return;
+            away = away.sqrMagnitude > 0.01f ? away.normalized : Vector3.Cross(Vector3.up, stick - spot).normalized;
+            if (NavMesh.SamplePosition(middle + away * 1.4f, out var hit, 1f, NavMesh.AllAreas))
+            {
+                if (m_TotoAnim != null)
+                    m_TotoAnim.SetSitting(false);
+                m_Toto.MoveTo(hit.position, run: false);
+            }
+        }
+
+        void HoldStick(Transform holder, float settle = 0f)
         {
             SetStickPhysics(false);
-            m_Stick.transform.SetParent(holder, false);
+            m_Stick.transform.SetParent(holder, settle > 0f);
+            if (settle > 0f)
+            {
+                StartCoroutine(SettleStick(settle));
+                return;
+            }
             m_Stick.transform.localPosition = Vector3.zero;
             m_Stick.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
+        }
+
+        /// <summary>From where it lay to its place in her fist, as her hand closes: it never jumps.</summary>
+        IEnumerator SettleStick(float seconds)
+        {
+            var stick = m_Stick.transform;
+            var position = stick.localPosition;
+            var rotation = stick.localRotation;
+            var held = Quaternion.Euler(0f, 90f, 0f);
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, t / seconds);
+                stick.SetLocalPositionAndRotation(Vector3.Lerp(position, Vector3.zero, k), Quaternion.Slerp(rotation, held, k));
+                yield return null;
+            }
+            stick.SetLocalPositionAndRotation(Vector3.zero, held);
         }
 
         /// <summary>

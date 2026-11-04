@@ -1,6 +1,7 @@
 using System.Collections;
 using Unity.Cinemachine;
 using UnityEngine;
+using UnityEngine.UI;
 using YBR.Audio;
 using YBR.Core;
 using YBR.Gameplay;
@@ -9,12 +10,12 @@ using YBR.UI;
 namespace YBR.Narrative
 {
     /// <summary>
-    /// The prologue's great shot, from the book: "The house whirled around two or three times and rose slowly through
-    /// the air", in the still eye of the cyclone, "as easily as you could carry a feather". One unbroken shot from one
-    /// place, looking one way (the user, N-27: "朝向也定死"; the only exception to never taking the camera away, this shot alone):
-    /// the camera is set up by the builder and nothing moves it, no look, no shake. The house starts low in the frame, shudders as the
-    /// two winds meet, tears off its footing and turns slowly up and out of the top; the shot goes to black as it leaves.
-    /// The narration page after it (ART-053) follows. Every frame is a pure function of its time (<see cref="Pose"/>), so it can be sampled in edit mode.
+    /// The prologue's great shot: the house seen from outside as the cyclone takes it. It shudders on the ground, is torn up and tumbles
+    /// round inside the funnel, then is flung away into the distance until it is a speck that twinkles once and is gone (the user, N-71:
+    /// the flight it had before 973611c). One unbroken shot from one place, looking one way (N-27, "朝向也定死"; the only exception to never
+    /// taking the camera away, this shot alone): the camera is set up by the builder and nothing moves it, no look, no shake, so the climb
+    /// and the flight are lower than they were, to stay in its frame. The narration page after it (ART-053) follows.
+    /// The house is a pure function of its time (<see cref="Pose"/>), so it can be sampled in edit mode; the star is the HUD's.
     /// </summary>
     public class TornadoCutscene : MonoBehaviour
     {
@@ -24,7 +25,7 @@ namespace YBR.Narrative
         [SerializeField] CameraFx m_CameraFx;
         [SerializeField] WindController m_Wind;
         [SerializeField] GameObject[] m_HideDuring;
-        [SerializeField] float m_Duration = 15.5f;
+        [SerializeField] float m_Duration = 11f;
 
         [Header("The cyclone")]
         [SerializeField] Light m_Sun;
@@ -41,17 +42,24 @@ namespace YBR.Narrative
 
         [Tooltip("Fog density scale while the camera is outside, so the house stays readable inside the storm.")]
         [SerializeField] float m_FogMultiplier = 0.25f;
-        [SerializeField] float m_HighFogMultiplier = 0.1f;
+        [Tooltip("Fog density scale at the end, thin enough that the far-away house is still visible.")]
+        [SerializeField] float m_FarFogMultiplier = 0.05f;
+        [SerializeField] float m_TwinkleSeconds = 0.8f;
 
-        const float k_Tear = 3.2f;                  // the two winds have met: it comes off the ground
-        const float k_Top = 32.5f;                   // how high it gets (m): it leaves the top of the frame just before the fade, under the clouds' floor
-        const float k_Turns = 2f;                   // "two or three times"; whole turns, so the door and lit window end facing the camera
-        const float k_Tilt = 7f;                    // degrees: it rides easily, it does not tumble
+        const float k_TearAt = 0.1f, k_LiftedAt = 0.4f;     // of the shot: it comes off the ground, it has climbed
+        const float k_SwirlEndsAt = 0.55f;
+        const float k_FlingAt = 0.38f, k_FlungAt = 0.96f;
+        const float k_LiftHeight = 10f;             // how high it climbs before it goes (m): the fixed frame's top is about 20 m up at the house
+        const float k_SwirlRadius = 4f;             // how far it swings about the funnel's axis as it climbs
+        const float k_TumbleDegrees = 45f;          // largest pitch and roll of the tumble
+        const float k_FlingRolls = 1.25f;
+        static readonly Vector3 k_FlingOffset = new(150f, 32f, 300f);   // where it ends, from where it stood: far enough for a speck, under the clouds' floor all the way
 
         static readonly int k_BaseColor = Shader.PropertyToID("_BaseColor");
 
-        MaterialPropertyBlock m_LampBlock;
-        Vector3 m_HouseStart, m_CameraStart;
+        MaterialPropertyBlock m_LampBlock, m_FunnelBlock;
+        Renderer m_FunnelRenderer;
+        Vector3 m_HouseStart, m_CameraStart, m_FunnelStart;
         Quaternion m_HouseRotation, m_SunRotation;
 
         public float Duration => m_Duration;
@@ -72,22 +80,27 @@ namespace YBR.Narrative
             yield return null;
             StartCoroutine(hud.FadeTo(0f, 0.8f));
 
-            bool torn = false, fadingOut = false;
+            bool torn = false, twinkled = false, fadingOut = false;
             // The lurch's shake, what is left of it, ends here: nothing moves this camera.
             m_CameraFx.Shake(0f, 0.0001f);
             for (float t = 0f; t < m_Duration; t += Time.deltaTime)
             {
                 Pose(t);
 
-                if (!torn && t >= k_Tear)
+                if (!torn && t >= m_Duration * k_TearAt)
                 {
                     torn = true;
                     AudioDirector.PlayFlat("SFX-16");
                 }
-                if (!fadingOut && t > m_Duration - 1.7f)
+                if (!twinkled && t > m_Duration - k_TwinkleBefore)
+                {
+                    twinkled = true;
+                    StartCoroutine(Twinkle(hud));
+                }
+                if (!fadingOut && t > m_Duration - 1f)
                 {
                     fadingOut = true;
-                    StartCoroutine(hud.FadeTo(1f, 1.6f));
+                    StartCoroutine(hud.FadeTo(1f, 1f));
                 }
                 yield return null;
             }
@@ -102,9 +115,12 @@ namespace YBR.Narrative
             m_HouseStart = m_House.position;
             m_HouseRotation = m_House.rotation;
             m_CameraStart = m_Camera.transform.position;
+            m_FunnelStart = m_Funnel.transform.position;
             if (m_Sun != null)
                 m_SunRotation = m_Sun.transform.rotation;
             m_LampBlock = new MaterialPropertyBlock();
+            m_FunnelBlock = new MaterialPropertyBlock();
+            m_FunnelRenderer = m_Funnel.GetComponent<Renderer>();
 
             m_Bounce.gameObject.SetActive(true);
             m_Scar.sharedMesh = ScarMesh();
@@ -120,21 +136,42 @@ namespace YBR.Narrative
         /// <summary>The whole shot at time <paramref name="t"/>. It never touches the camera.</summary>
         public void Pose(float t)
         {
-            float risen = Mathf.Clamp01((t - k_Tear) / (m_Duration - k_Tear));
-            float height = HeightAt(risen);
+            float k = t / m_Duration, tear = m_Duration * k_TearAt;
 
-            // The house. Before it goes, it strains: small and fast, growing. Afterwards, slow and easy.
-            float strain = t < k_Tear ? Mathf.Pow(Mathf.Clamp01(t / k_Tear), 2f) : 0f;
-            float easy = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(k_Tear, k_Tear + 3f, t));
-            float yaw = 360f * k_Turns * Mathf.SmoothStep(0f, 1f, risen);
-            float pitch = k_Tilt * easy * Mathf.Sin(t * 0.83f) + strain * 0.9f * Mathf.Sin(t * 37f);
-            float roll = k_Tilt * easy * Mathf.Sin(t * 1.17f + 1f) + strain * 0.7f * Mathf.Sin(t * 29f + 2f);
-            var drift = new Vector3(Mathf.Cos(t * 0.7f), 0f, Mathf.Sin(t * 0.7f)) * (1.2f * easy);
-            var shudder = new Vector3(Mathf.Sin(t * 41f), Mathf.Abs(Mathf.Sin(t * 53f)) * 0.8f, Mathf.Sin(t * 47f)) * (0.05f * strain);
-            var house = m_HouseStart + Vector3.up * height + drift + shudder;
-            m_House.SetPositionAndRotation(house, m_HouseRotation * Quaternion.Euler(pitch, yaw, roll));
-            if (m_Scar.gameObject.activeSelf != t >= k_Tear)
-                m_Scar.gameObject.SetActive(t >= k_Tear);
+            // Torn up: it climbs in the funnel, swinging about its axis faster and faster.
+            float lift = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(k_TearAt, k_LiftedAt, k));
+            float swirlAmount = Mathf.Sin(Mathf.PI * Mathf.InverseLerp(k_TearAt, k_SwirlEndsAt, k));
+            float swirlAngle = t * Mathf.Lerp(1.2f, 4.5f, k);
+            var swirl = new Vector3(Mathf.Cos(swirlAngle), 0f, Mathf.Sin(swirlAngle)) * (swirlAmount * k_SwirlRadius);
+
+            // Flung away along a curve, shrinking into the distance.
+            float fling = EaseInOutCubic(Mathf.InverseLerp(k_FlingAt, k_FlungAt, k));
+            var top = Vector3.up * k_LiftHeight;
+            var path = FlightAt(fling) - top;
+
+            // Tumbling: the yaw spins up, pitch and roll wander, and it rolls over as it is thrown.
+            float tumble = k_TumbleDegrees * Mathf.SmoothStep(0.05f, 1f, Mathf.InverseLerp(0.08f, 0.5f, k));
+            float pitch = tumble * (Mathf.PerlinNoise(t * 0.9f, 0.3f) * 2f - 1f);
+            float roll = tumble * (Mathf.PerlinNoise(4.1f, t * 0.8f) * 2f - 1f) + Mathf.Pow(fling, 1.5f) * k_FlingRolls * 360f;
+            float shudder = k < 0.12f ? Mathf.Sin(t * 31f) * 1.5f : 0f;
+            var bob = Vector3.up * (Mathf.Sin(t * 2.7f) * 0.8f * tumble / k_TumbleDegrees);
+            m_House.SetPositionAndRotation(
+                m_HouseStart + top * lift + swirl * (1f - fling * 0.6f) + path + bob,
+                m_HouseRotation * Quaternion.Euler(pitch + shudder, SpinAt(t), roll));
+            if (m_Scar.gameObject.activeSelf != t >= tear)
+                m_Scar.gameObject.SetActive(t >= tear);
+            // The star takes its place.
+            if (m_House.gameObject.activeSelf != t <= m_Duration - k_TwinkleBefore)
+                m_House.gameObject.SetActive(t <= m_Duration - k_TwinkleBefore);
+
+            // The dust swirls with it until it is thrown clear; then it thins out, so the flight is never hidden behind it.
+            if (fling <= 0f)
+                m_Funnel.transform.position = m_FunnelStart + Vector3.ProjectOnPlane(m_House.position - m_HouseStart, Vector3.up);
+            else if (m_Funnel.isEmitting)
+                m_Funnel.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+            float clearing = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 0.12f, fling));
+            m_FunnelBlock.SetColor(k_BaseColor, new Color(1f, 1f, 1f, 1f - clearing));
+            m_FunnelRenderer.SetPropertyBlock(m_FunnelBlock);
 
             var inward = Vector3.ProjectOnPlane(-m_CameraStart, Vector3.up).normalized;
 
@@ -148,20 +185,98 @@ namespace YBR.Narrative
                 m_Sun.intensity = Mathf.Lerp(1.3f, 2.3f, light);
             }
 
-            m_Bounce.intensity = Mathf.Lerp(0f, 0.65f, Mathf.InverseLerp(k_Tear, k_Tear + 2f, t));
-            PoseDebris(t, height);
+            m_Bounce.intensity = Mathf.Lerp(0f, 0.65f, Mathf.InverseLerp(tear, tear + 2f, t));
+            PoseDebris(t, k_LiftHeight * lift);
 
-            float lit = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(k_Tear + 1f, k_Tear + 5f, t));
+            float lit = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(tear + 1f, tear + 5f, t));
             m_LampBlock.SetColor(k_BaseColor, new Color(2.6f, 1.75f, 0.85f) * lit);
             foreach (var lamp in m_Lamps)
                 lamp.SetPropertyBlock(m_LampBlock);
 
             if (m_Wind != null)
-                m_Wind.FogMultiplier = Mathf.Lerp(m_FogMultiplier, m_HighFogMultiplier, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(3.8f, 13f, t)));
+                m_Wind.FogMultiplier = Mathf.Lerp(m_FogMultiplier, m_FarFogMultiplier, Mathf.SmoothStep(0f, 1f, fling * 5f));
         }
 
-        /// <summary>Slowly at first, and it keeps going: no easing off before it has left the frame.</summary>
-        static float HeightAt(float risen) => k_Top * Mathf.Pow(risen, 1.5f);
+        /// <summary>The house's yaw at time <paramref name="t"/>: the turn it builds up, 30 degrees a second rising to 260 by 0.625 of the shot.</summary>
+        float SpinAt(float t)
+        {
+            float span = m_Duration / 1.6f, x = Mathf.Min(1f, t / span);
+            return 30f * t + 230f * (span * (x * x * x - x * x * x * x / 2f) + Mathf.Max(0f, t - span));
+        }
+
+        /// <summary>The flight, without the swirl, from where the house stood; 0 to 1 slow to start, then fast, slowing into the distance.</summary>
+        public static Vector3 FlightAt(float fling)
+        {
+            var top = Vector3.up * k_LiftHeight;
+            var bend = top + new Vector3(k_FlingOffset.x * 0.05f, k_FlingOffset.y * 0.5f, k_FlingOffset.z * 0.12f);
+            float u = 1f - fling;
+            return u * u * top + 2f * u * fling * bend + fling * fling * k_FlingOffset;
+        }
+
+        static float EaseInOutCubic(float x) => x < 0.5f ? 4f * x * x * x : 1f - Mathf.Pow(-2f * x + 2f, 3f) / 2f;
+
+        const float k_TwinkleBefore = 2f;       // seconds before the shot ends
+
+        /// <summary>A small star flashes where the house vanished, with a chime.</summary>
+        IEnumerator Twinkle(Hud hud)
+        {
+            var canvas = hud.GetComponentInParent<Canvas>();
+            var camera = Camera.main;
+            if (canvas == null || camera == null)
+                yield break;
+
+            var screenAtFlash = camera.WorldToScreenPoint(m_House.position);
+            var go = new GameObject("Twinkle", typeof(RectTransform), typeof(Image));
+            var rect = (RectTransform)go.transform;
+            rect.SetParent(canvas.transform, false);
+            rect.sizeDelta = new Vector2(180f, 180f);
+            var image = go.GetComponent<Image>();
+            image.sprite = CreateStarSprite();
+            image.color = new Color(1f, 0.9f, 0.62f);
+            image.raycastTarget = false;
+
+            var audio = gameObject.AddComponent<AudioSource>();
+            audio.spatialBlend = 0f;
+            audio.PlayOneShot(ProceduralSfx.CreateChime(), 0.6f * GameSettings.Sfx);
+
+            var canvasRect = (RectTransform)canvas.transform;
+            for (float t = 0f; t < m_TwinkleSeconds; t += Time.deltaTime)
+            {
+                float k = t / m_TwinkleSeconds;
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screenAtFlash, null, out var local);
+                rect.anchoredPosition = local;
+                float pop = Mathf.Sin(Mathf.PI * k);
+                rect.localScale = Vector3.one * (pop * pop * 1.2f);
+                rect.localRotation = Quaternion.Euler(0f, 0f, k * 45f);
+                yield return null;
+            }
+
+            Destroy(go);
+            Destroy(audio, 1.5f);
+        }
+
+        /// <summary>A soft four-pointed star drawn in code.</summary>
+        static Sprite CreateStarSprite()
+        {
+            const int size = 128;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float u = x / (size - 1f) * 2f - 1f, v = y / (size - 1f) * 2f - 1f;
+                    float core = Mathf.Exp(-(u * u + v * v) * 22f);
+                    float rays = Mathf.Exp(-Mathf.Abs(v) * 45f) * Mathf.Pow(1f - Mathf.Abs(u), 2f)
+                               + Mathf.Exp(-Mathf.Abs(u) * 45f) * Mathf.Pow(1f - Mathf.Abs(v), 2f);
+                    byte a = (byte)(Mathf.Clamp01(core + rays * 0.9f) * 255f);
+                    pixels[y * size + x] = new Color32(255, 255, 255, a);
+                }
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply();
+            return Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f));
+        }
 
         /// <summary>
         /// Each piece keeps its own orbit about the axis, the near ones faster, and goes up off the ground at its own

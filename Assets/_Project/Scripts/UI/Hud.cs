@@ -1080,9 +1080,12 @@ namespace YBR.UI
 
         void ApplyCardStyle(int chapter)
         {
+            var style = StoryLayout.CardStyleFor(chapter);
+            if (m_CardPainting != null)
+                m_CardPainting.color = new Color(style.PaintingLight, style.PaintingLight, style.PaintingLight, m_CardPainting.color.a);
             if (m_CardScrim != null)
                 StoryLayout.LayOutCard((RectTransform)m_CardTitle.transform, (RectTransform)m_CardNumber.transform, (RectTransform)m_CardName.transform,
-                    m_CardNumber, m_CardName, m_CardScrim, StoryLayout.CardStyleFor(chapter));
+                    m_CardNumber, m_CardName, m_CardScrim, style);
         }
 
         /// <summary>The card's lettering big, over its own gradient (StoryLayout); each card's own style is set as it shows.</summary>

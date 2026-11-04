@@ -234,7 +234,7 @@ namespace YBR.EditorTools
             // ---- Tornado lift-off cutscene ----
             var tornadoCamGo = new GameObject("TornadoCamera");
             // One place, one way, the whole shot (N-27): far enough back and tipped up enough for the house to start low in the frame and take its time leaving the top.
-            tornadoCamGo.transform.SetPositionAndRotation(new Vector3(-16.3f, 1.7f, -14.8f), Quaternion.Euler(-18f, 47.8f, 0f));
+            tornadoCamGo.transform.SetPositionAndRotation(k_TornadoCamera, Quaternion.Euler(-18f, 47.8f, 0f));
             var tornadoCam = tornadoCamGo.AddComponent<CinemachineCamera>();
             var lens = tornadoCam.Lens;
             lens.FieldOfView = 50f;
@@ -466,10 +466,10 @@ namespace YBR.EditorTools
             sky.SetFloat("_Exposure", 1f);
             // The storm's own sky, under its clouds (WindController): dark and still coloured, never gray.
             sky.SetFloat("_Storm", 0f);
-            sky.SetColor("_StormHorizon", new Color(0.13f, 0.12f, 0.17f));
-            sky.SetColor("_StormMiddle", new Color(0.1f, 0.12f, 0.2f));
-            sky.SetColor("_StormZenith", new Color(0.09f, 0.1f, 0.2f));
-            sky.SetColor("_StormBelow", new Color(0.03f, 0.04f, 0.09f));
+            sky.SetColor("_StormHorizon", new Color(0.6f, 0.56f, 0.52f));
+            sky.SetColor("_StormMiddle", new Color(0.52f, 0.52f, 0.52f));
+            sky.SetColor("_StormZenith", new Color(0.45f, 0.45f, 0.46f));
+            sky.SetColor("_StormBelow", new Color(0.25f, 0.25f, 0.25f));
             EditorUtility.SetDirty(sky);
             RenderSettings.skybox = sky;
 
@@ -513,10 +513,13 @@ namespace YBR.EditorTools
         }
 
         /// <summary>
-        /// The storm's sky (N-25): the whole sky of black cloud, sheet over sheet, low overhead and out to the horizon, from
+        /// The storm's sky (N-25, N-70): the whole sky of gray cloud, sheet over sheet, low overhead and out to the horizon, from
         /// the same clouds as every chapter in the storm's colours. WindController brings them in and presses them down. Under
-        /// the environment, as the flying house has them too. Seen only.
+        /// the environment, as the flying house has them too. The house's flight (N-71) stays under them all but the horizon's ring: those of
+        /// the ring between the great shot's camera and the flight are left out, so the speck stays in sight. Seen only.
         /// </summary>
+        static readonly Vector3 k_TornadoCamera = new(-16.3f, 1.7f, -14.8f);
+
         static void BuildStormClouds(WindController wind, Transform parent)
         {
             var root = new GameObject("StormClouds").transform;
@@ -528,6 +531,23 @@ namespace YBR.EditorTools
             OzClouds.Build(root, 3, 270f, 36f, 34);
             OzClouds.Build(root, 11, 170f, 44f, 30);
             OzClouds.Build(root, 17, 90f, 34f, 26);
+            int cleared = 0;
+            foreach (var cloud in low.GetComponentsInChildren<Renderer>(true))
+            {
+                var bounds = cloud.bounds;
+                bounds.Expand(4f);
+                for (float fling = 0f; fling <= 1f; fling += 0.02f)
+                {
+                    var along = TornadoCutscene.FlightAt(fling) - k_TornadoCamera;
+                    if (bounds.IntersectRay(new Ray(k_TornadoCamera, along), out float hit) && hit < along.magnitude)
+                    {
+                        Object.DestroyImmediate(cloud.gameObject);
+                        cleared++;
+                        break;
+                    }
+                }
+            }
+            Debug.Log($"Storm clouds: {cleared} left out of the house's flight, {root.GetComponentsInChildren<Renderer>(true).Length} stay");
 
             const string path = k_MaterialDir + "/Ch0_StormCloud.mat";
             var source = root.GetComponentInChildren<Renderer>().sharedMaterial;
@@ -539,8 +559,8 @@ namespace YBR.EditorTools
             }
             material.CopyPropertiesFromMaterial(source);
             material.shader = Shader.Find("YBR/StormCloud");
-            material.SetColor("_LitColor", new Color(0.46f, 0.47f, 0.6f));
-            material.SetColor("_ShadeColor", new Color(0.44f, 0.43f, 0.55f));
+            material.SetColor("_LitColor", new Color(0.76f, 0.76f, 0.75f));
+            material.SetColor("_ShadeColor", new Color(0.52f, 0.52f, 0.53f));
             material.SetFloat("_ShadeFloor", 0.18f);
             material.SetFloat("_Brightness", 0.9f);
             material.SetFloat("_Silver", 0.03f);     // no sun behind this: a bright rim drew a ring round every puff
@@ -1978,7 +1998,7 @@ namespace YBR.EditorTools
 
         static Rigidbody BuildStick(Transform parent, Vector3 position)
         {
-            var stick = Box("Stick", parent, position, new Vector3(0.06f, 0.06f, 0.7f), "Stick");
+            var stick = Box("Stick", parent, position, new Vector3(0.045f, 0.045f, 0.5f), "Stick");     // smaller (the user, N-69)
             stick.layer = k_IgnoreRaycastLayer;
             var body = stick.AddComponent<Rigidbody>();
             stick.AddComponent<YBR.Audio.ImpactSound>();
@@ -2003,16 +2023,15 @@ namespace YBR.EditorTools
         }
 
         const string k_Ch0DorothyControllerPath = "Assets/_Project/Art/Graybox/Ch0_Dorothy.controller";
-        // Down on one knee (Mixamo "Pull Plant", kneeling start to end; commander 2026-10-28: the skirt covers her
-        // legs and her knee and shoes stay within 2 cm of the ground). The squatting A_Dorothy_PickUpGround stays in the project.
-        const string k_PickUpClipPath = CharacterArt.DorothyFolder + "/Animations/A_Dorothy_PickUpGround2.fbx";
+        // Down on one knee from standing and up again (the user, N-69: A_Dorothy_PickUpGround2 has both knees down: 0.03 m, 0.03 m; this one 0.03 m, 0.40 m).
+        const string k_PickUpClipPath = CharacterArt.DorothyFolder + "/Animations/A_Dorothy_PickUpGround.fbx";
+        const float k_PickUpGrabSeconds = 0.9f;     // her right hand's first reach, its lowest (measured)
 
         /// <summary>
         /// The prologue's copy of Dorothy's controller (CharacterArt rebuilds the shared one in place, so
         /// this is copied fresh each build) with a crouching pick-up from the ground (Mixamo, ANI-0-6 in
-        /// docs/chapters/ch0_asset_needs.md) on a "PickUp" trigger. When her right hand is lowest is
-        /// measured from the clip itself, so the stick goes into her hand right then. Null if there is no
-        /// such clip yet: the scene keeps the shared controller and the stick jumps to her hand.
+        /// docs/chapters/ch0_asset_needs.md) on a "PickUp" trigger, and the moment her hand reaches the stick.
+        /// Null if there is no such clip yet: the scene keeps the shared controller and the stick jumps to her hand.
         /// </summary>
         static RuntimeAnimatorController Ch0DorothyController(out float grab, out float length)
         {
@@ -2037,9 +2056,7 @@ namespace YBR.EditorTools
             }
             var into = machine.AddAnyStateTransition(state);
             into.AddCondition(AnimatorConditionMode.If, 0f, "PickUp");
-            // The clip kneels from its first frame to its last, so the blends in and out are what lower
-            // her onto her knee and lift her off it: long enough not to snap.
-            into.duration = 0.3f;
+            into.duration = 0.2f;
             into.canTransitionToSelf = false;
             var back = state.AddTransition(machine.defaultState);
             back.hasExitTime = true;
@@ -2048,7 +2065,7 @@ namespace YBR.EditorTools
             EditorUtility.SetDirty(controller);
             AssetDatabase.SaveAssets();
 
-            grab = LowestRightHandTime(clip);
+            grab = k_PickUpGrabSeconds;
             length = clip.length * 0.9f + 0.1f;
             return controller;
         }
@@ -2155,15 +2172,15 @@ namespace YBR.EditorTools
                         grip.rotation = root.transform.rotation * wanted;
                     var boneScale = rightHand.lossyScale;
                     grip.localScale = new Vector3(1f / boneScale.x, 1f / boneScale.y, 1f / boneScale.z);
-                    // Where a held stick's middle goes (HoldStick centres it on this): 0.27 m out along the
+                    // Where a held stick's middle goes (HoldStick centres it on this): 0.17 m out along the
                     // grip's x, the stick's length, so her fist is 8 cm from its back end.
                     var hold = new GameObject("StickHold").transform;
                     hold.SetParent(grip, false);
-                    hold.localPosition = new Vector3(0.27f, 0f, 0f);
+                    hold.localPosition = new Vector3(0.17f, 0f, 0f);
                     // The walk turns her wrist as the arm swings, and a stick turning with it crossed her apron
                     // and dipped into the ground: AimedHold keeps that same direction against her body
                     // instead, following only where her fist goes (off while she throws).
-                    hold.gameObject.AddComponent<AimedHold>().Configure(grip, root.transform, wanted, 0.27f);
+                    hold.gameObject.AddComponent<AimedHold>().Configure(grip, root.transform, wanted, 0.17f);
                 }
             }
             else

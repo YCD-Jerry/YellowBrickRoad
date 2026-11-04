@@ -1,6 +1,6 @@
 // The Kansas evening after ART-004: a peach horizon under mauve banks of cloud, gold where the low sun catches them, and the sun itself
 // just above the prairie. Procedural, so the clouds drift and the sun follows the scene's light. WindController dims it with the storm
-// storm's own gradient (_Storm): dark, and still coloured; the storm's clouds are real ones (OzClouds) in front of it.
+// storm's own gradient (_Storm): gray and heavy, a little warmth left low down; the storm's clouds are real ones (OzClouds) in front of it.
 Shader "YBR/GoldenSky"
 {
     Properties
@@ -136,7 +136,7 @@ Shader "YBR/GoldenSky"
                 // Below the horizon: the prairie's far haze.
                 colour = lerp(_Horizon.rgb * 0.9, colour, smoothstep(-0.02, 0.0, d.y));
 
-                // The storm's sky under its clouds: a band of bruised amber low down, deep teal and indigo over it, ink below.
+                // The storm's sky under its clouds: a band of warmer gray low down, heavy gray over it, darker below.
                 half3 storm = lerp(_StormHorizon.rgb, _StormMiddle.rgb, smoothstep(0.0, 0.3, up));
                 storm = lerp(storm, _StormZenith.rgb, smoothstep(0.12, 0.6, up));
                 storm = lerp(_StormBelow.rgb, storm, smoothstep(-0.25, 0.0, d.y));

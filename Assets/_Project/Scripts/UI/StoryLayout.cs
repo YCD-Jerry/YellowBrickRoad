@@ -233,18 +233,30 @@ namespace YBR.UI
         public struct CardStyle
         {
             public bool AtTop;
+            public bool AtMiddle;       // up and down the card's height
             public float CentreX;       // of the lettering, across the card's width, 0..1
             public float Scale;
             public Color Glow;
             public float ScrimAlpha;
+            public float PaintingLight;     // the painting's brightness, all over
         }
 
         static readonly Color k_GlowDark = new(0.04f, 0.025f, 0.02f, 0.85f);
         static readonly Color k_GlowCream = new(1f, 0.96f, 0.84f, 0.92f);
+        const float k_PrologueCardScale = 0.9f;
 
         public static CardStyle CardStyleFor(int chapter)
         {
-            var style = new CardStyle { CentreX = 0.5f, Scale = 1f, Glow = k_GlowDark, ScrimAlpha = 1f };
+            var style = new CardStyle { CentreX = 0.5f, Scale = 1f, Glow = k_GlowDark, ScrimAlpha = 1f, PaintingLight = 1f };
+            if (chapter == 0)
+            {
+                // The user, N-67: no black shadow under the words, in the middle of the card.
+                style.AtMiddle = true;
+                style.Scale = k_PrologueCardScale;
+                style.Glow = Color.clear;
+                style.ScrimAlpha = 0f;
+                style.PaintingLight = 0.8f;     // the whole dusk a little later, so the pewter letters stand off the sky with nothing under them
+            }
             if (chapter == 1)
             {
                 // The Munchkins: at the foot like the others, on the grass ART-218 v4 leaves under everyone's feet, in a cream light that lifts blue letters off the green; a little smaller, so the number stays under the witch's hem.
@@ -275,8 +287,9 @@ namespace YBR.UI
             {
                 title.anchorMin = Vector2.zero;
                 title.anchorMax = Vector2.one;
-                title.offsetMin = new Vector2(120f, k_CardFoot);
-                title.offsetMax = new Vector2(-120f, -(1080f - k_CardFoot - block));
+                float foot = style.AtMiddle ? (1080f - block) / 2f : k_CardFoot;
+                title.offsetMin = new Vector2(120f, foot);
+                title.offsetMax = new Vector2(-120f, -(1080f - foot - block));
             }
             foreach (var host in new[] { numberHost, nameHost })
             {
