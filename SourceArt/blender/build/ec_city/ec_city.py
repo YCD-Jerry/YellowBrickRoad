@@ -12,7 +12,7 @@ import bpy
 import ec_blend as B
 from ec_towers import tower, grand_spire
 from ec_street import house, shop
-from ec_props import street_arch, street_lamp, bench, tree_tub
+from ec_props import street_arch, street_lamp, bench, tree_tub, fountain
 from ec_palace import palace_portal, palace_body, palace_leaf, domed_pavilion, low_range, high_block
 
 # name: (builder, kwargs). The builders all take q.
@@ -118,6 +118,8 @@ EXTRA["EC2_StreetArch"] = (street_arch, {}, (2, 1))
 EXTRA["EC2_StreetLamp"] = (street_lamp, {}, (2, 1))
 EXTRA["EC2_Bench"] = (bench, {}, (2,))
 EXTRA["EC2_TreeTub"] = (tree_tub, {}, (2, 1))
+EXTRA["EC2_FountainCourt"] = (fountain, dict(r=3.0, tiers=3), (2, 1))
+EXTRA["EC2_FountainStreet"] = (fountain, dict(r=1.5, tiers=2), (2, 1))
 EXTRA["EC2_ShopSweets"] = (shop, dict(kind="sweets"), (2, 1))
 EXTRA["EC2_ShopClothes"] = (shop, dict(kind="clothes"), (2, 1))
 
@@ -207,7 +209,6 @@ def palace_sheet(folder, q=2):
                                           ("door_close", (0, 66.5, 1.6), (0, 72, 4), 30.0, 1000, 800)):
         B.camera(eye, target, lens, name)
         B.render(f"{folder}/{name}.png", w, h, 28)
-    bpy.ops.wm.save_as_mainfile(filepath=folder + "/palace_qa.blend")
 
 
 def ground_only():
@@ -223,8 +224,30 @@ def ground_only():
     bpy.context.scene.collection.objects.link(ob)
 
 
+def fountain_sheet(folder):
+    from ec_props import fountain
+    os.makedirs(folder, exist_ok=True)
+    B.clean_scene()
+    mats = B.look_materials()
+    ob = B.to_object(fountain("Court", 3.0, 2, 3), mats)
+    ob2 = B.to_object(fountain("Street", 1.5, 2, 2), mats)
+    ob2.location = (6.5, 0, 0)
+    ground_only()
+    B.sky_world(top=(0.42, 0.62, 0.92), horizon=(0.86, 0.9, 0.95), strength=0.75)
+    B.sun(azimuth_deg=205, elevation_deg=40, energy=3.4)
+    B.camera((3.0, -13.5, 2.3), (3.0, 0, 2.7), 34.0)
+    B.render(folder + "/fountains.png", 1200, 800, 28)
+    B.camera((1.2, -7.2, 1.6), (0, 0, 2.9), 30.0)
+    B.render(folder + "/court_eye.png", 900, 1100, 28)
+    B.camera((-2.6, -3.6, 3.4), (0.3, 0, 2.1), 34.0)
+    B.render(folder + "/court_detail.png", 1100, 900, 28)
+
+
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    if "--fountain" in argv:
+        fountain_sheet(argv[argv.index("--fountain") + 1])
+        return
     if "--palace" in argv:
         palace_sheet(argv[argv.index("--palace") + 1])
         return
@@ -268,6 +291,7 @@ def export(folder):
     if "--only" in sys.argv:
         only = sys.argv[sys.argv.index("--only") + 1].split(",")
     sizes = {}
+    fountains = {}
     for part, fn, kw, levels in jobs:
         if only and part not in only:
             continue
@@ -282,16 +306,32 @@ def export(folder):
             if q >= 1:
                 bake_ao(ob, distance=5.0 if q >= 2 else 8.0)
             obs.append(ob)
+            if i == 0 and hasattr(mb, "jets"):
+                # The fountain's mouths, for Chapter 5's water. Empties so they can be seen in the model; the JSON is the sure list, in
+                # the model's own Unity axes (kit x, y, z becomes -x, z, -y on import).
+                def unity(v):
+                    return [round(-v[0], 3), round(v[2], 3), round(-v[1], 3)]
+                fountains[part] = {"pools": [{"height": round(h, 3), "innerRadius": round(r0, 3), "outerRadius": round(r1, 3)} for h, r0, r1 in mb.pools],
+                                   "jets": [{"name": n, "position": unity(at), "direction": unity(d), "kind": k} for n, at, d, k in mb.jets]}
+                for n, at, d, k in mb.jets:
+                    em = bpy.data.objects.new(n, None)
+                    em.empty_display_size = 0.15
+                    em.location = at
+                    bpy.context.scene.collection.objects.link(em)
+                    obs.append(em)
             print(f"{mb.name}: {mb.tris} tris, q{q}")
         bpy.ops.object.select_all(action="DESELECT")
         for ob in obs:
             ob.select_set(True)
         path = os.path.join(folder, f"SM_{part}.fbx")
-        bpy.ops.export_scene.fbx(filepath=path, use_selection=True, object_types={"MESH"}, apply_unit_scale=True, apply_scale_options="FBX_SCALE_ALL",
+        bpy.ops.export_scene.fbx(filepath=path, use_selection=True, object_types={"MESH", "EMPTY"}, apply_unit_scale=True, apply_scale_options="FBX_SCALE_ALL",
                                  axis_forward="-Z", axis_up="Y", bake_space_transform=True, mesh_smooth_type="FACE", bake_anim=False, path_mode="STRIP",
                                  colors_type="SRGB", prioritize_active_color=True)
         sizes[part] = os.path.getsize(path)
         print(f"{part}: {sizes[part] / 1048576:.1f} MB")
+    if fountains:
+        with open(os.path.join(folder, "EC2_Fountains.json"), "w", encoding="utf-8") as f:
+            json.dump(fountains, f, indent=1)
     with open(os.path.join(folder, "EC2_Layout.json"), "w", encoding="utf-8") as f:
         json.dump({"items": [{"part": p, "x": x, "y": y, "yaw": yaw} for p, x, y, yaw in LAYOUT]}, f, indent=1)
 

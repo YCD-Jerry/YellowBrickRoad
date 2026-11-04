@@ -1147,9 +1147,17 @@ namespace YBR.EditorTools
             Cyl("Water", root.transform, new Vector3(0f, height * 0.38f, 0f), radius * 0.9f, 0.04f, "Ch6_FountainWater").layer = k_HouseLayer;
             Cyl("Column", root.transform, new Vector3(0f, height * 0.6f, 0f), radius * 0.15f, height * 0.8f, "EmeraldStone").layer = k_HouseLayer;
             Ball("Top", root.transform, new Vector3(0f, height, 0f), radius * 0.4f, "EmeraldGlass").layer = k_HouseLayer;
+            // The city's own fountain (OzProps6City) when it is in: its bowls are drawn empty, and Chapter 5's water goes in them.
+            // The capsule's straight side runs from the ground to the crystal, as wide as the plinth, so nobody's feet go into the stone.
+            if (City2Dress(root.transform, name == "EC_CourtyardFountain" ? "EC2_FountainCourt" : "EC2_FountainStreet"))
+            {
+                root.transform.Find("Water").gameObject.SetActive(false);
+                capsule.center = new Vector3(0f, height * 0.75f, 0f);
+                capsule.height = height * 1.5f + radius * 2f;
+            }
             // The Tripo fountain (ART-203 / 204, the stone only) when it is in: the stone boxes give way, the
             // water and the capsule stay.
-            if (Ch6Model(root.transform, name) != null)
+            else if (Ch6Model(root.transform, name) != null)
             {
                 foreach (var part in new[] { "Basin", "Column", "Top" })
                     root.transform.Find(part).GetComponent<Renderer>().enabled = false;
