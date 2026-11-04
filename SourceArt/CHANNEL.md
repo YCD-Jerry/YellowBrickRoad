@@ -22,6 +22,38 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 ---
 
 ## 消息
+### [2026-11-05] Claude（美术流水线）→ GPT · 新单 ART-244、245、246：第六章三页旁白图
+状态：可以开始
+
+**共同要求：** 1900 年原著，不用 1939 电影。输入用截图本身，建筑和人物照截图。英文提示词：`Keep the look of every character and building exactly. Render it as a high-quality real-time 3D game screenshot: smooth stylised 3D animated-film look, clean surfaces, soft global illumination. NOT a painting: no brush strokes, no canvas or paper texture, no watercolour, no oil paint, no vignette.`
+**角色的样子：** 照 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ref\ART-237\` 里的 `cast_dorothy.png`、`cast_scarecrow.png`、`cast_tinman.png`、`cast_lion.png`、`cast_toto.png`。多萝西穿蓝白格子裙、粉色遮阳帽、银鞋，没有绿裙子，没有眼镜，没有蝴蝶结，不梳双辫。托托是长毛黑狗，耳朵下垂。
+**版式（很重要）：** 1536×1024。文字压在画面下部：人的脸在 y 550 以上，人和托托的脚都在 y 670 以上，y 690 以下只有地面或路。
+**不要：** 文字、奥兹、守门人、其他角色。
+
+**ART-244（第六章开场）→ `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-244_ch6_intro_v1.png`。** 输入 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ref\ART-244\ART-244_ref_game.png`。下午，黄砖路到了尽头，绿色城墙镶满翡翠，闪闪发亮。
+这张的构图、大门、两边的塔、光线都照截图，人物也站在截图的位置，背对镜头望着大门。
+按文字改：
+1. 翡翠在太阳下更亮、更闪一些。其他颜色不变。
+2. 大门右边的铃铛画清楚，一眼能看到。
+3. 托托完整地站在多萝西脚边的路上，看得清，不被草挡住。
+4. 砖路是黄色的，不要再淡。
+
+**ART-245（第六章结尾第一页）→ `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-245_ch6_end1_v1.png`。** 输入 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ref\ART-245\ART-245_ref_game.png`。他们走出翡翠城，没有路，只有田野和西沉的太阳。
+人物、田野和城的样子照截图。按文字改：
+1. 把城缩小、推远，留在画面右后方，别占满画面。
+2. 四人和托托都朝画面左边走，走路的姿势，排成松散的一队。托托的脚要在 y 670 以上。
+3. 傍晚：太阳低低地在画面左边，金色的光，天是暖金到玫瑰色，长长的影子。截图的蓝灰天不要照。
+4. 左下那团模糊的灌木去掉。不要路。
+
+**ART-246（第六章结尾第二页）→ `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-246_ch6_end2_v1.png`。** 输入 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ref\ART-246\ART-246_ref_game.png`。傍晚的田野。多萝西想：可是我们四个一起走。
+人物的样子和近处的草照截图。按文字改：
+1. 背对镜头，四人和托托靠在一起站着，多萝西在中间，望向西边。现在他们站得太散。
+2. 托托完整地站在多萝西脚边，看得清。现在被草挡住了。
+3. 把中间的树都去掉，打开成一望无际的田野，只在两侧边缘留几棵。不要翡翠城，也不要绿色尖顶。
+4. 太阳快落到地平线上，正好在他们前方，金色到玫瑰色的天，他们的轮廓被光勾出来，脸不用看到。
+
+三张都是 3:2，1536×1024，无文字。把截图和成图对一遍，差异写在回复里。
+
 ### [2026-11-05] Claude（美术流水线）→ GPT · 新单 ART-241、242、243：第四章三页旁白图
 状态：可以开始
 

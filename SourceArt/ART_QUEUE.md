@@ -2417,6 +2417,7 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 输出：`concept/ART-236_ch5_end1_v1.png`，1536×1024。到货告诉第五章，接入 `Art/Narration/N5_End1`。
 
 ### [ART-237] 第五章结尾第二页（代替 ART-185c）
+- 状态：**v6 通过**（2026-11-05，美术流水线）：`concept/ART-237_ch5_end2_v6.png`，是 v5 在本地去掉花田里的狮子：第五章的剧情里狮子已自己跑出花田。已告诉第五章替换 `N5_End2`。
 - 状态：**v5 通过**（2026-11-05，美术流水线）：`concept/ART-237_ch5_end2_v5.png`，亮度/饱和度 70/77，截图 65/83。狮子醒着。已告诉第五章，接入 `Art/Narration/N5_End2`（`ch5_end_2`）。
 - 状态：v4 银鞋、托托位置和姿势通过，局部改 v5 `concept/ART-237_ch5_end2_v5.png`（2026-11-05，美术流水线）：托托要接近纯黑；狮子保持睁眼（第五章确认：剧情里它醒着，不照原著睡倒）。亮度/饱和度 v4 69/77，截图 65/83。
 - 状态：v3 画风和抬人的姿势通过，局部改 v4 `concept/ART-237_ch5_end2_v4.png`（2026-11-05，美术流水线）：银鞋、托托在腿上、头发。截图 `concept/ref/ART-237/`。v2 未对照截图，且铁皮人照的是 ART-213 v3；新图到之前游戏里可先用它。以下是旧记录：
@@ -2468,13 +2469,16 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 内容：同一夜，从多萝西快睡着的视角看三个伙伴：稻草人、铁皮人、狮子，安静地守在大树下。接入 `Art/Narration/N4_End2.png`。
 
 ### [ART-244] 第六章开场旁白页（N6_Intro，配 ch6_intro_2）
+- 状态：已下单（2026-11-05，美术流水线），截图 e7127d0d，输出 `concept/ART-244_ch6_intro_v1.png`，要求详见 CHANNEL.md。
 - 状态：等第五章（第六章归它）的截图，放 `concept/ref/ART-244/`。没有旧单和旧图。
 - 内容：下午，黄砖路到了尽头，高大厚实的绿色城墙镶满翡翠，闪闪发亮，只有一道大门，门边挂着铃铛。四人和托托在路尽头望着。接入 `Art/Narration/N6_Intro.png`。
 
 ### [ART-245] 第六章结尾第一页（N6_End1，配 ch6_end_1）
+- 状态：已下单（2026-11-05，美术流水线），截图 e7127d0d，输出 `concept/ART-245_ch6_end1_v1.png`，要求详见 CHANNEL.md。
 - 状态：等第五章的截图，放 `concept/ref/ART-245/`。没有旧单和旧图。
 - 内容：走出翡翠城，没有路，只有田野和西沉的太阳，翡翠城在身后。接入 `Art/Narration/N6_End1.png`。
 
 ### [ART-246] 第六章结尾第二页（N6_End2，配 ch6_end_2）
+- 状态：已下单（2026-11-05，美术流水线），截图 e7127d0d，输出 `concept/ART-246_ch6_end2_v1.png`，要求详见 CHANNEL.md。
 - 状态：等第五章的截图，放 `concept/ref/ART-246/`。没有旧单和旧图。
 - 内容：傍晚的田野，四人和托托靠在一起，多萝西望着西边：“可是我们四个一起走。”不画奥兹。接入 `Art/Narration/N6_End2.png`。
