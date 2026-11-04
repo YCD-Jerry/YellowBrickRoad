@@ -2411,3 +2411,7 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 ### [ART-237] 第五章结尾第二页（代替 ART-185c）
 - 状态：已下单（2026-11-04，美术流水线）。配 `ch5_end_2`，要求详见 CHANNEL.md。稻草人和铁皮人用手臂搭椅子，抬着睡着的多萝西穿过花田，托托在她腿上（原著第八章）。
 - 输出：`concept/ART-237_ch5_end2_v1.png`，1536×1024。到货告诉第五章，接入 `Art/Narration/N5_End2`。
+
+### [ART-238] 第五章开场旁白页（代替 ART-185a）
+- 状态：已下单（2026-11-04，美术流水线）。配 `ch5_intro_2`（第五章确认），要求详见 CHANNEL.md。傍晚，大河挡路，铁皮人砍第一棵小树，其他人在旁边等。不要木筏、圆木、绳子、教堂小镇、花海。
+- 输出：`concept/ART-238_ch5_intro_v1.png`，1536×1024。到货告诉第五章，放 `Art/Narration/N5_Intro.png`。
