@@ -442,6 +442,71 @@ namespace YBR.EditorTools
         /// ignored layer (they move), so without this the companions, the Guardian and the townspeople walked
         /// through shut gates and open leaves alike (the user, 2026-10-30). Cuts once the leaf stops swinging.
         /// </summary>
+        /// <summary>An arched band round a door opening: `outBand` out over the frame, `inBand` in over the leaves; its face looks south, its reveal in.</summary>
+        static void DoorArch(Transform parent, float half, float spring, float top, float zFront, float zBack, float outBand, float inBand, string material)
+        {
+            Vector2 Line(int i, float off)
+            {
+                if (i == 0)
+                    return new Vector2(-(half + off), 0f);
+                if (i == 26)
+                    return new Vector2(half + off, 0f);
+                float a = Mathf.PI * (i - 1) / 24f;
+                return new Vector2(-(half + off) * Mathf.Cos(a), spring + (top - spring + off) * Mathf.Sin(a));
+            }
+            var vertices = new List<Vector3>();
+            var triangles = new List<int>();
+            void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 facing)
+            {
+                int n = vertices.Count;
+                vertices.AddRange(new[] { a, b, c, d });
+                triangles.AddRange(Vector3.Dot(Vector3.Cross(b - a, c - a), facing) > 0f ? new[] { n, n + 1, n + 2, n, n + 2, n + 3 } : new[] { n, n + 2, n + 1, n, n + 3, n + 2 });
+            }
+            for (int i = 0; i < 26; i++)
+            {
+                Vector2 o0 = Line(i, outBand), o1 = Line(i + 1, outBand), n0 = Line(i, -inBand), n1 = Line(i + 1, -inBand);
+                Quad(new Vector3(o0.x, o0.y, zFront), new Vector3(o1.x, o1.y, zFront), new Vector3(n1.x, n1.y, zFront), new Vector3(n0.x, n0.y, zFront), Vector3.back);
+                var inward = (Vector3)(new Vector2(0f, spring * 0.5f) - (n0 + n1) * 0.5f);
+                Quad(new Vector3(n0.x, n0.y, zFront), new Vector3(n1.x, n1.y, zFront), new Vector3(n1.x, n1.y, zBack), new Vector3(n0.x, n0.y, zBack), inward);
+            }
+            Unshared("DoorArch", parent, vertices, triangles, material);
+        }
+
+        /// <summary>The half arch of a shut door, inside a leaf, so no hole in the leaf's cut shell shows the sky. Hangs on the leaf's hinge; both faces drawn.</summary>
+        static void LeafPlate(Transform hinge, float side, float half, float spring, float top, float z, string material)
+        {
+            var vertices = new List<Vector3>();
+            var triangles = new List<int>();
+            const int columns = 16;
+            for (int i = 0; i < columns; i++)
+            {
+                float x0 = half * i / columns, x1 = half * (i + 1) / columns;
+                float Height(float x) => spring + (top - spring) * Mathf.Sqrt(Mathf.Max(0f, 1f - x / half * (x / half)));
+                // Each face its own corners: shared, the two faces' normals would cancel and it would draw black.
+                foreach (float face in new[] { 0f, 1f })
+                {
+                    int n = vertices.Count;
+                    foreach (var p in new[] { new Vector3(side * x0, 0f, z), new Vector3(side * x1, 0f, z), new Vector3(side * x1, Height(x1) - 0.02f, z), new Vector3(side * x0, Height(x0) - 0.02f, z) })
+                        vertices.Add(hinge.InverseTransformPoint(p));
+                    triangles.AddRange(face == 0f ? new[] { n, n + 1, n + 2, n, n + 2, n + 3 } : new[] { n, n + 2, n + 1, n, n + 3, n + 2 });
+                }
+            }
+            Unshared("LeafPlate", hinge, vertices, triangles, material);
+        }
+
+        static void Unshared(string name, Transform parent, List<Vector3> vertices, List<int> triangles, string material)
+        {
+            var mesh = new Mesh { name = name };
+            mesh.SetVertices(vertices);
+            mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer)) { layer = k_IgnoreRaycastLayer };
+            go.transform.SetParent(parent, false);
+            go.GetComponent<MeshFilter>().sharedMesh = mesh;
+            go.GetComponent<Renderer>().sharedMaterial = s_Materials[material];
+        }
+
         static void CarveLeaf(Transform leaf)
         {
             foreach (var box in leaf.GetComponents<BoxCollider>())
@@ -624,6 +689,19 @@ namespace YBR.EditorTools
                     FitBox(hinge.transform, leaf);
                     CarveLeaf(hinge.transform);
                     tripoLeaves[i] = hinge.transform;
+                }
+                // Until the rebuilt gate (ART-235): the door cut left the frame's edge and the leaves' meeting edge jagged, and the
+                // frame's low wings a gap to the wall. A plain arch round the opening covers the first, a plate inside each leaf
+                // and a strip down its meeting edge the second, and wall behind the wings the third. Solid: the wall pieces, boxes
+                // (the arch has none: the frame's mesh is the jamb).
+                DoorArch(gate.transform, half, 5.4f, 7.5f, -0.35f, back - leafThick - 0.01f, 0.3f, 0.05f, "EmeraldDark");
+                for (int i = 0; i < 2; i++)
+                {
+                    float side = i == 0 ? -1f : 1f;
+                    LeafPlate(tripoLeaves[i], side, half, 5.4f, 7.5f, back - leafThick / 2f, "EmeraldDark");
+                    Slab("MeetingStrip", tripoLeaves[i], new Vector3(-side * (half - 0.05f), 3.68f, 0.25f), new Vector3(0.1f, 7.36f, leafThick + 0.04f), "EmeraldGold");
+                    var fill = Slab("WallBehindWing", walls, new Vector3(side * 4.46f, 4f, 1.56f), new Vector3(1.92f, 8f, 1.14f), "EmeraldDark", null, collider: true);
+                    fill.layer = k_HouseLayer;
                 }
                 var tripoRing = Spot("RingBell", gate.transform, new Vector3(2.0f, 1.2f, -2.2f), Ch6("ch6_prompt_bell"), 3.5f, null);
                 return new GateParts { Leaves = tripoLeaves, Bell = tripoRing, BellRenderer = null };

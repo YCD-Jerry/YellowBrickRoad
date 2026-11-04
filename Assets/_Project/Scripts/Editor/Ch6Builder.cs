@@ -290,6 +290,13 @@ namespace YBR.EditorTools
             var field = new GameObject("Grass").AddComponent<GrassField>();
             field.transform.SetParent(parent);
             field.Shape(new Vector2(0f, -20f), 26f, 60f, 7f, 2.5f, new[] { new Rect(-58f, -68f, 116f, 65f) }, 0.08f, 0.05f, 26);
+            // The ground before the gate is laid flat (Ch6Ground); on OzLand's own height the grass there hung in the air or lay buried.
+            var groundArea = new Rect(-60f, -70f, 120f, 70f);
+            var groundAt = new float[121 * 71];
+            for (int j = 0; j < 71; j++)
+                for (int i = 0; i < 121; i++)
+                    groundAt[j * 121 + i] = Ch6Ground(groundArea.x + i, groundArea.y + j);
+            field.BakeGround(groundArea, 1f, 121, groundAt);
             GrassField.Lane Lane(Vector2[] points, float halfWidth) => new() { Points = points, HalfWidth = halfWidth };
             field.Configure(material,
                 new[] { Lane(s_Ch6Road, 1.4f) },
