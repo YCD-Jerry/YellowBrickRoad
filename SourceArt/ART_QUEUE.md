@@ -2246,7 +2246,7 @@ The complete dome roof of the round throne room of Oz, seen from outside on its 
 ## Z. 森林里的苔藓石头（草稿，待总指挥下单；2026-10-30，美术流水线起草，第三章要）
 
 ### [ART-208] Rock_Mossy 林中苔藓石头（给 Tripo）
-- 状态：**暂停**（2026-10-31，总指挥）：用户觉得 Tripo 树 AI 感很重，古树最明显；第三章正在网上找公开的树和石头素材，等用户选完再定。图已收到（`ART-208_rock_mossy_v1.png`），未审核、未送 Tripo。
+- 状态：**不再走 Tripo，已完成**（2026-11-05，建模）：用 Poly Haven 的 CC0 石头，见 `free_assets_rock_moss/README.md`。原记录：**暂停**（2026-10-31，总指挥）：用户觉得 Tripo 树 AI 感很重，古树最明显；第三章正在网上找公开的树和石头素材，等用户选完再定。图已收到（`ART-208_rock_mossy_v1.png`），未审核、未送 Tripo。
 - 第三章（森林统筹）要：用户在地图上看到林下植物包里的 SM_UG_Rock_Moss（Quaternius 低模，平涂灰色、只有一面绿），嫌它和 Tripo 大树不是一套，已经从共享森林里撤掉了。换成一块带贴图的苔藓石头，风格接 ART-195 古树、ART-196 高树（手绘、厚重、暖光下的绿和褐）。
 - 尺寸：约 1 m 宽、0.6–0.7 m 高；原点在底部中心；三角面 2,000 以内；单个 LOD。
 - 参考图：四分之三斜视一张，浅灰纯色底，无投影，无文字；石头本身要有明显的块面和裂纹，苔藓长在顶面和背阴的一侧，往下自然变薄，边上有几小撮蕨叶或草也可以（不要太多，Tripo 会把它们并成一块）。
@@ -2333,12 +2333,12 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 状态：完成（2026-11-03，第二章）。a、b、c 用 v2，d 用 v1，都已接入 `N2_Intro`、`N2_End1`、`N2_End2`、`N2_End3`。
 
 ### [ART-222] 路边苔石（Tripo，第二章和森林共用）
-- 状态：待下单（2026-11-03，第二章审计；总指挥点名橙石头假）。现在是森林包的低面数 `SM_UG_Rock_Moss`。
+- 状态：**不再走 Tripo，已完成**（2026-11-05，建模）：CC0 石头，见 `free_assets_rock_moss/README.md`。原记录：待下单（2026-11-03，第二章审计；总指挥点名橙石头假）。现在是森林包的低面数 `SM_UG_Rock_Moss`。
 - 要求：一块圆润的大石头，约 1.6 m 宽、1.1 m 高，底部平，上半部长青苔，绘本感，几何有起伏，不要低面数切面。Tripo H3.1。
 - 输出：`Assets/_Project/Art/Environment/Forest/SM_Rock_Mossy.fbx`。放到这个路径，第二章（`MossyRock`）和森林自动替换，碰撞体按包围盒算。
 
 ### [ART-223] 稻草人的杆子和横梁（Tripo，第二章）
-- 状态：待下单（2026-11-03，第二章审计）。现在是圆柱加方块，又是本章记一辈子的镜头的背景。
+- 状态：**不再走 Tripo，已完成**（2026-11-05，建模，`SourceArt/blender/build/props/ch2_props.py`）：`Environment/Ch2/SM_ScarecrowPole.fbx`，第二章接入。原记录：待下单（2026-11-03，第二章审计）。现在是圆柱加方块，又是本章记一辈子的镜头的背景。
 - 要求：一根风化木杆，约 2.9 m 高，粗 12 cm，高约 2.4 m 处绑一根 1.7 m 的横梁，绳结捆扎，木头开裂，顶端略歪。原点在底面中心。尺寸到货前对照场景再核一次。
 - 输出：`Assets/_Project/Art/Environment/Ch2/SM_ScarecrowPole.fbx`，贴图 `T_ScarecrowPole_BaseColor.png`。到货后第二章会话接线（现在代码还没有读这个路径）。
 
@@ -2392,7 +2392,7 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 重建序章、第一章、地块 1，再通知大地图重建 World。
 
 ### [ART-234] 第四章树桥：枯树和配套树桩（给 Tripo）
-- 状态：**v3 全部通过**（2026-11-04，美术流水线），Tripo 输入和批次表见 `tripo/BATCH_2026-11-04.md`；断面用 `_cut_v3` 的圆内部分。树干根部 1.36 m、15.5 m 处约 1.1 m；树桩顶 1.33 m，根占地约 2.8 m（第四章同意；白模验收：伸出去的粗根贴地，高度不超过 0.3 m，否则碰到躺下的树干）。等其余七张，都用 `_v3_` 命名。用户 N-39：现在的树是一层膜、空心，树冠处理不好，改成枯树。要求详见 CHANNEL.md。底图 `concept/ref/ART-234/GUIDE_*.png`（`tools/deadtree_guides.py`，尺寸第四章确认）。
+- 状态：**v3 全部通过**（2026-11-04，美术流水线），Tripo 输入和批次表见 `tripo/BATCH_2026-11-04.md`；断面用 `_cut_v3` 的圆内部分。树干根部 1.36 m、15.5 m 处约 1.1 m；树桩顶 1.33 m，根占地约 2.8 m（第四章同意；白模验收：伸出去的粗根贴地，高度不超过 0.3 m，否则碰到躺下的树干）。等其余七张，都用 `_v3_` 命名。用户 N-39：现在的树是一层膜、空心，树冠处理不好，改成枯树。要求详见 CHANNEL.md。底图 `concept/ref/ART-234/GUIDE_*.png`（`tools/deadtree_guides.py`，尺寸第四章确认）。 **2026-11-05，建模改：** 第四章反馈后，断口改成斧头砍的（凹面、撕裂的铰口），树桩和树干同一种木头，站立时两边的口沿完全对上（`wood_props.py`）。
 - 输出：`concept/ART-234_deadtree_v1_side_a/side_b/butt/tip.png`、`ART-234_stump_v1_front/right/back/left.png`、`ART-234_cut_v1.png`；先交 side_a 和 stump_front。
 - 模型：`Assets/_Project/Art/Environment/Ch4/SM_DeadTree.fbx`（原点在断口中心，+y 沿树干，长 19.2 m；躺下时模型 -z 朝上，所以 side_a 的上方对应 -z）、`SM_DeadTreeStump.fbx`（原点在地面中心，断口朝上，高 0.8 m）。两个断面都投影同一张 `_cut`，保证对得上。到货告诉第四章路径，由它替换。碰撞：树干实心（第四章的走道碰撞体照旧），树桩实心。网格封闭、无破洞，单张贴图。
 

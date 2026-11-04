@@ -484,7 +484,7 @@ namespace YBR.EditorTools
                         // one green face and stood out among the Tripo trees (the same day). The art pipeline's Tripo
                         // mossy boulder goes at k_Boulder.
                         if (m_Boulder != null)
-                            Boulder(p, Range(0.8f, 1.6f));
+                            Boulder(p);
                         else if (!undergrowth)
                             Plant(NatureArt.Rocks[m_Random.Next(NatureArt.Rocks.Length)], p, Range(0.6f, 1.2f), true);
                     }
@@ -510,15 +510,22 @@ namespace YBR.EditorTools
             GameObject Undergrowth(string model, Vector3 p, float scale, bool solid, string what) =>
                 Place(ForestUndergrowthArt.Model(model), p, scale, solid, what);
 
-            /// <summary>The Tripo mossy boulder (about 1 m across at scale 1, origin at its base), solid.</summary>
-            GameObject Boulder(Vector3 p, float scale) => Place(m_Boulder, p, scale, true, "Rock");
+            /// <summary>
+            /// The mossy boulder (Poly Haven's rock_moss_set_01, CC0: about 1 m across at scale 1, origin at its base), solid. Its size and turn come from where it is, not from the Random stream,
+            /// so that bringing it in moved none of the trees already placed.
+            /// </summary>
+            GameObject Boulder(Vector3 p)
+            {
+                float hash = Mathf.Abs(Mathf.Sin(p.x * 12.9898f + p.z * 78.233f) * 43758.5453f) % 1f;
+                return Place(m_Boulder, p, Mathf.Lerp(0.9f, 1.8f, hash), true, "Rock", hash * 7f * 360f % 360f);
+            }
 
-            GameObject Place(GameObject asset, Vector3 p, float scale, bool solid, string what)
+            GameObject Place(GameObject asset, Vector3 p, float scale, bool solid, string what, float? yaw = null)
             {
                 if (asset == null)
                     return null;
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(asset, m_Under);
-                go.transform.SetPositionAndRotation(On(p.x, p.z), Quaternion.Euler(0f, Range(0f, 360f), 0f) * asset.transform.rotation);
+                go.transform.SetPositionAndRotation(On(p.x, p.z), Quaternion.Euler(0f, yaw ?? Range(0f, 360f), 0f) * asset.transform.rotation);
                 go.transform.localScale = asset.transform.localScale * scale;
                 var renderers = go.GetComponentsInChildren<Renderer>();
                 foreach (var renderer in renderers)

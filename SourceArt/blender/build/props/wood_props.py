@@ -223,6 +223,105 @@ def raft(tex):
     return m
 
 
+# ---------------------------------------------------------------- The axe's cut, shared by the tree and its stump
+
+# Book V: the Woodman chops it, so the cut is an axe's. The tree falls towards Blender -y (Unity +z), so the deep notch is on that side, the shallow back cut on the other, and a torn hinge stands
+# between them along x. Stump and log share this surface and this rim, measured in the stump's axes, so that standing they close with nothing to see but a crack.
+CUT_R = 0.665           # the stump's radius at the cut
+LOG_AT = (0.02, -0.054) # the log's origin in the stump's Blender axes (OzProps4: Unity x -0.02, z +0.054)
+LOG_DOWN = 0.02         # and how far it sits below the stump's top
+
+
+def rim_radius(phi):
+    """The stump's outline at the cut, which the log's foot follows too."""
+    return CUT_R + 0.012 * np.sin(3 * phi + 1.0) + 0.0049 * np.sin(23 * phi + 2.0 * np.sin(5 * phi))
+
+
+def chop(x, y):
+    """How far below the top the cut's surface lies at (x, y) in the stump's axes: 0 at the hinge. Each bite of the axe is its own facet, with a little ridge where two meet."""
+    y = np.asarray(y, dtype=np.float64) - 0.05
+    x = np.asarray(x, dtype=np.float64)
+    t = np.clip(np.abs(y) / CUT_R, 0.0, 1.0)
+    depth = np.where(y < 0, 0.27, 0.13)
+    bites = 4.0
+    k = np.floor(t * bites)
+    f = t * bites - k
+    # Each bite a scoop, ending in a sharp little step up to the next: that is what catches the light.
+    profile = (k + f ** 2.4 * 0.72) / bites
+    # The bites aren't quite square to the trunk.
+    wander = 0.008 * np.sin(x * 9.0 + np.sign(y) * 1.3) + 0.003 * np.sin(x * 31.0 + y * 23.0)
+    # The hinge: not cut but torn, a jagged ridge along x.
+    teeth = 0.55 * np.abs(np.sin(x * 37.0 + 0.7)) + 0.3 * np.abs(np.sin(x * 83.0 + 2.1)) + 0.15 * np.abs(np.sin(x * 151.0))
+    ridge = 0.15 * np.exp(-(y / 0.06) ** 2) * (0.25 + 0.75 * teeth)
+    return -depth * profile + wander * np.minimum(t * 5.0, 1.0) + ridge
+
+
+def chop_cap(m, ring_idx, cx, cy, offset, rect, up, wood=None):
+    """The cut's face, from a ring of vertices already on it to its middle, mapped from above so the rings run true. offset: this mesh's point in the stump's axes is (x + offset[0], y + offset[1])."""
+    x0, y0, w, h = rect
+    pts = [np.array(m.vx[i]) for i in ring_idx]
+    levels = 30
+
+    def tex(p):
+        return m.uv(x0 + w / 2 + (p[0] - cx) / (CUT_R * 1.04) * w * 0.485, y0 + h / 2 + (p[1] - cy) / (CUT_R * 1.04) * h * 0.485)
+
+    base_z = pts[0][2] - float(chop(pts[0][0] + offset[0], pts[0][1] + offset[1]))
+    rows = []
+    for lv in range(levels + 1):
+        f = 1.0 - lv / levels
+        row = []
+        for p in pts:
+            x, y = cx + (p[0] - cx) * f, cy + (p[1] - cy) * f
+            z = p[2] if lv == 0 else base_z + float(chop(x + offset[0], y + offset[1]))
+            row.append(np.array((x, y, z)))
+        rows.append(row)
+    n = len(pts)
+    ids = [[m.v(p) for p in row] for row in rows]
+    for lv in range(levels):
+        for k in range(n):
+            k1 = (k + 1) % n
+            q = [ids[lv][k], ids[lv][k1], ids[lv + 1][k1], ids[lv + 1][k]]
+            uv = [tex(rows[lv][k]), tex(rows[lv][k1]), tex(rows[lv + 1][k1]), tex(rows[lv + 1][k])]
+            a, b, c = rows[lv][k], rows[lv][k1], rows[lv + 1][k1]
+            if np.cross(b - a, c - a)[2] * up < 0:
+                q, uv = list(reversed(q)), list(reversed(uv))
+            m.face(q, uv, smooth=False)
+
+
+def hinge_fibres(m, wood, rng, offset, base_z, up, count, reach):
+    """What tore instead of being cut: long fibres standing along the hinge. Those on the stump go up inside the log while it stands, and those on the log down inside the stump, so they only show once it has fallen."""
+    x0, y0, w, h = wood
+
+    def tex(s, q):
+        return m.uv(x0 + s * (w - 1), y0 + q * (h - 1))
+
+    for k in range(count):
+        x = rng.uniform(-0.86, 0.86) * CUT_R * (0.3 + 0.7 * (k + 0.5) / count) * (1 if k % 2 else -1)
+        limit = (CUT_R * CUT_R - x * x) ** 0.5 * 0.9
+        y = 0.05 + rng.uniform(-1.0, 1.0) * min(0.09, limit)
+        foot = base_z + float(chop(x, y)) * 1.0 - up * 0.03
+        length = reach * rng.uniform(0.3, 1.0) * (1.0 - 0.5 * abs(x) / CUT_R) + 0.03
+        half = rng.uniform(0.03, 0.07)
+        ph, s0, q0 = rng.uniform(0, tau), rng.uniform(0, 0.5), rng.uniform(0, 0.8)
+        lean = np.array((rng.uniform(-0.25, 0.25), rng.uniform(-0.7, 0.35), 0.0))
+        rings = []
+        rows_, sides = 5, 5
+        for i in range(rows_ + 1):
+            f = i / rows_
+            c = np.array((x - offset[0], y - offset[1], foot)) + np.array((0, 0, up * length * f)) + lean * length * f * f
+            size = half * (1 - f) ** 0.8 + 0.0015
+            rings.append([m.v(c + np.array((size * cos(tau * j / sides + ph), size * 0.55 * sin(tau * j / sides + ph), 0.0))) for j in range(sides)])
+        for i in range(rows_):
+            for j in range(sides):
+                j1 = (j + 1) % sides
+                sa, sb = s0 + 0.45 * i / rows_, s0 + 0.45 * (i + 1) / rows_
+                qa, qb = q0 + 0.04 * j, q0 + 0.04 * (j + 1)
+                q = [rings[i][j], rings[i][j1], rings[i + 1][j1], rings[i + 1][j]]
+                uv = [tex(sa, qa), tex(sa, qb), tex(sb, qb), tex(sb, qa)]
+                # From outside: round anticlockwise going up, whichever way "up" is here.
+                m.face(q if up > 0 else list(reversed(q)), uv if up > 0 else list(reversed(uv)), smooth=False)
+
+
 # ---------------------------------------------------------------- The dead tree
 
 def dead_tree(tex):
@@ -234,8 +333,10 @@ def dead_tree(tex):
     ppm = region["ppm"]
 
     def trunk_r(s_m):
+        if s_m < 0.9:
+            return CUT_R + (0.6725 - CUT_R) * s_m / 0.9
         if s_m < 15.5:
-            return 0.68 - 0.13 * (s_m / 15.5) + 0.03 * max(0.0, 1.0 - s_m / 0.7) ** 2
+            return 0.68 - 0.13 * (s_m / 15.5)
         return 0.55 + (0.22 - 0.55) * min(1.0, (s_m - 15.5) / (LENGTH - 15.5)) ** 0.75
 
     rows, around = 420, 128
@@ -251,14 +352,33 @@ def dead_tree(tex):
         s_m = s * LENGTH
         r = trunk_r(s_m) * np.ones_like(th)
         for p, a, n in swell:
-            r = r * (1.0 + a * np.sin(n * th + p + s_m * 0.3))
+            r = r * (1.0 + a * min(1.0, s_m / 0.7) * np.sin(n * th + p + s_m * 0.3))
         return r
 
     w = int(LENGTH * ppm)
     ends, pts, frames = tube(m, path, radius, (0, 0, w, region["strip_h"]), height, 0.075, around, torn=0.22, seed=11)
     cut = region["cut"]
-    cap_fan(m, ends[0], pts[0], (cut[0], cut[1], cut[2], cut[2]), flip=True)
     wood = region["wood"]
+    # The foot: its rim brought onto the stump's, and the rows above it following the cut's surface down, the bark's relief fading in over the first hand's breadth.
+    first = ends[0][0]
+    cols = around
+    foot_rows = int(0.5 / (LENGTH / rows)) + 1
+    for i in range(foot_rows):
+        s_m = LENGTH * i / rows
+        reach_ = (1.0 - s_m / 0.5) ** 2
+        snap = max(0.0, 1.0 - s_m / 0.14)
+        for j in range(cols):
+            k = first + i * cols + j
+            x, y, z = m.vx[k]
+            sx, sy = x + LOG_AT[0], y + LOG_AT[1]
+            phi = np.arctan2(sy, sx)
+            rim = float(rim_radius(phi))
+            sx2, sy2 = rim * cos(phi), rim * sin(phi)
+            nx, ny = sx * (1 - snap) + sx2 * snap, sy * (1 - snap) + sy2 * snap
+            m.vx[k] = (nx - LOG_AT[0], ny - LOG_AT[1], z + (float(chop(nx, ny)) + LOG_DOWN) * reach_)
+    centre = (-LOG_AT[0], -LOG_AT[1])
+    chop_cap(m, ends[0], centre[0], centre[1], LOG_AT, (cut[0], cut[1], cut[2], cut[2]), -1.0)
+    hinge_fibres(m, wood, rng, LOG_AT, LOG_DOWN, -1.0, 7, 0.16)
     cap_fan(m, ends[1], pts[-1] - frames[-1][0] * 0.2, wood, flip=False)
     splinters(m, pts[-1] - frames[-1][0] * 0.1, frames[-1], trunk_r(LENGTH), wood, rng, 22, 0.62)
     # Three snapped limbs near the tip, none in the first 16 m: where they are in side_a's picture.
@@ -355,6 +475,9 @@ def stump(tex):
     strip_w, strip_h = region["strip"]
     around_px = np.linspace(0, strip_w - 1, N_phi + 1)
     down_px = np.linspace(0, strip_h - 1, N_rho + 1)
+    # The top follows the axe's surface down, fading out over the upper wall.
+    for i in range(half + 1):
+        P[i, :, 2] += chop(P[i, :, 0], P[i, :, 1]) * (1.0 - i / half) ** 1.6
     d_rows = np.gradient(P, axis=0)
     d_cols = (np.roll(P, -1, axis=1) - np.roll(P, 1, axis=1)) * 0.5
     normal = np.cross(d_cols, d_rows)
@@ -366,7 +489,8 @@ def stump(tex):
     P = P + normal * ((sample - 0.5) * 0.045 * mask)[..., None]
     ends = m.grid(P, down_px, around_px, flip=True, swap=True)
     cut = region["cut"]
-    cap_fan(m, ends[0], (0.0, 0.0, TOP), (cut[0], cut[1], cut[2], cut[2]), flip=False)
+    chop_cap(m, ends[0], 0.0, 0.0, (0.0, 0.0), (cut[0], cut[1], cut[2], cut[2]), 1.0)
+    hinge_fibres(m, region["wood"], rng, (0.0, 0.0), TOP, 1.0, 9, 0.2)
     # Open underneath: everything wholly under the ground goes, about half the sheet.
     keep = [k for k, f in enumerate(m.faces) if max(m.vx[v][2] for v in f) > -0.05]
     m.faces = [m.faces[k] for k in keep]

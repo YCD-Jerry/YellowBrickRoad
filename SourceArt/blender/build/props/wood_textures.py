@@ -127,7 +127,7 @@ class Bark:
         iy = np.ix_(yi % self.h, xi)
         fy, fx = rng.integers(0, 512), rng.integers(0, 2048)
         fibre = self.fib[np.ix_((yi + fy) % 512, (xi + fx) % 2048)]
-        body = tone[None, None, :] * (0.84 + 0.2 * (u * 0.5 + 0.5))[..., None] * (1 + 0.2 * fibre)[..., None]
+        body = tone[None, None, :] * (0.84 + 0.2 * (u * 0.5 + 0.5))[..., None] * (1 + 0.08 * fibre)[..., None]
         rim = np.clip((e - 0.76) / 0.2, 0, 1)[..., None]
         edge_c = np.where((vp < 0)[..., None], edge[None, None, :], edge[None, None, :] * 0.6)
         colour = body * (1 - rim * 0.78) + edge_c * rim * 0.78
@@ -247,8 +247,8 @@ def streak(width, height, seed):
     return c * (1 - line) + np.array((0.2, 0.11, 0.06)) * line
 
 
-TREE = {"dark": (0.11, 0.08, 0.055), "deep": (0.3, 0.21, 0.15), "brown": (0.44, 0.32, 0.23), "taupe": (0.55, 0.46, 0.37), "grey": (0.66, 0.59, 0.5), "pale": (0.78, 0.71, 0.6), "caramel": (0.72, 0.52, 0.33), "edge": (0.86, 0.67, 0.43)}
-STUMP = {"dark": (0.13, 0.075, 0.04), "deep": (0.33, 0.2, 0.115), "brown": (0.46, 0.29, 0.16), "taupe": (0.58, 0.42, 0.29), "grey": (0.54, 0.36, 0.22), "pale": (0.78, 0.57, 0.37), "caramel": (0.74, 0.48, 0.24), "edge": (0.9, 0.62, 0.33)}
+TREE = {"dark": (0.19, 0.14, 0.1), "deep": (0.36, 0.27, 0.2), "brown": (0.44, 0.32, 0.23), "taupe": (0.55, 0.46, 0.37), "grey": (0.66, 0.59, 0.5), "pale": (0.78, 0.71, 0.6), "caramel": (0.72, 0.52, 0.33), "edge": (0.86, 0.67, 0.43)}
+STUMP = TREE
 
 # The dead tree: 8192 x 4096, 422 px/m, because she walks along it. The trunk's strip, then three limbs, then the cut and the split wood.
 W, H = 8192, 4096
@@ -269,7 +269,19 @@ for i, (length, around, breadth) in enumerate(((4.2, 1.9, 0.21), (2.6, 1.15, 0.1
     x += bw + 8
 y2 = y + max(b[3] for b in branches) + 8
 cut_size = H - y2 - 8
-face = disc(cut_path, (712, 520), 425, cut_size, (0.2, 0.12, 0.07))
+def chopped(face_):
+    """Tool marks along x (the hinge's way), the wood's rings under them: an axe's face, and a duller one than the picture's clean slice."""
+    n_ = face_.shape[0]
+    r_ = np.random.default_rng(234)
+    marks = gaussian_filter(r_.standard_normal((n_, n_)).astype(np.float32), (1.2, 70), mode="wrap")
+    marks /= marks.std() + 1e-6
+    broad = gaussian_filter(r_.standard_normal((n_, n_)).astype(np.float32), (9, 90), mode="wrap")
+    broad /= broad.std() + 1e-6
+    shade = 1.0 + 0.1 * np.clip(marks, -2.5, 2.5) + 0.07 * broad
+    return face_ * np.array((0.74, 0.68, 0.6), dtype=np.float32) * shade[..., None]
+
+
+face = chopped(disc(cut_path, (712, 520), 425, cut_size, (0.2, 0.12, 0.07)))
 col[y2:y2 + cut_size, 8:8 + cut_size] = face
 sx = 8 + cut_size + 8
 col[y2:y2 + cut_size, sx:W - 8] = streak(W - 8 - sx, cut_size, 61)
@@ -282,17 +294,19 @@ regions["tree"] = {"w": W, "h": H, "ppm": PPM, "strip_h": strip_h, "branches": b
 # wall into the roots with no seam at all. Below it the cut.
 SP = 820.0
 strip_w, strip_h = 4096, 1500
-c, h = paint(strip_h, strip_w, SP, STUMP, 71, 0.135, (0.11, 0.26), (0.24, 0.5), (0.45, 0.85), wander=(0.5, 0.1, 0.018), small_fill=0.3)
+c, h = paint(strip_h, strip_w, SP, STUMP, 71, 0.27, (0.24, 0.5), (0.5, 0.95), (0.95, 1.7), wander=(0.75, 0.25, 0.08))
 col = np.zeros((2048, 4096, 3), dtype=np.float32)
 hgt = np.zeros((2048, 4096), dtype=np.float32)
 col[:strip_h], hgt[:strip_h] = np.transpose(c, (1, 0, 2)), h.T
 cut_size = 2048 - strip_h - 16
-face = disc(cut_path, (712, 520), 425, cut_size, (0.17, 0.09, 0.04))
+face = chopped(disc(cut_path, (712, 520), 425, cut_size, (0.17, 0.09, 0.04)))
 col[strip_h + 8:strip_h + 8 + cut_size, 8:8 + cut_size] = face
+sx_ = 8 + cut_size + 8
+col[strip_h + 8:strip_h + 8 + cut_size, sx_:4096 - 8] = streak(4096 - 8 - sx_, cut_size, 62)
 save("T_DeadTreeStump_BaseColor.png", col)
 save("T_DeadTreeStump_Normal.png", normal_map(gaussian_filter(hgt, 0.8), 12.0))
 np.save(os.path.join(out, "stump_height.npy"), gaussian_filter(hgt, 5.0))
-regions["stump"] = {"w": 4096, "h": 2048, "strip": [strip_w, strip_h], "cut": [8, strip_h + 8, cut_size]}
+regions["stump"] = {"w": 4096, "h": 2048, "strip": [strip_w, strip_h], "cut": [8, strip_h + 8, cut_size], "wood": [sx_, strip_h + 8, 4096 - 8 - sx_, cut_size]}
 
 with open(os.path.join(out, "regions.json"), "w", encoding="utf-8") as f:
     json.dump(regions, f, indent=1)
