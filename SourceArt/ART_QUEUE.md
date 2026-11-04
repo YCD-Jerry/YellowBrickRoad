@@ -2430,7 +2430,7 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 状态：v1 只退回多萝西的头发，等 v2 `concept/ART-240_ch0_intro1_v2.png`（2026-11-05，美术流水线），要求详见 CHANNEL.md。用户：要符合实际 3D 模型，不要这么灰。截图 `concept/ref/ART-240/`。对应 `ch0_intro_1`。输出 `concept/ART-240_ch0_intro1_v1.png`，3:2，1536×1024；通过后告诉序章，放 `Assets/_Project/Art/Narration/N_Intro1.png`。房子照现有 `SM_HouseExterior`，SM_HouseV2 到货后外观可能不一致。
 
 ### [ART-221a v3] 第二章首图（第二章）
-- 状态：要求已到，等第二章的两张截图（路和玉米的全景；稻草人和玉米的近景，只参考样子）。编辑器现在连不上，第二章拍好放 `concept/ref/ART-221a/` 后通知，到了再写单（2026-11-04 晚）。用户：要素都对得上但样子完全不一样，不可接受。
+- 状态：已下单（2026-11-05，美术流水线），要求详见 CHANNEL.md。截图 `concept/ref/ART-221a/`，构图以 `ch2_road_corn_wide.png` 为准。输出 `concept/ART-221a_ch2_intro_v3.png`。用户：要素都对得上但样子完全不一样，不可接受。
 - 用途：`ch2_intro_1`（第二章开场旁白）；`Assets/_Project/Art/Narration/N2_Intro.png`。
 - 内容同 v2：多萝西和托托背对镜头走在黄砖路上，路边是玉米和蓝篱笆；还没有稻草人和乌鸦。
 - 游戏里没有的不要画：v2 里的柏树林、满山蓝顶房子、花海和向日葵，截图里没有就去掉。人物造型照 STYLE_GUIDE。
