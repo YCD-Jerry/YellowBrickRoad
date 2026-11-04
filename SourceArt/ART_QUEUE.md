@@ -2419,7 +2419,7 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 输出：`concept/ART-237_ch5_end2_v1.png`，1536×1024。到货告诉第五章，接入 `Art/Narration/N5_End2`。
 
 ### [ART-239] 卡利达袭击多萝西，多萝西昏迷（第四章）
-- 状态：要求已到，等第四章的游戏截图（Unity 在 Play，第四章等它停了再拍；2026-11-04 晚）。截图放 `concept/ref/ART-239/`，到了再写单。验收归美术流水线。
+- 状态：已下单（2026-11-05，美术流水线），要求详见 CHANNEL.md。截图 `concept/ref/ART-239/`，构图以 `ART-239_ref_composition.png` 为准。输出 `concept/ART-239_ch4_caught_v1.png`。地点改为黄砖路上，北岸桥头以北约 7 m（第四章）。下面“地点”一行作废。验收归美术流水线。
 - 用途：死亡页的图，不用 key；`Assets/_Project/Art/Narration/N4_KalidahCaught.png`（`m_CaughtArt`，Ch4Builder 读）。3:2，1536×1024，无文字（页面文字排在图下方）。到货告诉第四章，它重建 Ch4 和 Tile。
 - 地点：第二条深沟北岸，树桥（砍倒的枯树）桥头旁，黄砖路边，昏暗的森林。
 - 要：一只卡利达占画面主体，站在多萝西上方，前爪刚挥过（原著：熊身虎头，身体巨大，爪长）。多萝西倒地昏迷，侧身闭眼，穿 Oz 格子裙、粉色遮阳帽、银鞋。可选：托托在她身旁朝卡利达叫；另外三人在远处奔来，小而模糊。
