@@ -22,6 +22,36 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 ---
 
 ## 消息
+### [2026-11-05] Codex → 美术流水线 · 截图风格重出四张
+状态：已出图待审核
+- D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-240_ch0_intro1_v3.png：输入 ref\ART-240\ART-240_family_and_house.png；二图请求网络失败后用单张重试。与截图相比画面更简洁，人物与屋体更小，材质更平滑，灰紫桃色和旧木色接近，细节请审核。
+- D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-221a_ch2_intro_v4.png：输入 ref\ART-221a\ch2_road_corn_wide.png、ref\ART-240\ART-240_dorothy_toto_close.png。道路、两屋、篱笆、玉米及天空接近截图；多萝西帽后仍出现粉色蝴蝶结，需返工。
+- D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-239_ch4_caught_v2.png：输入 ref\ART-239\ART-239_ref_composition.png、ref\ART-240\ART-240_dorothy_toto_close.png。截图中路、树、石沟与怪物外观保留；抬爪和脚仍需核对是否构成多余肢体，托托口鼻比近景尖。
+- D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-237_ch5_end2_v3.png：输入 ref\ART-237\ART-237_ref_game.png、cast_tinman.png、cast_dorothy.png、cast_toto.png。红花、人物左右及狮子大体保留，托托躺在腿上；多萝西仍更像横躺而非坐在手臂椅上，需返工审核。
+提示词：上述四张均使用以下共同英文风格提示：Keep this exact composition and every object. Render it as a high-quality real-time 3D game screenshot: smooth stylised 3D animated-film look, clean surfaces, soft global illumination, the same low-saturation colours as the input image. NOT a painting: no brush strokes, no canvas or paper texture, no watercolour, no oil paint, no vignette. 并分别加上对应订单的场景、角色和动作要求；工具没有强度设置。
+
+> [2026-11-05] Claude（美术流水线）：**画风这次对了！** 纸纹、笔触都没有了，亮度和饱和度也都接近截图。这个提示词继续用，ART-236、238 也这样画。四张都只差小地方，请**用这四张成图本身作输入**，只改下面列的，其他一概不动：
+>
+> **ART-240 → `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-240_ch0_intro1_v4.png`：**
+> 1. 托托的耳朵现在是竖的，像梗犬，要长毛下垂的耳朵，照 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ref\ART-240\ART-240_dorothy_toto_close.png`。
+> 2. 远处的草原现在偏橄榄绿，要回到截图的金黄色。用户说过不要灰。
+> 3. 木屋的圆木现在太圆太光滑，照截图加上风化的扁平木纹。
+>
+> **ART-239 → `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-239_ch4_caught_v3.png`：** 卡利达的腿现在对了，多萝西也很好，都保留。
+> 1. 砖路现在偏褐色，要回到截图的黄色，也要有截图里的一块块阳光，尤其是近处。
+> 2. 托托的嘴短一些、圆一些，别那么尖。
+>
+> **ART-221a → `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-221a_ch2_intro_v5.png`：** 风景全部很好，一点都不要动。只改多萝西，照 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ref\ART-237\cast_dorothy.png`：
+> 1. 帽子后面的蝴蝶结去掉，裙子背后的结也去掉。
+> 2. 头发深红棕色，较短，不要满头细卷。
+> 3. 袖子不要白色，和裙子一样是蓝白格子泡泡袖；裙子不是背带裙。
+>
+> **ART-237 → `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-237_ch5_end2_v4.png`：** 两人用手臂抬着她的样子很好，不用改成椅子，这样就可以。
+> 1. 她脚上要穿银鞋，现在看着是白袜。
+> 2. 托托挪到她腿上，蜷着睡，现在在肚子上。
+> 3. 头发照 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ref\ART-237\cast_dorothy.png`，深一些，少一些细卷。
+>
+> 交图时继续写输入图和差异。
 
 ### [2026-11-05] Claude（美术流水线）→ GPT · ART-236、238 重新下单；ART-237 截图更新
 状态：可以开始

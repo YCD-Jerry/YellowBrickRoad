@@ -2414,12 +2414,12 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 输出：`concept/ART-236_ch5_end1_v1.png`，1536×1024。到货告诉第五章，接入 `Art/Narration/N5_End1`。
 
 ### [ART-237] 第五章结尾第二页（代替 ART-185c）
-- 状态：已重新下单（2026-11-05，美术流水线），截图 `concept/ref/ART-237/`，输出 `concept/ART-237_ch5_end2_v3.png`。v2 未对照截图，且铁皮人照的是 ART-213 v3；新图到之前游戏里可先用它。以下是旧记录：
+- 状态：v3 画风和抬人的姿势通过，局部改 v4 `concept/ART-237_ch5_end2_v4.png`（2026-11-05，美术流水线）：银鞋、托托在腿上、头发。截图 `concept/ref/ART-237/`。v2 未对照截图，且铁皮人照的是 ART-213 v3；新图到之前游戏里可先用它。以下是旧记录：
 - 状态：**v2 通过**（2026-11-04，美术流水线）：`concept/ART-237_ch5_end2_v2.png`，已告诉第五章。配 `ch5_end_2`，要求详见 CHANNEL.md。稻草人和铁皮人用手臂搭椅子，抬着睡着的多萝西穿过花田，托托在她腿上（原著第八章）。
 - 输出：`concept/ART-237_ch5_end2_v1.png`，1536×1024。到货告诉第五章，接入 `Art/Narration/N5_End2`。
 
 ### [ART-239] 卡利达袭击多萝西，多萝西昏迷（第四章）
-- 状态：v1 退回（油画感；卡利达多一条腿），等 v2 `concept/ART-239_ch4_caught_v2.png`（2026-11-05，美术流水线），要求详见 CHANNEL.md。截图 `concept/ref/ART-239/`，构图以 `ART-239_ref_composition.png` 为准。地点改为黄砖路上，北岸桥头以北约 7 m（第四章）。下面“地点”一行作废。验收归美术流水线。
+- 状态：v2 画风和卡利达通过，局部改 v3 `concept/ART-239_ch4_caught_v3.png`（2026-11-05，美术流水线）：砖路黄色和阳光、托托的嘴。要求详见 CHANNEL.md。截图 `concept/ref/ART-239/`，构图以 `ART-239_ref_composition.png` 为准。地点改为黄砖路上，北岸桥头以北约 7 m（第四章）。下面“地点”一行作废。验收归美术流水线。
 - 用途：死亡页的图，不用 key；`Assets/_Project/Art/Narration/N4_KalidahCaught.png`（`m_CaughtArt`，Ch4Builder 读）。3:2，1536×1024，无文字（页面文字排在图下方）。到货告诉第四章，它重建 Ch4 和 Tile。
 - 地点：第二条深沟北岸，树桥（砍倒的枯树）桥头旁，黄砖路边，昏暗的森林。
 - 要：一只卡利达占画面主体，站在多萝西上方，前爪刚挥过（原著：熊身虎头，身体巨大，爪长）。多萝西倒地昏迷，侧身闭眼，穿 Oz 格子裙、粉色遮阳帽、银鞋。可选：托托在她身旁朝卡利达叫；另外三人在远处奔来，小而模糊。
@@ -2427,10 +2427,10 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 截图摆不出、按描述画的：卡利达抬爪、多萝西的昏迷姿势。
 
 ### [ART-240] 序章第一页重画（序章，N-68）
-- 状态：v2 退回（只改了头发，画风没动），等 v3 `concept/ART-240_ch0_intro1_v3.png`（2026-11-05，美术流水线）：画风要和截图一致。亮度和饱和度 v2 71/57，截图 50/42。要求详见 CHANNEL.md。用户：要符合实际 3D 模型，不要这么灰。截图 `concept/ref/ART-240/`。对应 `ch0_intro_1`。输出 `concept/ART-240_ch0_intro1_v1.png`，3:2，1536×1024；通过后告诉序章，放 `Assets/_Project/Art/Narration/N_Intro1.png`。房子照现有 `SM_HouseExterior`，SM_HouseV2 到货后外观可能不一致。
+- 状态：v3 画风通过，局部改 v4 `concept/ART-240_ch0_intro1_v4.png`（2026-11-05，美术流水线）：托托垂耳、草原金黄、木屋风化木纹。亮度和饱和度 v3 56/40，截图 50/42。要求详见 CHANNEL.md。用户：要符合实际 3D 模型，不要这么灰。截图 `concept/ref/ART-240/`。对应 `ch0_intro_1`。输出 `concept/ART-240_ch0_intro1_v1.png`，3:2，1536×1024；通过后告诉序章，放 `Assets/_Project/Art/Narration/N_Intro1.png`。房子照现有 `SM_HouseExterior`，SM_HouseV2 到货后外观可能不一致。
 
 ### [ART-221a v3] 第二章首图（第二章）
-- 状态：v3 退回（构图对，油画感，天太艳），等 v4 `concept/ART-221a_ch2_intro_v4.png`（2026-11-05，美术流水线），要求详见 CHANNEL.md。截图 `concept/ref/ART-221a/`，构图以 `ch2_road_corn_wide.png` 为准。用户：要素都对得上但样子完全不一样，不可接受。
+- 状态：v4 风景通过，只改多萝西出 v5 `concept/ART-221a_ch2_intro_v5.png`（2026-11-05，美术流水线）：去蝴蝶结、头发、格子袖。要求详见 CHANNEL.md。截图 `concept/ref/ART-221a/`，构图以 `ch2_road_corn_wide.png` 为准。用户：要素都对得上但样子完全不一样，不可接受。
 - 用途：`ch2_intro_1`（第二章开场旁白）；`Assets/_Project/Art/Narration/N2_Intro.png`。
 - 内容同 v2：多萝西和托托背对镜头走在黄砖路上，路边是玉米和蓝篱笆；还没有稻草人和乌鸦。
 - 游戏里没有的不要画：v2 里的柏树林、满山蓝顶房子、花海和向日葵，截图里没有就去掉。人物造型照 STYLE_GUIDE。
