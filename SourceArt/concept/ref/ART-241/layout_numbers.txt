@@ -1,0 +1,5 @@
+ART-241_ref_composition: Dorothy face y 391 foot y 655 x 787; Toto face y 599 foot y 654 x 655; Scarecrow face y 314 foot y 530 x 942; TinWoodman face y 304 foot y 538 x 564; 
+ART-241_ref_wide: Dorothy face y 529 foot y 655 x 773; Toto face y 627 foot y 653 x 709; Scarecrow face y 476 foot y 589 x 867; TinWoodman face y 467 foot y 590 x 667; 
+ART-242_ref_composition: Lion face y 203 foot y 526 x 677; Scarecrow face y 349 foot y 544 x 1011; TinWoodman face y 383 foot y 655 x 1193; Toto face y 547 foot y 609 x 505; Dorothy face y 311 foot y 548 x 438; 
+ART-242_ref_wide: Lion face y 444 foot y 610 x 680; Scarecrow face y 514 foot y 618 x 851; TinWoodman face y 525 foot y 655 x 944; Toto face y 606 foot y 636 x 630; Dorothy face y 499 foot y 618 x 573; 
+ART-243_ref_composition: Scarecrow face y 428 foot y 655 x 1137; Lion face y 267 foot y 608 x 765; TinWoodman face y 324 foot y 582 x 364; 
