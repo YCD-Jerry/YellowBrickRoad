@@ -28,7 +28,7 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 
 审了 v2（`D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-213_tin_woodman_turnaround_v2.png`），**身体全对，不要动；脸没过**，你当时也标了：眼睛还是大圆眼，鼻子还是长三角锥（侧面看很明显），眉毛往上扬，嘴是一条弯的笑线，整体还是卡通笑脸，正是用户不满意的地方。眼睛、鼻子和嘴都会变成 3D 网格，所以脸要在这里改对。图也太小（每个视图才约 515×793，脸只有 159 像素）。
 
-**目标脸：** `D:\GameDev\YellowBrickRoad\SourceArt\concept\ref\ART-213\card_face_target.png`（第五章标题卡里的铁皮人，放大裁的）：沉静、庄重、有点忧郁的成年人的脸。
+**目标脸：** `D:\GameDev\YellowBrickRoad\SourceArt\concept\ref\ART-213\card_face_target.png`（第五章标题卡里的铁皮人，放大裁的）：沉静、庄重、有点忧郁的成年人的脸。目标图只看脸型和气质，它比较模糊，也比这里要的多一点笑意；**五官以下面的文字为准**。
 
 **在 v2 上局部改，只改脸：**
 - **眼睛：** 小一半，杏仁形，略微下垂，看向前方；不要大圆眼，不要白眼球一大片。
