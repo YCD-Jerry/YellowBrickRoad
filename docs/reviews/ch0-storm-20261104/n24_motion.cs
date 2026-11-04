@@ -119,8 +119,8 @@ var times = new[] { 2.5f, 5f, 8f, 11f, 14f, 17f };
 float now = 0f; const float dt = 1f / 15f; var none = UnityEngine.Vector2.zero;
 for (int c = 0; c < times.Length; c++)
 {
-    while (now < times[c]) { now += dt; cut.Pose(now, none); funnel.Simulate(dt, true, false, false); }
-    cut.Pose(times[c], none);
+    while (now < times[c]) { now += dt; cut.Pose(now); funnel.Simulate(dt, true, false, false); }
+    cut.Pose(times[c]);
     wind.SetImmediate(1f);
     go.transform.SetPositionAndRotation(vcamGo.transform.position, vcamGo.transform.rotation);
     cam.fieldOfView = cut.FieldOfView;

@@ -11,11 +11,10 @@ namespace YBR.Narrative
     /// <summary>
     /// The prologue's great shot, from the book: "The house whirled around two or three times and rose slowly through
     /// the air", in the still eye of the cyclone, "as easily as you could carry a feather". One unbroken shot from one
-    /// place (N-27): the camera stands in the yard as the two winds meet and the house shudders, the house tears off its
-    /// footing and turns slowly upward, the camera only looking up after it, and the last thing seen is a small house with a lit
-    /// window going up into the black cloud. The narration page after it (ART-053) follows.
-    /// Every frame is a pure function of its time (<see cref="Pose"/>), so it can be sampled in edit mode. The player can
-    /// still look about a little.
+    /// place, looking one way (the user, N-27: "朝向也定死"; the only exception to never taking the camera away, this shot alone):
+    /// the camera is set up by the builder and nothing moves it, no look, no shake. The house starts low in the frame, shudders as the
+    /// two winds meet, tears off its footing and turns slowly up and out of the top; the shot goes to black as it leaves.
+    /// The narration page after it (ART-053) follows. Every frame is a pure function of its time (<see cref="Pose"/>), so it can be sampled in edit mode.
     /// </summary>
     public class TornadoCutscene : MonoBehaviour
     {
@@ -25,7 +24,7 @@ namespace YBR.Narrative
         [SerializeField] CameraFx m_CameraFx;
         [SerializeField] WindController m_Wind;
         [SerializeField] GameObject[] m_HideDuring;
-        [SerializeField] float m_Duration = 18f;
+        [SerializeField] float m_Duration = 15.5f;
 
         [Header("The cyclone")]
         [SerializeField] Light m_Sun;
@@ -45,23 +44,20 @@ namespace YBR.Narrative
         [SerializeField] float m_HighFogMultiplier = 0.1f;
 
         const float k_Tear = 3.2f;                  // the two winds have met: it comes off the ground
-        const float k_Top = 48f;                    // how high it gets (m): up into the cloud's floor only as the shot ends
+        const float k_Top = 32.5f;                   // how high it gets (m): it leaves the top of the frame just before the fade, under the clouds' floor
         const float k_Turns = 2f;                   // "two or three times"; whole turns, so the door and lit window end facing the camera
         const float k_Tilt = 7f;                    // degrees: it rides easily, it does not tumble
-        const float k_Fov = 50f;
-        const float k_LookX = 26f, k_LookY = 16f;   // how far the player can look off the shot, degrees
 
         static readonly int k_BaseColor = Shader.PropertyToID("_BaseColor");
 
         MaterialPropertyBlock m_LampBlock;
-        CinemachineCamera m_VCam;
         Vector3 m_HouseStart, m_CameraStart;
         Quaternion m_HouseRotation, m_SunRotation;
 
         public float Duration => m_Duration;
 
-        /// <summary>The field of view of the frame last posed, for sampling.</summary>
-        public float FieldOfView { get; private set; }
+        /// <summary>Its field of view, set by the builder, for sampling.</summary>
+        public float FieldOfView => m_Camera.GetComponent<CinemachineCamera>().Lens.FieldOfView;
 
         public IEnumerator Play(Hud hud)
         {
@@ -70,33 +66,23 @@ namespace YBR.Narrative
             Prepare();
             m_Funnel.Play();
             m_Camera.SetActive(true);
-            Pose(0f, Vector2.zero);
+            Pose(0f);
 
             // One frame for the brain to cut to the new camera before revealing it.
             yield return null;
             StartCoroutine(hud.FadeTo(0f, 0.8f));
 
-            var look = Vector2.zero;
             bool torn = false, fadingOut = false;
+            // The lurch's shake, what is left of it, ends here: nothing moves this camera.
+            m_CameraFx.Shake(0f, 0.0001f);
             for (float t = 0f; t < m_Duration; t += Time.deltaTime)
             {
-                var delta = GamePause.IsPaused ? Vector2.zero : GameInput.Look.ReadValue<Vector2>();
-                look += delta * 0.05f;
-                look = new Vector2(Mathf.Clamp(look.x, -k_LookX, k_LookX), Mathf.Clamp(look.y, -k_LookY, k_LookY));
-                // Let go, and the shot slowly takes the view back.
-                if (delta.sqrMagnitude < 0.01f)
-                    look = Vector2.Lerp(look, Vector2.zero, 1f - Mathf.Exp(-Time.deltaTime * 0.9f));
-                Pose(t, look);
+                Pose(t);
 
                 if (!torn && t >= k_Tear)
                 {
                     torn = true;
                     AudioDirector.PlayFlat("SFX-16");
-                    m_CameraFx.Shake(0.22f, 0.9f);
-                }
-                else if (!torn)
-                {
-                    m_CameraFx.Shake(0.015f + 0.05f * t / k_Tear, 0.2f);
                 }
                 if (!fadingOut && t > m_Duration - 1.7f)
                 {
@@ -113,7 +99,6 @@ namespace YBR.Narrative
         /// <summary>Everything the shot needs, from the scene as it stands: its meshes made, its cast switched on.</summary>
         public void Prepare()
         {
-            m_VCam = m_Camera.GetComponent<CinemachineCamera>();
             m_HouseStart = m_House.position;
             m_HouseRotation = m_House.rotation;
             m_CameraStart = m_Camera.transform.position;
@@ -132,8 +117,8 @@ namespace YBR.Narrative
                 m_Wind.FogMultiplier = m_FogMultiplier;
         }
 
-        /// <summary>The whole shot at time <paramref name="t"/>; <paramref name="look"/> is the player's look off it, in degrees.</summary>
-        public void Pose(float t, Vector2 look)
+        /// <summary>The whole shot at time <paramref name="t"/>. It never touches the camera.</summary>
+        public void Pose(float t)
         {
             float risen = Mathf.Clamp01((t - k_Tear) / (m_Duration - k_Tear));
             float height = HeightAt(risen);
@@ -151,16 +136,7 @@ namespace YBR.Narrative
             if (m_Scar.gameObject.activeSelf != t >= k_Tear)
                 m_Scar.gameObject.SetActive(t >= k_Tear);
 
-            // The camera stays where it stands (N-27): it only looks up after the house, and the player can look about from there.
-            float along = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(3.8f, 13f, t));
             var inward = Vector3.ProjectOnPlane(-m_CameraStart, Vector3.up).normalized;
-            var target = house + Vector3.up * 2.2f;
-            var aim = Quaternion.LookRotation(target - m_CameraStart, Vector3.up) * Quaternion.Euler(-look.y, look.x, 0f);
-            m_Camera.transform.SetPositionAndRotation(m_CameraStart, aim);
-            FieldOfView = k_Fov;
-            var lens = m_VCam.Lens;
-            lens.FieldOfView = FieldOfView;
-            m_VCam.Lens = lens;
 
             // The light comes down on the roof through the cloud.
             if (m_Sun != null)
@@ -169,7 +145,7 @@ namespace YBR.Narrative
                 // From high over the camera's shoulder: a little dishonest, and it shows the walls and the roof.
                 var key = (Vector3.up * 0.75f - inward * 0.65f).normalized;
                 m_Sun.transform.rotation = Quaternion.Slerp(m_SunRotation, Quaternion.LookRotation(-key), light);
-                m_Sun.intensity = Mathf.Lerp(1.3f, 1.8f, light);
+                m_Sun.intensity = Mathf.Lerp(1.3f, 2.3f, light);
             }
 
             m_Bounce.intensity = Mathf.Lerp(0f, 0.65f, Mathf.InverseLerp(k_Tear, k_Tear + 2f, t));
@@ -181,11 +157,11 @@ namespace YBR.Narrative
                 lamp.SetPropertyBlock(m_LampBlock);
 
             if (m_Wind != null)
-                m_Wind.FogMultiplier = Mathf.Lerp(m_FogMultiplier, m_HighFogMultiplier, along);
+                m_Wind.FogMultiplier = Mathf.Lerp(m_FogMultiplier, m_HighFogMultiplier, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(3.8f, 13f, t)));
         }
 
-        /// <summary>Slowly: a few metres by the time it has gone round once, most of the climb in the middle.</summary>
-        static float HeightAt(float risen) => k_Top * risen * risen * (3f - 2f * risen);
+        /// <summary>Slowly at first, and it keeps going: no easing off before it has left the frame.</summary>
+        static float HeightAt(float risen) => k_Top * Mathf.Pow(risen, 1.5f);
 
         /// <summary>
         /// Each piece keeps its own orbit about the axis, the near ones faster, and goes up off the ground at its own
@@ -197,7 +173,7 @@ namespace YBR.Narrative
             for (int i = 0; i < count; i++)
             {
                 float a = Seed(i, 1f), b = Seed(i, 2f), c = Seed(i, 3f), d = Seed(i, 4f);
-                float radius = Mathf.Lerp(9f, 36f, Mathf.Pow(a, 0.7f));
+                float radius = Mathf.Lerp(9f, 22f, Mathf.Pow(a, 0.7f));
                 float angle = b * Mathf.PI * 2f + t * 1.5f * Mathf.Sqrt(10f / radius);
                 float lift = 0.4f + c * 6.5f;
                 float up = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(lift, lift + 6f, t));
@@ -225,9 +201,6 @@ namespace YBR.Narrative
                 m_Sun.transform.rotation = m_SunRotation;
             if (m_Wind != null)
                 m_Wind.FogMultiplier = 1f;
-            var lens = m_VCam.Lens;
-            lens.FieldOfView = k_Fov;
-            m_VCam.Lens = lens;
         }
 
         /// <summary>

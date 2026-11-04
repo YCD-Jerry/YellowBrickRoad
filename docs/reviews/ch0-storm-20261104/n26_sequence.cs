@@ -132,8 +132,8 @@ var times = new[] { 1f, 3.5f, 5f, 7f, 9f, 11f, 12.5f, 14f, 15.5f, 17f };
 float now = 0f; const float dt = 1f / 15f; var none = UnityEngine.Vector2.zero;
 for (int c = 0; c < times.Length; c++)
 {
-    while (now < times[c]) { now += dt; cut.Pose(now, none); funnel.Simulate(dt, true, false, false); }
-    cut.Pose(times[c], none);
+    while (now < times[c]) { now += dt; cut.Pose(now); funnel.Simulate(dt, true, false, false); }
+    cut.Pose(times[c]);
     go.transform.SetPositionAndRotation(vcamGo.transform.position, vcamGo.transform.rotation);
     cam.fieldOfView = cut.FieldOfView;
     Frame(); Put(3 + c / 6, c % 6);
@@ -141,7 +141,7 @@ for (int c = 0; c < times.Length; c++)
 }
 // Close under the house at about 7 s, and the place it stood.
 var house = (UnityEngine.Transform)cs.FindProperty("m_House").objectReferenceValue;
-cut.Pose(7f, none);
+cut.Pose(7f);
 Look(house.position + new UnityEngine.Vector3(-6f, -3f, -6f), house.position + UnityEngine.Vector3.up * 0.3f); cam.fieldOfView = 50f;
 Frame(); Put(4, 4);
 Look(new UnityEngine.Vector3(-8f, 3f, -9f), new UnityEngine.Vector3(0.3f, 0f, 0f));

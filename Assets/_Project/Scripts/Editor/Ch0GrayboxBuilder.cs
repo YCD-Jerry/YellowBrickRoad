@@ -233,12 +233,13 @@ namespace YBR.EditorTools
 
             // ---- Tornado lift-off cutscene ----
             var tornadoCamGo = new GameObject("TornadoCamera");
-            tornadoCamGo.transform.position = new Vector3(-11f, 1.5f, -10f);
+            // One place, one way, the whole shot (N-27): far enough back and tipped up enough for the house to start low in the frame and take its time leaving the top.
+            tornadoCamGo.transform.SetPositionAndRotation(new Vector3(-16.3f, 1.7f, -14.8f), Quaternion.Euler(-18f, 47.8f, 0f));
             var tornadoCam = tornadoCamGo.AddComponent<CinemachineCamera>();
             var lens = tornadoCam.Lens;
             lens.FieldOfView = 50f;
             tornadoCam.Lens = lens;
-            // No composer: the cutscene poses this camera itself, frame by frame.
+            // No composer, no follow: nothing moves this camera.
             tornadoCamGo.SetActive(false);
 
             var funnel = BuildFunnel(kansas.transform);
