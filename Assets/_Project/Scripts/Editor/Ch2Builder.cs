@@ -66,6 +66,7 @@ namespace YBR.EditorTools
         {
             using var tile = TileExport.Begin(2, asTile);      // a tile: the land flattens towards the seams; own scene: nothing
             s_Materials.Clear();
+            s_RockClearings.Clear();
             s_StoryFigureController = null;
             ProjectSetup.EnsureFolder(k_MaterialDir);
             OzMaterials();
@@ -112,7 +113,7 @@ namespace YBR.EditorTools
             var cornfield = BuildCornfield(farms, out var crows, out var cornfieldSpot);
             var scarecrow = BuildScarecrow(cornfield, k_PolePosition, 90f, out var scarecrowParts);
             TileExport.Cast(scarecrow.gameObject, CastRole.Scarecrow);
-            var signpost = BuildFallenSignpost(farms, new Vector3(k_SignpostSpot.x, 0f, k_SignpostSpot.y), 25f);
+            var signpost = BuildFallenSignpost(farms, new Vector3(k_SignpostSpot.x, 0f, k_SignpostSpot.y), k_SignpostYaw);
             RoadClearance.Allow(signpost);      // blown down at the fork on purpose (2-5)
             BuildFarmGate(farms, k_Ch2WrongBends[^1]);
             BuildFarmPlants(farms);
@@ -258,7 +259,6 @@ namespace YBR.EditorTools
             Mat("Ch2_Beak", new Color(0.85f, 0.6f, 0.2f));
             Mat("Ch2_Hay", new Color(0.9f, 0.76f, 0.38f));
             Mat("Ch2_WellStone", new Color(0.52f, 0.6f, 0.72f));
-            Mat("Ch2_Sign", new Color(0.82f, 0.74f, 0.58f));
         }
 
         // ---------------------------------------------------------------- Roads
@@ -986,9 +986,17 @@ namespace YBR.EditorTools
             pole.transform.SetParent(parent);
             pole.transform.SetPositionAndRotation(ground + new Vector3(0f, poleHalf, 0f) - facing * Vector3.forward * 0.22f, facing);
             pole.transform.localScale = new Vector3(0.12f, poleHalf, 0.12f);
-            pole.GetComponent<Renderer>().sharedMaterial = Mat("Wood", DefaultColor("Wood"));
             var crossbar = Box("Crossbar", pole.transform, ground + new Vector3(0f, k_FeetUp + 1.2f, 0f) - facing * Vector3.forward * 0.22f, new Vector3(1.7f, 0.08f, 0.08f), "Wood");
             crossbar.transform.rotation = facing;
+            // What is seen is the modelled pole (top 3.15 m, crossbar 2.45 m, as these); these two stay as its colliders, solid.
+            foreach (var part in new[] { pole, crossbar })
+            {
+                Object.DestroyImmediate(part.GetComponent<MeshRenderer>());
+                Object.DestroyImmediate(part.GetComponent<MeshFilter>());
+            }
+            // His arms lie along the bar at 2.31 m (PivotPose), 0.19 m in front of where the pole stood; the model's bar is at 2.45 m, 0.06 m
+            // in front of its pole. So it sits this much lower, its foot further in the ground, and this much closer, the pole at his back ("in my back").
+            WoodModel("SM_ScarecrowPole", parent, ground - facing * Vector3.forward * (0.22f - 0.08f) + Vector3.down * 0.14f, facing);
 
             var root = new GameObject("Scarecrow") { layer = k_IgnoreRaycastLayer };
             root.transform.SetParent(parent);
@@ -1104,22 +1112,23 @@ namespace YBR.EditorTools
         }
 
         /// <summary>Between the two roads, in plain sight of the fork; it lay across the old road (the user, 2026-11-02: clear that road).</summary>
-        static readonly Vector2 k_SignpostSpot = new(-1.2f, 20.5f);
+        static readonly Vector2 k_SignpostSpot = new(-1.4f, 21f);
+        /// <summary>Along the wedge between the roads, its broken end to the fork: 2.1 m at least from each road's centre line, end to end (road half width 1.6).</summary>
+        const float k_SignpostYaw = 5f;
 
-        /// <summary>The signpost at the fork, blown over: its post on the ground (solid) with two arms still nailed on.</summary>
+        /// <summary>The signpost at the fork, blown over and broken off at its stump: post and stump solid, the boards not.</summary>
         static GameObject BuildFallenSignpost(Transform parent, Vector3 at, float yaw)
         {
             var root = new GameObject("FallenSignpost");
             root.transform.SetParent(parent);
-            root.transform.SetPositionAndRotation(OnGround(at.x, at.z, 0.1f), Quaternion.Euler(0f, yaw, 0f));
-            var post = Box("Post", root.transform, Vector3.zero, new Vector3(0.14f, 0.14f, 2.4f), "Wood");
-            post.transform.SetLocalPositionAndRotation(new Vector3(0f, 0f, 0f), Quaternion.Euler(0f, 0f, 12f));
-            var sign1 = Box("Arm", root.transform, Vector3.zero, new Vector3(0.9f, 0.22f, 0.05f), "Ch2_Sign", collider: false);
-            sign1.transform.SetLocalPositionAndRotation(new Vector3(0.3f, 0.12f, 1.0f), Quaternion.Euler(80f, 25f, 0f));
-            var sign2 = Box("Arm", root.transform, Vector3.zero, new Vector3(0.9f, 0.22f, 0.05f), "Ch2_Sign", collider: false);
-            sign2.transform.SetLocalPositionAndRotation(new Vector3(-0.25f, 0.1f, 0.75f), Quaternion.Euler(85f, -40f, 0f));
-            // The stump it broke off, still in the ground.
-            Box("Stump", root.transform, OnGround(at.x - 0.6f, at.z - 0.5f, 0.2f), new Vector3(0.14f, 0.4f, 0.14f), "Wood");
+            root.transform.SetPositionAndRotation(OnGround(at.x, at.z), Quaternion.Euler(0f, yaw, 0f));
+            WoodModel("SM_FallenSignpost", root.transform, root.transform.position, root.transform.rotation);
+            var post = root.AddComponent<BoxCollider>();
+            post.center = new Vector3(0f, 0.09f, 0f);
+            post.size = new Vector3(0.2f, 0.18f, 2.4f);
+            var stump = root.AddComponent<BoxCollider>();
+            stump.center = new Vector3(0.03f, 0.2f, -1.58f);
+            stump.size = new Vector3(0.18f, 0.5f, 0.18f);
             return root;
         }
 
@@ -1142,6 +1151,24 @@ namespace YBR.EditorTools
         // ---------------------------------------------------------------- Props the Tripo models replace
 
         const string k_Ch2Art = "Assets/_Project/Art/Environment/Ch2";
+
+        /// <summary>One of the modelled wooden things (the pole, the signpost), which share one weathered wood. Colliders are the caller's.</summary>
+        static GameObject WoodModel(string name, Transform parent, Vector3 at, Quaternion turn)
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>($"{k_Ch2Art}/{name}.fbx");
+            var wood = Mat("Ch2_WeatheredWood", Color.white);
+            wood.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{k_Ch2Art}/T_Ch2Wood_BaseColor.png"));
+            wood.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{k_Ch2Art}/T_Ch2Wood_Normal.png"));
+            wood.EnableKeyword("_NORMALMAP");
+            wood.SetFloat("_Smoothness", 0.15f);
+            EditorUtility.SetDirty(wood);
+            var model = (GameObject)PrefabUtility.InstantiatePrefab(asset, parent);
+            model.name = name;
+            model.transform.SetPositionAndRotation(at, turn * asset.transform.rotation);
+            foreach (var r in model.GetComponentsInChildren<Renderer>())
+                r.sharedMaterial = wood;
+            return model;
+        }
 
         /// <summary>
         /// A prop under a root named `name` (SM_CornStalk, SM_StoneWell, SM_Haystack), origin on the centre of
@@ -1216,9 +1243,12 @@ namespace YBR.EditorTools
             return dust;
         }
 
+        /// <summary>Where the rocks are (x, z, radius): the grass doesn't grow up through them.</summary>
+        static readonly List<Vector3> s_RockClearings = new();
+
         /// <summary>
         /// A mossy rock, about `across` metres, solid (the forest's, not the pack's orange ones, which by the road looked like
-        /// painted card: the commander, 2026-11-03). The Tripo boulder (Forest/SM_Rock_Mossy, ordered) when it is in.
+        /// painted card: the commander, 2026-11-03): Forest/SM_Rock_Mossy, modelled for this.
         /// </summary>
         static GameObject MossyRock(Transform parent, Vector3 p, float across, float yaw)
         {
@@ -1235,9 +1265,12 @@ namespace YBR.EditorTools
             var bounds = renderers[0].bounds;
             foreach (var r in renderers)
                 bounds.Encapsulate(r.bounds);
-            rock.transform.localScale *= across / Mathf.Max(0.01f, Mathf.Max(bounds.size.x, bounds.size.z));
+            float grow = across / Mathf.Max(0.01f, Mathf.Max(bounds.size.x, bounds.size.z));
+            rock.transform.localScale *= grow;
             AddBoundsCapsule(rock, 0.9f);
-            rock.transform.position += Vector3.down * 0.2f * across;     // bedded in the turf, not set down on it
+            // Bedded in the turf, not set down on it. It is a flat rock, about a third as high as it is wide: by its height, or the grass closes over it.
+            rock.transform.position += Vector3.down * 0.15f * bounds.size.y * grow;
+            s_RockClearings.Add(new Vector3(p.x + (bounds.center.x - p.x) * grow, p.z + (bounds.center.z - p.z) * grow, across * 0.5f));
             return rock;
         }
 
@@ -1568,8 +1601,11 @@ namespace YBR.EditorTools
                 new[] {
                     new Vector3(k_Ch2House1.x, k_Ch2House1.z, 3.2f), new Vector3(k_Ch2House2.x, k_Ch2House2.z, 3.2f),
                     new Vector3(k_Ch2Fork.x, k_Ch2Fork.y, k_Ch2PlazaRadius + 0.3f), new Vector3(k_WellSpot.x, k_WellSpot.z, 1.4f),
-                    new Vector3(k_HaySpot.x + 2.5f, k_HaySpot.z, 3.5f) }
-                    .Concat(k_FarHouses.Select(h => new Vector3(h.x, h.y, 3.2f))).ToArray(),
+                    new Vector3(k_HaySpot.x + 2.5f, k_HaySpot.z, 3.5f),
+                    // It lies low: in full grass nobody at the fork could see there was a signpost.
+                    new Vector3(k_SignpostSpot.x, k_SignpostSpot.y + 0.6f, 1.3f), new Vector3(k_SignpostSpot.x, k_SignpostSpot.y - 0.8f, 1.2f) }
+                    .Concat(k_FarHouses.Select(h => new Vector3(h.x, h.y, 3.2f)))
+                    .Concat(s_RockClearings).ToArray(),
                 new[] { new Rect(k_Cornfield.xMin - 0.3f, k_Cornfield.yMin - 0.3f, k_Cornfield.width + 0.6f, k_Cornfield.height + 0.6f) },
                 new[] { new Vector3(-10f, -30f, 4f), new Vector3(10f, 20f, 4f), new Vector3(-12f, 12f, 4.5f) });
         }
