@@ -19,6 +19,7 @@ from ec_wall import wall_piece
 from ec_dress import topiary_cone, topiary_ball
 from ec_carts import cart
 from ec_hall import palace_hall, guest_room
+from ec_throne import throne_room, throne
 from ec_gate import gate_frame, gate_leaf, gate_bell, gate_room, room_leaf, gate_lodge
 
 # name: (builder, kwargs). The builders all take q.
@@ -127,6 +128,8 @@ EXTRA["EC2_TopiaryCone"] = (topiary_cone, {}, (2, 1))
 EXTRA["EC2_TopiaryBall"] = (topiary_ball, {}, (2, 1))
 EXTRA["EC2_GateFrame"] = (gate_frame, {}, (2, 1))
 EXTRA["EC2_Hall"] = (palace_hall, {}, (2,))
+EXTRA["EC2_ThroneRoom"] = (throne_room, {}, (2,))
+EXTRA["EC2_Throne"] = (throne, {}, (2,))
 EXTRA["EC2_GuestRoom"] = (guest_room, {}, (2,))
 EXTRA["EC2_LemonadeCart"] = (cart, dict(kind="lemonade"), (2, 1))
 EXTRA["EC2_PopcornCart"] = (cart, dict(kind="popcorn"), (2, 1))

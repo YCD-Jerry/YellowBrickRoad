@@ -111,7 +111,7 @@ Blender 渲染两面，Unity 只画正面。面的绕向反了，所有 Blender 
 | 14 | 进门 | 大厅内景、柱子、地毯、长凳、吊灯 | `EC2_Hall`（`ec_hall.py`） | 原著第十一章 | ✅ 门垫还是旧盒子 |
 | 15 | 大厅西侧 | 客房、绿床、窗台的花、一排绿书、衣柜和绿裙子 | `EC2_GuestRoom` | 原著第十一章 | ✅ 喷泉用原来的 |
 | 16 | 大厅北面 | 走廊、觐见室门 | `EC_PalaceGate`、`EC_ThroneWallBay` | ART-161、162 | 🔲 |
-| 17 | 觐见室 | 墙板、穹顶内面、宝座、屏风 | `EC_ThroneRoom`、`EC_ThroneDome`、`EC_Throne`、`EC_Screen` | ART-162、163、164 | 🔲 |
+| 17 | 觐见室 | 墙、穹顶、地面、宝座 | `EC2_ThroneRoom`、`EC2_Throne`（`ec_throne.py`） | 原著第十一章、ART-162、163 | ✅ 门框、门板、屏风还是 Tripo |
 
 之后：多萝西的房子和门（ART-231、232）、木筏（ART-233）、枯树和树桩（ART-234）。
 

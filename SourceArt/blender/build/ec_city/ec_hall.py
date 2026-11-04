@@ -409,16 +409,16 @@ def palace_hall(name, q=2):
     z = FLOOR + 0.0222
     cen = (0.0, 82.0, 5.0)
 
-    def line(a_, b_, w=0.016):
+    def line(a_, b_, w=0.028):
         dx, dy = b_[0] - a_[0], b_[1] - a_[1]
         ln = sqrt(dx * dx + dy * dy)
         nx, ny = -dy / ln * w, dx / ln * w
         _toward(mb, [(a_[0] - nx, a_[1] - ny, z), (b_[0] - nx, b_[1] - ny, z), (b_[0] + nx, b_[1] + ny, z), (a_[0] + nx, a_[1] + ny, z)], "EC_Gold", cen)
 
     for x_ in (-2.7, 2.7):
-        line((x_, y0 + 0.3), (x_, y1 - 0.3), 0.02)
+        line((x_, y0 + 0.3), (x_, y1 - 0.3), 0.03)
     for y_ in (y0 + 0.3, y1 - 0.3):
-        line((-2.7, y_), (2.7, y_), 0.02)
+        line((-2.7, y_), (2.7, y_), 0.03)
     y_ = y0 + 2.0
     while y_ < y1 - 1.6:
         loz = [(0.0, y_ - 1.5), (1.7, y_), (0.0, y_ + 1.5), (-1.7, y_)]
@@ -426,7 +426,7 @@ def palace_hall(name, q=2):
             line(a_, b_)
         inner = [(0.0, y_ - 0.9), (1.0, y_), (0.0, y_ + 0.9), (-1.0, y_)]
         for a_, b_ in zip(inner, inner[1:] + inner[:1]):
-            line(a_, b_, 0.012)
+            line(a_, b_, 0.02)
         y_ += 3.3
     _chandelier(mb, 0.0, 76.0, FLOOR + CROWN - 0.1, q)
     _chandelier(mb, 0.0, 82.0, FLOOR + CROWN - 0.1, q)

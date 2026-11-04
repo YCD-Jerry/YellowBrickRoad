@@ -178,6 +178,16 @@ namespace YBR.EditorTools
                 Bake("Probe_Road", new Vector3(0f, 2.2f, -24f), new Vector3(120f, 60f, 44f), 1, true);
                 Bake("Probe_Street", new Vector3(0f, 2.2f, 30f), new Vector3(30f, 50f, 46f), 2, true);
                 Bake("Probe_Square", new Vector3(0f, 3f, 61f), new Vector3(50f, 60f, 22f), 2, true);
+                // Inside: the floors reflect the room, not the sky. They bake with the palace's shell on, which is outside these walls anyway.
+                if (City2GateIn)
+                    Bake("Probe_GateRoom", new Vector3(0f, 2.2f, 4.4f), new Vector3(6.2f, 8f, 6.8f), 3, true);
+                if (City2InsideIn)
+                {
+                    Bake("Probe_Hall", new Vector3(0f, 2.6f, 82f), new Vector3(19.6f, 11.4f, 19.2f), 3, true);
+                    Bake("Probe_Guest", new Vector3(-14f, 1.8f, 77f), new Vector3(7.5f, 3.8f, 5.5f), 3, true);
+                }
+                if (City2ThroneIn)
+                    Bake("Probe_Throne", new Vector3(0f, 3f, 105f), new Vector3(23.6f, 18.6f, 23.6f), 3, true);
             }
             finally
             {

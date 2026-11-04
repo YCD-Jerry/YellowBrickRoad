@@ -155,6 +155,11 @@ def look_materials():
             b.inputs["Roughness"].default_value = 0.05
             b.inputs["Emission Color"].default_value = (0.0, 0.7, 0.22, 1)
             b.inputs["Emission Strength"].default_value = 0.22
+        elif name == "EC_Sun":
+            b = _principled(m)
+            b.inputs["Base Color"].default_value = (1, 1, 0.9, 1)
+            b.inputs["Emission Color"].default_value = (1, 1, 0.85, 1)
+            b.inputs["Emission Strength"].default_value = 30.0
         elif name == "EC_Cloth":
             b = _principled(m)
             b.inputs["Base Color"].default_value = (0.03, 0.24, 0.11, 1)

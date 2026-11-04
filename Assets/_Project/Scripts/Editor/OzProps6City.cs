@@ -39,6 +39,9 @@ namespace YBR.EditorTools
 
         const float k_City2GateNotch = 6.5f;
 
+        /// <summary>The Throne Room modelled (ec_throne.py). Without the file the Tripo bays and dome are placed as before.</summary>
+        static bool City2ThroneIn => City2Ready && AssetDatabase.LoadAssetAtPath<GameObject>(k_City2Art + "/SM_EC2_ThroneRoom.fbx") != null;
+
         /// <summary>The palace's rooms modelled (ec_hall.py). Without the file the old boxes are drawn as before.</summary>
         static bool City2InsideIn => City2Ready && AssetDatabase.LoadAssetAtPath<GameObject>(k_City2Art + "/SM_EC2_Hall.fbx") != null;
 
@@ -132,6 +135,7 @@ namespace YBR.EditorTools
                 var leaf = Stone("EC_Leaf", City2Texture(k_City2Art + "/T_EC_Leaf_BaseColor.png", false, 1024), Color.white, 0f, 0.28f);
                 leaf.SetFloat("_Breakup", 0f);
                 leaf.SetColor("_Lift", new Color(0.06f, 0.09f, 0.04f));
+                Stone("EC_Sun", veins, new Color(1f, 1f, 0.92f), 3f, 0f).SetColor("_Emission", new Color(7f, 7f, 5.2f));
                 var cloth = Stone("EC_Cloth", City2Texture(k_City2Art + "/T_EC_Cloth_BaseColor.png", false, 512), new Color(0.05f, 0.3f, 0.13f), 0.5f, 0.12f);
                 cloth.SetFloat("_Breakup", 0f);
                 var crystal = Glass("EC_Crystal", Texture2D.whiteTexture, Color.white, 1f, 26f, 3.5f, 1.25f, 1.1f, 0.7f, 5f, 600f, 0.45f, 0.9f, 0.14f);
@@ -373,6 +377,39 @@ namespace YBR.EditorTools
             City2Model(gate, "EC2_GateBell", new Vector3(4.56f, 4.62f, -0.75f), 0f);
             var ring = Spot("RingBell", gate, new Vector3(3.6f, 1.2f, -2.2f), Ch6("ch6_prompt_bell"), 3.5f, null);
             return new GateParts { Leaves = leaves, Bell = ring, BellRenderer = null };
+        }
+
+        /// <summary>
+        /// The Throne Room (book XI): walls, roof and floor set with large emeralds, a great light in the roof. What the old slabs drew goes; they stay solid and keep the sun out. The dais's
+        /// steps stay solid. New and solid: a capsule round each crystal's plinth. The door and the screen are as they were. Not solid: the gems.
+        /// </summary>
+        static void DressCity2Throne(Transform room)
+        {
+            foreach (Transform part in room)
+            {
+                if (part.GetComponent<Renderer>() is not { } look)
+                    continue;
+                if (part.name is "Wall" or "Ceiling" or "DoorLintel" or "DoorTop")
+                    look.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+                else if (part.name is "Emerald" or "Orb" or "DaisStep" or "DaisRim" or "Floor")
+                    look.enabled = false;
+            }
+            City2Model(room, "EC2_ThroneRoom", Vector3.zero, 0f);
+            const int bays = 16;
+            const float reach = 11.31f;
+            for (int k = 0; k < bays; k++)
+            {
+                if (k is bays / 2 or bays / 2 + 1)
+                    continue;       // either side of the door: its frame's there
+                float angle = 2f * Mathf.PI * (k - 0.5f) / bays;
+                var foot = new GameObject("CrystalFoot") { layer = k_HouseLayer };
+                foot.transform.SetParent(room);
+                foot.transform.position = new Vector3(reach * Mathf.Sin(angle), 0f, 105f + reach * Mathf.Cos(angle));
+                var capsule = foot.AddComponent<CapsuleCollider>();
+                capsule.center = new Vector3(0f, 1.5f, 0f);
+                capsule.radius = 0.54f;
+                capsule.height = 3f + capsule.radius * 2f;
+            }
         }
 
         /// <summary>

@@ -1493,7 +1493,7 @@ namespace YBR.EditorTools
             // inside on +z) sixteen times round the circle facing in, the south bay left for the door, and
             // EC_ThroneDome (ART-207, 24 across, 6 high) on top at 12 m. The slabs and the ceiling keep their
             // colliders and lose their look.
-            var baySize = Ch6ModelSize("EC_ThroneWallBay");
+            var baySize = City2ThroneIn ? Vector3.zero : Ch6ModelSize("EC_ThroneWallBay");
             if (baySize != Vector3.zero)
             {
                 foreach (Transform part in throneRoom.transform)
@@ -1538,7 +1538,7 @@ namespace YBR.EditorTools
             // The whole dome (ART-207 v2, 2b0d90f: closed all round, open underneath, 24 across, 8.5 high) caps
             // the bays, pressed to the 6 m the spec asks so the room is not a tower. The first piece (13f9cfe, 14 m
             // high, a part of a round room open on one side) is never used.
-            var domeSize = Ch6ModelSize("EC_ThroneDome");
+            var domeSize = City2ThroneIn ? Vector3.zero : Ch6ModelSize("EC_ThroneDome");
             // 8% wider and sunk 1.2 m, its rim outside and below the bays' pointed crowns, so no sky shows between
             // them; lit faintly by its own colours, as the bays are.
             var dome = domeSize != Vector3.zero && domeSize.y < 12f ? Ch6Model(throneRoom.transform, "EC_ThroneDome", 0f, new Vector3(1.08f, 6f / domeSize.y, 1.08f)) : null;
@@ -1563,12 +1563,12 @@ namespace YBR.EditorTools
             // most URP gives one object).
             var skylight = new GameObject("Skylight").AddComponent<Light>();
             skylight.transform.SetParent(throneRoom.transform);
-            skylight.transform.SetPositionAndRotation(throneRoom.transform.position + Vector3.up * 11.6f, Quaternion.Euler(90f, 0f, 0f));
+            skylight.transform.SetPositionAndRotation(throneRoom.transform.position + Vector3.up * (City2ThroneIn ? 17.4f : 11.6f), Quaternion.Euler(90f, 0f, 0f));
             skylight.type = LightType.Spot;
             skylight.spotAngle = 150f;
             skylight.innerSpotAngle = 60f;
-            skylight.range = 16f;
-            skylight.intensity = 9f;
+            skylight.range = City2ThroneIn ? 22f : 16f;
+            skylight.intensity = City2ThroneIn ? 4.5f : 9f;
             skylight.color = new Color(1f, 0.97f, 0.88f);
             skylight.shadows = LightShadows.None;
             foreach (float angle in new[] { 45f, 135f, 225f, 315f })
@@ -1594,7 +1594,9 @@ namespace YBR.EditorTools
             throne.transform.SetPositionAndRotation(OnStreet6(0f, throneZ, daisTop), Quaternion.Euler(0f, 180f, 0f));
             parts.Throne = throne.transform;
             // The Tripo throne (3 x 3.5 x 2.9) when it is in: one box round it.
-            var throneModel = Ch6Model(throne.transform, "EC_Throne");
+            var throneModel = City2ThroneIn ? City2Model(throne.transform, "EC2_Throne", throne.transform.position, 0f) : Ch6Model(throne.transform, "EC_Throne");
+            if (City2ThroneIn)
+                DressCity2Throne(throneRoom.transform);
             if (throneModel != null)
                 FitBox(throne.transform, throneModel);
             else
