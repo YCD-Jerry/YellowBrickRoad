@@ -1,0 +1,4 @@
+Plants LOD groups 255 colliders 139 rocks 14
+FarForest whole trees 799 colliders 0
+grass found True
+around her start: Ground Toto 

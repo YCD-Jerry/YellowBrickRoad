@@ -72,7 +72,7 @@ namespace YBR.EditorTools
             var paths = new GameObject("Paths").transform;
             paths.SetParent(land);
             BrickRoad("Yellow", paths, s_Ch6Road, 0.055f);
-            BuildCh6Country(land, Ch6Bare, 61);
+            BuildCh6Woods(land, Ch6Bare, 61);
             BuildCh6Grass(land);
 
             // ---- The city (EMERALD_CITY_ASSETS.md section G: every placeholder under Environment/EmeraldCity) ----
@@ -296,20 +296,21 @@ namespace YBR.EditorTools
             }
             var field = new GameObject("Grass").AddComponent<GrassField>();
             field.transform.SetParent(parent);
-            field.Shape(new Vector2(0f, -20f), 26f, 60f, 7f, 2.5f, new[] { new Rect(-58f, -68f, 116f, 65f) }, 0.08f, 0.05f, 26);
+            // Thick everywhere she can walk, thin past the boundary as far as she can see it from there (it used to stop at a circle short of the corners).
+            field.Shape(new Vector2(0f, -36f), 68f, 125f, 7f, 2.5f, new[] { new Rect(-125f, -135f, 250f, 132f) }, 0.08f, 0.05f, 26);
             // The ground before the gate is laid flat (Ch6Ground); on OzLand's own height the grass there hung in the air or lay buried.
-            var groundArea = new Rect(-60f, -70f, 120f, 70f);
-            var groundAt = new float[121 * 71];
-            for (int j = 0; j < 71; j++)
-                for (int i = 0; i < 121; i++)
-                    groundAt[j * 121 + i] = Ch6Ground(groundArea.x + i, groundArea.y + j);
-            field.BakeGround(groundArea, 1f, 121, groundAt);
+            var groundArea = new Rect(-126f, -136f, 252f, 136f);
+            var groundAt = new float[253 * 137];
+            for (int j = 0; j < 137; j++)
+                for (int i = 0; i < 253; i++)
+                    groundAt[j * 253 + i] = Ch6Ground(groundArea.x + i, groundArea.y + j);
+            field.BakeGround(groundArea, 1f, 253, groundAt);
             GrassField.Lane Lane(Vector2[] points, float halfWidth) => new() { Points = points, HalfWidth = halfWidth };
             field.Configure(material,
                 new[] { Lane(s_Ch6Road, 1.4f) },
                 new[] { new Vector3(k_Ch6Start.x, k_Ch6Start.z, 2f) },
                 System.Array.Empty<Rect>(),
-                new[] { new Vector3(-14f, -20f, 5f), new Vector3(16f, -24f, 5f) });
+                new[] { new Vector3(-14f, -20f, 5f), new Vector3(16f, -24f, 5f), new Vector3(-30f, -42f, 7f), new Vector3(34f, -36f, 6f), new Vector3(12f, -56f, 6f), new Vector3(-16f, -60f, 5f), new Vector3(46f, -16f, 6f), new Vector3(-48f, -18f, 6f) });
         }
     }
 }
