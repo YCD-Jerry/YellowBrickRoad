@@ -1501,7 +1501,6 @@ namespace YBR.Narrative
         // ---- The hunt ----
 
         const float k_HuntGap = 4f;          // between the two of them, middle to middle: they never run into each other
-        const float k_HuntCrouch = 0.75f;    // bellies low
         bool m_Hunting, m_HuntOntoTree;
         float m_HuntFlinchUntil = -10f;
         int m_KalidahsLanded;
@@ -1543,24 +1542,23 @@ namespace YBR.Narrative
             while (m_KalidahsLanded < 2)
                 yield return null;
             float x = m_BridgeSouth.position.x, southZ = m_BridgeSouth.position.z, northZ = m_BridgeNorth.position.z;
-            float low = 0f;
-            var poses = new BeastLeapPose[m_Kalidahs.Length];
-            var bodies = new Transform[m_Kalidahs.Length];
+            var gaits = new BeastGait[m_Kalidahs.Length];
             for (int i = 0; i < m_Kalidahs.Length; i++)
                 if (m_Kalidahs[i] != null)
-                {
-                    poses[i] = m_Kalidahs[i].GetComponent<BeastLeapPose>();
-                    bodies[i] = m_Kalidahs[i].Find("SM_Kalidah");
-                }
+                    gaits[i] = m_Kalidahs[i].GetComponent<BeastGait>();
             while (m_Hunting)
             {
-                low = Mathf.MoveTowards(low, 1f, Time.deltaTime / 0.5f);
                 bool flinching = Time.time < m_HuntFlinchUntil;
                 for (int i = 0; i < m_Kalidahs.Length; i++)
                 {
                     var kalidah = m_Kalidahs[i];
-                    if (kalidah == null || kalidah == m_SwipingKalidah)
+                    if (kalidah == null)
                         continue;
+                    if (kalidah == m_SwipingKalidah)
+                    {
+                        gaits[i].Stalking = false;
+                        continue;
+                    }
                     float side = i == 0 ? -1f : 1f;
                     Vector3 goal;
                     float speed;
@@ -1587,8 +1585,8 @@ namespace YBR.Narrative
                     }
                     else
                     {
-                        // Fan out and close: a body's length from the foot of the tree, each on its own side.
-                        goal = new Vector3(x + side * 2.3f, kalidah.position.y, southZ - 1.6f);
+                        // Fan out and close: a body's length from the foot of the tree, each on its own side, and pacing there, looking for the way in.
+                        goal = new Vector3(x + side * (2.6f + 0.9f * Mathf.Sin(Time.time * 0.7f + i * 2f)), kalidah.position.y, southZ - 1.6f - 0.7f * Mathf.Cos(Time.time * 0.5f + i));
                         speed = 0.65f + 0.55f * Mathf.Max(0f, Mathf.Sin(Time.time * 2.4f + i * 1.7f));
                     }
                     var offset = goal - kalidah.position;
@@ -1602,19 +1600,8 @@ namespace YBR.Narrative
                     look.y = 0f;
                     if (look.sqrMagnitude > 0.01f)
                         kalidah.rotation = Quaternion.RotateTowards(kalidah.rotation, Quaternion.LookRotation(look), 200f * Time.deltaTime);
-                    if (poses[i] != null)
-                    {
-                        // Sways even when it has nowhere nearer to go: a beast about to spring.
-                        float breath = 0.5f + 0.5f * Mathf.Sin(Time.time * 3.1f + i);
-                        poses[i].Crouch = k_HuntCrouch * low * (0.9f + 0.1f * breath);
-                        poses[i].ChestDip = 10f * low;
-                        poses[i].HeadNod = 6f * low;
-                    }
-                    if (bodies[i] != null)
-                    {
-                        bodies[i].localPosition = Vector3.down * (k_HuntCrouch * low * k_LionCrouchDrop);
-                        bodies[i].localRotation = Quaternion.Euler(8f * low, 0f, 0f);     // shoulders under the haunches
-                    }
+                    if (gaits[i] != null)
+                        gaits[i].Stalking = speed <= 3f;
                 }
                 // Never in one another's space: the second gives way.
                 if (m_Kalidahs.Length > 1 && m_Kalidahs[0] != null && m_Kalidahs[1] != null && m_Kalidahs[1] != m_SwipingKalidah)

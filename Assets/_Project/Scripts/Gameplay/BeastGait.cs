@@ -27,10 +27,17 @@ namespace YBR.Gameplay
         [Tooltip("Where in the cycle (0-1) its legs stand most nearly under it.")]
         [SerializeField] float[] m_StandPhases;
 
-        static readonly int k_Walk = Animator.StringToHash("Walk"), k_Idle = Animator.StringToHash("Idle");
+        static readonly int k_Walk = Animator.StringToHash("Walk"), k_Idle = Animator.StringToHash("Idle"), k_Run = Animator.StringToHash("Run"), k_Stalk = Animator.StringToHash("Stalk");
+
+        [Tooltip("With a Run clip: travel speed (m/s) it matches at 1x.")]
+        [SerializeField] float m_RunSpeed;
+        [Tooltip("From this speed (m/s) it runs, and walks again a little below it.")]
+        [SerializeField] float m_RunFrom;
+        [Tooltip("With a Stalk clip: travel speed (m/s) it matches at 1x.")]
+        [SerializeField] float m_StalkSpeed;
 
         NavMeshAgent m_Agent;
-        bool m_Walking;
+        int m_State;
         float m_Settled;
         Vector3 m_LastPosition;
         float m_Rate;
@@ -46,6 +53,17 @@ namespace YBR.Gameplay
         }
 
         public void ConfigureStand(params float[] phases) => m_StandPhases = phases;
+
+        public void ConfigureRun(float runSpeed, float runFrom)
+        {
+            m_RunSpeed = runSpeed;
+            m_RunFrom = runFrom;
+        }
+
+        public void ConfigureStalk(float stalkSpeed) => m_StalkSpeed = stalkSpeed;
+
+        /// <summary>Low on its belly (the Stalk clip) at whatever pace it goes, never quite still.</summary>
+        public bool Stalking { get; set; }
 
         /// <summary>Held on its standing frame whatever the root does (a leap: BeastLeapPose has the legs).</summary>
         public bool Held { get; set; }
@@ -92,26 +110,42 @@ namespace YBR.Gameplay
             m_Animator.speed = m_Rate;
         }
 
-        /// <summary>With an Idle clip: walks at the rate its speed asks, stands in Idle, and held, comes to Idle before it freezes, so it is never held mid-stride.</summary>
+        /// <summary>With an Idle clip: walks, runs or stalks at the rate its speed asks, stands in Idle, and held, comes to Idle before it freezes, so it is never held mid-stride.</summary>
         void WalkOrStand(float speed)
         {
-            bool walk = !Held && speed >= m_StandBelow;
-            if (walk != m_Walking)
+            int state = k_Idle;
+            float rate = 1f;
+            if (!Held && Stalking && m_StalkSpeed > 0f)
             {
-                m_Walking = walk;
+                state = k_Stalk;
+                rate = Mathf.Clamp(speed / m_StalkSpeed, 0.35f, 2.2f);
+            }
+            else if (!Held && speed >= m_StandBelow)
+            {
+                // A little either side of the change, so it does not flicker between them.
+                bool run = m_RunSpeed > 0f && speed >= (m_State == k_Run ? m_RunFrom * 0.85f : m_RunFrom);
+                state = run ? k_Run : k_Walk;
+                rate = Mathf.Clamp(speed / (run ? m_RunSpeed : m_WalkSpeed), run ? 0.4f : 0.5f, m_MaxRate);
+            }
+            if (state != m_State)
+            {
+                // Walking into a run and back it keeps its place in the stride.
+                bool stride = (state == k_Run && m_State == k_Walk) || (state == k_Walk && m_State == k_Run);
+                float place = stride ? Mathf.Repeat(m_Animator.GetCurrentAnimatorStateInfo(0).normalizedTime, 1f) : 0f;
+                m_State = state;
                 m_Settled = Time.time + 0.3f;
                 m_Animator.speed = 1f;
-                m_Animator.CrossFadeInFixedTime(walk ? k_Walk : k_Idle, walk ? 0.15f : 0.3f, 0);
+                m_Animator.CrossFadeInFixedTime(state, state == k_Idle ? 0.3f : 0.15f, 0, 0f, place);
             }
-            if (walk)
-            {
-                m_Rate = Mathf.MoveTowards(m_Rate, Mathf.Clamp(speed / m_WalkSpeed, 0.5f, m_MaxRate), Time.deltaTime / Mathf.Max(0.01f, m_Damping));
-                m_Animator.speed = m_Rate;
-            }
-            else
+            if (state == k_Idle)
             {
                 m_Rate = 1f;
                 m_Animator.speed = Held && Time.time >= m_Settled ? 0f : 1f;
+            }
+            else
+            {
+                m_Rate = Mathf.MoveTowards(m_Rate, rate, Time.deltaTime / Mathf.Max(0.01f, m_Damping));
+                m_Animator.speed = m_Rate;
             }
         }
 
