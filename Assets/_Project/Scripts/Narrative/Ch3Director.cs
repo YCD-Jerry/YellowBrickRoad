@@ -96,6 +96,8 @@ namespace YBR.Narrative
         [SerializeField] ParticleSystem m_RustFlakes;
         [SerializeField] ParticleSystem m_Glints;
         [SerializeField] ParticleSystem m_WoodChips;
+        [Tooltip("The Witch's smoke, a little less of it: a felled tree goes in it (the user, N-40).")]
+        [SerializeField] ParticleSystem m_TreeSmoke;
 
         [Header("Storybook illustrations (ART queue; empty until painted)")]
         [SerializeField] Texture2D m_IntroArt;
@@ -1069,8 +1071,8 @@ namespace YBR.Narrative
             return best;
         }
 
-        /// <summary>Cut through, the tree goes on over the way it leant, then sinks into the undergrowth and is gone.</summary>
-        static IEnumerator TreeFalls(Transform tree)
+        /// <summary>Cut through, the tree goes on over the way it leant, then sinks away in a puff of smoke and is gone.</summary>
+        IEnumerator TreeFalls(Transform tree)
         {
             var renderer = tree.GetComponentInChildren<Renderer>();
             var lean = renderer != null ? Vector3.ProjectOnPlane(renderer.bounds.center - tree.position, Vector3.up) : tree.forward;
@@ -1086,6 +1088,15 @@ namespace YBR.Narrative
                 yield return null;
             }
             tree.rotation = down;
+            // It goes in a puff of smoke, from where it lies across the road: gone at once it looked against all physics.
+            if (m_TreeSmoke != null && renderer != null)
+            {
+                var middle = renderer.bounds.center;
+                middle.y = GroundAt(middle) + 0.3f;
+                m_TreeSmoke.transform.position = middle;
+                m_TreeSmoke.Play();
+                AudioDirector.PlayAt("SFX-34_vanish_a", middle, 0.45f);
+            }
             var start = tree.position;
             var size = tree.localScale;
             for (float t = 0f; t < 1.2f; t += Time.deltaTime)

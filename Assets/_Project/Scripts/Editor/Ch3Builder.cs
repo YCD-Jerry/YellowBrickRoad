@@ -256,6 +256,13 @@ namespace YBR.EditorTools
             Set(director, "m_RustFlakes", fx.Flakes);
             Set(director, "m_Glints", fx.Glints);
             Set(director, "m_WoodChips", fx.Chips);
+            // The Witch's smoke, a little less of it (the user, N-40), wide enough for a whole tree. Not solid.
+            var treeSmoke = WitchSmoke(forest, "Ch3_TreeSmoke");
+            treeSmoke.name = "TreeSmoke";
+            treeSmoke.emission.SetBursts(new[] { new ParticleSystem.Burst(0f, 22), new ParticleSystem.Burst(0.12f, 12) });
+            var treeSmokeShape = treeSmoke.shape;
+            treeSmokeShape.radius = 1.4f;
+            Set(director, "m_TreeSmoke", treeSmoke);
             Texture2D Art(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Project/Art/Narration/{name}.png");
             Set(director, "m_IntroArt", Art("N3_Intro"));
             // His story, six comic panels (docs/chapters/ch3_comic_brief.md); a missing one shows its caption alone.
