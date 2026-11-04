@@ -989,8 +989,9 @@ namespace YBR.EditorTools
 
         /// <summary>
         /// The same plant in fewer triangles, by gathering its vertices into cells of <paramref name="cellSize"/> m (petal,
-        /// stamen and stem apart, so no colour runs into another): same shape, same texture, same size. Only the triangles
-        /// <paramref name="keep"/> allows, so the far one can be the head alone.
+        /// stamen and stem apart): same shape, same texture, same size. Each triangle takes one spot of the texture, where the
+        /// triangle it came from was: gathered corners from different parts of the map would streak across it (black and
+        /// green stripes in the shots). Only the triangles <paramref name="keep"/> allows, so the far one can be the head alone.
         /// </summary>
         static Mesh SimplerPoppy(Mesh source, float cellSize, Texture2D map, System.Func<Vector3, bool> keep, string name, string folder)
         {
@@ -1010,7 +1011,6 @@ namespace YBR.EditorTools
             }
             var outV = new List<Vector3>();
             var outN = new List<Vector3>();
-            var outU = new List<Vector2>();
             var map2 = new int[vertices.Length];
             foreach (var list in cells.Values)
             {
@@ -1022,13 +1022,14 @@ namespace YBR.EditorTools
                     normal += normals[i];
                 }
                 middle /= list.Count;
-                int nearest = list.OrderBy(i => (vertices[i] - middle).sqrMagnitude).First();
                 foreach (int i in list)
                     map2[i] = outV.Count;
                 outV.Add(middle);
                 outN.Add(normal.sqrMagnitude > 1e-6f ? normal.normalized : Vector3.up);
-                outU.Add(uvs[nearest]);
             }
+            var finalV = new List<Vector3>();
+            var finalN = new List<Vector3>();
+            var finalU = new List<Vector2>();
             var corners = source.triangles;
             var kept = new List<int>();
             var seen = new HashSet<(int, int, int)>();
@@ -1040,13 +1041,21 @@ namespace YBR.EditorTools
                 if (a == b || b == c || a == c)
                     continue;
                 var ordered = new[] { a, b, c }.OrderBy(i => i).ToArray();
-                if (seen.Add((ordered[0], ordered[1], ordered[2])))
-                    kept.AddRange(new[] { a, b, c });
+                if (!seen.Add((ordered[0], ordered[1], ordered[2])))
+                    continue;
+                var spot = (uvs[corners[t]] + uvs[corners[t + 1]] + uvs[corners[t + 2]]) / 3f;
+                foreach (int corner in new[] { a, b, c })
+                {
+                    kept.Add(finalV.Count);
+                    finalV.Add(outV[corner]);
+                    finalN.Add(outN[corner]);
+                    finalU.Add(spot);
+                }
             }
             var mesh = new Mesh { name = name, indexFormat = UnityEngine.Rendering.IndexFormat.UInt16 };
-            mesh.SetVertices(outV);
-            mesh.SetNormals(outN);
-            mesh.SetUVs(0, outU);
+            mesh.SetVertices(finalV);
+            mesh.SetNormals(finalN);
+            mesh.SetUVs(0, finalU);
             mesh.SetTriangles(kept, 0);
             mesh.RecalculateBounds();
             AssetDatabase.CreateAsset(mesh, $"{folder}/{name}.asset");
