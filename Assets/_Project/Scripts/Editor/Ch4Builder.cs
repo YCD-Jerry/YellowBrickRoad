@@ -356,7 +356,7 @@ namespace YBR.EditorTools
             EditorUtility.SetDirty(farRoad);
             Mat("Ch4_GlowEyes", Color.white);
             // The pack's own bark (Quaternius, CC0), the bridge tree's stump.
-            var stumpBark = Mat("Ch4_StumpBark", new Color(0.74f, 0.74f, 0.66f));
+            var stumpBark = Mat("Ch4_StumpBark", new Color(1f, 0.97f, 0.9f));
             stumpBark.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/ThirdParty/Quaternius_StylizedNature/Textures/Bark_NormalTree.png"));
             stumpBark.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/ThirdParty/Quaternius_StylizedNature/Textures/Bark_NormalTree_Normal.png"));
             stumpBark.EnableKeyword("_NORMALMAP");

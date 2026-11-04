@@ -595,6 +595,10 @@ MonoBehaviour:
     m_Key: ch4_dor_022
     m_Metadata:
       m_Items: []
+  - m_Id: 2781233254752256
+    m_Key: ch4_obj_run
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

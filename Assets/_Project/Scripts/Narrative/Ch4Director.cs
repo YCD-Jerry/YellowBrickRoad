@@ -1148,13 +1148,19 @@ namespace YBR.Narrative
             m_Hud.SetObjective(L("ch4_obj_cross"));
             Mark(m_BridgeNorth);
             yield return WaitWithHint(() => Player.position.z > m_BridgeSouth.position.z + 3.5f, L("ch4_hint_cross"));
+            // She keeps her feet: nothing here stops her. They burst out behind the friends, half a second later the friends run for it,
+            // and the beasts come on low, a little at a time, until the Lion is across and they follow onto the tree (the user, 2026-11-03).
             yield return KalidahsAppear();
             var dare = StartCoroutine(KalidahDare());
+            StartCoroutine(KalidahsHunt());
+            var flight = StartCoroutine(PartyFlees());
             yield return WaitWithHint(() => Player.position.z > m_BridgeNorth.position.z - 1.5f, L("ch4_hint_cross"));
-            m_WatchingHer = false;
             Unmark(m_BridgeNorth);
             m_Hud.ClearObjective();
-            yield return TheChase();
+            yield return flight;
+            // Both on the tree before it can be cut from under them.
+            yield return WaitUntilOrTimeout(() => KalidahsOnTree(), 8f);
+            StartCoroutine(Musing(3f, (Lion, L("ch4_lion_029")), (Scarecrow, L("ch4_sc_013"))));
 
             m_Hud.SetObjective(L("ch4_obj_chop_root"));
             yield return WaitForInteract(m_ChopRoot, L("ch4_hint_chop_root"));
@@ -1214,6 +1220,7 @@ namespace YBR.Narrative
         /// <summary>One swipe of the paw: black, a page with "Revive" for its button, and back on her feet.</summary>
         IEnumerator KalidahSwipe(Transform kalidah)
         {
+            m_SwipingKalidah = kalidah;
             SetPlayerControl(false);
             var home = kalidah.position;
             var homeRot = kalidah.rotation;
@@ -1232,6 +1239,7 @@ namespace YBR.Narrative
             m_Player.Teleport(spot, Quaternion.LookRotation(toward.sqrMagnitude > 0.001f ? -toward : -Player.forward));
             yield return m_Hud.FadeTo(0f, 0.8f);
             SetPlayerControl(true);
+            m_SwipingKalidah = null;
             if (GameSettings.UnlockAchievement("kalidah_dare"))
                 StartCoroutine(m_Hud.ShowAchievement(UI("ach_kalidah_dare")));
         }
@@ -1239,6 +1247,21 @@ namespace YBR.Narrative
         IEnumerator Chops(Transform at, int swings)
         {
             var animator = m_TinMan.GetComponentInChildren<Animator>();
+            // Since Chapter 3 he floats his axe behind his back when he walks (Ch3AxeOnBack): it comes to his hand to chop, and goes back after.
+            Transform grip = null, back = null, axe = null;
+            foreach (var bone in m_TinMan.GetComponentsInChildren<Transform>(true))
+            {
+                if (bone.name == "AxeGrip")
+                    grip = bone;
+                else if (bone.name == "AxeBack")
+                    back = bone;
+            }
+            if (grip != null && back != null && back.childCount > 0)
+            {
+                axe = back.GetChild(0);
+                axe.SetParent(grip, false);
+                axe.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            }
             if (m_ChopClip == null || animator == null || animator.avatar == null)
             {
                 for (int i = 0; i < swings; i++)
@@ -1251,6 +1274,11 @@ namespace YBR.Narrative
             }
             for (int i = 0; i < swings; i++)
                 yield return Chop(animator, at.position);
+            if (axe != null)
+            {
+                axe.SetParent(back, false);
+                axe.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            }
         }
 
         /// <summary>Where in the clip the blade lands (a share of its length, from sampling the right hand's lowest point).</summary>
@@ -1374,13 +1402,12 @@ namespace YBR.Narrative
             }
         }
 
-        /// <summary>Two great beasts run out of the trees toward the bridge's foot, and stop there, snarling.</summary>
+        /// <summary>Two great beasts burst out of the trees behind the friends and rear up, roaring, each to its own side of the road. She is free the whole time.</summary>
         IEnumerator KalidahsAppear()
         {
-            SetPlayerControl(false);
+            m_WatchingHer = false;
             float x = m_BridgeSouth.position.x;
             float z = m_BridgeSouth.position.z;
-            var runs = new List<Coroutine>();
             for (int i = 0; i < m_Kalidahs.Length; i++)
             {
                 var kalidah = m_Kalidahs[i];
@@ -1388,97 +1415,220 @@ namespace YBR.Narrative
                     continue;
                 kalidah.gameObject.SetActive(true);
                 float side = i == 0 ? -1f : 1f;
-                var points = new List<Vector3> { Grounded(new Vector3(x + side * 3.6f, 0f, z - 9f)), Grounded(new Vector3(x + side * 2.2f, 0f, z - 5.5f)) };
-                runs.Add(StartCoroutine(Glide(kalidah, points, 7.5f)));
+                var points = new List<Vector3> { Grounded(new Vector3(x + side * 3.6f, 0f, z - 9f)), Grounded(new Vector3(x + side * 2.4f, 0f, z - 5.5f)) };
+                StartCoroutine(RushThenRear(kalidah, points));
                 AudioDirector.PlayAt("SFX-41", kalidah.position, 0.85f);
             }
             m_Hud.Say(Growl, L("ch4_growl_line"), 2.5f);
-            // Their weight on the ground as they come.
+            m_Hud.SetObjective(L("ch4_obj_run"));
+            StartCoroutine(FootfallsAndRoar());
+            yield return new WaitForSeconds(0.5f);
+            StartCoroutine(Musing(1.6f, (Lion, L("ch4_lion_028")), (Scarecrow, L("ch4_sc_012"))));
+        }
+
+        IEnumerator RushThenRear(Transform kalidah, List<Vector3> points)
+        {
+            yield return Glide(kalidah, points, 7.5f);
+            yield return KalidahRears(kalidah, 1.1f);
+            m_KalidahsLanded++;
+        }
+
+        /// <summary>Their weight on the ground as they come.</summary>
+        IEnumerator FootfallsAndRoar()
+        {
             for (int step = 0; step < 4; step++)
             {
                 AudioDirector.PlayAt("SFX-23", KalidahMidpoint(), 0.45f + 0.1f * step);
-                yield return new WaitForSeconds(0.32f);
+                yield return new WaitForSeconds(0.28f);
             }
-            foreach (var kalidah in m_Kalidahs)
-                if (kalidah != null)
-                    StartCoroutine(KalidahRears(kalidah, 1.1f));
             AudioDirector.PlayAt("SFX-40", KalidahMidpoint(), 1f);
-            yield return new WaitForSeconds(0.5f);
-            yield return Conversation((Lion, L("ch4_lion_028")), (Scarecrow, L("ch4_sc_012")));
-            SetPlayerControl(true);
         }
 
         /// <summary>A companion hurries over the tree after her (off its mesh on the way, back on it on the far bank).</summary>
-        IEnumerator CrossBridge(Transform who, NavMeshAgent agent, float speed, Vector3 landing)
+        IEnumerator CrossBridge(Transform who, NavMeshAgent agent, float speed, Vector3 landing, float behindHer = 0f)
         {
             agent.enabled = false;
-            float x = m_BridgeSouth.position.x;
-            var points = new List<Vector3>
+            float x = m_BridgeSouth.position.x, northZ = m_BridgeNorth.position.z;
+            yield return Glide(who, new[] { Grounded(new Vector3(x, who.position.y, m_BridgeSouth.position.z)) }, speed);
+            // On her heels, never past her: they take her pace on the tree, however she goes.
+            while (who.position.z < northZ)
             {
-                Grounded(new Vector3(x, who.position.y, m_BridgeSouth.position.z)),
-                Grounded(new Vector3(x, who.position.y, m_BridgeNorth.position.z)),
-                landing,
-            };
-            yield return Glide(who, points, speed);
+                float limit = Player.position.z < northZ ? Player.position.z - behindHer : northZ;
+                float z = Mathf.MoveTowards(who.position.z, Mathf.Min(northZ, Mathf.Max(limit, who.position.z)), speed * Time.deltaTime);
+                who.position = Grounded(new Vector3(x, who.position.y, z));
+                who.rotation = Quaternion.RotateTowards(who.rotation, Quaternion.identity, 540f * Time.deltaTime);
+                yield return null;
+            }
+            yield return Glide(who, new[] { landing }, speed);
             OntoNavMesh(agent, who.position);
         }
 
         /// <summary>
-        /// Toto, the Tin Woodman and the Scarecrow cross after her; the Lion turns and roars, the beasts
-        /// stop short, then rush on; he crosses, and they come onto the tree after him.
+        /// Everyone runs for the tree at once, on her heels; the Lion, last, spins on the beasts and roars so that they flinch, then bounds across. All of them turn at the far side.
         /// </summary>
-        IEnumerator TheChase()
+        IEnumerator PartyFlees()
         {
-            SetPlayerControl(false);
             var north = m_BridgeNorth.position;
             var right = Vector3.right;
-            var totoRun = StartCoroutine(CrossBridge(m_Toto.transform, m_Toto.Agent, 4.5f, Grounded(north + Vector3.forward * 1.5f + right * 1.2f)));
-            yield return new WaitForSeconds(0.5f);
-            var tinRun = StartCoroutine(CrossBridge(m_TinMan, m_TinAgent, 3.6f, Grounded(north + Vector3.forward * 2.2f + right * 2.4f)));
-            yield return new WaitForSeconds(0.8f);
-            var scRun = StartCoroutine(CrossBridge(m_Scarecrow, m_ScarecrowAgent, 3.8f, Grounded(north + Vector3.forward * 2.6f - right * 1.8f)));
-            // Meanwhile the Lion turns to face them and roars.
+            m_Toto.Stay();
+            m_ScarecrowFollower.Stay();
+            m_TinFollower.Stay();
             m_LionFollower.Stay();
             m_LionFollower.enabled = false;
+            var totoRun = StartCoroutine(CrossBridge(m_Toto.transform, m_Toto.Agent, 4.5f, Grounded(north + Vector3.forward * 1.5f + right * 1.2f), 1.3f));
+            var tinRun = StartCoroutine(CrossBridge(m_TinMan, m_TinAgent, 5f, Grounded(north + Vector3.forward * 2.2f + right * 2.4f), 2.4f));
+            yield return new WaitForSeconds(0.2f);
+            var scRun = StartCoroutine(CrossBridge(m_Scarecrow, m_ScarecrowAgent, 5.2f, Grounded(north + Vector3.forward * 2.6f - right * 1.8f), 3.5f));
             m_LionAgent.enabled = false;
-            var beasts = KalidahMidpoint();
-            yield return Face(m_Lion, beasts, 0.3f);
-            m_Hud.Say(Lion, L("ch4_roar_line"), 2.5f);
+            yield return Face(m_Lion, KalidahMidpoint(), 0.22f);
+            m_Hud.Say(Lion, L("ch4_roar_line"), 1.6f);
             AudioDirector.PlayAt("SFX-41", m_Lion.position, 1f);     // near_a or near_b, both public domain
-            StartCoroutine(HeadUp(0.9f));
-            // The beasts stop short, a step back.
-            foreach (var kalidah in m_Kalidahs)
-                if (kalidah != null)
-                    StartCoroutine(Glide(kalidah, new[] { Grounded(kalidah.position - Vector3.forward * 1.2f) }, 3f));
-            yield return new WaitForSeconds(0.9f);
+            m_HuntFlinchUntil = Time.time + 0.8f;
+            yield return HeadUp(0.7f);
+            m_HuntOntoTree = true;
+            yield return CrossBridge(m_Lion, m_LionAgent, 6.5f, Grounded(north + Vector3.forward * 1.8f), 4.8f);
             yield return totoRun;
             yield return tinRun;
             yield return scRun;
-            // They rush forward again; he crosses; they follow onto the tree.
-            float x = m_BridgeSouth.position.x;
-            foreach (var kalidah in m_Kalidahs)
-                if (kalidah != null)
-                    StartCoroutine(Glide(kalidah, new[] { Grounded(new Vector3(x, kalidah.position.y, m_BridgeSouth.position.z - 0.8f)) }, 4f));
-            yield return CrossBridge(m_Lion, m_LionAgent, 5.5f, Grounded(north + Vector3.forward * 1.8f));
             m_LionFollower.enabled = true;
             m_LionFollower.Stay();
+            var beasts = KalidahMidpoint();
+            StartCoroutine(Face(m_Scarecrow, beasts, 0.3f));
+            StartCoroutine(Face(m_TinMan, beasts, 0.3f));
             yield return Face(m_Lion, beasts, 0.3f);
-            float southZ = m_BridgeSouth.position.z;
-            float northZ = m_BridgeNorth.position.z;
-            var onto = new List<Coroutine>();
-            for (int i = 0; i < m_Kalidahs.Length; i++)
+        }
+
+        // ---- The hunt ----
+
+        const float k_HuntGap = 4f;          // between the two of them, middle to middle: they never run into each other
+        const float k_HuntCrouch = 0.75f;    // bellies low
+        bool m_Hunting, m_HuntOntoTree;
+        float m_HuntFlinchUntil = -10f;
+        int m_KalidahsLanded;
+        Transform m_SwipingKalidah;
+
+        bool KalidahsOnTree()
+        {
+            foreach (var kalidah in m_Kalidahs)
+                if (kalidah != null && kalidah.position.z < m_BridgeSouth.position.z + 3f)
+                    return false;
+            return true;
+        }
+
+        /// <summary>The nearest of those still within their reach, for them to fix on.</summary>
+        Vector3 Prey(Vector3 from)
+        {
+            var best = Player.position;
+            float nearest = PlanarDistance(from, best);
+            foreach (var who in new[] { m_Toto.transform, m_Scarecrow, m_TinMan, m_Lion })
             {
-                var kalidah = m_Kalidahs[i];
-                if (kalidah == null)
-                    continue;
-                float along = Mathf.Lerp(southZ, northZ, i == 0 ? 0.42f : 0.3f);
-                onto.Add(StartCoroutine(Glide(kalidah, new[] { Grounded(new Vector3(x, kalidah.position.y, southZ)), new Vector3(x, kalidah.position.y, along) }, 3.2f)));
+                float d = PlanarDistance(from, who.position);
+                if (d < nearest)
+                {
+                    nearest = d;
+                    best = who.position;
+                }
             }
-            m_Hud.Say(Growl, L("ch4_growl_line"), 2.5f);
-            yield return Conversation((Lion, L("ch4_lion_029")), (Scarecrow, L("ch4_sc_013")));
-            foreach (var run in onto)
-                yield return run;
-            SetPlayerControl(true);
+            return best;
+        }
+
+        /// <summary>
+        /// Low on their bellies, shoulder blades working, a little at a time: they fan out either side of the road and close on the foot of the tree, always fixed on the nearest of the party, never
+        /// still. At the Lion's roar they shrink back and come straight on again. Once he goes they rush the tree one behind the other, then slow to a creep at a distance behind her, and on it they
+        /// come until the Tin Woodman's axe drops them. Each keeps its own ground: the one behind gives way, and on the tree the second keeps a body's length back.
+        /// </summary>
+        IEnumerator KalidahsHunt()
+        {
+            m_Hunting = true;
+            while (m_KalidahsLanded < 2)
+                yield return null;
+            float x = m_BridgeSouth.position.x, southZ = m_BridgeSouth.position.z, northZ = m_BridgeNorth.position.z;
+            float low = 0f;
+            var poses = new BeastLeapPose[m_Kalidahs.Length];
+            var bodies = new Transform[m_Kalidahs.Length];
+            for (int i = 0; i < m_Kalidahs.Length; i++)
+                if (m_Kalidahs[i] != null)
+                {
+                    poses[i] = m_Kalidahs[i].GetComponent<BeastLeapPose>();
+                    bodies[i] = m_Kalidahs[i].Find("SM_Kalidah");
+                }
+            while (m_Hunting)
+            {
+                low = Mathf.MoveTowards(low, 1f, Time.deltaTime / 0.5f);
+                bool flinching = Time.time < m_HuntFlinchUntil;
+                for (int i = 0; i < m_Kalidahs.Length; i++)
+                {
+                    var kalidah = m_Kalidahs[i];
+                    if (kalidah == null || kalidah == m_SwipingKalidah)
+                        continue;
+                    float side = i == 0 ? -1f : 1f;
+                    Vector3 goal;
+                    float speed;
+                    if (flinching)
+                    {
+                        goal = kalidah.position - kalidah.forward * 2f;
+                        speed = 3f;
+                    }
+                    else if (m_HuntOntoTree)
+                    {
+                        // In file, the first well ahead; behind her, not over her, and no further than the middle of the far half.
+                        float lead = northZ - 5f;
+                        if (Player.position.z < northZ)
+                            lead = Mathf.Min(lead, Player.position.z - 8f, m_Lion.position.z - 3.6f);
+                        float along = i == 0 ? lead : lead - k_HuntGap - 0.6f;
+                        goal = new Vector3(x, kalidah.position.y, Mathf.Max(along, kalidah.position.z));
+                        bool offTree = kalidah.position.z < southZ + 1.5f;
+                        speed = offTree ? 5f : 1.5f;
+                        // The second holds back until the first is up, so they never meet at the foot.
+                        if (offTree && i == 1 && m_Kalidahs[0] != null && m_Kalidahs[0].position.z < southZ + 1.5f)
+                            goal = new Vector3(x + 2.6f, kalidah.position.y, southZ - 2.6f);
+                        else if (offTree)
+                            goal = new Vector3(x, kalidah.position.y, southZ + 0.6f);
+                    }
+                    else
+                    {
+                        // Fan out and close: a body's length from the foot of the tree, each on its own side.
+                        goal = new Vector3(x + side * 2.3f, kalidah.position.y, southZ - 1.6f);
+                        speed = 0.65f + 0.55f * Mathf.Max(0f, Mathf.Sin(Time.time * 2.4f + i * 1.7f));
+                    }
+                    var offset = goal - kalidah.position;
+                    offset.y = 0f;
+                    float step = speed * Time.deltaTime;
+                    bool there = offset.magnitude < 0.1f;
+                    if (!there)
+                        kalidah.position = Grounded(kalidah.position + offset.normalized * Mathf.Min(step, offset.magnitude));
+                    // Eyes on the nearest of the party unless it is running flat out.
+                    var look = speed > 3f && !flinching ? offset : Prey(kalidah.position) - kalidah.position;
+                    look.y = 0f;
+                    if (look.sqrMagnitude > 0.01f)
+                        kalidah.rotation = Quaternion.RotateTowards(kalidah.rotation, Quaternion.LookRotation(look), 200f * Time.deltaTime);
+                    if (poses[i] != null)
+                    {
+                        // Sways even when it has nowhere nearer to go: a beast about to spring.
+                        float breath = 0.5f + 0.5f * Mathf.Sin(Time.time * 3.1f + i);
+                        poses[i].Crouch = k_HuntCrouch * low * (0.9f + 0.1f * breath);
+                        poses[i].ChestDip = 10f * low;
+                        poses[i].HeadNod = 6f * low;
+                    }
+                    if (bodies[i] != null)
+                    {
+                        bodies[i].localPosition = Vector3.down * (k_HuntCrouch * low * k_LionCrouchDrop);
+                        bodies[i].localRotation = Quaternion.Euler(8f * low, 0f, 0f);     // shoulders under the haunches
+                    }
+                }
+                // Never in one another's space: the second gives way.
+                if (m_Kalidahs.Length > 1 && m_Kalidahs[0] != null && m_Kalidahs[1] != null && m_Kalidahs[1] != m_SwipingKalidah)
+                {
+                    var apart = m_Kalidahs[1].position - m_Kalidahs[0].position;
+                    apart.y = 0f;
+                    if (apart.magnitude < k_HuntGap)
+                    {
+                        var away = apart.sqrMagnitude > 0.01f ? apart.normalized : Vector3.right;
+                        m_Kalidahs[1].position = Grounded(m_Kalidahs[0].position + away * k_HuntGap);
+                    }
+                }
+                yield return null;
+            }
         }
 
         Vector3 KalidahMidpoint()
@@ -1510,6 +1660,7 @@ namespace YBR.Narrative
             yield return Face(Player, rootEnd, 0.3f);
             yield return Chops(m_RootStand, 3);
             // The gates close again, the deck is gone, and the tree carries the beasts down.
+            m_Hunting = false;
             if (Player.position.z < m_BridgeNorth.position.z - 2.6f)
                 m_Player.Teleport(Grounded(m_RootStand.position - Vector3.right * 1.6f), Player.rotation);
             if (m_BridgeDeck != null)

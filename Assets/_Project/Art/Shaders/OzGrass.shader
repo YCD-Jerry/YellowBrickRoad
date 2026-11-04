@@ -199,6 +199,8 @@ Shader "YBR/OzGrass"
             return positionWS;
         }
 
+        #include "OzNearFade.hlsl"
+
         half DistanceFade(float3 positionWS)
         {
             float d = distance(positionWS, GetCameraPositionWS());
@@ -249,6 +251,7 @@ Shader "YBR/OzGrass"
 
             half4 Frag(Varyings input) : SV_Target
             {
+                OzNearFade(input.positionCS);
                 half4 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv);
                 clip(albedo.a * DistanceFade(input.positionWS) - _Cutoff);
                 half height = input.color.a;
@@ -318,6 +321,7 @@ Shader "YBR/OzGrass"
 
             half Frag(Varyings input) : SV_Target
             {
+                OzNearFade(input.positionCS);
                 half alpha = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).a;
                 clip(alpha * DistanceFade(input.positionWS) - _Cutoff);
                 return input.positionCS.z;

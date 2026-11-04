@@ -118,6 +118,7 @@ ch4_obj_ride_me	抱起托托，坐上狮子的背（按 F）	Pick up Toto and cl
 ch4_obj_ride_tin	请狮子回去驮铁皮人（按 F）	Ask the Lion to go back for the Tin Woodman (press F)
 ch4_obj_chop_tree	请铁皮人砍倒沟边的大树（按 F）	Ask the Tin Woodman to chop down the tree by the ditch (press F)
 ch4_obj_cross	从树桥上走到对岸	Cross to the other side on the tree
+ch4_obj_run	快跑！冲过树桥！	Run! Get across the tree!
 ch4_obj_chop_root	请铁皮人砍断这边的树根（按 F）	Ask the Tin Woodman to chop the end of the tree on this side (press F)
 ch4_obj_river	走出森林，走到河边	Walk out of the forest to the river
 # Prompts

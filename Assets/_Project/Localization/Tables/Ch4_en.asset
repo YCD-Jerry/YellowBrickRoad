@@ -710,6 +710,10 @@ MonoBehaviour:
     m_Localized: Then that's where we'll go. Come on, Toto.
     m_Metadata:
       m_Items: []
+  - m_Id: 2781233254752256
+    m_Localized: Run! Get across the tree!
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

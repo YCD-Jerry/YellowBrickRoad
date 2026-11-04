@@ -117,7 +117,7 @@ Shader "YBR/OzFoliage"
             // -------------------------------------
             // Shader Stages
             #pragma vertex WindVertex
-            #pragma fragment LitPassFragment
+            #pragma fragment NearLitFragment
 
             // -------------------------------------
             // Material Keywords
@@ -180,9 +180,25 @@ Shader "YBR/OzFoliage"
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
 
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
+            #define LitPassFragment LitPassFragmentWhole
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
+            #undef LitPassFragment
             #include "OzWind.hlsl"
+            #include "OzNearFade.hlsl"
             OZ_WIND_VERTEX(WindVertex, LitPassVertex)
+            void NearLitFragment(Varyings input, out half4 outColor : SV_Target0
+            #ifdef _WRITE_RENDERING_LAYERS
+                , out uint outRenderingLayers : SV_Target1
+            #endif
+            )
+            {
+                OzNearFade(input.positionCS);
+                LitPassFragmentWhole(input, outColor
+            #ifdef _WRITE_RENDERING_LAYERS
+                    , outRenderingLayers
+            #endif
+                );
+            }
             ENDHLSL
         }
 
@@ -262,7 +278,7 @@ Shader "YBR/OzFoliage"
             // -------------------------------------
             // Shader Stages
             #pragma vertex WindVertex
-            #pragma fragment DepthOnlyFragment
+            #pragma fragment NearDepthFragment
 
             // -------------------------------------
             // Material Keywords
@@ -285,7 +301,13 @@ Shader "YBR/OzFoliage"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/DepthOnlyPass.hlsl"
             #include "OzWind.hlsl"
+            #include "OzNearFade.hlsl"
             OZ_WIND_VERTEX(WindVertex, DepthOnlyVertex)
+            half NearDepthFragment(Varyings input) : SV_TARGET
+            {
+                OzNearFade(input.positionCS);
+                return DepthOnlyFragment(input);
+            }
             ENDHLSL
         }
 
@@ -308,7 +330,7 @@ Shader "YBR/OzFoliage"
             // -------------------------------------
             // Shader Stages
             #pragma vertex WindVertex
-            #pragma fragment DepthNormalsFragment
+            #pragma fragment NearDepthNormalsFragment
 
             // -------------------------------------
             // Material Keywords
@@ -338,7 +360,21 @@ Shader "YBR/OzFoliage"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitDepthNormalsPass.hlsl"
             #include "OzWind.hlsl"
+            #include "OzNearFade.hlsl"
             OZ_WIND_VERTEX(WindVertex, DepthNormalsVertex)
+            void NearDepthNormalsFragment(Varyings input, out half4 outNormalWS : SV_Target0
+            #ifdef _WRITE_RENDERING_LAYERS
+                , out uint outRenderingLayers : SV_Target1
+            #endif
+            )
+            {
+                OzNearFade(input.positionCS);
+                DepthNormalsFragment(input, outNormalWS
+            #ifdef _WRITE_RENDERING_LAYERS
+                    , outRenderingLayers
+            #endif
+                );
+            }
             ENDHLSL
         }
     }
