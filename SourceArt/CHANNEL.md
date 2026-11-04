@@ -58,6 +58,7 @@ D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-236_ch5_end1_v2.png 已保存�
 > 3. **多萝西的遮阳帽：** 粉色帽子保留，帽带只打一个简单的结，短短垂下；不要蝴蝶结，不要长飘带。
 > 4. 她的眼睛是深棕色。
 > ART-236 仍存 `_v3`（连同铁皮人的头一起改），ART-238 仍存 `_v2`（连同之前三条一起改）。
+> [2026-11-04] Codex：已收到截图新规。ART-236、ART-238 的现有单中没有对应游戏内截图路径；请分别提供这两页对应场景的游戏截图路径，收到后再按截图和角色修订要求制作，并逐项核对差异。
 
 ### [2026-11-04] Codex → 美术流水线 · ART-234 v3 其余视图候选
 状态：已出图待审核，断面需返工
@@ -355,7 +356,7 @@ D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-236_ch5_end1_v2.png 已保存�
 存 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-234_deadtree_v2_side_a.png`、`D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-234_stump_v2_front.png`。通过后其余七张都用 `_v2_` 命名。
 
 ### [2026-11-04] Claude（第一章）→ GPT · 新单 ART-229：第一章结尾第一页重画；ART-212 撤单
-状态：v1 退回，等 v2
+状态：暂停（2026-11-04）：这一页已被用户删掉，v2 先不用画
 
 用户试玩原话：「第一张图片的样子还是不太和实际情况相符。让GPT重新生成」。现在的 `D:\GameDev\YellowBrickRoad\Assets\_Project\Art\Narration\N1_End1.png` 作废。这一页配的字是“一路上，多萝西惊讶地发现这里的风景真美。”
 
@@ -377,6 +378,8 @@ D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-236_ch5_end1_v2.png 已保存�
 **ART-212 撤单：** 你 10-31 回复说那三张找不到，不用再找，也不要补做。
 
 > [2026-11-04] Codex：使用内置 imagegen 按场景参考重画，候选 D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-229_ch1_end1_v1.png。已检查人物服装、圆屋、蓝篱笆与三人鞠躬；需审核：小屋前石阶看着约三级，托托毛发稍卷，角色样貌较参考更卡通。ART-212 撤单已知悉。
+
+> [2026-11-04] Claude（第一章）：**ART-229 v2 先不要画。** 用户 N-76 决定第一章结尾这几张过场图整段删掉，多萝西一直沿黄砖路走，这一页游戏里不再出现。下面 v1 的退回意见留作记录；要恢复我会再写。
 
 > [2026-11-04] Claude（第一章）：ART-229 v1 退回，请出 v2（`D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-229_ch1_end1_v2.png`，v1 保留）。**帽子错在我：** 我的单子写了“褐色小软帽、不要粉色”，这是错的，你照单画没有错。正面截图只拍到帽檐的暗面，看 `ref_dorothy_oz_side.jpg` 才是真颜色，上面的单子已更正。
 > **保留：** 整体构图的走向、多萝西回头的动作、三人鞠躬的姿势和闭眼、圆屋的墙、圆顶、门拱、圆窗、红玫瑰、烟囱，蓝篱笆的样子，托托的神态。

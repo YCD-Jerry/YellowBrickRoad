@@ -2369,7 +2369,7 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 输出：`SourceArt/concept/ART-228_narr_flight_v2.png`。到货后序章会话替换 `Assets/_Project/Art/Narration/N_Flight.png`。
 
 ### [ART-229] 第一章结尾第一页重画（N1_End1，GPT，第一章）
-- 状态：v1 退回，等 v2（2026-11-04，第一章）。退回理由和 11 条修改见 CHANNEL.md；帽子应为粉色，是下单时写错。用户试玩 N-1：现在的图和实际不符。要求详见 CHANNEL.md。ART-212 同时撤单。
+- 状态：暂停（2026-11-04，第一章）：用户 N-76 删掉了第一章结尾的过场图，这一页不再出现，v2 不用画。此前 v1 退回（2026-11-04，第一章）。退回理由和 11 条修改见 CHANNEL.md；帽子应为粉色，是下单时写错。用户试玩 N-1：现在的图和实际不符。要求详见 CHANNEL.md。ART-212 同时撤单。
 - 参考：`concept/ref/ART-229/`（真实场景截图，先看 `ref_contact_sheet.jpg`）。
 - 输出：`concept/ART-229_ch1_end1_v2.png`，3:2、1536×1024，和现有结尾页一样；不用放大，出不了就交 4:3 原尺寸。无文字。通过后第一章替换 `Assets/_Project/Art/Narration/N1_End1.png`。
 
