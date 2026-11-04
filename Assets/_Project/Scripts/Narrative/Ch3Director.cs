@@ -132,7 +132,6 @@ namespace YBR.Narrative
             // (This tile's Tin Woodman is gone if he already walks with her: N-32. The chapter still has to reach its done state.)
             if (m_TinMan != null)
             {
-                m_TinHipRest = new[] { m_TinHipL.localRotation, m_TinHipR.localRotation };
                 m_TinHeadRest = m_TinHead.localRotation;
             }
             foreach (var spot in new[] { m_LookAtTinMan, m_OilNeck, m_OilArms, m_OilLegs, m_OilSpare, m_CanSpot })
@@ -311,15 +310,23 @@ namespace YBR.Narrative
         {
             m_OncedMore = true;
             OnceMoreOpen(false);
-            HoldCan();
-            AudioDirector.PlayAt("SFX-61", m_TinHead.position, 0.25f);
+            // Her own F, her own short scene, so she can do it properly: can out, one more pour, can back.
+            SetPlayerControl(false);
+            m_Toto.Stay();
+            m_TinFollower.Stay();
+            yield return CanFromBasket();
+            yield return Oil(m_TinHead, null);
+            yield return new WaitForSeconds(0.8f);
             if (m_Glints != null)
                 m_Glints.Emit(new ParticleSystem.EmitParams { position = m_TinHead.position, applyShapeToPosition = true }, 12);
-            m_Hud.Say(TinMan, L("ch3_tin_spare"), 4.5f);
+            yield return Talking((TinMan, L("ch3_tin_spare")));
             if (GameSettings.UnlockAchievement("oil_spare"))
                 yield return m_Hud.ShowAchievement(UI("ach_oil_spare"));
-            yield return new WaitForSeconds(3f);
-            StowCan();
+            yield return CanToBasket();
+            m_ScarecrowFollower.Follow(m_Player.transform);
+            m_TinFollower.Follow(m_Player.transform);
+            m_Toto.Follow(m_Player.transform);
+            SetPlayerControl(true);
         }
 
         /// <summary>His groan somewhere ahead, and the trees handing it on, fainter each time.</summary>
@@ -338,6 +345,9 @@ namespace YBR.Narrative
         /// </summary>
         IEnumerator MeetTheTinMan()
         {
+            // Talk turns heads (N-61), and his must not move before the oil: that first move is the chapter's whole moment.
+            // After the neck he still looks with the head pivot only, until his legs are free; the two together would turn it twice over.
+            TalkFacing.Of(m_TinMan).enabled = false;
             SetPlayerControl(false);
             m_Toto.Stay();
             yield return Face(m_Player.transform, m_TinMan.position, 0.4f);
@@ -432,17 +442,69 @@ namespace YBR.Narrative
                 m_CanCarry.Hold(CanGrip(), m_Player.transform);
         }
 
-        /// <summary>The oil-can in the basket the Scarecrow carries.</summary>
-        void StowCan()
+        /// <summary>The Scarecrow, who carries the basket, comes to her side, and she turns to it.</summary>
+        IEnumerator ScarecrowComesOver()
+        {
+            var her = m_Player.transform.position;
+            var away = Vector3.ProjectOnPlane(m_Scarecrow.position - her, Vector3.up);
+            away = away.sqrMagnitude > 0.01f ? away.normalized : m_Player.transform.right;
+            m_ScarecrowFollower.MoveTo(her + away * 0.9f, false);
+            yield return WaitUntilOrTimeout(() => PlanarDistance(m_Scarecrow.position, her) <= 1.2f, 3f);
+            m_ScarecrowFollower.Stay();
+            yield return Face(m_Player.transform, m_Basket.transform.position, 0.3f);
+        }
+
+        /// <summary>Over `seconds`, the can from where it is to `place`, ending at that local pose and size.</summary>
+        IEnumerator CanTo(Transform place, Vector3 at, Quaternion turn, Vector3 size, float seconds)
+        {
+            m_OilCan.SetParent(place, true);
+            var fromAt = m_OilCan.localPosition;
+            var fromTurn = m_OilCan.localRotation;
+            var fromSize = m_OilCan.localScale;
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, t / seconds);
+                m_OilCan.SetLocalPositionAndRotation(Vector3.Lerp(fromAt, at, k), Quaternion.Slerp(fromTurn, turn, k));
+                m_OilCan.localScale = Vector3.Lerp(fromSize, size, k);
+                yield return null;
+            }
+            m_OilCan.SetLocalPositionAndRotation(at, turn);
+            m_OilCan.localScale = size;
+        }
+
+        /// <summary>"Please put the oil-can in your basket": her arm goes over it and the can settles in; it does not jump across the clearing.</summary>
+        IEnumerator CanToBasket()
         {
             if (m_OilCan == null || m_Basket == null)
-                return;
+                yield break;
+            yield return ScarecrowComesOver();
             m_CanInHand = false;
-            m_CanReach?.LetGo();
-            if (m_CanCarry != null)
+            var size = m_OilCan.localScale;
+            var animator = DorothyBody;
+            bool arm = m_CanCarry != null && animator != null && animator.isHuman;
+            if (arm)
+            {
+                m_CanReach = ArmReach.On(animator, true);
                 m_CanCarry.enabled = false;
-            m_OilCan.SetParent(m_Basket.transform, false);
-            m_OilCan.SetLocalPositionAndRotation(new Vector3(0.12f, 0.55f, 0f), Quaternion.Euler(0f, 30f, 0f));
+                m_CanReach.Hold(m_OilCan, CanGrip(), Vector3.Distance(m_OilCan.position, CanGrip().position));
+                m_CanReach.Raise(m_Basket.transform.position + Vector3.up * 0.35f, 0.5f);
+                yield return new WaitForSeconds(0.55f);
+                m_CanReach.LetGo();
+            }
+            yield return CanTo(m_Basket.transform, new Vector3(0.12f, 0.55f, 0f), Quaternion.Euler(0f, 30f, 0f), size, 0.4f);
+            if (arm)
+                m_CanReach.Lower(0.5f);
+        }
+
+        /// <summary>The can out of the basket and into her hand, the Scarecrow beside her.</summary>
+        IEnumerator CanFromBasket()
+        {
+            if (m_OilCan == null || m_Hand == null)
+                yield break;
+            yield return ScarecrowComesOver();
+            var body = m_Player.transform;
+            yield return CanTo(body, body.InverseTransformPoint(CanGrip().position + Vector3.down * 0.12f), Quaternion.identity, Vector3.one * (m_CanSize / body.lossyScale.y), 0.4f);
+            HoldCan();
         }
 
         /// <summary>Once the arm has come down, the can goes back to hanging at her side.</summary>
@@ -512,7 +574,7 @@ namespace YBR.Narrative
 
             // It takes: the rust comes off in flakes, and the joint glints.
             AudioDirector.PlayAt("SFX-61", at, 0.5f);
-            if (m_RustFlakes != null)
+            if (m_RustFlakes != null && rust != null)
                 m_RustFlakes.Emit(new ParticleSystem.EmitParams { position = at, applyShapeToPosition = true }, 26);
             if (m_Glints != null)
                 m_Glints.Emit(new ParticleSystem.EmitParams { position = at + toHer * 0.08f, applyShapeToPosition = false }, 2);
@@ -612,8 +674,6 @@ namespace YBR.Narrative
             var toHer = Vector3.ProjectOnPlane(m_Player.transform.position - m_TinMan.position, Vector3.up).normalized;
             m_ScarecrowFollower.MoveTo(m_TinMan.position + Vector3.Cross(Vector3.up, toHer) * 0.85f + toHer * 0.2f, false);
             Sound?.PlayMusic(null, 2f);
-            if (m_Look != null)
-                StartCoroutine(m_Look.LookToward(m_Player.transform.position + Vector3.up * 1.2f, m_TinHead.position + Vector3.up * 0.2f, 1.2f));
             yield return Oil(m_TinHead, m_NeckRust);
 
             // The hush. Then only the eyes.
@@ -688,19 +748,7 @@ namespace YBR.Narrative
             m_TinShoulderL.localRotation = downL;
             m_TinShoulderR.localRotation = downR;
             // The axe leans against the half-chopped tree.
-            if (m_AxeRest != null)
-            {
-                m_Axe.SetParent(m_AxeRest, true);
-                var from = m_Axe.position;
-                var fromRot = m_Axe.rotation;
-                for (float t = 0f; t < 0.7f; t += Time.deltaTime)
-                {
-                    float k = Mathf.SmoothStep(0f, 1f, t / 0.7f);
-                    m_Axe.SetPositionAndRotation(Vector3.Lerp(from, m_AxeRest.position, k), Quaternion.Slerp(fromRot, m_AxeRest.rotation, k));
-                    yield return null;
-                }
-                m_Axe.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
-            }
+            yield return AxeTo(m_AxeRest, 0.7f);
             StartCoroutine(TinBrightens(0.7f));
             ForestAnswers(0.65f, 0.6f);
             yield return Talking((TinMan, L("ch3_tin_003")), (TinMan, L("ch3_tin_004")));
@@ -794,9 +842,20 @@ namespace YBR.Narrative
             yield return new WaitForSeconds(0.6f);
             AudioDirector.PlayAt("SFX-32", m_TinMan.position + Vector3.up * 7f - Vector3.right * 6f, 0.4f);
             // Free: onto the NavMesh, a bow of thanks, and the talk that makes him one of the party.
-            m_TinAgent.enabled = true;
             if (NavMesh.SamplePosition(m_TinMan.position, out var hit, 2f, NavMesh.AllAreas))
-                m_TinAgent.Warp(hit.position);
+            {
+                // The step onto the mesh, not a jump to it (D-7).
+                var stoodAt = m_TinMan.position;
+                float step = Vector3.Distance(stoodAt, hit.position) / 0.8f;
+                for (float t = 0f; t < step; t += Time.deltaTime)
+                {
+                    m_TinMan.position = Vector3.Lerp(stoodAt, hit.position, Mathf.SmoothStep(0f, 1f, t / step));
+                    yield return null;
+                }
+                m_TinMan.position = hit.position;
+            }
+            m_TinAgent.enabled = true;
+            TalkFacing.Of(m_TinMan).enabled = true;
             StartCoroutine(RotateLocal(m_TinHead, m_TinHeadRest, 0.5f));
             yield return Face(m_TinMan, m_Player.transform.position, 0.5f);
             yield return Bow(m_TinMan, 18f, 1.1f);
@@ -812,9 +871,10 @@ namespace YBR.Narrative
                 (Scarecrow, L("ch3_sc_006")),
                 (Dorothy, L("ch3_dor_012")),
                 (TinMan, L("ch3_tin_009")));
-            StowCan();
-            ShoulderAxe();
             m_TinFollower.enabled = true;
+            m_TinFollower.Stay();
+            yield return CanToBasket();
+            StartCoroutine(AxeTo(m_AxeShoulder, 0.7f));
             m_TinFollower.Follow(m_Player.transform);
             // He walks with her from here on (on the big map: out of this tile, into the World).
             WorldCast.Adopt(CastRole.TinWoodman, m_TinMan);
@@ -838,13 +898,28 @@ namespace YBR.Narrative
             m_TinHipR.localRotation = right;
         }
 
-        /// <summary>"So the Tin Woodman shouldered his axe": it floats behind his back when he walks (Ch3AxeOnBack).</summary>
-        void ShoulderAxe()
+        /// <summary>
+        /// The axe goes to a new place over a moment, never in one frame (D-7). "So the Tin Woodman shouldered his axe": AxeShoulder
+        /// is where it floats behind his back when he walks (Ch3AxeOnBack).
+        /// </summary>
+        IEnumerator AxeTo(Transform place, float seconds)
         {
-            if (m_Axe == null || m_AxeShoulder == null)
-                return;
-            m_Axe.SetParent(m_AxeShoulder, false);
+            if (m_Axe == null || place == null)
+                yield break;
+            var size = m_Axe.localScale;
+            m_Axe.SetParent(place, true);
+            var fromAt = m_Axe.localPosition;
+            var fromTurn = m_Axe.localRotation;
+            var fromSize = m_Axe.localScale;
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, t / seconds);
+                m_Axe.SetLocalPositionAndRotation(Vector3.Lerp(fromAt, Vector3.zero, k), Quaternion.Slerp(fromTurn, Quaternion.identity, k));
+                m_Axe.localScale = Vector3.Lerp(fromSize, size, k);
+                yield return null;
+            }
             m_Axe.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            m_Axe.localScale = size;
         }
 
         /// <summary>Lines with the Tin Woodman's jaw working while he speaks.</summary>
@@ -857,17 +932,33 @@ namespace YBR.Narrative
                 StartCoroutine(RotateLocal(m_TinHead, m_TinHeadRest, 0.4f));
                 yield return Face(m_TinMan, m_Player.transform.position, 0.4f);
             }
-            foreach (var (speaker, line) in lines)
+            // Conversation with his jaw on top: Spoken has no hook for one, so the stage is set up here as it does (N-61).
+            var bodies = lines.Select(l =>
             {
-                Coroutine jaw = null;
-                if (speaker != null && m_TinJaw != null && speaker.TableEntryReference.Key == "ch3_spk_tinman")
-                    jaw = StartCoroutine(JawWorks());
-                yield return m_Hud.Talk(speaker, line);
-                if (jaw != null)
+                var key = l.speaker?.TableEntryReference.Key;
+                int at = key == null ? -1 : key.IndexOf("spk_", System.StringComparison.Ordinal);
+                return at < 0 ? null : TalkBodyOf(key.Substring(at + 4));
+            }).ToArray();
+            m_Hud.BeginTalkRun();
+            var stage = new TalkStage(bodies, m_Player.transform, who => !m_Player.InputEnabled || (who != m_Player.transform && who != m_Interactor.Origin), !m_Player.InputEnabled);
+            try
+            {
+                for (int i = 0; i < lines.Length && !m_Hud.TalkSkipped; i++)
                 {
-                    StopCoroutine(jaw);
-                    m_TinJaw.localRotation = Quaternion.identity;
+                    stage.Line(i);
+                    var jaw = bodies[i] == m_TinMan && m_TinJaw != null ? StartCoroutine(JawWorks()) : null;
+                    yield return m_Hud.Talk(lines[i].speaker, lines[i].line);
+                    if (jaw != null)
+                    {
+                        StopCoroutine(jaw);
+                        m_TinJaw.localRotation = Quaternion.identity;
+                    }
                 }
+            }
+            finally
+            {
+                stage.End();
+                m_Hud.EndTalkRun();
             }
         }
 
@@ -918,11 +1009,7 @@ namespace YBR.Narrative
             m_ScarecrowFollower.Stay();
             m_TinFollower.Stay();
             yield return Face(m_Player.transform, m_TinMan.position, 0.3f);
-            if (m_Axe != null && m_TinHand != null)
-            {
-                m_Axe.SetParent(m_TinHand, false);
-                m_Axe.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
-            }
+            yield return AxeTo(m_TinHand, 0.35f);
             var cameraTarget = new GameObject("TinCameraTarget").transform;
             cameraTarget.SetParent(m_TinMan, false);
             cameraTarget.localPosition = new Vector3(0f, 1.5f, 0f);
@@ -960,7 +1047,7 @@ namespace YBR.Narrative
             m_PlayerCamera.Follow = dorothyTarget;
             m_PlayerCamera.LookAt = dorothyTarget;
             Destroy(cameraTarget.gameObject);
-            ShoulderAxe();
+            StartCoroutine(AxeTo(m_AxeShoulder, 0.5f));
             m_TinFollower.Follow(m_Player.transform);
             m_ScarecrowFollower.Follow(m_Player.transform);
             m_Toto.Follow(m_Player.transform);
@@ -973,22 +1060,21 @@ namespace YBR.Narrative
         public const float k_ChopStandOff = 0.9f;
 
         bool m_SteeringTin;
-        float m_TinStride;
-        Quaternion[] m_TinHipRest;
+        Animator m_TinAnimator;
+        HumanoidAnimator m_TinWalk;
 
         /// <summary>The player's stick and F move to the Tin Woodman (true) or nobody (false); Dorothy stays held.</summary>
         void SteerTin(bool on)
         {
             m_SteeringTin = on;
             m_Interactor.enabled = on;
-            if (!on && m_TinHipRest != null)
-            {
-                m_TinHipL.localRotation = m_TinHipRest[0];
-                m_TinHipR.localRotation = m_TinHipRest[1];
-            }
+            if (m_TinAnimator == null)
+                m_TinAnimator = m_TinMan.GetComponentInChildren<Animator>();
+            if (m_TinWalk != null || m_TinMan.TryGetComponent(out m_TinWalk))
+                m_TinWalk.enabled = !on;
         }
 
-        /// <summary>While steered: he walks where the stick points (relative to the camera) on the NavMesh, stiff legs swinging.</summary>
+        /// <summary>While steered: he walks where the stick points (relative to the camera) on the NavMesh, with his real walk.</summary>
         void Update()
         {
             if (!m_SteeringTin || GamePause.IsPaused || m_TinAgent == null || !m_TinAgent.enabled || !m_TinAgent.isOnNavMesh)
@@ -1002,14 +1088,10 @@ namespace YBR.Narrative
             {
                 m_TinAgent.Move(direction * (m_TinWalkSpeed * Time.deltaTime));
                 m_TinMan.rotation = Quaternion.RotateTowards(m_TinMan.rotation, Quaternion.LookRotation(direction), 540f * Time.deltaTime);
-                m_TinStride += Time.deltaTime * 7f * direction.magnitude;
             }
-            else
-                m_TinStride = Mathf.MoveTowards(m_TinStride, Mathf.Round(m_TinStride / Mathf.PI) * Mathf.PI, Time.deltaTime * 6f);
-            // A plain swing from the hips until his Tripo model and its walk come (ART-134).
-            float swing = 24f * Mathf.Sin(m_TinStride);
-            m_TinHipL.localRotation = m_TinHipRest[0] * Quaternion.Euler(swing, 0f, 0f);
-            m_TinHipR.localRotation = m_TinHipRest[1] * Quaternion.Euler(-swing, 0f, 0f);
+            // His walk reads the agent's speed, and Move leaves that at nothing: tell the legs here, as Chapter 4 does. Until now he slid on his idle.
+            if (m_TinAnimator != null && m_TinAnimator.runtimeAnimatorController != null)
+                m_TinAnimator.SetFloat("Speed", direction.magnitude * m_TinWalkSpeed, 0.12f, Time.deltaTime);
         }
 
         /// <summary>He turns to the tree and swings once, over his head and down; the tree falls on over and is gone.</summary>
