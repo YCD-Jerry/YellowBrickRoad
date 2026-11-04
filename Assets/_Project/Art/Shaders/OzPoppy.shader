@@ -22,11 +22,11 @@ Shader "YBR/OzPoppy"
         _GustStrength ("Gust bend (m at the tip)", Float) = 0.16
         _Flutter ("Head flutter (m)", Float) = 0.03
         _PushStrength ("Lean underfoot", Range(0, 1.5)) = 0.9
-        _ThinStart ("Thinning starts (m)", Float) = 22
-        _ThinEnd ("Thinning ends (m)", Float) = 62
-        _FarKeep ("Share kept at the end", Range(0.02, 1)) = 0.16
-        _FarGrow ("Size of the survivors far off", Float) = 2.1
-        _FadeEnd ("Gone by (m), the carpet in by then", Float) = 84
+        _ThinStart ("Thinning starts (m)", Float) = 14
+        _ThinEnd ("Thinning ends (m)", Float) = 34
+        _FarKeep ("Share kept at the end", Range(0.02, 1)) = 0.3
+        _FarGrow ("Size of the survivors far off", Float) = 1.75
+        _FadeEnd ("Gone by (m), the carpet in by then", Float) = 44
         [HideInInspector] _Tier ("This model's range (PoppyField)", Vector) = (-100, 1000, 0, 0)
         [HideInInspector] _Share ("Share of the field drawn (PoppyField)", Float) = 1
     }
@@ -177,9 +177,11 @@ Shader "YBR/OzPoppy"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
-            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
+            // One shadow tap (no soft filter): among so many petals nobody can see an edge, and it was a third of the frame.
             #pragma multi_compile_fog
             #pragma multi_compile_instancing
+            // Past the real plants all the light is worked out at the vertices.
+            #pragma multi_compile_local _ OZ_POPPY_CHEAP
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
             struct Varyings
@@ -191,6 +193,7 @@ Shader "YBR/OzPoppy"
                 half4 extra : TEXCOORD3;      // height up the plant, tint, brightness, stem
                 half fogFactor : TEXCOORD4;
                 float3 positionOS : TEXCOORD5;
+                half4 vertexLight : TEXCOORD6;  // OZ_POPPY_CHEAP: rgb the light, a the sun through the petals
             };
 
             Varyings Vert(Attributes input)
@@ -206,6 +209,14 @@ Shader "YBR/OzPoppy"
                 output.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 output.extra = half4(height, data.y, data.z, data.w);
                 output.fogFactor = ComputeFogFactor(output.positionCS.z);
+                output.vertexLight = 0;
+                #if defined(OZ_POPPY_CHEAP)
+                    Light mainLight = GetMainLight(TransformWorldToShadowCoord(output.positionWS));
+                    half wrap = saturate(dot(normalize(lerp(output.normalWS, half3(0, 1, 0), 0.5)), mainLight.direction) * 0.6 + 0.4);
+                    output.vertexLight.rgb = mainLight.color * wrap * mainLight.shadowAttenuation + SampleSH(half3(0, 1, 0));
+                    half3 viewDir = normalize(GetCameraPositionWS() - output.positionWS);
+                    output.vertexLight.a = (0.12 + pow(saturate(dot(viewDir, -mainLight.direction) * 0.5 + 0.5), 3.0)) * _Translucency;
+                #endif
                 return output;
             }
 
@@ -216,6 +227,8 @@ Shader "YBR/OzPoppy"
                 // Red petals to the book's scarlet ("so bright in colour they almost dazzled"), a little lighter or
                 // deeper plant by plant; the black stamens, green stem and leaves are left alone.
                 half red = saturate((albedo.r - max(albedo.g, albedo.b)) * 3.0);
+                // A head far off is all petal: its few triangles would show the stamens and stem as black and green dashes.
+                red = _Tier.w > 0.5 ? 1.0 : red;
                 half across = saturate(distance(input.positionOS, _HeadCentre.xyz) / 0.17);
                 half3 tint = lerp(_Orange.rgb, _Crimson.rgb, input.extra.y);
                 // Deep round the stamens, light at the rim; the painted strokes kept, the rim a little more orange.
@@ -227,6 +240,12 @@ Shader "YBR/OzPoppy"
                 // The low plants stand in the shade of the taller.
                 albedo *= lerp(0.6, 1.0, saturate((input.extra.w - 0.72) / 0.5));
 
+                #if defined(OZ_POPPY_CHEAP)
+                    // Stems and leaves stay down in the shade: on these few triangles they would catch the eye as bright shards.
+                    albedo *= lerp(0.38, 1.0, red);
+                    half3 cheap = albedo * input.vertexLight.rgb + albedo * half3(1.0, 0.72, 0.5) * _MainLightColor.rgb * input.vertexLight.a * red * lerp(0.35, 1.0, across);
+                    return half4(MixFog(cheap, input.fogFactor), 1);
+                #endif
                 // A soft mass, half way to lit from above, so a thin petal never goes black on its far side.
                 half3 normal = normalize(lerp(normalize(input.normalWS) * (facing > 0 ? 1 : -1), half3(0, 1, 0), 0.3));
                 Light mainLight = GetMainLight(TransformWorldToShadowCoord(input.positionWS));

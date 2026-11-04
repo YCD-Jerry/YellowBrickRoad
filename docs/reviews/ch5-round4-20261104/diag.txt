@@ -1,0 +1,22 @@
+pass names: depth prepass used by renderer? see PC_Renderer; rendering mode 
+base 1920x1080: 121.7 ms, instances 192858, tris 15752656
+base 320x180: 78.2 ms, instances 192858, tris 15752656
+base 3840x2160: 217.1 ms, instances 192858, tris 15752656
+base again 1920x1080: 147.9 ms, instances 192858, tris 15752656
+no field, no carpet 1920x1080: 34.3 ms, instances 192858, tris 15752656
+no field, no carpet 320x180: 16.1 ms, instances 192858, tris 15752656
+carpet only 1920x1080: 34.4 ms, instances 192858, tris 15752656
+only real 1920x1080: 38.8 ms, instances 7239, tris 4231322
+only simplified 1920x1080: 46.4 ms, instances 48537, tris 7134710
+only heads 1920x1080: 61.7 ms, instances 137082, tris 4386624
+three tiers, no carpet 1920x1080: 100.8 ms, instances 192858, tris 15752656
+all instances, one tiny triangle each 1920x1080: 53.4 ms, instances 192858, tris 192858
+flat fragment 1920x1080: 65.8 ms, instances 192858, tris 15752656
+flat fragment 320x180: 59.1 ms, instances 192858, tris 15752656
+no wind in vertex 1920x1080: 86.4 ms, instances 192858, tris 15752656
+flat fragment and no wind 1920x1080: 64.2 ms, instances 192858, tris 15752656
+flat fragment and no wind 320x180: 59.1 ms, instances 192858, tris 15752656
+no depth pass at all 1920x1080: 95.2 ms, instances 192858, tris 15752656
+depth pass on all 1920x1080: 94.3 ms, instances 192858, tris 15752656
+depth pass real only 1920x1080: 91.0 ms, instances 192858, tris 15752656
+base last 1920x1080: 91.2 ms, instances 192858, tris 15752656

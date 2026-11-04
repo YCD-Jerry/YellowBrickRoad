@@ -1,0 +1,47 @@
+== before 02:03
+eye_near: best 62.9 median 71.4 ms (cpu 11.0), instances 192858, tris 15752656 (real 4231322 mid 7134710 far 4386624)
+across_river: best 42.1 median 44.9 ms (cpu 9.8), instances 169993, tris 8422567 (real 0 mid 3811687 far 4610880)
+far_high: best 50.9 median 52.3 ms (cpu 9.7), instances 170784, tris 9514112 (real 0 mid 5171488 far 4342624)
+eye_near_nofield: best 15.5 median 16.9 ms (cpu 3.3), instances 170784, tris 9514112 (real 0 mid 5171488 far 4342624)
+== v1 02:05
+eye_near: best 46.2 median 53.6 ms (cpu 8.6), instances 106465, tris 11227056 (real 4231322 mid 4885366 far 2110368)
+across_river: best 26.1 median 28.1 ms (cpu 6.3), instances 62872, tris 2817300 (real 0 mid 1029012 far 1788288)
+far_high: best 28.3 median 29.8 ms (cpu 6.6), instances 73259, tris 3809806 (real 0 mid 1874350 far 1935456)
+eye_near_nofield: best 16.3 median 17.5 ms (cpu 3.3), instances 73259, tris 3809806 (real 0 mid 1874350 far 1935456)
+== v2 02:08
+eye_near: best 51.1 median 64.2 ms (cpu 9.5), instances 80443, tris 7126426 (real 2732030 mid 2519708 far 1874688)
+across_river: best 26.4 median 27.4 ms (cpu 5.8), instances 47817, tris 1533897 (real 0 mid 4905 far 1528992)
+far_high: best 24.6 median 26.8 ms (cpu 6.2), instances 53164, tris 1701248 (real 0 mid 0 far 1701248)
+eye_near_nofield: best 16.7 median 17.9 ms (cpu 3.5), instances 53164, tris 1701248 (real 0 mid 0 far 1701248)
+== v3 02:11
+eye_near: best 61.6 median 67.3 ms (cpu 10.9), instances 80443, tris 7126426 (real 2732030 mid 2519708 far 1874688)
+across_river: best 31.4 median 34.8 ms (cpu 7.0), instances 47817, tris 1533897 (real 0 mid 4905 far 1528992)
+far_high: best 30.8 median 37.0 ms (cpu 6.1), instances 53164, tris 1701248 (real 0 mid 0 far 1701248)
+eye_near_nofield: best 22.9 median 23.4 ms (cpu 4.5), instances 53164, tris 1701248 (real 0 mid 0 far 1701248)
+== v3b 02:14
+eye_near: best 160.5 median 196.6 ms (cpu 17.4), instances 80443, tris 7126426 (real 2732030 mid 2519708 far 1874688)
+across_river: best 42.2 median 65.9 ms (cpu 7.2), instances 47817, tris 1533897 (real 0 mid 4905 far 1528992)
+far_high: best 36.5 median 48.1 ms (cpu 9.3), instances 53164, tris 1701248 (real 0 mid 0 far 1701248)
+eye_near_nofield: best 24.7 median 26.3 ms (cpu 6.0), instances 53164, tris 1701248 (real 0 mid 0 far 1701248)
+== final1 02:41
+eye_near: best 46.4 median 67.9 ms (cpu 10.1), instances 80443, tris 7126426 (real 2732030 mid 2519708 far 1874688)
+across_river: best 33.1 median 40.2 ms (cpu 9.2), instances 47817, tris 1533897 (real 0 mid 4905 far 1528992)
+far_high: best 35.4 median 44.7 ms (cpu 9.0), instances 53164, tris 1701248 (real 0 mid 0 far 1701248)
+eye_near_nofield: best 24.0 median 25.8 ms (cpu 5.7), instances 53164, tris 1701248 (real 0 mid 0 far 1701248)
+== final2 02:44
+eye_near: best 52.2 median 68.8 ms (cpu 13.5), instances 80443, tris 7126426 (real 2732030 mid 2519708 far 1874688)
+across_river: best 33.3 median 39.2 ms (cpu 9.0), instances 47817, tris 1533897 (real 0 mid 4905 far 1528992)
+far_high: best 36.8 median 42.3 ms (cpu 10.2), instances 53164, tris 1701248 (real 0 mid 0 far 1701248)
+eye_near_nofield: best 23.9 median 26.8 ms (cpu 5.4), instances 53164, tris 1701248 (real 0 mid 0 far 1701248)
+== final3 02:48
+eye_near: best 44.6 median 50.8 ms (cpu 9.5), instances 80443, tris 7126426 (real 2732030 mid 2519708 far 1874688)
+across_river: best 27.1 median 32.0 ms (cpu 5.4), instances 47817, tris 1533897 (real 0 mid 4905 far 1528992)
+far_high: best 30.4 median 40.0 ms (cpu 6.5), instances 53164, tris 1701248 (real 0 mid 0 far 1701248)
+eye_near_nofield: best 25.8 median 29.5 ms (cpu 5.9), instances 53164, tris 1701248 (real 0 mid 0 far 1701248)
+== final4 02:55
+eye_near: best 36.5 median 43.0 ms (cpu 8.6), instances 80443, tris 7126426 (real 2732030 mid 2519708 far 1874688)
+across_river: best 23.1 median 26.2 ms (cpu 5.4), instances 47817, tris 1533897 (real 0 mid 4905 far 1528992)
+far_high: best 25.6 median 26.5 ms (cpu 5.6), instances 53164, tris 1701248 (real 0 mid 0 far 1701248)
+eye_near_nofield: best 16.7 median 18.6 ms (cpu 3.4), instances 53164, tris 1701248 (real 0 mid 0 far 1701248)
+across_river_nofield: best 16.4 median 20.0 ms (cpu 3.5), instances 53164, tris 1701248 (real 0 mid 0 far 1701248)
+far_high_nofield: best 15.7 median 16.7 ms (cpu 3.0), instances 53164, tris 1701248 (real 0 mid 0 far 1701248)

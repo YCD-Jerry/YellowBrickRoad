@@ -241,7 +241,7 @@ namespace YBR.EditorTools
         }
 
         /// <summary>
-        /// SM_Raft, placeholder for Tripo's ART-233 (the user, N-42: too small for everyone): 4.5 x 6.4 m, big enough to stand
+        /// SM_Raft, 建模's model (ART-233; logs of plain cylinders if it is missing) (the user, N-42: too small for everyone): 4.5 x 6.4 m, big enough to stand
         /// all five apart, logs along its length, pivot at the bottom centre, bow to +z. One box, solid and kinematic: the
         /// director moves it; ignored layer. Hidden until all three trees are down. Seats are where the party stands
         /// aboard (Lion 1.8 x 2.6 at the stern, Scarecrow and Tin Woodman at the bow on either side, Dorothy and Toto
@@ -259,8 +259,18 @@ namespace YBR.EditorTools
             box.center = new Vector3(0f, top / 2f, 0f);
             box.size = new Vector3(wide, top, along);
             var logs = new List<GameObject>();
-            int count = Mathf.RoundToInt(wide / (radius * 2f));
-            for (int i = 0; i < count; i++)
+            // 建模's raft (ART-233) when it is in: 12 logs and their wooden pins, the same size, origin and bow. The box above is its collider.
+            bool modelled = Ch5Model(root.transform, "SM_Raft");
+            if (modelled)
+            {
+                var skin = root.GetComponentInChildren<Renderer>().sharedMaterial;
+                skin.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Environment/Ch5/T_Raft_Normal.png"));
+                skin.EnableKeyword("_NORMALMAP");
+                EditorUtility.SetDirty(skin);
+                logs.Add(root.GetComponentInChildren<Renderer>().gameObject);
+            }
+            int count = modelled ? 1 : Mathf.RoundToInt(wide / (radius * 2f));
+            for (int i = 0; i < count && !modelled; i++)
             {
                 float x = -wide / 2f + radius + i * (wide - radius * 2f) / (count - 1);
                 logs.Add(Cyl("Log", root.transform, new Vector3(x, radius, 0f), radius, along - 0.1f + (i % 3) * 0.1f, "Ch5_Raft", new Vector3(90f, 0f, 0f)));
@@ -890,9 +900,13 @@ namespace YBR.EditorTools
                 look.SetVector("_WindDirection", grass.GetVector("_WindDirection"));
             }
             AssetDatabase.CreateAsset(look, $"{k_MaterialDir}/Ch5_PoppyField.mat");
+            AssetDatabase.DeleteAsset($"{k_MaterialDir}/Ch5_PoppyFieldCheap.mat");
+            var cheapLook = new Material(look);
+            cheapLook.EnableKeyword("OZ_POPPY_CHEAP");
+            AssetDatabase.CreateAsset(cheapLook, $"{k_MaterialDir}/Ch5_PoppyFieldCheap.mat");
             var root = new GameObject("Poppies") { layer = k_IgnoreRaycastLayer };
             root.transform.SetParent(parent);
-            root.AddComponent<PoppyField>().Configure(plant, bud, midPlant, midBud, farHead, look, bed);
+            root.AddComponent<PoppyField>().Configure(plant, bud, midPlant, midBud, farHead, look, cheapLook, bed);
             BuildPoppyCarpet(parent, folder, look);
             Debug.Log($"[YBR] Ch5 poppies: {plants.Count} plants, {plant.triangles.Length / 3} / {midPlant.triangles.Length / 3} / {farHead.triangles.Length / 3} triangles, {plant.vertexCount} / {midPlant.vertexCount} / {farHead.vertexCount} vertices (bud {bud.triangles.Length / 3} / {midBud.triangles.Length / 3}), {plants.Count * (long)plant.triangles.Length / 3} in the whole field if all were the real plant");
             return plants.Count;
@@ -939,7 +953,7 @@ namespace YBR.EditorTools
         }
 
         /// <summary>
-        /// The field from far off (YBR/OzPoppyCarpet): the ground's shape on a 2 m grid, two layers at the height of the heads,
+        /// The field from far off (YBR/OzPoppyCarpet): the ground's shape on a 2 m grid, three layers at the height of the heads,
         /// tinted as PoppyField tints its plants, thinning with the field at its edges and gone from the road. It comes
         /// in where the plants thin out. Not solid, ignored layer, one draw each.
         /// </summary>
@@ -973,7 +987,7 @@ namespace YBR.EditorTools
             mesh.RecalculateBounds();
             mesh.bounds = new Bounds(mesh.bounds.center, mesh.bounds.size + Vector3.up * 2f);
             AssetDatabase.CreateAsset(mesh, $"{folder}/SM_PoppyCarpet.asset");
-            foreach (var (name, lift, coverage, size) in new[] { ("Low", 0.42f, 1f, 0.72f), ("High", 0.6f, 0.55f, 0.72f) })
+            foreach (var (name, lift, coverage, size) in new[] { ("Low", 0.38f, 1f, 0.72f), ("Mid", 0.5f, 0.7f, 0.72f), ("High", 0.62f, 0.42f, 0.72f) })
             {
                 string path = $"{k_MaterialDir}/Ch5_PoppyCarpet{name}.mat";
                 AssetDatabase.DeleteAsset(path);
@@ -982,6 +996,7 @@ namespace YBR.EditorTools
                 look.SetColor("_Crimson", plants.GetColor("_Crimson"));
                 look.SetFloat("_Coverage", coverage);
                 look.SetFloat("_CellSize", size);
+                look.renderQueue = 1993;
                 AssetDatabase.CreateAsset(look, path);
                 var layer = new GameObject("PoppyCarpet" + name, typeof(MeshFilter), typeof(MeshRenderer)) { layer = k_IgnoreRaycastLayer };
                 layer.transform.SetParent(parent);

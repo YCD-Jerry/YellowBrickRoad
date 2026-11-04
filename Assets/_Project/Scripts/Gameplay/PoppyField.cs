@@ -25,13 +25,15 @@ namespace YBR.Gameplay
         [SerializeField] Mesh m_MidBud;
         [SerializeField] Mesh m_FarHead;
         [SerializeField] Material m_Material;
+        [Tooltip("The same, with the light worked out at the vertices (OZ_POPPY_CHEAP): the simplified plants and the heads.")]
+        [SerializeField] Material m_CheapMaterial;
         [SerializeField] PoppyBed m_Bed;
 
         /// <summary>The real plant to here, the simplified one to the next; the head alone from there to the material's _FadeEnd.</summary>
-        [SerializeField] float m_RealUntil = 6f;
-        [SerializeField] float m_MidUntil = 22f;
+        [SerializeField] float m_RealUntil = 5f;
+        [SerializeField] float m_MidUntil = 14f;
         /// <summary>How far either way a plant's own change of model lies from those.</summary>
-        [SerializeField] float m_Wander = 2.5f;
+        [SerializeField] float m_Wander = 1.5f;
 
         const int k_Batch = 1023;
         const int k_Tiers = 3;
@@ -41,6 +43,7 @@ namespace YBR.Gameplay
             public bool IsBud;
             public Bounds Bounds;
             public float Radius;
+            public float Near;
             public float[] Ranks;
             public Matrix4x4[] World;
             public Vector4[] Data;
@@ -57,6 +60,7 @@ namespace YBR.Gameplay
         readonly List<Chunk>[] m_Visible = { new(), new(), new(), new(), new() };
         Vector4 m_FarSettings;
         static readonly Plane[] s_Planes = new Plane[6];
+        static readonly System.Comparison<Chunk> s_NearFirst = (a, b) => a.Near.CompareTo(b.Near);
         static readonly int k_PlantData = Shader.PropertyToID("_PlantData");
         static readonly int k_ThinStart = Shader.PropertyToID("_ThinStart");
         static readonly int k_ThinEnd = Shader.PropertyToID("_ThinEnd");
@@ -74,7 +78,7 @@ namespace YBR.Gameplay
         /// <summary>For a fixed-time look: the share of the field to draw, as a quality level would (below 0: as the settings say).</summary>
         [System.NonSerialized] public float TestShare = -1f;
 
-        public void Configure(Mesh plant, Mesh bud, Mesh midPlant, Mesh midBud, Mesh farHead, Material material, PoppyBed bed)
+        public void Configure(Mesh plant, Mesh bud, Mesh midPlant, Mesh midBud, Mesh farHead, Material material, Material cheapMaterial, PoppyBed bed)
         {
             m_Plant = plant;
             m_Bud = bud;
@@ -82,6 +86,7 @@ namespace YBR.Gameplay
             m_MidBud = midBud;
             m_FarHead = farHead;
             m_Material = material;
+            m_CheapMaterial = cheapMaterial;
             m_Bed = bed;
         }
 
@@ -116,7 +121,9 @@ namespace YBR.Gameplay
             var ranges = new[] { new Vector4(-100f, m_RealUntil, jitter, 0f), new Vector4(m_RealUntil, m_MidUntil, jitter, 0f), new Vector4(m_MidUntil, fadeEnd + 100f, jitter, 1f) };
             for (int i = 0; i < k_Tiers; i++)
             {
-                m_Looks[i] = new Material(m_Material) { hideFlags = HideFlags.HideAndDontSave, enableInstancing = true };
+                m_Looks[i] = new Material(i == 0 || m_CheapMaterial == null ? m_Material : m_CheapMaterial) { hideFlags = HideFlags.HideAndDontSave, enableInstancing = true };
+                // Nearest first and before the rest of the scene: what they hide costs nothing.
+                m_Looks[i].renderQueue = 1990 + i;
                 m_Looks[i].SetVector(k_Tier, ranges[i]);
                 // Past the real plants nothing reads their exact depth closely; each pass over them is a frame's worth of vertices.
                 m_Looks[i].SetShaderPassEnabled("DepthOnly", i == 0);
@@ -213,6 +220,7 @@ namespace YBR.Gameplay
                 float near = Mathf.Sqrt(chunk.Bounds.SqrDistance(eye));
                 if (near > fadeEnd)
                     continue;
+                chunk.Near = near;
                 float far = Vector3.Distance(chunk.Bounds.center, eye) + chunk.Radius;
                 if (near < m_RealUntil + m_Wander)
                     m_Visible[chunk.IsBud ? 1 : 0].Add(chunk);
@@ -222,26 +230,29 @@ namespace YBR.Gameplay
                 if (far > m_MidUntil - m_Wander && !chunk.IsBud)
                     m_Visible[4].Add(chunk);
             }
-            // The real plant costs most: only those truly within its reach go, plant by plant.
-            float realReach = m_RealUntil + m_Wander + 0.6f;
-            Gather(camera, m_Visible[0], m_Plant, 0, share, eye, realReach);
-            Gather(camera, m_Visible[1], m_Bud, 0, share, eye, realReach);
-            Gather(camera, m_Visible[2], m_MidPlant, 1, share, eye, 0f);
-            Gather(camera, m_Visible[3], m_MidBud, 1, share, eye, 0f);
+            // Nearest first, so what they hide costs nothing.
+            for (int i = 0; i < 4; i++)
+                m_Visible[i].Sort(s_NearFirst);
+            // The nearer models cost most: only those truly within their reach go, plant by plant.
+            float realReach = m_RealUntil + m_Wander + 0.6f, midFrom = Mathf.Max(0f, m_RealUntil - m_Wander - 0.6f), midReach = m_MidUntil + m_Wander + 0.6f;
+            Gather(camera, m_Visible[0], m_Plant, 0, share, eye, 0f, realReach);
+            Gather(camera, m_Visible[1], m_Bud, 0, share, eye, 0f, realReach);
+            Gather(camera, m_Visible[2], m_MidPlant, 1, share, eye, midFrom, midReach);
+            Gather(camera, m_Visible[3], m_MidBud, 1, share, eye, midFrom, midReach);
             m_FarSettings = new Vector4(thinStart, thinEnd, farKeep, share);
-            Gather(camera, m_Visible[4], m_FarHead, 2, -1f, eye, 0f);
+            Gather(camera, m_Visible[4], m_FarHead, 2, -1f, eye, 0f, 0f);
         }
 
         /// <summary>
         /// Draws these chunks' plants as one model in full batches. <paramref name="keep"/>: up to which rank (below 0: by distance, as
-        /// the shader thins them). <paramref name="reach"/> above 0: only the plants this near.
+        /// the shader thins them). <paramref name="reach"/> above 0: only the plants from <paramref name="inner"/> to this far.
         /// </summary>
-        void Gather(Camera camera, List<Chunk> chunks, Mesh mesh, int tier, float keep, Vector3 eye, float reach)
+        void Gather(Camera camera, List<Chunk> chunks, Mesh mesh, int tier, float keep, Vector3 eye, float inner, float reach)
         {
             if (mesh == null)
                 return;
             m_BatchCount = 0;
-            float reachSquared = reach * reach;
+            float reachSquared = reach * reach, innerSquared = inner * inner;
             foreach (var chunk in chunks)
             {
                 float rank = keep;
@@ -260,7 +271,8 @@ namespace YBR.Gameplay
                     {
                         var m = chunk.World[i];
                         float dx = m.m03 - eye.x, dy = m.m13 - eye.y, dz = m.m23 - eye.z;
-                        if (dx * dx + dy * dy + dz * dz > reachSquared || OutOfView(m))
+                        float squared = dx * dx + dy * dy + dz * dz;
+                        if (squared > reachSquared || squared < innerSquared || OutOfView(m))
                             continue;
                         m_BatchWorld[m_BatchCount] = m;
                         m_BatchData[m_BatchCount++] = chunk.Data[i];

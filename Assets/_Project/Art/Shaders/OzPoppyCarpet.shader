@@ -8,11 +8,11 @@ Shader "YBR/OzPoppyCarpet"
     {
         _Orange ("Tint 0", Color) = (0.93, 0.24, 0.05, 1)
         _Crimson ("Tint 1", Color) = (0.62, 0.025, 0.05, 1)
-        _Gain ("Brightness to match the plants", Float) = 0.8
-        _Gaps ("Colour between the heads", Float) = 0.42
+        _Gain ("Brightness to match the plants", Float) = 0.66
+        _Gaps ("Colour between the heads", Float) = 0.3
         _CellSize ("Flower cell (m)", Float) = 0.72
-        _FadeFrom ("Starts to come in (m)", Float) = 38
-        _FadeTo ("All in by (m)", Float) = 66
+        _FadeFrom ("Starts to come in (m)", Float) = 20
+        _FadeTo ("All in by (m)", Float) = 34
         _Coverage ("Share of the cells this layer keeps", Range(0, 1)) = 1
         _Translucency ("Sun through the petals", Range(0, 2)) = 0.9
     }
@@ -50,10 +50,17 @@ Shader "YBR/OzPoppyCarpet"
             return frac(p.x * p.y);
         }
 
+        // Flowers aren't on a grid: the cells' coordinate wanders.
+        float2 CellSpace(float2 xz)
+        {
+            float2 at = xz / _CellSize;
+            return at + 0.42 * sin(at.yx * 0.83 + float2(1.3, 4.1)) + 0.27 * sin(at.yx * 2.1 + float2(5.2, 0.7));
+        }
+
         // Whether this point of the layer is there at all: by flower cell, so it comes in as flowers, not as a stipple.
         void ClipCarpet(float3 positionWS, half full)
         {
-            float2 cell = floor(positionWS.xz / _CellSize);
+            float2 cell = floor(CellSpace(positionWS.xz));
             float d = distance(positionWS, GetCameraPositionWS());
             float come = smoothstep(_FadeFrom, _FadeTo, d);
             clip(min(come, full) * _Coverage - Hash21(cell + 17.3) * 0.999);
@@ -69,7 +76,6 @@ Shader "YBR/OzPoppyCarpet"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
-            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
@@ -94,16 +100,23 @@ Shader "YBR/OzPoppyCarpet"
             half4 Frag(Varyings input) : SV_Target
             {
                 ClipCarpet(input.positionWS, input.field.g);
-                float2 at = input.positionWS.xz / _CellSize;
+                float2 at = CellSpace(input.positionWS.xz);
                 float2 cell = floor(at);
                 float2 centre = cell + 0.5 + (float2(Hash21(cell), Hash21(cell + 3.7)) - 0.5) * 0.5;
                 float across = length(at - centre);
                 // Where a cell is smaller than a pixel the heads and gaps average out, to the same colour as seen near.
-                float blur = saturate(length(fwidth(at)) * 1.2);
-                half head = lerp(1.0 - smoothstep(0.3, 0.52, across), 0.72, blur);
+                // Beyond the plants the single heads can't be told apart anyway: drawn plainly they read as scales.
+                float blur = max(min(saturate(length(fwidth(at)) * 1.2), 0.75), 0.7 * smoothstep(20.0, 46.0, distance(input.positionWS, GetCameraPositionWS())));
+                half head = lerp(1.0 - smoothstep(0.3, 0.52, across), 0.62, blur);
                 half own = Hash21(cell + 9.1);
-                half tint = saturate(input.field.r + (lerp(own, 0.5, blur) - 0.5) * 0.5);
-                half3 petal = lerp(_Orange.rgb, _Crimson.rgb, tint) * lerp(0.76 + own * 0.38, 0.95, blur);
+                // Clumps and hollows, so from far off it still has the plants' mottle and not a painted floor.
+                float2 clump = input.positionWS.xz * 0.42;
+                float2 ci = floor(clump);
+                float2 cf = frac(clump);
+                cf = cf * cf * (3.0 - 2.0 * cf);
+                half mottle = lerp(lerp(Hash21(ci), Hash21(ci + float2(1, 0)), cf.x), lerp(Hash21(ci + float2(0, 1)), Hash21(ci + float2(1, 1)), cf.x), cf.y);
+                half tint = saturate(input.field.r + 0.1 + (lerp(own, 0.5, blur) - 0.5) * 0.5);
+                half3 petal = lerp(_Orange.rgb, _Crimson.rgb, tint) * lerp(0.76 + own * 0.38, 0.95, blur) * lerp(0.74, 1.12, mottle);
                 half3 albedo = petal * lerp(_Gaps, 1.0, head) * _Gain;
 
                 Light mainLight = GetMainLight(TransformWorldToShadowCoord(input.positionWS));

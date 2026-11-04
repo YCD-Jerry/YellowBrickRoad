@@ -29,17 +29,17 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _FadeEnd: 84
-    - _FarGrow: 2.1
-    - _FarKeep: 0.16
+    - _FadeEnd: 44
+    - _FarGrow: 1.75
+    - _FarKeep: 0.3
     - _Flutter: 0.03
     - _GustScale: 14
     - _GustStrength: 0.16
     - _PushStrength: 0.9
     - _RootShade: 0.62
     - _Share: 1
-    - _ThinEnd: 62
-    - _ThinStart: 22
+    - _ThinEnd: 34
+    - _ThinStart: 14
     - _Translucency: 0.9
     - _WindSpeed: 1.3
     - _WindStrength: 0.12
