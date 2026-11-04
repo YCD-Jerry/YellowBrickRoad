@@ -1,0 +1,26 @@
+Dorothy's hand BasketGrip, scale 0.015
+Witch animator human True, right hand mixamorig:RightHand
+shoes size (0.248, 0.080, 0.270), origin to centre (0.000, 0.040, 0.000)
+Dorothy: height 1.58 m
+WitchOfTheNorth: height 1.99 m
+Munchkin1: height 1.81 m
+Munchkin2: height 1.80 m
+Munchkin3: height 1.91 m
+Toto's place at the door: floor True, room True, 1.88 m from the door's spot
+  tree line to StandWitch: 21.3 m, 14.2 s; over ground 0.74
+  tree line to StandMunchkin1: 20.7 m, 13.8 s; over ground 0.74
+  tree line to StandMunchkin2: 23.1 m, 15.4 s; over ground 0.74
+  tree line to StandMunchkin3: 24.9 m, 16.6 s; over ground 0.74
+  tree line to StandToto: 24.7 m, 16.5 s; over ground 0.00
+Dorothy col 0: shoes (0.36, 0.70, 0.10), hand (0.25, 0.78, 0.10), apart 0.13
+Dorothy col 1: shoes (0.37, 0.62, -0.16), hand (0.19, 0.70, -0.16), apart 0.20
+Dorothy col 2: shoes (0.36, 0.65, -0.02), hand (0.24, 0.73, -0.02), apart 0.15
+Dorothy col 3: shoes (0.36, 0.70, 0.18), hand (0.21, 0.79, 0.18), apart 0.17
+Dorothy col 4: shoes (0.36, 0.68, 0.12), hand (0.20, 0.76, 0.12), apart 0.18
+Dorothy col 5: shoes (0.36, 0.65, -0.09), hand (0.21, 0.74, -0.09), apart 0.18
+WitchOfTheNorth col 0: shoes (-0.40, 0.67, -0.12), hand (-0.28, 0.76, -0.12), apart 0.15
+WitchOfTheNorth col 1: shoes (-0.40, 0.65, -0.13), hand (-0.22, 0.74, -0.13), apart 0.20
+WitchOfTheNorth col 2: shoes (-0.41, 0.62, 0.06), hand (-0.23, 0.70, 0.06), apart 0.20
+WitchOfTheNorth col 3: shoes (-0.41, 0.58, 0.16), hand (-0.21, 0.67, 0.16), apart 0.22
+WitchOfTheNorth col 4: shoes (-0.41, 0.59, 0.10), hand (-0.23, 0.68, 0.10), apart 0.20
+WitchOfTheNorth col 5: shoes (-0.40, 0.66, -0.09), hand (-0.25, 0.74, -0.09), apart 0.17
