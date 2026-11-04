@@ -4,14 +4,14 @@ null ref m_EndArt.Array.data[0]
 null ref m_EndArt.Array.data[1]
 rails 4
 road paths 2
-eye_near plants sent 202768 tris sent 21553716 (real 10032382 mid 7134710 far 4386624) whole frame 127.4 ms
-eye_down plants sent 210546 tris sent 22780422 (real 8793078 mid 9881200 far 4106144) whole frame 142.6 ms
-eye_seam plants sent 153080 tris sent 18390250 (real 8845306 mid 6552848 far 2992096) whole frame 90.9 ms
-across_river plants sent 169993 tris sent 8422567 (real 0 mid 3811687 far 4610880) whole frame 70.6 ms
-far_west plants sent 159078 tris sent 16322026 (real 6522850 mid 6473064 far 3326112) whole frame 79.6 ms
-far_north plants sent 153882 tris sent 17480638 (real 7141602 mid 7409308 far 2929728) whole frame 71.3 ms
-far_high plants sent 170784 tris sent 9514112 (real 0 mid 5171488 far 4342624) whole frame 75.2 ms
-road_t plants sent 171654 tris sent 14324508 (real 3845466 mid 6645858 far 3833184) whole frame 76.5 ms
-wake_spot plants sent 199560 tris sent 16444638 (real 4537628 mid 7375138 far 4531872) whole frame 69.5 ms
-landing plants sent 146441 tris sent 11821996 (real 3332748 mid 5095520 far 3393728) whole frame 69.4 ms
-map plants sent 0 tris sent 0 (real 0 mid 0 far 0) whole frame 25.7 ms
+eye_near plants sent 192858 tris sent 15752656 (real 4231322 mid 7134710 far 4386624) whole frame 81.7 ms
+eye_down plants sent 203428 tris sent 18605458 (real 4618114 mid 9881200 far 4106144) whole frame 98.3 ms
+eye_seam plants sent 143503 tris sent 12741988 (real 3197044 mid 6552848 far 2992096) whole frame 75.6 ms
+across_river plants sent 169993 tris sent 8422567 (real 0 mid 3811687 far 4610880) whole frame 63.0 ms
+far_west plants sent 153068 tris sent 12767662 (real 2968486 mid 6473064 far 3326112) whole frame 82.9 ms
+far_north plants sent 145128 tris sent 12315826 (real 1976790 mid 7409308 far 2929728) whole frame 74.2 ms
+far_high plants sent 170784 tris sent 9514112 (real 0 mid 5171488 far 4342624) whole frame 74.0 ms
+road_t plants sent 166990 tris sent 11576524 (real 1097482 mid 6645858 far 3833184) whole frame 74.4 ms
+wake_spot plants sent 193458 tris sent 12855354 (real 948344 mid 7375138 far 4531872) whole frame 67.2 ms
+landing plants sent 142959 tris sent 9776752 (real 1287504 mid 5095520 far 3393728) whole frame 57.6 ms
+map plants sent 0 tris sent 0 (real 0 mid 0 far 0) whole frame 27.2 ms

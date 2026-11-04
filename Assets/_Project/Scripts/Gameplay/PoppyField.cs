@@ -42,13 +42,20 @@ namespace YBR.Gameplay
             public Bounds Bounds;
             public float Radius;
             public float[] Ranks;
-            public Matrix4x4[][] World;
-            public MaterialPropertyBlock[] Blocks;
+            public Matrix4x4[] World;
+            public Vector4[] Data;
         }
 
         readonly List<Chunk> m_Chunks = new();
         readonly Material[] m_Looks = new Material[k_Tiers];
         readonly long[] m_TierTriangles = new long[k_Tiers];
+        // Each frame what the camera needs is gathered into full batches, a model at a time: far fewer draws than chunk by chunk.
+        readonly Matrix4x4[] m_BatchWorld = new Matrix4x4[k_Batch];
+        readonly Vector4[] m_BatchData = new Vector4[k_Batch];
+        MaterialPropertyBlock m_BatchBlock;
+        int m_BatchCount;
+        readonly List<Chunk>[] m_Visible = { new(), new(), new(), new(), new() };
+        Vector4 m_FarSettings;
         static readonly Plane[] s_Planes = new Plane[6];
         static readonly int k_PlantData = Shader.PropertyToID("_PlantData");
         static readonly int k_ThinStart = Shader.PropertyToID("_ThinStart");
@@ -106,11 +113,13 @@ namespace YBR.Gameplay
                 m_Material.enableInstancing = true;
             float jitter = m_Wander * 2f;
             float fadeEnd = m_Material.GetFloat(k_FadeEnd);
-            var ranges = new[] { new Vector4(-100f, m_RealUntil, jitter, 0f), new Vector4(m_RealUntil, m_MidUntil, jitter, 0f), new Vector4(m_MidUntil, fadeEnd + 100f, jitter, 0f) };
+            var ranges = new[] { new Vector4(-100f, m_RealUntil, jitter, 0f), new Vector4(m_RealUntil, m_MidUntil, jitter, 0f), new Vector4(m_MidUntil, fadeEnd + 100f, jitter, 1f) };
             for (int i = 0; i < k_Tiers; i++)
             {
                 m_Looks[i] = new Material(m_Material) { hideFlags = HideFlags.HideAndDontSave, enableInstancing = true };
                 m_Looks[i].SetVector(k_Tier, ranges[i]);
+                // Past the real plants nothing reads their exact depth closely; each pass over them is a frame's worth of vertices.
+                m_Looks[i].SetShaderPassEnabled("DepthOnly", i == 0);
             }
 
             // The builder wrote them chunk by chunk, each sorted by rank.
@@ -162,27 +171,15 @@ namespace YBR.Gameplay
 
         static Chunk MakeChunk(List<Matrix4x4> plants, List<Vector4> plantData, bool isBud)
         {
-            int batches = (plants.Count + k_Batch - 1) / k_Batch;
-            var chunk = new Chunk { IsBud = isBud, Ranks = new float[plants.Count], World = new Matrix4x4[batches][], Blocks = new MaterialPropertyBlock[batches] };
+            var chunk = new Chunk { IsBud = isBud, Ranks = new float[plants.Count], World = plants.ToArray(), Data = plantData.ToArray() };
             var min = Vector3.positiveInfinity;
             var max = Vector3.negativeInfinity;
-            for (int b = 0; b < batches; b++)
+            for (int i = 0; i < plants.Count; i++)
             {
-                int start = b * k_Batch, count = Mathf.Min(k_Batch, plants.Count - start);
-                var world = new Matrix4x4[count];
-                var data = new Vector4[count];
-                for (int i = 0; i < count; i++)
-                {
-                    chunk.Ranks[start + i] = plantData[start + i].x;
-                    world[i] = plants[start + i];
-                    data[i] = plantData[start + i];
-                    Vector3 root = world[i].GetColumn(3);
-                    min = Vector3.Min(min, root);
-                    max = Vector3.Max(max, root);
-                }
-                chunk.World[b] = world;
-                chunk.Blocks[b] = new MaterialPropertyBlock();
-                chunk.Blocks[b].SetVectorArray(k_PlantData, data);
+                chunk.Ranks[i] = plantData[i].x;
+                Vector3 root = plants[i].GetColumn(3);
+                min = Vector3.Min(min, root);
+                max = Vector3.Max(max, root);
             }
             // Room for the flower itself, grown far off, and the wind.
             chunk.Bounds = new Bounds((min + max) / 2f, max - min + new Vector3(2.4f, 3f, 2.4f));
@@ -206,6 +203,9 @@ namespace YBR.Gameplay
             LastDrawn = 0;
             LastTriangles = 0;
             System.Array.Clear(m_TierTriangles, 0, k_Tiers);
+            m_BatchBlock ??= new MaterialPropertyBlock();
+            foreach (var list in m_Visible)
+                list.Clear();
             foreach (var chunk in m_Chunks)
             {
                 if (!GeometryUtility.TestPlanesAABB(s_Planes, chunk.Bounds))
@@ -215,38 +215,97 @@ namespace YBR.Gameplay
                     continue;
                 float far = Vector3.Distance(chunk.Bounds.center, eye) + chunk.Radius;
                 if (near < m_RealUntil + m_Wander)
-                    Send(camera, chunk, chunk.IsBud ? m_Bud : m_Plant, 0, share);
+                    m_Visible[chunk.IsBud ? 1 : 0].Add(chunk);
                 if (near < m_MidUntil + m_Wander && far > m_RealUntil - m_Wander)
-                    Send(camera, chunk, chunk.IsBud ? m_MidBud : m_MidPlant, 1, share);
+                    m_Visible[chunk.IsBud ? 3 : 2].Add(chunk);
                 // Far off the buds are too small to matter.
                 if (far > m_MidUntil - m_Wander && !chunk.IsBud)
-                {
-                    // The share the shader keeps at the chunk's nearest point.
-                    float keep = share * Mathf.Lerp(1f, farKeep, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(thinStart, thinEnd, near))) + 0.02f;
-                    Send(camera, chunk, m_FarHead, 2, keep);
-                }
+                    m_Visible[4].Add(chunk);
             }
+            // The real plant costs most: only those truly within its reach go, plant by plant.
+            float realReach = m_RealUntil + m_Wander + 0.6f;
+            Gather(camera, m_Visible[0], m_Plant, 0, share, eye, realReach);
+            Gather(camera, m_Visible[1], m_Bud, 0, share, eye, realReach);
+            Gather(camera, m_Visible[2], m_MidPlant, 1, share, eye, 0f);
+            Gather(camera, m_Visible[3], m_MidBud, 1, share, eye, 0f);
+            m_FarSettings = new Vector4(thinStart, thinEnd, farKeep, share);
+            Gather(camera, m_Visible[4], m_FarHead, 2, -1f, eye, 0f);
         }
 
-        /// <summary>Draws a chunk's plants up to the rank <paramref name="keep"/>, in one tier's look.</summary>
-        void Send(Camera camera, Chunk chunk, Mesh mesh, int tier, float keep)
+        /// <summary>
+        /// Draws these chunks' plants as one model in full batches. <paramref name="keep"/>: up to which rank (below 0: by distance, as
+        /// the shader thins them). <paramref name="reach"/> above 0: only the plants this near.
+        /// </summary>
+        void Gather(Camera camera, List<Chunk> chunks, Mesh mesh, int tier, float keep, Vector3 eye, float reach)
         {
             if (mesh == null)
                 return;
-            int want = System.Array.BinarySearch(chunk.Ranks, keep);
-            if (want < 0)
-                want = ~want;
-            for (int b = 0; b < chunk.World.Length && want > 0; b++)
+            m_BatchCount = 0;
+            float reachSquared = reach * reach;
+            foreach (var chunk in chunks)
             {
-                int count = Mathf.Min(want, chunk.World[b].Length);
-                Graphics.DrawMeshInstanced(mesh, 0, m_Looks[tier], chunk.World[b], count, chunk.Blocks[b],
-                    ShadowCastingMode.Off, true, gameObject.layer, camera, LightProbeUsage.Off);
-                want -= count;
-                LastDrawn += count;
-                long triangles = count * (long)mesh.GetIndexCount(0) / 3;
-                LastTriangles += triangles;
-                m_TierTriangles[tier] += triangles;
+                float rank = keep;
+                if (keep < 0f)
+                {
+                    // The share the shader keeps at the chunk's nearest point.
+                    float near = Mathf.Sqrt(chunk.Bounds.SqrDistance(eye));
+                    rank = m_FarSettings.w * Mathf.Lerp(1f, m_FarSettings.z, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(m_FarSettings.x, m_FarSettings.y, near))) + 0.02f;
+                }
+                int want = System.Array.BinarySearch(chunk.Ranks, rank);
+                if (want < 0)
+                    want = ~want;
+                if (reach > 0f)
+                {
+                    for (int i = 0; i < want; i++)
+                    {
+                        var m = chunk.World[i];
+                        float dx = m.m03 - eye.x, dy = m.m13 - eye.y, dz = m.m23 - eye.z;
+                        if (dx * dx + dy * dy + dz * dz > reachSquared || OutOfView(m))
+                            continue;
+                        m_BatchWorld[m_BatchCount] = m;
+                        m_BatchData[m_BatchCount++] = chunk.Data[i];
+                        if (m_BatchCount == k_Batch)
+                            Flush(camera, mesh, tier);
+                    }
+                    continue;
+                }
+                int from = 0;
+                while (from < want)
+                {
+                    int count = Mathf.Min(want - from, k_Batch - m_BatchCount);
+                    System.Array.Copy(chunk.World, from, m_BatchWorld, m_BatchCount, count);
+                    System.Array.Copy(chunk.Data, from, m_BatchData, m_BatchCount, count);
+                    m_BatchCount += count;
+                    from += count;
+                    if (m_BatchCount == k_Batch)
+                        Flush(camera, mesh, tier);
+                }
             }
+            Flush(camera, mesh, tier);
+        }
+
+        /// <summary>Wholly outside the view, flower and all (a metre and a half round its root), by the four sides of the frustum.</summary>
+        static bool OutOfView(in Matrix4x4 plant)
+        {
+            var root = new Vector3(plant.m03, plant.m13, plant.m23);
+            for (int i = 0; i < 4; i++)
+                if (s_Planes[i].GetDistanceToPoint(root) < -1.5f)
+                    return true;
+            return false;
+        }
+
+        void Flush(Camera camera, Mesh mesh, int tier)
+        {
+            if (m_BatchCount == 0)
+                return;
+            m_BatchBlock.SetVectorArray(k_PlantData, m_BatchData);
+            Graphics.DrawMeshInstanced(mesh, 0, m_Looks[tier], m_BatchWorld, m_BatchCount, m_BatchBlock,
+                ShadowCastingMode.Off, true, gameObject.layer, camera, LightProbeUsage.Off);
+            LastDrawn += m_BatchCount;
+            long triangles = m_BatchCount * (long)mesh.GetIndexCount(0) / 3;
+            LastTriangles += triangles;
+            m_TierTriangles[tier] += triangles;
+            m_BatchCount = 0;
         }
     }
 }

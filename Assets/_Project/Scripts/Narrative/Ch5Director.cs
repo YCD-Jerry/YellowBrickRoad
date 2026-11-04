@@ -513,13 +513,33 @@ namespace YBR.Narrative
             if (index < 0)
                 yield break;
             var tree = m_RaftTrees[index];
+            // F reaches 3.2 m, his axe 1.13 m: he walks up to the trunk first, so the blade lands on it (N-56). Held only for the chopping.
+            SetPlayerControl(false);
+            yield return WalkUpToTree(index);
             yield return Face(Player, tree.position, 0.3f);
             if (index == 0)
                 m_Hud.Say(TinMan, L("ch5_tin_002"), 3f);
             var animator = m_TinBody.GetComponent<Animator>();
             for (int i = 0; i < 3; i++)
                 yield return Chop(animator, tree.position);
+            SetPlayerControl(true);
             yield return TreeComesDown(index);
+        }
+
+        /// <summary>On his own feet to the trunk's radius plus 0.9 m from the tree's middle, from wherever she pressed F.</summary>
+        IEnumerator WalkUpToTree(int index)
+        {
+            var tree = m_RaftTrees[index].position;
+            float radius = m_RaftTreeTrunks[index] is CapsuleCollider trunk ? trunk.radius * trunk.transform.lossyScale.x : 0.25f;
+            var away = Vector3.ProjectOnPlane(Player.position - tree, Vector3.up);
+            if (away.magnitude <= radius + 0.9f)
+                yield break;
+            m_Player.enabled = false;
+            var body = m_Player.GetComponent<CharacterController>();
+            body.enabled = false;
+            yield return Glide(Player, new[] { Grounded(tree + away.normalized * (radius + 0.9f)) }, 1.6f);
+            body.enabled = true;
+            m_Player.enabled = true;
         }
 
         /// <summary>Where in the clip the blade lands (as Chapter 4 sampled it) and how fast it plays.</summary>

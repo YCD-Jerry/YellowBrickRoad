@@ -894,7 +894,7 @@ namespace YBR.EditorTools
             root.transform.SetParent(parent);
             root.AddComponent<PoppyField>().Configure(plant, bud, midPlant, midBud, farHead, look, bed);
             BuildPoppyCarpet(parent, folder, look);
-            Debug.Log($"[YBR] Ch5 poppies: {plants.Count} plants, {plant.triangles.Length / 3} / {midPlant.triangles.Length / 3} / {farHead.triangles.Length / 3} triangles (bud {bud.triangles.Length / 3} / {midBud.triangles.Length / 3}), {plants.Count * (long)plant.triangles.Length / 3} in the whole field if all were the real plant");
+            Debug.Log($"[YBR] Ch5 poppies: {plants.Count} plants, {plant.triangles.Length / 3} / {midPlant.triangles.Length / 3} / {farHead.triangles.Length / 3} triangles, {plant.vertexCount} / {midPlant.vertexCount} / {farHead.vertexCount} vertices (bud {bud.triangles.Length / 3} / {midBud.triangles.Length / 3}), {plants.Count * (long)plant.triangles.Length / 3} in the whole field if all were the real plant");
             return plants.Count;
         }
 
@@ -995,9 +995,10 @@ namespace YBR.EditorTools
 
         /// <summary>
         /// The same plant in fewer triangles, by gathering its vertices into cells of <paramref name="cellSize"/> m (petal,
-        /// stamen and stem apart): same shape, same texture, same size. Each triangle takes one spot of the texture, where the
-        /// triangle it came from was: gathered corners from different parts of the map would streak across it (black and
-        /// green stripes in the shots). Only the triangles <paramref name="keep"/> allows, so the far one can be the head alone.
+        /// stamen and stem apart): same shape, same texture, same size. A triangle within one kind uses its cells' own vertices; one
+        /// between kinds takes a single spot of the texture of its own, or the corners would streak across the map (black
+        /// and green stripes in the shots). Vertices shared wherever they can be, since they are what the frame pays for. Only
+        /// the triangles <paramref name="keep"/> allows, so the far one can be the head alone.
         /// </summary>
         static Mesh SimplerPoppy(Mesh source, float cellSize, Texture2D map, System.Func<Vector3, bool> keep, string name, string folder)
         {
@@ -1005,10 +1006,12 @@ namespace YBR.EditorTools
             var normals = source.normals;
             var uvs = source.uv;
             var cells = new Dictionary<(int, int, int, int), List<int>>();
+            var kinds = new int[vertices.Length];
             for (int i = 0; i < vertices.Length; i++)
             {
                 var colour = map.GetPixelBilinear(uvs[i].x, uvs[i].y);
                 int kind = colour.r - Mathf.Max(colour.g, colour.b) > 0.08f ? 0 : colour.grayscale < 0.3f ? 1 : 2;
+                kinds[i] = kind;
                 var at = vertices[i] / cellSize;
                 var key = (Mathf.FloorToInt(at.x), Mathf.FloorToInt(at.y), Mathf.FloorToInt(at.z), kind);
                 if (!cells.TryGetValue(key, out var list))
@@ -1018,6 +1021,7 @@ namespace YBR.EditorTools
             var outV = new List<Vector3>();
             var outN = new List<Vector3>();
             var map2 = new int[vertices.Length];
+            var nearestUv = new List<Vector2>();
             foreach (var list in cells.Values)
             {
                 var middle = Vector3.zero;
@@ -1028,6 +1032,7 @@ namespace YBR.EditorTools
                     normal += normals[i];
                 }
                 middle /= list.Count;
+                nearestUv.Add(uvs[list.OrderBy(i => (vertices[i] - middle).sqrMagnitude).First()]);
                 foreach (int i in list)
                     map2[i] = outV.Count;
                 outV.Add(middle);
@@ -1036,6 +1041,7 @@ namespace YBR.EditorTools
             var finalV = new List<Vector3>();
             var finalN = new List<Vector3>();
             var finalU = new List<Vector2>();
+            var shared = new Dictionary<(int, int, int), int>();
             var corners = source.triangles;
             var kept = new List<int>();
             var seen = new HashSet<(int, int, int)>();
@@ -1049,13 +1055,20 @@ namespace YBR.EditorTools
                 var ordered = new[] { a, b, c }.OrderBy(i => i).ToArray();
                 if (!seen.Add((ordered[0], ordered[1], ordered[2])))
                     continue;
+                bool oneKind = kinds[corners[t]] == kinds[corners[t + 1]] && kinds[corners[t + 1]] == kinds[corners[t + 2]];
                 var spot = (uvs[corners[t]] + uvs[corners[t + 1]] + uvs[corners[t + 2]]) / 3f;
                 foreach (int corner in new[] { a, b, c })
                 {
-                    kept.Add(finalV.Count);
-                    finalV.Add(outV[corner]);
-                    finalN.Add(outN[corner]);
-                    finalU.Add(spot);
+                    var uv = oneKind ? nearestUv[corner] : spot;
+                    var key = (corner, Mathf.RoundToInt(uv.x * 8192f), Mathf.RoundToInt(uv.y * 8192f));
+                    if (!shared.TryGetValue(key, out int index))
+                    {
+                        shared[key] = index = finalV.Count;
+                        finalV.Add(outV[corner]);
+                        finalN.Add(outN[corner]);
+                        finalU.Add(uv);
+                    }
+                    kept.Add(index);
                 }
             }
             var mesh = new Mesh { name = name, indexFormat = UnityEngine.Rendering.IndexFormat.UInt16 };

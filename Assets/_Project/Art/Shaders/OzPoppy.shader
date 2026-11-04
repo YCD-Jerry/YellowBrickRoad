@@ -126,7 +126,8 @@ Shader "YBR/OzPoppy"
             float2 dir = normalize(_WindDirection.xz + float2(1e-4, 0));
             float t = _Time.y * _WindSpeed;
             float2 gp = rootWS.xz / max(_GustScale, 0.1) - dir * t * 0.32;
-            float g = Noise2(gp) * 0.65 + Noise2(gp * 2.3 + 7.1) * 0.35;
+            // Far off one noise does, and nobody walks there to lean from (_Tier.w).
+            float g = _Tier.w > 0.5 ? Noise2(gp) : Noise2(gp) * 0.65 + Noise2(gp * 2.3 + 7.1) * 0.35;
             float gust = smoothstep(0.35, 0.85, g);
             float sway = sin(t + dot(rootWS.xz, dir) * 0.35 + rootWS.x * 0.11) * 0.5 + 0.5;
             float h2 = height * height;
@@ -141,7 +142,7 @@ Shader "YBR/OzPoppy"
             int count = (int)_GrassPusherCount;
             for (int i = 0; i < 8; i++)
             {
-                if (i >= count)
+                if (i >= count || _Tier.w > 0.5)
                     break;
                 float4 walker = _GrassPushers[i];
                 float2 away = rootWS.xz - walker.xz;
