@@ -32,9 +32,10 @@ def side(butt_left):
     def x(t):
         return 64 + t * 100 if butt_left else W - 64 - t * 100
 
-    for t, length, rise, half in [(16.6, 2.6, 1.9, 0.11), (17.4, 2.2, -1.6, 0.09), (18.3, 1.8, 1.2, 0.07)]:
-        ex, ey = x(t + length * 0.7), 768 - rise * 100
-        d.polygon([(x(t - half), 768), (x(t + half), 768), (ex + 6, ey), (ex - 6, ey)], fill=BARK, outline=LINE)
+    # Thick enough to read at a distance and for Tripo to model: broken off about 0.15 m thick. The two below the axis stay short: this end lies on the far bank.
+    for t, end, rise, half in [(16.3, 19.1, 2.6, 0.17), (17.0, 18.9, -0.9, 0.13), (17.9, 19.6, 1.7, 0.11), (18.4, 19.7, -0.7, 0.09)]:
+        ex, ey = x(end), 768 - rise * 100
+        d.polygon([(x(t - half), 768), (x(t + half), 768), (ex + 8, ey), (ex - 8, ey)], fill=BARK, outline=LINE)
     ts = [i * 0.2 for i in range(int(LENGTH / 0.2) + 1)]
     top = [(x(t), 768 - radius(t) * 100) for t in ts]
     bottom = [(x(t), 768 + radius(t) * 100) for t in reversed(ts)]
@@ -51,7 +52,7 @@ def end(butt):
     d.ellipse([W / 2 - r, H / 2 - r, W / 2 + r, H / 2 + r], fill=CUT if butt else BARK, outline=LINE, width=3)
     if not butt:
         for dx, dy in [(0.9, -0.9), (-0.8, 0.5), (0.2, 1.1)]:
-            d.line([W / 2, H / 2, W / 2 + dx * 300, H / 2 + dy * 300], fill=LINE, width=14)
+            d.line([W / 2, H / 2, W / 2 + dx * 300, H / 2 + dy * 300], fill=BARK, width=60)
         q = TIP / 2 * 400
         d.ellipse([W / 2 - q, H / 2 - q, W / 2 + q, H / 2 + q], fill=CUT, outline=LINE, width=3)
     return im
@@ -62,11 +63,14 @@ def stump(turn):
     im = Image.new("RGB", (W, H), BACK)
     d = ImageDraw.Draw(im)
     top, half = 1100 - 0.8 * 400, BUTT / 2 * 400
-    d.polygon([(W / 2 - half, top), (W / 2 + half, top), (W / 2 + half + 40, 1000), (W / 2 + 440, 1100), (W / 2 - 440, 1100), (W / 2 - half - 40, 1000)], fill=BARK)
-    d.line([(W / 2 - half, top), (W / 2 - half - 40, 1000), (W / 2 - 440, 1100), (W / 2 + 440, 1100), (W / 2 + half + 40, 1000), (W / 2 + half, top)], fill=LINE, width=3)
+    d.polygon([(W / 2 - half, top), (W / 2 + half, top), (W / 2 + half + 40, 1100), (W / 2 - half - 40, 1100)], fill=BARK)
+    d.line([(W / 2 - half, top), (W / 2 - half - 40, 1100)], fill=LINE, width=3)
+    d.line([(W / 2 + half, top), (W / 2 + half + 40, 1100)], fill=LINE, width=3)
+    # Five thick roots, each a lobe from the trunk's foot out to the ground: the near ones in front, the far ones behind are the same shape.
     for i in range(5):
         u = math.sin(math.radians(turn * 90 + i * 72 + 15))
-        d.line([(W / 2 + u * half, 960), (W / 2 + u * 440, 1100)], fill=LINE, width=3)
+        foot, tip = W / 2 + u * half * 0.8, W / 2 + u * 440
+        d.polygon([(foot - 56, 1100 - 170), (foot + 56, 1100 - 170), (tip + 26, 1100), (tip - 26, 1100)], fill=BARK, outline=LINE)
     d.ellipse([W / 2 - half, top - 26, W / 2 + half, top + 26], fill=CUT, outline=LINE, width=3)
     return im
 

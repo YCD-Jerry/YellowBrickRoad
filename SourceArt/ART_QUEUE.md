@@ -2388,12 +2388,12 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 重建序章、第一章、地块 1，再通知大地图重建 World。
 
 ### [ART-234] 第四章树桥：枯树和配套树桩（给 Tripo）
-- 状态：已下单（2026-11-04，美术流水线）。用户 N-39：现在的树是一层膜、空心，树冠处理不好，改成枯树。要求详见 CHANNEL.md。底图 `concept/ref/ART-234/GUIDE_*.png`（`tools/deadtree_guides.py`，尺寸第四章确认）。
+- 状态：v1 尺寸通过但退回 v2（2026-11-04，美术流水线）：底图改粗枝和 5 条粗根，树皮要手绘质感；之后都用 `_v2_` 命名。用户 N-39：现在的树是一层膜、空心，树冠处理不好，改成枯树。要求详见 CHANNEL.md。底图 `concept/ref/ART-234/GUIDE_*.png`（`tools/deadtree_guides.py`，尺寸第四章确认）。
 - 输出：`concept/ART-234_deadtree_v1_side_a/side_b/butt/tip.png`、`ART-234_stump_v1_front/right/back/left.png`、`ART-234_cut_v1.png`；先交 side_a 和 stump_front。
 - 模型：`Assets/_Project/Art/Environment/Ch4/SM_DeadTree.fbx`（原点在断口中心，+y 沿树干，长 19.2 m；躺下时模型 -z 朝上，所以 side_a 的上方对应 -z）、`SM_DeadTreeStump.fbx`（原点在地面中心，断口朝上，高 0.8 m）。两个断面都投影同一张 `_cut`，保证对得上。到货告诉第四章路径，由它替换。碰撞：树干实心（第四章的走道碰撞体照旧），树桩实心。网格封闭、无破洞，单张贴图。
 
 ### [ART-233] 第五章的木筏（给 Tripo）
-- 状态：已下单（2026-11-04，美术流水线）。用户 N-42：现在的太基础、太小，放不下所有人，要 Tripo 做；不分段，三棵树砍完一次出现。要求详见 CHANNEL.md。底图 `concept/ref/ART-233/GUIDE_*.png`（`tools/raft_guides.py`，尺寸第五章确认）。
+- 状态：top 和 threequarter 通过（2026-11-04，美术流水线：6.42 × 4.50 m，12 根，三排木钉），等 side 和 bow。用户 N-42：现在的太基础、太小，放不下所有人，要 Tripo 做；不分段，三棵树砍完一次出现。要求详见 CHANNEL.md。底图 `concept/ref/ART-233/GUIDE_*.png`（`tools/raft_guides.py`，尺寸第五章确认）。
 - 输出：`concept/ART-233_raft_v1_top/side/bow/threequarter.png`；先交 top 和 threequarter。
 - 模型：6.4 × 4.5 m，甲板面 0.40 m，12 根直径约 0.38 m 的圆木顺长边，原点在底面中心，船头 +z，一个整体，放 `SM_Raft` 同路径。用木钉不用绳子：原著和旁白 `ch5_narr_raft` 都是 wooden pins，也不会有绳结硌脚。碰撞：第五章用一个 BoxCollider，实心。
 
