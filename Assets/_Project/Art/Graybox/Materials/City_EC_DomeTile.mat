@@ -114,6 +114,7 @@ Material:
     - _EnvironmentReflections: 1
     - _Fade: 0
     - _FogAmount: 1
+    - _Gems: 0
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0

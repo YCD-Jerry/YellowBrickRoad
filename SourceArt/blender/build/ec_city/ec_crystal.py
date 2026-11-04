@@ -12,6 +12,7 @@ TILE = 30.0      # metres of the mosaic glass per repeat
 def _shard(mb, cx, cy, r0, h, q, sides=6, th0=0.0, lean=(0.0, 0.0), twist=0.0, waist=0.36):
     """One crystal. h is to its shoulder; the slanted point goes on above that. Returns the point's height."""
     rng = random.Random(int(r0 * 97 + h * 13 + sides + th0 * 31))
+    first_vertex = len(mb.vx)
     # Unequal facets: each corner its own angle and its own reach.
     spans = [1.0 + rng.uniform(-0.28, 0.28) for _ in range(sides)]
     total = sum(spans)
@@ -46,7 +47,7 @@ def _shard(mb, cx, cy, r0, h, q, sides=6, th0=0.0, lean=(0.0, 0.0), twist=0.0, w
             # Panes drawn out upwards, along the crystal's grain.
             uv = [(u0 - width0 / 2 / TILE, pts[0][2] / (TILE * 4)), (u0 + width0 / 2 / TILE, pts[1][2] / (TILE * 4)),
                   (u0 + width1 / 2 / TILE, pts[2][2] / (TILE * 4)), (u0 - width1 / 2 / TILE, pts[3][2] / (TILE * 4))]
-            mb.face([mb.v(*p) for p in pts], "EC_Mosaic", uv=uv)
+            mb.face([mb.v(*p) for p in pts], "EC_Crystal", uv=uv)
 
     def ring(t, tall, out, mat):
         for k in range(sides):
@@ -58,10 +59,10 @@ def _shard(mb, cx, cy, r0, h, q, sides=6, th0=0.0, lean=(0.0, 0.0), twist=0.0, w
 
     if q >= 1:
         # The floors: thin pale lines, so that a hundred metres reads as a hundred metres.
-        gap = 6.0 if q >= 2 else 12.0
+        gap = 11.0 if q >= 2 else 22.0
         z = gap
         while z < h * 0.88:
-            ring(z / h, 0.14 if q >= 2 else 0.28, 0.03 if q >= 2 else 0.06, "EC_Trim")
+            ring(z / h, 0.1 if q >= 2 else 0.22, 0.03 if q >= 2 else 0.06, "EC_Gold")
             z += gap
         for k in range(sides):
             path = [corner(k, i / rows, 0.02) for i in range(rows + 1)]
@@ -87,7 +88,10 @@ def _shard(mb, cx, cy, r0, h, q, sides=6, th0=0.0, lean=(0.0, 0.0), twist=0.0, w
     apex = mb.v(ax, ay, az)
     for k in range(sides):
         a, b = corner(k, 1.0), corner(k + 1, 1.0)
-        mb.face([mb.v(*a), mb.v(*b), apex], "EC_Emerald")
+        mb.face([mb.v(*a), mb.v(*b), apex], "EC_Crystal")
+    spans = getattr(mb, "height_spans", [])
+    spans.append((first_vertex, len(mb.vx), az))
+    mb.height_spans = spans
     return az
 
 

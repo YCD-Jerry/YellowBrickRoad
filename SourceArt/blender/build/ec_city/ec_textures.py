@@ -1,8 +1,26 @@
-"""The city's own textures: dressed stone, window quarries and the dome's fish-scale tile. The scale: a tiling base colour, with a slightly different green on every scale and a thin gold-dark edge.
-Run: uv run --no-project --with pillow --with numpy python ec_textures.py <out_folder> <T_EC_Marble_BaseColor.png>"""
+"""The city's own textures: green marble in blocks, polished stone, the pavement with its rows of emeralds, window quarries, the dome's leaded glass, the
+crystals' insides and the fish-scale tile. All tile seamlessly. Made here, not from a photo, so they can be 2K and more and nothing repeats a stain.
+Run: uv run --no-project --with pillow --with numpy --with scipy python ec_textures.py <out_folder>"""
 import sys
 import numpy as np
 from PIL import Image
+
+# On this disk a write now and then fails with "Invalid argument" and works a moment later (something else has the file for an instant).
+_pil_save = Image.Image.save
+
+
+def _save_retrying(self, fp, *args, **kwargs):
+    import time
+    for attempt in range(12):
+        try:
+            return _pil_save(self, fp, *args, **kwargs)
+        except OSError:
+            if attempt == 11:
+                raise
+            time.sleep(4)
+
+
+Image.Image.save = _save_retrying
 
 SIZE = 1024
 COLS = 4          # scales across one repeat; the rows are staggered, so 4 rows of half height
@@ -48,81 +66,200 @@ under = np.clip((dist - 0.965) / 0.035, 0, 1)[..., None]
 rgb = rgb * (1 - under * 0.8)
 Image.fromarray((np.clip(rgb, 0, 1) * 255 + 0.5).astype(np.uint8)).save(out + "/T_EC_DomeScale_BaseColor.png")
 
-# ---- The windows: small diamond panes in dark lead, each pane its own green, a little lighter towards its middle.
-PANES = 4
-u = xx / SIZE * PANES
-v = yy / SIZE * PANES
-a = u + v
-b = u - v
-cell_a = np.floor(a)
-cell_b = np.floor(b)
-fa = a - cell_a
-fb = b - cell_b
-d = np.minimum(np.minimum(fa, 1 - fa), np.minimum(fb, 1 - fb))
-h = (cell_a * 12.9898 + cell_b * 78.233)
-# Tiling: the cell indices wrap with the repeat.
-ca = np.mod(cell_a, 2 * PANES)
-cb = np.mod(cell_b, 2 * PANES)
-pane_rng = np.random.default_rng(5).random((2 * PANES, 2 * PANES))
-pick2 = pane_rng[ca.astype(int), cb.astype(int)][..., None]
-dark_g = np.array([0.01, 0.16, 0.09])
-mid_g = np.array([0.03, 0.4, 0.2])
-light_g = np.array([0.32, 0.82, 0.5])
-pane = np.where(pick2 < 0.82, dark_g + (mid_g - dark_g) * (pick2 / 0.82), mid_g + (light_g - mid_g) * ((pick2 - 0.82) / 0.18))
-pane = pane * (0.82 + 0.5 * np.clip(d[..., None] * 3.0, 0, 1))
-lead = np.clip((0.045 - d) / 0.015, 0, 1)[..., None]
-pane = pane * (1 - lead) + np.array([0.06, 0.08, 0.05]) * lead
-Image.fromarray((np.clip(pane, 0, 1) * 255 + 0.5).astype(np.uint8)).save(out + "/T_EC_Quarries_BaseColor.png")
+# ---- Everything below tiles seamlessly: all its noise is made on a wrapped grid.
+from scipy.ndimage import gaussian_filter
 
-# ---- Dressed stone: fine veins from the marble photo's detail only, coursed blocks with thin joints, each block a shade its own.
-# One repeat is 4.8 m: two blocks of 2.4 x 1.2 in each of four courses, every other course moved half a block. Grey, for tinting.
-marble = np.asarray(Image.open(sys.argv[2]).convert("L").resize((SIZE, SIZE), Image.LANCZOS), dtype=np.float32) / 255.0
-from PIL import ImageFilter
-blur = np.asarray(Image.fromarray((marble * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(40)), dtype=np.float32) / 255.0
-veins = np.clip(0.5 + (marble - blur) * 1.5, 0, 1)
-# The same veins alone, for polished stone and mouldings: no blocks, no patchwork.
-polished = 0.82 + (veins - 0.5) * 0.5
-Image.fromarray((np.clip(polished, 0, 1) * 255 + 0.5).astype(np.uint8)).convert("RGB").save(out + "/T_EC_Veins_BaseColor.png")
-course = (yy / SIZE * 4).astype(int)
-across = xx / SIZE * 2 + np.where(course % 2 == 1, 0.5, 0.0)
+tau_ = 6.283185307
+
+
+def wnoise(n, sigma, seed):
+    a = gaussian_filter(np.random.default_rng(seed).standard_normal((n, n)).astype(np.float32), sigma, mode="wrap")
+    return a / (a.std() + 1e-6)
+
+
+def warp(a, dx, dy):
+    from scipy.ndimage import map_coordinates
+    n = a.shape[0]
+    yy_, xx_ = np.mgrid[0:n, 0:n].astype(np.float32)
+    return map_coordinates(a, [yy_ + dy, xx_ + dx], order=1, mode="grid-wrap")
+
+
+def veins(n, seed, scale=1.0):
+    """Marble's veins, 0-1: long lines running aslant, wandering, thickening and fading out, with thinner ones crossing them. Classic turbulence on a
+    sine, with whole periods across the repeat so it tiles. Never the closed loops that a noise's zero crossings make."""
+    r = n / 2048.0
+    yy_, xx_ = np.mgrid[0:n, 0:n].astype(np.float32)
+    g = np.random.default_rng(seed)
+    a0, b0 = int(g.integers(2, 4)), int(g.integers(1, 3))
+    wander = wnoise(n, 110 * r * scale, seed + 1) * 1.5 + wnoise(n, 34 * r * scale, seed + 2) * 0.55 + wnoise(n, 11 * r * scale, seed + 3) * 0.16
+    main = (1 - np.abs(np.sin(tau_ * (a0 * xx_ / n + b0 * yy_ / n) + wander))) ** (30.0 / max(r, 0.5))
+    main = main * np.clip(wnoise(n, 130 * r, seed + 4) * 0.9 + 0.55, 0, 1)
+    wander2 = wnoise(n, 70 * r * scale, seed + 5) * 1.3 + wnoise(n, 18 * r * scale, seed + 6) * 0.4
+    thin = (1 - np.abs(np.sin(tau_ * (-b0 * 2 * xx_ / n + a0 * 2 * yy_ / n) + wander2))) ** (70.0 / max(r, 0.5))
+    thin = thin * np.clip(wnoise(n, 90 * r, seed + 7) * 0.9 + 0.2, 0, 1)
+    return np.clip(main + thin * 0.6, 0, 1)
+
+
+def breccia(n, seed):
+    """Soft cloudy patches with a little edge to them, the way polished jade breaks up. 0-1, about 0.5."""
+    r = n / 2048.0
+    a = wnoise(n, 46 * r, seed) + wnoise(n, 15 * r, seed + 1) * 0.4
+    return np.clip(0.5 + np.tanh(a * 1.7) * 0.5, 0, 1)
+
+
+def normal_from(height, strength):
+    dx = (np.roll(height, -1, 1) - np.roll(height, 1, 1)) * 0.5
+    dy = (np.roll(height, -1, 0) - np.roll(height, 1, 0)) * 0.5
+    nx, ny = -dx * strength, dy * strength
+    nz = np.ones_like(height)
+    length = np.sqrt(nx * nx + ny * ny + nz * nz)
+    return np.dstack((nx / length, ny / length, nz / length)) * 0.5 + 0.5
+
+
+def save(name, arr):
+    Image.fromarray((np.clip(arr, 0, 1) * 255 + 0.5).astype(np.uint8)).save(out + "/" + name)
+
+
+def ramp(t, stops):
+    t = np.clip(t, 0, 1)
+    xs = [s[0] for s in stops]
+    return np.dstack([np.interp(t, xs, [s[1][c] for s in stops]) for c in range(3)]).astype(np.float32)
+
+
+N = 2048
+
+# ---- The windows: diamond panes, light enough for the room behind to show through. Alpha 0 on the lead, which the shader turns to gold.
+PANES = 4
+yy2, xx2 = np.mgrid[0:1024, 0:1024].astype(np.float32)
+u = xx2 / 1024 * PANES
+v = yy2 / 1024 * PANES
+a_, b_ = u + v, u - v
+cell_a, cell_b = np.floor(a_), np.floor(b_)
+fa, fb = a_ - cell_a, b_ - cell_b
+d = np.minimum(np.minimum(fa, 1 - fa), np.minimum(fb, 1 - fb))
+pick2 = np.random.default_rng(5).random((2 * PANES, 2 * PANES))[np.mod(cell_a, 2 * PANES).astype(int), np.mod(cell_b, 2 * PANES).astype(int)]
+pane = ramp(pick2, [(0.0, (0.08, 0.36, 0.22)), (0.7, (0.15, 0.5, 0.3)), (1.0, (0.4, 0.74, 0.48))])
+pane = pane * (0.86 + 0.34 * np.clip(d[..., None] * 3.0, 0, 1))
+lead = np.clip((0.038 - d) / 0.012, 0, 1)
+Image.fromarray((np.dstack((np.clip(pane, 0, 1), 1 - lead)) * 255 + 0.5).astype(np.uint8), "RGBA").save(out + "/T_EC_Quarries_BaseColor.png")
+
+# ---- Green marble, for the walls: ART-156's mottled jade in coursed blocks. One repeat is 4.8 m: two blocks of 2.4 x 1.2 in four courses,
+# every other course moved half a block. In full colour. Its joints go in the normal map too.
+yy3, xx3 = np.mgrid[0:N, 0:N].astype(np.float32)
+course = (yy3 / N * 4).astype(int)
+across = xx3 / N * 2 + np.where(course % 2 == 1, 0.5, 0.0)
 block = np.floor(across).astype(int) % 2
-tone = np.random.default_rng(3).random((4, 2)) * 0.09 - 0.045
-stone = 0.8 + (veins - 0.5) * 0.3 + tone[course, block]
-fx = across - np.floor(across)
-fy = yy / SIZE * 4 - course
-d_px = np.minimum(np.minimum(fx, 1 - fx) * SIZE / 2, np.minimum(fy, 1 - fy) * SIZE / 4)
-joint = np.clip((3.2 - d_px) / 2.0, 0, 1)
-arris = np.clip((9.0 - d_px) / 6.0, 0, 1) * (1 - joint)
-stone = stone * (1 - joint * 0.62) * (1 + arris * 0.05)
-Image.fromarray((np.clip(stone, 0, 1) * 255 + 0.5).astype(np.uint8)).convert("RGB").save(out + "/T_EC_Ashlar_BaseColor.png")
-# ---- Mosaic glass for the dome and the crystals: irregular emerald panes in thin gold leads (ART-160). One repeat, 12 x 12 cells.
-CELLS = 12
+fx, fy = across - np.floor(across), yy3 / N * 4 - course
+d_px = np.minimum(np.minimum(fx, 1 - fx) * N / 2, np.minimum(fy, 1 - fy) * N / 4)
+block_tone = np.random.default_rng(3).random((4, 2))[course, block]
+vein = veins(N, 31)
+fleck = breccia(N, 8)
+cloud = np.clip(0.5 + 0.28 * wnoise(N, 120, 12) + 0.12 * wnoise(N, 34, 13), 0, 1)
+t = np.clip(0.06 + 0.42 * cloud + 0.2 * fleck + 0.26 * block_tone, 0, 1)
+stone = ramp(t, [(0.0, (0.2, 0.42, 0.29)), (0.4, (0.32, 0.58, 0.41)), (0.72, (0.47, 0.71, 0.53)), (1.0, (0.67, 0.84, 0.68))])
+stone = stone * (1 - vein[..., None] * 0.62) + np.array((0.88, 0.94, 0.8), dtype=np.float32) * vein[..., None] * 0.62
+joint = np.clip((3.0 - d_px) / 2.0, 0, 1)
+arris = np.clip((10.0 - d_px) / 7.0, 0, 1) * (1 - joint)
+stone = stone * (1 - joint[..., None] * 0.68) * (1 + arris[..., None] * 0.08)
+save("T_EC_Ashlar_BaseColor.png", stone)
+save("T_EC_Ashlar_Normal.png", normal_from(gaussian_filter(1 - np.clip((6.0 - d_px) / 6.0, 0, 1), 0.8) + 0.02 * wnoise(N, 2, 40), 5.0))
+
+# ---- The same blocks in clean ivory, for the palace: taking the colour out of the green marble left dirty stains.
+course = (yy3 / N * 4).astype(int)
+ivory_t = np.clip(0.62 + 0.14 * wnoise(N, 120, 22) + 0.14 * (block_tone - 0.5), 0, 1)
+ivory = ramp(ivory_t, [(0.0, (0.72, 0.68, 0.56)), (0.6, (0.87, 0.83, 0.7)), (1.0, (0.96, 0.93, 0.82))])
+vein_i = veins(N, 26, 0.9)
+ivory = ivory * (1 - vein_i[..., None] * 0.2)
+ivory = ivory * (1 - joint[..., None] * 0.55) * (1 + arris[..., None] * 0.04)
+save("T_EC_AshlarPale_BaseColor.png", ivory)
+
+# ---- Polished stone with no blocks, grey, for tinting: ivory trim, verde, jade. Warm veins against a slight cloud.
+vein2 = veins(N, 51, 0.8)
+cloud2 = 0.5 + 0.24 * wnoise(N, 110, 52) + 0.1 * wnoise(N, 30, 53)
+polished = np.clip(0.8 + (cloud2 - 0.5) * 0.3 - vein2 * 0.26, 0, 1)
+save("T_EC_Veins_BaseColor.png", np.dstack((polished, polished * 0.985, polished * 0.95)))
+
+# ---- The pavement. Book XI: "a pavement of the same green marble, and where the blocks were joined together were rows of emeralds, set closely,
+# and glittering in the brightness of the sun." One repeat is 4.8 m: three blocks of 1.6 m a course, three courses, each moved a third.
+# Alpha is 1 on the emeralds, which the shader makes glitter.
+course = (yy3 / N * 3).astype(int)
+across = xx3 / N * 3 + course / 3.0
+block = np.floor(across).astype(int) % 3
+fx, fy = across - np.floor(across), yy3 / N * 3 - course
+to_x = np.minimum(fx, 1 - fx) * N / 3
+to_y = np.minimum(fy, 1 - fy) * N / 3
+vein3 = veins(N, 71)
+cloud3 = np.clip(0.5 + 0.24 * wnoise(N, 110, 72) + 0.1 * wnoise(N, 30, 73), 0, 1)
+tone3 = np.random.default_rng(9).random((3, 3))[course, block]
+t = np.clip(0.26 + 0.44 * cloud3 + 0.34 * tone3, 0, 1)
+pave = ramp(t, [(0.0, (0.2, 0.42, 0.31)), (0.5, (0.32, 0.56, 0.42)), (1.0, (0.5, 0.71, 0.56))])
+pave = pave * (1 - vein3[..., None] * 0.6) + np.array((0.93, 0.97, 0.86), dtype=np.float32) * vein3[..., None] * 0.6
+JOINT = 13.0        # half the row of emeralds, in texels: 6 cm wide
+BEAD = N / 4.8 * 0.062   # one every 6.2 cm
+# The beads along the horizontal joints, then along the vertical ones, whole numbers per repeat so they meet at the seam.
+per = round(N / BEAD)
+pitch = N / per
+hx = (xx3 + pitch / 2) % pitch - pitch / 2
+hy = np.minimum(fy, 1 - fy) * N / 3
+vy = (yy3 + pitch / 2) % pitch - pitch / 2
+vx = np.minimum(fx, 1 - fx) * N / 3
+r_h = np.hypot(hx, hy)
+r_v = np.hypot(vx, vy)
+horizontal = hy < vx
+r_bead = np.where(hy < vx, r_h, r_v)
+groove = np.minimum(hy, vx)
+in_row = groove < JOINT
+gold_edge = np.clip((JOINT + 2.5 - groove) / 2.5, 0, 1) * (groove >= JOINT - 0.5)
+gem_mask = np.clip((10.8 - r_bead) / 1.5, 0, 1) * in_row
+pave = pave * (1 - np.clip((JOINT + 1 - groove) / 2.0, 0, 1)[..., None]) + np.array((0.08, 0.2, 0.13), dtype=np.float32) * np.clip((JOINT + 1 - groove) / 2.0, 0, 1)[..., None]
+pave = pave * (1 - gold_edge[..., None] * 0.8) + np.array((0.86, 0.68, 0.32), dtype=np.float32) * gold_edge[..., None] * 0.8
+shade = np.clip(1 - r_bead / 11.0, 0, 1)
+gem_rgb = ramp(shade, [(0.0, (0.0, 0.22, 0.1)), (0.5, (0.03, 0.62, 0.28)), (0.85, (0.3, 0.95, 0.55)), (1.0, (0.85, 1.0, 0.88))])
+pave = pave * (1 - gem_mask[..., None]) + gem_rgb * gem_mask[..., None]
+Image.fromarray((np.dstack((np.clip(pave, 0, 1), gem_mask)) * 255 + 0.5).astype(np.uint8), "RGBA").save(out + "/T_EC_Pave_BaseColor.png")
+bump = np.clip(groove / JOINT, 0, 1) * 0.5
+bump = np.maximum(bump, gem_mask * (0.25 + 0.75 * np.sqrt(np.clip(1 - (r_bead / 11.0) ** 2, 0, 1))) * in_row)
+save("T_EC_Pave_Normal.png", normal_from(gaussian_filter(bump, 0.7), 5.0))
+
+# ---- The inside of the crystals: long fracture planes and soft clouds. Grey, tiling. The shader multiplies two looks along the refracted ray.
+n3 = 1024
+inner = np.clip(0.35 + 0.22 * wnoise(n3, 50, 81) + veins(n3, 82, 1.2) * 0.9 + 0.5 * veins(n3, 85, 0.6), 0, 1)
+save("T_EC_Inner_BaseColor.png", np.dstack((inner, inner, inner)))
+
+# ---- Leaded glass for the great dome (ART-160): long irregular emerald panes in thin gold came, every pane its own deep or bright green. One repeat
+# holds 22 x 22 cells. In full colour, alpha 0 on the came.
+n4 = 4096
+CELLS = 13
 g = np.random.default_rng(21)
-px = (np.arange(CELLS)[None, :] + g.random((CELLS, CELLS))) * SIZE / CELLS
-py = (np.arange(CELLS)[:, None] + g.random((CELLS, CELLS))) * SIZE / CELLS
-d1 = np.full((SIZE, SIZE), 1e12, dtype=np.float32)
-d2 = np.full((SIZE, SIZE), 1e12, dtype=np.float32)
-owner = np.zeros((SIZE, SIZE), dtype=np.int32)
+px4 = (np.arange(CELLS)[None, :] + 0.15 + g.random((CELLS, CELLS)) * 0.7) * n4 / CELLS
+py4 = (np.arange(CELLS)[:, None] + 0.15 + g.random((CELLS, CELLS)) * 0.7) * n4 / CELLS
+yy4, xx4 = np.mgrid[0:n4, 0:n4].astype(np.float32)
+d1 = np.full((n4, n4), 1e12, dtype=np.float32)
+d2 = np.full((n4, n4), 1e12, dtype=np.float32)
+owner = np.zeros((n4, n4), dtype=np.int32)
 for i in range(CELLS * CELLS):
-    x0, y0 = px.flat[i], py.flat[i]
-    for wx in (-SIZE, 0, SIZE):
-        for wy in (-SIZE, 0, SIZE):
+    x0, y0 = px4.flat[i], py4.flat[i]
+    for wx in (-n4, 0, n4):
+        for wy in (-n4, 0, n4):
             cx0, cy0 = x0 + wx, y0 + wy
-            if cx0 < -SIZE * 0.34 or cx0 > SIZE * 1.34 or cy0 < -SIZE * 0.34 or cy0 > SIZE * 1.34:
+            if cx0 < -n4 * 0.2 or cx0 > n4 * 1.2 or cy0 < -n4 * 0.2 or cy0 > n4 * 1.2:
                 continue
-            d = (xx - cx0) ** 2 + (yy - cy0) ** 2
-            closer = d < d1
-            d2 = np.where(closer, d1, np.minimum(d2, d))
-            owner = np.where(closer, i, owner)
-            d1 = np.where(closer, d, d1)
+            x_0, x_1 = max(int(cx0 - n4 * 0.34), 0), min(int(cx0 + n4 * 0.34), n4)
+            y_0, y_1 = max(int(cy0 - n4 * 0.34), 0), min(int(cy0 + n4 * 0.34), n4)
+            if x_0 >= x_1 or y_0 >= y_1:
+                continue
+            dd = (xx4[y_0:y_1, x_0:x_1] - cx0) ** 2 + (yy4[y_0:y_1, x_0:x_1] - cy0) ** 2
+            s1, s2, so = d1[y_0:y_1, x_0:x_1], d2[y_0:y_1, x_0:x_1], owner[y_0:y_1, x_0:x_1]
+            closer = dd < s1
+            s2[:] = np.where(closer, s1, np.minimum(s2, dd))
+            so[:] = np.where(closer, i, so)
+            s1[:] = np.where(closer, dd, s1)
 edge_px = (np.sqrt(d2) - np.sqrt(d1)) * 0.5
-tones = g.random(CELLS * CELLS)
-tone = tones[owner][..., None]
-low, midg, high = np.array([0.02, 0.3, 0.16]), np.array([0.035, 0.42, 0.23]), np.array([0.1, 0.6, 0.34])
-glass = np.where(tone < 0.72, low + (midg - low) * (tone / 0.72), midg + (high - midg) * ((tone - 0.72) / 0.28))
-# Each pane a little brighter towards its middle, like light through thick glass; a streak of colour across it.
-glass = glass * (0.82 + 0.42 * np.clip(edge_px[..., None] / 34.0, 0, 1))
-lead = np.clip((2.2 - edge_px) / 1.2, 0, 1)[..., None]
-glass = glass * (1 - lead) + np.array([0.72, 0.56, 0.22]) * lead
-Image.fromarray((np.clip(glass, 0, 1) * 255 + 0.5).astype(np.uint8)).save(out + "/T_EC_Mosaic_BaseColor.png")
+tone4 = g.random(CELLS * CELLS)[owner]
+glass = ramp(tone4, [(0.0, (0.01, 0.34, 0.19)), (0.5, (0.02, 0.46, 0.25)), (0.85, (0.05, 0.6, 0.33)), (1.0, (0.16, 0.74, 0.44))])
+# Hand-made glass: long faint streaks, the same way across a whole pane.
+streaks = 1 + 0.07 * gaussian_filter(np.random.default_rng(90).standard_normal((1024, 1024)).astype(np.float32), (2, 22), mode="wrap")[np.ix_(np.arange(n4) // 4, np.arange(n4) // 4)][..., None] * 12
+glass = glass * (0.8 + 0.46 * np.clip(edge_px[..., None] / 40.0, 0, 1)) * streaks
+came4 = np.clip((5.0 - edge_px) / 1.6, 0, 1)
+Image.fromarray((np.dstack((np.clip(glass, 0, 1), 1 - came4)) * 255 + 0.5).astype(np.uint8), "RGBA").save(out + "/T_EC_Mosaic_BaseColor.png")
 print("saved", out)

@@ -86,6 +86,11 @@ namespace YBR.EditorTools
             EditorUtility.SetDirty(dark);
             Metal("EmeraldGold", new Color(0.95f, 0.8f, 0.32f), 0.8f, 0.9f);
             WorldTile(Mat("Ch6_Carpet", new Color(0.14f, 0.44f, 0.26f)), "T_EC_Paving", 2.4f, 0.7f, new Color(0.72f, 0.86f, 0.76f));
+            if (City2Ready)
+            {
+                City2Pave(paving);
+                City2Pave(street);
+            }
             var halo = Mat("Ch6_OzHalo", new Color(0.7f, 1f, 0.8f));
             halo.shader = Shader.Find("YBR/OzHalo");
             EditorUtility.SetDirty(halo);

@@ -53,9 +53,12 @@ namespace YBR.EditorTools
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             SetupLighting(out var sun);
             OzLight(sun);           // REFERENCE_SAC B16: a hard, near-white sun, thin blue haze, clear sky
+            if (City2Ready)
+                City2Sky(sun);      // the city's own: warm haze, a soft sky, a green tint with the spectacles
 
             var environment = new GameObject("Environment");
             OzClouds.Build(environment.transform, 16, 220f, 72f, 14);     // fair-weather sky
+            OzClouds.Build(environment.transform, 31, 120f, 118f, 6);     // and some overhead: from the square, the ring alone left the sky bare
             var surface = environment.AddComponent<NavMeshSurface>();
             surface.agentTypeID = NavAgents.Dog();
             surface.collectObjects = CollectObjects.All;
@@ -157,6 +160,8 @@ namespace YBR.EditorTools
             volume.isGlobal = true;
             volume.sharedProfile = CreateVolumeProfile(k_Ch6VolumePath, 0f);       // Oz, in full colour
             OzPost(volume.sharedProfile);
+            if (City2Ready)
+                City2Post(volume.sharedProfile);
             var grade = volumeGo.AddComponent<ColorGrade>();
 
             var systems = new GameObject("Systems");
@@ -243,6 +248,7 @@ namespace YBR.EditorTools
             Set(director, "m_Lemonade", street.Lemonade);
 
             RoadClearance.Apply(scene);       // nothing stands on the yellow brick road (TEAM §9)
+            BakeCity2Probes(environment.transform);
             EditorSceneManager.SaveScene(scene, k_Ch6ScenePath);
             MenuBuilder.ApplySceneList();
             AssetDatabase.SaveAssets();

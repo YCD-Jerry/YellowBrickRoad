@@ -6,6 +6,7 @@
 // _Breakup lets the stone's own veins roughen its shine, so a polished wall doesn't reflect like plastic.
 // _Lift is light the city seems to give back to itself: no wall in the Emerald City falls to black, even with its back to the sun.
 // _FogAmount: under 1, the glass keeps its colour through the haze that greys a far tower (ART-090's towers glow from miles off).
+// _BumpMap, only with _TileSize: joints and veins that catch the light. _Gems: the map's alpha is the pavement's rows of emeralds, which glitter as she walks.
 Shader "YBR/OzCityStone"
 {
     Properties
@@ -24,6 +25,9 @@ Shader "YBR/OzCityStone"
         _Ao ("Baked occlusion", Range(0, 1)) = 1
         _Lift ("Light from the city itself", Color) = (0.1, 0.16, 0.13, 0)
         _FogAmount ("How much fog it takes", Range(0, 1)) = 1
+        [Normal] _BumpMap ("Normal map, when tiled by the world", 2D) = "bump" {}
+        _BumpScale ("Normal strength", Float) = 0
+        _Gems ("Glitter where the map's alpha is 1", Range(0, 1)) = 0
     }
     SubShader
     {
@@ -48,9 +52,13 @@ Shader "YBR/OzCityStone"
             float _Ao;
             half4 _Lift;
             float _FogAmount;
+            float _BumpScale;
+            float _Gems;
         CBUFFER_END
         TEXTURE2D(_BaseMap);
         SAMPLER(sampler_BaseMap);
+        TEXTURE2D(_BumpMap);
+        SAMPLER(sampler_BumpMap);
         ENDHLSL
 
         Pass
@@ -63,8 +71,11 @@ Shader "YBR/OzCityStone"
             #pragma fragment Frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
-            #pragma multi_compile _ _FORWARD_PLUS
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
+            #pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
+            #pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
+            #pragma multi_compile_fragment _ _REFLECTION_PROBE_ATLAS
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             #pragma multi_compile_fog
@@ -112,15 +123,30 @@ Shader "YBR/OzCityStone"
                 UNITY_SETUP_INSTANCE_ID(input);
                 float3 n = normalize(input.normalWS);
                 float2 uv = input.uv;
+                float3 tangent = float3(1, 0, 0), bitangent = float3(0, 1, 0);
                 if (_TileSize > 0.0)
                 {
                     float3 across = abs(n);
-                    float2 world = across.y >= across.x && across.y >= across.z ? input.positionWS.xz
-                        : across.x >= across.z ? input.positionWS.zy
-                        : input.positionWS.xy;
+                    float2 world = input.positionWS.xy;
+                    if (across.y >= across.x && across.y >= across.z)
+                    {
+                        world = input.positionWS.xz;
+                        bitangent = float3(0, 0, 1);
+                    }
+                    else if (across.x >= across.z)
+                    {
+                        world = input.positionWS.zy;
+                        tangent = float3(0, 0, 1);
+                    }
                     uv = world / _TileSize;
                 }
-                half3 tex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv).rgb;
+                half4 sampled = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv);
+                half3 tex = sampled.rgb;
+                if (_BumpScale > 0.0 && _TileSize > 0.0)
+                {
+                    half3 bump = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, uv), _BumpScale);
+                    n = normalize(tangent * bump.x + bitangent * bump.y + n * max(bump.z, 0.01));
+                }
                 if (_Fade > 0.0)
                 {
                     // Keep the veins, lose the patchwork: the local tone is swapped for the whole texture's.
@@ -151,6 +177,15 @@ Shader "YBR/OzCityStone"
                 surface.alpha = 1;
                 float facing = 1.0 - saturate(dot(n, view));
                 surface.emission = _Emission.rgb + _Glow.rgb * pow(facing, _GlowPower) * input.occlusion;
+                half gem = sampled.a * _Gems;
+                if (gem > 0.001)
+                {
+                    // Every emerald its own moment to catch the sun, as the eye moves. 77 of them to a repeat (ec_textures.py).
+                    float seed = frac(sin(dot(floor(uv * 77.0), float2(12.9898, 78.233))) * 43758.5453);
+                    half flash = pow(saturate(sin(dot(view, float3(37.0, 53.0, 41.0)) * 2.2 + seed * 6.283) * 0.5 + 0.5), 28.0);
+                    surface.smoothness = lerp(surface.smoothness, 0.96, gem);
+                    surface.emission += gem * (half3(0.02, 0.42, 0.17) * 0.35 + half3(0.8, 1.0, 0.8) * flash * 3.5);
+                }
 
                 half4 color = UniversalFragmentPBR(data, surface);
                 // Baked occlusion also darkens direct light a little: past the shadow distance nothing else would.

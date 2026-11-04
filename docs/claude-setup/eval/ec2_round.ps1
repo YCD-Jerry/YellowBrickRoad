@@ -1,6 +1,6 @@
 # The Emerald City's rebuild, a round: take the editor, bring the new FBX in, rebuild Chapter 6, take shots, hand back.
 # Waits at most 40 minutes for the lock, holding nothing; holds the lock 25 minutes at most (TEAM 6.11).
-param([switch]$NoBuild, [string]$Shots = 'D:\GameDev\_eval\ec2_shots.cs')
+param([switch]$NoBuild, [string]$Shots = 'D:\GameDev\_eval\ec2_shots2.cs', [string]$Before = '')
 $lockf='D:\GameDev\_eval\editor.lock'; $got=$false; $tag='EC2 round'
 for ($i=0;$i -lt 800;$i++){
   if (-not (Test-Path $lockf)) {
@@ -21,6 +21,7 @@ $deadline=(Get-Date).AddMinutes(25)
 $env:UNITY_PROJECT_PATH='D:\GameDev\YellowBrickRoad'
 function Release { unity command script eval_file --file D:\GameDev\_eval\save_named.cs; unity command script eval_file --file D:\GameDev\_eval\hand_back.cs; Remove-Item $lockf -Force; "released $(Get-Date -Format s)" }
 try {
+  if ($Before) { uv run --no-project python $Before; if ($LASTEXITCODE -ne 0) { "BEFORE FAILED"; return } }
   $art='D:\GameDev\YellowBrickRoad\Assets\_Project\Art\Environment\Ch6\City'
   New-Item -ItemType Directory -Force $art | Out-Null
   Copy-Item 'D:\GameDev\_wip\ec2\City\*' $art -Force

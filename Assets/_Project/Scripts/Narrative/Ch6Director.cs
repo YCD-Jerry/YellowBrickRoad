@@ -179,6 +179,7 @@ namespace YBR.Narrative
             if (volume != null)
                 volume.profile.TryGet(out m_Adjustments);
             m_Grade.SetSaturation(0f);
+            Shader.SetGlobalFloat(k_SpectacledSky, 0f);
             foreach (var leaf in m_PalaceLeaves)
                 leaf.localRotation = Quaternion.identity;
 
@@ -502,23 +503,28 @@ namespace YBR.Narrative
             follower.Stay();
         }
 
+        /// <summary>OzEmeraldSky.hlsl: 1 is the sky through green glass.</summary>
+        static readonly int k_SpectacledSky = Shader.PropertyToID("_EC_Spectacled");
+
         /// <summary>The spectacles' tint (book X: "everything was green") comes on or goes off over a moment.</summary>
         IEnumerator Tint(bool on, float seconds)
         {
             var fromFilter = m_Adjustments != null ? m_Adjustments.colorFilter.value : Color.white;
-            var toFilter = on ? new Color(0.84f, 1f, 0.86f) : Color.white;
-            float fromSat = on ? 0f : 12f, toSat = on ? 12f : 0f;
+            var toFilter = on ? new Color(0.94f, 1f, 0.94f) : Color.white;
+            float fromSat = on ? 0f : 10f, toSat = on ? 10f : 0f;
             for (float t = 0f; t < seconds; t += Time.deltaTime)
             {
                 float k = Mathf.SmoothStep(0f, 1f, t / seconds);
                 if (m_Adjustments != null)
                     m_Adjustments.colorFilter.value = Color.Lerp(fromFilter, toFilter, k);
                 m_Grade.SetSaturation(Mathf.Lerp(fromSat, toSat, k));
+                Shader.SetGlobalFloat(k_SpectacledSky, on ? k : 1f - k);
                 yield return null;
             }
             if (m_Adjustments != null)
                 m_Adjustments.colorFilter.value = toFilter;
             m_Grade.SetSaturation(toSat);
+            Shader.SetGlobalFloat(k_SpectacledSky, on ? 1f : 0f);
             m_Spectacled = on;
         }
 

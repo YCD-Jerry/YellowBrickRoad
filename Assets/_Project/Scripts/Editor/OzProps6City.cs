@@ -62,35 +62,66 @@ namespace YBR.EditorTools
                     EditorUtility.SetDirty(m);
                     return m;
                 }
-                var ashlar = Art(k_City2Art + "/T_EC_Ashlar_BaseColor.png");
-                Stone("EC_Marble", ashlar, new Color(0.34f, 0.72f, 0.5f), 4.8f, 0.62f);
-                var veins = Art(k_City2Art + "/T_EC_Veins_BaseColor.png");
-                var jade = Stone("EC_Jade", veins, new Color(0.42f, 0.9f, 0.62f), 7f, 0.8f);
-                jade.SetColor("_Glow", new Color(0.12f, 0.6f, 0.36f));
+                Material Glass(string name, Texture2D map, Color tint, float gradient, float innerTile, float depth, float gainBody, float gainInner, float reflect, float spec, float specPower, float rim, float through, float fog)
+                {
+                    var m = Mat("City_" + name, tint);
+                    m.shader = Shader.Find("YBR/OzEmeraldGlass");
+                    m.SetTexture("_BaseMap", map);
+                    m.SetColor("_BaseColor", tint.gamma);
+                    m.SetFloat("_Gradient", gradient);
+                    m.SetTexture("_Inner", Art(k_City2Art + "/T_EC_Inner_BaseColor.png"));
+                    m.SetFloat("_InnerTile", innerTile);
+                    m.SetFloat("_Depth", depth);
+                    m.SetFloat("_BodyGain", gainBody);
+                    m.SetFloat("_InnerGain", gainInner);
+                    m.SetFloat("_Reflect", reflect);
+                    m.SetFloat("_Spec", spec);
+                    m.SetFloat("_SpecPower", specPower);
+                    m.SetFloat("_Rim", rim);
+                    m.SetFloat("_Through", through);
+                    m.SetFloat("_FogAmount", fog);
+                    m.SetFloat("_Room", 0f);
+                    m.SetColor("_Emission", Color.black);
+                    m.SetColor("_Came", new Color(1f, 0.74f, 0.32f));
+                    s_City2Materials[name] = m;
+                    EditorUtility.SetDirty(m);
+                    return m;
+                }
+                var ashlar = City2Texture(k_City2Art + "/T_EC_Ashlar_BaseColor.png", false, 2048);
+                var ashlarBump = City2Texture(k_City2Art + "/T_EC_Ashlar_Normal.png", true, 2048);
+                var marble = Stone("EC_Marble", ashlar, Color.white, 4.8f, 0.7f);
+                marble.SetTexture("_BumpMap", ashlarBump);
+                marble.SetFloat("_BumpScale", 1f);
+                var veins = City2Texture(k_City2Art + "/T_EC_Veins_BaseColor.png", false, 2048);
+                var jade = Stone("EC_Jade", veins, new Color(0.3f, 0.78f, 0.42f), 7f, 0.82f);
+                jade.SetColor("_Glow", new Color(0.08f, 0.42f, 0.22f));
                 jade.SetFloat("_GlowPower", 2.4f);
-                Stone("EC_Trim", veins, new Color(1.02f, 1.04f, 0.88f), 3f, 0.55f);
-                Stone("EC_Ivory", ashlar, new Color(1f, 1.02f, 0.9f), 4.8f, 0.6f);
-                Stone("EC_Verde", Art(k_City2Art + "/T_EC_Veins_BaseColor.png"), new Color(0.08f, 0.36f, 0.21f), 3f, 0.86f);
+                Stone("EC_Trim", veins, new Color(1.04f, 0.97f, 0.78f), 3f, 0.6f);
+                var ivory = Stone("EC_Ivory", City2Texture(k_City2Art + "/T_EC_AshlarPale_BaseColor.png", false, 2048), Color.white, 4.8f, 0.62f);
+                ivory.SetTexture("_BumpMap", ashlarBump);
+                ivory.SetFloat("_BumpScale", 1f);
+                Stone("EC_Verde", veins, new Color(0.04f, 0.34f, 0.17f), 3f, 0.88f);
                 Stone("EC_Deep", Texture2D.whiteTexture, new Color(0.025f, 0.1f, 0.07f), 0f, 0.4f);
-                // Not fully metal: with nothing bright to reflect, pure metal goes black against a deep sky.
-                var gold = Stone("EC_Gold", Texture2D.whiteTexture, new Color(1f, 0.66f, 0.2f), 0f, 0.74f);
-                gold.SetFloat("_Metallic", 0.55f);
-                gold.SetColor("_Emission", new Color(0.2f, 0.13f, 0.03f));
-                var glass = Stone("EC_Glass", Art(k_City2Art + "/T_EC_Quarries_BaseColor.png"), new Color(0.75f, 0.95f, 0.8f), 0f, 0.93f);
+                // Real metal now that the probes give it a sky to reflect, with a little warmth of its own in the shade.
+                var gold = Stone("EC_Gold", Texture2D.whiteTexture, new Color(1f, 0.68f, 0.24f), 0f, 0.76f);
+                gold.SetFloat("_Metallic", 0.85f);
+                gold.SetColor("_Emission", new Color(0.08f, 0.05f, 0.012f));
+                var quarries = City2Texture(k_City2Art + "/T_EC_Quarries_BaseColor.png", false, 1024);
+                var glass = Glass("EC_Glass", quarries, Color.white, 0f, 12f, 0.5f, 0.9f, 0f, 1.5f, 10f, 500f, 0.1f, 0f, 1f);
                 glass.SetTextureScale("_BaseMap", new Vector2(0.7f, 0.7f));
-                glass.SetColor("_Emission", new Color(0.03f, 0.13f, 0.08f));
-                var emerald = Stone("EC_Emerald", Texture2D.whiteTexture, new Color(0.008f, 0.34f, 0.13f), 0f, 0.96f);
-                emerald.SetColor("_Emission", new Color(0.01f, 0.2f, 0.08f));
-                emerald.SetColor("_Glow", new Color(0.16f, 0.95f, 0.45f));
-                emerald.SetFloat("_GlowPower", 2.6f);
-                emerald.SetFloat("_FogAmount", 0.5f);
-                emerald.SetFloat("_Ao", 0.3f);
+                glass.SetFloat("_Room", 1f);
+                var emerald = Glass("EC_Emerald", Texture2D.whiteTexture, new Color(0.012f, 0.52f, 0.2f), 0f, 1.1f, 0.06f, 1.5f, 1.1f, 1.2f, 24f, 300f, 1.3f, 1.2f, 0.5f);
+                emerald.SetColor("_Pale", new Color(0.46f, 1f, 0.66f).gamma);
+                emerald.SetColor("_Emission", new Color(0.004f, 0.07f, 0.03f));
                 Stone("EC_DomeTile", Art(k_City2Art + "/T_EC_DomeScale_BaseColor.png"), Color.white, 0f, 0.82f);
-                var mosaic = Stone("EC_Mosaic", Art(k_City2Art + "/T_EC_Mosaic_BaseColor.png"), Color.white, 0f, 0.68f);
-                mosaic.SetColor("_Emission", new Color(0.02f, 0.16f, 0.09f));
-                mosaic.SetColor("_Glow", new Color(0.14f, 0.75f, 0.42f));
-                mosaic.SetFloat("_GlowPower", 2.2f);
-                mosaic.SetFloat("_FogAmount", 0.35f);
+                var mosaic = Glass("EC_Mosaic", City2Texture(k_City2Art + "/T_EC_Mosaic_BaseColor.png", false, 4096), new Color(1.25f, 1.25f, 1.25f), 0f, 30f, 3.5f, 1.25f, 0.5f, 1.1f, 1.6f, 900f, 0.4f, 0.9f, 0.3f);
+                mosaic.SetColor("_Pale", new Color(0.4f, 1f, 0.62f).gamma);
+                mosaic.SetColor("_Emission", new Color(0.004f, 0.045f, 0.02f));
+                var crystal = Glass("EC_Crystal", Texture2D.whiteTexture, Color.white, 1f, 26f, 3.5f, 1.25f, 1.1f, 0.7f, 5f, 600f, 0.45f, 0.9f, 0.14f);
+                crystal.SetColor("_Deep", new Color(0.004f, 0.14f, 0.07f).gamma);
+                crystal.SetColor("_Mid", new Color(0.012f, 0.38f, 0.18f).gamma);
+                crystal.SetColor("_Pale", new Color(0.12f, 0.8f, 0.42f).gamma);
+                crystal.SetColor("_Emission", new Color(0.004f, 0.04f, 0.02f));
                 foreach (var m in s_City2Materials.Values)
                     EditorUtility.SetDirty(m);
             }

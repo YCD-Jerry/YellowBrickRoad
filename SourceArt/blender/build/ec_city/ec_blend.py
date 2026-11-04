@@ -155,6 +155,12 @@ def look_materials():
             b.inputs["Roughness"].default_value = 0.05
             b.inputs["Emission Color"].default_value = (0.0, 0.7, 0.22, 1)
             b.inputs["Emission Strength"].default_value = 0.22
+        elif name == "EC_Crystal":
+            b = _principled(m)
+            b.inputs["Base Color"].default_value = (0.05, 0.6, 0.3, 1)
+            b.inputs["Roughness"].default_value = 0.08
+            b.inputs["Emission Color"].default_value = (0.1, 0.9, 0.45, 1)
+            b.inputs["Emission Strength"].default_value = 0.3
         elif name == "EC_Mosaic":
             mosaic = ROOT + "/SourceArt/blender/build/ec_city/out/T_EC_Mosaic_BaseColor.png"
             _stone(m, bpy.data.images.load(mosaic), (1, 1, 1), 1.0, 0.1)

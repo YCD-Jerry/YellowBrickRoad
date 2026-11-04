@@ -331,6 +331,32 @@ def bake_ao(ob, samples=12, distance=4.0):
     bpy.ops.object.bake(type="AO", use_clear=True)
 
 
+def height_in_green(ob, mb):
+    """The vertices' colour: red is the baked occlusion (1 where none was baked), green how far up its own shard, or else its own part, a vertex is.
+    Written as sRGB bytes, which is what the FBX carries and what Unity's shaders read."""
+    me = ob.data
+    attr = me.color_attributes.get("Col")
+    if attr is None:
+        attr = me.color_attributes.new("Col", "BYTE_COLOR", "POINT")
+        attr.data.foreach_set("color_srgb", [1.0] * (4 * len(me.vertices)))
+        me.color_attributes.active_color = attr
+    values = [0.0] * (4 * len(me.vertices))
+    attr.data.foreach_get("color_srgb", values)
+    zs = [v.co.z for v in me.vertices]
+    if not zs:
+        return
+    low, high = min(zs), max(zs)
+    span = max(high - low, 1e-3)
+    for i, z in enumerate(zs):
+        values[i * 4 + 1] = (z - low) / span
+    if len(me.vertices) == len(mb.vx):
+        for first, last, top in getattr(mb, "height_spans", []):
+            for i in range(first, last):
+                values[i * 4 + 1] = max(0.0, min(1.0, zs[i] / max(top, 1e-3)))
+    attr.data.foreach_set("color_srgb", values)
+    me.update()
+
+
 def export(folder):
     os.makedirs(folder, exist_ok=True)
     jobs = [(p, PARTS[p][0], PARTS[p][1], LEVELS.get(p, (1, 0))) for p in PARTS] + [(p, e[0], e[1], e[2]) for p, e in EXTRA.items()]
@@ -352,6 +378,7 @@ def export(folder):
             ob = B.to_object(mb, mats)
             if q >= 1:
                 bake_ao(ob, distance=5.0 if q >= 2 else 8.0)
+            height_in_green(ob, mb)
             obs.append(ob)
             if i == 0 and hasattr(mb, "jets"):
                 # The fountain's mouths, for Chapter 5's water. Empties so they can be seen in the model; the JSON is the sure list, in
