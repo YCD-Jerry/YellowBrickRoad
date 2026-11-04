@@ -2402,7 +2402,7 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 输出：`concept/ART-235_citygate_v1_front/back/side.png`、`ART-235_leaves_v1_outside/inside.png`；先交 front 和 leaves_outside。
 - 模型：框走 Tripo，放第五章指定路径，原点在地面中心，总宽 10.84 m、总高 9 m，翼厚 4.25 m（z ±2.13）。门板不走 Tripo：按同一条拱线挤出 0.5 m 厚的板子贴这两张图（和房子门板同样做法），两扇分开，原点在转轴底部（x ±2.15，z 0.45），这样尺寸才严格一致。两翼按 `SM_EC_WallSegment` 实测：实心墙顶 6.6 m，只有墙的翡翠尖到 8 m。碰撞：框和门板实心。
 - 第五章确认（2026-11-04）：门板拱线比门洞外扩 5 cm，从背后压住门套，转轴 x ±2.20、z 0.45，两扇在中缝互相压约 1 cm；门房内侧保持 ±3。
-- 另加 `SM_EC_GateBell`（Tripo）：铃身直径约 0.3 m，拉绳垂到手边，总高约 1.2 m，原点在顶部挂点；第五章挂在东门柱南面（约 x 2.6~3.4、y 2.5），第六章按 F 拉铃。不实心。图：`concept/ART-235_gatebell_v1_front/side.png`。
+- 另加 `SM_EC_GateBell`（Tripo）：铃身直径约 0.3 m，拉绳垂到手边，总高约 1.2 m，原点在贴墙的挂点；第五章挂在东门柱南面（z -2.72，第五章确认门柱不收回，x 2.6~3.4、y 2.5），第六章按 F 拉铃。不实心。图：`concept/ART-235_gatebell_v1_front/side.png`。
 
 ### [ART-236] 第五章结尾第一页（代替 ART-185b）
 - 状态：v1 退回局部 v2（2026-11-04，美术流水线）：人物背对路走，要朝路；托托、铁皮人的脸和帽环、多萝西抬头、稻草人的眼睛；输出 `concept/ART-236_ch5_end1_v2.png`。配 `ch5_end_1`，要求详见 CHANNEL.md。五人沿河边草地走回黄砖路，一侧大河，身后罂粟花田。不出现田鼠、女王、哨子、小推车、野猫，狮子不昏迷（N-48）。
