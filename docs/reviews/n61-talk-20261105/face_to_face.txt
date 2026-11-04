@@ -1,0 +1,38 @@
+Face to face: 11 speakers with no body or head.
+Ch0_Prologue:
+  no StoryDirector: its lines go through Hud.Say and face nobody
+Ch1_FirstDay:
+  ok dorothy: Dorothy, head mixamorig:Head
+  ok witch_north: WitchOfTheNorth, head mixamorig:Head
+  ok munchkin: Munchkin2, head mixamorig:Head
+Ch2_Scarecrow:
+  ok dorothy: Dorothy, head mixamorig:Head
+  ok scarecrow: Scarecrow, head mixamorig:Head
+Ch3_TinWoodman:
+  ok dorothy: Dorothy, head mixamorig:Head
+  ok tinman: TinWoodman, head mixamorig:Head
+  ok scarecrow: Scarecrow, head mixamorig:Head
+  NO BODY groan (a voice? then use Monologue; a person? add it to TalkBodyOf)
+Ch4_CowardlyLion:
+  ok dorothy: Dorothy, head mixamorig:Head
+  NO BODY lion (a voice? then use Monologue; a person? add it to TalkBodyOf)
+  NO BODY tinman (a voice? then use Monologue; a person? add it to TalkBodyOf)
+  NO BODY scarecrow (a voice? then use Monologue; a person? add it to TalkBodyOf)
+  NO BODY growl (a voice? then use Monologue; a person? add it to TalkBodyOf)
+Ch5_PoppyField:
+  ok dorothy: Dorothy, head mixamorig:Head
+  NO BODY lion (a voice? then use Monologue; a person? add it to TalkBodyOf)
+  NO BODY tinman (a voice? then use Monologue; a person? add it to TalkBodyOf)
+  NO BODY scarecrow (a voice? then use Monologue; a person? add it to TalkBodyOf)
+  NO BODY stork (a voice? then use Monologue; a person? add it to TalkBodyOf)
+Ch6_EmeraldCity:
+  ok dorothy: Dorothy, head mixamorig:Head
+  ok guardian: EC_GateGuardian, head mixamorig:Head
+  ok soldier: EC_Soldier, head mixamorig:Head
+  ok maid: EC_Maid, head mixamorig:Head
+  NO HEAD oz: Eyes, no animator (only looked at)
+  ok child: EC_Child, head mixamorig:Head
+  NO BODY seller (a voice? then use Monologue; a person? add it to TalkBodyOf)
+  ok lion: Lion, head tripo::Head_0
+  ok tinman: TinWoodman, head mixamorig:Head
+  ok scarecrow: Scarecrow, head mixamorig:Head

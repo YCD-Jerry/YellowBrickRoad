@@ -70,6 +70,13 @@ namespace YBR.Gameplay
         };
 
         /// <summary>The temper a companion's name suggests (Toto, Scarecrow, TinWoodman/TinMan, Lion).</summary>
+        /// <summary>Toto, the Scarecrow, the Tin Woodman or the Lion, by name.</summary>
+        public static bool IsCompanionName(string name)
+        {
+            name = name.ToLowerInvariant();
+            return name.Contains("toto") || name.Contains("scarecrow") || name.Contains("tin") || name.Contains("lion");
+        }
+
         public static Temper FromName(string name)
         {
             name = name.ToLowerInvariant();

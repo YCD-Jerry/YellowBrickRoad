@@ -125,6 +125,19 @@ namespace YBR.Narrative
         static LocalizedString TinMan => L("ch6_spk_tinman");
         static LocalizedString Scarecrow => L("ch6_spk_scarecrow");
 
+        public override Transform TalkBodyOf(string role) => role switch
+        {
+            "scarecrow" => m_Scarecrow,
+            "tinman" => m_TinMan,
+            "lion" => m_Lion,
+            "guardian" => m_Guardian,
+            "soldier" => m_Soldier,
+            "maid" => m_Maid,
+            "child" => m_Child,
+            "oz" => m_OzEyes,
+            _ => base.TalkBodyOf(role),
+        };
+
         readonly List<Stroller> m_Strollers = new();
         Stroller m_MaidStroll;
         readonly List<RenderTexture> m_Tableaux = new();

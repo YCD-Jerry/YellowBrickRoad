@@ -330,41 +330,98 @@ namespace YBR.Narrative
 
         // ---- Talking ----
 
-        /// <summary>A conversation: each (speaker, line) waits for Space. A null speaker is narration.</summary>
-        protected IEnumerator Conversation(params (LocalizedString speaker, LocalizedString line)[] lines)
+        /// <summary>
+        /// A conversation: each (speaker, line) waits for Space. A null speaker is narration. Face to face by itself (N-61,
+        /// TalkStage, the skill face-to-face): speaker and listener turn to each other, the others to the speaker, and the
+        /// companions walk over (N-51). For lines said to nobody use <see cref="Monologue"/>, for talk about something in
+        /// front of them <see cref="ConversationFacing"/>. A speaker needs a body: <see cref="TalkBodyOf"/>.
+        /// </summary>
+        protected IEnumerator Conversation(params (LocalizedString speaker, LocalizedString line)[] lines) => Spoken(lines, true, null);
+
+        /// <summary>Lines said to nobody, or by a voice: nobody turns, nobody comes over. Each waits for Space.</summary>
+        protected IEnumerator Monologue(params (LocalizedString speaker, LocalizedString line)[] lines) => Spoken(lines, false, null);
+
+        /// <summary>A conversation about <paramref name="thing"/>: they all look at it, not at each other.</summary>
+        protected IEnumerator ConversationFacing(Transform thing, params (LocalizedString speaker, LocalizedString line)[] lines) => Spoken(lines, true, thing);
+
+        IEnumerator Spoken((LocalizedString speaker, LocalizedString line)[] lines, bool staged, Transform thing)
         {
             // E skips the whole scene, or while she walks about the rest of this conversation (Hud); Space goes line by line.
             m_Hud.BeginTalkRun();
+            var stage = staged ? NewStage(lines, !m_Player.InputEnabled) : null;
+            if (thing != null)
+                stage.AllLookAt(thing);
             try
             {
-                foreach (var (speaker, line) in lines)
+                for (int i = 0; i < lines.Length; i++)
                 {
                     if (m_Hud.TalkSkipped)
                         break;
-                    yield return m_Hud.Talk(speaker, line);
+                    if (thing == null)
+                        stage?.Line(i);
+                    yield return m_Hud.Talk(lines[i].speaker, lines[i].line);
                 }
             }
             finally
             {
+                stage?.End();
                 m_Hud.EndTalkRun();
             }
         }
 
-        /// <summary>Lines that move on by themselves (Space still hurries them), while the player walks about.</summary>
+        TalkStage NewStage((LocalizedString speaker, LocalizedString line)[] lines, bool gather)
+        {
+            var bodies = new Transform[lines.Length];
+            for (int i = 0; i < lines.Length; i++)
+                bodies[i] = BodyOfSpeaker(lines[i].speaker);
+            return new TalkStage(bodies, m_Player.transform, MayTurnInTalk, gather);
+        }
+
+        /// <summary>Whoever the player is walking keeps the heading the player gives them; only the head turns.</summary>
+        bool MayTurnInTalk(Transform who) => !m_Player.InputEnabled || (who != m_Player.transform && who != m_Interactor.Origin);
+
+        Transform BodyOfSpeaker(LocalizedString speaker)
+        {
+            var key = speaker?.TableEntryReference.Key;
+            int at = key == null ? -1 : key.IndexOf("spk_", StringComparison.Ordinal);
+            return at < 0 ? null : TalkBodyOf(key.Substring(at + 4));
+        }
+
+        /// <summary>
+        /// The body behind a speaker's name, from its key after "spk_" (spk_dorothy, ch4_spk_lion). Each chapter adds its own
+        /// people; null is a voice with nobody there. tools: the skill face-to-face lists any speaker with no body.
+        /// </summary>
+        public virtual Transform TalkBodyOf(string role) => role switch
+        {
+            "dorothy" => m_Player != null ? m_Player.transform : null,
+            "toto" => m_Toto != null ? m_Toto.transform : null,
+            _ => null,
+        };
+
+        /// <summary>
+        /// Small talk: lines while she walks about, or going on behind the action (N-79). They always move on by themselves, for
+        /// as long as each takes to read (Hud.Talk), whatever the auto-play setting; `secondsEach` no longer decides anything.
+        /// Heads turn to the speaker, no one stops for them.
+        /// </summary>
         protected IEnumerator Musing(float secondsEach, params (LocalizedString speaker, LocalizedString line)[] lines)
         {
             m_Hud.BeginTalkRun();
+            var stage = NewStage(lines, false);
             try
             {
-                foreach (var (speaker, line) in lines)
+                for (int i = 0; i < lines.Length; i++)
                 {
                     if (m_Hud.TalkSkipped)
                         break;
-                    yield return m_Hud.Talk(speaker, line, secondsEach);
+                    stage.Line(i);
+                    yield return m_Hud.Talk(lines[i].speaker, lines[i].line, secondsEach);
+                    if (m_Hud.TakeSmallTalkCut())
+                        break;
                 }
             }
             finally
             {
+                stage.End();
                 m_Hud.EndTalkRun();
             }
         }

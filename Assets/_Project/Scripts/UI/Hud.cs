@@ -777,12 +777,24 @@ namespace YBR.UI
         /// underneath), then fades. A null speaker shows it as narration over the scene.
         /// </summary>
         /// <summary>
-        /// One subtitle line, held until Space or a click; with <paramref name="autoSeconds"/> it also moves
-        /// on by itself after that long (for lines spoken while Dorothy is free to walk about).
+        /// One subtitle line, held until Space or a click. With <paramref name="autoSeconds"/> above zero it is small talk
+        /// (N-79): it moves on by itself after as long as it takes to read, however long that is, no key or setting having any
+        /// say; a held line coming up cuts it short, and it never covers one.
         /// </summary>
         bool m_Talking;
+        bool m_HeldLineUp;
+        bool m_SmallTalkCut;
+        int m_LineEpoch;
         bool m_TalkSkipped;
         int m_TalkRuns;
+
+        /// <summary>The small-talk line just ended was cut short by another line: its run should stop too.</summary>
+        public bool TakeSmallTalkCut()
+        {
+            bool cut = m_SmallTalkCut;
+            m_SmallTalkCut = false;
+            return cut;
+        }
 
         /// <summary>E was pressed during this conversation: its remaining lines are skipped too.</summary>
         public bool TalkSkipped => m_TalkSkipped || GameSettings.StorySkip;
@@ -816,18 +828,32 @@ namespace YBR.UI
                 BeginSceneSkip();
             if (m_TalkSkipped || s_SceneSkip || GameSettings.StorySkip)
                 yield break;
+            bool small = autoSeconds > 0f;
+            if (small && m_HeldLineUp)
+            {
+                m_SmallTalkCut = true;
+                yield break;
+            }
+            int mine = ++m_LineEpoch;
             m_Talking = true;
+            m_HeldLineUp = !small;
             try
             {
-                yield return TalkLine(speaker, line, autoSeconds);
+                yield return TalkLine(speaker, line, small, mine);
             }
             finally
             {
-                m_Talking = false;
+                if (mine == m_LineEpoch)
+                {
+                    m_Talking = false;
+                    m_HeldLineUp = false;
+                }
+                else if (small)
+                    m_SmallTalkCut = true;
             }
         }
 
-        IEnumerator TalkLine(LocalizedString speaker, LocalizedString line, float autoSeconds)
+        IEnumerator TalkLine(LocalizedString speaker, LocalizedString line, bool small, int mine)
         {
             if (m_Subtitle != null)
             {
@@ -836,6 +862,8 @@ namespace YBR.UI
             }
             var lineOp = line.GetLocalizedStringAsync();
             yield return lineOp;
+            if (mine != m_LineEpoch)
+                yield break;
             float readSeconds = ReadSeconds(TextOf(lineOp));
             if (speaker != null)
                 m_SpeakerText.Set(speaker);
@@ -849,12 +877,14 @@ namespace YBR.UI
                 yield return null;
             if (!m_TalkSkipped)
             {
-                var wait = autoSeconds > 0f ? WaitForAdvanceOr(autoSeconds) : WaitForAdvance(readSeconds);
+                var wait = small ? WaitToRead(readSeconds, mine) : WaitForAdvance(readSeconds);
                 while (!m_TalkSkipped && wait.MoveNext())
                     yield return wait.Current;
-                if (autoSeconds <= 0f && !m_TalkSkipped)
+                if (!small && !m_TalkSkipped)
                     Audio.AudioDirector.PlayFlat("UI-01", 0.35f);
             }
+            if (mine != m_LineEpoch)
+                yield break;
             yield return FadeGroup(m_SubtitleGroup, 0f, 0.15f);
         }
 
@@ -1170,6 +1200,18 @@ namespace YBR.UI
                         yield break;
                     t += Time.unscaledDeltaTime;
                 }
+                yield return null;
+            }
+        }
+
+        /// <summary>A small-talk line's time. Only the Esc menu stops its clock, as it stops the whole game.</summary>
+        IEnumerator WaitToRead(float seconds, int mine)
+        {
+            yield return null;
+            for (float t = 0f; t < seconds && !s_SceneSkip && mine == m_LineEpoch; )
+            {
+                if (!GamePause.IsPaused)
+                    t += Time.unscaledDeltaTime;
                 yield return null;
             }
         }

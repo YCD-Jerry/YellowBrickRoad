@@ -76,6 +76,12 @@ namespace YBR.Narrative
         static LocalizedString L(string key) => Loc.Get(k_Table, key);
         static LocalizedString Scarecrow => L("ch2_spk_scarecrow");
 
+        public override Transform TalkBodyOf(string role) => role switch
+        {
+            "scarecrow" => m_Scarecrow,
+            _ => base.TalkBodyOf(role),
+        };
+
         protected override IEnumerable<Transform> Bystanders => new[] { m_Toto.transform, m_Player.transform, m_Scarecrow };
 
         IEnumerator Start()

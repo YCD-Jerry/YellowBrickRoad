@@ -86,6 +86,30 @@ namespace YBR.Narrative
         static LocalizedString Witch => UI("spk_witch_north");
         static LocalizedString Munchkin => UI("spk_munchkin");
 
+        /// <summary>"A Munchkin" says it: whichever stands nearest her.</summary>
+        Transform NearestMunchkin
+        {
+            get
+            {
+                Transform nearest = null;
+                float best = float.MaxValue;
+                foreach (var one in m_Munchkins)
+                    if (one != null && one.gameObject.activeInHierarchy && m_Player != null && Vector3.Distance(one.position, m_Player.transform.position) < best)
+                    {
+                        best = Vector3.Distance(one.position, m_Player.transform.position);
+                        nearest = one;
+                    }
+                return nearest;
+            }
+        }
+
+        public override Transform TalkBodyOf(string role) => role switch
+        {
+            "witch_north" => m_Witch,
+            "munchkin" => NearestMunchkin,
+            _ => base.TalkBodyOf(role),
+        };
+
         protected override IEnumerable<Transform> Bystanders
         {
             get

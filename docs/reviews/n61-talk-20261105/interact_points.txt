@@ -1,0 +1,60 @@
+Interact points: 52, 0 with a problem.
+Ch0_Prologue: 4 points (no baked mesh here: standing not checked)
+  ok TrapdoorHole: reach 1.9 m, focus 0.0 m from the marker
+  ok BedFocus: reach 1.8 m, focus 0.0 m from the marker
+  ok Stick: reach 1.6 m, focus 0.0 m from the marker
+  ok Toto: reach 1.9 m, focus 0.0 m from the marker
+Ch1_FirstDay: 15 points (no baked mesh here: standing not checked)
+  ok CupboardSpot: reach 1.7 m, focus 0.0 m from the marker
+  ok Basket: reach 1.6 m, focus 0.0 m from the marker
+  ok Talk: reach 1.8 m, focus 0.0 m from the marker
+  ok Birds: reach 1.0 m, focus 0.0 m from the marker
+  ok Corner: reach 2.4 m, focus 0.0 m from the marker
+  ok TableShoes: reach 1.7 m, focus 0.0 m from the marker
+  ok WashstandSpot: reach 1.6 m, focus 0.0 m from the marker
+  ok DoorAgain: reach 1.1 m, focus 0.0 m from the marker
+  ok DoorOutside: reach 1.1 m, focus 0.0 m from the marker
+  ok Talk: reach 1.8 m, focus 0.0 m from the marker
+  ok DoorReopen: reach 1.1 m, focus 0.0 m from the marker
+  ok Brook: reach 2.4 m, focus 0.0 m from the marker
+  ok Flowers: reach 2.4 m, focus 0.0 m from the marker
+  ok Talk: reach 1.8 m, focus 0.0 m from the marker
+  ok DoorInside: reach 1.6 m, focus 0.0 m from the marker
+Ch2_Scarecrow: 4 points (no baked mesh here: standing not checked)
+  ok LookAtScarecrow: reach 3.6 m, focus 0.0 m from the marker
+  ok Pole: reach 2.8 m, focus 0.2 m from the marker
+  ok Talk: reach 1.8 m, focus 0.0 m from the marker
+  ok DrawWater: reach 2.1 m, focus 0.0 m from the marker
+Ch3_TinWoodman: 8 points (no baked mesh here: standing not checked)
+  ok CanSpot: reach 2.2 m, focus 0.0 m from the marker
+  ok ChopTree: reach 2.8 m, focus 0.0 m from the marker
+  ok OilArms: reach 1.1 m, focus 0.0 m from the marker
+  ok ChopTree: reach 2.8 m, focus 0.0 m from the marker
+  ok OilNeck: reach 1.1 m, focus 0.0 m from the marker
+  ok LookAtTinMan: reach 3.6 m, focus 0.0 m from the marker
+  ok OilSpare: reach 1.1 m, focus 0.0 m from the marker
+  ok OilLegs: reach 1.1 m, focus 0.0 m from the marker
+Ch4_CowardlyLion: 7 points (no baked mesh here: standing not checked)
+  ok RideScarecrow: reach 3.6 m, focus 0.0 m from the marker
+  ok ChopTree: reach 3.2 m, focus 0.0 m from the marker
+  ok CallLion: reach 3.6 m, focus 0.0 m from the marker
+  ok TinChopTree: reach 3.2 m, focus 0.0 m from the marker
+  ok ChopRoot: reach 2.6 m, focus 0.0 m from the marker
+  ok SlapLion: reach 3.0 m, focus 0.0 m from the marker
+  ok RideDorothy: reach 3.6 m, focus 0.0 m from the marker
+Ch5_PoppyField: 5 points (no baked mesh here: standing not checked)
+  ok ChopRaftTree1: reach 3.2 m, focus 0.0 m from the marker
+  ok BoardRaft: reach 3.8 m, focus 0.0 m from the marker
+  ok ChopRaftTree3: reach 3.2 m, focus 0.0 m from the marker
+  ok ChopRaftTree2: reach 3.2 m, focus 0.0 m from the marker
+  ok SniffPoppy: reach 2.2 m, focus 0.0 m from the marker
+Ch6_EmeraldCity: 9 points (no baked mesh here: standing not checked)
+  ok Hello: reach 2.4 m, focus 0.0 m from the marker
+  ok AskGuardian: reach 3.5 m, focus 0.0 m from the marker
+  ok OpenChest: reach 3.2 m, focus 0.0 m from the marker
+  ok Hello: reach 2.4 m, focus 0.0 m from the marker
+  ok RingBell: reach 3.5 m, focus 0.0 m from the marker
+  ok Hello: reach 2.4 m, focus 0.0 m from the marker
+  ok Hello: reach 2.4 m, focus 0.0 m from the marker
+  ok Hello: reach 2.4 m, focus 0.0 m from the marker
+  ok BuyLemonade: reach 2.6 m, focus 0.0 m from the marker

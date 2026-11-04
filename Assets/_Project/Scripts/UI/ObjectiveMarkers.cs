@@ -12,7 +12,9 @@ namespace YBR.UI
     /// The way-marker: a small white diamond with a thin dark edge and one line of distance under it, and nothing else
     /// (N-5; the user, 2026-11-03: 「就应该有最为简单的、明确的元素，不要有太多的装饰，就起到一个引导的作用」). Over the world it sits
     /// on the place; off screen or behind it stays at the screen's edge with a small arrow toward the place. It fades in,
-    /// fades out when the step is done, and fades out as the player arrives, so it never covers the thing. It is drawn on the
+    /// fades out when the step is done. Over something to press F on it stays until the F prompt is up, and comes back if the
+    /// prompt goes: one of the two is always there (N-74; the user, 2026-11-04: 「这俩在同一时刻至少得存在一个」). Over a place to
+    /// reach it fades in the last two metres, nearer than any step that waits for her to get there. It is drawn on the
     /// HUD, so it shows through walls and trees. The emerald version it replaced is kept in
     /// docs/reviews/ui-motion-20261102/old_emerald_marker/. Time is passed to <see cref="Step"/>, so it can be sampled.
     /// </summary>
@@ -34,8 +36,8 @@ namespace YBR.UI
         const float k_EdgeSides = 80f;
         const float k_FadeIn = 0.25f;
         const float k_FadeOut = 0.2f;
-        const float k_NearGone = 2.5f;          // m: fully faded
-        const float k_NearStart = 4.5f;         // m: starts to fade
+        const float k_NearGone = 1f;            // m: a place's marker fully faded
+        const float k_NearStart = 2f;           // m: starts to fade
 
         // Four dark copies round the digits give them the same thin edge as the diamond, without a font material.
         static readonly Vector2[] k_EdgeOffsets = { new(-1.2f, -1.2f), new(1.2f, -1.2f), new(-1.2f, 1.2f), new(1.2f, 1.2f) };
@@ -48,7 +50,8 @@ namespace YBR.UI
             public Image Diamond, Arrow;
             public TMP_Text Label;
             public readonly TMP_Text[] LabelEdge = new TMP_Text[k_EdgeOffsets.Length];
-            public float Born, Leaving = -1f, EdgeAngle, EdgeSpin, OnScreen;
+            public float Born, Leaving = -1f, EdgeAngle, EdgeSpin, OnScreen, Unprompted = 1f;
+            public Interactable Point;
             public bool Placed;
             public Vector3 World;
             public int Shown = -1;
@@ -120,6 +123,8 @@ namespace YBR.UI
             {
                 marker = m_Pool.Count > 0 ? m_Pool.Pop() : Create();
                 marker.Target = target;
+                marker.Point = target.GetComponent<Interactable>();
+                marker.Unprompted = 1f;
                 marker.Born = m_Now;
                 marker.Leaving = -1f;
                 marker.Placed = false;
@@ -306,7 +311,14 @@ namespace YBR.UI
 
             float distance = Vector3.Distance(player, m.Target != null ? m.Target.position : m.World);
             float alpha = Mathf.Clamp01((now - m.Born) / k_FadeIn);
-            alpha *= Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(k_NearGone, k_NearStart, distance));
+            if (m.Point != null && m.Point.enabled)
+            {
+                bool prompted = m_Player != null && m_Player.isActiveAndEnabled && m_Player.Current == m.Point;
+                m.Unprompted = Mathf.MoveTowards(m.Unprompted, prompted ? 0f : 1f, dt / k_FadeOut);
+                alpha *= m.Unprompted;
+            }
+            else
+                alpha *= Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(k_NearGone, k_NearStart, distance));
             if (m.Leaving >= 0f)
                 alpha *= 1f - Mathf.Clamp01((now - m.Leaving) / k_FadeOut);
 

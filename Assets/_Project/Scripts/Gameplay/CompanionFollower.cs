@@ -80,6 +80,12 @@ namespace YBR.Gameplay
 
         public Mode CurrentMode => m_Mode;
 
+        /// <summary>Everyone walking on an agent just now.</summary>
+        public static IReadOnlyList<CompanionFollower> Party => s_Party;
+
+        /// <summary>One of the party, not a townsman who happens to walk the same way.</summary>
+        public bool IsCompanion => PartyStroll.IsCompanionName(name);
+
         /// <summary>His run when sent somewhere at a run (Toto's is a small dog's, 3.5 m/s: the user, 2026-10-30).</summary>
         float RunSpeed => Mathf.Min(m_RunSpeed, m_Stroll.MaxRun);
 
@@ -161,6 +167,7 @@ namespace YBR.Gameplay
 
         public void Follow(Transform target)
         {
+            m_InTalk = false;
             m_Target = target;
             m_Mode = Mode.Follow;
             if (Walkable)
@@ -188,6 +195,7 @@ namespace YBR.Gameplay
 
         public void MoveTo(Vector3 destination, bool run)
         {
+            m_InTalk = false;
             m_Mode = Mode.MoveTo;
             m_Destination = destination;
             m_Agent.stoppingDistance = 0.2f;
@@ -202,6 +210,7 @@ namespace YBR.Gameplay
 
         public void Lead(Vector3 destination, Transform waitFor, float waitDistance)
         {
+            m_InTalk = false;
             m_Mode = Mode.Lead;
             m_Destination = destination;
             m_Target = waitFor;
@@ -212,6 +221,7 @@ namespace YBR.Gameplay
 
         public void Stay()
         {
+            m_InTalk = false;
             m_Mode = Mode.Idle;
             IsWaiting = false;
             if (Walkable)
@@ -256,6 +266,11 @@ namespace YBR.Gameplay
 
             if (GiveWay(repath))
                 return;
+            if (m_InTalk)
+            {
+                UpdateTalk(repath);
+                return;
+            }
             switch (m_Mode)
             {
                 case Mode.Follow:
@@ -332,6 +347,151 @@ namespace YBR.Gameplay
             }
             m_Agent.isStopped = true;
             FaceTowards(m_LookAt, 120f);
+        }
+
+        // ---- Round whoever is talking (N-51) ----
+
+        /// <summary>Near a talk means this close and no closer than the ring (m); the user: 「不一定要靠太近，但不能太远」.</summary>
+        public const float k_TalkNear = 3f, k_TalkFar = 5f;
+        /// <summary>How long a walk over may be (m); across a gulf or a river he stays where he is.</summary>
+        const float k_TalkWalkLimit = 30f;
+        /// <summary>He stays this far from the others in the ring, and from the camera's line to the talk (m).</summary>
+        const float k_TalkSpacing = 1.7f, k_TalkCameraClear = 1.3f;
+
+        bool m_InTalk, m_TalkWalking;
+        Vector3 m_TalkSpot;
+
+        /// <summary>
+        /// A conversation is on round <paramref name="hub"/>: he stops strolling and, if he is far off or between the camera
+        /// and the talk, walks to a free place in the ring. Only standing about or following; a director's walk carries on.
+        /// His place is added to <paramref name="taken"/>. Whatever the director tells him next ends this.
+        /// </summary>
+        public bool TalkGather(Vector3 hub, List<Vector3> taken)
+        {
+            if (!Walkable || (m_Mode != Mode.Follow && m_Mode != Mode.Idle))
+                return false;
+            m_InTalk = true;
+            m_TalkWalking = false;
+            m_Agent.isStopped = true;
+            var here = transform.position;
+            float now = Vector3.ProjectOnPlane(here - hub, Vector3.up).magnitude;
+            if (now <= k_TalkFar && !OnCameraLine(here, hub) && !Crowding(here, taken))
+            {
+                taken.Add(here);
+                return true;
+            }
+            if (TalkSpot(hub, taken, out var spot))
+            {
+                m_TalkSpot = spot;
+                m_TalkWalking = true;
+                m_Agent.isStopped = false;
+                m_Agent.stoppingDistance = 0.2f;
+                m_Agent.speed = Vector3.Distance(here, spot) > 8f ? RunSpeed : m_WalkSpeed;
+                m_Agent.SetDestination(spot);
+                taken.Add(spot);
+            }
+            else
+                taken.Add(here);
+            return true;
+        }
+
+        public void TalkRelease()
+        {
+            if (!m_InTalk)
+                return;
+            m_InTalk = false;
+            m_TalkWalking = false;
+            if (!Walkable)
+                return;
+            m_Agent.isStopped = false;
+            if (m_Mode == Mode.Idle)
+                m_Agent.ResetPath();
+        }
+
+        void UpdateTalk(bool repath)
+        {
+            if (!m_TalkWalking)
+            {
+                m_Agent.isStopped = true;
+                return;
+            }
+            if (Vector3.ProjectOnPlane(m_TalkSpot - transform.position, Vector3.up).magnitude <= 0.45f)
+            {
+                m_TalkWalking = false;
+                m_Agent.isStopped = true;
+            }
+            else if (repath && !m_Agent.pathPending && !m_Agent.hasPath)
+                m_Agent.SetDestination(m_TalkSpot);
+        }
+
+        /// <summary>The nearest free place in the ring he can walk to: on the mesh, reachable from the talk, not on the road or a point of interaction, out of the shot.</summary>
+        bool TalkSpot(Vector3 hub, List<Vector3> taken, out Vector3 spot)
+        {
+            spot = default;
+            float best = float.MaxValue;
+            var points = KeepClear();
+            var path = new NavMeshPath();
+            for (float radius = k_TalkNear; radius <= k_TalkFar; radius += 1f)
+                for (int i = 0; i < 16; i++)
+                {
+                    var wanted = hub + Quaternion.Euler(0f, i * 22.5f, 0f) * Vector3.forward * radius;
+                    if (!NavMesh.SamplePosition(wanted, out var hit, 0.8f, m_Filter))
+                        continue;
+                    var at = hit.position;
+                    if (OnCameraLine(at, hub) || Crowding(at, taken) || Vector3.ProjectOnPlane(ClearLine(hub, at) - at, Vector3.up).magnitude > 0.5f)
+                        continue;
+                    bool clear = true;
+                    foreach (var point in points)
+                        if (Vector3.ProjectOnPlane(at - point, Vector3.up).magnitude < PartyStroll.k_KeepClear)
+                            clear = false;
+                    if (!clear)
+                        continue;
+                    float cost = Vector3.ProjectOnPlane(at - transform.position, Vector3.up).magnitude;
+                    foreach (var road in RoadPath.All)
+                    {
+                        road.Locate(at, out float across);
+                        if (across <= road.HalfWidth)
+                        {
+                            cost += 4f;
+                            break;
+                        }
+                    }
+                    if (cost >= best || !NavMesh.CalculatePath(transform.position, at, m_Filter, path) || path.status != NavMeshPathStatus.PathComplete || PathLength(path) > k_TalkWalkLimit)
+                        continue;
+                    best = cost;
+                    spot = at;
+                }
+            return best < float.MaxValue;
+        }
+
+        static float PathLength(NavMeshPath path)
+        {
+            float length = 0f;
+            for (int i = 1; i < path.corners.Length; i++)
+                length += Vector3.Distance(path.corners[i - 1], path.corners[i]);
+            return length;
+        }
+
+        static bool Crowding(Vector3 at, List<Vector3> taken)
+        {
+            foreach (var other in taken)
+                if (Vector3.ProjectOnPlane(at - other, Vector3.up).magnitude < k_TalkSpacing)
+                    return true;
+            return false;
+        }
+
+        /// <summary>Whether this spot is between the player's camera and the talk.</summary>
+        bool OnCameraLine(Vector3 at, Vector3 hub)
+        {
+            if (m_Camera == null)
+                m_Camera = Camera.main;
+            if (m_Camera == null)
+                return false;
+            var a = hub;
+            var line = Vector3.ProjectOnPlane(m_Camera.transform.position - hub, Vector3.up);
+            var p = Vector3.ProjectOnPlane(at - a, Vector3.up);
+            float along = line.sqrMagnitude > 0.01f ? Mathf.Clamp01(Vector3.Dot(p, line) / line.sqrMagnitude) : 0f;
+            return along > 0f && (p - line * along).magnitude < k_TalkCameraClear;
         }
 
         // ---- On the road with her (N-14) ----
@@ -671,7 +831,7 @@ namespace YBR.Gameplay
             {
                 case Mode.Follow:
                     m_Stroll.PickSoon(now);
-                    if (again && unseen && m_Target != null)
+                    if (again && unseen && m_Target != null && !m_InTalk)
                         BringUpUnseen(m_Target.position);
                     break;
                 case Mode.MoveTo:
