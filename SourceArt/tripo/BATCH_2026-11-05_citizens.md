@@ -10,10 +10,10 @@
 
 ## 每个人的步骤
 
-Tripo Studio 的“多视图转 3D”（multiview to 3D）：
+Tripo Studio 的“智能网格”，上传区上方第二个图标（立方体，有 前、左侧、右侧、后 四个格子）。**第三个图标是“批量图片转 3D”，一张图出一个模型，不要选。** 生成一次 100 额度。
 
-1. 按 前、左、后、右 上传 `SourceArt/tripo/ec_<名字>/input/` 里的 `front.png`、`left.png`、`back.png`、`right.png`。
-2. 选 Smart Mesh P2.0，四边形（quad），最高精度。
+1. 每格上传对应的图：前、左侧、右侧、后，来自 `SourceArt/tripo/ec_<名字>/input/` 里的 `front.png`、`left.png`、`right.png`、`back.png`。
+2. P2.0，拓扑选四边面，面数控制填 25000，生成数量 1。
 3. 生成后**先不贴图**，从前、后、左、右、四分之三、俯视六个方向看白模，要点见下表。这时候不对就重来，比贴完图再重来省额度。
 4. 贴图：Remove Lighting 开，PBR 开。对照 GPT 的图，不许有“黏土感”。
 5. 自动绑骨，选 Mixamo 骨架。

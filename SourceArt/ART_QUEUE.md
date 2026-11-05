@@ -2748,3 +2748,56 @@ Paint over the reference screenshot of the game's throne room: keep this room ex
 ```text
 Paint over the reference screenshot of the game's throne room: keep this room exactly, the same camera, throne, emerald windows, walls and floor, the same colours and light, finished as a clean, sharp high-resolution illustration in the same rendering as the game. We stand just inside, about 3 m from the throne, at eye height, as the visitor sees it. L. Frank Baum's 1900 book, not the 1939 film: no curtain, no control booth, no spectacles on anyone. 1536x1024, no text. Layout: anything with a face above y 550, feet above y 670, only floor below y 690, because the caption covers the lower part. The throne is empty. Above it hangs a great ball of fire, so fierce and bright it is nearly white at the heart, with orange light thrown over the emerald walls and the floor, and the air shimmering in its heat.
 ```
+
+### 第七章五种角色（2026-11-05，总指挥下单；先出 GPT 图，审过再上 Tripo，额度要分着用）
+- 依据 `docs/chapters/ch7_outline.md`，1900 原著。女巫矮小、独眼、拿伞，不是绿皮肤，没有尖帽和扫帚。
+
+### [ART-267] wicked_witch 西方的坏女巫（给 Tripo）
+- 状态：已下单（2026-11-05，美术流水线）。
+- 约 1.3 m，比多萝西矮。矮小的老太太，只有一只眼，拿伞。不是绿皮肤，没有尖帽，没有扫帚。
+- 参考：`concept/ART-247_ec_lemonade_seller_tpose_v1.png`、`concept/ART-251_ec_carter_tpose_v1.png` 看画风和做法。
+- 输出：`concept/ART-267_ch7_wicked_witch_tpose_v1.png` + 五个拆分（front、left、back、right、threequarter）。
+
+```text
+Character turnaround sheet for a 3D game model: front, left side, back and right side views plus a three-quarter view, standard T-pose (arms straight out horizontally, palms down, fingers open and separate, feet shoulder-width apart), identical in every view, orthographic. The Wicked Witch of the West: a very short, thin, cross old woman about 1.3 m tall, shorter than a twelve-year-old girl. Pale, wrinkled ordinary human skin, absolutely not green. She has only one eye, set in the middle of her forehead, large and sharp as a telescope. Thin grey hair in a tight knot, no hat of any kind, no pointed hat, no broom, no cape. A plain dark brown and black dress with a yellow shawl, the colour of the Winkie country. A closed black umbrella hangs from her belt on a strap at her left hip, close to the body, because her hands must stay empty for the model. The back view shows the back of the head clearly, no face at the back. Same painting style and level of detail as the ART-247 and ART-251 sheets. L. Frank Baum's 1900 book, not the 1939 film. Plain light gray background, even soft studio light, no cast shadows, no text, nothing else in frame; clean readable shapes suitable for 3D modelling. {STYLE}
+```
+
+### [ART-268] winged_monkey 飞猴（给 Tripo）
+- 状态：已下单（2026-11-05，美术流水线）。
+- 约 1.2 m，背上一对大翅膀。不要电影里的青蓝色猴兵和小制服。
+- 参考：`concept/ART-247_ec_lemonade_seller_tpose_v1.png`、`concept/ART-251_ec_carter_tpose_v1.png` 看画风和做法。
+- 输出：`concept/ART-268_ch7_winged_monkey_tpose_v1.png` + 五个拆分（front、left、back、right、threequarter）。
+
+```text
+Character turnaround sheet for a 3D game model: front, left side, back and right side views plus a three-quarter view, standard T-pose (arms straight out horizontally, palms down, fingers open and separate, feet shoulder-width apart), identical in every view, orthographic. A Winged Monkey: a wiry, wild monkey about 1.2 m tall standing upright, long arms, short legs, a long tail curling down behind one leg, brown fur with a paler face, two large feathered wings folded half open on its back, clearly separate from the arms. No clothes, no uniform, no hat, no blue skin. Mischievous, not monstrous. The back view shows the back of the head clearly, no face at the back. Same painting style and level of detail as the ART-247 and ART-251 sheets. L. Frank Baum's 1900 book, not the 1939 film. Plain light gray background, even soft studio light, no cast shadows, no text, nothing else in frame; clean readable shapes suitable for 3D modelling. {STYLE}
+```
+
+### [ART-269] monkey_king 猴王（给 Tripo）
+- 状态：已下单（2026-11-05，美术流水线）。
+- 约 1.5 m，比飞猴大，年老，有威严。
+- 参考：`concept/ART-247_ec_lemonade_seller_tpose_v1.png`、`concept/ART-251_ec_carter_tpose_v1.png` 看画风和做法。
+- 输出：`concept/ART-269_ch7_monkey_king_tpose_v1.png` + 五个拆分（front、left、back、right、threequarter）。
+
+```text
+Character turnaround sheet for a 3D game model: front, left side, back and right side views plus a three-quarter view, standard T-pose (arms straight out horizontally, palms down, fingers open and separate, feet shoulder-width apart), identical in every view, orthographic. The King of the Winged Monkeys: larger and older than the others, about 1.5 m tall standing upright, broad shoulders, long arms, a long tail, greying brown fur with a white ruff round his wise, tired face, two large feathered wings half open on his back, clearly separate from the arms. A simple gold chain with one pendant is all he wears. Dignified, not monstrous. The back view shows the back of the head clearly, no face at the back. Same painting style and level of detail as the ART-247 and ART-251 sheets. L. Frank Baum's 1900 book, not the 1939 film. Plain light gray background, even soft studio light, no cast shadows, no text, nothing else in frame; clean readable shapes suitable for 3D modelling. {STYLE}
+```
+
+### [ART-270] winkie 温基人（给 Tripo）
+- 状态：已下单（2026-11-05，美术流水线）。
+- 约 1.65 m，黄衣服。原著里是被女巫奴役的老百姓，和善胆小。
+- 参考：`concept/ART-247_ec_lemonade_seller_tpose_v1.png`、`concept/ART-251_ec_carter_tpose_v1.png` 看画风和做法。
+- 输出：`concept/ART-270_ch7_winkie_tpose_v1.png` + 五个拆分（front、left、back、right、threequarter）。
+
+```text
+Character turnaround sheet for a 3D game model: front, left side, back and right side views plus a three-quarter view, standard T-pose (arms straight out horizontally, palms down, fingers open and separate, feet shoulder-width apart), identical in every view, orthographic. A Winkie, one of the gentle, frightened people of the yellow Country of the West, about 1.65 m tall, thin from hard work: a plain yellow tunic and yellow trousers, worn and patched, a soft yellow cap, simple brown shoes, ordinary human skin with a warm sunlit tone, a kind worried face. Nothing in his hands. Not a soldier, no armour, no fur hat. The back view shows the back of the head clearly, no face at the back. Same painting style and level of detail as the ART-247 and ART-251 sheets. L. Frank Baum's 1900 book, not the 1939 film. Plain light gray background, even soft studio light, no cast shadows, no text, nothing else in frame; clean readable shapes suitable for 3D modelling. {STYLE}
+```
+
+### [ART-271] wolf 狼（给 Tripo）
+- 状态：已下单（2026-11-05，美术流水线）。
+- 女巫派来的大狼，四脚站立。不见血。
+- 参考：`concept/ART-247_ec_lemonade_seller_tpose_v1.png`、`concept/ART-251_ec_carter_tpose_v1.png` 看画风和做法。
+- 输出：`concept/ART-271_ch7_wolf_tpose_v1.png` + 五个拆分（front、left、back、right、threequarter）。
+
+```text
+Creature turnaround sheet for a 3D game model: front, left side, back and right side views plus a three-quarter view, standing square on all four legs in a neutral pose, legs apart and clearly separate, head level, mouth closed, tail hanging straight down and away from the hind legs, identical in every view, orthographic. A great lean wolf of the West, fierce and long-legged, about 0.9 m at the shoulder, thick grey-brown fur darker on the back, yellow eyes. No blood, no saddle. The back view shows the back of the head clearly, no face at the back. Same painting style and level of detail as the ART-247 and ART-251 sheets. L. Frank Baum's 1900 book, not the 1939 film. Plain light gray background, even soft studio light, no cast shadows, no text, nothing else in frame; clean readable shapes suitable for 3D modelling. {STYLE}
+```
