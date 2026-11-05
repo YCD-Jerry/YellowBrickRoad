@@ -205,3 +205,4 @@ set_erase_kept	键位、音量、语言、画质等设置会保留。	Your keys,
 set_erase_confirm	确认抹除	Erase Everything
 hud_lock_hint	剧情进行中，暂时不能走动，但可以转动视角。	A scene is playing. You can't walk just now, but you can still look around.
 seam_wrong_way	黄砖路往另一头去，翡翠城也在那边。	The yellow brick road goes the other way, and so does the Emerald City.
+emerald_state_found	已捡到	Found
