@@ -950,6 +950,7 @@ namespace YBR.Narrative
                 StartCoroutine(Musing(4.5f, (Dorothy, L("ch1_dor_oops"))));
                 yield return new WaitForSeconds(0.5f);
                 m_TotoBark.Bark();
+                StartCoroutine(TotoWhinesInside());
                 // Let out from outside, or (should she be in there with him) opened from inside: either way it is open.
                 yield return WaitForInteractOutside(m_DoorReopen, () => m_DoorOpenedInside);
                 if (!m_DoorOpenedInside)
@@ -1230,6 +1231,7 @@ namespace YBR.Narrative
                     m_TotoBark.Bark();
                     if (GameSettings.UnlockAchievement("door_dog"))
                         StartCoroutine(m_Hud.ShowAchievement(UI("ach_door_dog")));
+                    StartCoroutine(TotoWhinesInside());
                 }
                 busy = false;
             }
@@ -1257,6 +1259,17 @@ namespace YBR.Narrative
                     m_Toto.Follow(m_Player.transform);
                 }
                 yield return null;
+            }
+        }
+
+        /// <summary>Shut in, he whines softly behind the door every few seconds until it opens (N-84).</summary>
+        IEnumerator TotoWhinesInside()
+        {
+            yield return new WaitForSeconds(2f);
+            while (m_DoorShut.gameObject.activeSelf && TotoInHouse())
+            {
+                AudioDirector.PlayAt("SFX-08", m_Toto.transform.position, 0.5f);
+                yield return new WaitForSeconds(Random.Range(4f, 7f));
             }
         }
 
