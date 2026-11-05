@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.Animations;
@@ -24,7 +25,8 @@ namespace YBR.Narrative
     /// then the Lion; she wakes on the green bank where the Tin Woodman saves the Queen of the Field
     /// Mice from a wildcat (F), and the mice haul the Lion out on the little truck; the Queen leaves a
     /// whistle, and the road runs on north. The player keeps the camera through all of it (she is only
-    /// ever held still, never looked away from). Steps 5-0 to 5-7 follow the script. Nothing here fails.
+    /// ever held still, never looked away from), but for the stork's coming and her talk (the user, N-103).
+    /// Steps 5-0 to 5-7 follow the script. Nothing here fails.
     /// </summary>
     public class Ch5Director : StoryDirector
     {
@@ -128,7 +130,8 @@ namespace YBR.Narrative
         bool m_OnRaft;
         Transform m_DorothyBody;
         bool m_Asleep;
-        readonly Dictionary<Transform, Coroutine> m_Milling = new();
+        bool m_WatchingDeck;
+        int m_BoardingTurn;
         Vignette m_Vignette;
         ColorAdjustments m_Adjustments;
         float m_RestExposure;
@@ -207,15 +210,16 @@ namespace YBR.Narrative
             // 5-3 Back along the bank: the stork.
             m_Hud.SetObjective(L("ch5_obj_back"));
             Mark(m_StorkDrop);
-            yield return Musing(5f, (Dorothy, L("ch5_dor_006")), (Lion, L("ch5_lion_005")));
-            yield return WaitWithHint(() => Player.position.x < m_StorkSpot.position.x, L("ch5_hint_back"));
+            // Said over her walk, and cut short the moment the stork comes, so talk can never carry her past it toward the road.
+            bool storkComes() => Player.position.x < m_StorkSpot.position.x;
+            StartCoroutine(Murmurs(storkComes, (Dorothy, L("ch5_dor_006")), (Lion, L("ch5_lion_005"))));
+            yield return WaitWithHint(storkComes, L("ch5_hint_back"));
             yield return TheStork();
             Unmark(m_StorkDrop);
             m_Hud.ClearObjective();
 
             // 5-4 The poppies: Toto sleeps, then she does.
             m_Hud.SetObjective(L("ch5_obj_road"));
-            yield return Musing(5f, (null, L("ch5_narr_poppies_2")), (Dorothy, L("ch5_dor_009")), (Scarecrow, L("ch5_sc_006")));
             yield return ThePoppies();
             m_Hud.ClearObjective();
 
@@ -223,7 +227,8 @@ namespace YBR.Narrative
             m_Hud.SetObjective(L("ch5_obj_onward"));
             Mark(m_ChapterEnd);
             yield return Musing(5f, (Lion, L("ch5_lion_010")), (Dorothy, L("ch5_dor_018")), (Scarecrow, L("ch5_sc_010")));
-            yield return WaitWithHint(() => PlanarDistance(Player.position, m_ChapterEnd.position) < 5f, L("ch5_hint_onward"));
+            // Anywhere across this line, not just near the road: the road runs on north out of sight (N-105).
+            yield return WaitWithHint(() => Player.position.z > m_ChapterEnd.position.z - 5f, L("ch5_hint_onward"));
             Unmark(m_ChapterEnd);
             m_Hud.ClearObjective();
             SetPlayerControl(false);
@@ -663,23 +668,27 @@ namespace YBR.Narrative
         /// A companion comes to the raft: on his own feet to the bank behind it, however far off he was (the user, D-7: no
         /// flying over), then up over the stern to his place. If the mesh fails him he still goes the rest of the way at a run.
         /// </summary>
-        IEnumerator RunAboard(Transform who, CompanionFollower follower, NavMeshAgent agent, Transform seat)
+        IEnumerator RunAboard(Transform who, CompanionFollower follower, NavMeshAgent agent, Transform seat, int turn, float waitBack)
         {
             var stern = m_Raft.TransformPoint(seat.localPosition.x * 0.6f, 0.4f, -3f);
-            var bank = Grounded(stern + m_Raft.forward * -1.6f);
+            var bank = Grounded(stern + m_Raft.forward * -waitBack);
             follower.MoveTo(bank, true);
             yield return WaitUntilOrTimeout(() => follower.HasArrived, 25f);
             follower.Stay();
+            // One at a time up over the stern (N-101).
+            yield return new WaitUntil(() => m_BoardingTurn == turn);
             agent.enabled = false;
-            yield return Glide(who, new[] { stern, seat.position }, 3.4f, ground: false);
+            yield return GlideClear(who, new[] { stern, seat.position }, 3.4f);
             who.SetParent(seat, true);
             who.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
             CarriedBy(who, m_Raft);
+            m_BoardingTurn++;
         }
 
         /// <summary>
-        /// She runs up onto the deck and has it to walk about on (the user, N-60: smaller steps, the low walls round it keep
-        /// her out of the water); the raft carries her with it. The deep-water net is off while she is aboard.
+        /// She runs up onto the deck to her place and waits there till the others are in theirs; then it is hers to walk about on
+        /// (the user, N-60: smaller steps, the low walls round it keep her out of the water; TheCrossing lets her go). The raft
+        /// carries her with it. The deep-water net is off while she is aboard.
         /// </summary>
         IEnumerator StepAboard(Transform seat)
         {
@@ -688,71 +697,260 @@ namespace YBR.Narrative
             m_Player.enabled = false;
             var body = m_Player.GetComponent<CharacterController>();
             body.enabled = false;
-            yield return Glide(Player, new[] { seat.position }, 3.4f, ground: false);
+            yield return GlideClear(Player, new[] { seat.position }, 3.4f);
             Player.SetParent(m_Raft, true);
             foreach (var rail in m_RaftRails)
                 rail.enabled = true;
             body.enabled = true;
             m_Player.enabled = true;
-            m_Player.SpeedMultiplier = 0.6f;
-            SetPlayerControl(true);
         }
 
-        /// <summary>A figure aboard shifts his feet now and then, a step or two round his place on the deck, never into her.</summary>
-        IEnumerator Milling(Transform who, float radius)
+        // ---- Nobody goes through anybody (the user's iron rule, N-101) ----
+
+        /// <summary>A figure's place on the ground: round, or for the Lion long, along his body.</summary>
+        readonly struct Footprint
         {
-            while (true)
+            public readonly Transform Who;
+            public readonly float Radius, HalfLength, Ahead;
+
+            public Footprint(Transform who, float radius, float halfLength = 0f, float ahead = 0f)
             {
-                yield return new WaitForSeconds(Random.Range(3f, 8f));
-                var circle = Random.insideUnitCircle * radius;
-                var target = new Vector3(circle.x, 0f, circle.y);
-                var world = who.parent.TransformPoint(target);
-                if (Vector3.ProjectOnPlane(world - Player.position, Vector3.up).magnitude < 1.2f)
-                    continue;
-                var way = target - who.localPosition;
-                if (way.sqrMagnitude > 0.01f)
-                    while ((who.localPosition - target).sqrMagnitude > 0.0004f)
-                    {
-                        who.localPosition = Vector3.MoveTowards(who.localPosition, target, 0.75f * Time.deltaTime);
-                        who.localRotation = Quaternion.RotateTowards(who.localRotation, Quaternion.LookRotation(way), 240f * Time.deltaTime);
-                        yield return null;
-                    }
+                Who = who;
+                Radius = radius;
+                HalfLength = halfLength;
+                Ahead = ahead;
+            }
+
+            public void Ends(Vector3 at, Quaternion turn, out Vector3 a, out Vector3 b)
+            {
+                var along = turn * Vector3.forward;
+                along.y = 0f;
+                at.y = 0f;
+                a = at + along * (Ahead - HalfLength);
+                b = at + along * (Ahead + HalfLength);
             }
         }
 
-        void StartMilling(Transform who, float radius) => m_Milling[who] = StartCoroutine(Milling(who, radius));
+        Footprint[] m_Footprints;
 
-        void StopMilling(Transform who)
+        Footprint[] Footprints => m_Footprints ??= new[]
         {
-            if (m_Milling.TryGetValue(who, out var going) && going != null)
-                StopCoroutine(going);
-            m_Milling.Remove(who);
+            new Footprint(Player, 0.3f),
+            new Footprint(m_Toto.transform, 0.24f),
+            new Footprint(m_Scarecrow, 0.3f),
+            new Footprint(m_TinMan, 0.32f),
+            new Footprint(m_Lion, 0.55f, 0.75f, 0.1f),
+        };
+
+        Footprint FootprintOf(Transform who)
+        {
+            foreach (var one in Footprints)
+                if (one.Who == who)
+                    return one;
+            return new Footprint(who, 0.3f);
+        }
+
+        static float SegmentToPoint(Vector3 a, Vector3 b, Vector3 p)
+        {
+            var ab = b - a;
+            float k = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector3.Dot(p - a, ab) / ab.sqrMagnitude) : 0f;
+            return Vector3.Distance(a + ab * k, p);
+        }
+
+        /// <summary>The clear ground between two figures; below 0 they overlap. The Lion is the only long one, so one end of the pair is always a point.</summary>
+        static float Gap(Footprint one, Vector3 oneAt, Quaternion oneTurn, Footprint other, Vector3 otherAt, Quaternion otherTurn)
+        {
+            one.Ends(oneAt, oneTurn, out var a1, out var b1);
+            other.Ends(otherAt, otherTurn, out var a2, out var b2);
+            float between = one.HalfLength > 0f ? SegmentToPoint(a1, b1, a2) : SegmentToPoint(a2, b2, a1);
+            return between - one.Radius - other.Radius;
+        }
+
+        /// <summary>Would this figure, standing here, stand in anyone? Someone far above or below (the Scarecrow on his pole) is not in the way.</summary>
+        bool Blocked(Footprint self, Vector3 at, Quaternion turn, out Footprint by)
+        {
+            foreach (var other in Footprints)
+            {
+                if (other.Who == self.Who || !other.Who.gameObject.activeInHierarchy || Mathf.Abs(other.Who.position.y - at.y) > 1.2f)
+                    continue;
+                if (Gap(self, at, turn, other, other.Who.position, other.Who.rotation) < 0.04f)
+                {
+                    by = other;
+                    return true;
+                }
+            }
+            by = default;
+            return false;
+        }
+
+        /// <summary>The way from here to there, with a step aside round anyone standing on the straight line.</summary>
+        List<Vector3> RouteAround(Footprint self, Vector3 from, Vector3 to)
+        {
+            var route = new List<Vector3> { to };
+            for (int tries = 0; tries < 4; tries++)
+            {
+                var next = route[0];
+                var flat = Vector3.ProjectOnPlane(next - from, Vector3.up);
+                float length = flat.magnitude;
+                if (length < 0.05f)
+                    break;
+                bool hit = false;
+                for (float d = 0.2f; d < length + 0.01f && !hit; d += 0.2f)
+                {
+                    var at = Vector3.Lerp(from, next, Mathf.Clamp01(d / length));
+                    if (!Blocked(self, at, Quaternion.LookRotation(flat), out var by))
+                        continue;
+                    hit = true;
+                    var side = Vector3.Cross(Vector3.up, flat / length);
+                    if (Vector3.Dot(side, at - by.Who.position) < 0f)
+                        side = -side;
+                    var round = by.Who.position + side * (self.Radius + self.HalfLength + by.Radius + by.HalfLength + 0.25f);
+                    round.y = at.y;
+                    route.Insert(0, round);
+                }
+                if (!hit)
+                    break;
+            }
+            return route;
         }
 
         /// <summary>
-        /// She steps aboard and walks about as she likes (the camera always hers), her friends run to the raft and come
-        /// aboard, the Scarecrow and the Tin Woodman pole north; midstream the current takes the raft, the Scarecrow's pole
-        /// sticks in the mud and he is left hanging on it (book VIII), the raft drifts east; the Lion offers to swim.
+        /// Moves a figure through points as <see cref="Glide"/> does, but never into anyone: round whoever stands in the way, and if
+        /// someone steps into it he waits for them. After a long wait he stops where he is; he still never walks through.
+        /// </summary>
+        IEnumerator GlideClear(Transform who, IList<Vector3> points, float speed, bool ground = false)
+        {
+            var self = FootprintOf(who);
+            float waited = 0f;
+            foreach (var point in points)
+            {
+                var route = RouteAround(self, who.position, point);
+                while (route.Count > 0)
+                {
+                    var target = route[0];
+                    var offset = target - who.position;
+                    if (ground)
+                        offset.y = 0f;
+                    float step = speed * Time.deltaTime;
+                    bool last = offset.magnitude <= step;
+                    var next = last ? target : who.position + offset.normalized * step;
+                    if (ground)
+                        next = Grounded(next);
+                    var flat = Vector3.ProjectOnPlane(next - who.position, Vector3.up);
+                    var turn = flat.sqrMagnitude > 1e-6f ? Quaternion.RotateTowards(who.rotation, Quaternion.LookRotation(flat), 360f * Time.deltaTime) : who.rotation;
+                    if (Blocked(self, next, turn, out _))
+                    {
+                        if ((waited += Time.deltaTime) > 12f)
+                            yield break;
+                        // Stood still for a moment: look for a way round from here.
+                        if (Mathf.Repeat(waited, 0.6f) < Time.deltaTime)
+                            route = RouteAround(self, who.position, route[route.Count - 1]);
+                        yield return null;
+                        continue;
+                    }
+                    who.SetPositionAndRotation(next, turn);
+                    if (last)
+                        route.RemoveAt(0);
+                    yield return null;
+                }
+            }
+        }
+
+        /// <summary>Her CharacterController stops at them aboard: on land she walks through and they step aside (CompanionFollower.ClipHerStep), on a deck no one can.</summary>
+        void SetHerSolid(bool solid)
+        {
+            if (!m_Player.TryGetComponent<Collider>(out var her))
+                return;
+            foreach (var one in Footprints)
+            {
+                if (one.Who == Player)
+                    continue;
+                foreach (var collider in one.Who.GetComponentsInChildren<Collider>(true))
+                    if (!collider.isTrigger)
+                        Physics.IgnoreCollision(her, collider, !solid);
+            }
+        }
+
+        /// <summary>
+        /// The hard check while anyone is aboard: should any two ever overlap, she is put out of it the same frame and anyone else is reported, so it can never pass unseen.
+        /// </summary>
+        IEnumerator NoOneThroughAnyone()
+        {
+            var reported = new HashSet<(Transform, Transform)>();
+            var body = m_Player.GetComponent<CharacterController>();
+            while (m_WatchingDeck)
+            {
+                var all = Footprints;
+                for (int i = 0; i < all.Length; i++)
+                    for (int j = i + 1; j < all.Length; j++)
+                    {
+                        var a = all[i].Who;
+                        var b = all[j].Who;
+                        if (!a.gameObject.activeInHierarchy || !b.gameObject.activeInHierarchy || Mathf.Abs(a.position.y - b.position.y) > 1.2f)
+                            continue;
+                        float gap = Gap(all[i], a.position, a.rotation, all[j], b.position, b.rotation);
+                        if (gap >= -0.02f)
+                            continue;
+                        if (a == Player && body.enabled)
+                        {
+                            all[j].Ends(b.position, b.rotation, out var e1, out var e2);
+                            var ab = e2 - e1;
+                            var her = new Vector3(a.position.x, 0f, a.position.z);
+                            float k = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector3.Dot(her - e1, ab) / ab.sqrMagnitude) : 0f;
+                            var push = her - (e1 + ab * k);
+                            body.Move((push.sqrMagnitude > 1e-6f ? push.normalized : -a.forward) * -gap);
+                        }
+                        else if (reported.Add((a, b)))
+                            Debug.LogError($"[YBR] N-101: {a.name} and {b.name} overlap by {-gap:F2} m on the crossing");
+                    }
+                yield return null;
+            }
+        }
+
+        /// <summary>She is walked out of a circle the system needs (the Lion turning to go over the stern): a few steps, and it is only ever when she stands in it.</summary>
+        IEnumerator StepHerClear(Vector3 centre, float radius)
+        {
+            for (float t = 0f; t < 2.5f; t += Time.deltaTime)
+            {
+                var out_ = Vector3.ProjectOnPlane(Player.position - centre, Vector3.up);
+                if (out_.magnitude >= radius)
+                    break;
+                // Forward along the deck, the way there is room.
+                m_Player.StoryDirection = (out_.normalized + m_Raft.forward).normalized;
+                yield return null;
+            }
+            m_Player.StoryDirection = Vector3.zero;
+        }
+
+        /// <summary>
+        /// She steps aboard and is held till all are in their places (one at a time, over the stern, so no one meets anyone), then walks about
+        /// as she likes (the camera always hers); no one else moves on the deck again. The Scarecrow and the Tin Woodman pole north; midstream
+        /// the current takes the raft, the Scarecrow's pole sticks in the mud and he is left hanging on it (book VIII), the raft drifts east;
+        /// the Lion offers to swim.
         /// </summary>
         IEnumerator TheCrossing()
         {
             StayAll();
             m_RiverWallSouth.SetActive(false);
             m_RiverWallNorth.SetActive(false);
+            m_WatchingDeck = true;
+            StartCoroutine(NoOneThroughAnyone());
             yield return StepAboard(m_RaftSeats[0]);
+            m_BoardingTurn = 0;
             var coming = new[]
             {
-                StartCoroutine(RunAboard(m_Scarecrow, m_ScarecrowFollower, m_ScarecrowAgent, m_RaftSeats[2])),
-                StartCoroutine(RunAboard(m_TinMan, m_TinFollower, m_TinAgent, m_RaftSeats[3])),
-                StartCoroutine(RunAboard(m_Lion, m_LionFollower, m_LionAgent, m_RaftSeats[4])),
-                StartCoroutine(RunAboard(m_Toto.transform, m_Toto, m_Toto.Agent, m_RaftSeats[1])),
+                StartCoroutine(RunAboard(m_Toto.transform, m_Toto, m_Toto.Agent, m_RaftSeats[1], 0, 1.6f)),
+                StartCoroutine(RunAboard(m_Scarecrow, m_ScarecrowFollower, m_ScarecrowAgent, m_RaftSeats[2], 1, 1.6f)),
+                StartCoroutine(RunAboard(m_TinMan, m_TinFollower, m_TinAgent, m_RaftSeats[3], 2, 1.6f)),
+                StartCoroutine(RunAboard(m_Lion, m_LionFollower, m_LionAgent, m_RaftSeats[4], 3, 3.2f)),
             };
             yield return Musing(4f, (Scarecrow, L("ch5_sc_003")), (Lion, L("ch5_lion_001")));
             foreach (var one in coming)
                 yield return one;
             m_LionFollower.enabled = false;
-            StartMilling(m_Toto.transform, 0.7f);
-            StartMilling(m_Lion, 0.5f);
+            SetHerSolid(true);
+            m_Player.SpeedMultiplier = 0.6f;
+            SetPlayerControl(true);
 
             // Poling across: both poles dip, the raft slides north.
             var polingScarecrow = StartCoroutine(Poling(m_PoleScarecrow, m_Scarecrow, -1f, 7.5f));
@@ -779,15 +977,18 @@ namespace YBR.Narrative
             yield return Musing(4.5f, (TinMan, L("ch5_tin_004")), (Dorothy, L("ch5_dor_004")), (Lion, L("ch5_lion_002")), (Lion, L("ch5_lion_003")));
             StopCoroutine(polingTin);
             m_PoleTin.gameObject.SetActive(false);
-            StartMilling(m_TinMan, 0.35f);
             yield return drifting;
             // Over the stern and into the water behind it, facing the way it must go. Pushing, his legs answer to the water.
-            StopMilling(m_Lion);
+            // He turns where he stands, so she is held a moment and out of the way of it.
+            SetPlayerControl(false);
+            yield return StepHerClear(m_Lion.position, 1.75f);
             CarriedBy(m_Lion, null);
-            yield return Glide(m_Lion, new[] { m_Raft.TransformPoint(0f, 0.4f, -3.4f), m_LionPush.position }, 3f, ground: false);
+            m_Lion.SetParent(m_HomeParents[m_Lion], true);
+            yield return GlideClear(m_Lion, new[] { m_Raft.TransformPoint(0f, 0.4f, -3.9f), m_LionPush.position }, 3f);
             m_Lion.SetParent(m_LionPush, true);
             m_Lion.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
             AudioDirector.PlayAt("SFX-23", m_LionPush.position, 0.9f);
+            SetPlayerControl(true);
             yield return Musing(4f, (Lion, L("ch5_lion_012")));
         }
 
@@ -800,24 +1001,23 @@ namespace YBR.Narrative
         {
             yield return RaftAlong(m_RaftTow, 1.7f, 40f);
             AudioDirector.PlayAt("SFX-23", m_Raft.position, 0.5f);
-            // Ashore: everyone over the bow and up the bank on their own feet, the walls back.
+            // Ashore: one at a time over the bow and up the bank, she held till it is her turn, the walls back.
             var landing = m_Landing.position;
-            StopMilling(m_Toto.transform);
-            StopMilling(m_TinMan);
-            float Hop(Transform who, Vector3 to) => Mathf.Max(0.6f, Vector3.Distance(who.position, to) / 4f);
-            var totoAshore = landing + new Vector3(1.0f, 0f, 0.5f);
-            StartCoroutine(Unseat(m_Toto.transform, m_Toto.Agent, totoAshore, Hop(m_Toto.transform, totoAshore)));
-            var tinAshore = landing + new Vector3(2.2f, 0f, 1.6f);
-            StartCoroutine(Unseat(m_TinMan, m_TinAgent, tinAshore, Hop(m_TinMan, tinAshore)));
+            SetPlayerControl(false);
+            yield return new WaitForSeconds(0.2f);       // her last step on the deck
+            SetHerSolid(false);
+            yield return ComeAshore(m_Toto.transform, m_Toto.Agent, landing + new Vector3(1.0f, 0f, 0.5f));
+            yield return ComeAshore(m_TinMan, m_TinAgent, landing + new Vector3(2.4f, 0f, 1.6f));
             yield return StepAshore(landing);
             m_RiverWallSouth.SetActive(true);
             m_RiverWallNorth.SetActive(true);
             // The Lion swims round the raft, climbs out and shakes the water off.
             m_Lion.SetParent(m_HomeParents[m_Lion], true);
-            var round = m_Raft.position + m_Raft.right * 3.4f;
+            var round = m_Raft.position + m_Raft.right * 3.6f;
             round.y = m_Lion.position.y;
-            yield return Glide(m_Lion, new[] { round, round + m_Raft.forward * 4f }, 2.5f, ground: false);
-            yield return Glide(m_Lion, new[] { Grounded(landing + new Vector3(3.4f, 0f, 1.2f)) }, 2.5f, ground: false);
+            yield return GlideClear(m_Lion, new[] { round, round + m_Raft.forward * 4f }, 2.5f);
+            yield return GlideClear(m_Lion, new[] { Grounded(landing + new Vector3(5.2f, 0f, 1.2f)) }, 2.5f);
+            m_WatchingDeck = false;
             for (float t = 0f; t < 0.8f; t += Time.deltaTime)
             {
                 m_LionVisual.localRotation = Quaternion.Euler(0f, 0f, 12f * Mathf.Sin(t * 40f));
@@ -828,6 +1028,18 @@ namespace YBR.Narrative
             m_LionFollower.enabled = true;
             FollowAll();
             yield return Musing(4.5f, (Dorothy, L("ch5_dor_005")), (TinMan, L("ch5_tin_005")));
+        }
+
+        /// <summary>A companion off the deck by the bow to his place on the bank, and on the mesh again.</summary>
+        IEnumerator ComeAshore(Transform who, NavMeshAgent agent, Vector3 to)
+        {
+            who.SetParent(m_HomeParents.TryGetValue(who, out var home) ? home : null, true);
+            CarriedBy(who, null);
+            var bow = m_Raft.TransformPoint(Mathf.Clamp(m_Raft.InverseTransformPoint(who.position).x, -1.8f, 1.8f), 0.4f, 3.5f);
+            yield return GlideClear(who, new[] { bow, Grounded(to) }, 4f);
+            who.rotation = Quaternion.Euler(0f, who.eulerAngles.y, 0f);
+            if (agent != null)
+                OntoNavMesh(agent, who.position);
         }
 
         /// <summary>She runs off the bow and up the bank, wherever on the deck she was; hers again the moment she lands.</summary>
@@ -841,7 +1053,7 @@ namespace YBR.Narrative
                 rail.enabled = false;
             Player.SetParent(m_HomeParents.TryGetValue(Player, out var home) ? home : null, true);
             var ashore = Grounded(landing);
-            yield return Glide(Player, new[] { ashore }, 4f, ground: false);
+            yield return GlideClear(Player, new[] { ashore }, 4f);
             body.enabled = true;
             m_Player.enabled = true;
             m_Player.SpeedMultiplier = 1f;
@@ -853,29 +1065,35 @@ namespace YBR.Narrative
         // ---- 5-3 ----
 
         /// <summary>
-        /// A stork flies down to the bank, hears who is on the pole, lifts the Scarecrow off it and sets
-        /// him down beside them (book VIII), and flies on. While she talks with the stork Dorothy can still take a slow step
-        /// (the user, N-62); while the stork is away and back she is quite free, only the poppies thicken ahead.
+        /// A stork flies down to the bank, hears who is on the pole, lifts the Scarecrow off it and sets him down beside them
+        /// (book VIII), and flies on. The one place the player's view is taken (the user, N-103, N-104; everywhere else it is
+        /// theirs): from the moment she is seen it follows her down the sky till she lands, and stays on her while they talk.
+        /// The keys are held from then till the Scarecrow is back, and she is run over to them by the story, so the walk toward
+        /// the road starts only when it should.
         /// </summary>
         IEnumerator TheStork()
         {
-            m_Player.SpeedMultiplier = 0.35f;
+            SetPlayerControl(false);
             StayAll();
             var bank = m_StorkDrop.position;
             m_Stork.gameObject.SetActive(true);
-            var perch = Player.position + Player.forward * 2.5f + Player.right * 1.5f;
-            perch.z = Mathf.Max(perch.z, m_Landing.position.z);      // on the bank, never out on the water's slope
+            // Down in front of her, along the bank to the west, and never out on the water's slope.
+            var perch = Player.position + Vector3.left * 5.5f;
+            perch.z = Mathf.Max(perch.z, m_Landing.position.z);
             perch = Grounded(perch);
-            var comeFrom = new Vector3(bank.x + 30f, bank.y + 22f, bank.z + 30f);
+            var comeFrom = new Vector3(perch.x - 12f, perch.y + 26f, perch.z + 34f);
             m_Stork.SetPositionAndRotation(comeFrom, Quaternion.LookRotation(Vector3.ProjectOnPlane(perch - comeFrom, Vector3.up)));
+            LockView(m_Stork);
+            var watching = StartCoroutine(KeepFacing(Player, m_Stork));
             // In over the field in a long descending curve, a few beats and a glide, rearing up to land.
             yield return m_StorkFlight.Fly(perch, 2.5f, 7.5f, false, true);
+            StopCoroutine(watching);
             yield return Face(m_Stork, Player.position, 0.3f);
-            yield return Musing(4f, (Stork, L("ch5_stork_001")), (Dorothy, L("ch5_dor_007")), (Stork, L("ch5_stork_002")), (Dorothy, L("ch5_dor_008")),
+            yield return RunHerTo(perch + Vector3.ProjectOnPlane(Player.position - perch, Vector3.up).normalized * 2.2f);
+            yield return Face(Player, m_Stork.position, 0.25f);
+            yield return Conversation((Stork, L("ch5_stork_001")), (Dorothy, L("ch5_dor_007")), (Stork, L("ch5_stork_002")), (Dorothy, L("ch5_dor_008")),
                 (Stork, L("ch5_stork_003")), (Dorothy, L("ch5_dor_008b")), (Stork, L("ch5_stork_004")));
-            m_Player.SpeedMultiplier = 1f;
-            FollowAll();
-            var heavy = StartCoroutine(HeavyAhead());
+            yield return ReleaseView();
             // Up off the bank and out to the pole; she hangs over him, takes him by the arm (book VIII) and labours
             // back, legs down, beating hard with no glide, his legs trailing, and lets him down on the bank.
             var pole = m_PoleGrip.position;
@@ -889,26 +1107,114 @@ namespace YBR.Narrative
             yield return m_StorkFlight.Hover(0.4f);
             hang.End();
             yield return Unseat(m_Scarecrow, m_ScarecrowAgent, bank, 0.6f);
-            // Then she comes down beside them for her word.
+            // Then she comes down beside them for her word, and Dorothy runs over to them.
             yield return m_StorkFlight.Fly(Grounded(bank + new Vector3(2.4f, 0f, 1.4f)), 0.6f, 3.5f, false, true);
             yield return Face(m_Stork, m_Scarecrow.position, 0.3f);
-            yield return Musing(4f, (Scarecrow, L("ch5_sc_005")), (Stork, L("ch5_stork_005")));
+            yield return RunHerTo(bank + new Vector3(1.6f, 0f, -0.5f));
+            LockView(m_Stork);
+            yield return Conversation((Scarecrow, L("ch5_sc_005")), (Stork, L("ch5_stork_005")));
+            yield return ReleaseView();
             StartCoroutine(StorkLeaves(bank));
-            yield return Musing(4f, (Scarecrow, L("ch5_sc_005b")));
+            yield return Conversation((Scarecrow, L("ch5_sc_005b")));
             FollowAll();
-            StopCoroutine(heavy);
             m_Player.SpeedMultiplier = 1f;
+            SetPlayerControl(true);
         }
 
-        /// <summary>While the stork is away she is free, but the scent ahead slows her before she can walk out of the story: heavier the further west.</summary>
-        IEnumerator HeavyAhead()
+        /// <summary>The story runs her to a spot (held, her own legs and collider); a little short of it if someone stands there.</summary>
+        IEnumerator RunHerTo(Vector3 spot, float within = 0.25f, float giveUpAfter = 9f)
         {
-            float fromX = m_DrowsyFrom.position.x, toX = m_DrowsyTo.position.x;
-            while (true)
+            float speed = m_Player.SpeedMultiplier;
+            m_Player.SpeedMultiplier = 1.6f;
+            float closest = float.MaxValue, stuck = 0f;
+            for (float t = 0f; t < giveUpAfter; t += Time.deltaTime)
             {
-                m_Player.SpeedMultiplier = Mathf.Lerp(1f, 0.1f, Mathf.InverseLerp(fromX, toX, Player.position.x));
+                var to = Vector3.ProjectOnPlane(spot - Player.position, Vector3.up);
+                float distance = to.magnitude;
+                if (distance <= within)
+                    break;
+                if (distance < closest - 0.02f)
+                {
+                    closest = distance;
+                    stuck = 0f;
+                }
+                else if ((stuck += Time.deltaTime) > 0.8f)
+                    break;
+                m_Player.StoryDirection = to / distance;
                 yield return null;
             }
+            m_Player.StoryDirection = Vector3.zero;
+            m_Player.SpeedMultiplier = speed;
+        }
+
+        /// <summary>She turns to keep a thing in front of her as it moves (her head goes with her body; the view rises with it).</summary>
+        static IEnumerator KeepFacing(Transform who, Transform thing)
+        {
+            while (true)
+            {
+                var flat = Vector3.ProjectOnPlane(thing.position - who.position, Vector3.up);
+                if (flat.sqrMagnitude > 0.01f)
+                    who.rotation = Quaternion.RotateTowards(who.rotation, Quaternion.LookRotation(flat), 180f * Time.deltaTime);
+                yield return null;
+            }
+        }
+
+        // ---- The stork's view (N-103): a camera of the director's own, driven here, which starts from wherever the player's view was and goes back to it ----
+
+        CinemachineCamera m_StoryCam;
+        Transform m_ViewOn;
+        Vector3 m_ViewVelocity;
+
+        void LockView(Transform on)
+        {
+            if (m_StoryCam == null)
+                m_StoryCam = new GameObject("StorkView").AddComponent<CinemachineCamera>();
+            var from = Camera.main.transform;
+            m_StoryCam.transform.SetPositionAndRotation(from.position, from.rotation);
+            m_ViewVelocity = Vector3.zero;
+            m_ViewOn = on;
+            m_StoryCam.Priority = (int)m_PlayerCamera.Priority + 10;
+            m_StoryCam.gameObject.SetActive(true);
+        }
+
+        /// <summary>Back to the player's own view, turned the way this one faces and eased over to where theirs stands, so nothing jumps.</summary>
+        IEnumerator ReleaseView(float seconds = 0.8f)
+        {
+            if (m_StoryCam == null || m_ViewOn == null)
+                yield break;
+            m_ViewOn = null;
+            var view = m_StoryCam.transform;
+            m_Look.SetYaw(Quaternion.LookRotation(Vector3.ProjectOnPlane(view.forward, Vector3.up)).eulerAngles.y);
+            m_Look.LookEnabled = false;
+            yield return null;
+            var fromAt = view.position;
+            var fromTurn = view.rotation;
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, t / seconds);
+                view.SetPositionAndRotation(Vector3.Lerp(fromAt, m_PlayerCamera.State.GetFinalPosition(), k), Quaternion.Slerp(fromTurn, m_PlayerCamera.State.GetFinalOrientation(), k));
+                yield return null;
+            }
+            m_StoryCam.gameObject.SetActive(false);
+            m_Look.LookEnabled = true;
+        }
+
+        void LateUpdate()
+        {
+            if (m_ViewOn == null)
+                return;
+            // Low, just behind her shoulder, so she stands in the corner of the picture looking up with us. No mouse: the view is the story's here.
+            m_Look.LookEnabled = false;
+            var view = m_StoryCam.transform;
+            var thing = m_ViewOn.position + Vector3.up * 0.5f;
+            var eye = Player.position + Vector3.up * 1.2f;
+            var flat = Vector3.ProjectOnPlane(thing - eye, Vector3.up);
+            flat = flat.sqrMagnitude > 0.01f ? flat.normalized : Player.forward;
+            var wanted = eye - flat * 3f + Vector3.Cross(Vector3.up, flat) * 0.9f;
+            if (GroundBelow(wanted + Vector3.up * 2f, out var ground))
+                wanted.y = Mathf.Max(wanted.y, ground + 0.35f);
+            view.position = Vector3.SmoothDamp(view.position, wanted, ref m_ViewVelocity, 0.35f);
+            view.rotation = Quaternion.Slerp(view.rotation, Quaternion.LookRotation(thing - view.position), 1f - Mathf.Exp(-Time.deltaTime * 7f));
         }
 
         IEnumerator StorkLeaves(Vector3 from)
@@ -948,10 +1254,29 @@ namespace YBR.Narrative
             who.rotation = to;
         }
 
+        /// <summary>Lines said over her walk that end at once when the story moves on: a look at the words, not a wait.</summary>
+        IEnumerator Murmurs(System.Func<bool> stop, params (LocalizedString speaker, LocalizedString line)[] lines)
+        {
+            foreach (var (speaker, line) in lines)
+            {
+                float seconds = 1.6f + line.GetLocalizedString().Length * 0.1f;
+                m_Hud.Say(speaker, line, seconds);
+                for (float t = 0f; t < seconds; t += Time.deltaTime)
+                {
+                    if (stop())
+                        yield break;
+                    yield return null;
+                }
+            }
+        }
+
+        /// <summary>How far she walks in the field, whichever way, before she falls: well short of the road from the bank, and no wall anywhere to find a way round (the user, N-104).</summary>
+        const float k_WalkBeforeSleep = 21f;
+
         /// <summary>
-        /// The scarlet poppies: as she walks west the picture darkens and reddens and her steps slow;
-        /// Toto drops first, then she falls (the player keeps control until she does). A short dark, one
-        /// line, and she wakes on the green bank; the Lion stays asleep in the flowers.
+        /// The scarlet poppies: as she walks the picture darkens and reddens and her steps slow; Toto drops first, then she falls
+        /// (the player keeps control until she does). West brings it on soonest, but any walk or any wait ends the same way,
+        /// a long way from the road. A short dark, one line, and she wakes on the green bank.
         /// </summary>
         IEnumerator ThePoppies()
         {
@@ -961,12 +1286,17 @@ namespace YBR.Narrative
             float deep = 0f;
             float k = 0f;
             float inField = 0f;
+            float walked = 0f;
+            var last = Player.position;
+            bool fallen = false;
+            StartCoroutine(Murmurs(() => fallen, (null, L("ch5_narr_poppies_2")), (Dorothy, L("ch5_dor_009")), (Scarecrow, L("ch5_sc_006"))));
             while (true)
             {
-                // West brings it on soonest, but anywhere in the field it comes in the end (the user, N-64: she can't walk round it to the road).
                 if (!GamePause.IsPaused)
                     inField += Time.unscaledDeltaTime;
-                k = Mathf.Max(k, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(fromX, toX, Player.position.x)), Mathf.Clamp01(inField / 80f));
+                walked += Vector3.ProjectOnPlane(Player.position - last, Vector3.up).magnitude;
+                last = Player.position;
+                k = Mathf.Max(k, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(fromX, toX, Player.position.x)), Mathf.SmoothStep(0f, 1f, walked / k_WalkBeforeSleep), Mathf.Clamp01(inField / 80f));
                 SetDrowsy(k);
                 if (k > 0.3f && !GamePause.IsPaused)
                     deep += Time.unscaledDeltaTime;
@@ -980,6 +1310,7 @@ namespace YBR.Narrative
                 yield return null;
             }
             // She sinks down among the flowers.
+            fallen = true;
             SetPlayerControl(false);
             m_Asleep = true;
             StayAll();
@@ -989,11 +1320,12 @@ namespace YBR.Narrative
             m_LionFollower.Stay();
             m_LionFollower.enabled = false;
             m_LionAgent.enabled = false;
-            StartCoroutine(Glide(m_Lion, new[] { Grounded(m_WakeLion.position) }, 6f));
+            var lionRuns = StartCoroutine(GlideClear(m_Lion, new[] { Grounded(m_WakeLion.position) }, 6f, ground: true));
             yield return m_Hud.FadeTo(1f, 2.2f);
             // The fade runs on unscaled time, so the menu may be open now: wait for it before time comes back.
             yield return new WaitUntil(() => !GamePause.IsPaused);
             SetDrowsy(0f);
+            StopCoroutine(lionRuns);
             // Toto may still be on his way to his bed: he wakes beside her, not there.
             if (totoSleeping != null)
                 StopCoroutine(totoSleeping);
@@ -1024,8 +1356,9 @@ namespace YBR.Narrative
         {
             m_Toto.Stay();
             m_Toto.Agent.enabled = false;       // the glide moves him, not his agent
-            var bed = Grounded(m_TotoSleeps.position);
-            yield return Glide(m_Toto.transform, new[] { bed }, 2f);
+            // He lies down near where he is, not on a spot across the field.
+            var way = Vector3.ProjectOnPlane(m_TotoSleeps.position - m_Toto.transform.position, Vector3.up);
+            yield return GlideClear(m_Toto.transform, new[] { Grounded(m_Toto.transform.position + Vector3.ClampMagnitude(way, 2.5f)) }, 2f, ground: true);
             m_TotoAnim?.SetSitting(true);
             yield return LieDown(m_Toto.transform, m_Toto.Agent, 80f, 0.8f);
         }

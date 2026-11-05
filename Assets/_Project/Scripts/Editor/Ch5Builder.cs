@@ -33,9 +33,9 @@ namespace YBR.EditorTools
         /// <summary>The whole chapter at a golden evening (the commander, 2026-11-03, for the user to confirm). False and a rebuild: the old midday of the other chapters.</summary>
         const bool k_Ch5Evening = true;
 
-        // The yellow brick road: out of the forest to the south bank, and on north from the north bank.
+        // The yellow brick road: out of the forest to the south bank, and on north from the north bank, through the field and the wood beyond it, past the wall she stops at (N-105).
         static readonly Vector2[] k_Ch5RoadSouthBends = { new(0.5f, -58f), new(0f, -48f), new(1f, -38f), new(0f, -28f), new(0.5f, -18f), new(0.3f, -10f), new(0.2f, -7.2f), new(0.2f, -3.4f) };
-        static readonly Vector2[] k_Ch5RoadNorthBends = { new(0.2f, 13.2f), new(0.2f, 17.2f), new(0.5f, 24f), new(0f, 32f), new(0.8f, 40f), new(0f, 50f), new(0.5f, 58f) };
+        static readonly Vector2[] k_Ch5RoadNorthBends = { new(0.2f, 13.2f), new(0.2f, 17.2f), new(0.5f, 24f), new(0f, 32f), new(0.8f, 40f), new(0f, 50f), new(0.5f, 58f), new(-1f, 70f), new(1.5f, 82f), new(0f, 94f), new(-2f, 108f), new(1f, 122f), new(3f, 138f), new(0f, 156f), new(-3f, 176f), new(-1f, 196f), new(2f, 218f), new(0f, 240f) };
         static readonly Vector3 k_Ch5Start = new(1f, 0f, -16f);
         // Three small trees on the south bank for the raft, and where the raft is lashed together at the water's edge.
         static readonly Vector3[] k_RaftTrees = { new(-6.5f, 0f, -9f), new(7f, 0f, -10f), new(-4f, 0f, -13.5f) };
@@ -98,9 +98,9 @@ namespace YBR.EditorTools
             var paths = new GameObject("Paths").transform;
             paths.SetParent(land);
             // On Ch5Ground, not OzLand: on OzLand's height the bricks by the river lay under the ground (the user, N-41, N-47).
-            var roadGroundArea = new Rect(-70f, -70f, 140f, 130f);
-            var roadGround = new float[141 * 131];
-            for (int j = 0; j < 131; j++)
+            var roadGroundArea = new Rect(-70f, -70f, 140f, 315f);
+            var roadGround = new float[141 * 316];
+            for (int j = 0; j < 316; j++)
                 for (int i = 0; i < 141; i++)
                     roadGround[j * 141 + i] = Ch5Ground(roadGroundArea.x + i, roadGroundArea.y + j);
             // The road runs up to the river on either side and goes to pieces there (the user, N-41; Chapter 4's broken ends).
@@ -173,6 +173,7 @@ namespace YBR.EditorTools
             int poppies = BuildPoppies(land, Ch5PoppyBare, 51);
             BuildCh5Woods(land, Ch5Bare, Ch5SouthBank - 3f, 23);
             BuildCh5FarForest(land, 37);
+            BuildCh5FarCity(land);
             BuildCh4BackView(land);
             BuildCh5Banks(land, 29);
             BuildCh5Grass(land);

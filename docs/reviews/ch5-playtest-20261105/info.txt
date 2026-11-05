@@ -1,0 +1,18 @@
+Dorothy-Toto clear 0.49
+Dorothy-Scarecrow clear 1.77
+Dorothy-TinWoodman clear 2.03
+Dorothy-Lion clear 0.96
+Toto-Scarecrow clear 2.78
+Toto-TinWoodman clear 1.86
+Toto-Lion clear 0.80
+Scarecrow-TinWoodman clear 2.82
+Scarecrow-Lion clear 3.16
+TinWoodman-Lion clear 3.14
+Dorothy colliders: CharacterController 
+Toto colliders: CapsuleCollider 
+Scarecrow colliders: CapsuleCollider 
+TinWoodman colliders: CapsuleCollider 
+Lion colliders: CapsuleCollider 
+poppy records 616173
+far city (0.00, 0.00, 300.00)
+far city bounds (-141, 0, 295) to (141, 117, 459)

@@ -6,8 +6,8 @@ Shader "YBR/OzPoppyCarpet"
 {
     Properties
     {
-        _Orange ("Tint 0", Color) = (0.93, 0.24, 0.05, 1)
-        _Crimson ("Tint 1", Color) = (0.62, 0.025, 0.05, 1)
+        _Orange ("Tint 0", Color) = (0.86, 0.17, 0.04, 1)
+        _Crimson ("Tint 1", Color) = (0.53, 0.016, 0.04, 1)
         _Gain ("Brightness to match the plants", Float) = 0.66
         _Gaps ("Colour between the heads", Float) = 0.3
         _CellSize ("Flower cell (m)", Float) = 0.72

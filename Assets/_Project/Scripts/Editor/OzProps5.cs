@@ -285,8 +285,9 @@ namespace YBR.EditorTools
             };
             seats[0].localPosition = new Vector3(-0.2f, top, 0.9f);
             seats[1].localPosition = new Vector3(0.75f, top, 0.5f);
-            seats[2].localPosition = new Vector3(-1.72f, top, 2.3f);
-            seats[3].localPosition = new Vector3(1.72f, top, 2.3f);
+            // Right up in the bow's corners: she cannot get between them and the rail, so nothing is ever in the Scarecrow's way when he leaves (N-101).
+            seats[2].localPosition = new Vector3(-1.72f, top, 2.72f);
+            seats[3].localPosition = new Vector3(1.72f, top, 2.72f);
             seats[4].localPosition = new Vector3(0f, top, -1.75f);
             var push = Marker("LionPush", root.transform, Vector3.zero);
             push.localPosition = new Vector3(0f, -1.33f, -along / 2f - 0.93f);
@@ -653,7 +654,7 @@ namespace YBR.EditorTools
             for (float x = -reach; x <= reach; x += 4f)
                 xs.Add(x);
             var zs = new List<float>();
-            for (float z = -reach + 40f; z <= reach + 40f; z += Mathf.Abs(z - k_Ch5RiverCentre) < 16f || (z > -90f && z < -56f) ? 1f : 4f)
+            for (float z = -reach + 40f; z <= reach + 100f; z += Mathf.Abs(z - k_Ch5RiverCentre) < 16f || (z > -90f && z < -56f) ? 1f : 4f)
                 zs.Add(z);
             var vertices = new List<Vector3>();
             var uvs = new List<Vector2>();
@@ -703,7 +704,9 @@ namespace YBR.EditorTools
             root.SetParent(parent);
             var random = new System.Random(seed);
             float Range(float a, float b) => a + (b - a) * (float)random.NextDouble();
-            bool River(float x, float z) => Mathf.Abs(z - RiverCentre5(x)) < k_Ch5RiverHalf + 2f || InCh5BackGulf(x, z) || OnCh5BackRoad(x, z);
+            // And a way cut through for the road going on north, wider the farther off, so the city shows down it from the field (N-105).
+            bool River(float x, float z) => Mathf.Abs(z - RiverCentre5(x)) < k_Ch5RiverHalf + 2f || InCh5BackGulf(x, z) || OnCh5BackRoad(x, z)
+                || (z > 56f && OzLand.DistanceToPolyline(new Vector2(x, z), s_Ch5RoadNorth, out _) < 4.5f + Mathf.Max(0f, z - 87f) * 0.05f);
             var forest = new Forest(root, seed, (x, z) => Ch5Ground(x, z), null, null);
             const float inX = 69f, inSouth = -60f, inNorth = 60f;
             bool Inside(float x, float z) => (Mathf.Abs(x) < inX && z > inSouth && z < inNorth) || (Mathf.Abs(x) < k_FieldEast + 1f && z > Ch5NorthBank - 1f && z < k_FieldNorth + 1f);
@@ -719,7 +722,7 @@ namespace YBR.EditorTools
             // Far: merged shells, in blocks the view can cull.
             var piles = new Dictionary<(Material, int, int), (List<Vector3> v, List<Vector3> n, List<Vector2> u, List<int> t)>();
             int merged = 0;
-            for (float z = -160f; z <= 240f; z += 10f)
+            for (float z = -160f; z <= 290f; z += 10f)
                 for (float x = -210f; x <= 210f; x += 10f)
                 {
                     float px = x + Range(-3f, 3f), pz = z + Range(-3f, 3f);
@@ -774,6 +777,29 @@ namespace YBR.EditorTools
             }
             AssetDatabase.SaveAssets();
             Debug.Log($"[YBR] Ch5 far forest: {merged} merged trees in {part} meshes");
+        }
+
+        /// <summary>
+        /// The Emerald City at the end of the road, faint in the haze (the user, N-105): the city's real layout as one mesh at full size, one green,
+        /// its towers over the trees down the cut the road makes. Not solid, no shadows, far past anywhere she can go.
+        /// </summary>
+        static void BuildCh5FarCity(Transform parent)
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Art/Environment/Ch6/City/SM_EC2_FarCity.fbx");
+            if (asset == null)
+                return;
+            var model = (GameObject)PrefabUtility.InstantiatePrefab(asset, parent);
+            model.name = "EC2_FarCity";
+            model.transform.SetPositionAndRotation(new Vector3(0f, 0f, 300f), Quaternion.Euler(0f, 180f, 0f));     // the kit's FBX axes are turned 180 about up
+            foreach (var collider in model.GetComponentsInChildren<Collider>())
+                Object.DestroyImmediate(collider);
+            foreach (var part in model.GetComponentsInChildren<Transform>())
+                part.gameObject.layer = k_IgnoreRaycastLayer;
+            foreach (var part in model.GetComponentsInChildren<Renderer>())
+            {
+                part.sharedMaterials = Enumerable.Repeat(s_Materials["Ch4_Emerald"], part.sharedMaterials.Length).ToArray();
+                part.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
         }
 
         /// <summary>
@@ -853,8 +879,8 @@ namespace YBR.EditorTools
             return share;
         }
 
-        /// <summary>Red till you run through it, a little green only then (the user, N-58: twice the last one); one in six in bud. Flowing keeps a quarter.</summary>
-        const float k_PoppiesPerSquareMetre = 88f, k_PoppyBudShare = 1f / 6f;
+        /// <summary>A third fewer than N-58's 88 (the user, N-102, which replaces "no fewer flowers"); one in six in bud. Flowing keeps a quarter.</summary>
+        const float k_PoppiesPerSquareMetre = 58.7f, k_PoppyBudShare = 1f / 6f;
         /// <summary>How far the field runs: twice the old bank's (the user, N-57), past the walls, eating the forest.</summary>
         const float k_FieldEast = 91f, k_FieldNorth = 87f;
 
@@ -874,11 +900,13 @@ namespace YBR.EditorTools
             var plants = new List<Vector4>();
             var random = new System.Random(seed);
             float R() => (float)random.NextDouble();
-            float step = 1f / Mathf.Sqrt(k_PoppiesPerSquareMetre);
-            for (float z = Ch5NorthBank - 3.5f; z < k_FieldNorth; z += step)
-                for (float x = -k_FieldEast; x < k_FieldEast; x += step)
+            // Staggered rows and a small jitter: evenly apart, so the heads meet as little as the numbers allow (the user, N-102).
+            float step = Mathf.Sqrt(2f / (Mathf.Sqrt(3f) * k_PoppiesPerSquareMetre)), rowStep = step * Mathf.Sqrt(3f) / 2f;
+            int row = 0;
+            for (float z = Ch5NorthBank - 3.5f; z < k_FieldNorth; z += rowStep, row++)
+                for (float x = -k_FieldEast + (row % 2) * step / 2f; x < k_FieldEast; x += step)
                 {
-                    float px = x + R() * step, pz = z + R() * step, keep = R(), turn = R() * 360f;
+                    float px = x + (R() - 0.5f) * step * 0.5f, pz = z + (R() - 0.5f) * rowStep * 0.5f, keep = R(), turn = R() * 360f;
                     var p = new Vector3(px, 0f, pz);
                     if (keep >= PoppyDensity(px, pz) || bare(p))
                         continue;

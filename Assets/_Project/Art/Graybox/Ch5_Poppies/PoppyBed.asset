@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: PoppyBed
   m_EditorClassIdentifier: Assembly-CSharp::YBR.Gameplay.PoppyBed
   Data: {fileID: 4900000, guid: bab37849ab5f91e4885d774046159ec8, type: 3}
-  Origin: {x: -92, y: -1.1399927, z: 9}
-  Scale: {x: 184, y: 3.477651, z: 79}
+  Origin: {x: -92, y: -1.1399938, z: 9}
+  Scale: {x: 184, y: 3.476359, z: 79}
   ChunkSize: 3

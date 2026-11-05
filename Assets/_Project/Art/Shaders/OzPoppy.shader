@@ -10,8 +10,8 @@ Shader "YBR/OzPoppy"
     Properties
     {
         _BaseMap ("Plant", 2D) = "white" {}
-        _Orange ("Tint 0", Color) = (0.93, 0.24, 0.05, 1)
-        _Crimson ("Tint 1", Color) = (0.62, 0.025, 0.05, 1)
+        _Orange ("Tint 0", Color) = (0.86, 0.17, 0.04, 1)
+        _Crimson ("Tint 1", Color) = (0.53, 0.016, 0.04, 1)
         _HeadCentre ("Flower's middle (object space, set by the builder)", Vector) = (0, 0.46, 0, 0)
         _Translucency ("Sun through the petals", Range(0, 2)) = 0.9
         _RootShade ("Root darkness", Range(0, 1)) = 0.62
