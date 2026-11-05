@@ -1,9 +1,9 @@
-Trunk above the cut: centre (5.179, 1.210, 11.301) size (1.36, 0.14, 1.36); stump below it: centre (5.190, 0.539, 11.296) size (1.53, 0.10, 1.42); centres apart 0.013 m
+Trunk above the cut: centre (5.179, 1.210, 11.301) size (1.36, 0.14, 1.36); stump below it: centre (5.192, 0.539, 11.296) size (1.51, 0.10, 1.42); centres apart 0.015 m
 Mossy boulders in the scene: 63
   with a collider: 63; nearest boulder edge to a road's middle: 2.08 m (the bricks' half width is 1.6)
-road YellowBrickRoad length ~40 from (1, 0, -58) to (0, -1, -18)
-road YellowBrickRoad length ~16 from (1, -1, 25) to (0, 0, 41)
 road YellowBrickRoad length ~16 from (1, 0, -5) to (1, 0, 11)
+road YellowBrickRoad length ~16 from (1, -1, 25) to (0, 0, 41)
+road YellowBrickRoad length ~40 from (1, 0, -58) to (0, -1, -18)
 Road steps 23, walker failed or detoured 0, Toto 0
 Marks: name, position, off the walkers' mesh (m), boulders within 3 m
   YellowBrickRoad       (0.0, 0.0, 0.0)         0.02  0
