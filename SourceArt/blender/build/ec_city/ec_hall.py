@@ -573,7 +573,7 @@ def _gown(mb, x, y, z_top, width, mat, q):
     mb.pop()
 
 
-def _leaf(mb, W, H, t, hinge):
+def _leaf(mb, W, H, t, hinge, second_gem=True):
     """A panelled door in wall space: u from 0 to W, v from 0 to H, its faces at w = +-t/2, hung on u = hinge. The ring and hinges on its +w face."""
     sw = 0.075
     wf = t / 2 - 0.012
@@ -592,7 +592,8 @@ def _leaf(mb, W, H, t, hinge):
                 pts += [(a[0] + (b[0] - a[0]) * k / 3, a[1] + (b[1] - a[1]) * k / 3) for k in range(3)]
             sweep(mb, pts, [(-0.012, wf), (-0.008, wf + proud), (0.008, wf + proud), (0.012, wf)], "EC_Gold", smooth=False)
         gem(mb, W / 2, H * 0.68, 0.05, 0.13, w0=wf, proud=0.035, rim=0.016)
-        gem(mb, W / 2, H * 0.3, 0.04, 0.08, w0=wf, proud=0.03, rim=0.014)
+        if second_gem:
+            gem(mb, W / 2, H * 0.3, 0.04, 0.08, w0=wf, proud=0.03, rim=0.014)
         if back:
             mb.pop()
     hu = W - 0.04 if hinge == 0.0 else 0.04
@@ -601,6 +602,23 @@ def _leaf(mb, W, H, t, hinge):
     _tube(mb, [(hu + 0.024 * sin(tau * k / 14), hv - 0.03 + 0.024 * cos(tau * k / 14), t / 2 + 0.008) for k in range(15)], [0.0035] * 15, "EC_Gold", sides=5)
     for v in (0.22, H - 0.3):
         _tube(mb, [(hinge, v - 0.002, t / 2 + 0.002), (hinge, v, t / 2 + 0.002), (hinge, v + 0.08, t / 2 + 0.002)], [0.002, 0.009, 0.009], "EC_Gold", sides=8, mouth="EC_Gold")
+
+
+def guest_door(name, side, q=2):
+    """A leaf of the guest room's door (N-166): 1 x 2.26, 0.1 thick, panelled as the wardrobe's are, gold-edged, one small emerald on each face, a ring on each.
+    Origin on the hinge at its foot, in the middle of its thickness; as EC2_RoomLeafW and E, side -1 reaches east (kit +x), side +1 reaches west."""
+    mb = MB(name)
+    W, H, t = 1.0, 2.26, 0.1
+    mb.push(wall(0.0, 0.0, 0.0, 0.0, side * 1.0))
+    _leaf(mb, W, H, t, 0.0, second_gem=False)
+    # The ring on the other face, by its free edge there too.
+    mb.push(lambda u, v, w: (W - u, v, -w))
+    hu, hv = 0.04, H * 0.5
+    gem(mb, hu, hv + 0.02, 0.012, 0.03, w0=t / 2, proud=0.01, rim=0.008)
+    _tube(mb, [(hu + 0.024 * sin(tau * k / 14), hv - 0.03 + 0.024 * cos(tau * k / 14), t / 2 + 0.008) for k in range(15)], [0.0035] * 15, "EC_Gold", sides=5)
+    mb.pop()
+    mb.pop()
+    return mb
 
 
 def _wardrobe(mb, q):

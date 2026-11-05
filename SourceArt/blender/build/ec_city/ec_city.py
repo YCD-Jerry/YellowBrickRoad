@@ -18,7 +18,7 @@ from ec_palace import palace_portal, palace_body, palace_leaf, domed_pavilion, l
 from ec_wall import wall_piece
 from ec_dress import topiary_cone, topiary_ball
 from ec_carts import cart
-from ec_hall import palace_hall, guest_room
+from ec_hall import palace_hall, guest_room, guest_door
 from ec_pave import city_pave
 from ec_door import throne_door, throne_leaf, corridor, screen, spectacle_chest, spectacles, doormat, oz_chair
 from ec_gate import gate_rope, curtain, curtain_rail
@@ -159,6 +159,8 @@ EXTRA["EC2_GateRoom"] = (gate_room, {}, (2,))
 EXTRA["EC2_Lodge"] = (gate_lodge, {}, (2, 1))
 EXTRA["EC2_RoomLeafW"] = (room_leaf, dict(side=-1), (2,))
 EXTRA["EC2_RoomLeafE"] = (room_leaf, dict(side=1), (2,))
+EXTRA["EC2_GuestDoorS"] = (guest_door, dict(side=-1), (2,))
+EXTRA["EC2_GuestDoorN"] = (guest_door, dict(side=1), (2,))
 EXTRA["EC2_FountainCourt"] = (fountain, dict(r=3.0, tiers=3), (2, 1))
 EXTRA["EC2_FountainStreet"] = (fountain, dict(r=1.5, tiers=2), (2, 1))
 EXTRA["EC2_WallPiece"] = (wall_piece, {}, (2, 1, 0))
