@@ -1791,10 +1791,10 @@ namespace YBR.EditorTools
         /// </summary>
         static void SealDoorway(Transform root)
         {
-            var wood = Mat("DoorJamb", new Color(0.86f, 0.78f, 0.68f));     // light enough beside the posts: darker, in their shade it still read as a gap
+            var wood = Mat("DoorJamb", new Color(0.74f, 0.67f, 0.58f));     // light enough beside the posts: darker, in their shade it still read as a gap
             wood.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(EnvironmentArt.Folder + "/T_HouseDoor.png"));
-            wood.SetTextureScale("_BaseMap", new Vector2(0.14f, 0.5f));       // the plank down the middle of the door, no iron on it
-            wood.SetTextureOffset("_BaseMap", new Vector2(0.43f, 0.03f));
+            wood.SetTextureScale("_BaseMap", new Vector2(0.1f, 0.42f));       // a stretch of plank with no iron and no crack on it
+            wood.SetTextureOffset("_BaseMap", new Vector2(0.37f, 0.5f));
             EditorUtility.SetDirty(wood);
             void Part(string name, Vector3 centre, Vector3 size, Material material)
             {
@@ -1812,7 +1812,7 @@ namespace YBR.EditorTools
             Part("DoorJambStopTop", new Vector3(0f, 2.11f, -2.948f), new Vector3(1.2f, 0.03f, 0.036f), wood);
             Part("DoorJambSill", new Vector3(0f, 0.2875f, -3.0685f), new Vector3(1.296f, 0.075f, 0.063f), wood);
             foreach (float side in new[] { -1f, 1f })
-                Part(side < 0f ? "DoorCasingHinge" : "DoorCasingLatch", new Vector3(side * 0.695f, 1.24f, -2.93f), new Vector3(0.18f, 1.98f, 0.08f), wood);
+                Part(side < 0f ? "DoorCasingHinge" : "DoorCasingLatch", new Vector3(side * 0.695f, 1.195f, -2.93f), new Vector3(0.18f, 1.89f, 0.08f), wood);     // up to the top board, not into it: the same face over the same place flickers
             Part("DoorCasingTop", new Vector3(0f, 2.195f, -2.93f), new Vector3(1.57f, 0.11f, 0.08f), wood);
         }
 
