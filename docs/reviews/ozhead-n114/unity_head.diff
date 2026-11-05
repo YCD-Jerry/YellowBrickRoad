@@ -1,0 +1,154 @@
+diff --git a/Assets/_Project/Scripts/Editor/OzProps6.cs b/Assets/_Project/Scripts/Editor/OzProps6.cs
+index 4e817b75..1a771951 100644
+--- a/Assets/_Project/Scripts/Editor/OzProps6.cs
++++ b/Assets/_Project/Scripts/Editor/OzProps6.cs
+@@ -1659,19 +1659,43 @@ void HallBay(float x, float z, float yaw, float wide)
+             oz.SetParent(throneRoom.transform);
+             var head = new GameObject("OZ_GreatHead") { layer = k_IgnoreRaycastLayer };
+             head.transform.SetParent(oz);
+-            head.transform.position = OnStreet6(0f, throneZ - 0.2f, 3.2f);
++            // The Head made in the kit sits in the chair (book XI: "in the center of the chair was an enormous Head"), its chin just over the seat.
++            bool kitHead = AssetDatabase.LoadAssetAtPath<GameObject>(k_City2Art + "/SM_EC2_OzShell.fbx") != null;
++            head.transform.position = kitHead ? OnStreet6(0f, throneZ, 1.36f) : OnStreet6(0f, throneZ - 0.2f, 3.2f);
+             // The light behind the face: soft, no edge.
+             var halo = GameObject.CreatePrimitive(PrimitiveType.Quad);
+             halo.name = "Glow";
+             Object.DestroyImmediate(halo.GetComponent<Collider>());
+             halo.transform.SetParent(head.transform, false);
+-            halo.transform.localPosition = new Vector3(0f, 1.6f, 1.9f);
++            halo.transform.localPosition = kitHead ? new Vector3(0f, 2f, 2.1f) : new Vector3(0f, 1.6f, 1.9f);
+             halo.transform.localScale = new Vector3(9f, 9f, 1f);
+             halo.GetComponent<Renderer>().sharedMaterial = s_Materials["Ch6_OzHalo"];
+             halo.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+             halo.layer = k_IgnoreRaycastLayer;
++            var eyes = new GameObject("Eyes") { layer = k_IgnoreRaycastLayer }.transform;
++            var jaw = new GameObject("Jaw") { layer = k_IgnoreRaycastLayer }.transform;
++            GameObject headModel = null;
++            if (kitHead)
++            {
++                // Four plates that stay, a jaw on its hinge, an eye each side turning about its own middle; none of it solid, being his apparition.
++                // Under one parent, which the director floats. Face to the door (south); sizes in ec_ozhead.py.
++                var plates = new GameObject("Plates") { layer = k_IgnoreRaycastLayer }.transform;
++                plates.SetParent(head.transform, false);
++                foreach (var plate in new[] { "EC2_OzShell", "EC2_OzCheeks", "EC2_OzWing", "EC2_OzNose" })
++                    City2Model(plates, plate, head.transform.position, 0f);
++                jaw.SetParent(plates, false);
++                jaw.localPosition = new Vector3(0f, 1.6338f, -0.3337f);
++                City2Model(jaw, "EC2_OzJaw", jaw.position, 0f);
++                eyes.SetParent(plates, false);
++                eyes.localPosition = new Vector3(0f, 2.1f, -1f);
++                foreach (float x in new[] { -0.512f, 0.512f })
++                    City2Model(eyes, "EC2_OzEye", eyes.position + new Vector3(x, 0f, 0f), 0f);
++                // It looks down a little at whoever stands before it. Last, since City2Model places in world space.
++                plates.localRotation = Quaternion.Euler(-6f, 0f, 0f);
++            }
++            else
++            {
+             Slab("Head", head.transform, new Vector3(0f, 1.5f, 0f), new Vector3(2.4f, 3f, 2.2f), "Ch6_OzSkin").layer = k_IgnoreRaycastLayer;
+-            var eyes = new GameObject("Eyes").transform;
+             eyes.SetParent(head.transform, false);
+             eyes.localPosition = new Vector3(0f, 2.1f, -1.1f);
+             foreach (float x in new[] { -0.55f, 0.55f })
+@@ -1680,13 +1704,13 @@ void HallBay(float x, float z, float yaw, float wide)
+                 Ball("Pupil", eyes, new Vector3(x, 0f, -0.18f), 0.22f, "Ch6_OzEye").layer = k_IgnoreRaycastLayer;
+             }
+             Slab("Nose", head.transform, new Vector3(0f, 1.5f, -1.2f), new Vector3(0.35f, 0.7f, 0.3f), "Ch6_OzSkin").layer = k_IgnoreRaycastLayer;
+-            var jaw = new GameObject("Jaw").transform;
+             jaw.SetParent(head.transform, false);
+             jaw.localPosition = new Vector3(0f, 0.75f, -1.12f);
+             Slab("Mouth", jaw, new Vector3(0f, 0f, 0f), new Vector3(1.2f, 0.28f, 0.1f), "Ch6_OzEye").layer = k_IgnoreRaycastLayer;
+             // The Tripo head (2.4 x 3 x 2.8, one mesh) when it is in, its face to the door (south). Its eyes
+             // and mouth are painted on, so the box features go; the Eyes and Jaw pivots stay for the director.
+-            var headModel = Ch6Model(head.transform, "OZ_GreatHead", 180f);
++            headModel = Ch6Model(head.transform, "OZ_GreatHead", 180f);
++            }
+             if (headModel != null)
+             {
+                 // A faint glow of its own colours (the commander): emission from its base map.
+@@ -1707,7 +1731,7 @@ void HallBay(float x, float z, float yaw, float wide)
+             parts.GreatHead = head.transform;
+             parts.OzEyes = eyes;
+             parts.OzJaw = jaw;
+-            parts.OzLight = RoomLight6("OzLight", head.transform, head.transform.position + new Vector3(0f, 1.6f, -1.5f), 16f, 3f, new Color(0.75f, 1f, 0.8f));
++            parts.OzLight = RoomLight6("OzLight", head.transform, head.transform.position + (kitHead ? new Vector3(0f, 4.6f, -4.2f) : new Vector3(0f, 1.6f, -1.5f)), 16f, 3f, new Color(0.75f, 1f, 0.8f));
+             head.SetActive(false);
+             // What he comes and goes in (the user, N-113): a great fire high over the throne, then smoke round the Head. Neither solid.
+             var ozFire = WitchSmoke(oz, "Ch6_OzFlame");
+diff --git a/Assets/_Project/Scripts/Editor/OzProps6City.cs b/Assets/_Project/Scripts/Editor/OzProps6City.cs
+index 67dfd571..c05f8b54 100644
+--- a/Assets/_Project/Scripts/Editor/OzProps6City.cs
++++ b/Assets/_Project/Scripts/Editor/OzProps6City.cs
+@@ -146,6 +146,22 @@ Material Glass(string name, Texture2D map, Color tint, float gradient, float inn
+                 cloth.SetFloat("_Breakup", 0f);
+                 // Silk: the bed's sheets and curtains' linings, the green curtain at the city's door.
+                 Stone("EC_Silk", Texture2D.whiteTexture, new Color(0.07f, 0.4f, 0.19f), 0f, 0.62f);
++                // The Great Head (N-114): a face of dark jade, or painted to look it (book XV); what shows inside when a plate moves; eyes of gold on dark.
++                var ozFace = Stone("EC_OzFace", veins, new Color(0.05f, 0.2f, 0.12f), 0f, 0.6f, 0.8f, 1f);
++                ozFace.SetTextureScale("_BaseMap", new Vector2(1.2f, 1.2f));
++                ozFace.SetColor("_Lift", new Color(0.03f, 0.06f, 0.045f));
++                ozFace.SetColor("_Glow", new Color(0.01f, 0.06f, 0.03f));
++                ozFace.SetFloat("_GlowPower", 3f);
++                // Old gold, not the city's bright trim: it would burn out under his light.
++                var ozGold = Stone("EC_OzGold", Texture2D.whiteTexture, new Color(0.9f, 0.58f, 0.2f), 0f, 0.58f);
++                ozGold.SetFloat("_Metallic", 0.9f);
++                ozGold.SetColor("_Emission", new Color(0.03f, 0.018f, 0.004f));
++                Stone("EC_OzInside", Texture2D.whiteTexture, new Color(0.02f, 0.03f, 0.02f), 0f, 0.2f).SetColor("_Emission", new Color(0.3f, 0.18f, 0.05f));
++                Stone("EC_OzBall", Texture2D.whiteTexture, new Color(0.02f, 0.05f, 0.035f), 0f, 0.7f).SetColor("_Lift", new Color(0.01f, 0.02f, 0.015f));
++                var ozIris = Stone("EC_OzIris", Texture2D.whiteTexture, new Color(0.5f, 0.3f, 0.07f), 0f, 0.8f);
++                ozIris.SetColor("_Lift", Color.black);
++                ozIris.SetColor("_Emission", new Color(0.06f, 0.033f, 0.008f));
++                Stone("EC_OzPupil", Texture2D.whiteTexture, new Color(0.005f, 0.008f, 0.006f), 0f, 0.85f).SetColor("_Lift", Color.black);
+                 var crystal = Glass("EC_Crystal", Texture2D.whiteTexture, Color.white, 1f, 26f, 3.5f, 1.25f, 1.1f, 0.7f, 5f, 600f, 0.45f, 0.9f, 0.14f);
+                 crystal.SetColor("_Deep", new Color(0.004f, 0.14f, 0.07f).gamma);
+                 crystal.SetColor("_Mid", new Color(0.012f, 0.38f, 0.18f).gamma);
+diff --git a/Assets/_Project/Scripts/Narrative/Ch6Director.cs b/Assets/_Project/Scripts/Narrative/Ch6Director.cs
+index 14dda85b..f6c6d796 100644
+--- a/Assets/_Project/Scripts/Narrative/Ch6Director.cs
++++ b/Assets/_Project/Scripts/Narrative/Ch6Director.cs
+@@ -153,6 +153,7 @@ public class Ch6Director : StoryDirector
+         ColorAdjustments m_Adjustments;
+         bool m_OzSpeaking;
+         Transform m_HeadModel;
++        float m_OzJawOpen;
+         Renderer[] m_PalaceShell;
+         bool m_LineUpBegun;
+         bool m_LinedUp;
+@@ -256,14 +257,22 @@ void Update()
+             PalaceShellFromInside();
+             if (m_GreatHead != null && m_GreatHead.gameObject.activeSelf && m_OzEyes != null)
+             {
+-                // The eyes turn to whoever stands before the throne (book XI: "the eyes turned slowly").
+-                var to = Player.position + Vector3.up * 1.4f - m_OzEyes.position;
+-                if (to.sqrMagnitude > 0.01f)
+-                    m_OzEyes.rotation = Quaternion.Slerp(m_OzEyes.rotation, Quaternion.LookRotation(to), 2f * Time.deltaTime);
++                // The eyes turn to whoever stands before the throne (book XI: "the eyes turned slowly"), each about its own middle and no further than its lids allow.
++                var towards = Player.position + Vector3.up * 1.4f;
++                foreach (Transform eye in m_OzEyes)
++                {
++                    var to = Vector3.RotateTowards(-m_OzEyes.forward, towards - eye.position, 15f * Mathf.Deg2Rad, 0f);
++                    eye.rotation = Quaternion.Slerp(eye.rotation, Quaternion.LookRotation(to), 2f * Time.deltaTime);
++                }
++                // The jaw on its hinge, heavy and slow; shut when he stops (book XI: "then the mouth moved").
+                 if (m_OzJaw != null)
+-                    m_OzJaw.localScale = new Vector3(1f, m_OzSpeaking ? 1f + 1.6f * Mathf.Abs(Mathf.Sin(Time.time * 9f)) : 1f, 1f);
+-                // The Tripo head (its face painted on, nothing to roll or open) floats, very slowly.
+-                m_HeadModel ??= m_GreatHead.Find("SM_OZ_GreatHead");
++                {
++                    float open = m_OzSpeaking ? 6.5f * (0.5f - 0.5f * Mathf.Cos(Time.time * 6.2f)) * (0.55f + 0.45f * Mathf.Sin(Time.time * 1.7f)) : 0f;
++                    m_OzJawOpen = Mathf.MoveTowards(m_OzJawOpen, open, 30f * Time.deltaTime);
++                    m_OzJaw.localRotation = Quaternion.Euler(-m_OzJawOpen, 0f, 0f);
++                }
++                // The whole of it floats, very slowly.
++                m_HeadModel ??= m_GreatHead.Find("Plates") ?? m_GreatHead.Find("SM_OZ_GreatHead");
+                 if (m_HeadModel != null)
+                     m_HeadModel.localPosition = Vector3.up * (0.12f * Mathf.Sin(Time.time * 0.55f));
+             }
+@@ -1033,8 +1042,6 @@ IEnumerator OzTalk(LocalizedString line)
+             m_OzSpeaking = false;
+             if (m_OzLight != null)
+                 m_OzLight.intensity = 3f;
+-            if (m_OzJaw != null)
+-                m_OzJaw.localScale = Vector3.one;
+         }
+ 
+         // ---- 6-6 ----
