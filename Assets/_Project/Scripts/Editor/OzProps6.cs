@@ -1710,9 +1710,35 @@ namespace YBR.EditorTools
             jaw.SetParent(head.transform, false);
             jaw.localPosition = new Vector3(0f, 0.75f, -1.12f);
             Slab("Mouth", jaw, new Vector3(0f, 0f, 0f), new Vector3(1.2f, 0.28f, 0.1f), "Ch6_OzEye").layer = k_IgnoreRaycastLayer;
-            // The Tripo head (2.4 x 3 x 2.8, one mesh) when it is in, its face to the door (south). Its eyes
-            // and mouth are painted on, so the box features go; the Eyes and Jaw pivots stay for the director.
-            var headModel = Ch6Model(head.transform, "OZ_GreatHead", 180f);
+            // The cut Tripo head (建模, N-157): 4 m, its chin just over the seat, its face to the door and bowed 6° to
+            // where she stands; real eyes that turn about their middles and a jaw on its hinge (docs/reviews/ozhead-n114).
+            var greatHead = AssetDatabase.LoadAssetAtPath<GameObject>(OzHeadArt.Model);
+            if (greatHead != null)
+            {
+                head.transform.position = OnStreet6(0f, throneZ, 1.36f);
+                var model = (GameObject)PrefabUtility.InstantiatePrefab(greatHead, head.transform);
+                PrefabUtility.UnpackPrefabInstance(model, PrefabUnpackMode.OutermostRoot, InteractionMode.AutomatedAction);
+                model.name = "SM_OZ_GreatHead2";
+                model.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.Euler(6f, 180f, 0f));
+                foreach (var feature in new[] { "Head", "Nose" })
+                    head.transform.Find(feature).gameObject.SetActive(false);
+                while (eyes.childCount > 0)
+                    Object.DestroyImmediate(eyes.GetChild(0).gameObject);
+                foreach (Transform part in jaw)
+                    part.gameObject.SetActive(false);
+                // The director turns each child of Eyes about its own middle, and opens the jaw about its hinge.
+                // Eyes itself sits between the two, where the others look when he speaks.
+                eyes.SetParent(model.transform, false);
+                eyes.SetLocalPositionAndRotation(new Vector3(0.01f, 2.25f, 0.724f), Quaternion.identity);
+                model.transform.Find("EyeL").SetParent(eyes, true);
+                model.transform.Find("EyeR").SetParent(eyes, true);
+                jaw = model.transform.Find("Jaw");
+                foreach (var t in model.GetComponentsInChildren<Transform>())
+                    t.gameObject.layer = k_IgnoreRaycastLayer;
+                halo.transform.localPosition = new Vector3(0f, 2f, 2.1f);
+            }
+            // The first Tripo head (2.4 x 3 x 2.8, one mesh), if the cut one is missing. Its eyes and mouth are painted on.
+            var headModel = greatHead != null ? null : Ch6Model(head.transform, "OZ_GreatHead", 180f);
             if (headModel != null)
             {
                 // A faint glow of its own colours (the commander): emission from its base map.
@@ -1733,7 +1759,9 @@ namespace YBR.EditorTools
             parts.GreatHead = head.transform;
             parts.OzEyes = eyes;
             parts.OzJaw = jaw;
-            parts.OzLight = RoomLight6("OzLight", head.transform, head.transform.position + new Vector3(0f, 1.6f, -1.5f), 16f, 3f, new Color(0.75f, 1f, 0.8f));
+            // Before and above the face: inside the 4 m head it would light nothing.
+            var ozLightAt = greatHead != null ? new Vector3(0f, 4.6f, -4.2f) : new Vector3(0f, 1.6f, -1.5f);
+            parts.OzLight = RoomLight6("OzLight", head.transform, head.transform.position + ozLightAt, 16f, 3f, new Color(0.75f, 1f, 0.8f));
             head.SetActive(false);
             // What he comes and goes in (the user, N-113): a great fire high over the throne, then smoke round the Head. Neither solid.
             var ozFire = WitchSmoke(oz, "Ch6_OzFlame");

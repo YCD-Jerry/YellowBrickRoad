@@ -159,6 +159,7 @@ namespace YBR.Narrative
         Stroller m_MaidStroll;
         ColorAdjustments m_Adjustments;
         bool m_OzSpeaking;
+        float m_OzJawOpen;
         Transform m_HeadModel;
         Renderer[] m_PalaceShell;
         bool m_LineUpBegun;
@@ -271,14 +272,23 @@ namespace YBR.Narrative
             PalaceShellFromInside();
             if (m_GreatHead != null && m_GreatHead.gameObject.activeSelf && m_OzEyes != null)
             {
-                // The eyes turn to whoever stands before the throne (book XI: "the eyes turned slowly").
-                var to = Player.position + Vector3.up * 1.4f - m_OzEyes.position;
-                if (to.sqrMagnitude > 0.01f)
-                    m_OzEyes.rotation = Quaternion.Slerp(m_OzEyes.rotation, Quaternion.LookRotation(to), 2f * Time.deltaTime);
+                // The eyes turn to whoever stands before the throne (book XI: "the eyes turned slowly"), each about
+                // its own middle, never more than 15° from straight ahead.
+                var towards = Player.position + Vector3.up * 1.4f;
+                foreach (Transform eye in m_OzEyes)
+                {
+                    var to = Vector3.RotateTowards(m_OzEyes.forward, towards - eye.position, 15f * Mathf.Deg2Rad, 0f);
+                    eye.rotation = Quaternion.Slerp(eye.rotation, Quaternion.LookRotation(to, m_OzEyes.up), 2f * Time.deltaTime);
+                }
+                // The jaw opens about its hinge while he speaks, 6.5° at most, in an uneven rhythm.
                 if (m_OzJaw != null)
-                    m_OzJaw.localScale = new Vector3(1f, m_OzSpeaking ? 1f + 1.6f * Mathf.Abs(Mathf.Sin(Time.time * 9f)) : 1f, 1f);
-                // The Tripo head (its face painted on, nothing to roll or open) floats, very slowly.
-                m_HeadModel ??= m_GreatHead.Find("SM_OZ_GreatHead");
+                {
+                    float open = m_OzSpeaking ? 6.5f * (0.5f - 0.5f * Mathf.Cos(Time.time * 6.2f)) * (0.55f + 0.45f * Mathf.Sin(Time.time * 1.7f)) : 0f;
+                    m_OzJawOpen = Mathf.MoveTowards(m_OzJawOpen, open, 30f * Time.deltaTime);
+                    m_OzJaw.localRotation = Quaternion.Euler(m_OzJawOpen, 0f, 0f);
+                }
+                // The head floats, very slowly.
+                m_HeadModel ??= m_GreatHead.Find("SM_OZ_GreatHead2") ?? m_GreatHead.Find("SM_OZ_GreatHead");
                 if (m_HeadModel != null)
                     m_HeadModel.localPosition = Vector3.up * (0.12f * Mathf.Sin(Time.time * 0.55f));
             }
@@ -1171,8 +1181,6 @@ namespace YBR.Narrative
             m_OzSpeaking = false;
             if (m_OzLight != null)
                 m_OzLight.intensity = 3f;
-            if (m_OzJaw != null)
-                m_OzJaw.localScale = Vector3.one;
         }
 
         // ---- 6-6 ----
