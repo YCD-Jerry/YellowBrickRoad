@@ -2848,3 +2848,106 @@ Paint over the reference screenshot of the game's throne room: keep this room ex
 ```text
 Head turnaround sheet for a 3D game model, starting from the reference screenshots of a test sculpt in our game: keep its idea, redraw it finer. Front, left side, back and right side views plus a three-quarter view, identical in every view, orthographic, the head level and looking straight ahead, mouth closed. The great Head of Oz from L. Frank Baum's 1900 book, not the 1939 film and not any other film: an enormous bald head with no body, no neck beyond a short stump cut off flat underneath so it can sit on a throne seat, no arms, no hair, no beard, no flames, no smoke. It is a made thing, a mask of many layers of stiff paper with a carefully painted face, solemn and detached, awe-inspiring and never comic. The face is built from long flat planes and hard edges, not round flesh: a straight Greek nose, a heavy brow pressing over deep eye sockets, a square jaw, a closed unsmiling mouth with the corners slightly down. Heavy eyelids: the eye openings are narrower than feels natural when seen level, because it will be seen from far below. No wrinkles, no grin, no round nose, not a person's portrait, no resemblance to any actor. Colour: deep dark emerald green over the whole face, with thin lines of old, dull gold following the seams between the panels; the forehead carries the Emerald City's pointed arch in old gold; the lines over the skull run like the ribs of a dome; a seam and a small hinge on each side of the jaw, so it is plain the jaw can move; the eyes are clearly separate rounded eyeballs set in their sockets with dull gold irises. Even soft studio light, no cast shadows, plain light gray background, no text, nothing else in frame; clean readable shapes suitable for 3D modelling. The back view shows the smooth back of the skull with its rib lines and no second face. {STYLE}
 ```
+
+### 翡翠城地图图（2026-11-05，N-155，总指挥下单）
+
+### [ART-276] 地图第 6 站：新版翡翠城（替换 ART-086）
+- 状态：已下单（2026-11-05，美术流水线，N-155）。
+- 输入：`concept/ref/ART-276/ART-276_ref_city_a.png`、`concept/ref/ART-276/ART-276_ref_city_d.png`、`concept/ref/ART-276/ART-276_ref_ART-086_node_emerald_city_v1.png`。前两张是新城的游戏截图，城的样子以它为准；ART-086 只看构图和画风。
+- 输出：`concept/ART-276_node_emerald_city_v1.png`，1254×1254。通过后我接进 `Art/UI/UI_MapStop_6.png`（`MenuUi.cs` 第 206 行的来源），字仍用现有字图，不在图里画字。
+
+```text
+Map stop illustration, 1254x1254, exactly the composition and painted storybook style of the reference concept/ART-086_node_emerald_city_v1.png, which stands beside seven other round pictures on the journey map: a soft round vignette fading to pale cream at the edges, warm sunlit sky with soft clouds, a yellow brick road running up the middle of the foreground to the city gate, a few dark green trees either side. Replace the old city with the new Emerald City exactly as in the game screenshots: the green marble wall with cream and gold towers with emerald spires, the arched green gate with its round window in the middle, behind it the great ribbed emerald dome and the tall thin emerald spire. Do not draw spectacles or glasses anywhere, they have been removed from the game. No text, no letters. L. Frank Baum's 1900 book, not the 1939 film. {STYLE}
+```
+
+### 第七章的图（2026-11-05，总指挥下单，`docs/chapters/ch7_assets.md`）
+- 这批不含城堡：城堡外观、厨房、场景总览、`ch7_page_eye`（好眼远望）要等第七章灰盒能拍到城堡再下。女巫是两只眼，一只失明。
+
+### [ART-277] 第七章旁白：绿胡子士兵指路（N7_Soldier）
+- 状态：已下单（2026-11-05，美术流水线）。
+- 字幕：`ch7_page_soldier`。
+- 输入：`concept/ref/ART-277/ART-277_ref_soldier_street.png`、`concept/ref/ART-277/ART-277_ref_ch7_start.png`。
+- 输出：`concept/ART-277_ch7_soldier_v1.png`，1536×1024。通过后告诉第七章，接入 `Art/Narration/N7_Soldier.png`。
+
+```text
+Start from the reference screenshot of the game: keep its characters' look and its colours and light, finished as a clean, sharp high-resolution illustration in the same rendering as the game, no more saturated than the screenshot. L. Frank Baum's 1900 book, not the 1939 film: Dorothy has short curly hair, a blue and white gingham dress, silver shoes and a pink sunbonnet; no ruby slippers, no spectacles on anyone. 1536x1024, no text, no borders. Layout: faces above y 550, feet above y 670, only ground below y 690, because the caption covers the lower part; head tops and hats below y 90. The soldier with the green whiskers, exactly as in the first screenshot, stands at the left before the palace door, his arm pointing out towards the West. Dorothy and Toto stand before him seen from behind and a little to the side, looking where he points; the Scarecrow, the Tin Woodman and the Lion a step behind her, as in the second screenshot. Keep this place exactly: the green marble and gold palace front and its floor.
+```
+
+### [ART-278] 第七章旁白：走了很久（N7_Walked）
+- 状态：已下单（2026-11-05，美术流水线）。
+- 字幕：`ch7_page_walked`。
+- 输入：`concept/ref/ART-278/ART-278_ref_ch7_start.png`。
+- 输出：`concept/ART-278_ch7_walked_v1.png`，1536×1024。通过后告诉第七章，接入 `Art/Narration/N7_Walked.png`。
+
+```text
+Start from the reference screenshot of the game: keep its characters' look and its colours and light, finished as a clean, sharp high-resolution illustration in the same rendering as the game, no more saturated than the screenshot. L. Frank Baum's 1900 book, not the 1939 film: Dorothy has short curly hair, a blue and white gingham dress, silver shoes and a pink sunbonnet; no ruby slippers, no spectacles on anyone. 1536x1024, no text, no borders. Layout: faces above y 550, feet above y 670, only ground below y 690, because the caption covers the lower part; head tops and hats below y 90. The Winkie country: rough, empty, sandy ground under a low western sun, no farms, no houses, not one tree, as in the screenshot, with stones and thin dry grass added so it reads as land and not a flat colour. Dorothy, Toto, the Scarecrow, the Tin Woodman and the Lion walk away from us, small and tired, towards the setting sun, with long shadows. No road of any kind.
+```
+
+### [ART-279] 第七章旁白：温基铁匠修铁皮人（N7_Smith）
+- 状态：已下单（2026-11-05，美术流水线）。
+- 字幕：`ch7_page_smith（文字待第七章定）`。
+- 输入：`concept/ref/ART-279/ART-279_ref_ch7_start.png`、`concept/ref/ART-279/ART-279_ref_ART-270_ch7_winkie_tpose_v1.png`。
+- 输出：`concept/ART-279_ch7_smith_v1.png`，1536×1024。通过后告诉第七章，接入 `Art/Narration/N7_Smith.png`。
+
+```text
+Start from the reference screenshot of the game: keep its characters' look and its colours and light, finished as a clean, sharp high-resolution illustration in the same rendering as the game, no more saturated than the screenshot. L. Frank Baum's 1900 book, not the 1939 film: Dorothy has short curly hair, a blue and white gingham dress, silver shoes and a pink sunbonnet; no ruby slippers, no spectacles on anyone. 1536x1024, no text, no borders. Layout: faces above y 550, feet above y 670, only ground below y 690, because the caption covers the lower part; head tops and hats below y 90. Inside a simple workshop in the yellow Winkie country, warm afternoon light through an open door: three Winkie tinsmiths as in the reference sheet, in yellow clothes and yellow caps, kindly and careful, with small hammers and tongs, hammering the dents out of the Tin Woodman, who sits on a low bench, bent and dented but whole, seen from the side with his funnel hat on. Dorothy stands near with Toto, watching. His axe leans on the wall. No fire or sparks that hide his face.
+```
+
+### [ART-280] 第七章旁白：迷路（N7_Lost）
+- 状态：已下单（2026-11-05，美术流水线）。
+- 字幕：`ch7_page_lost（文字待第七章定）`。
+- 输入：`concept/ref/ART-280/ART-280_ref_ch7_start.png`。
+- 输出：`concept/ART-280_ch7_lost_v1.png`，1536×1024。通过后告诉第七章，接入 `Art/Narration/N7_Lost.png`。
+
+```text
+Start from the reference screenshot of the game: keep its characters' look and its colours and light, finished as a clean, sharp high-resolution illustration in the same rendering as the game, no more saturated than the screenshot. L. Frank Baum's 1900 book, not the 1939 film: Dorothy has short curly hair, a blue and white gingham dress, silver shoes and a pink sunbonnet; no ruby slippers, no spectacles on anyone. 1536x1024, no text, no borders. Layout: faces above y 550, feet above y 670, only ground below y 690, because the caption covers the lower part; head tops and hats below y 90. The great empty fields of the Winkie country under a pale sky, the same land in every direction, no road and no landmark. Dorothy, wearing a golden cap, sits on a stone with Toto at her feet, tired and at a loss; the Scarecrow, the Tin Woodman and the Lion stand round her looking different ways. Not frightened, only lost.
+```
+
+### [ART-281] 猴王讲来历 1：森林里自由的飞猴（N7_Monkey_1）
+- 状态：已下单（2026-11-05，美术流水线）。
+- 字幕：`ch7_page_monkey_1（文字待第七章定）`。
+- 输入：`concept/ref/ART-281/ART-281_ref_ART-230_ch3_story_1_v1.png`。
+- 输出：`concept/ART-281_ch7_monkey_1_v1.png`，1536×1024。通过后告诉第七章，接入 `Art/Narration/N7_Monkey_1.png`。
+
+```text
+Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v1.png: the same rich painterly storybook rendering, warm golden light and detail, the same dark vignette fading into the corners. One of a four-page storybook, the Monkey King telling how the Winged Monkeys came to obey the Golden Cap, long before Dorothy, from L. Frank Baum's 1900 book, not the 1939 film; the monkeys as in the reference sheets concept/ART-268_ch7_winged_monkey_tpose_v1.png and concept/ART-269_ch7_monkey_king_tpose_v1.png, with no clothes or uniforms. 1536x1024, no text, no speech bubbles, no borders, no blood. Layout: faces above y 550, feet above y 670, only ground, water or floor below y 690, because the caption covers the lower part; head tops below y 90. Long ago, in a great sunlit forest: a band of Winged Monkeys, free and merry, flying from tree to tree, eating nuts and fruit, one pulling another's tail. No humans.
+```
+
+### [ART-282] 猴王讲来历 2：盖耶蕾特公主和奎拉拉（N7_Monkey_2）
+- 状态：已下单（2026-11-05，美术流水线）。
+- 字幕：`ch7_page_monkey_2（文字待第七章定）`。
+- 输入：`concept/ref/ART-282/ART-282_ref_ART-230_ch3_story_1_v1.png`。
+- 输出：`concept/ART-282_ch7_monkey_2_v1.png`，1536×1024。通过后告诉第七章，接入 `Art/Narration/N7_Monkey_2.png`。
+
+```text
+Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v1.png: the same rich painterly storybook rendering, warm golden light and detail, the same dark vignette fading into the corners. One of a four-page storybook, the Monkey King telling how the Winged Monkeys came to obey the Golden Cap, long before Dorothy, from L. Frank Baum's 1900 book, not the 1939 film; the monkeys as in the reference sheets concept/ART-268_ch7_winged_monkey_tpose_v1.png and concept/ART-269_ch7_monkey_king_tpose_v1.png, with no clothes or uniforms. 1536x1024, no text, no speech bubbles, no borders, no blood. Layout: faces above y 550, feet above y 670, only ground, water or floor below y 690, because the caption covers the lower part; head tops below y 90. North of the forest, a splendid palace of great rubies at sunset. Before it stand the beautiful princess Gayelette, in a rich rose gown, and the handsome young man she loves, Quelala, in a suit of rose and purple silk embroidered with gold. A grown, gentle, modest pair, smiling. Far off, small in the sky, a few Winged Monkeys watch them.
+```
+
+### [ART-283] 猴王讲来历 3：丢进河里（N7_Monkey_3）
+- 状态：已下单（2026-11-05，美术流水线）。
+- 字幕：`ch7_page_monkey_3（文字待第七章定）`。
+- 输入：`concept/ref/ART-283/ART-283_ref_ART-230_ch3_story_1_v1.png`。
+- 输出：`concept/ART-283_ch7_monkey_3_v1.png`，1536×1024。通过后告诉第七章，接入 `Art/Narration/N7_Monkey_3.png`。
+
+```text
+Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v1.png: the same rich painterly storybook rendering, warm golden light and detail, the same dark vignette fading into the corners. One of a four-page storybook, the Monkey King telling how the Winged Monkeys came to obey the Golden Cap, long before Dorothy, from L. Frank Baum's 1900 book, not the 1939 film; the monkeys as in the reference sheets concept/ART-268_ch7_winged_monkey_tpose_v1.png and concept/ART-269_ch7_monkey_king_tpose_v1.png, with no clothes or uniforms. 1536x1024, no text, no speech bubbles, no borders, no blood. Layout: faces above y 550, feet above y 670, only ground, water or floor below y 690, because the caption covers the lower part; head tops below y 90. A prank: an old Winged Monkey, the king's grandfather, and his band hold the richly dressed Quelala by the arms, flying over a broad river, and laugh as they let him drop towards the water. He is not hurt, more surprised than afraid; the silk and gold show clearly. It is mischief, not cruelty.
+```
+
+### [ART-284] 猴王讲来历 4：金帽（N7_Monkey_4）
+- 状态：已下单（2026-11-05，美术流水线）。
+- 字幕：`ch7_page_monkey_4（文字待第七章定）`。
+- 输入：`concept/ref/ART-284/ART-284_ref_ART-230_ch3_story_1_v1.png`。
+- 输出：`concept/ART-284_ch7_monkey_4_v1.png`，1536×1024。通过后告诉第七章，接入 `Art/Narration/N7_Monkey_4.png`。
+
+```text
+Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v1.png: the same rich painterly storybook rendering, warm golden light and detail, the same dark vignette fading into the corners. One of a four-page storybook, the Monkey King telling how the Winged Monkeys came to obey the Golden Cap, long before Dorothy, from L. Frank Baum's 1900 book, not the 1939 film; the monkeys as in the reference sheets concept/ART-268_ch7_winged_monkey_tpose_v1.png and concept/ART-269_ch7_monkey_king_tpose_v1.png, with no clothes or uniforms. 1536x1024, no text, no speech bubbles, no borders, no blood. Layout: faces above y 550, feet above y 670, only ground, water or floor below y 690, because the caption covers the lower part; head tops below y 90. The ruby palace hall. Gayelette, stern and sad, stands above the Winged Monkeys, who kneel with their wings folded and their heads bowed, the old king at the front with his hands bound. Quelala, dried and kind, holds out a golden cap set with diamonds and rubies, the promise that the Monkeys must obey three times whoever owns it.
+```
+
+### [ART-285] 决战的心形图标（满、空）
+- 状态：已下单（2026-11-05，美术流水线）。
+- 用途：第七章决战的五颗心（`BattleHearts`），要在 1080p 画面上约 64 像素高还看得清。
+- 输出：`concept/ART-285_ui_heart_full_v1.png`、`concept/ART-285_ui_heart_empty_v1.png`，512×512，透明背景。
+
+```text
+Two matching game UI icons on a transparent background, 512x512 each, the same outline and size, readable at 64 pixels: a full heart and an empty heart for a storybook game set in Oz, from L. Frank Baum's 1900 book. Full: a plump soft heart of warm ruby red, painted like an old storybook illustration, with a thin gold rim and a small soft highlight. Empty: exactly the same shape and gold rim, the inside a dark, translucent, dull grey-brown. Simple clear silhouette, no text, no face, no background, no glow beyond the outline.
+```
