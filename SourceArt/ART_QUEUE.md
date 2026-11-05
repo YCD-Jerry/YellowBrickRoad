@@ -3009,6 +3009,7 @@ The grey boxes in the screenshot are a graybox of our game: keep its layout, pro
 ```
 
 ### [ART-289] 第七章旁白：好眼远望（N7_Eye）
+- 状态：v2 好了很多（女巫够大，城堡和 286 一致），出 v3（2026-11-06，美术流水线，第三次）：纯侧脸看不到失明的那只眼；远处是四个一样的人，不是五个伙伴的剪影；脚在 y 800。要求详见 CHANNEL.md。
 - 状态：v1 要改，出 v2（2026-11-06，美术流水线）：尺寸 1672×941 不对；女巫在正中且太小，看不出一只眼失明；城堡和 ART-286 不是同一座。要求详见 CHANNEL.md。
 - 补充（2026-11-06，总指挥，优先于下面的提示词）：原著是 Yellow Castle（黄色城堡）：一座漂亮的、属于坏人的黄色宫殿，有“许多漂亮的房间”、“大大的黄色房间”，有院子和能上锁的门，不是黑塔，也不是又旧又破的堡垒。荒原崎岖多丘，只有短草和石头，没有树，也没有农田和房子，正午很晒。整章只有一棵高树，这几张都不画树。
 - 状态：已下单（2026-11-06，美术流水线）。
@@ -3056,6 +3057,7 @@ Decorative game lettering on a transparent background, height 256 px, 16 px clea
 - 先出 ART-293–296（建模等着），再出 ART-297–309 十三张旁白页。往南四页和结局 2–5 原游戏里没有这些地方，用 ART-230 的绘本画法；其余照游戏截图。
 
 ### [ART-293] 第八章概念：奎德林国和葛琳达的城堡（场景总览）
+- 状态：**通过 v1**（2026-11-06，美术流水线）：红色的国家、红砖路、圆顶小房、城堡在沙漠边，大厅和露台照灰盒。宝座画成了红丝绒椅：建模按原著做成红宝石宝座。
 - 状态：已下单（2026-11-06，美术流水线；第八章 11-06 发来灰盒截图）。
 - 给建模开工（`SM_GlindaCastle`、`SM_GlindaThrone`、露台）。布局照灰盒 06–08。
 - 输入：`concept/ref/ART-293/ART-293_ref_01_gate.png`、`concept/ref/ART-293/ART-293_ref_06_quadling_road.png`、`concept/ref/ART-293/ART-293_ref_07_ruby_hall.png`、`concept/ref/ART-293/ART-293_ref_08_terrace.png`。截图看画面，人物照 `_ref_cast`。
@@ -3066,6 +3068,7 @@ The plain boxes in the screenshots are a graybox of our game: keep its layout, p
 ```
 
 ### [ART-294] 第八章概念：堪萨斯的新农舍和牲口棚（场景总览）
+- 状态：**通过 v1**（2026-11-06，美术流水线）：傍晚的灰金草原、新农舍、牲口棚、卷心菜、奶牛、挤奶凳和桶，照灰盒 09、10。
 - 状态：已下单（2026-11-06，美术流水线；第八章 11-06 发来灰盒截图）。
 - 给建模开工（`SM_NewFarmhouse`、`SM_Barn`、菜地）。布局照灰盒 09、10。
 - 输入：`concept/ref/ART-294/ART-294_ref_09_kansas_start.png`、`concept/ref/ART-294/ART-294_ref_10_kansas_near.png`。截图看画面，人物照 `_ref_cast`。
@@ -3076,6 +3079,7 @@ The plain boxes in the screenshots are a graybox of our game: keep its layout, p
 ```
 
 ### [ART-295] 第八章概念：广场上的绿绸气球
+- 状态：**通过 v1**（2026-11-06，美术流水线）：三种绿的绸条、绳网、大柳条篮，篮子和绳结有局部。火画在气球口的炉子里，建模可照此做。
 - 状态：已下单（2026-11-06，美术流水线；第八章 11-06 发来灰盒截图）。
 - 给建模开工（`SM_Balloon`，球径 6.5 m，篮 1.4×1.1×0.9）。
 - 输入：`concept/ref/ART-295/ART-295_ref_04_balloon_square.png`、`concept/ref/ART-295/ART-295_ref_01_gate.png`。截图看画面，人物照 `_ref_cast`。
@@ -3086,6 +3090,7 @@ The plain boxes in the screenshots are a graybox of our game: keep its layout, p
 ```
 
 ### [ART-296] 第八章概念：屏风后面的戏法
+- 状态：大头、假面美人、火球通过；怪兽画成了卡通狮子，出 v2 只换怪兽（2026-11-06，美术流水线），要求详见 CHANNEL.md。
 - 状态：已下单（2026-11-06，美术流水线；第八章 11-06 发来灰盒截图）。
 - 给建模开工（戏法四件 `SM_TrickHead`、`SM_TrickLady`、`SM_TrickBeast`、`SM_TrickFire`）。大头参考第六章的头。
 - 输入：`concept/ref/ART-296/ART-296_ref_03_behind_screen.png`、`concept/ref/ART-296/ART-296_ref_02_throne_room.png`。截图看画面，人物照 `_ref_cast`。
