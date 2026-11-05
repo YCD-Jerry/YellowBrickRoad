@@ -131,8 +131,11 @@ namespace YBR.EditorTools
             for (int i = 0; i < 12; i++)
             {
                 var winkie = Ch7Person($"Winkie{i:00}", band, new Vector3(-20f, 0f, i - 6f), 90f, 1.6f, "Ch7_WinkieCloth", "Ch7_WinkieSkin");
-                var spear = Slab("Spear", winkie, new Vector3(0.28f, 1.05f, 0.2f), new Vector3(0.04f, 0.04f, 1.9f), "Ch7_Spear", new Vector3(60f, 0f, 0f));
-                spear.layer = k_IgnoreRaycastLayer;
+                // This object is his fist on the shaft (Ch7Winkies poses it): the spear's point along its +z, up and forward.
+                var spear = new GameObject("Spear") { layer = k_IgnoreRaycastLayer };
+                spear.transform.SetParent(winkie, false);
+                spear.transform.SetLocalPositionAndRotation(new Vector3(0.28f, 1.05f, 0.2f), Quaternion.Euler(-60f, 0f, 0f));
+                Ch7Model("SM_WinkieSpear", spear.transform).transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
                 people.Add(winkie);
             }
             var fight = band.gameObject.AddComponent<Ch7Winkies>();

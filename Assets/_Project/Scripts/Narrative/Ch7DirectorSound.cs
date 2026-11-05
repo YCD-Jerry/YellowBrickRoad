@@ -15,6 +15,7 @@ namespace YBR.Narrative
 
         [SerializeField] GameObject m_CastleAir;
         [SerializeField] GameObject m_NightAir;
+        [SerializeField] Transform m_WellDrum;
 
         AudioSource m_BeeHum;
         float m_PumpWait;
@@ -110,6 +111,8 @@ namespace YBR.Narrative
         void PumpWhileDrawing(bool drawing)
         {
             m_PumpWait -= Time.deltaTime;
+            if (drawing)
+                m_WellDrum.Rotate(Vector3.right, 150f * Time.deltaTime, Space.Self);
             if (!drawing || m_PumpWait > 0f)
                 return;
             m_PumpWait = 1.7f;

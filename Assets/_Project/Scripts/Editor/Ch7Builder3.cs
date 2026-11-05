@@ -29,6 +29,90 @@ namespace YBR.EditorTools
             return prop;
         }
 
+        /// <summary>One of the 建模 session's props (Ch7PropArt): an instance at the parent's own origin, on the ignored layer, with no colliders of its own.</summary>
+        const float k_WellAcross = 1.76f, k_WellShaft = 1.2f;
+
+        static GameObject Ch7Model(string model, Transform parent)
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>($"{Ch7PropArt.Dir}/{model}.fbx");
+            if (asset == null)
+                throw new System.Exception($"Chapter 7: no {model}");
+            var instance = (GameObject)PrefabUtility.InstantiatePrefab(asset, parent);
+            instance.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            foreach (var t in instance.GetComponentsInChildren<Transform>(true))
+            {
+                t.gameObject.layer = k_IgnoreRaycastLayer;
+                foreach (var c in t.GetComponents<Collider>())
+                    Object.DestroyImmediate(c);
+            }
+            return instance;
+        }
+
+        /// <summary>Round water, or a rope: a cylinder without its collider, upright at this world point.</summary>
+        static GameObject Ch7Round(string name, Transform parent, Vector3 at, float across, float high, string material)
+        {
+            var round = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            round.name = name;
+            Object.DestroyImmediate(round.GetComponent<Collider>());
+            round.layer = k_IgnoreRaycastLayer;
+            round.transform.SetParent(parent, false);
+            round.transform.SetPositionAndRotation(at, Quaternion.identity);
+            round.transform.localScale = new Vector3(across, high * 0.5f, across);     // the cylinder is 2 high
+            round.GetComponent<Renderer>().sharedMaterial = Mat(material, Color.white);
+            return round;
+        }
+
+        /// <summary>
+        /// The Winkies' gifts (book XIII) on the people they were given to, shown by the director after the gift page. None solid.
+        /// The collars are already turned for their wearers: on the bone, in the model's frame at its rest pose.
+        /// </summary>
+        static void BuildCh7Gifts(Ch7Director director, Transform player, Transform toto, Transform scarecrow, Transform tin, Transform lion)
+        {
+            var gifts = new List<Object>();
+            Animator Rig(Transform figure) => figure.GetComponentInChildren<Animator>(true);
+            Transform Named(Transform figure, string part) => figure.GetComponentsInChildren<Transform>(true)
+                .Where(t => t.name.ToLowerInvariant().Contains(part) && !t.name.ToLowerInvariant().EndsWith("_end"))
+                .OrderBy(t => t.GetComponentsInParent<Transform>(true).Length).FirstOrDefault() ?? throw new System.Exception($"Chapter 7: {figure.name} has no bone {part}");
+            void On(string model, Transform bone, Vector3 world, Quaternion rotation)
+            {
+                var mount = BoneMount(model + "Mount", bone, world, rotation);
+                Ch7Model(model, mount);
+                mount.gameObject.SetActive(false);
+                gifts.Add(mount.gameObject);
+            }
+
+            var lionHead = Named(lion, "head_1");
+            On("SM_GiftCollarLion", lionHead, lionHead.position, Rig(lion).transform.rotation);
+            var totoNeck = Named(toto, "neck");
+            On("SM_GiftCollarToto", totoNeck, totoNeck.position, Rig(toto).transform.rotation);
+            totoNeck.Find("SM_GiftCollarTotoMount").localPosition = new Vector3(0f, -0.0107f, -0.016f);
+
+            var wrist = Rig(player).GetBoneTransform(HumanBodyBones.LeftHand);
+            On("SM_GiftBracelet", wrist, wrist.position, wrist.rotation);
+            var bracelet = wrist.Find("SM_GiftBraceletMount");
+            bracelet.SetLocalPositionAndRotation(new Vector3(0.0624f, -2.1475f, -0.1169f), Quaternion.Euler(359.18f, 270.51f, 177.92f));
+
+            // The silver axe in the fist where the old one was: the same frame.
+            var grip = Named(tin, "axegrip");
+            var oldAxe = grip.Find("SM_TinAxe") ?? throw new System.Exception("Chapter 7: no SM_TinAxe in his fist");
+            var newAxe = Ch7Model("SM_GiftAxe", grip);
+            // Turned about the haft: the old axe has two blades, this has one, and sampled through the chop its edge has to lead the blow.
+            newAxe.transform.SetLocalPositionAndRotation(oldAxe.localPosition, oldAxe.localRotation * Quaternion.Euler(0f, 180f, 0f));
+            newAxe.SetActive(false);
+            gifts.Add(newAxe);
+            Set(director, "m_OldAxe", oldAxe.gameObject);
+            // The oil-can by its handle in his free hand; the handle is 9 cm to the can's -x and 12 cm up its foot.
+            var canHand = Rig(tin).GetBoneTransform(HumanBodyBones.LeftHand);
+            var fist = canHand.position + (canHand.position - Rig(tin).GetBoneTransform(HumanBodyBones.LeftLowerArm).position).normalized * 0.08f;
+            On("SM_GiftOilCan", canHand, fist + tin.rotation * new Vector3(0.09f, -0.12f, 0f), tin.rotation);
+
+            var stick = Ch7Model("SM_GiftStick", scarecrow);
+            stick.AddComponent<Ch7HeldUpright>().Configure(Rig(scarecrow).GetBoneTransform(HumanBodyBones.RightHand), scarecrow);
+            stick.SetActive(false);
+            gifts.Add(stick);
+            SetArray(director, "m_Gifts", gifts.ToArray());
+        }
+
         static GameObject Ch7Air(string name, Transform parent, Vector3 at, string clip, bool active)
         {
             var voice = new GameObject(name);
@@ -125,41 +209,52 @@ namespace YBR.EditorTools
             foreach (var (x, z) in new[] { (-213f, -6f), (-207.5f, -1.5f), (-201f, 1f), (-210f, -11f), (-193f, -8f) })
                 Ch7Solid("Pillar", castle, new Vector3(x, 0f, z), new Vector3(0.9f, 4f, 0.9f), "Ch7_Stone");
 
-            // ---- The cage, in the yard, x -203 to -195, z -14 to -7.8 ----
+            // ---- The cage, in the yard, its door to the yard's middle (+z). SM_LionCage's origin is on the ground at its middle ----
             var cage = new GameObject("Cage").transform;
             cage.SetParent(castle);
-            for (int i = 0; i <= 16; i++)
-                Ch7Prop("Bar", cage, new Vector3(-203f + i * 0.5f, 0f, -7.8f), new Vector3(0.07f, 3f, 0.07f), "Ch7_Iron");
-            for (int i = 0; i <= 12; i++)
-            {
-                Ch7Prop("Bar", cage, new Vector3(-203f, 0f, -13.8f + i * 0.5f), new Vector3(0.07f, 3f, 0.07f), "Ch7_Iron");
-                Ch7Prop("Bar", cage, new Vector3(-195f, 0f, -13.8f + i * 0.5f), new Vector3(0.07f, 3f, 0.07f), "Ch7_Iron");
-            }
-            Ch7Prop("CageTop", cage, new Vector3(-199f, 3f, -10.8f), new Vector3(8.1f, 0.1f, 6.2f), "Ch7_Iron");
-            // One box of air per side of bars, so nobody walks through them; the door is the middle of the front.
-            Box("CageSolidW", cage, new Vector3(-203f, 1.5f, -10.8f), new Vector3(0.2f, 3f, 6.2f), null, true, false);
-            Box("CageSolidE", cage, new Vector3(-195f, 1.5f, -10.8f), new Vector3(0.2f, 3f, 6.2f), null, true, false);
-            Box("CageSolidNW", cage, new Vector3(-201.5f, 1.5f, -7.8f), new Vector3(3f, 3f, 0.2f), null, true, false);
-            Box("CageSolidNE", cage, new Vector3(-196.5f, 1.5f, -7.8f), new Vector3(3f, 3f, 0.2f), null, true, false);
-            var door = Box("CageDoor", cage, new Vector3(-199f, 1.5f, -7.8f), new Vector3(2f, 3f, 0.25f), "Ch7_Iron");
+            var cageAt = Ch7Director.k_Cage;
+            cage.position = cageAt;
+            Ch7Model("SM_LionCage", cage);
+            // One box of air per side of bars, so nobody walks through them.
+            Box("CageFloor", cage, cageAt + Vector3.up * 0.11f, new Vector3(4.2f, 0.22f, 3.2f), null, true, false);
+            Box("CageSolidW", cage, cageAt + new Vector3(-2.18f, 1.45f, 0f), new Vector3(0.2f, 2.9f, 3.54f), null, true, false);
+            Box("CageSolidE", cage, cageAt + new Vector3(2.18f, 1.45f, 0f), new Vector3(0.2f, 2.9f, 3.54f), null, true, false);
+            Box("CageSolidS", cage, cageAt + new Vector3(0f, 1.45f, -1.68f), new Vector3(4.54f, 2.9f, 0.2f), null, true, false);
+            Box("CageSolidNW", cage, cageAt + new Vector3(-1.5f, 1.45f, 1.68f), new Vector3(1.56f, 2.9f, 0.2f), null, true, false);
+            Box("CageSolidNE", cage, cageAt + new Vector3(1.5f, 1.45f, 1.68f), new Vector3(1.56f, 2.9f, 0.2f), null, true, false);
+            // The leaf hangs on its hinge line at the sill and runs along -x. Solid in both states; it moves, so it stays on the ignored layer.
+            var door = Ch7Model("SM_LionCageDoor", cage);
+            door.name = "CageDoor";
+            door.transform.localPosition = new Vector3(0.72f, 0.25f, 1.6f);
+            var doorSolid = door.AddComponent<BoxCollider>();
+            doorSolid.center = new Vector3(-0.72f, 1.05f, 0f);
+            doorSolid.size = new Vector3(1.44f, 2.1f, 0.12f);
+            var padlock = Ch7Model("SM_LionCageLock", cage);
+            padlock.name = "CageLock";
+            padlock.transform.localPosition = new Vector3(-0.74f, 1.24f, 1.675f);
+            var doorPicture = door.GetComponentInChildren<Renderer>().gameObject;
 
             // ---- The well in the yard: F in the castle's days draws a pail for the bag (WellDraw); in the fight the director's long way ----
             var well = new GameObject("Well").transform;
             well.SetParent(castle);
             well.position = Ch7Director.k_Well;
-            var wellBody = Ch7Solid("WellBody", well, Ch7Director.k_Well, new Vector3(1.5f, 0.9f, 1.5f), "Ch7_Stone");
-            Ch7Prop("WellWater", well, Ch7Director.k_Well + Vector3.up * 0.9f, new Vector3(1.1f, 0.01f, 1.1f), "Ch7_Water");
-            Ch7Prop("PostL", well, Ch7Director.k_Well + new Vector3(-0.8f, 0.9f, 0f), new Vector3(0.1f, 1.3f, 0.1f), "Ch7_Wood");
-            Ch7Prop("PostR", well, Ch7Director.k_Well + new Vector3(0.8f, 0.9f, 0f), new Vector3(0.1f, 1.3f, 0.1f), "Ch7_Wood");
-            Ch7Prop("Drum", well, Ch7Director.k_Well + new Vector3(0f, 2.1f, 0f), new Vector3(1.6f, 0.14f, 0.14f), "Ch7_Wood");
-            var pail = Ch7Prop("WellPail", well, Ch7Director.k_Well + Vector3.up * 1.15f, new Vector3(0.34f, 0.34f, 0.34f), "Ch7_Wood").transform;
-            var pailWater = Ch7Prop("Filled", pail, pail.position + Vector3.up * 0.17f, Vector3.one * 0.8f, "Ch7_Water");
-            pailWater.transform.localScale = new Vector3(0.85f, 0.03f, 0.85f);
-            pailWater.transform.localPosition = new Vector3(0f, 0.5f, 0f);
-            var rope = Ch7Prop("Rope", well, Ch7Director.k_Well + Vector3.up * 1.6f, new Vector3(0.02f, 1f, 0.02f), "Ch7_Wood").transform;
+            var wellModel = Ch7Model("SM_CastleWell", well).transform;
+            var wellBody = wellModel.Find("Well").gameObject;
+            Box("WellSolid", well, Ch7Director.k_Well + Vector3.up * 0.45f, new Vector3(k_WellAcross, 0.9f, k_WellAcross), null, true, false);
+            var deepWater = Mat("Ch7_WellWater", new Color(0.07f, 0.17f, 0.2f));
+            deepWater.SetFloat("_Smoothness", 0.96f);
+            EditorUtility.SetDirty(deepWater);
+            Ch7Round("WellWater", well, Ch7Director.k_Well + Vector3.up * 0.62f, k_WellShaft, 0.01f, "Ch7_WellWater");
+            // Pail and rope work in the model's space: the model stands at the well, upright, unscaled.
+            var pail = wellModel.Find("WellBucket");
+            var pailWater = Ch7Round("Filled", pail, pail.position + Vector3.down * 0.27f, 0.27f, 0.01f, "Ch7_WellWater");
+            pailWater.SetActive(false);
+            Mat("Ch7_Rope", new Color(0.44f, 0.34f, 0.19f));
+            var rope = Ch7Round("Rope", wellModel, Ch7Director.k_Well + Vector3.up * 1.4f, 0.022f, 0.2f, "Ch7_Rope").transform;
+            Set(director, "m_WellDrum", wellModel.Find("WellDrum"));
             var drawSpot = Spot("DrawWater", well, Ch7Director.k_Well + Vector3.up, Ch7("ch7_prompt_draw"), 2.4f, wellBody.GetComponent<Renderer>());
             var wellDraw = well.gameObject.AddComponent<WellDraw>();
-            wellDraw.Configure(drawSpot, pail, rope, pailWater, new Vector3(0f, 2.1f, 0f), YBR.Core.Loc.Get(YBR.Core.Loc.UI, "bag_full"), YBR.Core.Loc.Get(YBR.Core.Loc.UI, "ach_draw_water"));
+            wellDraw.Configure(drawSpot, pail, rope, pailWater, new Vector3(0f, 1.53f, 0f), YBR.Core.Loc.Get(YBR.Core.Loc.UI, "bag_full"), YBR.Core.Loc.Get(YBR.Core.Loc.UI, "ach_draw_water"));
 
             var spots = new GameObject("CastleSpots").transform;
             spots.SetParent(castle);
@@ -171,17 +266,22 @@ namespace YBR.EditorTools
             Set(director, "m_TakeBread", S("TakeBread", bread.transform.position, "ch7_prompt_bread", 2.2f, bread));
             Set(director, "m_KeepBread", S("KeepBread", loaf.transform.position, "ch7_prompt_keep", 2f, loaf));
             Set(director, "m_LoafKept", loaf);
-            Set(director, "m_FeedLion", S("FeedLion", new Vector3(-199f, 1f, -7.4f), "ch7_prompt_feed", 2.6f, null));
+            Set(director, "m_FeedLion", S("FeedLion", cageAt + new Vector3(0f, 1f, 2.2f), "ch7_prompt_feed", 2.6f, null));
             Set(director, "m_Sleep", S("Sleep", bed.transform.position, "ch7_prompt_sleep", 2.2f, bed));
-            Set(director, "m_ReleaseLion", S("ReleaseLion", new Vector3(-199f, 1f, -7.4f), "ch7_prompt_release", 2.6f, door));
+            Set(director, "m_ReleaseLion", S("ReleaseLion", cageAt + new Vector3(0f, 1f, 2.2f), "ch7_prompt_release", 2.6f, doorPicture));
             Set(director, "m_Cupboard", S("Cupboard", cupboard.transform.position + Vector3.up, "ch7_prompt_cupboard", 2.4f, cupboard));
             Set(director, "m_DrawSpot", drawSpot);
             Set(director, "m_WellDraw", wellDraw);
             Set(director, "m_CageDoor", door);
+            Set(director, "m_CageLock", padlock);
             Set(director, "m_Hearth", hearthLight);
 
-            var cap = Ch7Prop("GoldenCap", player, Vector3.zero, new Vector3(0.28f, 0.14f, 0.28f), "Ch7_Gold");
-            cap.transform.SetLocalPositionAndRotation(new Vector3(0f, 1.5f, 0f), Quaternion.identity);
+            var capHead = player.GetComponentInChildren<Animator>(true).GetBoneTransform(HumanBodyBones.Head);
+            var capMount = BoneMount("CapOnHead", capHead, capHead.position, capHead.rotation);
+            // In the bone's own units, as the 建模 session measured them (docs/reviews/ch7-props/README.md): behind the bonnet's brim.
+            capMount.SetLocalPositionAndRotation(new Vector3(4.4052f, 8.3434f, 0.932f), Quaternion.Euler(327.91f, 257.91f, 0f));
+            var cap = Ch7Model("SM_GoldenCap", capMount);
+            cap.name = "GoldenCap";
             Set(director, "m_Cap", cap);
             var kiss = Ch7Prop("KissGlow", player, Vector3.zero, new Vector3(0.05f, 0.05f, 0.015f), "Ch7_Glow");
             kiss.transform.SetLocalPositionAndRotation(new Vector3(0f, 1.27f, 0.09f), Quaternion.identity);
@@ -207,9 +307,14 @@ namespace YBR.EditorTools
             Slab("BlindEye", head, new Vector3(0.26f, 0.15f, 0.52f), new Vector3(0.26f, 0.26f, 0.08f), "Ch7_Pale");
             var umbrella = new GameObject("Umbrella").transform;
             umbrella.SetParent(witch, false);
-            umbrella.localPosition = new Vector3(0.26f, 0.72f, 0.1f);
-            Slab("Stick", umbrella, new Vector3(0f, 0f, 0.25f), new Vector3(0.04f, 0.04f, 0.8f), "Ch7_Black");
-            Slab("Cloth", umbrella, new Vector3(0f, 0f, 0.42f), new Vector3(0.14f, 0.14f, 0.5f), "Ch7_StoneDark");
+            umbrella.SetLocalPositionAndRotation(new Vector3(0.26f, 0.72f, 0.1f), Quaternion.Euler(60f, 0f, 0f));
+            // This object is her fist: when she comes from Tripo it goes on her hand's bone. Ferrule along its +z, down and forward at rest.
+            Ch7Model("SM_WitchUmbrella", umbrella).transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
+            Ch7Model("SM_SilverWhistle", witch).transform.localPosition = new Vector3(0f, 0.92f, 0.12f);
+            var witchCap = Ch7Model("SM_GoldenCap", witch);
+            witchCap.transform.localPosition = new Vector3(0f, 1.15f, 0f);
+            witchCap.SetActive(false);
+            Set(director, "m_WitchCap", witchCap);
             foreach (var child in witch.GetComponentsInChildren<Transform>())
                 child.gameObject.layer = k_IgnoreRaycastLayer;
             Set(director, "m_Witch", witch);
@@ -273,6 +378,8 @@ namespace YBR.EditorTools
             SetArray(director, "m_Monkeys", monkeys.Cast<Object>().ToArray());
             var king = Monkey("MonkeyKing", 1.5f);
             Slab("Crown", king.Find("Visual/Head"), new Vector3(0f, 0.65f, 0f), new Vector3(0.9f, 0.35f, 0.9f), "Ch7_Gold").layer = k_IgnoreRaycastLayer;
+            foreach (var thing in new[] { "SM_MonkeyKingChain", "SM_MonkeyKingRuff" })
+                Ch7Model(thing, king.Find("Visual")).transform.localPosition = new Vector3(0f, 1.3f, 0f);
             Set(director, "m_King", king);
 
             // ---- The rock he was thrown on, the tree the clothes hang in (SM_DeadTree can come in here) ----

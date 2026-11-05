@@ -1,0 +1,34 @@
+gifts 6
+SM_GiftAxe under AxeGrip: mesh (0.21, 0.92, 0.05) centre (0.05, 0.46, 0.00), world y 0.11 to 1.02, lossy 1.00, mats 4 C7_Gold
+SM_TinAxe under AxeGrip: mesh (0.29, 0.90, 0.12) centre (0.00, 0.45, 0.00), world y 0.08 to 1.02, lossy 1.00, mats 1 Ch4_TinAxe
+CageDoor under Cage: mesh (1.53, 2.10, 0.09) centre (-0.73, 1.05, 0.01), world y 0.25 to 2.35, lossy 1.00, mats 2 C7_Iron
+SM_GiftBracelet under SM_GiftBraceletMount: mesh (0.09, 0.02, 0.08) centre (0.00, 0.00, 0.00), world y 0.71 to 0.77, lossy 1.00, mats 2 C7_Gold
+SM_Basket under Basket: mesh (0.34, 0.33, 0.34) centre (0.00, 0.16, 0.00), world y 0.43 to 0.69, lossy 0.80, mats 1 M_Basket
+Well under SM_CastleWell: mesh (2.40, 2.69, 1.93) centre (0.00, 1.35, 0.00), world y 0.00 to 2.69, lossy 1.00, mats 5 C7_Dark
+SM_GiftOilCan under SM_GiftOilCanMount: mesh (0.19, 0.24, 0.15) centre (-0.02, 0.12, 0.00), world y 0.56 to 0.80, lossy 1.00, mats 5 C7_Gold
+GoldenCap under CapOnHead: mesh (0.36, 0.21, 0.38) centre (0.00, 0.10, 0.00), world y 1.27 to 1.60, lossy 1.00, mats 5 C7_Gold
+WellDrum under SM_CastleWell: mesh (1.87, 0.38, 0.20) centre (-0.09, -0.09, 0.00), world y 1.34 to 1.72, lossy 1.00, mats 4 C7_Iron
+WellBucket under SM_CastleWell: mesh (0.32, 0.45, 0.31) centre (0.00, -0.22, 0.00), world y 0.90 to 1.35, lossy 1.00, mats 2 C7_Oak
+SM_GiftCollarLion under SM_GiftCollarLionMount: mesh (0.71, 0.80, 1.21) centre (0.00, -0.20, 0.30), world y 0.47 to 1.27, lossy 1.00, mats 3 C7_GoldAged
+SM_MonkeyKingChain under Visual: mesh (0.25, 0.37, 0.29) centre (0.00, -0.18, 0.03), world y 0.94 to 1.31, lossy 1.00, mats 2 C7_Gold
+SM_WitchUmbrella under Umbrella: mesh (0.11, 0.68, 0.08) centre (0.02, -0.20, 0.00), world y 0.23 to 0.86, lossy 1.00, mats 7 C7_Oak
+SM_WinkieSpear under Spear: mesh (0.07, 2.16, 0.05) centre (0.00, 0.12, 0.01), world y 0.20 to 2.10, lossy 1.00, mats 5 C7_Ash
+SM_GiftStick under Scarecrow: mesh (0.07, 0.99, 0.07) centre (0.00, 0.49, 0.00), world y 0.00 to 0.99, lossy 1.00, mats 3 C7_Ebony
+CageLock under Cage: mesh (0.12, 0.17, 0.04) centre (0.00, -0.08, 0.00), world y 1.08 to 1.25, lossy 1.00, mats 4 C7_Steel
+SM_GiftCollarToto under SM_GiftCollarTotoMount: mesh (0.21, 0.21, 0.20) centre (0.00, -0.02, 0.01), world y 0.13 to 0.34, lossy 1.00, mats 2 C7_Gold
+SM_GoldenCap under Witch: mesh (0.36, 0.21, 0.38) centre (0.00, 0.10, 0.00), world y 1.15 to 1.36, lossy 1.00, mats 5 C7_Gold
+SM_SilverWhistle under Witch: mesh (0.03, 0.11, 0.15) centre (0.00, -0.03, -0.01), world y 0.83 to 0.94, lossy 1.00, mats 2 C7_Silver
+SM_MonkeyKingRuff under Visual: mesh (0.38, 0.47, 0.36) centre (0.00, -0.15, 0.00), world y 0.92 to 1.38, lossy 1.00, mats 1 C7_Fur
+SM_LionCage under Cage: mesh (4.53, 3.96, 3.53) centre (0.00, 1.98, 0.00), world y 0.00 to 3.96, lossy 1.00, mats 4 C7_Stone
+door collider world, shut: (-199.00, 1.30, -9.40) (1.44, 2.10, 0.12)
+door collider world, open: (-198.09, 1.30, -8.70) (0.49, 2.10, 1.42)
+swing 0.00: blade against his forward -0.58, down -0.15, haft up -0.39
+swing 0.20: blade against his forward -0.52, down 0.35, haft up 0.90
+swing 0.30: blade against his forward -0.05, down 0.74, haft up 0.60
+swing 0.36: blade against his forward 0.27, down 0.55, haft up 0.24
+swing 0.45: blade against his forward 0.34, down 0.84, haft up -0.43
+swing 0.60: blade against his forward 0.83, down -0.30, haft up -0.59
+SM_GiftCollarLionMount on tripo::Head_1: local (0.0000, 0.0000, 0.0000) euler (285.85, 90.00, 0.00) scale (0.424, 0.424, 0.424)
+SM_GiftCollarTotoMount on neck: local (0.0000, -0.0107, -0.0160) euler (335.18, 0.00, 0.00) scale (1.000, 1.000, 1.000)
+SM_GiftBraceletMount on mixamorig:LeftHand: local (0.0624, -2.1475, -0.1169) euler (359.18, 270.51, 177.92) scale (68.966, 68.965, 68.965)
+CapOnHead on mixamorig:Head: local (4.4052, 8.3434, 0.9320) euler (327.91, 257.91, 0.00) scale (68.966, 68.966, 68.966)

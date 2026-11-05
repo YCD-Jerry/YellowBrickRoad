@@ -40,6 +40,10 @@ namespace YBR.Narrative
         [SerializeField] WellDraw m_WellDraw;
         [SerializeField] Interactable m_DrawSpot;
         [SerializeField] GameObject m_CageDoor;
+        [SerializeField] GameObject m_CageLock;
+        [SerializeField] GameObject m_WitchCap;
+        [SerializeField] GameObject[] m_Gifts;
+        [SerializeField] GameObject m_OldAxe;
         [SerializeField] Transform[] m_YardWinkies;
         [SerializeField] Light m_Hearth;
 
@@ -79,7 +83,9 @@ namespace YBR.Narrative
             m_KissGlow.SetActive(false);
             m_Cap.SetActive(false);
             m_LoafKept.SetActive(stage == Stage.Castle && !Bag.Has(Bag.Bread));
-            m_CageDoor.SetActive(stage != Stage.Home);
+            OpenCage(stage == Stage.Home);
+            GiveGifts(stage == Stage.Home);
+            m_WitchCap.SetActive(stage == Stage.Monkeys);
             m_Hearth.enabled = castle;
             foreach (var winkie in m_YardWinkies)
                 winkie.gameObject.SetActive(stage is Stage.Castle or Stage.Rescue or Stage.Home);
@@ -179,11 +185,26 @@ namespace YBR.Narrative
             m_TinMan.SetPositionAndRotation(k_RockSide + new Vector3(0f, 0.28f, 0f), Quaternion.Euler(-85f, 40f, 0f));
         }
 
+        /// <summary>The door swings out on its hinge and stays there, solid; the padlock is gone.</summary>
+        void OpenCage(bool open)
+        {
+            m_CageDoor.transform.localRotation = Quaternion.Euler(0f, open ? 105f : 0f, 0f);
+            m_CageLock.SetActive(!open);
+        }
+
+        void GiveGifts(bool given)
+        {
+            foreach (var gift in m_Gifts)
+                gift.SetActive(given);
+            m_OldAxe.SetActive(!given);
+        }
+
         void CageTheLion()
         {
             Lift(m_Lion, m_LionFollower);
             m_Lion.gameObject.SetActive(true);
-            m_Lion.SetPositionAndRotation(k_Cage, Quaternion.identity);
+            // On the cage's floor, 0.22 m up.
+            m_Lion.SetPositionAndRotation(k_Cage + Vector3.up * 0.22f, Quaternion.identity);
         }
 
         // ---- 3: the Winged Monkeys ----
@@ -385,7 +406,7 @@ namespace YBR.Narrative
             SetPlayerControl(false);
             m_Hud.ClearObjective();
             yield return m_Hud.FadeTo(1f, 0.5f);
-            m_CageDoor.SetActive(false);
+            OpenCage(true);
             MakeWhole(m_Lion, m_LionFollower);
             Put(m_Lion, k_Cage + new Vector3(0f, 0f, 5.5f), 0f);
             Put(m_Player.transform, k_Cage + new Vector3(-2.2f, 0f, 8f), 90f);
@@ -443,6 +464,7 @@ namespace YBR.Narrative
             yield return m_Hud.FadeTo(0f, 0.5f);
             yield return Conversation((ScarecrowName, L("ch7_sc_whole")), (Dorothy, L("ch7_dor_whole")));
             yield return m_Hud.FadeTo(1f, 0.8f);
+            GiveGifts(true);
             yield return m_Hud.ShowNarration(null, L("ch7_page_gifts"));
             // Back in the yard: the Winkies ask him to stay.
             Put(m_Player.transform, k_CastleGate + new Vector3(-6f, 0f, 0f), 270f);

@@ -185,13 +185,13 @@ namespace YBR.Gameplay
             float since = m_T - k_UmbrellaChase;
             if (since < k_UmbrellaWarning)
             {
-                m_Umbrella.localRotation = m_UmbrellaTurn * Quaternion.Euler(-110f * Mathf.Clamp01(since / 0.3f), 0f, 0f);
+                m_Umbrella.localRotation = Quaternion.Slerp(m_UmbrellaTurn, Quaternion.Euler(-110f, 0f, 0f), Mathf.Clamp01(since / 0.3f));
                 return;
             }
             if (since < k_UmbrellaWarning + k_UmbrellaSwing)
             {
                 float k = (since - k_UmbrellaWarning) / k_UmbrellaSwing;
-                m_Umbrella.localRotation = m_UmbrellaTurn * Quaternion.Euler(Mathf.Lerp(-110f, 40f, k), 0f, 0f);
+                m_Umbrella.localRotation = Quaternion.Euler(Mathf.Lerp(-110f, 40f, k), 0f, 0f);
                 if (m_Struck && k >= 0.5f)
                 {
                     m_Struck = false;
