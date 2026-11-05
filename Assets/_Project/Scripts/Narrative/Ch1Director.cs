@@ -301,6 +301,32 @@ namespace YBR.Narrative
         /// <summary>The view as she meets them: degrees round from straight at the Witch, with the house and the plaza behind them, and how far it looks down.</summary>
         const float k_MeetViewYaw = 30f, k_MeetViewDown = 10f;
 
+        /// <summary>How far from their stands the Witch and the Munchkins may set out, nearest first (m): the wait after she turns round was too long (N-126).</summary>
+        static readonly float[] k_CastSetsOutFrom = { 10f, 14f, 18f };
+
+        /// <summary>
+        /// Where one of them comes into the meadow: on the way from the trees, as near their stand as the view can't see, so nobody
+        /// appears in sight (D-7). If the view takes in all of it, from the trees themselves.
+        /// </summary>
+        Vector3 CastComesFrom(Vector3 stand, float aside)
+        {
+            var trees = m_TreeLine.position + Vector3.right * aside;
+            var away = Flat(trees - stand);
+            var view = Camera.main;
+            foreach (float distance in k_CastSetsOutFrom)
+            {
+                if (distance >= away.magnitude || view == null)
+                    break;
+                var there = stand + away.normalized * distance;
+                there.y = GroundAt(there) + FigureLift;
+                var seen = view.WorldToViewportPoint(there);
+                if (seen.z <= 0f || seen.x < -0.15f || seen.x > 1.15f || seen.y < -0.3f || seen.y > 1.3f)
+                    return there;
+            }
+            trees.y = GroundAt(trees) + FigureLift;
+            return trees;
+        }
+
         /// <summary>The middle of the songbirds (where the view holds while she watches them), or the fallback.</summary>
         Vector3 BirdsCentre(Vector3 fallback)
         {
@@ -345,8 +371,7 @@ namespace YBR.Narrative
             {
                 if (delay > 0f)
                     yield return new WaitForSeconds(delay);
-                var from = m_TreeLine.position + Vector3.right * aside;
-                from.y = GroundAt(from) + FigureLift;
+                var from = CastComesFrom(stand.position, aside);
                 who.SetPositionAndRotation(Skipping ? stand.position : from, Quaternion.LookRotation(Flat(stand.position - from)));
                 who.gameObject.SetActive(true);
                 if (!Skipping)      // the player asked to pass this scene by: nobody has to watch them come
@@ -356,7 +381,7 @@ namespace YBR.Narrative
             }
             StartCoroutine(WalkIn(m_Witch, m_CastStands[0], 0f, 0f));
             for (int i = 0; i < m_Munchkins.Length; i++)
-                StartCoroutine(WalkIn(m_Munchkins[i], m_CastStands[i + 1], 0.5f + 0.4f * i, 1.1f * (i + 1)));
+                StartCoroutine(WalkIn(m_Munchkins[i], m_CastStands[i + 1], 0.2f + 0.2f * i, 1.1f * (i + 1)));
 
             var watching = m_Player.transform.position;
             if (birds.HasValue)
@@ -394,14 +419,14 @@ namespace YBR.Narrative
                 // Not straight at the Witch: from straight behind Dorothy she stood exactly in front of the Witch and hid her.
                 var eye = m_Player.transform.position + Vector3.up * 1.2f;
                 var aside = Quaternion.Euler(0f, k_MeetViewYaw, 0f) * Flat(m_Witch.position - eye).normalized;
-                yield return m_Look.LookToward(eye, eye + aside - Vector3.up * Mathf.Tan(k_MeetViewDown * Mathf.Deg2Rad), 1.0f);
+                yield return m_Look.LookToward(eye, eye + aside - Vector3.up * Mathf.Tan(k_MeetViewDown * Mathf.Deg2Rad), 0.7f);
                 m_Look.ResetRadius();
             }
             else
             {
                 AudioDirector.PlayAt("SFX-30", m_Witch.position, 1f);
             }
-            yield return Bow(m_Witch, 35f, 1.2f);
+            StartCoroutine(Bow(m_Witch, 35f, 1.2f));    // she speaks as she bows: once they are all there nobody waits any more (N-126)
             yield return Conversation(
                 (Witch, L("ch1_witch_001")),
                 (Dorothy, L("ch1_dor_006")),
@@ -573,6 +598,11 @@ namespace YBR.Narrative
             PuffOfSlateSmoke();
             m_Slate.SetActive(false);
             AudioDirector.PlayFlat("SFX-25", 0.5f);
+            // She comes up close first (N-127: a click meant for her last line went straight past the page, and the kiss never showed).
+            var toTheWitch = Flat(m_Witch.position - m_Player.transform.position);
+            if (toTheWitch.magnitude > k_ShoesGivenFrom)
+                yield return WalkTo(m_Witch, m_Player.transform.position + toTheWitch.normalized * k_ShoesGivenFrom, 1.1f);
+            yield return Face(m_Witch, m_Player.transform.position, 0.3f);
             yield return m_Hud.ShowNarration(null, new LocalizedString[] { null }, new Texture[] { m_KissCutArt });     // the picture says it all (N-18)
             yield return FaceEachOther();
             yield return Conversation(
