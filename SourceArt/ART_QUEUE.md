@@ -2376,23 +2376,23 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 **2026-11-04 晚：** Tripo 这批取消，ART-231 至 235 的图改作“建模”会话的参考，尺寸和路径见 `tripo/HANDOFF_TO_MODELING_2026-11-04.md`；下面各条的“给 Tripo”只是旧记录。ART-213 v3 也不进 Tripo（用户 D-2）。
 
 ### [ART-231] 多萝西的家正交四视图（给 Tripo）
-- 状态：**通过**（2026-11-04，美术流水线，四张叠底图，外墙误差不超过 3 cm）。定稿：`_v1_front`、`_v2_back/left/right`，Tripo 输入在 `tripo/dorothy_house_v2/input/`，步骤见同目录 README。
+- 状态：**模型已完成，不走 Tripo**（2026-11-05，建模）：`Environment/Ch0/SM_HouseV2.fbx`，脚本 `blender/build/props/house_v2.py`，新旧对照 `docs/reviews/house-v2-20261105/`，还没接进场景。四视图原记录：**通过**（2026-11-04，美术流水线，四张叠底图，外墙误差不超过 3 cm）。定稿：`_v1_front`、`_v2_back/left/right`，Tripo 输入在 `tripo/dorothy_house_v2/input/`，步骤见同目录 README。
 - 输出：`concept/ART-231_house_turnaround_v1_front/back/left/right.png`，先交 front。
 - 和 ART-219 单的差别：墙高 2.8 m、坡度约 25°（原 2.6 m、28°），台阶宽 1.6 m（原不小于 1.4 m）。原因：门洞顶 2.40 m、门楣顶 2.55 m，原坡度的屋檐下沿只到 2.41 m，会挡住门楣。
 
 ### [ART-232] 多萝西的家门板
-- 状态：**通过**（2026-11-04，美术流水线）。定稿：`ART-232_door_leaf_v1_outside.png`、`ART-232_door_leaf_v2_inside.png`，比例都是 0.57；不走 Tripo，方盒子贴图。
+- 状态：**模型已完成**（2026-11-05，建模）：`Environment/Ch0/SM_HouseDoorV2.fbx`，真横带、铁铰链和门环，不是方盒子贴图，原点在铰链边门底。原记录：**通过**（2026-11-04，美术流水线）。定稿：`ART-232_door_leaf_v1_outside.png`、`ART-232_door_leaf_v2_inside.png`，比例都是 0.57；不走 Tripo，方盒子贴图。
 - 输出：`concept/ART-232_door_leaf_v1_outside.png`、`_inside.png`。
 
 ### 新房子到货后要跟着调的地方（2026-11-03 记，模型到了再改；旧 SM_House、SM_HouseExterior、tripo_house_shell.py 都保留）
-- 新路径：`Assets/_Project/Art/Environment/Ch0/SM_HouseV2.fbx`，新脚本 `SourceArt/blender/build/tripo_house_v2.py`：只对齐尺寸和原点，不切洞、不烘门（尺寸和开口来自模型）。
+- 新路径：`Assets/_Project/Art/Environment/Ch0/SM_HouseV2.fbx`，新脚本 `SourceArt/blender/build/tripo_house_v2.py`：只对齐尺寸和原点，不切洞、不烘门（尺寸和开口来自模型）。 **2026-11-05，建模：** 模型已到，`tripo_house_v2.py` 不再需要。门用 `SM_HouseDoorV2.fbx`（不再走 `AddDoorFaces` 的贴图）；材质直接用 `M_HouseV2`，它自带朝里的内墙板，不用开双面；踏步和门槛已在模型里，灰盒的 `Doorstep` 只留碰撞。
 - `Ch0GrayboxBuilder`：`k_HouseExteriorPath` 指向新模型；`k_OpenLeafHeight` 回到 1（门板不再截短，`DoorLeafCollider` 的反向缩放一起去掉）；`AddDoorFaces` 改用 ART-232 两张图；`AddWindowGlass` 和 `Ch0_WindowLamp` 两处写死的范围（z -0.2..1.65、高 0.95..2.35，x ±3.3、±3.27）改为窗洞 z -0.2..0.8、高 1.1..1.9，贴新墙面；`Doorstep`、`DoorstepTop` 改成 1.6 × 0.55 m、顶面 0.25 m；`Wall_*` 碰撞体 2.6 → 2.8 m、`Roof_*` 碰撞体 28° → 25°；类注释里的实测墙面（±2.99、±3.47）改为新值。
 - `Ch1Builder`：门板比例 1.215 / 1.92 → 宽照旧、高 2.165（门洞 2.15 m + 压进门楣 1.5 cm）；`DoorHeader` 改成只补 HS_ 门洞 2.40–2.45 m 这 5 cm；开门光 `EdgeLatch`、`EdgeHinge` 高 1.88 → 2.15 m、中心 1.2 → 1.325 m；`Flood` 位置要看新门洞重新对一次。
 - `HS_` 室内墙的门窗开口本来就是这些尺寸，不用改，新开口正好对齐；但新外壳比它高 0.2 m，又是外壳两面都显示，要在室内看一眼墙顶。
 - 重建序章、第一章、地块 1，再通知大地图重建 World。
 
 ### [ART-234] 第四章树桥：枯树和配套树桩（给 Tripo）
-- 状态：**v3 全部通过**（2026-11-04，美术流水线），Tripo 输入和批次表见 `tripo/BATCH_2026-11-04.md`；断面用 `_cut_v3` 的圆内部分。树干根部 1.36 m、15.5 m 处约 1.1 m；树桩顶 1.33 m，根占地约 2.8 m（第四章同意；白模验收：伸出去的粗根贴地，高度不超过 0.3 m，否则碰到躺下的树干）。等其余七张，都用 `_v3_` 命名。用户 N-39：现在的树是一层膜、空心，树冠处理不好，改成枯树。要求详见 CHANNEL.md。底图 `concept/ref/ART-234/GUIDE_*.png`（`tools/deadtree_guides.py`，尺寸第四章确认）。 **2026-11-05，建模改：** 第四章反馈后，断口改成斧头砍的（凹面、撕裂的铰口），树桩和树干同一种木头，站立时两边的口沿完全对上（`wood_props.py`）。
+- 状态：**v3 全部通过**（2026-11-04，美术流水线），Tripo 输入和批次表见 `tripo/BATCH_2026-11-04.md`；断面用 `_cut_v3` 的圆内部分。树干根部 1.36 m、15.5 m 处约 1.1 m；树桩顶 1.33 m，根占地约 2.8 m（第四章同意；白模验收：伸出去的粗根贴地，高度不超过 0.3 m，否则碰到躺下的树干）。等其余七张，都用 `_v3_` 命名。用户 N-39：现在的树是一层膜、空心，树冠处理不好，改成枯树。要求详见 CHANNEL.md。底图 `concept/ref/ART-234/GUIDE_*.png`（`tools/deadtree_guides.py`，尺寸第四章确认）。 **2026-11-05，建模改：** 第四章反馈后，断口改成斧头砍的（凹面、撕裂的铰口），树桩和树干同一种木头，站立时两边的口沿完全对上（`wood_props.py`）。 同日再改：第四章说树桩的碎木尖像皇冠，铰口的高低和疏密打乱、压低，木刺成簇并顺着倒下的方向。路径和原点没变。
 - 输出：`concept/ART-234_deadtree_v1_side_a/side_b/butt/tip.png`、`ART-234_stump_v1_front/right/back/left.png`、`ART-234_cut_v1.png`；先交 side_a 和 stump_front。
 - 模型：`Assets/_Project/Art/Environment/Ch4/SM_DeadTree.fbx`（原点在断口中心，+y 沿树干，长 19.2 m；躺下时模型 -z 朝上，所以 side_a 的上方对应 -z）、`SM_DeadTreeStump.fbx`（原点在地面中心，断口朝上，高 0.8 m）。两个断面都投影同一张 `_cut`，保证对得上。到货告诉第四章路径，由它替换。碰撞：树干实心（第四章的走道碰撞体照旧），树桩实心。网格封闭、无破洞，单张贴图。
 

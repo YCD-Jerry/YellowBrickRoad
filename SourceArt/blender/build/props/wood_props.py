@@ -250,9 +250,10 @@ def chop(x, y):
     profile = (k + f ** 2.4 * 0.72) / bites
     # The bites aren't quite square to the trunk.
     wander = 0.008 * np.sin(x * 9.0 + np.sign(y) * 1.3) + 0.003 * np.sin(x * 31.0 + y * 23.0)
-    # The hinge: not cut but torn, a jagged ridge along x.
-    teeth = 0.55 * np.abs(np.sin(x * 37.0 + 0.7)) + 0.3 * np.abs(np.sin(x * 83.0 + 2.1)) + 0.15 * np.abs(np.sin(x * 151.0))
-    ridge = 0.15 * np.exp(-(y / 0.06) ** 2) * (0.25 + 0.75 * teeth)
+    # The hinge: not cut but torn, a low ragged ridge that wanders along x. Stretches of it stand and stretches of it broke off low, and its teeth are unevenly spaced: even teeth read as a crown.
+    teeth = 0.55 * np.abs(np.sin(x * 29.0 + 0.7 + 1.9 * np.sin(x * 6.1 + 0.4))) + 0.3 * np.abs(np.sin(x * 71.0 + 2.1 + 1.3 * np.sin(x * 11.3))) + 0.15 * np.abs(np.sin(x * 151.0))
+    stands = np.clip(0.5 + 0.75 * np.sin(x * 5.3 + 1.1) * np.sin(x * 2.9 + 0.4) + 0.3 * np.sin(x * 13.7 + 2.0), 0.0, 1.0)
+    ridge = 0.125 * np.exp(-((y - 0.03 * np.sin(x * 4.7 + 0.8)) / 0.06) ** 2) * (0.12 + 0.88 * teeth * stands) * (0.15 + 0.85 * np.clip((0.66 - np.abs(x)) / 0.16, 0.0, 1.0))
     return -depth * profile + wander * np.minimum(t * 5.0, 1.0) + ridge
 
 
@@ -295,15 +296,19 @@ def hinge_fibres(m, wood, rng, offset, base_z, up, count, reach):
     def tex(s, q):
         return m.uv(x0 + s * (w - 1), y0 + q * (h - 1))
 
+    # In clumps, not spaced along the hinge: most short, a very few long, all pulled the way the tree went.
+    # The clumps have their own stream, so that the limbs placed after this, which Chapter 4 fitted to, don't move.
+    own = random.Random(count)
+    clumps = [own.uniform(-0.55, 0.55) * CUT_R for _ in range(3)]
     for k in range(count):
-        x = rng.uniform(-0.86, 0.86) * CUT_R * (0.3 + 0.7 * (k + 0.5) / count) * (1 if k % 2 else -1)
+        x = float(np.clip(clumps[k % len(clumps)] + rng.uniform(-0.09, 0.09), -0.62 * CUT_R, 0.62 * CUT_R))
         limit = (CUT_R * CUT_R - x * x) ** 0.5 * 0.9
-        y = 0.05 + rng.uniform(-1.0, 1.0) * min(0.09, limit)
+        y = 0.05 + rng.uniform(-1.0, 1.0) * min(0.07, limit)
         foot = base_z + float(chop(x, y)) * 1.0 - up * 0.03
-        length = reach * rng.uniform(0.3, 1.0) * (1.0 - 0.5 * abs(x) / CUT_R) + 0.03
-        half = rng.uniform(0.03, 0.07)
+        length = reach * rng.uniform(0.25, 1.0) ** 2.2 * (1.0 - 0.5 * abs(x) / CUT_R) + 0.03
+        half = rng.uniform(0.02, 0.05)
         ph, s0, q0 = rng.uniform(0, tau), rng.uniform(0, 0.5), rng.uniform(0, 0.8)
-        lean = np.array((rng.uniform(-0.25, 0.25), rng.uniform(-0.7, 0.35), 0.0))
+        lean = np.array((rng.uniform(-0.25, 0.25), rng.uniform(-1.3, -0.4), 0.0))
         rings = []
         rows_, sides = 5, 5
         for i in range(rows_ + 1):
@@ -490,7 +495,7 @@ def stump(tex):
     ends = m.grid(P, down_px, around_px, flip=True, swap=True)
     cut = region["cut"]
     chop_cap(m, ends[0], 0.0, 0.0, (0.0, 0.0), (cut[0], cut[1], cut[2], cut[2]), 1.0)
-    hinge_fibres(m, region["wood"], rng, (0.0, 0.0), TOP, 1.0, 9, 0.2)
+    hinge_fibres(m, region["wood"], rng, (0.0, 0.0), TOP, 1.0, 8, 0.16)
     # Open underneath: everything wholly under the ground goes, about half the sheet.
     keep = [k for k, f in enumerate(m.faces) if max(m.vx[v][2] for v in f) > -0.05]
     m.faces = [m.faces[k] for k in keep]
