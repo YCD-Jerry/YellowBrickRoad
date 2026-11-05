@@ -35,9 +35,9 @@
 
 | 顺序 | 资产 | 依据 | 要概念图 | 尺寸（灰盒） |
 |---|---|---|---|---|
-| 1 | `SM_Balloon`：绿绸气球（浅绿、深绿、翡翠绿三色长条相间），瘪、半鼓、全鼓三态，或一个鼓的外形加形变；绳网、大衣篮做吊篮 | 原著 XVII：“more than twenty feet long”，大衣篮子 | 要 | 球径 6.5 m，篮 1.4×1.1×0.9；🟡 建模 v1 已做（形变三态 + `BalloonFill`），等 Unity 导入，见 `docs/reviews/ch8-models` |
-| 2 | `SM_NewFarmhouse`：亨利新盖的农舍，比序章的小屋新，有门、窗（窗能亮灯）、门阶 | XXIII | 要 | 8×7×5；🟡 建模 v1 已做（门、玻璃单独，夜里换 `K8_GlassLit`），等 Unity 导入 |
-| 3 | `SM_Barn`：牲口棚和围栏（barnyard） | XXIII | 要 | 8×6×5（实际 9×7，脊高 6.5，风向标 8.1）；🟡 建模 v1 已做，含围栏 `SM_BarnFence`，等 Unity 导入 |
+| 1 | `SM_Balloon`：绿绸气球（浅绿、深绿、翡翠绿三色长条相间），瘪、半鼓、全鼓三态，或一个鼓的外形加形变；绳网、大衣篮做吊篮 | 原著 XVII：“more than twenty feet long”，大衣篮子 | 要 | 球径 6.5 m，篮 1.4×1.1×0.9；🟡 建模 v2 按 ART-295 重做（暗花绸、绳网、金顶、绿带翡翠篮、火盆和火 `Brazier`/`Flame`，形变三态 + `BalloonFill`），QA 过，等 Unity 导入，见 `docs/reviews/ch8-models` |
+| 2 | `SM_NewFarmhouse`：亨利新盖的农舍，比序章的小屋新，有门、窗（窗能亮灯）、门阶 | XXIII | 要 | 8×7×5；🟡 建模 v2 按 ART-294 重做（长条平房、石基、门前平石、雨水桶；门、玻璃单独，夜里换 `K8_GlassLit`；门阶外沿改到 z −4.0），QA 过，等 Unity 导入 |
+| 3 | `SM_Barn`：牲口棚和围栏（barnyard） | XXIII | 要 | 8×6×5（实际 9×7，双坡脊高 5.74）；🟡 建模 v2 按 ART-294 重做（红竖板、暖棕木饰、东山墙一对板门；没有窗户，`BarnGlass` 去掉），含围栏 `SM_BarnFence`（方桩、三道板），QA 过，等 Unity 导入 |
 | 4 | `SM_GlindaThrone`：红宝石宝座；城堡大厅；通向沙漠的露台（栏杆、地砖） | XXIII | 要 | 见灰盒 |
 | 5 | `SM_GlindaCastle` 外观：红色，在沙漠边上 | XIX、XXIII | 要 | 见灰盒 |
 | 6 | 戏法四件：`SM_TrickHead`（纸糊大头，层层纸，画的脸，线和铁丝）、`SM_TrickLady`（裙子和面具在架子上）、`SM_TrickBeast`（兽皮缝起来，木条撑着）、`SM_TrickFire`（棉花球，吊着） | XV | 要（大头可直接参考第六章的头） | 见灰盒 |
