@@ -2853,6 +2853,7 @@ Head turnaround sheet for a 3D game model, starting from the reference screensho
 ### 翡翠城地图图（2026-11-05，N-155，总指挥下单）
 
 ### [ART-276] 地图第 6 站：新版翡翠城（替换 ART-086）
+- 状态：**通过 v1**（2026-11-06，美术流水线）：新城，没有眼镜，构图和其他站一致。接进 `Art/UI/UI_MapStop_6.png`。
 - 状态：已下单（2026-11-05，美术流水线，N-155）。
 - 输入：`concept/ref/ART-276/ART-276_ref_city_a.png`、`concept/ref/ART-276/ART-276_ref_city_d.png`、`concept/ref/ART-276/ART-276_ref_ART-086_node_emerald_city_v1.png`。前两张是新城的游戏截图，城的样子以它为准；ART-086 只看构图和画风。
 - 输出：`concept/ART-276_node_emerald_city_v1.png`，1254×1254。通过后我接进 `Art/UI/UI_MapStop_6.png`（`MenuUi.cs` 第 206 行的来源），字仍用现有字图，不在图里画字。
@@ -2865,6 +2866,7 @@ Map stop illustration, 1254x1254, exactly the composition and painted storybook 
 - 这批不含城堡：城堡外观、厨房、场景总览、`ch7_page_eye`（好眼远望）要等第七章灰盒能拍到城堡再下。女巫是两只眼，一只失明。
 
 ### [ART-277] 第七章旁白：绿胡子士兵指路（N7_Soldier）
+- 状态：v1 版式和托托要改，出 v2（2026-11-06，美术流水线），要求详见 CHANNEL.md。
 - 状态：已下单（2026-11-05，美术流水线）。
 - 字幕：`ch7_page_soldier`。
 - 输入：`concept/ref/ART-277/ART-277_ref_soldier_street.png`、`concept/ref/ART-277/ART-277_ref_ch7_start.png`。
@@ -2875,6 +2877,7 @@ Start from the reference screenshot of the game: keep its characters' look and i
 ```
 
 ### [ART-278] 第七章旁白：走了很久（N7_Walked）
+- 状态：**通过 v2**（v1 本地上移 130 像素，2026-11-06，美术流水线）：`concept/ART-278_ch7_walked_v2.png`。
 - 状态：已下单（2026-11-05，美术流水线）。
 - 字幕：`ch7_page_walked`。
 - 输入：`concept/ref/ART-278/ART-278_ref_ch7_start.png`。
@@ -2885,6 +2888,7 @@ Start from the reference screenshot of the game: keep its characters' look and i
 ```
 
 ### [ART-279] 第七章旁白：温基铁匠修铁皮人（N7_Smith）
+- 状态：v1 托托、门外和版式要改，出 v2（2026-11-06，美术流水线），要求详见 CHANNEL.md。
 - 状态：已下单（2026-11-05，美术流水线）。
 - 字幕：`ch7_page_smith（文字待第七章定）`。
 - 输入：`concept/ref/ART-279/ART-279_ref_ch7_start.png`、`concept/ref/ART-279/ART-279_ref_ART-270_ch7_winkie_tpose_v1.png`。
@@ -2895,6 +2899,7 @@ Start from the reference screenshot of the game: keep its characters' look and i
 ```
 
 ### [ART-280] 第七章旁白：迷路（N7_Lost）
+- 状态：v1 地平线有灰盒方块，出 v2（2026-11-06，美术流水线），要求详见 CHANNEL.md。
 - 状态：已下单（2026-11-05，美术流水线）。
 - 字幕：`ch7_page_lost（文字待第七章定）`。
 - 输入：`concept/ref/ART-280/ART-280_ref_ch7_start.png`。
@@ -2905,6 +2910,7 @@ Start from the reference screenshot of the game: keep its characters' look and i
 ```
 
 ### [ART-281] 猴王讲来历 1：森林里自由的飞猴（N7_Monkey_1）
+- 状态：**通过 v1**（2026-11-06，美术流水线）。
 - 状态：已下单（2026-11-05，美术流水线）。
 - 字幕：`ch7_page_monkey_1（文字待第七章定）`。
 - 输入：`concept/ref/ART-281/ART-281_ref_ART-230_ch3_story_1_v1.png`。
@@ -2915,6 +2921,7 @@ Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v
 ```
 
 ### [ART-282] 猴王讲来历 2：盖耶蕾特公主和奎拉拉（N7_Monkey_2）
+- 状态：**通过 v2**（v1 本地缩到 80%，脚约 y 670，2026-11-06，美术流水线）：`concept/ART-282_ch7_monkey_2_v2.png`。奎拉拉和盖耶蕾特的长相以这张为准。
 - 状态：已下单（2026-11-05，美术流水线）。
 - 字幕：`ch7_page_monkey_2（文字待第七章定）`。
 - 输入：`concept/ref/ART-282/ART-282_ref_ART-230_ch3_story_1_v1.png`。
@@ -2925,6 +2932,7 @@ Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v
 ```
 
 ### [ART-283] 猴王讲来历 3：丢进河里（N7_Monkey_3）
+- 状态：v1 奎拉拉和 ART-282 不是一个人，出 v2（2026-11-06，美术流水线），要求详见 CHANNEL.md。
 - 状态：已下单（2026-11-05，美术流水线）。
 - 字幕：`ch7_page_monkey_3（文字待第七章定）`。
 - 输入：`concept/ref/ART-283/ART-283_ref_ART-230_ch3_story_1_v1.png`。
@@ -2935,6 +2943,7 @@ Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v
 ```
 
 ### [ART-284] 猴王讲来历 4：金帽（N7_Monkey_4）
+- 状态：v1 奎拉拉画错了，出 v2（2026-11-06，美术流水线），要求详见 CHANNEL.md。
 - 状态：已下单（2026-11-05，美术流水线）。
 - 字幕：`ch7_page_monkey_4（文字待第七章定）`。
 - 输入：`concept/ref/ART-284/ART-284_ref_ART-230_ch3_story_1_v1.png`。
@@ -2945,6 +2954,7 @@ Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v
 ```
 
 ### [ART-285] 决战的心形图标（满、空）
+- 状态：**通过 v2**（v1 本地缩到 512，透明，2026-11-06，美术流水线）：`concept/ART-285_ui_heart_full_v2.png`、`concept/ART-285_ui_heart_empty_v2.png`。
 - 状态：已下单（2026-11-05，美术流水线）。
 - 用途：第七章决战的五颗心（`BattleHearts`），要在 1080p 画面上约 64 像素高还看得清。
 - 输出：`concept/ART-285_ui_heart_full_v1.png`、`concept/ART-285_ui_heart_empty_v1.png`，512×512，透明背景。
