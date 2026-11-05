@@ -7,3 +7,4 @@
 5. **女巫的伞：** 总指挥已定，从 Tripo 输入图去掉腰上那把，手里拿建模做的，不用决定，只是告知。
 6. **Packages/manifest.json** 多了 `com.unity.ai.assistant` 和 `com.unity.ai.inference`，不是我们提交的。你装的吗？没动它。
 7. **鸣谢页：** CC BY 曲子和音效要署名（`docs/licenses/music.md`），游戏里还没有鸣谢页，发布前要做，不进 README。
+8. **第八章 Over the Rainbow（MUS-80）：** 你有曲子的授权，但录音要另外授权，我们也不凭记忆写旋律。三选一：给一份合法谱子或 MIDI（音效渲染成钢琴或小编制）；找人弹录；联系愿意授权的演奏者。选定前第八章先用 MUS-02 占位。
