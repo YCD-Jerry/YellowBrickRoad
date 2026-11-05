@@ -8,11 +8,16 @@ Tex(dir + "T_HouseV2_Normal.png", true);
 var mpath = dir + "M_HouseV2.mat";
 var mat = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Material>(mpath);
 if (mat == null) { mat = new UnityEngine.Material(UnityEngine.Shader.Find("Universal Render Pipeline/Lit")); UnityEditor.AssetDatabase.CreateAsset(mat, mpath); }
+// Its own shader: URP Lit's emission had no effect at all here, and a little light on the wood's own colour is what the shaded wall needs (the old shell has light baked into its texture).
+mat.shader = UnityEngine.Shader.Find("YBR/OzOldWood");
+mat.shaderKeywords = new string[0];
 mat.SetTexture("_BaseMap", UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Texture2D>(dir + "T_HouseV2_BaseColor.png"));
 mat.SetTexture("_BumpMap", UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Texture2D>(dir + "T_HouseV2_Normal.png"));
 mat.SetFloat("_BumpScale", 1.0f);
-mat.EnableKeyword("_NORMALMAP");
 mat.SetFloat("_Smoothness", 0.12f);
+mat.SetColor("_BaseColor", new UnityEngine.Color(0.8f, 0.8f, 0.8f));
+mat.SetColor("_Lift", new UnityEngine.Color(0.85f, 0.76f, 0.64f, 0f));
+info += "shader " + mat.shader.name + "\n";
 UnityEditor.EditorUtility.SetDirty(mat);
 UnityEditor.AssetDatabase.SaveAssets();
 foreach (var name in new[] { "SM_HouseV2.fbx", "SM_HouseDoorV2.fbx" }) {
@@ -63,9 +68,15 @@ try {
   var v2 = (UnityEngine.GameObject)UnityEngine.Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>(dir + "SM_HouseV2.fbx"), house);
   v2.transform.localPosition = UnityEngine.Vector3.zero; v2.transform.localRotation = UnityEngine.Quaternion.identity;
   var leaf = (UnityEngine.GameObject)UnityEngine.Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>(dir + "SM_HouseDoorV2.fbx"), house);
-  leaf.transform.localPosition = new UnityEngine.Vector3(-0.615f, 0.25f, -3.05f); leaf.transform.localRotation = UnityEngine.Quaternion.identity;
+  // Open, as the old shots have it, swung out from its hinge; closed for the one close shot.
+  leaf.transform.localPosition = new UnityEngine.Vector3(-0.615f, 0.25f, -3.05f); leaf.transform.localRotation = UnityEngine.Quaternion.Euler(0f, 100f, 0f);
   info += "leaf bounds " + leaf.GetComponentInChildren<UnityEngine.Renderer>().bounds.min.ToString("F2") + ".." + leaf.GetComponentInChildren<UnityEngine.Renderer>().bounds.max.ToString("F2") + " house origin " + house.position.ToString("F2") + "\n";
+  // A shader the editor has not drawn yet leaves its first frame empty.
+  Shot("_warm", 9.5f, 1.7f, -12.5f, 0f, 2.1f, 0f, 45f);
+  Shot("_warm", 9.5f, 1.7f, -12.5f, 0f, 2.1f, 0f, 45f);
+  System.IO.File.Delete(root + "_warm.png");
   Set("new");
+  leaf.transform.localRotation = UnityEngine.Quaternion.identity;
   Shot("new_doorclose", 0.9f, 1.5f, -5.4f, 0f, 1.35f, -3.1f, 50f);
   leaf.SetActive(false);
   Shot("new_through", -1.5f, 1.6f, -7.5f, 0.2f, 1.4f, 0f, 45f);

@@ -12,8 +12,7 @@ for src, dst in (
     (OUT + "SM_HouseDoorV2.fbx", ART + "SM_HouseDoorV2.fbx"),
     (TEX + "T_HouseV2_BaseColor.png", ART + "T_HouseV2_BaseColor.png"),
     (TEX + "T_HouseV2_Normal.png", ART + "T_HouseV2_Normal.png"),
-    (OUT + "SM_DeadTree.fbx", ART + "../Ch4/SM_DeadTree.fbx"),
-    (OUT + "SM_DeadTreeStump.fbx", ART + "../Ch4/SM_DeadTreeStump.fbx"),
+    ("D:/GameDev/_wip/ec2_code/OzOldWood.shader", "D:/GameDev/YellowBrickRoad/Assets/_Project/Art/Shaders/OzOldWood.shader"),
 ):
     if os.path.exists(dst) and filecmp.cmp(src, dst, shallow=False):
         continue
