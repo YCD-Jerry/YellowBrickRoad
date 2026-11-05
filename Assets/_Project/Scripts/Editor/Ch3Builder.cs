@@ -1039,7 +1039,37 @@ namespace YBR.EditorTools
             var canRenderer = can.GetComponentInChildren<Renderer>();
             parts.OilCan = can;
             parts.Can = Spot("CanSpot", root, can.position + Vector3.up * 0.15f, Ch3("ch3_prompt_can"), 2.2f, canRenderer);
+            BuildStumpAndEmerald(root, half);
             return root;
+        }
+
+        /// <summary>This chapter's hidden emerald (N-90; the user chose the place): on a stump behind his cottage. The stump is solid; the emerald is not.</summary>
+        static void BuildStumpAndEmerald(Transform cottage, float halfDepth)
+        {
+            var asset = ForestUndergrowthArt.Model(ForestUndergrowthArt.Stump);
+            if (asset == null)
+                throw new System.InvalidOperationException("Chapter 3: no stump for the emerald behind the cottage");
+            var behind = cottage.TransformPoint(new Vector3(0.6f, 0f, -halfDepth - 1.4f));
+            var stump = (GameObject)PrefabUtility.InstantiatePrefab(asset, cottage);
+            stump.name = "EmeraldStump";
+            stump.transform.SetPositionAndRotation(OnGround(behind.x, behind.z), asset.transform.rotation);
+            stump.transform.localScale = asset.transform.localScale * 1.1f;
+            var filter = stump.GetComponentInChildren<MeshFilter>();
+            var box = filter.gameObject.AddComponent<BoxCollider>();
+            box.center = filter.sharedMesh.bounds.center;
+            box.size = filter.sharedMesh.bounds.size;
+            // The top: the highest point near the middle, since a rim of bark can stand well above where a stone would lie.
+            var whole = stump.GetComponentInChildren<Renderer>().bounds;
+            float near = Mathf.Min(whole.extents.x, whole.extents.z) * 0.4f;
+            float top = float.MinValue;
+            foreach (var v in filter.sharedMesh.vertices)
+            {
+                var world = filter.transform.TransformPoint(v);
+                if (new Vector2(world.x - whole.center.x, world.z - whole.center.z).magnitude <= near)
+                    top = Mathf.Max(top, world.y);
+            }
+            Debug.Log($"[Ch3] emerald stump: {whole.size.x:F2} x {whole.size.z:F2} m, {whole.size.y:F2} m high, top of the middle at {top - stump.transform.position.y:F2} m");
+            HideEmerald(cottage, new Vector3(whole.center.x, top + 0.2f, whole.center.z), 3);
         }
 
         /// <summary>

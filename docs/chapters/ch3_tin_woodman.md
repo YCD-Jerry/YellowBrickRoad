@@ -149,3 +149,7 @@
 - 恢复台词：`Ch3Director` 的 `m_WordsAfterTheChop` 打开就有 `ch3_sc_008`；`ch3_tin_009` 加回 `OilTheLegs` 的 `Talking`。
 - 油壶：腿上完油后她把壶还给铁皮人，他收起来。隐藏成就时他再拿出来递给她。
 - 还留着的不是剧情：目标“走出森林”、出口标记、雾渐散。
+
+## 隐藏翡翠（N-90，用户定的位置）
+
+小屋后墙外 1.4 m 的木墩上（`BuildStumpAndEmerald`）。没有目标、标记和地图点，1.3 m 内才出 F。木墩实心，翡翠不实心。图：`docs/reviews/ch3-review-20261105/n90_stump.png`（石头运行时才生成，图里看不到）。
