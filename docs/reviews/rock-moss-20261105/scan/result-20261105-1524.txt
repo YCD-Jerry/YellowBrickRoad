@@ -1,0 +1,14 @@
+MainMenu: none lost
+Ch0_Prologue: none lost | run time: filter Cyclone/HouseScar x1, filter Kansas/WorldEmerald x1
+Ch1_FirstDay: none lost | run time: filter Meadow/WorldEmerald x1, filter Paths/BlueBrickRoad x1, filter Paths/RedBrickRoad x1, filter Paths/YellowBrickRoad x1
+World/Ch1_Tile: none lost | run time: filter Meadow/WorldEmerald x1, filter Paths/BlueBrickRoad x1, filter Paths/RedBrickRoad x1, filter Paths/YellowBrickRoad x1
+Ch2_Scarecrow: none lost | run time: filter Cornfield/WorldEmerald x1, filter Crow/WingLeft x3, filter Crow/WingRight x3, filter Paths/YellowBrickRoad x1
+World/Ch2_Tile: none lost | run time: filter Cornfield/WorldEmerald x1, filter Crow/WingLeft x3, filter Crow/WingRight x3, filter Paths/YellowBrickRoad x1
+Ch3_TinWoodman: none lost | run time: filter Cottage/WorldEmerald x1, filter Paths/YellowBrickRoad x1
+World/Ch3_Tile: none lost | run time: filter Cottage/WorldEmerald x1, filter Paths/YellowBrickRoad x1
+Ch4_CowardlyLion: none lost | run time: filter Forest/WorldEmerald x1, filter Paths/YellowBrickRoad x3
+World/Ch4_Tile: none lost | run time: filter Forest/WorldEmerald x1, filter Paths/YellowBrickRoad x3
+Ch5_PoppyField: none lost | run time: filter Paths/YellowBrickRoad x2, filter Visual/WingLeft x1, filter Visual/WingRight x1
+Ch6_EmeraldCity: none lost | run time: filter Country/WorldEmerald x1, filter EC_ThroneRoom/WorldEmerald x1, filter Paths/YellowBrickRoad x1
+World/World: none lost
+scan complete: scenes 13, lost 0
