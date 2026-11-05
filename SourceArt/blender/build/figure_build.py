@@ -66,6 +66,12 @@ FIGURES = {
     "CitizenM": ("ec_citizen_m", 1.75, "Citizen", None),
     "CitizenF": ("ec_citizen_f", 1.65, "Citizen", None),
     "Child": ("ec_child", 1.1, "Citizen", None),
+    # ART-251, ART-249 (N-110, 2026-11-06): the two walking townsmen the credits ran to; heights with headwear.
+    "Carter": ("ec_carter", 1.78, "Citizen", None),
+    "HatSeller": ("ec_hat_seller", 1.85, "Citizen", None),
+    # ART-268, ART-270 (Chapter 7, N-157). The Monkey King is this monkey scaled up, with the modeller's small pieces.
+    "WingedMonkey": ("ch7_winged_monkey", 1.2, "WingedMonkey", None),
+    "Winkie": ("ch7_winkie", 1.65, "Winkie", None),
 }
 
 # Tripo left loose bits floating beside some figures (2026-10-30: a small knob beside the townsman, a long thin rod

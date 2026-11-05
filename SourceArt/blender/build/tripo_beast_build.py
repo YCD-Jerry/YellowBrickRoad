@@ -22,6 +22,7 @@ BEASTS = {
     # name: (Tripo folder, height in metres, Unity folder under Art/Characters)
     "CowardlyLion": ("lion", 1.8, "CowardlyLion"),    # ART-140; OzProps4's placeholder: mane top 1.8 m
     "Kalidah": ("kalidah", 1.6, "Kalidah"),           # ART-141; head top 1.6 m
+    "Wolf": ("ch7_wolf", 1.15, "Wolf"),               # ART-271; 0.9 m at the shoulder, ear tips 1.15 m
 }
 
 
