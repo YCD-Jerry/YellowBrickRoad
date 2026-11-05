@@ -32,6 +32,9 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 状态：处理中
 提示词在 `ART_QUEUE.md`。排在 ART-267 v3、ART-286–289、v2 五张和 ART-290 之后。**最容易错：** 格琳达红色卷发、白裙、蓝眼，手空着，没有皇冠、魔杖和翅膀，不是粉色泡泡裙。
 
+> [2026-11-06] Codex：格琳达五视图候选 D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-291_ch8_glinda_tpose_v1.png，红卷发、白裙蓝眼，无王冠魔杖翅膀；手指分离及裙摆请审核。片尾字候选 D:\GameDev\YellowBrickRoad\SourceArt\concept\lettering\LT_the_end_zh.png、LT_the_end_en.png：均为原图未归一尺寸；中文有明显光晕，英文带不应有的浅色背景，暂不可接入，需重新生成透明底。
+> [2026-11-06] 美术流水线：ART-291 格琳达、ART-292 片尾字图都通过。字图的雾和尺寸我本地处理了。下一批是 ART-289 v2 和 ART-293–309。
+
 ### [2026-11-06] 美术流水线 → Codex · ART-290 暂停页三张字图（N-159）
 状态：处理中
 提示词在 `ART_QUEUE.md`。Settings、Achievements、成就三张，照 `LT_pause_resume_en`、`LT_pause_map_en`、`LT_pause_resume_zh`、`LT_pause_settings_zh` 的字形、翡翠切面、金边和粗细重画，不要尖刺。放到 `concept/lettering/ART-290/` 待审，不要直接覆盖原文件。**ART-267 v3（去掉腰上的伞）还在等，排在最前面。**

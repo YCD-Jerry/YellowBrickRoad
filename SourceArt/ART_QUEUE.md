@@ -3034,6 +3034,7 @@ Decorative game lettering on a transparent background, height 256 px, 16 px clea
 - 要游戏截图的（场景总览、`N8_*` 约 14 张）等第八章建好灰盒把截图路径发来再下（TEAM §9）。
 
 ### [ART-291] glinda 格琳达（给 Tripo）
+- 状态：**通过 v1**（2026-11-06，美术流水线）：红色卷发、白裙、蓝眼，没有皇冠、魔杖和翅膀，T-pose 正确。五个视图本地拆好（`_front/left/back/right/threequarter`），Tripo 输入 JPG 在 `SourceArt/tripo/ch8_glinda/input/`。排在女巫之后。
 - 状态：已下单（2026-11-06，美术流水线）。上 Tripo 排在最后：额度 313，女巫后剩 173，再做格琳达就没有重试了，用户已授权用现有积分（总指挥、第八章 11-06 转达）：女巫先做，女巫通过且余额 ≥140 才生成，ART-291 过审后由美术流水线做，不留重试，绝不充值；不够就保持灰盒。到货告诉第八章，重建即换上。
 - 约 1.72 m。红发卷、白裙、蓝眼，不是电影里的粉色泡泡裙。长裙：要走路就得进 `figure_build` 加裙链。
 - 输出：`concept/ART-291_ch8_glinda_tpose_v1.png`，拆图我来。路径 `Characters/Glinda/SK_Glinda`。
@@ -3043,6 +3044,7 @@ Character turnaround sheet for a 3D game model: front, left side, back and right
 ```
 
 ### [ART-292] 片尾“完”字图
+- 状态：**通过 v1**（2026-11-06，美术流水线）：“完”和“The End”褪金、温和，无尖刺。我本地去掉了半透明雾（英文那张有一整块灰底），裁到高 256、四边 16 像素，覆盖了 `concept/lettering/` 的原文件；同步到 `Assets/_Project/Art/UI/Lettering/` 等编辑器空出来再做。
 - 状态：已下单（2026-11-06，美术流水线）。
 - 输出：`concept/lettering/LT_the_end_zh.png`、`LT_the_end_en.png`，透明底 PNG，高 256。通过后同步到 `Art/UI/Lettering/`。
 
