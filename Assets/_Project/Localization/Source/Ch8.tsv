@@ -1,0 +1,298 @@
+key	zh-Hans	en
+# Chapter 8 follows L. Frank Baum, The Wonderful Wizard of Oz (1900, Project Gutenberg #55, public domain), chapters XV to XVIII and XXIII to XXIV, the road south (XIX to XXII) in pages. Chinese is our own translation. Lines marked ours in docs/chapters/ch8_outline.md are ours.
+ch8_title	第八章 · 回家	Chapter Eight · Home Again
+ch8_spk_scarecrow	稻草人	Scarecrow
+ch8_spk_tin	铁皮人	Tin Woodman
+ch8_spk_lion	狮子	Lion
+ch8_spk_guardian	守门人	Guardian of the Gates
+ch8_spk_soldier	绿胡子士兵	Soldier with the Green Whiskers
+ch8_spk_maid	绿衣女仆	The Green Girl
+ch8_spk_oz	奥兹	Oz
+ch8_spk_voice	声音	A Voice
+ch8_spk_king	猴王	King of the Monkeys
+ch8_spk_glinda	葛琳达	Glinda
+ch8_spk_guard	女兵	Soldier Girl
+ch8_spk_em	艾姆婶婶	Aunt Em
+ch8_spk_henry	亨利叔叔	Uncle Henry
+ch8_spk_crowd	众人	The People
+# 0 Back at the gate
+ch8_narr_set_down	飞猴把他们轻轻放在翡翠城门口。猴王向多萝西鞠了一躬，带着猴群飞走了。	The Monkeys set them down gently at the gate of the Emerald City. The King bowed low to Dorothy, and flew away with all his band.
+ch8_obj_bell	去城门拉铃	Ring the bell at the gate
+ch8_hint_bell	铃就挂在城门边上。	The bell hangs beside the gate.
+ch8_guard_001	什么！你们又回来了？	What! Are you back again?
+ch8_sc_001	你没看见我们吗？	Do you not see us?
+ch8_guard_002	可我以为你们去拜访西方的坏女巫了。	But I thought you had gone to visit the Wicked Witch of the West.
+ch8_sc_002	我们是去拜访了。	We did visit her.
+ch8_guard_003	她还放你们回来？	And she let you go again?
+ch8_sc_003	她拦不住了，她化了。	She could not help it, for she is melted.
+ch8_guard_004	化了！这可真是好消息。是谁把她化掉的？	Melted! Well, that is good news, indeed. Who melted her?
+ch8_lion_001	是多萝西。	It was Dorothy.
+ch8_guard_005	我的天哪！	Good gracious!
+ch8_narr_guard_bows	守门人向她深深鞠了一躬，亲手把绿幕拉到两边。	He bowed very low indeed before her, and drew the green curtain aside with his own hand.
+ch8_dor_green	又绿了。	Green again.
+ch8_narr_crowd	守门人把消息传了出去。多萝西化掉了西方的坏女巫！人们从屋里走出来，跟在他们身后。	The Guardian of the Gates told the news. Dorothy had melted the Wicked Witch of the West! The people came out of their houses and followed behind them.
+ch8_sc_crowd	上一回，他们见了狮子就躲。	The last time, they hid from the Lion.
+ch8_lion_crowd	我宁愿他们躲。这么多人看着我，我腿软。	I would rather they hid. So many people looking at me makes my knees shake.
+ch8_obj_palace	去奥兹的宫殿	Go to the Palace of Oz
+ch8_soldier_001	你们回来了。进去吧，不用通报。我马上把消息送到奥兹那里。	You have come back. Go in; there is no need to wait. I will send the news straight to Oz.
+ch8_maid_001	还是你原来的房间。跟我来，好好歇一歇，等伟大的奥兹召见。	Your old room is ready. Come, and rest until the Great Oz is ready to receive you.
+ch8_obj_room	回到你的房间	Go back to your room
+ch8_hint_room	跟着女仆。	Follow the green girl.
+ch8_obj_bed	去床上歇一歇（按 F）	Rest on the bed (press F)
+ch8_hint_bed	走到床边按 F。	Go to the bed and press F.
+ch8_page_wait_1	他们以为奥兹马上就会召见。可是没有。第二天没有，第三天没有，第四天也没有。这样等下去又累又气：他派他们去吃了那么多苦，却这样对待他们。	They thought the Great Wizard would send for them at once, but he did not. They had no word from him the next day, nor the next, nor the next. The waiting was tiresome, and at last they grew vexed that Oz should treat them so, after sending them to such hardship.
+ch8_page_wait_2	稻草人终于请女仆带话：要是奥兹再不见他们，他们就叫飞猴来，看看他到底守不守信用。奥兹吓坏了，传话说：明天早上，九点零四分，到觐见室来。	So the Scarecrow at last asked the green girl to take a message: if Oz did not see them at once they would call the Winged Monkeys, and find out whether he kept his promises. The Wizard was so frightened that he sent word for them to come to the Throne Room at four minutes after nine the next morning.
+ch8_page_dream	那一夜谁也睡不着。多萝西只睡着了一次，她梦见自己在堪萨斯，艾姆婶婶告诉她：她的小姑娘回家了，她有多高兴。	They passed a sleepless night. Dorothy fell asleep only once, and then she dreamed she was in Kansas, where Aunt Em was telling her how glad she was to have her little girl at home again.
+# 1 The Humbug
+ch8_soldier_002	九点了。九点零四分，他在等你们。	It is nine o'clock. At four minutes after nine he will receive you.
+ch8_obj_throne	去觐见室（按 F）	Go to the Throne Room (press F)
+ch8_hint_throne	觐见室就在大厅北边的门后。	The Throne Room is behind the door north of the hall.
+ch8_narr_empty	屋里没有人。没有大头，没有夫人，没有野兽，也没有火球。这间空屋子的安静，比他们见过的任何一个奥兹都更可怕。	There was no one at all in the room. No Head, no Lady, no Beast, no Ball of Fire. The stillness of the empty room was more dreadful than any of the forms they had seen Oz take.
+ch8_voice_001	我是奥兹，伟大而可怕的奥兹。你们为什么来找我？	I am Oz, the Great and Terrible. Why do you seek me?
+ch8_dor_where	你在哪儿？	Where are you?
+ch8_voice_002	我无处不在，可凡人的眼睛看不见我。现在我要坐到宝座上去，好和你们说话。	I am everywhere, but to the eyes of common mortals I am invisible. I will now seat myself upon my throne, that you may converse with me.
+ch8_obj_stand	走到宝座前	Walk up to the throne
+ch8_hint_stand	声音是从宝座那边传来的。	The Voice seems to come from the throne.
+ch8_dor_promise	我们来要你答应过的事，奥兹。	We have come to claim our promise, O Oz.
+ch8_voice_003	答应过什么？	What promise?
+ch8_dor_kansas	你答应过，坏女巫死了，就送我回堪萨斯。	You promised to send me back to Kansas when the Wicked Witch was destroyed.
+ch8_sc_promise	你答应过给我脑子。	And you promised to give me brains.
+ch8_tin_promise	你答应过给我一颗心。	And you promised to give me a heart.
+ch8_lion_promise	你答应过给我勇气。	And you promised to give me courage.
+ch8_voice_004	坏女巫真的死了吗？	Is the Wicked Witch really destroyed?
+ch8_dor_melted	真的。我用一桶水把她化掉了。	Yes. I melted her with a bucket of water.
+ch8_voice_005	天哪，这么突然！好吧，你们明天再来，我得好好想一想。	Dear me, how sudden! Well, come to me tomorrow, for I must have time to think it over.
+ch8_tin_angry	你想得够久了。	You've had plenty of time already.
+ch8_sc_angry	我们一天也不等了。	We shan't wait a day longer.
+ch8_dor_keep	你必须守信用！	You must keep your promises to us!
+ch8_narr_roar	狮子想，不如吓一吓这位巫师，于是大吼了一声。	The Lion thought it might be as well to frighten the Wizard, so he gave a large, loud roar.
+ch8_narr_screen	托托吓得跳开，撞翻了墙角的屏风。屏风轰的一声倒下。他们朝那边一看，全都愣住了。	Toto jumped away in alarm and tipped over the screen in the corner. It fell with a crash, and they looked that way, and all of them were filled with wonder.
+ch8_narr_little_man	就在屏风原来挡着的地方，站着一个小老头，秃头，满脸皱纹，看上去和他们一样吃惊。	For there, in just the spot the screen had hidden, stood a little old man, with a bald head and a wrinkled face, who seemed to be as much surprised as they were.
+ch8_tin_who	你是谁？	Who are you?
+ch8_oz_001	我是奥兹，伟大而可怕的奥兹。可是别打我，求求你别打我，你们要我做什么都行。	I am Oz, the Great and Terrible. But don't strike me, please don't, and I'll do anything you want me to.
+ch8_dor_head	我还以为奥兹是个大头。	I thought Oz was a great Head.
+ch8_sc_lady	我还以为奥兹是位美丽的夫人。	And I thought Oz was a lovely Lady.
+ch8_tin_beast	我还以为奥兹是头可怕的野兽。	And I thought Oz was a terrible Beast.
+ch8_lion_fire	我还以为奥兹是个火球。	And I thought Oz was a Ball of Fire.
+ch8_oz_002	不，你们都错了。我一直在假装。	No, you are all wrong. I have been making believe.
+ch8_dor_believe	假装！你不是伟大的巫师吗？	Making believe! Are you not a Great Wizard?
+ch8_oz_003	嘘，亲爱的，小点声，别让人听见，不然我就完了。大家都以为我是伟大的巫师。	Hush, my dear. Don't speak so loud, or you will be overheard, and I should be ruined. I'm supposed to be a Great Wizard.
+ch8_dor_arent	那你不是吗？	And aren't you?
+ch8_oz_004	一点儿也不是，亲爱的。我只是个普通人。	Not a bit of it, my dear; I'm just a common man.
+ch8_sc_humbug	不止吧。你是个骗子。	You're more than that. You're a humbug.
+ch8_oz_005	正是！我就是个骗子。	Exactly so! I am a humbug.
+ch8_tin_how	可这太糟了。我还怎么得到我的心？	But this is terrible. How shall I ever get my heart?
+ch8_lion_how	我的勇气呢？	Or I my courage?
+ch8_sc_how	我的脑子呢？	Or I my brains?
+ch8_oz_006	亲爱的朋友们，别提这些小事了。想想我吧，我被揭穿了，这才是天大的麻烦。	My dear friends, I pray you not to speak of these little things. Think of me, and the terrible trouble I'm in at being found out.
+ch8_dor_tricks	可我不明白。你怎么会变成一个大头？	But I don't understand. How was it that you appeared to me as a great Head?
+ch8_oz_007	那是我的戏法。到这边来，我给你们看。	That was one of my tricks. Step this way, please, and I will tell you all about it.
+ch8_obj_tricks	跟奥兹到屏风后面去	Follow Oz behind where the screen stood
+ch8_hint_tricks	他站在屏风后面的墙角。	He is in the corner behind where the screen stood.
+ch8_oz_008	这个大头是用好多层纸糊的，脸是我画的。我用铁丝把它吊在屋顶上，站在屏风后面拉线，它的眼睛就会动，嘴就会张开。	This Head is many thicknesses of paper, and I painted the face. I hung it from the ceiling by a wire, stood behind the screen and pulled a thread, to make the eyes move and the mouth open.
+ch8_dor_voice	那声音呢？	But how about the voice?
+ch8_oz_009	哦，我会腹语。我想让声音从哪儿出来，它就从哪儿出来。	Oh, I am a ventriloquist. I can throw the sound of my voice wherever I wish.
+ch8_oz_010	这是夫人的裙子和面具。可怕的野兽不过是几张兽皮缝在一起，用木条撑开。火球也是吊上去的，其实是个棉花球，浇上油，烧得可旺了。	Here is the Lady's dress and mask. Your terrible Beast is nothing but a lot of skins sewn together, with slats to keep their sides out. And the Ball of Fire I hung up too: a ball of cotton, and when oil is poured on it, it burns fiercely.
+ch8_sc_ashamed	真是的，你这么骗人，应该感到羞愧。	Really, you ought to be ashamed of yourself for being such a humbug.
+ch8_oz_011	我是羞愧，真的羞愧。可我只会这个。大家请坐，椅子多的是，我把我的事讲给你们听。	I am, I certainly am. But it was the only thing I could do. Sit down, please, there are plenty of chairs, and I will tell you my story.
+ch8_oz_012	我生在奥马哈。	I was born in Omaha.
+ch8_dor_omaha	哎呀，那离堪萨斯不远！	Why, that isn't very far from Kansas!
+ch8_oz_013	不远，可离这儿远。我长大后学了腹语，什么鸟兽的声音都能学。	No, but it's farther from here. When I grew up I became a ventriloquist. I can imitate any kind of a bird or beast.
+ch8_narr_mew	他喵地叫了一声，学得真像小猫。托托竖起耳朵，到处找猫。	Here he mewed so like a kitten that Toto pricked up his ears and looked everywhere to see where she was.
+ch8_oz_014	后来我玩腻了，改坐气球，在马戏团开演那天升到天上，好把人都招来。有一天绳子缠住了，我下不来，气球飞到云上，被一股风吹了一天一夜。	After a time I tired of that, and became a balloonist, going up on circus day to draw the crowd. One day the ropes got twisted, so that I couldn't come down. It went up above the clouds, and a current of air carried it for a day and a night.
+ch8_oz_015	第二天早上，我到了一个又奇怪又美丽的地方。这里的人看见我从云里下来，以为我是伟大的巫师。我就让他们这么以为了，因为他们怕我，什么都肯做。	On the morning of the second day I found the balloon floating over a strange and beautiful country. The people, seeing me come from the clouds, thought I was a great Wizard. Of course I let them think so, because they were afraid of me, and promised to do anything I wished.
+ch8_oz_016	为了好玩，也为了让这些好人有事做，我叫他们造了这座城和这座宫殿。这地方又绿又美，我就叫它翡翠城。为了名副其实，我还在门房挂了一道绿幕，隔着它看，什么都更绿了。	Just to amuse myself, and keep the good people busy, I ordered them to build this City, and my Palace. As the country was so green and beautiful, I would call it the Emerald City; and to make the name fit better I hung a green curtain at the gate, and everything seen through it looks greener.
+ch8_oz_017	我最怕女巫。我一点法术也没有，她们可是真有本事。东方和西方的女巫坏透了，要不是她们以为我比她们厉害，早把我杀了。所以你来的时候，只要能除掉另一个，我什么都肯答应。可现在你把她化掉了，我惭愧地说，我的话一句也兑现不了。	One of my greatest fears was the Witches, for I had no magical powers at all, and they could do wonderful things. The Witches of the East and West were terribly wicked, and had they not thought me the more powerful, they would surely have destroyed me. So when you came to me, I was willing to promise anything if you would only do away with the other Witch. But now that you have melted her, I am ashamed to say that I cannot keep my promises.
+ch8_dor_bad	我觉得你是个很坏的人。	I think you are a very bad man.
+ch8_oz_018	哦，不，亲爱的。我其实是个很好的人。只是个很糟糕的巫师，这我承认。	Oh, no, my dear; I'm really a very good man, but I'm a very bad Wizard, I must admit.
+ch8_sc_give	你不能给我脑子吗？	Can't you give me brains?
+ch8_oz_019	你不需要。你每天都在学新东西。婴儿也有脑子，可他懂得不多。只有经历才能带来知识，你活得越久，经历就越多。	You don't need them. You are learning something every day. A baby has brains, but it doesn't know much. Experience is the only thing that brings knowledge, and the longer you are on earth the more experience you are sure to get.
+ch8_sc_unhappy	也许是这样。可你不给我脑子，我会很不快活。	That may all be true, but I shall be very unhappy unless you give me brains.
+ch8_oz_020	好吧。明天早上来，我把脑子装进你的头。怎么用，你得自己琢磨。	Well, if you will come to me tomorrow morning, I will stuff your head with brains. I cannot tell you how to use them, however; you must find that out for yourself.
+ch8_lion_give	那我的勇气呢？	But how about my courage?
+ch8_oz_021	你的勇气多着呢。你只是缺了点自信。活着的东西，遇到危险没有不怕的。真正的勇气，是怕的时候还敢面对，这种勇气你有的是。	You have plenty of courage, I am sure. All you need is confidence in yourself. There is no living thing that is not afraid when it faces danger. The true courage is in facing danger when you are afraid, and that kind of courage you have in plenty.
+ch8_lion_unhappy	也许吧，可我还是怕。我要那种让人忘了害怕的勇气。	Perhaps I have, but I'm scared just the same. I shall be very unhappy unless you give me the sort of courage that makes one forget he is afraid.
+ch8_oz_022	好吧，明天给你那种勇气。	Very well, I will give you that sort of courage tomorrow.
+ch8_tin_give	我的心呢？	How about my heart?
+ch8_oz_023	说到这个，我觉得你想要心是想错了。有了心，大多数人都不快活。你不知道自己有多走运。	Why, as for that, I think you are wrong to want a heart. It makes most people unhappy. If you only knew it, you are in luck not to have a heart.
+ch8_tin_bear	这要看怎么说。只要给我心，再多的不快活，我一声也不吭。	That must be a matter of opinion. For my part, I will bear all the unhappiness without a murmur, if you will give me the heart.
+ch8_oz_024	好吧。明天来，你会有一颗心的。巫师我都当了这么多年了，不妨再当一阵子。	Very well. Come to me tomorrow and you shall have a heart. I have played Wizard for so many years that I may as well continue the part a little longer.
+ch8_dor_home	那我呢？我怎么回堪萨斯？	And now, how am I to get back to Kansas?
+ch8_oz_025	这得想一想。给我两三天，我想办法带你越过沙漠。这几天你们都是我的客人。我只求一件事：替我保密，别告诉任何人我是个骗子。	We shall have to think about that. Give me two or three days and I'll try to find a way to carry you over the desert. In the meantime you shall all be my guests. There is only one thing I ask in return: you must keep my secret, and tell no one I am a humbug.
+ch8_obj_leave_throne	回大厅去（按 F 开门）	Go back to the hall (press F at the door)
+ch8_hint_leave_throne	门在觐见室南边。	The door is on the south side of the room.
+ch8_prompt_door	F  开门	F  Open the door
+# 2 The three gifts
+ch8_sc_congrats	恭喜我吧。我这就去找奥兹要脑子。回来的时候，我就和别人一样了。	Congratulate me. I am going to Oz to get my brains at last. When I return I shall be as other men are.
+ch8_dor_liked	我一直都喜欢原来的你。	I have always liked you as you were.
+ch8_sc_liked	你肯喜欢一个稻草人，真好。可等你听到我新脑子里的好主意，一定会更喜欢我。	It is kind of you to like a Scarecrow. But surely you will think more of me when you hear the splendid thoughts my new brain is going to turn out.
+ch8_page_brains	奥兹卸下稻草人的头，倒出里面的稻草，舀了一大勺麸皮，和好多针和大头针搅在一起，填进头顶，再塞上稻草把它们顶住。“从今往后你就是大人物了，”他说，“我给了你一脑袋崭新的好麸脑。”	So the Wizard unfastened his head and emptied out the straw. He took a measure of bran, mixed it with a great many pins and needles, filled the top of the Scarecrow's head with it, and stuffed the rest with straw to hold it in place. “Hereafter you will be a great man,” he said, “for I have given you a lot of bran-new brains.”
+ch8_dor_feel	你觉得怎么样？	How do you feel?
+ch8_sc_wise	我觉得聪明极了。等我用惯了这脑子，我就什么都知道了。	I feel wise indeed. When I get used to my brains I shall know everything.
+ch8_tin_needles	你头上怎么露出针来了？	Why are those needles and pins sticking out of your head?
+ch8_lion_sharp	这说明他脑子尖。	That is proof that he is sharp.
+ch8_tin_go	我也该去要我的心了。	Well, I must go to Oz and get my heart.
+ch8_page_heart	奥兹拿来铁皮剪，在铁皮人左胸开了一个方方的小洞。他从抽屉里取出一颗好看的心，全是绸子做的，里面塞着锯末。“这颗心漂亮吗？”“漂亮极了！可它善良吗？”“善良得很！”他把心放进去，把那块铁皮焊了回去。	Oz brought a pair of tinsmith's shears and cut a small, square hole in the left side of the Tin Woodman's breast. From a chest of drawers he took a pretty heart, made entirely of silk and stuffed with sawdust. “Isn't it a beauty?” “It is, indeed! But is it a kind heart?” “Oh, very!” He put it in, and soldered the square of tin neatly back.
+ch8_tin_back	胸口有块补丁，可我不在乎。你们听，它在里面响。	There is a patch on my breast, but never mind the patch. Listen: you can hear it in there.
+ch8_dor_tin	恭喜你，铁皮人先生。	I wish you every joy, Mr. Woodman.
+ch8_lion_go	轮到我了。我这就去要我的勇气。	Now it is my turn. I am going for my courage.
+ch8_page_courage	奥兹从柜子顶上取下一只方形的绿瓶子，倒进一只绿金色的碟子。“喝吧。”“这是什么？”“这个嘛，要是到了你肚子里，它就是勇气。你知道的，勇气总是在肚子里。所以喝下去以前，它还算不上勇气。”狮子不再犹豫，喝得一滴不剩。“现在觉得怎么样？”	He took down a square green bottle from a high shelf, and poured it into a green-gold dish, beautifully carved. “Drink.” “What is it?” “Well, if it were inside of you, it would be courage. You know, of course, that courage is always inside one; so that this really cannot be called courage until you have swallowed it.” The Lion drank till the dish was empty. “How do you feel now?”
+ch8_lion_back	满满的勇气！	Full of courage!
+ch8_page_oz_alone	奥兹一个人笑了。他给了他们三个人自以为想要的东西。“人人都让我做大家明知办不到的事，叫我怎么能不当骗子？让他们高兴很容易，他们以为我什么都能做。可要送多萝西回堪萨斯，光靠想象是不够的，我真不知道该怎么办。”	Oz, left to himself, smiled to think he had given the three of them exactly what they thought they wanted. “How can I help being a humbug, when all these people make me do things that everybody knows can't be done? It was easy to make them happy, because they imagined I could do anything. But it will take more than imagination to carry Dorothy back to Kansas, and I'm sure I don't know how it can be done.”
+# 3 The balloon
+ch8_narr_three_days	一连三天，奥兹没有消息。朋友们都很快活，只有多萝西一天比一天想家。第四天，他派人来叫她。	For three days Dorothy heard nothing from Oz. Her friends were all quite happy, and she longed more than ever for Kansas. On the fourth day he sent for her.
+ch8_oz_030	坐吧，亲爱的。我想我找到了离开这儿的办法。	Sit down, my dear; I think I have found the way to get you out of this country.
+ch8_dor_back	能回堪萨斯吗？	And back to Kansas?
+ch8_oz_031	堪萨斯我可不敢说，我压根不知道它在哪个方向。先过了沙漠再说。我是坐气球来的，你是被龙卷风带来的，所以只能从天上走。龙卷风我造不出来，气球我倒能造一个。绸子宫里多的是。没有气，就灌热空气，只是热气一凉，气球就会掉进沙漠，我们就完了。	Well, I'm not sure about Kansas, for I haven't the faintest notion which way it lies. But the first thing is to cross the desert. I came here in a balloon, and you came through the air on a cyclone, so the best way is through the air. I can't make a cyclone, but I can make a balloon. There is plenty of silk in the Palace. No gas, so it must be hot air; and if the air should get cold the balloon would come down in the desert, and we should be lost.
+ch8_dor_we	我们！你也去？	We! Are you going with me?
+ch8_oz_032	当然。我当够骗子了。我要是出了这座宫殿，人们很快就会发现我不是巫师，所以只好整天关在屋里，闷得很。我宁愿跟你回堪萨斯，再到马戏团去。	Yes, of course. I am tired of being such a humbug. If I should go out of this Palace my people would soon discover I am not a Wizard. So I have to stay shut up in these rooms all day, and it gets tiresome. I'd much rather go back to Kansas with you and be in a circus again.
+ch8_dor_company	有你作伴我很高兴。	I shall be glad to have your company.
+ch8_oz_033	谢谢你。来帮我缝绸子吧。我裁，你缝。	Thank you. Now, if you will help me sew the silk together, we will begin on our balloon.
+ch8_obj_sew	缝绸子：走到桌边按 F（{0}/3）	Sew the silk: go to the table and press F ({0}/3)
+ch8_hint_sew	绸子在桌上。	The silk is on the table.
+ch8_prompt_sew	F  缝一条绸子	F  Sew a strip of silk
+ch8_narr_sew_1	一条浅绿。	A strip of light green.
+ch8_narr_sew_2	一条深绿。	A strip of dark green.
+ch8_narr_sew_3	一条翡翠绿。奥兹喜欢用周围的这些绿。	And a strip of emerald green; Oz had a fancy for the colours about them.
+ch8_page_balloon	他们缝了三天，缝成一只二十多英尺长的绿绸大袋子。奥兹在里面刷了一层薄胶，又叫绿胡子士兵找来一只大洗衣篮，用好多绳子系在袋子底下。他向全城宣布：他要去云上拜访一位巫师兄弟。消息很快传开了，人人都来看。	It took three days to sew the strips together, and they had a big bag of green silk more than twenty feet long. Oz painted it on the inside with thin glue, and sent the soldier with the green whiskers for a big clothes basket, which he fastened with many ropes to the bottom. Then he sent word that he was going to visit a great brother Wizard who lived in the clouds. The news spread rapidly, and everyone came to see.
+ch8_narr_fire	铁皮人劈了一大堆柴，生起火。奥兹把气球的口对着火，热气一点点把绸袋撑了起来，慢慢升起，直到篮子刚好碰着地面。	The Tin Woodman had chopped a big pile of wood, and he made a fire of it, and Oz held the bottom of the balloon over the fire. Gradually the balloon swelled out and rose into the air, until finally the basket just touched the ground.
+ch8_oz_034	我这就要出门拜访去了。我不在的时候，由稻草人治理你们。你们要像听我的话一样听他的话。	I am now going away to make a visit. While I am gone the Scarecrow will rule over you. I command you to obey him as you would me.
+ch8_oz_035	来呀，多萝西！快点，气球要飞走了！	Come, Dorothy! Hurry up, or the balloon will fly away.
+ch8_dor_toto	托托不见了！我不能丢下他。	I can't find Toto anywhere! I can't leave him.
+ch8_obj_toto	在人群里找到托托	Find Toto in the crowd
+ch8_hint_toto	听他的叫声。他在追一只小猫。	Listen for his bark. He is after a kitten.
+ch8_prompt_toto	F  抱起托托	F  Pick up Toto
+ch8_obj_balloon	跑回气球那儿！	Run back to the balloon!
+ch8_narr_crack	啪！绳子断了。气球没有等她，升了起来。	Crack! went the ropes, and the balloon rose into the air without her.
+ch8_dor_come_back	回来！我也要去！	Come back! I want to go, too!
+ch8_oz_036	我回不来了，亲爱的！再见！	I can't come back, my dear! Good-bye!
+ch8_crowd_bye	再见！	Good-bye!
+ch8_page_last	这是大家最后一次见到奥兹，那位了不起的巫师。也许他平安到了奥马哈，现在还在那儿，谁知道呢。人们一直记着他的好：他在的时候给我们造了这座美丽的翡翠城，走的时候又把聪明的稻草人留给了我们。	And that was the last any of them ever saw of Oz, the Wonderful Wizard, though he may have reached Omaha safely, and be there now, for all we know. But the people remembered him lovingly, and said to one another: when he was here he built for us this beautiful Emerald City, and now he is gone he has left the Wise Scarecrow to rule over us.
+# 4 The throne
+ch8_narr_wept	多萝西伤心地哭了，她又回不了家了。可想了想，她庆幸自己没有坐上气球。她也舍不得奥兹，大家都舍不得。	Dorothy wept bitterly at the passing of her hope; but when she thought it all over she was glad she had not gone up in a balloon. And she also felt sorry at losing Oz, and so did her companions.
+ch8_tin_cry	要是不为给了我这颗可爱的心的人难过，我就太没良心了。我想哭一会儿，请你替我把眼泪擦掉，免得我生锈。	Truly I should be ungrateful if I failed to mourn for the man who gave me my lovely heart. I should like to cry a little because Oz is gone, if you will kindly wipe away my tears, so that I shall not rust.
+ch8_dor_towel	好的。	With pleasure.
+ch8_obj_towel	替铁皮人擦眼泪（按 F）	Wipe the Tin Woodman's tears (press F)
+ch8_hint_towel	走到铁皮人身边按 F。	Go up to the Tin Woodman and press F.
+ch8_prompt_towel	F  用毛巾擦	F  Wipe with the towel
+ch8_narr_oiled	他哭了好几分钟，她一直小心地替他擦。哭完，他谢了她，又拿镶宝石的油壶把自己仔仔细细上了一遍油，以防万一。	The Tin Woodman wept for several minutes, and she watched the tears carefully and wiped them away. When he had finished he thanked her kindly, and oiled himself thoroughly with his jeweled oil-can, to guard against mishap.
+ch8_sc_ruler	我们运气不算差。这座宫殿和翡翠城现在都是我们的了。想想不久前我还挂在农夫玉米地的杆子上，现在却治理这座美丽的城，我很满足。	We are not so unlucky. This Palace and the Emerald City belong to us. When I remember that a short time ago I was up on a pole in a farmer's cornfield, and that now I am the ruler of this beautiful City, I am quite satisfied with my lot.
+ch8_tin_content	我也一样。我很喜欢我的新心，这是我在世上唯一想要的。	I also am well-pleased with my new heart; and, really, that was the only thing I wished in all the world.
+ch8_lion_content	至于我，只要知道自己和任何野兽一样勇敢，也许还更勇敢，我就满足了。	For my part, I am content in knowing I am as brave as any beast that ever lived, if not braver.
+ch8_sc_stay	要是多萝西也愿意住在翡翠城，我们大家就都幸福了。	If Dorothy would only be contented to live in the Emerald City, we might all be happy together.
+ch8_dor_no	可我不想住在这儿。我要回堪萨斯，和艾姆婶婶、亨利叔叔在一起。	But I don't want to live here. I want to go to Kansas, and live with Aunt Em and Uncle Henry.
+ch8_tin_what	那怎么办呢？	Well, then, what can be done?
+ch8_narr_thinks	稻草人决定想一想。他想得太用力，针都从脑子里戳出来了。	The Scarecrow decided to think, and he thought so hard that the pins and needles began to stick out of his brains.
+ch8_sc_monkeys	为什么不叫飞猴，让他们抱你过沙漠？	Why not call the Winged Monkeys, and ask them to carry you over the desert?
+ch8_dor_chant	Ep-pe, pep-pe, kak-ke！Hil-lo, hol-lo, hel-lo！Ziz-zy, zuz-zy, zik！	Ep-pe, pep-pe, kak-ke! Hil-lo, hol-lo, hel-lo! Ziz-zy, zuz-zy, zik!
+ch8_king_001	这是你第二次叫我们了。你有什么吩咐？	This is the second time you have called us. What do you wish?
+ch8_dor_fly	我想让你们带我飞到堪萨斯。	I want you to fly with me to Kansas.
+ch8_king_002	这办不到。我们只属于这片土地，不能离开。堪萨斯从来没有过飞猴，我想以后也不会有。别的事我们都乐意效劳，可我们过不了沙漠。再见。	That cannot be done. We belong to this country alone, and cannot leave it. There has never been a Winged Monkey in Kansas yet, and I suppose there never will be. We shall be glad to serve you in any way in our power, but we cannot cross the desert. Good-bye.
+ch8_dor_wasted	我白白用掉了一次金帽。	I have wasted the charm of the Golden Cap to no purpose.
+ch8_tin_sorry	真是太可惜了。	It is certainly too bad!
+ch8_sc_soldier	把绿胡子士兵叫进来，问问他。	Let us call in the soldier with the green whiskers, and ask his advice.
+ch8_narr_soldier	士兵怯生生地走进来。奥兹在的时候，他从来不许走过门口。	The soldier entered the Throne Room timidly, for while Oz was alive he never was allowed to come farther than the door.
+ch8_sc_ask	这个小姑娘想过沙漠。她该怎么走？	This little girl wishes to cross the desert. How can she do so?
+ch8_soldier_003	我不知道。除了奥兹，从来没人过过沙漠。	I cannot tell, for nobody has ever crossed the desert, unless it is Oz himself.
+ch8_dor_nobody	就没有人能帮我吗？	Is there no one who can help me?
+ch8_soldier_004	葛琳达也许可以。她是南方的女巫，所有女巫里本事最大的，治理着奎德林人。她的城堡就在沙漠边上，也许她知道怎么过去。	Glinda might. The Witch of the South. She is the most powerful of all the Witches, and rules over the Quadlings. Besides, her castle stands on the edge of the desert, so she may know a way to cross it.
+ch8_dor_good	葛琳达是好女巫吗？	Glinda is a Good Witch, isn't she?
+ch8_soldier_005	奎德林人说她好，她对谁都和气。听说她是个美人，活了那么多年，还是很年轻。路是一直往南，可路上危险得很，有野兽，还有一族不喜欢外人的怪人。	The Quadlings think she is good, and she is kind to everyone. I have heard she is a beautiful woman, who knows how to keep young. The road is straight to the South, but it is said to be full of dangers: wild beasts in the woods, and a race of queer men who do not like strangers.
+ch8_sc_go	看来，再危险，多萝西也只能去找葛琳达。她要是留在这儿，就永远回不了堪萨斯。	It seems, in spite of dangers, that the best thing Dorothy can do is to travel to the Land of the South and ask Glinda to help her. For if she stays here she will never get back to Kansas.
+ch8_tin_thinking	你又在想了。	You must have been thinking again.
+ch8_sc_have	是的。	I have.
+ch8_lion_with	我和多萝西一起去。我也厌倦你们这座城了，想回树林去。再说她需要人保护。	I shall go with Dorothy, for I am tired of your city and long for the woods and the country again. Besides, Dorothy will need someone to protect her.
+ch8_tin_with	说得对。我的斧头也许用得上，我也去。	That is true. My axe may be of service to her; so I also will go.
+ch8_sc_when	我们什么时候动身？	When shall we start?
+ch8_lion_you	你也去？	Are you going?
+ch8_sc_certainly	当然。要不是多萝西，我永远不会有脑子。是她把我从玉米地的杆子上放下来，带我到翡翠城。我的好运全是她给的。她真正回到堪萨斯之前，我绝不离开她。	Certainly. If it wasn't for Dorothy I should never have had brains. She lifted me from the pole in the cornfield and brought me to the Emerald City. So my good luck is all due to her, and I shall never leave her until she starts back to Kansas for good and all.
+ch8_dor_thanks	谢谢你们。你们都对我这么好。	Thank you. You are all very kind to me.
+ch8_page_trees	往南的路很长。第一片森林的树会打人，枝条一抽，就把稻草人抛了出去。铁皮人一斧子砍下去，那棵树抖了一下，就再也不打人了。	The road south was long. The first trees they met would fight: their branches bent down and flung the Scarecrow away. The Tin Woodman chopped one with his axe, and it shook as if in pain, and the rest let them pass.
+ch8_page_china	过了一道墙，是一个瓷器的国家。地面白得像盘子，房子、牛羊、公主都是瓷的，只有手指那么高，碰一下就碎。他们放轻了脚步走过去。狮子尾巴一甩，还是撞碎了一座小教堂。	Beyond a wall lay a country of china. The floor was white as a dish, and the houses, the cows and the princesses were all of china, no taller than a hand, and would break at a touch. They went softly through; and still the Lion, with one sweep of his tail, knocked over a little china church.
+ch8_page_lion_king	再往前是一片大森林。所有的野兽都在开会：一只大蜘蛛正在吃他们。狮子上前把它打倒了。野兽们向他鞠躬，请他做森林之王。他答应了：等多萝西平安上路，他就回来。	Next came a great forest, where all the beasts were met in council: a huge spider was eating them. The Lion went up and struck it down. The beasts bowed to him, and asked him to be their King. He promised to come back, once Dorothy was safely on her way.
+ch8_page_hammer	最后一座石头山上住着锤头人，脑袋一伸，就把人撞下山去。他们过不去。多萝西戴上金帽，第三次念了咒，这是最后一次。飞猴抱起他们，从山上飞过，一直飞到奎德林人的国土。	On the last rocky hill lived the Hammer-Heads, who shot out their heads and knocked travellers down the slope. There was no passing them. Dorothy put on the Golden Cap and spoke the charm for the third time, and the last. The Monkeys caught them up, and flew them over the hill, to the land of the Quadlings.
+# 5 Glinda
+ch8_narr_red	这里的一切都是红的：房子、篱笆、桥。城堡立在沙漠的边上。	Everything here was red: the houses, the fences, the bridges. The castle stood on the edge of the desert.
+ch8_obj_castle	去葛琳达的城堡	Go to Glinda's castle
+ch8_hint_castle	沿着路走。	Follow the road.
+ch8_guard_girl	葛琳达在等你们。请进。	Glinda is waiting for you. Please go in.
+ch8_obj_throne_ruby	走到葛琳达面前	Go up to Glinda
+ch8_narr_glinda	她坐在红宝石的宝座上，年轻又美丽。红发卷卷地披在肩上，穿一身纯白的裙子，蓝眼睛亲切地望着小姑娘。	She sat upon a throne of rubies, both beautiful and young. Her hair was a rich red and fell in flowing ringlets over her shoulders. Her dress was pure white, and her blue eyes looked kindly upon the little girl.
+ch8_glinda_001	我能为你做些什么，我的孩子？	What can I do for you, my child?
+ch8_dor_wish	我最大的心愿是回堪萨斯。艾姆婶婶一定以为我出了什么可怕的事，她会穿上丧服。要是今年的收成还不如去年，亨利叔叔可买不起。	My greatest wish now is to get back to Kansas, for Aunt Em will surely think something dreadful has happened to me, and that will make her put on mourning; and unless the crops are better this year than they were last, I am sure Uncle Henry cannot afford it.
+ch8_glinda_002	祝福你这颗好心。我一定能告诉你回堪萨斯的办法。不过，你得把金帽给我。	Bless your dear heart, I am sure I can tell you of a way to get back to Kansas. But, if I do, you must give me the Golden Cap.
+ch8_dor_cap	我愿意！它对我已经没用了。你有了它，就能使唤飞猴三次。	Willingly! Indeed, it is of no use to me now, and when you have it you can command the Winged Monkeys three times.
+ch8_glinda_003	我想，我正好要用这三次。	And I think I shall need their service just those three times.
+ch8_glinda_sc	多萝西走了以后，你打算怎么办？	What will you do when Dorothy has left us?
+ch8_sc_city	我回翡翠城去。奥兹让我治理那里，人们也喜欢我。只是不知道怎么翻过锤头人的山。	I will return to the Emerald City, for Oz has made me its ruler and the people like me. The only thing that worries me is how to cross the hill of the Hammer-Heads.
+ch8_glinda_sc2	我用金帽命令飞猴把你送到翡翠城门口。那里的人不该失去这么了不起的统治者。	By means of the Golden Cap I shall command the Winged Monkeys to carry you to the gates of the Emerald City, for it would be a shame to deprive the people of so wonderful a ruler.
+ch8_sc_really	我真的了不起吗？	Am I really wonderful?
+ch8_glinda_sc3	你很不寻常。	You are unusual.
+ch8_glinda_tin	你呢？	What will become of you?
+ch8_tin_winkies	温基人待我很好，西方的女巫死后，他们想让我做王。我喜欢他们。要是能回到西方，我最愿意一辈子治理他们。	The Winkies were very kind to me, and wanted me to rule over them after the Wicked Witch died. I am fond of the Winkies, and if I could get back again to the Country of the West, I should like nothing better than to rule over them forever.
+ch8_glinda_tin2	我的第二道命令，就是让飞猴把你平安送到温基人那里。你的脑子看上去没有稻草人的大，可只要擦亮了，你比他还亮。	My second command to the Winged Monkeys will be that they carry you safely to the land of the Winkies. Your brain may not be so large to look at as those of the Scarecrow, but you are really brighter than he is, when you are well polished.
+ch8_glinda_lion	多萝西回家以后，你会怎么样？	When Dorothy has returned to her own home, what will become of you?
+ch8_lion_forest	锤头人的山那边有一片古老的大森林，那里的野兽都拥我做王。要是能回到那里，我会过得很快活。	Over the hill of the Hammer-Heads lies a grand old forest, and all the beasts that live there have made me their King. If I could only get back to this forest, I would pass my life very happily there.
+ch8_glinda_lion2	第三道命令，就是把你送回森林。金帽的魔力用完了，我就把它还给猴王，他和他的猴群从此永远自由了。	My third command shall be to carry you to your forest. Then, having used up the powers of the Golden Cap, I shall give it to the King of the Monkeys, that he and his band may thereafter be free for evermore.
+ch8_dor_but	你真是又好又美！可你还没告诉我怎么回堪萨斯。	You are certainly as good as you are beautiful! But you have not yet told me how to get back to Kansas.
+ch8_glinda_shoes	你的银鞋会带你越过沙漠。要是你早知道它们的本事，你来这儿的第一天，就能回到艾姆婶婶身边了。	Your Silver Shoes will carry you over the desert. If you had known their power you could have gone back to your Aunt Em the very first day you came to this country.
+ch8_sc_brains	可那样，我就不会有我这了不起的脑子了！我可能一辈子挂在农夫的玉米地里。	But then I should not have had my wonderful brains! I might have passed my whole life in the farmer's cornfield.
+ch8_tin_heart	我也不会有我这颗可爱的心了。我可能一直站在树林里，锈到世界末日。	And I should not have had my lovely heart. I might have stood and rusted in the forest till the end of the world.
+ch8_lion_coward	我会一辈子是个胆小鬼，森林里没有一只野兽会说我一句好话。	And I should have lived a coward forever, and no beast in all the forest would have had a good word to say to me.
+ch8_dor_true	这都是真的。我很高兴能帮上这些好朋友。可现在他们都得到了最想要的东西，又都有了自己的王国。我想，我该回堪萨斯了。	This is all true, and I am glad I was of use to these good friends. But now that each of them has had what he most desired, and each is happy in having a kingdom to rule besides, I think I should like to go back to Kansas.
+ch8_glinda_how	银鞋有奇妙的力量。只要三步，每一步只有一眨眼，它就能把你带到世界上任何地方。你只要把鞋跟碰三下，告诉它你想去哪儿。	The Silver Shoes have wonderful powers. They can carry you to any place in the world in three steps, and each step will be made in the wink of an eye. All you have to do is to knock the heels together three times and command the shoes to carry you wherever you wish to go.
+ch8_dor_at_once	要是这样，我这就回去！	If that is so, I will ask them to carry me back to Kansas at once!
+# 6 Good-bye
+ch8_obj_bye	和他们告别	Say good-bye
+ch8_hint_bye	他们在露台上等你。走过去按 F。	They are waiting for you on the terrace. Go up to each and press F.
+ch8_prompt_bye_lion	F  搂住狮子	F  Put your arms round the Lion
+ch8_prompt_bye_tin	F  和铁皮人告别	F  Say good-bye to the Tin Woodman
+ch8_prompt_bye_sc	F  抱住稻草人	F  Hold the Scarecrow
+ch8_prompt_bye_glinda	F  走到葛琳达身边	F  Go to Glinda
+ch8_narr_bye_lion	她搂住狮子的脖子亲了他，轻轻拍着他的大脑袋。	She threw her arms around the Lion's neck and kissed him, patting his big head tenderly.
+ch8_lion_bye	去吧。这回我没有怕。我就是有点想哭。	Go on. I am not afraid, this time. I only feel a little like crying.
+ch8_dor_bye_lion	你是世界上最勇敢的狮子。你一直都是。	You are the bravest Lion in the world. You always were.
+ch8_narr_bye_tin	她亲了铁皮人。他哭得厉害，这对他的关节非常危险。	Then she kissed the Tin Woodman, who was weeping in a way most dangerous to his joints.
+ch8_dor_bye_tin	别哭了，你会生锈的。记得带着油壶。	Don't cry, you'll rust. Remember your oil-can.
+ch8_tin_bye	我会的。这颗心真好，它现在疼得很。	I will. It is a very good heart. It hurts a great deal just now.
+ch8_narr_bye_sc	她没有亲他画上去的脸，只是抱住他软软的稻草身子。她发现，自己也哭了。	She hugged the soft, stuffed body of the Scarecrow in her arms instead of kissing his painted face, and found she was crying herself.
+ch8_sc_bye	我想了又想，想不出一个不难过的办法。	I have thought and thought, and I cannot think of a way not to be sorry.
+ch8_dor_bye_sc	你一直陪我走到这儿。你是最聪明的。	You came with me all this way. You are the cleverest of all.
+ch8_narr_bye_glinda	好女巫葛琳达走下红宝石宝座，给了小姑娘一个告别的吻。多萝西谢了她为她和朋友们做的一切。	Glinda the Good stepped down from her ruby throne to give the little girl a good-bye kiss, and Dorothy thanked her for all the kindness she had shown to her friends and herself.
+ch8_obj_toto_up	郑重地抱起托托（按 F）	Take Toto up in your arms (press F)
+ch8_hint_toto_up	托托在露台边上等着。	Toto is waiting at the edge of the terrace.
+ch8_prompt_toto_up	F  抱起托托	F  Take up Toto
+ch8_obj_heels	把鞋跟碰三下（按 F）	Knock your heels together three times (press F)
+ch8_prompt_heels	F  碰鞋跟	F  Knock your heels
+ch8_narr_heel_1	一下。	Once.
+ch8_narr_heel_2	两下。	Twice.
+ch8_dor_take_me	带我回家，回到艾姆婶婶身边！	Take me home to Aunt Em!
+# 7 Home
+ch8_dor_gracious	天哪！	Good gracious!
+ch8_narr_kansas	她坐在堪萨斯辽阔的草原上。眼前是亨利叔叔在龙卷风之后新盖的农舍。亨利叔叔正在牲口棚的院子里挤奶。	She was sitting on the broad Kansas prairie, and just before her was the new farmhouse Uncle Henry built after the cyclone had carried away the old one. Uncle Henry was milking the cows in the barnyard.
+ch8_narr_stockings	她站起来，发现自己穿着袜子。银鞋在飞过来的路上掉了，永远留在了沙漠里。	Dorothy stood up and found she was in her stocking-feet. For the Silver Shoes had fallen off in her flight through the air, and were lost forever in the desert.
+ch8_narr_em_out	艾姆婶婶刚从屋里出来，要去浇卷心菜。她抬起头，看见了多萝西。	Aunt Em had just come out of the house to water the cabbages when she looked up and saw Dorothy.
+ch8_em_001	我亲爱的孩子！你到底从哪儿来的？	My darling child! Where in the world did you come from?
+ch8_dor_oz	从奥兹国。托托也回来了。哦，艾姆婶婶！回家真好！	From the Land of Oz. And here is Toto, too. And oh, Aunt Em! I'm so glad to be at home again!
+ch8_henry_001	多萝西。我新盖了这屋子，就盼着有人回来住。	Dorothy. I built this house new, and I've been hoping someone would come home to it.
+ch8_prompt_em	F  和艾姆婶婶说话	F  Talk to Aunt Em
+ch8_prompt_henry	F  和亨利叔叔说话	F  Talk to Uncle Henry
+ch8_prompt_toto_pat	F  摸摸托托	F  Pat Toto
+ch8_em_002	吃饭前把脸洗洗。那双鞋呢？算了，回来就好。	Wash your face before supper. Where are your shoes? Never mind. You're home.
+ch8_henry_002	今年的收成兴许会好些。	The crops may be better this year.
+ch8_narr_toto_pat	托托摇着尾巴。他什么都记得。	Toto wagged his tail. He remembered all of it.
+ch8_obj_home	回家	Go home
+ch8_prompt_home	F  进屋	F  Go in
+ch8_page_epi_sc	飞猴把稻草人送回了翡翠城。全世界只有这座城由一个稻草人治理，人们为他骄傲。	The Winged Monkeys carried the Scarecrow to the Emerald City. There is not another city in all the world that is ruled by a stuffed man, and the people were proud of him.
+ch8_page_epi_tin	铁皮人回到西方，治理温基人。他的心一直在响。	The Tin Woodman went back to the West, to rule over the Winkies. His heart went on rattling in his breast.
+ch8_page_epi_lion	狮子回到那片古老的森林，做了森林之王。他还是会怕。他从来没有退缩过。	The Lion went home to the grand old forest, and was its King. He was still afraid sometimes. He never once turned back.
+ch8_page_epi_free	葛琳达用完三次命令，把金帽还给了猴王。飞猴从此永远自由了。	Glinda used her three commands, and gave the Golden Cap to the King of the Monkeys. And he and his band were free for evermore.
+ch8_page_epi_shoes	至于那双银鞋，它们还在沙漠里的什么地方。	As for the Silver Shoes, they are somewhere in the desert still.
+ch8_end_title	完	The End
+ch8_end_emeralds	这一路，你找到了藏起来的翡翠 {0}/{1} 颗，一共得到 {2} 颗。	Along the way you found {0} of the {1} hidden emeralds, and earned {2} in all.
+ch8_end_book	改编自 L. Frank Baum《绿野仙踪》（1900），W. W. Denslow 插画	After The Wonderful Wizard of Oz by L. Frank Baum (1900), pictures by W. W. Denslow
+ch8_end_made	制作　YCD-Jerry	Made by YCD-Jerry
+ch8_end_with	和 Claude、ChatGPT 一起做成	Made together with Claude and ChatGPT
+ch8_end_music	部分音乐：Kevin MacLeod（incompetech.com），CC BY	Some music: Kevin MacLeod (incompetech.com), CC BY
+ch8_end_thanks	谢谢你走完这条路。	Thank you for walking this road.
+ch8_end_press	按空格回到开始	Press Space to go back to the start
