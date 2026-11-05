@@ -1,0 +1,7 @@
+active Ch6_EmeraldCity
+EC_LemonadeSeller own CapsuleCollider (3.94, 0.14, 39.74)..(4.46, 1.84, 40.26) trigger False
+  hits EC_LemonadeCart BoxCollider (2.84, 0.14, 38.67)..(3.96, 2.30, 40.77)
+  mesh bounds (3.59, -0.04, 39.14)..(4.50, 1.91, 40.86)
+EC_Stander_F own CapsuleCollider (-4.04, 0.14, 22.06)..(-3.56, 1.74, 22.54) trigger False
+  hits EC_Shop_Sweets BoxCollider (-10.16, 0.10, 19.14)..(-3.95, 7.51, 25.86)
+  mesh bounds (-4.35, 0.03, 21.63)..(-3.65, 1.83, 22.97)

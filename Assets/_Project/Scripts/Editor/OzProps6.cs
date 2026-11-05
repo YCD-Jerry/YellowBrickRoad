@@ -934,11 +934,11 @@ namespace YBR.EditorTools
         /// The city's people besides the lemonade seller and the child (the user, N-110, plan A: five kinds, one of each, none walking):
         /// where each stands on the way she passes, and the line F gets from them. Each comes in when its file does (ART-249, ART-251).
         /// </summary>
-        static readonly (string model, float x, float z, float yaw, bool male, string hello)[] k_Standers6 =
+        static readonly (string model, float x, float z, float yaw, bool male, float height, string hello)[] k_Standers6 =
         {
-            ("SK_CitizenF", -3.8f, 22.3f, -90f, false, "ch6_narr_hello_1"),     // the sweet shop's window, the first she meets
-            ("SK_Carter", -2.1f, 48.2f, -90f, true, "ch6_narr_hello_5"),          // his handcart, past the lemonade
-            ("SK_HatSeller", 9.7f, 62.5f, 50f, true, "ch6_narr_hello_3"),       // his hats, before the palace
+            ("SK_CitizenF", -3.8f, 22.3f, -90f, false, 1.6f, "ch6_narr_hello_1"),     // the sweet shop's window, the first she meets
+            ("SK_Carter", -2.1f, 48.2f, -90f, true, 1.78f, "ch6_narr_hello_5"),          // his handcart, past the lemonade
+            ("SK_HatSeller", 9.7f, 62.5f, 50f, true, 1.85f, "ch6_narr_hello_3"),       // his hats, before the palace
         };
 
         /// <summary>A sound that loops in one place in the street, gone by <paramref name="far"/> metres; nothing till its file is in. At the player's SFX level.</summary>
@@ -1135,11 +1135,11 @@ namespace YBR.EditorTools
             people.SetParent(city);
             var standers = new List<Transform>();
             var hellos = new List<Interactable>();
-            foreach (var (model, x, z, yaw, male, hello) in k_Standers6)
+            foreach (var (model, x, z, yaw, male, height, hello) in k_Standers6)
             {
                 if (!System.IO.File.Exists($"{k_CharacterArt}/Citizen/{model}.fbx"))
                     continue;
-                var person = WithFigure6(Person6(male ? "EC_Stander_M" : "EC_Stander_F", people, OnStreet6(x, z), yaw, male ? 1.7f : 1.6f, male ? "Ch6_GreenClothDark" : "Ch6_GreenCloth", false), "Citizen/" + model, male ? 1.7f : 1.6f);
+                var person = WithFigure6(Person6(male ? "EC_Stander_M" : "EC_Stander_F", people, OnStreet6(x, z), yaw, height, male ? "Ch6_GreenClothDark" : "Ch6_GreenCloth", false), "Citizen/" + model, height);
                 standers.Add(person.Root);
                 hellos.Add(Spot(hello, people, OnStreet6(x, z, 1.1f), Ch6("ch6_prompt_hello"), 2.4f, person.Body));
             }
