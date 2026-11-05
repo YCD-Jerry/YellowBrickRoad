@@ -56,7 +56,7 @@ ch_line_2	玉米地里，有一个想要脑子的稻草人。	In a cornfield sta
 ch_line_3	森林深处，有一个想要一颗心的铁皮人。	Deep in the forest, a Tin Woodman wishes for a heart.
 ch_line_4	一头大狮子吼了一声，可它其实最想要勇气。	A great Lion roars, but what he wants most is courage.
 ch_line_5	一大片红红的罂粟花，闻着闻着就会睡着。	A great field of scarlet poppies, whose smell puts you to sleep.
-ch_line_6	戴上绿色的眼镜，去见伟大的奥兹。	Put on the green spectacles, and go to see the Great Oz.
+ch_line_6	穿过绿色的幕布，去见伟大的奥兹。	Pass through the green curtain, and go to see the Great Oz.
 ch_line_7	飞猴、黄色的城堡，还有一桶水。	Winged Monkeys, a yellow castle, and a bucket of water.
 ch_line_8	把银鞋的鞋跟碰三下，就能回到堪萨斯。	Knock the silver heels together three times, and go home to Kansas.
 # Settings
@@ -181,3 +181,16 @@ key_name_leftCtrl	Ctrl	Ctrl
 key_name_rightCtrl	右 Ctrl	Right Ctrl
 key_name_leftAlt	Alt	Alt
 key_name_rightAlt	右 Alt	Right Alt
+ach_claim	领取	Claim
+ach_claimed	已领取	Claimed
+ach_count_emeralds	已收集 {0} / {1} · 翡翠 {2} 粒	Collected {0} / {1} · {2} emeralds
+bag_emeralds	翡翠 × {0}	Emeralds × {0}
+emerald_prompt	F  拾起翡翠	F  Pick up the emerald
+emerald_found	找到一粒翡翠	You found an emerald
+emerald_order_1	第一颗	The first
+emerald_order_2	第二颗	The second
+emerald_order_3	第三颗	The third
+emerald_order_4	第四颗	The fourth
+emerald_order_5	第五颗	The fifth
+emerald_order_6	第六颗	The sixth
+emerald_order_7	第七颗	The seventh
