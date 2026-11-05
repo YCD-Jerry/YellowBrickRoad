@@ -2808,6 +2808,7 @@ Creature turnaround sheet for a 3D game model: front, left side, back and right 
 - 用户：每位一张全景，伙伴站正中，宝座上是奥兹的不同形态，一次一格，像铁皮人身世那样。输入是第五章拍的新觐见室截图。文字压在下部的版式照旧。
 
 ### [ART-272] 觐见室全景：稻草人 + 美丽的夫人（N6_Lady1）
+- 状态：**通过 v2**（v1 本地上移 150 像素，脚约 y 680；饱和 54→37，照截图）：`concept/ART-272_ch6_lady_pano_v2.png`（2026-11-05，美术流水线），已通知第五章。
 - 状态：已下单（2026-11-05，美术流水线，N-146）。
 - 输入：`concept/ref/ART-272/ART-272_ref_game.png`（新觐见室，伙伴站在宝座前）。奥兹这个形态参考 `concept/ART-264_ch6_lady_v3.png`，房间以截图为准。
 - 输出：`concept/ART-272_ch6_lady_pano_v1.png`，1536×1024。通过后告诉第五章，接入 `Art/Narration/N6_Lady1.png`。
@@ -2817,6 +2818,7 @@ Paint over the reference screenshot of the game's throne room: keep this room ex
 ```
 
 ### [ART-273] 觐见室全景：铁皮人 + 五眼五臂的野兽（N6_Beast1）
+- 状态：**通过 v2**（v1 本地上移 105 像素，脚约 y 700，头顶刚好在 16:9 的 y 80 内；饱和 46→37）：`concept/ART-273_ch6_beast_pano_v2.png`（2026-11-05，美术流水线），已通知第五章。
 - 状态：已下单（2026-11-05，美术流水线，N-146）。
 - 输入：`concept/ref/ART-273/ART-273_ref_game.png`（新觐见室，伙伴站在宝座前）。奥兹这个形态参考 `concept/ART-265_ch6_beast_v4.png`，房间以截图为准。
 - 输出：`concept/ART-273_ch6_beast_pano_v1.png`，1536×1024。通过后告诉第五章，接入 `Art/Narration/N6_Beast1.png`。
@@ -2826,6 +2828,7 @@ Paint over the reference screenshot of the game's throne room: keep this room ex
 ```
 
 ### [ART-274] 觐见室全景：狮子 + 火球（N6_Fire1）
+- 状态：**通过 v2**（v1 本地上移 120 像素，爪约 y 676，火尾的细丝在 16:9 下会被裁掉一点；饱和 74→63，火要留色）：`concept/ART-274_ch6_fire_pano_v2.png`（2026-11-05，美术流水线），已通知第五章。
 - 状态：已下单（2026-11-05，美术流水线，N-146）。
 - 输入：`concept/ref/ART-274/ART-274_ref_game.png`（新觐见室，伙伴站在宝座前）。奥兹这个形态参考 `concept/ART-266_ch6_fire_v3.png`，房间以截图为准。
 - 输出：`concept/ART-274_ch6_fire_pano_v1.png`，1536×1024。通过后告诉第五章，接入 `Art/Narration/N6_Fire1.png`。
@@ -2835,6 +2838,7 @@ Paint over the reference screenshot of the game's throne room: keep this room ex
 ```
 
 ### [ART-275] 奥兹的头四视图（N-114，给 Tripo）
+- 状态：v1 形对，但太像塑料模型，出 v2（2026-11-05，美术流水线），要求详见 CHANNEL.md。
 - 状态：已下单（2026-11-05，美术流水线，总指挥转用户「转 Tripo」）。
 - 用途：Tripo 生成并贴图，不绑骨；出模后建模切开眼球和下颌。放在宝座上，4 m，前倾 6°。依据 `docs/reviews/ozhead-n114/README.md`。
 - 输入：`concept/ref/ART-275/`：建模试做的 `after_close_face`、`after_stand`、`after_side`，和现在游戏里的 `before_stand`（反面例子：圆、咧嘴、滑稽）。
