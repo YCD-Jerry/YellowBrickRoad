@@ -571,6 +571,10 @@ MonoBehaviour:
       up and flew. In no time the green gate of the city lay below them."
     m_Metadata:
       m_Items: []
+  - m_Id: 109663772205056
+    m_Localized: "Chapter Seven \xB7 The Wicked Witch of the West"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

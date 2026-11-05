@@ -24,8 +24,16 @@
 
 ## 只有 Play 才看得出、都没验证
 
-NavMesh 走位、铁皮人挥斧混合、HUD 文字、镜头、失败重来、城堡里的交互距离、旁白流程、心形血条画布、飞猴抓人的轨迹、融化。音效是占位。没有章节标题页。
+NavMesh 走位、铁皮人挥斧混合、HUD 文字、镜头、失败重来、城堡里的交互距离、旁白流程、心形血条画布、飞猴抓人的轨迹、融化。声音的时机和音量、标题横幅出现的时机、铁皮人转头的实际观感也都没人看过听过。
 
 ## 脸对脸
 
 `check_conversations.py` 只扫 `Ch*Director.cs`，第七章分成几个文件，默认只看到一个 `Musing`。把几个文件拼起来扫：说话 14 处 `Conversation`、1 处 `ConversationFacing`、7 处 `Monologue`、2 处 `Musing`；报的 7 条“没身体”（女巫、猴王、温基人）是误报，这三个的身体接在 `TalkBodyOfOthers` 里，脚本的正则看不到。场景版 `YBR/Check/Face To Face` 不含第七章（共享脚本，没动），所以站位没有实测。
+
+## 补完：标题、看向、声音（2026-11-05 夜）
+
+`chop_look.txt` 是编辑器里抽样的结果，不是试玩。
+
+- **标题**：按第一到六章的规则，离开荒原开场的黑屏后出横幅（`OpeningTitle` → `ShowTitleBanner`），字图用现成的，没造字。HUD 里有 `ch_number_7`、`ch_title_7`，也有 `ch_name_7`；规则是优先 `ch_title_7`，所以实际显示 title 版。
+- **N-132**：挥斧时看向这一下瞄的狼（没瞄到就看斧头方向），砍树时看树，树倒下再收。动画本身把脸带偏最多 76 度（狼）、85 度（树），加 `Attend` 后最多 1 度、9 度。狼在 0.3 秒挥斧前摇里还会动，头看的是挥斧开始时狼的位置：`Attend` 不能每帧更新，`TalkFacing` 是共享脚本，没动。
+- **声音**（`Ch7DirectorSound.cs`）：用到的编号在场景的 `AudioDirector` 里都查到了，AMB-70、AMB-71 也接上了。对照表在 `docs/chapters/ch7_assets.md`。

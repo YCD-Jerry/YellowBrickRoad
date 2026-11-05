@@ -58,8 +58,13 @@ namespace YBR.Narrative
             m_Wolves.Left += wolf => Unmark(wolf.Root);
             m_Wolves.CountChanged += ShowWolfCount;
             m_Wolves.WaveFailed += () => m_WolvesFailed = true;
-            m_Crows.Shook += thrown => AudioDirector.PlayAt("SFX-62_corn_rustle", m_Scarecrow.position + Vector3.up, thrown > 0 ? 0.9f : 0.4f);
-            m_Crows.Landed += () => AudioDirector.PlayAt("SFX-32", m_Scarecrow.position + Vector3.up, 0.35f);
+            m_Crows.Shook += thrown =>
+            {
+                AudioDirector.PlayAt("SFX-62_corn_rustle", m_Scarecrow.position + Vector3.up, thrown > 0 ? 0.9f : 0.4f);
+                if (thrown > 0)
+                    StartCoroutine(Together("SFX-92", m_Scarecrow.position + Vector3.up * 2f, Mathf.Min(thrown, 3), 0.55f));
+            };
+            m_Crows.Landed += () => AudioDirector.PlayAt("SFX-92", m_Scarecrow.position + Vector3.up * 1.5f, 0.4f);
             m_Winkies.Roar += OnRoar;
         }
 
@@ -69,10 +74,12 @@ namespace YBR.Narrative
             m_SteerLeashed = true;
             m_Hud.SetFadeInstant(1f);
             yield return m_Hud.FadeTo(0f, 0.8f);
+            Whistle();
+            AudioDirector.PlayAt("SFX-90", m_TinMan.position + m_TinMan.forward * 12f, 1f);
             m_Hud.Say(null, L("ch7_narr_whistle_wolves"), 3.5f);
             // He says it with his back to them, facing the wolves.
             yield return Monologue((TinMan, L("ch7_tin_fight")));
-            Sound?.PlayTension(2f);
+            Sound?.PlayMusic(k_RaidTune, 2f);
             while (true)
             {
                 m_WolvesFailed = false;
@@ -98,8 +105,7 @@ namespace YBR.Narrative
             EndSteering();
             m_SteerLeashed = false;
             m_Hud.ClearObjective();
-            Sound?.SetPulse(false, 3f);
-            Sound?.PlayMusic(null, 3f);
+            Sound?.PlayMusic(k_WasteTune, 3f);
             yield return new WaitForSeconds(1.2f);
             yield return ConversationFacing(m_TinMan, (ScarecrowName, L("ch7_sc_end")));
             yield return m_Hud.FadeTo(1f, 0.6f);
@@ -129,7 +135,7 @@ namespace YBR.Narrative
             if (Time.time - m_LastGrowl < 0.8f)
                 return;
             m_LastGrowl = Time.time;
-            AudioDirector.PlayAt("SFX-41", wolf.Root.position, 0.3f);
+            AudioDirector.PlayAt("SFX-91", wolf.Root.position, 0.5f);
         }
 
         void OnClang(Ch7Wolves.Wolf wolf)
@@ -141,6 +147,7 @@ namespace YBR.Narrative
         void OnBreach(Ch7Wolves.Wolf wolf)
         {
             m_TotoBark.Bark();
+            AudioDirector.PlayAt("SFX-91", wolf.Root.position, 0.8f);
             m_CameraFx.Shake(0.03f, 0.2f);
             if (!m_Hud.Talking)
                 StartCoroutine(Musing(0f, (Dorothy, L("ch7_dor_help"))));
@@ -157,10 +164,17 @@ namespace YBR.Narrative
         /// </summary>
         IEnumerator Chop(int blow)
         {
+            // He looks at the wolf he swings at, or along the blow when there is none (N-132). Once a blow: Attend takes his face from the pose at the time.
+            var facing = TalkFacing.Of(m_TinMan);
+            var aimed = m_Wolves.AimedAt;
+            var aim = aimed != null ? aimed.position : m_TinMan.position + m_TinMan.forward * 3f;
+            facing.Attend(new Vector3(aim.x, m_TinMan.position.y + 0.6f, aim.z));
             var animator = m_TinMan.GetComponentInChildren<Animator>();
             if (m_ChopClip == null || animator == null || animator.avatar == null)
             {
                 yield return Bow(m_TinMan, 34f, m_Wolves.WindUpSeconds * 2f);
+                if (blow == m_Blow)
+                    facing.EndAttend();
                 yield break;
             }
             var graph = PlayableGraph.Create("TinChop7");
@@ -196,6 +210,8 @@ namespace YBR.Narrative
                 yield return null;
             }
             graph.Destroy();
+            if (blow == m_Blow)
+                facing.EndAttend();
         }
     }
 }

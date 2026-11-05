@@ -1,0 +1,53 @@
+wolf 2 m ahead:
+  0.00: face off it 17 deg by the clip, 0 with Attend
+  0.15: face off it 43 deg by the clip, 0 with Attend
+  0.30: face off it 55 deg by the clip, 0 with Attend
+  0.40: face off it 70 deg by the clip, 0 with Attend
+  0.50: face off it 76 deg by the clip, 1 with Attend
+  0.60: face off it 41 deg by the clip, 0 with Attend
+  0.80: face off it 19 deg by the clip, 0 with Attend
+  1.00: face off it 17 deg by the clip, 0 with Attend
+the tree 2 m ahead:
+  0.00: face off it 5 deg by the clip, 0 with Attend
+  0.15: face off it 33 deg by the clip, 0 with Attend
+  0.30: face off it 49 deg by the clip, 0 with Attend
+  0.40: face off it 78 deg by the clip, 2 with Attend
+  0.50: face off it 85 deg by the clip, 9 with Attend
+  0.60: face off it 44 deg by the clip, 0 with Attend
+  0.80: face off it 6 deg by the clip, 0 with Attend
+  1.00: face off it 5 deg by the clip, 0 with Attend
+NumberLettering: ch_number_7 True, ch_title_7 False, ch_name_7 False
+NameLettering: ch_number_7 False, ch_title_7 True, ch_name_7 True
+MUS-70_wasteland: 1 clips
+MUS-71_raid: 1 clips
+MUS-72_castle_quiet: 1 clips
+MUS-73_battle: 1 clips
+MUS-74_victory: 1 clips
+SFX-90: 3 clips
+SFX-91: 4 clips
+SFX-92: 5 clips
+SFX-93: 2 clips
+SFX-94: 3 clips
+SFX-95: 3 clips
+SFX-96: 4 clips
+SFX-97: 2 clips
+SFX-98: 3 clips
+SFX-99: 3 clips
+SFX-100: 3 clips
+SFX-101: 4 clips
+SFX-102: 3 clips
+SFX-103: 3 clips
+SFX-104: 2 clips
+SFX-105: 2 clips
+SFX-40: 2 clips
+SFX-41: 2 clips
+SFX-18: 2 clips
+SFX-25: 2 clips
+SFX-12: 1 clips
+SFX-08: 4 clips
+SFX-04: 1 clips
+SFX-56_chop: 3 clips
+SFX-56_fall: 1 clips
+SFX-62_corn_rustle: 4 clips
+m_CastleAir: AMB-70_castle_a, active True
+m_NightAir: AMB-71_night_yard_a, active False

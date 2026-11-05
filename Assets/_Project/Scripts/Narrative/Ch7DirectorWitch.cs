@@ -56,14 +56,14 @@ namespace YBR.Narrative
             // Book, chapter XII: the iron bar across the kitchen floor, invisible, and one shoe.
             yield return Conversation((WitchName, L("ch7_witch_bar")));
             yield return Bow(m_Player.transform, 40f, 0.7f);
-            AudioDirector.PlayAt("SFX-18", m_Player.transform.position, 0.8f);
+            AudioDirector.PlayAt("SFX-99", m_Player.transform.position, 0.9f);
             m_CameraFx.Shake(0.05f, 0.25f);
             yield return Conversation((WitchName, L("ch7_witch_shoe")), (Dorothy, L("ch7_dor_shoe")), (WitchName, L("ch7_witch_mine")));
 
             if (BattleBag.BringsBread(out bool breadNew))
                 TakeAchievement("bread_carried", breadNew);
             m_Hearts.Show(HudOrder() - 1);
-            Sound?.PlayTension(2f);
+            Sound?.PlayMusic(k_BattleTune, 2f);
             while (true)
             {
                 m_Hearts.Fill();
@@ -121,13 +121,14 @@ namespace YBR.Narrative
             if (!water)
             {
                 // The rope is heavy: let go and the pail slides back, slowly.
+                PumpWhileDrawing(nearWell && GameInput.Interact.IsPressed());
                 m_Drawn = nearWell && GameInput.Interact.IsPressed()
                     ? m_Drawn + Time.deltaTime
                     : Mathf.Max(0f, m_Drawn - Time.deltaTime * 0.5f);
                 if (m_Drawn >= k_DrawSeconds)
                 {
                     m_PailFull = true;
-                    AudioDirector.PlayAt("SFX-19_bucket_sway_b", k_Well, 0.9f);
+                    AudioDirector.PlayAt("SFX-103", k_Well, 1f);
                 }
             }
             if (pressed && !(nearWell && !water) && Bag.Has(Bag.Bread) && m_Hearts.Hearts < BattleHearts.Most)
@@ -135,6 +136,7 @@ namespace YBR.Narrative
                 BattleBag.EatBread(out bool eaten);
                 TakeAchievement("bread_heal", eaten);
                 m_Hearts.Heal(k_BreadHearts);
+                AudioDirector.PlayFlat("SFX-105", 0.9f);
             }
             ShowWitchObjective(water, nearWitch);
         }
@@ -173,14 +175,14 @@ namespace YBR.Narrative
                 m_Splash.transform.rotation = Quaternion.LookRotation((to - m_Splash.transform.position).normalized);
                 m_Splash.Emit(160);
             }
-            AudioDirector.PlayAt("SFX-09", to, 1f);
-            Sound?.SetPulse(false, 0.3f);
+            AudioDirector.PlayAt("SFX-101", to, 1f);
             Sound?.PlayMusic(null, 0.3f);
             var brightest = StartCoroutine(DayTo(0.75f, 1f, 1.5f));
             yield return new WaitForSeconds(0.9f);
             yield return Conversation((WitchName, L("ch7_witch_see")), (Dorothy, L("ch7_dor_sorry")), (WitchName, L("ch7_witch_know")), (Dorothy, L("ch7_dor_how")), (WitchName, L("ch7_witch_melt")));
             StopCoroutine(brightest);
             var start = m_Witch.localScale;
+            AudioDirector.PlayAt("SFX-102", m_Witch.position + Vector3.up * 0.5f, 1f);
             m_Puddle.SetActive(true);
             m_Puddle.transform.position = new Vector3(m_Witch.position.x, 0.02f, m_Witch.position.z);
             m_Puddle.transform.localScale = new Vector3(0.1f, 0.02f, 0.1f);
@@ -193,6 +195,7 @@ namespace YBR.Narrative
             }
             m_Witch.gameObject.SetActive(false);
             m_WitchClothes.SetActive(true);
+            Sound?.PlayMusic(k_VictoryTune, 2f);
             m_WitchClothes.transform.position = new Vector3(m_Witch.position.x, 0.1f, m_Witch.position.z);
             yield return new WaitForSeconds(0.8f);
             SetPlayerControl(true);

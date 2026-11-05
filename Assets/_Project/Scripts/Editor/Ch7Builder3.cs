@@ -29,8 +29,33 @@ namespace YBR.EditorTools
             return prop;
         }
 
+        static GameObject Ch7Air(string name, Transform parent, Vector3 at, string clip, bool active)
+        {
+            var voice = new GameObject(name);
+            voice.transform.SetParent(parent);
+            voice.transform.position = at;
+            var source = voice.AddComponent<AudioSource>();
+            source.clip = AssetDatabase.LoadAssetAtPath<AudioClip>($"{AudioArt.Ch7Folder}/{clip}.ogg");
+            if (source.clip == null)
+                throw new System.Exception($"Chapter 7: no {clip}");
+            source.loop = true;
+            source.playOnAwake = true;      // it comes and goes with the time of day: playing again each time it wakes
+            source.spatialBlend = 1f;
+            source.rolloffMode = AudioRolloffMode.Linear;
+            source.minDistance = 26f;
+            source.maxDistance = 60f;
+            source.dopplerLevel = 0f;
+            voice.AddComponent<YBR.Audio.AmbientLoop>().Configure(0.8f);
+            voice.SetActive(active);
+            return voice;
+        }
+
         static void BuildCh7Castle(Ch7Director director, Transform parent, CameraLookDriver look, Transform player)
         {
+            // The castle's air and the night yard, heard from the castle only (AMB-70, AMB-71).
+            var yardMiddle = new Vector3(-205f, 3f, 0f);
+            Set(director, "m_CastleAir", Ch7Air("CastleAir", parent, yardMiddle, "AMB-70_castle_a", true));
+            Set(director, "m_NightAir", Ch7Air("NightAir", parent, yardMiddle, "AMB-71_night_yard_a", false));
             Mat("Ch7_Stone", new Color(0.38f, 0.35f, 0.33f));
             Mat("Ch7_StoneDark", new Color(0.22f, 0.2f, 0.2f));
             Mat("Ch7_Floor", new Color(0.46f, 0.42f, 0.34f));

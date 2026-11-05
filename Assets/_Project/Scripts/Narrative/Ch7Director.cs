@@ -77,9 +77,9 @@ namespace YBR.Narrative
             m_SunIntensity = m_Sun.intensity;
             m_Ambient = RenderSettings.ambientLight;
             HookTheWolves();
+            HookTheSounds();
             m_Grade.SetSaturation(Ch1DoorLight.k_OzSaturation);
             yield return LocalizationSettings.InitializationOperation;
-            Sound?.SetAmbience(AudioDirector.Ambience.Oz);
 
             var stage = (Stage)Mathf.Clamp(PlayerPrefs.GetInt(k_StageKey, 0), 0, (int)Stage.Count - 1);
             for (; stage < Stage.Count; stage++)
@@ -87,6 +87,7 @@ namespace YBR.Narrative
                 PlayerPrefs.SetInt(k_StageKey, (int)stage);
                 PlayerPrefs.Save();
                 Arrange(stage);
+                StageSound(stage);
                 yield return Run(stage);
             }
             PlayerPrefs.DeleteKey(k_StageKey);
@@ -359,6 +360,8 @@ namespace YBR.Narrative
             FollowHer();
             SetPlayerControl(true);
             yield return m_Hud.FadeTo(0f, 1.5f);
+            // Over the live picture, as she sets off: into a chapter there is only its title (N-91).
+            yield return OpeningTitle(L("ch7_title"), 7);
             m_Hud.SetObjective(L("ch7_obj_west"));
             var slope = m_SlopeMark;
             Mark(slope);

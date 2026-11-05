@@ -193,8 +193,9 @@ namespace YBR.Narrative
             yield return m_Hud.ShowNarration(null, L("ch7_page_cap"));
             yield return m_Hud.FadeTo(0f, 1f);
             yield return Monologue((WitchName, L("ch7_witch_chant")));
+            AudioDirector.PlayFlat("SFX-98", 0.8f);
             m_Hud.ClearObjective();
-            Sound?.PlayTension(1.5f);
+            Sound?.PlayMusic(k_RaidTune, 1.5f);
             StartCoroutine(DayTo(1f, 0.35f, 3f));
             yield return new WaitForSeconds(2f);
             // She can run; there is nowhere to run to.
@@ -212,6 +213,8 @@ namespace YBR.Narrative
                     some[i].gameObject.SetActive(true);
                     some[i].position = new Vector3(-120f + i * 3f, 18f + i, -12f + i * 8f);
                 }
+                StartCoroutine(Wings(some, 9f));
+                AudioDirector.PlayAt("SFX-96", m_Player.transform.position + new Vector3(-10f, 8f, 0f), 0.9f);
                 return some;
             }
 
@@ -237,6 +240,7 @@ namespace YBR.Narrative
             m_King.gameObject.SetActive(true);
             m_King.position = m_Player.transform.position + new Vector3(-30f, 14f, 6f);
             Mark(m_King);
+            StartCoroutine(Wings(new[] { m_King }, 5f));
             while (PlanarDistance(m_King.position, m_Player.transform.position) > 2.1f)
             {
                 var hover = m_Player.transform.position + (m_King.position - m_Player.transform.position).WithoutY().normalized * 2f;
@@ -257,10 +261,9 @@ namespace YBR.Narrative
             m_Toto.MoveTo(m_Player.transform.position + m_Player.transform.right * 0.9f - m_Player.transform.forward * 0.3f, true);
             m_KissGlow.SetActive(true);
             AudioDirector.PlayFlat("SFX-25", 0.7f);
+            Sound?.PlayMusic(null, 1.5f);
             yield return Conversation((KingName, L("ch7_king_dare")));
             yield return m_Hud.FadeTo(1f, 1.2f);
-            Sound?.SetPulse(false, 2f);
-            Sound?.PlayMusic(null, 2f);
             yield return m_Hud.ShowNarration(null, L("ch7_page_set_down"));
         }
 
@@ -319,6 +322,7 @@ namespace YBR.Narrative
             SetPlayerControl(true);
             m_KeepBread.enabled = m_LoafKept.activeSelf;
             m_KeepBread.Interacted += OnKeepBread;
+            m_DrawSpot.Interacted += OnDrawSpot;
             m_DrawSpot.enabled = !Bag.Has(Bag.WaterBucket);
             yield return WaitForAll(new[] { m_ScrubPot, m_Sweep, m_FeedFire }, OneJob, done =>
                 m_Hud.SetObjective(L("ch7_obj_jobs"), value => string.Format(value, done)), L("ch7_hint_jobs"));
@@ -329,6 +333,7 @@ namespace YBR.Narrative
             yield return m_Hud.FadeTo(1f, 1.2f);
             m_Witch.gameObject.SetActive(false);
             SetDay(0.04f);
+            NightAir(true);
             m_Hearth.intensity *= 1.5f;
             yield return m_Hud.ShowNarration(null, L("ch7_page_night"));
             yield return m_Hud.FadeTo(0f, 1.2f);
@@ -345,7 +350,9 @@ namespace YBR.Narrative
             SetPlayerControl(false);
             m_Hud.ClearObjective();
             m_KeepBread.Interacted -= OnKeepBread;
+            m_DrawSpot.Interacted -= OnDrawSpot;
             m_Hearth.intensity /= 1.5f;
+            NightAir(false);
             yield return m_Hud.FadeTo(1f, 1.5f);
         }
 
@@ -356,6 +363,8 @@ namespace YBR.Narrative
             AudioDirector.PlayAt("SFX-18", job.transform.position, 0.5f);
             yield return new WaitForSeconds(0.2f);
         }
+
+        void OnDrawSpot(Interactable _) => AudioDirector.PlayAt("SFX-103", k_Well, 0.8f);
 
         void OnKeepBread(Interactable _)
         {
@@ -408,12 +417,16 @@ namespace YBR.Narrative
             yield return WaitUntilOrTimeout(() => m_TinFollower.HasArrived, 6f);
             m_TinFollower.Stay();
             yield return Face(m_TinMan, k_TreeAt, 0.3f);
+            // He looks at the wood, whoever is talking (N-132), until it is down.
+            var facing = TalkFacing.Of(m_TinMan);
+            facing.Attend(new Vector3(k_TreeAt.x, m_TinMan.position.y + 1.05f, k_TreeAt.z));
             yield return ChopOnce();
             yield return ChopOnce();
             // It falls away from him, and the clothes come down with it.
             AudioDirector.PlayAt("SFX-56_fall", k_TreeAt, 0.9f);
             m_TreeSolid.enabled = false;
             yield return RotateLocal(m_Tree, Quaternion.Euler(0f, 0f, 88f), 1.3f);
+            facing.EndAttend();
             m_Clothes.transform.position = k_TreeAt + new Vector3(2.2f, 0.15f, 0f);
             m_StuffClothes.transform.position = m_Clothes.transform.position + Vector3.up * 0.6f;
             ViewOnDorothy();
@@ -499,6 +512,8 @@ namespace YBR.Narrative
             yield return m_Hud.FadeTo(1f, 0.8f);
             yield return m_Hud.ShowNarration(null, L("ch7_page_lost"), L("ch7_page_lining"));
             yield return Monologue((Dorothy, L("ch7_dor_chant")));
+            AudioDirector.PlayFlat("SFX-98", 0.8f);
+            AudioDirector.PlayFlat("SFX-95", 0.6f);
             // The King's story, skippable like any page; and home in the Monkeys' arms.
             yield return m_Hud.ShowNarration(null, L("ch7_page_king_1"), L("ch7_page_king_2"), L("ch7_page_king_3"), L("ch7_page_fly"));
         }

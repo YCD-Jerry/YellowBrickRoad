@@ -37,9 +37,11 @@ namespace YBR.Narrative
             ViewOn(m_Scarecrow);
             m_Crows.Prepare();
             yield return m_Hud.FadeTo(0f, 0.8f);
+            Whistle();
+            StartCoroutine(Together("SFX-92", m_Scarecrow.position + m_Scarecrow.forward * 14f + Vector3.up * 6f, 6, 0.8f));
             m_Hud.Say(null, L("ch7_narr_whistle_crows"), 3.5f);
             yield return Monologue((ScarecrowName, L("ch7_sc_crows")));
-            Sound?.PlayTension(2f);
+            Sound?.PlayMusic(k_RaidTune, 2f);
             while (true)
             {
                 SteerAs(m_Scarecrow);
@@ -63,8 +65,7 @@ namespace YBR.Narrative
             }
             EndSteering();
             m_Hud.ClearObjective();
-            Sound?.SetPulse(false, 3f);
-            Sound?.PlayMusic(null, 3f);
+            Sound?.PlayMusic(k_WasteTune, 3f);
             yield return new WaitForSeconds(0.8f);
             yield return Conversation((ScarecrowName, L("ch7_sc_crows_end")), (Dorothy, L("ch7_dor_crows_end")));
             yield return m_Hud.FadeTo(1f, 0.6f);
@@ -88,9 +89,10 @@ namespace YBR.Narrative
             foreach (var spot in new[] { m_TakeStraw, m_CoverLion, m_CoverToto, m_CoverSelf, m_StuffBack })
                 spot.enabled = false;
             yield return m_Hud.FadeTo(0f, 0.8f);
+            Whistle();
             m_Hud.Say(null, L("ch7_narr_whistle_bees"), 3.5f);
             yield return Conversation((ScarecrowName, L("ch7_sc_bees")), (Dorothy, L("ch7_dor_bees")));
-            Sound?.PlayTension(2f);
+            Sound?.PlayMusic(k_RaidTune, 2f);
             while (true)
             {
                 yield return OneTryAtTheStraw();
@@ -111,9 +113,9 @@ namespace YBR.Narrative
                 yield return null;
             AudioDirector.PlayAt("SFX-12", m_TinMan.position + Vector3.up, 0.9f);
             m_Bees.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+            BeeHum(false);
             yield return new WaitForSeconds(1.4f);
-            Sound?.SetPulse(false, 3f);
-            Sound?.PlayMusic(null, 3f);
+            Sound?.PlayMusic(k_WasteTune, 3f);
             yield return m_Hud.ShowNarration(null, L("ch7_page_bees_end"));
             yield return m_Hud.FadeTo(1f, 0.3f);
             ClearTheStraw();
@@ -137,6 +139,7 @@ namespace YBR.Narrative
             m_BeeCloud.gameObject.SetActive(true);
             m_BeeCloud.position = k_BeeFrom;
             m_Bees.Play(true);
+            BeeHum(true);
             m_TinFollower.MoveTo(k_TinStepsOut, false);
             SetPlayerControl(true);
 
@@ -235,9 +238,10 @@ namespace YBR.Narrative
             m_Winkies.Prepare();
             m_Winkies.Begin();
             yield return m_Hud.FadeTo(0f, 0.8f);
+            Whistle();
             m_Hud.Say(null, L("ch7_narr_whistle_winkies"), 3.5f);
             yield return Monologue((LionName, L("ch7_lion_afraid")));
-            Sound?.PlayTension(2f);
+            Sound?.PlayMusic(k_RaidTune, 2f);
             m_Fight = Fight.Winkies;
             m_Hud.SetObjective(L("ch7_obj_winkies"), value => string.Format(value, 0));
             int shown = -1;
@@ -257,8 +261,7 @@ namespace YBR.Narrative
             m_Lion.localScale = Vector3.one;
             m_Fight = Fight.None;
             m_Hud.ClearObjective();
-            Sound?.SetPulse(false, 3f);
-            Sound?.PlayMusic(null, 3f);
+            Sound?.PlayMusic(k_WasteTune, 3f);
             while (!m_Winkies.AllGone)
                 yield return null;
             m_Winkies.Hide();
@@ -268,7 +271,10 @@ namespace YBR.Narrative
 
         void OnRoar(bool close)
         {
-            AudioDirector.PlayAt("SFX-41", m_Lion.position + Vector3.up, close ? 1f : 0.6f);
+            AudioDirector.PlayAt(close ? "SFX-41" : "SFX-40", m_Lion.position + Vector3.up, close ? 1f : 0.6f);
+            // Their spears go down as they turn.
+            if (close)
+                StartCoroutine(Together("SFX-94", m_Lion.position + m_Lion.forward * 8f, 6, 0.8f, 0.22f));
             m_CameraFx.Shake(close ? 0.14f : 0.05f, close ? 0.7f : 0.3f);
             if (!close && !m_Hud.Talking)
                 m_Hud.Say(null, L("ch7_narr_roar_early"), 2.2f);

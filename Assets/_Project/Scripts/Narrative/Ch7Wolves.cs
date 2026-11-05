@@ -111,6 +111,8 @@ namespace YBR.Narrative
 
         public IReadOnlyList<Wolf> All => m_All;
         public Swing SwingStage { get; private set; }
+        /// <summary>The wolf this blow is meant for, if there is one in reach.</summary>
+        public Transform AimedAt => m_Aim != null ? m_Aim.Root : null;
         public float WindUpSeconds => m_WindUp;
         public float RecoverLeft => m_Recover - m_SwingT;
         public int Remaining => k_Total - m_Hits;
