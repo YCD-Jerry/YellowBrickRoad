@@ -2773,6 +2773,7 @@ Character turnaround sheet for a 3D game model: front, left side, back and right
 ```
 
 ### [ART-269] monkey_king 猴王（给 Tripo）
+- 状态：**不上 Tripo**（2026-11-05，总指挥）：猴王和飞猴共用 ART-268 的模型，放大，加身份的小件由建模做；这张图留作建模的参考。
 - 状态：**审核通过 v1**（2026-11-05，美术流水线）：五个视图由我本地拆好。还没上 Tripo，未花额度。比飞猴大，白颈毛，金链一个坠子。手指同上。
 - 约 1.5 m，比飞猴大，年老，有威严。
 - 参考：`concept/ART-247_ec_lemonade_seller_tpose_v1.png`、`concept/ART-251_ec_carter_tpose_v1.png` 看画风和做法。
