@@ -1,7 +1,9 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 using YBR.Core;
+using YBR.WorldMap;
 
 namespace YBR.Gameplay
 {
@@ -36,6 +38,7 @@ namespace YBR.Gameplay
         [SerializeField] float m_Wander = 1.5f;
 
         const int k_Batch = 1023;
+        const int k_PlantsAStep = 1000;
         const int k_Tiers = 3;
 
         sealed class Chunk
@@ -92,13 +95,21 @@ namespace YBR.Gameplay
 
         void OnEnable()
         {
-            Build();
+            // In a tile a little at a time (N-100: she is walking while it loads); in a chapter's own scene or the editor, at once.
+            if (ChunkRoot.Defers(this))
+                ChunkRoot.Of(this).Enqueue(this, BuildSteps());
+            else
+            {
+                var steps = BuildSteps();
+                while (steps.MoveNext()) { }
+            }
             RenderPipelineManager.beginCameraRendering += Draw;
         }
 
         void OnDisable()
         {
             RenderPipelineManager.beginCameraRendering -= Draw;
+            m_BuildRun++;
             m_Chunks.Clear();
             for (int i = 0; i < k_Tiers; i++)
             {
@@ -108,12 +119,15 @@ namespace YBR.Gameplay
             }
         }
 
-        void Build()
+        int m_BuildRun;
+
+        IEnumerator BuildSteps()
         {
+            int run = ++m_BuildRun;
             m_Chunks.Clear();
             PlantCount = 0;
             if (m_Bed == null || m_Bed.Data == null || m_Plant == null || m_Material == null)
-                return;
+                yield break;
             if (!m_Material.enableInstancing)
                 m_Material.enableInstancing = true;
             float jitter = m_Wander * 2f;
@@ -173,6 +187,12 @@ namespace YBR.Gameplay
                 world.Add(toWorld * Matrix4x4.TRS(position, turn, Vector3.one * size));
                 data.Add(new Vector4(rank, tint, bright, stem));
                 PlantCount++;
+                if (i % k_PlantsAStep == 0)
+                {
+                    yield return null;
+                    if (run != m_BuildRun)
+                        yield break;
+                }
             }
             if (world.Count > 0)
                 m_Chunks.Add(MakeChunk(world, data, isBud));

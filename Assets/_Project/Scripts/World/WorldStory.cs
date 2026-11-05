@@ -12,6 +12,7 @@ namespace YBR.WorldMap
     public static class WorldStory
     {
         static readonly HashSet<int> s_Done = new();
+        static readonly HashSet<int> s_OpenEarly = new();
         static int s_BegunBySeam = -1;
 
         /// <summary>The chapter the World was started at (from the map, or the save).</summary>
@@ -29,6 +30,7 @@ namespace YBR.WorldMap
         public static void Reset(int chapter)
         {
             s_Done.Clear();
+            s_OpenEarly.Clear();
             for (int n = WorldLayout.First; n < chapter; n++)
                 s_Done.Add(n);
             StartChapter = chapter;
@@ -37,6 +39,18 @@ namespace YBR.WorldMap
         }
 
         public static bool IsDone(int chapter) => s_Done.Contains(chapter);
+
+        /// <summary>
+        /// The seam after this chapter opens before it is done: its last steps are on the next tile's ground (N-100: Chapter 4 ends on the river bank, past
+        /// its seam). Its director is still at work, so walking through ends nothing.
+        /// </summary>
+        public static void OpenSeam(int chapter) => s_OpenEarly.Add(chapter);
+
+        /// <summary>The seam was opened by OpenSeam, and the chapter is still playing.</summary>
+        public static bool StillPlayingPastSeam(int chapter) => s_OpenEarly.Contains(chapter) && !s_Done.Contains(chapter);
+
+        /// <summary>The story lets her through the seam after this chapter.</summary>
+        public static bool SeamOpen(int chapter) => s_Done.Contains(chapter) || s_OpenEarly.Contains(chapter);
 
         /// <summary>Whether there is another chapter on the map after this one.</summary>
         public static bool HasNext(int chapter) => WorldLayout.Has(chapter + 1);

@@ -42,6 +42,9 @@ namespace YBR.WorldMap
 
         float m_NudgedAt = -999f;
 
+        /// <summary>Metres before a second-group tile's seam that it starts to load (Chapter 5's: before the first of Chapter 4's gulfs, so it is ready by the second).</summary>
+        const float k_LoadAhead = 50f;
+
         /// <summary>A tile still not ready this long after loading opens its seams anyway (never a wall for good).</summary>
         const float k_ReadyTimeout = 20f;
         /// <summary>How near a shut seam she says her line, and how long before she says it again.</summary>
@@ -94,7 +97,7 @@ namespace YBR.WorldMap
             int here = WorldLayout.ChapterAt(m_Player.transform.position.z);
             for (int n = WorldLayout.First; n <= WorldLayout.Last; n++)
             {
-                bool wanted = m_KeepAllLoaded || Mathf.Abs(n - here) <= 1;
+                bool wanted = m_KeepAllLoaded || Wanted(n, here, m_Player.transform.position.z);
                 if (wanted && !m_Loaded.ContainsKey(n) && !m_Loading.Contains(n))
                     StartCoroutine(Load(n));
                 bool farInto = m_Player.transform.position.z > WorldLayout.EntryWorldZ(here) + m_UnloadAfter;
@@ -111,12 +114,25 @@ namespace YBR.WorldMap
                 int before = WorldLayout.First + s, after = before + 1;
                 bool open = Ready(before) && Ready(after)
                     && here <= after                                  // never more than one chapter back
-                    && (!Hold || WorldStory.IsDone(before));
+                    && (!Hold || WorldStory.SeamOpen(before));
                 if (m_SeamGates[s] != null)
                     m_SeamGates[s].enabled = !open;
             }
             if (Hold)
                 NudgeAtSeam(here);
+        }
+
+        /// <summary>
+        /// The tile she is in and those either side. With Chapter 5 on the map the tiles go in two groups, as the user's two maps (N-100): in the second, its own
+        /// stay (the first group's last only until she is well in, and then the seam shuts behind her), and the next of them waits until she is near.
+        /// </summary>
+        bool Wanted(int n, int here, float z)
+        {
+            if (!WorldLayout.FifthOnMap || here < WorldLayout.SecondGroup)
+                return Mathf.Abs(n - here) <= 1;
+            if (n >= WorldLayout.SecondGroup)
+                return n <= here || z >= WorldLayout.EntryWorldZ(n) - k_LoadAhead;
+            return n == here - 1 && z <= WorldLayout.EntryWorldZ(here) + m_UnloadAfter;
         }
 
         /// <summary>
@@ -127,7 +143,7 @@ namespace YBR.WorldMap
         void NudgeAtSeam(int here)
         {
             int after = here + 1;
-            if (!WorldLayout.Has(after) || WorldStory.IsDone(here) || Time.time - m_NudgedAt < k_NudgeAgain)
+            if (!WorldLayout.Has(after) || WorldStory.SeamOpen(here) || Time.time - m_NudgedAt < k_NudgeAgain)
                 return;
             float seam = WorldLayout.EntryWorldZ(after);
             float z = m_Player.transform.position.z;
@@ -337,7 +353,7 @@ namespace YBR.WorldMap
         /// </summary>
         void RunAhead(int here)
         {
-            if (here <= WorldStory.Current || !WorldStory.Crossed(here, m_Player.transform.position))
+            if (here <= WorldStory.Current || !WorldStory.Crossed(here, m_Player.transform.position) || WorldStory.StillPlayingPastSeam(here - 1))
                 return;
             var rig = WorldRig.Instance;
             for (int n = WorldStory.Current; n < here; n++)

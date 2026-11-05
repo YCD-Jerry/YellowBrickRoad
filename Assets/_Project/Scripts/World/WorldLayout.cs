@@ -25,6 +25,8 @@ namespace YBR.WorldMap
             public bool HasExit;
             /// <summary>Where the road goes on into the next chapter (own coordinates).</summary>
             public Vector2 Exit;
+            /// <summary>Little room between this end of the road and what it comes from: a short straight, and bends kept closer (N-100: Chapter 4's bridge, Chapter 5's river).</summary>
+            public bool ShortEntry, ShortExit;
         }
 
         /// <summary>Metres over which the hills flatten before a seam.</summary>
@@ -32,7 +34,19 @@ namespace YBR.WorldMap
         /// <summary>The straight the road runs on each side of a seam (twice this, so the curve is exactly straight for one stretch).</summary>
         public const float SeamStraight = 6f;
 
-        public const int First = 1, Last = 4;
+        /// <summary>
+        /// Chapter 5 on the map, joined to Chapter 4 at the river (N-100, docs/BIGMAP_TWO_MAPS.md). Off until its tile exists, with Chapter 4's tile rebuilt to meet it:
+        /// this flips Chapter 4's seam and the streamer's two groups together.
+        /// </summary>
+        public const bool FifthOnMap = false;
+
+        public const int First = 1, Last = FifthOnMap ? 5 : 4;
+
+        /// <summary>The second group of tiles (the user's second map, N-100): from here on the first group's tiles are let go and the seam shuts behind her.</summary>
+        public const int SecondGroup = 4;
+
+        /// <summary>Metres over which the hills flatten at a seam that has a story close by (Chapter 4's bridge stands 7 m from it).</summary>
+        public const float ShortBand = 7f;
 
         // Chapter 1 runs south and is turned round; Chapters 2-4 run north and are only moved (their
         // directors compare z). Chapter 5 joins later at Chapter 4's river (design 1.6).
@@ -42,7 +56,9 @@ namespace YBR.WorldMap
             new() { Chapter = 2, Yaw = 0f, Travel = new(0f, 1f), HasEntry = true, Entry = new(2f, -54f), HasExit = true, Exit = new(3f, 55f) },
             // Chapter 3's ground ends at z 60 (OzLand.GroundNorth), so its seam stands just inside it.
             new() { Chapter = 3, Yaw = 0f, Travel = new(0f, 1f), HasEntry = true, Entry = new(1f, -58f), HasExit = true, Exit = new(0f, 58f) },
-            new() { Chapter = 4, Yaw = 0f, Travel = new(0f, 1f), HasEntry = true, Entry = new(1f, -66f) },
+            // Chapter 5's z + 47 = Chapter 4's z: the two rivers lie one on the other (ChapterFarViews.k_FieldFromCh4, and the seam's anchors keep it so).
+            new() { Chapter = 4, Yaw = 0f, Travel = new(0f, 1f), HasEntry = true, Entry = new(1f, -66f), HasExit = FifthOnMap, Exit = new(0.5f, 30f), ShortExit = true },
+            new() { Chapter = 5, Yaw = 0f, Travel = new(0f, 1f), HasEntry = true, Entry = new(0.5f, -17f), ShortEntry = true },
         };
 
         static Pose[] s_Poses;
@@ -67,6 +83,10 @@ namespace YBR.WorldMap
             var c = Get(chapter);
             var frame = new LandFrame { Band = SeamBand };
             // Entry and exit are ends of the road; which is south depends on the way it runs.
+            if (c.ShortEntry)
+                frame.Band = ShortBand;
+            if (c.ShortExit)
+                frame.BandNorth = ShortBand;
             void Seam(Vector2 at, bool isStart)
             {
                 bool south = (c.Travel.y > 0f) == isStart;
@@ -146,16 +166,24 @@ namespace YBR.WorldMap
             var points = new List<Vector2>(bends);
             if (c.HasEntry)
             {
-                points.RemoveAll(p => Vector2.Dot(p - c.Entry, c.Travel) < clear);
-                points.InsertRange(0, new[] { c.Entry, c.Entry + c.Travel * SeamStraight, c.Entry + c.Travel * 2f * SeamStraight });
+                points.RemoveAll(p => Vector2.Dot(p - c.Entry, c.Travel) < (c.ShortEntry ? k_ShortClear : clear));
+                if (c.ShortEntry)
+                    points.InsertRange(0, new[] { c.Entry, c.Entry + c.Travel * k_ShortStraight });
+                else
+                    points.InsertRange(0, new[] { c.Entry, c.Entry + c.Travel * SeamStraight, c.Entry + c.Travel * 2f * SeamStraight });
             }
             if (c.HasExit)
             {
-                points.RemoveAll(p => Vector2.Dot(c.Exit - p, c.Travel) < clear);
-                points.AddRange(new[] { c.Exit - c.Travel * 2f * SeamStraight, c.Exit - c.Travel * SeamStraight, c.Exit });
+                points.RemoveAll(p => Vector2.Dot(c.Exit - p, c.Travel) < (c.ShortExit ? k_ShortClear : clear));
+                if (c.ShortExit)
+                    points.AddRange(new[] { c.Exit - c.Travel * k_ShortStraight, c.Exit });
+                else
+                    points.AddRange(new[] { c.Exit - c.Travel * 2f * SeamStraight, c.Exit - c.Travel * SeamStraight, c.Exit });
             }
             return points.ToArray();
         }
+
+        const float k_ShortStraight = 3f, k_ShortClear = 5f;
 
         static Vector3 Flat(Vector2 p) => new(p.x, 0f, p.y);
     }

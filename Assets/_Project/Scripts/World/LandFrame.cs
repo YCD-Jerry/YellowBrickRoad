@@ -17,6 +17,8 @@ namespace YBR.Gameplay
         public bool HasNorth;
         public float North;
         public float Band;
+        /// <summary>The north seam's own band, when it isn't Band (0: Band).</summary>
+        public float BandNorth;
 
         public static readonly LandFrame None = default;
 
@@ -29,7 +31,7 @@ namespace YBR.Gameplay
             if (HasSouth)
                 k *= Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(South, South + Band, z));
             if (HasNorth)
-                k *= Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(North, North - Band, z));
+                k *= Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(North, North - (BandNorth > 0f ? BandNorth : Band), z));
             return k;
         }
 
@@ -38,10 +40,10 @@ namespace YBR.Gameplay
             (!HasSouth || z >= South + margin) && (!HasNorth || z <= North - margin);
 
         public bool Equals(LandFrame other) =>
-            HasSouth == other.HasSouth && HasNorth == other.HasNorth && South == other.South && North == other.North && Band == other.Band;
+            HasSouth == other.HasSouth && HasNorth == other.HasNorth && South == other.South && North == other.North && BandNorth == other.BandNorth && Band == other.Band;
 
         public override bool Equals(object obj) => obj is LandFrame other && Equals(other);
 
-        public override int GetHashCode() => HashCode.Combine(HasSouth, South, HasNorth, North, Band);
+        public override int GetHashCode() => HashCode.Combine(HasSouth, South, HasNorth, North, Band, BandNorth);
     }
 }
