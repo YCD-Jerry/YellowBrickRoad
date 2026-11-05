@@ -270,6 +270,7 @@ namespace YBR.EditorTools
                     if (t.name == "SouthWall")
                         TileExport.Drop(t.gameObject);
                 TileExport.SaveTile(scene, 4);
+                MeshRefChecks.Ch4AfterBuild();
                 return;
             }
             // Nothing stands on the yellow brick road (the user, 2026-10-28; TEAM decision log): trees, rocks,
@@ -279,6 +280,7 @@ namespace YBR.EditorTools
             MenuBuilder.ApplySceneList();
             AssetDatabase.SaveAssets();
             Debug.Log("[YBR] Built " + k_Ch4ScenePath);
+            MeshRefChecks.Ch4AfterBuild();
         }
 
         static UnityEngine.Localization.LocalizedString Ch4(string key) => Loc.Get("Ch4", key);

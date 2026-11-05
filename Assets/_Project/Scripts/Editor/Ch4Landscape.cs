@@ -439,7 +439,7 @@ namespace YBR.EditorTools
         /// <summary>A road laid this build, for the materials of the pieces at its broken ends.</summary>
         static RoadPath s_RoadEndKind;
 
-        /// <summary>Everything in this file. Saves the meshes as one asset, so the scene and the tile only point at them.</summary>
+        /// <summary>Everything in this file. Saves the meshes as one asset, the tile's its own: each build remakes its file and all the ids in it, so sharing one lost the other's meshes.</summary>
         static void BuildCh4Landscape(Transform parent)
         {
             var root = new GameObject("Landscape").transform;
@@ -533,10 +533,11 @@ namespace YBR.EditorTools
                 Show("FarTrees" + part++, root, mesh, pair.Key.material, saved);
             }
 
-            AssetDatabase.DeleteAsset(k_Ch4LandscapePath);
-            AssetDatabase.CreateAsset(saved[0], k_Ch4LandscapePath);
+            string path = TileExport.IsBuilding ? k_Ch4LandscapePath.Replace(".asset", "_Tile.asset") : k_Ch4LandscapePath;
+            AssetDatabase.DeleteAsset(path);
+            AssetDatabase.CreateAsset(saved[0], path);
             foreach (var mesh in saved.Skip(1))
-                AssetDatabase.AddObjectToAsset(mesh, k_Ch4LandscapePath);
+                AssetDatabase.AddObjectToAsset(mesh, path);
             AssetDatabase.SaveAssets();
             Debug.Log($"[YBR] Ch4 landscape: gulf walls {wallTriangles} tris, {walkable} shells she can reach, {beyond} merged far trees in {merging.Count} meshes");
         }
