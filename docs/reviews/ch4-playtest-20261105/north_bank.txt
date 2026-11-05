@@ -1,0 +1,74 @@
+Assets/_Project/Scenes/Ch4_CowardlyLion.unity
+offset (0.0, 0.0, 0.0)
+BridgeSouth (3.20, 0.00, 9.60) BridgeNorth (0.80, -1.28, 30.80) TreeLandsAt (3.20, 0.36, 11.45)
+Along the tree (x 3.2): trunk taken as a 2 degree line from where it lands, radius 0.72 to 0.53
+  z 23 ground 2.58 top 0.53 under -0.62 buried 3.20 above -2.05
+  z 24 ground -0.73 top 0.49 under -0.64 buried -0.09 above 1.22
+  z 25 ground -0.88 top 0.44 under -0.66 buried -0.22 above 1.32
+  z 26 ground -1.02 top 0.39 under -0.69 buried -0.34 above 1.42
+  z 27 ground -1.16 top 0.35 under -0.71 buried -0.45 above 1.51
+  z 28 ground -1.27 top 0.31 under -0.75 buried -0.53 above 1.59
+  z 29 ground -1.36 top 0.28 under -0.78 buried -0.58 above 1.64
+  z 30 ground -1.41 top 0.24 under -0.82 buried -0.60 above 1.66
+  z 31 ground -1.43 top 0.21 under -0.85 buried -0.58 above 1.64
+  z 32 ground -1.40 top 0.17 under -0.89 buried -0.51 above 1.57
+  z 33 ground -1.33 top 0.14 under -0.92 buried -0.41 above 1.47
+  LogOnBank y -2.29 to -0.29, z 24.00 to 31.20, x 2.55 to 3.85
+  RampOff y -1.31 to 0.51, z 25.26 to 28.84, x 0.21 to 3.19
+  Walk y 0.28 to 1.12, z 12.20 to 27.40, x 2.55 to 3.85
+  RailEast y -0.58 to 2.82, z 9.70 to 27.80, x 3.95 to 4.15
+  RailWest y -0.58 to 2.82, z 9.70 to 24.70, x 2.25 to 2.45
+  RailEnd y -0.58 to 2.82, z 27.10 to 27.30, x 2.50 to 4.10
+  RampSouth y -0.15 to 1.15, z 9.71 to 12.34, x 2.55 to 3.85
+Lane from z 12.6 to 29.8: biggest step 2.15 m at z 13.1, steepest 87 deg at z 13.1; ramp foot (z 28.4) -1.15, end marker ground -1.28
+Ramp: from z 25.7 y 0.49 to z 28.4 y -1.15, average slope 27 deg
+  Toto landing (-1.0, 27.4) ground -0.88
+  Tin landing (-0.4, 25.6) ground -0.78
+  Scarecrow landing (-6.4, 27.4) ground -0.04
+  Lion landing (-3.4, 28.2) ground -0.60
+
+Assets/_Project/Scenes/World/Ch4_Tile.unity
+offset (-5.0, 0.0, 471.0)
+BridgeSouth (3.20, 0.00, 9.60) BridgeNorth (0.80, 0.00, 30.80) TreeLandsAt (3.20, 0.36, 11.45)
+Along the tree (x 3.2): trunk taken as a 2 degree line from where it lands, radius 0.72 to 0.53
+  z 23 ground 2.59 top 0.53 under -0.62 buried 3.21 above -2.06
+  z 24 ground -0.69 top 0.49 under -0.64 buried -0.05 above 1.18
+  z 25 ground -0.71 top 0.44 under -0.66 buried -0.04 above 1.14
+  z 26 ground -0.62 top 0.39 under -0.69 buried 0.06 above 1.01
+  z 27 ground -0.46 top 0.35 under -0.71 buried 0.26 above 0.80
+  z 28 ground -0.25 top 0.31 under -0.75 buried 0.49 above 0.57
+  z 29 ground -0.08 top 0.28 under -0.78 buried 0.71 above 0.35
+  z 30 ground 0.00 top 0.24 under -0.82 buried 0.82 above 0.24
+  z 31 ground -99.00 top 0.21 under -0.85 buried -98.15 above 99.21
+  z 32 ground -99.00 top 0.17 under -0.89 buried -98.11 above 99.17
+  z 33 ground -99.00 top 0.14 under -0.92 buried -98.08 above 99.14
+  LogOnBank y -2.29 to -0.29, z 24.00 to 29.90, x 2.55 to 3.85
+  RampOff y -0.30 to 0.49, z 25.27 to 28.83, x 0.21 to 3.19
+  Walk y 0.28 to 1.12, z 12.20 to 27.40, x 2.55 to 3.85
+  RailEast y -0.58 to 2.82, z 9.70 to 27.80, x 3.95 to 4.15
+  RailWest y -0.58 to 2.82, z 9.70 to 24.70, x 2.25 to 2.45
+  RailEnd y -0.58 to 2.82, z 27.10 to 27.30, x 2.50 to 4.10
+  RampSouth y -0.15 to 1.15, z 9.71 to 12.34, x 2.55 to 3.85
+Lane from z 12.6 to 29.8: biggest step 2.15 m at z 13.1, steepest 87 deg at z 13.1; ramp foot (z 28.4) -0.16, end marker ground -99.00
+Ramp: from z 25.7 y 0.48 to z 28.4 y -0.16, average slope 11 deg
+  Toto landing (-1.0, 27.4) ground -0.27
+  Tin landing (-0.4, 25.6) ground -0.53
+  Scarecrow landing (-6.4, 27.4) ground -0.02
+  Lion landing (-3.4, 28.2) ground -0.10
+
+Ch4 tile at (-5.0, 0.0, 471.0), Ch5 tile at (-5.0, 0.0, 518.0)
+  x -60: south -0.02 (Ch4_Tile) north -0.01 (Ch5_Tile)
+  x -50: south -0.03 (Ch4_Tile) north 0.00 (Ch5_Tile)
+  x -40: south 0.01 (Ch4_Tile) north 0.01 (Ch5_Tile)
+  x -30: south 0.02 (Ch4_Tile) north 0.00 (Ch5_Tile)
+  x -20: south 0.01 (Ch4_Tile) north 0.00 (Ch5_Tile)
+  x -10: south 0.01 (Ch4_Tile) north 3.17 (Ch5_Tile)
+  x 0: south -0.03 (Ch4_Tile) north 0.00 (Ch5_Tile)
+  x 10: south -0.03 (Ch4_Tile) north 0.00 (Ch5_Tile)
+  x 20: south 0.02 (Ch4_Tile) north 0.01 (Ch5_Tile)
+  x 30: south 0.01 (Ch4_Tile) north -0.01 (Ch5_Tile)
+  x 40: south 0.00 (Ch4_Tile) north -0.19 (Ch5_Tile)
+  x 50: south 0.00 (Ch4_Tile) north -0.04 (Ch5_Tile)
+  x 60: south -0.01 (Ch4_Tile) north 0.00 (Ch5_Tile)
+Across the seam, x -60 to 60: biggest step 3.34 m at x -44, 0 of 121 places with no ground on one side
+
