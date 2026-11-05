@@ -177,6 +177,7 @@ namespace YBR.EditorTools
             BuildCh4BackView(land);
             BuildCh5Banks(land, 29);
             BuildCh5Grass(land);
+            HideEmerald(land, OnGround5(-14f, 29f, 0.2f), 5);       // N-90: deep in the poppies west of the road, on the walk after she wakes
 
             // ---- Dorothy on the bank, Toto, the Scarecrow with the basket, the Tin Woodman, the Lion ----
             var player = BuildDorothy(OnGround5(k_Ch5Start.x, k_Ch5Start.z), 0f, out var hand, out var glow, out var cameraTarget);

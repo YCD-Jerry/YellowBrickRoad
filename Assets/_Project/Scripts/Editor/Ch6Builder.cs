@@ -29,8 +29,8 @@ namespace YBR.EditorTools
         const string k_Ch6ScenePath = "Assets/_Project/Scenes/Ch6_EmeraldCity.unity";
         const string k_Ch6VolumePath = "Assets/_Project/Art/Graybox/Ch6_Volume.asset";
 
-        // The yellow brick road up to the gate.
-        static readonly Vector2[] k_Ch6RoadBends = { new(0.5f, -66f), new(-1f, -56f), new(1f, -46f), new(-0.5f, -36f), new(0.8f, -26f), new(0f, -16f), new(0f, -8f), new(0f, -3.2f) };
+        // The yellow brick road up to the gate, from far back behind the wall she stops at, at z -68.5 (the user, N-106).
+        static readonly Vector2[] k_Ch6RoadBends = { new(1f, -198f), new(-2f, -178f), new(2f, -156f), new(-1f, -134f), new(1.5f, -112f), new(-1.5f, -90f), new(0.5f, -66f), new(-1f, -56f), new(1f, -46f), new(-0.5f, -36f), new(0.8f, -26f), new(0f, -16f), new(0f, -8f), new(0f, -3.2f) };
         static readonly Vector3 k_Ch6Start = new(0f, 0f, -34f);
         static readonly Vector2 k_Ch6End = new(-26f, -9f);
 
@@ -71,9 +71,15 @@ namespace YBR.EditorTools
             BuildCh6Ground(land, "Ch6_Meadow");
             var paths = new GameObject("Paths").transform;
             paths.SetParent(land);
-            BrickRoad("Yellow", paths, s_Ch6Road, 0.055f);
+            var ch6RoadArea = new Rect(-70f, -205f, 140f, 210f);
+            var ch6RoadGround = new float[141 * 211];
+            for (int j = 0; j < 211; j++)
+                for (int i = 0; i < 141; i++)
+                    ch6RoadGround[j * 141 + i] = Ch6Ground(ch6RoadArea.x + i, ch6RoadArea.y + j);
+            BrickRoad("Yellow", paths, s_Ch6Road, 0.055f)?.BakeGround(ch6RoadArea, 1f, 141, ch6RoadGround);
             BuildCh6Woods(land, Ch6Bare, 61);
             BuildCh6Grass(land);
+            HideEmerald(land, OnStreet6(11f, 67.2f, 0.2f), 6);      // N-90: on the ground behind the hat cart. Behind Oz's screen is a marker for now (N-118), for when he is found out
 
             // ---- The city (EMERALD_CITY_ASSETS.md section G: every placeholder under Environment/EmeraldCity) ----
             var city = new GameObject("EmeraldCity").transform;
@@ -95,19 +101,20 @@ namespace YBR.EditorTools
             if (soldier.Root.Find("Figure") == null)
                 Slab("Gun", soldier.Root, new Vector3(0.32f, 1.0f, 0f), new Vector3(0.06f, 1.6f, 0.06f), "EmeraldDark").layer = k_IgnoreRaycastLayer;
             var maid = WithFigure6(Person6("EC_Maid", people, OnStreet6(3f, 83f), 180f, 1.65f, "Ch6_GreenCloth", true), "Maid/SK_Maid", 1.65f);
-            // When she is free she walks slowly about the hall (the commander, 2026-10-30), clear of its doors.
+            // When she is free she walks slowly about the hall (the commander, 2026-10-30), clear of its doors; all between the two rows of columns, so no leg of it crosses a bench or a column (review A2).
             SetFloat(maid.Root.GetComponent<CompanionFollower>(), "m_WalkSpeed", 1f);
 
             // Spots.
             var spots = new GameObject("Spots").transform;
             spots.SetParent(city);
             Transform Spot6(string name, Vector3 at, float yaw = 0f) => Marker(name, spots, at, yaw);
-            var maidWalks = new[] { Spot6("MaidWalk", OnStreet6(3f, 83f)), Spot6("MaidWalk", OnStreet6(7.5f, 75.5f)), Spot6("MaidWalk", OnStreet6(8f, 86f)),
-                Spot6("MaidWalk", OnStreet6(-4f, 87f)), Spot6("MaidWalk", OnStreet6(-7.5f, 84f)), Spot6("MaidWalk", OnStreet6(4f, 78.5f)) };
+            var maidWalks = new[] { Spot6("MaidWalk", OnStreet6(3f, 83f)), Spot6("MaidWalk", OnStreet6(-4f, 87f)), Spot6("MaidWalk", OnStreet6(-4.5f, 80f)),
+                Spot6("MaidWalk", OnStreet6(-2f, 84.5f)), Spot6("MaidWalk", OnStreet6(4.5f, 86.5f)) };
             var streetStart = Spot6("StreetStart", OnStreet6(0f, 9.2f));
             var palaceGateSpot = Spot6("PalaceGateSpot", OnStreet6(0f, 69f));
             var hallSpot = Spot6("HallSpot", OnStreet6(-3f, 79f));
-            var hallWaits = new[] { Spot6("HallWaitScarecrow", OnStreet6(3f, 77f)), Spot6("HallWaitTin", OnStreet6(5f, 80.5f)), Spot6("HallWaitLion", OnStreet6(-2f, 83f)) };
+            // Apart from where she walks and turned to one another, a small group talking (the user, N-115).
+            var hallWaits = new[] { Spot6("HallWaitScarecrow", OnStreet6(2.4f, 77.2f)), Spot6("HallWaitTin", OnStreet6(4.6f, 78.4f)), Spot6("HallWaitLion", OnStreet6(2.2f, 80.8f)) };
             var roomDoor = Spot6("RoomDoor", OnStreet6(-9f, 77f));
             var roomSpot = Spot6("RoomSpot", OnStreet6(k_GuestRoomCentre.x + 0.5f, k_GuestRoomCentre.z));
             var throneDoor = Spot6("ThroneDoor", OnStreet6(0f, k_ThroneRoomCentre.z - k_ThroneRoomRadius));
@@ -120,11 +127,13 @@ namespace YBR.EditorTools
             var guardianPost = Spot6("GuardianPost", OnStreet6(0f, 3.2f), 180f);
             var maidPost = Spot6("MaidPost", OnStreet6(3f, 83f));
             var endSpot = Spot6("ChapterEnd", OnGround6(k_Ch6End.x, k_Ch6End.y));
+            var bellStand = Spot6("BellStand", OnGround6(4.3f, -1.7f));
+            var gateStand = Spot6("GateStand", OnGround6(1.6f, -3.5f));
             var askGuardian = Spot("AskGuardian", spots, OnStreet6(0f, 2.2f, 1f), Ch6("ch6_prompt_ask"), 3.5f, guardian.Body);
 
             // ---- Dorothy on the road, Toto, the Scarecrow with the basket, the Tin Woodman, the Lion ----
             var player = BuildDorothy(OnGround6(k_Ch6Start.x, k_Ch6Start.z), 0f, out var hand, out var glow, out var cameraTarget);
-            var toto = BuildToto(OnGround6(k_Ch6Start.x + 0.9f, k_Ch6Start.z - 0.8f), out var totoMouth, out var totoBark, out var totoUnderBed);
+            var toto = BuildToto(OnGround6(k_Ch6Start.x + 0.9f, k_Ch6Start.z - 0.8f), out _, out var totoBark, out var totoUnderBed);
             Object.DestroyImmediate(totoUnderBed);
             player.AddComponent<Footsteps>().Configure("SFX-01", "SFX-02", 0.62f, 0.45f, "SFX-31");
             toto.gameObject.AddComponent<Footsteps>().Configure("SFX-06", "SFX-06", 1.7f, 0.35f);
@@ -134,16 +143,6 @@ namespace YBR.EditorTools
             var lion = LionFigure(land, OnGround6(k_Ch6Start.x - 0.4f, k_Ch6Start.z - 4.2f), 0f, out var lionParts);
             lion.GetComponent<NavMeshAgent>().enabled = true;
             lion.GetComponent<CompanionFollower>().enabled = true;
-
-            // Where each pair of spectacles sits: a mount on the head (a bone when there is a model).
-            var mounts = new Transform[5];
-            mounts[0] = HeadMount6("SpectacleMount", player.transform, new Vector3(0f, 1.42f, 0.1f), new Vector3(0f, 0.09f, 0.08f));
-            mounts[1] = totoMouth != null ? HeadMount6("SpectacleMount", totoMouth, totoMouth.position + new Vector3(0f, 0.09f, -0.03f), Vector3.zero, totoMouth) : null;
-            mounts[2] = Marker("SpectacleMount", scarecrowParts.Head, Vector3.zero);
-            mounts[2].localPosition = new Vector3(0f, 0.02f, 0.17f);
-            mounts[3] = HeadMount6("SpectacleMount", tinMan, tinMan.position + new Vector3(0f, 1.66f, 0.17f), new Vector3(0f, 0.1f, 0.1f));
-            mounts[4] = Marker("SpectacleMount", lionParts.Head, Vector3.zero);
-            mounts[4].localPosition = new Vector3(0f, 0.12f, 0.52f);
 
             // ---- Camera, colour, systems, HUD ----
             var rig = BuildCameraRig(cameraTarget, player.transform.position);
@@ -208,10 +207,22 @@ namespace YBR.EditorTools
             SetArray(director, "m_InnerLeaves", gateRoom.InnerLeaves.Cast<Object>().ToArray());
             SetArray(director, "m_PalaceLeaves", palace.GateLeaves.Cast<Object>().ToArray());
             Set(director, "m_RingBell", gate.Bell);
-            Set(director, "m_OpenChest", gateRoom.Chest);
+            Set(director, "m_PassCurtain", gateRoom.PassCurtain);
+            SetArray(director, "m_CurtainHalves", gateRoom.CurtainHalves.Cast<Object>().ToArray());
+            Set(director, "m_BellSwing", gate.BellSwing);
+            Set(director, "m_BellRope", gate.BellRope);
+            Set(director, "m_BellStand", bellStand);
+            Set(director, "m_GateStand", gateStand);
+            SetArray(director, "m_ThroneLeaves", palace.ThroneLeaves.Cast<Object>().ToArray());
+            Set(director, "m_AskThrone", palace.AskThrone);
+            Set(director, "m_ThroneBar", palace.ThroneBar);
+            Set(director, "m_OzFire", palace.OzFire);
+            Set(director, "m_OzFireLight", palace.OzFireLight);
+            Set(director, "m_OzSmoke", palace.OzSmoke);
+            Set(director, "m_ScreenWall", palace.ScreenWall);
+            // The second of this chapter, only to be had once Oz is found out (the user, N-118): within the wall, out of F's reach till then.
+            HideEmerald(palace.ThroneRoom, palace.EmeraldBehindScreen.position + Vector3.up * 0.2f, 6, suffix: "screen", order: 8);
             Set(director, "m_AskGuardian", askGuardian);
-            SetArray(director, "m_Spectacles", gateRoom.Spectacles.Cast<Object>().ToArray());
-            SetArray(director, "m_SpectacleMounts", mounts.Cast<Object>().ToArray());
             Set(director, "m_Guardian", guardian.Root);
             Set(director, "m_GuardianFollower", guardian.Root.GetComponent<CompanionFollower>());
             Set(director, "m_Soldier", soldier.Root);
@@ -242,7 +253,7 @@ namespace YBR.EditorTools
             Texture2D Art(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Project/Art/Narration/{name}.png");
             Set(director, "m_IntroArt", Art("N6_Intro"));
             SetArray(director, "m_EndArt", new Object[] { Art("N6_End1"), Art("N6_End2") });
-            SetArray(director, "m_AudienceArt", new Object[] { Art("N6_Lady1"), Art("N6_Lady2"), Art("N6_Beast1"), Art("N6_Beast2"), Art("N6_Fire1"), Art("N6_Fire2") });
+            SetArray(director, "m_AudienceArt", new Object[] { Art("N6_Lady1"), Art("N6_Beast1"), Art("N6_Fire1") });
             SetArray(director, "m_Standers", street.Standers.Cast<Object>().ToArray());
             SetArray(director, "m_Hellos", street.Hellos.Cast<Object>().ToArray());
             Set(director, "m_Lemonade", street.Lemonade);
@@ -255,23 +266,6 @@ namespace YBR.EditorTools
             Debug.Log($"[YBR] Built {k_Ch6ScenePath}");
         }
 
-        /// <summary>
-        /// A spectacle mount on a figure's head: on the Humanoid head bone when the figure has a model
-        /// (world scale 1, BoneMount), else a marker under its root at <paramref name="fallbackWorld"/>.
-        /// </summary>
-        static Transform HeadMount6(string name, Transform figure, Vector3 fallbackWorld, Vector3 boneOffset, Transform bone = null)
-        {
-            if (bone == null)
-            {
-                var animator = figure.GetComponentInChildren<Animator>();
-                if (animator != null && animator.isHuman)
-                    bone = animator.GetBoneTransform(HumanBodyBones.Head);
-            }
-            if (bone != null)
-                return BoneMount(name, bone, bone.position + figure.forward * boneOffset.z + Vector3.up * boneOffset.y, figure.rotation);
-            var mount = Marker(name, figure, fallbackWorld);
-            return mount;
-        }
 
         /// <summary>Where nothing grows outside: the road, the start, the gate's approach, the chapter's end.</summary>
         static bool Ch6Bare(Vector3 p)

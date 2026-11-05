@@ -62,13 +62,15 @@ namespace YBR.EditorTools
             root.SetParent(parent);
             var random = new System.Random(seed);
             float Range(float a, float b) => a + (b - a) * (float)random.NextDouble();
+            // A way cut for the road going on south behind her (the user, N-106), wider the farther off.
+            bool OnBackRoad(float x, float z) => z < -60f && YBR.Gameplay.OzLand.DistanceToPolyline(new Vector2(x, z), s_Ch6Road, out _) < 4.5f + (-60f - z) * 0.03f;
             var forest = new Forest(root, seed, (x, z) => OnGround6(x, z).y, null, null);
             int whole = 0;
             for (float z = -130f; z <= -8f; z += 5.5f)
                 for (float x = -125f; x <= 125f; x += 5.5f)
                 {
                     float px = x + Range(-2f, 2f), pz = z + Range(-2f, 2f);
-                    if (Mathf.Abs(px) < 60f && pz > -71f)
+                    if ((Mathf.Abs(px) < 60f && pz > -71f) || OnBackRoad(px, pz))
                         continue;
                     var tree = forest.Tree(new Vector3(px, 0f, pz), Range(0.95f, 1.5f));
                     if (tree == null)
@@ -85,7 +87,7 @@ namespace YBR.EditorTools
                     float px = x + Range(-3f, 3f), pz = z + Range(-3f, 3f);
                     bool nearRows = Mathf.Abs(px) < 126f && pz > -131f && pz < -7f;
                     bool city = Mathf.Abs(px) < 150f && pz >= -7f;
-                    if (nearRows || city)
+                    if (nearRows || city || OnBackRoad(px, pz))
                         continue;
                     var tree = forest.Tree(new Vector3(px, 0f, pz), Range(1.1f, 1.9f));
                     if (tree == null)

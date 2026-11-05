@@ -23,8 +23,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2674909184
-    m_Localized: The green glow grows brighter. Behind the high green wall everyone
-      wears green spectacles, and Oz will see but one of them a day.
+    m_Localized: The green glow grows brighter. Behind the high green wall all who
+      enter must pass a green curtain, and Oz will see but one of them a day.
     m_Metadata:
       m_Items: []
   - m_Id: 2674909185
@@ -122,7 +122,7 @@ MonoBehaviour:
       those who are not honest, or who approach him from curiosity, he is most terrible,
       and few have ever dared ask to see his face. I am the Guardian of the Gates,
       and since you demand to see the Great Oz I must take you to his Palace. But
-      first you must put on the spectacles.
+      first you must pass through the Green Curtain.
     m_Metadata:
       m_Items: []
   - m_Id: 2679103501
@@ -130,10 +130,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2679103502
-    m_Localized: Because if you did not wear spectacles the brightness and glory
-      of the Emerald City would blind you. Even those who live in the City must wear
-      spectacles night and day. They are all locked on, for Oz so ordered it when
-      the City was first built, and I have the only key that will unlock them.
+    m_Localized: Because if you did not pass through it the brightness and glory
+      of the Emerald City would blind you. Even those who live in the City must pass
+      through it when they come in at the gate. It was hung there by order of Oz
+      when the City was first built, and I alone may draw it aside.
     m_Metadata:
       m_Items: []
   - m_Id: 2679103503
@@ -145,7 +145,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2679103504
-    m_Localized: There. Now no one can take them off, unless I unlock them.
+    m_Localized: There. Now you have all passed the Curtain, and the brightness of
+      the City will not hurt your eyes.
     m_Metadata:
       m_Items: []
   - m_Id: 2679103505
@@ -153,8 +154,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2679103506
-    m_Localized: That is how the Emerald City should look. I will put on my own,
-      and show you to the Palace.
+    m_Localized: That is how the Emerald City should look. Come, the Palace is not
+      far.
     m_Metadata:
       m_Items: []
   - m_Id: 2679103507
@@ -417,12 +418,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2683297801
-    m_Localized: '"I am Oz, the Great and Terrible. Who are you, and why do you seek
-      me?" "I am only a Scarecrow, stuffed with straw. Therefore I have no brains,
-      and I come to you praying that you will put brains in my head instead of straw,
-      so that I may become as much a man as any other in your dominions." "I never
-      grant favors without some return. If you will kill for me the Wicked Witch
-      of the West, I will bestow upon you a great many brains."'
+    m_Localized: 'The Lady spoke: "I am Oz, the Great and Terrible. Who are you,
+      and why do you seek me?"'
     m_Metadata:
       m_Items: []
   - m_Id: 2683297802
@@ -449,12 +446,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2683297807
-    m_Localized: '"I am Oz, the Great and Terrible. Who are you, and why do you seek
-      me?" "I am a Woodman, and made of tin. Therefore I have no heart, and cannot
-      love. I pray you to give me a heart that I may be as other men are." "If you
-      desire it, you must earn it. Help Dorothy to kill the Wicked Witch of the West.
-      When the Witch is dead, come to me, and I will then give you the biggest and
-      kindest and most loving heart in all the Land of Oz."'
+    m_Localized: 'The Beast roared: "I am Oz, the Great and Terrible. Who are you,
+      and why do you seek me?"'
     m_Metadata:
       m_Items: []
   - m_Id: 2683297808
@@ -482,11 +475,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2683297813
-    m_Localized: '"I am Oz, the Great and Terrible. Who are you, and why do you seek
-      me?" "I am a Cowardly Lion, afraid of everything. I came to you to beg that
-      you give me courage, so that in reality I may become the King of Beasts, as
-      men call me." "Bring me proof that the Wicked Witch is dead, and that moment
-      I will give you courage. But as long as the Witch lives you must remain a coward."'
+    m_Localized: 'A low, quiet voice came from the Ball of Fire: "I am Oz, the Great
+      and Terrible. Who are you, and why do you seek me?"'
     m_Metadata:
       m_Items: []
   - m_Id: 2683297814
@@ -551,12 +541,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2683297828
-    m_Localized: Guardian, please unlock our spectacles. We are going west.
+    m_Localized: Guardian, please let us out of the City. We are going west.
     m_Metadata:
       m_Items: []
   - m_Id: 2683297829
-    m_Localized: West? Very well. Give me the spectacles; back into the box they
-      go.
+    m_Localized: West? Very well. The sun outside will not hurt you; once through
+      this gate, all things will have their own colours again.
     m_Metadata:
       m_Items: []
   - m_Id: 2683297830
@@ -637,7 +627,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2683297847
-    m_Localized: Through the hall to the Throne Room
+    m_Localized: 'Through the hall to the Throne Room''s door: ask to go in (press
+      F)'
     m_Metadata:
       m_Items: []
   - m_Id: 2683297848
@@ -653,8 +644,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2683297851
-    m_Localized: 'Back to the gate: ask the Guardian to unlock the spectacles (press
-      F)'
+    m_Localized: 'Back to the gate: ask the Guardian to let you out (press F)'
     m_Metadata:
       m_Items: []
   - m_Id: 2683297852
@@ -670,7 +660,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2683297855
-    m_Localized: F  Ask the Guardian to unlock
+    m_Localized: F  Ask the Guardian to let you out
     m_Metadata:
       m_Items: []
   - m_Id: 2683297856
@@ -695,6 +685,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2683297860
     m_Localized: The Throne Room's door is at the end of the passage behind the hall.
+      Go up to it and press F.
     m_Metadata:
       m_Items: []
   - m_Id: 2683297861
@@ -781,6 +772,108 @@ MonoBehaviour:
   - m_Id: 2112092407586829
     m_Localized: On the fourth morning it was the Lion's turn. He had not slept,
       and kept saying that this time he would be brave.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3017735930896384
+    m_Localized: At the far end of the room hung a great curtain of green silk, from
+      the roof down to the floor, and it shone softly, as the sun does through an
+      emerald. The Guardian of the Gates took the golden cord at its edge and drew
+      it gently, and the curtain parted.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3017736065114112
+    m_Localized: 'The Scarecrow answered: "I am only a Scarecrow, stuffed with straw.
+      Therefore I have no brains, and I come to you praying that you will put brains
+      in my head instead of straw, so that I may become as much a man as any other
+      in your dominions."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3017736065114113
+    m_Localized: 'The Lady said: "I never grant favors without some return. If you
+      will kill for me the Wicked Witch of the West, I will bestow upon you a great
+      many brains."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3017736065114114
+    m_Localized: 'The Tin Woodman answered: "I am a Woodman, and made of tin. Therefore
+      I have no heart, and cannot love. I pray you to give me a heart that I may
+      be as other men are."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3017736065114115
+    m_Localized: 'The Beast said: "If you desire it, you must earn it. Help Dorothy
+      to kill the Wicked Witch of the West. When the Witch is dead, come to me, and
+      I will then give you the biggest and kindest and most loving heart in all the
+      Land of Oz."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3017736065114116
+    m_Localized: 'The Lion answered: "I am a Cowardly Lion, afraid of everything.
+      I came to you to beg that you give me courage, so that in reality I may become
+      the King of Beasts, as men call me."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3017736065114117
+    m_Localized: 'The voice said: "Bring me proof that the Wicked Witch is dead,
+      and that moment I will give you courage. But as long as the Witch lives you
+      must remain a coward."'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3017736065114118
+    m_Localized: Pass through the green curtain (press F)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3017736065114119
+    m_Localized: F  Pass through the curtain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3017736065114120
+    m_Localized: The curtain is at the far end of the Guardian's room. Go up to it
+      and press F.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3017736065114121
+    m_Localized: F  Ask to see Oz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3017736065114122
+    m_Localized: A bell rang behind the door, and the heavy door slowly opened.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3017736065114123
+    m_Localized: I wonder how many brains Oz has. He must have a great many to spare.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3017736065114124
+    m_Localized: I should like to know whether he has a heart.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3017736065114125
+    m_Localized: I should only like to know whether he bites.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3017736065114126
+    m_Localized: He has been in there a good while.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3017736065114127
+    m_Localized: That is a good sign. Or a bad one. I cannot tell.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3017736065114128
+    m_Localized: Listen. The door.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3017736065114129
+    m_Localized: I am not trembling. It is the floor.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3017736065114130
+    m_Localized: I can hear him trembling through the door.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3017736065114131
+    m_Localized: If I had a heart, I should be sorry for him.
     m_Metadata:
       m_Items: []
   references:

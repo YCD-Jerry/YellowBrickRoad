@@ -409,9 +409,10 @@ namespace YBR.EditorTools
             }
             Solid("GateLintel", new Vector3(0f, 10.75f, 0.45f), new Vector3(half * 2f + 0.1f, 6.5f, 3.3f));
             // By itself so it can swing: its origin is the pivot on the bracket (ec_gate.BELL_AT).
-            City2Model(gate, "EC2_GateBell", new Vector3(4.56f, 4.62f, -0.75f), 0f);
+            var bell = City2Model(gate, "EC2_GateBell", new Vector3(4.56f, 4.62f, -0.75f), 0f);
+            var rope = City2Model(gate, "EC2_GateRope", new Vector3(4.56f, 4.62f, -0.75f), 0f);
             var ring = Spot("RingBell", gate, new Vector3(3.6f, 1.2f, -2.2f), Ch6("ch6_prompt_bell"), 3.5f, null);
-            return new GateParts { Leaves = leaves, Bell = ring, BellRenderer = null };
+            return new GateParts { Leaves = leaves, Bell = ring, BellRenderer = null, BellSwing = bell != null ? bell.transform : null, BellRope = rope != null ? rope.transform : null };
         }
 
         /// <summary>
@@ -527,6 +528,10 @@ namespace YBR.EditorTools
                     capsule.radius = 0.72f;
                     capsule.height = 6f + capsule.radius * 2f;
                 }
+                // The bench on each side (furniture is solid; the review found them without one, A2): the maid and everyone else go round.
+                var benchBox = Slab("BenchSolid", hall, hall.InverseTransformPoint(new Vector3(side * 8f, 0.6f, 78.6f)), new Vector3(0.8f, 1.2f, 4f), null, null, collider: true);
+                benchBox.GetComponent<Renderer>().enabled = false;
+                benchBox.layer = k_HouseLayer;
                 foreach (float z in new[] { 73.7f, 90.3f })
                 {
                     var urn = Slab("Urn", hall, hall.InverseTransformPoint(new Vector3(side * 8.6f, 1f, z)), new Vector3(0.9f, 2f, 0.9f), null, null, collider: true);

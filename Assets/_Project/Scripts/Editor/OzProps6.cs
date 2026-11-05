@@ -114,6 +114,14 @@ namespace YBR.EditorTools
             glow.SetColor("_EmissionColor", new Color(0.6f, 1.2f, 0.8f));
             EditorUtility.SetDirty(glow);
             Mat("Ch6_Veil", new Color(0.78f, 0.96f, 0.84f));
+            // The green curtain's silk: seen from both sides.
+            var silk = Mat("Ch6_GreenCurtain", new Color(0.1f, 0.42f, 0.24f));
+            silk.SetFloat("_Cull", 0f);
+            // Its green, not the room's light off a mirror: at any shine the pleats read white.
+            silk.SetFloat("_Smoothness", 0.2f);
+            silk.SetFloat("_EnvironmentReflections", 0f);
+            silk.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+            EditorUtility.SetDirty(silk);
             Mat("Ch6_Fur", new Color(0.42f, 0.3f, 0.2f));
             var fire = Mat("Ch6_Fire", new Color(1f, 0.6f, 0.2f));
             fire.EnableKeyword("_EMISSION");
@@ -571,6 +579,8 @@ namespace YBR.EditorTools
             public Transform[] Leaves;
             public Interactable Bell;
             public Renderer BellRenderer;
+            /// <summary>What swings, and the rope when it is a part of its own (建模's split, N-107).</summary>
+            public Transform BellSwing, BellRope;
         }
 
         /// <summary>
@@ -768,16 +778,66 @@ namespace YBR.EditorTools
         {
             public Transform Room;
             public Transform[] InnerLeaves;
-            public Interactable Chest;
-            public Transform ChestLid;
-            public Transform[] Spectacles;
+            public Interactable PassCurtain;
+            public Transform[] CurtainHalves;
+        }
+
+        /// <summary>
+        /// One half of the green curtain till 建模's comes: a hanging length of pleats, its pivot at the outer top corner, running toward
+        /// the door's middle along +x times <paramref name="side"/>; squeezed in x when drawn aside. Double-sided. Not solid.
+        /// </summary>
+        static Transform CurtainHalf6(string name, Transform under, Vector3 top, float side, float wide, float high)
+        {
+            var hinge = new GameObject(name) { layer = k_IgnoreRaycastLayer };
+            hinge.transform.SetParent(under);
+            hinge.transform.position = top;
+            var model = City2Model(hinge.transform, side < 0f ? "EC2_CurtainR" : "EC2_CurtainL", top, 0f);
+            if (model != null)
+            {
+                foreach (var part in model.GetComponentsInChildren<Transform>())
+                    part.gameObject.layer = k_IgnoreRaycastLayer;
+                return hinge.transform;
+            }
+            const int across = 48, down = 8;
+            var vertices = new List<Vector3>();
+            var uvs = new List<Vector2>();
+            var triangles = new List<int>();
+            for (int j = 0; j <= down; j++)
+                for (int i = 0; i <= across; i++)
+                {
+                    float u = i / (float)across, v = j / (float)down;
+                    // Nine deep pleats, gathered tight at the rail and falling open toward the hem.
+                    vertices.Add(new Vector3(side * u * wide, -v * high, Mathf.Sin(u * Mathf.PI * 18f) * Mathf.Lerp(0.05f, 0.11f, v)));
+                    uvs.Add(new Vector2(u * 3f, v * 4f));
+                }
+            for (int j = 0; j < down; j++)
+                for (int i = 0; i < across; i++)
+                {
+                    int a = j * (across + 1) + i, c = a + across + 1;
+                    if (side > 0f)
+                        triangles.AddRange(new[] { a, c, a + 1, a + 1, c, c + 1 });
+                    else
+                        triangles.AddRange(new[] { a, a + 1, c, a + 1, c + 1, c });
+                }
+            var mesh = new Mesh { name = name };
+            mesh.SetVertices(vertices);
+            mesh.SetUVs(0, uvs);
+            mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            string path = $"Assets/_Project/Art/Graybox/{name}.asset";
+            AssetDatabase.DeleteAsset(path);
+            AssetDatabase.CreateAsset(mesh, path);
+            hinge.AddComponent<MeshFilter>().sharedMesh = mesh;
+            hinge.AddComponent<MeshRenderer>().sharedMaterial = s_Materials["Ch6_GreenCurtain"];
+            return hinge.transform;
         }
 
         /// <summary>
         /// EC_GateRoom (book X: "a small room... the walls of which were studded with emeralds"), 6 x 6 x 7
         /// inside, just behind the gate: floor is the passage, four walls (a 3 m door north to the street
-        /// with two leaves), a roof, a table, EC_SpectacleChest (1.2 x 0.7 x 0.8, open) by the east wall
-        /// and five EC_Spectacles (0.15) in it, hidden until given. Walls solid on the camera's layer.
+        /// with two leaves), a roof, a table, and across the door the green curtain on its gold rail (the commander,
+        /// N-109: in place of the book's chest of spectacles). Walls solid on the camera's layer; the curtain and rail are not solid.
         /// </summary>
         static GateRoomParts BuildGateRoom(Transform city)
         {
@@ -830,70 +890,22 @@ namespace YBR.EditorTools
                     part.enabled = false;
                 DressCity2Room(room.transform, innerLeaves);
             }
-            var chest = new GameObject("EC_SpectacleChest") { layer = k_HouseLayer };
-            chest.transform.SetParent(city);
-            chest.transform.SetPositionAndRotation(OnStreet6(2.1f, 4.9f), Quaternion.Euler(0f, -90f, 0f));
-            var box = Slab("Body", chest.transform, new Vector3(0f, 0.35f, 0f), new Vector3(1.2f, 0.7f, 0.8f), "Ch6_Wood", null, collider: true);
-            box.layer = k_HouseLayer;
-            // The Tripo chest (open, full of spectacles) when it is in: the box keeps the collider, its look goes.
-            var chestModel = City2DoorIn ? City2Model(chest.transform, "EC2_SpectacleChest", chest.transform.position, 270f) : Ch6Model(chest.transform, "EC_SpectacleChest");
-            if (chestModel != null)
-                box.GetComponent<Renderer>().enabled = false;
-            var lid = new GameObject("Lid").transform;
-            lid.SetParent(chest.transform, false);
-            lid.localPosition = new Vector3(0f, 0.7f, -0.4f);
-            lid.localRotation = Quaternion.Euler(-100f, 0f, 0f);       // open
-            Slab("Board", lid, new Vector3(0f, 0.05f, 0.4f), new Vector3(1.2f, 0.1f, 0.8f), "Ch6_Wood").layer = k_HouseLayer;
-            Slab("Lock", chest.transform, new Vector3(0f, 0.55f, 0.42f), new Vector3(0.12f, 0.12f, 0.04f), "EmeraldGold").layer = k_HouseLayer;
-            if (chestModel != null)
+            // The curtain, just south of the wall with the door. Green silk on a gold rail; not solid, F parts it.
+            float curtainZ = room.transform.position.z + half - 0.25f, curtainTop = k_StreetTop + 4.5f;
+            var halves = new[]
             {
-                lid.gameObject.SetActive(false);
-                chest.transform.Find("Lock").gameObject.SetActive(false);
-            }
-            var spectacles = new Transform[5];
-            for (int i = 0; i < 5; i++)
+                CurtainHalf6("Ch6_CurtainWest", room.transform, new Vector3(-1.75f, curtainTop, curtainZ), 1f, 1.75f, 4.45f),
+                CurtainHalf6("Ch6_CurtainEast", room.transform, new Vector3(1.75f, curtainTop, curtainZ), -1f, 1.75f, 4.45f),
+            };
+            if (City2Model(room.transform, "EC2_CurtainRail", new Vector3(0f, curtainTop, curtainZ), 0f) == null)
             {
-                spectacles[i] = Spectacles6(chest.transform, new Vector3(-0.4f + i * 0.2f, 0.72f, 0.1f - (i % 2) * 0.2f), i == 1 ? 0.6f : 1f);
-                spectacles[i].SetParent(city, true);        // handed out by the director, parented to each head
+                var rail = Cyl("CurtainRail", room.transform, room.transform.InverseTransformPoint(new Vector3(0f, curtainTop + 0.04f, curtainZ)), 0.035f, 3.7f, "EmeraldGold", new Vector3(0f, 0f, 90f));
+                rail.layer = k_IgnoreRaycastLayer;
             }
-            var open = Spot("OpenChest", city, OnStreet6(1.4f, 4.9f, 0.8f), Ch6("ch6_prompt_chest"), 3.2f, box.GetComponent<Renderer>());
-            return new GateRoomParts { Room = room.transform, InnerLeaves = innerLeaves, Chest = open, ChestLid = lid, Spectacles = spectacles };
+            var pass = Spot("PassCurtain", city, OnStreet6(0f, curtainZ - 1.2f, 0.9f), Ch6("ch6_prompt_curtain"), 3f, halves[0].GetComponent<Renderer>());
+            return new GateRoomParts { Room = room.transform, InnerLeaves = innerLeaves, PassCurtain = pass, CurtainHalves = halves };
         }
 
-        /// <summary>EC_Spectacles: two green lenses and a gold band, 0.15 m wide (scaled for Toto); origin between the lenses, not solid; hidden until given.</summary>
-        static Transform Spectacles6(Transform under, Vector3 local, float scale)
-        {
-            var root = new GameObject("EC_Spectacles") { layer = k_IgnoreRaycastLayer };
-            root.transform.SetParent(under, false);
-            root.transform.localPosition = local;
-            root.transform.localScale = Vector3.one * scale;
-            // The city's own pair (ec_door.py): its origin is between the lenses, and it looks along the root's +z.
-            if (City2DoorIn)
-            {
-                var pair = City2Model(root.transform, "EC2_Spectacles", root.transform.position, 0f);
-                pair.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
-                foreach (var child in root.GetComponentsInChildren<Transform>(true))
-                    child.gameObject.layer = k_IgnoreRaycastLayer;
-                root.SetActive(false);
-                return root.transform;
-            }
-            // The Tripo pair (0.15 wide, origin under it): lifted so the lenses sit where the boxes' did.
-            var tripo = Ch6Model(root.transform, "EC_Spectacles");
-            if (tripo != null)
-            {
-                tripo.transform.localPosition = new Vector3(0f, -0.025f, -0.06f);
-                foreach (var child in root.GetComponentsInChildren<Transform>(true))
-                    child.gameObject.layer = k_IgnoreRaycastLayer;
-                root.SetActive(false);
-                return root.transform;
-            }
-            foreach (float x in new[] { -0.04f, 0.04f })
-                Slab("Lens", root.transform, new Vector3(x, 0f, 0f), new Vector3(0.065f, 0.045f, 0.012f), "EmeraldGlass").layer = k_IgnoreRaycastLayer;
-            Slab("Bridge", root.transform, new Vector3(0f, 0f, 0f), new Vector3(0.02f, 0.01f, 0.01f), "EmeraldGold").layer = k_IgnoreRaycastLayer;
-            Slab("Band", root.transform, new Vector3(0f, 0f, -0.08f), new Vector3(0.17f, 0.008f, 0.16f), "EmeraldGold").layer = k_IgnoreRaycastLayer;
-            root.SetActive(false);
-            return root.transform;
-        }
 
         // ---------------------------------------------------------------- The street and the square (book XI)
 
@@ -1084,6 +1096,10 @@ namespace YBR.EditorTools
             CartLook(handcart, 0f, "EC2_Handcart");
             CartLook(StoneProp("EC_PopcornCart", furniture, OnStreet6(-9f, 55f), 40f, new Vector3(1.6f, 0.9f, 0.9f), "Ch6_Wood"), 0f, "EC2_PopcornCart");
             CartLook(StoneProp("EC_HatCart", furniture, OnStreet6(9.5f, 66f), -130f, new Vector3(1.6f, 0.9f, 0.9f), "Ch6_Wood"), 0f, "EC2_HatCart");
+            // Each kind of person at most once in the city (the user, N-110): every model in the folder but the seller's and the child's, as they are delivered (ART-247 to 258).
+            // SK_CitizenF stays out till the hand on her back is gone (建模审查 A1); take it off this list then.
+            var folk = new Queue<string>(System.IO.Directory.GetFiles($"{k_CharacterArt}/Citizen", "SK_*.fbx").Select(System.IO.Path.GetFileNameWithoutExtension)
+                .Where(n => n != "SK_Child" && n != "SK_CitizenM" && n != "SK_CitizenF").OrderBy(n => n).Select(n => "Citizen/" + n));
             // Citizens (EC_Citizen_M / _F), about the street and the square; the director moves them off when the Lion comes.
             var people = new GameObject("Citizens").transform;
             people.SetParent(city);
@@ -1093,10 +1109,13 @@ namespace YBR.EditorTools
                 (-11f, 62f, false), (13f, 60f, true), (-12f, 58f, true), (7f, 55f, false), (-7f, 60.5f, false), (10.5f, 62.5f, true), (-10.5f, 64f, true), (12f, 62f, false) })
             {
                 // They walk (the commander, 2026-10-30): an agent each at an easy 1 m/s; the director sends them about.
+                // Whoever stands comes first; walkers only once there are more kinds than standing places.
+                if (folk.Count <= k_Standers6.Length)
+                    break;
                 var citizen = Person6(male ? "EC_Citizen_M" : "EC_Citizen_F", people, OnStreet6(x, z), Range(0f, 360f), male ? 1.7f : 1.6f, male ? "Ch6_GreenClothDark" : "Ch6_GreenCloth", true);
                 SetFloat(citizen.Root.GetComponent<CompanionFollower>(), "m_WalkSpeed", 1f);
                 citizen.Root.GetComponent<NavMeshAgent>().speed = 1f;
-                citizens.Add(WithFigure6(citizen, male ? "Citizen/SK_CitizenM" : "Citizen/SK_CitizenF", male ? 1.7f : 1.6f));
+                citizens.Add(WithFigure6(citizen, folk.Dequeue(), male ? 1.7f : 1.6f));
             }
 
             // People who have stopped: at a shop window, in twos on the square. They turn to look as she passes and, as
@@ -1105,7 +1124,9 @@ namespace YBR.EditorTools
             var hellos = new List<Interactable>();
             foreach (var (x, z, yaw, male, greet) in k_Standers6)
             {
-                var person = WithFigure6(Person6(male ? "EC_Stander_M" : "EC_Stander_F", people, OnStreet6(x, z), yaw, male ? 1.7f : 1.6f, male ? "Ch6_GreenClothDark" : "Ch6_GreenCloth", false), male ? "Citizen/SK_CitizenM" : "Citizen/SK_CitizenF", male ? 1.7f : 1.6f);
+                if (folk.Count == 0)
+                    break;
+                var person = WithFigure6(Person6(male ? "EC_Stander_M" : "EC_Stander_F", people, OnStreet6(x, z), yaw, male ? 1.7f : 1.6f, male ? "Ch6_GreenClothDark" : "Ch6_GreenCloth", false), folk.Dequeue(), male ? 1.7f : 1.6f);
                 standers.Add(person.Root);
                 if (greet)
                     hellos.Add(Spot("Hello", people, OnStreet6(x, z, 1.1f), Ch6("ch6_prompt_hello"), 2.4f, person.Body));
@@ -1238,6 +1259,15 @@ namespace YBR.EditorTools
             public Transform GreatHead, OzEyes, OzJaw, LovelyLady, TerribleBeast, BallOfFire;
             public Light OzLight;
             public Camera Tableau;
+            /// <summary>The Throne Room's door, always shut but for someone going through (the user, N-113, N-117), and what keeps her from slipping in.</summary>
+            public Transform[] ThroneLeaves;
+            public Interactable AskThrone;
+            public GameObject ThroneBar;
+            public ParticleSystem OzFire, OzSmoke;
+            public Light OzFireLight;
+            /// <summary>Invisible, round the screen until Oz is found out (the user, N-118); where the emerald behind it goes.</summary>
+            public GameObject ScreenWall;
+            public Transform EmeraldBehindScreen;
         }
 
         /// <summary>
@@ -1499,6 +1529,16 @@ namespace YBR.EditorTools
                     hinge.transform.localRotation = Quaternion.Euler(0f, side * 100f, 0f);
                 }
             }
+            // The leaves: built standing open so the NavMesh is baked clear through the doorway, and left out of the bake; the director shuts them at the start.
+            parts.ThroneLeaves = new[] { throneGate.transform.Find("ThroneDoorLeaf_Left"), throneGate.transform.Find("ThroneDoorLeaf_Right") };
+            foreach (var leaf in parts.ThroneLeaves)
+                leaf.gameObject.AddComponent<Unity.AI.Navigation.NavMeshModifier>().ignoreFromBuild = true;
+            // Solid to her only (a physics collider on the ignored layer is not baked and the agents don't feel it): on except while she herself goes in.
+            var throneBar = Slab("ThroneBar", throneGate.transform, new Vector3(0f, 2f, -0.7f), new Vector3(5f, 4f, 0.3f), null, null, collider: true);
+            throneBar.GetComponent<Renderer>().enabled = false;
+            throneBar.layer = k_IgnoreRaycastLayer;
+            parts.ThroneBar = throneBar;
+            parts.AskThrone = Spot("AskThrone", throneGate.transform, throneGate.transform.position + new Vector3(0f, 0.9f, -1.6f), Ch6("ch6_prompt_throne"), 2.8f, null);
             var ceiling = Cyl("Ceiling", throneRoom.transform, new Vector3(0f, k_ThroneRoomHeight + 0.2f, 0f), k_ThroneRoomRadius + 0.4f, 0.4f, "EmeraldDark");
             ceiling.layer = k_HouseLayer;
             var ceilingBox = ceiling.AddComponent<BoxCollider>();
@@ -1647,6 +1687,15 @@ namespace YBR.EditorTools
             // The Tripo screen (ART-164) when it is in: the box keeps its collider, its look goes.
             if ((City2DoorIn ? City2Model(screen, "EC2_Screen", screen.position, 180f - screen.eulerAngles.y) : Ch6Model(screen, "EC_Screen")) != null)
                 screen.Find("Body").GetComponent<Renderer>().enabled = false;
+            // She can't go near it till Oz is found out (the user, N-118): an invisible wall round it, on her layer only, and behind it the place for the emerald.
+            var screenWall = new GameObject("ScreenWall") { layer = k_IgnoreRaycastLayer };
+            screenWall.transform.SetParent(throneRoom.transform);
+            screenWall.transform.SetPositionAndRotation(screen.position, screen.rotation);
+            var screenBox = screenWall.AddComponent<BoxCollider>();
+            screenBox.center = new Vector3(0f, 2f, 0f);
+            screenBox.size = new Vector3(6f, 4f, 6f);
+            parts.ScreenWall = screenWall;
+            parts.EmeraldBehindScreen = Marker("EmeraldBehindScreen", throneRoom.transform, screen.position + screenAt.normalized * 1.2f);
 
             // The four shapes of Oz (book XI), each hidden until its day.
             var oz = new GameObject("Oz").transform;
@@ -1703,6 +1752,46 @@ namespace YBR.EditorTools
             parts.OzJaw = jaw;
             parts.OzLight = RoomLight6("OzLight", head.transform, head.transform.position + new Vector3(0f, 1.6f, -1.5f), 16f, 3f, new Color(0.75f, 1f, 0.8f));
             head.SetActive(false);
+            // What he comes and goes in (the user, N-113): a great fire high over the throne, then smoke round the Head. Neither solid.
+            var ozFire = WitchSmoke(oz, "Ch6_OzFlame");
+            ozFire.name = "OzFire";
+            ozFire.transform.position = OnStreet6(0f, throneZ - 1.5f, 5.4f);
+            var flame = ozFire.main;
+            flame.loop = true;
+            flame.startLifetime = new ParticleSystem.MinMaxCurve(0.7f, 1.3f);
+            flame.startSpeed = new ParticleSystem.MinMaxCurve(0.8f, 2.4f);
+            flame.startSize = new ParticleSystem.MinMaxCurve(2.2f, 4.4f);
+            flame.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.62f, 0.14f, 1f), new Color(0.95f, 0.26f, 0.04f, 1f));
+            flame.gravityModifier = -0.12f;
+            flame.maxParticles = 400;
+            var flameRate = ozFire.emission;
+            flameRate.SetBursts(new ParticleSystem.Burst[0]);
+            flameRate.rateOverTime = 240f;
+            var flameShape = ozFire.shape;
+            flameShape.shapeType = ParticleSystemShapeType.Sphere;
+            flameShape.radius = 2.1f;
+            var flameFade = ozFire.colorOverLifetime;
+            var flameKeys = new Gradient();
+            flameKeys.SetKeys(new[] { new GradientColorKey(new Color(1f, 0.95f, 0.75f), 0f), new GradientColorKey(new Color(0.7f, 0.22f, 0.08f), 1f) },
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.15f), new GradientAlphaKey(0f, 1f) });
+            flameFade.color = flameKeys;
+            parts.OzFire = ozFire;
+            parts.OzFireLight = RoomLight6("OzFireLight", ozFire.transform, ozFire.transform.position, 22f, 0f, new Color(1f, 0.6f, 0.25f));
+            var ozSmoke = WitchSmoke(oz, "Ch6_OzSmoke");
+            ozSmoke.name = "OzSmoke";
+            ozSmoke.transform.position = OnStreet6(0f, throneZ - 0.6f, 1.6f);
+            var smokeMain = ozSmoke.main;
+            smokeMain.loop = true;
+            smokeMain.startSize = new ParticleSystem.MinMaxCurve(1.4f, 3f);
+            smokeMain.startSpeed = new ParticleSystem.MinMaxCurve(0.5f, 1.4f);
+            smokeMain.startLifetime = new ParticleSystem.MinMaxCurve(2f, 3.4f);
+            smokeMain.maxParticles = 300;
+            var smokeRate = ozSmoke.emission;
+            smokeRate.SetBursts(new ParticleSystem.Burst[0]);
+            smokeRate.rateOverTime = 45f;
+            var smokeShape = ozSmoke.shape;
+            smokeShape.radius = 1.6f;
+            parts.OzSmoke = ozSmoke;
 
             var lady = Person6("OZ_LovelyLady", oz, OnStreet6(0f, throneZ - 1.2f, daisTop), 180f, 1.8f, "Ch6_Veil", false);
             foreach (float side in new[] { -1f, 1f })

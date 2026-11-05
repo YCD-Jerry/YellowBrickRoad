@@ -655,6 +655,90 @@ MonoBehaviour:
     m_Key: ch6_narr_day_lion
     m_Metadata:
       m_Items: []
+  - m_Id: 3017735930896384
+    m_Key: ch6_narr_curtain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3017736065114112
+    m_Key: ch6_narr_lady_3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3017736065114113
+    m_Key: ch6_narr_lady_4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3017736065114114
+    m_Key: ch6_narr_beast_3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3017736065114115
+    m_Key: ch6_narr_beast_4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3017736065114116
+    m_Key: ch6_narr_fire_3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3017736065114117
+    m_Key: ch6_narr_fire_4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3017736065114118
+    m_Key: ch6_obj_curtain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3017736065114119
+    m_Key: ch6_prompt_curtain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3017736065114120
+    m_Key: ch6_hint_curtain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3017736065114121
+    m_Key: ch6_prompt_throne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3017736065114122
+    m_Key: ch6_narr_throne_bell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3017736065114123
+    m_Key: ch6_chat_001
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3017736065114124
+    m_Key: ch6_chat_002
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3017736065114125
+    m_Key: ch6_chat_003
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3017736065114126
+    m_Key: ch6_chat_004
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3017736065114127
+    m_Key: ch6_chat_005
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3017736065114128
+    m_Key: ch6_chat_006
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3017736065114129
+    m_Key: ch6_chat_007
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3017736065114130
+    m_Key: ch6_chat_008
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3017736065114131
+    m_Key: ch6_chat_009
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

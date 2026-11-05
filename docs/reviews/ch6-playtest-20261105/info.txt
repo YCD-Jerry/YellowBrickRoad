@@ -1,0 +1,20 @@
+m_HallWaits 3
+m_GateWaits 3
+m_GateLeaves 2
+m_InnerLeaves 2
+m_PalaceLeaves 2
+empty: m_BellRope
+m_CurtainHalves 2
+m_ThroneLeaves 2
+m_Citizens 0
+m_CitizenWalks 41
+m_MaidWalks 5
+m_Standers 0
+m_Hellos 0
+m_AudienceArt 3
+m_EndArt 2
+EC_Citizen_M 0
+EC_Citizen_F 0
+EC_Stander_M 0
+EC_Stander_F 0
+door (0.0, 0.1, 93.0) stand (0.0, 0.1, 108.5) head (0.0, 3.3, 112.8)
