@@ -22,6 +22,7 @@ TARGET = -22.0
 
 # (chapter folder, output name, audition-room id, why)
 TABLE = [
+    ("Ch0", "MUS-C0_lonelyhood", "lonelyhood", "Jerry's pick for the prologue (Kansas): replaces the intro and fetch cues in Chapter 0 only; the main menu still plays MUS-01"),
     ("Ch1", "MUS-C1_teddy_bear_waltz", "teddy_bear_waltz", "Jerry's pick for Chapter 1"),
     ("Ch2", "MUS-C2_path_to_lake_land", "path_to_lake_land", "Chapter 2: the three he had not turned down were Cattails, Path to Lake Land, The Field of Dreams"),
     ("Ch3", "MUS-C3b_willow_and_the_light", "willow_light", "Chapter 3 story cue (MUS-06): the forest"),
@@ -29,6 +30,12 @@ TABLE = [
     ("Ch4", "MUS-C4_lord_of_the_land", "lord_of_land", "Jerry's pick for Chapter 4"),
     ("Ch5", "MUS-C5_immersed", "immersed", "Chapter 5: his alternate pick"),
     ("Ch6", "MUS-C6_court_of_the_queen", "court_queen", "Jerry's pick for Chapter 6"),
+    # Chapter 7 asks for its music by these full names (the Wicked Witch's chapter has five moods, not two cues); CC0 where there was one.
+    ("Ch7", "MUS-70_wasteland", "desert_plains", "Chapter 7: the waste before the castle (CC0, Snabisch)"),
+    ("Ch7", "MUS-71_raid", "bleeding_out", "Chapter 7: wolves, crows, bees coming (CC0, Brandon Morris)"),
+    ("Ch7", "MUS-72_castle_quiet", "creepy_forest", "Chapter 7: inside the castle, quiet (CC0, Brandon Morris); Jerry moved it to Chapter 7"),
+    ("Ch7", "MUS-73_battle", "majestic_hills", "Chapter 7: the showdown (Kevin MacLeod, CC BY 4.0)"),
+    ("Ch7", "MUS-74_victory", "eternal_hope", "Chapter 7: after the witch melts (Kevin MacLeod, CC BY 4.0)"),
 ]
 
 
@@ -39,7 +46,10 @@ def loudness(path):
 
 
 def main():
+    only = sys.argv[1:]      # e.g. MUS-7: only the files whose name starts with one of these
     for folder, name, tid, why in TABLE:
+        if only and not any(name.startswith(o) for o in only):
+            continue
         src = next((os.path.join(SRC, f) for f in os.listdir(SRC) if os.path.splitext(f)[0] == tid), None)
         if not src:
             sys.exit(f"missing {tid} in {SRC}: run bgm_audition/fetch.py")
