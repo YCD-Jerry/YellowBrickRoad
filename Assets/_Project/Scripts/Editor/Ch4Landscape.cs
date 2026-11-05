@@ -3,6 +3,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using YBR.Gameplay;
+using YBR.WorldMap;
 
 namespace YBR.EditorTools
 {
@@ -454,16 +455,19 @@ namespace YBR.EditorTools
             BuildGulfWalls(root, k_Gulf1, 31, rock, black, saved, ref wallTriangles);
             BuildGulfWalls(root, k_Gulf2, 32, rock, black, saved, ref wallTriangles);
 
-            var land = Show("FarLand", root, FarLandMesh(), s_Materials["Ch4_ForestFloor"], saved);
+            var land = Show("FarLand", root, Ch4Joined ? MeshClip.ToBand(FarLandMesh(), root, new LandFrame { HasNorth = true, North = WorldLayout.Get(4).Exit.y }) : FarLandMesh(), s_Materials["Ch4_ForestFloor"], saved);
             land.GetComponent<MeshRenderer>().receiveShadows = false;
-            Show("FarBank", root, FarBankMesh(), s_Materials["Ch4_ForestFloor"], saved);
-            Show("FarRoad", root, FarRoadMesh(), s_Materials["Ch4_FarRoad"], saved);
-            BuildCh5FarView(root);
+            if (!Ch4Joined)
+            {
+                Show("FarBank", root, FarBankMesh(), s_Materials["Ch4_ForestFloor"], saved);
+                Show("FarRoad", root, FarRoadMesh(), s_Materials["Ch4_FarRoad"], saved);
+                BuildCh5FarView(root);
+            }
             if (s_RoadEndKind != null)
                 BuildRoadEnds(root, s_RoadEndKind.GetComponent<MeshRenderer>().sharedMaterials, RoadModule($"{k_RoadModels}/SM_RoadYellow.fbx"), AssetDatabase.LoadAssetAtPath<GameObject>($"{k_RoadModels}/SM_RoadYellow.fbx").GetComponentInChildren<MeshRenderer>().sharedMaterials, saved);
-            if (k_Ch4FarScenery)
+            if (k_Ch4FarScenery && !Ch4Joined)
                 Show("FarCrowns", root, RidgeMesh("Ch4_FarCrowns", 150f, 24f, 7f, 7f, 5, 262f), FarSilhouette("Ch4_FarCrowns", new Color(0.1f, 0.2f, 0.14f)), saved);
-            if (k_Ch4FarScenery)
+            if (k_Ch4FarScenery && !Ch4Joined)
                 Show("FarHills", root, RidgeMesh("Ch4_FarHills", 330f, 56f, 14f, 22f, 9, 400f), FarSilhouette("Ch4_FarHills", new Color(0.16f, 0.26f, 0.24f)), saved);
 
             // ---- The woods past the land's edge ----
@@ -492,6 +496,8 @@ namespace YBR.EditorTools
                         MergeTree(new Vector3(side * ax + Range(-2.5f, 2.5f), 0f, z + GulfShift(side * ax) + Range(-2.5f, 2.5f)), side, z > 36f && ax < 95f ? "_LOD1" : "_LOD2");
             void MergeTree(Vector3 at, float side, string level)
             {
+                if (Ch4Joined && at.z > WorldLayout.Get(4).Exit.y)
+                    return;
                 var tree = trees.Tree(at, 1.25f);
                 if (tree == null)
                     return;

@@ -61,6 +61,9 @@ namespace YBR.EditorTools
 
         static Vector2[] s_Ch4RoadSouth, s_Ch4RoadMid, s_Ch4RoadNorth;
 
+        /// <summary>Building the tile with Chapter 5 on the map (N-100): past the seam everything is Chapter 5's, and N-65's stand-ins for it are not made.</summary>
+        static bool Ch4Joined => TileExport.IsBuilding && WorldLayout.FifthOnMap;
+
         [MenuItem("YBR/Build/Chapter 4 (The Cowardly Lion)")]
         public static void BuildChapter4() => BuildChapter4(false);
 
@@ -78,9 +81,9 @@ namespace YBR.EditorTools
             ScarecrowMaterials();
             Ch3Materials();         // the notch's heartwood is Chapter 3's material
             Ch4Materials();
-            s_Ch4RoadSouth = Curve(TileExport.SeamRoad(k_Ch4RoadSouthBends));   // the road over the south seam (Chapter 3's)
+            s_Ch4RoadSouth = Curve(TileExport.SeamRoad(k_Ch4RoadSouthBends, toExit: false));   // the road over the south seam (Chapter 3's)
             s_Ch4RoadMid = Curve(k_Ch4RoadMidBends);
-            s_Ch4RoadNorth = Curve(k_Ch4RoadNorthBends);
+            s_Ch4RoadNorth = Curve(TileExport.SeamRoad(k_Ch4RoadNorthBends, toEntry: false));  // on the map it goes on over the north seam (Chapter 5's)
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             SetupLighting(out var sun);
@@ -104,7 +107,7 @@ namespace YBR.EditorTools
             s_Ch4RoadEnds.Clear();
             s_RoadEndKind = BrickRoad("Yellow", paths, WholeModules(s_Ch4RoadSouth, false, true), 0.055f);
             BrickRoad("Yellow", paths, WholeModules(s_Ch4RoadMid, true, true), 0.055f);
-            BrickRoad("Yellow", paths, WholeModules(s_Ch4RoadNorth, true, true), 0.055f);
+            BrickRoad("Yellow", paths, WholeModules(s_Ch4RoadNorth, true, !Ch4Joined), 0.055f);
             BuildDeadBranches(paths, s_Ch4RoadSouth, 90, 61);
             BuildDeadBranches(paths, s_Ch4RoadMid, 24, 62);
             Transform Spot4(string name, Vector2 at) => Marker(name, paths, OnGround4(at.x, at.y));
@@ -126,8 +129,10 @@ namespace YBR.EditorTools
             // The hidden emerald (N-90): among the roots of the great tree, on the side away from the road; still there when the tree has gone. No collider.
             HideEmerald(forest, OnGround4(6.7f, 10.8f, 0.2f), 4);
             var bridge = BuildBridgeTree(forest, k_BridgeTreeBase, k_BridgeTreeLength, k_Gulf2, Ch4("ch4_prompt_chop_tree"), Ch4("ch4_prompt_chop_root"));
-            BuildRiver(forest);
-            var glint = BuildFarEmeraldCity(forest, k_Ch4EmeraldSpot);
+            // Joined to Chapter 5 (N-100) the river and the city are its own, real ones.
+            if (!Ch4Joined)
+                BuildRiver(forest);
+            var glint = Ch4Joined ? new List<Renderer>() : BuildFarEmeraldCity(forest, k_Ch4EmeraldSpot);
             BuildDeepSunShafts(forest);
             BuildDarkWoods(environment.transform);
             BuildDeepForest(forest, Ch4Bare, -60f, k_Ch4ForestEnd, s_Ch4RoadMid, 23);

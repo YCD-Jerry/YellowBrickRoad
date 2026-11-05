@@ -50,6 +50,9 @@ namespace YBR.EditorTools
         static float Ch4Ground(float x, float z)
         {
             float g = OzLand.GroundHeight(x, z) - GulfDip(k_Gulf1, x, z) - GulfDip(k_Gulf2, x, z);
+            // The brook's dip isn't hills, so the frame leaves it; Chapter 5's land past the seam has none (N-100: 0.65 m at x 11).
+            if (OzLand.Frame.HasNorth)
+                g += OzLand.BrookDip(x, z) * (1f - OzLand.Frame.NorthScale(z));
             if (z <= k_RiverNear)
                 return g;
             if (z < k_RiverFull)

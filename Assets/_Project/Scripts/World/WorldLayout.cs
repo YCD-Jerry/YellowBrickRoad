@@ -156,7 +156,7 @@ namespace YBR.WorldMap
         /// Catmull-Rom curve runs exactly straight over the last 6 m and the next chapter's road picks it up.
         /// Bends that do not reach a seam (side roads) come back unchanged.
         /// </summary>
-        public static Vector2[] SeamRoad(int chapter, IReadOnlyList<Vector2> bends)
+        public static Vector2[] SeamRoad(int chapter, IReadOnlyList<Vector2> bends, bool toEntry = true, bool toExit = true)
         {
             var c = Get(chapter);
             // A bend kept just past the straight's far end made a kink (the user, 2026-10-28: "断层", between
@@ -164,7 +164,7 @@ namespace YBR.WorldMap
             // so the curve has at least 6 m to ease into the straight.
             const float clear = 3f * SeamStraight;
             var points = new List<Vector2>(bends);
-            if (c.HasEntry)
+            if (c.HasEntry && toEntry)
             {
                 points.RemoveAll(p => Vector2.Dot(p - c.Entry, c.Travel) < (c.ShortEntry ? k_ShortClear : clear));
                 if (c.ShortEntry)
@@ -172,7 +172,7 @@ namespace YBR.WorldMap
                 else
                     points.InsertRange(0, new[] { c.Entry, c.Entry + c.Travel * SeamStraight, c.Entry + c.Travel * 2f * SeamStraight });
             }
-            if (c.HasExit)
+            if (c.HasExit && toExit)
             {
                 points.RemoveAll(p => Vector2.Dot(c.Exit - p, c.Travel) < (c.ShortExit ? k_ShortClear : clear));
                 if (c.ShortExit)

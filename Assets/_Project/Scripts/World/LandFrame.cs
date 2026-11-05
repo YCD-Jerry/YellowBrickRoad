@@ -35,6 +35,10 @@ namespace YBR.Gameplay
             return k;
         }
 
+        /// <summary>How much of the hills the north seam alone leaves at z.</summary>
+        public float NorthScale(float z) =>
+            HasNorth ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(North, North - (BandNorth > 0f ? BandNorth : Band), z)) : 1f;
+
         /// <summary>Whether z lies between the seams (a margin past them counts as outside).</summary>
         public bool Contains(float z, float margin = 0f) =>
             (!HasSouth || z >= South + margin) && (!HasNorth || z <= North - margin);

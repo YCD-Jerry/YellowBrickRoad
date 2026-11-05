@@ -97,7 +97,7 @@ namespace YBR.EditorTools
         }
 
         /// <summary>The road crossing the seams, with the straight ends the next chapter picks up (only while building a tile).</summary>
-        public static Vector2[] SeamRoad(Vector2[] bends) => IsBuilding ? WorldLayout.SeamRoad(Building, bends) : bends;
+        public static Vector2[] SeamRoad(Vector2[] bends, bool toEntry = true, bool toExit = true) => IsBuilding ? WorldLayout.SeamRoad(Building, bends, toEntry, toExit) : bends;
 
         /// <summary>Finish a tile: see the class summary. Logs what it took out and every reference left pointing at it.</summary>
         public static void SaveTile(Scene scene, int chapter)
