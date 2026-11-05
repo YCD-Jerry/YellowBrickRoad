@@ -1,0 +1,1 @@
+Quadling=True Kansas=True EmeraldCity=True Country=True Balloon=True Crowd=True Tricks=True SewTable=True Em=True Henry=True Glinda=True | null refs 0:  | emerald ch6_screen at (5.43, 0.89, 111.47) | emerald ch6 at (12.20, 0.34, 64.40) 

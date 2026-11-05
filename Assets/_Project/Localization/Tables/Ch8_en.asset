@@ -1,0 +1,1397 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Ch8_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: 42c3ca6da963b044ba1d5bc73aff684b, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 1085267968
+    m_Localized: "Chapter Eight \xB7 Home Again"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1194319872
+    m_Localized: Scarecrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1198514176
+    m_Localized: Tin Woodman
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1198514177
+    m_Localized: Lion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708480
+    m_Localized: Guardian of the Gates
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708481
+    m_Localized: Soldier with the Green Whiskers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708482
+    m_Localized: The Green Girl
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708483
+    m_Localized: Oz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708484
+    m_Localized: A Voice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708485
+    m_Localized: King of the Monkeys
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708486
+    m_Localized: Glinda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708487
+    m_Localized: Soldier Girl
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708488
+    m_Localized: Aunt Em
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708489
+    m_Localized: Uncle Henry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708490
+    m_Localized: The People
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708491
+    m_Localized: The Monkeys set them down gently at the gate of the Emerald City.
+      The King bowed low to Dorothy, and flew away with all his band.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708492
+    m_Localized: Ring the bell at the gate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708493
+    m_Localized: The bell hangs beside the gate.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708494
+    m_Localized: What! Are you back again?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708495
+    m_Localized: Do you not see us?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708496
+    m_Localized: But I thought you had gone to visit the Wicked Witch of the West.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708497
+    m_Localized: We did visit her.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708498
+    m_Localized: And she let you go again?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708499
+    m_Localized: She could not help it, for she is melted.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708500
+    m_Localized: Melted! Well, that is good news, indeed. Who melted her?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708501
+    m_Localized: It was Dorothy.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708502
+    m_Localized: Good gracious!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708503
+    m_Localized: He bowed very low indeed before her, and drew the green curtain
+      aside with his own hand.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708504
+    m_Localized: Green again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708505
+    m_Localized: The Guardian of the Gates told the news. Dorothy had melted the
+      Wicked Witch of the West! The people came out of their houses and followed
+      behind them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708506
+    m_Localized: The last time, they hid from the Lion.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708507
+    m_Localized: I would rather they hid. So many people looking at me makes my knees
+      shake.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708508
+    m_Localized: Go to the Palace of Oz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708509
+    m_Localized: You have come back. Go in; there is no need to wait. I will send
+      the news straight to Oz.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708510
+    m_Localized: Your old room is ready. Come, and rest until the Great Oz is ready
+      to receive you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708511
+    m_Localized: Go back to your room
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708512
+    m_Localized: Follow the green girl.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708513
+    m_Localized: Rest on the bed (press F)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708514
+    m_Localized: Go to the bed and press F.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708515
+    m_Localized: They thought the Great Wizard would send for them at once, but he
+      did not. They had no word from him the next day, nor the next, nor the next.
+      The waiting was tiresome, and at last they grew vexed that Oz should treat
+      them so, after sending them to such hardship.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708516
+    m_Localized: 'So the Scarecrow at last asked the green girl to take a message:
+      if Oz did not see them at once they would call the Winged Monkeys, and find
+      out whether he kept his promises. The Wizard was so frightened that he sent
+      word for them to come to the Throne Room at four minutes after nine the next
+      morning.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708517
+    m_Localized: They passed a sleepless night. Dorothy fell asleep only once, and
+      then she dreamed she was in Kansas, where Aunt Em was telling her how glad
+      she was to have her little girl at home again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708518
+    m_Localized: It is nine o'clock. At four minutes after nine he will receive you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708519
+    m_Localized: Go to the Throne Room (press F)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708520
+    m_Localized: The Throne Room is behind the door north of the hall.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708521
+    m_Localized: There was no one at all in the room. No Head, no Lady, no Beast,
+      no Ball of Fire. The stillness of the empty room was more dreadful than any
+      of the forms they had seen Oz take.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708522
+    m_Localized: I am Oz, the Great and Terrible. Why do you seek me?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708523
+    m_Localized: Where are you?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708524
+    m_Localized: I am everywhere, but to the eyes of common mortals I am invisible.
+      I will now seat myself upon my throne, that you may converse with me.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708525
+    m_Localized: Walk up to the throne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708526
+    m_Localized: The Voice seems to come from the throne.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708527
+    m_Localized: We have come to claim our promise, O Oz.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708528
+    m_Localized: What promise?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708529
+    m_Localized: You promised to send me back to Kansas when the Wicked Witch was
+      destroyed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708530
+    m_Localized: And you promised to give me brains.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708531
+    m_Localized: And you promised to give me a heart.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708532
+    m_Localized: And you promised to give me courage.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708533
+    m_Localized: Is the Wicked Witch really destroyed?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708534
+    m_Localized: Yes. I melted her with a bucket of water.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708535
+    m_Localized: Dear me, how sudden! Well, come to me tomorrow, for I must have
+      time to think it over.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708536
+    m_Localized: You've had plenty of time already.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708537
+    m_Localized: We shan't wait a day longer.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708538
+    m_Localized: You must keep your promises to us!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708539
+    m_Localized: The Lion thought it might be as well to frighten the Wizard, so
+      he gave a large, loud roar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708540
+    m_Localized: Toto jumped away in alarm and tipped over the screen in the corner.
+      It fell with a crash, and they looked that way, and all of them were filled
+      with wonder.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708541
+    m_Localized: For there, in just the spot the screen had hidden, stood a little
+      old man, with a bald head and a wrinkled face, who seemed to be as much surprised
+      as they were.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708542
+    m_Localized: Who are you?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708543
+    m_Localized: I am Oz, the Great and Terrible. But don't strike me, please don't,
+      and I'll do anything you want me to.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708544
+    m_Localized: I thought Oz was a great Head.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708545
+    m_Localized: And I thought Oz was a lovely Lady.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708546
+    m_Localized: And I thought Oz was a terrible Beast.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708547
+    m_Localized: And I thought Oz was a Ball of Fire.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708548
+    m_Localized: No, you are all wrong. I have been making believe.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708549
+    m_Localized: Making believe! Are you not a Great Wizard?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708550
+    m_Localized: Hush, my dear. Don't speak so loud, or you will be overheard, and
+      I should be ruined. I'm supposed to be a Great Wizard.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708551
+    m_Localized: And aren't you?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708552
+    m_Localized: Not a bit of it, my dear; I'm just a common man.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708553
+    m_Localized: You're more than that. You're a humbug.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708554
+    m_Localized: Exactly so! I am a humbug.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708555
+    m_Localized: But this is terrible. How shall I ever get my heart?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708556
+    m_Localized: Or I my courage?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708557
+    m_Localized: Or I my brains?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708558
+    m_Localized: My dear friends, I pray you not to speak of these little things.
+      Think of me, and the terrible trouble I'm in at being found out.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708559
+    m_Localized: But I don't understand. How was it that you appeared to me as a
+      great Head?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708560
+    m_Localized: That was one of my tricks. Step this way, please, and I will tell
+      you all about it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708561
+    m_Localized: Follow Oz behind where the screen stood
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708562
+    m_Localized: He is in the corner behind where the screen stood.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708563
+    m_Localized: This Head is many thicknesses of paper, and I painted the face.
+      I hung it from the ceiling by a wire, stood behind the screen and pulled a
+      thread, to make the eyes move and the mouth open.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708564
+    m_Localized: But how about the voice?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708565
+    m_Localized: Oh, I am a ventriloquist. I can throw the sound of my voice wherever
+      I wish.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708566
+    m_Localized: 'Here is the Lady''s dress and mask. Your terrible Beast is nothing
+      but a lot of skins sewn together, with slats to keep their sides out. And the
+      Ball of Fire I hung up too: a ball of cotton, and when oil is poured on it,
+      it burns fiercely.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708567
+    m_Localized: Really, you ought to be ashamed of yourself for being such a humbug.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708568
+    m_Localized: I am, I certainly am. But it was the only thing I could do. Sit
+      down, please, there are plenty of chairs, and I will tell you my story.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708569
+    m_Localized: I was born in Omaha.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708570
+    m_Localized: Why, that isn't very far from Kansas!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708571
+    m_Localized: No, but it's farther from here. When I grew up I became a ventriloquist.
+      I can imitate any kind of a bird or beast.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708572
+    m_Localized: Here he mewed so like a kitten that Toto pricked up his ears and
+      looked everywhere to see where she was.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708573
+    m_Localized: After a time I tired of that, and became a balloonist, going up
+      on circus day to draw the crowd. One day the ropes got twisted, so that I couldn't
+      come down. It went up above the clouds, and a current of air carried it for
+      a day and a night.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708574
+    m_Localized: On the morning of the second day I found the balloon floating over
+      a strange and beautiful country. The people, seeing me come from the clouds,
+      thought I was a great Wizard. Of course I let them think so, because they were
+      afraid of me, and promised to do anything I wished.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708575
+    m_Localized: Just to amuse myself, and keep the good people busy, I ordered them
+      to build this City, and my Palace. As the country was so green and beautiful,
+      I would call it the Emerald City; and to make the name fit better I hung a
+      green curtain at the gate, and everything seen through it looks greener.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708576
+    m_Localized: One of my greatest fears was the Witches, for I had no magical powers
+      at all, and they could do wonderful things. The Witches of the East and West
+      were terribly wicked, and had they not thought me the more powerful, they would
+      surely have destroyed me. So when you came to me, I was willing to promise
+      anything if you would only do away with the other Witch. But now that you have
+      melted her, I am ashamed to say that I cannot keep my promises.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708577
+    m_Localized: I think you are a very bad man.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708578
+    m_Localized: Oh, no, my dear; I'm really a very good man, but I'm a very bad
+      Wizard, I must admit.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708579
+    m_Localized: Can't you give me brains?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708580
+    m_Localized: You don't need them. You are learning something every day. A baby
+      has brains, but it doesn't know much. Experience is the only thing that brings
+      knowledge, and the longer you are on earth the more experience you are sure
+      to get.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708581
+    m_Localized: That may all be true, but I shall be very unhappy unless you give
+      me brains.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708582
+    m_Localized: Well, if you will come to me tomorrow morning, I will stuff your
+      head with brains. I cannot tell you how to use them, however; you must find
+      that out for yourself.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708583
+    m_Localized: But how about my courage?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708584
+    m_Localized: You have plenty of courage, I am sure. All you need is confidence
+      in yourself. There is no living thing that is not afraid when it faces danger.
+      The true courage is in facing danger when you are afraid, and that kind of
+      courage you have in plenty.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708585
+    m_Localized: Perhaps I have, but I'm scared just the same. I shall be very unhappy
+      unless you give me the sort of courage that makes one forget he is afraid.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708586
+    m_Localized: Very well, I will give you that sort of courage tomorrow.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708587
+    m_Localized: How about my heart?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708588
+    m_Localized: Why, as for that, I think you are wrong to want a heart. It makes
+      most people unhappy. If you only knew it, you are in luck not to have a heart.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708589
+    m_Localized: That must be a matter of opinion. For my part, I will bear all the
+      unhappiness without a murmur, if you will give me the heart.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708590
+    m_Localized: Very well. Come to me tomorrow and you shall have a heart. I have
+      played Wizard for so many years that I may as well continue the part a little
+      longer.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708591
+    m_Localized: And now, how am I to get back to Kansas?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708592
+    m_Localized: 'We shall have to think about that. Give me two or three days and
+      I''ll try to find a way to carry you over the desert. In the meantime you shall
+      all be my guests. There is only one thing I ask in return: you must keep my
+      secret, and tell no one I am a humbug.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708593
+    m_Localized: Go back to the hall (press F at the door)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708594
+    m_Localized: The door is on the south side of the room.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708595
+    m_Localized: F  Open the door
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708596
+    m_Localized: Congratulate me. I am going to Oz to get my brains at last. When
+      I return I shall be as other men are.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708597
+    m_Localized: I have always liked you as you were.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708598
+    m_Localized: It is kind of you to like a Scarecrow. But surely you will think
+      more of me when you hear the splendid thoughts my new brain is going to turn
+      out.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708599
+    m_Localized: "So the Wizard unfastened his head and emptied out the straw. He
+      took a measure of bran, mixed it with a great many pins and needles, filled
+      the top of the Scarecrow's head with it, and stuffed the rest with straw to
+      hold it in place. \u201CHereafter you will be a great man,\u201D he said, \u201Cfor
+      I have given you a lot of bran-new brains.\u201D"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708600
+    m_Localized: How do you feel?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708601
+    m_Localized: I feel wise indeed. When I get used to my brains I shall know everything.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708602
+    m_Localized: Why are those needles and pins sticking out of your head?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708603
+    m_Localized: That is proof that he is sharp.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708604
+    m_Localized: Well, I must go to Oz and get my heart.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708605
+    m_Localized: "Oz brought a pair of tinsmith's shears and cut a small, square
+      hole in the left side of the Tin Woodman's breast. From a chest of drawers
+      he took a pretty heart, made entirely of silk and stuffed with sawdust. \u201CIsn't
+      it a beauty?\u201D \u201CIt is, indeed! But is it a kind heart?\u201D \u201COh,
+      very!\u201D He put it in, and soldered the square of tin neatly back."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708606
+    m_Localized: 'There is a patch on my breast, but never mind the patch. Listen:
+      you can hear it in there.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708607
+    m_Localized: I wish you every joy, Mr. Woodman.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708608
+    m_Localized: Now it is my turn. I am going for my courage.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708609
+    m_Localized: "He took down a square green bottle from a high shelf, and poured
+      it into a green-gold dish, beautifully carved. \u201CDrink.\u201D \u201CWhat
+      is it?\u201D \u201CWell, if it were inside of you, it would be courage. You
+      know, of course, that courage is always inside one; so that this really cannot
+      be called courage until you have swallowed it.\u201D The Lion drank till the
+      dish was empty. \u201CHow do you feel now?\u201D"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708610
+    m_Localized: Full of courage!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708611
+    m_Localized: "Oz, left to himself, smiled to think he had given the three of
+      them exactly what they thought they wanted. \u201CHow can I help being a humbug,
+      when all these people make me do things that everybody knows can't be done?
+      It was easy to make them happy, because they imagined I could do anything.
+      But it will take more than imagination to carry Dorothy back to Kansas, and
+      I'm sure I don't know how it can be done.\u201D"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708612
+    m_Localized: For three days Dorothy heard nothing from Oz. Her friends were all
+      quite happy, and she longed more than ever for Kansas. On the fourth day he
+      sent for her.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708613
+    m_Localized: Sit down, my dear; I think I have found the way to get you out of
+      this country.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708614
+    m_Localized: And back to Kansas?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708615
+    m_Localized: Well, I'm not sure about Kansas, for I haven't the faintest notion
+      which way it lies. But the first thing is to cross the desert. I came here
+      in a balloon, and you came through the air on a cyclone, so the best way is
+      through the air. I can't make a cyclone, but I can make a balloon. There is
+      plenty of silk in the Palace. No gas, so it must be hot air; and if the air
+      should get cold the balloon would come down in the desert, and we should be
+      lost.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708616
+    m_Localized: We! Are you going with me?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708617
+    m_Localized: Yes, of course. I am tired of being such a humbug. If I should go
+      out of this Palace my people would soon discover I am not a Wizard. So I have
+      to stay shut up in these rooms all day, and it gets tiresome. I'd much rather
+      go back to Kansas with you and be in a circus again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708618
+    m_Localized: I shall be glad to have your company.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708619
+    m_Localized: Thank you. Now, if you will help me sew the silk together, we will
+      begin on our balloon.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708620
+    m_Localized: 'Sew the silk: go to the table and press F ({0}/3)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708621
+    m_Localized: The silk is on the table.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708622
+    m_Localized: F  Sew a strip of silk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708623
+    m_Localized: A strip of light green.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708624
+    m_Localized: A strip of dark green.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708625
+    m_Localized: And a strip of emerald green; Oz had a fancy for the colours about
+      them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708626
+    m_Localized: It took three days to sew the strips together, and they had a big
+      bag of green silk more than twenty feet long. Oz painted it on the inside with
+      thin glue, and sent the soldier with the green whiskers for a big clothes basket,
+      which he fastened with many ropes to the bottom. Then he sent word that he
+      was going to visit a great brother Wizard who lived in the clouds. The news
+      spread rapidly, and everyone came to see.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708627
+    m_Localized: The Tin Woodman had chopped a big pile of wood, and he made a fire
+      of it, and Oz held the bottom of the balloon over the fire. Gradually the balloon
+      swelled out and rose into the air, until finally the basket just touched the
+      ground.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708628
+    m_Localized: I am now going away to make a visit. While I am gone the Scarecrow
+      will rule over you. I command you to obey him as you would me.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708629
+    m_Localized: Come, Dorothy! Hurry up, or the balloon will fly away.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708630
+    m_Localized: I can't find Toto anywhere! I can't leave him.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708631
+    m_Localized: Find Toto in the crowd
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708632
+    m_Localized: Listen for his bark. He is after a kitten.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708633
+    m_Localized: F  Pick up Toto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708634
+    m_Localized: Run back to the balloon!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708635
+    m_Localized: Crack! went the ropes, and the balloon rose into the air without
+      her.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708636
+    m_Localized: Come back! I want to go, too!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708637
+    m_Localized: I can't come back, my dear! Good-bye!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708638
+    m_Localized: Good-bye!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708639
+    m_Localized: 'And that was the last any of them ever saw of Oz, the Wonderful
+      Wizard, though he may have reached Omaha safely, and be there now, for all
+      we know. But the people remembered him lovingly, and said to one another: when
+      he was here he built for us this beautiful Emerald City, and now he is gone
+      he has left the Wise Scarecrow to rule over us.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708640
+    m_Localized: Dorothy wept bitterly at the passing of her hope; but when she thought
+      it all over she was glad she had not gone up in a balloon. And she also felt
+      sorry at losing Oz, and so did her companions.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708641
+    m_Localized: Truly I should be ungrateful if I failed to mourn for the man who
+      gave me my lovely heart. I should like to cry a little because Oz is gone,
+      if you will kindly wipe away my tears, so that I shall not rust.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708642
+    m_Localized: With pleasure.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708643
+    m_Localized: Wipe the Tin Woodman's tears (press F)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708644
+    m_Localized: Go up to the Tin Woodman and press F.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708645
+    m_Localized: F  Wipe with the towel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708646
+    m_Localized: The Tin Woodman wept for several minutes, and she watched the tears
+      carefully and wiped them away. When he had finished he thanked her kindly,
+      and oiled himself thoroughly with his jeweled oil-can, to guard against mishap.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708647
+    m_Localized: We are not so unlucky. This Palace and the Emerald City belong to
+      us. When I remember that a short time ago I was up on a pole in a farmer's
+      cornfield, and that now I am the ruler of this beautiful City, I am quite satisfied
+      with my lot.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708648
+    m_Localized: I also am well-pleased with my new heart; and, really, that was
+      the only thing I wished in all the world.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708649
+    m_Localized: For my part, I am content in knowing I am as brave as any beast
+      that ever lived, if not braver.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708650
+    m_Localized: If Dorothy would only be contented to live in the Emerald City,
+      we might all be happy together.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708651
+    m_Localized: But I don't want to live here. I want to go to Kansas, and live
+      with Aunt Em and Uncle Henry.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708652
+    m_Localized: Well, then, what can be done?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708653
+    m_Localized: The Scarecrow decided to think, and he thought so hard that the
+      pins and needles began to stick out of his brains.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708654
+    m_Localized: Why not call the Winged Monkeys, and ask them to carry you over
+      the desert?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708655
+    m_Localized: Ep-pe, pep-pe, kak-ke! Hil-lo, hol-lo, hel-lo! Ziz-zy, zuz-zy, zik!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708656
+    m_Localized: This is the second time you have called us. What do you wish?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708657
+    m_Localized: I want you to fly with me to Kansas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708658
+    m_Localized: That cannot be done. We belong to this country alone, and cannot
+      leave it. There has never been a Winged Monkey in Kansas yet, and I suppose
+      there never will be. We shall be glad to serve you in any way in our power,
+      but we cannot cross the desert. Good-bye.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708659
+    m_Localized: I have wasted the charm of the Golden Cap to no purpose.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708660
+    m_Localized: It is certainly too bad!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708661
+    m_Localized: Let us call in the soldier with the green whiskers, and ask his
+      advice.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708662
+    m_Localized: The soldier entered the Throne Room timidly, for while Oz was alive
+      he never was allowed to come farther than the door.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708663
+    m_Localized: This little girl wishes to cross the desert. How can she do so?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708664
+    m_Localized: I cannot tell, for nobody has ever crossed the desert, unless it
+      is Oz himself.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708665
+    m_Localized: Is there no one who can help me?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708666
+    m_Localized: Glinda might. The Witch of the South. She is the most powerful of
+      all the Witches, and rules over the Quadlings. Besides, her castle stands on
+      the edge of the desert, so she may know a way to cross it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708667
+    m_Localized: Glinda is a Good Witch, isn't she?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708668
+    m_Localized: 'The Quadlings think she is good, and she is kind to everyone. I
+      have heard she is a beautiful woman, who knows how to keep young. The road
+      is straight to the South, but it is said to be full of dangers: wild beasts
+      in the woods, and a race of queer men who do not like strangers.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708669
+    m_Localized: It seems, in spite of dangers, that the best thing Dorothy can do
+      is to travel to the Land of the South and ask Glinda to help her. For if she
+      stays here she will never get back to Kansas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708670
+    m_Localized: You must have been thinking again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708671
+    m_Localized: I have.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708672
+    m_Localized: I shall go with Dorothy, for I am tired of your city and long for
+      the woods and the country again. Besides, Dorothy will need someone to protect
+      her.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708673
+    m_Localized: That is true. My axe may be of service to her; so I also will go.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708674
+    m_Localized: When shall we start?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708675
+    m_Localized: Are you going?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708676
+    m_Localized: Certainly. If it wasn't for Dorothy I should never have had brains.
+      She lifted me from the pole in the cornfield and brought me to the Emerald
+      City. So my good luck is all due to her, and I shall never leave her until
+      she starts back to Kansas for good and all.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708677
+    m_Localized: Thank you. You are all very kind to me.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708678
+    m_Localized: 'The road south was long. The first trees they met would fight:
+      their branches bent down and flung the Scarecrow away. The Tin Woodman chopped
+      one with his axe, and it shook as if in pain, and the rest let them pass.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708679
+    m_Localized: Beyond a wall lay a country of china. The floor was white as a dish,
+      and the houses, the cows and the princesses were all of china, no taller than
+      a hand, and would break at a touch. They went softly through; and still the
+      Lion, with one sweep of his tail, knocked over a little china church.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708680
+    m_Localized: 'Next came a great forest, where all the beasts were met in council:
+      a huge spider was eating them. The Lion went up and struck it down. The beasts
+      bowed to him, and asked him to be their King. He promised to come back, once
+      Dorothy was safely on her way.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708681
+    m_Localized: On the last rocky hill lived the Hammer-Heads, who shot out their
+      heads and knocked travellers down the slope. There was no passing them. Dorothy
+      put on the Golden Cap and spoke the charm for the third time, and the last.
+      The Monkeys caught them up, and flew them over the hill, to the land of the
+      Quadlings.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708682
+    m_Localized: 'Everything here was red: the houses, the fences, the bridges. The
+      castle stood on the edge of the desert.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708683
+    m_Localized: Go to Glinda's castle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708684
+    m_Localized: Follow the road.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708685
+    m_Localized: Glinda is waiting for you. Please go in.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708686
+    m_Localized: Go up to Glinda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708687
+    m_Localized: She sat upon a throne of rubies, both beautiful and young. Her hair
+      was a rich red and fell in flowing ringlets over her shoulders. Her dress was
+      pure white, and her blue eyes looked kindly upon the little girl.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708688
+    m_Localized: What can I do for you, my child?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708689
+    m_Localized: My greatest wish now is to get back to Kansas, for Aunt Em will
+      surely think something dreadful has happened to me, and that will make her
+      put on mourning; and unless the crops are better this year than they were last,
+      I am sure Uncle Henry cannot afford it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708690
+    m_Localized: Bless your dear heart, I am sure I can tell you of a way to get
+      back to Kansas. But, if I do, you must give me the Golden Cap.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708691
+    m_Localized: Willingly! Indeed, it is of no use to me now, and when you have
+      it you can command the Winged Monkeys three times.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708692
+    m_Localized: And I think I shall need their service just those three times.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708693
+    m_Localized: What will you do when Dorothy has left us?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708694
+    m_Localized: I will return to the Emerald City, for Oz has made me its ruler
+      and the people like me. The only thing that worries me is how to cross the
+      hill of the Hammer-Heads.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708695
+    m_Localized: By means of the Golden Cap I shall command the Winged Monkeys to
+      carry you to the gates of the Emerald City, for it would be a shame to deprive
+      the people of so wonderful a ruler.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708696
+    m_Localized: Am I really wonderful?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708697
+    m_Localized: You are unusual.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708698
+    m_Localized: What will become of you?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708699
+    m_Localized: The Winkies were very kind to me, and wanted me to rule over them
+      after the Wicked Witch died. I am fond of the Winkies, and if I could get back
+      again to the Country of the West, I should like nothing better than to rule
+      over them forever.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708700
+    m_Localized: My second command to the Winged Monkeys will be that they carry
+      you safely to the land of the Winkies. Your brain may not be so large to look
+      at as those of the Scarecrow, but you are really brighter than he is, when
+      you are well polished.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708701
+    m_Localized: When Dorothy has returned to her own home, what will become of you?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708702
+    m_Localized: Over the hill of the Hammer-Heads lies a grand old forest, and all
+      the beasts that live there have made me their King. If I could only get back
+      to this forest, I would pass my life very happily there.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708703
+    m_Localized: My third command shall be to carry you to your forest. Then, having
+      used up the powers of the Golden Cap, I shall give it to the King of the Monkeys,
+      that he and his band may thereafter be free for evermore.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708704
+    m_Localized: You are certainly as good as you are beautiful! But you have not
+      yet told me how to get back to Kansas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708705
+    m_Localized: Your Silver Shoes will carry you over the desert. If you had known
+      their power you could have gone back to your Aunt Em the very first day you
+      came to this country.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708706
+    m_Localized: But then I should not have had my wonderful brains! I might have
+      passed my whole life in the farmer's cornfield.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708707
+    m_Localized: And I should not have had my lovely heart. I might have stood and
+      rusted in the forest till the end of the world.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708708
+    m_Localized: And I should have lived a coward forever, and no beast in all the
+      forest would have had a good word to say to me.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708709
+    m_Localized: This is all true, and I am glad I was of use to these good friends.
+      But now that each of them has had what he most desired, and each is happy in
+      having a kingdom to rule besides, I think I should like to go back to Kansas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708710
+    m_Localized: The Silver Shoes have wonderful powers. They can carry you to any
+      place in the world in three steps, and each step will be made in the wink of
+      an eye. All you have to do is to knock the heels together three times and command
+      the shoes to carry you wherever you wish to go.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708711
+    m_Localized: If that is so, I will ask them to carry me back to Kansas at once!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708712
+    m_Localized: Say good-bye
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708713
+    m_Localized: They are waiting for you on the terrace. Go up to each and press
+      F.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708714
+    m_Localized: F  Put your arms round the Lion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708715
+    m_Localized: F  Say good-bye to the Tin Woodman
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708716
+    m_Localized: F  Hold the Scarecrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708717
+    m_Localized: F  Go to Glinda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708718
+    m_Localized: She threw her arms around the Lion's neck and kissed him, patting
+      his big head tenderly.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708719
+    m_Localized: Go on. I am not afraid, this time. I only feel a little like crying.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708720
+    m_Localized: You are the bravest Lion in the world. You always were.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708721
+    m_Localized: Then she kissed the Tin Woodman, who was weeping in a way most dangerous
+      to his joints.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708722
+    m_Localized: Don't cry, you'll rust. Remember your oil-can.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708723
+    m_Localized: I will. It is a very good heart. It hurts a great deal just now.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708724
+    m_Localized: She hugged the soft, stuffed body of the Scarecrow in her arms instead
+      of kissing his painted face, and found she was crying herself.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708725
+    m_Localized: I have thought and thought, and I cannot think of a way not to be
+      sorry.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708726
+    m_Localized: You came with me all this way. You are the cleverest of all.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708727
+    m_Localized: Glinda the Good stepped down from her ruby throne to give the little
+      girl a good-bye kiss, and Dorothy thanked her for all the kindness she had
+      shown to her friends and herself.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708728
+    m_Localized: Take Toto up in your arms (press F)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708729
+    m_Localized: Toto is waiting at the edge of the terrace.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708730
+    m_Localized: F  Take up Toto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708731
+    m_Localized: Knock your heels together three times (press F)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708732
+    m_Localized: F  Knock your heels
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708733
+    m_Localized: Once.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708734
+    m_Localized: Twice.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708735
+    m_Localized: Take me home to Aunt Em!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708736
+    m_Localized: Good gracious!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708737
+    m_Localized: She was sitting on the broad Kansas prairie, and just before her
+      was the new farmhouse Uncle Henry built after the cyclone had carried away
+      the old one. Uncle Henry was milking the cows in the barnyard.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708738
+    m_Localized: Dorothy stood up and found she was in her stocking-feet. For the
+      Silver Shoes had fallen off in her flight through the air, and were lost forever
+      in the desert.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708739
+    m_Localized: Aunt Em had just come out of the house to water the cabbages when
+      she looked up and saw Dorothy.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708740
+    m_Localized: My darling child! Where in the world did you come from?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708741
+    m_Localized: From the Land of Oz. And here is Toto, too. And oh, Aunt Em! I'm
+      so glad to be at home again!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708742
+    m_Localized: Dorothy. I built this house new, and I've been hoping someone would
+      come home to it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708743
+    m_Localized: F  Talk to Aunt Em
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708744
+    m_Localized: F  Talk to Uncle Henry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708745
+    m_Localized: F  Pat Toto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708746
+    m_Localized: Wash your face before supper. Where are your shoes? Never mind.
+      You're home.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708747
+    m_Localized: The crops may be better this year.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708748
+    m_Localized: Toto wagged his tail. He remembered all of it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708749
+    m_Localized: Go home
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708750
+    m_Localized: F  Go in
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708751
+    m_Localized: The Winged Monkeys carried the Scarecrow to the Emerald City. There
+      is not another city in all the world that is ruled by a stuffed man, and the
+      people were proud of him.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708752
+    m_Localized: The Tin Woodman went back to the West, to rule over the Winkies.
+      His heart went on rattling in his breast.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708753
+    m_Localized: The Lion went home to the grand old forest, and was its King. He
+      was still afraid sometimes. He never once turned back.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708754
+    m_Localized: Glinda used her three commands, and gave the Golden Cap to the King
+      of the Monkeys. And he and his band were free for evermore.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708755
+    m_Localized: As for the Silver Shoes, they are somewhere in the desert still.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708756
+    m_Localized: The End
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708757
+    m_Localized: Along the way you found {0} of the {1} hidden emeralds, and earned
+      {2} in all.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708758
+    m_Localized: After The Wonderful Wizard of Oz by L. Frank Baum (1900), pictures
+      by W. W. Denslow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708759
+    m_Localized: Made by YCD-Jerry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708760
+    m_Localized: Made together with Claude and ChatGPT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708761
+    m_Localized: 'Some music: Kevin MacLeod (incompetech.com), CC BY'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708762
+    m_Localized: Thank you for walking this road.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1202708763
+    m_Localized: Press Space to go back to the start
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

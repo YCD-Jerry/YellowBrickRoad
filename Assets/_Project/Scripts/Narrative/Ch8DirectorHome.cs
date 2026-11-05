@@ -1,0 +1,384 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.UI;
+using YBR.Audio;
+using YBR.Core;
+using YBR.Gameplay;
+using YBR.UI;
+
+namespace YBR.Narrative
+{
+    /// <summary>Chapter 8 away from the city: Glinda on the edge of the desert, the good-byes one by one in the order she chooses, three knocks of the heels, and Kansas at evening.</summary>
+    public partial class Ch8Director
+    {
+        [Header("Glinda's castle")]
+        [SerializeField] Transform m_CastleDoor;
+        [SerializeField] Transform m_GlindaStand;
+
+        [Header("The good-byes")]
+        [Tooltip("The Lion, the Tin Woodman, the Scarecrow, Glinda.")]
+        [SerializeField] Interactable[] m_Byes;
+        [SerializeField] Interactable m_LiftToto;
+        [SerializeField] Interactable m_Heels;
+
+        [Header("Kansas")]
+        [SerializeField] Transform m_EmDoor;
+        [SerializeField] Transform m_EmCabbages;
+        [SerializeField] Transform m_BarnSpot;
+        [SerializeField] Transform m_HomeDoor;
+        [SerializeField] GameObject m_WindowLight;
+        [SerializeField] Interactable m_TalkEm;
+        [SerializeField] Interactable m_TalkHenry;
+        [SerializeField] Interactable m_PatToto;
+        [SerializeField] Interactable m_GoIn;
+
+        void HookHome()
+        {
+            m_TalkEm.Interacted += _ => { if (!m_Talking) StartCoroutine(SmallTalk((EmName, "ch8_em_002"))); };
+            m_TalkHenry.Interacted += _ => { if (!m_Talking) StartCoroutine(SmallTalk((HenryName, "ch8_henry_002"))); };
+            m_PatToto.Interacted += _ => { if (!m_Talking) { m_TotoBark.Bark(); m_Hud.Say(null, L("ch8_narr_toto_pat"), 3f); } };
+        }
+
+        bool m_Talking;
+
+        IEnumerator SmallTalk((UnityEngine.Localization.LocalizedString who, string key) said)
+        {
+            m_Talking = true;
+            yield return Musing(3f, (said.who, L(said.key)));
+            m_Talking = false;
+        }
+
+        // ---- 5: Glinda ----
+
+        IEnumerator TheCastle()
+        {
+            m_Hud.SetFadeInstant(1f);
+            Music("MUS-82", "MUS-72");
+            FollowHer();
+            yield return m_Hud.FadeTo(0f, 1.6f);
+            SetPlayerControl(true);
+            yield return Told("ch8_narr_red");
+            m_Hud.SetObjective(L("ch8_obj_castle"));
+            Mark(m_CastleDoor);
+            yield return WaitWithHint(() => PlanarDistance(Player.position, m_CastleDoor.position) < 4f, L("ch8_hint_castle"));
+            Unmark(m_CastleDoor);
+            yield return Musing(3f, (GuardGirlName, L("ch8_guard_girl")));
+            m_Hud.SetObjective(L("ch8_obj_throne_ruby"));
+            Mark(m_GlindaStand);
+            yield return new WaitUntil(() => PlanarDistance(Player.position, m_GlindaStand.position) < 2.4f);
+            Unmark(m_GlindaStand);
+            m_Hud.ClearObjective();
+
+            SetPlayerControl(false);
+            m_ScarecrowFollower.MoveTo(m_GlindaStand.position + new Vector3(-1.8f, 0f, -0.4f), false);
+            m_TinFollower.MoveTo(m_GlindaStand.position + new Vector3(1.8f, 0f, -0.4f), false);
+            m_LionFollower.MoveTo(m_GlindaStand.position + new Vector3(3.4f, 0f, -1.2f), false);
+            m_Toto.MoveTo(m_GlindaStand.position + new Vector3(0.9f, 0f, -1f), false);
+            yield return WaitUntilOrTimeout(() => m_ScarecrowFollower.HasArrived && m_TinFollower.HasArrived && m_LionFollower.HasArrived, 8f);
+            StandAll();
+            yield return Face(Player, m_Glinda.position, 0.3f);
+            yield return Told("ch8_narr_glinda");
+            yield return Conversation((GlindaName, L("ch8_glinda_001")), (Dorothy, L("ch8_dor_wish")), (GlindaName, L("ch8_glinda_002")), (Dorothy, L("ch8_dor_cap")));
+            m_Cap.SetActive(false);
+            m_GlindasCap.SetActive(true);
+            AudioDirector.PlayFlat("UI-02", 0.5f);
+            yield return Conversation((GlindaName, L("ch8_glinda_003")),
+                (GlindaName, L("ch8_glinda_sc")), (ScarecrowName, L("ch8_sc_city")), (GlindaName, L("ch8_glinda_sc2")), (ScarecrowName, L("ch8_sc_really")), (GlindaName, L("ch8_glinda_sc3")),
+                (GlindaName, L("ch8_glinda_tin")), (TinName, L("ch8_tin_winkies")), (GlindaName, L("ch8_glinda_tin2")),
+                (GlindaName, L("ch8_glinda_lion")), (LionName, L("ch8_lion_forest")), (GlindaName, L("ch8_glinda_lion2")),
+                (Dorothy, L("ch8_dor_but")), (GlindaName, L("ch8_glinda_shoes")),
+                (ScarecrowName, L("ch8_sc_brains")), (TinName, L("ch8_tin_heart")), (LionName, L("ch8_lion_coward")),
+                (Dorothy, L("ch8_dor_true")), (GlindaName, L("ch8_glinda_how")), (Dorothy, L("ch8_dor_at_once")));
+            yield return m_Hud.FadeTo(1f, 1.4f);
+        }
+
+        // ---- 6: the good-byes ----
+
+        IEnumerator TheGoodbyes()
+        {
+            Music("MUS-82", "MUS-72");
+            yield return m_Hud.FadeTo(0f, 1.8f);
+            SetPlayerControl(true);
+            m_Hud.SetObjective(L("ch8_obj_bye"));
+            yield return WaitForAll(m_Byes, SayGoodbye, null, L("ch8_hint_bye"));
+
+            // Toto last, up in her arms, and the heels: three presses, all of them hers.
+            m_Hud.SetObjective(L("ch8_obj_toto_up"));
+            yield return WaitForInteract(m_LiftToto, L("ch8_hint_toto_up"));
+            HoldToto(true);
+            m_Hud.SetObjective(L("ch8_obj_heels"));
+            for (int knock = 1; knock <= 3; knock++)
+            {
+                m_Heels.enabled = true;
+                yield return WaitForInteract(m_Heels);
+                m_Heels.enabled = false;
+                SetPlayerControl(false);
+                Effect("SFX-115", "UI-02", Player.position, 0.5f + knock * 0.15f);
+                yield return HeelKnock();
+                if (knock < 3)
+                {
+                    yield return Told($"ch8_narr_heel_{knock}");
+                    SetPlayerControl(true);
+                }
+            }
+            m_Hud.ClearObjective();
+            StartCoroutine(Musing(3f, (Dorothy, L("ch8_dor_take_me"))));
+            yield return new WaitForSeconds(0.8f);
+            Effect("SFX-116", "SFX-14", Player.position, 0.9f);
+            // The same light she came into Oz by (Ch1DoorLight), the other way about.
+            yield return WhiteOut(true, 2.8f);
+            Sound?.PlayMusic(null, 1.5f);
+            HoldToto(false);
+        }
+
+        IEnumerator SayGoodbye(Interactable which)
+        {
+            int who = System.Array.IndexOf(m_Byes, which);
+            var body = who switch { 0 => m_Lion, 1 => m_TinMan, 2 => m_Scarecrow, _ => m_Glinda };
+            // Close enough to hold, and clear of them (N-98).
+            var away = Vector3.ProjectOnPlane(Player.position - body.position, Vector3.up).normalized;
+            yield return WalkHerTo(body.position + away * (who == 0 ? 1.15f : 0.75f), 0.1f, 3f);
+            yield return Face(Player, body.position, 0.25f);
+            StartCoroutine(Bow(Player, 12f, 1.6f));
+            switch (who)
+            {
+                case 0:
+                    yield return Told("ch8_narr_bye_lion");
+                    yield return Conversation((LionName, L("ch8_lion_bye")), (Dorothy, L("ch8_dor_bye_lion")));
+                    break;
+                case 1:
+                    yield return Told("ch8_narr_bye_tin");
+                    yield return Conversation((Dorothy, L("ch8_dor_bye_tin")), (TinName, L("ch8_tin_bye")));
+                    break;
+                case 2:
+                    yield return Told("ch8_narr_bye_sc");
+                    yield return Conversation((ScarecrowName, L("ch8_sc_bye")), (Dorothy, L("ch8_dor_bye_sc")));
+                    break;
+                default:
+                    yield return Told("ch8_narr_bye_glinda");
+                    break;
+            }
+        }
+
+        /// <summary>A little dip of the whole of her until the clip comes (docs/chapters/ch8_assets.md).</summary>
+        IEnumerator HeelKnock()
+        {
+            var rest = Player.position;
+            for (float t = 0f; t < 0.35f; t += Time.deltaTime)
+            {
+                Player.position = rest + Vector3.up * (0.05f * Mathf.Sin(Mathf.PI * t / 0.35f));
+                yield return null;
+            }
+            Player.position = rest;
+        }
+
+        /// <summary>Exposure up until the picture is pure white, or down from it.</summary>
+        IEnumerator WhiteOut(bool up, float seconds)
+        {
+            const float peak = 11f;
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, t / seconds);
+                if (m_Adjustments != null)
+                    m_Adjustments.postExposure.value = m_BaseExposure + peak * (up ? k * k : 1f - k);
+                yield return null;
+            }
+            if (m_Adjustments != null)
+                m_Adjustments.postExposure.value = m_BaseExposure + (up ? peak : 0f);
+        }
+
+        // ---- 7: home ----
+
+        IEnumerator TheHome()
+        {
+            // Lying in the grass where she rolled, the white still over everything.
+            if (m_Adjustments != null)
+                m_Adjustments.postExposure.value = m_BaseExposure + 11f;
+            m_Hud.SetFadeInstant(0f);
+            var lyingAt = Ch8Layout.K(0f, -52f) + Vector3.up * 0.05f;
+            var facing = Quaternion.LookRotation(Vector3.forward);
+            m_Player.Teleport(lyingAt, facing);
+            StartLying(false);
+            Player.SetPositionAndRotation(lyingAt, facing);
+            Effect("SFX-117", "SFX-99", lyingAt, 0.8f);
+            yield return WhiteOut(false, 3.6f);
+            yield return new WaitForSeconds(0.8f);
+
+            // "Good gracious!" She looks about her; the farmhouse is the first thing there.
+            StopLying(Ch8Layout.K(0f, -52f), facing);
+            yield return Monologue((Dorothy, L("ch8_dor_gracious")));
+            yield return Told("ch8_narr_kansas");
+            m_TotoBark.Bark();
+            m_Toto.MoveTo(m_BarnSpot.position, true);
+            yield return Told("ch8_narr_stockings");
+
+            // Across the grass, as slowly as she likes. Nothing hurries her. The music comes in as she sets off.
+            SetPlayerControl(true);
+            Music("MUS-80", "MUS-02", 6f);
+            m_Hud.SetObjective(L("ch8_obj_home"));
+            Mark(m_EmCabbages);
+
+            // Aunt Em comes out when she is about halfway.
+            yield return new WaitUntil(() => PlanarDistance(Player.position, m_EmCabbages.position) < 34f);
+            StartCoroutine(TheWateringBegins());
+            yield return new WaitUntil(() => PlanarDistance(Player.position, m_Em.position) < 16f);
+            yield return Face(m_Em, Player.position, 0.5f);
+            yield return Told("ch8_narr_em_out");
+            yield return new WaitUntil(() => PlanarDistance(Player.position, m_Em.position) < 2.4f);
+            Unmark(m_EmCabbages);
+            m_Hud.ClearObjective();
+
+            // The last words in the book.
+            SetPlayerControl(false);
+            yield return Face(Player, m_Em.position, 0.2f);
+            yield return Face(m_Em, Player.position, 0.2f);
+            var away = Vector3.ProjectOnPlane(m_Em.position - Player.position, Vector3.up).normalized;
+            StartCoroutine(WalkTo(m_Em, Player.position + away * 0.62f, 1.3f, false, false));
+            yield return new WaitForSeconds(0.9f);
+            StartCoroutine(Bow(m_Em, 22f, 2.4f));
+            StartCoroutine(Bow(Player, 10f, 2.4f));
+            yield return Conversation((EmName, L("ch8_em_001")), (Dorothy, L("ch8_dor_oz")));
+            yield return new WaitForSeconds(2.6f);
+
+            // Uncle Henry comes over from the cows, in no hurry, with the milk pail still by him.
+            yield return WalkTo(m_Henry, Player.position + Vector3.right * 1.5f + Vector3.back * 0.7f, 1.3f);
+            yield return Face(m_Henry, Player.position, 0.4f);
+            yield return Conversation((HenryName, L("ch8_henry_001")));
+            m_Toto.Follow(Player);
+
+            // After that it is hers. She may stay as long as she wants; the house is there when she is ready.
+            foreach (var one in new[] { m_TalkEm, m_TalkHenry, m_PatToto })
+                one.enabled = true;
+            SetPlayerControl(true);
+            m_Hud.SetObjective(L("ch8_obj_home"));
+            Mark(m_HomeDoor);
+            m_GoIn.enabled = true;
+            yield return WaitForInteract(m_GoIn);
+            Unmark(m_HomeDoor);
+            m_Hud.ClearObjective();
+            SetPlayerControl(false);
+            foreach (var one in new[] { m_TalkEm, m_TalkHenry, m_PatToto })
+                one.enabled = false;
+            m_Toto.Stay();
+            yield return WalkHerTo(m_HomeDoor.position + Vector3.forward * 0.9f, 0.2f, 3f);
+            AudioDirector.PlayAt("SFX-24", m_HomeDoor.position, 0.4f);
+            m_WindowLight.SetActive(true);
+            yield return new WaitForSeconds(2.2f);
+            yield return m_Hud.FadeTo(1f, 3.2f);
+        }
+
+        IEnumerator TheWateringBegins()
+        {
+            var door = m_EmDoor.position;
+            door.y = m_Em.position.y;
+            m_Em.position = door;     // out of the house (her pivot is at her middle)
+            yield return WalkTo(m_Em, m_EmCabbages.position, 1.2f);
+            yield return Face(m_Em, m_EmCabbages.position + Vector3.left * 2f, 0.4f);
+            Effect("SFX-119", "SFX-18", m_Em.position, 0.4f);
+        }
+
+        // ---- The end ----
+
+        IEnumerator TheEnd()
+        {
+            Music("MUS-81", "MUS-74", 2f);
+            yield return Pages(("ch8_page_epi_sc", "N8_Scarecrow"), ("ch8_page_epi_tin", "N8_Tin"), ("ch8_page_epi_lion", "N8_Lion"), ("ch8_page_epi_free", "N8_Free"), ("ch8_page_epi_shoes", "N8_Shoes"));
+            yield return Ch8Ending.Run(this, m_Hud);
+            GameSettings.CompleteChapter(8);
+            Sound?.PlayMusic(null, 1.5f);
+            MainMenu.ShowTitleNext();
+            ChapterFlow.Load(ChapterFlow.MenuScene);
+        }
+    }
+
+    /// <summary>
+    /// The very end: on a black page of its own, the word, how many emeralds she found along the way, who made it and a thank-you; Space (or a click) goes back to the title page.
+    /// Its own small canvas so Hud stays as it is; the font is Hud's, so the language setting holds. "The End" is words until GPT's lettering comes (docs/chapters/ch8_assets.md).
+    /// </summary>
+    public static class Ch8Ending
+    {
+        static readonly string[] k_Lines = { "ch8_end_thanks", "ch8_end_book", "ch8_end_made", "ch8_end_with", "ch8_end_music" };
+
+        public static IEnumerator Run(MonoBehaviour host, Hud hud)
+        {
+            var canvasGo = new GameObject("Ch8Ending");
+            var canvas = canvasGo.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 5000;
+            var scaler = canvasGo.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            var page = canvasGo.AddComponent<CanvasGroup>();
+            page.alpha = 0f;
+            var black = new GameObject("Black").AddComponent<Image>();
+            black.transform.SetParent(canvasGo.transform, false);
+            black.color = Color.black;
+            black.rectTransform.anchorMin = Vector2.zero;
+            black.rectTransform.anchorMax = Vector2.one;
+            black.rectTransform.offsetMin = black.rectTransform.offsetMax = Vector2.zero;
+
+            var font = hud.ObjectiveLabel.GetComponentInChildren<TMPro.TMP_Text>(true).font;
+            TMPro.TMP_Text Line(string text, float at, float size, float a)
+            {
+                var label = new GameObject("Line").AddComponent<TMPro.TextMeshProUGUI>();
+                label.transform.SetParent(canvasGo.transform, false);
+                label.font = font;
+                label.text = text;
+                label.fontSize = size;
+                label.alignment = TMPro.TextAlignmentOptions.Center;
+                label.color = new Color(0.95f, 0.93f, 0.86f, a);
+                var box = label.rectTransform;
+                box.anchorMin = box.anchorMax = new Vector2(0.5f, 0.5f);
+                box.sizeDelta = new Vector2(1500f, size * 2f);
+                box.anchoredPosition = new Vector2(0f, at);
+                return label;
+            }
+
+            static string Text(string key) => Loc.Get("Ch8", key).GetLocalizedString();
+
+            int found = 0;
+            foreach (var id in Emeralds.Hidden)
+                if (Emeralds.IsFound(id))
+                    found++;
+            Line(Text("ch8_end_title"), 300f, 96f, 1f);
+            Line(string.Format(Text("ch8_end_emeralds"), found, Emeralds.Hidden.Length, Emeralds.Count), 150f, 38f, 1f);
+            float y = 40f;
+            foreach (var key in k_Lines)
+            {
+                Line(Text(key), y, 30f, 0.82f);
+                y -= 62f;
+            }
+            var press = Line(Text("ch8_end_press"), -420f, 26f, 0f);
+
+            for (float t = 0f; t < 2.4f; t += Time.deltaTime)
+            {
+                page.alpha = t / 2.4f;
+                yield return null;
+            }
+            page.alpha = 1f;
+            yield return new WaitForSeconds(4f);
+            for (float t = 0f; t < 1.5f; t += Time.deltaTime)
+            {
+                var c = press.color;
+                c.a = 0.7f * t / 1.5f;
+                press.color = c;
+                yield return null;
+            }
+            while (!PressedOn())
+                yield return null;
+            for (float t = 0f; t < 1.4f; t += Time.deltaTime)
+            {
+                page.alpha = 1f - t / 1.4f;
+                yield return null;
+            }
+            Object.Destroy(canvasGo);
+        }
+
+        static bool PressedOn()
+        {
+            var keys = UnityEngine.InputSystem.Keyboard.current;
+            var mouse = UnityEngine.InputSystem.Mouse.current;
+            return (keys != null && keys.spaceKey.wasPressedThisFrame) || (mouse != null && mouse.leftButton.wasPressedThisFrame);
+        }
+    }
+}

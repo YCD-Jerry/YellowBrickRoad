@@ -14,7 +14,7 @@ namespace YBR.Core
     public static class ChapterFlow
     {
         /// <summary>Chapter scenes in map order; empty until a chapter is built.</summary>
-        public static readonly string[] Scenes = { "Ch0_Prologue", "Ch1_FirstDay", "Ch2_Scarecrow", "Ch3_TinWoodman", "Ch4_CowardlyLion", "Ch5_PoppyField", "Ch6_EmeraldCity", "Ch7_WickedWitch", "" };
+        public static readonly string[] Scenes = { "Ch0_Prologue", "Ch1_FirstDay", "Ch2_Scarecrow", "Ch3_TinWoodman", "Ch4_CowardlyLion", "Ch5_PoppyField", "Ch6_EmeraldCity", "Ch7_WickedWitch", "Ch8_HomeAgain" };
 
         /// <summary>
         /// Chapters 1-4 as one big map (the user, 2026-10-28 evening: 「把大地图做出来」). Off, each chapter is its

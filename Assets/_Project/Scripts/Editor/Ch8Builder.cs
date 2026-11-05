@@ -1,0 +1,730 @@
+using System.Collections.Generic;
+using System.Linq;
+using Unity.AI.Navigation;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.Rendering;
+using YBR.Audio;
+using YBR.Core;
+using YBR.Gameplay;
+using YBR.Narrative;
+
+namespace YBR.EditorTools
+{
+    /// <summary>
+    /// Chapter 8, "Home Again" (docs/chapters/ch8_outline.md). The Emerald City is Chapter 6's, built by the same calls, so what changes there comes here at the next rebuild; far off, Glinda's castle on the edge of the desert and the new farmhouse on the prairie, graybox for 建模 (docs/chapters/ch8_assets.md).
+    /// Colliders: as Chapter 6 in the city. Solid: the Quadling and Kansas ground, the castle's walls and the terrace rail, the ruby throne, the farmhouse, the barn, the fence, the cow, the milking stool, all invisible edges. Solid on the ignored layer (kinematic, not in the NavMesh): Oz, Glinda, the soldier girl, Henry, Em, the crowd, the basket and the wood pile. Not solid: the balloon's bag and ropes, the fire, the silk on the table, the cotton ball, the kitten, the cabbages, the watering can, pins and patch, the gifts; the screen once it is flat.
+    /// Built from code: run "YBR/Build/Chapter 8", never hand-edit the scene.
+    /// </summary>
+    public static partial class Ch0GrayboxBuilder
+    {
+        const string k_Ch8ScenePath = "Assets/_Project/Scenes/Ch8_HomeAgain.unity";
+        const string k_Ch8VolumePath = "Assets/_Project/Art/Graybox/Ch8_Volume.asset";
+
+        static UnityEngine.Localization.LocalizedString Ch8(string key) => Loc.Get("Ch8", key);
+
+        [MenuItem("YBR/Build/Chapter 8")]
+        public static void BuildChapter8()
+        {
+            s_Materials.Clear();
+            s_City2Materials = null;
+            s_StoryFigureController = null;
+            ProjectSetup.EnsureFolder(k_MaterialDir);
+            OzMaterials();
+            ScarecrowMaterials();
+            Ch3Materials();
+            Ch4Materials();
+            Ch6Materials();
+            s_Ch6Road = Curve(k_Ch6RoadBends);
+
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            SetupLighting(out var sun);
+            OzLight(sun);
+            if (City2Ready)
+                City2Sky(sun);
+
+            var environment = new GameObject("Environment");
+            var surface = environment.AddComponent<NavMeshSurface>();
+            surface.agentTypeID = NavAgents.Dog();
+            surface.collectObjects = CollectObjects.All;
+            surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
+            surface.layerMask = ~(1 << k_IgnoreRaycastLayer);
+            environment.AddComponent<NavMeshRuntimeBaker>();
+
+            // ---- The country and the city, Chapter 6's own ----
+            var land = new GameObject("Country").transform;
+            land.SetParent(environment.transform);
+            OzClouds.Build(land, 16, 220f, 72f, 14);
+            OzClouds.Build(land, 31, 120f, 118f, 6);
+            BuildCh6Ground(land, "Ch6_Meadow");
+            var paths = new GameObject("Paths").transform;
+            paths.SetParent(land);
+            var roadArea = new Rect(-70f, -205f, 140f, 210f);
+            var roadGround = new float[141 * 211];
+            for (int j = 0; j < 211; j++)
+                for (int i = 0; i < 141; i++)
+                    roadGround[j * 141 + i] = Ch6Ground(roadArea.x + i, roadArea.y + j);
+            BrickRoad("Yellow", paths, s_Ch6Road, 0.055f)?.BakeGround(roadArea, 1f, 141, roadGround);
+            BuildCh6Woods(land, Ch6Bare, 61);
+            BuildCh6Grass(land);
+            HideEmerald(land, OnStreet6(12.2f, 64.4f, 0.2f), 6);
+
+            var city = new GameObject("EmeraldCity").transform;
+            city.SetParent(environment.transform);
+            BuildCh6Floors(city);
+            var gate = BuildCityWalls(city);
+            var gateRoom = BuildGateRoom(city);
+            var street = BuildStreet(city, 62);
+            var palace = BuildPalace(city);
+
+            var people = new GameObject("People").transform;
+            people.SetParent(city);
+            var guardian = WithFigure6(Person6("EC_GateGuardian", people, OnStreet6(0f, 3.2f), 180f, 1.75f, "Ch6_GreenCloth", true), "Guardian/SK_Guardian", 1.95f);
+            var soldier = Person6("EC_Soldier", people, OnStreet6(2.6f, 68.4f), 180f, 1.8f, "Ch6_GreenClothDark", true, beard: true);
+            soldier = WithFigure6(soldier, "Soldier/SK_Soldier", 1.8f);
+            var maid = WithFigure6(Person6("EC_Maid", people, OnStreet6(3f, 83f), 180f, 1.65f, "Ch6_GreenCloth", true), "Maid/SK_Maid", 1.65f);
+            SetFloat(maid.Root.GetComponent<CompanionFollower>(), "m_WalkSpeed", 1f);
+
+            var spots = new GameObject("Spots").transform;
+            spots.SetParent(city);
+            Transform Spot8(string name, Vector3 at, float yaw = 0f) => Marker(name, spots, at, yaw);
+            var streetStart = Spot8("StreetStart", OnStreet6(0f, 9.2f));
+            var palaceGateSpot = Spot8("PalaceGateSpot", OnStreet6(0f, 69f));
+            var hallWaits = new[] { Spot8("HallWaitScarecrow", OnStreet6(2.4f, 77.2f)), Spot8("HallWaitTin", OnStreet6(4.6f, 78.4f)), Spot8("HallWaitLion", OnStreet6(2.2f, 80.8f)) };
+            var roomSpot = Spot8("RoomSpot", OnStreet6(k_GuestRoomCentre.x + 0.5f, k_GuestRoomCentre.z));
+            var throneDoor = Spot8("ThroneDoor", OnStreet6(0f, k_ThroneRoomCentre.z - k_ThroneRoomRadius));
+            var throneStand = Spot8("ThroneStand", OnStreet6(0f, k_ThroneRoomCentre.z + 3.5f));
+            // Before the throne's dais, where the new ruler stands (he has no sitting clip yet).
+            var throneFront = Spot8("ThroneFront", OnStreet6(0f, k_ThroneRoomCentre.z + 6.2f));
+            var guardianGate = Spot8("GuardianGate", OnStreet6(0f, 1.4f), 180f);
+            var gateWaits = new[] { Spot8("GateWaitScarecrow", OnGround6(0.2f, -3.6f)), Spot8("GateWaitTin", OnGround6(-1.3f, -3.6f)), Spot8("GateWaitLion", OnGround6(-3.2f, -4.2f)) };
+            var guardianPost = Spot8("GuardianPost", OnStreet6(0f, 3.2f), 180f);
+            var bellStand = Spot8("BellStand", OnGround6(4.3f, -1.7f));
+            var gateStand = Spot8("GateStand", OnGround6(1.6f, -3.5f));
+            var returnStart = Spot8("ReturnStart", OnGround6(0f, -16f));
+            var soldierPost = Spot8("SoldierPost", OnStreet6(2.6f, 68.4f), 180f);
+
+            // The people who come out and follow her (book XV), for good now on their own legs: all Chapter 6's kinds of person, walking.
+            var crowdRoot = new GameObject("Crowd").transform;
+            crowdRoot.SetParent(city);
+            var kinds = new[] { ("SK_CitizenM", 1.75f), ("SK_CitizenF", 1.65f), ("SK_HatSeller", 1.85f), ("SK_Carter", 1.72f), ("SK_CitizenF", 1.65f), ("SK_Child", 1.2f) };
+            var crowd = new List<CompanionFollower>();
+            var crowdHomes = new List<Transform>();
+            var crowdSquare = new List<Transform>();
+            for (int i = 0; i < 16; i++)
+            {
+                var (model, high) = kinds[i % kinds.Length];
+                float side = i % 2 == 0 ? -1f : 1f;
+                float z = 13f + i * 2.5f;
+                var home = OnStreet6(side * 3.6f, z);
+                var person = Person6("CrowdPerson", crowdRoot, home, side < 0f ? 90f : -90f, high, i % 3 == 0 ? "Ch6_GreenClothDark" : "Ch6_GreenCloth", true);
+                person = WithFigure6(person, "Citizen/" + model, high);
+                var follower = person.Root.GetComponent<CompanionFollower>();
+                SetFloat(follower, "m_FollowDistance", 4.5f + (i % 5));
+                SetFloat(follower, "m_CatchUpDistance", 14f);
+                SetFloat(follower, "m_WalkSpeed", 1.5f);
+                SetFloat(follower, "m_RunSpeed", 2.8f);
+                crowd.Add(follower);
+                crowdHomes.Add(Spot8("CrowdHome", home));
+                // A ring about the balloon's place, a gap toward the east for her to come and go by.
+                float angle = Mathf.Lerp(30f, 330f, i / 15f) * Mathf.Deg2Rad;
+                crowdSquare.Add(Spot8("CrowdSquare", Ch8Layout.BalloonAt + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * (8f + (i % 3) * 1.1f)));
+            }
+
+            // Dorothy, Toto, the three, each with what the Winkies gave them.
+            var player = BuildDorothy(returnStart.position, 0f, out var hand, out var glow, out var cameraTarget);
+            var toto = BuildToto(returnStart.position + new Vector3(0.9f, 0f, -0.8f), out _, out var totoBark, out var totoUnderBed);
+            Object.DestroyImmediate(totoUnderBed);
+            player.AddComponent<Footsteps>().Configure("SFX-01", "SFX-02", 0.62f, 0.45f, "SFX-31");
+            toto.gameObject.AddComponent<Footsteps>().Configure("SFX-06", "SFX-06", 1.7f, 0.35f);
+            var cast = new GameObject("Cast").transform;
+            cast.SetParent(environment.transform);
+            var scarecrow = ScarecrowFigure(cast, returnStart.position + new Vector3(-1.6f, 0f, -1.6f), 0f, out _);
+            var tinMan = TinBoxFigure(cast, returnStart.position + new Vector3(1.8f, 0f, -2.2f), 0f, out _);
+            var lion = LionFigure(cast, returnStart.position + new Vector3(-0.4f, 0f, -4.2f), 0f, out _);
+            lion.GetComponent<NavMeshAgent>().enabled = true;
+            lion.GetComponent<CompanionFollower>().enabled = true;
+
+            // ---- Camera, colour, systems, HUD ----
+            var rig = BuildCameraRig(cameraTarget, player.transform.position);
+            rig.Camera.backgroundColor = new Color(0.55f, 0.7f, 0.9f);
+            rig.Camera.clearFlags = CameraClearFlags.Skybox;
+            RoomZone6("GateRoomZone", city, gateRoom.Room.position + new Vector3(0f, 2f, 0f), new Vector3(6f, 4f, 6f), rig.Look, 2.6f, 25f);
+            RoomZone6("HallZone", city, new Vector3(0f, 2.5f, k_PalaceCentre.z), new Vector3(19f, 5f, 19f), rig.Look, 3.6f, 30f);
+            RoomZone6("GuestRoomZone", city, new Vector3(k_GuestRoomCentre.x, 2f, k_GuestRoomCentre.z), new Vector3(6.5f, 3.6f, 5.5f), rig.Look, 2.4f, 20f);
+            RoomZone6("CorridorZone", city, new Vector3(0f, 2.5f, k_PalaceCentre.z + 10.5f), new Vector3(3.6f, 5f, 3f), rig.Look, 2.6f, 25f);
+
+            var volumeGo = new GameObject("GlobalVolume");
+            var volume = volumeGo.AddComponent<Volume>();
+            volume.isGlobal = true;
+            volume.sharedProfile = CreateVolumeProfile(k_Ch8VolumePath, 0f);
+            OzPost(volume.sharedProfile);
+            if (City2Ready)
+                City2Post(volume.sharedProfile);
+            var grade = volumeGo.AddComponent<ColorGrade>();
+
+            var systems = new GameObject("Systems");
+            var cursor = systems.AddComponent<CursorController>();
+            systems.AddComponent<DebugHotkeys>();
+            var audioDirector = systems.AddComponent<AudioDirector>();
+            SetArray(audioDirector, "m_Clips", AudioArt.Clips());
+
+            var hud = BuildHud(player.GetComponent<PlayerInteractor>());
+            MenuBuilder.BuildPauseMenu(hud, cursor);
+            MenuUi.EventSystem();
+
+            // ---- Director ----
+            var director = systems.AddComponent<Ch8Director>();
+            Set(director, "m_Hud", hud);
+            Set(director, "m_Cursor", cursor);
+            Set(director, "m_Look", rig.Look);
+            Set(director, "m_PlayerCamera", rig.PlayerCam);
+            Set(director, "m_CameraFx", rig.Fx);
+            Set(director, "m_Grade", grade);
+            Set(director, "m_Player", player.GetComponent<PlayerController>());
+            Set(director, "m_Interactor", player.GetComponent<PlayerInteractor>());
+            Set(director, "m_Hand", hand);
+            Set(director, "m_WarmGlow", glow);
+            Set(director, "m_Toto", toto);
+            Set(director, "m_TotoBark", totoBark);
+            if (toto.TryGetComponent<CompanionAnimator>(out var totoAnim))
+                Set(director, "m_TotoAnim", totoAnim);
+            Set(director, "m_Sun", sun);
+            Set(director, "m_City", city.gameObject);
+            Set(director, "m_Country", land.gameObject);
+
+            Set(director, "m_Scarecrow", scarecrow);
+            Set(director, "m_ScarecrowFollower", scarecrow.GetComponent<CompanionFollower>());
+            Set(director, "m_TinMan", tinMan);
+            Set(director, "m_TinFollower", tinMan.GetComponent<CompanionFollower>());
+            Set(director, "m_Lion", lion);
+            Set(director, "m_LionFollower", lion.GetComponent<CompanionFollower>());
+            Set(director, "m_Guardian", guardian.Root);
+            Set(director, "m_GuardianFollower", guardian.Root.GetComponent<CompanionFollower>());
+            Set(director, "m_Soldier", soldier.Root);
+            Set(director, "m_SoldierFollower", soldier.Root.GetComponent<CompanionFollower>());
+            Set(director, "m_Maid", maid.Root);
+            Set(director, "m_MaidFollower", maid.Root.GetComponent<CompanionFollower>());
+            SetArray(director, "m_Crowd", crowd.Cast<Object>().ToArray());
+            SetArray(director, "m_CrowdHomes", crowdHomes.Cast<Object>().ToArray());
+            SetArray(director, "m_CrowdOnSquare", crowdSquare.Cast<Object>().ToArray());
+            SetArray(director, "m_Standers", street.Standers.Cast<Object>().ToArray());
+            SetArray(director, "m_Hellos", street.Hellos.Cast<Object>().ToArray());
+            Object.DestroyImmediate(street.Lemonade.gameObject);     // the lemonade is Chapter 6's story
+
+            Set(director, "m_ReturnStart", returnStart);
+            Set(director, "m_RingBell", gate.Bell);
+            Set(director, "m_BellSwing", gate.BellSwing);
+            Set(director, "m_BellStand", bellStand);
+            Set(director, "m_GateStand", gateStand);
+            SetArray(director, "m_GateWaits", gateWaits.Cast<Object>().ToArray());
+            SetArray(director, "m_GateLeaves", gate.Leaves.Cast<Object>().ToArray());
+            SetArray(director, "m_InnerLeaves", gateRoom.InnerLeaves.Cast<Object>().ToArray());
+            SetArray(director, "m_CurtainHalves", gateRoom.CurtainHalves.Cast<Object>().ToArray());
+            Set(director, "m_CurtainBar", gateRoom.CurtainBar);
+            Set(director, "m_CurtainAt", gateRoom.PassCurtain.transform);
+            Object.DestroyImmediate(gateRoom.PassCurtain.GetComponent<Interactable>());     // he draws it himself this time
+            Set(director, "m_GuardianGate", guardianGate);
+            Set(director, "m_GuardianPost", guardianPost);
+            Set(director, "m_StreetStart", streetStart);
+            Set(director, "m_PalaceGateSpot", palaceGateSpot);
+            SetArray(director, "m_PalaceLeaves", palace.GateLeaves.Cast<Object>().ToArray());
+            Set(director, "m_SoldierPost", soldierPost);
+            SetArray(director, "m_HallWaits", hallWaits.Cast<Object>().ToArray());
+            Set(director, "m_RoomSpot", roomSpot);
+            Set(director, "m_GoToBed", palace.GoToBed);
+            Set(director, "m_ThroneDoor", throneDoor);
+            Set(director, "m_ThroneStand", throneStand);
+            Set(director, "m_ThroneFront", throneFront);
+            SetArray(director, "m_ThroneLeaves", palace.ThroneLeaves.Cast<Object>().ToArray());
+            Set(director, "m_ThroneBar", palace.ThroneBar);
+            Set(director, "m_AskThrone", palace.AskThrone);
+            Set(director, "m_LeaveThrone", Spot("LeaveThrone", palace.ThroneRoom, OnStreet6(0f, k_ThroneRoomCentre.z - k_ThroneRoomRadius + 1.3f, 1f), Ch8("ch8_prompt_door"), 3f, null));
+            Set(director, "m_LieClip", AssetDatabase.LoadAllAssetsAtPath("Assets/_Project/Art/Characters/Dorothy/Animations/A_Dorothy_LieDown.fbx").OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__preview")));
+
+            // N-167: the same emerald as in Chapter 6 (one id), in the same place; the wall comes down with the screen.
+            HideEmerald(palace.ThroneRoom, palace.EmeraldBehindScreen.position, 6, suffix: "screen", order: 8);
+            Set(director, "m_ScreenWall", palace.ScreenWall);
+            var screenParts = palace.ThroneRoom.GetComponentsInChildren<Transform>(true).Where(t => t.parent == palace.ThroneRoom && (t.name == "EC_Screen" || t.name == "EC_ScreenWing")).OrderBy(t => t.name == "EC_Screen" ? 0 : 1).ToArray();
+            if (screenParts.Length != 3)
+                throw new System.Exception($"Chapter 8: {screenParts.Length} screen parts, not 3");
+            SetArray(director, "m_ScreenParts", screenParts.Cast<Object>().ToArray());
+            palace.OzChair.gameObject.SetActive(true);
+            // The great Head stays hidden: he doesn't appear in any of his shapes this time.
+            palace.GreatHead.gameObject.SetActive(false);
+
+            BuildCh8Oz(director, palace, people, screenParts[0]);
+            BuildCh8Balloon(director, city, people, toto.transform);
+            BuildCh8Gifts(director, player.transform, toto.transform, scarecrow, tinMan, lion);
+            BuildCh8Sky(director, environment.transform, player.transform, tinMan);
+            BuildCh8Quadling(director, environment.transform);
+            BuildCh8Kansas(director, environment.transform, toto.transform);
+            BuildCh8Art(director);
+
+            RoadClearance.Apply(scene);
+            BakeCity2Probes(environment.transform);
+            EditorSceneManager.SaveScene(scene, k_Ch8ScenePath);
+            MenuBuilder.ApplySceneList();
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[YBR] Built {k_Ch8ScenePath}");
+        }
+
+        /// <summary>Open the chapter in the editor at its checkpoint, ready for Play.</summary>
+        [MenuItem("YBR/Dev/Open Chapter 8 at its checkpoint")]
+        public static void OpenChapter8()
+        {
+            if (EditorApplication.isPlaying || !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                return;
+            EditorSceneManager.OpenScene(k_Ch8ScenePath);
+            Debug.Log($"[YBR] Chapter 8 will start at {(Ch8Director.Stage)PlayerPrefs.GetInt(Ch8Director.k_StageKey, 0)}");
+        }
+
+        static void Ch8StartAt(Ch8Director.Stage stage)
+        {
+            PlayerPrefs.SetInt(Ch8Director.k_StageKey, (int)stage);
+            PlayerPrefs.Save();
+            OpenChapter8();
+        }
+
+        [MenuItem("YBR/Dev/Chapter 8 from/0 Return")] static void Ch8From0() => Ch8StartAt(Ch8Director.Stage.Return);
+        [MenuItem("YBR/Dev/Chapter 8 from/1 Humbug")] static void Ch8From1() => Ch8StartAt(Ch8Director.Stage.Humbug);
+        [MenuItem("YBR/Dev/Chapter 8 from/2 Gifts")] static void Ch8From2() => Ch8StartAt(Ch8Director.Stage.Gifts);
+        [MenuItem("YBR/Dev/Chapter 8 from/3 Balloon")] static void Ch8From3() => Ch8StartAt(Ch8Director.Stage.Balloon);
+        [MenuItem("YBR/Dev/Chapter 8 from/4 Throne")] static void Ch8From4() => Ch8StartAt(Ch8Director.Stage.Throne);
+        [MenuItem("YBR/Dev/Chapter 8 from/5 Glinda")] static void Ch8From5() => Ch8StartAt(Ch8Director.Stage.Glinda);
+        [MenuItem("YBR/Dev/Chapter 8 from/6 Farewell")] static void Ch8From6() => Ch8StartAt(Ch8Director.Stage.Farewell);
+        [MenuItem("YBR/Dev/Chapter 8 from/7 Home")] static void Ch8From7() => Ch8StartAt(Ch8Director.Stage.Home);
+
+        /// <summary>The little old man behind the screen (ART-166), and his tricks in the corner behind him. All hidden until the screen goes over; solid, the Head and the Beast; the cotton ball hangs, not solid.</summary>
+        static void BuildCh8Oz(Ch8Director director, PalaceParts palace, Transform people, Transform screen)
+        {
+            var away = -screen.forward;     // toward the wall
+            var oz = WithFigure6(Person6("OZ_LittleOldMan", people, screen.position + away * 0.5f + screen.right * 1.0f, screen.eulerAngles.y, 1.55f, "Ch6_Wood", true), "LittleOldMan/SK_LittleOldMan", 1.55f);
+            oz.Root.gameObject.SetActive(false);
+            Set(director, "m_Oz", oz.Root);
+            Set(director, "m_OzFollower", oz.Root.GetComponent<CompanionFollower>());
+
+            Mat("Ch8_Paper", new Color(0.85f, 0.78f, 0.62f));
+            Mat("Ch8_Skin", new Color(0.36f, 0.26f, 0.16f));
+            Mat("Ch8_Cotton", new Color(0.92f, 0.9f, 0.84f));
+            Mat("Ch8_LadyDress", new Color(0.62f, 0.86f, 0.66f));
+            var tricks = new GameObject("Tricks").transform;
+            tricks.SetParent(palace.ThroneRoom);
+            var middle = palace.OzChair.position + away * 1.7f;
+            tricks.position = middle;
+            var head = Box("TrickHead", tricks, middle - screen.right * 1.3f + Vector3.up * 0.8f, new Vector3(1.3f, 1.6f, 1.2f), "Ch8_Paper");
+            head.layer = k_HouseLayer;
+            var model = palace.GreatHead.Find("SM_OZ_GreatHead");
+            if (model != null)
+            {
+                head.GetComponent<Renderer>().enabled = false;
+                var paper = Object.Instantiate(model.gameObject, head.transform.position + Vector3.down * 0.3f, Quaternion.LookRotation(Quaternion.Euler(0f, 30f, 0f) * screen.forward) * Quaternion.Euler(0f, 0f, 14f), tricks);
+                paper.name = "PaperHead";
+                paper.transform.localScale = Vector3.one * 0.42f;
+                foreach (var c in paper.GetComponentsInChildren<Collider>())
+                    Object.DestroyImmediate(c);
+            }
+            Set(director, "m_TrickHead", head.transform);
+            var lady = Box("TrickLady", tricks, middle + Vector3.up * 0.8f, new Vector3(0.5f, 1.6f, 0.4f), "Ch8_LadyDress");
+            lady.layer = k_HouseLayer;
+            var beast = Box("TrickBeast", tricks, middle + screen.right * 1.5f + Vector3.up * 0.55f, new Vector3(1.8f, 1.1f, 0.9f), "Ch8_Skin");
+            beast.layer = k_HouseLayer;
+            Box("TrickCotton", tricks, middle + screen.right * 0.75f + Vector3.up * 2.1f, new Vector3(0.65f, 0.65f, 0.65f), "Ch8_Cotton", false);
+            Set(director, "m_Tricks", tricks);
+        }
+
+        /// <summary>The balloon and all that goes with it (the Throne Room's sewing table too); graybox for 建模's SM_Balloon.</summary>
+        static void BuildCh8Balloon(Ch8Director director, Transform city, Transform people, Transform toto)
+        {
+            Mat("Ch8_SilkLight", new Color(0.56f, 0.82f, 0.52f));
+            Mat("Ch8_SilkDark", new Color(0.12f, 0.42f, 0.26f));
+            Mat("Ch8_SilkEmerald", new Color(0.05f, 0.62f, 0.42f));
+            Mat("Ch8_Basket", new Color(0.62f, 0.5f, 0.3f));
+            Mat("Ch8_Rope", new Color(0.72f, 0.66f, 0.5f));
+            Mat("Ch8_Wood", new Color(0.4f, 0.27f, 0.16f));
+            var fireLook = Mat("Ch8_Fire", new Color(1f, 0.5f, 0.1f));
+            fireLook.EnableKeyword("_EMISSION");
+            fireLook.SetColor("_EmissionColor", new Color(1f, 0.5f, 0.1f) * 4f);
+            EditorUtility.SetDirty(fireLook);
+
+            // On the sewing table, in the Throne Room, west of the throne.
+            var tableAt = OnStreet6(-5.4f, k_ThroneRoomCentre.z + 1.5f);
+            var table = Box("SewTable", city, tableAt + Vector3.up * 0.4f, new Vector3(1.6f, 0.8f, 0.8f), "Ch6_Wood");
+            table.layer = k_HouseLayer;
+            var silk = new List<GameObject>();
+            foreach (var (name, x) in new[] { ("Ch8_SilkLight", -0.5f), ("Ch8_SilkDark", 0f), ("Ch8_SilkEmerald", 0.5f) })
+            {
+                var strip = Box("Silk", city, tableAt + new Vector3(x, 0.82f, 0f), new Vector3(0.45f, 0.03f, 0.7f), name, false);
+                strip.layer = k_IgnoreRaycastLayer;
+                silk.Add(strip);
+            }
+            SetArray(director, "m_SilkOnTable", silk.Cast<Object>().ToArray());
+            Set(director, "m_SewSpot", Spot("SewSpot", city, tableAt + Vector3.up, Ch8("ch8_prompt_sew"), 2.6f, table.GetComponent<Renderer>()));
+            Set(director, "m_SewTableSide", Marker("SewSide", city, tableAt + new Vector3(0f, 0f, 1.15f)));
+
+            var root = new GameObject("Balloon") { layer = k_IgnoreRaycastLayer }.transform;
+            root.SetParent(city);
+            root.position = Ch8Layout.BalloonAt;
+            var bag = new GameObject("Bag").transform;
+            bag.SetParent(root, false);
+            bag.localPosition = new Vector3(0f, 6.2f, 0f);
+            void Ball(string material, Vector3 size, float yaw)
+            {
+                var ball = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                ball.name = "Silk";
+                Object.DestroyImmediate(ball.GetComponent<Collider>());
+                ball.transform.SetParent(bag, false);
+                ball.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+                ball.transform.localScale = size;
+                ball.GetComponent<Renderer>().sharedMaterial = Mat(material, Color.white);
+                ball.layer = k_IgnoreRaycastLayer;
+            }
+            Ball("Ch8_SilkEmerald", new Vector3(6.5f, 7.6f, 6.5f), 0f);
+            // Long stripes of the other two greens over it, until the real gores are modelled.
+            for (int i = 0; i < 8; i++)
+                Ball(i % 2 == 0 ? "Ch8_SilkLight" : "Ch8_SilkDark", new Vector3(6.56f, 7.66f, 0.9f), i * 22.5f);
+
+            var basket = Box("Basket", root, root.position + Vector3.up * 0.45f, new Vector3(1.4f, 0.9f, 1.1f), "Ch8_Basket");
+            basket.layer = k_IgnoreRaycastLayer;
+            foreach (var (x, z) in new[] { (-0.65f, -0.5f), (0.65f, -0.5f), (-0.65f, 0.5f), (0.65f, 0.5f) })
+            {
+                var rope = Box("Rope", root, root.position + new Vector3(x * 1.2f, 1.75f, z * 1.2f), new Vector3(0.03f, 1.8f, 0.03f), "Ch8_Rope", false);
+                rope.layer = k_IgnoreRaycastLayer;
+            }
+            var tether = Box("Tether", city, root.position + new Vector3(1.5f, 0.3f, 0f), new Vector3(2f, 0.04f, 0.04f), "Ch8_Rope", false);
+            tether.layer = k_IgnoreRaycastLayer;
+            Set(director, "m_BalloonTether", tether);
+            var pile = Box("WoodPile", city, root.position + new Vector3(-2.6f, 0.35f, 1.6f), new Vector3(1.6f, 0.7f, 1f), "Ch8_Wood");
+            pile.layer = k_IgnoreRaycastLayer;
+            Set(director, "m_Balloon", root);
+            Set(director, "m_BalloonBag", bag);
+            Set(director, "m_BasketFloor", Marker("BasketFloor", root, root.position + Vector3.up * 0.14f));
+
+            var fire = Box("Fire", city, root.position + new Vector3(0f, 0.35f, 0f), new Vector3(0.7f, 0.7f, 0.7f), "Ch8_Fire", false);
+            fire.layer = k_IgnoreRaycastLayer;
+            var flame = new GameObject("Glow").AddComponent<Light>();
+            flame.transform.SetParent(fire.transform, false);
+            flame.type = LightType.Point;
+            flame.color = new Color(1f, 0.6f, 0.25f);
+            flame.intensity = 4f;
+            flame.range = 9f;
+            Set(director, "m_Fire", fire);
+
+            // The kitten at the far side of the crowd, and Toto's way to her. Press F on him, wherever he is.
+            var kittenSpot = Marker("KittenSpot", city, OnStreet6(-6f, 69f));
+            Set(director, "m_KittenSpot", kittenSpot);
+            Mat("Ch8_Kitten", new Color(0.86f, 0.74f, 0.52f));
+            var kitten = Box("Kitten", city, kittenSpot.position + new Vector3(0.8f, 0.12f, 0.7f), new Vector3(0.14f, 0.2f, 0.32f), "Ch8_Kitten", false);
+            kitten.layer = k_IgnoreRaycastLayer;
+            Set(director, "m_Kitten", kitten);
+            var pick = Spot("PickToto", toto, toto.position + Vector3.up * 0.3f, Ch8("ch8_prompt_toto"), 2f, null);
+            pick.transform.SetParent(toto, true);
+            Set(director, "m_PickToto", pick);
+        }
+
+        /// <summary>What they all came to carry: Chapter 7's gifts and cap on their bones as that chapter hangs them; the pins and the patch from Oz, for later. Not solid.</summary>
+        static void BuildCh8Gifts(Ch8Director director, Transform player, Transform toto, Transform scarecrow, Transform tin, Transform lion)
+        {
+            var gifts = new List<Object>();
+            Animator Rig(Transform figure) => figure.GetComponentInChildren<Animator>(true);
+            Transform Named(Transform figure, string part) => figure.GetComponentsInChildren<Transform>(true)
+                .Where(t => t.name.ToLowerInvariant().Contains(part) && !t.name.ToLowerInvariant().EndsWith("_end"))
+                .OrderBy(t => t.GetComponentsInParent<Transform>(true).Length).FirstOrDefault() ?? throw new System.Exception($"Chapter 8: {figure.name} has no bone {part}");
+            void On(string model, Transform bone, Vector3 world, Quaternion rotation)
+            {
+                var mount = BoneMount(model + "Mount", bone, world, rotation);
+                Ch7Model(model, mount);
+                gifts.Add(mount.gameObject);
+            }
+            var lionHead = Named(lion, "head_1");
+            On("SM_GiftCollarLion", lionHead, lionHead.position, Rig(lion).transform.rotation);
+            var totoNeck = Named(toto, "neck");
+            On("SM_GiftCollarToto", totoNeck, totoNeck.position, Rig(toto).transform.rotation);
+            totoNeck.Find("SM_GiftCollarTotoMount").localPosition = new Vector3(0f, -0.0107f, -0.016f);
+            var wrist = Rig(player).GetBoneTransform(HumanBodyBones.LeftHand);
+            On("SM_GiftBracelet", wrist, wrist.position, wrist.rotation);
+            wrist.Find("SM_GiftBraceletMount").SetLocalPositionAndRotation(new Vector3(0.0624f, -2.1475f, -0.1169f), Quaternion.Euler(359.18f, 270.51f, 177.92f));
+
+            var grip = Named(tin, "axegrip");
+            var oldAxe = grip.Find("SM_TinAxe") ?? throw new System.Exception("Chapter 8: no SM_TinAxe in his fist");
+            var newAxe = Ch7Model("SM_GiftAxe", grip);
+            newAxe.transform.SetLocalPositionAndRotation(oldAxe.localPosition, oldAxe.localRotation * Quaternion.Euler(0f, 180f, 0f));
+            gifts.Add(newAxe);
+            Set(director, "m_OldAxe", oldAxe.gameObject);
+            var canHand = Rig(tin).GetBoneTransform(HumanBodyBones.LeftHand);
+            var fist = canHand.position + (canHand.position - Rig(tin).GetBoneTransform(HumanBodyBones.LeftLowerArm).position).normalized * 0.08f;
+            On("SM_GiftOilCan", canHand, fist + tin.rotation * new Vector3(0.09f, -0.12f, 0f), tin.rotation);
+            var stick = Ch7Model("SM_GiftStick", scarecrow);
+            stick.AddComponent<Ch7HeldUpright>().Configure(Rig(scarecrow).GetBoneTransform(HumanBodyBones.RightHand), scarecrow);
+            gifts.Add(stick);
+            SetArray(director, "m_Gifts", gifts.ToArray());
+
+            var capHead = Rig(player).GetBoneTransform(HumanBodyBones.Head);
+            var capMount = BoneMount("CapOnHead", capHead, capHead.position, capHead.rotation);
+            capMount.SetLocalPositionAndRotation(new Vector3(4.4052f, 8.3434f, 0.932f), Quaternion.Euler(327.91f, 257.91f, 0f));
+            var cap = Ch7Model("SM_GoldenCap", capMount);
+            Set(director, "m_Cap", cap);
+
+            // A prickle of pins and needles out of his crown (book XVI), a square of new tin on the left of the breast.
+            Mat("Ch8_Pin", new Color(0.82f, 0.84f, 0.88f));
+            var crown = Rig(scarecrow).GetBoneTransform(HumanBodyBones.Head);
+            var pins = BoneMount("Pins", crown, crown.position + Vector3.up * 0.2f, scarecrow.rotation);
+            var pinRandom = new System.Random(81);
+            for (int i = 0; i < 16; i++)
+            {
+                var needle = Box("Pin", pins, Vector3.zero, new Vector3(0.006f, 0.1f, 0.006f), "Ch8_Pin", false);
+                needle.layer = k_IgnoreRaycastLayer;
+                needle.transform.localPosition = new Vector3((float)pinRandom.NextDouble() * 0.16f - 0.08f, (float)pinRandom.NextDouble() * 0.04f, (float)pinRandom.NextDouble() * 0.16f - 0.08f);
+                needle.transform.localRotation = Quaternion.Euler((float)pinRandom.NextDouble() * 50f - 25f, 0f, (float)pinRandom.NextDouble() * 50f - 25f);
+            }
+            Set(director, "m_Pins", pins.gameObject);
+            var chest = Rig(tin).GetBoneTransform(HumanBodyBones.Chest) ?? Rig(tin).GetBoneTransform(HumanBodyBones.Spine);
+            var patch = BoneMount("Patch", chest, chest.position + tin.rotation * new Vector3(0.09f, 0.06f, 0.16f), tin.rotation);
+            var square = Box("Tin", patch, Vector3.zero, new Vector3(0.09f, 0.09f, 0.008f), "Ch8_Pin", false);
+            square.layer = k_IgnoreRaycastLayer;
+            square.transform.localPosition = Vector3.zero;
+            Set(director, "m_Patch", patch.gameObject);
+
+            // On Glinda's lap until the Monkeys are free: set in BuildCh8Quadling.
+        }
+
+        /// <summary>The Monkeys, with wings to beat (Chapter 7's way), and the King. High above, off until wanted. Solid on the ignored layer, not that anyone meets them.</summary>
+        static void BuildCh8Sky(Ch8Director director, Transform parent, Transform player, Transform tin)
+        {
+            Mat("Ch7_Monkey", new Color(0.32f, 0.22f, 0.14f));
+            Mat("Ch7_MonkeyWing", new Color(0.2f, 0.16f, 0.13f));
+            Mat("Ch7_Gold", new Color(0.9f, 0.72f, 0.2f));
+            var flock = new GameObject("Monkeys").transform;
+            flock.SetParent(parent);
+            Transform Monkey(string name, float height)
+            {
+                var monkey = Ch7Person(name, flock, new Vector3(0f, 30f, -30f), 180f, height, "Ch7_Monkey", "Ch7_MonkeyWing");
+                Transform legL = monkey.Find("Visual/LegL"), legR = monkey.Find("Visual/LegR");
+                Transform Wing(string wingName, float side)
+                {
+                    var wing = new GameObject(wingName).transform;
+                    wing.SetParent(monkey.Find("Visual"), false);
+                    wing.localPosition = new Vector3(side * 0.16f * height, 0.72f * height, -0.08f * height);
+                    Slab("Feathers", wing, new Vector3(side * 0.42f * height, 0f, 0f), new Vector3(0.84f * height, 0.03f, 0.42f * height), "Ch7_MonkeyWing");
+                    return wing;
+                }
+                monkey.GetComponent<Ch7Stride>().Configure(legL, legR, Wing("WingL", -1f), Wing("WingR", 1f));
+                foreach (var child in monkey.GetComponentsInChildren<Transform>())
+                    child.gameObject.layer = k_IgnoreRaycastLayer;
+                monkey.gameObject.SetActive(false);
+                return monkey;
+            }
+            var monkeys = new List<Transform>();
+            for (int i = 0; i < 4; i++)
+                monkeys.Add(Monkey($"Monkey{i:00}", 1.25f));
+            SetArray(director, "m_Monkeys", monkeys.Cast<Object>().ToArray());
+            var king = Monkey("MonkeyKing", 1.5f);
+            Slab("Crown", king.Find("Visual/Head"), new Vector3(0f, 0.65f, 0f), new Vector3(0.9f, 0.35f, 0.9f), "Ch7_Gold").layer = k_IgnoreRaycastLayer;
+            Set(director, "m_King", king);
+
+            // The Tin Woodman's tears: F on him, for the one time it is asked.
+            var wipe = Spot("WipeTin", tin, tin.position + Vector3.up * 1f, Ch8("ch8_prompt_towel"), 2.4f, null);
+            wipe.transform.SetParent(tin, true);
+            Set(director, "m_WipeTin", wipe);
+        }
+
+        /// <summary>
+        /// Glinda's castle on the edge of the desert, everything red (book XIX, XXIII), all boxes for 建模: a road, the castle with the ruby throne in its hall, an open arch west to the terrace, the desert beyond with the sun over it.
+        /// </summary>
+        static void BuildCh8Quadling(Ch8Director director, Transform parent)
+        {
+            Mat("Ch8_RedLand", new Color(0.62f, 0.27f, 0.22f));
+            Mat("Ch8_RedStone", new Color(0.72f, 0.26f, 0.22f));
+            Mat("Ch8_RedDark", new Color(0.45f, 0.14f, 0.14f));
+            Mat("Ch8_Ruby", new Color(0.8f, 0.05f, 0.12f));
+            Mat("Ch8_Sand", new Color(0.84f, 0.72f, 0.5f));
+            Mat("Ch8_Road", new Color(0.58f, 0.32f, 0.28f));
+            Mat("Ch8_White", new Color(0.95f, 0.94f, 0.92f));
+            Mat("Ch8_RedHair", new Color(0.6f, 0.18f, 0.08f));
+            var root = new GameObject("Quadling").transform;
+            root.SetParent(parent);
+            Vector3 Q(float x, float z, float y = 0f) => Ch8Layout.Q(x, z) + Vector3.up * y;
+            GameObject Solid(string name, Vector3 at, Vector3 size, string material) => Ch7Solid(name, root, at, size, material);
+
+            Solid("Ground", Q(45f, 0f, -1f), new Vector3(104f, 1f, 160f), "Ch8_RedLand").layer = k_HouseLayer;
+            Solid("TerraceFloor", Q(-15f, 7f, -1f), new Vector3(16f, 1f, 22f), "Ch8_RedStone").layer = k_HouseLayer;
+            // The desert: a long way off and below, nobody walks on it. The rail keeps her from it.
+            Box("Desert", root, Q(-420f, 0f, -3f), new Vector3(800f, 1f, 900f), "Ch8_Sand", false);
+            Box("Road", root, Q(0f, -28f, 0.01f), new Vector3(4f, 0.02f, 56f), "Ch8_Road", false);
+
+            // The castle: x -8..8, z 0..16, 8 high, the door south, the arch west.
+            const float wallHigh = 8f;
+            Solid("WallSouthL", Q(-5f, 0f), new Vector3(6f, wallHigh, 0.6f), "Ch8_RedStone");
+            Solid("WallSouthR", Q(5f, 0f), new Vector3(6f, wallHigh, 0.6f), "Ch8_RedStone");
+            Solid("OverDoor", Q(0f, 0f, 4f), new Vector3(4f, wallHigh - 4f, 0.6f), "Ch8_RedStone");
+            Solid("WallNorth", Q(0f, 16f), new Vector3(16.6f, wallHigh, 0.6f), "Ch8_RedStone");
+            Solid("WallEast", Q(8f, 8f), new Vector3(0.6f, wallHigh, 16.6f), "Ch8_RedStone");
+            Solid("WallWestS", Q(-8f, 2.2f), new Vector3(0.6f, wallHigh, 4.4f), "Ch8_RedStone");
+            Solid("WallWestN", Q(-8f, 12.2f), new Vector3(0.6f, wallHigh, 7.6f), "Ch8_RedStone");
+            Solid("OverArch", Q(-8f, 6.9f, 4.5f), new Vector3(0.6f, wallHigh - 4.5f, 5f), "Ch8_RedStone");
+            Solid("Roof", Q(0f, 8f, wallHigh), new Vector3(17f, 0.5f, 17f), "Ch8_RedDark");
+            Solid("TowerS", Q(-9f, -1f), new Vector3(3f, 13f, 3f), "Ch8_RedDark");
+            Solid("TowerE", Q(9f, -1f), new Vector3(3f, 13f, 3f), "Ch8_RedDark");
+            // The rail along the terrace's three open sides.
+            Solid("RailWest", Q(-22.6f, 7f), new Vector3(0.4f, 1f, 22f), "Ch8_RedDark");
+            Solid("RailSouth", Q(-15f, -3.8f), new Vector3(15f, 1f, 0.4f), "Ch8_RedDark");
+            Solid("RailNorth", Q(-15f, 17.8f), new Vector3(15f, 1f, 0.4f), "Ch8_RedDark");
+            // Invisible edges: she stays on the road's land.
+            foreach (var (name, at, size) in new[] { ("EdgeE", Q(30f, 0f), new Vector3(0.4f, 6f, 160f)), ("EdgeW", Q(-6.5f, -28f), new Vector3(0.4f, 6f, 58f)), ("EdgeNW", Q(-6.5f, 28f), new Vector3(0.4f, 6f, 24f)), ("EdgeS", Q(10f, -60f), new Vector3(60f, 6f, 0.4f)), ("EdgeN", Q(10f, 40f), new Vector3(60f, 6f, 0.4f)) })
+                Solid(name, at, size, "Ch8_RedDark").GetComponent<Renderer>().enabled = false;
+
+            // The ruby throne, at the hall's north end, and Glinda on it (standing before it until she has a sitting clip).
+            Solid("RubyThrone", Q(0f, 14.6f), new Vector3(2f, 3.2f, 1.2f), "Ch8_Ruby").layer = k_HouseLayer;
+            var glinda = Ch7Person("Glinda", root, Q(0f, 13.4f), 180f, 1.72f, "Ch8_White", "Ch8_RedHair");
+            Object.DestroyImmediate(glinda.GetComponent<Ch7Stride>());
+            var glindaModel = FigureModel($"{k_CharacterArt}/Glinda/SK_Glinda.fbx");
+            if (glindaModel != null)
+            {
+                var figure = (GameObject)PrefabUtility.InstantiatePrefab(glindaModel, glinda);
+                figure.name = "Figure";
+                figure.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+                ConfigureStoryFigureAnimation(glinda.gameObject, figure);
+                var skin = FigureMaterial("Glinda/SK_Glinda");
+                foreach (var renderer in figure.GetComponentsInChildren<Renderer>())
+                    renderer.sharedMaterial = skin;
+                foreach (var child in figure.GetComponentsInChildren<Transform>())
+                    child.gameObject.layer = k_IgnoreRaycastLayer;
+                Object.DestroyImmediate(glinda.Find("Visual").gameObject);
+            }
+            Set(director, "m_Glinda", glinda);
+            var heldCap = Ch7Model("SM_GoldenCap", glinda);
+            heldCap.transform.localPosition = new Vector3(0.28f, 1f, 0.2f);
+            heldCap.SetActive(false);
+            Set(director, "m_GlindasCap", heldCap);
+            var guard = Ch7Person("SoldierGirl", root, Q(-2.8f, -1.2f), 0f, 1.62f, "Ch8_RedStone", "Ch8_RedHair");
+            Object.DestroyImmediate(guard.GetComponent<Ch7Stride>());
+            Set(director, "m_GuardGirl", guard);
+            Set(director, "m_CastleDoor", Marker("CastleDoor", root, Q(0f, -1f)));
+            Set(director, "m_GlindaStand", Marker("GlindaStand", root, Q(0f, 10.2f)));
+
+            // The good-byes: F on each as the player chooses. Lion, Tin Woodman, Scarecrow, Glinda (the Director keeps that order). Toto and the heels last.
+            Interactable Bye(string name, Vector3 at, string prompt) => Spot(name, root, at + Vector3.up, Ch8(prompt), 2.6f, null);
+            SetArray(director, "m_Byes", new Object[]
+            {
+                Bye("ByeLion", Q(-14.5f, 2.6f), "ch8_prompt_bye_lion"),
+                Bye("ByeTin", Q(-16.5f, 7f), "ch8_prompt_bye_tin"),
+                Bye("ByeScarecrow", Q(-14.5f, 11.4f), "ch8_prompt_bye_sc"),
+                Bye("ByeGlinda", Q(-10.5f, 12.8f), "ch8_prompt_bye_glinda"),
+            });
+            Set(director, "m_LiftToto", Spot("LiftToto", root, Q(-20f, 7f, 0.4f), Ch8("ch8_prompt_toto_up"), 2.4f, null));
+            var heels = Spot("Heels", root, Q(-20f, 7f, 0.1f), Ch8("ch8_prompt_heels"), 40f, null);
+            Set(director, "m_Heels", heels);
+            Set(director, "m_QuadlingPlace", root.gameObject);
+        }
+
+        /// <summary>
+        /// Kansas at evening (book XXIII, XXIV): the prairie, the new farmhouse with its door to the south, the barn and the barnyard with the cow, Uncle Henry at the milking, Aunt Em's cabbages. Boxes for 建模 but the people, who are the prologue's.
+        /// </summary>
+        static void BuildCh8Kansas(Ch8Director director, Transform parent, Transform toto)
+        {
+            Mat("Ch8_Prairie", new Color(0.56f, 0.52f, 0.38f));
+            Mat("Ch8_NewBoards", new Color(0.72f, 0.66f, 0.54f));
+            Mat("Ch8_Shingles", new Color(0.36f, 0.32f, 0.28f));
+            Mat("Ch8_Barn", new Color(0.46f, 0.3f, 0.22f));
+            Mat("Ch8_Fence", new Color(0.5f, 0.42f, 0.32f));
+            Mat("Ch8_Cow", new Color(0.62f, 0.56f, 0.48f));
+            Mat("Ch8_Cabbage", new Color(0.4f, 0.52f, 0.3f));
+            Mat("Ch8_Can", new Color(0.5f, 0.52f, 0.54f));
+            var lit = Mat("Ch8_LitWindow", new Color(1f, 0.82f, 0.5f));
+            lit.EnableKeyword("_EMISSION");
+            lit.SetColor("_EmissionColor", new Color(1f, 0.72f, 0.36f) * 2.2f);
+            EditorUtility.SetDirty(lit);
+            var dark = Mat("Ch8_DarkWindow", new Color(0.2f, 0.22f, 0.24f));
+            var root = new GameObject("Kansas").transform;
+            root.SetParent(parent);
+            Vector3 K(float x, float z, float y = 0f) => Ch8Layout.K(x, z) + Vector3.up * y;
+            GameObject Solid(string name, Vector3 at, Vector3 size, string material) => Ch7Solid(name, root, at, size, material);
+
+            Solid("Ground", K(0f, -10f, -1f), new Vector3(800f, 1f, 800f), "Ch8_Prairie").layer = k_HouseLayer;
+            foreach (var (name, at, size) in new[] { ("EdgeE", K(70f, -10f), new Vector3(0.4f, 6f, 140f)), ("EdgeW", K(-70f, -10f), new Vector3(0.4f, 6f, 140f)), ("EdgeS", K(0f, -80f), new Vector3(140f, 6f, 0.4f)), ("EdgeN", K(0f, 60f), new Vector3(140f, 6f, 0.4f)) })
+                Solid(name, at, size, "Ch8_Fence").GetComponent<Renderer>().enabled = false;
+
+            // Tufts on the prairie, as Chapter 7's waste: enough to read the distance she crosses. Not solid.
+            var random = new System.Random(88);
+            for (int i = 0; i < 700; i++)
+            {
+                float x = (float)random.NextDouble() * 136f - 68f, z = (float)random.NextDouble() * 136f - 78f;
+                if (Mathf.Abs(x) < 14f && z > -14f && z < 10f)
+                    continue;
+                float high = 0.25f + (float)random.NextDouble() * 0.4f;
+                Box("Tuft", root, K(x, z, high * 0.5f), new Vector3(0.22f, high, 0.22f), "Ch8_Prairie", false);
+            }
+
+            // The new farmhouse: 8 x 7, its door south.
+            Solid("House", K(0f, 0f), new Vector3(8f, 3.2f, 7f), "Ch8_NewBoards").layer = k_HouseLayer;
+            var roof = Box("Roof", root, K(0f, 0f, 3.9f), new Vector3(9f, 1.4f, 8f), "Ch8_Shingles", false);
+            roof.layer = k_HouseLayer;
+            Box("Door", root, K(0f, -3.52f, 1.05f), new Vector3(1.1f, 2.1f, 0.06f), "Ch8_Barn", false);
+            var windowOn = new GameObject("WindowLit");
+            windowOn.transform.SetParent(root);
+            Box("Dark", root, K(-2.5f, -3.52f, 1.6f), new Vector3(1f, 1f, 0.05f), "Ch8_DarkWindow", false);
+            Box("Dark", root, K(2.5f, -3.52f, 1.6f), new Vector3(1f, 1f, 0.05f), "Ch8_DarkWindow", false);
+            Box("Lit", windowOn.transform, K(-2.5f, -3.56f, 1.6f), new Vector3(1f, 1f, 0.05f), "Ch8_LitWindow", false);
+            Box("Lit", windowOn.transform, K(2.5f, -3.56f, 1.6f), new Vector3(1f, 1f, 0.05f), "Ch8_LitWindow", false);
+            var glow = new GameObject("Glow").AddComponent<Light>();
+            glow.transform.SetParent(windowOn.transform, false);
+            glow.transform.position = K(0f, -5f, 1.6f);
+            glow.type = LightType.Point;
+            glow.color = new Color(1f, 0.74f, 0.42f);
+            glow.intensity = 2.2f;
+            glow.range = 8f;
+            windowOn.SetActive(false);
+            Set(director, "m_WindowLight", windowOn);
+            var door = Marker("HomeDoor", root, K(0f, -4f));
+            Set(director, "m_HomeDoor", door);
+            Set(director, "m_GoIn", Spot("GoIn", root, K(0f, -4f, 1f), Ch8("ch8_prompt_home"), 2.2f, null));
+
+            // The barn and the barnyard: the fence solid, a gap facing the house.
+            Solid("Barn", K(19f, 6f), new Vector3(9f, 4.2f, 7f), "Ch8_Barn").layer = k_HouseLayer;
+            Box("BarnRoof", root, K(19f, 6f, 4.9f), new Vector3(10f, 1.4f, 8f), "Ch8_Shingles", false);
+            foreach (var (at, size) in new[] { (K(19f, -8f), new Vector3(12f, 1.1f, 0.14f)), (K(25f, -3f), new Vector3(0.14f, 1.1f, 10f)), (K(13f, 0f), new Vector3(0.14f, 1.1f, 4f)) })
+                Solid("Fence", at, size, "Ch8_Fence");
+            Solid("Cow", K(19.6f, -4f), new Vector3(2.2f, 1.3f, 0.8f), "Ch8_Cow");
+            Solid("Stool", K(18.8f, -5.1f), new Vector3(0.36f, 0.36f, 0.36f), "Ch8_Fence");
+            Set(director, "m_BarnSpot", Marker("BarnSpot", root, K(15.5f, -5.6f)));
+
+            // Her cabbages, south-west of the door, and the can.
+            for (int x = 0; x < 6; x++)
+                for (int z = 0; z < 4; z++)
+                    Box("Cabbage", root, K(-11f + x * 0.95f, -13f + z * 1f, 0.16f), new Vector3(0.5f, 0.32f, 0.5f), "Ch8_Cabbage", false);
+            Set(director, "m_EmDoor", Marker("EmDoor", root, K(-1f, -4.4f)));
+            Set(director, "m_EmCabbages", Marker("EmCabbages", root, K(-6f, -11f)));
+
+            // Aunt Em, in the doorway until she comes out; Uncle Henry on his stool by the cow. Solid (capsule), kinematic.
+            float henryHalf = ModelHalfHeight(k_HenryModelPath), emHalf = ModelHalfHeight("Assets/_Project/Art/Characters/Em/SK_Em.fbx");
+            var henry = StoryFigure("Henry", root, K(18.2f, -5.8f, henryHalf), 90f, Color.gray, henryHalf, Color.gray, "Henry/SK_Henry", 1f, out _);
+            var em = StoryFigure("Em", root, K(-1f, -2.4f, emHalf), 180f, Color.gray, emHalf, Color.gray, "Em/SK_Em", 1f, out _);
+            var can = Box("WateringCan", em, em.position + new Vector3(0.28f, -emHalf + 0.5f, 0.1f), new Vector3(0.2f, 0.25f, 0.3f), "Ch8_Can", false);
+            can.layer = k_IgnoreRaycastLayer;
+            Set(director, "m_Henry", henry);
+            Set(director, "m_Em", em);
+            Interactable Talk(string name, Transform who, string prompt)
+            {
+                var talk = Spot(name, who, who.position, Ch8(prompt), 2.4f, null);
+                talk.transform.SetParent(who, true);
+                return talk;
+            }
+            Set(director, "m_TalkEm", Talk("TalkEm", em, "ch8_prompt_em"));
+            Set(director, "m_TalkHenry", Talk("TalkHenry", henry, "ch8_prompt_henry"));
+            var pat = Spot("PatToto", toto, toto.position + Vector3.up * 0.3f, Ch8("ch8_prompt_toto_pat"), 1.8f, null);
+            pat.transform.SetParent(toto, true);
+            Set(director, "m_PatToto", pat);
+            Set(director, "m_KansasPlace", root.gameObject);
+        }
+
+        /// <summary>Pictures that have come in (N8_*): the page takes each by name; a missing one is words on black.</summary>
+        static void BuildCh8Art(Ch8Director director)
+        {
+            var names = new[] { "N8_Waiting", "N8_Brains", "N8_Heart", "N8_Courage", "N8_Trees", "N8_China", "N8_LionKing", "N8_HammerHeads", "N8_Scarecrow", "N8_Tin", "N8_Lion", "N8_Free", "N8_Shoes" };
+            var art = names.Select(n => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Project/Art/Narration/{n}.png")).Where(t => t != null).Cast<Object>().ToArray();
+            SetArray(director, "m_PageArt", art);
+        }
+    }
+}
