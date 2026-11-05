@@ -2434,6 +2434,7 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 截图摆不出、按描述画的：卡利达抬爪、多萝西的昏迷姿势。
 
 ### [ART-240] 序章第一页重画（序章，N-68）
+- 状态：**用户否决，不再下单、不再改**（2026-11-05 试玩 N-83）：「这张图片不行，我们不是来弄人物大合照的」。序章第一页换回 ART-050 灰色那张（`N_Intro1` 在 ecb10064 的版本），序章来接。用户认可那种灰色旧画风用在序章，这是“截图风格”规则的例外，只限这一页的决定。
 - 状态：**通过 v6**（2026-11-05，美术流水线，v5 本地压黑托托）：烟囱顶 y 122，脚 y 665 以内。`concept/ART-240_ch0_intro1_v6.png`，已通知序章。
 - 状态：v5 已下单（2026-11-05，美术流水线，序章要求）：v4 进游戏后分隔线和文字压在人物身上，房子和全家整体上移缩小，输入 `concept/ref/ART-240/ART-240_v5_layout.png`，输出 `concept/ART-240_ch0_intro1_v5.png`。硬指标：脸在 y 550 以上，脚在 y 670 以上，y 690 以下只有地面矮草，烟囱顶在 y 100 以下。v4 暂用。
 - 状态：**v4 通过**（2026-11-05，美术流水线）：`concept/ART-240_ch0_intro1_v4.png`，亮度/饱和度 59/41，截图 50/42。已告诉序章，接入 `Art/Narration/N_Intro1.png`（`ch0_intro_1`）。
@@ -2497,3 +2498,139 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 状态：已下单（2026-11-05，美术流水线），截图 e7127d0d，输出 `concept/ART-246_ch6_end2_v1.png`，要求详见 CHANNEL.md。
 - 状态：等第五章的截图，放 `concept/ref/ART-246/`。没有旧单和旧图。
 - 内容：傍晚的田野，四人和托托靠在一起，多萝西望着西边：“可是我们四个一起走。”不画奥兹。接入 `Art/Narration/N6_End2.png`。
+
+### N-110 翡翠城的人（2026-11-05，用户：每种人城里最多一个；先出图审核，**用户登录之前不上 Tripo**）
+- 清单：下面 12 种新人，加现有 SK_CitizenM、SK_CitizenF、SK_Child 各一个，街上 15 人（现在 34 人：行人 22、站着的 10、小贩 1、孩子 1）。士兵、守门人、女仆另算。人数和位置归第五章。
+- 都不戴眼镜：N-109 还没定，定了要戴再说。不拿东西，免得 Tripo 把东西和手粘在一起。
+
+### [ART-247] EC_lemonade_seller 卖柠檬水的男人 T-pose 四视图（给 Tripo）
+- 状态：已下单（2026-11-05，美术流水线，N-110）。
+- 原著：a man was selling green lemonade。替代现在换围裙的 SK_CitizenM。约 1.65 m，矮胖。
+- 参考：`concept/ART-199_ec_citizen_m_tpose_v1.png`、`concept/ART-200_ec_citizen_f_tpose_v1.png`（画风）；`concept/ref/ART-247/game_maid_skin_green.png`（游戏里的肤色）。
+- 输出：`concept/ART-247_ec_lemonade_seller_tpose_v1.png` + 五个拆分（front、left、back、right、threequarter）。
+- 之后：审核通过后等用户登录 Tripo；`Art/Characters/Citizen/SK_LemonadeSeller.fbx`。
+
+```text
+Character turnaround sheet for a 3D game model: front, left side, back and right side views plus a three-quarter view, standard T-pose (arms straight out horizontally, palms down, fingers open and separate, feet shoulder-width apart, hands empty), identical in every view, orthographic. A stout, jolly middle-aged man who sells lemonade from a cart, about 1.65 m and round in the belly: rolled shirt sleeves, a striped apron to the knees, a flat straw hat with a green band, clean-shaven with round cheeks. The back view shows the back of the head clearly, no face at the back. Skin faintly but clearly green, the green of the reference screenshot; clothes in several different greens with small cream, brass or dark accents; no spectacles. Same painting style and level of detail as the ART-199 and ART-200 sheets; a real person of this age and build, not the same body resized. Plain light gray background, even soft studio light, no cast shadows, no text, no other people, nothing held, nothing else in frame; clean readable shapes suitable for 3D modelling. {STYLE}
+```
+
+### [ART-248] EC_popcorn_granny 卖爆米花的老婆婆 T-pose 四视图（给 Tripo）
+- 状态：已下单（2026-11-05，美术流水线，N-110）。
+- 原著：green pop-corn。约 1.45 m，驼背。
+- 参考：`concept/ART-199_ec_citizen_m_tpose_v1.png`、`concept/ART-200_ec_citizen_f_tpose_v1.png`（画风）；`concept/ref/ART-247/game_maid_skin_green.png`（游戏里的肤色）。
+- 输出：`concept/ART-248_ec_popcorn_granny_tpose_v1.png` + 五个拆分（front、left、back、right、threequarter）。
+- 之后：审核通过后等用户登录 Tripo；`Art/Characters/Citizen/SK_PopcornGranny.fbx`。
+
+```text
+Character turnaround sheet for a 3D game model: front, left side, back and right side views plus a three-quarter view, standard T-pose (arms straight out horizontally, palms down, fingers open and separate, feet shoulder-width apart, hands empty), identical in every view, orthographic. A tiny, slightly stooped old woman who sells pop-corn, about 1.45 m: thin wrists, a crossed woollen shawl, a long plain skirt falling straight, a frilled mob cap over thin grey-white hair, deep smile lines. The back view shows the back of the head clearly, no face at the back. Skin faintly but clearly green, the green of the reference screenshot; clothes in several different greens with small cream, brass or dark accents; no spectacles. Same painting style and level of detail as the ART-199 and ART-200 sheets; a real person of this age and build, not the same body resized. Plain light gray background, even soft studio light, no cast shadows, no text, no other people, nothing held, nothing else in frame; clean readable shapes suitable for 3D modelling. {STYLE}
+```
+
+### [ART-249] EC_hat_seller 卖帽子的瘦高男人 T-pose 四视图（给 Tripo）
+- 状态：已下单（2026-11-05，美术流水线，N-110）。
+- 原著：green hats。约 1.85 m，瘦高。
+- 参考：`concept/ART-199_ec_citizen_m_tpose_v1.png`、`concept/ART-200_ec_citizen_f_tpose_v1.png`（画风）；`concept/ref/ART-247/game_maid_skin_green.png`（游戏里的肤色）。
+- 输出：`concept/ART-249_ec_hat_seller_tpose_v1.png` + 五个拆分（front、left、back、right、threequarter）。
+- 之后：审核通过后等用户登录 Tripo；`Art/Characters/Citizen/SK_HatSeller.fbx`。
+
+```text
+Character turnaround sheet for a 3D game model: front, left side, back and right side views plus a three-quarter view, standard T-pose (arms straight out horizontally, palms down, fingers open and separate, feet shoulder-width apart, hands empty), identical in every view, orthographic. A very tall, thin man who sells hats, about 1.85 m with long legs and narrow shoulders: a long narrow tailcoat, a striped waistcoat, one tall fancy hat with a ribbon, a neat small moustache, a long face. The back view shows the back of the head clearly, no face at the back. Skin faintly but clearly green, the green of the reference screenshot; clothes in several different greens with small cream, brass or dark accents; no spectacles. Same painting style and level of detail as the ART-199 and ART-200 sheets; a real person of this age and build, not the same body resized. Plain light gray background, even soft studio light, no cast shadows, no text, no other people, nothing held, nothing else in frame; clean readable shapes suitable for 3D modelling. {STYLE}
+```
+
+### [ART-250] EC_sweet_shop_woman 糖果店老板娘 T-pose 四视图（给 Tripo）
+- 状态：已下单（2026-11-05，美术流水线，N-110）。
+- 原著：green candy。约 1.55 m，丰满。
+- 参考：`concept/ART-199_ec_citizen_m_tpose_v1.png`、`concept/ART-200_ec_citizen_f_tpose_v1.png`（画风）；`concept/ref/ART-247/game_maid_skin_green.png`（游戏里的肤色）。
+- 输出：`concept/ART-250_ec_sweet_shop_woman_tpose_v1.png` + 五个拆分（front、left、back、right、threequarter）。
+- 之后：审核通过后等用户登录 Tripo；`Art/Characters/Citizen/SK_SweetShopWoman.fbx`。
+
+```text
+Character turnaround sheet for a 3D game model: front, left side, back and right side views plus a three-quarter view, standard T-pose (arms straight out horizontally, palms down, fingers open and separate, feet shoulder-width apart, hands empty), identical in every view, orthographic. A plump, rosy, cheerful shopkeeper woman of about fifty who keeps a sweet shop, about 1.55 m: a broad bib apron with two big pockets over a short-sleeved dress to the ankle, falling fairly straight, hair in a high round bun with no hat. The back view shows the back of the head clearly, no face at the back. Skin faintly but clearly green, the green of the reference screenshot; clothes in several different greens with small cream, brass or dark accents; no spectacles. Same painting style and level of detail as the ART-199 and ART-200 sheets; a real person of this age and build, not the same body resized. Plain light gray background, even soft studio light, no cast shadows, no text, no other people, nothing held, nothing else in frame; clean readable shapes suitable for 3D modelling. {STYLE}
+```
+
+### [ART-251] EC_carter 推小车的小伙子 T-pose 四视图（给 Tripo）
+- 状态：已下单（2026-11-05，美术流水线，N-110）。
+- 原著：men push things about in little green carts。约 1.78 m，宽肩。
+- 参考：`concept/ART-199_ec_citizen_m_tpose_v1.png`、`concept/ART-200_ec_citizen_f_tpose_v1.png`（画风）；`concept/ref/ART-247/game_maid_skin_green.png`（游戏里的肤色）。
+- 输出：`concept/ART-251_ec_carter_tpose_v1.png` + 五个拆分（front、left、back、right、threequarter）。
+- 之后：审核通过后等用户登录 Tripo；`Art/Characters/Citizen/SK_Carter.fbx`。
+
+```text
+Character turnaround sheet for a 3D game model: front, left side, back and right side views plus a three-quarter view, standard T-pose (arms straight out horizontally, palms down, fingers open and separate, feet shoulder-width apart, hands empty), identical in every view, orthographic. A broad-shouldered young working man who pushes a handcart, about 1.78 m: rolled sleeves, braces over a collarless shirt, sturdy trousers tucked into heavy boots, a knotted neckerchief, short tousled hair and no hat, a strong jaw. The back view shows the back of the head clearly, no face at the back. Skin faintly but clearly green, the green of the reference screenshot; clothes in several different greens with small cream, brass or dark accents; no spectacles. Same painting style and level of detail as the ART-199 and ART-200 sheets; a real person of this age and build, not the same body resized. Plain light gray background, even soft studio light, no cast shadows, no text, no other people, nothing held, nothing else in frame; clean readable shapes suitable for 3D modelling. {STYLE}
+```
+
+### [ART-252] EC_old_gentleman 老绅士 T-pose 四视图（给 Tripo）
+- 状态：已下单（2026-11-05，美术流水线，N-110）。
+- 城里富足。约 1.68 m，略胖，白鬓角（不要长绿胡子，那是士兵的）。
+- 参考：`concept/ART-199_ec_citizen_m_tpose_v1.png`、`concept/ART-200_ec_citizen_f_tpose_v1.png`（画风）；`concept/ref/ART-247/game_maid_skin_green.png`（游戏里的肤色）。
+- 输出：`concept/ART-252_ec_old_gentleman_tpose_v1.png` + 五个拆分（front、left、back、right、threequarter）。
+- 之后：审核通过后等用户登录 Tripo；`Art/Characters/Citizen/SK_OldGentleman.fbx`。
+
+```text
+Character turnaround sheet for a 3D game model: front, left side, back and right side views plus a three-quarter view, standard T-pose (arms straight out horizontally, palms down, fingers open and separate, feet shoulder-width apart, hands empty), identical in every view, orthographic. A dignified, slightly portly old gentleman, about 1.68 m: a knee-length frock coat, a watch chain across the waistcoat, a low top hat, white side-whiskers and no long beard, bushy eyebrows. The back view shows the back of the head clearly, no face at the back. Skin faintly but clearly green, the green of the reference screenshot; clothes in several different greens with small cream, brass or dark accents; no spectacles. Same painting style and level of detail as the ART-199 and ART-200 sheets; a real person of this age and build, not the same body resized. Plain light gray background, even soft studio light, no cast shadows, no text, no other people, nothing held, nothing else in frame; clean readable shapes suitable for 3D modelling. {STYLE}
+```
+
+### [ART-253] EC_fine_lady 富太太 T-pose 四视图（给 Tripo）
+- 状态：已下单（2026-11-05，美术流水线，N-110）。
+- 城里富足。约 1.66 m，挺拔。
+- 参考：`concept/ART-199_ec_citizen_m_tpose_v1.png`、`concept/ART-200_ec_citizen_f_tpose_v1.png`（画风）；`concept/ref/ART-247/game_maid_skin_green.png`（游戏里的肤色）。
+- 输出：`concept/ART-253_ec_fine_lady_tpose_v1.png` + 五个拆分（front、left、back、right、threequarter）。
+- 之后：审核通过后等用户登录 Tripo；`Art/Characters/Citizen/SK_FineLady.fbx`。
+
+```text
+Character turnaround sheet for a 3D game model: front, left side, back and right side views plus a three-quarter view, standard T-pose (arms straight out horizontally, palms down, fingers open and separate, feet shoulder-width apart, hands empty), identical in every view, orthographic. A tall, upright, well-to-do lady in her forties, about 1.66 m: a fitted long gown with a small bustle at the back and a narrow skirt, not a hoop, a high lace collar, a wide-brimmed hat with a ribbon and one feather, hair up beneath it. The back view shows the back of the head clearly, no face at the back. Skin faintly but clearly green, the green of the reference screenshot; clothes in several different greens with small cream, brass or dark accents; no spectacles. Same painting style and level of detail as the ART-199 and ART-200 sheets; a real person of this age and build, not the same body resized. Plain light gray background, even soft studio light, no cast shadows, no text, no other people, nothing held, nothing else in frame; clean readable shapes suitable for 3D modelling. {STYLE}
+```
+
+### [ART-254] EC_young_mother 年轻母亲 T-pose 四视图（给 Tripo）
+- 状态：已下单（2026-11-05，美术流水线，N-110）。
+- 原著：孩子们见到狮子躲到妈妈身后。约 1.62 m，朴素。
+- 参考：`concept/ART-199_ec_citizen_m_tpose_v1.png`、`concept/ART-200_ec_citizen_f_tpose_v1.png`（画风）；`concept/ref/ART-247/game_maid_skin_green.png`（游戏里的肤色）。
+- 输出：`concept/ART-254_ec_young_mother_tpose_v1.png` + 五个拆分（front、left、back、right、threequarter）。
+- 之后：审核通过后等用户登录 Tripo；`Art/Characters/Citizen/SK_YoungMother.fbx`。
+
+```text
+Character turnaround sheet for a 3D game model: front, left side, back and right side views plus a three-quarter view, standard T-pose (arms straight out horizontally, palms down, fingers open and separate, feet shoulder-width apart, hands empty), identical in every view, orthographic. A young mother in her twenties, slight and kind-faced, about 1.62 m: a plain long-sleeved work dress to the ankle falling straight, a headscarf tied under the chin at the nape, a short shawl over the shoulders, a loose plait down her back. The back view shows the back of the head clearly, no face at the back. Skin faintly but clearly green, the green of the reference screenshot; clothes in several different greens with small cream, brass or dark accents; no spectacles. Same painting style and level of detail as the ART-199 and ART-200 sheets; a real person of this age and build, not the same body resized. Plain light gray background, even soft studio light, no cast shadows, no text, no other people, nothing held, nothing else in frame; clean readable shapes suitable for 3D modelling. {STYLE}
+```
+
+### [ART-255] EC_girl 小女孩 T-pose 四视图（给 Tripo）
+- 状态：已下单（2026-11-05，美术流水线，N-110）。
+- 原著 children。约 1.25 m，九岁。
+- 参考：`concept/ART-199_ec_citizen_m_tpose_v1.png`、`concept/ART-200_ec_citizen_f_tpose_v1.png`（画风）；`concept/ref/ART-247/game_maid_skin_green.png`（游戏里的肤色）。
+- 输出：`concept/ART-255_ec_girl_tpose_v1.png` + 五个拆分（front、left、back、right、threequarter）。
+- 之后：审核通过后等用户登录 Tripo；`Art/Characters/Citizen/SK_Girl.fbx`。
+
+```text
+Character turnaround sheet for a 3D game model: front, left side, back and right side views plus a three-quarter view, standard T-pose (arms straight out horizontally, palms down, fingers open and separate, feet shoulder-width apart, hands empty), identical in every view, orthographic. A lively girl of about nine, about 1.25 m with a child's proportions: a knee-length dress with a wide sash, striped stockings, ankle boots, short bobbed hair with one large ribbon on top, missing a front tooth when she smiles. The back view shows the back of the head clearly, no face at the back. Skin faintly but clearly green, the green of the reference screenshot; clothes in several different greens with small cream, brass or dark accents; no spectacles. Same painting style and level of detail as the ART-199 and ART-200 sheets; a real person of this age and build, not the same body resized. Plain light gray background, even soft studio light, no cast shadows, no text, no other people, nothing held, nothing else in frame; clean readable shapes suitable for 3D modelling. {STYLE}
+```
+
+### [ART-256] EC_boy 男孩 T-pose 四视图（给 Tripo）
+- 状态：已下单（2026-11-05，美术流水线，N-110）。
+- 原著 children，用绿便士买柠檬水。约 1.38 m，十一岁，瘦。
+- 参考：`concept/ART-199_ec_citizen_m_tpose_v1.png`、`concept/ART-200_ec_citizen_f_tpose_v1.png`（画风）；`concept/ref/ART-247/game_maid_skin_green.png`（游戏里的肤色）。
+- 输出：`concept/ART-256_ec_boy_tpose_v1.png` + 五个拆分（front、left、back、right、threequarter）。
+- 之后：审核通过后等用户登录 Tripo；`Art/Characters/Citizen/SK_Boy.fbx`。
+
+```text
+Character turnaround sheet for a 3D game model: front, left side, back and right side views plus a three-quarter view, standard T-pose (arms straight out horizontally, palms down, fingers open and separate, feet shoulder-width apart, hands empty), identical in every view, orthographic. A skinny boy of about eleven, about 1.38 m with a child's proportions: knee breeches, braces over a loose shirt with one sleeve rolled, long socks, scuffed boots, a soft flat cap pushed back, freckles and sticking-out ears. The back view shows the back of the head clearly, no face at the back. Skin faintly but clearly green, the green of the reference screenshot; clothes in several different greens with small cream, brass or dark accents; no spectacles. Same painting style and level of detail as the ART-199 and ART-200 sheets; a real person of this age and build, not the same body resized. Plain light gray background, even soft studio light, no cast shadows, no text, no other people, nothing held, nothing else in frame; clean readable shapes suitable for 3D modelling. {STYLE}
+```
+
+### [ART-257] EC_tailor 裁缝 T-pose 四视图（给 Tripo）
+- 状态：已下单（2026-11-05，美术流水线，N-110）。
+- 原著：green clothes of all sorts。约 1.7 m，瘦，微驼。
+- 参考：`concept/ART-199_ec_citizen_m_tpose_v1.png`、`concept/ART-200_ec_citizen_f_tpose_v1.png`（画风）；`concept/ref/ART-247/game_maid_skin_green.png`（游戏里的肤色）。
+- 输出：`concept/ART-257_ec_tailor_tpose_v1.png` + 五个拆分（front、left、back、right、threequarter）。
+- 之后：审核通过后等用户登录 Tripo；`Art/Characters/Citizen/SK_Tailor.fbx`。
+
+```text
+Character turnaround sheet for a 3D game model: front, left side, back and right side views plus a three-quarter view, standard T-pose (arms straight out horizontally, palms down, fingers open and separate, feet shoulder-width apart, hands empty), identical in every view, orthographic. A thin, slightly hunched middle-aged tailor, about 1.7 m: shirt sleeves with sleeve garters, a neat buttoned waistcoat, a measuring tape around his neck hanging down both sides, a bald crown with a ring of short hair, a pointed little beard. The back view shows the back of the head clearly, no face at the back. Skin faintly but clearly green, the green of the reference screenshot; clothes in several different greens with small cream, brass or dark accents; no spectacles. Same painting style and level of detail as the ART-199 and ART-200 sheets; a real person of this age and build, not the same body resized. Plain light gray background, even soft studio light, no cast shadows, no text, no other people, nothing held, nothing else in frame; clean readable shapes suitable for 3D modelling. {STYLE}
+```
+
+### [ART-258] EC_shop_girl 店里的姑娘 T-pose 四视图（给 Tripo）
+- 状态：已下单（2026-11-05，美术流水线，N-110）。
+- 约 1.58 m，十七八岁。
+- 参考：`concept/ART-199_ec_citizen_m_tpose_v1.png`、`concept/ART-200_ec_citizen_f_tpose_v1.png`（画风）；`concept/ref/ART-247/game_maid_skin_green.png`（游戏里的肤色）。
+- 输出：`concept/ART-258_ec_shop_girl_tpose_v1.png` + 五个拆分（front、left、back、right、threequarter）。
+- 之后：审核通过后等用户登录 Tripo；`Art/Characters/Citizen/SK_ShopGirl.fbx`。
+
+```text
+Character turnaround sheet for a 3D game model: front, left side, back and right side views plus a three-quarter view, standard T-pose (arms straight out horizontally, palms down, fingers open and separate, feet shoulder-width apart, hands empty), identical in every view, orthographic. A cheerful girl of about seventeen who works in the clothes shop, about 1.58 m: a high-necked blouse with puffed sleeves, a long narrow skirt with a belt, a small bow at the collar, thick wavy hair tied back with a wide ribbon and falling to the shoulder blades, no hat. The back view shows the back of the head clearly, no face at the back. Skin faintly but clearly green, the green of the reference screenshot; clothes in several different greens with small cream, brass or dark accents; no spectacles. Same painting style and level of detail as the ART-199 and ART-200 sheets; a real person of this age and build, not the same body resized. Plain light gray background, even soft studio light, no cast shadows, no text, no other people, nothing held, nothing else in frame; clean readable shapes suitable for 3D modelling. {STYLE}
+```
