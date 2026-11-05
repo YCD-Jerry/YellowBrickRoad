@@ -3038,3 +3038,176 @@ Character turnaround sheet for a 3D game model: front, left side, back and right
 ```text
 Decorative game lettering on a transparent background, height 256 px, 16 px clear on every side, width follows the word, in the family of the journey's chapter titles: warm, gentle and final, in faded gold on soft storybook letter shapes, no spikes, no emerald, no glow. Two images: "完" for LT_the_end_zh.png, and "The End" for LT_the_end_en.png. Nothing else in the image.
 ```
+
+### 第八章的图，第二批（2026-11-06，美术流水线；灰盒截图在 `docs/reviews/ch8-whole-20261106/`）
+- 先出 ART-293–296（建模等着），再出 ART-297–309 十三张旁白页。往南四页和结局 2–5 原游戏里没有这些地方，用 ART-230 的绘本画法；其余照游戏截图。
+
+### [ART-293] 第八章概念：奎德林国和葛琳达的城堡（场景总览）
+- 状态：已下单（2026-11-06，美术流水线；第八章 11-06 发来灰盒截图）。
+- 给建模开工（`SM_GlindaCastle`、`SM_GlindaThrone`、露台）。布局照灰盒 06–08。
+- 输入：`concept/ref/ART-293/ART-293_ref_01_gate.png`、`concept/ref/ART-293/ART-293_ref_06_quadling_road.png`、`concept/ref/ART-293/ART-293_ref_07_ruby_hall.png`、`concept/ref/ART-293/ART-293_ref_08_terrace.png`。截图看画面，人物照 `_ref_cast`。
+- 输出：`concept/ART-293_ch8_quadling_overview_v1.png`，1536×1024。通过后给建模。
+
+```text
+The plain boxes in the screenshots are a graybox of our game: keep its layout, proportions and the positions of everything exactly, and turn the boxes into the real place. The look: the warm, detailed painted-3D rendering of our game (the first reference, our finished Emerald City), not photographic, colours close to the game, not over-saturated. From L. Frank Baum's 1900 book, not the 1939 film and not any other film: Dorothy has short curly hair, a blue and white gingham dress, silver shoes and a pink sunbonnet; no ruby slippers, no spectacles on anyone, no green skin, no pink bubble gown. 1536x1024, no text. A scene overview sheet in three panels: a large panel across the top two thirds, and two smaller panels side by side below it. Top: the Quadling Country and Glinda's castle seen from high up, three-quarter view, in warm late-afternoon light: a straight road of red brick through rich, happy farmland where everything is red, little round red houses with domed roofs, red fences, ripening grain; the road runs to Glinda's castle, very handsome, of warm rose-red stone with white trim, its gate and wall exactly where the graybox 06 has them; behind the castle, the edge of the great sandy desert that surrounds Oz. Bottom left: the great hall inside, from the camera of graybox 07: Glinda's throne of rubies against the far wall in the middle, a tall red doorway behind it as in the graybox, a polished floor, high windows, rich but calm. Bottom right: the terrace of graybox 08: a low balustrade and paved floor, and beyond it the wide pale desert under an open sky, with the edge of the green country just visible. No figures.
+```
+
+### [ART-294] 第八章概念：堪萨斯的新农舍和牲口棚（场景总览）
+- 状态：已下单（2026-11-06，美术流水线；第八章 11-06 发来灰盒截图）。
+- 给建模开工（`SM_NewFarmhouse`、`SM_Barn`、菜地）。布局照灰盒 09、10。
+- 输入：`concept/ref/ART-294/ART-294_ref_09_kansas_start.png`、`concept/ref/ART-294/ART-294_ref_10_kansas_near.png`。截图看画面，人物照 `_ref_cast`。
+- 输出：`concept/ART-294_ch8_kansas_overview_v1.png`，1536×1024。通过后给建模。
+
+```text
+The plain boxes in the screenshots are a graybox of our game: keep its layout, proportions and the positions of everything exactly, and turn the boxes into the real place. The look: the warm, detailed painted-3D rendering of our game, not photographic, colours close to the game, not over-saturated. From L. Frank Baum's 1900 book, not the 1939 film and not any other film: Dorothy has short curly hair, a blue and white gingham dress, silver shoes and a pink sunbonnet; no ruby slippers, no spectacles on anyone, no green skin, no pink bubble gown. 1536x1024, no text. A scene overview sheet: a large panel across the top two thirds and two smaller panels below. The great flat Kansas prairie at the end of the day, grey-gold grass to the horizon in every direction, but soft and warm, inviting, the low sun golden, a gentle sky. Top: from the camera of graybox 09, far off on the prairie, the new farmhouse Uncle Henry built after the cyclone took the old one, and the barn beside it, exactly where the graybox puts them, small in the wide land. Bottom left: from graybox 10, the farmhouse close: a plain, sturdy one-storey timber house, newer and a little better than the old one-room house, painted boards, a shingled roof, a door with a step, windows that will glow at dusk, a rain barrel; rows of cabbages in front where the graybox has its green blocks. Bottom right: the barn and barnyard: a plain red-brown timber barn, a rail fence, two milk cows, a milking stool and pail. No people.
+```
+
+### [ART-295] 第八章概念：广场上的绿绸气球
+- 状态：已下单（2026-11-06，美术流水线；第八章 11-06 发来灰盒截图）。
+- 给建模开工（`SM_Balloon`，球径 6.5 m，篮 1.4×1.1×0.9）。
+- 输入：`concept/ref/ART-295/ART-295_ref_04_balloon_square.png`、`concept/ref/ART-295/ART-295_ref_01_gate.png`。截图看画面，人物照 `_ref_cast`。
+- 输出：`concept/ART-295_ch8_balloon_v1.png`，1536×1024。通过后给建模。
+
+```text
+The plain boxes in the screenshots are a graybox of our game: keep its layout, proportions and the positions of everything exactly, and turn the boxes into the real place. The look: the warm, detailed painted-3D rendering of our game (the first reference, our finished Emerald City), not photographic, colours close to the game, not over-saturated. From L. Frank Baum's 1900 book, not the 1939 film and not any other film: Dorothy has short curly hair, a blue and white gingham dress, silver shoes and a pink sunbonnet; no ruby slippers, no spectacles on anyone, no green skin, no pink bubble gown. 1536x1024, no text. From the camera of graybox 04, in the square before the palace, the balloon Oz made, full and rising against its ropes: a great bag of silk sewn from long strips in three shades, light green, dark green and emerald green, more than twenty feet tall, shiny with a thin coat of glue inside; a net of ropes over it, holding a big wicker clothes-basket under it; a small fire of chopped wood beneath. Keep the square, fountain and buildings of the screenshot. Below it, a small detail panel in the lower right: the empty basket and the ropes close, showing how they are tied. No people.
+```
+
+### [ART-296] 第八章概念：屏风后面的戏法
+- 状态：已下单（2026-11-06，美术流水线；第八章 11-06 发来灰盒截图）。
+- 给建模开工（戏法四件 `SM_TrickHead`、`SM_TrickLady`、`SM_TrickBeast`、`SM_TrickFire`）。大头参考第六章的头。
+- 输入：`concept/ref/ART-296/ART-296_ref_03_behind_screen.png`、`concept/ref/ART-296/ART-296_ref_02_throne_room.png`。截图看画面，人物照 `_ref_cast`。
+- 输出：`concept/ART-296_ch8_humbug_props_v1.png`，1536×1024。通过后给建模。
+
+```text
+The plain boxes in the screenshots are a graybox of our game: keep its layout, proportions and the positions of everything exactly, and turn the boxes into the real place. The look: the warm, detailed painted-3D rendering of our game (the first reference, our finished Emerald City), not photographic, colours close to the game, not over-saturated. From L. Frank Baum's 1900 book, not the 1939 film and not any other film: Dorothy has short curly hair, a blue and white gingham dress, silver shoes and a pink sunbonnet; no ruby slippers, no spectacles on anyone, no green skin, no pink bubble gown. 1536x1024, no text. A props sheet for the small room behind Oz's screen (graybox 03), four objects on a neutral warm background, each in a three-quarter view with its size clear: the Great Head, made of many layers of paper, its face carefully painted in deep emerald and old gold like the Head in our game, a wire through the eyes and the mouth to work them from behind; the dress and the mask of the Lovely Lady, hanging on a plain wooden stand; the Terrible Beast, nothing but many skins sewn together on wooden slats to hold them out; the Ball of Fire, a ball of cotton on a fine string, which burns with oil poured on it. Old, clever, homemade, slightly shabby, a little funny, not scary.
+```
+
+### [ART-297] 第八章旁白：等待和那个梦（N8_Waiting）
+- 状态：已下单（2026-11-06，美术流水线；第八章 11-06 发来灰盒截图）。
+- 字幕：`ch8_page_dream`。
+- 输入：`concept/ref/ART-297/ART-297_ref_05_sew_table.png`、`concept/ref/ART-297/ART-297_ref_02_throne_room.png`、`concept/ref/ART-297/ART-297_ref_cast.png`、`concept/ref/ART-297/ART-297_ref_ART-014_em_turnaround_v2.png`。截图看画面，人物照 `_ref_cast`。
+- 输出：`concept/ART-297_ch8_waiting_v1.png`，1536×1024。通过后告诉第八章，接入 `Art/Narration/N8_Waiting.png`。
+
+```text
+Start from the reference screenshots of the game: keep its characters' look and its colours and light, finished as a clean, sharp high-resolution illustration in the same rendering as the game, no more saturated than the screenshot. The grey or plain boxes in a screenshot are our graybox: keep the place's layout and camera, and turn the boxes into the real thing. Dorothy, Toto, the Scarecrow, the Tin Woodman and the Lion look exactly as in the screenshot of the five of them. From L. Frank Baum's 1900 book, not the 1939 film and not any other film: Dorothy has short curly hair, a blue and white gingham dress, silver shoes and a pink sunbonnet; no ruby slippers, no spectacles on anyone, no green skin, no pink bubble gown. 1536x1024, no text, no borders. Layout: faces above y 550, feet above y 670, only ground or floor below y 690, because the caption covers the lower part; head tops and hats below y 90. Night in Dorothy's green room in the palace, green and gold like the screenshots, soft moonlight: Dorothy asleep in a pretty green bed, Toto curled at her feet. Above her, in a soft round dream like a cloud of mist, a small grey vision of Kansas: Aunt Em (as in the reference sheet concept/ART-014_em_turnaround_v2.png) standing at a farmhouse door, glad, her arms open. Quiet and tender.
+```
+
+### [ART-298] 第八章旁白：稻草人的脑子（N8_Brains）
+- 状态：已下单（2026-11-06，美术流水线；第八章 11-06 发来灰盒截图）。
+- 字幕：`ch8_page_brains`。
+- 输入：`concept/ref/ART-298/ART-298_ref_03_behind_screen.png`、`concept/ref/ART-298/ART-298_ref_cast.png`、`concept/ref/ART-298/ART-298_ref_ART-166_oz_littleoldman_v1.png`。截图看画面，人物照 `_ref_cast`。
+- 输出：`concept/ART-298_ch8_brains_v1.png`，1536×1024。通过后告诉第八章，接入 `Art/Narration/N8_Brains.png`。
+
+```text
+Start from the reference screenshots of the game: keep its characters' look and its colours and light, finished as a clean, sharp high-resolution illustration in the same rendering as the game, no more saturated than the screenshot. The grey or plain boxes in a screenshot are our graybox: keep the place's layout and camera, and turn the boxes into the real thing. Dorothy, Toto, the Scarecrow, the Tin Woodman and the Lion look exactly as in the screenshot of the five of them. From L. Frank Baum's 1900 book, not the 1939 film and not any other film: Dorothy has short curly hair, a blue and white gingham dress, silver shoes and a pink sunbonnet; no ruby slippers, no spectacles on anyone, no green skin, no pink bubble gown. 1536x1024, no text, no borders. Layout: faces above y 550, feet above y 670, only ground or floor below y 690, because the caption covers the lower part; head tops and hats below y 90. Behind the screen in Oz's throne room, the small cosy room: Oz, the little old man exactly as in concept/ART-166_oz_littleoldman_v1.png, bald, wrinkled, kind, at a wooden table, mixing a big measure of bran with many pins and needles in a bowl. The Scarecrow sits on a stool with his head off: his painted sack head rests on the table, the straw taken out of it in a little heap, his body sitting patiently. Funny and gentle, nothing gruesome: he is only straw.
+```
+
+### [ART-299] 第八章旁白：铁皮人的心（N8_Heart）
+- 状态：已下单（2026-11-06，美术流水线；第八章 11-06 发来灰盒截图）。
+- 字幕：`ch8_page_heart`。
+- 输入：`concept/ref/ART-299/ART-299_ref_03_behind_screen.png`、`concept/ref/ART-299/ART-299_ref_cast.png`、`concept/ref/ART-299/ART-299_ref_ART-166_oz_littleoldman_v1.png`。截图看画面，人物照 `_ref_cast`。
+- 输出：`concept/ART-299_ch8_heart_v1.png`，1536×1024。通过后告诉第八章，接入 `Art/Narration/N8_Heart.png`。
+
+```text
+Start from the reference screenshots of the game: keep its characters' look and its colours and light, finished as a clean, sharp high-resolution illustration in the same rendering as the game, no more saturated than the screenshot. The grey or plain boxes in a screenshot are our graybox: keep the place's layout and camera, and turn the boxes into the real thing. Dorothy, Toto, the Scarecrow, the Tin Woodman and the Lion look exactly as in the screenshot of the five of them. From L. Frank Baum's 1900 book, not the 1939 film and not any other film: Dorothy has short curly hair, a blue and white gingham dress, silver shoes and a pink sunbonnet; no ruby slippers, no spectacles on anyone, no green skin, no pink bubble gown. 1536x1024, no text, no borders. Layout: faces above y 550, feet above y 670, only ground or floor below y 690, because the caption covers the lower part; head tops and hats below y 90. The same small room behind the screen: Oz, the little old man as in concept/ART-166_oz_littleoldman_v1.png, has cut a small square hole in the left side of the Tin Woodman's breast with a tinsmith's shears, and holds up a pretty heart made entirely of red silk, stuffed with sawdust. The Tin Woodman looks at it with deep, quiet joy. No blood, no inside of a body: he is tin, the hole is clean and empty.
+```
+
+### [ART-300] 第八章旁白：狮子的勇气（N8_Courage）
+- 状态：已下单（2026-11-06，美术流水线；第八章 11-06 发来灰盒截图）。
+- 字幕：`ch8_page_courage`。
+- 输入：`concept/ref/ART-300/ART-300_ref_03_behind_screen.png`、`concept/ref/ART-300/ART-300_ref_cast.png`、`concept/ref/ART-300/ART-300_ref_ART-166_oz_littleoldman_v1.png`。截图看画面，人物照 `_ref_cast`。
+- 输出：`concept/ART-300_ch8_courage_v1.png`，1536×1024。通过后告诉第八章，接入 `Art/Narration/N8_Courage.png`。
+
+```text
+Start from the reference screenshots of the game: keep its characters' look and its colours and light, finished as a clean, sharp high-resolution illustration in the same rendering as the game, no more saturated than the screenshot. The grey or plain boxes in a screenshot are our graybox: keep the place's layout and camera, and turn the boxes into the real thing. Dorothy, Toto, the Scarecrow, the Tin Woodman and the Lion look exactly as in the screenshot of the five of them. From L. Frank Baum's 1900 book, not the 1939 film and not any other film: Dorothy has short curly hair, a blue and white gingham dress, silver shoes and a pink sunbonnet; no ruby slippers, no spectacles on anyone, no green skin, no pink bubble gown. 1536x1024, no text, no borders. Layout: faces above y 550, feet above y 670, only ground or floor below y 690, because the caption covers the lower part; head tops and hats below y 90. The same small room behind the screen: Oz, the little old man as in concept/ART-166_oz_littleoldman_v1.png, has taken a square green bottle down from a high shelf and poured a liquid into a beautifully carved green and gold dish. The Lion sniffs at the dish, doubtful. A gentle joke: there is no magic light, no glow, only the dish.
+```
+
+### [ART-301] 第八章旁白：往南 1，打人的树（N8_Trees）
+- 状态：已下单（2026-11-06，美术流水线；第八章 11-06 发来灰盒截图）。
+- 字幕：`ch8_page_trees`。
+- 输入：`concept/ref/ART-301/ART-301_ref_cast.png`、`concept/ref/ART-301/ART-301_ref_ART-230_ch3_story_1_v1.png`。截图看画面，人物照 `_ref_cast`。
+- 输出：`concept/ART-301_ch8_trees_v1.png`，1536×1024。通过后告诉第八章，接入 `Art/Narration/N8_Trees.png`。
+
+```text
+Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v1.png: the same rich painterly storybook rendering, warm golden light and detail, the same dark vignette fading into the corners. Dorothy, Toto, the Scarecrow, the Tin Woodman and the Lion look as in the screenshot of the five of them from our game. From L. Frank Baum's 1900 book, not the 1939 film and not any other film: Dorothy has short curly hair, a blue and white gingham dress, silver shoes and a pink sunbonnet; no ruby slippers, no spectacles on anyone, no green skin, no pink bubble gown. 1536x1024, no text, no borders. Layout: faces above y 550, feet above y 670, only ground or floor below y 690, because the caption covers the lower part; head tops and hats below y 90. One of four storybook pages of the long road south. The edge of a forest whose trees fight: a big tree has bent its branches down and flung the Scarecrow head over heels through the air; the Tin Woodman has just struck the tree with his axe, so that it shakes as if in pain; Dorothy, holding Toto, and the Lion watch. Funny and lively, no harm.
+```
+
+### [ART-302] 第八章旁白：往南 2，瓷器的国家（N8_China）
+- 状态：已下单（2026-11-06，美术流水线；第八章 11-06 发来灰盒截图）。
+- 字幕：`ch8_page_china`。
+- 输入：`concept/ref/ART-302/ART-302_ref_cast.png`、`concept/ref/ART-302/ART-302_ref_ART-230_ch3_story_1_v1.png`。截图看画面，人物照 `_ref_cast`。
+- 输出：`concept/ART-302_ch8_china_v1.png`，1536×1024。通过后告诉第八章，接入 `Art/Narration/N8_China.png`。
+
+```text
+Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v1.png: the same rich painterly storybook rendering, warm golden light and detail, the same dark vignette fading into the corners. Dorothy, Toto, the Scarecrow, the Tin Woodman and the Lion look as in the screenshot of the five of them from our game. From L. Frank Baum's 1900 book, not the 1939 film and not any other film: Dorothy has short curly hair, a blue and white gingham dress, silver shoes and a pink sunbonnet; no ruby slippers, no spectacles on anyone, no green skin, no pink bubble gown. 1536x1024, no text, no borders. Layout: faces above y 550, feet above y 670, only ground or floor below y 690, because the caption covers the lower part; head tops and hats below y 90. One of four storybook pages of the road south. A country as smooth and white as the bottom of a big platter, with houses, cows, a milkmaid and a dainty princess all made of china, all brightly painted and no taller than Dorothy's knee. Dorothy and her friends, huge beside them, step slowly and carefully through it; a tiny china princess looks up at Dorothy. Delicate, quiet, the light clear.
+```
+
+### [ART-303] 第八章旁白：往南 3，森林之王（N8_LionKing）
+- 状态：已下单（2026-11-06，美术流水线；第八章 11-06 发来灰盒截图）。
+- 字幕：`ch8_page_lion_king`。
+- 输入：`concept/ref/ART-303/ART-303_ref_cast.png`、`concept/ref/ART-303/ART-303_ref_ART-230_ch3_story_1_v1.png`。截图看画面，人物照 `_ref_cast`。
+- 输出：`concept/ART-303_ch8_lion_king_v1.png`，1536×1024。通过后告诉第八章，接入 `Art/Narration/N8_LionKing.png`。
+
+```text
+Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v1.png: the same rich painterly storybook rendering, warm golden light and detail, the same dark vignette fading into the corners. Dorothy, Toto, the Scarecrow, the Tin Woodman and the Lion look as in the screenshot of the five of them from our game. From L. Frank Baum's 1900 book, not the 1939 film and not any other film: Dorothy has short curly hair, a blue and white gingham dress, silver shoes and a pink sunbonnet; no ruby slippers, no spectacles on anyone, no green skin, no pink bubble gown. 1536x1024, no text, no borders. Layout: faces above y 550, feet above y 670, only ground or floor below y 690, because the caption covers the lower part; head tops and hats below y 90. One of four storybook pages of the road south. A great old forest in morning light, many kinds of beasts gathered in a clearing (tigers, elephants, bears, wolves, foxes), bowing to the Lion, who stands proud and a little shy on a rock; a huge dead spider lies far behind among the trees, small in the picture, nothing gory. Dorothy, Toto and the others watch, glad for him.
+```
+
+### [ART-304] 第八章旁白：往南 4，锤头人的山（N8_HammerHeads）
+- 状态：已下单（2026-11-06，美术流水线；第八章 11-06 发来灰盒截图）。
+- 字幕：`ch8_page_hammer`。
+- 输入：`concept/ref/ART-304/ART-304_ref_cast.png`、`concept/ref/ART-304/ART-304_ref_ART-230_ch3_story_1_v1.png`、`concept/ref/ART-304/ART-304_ref_ART-268_ch7_winged_monkey_tpose_v1.png`。截图看画面，人物照 `_ref_cast`。
+- 输出：`concept/ART-304_ch8_hammer_heads_v1.png`，1536×1024。通过后告诉第八章，接入 `Art/Narration/N8_HammerHeads.png`。
+
+```text
+Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v1.png: the same rich painterly storybook rendering, warm golden light and detail, the same dark vignette fading into the corners. Dorothy, Toto, the Scarecrow, the Tin Woodman and the Lion look as in the screenshot of the five of them from our game. From L. Frank Baum's 1900 book, not the 1939 film and not any other film: Dorothy has short curly hair, a blue and white gingham dress, silver shoes and a pink sunbonnet; no ruby slippers, no spectacles on anyone, no green skin, no pink bubble gown. 1536x1024, no text, no borders. Layout: faces above y 550, feet above y 670, only ground or floor below y 690, because the caption covers the lower part; head tops and hats below y 90. One of four storybook pages of the road south. A steep rocky hill; on its slopes the Hammer-Heads, short stout men with no arms and big flat-topped heads on wrinkled necks that shoot out to butt anyone who climbs, looking up cross. Over them, high in the sky, the Winged Monkeys (as in concept/ART-268_ch7_winged_monkey_tpose_v1.png, no clothes) carry Dorothy with Toto, the Scarecrow, the Tin Woodman and the Lion safely over the hill. Bright, triumphant, a little funny.
+```
+
+### [ART-305] 第八章旁白：结局 1，稻草人治理翡翠城（N8_Scarecrow）
+- 状态：已下单（2026-11-06，美术流水线；第八章 11-06 发来灰盒截图）。
+- 字幕：`ch8_page_epi_sc`。
+- 输入：`concept/ref/ART-305/ART-305_ref_02_throne_room.png`、`concept/ref/ART-305/ART-305_ref_cast.png`。截图看画面，人物照 `_ref_cast`。
+- 输出：`concept/ART-305_ch8_epi_scarecrow_v1.png`，1536×1024。通过后告诉第八章，接入 `Art/Narration/N8_Scarecrow.png`。
+
+```text
+Start from the reference screenshots of the game: keep its characters' look and its colours and light, finished as a clean, sharp high-resolution illustration in the same rendering as the game, no more saturated than the screenshot. The grey or plain boxes in a screenshot are our graybox: keep the place's layout and camera, and turn the boxes into the real thing. Dorothy, Toto, the Scarecrow, the Tin Woodman and the Lion look exactly as in the screenshot of the five of them. From L. Frank Baum's 1900 book, not the 1939 film and not any other film: Dorothy has short curly hair, a blue and white gingham dress, silver shoes and a pink sunbonnet; no ruby slippers, no spectacles on anyone, no green skin, no pink bubble gown. 1536x1024, no text, no borders. Layout: faces above y 550, feet above y 670, only ground or floor below y 690, because the caption covers the lower part; head tops and hats below y 90. The throne room of the Emerald City, exactly as in the screenshot: the Scarecrow sits on the great green marble throne, proud and kind, his head stuffed with brains; green-whiskered soldiers and the green-clad people of the city gather round, smiling and proud of him. No Dorothy. Warm, festive.
+```
+
+### [ART-306] 第八章旁白：结局 2，铁皮人和温基人（N8_Tin）
+- 状态：已下单（2026-11-06，美术流水线；第八章 11-06 发来灰盒截图）。
+- 字幕：`ch8_page_epi_tin`。
+- 输入：`concept/ref/ART-306/ART-306_ref_cast.png`、`concept/ref/ART-306/ART-306_ref_ART-230_ch3_story_1_v1.png`、`concept/ref/ART-306/ART-306_ref_ART-270_ch7_winkie_tpose_v1.png`。截图看画面，人物照 `_ref_cast`。
+- 输出：`concept/ART-306_ch8_epi_tin_v1.png`，1536×1024。通过后告诉第八章，接入 `Art/Narration/N8_Tin.png`。
+
+```text
+Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v1.png: the same rich painterly storybook rendering, warm golden light and detail, the same dark vignette fading into the corners. Dorothy, Toto, the Scarecrow, the Tin Woodman and the Lion look as in the screenshot of the five of them from our game. From L. Frank Baum's 1900 book, not the 1939 film and not any other film: Dorothy has short curly hair, a blue and white gingham dress, silver shoes and a pink sunbonnet; no ruby slippers, no spectacles on anyone, no green skin, no pink bubble gown. 1536x1024, no text, no borders. Layout: faces above y 550, feet above y 670, only ground or floor below y 690, because the caption covers the lower part; head tops and hats below y 90. The yellow country of the West in sunshine: the Tin Woodman, polished and shining, walks among the Winkies (as in concept/ART-270_ch7_winkie_tpose_v1.png, cheerful people in yellow), who gather round him gladly; behind them a handsome yellow palace. He has one hand on his breast where his heart is. No Dorothy.
+```
+
+### [ART-307] 第八章旁白：结局 3，狮子回到森林（N8_Lion）
+- 状态：已下单（2026-11-06，美术流水线；第八章 11-06 发来灰盒截图）。
+- 字幕：`ch8_page_epi_lion`。
+- 输入：`concept/ref/ART-307/ART-307_ref_cast.png`、`concept/ref/ART-307/ART-307_ref_ART-230_ch3_story_1_v1.png`。截图看画面，人物照 `_ref_cast`。
+- 输出：`concept/ART-307_ch8_epi_lion_v1.png`，1536×1024。通过后告诉第八章，接入 `Art/Narration/N8_Lion.png`。
+
+```text
+Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v1.png: the same rich painterly storybook rendering, warm golden light and detail, the same dark vignette fading into the corners. Dorothy, Toto, the Scarecrow, the Tin Woodman and the Lion look as in the screenshot of the five of them from our game. From L. Frank Baum's 1900 book, not the 1939 film and not any other film: Dorothy has short curly hair, a blue and white gingham dress, silver shoes and a pink sunbonnet; no ruby slippers, no spectacles on anyone, no green skin, no pink bubble gown. 1536x1024, no text, no borders. Layout: faces above y 550, feet above y 670, only ground or floor below y 690, because the caption covers the lower part; head tops and hats below y 90. The grand old forest of the Lion King page, at golden evening: the Lion, alone, walks home among the great trees, the beasts of the forest gathering quietly at the edges to welcome their King. Calm, a little proud, a little brave. No Dorothy.
+```
+
+### [ART-308] 第八章旁白：结局 4，飞猴自由了（N8_Free）
+- 状态：已下单（2026-11-06，美术流水线；第八章 11-06 发来灰盒截图）。
+- 字幕：`ch8_page_epi_free`。
+- 输入：`concept/ref/ART-308/ART-308_ref_cast.png`、`concept/ref/ART-308/ART-308_ref_ART-230_ch3_story_1_v1.png`、`concept/ref/ART-308/ART-308_ref_ART-269_ch7_monkey_king_tpose_v1.png`、`concept/ref/ART-308/ART-308_ref_ART-268_ch7_winged_monkey_tpose_v1.png`。截图看画面，人物照 `_ref_cast`。
+- 输出：`concept/ART-308_ch8_epi_free_v1.png`，1536×1024。通过后告诉第八章，接入 `Art/Narration/N8_Free.png`。
+
+```text
+Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v1.png: the same rich painterly storybook rendering, warm golden light and detail, the same dark vignette fading into the corners. Dorothy, Toto, the Scarecrow, the Tin Woodman and the Lion look as in the screenshot of the five of them from our game. From L. Frank Baum's 1900 book, not the 1939 film and not any other film: Dorothy has short curly hair, a blue and white gingham dress, silver shoes and a pink sunbonnet; no ruby slippers, no spectacles on anyone, no green skin, no pink bubble gown. 1536x1024, no text, no borders. Layout: faces above y 550, feet above y 670, only ground or floor below y 690, because the caption covers the lower part; head tops and hats below y 90. On a terrace at the edge of a red country, Glinda, the Good Witch of the South (young and beautiful, rich red ringlets, clear blue eyes, a plain pure white gown, no crown, no wand, no wings; as in concept/ART-291_ch8_glinda_tpose_v1.png if it is there) gives the Golden Cap to the Monkey King (as in concept/ART-269_ch7_monkey_king_tpose_v1.png). Behind them, the Winged Monkeys (concept/ART-268_ch7_winged_monkey_tpose_v1.png, no clothes) fly off into a wide open sky, free for ever. The Golden Cap is a cap, set with diamonds and rubies, not a crown. Joyful, airy.
+```
+
+### [ART-309] 第八章旁白：结局 5，沙漠里的银鞋（N8_Shoes）
+- 状态：已下单（2026-11-06，美术流水线；第八章 11-06 发来灰盒截图）。
+- 字幕：`ch8_page_epi_shoes`。
+- 输入：`concept/ref/ART-309/ART-309_ref_08_terrace.png`、`concept/ref/ART-309/ART-309_ref_cast.png`、`concept/ref/ART-309/ART-309_ref_ART-230_ch3_story_1_v1.png`。截图看画面，人物照 `_ref_cast`。
+- 输出：`concept/ART-309_ch8_epi_shoes_v1.png`，1536×1024。通过后告诉第八章，接入 `Art/Narration/N8_Shoes.png`。
+
+```text
+Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v1.png: the same rich painterly storybook rendering, warm golden light and detail, the same dark vignette fading into the corners. Dorothy, Toto, the Scarecrow, the Tin Woodman and the Lion look as in the screenshot of the five of them from our game. From L. Frank Baum's 1900 book, not the 1939 film and not any other film: Dorothy has short curly hair, a blue and white gingham dress, silver shoes and a pink sunbonnet; no ruby slippers, no spectacles on anyone, no green skin, no pink bubble gown. 1536x1024, no text, no borders. Layout: the shoe and the dune crests above y 670, only plain sand below y 690, because the caption covers the lower part; head tops and hats below y 90. The last page: the great empty desert at dusk, soft ripples of sand to the horizon, the first stars. In the middle distance, small and alone, one silver shoe lies half buried in the sand, catching the last light. No people, no footprints. Quiet, a little sad, a little magic.
+```
