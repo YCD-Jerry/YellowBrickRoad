@@ -144,6 +144,9 @@ namespace YBR.EditorTools
                 Stone("EC_Sun", veins, new Color(1f, 1f, 0.92f), 3f, 0f).SetColor("_Emission", new Color(7f, 7f, 5.2f));
                 var cloth = Stone("EC_Cloth", City2Texture(k_City2Art + "/T_EC_Cloth_BaseColor.png", false, 512), new Color(0.05f, 0.3f, 0.13f), 0.5f, 0.12f);
                 cloth.SetFloat("_Breakup", 0f);
+                // Silk: the bed's sheets and curtains' linings, the green curtain at the city's door.
+                var silk = Stone("EC_Silk", City2Texture(k_City2Art + "/T_EC_Cloth_BaseColor.png", false, 512), new Color(0.07f, 0.4f, 0.19f), 0.5f, 0.62f);
+                silk.SetFloat("_Breakup", 0f);
                 var crystal = Glass("EC_Crystal", Texture2D.whiteTexture, Color.white, 1f, 26f, 3.5f, 1.25f, 1.1f, 0.7f, 5f, 600f, 0.45f, 0.9f, 0.14f);
                 crystal.SetColor("_Deep", new Color(0.004f, 0.14f, 0.07f).gamma);
                 crystal.SetColor("_Mid", new Color(0.012f, 0.38f, 0.18f).gamma);
@@ -410,7 +413,7 @@ namespace YBR.EditorTools
             Solid("GateLintel", new Vector3(0f, 10.75f, 0.45f), new Vector3(half * 2f + 0.1f, 6.5f, 3.3f));
             // By itself so it can swing: its origin is the pivot on the bracket (ec_gate.BELL_AT).
             var bell = City2Model(gate, "EC2_GateBell", new Vector3(4.56f, 4.62f, -0.75f), 0f);
-            var rope = City2Model(gate, "EC2_GateRope", new Vector3(4.56f, 4.62f, -0.75f), 0f);
+            var rope = City2Model(gate, "EC2_GateRope", new Vector3(4.56f, 4.43f, -0.75f), 0f);
             var ring = Spot("RingBell", gate, new Vector3(3.6f, 1.2f, -2.2f), Ch6("ch6_prompt_bell"), 3.5f, null);
             return new GateParts { Leaves = leaves, Bell = ring, BellRenderer = null, BellSwing = bell != null ? bell.transform : null, BellRope = rope != null ? rope.transform : null };
         }
@@ -558,7 +561,18 @@ namespace YBR.EditorTools
                         part.enabled = false;
                 }
             City2Model(room, "EC2_GuestRoom", Vector3.zero, 0f);
-            var door = Slab("WardrobeDoor", room, room.InverseTransformPoint(new Vector3(-16.43f, 1.1f, 75.93f)), new Vector3(0.74f, 2f, 0.05f), null, null, collider: true);
+            // The boxes follow the model (ec_hall.BED_Y0, WARD_X0...): the bed clear of the north wall, the wardrobe clear of the window's frame. Solid, as the open door; not the curtains.
+            var bed = room.Find("EC_GreenBed");
+            if (bed != null)
+                bed.position = new Vector3(bed.position.x, bed.position.y, 78.6f);
+            var wardrobe = room.Find("EC_Wardrobe");
+            if (wardrobe != null)
+            {
+                wardrobe.position = new Vector3(-17.1f, wardrobe.position.y, 75f);
+                var body = wardrobe.Find("Body");
+                body.localScale = new Vector3(1.24f, body.localScale.y, 0.68f);
+            }
+            var door = Slab("WardrobeDoor", room, room.InverseTransformPoint(new Vector3(-16.47f, 1.22f, 74.44f)), new Vector3(0.6f, 1.9f, 0.05f), null, null, collider: true);
             door.GetComponent<Renderer>().enabled = false;
             door.layer = k_HouseLayer;
             var table = new GameObject("BedsideTable") { layer = k_HouseLayer };

@@ -1681,21 +1681,27 @@ namespace YBR.EditorTools
                 Slab("Emerald", throne.transform, new Vector3(0f, y, -0.58f), new Vector3(0.5f, 0.5f, 0.04f), "EmeraldGlass").layer = k_HouseLayer;
             }
             // EC_Screen: Oz's screen (book XI, the soldier: "he sat behind his screen"; XV, Toto knocks it over).
-            // It stands against the wall north-east of the throne, its face to the room.
-            var screenAt = Quaternion.Euler(0f, 40f, 0f) * Vector3.forward * 9.3f;
+            // It stands north-east of the throne, its face to the room, far enough out from the wall for a man to sit behind it (N-116; book XV).
+            var screenAt = Quaternion.Euler(0f, 40f, 0f) * Vector3.forward * 7.4f;
             var screen = StoneProp("EC_Screen", throneRoom.transform, OnStreet6(screenAt.x, k_ThroneRoomCentre.z + screenAt.z), 220f, new Vector3(3f, 2.5f, 0.1f), "Ch6_GreenClothDark");
             // The Tripo screen (ART-164) when it is in: the box keeps its collider, its look goes.
             if ((City2DoorIn ? City2Model(screen, "EC2_Screen", screen.position, 180f - screen.eulerAngles.y) : Ch6Model(screen, "EC_Screen")) != null)
                 screen.Find("Body").GetComponent<Renderer>().enabled = false;
+            // His chair behind it, its back to the wall, looking at the back of the screen: solid (its box), the model not.
+            var chair = StoneProp("EC_OzChair", throneRoom.transform, screen.position + screenAt.normalized * 1.05f, screen.eulerAngles.y, new Vector3(0.62f, 1.17f, 0.62f), "Ch6_Wood");
+            if (City2Model(chair, "EC2_OzChair", chair.position, 180f - chair.eulerAngles.y) != null)
+                chair.Find("Body").GetComponent<Renderer>().enabled = false;
             // She can't go near it till Oz is found out (the user, N-118): an invisible wall round it, on her layer only, and behind it the place for the emerald.
             var screenWall = new GameObject("ScreenWall") { layer = k_IgnoreRaycastLayer };
             screenWall.transform.SetParent(throneRoom.transform);
             screenWall.transform.SetPositionAndRotation(screen.position, screen.rotation);
             var screenBox = screenWall.AddComponent<BoxCollider>();
-            screenBox.center = new Vector3(0f, 2f, 0f);
-            screenBox.size = new Vector3(6f, 4f, 6f);
+            // From a little before its face back to the wall: the screen has come out into the room, and the dais and the stand before it stay free.
+            screenBox.center = new Vector3(0f, 2f, -0.8f);
+            screenBox.size = new Vector3(5f, 4f, 5.4f);
             parts.ScreenWall = screenWall;
-            parts.EmeraldBehindScreen = Marker("EmeraldBehindScreen", throneRoom.transform, screen.position + screenAt.normalized * 1.2f);
+            // Beside his chair, on the throne's side: from the door and the stand the screen still hides it.
+            parts.EmeraldBehindScreen = Marker("EmeraldBehindScreen", throneRoom.transform, screen.position + screenAt.normalized * 1f - screen.right * 0.95f);
 
             // The four shapes of Oz (book XI), each hidden until its day.
             var oz = new GameObject("Oz").transform;
