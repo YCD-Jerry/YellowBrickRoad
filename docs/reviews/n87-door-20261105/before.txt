@@ -1,0 +1,6 @@
+game camera near 0.1 far 5000
+room_square: 4057 pixels jump over 1 mm, within x 0-886, y 79-635 (y from the bottom)
+room_shot48: 9130 pixels jump over 1 mm, within x 18-750, y 0-639 (y from the bottom)
+room_other: 10099 pixels jump over 1 mm, within x 136-899, y 0-639 (y from the bottom)
+yard: 1924 pixels jump over 1 mm, within x 26-899, y 0-639 (y from the bottom)
+yard_far: 23294 pixels jump over 1 mm, within x 0-899, y 0-605 (y from the bottom)
