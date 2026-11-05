@@ -562,11 +562,11 @@ namespace YBR.EditorTools
             var water = Mat("Ch2_WellWater", new Color(0.07f, 0.17f, 0.2f));
             water.SetFloat("_Smoothness", 0.96f);
             EditorUtility.SetDirty(water);
-            // The pail and rope move in a plain upright frame: the model's own root may be turned or scaled.
+            // The water and rope hang in this plain frame. The pail stays on the model, which is a prefab instance and can't give it up; WellDraw
+            // works its pail and rope in one space, so the model's root has to match this frame: at the well, upright, unscaled (Ch2Prop, yaw 0).
             var rig = new GameObject("WellRig").transform;
             rig.SetParent(well, false);
             rig.SetPositionAndRotation(well.position, Quaternion.identity);
-            pail.SetParent(rig, true);
             GameObject Disc(string name, Transform parent, Vector3 at, float across, float high)
             {
                 var disc = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
