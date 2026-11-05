@@ -1039,37 +1039,18 @@ namespace YBR.EditorTools
             var canRenderer = can.GetComponentInChildren<Renderer>();
             parts.OilCan = can;
             parts.Can = Spot("CanSpot", root, can.position + Vector3.up * 0.15f, Ch3("ch3_prompt_can"), 2.2f, canRenderer);
-            BuildStumpAndEmerald(root, half);
+            // The chopping stump by the east wall, part of the model, axe in it (N-152): solid as a stump is, and this chapter's hidden
+            // emerald on its flat top, on the side away from the axe. Measured from the mesh: top 0.90 m, middle x 2.82, z 0.38, radius
+            // 0.33; the axe comes in over its edge at z 0.05. The stone is 0.10 m to its lowest corner and bobs 0.025 m (WorldEmerald),
+            // so at the bottom of the bob it just clears the wood.
+            var stump = new GameObject("ChoppingStump").transform;
+            stump.SetParent(root, false);
+            stump.localPosition = new Vector3(2.82f, 0.45f, 0.38f);
+            var stumpBody = stump.gameObject.AddComponent<CapsuleCollider>();
+            stumpBody.radius = 0.34f;
+            stumpBody.height = 0.9f;
+            HideEmerald(root, root.TransformPoint(new Vector3(2.84f, 1.035f, 0.42f)), 3);
             return root;
-        }
-
-        /// <summary>This chapter's hidden emerald (N-90; the user chose the place): on a stump behind his cottage. The stump is solid; the emerald is not.</summary>
-        static void BuildStumpAndEmerald(Transform cottage, float halfDepth)
-        {
-            var asset = ForestUndergrowthArt.Model(ForestUndergrowthArt.Stump);
-            if (asset == null)
-                throw new System.InvalidOperationException("Chapter 3: no stump for the emerald behind the cottage");
-            var behind = cottage.TransformPoint(new Vector3(0.6f, 0f, -halfDepth - 1.4f));
-            var stump = (GameObject)PrefabUtility.InstantiatePrefab(asset, cottage);
-            stump.name = "EmeraldStump";
-            stump.transform.SetPositionAndRotation(OnGround(behind.x, behind.z), asset.transform.rotation);
-            stump.transform.localScale = asset.transform.localScale * 1.1f;
-            var filter = stump.GetComponentInChildren<MeshFilter>();
-            var box = filter.gameObject.AddComponent<BoxCollider>();
-            box.center = filter.sharedMesh.bounds.center;
-            box.size = filter.sharedMesh.bounds.size;
-            // The top: the highest point near the middle, since a rim of bark can stand well above where a stone would lie.
-            var whole = stump.GetComponentInChildren<Renderer>().bounds;
-            float near = Mathf.Min(whole.extents.x, whole.extents.z) * 0.4f;
-            float top = float.MinValue;
-            foreach (var v in filter.sharedMesh.vertices)
-            {
-                var world = filter.transform.TransformPoint(v);
-                if (new Vector2(world.x - whole.center.x, world.z - whole.center.z).magnitude <= near)
-                    top = Mathf.Max(top, world.y);
-            }
-            Debug.Log($"[Ch3] emerald stump: {whole.size.x:F2} x {whole.size.z:F2} m, {whole.size.y:F2} m high, top of the middle at {top - stump.transform.position.y:F2} m");
-            HideEmerald(cottage, new Vector3(whole.center.x, top + 0.2f, whole.center.z), 3);
         }
 
         /// <summary>
