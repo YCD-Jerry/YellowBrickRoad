@@ -1,0 +1,2 @@
+city at (-4.00, 0.00, 230.00) pieces 16 material Ch4_Emerald
+model tris 101105 bounds (282.12, 116.54, 164.13)

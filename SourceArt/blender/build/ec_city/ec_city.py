@@ -391,6 +391,61 @@ def height_in_green(ob, mb):
     me.update()
 
 
+def far_city(folder, render=None):
+    """The whole city as one mesh with one material, for where it is only a green light on the horizon (Chapter 4): every part of LAYOUT at its least detail, in place, and the wall's line.
+    At full size, its origin on the middle of the south wall; whoever uses it scales it to the distance it stands for."""
+    import math
+    from ec_kit import MB, P, plan_sweep, rect_plan
+    B.clean_scene()
+    mats = B.look_materials()
+    obs = []
+    for part, x, y, yaw in LAYOUT:
+        ob = B.to_object(build(part, 1 if part.startswith("EC2_Palace") else 0), mats)
+        ob.location = (x, y, 0.0)
+        ob.rotation_euler = (0, 0, math.radians(yaw))
+        obs.append(ob)
+    wall = MB("Wall")
+    plan_sweep(wall, rect_plan(-136, 0, 136, 154), P("EC_Marble").to(0.0, 0.0).to(0.0, 7.0).to(1.0, 7.0))
+    obs.append(B.to_object(wall, mats))
+    bpy.ops.object.select_all(action="DESELECT")
+    for ob in obs:
+        ob.select_set(True)
+    bpy.context.view_layer.objects.active = obs[0]
+    bpy.ops.object.make_single_user(object=True, obdata=True)
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    bpy.ops.object.join()
+    far = bpy.context.view_layer.objects.active
+    far.name = far.data.name = "SM_EC2_FarCity"
+    # Named as a real slot, since City2Model looks each slot up.
+    material = bpy.data.materials.new("EC_Emerald")
+    material.use_nodes = True
+    next(n for n in material.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"].default_value = (0.1, 0.75, 0.3, 1)
+    far.data.materials.clear()
+    far.data.materials.append(material)
+    for polygon in far.data.polygons:
+        polygon.material_index = 0
+    for attr in list(far.data.color_attributes):
+        far.data.color_attributes.remove(attr)
+    # Only the outline counts from there: 337 000 triangles draw nothing 100 000 do not.
+    less = far.modifiers.new("Less", "DECIMATE")
+    less.ratio = 0.3
+    bpy.ops.object.modifier_apply(modifier=less.name)
+    print("far city tris", sum(len(p_.vertices) - 2 for p_ in far.data.polygons), "size", [round(d, 1) for d in far.dimensions])
+    if render:
+        B.sky_world(strength=0.75)
+        B.sun(azimuth_deg=205, elevation_deg=34, energy=3.0)
+        eye, target, lens, w, h = VIEWS["art090"]
+        B.camera(eye, target, lens)
+        B.render(render, int(w * 0.6), int(h * 0.6), 16)
+    os.makedirs(folder, exist_ok=True)
+    bpy.ops.object.select_all(action="DESELECT")
+    far.select_set(True)
+    path = os.path.join(folder, "SM_EC2_FarCity.fbx")
+    bpy.ops.export_scene.fbx(filepath=path, use_selection=True, object_types={"MESH"}, apply_unit_scale=True, apply_scale_options="FBX_SCALE_ALL",
+                             axis_forward="-Z", axis_up="Y", bake_space_transform=True, mesh_smooth_type="FACE", bake_anim=False, path_mode="STRIP")
+    print("far city", round(os.path.getsize(path) / 1048576, 1), "MB")
+
+
 def export(folder):
     os.makedirs(folder, exist_ok=True)
     jobs = [(p, PARTS[p][0], PARTS[p][1], LEVELS.get(p, (1, 0))) for p in PARTS] + [(p, e[0], e[1], e[2]) for p, e in EXTRA.items()]
@@ -452,7 +507,9 @@ def export(folder):
 
 
 if __name__ == "__main__":
-    if "--export" in sys.argv:
+    if "--far" in sys.argv:
+        far_city(sys.argv[sys.argv.index("--far") + 1], sys.argv[sys.argv.index("--far-render") + 1] if "--far-render" in sys.argv else None)
+    elif "--export" in sys.argv:
         export(sys.argv[sys.argv.index("--export") + 1])
     else:
         main()

@@ -2376,16 +2376,16 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 **2026-11-04 晚：** Tripo 这批取消，ART-231 至 235 的图改作“建模”会话的参考，尺寸和路径见 `tripo/HANDOFF_TO_MODELING_2026-11-04.md`；下面各条的“给 Tripo”只是旧记录。ART-213 v3 也不进 Tripo（用户 D-2）。
 
 ### [ART-231] 多萝西的家正交四视图（给 Tripo）
-- 状态：**模型已完成，不走 Tripo**（2026-11-05，建模）：`Environment/Ch0/SM_HouseV2.fbx`，脚本 `blender/build/props/house_v2.py`，新旧对照 `docs/reviews/house-v2-20261105/`，还没接进场景。四视图原记录：**通过**（2026-11-04，美术流水线，四张叠底图，外墙误差不超过 3 cm）。定稿：`_v1_front`、`_v2_back/left/right`，Tripo 输入在 `tripo/dorothy_house_v2/input/`，步骤见同目录 README。
+- 状态：**不走 Tripo，模型做到第一版，总指挥 2026-11-05 退回：同机位不如旧外壳（墙太新、屋面太平、檐口不够厚），**先不要接入**，旧外壳继续用；建模在重做。**（建模）：`Environment/Ch0/SM_HouseV2.fbx`，脚本 `blender/build/props/house_v2.py`，新旧对照 `docs/reviews/house-v2-20261105/`，还没接进场景。四视图原记录：**通过**（2026-11-04，美术流水线，四张叠底图，外墙误差不超过 3 cm）。定稿：`_v1_front`、`_v2_back/left/right`，Tripo 输入在 `tripo/dorothy_house_v2/input/`，步骤见同目录 README。
 - 输出：`concept/ART-231_house_turnaround_v1_front/back/left/right.png`，先交 front。
 - 和 ART-219 单的差别：墙高 2.8 m、坡度约 25°（原 2.6 m、28°），台阶宽 1.6 m（原不小于 1.4 m）。原因：门洞顶 2.40 m、门楣顶 2.55 m，原坡度的屋檐下沿只到 2.41 m，会挡住门楣。
 
 ### [ART-232] 多萝西的家门板
-- 状态：**模型已完成**（2026-11-05，建模）：`Environment/Ch0/SM_HouseDoorV2.fbx`，真横带、铁铰链和门环，不是方盒子贴图，原点在铰链边门底。原记录：**通过**（2026-11-04，美术流水线）。定稿：`ART-232_door_leaf_v1_outside.png`、`ART-232_door_leaf_v2_inside.png`，比例都是 0.57；不走 Tripo，方盒子贴图。
+- 状态：**模型做到第一版，跟房子一起等**（2026-11-05，建模）：`Environment/Ch0/SM_HouseDoorV2.fbx`，真横带、铁铰链和门环，不是方盒子贴图，原点在铰链边门底。原记录：**通过**（2026-11-04，美术流水线）。定稿：`ART-232_door_leaf_v1_outside.png`、`ART-232_door_leaf_v2_inside.png`，比例都是 0.57；不走 Tripo，方盒子贴图。
 - 输出：`concept/ART-232_door_leaf_v1_outside.png`、`_inside.png`。
 
 ### 新房子到货后要跟着调的地方（2026-11-03 记，模型到了再改；旧 SM_House、SM_HouseExterior、tripo_house_shell.py 都保留）
-- 新路径：`Assets/_Project/Art/Environment/Ch0/SM_HouseV2.fbx`，新脚本 `SourceArt/blender/build/tripo_house_v2.py`：只对齐尺寸和原点，不切洞、不烘门（尺寸和开口来自模型）。 **2026-11-05，建模：** 模型已到，`tripo_house_v2.py` 不再需要。门用 `SM_HouseDoorV2.fbx`（不再走 `AddDoorFaces` 的贴图）；材质直接用 `M_HouseV2`，它自带朝里的内墙板，不用开双面；踏步和门槛已在模型里，灰盒的 `Doorstep` 只留碰撞。
+- 新路径：`Assets/_Project/Art/Environment/Ch0/SM_HouseV2.fbx`，新脚本 `SourceArt/blender/build/tripo_house_v2.py`：只对齐尺寸和原点，不切洞、不烘门（尺寸和开口来自模型）。 **2026-11-05，建模：** 总指挥 2026-11-05 退回：同机位不如旧外壳（墙太新、屋面太平、檐口不够厚），**先不要接入**，旧外壳继续用；建模在重做。过审后再按这里接。`tripo_house_v2.py` 不再需要。门用 `SM_HouseDoorV2.fbx`（不再走 `AddDoorFaces` 的贴图）；材质直接用 `M_HouseV2`，它自带朝里的内墙板，不用开双面；踏步和门槛已在模型里，灰盒的 `Doorstep` 只留碰撞。
 - `Ch0GrayboxBuilder`：`k_HouseExteriorPath` 指向新模型；`k_OpenLeafHeight` 回到 1（门板不再截短，`DoorLeafCollider` 的反向缩放一起去掉）；`AddDoorFaces` 改用 ART-232 两张图；`AddWindowGlass` 和 `Ch0_WindowLamp` 两处写死的范围（z -0.2..1.65、高 0.95..2.35，x ±3.3、±3.27）改为窗洞 z -0.2..0.8、高 1.1..1.9，贴新墙面；`Doorstep`、`DoorstepTop` 改成 1.6 × 0.55 m、顶面 0.25 m；`Wall_*` 碰撞体 2.6 → 2.8 m、`Roof_*` 碰撞体 28° → 25°；类注释里的实测墙面（±2.99、±3.47）改为新值。
 - `Ch1Builder`：门板比例 1.215 / 1.92 → 宽照旧、高 2.165（门洞 2.15 m + 压进门楣 1.5 cm）；`DoorHeader` 改成只补 HS_ 门洞 2.40–2.45 m 这 5 cm；开门光 `EdgeLatch`、`EdgeHinge` 高 1.88 → 2.15 m、中心 1.2 → 1.325 m；`Flood` 位置要看新门洞重新对一次。
 - `HS_` 室内墙的门窗开口本来就是这些尺寸，不用改，新开口正好对齐；但新外壳比它高 0.2 m，又是外壳两面都显示，要在室内看一眼墙顶。

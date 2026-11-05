@@ -95,7 +95,7 @@ Blender 渲染两面，Unity 只画正面。面的绕向反了，所有 Blender 
 
 | # | 玩家在哪看到 | 东西 | 路径 / 名字 | 参照 | 状态 |
 |---|---|---|---|---|---|
-| 1 | 第四章尽头、路上远望 | 全城天际线、主塔、大穹顶 | `EC2_*` 水晶和楼 | ART-090 | ✅ 第六章已进游戏；第四章远景 🔲 水晶切面、楼层、窗、塔顶的星（`EC2_Stars.json`、`YBR/OzStar`）✅ |
+| 1 | 第四章尽头、路上远望 | 全城天际线、主塔、大穹顶 | `EC2_*` 水晶和楼 | ART-090 | ✅ 第六章已进游戏；第四章远景模型 `SM_EC2_FarCity` ✅ 等第四章接入 水晶切面、楼层、窗、塔顶的星（`EC2_Stars.json`、`YBR/OzStar`）✅ |
 | 2 | 走近城墙 | 城墙段、墙头、四角塔、沿墙的塔 | `EC_WallSegment`、`EC_WallTower` | ART-152、ART-150 | ✅ `EC2_WallPiece`、`EC2_WallTower`（`ec_wall.py`） |
 | 3 | 城门 | 门框、门板、门铃、门后屏墙、两座塔 | `EC2_GateFrame`、`EC2_GateLeafW/E`、`EC2_GateBell`（`ec_gate.py`） | ART-151 | ✅ 代码建模，造型照 ART-151；门洞、门轴、门板厚度都没变。旧 Tripo 门和它的临时补丁留作回退（`City2GateIn` 为假时照旧） |
 | 4 | 城门外 | 守门人小屋 | `EC2_Lodge` | ART-153 | ✅ 一个盒子，紧贴城墙；挪到 x -14.6 给塔让位 |
