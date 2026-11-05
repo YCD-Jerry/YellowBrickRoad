@@ -41,9 +41,13 @@ namespace YBR.WorldMap
         bool m_TotoWaiting;
 
         float m_NudgedAt = -999f;
+        int m_Releasing;
 
         /// <summary>Metres before a second-group tile's seam that it starts to load (Chapter 5's: before the first of Chapter 4's gulfs, so it is ready by the second).</summary>
         const float k_LoadAhead = 50f;
+
+        /// <summary>Metres before that seam it loads whatever the tile behind is doing (a straggler can hold Chapter 3's for a while; Chapter 5's must be ready when the seam opens).</summary>
+        const float k_LoadLatest = 25f;
 
         /// <summary>A tile still not ready this long after loading opens its seams anyway (never a wall for good).</summary>
         const float k_ReadyTimeout = 20f;
@@ -131,9 +135,12 @@ namespace YBR.WorldMap
             if (!WorldLayout.FifthOnMap || here < WorldLayout.SecondGroup)
                 return Mathf.Abs(n - here) <= 1;
             if (n >= WorldLayout.SecondGroup)
-                return n <= here || z >= WorldLayout.EntryWorldZ(n) - k_LoadAhead;
+                return n <= here || z >= WorldLayout.EntryWorldZ(n) - k_LoadAhead && (!TileStillGoing(n) || z >= WorldLayout.EntryWorldZ(n) - k_LoadLatest);
             return n == here - 1 && z <= WorldLayout.EntryWorldZ(here) + m_UnloadAfter;
         }
+
+        /// <summary>The tile two before this one, or any other, has not given its memory back yet: three tiles at once is the peak to stay under (N-100).</summary>
+        bool TileStillGoing(int n) => m_Releasing > 0 || m_Loaded.ContainsKey(n - 2);
 
         /// <summary>
         /// Near a seam the story still holds shut, Dorothy says to herself that something is left to do here
@@ -288,7 +295,16 @@ namespace YBR.WorldMap
             m_LoadedAt.Remove(chapter);
             m_Linked.Remove(chapter);
             if (scene.IsValid() && scene.isLoaded)
-                SceneManager.UnloadSceneAsync(scene);
+                StartCoroutine(Release(scene));
+        }
+
+        /// <summary>Unloading a scene leaves its meshes and textures in memory until asked for them: without this every tile walked through stayed (N-100).</summary>
+        IEnumerator Release(Scene scene)
+        {
+            m_Releasing++;
+            yield return SceneManager.UnloadSceneAsync(scene);
+            yield return Resources.UnloadUnusedAssets();
+            m_Releasing--;
         }
 
         /// <summary>Everyone walking with her has left chapter n's stretch (nobody goes with the tile).</summary>
