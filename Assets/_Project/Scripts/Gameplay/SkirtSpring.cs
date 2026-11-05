@@ -76,12 +76,12 @@ namespace YBR.Gameplay
         // (from, to, past the end by this share of the bone, radius at each end, spheres); the toes run on past their bone.
         static readonly (HumanBodyBones a, HumanBodyBones b, float over, float r0, float r1, int n)[] k_LegBones =
         {
-            (HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, 0f, 0.09f, 0.085f, 9),
+            (HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, 0f, 0.1f, 0.095f, 9),
             (HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot, 0f, 0.075f, 0.055f, 9),
-            (HumanBodyBones.LeftFoot, HumanBodyBones.LeftToes, 0.8f, 0.065f, 0.05f, 5),
-            (HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, 0f, 0.09f, 0.085f, 9),
+            (HumanBodyBones.LeftFoot, HumanBodyBones.LeftToes, 0.8f, 0.08f, 0.06f, 5),
+            (HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, 0f, 0.1f, 0.095f, 9),
             (HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot, 0f, 0.075f, 0.055f, 9),
-            (HumanBodyBones.RightFoot, HumanBodyBones.RightToes, 0.8f, 0.065f, 0.05f, 5),
+            (HumanBodyBones.RightFoot, HumanBodyBones.RightToes, 0.8f, 0.08f, 0.06f, 5),
         };
 
         static readonly (HumanBodyBones a, HumanBodyBones b, float t, float radius)[] k_LegPoints =
@@ -458,7 +458,7 @@ namespace YBR.Gameplay
                     continue;
                 }
                 m_Leg[n] = foot.position + (foot.position - toes.position).normalized * 0.06f;
-                m_LegRadius[n++] = 0.065f + k_ChainMargin;
+                m_LegRadius[n++] = 0.08f + k_ChainMargin;
             }
         }
 

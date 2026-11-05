@@ -377,10 +377,61 @@ def add_skirt_chains(armature, hips, waist, hem, shell):
     return zs
 
 
+SKIRT_CHAIN_BLEND = 0.05   # m below the waist over which the Hips hand over to the chains: a raised thigh comes up to about here
+
+
+def tuck_hidden_cloth(body, reach=0.02, depth=0.07, amount=0.02):
+    """N-85: where a chain bends over the knee the two layers of the Kansas dress meet and the dress shows through the apron in
+    patches. Cloth lying right under another loose part (the apron) is drawn in towards her by `amount`, so the layers keep
+    apart. (Deleting those faces instead left see-through gaps along the apron's edge and hem.)"""
+    import bmesh as _bm
+    import numpy as np
+    mw = body.matrix_world
+    inv = mw.inverted()
+    names = {g.index: g.name for g in body.vertex_groups}
+    bm = _bm.new()
+    bm.from_mesh(body.data)
+    bm.verts.ensure_lookup_table()
+    layer = body.data.vertices
+    island = {}
+    for v in bm.verts:
+        if v.index in island:
+            continue
+        stack = [v]
+        island[v.index] = v.index
+        while stack:
+            u = stack.pop()
+            for e in u.link_edges:
+                w = e.other_vert(u)
+                if w.index not in island:
+                    island[w.index] = v.index
+                    stack.append(w)
+    bm.free()
+    cloth = [v.index for v in layer if sum(g.weight for g in v.groups if names[g.group].startswith("Skirt_")) > 0.2]
+    pos = np.array([list(mw @ layer[i].co) for i in cloth])
+    isl = np.array([island[i] for i in cloth])
+    axis = pos[:, :2].mean(axis=0)
+    flat = pos[:, :2] - axis
+    rad = np.maximum(np.hypot(flat[:, 0], flat[:, 1]), 1e-4)
+    unit = flat / rad[:, None]
+    moved = 0
+    for k, i in enumerate(cloth):
+        near = np.linalg.norm(unit - unit[k], axis=1) * rad[k]
+        mask = (near < reach) & (np.abs(pos[:, 2] - pos[k, 2]) < reach) & (isl != isl[k]) & (rad - rad[k] > 0.001) & (rad - rad[k] < depth)
+        if mask.any():
+            c = mw @ layer[i].co
+            c.x -= unit[k, 0] * amount
+            c.y -= unit[k, 1] * amount
+            layer[i].co = inv @ c
+            moved += 1
+    body.data.update()
+    print(f"[figure_build] hidden cloth: {moved} of {len(cloth)} cloth vertices tucked in under another layer; {len(set(isl.tolist()))} islands")
+
+
 def skirt_chain_weights(c, hips, waist, zs):
     """A shell point's weights: smoothly between the two chains either side of it and, near a joint, the two bones meeting
     there; the Hips keep the cloth at the waist. {bone name: weight}."""
-    u = min(1.0, max(0.0, (waist - c.z) / SKIRT_BONE_BLEND))
+    u = min(1.0, max(0.0, (waist - c.z) / SKIRT_CHAIN_BLEND))
     u = u * u * (3 - 2 * u)
     t = (math.atan2(c.y - hips.y, c.x - hips.x) % (2 * math.pi)) / (2 * math.pi) * SKIRT_CHAINS
     i0 = int(t) % SKIRT_CHAINS
@@ -652,6 +703,8 @@ def build(root, only=None):
             n, waist, hem = skirt_weights(armature, body, 0.0 if name == "WitchNorth" else 0.2,
                                           0.0 if name == "WitchNorth" else SKIRT_NARROW, chains=name.startswith("Dorothy"))
             print(f"[figure_build] {name}: skirt re-weighted, {n} vertices, waist {waist:.3f} m, hem {hem:.3f} m")
+            if name == "DorothyKansas":
+                tuck_hidden_cloth(body)
 
         out = os.path.join(root, "Assets", "_Project", "Art", "Characters", unity_folder)
         os.makedirs(out, exist_ok=True)

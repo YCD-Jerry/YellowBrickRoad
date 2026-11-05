@@ -1,11 +1,11 @@
 Assets/_Project/Art/Characters/Dorothy/SK_DorothyOz.fbx: 129 skinned bones, 64 chain bones
-cloth verts 1691, cloth tris 1993, leg verts 3031, leg edges 5907
-Walk            0 0 0 0  -> 0 leg edges through the cloth over 4 times; cloth's lowest 19.2 cm
-Jog             0 1 43 0  -> 44 leg edges through the cloth over 4 times; cloth's lowest 17.4 cm
-Run             0 31 0 72  -> 103 leg edges through the cloth over 4 times; cloth's lowest 16.4 cm
-KneelDown       4 3 7 40  -> 54 leg edges through the cloth over 4 times; cloth's lowest -17.4 cm
-ReachLoop       71 99 90 89  -> 349 leg edges through the cloth over 4 times; cloth's lowest -12.3 cm
-PullUp          7 65 140 218  -> 430 leg edges through the cloth over 4 times; cloth's lowest -10.3 cm
-StandUpHolding  15 5 0 0  -> 20 leg edges through the cloth over 4 times; cloth's lowest -17.4 cm
-RideLion        0 0 0 0  -> 0 leg edges through the cloth over 4 times; cloth's lowest -3.1 cm
-TOTAL 1000
+cloth verts 1789, cloth tris 2100, leg verts 3031, leg edges 5907
+Walk            2 2 0 0  -> 4 leg edges through the cloth over 4 times; cloth's lowest 19.3 cm
+Run             5 26 2 61  -> 94 leg edges through the cloth over 4 times; cloth's lowest 16.8 cm
+PickUp          0 0 0 0  -> 0 leg edges through the cloth over 4 times; cloth's lowest 19.4 cm
+PickUpGround2   89 71 8 111  -> 279 leg edges through the cloth over 4 times; cloth's lowest -11.8 cm
+KneelDown       2 6 7 37  -> 52 leg edges through the cloth over 4 times; cloth's lowest -17.4 cm
+ReachLoop       66 86 64 72  -> 288 leg edges through the cloth over 4 times; cloth's lowest -12.1 cm
+PullUp          0 25 102 228  -> 355 leg edges through the cloth over 4 times; cloth's lowest -10.2 cm
+RideLion        0 0 0 0  -> 0 leg edges through the cloth over 4 times; cloth's lowest -3.0 cm
+TOTAL 1072

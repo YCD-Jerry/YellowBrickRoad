@@ -1,11 +1,11 @@
 Assets/_Project/Art/Characters/Dorothy/SK_DorothyKansas.fbx: 129 skinned bones, 64 chain bones
-cloth verts 1681, cloth tris 1488, leg verts 6840, leg edges 11349
-Walk            0 0 12 16  -> 28 leg edges through the cloth over 4 times; cloth's lowest 29.4 cm
-Jog             0 0 13 0  -> 13 leg edges through the cloth over 4 times; cloth's lowest 27.2 cm
-Run             0 0 0 78  -> 78 leg edges through the cloth over 4 times; cloth's lowest 26.1 cm
-KneelDown       0 8 0 113  -> 121 leg edges through the cloth over 4 times; cloth's lowest -11.6 cm
-ReachLoop       89 114 103 105  -> 411 leg edges through the cloth over 4 times; cloth's lowest -9.9 cm
-PullUp          7 27 95 7  -> 136 leg edges through the cloth over 4 times; cloth's lowest -9.1 cm
-StandUpHolding  87 3 29 20  -> 139 leg edges through the cloth over 4 times; cloth's lowest -19.7 cm
+cloth verts 1708, cloth tris 1513, leg verts 6840, leg edges 11349
+Walk            10 10 12 16  -> 48 leg edges through the cloth over 4 times; cloth's lowest 29.4 cm
+Run             0 9 11 47  -> 67 leg edges through the cloth over 4 times; cloth's lowest 26.1 cm
+PickUp          0 0 0 0  -> 0 leg edges through the cloth over 4 times; cloth's lowest 28.8 cm
+PickUpGround2   48 110 25 60  -> 243 leg edges through the cloth over 4 times; cloth's lowest -9.4 cm
+KneelDown       0 13 14 117  -> 144 leg edges through the cloth over 4 times; cloth's lowest -11.5 cm
+ReachLoop       82 92 109 72  -> 355 leg edges through the cloth over 4 times; cloth's lowest -9.8 cm
+PullUp          0 27 0 0  -> 27 leg edges through the cloth over 4 times; cloth's lowest -6.6 cm
 RideLion        0 0 0 0  -> 0 leg edges through the cloth over 4 times; cloth's lowest 2.2 cm
-TOTAL 926
+TOTAL 884

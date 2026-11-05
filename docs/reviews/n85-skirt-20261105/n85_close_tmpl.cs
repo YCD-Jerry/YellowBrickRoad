@@ -6,7 +6,7 @@ if (UnityEditor.EditorApplication.isPlaying) throw new System.Exception("Edit mo
 var modelPath = "Assets/_Project/Art/Characters/Dorothy/@MODEL@.fbx";
 var texPath = "Assets/_Project/Art/Characters/Dorothy/Textures/@TEX@";
 var outPng = "D:/GameDev/YellowBrickRoad/docs/reviews/n85-skirt-20261105/close_@TAG@.png";
-var clipNames = new[] { "Walk", "Jog", "Run", "KneelDown", "ReachLoop", "PullUp", "StandUpHolding", "RideLion" };
+var clipNames = new[] { "Walk", "Run", "PickUp", "PickUpGround2", "KneelDown", "ReachLoop", "PullUp", "RideLion" };
 const int times = 4, W = 300, H = 400;
 var sb = new System.Text.StringBuilder();
 var scene = UnityEditor.SceneManagement.EditorSceneManager.NewPreviewScene();
