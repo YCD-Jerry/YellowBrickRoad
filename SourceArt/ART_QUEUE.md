@@ -2801,3 +2801,33 @@ Character turnaround sheet for a 3D game model: front, left side, back and right
 ```text
 Creature turnaround sheet for a 3D game model: front, left side, back and right side views plus a three-quarter view, standing square on all four legs in a neutral pose, legs apart and clearly separate, head level, mouth closed, tail hanging straight down and away from the hind legs, identical in every view, orthographic. A great lean wolf of the West, fierce and long-legged, about 0.9 m at the shoulder, thick grey-brown fur darker on the back, yellow eyes. No blood, no saddle. The back view shows the back of the head clearly, no face at the back. Same painting style and level of detail as the ART-247 and ART-251 sheets. L. Frank Baum's 1900 book, not the 1939 film. Plain light gray background, even soft studio light, no cast shadows, no text, nothing else in frame; clean readable shapes suitable for 3D modelling. {STYLE}
 ```
+
+### 其余三人见奥兹：三张全景（2026-11-05，N-146，总指挥下单）
+- 用户：每位一张全景，伙伴站正中，宝座上是奥兹的不同形态，一次一格，像铁皮人身世那样。输入是第五章拍的新觐见室截图。文字压在下部的版式照旧。
+
+### [ART-272] 觐见室全景：稻草人 + 美丽的夫人（N6_Lady1）
+- 状态：已下单（2026-11-05，美术流水线，N-146）。
+- 输入：`concept/ref/ART-272/ART-272_ref_game.png`（新觐见室，伙伴站在宝座前）。奥兹这个形态参考 `concept/ART-264_ch6_lady_v3.png`，房间以截图为准。
+- 输出：`concept/ART-272_ch6_lady_pano_v1.png`，1536×1024。通过后告诉第五章，接入 `Art/Narration/N6_Lady1.png`。
+
+```text
+Paint over the reference screenshot of the game's throne room: keep this room exactly, the same camera, the whole room from the far side as a wide panorama, the same throne, emerald windows, patterned dome, folding screen on the right, star on the floor, the same colours and light, finished as a clean, sharp high-resolution illustration in the same rendering as the game, no more saturated than the screenshot. L. Frank Baum's 1900 book, not the 1939 film: no curtain, no control booth, no spectacles on anyone. 1536x1024, no text. Layout: anything with a face above y 550, feet above y 670, only floor below y 690, because the caption covers the lower part; nothing important above y 90. One figure and one form of Oz only, nobody else in the room. In the exact centre of the picture, right in front of the throne steps and seen from behind and a little to the side, stands the Scarecrow, as in the screenshot, drawn larger than in it so he reads clearly at a glance, about a quarter of the picture's height: a stuffed figure in old blue Munchkin clothes and a pointed blue hat, straw at his cuffs, standing a little stiffly, looking up. On the throne above him sits Oz in the form of a most lovely lady: a gown of green silk gauze, delicate gauzy wings on her shoulders, a crown of green jewels on her flowing hair, as in concept/ART-264_ch6_lady_v3.png, her face clear even at this size.
+```
+
+### [ART-273] 觐见室全景：铁皮人 + 五眼五臂的野兽（N6_Beast1）
+- 状态：已下单（2026-11-05，美术流水线，N-146）。
+- 输入：`concept/ref/ART-273/ART-273_ref_game.png`（新觐见室，伙伴站在宝座前）。奥兹这个形态参考 `concept/ART-265_ch6_beast_v4.png`，房间以截图为准。
+- 输出：`concept/ART-273_ch6_beast_pano_v1.png`，1536×1024。通过后告诉第五章，接入 `Art/Narration/N6_Beast1.png`。
+
+```text
+Paint over the reference screenshot of the game's throne room: keep this room exactly, the same camera, the whole room from the far side as a wide panorama, the same throne, emerald windows, patterned dome, folding screen on the right, star on the floor, the same colours and light, finished as a clean, sharp high-resolution illustration in the same rendering as the game, no more saturated than the screenshot. L. Frank Baum's 1900 book, not the 1939 film: no curtain, no control booth, no spectacles on anyone. 1536x1024, no text. Layout: anything with a face above y 550, feet above y 670, only floor below y 690, because the caption covers the lower part; nothing important above y 90. One figure and one form of Oz only, nobody else in the room. In the exact centre of the picture, right in front of the throne steps and seen from behind and a little to the side, stands the Tin Woodman, as in the screenshot, drawn larger than in it so he reads clearly at a glance, about a quarter of the picture's height: a man of bright tin, a funnel on his head, his axe at his side, standing straight, looking up. On and over the throne sits Oz in the form of a terrible beast, as in concept/ART-265_ch6_beast_v4.png: as big as an elephant, a head like a rhinoceros with five eyes in its face, five long arms growing out of its body, five long slim legs, thick woolly hair all over, filling the throne and rising far above the Woodman. Frightening but no blood or gore.
+```
+
+### [ART-274] 觐见室全景：狮子 + 火球（N6_Fire1）
+- 状态：已下单（2026-11-05，美术流水线，N-146）。
+- 输入：`concept/ref/ART-274/ART-274_ref_game.png`（新觐见室，伙伴站在宝座前）。奥兹这个形态参考 `concept/ART-266_ch6_fire_v3.png`，房间以截图为准。
+- 输出：`concept/ART-274_ch6_fire_pano_v1.png`，1536×1024。通过后告诉第五章，接入 `Art/Narration/N6_Fire1.png`。
+
+```text
+Paint over the reference screenshot of the game's throne room: keep this room exactly, the same camera, the whole room from the far side as a wide panorama, the same throne, emerald windows, patterned dome, folding screen on the right, star on the floor, the same colours and light, finished as a clean, sharp high-resolution illustration in the same rendering as the game, no more saturated than the screenshot. L. Frank Baum's 1900 book, not the 1939 film: no curtain, no control booth, no spectacles on anyone. 1536x1024, no text. Layout: anything with a face above y 550, feet above y 670, only floor below y 690, because the caption covers the lower part; nothing important above y 90. One figure and one form of Oz only, nobody else in the room. In the exact centre of the picture, right in front of the throne steps and seen from behind and a little to the side, stands the Cowardly Lion, as in the screenshot, drawn larger than in it so he reads clearly at a glance, about a quarter of the picture's height, shrinking back a little with his tail low, seen from behind and a little to the side. In front of the empty throne, above the steps, hangs Oz in the form of a great ball of fire, as in concept/ART-266_ch6_fire_v3.png: so fierce and bright it is nearly white at the heart, orange light thrown over the Lion's back, the emerald walls and the floor, the air shimmering in its heat.
+```
