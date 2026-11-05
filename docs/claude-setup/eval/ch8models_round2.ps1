@@ -58,5 +58,6 @@ try {
   }
   unity command script eval_file --file D:\GameDev\_eval\ch8models_shots.cs --timeout 400
   unity command script eval_file --file D:\GameDev\_eval\ch8kansas_shots.cs --timeout 600
+  unity command script eval_file --file D:\GameDev\_eval\ch8glinda_shots.cs --timeout 600
   "shots done $(Get-Date -Format s)"
 } finally { Back; Remove-Item $lockf -Force; "released $(Get-Date -Format s)"; Stop-Job $watch -ErrorAction SilentlyContinue; Remove-Job $watch -Force -ErrorAction SilentlyContinue }

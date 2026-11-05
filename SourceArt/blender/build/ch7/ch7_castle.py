@@ -98,17 +98,18 @@ def pieces(x0, x1, z0, z1, holes):
     return [p for p in out if p[1] - p[0] > 1e-4 and p[3] - p[2] > 1e-4]
 
 
-def ashlar(mb, rng, length, z0, z1, holes=(), skip=None, course=(0.34, 0.46), block=(0.55, 1.25), proud=0.035, top=None, mortar=True, open_too=()):
+def ashlar(mb, rng, length, z0, z1, holes=(), skip=None, course=(0.34, 0.46), block=(0.55, 1.25), proud=0.035, top=None, mortar=True, open_too=(),
+           tones=TONES, mortar_mat="C7_Mortar"):
     """Courses of dressed blocks over a wall's frame (x 0..length, face at y = 0 looking -y), a little proud, chamfered, in three tones
     of stone at random; the mortar behind them. holes (x0, x1, z0, z1) are left open; skip(x0, x1, z0, z1) leaves out a block (an
     arch's ring takes its place); top(x), if given, cuts the courses along a slope; open_too: more holes in the mortar only (an arch's
-    square, its spandrels being made apart)."""
+    square, its spandrels being made apart); tones and mortar_mat: the slots (Chapter 8's red castle has its own)."""
     if mortar:
         for a, b, c, d in pieces(0.0, length, z0, z1, list(holes) + list(open_too)):
             if top:
-                oquad(mb, [(a, 0.002, c), (b, 0.002, c), (b, 0.002, min(d, top(b))), (a, 0.002, min(d, top(a)))], "C7_Mortar", (0, -1, 0))
+                oquad(mb, [(a, 0.002, c), (b, 0.002, c), (b, 0.002, min(d, top(b))), (a, 0.002, min(d, top(a)))], mortar_mat, (0, -1, 0))
             else:
-                oquad(mb, [(a, 0.002, c), (b, 0.002, c), (b, 0.002, d), (a, 0.002, d)], "C7_Mortar", (0, -1, 0))
+                oquad(mb, [(a, 0.002, c), (b, 0.002, c), (b, 0.002, d), (a, 0.002, d)], mortar_mat, (0, -1, 0))
     z, k = z0, 0
     g = 0.004
     while z < z1 - 0.02:
@@ -142,9 +143,9 @@ def ashlar(mb, rng, length, z0, z1, holes=(), skip=None, course=(0.34, 0.46), bl
                     if pb - pa < 0.05:
                         continue
                     t0, t1 = top(pa), top(pb)
-                    stone_face(mb, pa + g, pb - g, pc + g, min(pd, t0) - g, rng.choice(TONES), proud, zt1=min(pd, t1) - g)
+                    stone_face(mb, pa + g, pb - g, pc + g, min(pd, t0) - g, rng.choice(tones), proud, zt1=min(pd, t1) - g)
                 else:
-                    stone_face(mb, pa + g, pb - g, pc + g, pd - g, rng.choice(TONES), proud + rng.uniform(-0.006, 0.006))
+                    stone_face(mb, pa + g, pb - g, pc + g, pd - g, rng.choice(tones), proud + rng.uniform(-0.006, 0.006) * proud / 0.035)
         z, k = zt, k + 1
 
 
