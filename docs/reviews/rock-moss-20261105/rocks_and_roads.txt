@@ -1,0 +1,78 @@
+## World/Ch1_Tile
+surfaces 1, roads 3, mesh verts 41758
+mossy rocks 35, solid 35; nearest edge past a road's side 2.20 m ((37.6, 0.4, 52.5) width 1.8 road RedBrickRoad); within 0.5 m of a road 0
+guide spots 4, nearest rock edge 26.77 m (m_RoadStart rock (-15.7, -2.3, 33.6)); interaction points 15, nearest 2.89 m (Talk rock (26.1, 0.0, -17.7))
+road BlueBrickRoad 51 m: solid things on it 0
+  walker: PathComplete, 50 m
+  toto: an end is not on the mesh
+road YellowBrickRoad 175 m: solid things on it 0
+  walker: PathComplete, 167 m
+  toto: an end is not on the mesh
+road RedBrickRoad 54 m: solid things on it 0
+  walker: PathComplete, 51 m
+  toto: an end is not on the mesh
+## World/Ch2_Tile
+surfaces 1, roads 1, mesh verts 34194
+mossy rocks 52, solid 52; nearest edge past a road's side 1.21 m ((-0.9, -0.2, 215.7) width 1.2 road YellowBrickRoad); within 0.5 m of a road 0
+guide spots 7, nearest rock edge 3.97 m (m_Fork rock (-1.9, 0.1, 250.4)); interaction points 4, nearest 3.97 m (Talk rock (-0.4, -0.1, 216.1))
+road YellowBrickRoad 113 m: solid things on it 0
+  walker: PathComplete, 108 m
+  toto: an end is not on the mesh
+## World/Ch3_Tile
+surfaces 1, roads 1, mesh verts 50597
+mossy rocks 95, solid 95; nearest edge past a road's side 1.97 m ((-8.8, 0.0, 355.3) width 1.9 road YellowBrickRoad); within 0.5 m of a road 0
+guide spots 15, nearest rock edge 4.80 m (m_OilCan rock (-8.8, 0.0, 355.3)); interaction points 8, nearest 4.80 m (CanSpot rock (-8.8, 0.0, 355.3))
+road YellowBrickRoad 117 m: solid things on it 0
+  walker: PathComplete, 116 m
+  toto: an end is not on the mesh
+## World/Ch4_Tile
+surfaces 1, roads 3, mesh verts 45552
+  NEAR GUIDE POINT m_WaitScarecrow1 0.86 m rock (-7.9, -0.8, 452.5)
+  IN REACH OF RideScarecrow (reach 3.6) 3.14 m rock (-7.7, -1.5, 445.3)
+  IN REACH OF SlapLion (reach 3.0) 2.59 m rock (-7.7, -1.5, 445.3)
+  IN REACH OF RideDorothy (reach 3.6) 3.14 m rock (-7.7, -1.5, 445.3)
+mossy rocks 68, solid 68; nearest edge past a road's side 1.41 m ((-7.9, -0.8, 452.5) width 1.2 road YellowBrickRoad); within 0.5 m of a road 0
+guide spots 22, nearest rock edge 0.86 m (m_WaitScarecrow1 rock (-7.9, -0.8, 452.5)); interaction points 7, nearest 2.59 m (SlapLion rock (-7.7, -1.5, 445.3))
+road YellowBrickRoad 16 m: solid things on it 0
+  walker: PathComplete, 16 m
+  toto: an end is not on the mesh
+road YellowBrickRoad 48 m: solid things on it 0
+  walker: PathComplete, 47 m
+  toto: an end is not on the mesh
+road YellowBrickRoad 16 m: solid things on it 0
+  walker: PathComplete, 16 m
+  toto: an end is not on the mesh
+## Ch5_PoppyField
+surfaces 1, roads 2, mesh verts 23349
+  CLOSE TO ROAD 0.47 m at (2.9, 0.1, -58.9) YellowBrickRoad
+  IN REACH OF ChopRaftTree1 (reach 3.2) 3.13 m rock (-10.4, -0.4, -8.2)
+mossy rocks 99, solid 99; nearest edge past a road's side 0.47 m ((2.9, 0.1, -58.9) width 1.7 road YellowBrickRoad); within 0.5 m of a road 1
+guide spots 21, nearest rock edge 2.82 m (m_PoleStuck rock (10.0, -2.8, 11.8)); interaction points 5, nearest 3.13 m (ChopRaftTree1 rock (-10.4, -0.4, -8.2))
+road YellowBrickRoad 52 m: solid things on it 1
+  Boundary/SouthWall at (0.0, 3.0, -58.5) x3
+  walker: PathComplete, 52 m
+  toto: an end is not on the mesh
+road YellowBrickRoad 40 m: solid things on it 0
+  walker: PathComplete, 40 m
+  toto: an end is not on the mesh
+## Ch1_FirstDay
+surfaces 1, roads 3, mesh verts 42340
+mossy rocks 35, solid 35; nearest edge past a road's side 2.20 m ((-37.6, 0.4, -52.5) width 1.8 road RedBrickRoad); within 0.5 m of a road 0
+guide spots 5, nearest rock edge 26.77 m (m_RoadStart rock (15.7, -2.3, -33.6)); interaction points 15, nearest 2.89 m (Talk rock (-26.1, 0.0, 17.7))
+road RedBrickRoad 54 m: solid things on it 0
+  walker: PathComplete, 51 m
+  toto: an end is not on the mesh
+road YellowBrickRoad 167 m: solid things on it 0
+  walker: PathComplete, 160 m
+  toto: an end is not on the mesh
+road BlueBrickRoad 51 m: solid things on it 0
+  walker: PathComplete, 50 m
+  toto: an end is not on the mesh
+## Ch3_TinWoodman
+surfaces 1, roads 1, mesh verts 40287
+mossy rocks 63, solid 63; nearest edge past a road's side 1.97 m ((-4.8, 0.0, 8.3) width 1.9 road YellowBrickRoad); within 0.5 m of a road 0
+guide spots 16, nearest rock edge 4.80 m (m_OilCan rock (-4.8, 0.0, 8.3)); interaction points 8, nearest 4.80 m (CanSpot rock (-4.8, 0.0, 8.3))
+road YellowBrickRoad 107 m: solid things on it 1
+  Boundary/Wall7 at (0.0, 1.7, 48.0) x2
+  walker: PathComplete, 168 m
+  toto: an end is not on the mesh

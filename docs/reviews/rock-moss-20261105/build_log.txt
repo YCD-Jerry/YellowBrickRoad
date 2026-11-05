@@ -1,0 +1,111 @@
+lock 08:53:16
+script recompile	true	up_to_date：No scripts needed recompilation.	
+compiled 08:53:52
+editor invoke_menu	true	{"success":true,"path":"YBR/Setup/3. Import Localization Tables","items":null,"message
+[YBR] Forest Ch4: Fern 520, Mushroom 361, Round 141, Pine 100, Tall 93, Shrub 76, Log 66, Rock 63, Birch 46, Stump 40, Fruit 37; 1543 renderers at full detail, 26 materials, 3,928,696
+[YBR] Forest seam 4S: Fern 70, Mushroom 40, Shrub 11, Log 10, Rock 5, Stump 4, Round 3, Tall 2, Birch 1, Pine 1; 147 renderers at full detail, 17 materials, 137,280 triangles at full 
+Setup/3. Import Localization Tables: 30 s
+script eval_file	true	{"output":null,"diagnostics":[],"success":true,"result":"saved"}	{"f
+editor invoke_menu	true	{"success":true,"path":"YBR/Build/Chapter 1 (The First Day in Oz)","items":null,"messa
+[YBR] Forest seam 4S: Fern 70, Mushroom 40, Shrub 11, Log 10, Rock 5, Stump 4, Round 3, Tall 2, Birch 1, Pine 1; 147 renderers at full detail, 17 materials, 137,280 triangles at full 
+[YBR] Forest Ch1: Fern 380, Mushroom 247, Round 140, Pine 93, Tall 83, Birch 53, Shrub 52, Log 51, Fruit 36, Rock 35, Stump 22; 1192 renderers at full detail, 26 materials, 3,579,974 
+Build/Chapter 1 (The First Day in Oz): 65 s
+script eval_file	true	{"output":null,"diagnostics":[],"success":true,"result":"saved"}	{"f
+editor invoke_menu	true	{"success":true,"path":"YBR/Build/Tiles/Chapter 1","items":null,"message":"Executed me
+[YBR] Forest Ch1: Fern 378, Mushroom 240, Round 140, Pine 90, Tall 81, Birch 53, Shrub 53, Log 51, Fruit 40, Rock 35, Stump 21; 1182 renderers at full detail, 26 materials, 3,566,410 
+[YBR] Forest seam 1N: Fern 17, Mushroom 12, Round 7, Tall 4, Pine 3, Log 3, Birch 2, Fruit 2, Shrub 1, Rock 1, Stump 1; 53 renderers at full detail, 22 materials, 157,814 triangles at
+Build/Tiles/Chapter 1: 64 s
+script eval_file	true	{"output":null,"diagnostics":[],"success":true,"result":"saved"}	{"f
+editor invoke_menu	true	{"success":true,"path":"YBR/Build/Chapter 2 (The Scarecrow)","items":null,"message":"E
+  00:56:34 Setting the parent of a transform which resides in a Prefab instance is not possible (GameObject: 'WellBucket').
+STOPPED: errors in Build/Chapter 2 (The Scarecrow)
+script eval_file	true	{"output":null,"diagnostics":[],"success":true,"result":"not switching: unsaved Assets/_Project/Sc
+lock 09:09:51
+script recompile	true	up_to_date：No scripts needed recompilation.	
+compiled 09:10:28
+editor invoke_menu	true	{"success":true,"path":"YBR/Build/Tiles/Chapter 2","items":null,"message":"Executed me
+  File "<stdin>", line 3
+    found=[(a,c) for a,b,c in re.findall(r'"timestampUtc":"([^"]*)","level":"(\w+)".*?"message":"(.*?)","stackTrace',t) if a>=sys.argv[1] and not re.search('RenderPass|Renderpass|Not inside|'WellBucket'',c)]
+                                                                                                                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+SyntaxError: invalid syntax. Perhaps you forgot a comma?
+[YBR] Forest seam 2S: Fern 101, Mushroom 71, Shrub 19, Rock 17, Log 9, Round 8, Stump 8, Pine 6, Tall 4, Birch 3, Fruit 2; 248 renderers at full detail, 22 materials, 341,570 triangle
+[YBR] Forest seam 2N: Fern 49, Mushroom 37, Round 7, Log 7, Pine 5, Tall 5, Rock 5, Shrub 5, Fruit 3, Birch 2; 125 renderers at full detail, 23 materials, 234,962 triangles at full de
+Build/Tiles/Chapter 2: 51 s
+script eval_file	true	{"output":null,"diagnostics":[],"success":true,"result":"saved"}	{"f
+editor invoke_menu	true	{"success":true,"path":"YBR/Build/Chapter 3 (The Tin Woodman)","items":null,"message":
+  File "<stdin>", line 3
+    found=[(a,c) for a,b,c in re.findall(r'"timestampUtc":"([^"]*)","level":"(\w+)".*?"message":"(.*?)","stackTrace',t) if a>=sys.argv[1] and not re.search('RenderPass|Renderpass|Not inside|'WellBucket'',c)]
+                                                                                                                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+SyntaxError: invalid syntax. Perhaps you forgot a comma?
+[YBR] Forest seam 2N: Fern 49, Mushroom 37, Round 7, Log 7, Pine 5, Tall 5, Rock 5, Shrub 5, Fruit 3, Birch 2; 125 renderers at full detail, 23 materials, 234,962 triangles at full de
+[YBR] Forest Ch3: Fern 653, Mushroom 429, Round 145, Shrub 107, Pine 93, Tall 88, Log 67, Rock 63, Birch 50, Stump 48, Fruit 39; 1782 renderers at full detail, 26 materials, 4,035,414
+Build/Chapter 3 (The Tin Woodman): 40 s
+script eval_file	true	{"output":null,"diagnostics":[],"success":true,"result":"saved"}	{"f
+editor invoke_menu	true	{"success":true,"path":"YBR/Build/Tiles/Chapter 3","items":null,"message":"Executed me
+  File "<stdin>", line 3
+    found=[(a,c) for a,b,c in re.findall(r'"timestampUtc":"([^"]*)","level":"(\w+)".*?"message":"(.*?)","stackTrace',t) if a>=sys.argv[1] and not re.search('RenderPass|Renderpass|Not inside|'WellBucket'',c)]
+                                                                                                                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+SyntaxError: invalid syntax. Perhaps you forgot a comma?
+[YBR] Forest seam 3S: Fern 106, Mushroom 76, Shrub 16, Rock 12, Log 12, Stump 11, Round 9, Tall 6, Pine 5, Birch 2, Fruit 1; 256 renderers at full detail, 23 materials, 330,768 triang
+[YBR] Forest seam 3N: Fern 212, Mushroom 143, Shrub 46, Log 34, Round 23, Rock 21, Stump 17, Pine 15, Tall 12, Birch 7, Fruit 7; 537 renderers at full detail, 24 materials, 792,228 tr
+Build/Tiles/Chapter 3: 44 s
+script eval_file	true	{"output":null,"diagnostics":[],"success":true,"result":"saved"}	{"f
+editor invoke_menu	true	{"success":true,"path":"YBR/Build/Chapter 4 (The Cowardly Lion)","items":null,"message
+  File "<stdin>", line 3
+    found=[(a,c) for a,b,c in re.findall(r'"timestampUtc":"([^"]*)","level":"(\w+)".*?"message":"(.*?)","stackTrace',t) if a>=sys.argv[1] and not re.search('RenderPass|Renderpass|Not inside|'WellBucket'',c)]
+                                                                                                                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+SyntaxError: invalid syntax. Perhaps you forgot a comma?
+[YBR] Forest seam 3N: Fern 212, Mushroom 143, Shrub 46, Log 34, Round 23, Rock 21, Stump 17, Pine 15, Tall 12, Birch 7, Fruit 7; 537 renderers at full detail, 24 materials, 792,228 tr
+[YBR] Forest Ch4: Fern 521, Mushroom 364, Round 141, Pine 104, Tall 91, Shrub 75, Log 66, Rock 63, Birch 46, Stump 42, Fruit 36; 1549 renderers at full detail, 26 materials, 3,939,036
+Build/Chapter 4 (The Cowardly Lion): 43 s
+script eval_file	true	{"output":null,"diagnostics":[],"success":true,"result":"saved"}	{"f
+editor invoke_menu	true	{"success":true,"path":"YBR/Build/Tiles/Chapter 4","items":null,"message":"Executed me
+  File "<stdin>", line 3
+    found=[(a,c) for a,b,c in re.findall(r'"timestampUtc":"([^"]*)","level":"(\w+)".*?"message":"(.*?)","stackTrace',t) if a>=sys.argv[1] and not re.search('RenderPass|Renderpass|Not inside|'WellBucket'',c)]
+                                                                                                                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+SyntaxError: invalid syntax. Perhaps you forgot a comma?
+[YBR] Forest Ch4: Fern 520, Mushroom 361, Round 141, Pine 100, Tall 93, Shrub 76, Log 66, Rock 63, Birch 46, Stump 40, Fruit 37; 1543 renderers at full detail, 26 materials, 3,928,696
+[YBR] Forest seam 4S: Fern 70, Mushroom 40, Shrub 11, Log 10, Rock 5, Stump 4, Round 3, Tall 2, Birch 1, Pine 1; 147 renderers at full detail, 17 materials, 137,280 triangles at full 
+Build/Tiles/Chapter 4: 44 s
+script eval_file	true	{"output":null,"diagnostics":[],"success":true,"result":"saved"}	{"f
+editor invoke_menu	true	{"success":true,"path":"YBR/Build/Chapter 5 (The Poppy Field)","items":null,"message":
+  File "<stdin>", line 3
+    found=[(a,c) for a,b,c in re.findall(r'"timestampUtc":"([^"]*)","level":"(\w+)".*?"message":"(.*?)","stackTrace',t) if a>=sys.argv[1] and not re.search('RenderPass|Renderpass|Not inside|'WellBucket'',c)]
+                                                                                                                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+SyntaxError: invalid syntax. Perhaps you forgot a comma?
+[YBR] Forest Ch4: Fern 520, Mushroom 361, Round 141, Pine 100, Tall 93, Shrub 76, Log 66, Rock 63, Birch 46, Stump 40, Fruit 37; 1543 renderers at full detail, 26 materials, 3,928,696
+[YBR] Forest seam 4S: Fern 70, Mushroom 40, Shrub 11, Log 10, Rock 5, Stump 4, Round 3, Tall 2, Birch 1, Pine 1; 147 renderers at full detail, 17 materials, 137,280 triangles at full 
+Build/Chapter 5 (The Poppy Field): 66 s
+script eval_file	true	{"output":null,"diagnostics":[],"success":true,"result":"saved"}	{"f
+editor invoke_menu	true	{"success":true,"path":"YBR/Build/World Scene Only (tiles as they are)","items":null,"
+  File "<stdin>", line 3
+    found=[(a,c) for a,b,c in re.findall(r'"timestampUtc":"([^"]*)","level":"(\w+)".*?"message":"(.*?)","stackTrace',t) if a>=sys.argv[1] and not re.search('RenderPass|Renderpass|Not inside|'WellBucket'',c)]
+                                                                                                                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+SyntaxError: invalid syntax. Perhaps you forgot a comma?
+[YBR] Forest Ch4: Fern 520, Mushroom 361, Round 141, Pine 100, Tall 93, Shrub 76, Log 66, Rock 63, Birch 46, Stump 40, Fruit 37; 1543 renderers at full detail, 26 materials, 3,928,696
+[YBR] Forest seam 4S: Fern 70, Mushroom 40, Shrub 11, Log 10, Rock 5, Stump 4, Round 3, Tall 2, Birch 1, Pine 1; 147 renderers at full detail, 17 materials, 137,280 triangles at full 
+Build/World Scene Only (tiles as they are): 42 s
+script eval_file	true	{"output":null,"diagnostics":[],"success":true,"result":"saved"}	{"f
+editor invoke_menu	true	{"success":true,"path":"YBR/Build/Main Menu","items":null,"message":"Executed menu ite
+  File "<stdin>", line 3
+    found=[(a,c) for a,b,c in re.findall(r'"timestampUtc":"([^"]*)","level":"(\w+)".*?"message":"(.*?)","stackTrace',t) if a>=sys.argv[1] and not re.search('RenderPass|Renderpass|Not inside|'WellBucket'',c)]
+                                                                                                                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+SyntaxError: invalid syntax. Perhaps you forgot a comma?
+[YBR] Forest Ch4: Fern 520, Mushroom 361, Round 141, Pine 100, Tall 93, Shrub 76, Log 66, Rock 63, Birch 46, Stump 40, Fruit 37; 1543 renderers at full detail, 26 materials, 3,928,696
+[YBR] Forest seam 4S: Fern 70, Mushroom 40, Shrub 11, Log 10, Rock 5, Stump 4, Round 3, Tall 2, Birch 1, Pine 1; 147 renderers at full detail, 17 materials, 137,280 triangles at full 
+Build/Main Menu: 34 s
+script eval_file	true	{"output":null,"diagnostics":[],"success":true,"result":"saved"}	{"f
+built 09:16:44
+script eval_file	true	{"output":null,"diagnostics":[],"success":true,"result":"done"}	{"file":"D:\\GameDev\\_e
+script eval_file	true	{"output":null,"diagnostics":[],"success":true,"result":"done"}	{"file":"D:\\GameDev\\_e
+script eval_file	true	{"output":null,"diagnostics":[],"success":true,"result":"done"}	{"file":"D:\\GameDev\\_e
+script eval_file	true	{"output":null,"diagnostics":[],"success":true,"result":"done"}	{"file":"D:\\GameDev\\_e
+script eval_file	true	{"output":null,"diagnostics":[],"success":true,"result":"done"}	{"file":"D:\\GameDev\\_e
+script eval_file	true	{"output":null,"diagnostics":[],"success":true,"result":"done"}	{"file":"D:\\GameDev\\_e
+script eval_file	true	{"output":null,"diagnostics":[],"success":true,"result":"done"}	{"file":"D:\\GameDev\\_e
+script eval_file	true	{"output":null,"diagnostics":[],"success":true,"result":"done"}	{"file":"D:\\G
+script eval_file	true	{"output":null,"diagnostics":[],"success":true,"result":"done"}	{"file":"D:\\G
+script eval_file	true	{"output":null,"diagnostics":[],"succe
+script eval_file	true	{"output":null,"diagnostics":[],"success":true,"result":"saved"}	{"f
+script eval_file	true	{"output":null,"diagnostics":[],"success":true,"result":"World only, clean"}	{
+== done 09:20:31
