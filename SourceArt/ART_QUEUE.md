@@ -2501,7 +2501,7 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 
 ### N-110 翡翠城的人（2026-11-05，用户：每种人城里最多一个；先出图审核，**用户登录之前不上 Tripo**）
 - 清单：下面 12 种新人，加现有 SK_CitizenM、SK_CitizenF、SK_Child 各一个，街上 15 人（现在 34 人：行人 22、站着的 10、小贩 1、孩子 1）。士兵、守门人、女仆另算。人数和位置归第五章。
-- 都不戴眼镜：N-109 还没定，定了要戴再说。不拿东西，免得 Tripo 把东西和手粘在一起。
+- 都不戴眼镜：N-109 已取消眼镜，改成绿幕。不拿东西，免得 Tripo 把东西和手粘在一起。
 
 ### [ART-247] EC_lemonade_seller 卖柠檬水的男人 T-pose 四视图（给 Tripo）
 - 状态：已下单（2026-11-05，美术流水线，N-110）。
@@ -2633,4 +2633,57 @@ Character turnaround sheet for a 3D game model: front, left side, back and right
 
 ```text
 Character turnaround sheet for a 3D game model: front, left side, back and right side views plus a three-quarter view, standard T-pose (arms straight out horizontally, palms down, fingers open and separate, feet shoulder-width apart, hands empty), identical in every view, orthographic. A cheerful girl of about seventeen who works in the clothes shop, about 1.58 m: a high-necked blouse with puffed sleeves, a long narrow skirt with a belt, a small bow at the collar, thick wavy hair tied back with a wide ribbon and falling to the shoulder blades, no hat. The back view shows the back of the head clearly, no face at the back. Skin faintly but clearly green, the green of the reference screenshot; clothes in several different greens with small cream, brass or dark accents; no spectacles. Same painting style and level of detail as the ART-199 and ART-200 sheets; a real person of this age and build, not the same body resized. Plain light gray background, even soft studio light, no cast shadows, no text, no other people, nothing held, nothing else in frame; clean readable shapes suitable for 3D modelling. {STYLE}
+```
+
+### N-94 铁皮人故事图 2–6 重画（2026-11-05，用户：其余按第一张的画风和人物形象重画，人物严格照第一张）
+- **这批不走游戏截图风格，以 `concept/ART-230_ch3_story_1_v1.png` 为准**，用户明确说的；只限这一批。第 1 张不动。清单来自第三章，用户说“四张”，游戏里其实是六张，所以重画 5 张。
+
+### [ART-259] 铁皮人故事第 2 张（N3_Story_2）
+- 状态：已下单（2026-11-05，美术流水线，N-94）。
+- 字幕 ch3_story_2：我爱上了一位美丽的芒奇金姑娘，打算一挣够钱，就盖一座好房子娶她。
+- 输入：`concept/ART-230_ch3_story_1_v1.png`。
+- 输出：`concept/ART-259_ch3_story_2_v1.png`，1536×1024。通过后告诉第三章，接入 `Art/Narration/N3_Story_2.png`。
+
+```text
+Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v1.png: the same rich painterly storybook rendering, warm golden light and detail, the same dark vignette fading into the corners. One of a six-page storybook from L. Frank Baum's 1900 book, not the 1939 film. 1536x1024, no text, no speech bubbles, no borders, no blood, no severed limbs. Layout: faces above y 550, feet above y 670, only ground or floor below y 690, because the caption covers the lower part of the picture. At the edge of the forest in front of the same log cottage, the same young woodman as in the reference image, exactly: a tall, slim grown man with long limbs and a long thin face, tousled brown hair, a gentle closed smile; a crooked pointed wide-brimmed slate-blue hat with a brown leather band, a patched slate-blue buttoned jacket with the cuffs rolled, a brown belt, patched slate-blue trousers, scuffed brown boots, holds a small bunch of wildflowers and meets a beautiful grown Munchkin young woman; they smile shyly at each other. She is a grown woman of his age with the same slim adult proportions, not a child: a soft blue dress with a white apron and a small blue pointed hat with tiny bells on its brim, the Munchkin colour and the bells from the book.
+```
+
+### [ART-260] 铁皮人故事第 3 张（N3_Story_3）
+- 状态：已下单（2026-11-05，美术流水线，N-94）。
+- 字幕 ch3_story_3：和她同住的老妇人不愿意她出嫁，就去求东方的恶女巫，给我的斧头下了咒。
+- 输入：`concept/ART-230_ch3_story_1_v1.png`。
+- 输出：`concept/ART-260_ch3_story_3_v1.png`，1536×1024。通过后告诉第三章，接入 `Art/Narration/N3_Story_3.png`。
+
+```text
+Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v1.png: the same rich painterly storybook rendering, warm golden light and detail, the same dark vignette fading into the corners. One of a six-page storybook from L. Frank Baum's 1900 book, not the 1939 film. 1536x1024, no text, no speech bubbles, no borders, no blood, no severed limbs. Layout: faces above y 550, feet above y 670, only ground or floor below y 690, because the caption covers the lower part of the picture. Inside a dim cottage lit by one small window, a lazy old woman in blue Munchkin clothes hands a basket to the Wicked Witch of the East, a thin, bent old woman with grey hair and a dark cloak: no green skin, no pointed hat, no broom. The witch points a bony finger at the woodman's axe from the reference image, leaning against the wall and glowing faintly and darkly. The woodman is not in this picture.
+```
+
+### [ART-261] 铁皮人故事第 4 张（N3_Story_4）
+- 状态：已下单（2026-11-05，美术流水线，N-94）。
+- 字幕 ch3_story_4：斧头一次又一次从我手里滑脱。每一次，锡匠都用锡给我做一块新的身子。
+- 输入：`concept/ART-230_ch3_story_1_v1.png`。
+- 输出：`concept/ART-261_ch3_story_4_v1.png`，1536×1024。通过后告诉第三章，接入 `Art/Narration/N3_Story_4.png`。
+
+```text
+Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v1.png: the same rich painterly storybook rendering, warm golden light and detail, the same dark vignette fading into the corners. One of a six-page storybook from L. Frank Baum's 1900 book, not the 1939 film. 1536x1024, no text, no speech bubbles, no borders, no blood, no severed limbs. Layout: faces above y 550, feet above y 670, only ground or floor below y 690, because the caption covers the lower part of the picture. In the same sunny forest, the axe slips from the hands of the same young woodman as in the reference image, exactly: a tall, slim grown man with long limbs and a long thin face, tousled brown hair, a gentle closed smile; a crooked pointed wide-brimmed slate-blue hat with a brown leather band, a patched slate-blue buttoned jacket with the cuffs rolled, a brown belt, patched slate-blue trousers, scuffed brown boots, and spins away through the air; he leans back, startled, whole and unhurt. In one corner, a tinsmith's shelf holds a shining tin arm and a tin leg.
+```
+
+### [ART-262] 铁皮人故事第 5 张（N3_Story_5）
+- 状态：已下单（2026-11-05，美术流水线，N-94）。
+- 字幕 ch3_story_5：最后我全身都成了锡，可是没有了心，我也就不再爱那位姑娘了。
+- 输入：`concept/ART-230_ch3_story_1_v1.png`。
+- 输出：`concept/ART-262_ch3_story_5_v1.png`，1536×1024。通过后告诉第三章，接入 `Art/Narration/N3_Story_5.png`。
+
+```text
+Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v1.png: the same rich painterly storybook rendering, warm golden light and detail, the same dark vignette fading into the corners. One of a six-page storybook from L. Frank Baum's 1900 book, not the 1939 film. 1536x1024, no text, no speech bubbles, no borders, no blood, no severed limbs. Layout: faces above y 550, feet above y 670, only ground or floor below y 690, because the caption covers the lower part of the picture. A tinsmith's workshop: a Munchkin tinsmith in a leather apron and spectacles fits a tin chest onto the same man as in the reference image. He is now almost all of shining tin but keeps that man's tall, slim grown proportions and his long thin face and crooked pointed hat, now in tin; not a child, no round head. His open chest is empty. Through the window, the Munchkin young woman from ART-259 walks away into the distance.
+```
+
+### [ART-263] 铁皮人故事第 6 张（N3_Story_6）
+- 状态：已下单（2026-11-05，美术流水线，N-94）。
+- 字幕 ch3_story_6：有一天我忘了带油壶，一场大雨把我锈在了这里。我在林子里一站就是一年，直到你们来了。
+- 输入：`concept/ART-230_ch3_story_1_v1.png`，`concept/ref/ART-241/close_TinWoodman.png`。
+- 输出：`concept/ART-263_ch3_story_6_v1.png`，1536×1024。通过后告诉第三章，接入 `Art/Narration/N3_Story_6.png`。
+
+```text
+Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v1.png: the same rich painterly storybook rendering, warm golden light and detail, the same dark vignette fading into the corners. One of a six-page storybook from L. Frank Baum's 1900 book, not the 1939 film. 1536x1024, no text, no speech bubbles, no borders, no blood, no severed limbs. Layout: faces above y 550, feet above y 670, only ground or floor below y 690, because the caption covers the lower part of the picture. Heavy rain in the same forest, cooler and greyer but in the same painting style: the Tin Woodman, all of tin, stands rusted stiff with his axe raised, rain running down him, fallen leaves at his feet, the same log cottage behind him. His body follows the second reference, concept/ref/ART-241/close_TinWoodman.png, exactly. Quiet and lonely, not frightening.
 ```
