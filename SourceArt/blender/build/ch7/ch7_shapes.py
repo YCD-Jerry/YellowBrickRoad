@@ -67,8 +67,9 @@ def rect(w, h):
     return [(-w, -h), (w, -h), (w, h), (-w, h)]
 
 
-def tube(mb, path, section, mat, closed=False, caps=True, hard=False, scale=None, normals=None, up=None):
-    """A section (s, t, counter-clockwise) along a 3D path. scale(i, n) -> (ss, st). hard: every edge of the section stays a crease."""
+def tube(mb, path, section, mat, closed=False, caps=True, hard=False, scale=None, normals=None, up=None, cap_mat=None):
+    """A section (s, t, counter-clockwise) along a 3D path. scale(i, n) -> (ss, st). hard: every edge of the section stays a crease.
+    cap_mat: the ends' material, when it is not the sides' (a log's cut ends)."""
     n = len(path)
     T = []
     for i in range(n):
@@ -109,8 +110,8 @@ def tube(mb, path, section, mat, closed=False, caps=True, hard=False, scale=None
                 k1 = (k + 1) % m
                 mb.face([rows[i][k], rows[i1][k], rows[i1][k1], rows[i][k1]], mat, smooth=True)
     if caps and not closed:
-        mb.face([at(0, k) for k in range(m)], mat)
-        mb.face([at(n - 1, k) for k in range(m - 1, -1, -1)], mat)
+        mb.face([at(0, k) for k in range(m)], cap_mat or mat)
+        mb.face([at(n - 1, k) for k in range(m - 1, -1, -1)], cap_mat or mat)
 
 
 def torus(mb, center, axis, rx, ry, wire, mat, seg=16, sides=6, x_hint=(1.0, 0.0, 0.0)):

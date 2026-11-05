@@ -49,8 +49,8 @@
 
 | 资产 | 用在 | 状态 |
 |---|---|---|
-| 女巫城堡外观，院子，门 | 1 段远景，3、4、5、6 段 | ⬜ 要先有 GPT 概念图 |
-| 城堡厨房（灶、锅、橱柜、扫帚、水桶） | 4、5、7 段 | ⬜ 同上 |
+| 女巫城堡外观，院子，门 | 1 段远景，3、4、5、6 段 | 🟡 Blender 侧做完（`SM_CastleWalls`、`SM_CastleYard`，按 ART-286/288），Unity 导入等编辑器恢复。见 `docs/reviews/ch7-castle/` |
+| 城堡厨房（灶、锅、橱柜、扫帚、水桶） | 4、5、7 段 | 🟡 Blender 侧做完（`SM_CastleKitchen` 和 12 件道具，按 ART-287；锅和水壶带脏的一层，三堆灰），Unity 导入同上 |
 | 狮子的笼 | 4、6 段 | ✅ `Art/Environment/Ch7/SM_LionCage`、`SM_LionCageDoor`、`SM_LionCageLock`。场景已用（`Ch7Builder3`），门开着也实心，锁随门开消失 |
 | 井 | 5 段 | ✅ `SM_CastleWell`（井、摇辘、桶三个物体）。场景已用，`WellDraw` 接桶和绳，决战摇辘会转 |
 | 金帽 | 3、7 段 | ✅ `SM_GoldenCap`。第七段戴在多萝西帽檐后面，第三段女巫戴在灰盒头上 |
