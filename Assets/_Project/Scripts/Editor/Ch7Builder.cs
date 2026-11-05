@@ -196,7 +196,7 @@ namespace YBR.EditorTools
         {
             var random = new System.Random(73);
             var wolves = new List<Transform>();
-            (float radius, int count)[] rows = { (36f, 14), (40f, 14), (44f, 12) };
+            (float radius, int count)[] rows = { (40f, Ch7Wolves.k_Total) };
             foreach (var (radius, count) in rows)
                 for (int i = 0; i < count; i++)
                 {

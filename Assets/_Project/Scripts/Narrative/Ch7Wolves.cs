@@ -54,13 +54,13 @@ namespace YBR.Narrative
             }
         }
 
-        // 4 + 8 + 12 + 16: forty, as in the book. The first alone and slow, to learn; from the second some go wide, and from the third more than he can let through standing still (MaxBreaches).
+        // 1 + 2 + 2: five (the user, 2026-11-05: 「那个狼改成5只就好」; the book's forty were too many to play). The first alone and slow, to learn; the second and third each send one wide.
+        public const int k_Total = 5;
         static readonly Wave[] k_Waves =
         {
-            new() { Tell = 0.8f, Speed = 6f, Calls = new[] { new Call(0f, 1), new Call(3.6f, 1), new Call(7.2f, 1), new Call(10.8f, 1) } },
-            new() { Tell = 0.65f, Speed = 6.5f, Calls = new[] { new Call(0f, 1), new Call(2.6f, 1), new Call(5.2f, 2), new Call(8f, 1), new Call(10f, 1, true), new Call(12.6f, 1), new Call(14.6f, 1, true) } },
-            new() { Tell = 0.55f, Speed = 7f, Calls = new[] { new Call(0f, 2), new Call(2.8f, 2), new Call(5.6f, 1, true), new Call(6.4f, 1), new Call(8.4f, 1, true), new Call(9.2f, 2), new Call(11.6f, 1, true), new Call(12.4f, 2) } },
-            new() { Tell = 0.5f, Speed = 7.5f, Calls = new[] { new Call(0f, 3), new Call(2.6f, 2), new Call(4f, 1, true), new Call(5.4f, 3), new Call(6.8f, 1, true), new Call(8.2f, 2), new Call(9.4f, 1, true), new Call(10.8f, 2), new Call(12f, 1, true) } },
+            new() { Tell = 0.8f, Speed = 6f, Calls = new[] { new Call(0f, 1) } },
+            new() { Tell = 0.65f, Speed = 6.5f, Calls = new[] { new Call(0f, 1), new Call(3f, 1, true) } },
+            new() { Tell = 0.55f, Speed = 7f, Calls = new[] { new Call(0f, 1), new Call(2.8f, 1, true) } },
         };
 
         public const int MaxBreaches = 3;
@@ -113,7 +113,7 @@ namespace YBR.Narrative
         public Swing SwingStage { get; private set; }
         public float WindUpSeconds => m_WindUp;
         public float RecoverLeft => m_Recover - m_SwingT;
-        public int Remaining => 40 - m_Hits;
+        public int Remaining => k_Total - m_Hits;
         public int Breaches { get; private set; }
         public int WaveIndex => m_Wave;
         public bool Running => m_Running;
