@@ -21,17 +21,17 @@
 |---|---|---|
 | 女巫城堡外观，院子，门 | 1 段远景，3、4、5、6 段 | ⬜ 要先有 GPT 概念图 |
 | 城堡厨房（灶、锅、橱柜、扫帚、水桶） | 4、5、7 段 | ⬜ 同上 |
-| 狮子的笼 | 4、6 段 | ✅ `Art/Environment/Ch7/SM_LionCage`、`SM_LionCageDoor`、`SM_LionCageLock` |
-| 井 | 5 段 | ✅ `SM_CastleWell`（井、摇辘、桶三个物体） |
-| 金帽 | 3、7 段 | ✅ `SM_GoldenCap` |
-| 女巫的伞 | 2、3、5 段 | ✅ `SM_WitchUmbrella`（ART-267 腰上也有一把，Tripo 会烘进身上，要去掉一把） |
-| 银哨 | 2 段 | ✅ `SM_SilverWhistle` |
+| 狮子的笼 | 4、6 段 | ✅ 场景已用（`Ch7Builder3`），门开着也实心，锁随门开消失 |
+| 井 | 5 段 | ✅ 场景已用，`WellDraw` 接桶和绳，决战摇辘会转 |
+| 金帽 | 3、7 段 | ✅ 第七段戴在多萝西帽檐后面，第三段女巫戴在灰盒头上 |
+| 女巫的伞 | 2、3、5 段 | ✅ 灰盒女巫的拳心。Tripo 模型如果腰上烘了伞，要去掉一把 |
+| 银哨 | 2 段 | ✅ 灰盒胸前，女巫到货重挂 |
 | 银鞋 | 5 段 | ✅ 已有 |
 | 看不见的铁棒的微光 | 5 段 | 特效，第七章做 |
-| 长矛 | 2d 段 | ✅ `SM_WinkieSpear` |
+| 长矛 | 2d 段 | ✅ 温基人手里，吼完落地 |
 | 挂衣服的树 | 6 段 | ⬜ 可用 SM_DeadTree 改 |
-| 礼物：金柄银斧、油壶、金头手杖、项圈、手镯 | 6 段 | ✅ `SM_GiftAxe`、`SM_GiftOilCan`、`SM_GiftStick`、`SM_GiftCollarLion`、`SM_GiftCollarToto`、`SM_GiftBracelet`（接法见 `docs/reviews/ch7-props/README.md`） |
-| 猴王的小配件 | 7 段 | 🟡 `SM_MonkeyKingChain`、`SM_MonkeyKingRuff` 已做，猴子模型到了要重新量 |
+| 礼物：金柄银斧、油壶、金头手杖、项圈、手镯 | 6 段 | ✅ 礼物页之后挂上身 |
+| 猴王的小配件 | 7 段 | ✅ 先挂灰盒，猴子模型到货要重量尺寸 |
 | 温基荒原地形、碎石 | 1、2 段 | ⬜ 第七章代码生成，CC0 石头 |
 
 ## 图（GPT，归美术流水线）
