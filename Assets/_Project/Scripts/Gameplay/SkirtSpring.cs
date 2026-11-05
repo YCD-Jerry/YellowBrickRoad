@@ -56,6 +56,8 @@ namespace YBR.Gameplay
         const float k_ChainNeighbour = 0.2f;     // how much a chain lifts with the higher of its neighbours
         const float k_SwayPerSpeed = 0.1f;       // radians at the hem per m/s of the hips: the cloth trails when she moves
         const float k_SwayMax = 0.35f;
+        const float k_SlimLegs = 0.65f;          // N-143: the leg radii below are Dorothy's; the maid's legs are this much thinner, and the full size blew her skirt out at the hips
+        const float k_MaidSwing = 0.6f;          // and in a dress to her shoes she takes shorter steps
         const float k_LongestStep = 1f / 15f;    // s: the spring is stable up to here (below 15 fps, or skipping, the cloth just goes where it belongs)
         const float k_Teleport = 0.5f;           // m the hips move in one frame: she was put somewhere, she didn't walk there
 
@@ -75,6 +77,7 @@ namespace YBR.Gameplay
         float[,] m_ChainTarget;
         Vector3[] m_Leg;                         // this frame's points along the legs
         float[] m_LegRadius;
+        float m_LegScale = 1f;
         Vector3 m_LastHips;
         Vector3 m_HipsVelocity;
         bool m_HaveLastHips;
@@ -164,6 +167,12 @@ namespace YBR.Gameplay
             var root = transform;
             if (FindDeep(root, ChainBone(0, 0)) != null)
             {
+                if (m_Animator.avatar != null && m_Animator.avatar.name.StartsWith("SK_Maid"))
+                {
+                    m_LegScale = k_SlimLegs;
+                    if (Application.isPlaying && GetComponent<ShortSteps>() == null)
+                        gameObject.AddComponent<ShortSteps>().Swing = k_MaidSwing;
+                }
                 InitChains();
                 return;
             }
@@ -455,7 +464,7 @@ namespace YBR.Gameplay
                 {
                     float t = i / (count - 1f);
                     m_Leg[n] = from + span * t;
-                    m_LegRadius[n++] = Mathf.Lerp(r0, r1, t) + k_ChainMargin;
+                    m_LegRadius[n++] = Mathf.Lerp(r0, r1, t) * m_LegScale + k_ChainMargin;
                 }
             }
             // The heels, which stand out behind the ankles' bones.
@@ -469,7 +478,7 @@ namespace YBR.Gameplay
                     continue;
                 }
                 m_Leg[n] = foot.position + (foot.position - toes.position).normalized * 0.06f;
-                m_LegRadius[n++] = 0.08f + k_ChainMargin;
+                m_LegRadius[n++] = 0.08f * m_LegScale + k_ChainMargin;
             }
         }
 

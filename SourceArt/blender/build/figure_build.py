@@ -497,6 +497,67 @@ def narrow_skirt(body, hips, waist, knee_z, thighs, near, thigh_radius, shell, a
     return out
 
 
+def straighten_arms(armature, body):
+    """N-143: Tripo rigged the maid with her arms 18 degrees forward of a true T. The avatar takes that as its T-pose, so every clip
+    held her arms that much too far forward and up, her hands at the waist and in the apron. Each arm is turned level with her
+    shoulders' line, mesh and all, and that becomes the rest pose."""
+    from mathutils import Matrix
+    bpy.ops.object.select_all(action="DESELECT")
+    armature.select_set(True)
+    bpy.context.view_layer.objects.active = armature
+    bpy.ops.object.mode_set(mode="POSE")
+    for side in ("Left", "Right"):
+        arm = armature.pose.bones[f"mixamorig:{side}Arm"]
+        hand = armature.pose.bones[f"mixamorig:{side}Hand"]
+        now = (hand.head - arm.head).normalized()
+        level = now.copy()
+        level.y = 0.0
+        turn = now.rotation_difference(level.normalized()).to_matrix().to_4x4()
+        arm.matrix = Matrix.Translation(arm.head) @ turn @ Matrix.Translation(-arm.head) @ arm.matrix
+        bpy.context.view_layer.update()
+    evaluated = body.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    posed = bpy.data.meshes.new_from_object(evaluated)
+    for v, p in zip(body.data.vertices, posed.vertices):
+        v.co = p.co
+    bpy.data.meshes.remove(posed)
+    bpy.ops.pose.armature_apply(selected=False)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    bpy.context.view_layer.update()
+
+
+def straighten_legs(armature, body):
+    """N-143: Tripo's maid stands with her feet 30 cm apart, and the avatar takes that as straight legs too: in every clip her legs
+    opened that much wider, half a metre at the shoes when standing, pushing the cloth out at her sides. Each leg is turned to hang
+    straight down from its hip, shoe still flat, and that becomes the rest pose. Run this after skirt_weights, so the cloth, by then
+    on the chains, stays as it is.
+    """
+    from mathutils import Matrix
+    bpy.ops.object.select_all(action="DESELECT")
+    armature.select_set(True)
+    bpy.context.view_layer.objects.active = armature
+    bpy.ops.object.mode_set(mode="POSE")
+    for side in ("Left", "Right"):
+        leg = armature.pose.bones[f"mixamorig:{side}UpLeg"]
+        foot = armature.pose.bones[f"mixamorig:{side}Foot"]
+        flat = foot.matrix.copy()
+        now = (foot.head - leg.head).normalized()
+        down = now.copy()
+        down.x = 0.0
+        turn = now.rotation_difference(down.normalized()).to_matrix().to_4x4()
+        leg.matrix = Matrix.Translation(leg.head) @ turn @ Matrix.Translation(-leg.head) @ leg.matrix
+        bpy.context.view_layer.update()
+        foot.matrix = Matrix.Translation(foot.head) @ flat.to_3x3().to_4x4()
+        bpy.context.view_layer.update()
+    evaluated = body.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    posed = bpy.data.meshes.new_from_object(evaluated)
+    for v, p in zip(body.data.vertices, posed.vertices):
+        v.co = p.co
+    bpy.data.meshes.remove(posed)
+    bpy.ops.pose.armature_apply(selected=False)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    bpy.context.view_layer.update()
+
+
 def skirt_weights(armature, body, floor=0.2, narrow=0.0, chains=False):
     """Re-weights the skirt shell of a Dorothy model, or the Witch's robe (bones mixamorig:*), from the waist down
     to `floor` m (the Witch's robe reaches 0.17 m, so hers goes to the ground; shoes are left out by their Foot/Toe
@@ -705,6 +766,13 @@ def build(root, only=None):
             print(f"[figure_build] {name}: skirt re-weighted, {n} vertices, waist {waist:.3f} m, hem {hem:.3f} m")
             if name == "DorothyKansas":
                 tuck_hidden_cloth(body)
+        if name == "Maid":
+            # N-143: she walks in a long dress, and Tripo's weights on the legs tore it open at every step. The cloth gets
+            # Dorothy's chains (SkirtSpring and HandSkirtGuard install themselves); the dress reaches her shoes.
+            straighten_arms(armature, body)
+            n, waist, hem = skirt_weights(armature, body, 0.0, 0.0, chains=True)
+            print(f"[figure_build] {name}: skirt re-weighted, {n} vertices, waist {waist:.3f} m, hem {hem:.3f} m")
+            straighten_legs(armature, body)
 
         out = os.path.join(root, "Assets", "_Project", "Art", "Characters", unity_folder)
         os.makedirs(out, exist_ok=True)

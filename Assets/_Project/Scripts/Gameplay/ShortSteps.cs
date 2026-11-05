@@ -14,6 +14,8 @@ namespace YBR.Gameplay
         [Tooltip("How much of the clip's leg swing is kept.")]
         [SerializeField, Range(0f, 1f)] float m_Swing = 0.28f;
 
+        public float Swing { set => m_Swing = value; }
+
         static readonly HumanBodyBones[] k_Legs =
         {
             HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot,
