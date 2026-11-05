@@ -123,6 +123,8 @@ namespace YBR.EditorTools
 
             BuildGulf(forest, "Gulf1", k_Gulf1, 0f, 0f, 31);
             var gates = BuildGulf(forest, "Gulf2", k_Gulf2, k_BridgeTreeBase.x, 2.8f, 32);
+            // The hidden emerald (N-90): among the roots of the great tree, on the side away from the road; still there when the tree has gone. No collider.
+            HideEmerald(forest, OnGround4(6.7f, 10.8f, 0.2f), 4);
             var bridge = BuildBridgeTree(forest, k_BridgeTreeBase, k_BridgeTreeLength, k_Gulf2, Ch4("ch4_prompt_chop_tree"), Ch4("ch4_prompt_chop_root"));
             BuildRiver(forest);
             var glint = BuildFarEmeraldCity(forest, k_Ch4EmeraldSpot);
@@ -334,7 +336,7 @@ namespace YBR.EditorTools
             var farRoad = Mat("Ch4_FarRoad", new Color(1f, 0.95f, 0.8f));
             farRoad.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Environment/Ch4/T_Ch4_FarBrick.png"));
             EditorUtility.SetDirty(farRoad);
-            Mat("Ch4_GlowEyes", Color.white);
+            Mat("Ch4_GlowEyes", k_EyeAmber);     // other chapters' builds come through here too, and with white here they left the file white: the eyes the user saw (BuildCh4Motes)
             // The bridge tree's own bark (ART-234).
             foreach (var (name, texture) in new[] { ("Ch4_DeadTree", "T_DeadTree"), ("Ch4_DeadStump", "T_DeadTreeStump") })
             {

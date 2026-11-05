@@ -1,0 +1,10 @@
+Passed 5, failed 1; 5 talks
+F: m_RideScarecrow
+  FAIL talk 2: Lion carries Scarecrow and must not turn to face him
+F: m_RideDorothy
+F: m_CallLion
+  ok   it ended
+  ok   three rides were pressed
+  ok   a rider did speak, so the check above did run
+  ok   the Scarecrow is off his back
+  ok   no error

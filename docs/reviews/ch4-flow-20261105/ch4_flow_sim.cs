@@ -60,6 +60,32 @@ string error = null; int attempt = 1; float now = 0f; float deathSeen = -1f; flo
 var firstKalidahAtRewind = UnityEngine.Vector3.zero;
 var movers = new[] { toto, sc, tin, lion }; var fDest = typeof(YBR.Gameplay.CompanionFollower).GetField("m_Destination", flags); var fMode = typeof(YBR.Gameplay.CompanionFollower).GetField("m_Mode", flags);
 void Say(string what) => log.Append(now.ToString("F1").PadLeft(6) + " s  " + what + "\n");
+// N-98: nobody goes through anybody. Every pair, every step of the crossing, by the capsules the figures really have (a vertical one for her controller). Gap < 0 is an overlap.
+(UnityEngine.Vector3 a, UnityEngine.Vector3 b, float r) Caps(UnityEngine.Transform w)
+{
+    if (w.TryGetComponent<UnityEngine.CapsuleCollider>(out var c))
+    {
+        var axis = c.direction == 2 ? UnityEngine.Vector3.forward : c.direction == 0 ? UnityEngine.Vector3.right : UnityEngine.Vector3.up; float half = UnityEngine.Mathf.Max(0f, c.height / 2f - c.radius);
+        return (w.TransformPoint(c.center + axis * half), w.TransformPoint(c.center - axis * half), c.radius);
+    }
+    if (w.TryGetComponent<UnityEngine.CharacterController>(out var cc)) { float half = UnityEngine.Mathf.Max(0f, cc.height / 2f - cc.radius); return (w.position + UnityEngine.Vector3.up * (cc.center.y + half), w.position + UnityEngine.Vector3.up * (cc.center.y - half), cc.radius); }
+    return (w.position + UnityEngine.Vector3.up * 0.3f, w.position + UnityEngine.Vector3.up * 0.3f, 0.3f);
+}
+float SegGap(UnityEngine.Vector3 p1, UnityEngine.Vector3 q1, UnityEngine.Vector3 p2, UnityEngine.Vector3 q2)
+{
+    var d1 = q1 - p1; var d2 = q2 - p2; var r = p1 - p2; float a = d1.sqrMagnitude, e = d2.sqrMagnitude, f = UnityEngine.Vector3.Dot(d2, r), s = 0f, t = 0f;
+    if (a < 1e-6f) { t = e < 1e-6f ? 0f : UnityEngine.Mathf.Clamp01(f / e); }
+    else { float c = UnityEngine.Vector3.Dot(d1, r); if (e < 1e-6f) s = UnityEngine.Mathf.Clamp01(-c / a); else { float b = UnityEngine.Vector3.Dot(d1, d2), den = a * e - b * b; s = den > 1e-6f ? UnityEngine.Mathf.Clamp01((b * f - c * e) / den) : 0f; t = (b * s + f) / e; if (t < 0f) { t = 0f; s = UnityEngine.Mathf.Clamp01(-c / a); } else if (t > 1f) { t = 1f; s = UnityEngine.Mathf.Clamp01((b - c) / a); } } }
+    return UnityEngine.Vector3.Distance(p1 + d1 * s, p2 + d2 * t);
+}
+var figures = new[] { player, toto, tin, sc, lion, k0, k1 }; var figureNames = new[] { "Dorothy", "Toto", "Tin Woodman", "Scarecrow", "Lion", "first Kalidah", "second Kalidah" };
+var closest = new float[7, 7]; var closestAt = new string[7, 7]; for (int i = 0; i < 7; i++) for (int j = 0; j < 7; j++) closest[i, j] = 99f;
+void WatchGaps(string when)
+{
+    for (int i = 0; i < 7; i++) { if (!figures[i].gameObject.activeInHierarchy) continue; var A = Caps(figures[i]); for (int j = i + 1; j < 7; j++) { if (!figures[j].gameObject.activeInHierarchy) continue; var B = Caps(figures[j]); float gap = SegGap(A.a, A.b, B.a, B.b) - A.r - B.r; if (gap < closest[i, j]) { closest[i, j] = gap; closestAt[i, j] = when; } } }
+}
+var herController = player.GetComponent<UnityEngine.CharacterController>(); float backUntil = -1f, herLeast = 999f, freedAt = -1f, landedAt = -1f, noObjective = 0f; bool beastsSeen = false, solidSeen = false; float herFreeTest = -1f;
+var hudType = hud.GetType();
 try
 {
     for (int tick = 0; tick < 12000 && mainStack.Count > 0; tick++)
@@ -85,23 +111,40 @@ try
         {
             Say("tree down, deck on"); Check("the view is hers again", cam.Follow == initialCamFollow); Check("F is measured from her", interactor.Origin == null); Check("not steering", !Steering()); phase = 3;
         }
+        // On the second try she does what the user did (N-98): as soon as the beasts show she turns back and walks at them, with her real controller, into whoever is there.
+        if (k0.gameObject.activeSelf && !beastsSeen) { beastsSeen = true; if (attempt == 2) { backUntil = now + 2.5f; herFreeTest = player.position.z; } foreach (var w in new[] { toto, tin, sc, lion }) solidSeen |= !UnityEngine.Physics.GetIgnoreCollision(herController, w.GetComponent<UnityEngine.Collider>()); Check("on try " + attempt + " the friends are solid to her on the crossing", solidSeen); }
+        if (!k0.gameObject.activeSelf) beastsSeen = false;
         if (phase >= 3 && deck.activeSelf && pc.InputEnabled && player.position.z < north.z - 1f && !Steering())
         {
-            var p = player.position; p.x = UnityEngine.Mathf.MoveTowards(p.x, south.x, 3f * dt); p.z += 3.2f * dt; p.y = G(p.x, p.z); player.position = p;
+            if (now < backUntil) { herController.enabled = true; herController.Move(new UnityEngine.Vector3(0f, 0f, -3.2f * dt)); UnityEngine.Physics.SyncTransforms(); if (player.position.z < herLeast) herLeast = player.position.z; }
+            else
+            {
+                var p = player.position; p.z += 3.2f * dt; p.x = UnityEngine.Mathf.Lerp(south.x, north.x, UnityEngine.Mathf.InverseLerp(north.z - 6f, north.z - 2.4f, p.z)); p.y = G(p.x, p.z); player.position = p;
+            }
         }
+        if (phase >= 3 && deck.activeSelf && beastsSeen) WatchGaps("try " + attempt + ", " + now.ToString("F1") + " s");
+        // N-99: all four over, and the top-left line never empty while she can walk (empty for 6 s, ObjectiveGuide says "Follow the yellow brick road").
+        if (phase >= 3 && deck.activeSelf && beastsSeen && !Steering() && !(toto.GetComponent<UnityEngine.AI.NavMeshAgent>().enabled && tin.GetComponent<UnityEngine.AI.NavMeshAgent>().enabled && sc.GetComponent<UnityEngine.AI.NavMeshAgent>().enabled && lionAgent.enabled)) landedAt = now;
+        if (phase >= 3 && deck.activeSelf && beastsSeen && pc.InputEnabled && !Steering() && !((YBR.UI.Hud)hud).ObjectiveShowing) noObjective += dt;
         if (phase >= 3 && Steering() && chopRoot.enabled && rootOfferedAt < 0f)
         {
             rootOfferedAt = now; acrossAt = now; Say("all across (try " + attempt + "): the player is the Tin Woodman; first beast z+" + (k0.position.z - south.z).ToString("F1") + ", second z+" + (k1.position.z - south.z).ToString("F1"));
-            Check("Dorothy is across", player.position.z >= north.z - 1.6f); Check("the Lion is across", lion.position.z >= north.z - 0.1f); Check("the Scarecrow is across", sc.position.z >= north.z - 0.1f); Check("Toto is across", toto.position.z >= north.z - 0.1f); Check("the Tin Woodman is across", tin.position.z >= north.z - 0.1f);
-            Check("she is held", !pc.InputEnabled); Check("both beasts are on the tree", k0.position.z > south.z + 1.5f && k1.position.z > south.z + 1.5f); Check("both beasts still short of the bank", k0.position.z < north.z - 4.7f);
+            Check("Dorothy is across", player.position.z >= north.z - 2.5f); Check("the Lion is across", lion.position.z >= north.z - 7.8f); Check("the Scarecrow is across", sc.position.z >= north.z - 7.8f); Check("Toto is across", toto.position.z >= north.z - 7.8f); Check("the Tin Woodman is across", tin.position.z >= north.z - 7.8f);
+            Check("she is held", !pc.InputEnabled); Check("both beasts still short of the bank", k0.position.z < north.z - 4.7f);
+            Check("try " + attempt + ": the turn comes at once when all are over (" + (landedAt > 0f ? (now - landedAt).ToString("F1") : "?") + " s)", landedAt > 0f && now - landedAt < 1.2f); landedAt = -1f; { var inside = new System.Text.StringBuilder(); foreach (var w in new[] { toto, tin, sc, lion }) { var C = Caps(w); foreach (var hit in UnityEngine.Physics.OverlapCapsule(C.a + UnityEngine.Vector3.up * 0.25f, C.b + UnityEngine.Vector3.up * 0.25f, C.r, ~0, UnityEngine.QueryTriggerInteraction.Ignore)) { bool figure = false; foreach (var f in figures) figure |= hit.transform.IsChildOf(f); if (!figure) inside.Append(w.name + " in " + hit.name + " "); } Check("  " + w.name + " landed at z " + w.position.z.ToString("F1"), w.position.z < 30f); } Check("try " + attempt + ": nobody landed in a rock or a trunk " + inside, inside.Length == 0); }
+            Check("try " + attempt + ": the line was never empty while she could walk (" + noObjective.ToString("F1") + " s)", noObjective < 0.2f); noObjective = 0f;
         }
         if (attempt == 2 && rootOfferedAt > 0f && now - rootOfferedAt > 3f && !chose) { chose = true; Say("F: chop the root"); chopRoot.Interact(); }
+        if (chose && (bool)GetF("m_RootBeingCut") && !solidSeen) solidSeen = true;
+        if (chose && (bool)GetF("m_RootBeingCut") && freedAt < 0f) { freedAt = now; Check("both beasts are on the tree when he starts on the root", k0.position.z > south.z + 1.5f && k1.position.z > south.z + 1.5f); }
         var screen = UnityEngine.GameObject.Find("DeathScreen");
         if (screen != null && deathSeen < 0f)
         {
             deathSeen = now; caughtAt = now; Say("the death page, " + (now - acrossAt).ToString("F1") + " s after all were across");
             Check("the achievement was given", UnityEngine.PlayerPrefs.GetInt(prefsKey, 0) == 1); Check("the page is up with a title and a button", screen.GetComponentsInChildren<TMPro.TMP_Text>().Length == 2);
             Check("the cursor is free", ((YBR.Core.CursorController)ser.FindProperty("m_Cursor").objectReferenceValue).Blocked); Check("the second beast never passed the first", k1.position.z < k0.position.z);
+            Check("N-99: the first beast went for Dorothy, not the one being played", UnityEngine.Vector3.Distance(k0.position, player.position) < 2.6f && UnityEngine.Quaternion.Angle(player.rotation, UnityEngine.Quaternion.Euler(0f, player.eulerAngles.y, 0f)) > 40f);
+            Check("N-99: the Tin Woodman still stands", UnityEngine.Quaternion.Angle(tin.rotation, UnityEngine.Quaternion.Euler(0f, tin.eulerAngles.y, 0f)) < 5f);
         }
         if (deathSeen > 0f && now - deathSeen > 1f && attempt == 1) { YBR.UI.DeathScreen.t_Press = true; deathSeen = float.MaxValue; attempt = 2; rootOfferedAt = -1f; phase = 4; }
         if (phase == 4 && !UnityEngine.GameObject.Find("DeathScreen") && attempt == 2 && !k0.gameObject.activeSelf)
@@ -123,6 +166,8 @@ try
     }
     Say("TheSecondGulf ended");
     for (int tick = 0; tick < 300; tick++) for (int i = tasks.Count - 1; i >= 0; i--) { float w = waits[i]; if (!Advance(tasks[i], ref w)) { if (tasks[i] != mainStack) { tasks.RemoveAt(i); waits.RemoveAt(i); continue; } } waits[i] = w; }
+    Check("N-98: she walked back into them and got no further than where she was blocked (" + (herFreeTest - herLeast).ToString("F2") + " m back, " + (herLeast - south.z).ToString("F2") + " m past the foot)", herLeast >= south.z + 1.6f);
+    for (int i = 0; i < 7; i++) for (int j = i + 1; j < 7; j++) if (closest[i, j] < 99f) Check("N-98: " + figureNames[i] + " and " + figureNames[j] + " never overlap (closest " + closest[i, j].ToString("F2") + " m, " + closestAt[i, j] + ")", closest[i, j] >= 0f);
     Check("it did end, in time", mainStack.Count == 0);
     Check("there were two tries", attempt == 2);
     Check("the page came once", deathSeen == float.MaxValue);

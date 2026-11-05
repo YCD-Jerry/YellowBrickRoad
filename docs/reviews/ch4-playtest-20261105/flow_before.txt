@@ -1,0 +1,114 @@
+Passed 49, failed 23
+FAILED: on try 1 the friends are solid to her on the crossing
+FAILED: try 1: the turn comes at once when all are over (9.2 s)
+FAILED: try 1: the line was never empty while she could walk (8.0 s)
+FAILED: N-99: the first beast went for Dorothy, not the one being played
+FAILED: on try 2 the friends are solid to her on the crossing
+FAILED: try 2: the turn comes at once when all are over (23.6 s)
+FAILED: try 2: the line was never empty while she could walk (8.0 s)
+FAILED: N-98: she walked back into them and got no further than where she was blocked (8.11 m back, -4.50 m past the foot)
+FAILED: N-98: Dorothy and Toto never overlap (closest -0.42 m, try 2, 55.6 s)
+FAILED: N-98: Dorothy and Tin Woodman never overlap (closest -0.58 m, try 2, 49.5 s)
+FAILED: N-98: Dorothy and Scarecrow never overlap (closest -0.56 m, try 2, 49.5 s)
+FAILED: N-98: Dorothy and Lion never overlap (closest -0.83 m, try 1, 20.3 s)
+FAILED: N-98: Dorothy and first Kalidah never overlap (closest -0.91 m, try 2, 50.1 s)
+FAILED: N-98: Toto and Tin Woodman never overlap (closest -0.46 m, try 1, 16.2 s)
+FAILED: N-98: Toto and Scarecrow never overlap (closest -0.41 m, try 1, 20.8 s)
+FAILED: N-98: Toto and Lion never overlap (closest -0.39 m, try 2, 50.3 s)
+FAILED: N-98: Toto and first Kalidah never overlap (closest -0.15 m, try 2, 50.7 s)
+FAILED: N-98: Tin Woodman and Scarecrow never overlap (closest -0.62 m, try 2, 47.2 s)
+FAILED: N-98: Tin Woodman and Lion never overlap (closest -0.87 m, try 1, 20.3 s)
+FAILED: N-98: Tin Woodman and first Kalidah never overlap (closest -0.95 m, try 2, 50.9 s)
+FAILED: N-98: Scarecrow and Lion never overlap (closest -0.85 m, try 1, 18.2 s)
+FAILED: N-98: Scarecrow and first Kalidah never overlap (closest -0.92 m, try 2, 51.3 s)
+FAILED: N-98: Lion and first Kalidah never overlap (closest -1.19 m, try 2, 51.7 s)
+
+   0.0 s  her z+-3.3 toto z+-5.3 tin z+-4.3 sc z+-4.3 lion z+-4.3 k0 off tasks: TheSecondGulf 
+   0.1 s  F: she asks the Tin Woodman
+  ok   before the turn Dorothy has the keys
+   0.1 s  the player is the Tin Woodman; walks to the tree and presses F
+  ok   steering him
+  ok   she is held
+  ok   the camera follows him
+  ok   F measured from him
+  ok   F is on
+  ok   the Lion is clear of the way to the push stand
+  10.0 s  her z+-2.9 toto z+-4.1 tin z+0.3 sc z+-0.9 lion z+0.1 k0 off tasks: LionButts 
+  13.1 s  tree down, deck on
+  ok   the view is hers again
+  ok   F is measured from her
+  ok   not steering
+  FAIL on try 1 the friends are solid to her on the crossing
+  20.0 s  her z+19.4 toto z+17.7 tin z+18.5 sc z+17.3 lion z+17.5 k0 z+2.8 tasks: CrossBridge KalidahDare KalidahsHunt CrossBridge CrossBridge CrossBridge 
+  29.1 s  all across (try 1): the player is the Tin Woodman; first beast z+7.6, second z+2.9
+  ok   Dorothy is across
+  ok   the Lion is across
+  ok   the Scarecrow is across
+  ok   Toto is across
+  ok   the Tin Woodman is across
+  ok   she is held
+  ok   both beasts still short of the bank
+  FAIL try 1: the turn comes at once when all are over (9.2 s)
+  FAIL try 1: the line was never empty while she could walk (8.0 s)
+  30.0 s  her z+20.2 toto z+22.7 tin z+23.4 sc z+23.8 lion z+23.0 k0 z+8.3 tasks: WaitWithHint KalidahsHunt 
+  40.0 s  her z+20.2 toto z+22.7 tin z+23.4 sc z+23.8 lion z+23.0 k0 z+15.8 tasks: WaitWithHint KalidahsHunt 
+  42.5 s  the death page, 13.5 s after all were across
+  ok   the achievement was given
+  ok   the page is up with a title and a button
+  ok   the cursor is free
+  ok   the second beast never passed the first
+  FAIL N-99: the first beast went for Dorothy, not the one being played
+  ok   N-99: the Tin Woodman still stands
+  FAIL on try 2 the friends are solid to her on the crossing
+  50.0 s  her z+1.6 toto z+0.2 tin z+0.0 sc z+0.0 lion z+0.0 k0 z+1.9 tasks: CrossBridge KalidahDare KalidahsHunt CrossBridge CrossBridge CrossBridge 
+  60.0 s  her z+20.2 toto z+22.7 tin z+23.4 sc z+23.8 lion z+23.0 k0 z+7.3 tasks: WaitUntilOrTimeout KalidahsHunt 
+  64.6 s  all across (try 2): the player is the Tin Woodman; first beast z+7.6, second z+2.9
+  ok   Dorothy is across
+  ok   the Lion is across
+  ok   the Scarecrow is across
+  ok   Toto is across
+  ok   the Tin Woodman is across
+  ok   she is held
+  ok   both beasts still short of the bank
+  FAIL try 2: the turn comes at once when all are over (23.6 s)
+  FAIL try 2: the line was never empty while she could walk (8.0 s)
+  67.7 s  F: chop the root
+  ok   both beasts are on the tree when he starts on the root
+  70.0 s  her z+20.2 toto z+22.7 tin z+16.4 sc z+23.8 lion z+23.0 k0 z+9.9 tasks: WaitUntilOrTimeout KalidahsHunt 
+  79.6 s  TheSecondGulf ended
+  FAIL N-98: she walked back into them and got no further than where she was blocked (8.11 m back, -4.50 m past the foot)
+  FAIL N-98: Dorothy and Toto never overlap (closest -0.42 m, try 2, 55.6 s)
+  FAIL N-98: Dorothy and Tin Woodman never overlap (closest -0.58 m, try 2, 49.5 s)
+  FAIL N-98: Dorothy and Scarecrow never overlap (closest -0.56 m, try 2, 49.5 s)
+  FAIL N-98: Dorothy and Lion never overlap (closest -0.83 m, try 1, 20.3 s)
+  FAIL N-98: Dorothy and first Kalidah never overlap (closest -0.91 m, try 2, 50.1 s)
+  ok   N-98: Dorothy and second Kalidah never overlap (closest 1.22 m, try 2, 49.0 s)
+  FAIL N-98: Toto and Tin Woodman never overlap (closest -0.46 m, try 1, 16.2 s)
+  FAIL N-98: Toto and Scarecrow never overlap (closest -0.41 m, try 1, 20.8 s)
+  FAIL N-98: Toto and Lion never overlap (closest -0.39 m, try 2, 50.3 s)
+  FAIL N-98: Toto and first Kalidah never overlap (closest -0.15 m, try 2, 50.7 s)
+  ok   N-98: Toto and second Kalidah never overlap (closest 1.07 m, try 2, 49.9 s)
+  FAIL N-98: Tin Woodman and Scarecrow never overlap (closest -0.62 m, try 2, 47.2 s)
+  FAIL N-98: Tin Woodman and Lion never overlap (closest -0.87 m, try 1, 20.3 s)
+  FAIL N-98: Tin Woodman and first Kalidah never overlap (closest -0.95 m, try 2, 50.9 s)
+  ok   N-98: Tin Woodman and second Kalidah never overlap (closest 0.78 m, try 2, 49.9 s)
+  FAIL N-98: Scarecrow and Lion never overlap (closest -0.85 m, try 1, 18.2 s)
+  FAIL N-98: Scarecrow and first Kalidah never overlap (closest -0.92 m, try 2, 51.3 s)
+  ok   N-98: Scarecrow and second Kalidah never overlap (closest 0.80 m, try 2, 49.9 s)
+  FAIL N-98: Lion and first Kalidah never overlap (closest -1.19 m, try 2, 51.7 s)
+  ok   N-98: Lion and second Kalidah never overlap (closest 0.40 m, try 2, 49.9 s)
+  ok   N-98: first Kalidah and second Kalidah never overlap (closest 0.93 m, try 1, 22.3 s)
+  ok   it did end, in time
+  ok   there were two tries
+  ok   the page came once
+  ok   the beasts have gone down with the tree
+  ok   the tree has fallen
+  ok   the deck is off
+  ok   the view is hers
+  ok   she has the keys
+  ok   nothing still steering
+  ok   F measured from her
+  ok   the Tin Woodman walks by himself
+  ok   the party is following
+  ok   no task left running but finished ones
+Tasks still alive at the end: 0

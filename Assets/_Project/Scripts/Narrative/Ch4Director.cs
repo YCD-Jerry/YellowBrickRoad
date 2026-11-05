@@ -30,6 +30,7 @@ namespace YBR.Narrative
         // These hide UnityEngine.Time and the StoryDirector calls that wait on keys or on the clock; with t_Spawn null they change nothing.
         public static System.Action<IEnumerator> t_Spawn;
         public static float t_Dt, t_Time;
+        public static System.Action<(LocalizedString speaker, LocalizedString line)[]> t_Talk;
         static class Time
         {
             public static float deltaTime => t_Spawn != null ? t_Dt : UnityEngine.Time.deltaTime;
@@ -46,6 +47,8 @@ namespace YBR.Narrative
         {
             if (t_Spawn == null)
                 yield return base.Conversation(lines);
+            else
+                t_Talk?.Invoke(lines);
         }
         new IEnumerator Musing(float seconds, params (LocalizedString speaker, LocalizedString line)[] lines)
         {
@@ -297,7 +300,9 @@ namespace YBR.Narrative
                 Destroy(m_PartyLight.gameObject);
             yield return TheRiver();
 
-            yield return m_Hud.FadeTo(1f, 1.8f);
+            // On the big map Chapter 5 goes straight on from here, with no black between (N-91).
+            if (!InWorld)
+                yield return m_Hud.FadeTo(1f, 1.8f);
             Sound?.PlayMusic(null, 3f);
             yield return m_Hud.ShowNarration(null, new[] { L("ch4_end_1"), L("ch4_end_2") }, m_EndArt);
             yield return EndChapter(4, L("ch4_end_card"));
@@ -1093,10 +1098,11 @@ namespace YBR.Narrative
             yield return WaitForInteract(m_RideScarecrow, L("ch4_hint_ride"));
             m_Hud.ClearObjective();
             yield return Mount(m_Scarecrow, m_ScarecrowAgent, m_ScarecrowFollower, new Vector3(0f, 0.05f, -0.15f));
-            yield return Conversation((Scarecrow, L("ch4_sc_009")), (Lion, L("ch4_lion_021")));
+            // Off the mesh before they talk (and while he flies): on it he is free to turn to the one he is talking to, who sits on his back and turns with him, so he never gets there and goes round on the spot (N-96). With it off only his head turns (TalkFacing).
             m_LionFollower.Stay();
             m_LionFollower.enabled = false;
-            m_LionAgent.enabled = false;        // off the mesh while he flies
+            m_LionAgent.enabled = false;
+            yield return Conversation((Scarecrow, L("ch4_sc_009")), (Lion, L("ch4_lion_021")));
             yield return Leap(Grounded(m_LionLand1.position), k_GulfLeapSeconds, k_GulfLeapHeight);
             yield return Dismount(m_Scarecrow, m_ScarecrowAgent, m_ScarecrowFollower, -1f, m_DismountScarecrow);
             yield return new WaitForSeconds(0.3f);
@@ -1244,6 +1250,8 @@ namespace YBR.Narrative
             m_Hunting = false;
             m_WatchingHer = false;
             EndTinTurn();
+            OpenTheWayBack();
+            SolidToHer(false);
             m_LionFollower.enabled = true;
             start.Restore();
             m_LionVisual.localPosition = Vector3.zero;
@@ -1280,21 +1288,25 @@ namespace YBR.Narrative
             m_Hud.SetObjective(L("ch4_obj_cross"));
             Mark(m_BridgeNorth);
             yield return WaitWithHint(() => Player.position.z > m_BridgeSouth.position.z + 3.5f, L("ch4_hint_cross"));
-            // She keeps her feet: nothing here stops her. They burst out behind the friends, half a second later the friends run for it,
+            // She keeps her feet: nothing here stops her going on. They burst out behind the friends, half a second later the friends run for it,
             // and the beasts come on low, a little at a time, until the Lion is across and they follow onto the tree (the user, 2026-11-03).
+            // Nobody goes through anybody from here on (N-98, the iron rule): the friends are solid to her and she stays at the head of the file; they keep their distance by HasRoom.
+            SolidToHer(true);
+            CloseTheWayBack();
             yield return KalidahsAppear();
             m_Daring = true;
             StartCoroutine(KalidahDare());
             StartCoroutine(KalidahsHunt());
-            yield return PartyFlees();
-            yield return WaitWithHint(() => Player.position.z > m_BridgeNorth.position.z - 1.5f, L("ch4_hint_cross"));
+            bool landed = false;
+            StartCoroutine(PartyFleesThen(() => landed = true));
+            yield return WaitWithHint(() => landed, L("ch4_hint_cross"));
+            OpenTheWayBack();
+            SolidToHer(false);
             Unmark(m_BridgeNorth);
-            m_Hud.ClearObjective();
             m_Daring = false;
             while (m_SwipingKalidah != null)
                 yield return null;
-            // Both on the tree before it can be cut from under them; then the player is the Tin Woodman, at once, with the beasts coming.
-            yield return WaitUntilOrTimeout(KalidahsOnTree, 8f);
+            // All four down: the player is the Tin Woodman, at once, with the beasts coming. No gap and no empty line: empty, ObjectiveGuide soon says to follow the road (N-99).
             StartCoroutine(Musing(3f, (Lion, L("ch4_lion_029")), (Scarecrow, L("ch4_sc_013"))));
             yield return BeginTinTurn(0.25f);
             m_OnTreeSpeed = Mathf.Clamp((m_BridgeNorth.position.z - k_BankReached - m_Kalidahs[0].position.z) / k_SecondsToCross, 0.75f, 1.5f);
@@ -1313,6 +1325,8 @@ namespace YBR.Narrative
             m_Hud.ClearObjective();
             if (chosen)
             {
+                // Both on the tree before it is cut from under them.
+                yield return WaitUntilOrTimeout(KalidahsOnTree, 8f);
                 m_RootBeingCut = true;
                 yield return TreeDrops();
                 yield break;
@@ -1384,12 +1398,26 @@ namespace YBR.Narrative
             var direction = forward * input.y + Vector3.Cross(Vector3.up, forward) * input.x;
             if (direction.sqrMagnitude > 0.0001f)
             {
-                m_TinAgent.Move(direction * (k_TinWalkSpeed * Time.deltaTime));
+                MoveTinClear(direction * (k_TinWalkSpeed * Time.deltaTime));
                 m_TinMan.rotation = Quaternion.RotateTowards(m_TinMan.rotation, Quaternion.LookRotation(direction), 540f * Time.deltaTime);
             }
             // His walk reads the agent's speed, and Move leaves that at nothing: tell the legs here.
             if (m_TinAnimator != null && m_TinAnimator.runtimeAnimatorController != null)
                 m_TinAnimator.SetFloat("Speed", direction.magnitude * k_TinWalkSpeed, 0.12f, Time.deltaTime);
+        }
+
+        /// <summary>His step, or as near it as leaves him clear of everyone (N-98): straight on, else sliding along whoever is there.</summary>
+        void MoveTinClear(Vector3 step)
+        {
+            foreach (float turn in new[] { 0f, 40f, -40f, 75f, -75f })
+            {
+                var tried = Quaternion.Euler(0f, turn, 0f) * step;
+                if (HasRoom(m_TinMan, m_TinMan.position + tried))
+                {
+                    m_TinAgent.Move(tried);
+                    return;
+                }
+            }
         }
 
         /// <summary>
@@ -1440,24 +1468,89 @@ namespace YBR.Narrative
             who.rotation = facing;
         }
 
-        /// <summary>The first beast is over the tree: it picks one of them, bounds up and swings, and the rest is the death page.</summary>
+        /// <summary>
+        /// The first beast is over the tree and goes for Dorothy, not the one the player is steering (N-99): it bounds over whoever stands between (N-98), lands where there is room for it, swings, and the rest is the death page.
+        /// </summary>
         IEnumerator KalidahStrikes()
         {
             m_Hunting = false;
             StopSteering();
             var kalidah = m_Kalidahs[0];
-            var party = new[] { Player, m_Toto.transform, m_Scarecrow, m_TinMan, m_Lion };
-            var victim = party[Random.Range(0, party.Length)];
+            var victim = Player;
             if (kalidah.TryGetComponent<BeastGait>(out var gait))
                 gait.Stalking = false;
-            var toward = kalidah.position - victim.position;
-            toward.y = 0f;
             m_Hud.Say(Growl, L("ch4_growl_line"), 1.5f);
             AudioDirector.PlayAt("SFX-41", kalidah.position, 1f);
-            yield return Face(kalidah, victim.position, 0.2f);
-            yield return Glide(kalidah, new[] { Grounded(victim.position + toward.normalized * 1.8f) }, 7.5f);
+            var spot = RoomBeside(kalidah, victim);
+            yield return Face(kalidah, spot, 0.2f);
+            yield return Bound(kalidah, spot, 0.75f, 2.6f);
             yield return Face(kalidah, victim.position, 0.12f);
             yield return PawBlow(kalidah, victim);
+        }
+
+        const float k_StrikeReach = 1.9f;       // root to root; its nose stops short of her
+        const float k_FallsThisFar = 1.7f;      // she goes over like a post: what is behind her, she would go through
+
+        /// <summary>Where it can land to strike: at its reach from her, on her ground, its body clear of everyone and everything, and nobody in the way of her fall. The side it comes from if that will do.</summary>
+        Vector3 RoomBeside(Transform kalidah, Transform victim)
+        {
+            var from = kalidah.position - victim.position;
+            from.y = 0f;
+            from = from.sqrMagnitude > 0.01f ? from.normalized : Vector3.forward;
+            for (int i = 0; i < 12; i++)
+            {
+                float turn = (i + 1) / 2 * 30f * (i % 2 == 0 ? 1f : -1f);
+                var way = Quaternion.Euler(0f, turn, 0f) * from;
+                var spot = Grounded(victim.position + way * k_StrikeReach);
+                if (Mathf.Abs(spot.y - victim.position.y) > 0.7f)
+                    continue;
+                var facing = Quaternion.LookRotation(-way);
+                bool clear = true;
+                foreach (var other in Figures())
+                {
+                    if (other == kalidah || other == victim)
+                        continue;
+                    clear &= BodiesGap(kalidah, spot, facing, other, other.position, other.rotation) > k_BodyGap;
+                    var fall = BodyOf(other, other.position, other.rotation);
+                    clear &= SegmentsApart(victim.position + Vector3.up * 0.8f, victim.position - way * k_FallsThisFar + Vector3.up * 0.3f, fall.a, fall.b) > fall.radius + 0.2f;
+                }
+                // Trunks, rocks, the log: only what it cannot stand in, not the figures already asked about.
+                var body = BodyOf(kalidah, spot, facing);
+                clear = clear && !Physics.CheckCapsule(body.a + Vector3.up * 0.1f, body.b + Vector3.up * 0.1f, body.radius, k_Solid, QueryTriggerInteraction.Ignore);
+                if (clear)
+                    return spot;
+            }
+            return Grounded(victim.position + from * k_StrikeReach);
+        }
+
+        /// <summary>A beast's pounce: over heads, fore legs out, down on its feet at <paramref name="to"/>.</summary>
+        IEnumerator Bound(Transform who, Vector3 to, float seconds, float height)
+        {
+            var pose = who.GetComponent<BeastLeapPose>();
+            var gait = who.GetComponent<BeastGait>();
+            if (gait != null)
+                gait.Held = true;
+            var from = who.position;
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                float k = t / seconds, arc = Mathf.Sin(Mathf.PI * k);
+                who.position = Vector3.Lerp(from, to, k) + Vector3.up * (height * arc);
+                if (pose != null)
+                {
+                    pose.ForeReach = 34f * arc;
+                    pose.HindReach = 24f * arc;
+                }
+                yield return null;
+            }
+            who.position = to;
+            AudioDirector.PlayAt("SFX-23", to, 0.9f);
+            if (pose != null)
+            {
+                pose.ForeReach = 0f;
+                pose.HindReach = 0f;
+            }
+            if (gait != null)
+                gait.Held = false;
         }
 
         /// <summary>It rises on its hind legs with one paw drawn up and back, the paw comes down across, and whoever it was goes over stiff, away from it. The black comes down on that.</summary>
@@ -1578,7 +1671,7 @@ namespace YBR.Narrative
             toward.y = 0f;
             m_Hud.Say(Growl, L("ch4_growl_line"), 1.5f);
             yield return Face(kalidah, spot, 0.2f);
-            yield return Glide(kalidah, new[] { Grounded(spot + toward.normalized * 1.7f) }, 9f);
+            yield return GlideClear(kalidah, Grounded(spot + toward.normalized * 1.7f), 9f, 0.6f);
             AudioDirector.PlayAt("SFX-23", spot, 1f);
             yield return m_Hud.FadeTo(1f, 0.12f);
             kalidah.SetPositionAndRotation(home, homeRot);
@@ -1800,7 +1893,8 @@ namespace YBR.Narrative
 
         IEnumerator RushThenRear(Transform kalidah, List<Vector3> points)
         {
-            yield return Glide(kalidah, points, 7.5f);
+            foreach (var point in points)
+                yield return GlideClear(kalidah, point, 7.5f, 0.3f);
             yield return KalidahRears(kalidah, 1.1f);
             m_KalidahsLanded++;
         }
@@ -1818,26 +1912,261 @@ namespace YBR.Narrative
 
         const float k_StepOffFrom = 6f, k_StepOffTo = 2.4f;     // where the ramp leaves the log for the far marker, short of it: OzProps4 has the same numbers
 
-        /// <summary>A companion hurries over the tree after her (off its mesh on the way, back on it on the far bank).</summary>
-        IEnumerator CrossBridge(Transform who, NavMeshAgent agent, float speed, Vector3 landing, float behindHer = 0f)
+        /// <summary>
+        /// A companion hurries over the tree after her, in single file (off its mesh on the way, back on it on the far bank). The way is one body wide, so there is no passing on it: nobody passes her
+        /// and each keeps their place, until the ramp's foot, where the bank opens out and each goes round whoever is there to their own spot.
+        /// </summary>
+        IEnumerator CrossBridge(Transform who, NavMeshAgent agent, float speed, Vector3 landing, float behindHer, Transform after = null)
         {
             agent.enabled = false;
-            float x = m_BridgeSouth.position.x, northZ = m_BridgeNorth.position.z;
-            float LaneX(float along) => Mathf.Lerp(x, m_BridgeNorth.position.x, Mathf.InverseLerp(northZ - k_StepOffFrom, northZ - k_StepOffTo, along));
-            yield return Glide(who, new[] { Grounded(new Vector3(x, who.position.y, m_BridgeSouth.position.z)) }, speed);
-            // On her heels, never past her: they take her pace on the tree, however she goes.
-            while (who.position.z < northZ)
+            float x = m_BridgeSouth.position.x, northZ = m_BridgeNorth.position.z, offRamp = northZ - k_StepOffTo;
+            float LaneX(float along) => Mathf.Lerp(x, m_BridgeNorth.position.x, Mathf.InverseLerp(northZ - k_StepOffFrom, offRamp, along));
+            // To the foot of the tree, round whoever is in the way; a little short of it, they wait for the one before them in the file to be up.
+            var foot = Grounded(new Vector3(x, who.position.y, m_BridgeSouth.position.z));
+            while (PlanarDistance(who.position, foot) > 0.15f)
             {
-                // Once she is off the tree they may pass her: the guide lets her stop short of the end marker, and they would wait behind her for ever.
-                float limit = Player.position.z < northZ - k_BankReached ? Player.position.z - behindHer : northZ;
-                float z = Mathf.MoveTowards(who.position.z, Mathf.Min(northZ, Mathf.Max(limit, who.position.z)), speed * Time.deltaTime);
-                who.position = Grounded(new Vector3(LaneX(z), who.position.y, z));
-                who.rotation = Quaternion.RotateTowards(who.rotation, Quaternion.identity, 540f * Time.deltaTime);
+                if (after == null || after.position.z > m_BridgeSouth.position.z + 0.8f || PlanarDistance(who.position, foot) > k_WaitsTurnAt)
+                    StepClear(who, foot, speed * Time.deltaTime);
                 yield return null;
             }
-            yield return Glide(who, new[] { landing }, speed);
+            while (who.position.z < offRamp)
+            {
+                float limit = Player.position.z < offRamp ? Player.position.z - behindHer : offRamp;
+                float z = Mathf.MoveTowards(who.position.z, Mathf.Max(limit, who.position.z), speed * Time.deltaTime);
+                var next = Grounded(new Vector3(LaneX(z), who.position.y, z));
+                if (HasRoom(who, next))
+                    who.position = next;
+                else if (Player.position.z >= offRamp && z > northZ - k_StepOffFrom)
+                    break;      // she has stopped just past the ramp's foot and his length is short of it: the side is open here, round her
+                TurnClear(who, Quaternion.identity, 540f);
+                yield return null;
+            }
+            yield return GlideClear(who, LandingNear(who, landing), speed, 0.6f);
             OntoNavMesh(agent, who.position);
         }
+
+        // ---- Nobody goes through anybody (N-98) ----
+
+        const float k_BodyGap = 0.08f;      // m kept between two bodies
+        const float k_WaitsTurnAt = 2.8f;   // m from the foot of the tree: the Lion's length and a step
+        static readonly float[] k_GoRound = { 0f, 35f, -35f, 70f, -70f, 100f, -100f };
+        const int k_Solid = ~(1 << 2);      // what is not a figure (as Grounded)
+        GameObject m_WayBack;
+
+        IEnumerable<Transform> Figures()
+        {
+            yield return Player;
+            yield return m_Toto.transform;
+            yield return m_Scarecrow;
+            yield return m_TinMan;
+            yield return m_Lion;
+            foreach (var kalidah in m_Kalidahs)
+                if (kalidah != null && kalidah.gameObject.activeInHierarchy)
+                    yield return kalidah;
+        }
+
+        /// <summary>A figure's body as it really is, its capsule, standing at <paramref name="at"/>.</summary>
+        static (Vector3 a, Vector3 b, float radius) BodyOf(Transform who, Vector3 at, Quaternion turn)
+        {
+            if (who.TryGetComponent<CapsuleCollider>(out var capsule))
+            {
+                var axis = capsule.direction == 2 ? Vector3.forward : capsule.direction == 0 ? Vector3.right : Vector3.up;
+                float half = Mathf.Max(0f, capsule.height / 2f - capsule.radius);
+                return (at + turn * (capsule.center + axis * half), at + turn * (capsule.center - axis * half), capsule.radius);
+            }
+            if (who.TryGetComponent<CharacterController>(out var controller))
+            {
+                float half = Mathf.Max(0f, controller.height / 2f - controller.radius);
+                return (at + Vector3.up * (controller.center.y + half), at + Vector3.up * (controller.center.y - half), controller.radius);
+            }
+            return (at + Vector3.up * 0.3f, at + Vector3.up * 0.3f, 0.3f);
+        }
+
+        /// <summary>The nearest two line segments come.</summary>
+        static float SegmentsApart(Vector3 p1, Vector3 q1, Vector3 p2, Vector3 q2)
+        {
+            Vector3 d1 = q1 - p1, d2 = q2 - p2, r = p1 - p2;
+            float a = d1.sqrMagnitude, e = d2.sqrMagnitude, f = Vector3.Dot(d2, r), s = 0f, t = 0f;
+            if (a < 1e-6f)
+                t = e < 1e-6f ? 0f : Mathf.Clamp01(f / e);
+            else
+            {
+                float c = Vector3.Dot(d1, r);
+                if (e < 1e-6f)
+                    s = Mathf.Clamp01(-c / a);
+                else
+                {
+                    float b = Vector3.Dot(d1, d2), denominator = a * e - b * b;
+                    s = denominator > 1e-6f ? Mathf.Clamp01((b * f - c * e) / denominator) : 0f;
+                    t = (b * s + f) / e;
+                    if (t < 0f)
+                    {
+                        t = 0f;
+                        s = Mathf.Clamp01(-c / a);
+                    }
+                    else if (t > 1f)
+                    {
+                        t = 1f;
+                        s = Mathf.Clamp01((b - c) / a);
+                    }
+                }
+            }
+            return Vector3.Distance(p1 + d1 * s, p2 + d2 * t);
+        }
+
+        /// <summary>The air between two bodies; below zero they overlap.</summary>
+        static float BodiesGap(Transform one, Vector3 oneAt, Quaternion oneTurn, Transform two, Vector3 twoAt, Quaternion twoTurn)
+        {
+            var a = BodyOf(one, oneAt, oneTurn);
+            var b = BodyOf(two, twoAt, twoTurn);
+            return SegmentsApart(a.a, a.b, b.a, b.b) - a.radius - b.radius;
+        }
+
+        /// <summary>May it stand at <paramref name="next"/>? Never into anyone; one already too close may still step away.</summary>
+        bool HasRoom(Transform who, Vector3 next, Quaternion? turned = null)
+        {
+            var turn = turned ?? who.rotation;
+            foreach (var other in Figures())
+            {
+                if (other == who || other.IsChildOf(who) || who.IsChildOf(other))
+                    continue;
+                float gap = BodiesGap(who, next, turn, other, other.position, other.rotation);
+                if (gap < k_BodyGap && gap < BodiesGap(who, who.position, who.rotation, other, other.position, other.rotation))
+                    return false;
+            }
+            return true;
+        }
+
+        /// <summary>One step towards <paramref name="target"/>, or round whoever is in the way, or none at all this frame.</summary>
+        bool StepClear(Transform who, Vector3 target, float step)
+        {
+            var offset = target - who.position;
+            offset.y = 0f;
+            if (offset.sqrMagnitude < 1e-6f)
+                return true;
+            var way = offset.normalized;
+            step = Mathf.Min(step, offset.magnitude);
+            foreach (float turn in k_GoRound)
+            {
+                var flat = Quaternion.Euler(0f, turn, 0f) * way;
+                var next = Grounded(who.position + flat * step);
+                if (!HasRoom(who, next))
+                    continue;
+                who.position = next;
+                TurnClear(who, Quaternion.LookRotation(flat), 540f);
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>A long body swings as it turns: the turn is made only as far as it stays clear.</summary>
+        void TurnClear(Transform who, Quaternion to, float degreesPerSecond)
+        {
+            var turned = Quaternion.RotateTowards(who.rotation, to, degreesPerSecond * Time.deltaTime);
+            if (HasRoom(who, who.position, turned))
+                who.rotation = turned;
+        }
+
+        IEnumerator FaceClear(Transform who, Vector3 point, float seconds)
+        {
+            var flat = point - who.position;
+            flat.y = 0f;
+            if (flat.sqrMagnitude < 0.0001f)
+                yield break;
+            var to = Quaternion.LookRotation(flat);
+            float rate = Mathf.Max(90f, Quaternion.Angle(who.rotation, to) / seconds);
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                TurnClear(who, to, rate);
+                yield return null;
+            }
+        }
+
+        /// <summary>
+        /// The spot nearest <paramref name="wanted"/> where this body can stand when it has come round to the beasts: no log, rock or trunk in it (the road's clutter changes), nobody already there,
+        /// and on the bank before the end marker.
+        /// </summary>
+        Vector3 LandingNear(Transform who, Vector3 wanted)
+        {
+            var beasts = KalidahMidpoint();
+            foreach (float reach in new[] { 0f, 0.7f, 1.4f, 2.1f, 2.8f })
+                for (int i = 0; i < (reach > 0f ? 8 : 1); i++)
+                {
+                    var spot = Grounded(wanted + Quaternion.Euler(0f, i * 45f, 0f) * Vector3.left * reach);
+                    if (Mathf.Abs(spot.y - wanted.y) > 0.6f || spot.z > m_BridgeNorth.position.z - 1f)
+                        continue;
+                    var flat = beasts - spot;
+                    flat.y = 0f;
+                    var turn = flat.sqrMagnitude > 0.01f ? Quaternion.LookRotation(flat) : who.rotation;
+                    bool clear = true;
+                    foreach (var other in Figures())
+                        clear &= other == who || BodiesGap(who, spot, turn, other, other.position, other.rotation) > 0.25f;
+                    var body = BodyOf(who, spot, turn);
+                    int hits = clear ? Physics.OverlapCapsuleNonAlloc(body.a + Vector3.up * 0.25f, body.b + Vector3.up * 0.25f, body.radius, s_InTheWay, ~0, QueryTriggerInteraction.Ignore) : 0;
+                    for (int h = 0; h < hits && clear; h++)
+                    {
+                        bool figure = false;
+                        foreach (var other in Figures())
+                            figure |= s_InTheWay[h].transform.IsChildOf(other);
+                        clear = figure;
+                    }
+                    if (clear)
+                        return spot;
+                }
+            return wanted;
+        }
+
+        static readonly Collider[] s_InTheWay = new Collider[16];
+
+        /// <summary>As Glide, by <see cref="StepClear"/>. If someone stands on the spot and stays there, it stops as near as it can get: <paramref name="giveUp"/> seconds without a step, or three times the time the way should take.</summary>
+        IEnumerator GlideClear(Transform who, Vector3 target, float speed, float giveUp)
+        {
+            float stuck = 0f, left = PlanarDistance(who.position, target) / Mathf.Max(0.1f, speed) * 3f + 1f;
+            while (PlanarDistance(who.position, target) > 0.02f && stuck < giveUp && left > 0f)
+            {
+                stuck = StepClear(who, target, speed * Time.deltaTime) ? 0f : stuck + Time.deltaTime;
+                left -= Time.deltaTime;
+                yield return null;
+            }
+        }
+
+        /// <summary>
+        /// On the crossing the friends stop her as anything solid does. Everywhere else she walks through them, so that none can ever shut her out of a place she has to pass
+        /// (StoryDirector.LetPlayerThroughCompanions); here there is only the one way on, ahead of them, and they keep clear of it.
+        /// </summary>
+        void SolidToHer(bool solid)
+        {
+            if (!m_Player.TryGetComponent<Collider>(out var dorothy))
+                return;
+            foreach (var who in new[] { m_Toto.transform, m_Scarecrow, m_TinMan, m_Lion })
+                foreach (var collider in who.GetComponentsInChildren<Collider>(true))
+                    if (!collider.isTrigger)
+                        Physics.IgnoreCollision(dorothy, collider, !solid);
+        }
+
+        /// <summary>
+        /// Behind her, across the tree: with the beasts at its foot she only goes on, so she always leads the file and nobody has to pass her. On the figures' layer: nothing stands on it and only she meets it.
+        /// She can still come back to within reach of a beast to stare it out (KalidahDare).
+        /// </summary>
+        void CloseTheWayBack()
+        {
+            if (m_WayBack != null)
+                return;
+            m_WayBack = new GameObject("WayBack") { layer = 2 };
+            m_WayBack.transform.position = new Vector3(m_BridgeSouth.position.x, Player.position.y, m_BridgeSouth.position.z + k_WayBackAt);
+            m_WayBack.AddComponent<BoxCollider>().size = new Vector3(2f, 6f, 0.2f);
+        }
+
+        void OpenTheWayBack()
+        {
+            if (m_WayBack == null)
+                return;
+            m_WayBack.SetActive(false);
+            Destroy(m_WayBack);
+            m_WayBack = null;
+        }
+
+        const float k_WayBackAt = 2f;       // past the foot marker: where the tree's rails have closed in, short of where the beasts show (3.5)
 
         /// <summary>
         /// Everyone runs for the tree at once, on her heels; the Lion, last, spins on the beasts and roars so that they flinch, then bounds across. All of them turn at the far side.
@@ -1851,18 +2180,19 @@ namespace YBR.Narrative
             m_TinFollower.Stay();
             m_LionFollower.Stay();
             m_LionFollower.enabled = false;
-            var totoRun = StartCoroutine(CrossBridge(m_Toto.transform, m_Toto.Agent, 4.5f, Grounded(north + Vector3.forward * 1.5f + right * 1.2f), 1.3f));
-            var tinRun = StartCoroutine(CrossBridge(m_TinMan, m_TinAgent, 5f, Grounded(north + Vector3.forward * 2.2f + right * 2.4f), 2.4f));
+            // Their places in the file, middle to middle behind her: Toto, the Tin Woodman, the Scarecrow, and the Lion, whose body is the long one, last. They land on the near side of the end marker, west of the ramp: on the big map the land past it is Chapter 5's (docs/BIGMAP_TWO_MAPS.md).
+            var totoRun = StartCoroutine(CrossBridge(m_Toto.transform, m_Toto.Agent, 4.5f, Grounded(north - Vector3.forward * 3.4f - right * 1.8f), 1.1f));
+            var tinRun = StartCoroutine(CrossBridge(m_TinMan, m_TinAgent, 5f, Grounded(north - Vector3.forward * 5.2f - right * 1.2f), 2.2f, m_Toto.transform));
             yield return new WaitForSeconds(0.2f);
-            var scRun = StartCoroutine(CrossBridge(m_Scarecrow, m_ScarecrowAgent, 5.2f, Grounded(north + Vector3.forward * 2.6f - right * 1.8f), 3.5f));
+            var scRun = StartCoroutine(CrossBridge(m_Scarecrow, m_ScarecrowAgent, 5.2f, Grounded(north - Vector3.forward * 3.4f - right * 7.2f), 3.3f, m_TinMan));
             m_LionAgent.enabled = false;
-            yield return Face(m_Lion, KalidahMidpoint(), 0.22f);
+            yield return FaceClear(m_Lion, KalidahMidpoint(), 0.22f);
             m_Hud.Say(Lion, L("ch4_roar_line"), 1.6f);
             AudioDirector.PlayAt("SFX-41", m_Lion.position, 1f);     // near_a or near_b, both public domain
             m_HuntFlinchUntil = Time.time + 0.8f;
             yield return HeadUp(0.7f);
-            m_HuntOntoTree = true;
-            yield return CrossBridge(m_Lion, m_LionAgent, 6.5f, Grounded(north + Vector3.forward * 1.8f), 4.8f);
+            StartCoroutine(HuntOnceHeIsUp());
+            yield return CrossBridge(m_Lion, m_LionAgent, 6.5f, Grounded(north - Vector3.forward * 2.6f - right * 4.2f), 5.3f, m_Scarecrow);
             yield return totoRun;
             yield return tinRun;
             yield return scRun;
@@ -1871,7 +2201,21 @@ namespace YBR.Narrative
             var beasts = KalidahMidpoint();
             StartCoroutine(Face(m_Scarecrow, beasts, 0.3f));
             StartCoroutine(Face(m_TinMan, beasts, 0.3f));
-            yield return Face(m_Lion, beasts, 0.3f);
+            yield return FaceClear(m_Lion, beasts, 0.3f);
+        }
+
+        /// <summary>They come onto the tree behind him, never ahead of him: he has to get to its foot, and they would be standing on it.</summary>
+        IEnumerator HuntOnceHeIsUp()
+        {
+            while (m_Lion.position.z < m_BridgeSouth.position.z + 3f)
+                yield return null;
+            m_HuntOntoTree = true;
+        }
+
+        IEnumerator PartyFleesThen(System.Action then)
+        {
+            yield return PartyFlees();
+            then();
         }
 
         // ---- The hunt ----
@@ -1961,12 +2305,16 @@ namespace YBR.Narrative
                     float step = speed * Time.deltaTime;
                     bool there = offset.magnitude < 0.1f;
                     if (!there)
-                        kalidah.position = Grounded(kalidah.position + offset.normalized * Mathf.Min(step, offset.magnitude));
+                    {
+                        var next = Grounded(kalidah.position + offset.normalized * Mathf.Min(step, offset.magnitude));
+                        if (HasRoom(kalidah, next))
+                            kalidah.position = next;
+                    }
                     // Eyes on the nearest of the party unless it is running flat out.
                     var look = speed > 3f && !flinching ? offset : Prey(kalidah.position) - kalidah.position;
                     look.y = 0f;
                     if (look.sqrMagnitude > 0.01f)
-                        kalidah.rotation = Quaternion.RotateTowards(kalidah.rotation, Quaternion.LookRotation(look), 200f * Time.deltaTime);
+                        TurnClear(kalidah, Quaternion.LookRotation(look), 200f);
                     if (gaits[i] != null)
                         gaits[i].Stalking = speed <= 3f;
                 }
@@ -1981,7 +2329,9 @@ namespace YBR.Narrative
                     if (apart.magnitude < k_HuntGap)
                     {
                         var away = apart.sqrMagnitude > 0.01f ? apart.normalized : Vector3.right;
-                        m_Kalidahs[1].position = Grounded(m_Kalidahs[0].position + away * k_HuntGap);
+                        var aside = Grounded(m_Kalidahs[0].position + away * k_HuntGap);
+                        if (HasRoom(m_Kalidahs[1], aside))
+                            m_Kalidahs[1].position = aside;
                     }
                 }
                 yield return null;

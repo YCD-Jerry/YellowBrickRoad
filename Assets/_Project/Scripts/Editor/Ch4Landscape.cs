@@ -643,7 +643,8 @@ namespace YBR.EditorTools
             eyes.SetParent(parent, false);
             eyes.gameObject.layer = k_IgnoreRaycastLayer;
             var eyeMaterial = Additive("Ch4_GlowEyes");
-            eyeMaterial.SetColor("_BaseColor", new Color(1.5f, 0.62f, 0.08f, 1f));     // amber; at 4.5 the bloom took them to white (N-53)
+            eyeMaterial.SetColor("_BaseColor", k_EyeAmber);
+            EditorUtility.SetDirty(eyeMaterial);     // Additive marked it white; unmarked, the amber never reached the file and the game showed white eyes
             // Where she can see them from the growl's spot: a clear line past the trunks, one pair each side of the road.
             Physics.SyncTransforms();
             var from = OnGround4(k_GrowlSpot.x, k_GrowlSpot.y, 1.5f);
@@ -657,11 +658,20 @@ namespace YBR.EditorTools
                         // Well inside the view of someone looking on up the road, not at its edge; and open air round them and behind them,
                         // or they read as two lights on a stone (N-53, the user's report). Rocks and trees are on the ignored layer or not, so ask of both.
                         var away = (at - from).normalized;
-                        if (Mathf.Abs(at.x - from.x) < 0.55f * (at.z - from.z) && !Ch4Bare(new Vector3(at.x, 0f, at.z)) && !Physics.Linecast(from, at, solid)
+                        // Never over a gulf: their ground is far down there (a pair sat 24 m under the rim).
+                        if (!InGulf(at.x, at.z, 1.5f) && Mathf.Abs(at.x - from.x) < 0.55f * (at.z - from.z) && !Ch4Bare(new Vector3(at.x, 0f, at.z)) && !Physics.Linecast(from, at, solid)
                             && !Physics.CheckSphere(at, 0.9f, ~0) && !Physics.SphereCast(at, 0.5f, away, out _, 5f, ~0))
                             return at;
                     }
-                return OnGround4(sign * 6f, 15f, height);
+                // The trees are thick here: anywhere she can see them from, then, even close by a trunk.
+                for (float z = 12f; z >= 6f; z -= 0.5f)
+                    for (float x = 2.5f; x <= 8f; x += 0.5f)
+                    {
+                        var at = OnGround4(sign * x, z, height);
+                        if (!InGulf(at.x, at.z, 1.5f) && Mathf.Abs(at.x - from.x) < 0.55f * (at.z - from.z) && !Physics.Linecast(from, at, solid) && !Physics.CheckSphere(at, 0.15f, ~0))
+                            return at;
+                    }
+                return OnGround4(sign * 6f, 10f, height);
             }
             foreach (var at in new[] { Clear(-1f, 1.75f), Clear(1f, 1.55f) })
                 foreach (float side in new[] { -1f, 1f })
@@ -683,6 +693,8 @@ namespace YBR.EditorTools
         }
 
         static Transform s_Ch4Eyes;
+        /// <summary>The eyes in the dark; at 4.5 the bloom took them to white (N-53).</summary>
+        static readonly Color k_EyeAmber = new(1.1f, 0.34f, 0.02f, 1f);
 
         /// <summary>A forest tree with its near model taken away: only the far shells, for where nobody looks closely.</summary>
         static bool ShellsOnly(GameObject tree)

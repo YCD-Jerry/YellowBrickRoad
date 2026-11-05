@@ -1,0 +1,24 @@
+Lion (walk at 1x 1.56 m/s); p2p mean / worst
+ flat floor, walk 1.56                             body 0.5 / 1.4 cm   pitch 0.0 / 0.0 deg   shoulder 8.6 / 9.0 cm
+ road middle, walk 1.56                            body 6.3 / 8.5 cm   pitch 3.4 / 5.3 deg   shoulder 10.2 / 12.3 cm
+ along the kerb, walk 1.56                         body 8.8 / 13.8 cm   pitch 4.1 / 5.8 deg   shoulder 11.3 / 16.2 cm
+ on and off the road, walk 1.56                    body 10.9 / 19.0 cm   pitch 4.2 / 6.3 deg   shoulder 13.4 / 18.1 cm
+ flat floor, walk 2.40                             body 0.3 / 0.7 cm   pitch 0.0 / 0.0 deg   shoulder 8.6 / 9.1 cm
+ road middle, walk 2.40                            body 4.6 / 6.4 cm   pitch 4.4 / 6.6 deg   shoulder 10.8 / 12.4 cm
+ along the kerb, walk 2.40                         body 7.5 / 11.8 cm   pitch 5.6 / 9.3 deg   shoulder 10.8 / 17.6 cm
+ on and off the road, walk 2.40                    body 10.9 / 16.3 cm   pitch 4.8 / 7.5 deg   shoulder 13.8 / 17.7 cm
+ flat floor, standing                              body 0.0 / 0.0 cm   pitch 0.0 / 0.0 deg   shoulder 1.1 / 1.1 cm
+ standing across the kerb, fore paws on the road   body 0.0 / 0.0 cm   pitch 0.0 / 0.0 deg   shoulder 1.1 / 1.1 cm
+ standing on the road                              body 0.0 / 0.0 cm   pitch 0.0 / 0.0 deg   shoulder 1.1 / 1.1 cm
+Kalidah (walk at 1x 1.68 m/s); p2p mean / worst
+ flat floor, walk 1.68                             body 0.0 / 0.0 cm   pitch 0.0 / 0.0 deg   shoulder 3.0 / 3.0 cm
+ road middle, walk 1.68                            body 5.1 / 8.1 cm   pitch 3.5 / 5.6 deg   shoulder 6.1 / 8.5 cm
+ along the kerb, walk 1.68                         body 9.3 / 16.4 cm   pitch 3.4 / 6.6 deg   shoulder 9.6 / 18.4 cm
+ on and off the road, walk 1.68                    body 11.1 / 17.6 cm   pitch 3.8 / 5.9 deg   shoulder 12.5 / 17.9 cm
+ flat floor, walk 2.40                             body 0.0 / 0.0 cm   pitch 0.0 / 0.0 deg   shoulder 3.0 / 3.0 cm
+ road middle, walk 2.40                            body 4.5 / 7.3 cm   pitch 4.2 / 6.8 deg   shoulder 6.0 / 8.4 cm
+ along the kerb, walk 2.40                         body 8.0 / 13.0 cm   pitch 4.0 / 7.0 deg   shoulder 8.0 / 13.1 cm
+ on and off the road, walk 2.40                    body 11.3 / 16.2 cm   pitch 4.7 / 8.9 deg   shoulder 12.8 / 15.8 cm
+ flat floor, standing                              body 0.0 / 0.0 cm   pitch 0.0 / 0.0 deg   shoulder 1.8 / 2.0 cm
+ standing across the kerb, fore paws on the road   body 2.6 / 3.1 cm   pitch 0.0 / 0.0 deg   shoulder 1.1 / 1.1 cm
+ standing on the road                              body 2.0 / 2.1 cm   pitch 0.0 / 0.0 deg   shoulder 1.0 / 1.1 cm
