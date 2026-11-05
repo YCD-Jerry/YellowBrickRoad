@@ -218,7 +218,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 812654464589855
-    m_Localized: Put on the green spectacles, and go to see the Great Oz.
+    m_Localized: Pass through the green curtain, and go to see the Great Oz.
     m_Metadata:
       m_Items: []
   - m_Id: 812654464589856
@@ -713,6 +713,58 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 4518597207515136
     m_Localized: 'Prologue: held on to the stick until Toto barked and barked.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4708169589710848
+    m_Localized: Claim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4708169686179840
+    m_Localized: Claimed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4708169686179841
+    m_Localized: "Collected {0} / {1} \xB7 {2} emeralds"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4708169686179842
+    m_Localized: "Emeralds \xD7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4708169686179843
+    m_Localized: F  Pick up the emerald
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4708169686179844
+    m_Localized: You found an emerald
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4708169686179845
+    m_Localized: The first
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4708169686179846
+    m_Localized: The second
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4708169686179847
+    m_Localized: The third
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4708169686179848
+    m_Localized: The fourth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4708169686179849
+    m_Localized: The fifth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4708169686179850
+    m_Localized: The sixth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4708169686179851
+    m_Localized: The seventh
     m_Metadata:
       m_Items: []
   references:

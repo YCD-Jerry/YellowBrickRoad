@@ -216,7 +216,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 812654464589855
-    m_Localized: "\u6234\u4E0A\u7EFF\u8272\u7684\u773C\u955C\uFF0C\u53BB\u89C1\u4F1F\u5927\u7684\u5965\u5179\u3002"
+    m_Localized: "\u7A7F\u8FC7\u7EFF\u8272\u7684\u5E55\u5E03\uFF0C\u53BB\u89C1\u4F1F\u5927\u7684\u5965\u5179\u3002"
     m_Metadata:
       m_Items: []
   - m_Id: 812654464589856
@@ -710,6 +710,58 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 4518597207515136
     m_Localized: "\u5E8F\u7AE0\uFF1A\u4E3E\u7740\u6811\u679D\u5C31\u662F\u4E0D\u6254\uFF0C\u6258\u6258\u6025\u5F97\u76F4\u53EB\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4708169589710848
+    m_Localized: "\u9886\u53D6"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4708169686179840
+    m_Localized: "\u5DF2\u9886\u53D6"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4708169686179841
+    m_Localized: "\u5DF2\u6536\u96C6 {0} / {1} \xB7 \u7FE1\u7FE0 {2} \u7C92"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4708169686179842
+    m_Localized: "\u7FE1\u7FE0 \xD7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4708169686179843
+    m_Localized: "F  \u62FE\u8D77\u7FE1\u7FE0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4708169686179844
+    m_Localized: "\u627E\u5230\u4E00\u7C92\u7FE1\u7FE0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4708169686179845
+    m_Localized: "\u7B2C\u4E00\u9897"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4708169686179846
+    m_Localized: "\u7B2C\u4E8C\u9897"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4708169686179847
+    m_Localized: "\u7B2C\u4E09\u9897"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4708169686179848
+    m_Localized: "\u7B2C\u56DB\u9897"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4708169686179849
+    m_Localized: "\u7B2C\u4E94\u9897"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4708169686179850
+    m_Localized: "\u7B2C\u516D\u9897"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4708169686179851
+    m_Localized: "\u7B2C\u4E03\u9897"
     m_Metadata:
       m_Items: []
   references:
