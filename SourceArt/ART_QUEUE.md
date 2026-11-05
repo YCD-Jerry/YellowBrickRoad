@@ -2687,3 +2687,34 @@ Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v
 ```text
 Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v1.png: the same rich painterly storybook rendering, warm golden light and detail, the same dark vignette fading into the corners. One of a six-page storybook from L. Frank Baum's 1900 book, not the 1939 film. 1536x1024, no text, no speech bubbles, no borders, no blood, no severed limbs. Layout: faces above y 550, feet above y 670, only ground or floor below y 690, because the caption covers the lower part of the picture. Heavy rain in the same forest, cooler and greyer but in the same painting style: the Tin Woodman, all of tin, stands rusted stiff with his axe raised, rain running down him, fallen leaves at his feet, the same log cottage behind him. His body follows the second reference, concept/ref/ART-241/close_TinWoodman.png, exactly. Quiet and lonely, not frightening.
 ```
+
+### N-119 觐见室三张重出（2026-11-05，用户：极其糊）
+- 原因：旧图来自 ART-183 的 1672×940 单格，夫人离镜头很远；`N6_Lady2`、`N6_Beast2`、`N6_Fire2` 是放大后的裁切，已不再使用（第五章）。这次按进门的人视角拍，不靠放大。
+- 截图由第五章拍。截图里的化身是方块占位，图里按原著画，房间照截图。没有眼镜（N-109 已取消）。
+
+### [ART-264] 觐见室：lady（N6_Lady1）
+- 状态：已下单（2026-11-05，美术流水线，N-119）。
+- 输入：`concept/ref/ART-264/ART-264_ref_game.png`。
+- 输出：`concept/ART-264_ch6_lady_v1.png`，1536×1024。通过后告诉第五章，接入 `Art/Narration/N6_Lady1.png`。
+
+```text
+Paint over the reference screenshot of the game's throne room: keep this room exactly, the same camera, throne, emerald windows, walls and floor, the same colours and light, finished as a clean, sharp high-resolution illustration in the same rendering as the game. We stand just inside, about 3 m from the throne, at eye height, as the visitor sees it. L. Frank Baum's 1900 book, not the 1939 film: no curtain, no control booth, no spectacles on anyone. 1536x1024, no text. Layout: anything with a face above y 550, feet above y 670, only floor below y 690, because the caption covers the lower part. A most lovely lady sits on the throne and fills it, seen close, her face sharp and clear: a gown of green silk gauze, delicate gauzy wings on her shoulders, a crown of green jewels on her flowing hair. Calm and a little cold, smiling kindly. A grown woman in a modest gown, not a fantasy pin-up. The block figure in the screenshot is only a placeholder for where she sits.
+```
+
+### [ART-265] 觐见室：beast（N6_Beast1）
+- 状态：已下单（2026-11-05，美术流水线，N-119）。
+- 输入：`concept/ref/ART-265/ART-265_ref_game.png`。
+- 输出：`concept/ART-265_ch6_beast_v1.png`，1536×1024。通过后告诉第五章，接入 `Art/Narration/N6_Beast1.png`。
+
+```text
+Paint over the reference screenshot of the game's throne room: keep this room exactly, the same camera, throne, emerald windows, walls and floor, the same colours and light, finished as a clean, sharp high-resolution illustration in the same rendering as the game. We stand just inside, about 3 m from the throne, at eye height, as the visitor sees it. L. Frank Baum's 1900 book, not the 1939 film: no curtain, no control booth, no spectacles on anyone. 1536x1024, no text. Layout: anything with a face above y 550, feet above y 670, only floor below y 690, because the caption covers the lower part. A terrible beast stands before the throne, as big as an elephant, its head nearly reaching the roof: a head like a rhinoceros with five eyes in its face, five long arms growing out of its body, five long slim legs, thick woolly hair all over. Frightening but no blood or gore. Keep the throne visible behind it. All five arms and five legs must be countable.
+```
+
+### [ART-266] 觐见室：fire（N6_Fire1）
+- 状态：已下单（2026-11-05，美术流水线，N-119）。
+- 输入：`concept/ref/ART-266/ART-266_ref_game.png`。
+- 输出：`concept/ART-266_ch6_fire_v1.png`，1536×1024。通过后告诉第五章，接入 `Art/Narration/N6_Fire1.png`。
+
+```text
+Paint over the reference screenshot of the game's throne room: keep this room exactly, the same camera, throne, emerald windows, walls and floor, the same colours and light, finished as a clean, sharp high-resolution illustration in the same rendering as the game. We stand just inside, about 3 m from the throne, at eye height, as the visitor sees it. L. Frank Baum's 1900 book, not the 1939 film: no curtain, no control booth, no spectacles on anyone. 1536x1024, no text. Layout: anything with a face above y 550, feet above y 670, only floor below y 690, because the caption covers the lower part. The throne is empty. Above it hangs a great ball of fire, so fierce and bright it is nearly white at the heart, with orange light thrown over the emerald walls and the floor, and the air shimmering in its heat.
+```
