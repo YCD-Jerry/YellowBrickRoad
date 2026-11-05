@@ -3021,6 +3021,7 @@ The grey boxes in the screenshot are a graybox of our game: keep its layout, pro
 ```
 
 ### [ART-290] 暂停页字图统一风格（N-159）
+- 状态：**通过 v1**（2026-11-06，美术流水线）：三张和 Resume、Map、继续、设置是同一套，无尖刺。我本地去掉了 alpha<40 的淡雾，裁到高 256、四边 16 像素，覆盖了 `concept/lettering/` 的同名文件；`Assets/_Project/Art/UI/Lettering/` 等编辑器空出来再覆盖（guard 读不到播放状态），之后各章场景要重建才生效。
 - 状态：已下单（2026-11-06，美术流水线，大地图转总指挥批的单）。
 - 用户：「这个排版完全没法看」。Pause、Resume、Map 是一款，Settings、Achievements 是带尖刺的另一款，中文「成就」偏细偏飘。
 - 输出：`concept/lettering/ART-290/LT_pause_settings_en.png`、`LT_pause_achievements_en.png`、`LT_pause_achievements_zh.png`，透明底 PNG，高 256。先放这个子目录待审。审过我覆盖 `concept/lettering/` 和 `Assets/_Project/Art/UI/Lettering/` 的同名文件（不出 _v2，暂停菜单烘在各章场景里）。

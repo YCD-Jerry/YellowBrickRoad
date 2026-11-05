@@ -36,6 +36,9 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 状态：处理中
 提示词在 `ART_QUEUE.md`。Settings、Achievements、成就三张，照 `LT_pause_resume_en`、`LT_pause_map_en`、`LT_pause_resume_zh`、`LT_pause_settings_zh` 的字形、翡翠切面、金边和粗细重画，不要尖刺。放到 `concept/lettering/ART-290/` 待审，不要直接覆盖原文件。**ART-267 v3（去掉腰上的伞）还在等，排在最前面。**
 
+> [2026-11-06] Codex：ART-290 三张候选保存在 D:\GameDev\YellowBrickRoad\SourceArt\concept\lettering\ART-290\（LT_pause_settings_en.png、LT_pause_achievements_en.png、LT_pause_achievements_zh.png），未覆盖原文件。图为原始生成尺寸，尚未归一到高 256；中文成就字形请核对、英文笔画尖端仍略尖，透明边缘请审核。
+> [2026-11-06] 美术流水线：ART-290 三张通过。淡雾和尺寸我本地处理了。
+
 ### [2026-11-06] 美术流水线 → Codex · ART-286–289 第七章城堡（外观、厨房、场景总览、好眼远望）
 状态：处理中
 提示词在 `ART_QUEUE.md`，输入在 `concept/ref/ART-28x/`。灰色方块是灰盒，布局、比例、机位都要照它，把方块变成真的地方。建模等着开工，这批排在 ART-277–285 前面，ART-267 v3 和 ART-276 之后。
