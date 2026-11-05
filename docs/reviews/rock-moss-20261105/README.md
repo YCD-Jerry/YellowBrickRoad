@@ -28,3 +28,29 @@ World Scene Only，38 秒，预热列表 423 项，地块 md5 不变，这次运
 - 原因：地块后建，把这个 `.asset` 删了重建，子资源 ID 全换，先建的场景引用就断了。第二章的 plaza 和 old road 用 `_Tile` 路径分开，第四章没有。
 
 上文的连通结果在这次重建后依然有效：World Scene Only 不改地块。
+
+## 其余空网格逐个核实（11:16）
+
+上一节列的空网格，读代码加读场景文件的结论如下。没进 Play，没有看运行画面。
+
+| 对象 | 场景 | 结论 | 依据 |
+|---|---|---|---|
+| `HouseScar` | 序章 | 运行时生成，正常 | `TornadoCutscene.Play` → `Prepare()` → `m_Scar.sharedMesh = ScarMesh()`（`TornadoCutscene.cs:74,126`） |
+| `WingLeft/Right` ×6 | 第二章场景和地块 | 运行时生成，正常 | `CrowFlight.MakeWings`（Awake 和起飞时都调用）→ `Grid` 赋 `sharedMesh`（`CrowFlight.cs:68,83,115,220`） |
+| `WingLeft/Right` ×2 | 第五章 | 运行时生成，正常 | `StorkFlight.MakeWings`，同上（`StorkFlight.cs:47,62,94,188`） |
+| `Streams`、`Pool0`、`Pool1` | 第六章 | **真丢** | 见下 |
+
+**第六章街心喷泉 `EC_Fountain_Street` 的水真丢了（6 处）。** 上一节说它“大概是运行时生成”，是错的。
+
+- 丢了什么：`Furniture/EC_Fountain_Street/Water` 下的 `Streams`、`Pool0`、`Pool1` 三个网格，以及 `Crown`、`Mist`、`Splashes` 三个粒子的发射网格。
+- 原因：`OzProps6.cs:1201,1208` 把名字不是 `EC_CourtyardFountain` 的喷泉都当 `EC2_FountainStreet`，客房的 `EC_PerfumeFountain`（`OzProps6.cs:1434`）也走这条路。它后建，`OzProps6Water.cs:88-90` 把街心喷泉刚写好的 `EC2_FountainStreet_Water.asset` 删了重建，街心喷泉的引用全断。现在这份资源只有香水喷泉在用。
+- 影响：第六章不在 World 里（`WorldLayout` 只有 1 到 4 章），玩家走的就是这个单独场景。网格为空的部分画不出来；粒子发射网格为空时实际什么样没看过。
+- 已告诉建模会话（N-81 喷泉是它做的）。没有改代码。
+
+## 丢网格扫描进了重建脚本
+
+`scan/no_mesh_scan.cs` 扫 13 个场景（主菜单、序章到第六章的单独场景、四个地块、World），查 MeshFilter、SkinnedMeshRenderer、MeshCollider、粒子发射网格、粒子网格。代码运行时才生成的单列（`RoadPath` 的路、乌鸦和鹳的翅膀、龙卷风的 `m_Scar`），其余都算丢失。这次加上粒子才查出喷泉的 3 处发射网格，原来的扫描只看 MeshFilter。
+
+`scan/scan_step.sh` 退出码：0 没丢，2 有丢失，3 扫描本身没跑完（不会被当成干净）。`final_total.sh` 和 `world_once.sh` 都已调用；`scan/scan_lost.sh` 可单独跑，自己拿锁。这两个重建脚本只是加了这一步并过了语法检查，还没整个跑过。
+
+这次结果（`scan/result-20261105-1116.txt`）：共丢 102 处，第四章单独场景 96、第六章 6，其余 11 个场景没有。96 和 6 正好对得上已知的两处，说明扫描确实查得出来。第四章的 `_Tile` 修复和第六章喷泉修完后都要再扫一次。
