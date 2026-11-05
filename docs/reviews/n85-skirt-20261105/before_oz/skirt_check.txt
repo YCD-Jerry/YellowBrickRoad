@@ -1,0 +1,13 @@
+SkirtSpring: on
+Assets/_Project/Art/Characters/Dorothy/SK_DorothyOz.fbx: skirt verts 2036, skirt tris 2394, leg verts 2130
+Idle   (9.93s): 0 0 0 0 0 0 0 0   -> 0 poking vertices over 8 frames, deepest 0.0 cm (below the hem, fine: 0), highest ankle 0.10 m, lowest vertex -1.5 cm  [ ]
+Walk   (1.03s): 0 0 1(1.8cm) 0 0 0 1(1.8cm) 0   -> 2 poking vertices over 8 frames, deepest 1.8 cm (below the hem, fine: 17), highest ankle 0.21 m, lowest vertex -1.9 cm  [ front/knee:1 back/knee:1 ]
+Jog    (2.57s): 0 0 4(1.8cm) 0 3(2.1cm) 0 1(2.0cm) 0   -> 8 poking vertices over 8 frames, deepest 2.1 cm (below the hem, fine: 49), highest ankle 0.28 m, lowest vertex -2.7 cm  [ back/knee:4 front/knee:4 ]
+Run    (0.63s): 0 3(1.6cm) 180(7.9cm) 17(6.6cm) 2(2.7cm) 7(4.8cm) 216(10.1cm) 85(3.7cm)   -> 510 poking vertices over 8 frames, deepest 10.1 cm (below the hem, fine: 140), highest ankle 0.54 m, lowest vertex -2.0 cm  [ front/knee:3 side/shoe:458 front/shin:15 front/shoe:12 side/shin:2 back/shin:17 back/knee:3 ]
+KneelDown (1.17s): 0 0 0 0 2(0.5cm) 62(2.9cm) 239(7.3cm) 282(7.8cm)   -> 585 poking vertices over 8 frames, deepest 7.8 cm (below the hem, fine: 83), highest ankle 0.14 m, lowest vertex -21.3 cm  [ front/shin:24 front/shoe:553 front/knee:6 back/shin:2 ]
+ReachLoop (0.83s): 4(1.5cm) 4(1.5cm) 4(1.6cm) 6(1.6cm) 6(1.7cm) 6(1.8cm) 6(1.9cm) 6(1.9cm)   -> 42 poking vertices over 8 frames, deepest 1.9 cm (below the hem, fine: 118), highest ankle 0.13 m, lowest vertex -10.3 cm  [ front/shin:32 front/knee:10 ]
+KneelReachDown (0.83s): 4(1.5cm) 4(1.5cm) 4(1.6cm) 6(1.6cm) 6(1.7cm) 6(1.8cm) 6(1.9cm) 6(1.9cm)   -> 42 poking vertices over 8 frames, deepest 1.9 cm (below the hem, fine: 118), highest ankle 0.13 m, lowest vertex -10.3 cm  [ front/shin:32 front/knee:10 ]
+PullUp (1.00s): 8(2.1cm) 7(2.0cm) 3(2.2cm) 5(6.2cm) 85(7.7cm) 129(5.5cm) 150(5.3cm) 170(5.3cm)   -> 557 poking vertices over 8 frames, deepest 7.7 cm (below the hem, fine: 85), highest ankle 0.14 m, lowest vertex -7.0 cm  [ front/knee:6 front/shin:28 back/shin:10 front/shoe:507 back/knee:1 side/shoe:5 ]
+StandUpHolding (1.33s): 94(2.8cm) 102(5.9cm) 295(8.4cm) 3(0.5cm) 0 0 0 0   -> 494 poking vertices over 8 frames, deepest 8.4 cm (below the hem, fine: 57), highest ankle 0.15 m, lowest vertex -14.7 cm  [ front/shoe:456 front/knee:4 front/shin:33 back/shin:1 ]
+RideLion (1.00s): 26(10.9cm) 26(10.9cm) 26(10.9cm) 26(10.9cm) 26(10.9cm) 26(10.9cm) 26(10.9cm) 26(10.9cm)   -> 208 poking vertices over 8 frames, deepest 10.9 cm (below the hem, fine: 64), highest ankle 0.11 m, lowest vertex -0.3 cm  [ front/shin:88 front/knee:104 back/knee:16 ]
+TOTAL poking leg vertices: 2448

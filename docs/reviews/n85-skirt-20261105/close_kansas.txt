@@ -1,0 +1,11 @@
+Assets/_Project/Art/Characters/Dorothy/SK_DorothyKansas.fbx: 129 skinned bones, 64 chain bones
+cloth verts 1681, cloth tris 1488, leg verts 6840, leg edges 11349
+Walk            0 0 12 16  -> 28 leg edges through the cloth over 4 times; cloth's lowest 29.4 cm
+Jog             0 0 13 0  -> 13 leg edges through the cloth over 4 times; cloth's lowest 27.2 cm
+Run             0 0 0 78  -> 78 leg edges through the cloth over 4 times; cloth's lowest 26.1 cm
+KneelDown       0 8 0 113  -> 121 leg edges through the cloth over 4 times; cloth's lowest -11.6 cm
+ReachLoop       89 114 103 105  -> 411 leg edges through the cloth over 4 times; cloth's lowest -9.9 cm
+PullUp          7 27 95 7  -> 136 leg edges through the cloth over 4 times; cloth's lowest -9.1 cm
+StandUpHolding  87 3 29 20  -> 139 leg edges through the cloth over 4 times; cloth's lowest -19.7 cm
+RideLion        0 0 0 0  -> 0 leg edges through the cloth over 4 times; cloth's lowest 2.2 cm
+TOTAL 926

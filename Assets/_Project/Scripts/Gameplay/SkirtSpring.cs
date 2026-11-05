@@ -11,6 +11,10 @@ namespace YBR.Gameplay
     /// knee, shin and shoe points in that direction (plus a margin), at once when a leg pushes it, and springs back
     /// with a little overshoot when the leg goes away. Not Humanoid bones: the avatar and the clips are untouched.
     /// It installs itself on every figure whose skeleton has the skirt bones, so no builder needs to add it.
+    /// Dorothy (2026-11-05, N-85: kneeling, her legs came through a skirt like a steel plate) has chains instead, 16 around
+    /// her of 4 bones each (Skirt_C00_0.., figure_build.add_skirt_chains). A cone from the waist can't pass over a raised
+    /// knee; each chain is laid like a string down its own vertical plane: it leaves each joint at its rest angle or, if
+    /// a leg is in the way, along the tangent over the leg, and once past the leg it falls back and hangs from there.
     /// </summary>
     [DefaultExecutionOrder(100)]
     public class SkirtSpring : MonoBehaviour
@@ -38,6 +42,47 @@ namespace YBR.Gameplay
         Vector3 m_Down;                    // straight down in the Hips' space at rest
         Bone[] m_Bones;
         bool m_Ready;
+
+        const int k_ChainCount = 16, k_ChainSegments = 4;
+        const float k_ChainMargin = 0.02f;       // clearance between the cloth and the leg's surface, m
+        const float k_ChainMaxAngle = 95f * Mathf.Deg2Rad;   // a chain never lifts further than just past level
+        const float k_ChainGround = 0.02f;       // the hem stays this far above the figure's feet
+        const float k_ChainFloorAngle = 72f * Mathf.Deg2Rad; // on the ground it slides out this far and then folds under
+        const float k_ChainCover = 0.5f;         // how far beyond a leg a chain still feels it, as a share of the gap to the next chain
+        const float k_ChainNeighbour = 0.2f;     // how much a chain lifts with the higher of its neighbours
+        const float k_SwayPerSpeed = 0.1f;       // radians at the hem per m/s of the hips: the cloth trails when she moves
+        const float k_SwayMax = 0.35f;
+
+        struct Chain
+        {
+            public Transform[] T;
+            public Vector3 Head;                 // the first joint, in the Hips' space
+            public Vector3 Out;                  // outward horizontal direction, in the Hips' space
+            public Vector3[] RestDir;            // each bone's direction, in the Hips' space
+            public Quaternion[] RestRot;         // each bone's rotation relative to the Hips
+            public float[] Length, RestAngle, Angle, Speed;
+            public float Reach;                  // the first joint's distance out from the hips' axis
+            public float Sway, SwaySpeed;
+        }
+
+        Chain[] m_Chains;
+        float[,] m_ChainTarget;
+        Vector3[] m_Leg;                         // this frame's points along the legs
+        float[] m_LegRadius;
+        Vector3 m_LastHips;
+        Vector3 m_HipsVelocity;
+        bool m_HaveLastHips;
+
+        // (from, to, past the end by this share of the bone, radius at each end, spheres); the toes run on past their bone.
+        static readonly (HumanBodyBones a, HumanBodyBones b, float over, float r0, float r1, int n)[] k_LegBones =
+        {
+            (HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, 0f, 0.09f, 0.085f, 9),
+            (HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot, 0f, 0.075f, 0.055f, 9),
+            (HumanBodyBones.LeftFoot, HumanBodyBones.LeftToes, 0.8f, 0.065f, 0.05f, 5),
+            (HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, 0f, 0.09f, 0.085f, 9),
+            (HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot, 0f, 0.075f, 0.055f, 9),
+            (HumanBodyBones.RightFoot, HumanBodyBones.RightToes, 0.8f, 0.065f, 0.05f, 5),
+        };
 
         static readonly (HumanBodyBones a, HumanBodyBones b, float t, float radius)[] k_LegPoints =
         {
@@ -75,9 +120,14 @@ namespace YBR.Gameplay
         public static void InstallAll()
         {
             foreach (var animator in Object.FindObjectsByType<Animator>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                if (animator.GetComponent<SkirtSpring>() == null && FindDeep(animator.transform, k_Names[0]) != null)
+                if (animator.GetComponent<SkirtSpring>() == null && HasSkirt(animator.transform))
                     animator.gameObject.AddComponent<SkirtSpring>();
         }
+
+        /// <summary>The skirt bones of either kind (HandSkirtGuard installs itself on the same figures).</summary>
+        public static bool HasSkirt(Transform root) => FindDeep(root, k_Names[0]) != null || FindDeep(root, ChainBone(0, 0)) != null;
+
+        static string ChainBone(int chain, int segment) => $"Skirt_C{chain:00}_{segment}";
 
         static Transform FindDeep(Transform t, string name)
         {
@@ -106,6 +156,11 @@ namespace YBR.Gameplay
             var inv = Quaternion.Inverse(m_Hips.rotation);
             m_Down = inv * Vector3.down;
             var root = transform;
+            if (FindDeep(root, ChainBone(0, 0)) != null)
+            {
+                InitChains();
+                return;
+            }
             var outs = new[] { root.forward, -root.forward, -root.right, root.right };
             var skin = GetComponentInChildren<SkinnedMeshRenderer>();
             Vector3[] rest = null;
@@ -149,6 +204,62 @@ namespace YBR.Gameplay
             }
             System.Array.Resize(ref m_Bones, n);
             m_Ready = n > 0;
+        }
+
+        /// <summary>Reads the chains from the bind pose: their local transforms are not animated, so they are at rest now.</summary>
+        void InitChains()
+        {
+            int total = 0;
+            foreach (var (_, _, _, _, _, n) in k_LegBones)
+                total += n;
+            m_Leg = new Vector3[total + 2];      // and the two heels
+            m_LegRadius = new float[total + 2];
+            m_ChainTarget = new float[k_ChainCount, k_ChainSegments];
+            m_Chains = new Chain[k_ChainCount];
+            float scale = m_Hips.lossyScale.y;
+            for (int i = 0; i < k_ChainCount; i++)
+            {
+                var c = new Chain
+                {
+                    T = new Transform[k_ChainSegments],
+                    RestDir = new Vector3[k_ChainSegments],
+                    RestRot = new Quaternion[k_ChainSegments],
+                    Length = new float[k_ChainSegments],
+                    RestAngle = new float[k_ChainSegments],
+                    Angle = new float[k_ChainSegments],
+                    Speed = new float[k_ChainSegments],
+                };
+                var pose = Matrix4x4.identity;
+                var points = new Vector3[k_ChainSegments + 1];
+                for (int j = 0; j < k_ChainSegments; j++)
+                {
+                    c.T[j] = FindDeep(m_Hips, ChainBone(i, j));
+                    if (c.T[j] == null)
+                    {
+                        Debug.LogWarning($"[YBR] {name}: no skirt bone {ChainBone(i, j)}");
+                        m_Chains = null;
+                        return;
+                    }
+                    pose *= Matrix4x4.TRS(c.T[j].localPosition, c.T[j].localRotation, Vector3.one);
+                    points[j] = pose.GetColumn(3);
+                    c.RestRot[j] = pose.rotation;
+                }
+                // Nothing marks the last bone's end: it goes on as the bone before it did.
+                points[k_ChainSegments] = points[k_ChainSegments - 1] + (points[k_ChainSegments - 1] - points[k_ChainSegments - 2]);
+                c.Head = points[0];
+                c.Out = Vector3.ProjectOnPlane(points[k_ChainSegments], m_Down).normalized;
+                c.Reach = Vector3.ProjectOnPlane(points[0], m_Down).magnitude * scale;
+                for (int j = 0; j < k_ChainSegments; j++)
+                {
+                    var d = points[j + 1] - points[j];
+                    c.Length[j] = d.magnitude * scale;
+                    c.RestDir[j] = d.normalized;
+                    c.RestAngle[j] = c.Angle[j] = Mathf.Atan2(Vector3.Dot(d, c.Out), Vector3.Dot(d, m_Down));
+                }
+                m_Chains[i] = c;
+            }
+            m_Bones = new Bone[0];
+            m_Ready = true;
         }
 
         /// <summary>
@@ -204,6 +315,8 @@ namespace YBR.Gameplay
         {
             if (!m_Ready || depth <= 0f)
                 return 0f;
+            if (m_Chains != null)
+                return ChainExtraRadius(dir, depth);
             var hipsRot = m_Hips.rotation;
             var down = hipsRot * m_Down;
             dir = Vector3.ProjectOnPlane(dir, down).normalized;
@@ -221,7 +334,31 @@ namespace YBR.Gameplay
         }
 
         /// <summary>World height of the skirt bones' heads (the waist the cloth hangs from), or NaN.</summary>
-        public float WaistY => m_Ready && m_Bones.Length > 0 ? m_Bones[0].T.position.y : float.NaN;
+        public float WaistY => !m_Ready ? float.NaN : m_Chains != null ? m_Chains[0].T[0].position.y : m_Bones.Length > 0 ? m_Bones[0].T.position.y : float.NaN;
+
+        float ChainExtraRadius(Vector3 dir, float depth)
+        {
+            var hipsRot = m_Hips.rotation;
+            var down = hipsRot * m_Down;
+            dir = Vector3.ProjectOnPlane(dir, down).normalized;
+            float best = -2f, extra = 0f;
+            foreach (var c in m_Chains)
+            {
+                float along = Vector3.Dot(Vector3.ProjectOnPlane(hipsRot * c.Out, down).normalized, dir);
+                if (along <= best)
+                    continue;
+                best = along;
+                extra = 0f;
+                float left = depth;
+                for (int j = 0; j < k_ChainSegments && left > 0f; j++)
+                {
+                    float part = Mathf.Min(1f, left / Mathf.Max(1e-4f, c.Length[j] * Mathf.Cos(c.RestAngle[j])));
+                    extra += part * c.Length[j] * (Mathf.Sin(c.Angle[j]) - Mathf.Sin(c.RestAngle[j]));
+                    left -= c.Length[j] * Mathf.Cos(c.RestAngle[j]);
+                }
+            }
+            return Mathf.Max(0f, extra);
+        }
 
         void LateUpdate() => Step(Time.deltaTime, false);
 
@@ -232,6 +369,11 @@ namespace YBR.Gameplay
         {
             if (!m_Ready || m_Animator == null || !m_Animator.isActiveAndEnabled)
                 return;
+            if (m_Chains != null)
+            {
+                StepChains(dt, settle);
+                return;
+            }
             var hipsRot = m_Hips.rotation;
             var down = hipsRot * m_Down;
             for (int i = 0; i < m_Bones.Length; i++)
@@ -280,6 +422,156 @@ namespace YBR.Gameplay
 
                 var dir =Quaternion.AngleAxis(b.Angle - b.RestAngle, axis) * restDir;
                 b.T.rotation = Quaternion.FromToRotation(restDir, dir) * b.T.rotation;
+            }
+        }
+
+        void GatherLeg()
+        {
+            int n = 0;
+            foreach (var (a, b, over, r0, r1, count) in k_LegBones)
+            {
+                var ta = m_Animator.GetBoneTransform(a);
+                var tb = m_Animator.GetBoneTransform(b);
+                if (ta == null || tb == null)
+                {
+                    for (int i = 0; i < count; i++)
+                        m_LegRadius[n++] = -1f;
+                    continue;
+                }
+                var from = ta.position;
+                var span = (tb.position - from) * (1f + over);
+                for (int i = 0; i < count; i++)
+                {
+                    float t = i / (count - 1f);
+                    m_Leg[n] = from + span * t;
+                    m_LegRadius[n++] = Mathf.Lerp(r0, r1, t) + k_ChainMargin;
+                }
+            }
+            // The heels, which stand out behind the ankles' bones.
+            for (int side = 0; side < 2; side++)
+            {
+                var foot = m_Animator.GetBoneTransform(side == 0 ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot);
+                var toes = m_Animator.GetBoneTransform(side == 0 ? HumanBodyBones.LeftToes : HumanBodyBones.RightToes);
+                if (foot == null || toes == null)
+                {
+                    m_LegRadius[n++] = -1f;
+                    continue;
+                }
+                m_Leg[n] = foot.position + (foot.position - toes.position).normalized * 0.06f;
+                m_LegRadius[n++] = 0.065f + k_ChainMargin;
+            }
+        }
+
+        void StepChains(float dt, bool settle)
+        {
+            GatherLeg();
+            var hipsRot = m_Hips.rotation;
+            var down = Vector3.down;
+
+            if (settle || dt <= 0f || !m_HaveLastHips)
+                m_HipsVelocity = Vector3.zero;
+            else
+                m_HipsVelocity = Vector3.Lerp(m_HipsVelocity, (m_Hips.position - m_LastHips) / dt, Mathf.Clamp01(dt * 12f));
+            m_LastHips = m_Hips.position;
+            m_HaveLastHips = true;
+
+            // Each chain on its own: what the legs ask of it.
+            for (int i = 0; i < k_ChainCount; i++)
+            {
+                ref var c = ref m_Chains[i];
+                var o = Vector3.ProjectOnPlane(hipsRot * c.Out, down).normalized;
+                var side = Vector3.Cross(down, o);
+                var root = m_Hips.TransformPoint(c.Head);
+
+                // She moves one way, the hem trails the other.
+                float swayTarget = Mathf.Clamp(-Vector3.Dot(m_HipsVelocity, o) * k_SwayPerSpeed, -k_SwayMax, k_SwayMax);
+                if (settle)
+                {
+                    c.Sway = swayTarget;
+                    c.SwaySpeed = 0f;
+                }
+                else
+                {
+                    c.SwaySpeed += (m_Stiffness * 0.5f * (swayTarget - c.Sway) - m_Damping * 0.6f * c.SwaySpeed) * dt;
+                    c.Sway += c.SwaySpeed * dt;
+                }
+
+                float px = 0f, pd = 0f;
+                float left = 0f;
+                for (int j = 0; j < k_ChainSegments; j++)
+                    left += c.Length[j];
+                for (int j = 0; j < k_ChainSegments; j++)
+                {
+                    float a = c.RestAngle[j] + c.Sway * (j + 1f) / k_ChainSegments;
+                    float len = c.Length[j];
+                    for (int k = 0; k < m_Leg.Length; k++)
+                    {
+                        float r = m_LegRadius[k];
+                        if (r <= 0f)
+                            continue;
+                        var v = m_Leg[k] - root;
+                        float d = Vector3.Dot(v, down);
+                        float x = Vector3.Dot(v, o);
+                        float lat = Mathf.Abs(Vector3.Dot(v, side));
+                        float cover = r + (Mathf.Max(x, 0f) + c.Reach) * Mathf.Tan(Mathf.PI / k_ChainCount) * k_ChainCover;
+                        if (lat >= cover)
+                            continue;
+                        float rr = r * Mathf.Sqrt(1f - lat * lat / (cover * cover));
+                        float cx = x - px, cd = d - pd;
+                        float dist = Mathf.Sqrt(cx * cx + cd * cd);
+                        if (dist < 1e-5f || x + rr < px - 0.02f || cd < -rr || dist - rr > left)
+                            continue;                       // behind this joint, or further than the rest of the chain can reach
+                        float tangent = Mathf.Atan2(cx, cd) + (dist > rr ? Mathf.Asin(rr / dist) : Mathf.PI * 0.5f);
+                        if (tangent > a)
+                            a = tangent;
+                    }
+                    a = Mathf.Min(a, k_ChainMaxAngle);
+                    m_ChainTarget[i, j] = a;
+                    px += Mathf.Sin(a) * len;
+                    pd += Mathf.Cos(a) * len;
+                    left -= len;
+                }
+            }
+
+            // Neighbours lift a little with each other, so no chain stands alone; then the spring: out at once, back with a bounce.
+            for (int i = 0; i < k_ChainCount; i++)
+            {
+                ref var c = ref m_Chains[i];
+                for (int j = 0; j < k_ChainSegments; j++)
+                {
+                    float near = Mathf.Max(m_ChainTarget[(i + k_ChainCount - 1) % k_ChainCount, j], m_ChainTarget[(i + 1) % k_ChainCount, j]);
+                    float target = Mathf.Max(m_ChainTarget[i, j], Mathf.Lerp(m_ChainTarget[i, j], near, k_ChainNeighbour));
+                    if (settle || target >= c.Angle[j])
+                    {
+                        c.Angle[j] = target;
+                        c.Speed[j] = 0f;
+                    }
+                    else
+                    {
+                        c.Speed[j] += (m_Stiffness * (target - c.Angle[j]) - m_Damping * c.Speed[j]) * dt;
+                        c.Angle[j] = Mathf.Max(c.Angle[j] + c.Speed[j] * dt, target - 0.1f);
+                    }
+                }
+            }
+
+            // Pose the bones, top down.
+            float floor = transform.position.y + k_ChainGround;
+            for (int i = 0; i < k_ChainCount; i++)
+            {
+                ref var c = ref m_Chains[i];
+                var o = Vector3.ProjectOnPlane(hipsRot * c.Out, down).normalized;
+                var at = m_Hips.TransformPoint(c.Head);
+                for (int j = 0; j < k_ChainSegments; j++)
+                {
+                    float a = c.Angle[j], len = c.Length[j];
+                    float height = at.y - floor;
+                    if (height < len * Mathf.Cos(a) && height > 0f)
+                        a = Mathf.Max(a, Mathf.Min(Mathf.Acos(height / len), k_ChainFloorAngle));
+                    var dir = o * Mathf.Sin(a) + down * Mathf.Cos(a);
+                    var rest = hipsRot * c.RestDir[j];
+                    c.T[j].SetPositionAndRotation(at, Quaternion.FromToRotation(rest, dir) * hipsRot * c.RestRot[j]);
+                    at += dir * len;
+                }
             }
         }
     }

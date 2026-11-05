@@ -57,7 +57,7 @@ namespace YBR.Gameplay
         public static void InstallAll()
         {
             foreach (var animator in Object.FindObjectsByType<Animator>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                if (animator.GetComponent<HandSkirtGuard>() == null && FindDeep(animator.transform, "Skirt_Front") != null)
+                if (animator.GetComponent<HandSkirtGuard>() == null && SkirtSpring.HasSkirt(animator.transform))
                     animator.gameObject.AddComponent<HandSkirtGuard>();
         }
 

@@ -329,6 +329,79 @@ def add_skirt_bones(armature, body, hips, waist, hem, shell):
     bpy.ops.object.mode_set(mode="OBJECT")
 
 
+# Skirt chains (2026-11-05, N-85, the user: kneeling, her legs came through a skirt like a steel plate): four rigid bones can
+# only swing as a cone from the waist, so a raised knee always pierced it. Dorothy now has SKIRT_CHAINS chains around her of
+# SKIRT_SEGMENTS bones each, waist to hem; SkirtSpring lays each chain over the knee and lets it hang from there.
+SKIRT_CHAINS = 16
+SKIRT_SEGMENTS = 4
+
+
+def skirt_chain_name(i, j):
+    return f"Skirt_C{i:02d}_{j}"
+
+
+def add_skirt_chains(armature, hips, waist, hem, shell):
+    """Adds the chains under mixamorig:Hips, each following the skirt's measured surface (the outer fifth of it, so the
+    apron counts) at its own angle; +x is her left and angle 0, +y behind her. Returns the heights of the rows of joints."""
+    from mathutils import Vector as V
+    zs = [waist - 0.03 - (waist - 0.03 - hem) * j / SKIRT_SEGMENTS for j in range(SKIRT_SEGMENTS + 1)]
+    flat = [(c, math.atan2(c.y - hips.y, c.x - hips.x) % (2 * math.pi), ((c.x - hips.x) ** 2 + (c.y - hips.y) ** 2) ** 0.5) for _, c in shell]
+    inv = armature.matrix_world.inverted()
+    nodes = []
+    for i in range(SKIRT_CHAINS):
+        angle = 2 * math.pi * i / SKIRT_CHAINS
+        row = []
+        for z in zs:
+            near = sorted(r for c, t, r in flat if abs(c.z - z) <= 0.03 and abs((t - angle + math.pi) % (2 * math.pi) - math.pi) < math.pi / SKIRT_CHAINS)
+            row.append(near[int(len(near) * 0.8)] if near else None)
+        for j in range(len(row)):
+            if row[j] is None:
+                row[j] = next((row[k] for k in list(range(j, len(row))) + list(range(j, -1, -1)) if row[k] is not None), 0.15)
+        nodes.append([V((hips.x + r * math.cos(angle), hips.y + r * math.sin(angle), z)) for r, z in zip(row, zs)])
+    bpy.ops.object.select_all(action="DESELECT")
+    armature.select_set(True)
+    bpy.context.view_layer.objects.active = armature
+    bpy.ops.object.mode_set(mode="EDIT")
+    eb = armature.data.edit_bones
+    for i in range(SKIRT_CHAINS):
+        for j in range(SKIRT_SEGMENTS):
+            b = eb.new(skirt_chain_name(i, j))
+            b.head = inv @ nodes[i][j]
+            b.tail = inv @ nodes[i][j + 1]
+            b.roll = 0.0
+            b.parent = eb["mixamorig:Hips"] if j == 0 else eb[skirt_chain_name(i, j - 1)]
+            b.use_deform = True
+            b.use_connect = False
+    bpy.ops.object.mode_set(mode="OBJECT")
+    print(f"[figure_build] {SKIRT_CHAINS} x {SKIRT_SEGMENTS} skirt chains, joints at z {[round(z, 3) for z in zs]}")
+    return zs
+
+
+def skirt_chain_weights(c, hips, waist, zs):
+    """A shell point's weights: smoothly between the two chains either side of it and, near a joint, the two bones meeting
+    there; the Hips keep the cloth at the waist. {bone name: weight}."""
+    u = min(1.0, max(0.0, (waist - c.z) / SKIRT_BONE_BLEND))
+    u = u * u * (3 - 2 * u)
+    t = (math.atan2(c.y - hips.y, c.x - hips.x) % (2 * math.pi)) / (2 * math.pi) * SKIRT_CHAINS
+    i0 = int(t) % SKIRT_CHAINS
+    f = t - int(t)
+    f = f * f * (3 - 2 * f)
+    i1 = (i0 + 1) % SKIRT_CHAINS
+    s = max(0.0, min(SKIRT_SEGMENTS - 1e-4, (zs[0] - c.z) / (zs[0] - zs[-1]) * SKIRT_SEGMENTS))
+    k = int(s)
+    g = s - k
+    along = [(k, 1.0)]
+    if g < 0.3 and k > 0:
+        along = [(k, 0.5 + g / 0.6), (k - 1, 0.5 - g / 0.6)]
+    elif g > 0.7 and k < SKIRT_SEGMENTS - 1:
+        along = [(k, 0.5 + (1 - g) / 0.6), (k + 1, 0.5 - (1 - g) / 0.6)]
+    w = {"mixamorig:Hips": 1.0 - u}
+    for chain, cw in ((i0, 1 - f), (i1, f)):
+        for bone, bw in along:
+            w[skirt_chain_name(chain, bone)] = u * cw * bw
+    return w
+
+
 def narrow_skirt(body, hips, waist, knee_z, thighs, near, thigh_radius, shell, amount):
     """Draws the skirt shell in towards the hips' axis by up to `amount` (a fraction of its distance out) in the band
     her hands swing through: full from 4 cm below the hips to mid-thigh, smoothly to nothing at the waist and at the
@@ -373,7 +446,7 @@ def narrow_skirt(body, hips, waist, knee_z, thighs, near, thigh_radius, shell, a
     return out
 
 
-def skirt_weights(armature, body, floor=0.2, narrow=0.0):
+def skirt_weights(armature, body, floor=0.2, narrow=0.0, chains=False):
     """Re-weights the skirt shell of a Dorothy model, or the Witch's robe (bones mixamorig:*), from the waist down
     to `floor` m (the Witch's robe reaches 0.17 m, so hers goes to the ground; shoes are left out by their Foot/Toe
     weights). Returns (vertex count, waist z, hem z)."""
@@ -432,7 +505,11 @@ def skirt_weights(armature, body, floor=0.2, narrow=0.0):
     hem = min(c.z for _, c in shell)
     if narrow > 0:
         shell = narrow_skirt(body, hips, waist, knee_z, thighs, near, thigh_radius, shell, narrow)
-    skirt_bones = SKIRT_MODE == "bones"
+    skirt_bones = SKIRT_MODE == "bones" and not chains
+    zs = None
+    if chains:
+        zs = add_skirt_chains(armature, hips, waist, hem, shell)
+        groups.update({n: body.vertex_groups.new(name=n) for n in (skirt_chain_name(i, j) for i in range(SKIRT_CHAINS) for j in range(SKIRT_SEGMENTS))})
     if skirt_bones:
         add_skirt_bones(armature, body, hips, waist, hem, shell)
         groups.update({n: body.vertex_groups.get(n) or body.vertex_groups.new(name=n) for n in SKIRT_BONES})
@@ -450,7 +527,9 @@ def skirt_weights(armature, body, floor=0.2, narrow=0.0):
         shin = SKIRT_SHIN_BACK * back * below_knee
         for g in v.groups:
             body.vertex_groups[g.group].remove([v.index])
-        if skirt_bones:
+        if chains:
+            w = skirt_chain_weights(c, hips, waist, zs)
+        elif skirt_bones:
             # Each skirt bone takes the share in its direction (cos^2 over four directions 90 degrees apart
             # sums to 1); SkirtSpring swings the bones clear of the legs at run time. The bones pivot at the
             # waist, so the skirt moves with them as a rigid cone: all of it below a short blend at the waist
@@ -474,6 +553,59 @@ def skirt_weights(armature, body, floor=0.2, narrow=0.0):
             if val > 1e-4:
                 groups[n].add([v.index], val, "REPLACE")
     return len(shell), waist, hem
+
+
+STUMP_Y = -0.045   # the jacket's back lies in front of this between her shoulder blades (she stands a little forward of y = 0)
+
+
+def mend_citizen_f_back(body):
+    """N-110 (2026-11-05, the user: a woman with a hand growing out of her back): Tripo gave the townswoman a loose hand on
+    the end of a stump sticking 50 cm straight out between her shoulder blades. Both go. Works on the sized figure, metres;
+    she faces -y."""
+    import bmesh as _bm
+    mw = body.matrix_world
+    bm = _bm.new()
+    bm.from_mesh(body.data)
+    bm.verts.ensure_lookup_table()
+    seen = set()
+    hand = None
+    for v in bm.verts:
+        if v.index in seen:
+            continue
+        part, stack = [], [v]
+        seen.add(v.index)
+        while stack:
+            u = stack.pop()
+            part.append(u)
+            for e in u.link_edges:
+                w = e.other_vert(u)
+                if w.index not in seen:
+                    seen.add(w.index)
+                    stack.append(w)
+        if all((mw @ u.co).y > 0.15 and abs((mw @ u.co).x) < 0.1 and 1.15 < (mw @ u.co).z < 1.3 for u in part):
+            hand = part
+    if hand is None:
+        raise RuntimeError("CitizenF: the loose hand was not found")
+    _bm.ops.delete(bm, geom=hand, context="VERTS")
+    bm.verts.ensure_lookup_table()
+    pos = {v: mw @ v.co for v in bm.verts}
+    # The stump: everything standing behind the jacket between the shoulder blades. Its hole is closed with one face
+    # that takes a single texel of the plain jacket lower down; nothing on the jacket itself moves.
+    stump = [v for v, c in pos.items() if abs(c.x) < 0.13 and 1.12 < c.z < 1.34 and c.y > STUMP_Y]
+    uv = bm.loops.layers.uv.active
+    plain = min((v for v, c in pos.items() if -0.2 < c.y < STUMP_Y), key=lambda v: pos[v].x ** 2 + (pos[v].z - 1.05) ** 2)
+    colour = plain.link_loops[0][uv].uv.copy()
+    _bm.ops.delete(bm, geom=stump, context="VERTS")
+    edges = [e for e in bm.edges if e.is_boundary and abs((mw @ e.verts[0].co).x) < 0.2 and 1.05 < (mw @ e.verts[0].co).z < 1.4]
+    filled = _bm.ops.holes_fill(bm, edges=edges, sides=0)["faces"]
+    for f in filled:
+        for l in f.loops:
+            l[uv].uv = colour
+    bm.normal_update()
+    bm.to_mesh(body.data)
+    bm.free()
+    body.data.update()
+    print(f"[figure_build] CitizenF: hand removed ({len(hand)} vertices), stump gone ({len(stump)} vertices), {len(filled)} faces close the hole")
 
 
 def export(objects, path, armature=True):
@@ -512,11 +644,13 @@ def build(root, only=None):
             hat.location = hat.location * height
             print(f"[figure_build] {name} hat brim centre (Blender, m): {tuple(round(v * height, 4) for v in brim)}")
         bpy.context.view_layer.update()
+        if name == "CitizenF":
+            mend_citizen_f_back(body)
         if name.startswith("Dorothy") or name == "WitchNorth":
             # 2026-10-28: the Witch's robe was skinned to both legs and tore open between them when she walked
             # (Chapter 1 playtest); it gets Dorothy's skirt bones and SkirtSpring too.
             n, waist, hem = skirt_weights(armature, body, 0.0 if name == "WitchNorth" else 0.2,
-                                          0.0 if name == "WitchNorth" else SKIRT_NARROW)
+                                          0.0 if name == "WitchNorth" else SKIRT_NARROW, chains=name.startswith("Dorothy"))
             print(f"[figure_build] {name}: skirt re-weighted, {n} vertices, waist {waist:.3f} m, hem {hem:.3f} m")
 
         out = os.path.join(root, "Assets", "_Project", "Art", "Characters", unity_folder)
