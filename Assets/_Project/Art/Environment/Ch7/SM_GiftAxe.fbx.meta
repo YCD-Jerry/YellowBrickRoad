@@ -114,6 +114,71 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: C7_Straw
     second: {fileID: 2100000, guid: 896b27375844dbd4aadffb6cdb494243, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C7_StrawDark
+    second: {fileID: 2100000, guid: b4afb12da752357488df3d73d30da9da, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_TallTree_Bark
+    second: {fileID: 2100000, guid: 24bb1b662e9898349a72ac502a6d589a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_TallTree_Cut
+    second: {fileID: 2100000, guid: 4691b862bc163d348aa3f6ddd0291e1f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_TallTree_Leaf
+    second: {fileID: 2100000, guid: 29d887f64e85085418e1ee91a232e712, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Waste_A
+    second: {fileID: 2100000, guid: 092c279136be4d14c89b46ac0a2949fa, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Waste_B
+    second: {fileID: 2100000, guid: 0c6bfea59bc4f7b43ad0cbe3967d4324, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Waste_C
+    second: {fileID: 2100000, guid: dfa6fc93c3e12fa4ca2e9d429193f541, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Waste_D
+    second: {fileID: 2100000, guid: 62f17f6ba7ab0b74fadb6570ecb87f64, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Waste_E
+    second: {fileID: 2100000, guid: 31eb1fc23e3a19241affb7179f0b29bd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Waste_Sharp
+    second: {fileID: 2100000, guid: 363cdd2cf33587245aa5860a714a1527, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Waste_Stones
+    second: {fileID: 2100000, guid: 2553f95002fd81245beb922a65ae8629, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_mat_2efba37c
+    second: {fileID: 2100000, guid: b563c0d1ebd87854f9a1f6e53c8db433, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_mat_3a34a5fd
+    second: {fileID: 2100000, guid: cdbd2fc4626f38d4a8546f2d98725721, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0

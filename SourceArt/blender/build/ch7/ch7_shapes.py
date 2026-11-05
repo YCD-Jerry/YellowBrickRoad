@@ -9,7 +9,7 @@ import ec_kit
 from ec_kit import MB, P, lathe
 
 # Slot names in the FBX; Ch7PropArt.cs makes a material for each.
-SLOTS = ["C7_Gold", "C7_GoldAged", "C7_Silver", "C7_Iron", "C7_Steel", "C7_Brass", "C7_Oak", "C7_Ash", "C7_Ebony", "C7_Cloth", "C7_Stone", "C7_Slate", "C7_Rope", "C7_Straw",
+SLOTS = ["C7_Gold", "C7_GoldAged", "C7_Silver", "C7_Iron", "C7_Steel", "C7_Brass", "C7_Oak", "C7_Ash", "C7_Ebony", "C7_Cloth", "C7_Stone", "C7_Slate", "C7_Rope", "C7_Straw", "C7_StrawDark",
          "C7_Leather", "C7_Silk", "C7_Rag", "C7_Fur", "C7_Dark", "C7_Diamond", "C7_Ruby", "C7_Emerald"]
 for _slot in SLOTS:
     if _slot not in ec_kit.M:

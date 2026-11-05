@@ -7,6 +7,7 @@ namespace YBR.EditorTools
     /// <summary>
     /// Chapter 7's props (SourceArt/blender/build/ch7/ch7_props.py): their materials and how their FBX import. Kept apart from Ch7Builder, which places them.
     /// Every texture follows the mesh's UVs (in metres, from box_uv in ch7_props.py), never the world's tile, which would swim on what moves.
+    /// Waste/ is the rock country (ch7_waste.py), Tree/ the one tall tree (ch7_tree.py), Wrecks/ the Scarecrow's empty clothes and the Tin Woodman thrown down (ch7_wrecks.py, on the characters' own materials).
     /// </summary>
     public static class Ch7PropArt
     {
@@ -15,6 +16,11 @@ namespace YBR.EditorTools
         const string k_Wood = "Assets/_Project/Art/Environment/Ch0/Textures/T_WoodGrain.png";
         const string k_Cloth = "Assets/_Project/Art/Environment/Ch6/City/T_EC_Cloth_BaseColor.png";
         const string k_Veins = "Assets/_Project/Art/Environment/Ch6/City/T_EC_Veins_BaseColor.png";
+        const string k_WasteDir = Dir + "/Waste";
+        const string k_TreeDir = Dir + "/Tree";
+        const string k_FigureMaterials = "Assets/_Project/Art/Graybox/Materials";
+        // Their pictures are already graded to the Winkies' pale ochre (ch7_waste.py); this is only for tuning them to the land.
+        static readonly Color k_RockTint = Color.white;
 
         // Slot, colour (the look-dev's, linear; with a texture, what multiplies it), metallic, smoothness, texture, metres per tile.
         static readonly (string slot, Color color, float metal, float smooth, string map, float metres)[] k_Slots =
@@ -32,7 +38,8 @@ namespace YBR.EditorTools
             ("C7_Stone", new Color(0.3f, 0.28f, 0.24f), 0f, 0.12f, k_Veins, 1.4f),
             ("C7_Slate", new Color(0.08f, 0.09f, 0.1f), 0f, 0.3f, k_Veins, 0.8f),
             ("C7_Rope", new Color(0.44f, 0.34f, 0.19f), 0f, 0.08f, null, 1f),
-            ("C7_Straw", new Color(0.72f, 0.57f, 0.24f), 0f, 0.14f, null, 1f),
+            ("C7_Straw", new Color(1f, 0.72f, 0.26f), 0f, 0.14f, null, 1f),
+            ("C7_StrawDark", new Color(0.56f, 0.4f, 0.14f), 0f, 0.1f, null, 1f),
             ("C7_Leather", new Color(0.15f, 0.08f, 0.04f), 0f, 0.42f, null, 1f),
             ("C7_Silk", new Color(0.3f, 0.02f, 0.04f), 0f, 0.5f, null, 1f),
             ("C7_Rag", new Color(0.74f, 0.58f, 0.12f), 0f, 0.1f, k_Cloth, 0.12f),
@@ -51,6 +58,15 @@ namespace YBR.EditorTools
             var materials = new Dictionary<string, Material>();
             foreach (var entry in k_Slots)
                 materials[entry.slot] = GetOrCreate(entry.slot, entry.color, entry.metal, entry.smooth, entry.map, entry.metres);
+            foreach (string tag in new[] { "A", "B", "C", "D", "E", "Stones" })
+                materials["M_Waste_" + tag] = Scan("M_Waste_" + tag, $"{k_WasteDir}/T_Waste_{tag}_BaseColor.jpg", $"{k_WasteDir}/T_Waste_{tag}_Normal.png");
+            materials["M_Waste_Sharp"] = SharpRock();
+            materials["M_TallTree_Bark"] = TreeMaterial("M_TallTree_Bark", $"{k_TreeDir}/T_TallTree_Bark_BaseColor.jpg", $"{k_TreeDir}/T_TallTree_Bark_Normal.jpg", new Color(0.86f, 0.8f, 0.7f), 0.08f);
+            materials["M_TallTree_Cut"] = TreeMaterial("M_TallTree_Cut", k_Wood, null, new Color(1f, 0.82f, 0.56f), 0.1f);
+            materials["M_TallTree_Leaf"] = TreeLeaves();
+            // The wrecks are the characters' own meshes and pictures: the characters' own materials (Ch1Builder.FigureMaterial), by the Tripo slot names they came with.
+            materials["tripo_mat_2efba37c"] = AssetDatabase.LoadAssetAtPath<Material>($"{k_FigureMaterials}/M_Scarecrow.mat");
+            materials["tripo_mat_3a34a5fd"] = AssetDatabase.LoadAssetAtPath<Material>($"{k_FigureMaterials}/M_TinWoodman.mat");
             AssetDatabase.SaveAssets();
 
             foreach (string guid in AssetDatabase.FindAssets("t:Model", new[] { Dir }))
@@ -70,6 +86,111 @@ namespace YBR.EditorTools
                 importer.SaveAndReimport();
             }
             Debug.Log("[YBR] Chapter 7 props imported.");
+        }
+
+        static Material Lit(string slot, Shader shader)
+        {
+            string path = $"{k_MaterialDir}/{slot}.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(shader);
+                AssetDatabase.CreateAsset(material, path);
+            }
+            material.shader = shader;
+            material.enableInstancing = true;
+            return material;
+        }
+
+        static Texture2D Normal(string path)
+        {
+            if (AssetImporter.GetAtPath(path) is TextureImporter importer && importer.textureType != TextureImporterType.NormalMap)
+            {
+                importer.textureType = TextureImporterType.NormalMap;
+                importer.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        }
+
+        /// <summary>A scanned boulder on its own picture and normals: they are the same scan, so they follow its UVs.</summary>
+        static Material Scan(string slot, string map, string normal)
+        {
+            var material = Lit(slot, Shader.Find("Universal Render Pipeline/Lit"));
+            material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(map));
+            material.SetColor("_BaseColor", k_RockTint);
+            material.SetTexture("_BumpMap", Normal(normal));
+            material.SetFloat("_BumpScale", 1f);
+            material.EnableKeyword("_NORMALMAP");
+            material.SetFloat("_Smoothness", 0.12f);
+            material.SetFloat("_Metallic", 0f);
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        /// <summary>The blades of rock: they have no scan of their own, and they never move, so the cliff's picture tiles over them by the world's metres, and their baked shade takes the rest.</summary>
+        static Material SharpRock()
+        {
+            var material = Lit("M_Waste_Sharp", Shader.Find("YBR/OzCityStone"));
+            material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{k_WasteDir}/T_Waste_Sharp_BaseColor.jpg"));
+            material.SetTextureScale("_BaseMap", Vector2.one);
+            material.SetColor("_BaseColor", k_RockTint);
+            material.SetFloat("_TileSize", 2.2f);
+            material.SetTexture("_BumpMap", Normal($"{k_WasteDir}/T_Waste_Sharp_Normal.jpg"));
+            material.SetFloat("_BumpScale", 1.2f);
+            material.SetFloat("_Smoothness", 0.14f);
+            material.SetFloat("_Metallic", 0f);
+            material.SetFloat("_Fade", 0.5f);
+            material.SetFloat("_Pale", 0f);
+            material.SetFloat("_Breakup", 0f);
+            material.SetColor("_Emission", Color.black);
+            material.SetColor("_Glow", Color.black);
+            material.SetFloat("_Ao", 1f);
+            material.SetColor("_Lift", new Color(0.05f, 0.05f, 0.05f, 0f));
+            material.SetFloat("_FogAmount", 1f);
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        /// <summary>The tree's wood moves with its leaves in the same wind (OzWind.hlsl), or the leaves would come away from it.</summary>
+        static Material TreeMaterial(string slot, string map, string normal, Color tint, float smooth)
+        {
+            var material = Lit(slot, Shader.Find("YBR/OzFoliage"));
+            material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(map));
+            material.SetColor("_BaseColor", tint);
+            if (normal != null)
+            {
+                material.SetTexture("_BumpMap", Normal(normal));
+                material.SetFloat("_BumpScale", 1f);
+                material.EnableKeyword("_NORMALMAP");
+            }
+            material.SetFloat("_Smoothness", smooth);
+            material.SetFloat("_Metallic", 0f);
+            material.EnableKeyword("_WIND_TREE");
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        static Material TreeLeaves()
+        {
+            string map = $"{k_TreeDir}/T_TallTree_Leaf.png";
+            // Smaller mips keep as many leaf pixels over the cut-off as the full picture has, or a far crown thins into speckles (ForestPlanting does the same).
+            if (AssetImporter.GetAtPath(map) is TextureImporter importer && (!importer.alphaIsTransparency || !importer.mipMapsPreserveCoverage))
+            {
+                importer.alphaIsTransparency = true;
+                importer.mipmapEnabled = true;
+                importer.mipMapsPreserveCoverage = true;
+                importer.alphaTestReferenceValue = 0.5f;
+                importer.wrapMode = TextureWrapMode.Clamp;
+                importer.SaveAndReimport();
+            }
+            var material = TreeMaterial("M_TallTree_Leaf", map, null, Color.white, 0.12f);
+            material.SetFloat("_AlphaClip", 1f);
+            material.SetFloat("_Cutoff", 0.5f);
+            material.EnableKeyword("_ALPHATEST_ON");
+            material.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Off);
+            material.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
+            EditorUtility.SetDirty(material);
+            return material;
         }
 
         static Material GetOrCreate(string slot, Color color, float metal, float smooth, string map, float metres)

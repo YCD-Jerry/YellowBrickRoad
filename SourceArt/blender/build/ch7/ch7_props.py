@@ -16,7 +16,7 @@ import ec_blend as B
 import ec_kit
 from ec_city import bake_ao
 from ch7_treasure import (gift_axe, gift_bracelet, gift_collar_lion, gift_collar_toto, gift_oil_can, gift_stick, golden_cap, monkey_chain, monkey_ruff, silver_whistle, winkie_spear, witch_umbrella)
-from ch7_yard import (BUCKET_Z, DRUM_Z, castle_well, lion_cage, lion_cage_door, lion_cage_lock, well_bucket, well_drum)
+from ch7_yard import (BUCKET_Z, DRUM_Z, castle_well, lion_cage, lion_cage_door, lion_cage_lock, lion_harness, straw_spill, well_bucket, well_drum, witch_tub)
 
 # name: [(object, builder, location)], occlusion distance, close-up (centre, size) or None
 PARTS = {
@@ -36,13 +36,16 @@ PARTS = {
     "SM_LionCageDoor": ([("SM_LionCageDoor", lion_cage_door, (0, 0, 0))], 0.15, None),
     "SM_LionCageLock": ([("SM_LionCageLock", lion_cage_lock, (0, 0, 0))], 0.03, None),
     "SM_CastleWell": ([("Well", castle_well, (0, 0, 0)), ("WellDrum", well_drum, (0, 0, DRUM_Z)), ("WellBucket", well_bucket, (0, 0, BUCKET_Z))], 0.5, ((0.3, -0.5, 1.5), 0.9)),
+    "SM_StrawSpill": ([("SM_StrawSpill", straw_spill, (0, 0, 0))], 0.1, ((0.0, -0.3, 0.2), 0.7)),
+    "SM_LionHarness": ([("SM_LionHarness", lion_harness, (0, 0, 0))], 0.1, ((0.45, -0.1, 0.05), 0.5)),
+    "SM_WitchTub": ([("SM_WitchTub", witch_tub, (0, 0, 0))], 0.25, ((0.55, -0.3, 0.4), 0.5)),
 }
 
 # base colour, metallic, roughness: stand-ins for what Ch7PropArt.cs makes on YBR/OzCityStone.
 LOOK = {"C7_Gold": ((1.0, 0.66, 0.22), 1.0, 0.26), "C7_GoldAged": ((0.5, 0.29, 0.07), 1.0, 0.42), "C7_Silver": ((0.93, 0.93, 0.95), 1.0, 0.16), "C7_Iron": ((0.075, 0.072, 0.075), 0.75, 0.52),
         "C7_Steel": ((0.6, 0.6, 0.62), 1.0, 0.3), "C7_Brass": ((0.78, 0.55, 0.2), 1.0, 0.34), "C7_Oak": ((0.27, 0.16, 0.08), 0.0, 0.62), "C7_Ash": ((0.5, 0.38, 0.23), 0.0, 0.6),
         "C7_Ebony": ((0.025, 0.02, 0.018), 0.0, 0.22), "C7_Cloth": ((0.035, 0.035, 0.04), 0.0, 0.72), "C7_Stone": ((0.3, 0.28, 0.24), 0.0, 0.85), "C7_Slate": ((0.08, 0.09, 0.1), 0.0, 0.62),
-        "C7_Rope": ((0.44, 0.34, 0.19), 0.0, 0.9), "C7_Straw": ((0.72, 0.57, 0.24), 0.0, 0.85), "C7_Leather": ((0.15, 0.08, 0.04), 0.0, 0.55), "C7_Silk": ((0.3, 0.02, 0.04), 0.0, 0.45),
+        "C7_Rope": ((0.44, 0.34, 0.19), 0.0, 0.9), "C7_Straw": ((0.9, 0.7, 0.28), 0.0, 0.85), "C7_StrawDark": ((0.56, 0.4, 0.14), 0.0, 0.9), "C7_Leather": ((0.15, 0.08, 0.04), 0.0, 0.55), "C7_Silk": ((0.3, 0.02, 0.04), 0.0, 0.45),
         "C7_Rag": ((0.74, 0.58, 0.12), 0.0, 0.9), "C7_Fur": ((0.86, 0.82, 0.72), 0.0, 0.92), "C7_Dark": ((0.008, 0.008, 0.008), 0.0, 0.8), "C7_Diamond": ((0.95, 0.97, 1.0), 0.7, 0.04),
         "C7_Ruby": ((0.62, 0.015, 0.05), 0.35, 0.06), "C7_Emerald": ((0.02, 0.45, 0.17), 0.35, 0.06)}
 

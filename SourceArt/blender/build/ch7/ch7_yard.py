@@ -315,3 +315,307 @@ def well_bucket(name):
     for sign in (-1, 1):
         cuboid(mb, sign * 0.153 - 0.006, sign * 0.153 + 0.006, -0.021, 0.021, -0.215, -0.16, "C7_Iron", 0.002)
     return mb
+
+
+# ---------------------------------------------------------------- What was pulled out of the Scarecrow
+
+def straw_spill(name):
+    """Book XII: they 'pulled all of the straw out of his clothes and head'. A heap as it fell under the tree, 1.8 x 1.3 m and 0.42 high, thrown wider at the edges. Origin on the ground under its middle."""
+    mb = MB(name)
+    rng = random.Random(61)
+    RX, RY, H = 0.9, 0.65, 0.42
+
+    def height(x, y):
+        d = (x / RX) ** 2 + (y / RY) ** 2
+        lump = 1.0 + 0.16 * sin(x * 7.0 + 1.0) * cos(y * 9.0 + 0.4)
+        return H * max(0.0, 1.0 - d) ** 0.7 * lump
+
+    # The heap's dark inside, under what lies on it.
+    n, rings_ = 24, 9
+    grid = [[mb.v(RX * (j + 1) / rings_ * 0.97 * cos(tau * i / n), RY * (j + 1) / rings_ * 0.97 * sin(tau * i / n), height(RX * (j + 1) / rings_ * 0.97 * cos(tau * i / n), RY * (j + 1) / rings_ * 0.97 * sin(tau * i / n)) * 0.95 - 0.004) for i in range(n)] for j in range(rings_)]
+    top = mb.v(0.0, 0.0, height(0.0, 0.0) * 0.95)
+    for i in range(n):
+        i1 = (i + 1) % n
+        mb.face([grid[0][i], grid[0][i1], top], "C7_StrawDark", smooth=True)
+        for j in range(rings_ - 1):
+            mb.face([grid[j + 1][i], grid[j + 1][i1], grid[j][i1], grid[j][i]], "C7_StrawDark", smooth=True)
+
+    def blade(x, y, z, way, length, wide, droop, mat):
+        dx, dy, dz = way
+        path = []
+        for k in range(4):
+            t = (k / 3 - 0.5) * length
+            px, py = x + dx * t, y + dy * t
+            path.append((px, py, max(0.003, z + dz * t - droop * (2.0 * k / 3 - 1.0) ** 2)))
+        tube(mb, path, [(-wide, -0.0016), (wide, -0.0016), (0.0, 0.003)], mat, caps=False, up=(0.0, 0.0, 1.0))
+
+    # What lies on the heap, more of it the higher up, every way.
+    for _ in range(3400):
+        a, r = rng.random() * tau, rng.random() ** 0.55
+        x, y = RX * r * cos(a), RY * r * sin(a)
+        z = height(x, y) + rng.uniform(0.0, 0.03)
+        d = rng.random() * tau
+        length = rng.uniform(0.14, 0.36)
+        tilt = rng.uniform(-0.3, 0.3)
+        blade(x, y, z, (cos(d), sin(d), tilt), length, rng.uniform(0.0035, 0.007), rng.uniform(0.0, 0.03), "C7_Straw" if rng.random() < 0.82 else "C7_StrawDark")
+    # And what was thrown wide of it, on the ground.
+    for _ in range(620):
+        a, r = rng.random() * tau, rng.uniform(0.9, 1.9) ** 1.0
+        x, y = RX * r * cos(a), RY * r * sin(a)
+        d = rng.random() * tau
+        blade(x, y, 0.008 + rng.random() * 0.006, (cos(d), sin(d), 0.0), rng.uniform(0.12, 0.34), rng.uniform(0.0035, 0.007), -0.004, "C7_Straw")
+    return mb
+
+
+# ---------------------------------------------------------------- Item 9: the harness the Lion wouldn't wear, the tub the Witch never used
+
+def spline(ctrl, per=10):
+    """A smooth line through its points (Catmull-Rom)."""
+    pts = [ctrl[0]] + list(ctrl) + [ctrl[-1]]
+    out = []
+    for i in range(1, len(pts) - 2):
+        p0, p1, p2, p3 = pts[i - 1], pts[i], pts[i + 1], pts[i + 2]
+        for k in range(per):
+            t = k / per
+            out.append(tuple(0.5 * (2 * p1[c] + (p2[c] - p0[c]) * t + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t * t + (3 * p1[c] - p0[c] - 3 * p2[c] + p3[c]) * t * t * t) for c in range(3)))
+    out.append(tuple(ctrl[-1]))
+    return out
+
+
+def ribbon(mb, pts, half, thick, mat, taper=0.0):
+    """A leather strap along a line, its flat side up however the line turns: top, bottom, two edges and two ends. `taper`: the last metres round off to a tip."""
+    n = len(pts)
+    run = [0.0]
+    for i in range(1, n):
+        run.append(run[-1] + sqrt(sum((pts[i][c] - pts[i - 1][c]) ** 2 for c in range(3))))
+    rows = []
+    for i, q in enumerate(pts):
+        a, b = pts[max(0, i - 1)], pts[min(n - 1, i + 1)]
+        tx, ty = b[0] - a[0], b[1] - a[1]
+        length = hypot(tx, ty) or 1.0
+        sx, sy = ty / length, -tx / length
+        h = half
+        if taper:
+            left = run[-1] - run[i]
+            if left < taper:
+                h = half * sqrt(max(0.0, 1.0 - (1.0 - left / taper) ** 2)) + 0.002
+        rows.append([mb.v(q[0] + sx * h, q[1] + sy * h, q[2] + thick), mb.v(q[0] - sx * h, q[1] - sy * h, q[2] + thick), mb.v(q[0] - sx * h, q[1] - sy * h, q[2]), mb.v(q[0] + sx * h, q[1] + sy * h, q[2])])
+    for i in range(n - 1):
+        for k in range(4):
+            k1 = (k + 1) % 4
+            mb.face([rows[i][k1], rows[i][k], rows[i + 1][k], rows[i + 1][k1]], mat)
+    mb.face(rows[0], mat)
+    mb.face(rows[-1][::-1], mat)
+    return rows
+
+
+def strap_sides(pts):
+    out = []
+    for i, q in enumerate(pts):
+        a, b = pts[max(0, i - 1)], pts[min(len(pts) - 1, i + 1)]
+        tx, ty = b[0] - a[0], b[1] - a[1]
+        length = hypot(tx, ty) or 1.0
+        out.append((ty / length, -tx / length))
+    return out
+
+
+def stitched(mb, pts, half, thick, mat="C7_Leather"):
+    """A strap with its two lines of pale waxed stitching just inside the edges."""
+    ribbon(mb, pts, half, thick, mat)
+    sides = strap_sides(pts)
+    for way in (1, -1):
+        rail = [(q[0] + s_[0] * way * (half - 0.005), q[1] + s_[1] * way * (half - 0.005), q[2] + thick + 0.0012) for q, s_ in zip(pts, sides)]
+        ribbon(mb, rail, 0.0014, 0.0008, "C7_Rope")
+
+
+def lion_harness(name):
+    """Book XII: 'she meant to harness him like a horse', to draw her chariot, and he roared at her and she ran and shut the gate. So it lies as she dropped it. A heavy draught collar for a neck that size, teardrop-shaped with its roll and stuffed lining; ash hames tipped in brass with their rings; the back pad with its two terrets; the traces, the reins, and a bridle with a brass bit she never got near his mouth. Origin on the ground under the collar's middle; the traces run to +y."""
+    mb = MB(name)
+    rng = random.Random(9)
+
+    def edge(th, grow=0.0):
+        """The collar's line: narrow at its top, which lies towards -y, wide at its foot."""
+        w = 0.42 * (1.0 + 0.2 * sin(th)) + grow
+        return (w * cos(th), (0.56 + grow) * sin(th))
+
+    # The lining: a fat stuffed roll, quilted across in sections.
+    seg, sides = 96, 14
+    z0 = 0.085
+    lining, roll = [], []
+    for i in range(seg):
+        th = tau * i / seg
+        quilt = 1.0 - 0.1 * abs(cos(th * 8.0)) ** 8
+        cx, cy = edge(th)
+        nx, ny = cos(th), sin(th)
+        row = []
+        for k in range(sides):
+            a = tau * k / sides
+            row.append(mb.v(cx + nx * 0.078 * quilt * cos(a), cy + ny * 0.078 * quilt * cos(a), z0 + 0.085 * quilt * sin(a)))
+        lining.append(row)
+        # The outer roll: hard leather round its edge, the hames seat against it.
+        cx, cy = edge(th, 0.082)
+        row = []
+        for k in range(10):
+            a = tau * k / 10
+            row.append(mb.v(cx + nx * 0.034 * cos(a), cy + ny * 0.034 * cos(a), z0 + 0.014 + 0.042 * sin(a)))
+        roll.append(row)
+    for rows, n, mat in ((lining, sides, "C7_Rope"), (roll, 10, "C7_Leather")):
+        for i in range(seg):
+            i1 = (i + 1) % seg
+            for k in range(n):
+                k1 = (k + 1) % n
+                mb.face([rows[i][k], rows[i1][k], rows[i1][k1], rows[i][k1]], mat, smooth=True)
+    # The stitches across the quilting.
+    for i in range(16):
+        th = tau * (i + 0.5) / 16
+        cx, cy = edge(th)
+        stud(mb, (cx, cy, z0 + 0.083), (0.0, 0.0, 1.0), 0.009, "C7_Brass", 6)
+
+    pull = {}
+    # The hames: a pair of bent ash bars seated in the roll, their tops going on past the collar's top, tipped in brass; a trace ring on each.
+    for side in (1, -1):
+        ctrl = [(side * cos(th) * (0.42 * (1.0 + 0.2 * sin(th)) + 0.098), (0.56 + 0.098) * sin(th), z0 + 0.052) for th in (0.95, 0.55, 0.1, -0.35, -0.8, -1.2)]
+        tip = ctrl[-1]
+        ctrl += [(tip[0] + side * 0.004, tip[1] - 0.13, z0 + 0.06), (tip[0] + side * 0.05, tip[1] - 0.26, z0 + 0.075)]
+        path = spline(ctrl, 7)
+        m = len(path)
+        tube(mb, path, circle(0.021, 9), "C7_Ash", scale=lambda i, n_: (1.0 - 0.26 * (i / (n_ - 1)) ** 2,) * 2, caps=True)
+        ball(mb, path[-1], 0.03, "C7_Brass", 12, 7)
+        tube(mb, path[-6:-3], circle(0.0225, 9), "C7_Brass")
+        tube(mb, path[:3], circle(0.0225, 9), "C7_Brass")
+        ball(mb, path[0], 0.025, "C7_Brass", 10, 6)
+        # A plate where the trace pulls, and its ring.
+        at = path[14]
+        cuboid(mb, at[0] - 0.024, at[0] + 0.024, at[1] - 0.04, at[1] + 0.04, at[2] + 0.014, at[2] + 0.024, "C7_Brass", 0.003)
+        torus(mb, (at[0] + side * 0.05, at[1], at[2]), (0.0, 0.0, 1.0), 0.032, 0.032, 0.0065, "C7_Brass", 18, 6)
+        pull[side] = (at[0] + side * 0.082, at[1], at[2] - 0.005)
+
+    def buckle(at, way, half):
+        """A brass frame, its bar and tongue, and the leather keeper beyond it."""
+        c, s_ = way
+        mb.push(frame(at, (0.0, 0.0, 1.0), (c, s_, 0.0)))
+        l, w_ = half * 0.85, half + 0.009
+        for x0, x1, y0, y1 in ((-l, l, w_, w_ + 0.008), (-l, l, -w_ - 0.008, -w_), (-l - 0.008, -l, -w_ - 0.008, w_ + 0.008), (l, l + 0.008, -w_ - 0.008, w_ + 0.008)):
+            cuboid(mb, x0, x1, y0, y1, 0.002, 0.012, "C7_Brass", 0.002)
+        cuboid(mb, -0.004, 0.004, -w_, w_, 0.006, 0.012, "C7_Brass", 0.002)
+        cuboid(mb, 0.0, l + 0.012, -0.003, 0.003, 0.012, 0.016, "C7_Brass", 0.001)
+        cuboid(mb, l + 0.02, l + 0.044, -half - 0.004, half + 0.004, 0.0, 0.012, "C7_Leather", 0.002)
+        mb.pop()
+
+    def holes(path, every=2, count=5, half=0.0):
+        """The punched holes towards a strap's end."""
+        for i in range(count):
+            q = path[-4 - i * every]
+            stud(mb, (q[0], q[1], q[2] + 0.0055), (0.0, 0.0, 1.0), 0.0035, "C7_Dark", 6)
+
+    # The traces: from the hame rings away behind him, lying as they fell. Each has a buckle near the ring and is folded back on itself at the end.
+    for side, ctrl in ((1, [(0.69, 0.0, 0.006), (0.74, 0.34, 0.006), (0.66, 0.8, 0.006), (0.77, 1.28, 0.006), (0.7, 1.8, 0.006), (0.46, 2.08, 0.006), (0.41, 1.86, 0.016), (0.53, 1.62, 0.016)]),
+                       (-1, [(-0.69, 0.0, 0.006), (-0.7, 0.42, 0.006), (-0.82, 0.92, 0.006), (-0.7, 1.42, 0.006), (-0.84, 1.96, 0.006), (-0.72, 2.34, 0.006), (-0.56, 2.28, 0.016), (-0.6, 2.06, 0.016)])):
+        ctrl = [pull[side], (pull[side][0] + side * 0.05, pull[side][1] + 0.12, 0.02)] + ctrl[1:]
+        path = spline(ctrl, 12)
+        stitched(mb, path, 0.026, 0.005, "C7_Leather")
+        holes(path)
+        sides_ = strap_sides(path)
+        i = 7
+        buckle((path[i][0], path[i][1], path[i][2] + 0.005), (-sides_[i][1], sides_[i][0]), 0.026)
+    # The back pad: padded, stitched, where the traces' carrying straps and the reins pass; two terrets standing on it.
+    pad_y, pad_w, pad_l = 1.1, 0.36, 0.12
+    rows = []
+    for i in range(13):
+        x = -pad_w + 2 * pad_w * i / 12
+        row = []
+        for j in range(9):
+            y = -pad_l + 2 * pad_l * j / 8
+            f = 1.0 - (x / pad_w) ** 4
+            g = 1.0 - (y / pad_l) ** 4
+            h = 0.058 * max(0.0, f * g) ** 0.4
+            row.append(mb.v(x, pad_y + y * (1.0 + 0.5 * abs(x) / pad_w), 0.008 + h))
+        rows.append(row)
+    for i in range(12):
+        for j in range(8):
+            mb.face([rows[i][j], rows[i + 1][j], rows[i + 1][j + 1], rows[i][j + 1]], "C7_Leather", smooth=True)
+    for x in (-0.13, 0.13):
+        torus(mb, (x, pad_y, 0.095), (0.0, 1.0, 0.0), 0.034, 0.034, 0.0065, "C7_Brass", 18, 6)
+        cuboid(mb, x - 0.012, x + 0.012, pad_y - 0.012, pad_y + 0.012, 0.05, 0.066, "C7_Brass", 0.002)
+    # The carrying strap that goes from trace to trace over the pad, and the girth lying loose.
+    path = spline([(-0.72, pad_y + 0.02, 0.012), (-0.4, pad_y + 0.03, 0.012), (-0.2, pad_y + 0.01, 0.07), (0.2, pad_y - 0.01, 0.07), (0.4, pad_y - 0.03, 0.012), (0.72, pad_y - 0.05, 0.012)], 8)
+    stitched(mb, path, 0.022, 0.004)
+    path = spline([(0.32, pad_y + 0.13, 0.01), (0.2, pad_y + 0.36, 0.01), (-0.1, pad_y + 0.48, 0.01), (-0.36, pad_y + 0.38, 0.012), (-0.3, pad_y + 0.18, 0.012)], 10)
+    stitched(mb, path, 0.03, 0.005)
+    buckle((path[20][0], path[20][1], path[20][2] + 0.005), (1.0, -0.1), 0.03)
+    # The reins, thin, through the terrets and away in loose loops.
+    for x, ctrl in ((0.13, [(0.17, -0.08, 0.012), (0.2, 0.52, 0.012), (0.14, 0.92, 0.03), (0.13, 1.1, 0.098), (0.11, 1.34, 0.03), (0.19, 1.7, 0.014), (0.05, 2.0, 0.014), (-0.2, 1.92, 0.018), (-0.18, 1.62, 0.02), (0.02, 1.68, 0.024)]),
+                    (-0.13, [(-0.17, -0.08, 0.012), (-0.22, 0.46, 0.012), (-0.15, 0.9, 0.03), (-0.13, 1.1, 0.098), (-0.12, 1.32, 0.03), (-0.22, 1.66, 0.016), (-0.36, 1.86, 0.016), (-0.2, 2.2, 0.018), (0.1, 2.24, 0.018), (0.22, 2.04, 0.02)])):
+        ribbon(mb, spline(ctrl, 10), 0.0105, 0.003, "C7_Leather")
+
+    # The bridle: crownpiece and two cheek straps, the blinkers, and the bit, inside the collar where she'd piled it.
+    for side in (1, -1):
+        path = spline([(side * 0.1, -0.26, 0.02), (side * 0.16, -0.14, 0.02), (side * 0.17, -0.02, 0.016), (side * 0.18, 0.1, 0.012)], 8)
+        ribbon(mb, path, 0.012, 0.003, "C7_Leather")
+        torus(mb, (side * 0.18, 0.13, 0.014), (0.0, 0.0, 1.0), 0.03, 0.03, 0.0055, "C7_Brass", 18, 6)
+        # The blinker, a stiff square of leather with a brass boss.
+        cx, cy = side * 0.27, -0.14
+        mb.push(frame((cx, cy, 0.02), (side * 0.18, 0.0, 1.0), (1.0, 0.25 * side, 0.0)))
+        cuboid(mb, -0.07, 0.07, -0.058, 0.058, 0.0, 0.006, "C7_Leather", 0.003)
+        stud(mb, (0.0, 0.0, 0.006), (0.0, 0.0, 1.0), 0.02, "C7_Brass", 10)
+        mb.pop()
+    path = spline([(-0.1, -0.26, 0.02), (-0.05, -0.32, 0.024), (0.05, -0.32, 0.024), (0.1, -0.26, 0.02)], 6)
+    ribbon(mb, path, 0.012, 0.003, "C7_Leather")
+    # The bit between its rings: two jointed brass bars.
+    tube(mb, [(-0.18, 0.13, 0.014), (-0.08, 0.14, 0.016), (-0.01, 0.15, 0.018)], circle(0.0065, 7), "C7_Brass")
+    tube(mb, [(0.18, 0.13, 0.014), (0.08, 0.14, 0.016), (0.01, 0.15, 0.018)], circle(0.0065, 7), "C7_Brass")
+    ball(mb, (0.0, 0.15, 0.018), 0.011, "C7_Brass", 8, 5)
+    return mb
+
+
+def witch_tub(name):
+    """A coopered oak tub, 1.3 x 0.95 m and 0.62 high, two staves left long for handles: every great house has one. Hers has never held water (book XII: she never touched it), so it has dried and its staves have opened, and the hoops hang loose. Origin on the ground at its middle; long way along x."""
+    mb = MB(name)
+    rng = random.Random(14)
+    RX0, RY0, RX1, RY1, H = 0.57, 0.4, 0.66, 0.48, 0.62
+    staves = 34
+    t = 0.028
+    for k in range(staves):
+        a0 = tau * k / staves + 0.0035
+        a1 = tau * (k + 1) / staves - 0.0035 - rng.uniform(0.0, 0.006)
+        handle = k in (0, staves // 2)
+        tall = H + (0.12 if handle else rng.uniform(-0.012, 0.0))
+
+        def at(a, z, inset):
+            f = z / H
+            return ((RX0 + (RX1 - RX0) * f - inset) * cos(a), (RY0 + (RY1 - RY0) * f - inset) * sin(a), z)
+
+        n = 6
+        for s_, inset in ((1.0, 0.0), (-1.0, t)):
+            rows = [[mb.v(*at(a0 + (a1 - a0) * j / 2, tall * i / n, inset)) for j in range(3)] for i in range(n + 1)]
+            for i in range(n):
+                for j in range(2):
+                    q = [rows[i][j], rows[i][j + 1], rows[i + 1][j + 1], rows[i + 1][j]]
+                    mb.face(q if s_ > 0 else q[::-1], "C7_Oak", smooth=True)
+        # Its edges and rim.
+        for a in (a0, a1):
+            q = [mb.v(*at(a, 0.0, 0.0)), mb.v(*at(a, tall, 0.0)), mb.v(*at(a, tall, t)), mb.v(*at(a, 0.0, t))]
+            mb.face(q if a == a0 else q[::-1], "C7_Oak")
+        rim = [at(a0, tall, 0.0), at(a1, tall, 0.0), at(a1, tall, t), at(a0, tall, t)]
+        mb.face([mb.v(*p) for p in rim], "C7_Oak")
+        if handle:
+            # A hand-hole through the long stave.
+            mid = (a0 + a1) / 2
+            c = at(mid, tall - 0.06, 0.0)
+            out = (cos(mid), sin(mid), 0.0)
+            for off, way in ((0.0015, out), (-t - 0.0015, (-out[0], -out[1], 0.0))):
+                mb.push(frame(plus(c, out, off), way, (0.0, 0.0, 1.0)))
+                ring = [mb.v(0.018 * cos(tau * i / 14), 0.034 * sin(tau * i / 14), 0.0) for i in range(14)]
+                mb.face(ring, "C7_Dark")
+                mb.pop()
+    # The hoops, a little lower than they were made to sit.
+    for z, wide in ((0.09, 0.024), (0.33, 0.02), (0.53, 0.028)):
+        f = z / H
+        aspect = (RX0 + (RX1 - RX0) * f) / (RY0 + (RY1 - RY0) * f)
+        rf = lambda th, zz, e=aspect: 1.0 / sqrt(cos(th) ** 2 + (e * sin(th)) ** 2)
+        r = RX0 + (RX1 - RX0) * f + 0.002
+        slope = (RX1 - RX0) * wide / H
+        lathe(mb, P("C7_Iron").to(r - slope, z - wide).to(r + 0.005 - slope, z - wide).brk().to(r + 0.005 + slope, z + wide).brk().to(r + slope, z + wide), 72, rf=rf)
+    # The bottom, dry.
+    lathe(mb, P("C7_Oak").to(0.0, 0.05).to(RX0 + 0.012, 0.05), 48, rf=lambda th, z: 1.0 / sqrt(cos(th) ** 2 + (RX0 / RY0 * sin(th)) ** 2))
+    return mb
