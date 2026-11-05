@@ -247,6 +247,7 @@ namespace YBR.Narrative
             if (m_TotoAnim != null)
                 m_TotoAnim.WagFor(1.6f);
             Celebrate(-60f);
+            m_TotoBark.Bark();
             m_Hud.Say(Dorothy, L("ch0_dor_002"));
             LookFor(m_Player.transform, m_Toto.transform, 2.5f);
             LookFor(m_Toto.transform, m_Player.transform, 2.5f);
@@ -289,7 +290,10 @@ namespace YBR.Narrative
             m_Hud.SetObjective(L("ch0_obj_save"));
             m_FlightTrapdoor.enabled = true;
             kneeling = StartCoroutine(KneelWhileHeld(m_FlightTrapdoor, m_FlightTrapdoorHole.position, 0.72f, "KneelReachDown"));
+            m_TotoBark.AutoBark = false;
+            var whining = StartCoroutine(TotoWhimpers());
             yield return WaitForInteract(m_FlightTrapdoor);
+            StopCoroutine(whining);
             StopCoroutine(kneeling);
             m_FlightTrapdoor.enabled = false;
             AudioDirector.PlayAt("SFX-21", m_Player.transform.position);
@@ -971,6 +975,16 @@ namespace YBR.Narrative
             m_Toto.transform.SetPositionAndRotation(to, hanging);
             AudioDirector.PlayAt("SFX-20", to);
             m_CameraFx.Shake(0.12f, 0.4f);
+        }
+
+        /// <summary>Hanging on, he whimpers now and then (N-84); the sound picks a different one each time.</summary>
+        IEnumerator TotoWhimpers()
+        {
+            while (true)
+            {
+                AudioDirector.PlayAt("SFX-08", m_Toto.transform.position, 0.5f);
+                yield return new WaitForSeconds(Random.Range(2.5f, 4f));
+            }
         }
 
         /// <summary>Toto on the ladder: the rung his forepaws hold, where his root goes for that, and how he hangs: nose up its rails, belly to them.</summary>
