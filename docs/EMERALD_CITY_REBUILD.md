@@ -108,7 +108,7 @@ Blender 渲染两面，Unity 只画正面。面的绕向反了，所有 Blender 
 | 11 | 街面和广场 | 地面铺砌 | 广场 x ±22，z 52…72 | ART-150 | ✅ 大块铺石，接缝里嵌成排的祖母绿（原著第十一章）；广场中心图案还没做 地面图案 `EC2_Pave`（`ec_pave.py`）：绿底金边长条、路缘、喷泉光芒轮、广场边框 ✅ |
 | 12 | 广场 | 广场喷泉 | `EC2_FountainCourt` | ART-150 | ✅ 模型；水归第五章 |
 | 13 | 广场尽头 | 宫殿外壳、门廊、门板 | `EC2_PalaceBody`、`EC2_PalacePortal` | ART-160、161 | ✅ |
-| 14 | 进门 | 大厅内景、柱子、地毯、长凳、吊灯 | `EC2_Hall`（`ec_hall.py`） | 原著第十一章 | ✅ 门垫还是旧盒子 |
+| 14 | 进门 | 大厅内景、柱子、地毯、长凳、吊灯 | `EC2_Hall`（`ec_hall.py`） | 原著第十一章 | ✅ 门垫 `EC2_Doormat` 也换了 |
 | 15 | 大厅西侧 | 客房、绿床、窗台的花、一排绿书、衣柜和绿裙子 | `EC2_GuestRoom` | 原著第十一章 | ✅ 喷泉用原来的 |
 | 16 | 大厅北面 | 走廊、觐见室的门、门板 | `EC2_Corridor`、`EC2_ThroneDoor`、`EC2_ThroneLeafW/E`（`ec_door.py`） | ART-161、162 | ✅ 走廊宽 4 m，和两头的门一样 |
 | 17 | 觐见室 | 墙、穹顶、地面、宝座、屏风 | `EC2_ThroneRoom`、`EC2_Throne`（`ec_throne.py`）、`EC2_Screen`（`ec_door.py`） | 原著第十一章、ART-162、163、164 | ✅ |

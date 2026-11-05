@@ -489,7 +489,7 @@ namespace YBR.EditorTools
         {
             foreach (var part in hall.GetComponentsInChildren<Renderer>())
             {
-                part.enabled = part.name == "Carpet" || part.transform.parent.name == "EC_Doormat" || part.name == "EC_Doormat" || part.name.StartsWith("Hall");
+                part.enabled = part.name == "Carpet" || part.transform.parent.name == "EC2_Doormat" || part.name == "EC2_Doormat" || part.name.StartsWith("Hall");
                 if (part.name.StartsWith("Hall"))
                     part.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
             }

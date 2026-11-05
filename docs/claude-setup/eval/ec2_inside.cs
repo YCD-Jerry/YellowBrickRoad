@@ -39,6 +39,7 @@ void Shot(string name, float x, float y, float z, float tx, float ty, float tz, 
 try {
   // The director hides the palace's shell once the camera's inside.
   var shell = UnityEngine.GameObject.Find("SM_EC_PalaceFacade_Frame"); if (shell != null) shell.SetActive(false);
+  Shot("doormat", 1.2f, 1.6f, 77.6f, 0f, 0.2f, 74.2f, 60f);
   Shot("hall_in", 0f, 1.6f, 73.2f, 0f, 3.2f, 90f, 72f);
   Shot("hall_back", 0f, 1.6f, 90f, 0f, 3.4f, 73f, 72f);
   Shot("hall_w", 6f, 1.6f, 82f, -10f, 3f, 77f, 72f);

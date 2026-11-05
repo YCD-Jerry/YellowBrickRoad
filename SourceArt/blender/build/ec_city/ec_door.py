@@ -204,6 +204,36 @@ def screen(name, q=2):
     return mb
 
 
+# ---------------------------------------------------------------- The mat inside the palace door.
+
+def doormat(name, q=2):
+    """On the hall's carpet, just inside the door: a thick pile with a gold band and a fringe at each short end. Its origin on the carpet, at its middle."""
+    mb = MB(name)
+    hx, hy, h = 1.2, 0.6, 0.028
+    # Darker than the carpet it lies on, or it can't be told from it.
+    _box(mb, -hx, hx, -hy, hy, 0.0, h, "EC_Inlay", bottom=False)
+    for x0, x1, y0, y1 in ((-hx + 0.05, hx - 0.05, -hy + 0.05, -hy + 0.1), (-hx + 0.05, hx - 0.05, hy - 0.1, hy - 0.05), (-hx + 0.05, -hx + 0.1, -hy + 0.1, hy - 0.1), (hx - 0.1, hx - 0.05, -hy + 0.1, hy - 0.1)):
+        _box(mb, x0, x1, y0, y1, h, h + 0.004, "EC_Gold", bottom=False)
+    # Three lozenges down its middle, the middle one the largest.
+    for cx, r in ((-0.62, 0.17), (0.0, 0.27), (0.62, 0.17)):
+        ring = [(cx + r, 0.0), (cx, r), (cx - r, 0.0), (cx, -r)]
+        inner = [(cx + r * 0.72, 0.0), (cx, r * 0.72), (cx - r * 0.72, 0.0), (cx, -r * 0.72)]
+        for i in range(4):
+            j = (i + 1) % 4
+            _toward(mb, [(*ring[i], h + 0.004), (*ring[j], h + 0.004), (*inner[j], h + 0.004), (*inner[i], h + 0.004)], "EC_Gold", (cx, 0.0, 5.0))
+        _toward(mb, [(cx + r * 0.3, 0.0, h + 0.004), (cx, r * 0.3, h + 0.004), (cx - r * 0.3, 0.0, h + 0.004), (cx, -r * 0.3, h + 0.004)], "EC_Emerald", (cx, 0.0, 5.0))
+    # The fringe: cords spread a little as they lie.
+    rng = random.Random(154)
+    count = 40
+    for side in (-1, 1):
+        for i in range(count):
+            y = -hy + 0.012 + (2 * hy - 0.024) * i / (count - 1)
+            reach = 0.075 + rng.uniform(-0.012, 0.012)
+            drift = rng.uniform(-0.012, 0.012)
+            _toward(mb, [(side * hx, y - 0.007, 0.012), (side * hx, y + 0.007, 0.012), (side * (hx + reach), y + drift + 0.004, 0.004), (side * (hx + reach), y + drift - 0.004, 0.004)], "EC_Trim", (side * hx, y, 5.0))
+    return mb
+
+
 # ---------------------------------------------------------------- The Guardian's chest (ART-154) and what is in it.
 
 def _pair(mb, x, y, z, yaw, tilt, r, q):

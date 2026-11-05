@@ -20,7 +20,7 @@ from ec_dress import topiary_cone, topiary_ball
 from ec_carts import cart
 from ec_hall import palace_hall, guest_room
 from ec_pave import city_pave
-from ec_door import throne_door, throne_leaf, corridor, screen, spectacle_chest, spectacles
+from ec_door import throne_door, throne_leaf, corridor, screen, spectacle_chest, spectacles, doormat
 from ec_throne import throne_room, throne
 from ec_gate import gate_frame, gate_leaf, gate_bell, gate_room, room_leaf, gate_lodge
 
@@ -140,6 +140,7 @@ EXTRA["EC2_Corridor"] = (corridor, {}, (2,))
 EXTRA["EC2_Screen"] = (screen, {}, (2,))
 EXTRA["EC2_SpectacleChest"] = (spectacle_chest, {}, (2,))
 EXTRA["EC2_Spectacles"] = (spectacles, {}, (2,))
+EXTRA["EC2_Doormat"] = (doormat, {}, (2,))
 EXTRA["EC2_GuestRoom"] = (guest_room, {}, (2,))
 EXTRA["EC2_LemonadeCart"] = (cart, dict(kind="lemonade"), (2, 1))
 EXTRA["EC2_PopcornCart"] = (cart, dict(kind="popcorn"), (2, 1))

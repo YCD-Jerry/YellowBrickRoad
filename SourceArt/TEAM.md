@@ -134,6 +134,7 @@ Claude 在 Blender 里整理、绑骨，再接 Mixamo 动作 → 导入 Unity
     - 弹出"恢复场景备份"时选不恢复：场景都是代码生成的，恢复出来的东西没用。
     - **排队脚本的两条保险**（2026-11-03 夜查出）：持锁的脚本必须有总期限（25 分钟），超时就交还编辑器、删锁，不许无限等待（第三章一个没有超时的等待让所有会话白等了一小时）；编译不过就停，不许用旧代码接着重建（第一章撞到别人没写完的脚本时踩过）。
     - **编辑模式连续采样动作时，蒙皮要设 `SkinnedMeshRenderer.forceMatrixRecalculationPerRender = true`**，否则 `Camera.Render` 拍到的是旧姿势，骨骼数据却是对的（第二章的序列图因此连续 8 版都是假的）。
+    - **翡翠城的拍摄和新零件**（2026-11-05，建模）：`D:\GameDev\_eval\ec2_round.ps1` 是一轮的完整流程（抢锁、带入、编译、重建、拍照、交还），`-NoBuild -Before <py> -Shots <cs>` 可以把别章的模型带进来；副本在 `docs/claude-setup/eval/`。所有拍人的镜头都要先采样 Animator，否则是 T 字姿势。城里的新零件改完要跑 `ec_winding.py`，道具用洋红背面渲染（`house_v2.py` 的 `show_backs`），Unity 不画背面，Blender 默认却画，看不出来。
     - **重建后看日志里的 `[YBR] Built` 或场景文件时间，不看 `invoke_menu` 的回复**（构建抛异常它也说成功）。构建抛异常会留下 Untitled 场景，这时 `SaveOpenScenes` 弹出原生 Save Scene 对话框，Editor 卡死，所有 eval 504，CPU 为 0（2026-11-03 卡了约 17 分钟）。列 Unity 进程的窗口找 `#32770`，发 WM_CLOSE 等于取消，不写文件。`D:\GameDev\_eval\save_named.cs` 只存有路径的场景。
 
 ---
@@ -181,7 +182,7 @@ Claude 在 Blender 里整理、绑骨，再接 Mixamo 动作 → 导入 Unity
 ## 8. 当前进度（完成一步就更新这里）
 - **第五章水线、河岸白边、开场图（2026-11-05 凌晨，第五章会话）**：木筏水线改暗（`WaterContact` + `YBR/OzRiver`），河岸泡沫减弱打散，ART-238 接入 `N5_Intro`。第六章居民手臂水平是截图没采样的假象，Idle 下手臂正常，没改。详情 `docs/reviews/ch5-waterline-20261105/`。
 - **第五章帧率三版收手、木筏进场（2026-11-05 凌晨，第五章会话）**：1080p 花田里平视 36.5 ms（修前 62.9），过河 23.1，高处 25.6，不减花；平视没到 30 帧，按“三次就停”提交 v3，选项在早上清单第五章第 1 条，详情 `docs/reviews/ch5-frame-20261105/`。ART-233 木筏换上，核对见 `docs/reviews/ch5-raft-20261105/`。
-- **N-66 翡翠城重建、N-81 喷泉、N-82 调研（2026-11-05 凌晨，建模会话）**：建筑库 `SourceArt/blender/build/ec_city/`，说明和全城清单见 `docs/EMERALD_CITY_REBUILD.md`。总指挥否决宫殿 v2（穹顶看不到、像清真寺、层次太平均）后改成 v3，已进第六章场景，编辑模式下真实光照对照在 `docs/reviews/ec2-city-20261105/`；用户还没试玩。喷泉模型不含水，水由第五章接（数据在 `docs/reviews/ec2-fountain-20261105/`）。城门（ART-235）、大厅内景、客房、觐见室、货摊还没动。
+- **N-66 翡翠城重建、N-81 喷泉、N-82 调研（2026-11-05 凌晨，建模会话）**：建筑库 `SourceArt/blender/build/ec_city/`，说明和全城清单见 `docs/EMERALD_CITY_REBUILD.md`。总指挥否决宫殿 v2（穹顶看不到、像清真寺、层次太平均）后改成 v3，已进第六章场景，编辑模式下真实光照对照在 `docs/reviews/ec2-city-20261105/`；用户还没试玩。喷泉模型不含水，水由第五章接（数据在 `docs/reviews/ec2-fountain-20261105/`）。城门、大厅内景、客房、觐见室、货摊、街道地面、水晶塔都已做完（全城清单见 `docs/EMERALD_CITY_REBUILD.md`，每轮三个机位的前后对照和 1080p 帧时间在 `docs/reviews/ec2-compare-20261105/`），都还没试玩。同一会话另外做完：第二章的路牌和稻草人的杆、各章森林共用的苔石（Poly Haven CC0，没进地块前要等重建）、第四章的枯树和树桩、多萝西的家和门（`Environment/Ch0/SM_HouseV2.fbx`、`SM_HouseDoorV2.fbx`，还没接场景，对照在 `docs/reviews/house-v2-20261105/`）。
 
 - **N-10、第五六章 N-18**（2026-11-03，第五章会话）：罂粟 22 株/㎡，10 万株（眼前约 2300 万面，流畅档约 640 万），除醒来那块全铺满，花头放大、高低错落。河换 `YBR/OzRiver`（按世界米数，深度取色，镜像天空、太阳和两岸，岸边泡沫），水位抬 0.5 m，木筏航线一起抬。材质存旧值，河的颜色必须写在 Ch5Builder 里。第五章删 11 段、第六章删 8 段和画面重复的字，另改短 4 段。对比图 `docs/reviews/n10-20261103/compare_target.png`。未进 Play，水的流动没看过。
 

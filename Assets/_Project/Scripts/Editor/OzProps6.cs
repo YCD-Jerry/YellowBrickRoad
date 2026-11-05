@@ -1387,7 +1387,9 @@ namespace YBR.EditorTools
                         HallBay(x, front - 0.32f, 180f, 4.1f);
                 }
             }
-            StoneProp("EC_Doormat", hall.transform, OnStreet6(0f, front + 1.2f), 0f, new Vector3(1f, 0.03f, 0.6f), "Ch6_GreenClothDark", solid: false);
+            // On the carpet, where it starts inside the door. Not solid.
+            if (!City2InsideIn || City2Model(hall.transform, "EC2_Doormat", new Vector3(0f, k_StreetTop + 0.021f, 74.2f), 0f) == null)
+                StoneProp("EC_Doormat", hall.transform, OnStreet6(0f, front + 1.2f), 0f, new Vector3(1f, 0.03f, 0.6f), "Ch6_GreenClothDark", solid: false);
             foreach (var (x, z) in new[] { (-8f, 80f), (8f, 80f) })
                 StoneProp("Settle", hall.transform, OnStreet6(x, z), City2InsideIn ? 90f : 0f, new Vector3(2f, 0.5f, 0.7f), "Ch6_GreenClothDark");
             if (City2InsideIn)
