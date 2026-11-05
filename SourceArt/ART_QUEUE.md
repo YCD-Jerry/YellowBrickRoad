@@ -2693,6 +2693,7 @@ Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v
 - 截图由第五章拍。截图里的化身是方块占位，图里按原著画，房间照截图。没有眼镜（N-109 已取消）。
 
 ### [ART-264] 觐见室：lady（N6_Lady1）
+- 状态：**通过 v3**（v2 本地降饱和 67→54，截图 42）：`concept/ART-264_ch6_lady_v3.png`（2026-11-05，美术流水线），已通知第五章。
 - 状态：v1 清晰，加翅膀出 v2（2026-11-05，美术流水线），要求详见 CHANNEL.md。
 - 状态：已下单（2026-11-05，美术流水线，N-119）。
 - 输入：`concept/ref/ART-264/ART-264_ref_game.png`。
@@ -2703,6 +2704,7 @@ Paint over the reference screenshot of the game's throne room: keep this room ex
 ```
 
 ### [ART-265] 觐见室：beast（N6_Beast1）
+- 状态：**通过 v4**（v2 本地上移 150 像素，脚约 y 690；饱和 63→52，截图 43）：`concept/ART-265_ch6_beast_v4.png`（2026-11-05，美术流水线），已通知第五章。
 - 状态：v1 清晰，野兽缩小出 v2（2026-11-05，美术流水线），要求详见 CHANNEL.md。
 - 状态：已下单（2026-11-05，美术流水线，N-119）。
 - 输入：`concept/ref/ART-265/ART-265_ref_game.png`。
@@ -2713,6 +2715,7 @@ Paint over the reference screenshot of the game's throne room: keep this room ex
 ```
 
 ### [ART-266] 觐见室：fire（N6_Fire1）
+- 状态：**通过 v3**（v2 本地降饱和 86→67，截图 53，火要留色）：`concept/ART-266_ch6_fire_v3.png`（2026-11-05，美术流水线），已通知第五章。
 - 状态：v1 房间跑了，照 ART-264 的房间重画 v2（2026-11-05，美术流水线），要求详见 CHANNEL.md。
 - 状态：已下单（2026-11-05，美术流水线，N-119）。
 - 输入：`concept/ref/ART-266/ART-266_ref_game.png`。
