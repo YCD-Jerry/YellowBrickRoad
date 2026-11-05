@@ -113,7 +113,7 @@ namespace YBR.Narrative
                 yield return WaitForInteract(m_Heels);
                 m_Heels.enabled = false;
                 SetPlayerControl(false);
-                Effect("SFX-115", "UI-02", Player.position, 0.5f + knock * 0.15f);
+                Effect("SFX-115_heel_click_" + "abc"[knock - 1], "UI-02", Player.position, 0.5f + knock * 0.15f);     // low, middle, high (音效)
                 yield return HeelKnock();
                 if (knock < 3)
                 {
@@ -206,6 +206,7 @@ namespace YBR.Narrative
 
             // "Good gracious!" She looks about her; the farmhouse is the first thing there.
             StopLying(Ch8Layout.K(0f, -52f), facing);
+            InStockings();
             yield return Monologue((Dorothy, L("ch8_dor_gracious")));
             yield return Told("ch8_narr_kansas");
             m_TotoBark.Bark();

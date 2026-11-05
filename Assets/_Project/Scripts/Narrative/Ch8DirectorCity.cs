@@ -367,7 +367,7 @@ namespace YBR.Narrative
             StandAll();
             yield return ConversationFacing(m_TrickHead, (OzName, L("ch8_oz_008")), (Dorothy, L("ch8_dor_voice")), (OzName, L("ch8_oz_009")), (OzName, L("ch8_oz_010")));
             yield return Conversation((ScarecrowName, L("ch8_sc_ashamed")), (OzName, L("ch8_oz_011")), (OzName, L("ch8_oz_012")), (Dorothy, L("ch8_dor_omaha")), (OzName, L("ch8_oz_013")));
-            Effect("SFX-114", "UI-01", m_Oz.position, 0.6f);
+            Effect("SFX-114_cat_mew_a", "UI-01", m_Oz.position, 0.6f);     // his; _d is the kitten's
             yield return Told("ch8_narr_mew");
             var totoLooks = m_Toto.transform.position + Vector3.left * 2f;
             yield return Face(m_Toto.transform, totoLooks, 0.5f);
@@ -556,6 +556,7 @@ namespace YBR.Narrative
             m_Kitten.SetActive(true);
             m_Toto.MoveTo(m_KittenSpot.position, true);
             m_TotoBark.AutoBark = true;
+            Effect("SFX-114_cat_mew_d", "UI-01", m_KittenSpot.position, 0.5f);
             SetPlayerControl(true);
             m_Hud.SetObjective(L("ch8_obj_toto"));
             yield return WaitForInteract(m_PickToto, L("ch8_hint_toto"));

@@ -565,6 +565,24 @@ namespace YBR.Narrative
         static readonly Vector3 k_BedCentre = new(-16f, 0f, 78.3f);
         const float k_BedHalfWidth = 0.6f, k_BedLift = 0.2f, k_BedLevel = 2f, k_LieSeconds = 2.2f;
 
+        [Header("Home")]
+        [Tooltip("SK_DorothyStockings' mesh and look: in place of her body's at home, the shoes gone (book XXIII). Empty when its bones don't match hers.")]
+        [SerializeField] Mesh m_StockingMesh;
+        [SerializeField] Material m_StockingLook;
+
+        void InStockings()
+        {
+            if (m_StockingMesh == null)
+                return;
+            var body = Player.Find("Body");
+            var skin = body != null ? body.GetComponentInChildren<SkinnedMeshRenderer>() : null;
+            if (skin == null)
+                return;
+            skin.sharedMesh = m_StockingMesh;
+            if (m_StockingLook != null)
+                skin.sharedMaterial = m_StockingLook;
+        }
+
         [Header("Lying down")]
         [SerializeField] AnimationClip m_LieClip;
         Animator m_BodyAnimator;

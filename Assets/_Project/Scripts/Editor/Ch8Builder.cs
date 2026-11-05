@@ -262,6 +262,7 @@ namespace YBR.EditorTools
             BuildCh8Quadling(director, environment.transform);
             BuildCh8Kansas(director, environment.transform, toto.transform);
             BuildCh8Art(director);
+            BuildCh8Stockings(director, player.transform);
 
             RoadClearance.Apply(scene);
             BakeCity2Probes(environment.transform);
@@ -717,6 +718,35 @@ namespace YBR.EditorTools
             pat.transform.SetParent(toto, true);
             Set(director, "m_PatToto", pat);
             Set(director, "m_KansasPlace", root.gameObject);
+        }
+
+        /// <summary>SK_DorothyStockings (美术流水线, 20bf2a93), when it is skinned to the same bones as the body she wears: the director swaps the mesh at home.</summary>
+        static void BuildCh8Stockings(Ch8Director director, Transform player)
+        {
+            var body = player.Find("Body");
+            var skin = body != null ? body.GetComponentInChildren<SkinnedMeshRenderer>() : null;
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(CharacterArt.DorothyFolder + "/SK_DorothyStockings.fbx");
+            var theirs = asset != null ? asset.GetComponentInChildren<SkinnedMeshRenderer>() : null;
+            if (skin == null || theirs == null)
+            {
+                Debug.LogWarning("[YBR] Chapter 8: no stockings (model or body missing)");
+                return;
+            }
+            var hers = skin.bones.Select(b => b.name).ToArray();
+            var its = theirs.bones.Select(b => b.name).ToArray();
+            if (!hers.SequenceEqual(its) || skin.sharedMesh.vertexCount == 0)
+            {
+                Debug.LogWarning($"[YBR] Chapter 8: stockings not used, bones differ ({hers.Length} vs {its.Length})");
+                return;
+            }
+            Set(director, "m_StockingMesh", theirs.sharedMesh);
+            var look = new Material(skin.sharedMaterial) { name = "M_DorothyStockings" };
+            look.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(CharacterArt.DorothyFolder + "/Textures/T_DorothyStockings_BaseColor.jpg"));
+            const string path = "Assets/_Project/Art/Graybox/Materials/Ch8_DorothyStockings.mat";
+            AssetDatabase.DeleteAsset(path);
+            AssetDatabase.CreateAsset(look, path);
+            Set(director, "m_StockingLook", look);
+            Debug.Log("[YBR] Chapter 8: stockings ready");
         }
 
         /// <summary>Pictures that have come in (N8_*): the page takes each by name; a missing one is words on black.</summary>

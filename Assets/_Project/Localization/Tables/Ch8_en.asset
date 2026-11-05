@@ -1381,7 +1381,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1202708761
-    m_Localized: 'Some music: Kevin MacLeod (incompetech.com), CC BY'
+    m_Localized: 'Some music: Kevin MacLeod (incompetech.com), CC BY 4.0. Some sounds:
+      Yo Frankie! (Blender Foundation), CC BY 3.0'
     m_Metadata:
       m_Items: []
   - m_Id: 1202708762
