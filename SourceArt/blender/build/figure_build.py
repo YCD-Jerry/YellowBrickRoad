@@ -776,6 +776,9 @@ def export(objects, path, armature=True):
         add_leaf_bones=False, primary_bone_axis="Y", secondary_bone_axis="X", bake_anim=False)
 
 
+OUT = None   # --out <folder>: write there instead of the Unity folder, to look before it goes in
+
+
 def build(root, only=None):
     for name, (folder, height, unity_folder, cut) in FIGURES.items():
         if only and name not in only:
@@ -812,6 +815,11 @@ def build(root, only=None):
                 tuck_hidden_cloth(body)
             if name == "DorothyStockings":
                 slim_feet(armature, body)
+        if name == "WingedMonkey":
+            # The commander, 2026-11-06: Tripo rigged only the body, so the wings went with the arms. Their own bones (figure_wings.py; WingBeat.cs moves them).
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import figure_wings
+            figure_wings.add_wings(armature, body)
         if name == "Maid":
             # N-143: she walks in a long dress, and Tripo's weights on the legs tore it open at every step. The cloth gets
             # Dorothy's chains (SkirtSpring and HandSkirtGuard install themselves); the dress reaches her shoes.
@@ -820,7 +828,7 @@ def build(root, only=None):
             print(f"[figure_build] {name}: skirt re-weighted, {n} vertices, waist {waist:.3f} m, hem {hem:.3f} m")
             straighten_legs(armature, body)
 
-        out = os.path.join(root, "Assets", "_Project", "Art", "Characters", unity_folder)
+        out = OUT or os.path.join(root, "Assets", "_Project", "Art", "Characters", unity_folder)
         os.makedirs(out, exist_ok=True)
         export([armature, body], os.path.join(out, f"SK_{name}.fbx"))
         if hat is not None:
@@ -848,4 +856,5 @@ if __name__ == "__main__" and "--" in sys.argv:
     args = sys.argv[sys.argv.index("--") + 1:]
     # --only Name1,Name2 builds just those (the rest are left as they are on disk).
     only = args[args.index("--only") + 1].split(",") if "--only" in args else None
+    OUT = args[args.index("--out") + 1] if "--out" in args else None
     build(args[args.index("--root") + 1], only)

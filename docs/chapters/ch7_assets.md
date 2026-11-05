@@ -61,7 +61,8 @@
 | 长矛 | 2d 段 | ✅ `SM_WinkieSpear`。温基人手里，吼完落地 |
 | 挂衣服的树 | 6 段 | ✅ `Art/Environment/Ch7/Tree/SM_TallTree`（树桩、树干、树叶三个物体）。还没放进场景，用法见 `docs/reviews/ch7-props/README.md` |
 | 礼物：金柄银斧、油壶、金头手杖、项圈、手镯 | 6 段 | ✅ `SM_GiftAxe`、`SM_GiftOilCan`、`SM_GiftStick`、`SM_GiftCollarLion`、`SM_GiftCollarToto`、`SM_GiftBracelet`（接法见 `docs/reviews/ch7-props/README.md`）。礼物页之后挂上身 |
-| 猴王的小配件 | 7 段 | 🟡 `SM_MonkeyKingChain`、`SM_MonkeyKingRuff` 已做，猴子模型到了要重新量。先挂灰盒，猴子模型到货要重量尺寸 |
+| 猴王的小配件 | 7 段 | ✅ `SM_MonkeyKingChain`、`SM_MonkeyKingRuff` 按 Tripo 猴子 1.5 m 的身体重做（2026-11-06）。挂 Spine2，数字见 `docs/reviews/winged-monkey-wings/README.md` |
+| 飞猴的翅膀 | 3、7 段 | ✅ 翅膀骨 `WingL1–3`、`WingR1–3`，`WingBeat.cs` 自动扇动、滑翔、收翅。等美术流水线跑 Import Characters |
 | 温基荒原地形、碎石 | 1、2 段 | 🟡 石头到了：`Ch7/Waste/SM_WasteBoulder_A–E`、`SM_WasteStone_A–E`、`SM_SharpRock_A–E`、整片 `SM_SharpField`。地形第七章代码生成 |
 | 稻草人瘪掉的衣服、稻草堆、铁皮人摔瘪件 | 3、6 段 | ✅ `Ch7/Wrecks/SM_ScarecrowEmptyHung`、`SM_ScarecrowEmptyGround`、`SM_TinWoodmanWrecked`，`Ch7/SM_StrawSpill`。还没放进场景 |
 | 挽具、洗澡桶 | 4 段可选 | ✅ `Ch7/SM_LionHarness`、`SM_WitchTub`。还没放进场景 |

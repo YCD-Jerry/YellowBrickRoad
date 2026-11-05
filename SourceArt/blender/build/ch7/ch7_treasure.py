@@ -1,6 +1,6 @@
 """Chapter 7's small things (book XII, XIII, XIV): the Golden Cap, the Witch's umbrella and silver whistle, the Winkies' spears, their gifts, the King of the Monkeys' chain and ruff."""
 import random
-from math import cos, pi, sin, tau
+from math import atan2, cos, pi, sin, tau
 
 from ch7_shapes import (MB, P, ball, bezel, brilliant, cabochon, chain, circle, convex, cross, cuboid, dot, frame, lathe, nrm, ortho, plus, rect, set_gem, smooth, stud, sub, torus, tube)
 
@@ -625,6 +625,54 @@ def gift_bracelet(name):
 
 # ---------------------------------------------------------------- The King of the Winged Monkeys
 
+# The Monkey King is the Tripo Winged Monkey at 1.5 m (Ch7Builder3: 1.25 times its 1.2). His chain and ruff are made on his own body:
+# KING_NECK is the neck's middle at its foot, where both have their origin, on the model scaled to 1.5 m (Blender, front -y).
+KING_MODEL = "D:/GameDev/YellowBrickRoad/Assets/_Project/Art/Characters/WingedMonkey/SK_WingedMonkey.fbx"
+KING_SCALE = 1.25
+KING_NECK = (0.003, -0.09, 1.14)
+KING_SHOULDER = 0.125
+_king = {}
+
+
+def king_body():
+    """How far his skin is from the neck's axis, outward at angle th (0 = his left, -pi/2 = front) and height z over KING_NECK; his wings left out. None if the model isn't there."""
+    if "f" in _king:
+        return _king["f"]
+    import bpy
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    import os
+    model = os.environ.get("YBR_KING_MODEL", KING_MODEL)   # a model built but not yet imported, to fit to first
+    if not os.path.exists(model):
+        _king["f"] = None
+        return None
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.fbx(filepath=model)
+    new = [o for o in bpy.data.objects if o not in before]
+    body = next(o for o in new if o.type == "MESH")
+    names = {g.index: g.name for g in body.vertex_groups}
+    verts, keep = [], {}
+    for v in body.data.vertices:
+        if any(names[g.group].startswith("Wing") and g.weight > 0.2 for g in v.groups):
+            continue
+        keep[v.index] = len(verts)
+        verts.append(body.matrix_world @ v.co * KING_SCALE)
+    faces = [[keep[i] for i in p.vertices] for p in body.data.polygons if all(i in keep for i in p.vertices)]
+    tree = BVHTree.FromPolygons(verts, faces)
+    for o in new:
+        bpy.data.objects.remove(o, do_unlink=True)
+    centre = Vector(KING_NECK)
+
+    def reach(th, z):
+        o = centre + Vector((0.0, 0.0, z))
+        hit = tree.ray_cast(o, Vector((cos(th), sin(th), 0.0)), 0.5)
+        # Never out along his arms: the model stands with them straight out, and in the game they hang. His shoulders' half width.
+        return min(hit[3] if hit[0] is not None else 0.08, KING_SHOULDER)
+
+    _king["f"] = reach
+    return reach
+
+
 def _neck_path(rx, ry, drop, n=96):
     """A chain round the neck falling to a point on the chest; front -y, starting at the back."""
     pts = []
@@ -640,8 +688,17 @@ def monkey_chain(name):
     mb = MB(name)
     drop = 0.25
     path = _neck_path(0.115, 0.105, drop)
+    body = king_body()
+    if body:
+        # Each link out from the axis to lie on what the ruff makes of him there: his skin, the ruff's body, its tufts.
+        fitted = []
+        for x, y, z in path:
+            th = atan2(y, x)
+            r = body(th, z) + _ruff_gap(z) + (0.03 if z > -0.32 else 0.012)
+            fitted.append((r * cos(th), r * sin(th), z))
+        path = fitted
     chain(mb, path, 0.0235, 0.0175, 0.0034, "C7_Gold", 10, 5, seed_axis=(0.0, 0.0, 1.0))
-    bottom = (0.0, -0.105 - 0.05, -drop)
+    bottom = path[len(path) // 2] if body else (0.0, -0.105 - 0.05, -drop)
     torus(mb, plus(bottom, (0.0, 0.0, -0.0125), 1.0), (1.0, 0.0, 0.0), 0.0115, 0.0115, 0.0028, "C7_Gold", 14, 6, x_hint=(0.0, 0.0, 1.0))
     at = plus(bottom, (0.0, -0.004, -0.058), 1.0)
     mb.push(frame(at, (0.0, -1.0, 0.0), (0.0, 0.0, 1.0), (1.26, 1.0, 1.0)))
@@ -656,12 +713,18 @@ def monkey_chain(name):
     return mb
 
 
+def _ruff_gap(z):
+    """How far the ruff's body stands off his skin: close at the throat, fuller over the shoulders and down the bib."""
+    return 0.012 + 0.03 * min(1.0, max(0.0, (0.075 - z) / 0.1))
+
+
 def monkey_ruff(name):
     """ART-269: 'a white ruff round his wise, tired face', running down his chest in a bib. In the fur of the Lion's mane and Toto's coat: flat tufts, sharp at the edge and the point, shingled over a plain body.
     Rigid, so it goes on the neck or chest bone. Origin at the neck's middle, front -y. For a neck 0.2 m across at his 1.5 m; to fit when the Monkey is in from Tripo."""
     mb = MB(name)
     rng = random.Random(11)
-    TOP = 0.075
+    # On his own body, the top comes just under his chin; higher, it was a white beard.
+    TOP = 0.03 if king_body() else 0.075
 
     def hem(th):
         # Short at the back, down to a point on his chest.
@@ -672,7 +735,12 @@ def monkey_ruff(name):
             return 0.092 + 0.076 * sin(max(0.0, min(1.0, (TOP - z) / 0.105)) * pi / 2) ** 0.8
         return 0.168 - 0.014 * min(1.0, (-0.03 - z) / 0.34)
 
+    body = king_body()
+
     def at(th, z, lift, inset=0.0):
+        if body:
+            r = body(th, z) + _ruff_gap(z) - inset
+            return ((r + lift) * cos(th), (r + lift) * sin(th), z + lift * 0.12)
         r = radius(z) - inset
         return (r * cos(th) + lift * cos(th), 0.9 * r * sin(th) + lift * sin(th), z + lift * 0.12)
 
@@ -687,7 +755,7 @@ def monkey_ruff(name):
         for i in range(columns):
             th = tau * i / columns
             z = TOP + (hem(th) - TOP) * v - 0.002
-            line.append(mb.v(*at(th, z, 0.0, 0.03 if radius(z) > 0.1 else 0.012)))
+            line.append(mb.v(*at(th, z, 0.0, 0.008 if body else 0.03 if radius(z) > 0.1 else 0.012)))
         grid.append(line)
     for j in range(len(grid)):
         a, b = grid[j], grid[(j + 1) % len(grid)]
