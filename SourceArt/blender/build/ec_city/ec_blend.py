@@ -172,6 +172,10 @@ def look_materials():
             b = _principled(m)
             b.inputs["Base Color"].default_value = (0.03, 0.24, 0.11, 1)
             b.inputs["Roughness"].default_value = 0.85
+        elif name == "EC_Silk":
+            b = _principled(m)
+            b.inputs["Base Color"].default_value = (0.035, 0.3, 0.14, 1)
+            b.inputs["Roughness"].default_value = 0.34
         elif name == "EC_Leaf":
             b = _principled(m)
             b.inputs["Base Color"].default_value = (0.1, 0.35, 0.1, 1)

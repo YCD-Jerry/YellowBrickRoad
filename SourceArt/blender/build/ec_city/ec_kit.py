@@ -11,7 +11,7 @@ import math
 from math import sin, cos, tan, pi, tau, atan2, sqrt
 
 # The materials every part may use. The names are the FBX slot names; Unity's EmeraldCityArt maps them.
-MATERIALS = ["EC_Marble", "EC_Jade", "EC_Trim", "EC_Deep", "EC_Gold", "EC_Glass", "EC_Emerald", "EC_DomeTile", "EC_Ivory", "EC_Verde", "EC_Mosaic", "EC_Crystal", "EC_Leaf", "EC_Cloth", "EC_Sun", "EC_Inlay", "EC_Wood"]
+MATERIALS = ["EC_Marble", "EC_Jade", "EC_Trim", "EC_Deep", "EC_Gold", "EC_Glass", "EC_Emerald", "EC_DomeTile", "EC_Ivory", "EC_Verde", "EC_Mosaic", "EC_Crystal", "EC_Leaf", "EC_Cloth", "EC_Sun", "EC_Inlay", "EC_Wood", "EC_Silk"]
 M = {name: i for i, name in enumerate(MATERIALS)}
 BRK = object()      # in a profile: a hard crease here
 
@@ -42,10 +42,12 @@ class MB:
         return len(self.vx) - 1
 
     def face(self, idx, mat, smooth=False, uv=None):
+        # By place, not just by index: a lathe's point or a mitre's corner would leave a zero-length edge or a zero-area face in the mesh.
         seen, out, out_uv = set(), [], []
         for k, i in enumerate(idx):
-            if i not in seen:
-                seen.add(i)
+            at = tuple(round(c, 4) for c in self.vx[i])
+            if at not in seen:
+                seen.add(at)
                 out.append(i)
                 if uv:
                     out_uv.append(uv[k])
@@ -77,6 +79,19 @@ def wall(ox, oy, oz, nx, ny):
     """Wall space: u along the wall (to the right, seen from outside), v up, w along the outward normal (nx, ny)."""
     ux, uy = -ny, nx
     return lambda u, v, w: (ox + u * ux + w * nx, oy + u * uy + w * ny, oz + v)
+
+
+def drop_faces(mb, first, gone):
+    """Takes out the faces from index first on whose corners gone(points) says should go; the vertices can stay, nothing draws them."""
+    keep = [i for i in range(first, len(mb.faces)) if not gone([mb.vx[v] for v in mb.faces[i]])]
+    uvs = {k: v for k, v in mb.uvs.items() if k < first}
+    for new, old in enumerate(keep, first):
+        if old in mb.uvs:
+            uvs[new] = mb.uvs[old]
+    mb.faces[first:] = [mb.faces[i] for i in keep]
+    mb.mats[first:] = [mb.mats[i] for i in keep]
+    mb.smooth[first:] = [mb.smooth[i] for i in keep]
+    mb.uvs = uvs
 
 
 # ---------------------------------------------------------------- Profiles
@@ -439,7 +454,7 @@ def tracery(mb, hole_w, sill, spring, top, kind, depth, q, mat="EC_Gold", bars=2
     w = hole_w / 2
     for i in range(1, bars):
         u = cu - w + hole_w * i / bars
-        wbox(mb, u - t, u + t, sill, spring, z - 0.02, z + 0.04, mat)
+        wbox(mb, u - t, u + t, sill, spring - t * 0.7, z - 0.02, z + 0.04, mat)
     tall = spring - sill
     rows = max(1, int(tall / max(hole_w * 1.4, 0.7)))
     for i in range(1, rows):
@@ -533,6 +548,8 @@ def between(mb, x0, x1, bottom, top, mat):
 
     xs = sorted({round(u, 5) for u, _ in bottom + top if x0 <= u <= x1} | {x0, x1})
     for a, b in zip(xs, xs[1:]):
+        if b - a < 1e-4:
+            continue
         mb.face([mb.v(a, at(bottom, a), 0.0), mb.v(b, at(bottom, b), 0.0), mb.v(b, at(top, b), 0.0), mb.v(a, at(top, a), 0.0)], mat)
 
 
@@ -550,7 +567,8 @@ def frieze(mb, u0, u1, v0, v1, q, wall_mat="EC_Jade", w0=0.0):
     """A band of repeating ornament in the manner of a terracotta frieze: a sunk field, gems, and a pair of gold scrolls in each
     repeat, ruled top and bottom. Rich against the plain stone either side, which is what makes it read as rich."""
     h = v1 - v0
-    wbox(mb, u0, u1, v0, v1, w0, w0 + 0.03, wall_mat)
+    # Its top and foot stop inside the gold rules: level with them they fought, all round the city.
+    wbox(mb, u0, u1, v0 + 0.01, v1 - 0.01, w0, w0 + 0.03, wall_mat)
     for v, m in ((v0, "EC_Gold"), (v1 - 0.035, "EC_Gold")):
         wbox(mb, u0 + 0.004, u1 - 0.004, v, v + 0.035, w0 + 0.002, w0 + 0.06, m)
     pitch = max(h * 1.5, 0.5)

@@ -20,7 +20,8 @@ from ec_dress import topiary_cone, topiary_ball
 from ec_carts import cart
 from ec_hall import palace_hall, guest_room
 from ec_pave import city_pave
-from ec_door import throne_door, throne_leaf, corridor, screen, spectacle_chest, spectacles, doormat
+from ec_door import throne_door, throne_leaf, corridor, screen, spectacle_chest, spectacles, doormat, oz_chair
+from ec_gate import gate_rope, curtain, curtain_rail
 from ec_throne import throne_room, throne
 from ec_gate import gate_frame, gate_leaf, gate_bell, gate_room, room_leaf, gate_lodge
 
@@ -138,6 +139,11 @@ EXTRA["EC2_ThroneLeafW"] = (throne_leaf, dict(side=-1), (2,))
 EXTRA["EC2_ThroneLeafE"] = (throne_leaf, dict(side=1), (2,))
 EXTRA["EC2_Corridor"] = (corridor, {}, (2,))
 EXTRA["EC2_Screen"] = (screen, {}, (2,))
+EXTRA["EC2_OzChair"] = (oz_chair, {}, (2,))
+EXTRA["EC2_GateRope"] = (gate_rope, {}, (2,))
+EXTRA["EC2_CurtainL"] = (curtain, dict(side=1), (2,))
+EXTRA["EC2_CurtainR"] = (curtain, dict(side=-1), (2,))
+EXTRA["EC2_CurtainRail"] = (curtain_rail, {}, (2,))
 EXTRA["EC2_SpectacleChest"] = (spectacle_chest, {}, (2,))
 EXTRA["EC2_Spectacles"] = (spectacles, {}, (2,))
 EXTRA["EC2_Doormat"] = (doormat, {}, (2,))
@@ -348,6 +354,30 @@ def main():
         B.render(arg("--render"), int(w * scale), int(h * scale), int(arg("--samples", "32")))
 
 
+def smooth_ao(ob, cloth=("EC_Cloth", "EC_Silk"), rounds=3):
+    """Cloth is a dense grid, and vertex by vertex even many samples of occlusion come out as blotches on it: each takes the mean of its neighbours, a few times."""
+    me = ob.data
+    which = {i for i, m in enumerate(me.materials) if m and m.name in cloth}
+    soft = set()
+    for poly in me.polygons:
+        if poly.material_index in which:
+            soft.update(poly.vertices)
+    if not soft:
+        return
+    near = {v: [] for v in soft}
+    for edge in me.edges:
+        a, b = edge.vertices
+        if a in soft and b in soft:
+            near[a].append(b)
+            near[b].append(a)
+    data = me.color_attributes["Col"].data
+    value = {v: data[v].color[0] for v in soft}
+    for _ in range(rounds):
+        value = {v: (value[v] + sum(value[n] for n in near[v])) / (1 + len(near[v])) for v in soft}
+    for v, a in value.items():
+        data[v].color = (a, a, a, 1.0)
+
+
 def bake_ao(ob, samples=12, distance=4.0):
     """Ambient occlusion into the vertices, so the far towers keep their depth past the sun's 50 m shadow distance."""
     sc = bpy.context.scene
@@ -446,6 +476,9 @@ def far_city(folder, render=None):
     print("far city", round(os.path.getsize(path) / 1048576, 1), "MB")
 
 
+AO_SAMPLES = {"EC2_GuestRoom": 96, "EC2_CurtainL": 64, "EC2_CurtainR": 64}       # the parts that are mostly cloth
+
+
 def export(folder):
     os.makedirs(folder, exist_ok=True)
     jobs = [(p, PARTS[p][0], PARTS[p][1], LEVELS.get(p, (1, 0))) for p in PARTS] + [(p, e[0], e[1], e[2]) for p, e in EXTRA.items()]
@@ -466,7 +499,8 @@ def export(folder):
             mb.name = f"SM_{part}" + (f"_LOD{i}" if len(levels) > 1 else "")
             ob = B.to_object(mb, mats)
             if q >= 1:
-                bake_ao(ob, distance=5.0 if q >= 2 else 8.0)
+                bake_ao(ob, samples=AO_SAMPLES.get(part, 12), distance=5.0 if q >= 2 else 8.0)
+                smooth_ao(ob)
             height_in_green(ob, mb)
             obs.append(ob)
             if i == 0 and hasattr(mb, "jets"):

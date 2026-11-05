@@ -81,7 +81,7 @@ def _bay(mb, k, q):
         for s_ in (-1, 1):
             gem(mb, s_ * 1.15, 7.45, 0.16, 0.3, proud=0.1, rim=0.035)
     # Upper wall: above the entablature, set all over with stones.
-    wbox(mb, -h, h, ENT1, EAVE, 0.0, 0.002, "EC_Verde", bottom=False)
+    wbox(mb, -h, h, ENT1, EAVE - 0.2, 0.0, 0.002, "EC_Verde", bottom=False)
     if q >= 1:
         _studs(mb, -h + pier + 0.06, h - pier - 0.06, ENT1 + 0.1, EAVE - 0.22, 0.72, 0.2, 0.28, w0=0.002, proud=0.11, rim=0.03)
     # The entablature.
@@ -217,7 +217,8 @@ def _floor(mb, q):
                     _toward(mb, [(*low[a_], zl), (*low[b_], zl), (*top[b_], zt), (*top[a_], zt)], "EC_Emerald", centre)
                 _toward(mb, [(p[0], p[1], zt) for p in top], "EC_Emerald", centre)
     # Rings and a star, a hair above the flags.
-    zr = z + 0.014
+    # Each layer 5 mm over the last: at 1 mm the rings, the star and its lines fought from any distance. The stones' tops are 12 mm up, so the rings go over them.
+    zr = z + 0.018
 
     def band(r0, r1, mat="EC_Gold", n=64):
         for i in range(n):
@@ -228,7 +229,7 @@ def _floor(mb, q):
     band(5.55, 5.62)
     band(2.5, 2.6)
     band(R - 0.5, R - 0.42)
-    zs = zr + 0.001
+    zs = zr + 0.005
     points = 16
     star = []
     for i in range(points):
@@ -242,7 +243,7 @@ def _floor(mb, q):
         dx, dy = p1[0] - p0[0], p1[1] - p0[1]
         ln = sqrt(dx * dx + dy * dy)
         nx, ny = -dy / ln * 0.022, dx / ln * 0.022
-        zg = zs + 0.001
+        zg = zs + 0.005
         _toward(mb, [(p0[0] - nx, p0[1] - ny, zg), (p1[0] - nx, p1[1] - ny, zg), (p1[0] + nx, p1[1] + ny, zg), (p0[0] + nx, p0[1] + ny, zg)], "EC_Gold", centre)
         if i % 2 == 0:
             dx, dy = p0[0] - CX, p0[1] - CY
@@ -250,8 +251,8 @@ def _floor(mb, q):
             nx, ny = -dy / ln * 0.014, dx / ln * 0.014
             _toward(mb, [(CX - nx, CY - ny, zg), (p0[0] - nx, p0[1] - ny, zg), (p0[0] + nx, p0[1] + ny, zg), (CX + nx, CY + ny, zg)], "EC_Gold", centre)
     # The great stone at the middle.
-    mb.push(move_up(CX, CY, zs + 0.002))
-    gem(mb, 0.0, 0.0, 0.62, 0.62, proud=0.014, rim=0.06)
+    mb.push(move_up(CX, CY, zs))
+    gem(mb, 0.0, 0.0, 0.62, 0.62, proud=0.024, rim=0.06)
     mb.pop()
 
 

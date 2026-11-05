@@ -3,7 +3,7 @@ director's swing and the gate room behind it don't change. Kit x, y = Unity x, z
 
 Frame: two pillars of green marble, a band of gems over the arch, the great gem, low wings. Behind it a screen up to a crown over the wall's top, a cousin
 of the palace's great arch, with a rose of leaded glass, and a turret each side at the wall's end, which is where the wall stops."""
-from math import pi, sin, cos
+from math import pi, tau, sin, cos
 from ec_kit import MB, wall, move, wbox, arch, arch_top, between, sweep, gem, ribbon, spiral, frieze, finial, lathe, P, plan_sweep, rect_plan, cap, ccw
 from ec_palace import turret, _graft
 from ec_props import _tube
@@ -314,13 +314,23 @@ def gate_leaf(name, side, q=2):
 
 
 def gate_bell(name, q=2):
-    """The bell and its rope, by itself so it can swing: origin at the pivot on the bracket's end. Not solid."""
+    """The bell, by itself so it can swing: origin at the pivot on the bracket's end. Its rope is gate_rope. Not solid."""
     mb = MB(name)
-    lathe(mb, (P("EC_Gold").to(0.0, -0.05).to(0.03, -0.07).to(0.055, -0.1).brk().to(0.1, -0.13).curve(lambda t: (0.1 + 0.05 * t * t, -0.13 - 0.2 * t), 5).curve(lambda t: (0.15 + 0.11 * t * t, -0.33 - 0.13 * t), 4).brk()
-               .to(0.27, -0.47).to(0.26, -0.49).to(0.0, -0.49)), 16 if q >= 2 else 8, 0.0, 0.0, 0.0)
-    # The rope: a twist of two gold strands down to where she can reach, an emerald at its end.
-    rope_top, rope_end = -0.49, 1.3 - BELL_AT[2]
-    n = 28
+    # Drawn from the mouth up (from the top down it came out inside out): a dark hollow, the lip, the shoulder, the crown.
+    lathe(mb, (P("EC_Deep").to(0.0, -0.44).to(0.25, -0.44).brk().m("EC_Gold").to(0.25, -0.44).to(0.26, -0.49).to(0.27, -0.49).to(0.27, -0.47).to(0.26, -0.46)
+               .curve(lambda t: (0.15 + 0.11 * (1.0 - t) ** 2, -0.33 - 0.13 * (1.0 - t)), 5).curve(lambda t: (0.1 + 0.05 * (1.0 - t) ** 2, -0.13 - 0.2 * (1.0 - t)), 5).brk()
+               .to(0.055, -0.1).to(0.03, -0.07).to(0.0, -0.05)), 24 if q >= 2 else 8, 0.0, 0.0, 0.0)
+    return mb
+
+
+ROPE_TOP = -0.19        # up inside the bell, from the pivot: pulled down 0.25 m, its top still doesn't show under the lip at -0.49
+
+
+def gate_rope(name, q=2):
+    """The bell's rope by itself, so it can be pulled: a twist of two gold strands down to where she can reach, an emerald at its end. Origin at its top; it goes on the bell's pivot's x and y, ROPE_TOP under it. Not solid."""
+    mb = MB(name)
+    rope_top, rope_end = 0.0, 1.3 - BELL_AT[2] - ROPE_TOP
+    n = 32
     for phase in (0.0, pi):
         lathe_path = [(0.016 * cos(phase + i * 1.15), 0.016 * sin(phase + i * 1.15), rope_top + (rope_end - rope_top) * i / n) for i in range(n + 1)]
         for a, b in zip(lathe_path, lathe_path[1:]):
@@ -492,7 +502,7 @@ def _north_wall(mb, q):
     mb.push(wall(0.0, ROOM_Y1, FLOOR, 0.0, -1.0))
     between(mb, -half, half, bottom, [(-half, ROOM_SPRING), (half, ROOM_SPRING)], "EC_Jade")
     between(mb, -half, half, [(-half, ROOM_SPRING), (half, ROOM_SPRING)], lun, "EC_Jade")
-    wbox(mb, -half, half, ROOM_SPRING - 0.05, ROOM_SPRING + 0.05, 0.0, 0.08, "EC_Trim", chamfer=0.025)
+    wbox(mb, -half + 0.005, half - 0.005, ROOM_SPRING - 0.05, ROOM_SPRING + 0.05, 0.0, 0.08, "EC_Trim", chamfer=0.025)
     frame = [(-d, 0.0), (d, 0.0), (d, top * 0.5), (d, top), (0.0, top), (-d, top), (-d, top * 0.5)]
     sweep(mb, frame[1:] + [frame[0]], [(0.0, 0.0), (0.0, 0.1), (0.14, 0.14), (0.26, 0.0)], "EC_Trim", closed=False, smooth=False)
     sweep(mb, frame[1:] + [frame[0]], [(0.27, 0.0), (0.27, 0.05), (0.32, 0.05), (0.32, 0.0)], "EC_Gold", closed=False, smooth=False)
@@ -573,7 +583,7 @@ def gate_room(name, q=2):
     for a, b in zip(loz, loz[1:] + loz[:1]):
         dense += [(a[0] + (b[0] - a[0]) * t / 3, a[1] + (b[1] - a[1]) * t / 3) for t in range(3)]
     mb.face([mb.v(p[0], p[1], 0.003) for p in loz], "EC_Jade")
-    mb.push(lambda x_, y_, z_: (x_, y_, z_ * 0.1))      # flat: an inlay, not a thing to trip on
+    mb.push(lambda x_, y_, z_: (x_, y_, z_ * 0.2))      # flat: an inlay, not a thing to trip on; any flatter and it fights the stone it lies on
     sweep(mb, dense, [(0.0, 0.0), (0.0, 0.08), (0.06, 0.08), (0.07, 0.0)], "EC_Gold", smooth=False)
     sweep(mb, [(p[0] * 0.8, p[1] * 0.8) for p in dense], [(0.0, 0.0), (0.0, 0.05), (0.03, 0.05), (0.04, 0.0)], "EC_Gold", smooth=False)
     gem(mb, 0.0, 0.0, 0.26, 0.32, proud=0.08, rim=0.05)
@@ -627,7 +637,7 @@ def gate_room(name, q=2):
     mb.push(wall(0.0, ROOM_Y1 + ROOM_WALL, ROOM_ROOF, 0.0, 1.0))
     for i in range(7):
         u = -hw + 0.28 + (2 * hw - 0.56) * i / 6
-        wbox(mb, u - 0.28, u + 0.28, 0.0, 0.72, -0.5, 0.06, "EC_Trim", bottom=False, chamfer=0.04)
+        wbox(mb, u - 0.275, u + 0.275, 0.0, 0.72, -0.5, 0.06, "EC_Trim", bottom=False, chamfer=0.04)
     wbox(mb, -hw, hw, -0.01, 0.2, -0.5, 0.1, "EC_Trim", bottom=False, chamfer=0.03)
     mb.pop()
     finial(mb, 0.0, ROOM_Y1 + ROOM_WALL - 0.22, ROOM_ROOF + 0.72, s=0.42, n=10)
@@ -786,4 +796,76 @@ def gate_lodge(name, q=2):
             wbox(mb, cu - 0.17, cu + 0.17, 2.2, 2.58, -0.36, 0.0, "EC_Trim", bottom=False, chamfer=0.03)
         mb.pop()
         pier(s_ * 3.38, yw0 + 0.12, 0.3, 3.05, 0.32)
+    return mb
+
+
+# ---------------------------------------------------------------- The green curtain (N-109: the way into the city, in place of the spectacles): green silk on a gold rail.
+
+CURTAIN_W, CURTAIN_H = 1.78, 4.4      # a little over half the door: the east half's free edge goes behind the west's, or light shows down the middle
+
+
+def curtain(name, side, q=2):
+    """One half, in deep folds that stand being drawn aside: whoever uses it squeezes it along x to as little as a fifth. Origin at its top on the wall's side, running along x times side toward the door's
+    middle, hanging down in z from under the rail. Both sides drawn, a hair apart: it is walked through. Gold at its head and hem, a gold fringe, gold rings on the rail. Not solid."""
+    mb = MB(name)
+    nx, nz = (220, 48) if q >= 2 else (70, 16)
+    folds = 13.0
+
+    def at(a, b):
+        """a along it, 0 at the wall; b down it, 0 at the top."""
+        # Pinched where it is gathered onto the rings, falling open further down; the folds differ in width and wander as they fall, or they read as corrugated iron.
+        free = max(0.0, (a - 0.86) / 0.14)
+        depth = (0.022 + 0.062 * min(1.0, b / 0.12) ** 0.7 + 0.018 * b) * (1.0 + 0.28 * min(1.0, b * 2.0) * sin(tau * 3.7 * a + b * 4.0 + 0.5)) * (1.0 - 0.75 * free)
+        p = tau * folds * a + 0.9 * sin(tau * 2.3 * a + 0.7) + 0.5 * sin(tau * 5.1 * a + 2.0) + (1.5 * sin(b * 3.4 + a * 7.0) + 0.7 * sin(b * 7.3 + a * 13.0 + 1.0)) * b
+        y = depth * (0.72 * sin(p) + 0.28 * sin(2.31 * p + 1.1))
+        if side < 0:
+            y += 0.075 * free * free * (3.0 - 2.0 * free) * min(1.0, b / 0.05)
+        hem = 0.014 * sin(tau * 5.0 * a + 0.8) * max(0.0, b - 0.9) * 10.0
+        return (side * a * CURTAIN_W, y, -b * CURTAIN_H + hem)
+
+    gold = ((0.0, 0.005), (0.955, 0.98), (0.986, 0.992))
+    rows = sorted(set([j / nz for j in range(nz + 1)]) | {e for band in gold for e in band})
+    thick = 0.0015
+    for look in (1.0, -1.0):
+        ids = []
+        for b in rows:
+            row = [at(i / nx, b) for i in range(nx + 1)]
+            out = []
+            for i, pt in enumerate(row):
+                dx, dy = (row[min(i + 1, nx)][k] - row[max(i - 1, 0)][k] for k in (0, 1))
+                s = look * side * thick / (dx * dx + dy * dy) ** 0.5
+                out.append(mb.v(pt[0] - s * dy, pt[1] + s * dx, pt[2]))
+            ids.append(out)
+        for j in range(len(rows) - 1):
+            mid = (rows[j] + rows[j + 1]) / 2
+            mat = "EC_Gold" if any(b0 <= mid < b1 for b0, b1 in gold) else "EC_Silk"
+            for i in range(nx):
+                f = [ids[j][i], ids[j][i + 1], ids[j + 1][i + 1], ids[j + 1][i]]
+                # As listed, along x then down, it looks to +y when side is +1.
+                mb.face(f[::-1] if look * side < 0 else f, mat, smooth=True)
+    # The fringe at its hem, a strand to a column.
+    if q >= 2:
+        for i in range(nx + 1):
+            x, y, z = at(i / nx, 1.0)
+            ln = 0.056 + 0.012 * sin(i * 2.4)
+            _tube(mb, [(x, y, z + 0.004), (x, y, z - ln * 0.5), (x + 0.002 * sin(i * 1.7), y, z - ln)], [0.0035, 0.003, 0.0015], "EC_Gold", sides=4, mouth="EC_Gold")
+    # The rings, round where the rail runs.
+    ring_z, ring_r = 0.045, 0.05
+    for k in range(10):
+        x = side * CURTAIN_W * (k + 0.5) / 10
+        _tube(mb, [(x, ring_r * cos(tau * i / 12), ring_z + ring_r * sin(tau * i / 12)) for i in range(13)], [0.006] * 13, "EC_Gold", sides=5)
+    return mb
+
+
+def curtain_rail(name, q=2):
+    """The rail, 3.6 m, gold; its origin under the middle, where the curtains' tops hang. A knob at each end, two brackets back to the wall 0.25 m to the north. Not solid."""
+    mb = MB(name)
+    z = 0.045
+    half = 1.8
+    _tube(mb, [(-half + 3.6 * i / 12, 0.0, z) for i in range(13)], [0.026] * 13, "EC_Gold", sides=12)
+    knob = [(0.0, 0.026), (0.012, 0.04), (0.03, 0.026), (0.05, 0.03), (0.085, 0.058), (0.125, 0.066), (0.165, 0.052), (0.2, 0.018), (0.235, 0.002)]
+    for s_ in (-1.0, 1.0):
+        _tube(mb, [(s_ * (half + d), 0.0, z) for d, _ in knob], [r for _, r in knob], "EC_Gold", sides=12)
+        x = s_ * (half - 0.04)
+        _tube(mb, [(x, 0.0, z), (x, 0.1, z + 0.02), (x, 0.2, z + 0.05), (x, 0.25, z + 0.05)], [0.014, 0.014, 0.014, 0.03], "EC_Gold", sides=8)
     return mb

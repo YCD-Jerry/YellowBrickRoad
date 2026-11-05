@@ -11,7 +11,7 @@ WHEEL_X = -0.2
 
 def _on_axle(y, x=WHEEL_X):
     """Lathes turn about z; a wheel about y, at a side of the cart."""
-    return lambda x_, y_, z_: (x + x_, y + z_, WHEEL_R + y_)
+    return lambda x_, y_, z_: (x + x_, y - z_, WHEEL_R + y_)      # a quarter turn: swapping y and z alone would be a mirror, and turn the wheel inside out
 
 
 def _wheel(mb, side, q):

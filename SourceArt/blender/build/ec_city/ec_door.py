@@ -3,8 +3,8 @@ things that go with the story's closest moments: Oz's screen (ART-164), the Guar
 Kit x, y = Unity x, z. Loose faces go through _toward, so nothing can be drawn inside out."""
 import random
 from math import pi, tau, sin, cos
-from ec_kit import MB, P, lathe, wall, wbox, arch, arch_top, between, sweep, gem, ribbon
-from ec_hall import _toward, _box
+from ec_kit import MB, P, lathe, wall, wbox, arch, arch_top, between, sweep, gem, ribbon, plan_sweep, cap
+from ec_hall import _toward, _box, _board
 from ec_palace import palace_leaf
 from ec_props import _tube
 
@@ -93,6 +93,13 @@ def corridor(name, q=2):
             _toward(mb, [(a_[0], at - 0.09, a_[1] + FLOOR), (b_[0], at - 0.09, b_[1] + FLOOR), (b_[0], at + 0.09, b_[1] + FLOOR), (a_[0], at + 0.09, a_[1] + FLOOR)], "EC_Trim", (0.0, at, FLOOR + 1.0))
             for s in (-0.09, 0.09):
                 _toward(mb, [(a[0], at + s, a[1] + FLOOR), (b[0], at + s, b[1] + FLOOR), (b_[0], at + s, b_[1] + FLOOR), (a_[0], at + s, a_[1] + FLOOR)], "EC_Trim", (0.0, at + s * 8.0, FLOOR + 1.0))
+    # The wall over the door at the far end: the vault is 0.4 m higher than the door's head, and without this that was a slot looking straight into the Throne Room (N-145).
+    door = arch(DOOR_W, 0.0, DOOR_SPRING, DOOR_TOP, "round", n=18)
+    mb.push(wall(0.0, y1 - 0.015, FLOOR, 0.0, -1.0))
+    between(mb, -2.0, 2.0, arch_top(door), outline, "EC_Verde")
+    sweep(mb, door[2:], [(0.0, 0.0), (0.0, 0.03), (0.035, 0.05), (0.07, 0.0)], "EC_Gold", closed=False, smooth=False)
+    gem(mb, 0.0, DOOR_TOP + 0.16, 0.075, 0.09, proud=0.04, rim=0.016)
+    mb.pop()
     # The floor: green, gold lines down it, a gold sill at each end.
     z = FLOOR + 0.008
     _toward(mb, [(-2.0, y0, z), (2.0, y0, z), (2.0, y1, z), (-2.0, y1, z)], "EC_Inlay", (0.0, mid, z + 5.0))
@@ -129,7 +136,8 @@ def _screen_face_drawn(mb, half, shoulder, apex, q, foot):
     inset = []
     for u, v in rim:
         inset.append((u * (1 - 0.1 / half), foot + 0.05 + (v - foot - 0.05) * (1 - 0.1 / (apex - foot)) if v > foot + 0.01 else foot + 0.05))
-    sweep(mb, rim, [(-0.05, 0.0), (-0.04, t), (0.0, t + 0.004), (0.01, 0.0)], "EC_Gold", smooth=False)
+    # Its outer step rises straight off the field: flat, it lay in the field's own plane and fought it all the way round.
+    sweep(mb, rim, [(-0.05, 0.0), (-0.042, 0.005), (0.0, 0.009), (0.012, 0.0)], "EC_Gold", smooth=False)
     if q < 1:
         return
     # The arch of gold, standing on the band across the foot, its head meeting at the stone.
@@ -148,8 +156,9 @@ def _screen_face_drawn(mb, half, shoulder, apex, q, foot):
     for u in (-spacing, 0.0, spacing):
         v_top = (tip - 0.42) if u == 0.0 else head - 0.15
         ribbon(mb, [(u, band + 0.06), (u, v_top)], 0.022, 0.01, w0=t, taper=False)
-    for v, r in ((band + 0.34, 0.1), (head - 0.72, 0.09), (head - 0.42, 0.11)):
-        gem(mb, 0.0, v, r * 0.34, r, w0=t, proud=0.022, rim=0.01)
+    # The side leaves are shorter: the second stone keeps clear of the first.
+    for v, r in ((band + 0.34, 0.1), (max(band + 0.57, head - 0.72), 0.09), (head - 0.42, 0.11)):
+        gem(mb, 0.0, v, r * 0.34, r, w0=t, proud=0.03, rim=0.01)
     gem(mb, 0.0, tip - 0.14, 0.11, 0.22, w0=t, proud=0.05, rim=0.02)
     # The band and its little fans.
     ribbon(mb, [(-w, band), (-w * 0.5, band - 0.05), (0.0, band - 0.07), (w * 0.5, band - 0.05), (w, band)], 0.045, 0.014, w0=t, taper=False)
@@ -192,11 +201,13 @@ def screen(name, q=2):
             _toward(mb, [(a[0], a[1], t), (b[0], b[1], t), (b[0], b[1], -t), (a[0], a[1], -t)], "EC_Gold", (a[0], a[1] + 5.0, 0.0))
         _toward(mb, [(-half_in, 0.11, t), (half_in, 0.11, t), (half_in, 0.11, -t), (-half_in, 0.11, -t)], "EC_Gold", (0.0, -5.0, 0.0))
         # The hinges on the posts.
-        for v in (0.46, 1.62):
+        # One leaf's above the other's on the post they share, as a real hinge goes.
+        for v in ((0.46, 1.62) if ox == 0.0 else (0.63, 1.79)):
             for u in (-half, half):
-                wbox(mb, u - 0.05, u + 0.05, v, v + 0.16, 0.0, t + 0.03, "EC_Gold", chamfer=0.008)
+                # Each face's own, on its field: they used to meet in the leaf's middle and fight on all their sides.
+                wbox(mb, u - 0.05, u + 0.05, v, v + 0.16, t, t + 0.03, "EC_Gold", chamfer=0.008)
                 mb.push(lambda u_, v_, w_: (-u_, v_, -w_))
-                wbox(mb, -u - 0.05, -u + 0.05, v, v + 0.16, 0.0, t + 0.03, "EC_Gold", chamfer=0.008)
+                wbox(mb, -u - 0.05, -u + 0.05, v, v + 0.16, t, t + 0.03, "EC_Gold", chamfer=0.008)
                 mb.pop()
         mb.pop()
     for x, y, h in ((mid, 0.0, 2.08), (-mid, 0.0, 2.08), (tips[0], tips[1], 1.98), (-tips[0], tips[1], 1.98)):
@@ -473,4 +484,70 @@ def spectacles(name, q=2):
         mb.push(wall(side * (front + 0.001), 0.0, 0.0, 0.0, -1.0))
         gem(mb, 0.0, 0.0, 0.005, 0.005, proud=0.004, rim=0.002)
         mb.pop()
+    return mb
+
+
+# ---------------------------------------------------------------- Oz's own chair (N-116), behind the screen: plain wood, a green cushion, gone a little shabby. All that marble, and this is where he sits.
+
+def oz_chair(name, q=2):
+    """A plain armchair for a little old man. Origin on the floor at its middle; looks south (-y). About 0.62 wide, 0.62 deep, 1.17 tall."""
+    mb = MB(name)
+    hx, hy = 0.27, 0.25
+    seat = 0.42
+    n = 14 if q >= 2 else 6
+    for s_ in (-1.0, 1.0):
+        # The front legs, turned, going on up to hold the arms.
+        leg = (P("EC_Wood").to(0.016, 0.0).to(0.022, 0.03).to(0.018, 0.07).to(0.027, 0.13).to(0.03, 0.2).to(0.022, 0.27).brk().to(0.03, 0.29).to(0.03, seat - 0.02).brk()
+               .to(0.021, seat + 0.01).to(0.019, 0.5).to(0.025, 0.58).to(0.017, 0.65))
+        lathe(mb, leg, n, s_ * hx, -hy, 0.0)
+        # The back posts, leaning back a little as they rise, a knob on each.
+        _tube(mb, [(s_ * hx, hy, 0.0), (s_ * hx, hy, seat), (s_ * hx, hy + 0.03, 0.8), (s_ * hx, hy + 0.06, 1.1)], [0.024, 0.027, 0.024, 0.022], "EC_Wood", sides=n)
+        lathe(mb, P("EC_Wood").to(0.022, 1.1).to(0.03, 1.12).to(0.034, 1.14).to(0.018, 1.165).to(0.0, 1.17), n, s_ * hx, hy + 0.06, 0.0)
+        # The arm, worn smooth, from the back post down onto the front leg, and a little past it.
+        _tube(mb, [(s_ * hx, hy + 0.012, 0.72), (s_ * (hx + 0.012), 0.1, 0.71), (s_ * (hx + 0.02), -0.08, 0.69), (s_ * (hx + 0.01), -hy, 0.655), (s_ * hx, -hy - 0.035, 0.64), (s_ * hx, -hy - 0.05, 0.636)],
+              [0.016, 0.022, 0.024, 0.025, 0.02, 0.01], "EC_Wood", sides=n, mouth="EC_Wood")
+        # A stretcher along each side.
+        _tube(mb, [(s_ * hx, -hy, 0.15), (s_ * hx, hy, 0.15)], [0.012, 0.012], "EC_Wood", sides=6)
+    for y_, z_ in ((-hy, 0.12), (hy, 0.19)):
+        _tube(mb, [(-hx, y_, z_), (hx, y_, z_)], [0.012, 0.012], "EC_Wood", sides=6)
+    # The seat's frame, and the cushion, sagging where he sits.
+    plan = [(-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy)]
+    plan_sweep(mb, plan, P("EC_Wood").to(0.0, 0.0).to(0.012, 0.008).to(0.012, 0.042).to(0.0, 0.05), seat - 0.05)
+    cap(mb, plan, seat, "EC_Wood")
+    cap(mb, list(reversed(plan)), seat - 0.05, "EC_Wood")
+    nu, nv = (22, 20) if q >= 2 else (8, 8)
+    edge = 0.02
+
+    def rise(x, y):
+        ex = max(0.0, 1.0 - (abs(x) / (hx - edge)) ** 4)
+        ey = max(0.0, 1.0 - (abs(y) / (hy - edge)) ** 4)
+        sag = 0.018 * max(0.0, 1.0 - (x * x + (y + 0.02) ** 2) / 0.04)
+        return seat - 0.003 + (0.066 - sag) * (ex * ey) ** 0.45
+
+    ids = []
+    for j in range(nv + 1):
+        y = -hy + edge + (2 * hy - 2 * edge) * j / nv
+        row = []
+        for i in range(nu + 1):
+            x = -hx + edge + (2 * hx - 2 * edge) * i / nu
+            row.append(mb.v(x, y, rise(x, y)))
+        ids.append(row)
+    for j in range(nv):
+        for i in range(nu):
+            mb.face([ids[j][i], ids[j][i + 1], ids[j + 1][i + 1], ids[j + 1][i]], "EC_Cloth", smooth=True)
+    # The back: a shaped top rail and a lower one, three plain spindles between; a padded panel would be too grand for him.
+    mb.push(wall(0.0, hy + 0.045, 0.0, 0.0, -1.0))
+    _board(mb, hx, 0.95, lambda u: 1.04 + 0.03 * cos(pi * u / (2.0 * hx)), 0.014, "EC_Wood")
+    mb.pop()
+    mb.push(wall(0.0, hy + 0.012, 0.0, 0.0, -1.0))
+    _board(mb, hx, 0.56, lambda u: 0.61, 0.012, "EC_Wood", n=2)
+    mb.pop()
+    for x in (-0.14, 0.0, 0.14):
+        _tube(mb, [(x, hy + 0.012, 0.6), (x, hy + 0.03, 0.8), (x, hy + 0.045, 0.96)], [0.014, 0.018, 0.014], "EC_Wood", sides=6)
+    # Brass tacks along the seat's front, a couple of them gone.
+    for k in range(9):
+        if k in (2, 6):
+            continue
+        x = -hx + 0.03 + (2 * hx - 0.06) * k / 8
+        _tube(mb, [(x, -hy - 0.01, seat - 0.026), (x, -hy - 0.018, seat - 0.026)], [0.008, 0.006], "EC_Gold", sides=6, mouth="EC_Gold")
     return mb

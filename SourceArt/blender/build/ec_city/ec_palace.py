@@ -7,7 +7,7 @@ walls stand outside them, and the portal projects south, into the square, as far
 Coordinates are world (Unity x, Unity z, up), the street at z 0.14, so the palace stays where the game expects it."""
 from math import pi, tau, cos, sin
 from ec_kit import (MB, P, lathe, plan_sweep, rect_plan, cap, wall, move, wbox, arch, opening, frame_profile, tracery, gem, sweep,
-                    scroll_pair, finial, egg, ribs, ribbon, spiral, between, arch_top, frieze, wcolumn, M, ccw)
+                    scroll_pair, finial, egg, ribs, ribbon, spiral, between, arch_top, frieze, wcolumn, M, ccw, drop_faces)
 from ec_towers import shaft_tier, band, plinth, belvedere, spire_cap, tower, gem_ring, side_of, simple_tier
 
 STREET = 0.14
@@ -420,7 +420,10 @@ def palace_body(name, q=2):
 
     for side in (-1, 1):
         x0, x1 = (10.4, 24.0) if side > 0 else (-24.0, -10.4)
+        first = len(mb.faces)
         top = block(mb, x0, 71.6, x1, 118.0, z0, levels, 4.8, q)
+        # A wing's front to the middle of the palace is inside it, and its base and deep windows stood in the guest room and the throne room: it goes, all but what belongs to the wing's ends.
+        drop_faces(mb, first, lambda pts: all(abs(p[0]) <= 12.05 for p in pts) and not all(p[1] < 73.4 for p in pts) and not all(p[1] > 116.4 for p in pts))
         columns(x0, x1, 8.7)
         gx0, gx1 = (24.0, 46.0) if side > 0 else (-46.0, -24.0)
         block(mb, gx0, 71.6, gx1, 86.0, z0, low, 4.8, q, cornice=0.8)
@@ -434,7 +437,12 @@ def palace_body(name, q=2):
     cap(mb, rect_plan(-11.3, 71.1, 11.3, 93.4), top + 1.2, "EC_Trim")
     # The rotunda, then the great dome on top.
     plan_r = 25.0
-    lathe(mb, P("EC_Marble").to(plan_r + 1.2, 0).to(plan_r + 1.0, top - z0).brk().m("EC_Trim").cornice(0.6, 1.2).to(plan_r, top - z0 + 1.2), 32, 0.0, 105.0, z0, flat=True, apothem=True)
+    over_hall = 11.8
+    first = len(mb.faces)
+    lathe(mb, P("EC_Marble").to(plan_r + 1.2, 0).to(plan_r + 1.15, over_hall).to(plan_r + 1.0, top - z0).brk().m("EC_Trim").cornice(0.6, 1.2).to(plan_r, top - z0 + 1.206), 32, 0.0, 105.0, z0, flat=True, apothem=True)
+    # The drum's foot is seen from the park, north of the wings. South of them it would run through the hall, as a great curved wall in the face of whoever comes in at the door:
+    # the part between the wings goes, up to over the hall's roof; above that it is inside the mass.
+    drop_faces(mb, first, lambda pts: all(p[2] <= z0 + over_hall + 0.01 for p in pts) and any(abs(p[0]) < 16.0 and p[1] < 93.0 for p in pts))
     great_dome(mb, 0.0, 105.0, top + 1.2, plan_r, q)
     return in_ivory(mb)
 
