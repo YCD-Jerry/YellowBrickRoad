@@ -66,6 +66,19 @@ namespace YBR.EditorTools
             list.Add(go.GetComponent<Renderer>());
         }
 
+        const string k_EarliestFlightMenu = "YBR/Dev/Prologue: Earliest House Flight (off = the fixed camera)";
+
+        /// <summary>Which version of the house being taken plays (N-86). It can be changed during Play; the shot reads it as it starts.</summary>
+        [MenuItem(k_EarliestFlightMenu)]
+        static void ToggleEarliestFlight() => TornadoCutscene.Earliest = !TornadoCutscene.Earliest;
+
+        [MenuItem(k_EarliestFlightMenu, true)]
+        static bool ValidateEarliestFlight()
+        {
+            Menu.SetChecked(k_EarliestFlightMenu, TornadoCutscene.Earliest);
+            return true;
+        }
+
         [MenuItem("YBR/Build/Prologue (Ch0) Graybox")]
         public static void Build()
         {
@@ -241,11 +254,22 @@ namespace YBR.EditorTools
             tornadoCam.Lens = lens;
             // No composer, no follow: nothing moves this camera.
             tornadoCamGo.SetActive(false);
+            // The earliest version's camera (N-86), as it was: on the ground, turning to the house with little damping, for it is flung fast.
+            var earliestCamGo = new GameObject("TornadoCameraEarliest");
+            earliestCamGo.transform.position = new Vector3(-11f, 1.5f, -10f);
+            var earliestCam = earliestCamGo.AddComponent<CinemachineCamera>();
+            earliestCam.LookAt = Marker("CutsceneLookTarget", house.Root, new Vector3(0f, 2f, 0f));
+            var earliestLens = earliestCam.Lens;
+            earliestLens.FieldOfView = 52f;
+            earliestCam.Lens = earliestLens;
+            earliestCamGo.AddComponent<CinemachineRotationComposer>().Damping = new Vector2(0.15f, 0.15f);
+            earliestCamGo.SetActive(false);
 
             var funnel = BuildFunnel(kansas.transform);
             var tornado = systems.AddComponent<TornadoCutscene>();
             Set(tornado, "m_House", house.Root);
             Set(tornado, "m_Camera", tornadoCamGo);
+            Set(tornado, "m_EarliestCamera", earliestCamGo);
             Set(tornado, "m_Funnel", funnel);
             Set(tornado, "m_CameraFx", cameraFx);
             Set(tornado, "m_Wind", wind);
@@ -1378,7 +1402,7 @@ namespace YBR.EditorTools
             var modelled = door.GetComponent<MeshFilter>().sharedMesh.bounds;
             door.localScale = new Vector3(k_DoorLeafWidth / modelled.max.x, k_DoorLeafHeight / modelled.max.y, 1f);
             door.localPosition += Vector3.down * 0.008f;
-            SealDoorway(root, parts.Walls.First(r => r.name.StartsWith("HS_Wall_")).sharedMaterial);
+            SealDoorway(root);
             if (!flying)
                 door.localRotation = Quaternion.Euler(0f, 100f, 0f);
             AddDoorFaces(door);
@@ -1761,12 +1785,17 @@ namespace YBR.EditorTools
         /// shell's hole is x +-0.6, y 0.325 to 2.13, but its own posts stand at x +-0.645, and between hole and post it is
         /// painted black, which read as a gap either side of the door. Jambs cover those strips and run back past the leaf,
         /// with a stop on the room side behind each edge, as on a real door; the leaf swings clear of them, out through
-        /// the frame. Above the frame a board fills the room's taller opening up to 2.46 m. No colliders: the graybox walls
-        /// keep theirs and the leaf has its own. On the house layer, so the indoor camera cuts them away with the wall.
+        /// the frame. From the room a plain casing, one plank wide, stands over the shell's back where it is painted black beside
+        /// the hole (N-87: a black slit either side of the door, and it crept like the trees as she walked). They wear one plank of the door's own wood. No
+        /// colliders: the graybox walls keep theirs and the leaf has its own. On the house layer, as the walls are.
         /// </summary>
-        static void SealDoorway(Transform root, Material wall)
+        static void SealDoorway(Transform root)
         {
-            var wood = Mat("DoorJamb", new Color(0.66f, 0.5f, 0.32f));     // the colour of the posts: darker, in their shade it still read as a gap
+            var wood = Mat("DoorJamb", new Color(0.86f, 0.78f, 0.68f));     // light enough beside the posts: darker, in their shade it still read as a gap
+            wood.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(EnvironmentArt.Folder + "/T_HouseDoor.png"));
+            wood.SetTextureScale("_BaseMap", new Vector2(0.14f, 0.5f));       // the plank down the middle of the door, no iron on it
+            wood.SetTextureOffset("_BaseMap", new Vector2(0.43f, 0.03f));
+            EditorUtility.SetDirty(wood);
             void Part(string name, Vector3 centre, Vector3 size, Material material)
             {
                 var part = Box(name, root, root.position + centre, size, "House", collider: false);      // Box takes world space; the flying house is high up
@@ -1782,7 +1811,9 @@ namespace YBR.EditorTools
             Part("DoorJambTop", new Vector3(0f, 2.1425f, mid), new Vector3(1.296f, 0.035f, depth), wood);
             Part("DoorJambStopTop", new Vector3(0f, 2.11f, -2.948f), new Vector3(1.2f, 0.03f, 0.036f), wood);
             Part("DoorJambSill", new Vector3(0f, 0.2875f, -3.0685f), new Vector3(1.296f, 0.075f, 0.063f), wood);
-            Part("DoorHeader", new Vector3(0f, 2.3f, -2.935f), new Vector3(1.22f, 0.32f, 0.07f), wall);
+            foreach (float side in new[] { -1f, 1f })
+                Part(side < 0f ? "DoorCasingHinge" : "DoorCasingLatch", new Vector3(side * 0.695f, 1.24f, -2.93f), new Vector3(0.18f, 1.98f, 0.08f), wood);
+            Part("DoorCasingTop", new Vector3(0f, 2.195f, -2.93f), new Vector3(1.57f, 0.11f, 0.08f), wood);
         }
 
         /// <summary>

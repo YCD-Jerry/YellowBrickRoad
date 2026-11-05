@@ -41,6 +41,8 @@ GABLE_PANES = {
 }
 RIDGE_Z = 2.6 + HALF_Y * math.tan(math.radians(28.0))   # house_build RIDGE_Y (walls 2.6 m, pitch 28 degrees)
 CUT_DEPTH = 0.35                     # how far from the wall plane faces count as that wall
+ROOM_X, ROOM_Y = 3.43, 2.955         # the room side of the shell's wall faces (±3.47, ±2.99 measured); nothing of the shell may come further in than this
+ROOM_Z = (0.2, 2.55)                 # from the floor to under the eaves
 
 
 def load(path):
@@ -127,7 +129,7 @@ def bake_door(body, path):
     print(f"[house] door baked: {path}")
 
 
-def build(root):
+def build(root, out=None):
     body = load(os.path.join(root, "SourceArt", "tripo", FOLDER, f"{STEM}.fbx"))
     vs = [v.co for v in body.data.vertices]
     lo, hi = bounds(vs)
@@ -160,7 +162,7 @@ def build(root):
     lo, hi = bounds([v.co for v in body.data.vertices])
     print(f"[house] scale x{sx:.3f} y{sy:.3f} z{sz:.3f}; now {hi.x-lo.x:.2f} x {hi.y-lo.y:.2f} x {hi.z:.2f} m (with eaves, step)")
 
-    bake_door(body, os.path.join(root, OUT, "T_HouseDoor.png"))
+    bake_door(body, os.path.join(root, OUT, "T_HouseDoor.png") if out is None else os.path.join(out, "T_HouseDoor.png"))
 
     # Openings: the shell is an open surface, so booleans cap the holes. Instead each opening's four sides are
     # bisected into the mesh (straight edges) and the faces inside the box are deleted.
@@ -192,6 +194,23 @@ def build(root):
         inside = [f for f in bm.faces if all(abs(f.calc_center_median()[k] - c[k]) < half[k] - 1e-4 for k in range(3))]
         bmesh.ops.delete(bm, geom=inside, context="FACES")
         print(f"[house] {name}: {len(inside)} faces cut")
+    # Tripo's surface has spikes and the sides of its painted recesses reaching up to 0.4 m into the room (N-87, the user's
+    # screenshot 48: black and pale shards either side of the door). Pressed flat onto the wall's room side, so nothing is
+    # left sticking in and no hole opens in the walls. The roof is left alone.
+    pressed = 0
+    for v in bm.verts:
+        if not ROOM_Z[0] < v.co.z < ROOM_Z[1] or abs(v.co.x) > 3.7 or abs(v.co.y) > 3.2:
+            continue
+        over_x, over_y = ROOM_X - abs(v.co.x), ROOM_Y - abs(v.co.y)
+        if over_x <= 0 or over_y <= 0:
+            continue    # already on or outside a wall
+        # To the nearest wall.
+        if over_y <= over_x:
+            v.co.y = math.copysign(ROOM_Y, v.co.y)
+        else:
+            v.co.x = math.copysign(ROOM_X, v.co.x)
+        pressed += 1
+    print(f"[house] {pressed} vertices pressed back out of the room")
     # The cuts leave n-gons that Unity's importer calls self-intersecting and drops: triangulate them here.
     bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4], quad_method="BEAUTY", ngon_method="BEAUTY")
     bm.to_mesh(body.data)
@@ -210,7 +229,7 @@ def build(root):
         body.data.materials[i] = m
         m.name = "M_HouseExterior"
     tris = sum(len(p.vertices) - 2 for p in body.data.polygons)
-    dest = os.path.join(root, OUT)
+    dest = os.path.join(root, OUT) if out is None else out
     os.makedirs(dest, exist_ok=True)
     bpy.ops.object.select_all(action="DESELECT")
     body.select_set(True)
@@ -230,4 +249,4 @@ def build(root):
 
 if __name__ == "__main__" and "--" in sys.argv:
     args = sys.argv[sys.argv.index("--") + 1:]
-    build(args[args.index("--root") + 1])
+    build(args[args.index("--root") + 1], args[args.index("--out") + 1] if "--out" in args else None)
