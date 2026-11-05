@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using YBR.Gameplay;
 
@@ -5,20 +6,33 @@ namespace YBR.Audio
 {
     /// <summary>
     /// Steps for anything that walks: every stride of travel plays a step whose sound follows the ground
-    /// underneath, wooden floorboards (SFX-02), brick road (SFX-31, Chapter 1) or dirt and grass (SFX-01).
+    /// underneath: wooden floorboards (SFX-02), brick road and stone streets (SFX-31), dirt (SFX-84) or grass (SFX-01).
+    /// A run has its own sets (SFX-81..85, 87) and its own cadence: the stride grows with speed, as a walker's and a
+    /// runner's do (N-153, 2026-11-05: the old fixed 0.62 m stride fired nearly seven steps a second at a run).
+    /// Toto (SFX-06) is told by his sound code: a small dog's quick, light taps on every ground.
     /// </summary>
     public class Footsteps : MonoBehaviour
     {
         [SerializeField] string m_GroundSound = "SFX-01";
         [SerializeField] string m_WoodSound = "SFX-02";
         [SerializeField] string m_BrickSound;            // empty: no brick roads in this scene
-        [SerializeField] float m_Stride = 0.62f;
+        [SerializeField] float m_Stride = 0.62f;         // scales a person's whole range of step lengths (0.62 is the standard)
         [SerializeField] float m_Volume = 0.5f;
         [SerializeField] float m_MinSpeed = 0.4f;
 
+        // The run set of each walk set; a run falls back to the walk set when its clips are not in the scene yet.
+        static readonly Dictionary<string, string> k_Run = new()
+        {
+            { "SFX-01", "SFX-81" }, { "SFX-02", "SFX-82" }, { "SFX-31", "SFX-83" }, { "SFX-84", "SFX-85" }, { "SFX-06", "SFX-87" },
+        };
+
         Vector3 m_Last;
         float m_Travel;
+        float m_Speed;
+        float m_NextStride = 0.7f;
         RoadPath[] m_Roads;
+
+        bool IsDog => m_GroundSound == "SFX-06";
 
         public void Configure(string ground, string wood, float stride, float volume, string brick = null)
         {
@@ -32,6 +46,8 @@ namespace YBR.Audio
         void OnEnable()
         {
             m_Last = transform.position;
+            m_Travel = 0f;
+            m_Speed = 0f;
             m_Roads = string.IsNullOrEmpty(m_BrickSound) ? System.Array.Empty<RoadPath>() : FindObjectsByType<RoadPath>(FindObjectsSortMode.None);
         }
 
@@ -44,11 +60,42 @@ namespace YBR.Audio
             // Teleports and script moves (cutscenes, the trap door) are not steps.
             if (distance > 1f || Time.deltaTime <= 0f || distance / Time.deltaTime < m_MinSpeed)
                 return;
+            m_Speed = Mathf.Lerp(m_Speed, distance / Time.deltaTime, 1f - Mathf.Exp(-12f * Time.deltaTime));
             m_Travel += distance;
-            if (m_Travel < m_Stride)
+            if (m_Travel < m_NextStride)
                 return;
             m_Travel = 0f;
-            AudioDirector.PlayAt(OnWood() ? m_WoodSound : OnBricks() ? m_BrickSound : m_GroundSound, transform.position, m_Volume);
+
+            bool dog = IsDog;
+            float walkSpeed = dog ? 2.6f : 1.4f, runSpeed = dog ? 6f : 4.2f;
+            float t = Mathf.InverseLerp(walkSpeed, runSpeed, m_Speed);
+            bool run = m_Speed > (dog ? 4.2f : 2.8f);
+            // Step length: a walker's about 0.72 m (a small dog's paw 0.6 m), a runner's twice that, a little different every time.
+            float stride = dog ? Mathf.Lerp(0.6f, 1.15f, t) : Mathf.Lerp(0.72f, 1.45f, t) * (m_Stride / 0.62f);
+            m_NextStride = stride * Random.Range(0.94f, 1.06f);
+
+            string key = SurfaceSound();
+            if (run && k_Run.TryGetValue(key, out var runKey) && AudioDirector.Has(runKey))
+                key = runKey;
+            float volume = m_Volume * (run ? 1.3f : 0.85f);
+            AudioDirector.PlayAt(key, transform.position, volume);
+        }
+
+        string SurfaceSound()
+        {
+            if (IsDog)
+                return m_GroundSound;
+            if (OnWood())
+                return m_WoodSound;
+            if (OnBricks())
+                return m_BrickSound;
+            int chapter = AudioDirector.CurrentChapter();
+            // Cities of marble ring like stone; the prologue's plain, the forests' floors and the Wicked Witch's waste are dirt.
+            if (chapter == 6 && !string.IsNullOrEmpty(m_BrickSound))
+                return m_BrickSound;
+            if ((chapter == 0 || chapter == 3 || chapter == 4 || chapter == 7) && AudioDirector.Has("SFX-84"))
+                return "SFX-84";
+            return m_GroundSound;
         }
 
         // The roads have no colliders of their own (the ground mesh carries walking), so ask each road how far

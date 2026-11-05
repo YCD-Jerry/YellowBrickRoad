@@ -112,6 +112,48 @@ namespace YBR.Audio
             return pick;
         }
 
+        // ---- Each chapter's own music (N-154) ----
+
+        /// <summary>
+        /// The chapters ask for two generic cues, "MUS-02" (play) and "MUS-06" (story). They have always played the
+        /// prologue's two tunes in every chapter; now each resolves to the clip of the chapter being played:
+        /// MUS-C&lt;n&gt;_ for play, MUS-C&lt;n&gt;b_ for story (either one stands in for the other, and a chapter with neither keeps the old tune).
+        /// The prologue asks for its tunes by full name, so none of this touches it.
+        /// </summary>
+        string ChapterCue(string key)
+        {
+            if (key != "MUS-02" && key != "MUS-06")
+                return key;
+            int chapter = CurrentChapter();
+            if (chapter < 1)
+                return key;
+            string play = $"MUS-C{chapter}_", story = $"MUS-C{chapter}b_";
+            foreach (string candidate in key == "MUS-06" ? new[] { story, play } : new[] { play, story })
+                if (HasClip(candidate))
+                    return candidate;
+            return key;
+        }
+
+        /// <summary>Whether any loaded clip starts with this code (a set made later falls back to an older one when it is missing).</summary>
+        public static bool Has(string key) => Instance != null && Instance.HasClip(key);
+
+        bool HasClip(string prefix)
+        {
+            foreach (var clip in m_Clips)
+                if (clip != null && clip.name.StartsWith(prefix))
+                    return true;
+            return false;
+        }
+
+        /// <summary>The chapter being played: on the big map the story's current chapter, else the chapter scene's number (-1 elsewhere).</summary>
+        public static int CurrentChapter()
+        {
+            string scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+            if (scene == YBR.WorldMap.WorldLayout.WorldScene)
+                return YBR.WorldMap.WorldStory.Current;
+            return System.Array.IndexOf(YBR.Core.ChapterFlow.Scenes, scene);
+        }
+
         // ---- One-shots ----
 
         /// <summary>Plays a one-shot by AUD-001 code. With a position it is heard from there (3D), else flat.</summary>
@@ -148,7 +190,7 @@ namespace YBR.Audio
         /// <summary>Crossfades to a music cue (exact clip name or code). Null fades the music out.</summary>
         public void PlayMusic(string key, float fade = 2.5f, bool loop = true)
         {
-            var clip = key != null ? Find(key) : null;
+            var clip = key != null ? Find(ChapterCue(key)) : null;
             var current = m_Music[m_ActiveMusic];
             if (clip != null && current.clip == clip && current.isPlaying)
                 return;

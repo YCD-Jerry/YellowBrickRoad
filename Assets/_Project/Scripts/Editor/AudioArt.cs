@@ -14,10 +14,12 @@ namespace YBR.EditorTools
     {
         public const string Folder = "Assets/_Project/Audio/Ch0";
         public const string Ch1Folder = "Assets/_Project/Audio/Ch1";
+        public const string Ch2Folder = "Assets/_Project/Audio/Ch2";
         public const string Ch3Folder = "Assets/_Project/Audio/Ch3";
         public const string Ch4Folder = "Assets/_Project/Audio/Ch4";
+        public const string Ch5Folder = "Assets/_Project/Audio/Ch5";
         public const string Ch6Folder = "Assets/_Project/Audio/Ch6";
-        static readonly string[] k_Folders = { Folder, Ch1Folder, Ch3Folder, Ch4Folder, Ch6Folder };
+        static readonly string[] k_Folders = { Folder, Ch1Folder, Ch2Folder, Ch3Folder, Ch4Folder, Ch5Folder, Ch6Folder };
 
         /// <summary>Every clip of every chapter, by name. Codes never collide (Ch1 starts at SFX-30 / AMB-10, Ch4 at SFX-40).</summary>
         public static AudioClip[] Clips()

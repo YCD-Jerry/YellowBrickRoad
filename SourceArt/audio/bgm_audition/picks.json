@@ -141,7 +141,7 @@
   "cattails": {
    "chapter": null,
    "rating": 0,
-   "pick": "",
+   "pick": "main",
    "comment": "",
    "hidden": false,
    "note": null
@@ -175,7 +175,7 @@
    "rating": 0,
    "pick": "",
    "comment": "",
-   "hidden": false,
+   "hidden": true,
    "note": null
   },
   "night_vigil": {
@@ -341,7 +341,7 @@
   "court_queen": {
    "chapter": null,
    "rating": 0,
-   "pick": "main",
+   "pick": "",
    "comment": "",
    "hidden": false,
    "note": null
@@ -447,7 +447,7 @@
    "rating": 0,
    "pick": "",
    "comment": "",
-   "hidden": false,
+   "hidden": true,
    "note": null
   },
   "soliloquy": {
@@ -457,8 +457,184 @@
    "comment": "",
    "hidden": false,
    "note": null
+  },
+  "otr_felix_biller": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "otr_chad_lawson_live": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "otr_1875149830": {
+   "chapter": null,
+   "rating": 4,
+   "pick": "alt",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "otr_1539154936": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "otr_1444402096": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "otr_1577892607": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "otr_1535848152": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "otr_1613347592": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "otr_204307057": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "otr_1144224500": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "otr_287328725": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "otr_1741669878": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "otr_1579305133": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "otr_922119359": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "otr_1611262924": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "otr_1538018987": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "otr_302582970": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "alt",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "otr_1777239555": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "otr_1469410606": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "otr_59693202": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "otr_927987923": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "otr_1720680585": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
   }
  },
  "custom": [],
- "updated": "2026-11-05T12:24:38.502Z"
+ "updated": "2026-11-05T12:35:10.944Z"
 }
