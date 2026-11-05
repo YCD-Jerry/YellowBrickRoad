@@ -92,3 +92,5 @@ assert 'ch7_page_king_princess' not in s
 s += 'ch7_page_king_princess\t北方住着美丽的公主盖耶蕾特，她也是一位女巫。她爱上了英俊又聪明的少年奎拉拉，要嫁给他。\tIn the North lived Gayelette, a beautiful princess who was also a sorceress. She loved Quelala, a handsome and wise young man, and was to marry him.\n'
 open(p, 'w', encoding='utf8', newline='').write(s)
 print('ok')
+
+# N7_Eye (2026-11-06, commander): Ch7Director m_EyeArt for ch7_page_eye; builder Set(director, "m_EyeArt", Page("N7_Eye")). Applied in _wip.
