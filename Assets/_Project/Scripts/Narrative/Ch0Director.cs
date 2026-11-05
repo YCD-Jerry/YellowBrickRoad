@@ -439,6 +439,7 @@ namespace YBR.Narrative
             EndLook(m_Player.transform);
             if (animated)
             {
+                m_PickingUp = true;
                 HoldStill(true);
                 var spot = PickUpSpot(m_Stick.position, m_Stick.transform.forward, m_Player.transform.position, out var along);
                 TotoOutOfTheWay(spot, m_Stick.position);
@@ -461,6 +462,7 @@ namespace YBR.Narrative
                 // The clip goes on to reach down twice more: past that, on her knee, to where she starts to get up.
                 yield return new WaitForSeconds(Mathf.Max(0f, PickUpCutFrom - m_PickUpGrab));
                 m_DorothyAnimator.CrossFadeInFixedTime("PickUp", 0.2f, 0, PickUpCutTo);
+                m_PickingUp = false;
                 yield return new WaitForSeconds(Mathf.Max(0f, m_PickUpDuration - PickUpCutTo));
                 HoldStill(false);
             }
@@ -489,6 +491,12 @@ namespace YBR.Narrative
 
         void LateUpdate()
         {
+            m_FeetDown = Mathf.MoveTowards(m_FeetDown, m_Kneeling || m_PickingUp ? 1f : 0f, Time.deltaTime / k_FeetDownSeconds);
+            if (m_DorothyAnimator != null && m_FeetDown > 0f)
+            {
+                KneeIn(m_DorothyAnimator, Mathf.SmoothStep(0f, 1f, m_FeetDown));
+                LayFeetDown(m_DorothyAnimator, Mathf.SmoothStep(0f, 1f, m_FeetDown));
+            }
             if (m_ReachSince < 0f)
                 return;
             float t = Time.time - m_ReachSince;
@@ -499,6 +507,63 @@ namespace YBR.Narrative
         }
 
         const float k_ReachComes = 0.4f, k_ReachLets = 0.3f;
+
+        bool m_PickingUp;
+        float m_FeetDown;
+        const float k_FeetDownSeconds = 0.35f;
+
+        /// <summary>
+        /// On her knees the clips stand her back foot on its toes, heel up and sole to the camera, through the skirt (N-85): a foot whose shin lies along the
+        /// ground goes on in line with it, toes pointed and sole up, low under the cloth. A shin that stands, as on the foot she kneels from, leaves its foot alone.
+        /// Runs before SkirtSpring, which lays the cloth over wherever the feet then are.
+        /// </summary>
+        public static void LayFeetDown(Animator animator, float weight)
+        {
+            foreach (var (shin, foot, toes) in new[]
+            {
+                (HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot, HumanBodyBones.LeftToes),
+                (HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot, HumanBodyBones.RightToes),
+            })
+            {
+                Transform knee = animator.GetBoneTransform(shin), ankle = animator.GetBoneTransform(foot), toe = animator.GetBoneTransform(toes);
+                if (knee == null || ankle == null || toe == null)
+                    continue;
+                var along = (ankle.position - knee.position).normalized;
+                float lying = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.35f, 0.7f, Mathf.Abs(along.y)));
+                if (lying <= 0f)
+                    continue;
+                var to = (along + Vector3.down * k_ToesDown).normalized;
+                var turn = Quaternion.FromToRotation((toe.position - ankle.position).normalized, to);
+                ankle.rotation = Quaternion.Slerp(Quaternion.identity, turn, weight * lying) * ankle.rotation;
+            }
+        }
+
+        /// <summary>
+        /// The raised knee stands well out to her side in the clips, as high as her waist, and comes through the cloth there (N-85): it swings in towards the other,
+        /// round the line from hip to ankle, so the foot stays where it is planted and the knee goes under the front of the skirt.
+        /// </summary>
+        public static void KneeIn(Animator animator, float weight)
+        {
+            Transform leftKnee = animator.GetBoneTransform(HumanBodyBones.LeftLowerLeg), rightKnee = animator.GetBoneTransform(HumanBodyBones.RightLowerLeg);
+            if (leftKnee == null || rightKnee == null || Mathf.Abs(leftKnee.position.y - rightKnee.position.y) < k_KneeRaised)
+                return;
+            bool left = leftKnee.position.y > rightKnee.position.y;
+            var knee = left ? leftKnee : rightKnee;
+            var other = left ? rightKnee : leftKnee;
+            var thigh = animator.GetBoneTransform(left ? HumanBodyBones.LeftUpperLeg : HumanBodyBones.RightUpperLeg);
+            var foot = animator.GetBoneTransform(left ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot);
+            if (thigh == null || foot == null)
+                return;
+            var axis = (foot.position - thigh.position).normalized;
+            var way = Vector3.Cross(axis, knee.position - thigh.position);
+            float sign = Vector3.Dot(way, other.position - knee.position) >= 0f ? 1f : -1f;
+            var footTurn = foot.rotation;
+            thigh.rotation = Quaternion.AngleAxis(sign * k_KneeInDegrees * weight, axis) * thigh.rotation;
+            foot.rotation = footTurn;
+        }
+
+        const float k_KneeRaised = 0.15f, k_KneeInDegrees = 45f;
+        const float k_ToesDown = 0.15f;     // how far below the line of the shin the toes go, to rest on the ground
 
         public static float ReachWeight(float t, float grab) =>
             Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(grab - k_ReachComes, grab, t)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(grab, grab + k_ReachLets, t)));
