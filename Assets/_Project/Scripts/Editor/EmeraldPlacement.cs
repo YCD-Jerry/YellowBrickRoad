@@ -12,8 +12,9 @@ namespace YBR.EditorTools
         /// <summary>
         /// A hidden emerald (N-90), one a chapter: <paramref name="at"/> is the middle of the stone, a little above what it lies on.
         /// No objective, no marker, nothing on the map: F only from <paramref name="reach"/> metres. Not solid.
+        /// A chapter's second has a <paramref name="suffix"/> and its own <paramref name="order"/> (UI key emerald_order_N).
         /// </summary>
-        public static WorldEmerald HideEmerald(Transform parent, Vector3 at, int chapter, float reach = 1.3f)
+        public static WorldEmerald HideEmerald(Transform parent, Vector3 at, int chapter, float reach = 1.3f, string suffix = "", int order = 0)
         {
             var look = AssetDatabase.LoadAssetAtPath<Material>(k_EmeraldLook);
             if (look == null)
@@ -31,7 +32,7 @@ namespace YBR.EditorTools
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             go.AddComponent<Interactable>().Configure(Loc.Get(Loc.UI, "emerald_prompt"), InteractionKind.Press, reach, null);
             var emerald = go.AddComponent<WorldEmerald>();
-            emerald.Configure(chapter);
+            emerald.Configure(chapter, suffix, order);
             return emerald;
         }
     }

@@ -19,13 +19,22 @@ namespace YBR.Gameplay
 
         [Tooltip("The chapter it lies in: its id, and its number among all of them (the prologue's is the first).")]
         [SerializeField] int m_Chapter;
+        [Tooltip("Told apart from the chapter's other emerald (N-118: Chapter 6's behind the screen); empty for the first.")]
+        [SerializeField] string m_Suffix = "";
+        [Tooltip("Its number when found, when it isn't the chapter's first (0: the chapter's).")]
+        [SerializeField] int m_Order;
 
         static Mesh s_Mesh;
         Vector3 m_Rest;
 
-        public string Id => "ch" + m_Chapter;
+        public string Id => string.IsNullOrEmpty(m_Suffix) ? "ch" + m_Chapter : "ch" + m_Chapter + "_" + m_Suffix;
 
-        public void Configure(int chapter) => m_Chapter = chapter;
+        public void Configure(int chapter, string suffix = "", int order = 0)
+        {
+            m_Chapter = chapter;
+            m_Suffix = suffix;
+            m_Order = order;
+        }
 
         void Awake()
         {
@@ -51,7 +60,7 @@ namespace YBR.Gameplay
             {
                 var hud = FindAnyObjectByType<Hud>();
                 if (hud != null)
-                    hud.Notify(Loc.Get(Loc.UI, "emerald_found"), Loc.Get(Loc.UI, "emerald_order_" + (m_Chapter + 1)), 4f, null, "UI-02");
+                    hud.Notify(Loc.Get(Loc.UI, "emerald_found"), Loc.Get(Loc.UI, "emerald_order_" + (m_Order > 0 ? m_Order : m_Chapter + 1)), 4f, null, "UI-02");
             }
             gameObject.SetActive(false);
         }
