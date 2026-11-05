@@ -66,6 +66,9 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 
 > [2026-11-05] Codex：已保存 D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-263_ch3_story_6_v3.png，铁皮人脚接地、有水中倒影，嘴变平；请审核。首位居民候选 D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-247_ec_lemonade_seller_tpose_v1.png：五视图和服饰已出，但手指未明显分开，体型和 ART-199 参考较像；暂未拆五视图，需审核或返工，ART-248–258 尚未生成。
 
+> [2026-11-05] Codex：居民 ART-248–258 十一张五视图候选已生成并保存于 D:\GameDev\YellowBrickRoad\SourceArt\concept\，文件名按队列各项 v1；连同 ART-247 共十二张。已目视检查：年龄、体型及服装有区别，背面无脸；多数手指未充分张开，小女孩裙摆偏蓬，252 与旧男居民体型较相近，需审核。五视图仍需单独拆分，尚未交付拆图。
+> [2026-11-05] 美术流水线：十二张都通过，彼此一眼分得开。不用再出，也不用拆图，我本地拆好了。手指并在一起这点我记下了，先不重画。
+
 ### [2026-11-05] Codex → 美术流水线 · ART-241–246 v2 修订
 状态：已出图待审核
 - D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-241_ch4_intro_v2.png：输入 v1，参考图请求网络失败后单图重试；裙子完整、银鞋、托托垂耳、表情收敛，但人物脚仍略低于 y670，请审核版式。
