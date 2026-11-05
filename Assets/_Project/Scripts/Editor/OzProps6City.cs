@@ -145,8 +145,7 @@ namespace YBR.EditorTools
                 var cloth = Stone("EC_Cloth", City2Texture(k_City2Art + "/T_EC_Cloth_BaseColor.png", false, 512), new Color(0.05f, 0.3f, 0.13f), 0.5f, 0.12f);
                 cloth.SetFloat("_Breakup", 0f);
                 // Silk: the bed's sheets and curtains' linings, the green curtain at the city's door.
-                var silk = Stone("EC_Silk", City2Texture(k_City2Art + "/T_EC_Cloth_BaseColor.png", false, 512), new Color(0.07f, 0.4f, 0.19f), 0.5f, 0.62f);
-                silk.SetFloat("_Breakup", 0f);
+                Stone("EC_Silk", Texture2D.whiteTexture, new Color(0.07f, 0.4f, 0.19f), 0f, 0.62f);
                 var crystal = Glass("EC_Crystal", Texture2D.whiteTexture, Color.white, 1f, 26f, 3.5f, 1.25f, 1.1f, 0.7f, 5f, 600f, 0.45f, 0.9f, 0.14f);
                 crystal.SetColor("_Deep", new Color(0.004f, 0.14f, 0.07f).gamma);
                 crystal.SetColor("_Mid", new Color(0.012f, 0.38f, 0.18f).gamma);

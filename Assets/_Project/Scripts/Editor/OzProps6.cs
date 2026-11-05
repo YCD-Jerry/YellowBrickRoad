@@ -1650,7 +1650,7 @@ namespace YBR.EditorTools
             screenBox.size = new Vector3(5f, 4f, 5.4f);
             parts.ScreenWall = screenWall;
             // Beside his chair, on the throne's side: from the door and the stand the screen still hides it.
-            parts.EmeraldBehindScreen = Marker("EmeraldBehindScreen", throneRoom.transform, screen.position + screenAt.normalized * 1f - screen.right * 0.95f);
+            parts.EmeraldBehindScreen = Marker("EmeraldBehindScreen", throneRoom.transform, screen.position + screenAt.normalized * 1f + screen.right * 0.95f);
 
             // The four shapes of Oz (book XI), each hidden until its day.
             var oz = new GameObject("Oz").transform;

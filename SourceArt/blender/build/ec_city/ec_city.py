@@ -476,7 +476,7 @@ def far_city(folder, render=None):
     print("far city", round(os.path.getsize(path) / 1048576, 1), "MB")
 
 
-AO_SAMPLES = {"EC2_GuestRoom": 96, "EC2_CurtainL": 64, "EC2_CurtainR": 64}       # the parts that are mostly cloth
+AO_SAMPLES = {"EC2_GuestRoom": 48, "EC2_CurtainL": 64, "EC2_CurtainR": 64}       # the parts that are mostly cloth
 
 
 def export(folder):
