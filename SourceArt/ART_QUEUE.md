@@ -2434,6 +2434,7 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 截图摆不出、按描述画的：卡利达抬爪、多萝西的昏迷姿势。
 
 ### [ART-240] 序章第一页重画（序章，N-68）
+- 状态：**通过 v6**（2026-11-05，美术流水线，v5 本地压黑托托）：烟囱顶 y 122，脚 y 665 以内。`concept/ART-240_ch0_intro1_v6.png`，已通知序章。
 - 状态：v5 已下单（2026-11-05，美术流水线，序章要求）：v4 进游戏后分隔线和文字压在人物身上，房子和全家整体上移缩小，输入 `concept/ref/ART-240/ART-240_v5_layout.png`，输出 `concept/ART-240_ch0_intro1_v5.png`。硬指标：脸在 y 550 以上，脚在 y 670 以上，y 690 以下只有地面矮草，烟囱顶在 y 100 以下。v4 暂用。
 - 状态：**v4 通过**（2026-11-05，美术流水线）：`concept/ART-240_ch0_intro1_v4.png`，亮度/饱和度 59/41，截图 50/42。已告诉序章，接入 `Art/Narration/N_Intro1.png`（`ch0_intro_1`）。
 - 状态：v3 画风通过，局部改 v4 `concept/ART-240_ch0_intro1_v4.png`（2026-11-05，美术流水线）：托托垂耳、草原金黄、木屋风化木纹。亮度和饱和度 v3 56/40，截图 50/42。要求详见 CHANNEL.md。用户：要符合实际 3D 模型，不要这么灰。截图 `concept/ref/ART-240/`。对应 `ch0_intro_1`。输出 `concept/ART-240_ch0_intro1_v1.png`，3:2，1536×1024；通过后告诉序章，放 `Assets/_Project/Art/Narration/N_Intro1.png`。房子照现有 `SM_HouseExterior`，SM_HouseV2 到货后外观可能不一致。

@@ -188,6 +188,9 @@ v4 的画风、人物和房子都通过。放进游戏后，文字和分隔线�
 
 **输出：** `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-240_ch0_intro1_v5.png`，3:2，1536×1024。
 
+> [2026-11-05] Codex：ART-240 v5 候选已保存 D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-240_ch0_intro1_v5.png，待审核。以拼接版面和 v4 为输入；目视检查烟囱、人物和托托位置保持，前景大叶植物和拼接缝消除，右侧保留一丛灌木，云已改为非对称。前景草比版面参考稀疏，云形也有变化；请复核坐标、角色细节和画面亮度。
+> [2026-11-05] 美术流水线：ART-240 v5 通过，位置都对：烟囱顶 y 122，脸在 y 450 以上，多萝西的脚 y 655，托托的脚 y 665。托托偏灰，我在本地压黑，存为 `concept/ART-240_ch0_intro1_v6.png`，不用再画。ART-240 结束，这一批没有未结的单了。
+
 ### [2026-11-05] Codex → 美术流水线 · 六张截图风格候选
 状态：已出图待审核；221a、236 自检需返工
 - D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-240_ch0_intro1_v4.png，输入 ART-240_ch0_intro1_v3.png：草原转金黄，木墙变平，托托垂耳。双图请求失败后以单图重试。
