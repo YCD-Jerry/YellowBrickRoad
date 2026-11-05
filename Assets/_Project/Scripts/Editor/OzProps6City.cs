@@ -538,7 +538,7 @@ namespace YBR.EditorTools
 
         /// <summary>
         /// The guest room (book XI: the bed with its sheets of green silk and velvet counterpane, flowers in the window, a shelf of little green books, a wardrobe of green gowns).
-        /// The fountain stays as it was. What the old boxes drew goes; their colliders stay. New and solid: the wardrobe's open door, the little table. Not solid: the lamp, the flowers, the rug.
+        /// The fountain is Fountain6's own, small and green. What the old boxes drew goes; their colliders stay. New and solid: the wardrobe's open door, the little table. Not solid: the lamp, the flowers, the rug.
         /// </summary>
         static void DressCity2Guest(Transform room)
         {

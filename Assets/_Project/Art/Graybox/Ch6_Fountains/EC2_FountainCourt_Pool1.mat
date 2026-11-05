@@ -31,7 +31,7 @@ Material:
     - _WaveSpeed: 0.7
     m_Colors:
     - _Foam: {r: 1, g: 1, b: 1, a: 1}
-    - _RingA: {r: 0, g: 0, b: 0, a: 0}
+    - _RingA: {r: 1.137501, g: 6, b: 3.1415927, a: 1}
     - _RingB: {r: 0, g: 0, b: 0, a: 0}
     - _Shallow: {r: 0.27999997, g: 0.62, b: 0.58, a: 1}
     - _Sky: {r: 0.78, g: 0.9, b: 0.92, a: 1}

@@ -30,8 +30,11 @@ namespace YBR.EditorTools
 
         const float k_WaterGravity = 9.81f;
 
-        /// <summary>The water in the fountain <paramref name="part"/> (the key in the file), under <paramref name="fountain"/> at the model's own coordinates.</summary>
-        public static void FountainWater(Transform fountain, string part, string json)
+        /// <summary>
+        /// The water in the fountain <paramref name="part"/> (the key in the file), under <paramref name="fountain"/> at the model's own coordinates, times <paramref name="scale"/>: the falls are worked out at that size, not shrunk.
+        /// <paramref name="assets"/> names what it saves, one name to one fountain: a second fountain under the same name deletes the first one's meshes and materials, and the first is left with no water (N-81's street fountain lost its so).
+        /// </summary>
+        public static void FountainWater(Transform fountain, string part, string json, float scale = 1f, string assets = null, bool perfume = false)
         {
             var file = JsonUtility.FromJson<FountainFile>(json);
             var data = part == "EC2_FountainCourt" ? file.EC2_FountainCourt : file.EC2_FountainStreet;
@@ -40,6 +43,19 @@ namespace YBR.EditorTools
                 Debug.LogWarning($"[YBR] No water for {part}: nothing in the file");
                 return;
             }
+            assets ??= part;
+            foreach (var pool in data.pools)
+            {
+                pool.height *= scale;
+                pool.innerRadius *= scale;
+                pool.outerRadius *= scale;
+            }
+            foreach (var jet in data.jets)
+                for (int i = 0; i < jet.position.Length; i++)
+                    jet.position[i] *= scale;
+            // Spray doesn't shrink as far as what throws it: small drops off a small fountain still have to be seen.
+            float spray = Mathf.Sqrt(scale);
+            var drops = perfume ? new Color(0.72f, 1f, 0.8f) : Color.white;
             const string folder = "Assets/_Project/Art/Graybox/Ch6_Fountains";
             ProjectSetup.EnsureFolder(folder);
             float size = data.pools[0].outerRadius;
@@ -48,7 +64,7 @@ namespace YBR.EditorTools
 
             var landings = new List<(int pool, Vector3 at, string kind)>();
             var apexes = new List<Vector3>();
-            var tube = new TubeBuilder();
+            var tube = new TubeBuilder(0.09f * scale);
             foreach (var jet in data.jets)
             {
                 var from = new Vector3(jet.position[0], jet.position[1], jet.position[2]);
@@ -84,12 +100,20 @@ namespace YBR.EditorTools
                     }
                 }
             }
-            var mesh = tube.Build($"{part}_Streams");
-            string meshPath = $"{folder}/{part}_Water.asset";
+            var mesh = tube.Build($"{assets}_Streams");
+            string meshPath = $"{folder}/{assets}_Water.asset";
             AssetDatabase.DeleteAsset(meshPath);
             AssetDatabase.CreateAsset(mesh, meshPath);
 
-            var streamLook = FountainMaterial($"{part}_Stream", "YBR/OzFountainStream");
+            var streamLook = FountainMaterial($"{assets}_Stream", "YBR/OzFountainStream", look =>
+            {
+                look.SetFloat("_Wobble", look.GetFloat("_Wobble") * scale);
+                if (perfume)
+                {
+                    look.SetColor("_Deep", new Color(0.42f, 0.88f, 0.58f));
+                    look.SetColor("_Bright", new Color(0.86f, 1f, 0.9f));
+                }
+            });
             var streams = new GameObject("Streams", typeof(MeshFilter), typeof(MeshRenderer)) { layer = k_IgnoreRaycastLayer };
             streams.transform.SetParent(root.transform, false);
             streams.GetComponent<MeshFilter>().sharedMesh = mesh;
@@ -99,47 +123,54 @@ namespace YBR.EditorTools
             for (int i = 0; i < data.pools.Length; i++)
             {
                 var pool = data.pools[i];
-                var surface = PoolSurface(pool, $"{part}_Pool{i}");
+                int index = i;
+                var surface = PoolSurface(pool, $"{assets}_Pool{i}");
                 AssetDatabase.AddObjectToAsset(surface, meshPath);
-                var look = FountainMaterial($"{part}_Pool{i}", "YBR/OzFountainPool");
-                int slot = 0;
-                foreach (var kind in new[] { "spill", "arc" })
+                var poolLook = FountainMaterial($"{assets}_Pool{i}", "YBR/OzFountainPool", look =>
                 {
-                    var here = landings.Where(l => l.pool == i && l.kind == kind).ToList();
-                    if (here.Count == 0)
-                        continue;
-                    float radius = here.Average(l => new Vector2(l.at.x, l.at.z).magnitude);
-                    float first = Mathf.Atan2(here[0].at.z, here[0].at.x);
-                    look.SetVector(slot++ == 0 ? "_RingA" : "_RingB", new Vector4(radius, here.Count, first, kind == "spill" ? 1f : 0.7f));
-                }
-                if (apexes.Count > 0 && i == data.pools.Length - 1 && slot < 2)
-                    look.SetVector(slot == 0 ? "_RingA" : "_RingB", new Vector4(0f, 1f, 0f, 0.6f));
-                EditorUtility.SetDirty(look);
+                    look.SetFloat("_WaveLength", look.GetFloat("_WaveLength") * scale);
+                    look.SetFloat("_FoamSize", look.GetFloat("_FoamSize") * scale);
+                    if (perfume)
+                    {
+                        look.SetColor("_Shallow", new Color(0.14f, 0.6f, 0.34f));
+                        look.SetColor("_Sky", new Color(0.68f, 0.95f, 0.74f));
+                    }
+                    int slot = 0;
+                    foreach (var kind in new[] { "spill", "arc" })
+                    {
+                        var here = landings.Where(l => l.pool == index && l.kind == kind).ToList();
+                        if (here.Count == 0)
+                            continue;
+                        float radius = here.Average(l => new Vector2(l.at.x, l.at.z).magnitude);
+                        float first = Mathf.Atan2(here[0].at.z, here[0].at.x);
+                        look.SetVector(slot++ == 0 ? "_RingA" : "_RingB", new Vector4(radius, here.Count, first, kind == "spill" ? 1f : 0.7f));
+                    }
+                    if (apexes.Count > 0 && index == data.pools.Length - 1 && slot < 2)
+                        look.SetVector(slot == 0 ? "_RingA" : "_RingB", new Vector4(0f, 1f, 0f, 0.6f));
+                });
                 var water = new GameObject($"Pool{i}", typeof(MeshFilter), typeof(MeshRenderer)) { layer = k_IgnoreRaycastLayer };
                 water.transform.SetParent(root.transform, false);
                 water.GetComponent<MeshFilter>().sharedMesh = surface;
-                water.GetComponent<MeshRenderer>().sharedMaterial = look;
+                water.GetComponent<MeshRenderer>().sharedMaterial = poolLook;
                 water.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
 
             var spots = landings.Select(l => l.at).ToArray();
-            var sprayLook = FountainMaterial($"{part}_Spray", "YBR/OzWaterSpray");
-            var mistLook = FountainMaterial($"{part}_Mist", "YBR/OzWaterSpray");
-            mistLook.SetFloat("_Softness", 1f);
-            EditorUtility.SetDirty(mistLook);
-            var emitters = PointsMesh(spots, Vector3.up, $"{part}_Landings");
+            var sprayLook = FountainMaterial($"{assets}_Spray", "YBR/OzWaterSpray");
+            var mistLook = FountainMaterial($"{assets}_Mist", "YBR/OzWaterSpray", look => look.SetFloat("_Softness", 1f));
+            var emitters = PointsMesh(spots, Vector3.up, $"{assets}_Landings");
             AssetDatabase.AddObjectToAsset(emitters, meshPath);
             // Thrown up off where the water lands, and back down.
-            FountainParticles(root.transform, "Splashes", emitters, sprayLook, 30f * spots.Length / 8f + 40f, new Vector2(0.28f, 0.55f), new Vector2(0.5f, 1.25f), new Vector2(0.012f, 0.034f), 0.85f, new Color(1f, 1f, 1f, 0.75f), true);
-            FountainParticles(root.transform, "Mist", emitters, mistLook, 3f * spots.Length / 8f + 4f, new Vector2(0.8f, 1.5f), new Vector2(0.05f, 0.2f), new Vector2(0.18f, 0.42f), -0.01f, new Color(1f, 1f, 1f, 0.085f), false);
+            FountainParticles(root.transform, "Splashes", emitters, sprayLook, 30f * spots.Length / 8f + 40f, new Vector2(0.28f, 0.55f), new Vector2(0.5f, 1.25f) * spray, new Vector2(0.012f, 0.034f) * spray, 0.85f, new Color(drops.r, drops.g, drops.b, 0.75f), true);
+            FountainParticles(root.transform, "Mist", emitters, mistLook, 3f * spots.Length / 8f + 4f, new Vector2(0.8f, 1.5f), new Vector2(0.05f, 0.2f) * spray, new Vector2(0.18f, 0.42f) * spray, -0.01f, new Color(drops.r, drops.g, drops.b, 0.085f), false);
             if (apexes.Count > 0)
             {
-                var crown = PointsMesh(apexes.ToArray(), Vector3.up, $"{part}_Crown");
+                var crown = PointsMesh(apexes.ToArray(), Vector3.up, $"{assets}_Crown");
                 AssetDatabase.AddObjectToAsset(crown, meshPath);
-                FountainParticles(root.transform, "Crown", crown, sprayLook, 110f * size / 3f + 40f, new Vector2(0.4f, 0.75f), new Vector2(0.45f, 1.2f), new Vector2(0.014f, 0.038f), 0.85f, new Color(1f, 1f, 1f, 0.82f), true, 0.65f);
+                FountainParticles(root.transform, "Crown", crown, sprayLook, 110f * size / 3f + 40f, new Vector2(0.4f, 0.75f), new Vector2(0.45f, 1.2f) * spray, new Vector2(0.014f, 0.038f) * spray, 0.85f, new Color(drops.r, drops.g, drops.b, 0.82f), true, 0.65f);
             }
             AssetDatabase.SaveAssets();
-            Debug.Log($"[YBR] {part} water: {data.jets.Length} jets, {landings.Count} landings, {mesh.triangles.Length / 3} triangles of stream");
+            Debug.Log($"[YBR] {assets} water: {data.jets.Length} jets, {landings.Count} landings, {mesh.triangles.Length / 3} triangles of stream");
         }
 
         static int LowestPoolUnder(FountainData data, Vector3 from)
@@ -219,11 +250,13 @@ namespace YBR.EditorTools
             return mesh;
         }
 
-        static Material FountainMaterial(string name, string shader)
+        /// <summary>Its values go in before it is saved: set on the saved asset afterwards they stayed in memory, and only the first fountain built ever kept its rings.</summary>
+        static Material FountainMaterial(string name, string shader, System.Action<Material> values = null)
         {
             string path = $"Assets/_Project/Art/Graybox/Ch6_Fountains/{name}.mat";
             AssetDatabase.DeleteAsset(path);
             var look = new Material(Shader.Find(shader));
+            values?.Invoke(look);
             AssetDatabase.CreateAsset(look, path);
             return look;
         }
@@ -294,6 +327,12 @@ namespace YBR.EditorTools
             readonly List<Vector2> m_Uvs = new();
             readonly List<Color32> m_Colours = new();
             readonly List<int> m_Triangles = new();
+            readonly float m_Spacing;
+
+            public TubeBuilder(float spacing)
+            {
+                m_Spacing = spacing;
+            }
 
             public void Add(IList<Vector3> path, float startRadius, float endRadius, float flatness, Vector3 wide = default)
             {
@@ -334,11 +373,11 @@ namespace YBR.EditorTools
             }
 
             /// <summary>The fall's points, no closer than a short stretch, its ends kept.</summary>
-            static List<Vector3> Thin(IList<Vector3> path)
+            List<Vector3> Thin(IList<Vector3> path)
             {
                 var kept = new List<Vector3> { path[0] };
                 for (int i = 1; i < path.Count - 1; i++)
-                    if (Vector3.Distance(kept[kept.Count - 1], path[i]) > 0.09f)
+                    if (Vector3.Distance(kept[kept.Count - 1], path[i]) > m_Spacing)
                         kept.Add(path[i]);
                 kept.Add(path[path.Count - 1]);
                 return kept;

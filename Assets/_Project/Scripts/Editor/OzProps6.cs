@@ -1183,6 +1183,8 @@ namespace YBR.EditorTools
         }
 
         /// <summary>A round green marble basin (solid) with a column and a sheet of still water.</summary>
+        const float k_PerfumeFountainSize = 0.5f;
+
         static Transform Fountain6(string name, Transform under, Vector3 ground, float radius, float height)
         {
             var root = new GameObject(name) { layer = k_HouseLayer };
@@ -1198,14 +1200,19 @@ namespace YBR.EditorTools
             Ball("Top", root.transform, new Vector3(0f, height, 0f), radius * 0.4f, "EmeraldGlass").layer = k_HouseLayer;
             // The city's own fountain (OzProps6City) when it is in: its bowls are drawn empty, and Chapter 5's water goes in them.
             // The capsule's straight side runs from the ground to the crystal, as wide as the plinth, so nobody's feet go into the stone.
-            if (City2Dress(root.transform, name == "EC_CourtyardFountain" ? "EC2_FountainCourt" : "EC2_FountainStreet"))
+            string kit = name == "EC_CourtyardFountain" ? "EC2_FountainCourt" : "EC2_FountainStreet";
+            bool perfume = name == "EC_PerfumeFountain";
+            if (City2Dress(root.transform, kit))
             {
+                // The guest room's is the book's small one, the street's at the size of its own capsule, with water of its own: green perfume.
+                if (perfume)
+                    root.transform.Find(kit).localScale = Vector3.one * k_PerfumeFountainSize;
                 root.transform.Find("Water").gameObject.SetActive(false);
                 capsule.center = new Vector3(0f, height * 0.75f, 0f);
                 capsule.height = height * 1.5f + radius * 2f;
                 const string waterData = "Assets/_Project/Art/Environment/Ch6/City/EC2_Fountains.json";
                 if (System.IO.File.Exists(waterData))
-                    FountainWater(root.transform, name == "EC_CourtyardFountain" ? "EC2_FountainCourt" : "EC2_FountainStreet", System.IO.File.ReadAllText(waterData));
+                    FountainWater(root.transform, kit, System.IO.File.ReadAllText(waterData), perfume ? k_PerfumeFountainSize : 1f, perfume ? "EC2_FountainPerfume" : kit, perfume);
             }
             // The Tripo fountain (ART-203 / 204, the stone only) when it is in: the stone boxes give way, the
             // water and the capsule stay.
