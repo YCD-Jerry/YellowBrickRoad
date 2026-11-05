@@ -168,7 +168,8 @@ namespace YBR.Narrative
                 (Scarecrow, L("ch2_sc_016")),
                 (Dorothy, L("ch2_dor_018")),
                 (Scarecrow, L("ch2_sc_017")));
-            yield return m_Hud.FadeTo(1f, 1.8f);
+            if (!InWorld)
+                yield return m_Hud.FadeTo(1f, 1.8f);
             Sound?.PlayMusic(null, 3f);
             yield return m_Hud.ShowNarration(null, new[] { L("ch2_end_1"), L("ch2_end_2"), L("ch2_end_3") }, m_EndArt);
             yield return EndChapter(2, L("ch2_end_card"));

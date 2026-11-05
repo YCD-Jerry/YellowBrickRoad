@@ -44,6 +44,7 @@ namespace YBR.EditorTools
         /// <summary>The cornfield (x, z), west of the road; the Scarecrow's pole stands in it facing the road.</summary>
         static readonly Rect k_Cornfield = new(-16.5f, -14f, 13.2f, 25f);
         static readonly Vector3 k_PolePosition = new(-8f, 0f, 1f);
+        static readonly Vector2 k_EmeraldSpot = new(-12.4f, -2.35f);
         static readonly Vector3 k_Ch2House1 = new(8f, 0f, -10f);     // on the flat land round the origin
         static readonly Vector3 k_Ch2House2 = new(-24f, 0f, 22f);    // OzLand's flat yard
         static readonly Vector3 k_WellSpot = new(3.2f, 0f, -36f);
@@ -740,6 +741,9 @@ namespace YBR.EditorTools
                 crow.AddComponent<StalkBird>();
                 crows.Add(crow.transform);
             }
+
+            // The hidden emerald (N-90): behind the Scarecrow, between two rows, deep enough that the clearing and the lane don't show it. Not solid.
+            HideEmerald(field, OnGround(k_EmeraldSpot.x, k_EmeraldSpot.y) + Vector3.up * 0.2f, 2);
 
             roadsideSpot = Marker("CornfieldSpot", field, OnGround(r.xMax + 0.9f, k_PolePosition.z));
             return field;
