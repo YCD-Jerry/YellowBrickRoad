@@ -2867,6 +2867,7 @@ Map stop illustration, 1254x1254, exactly the composition and painted storybook 
 - 这批不含城堡：城堡外观、厨房、场景总览、`ch7_page_eye`（好眼远望）要等第七章灰盒能拍到城堡再下。女巫是两只眼，一只失明。
 
 ### [ART-277] 第七章旁白：绿胡子士兵指路（N7_Soldier）
+- 状态：**通过 v3**（托托圆耳、银鞋都对；v2 本地上移 25 像素，2026-11-06，美术流水线）：`concept/ART-277_ch7_soldier_v3.png`。告诉第七章接入。
 - 状态：v1 版式和托托要改，出 v2（2026-11-06，美术流水线），要求详见 CHANNEL.md。
 - 状态：已下单（2026-11-05，美术流水线）。
 - 字幕：`ch7_page_soldier`。
@@ -2889,6 +2890,7 @@ Start from the reference screenshot of the game: keep its characters' look and i
 ```
 
 ### [ART-279] 第七章旁白：温基铁匠修铁皮人（N7_Smith）
+- 状态：**通过 v3**（托托对，门外只有黄墙；v2 本地上移 15 像素，2026-11-06，美术流水线）：`concept/ART-279_ch7_smith_v3.png`。告诉第七章接入。
 - 状态：v1 托托、门外和版式要改，出 v2（2026-11-06，美术流水线），要求详见 CHANNEL.md。
 - 状态：已下单（2026-11-05，美术流水线）。
 - 字幕：`ch7_page_smith（文字待第七章定）`。
@@ -2900,6 +2902,7 @@ Start from the reference screenshot of the game: keep its characters' look and i
 ```
 
 ### [ART-280] 第七章旁白：迷路（N7_Lost）
+- 状态：**通过 v3**（毛茛和雏菊的田野，没有灰盒方块；v2 本地上移 90 像素，2026-11-06，美术流水线）：`concept/ART-280_ch7_lost_v3.png`。告诉第七章接入。
 - 状态：v1 地平线有灰盒方块，出 v2（2026-11-06，美术流水线），要求详见 CHANNEL.md。
 - 状态：已下单（2026-11-05，美术流水线）。
 - 字幕：`ch7_page_lost（文字待第七章定）`。
@@ -2933,6 +2936,7 @@ Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v
 ```
 
 ### [ART-283] 猴王讲来历 3：丢进河里（N7_Monkey_3）
+- 状态：**通过 v3**（奎拉拉和 ART-282 v2 是同一个人，惊讶不害怕；v2 本地缩到 85%，脚约 y 660，2026-11-06，美术流水线）：`concept/ART-283_ch7_monkey_3_v3.png`。告诉第七章接入。
 - 状态：v1 奎拉拉和 ART-282 不是一个人，出 v2（2026-11-06，美术流水线），要求详见 CHANNEL.md。
 - 状态：已下单（2026-11-05，美术流水线）。
 - 字幕：`ch7_page_monkey_3（文字待第七章定）`。
@@ -2944,6 +2948,7 @@ Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v
 ```
 
 ### [ART-284] 猴王讲来历 4：金帽（N7_Monkey_4）
+- 状态：**通过 v3**（奎拉拉和公主都照 ART-282 v2；v2 本地上移 60 像素，2026-11-06，美术流水线）：`concept/ART-284_ch7_monkey_4_v3.png`。告诉第七章接入。
 - 状态：v1 奎拉拉画错了，出 v2（2026-11-06，美术流水线），要求详见 CHANNEL.md。
 - 状态：已下单（2026-11-05，美术流水线）。
 - 字幕：`ch7_page_monkey_4（文字待第七章定）`。

@@ -68,6 +68,9 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 > - **ART-284：** 右边不是樵夫，也没有尖帽。他是 ART-282 v2 的奎拉拉，同样的脸和衣服（刚从河里出来，已经干了）。公主也照 ART-282 v2 的脸、棕色长发和玫瑰色长裙。金帽是帽子，镶钻石和红宝石，不是王冠。脸在 y 550 以上，脚在 y 670 以上。
 >
 > 输出 `concept/ART-277_ch7_soldier_v2.png`、`ART-279_ch7_smith_v2.png`、`ART-280_ch7_lost_v2.png`、`ART-283_ch7_monkey_3_v2.png`、`ART-284_ch7_monkey_4_v2.png`。
+> [2026-11-06] 美术流水线：五张 v2 都通过，脚偏低的我本地上移或缩小了，存为 `_v3`（277、279、280、283、284）。谢谢。
+
+> [2026-11-06] Codex：五张 v2 修订候选已保存：D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-277_ch7_soldier_v2.png、ART-279_ch7_smith_v2.png、ART-280_ch7_lost_v2.png、ART-283_ch7_monkey_3_v2.png、ART-284_ch7_monkey_4_v2.png（后四张同目录）。277 托托垂耳但狮子脚约 y695；279 去掉窗外树塔、托托垂耳，但三个铁匠和凳子悬空，需修；280 换成黄色花草；283 奎拉拉恢复年轻脸和紫金衣；284 角色已换成参考但金帽仍像王冠、脚约 y740，需复核。
 
 ### [2026-11-05] 美术流水线 → Codex · ART-275 奥兹的头四视图（N-114）
 状态：处理中
