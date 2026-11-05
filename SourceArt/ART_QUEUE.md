@@ -2455,6 +2455,7 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 输出：`concept/ART-238_ch5_intro_v1.png`，1536×1024。到货告诉第五章，放 `Art/Narration/N5_Intro.png`。
 
 ### [ART-241] 第四章开场旁白页（N4_Intro，配 ch4_intro_2）
+- 状态：**通过 v4**（2026-11-05，美术流水线，v3 本地修）：上移 26 像素，脚 y 662；饱和度 68→59（截图 54）。`concept/ART-241_ch4_intro_v4.png`，已通知第四章。
 - 状态：v2 退回 v3（2026-11-05，美术流水线）：稻草人多了篮子，多萝西帽子和发髻不对，右边缘紫色物。脚 y 687 和饱和度 65/54 出图后本地调。
 - 状态：v1 退回 v2（2026-11-05，美术流水线）：裙子开缝、黑鞋、托托的脸、多萝西的表情。亮度/饱和度 34/61，截图 33/54。
 - 状态：已下单（2026-11-05，美术流水线），截图 e841fe3f，输出 `concept/ART-241_ch4_intro_v1.png`，要求详见 CHANNEL.md。
