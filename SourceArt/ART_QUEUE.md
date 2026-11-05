@@ -2957,6 +2957,7 @@ Two matching game UI icons on a transparent background, 512x512 each, the same o
 - 建模等这几张开工。
 
 ### [ART-286] 第七章概念：城堡外观
+- 补充（2026-11-06，总指挥，优先于下面的提示词）：原著是 Yellow Castle（黄色城堡）：一座漂亮的、属于坏人的黄色宫殿，有“许多漂亮的房间”、“大大的黄色房间”，有院子和能上锁的门，不是黑塔，也不是又旧又破的堡垒。荒原崎岖多丘，只有短草和石头，没有树，也没有农田和房子，正午很晒。整章只有一棵高树，这几张都不画树。
 - 状态：已下单（2026-11-06，美术流水线）。
 - 给建模开工。布局照灰盒 02：四角方塔、长墙、正中一座门。
 - 输入：`concept/ref/ART-286/ART-286_ref_02_castle_from_the_east.png`、`concept/ref/ART-286/ART-286_ref_08_rock_and_tree.png`、`concept/ref/ART-286/ART-286_ref_ART-087_node_west_witch_v1.png`。
@@ -2967,6 +2968,7 @@ The grey boxes in the screenshot are a graybox of our game: keep its layout, pro
 ```
 
 ### [ART-287] 第七章概念：城堡厨房
+- 补充（2026-11-06，总指挥，优先于下面的提示词）：原著是 Yellow Castle（黄色城堡）：一座漂亮的、属于坏人的黄色宫殿，有“许多漂亮的房间”、“大大的黄色房间”，有院子和能上锁的门，不是黑塔，也不是又旧又破的堡垒。荒原崎岖多丘，只有短草和石头，没有树，也没有农田和房子，正午很晒。整章只有一棵高树，这几张都不画树。
 - 状态：已下单（2026-11-06，美术流水线）。
 - 给建模开工。布局照灰盒 05：灶在正对面靠墙，大木桌在右，门在左。要有灶、锅、橱柜、扫帚、水桶。
 - 输入：`concept/ref/ART-287/ART-287_ref_05_kitchen_inside.png`。
@@ -2977,6 +2979,7 @@ The grey boxes in the screenshot are a graybox of our game: keep its layout, pro
 ```
 
 ### [ART-288] 第七章场景总览（Sac 法）
+- 补充（2026-11-06，总指挥，优先于下面的提示词）：原著是 Yellow Castle（黄色城堡）：一座漂亮的、属于坏人的黄色宫殿，有“许多漂亮的房间”、“大大的黄色房间”，有院子和能上锁的门，不是黑塔，也不是又旧又破的堡垒。荒原崎岖多丘，只有短草和石头，没有树，也没有农田和房子，正午很晒。整章只有一棵高树，这几张都不画树。
 - 状态：已下单（2026-11-06，美术流水线）。
 - 开建前的总览图：俯视布局 + 院子、笼子、井的局部。照 `docs/REFERENCE_SAC.md` 第 2 条。
 - 输入：`concept/ref/ART-288/ART-288_ref_03_castle_from_above.png`、`concept/ref/ART-288/ART-288_ref_04_yard_from_the_gate.png`、`concept/ref/ART-288/ART-288_ref_06_cage.png`、`concept/ref/ART-288/ART-288_ref_07_well.png`、`concept/ref/ART-288/ART-288_ref_02_castle_from_the_east.png`。
@@ -2987,6 +2990,7 @@ The grey boxes in the screenshot are a graybox of our game: keep its layout, pro
 ```
 
 ### [ART-289] 第七章旁白：好眼远望（N7_Eye）
+- 补充（2026-11-06，总指挥，优先于下面的提示词）：原著是 Yellow Castle（黄色城堡）：一座漂亮的、属于坏人的黄色宫殿，有“许多漂亮的房间”、“大大的黄色房间”，有院子和能上锁的门，不是黑塔，也不是又旧又破的堡垒。荒原崎岖多丘，只有短草和石头，没有树，也没有农田和房子，正午很晒。整章只有一棵高树，这几张都不画树。
 - 状态：已下单（2026-11-06，美术流水线）。
 - 字幕 `ch7_page_eye`。女巫照 ART-267 v2 的脸和衣服：两只眼，一只灰白失明；伞拿在手里。通过后告诉第七章，接入 `Art/Narration/N7_Eye.png`。
 - 输入：`concept/ref/ART-289/ART-289_ref_02_castle_from_the_east.png`、`concept/ref/ART-289/ART-289_ref_08_rock_and_tree.png`、`concept/ref/ART-289/ART-289_ref_ART-267_ch7_wicked_witch_tpose_v2.png`。
