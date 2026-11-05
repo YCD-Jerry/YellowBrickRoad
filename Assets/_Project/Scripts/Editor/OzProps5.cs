@@ -76,6 +76,9 @@ namespace YBR.EditorTools
 
         static Vector3 OnGround5(float x, float z, float lift = 0f) => new(x, Ch5Ground(x, z) + lift, z);
 
+        /// <summary>The tile has its own copy of everything this build deletes and makes again: one build must not take the other's meshes and materials away (as Chapter 4 learned, 27a91ac7).</summary>
+        static string Ch5Tile(string path) => TileExport.IsBuilding ? System.IO.Path.ChangeExtension(path, null) + "_Tile" + System.IO.Path.GetExtension(path) : path;
+
         /// <summary>
         /// The ground mesh (Ch5Ground on a 1 m grid over OzLand's rectangle from z -60 north), solid,
         /// on the camera's layer so the view never sinks below it; the Dog NavMesh is baked from its
@@ -83,8 +86,10 @@ namespace YBR.EditorTools
         /// </summary>
         static void BuildCh5Ground(Transform parent, string material)
         {
-            const int south = -60, north = OzLand.GroundNorth;
-            const int across = OzLand.GroundEast - OzLand.GroundWest, deep = north - south;
+            int south = TileExport.IsBuilding ? -17 : -60;
+            const int north = OzLand.GroundNorth;
+            const int across = OzLand.GroundEast - OzLand.GroundWest;
+            int deep = north - south;
             var vertices = new Vector3[(across + 1) * (deep + 1)];
             var uvs = new Vector2[vertices.Length];
             for (int j = 0; j <= deep; j++)
@@ -118,7 +123,8 @@ namespace YBR.EditorTools
             boundary.SetParent(parent);
             Slab("WestWall", boundary, new Vector3(OzLand.GroundWest + 1.5f, 3f, 0f), new Vector3(0.6f, 10f, 140f), null, null, collider: true).GetComponent<Renderer>().enabled = false;
             Slab("EastWall", boundary, new Vector3(OzLand.GroundEast - 1.5f, 3f, 0f), new Vector3(0.6f, 10f, 140f), null, null, collider: true).GetComponent<Renderer>().enabled = false;
-            Slab("SouthWall", boundary, new Vector3(0f, 3f, south + 1.5f), new Vector3(140f, 10f, 0.6f), null, null, collider: true).GetComponent<Renderer>().enabled = false;
+            if (!TileExport.IsBuilding)     // on the big map the road goes on over this edge
+                Slab("SouthWall", boundary, new Vector3(0f, 3f, south + 1.5f), new Vector3(140f, 10f, 0.6f), null, null, collider: true).GetComponent<Renderer>().enabled = false;
             Slab("NorthWall", boundary, new Vector3(0f, 3f, north - 1.5f), new Vector3(140f, 10f, 0.6f), null, null, collider: true).GetComponent<Renderer>().enabled = false;
         }
 
@@ -516,8 +522,8 @@ namespace YBR.EditorTools
             claw = feet > 0 ? claw / feet : Vector3.zero;
             Object.DestroyImmediate(map);
             mesh.RecalculateBounds();
-            AssetDatabase.DeleteAsset($"{folder}/SM_StorkFlight.asset");
-            AssetDatabase.CreateAsset(mesh, $"{folder}/SM_StorkFlight.asset");
+            AssetDatabase.DeleteAsset(Ch5Tile($"{folder}/SM_StorkFlight.asset"));
+            AssetDatabase.CreateAsset(mesh, Ch5Tile($"{folder}/SM_StorkFlight.asset"));
             return mesh;
         }
 
@@ -649,12 +655,13 @@ namespace YBR.EditorTools
         /// </summary>
         static void BuildCh5FarGround(Transform parent, string material)
         {
-            const float reach = 200f, west = OzLand.GroundWest, east = OzLand.GroundEast, south = -60f, north = OzLand.GroundNorth;
+            const float reach = 200f, west = OzLand.GroundWest, east = OzLand.GroundEast, north = OzLand.GroundNorth;
+            float south = TileExport.IsBuilding ? -17f : -60f;
             var xs = new List<float>();
             for (float x = -reach; x <= reach; x += 4f)
                 xs.Add(x);
             var zs = new List<float>();
-            for (float z = -reach + 40f; z <= reach + 100f; z += Mathf.Abs(z - k_Ch5RiverCentre) < 16f || (z > -90f && z < -56f) ? 1f : 4f)
+            for (float z = TileExport.IsBuilding ? -17f : -reach + 40f; z <= reach + 100f; z += Mathf.Abs(z - k_Ch5RiverCentre) < 16f || (z > -90f && z < -56f) ? 1f : 4f)
                 zs.Add(z);
             var vertices = new List<Vector3>();
             var uvs = new List<Vector2>();
@@ -683,7 +690,7 @@ namespace YBR.EditorTools
             mesh.SetTriangles(triangles, 0);
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
-            const string path = "Assets/_Project/Art/Graybox/Ch5_FarGround.asset";
+            string path = Ch5Tile("Assets/_Project/Art/Graybox/Ch5_FarGround.asset");
             AssetDatabase.DeleteAsset(path);
             AssetDatabase.CreateAsset(mesh, path);
             var go = new GameObject("FarGround", typeof(MeshFilter), typeof(MeshRenderer)) { layer = k_IgnoreRaycastLayer };
@@ -705,10 +712,11 @@ namespace YBR.EditorTools
             var random = new System.Random(seed);
             float Range(float a, float b) => a + (b - a) * (float)random.NextDouble();
             // And a way cut through for the road going on north, wider the farther off, so the city shows down it from the field (N-105).
-            bool River(float x, float z) => Mathf.Abs(z - RiverCentre5(x)) < k_Ch5RiverHalf + 2f || InCh5BackGulf(x, z) || OnCh5BackRoad(x, z)
+            bool River(float x, float z) => (TileExport.IsBuilding && z < -17f) || Mathf.Abs(z - RiverCentre5(x)) < k_Ch5RiverHalf + 2f || InCh5BackGulf(x, z) || OnCh5BackRoad(x, z)
                 || (z > 56f && OzLand.DistanceToPolyline(new Vector2(x, z), s_Ch5RoadNorth, out _) < 4.5f + Mathf.Max(0f, z - 87f) * 0.05f);
             var forest = new Forest(root, seed, (x, z) => Ch5Ground(x, z), null, null);
-            const float inX = 69f, inSouth = -60f, inNorth = 60f;
+            const float inX = 69f, inNorth = 60f;
+            float inSouth = TileExport.IsBuilding ? -17f : -60f;
             bool Inside(float x, float z) => (Mathf.Abs(x) < inX && z > inSouth && z < inNorth) || (Mathf.Abs(x) < k_FieldEast + 1f && z > Ch5NorthBank - 1f && z < k_FieldNorth + 1f);
             // Near rows, whole trees.
             for (float z = -82f; z <= 108f; z += 5f)
@@ -753,7 +761,7 @@ namespace YBR.EditorTools
                     tree.SetActive(false);
                     Object.DestroyImmediate(tree);
                 }
-            const string path = "Assets/_Project/Art/Graybox/Ch5_FarForest.asset";
+            string path = Ch5Tile("Assets/_Project/Art/Graybox/Ch5_FarForest.asset");
             AssetDatabase.DeleteAsset(path);
             int part = 0;
             foreach (var pair in piles)
@@ -812,7 +820,7 @@ namespace YBR.EditorTools
             sun.transform.rotation = Quaternion.Euler(15f, 108f, 0f);
             sun.color = new Color(1f, 0.83f, 0.62f);
             sun.intensity = 2.3f;
-            string skyPath = $"{k_MaterialDir}/Ch5_EveningSky.mat";
+            string skyPath = Ch5Tile($"{k_MaterialDir}/Ch5_EveningSky.mat");
             AssetDatabase.DeleteAsset(skyPath);
             var sky = new Material(Shader.Find("YBR/OzEveningSky"));
             sky.SetVector("_SunDirection", -sun.transform.forward);
@@ -824,7 +832,7 @@ namespace YBR.EditorTools
             RenderSettings.ambientGroundColor = new Color(0.42f, 0.42f, 0.22f);
             RenderSettings.fogColor = new Color(0.98f, 0.8f, 0.6f);
             RenderSettings.fogDensity = 0.004f;
-            string cloudPath = $"{k_MaterialDir}/Ch5_EveningCloud.mat";
+            string cloudPath = Ch5Tile($"{k_MaterialDir}/Ch5_EveningCloud.mat");
             AssetDatabase.DeleteAsset(cloudPath);
             var look = new Material(clouds.GetComponentInChildren<Renderer>().sharedMaterial);
             // Soft: lit and shaded close together and a larger, gentler noise, or the puffs go blotchy like mould.
@@ -892,7 +900,7 @@ namespace YBR.EditorTools
         /// </summary>
         static int BuildPoppies(Transform parent, System.Func<Vector3, bool> bare, int seed)
         {
-            const string folder = "Assets/_Project/Art/Graybox/Ch5_Poppies";
+            string folder = TileExport.IsBuilding ? "Assets/_Project/Art/Graybox/Ch5_Poppies_Tile" : "Assets/_Project/Art/Graybox/Ch5_Poppies";
             ProjectSetup.EnsureFolder(folder);
             foreach (var guid in AssetDatabase.FindAssets("t:Object", new[] { folder }))
                 AssetDatabase.DeleteAsset(AssetDatabase.GUIDToAssetPath(guid));
@@ -915,7 +923,7 @@ namespace YBR.EditorTools
                 }
             var bed = WritePoppyBed(folder, plants, R);
             // Its wind is the grass's, number for number, so the two lean in the same gusts.
-            AssetDatabase.DeleteAsset($"{k_MaterialDir}/Ch5_PoppyField.mat");       // the shader's numbers, not last build's
+            AssetDatabase.DeleteAsset(Ch5Tile($"{k_MaterialDir}/Ch5_PoppyField.mat"));       // the shader's numbers, not last build's
             var look = new Material(Shader.Find("YBR/OzPoppy"));
             look.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Environment/Ch5/T_Poppy_BaseColor.png"));
             look.SetVector("_HeadCentre", headCentre);
@@ -927,11 +935,11 @@ namespace YBR.EditorTools
                     look.SetFloat(number, grass.GetFloat(number));
                 look.SetVector("_WindDirection", grass.GetVector("_WindDirection"));
             }
-            AssetDatabase.CreateAsset(look, $"{k_MaterialDir}/Ch5_PoppyField.mat");
-            AssetDatabase.DeleteAsset($"{k_MaterialDir}/Ch5_PoppyFieldCheap.mat");
+            AssetDatabase.CreateAsset(look, Ch5Tile($"{k_MaterialDir}/Ch5_PoppyField.mat"));
+            AssetDatabase.DeleteAsset(Ch5Tile($"{k_MaterialDir}/Ch5_PoppyFieldCheap.mat"));
             var cheapLook = new Material(look);
             cheapLook.EnableKeyword("OZ_POPPY_CHEAP");
-            AssetDatabase.CreateAsset(cheapLook, $"{k_MaterialDir}/Ch5_PoppyFieldCheap.mat");
+            AssetDatabase.CreateAsset(cheapLook, Ch5Tile($"{k_MaterialDir}/Ch5_PoppyFieldCheap.mat"));
             var root = new GameObject("Poppies") { layer = k_IgnoreRaycastLayer };
             root.transform.SetParent(parent);
             root.AddComponent<PoppyField>().Configure(plant, bud, midPlant, midBud, farHead, look, cheapLook, bed);
@@ -1017,7 +1025,7 @@ namespace YBR.EditorTools
             AssetDatabase.CreateAsset(mesh, $"{folder}/SM_PoppyCarpet.asset");
             foreach (var (name, lift, coverage, size) in new[] { ("Low", 0.38f, 1f, 0.72f), ("Mid", 0.5f, 0.7f, 0.72f), ("High", 0.62f, 0.42f, 0.72f) })
             {
-                string path = $"{k_MaterialDir}/Ch5_PoppyCarpet{name}.mat";
+                string path = Ch5Tile($"{k_MaterialDir}/Ch5_PoppyCarpet{name}.mat");
                 AssetDatabase.DeleteAsset(path);
                 var look = new Material(Shader.Find("YBR/OzPoppyCarpet"));
                 look.SetColor("_Orange", plants.GetColor("_Orange"));

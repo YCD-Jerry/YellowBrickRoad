@@ -10,6 +10,7 @@ using YBR.Audio;
 using YBR.Core;
 using YBR.Gameplay;
 using YBR.Narrative;
+using YBR.WorldMap;
 
 namespace YBR.EditorTools
 {
@@ -36,7 +37,7 @@ namespace YBR.EditorTools
         // The yellow brick road: out of the forest to the south bank, and on north from the north bank, through the field and the wood beyond it, past the wall she stops at (N-105).
         static readonly Vector2[] k_Ch5RoadSouthBends = { new(0.5f, -58f), new(0f, -48f), new(1f, -38f), new(0f, -28f), new(0.5f, -18f), new(0.3f, -10f), new(0.2f, -7.2f), new(0.2f, -3.4f) };
         static readonly Vector2[] k_Ch5RoadNorthBends = { new(0.2f, 13.2f), new(0.2f, 17.2f), new(0.5f, 24f), new(0f, 32f), new(0.8f, 40f), new(0f, 50f), new(0.5f, 58f), new(-1f, 70f), new(1.5f, 82f), new(0f, 94f), new(-2f, 108f), new(1f, 122f), new(3f, 138f), new(0f, 156f), new(-3f, 176f), new(-1f, 196f), new(2f, 218f), new(0f, 240f) };
-        static readonly Vector3 k_Ch5Start = new(1f, 0f, -16f);
+        static readonly Vector3 k_Ch5Start = new(1f, 0f, -12f);
         // Three small trees on the south bank for the raft, and where the raft is lashed together at the water's edge.
         static readonly Vector3[] k_RaftTrees = { new(-6.5f, 0f, -9f), new(7f, 0f, -10f), new(-4f, 0f, -13.5f) };
         static readonly Vector3 k_RaftAt = new(1.6f, -1.42f, 0.1f);
@@ -64,8 +65,15 @@ namespace YBR.EditorTools
         static Vector2[] s_Ch5RoadSouth, s_Ch5RoadNorth;
 
         [MenuItem("YBR/Build/Chapter 5 (The Poppy Field)")]
-        public static void BuildChapter5()
+        public static void BuildChapter5() => BuildChapter5(false);
+
+        /// <summary>Chapter 5 as a tile of the big map (docs/BIGMAP_TWO_MAPS.md): only what lies north of the seam at z -17.</summary>
+        [MenuItem("YBR/Build/Tiles/Chapter 5")]
+        public static void BuildChapter5Tile() => BuildChapter5(true);
+
+        static void BuildChapter5(bool asTile)
         {
+            using var tile = TileExport.Begin(5, asTile);   // as a tile the land flattens towards its seam; else nothing
             s_Materials.Clear();
             s_StoryFigureController = null;
             ProjectSetup.EnsureFolder(k_MaterialDir);
@@ -74,7 +82,7 @@ namespace YBR.EditorTools
             Ch3Materials();
             Ch4Materials();         // the Lion's and the Tin Woodman's boxes are Chapter 4's
             Ch5Materials();
-            s_Ch5RoadSouth = Curve(k_Ch5RoadSouthBends);
+            s_Ch5RoadSouth = Curve(TileExport.SeamRoad(k_Ch5RoadSouthBends));     // the road over the south seam (Chapter 4's)
             s_Ch5RoadNorth = Curve(k_Ch5RoadNorthBends);
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -114,7 +122,7 @@ namespace YBR.EditorTools
                 BuildRoadEnds(paths, roadKind.GetComponent<MeshRenderer>().sharedMaterials, RoadModule($"{k_RoadModels}/SM_RoadYellow.fbx"),
                     AssetDatabase.LoadAssetAtPath<GameObject>($"{k_RoadModels}/SM_RoadYellow.fbx").GetComponentInChildren<MeshRenderer>().sharedMaterials,
                     roadEnds, roadTails, Ch5Ground, (x, z) => Ch5Ground(x, z) > k_Ch5Water + 0.1f, "Ch5_RoadEnd", 5100);
-                const string roadEndsPath = "Assets/_Project/Art/Graybox/Ch5_RoadEnds.asset";
+                string roadEndsPath = Ch5Tile("Assets/_Project/Art/Graybox/Ch5_RoadEnds.asset");
                 AssetDatabase.DeleteAsset(roadEndsPath);
                 for (int i = 0; i < roadEnds.Count; i++)
                     if (i == 0)
@@ -165,8 +173,8 @@ namespace YBR.EditorTools
                 Object.DestroyImmediate(part);
             var bloomLook = new Material(Shader.Find("Universal Render Pipeline/Lit"));
             bloomLook.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Environment/Ch5/T_Poppy_BaseColor.png"));
-            AssetDatabase.DeleteAsset("Assets/_Project/Art/Environment/Ch5/BigBloom.mat");
-            AssetDatabase.CreateAsset(bloomLook, "Assets/_Project/Art/Environment/Ch5/BigBloom.mat");
+            AssetDatabase.DeleteAsset(Ch5Tile("Assets/_Project/Art/Environment/Ch5/BigBloom.mat"));
+            AssetDatabase.CreateAsset(bloomLook, Ch5Tile("Assets/_Project/Art/Environment/Ch5/BigBloom.mat"));
             foreach (var look in bloom.GetComponentsInChildren<Renderer>())
                 look.sharedMaterial = bloomLook;
             var sniffPoppy = Spot("SniffPoppy", land, sniffAt + Vector3.up * 1.1f, Ch5("ch5_prompt_sniff"), 2.2f, bloom.GetComponentInChildren<Renderer>());
@@ -174,7 +182,8 @@ namespace YBR.EditorTools
             BuildCh5Woods(land, Ch5Bare, Ch5SouthBank - 3f, 23);
             BuildCh5FarForest(land, 37);
             BuildCh5FarCity(land);
-            BuildCh4BackView(land);
+            if (!asTile)
+                BuildCh4BackView(land);       // on the big map what lies south is Chapter 4 itself
             BuildCh5Banks(land, 29);
             BuildCh5Grass(land);
             HideEmerald(land, OnGround5(-14f, 29f, 0.2f), 5);       // N-90: deep in the poppies west of the road, on the walk after she wakes
@@ -189,10 +198,14 @@ namespace YBR.EditorTools
             BasketProp(scarecrowParts.Hand);
             scarecrow.gameObject.AddComponent<HangFromGrip>().enabled = false;
             var tinMan = TinBoxFigure(land, OnGround5(k_Ch5Start.x + 1.8f, k_Ch5Start.z - 2.2f), 0f, out _);
-            var lion = LionFigure(land, OnGround5(k_Ch5Start.x - 0.4f, k_Ch5Start.z - 4.2f), 0f, out var lionParts);
+            var lion = LionFigure(land, OnGround5(k_Ch5Start.x - 0.4f, k_Ch5Start.z - 3.6f), 0f, out var lionParts);
             lion.GetComponent<NavMeshAgent>().enabled = true;
             lion.GetComponent<CompanionFollower>().enabled = true;
-            var tinBody = TinBodyForPlayer(tinMan, player.transform);
+            var tinBody = TinBodyForPlayer(tinMan, land);
+            TileExport.Cast(toto.gameObject, CastRole.Toto);
+            TileExport.Cast(scarecrow.gameObject, CastRole.Scarecrow);
+            TileExport.Cast(tinMan.gameObject, CastRole.TinWoodman);
+            TileExport.Cast(lion.gameObject, CastRole.Lion);
 
             // ---- Camera, colour, systems, HUD ----
             var rig = BuildCameraRig(cameraTarget, player.transform.position);
@@ -297,6 +310,11 @@ namespace YBR.EditorTools
             Set(director, "m_IntroArt", Art("N5_Intro"));
             SetArray(director, "m_EndArt", new Object[] { Art("N5_End1"), Art("N5_End2") });
 
+            if (asTile)
+            {
+                TileExport.SaveTile(scene, 5);
+                return;
+            }
             RoadClearance.Apply(scene);       // nothing stands on the yellow brick road (TEAM §9)
             EditorSceneManager.SaveScene(scene, k_Ch5ScenePath);
             MenuBuilder.ApplySceneList();
@@ -309,16 +327,16 @@ namespace YBR.EditorTools
         /// <summary>
         /// The player is the Tin Woodman while the raft's trees come down (the user, 2026-10-28: "we are the
         /// Tin Woodman, let us chop"): a copy of his Tripo model, axe and all, under Dorothy's controller as
-        /// "BodyTin", off until the director swaps it in. Only its Animator, skin and FootGrounder are kept
+        /// "BodyTin", off and beside the land until the director puts it under her (on the big map the Dorothy is the rig's). Only its Animator, skin and FootGrounder are kept
         /// (no colliders, no posing scripts: her CharacterController is the solid). Null with the box Tin
         /// Woodman, and the director keeps the old way (he chops at her word).
         /// </summary>
-        static GameObject TinBodyForPlayer(Transform tinMan, Transform player)
+        static GameObject TinBodyForPlayer(Transform tinMan, Transform parent)
         {
             var animator = tinMan.GetComponentInChildren<Animator>();
             if (animator == null || animator.avatar == null || animator.transform == tinMan)
                 return null;
-            var copy = Object.Instantiate(animator.gameObject, player, false);
+            var copy = Object.Instantiate(animator.gameObject, parent, false);
             copy.name = "BodyTin";
             copy.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
             foreach (var behaviour in copy.GetComponentsInChildren<MonoBehaviour>(true))
@@ -400,7 +418,7 @@ namespace YBR.EditorTools
         {
             var flat = new Vector2(p.x, p.z);
             float Off(Vector2[] line) => OzLand.DistanceToPolyline(flat, line, out _);
-            return Off(s_Ch5RoadSouth) < 2.9f || Off(s_Ch5RoadNorth) < 2.9f
+            return (TileExport.IsBuilding && p.z < -17f) || Off(s_Ch5RoadSouth) < 2.9f || Off(s_Ch5RoadNorth) < 2.9f
                 || Vector2.Distance(flat, new Vector2(k_Ch5Start.x, k_Ch5Start.z)) < 5f
                 || Mathf.Abs(p.z - RiverCentre5(p.x)) < k_Ch5RiverHalf + 1.2f
                 || k_RaftTrees.Any(t => Vector2.Distance(flat, new Vector2(t.x, t.z)) < 2.5f)
@@ -437,7 +455,7 @@ namespace YBR.EditorTools
                 for (int i = 0; i < across; i++)
                 {
                     bool poppies = PoppyDensity(i - 70f + 0.5f, j - 70f + 0.5f) > 0.22f;
-                    meadow[j * across + i] = (byte)(poppies ? 0 : 1);
+                    meadow[j * across + i] = (byte)(poppies || (TileExport.IsBuilding && j - 70f < -17f) ? 0 : 1);
                     underPoppies[j * across + i] = (byte)(poppies ? 1 : 0);
                 }
             var area = new Rect(-70f, -70f, across, deep);

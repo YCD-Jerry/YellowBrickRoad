@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Ch5_PoppyCarpetMid_Tile
+  m_Shader: {fileID: 4800000, guid: ce5cb81476863a44799aeadf29884ce7, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: 1993
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _CellSize: 0.72
+    - _Coverage: 0.7
+    - _FadeFrom: 20
+    - _FadeTo: 34
+    - _Gain: 0.66
+    - _Gaps: 0.3
+    - _Translucency: 0.9
+    m_Colors:
+    - _Crimson: {r: 0.53, g: 0.016, b: 0.04, a: 1}
+    - _Orange: {r: 0.86, g: 0.16999993, b: 0.04, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

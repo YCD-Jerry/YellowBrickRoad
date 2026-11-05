@@ -1759,22 +1759,28 @@ namespace YBR.EditorTools
             var flame = ozFire.main;
             flame.loop = true;
             flame.startLifetime = new ParticleSystem.MinMaxCurve(0.7f, 1.3f);
-            flame.startSpeed = new ParticleSystem.MinMaxCurve(0.8f, 2.4f);
-            flame.startSize = new ParticleSystem.MinMaxCurve(2.2f, 4.4f);
-            flame.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.62f, 0.14f, 1f), new Color(0.95f, 0.26f, 0.04f, 1f));
+            flame.startSpeed = new ParticleSystem.MinMaxCurve(1.2f, 3f);
+            flame.startSize = new ParticleSystem.MinMaxCurve(0.7f, 1.9f);
+            flame.startColor = new ParticleSystem.MinMaxGradient(new Color(1.6f, 0.62f, 0.1f, 1f), new Color(1.3f, 0.3f, 0.04f, 1f));
             flame.gravityModifier = -0.12f;
-            flame.maxParticles = 400;
+            flame.maxParticles = 800;
             var flameRate = ozFire.emission;
             flameRate.SetBursts(new ParticleSystem.Burst[0]);
-            flameRate.rateOverTime = 240f;
+            flameRate.rateOverTime = 520f;
             var flameShape = ozFire.shape;
             flameShape.shapeType = ParticleSystemShapeType.Sphere;
             flameShape.radius = 2.1f;
             var flameFade = ozFire.colorOverLifetime;
             var flameKeys = new Gradient();
-            flameKeys.SetKeys(new[] { new GradientColorKey(new Color(1f, 0.95f, 0.75f), 0f), new GradientColorKey(new Color(0.7f, 0.22f, 0.08f), 1f) },
+            flameKeys.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(new Color(1f, 0.62f, 0.32f), 1f) },
                 new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.15f), new GradientAlphaKey(0f, 1f) });
             flameFade.color = flameKeys;
+            // Added light, small and many, so it reads as flames and not as a cloud: on the alpha-blended blob the grade turned it mud yellow.
+            var flameLook = ozFire.GetComponent<ParticleSystemRenderer>().sharedMaterial;
+            flameLook.SetFloat("_Blend", 2f);
+            flameLook.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            flameLook.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.One);
+            EditorUtility.SetDirty(flameLook);
             parts.OzFire = ozFire;
             parts.OzFireLight = RoomLight6("OzFireLight", ozFire.transform, ozFire.transform.position, 22f, 0f, new Color(1f, 0.6f, 0.25f));
             var ozSmoke = WitchSmoke(oz, "Ch6_OzSmoke");

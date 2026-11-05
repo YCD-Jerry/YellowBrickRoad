@@ -13,6 +13,7 @@ using UnityEngine.SceneManagement;
 using YBR.Audio;
 using YBR.Core;
 using YBR.Gameplay;
+using YBR.WorldMap;
 
 namespace YBR.Narrative
 {
@@ -144,9 +145,6 @@ namespace YBR.Narrative
 
         IEnumerator Start()
         {
-            m_Hud.SetFadeInstant(1f);
-            SetPlayerControl(false);
-            m_Toto.Stay();
             foreach (var spot in m_ChopTrees)
                 if (spot != null)
                     spot.enabled = false;
@@ -155,6 +153,14 @@ namespace YBR.Narrative
             if (m_BoardRaft != null)
                 m_BoardRaft.enabled = false;
             m_Raft.gameObject.SetActive(false);
+
+            // On the big map she is still in Chapter 4 until she crosses the seam; nothing here touches her before that.
+            if (InWorld)
+                yield return WaitForTurn();
+            OpeningBlack();
+            SetPlayerControl(false);
+            m_Toto.Stay();
+            // Where each goes back to after the raft (on the big map: the World scene's root, null).
             foreach (var who in new[] { Player, m_Toto.transform, m_Scarecrow, m_TinMan, m_Lion })
                 m_HomeParents[who] = who.parent;
             m_BankReturn = Player.position;
@@ -172,18 +178,18 @@ namespace YBR.Narrative
                 m_RestVignette = m_Vignette.color.value;
                 m_RestVignetteStrength = m_Vignette.intensity.value;
             }
-            m_Grade.SetSaturation(0f);
+            m_Grade.SetSaturation(InWorld ? Ch1DoorLight.k_OzSaturation : 0f);     // at 0 the big map loses its colour (Chapter 4)
 
             yield return LocalizationSettings.InitializationOperation;
             Sound?.SetAmbience(AudioDirector.Ambience.Oz);
             Sound?.SetIndoors(false);
 
             // 5-0 Title and the opening pages.
-            yield return m_Hud.ShowTitleCard(L("ch5_title"), 5);
+            yield return OpeningTitle(L("ch5_title"), 5);
             yield return m_Hud.ShowNarration(null, new[] { L("ch5_intro_1"), L("ch5_intro_2") }, new Texture[] { null, m_IntroArt });
 
             // 5-1 The south bank: the Tin Woodman fells three trees for the raft.
-            yield return m_Hud.FadeTo(0f, 1.5f);
+            yield return OpeningFadeIn(1.5f);
             Sound?.PlayMusic("MUS-06", 3f);
             SetPlayerControl(true);
             FollowAll();
@@ -239,6 +245,39 @@ namespace YBR.Narrative
             yield return m_Hud.ShowNarration(null, new[] { L("ch5_end_1"), L("ch5_end_2") }, m_EndArt);
             // Straight on into Chapter 6's opening, no map in between (the user, via the big map session).
             yield return EndChapter(5, L("ch5_end_card"));
+        }
+
+        /// <summary>On the big map the Scarecrow came from an earlier tile, without the part that lets him hang.</summary>
+        static HangFromGrip HangOf(Transform who) => who.TryGetComponent<HangFromGrip>(out var hang) ? hang : who.gameObject.AddComponent<HangFromGrip>();
+
+        /// <summary>On the big map the three are the ones already walking with her (WorldCast).</summary>
+        protected override void BindCast()
+        {
+            var scarecrow = WorldCast.Get(CastRole.Scarecrow);
+            if (scarecrow != null)
+            {
+                m_Scarecrow = scarecrow;
+                m_ScarecrowFollower = scarecrow.GetComponent<CompanionFollower>();
+                m_ScarecrowAgent = scarecrow.GetComponent<NavMeshAgent>();
+            }
+            var tinMan = WorldCast.Get(CastRole.TinWoodman);
+            if (tinMan != null)
+            {
+                m_TinMan = tinMan;
+                m_TinFollower = tinMan.GetComponent<CompanionFollower>();
+                m_TinAgent = tinMan.GetComponent<NavMeshAgent>();
+            }
+            var lion = WorldCast.Get(CastRole.Lion);
+            if (lion != null)
+            {
+                m_Lion = lion;
+                m_LionFollower = lion.GetComponent<CompanionFollower>();
+                m_LionAgent = lion.GetComponent<NavMeshAgent>();
+                var visual = lion.Find("SM_CowardlyLion");
+                if (visual != null)
+                    m_LionVisual = visual;
+            }
+            m_Footprints = null;
         }
 
         void OnDestroy()
@@ -424,7 +463,7 @@ namespace YBR.Narrative
         {
             var tree = m_RaftTrees[index];
             // Away from the road and the river: it tips over the far side and crashes down.
-            var away = tree.position - new Vector3(0f, tree.position.y, tree.position.z);
+            var away = tree.position - new Vector3(m_Raft.position.x, tree.position.y, tree.position.z);
             away = away.sqrMagnitude > 0.01f ? away.normalized : Vector3.right;
             var axis = Vector3.Cross(Vector3.up, away);
             var baseRot = tree.rotation;
@@ -475,6 +514,8 @@ namespace YBR.Narrative
             m_TinAgent.enabled = false;
             m_TinMan.gameObject.SetActive(false);
             m_Player.Teleport(stand, facing);
+            m_TinBody.transform.SetParent(Player, false);
+            m_TinBody.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
             m_TinBody.SetActive(true);
             if (m_Player.TryGetComponent<HumanoidAnimator>(out var walk))
                 walk.Configure(m_TinBody.GetComponent<Animator>());
@@ -967,7 +1008,7 @@ namespace YBR.Narrative
             m_PoleGrip.SetParent(m_PoleScarecrow, false);
             m_PoleGrip.localPosition = new Vector3(0f, 3.8f, -0.05f);
             m_Scarecrow.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(m_Raft.position - m_Scarecrow.position, Vector3.up));
-            m_Scarecrow.GetComponent<HangFromGrip>().Begin(m_PoleGrip);
+            HangOf(m_Scarecrow).Begin(m_PoleGrip);
             AudioDirector.PlayAt("SFX-23", m_PoleStuck.position, 0.5f);
             var drifting = StartCoroutine(RaftAlong(m_RaftDrift, 2.6f));
             yield return Musing(4.5f, (Scarecrow, L("ch5_sc_004")), (Dorothy, L("ch5_dor_003")));
@@ -1099,7 +1140,7 @@ namespace YBR.Narrative
             var pole = m_PoleGrip.position;
             yield return m_StorkFlight.Fly(pole + (m_Stork.position - m_StorkGrip.position), 2.2f, 7f, true, false);
             yield return m_StorkFlight.Hover(0.5f);
-            var hang = m_Scarecrow.GetComponent<HangFromGrip>();
+            var hang = HangOf(m_Scarecrow);
             hang.Regrip(m_StorkGrip);
             AudioDirector.PlayAt("SFX-23", pole, 0.4f);
             yield return m_StorkFlight.Hover(0.45f);
