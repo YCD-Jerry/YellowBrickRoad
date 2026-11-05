@@ -27,14 +27,16 @@ namespace YBR.Core
         /// <summary>Space, Enter, the gamepad, or a click; the click is its own action so Alt can take it without rebinding anything.</summary>
         public readonly struct AdvanceInput
         {
-            public bool WasPressedThisFrame() => s_Advance.WasPressedThisFrame() || (ClickAdvances && !ClickCaptures && s_AdvanceClick.WasPressedThisFrame());
-            public bool IsPressed() => s_Advance.IsPressed() || (ClickAdvances && !ClickCaptures && s_AdvanceClick.IsPressed());
+            public bool WasPressedThisFrame() => s_Advance.WasPressedThisFrame() || (ClickAdvances && !ClickCaptures && !ClickTaken && s_AdvanceClick.WasPressedThisFrame());
+            public bool IsPressed() => s_Advance.IsPressed() || (ClickAdvances && !ClickCaptures && !ClickTaken && s_AdvanceClick.IsPressed());
         }
 
         /// <summary>False while the pointer is out on Alt: a click is then for what is under it, not for moving the story on.</summary>
         public static bool ClickAdvances { get; set; } = true;
         /// <summary>A menu closed with the mouse let go: the next click only takes it back, and moves no line on (N-30; CursorController).</summary>
         public static bool ClickCaptures { get; set; }
+        /// <summary>The pointer is on one of the HUD's own marks (HudStatus): the click is for that, not the story.</summary>
+        public static bool ClickTaken { get; set; }
         public static InputAction Pause { get { EnsureEnabled(); return s_Pause; } }
         /// <summary>E skips the whole scene, to where Dorothy can move again (the user, 2026-10-31; Hud). Space goes line by line; interact stays F.</summary>
         public static InputAction Skip { get { EnsureEnabled(); return s_Skip; } }
@@ -58,6 +60,7 @@ namespace YBR.Core
             s_Map = null;
             ClickAdvances = true;
             ClickCaptures = false;
+            ClickTaken = false;
         }
 
         public static void EnsureEnabled()
@@ -90,6 +93,7 @@ namespace YBR.Core
             s_Advance.AddBinding("<Keyboard>/enter");
             s_Advance.AddBinding("<Gamepad>/buttonSouth");
             s_AdvanceClick = s_Map.AddAction("AdvanceClick", InputActionType.Button, "<Mouse>/leftButton");
+            s_AdvanceClick.AddBinding("<Touchscreen>/primaryTouch/press");
 
             s_Pause = s_Map.AddAction("Pause", InputActionType.Button, "<Keyboard>/escape");
             s_Pause.AddBinding("<Gamepad>/start");

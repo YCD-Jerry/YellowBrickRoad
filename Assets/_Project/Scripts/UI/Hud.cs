@@ -232,6 +232,7 @@ namespace YBR.UI
             FitStoryText(m_ObjectiveGroup, m_TutorialGroup, m_LineText.Text, m_NarrationBody.Text);
             gameObject.AddComponent<ObjectiveGuide>().Bind(this);
             gameObject.AddComponent<BagNotice>().Bind(this);
+            gameObject.AddComponent<HudStatus>().Bind(this);
         }
 
         const float k_BandHeight = 150f, k_BandBottom = 21f;      // the subtitle band as built: its foot stays put
@@ -399,6 +400,9 @@ namespace YBR.UI
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => s_SceneSkip = false;
+
+        /// <summary>Dorothy can't be moved just now (a scene): HudStatus's lock.</summary>
+        public bool PlayerHeld => !PlayerFree;
 
         bool PlayerFree
         {
@@ -584,7 +588,7 @@ namespace YBR.UI
         /// <summary>The story is playing by itself (R).</summary>
         public static bool AutoPlaying => s_AutoPlay;
 
-        void ToggleAutoPlay()
+        public void ToggleAutoPlay()
         {
             s_AutoPlay = !s_AutoPlay;
             Notify(Loc.Get(Loc.UI, "ui_autoplay"), Loc.Get(Loc.UI, s_AutoPlay ? "ui_autoplay_on" : "ui_autoplay_off"), 2.5f, "autoplay");
@@ -684,6 +688,7 @@ namespace YBR.UI
         public int ObjectiveStamp { get; private set; }
         public LocalizedTMP ObjectiveLabel => m_ObjectiveText;
         public RectTransform ObjectiveRect => (RectTransform)m_ObjectiveGroup.transform;
+        public RectTransform FadeRect => (RectTransform)m_Fade.transform;
         public bool SubtitleShowing => m_SubtitleGroup.alpha > 0.01f;
         public bool PlayerHasControl => m_Interactor != null && m_Interactor.isActiveAndEnabled;
         public bool PlayerHasTarget => PlayerHasControl && m_Interactor.Current != null;
@@ -766,8 +771,10 @@ namespace YBR.UI
             if (seconds <= 0f)
                 seconds = Mathf.Clamp(1.8f + (TextOf(lineOp)?.Length ?? 0) * 0.07f, 2.5f, 6.5f);
 
+            float shownAt = Time.unscaledTime;
             yield return FadeGroup(m_SubtitleGroup, 1f, 0.25f);
-            yield return new WaitForSeconds(seconds);
+            for (float t = 0f; t < seconds && !ClickedPast(shownAt); t += Time.deltaTime)
+                yield return null;
             yield return FadeGroup(m_SubtitleGroup, 0f, 0.5f);
             m_Subtitle = null;
         }
@@ -883,8 +890,8 @@ namespace YBR.UI
             m_LineText.Set(line);
             FitSubtitleBand(TextOf(lineOp));
             yield return FadeGroup(m_SubtitleGroup, 1f, 0.2f);
-            // A moment before Space counts, so a quick double press doesn't skip a line unread (E skips at once).
-            for (float t = 0f; t < 0.35f && !m_TalkSkipped; t += Time.deltaTime)
+            // A moment before Space or a click counts (N-88: 0.3 s from when it appears, the fade above being most of it), so a quick double press doesn't skip a line unread (E skips at once).
+            for (float t = 0f; t < k_ClickableAfter - 0.2f && !m_TalkSkipped; t += Time.deltaTime)
                 yield return null;
             if (!m_TalkSkipped)
             {
@@ -911,6 +918,8 @@ namespace YBR.UI
         /// </summary>
         public IEnumerator ShowNarration(LocalizedString title, LocalizedString[] paragraphs, Texture[] images)
         {
+            if (BetweenChapters(paragraphs))
+                yield break;
             while (StoryWaitsForLoad)
                 yield return null;
             NarrationShowing = true;
@@ -947,12 +956,15 @@ namespace YBR.UI
             if (m_BodyDivider != null)
                 m_BodyDivider.SetActive(title == null && !opensWordless);
 
-            yield return Skippable(FadeGroup(m_NarrationGroup, 1f, 0.8f));
+            MarkShown();
+            yield return Cuttable(FadeGroup(m_NarrationGroup, 1f, 0.8f));
 
             for (int i = 0; i < paragraphs.Length; i++)
             {
                 if (m_SkipRequested)
                     break;
+                if (i > 0)
+                    MarkShown();
                 var image = images != null && i < images.Length ? images[i] : null;
                 bool wordless = paragraphs[i] == null;
                 string paragraphText = null;
@@ -985,24 +997,25 @@ namespace YBR.UI
                     m_Drift = StartCoroutine(Drift(m_IllustrationGroup.transform));
                 }
                 if (illustrated && image != null)
-                    yield return Skippable(FadeGroup(m_IllustrationGroup, 1f, 0.9f));
+                    yield return Cuttable(FadeGroup(m_IllustrationGroup, 1f, 0.9f));
                 if (m_Paper != null && pictured)
                     m_Paper.SetActive(false);
-                yield return Skippable(FadeGroup(m_NarrationBodyGroup, 1f, 0.8f));
-                yield return Skippable(Wait(0.6f));
-                yield return Skippable(FadeGroup(m_ContinueGroup, 0.6f, 0.4f));
+                yield return Cuttable(FadeGroup(m_NarrationBodyGroup, 1f, 0.8f));
+                yield return Cuttable(Wait(0.6f));
+                yield return Cuttable(FadeGroup(m_ContinueGroup, 0.6f, 0.4f));
                 // A long text turns its pages; the last waits below like any other.
                 for (int page = 1; page < pages.Length && !m_SkipRequested; page++)
                 {
-                    yield return Skippable(WaitForAdvance(readSeconds / pages.Length));
+                    yield return Cuttable(WaitForAdvance(readSeconds / pages.Length));
                     if (m_SkipRequested)
                         break;
                     Audio.AudioDirector.PlayFlat("UI-01", 0.7f);
                     yield return Skippable(FadeGroup(m_NarrationBodyGroup, 0f, 0.25f));
                     m_NarrationBody.Text.text = pages[page];
-                    yield return Skippable(FadeGroup(m_NarrationBodyGroup, 1f, 0.35f));
+                    MarkShown();
+                    yield return Cuttable(FadeGroup(m_NarrationBodyGroup, 1f, 0.35f));
                 }
-                yield return Skippable(WaitForAdvance(readSeconds / pages.Length));
+                yield return Cuttable(WaitForAdvance(readSeconds / pages.Length));
                 if (!m_SkipRequested)
                     Audio.AudioDirector.PlayFlat("UI-01", 0.7f);
                 m_ContinueGroup.alpha = 0f;
@@ -1022,7 +1035,7 @@ namespace YBR.UI
 
             // A skipped page leaves quickly.
             m_ContinueGroup.alpha = 0f;
-            yield return FadeGroup(m_NarrationGroup, 0f, m_SkipRequested ? 0.35f : 0.8f);
+            yield return FadeGroup(m_NarrationGroup, 0f, m_SkipRequested || m_PageCut ? 0.35f : 0.8f);
             m_NarrationBodyGroup.alpha = 0f;
             if (m_IllustrationGroup != null)
             {
@@ -1081,6 +1094,12 @@ namespace YBR.UI
         {
             if (m_CardGroup == null)
                 yield break;
+            // N-91: into a chapter there is no card now, only its title over the live picture. The prologue keeps its own.
+            if (k_TitlesOnlyBetweenChapters && chapter > 0)
+            {
+                StartCoroutine(ShowTitleBanner(title, chapter));
+                yield break;
+            }
             while (StoryWaitsForLoad)
                 yield return null;
             NarrationShowing = true;
@@ -1098,9 +1117,10 @@ namespace YBR.UI
             }
             if (chapter >= 0 && m_CardPainting != null && m_CardPaintings != null && chapter < m_CardPaintings.Length && m_CardPaintings[chapter] != null)
                 m_CardPainting.texture = m_CardPaintings[chapter];
-            yield return Skippable(FadeGroup(m_CardGroup, 1f, 1.2f));
-            yield return Skippable(WaitForAdvanceOr(holdSeconds));
-            yield return FadeGroup(m_CardGroup, 0f, m_SkipRequested ? 0.35f : 1f);
+            MarkShown();
+            yield return Cuttable(FadeGroup(m_CardGroup, 1f, 1.2f));
+            yield return Cuttable(WaitForAdvanceOr(holdSeconds));
+            yield return FadeGroup(m_CardGroup, 0f, m_SkipRequested || m_PageCut ? 0.35f : 1f);
             NarrationShowing = false;
         }
 
@@ -1152,7 +1172,7 @@ namespace YBR.UI
         /// number and name, without its painting or black, at the top of the live picture. It fades in, holds
         /// `holdSeconds` and fades out; nothing waits on it, nothing is blocked, the camera stays hers.
         /// </summary>
-        public IEnumerator ShowTitleBanner(LocalizedString title, int chapter, float holdSeconds = 3.5f)
+        public IEnumerator ShowTitleBanner(LocalizedString title, int chapter, float holdSeconds = 2.8f)
         {
             if (m_CardTitle == null || m_CardGroup == null || GameSettings.StorySkip)
                 yield break;
@@ -1169,8 +1189,8 @@ namespace YBR.UI
                 ApplyCardStyle(-1);     // the copy's lettering is centred, whichever card showed last
                 var copy = Instantiate(m_CardTitle.gameObject, rect, false);
                 var copyRect = (RectTransform)copy.transform;
-                copyRect.anchorMin = new Vector2(0.1f, 0.7f);
-                copyRect.anchorMax = new Vector2(0.9f, 0.86f);
+                copyRect.anchorMin = new Vector2(0.1f, 0.77f);
+                copyRect.anchorMax = new Vector2(0.9f, 0.93f);
                 copyRect.offsetMin = copyRect.offsetMax = Vector2.zero;
                 copyRect.localScale = Vector3.one * 0.72f;
                 m_Banner = host.GetComponent<CanvasGroup>();
@@ -1191,9 +1211,12 @@ namespace YBR.UI
                 var chapterName = m_BannerLettering[1];
                 chapterName.Show(chapterName.Has("ch_title_" + chapter) ? "ch_title_" + chapter : "ch_name_" + chapter);
             }
-            yield return FadeGroup(m_Banner, 1f, 1.4f);
-            yield return Wait(holdSeconds);
-            yield return FadeGroup(m_Banner, 0f, 1.6f);
+            // It flashes up (N-91), and a click clears it like any other line.
+            float shownAt = Time.unscaledTime;
+            yield return FadeGroup(m_Banner, 1f, 0.45f);
+            for (float t = 0f; t < holdSeconds && !s_SceneSkip && !ClickedPast(shownAt); t += StoryDelta)
+                yield return null;
+            yield return FadeGroup(m_Banner, 0f, 1.1f);
         }
 
         /// <summary>
@@ -1222,9 +1245,58 @@ namespace YBR.UI
             for (float t = 0f; t < seconds && !s_SceneSkip && mine == m_LineEpoch; )
             {
                 if (!GamePause.IsPaused)
+                {
+                    if (GameInput.Advance.WasPressedThisFrame())
+                        yield break;
                     t += Time.unscaledDeltaTime;
+                }
                 yield return null;
             }
+        }
+
+        // ---- One click, 0.3 s on (N-88, the user: 「等0.3秒，玩家就可以通过点击一次屏幕来跳过剧情。所有类型的剧情都算」) ----
+        // Whatever is coming up, or still fading in, goes straight to its end; E still passes the whole scene.
+
+        const float k_ClickableAfter = 0.3f;
+        float m_ShownAt;
+        bool m_PageCut;
+
+        static bool ClickedPast(float shownAt) => !GamePause.IsPaused && Time.unscaledTime - shownAt >= k_ClickableAfter && GameInput.Advance.WasPressedThisFrame();
+
+        void MarkShown()
+        {
+            m_ShownAt = Time.unscaledTime;
+            m_PageCut = false;
+        }
+
+        /// <summary>Runs `routine` until it ends, the player skips the narration, or a click since MarkShown cuts this page short.</summary>
+        IEnumerator Cuttable(IEnumerator routine)
+        {
+            while (!m_SkipRequested && !m_PageCut)
+            {
+                if (ClickedPast(m_ShownAt))
+                {
+                    m_PageCut = true;
+                    yield break;
+                }
+                if (!routine.MoveNext())
+                    yield break;
+                yield return routine.Current;
+            }
+        }
+
+        // ---- Chapters run on (N-91, the user: 「不再切入剧情了，直接在大地图正上方突然闪现一个标题」) ----
+        // Off, every page and card between chapters comes back; the commander's default, for the user to judge: the pages at the
+        // start and end of each chapter go, the prologue's opening and the game's last pages stay.
+
+        static readonly bool k_TitlesOnlyBetweenChapters = true;
+
+        static bool BetweenChapters(LocalizedString[] paragraphs)
+        {
+            if (!k_TitlesOnlyBetweenChapters || paragraphs == null || paragraphs.Length == 0 || paragraphs[0] == null)
+                return false;
+            string key = paragraphs[0].TableEntryReference.Key;
+            return key != null && System.Text.RegularExpressions.Regex.IsMatch(key, @"^ch(?:[1-6]_intro|[0-5]_end)_\d+$");
         }
 
         /// <summary>Runs `routine` until it ends or the player skips the narration.</summary>

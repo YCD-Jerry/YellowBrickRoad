@@ -284,12 +284,54 @@ namespace YBR.UI
                 if (has)
                     done++;
                 ShowAchievementRow(i, has || GameSettings.DeveloperMode);
-                m_AchievementStates[i].Set(Loc.Get(Loc.UI, has ? "ach_done" : "ach_locked"));
+                ShowClaim(i, has);
                 m_AchievementRows[i].alpha = has ? 1f : 0.45f;
             }
             int total = done, all = count;
+            int emeralds = Emeralds.Count;
             if (m_AchievementCount != null)
-                m_AchievementCount.Set(Loc.Get(Loc.UI, "ach_count"), s => string.Format(s, total, all));
+                m_AchievementCount.Set(Loc.Get(Loc.UI, "ach_count_emeralds"), s => string.Format(s, total, all, emeralds));
+        }
+
+        /// <summary>
+        /// The row's right-hand word (N-89): not yet; Claim, which gives her an emerald; or Claimed, with the stone beside it. The word
+        /// is the button, as every button here is words only; made here, so the menu needn't be rebuilt.
+        /// </summary>
+        void ShowClaim(int row, bool has)
+        {
+            string id = m_AchievementIds[row];
+            bool claimed = Emeralds.IsClaimed(id);
+            var state = m_AchievementStates[row];
+            state.Set(Loc.Get(Loc.UI, !has ? "ach_locked" : claimed ? "ach_claimed" : "ach_claim"));
+            state.Text.raycastTarget = has && !claimed;
+            if (!state.TryGetComponent<Button>(out var button))
+            {
+                button = state.gameObject.AddComponent<Button>();
+                button.targetGraphic = state.Text;
+                button.transition = Selectable.Transition.None;
+                state.gameObject.AddComponent<HoverGrow>();
+                button.onClick.AddListener(() =>
+                {
+                    if (!Emeralds.Claim(id))
+                        return;
+                    YBR.Audio.AudioDirector.PlayFlat("UI-02", 0.7f);
+                    RefreshAchievements();
+                });
+            }
+            button.interactable = has && !claimed;
+            var stone = state.transform.Find("Emerald");
+            if (stone == null && claimed)
+            {
+                var rect = new GameObject("Emerald", typeof(RectTransform)).GetComponent<RectTransform>();
+                rect.SetParent(state.transform, false);
+                rect.anchorMin = rect.anchorMax = new Vector2(0f, 0.5f);
+                rect.sizeDelta = new Vector2(52f, 46f);
+                rect.anchoredPosition = new Vector2(-6f, 0f);
+                var crystal = rect.gameObject.AddComponent<LoadingCrystal>();
+                crystal.Still = true;
+                crystal.Unit = 15f;
+                crystal.raycastTarget = false;
+            }
         }
 
         /// <summary>

@@ -31,6 +31,8 @@ namespace YBR.UI
 
         CanvasGroup m_Group;
         LocalizedTMP m_Count;
+        LocalizedTMP m_EmeraldCount;
+        LoadingCrystal m_Emerald;
         readonly List<Row> m_Rows = new();
         Button m_Back;
         float m_ShownAt = -1f;
@@ -76,6 +78,15 @@ namespace YBR.UI
             intro.Text.lineSpacing = 12f;
             intro.Set(Loc.Get(Loc.UI, "bag_intro"));
             m_Count = Label("Count", new Vector2(450f, 660f), new Vector2(500f, 60f), 36f, TextAlignmentOptions.MidlineLeft);
+
+            // Under it the emeralds (N-89, N-90), which take no slot: the loading screen's stone, and how many.
+            var stone = new GameObject("Emerald", typeof(RectTransform)).GetComponent<RectTransform>();
+            Place(stone, new Vector2(245f, 585f), new Vector2(90f, 80f));
+            m_Emerald = stone.gameObject.AddComponent<LoadingCrystal>();
+            m_Emerald.Still = true;
+            m_Emerald.Unit = 26f;
+            m_Emerald.raycastTarget = false;
+            m_EmeraldCount = Label("EmeraldCount", new Vector2(510f, 585f), new Vector2(380f, 60f), 36f, TextAlignmentOptions.MidlineLeft);
 
             // Right page: one row a slot.
             for (int i = 0; i < Bag.Capacity; i++)
@@ -195,6 +206,9 @@ namespace YBR.UI
             }
             int count = items.Count, all = Bag.Capacity;
             m_Count.Set(Loc.Get(Loc.UI, "bag_count"), s => string.Format(s, count, all));
+            int emeralds = Emeralds.Count;
+            m_EmeraldCount.Set(Loc.Get(Loc.UI, "bag_emeralds"), s => string.Format(s, emeralds));
+            m_Emerald.color = new Color(1f, 1f, 1f, emeralds > 0 ? 1f : 0.3f);
         }
     }
 

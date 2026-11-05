@@ -1,0 +1,89 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace YBR.Core
+{
+    /// <summary>
+    /// The emeralds she has collected (N-89, N-90, the user: 「比谁拿得多」): one for claiming each achievement on its page, one
+    /// for each hidden in the world. Apart from the bag's four slots: there is no limit. Saved in PlayerPrefs with the rest of
+    /// the progress; ids, not a bare count, so nothing can be had twice.
+    /// </summary>
+    public static class Emeralds
+    {
+        const string k_Claimed = "ybr.emerald.claimed", k_Found = "ybr.emerald.found";
+
+        static readonly HashSet<string> s_Claimed = new(), s_Found = new();
+        static bool s_Loaded;
+
+        /// <summary>Raised after one is added.</summary>
+        public static event Action Changed;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            s_Claimed.Clear();
+            s_Found.Clear();
+            s_Loaded = false;
+            Changed = null;
+        }
+
+        public static int Count
+        {
+            get
+            {
+                EnsureLoaded();
+                return s_Claimed.Count + s_Found.Count;
+            }
+        }
+
+        public static bool IsClaimed(string achievement)
+        {
+            EnsureLoaded();
+            return s_Claimed.Contains(achievement);
+        }
+
+        /// <summary>An achievement's emerald, from its page; false if it isn't earned or was claimed already.</summary>
+        public static bool Claim(string achievement)
+        {
+            EnsureLoaded();
+            if (!GameSettings.HasAchievement(achievement) || !s_Claimed.Add(achievement))
+                return false;
+            Store();
+            return true;
+        }
+
+        public static bool IsFound(string id)
+        {
+            EnsureLoaded();
+            return s_Found.Contains(id);
+        }
+
+        /// <summary>An emerald picked up in the world; false if it was found before.</summary>
+        public static bool Find(string id)
+        {
+            EnsureLoaded();
+            if (string.IsNullOrEmpty(id) || !s_Found.Add(id))
+                return false;
+            Store();
+            return true;
+        }
+
+        static void EnsureLoaded()
+        {
+            if (s_Loaded)
+                return;
+            s_Loaded = true;
+            s_Claimed.UnionWith(PlayerPrefs.GetString(k_Claimed, "").Split(',', StringSplitOptions.RemoveEmptyEntries));
+            s_Found.UnionWith(PlayerPrefs.GetString(k_Found, "").Split(',', StringSplitOptions.RemoveEmptyEntries));
+        }
+
+        static void Store()
+        {
+            PlayerPrefs.SetString(k_Claimed, string.Join(",", s_Claimed));
+            PlayerPrefs.SetString(k_Found, string.Join(",", s_Found));
+            PlayerPrefs.Save();
+            Changed?.Invoke();
+        }
+    }
+}

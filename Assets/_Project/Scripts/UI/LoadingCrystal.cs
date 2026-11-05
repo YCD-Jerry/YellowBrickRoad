@@ -27,6 +27,20 @@ namespace YBR.UI
         [Tooltip("Pixels per unit.")]
         [SerializeField] float m_Unit = 22f;
 
+        /// <summary>Standing still on a long side, in the middle of its rect: an emerald she has, not a load going on (N-89).</summary>
+        public bool Still { get; set; }
+
+        /// <summary>Pixels per unit, for one drawn at another size.</summary>
+        public float Unit
+        {
+            get => m_Unit;
+            set => m_Unit = value;
+        }
+
+        public static Color Mid => k_Mid;
+        public static Color Bright => k_Bright;
+        public static Color Core => k_Core;
+
         static readonly Color k_Deep = new(0.01f, 0.20f, 0.10f);
         static readonly Color k_Mid = new(0.04f, 0.46f, 0.22f);
         static readonly Color k_Bright = new(0.28f, 0.86f, 0.46f);
@@ -43,7 +57,7 @@ namespace YBR.UI
         public static float Perimeter => 2f * LongSide + 4f * ShortSide;
 
         /// <summary>The corners about the middle, counter-clockwise; side i runs from corner i to i + 1, at 60i degrees.</summary>
-        static Vector2[] Corners()
+        public static Vector2[] Corners()
         {
             if (s_Corners != null)
                 return s_Corners;
@@ -107,6 +121,8 @@ namespace YBR.UI
 
         void Update()
         {
+            if (Still)
+                return;
             Clock += Time.unscaledDeltaTime;
             SetVerticesDirty();
         }
@@ -115,12 +131,14 @@ namespace YBR.UI
         {
             vh.Clear();
             var corners = new Vector2[6];
-            Pose(Clock, corners, out var middle, out float angle, out float alpha);
+            Pose(Still ? 0f : Clock, corners, out var middle, out float angle, out float alpha);
+            if (Still)
+                alpha = 1f;
             if (alpha <= 0.001f)
                 return;
             var rect = GetPixelAdjustedRect();
             // Start far enough in that the first corner is inside the strip.
-            var origin = new Vector2(rect.xMin + LongSide * 0.5f * m_Unit, rect.yMin);
+            var origin = Still ? rect.center - middle * m_Unit : new Vector2(rect.xMin + LongSide * 0.5f * m_Unit, rect.yMin);
             Vector2 Px(Vector2 u) => origin + u * m_Unit;
             var mid = Px(middle);
             float tint = color.a * alpha;

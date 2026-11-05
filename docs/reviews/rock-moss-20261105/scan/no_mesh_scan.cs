@@ -24,7 +24,7 @@ foreach (var name in new[] { "MainMenu", "Ch0_Prologue", "Ch1_FirstDay", "World/
             if (mf.sharedMesh == null)
             {
                 bool wing = (mf.name == "WingLeft" || mf.name == "WingRight") && (mf.GetComponentInParent<YBR.Gameplay.CrowFlight>(true) != null || mf.GetComponentInParent<YBR.Gameplay.StorkFlight>(true) != null);
-                Note(mf, "filter", Road(mf) || wing || scars.Contains(mf));
+                Note(mf, "filter", Road(mf) || wing || scars.Contains(mf) || mf.GetComponent("WorldEmerald") != null);
             }
         foreach (var skin in root.GetComponentsInChildren<UnityEngine.SkinnedMeshRenderer>(true))
             if (skin.sharedMesh == null) Note(skin, "skin", false);
