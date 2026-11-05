@@ -1,0 +1,12 @@
+scene Ch6_EmeraldCity
+people in the street: 3
+  EC_LemonadeSeller at (4.20, 0.14, 40.00) mesh=tripo_node_922898c6 overlaps=[EC_LemonadeCart]
+  EC_Stander_F at (-3.80, 0.14, 21.60) mesh=tripo_node_a1c3cbea overlaps=[EC_Shop_Sweets]
+  EC_Child at (2.20, 0.14, 40.40) mesh=tripo_node_339a0a8f overlaps=[]
+  sound AMB-60 (-6.00, 2.64, 48.00)
+  sound AMB-60 (13.00, 2.64, 58.00)
+  sound AMB-11 (0.00, 1.14, 30.00)
+  sound AMB-60 (6.00, 2.64, 34.00)
+  sound AMB-60 (-6.00, 2.64, 18.00)
+  sound AMB-11 (0.00, 1.14, 62.00)
+hellos: ch6_narr_hello_1

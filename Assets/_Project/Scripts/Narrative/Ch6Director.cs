@@ -86,9 +86,6 @@ namespace YBR.Narrative
         [SerializeField] CompanionFollower m_SoldierFollower;
         [SerializeField] Transform m_Maid;
         [SerializeField] CompanionFollower m_MaidFollower;
-        [SerializeField] Transform[] m_Citizens;
-        [Tooltip("Where the citizens walk and stop: the street's sides and the square, clear of the middle lane and the doors.")]
-        [SerializeField] Transform[] m_CitizenWalks;
         [Tooltip("Where the maid walks about the hall when she is free.")]
         [SerializeField] Transform[] m_MaidWalks;
         [SerializeField] Transform m_Child;
@@ -155,7 +152,6 @@ namespace YBR.Narrative
             _ => base.TalkBodyOf(role),
         };
 
-        readonly List<Stroller> m_Strollers = new();
         Stroller m_MaidStroll;
         readonly List<RenderTexture> m_Tableaux = new();
         ColorAdjustments m_Adjustments;
@@ -180,12 +176,9 @@ namespace YBR.Narrative
                     spot.enabled = false;
             foreach (var leaf in m_ThroneLeaves)
                 leaf.localRotation = Quaternion.identity;
-            foreach (var citizen in m_Citizens)
-                if (citizen != null && citizen.TryGetComponent<CompanionFollower>(out var walker))
-                    m_Strollers.Add(new Stroller(walker, m_CitizenWalks));
             for (int i = 0; m_Hellos != null && i < m_Hellos.Length; i++)
             {
-                string line = "ch6_narr_hello_" + (i + 1);
+                string line = m_Hellos[i].name;
                 m_Hellos[i].Interacted += _ => m_Hud.Say(null, L(line), 4.5f);
             }
             if (m_Lemonade != null)
@@ -255,8 +248,6 @@ namespace YBR.Narrative
 
         void Update()
         {
-            foreach (var stroller in m_Strollers)
-                stroller.Tick(m_Lion, m_Strollers);
             m_MaidStroll?.Tick(null, null);
             if (m_Standers != null)
                 foreach (var stander in m_Standers)

@@ -229,8 +229,6 @@ namespace YBR.EditorTools
             Set(director, "m_SoldierFollower", soldier.Root.GetComponent<CompanionFollower>());
             Set(director, "m_Maid", maid.Root);
             Set(director, "m_MaidFollower", maid.Root.GetComponent<CompanionFollower>());
-            SetArray(director, "m_Citizens", street.Citizens.Select(c => (Object)c.Root).ToArray());
-            SetArray(director, "m_CitizenWalks", street.Walks.Cast<Object>().ToArray());
             SetArray(director, "m_MaidWalks", maidWalks.Cast<Object>().ToArray());
             Set(director, "m_Child", street.Child.Root);
             Set(director, "m_Scarecrow", scarecrow);

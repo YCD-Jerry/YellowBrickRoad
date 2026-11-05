@@ -912,24 +912,44 @@ namespace YBR.EditorTools
         struct StreetParts
         {
             public Transform[] Lamps;
-            public List<Townsperson> Citizens;
             public Townsperson Child, Seller;
             public Transform Cart;
-            public Transform[] Walks;
             public Transform[] Standers;
             public Interactable[] Hellos;
             public Interactable Lemonade;
         }
 
-        /// <summary>Where the people who have stopped stand (x, z, facing, man, can be greeted). The walkers keep clear of them.</summary>
-        static readonly (float x, float z, float yaw, bool male, bool greet)[] k_Standers6 =
+        /// <summary>
+        /// The city's people besides the lemonade seller and the child (the user, N-110, plan A: five kinds, one of each, none walking):
+        /// where each stands on the way she passes, and the line F gets from them. Each comes in when its file does (ART-249, ART-251).
+        /// </summary>
+        static readonly (string model, float x, float z, float yaw, bool male, string hello)[] k_Standers6 =
         {
-            (-4.1f, 21.6f, -90f, false, true), (-4.1f, 23.6f, -90f, false, false),      // the sweet shop's window
-            (4.1f, 29.6f, 90f, true, false), (4.1f, 31.6f, 90f, false, true),           // the clothes shop's window
-            (-10.2f, 56.2f, 60f, true, true), (-9.2f, 56.8f, -120f, false, false),      // by the pop-corn
-            (10.2f, 64.6f, -50f, false, false), (9.4f, 65.4f, 130f, false, true),       // by the hats
-            (-3.6f, 37.2f, 40f, true, true), (-3f, 38f, 220f, true, false),             // two old friends on the street
+            ("SK_CitizenF", -3.8f, 21.6f, -90f, false, "ch6_narr_hello_1"),     // the sweet shop's window, the first she meets
+            ("SK_Carter", -2.6f, 47f, -90f, true, "ch6_narr_hello_5"),          // his handcart, past the lemonade
+            ("SK_HatSeller", 8.7f, 65.4f, 50f, true, "ch6_narr_hello_3"),       // his hats, before the palace
         };
+
+        /// <summary>A sound that loops in one place in the street, gone by <paramref name="far"/> metres; nothing till its file is in. At the player's SFX level.</summary>
+        static void StreetSound6(string clip, Transform under, Vector3 at, float near, float far, float volume)
+        {
+            var loop = AudioArt.Clip(clip);
+            if (loop == null)
+                return;
+            var voice = new GameObject(clip);
+            voice.transform.SetParent(under);
+            voice.transform.position = at;
+            var source = voice.AddComponent<AudioSource>();
+            source.clip = loop;
+            source.loop = true;
+            source.playOnAwake = false;
+            source.spatialBlend = 1f;
+            source.rolloffMode = AudioRolloffMode.Logarithmic;
+            source.minDistance = near;
+            source.maxDistance = far;
+            source.dopplerLevel = 0f;
+            voice.AddComponent<YBR.Audio.AmbientLoop>().Configure(volume);
+        }
 
         /// <summary>
         /// The main street (x ±5, z 10..52) and the palace square: houses A/B/C and the two shops facing
@@ -1078,7 +1098,7 @@ namespace YBR.EditorTools
                 for (float x = -0.5f; x <= 0f; x += 0.25f)
                     Slab("Cup", cart, new Vector3(x, 1.0f, 0.2f), new Vector3(0.1f, 0.2f, 0.1f), "Ch6_Lemonade").layer = k_HouseLayer;
             }
-            var seller = WithFigure6(Person6("EC_LemonadeSeller", furniture, OnStreet6(4.4f, 40f), -90f, 1.7f, "Ch6_GreenCloth", false), "Citizen/SK_CitizenM", 1.7f);
+            var seller = WithFigure6(Person6("EC_LemonadeSeller", furniture, OnStreet6(4.2f, 40f), -90f, 1.7f, "Ch6_GreenCloth", false), "Citizen/SK_CitizenM", 1.7f);
             var child = WithFigure6(Person6("EC_Child", furniture, OnStreet6(2.2f, 40.4f), 90f, 1.1f, "Ch6_GreenCloth", false), "Citizen/SK_Child", 1.1f);
             var handcart = StoneProp("EC_Handcart", furniture, OnStreet6(-3.8f, 47f), 0f, new Vector3(1.4f, 0.6f, 0.8f), "Ch6_Wood");
             foreach (float x in new[] { -0.5f, 0.5f })
@@ -1096,41 +1116,26 @@ namespace YBR.EditorTools
             CartLook(handcart, 0f, "EC2_Handcart");
             CartLook(StoneProp("EC_PopcornCart", furniture, OnStreet6(-9f, 55f), 40f, new Vector3(1.6f, 0.9f, 0.9f), "Ch6_Wood"), 0f, "EC2_PopcornCart");
             CartLook(StoneProp("EC_HatCart", furniture, OnStreet6(9.5f, 66f), -130f, new Vector3(1.6f, 0.9f, 0.9f), "Ch6_Wood"), 0f, "EC2_HatCart");
-            // Each kind of person at most once in the city (the user, N-110): every model in the folder but the seller's and the child's, as they are delivered (ART-247 to 258).
-            // SK_CitizenF stays out till the hand on her back is gone (建模审查 A1); take it off this list then.
-            var folk = new Queue<string>(System.IO.Directory.GetFiles($"{k_CharacterArt}/Citizen", "SK_*.fbx").Select(System.IO.Path.GetFileNameWithoutExtension)
-                .Where(n => n != "SK_Child" && n != "SK_CitizenM" && n != "SK_CitizenF").OrderBy(n => n).Select(n => "Citizen/" + n));
-            // Citizens (EC_Citizen_M / _F), about the street and the square; the director moves them off when the Lion comes.
+
+            // The few who are about. They turn to look as she passes and, as in the book, say nothing to her
+            // ("no one spoke to them"); F to greet one gets a look. Kinematic capsules.
             var people = new GameObject("Citizens").transform;
             people.SetParent(city);
-            var citizens = new List<Townsperson>();
-            foreach (var (x, z, male) in new[] { (-2.5f, 18f, true), (3f, 25f, false), (-3.2f, 34f, false), (1.5f, 46f, true), (-8f, 57f, true), (9f, 60f, false), (-6f, 66f, false), (12f, 56f, true),
-                (3.2f, 14f, false), (-3.3f, 25f, true), (2.4f, 33f, true), (-2.4f, 42f, false), (3.3f, 49f, false), (-3.3f, 49f, true),
-                (-11f, 62f, false), (13f, 60f, true), (-12f, 58f, true), (7f, 55f, false), (-7f, 60.5f, false), (10.5f, 62.5f, true), (-10.5f, 64f, true), (12f, 62f, false) })
-            {
-                // They walk (the commander, 2026-10-30): an agent each at an easy 1 m/s; the director sends them about.
-                // Whoever stands comes first; walkers only once there are more kinds than standing places.
-                if (folk.Count <= k_Standers6.Length)
-                    break;
-                var citizen = Person6(male ? "EC_Citizen_M" : "EC_Citizen_F", people, OnStreet6(x, z), Range(0f, 360f), male ? 1.7f : 1.6f, male ? "Ch6_GreenClothDark" : "Ch6_GreenCloth", true);
-                SetFloat(citizen.Root.GetComponent<CompanionFollower>(), "m_WalkSpeed", 1f);
-                citizen.Root.GetComponent<NavMeshAgent>().speed = 1f;
-                citizens.Add(WithFigure6(citizen, folk.Dequeue(), male ? 1.7f : 1.6f));
-            }
-
-            // People who have stopped: at a shop window, in twos on the square. They turn to look as she passes and, as
-            // in the book, say nothing to her ("no one spoke to them"); F to greet one gets a look. Kinematic capsules.
             var standers = new List<Transform>();
             var hellos = new List<Interactable>();
-            foreach (var (x, z, yaw, male, greet) in k_Standers6)
+            foreach (var (model, x, z, yaw, male, hello) in k_Standers6)
             {
-                if (folk.Count == 0)
-                    break;
-                var person = WithFigure6(Person6(male ? "EC_Stander_M" : "EC_Stander_F", people, OnStreet6(x, z), yaw, male ? 1.7f : 1.6f, male ? "Ch6_GreenClothDark" : "Ch6_GreenCloth", false), folk.Dequeue(), male ? 1.7f : 1.6f);
+                if (!System.IO.File.Exists($"{k_CharacterArt}/Citizen/{model}.fbx"))
+                    continue;
+                var person = WithFigure6(Person6(male ? "EC_Stander_M" : "EC_Stander_F", people, OnStreet6(x, z), yaw, male ? 1.7f : 1.6f, male ? "Ch6_GreenClothDark" : "Ch6_GreenCloth", false), "Citizen/" + model, male ? 1.7f : 1.6f);
                 standers.Add(person.Root);
-                if (greet)
-                    hellos.Add(Spot("Hello", people, OnStreet6(x, z, 1.1f), Ch6("ch6_prompt_hello"), 2.4f, person.Body));
+                hellos.Add(Spot(hello, people, OnStreet6(x, z, 1.1f), Ch6("ch6_prompt_hello"), 2.4f, person.Body));
             }
+            // With so few about, the street is heard: the fountains' water, and life behind the windows (AMB-60, 音效). No colliders.
+            StreetSound6("AMB-11", furniture, OnStreet6(0f, 30f, 1f), 2.5f, 20f, 0.6f);
+            StreetSound6("AMB-11", furniture, OnStreet6(0f, 62f, 1f), 3.5f, 26f, 0.8f);
+            foreach (var (x, z) in new[] { (-6f, 18f), (6f, 34f), (-6f, 48f), (13f, 58f) })
+                StreetSound6("AMB-60", furniture, OnStreet6(x, z, 2.5f), 5f, 24f, 0.5f);
             var drink = Spot("BuyLemonade", furniture, OnStreet6(3f, 41.2f, 1f), Ch6("ch6_prompt_lemonade"), 2.6f, null);
 
             // Invisible walls: the street's sides (hidden by the house fronts; they close the gaps), the square's sides.
@@ -1144,63 +1149,7 @@ namespace YBR.EditorTools
                 Slab("SquareFront", keep, new Vector3(side * (k_SquareHalf - 1f), 3f, k_SquareEnd), new Vector3(2.6f, 6f, 0.3f), null, null, collider: true).GetComponent<Renderer>().enabled = false;
             }
             Debug.Log($"[YBR] Emerald City: {background} skyline houses");
-            return new StreetParts { Lamps = lamps.ToArray(), Citizens = citizens, Child = child, Seller = seller, Cart = cart, Walks = CitizenWalks6(city), Standers = standers.ToArray(), Hellos = hellos.ToArray(), Lemonade = drink };
-        }
-
-        /// <summary>
-        /// Where the citizens may walk and stop (the commander, 2026-10-30: they stroll about the street and the
-        /// square, never stand about on the way the party walks, never block a door). A grid over the street's
-        /// sides and the square, minus the middle lane, the palace steps, the fountains, the house and shop
-        /// doors and anything solid. Markers only.
-        /// </summary>
-        static Transform[] CitizenWalks6(Transform city)
-        {
-            Physics.SyncTransforms();
-            var root = new GameObject("CitizenWalks").transform;
-            root.SetParent(city);
-            var doors = new List<Vector2>();
-            foreach (var z in new[] { 15f, 22.5f, 30f, 38.5f, 47f })
-                doors.Add(new Vector2(-k_StreetHalf, z));
-            foreach (var z in new[] { 14f, 22.5f, 30.5f, 38f, 47f })
-                doors.Add(new Vector2(k_StreetHalf, z));
-            foreach (var z in new[] { 58f, 67f })
-            {
-                doors.Add(new Vector2(-18f + 4f, z));
-                doors.Add(new Vector2(18f - 4f, z));
-            }
-            bool Clear(Vector3 p)
-            {
-                var flat = new Vector2(p.x, p.z);
-                foreach (var (x, z, _, _, _) in k_Standers6)
-                    if (Vector2.Distance(flat, new Vector2(x, z)) < 1.6f)
-                        return false;                               // someone has stopped here
-                if (Mathf.Abs(p.x) < (p.z < k_StreetEnd ? 1.8f : 3f))
-                    return false;                                   // the way down the middle
-                if (p.z > 63f && Mathf.Abs(p.x) < 7f)
-                    return false;                                   // before the palace steps and door
-                if (City2Ready && p.z > 64f && Mathf.Abs(p.x) < 17f)
-                    return false;                                   // the portal and its towers, not built yet at this point
-                if (Vector2.Distance(flat, new Vector2(0f, 30f)) < 2.8f || Vector2.Distance(flat, new Vector2(0f, 62f)) < 4.8f)
-                    return false;                                   // the fountains
-                foreach (var door in doors)
-                    if (Mathf.Abs(flat.y - door.y) < 2.2f && Mathf.Abs(flat.x - door.x) < 3.2f)
-                        return false;                               // a door
-                return !Physics.CheckSphere(p + Vector3.up * 0.9f, 0.6f, ~(1 << k_IgnoreRaycastLayer), QueryTriggerInteraction.Ignore);
-            }
-            var walks = new List<Transform>();
-            void Try(float x, float z)
-            {
-                var p = OnStreet6(x, z);
-                if (Clear(p))
-                    walks.Add(Marker("Walk", root, p));
-            }
-            for (float z = 13f; z <= 50f; z += 2.5f)
-                foreach (float x in new[] { -3.3f, -2.4f, 2.4f, 3.3f })
-                    Try(x, z);
-            for (float z = 54f; z <= 70f; z += 3f)
-                for (float x = -19f; x <= 19f; x += 3f)
-                    Try(x, z);
-            return walks.ToArray();
+            return new StreetParts { Lamps = lamps.ToArray(), Child = child, Seller = seller, Cart = cart, Standers = standers.ToArray(), Hellos = hellos.ToArray(), Lemonade = drink };
         }
 
         /// <summary>A round green marble basin (solid) with a column and a sheet of still water.</summary>

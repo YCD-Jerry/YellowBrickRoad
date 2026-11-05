@@ -34,7 +34,7 @@ ch6_guard_007	顺着这条大街一直走，走到头就是宫殿。	Follow the 
 ch6_dor_005	他们都在看我们。可是没有一个人说话。	They are all looking at us. But nobody says a word.
 ch6_sc_003	那家店卖的是绿糖果和绿爆米花。	That shop sells green candy and green popcorn.
 ch6_tin_001	这儿没有马，也没有别的动物。东西都用小推车推。	There are no horses here, nor animals of any kind. They carry everything in little carts.
-ch6_lion_002	孩子们一看见我就躲到妈妈身后去了。我……我没想吓人。	The children hide behind their mothers when they see me. I... I don't mean to frighten anyone.
+ch6_lion_002	那孩子一看见我就躲到小摊后面去了。我……我没想吓人。	The child hides behind the cart at the sight of me. I... I don't mean to frighten anyone.
 ch6_child_001	一杯绿柠檬水，一个绿便士！	One green lemonade, one green penny!
 ch6_dor_006	人人都很快乐、很满足。我们去宫殿吧，就在前面。	Everyone seems happy and contented. Let us go on to the Palace; it is just ahead.
 # 6-4 The palace
@@ -146,7 +146,7 @@ ch6_narr_hello_1	那位太太冲多萝西点点头，一个字也没说，眼睛
 ch6_narr_hello_2	橱窗里摆着绿帽子、绿鞋子和绿衣裳。这位太太回头看了看铁皮人，又赶紧转回去看帽子。	Green hats, green shoes and green clothes filled the window. The woman glanced round at the Tin Woodman, and quickly back at the hats.
 ch6_narr_hello_3	他抬了抬绿帽子，什么也没说，一直盯着稻草人看。	He lifted his green hat, said nothing, and went on staring at the Scarecrow.
 ch6_narr_hello_4	她推了推身边的朋友，两个人一起望着狮子，谁也不说话。	She nudged her friend, and they both gazed at the Lion, and neither said a word.
-ch6_narr_hello_5	他朝多萝西笑了笑。这里没有马，也没有别的牲口，人们用绿色的小车推着东西走来走去。他一句话也没说，又看他的朋友去了。	He smiled at Dorothy. There were no horses here, nor animals of any kind; people pushed their goods about in little green carts. He said nothing, and turned back to his friend.
+ch6_narr_hello_5	他朝多萝西笑了笑。这里没有马，也没有别的牲口，人们用绿色的小车推着东西走来走去。他一句话也没说，又低头扶住了他的小车。	He smiled at Dorothy. There were no horses here, nor animals of any kind; people pushed their goods about in little green carts. He said nothing, and bent to his cart again.
 ch6_seller_001	一个绿便士一杯。	One green penny a glass.
 ch6_dor_lemonade	可我没有绿便士。	But I have no green penny.
 ch6_child_002	给你，我有两个。	Here. I have two.
