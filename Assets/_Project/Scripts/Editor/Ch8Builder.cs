@@ -678,9 +678,9 @@ namespace YBR.EditorTools
             glow.range = 8f;
             windowOn.SetActive(false);
             Set(director, "m_WindowLight", windowOn);
-            var door = Marker("HomeDoor", root, K(0f, -4f));
+            var door = Marker("HomeDoor", root, K(0f, -5.3f));     // below the doorstep's two steps (建模's SM_NewFarmhouse)
             Set(director, "m_HomeDoor", door);
-            Set(director, "m_GoIn", Spot("GoIn", root, K(0f, -4f, 1f), Ch8("ch8_prompt_home"), 2.2f, null));
+            Set(director, "m_GoIn", Spot("GoIn", root, K(0f, -5.3f, 1f), Ch8("ch8_prompt_home"), 2.2f, null));
 
             // The barn and the barnyard: the fence solid, a gap facing the house.
             Solid("Barn", K(19f, 6f), new Vector3(9f, 4.2f, 7f), "Ch8_Barn").layer = k_HouseLayer;
@@ -695,7 +695,7 @@ namespace YBR.EditorTools
             for (int x = 0; x < 6; x++)
                 for (int z = 0; z < 4; z++)
                     Box("Cabbage", root, K(-11f + x * 0.95f, -13f + z * 1f, 0.16f), new Vector3(0.5f, 0.32f, 0.5f), "Ch8_Cabbage", false);
-            Set(director, "m_EmDoor", Marker("EmDoor", root, K(-1f, -4.4f)));
+            Set(director, "m_EmDoor", Marker("EmDoor", root, K(-1f, -5.3f)));
             Set(director, "m_EmCabbages", Marker("EmCabbages", root, K(-6f, -11f)));
 
             // Aunt Em, in the doorway until she comes out; Uncle Henry on his stool by the cow. Solid (capsule), kinematic.
