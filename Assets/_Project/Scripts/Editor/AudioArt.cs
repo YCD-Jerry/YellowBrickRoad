@@ -20,7 +20,8 @@ namespace YBR.EditorTools
         public const string Ch5Folder = "Assets/_Project/Audio/Ch5";
         public const string Ch6Folder = "Assets/_Project/Audio/Ch6";
         public const string Ch7Folder = "Assets/_Project/Audio/Ch7";
-        static readonly string[] k_Folders = { Folder, Ch1Folder, Ch2Folder, Ch3Folder, Ch4Folder, Ch5Folder, Ch6Folder, Ch7Folder };
+        public const string Ch8Folder = "Assets/_Project/Audio/Ch8";
+        static readonly string[] k_Folders = { Folder, Ch1Folder, Ch2Folder, Ch3Folder, Ch4Folder, Ch5Folder, Ch6Folder, Ch7Folder, Ch8Folder };
 
         /// <summary>Every clip of every chapter, by name. Codes never collide (Ch1 starts at SFX-30 / AMB-10, Ch4 at SFX-40).</summary>
         public static AudioClip[] Clips()
