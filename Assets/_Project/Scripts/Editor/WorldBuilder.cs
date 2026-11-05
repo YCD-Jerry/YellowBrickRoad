@@ -252,7 +252,7 @@ namespace YBR.EditorTools
 
             var world = new GameObject("World");
             // Clouds along the whole road (the tiles' own skies stay out of their tiles).
-            foreach (float z in new[] { 30f, 240f, 450f })
+            foreach (float z in WorldLayout.FifthOnMap ? new[] { 30f, 240f, 450f, 660f } : new[] { 30f, 240f, 450f })
             {
                 var group = new GameObject("Sky").transform;
                 group.SetParent(world.transform, false);

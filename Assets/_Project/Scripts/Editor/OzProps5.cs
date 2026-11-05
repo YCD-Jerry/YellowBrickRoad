@@ -64,6 +64,8 @@ namespace YBR.EditorTools
             float past = Mathf.Max(Mathf.Abs(x) - OzLand.GroundEast, z - OzLand.GroundNorth, -60f - z);
             if (past > 0f)
                 hills *= 1f - Mathf.SmoothStep(0f, 1f, past / 35f);
+            // At the seam with Chapter 4 the land lies level, as it does on Chapter 4's side: it stood 22 cm lower 40 m east of the road (N-100).
+            hills *= Mathf.SmoothStep(0f, 1f, Mathf.Abs(z - YBR.WorldMap.WorldLayout.Get(5).Entry.y) / 8f);
             // South of her land, the gulf she can see the Kalidahs' woods across (N-65, ChapterFarViews).
             if (z < -60f)
                 hills -= GulfDip(k_Ch5BackGulf, x, z);

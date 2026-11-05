@@ -38,7 +38,7 @@ namespace YBR.WorldMap
         /// Chapter 5 on the map, joined to Chapter 4 at the river (N-100, docs/BIGMAP_TWO_MAPS.md). Off until its tile exists, with Chapter 4's tile rebuilt to meet it:
         /// this flips Chapter 4's seam and the streamer's two groups together.
         /// </summary>
-        public const bool FifthOnMap = false;
+        public const bool FifthOnMap = true;
 
         public const int First = 1, Last = FifthOnMap ? 5 : 4;
 
