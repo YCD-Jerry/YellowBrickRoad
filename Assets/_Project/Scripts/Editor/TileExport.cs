@@ -379,15 +379,18 @@ namespace YBR.EditorTools
             return grounds;
         }
 
-        /// <summary>Invisible solid walls within 25 m of a seam whose bounds reach the road there (4 m either side of it).</summary>
+        /// <summary>
+        /// Invisible solid walls within 25 m of a seam whose bounds reach the road there (4 m either side of it). At a short seam, with the story close by, only
+        /// those across the seam itself (N-100: Chapter 4's bridge deck, rails and gulf walls stand within 25 m of its north seam and must stay).
+        /// </summary>
         static IEnumerable<Collider> SeamWalls(IEnumerable<Collider> colliders, int chapter)
         {
             var c = WorldLayout.Get(chapter);
-            var seams = new List<Vector2>();
+            var seams = new List<(Vector2 at, float reach)>();
             if (c.HasEntry)
-                seams.Add(c.Entry);
+                seams.Add((c.Entry, c.ShortEntry ? 1f : 25f));
             if (c.HasExit)
-                seams.Add(c.Exit);
+                seams.Add((c.Exit, c.ShortExit ? 1f : 25f));
             foreach (var collider in colliders)
             {
                 if (collider.isTrigger || Seen(collider.gameObject) || collider is MeshCollider || collider is CharacterController)
@@ -402,9 +405,9 @@ namespace YBR.EditorTools
                     || collider.GetComponent<UnityEngine.AI.NavMeshAgent>() != null)
                     continue;
                 var b = collider.bounds;
-                foreach (var s in seams)
+                foreach (var (s, reach) in seams)
                 {
-                    bool nearSeam = b.max.z > s.y - 25f && b.min.z < s.y + 25f;
+                    bool nearSeam = b.max.z > s.y - reach && b.min.z < s.y + reach;
                     bool acrossRoad = b.max.x > s.x - 4f && b.min.x < s.x + 4f;
                     if (nearSeam && acrossRoad)
                     {
