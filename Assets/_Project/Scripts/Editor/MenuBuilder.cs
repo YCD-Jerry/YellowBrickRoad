@@ -193,20 +193,20 @@ namespace YBR.EditorTools
         // ---------------------------------------------------------------- Achievements
 
         /// <summary>
-        /// The achievements page: every achievement in <see cref="Achievements.All"/> as a row (name, the
-        /// line under it, done or not yet) on a soft card, dimmed until it is earned; Back returns to the title.
+        /// The achievements page, redone for N-158 (the user: 「这字完全没法读」): nearly black behind it, every achievement in
+        /// <see cref="Achievements.All"/> as a row in two columns (name, the line under it, done or not yet), no shrinking and no
+        /// scrolling; under them each hidden emerald by its place in the count; Back returns to the title.
         /// </summary>
         static void BuildAchievements(Transform root, MainMenu menu)
         {
             var screen = Screen("Achievements", root);
-            Solid("Dim", screen.transform, new Color(0.03f, 0.025f, 0.02f, 0.55f));
-            var card = Place(Rect("Card", screen.transform), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(960f, 860f));
-            SoftBackdrop(card);
-            var title = Place(Rect("Title", card), new Vector2(0.5f, 1f), new Vector2(0f, -56f), new Vector2(600f, 90f));
-            Emerald(Label("Text", title, 56f, WarmWhite, TextAlignmentOptions.Center, "ach_title"), 10f);
-            var ornament = Place(Rect("Ornament", card), new Vector2(0.5f, 1f), new Vector2(0f, -130f), new Vector2(460f, 60f));
+            Solid("Dim", screen.transform, new Color(0.02f, 0.018f, 0.015f, 0.93f));
+            var card = Place(Rect("Page", screen.transform), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1800f, 1040f));
+            var title = Place(Rect("Title", card), new Vector2(0.5f, 1f), new Vector2(0f, -46f), new Vector2(600f, 90f));
+            Emerald(Label("Text", title, 46f, WarmWhite, TextAlignmentOptions.Center, "ach_title"), 10f);
+            var ornament = Place(Rect("Ornament", card), new Vector2(0.5f, 1f), new Vector2(0f, -104f), new Vector2(460f, 44f));
             Picture("Line", ornament, "UI_Ornament", new Color(0.88f, 0.72f, 0.45f, 0.9f));
-            var count = Place(Rect("Count", card), new Vector2(0.5f, 1f), new Vector2(0f, -175f), new Vector2(600f, 44f));
+            var count = Place(Rect("Count", card), new Vector2(0.5f, 1f), new Vector2(0f, -146f), new Vector2(900f, 42f));
             var countText = Label("Text", count, 30f, Gold, TextAlignmentOptions.Center);
 
             var all = Achievements.All;
@@ -218,21 +218,32 @@ namespace YBR.EditorTools
             for (int i = 0; i < all.Length; i++)
             {
                 ids[i] = all[i].Id;
-                // Past four rows the rows shrink together to stay above Back.
-                float pitch = Mathf.Min(120f, 480f / all.Length);
-                var row = Place(Rect("Row " + all[i].Id, card), new Vector2(0.5f, 1f), new Vector2(0f, -250f - i * pitch), new Vector2(820f, 104f));
-                row.localScale = Vector3.one * (pitch / 120f);
+                // Six to a column, the columns read downward, so the chapters stay in order. A line may take two rows of its own.
+                int perColumn = (all.Length + 1) / 2;
+                float x = i < perColumn ? -450f : 450f;
+                var row = Place(Rect("Row " + all[i].Id, card), new Vector2(0.5f, 1f), new Vector2(x, -242f - i % perColumn * 106f), new Vector2(860f, 100f));
                 rows[i] = row.gameObject.AddComponent<CanvasGroup>();
-                var name = Place(Rect("Name", row), new Vector2(0f, 1f), new Vector2(300f, -24f), new Vector2(600f, 48f));
-                names[i] = Emerald(Label("Text", name, 40f, WarmWhite, TextAlignmentOptions.Left, all[i].NameKey), 4f);
+                var name = Place(Rect("Name", row), new Vector2(0f, 1f), new Vector2(340f, -22f), new Vector2(680f, 44f));
+                names[i] = Label("Text", name, 34f, WarmWhite, TextAlignmentOptions.Left, all[i].NameKey);
                 ShrinkToOneLine(((LocalizedTMP)names[i]).Text, 26f);
-                var line = Place(Rect("Line", row), new Vector2(0f, 1f), new Vector2(300f, -74f), new Vector2(600f, 40f));
-                lines[i] = Label("Text", line, 26f, new Color(0.9f, 0.86f, 0.78f), TextAlignmentOptions.Left, all[i].LineKey);
-                ShrinkToOneLine(((LocalizedTMP)lines[i]).Text, 18f);
-                var state = Place(Rect("State", row), new Vector2(1f, 0.5f), new Vector2(-90f, 0f), new Vector2(180f, 48f));
-                states[i] = Label("Text", state, 32f, Gold, TextAlignmentOptions.Right);
+                var line = Place(Rect("Line", row), new Vector2(0f, 1f), new Vector2(340f, -72f), new Vector2(680f, 58f));
+                lines[i] = Label("Text", line, 24f, new Color(0.88f, 0.85f, 0.78f), TextAlignmentOptions.TopLeft, all[i].LineKey);
+                var state = Place(Rect("State", row), new Vector2(1f, 0.5f), new Vector2(-65f, 0f), new Vector2(130f, 48f));
+                states[i] = Label("Text", state, 28f, Gold, TextAlignmentOptions.Right);
             }
-            var back = Emerald(Button("Back", card, new Vector2(0.5f, 0f), new Vector2(0f, 70f), new Vector2(320f, 96f), "menu_back", Look.Light, 50f));
+
+            var slots = new Object[Emeralds.Hidden.Length];
+            var slotStates = new Object[slots.Length];
+            for (int i = 0; i < slots.Length; i++)
+            {
+                var slot = Place(Rect("Emerald " + Emeralds.Hidden[i], card), new Vector2(0.5f, 1f), new Vector2((i - (slots.Length - 1) / 2f) * 212f, -868f), new Vector2(204f, 66f));
+                slots[i] = slot.gameObject.AddComponent<CanvasGroup>();
+                var word = Place(Rect("Order", slot), new Vector2(0f, 1f), new Vector2(126f, -18f), new Vector2(156f, 34f));
+                ShrinkToOneLine(Label("Text", word, 24f, WarmWhite, TextAlignmentOptions.Left, "emerald_order_" + (i + 1)).Text, 20f);
+                var state = Place(Rect("State", slot), new Vector2(0f, 1f), new Vector2(126f, -49f), new Vector2(156f, 28f));
+                slotStates[i] = Label("Text", state, 22f, Gold, TextAlignmentOptions.Left);
+            }
+            var back = Emerald(Button("Back", card, new Vector2(0.5f, 0f), new Vector2(0f, 62f), new Vector2(320f, 84f), "menu_back", Look.Light, 40f));
 
             Set(menu, "m_Achievements", screen);
             Set(menu, "m_AchievementsBack", back);
@@ -242,6 +253,8 @@ namespace YBR.EditorTools
             SetArray(menu, "m_AchievementLines", lines);
             SetArray(menu, "m_AchievementStates", states);
             SetArray(menu, "m_AchievementRows", rows);
+            SetArray(menu, "m_EmeraldSlots", slots);
+            SetArray(menu, "m_EmeraldStates", slotStates);
         }
 
         // ---------------------------------------------------------------- Map

@@ -799,6 +799,10 @@ MonoBehaviour:
     m_Key: bag_water_too_far
     m_Metadata:
       m_Items: []
+  - m_Id: 4869848428437504
+    m_Key: emerald_state_found
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

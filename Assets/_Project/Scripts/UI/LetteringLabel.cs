@@ -59,6 +59,13 @@ namespace YBR.UI
             m_MaxWidth = maxWidth;
         }
 
+        /// <summary>The picture's height on screen, for a page that sets its words out at run time.</summary>
+        public void SetHeight(float height)
+        {
+            m_Height = height;
+            Refresh();
+        }
+
         void Refresh()
         {
             var locale = LocalizationSettings.HasSettings ? LocalizationSettings.SelectedLocale : null;

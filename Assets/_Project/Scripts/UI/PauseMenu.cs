@@ -73,10 +73,38 @@ namespace YBR.UI
             if (button == null)
                 return;
             button.GetComponent<Button>().onClick.AddListener(OpenAchievements);
-            float[] heights = { 40f, -80f, -190f, -300f };
-            var buttons = new[] { m_Resume.transform, m_OpenSettings.transform, m_ToMap.transform, button.transform };
+            LayOutPage(new[] { m_Resume.transform, m_OpenSettings.transform, m_ToMap.transform, button.transform });
+        }
+
+        /// <summary>
+        /// One size of word, one distance between them, the title a step above (N-159, the user: 「这个排版完全没法看」). Here, not in the
+        /// builder, so no chapter needs rebuilding for it.
+        /// </summary>
+        void LayOutPage(Transform[] buttons)
+        {
+            const float wordHeight = 70f, titleHeight = 100f, firstWord = 90f, between = 118f;
             for (int i = 0; i < buttons.Length; i++)
-                ((RectTransform)buttons[i]).anchoredPosition = new Vector2(0f, heights[i]);
+            {
+                var rect = (RectTransform)buttons[i];
+                rect.sizeDelta = new Vector2(620f, between - 12f);
+                rect.anchoredPosition = new Vector2(0f, firstWord - i * between);
+                var word = buttons[i].GetComponentInChildren<LetteringLabel>(true);
+                if (word != null)
+                    word.SetHeight(wordHeight);
+            }
+            var card = m_Resume.transform.parent;
+            if (card.Find("Title") is RectTransform title)
+            {
+                title.anchoredPosition = new Vector2(0f, -90f);
+                var word = title.GetComponentInChildren<LetteringLabel>(true);
+                if (word != null)
+                    word.SetHeight(titleHeight);
+            }
+            if (card.Find("Ornament") is RectTransform ornament)
+                ornament.anchoredPosition = new Vector2(0f, -176f);
+            var dim = m_Group.transform.Find("Dim");
+            if (dim != null && dim.TryGetComponent<Graphic>(out var shade))
+                shade.color = new Color(shade.color.r, shade.color.g, shade.color.b, 0.78f);
         }
 
         GameObject AchievementsFromMap()

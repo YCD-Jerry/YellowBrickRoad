@@ -71,6 +71,9 @@ namespace YBR.UI
         [SerializeField] LocalizedTMP[] m_AchievementLines;
         [SerializeField] LocalizedTMP[] m_AchievementStates;
         [SerializeField] CanvasGroup[] m_AchievementRows;
+        [Tooltip("One per stone of Emeralds.Hidden, in its order: the slot, and the word under its name that says whether it was found.")]
+        [SerializeField] CanvasGroup[] m_EmeraldSlots;
+        [SerializeField] LocalizedTMP[] m_EmeraldStates;
 
         [Header("Sound")]
         [SerializeField] AudioSource m_Music;
@@ -288,12 +291,54 @@ namespace YBR.UI
                     done++;
                 ShowAchievementRow(i, has || GameSettings.DeveloperMode);
                 ShowClaim(i, has);
-                m_AchievementRows[i].alpha = has ? 1f : 0.45f;
+                m_AchievementRows[i].alpha = has ? 1f : 0.62f;
             }
             int total = done, all = count;
             int emeralds = Emeralds.Count;
             if (m_AchievementCount != null)
                 m_AchievementCount.Set(Loc.Get(Loc.UI, "ach_count_emeralds"), s => string.Format(s, total, all, emeralds));
+            ShowEmeraldSlots();
+            // Laid out for 16:9 at 1920 x 1080: a narrower window shows the whole page smaller rather than cutting it.
+            var screen = (RectTransform)m_Achievements.transform;
+            var page = screen.Find("Page");
+            if (page != null)
+                page.localScale = Vector3.one * Mathf.Min(1f, screen.rect.width / 1840f, screen.rect.height / 1060f);
+        }
+
+        /// <summary>Each hidden stone by its place in the count, and whether she has it (N-158, the user: 「标你捡到过第几颗翡翠」).</summary>
+        void ShowEmeraldSlots()
+        {
+            if (m_EmeraldSlots == null)
+                return;
+            for (int i = 0; i < m_EmeraldSlots.Length && i < Emeralds.Hidden.Length; i++)
+            {
+                bool found = Emeralds.IsFound(Emeralds.Hidden[i]);
+                var slot = m_EmeraldSlots[i];
+                slot.alpha = found ? 1f : 0.62f;
+                m_EmeraldStates[i].Set(Loc.Get(Loc.UI, found ? "emerald_state_found" : "ach_locked"));
+                var stone = slot.transform.Find("Emerald");
+                if (stone == null)
+                    stone = Stone(slot.transform, new Vector2(22f, 0f));
+                // A found stone shines; the one still out there is only its outline's ghost.
+                if (!stone.TryGetComponent<CanvasGroup>(out var look))
+                    look = stone.gameObject.AddComponent<CanvasGroup>();
+                look.alpha = found ? 1f : 0.2f;
+            }
+        }
+
+        /// <summary>The still stone beside a claimed achievement or in an emerald's slot.</summary>
+        static RectTransform Stone(Transform parent, Vector2 at)
+        {
+            var rect = new GameObject("Emerald", typeof(RectTransform)).GetComponent<RectTransform>();
+            rect.SetParent(parent, false);
+            rect.anchorMin = rect.anchorMax = new Vector2(0f, 0.5f);
+            rect.sizeDelta = new Vector2(52f, 46f);
+            rect.anchoredPosition = at;
+            var crystal = rect.gameObject.AddComponent<LoadingCrystal>();
+            crystal.Still = true;
+            crystal.Unit = 15f;
+            crystal.raycastTarget = false;
+            return rect;
         }
 
         /// <summary>
@@ -322,19 +367,8 @@ namespace YBR.UI
                 });
             }
             button.interactable = has && !claimed;
-            var stone = state.transform.Find("Emerald");
-            if (stone == null && claimed)
-            {
-                var rect = new GameObject("Emerald", typeof(RectTransform)).GetComponent<RectTransform>();
-                rect.SetParent(state.transform, false);
-                rect.anchorMin = rect.anchorMax = new Vector2(0f, 0.5f);
-                rect.sizeDelta = new Vector2(52f, 46f);
-                rect.anchoredPosition = new Vector2(-6f, 0f);
-                var crystal = rect.gameObject.AddComponent<LoadingCrystal>();
-                crystal.Still = true;
-                crystal.Unit = 15f;
-                crystal.raycastTarget = false;
-            }
+            if (claimed && state.transform.Find("Emerald") == null)
+                Stone(state.transform, new Vector2(-24f, 0f));
         }
 
         /// <summary>

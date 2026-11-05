@@ -5,17 +5,15 @@ using YBR.Core;
 namespace YBR.UI
 {
     /// <summary>
-    /// The top-left line as a guide (G-2, G-3, the user 2026-11-02). When nothing is asked of the player but she can
-    /// walk, it says "Follow the yellow brick road", on every chapter with a road, by itself, so a director needs no
-    /// call for it and any SetObjective simply takes over. When she stands about or wanders for a long time without
-    /// the step moving on, the line pulses softly a few times to bring her eye back to it.
+    /// The top-left line as a guide (G-3, the user 2026-11-02). When she stands about or wanders for a long time without the
+    /// step moving on, the line pulses softly a few times to bring her eye back to it. It no longer writes a line of its own:
+    /// with nothing asked of her the corner stays empty, and the road line is written by the directors only where she must walk
+    /// on for the story to go on (N-161, the user: it was popping up even on the raft; the list is in docs/backlog/2026-11-05-playtest.md).
     /// </summary>
     public class ObjectiveGuide : MonoBehaviour
     {
         // ---- The thresholds, all in seconds of play (a pause, a page or a line being spoken doesn't count) or metres. ----
 
-        /// <summary>Free to walk with no objective and nobody talking for this long: the road line appears.</summary>
-        public static float RoadLineDelay = 6f;
         /// <summary>The step hasn't moved on for this long: the line may start to pulse.</summary>
         public static float NudgeAfter = 45f;
         /// <summary>...if over this many seconds she has got nowhere:</summary>
@@ -35,9 +33,6 @@ namespace YBR.UI
         const float k_Swell = 0.022f;
         static readonly Color k_Gold = new(1f, 0.83f, 0.45f, 1f);
 
-        // No road to follow: the Kansas farm, and inside the Emerald City.
-        static readonly string[] k_NoRoad = { "Ch0_Prologue", "Ch6_EmeraldCity" };
-
         struct Sample
         {
             public float Time;
@@ -46,10 +41,6 @@ namespace YBR.UI
         }
 
         Hud m_Hud;
-        bool m_RoadAllowed;
-        float m_Calm;
-        bool m_RoadLine;
-        int m_RoadStamp;
         int m_Stamp = -1;
         float m_Stuck;
         float m_NextNudge;
@@ -62,7 +53,6 @@ namespace YBR.UI
         public void Bind(Hud hud)
         {
             m_Hud = hud;
-            m_RoadAllowed = System.Array.IndexOf(k_NoRoad, gameObject.scene.name) < 0;
             m_NextNudge = NudgeAfter;
         }
 
@@ -73,8 +63,6 @@ namespace YBR.UI
             float dt = Time.deltaTime;
             bool free = m_Hud.PlayerHasControl && !m_Hud.NarrationShowing && m_Hud.FadeAlpha < 0.5f && !LoadingScreen.Showing;
             bool talking = m_Hud.SubtitleShowing;
-
-            UpdateRoadLine(free, talking, dt);
 
             if (m_Hud.ObjectiveStamp != m_Stamp)
                 ResetProgress();
@@ -103,24 +91,6 @@ namespace YBR.UI
                 m_NextNudge = m_Stuck + NudgeRepeat;
                 m_PulseT = 0f;
                 m_TextColor = m_Hud.ObjectiveLabel.Text.color;
-            }
-        }
-
-        void UpdateRoadLine(bool free, bool talking, float dt)
-        {
-            if (m_RoadLine && m_Hud.ObjectiveStamp != m_RoadStamp)
-                m_RoadLine = false;     // a director has spoken
-            m_Calm = free && !talking ? m_Calm + dt : 0f;
-            if (m_RoadLine && !free)
-            {
-                m_Hud.ClearObjective();
-                m_RoadLine = false;
-            }
-            else if (m_RoadAllowed && free && !m_Hud.ObjectiveShowing && m_Calm >= RoadLineDelay)
-            {
-                m_Hud.SetObjective(Loc.Get(Loc.UI, "hud_follow_road"));
-                m_RoadLine = true;
-                m_RoadStamp = m_Hud.ObjectiveStamp;
             }
         }
 

@@ -230,31 +230,85 @@ namespace YBR.UI
             }
             LayOutCardForAllLanguages();
             FitStoryText(m_ObjectiveGroup, m_TutorialGroup, m_LineText.Text, m_NarrationBody.Text);
+            LayOutSubtitle();
             gameObject.AddComponent<ObjectiveGuide>().Bind(this);
             gameObject.AddComponent<BagNotice>().Bind(this);
             gameObject.AddComponent<HudStatus>().Bind(this);
         }
 
-        const float k_BandHeight = 150f, k_BandBottom = 21f;      // the subtitle band as built: its foot stays put
-        const float k_BandAroundLine = 58f;                       // the band's height that isn't the line's box
+        // The subtitle after Genshin's (N-163, docs/reviews/genshin-dialogue-20261106.md): a name, a thin line, the words, all centred,
+        // with a faint shade and no block. The words stay one size and it grows upward, so a long English line just takes another row.
+        const float k_LineWidth = 1240f, k_LineFoot = 58f, k_LineToRule = 12f, k_RuleToName = 4f, k_NameHeight = 42f, k_ShadeAbove = 58f;
+        const float k_RuleWidth = 1100f, k_ShadeWidth = 1800f, k_ShadeAlpha = 0.58f;
+        static readonly Color k_RuleColor = new(0.95f, 0.82f, 0.55f, 0.85f);
+        static Texture2D s_RuleFade;
+        RectTransform m_Rule;
 
-        /// <summary>The subtitle band grows upward for a line too long for it even at the smallest size (only a few long English lines are).</summary>
-        void FitSubtitleBand(string text)
+        /// <summary>The name, the rule and the words placed from the foot of the screen. Here, not in the builder, so no chapter needs rebuilding for it.</summary>
+        void LayOutSubtitle()
+        {
+            var band = m_SubtitleGroup.transform.Find("Band");
+            if (band != null && band.TryGetComponent<UnityEngine.UI.Graphic>(out var shade))
+                shade.color = new Color(shade.color.r, shade.color.g, shade.color.b, k_ShadeAlpha);
+
+            foreach (var text in new[] { m_LineText.Text, m_SpeakerText.Text })
+            {
+                var rect = text.rectTransform;
+                rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0f);
+                // The shade is too faint to carry white words over a bright meadow alone. Same keywords as the emerald lettering's material, so the web build has this variant.
+                var look = text.fontMaterial;
+                look.EnableKeyword("OUTLINE_ON");
+                look.EnableKeyword("UNDERLAY_ON");
+                look.SetFloat("_OutlineWidth", 0f);
+                look.SetColor("_UnderlayColor", new Color(0f, 0f, 0f, 0.8f));
+                look.SetFloat("_UnderlayOffsetY", -0.5f);
+                look.SetFloat("_UnderlayDilate", 0.3f);
+                look.SetFloat("_UnderlaySoftness", 0.4f);
+                TMPro.ShaderUtilities.UpdateShaderRatios(look);     // without it the shadow's reach stays as the font's material had it: none
+            }
+            m_SpeakerText.Text.fontSize = 30f;
+            m_SpeakerText.Text.enableAutoSizing = false;
+            m_SpeakerText.Text.rectTransform.sizeDelta = new Vector2(k_LineWidth, k_NameHeight);
+
+            if (s_RuleFade == null)
+            {
+                s_RuleFade = new Texture2D(128, 1, TextureFormat.RGBA32, false) { name = "SubtitleRule", wrapMode = TextureWrapMode.Clamp };
+                for (int x = 0; x < 128; x++)
+                    s_RuleFade.SetPixel(x, 0, new Color(1f, 1f, 1f, Mathf.SmoothStep(0f, 1f, Mathf.Min(x, 127 - x) / 42f)));
+                s_RuleFade.Apply();
+            }
+            m_Rule = new GameObject("Rule", typeof(RectTransform)).GetComponent<RectTransform>();
+            m_Rule.SetParent(m_SubtitleGroup.transform, false);
+            m_Rule.anchorMin = m_Rule.anchorMax = m_Rule.pivot = new Vector2(0.5f, 0f);
+            m_Rule.sizeDelta = new Vector2(k_RuleWidth, 2f);
+            var rule = m_Rule.gameObject.AddComponent<UnityEngine.UI.RawImage>();
+            rule.texture = s_RuleFade;
+            rule.color = k_RuleColor;
+            rule.raycastTarget = false;
+        }
+
+        /// <summary>Everything stands on the line's height; a line with nobody saying it has no name and no rule.</summary>
+        void FitSubtitleBand(string text, bool named)
         {
             if (string.IsNullOrEmpty(text))
                 text = " ";
             var line = m_LineText.Text;
-            float size = line.fontSize;
-            bool auto = line.enableAutoSizing;
-            line.enableAutoSizing = false;
-            line.fontSize = line.fontSizeMin;
-            float need = line.GetPreferredValues(text, line.rectTransform.rect.width, 0f).y;
-            line.fontSize = size;
-            line.enableAutoSizing = auto;
-            float height = Mathf.Max(k_BandHeight, need + k_BandAroundLine);
+            float need = line.GetPreferredValues(text, k_LineWidth, 0f).y;
+            line.rectTransform.sizeDelta = new Vector2(k_LineWidth, need);
+            line.rectTransform.anchoredPosition = new Vector2(0f, k_LineFoot);
+            float top = k_LineFoot + need;
+            m_Rule.gameObject.SetActive(named);
+            if (named)
+            {
+                m_Rule.anchoredPosition = new Vector2(0f, top + k_LineToRule);
+                top += k_LineToRule + m_Rule.sizeDelta.y + k_RuleToName;
+                m_SpeakerText.Text.rectTransform.anchoredPosition = new Vector2(0f, top);
+                top += k_NameHeight;
+            }
+            float height = top + k_ShadeAbove;
             var band = (RectTransform)m_SubtitleGroup.transform;
-            band.sizeDelta = new Vector2(band.sizeDelta.x, height);
-            band.anchoredPosition = new Vector2(band.anchoredPosition.x, k_BandBottom + height / 2f);
+            band.sizeDelta = new Vector2(k_ShadeWidth, height);
+            band.anchoredPosition = new Vector2(band.anchoredPosition.x, height / 2f);
         }
 
         /// <summary>
@@ -268,12 +322,8 @@ namespace YBR.UI
             objectiveRect.sizeDelta = new Vector2(1240f, 96f);      // wide enough for the long English steps on one line
             var tutorialRect = (RectTransform)tutorial.transform;
             tutorialRect.sizeDelta = new Vector2(tutorialRect.sizeDelta.x, 84f);
-            var lineRect = line.rectTransform;
-            lineRect.offsetMin = new Vector2(100f, 2f);
-            lineRect.offsetMax = new Vector2(-100f, -56f);
-            line.enableAutoSizing = true;
-            line.fontSizeMin = 24f;
-            line.fontSizeMax = 32f;
+            line.enableAutoSizing = false;
+            line.fontSize = 32f;
             body.enableAutoSizing = true;
             body.fontSizeMin = 28f;
             body.fontSizeMax = 38f;
@@ -769,7 +819,7 @@ namespace YBR.UI
             else
                 m_SpeakerText.Clear();
             m_LineText.Set(line);
-            FitSubtitleBand(TextOf(lineOp));
+            FitSubtitleBand(TextOf(lineOp), speaker != null);
 
             if (seconds <= 0f)
                 seconds = Mathf.Clamp(1.8f + (TextOf(lineOp)?.Length ?? 0) * 0.07f, 2.5f, 6.5f);
@@ -891,7 +941,7 @@ namespace YBR.UI
             else
                 m_SpeakerText.Clear();
             m_LineText.Set(line);
-            FitSubtitleBand(TextOf(lineOp));
+            FitSubtitleBand(TextOf(lineOp), speaker != null);
             yield return FadeGroup(m_SubtitleGroup, 1f, 0.2f);
             // A moment before Space or a click counts (N-88: 0.3 s from when it appears, the fade above being most of it), so a quick double press doesn't skip a line unread (E skips at once).
             for (float t = 0f; t < k_ClickableAfter - 0.2f && !m_TalkSkipped; t += Time.deltaTime)
