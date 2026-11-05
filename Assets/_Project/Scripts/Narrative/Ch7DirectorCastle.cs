@@ -19,7 +19,8 @@ namespace YBR.Narrative
         [SerializeField] Transform m_King;
         [SerializeField] GameObject m_KissGlow;
         [Header("Where they were thrown")]
-        [SerializeField] GameObject m_Clothes;
+        [SerializeField] GameObject m_Clothes, m_ClothesHung, m_ClothesDown, m_TinWrecked;
+        [SerializeField] Renderer[] m_TreeSway;
         [SerializeField] GameObject m_StrawPile;
         [SerializeField] Transform m_Tree;
         [SerializeField] Collider m_TreeSolid;
@@ -99,6 +100,9 @@ namespace YBR.Narrative
             bool fallen = stage == Stage.Home;
             m_Tree.localRotation = fallen ? Quaternion.Euler(0f, 0f, 88f) : Quaternion.identity;
             m_TreeSolid.enabled = !fallen;
+            TreeStill(fallen);
+            ClothesDown(false);
+            m_TinWrecked.SetActive(false);
             bool thrown = stage is Stage.Castle or Stage.Witch or Stage.Rescue;
             m_Clothes.SetActive(thrown);
             m_StrawPile.SetActive(thrown);
@@ -145,6 +149,7 @@ namespace YBR.Narrative
             }
             else
             {
+                m_TinMan.gameObject.SetActive(true);
                 MakeWhole(m_TinMan, m_TinFollower);
                 MakeWhole(m_Lion, m_LionFollower);
                 MakeWhole(m_Scarecrow, m_ScarecrowFollower);
@@ -187,9 +192,28 @@ namespace YBR.Narrative
         void BreakTheTin()
         {
             Lift(m_TinMan, m_TinFollower);
-            m_TinMan.gameObject.SetActive(true);
-            // On his back beside the rock: dented is for the 建模 session; for now the fall says it.
-            m_TinMan.SetPositionAndRotation(k_RockSide + new Vector3(0f, 0.28f, 0f), Quaternion.Euler(-85f, 40f, 0f));
+            m_TinMan.SetPositionAndRotation(k_RockSide, Quaternion.Euler(0f, 40f, 0f));
+            // On his back on the rocks, dented: the 建模 session's wreck in his place.
+            m_TinMan.gameObject.SetActive(false);
+            m_TinWrecked.SetActive(true);
+        }
+
+        /// <summary>A fallen tree lying still: the wind bends trunk and leaves about their origin, standing or not.</summary>
+        void TreeStill(bool still)
+        {
+            var block = new MaterialPropertyBlock();
+            foreach (var renderer in m_TreeSway)
+            {
+                renderer.GetPropertyBlock(block);
+                block.SetFloat("_YBR_WindStill", still ? 1f : 0f);
+                renderer.SetPropertyBlock(block);
+            }
+        }
+
+        void ClothesDown(bool down)
+        {
+            m_ClothesHung.SetActive(!down);
+            m_ClothesDown.SetActive(down);
         }
 
         /// <summary>The door swings out on its hinge and stays there, solid; the padlock is gone.</summary>
@@ -248,8 +272,7 @@ namespace YBR.Narrative
 
             // Some of the Monkeys seized the Tin Woodman and dropped him on the rocks.
             yield return Carry(m_TinMan, m_TinFollower, Take(3), k_RockSide + Vector3.up * 2.2f, 3f, 2.2f);
-            m_TinMan.position = k_RockSide + new Vector3(0f, 0.28f, 0f);
-            m_TinMan.rotation = Quaternion.Euler(-85f, 40f, 0f);
+            BreakTheTin();
             AudioDirector.PlayAt("SFX-12", k_RockSide + Vector3.up, 1f);
             m_CameraFx.Shake(0.06f, 0.3f);
 
@@ -417,6 +440,8 @@ namespace YBR.Narrative
             yield return m_Hud.ShowNarration(null, L("ch7_page_smith"));
 
             // The tree, the next day: he is whole, and the axe is his.
+            m_TinWrecked.SetActive(false);
+            m_TinMan.gameObject.SetActive(true);
             MakeWhole(m_TinMan, m_TinFollower);
             var stand = k_TreeAt + new Vector3(0f, 0f, -1.15f);
             Put(m_TinMan, k_TreeAt + new Vector3(2f, 0f, -5f), 0f);
@@ -445,8 +470,10 @@ namespace YBR.Narrative
             AudioDirector.PlayAt("SFX-56_fall", k_TreeAt, 0.9f);
             m_TreeSolid.enabled = false;
             yield return RotateLocal(m_Tree, Quaternion.Euler(0f, 0f, 88f), 1.3f);
+            TreeStill(true);
             facing.EndAttend();
             m_Clothes.transform.position = k_TreeAt + new Vector3(2.2f, 0.15f, 0f);
+            ClothesDown(true);
             m_StuffClothes.transform.position = m_Clothes.transform.position + Vector3.up * 0.6f;
             ViewOnDorothy();
             SetPlayerControl(true);

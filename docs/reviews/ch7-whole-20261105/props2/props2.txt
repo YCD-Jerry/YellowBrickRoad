@@ -1,0 +1,7 @@
+sharp field: 87 pieces, 51 with a box
+boulders 24 (14 solid), small stones 60
+tree pivot (-74.00, 0.62, 14.00), trunk solid CapsuleCollider
+wreck: (2.35, 0.34, 2.35) lowest 0.000, box True
+King chest bone mixamorig:Spine2, wing bones 79 transforms, WingBeat False
+  SM_MonkeyKingChainMount under mixamorig:Spine2 local (-0.0041, 0.0994, 0.0015) euler (11.82, 281.74, 359.61) lossy (1.00, 1.00, 1.00)
+  SM_MonkeyKingRuffMount under mixamorig:Spine2 local (-0.0041, 0.0994, 0.0015) euler (11.82, 281.74, 359.61) lossy (1.00, 1.00, 1.00)

@@ -192,8 +192,16 @@ namespace YBR.EditorTools
                 float side = i % 2 == 0 ? 1f : -1f;
                 float z = side * (6f + (float)random.NextDouble() * 26f);
                 float size = 0.5f + (float)random.NextDouble() * 1.3f;
-                var rock = Box("SlopeRock", parent, new Vector3(Ch7Layout.Slope.x + (float)random.NextDouble() * 5f, size * 0.3f, z), new Vector3(size * 1.2f, size * 0.7f, size), "Ch7_Rock");
-                rock.transform.rotation = Quaternion.Euler(0f, (float)random.NextDouble() * 360f, (float)random.NextDouble() * 10f);
+                // The big scanned boulders (A, B, E), brought down to about this size; a box round each.
+                var holder = new GameObject("SlopeRock").transform;
+                holder.SetParent(parent);
+                holder.SetPositionAndRotation(new Vector3(Ch7Layout.Slope.x + (float)random.NextDouble() * 5f, 0f, z), Quaternion.Euler(0f, (float)random.NextDouble() * 360f, 0f));
+                holder.localScale = Vector3.one * (size * 1.2f / 3f);
+                foreach (var filter in Ch7Model($"Waste/SM_WasteBoulder_{"ABE"[i % 3]}", holder).GetComponentsInChildren<MeshFilter>())
+                {
+                    filter.gameObject.layer = 0;
+                    filter.gameObject.AddComponent<BoxCollider>();
+                }
             }
             return Marker("SlopeMark", parent, Ch7Layout.Slope + Vector3.up * 0.6f);
         }
@@ -210,8 +218,28 @@ namespace YBR.EditorTools
                 var at = new Vector3(-Mathf.Cos(bearing) * r, size * 0.32f, Mathf.Sin(bearing) * r);
                 if (Mathf.Abs(at.z) < 7f)
                     continue;       // the way west stays open
-                var rock = Box("Rock", parent, at, new Vector3(size * 1.3f, size * 0.8f, size), "Ch7_Rock");
-                rock.transform.rotation = Quaternion.Euler(0f, (float)random.NextDouble() * 360f, (float)random.NextDouble() * 12f);
+                // The scanned boulders (建模, Waste/): A, B and E are big enough to stop her, a box round each; C and D she steps past, as the grass.
+                char letter = "ABCDE"[i % 5];
+                var holder = new GameObject("Rock").transform;
+                holder.SetParent(parent);
+                holder.SetPositionAndRotation(new Vector3(at.x, 0f, at.z), Quaternion.Euler(0f, (float)random.NextDouble() * 360f, 0f));
+                holder.localScale = Vector3.one * Mathf.Lerp(0.8f, 1.25f, (float)random.NextDouble());
+                var rock = Ch7Model($"Waste/SM_WasteBoulder_{letter}", holder);
+                if (letter is 'A' or 'B' or 'E')
+                    foreach (var filter in rock.GetComponentsInChildren<MeshFilter>())
+                    {
+                        filter.gameObject.layer = 0;
+                        filter.gameObject.AddComponent<BoxCollider>();
+                    }
+            }
+            // Small stones about the way, not solid.
+            for (int i = 0; i < 60; i++)
+            {
+                float angle = (float)random.NextDouble() * Mathf.PI * 2f, r = 3f + (float)random.NextDouble() * 60f;
+                var holder = new GameObject("Stone").transform;
+                holder.SetParent(parent);
+                holder.SetPositionAndRotation(new Vector3(Mathf.Cos(angle) * r, 0f, Mathf.Sin(angle) * r), Quaternion.Euler(0f, (float)random.NextDouble() * 360f, 0f));
+                Ch7Model($"Waste/SM_WasteStone_{"ABCDE"[i % 5]}", holder);
             }
         }
 

@@ -6,7 +6,7 @@ tin animator yes, avatar True
   Lion: at (1.40, 0.00, -2.50), collider CapsuleCollider, layer 2
   TinWoodman: at (-3.60, 0.00, 0.00), collider CapsuleCollider, layer 2
 a wolf at rest: 1.48 x 1.56 x 1.20 m (world axes), lowest -0.355
-wolf collider True, kinematic True, layer 2; rocks with collider 24, tufts with collider 0
+wolf collider True, kinematic True, layer 2; rocks with collider 14, tufts with collider 0
 good player (swings as one crouches or leaps, walks over): won at 46.0 s; hits 5 (in the air 0), swings 5, whiffs 0, rang off the tin 0, got through 1, waves failed 0, went wide 2; most running at once 3; nearest wolf to anyone 0.139 m (Wolf04 Run to Toto); nearest wolf to wolf on the ground 9.000 m (; overlapping in 0 pair-frames at 30 a second); wolves left 1; wave 1 over at 9.7 s, wave 2 over at 23.3 s
 late, as it leaps (walks over): won at 47.2 s; hits 5 (in the air 5), swings 5, whiffs 0, rang off the tin 0, got through 1, waves failed 0, went wide 2; most running at once 3; nearest wolf to anyone 0.137 m (Wolf04 Run to Toto); nearest wolf to wolf on the ground 9.000 m (; overlapping in 0 pair-frames at 30 a second); wolves left 1; wave 1 over at 10.3 s, wave 2 over at 24.2 s
 button masher (presses every frame, stands still): won at 53.7 s; hits 5 (in the air 3), swings 46, whiffs 41, rang off the tin 0, got through 2, waves failed 0, went wide 2; most running at once 3; nearest wolf to anyone 0.129 m (Wolf00 Snap to Lion); nearest wolf to wolf on the ground 9.000 m (; overlapping in 0 pair-frames at 30 a second); wolves left 1; wave 1 over at 10.2 s, wave 2 over at 31.2 s

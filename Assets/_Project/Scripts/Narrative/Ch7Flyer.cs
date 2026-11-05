@@ -3,7 +3,7 @@ using UnityEngine;
 namespace YBR.Narrative
 {
     /// <summary>
-    /// A Monkey in the air, by its body alone until its wings have bones: it leans into the way it's going and rises and falls with each beat. On the ground it stands.
+    /// A Monkey's body in the air: it leans into the way it's going and rises and falls with each beat of its wings (WingBeat beats them, at the same rate). On the ground it stands.
     /// A pure function of the time and how fast it is moving; the lean eases, the beat doesn't stop.
     /// </summary>
     public class Ch7Flyer : MonoBehaviour
@@ -26,6 +26,10 @@ namespace YBR.Narrative
         {
             m_Last = transform.position;
             m_Seed = transform.GetSiblingIndex() * 1.3f;
+            // Its wings (WingBeat, 建模) beat in time with the body's rise and fall.
+            var wings = GetComponentInChildren<YBR.Gameplay.WingBeat>(true);
+            if (wings)
+                wings.TimeOffset = m_Seed;
         }
 
         void LateUpdate()

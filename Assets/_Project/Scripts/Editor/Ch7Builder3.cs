@@ -32,6 +32,8 @@ namespace YBR.EditorTools
         /// <summary>One of the 建模 session's props (Ch7PropArt): an instance at the parent's own origin, on the ignored layer, with no colliders of its own.</summary>
         const float k_WellAcross = 1.76f, k_WellShaft = 1.2f;
 
+        const float k_TreeCut = 0.62f;
+
         static GameObject Ch7Model(string model, Transform parent)
         {
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>($"{Ch7PropArt.Dir}/{model}.fbx");
@@ -231,6 +233,10 @@ namespace YBR.EditorTools
             var cageAt = Ch7Director.k_Cage;
             cage.position = cageAt;
             Ch7Model("SM_LionCage", cage);
+            var harness = new GameObject("Harness").transform;
+            harness.SetParent(cage);
+            harness.SetPositionAndRotation(cageAt + new Vector3(2.8f, 0f, 2.6f), Quaternion.Euler(0f, 200f, 0f));
+            Ch7Model("SM_LionHarness", harness);
             // One box of air per side of bars, so nobody walks through them.
             Box("CageFloor", cage, cageAt + Vector3.up * 0.11f, new Vector3(4.2f, 0.22f, 3.2f), null, true, false);
             Box("CageSolidW", cage, cageAt + new Vector3(-2.18f, 1.45f, 0f), new Vector3(0.2f, 2.9f, 3.54f), null, true, false);
@@ -371,7 +377,7 @@ namespace YBR.EditorTools
             // ---- The Monkeys: ten and their King. Up in the air they trouble nobody ----
             var flock = new GameObject("Monkeys").transform;
             flock.SetParent(parent);
-            // The Tripo Monkey: its wing bones are the 建模 session's, so for now the body does the flying (Ch7Flyer). Nothing walks: they fly or stand.
+            // The Tripo Monkey: its wings beat by themselves (WingBeat, 建模), its body leans and rises with them (Ch7Flyer). Nothing walks: they fly or stand.
             Transform Monkey(string name, float height)
             {
                 var monkey = Ch7Figure(name, flock, new Vector3(-120f, 20f, 0f), 90f, height, k_MonkeyHeight, "WingedMonkey/SK_WingedMonkey");
@@ -388,25 +394,42 @@ namespace YBR.EditorTools
                 monkeys.Add(Monkey($"Monkey{i:00}", k_MonkeyHeight));
             SetArray(director, "m_Monkeys", monkeys.Cast<Object>().ToArray());
             var king = Monkey("MonkeyKing", 1.5f);
-            // His chain and ruff on his neck bone, at the size the 建模 session made them for a 1.5 m King.
-            var kingRig = king.GetComponentInChildren<Animator>();
-            var kingNeck = kingRig.GetBoneTransform(HumanBodyBones.Neck);
+            // His chain and ruff on his chest bone (Spine2), at the root of his neck in the rest pose: the 建模 session's numbers, made for a 1.5 m King.
+            var kingChest = king.GetComponentInChildren<Animator>().GetBoneTransform(HumanBodyBones.UpperChest) ?? king.GetComponentInChildren<Animator>().GetBoneTransform(HumanBodyBones.Chest);
             foreach (var thing in new[] { "SM_MonkeyKingChain", "SM_MonkeyKingRuff" })
-                Ch7Model(thing, BoneMount(thing + "Mount", kingNeck, kingNeck.position, king.rotation));
+                Ch7Model(thing, BoneMount(thing + "Mount", kingChest, king.position + king.rotation * new Vector3(-0.003f, 1.14f, 0.09f), king.rotation));
             Set(director, "m_King", king);
 
             // ---- The rock he was thrown on, the tree the clothes hang in (SM_DeadTree can come in here) ----
             var far = new GameObject("WhereTheyWereThrown").transform;
             far.SetParent(parent);
-            Ch7Solid("TheRock", far, Ch7Director.k_RockSide + new Vector3(-2.2f, 0f, -1.6f), new Vector3(3.4f, 1.6f, 2.8f), "Ch7_Rock");
-            // "A place where the rocks were sharp": a ring of them round where he falls. Solid.
+            // "A place where the rocks were sharp" (建模, Waste/SM_SharpField): the great shard where the grey rock was, a ring of them open toward the tree, nothing within 1.5 m of him.
+            // Solid: the great shard and every shard over 0.5 m, a box round each; the bed, the rubble and the low ones not.
+            var field = new GameObject("SharpField").transform;
+            field.SetParent(far);
+            field.position = Ch7Director.k_RockSide;
+            foreach (var renderer in Ch7Model("Waste/SM_SharpField", field).GetComponentsInChildren<Renderer>())
+                if (renderer.name.StartsWith("Shard") && renderer.bounds.size.y > 0.5f)
+                {
+                    renderer.gameObject.layer = 0;
+                    renderer.gameObject.AddComponent<BoxCollider>();
+                }
             var sharp = new System.Random(77);
-            for (int i = 0; i < 11; i++)
-            {
-                float angle = i / 11f * Mathf.PI * 2f, reach = 4.5f + (float)sharp.NextDouble() * 5f, high = 1.3f + (float)sharp.NextDouble() * 1.6f;
-                var stone = Ch7Solid("SharpRock", far, Ch7Director.k_RockSide + new Vector3(Mathf.Cos(angle) * reach, 0f, Mathf.Sin(angle) * reach), new Vector3(0.7f, high, 0.7f), "Ch7_Rock");
-                stone.transform.rotation = Quaternion.Euler((float)sharp.NextDouble() * 18f - 9f, (float)sharp.NextDouble() * 90f, (float)sharp.NextDouble() * 18f - 9f);
-            }
+            // Where he lies, dented, from the Monkeys till the Winkies carry him home: no bones; solid like any figure, on the ignored layer.
+            var wrecked = new GameObject("TinWrecked").transform;
+            wrecked.SetParent(far);
+            wrecked.SetPositionAndRotation(Ch7Director.k_RockSide, Quaternion.Euler(0f, 40f, 0f));
+            Ch7Model("Wrecks/SM_TinWoodmanWrecked", wrecked);
+            var wreckedBox = wrecked.gameObject.AddComponent<BoxCollider>();
+            var wreckedBounds = new Bounds(wrecked.position, Vector3.zero);
+            foreach (var renderer in wrecked.GetComponentsInChildren<Renderer>())
+                wreckedBounds.Encapsulate(renderer.bounds);
+            wreckedBox.center = wrecked.InverseTransformPoint(wreckedBounds.center);
+            wreckedBox.size = Quaternion.Inverse(wrecked.rotation) * wreckedBounds.size;
+            wreckedBox.size = new Vector3(Mathf.Abs(wreckedBox.size.x), Mathf.Abs(wreckedBox.size.y), Mathf.Abs(wreckedBox.size.z));
+            wrecked.gameObject.layer = k_IgnoreRaycastLayer;
+            wrecked.gameObject.SetActive(false);
+            Set(director, "m_TinWrecked", wrecked.gameObject);
             // The waste is rough and full of hills (book XII), far off either side of the way. Not solid: nobody gets there.
             var hills = new GameObject("Hills").transform;
             hills.SetParent(far);
@@ -418,23 +441,50 @@ namespace YBR.EditorTools
                 var hill = Box("Hill", hills, new Vector3(-190f + i * 20f, size.y * 0.25f, side * (62f + (float)sharp.NextDouble() * 30f)), size, "Ch7_Hill", false);
                 hill.transform.rotation = Quaternion.Euler(side * 3f, (float)sharp.NextDouble() * 50f - 25f, side * 4f);
             }
+            // The only tree in the chapter, and tall (book XII: "a tall tree"; 建模, Tree/SM_TallTree). The stump stays; trunk and leaves turn about the cut, 0.62 m up, and fall to -x,
+            // so the branch with the clothes on it, at +x, ends on top. Solid: the stump, and the trunk while it stands; the leaves not.
+            var treeModel = Ch7Model("Tree/SM_TallTree", far);
+            treeModel.transform.position = Ch7Director.k_TreeAt;
+            PrefabUtility.UnpackPrefabInstance(treeModel, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            var stump = treeModel.transform.Find("Stump");
+            stump.gameObject.layer = 0;
+            stump.gameObject.AddComponent<BoxCollider>();
             var tree = new GameObject("TheTree").transform;
             tree.SetParent(far);
-            tree.position = Ch7Director.k_TreeAt;
-            // The only tree in the chapter, and tall (book XII: "a tall tree"): it stands out.
-            var trunk = Box("Trunk", tree, Ch7Director.k_TreeAt + Vector3.up * 5f, new Vector3(0.8f, 10f, 0.8f), "Ch7_Wood");
-            Mat("Ch7_Leaf", new Color(0.46f, 0.5f, 0.2f));
-            Box("Crown", tree, Ch7Director.k_TreeAt + Vector3.up * 10.5f, new Vector3(5f, 3.6f, 5f), "Ch7_Leaf", false);
-            var branch = Box("Branch", tree, Ch7Director.k_TreeAt + new Vector3(1.1f, 3.8f, 0f), new Vector3(2.2f, 0.22f, 0.22f), "Ch7_Wood", false);
-            branch.transform.rotation = Quaternion.Euler(0f, 0f, 16f);
+            tree.position = Ch7Director.k_TreeAt + Vector3.up * k_TreeCut;
+            var trunk = treeModel.transform.Find("Trunk");
+            var leaves = treeModel.transform.Find("Leaves");
+            trunk.SetParent(tree, true);
+            leaves.SetParent(tree, true);
+            var trunkSolid = new GameObject("TrunkSolid").AddComponent<CapsuleCollider>();
+            trunkSolid.transform.SetParent(tree, false);
+            float across = stump.GetComponent<Renderer>().bounds.size.x;
+            trunkSolid.radius = across * 0.4f;
+            trunkSolid.height = 8f;
+            trunkSolid.center = Vector3.up * 4f;
             Set(director, "m_Tree", tree);
-            Set(director, "m_TreeSolid", trunk.GetComponent<Collider>());
-            var clothes = Box("Clothes", far, Ch7Director.k_TreeAt + new Vector3(1.4f, 3.1f, 0f), new Vector3(0.55f, 1f, 0.2f), "Ch7_Clothes", false);
+            Set(director, "m_TreeSolid", trunkSolid);
+            SetArray(director, "m_TreeSway", new Object[] { trunk.GetComponent<Renderer>(), leaves.GetComponent<Renderer>() });
+            // His clothes folded over the branch, not hanging by the neck; on the ground once the tree is down. Not solid.
+            var clothes = new GameObject("Clothes");
             clothes.layer = k_IgnoreRaycastLayer;
+            clothes.transform.SetParent(far);
+            clothes.transform.position = Ch7Director.k_TreeAt + new Vector3(1.4f, 3.1f, 0f);
+            var hung = Ch7Model("Wrecks/SM_ScarecrowEmptyHung", clothes.transform);
+            hung.transform.localPosition = new Vector3(-0.125f, 0.502f, 0.03f);
+            var lying = Ch7Model("Wrecks/SM_ScarecrowEmptyGround", clothes.transform);
+            lying.transform.localPosition = new Vector3(0f, -0.15f, 0f);
+            lying.SetActive(false);
             Set(director, "m_Clothes", clothes);
-            Set(director, "m_StrawPile", Ch7Prop("StrawPile", far, Ch7Director.k_TreeAt + new Vector3(0.6f, 0f, -1.6f), new Vector3(1.8f, 0.45f, 1.3f), "Ch7_Straw"));
+            Set(director, "m_ClothesHung", hung);
+            Set(director, "m_ClothesDown", lying);
+            var straw = new GameObject("StrawPile");
+            straw.transform.SetParent(far);
+            straw.transform.position = Ch7Director.k_TreeAt + new Vector3(0.6f, 0f, -1.6f);
+            Ch7Model("SM_StrawSpill", straw.transform);
+            Set(director, "m_StrawPile", straw);
             Set(director, "m_ChopDeadTree", Spot("ChopTree", far, Ch7Director.k_TreeAt + Vector3.up, Ch7("ch7_prompt_chop"), 2.6f, trunk.GetComponent<Renderer>()));
-            Set(director, "m_StuffClothes", Spot("StuffClothes", far, Ch7Director.k_TreeAt + Vector3.up, Ch7("ch7_prompt_stuff_clothes"), 2.6f, clothes.GetComponent<Renderer>()));
+            Set(director, "m_StuffClothes", Spot("StuffClothes", far, Ch7Director.k_TreeAt + Vector3.up, Ch7("ch7_prompt_stuff_clothes"), 2.6f, lying.GetComponentInChildren<Renderer>(true)));
         }
     }
 }

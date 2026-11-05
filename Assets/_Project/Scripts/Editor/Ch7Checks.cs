@@ -102,7 +102,7 @@ namespace YBR.EditorTools
             var wb = new Bounds(w0.position, Vector3.zero);
             foreach (var r in w0.GetComponentsInChildren<Renderer>()) wb.Encapsulate(r.bounds);
             report.AppendLine($"a wolf at rest: {wb.size.x:F2} x {wb.size.y:F2} x {wb.size.z:F2} m (world axes), lowest {wb.min.y:F3}");
-            report.AppendLine($"wolf collider {w0.GetComponent<CapsuleCollider>() != null}, kinematic {w0.GetComponent<Rigidbody>()?.isKinematic}, layer {w0.gameObject.layer}; rocks with collider {GameObject.FindObjectsByType<Transform>(FindObjectsSortMode.None).Count(t => t.name == "Rock" && t.GetComponent<Collider>() != null)}, tufts with collider {GameObject.FindObjectsByType<Transform>(FindObjectsSortMode.None).Count(t => t.name == "Tuft" && t.GetComponent<Collider>() != null)}");
+            report.AppendLine($"wolf collider {w0.GetComponent<CapsuleCollider>() != null}, kinematic {w0.GetComponent<Rigidbody>()?.isKinematic}, layer {w0.gameObject.layer}; rocks with collider {GameObject.FindObjectsByType<Transform>(FindObjectsSortMode.None).Count(t => t.name == "Rock" && t.GetComponentInChildren<Collider>() != null)}, tufts with collider {GameObject.FindObjectsByType<Transform>(FindObjectsSortMode.None).Count(t => t.name == "Tuft" && t.GetComponent<Collider>() != null)}");
 
             // ---- Shots ----
             ShaderUtil.allowAsyncCompilation = false;
