@@ -84,6 +84,10 @@ namespace YBR.EditorTools
 
             foreach (var (anchor, inward, neighbour, key) in sides)
             {
+                // A short seam has no bare strip to fill: each side's land is its own up to the line, and this sows on OzLand's height, over Chapter 5's river and
+                // into Chapter 4's gulfs and bridge (N-133, N-130: the river under grass, trees in the poppies and on the cliff).
+                if (neighbour < chapter ? c.ShortEntry : c.ShortExit)
+                    continue;
                 var own = stats.Sides.First(s => s.Key == key);
                 string theirs = neighbour < chapter ? $"{neighbour}N" : $"{neighbour}S";
                 var other = stats.Sides.FirstOrDefault(s => s.Key == theirs) ?? own;

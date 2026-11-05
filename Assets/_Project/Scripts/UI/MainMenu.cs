@@ -190,6 +190,9 @@ namespace YBR.UI
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => s_TitleSeen = false;
 
+        /// <summary>The next time the menu opens it opens on the title page (N-121: progress erased, the game starts again).</summary>
+        public static void ShowTitleNext() => s_TitleSeen = false;
+
         IEnumerator Start()
         {
             RefreshLanguageLabel();

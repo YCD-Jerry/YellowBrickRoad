@@ -24,6 +24,11 @@ namespace YBR.UI
         CanvasGroup m_Lock;
         float m_HeldFor;
         Texture2D m_PlayIcon, m_PauseIcon, m_LockIcon;
+        RectTransform m_LockRect;
+        CanvasGroup m_Hint;
+        float m_HintFirstFor;
+        const string k_HintSeen = "ybr.hint.lock";
+        const float k_HintFirst = 7f;
 
         public void Bind(Hud hud)
         {
@@ -48,6 +53,45 @@ namespace YBR.UI
             var lockImage = Mark("Lock", k_Size + k_Gap, tint, m_LockIcon);
             m_Lock = lockImage.gameObject.AddComponent<CanvasGroup>();
             m_Lock.alpha = 0f;
+            m_LockRect = lockImage.rectTransform;
+            BuildHint(tint);
+        }
+
+        /// <summary>The small line under the marks (N-128): the first time the lock ever shows, for a few seconds, and whenever a free mouse is on it.</summary>
+        void BuildHint(Color tint)
+        {
+            var rect = new GameObject("LockHint", typeof(RectTransform)).GetComponent<RectTransform>();
+            rect.SetParent(m_Root, false);
+            rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one;
+            rect.sizeDelta = new Vector2(720f, 44f);
+            rect.anchoredPosition = new Vector2(0f, -k_Size - 6f);
+            var text = rect.gameObject.AddComponent<TMPro.TextMeshProUGUI>();
+            text.font = m_Hud.ObjectiveLabel.Text.font;
+            text.fontSize = 27f;
+            text.color = tint;
+            text.alignment = TMPro.TextAlignmentOptions.TopRight;
+            text.raycastTarget = false;
+            StoryLayout.AddShadow(text);
+            rect.gameObject.AddComponent<LocalizedTMP>().Set(Loc.Get(Loc.UI, "hud_lock_hint"));
+            m_Hint = rect.gameObject.AddComponent<CanvasGroup>();
+            m_Hint.alpha = 0f;
+        }
+
+        void UpdateHint()
+        {
+            bool showing = m_Lock.alpha > 0.9f;
+            // Not spent under the black a chapter opens in: nobody would see it (Chapter 1's first real one is before the Witch speaks).
+            if (showing && m_HintFirstFor <= 0f && !m_Hud.ScreenBlack && PlayerPrefs.GetInt(k_HintSeen, 0) == 0)
+            {
+                m_HintFirstFor = k_HintFirst;
+                PlayerPrefs.SetInt(k_HintSeen, 1);
+                PlayerPrefs.Save();
+            }
+            m_HintFirstFor = Mathf.Max(0f, m_HintFirstFor - Time.unscaledDeltaTime);
+            var mouse = Mouse.current;
+            bool hover = mouse != null && Cursor.lockState != CursorLockMode.Locked && RectTransformUtility.RectangleContainsScreenPoint(m_LockRect, mouse.position.ReadValue(), null);
+            bool on = showing && (m_HintFirstFor > 0f || hover);
+            m_Hint.alpha = Mathf.MoveTowards(m_Hint.alpha, on ? 1f : 0f, Time.unscaledDeltaTime / k_LockFade);
         }
 
         RawImage Mark(string name, float fromRight, Color tint, Texture texture)
@@ -91,6 +135,7 @@ namespace YBR.UI
             // A moment first: a line picked up in passing doesn't blink it.
             m_HeldFor = m_Hud.PlayerHeld && !m_Hud.NarrationShowing && !Hud.SceneSkipping && !Hud.SkipMode ? m_HeldFor + Time.unscaledDeltaTime : 0f;
             m_Lock.alpha = Mathf.MoveTowards(m_Lock.alpha, m_HeldFor >= k_LockAfter ? 1f : 0f, Time.unscaledDeltaTime / k_LockFade);
+            UpdateHint();
         }
 
         /// <summary>A touch anywhere, or the mouse when it is out (locked, it stays in the middle of the game and clicks are not for this).</summary>

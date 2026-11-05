@@ -759,6 +759,34 @@ MonoBehaviour:
     m_Key: emerald_order_8
     m_Metadata:
       m_Items: []
+  - m_Id: 4779487064481792
+    m_Key: set_erase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4779487328722944
+    m_Key: set_erase_sure
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4779487328722945
+    m_Key: set_erase_gone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4779487328722946
+    m_Key: set_erase_kept
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4779487328722947
+    m_Key: set_erase_confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4782350738120704
+    m_Key: hud_lock_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4782350939447296
+    m_Key: seam_wrong_way
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

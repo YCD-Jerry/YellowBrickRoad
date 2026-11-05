@@ -69,6 +69,15 @@ namespace YBR.Core
             return true;
         }
 
+        /// <summary>Erase Data (ChapterFlow.EraseProgress).</summary>
+        public static void Forget()
+        {
+            s_Loaded = true;
+            s_Claimed.Clear();
+            s_Found.Clear();
+            Store();
+        }
+
         static void EnsureLoaded()
         {
             if (s_Loaded)

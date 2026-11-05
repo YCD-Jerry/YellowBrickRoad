@@ -190,8 +190,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2679103513
-    m_Localized: The children hide behind their mothers when they see me. I... I
-      don't mean to frighten anyone.
+    m_Localized: The child hides behind the cart at the sight of me. I... I don't
+      mean to frighten anyone.
     m_Metadata:
       m_Items: []
   - m_Id: 2679103514
@@ -740,7 +740,7 @@ MonoBehaviour:
   - m_Id: 2112092407586822
     m_Localized: He smiled at Dorothy. There were no horses here, nor animals of
       any kind; people pushed their goods about in little green carts. He said nothing,
-      and turned back to his friend.
+      and bent to his cart again.
     m_Metadata:
       m_Items: []
   - m_Id: 2112092407586823

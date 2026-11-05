@@ -78,6 +78,8 @@ namespace YBR.Core
         public static void Load()
         {
             Language = PlayerPrefs.GetString(k_Language, "");
+            if (string.IsNullOrEmpty(Language))
+                Language = FromSystem();
             Master = PlayerPrefs.GetFloat(k_Master, 1f);
             Music = PlayerPrefs.GetFloat(k_Music, 0.8f);
             Sfx = PlayerPrefs.GetFloat(k_Sfx, 1f);
@@ -129,6 +131,17 @@ namespace YBR.Core
 
         public static bool HasAchievement(string id) => PlayerPrefs.GetInt("ybr.ach." + id, 0) == 1;
 
+        /// <summary>Erase Data (ChapterFlow.EraseProgress): the map's progress and the achievements. The settings stay.</summary>
+        public static void ForgetProgress()
+        {
+            if (!s_Loaded)
+                Load();
+            UnlockedChapter = 0;
+            foreach (var entry in Achievements.All)
+                PlayerPrefs.DeleteKey("ybr.ach." + entry.Id);
+            Save();
+        }
+
         /// <summary>Finishing a chapter opens the next one on the map.</summary>
         public static void CompleteChapter(int chapter)
         {
@@ -144,6 +157,10 @@ namespace YBR.Core
             var locale = LocalizationSettings.HasSettings ? LocalizationSettings.SelectedLocale : null;
             return locale != null ? locale.Identifier.Code : Languages[0];
         }
+
+        /// <summary>Nobody has chosen yet: what the browser or the system speaks (N-124). Chinese of any kind is the Chinese we have, anything else English. On the web Unity reads the browser's language.</summary>
+        static string FromSystem() =>
+            Application.systemLanguage is SystemLanguage.Chinese or SystemLanguage.ChineseSimplified or SystemLanguage.ChineseTraditional ? "zh-Hans" : "en";
 
         static void ApplyLanguage()
         {

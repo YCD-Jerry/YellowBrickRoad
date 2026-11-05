@@ -15,7 +15,7 @@ namespace YBR.Gameplay
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer), typeof(Interactable))]
     public class WorldEmerald : MonoBehaviour
     {
-        const float k_Scale = 0.09f, k_Depth = 0.32f, k_TurnPerSecond = 28f, k_Bob = 0.025f;
+        const float k_Scale = 0.14f, k_Depth = 0.32f, k_TurnPerSecond = 28f, k_Bob = 0.025f;
 
         [Tooltip("The chapter it lies in: its id, and its number among all of them (the prologue's is the first).")]
         [SerializeField] int m_Chapter;

@@ -14,7 +14,7 @@ namespace YBR.Core
     public static class ChapterFlow
     {
         /// <summary>Chapter scenes in map order; empty until a chapter is built.</summary>
-        public static readonly string[] Scenes = { "Ch0_Prologue", "Ch1_FirstDay", "Ch2_Scarecrow", "Ch3_TinWoodman", "Ch4_CowardlyLion", "Ch5_PoppyField", "Ch6_EmeraldCity", "", "" };
+        public static readonly string[] Scenes = { "Ch0_Prologue", "Ch1_FirstDay", "Ch2_Scarecrow", "Ch3_TinWoodman", "Ch4_CowardlyLion", "Ch5_PoppyField", "Ch6_EmeraldCity", "Ch7_WickedWitch", "" };
 
         /// <summary>
         /// Chapters 1-4 as one big map (the user, 2026-10-28 evening: 「把大地图做出来」). Off, each chapter is its
@@ -118,6 +118,35 @@ namespace YBR.Core
             else
                 WorldWarmup.Release();
             LoadingScreen.LoadScene(entry);
+        }
+
+        /// <summary>
+        /// Erase Data in the settings (N-121, the user): the saved chapter, achievements, emeralds, the bag and the map's progress go, and the game starts again from the
+        /// main menu, its title page first, as if never played. Keys, volume, language, graphics, story skip and the developer switches are settings, and stay.
+        /// </summary>
+        public static void EraseProgress()
+        {
+            ForgetProgress();
+            MapOverlayOpen = false;
+            s_OpenMap = false;
+            Time.timeScale = 1f;
+            GamePause.IsPaused = false;
+            AudioListener.pause = false;
+            WorldWarmup.Release();
+            MainMenu.ShowTitleNext();
+            LoadingScreen.LoadScene(MenuScene);
+        }
+
+        /// <summary>The saved part of <see cref="EraseProgress"/>.</summary>
+        public static void ForgetProgress()
+        {
+            GameSettings.ForgetProgress();
+            Emeralds.Forget();
+            Gameplay.Bag.Forget();
+            WorldSave.Forget();
+            PlayerPrefs.DeleteKey(k_Played);
+            PlayerPrefs.DeleteKey("ybr.hint.lock");
+            PlayerPrefs.Save();
         }
 
         /// <summary>A chapter is over: on to the next one's opening, or the map when there is no next one yet.</summary>

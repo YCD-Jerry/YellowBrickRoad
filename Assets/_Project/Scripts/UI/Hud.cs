@@ -689,6 +689,9 @@ namespace YBR.UI
         public LocalizedTMP ObjectiveLabel => m_ObjectiveText;
         public RectTransform ObjectiveRect => (RectTransform)m_ObjectiveGroup.transform;
         public RectTransform FadeRect => (RectTransform)m_Fade.transform;
+
+        /// <summary>The fade has the screen, or most of it: nothing behind it can be seen.</summary>
+        public bool ScreenBlack => m_Fade != null && m_Fade.alpha > 0.5f;
         public bool SubtitleShowing => m_SubtitleGroup.alpha > 0.01f;
         public bool PlayerHasControl => m_Interactor != null && m_Interactor.isActiveAndEnabled;
         public bool PlayerHasTarget => PlayerHasControl && m_Interactor.Current != null;
@@ -957,7 +960,12 @@ namespace YBR.UI
                 m_BodyDivider.SetActive(title == null && !opensWordless);
 
             MarkShown();
-            yield return Cuttable(FadeGroup(m_NarrationGroup, 1f, 0.8f));
+            // A page with a picture comes up whole first: a click left over from the lines before took the witch's kiss away unseen (N-127, N-88).
+            // A picture alone has no band to bring in, so it starts at once, and 0.3 s after it is whole a click may pass it.
+            if (opensWordless)
+                m_NarrationGroup.alpha = 1f;
+            else
+                yield return illustrated ? Skippable(FadeGroup(m_NarrationGroup, 1f, 0.8f)) : Cuttable(FadeGroup(m_NarrationGroup, 1f, 0.8f));
 
             for (int i = 0; i < paragraphs.Length; i++)
             {
@@ -997,7 +1005,10 @@ namespace YBR.UI
                     m_Drift = StartCoroutine(Drift(m_IllustrationGroup.transform));
                 }
                 if (illustrated && image != null)
-                    yield return Cuttable(FadeGroup(m_IllustrationGroup, 1f, 0.9f));
+                {
+                    yield return Skippable(FadeGroup(m_IllustrationGroup, 1f, wordless ? 0.4f : 0.9f));
+                    MarkShown();
+                }
                 if (m_Paper != null && pictured)
                     m_Paper.SetActive(false);
                 yield return Cuttable(FadeGroup(m_NarrationBodyGroup, 1f, 0.8f));
@@ -1189,8 +1200,8 @@ namespace YBR.UI
                 ApplyCardStyle(-1);     // the copy's lettering is centred, whichever card showed last
                 var copy = Instantiate(m_CardTitle.gameObject, rect, false);
                 var copyRect = (RectTransform)copy.transform;
-                copyRect.anchorMin = new Vector2(0.1f, 0.77f);
-                copyRect.anchorMax = new Vector2(0.9f, 0.93f);
+                copyRect.anchorMin = new Vector2(0.1f, 0.56f);      // a little above the middle (N-125)
+                copyRect.anchorMax = new Vector2(0.9f, 0.72f);
                 copyRect.offsetMin = copyRect.offsetMax = Vector2.zero;
                 copyRect.localScale = Vector3.one * 0.72f;
                 m_Banner = host.GetComponent<CanvasGroup>();

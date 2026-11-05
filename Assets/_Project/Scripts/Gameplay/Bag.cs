@@ -87,6 +87,14 @@ namespace YBR.Gameplay
                     s_Items.Add(id);
         }
 
+        /// <summary>Erase Data (ChapterFlow.EraseProgress).</summary>
+        public static void Forget()
+        {
+            s_Loaded = true;
+            s_Items.Clear();
+            Store();
+        }
+
         static void Store()
         {
             PlayerPrefs.SetString(k_Items, string.Join(",", s_Items));

@@ -39,14 +39,16 @@ namespace YBR.UI
 
         bool m_Syncing;
         KeysPage m_Keys;
+        ErasePage m_Erase;
         CanvasGroup m_CardGroup;
 
-        /// <summary>The keyboard page is up: its Esc goes back to this page, and nothing else answers while it waits for a key.</summary>
-        public bool KeysOpen => m_Keys != null && m_Keys.Open;
+        /// <summary>The keyboard page or the erase page is up: Esc goes back to this page, and nothing else answers while the keyboard page waits for a key.</summary>
+        public bool KeysOpen => m_Keys != null && m_Keys.Open || m_Erase != null && m_Erase.Open;
 
         public void CloseKeys()
         {
             m_Keys.Hide();
+            m_Erase.Hide();
             m_CardGroup.alpha = 1f;
             m_CardGroup.blocksRaycasts = m_CardGroup.interactable = true;
         }
@@ -58,6 +60,13 @@ namespace YBR.UI
             m_Keys.Show();
         }
 
+        void OpenErase()
+        {
+            m_CardGroup.alpha = 0f;
+            m_CardGroup.blocksRaycasts = m_CardGroup.interactable = false;
+            m_Erase.Show();
+        }
+
         /// <summary>The keyboard page and its button, made at run time from Back, as the bag is: no scene needs rebuilding (N-31).</summary>
         void BuildKeys()
         {
@@ -66,7 +75,7 @@ namespace YBR.UI
             var copy = Instantiate(m_Back.gameObject, transform);
             copy.name = "Keyboard";
             var rect = (RectTransform)copy.transform;
-            rect.anchoredPosition = new Vector2(1220f, rect.anchoredPosition.y);
+            rect.anchoredPosition = new Vector2(1060f, rect.anchoredPosition.y);
             var arrow = copy.transform.Find("Arrow");
             if (arrow != null && arrow.TryGetComponent<TMPro.TMP_Text>(out var mark))
                 mark.text = "→";
@@ -74,6 +83,20 @@ namespace YBR.UI
             if (label != null && label.TryGetComponent<StaticLabel>(out var words))
                 words.Configure(Loc.UI, "key_title");
             copy.GetComponent<Button>().onClick.AddListener(OpenKeys);
+
+            // Erase Data, the page's last word: it only opens a second page that asks (N-121).
+            m_Erase = ErasePage.Create(this, CloseKeys);
+            var erase = Instantiate(m_Back.gameObject, transform);
+            erase.name = "Erase";
+            var eraseRect = (RectTransform)erase.transform;
+            eraseRect.anchoredPosition = new Vector2(1400f, eraseRect.anchoredPosition.y);
+            var eraseArrow = erase.transform.Find("Arrow");
+            if (eraseArrow != null)
+                eraseArrow.gameObject.SetActive(false);
+            var eraseLabel = erase.transform.Find("Label");
+            if (eraseLabel != null && eraseLabel.TryGetComponent<StaticLabel>(out var eraseWords))
+                eraseWords.Configure(Loc.UI, "set_erase");
+            erase.GetComponent<Button>().onClick.AddListener(OpenErase);
         }
 
         void Awake()

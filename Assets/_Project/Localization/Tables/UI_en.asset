@@ -771,6 +771,39 @@ MonoBehaviour:
     m_Localized: The eighth
     m_Metadata:
       m_Items: []
+  - m_Id: 4779487064481792
+    m_Localized: Erase Data
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4779487328722944
+    m_Localized: Are you sure?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4779487328722945
+    m_Localized: Your saved journey, achievements, emeralds, bag and map progress
+      will all be cleared, and the game will start again from the main menu. This
+      can't be undone.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4779487328722946
+    m_Localized: Your keys, volume, language, graphics and other settings will stay
+      as they are.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4779487328722947
+    m_Localized: Erase Everything
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4782350738120704
+    m_Localized: A scene is playing. You can't walk just now, but you can still look
+      around.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4782350939447296
+    m_Localized: The yellow brick road goes the other way, and so does the Emerald
+      City.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

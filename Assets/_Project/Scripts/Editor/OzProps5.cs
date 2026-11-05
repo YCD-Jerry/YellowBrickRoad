@@ -741,7 +741,7 @@ namespace YBR.EditorTools
                     var tree = forest.Tree(new Vector3(px, 0f, pz), Range(1.1f, 1.9f));
                     if (tree == null)
                         continue;
-                    var far = tree.GetComponentsInChildren<MeshFilter>().FirstOrDefault(f => f.name.EndsWith(Mathf.Abs(px) < 140f && pz > -100f && pz < 128f ? "_LOD1" : "_LOD2"));
+                    var far = tree.GetComponentsInChildren<MeshFilter>().FirstOrDefault(f => f.name.EndsWith(Mathf.Abs(px) < 140f && pz > -100f && pz < 210f ? "_LOD1" : "_LOD2"));     // as far as she looks up the road: past it, the 110-face blocks that floated over the trunks (N-133) stand behind these. All of them LOD1 was 137 MB
                     var look = far != null ? far.GetComponent<Renderer>().sharedMaterial : null;
                     // One tint of each model out here (the fog takes the difference): each tint would be a draw in every block.
                     if (look != null && !look.name.EndsWith("_A"))

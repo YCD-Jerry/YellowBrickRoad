@@ -220,6 +220,53 @@ namespace YBR.Narrative
                         Physics.IgnoreCollision(dorothy, collider, true);
         }
 
+        /// <summary>
+        /// Her body, left standing while the player plays someone else: nothing walks into it (N-134, the user: 「碰撞规矩不够严」). It has no collider of its own, the player's
+        /// CharacterController having been hers. A capsule and an obstacle companions steer round; <see cref="PickBodyUp"/> takes them away.
+        /// </summary>
+        protected void LeaveBodyStanding(Transform body)
+        {
+            if (body == null || body.Find(k_BodySolid) != null)
+                return;
+            var solid = new GameObject(k_BodySolid) { layer = k_BodySolidLayer };
+            solid.transform.SetParent(body, false);
+            var capsule = solid.AddComponent<CapsuleCollider>();
+            capsule.radius = 0.28f;
+            capsule.height = 1.45f;
+            capsule.center = new Vector3(0f, 0.725f, 0f);
+            var obstacle = solid.AddComponent<NavMeshObstacle>();
+            obstacle.shape = NavMeshObstacleShape.Capsule;
+            obstacle.radius = 0.28f;
+            obstacle.height = 1.45f;
+            obstacle.center = new Vector3(0f, 0.725f, 0f);
+        }
+
+        /// <summary>She is herself again: the body is the player's, and the CharacterController is its solid.</summary>
+        protected void PickBodyUp(Transform body)
+        {
+            var solid = body != null ? body.Find(k_BodySolid) : null;
+            if (solid == null)
+                return;
+            solid.SetParent(null);      // now: the player's next move must not meet it
+            solid.gameObject.SetActive(false);
+            Destroy(solid.gameObject);
+        }
+
+        /// <summary>Where someone may stand who should stand at <paramref name="at"/>, at least <paramref name="gap"/> from <paramref name="from"/>: at a switch of bodies they never start inside each other.</summary>
+        protected static Vector3 ClearOf(Vector3 at, Vector3 from, float gap)
+        {
+            var away = Vector3.ProjectOnPlane(at - from, Vector3.up);
+            if (away.magnitude >= gap)
+                return at;
+            away = away.sqrMagnitude > 0.0001f ? away.normalized : Vector3.right;
+            var wanted = from + away * gap;
+            wanted.y = at.y;
+            return NavMesh.SamplePosition(wanted, out var hit, 1.5f, NavMesh.AllAreas) && Vector3.ProjectOnPlane(hit.position - from, Vector3.up).magnitude >= gap * 0.9f ? hit.position : wanted;
+        }
+
+        const string k_BodySolid = "BodySolid";
+        const int k_BodySolidLayer = 2;
+
         /// <summary>The player has control and the game isn't paused: gate every "wait for a key" on this.</summary>
         protected bool PlayerCanAct => m_Player.InputEnabled && !GamePause.IsPaused;
 

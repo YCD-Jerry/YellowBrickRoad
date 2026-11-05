@@ -217,6 +217,10 @@ namespace YBR.EditorTools
             foreach (var g in grounds.Where(g => g != null))
             {
                 var filter = g.GetComponent<MeshFilter>();
+                // Wholly inside, nothing to cut: a copy would go into the scene, Chapter 5's merged far trees 140 MB of it beside the asset they are already in.
+                var inside = g.GetComponent<Renderer>().bounds;
+                if (frame.Contains(inside.min.z) && frame.Contains(inside.max.z))
+                    continue;
                 var cut = MeshClip.ToBand(filter.sharedMesh, g.transform, frame);
                 if (g.TryGetComponent<MeshCollider>(out var collider) && collider.sharedMesh == filter.sharedMesh)
                     collider.sharedMesh = cut;

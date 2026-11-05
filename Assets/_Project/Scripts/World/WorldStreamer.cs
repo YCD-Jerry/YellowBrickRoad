@@ -41,6 +41,10 @@ namespace YBR.WorldMap
         bool m_TotoWaiting;
 
         float m_NudgedAt = -999f;
+        float m_WrongWayAt = -999f, m_FarthestZ = float.NegativeInfinity, m_MarkerAtFarthest = -1f, m_LastZ = float.NaN;
+
+        /// <summary>How far back along the road from the farthest she has been before the word, and the least time between two (N-129: she may mean to go back).</summary>
+        const float k_WrongWayAfter = 45f, k_WrongWayAgain = 300f;
         int m_Releasing;
 
         /// <summary>Metres before a second-group tile's seam that it starts to load (Chapter 5's: before the first of Chapter 4's gulfs, so it is ready by the second).</summary>
@@ -124,6 +128,33 @@ namespace YBR.WorldMap
             }
             if (Hold)
                 NudgeAtSeam(here);
+            WatchWrongWay();
+        }
+
+        /// <summary>
+        /// A long way back down the road, with nothing marked that she is walking towards: a small word that the road goes the other way (N-129). Not while a scene holds her;
+        /// not if a marker is getting nearer, since then she is going back on purpose. A move no feet could make (the story set her somewhere) starts the count again.
+        /// </summary>
+        void WatchWrongWay()
+        {
+            float z = m_Player.transform.position.z;
+            var hud = WorldRig.Instance != null ? WorldRig.Instance.Hud : null;
+            float marker = hud != null && hud.Markers != null && hud.Markers.NearestDistance(m_Player.transform.position, out float d) ? d : -1f;
+            bool jumped = !float.IsNaN(m_LastZ) && Mathf.Abs(z - m_LastZ) > 3f;
+            m_LastZ = z;
+            if (z > m_FarthestZ || jumped)
+            {
+                m_FarthestZ = z;
+                m_MarkerAtFarthest = marker;
+                return;
+            }
+            if (m_FarthestZ - z < k_WrongWayAfter || Time.time - m_WrongWayAt < k_WrongWayAgain || hud == null || hud.Talking || !m_Player.InputEnabled)
+                return;
+            m_FarthestZ = z;
+            if (marker >= 0f && m_MarkerAtFarthest >= 0f && marker < m_MarkerAtFarthest - 3f)
+                return;
+            m_WrongWayAt = Time.time;
+            hud.Say(Loc.Get(Loc.UI, "spk_dorothy"), Loc.Get(Loc.UI, "seam_wrong_way"), 4f);
         }
 
         /// <summary>

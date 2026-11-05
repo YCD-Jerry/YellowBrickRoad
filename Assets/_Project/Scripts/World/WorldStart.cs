@@ -32,6 +32,9 @@ namespace YBR.WorldMap
         /// <summary>Has the big map been played on this machine?</summary>
         public static bool Has => PlayerPrefs.HasKey(k_Chapter);
 
+        /// <summary>Erase Data (ChapterFlow.EraseProgress).</summary>
+        public static void Forget() => PlayerPrefs.DeleteKey(k_Chapter);
+
         public static void Store(int chapter)
         {
             PlayerPrefs.SetInt(k_Chapter, Mathf.Clamp(chapter, WorldLayout.First, WorldLayout.Last));
