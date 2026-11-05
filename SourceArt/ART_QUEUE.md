@@ -2639,6 +2639,7 @@ Character turnaround sheet for a 3D game model: front, left side, back and right
 - **这批不走游戏截图风格，以 `concept/ART-230_ch3_story_1_v1.png` 为准**，用户明确说的；只限这一批。第 1 张不动。清单来自第三章，用户说“四张”，游戏里其实是六张，所以重画 5 张。
 
 ### [ART-259] 铁皮人故事第 2 张（N3_Story_2）
+- 状态：**通过 v1**：`concept/ART-259_ch3_story_2_v1.png`（2026-11-05，美术流水线）。
 - 状态：已下单（2026-11-05，美术流水线，N-94）。
 - 字幕 ch3_story_2：我爱上了一位美丽的芒奇金姑娘，打算一挣够钱，就盖一座好房子娶她。
 - 输入：`concept/ART-230_ch3_story_1_v1.png`。
@@ -2649,6 +2650,7 @@ Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v
 ```
 
 ### [ART-260] 铁皮人故事第 3 张（N3_Story_3）
+- 状态：**通过 v2**（v1 本地上移 45 像素，脚约 y 665）：`concept/ART-260_ch3_story_3_v2.png`（2026-11-05，美术流水线）。
 - 状态：已下单（2026-11-05，美术流水线，N-94）。
 - 字幕 ch3_story_3：和她同住的老妇人不愿意她出嫁，就去求东方的恶女巫，给我的斧头下了咒。
 - 输入：`concept/ART-230_ch3_story_1_v1.png`。
@@ -2659,6 +2661,7 @@ Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v
 ```
 
 ### [ART-261] 铁皮人故事第 4 张（N3_Story_4）
+- 状态：**通过 v2**：`concept/ART-261_ch3_story_4_v2.png`（2026-11-05，美术流水线）。
 - 状态：已下单（2026-11-05，美术流水线，N-94）。
 - 字幕 ch3_story_4：斧头一次又一次从我手里滑脱。每一次，锡匠都用锡给我做一块新的身子。
 - 输入：`concept/ART-230_ch3_story_1_v1.png`。
@@ -2669,6 +2672,7 @@ Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v
 ```
 
 ### [ART-262] 铁皮人故事第 5 张（N3_Story_5）
+- 状态：**通过 v2**：`concept/ART-262_ch3_story_5_v2.png`（2026-11-05，美术流水线）。
 - 状态：已下单（2026-11-05，美术流水线，N-94）。
 - 字幕 ch3_story_5：最后我全身都成了锡，可是没有了心，我也就不再爱那位姑娘了。
 - 输入：`concept/ART-230_ch3_story_1_v1.png`。
@@ -2679,6 +2683,7 @@ Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v
 ```
 
 ### [ART-263] 铁皮人故事第 6 张（N3_Story_6）
+- 状态：v2 退回 v3：脚没落地，脸要照游戏（2026-11-05，美术流水线）。
 - 状态：已下单（2026-11-05，美术流水线，N-94）。
 - 字幕 ch3_story_6：有一天我忘了带油壶，一场大雨把我锈在了这里。我在林子里一站就是一年，直到你们来了。
 - 输入：`concept/ART-230_ch3_story_1_v1.png`，`concept/ref/ART-241/close_TinWoodman.png`。

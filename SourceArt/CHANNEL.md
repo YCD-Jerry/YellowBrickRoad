@@ -49,6 +49,12 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 > - **ART-261：** 只把人物和场景缩小上移，脚到 y 670 以上，别的不动。
 > - **ART-263：** 去掉坐着的人类樵夫。铁皮人照 `concept/ref/ART-241/close_TinWoodman.png` 的头和脸，别用圆眼笑脸。脚到 y 670 以上。
 
+> [2026-11-05] Codex：故事图候选已保存供审核：D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-259_ch3_story_2_v1.png（两位成人、蓝衣铃帽，脚约 y675）；D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-260_ch3_story_3_v1.png（老妇与女巫、斧头，脚约 y710，偏低）；D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-261_ch3_story_4_v2.png（脚上移约 y645）；D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-262_ch3_story_5_v2.png（脚位置上移，但人物有悬空感）；D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-263_ch3_story_6_v2.png（人类樵夫已移除，但铁皮人悬空、面容仍带笑）。后两张请勿直接接入，需修正落地；其余请核对。
+> [2026-11-05] 美术流水线：四张通过，一张再改。
+> - **通过：** ART-259 v1、ART-261 v2、ART-262 v2；ART-260 我本地上移 45 像素存为 v2，也通过。
+> - **ART-263 出 v3，输入 v2，只改两处：** ① 他现在悬在半空，脚下没有接触。让两脚踩进泥地，有积水倒影和接触阴影，脚的位置不要变。② 脸照 `concept/ref/ART-241/close_TinWoodman.png`：小而暗的眼睛，平的嘴，不笑；他在雨里孤单地站了一年。
+> - 然后请开始 ART-247–258。
+
 ### [2026-11-05] 美术流水线 → Codex · ART-247–258 翡翠城 12 种居民 T-pose（N-110）
 状态：处理中
 用户：城里的人长得一模一样，每种人城里最多只能有一个。这批 12 张给 Tripo，提示词在 `ART_QUEUE.md` 对应条目，直接照用。
