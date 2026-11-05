@@ -2952,3 +2952,46 @@ Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v
 ```text
 Two matching game UI icons on a transparent background, 512x512 each, the same outline and size, readable at 64 pixels: a full heart and an empty heart for a storybook game set in Oz, from L. Frank Baum's 1900 book. Full: a plump soft heart of warm ruby red, painted like an old storybook illustration, with a thin gold rim and a small soft highlight. Empty: exactly the same shape and gold rim, the inside a dark, translucent, dull grey-brown. Simple clear silhouette, no text, no face, no background, no glow beyond the outline.
 ```
+
+### 第七章城堡的图（2026-11-06，总指挥下单，灰盒截图 `docs/reviews/ch7-whole-20261105/`）
+- 建模等这几张开工。
+
+### [ART-286] 第七章概念：城堡外观
+- 状态：已下单（2026-11-06，美术流水线）。
+- 给建模开工。布局照灰盒 02：四角方塔、长墙、正中一座门。
+- 输入：`concept/ref/ART-286/ART-286_ref_02_castle_from_the_east.png`、`concept/ref/ART-286/ART-286_ref_08_rock_and_tree.png`、`concept/ref/ART-286/ART-286_ref_ART-087_node_west_witch_v1.png`。
+- 输出：`concept/ART-286_ch7_castle_v1.png`，1536×1024。
+
+```text
+The grey boxes in the screenshot are a graybox of our game: keep its layout, proportions, camera and the positions of everything exactly, and turn the boxes into the real place. The look: the warm, detailed painted-3D rendering of our game, not photographic and not dark fantasy; colours close to the game, not over-saturated. From L. Frank Baum's 1900 book, not the 1939 film and not any other film: no green skin, no pointed hats, no brooms flying, no uniformed monkey guards, no skulls, no gore, no giant spikes. The Winkie country is yellow: the castle is old pale yellow-grey stone, worn and plain, with yellow in its roofs and banners, the same colour family as the map picture concept/ART-087_node_west_witch_v1.png. Built by frightened working people for a mean little old woman: heavy, patched and joyless rather than grand. 1536x1024, no text. The Wicked Witch's castle seen from the east across the bare Winkie wasteland, in low western light: exactly the graybox's two great square corner towers at the front, the long curtain wall between them, the single arched gate in the middle of the wall, the back towers just showing above it. Show clearly how the walls are built: courses of worn stone, buttresses, narrow windows, wooden gate with iron bands, simple battlements, small patched roofs on the towers. Sand, stones and dry grass round its foot, no road, no trees. No figures.
+```
+
+### [ART-287] 第七章概念：城堡厨房
+- 状态：已下单（2026-11-06，美术流水线）。
+- 给建模开工。布局照灰盒 05：灶在正对面靠墙，大木桌在右，门在左。要有灶、锅、橱柜、扫帚、水桶。
+- 输入：`concept/ref/ART-287/ART-287_ref_05_kitchen_inside.png`。
+- 输出：`concept/ART-287_ch7_kitchen_v1.png`，1536×1024。
+
+```text
+The grey boxes in the screenshot are a graybox of our game: keep its layout, proportions, camera and the positions of everything exactly, and turn the boxes into the real place. The look: the warm, detailed painted-3D rendering of our game, not photographic and not dark fantasy; colours close to the game, not over-saturated. From L. Frank Baum's 1900 book, not the 1939 film and not any other film: no green skin, no pointed hats, no brooms flying, no uniformed monkey guards, no skulls, no gore, no giant spikes. The Winkie country is yellow: the castle is old pale yellow-grey stone, worn and plain, with yellow in its roofs and banners, the same colour family as the map picture concept/ART-087_node_west_witch_v1.png. Built by frightened working people for a mean little old woman: heavy, patched and joyless rather than grand. 1536x1024, no text. The castle kitchen where Dorothy is made to work, inside, the same camera and room as the screenshot: a big blackened stone hearth and stove against the far wall with a low fire and a heavy iron pot, its warm glow on the floor exactly where the graybox has it; the big rough wooden table at the right with a loaf of bread and pots on it; the heavy door at the left; a tall plain cupboard against a wall, a broom leaning in the corner, a wooden water bucket on the stone floor, low beamed ceiling, small high window. Quiet, dim, shabby and clean, the loneliest room in the game. No figures.
+```
+
+### [ART-288] 第七章场景总览（Sac 法）
+- 状态：已下单（2026-11-06，美术流水线）。
+- 开建前的总览图：俯视布局 + 院子、笼子、井的局部。照 `docs/REFERENCE_SAC.md` 第 2 条。
+- 输入：`concept/ref/ART-288/ART-288_ref_03_castle_from_above.png`、`concept/ref/ART-288/ART-288_ref_04_yard_from_the_gate.png`、`concept/ref/ART-288/ART-288_ref_06_cage.png`、`concept/ref/ART-288/ART-288_ref_07_well.png`、`concept/ref/ART-288/ART-288_ref_02_castle_from_the_east.png`。
+- 输出：`concept/ART-288_ch7_overview_v1.png`，1536×1024。
+
+```text
+The grey boxes in the screenshot are a graybox of our game: keep its layout, proportions, camera and the positions of everything exactly, and turn the boxes into the real place. The look: the warm, detailed painted-3D rendering of our game, not photographic and not dark fantasy; colours close to the game, not over-saturated. From L. Frank Baum's 1900 book, not the 1939 film and not any other film: no green skin, no pointed hats, no brooms flying, no uniformed monkey guards, no skulls, no gore, no giant spikes. The Winkie country is yellow: the castle is old pale yellow-grey stone, worn and plain, with yellow in its roofs and banners, the same colour family as the map picture concept/ART-087_node_west_witch_v1.png. Built by frightened working people for a mean little old woman: heavy, patched and joyless rather than grand. 1536x1024, no text. A scene reference sheet for building the castle in 3D, on one 1536x1024 page with no labels: a large three-quarter view from high above, exactly the layout of the first screenshot: the square of walls with four corner towers, the gate at the bottom, the kitchen building at the top, the open yard between with its stone pillars, the lion's iron-barred cage against the right wall as in the third screenshot, the stone well with its wooden frame and bucket as in the fourth, the low buildings. Beside it, three small close-up panels of the same place with thin plain borders: the yard seen from the gate, the iron cage, the well. The same stone, wood and iron in every panel. No figures except no one at all.
+```
+
+### [ART-289] 第七章旁白：好眼远望（N7_Eye）
+- 状态：已下单（2026-11-06，美术流水线）。
+- 字幕 `ch7_page_eye`。女巫照 ART-267 v2 的脸和衣服：两只眼，一只灰白失明；伞拿在手里。通过后告诉第七章，接入 `Art/Narration/N7_Eye.png`。
+- 输入：`concept/ref/ART-289/ART-289_ref_02_castle_from_the_east.png`、`concept/ref/ART-289/ART-289_ref_08_rock_and_tree.png`、`concept/ref/ART-289/ART-289_ref_ART-267_ch7_wicked_witch_tpose_v2.png`。
+- 输出：`concept/ART-289_ch7_eye_v1.png`，1536×1024。
+
+```text
+The grey boxes in the screenshot are a graybox of our game: keep its layout, proportions, camera and the positions of everything exactly, and turn the boxes into the real place. The look: the warm, detailed painted-3D rendering of our game, not photographic and not dark fantasy; colours close to the game, not over-saturated. From L. Frank Baum's 1900 book, not the 1939 film and not any other film: no green skin, no pointed hats, no brooms flying, no uniformed monkey guards, no skulls, no gore, no giant spikes. The Winkie country is yellow: the castle is old pale yellow-grey stone, worn and plain, with yellow in its roofs and banners, the same colour family as the map picture concept/ART-087_node_west_witch_v1.png. Built by frightened working people for a mean little old woman: heavy, patched and joyless rather than grand. 1536x1024, no text. Layout: faces above y 550, feet above y 670, only ground below y 690, because the caption covers the lower part; head tops below y 90. The Wicked Witch of the West, exactly as in the reference sheet: a very short, thin, cross old woman with pale wrinkled ordinary skin, grey hair in a knot, no hat, a dark brown dress and yellow shawl, a closed black umbrella held in one hand. She has two eyes in the normal place: one is blind, clouded grey-white; the other is sharp and clear, and with it she looks far out, shading it with her free hand. She stands small in the open door of the castle gate, on the left of the picture, seen from the side and a little in front. To the right the bare wasteland runs away to the far horizon, where five tiny figures are just visible in the distance, too small to make out.
+```
