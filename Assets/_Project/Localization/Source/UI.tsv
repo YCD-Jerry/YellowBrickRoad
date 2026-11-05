@@ -200,3 +200,5 @@ set_erase_sure	确定要抹除吗？	Are you sure?
 set_erase_gone	存档、成就、翡翠、背包和地图进度都会清空，回到主菜单从头开始。这一步无法恢复。	Your saved journey, achievements, emeralds, bag and map progress will all be cleared, and the game will start again from the main menu. This can't be undone.
 set_erase_kept	键位、音量、语言、画质等设置会保留。	Your keys, volume, language, graphics and other settings will stay as they are.
 set_erase_confirm	确认抹除	Erase Everything
+hud_lock_hint	剧情进行中，暂时不能走动，但可以转动视角。	A scene is playing. You can't walk just now, but you can still look around.
+seam_wrong_way	黄砖路往另一头去，翡翠城也在那边。	The yellow brick road goes the other way, and so does the Emerald City.
