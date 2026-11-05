@@ -575,6 +575,38 @@ MonoBehaviour:
     m_Localized: "Chapter Seven \xB7 The Wicked Witch of the West"
     m_Metadata:
       m_Items: []
+  - m_Id: 134022024912896
+    m_Localized: Scrub the Pot and the Kettle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134022691807232
+    m_Localized: Hold the mouse or F and rub them bright
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134022691807233
+    m_Localized: Sweep the Floor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134022691807234
+    m_Localized: Move the mouse and push the ash into the pan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134022691807235
+    m_Localized: Feed the Fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134022691807236
+    m_Localized: Press F or click as the mark crosses the bright place
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134022691807237
+    m_Localized: Leave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134022691807238
+    m_Localized: Done
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

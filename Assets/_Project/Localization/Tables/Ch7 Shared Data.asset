@@ -519,6 +519,38 @@ MonoBehaviour:
     m_Key: ch7_title
     m_Metadata:
       m_Items: []
+  - m_Id: 134022024912896
+    m_Key: ch7_chore_scrub
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134022691807232
+    m_Key: ch7_chore_scrub_how
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134022691807233
+    m_Key: ch7_chore_sweep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134022691807234
+    m_Key: ch7_chore_sweep_how
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134022691807235
+    m_Key: ch7_chore_stoke
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134022691807236
+    m_Key: ch7_chore_stoke_how
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134022691807237
+    m_Key: ch7_chore_leave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134022691807238
+    m_Key: ch7_chore_done
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

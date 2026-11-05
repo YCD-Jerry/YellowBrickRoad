@@ -1,0 +1,110 @@
+using System.Collections;
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using YBR.Core;
+using YBR.Gameplay;
+
+namespace YBR.Narrative
+{
+    /// <summary>The Witch's three jobs (N-168): walk up, F, a panel. Nothing fails; a finished job can be done again until the day is over, and it shows in the kitchen.</summary>
+    public partial class Ch7Director
+    {
+        [SerializeField] GameObject m_Grime;
+        [SerializeField] GameObject m_FloorAsh;
+        [SerializeField] Transform m_Fire;
+
+        Ch7ChorePanel m_ChorePanel;
+        Vector3 m_FireWhole;
+        float m_HearthWhole;
+        bool m_KitchenKnown;
+
+        /// <summary>The kitchen as the jobs have left it: a dull fire, a dirty floor and pot, or all three done.</summary>
+        void KitchenLooks(bool scrubbed, bool swept, bool fed)
+        {
+            if (!m_KitchenKnown)
+            {
+                m_KitchenKnown = true;
+                m_FireWhole = m_Fire.localScale;
+                m_HearthWhole = m_Hearth.intensity;
+            }
+            m_Grime.SetActive(!scrubbed);
+            m_FloorAsh.SetActive(!swept);
+            m_Fire.localScale = fed ? m_FireWhole : new Vector3(m_FireWhole.x * 0.55f, m_FireWhole.y * 0.35f, m_FireWhole.z * 0.55f);
+            m_Hearth.intensity = fed ? m_HearthWhole : m_HearthWhole * 0.4f;
+        }
+
+        IEnumerator TheThreeJobs()
+        {
+            var jobs = new[] { m_ScrubPot, m_Sweep, m_FeedFire };
+            var pending = new HashSet<Interactable>(jobs);
+            bool scrubbed = false, swept = false, fed = false;
+            KitchenLooks(false, false, false);
+            Interactable chosen = null;
+            void OnChosen(Interactable which) => chosen = which;
+            foreach (var job in jobs)
+            {
+                job.enabled = true;
+                job.Interacted += OnChosen;
+                Mark(job.transform);
+            }
+            void ShowCount()
+            {
+                int done = jobs.Length - pending.Count;
+                m_Hud.SetObjective(L("ch7_obj_jobs"), value => string.Format(value, done));
+            }
+            ShowCount();
+            while (pending.Count > 0)
+            {
+                yield return WaitWithHint(() => chosen != null, L("ch7_hint_jobs"));
+                var which = chosen;
+                chosen = null;
+                bool done = false;
+                if (which == null)
+                {
+                    // O passed it: the next still waiting, unplayed.
+                    foreach (var first in pending)
+                    {
+                        which = first;
+                        break;
+                    }
+                    done = true;
+                }
+                else
+                {
+                    SetPlayerControl(false);
+                    yield return Face(m_Player.transform, which.transform.position, 0.25f);
+                    yield return PlayJob(which, finished => done = finished);
+                    SetPlayerControl(true);
+                }
+                if (!done)
+                    continue;
+                if (pending.Remove(which))
+                    Unmark(which.transform);
+                scrubbed |= which == m_ScrubPot;
+                swept |= which == m_Sweep;
+                fed |= which == m_FeedFire;
+                KitchenLooks(scrubbed, swept, fed);
+                ShowCount();
+            }
+            foreach (var job in jobs)
+            {
+                job.Interacted -= OnChosen;
+                job.enabled = false;
+            }
+        }
+
+        IEnumerator PlayJob(Interactable job, System.Action<bool> ended)
+        {
+            if (m_ChorePanel == null)
+                m_ChorePanel = Ch7ChorePanel.Create(m_Hud.GetComponentInChildren<TMP_Text>(true).font, HudOrder() - 1);
+            var cursor = FindFirstObjectByType<CursorController>();
+            if (job == m_ScrubPot)
+                yield return m_ChorePanel.Play(Ch7ChorePanel.Kind.Scrub, new Ch7Scrub(), L("ch7_chore_scrub"), L("ch7_chore_scrub_how"), L("ch7_chore_leave"), L("ch7_chore_done"), cursor, ended);
+            else if (job == m_Sweep)
+                yield return m_ChorePanel.Play(Ch7ChorePanel.Kind.Sweep, new Ch7Sweep(Random.Range(0, 1000)), L("ch7_chore_sweep"), L("ch7_chore_sweep_how"), L("ch7_chore_leave"), L("ch7_chore_done"), cursor, ended);
+            else
+                yield return m_ChorePanel.Play(Ch7ChorePanel.Kind.Stoke, new Ch7Stoke(Random.Range(0, 1000)), L("ch7_chore_stoke"), L("ch7_chore_stoke_how"), L("ch7_chore_leave"), L("ch7_chore_done"), cursor, ended);
+        }
+    }
+}

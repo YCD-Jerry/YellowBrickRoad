@@ -140,9 +140,10 @@ namespace YBR.EditorTools
             var yardMiddle = new Vector3(-205f, 3f, 0f);
             Set(director, "m_CastleAir", Ch7Air("CastleAir", parent, yardMiddle, "AMB-70_castle_a", true));
             Set(director, "m_NightAir", Ch7Air("NightAir", parent, yardMiddle, "AMB-71_night_yard_a", false));
-            Mat("Ch7_Stone", new Color(0.38f, 0.35f, 0.33f));
-            Mat("Ch7_StoneDark", new Color(0.22f, 0.2f, 0.2f));
-            Mat("Ch7_Floor", new Color(0.46f, 0.42f, 0.34f));
+            // The Yellow Castle (book XII): a handsome yellow palace, not a black tower.
+            Mat("Ch7_Stone", new Color(0.84f, 0.67f, 0.28f));
+            Mat("Ch7_StoneDark", new Color(0.6f, 0.43f, 0.15f));
+            Mat("Ch7_Floor", new Color(0.72f, 0.62f, 0.42f));
             Mat("Ch7_Wood", new Color(0.4f, 0.28f, 0.17f));
             Mat("Ch7_Iron", new Color(0.15f, 0.15f, 0.17f));
             Mat("Ch7_Bread", new Color(0.72f, 0.5f, 0.24f));
@@ -185,9 +186,24 @@ namespace YBR.EditorTools
             RoomZone6("KitchenZone", castle, new Vector3(-205f, 1.6f, 9.5f), new Vector3(13.6f, 3.2f, 8.6f), look, 2.6f, 25f);
 
             var stove = Ch7Solid("Stove", castle, new Vector3(-200f, 0f, 12.6f), new Vector3(1.6f, 0.9f, 1f), "Ch7_Iron");
-            var pot = Ch7Prop("Pot", castle, new Vector3(-200f, 0.9f, 12.6f), new Vector3(0.5f, 0.35f, 0.5f), "Ch7_StoneDark");
+            Mat("Ch7_Ash", new Color(0.2f, 0.18f, 0.17f));
+            // The jobs show when they're done (N-168): grime off the pot and kettle, the ash off the floor, the fire up.
+            Mat("Ch7_Copper", new Color(0.82f, 0.48f, 0.26f)).SetFloat("_Smoothness", 0.8f);
+            var pot = Ch7Prop("Pot", castle, new Vector3(-200.3f, 0.9f, 12.6f), new Vector3(0.5f, 0.35f, 0.5f), "Ch7_Copper");
+            Ch7Prop("Kettle", castle, new Vector3(-199.6f, 0.9f, 12.6f), new Vector3(0.3f, 0.3f, 0.3f), "Ch7_Copper");
+            var grime = new GameObject("Grime").transform;
+            grime.SetParent(castle);
+            Ch7Prop("OnPot", grime, new Vector3(-200.3f, 0.895f, 12.6f), new Vector3(0.52f, 0.37f, 0.52f), "Ch7_Ash");
+            Ch7Prop("OnKettle", grime, new Vector3(-199.6f, 0.895f, 12.6f), new Vector3(0.32f, 0.32f, 0.32f), "Ch7_Ash");
+            Set(director, "m_Grime", grime.gameObject);
+            var ash = new GameObject("FloorAsh").transform;
+            ash.SetParent(castle);
+            foreach (var (x, z, wide) in new[] { (-201.5f, 7.5f, 0.9f), (-203.6f, 8.8f, 0.6f), (-205.2f, 7f, 1.1f), (-207.4f, 8.4f, 0.7f), (-202.6f, 10.4f, 0.5f), (-208.6f, 6.4f, 0.8f), (-206.3f, 5.6f, 0.5f) })
+                Ch7Prop("Ash", ash, new Vector3(x, 0.01f, z), new Vector3(wide, 0.012f, wide * 0.7f), "Ch7_Ash");
+            Set(director, "m_FloorAsh", ash.gameObject);
             var hearth = Ch7Solid("Hearth", castle, new Vector3(-210.6f, 0f, 12.6f), new Vector3(1.8f, 1.5f, 1f), "Ch7_StoneDark");
             var fire = Ch7Prop("Fire", castle, new Vector3(-210.6f, 0.05f, 11.9f), new Vector3(0.7f, 0.35f, 0.4f), "Ch7_Glow");
+            Set(director, "m_Fire", fire.transform);
             var hearthLight = new GameObject("HearthLight").AddComponent<Light>();
             hearthLight.transform.SetParent(castle);
             hearthLight.transform.position = new Vector3(-208.6f, 1.2f, 10.4f);
@@ -386,10 +402,32 @@ namespace YBR.EditorTools
             var far = new GameObject("WhereTheyWereThrown").transform;
             far.SetParent(parent);
             Ch7Solid("TheRock", far, Ch7Director.k_RockSide + new Vector3(-2.2f, 0f, -1.6f), new Vector3(3.4f, 1.6f, 2.8f), "Ch7_Rock");
+            // "A place where the rocks were sharp": a ring of them round where he falls. Solid.
+            var sharp = new System.Random(77);
+            for (int i = 0; i < 11; i++)
+            {
+                float angle = i / 11f * Mathf.PI * 2f, reach = 4.5f + (float)sharp.NextDouble() * 5f, high = 1.3f + (float)sharp.NextDouble() * 1.6f;
+                var stone = Ch7Solid("SharpRock", far, Ch7Director.k_RockSide + new Vector3(Mathf.Cos(angle) * reach, 0f, Mathf.Sin(angle) * reach), new Vector3(0.7f, high, 0.7f), "Ch7_Rock");
+                stone.transform.rotation = Quaternion.Euler((float)sharp.NextDouble() * 18f - 9f, (float)sharp.NextDouble() * 90f, (float)sharp.NextDouble() * 18f - 9f);
+            }
+            // The waste is rough and full of hills (book XII), far off either side of the way. Not solid: nobody gets there.
+            var hills = new GameObject("Hills").transform;
+            hills.SetParent(far);
+            Mat("Ch7_Hill", new Color(0.66f, 0.56f, 0.31f));
+            for (int i = 0; i < 14; i++)
+            {
+                float side = i % 2 == 0 ? 1f : -1f;
+                var size = new Vector3(26f + (float)sharp.NextDouble() * 34f, 3f + (float)sharp.NextDouble() * 6f, 16f + (float)sharp.NextDouble() * 18f);
+                var hill = Box("Hill", hills, new Vector3(-190f + i * 20f, size.y * 0.25f, side * (62f + (float)sharp.NextDouble() * 30f)), size, "Ch7_Hill", false);
+                hill.transform.rotation = Quaternion.Euler(side * 3f, (float)sharp.NextDouble() * 50f - 25f, side * 4f);
+            }
             var tree = new GameObject("TheTree").transform;
             tree.SetParent(far);
             tree.position = Ch7Director.k_TreeAt;
-            var trunk = Box("Trunk", tree, Ch7Director.k_TreeAt + Vector3.up * 2.4f, new Vector3(0.7f, 4.8f, 0.7f), "Ch7_Wood");
+            // The only tree in the chapter, and tall (book XII: "a tall tree"): it stands out.
+            var trunk = Box("Trunk", tree, Ch7Director.k_TreeAt + Vector3.up * 5f, new Vector3(0.8f, 10f, 0.8f), "Ch7_Wood");
+            Mat("Ch7_Leaf", new Color(0.46f, 0.5f, 0.2f));
+            Box("Crown", tree, Ch7Director.k_TreeAt + Vector3.up * 10.5f, new Vector3(5f, 3.6f, 5f), "Ch7_Leaf", false);
             var branch = Box("Branch", tree, Ch7Director.k_TreeAt + new Vector3(1.1f, 3.8f, 0f), new Vector3(2.2f, 0.22f, 0.22f), "Ch7_Wood", false);
             branch.transform.rotation = Quaternion.Euler(0f, 0f, 16f);
             Set(director, "m_Tree", tree);

@@ -1,0 +1,16 @@
+scrub 15.2 s, sweep 90.0 s, stoke 11.0 s
+scrub 15.2 s, sweep 8.6 s, stoke 9.5 s
+scrub 15.2 s, sweep 90.0 s, stoke 9.3 s
+nobody at the stoke for 30 s: progress 0, it just waits
+scrub half: progress 0.31
+done 0.00: picture 1.000 word 0.00 panel 1.00
+done 0.20: picture 1.031 word 0.50 panel 1.00
+done 0.45: picture 1.000 word 1.00 panel 1.00
+done 1.00: picture 1.000 word 1.00 panel 1.00
+done 1.30: picture 1.000 word 1.00 panel 0.75
+done 1.45: picture 1.000 word 1.00 panel 0.00
+open 0.00: scale 0.940 alpha 0.00
+open 0.05: scale 0.979 alpha 0.31
+open 0.10: scale 0.995 alpha 0.63
+open 0.16: scale 0.999 alpha 1.00
+open 0.26: scale 1.000 alpha 1.00

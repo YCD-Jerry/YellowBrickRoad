@@ -87,6 +87,8 @@ namespace YBR.Narrative
             GiveGifts(stage == Stage.Home);
             m_WitchCap.SetActive(stage == Stage.Monkeys);
             m_Hearth.enabled = castle;
+            bool jobsDone = stage != Stage.Castle;
+            KitchenLooks(jobsDone, jobsDone, jobsDone);
             foreach (var winkie in m_YardWinkies)
                 winkie.gameObject.SetActive(stage is Stage.Castle or Stage.Rescue or Stage.Home);
             m_Witch.gameObject.SetActive(stage is Stage.Wolves or Stage.Crows or Stage.Bees or Stage.Winkies or Stage.Monkeys or Stage.Castle or Stage.Witch);
@@ -350,8 +352,7 @@ namespace YBR.Narrative
             m_KeepBread.Interacted += OnKeepBread;
             m_DrawSpot.Interacted += OnDrawSpot;
             m_DrawSpot.enabled = !Bag.Has(Bag.WaterBucket);
-            yield return WaitForAll(new[] { m_ScrubPot, m_Sweep, m_FeedFire }, OneJob, done =>
-                m_Hud.SetObjective(L("ch7_obj_jobs"), value => string.Format(value, done)), L("ch7_hint_jobs"));
+            yield return TheThreeJobs();
             SetPlayerControl(false);
             m_Hud.ClearObjective();
 
@@ -380,14 +381,6 @@ namespace YBR.Narrative
             m_Hearth.intensity /= 1.5f;
             NightAir(false);
             yield return m_Hud.FadeTo(1f, 1.5f);
-        }
-
-        IEnumerator OneJob(Interactable job)
-        {
-            yield return Face(m_Player.transform, job.transform.position, 0.3f);
-            yield return Bow(m_Player.transform, 24f, 1.1f);
-            AudioDirector.PlayAt("SFX-18", job.transform.position, 0.5f);
-            yield return new WaitForSeconds(0.2f);
         }
 
         void OnDrawSpot(Interactable _) => AudioDirector.PlayAt("SFX-103", k_Well, 0.8f);
