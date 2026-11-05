@@ -1,0 +1,6 @@
+shader YBR/OzOldWood
+SM_HouseV2.fbx material M_HouseV2 bounds (-3.94, -0.24, -3.68)..(3.94, 5.00, 3.55) tris 95341
+SM_HouseDoorV2.fbx material M_HouseV2 bounds (-0.01, 0.00, -0.07)..(1.20, 1.88, 0.06) tris 904
+house at (0.00, 0.00, 0.00) rot (0.0, 0.0, 0.0)
+HS_Door hinge in house (-0.600, 0.242, -3.000) rotation (0.0, 100.0, 0.0) scale (1.024, 0.858, 1.000) parent HouseModel
+leaf bounds (-0.87, 0.24, -4.19)..(-0.53, 2.12, -2.97) house origin (0.00, 0.00, 0.00)

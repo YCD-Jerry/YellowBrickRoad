@@ -16,7 +16,8 @@ mat.SetTexture("_BumpMap", UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine
 mat.SetFloat("_BumpScale", 1.0f);
 mat.SetFloat("_Smoothness", 0.12f);
 mat.SetColor("_BaseColor", new UnityEngine.Color(0.8f, 0.8f, 0.8f));
-mat.SetColor("_Lift", new UnityEngine.Color(0.85f, 0.76f, 0.64f, 0f));
+mat.SetColor("_Lift", new UnityEngine.Color(1.22f, 1.16f, 1.12f, 0f));
+mat.SetFloat("_Sun", 0.72f);
 info += "shader " + mat.shader.name + "\n";
 UnityEditor.EditorUtility.SetDirty(mat);
 UnityEditor.AssetDatabase.SaveAssets();
@@ -30,7 +31,7 @@ foreach (var name in new[] { "SM_HouseV2.fbx", "SM_HouseDoorV2.fbx" }) {
   var mf = model.GetComponentInChildren<UnityEngine.MeshFilter>();
   info += name + " material " + model.GetComponentInChildren<UnityEngine.Renderer>().sharedMaterial.name + " bounds " + mf.sharedMesh.bounds.min.ToString("F2") + ".." + mf.sharedMesh.bounds.max.ToString("F2") + " tris " + mf.sharedMesh.triangles.Length / 3 + "\n";
 }
-var root = "D:/GameDev/YellowBrickRoad/docs/reviews/house-v2-20261105/";
+var root = "D:/GameDev/YellowBrickRoad/docs/reviews/house-v3-20261105/";
 System.IO.Directory.CreateDirectory(root);
 var scenePath = "Assets/_Project/Scenes/Ch0_Prologue.unity";
 var sc = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(scenePath);
@@ -39,6 +40,11 @@ foreach (var t in UnityEngine.Object.FindObjectsByType<UnityEngine.Transform>(Un
 if (shell == null) return info + "no HouseExterior";
 var house = shell.parent;
 info += "house at " + house.position.ToString("F2") + " rot " + house.rotation.eulerAngles.ToString("F1") + "\n";
+UnityEngine.Transform hsDoor = null;
+foreach (var t in house.GetComponentsInChildren<UnityEngine.Transform>(true)) if (t.name == "HS_Door") hsDoor = t;
+var hingeLocal = house.InverseTransformPoint(hsDoor.position);
+var doorOpen = UnityEngine.Quaternion.Inverse(house.rotation) * hsDoor.rotation;
+info += "HS_Door hinge in house " + hingeLocal.ToString("F3") + " rotation " + doorOpen.eulerAngles.ToString("F1") + " scale " + hsDoor.lossyScale.ToString("F3") + " parent " + hsDoor.parent.name + "\n";
 var wasAsync = UnityEditor.ShaderUtil.allowAsyncCompilation;
 UnityEditor.ShaderUtil.allowAsyncCompilation = false;
 var cam = new UnityEngine.GameObject("ReviewCamera") { hideFlags = UnityEngine.HideFlags.HideAndDontSave }.AddComponent<UnityEngine.Camera>();
@@ -58,18 +64,22 @@ void Set(string prefix) {
   Shot(prefix + "_roof", 7f, 7.5f, -8f, 0f, 3f, -0.5f, 45f);
 }
 try {
+  // The first frames after an import can draw the house late: nothing counts until they have gone by.
+  Shot("_warm", 9.5f, 1.7f, -12.5f, 0f, 2.1f, 0f, 45f);
+  Shot("_warm", 9.5f, 1.7f, -12.5f, 0f, 2.1f, 0f, 45f);
   Set("old");
   // The way the game shows it outdoors: the room's walls and roof hidden, and what was built for the old shell's holes away.
   foreach (var r in house.GetComponentsInChildren<UnityEngine.Renderer>(true)) {
     var n = r.name; var up = r.transform; bool door = false; while (up != null && up != house) { if (up.name == "HS_Door") door = true; up = up.parent; }
-    if (n.StartsWith("HS_Wall_") || n == "HS_Roof" || door || n.StartsWith("DoorJamb") || n == "DoorHeader" || n.StartsWith("Doorstep") || r.transform.IsChildOf(shell)) r.enabled = false;
+    if (n.StartsWith("HS_Wall_") || n == "HS_Roof" || door || n.StartsWith("DoorJamb") || n == "DoorHeader" || n.StartsWith("Doorstep") || (r.transform.IsChildOf(shell) && !n.StartsWith("WindowGlass"))) r.enabled = false;
   }
   foreach (var r in UnityEngine.Object.FindObjectsByType<UnityEngine.Renderer>(UnityEngine.FindObjectsSortMode.None)) if (r.name.StartsWith("Doorstep") || r.name.StartsWith("DoorJamb") || r.name == "DoorHeader") r.enabled = false;
   var v2 = (UnityEngine.GameObject)UnityEngine.Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>(dir + "SM_HouseV2.fbx"), house);
   v2.transform.localPosition = UnityEngine.Vector3.zero; v2.transform.localRotation = UnityEngine.Quaternion.identity;
   var leaf = (UnityEngine.GameObject)UnityEngine.Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>(dir + "SM_HouseDoorV2.fbx"), house);
   // Open, as the old shots have it, swung out from its hinge; closed for the one close shot.
-  leaf.transform.localPosition = new UnityEngine.Vector3(-0.615f, 0.25f, -3.05f); leaf.transform.localRotation = UnityEngine.Quaternion.Euler(0f, 100f, 0f);
+  // On the old leaf's own hinge at its own angle: the same axis and the same swing in the Prologue and in Chapter 1, whose director turns this same HS_Door.
+  leaf.transform.localPosition = hingeLocal; leaf.transform.localRotation = doorOpen;
   info += "leaf bounds " + leaf.GetComponentInChildren<UnityEngine.Renderer>().bounds.min.ToString("F2") + ".." + leaf.GetComponentInChildren<UnityEngine.Renderer>().bounds.max.ToString("F2") + " house origin " + house.position.ToString("F2") + "\n";
   // A shader the editor has not drawn yet leaves its first frame empty.
   Shot("_warm", 9.5f, 1.7f, -12.5f, 0f, 2.1f, 0f, 45f);

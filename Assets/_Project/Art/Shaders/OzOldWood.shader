@@ -10,6 +10,7 @@ Shader "YBR/OzOldWood"
         _BumpScale ("Normal strength", Float) = 1
         _Smoothness ("Smoothness", Range(0, 1)) = 0.12
         _Lift ("Light it gives back to itself", Color) = (0.5, 0.45, 0.38, 0)
+        _Sun ("How much of the sun and sky it takes", Range(0, 1)) = 1
     }
 
     SubShader
@@ -26,6 +27,7 @@ Shader "YBR/OzOldWood"
             float _BumpScale;
             float _Smoothness;
             half4 _Lift;
+            float _Sun;
         CBUFFER_END
         TEXTURE2D(_BaseMap);
         SAMPLER(sampler_BaseMap);
@@ -110,14 +112,15 @@ Shader "YBR/OzOldWood"
                 data.shadowMask = half4(1, 1, 1, 1);
 
                 SurfaceData surface = (SurfaceData)0;
-                surface.albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).rgb * _BaseColor.rgb;
+                half3 own = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).rgb * _BaseColor.rgb;
+                surface.albedo = own * _Sun;
                 surface.smoothness = _Smoothness;
                 surface.occlusion = 1;
                 surface.alpha = 1;
 
                 half4 color = UniversalFragmentPBR(data, surface);
                 // After the lighting: added to the sky's light it did next to nothing on the shaded wall, where screen-space occlusion takes away nearly all of it.
-                color.rgb += surface.albedo * _Lift.rgb;
+                color.rgb += own * _Lift.rgb;
                 color.rgb = MixFog(color.rgb, input.fog);
                 return color;
             }

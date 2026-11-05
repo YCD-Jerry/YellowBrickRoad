@@ -1,6 +1,6 @@
 """Dorothy's house (ART-231, ART-219, sizes in tripo/HANDOFF_TO_MODELING_2026-11-04.md), and its door (ART-232). Every board, shingle, stone and brick is its own solid, so the outline and the shadows are real; one atlas.
-Blender (x, y, z) becomes Unity (-x, z, -y). So the door's wall is Blender +y (Unity -z), and the chimney at Unity (-2.7, +1.0) is Blender (+2.7, -1.0). That is on the left from the door's side, as on the old shell and on the Prologue's first page (ART-240); ART-231 has it on the right.
-Walls 7.2 x 6.2, wall 2.8, ridge 4.25, eave edge 2.64; door clear 1.2 wide, floor 0.25 to head 2.40; window 1.0 x 0.8, sill 1.10, its middle 0.3 towards the back wall; step 1.6 x 0.55, top 0.25.
+Blender (x, y, z) becomes Unity (-x, z, -y). So the door's wall is Blender +y (Unity -z), and the chimney at Unity (-2.7, -1.0) is Blender (+2.7, +1.0). That is on the left from the door's side and on the door's slope, as on the old shell and on the Prologue's first page (ART-240); ART-231 has it on the right.
+Walls 7.2 x 6.2, wall 2.8, ridge 4.25, eave edge 2.64; door clear 1.2 wide, floor 0.25 to head 2.128, the opening the Prologue and Chapter 1 really have (Ch0GrayboxBuilder.SealDoorway closes HS_'s hole, which goes to 2.40, down to that); window 1.0 x 0.8, sill 1.10, its middle 0.3 towards the back wall; step 1.6 x 0.55, top 0.25.
 The door's and windows' openings go right through. The shell has no back faces: indoors the HS_ walls are shown instead (HouseShellSwap).
 Run: blender -b --factory-startup --python house_v2.py -- <texture folder> --render <folder> | --export <folder>"""
 import json
@@ -17,10 +17,10 @@ from wood_props import Mesh, to_object, material, stage, shoot, clean
 HALF_X, HALF_Y = 3.6, 3.1
 WALL, RIDGE, FLOOR = 2.8, 4.25, 0.25
 EAVE_Y, EAVE_H, GABLE_X = 3.45, 2.64, 3.9
-DOOR_X, DOOR_TOP, JAMB, LINTEL = 0.6, 2.40, 0.14, 2.55
+DOOR_X, DOOR_TOP, JAMB, LINTEL = 0.6, 2.128, 0.14, 2.28
 WIN_Y, WIN_W, WIN_LOW, WIN_HIGH, WIN_FRAME = 0.3, 1.0, 1.1, 1.9, 0.17
 STEP_X, STEP_OUT = 0.8, 0.55
-CHIMNEY_X, CHIMNEY_Y, CHIMNEY_HALF, CHIMNEY_TOP = 2.7, 1.0, 0.35, 5.0
+CHIMNEY_X, CHIMNEY_Y, CHIMNEY_HALF, CHIMNEY_TOP = 2.7, -1.0, 0.35, 5.0
 TAN = (RIDGE - EAVE_H) / EAVE_Y
 REVEAL = 0.2
 POST = 0.22
@@ -157,10 +157,109 @@ class Kit:
             uvs = [tex(0.02, 0.0)] + [tex(0.0 if q[2] > 0 else 0.01, q[1] - v0) for q in col] + [tex(0.02, v1 - v0)]
             flip(cap if sign < 0 else cap[::-1], uvs if sign < 0 else uvs[::-1], False)
 
-    def nail(self, frame, u, v, w, r=0.0065):
-        spot = self.place("iron", 0.04, 0.04)
-        ids = [self.m.v(frame(u + du, v + dv, w)) for du, dv in ((-r, -r), (r, -r), (r, r), (-r, r))]
-        self.m.face(ids, [spot(0.0, 0.0), spot(0.02, 0.0), spot(0.02, 0.02), spot(0.0, 0.02)], smooth=False)
+    def log(self, frame, u0, u1, v0, v1, proud=0.0, bulge=0.075, back=-0.04, top=None, breaks=()):
+        """A whole log, its round face out and smooth-shaded, its grain along u. Its texture is one of the log strips, its top at the strip's top, so that the light and shade painted across a strip lie across the log. top(u), if given, cuts its upper edge (a gable's slope)."""
+        m = self.m
+        origin = np.array(frame(u0, v0, 0.0))
+        hand = np.dot(np.cross(np.array(frame(u0 + 1.0, v0, 0.0)) - origin, np.array(frame(u0, v0 + 1.0, 0.0)) - origin), np.array(frame(u0, v0, 1.0)) - origin)
+        seed = self.rng.uniform(0.0, 100.0)
+        low_edge, high_edge, face = wave(seed), wave(seed + 7.0), wave(seed + 13.0)
+        x0, y0, w, h = self.reg["log"]
+        sh = self.reg["log_strip"]
+        length = u1 - u0
+        ox = x0 + self.rng.uniform(2.0, w - length * self.ppm - 2.0)
+        ys = y0 + self.rng.randrange(h // sh) * sh
+        tex = lambda u, f: m.uv(ox + (u - u0) * self.ppm, ys + 1.0 + (1.0 - min(max(f, 0.0), 1.0)) * (sh - 3.0))
+        steps = max(2, int(length / 0.28))
+        cols = sorted({u0 + length * i / steps for i in range(steps + 1)} | {b for b in breaks if u0 + 1e-3 < b < u1 - 1e-3})
+        rows = 10
+
+        def flip(ids, uvs, smooth):
+            m.face(ids if hand > 0 else ids[::-1], uvs if hand > 0 else uvs[::-1], smooth=smooth)
+
+        grid = []
+        for u in cols:
+            a = v0 + 0.009 * low_edge(u)
+            b = v1 + 0.009 * high_edge(u)
+            if top is not None:
+                b = min(b, top(u) - 0.004)
+            b = max(b, a + 0.006)
+            scale = min(1.0, (b - a) / (v1 - v0)) ** 0.5
+            col = []
+            for r in range(rows + 1):
+                f = r / rows
+                rise = (1.0 - abs(2.0 * f - 1.0) ** 2.3) ** (1.0 / 2.3)
+                col.append((u, a + (b - a) * f, proud + bulge * scale * rise * (1.0 + 0.14 * face(u + f * 0.6))))
+            grid.append(col)
+        ids = [[m.v(frame(*p)) for p in col] for col in grid]
+        for i in range(len(cols) - 1):
+            for r in range(rows):
+                p = grid[i][r], grid[i + 1][r], grid[i + 1][r + 1], grid[i][r + 1]
+                flip([ids[i][r], ids[i + 1][r], ids[i + 1][r + 1], ids[i][r + 1]], [tex(q[0], (q[1] - v0) / (v1 - v0)) for q in p], True)
+        # Its long edges, back into the wall; its ends are behind the posts and jambs, closed for the look through a window.
+        foot = [[m.v(frame(col[0][0], col[0][1], back)), m.v(frame(col[-1][0], col[-1][1], back))] for col in grid]
+        for i in range(len(cols) - 1):
+            a, b = grid[i][0][0], grid[i + 1][0][0]
+            flip([foot[i][0], foot[i + 1][0], ids[i + 1][0], ids[i][0]], [tex(a, 0.0), tex(b, 0.0), tex(b, 0.02), tex(a, 0.02)], False)
+            flip([ids[i][-1], ids[i + 1][-1], foot[i + 1][1], foot[i][1]], [tex(a, 1.0), tex(b, 1.0), tex(b, 0.98), tex(a, 0.98)], False)
+        for k, sign in ((0, -1), (len(cols) - 1, 1)):
+            col = grid[k]
+            cap = [foot[k][0]] + ids[k] + [foot[k][1]]
+            uvs = [tex(col[0][0], 0.0)] + [tex(q[0] + 0.02 * (q[2] > 0), (q[1] - v0) / (v1 - v0)) for q in col] + [tex(col[0][0], 1.0)]
+            flip(cap if sign < 0 else cap[::-1], uvs if sign < 0 else uvs[::-1], False)
+
+    def facing(self, ids, pts, uvs, out, smooth):
+        """A face turned towards out, a vector in the same space as pts."""
+        n = np.cross(np.array(pts[1]) - np.array(pts[0]), np.array(pts[2]) - np.array(pts[0]))
+        if np.dot(n, out) < 0:
+            ids, uvs = ids[::-1], uvs[::-1]
+        self.m.face(ids, uvs, smooth=smooth)
+
+    def shingle(self, frame, a, b, s_head, s_butt, cut=0.0):
+        """A long thin shingle, a bent sheet with a thin edge: rising towards its butt, which curls up a little off the row below, leaving a line of shadow under it; a slight crown across it; its corners eased. Its head at the top of the texture's strip and its butt at the bottom. cut: where the ridge stops it, down from its head."""
+        m = self.m
+        x0_, y0_, w_, h_ = self.reg["shingle"]
+        rng = self.rng
+        # One tile of the strip to a shingle, however wide it is: its own tone, its dark edges at its own edges.
+        tile = self.reg["shingle_tile"]
+        ox = x0_ + rng.randrange(w_ // tile) * tile + 1.0
+        tile_w = (tile - 2.0) / (b - a)
+        thick = 0.024
+        twist = rng.uniform(-0.007, 0.007)
+        across = (0.0, 0.05, 0.28, 0.5, 0.72, 0.95, 1.0)
+        nu, ns = len(across) - 1, 6
+        t0 = max(cut, 0.0)
+        o = np.array(frame(a, s_head, 0.0))
+        along, down, out = np.array(frame(a + 1.0, s_head, 0.0)) - o, np.array(frame(a, s_head + 1.0, 0.0)) - o, np.array(frame(a, s_head, 1.0)) - o
+
+        def top(i, j):
+            f, t = across[i], t0 + (1.0 - t0) * j / ns
+            off = 2.0 * f - 1.0
+            # Only its corners eased: anything more and a row becomes fish scales.
+            s = s_head + (s_butt - s_head) * t - (0.02 if i in (0, nu) else 0.0) * t ** 10
+            return (a + (b - a) * f, s, 0.016 + 0.04 * t + 0.016 * t ** 6 + 0.006 * (1.0 - off * off) + twist * off * t), t
+
+        def uv(u, t):
+            return m.uv(ox + (u - a) * tile_w, y0_ + 1.0 + min(max(t, 0.0), 1.0) * (h_ - 3.0))
+
+        tops = [[top(i, j) for j in range(ns + 1)] for i in range(nu + 1)]
+        up = [[m.v(frame(*tops[i][j][0])) for j in range(ns + 1)] for i in range(nu + 1)]
+        low = [[m.v(frame(tops[i][j][0][0], tops[i][j][0][1], tops[i][j][0][2] - thick)) for j in range(ns + 1)] for i in range(nu + 1)]
+        world = lambda p: frame(*p)
+        for i in range(nu):
+            for j in range(ns):
+                q = tops[i][j], tops[i + 1][j], tops[i + 1][j + 1], tops[i][j + 1]
+                self.facing([up[i][j], up[i + 1][j], up[i + 1][j + 1], up[i][j + 1]], [world(p[0]) for p in q], [uv(p[0][0], p[1]) for p in q], out, True)
+                self.facing([low[i][j], low[i + 1][j], low[i + 1][j + 1], low[i][j + 1]], [world(p[0]) for p in q], [uv(p[0][0], 0.02) for p in q], -out, False)
+        # Its thin butt catches the light; its long edges are darker.
+        lip = lambda u, d: m.uv(ox + (u - a) * tile_w, y0_ + (0.62 + d) * (h_ - 3.0))
+        for i in range(nu):
+            p, q = tops[i][ns][0], tops[i + 1][ns][0]
+            self.facing([low[i][ns], low[i + 1][ns], up[i + 1][ns], up[i][ns]], [frame(p[0], p[1], p[2] - thick), frame(q[0], q[1], q[2] - thick), world(q), world(p)], [lip(p[0], 0.0), lip(q[0], 0.0), lip(q[0], 0.06), lip(p[0], 0.06)], down, False)
+        for i, sign in ((0, -1.0), (nu, 1.0)):
+            for j in range(ns):
+                p, q = tops[i][j][0], tops[i][j + 1][0]
+                self.facing([low[i][j], low[i][j + 1], up[i][j + 1], up[i][j]], [frame(p[0], p[1], p[2] - thick), frame(q[0], q[1], q[2] - thick), world(q), world(p)], [uv(p[0] + 0.01, tops[i][j][1] * 0.6), uv(p[0] + 0.01, tops[i][j + 1][1] * 0.6), uv(p[0], tops[i][j + 1][1] * 0.6), uv(p[0], tops[i][j][1] * 0.6)], along * sign, False)
 
     def tone(self):
         r = self.rng.random()
@@ -220,7 +319,17 @@ def outline(u, u1, v, v1, gable):
     return [p for i, p in enumerate(shape) if abs(p[0] - shape[i - 1][0]) + abs(p[1] - shape[i - 1][1]) > 0.003]
 
 
+def courses(k, stops):
+    """The logs' heights, a little uneven, their joints at the heights given: a course that ends at an opening's head or sill leaves no strip of log above or below it. stops: (height, how many logs up to it)."""
+    out = []
+    for (v0, _), (v1, n) in zip(stops, stops[1:]):
+        edges = [v0 + (v1 - v0) * i / n + (k.rng.uniform(-0.018, 0.018) if 0 < i < n else 0.0) for i in range(n + 1)]
+        out += list(zip(edges, edges[1:]))
+    return out
+
+
 def wall_boards(k, frame, half, gable, door=False, window_at=None):
+    """Whole logs, one to a course, from corner to corner: an opening is the only thing that stops one, and the courses run on at the same height on its far side."""
     rng = k.rng
     over = not gable
     holes = []
@@ -228,49 +337,34 @@ def wall_boards(k, frame, half, gable, door=False, window_at=None):
         holes.append((-DOOR_X - JAMB + 0.01, DOOR_X + JAMB - 0.01, 0.0, LINTEL))
     if window_at is not None:
         holes.append((window_at - WIN_W / 2 - WIN_FRAME + 0.01, window_at + WIN_W / 2 + WIN_FRAME - 0.01, WIN_LOW - WIN_FRAME, WIN_HIGH + WIN_FRAME))
-    v = FLOOR + PLINTH
-    while v < (RIDGE - 0.04 if gable else WALL):
-        v1 = v + rng.uniform(0.23, 0.285)
+    foot = FLOOR + PLINTH
+    if door:
+        stops = [(foot, 0), (LINTEL, 7), (WALL, 2)]
+    elif window_at is not None:
+        stops = [(foot, 0), (WIN_LOW - WIN_FRAME, 2), (WIN_HIGH + WIN_FRAME, 4), (WALL, 3), (RIDGE - 0.04, 5)]
+    else:
+        stops = [(foot, 0), (WALL, 9)] if not gable else [(foot, 0), (WALL, 9), (RIDGE - 0.04, 5)]
+    for v, v1 in courses(k, stops):
         lo, hi = -half + POST - 0.03, half - POST + 0.03
         if gable and v > WALL:
             reach = HALF_Y - (v - WALL) / TAN
             lo, hi = max(lo, -reach), min(hi, reach)
         if hi - lo < 0.02:
             break
-        cut = [(a, b) for a, b, h0, h1 in holes if v < h1 and v1 > h0]
-        spans = [(a, b, v, v1) for a, b in subtract(lo, hi, cut)]
-        for a, b, h0, h1 in holes:
-            if v < h1 and v1 > h0:
-                # What of this course stays above and below the opening.
-                if v1 > h1 + 0.02:
-                    spans.append((a, b, h1, v1))
-                if v < h0 - 0.02:
-                    spans.append((a, b, v, h0))
-        for a, b, v0, v2 in spans:
-            k.solid(frame, outline(a, b, v0, v2, gable), -0.09, -0.03, "gap", chamfer=0.0)
-            # Long boards, the wall's whole run where it can; a joint now and then, not one in every course, or it reads as brickwork.
-            joints = []
-            if b - a > 2.4 and rng.random() < 0.4:
-                joints = [rng.uniform(a + 0.9, b - 0.9)]
-            edges = [a] + joints + [b]
-            for s0, s1 in zip(edges, edges[1:]):
-                top = (lambda x: gable_top(x)) if gable else None
-                reach2 = HALF_Y - (v2 - WALL) / TAN if gable and v2 > WALL else None
-                breaks = (reach2, -reach2, 0.0) if reach2 is not None else ()
-                k.hewn(frame, s0 + 0.004, s1 - 0.004, v0 + 0.004, v2 - 0.009, k.tone(), proud=rng.uniform(-0.004, 0.006), bulge=rng.uniform(0.026, 0.04), top=top, breaks=breaks)
-                if not gable or v2 < gable_top(s0 + 0.2) - 0.05:
-                    for x in (s0 + 0.05, s1 - 0.05):
-                        if not gable or v2 < gable_top(x) - 0.05:
-                            k.nail(frame, x, v0 + (v2 - v0) * 0.32, 0.03)
-                            k.nail(frame, x, v0 + (v2 - v0) * 0.7, 0.03)
-        v = v1
-    # The plinth along the foot, the corner posts over the boards' ends. The front and back walls' run past the corner; the gable walls' stop against them.
+        cut = [(a, b) for a, b, h0, h1 in holes if v < h1 - 0.03 and v1 > h0 + 0.03]
+        for a, b in subtract(lo, hi, cut):
+            k.solid(frame, outline(a, b, v, v1, gable), -0.09, -0.03, "gap", chamfer=0.0)
+            top = gable_top if gable else None
+            reach2 = HALF_Y - (v1 - WALL) / TAN if gable and v1 > WALL else None
+            breaks = (reach2, -reach2, 0.0) if reach2 is not None else ()
+            k.log(frame, a, b, v + 0.006, v1 - 0.006, proud=rng.uniform(-0.005, 0.007), bulge=rng.uniform(0.066, 0.085), top=top, breaks=breaks)
+    # The plinth along the foot, the corner posts over the logs' ends. The front and back walls' run past the corner; the gable walls' stop against them.
     ends = half + 0.05 if over else half
     for a, b in subtract(-ends, ends, [(-DOOR_X - JAMB, DOOR_X + JAMB)] if door else []):
-        k.hewn(frame, a, b, FLOOR - 0.01, FLOOR + PLINTH, "mid", proud=0.022, bulge=0.028, back=0.0 if over else -0.03, wander=0.005)
+        k.hewn(frame, a, b, FLOOR - 0.01, FLOOR + PLINTH, "mid", proud=0.06, bulge=0.04, back=0.0 if over else -0.03, wander=0.005)
     ends = half + 0.06 if over else half
     for u0, u1 in ((-ends, -half + POST), (half - POST, ends)):
-        k.hewn(upright(frame), FLOOR + PLINTH - 0.01, WALL, u0, u1, "pale", proud=0.018, bulge=0.042, back=0.0 if over else -0.03, wander=0.006)
+        k.hewn(upright(frame), FLOOR + PLINTH - 0.01, WALL, u0, u1, "pale", proud=0.062, bulge=0.042, back=0.0 if over else -0.03, wander=0.006)
 
 
 def doorway(k):
@@ -278,8 +372,8 @@ def doorway(k):
     r = k.rng
     head = DOOR_TOP
     for u0, u1 in ((-DOOR_X - JAMB, -DOOR_X), (DOOR_X, DOOR_X + JAMB)):
-        k.hewn(upright(f), FLOOR - 0.01, head, u0, u1, "pale", proud=0.02, bulge=0.04, back=-REVEAL, wander=0.0)
-    k.hewn(f, -DOOR_X - JAMB - 0.1, DOOR_X + JAMB + 0.1, head, LINTEL + 0.03, "pale", proud=0.05, bulge=0.04, back=-REVEAL, wander=0.004)
+        k.hewn(upright(f), FLOOR - 0.01, head, u0, u1, "pale", proud=0.062, bulge=0.04, back=-REVEAL, wander=0.0)
+    k.hewn(f, -DOOR_X - JAMB - 0.1, DOOR_X + JAMB + 0.1, head, LINTEL + 0.03, "pale", proud=0.095, bulge=0.04, back=-REVEAL, wander=0.004)
     # The threshold board.
     k.solid(f, [(-DOOR_X, FLOOR - 0.04), (DOOR_X, FLOOR - 0.04), (DOOR_X, FLOOR + 0.008), (-DOOR_X, FLOOR + 0.008)], -REVEAL, 0.05, "light", chamfer=0.006)
     # The step: three thick boards on top, two along its face and its ends, standing on the ground.
@@ -305,13 +399,13 @@ def window(k, frame, c):
     u0, u1 = c - WIN_W / 2, c + WIN_W / 2
     v0, v1 = WIN_LOW, WIN_HIGH
     F = WIN_FRAME
-    k.hewn(upright(frame), v0, v1, u0 - F, u0, "pale", proud=0.012, bulge=0.04, back=-REVEAL, wander=0.0)
-    k.hewn(upright(frame), v0, v1, u1, u1 + F, "pale", proud=0.012, bulge=0.04, back=-REVEAL, wander=0.0)
-    k.hewn(frame, u0 - F - 0.07, u1 + F + 0.07, v1, v1 + F + 0.03, "pale", proud=0.04, bulge=0.04, back=-REVEAL, wander=0.004)
-    k.hewn(frame, u0 - F - 0.09, u1 + F + 0.09, v0 - F, v0, "pale", proud=0.07, bulge=0.035, back=-REVEAL, wander=0.004)
+    k.hewn(upright(frame), v0, v1, u0 - F, u0, "pale", proud=0.062, bulge=0.04, back=-REVEAL, wander=0.0)
+    k.hewn(upright(frame), v0, v1, u1, u1 + F, "pale", proud=0.062, bulge=0.04, back=-REVEAL, wander=0.0)
+    k.hewn(frame, u0 - F - 0.07, u1 + F + 0.07, v1, v1 + F + 0.03, "pale", proud=0.09, bulge=0.04, back=-REVEAL, wander=0.004)
+    k.hewn(frame, u0 - F - 0.09, u1 + F + 0.09, v0 - F, v0, "pale", proud=0.12, bulge=0.035, back=-REVEAL, wander=0.004)
     # Its bars: four panes, the glass is the scene's.
     for u_a, u_b, v_a, v_b in (((u0 + u1) / 2 - 0.022, (u0 + u1) / 2 + 0.022, v0, v1), (u0, u1, (v0 + v1) / 2 - 0.022, (v0 + v1) / 2 + 0.022)):
-        k.solid(frame, [(u_a, v_a), (u_b, v_a), (u_b, v_b), (u_a, v_b)], -0.09, -0.04, "pale", chamfer=0.006)
+        k.solid(frame, [(u_a, v_a), (u_b, v_a), (u_b, v_b), (u_a, v_b)], -0.09, -0.04, "dark", chamfer=0.006)
 
 
 def stone(u0, v0, u1, v1, r):
@@ -340,41 +434,30 @@ def roof(k):
     slope_len = (EAVE_Y ** 2 + (RIDGE - EAVE_H) ** 2) ** 0.5
     ny, nz = (RIDGE - EAVE_H) / slope_len, EAVE_Y / slope_len    # the +y slope's outward normal
     dy, dz = EAVE_Y / slope_len, -(RIDGE - EAVE_H) / slope_len   # down the slope
-    rows = 7
+    rows = 8
     expo = slope_len / rows
-    x0_, y0_, w_, h_ = k.reg["shingle"]
     for side in (1.0, -1.0):
         # u along the eave, s down the slope from the ridge, w out of the roof.
         def frame(u, s, w, side=side):
             return (-u * side, side * (dy * s + ny * w), RIDGE + dz * s + nz * w)
 
-        # A shingle's outline runs up the slope, so that its lean thins it towards its head.
-        shingle = lambda u, v, w, f=frame: f(u, -v, w)
         frame_edge = GABLE_X + 0.02
         k.solid(frame, [(-GABLE_X, 0.0), (GABLE_X, 0.0), (GABLE_X, slope_len), (-GABLE_X, slope_len)], -0.1, 0.0, "dark", chamfer=0.0, grain_v=True, closed=True)
 
-        def lay(a, b, s_butt, s_head, j0, j1):
-            """One thick shingle. Its head is at the top of the texture's strip and its butt at the bottom, whichever piece of the strip it gets, so that each row shows dark above and bright below."""
-            ox = x0_ + rng.uniform(2.0, w_ - 2.0 - (b - a) * k.ppm - 2.0)
-            head = max(s_head, 0.0)
-            tex = lambda u, v: k.m.uv(ox + (u - a) * k.ppm, y0_ + min(max((-v - s_head) / (s_butt - s_head), 0.0), 1.0) * (h_ - 1))
-            # Its butt is sawn end grain: one tone, not the split grain running across it, which read as a row of striped cylinders.
-            edge_tex = lambda u, v: k.m.uv(ox + (u - a) * k.ppm * 0.12, y0_ + 0.42 * (h_ - 1) + min(max((v + s_butt) * k.ppm * 0.4, 0.0), 0.15 * (h_ - 1)))
-            ease = min(0.03, (b - a) * 0.2)
-            pts = [(a + ease, -s_butt - j0), (b - ease, -s_butt - j1), (b, -s_butt - j1 + ease), (b, -head), (a, -head), (a, -s_butt - j0 + ease)]
-            k.solid(shingle, pts, 0.0, rng.uniform(0.108, 0.124), "mid", chamfer=0.011, grain_v=True, lean=0.09, closed=True, tex=tex, side_tex=edge_tex)
-
+        # Regular rows, each one's joints over the middles of the last's, every butt on the row's line.
         for r in range(rows):
-            s_butt = expo * (r + 1) + (0.07 if r == rows - 1 else 0.015)
+            s_butt = expo * (r + 1) + (0.07 if r == rows - 1 else 0.012)
             s_head = s_butt - expo * 1.45
-            u = -frame_edge + (rng.uniform(0.15, 0.3) if r % 2 else 0.0)
-            if r % 2:
-                lay(-frame_edge, u - 0.012, s_butt, s_head, 0.0, 0.0)
+            cut = max(0.0, -s_head / (s_butt - s_head))
+            u = -frame_edge - (0.22 if r % 2 else 0.0)
             while u < frame_edge:
-                u1 = min(u + rng.uniform(0.3, 0.6), frame_edge)
-                if frame_edge - u1 < 0.18:
+                u1 = u + rng.uniform(0.38, 0.5)
+                if frame_edge - u1 < 0.2:
                     u1 = frame_edge
-                lay(u + 0.012, u1 - 0.012, s_butt, s_head, rng.uniform(-0.02, 0.02), rng.uniform(-0.02, 0.02))
+                a, b = max(u, -frame_edge) + 0.009, min(u1, frame_edge) - 0.009
+                if b - a > 0.05:
+                    jog = rng.uniform(-0.006, 0.006)
+                    k.shingle(frame, a, b, s_head + jog, s_butt + jog, cut=cut)
                 u = u1
         # The fascia along the eave, a heavy board.
         fascia = walls_frame(0.0, side * EAVE_Y, 0.0, side)
@@ -395,20 +478,21 @@ def roof(k):
         depth = EAVE_Y + 0.05 - HALF_Y
         for i in range(n_r):
             x = -GABLE_X + 0.2 + i * (2 * GABLE_X - 0.4) / (n_r - 1)
-            if side > 0 and abs(x) < 0.95:
-                continue
-            k.solid(end, stone(x - 0.05, EAVE_H - 0.3, x + 0.05, EAVE_H - 0.17, 0.024), -depth, 0.0, "mid", chamfer=0.01)
+            k.solid(end, stone(x - 0.06, EAVE_H - 0.3, x + 0.06, EAVE_H - 0.17, 0.042), -depth, 0.0, "mid", chamfer=0.012)
     # The ridge: two heavy boards meeting over the top.
     for side in (1.0, -1.0):
         def fr(u, s, w, side=side):
             return (-u * side, side * (dy * s + ny * w), RIDGE + dz * s + nz * w)
-        k.solid(fr, [(-GABLE_X, 0.0), (GABLE_X, 0.0), (GABLE_X, 0.25), (-GABLE_X, 0.25)], 0.05, 0.135, "mid", chamfer=0.016)
+        k.solid(fr, [(-GABLE_X, 0.0), (GABLE_X, 0.0), (GABLE_X, 0.25), (-GABLE_X, 0.25)], 0.05, 0.105, "mid", chamfer=0.014)
     # The barge boards on the gables, thick against the sky, along each rafter line; a beam's end under each.
     for sx in (1.0, -1.0):
         for side in (1.0, -1.0):
             def fb(u, v, w, sx=sx, side=side):
                 return (sx * (GABLE_X - 0.01 + w), side * u, v)
-            k.solid(fb, [(EAVE_Y + 0.01, EAVE_H - 0.2), (0.0, RIDGE - 0.21), (0.0, RIDGE + 0.15), (EAVE_Y + 0.01, EAVE_H + 0.14)], -0.08, 0.05, "mid", chamfer=0.018, closed=True)
+            # Its grain along its own length, down the slope.
+            patch = k.place("mid", slope_len + 0.1, 0.45)
+            along = lambda u, v: patch((EAVE_Y + 0.01 - u) * dy + (v - EAVE_H) * (-dz), 0.2 + (EAVE_Y + 0.01 - u) * dz + (v - EAVE_H) * dy)
+            k.solid(fb, [(EAVE_Y + 0.01, EAVE_H - 0.2), (0.0, RIDGE - 0.21), (0.0, RIDGE + 0.115), (EAVE_Y + 0.01, EAVE_H + 0.105)], -0.08, 0.05, "mid", chamfer=0.018, closed=True, tex=along)
         beam = walls_frame(sx * (GABLE_X - 0.09), 0.0, sx, 0.0)
         for y in (-1.75, 0.0, 1.75):
             z = RIDGE - abs(y) * TAN - 0.14
@@ -432,7 +516,7 @@ def chimney(k):
     rng = k.rng
     cx, cy = CHIMNEY_X, -CHIMNEY_Y
     half = CHIMNEY_HALF
-    low = RIDGE - CHIMNEY_Y * TAN - 0.3
+    low = RIDGE - abs(CHIMNEY_Y) * TAN - 0.3
     cap_at = CHIMNEY_TOP - 0.2
     faces = (walls_frame(cx, cy + half, 0.0, 1.0), walls_frame(cx, cy - half, 0.0, -1.0), walls_frame(cx + half, cy, 1.0, 0.0), walls_frame(cx - half, cy, -1.0, 0.0))
     for f in faces:
@@ -533,9 +617,9 @@ def house(tex):
 
 
 def door(tex):
-    """The leaf, 1.23 x 2.17 x 0.06 (ART-232): six boards, two battens with rivets, two strap hinges, a ring. Origin at its foot on the hinge edge, in the middle of its thickness; it runs towards Unity +x (Blender -x); the outside to Blender +y."""
+    """The leaf, 1.198 x 1.878 x 0.06, the size Ch0GrayboxBuilder gives the door now (k_DoorLeafWidth, k_DoorLeafHeight), not ART-232's 1.23 x 2.17: six boards, two battens with rivets, two strap hinges, a ring. Origin at its foot on the hinge edge, in the middle of its thickness, as HS_Door's; it runs towards Unity +x (Blender -x); the outside to Blender +y."""
     k = Kit(tex)
-    W_, H_, T = 1.23, 2.17, 0.03
+    W_, H_, T = 1.198, 1.878, 0.03
     f = lambda u, v, w: (-u, w, v)
     b = lambda u, v, w: (-(W_ - u), -w, v)
     for fr in (f, b):
@@ -555,20 +639,19 @@ def door(tex):
         for j in range(8):
             k.m.face([ring[j], ring[(j + 1) % 8], tip], [uv[j], uv[(j + 1) % 8], t_(0.02, 0.02)], smooth=False)
 
-    # Battens, outside and in; a brace on the inside.
-    for fr, v0 in ((f, 0.2), (f, 1.87), (b, 0.2), (b, 1.87)):
+    # Battens, outside and in.
+    for fr, v0 in ((f, 0.18), (f, H_ - 0.3), (b, 0.18), (b, H_ - 0.3)):
         k.solid(fr, [(0.0, v0), (W_, v0), (W_, v0 + 0.12), (0.0, v0 + 0.12)], T - 0.003, T + 0.026, "mid", chamfer=0.008)
         for i in range(6):
             rivet(fr, 0.07 + i * (W_ - 0.14) / 5, v0 + 0.06, T + 0.026)
-    k.solid(b, [(0.12, 0.32), (0.26, 0.32), (W_ - 0.12, 1.87), (W_ - 0.26, 1.87)], T - 0.003, T + 0.016, "mid", chamfer=0.005)
     # Strap hinges with a point, their plates on the frame side; a ring in its plate at the latch.
-    for v in (0.5, 1.72):
+    for v in (0.42, H_ - 0.42):
         k.solid(f, [(0.0, v - 0.03), (0.6, v - 0.03), (0.68, v), (0.6, v + 0.03), (0.0, v + 0.03)], T - 0.002, T + 0.01, "iron", chamfer=0.003)
         for i in range(4):
             rivet(f, 0.1 + i * 0.16, v, T + 0.01, 0.01)
         k.solid(f, [(-0.015, v - 0.11), (0.03, v - 0.11), (0.03, v + 0.11), (-0.015, v + 0.11)], T - 0.002, T + 0.022, "iron", chamfer=0.004)
-    k.solid(f, [(W_ - 0.13, 0.94), (W_ - 0.05, 0.94), (W_ - 0.05, 1.06), (W_ - 0.13, 1.06)], T - 0.002, T + 0.008, "iron", chamfer=0.002)
-    rc = np.array((-(W_ - 0.09), T + 0.03, 0.91))
+    k.solid(f, [(W_ - 0.13, 0.84), (W_ - 0.05, 0.84), (W_ - 0.05, 0.96), (W_ - 0.13, 0.96)], T - 0.002, T + 0.008, "iron", chamfer=0.002)
+    rc = np.array((-(W_ - 0.09), T + 0.03, 0.81))
     tube_r, ring_r, around, sides = 0.009, 0.05, 20, 6
     rows = []
     for i in range(around):

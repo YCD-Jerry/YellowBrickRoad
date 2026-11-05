@@ -87,35 +87,83 @@ UNDER = [(0.0, (0.25, 0.17, 0.11)), (0.5, (0.38, 0.27, 0.18)), (1.0, (0.5, 0.38,
 WORN = [(0.0, (0.44, 0.35, 0.26)), (0.5, (0.54, 0.44, 0.33)), (1.0, (0.66, 0.56, 0.44))]
 UNDER_WARM = [(0.0, (0.27, 0.17, 0.09)), (0.5, (0.42, 0.28, 0.16)), (1.0, (0.55, 0.39, 0.25))]
 WORN_WARM = [(0.0, (0.5, 0.36, 0.22)), (0.5, (0.63, 0.48, 0.31)), (1.0, (0.76, 0.62, 0.44))]
-for name, under, worn, amount, h_ in (("light", UNDER, WORN, 0.48, 620), ("mid", UNDER, WORN, 0.42, 620), ("dark", UNDER, WORN, 0.34, 420), ("pale", UNDER_WARM, WORN_WARM, 0.55, 420)):
+for name, under, worn, amount, h_ in (("light", UNDER, WORN, 0.48, 300), ("mid", UNDER, WORN, 0.42, 420), ("dark", UNDER, WORN, 0.34, 300), ("pale", UNDER_WARM, WORN_WARM, 0.55, 420)):
     c, h2 = old_wood(h_, under, worn, amount, 14)
-    put(name, c * (1.0 if name == "pale" else 0.93), h2)
+    put(name, c * (0.82 if name == "pale" else 0.93), h2)
+
+
+def log_strip(sh):
+    """One log, its top at the strip's top: dark bark with long flakes of it gone, bare pale wood under them, mostly on its upper half; long checks; a few knots. The light that a log holds is painted in too, as on the old shell: bright along its upper shoulder, falling away under its belly, near black where it meets the next."""
+    f = np.linspace(0, 1, sh, dtype=np.float32)[:, None]
+    streak = noise((sh, W), (1.6, 120))
+    fine = noise((sh, W), (0.6, 30))
+    broad = noise((sh, W), (18, 300))
+    bark = ramp(np.clip(0.5 + 0.1 * streak + 0.07 * fine + 0.14 * broad, 0, 1), [(0.0, (0.3, 0.21, 0.14)), (0.5, (0.45, 0.33, 0.23)), (1.0, (0.57, 0.45, 0.33))])
+    bias = 0.85 * np.exp(-(((f - 0.34) / 0.3) ** 2)) - 0.35
+    field = 0.8 * noise((sh, W), (6.5, 75)) + 0.32 * noise((sh, W), (2.2, 25)) + 0.1 * fine + bias
+    flake = smooth(0.5, 0.56, field)
+    bare = ramp(np.clip(0.5 + 0.2 * streak + 0.12 * fine + 0.1 * broad, 0, 1), [(0.0, (0.47, 0.36, 0.25)), (0.5, (0.54, 0.42, 0.3)), (1.0, (0.62, 0.5, 0.37))])
+    c = bark * (1 - flake[..., None]) + bare * flake[..., None]
+    # The bark's torn edge round a flake, darker than either.
+    ring = np.clip(gaussian_filter(flake, 1.5) - flake, 0, 1)
+    c = c * (1 - np.clip(ring * 1.6, 0, 0.6))[..., None]
+    pores = np.clip((noise((sh, W), (0.6, 7)) - 1.8) / 0.5, 0, 1)
+    checks = smooth(1.8, 2.3, noise((sh, W), (0.9, 130))) + 0.6 * smooth(2.0, 2.5, noise((sh, W), (0.6, 40)))
+    dark = np.clip(0.3 * pores + checks, 0, 0.92)[..., None]
+    c = c * (1 - dark) + np.array((0.07, 0.05, 0.035), dtype=np.float32) * dark
+    h_ = 0.5 + 0.07 * streak + 0.05 * fine - 0.1 * flake - 0.16 * pores - 0.65 * checks
+    yy, xx = np.mgrid[0:sh, 0:W].astype(np.float32)
+    for _ in range(9):
+        kx, ky, kr = rng.uniform(0, W), rng.uniform(sh * 0.25, sh * 0.75), rng.uniform(4, 10)
+        x0, x1, y0_, y1 = int(max(kx - kr * 4, 0)), int(min(kx + kr * 4, W)), int(max(ky - kr * 4, 0)), int(min(ky + kr * 4, sh))
+        d = np.hypot((xx[y0_:y1, x0:x1] - kx) / 1.5, yy[y0_:y1, x0:x1] - ky) / kr
+        rings = (0.5 + 0.5 * np.sin(d * 8.0))[..., None]
+        a = np.clip(1.5 - d, 0, 1)[..., None] * 0.85
+        c[y0_:y1, x0:x1] = c[y0_:y1, x0:x1] * (1 - a) + (np.array((0.13, 0.085, 0.05), dtype=np.float32) * (1 - rings) + np.array((0.36, 0.25, 0.15), dtype=np.float32) * rings) * a
+        h_[y0_:y1, x0:x1] -= (a[..., 0] * 0.25)
+    # This game's grading deepens every dark, so these stay gentle: the groove's real depth does the rest.
+    held = (0.6 + 0.4 * smooth(0.0, 0.11, f)) * (1 + 0.12 * np.exp(-(((f - 0.25) / 0.16) ** 2))) * (1 - 0.3 * smooth(0.55, 1.0, f)) * (1 - 0.4 * smooth(0.89, 1.0, f))
+    return c * held[..., None], h_
+
+
+LOG_STRIP = 110
+LOGS = 10
+pieces = [log_strip(LOG_STRIP) for _ in range(LOGS)]
+put("log", np.vstack([p[0] for p in pieces]), np.vstack([p[1] for p in pieces]))
+regions["log_strip"] = LOG_STRIP
 
 # Shingles: split wood, its grain along y; each is mapped so that its head is at the region's top and its butt at the bottom. The head lies in the shade of the row above and the butt in the sun.
 yy = np.linspace(0, 1, SHINGLE_H, dtype=np.float32)[:, None]
-split = noise((SHINGLE_H, W), (70, 2.2))
-fine = noise((SHINGLE_H, W), (30, 0.7))
-tone = noise((SHINGLE_H, W), (120, 90))
-t = np.clip(0.5 + 0.16 * split + 0.1 * fine + 0.2 * tone, 0, 1)
+split = noise((SHINGLE_H, W), (70, 5))
+fine = noise((SHINGLE_H, W), (30, 1.4))
+tone = noise((SHINGLE_H, W), (120, 70))
+t = np.clip(0.5 + 0.1 * split + 0.07 * fine + 0.24 * tone, 0, 1)
 c = ramp(t, [(0.0, (0.3, 0.21, 0.13)), (0.5, (0.54, 0.4, 0.27)), (1.0, (0.76, 0.61, 0.44))])
 wear = smooth(0.3, 0.9, 0.7 * noise((SHINGLE_H, W), (60, 14)) + 0.4 * fine)[..., None]
 c = c * (1 - wear * 0.6) + np.array((0.68, 0.57, 0.44), dtype=np.float32) * wear * 0.6
-shade = 0.32 + 0.68 * smooth(0.02, 0.72, yy)
+shade = 0.5 + 0.5 * smooth(0.02, 0.8, yy)
 c = c * shade[..., None]
+# Tiles: each shingle has one to itself, so that it differs from the next in tone and its edges fall dark.
+TILE = 170
+tiles = rng.uniform(0.8, 1.04, W // TILE + 1)
+across = np.arange(W, dtype=np.float32)
+edge = np.minimum(across % TILE, TILE - 1 - across % TILE)
+c = c * (tiles[(across // TILE).astype(int)] * (0.62 + 0.38 * smooth(0.0, 9.0, edge)))[None, :, None] * np.array((1.0, 0.9, 0.8), dtype=np.float32)
+regions["shingle_tile"] = TILE
 cracks = smooth(1.7, 2.3, noise((SHINGLE_H, W), (50, 0.9)))[..., None]
 c = c * (1 - cracks * 0.8) + np.array((0.06, 0.04, 0.03), dtype=np.float32) * cracks * 0.8
 put("shingle", c, 0.5 + 0.1 * split + 0.05 * fine - 0.5 * cracks[..., 0])
 
 # Stone: pale and rough, tan and grey, speckled.
-for name, stops in (("stone_a", [(0.0, (0.42, 0.36, 0.28)), (0.5, (0.66, 0.58, 0.46)), (1.0, (0.82, 0.74, 0.6))]), ("stone_b", [(0.0, (0.34, 0.3, 0.24)), (0.5, (0.54, 0.48, 0.39)), (1.0, (0.7, 0.63, 0.52))])):
-    a = noise((260, W), (10, 14))
-    b = noise((260, W), (1.2, 1.2))
+for name, stops in (("stone_a", [(0.0, (0.34, 0.28, 0.21)), (0.5, (0.52, 0.44, 0.33)), (1.0, (0.65, 0.56, 0.43))]), ("stone_b", [(0.0, (0.28, 0.24, 0.18)), (0.5, (0.43, 0.37, 0.28)), (1.0, (0.56, 0.48, 0.37))])):
+    a = noise((230, W), (10, 14))
+    b = noise((230, W), (1.2, 1.2))
     t = np.clip(0.5 + 0.2 * a + 0.16 * b, 0, 1)
     put(name, ramp(t, stops), 0.5 + 0.2 * a + 0.13 * b)
 
 # Brick: orange-red, burnt in places, a little rough.
-a = noise((260, W), (12, 16))
-b = noise((260, W), (1.0, 1.0))
+a = noise((230, W), (12, 16))
+b = noise((230, W), (1.0, 1.0))
 t = np.clip(0.5 + 0.22 * a + 0.13 * b, 0, 1)
 put("brick", ramp(t, [(0.0, (0.34, 0.11, 0.05)), (0.5, (0.64, 0.24, 0.1)), (1.0, (0.86, 0.42, 0.18))]), 0.5 + 0.12 * a + 0.14 * b)
 

@@ -4,8 +4,8 @@ import os
 import shutil
 import time
 
-OUT = "D:/GameDev/_wip/props_out/"
-TEX = "C:/Users/ycd_1/AppData/Local/Temp/claude/D--GameDev-YellowBrickRoad/621df456-172a-4db7-98f2-036233dfa999/scratchpad/housetex/"
+OUT = "D:/GameDev/_wip/house_v3_out/"
+TEX = "D:/GameDev/_wip/house_v3_tex/"
 ART = "D:/GameDev/YellowBrickRoad/Assets/_Project/Art/Environment/Ch0/"
 for src, dst in (
     (OUT + "SM_HouseV2.fbx", ART + "SM_HouseV2.fbx"),
