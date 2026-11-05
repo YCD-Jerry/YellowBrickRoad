@@ -55,7 +55,11 @@ namespace YBR.Narrative
                 }
                 m_Fight = Fight.None;
                 if (!m_Crows.Failed)
+                {
+                    // The last of them, away over the waste.
+                    StartCoroutine(CrowsGoing(5));
                     break;
+                }
                 EndSteering();
                 m_Hud.Say(null, L("ch7_narr_crows_again"), 2.5f);
                 yield return m_Hud.FadeTo(1f, 0.5f);

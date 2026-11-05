@@ -26,6 +26,7 @@ namespace YBR.UI
             public RawImage Icon;
             public LocalizedTMP Name;
             public LocalizedTMP Line;
+            public LocalizedTMP Use;
             public float Y;
         }
 
@@ -38,6 +39,7 @@ namespace YBR.UI
         float m_ShownAt = -1f;
         TMP_FontAsset m_Font;
         RectTransform m_Card;
+        Action m_Close;
 
         /// <summary>Builds the page beside the settings page; <paramref name="close"/> is what Back does.</summary>
         public static BagPage Create(SettingsPanel settings, Transform parent, Action close)
@@ -55,6 +57,7 @@ namespace YBR.UI
 
         void Build(SettingsPanel settings, Action close)
         {
+            m_Close = close;
             m_Group = gameObject.AddComponent<CanvasGroup>();
             m_Card = new GameObject("BagCard", typeof(RectTransform)).GetComponent<RectTransform>();
             m_Card.SetParent(transform, false);
@@ -118,6 +121,15 @@ namespace YBR.UI
             row.Line.Text.enableAutoSizing = true;
             row.Line.Text.fontSizeMin = 22f;
             row.Line.Text.fontSizeMax = 28f;
+            // Only the pail has a use (N-170). A word, no plate; it swells a little under the pointer, as the menu's words do.
+            row.Use = Label("Use", new Vector2(1520f, y - 26f), new Vector2(120f, 60f), 36f, TextAlignmentOptions.Midline);
+            row.Use.Text.raycastTarget = true;
+            row.Use.Set(Loc.Get(Loc.UI, "bag_use"));
+            var use = row.Use.gameObject.AddComponent<Button>();
+            use.transition = Selectable.Transition.None;
+            use.onClick.AddListener(() => UseWater(row));
+            row.Use.gameObject.AddComponent<SwellsUnderPointer>();
+            row.Use.gameObject.SetActive(false);
             return row;
         }
 
@@ -151,6 +163,22 @@ namespace YBR.UI
             var image = rect.gameObject.AddComponent<Image>();
             image.color = k_Ink;
             image.raycastTarget = false;
+        }
+
+        void UseWater(Row row)
+        {
+            switch (BattleBag.UseWater())
+            {
+                case BattleBag.WaterUse.Thrown:
+                    m_Close();
+                    break;
+                case BattleBag.WaterUse.TooFar:
+                    row.Line.Set(Loc.Get(Loc.UI, "bag_water_too_far"));
+                    break;
+                default:
+                    row.Line.Set(Loc.Get(Loc.UI, "bag_water_later"));
+                    break;
+            }
         }
 
         public void Show()
@@ -199,6 +227,7 @@ namespace YBR.UI
                 row.Name.Text.alpha = held ? 1f : 0.45f;
                 // An empty row has one line: level with its ring, not above it.
                 ((RectTransform)row.Name.transform).anchoredPosition = new Vector2(1260f, -(held ? row.Y - 26f : row.Y));
+                row.Use.gameObject.SetActive(id == Bag.WaterBucket);
                 if (held)
                     row.Line.Set(Loc.Get(Loc.UI, "bag_" + id + "_line"));
                 else
@@ -209,6 +238,22 @@ namespace YBR.UI
             int emeralds = Emeralds.Count;
             m_EmeraldCount.Set(Loc.Get(Loc.UI, "bag_emeralds"), s => string.Format(s, emeralds));
             m_Emerald.color = new Color(1f, 1f, 1f, emeralds > 0 ? 1f : 0.3f);
+        }
+    }
+
+    /// <summary>A word that swells a little under the pointer. Unscaled: the bag is open while the game is paused.</summary>
+    public class SwellsUnderPointer : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+    {
+        float m_Target = 1f;
+
+        public void OnPointerEnter(PointerEventData _) => m_Target = 1.12f;
+        public void OnPointerExit(PointerEventData _) => m_Target = 1f;
+        void OnDisable() => m_Target = 1f;
+
+        void Update()
+        {
+            float scale = Mathf.MoveTowards(transform.localScale.x, m_Target, Time.unscaledDeltaTime * 1.5f);
+            transform.localScale = new Vector3(scale, scale, 1f);
         }
     }
 

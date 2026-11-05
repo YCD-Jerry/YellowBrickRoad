@@ -1,0 +1,4 @@
+planter on, on the ground: hind 0.00 hind 0.00 fore 0.00 fore 0.00
+planter on, carried at 22 m: hind -0.42 hind -0.42 fore -0.33 fore -0.33
+planter on, in the cage 3 s: hind -0.06 hind -0.14 fore -0.14 fore -0.14
+planter off, in the cage, idle only: hind -0.22 hind -0.22 fore -0.26 fore -0.26

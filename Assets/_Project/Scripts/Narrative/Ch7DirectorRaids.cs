@@ -62,7 +62,7 @@ namespace YBR.Narrative
             {
                 AudioDirector.PlayAt("SFX-62_corn_rustle", m_Scarecrow.position + Vector3.up, thrown > 0 ? 0.9f : 0.4f);
                 if (thrown > 0)
-                    StartCoroutine(Together("SFX-92", m_Scarecrow.position + Vector3.up * 2f, Mathf.Min(thrown, 3), 0.55f));
+                    StartCoroutine(CrowsGoing(thrown));
             };
             m_Crows.Landed += () => AudioDirector.PlayAt("SFX-92", m_Scarecrow.position + Vector3.up * 1.5f, 0.4f);
             m_Winkies.Roar += OnRoar;

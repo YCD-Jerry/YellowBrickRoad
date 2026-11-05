@@ -9,6 +9,20 @@ namespace YBR.Gameplay
     /// </summary>
     public static class BattleBag
     {
+        /// <summary>What came of pressing Use on the pail in the bag.</summary>
+        public enum WaterUse { Later, TooFar, Thrown }
+
+        /// <summary>
+        /// Set by the fight for as long as it runs: says whether the pail goes over her now (N-170: the only way to throw it, nothing on screen says so).
+        /// Anywhere else the pail is something for later, and stays in the bag.
+        /// </summary>
+        public static System.Func<WaterUse> InTheFight { get; set; }
+
+        public static WaterUse UseWater() => InTheFight != null ? InTheFight() : WaterUse.Later;
+
+        [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => InTheFight = null;
+
         /// <summary>The fight begins: was she carrying bread? Unlocks "bread_carried" if so.</summary>
         public static bool BringsBread(out bool newlyEarned)
         {

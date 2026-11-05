@@ -149,6 +149,9 @@ bag_water_bucket	一桶水	A Pail of Water
 bag_water_bucket_line	从井里打上来的，满满一桶，沉甸甸的。	Drawn from the well, full and heavy.
 bag_bread	面包	Bread
 bag_bread_line	从篮子里带的，吃一点就好受多了。	From the basket. A few bites will help.
+bag_use	使用	Use
+bag_water_later	未雨绸缪	Something for Later
+bag_water_too_far	她离得太远，泼不到。	She is too far away to reach.
 ui_marker_distance	{0} 米	{0} m
 key_title	键盘	Keyboard
 key_intro	点一项，再按新的键。	Click a row, then press the new key.

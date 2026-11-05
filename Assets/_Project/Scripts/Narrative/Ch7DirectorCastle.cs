@@ -163,6 +163,8 @@ namespace YBR.Narrative
             }
             follower.enabled = true;
             follower.Stay();
+            if (who.TryGetComponent<BeastFootPlant>(out var plant))
+                plant.enabled = true;
         }
 
         Dictionary<Transform, Transform> m_Home;
@@ -175,6 +177,9 @@ namespace YBR.Narrative
             follower.enabled = false;
             if (who.TryGetComponent<NavMeshAgent>(out var agent))
                 agent.enabled = false;
+            // It holds each paw at the height it last stood on: carried, that's the sky, and it would keep them there in the cage (N-169).
+            if (who.TryGetComponent<BeastFootPlant>(out var plant))
+                plant.enabled = false;
         }
 
         void BreakTheTin()

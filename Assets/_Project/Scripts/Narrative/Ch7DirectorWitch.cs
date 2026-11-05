@@ -31,6 +31,7 @@ namespace YBR.Narrative
         void ResetWitchFight()
         {
             m_WitchFight = false;
+            BattleBag.InTheFight = null;
             m_Thrown = false;
             m_PailFull = false;
             m_Drawn = 0f;
@@ -74,9 +75,11 @@ namespace YBR.Narrative
                 m_Boss.Begin(m_Player.transform);
                 SetPlayerControl(true);
                 m_WitchFight = true;
+                BattleBag.InTheFight = WaterFromTheBag;
                 while (!m_Thrown && !m_Hearts.Empty)
                     yield return null;
                 m_WitchFight = false;
+                BattleBag.InTheFight = null;
                 m_Boss.Stop();
                 SetPlayerControl(false);
                 if (m_Thrown)
@@ -109,13 +112,14 @@ namespace YBR.Narrative
                 return;
             m_Boss.Tick(Time.deltaTime);
             var her = m_Player.transform.position;
-            bool brought = Bag.Has(Bag.WaterBucket), water = brought || m_PailFull;
+            // The pail she brought says nothing here: it goes over from the bag or not at all (N-170).
+            bool water = m_PailFull;
             bool nearWitch = PlanarDistance(her, m_Witch.position) <= k_ThrowReach;
             bool nearWell = PlanarDistance(her, k_Well) <= k_DrawReach;
             bool pressed = GameInput.Interact.WasPressedThisFrame();
             if (water && nearWitch && pressed)
             {
-                ThrowTheWater(brought);
+                ThrowTheWater(false);
                 return;
             }
             if (!water)
@@ -150,6 +154,14 @@ namespace YBR.Narrative
                 return;
             m_Shown = shown;
             m_Hud.SetObjective(L(line), value => string.Format(value, percent));
+        }
+
+        BattleBag.WaterUse WaterFromTheBag()
+        {
+            if (PlanarDistance(m_Player.transform.position, m_Witch.position) > k_ThrowReach)
+                return BattleBag.WaterUse.TooFar;
+            ThrowTheWater(true);
+            return BattleBag.WaterUse.Thrown;
         }
 
         void ThrowTheWater(bool brought)

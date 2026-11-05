@@ -67,6 +67,16 @@ namespace YBR.Narrative
             }
         }
 
+        /// <summary>Caws as they fly off (N-156): flat, so they're heard wherever the camera is, thinning out as they go.</summary>
+        IEnumerator CrowsGoing(int crows)
+        {
+            for (int i = 0; i < crows; i++)
+            {
+                AudioDirector.PlayFlat("SFX-92", Mathf.Lerp(0.95f, 0.5f, i / Mathf.Max(1f, crows)));
+                yield return new WaitForSeconds(Random.Range(0.09f, 0.26f));
+            }
+        }
+
         /// <summary>The wings of whoever is flying, for as long as they are up there.</summary>
         IEnumerator Wings(Transform[] monkeys, float seconds)
         {
