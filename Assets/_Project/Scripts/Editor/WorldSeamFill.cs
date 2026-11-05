@@ -99,7 +99,10 @@ namespace YBR.EditorTools
 
                 var parent = new GameObject($"SeamFill_{key}").transform;
                 SceneManager.MoveGameObjectToScene(parent.gameObject, scene);
-                var forest = new Forest(parent, 7000 + chapter * 10 + (inward > 0 ? 1 : 2), (x, z) => OzLand.GroundHeight(x, z, frame), roads, null);
+                // Chapter 4's land has gulfs OzLand knows nothing of (N-130: four trees stood in them).
+                var forest = chapter == 4
+                    ? new Forest(parent, 7000 + chapter * 10 + (inward > 0 ? 1 : 2), Ch4FarGround, roads, Ch4Bare)
+                    : new Forest(parent, 7000 + chapter * 10 + (inward > 0 ? 1 : 2), (x, z) => OzLand.GroundHeight(x, z, frame), roads, null);
 
                 // Trees: a jittered grid as close as the thicker side wants, each slot kept by how much the spot is
                 // short of its target (the trees already there count).
