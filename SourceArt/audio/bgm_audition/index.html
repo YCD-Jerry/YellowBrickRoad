@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配乐试听室</title>
+<style>
+:root {
+  --bg: #0d1512;
+  --bg-glow-a: rgba(62, 207, 142, .10);
+  --bg-glow-b: rgba(232, 193, 90, .08);
+  --surface: #15211c;
+  --surface-2: #1b2a24;
+  --surface-3: #223429;
+  --line: rgba(233, 239, 233, .09);
+  --text: #e9efe9;
+  --muted: #93a79c;
+  --faint: #66796f;
+  --gold: #e8c15a;
+  --gold-ink: #2a2207;
+  --emerald: #3ecf8e;
+  --danger: #e0707a;
+  --shadow: 0 10px 30px rgba(0, 0, 0, .35);
+  --radius: 16px;
+  --serif: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+  --sans: "Segoe UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+}
+:root[data-theme="light"] {
+  --bg: #f4f1e6;
+  --bg-glow-a: rgba(62, 207, 142, .16);
+  --bg-glow-b: rgba(232, 193, 90, .20);
+  --surface: #fffdf6;
+  --surface-2: #f6f1e0;
+  --surface-3: #ece5cc;
+  --line: rgba(40, 50, 40, .12);
+  --text: #1d2a24;
+  --muted: #5d7066;
+  --faint: #8a9a90;
+  --gold: #a97a0c;
+  --gold-ink: #fff8e0;
+  --emerald: #14925e;
+  --danger: #b8434e;
+  --shadow: 0 10px 26px rgba(60, 50, 20, .14);
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f4f1e6; --bg-glow-a: rgba(62, 207, 142, .16); --bg-glow-b: rgba(232, 193, 90, .20);
+    --surface: #fffdf6; --surface-2: #f6f1e0; --surface-3: #ece5cc;
+    --line: rgba(40, 50, 40, .12); --text: #1d2a24; --muted: #5d7066; --faint: #8a9a90;
+    --gold: #a97a0c; --gold-ink: #fff8e0; --emerald: #14925e; --danger: #b8434e;
+    --shadow: 0 10px 26px rgba(60, 50, 20, .14);
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+body {
+  margin: 0; color: var(--text); font-family: var(--sans); font-size: 15px; line-height: 1.55;
+  background: var(--bg);
+  background-image: radial-gradient(900px 500px at 8% -5%, var(--bg-glow-a), transparent 60%),
+                    radial-gradient(900px 600px at 100% 0%, var(--bg-glow-b), transparent 60%);
+  background-attachment: fixed;
+  padding-bottom: 120px;
+}
+button, select, textarea, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.topbar {
+  position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 16px;
+  padding: 14px 28px; background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(14px); border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: baseline; gap: 12px; }
+.brand h1 { font-family: var(--serif); font-size: 22px; margin: 0; letter-spacing: .06em; }
+.brand small { color: var(--muted); font-size: 12px; letter-spacing: .08em; }
+.road { height: 6px; width: 74px; border-radius: 3px; background: repeating-linear-gradient(90deg, var(--gold) 0 14px, color-mix(in srgb, var(--gold) 55%, #7a4d0a) 14px 16px); opacity: .9; }
+.spacer { flex: 1; }
+.chip {
+  border: 1px solid var(--line); background: var(--surface); color: var(--muted);
+  padding: 6px 12px; border-radius: 999px; font-size: 13px; white-space: nowrap;
+}
+.chip b { color: var(--text); font-weight: 600; }
+.btn {
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--text);
+  padding: 7px 14px; border-radius: 10px; transition: background .15s, transform .15s;
+}
+.btn:hover { background: var(--surface-3); }
+.btn:active { transform: translateY(1px); }
+.btn.gold { background: var(--gold); color: var(--gold-ink); border-color: transparent; font-weight: 600; }
+.saved { font-size: 12px; color: var(--faint); min-width: 64px; text-align: right; }
+.saved.ok { color: var(--emerald); }
+
+.layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 28px; max-width: 1380px; margin: 0 auto; padding: 22px 28px; }
+.side { position: sticky; top: 84px; align-self: start; display: flex; flex-direction: column; gap: 6px; }
+.side a {
+  display: grid; grid-template-columns: 10px 1fr auto; gap: 10px; align-items: center;
+  padding: 9px 12px; border-radius: 12px; color: var(--muted); text-decoration: none; border: 1px solid transparent;
+}
+.side a:hover { background: var(--surface); color: var(--text); }
+.side a.on { background: var(--surface); color: var(--text); border-color: var(--line); }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+.side .nm { overflow: hidden; }
+.side .nm span { display: block; font-size: 14px; color: var(--text); white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.side .nm em { display: block; font-style: normal; font-size: 12px; color: var(--gold); white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.side .nm em.none { color: var(--faint); }
+.side .ct { font-size: 12px; color: var(--faint); }
+
+section.chapter { margin-bottom: 46px; --accent: var(--gold); position: relative; }
+.ch-head { display: flex; gap: 18px; align-items: flex-start; margin-bottom: 16px; }
+.ch-head .bar { width: 5px; align-self: stretch; border-radius: 3px; background: var(--accent); box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 60%, transparent); }
+.ch-head h2 { font-family: var(--serif); font-size: 26px; margin: 0; letter-spacing: .04em; }
+.ch-head .en { color: var(--faint); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+.brief {
+  margin-top: 8px; padding: 8px 12px; border-radius: 10px; color: var(--muted); border: 1px dashed transparent; outline: none; min-width: 260px;
+}
+.brief:hover { border-color: var(--line); }
+.brief:focus { border-color: var(--accent); color: var(--text); background: var(--surface); }
+.brief::before { content: "风格方向（点这里可以改）"; display: block; font-size: 11px; letter-spacing: .1em; color: var(--faint); margin-bottom: 2px; }
+.chosen {
+  margin-left: auto; text-align: right; font-size: 13px; color: var(--muted); max-width: 300px;
+}
+.chosen b { display: block; font-family: var(--serif); font-size: 16px; color: var(--gold); font-weight: 600; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
+.card {
+  background: linear-gradient(180deg, var(--surface-2), var(--surface));
+  border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
+  display: flex; flex-direction: column; gap: 10px; position: relative; overflow: hidden;
+  transition: border-color .2s, transform .2s;
+}
+.card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--accent); opacity: .55; }
+.card:hover { transform: translateY(-2px); }
+.card.main { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), var(--shadow); }
+.card.main::before { opacity: 1; background: linear-gradient(90deg, var(--gold), var(--accent)); height: 4px; }
+.card.playing { border-color: var(--accent); }
+.card.hidden { opacity: .42; }
+.card.dragover { outline: 2px dashed var(--accent); }
+.row { display: flex; align-items: center; gap: 10px; }
+.title { font-family: var(--serif); font-size: 17px; font-weight: 600; line-height: 1.3; }
+.by { font-size: 12px; color: var(--muted); }
+.lic { font-size: 11px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.lic.cc0 { color: var(--emerald); border-color: color-mix(in srgb, var(--emerald) 45%, transparent); }
+.badge { margin-left: auto; font-size: 11px; padding: 2px 9px; border-radius: 999px; font-weight: 600; }
+.badge.main { background: var(--gold); color: var(--gold-ink); }
+.badge.alt { background: var(--surface-3); color: var(--text); }
+.play {
+  width: 44px; height: 44px; border-radius: 50%; border: none; flex: none; display: grid; place-items: center;
+  background: var(--accent); color: #0b1410; box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 40%, transparent);
+  transition: transform .15s;
+}
+.play:hover { transform: scale(1.06); }
+.play svg { width: 18px; height: 18px; fill: currentColor; }
+.wave { position: relative; flex: 1; height: 46px; cursor: pointer; border-radius: 8px; background: color-mix(in srgb, var(--surface-3) 60%, transparent); }
+.wave canvas { width: 100%; height: 100%; display: block; }
+.time { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--muted); min-width: 78px; text-align: right; }
+.note { font-size: 13px; color: var(--muted); }
+.comment {
+  width: 100%; min-height: 36px; resize: vertical; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 10px; padding: 8px 10px; font-size: 13px;
+}
+.comment:focus { outline: none; border-color: var(--accent); }
+.tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.stars { display: flex; gap: 1px; }
+.star { background: none; border: none; padding: 0 1px; font-size: 18px; color: var(--faint); line-height: 1; }
+.star.on { color: var(--gold); }
+.star:hover { transform: scale(1.15); }
+.mini {
+  border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 8px;
+  padding: 3px 9px; font-size: 12px;
+}
+.mini:hover { background: var(--surface-3); color: var(--text); }
+.mini.on { background: var(--gold); color: var(--gold-ink); border-color: transparent; font-weight: 600; }
+.mini.alt.on { background: var(--surface-3); color: var(--text); border-color: var(--accent); }
+.mini.bad:hover { color: var(--danger); }
+select.mini { max-width: 150px; }
+a.src { color: var(--muted); font-size: 12px; text-decoration: none; }
+a.src:hover { color: var(--text); text-decoration: underline; }
+.empty { color: var(--faint); font-size: 13px; padding: 20px; border: 1px dashed var(--line); border-radius: 12px; text-align: center; }
+.drop { margin-top: 14px; }
+
+.player {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 12px 28px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(16px);
+  border-top: 1px solid var(--line); box-shadow: 0 -10px 30px rgba(0, 0, 0, .25);
+  display: grid; grid-template-columns: minmax(180px, 280px) auto minmax(160px, 1fr) auto; gap: 18px; align-items: center;
+}
+.player .np { overflow: hidden; }
+.player .np b { display: block; font-family: var(--serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.player .np span { font-size: 12px; color: var(--muted); }
+.ctl { display: flex; gap: 8px; align-items: center; }
+.ctl button.round { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface-2); display: grid; place-items: center; }
+.ctl button.round.big { width: 48px; height: 48px; background: var(--gold); color: var(--gold-ink); border: none; }
+.ctl svg { width: 16px; height: 16px; fill: currentColor; }
+.seek { display: flex; align-items: center; gap: 10px; }
+.seek input[type=range] { flex: 1; accent-color: var(--gold); }
+.vol { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+.vol input { width: 90px; accent-color: var(--gold); }
+.toast {
+  position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); background: var(--surface-3); color: var(--text);
+  padding: 9px 16px; border-radius: 999px; box-shadow: var(--shadow); font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 40;
+}
+.toast.show { opacity: 1; }
+dialog { border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--text); width: min(720px, 92vw); padding: 20px; box-shadow: var(--shadow); }
+dialog::backdrop { background: rgba(0, 0, 0, .55); }
+dialog textarea { width: 100%; height: 360px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+
+@media (max-width: 980px) {
+  .layout { grid-template-columns: 1fr; padding: 16px; }
+  .side { position: static; flex-direction: row; overflow-x: auto; }
+  .side a { grid-template-columns: 10px auto; min-width: 150px; }
+  .side .ct { display: none; }
+  .topbar { padding: 12px 16px; flex-wrap: wrap; }
+  .player { grid-template-columns: 1fr auto; padding: 10px 16px; }
+  .player .seek { grid-column: 1 / -1; }
+  .player .vol { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="road"></div><h1>配乐试听室</h1><small>黄砖路 · 各章 BGM 候选</small></div>
+  <div class="spacer"></div>
+  <span class="chip" id="chipPicked">主选 <b>0</b> / 9</span>
+  <label class="chip"><input type="checkbox" id="onlyPicked"> 只看我选过的</label>
+  <button class="btn" id="btnExport">复制选择清单</button>
+  <button class="btn" id="btnTheme" title="切换明暗">◐</button>
+  <span class="saved" id="saved"></span>
+</header>
+
+<div class="layout">
+  <nav class="side" id="side"></nav>
+  <main id="main"></main>
+</div>
+
+<footer class="player" id="player">
+  <div class="np"><b id="npTitle">还没有播放</b><span id="npSub">点任意一张卡片左边的圆形按钮</span></div>
+  <div class="ctl">
+    <button class="round" id="bPrev" title="上一首（↑）"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+    <button class="round big" id="bPlay" title="播放 / 暂停（空格）"><svg viewBox="0 0 24 24" id="bPlayIcon"><path d="M7 4v16l13-8z"/></svg></button>
+    <button class="round" id="bNext" title="下一首（↓）"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5l11 7L4 19z"/></svg></button>
+  </div>
+  <div class="seek"><span class="time" id="tNow" style="min-width:40px">0:00</span><input type="range" id="seek" min="0" max="1000" value="0"><span class="time" id="tAll" style="min-width:40px;text-align:left">0:00</span></div>
+  <div class="ctl">
+    <button class="mini" id="bTail" title="跳到结尾前 12 秒，听结尾和循环点">听结尾</button>
+    <button class="mini" id="bLoop" title="单曲循环">循环</button>
+    <label class="vol">音量 <input type="range" id="vol" min="0" max="100" value="80"></label>
+  </div>
+</footer>
+<div class="toast" id="toast"></div>
+<dialog id="dlg"><h3 style="font-family:var(--serif);margin-top:0">选择清单</h3><textarea id="dlgText" readonly></textarea><p style="display:flex;gap:8px;justify-content:flex-end;margin:12px 0 0"><button class="btn gold" id="dlgCopy">复制</button><button class="btn" id="dlgClose">关闭</button></p></dialog>
+<audio id="au" preload="none"></audio>
+
+<script>
+"use strict";
+const ACCENT = { menu: "#e8c15a", ch0: "#9fb0c0", ch1: "#f29ac0", ch2: "#e7b94d", ch3: "#6fb39d", ch4: "#8aa05a", ch5: "#e8606c", ch6: "#3ecf8e", ch7: "#a98ad6" };
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (s) => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+
+let catalog = { chapters: [], tracks: [] };
+let state = { v: 1, chapterBrief: {}, tracks: {}, custom: [] };
+let serverOk = true;
+const au = $("#au");
+let current = null;           // track id
+let order = [];               // visible track ids in display order
+const peaks = new Map();
+const wantPeaks = [];
+let decoding = false;
+
+function ts(id) { return (state.tracks[id] ??= { chapter: null, rating: 0, pick: "", comment: "", hidden: false, note: null }); }
+function allTracks() { return catalog.tracks.concat(state.custom.map((c) => ({ ...c, custom: true }))); }
+function chapterOf(t) { return ts(t.id).chapter || t.chapter; }
+function trackById(id) { return allTracks().find((t) => t.id === id); }
+
+/* ---------- persistence ---------- */
+let saveTimer = null;
+function save() {
+  state.updated = new Date().toISOString();
+  try { localStorage.setItem("bgm-audition", JSON.stringify(state)); } catch (e) { /* private window */ }
+  $("#saved").textContent = "保存中…"; $("#saved").classList.remove("ok");
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try {
+      const r = await fetch("/api/state", { method: "POST", body: JSON.stringify(state) });
+      if (!r.ok) throw new Error(r.status);
+      $("#saved").textContent = "已保存 ✓"; $("#saved").classList.add("ok");
+    } catch (e) {
+      serverOk = false; $("#saved").textContent = "只存在浏览器里";
+    }
+  }, 400);
+}
+async function load() {
+  catalog = await (await fetch("catalog.json", { cache: "no-store" })).json();
+  let s = null;
+  try { s = await (await fetch("/api/state", { cache: "no-store" })).json(); } catch (e) { serverOk = false; }
+  if (!s || !s.v) { try { s = JSON.parse(localStorage.getItem("bgm-audition") || "null"); } catch (e) { s = null; } }
+  if (s && s.v) state = { v: 1, chapterBrief: {}, tracks: {}, custom: [], ...s };
+}
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 1800); }
+
+/* ---------- render ---------- */
+const ICON_PLAY = '<path d="M7 4v16l13-8z"/>';
+const ICON_PAUSE = '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';
+
+function mainOf(chId) { return allTracks().find((t) => chapterOf(t) === chId && ts(t.id).pick === "main"); }
+
+function cardHtml(t) {
+  const s = ts(t.id);
+  const lic = t.license || "";
+  const link = t.page ? `<a class="src" href="${esc(t.page)}" target="_blank" rel="noopener">来源页</a>` : "";
+  const badge = s.pick === "main" ? '<span class="badge main">主选</span>' : s.pick === "alt" ? '<span class="badge alt">备选</span>' : "";
+  const opts = catalog.chapters.map((c) => `<option value="${c.id}" ${c.id === chapterOf(t) ? "selected" : ""}>${esc(c.zh)}</option>`).join("");
+  const stars = [1, 2, 3, 4, 5].map((n) => `<button class="star ${s.rating >= n ? "on" : ""}" data-act="rate" data-n="${n}" title="${n} 星">★</button>`).join("");
+  return `<article class="card ${s.pick === "main" ? "main" : ""} ${s.hidden ? "hidden" : ""}" data-id="${esc(t.id)}">
+    <div class="row"><div><div class="title">${esc(t.title)}</div><div class="by">${esc(t.author)} · <span class="lic ${lic === "CC0" ? "cc0" : ""}">${esc(lic)}</span></div></div>${badge}</div>
+    <div class="row">
+      <button class="play" data-act="play" aria-label="播放 ${esc(t.title)}"><svg viewBox="0 0 24 24">${ICON_PLAY}</svg></button>
+      <div class="wave" data-act="seek"><canvas></canvas></div>
+      <div class="time"><span class="cur">0:00</span> / ${fmt(t.seconds)}</div>
+    </div>
+    <div class="note" contenteditable="true" data-act="note" spellcheck="false" title="点这里可以改曲子的描述">${esc(s.note ?? t.note ?? "")}</div>
+    <textarea class="comment" data-act="comment" placeholder="我的感受（会自动保存）" rows="1">${esc(s.comment)}</textarea>
+    <div class="tools">
+      <div class="stars">${stars}</div>
+      <button class="mini ${s.pick === "main" ? "on" : ""}" data-act="main">主选</button>
+      <button class="mini alt ${s.pick === "alt" ? "on" : ""}" data-act="alt">备选</button>
+      <select class="mini" data-act="move" title="移到别的章节">${opts}</select>
+      <button class="mini bad" data-act="hide">${s.hidden ? "恢复" : "不要"}</button>
+      ${link}
+    </div>
+  </article>`;
+}
+
+function render() {
+  const onlyPicked = $("#onlyPicked").checked;
+  const tracks = allTracks();
+  order = [];
+  $("#side").innerHTML = catalog.chapters.map((c) => {
+    const n = tracks.filter((t) => chapterOf(t) === c.id && !ts(t.id).hidden).length;
+    const m = mainOf(c.id);
+    return `<a href="#${c.id}" data-ch="${c.id}" style="--accent:${ACCENT[c.id]}"><i class="dot"></i><span class="nm"><span>${esc(c.zh)}</span><em class="${m ? "" : "none"}">${m ? "★ " + esc(m.title) : "还没选"}</em></span><span class="ct">${n}</span></a>`;
+  }).join("");
+  $("#main").innerHTML = catalog.chapters.map((c) => {
+    const mine = tracks.filter((t) => chapterOf(t) === c.id);
+    const shown = mine.filter((t) => !ts(t.id).hidden && (!onlyPicked || ts(t.id).pick || ts(t.id).rating));
+    const dropped = mine.filter((t) => ts(t.id).hidden && !onlyPicked);
+    shown.forEach((t) => order.push(t.id));
+    const m = mainOf(c.id);
+    const brief = state.chapterBrief[c.id] ?? c.brief;
+    return `<section class="chapter" id="${c.id}" style="--accent:${ACCENT[c.id]}" data-ch="${c.id}">
+      <div class="ch-head"><div class="bar"></div><div style="flex:1"><div class="en">${esc(c.en)}</div><h2>${esc(c.zh)}</h2>
+        <div class="brief" contenteditable="true" data-act="brief" spellcheck="false">${esc(brief)}</div></div>
+        <div class="chosen">${m ? `现在的主选<b>${esc(m.title)}</b>${esc(m.author)}` : "还没有主选"}</div></div>
+      <div class="grid">${shown.map(cardHtml).join("") || '<div class="empty">这一章现在没有候选。把音频文件拖到这一章上就能加进来。</div>'}</div>
+      ${dropped.length ? `<details class="drop"><summary class="by">已排除 ${dropped.length} 首</summary><div class="grid" style="margin-top:12px">${dropped.map(cardHtml).join("")}</div></details>` : ""}
+    </section>`;
+  }).join("");
+  $("#chipPicked").innerHTML = `主选 <b>${catalog.chapters.filter((c) => mainOf(c.id)).length}</b> / ${catalog.chapters.length}`;
+  document.querySelectorAll(".card").forEach(observe);
+  markPlaying();
+  spy();
+}
+
+/* ---------- waveform ---------- */
+const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); queuePeaks(e.target.dataset.id); } }), { rootMargin: "200px" });
+function observe(el) { drawWave(el.dataset.id); io.observe(el); }
+function queuePeaks(id) { if (!peaks.has(id) && !wantPeaks.includes(id)) { wantPeaks.push(id); pump(); } }
+async function pump() {
+  if (decoding) return;
+  const id = wantPeaks.shift();
+  if (!id) return;
+  decoding = true;
+  try {
+    const t = trackById(id);
+    const buf = await (await fetch(t.file)).arrayBuffer();
+    const ctx = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 44100, 44100);
+    const ab = await ctx.decodeAudioData(buf);
+    const ch = ab.getChannelData(0), N = 220, step = Math.floor(ch.length / N) || 1, out = [];
+    let max = 0;
+    for (let i = 0; i < N; i++) { let m = 0; for (let j = i * step; j < Math.min(ch.length, (i + 1) * step); j += 8) m = Math.max(m, Math.abs(ch[j])); out.push(m); max = Math.max(max, m); }
+    peaks.set(id, out.map((v) => v / (max || 1)));
+  } catch (e) { peaks.set(id, null); }
+  decoding = false;
+  drawWave(id);
+  pump();
+}
+function drawWave(id) {
+  const card = document.querySelector(`.card[data-id="${CSS.escape(id)}"]`);
+  if (!card) return;
+  const cv = card.querySelector("canvas"), r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  if (!r.width) return;
+  cv.width = r.width * dpr; cv.height = r.height * dpr;
+  const g = cv.getContext("2d"); g.scale(dpr, dpr);
+  const p = peaks.get(id), N = p ? p.length : 90, w = r.width / N, accent = getComputedStyle(card).getPropertyValue("--accent") || "#e8c15a";
+  const frac = current === id && au.duration ? au.currentTime / au.duration : 0;
+  for (let i = 0; i < N; i++) {
+    const v = p ? Math.max(.06, p[i]) : .12 + .1 * Math.sin(i * .5), h = v * (r.height - 8);
+    g.fillStyle = i / N < frac ? accent.trim() : "rgba(150,170,160,.38)";
+    g.fillRect(i * w + 1, (r.height - h) / 2, Math.max(1, w - 2), h);
+  }
+}
+
+/* ---------- playback ---------- */
+function play(id) {
+  const t = trackById(id); if (!t) return;
+  if (current === id) { au.paused ? au.play() : au.pause(); return; }
+  current = id; au.src = t.file; au.play().catch(() => {});
+  $("#npTitle").textContent = t.title; $("#npSub").textContent = t.author + " · " + (catalog.chapters.find((c) => c.id === chapterOf(t))?.zh || "");
+  $("#player").style.setProperty("--accent", ACCENT[chapterOf(t)]);
+  queuePeaks(id); markPlaying();
+}
+function markPlaying() {
+  document.querySelectorAll(".card").forEach((c) => {
+    const on = c.dataset.id === current;
+    c.classList.toggle("playing", on);
+    c.querySelector(".play svg").innerHTML = on && !au.paused ? ICON_PAUSE : ICON_PLAY;
+  });
+  $("#bPlayIcon").innerHTML = !au.paused && current ? ICON_PAUSE : ICON_PLAY;
+}
+function step(d) {
+  if (!order.length) return;
+  const i = order.indexOf(current);
+  play(order[(i + d + order.length) % order.length]);
+}
+au.addEventListener("play", markPlaying); au.addEventListener("pause", markPlaying);
+au.addEventListener("ended", () => { if (!$("#bLoop").classList.contains("on")) step(1); });
+au.addEventListener("loadedmetadata", () => { $("#tAll").textContent = fmt(au.duration); });
+au.addEventListener("timeupdate", () => {
+  $("#tNow").textContent = fmt(au.currentTime);
+  if (au.duration) $("#seek").value = (au.currentTime / au.duration) * 1000;
+  const c = document.querySelector(`.card[data-id="${CSS.escape(current || "")}"]`);
+  if (c) { c.querySelector(".cur").textContent = fmt(au.currentTime); drawWave(current); }
+});
+$("#seek").addEventListener("input", (e) => { if (au.duration) au.currentTime = (e.target.value / 1000) * au.duration; });
+$("#vol").addEventListener("input", (e) => { au.volume = e.target.value / 100; try { localStorage.setItem("bgm-vol", e.target.value); } catch (x) { /* ignore */ } });
+$("#bPlay").onclick = () => { if (!current && order.length) play(order[0]); else if (current) (au.paused ? au.play() : au.pause()); };
+$("#bPrev").onclick = () => step(-1); $("#bNext").onclick = () => step(1);
+$("#bTail").onclick = () => { if (au.duration) au.currentTime = Math.max(0, au.duration - 12); };
+$("#bLoop").onclick = (e) => { e.currentTarget.classList.toggle("on"); au.loop = e.currentTarget.classList.contains("on"); };
+
+/* ---------- interactions ---------- */
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const card = el.closest(".card"), id = card?.dataset.id, act = el.dataset.act;
+  if (act === "play") play(id);
+  else if (act === "seek") {
+    if (current !== id) play(id);
+    const r = el.getBoundingClientRect(), f = (e.clientX - r.left) / r.width;
+    const go = () => { if (au.duration) au.currentTime = f * au.duration; };
+    au.duration && current === id ? go() : au.addEventListener("loadedmetadata", go, { once: true });
+  } else if (act === "rate") { const s = ts(id); s.rating = s.rating === +el.dataset.n ? 0 : +el.dataset.n; save(); render(); }
+  else if (act === "main") {
+    const s = ts(id), chId = chapterOf(trackById(id));
+    if (s.pick === "main") s.pick = ""; else { allTracks().forEach((t) => { if (chapterOf(t) === chId && ts(t.id).pick === "main") ts(t.id).pick = "alt"; }); s.pick = "main"; s.hidden = false; }
+    save(); render();
+  } else if (act === "alt") { const s = ts(id); s.pick = s.pick === "alt" ? "" : "alt"; s.hidden = false; save(); render(); }
+  else if (act === "hide") { const s = ts(id); s.hidden = !s.hidden; if (s.hidden) s.pick = ""; if (s.hidden && current === id) au.pause(); save(); render(); }
+});
+document.addEventListener("change", (e) => {
+  const el = e.target;
+  if (el.dataset.act === "move") { ts(el.closest(".card").dataset.id).chapter = el.value; save(); render(); toast("已移到「" + el.options[el.selectedIndex].text + "」"); }
+});
+document.addEventListener("input", (e) => {
+  const el = e.target, act = el.dataset.act;
+  if (act === "comment") { ts(el.closest(".card").dataset.id).comment = el.value; save(); }
+  else if (act === "note") { ts(el.closest(".card").dataset.id).note = el.textContent; save(); }
+  else if (act === "brief") { state.chapterBrief[el.closest("section").dataset.ch] = el.textContent; save(); }
+});
+document.addEventListener("keydown", (e) => {
+  const tag = (e.target.tagName || "").toLowerCase();
+  if (tag === "textarea" || tag === "input" || tag === "select" || e.target.isContentEditable) return;
+  if (e.code === "Space") { e.preventDefault(); $("#bPlay").click(); }
+  else if (e.code === "ArrowRight") au.currentTime += 10;
+  else if (e.code === "ArrowLeft") au.currentTime -= 10;
+  else if (e.code === "ArrowDown") { e.preventDefault(); step(1); }
+  else if (e.code === "ArrowUp") { e.preventDefault(); step(-1); }
+});
+$("#onlyPicked").addEventListener("change", render);
+$("#btnTheme").onclick = () => {
+  const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+  const nx = cur === "light" ? "dark" : "light"; document.documentElement.dataset.theme = nx;
+  try { localStorage.setItem("bgm-theme", nx); } catch (e) { /* ignore */ }
+};
+
+/* drag audio files onto a chapter to add candidates */
+document.addEventListener("dragover", (e) => { if (e.target.closest?.("section.chapter")) { e.preventDefault(); } });
+document.addEventListener("drop", async (e) => {
+  const sec = e.target.closest?.("section.chapter"); if (!sec || !e.dataTransfer?.files?.length) return;
+  e.preventDefault();
+  for (const f of e.dataTransfer.files) {
+    if (!/\.(mp3|ogg|wav|flac|m4a)$/i.test(f.name)) { toast("只能加音频文件"); continue; }
+    try {
+      const r = await (await fetch("/api/upload?name=" + encodeURIComponent(f.name), { method: "POST", body: f })).json();
+      const url = URL.createObjectURL(f), tmp = new Audio(url); await new Promise((ok) => { tmp.onloadedmetadata = ok; tmp.onerror = ok; });
+      const id = "custom_" + Date.now() + "_" + Math.floor(Math.random() * 999);
+      state.custom.push({ id, chapter: sec.dataset.ch, title: f.name.replace(/\.[^.]+$/, ""), author: "我自己找的", license: "（自己确认）", file: r.file, seconds: Math.round(tmp.duration || 0), note: "自己加的候选。" });
+      toast("已加入：" + f.name);
+    } catch (err) { toast("上传失败（要用 server.py 打开本页）"); }
+  }
+  save(); render();
+});
+
+/* export */
+function summary() {
+  const lines = ["# 配乐选择（" + new Date().toLocaleString("zh-CN") + "）", ""];
+  for (const c of catalog.chapters) {
+    const m = mainOf(c.id), alts = allTracks().filter((t) => chapterOf(t) === c.id && ts(t.id).pick === "alt");
+    lines.push("## " + c.zh, "主选：" + (m ? `${m.title} — ${m.author}（${m.license}）` + (ts(m.id).comment ? "；" + ts(m.id).comment : "") : "（未选）"));
+    if (alts.length) lines.push("备选：" + alts.map((t) => t.title + (ts(t.id).rating ? " " + "★".repeat(ts(t.id).rating) : "")).join("、"));
+    lines.push("");
+  }
+  return lines.join("\n");
+}
+$("#btnExport").onclick = () => { $("#dlgText").value = summary(); $("#dlg").showModal(); };
+$("#dlgClose").onclick = () => $("#dlg").close();
+$("#dlgCopy").onclick = async () => { try { await navigator.clipboard.writeText($("#dlgText").value); toast("已复制"); } catch (e) { $("#dlgText").select(); } };
+
+/* sidebar scroll spy */
+function spy() {
+  const secs = [...document.querySelectorAll("section.chapter")]; let on = secs[0]?.id;
+  for (const s of secs) if (s.getBoundingClientRect().top < 160) on = s.id;
+  document.querySelectorAll(".side a").forEach((a) => a.classList.toggle("on", a.dataset.ch === on));
+}
+addEventListener("scroll", spy, { passive: true });
+addEventListener("resize", () => document.querySelectorAll(".card").forEach((c) => drawWave(c.dataset.id)));
+
+(async function init() {
+  try { const th = localStorage.getItem("bgm-theme"); if (th) document.documentElement.dataset.theme = th; const v = localStorage.getItem("bgm-vol"); if (v) { $("#vol").value = v; } } catch (e) { /* ignore */ }
+  au.volume = $("#vol").value / 100;
+  await load();
+  render();
+})();
+</script>
+</body>
+</html>
