@@ -1299,7 +1299,7 @@ namespace YBR.Narrative
             bool done = false;
             void OnInteracted(Interactable _) => done = true;
             target.Interacted += OnInteracted;
-            while (!done)
+            while (!done && !YBR.Core.DebugSkip.Pressed)
                 yield return null;
             target.Interacted -= OnInteracted;
         }

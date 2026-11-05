@@ -324,7 +324,7 @@ namespace YBR.Narrative
         {
             float waited = 0f;
             bool hinted = false;
-            while (!done())
+            while (!done() && !DebugSkip.Pressed)
             {
                 waited += Time.deltaTime;
                 if (!hinted && hint != null && waited > m_HintDelay)
@@ -373,7 +373,13 @@ namespace YBR.Narrative
                 yield return WaitWithHint(() => chosen != null, hint);
                 var which = chosen;
                 chosen = null;
-                if (!pending.Remove(which))
+                if (which == null)
+                    foreach (var first in pending)       // O passed it: take the next one still waiting
+                    {
+                        which = first;
+                        break;
+                    }
+                if (which == null || !pending.Remove(which))
                     continue;
                 which.Interacted -= OnInteracted;
                 which.enabled = false;

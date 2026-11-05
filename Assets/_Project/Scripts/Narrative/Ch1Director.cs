@@ -1035,7 +1035,7 @@ namespace YBR.Narrative
             void OnInteracted(Interactable _) => done = true;
             target.Interacted += OnInteracted;
             Mark(target.transform);
-            while (!done && (instead == null || !instead()))
+            while (!done && !YBR.Core.DebugSkip.Pressed && (instead == null || !instead()))
             {
                 target.enabled = PlayerOutside();
                 yield return null;

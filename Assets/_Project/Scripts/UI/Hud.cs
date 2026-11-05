@@ -357,7 +357,7 @@ namespace YBR.UI
                 m_SkipRequested = true;
             // E: during a scene (Dorothy held still, or a page or card up) skip the whole of it; while she walks
             // about, it skips just the conversation on screen. Space still goes line by line.
-            if (!s_SceneSkip && !GamePause.IsPaused && GameInput.Skip.WasPressedThisFrame())
+            if (!s_SceneSkip && !GamePause.IsPaused && (GameInput.Skip.WasPressedThisFrame() || DebugSkip.Pressed))
             {
                 if (NarrationShowing || !PlayerFree)
                     BeginSceneSkip();
