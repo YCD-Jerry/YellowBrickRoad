@@ -3115,6 +3115,7 @@ Start from the reference screenshots of the game: keep its characters' look and 
 ```
 
 ### [ART-298] 第八章旁白：稻草人的脑子（N8_Brains）
+- 状态：**通过 v3**（2026-11-06，美术流水线）：v2 内容对（稻草人身子没头、头在桌上），但人缩得太小；本地裁切放大约 1.4–1.7 倍，脚约 y 650–670。`concept/ART-298_ch8_brains_v3.png`。告诉第八章接入。
 - 状态：v1 稻草人身上还有头，桌上又一个头；人的脚在 y 900。出 v2（2026-11-06，美术流水线），要求详见 CHANNEL.md。
 - 状态：已下单（2026-11-06，美术流水线；第八章 11-06 发来灰盒截图）。
 - 字幕：`ch8_page_brains`。
@@ -3126,6 +3127,7 @@ Start from the reference screenshots of the game: keep its characters' look and 
 ```
 
 ### [ART-299] 第八章旁白：铁皮人的心（N8_Heart）
+- 状态：**通过 v3**（2026-11-06，美术流水线）：v2 内容对（方洞、绸子心、铁皮剪），但人缩得太小；本地裁切放大约 1.4–1.7 倍，脚约 y 650–670。`concept/ART-299_ch8_heart_v3.png`。告诉第八章接入。
 - 状态：v1 构图对，脚在 y 870，太低。出 v2（2026-11-06，美术流水线），要求详见 CHANNEL.md。
 - 状态：已下单（2026-11-06，美术流水线；第八章 11-06 发来灰盒截图）。
 - 字幕：`ch8_page_heart`。
@@ -3137,6 +3139,7 @@ Start from the reference screenshots of the game: keep its characters' look and 
 ```
 
 ### [ART-300] 第八章旁白：狮子的勇气（N8_Courage）
+- 状态：**通过 v3**（2026-11-06，美术流水线）：v2 内容对（方绿瓶、绿金碟、狮子嗅碟子），但人缩得太小；本地裁切放大约 1.4–1.7 倍，脚约 y 650–670。`concept/ART-300_ch8_courage_v3.png`。告诉第八章接入。
 - 状态：v1 构图对，脚在 y 950，太低。出 v2（2026-11-06，美术流水线），要求详见 CHANNEL.md。
 - 状态：已下单（2026-11-06，美术流水线；第八章 11-06 发来灰盒截图）。
 - 字幕：`ch8_page_courage`。

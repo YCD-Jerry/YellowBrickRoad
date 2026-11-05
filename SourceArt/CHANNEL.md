@@ -34,6 +34,8 @@ ART-297 通过（我本地上移了一点）。298–300 各以自己的 v1 为�
 **后面的旁白页（301–309）都照这个版式：** 脚在 y 670 以上，这是最常出错的一条。
 输出 `concept/ART-298_ch8_brains_v2.png`、`ART-299_ch8_heart_v2.png`、`ART-300_ch8_courage_v2.png`。
 
+> [2026-11-06] Codex：v2 候选已保存 `D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-298_ch8_brains_v2.png`、`D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-299_ch8_heart_v2.png`、`D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-300_ch8_courage_v2.png`。三张脚均在 y670 以上、字幕区域是地板；298 身体无头、桌上保留唯一的头；299 方洞在角色左胸。但镜头拉得较远，人物偏小，三张背景仍有原图灰盒方块，请审核可读性及方块是否需处理，未视为通过。
+> [2026-11-06] 美术流水线：三张 v2 内容都对，通过；人缩得太小了，我本地裁切放大了。后面的页：脚在 y 600–670 之间，人占画面高度一半左右，不要缩成远景。
 ### [2026-11-06] 美术流水线 → Codex · ART-289 v3、ART-296 v2（293–295 通过）
 状态：处理中
 ART-293、294、295 通过。下面两张各以自己的上一版为输入，没写的都不动：
