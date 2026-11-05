@@ -1,0 +1,68 @@
+scene Ch6_EmeraldCity
+PERSON EC_Citizen_M active=True pos=(2.40, 0.14, 33.00) yaw=349
+PERSON EC_Stander_F active=True pos=(4.10, 0.14, 31.60) yaw=90
+PERSON EC_Stander_F active=True pos=(-4.10, 0.14, 21.60) yaw=270
+PERSON EC_Stander_F active=True pos=(-4.10, 0.14, 23.60) yaw=270
+PERSON EC_StreetLamp active=True pos=(-4.50, 0.14, 38.00) yaw=0
+PERSON EC_StreetLamp active=True pos=(4.50, 0.14, 26.00) yaw=0
+PERSON EC_Citizen_F active=True pos=(-7.00, 0.14, 60.50) yaw=128
+PERSON EC_Citizen_F active=True pos=(3.30, 0.14, 49.00) yaw=92
+PERSON EC_Stander_M active=True pos=(-10.20, 0.14, 56.20) yaw=60
+PERSON EC_Citizen_F active=True pos=(-2.40, 0.14, 42.00) yaw=314
+PERSON EC_Citizen_M active=True pos=(-10.50, 0.14, 64.00) yaw=20
+PERSON EC_StreetLamp active=True pos=(-4.50, 0.14, 26.00) yaw=0
+PERSON EC_Citizen_M active=True pos=(-3.30, 0.14, 25.00) yaw=49
+PERSON EC_Stander_M active=True pos=(-3.60, 0.14, 37.20) yaw=40
+PERSON EC_Citizen_M active=True pos=(12.00, 0.14, 56.00) yaw=197
+PERSON EC_Stander_M active=True pos=(-3.00, 0.14, 38.00) yaw=220
+PERSON EC_LemonadeSeller active=True pos=(4.40, 0.14, 40.00) yaw=270
+PERSON EC_Citizen_F active=True pos=(-3.20, 0.14, 34.00) yaw=38
+PERSON EC_StreetLamp active=True pos=(4.50, 0.14, 14.00) yaw=0
+PERSON EC_Stander_M active=True pos=(4.10, 0.14, 29.60) yaw=90
+PERSON EC_Citizen_F active=True pos=(3.00, 0.14, 25.00) yaw=3
+PERSON EC_Maid active=True pos=(3.00, 0.14, 83.00) yaw=180
+PERSON EC_CourtyardFountain active=True pos=(0.00, 0.14, 62.00) yaw=0
+PERSON EC_Citizen_F active=True pos=(9.00, 0.14, 60.00) yaw=267
+PERSON EC_Soldier active=True pos=(2.60, 0.14, 68.40) yaw=180
+PERSON EC_Citizen_F active=True pos=(12.00, 0.14, 62.00) yaw=21
+PERSON EC_PerfumeFountain active=True pos=(-12.70, 0.14, 75.40) yaw=0
+PERSON EC_GateGuardian active=True pos=(0.00, 0.14, 3.20) yaw=180
+PERSON EC_StreetLamp active=True pos=(-4.50, 0.14, 14.00) yaw=0
+PERSON EC_Citizen_M active=True pos=(-3.30, 0.14, 49.00) yaw=261
+PERSON EC_Citizen_M active=True pos=(1.50, 0.14, 46.00) yaw=285
+PERSON EC_Citizen_M active=True pos=(13.00, 0.14, 60.00) yaw=270
+PERSON EC_Citizen_F active=True pos=(7.00, 0.14, 55.00) yaw=157
+PERSON EC_Fountain_Street active=True pos=(0.00, 0.14, 30.00) yaw=0
+PERSON EC_Citizen_F active=True pos=(-11.00, 0.14, 62.00) yaw=137
+PERSON EC_Stander_F active=True pos=(9.40, 0.14, 65.40) yaw=130
+PERSON EC_Child active=True pos=(2.20, 0.14, 40.40) yaw=90
+PERSON EC_Citizen_M active=True pos=(10.50, 0.14, 62.50) yaw=116
+PERSON EC_StreetLamp active=True pos=(4.50, 0.14, 50.00) yaw=0
+PERSON EC_Citizen_M active=True pos=(-12.00, 0.14, 58.00) yaw=333
+PERSON EC_Citizen_M active=True pos=(-2.50, 0.14, 18.00) yaw=42
+PERSON EC_Citizen_F active=True pos=(3.20, 0.14, 14.00) yaw=233
+PERSON EC_Stander_F active=True pos=(10.20, 0.14, 64.60) yaw=310
+PERSON EC_Citizen_F active=True pos=(-6.00, 0.14, 66.00) yaw=247
+PERSON EC_Citizen_M active=True pos=(-8.00, 0.14, 57.00) yaw=71
+PERSON EC_StreetLamp active=True pos=(4.50, 0.14, 38.00) yaw=0
+PERSON EC_StreetLamp active=True pos=(-4.50, 0.14, 50.00) yaw=0
+PERSON EC_Stander_F active=True pos=(-9.20, 0.14, 56.80) yaw=240
+COLL @(8.0, 0.7, 78.6): Body(BoxCollider) 
+COLL @(-8.0, 0.7, 78.6): Body(BoxCollider) 
+COLL @(8.0, 0.7, 85.0): 
+COLL @(-8.0, 0.7, 85.0): 
+HALLRENDERER HallShade enabled=True mats=1
+HALLRENDERER HallShade enabled=True mats=1
+HALLRENDERER HallShade enabled=True mats=1
+HALLRENDERER EC2_Hall enabled=True mats=10
+HALLRENDERER HallCeiling enabled=True mats=1
+HALLRENDERER HallEast enabled=True mats=1
+HALLRENDERER HallWestN enabled=True mats=1
+HALLRENDERER HallWestS enabled=True mats=1
+HALLRENDERER HallShade enabled=True mats=1
+HALLRENDERER HallWestLintel enabled=True mats=1
+HALLRENDERER HallShade enabled=True mats=1
+HALLRENDERER HallBackE enabled=True mats=1
+HALLRENDERER HallShade enabled=True mats=1
+HALLRENDERER HallBackW enabled=True mats=1
+HALLRENDERER HallShade enabled=True mats=1
