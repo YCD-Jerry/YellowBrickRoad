@@ -98,6 +98,8 @@ namespace YBR.Narrative
         [SerializeField] ParticleSystem m_WoodChips;
         [Tooltip("The Witch's smoke, a little less of it: a felled tree goes in it (the user, N-40).")]
         [SerializeField] ParticleSystem m_TreeSmoke;
+        [Tooltip("The Scarecrow's line once the road is clear. Off: the user wants no story after the chop for now (N-95); on brings it back.")]
+        [SerializeField] bool m_WordsAfterTheChop;
 
         [Header("Storybook illustrations (ART queue; empty until painted)")]
         [SerializeField] Texture2D m_IntroArt;
@@ -259,7 +261,7 @@ namespace YBR.Narrative
 
         /// <summary>
         /// On the big map, back in this tile after the chapter: the crooked trees felled, the road clear, the
-        /// oil-can gone from the bench (it is in the basket), no prompts. His own copy here is
+        /// oil-can gone from the bench (he has it), no prompts. His own copy here is
         /// dropped by the World (he walks with her).
         /// </summary>
         protected override void ApplyDoneState()
@@ -314,7 +316,7 @@ namespace YBR.Narrative
             SetPlayerControl(false);
             m_Toto.Stay();
             m_TinFollower.Stay();
-            yield return CanFromBasket();
+            yield return CanFromHim();
             yield return Oil(m_TinHead, null);
             yield return new WaitForSeconds(0.8f);
             if (m_Glints != null)
@@ -322,8 +324,7 @@ namespace YBR.Narrative
             yield return Talking((TinMan, L("ch3_tin_spare")));
             if (GameSettings.UnlockAchievement("oil_spare"))
                 yield return m_Hud.ShowAchievement(UI("ach_oil_spare"));
-            yield return CanToBasket();
-            m_ScarecrowFollower.Follow(m_Player.transform);
+            yield return CanToHim();
             m_TinFollower.Follow(m_Player.transform);
             m_Toto.Follow(m_Player.transform);
             SetPlayerControl(true);
@@ -442,18 +443,6 @@ namespace YBR.Narrative
                 m_CanCarry.Hold(CanGrip(), m_Player.transform);
         }
 
-        /// <summary>The Scarecrow, who carries the basket, comes to her side, and she turns to it.</summary>
-        IEnumerator ScarecrowComesOver()
-        {
-            var her = m_Player.transform.position;
-            var away = Vector3.ProjectOnPlane(m_Scarecrow.position - her, Vector3.up);
-            away = away.sqrMagnitude > 0.01f ? away.normalized : m_Player.transform.right;
-            m_ScarecrowFollower.MoveTo(her + away * 0.9f, false);
-            yield return WaitUntilOrTimeout(() => PlanarDistance(m_Scarecrow.position, her) <= 1.2f, 3f);
-            m_ScarecrowFollower.Stay();
-            yield return Face(m_Player.transform, m_Basket.transform.position, 0.3f);
-        }
-
         /// <summary>Over `seconds`, the can from where it is to `place`, ending at that local pose and size.</summary>
         IEnumerator CanTo(Transform place, Vector3 at, Quaternion turn, Vector3 size, float seconds)
         {
@@ -472,14 +461,16 @@ namespace YBR.Narrative
             m_OilCan.localScale = size;
         }
 
-        /// <summary>"Please put the oil-can in your basket": her arm goes over it and the can settles in; it does not jump across the clearing.</summary>
-        IEnumerator CanToBasket()
+        /// <summary>Where the can goes when he tucks it away, on his root.</summary>
+        static readonly Vector3 k_CanAtHisSide = new(0.24f, 0.95f, 0.16f);
+
+        /// <summary>She gives him back his can, and he tucks it away out of sight: the Scarecrow's basket doesn't carry it (N-95).</summary>
+        IEnumerator CanToHim()
         {
-            if (m_OilCan == null || m_Basket == null)
+            if (m_OilCan == null)
                 yield break;
-            yield return ScarecrowComesOver();
             m_CanInHand = false;
-            var size = m_OilCan.localScale;
+            var size = Vector3.one * (m_CanSize / m_TinMan.lossyScale.y);
             var animator = DorothyBody;
             bool arm = m_CanCarry != null && animator != null && animator.isHuman;
             if (arm)
@@ -487,21 +478,24 @@ namespace YBR.Narrative
                 m_CanReach = ArmReach.On(animator, true);
                 m_CanCarry.enabled = false;
                 m_CanReach.Hold(m_OilCan, CanGrip(), Vector3.Distance(m_OilCan.position, CanGrip().position));
-                m_CanReach.Raise(m_Basket.transform.position + Vector3.up * 0.35f, 0.5f);
+                m_CanReach.Raise(m_TinMan.TransformPoint(k_CanAtHisSide), 0.5f);
                 yield return new WaitForSeconds(0.55f);
                 m_CanReach.LetGo();
             }
-            yield return CanTo(m_Basket.transform, new Vector3(0.12f, 0.55f, 0f), Quaternion.Euler(0f, 30f, 0f), size, 0.4f);
+            yield return CanTo(m_TinMan, k_CanAtHisSide, Quaternion.identity, size, 0.4f);
             if (arm)
                 m_CanReach.Lower(0.5f);
+            yield return CanTo(m_TinMan, k_CanAtHisSide, Quaternion.identity, Vector3.zero, 0.25f);
+            m_OilCan.gameObject.SetActive(false);
         }
 
-        /// <summary>The can out of the basket and into her hand, the Scarecrow beside her.</summary>
-        IEnumerator CanFromBasket()
+        /// <summary>He brings the can out again and it goes into her hand.</summary>
+        IEnumerator CanFromHim()
         {
             if (m_OilCan == null || m_Hand == null)
                 yield break;
-            yield return ScarecrowComesOver();
+            m_OilCan.gameObject.SetActive(true);
+            yield return CanTo(m_TinMan, k_CanAtHisSide, Quaternion.identity, Vector3.one * (m_CanSize / m_TinMan.lossyScale.y), 0.25f);
             var body = m_Player.transform;
             yield return CanTo(body, body.InverseTransformPoint(CanGrip().position + Vector3.down * 0.12f), Quaternion.identity, Vector3.one * (m_CanSize / body.lossyScale.y), 0.4f);
             HoldCan();
@@ -869,11 +863,10 @@ namespace YBR.Narrative
                 (Dorothy, L("ch3_dor_011")),
                 (TinMan, L("ch3_tin_008")),
                 (Scarecrow, L("ch3_sc_006")),
-                (Dorothy, L("ch3_dor_012")),
-                (TinMan, L("ch3_tin_009")));
+                (Dorothy, L("ch3_dor_012")));
             m_TinFollower.enabled = true;
             m_TinFollower.Stay();
-            yield return CanToBasket();
+            yield return CanToHim();
             StartCoroutine(AxeTo(m_AxeShoulder, 0.7f));
             m_TinFollower.Follow(m_Player.transform);
             // He walks with her from here on (on the big map: out of this tile, into the World).
@@ -1052,7 +1045,8 @@ namespace YBR.Narrative
             m_ScarecrowFollower.Follow(m_Player.transform);
             m_Toto.Follow(m_Player.transform);
             SetPlayerControl(true);
-            StartCoroutine(Musing(3.5f, (Scarecrow, L("ch3_sc_008"))));
+            if (m_WordsAfterTheChop)
+                StartCoroutine(Musing(3.5f, (Scarecrow, L("ch3_sc_008"))));
         }
 
         const float k_RoadHalf = 2.6f;
