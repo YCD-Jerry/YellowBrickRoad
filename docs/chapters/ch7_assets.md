@@ -61,4 +61,4 @@
 
 ## 代码（第七章）
 
-`Ch7Builder`、`Ch7Director`、`Ch7Wolves` 已有（灰盒）；要新写每段的玩法、`BattleHearts`、`WitchBoss`；`BattleBag` 已有。动 HUD 等共享脚本先报总指挥。
+2026-11-05 夜进度（全灰盒，都没人玩过）：段 0、1、2a、2b、2c、2d 已在场景里：`Ch7Director`（分段，存档点 `ybr.ch7.stage`）、`Ch7Wolves`、`Ch7Crows`、`Ch7Winkies`、`Ch7Stride`。`BattleHearts`、`WitchBoss` 待接；`BattleBag` 已有。动 HUD 等共享脚本先报总指挥。

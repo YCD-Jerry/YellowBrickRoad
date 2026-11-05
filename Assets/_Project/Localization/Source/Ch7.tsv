@@ -9,3 +9,38 @@ ch7_sc_end	这一仗打得好，朋友。	It was a good fight, friend.
 ch7_narr_again	狼扑到了大家身边。这一波再来一次。	The wolves got through to them. This wave again.
 ch7_obj_wolves	狼伏低身子时按 F 挥斧，别让它们绕过你。还剩 {0} 只，漏过 {1}/{2}	When a wolf crouches, press F to swing. Don't let them get past you. Left: {0}. Got through: {1}/{2}
 ch7_obj_again	灰盒试玩到这里。按 F 再打一遍	That is all of the graybox so far. Press F to fight again
+ch7_not_yet	这一段还没做。	This part is not made yet.
+ch7_spk_lion	狮子	Lion
+ch7_page_soldier	“没有路通向西边，”绿胡子士兵说，“因为谁也不愿意去。朝太阳落下的地方走，你们就能找到她。”	“There is no road,” said the soldier with the green whiskers, “for no one ever wishes to go that way. Keep to the West, where the sun sets, and you cannot fail to find her.”
+ch7_page_walked	翡翠城落到了身后。走着走着，地越来越荒，没有农田，没有房子，也没有一棵能遮荫的树。	The Emerald City fell behind them. As they went on the ground grew rougher: no farms, no houses, and not one tree for shade.
+ch7_page_eye	西方的坏女巫只有一只好眼，可那只眼睛像望远镜一样，什么都看得见。她站在城堡门口，看见了他们。	The Wicked Witch of the West had but one good eye, yet that was as powerful as a telescope, and could see everywhere. Standing in the door of her castle, she saw them.
+ch7_obj_west	朝太阳落下的地方走	Walk towards the setting sun
+ch7_hint_west	这里没有路，跟着太阳走。	There is no road here. Follow the sun.
+ch7_narr_whistle_wolves	女巫吹响了挂在脖子上的银哨。一大群狼从四面八方奔来。	The Witch blew upon the silver whistle at her neck, and a great pack of wolves came running.
+ch7_narr_whistle_crows	女巫吹了两声银哨。一大群乌鸦黑压压地飞来，遮暗了半边天。	The Witch blew twice upon the silver whistle. A great flock of wild crows came flying, enough to darken the sky.
+ch7_sc_crows	这一仗归我。你们趴在我旁边，不会有事的。	This is my battle. Lie down beside me and you will not be harmed.
+ch7_obj_crows	乌鸦落到身上就按 F 甩开，别让它们落满。身上 {0}/{1}，还有 {2} 只	When the crows settle on you, press F to shake them off. Don't let them cover you. On you: {0}/{1}. Left: {2}
+ch7_narr_crows_again	乌鸦落满了他全身。再来一次。	The crows covered him from head to foot. Once more.
+ch7_sc_crows_end	玉米地里的乌鸦可从没这么多。	There were never so many in the cornfield.
+ch7_dor_crows_end	可你一点也不怕它们了。	But you are not afraid of them now.
+ch7_narr_whistle_bees	女巫吹了三声银哨。一群黑蜂朝他们飞来，嗡嗡声像远处的雷。	The Witch blew three times upon the silver whistle. A swarm of black bees came flying, with a sound like far-off thunder.
+ch7_sc_bees	把我的稻草掏出来，盖在狮子、托托和你自己身上，蜂就蜇不到你们了。铁皮人不怕蜇。	Take out my straw and scatter it over the Lion, and Toto, and yourself, and the bees cannot sting you. The Woodman has nothing to fear from them.
+ch7_dor_bees	可是你怎么办？	But what about you?
+ch7_obj_bees_take	从稻草人身上取一把稻草。蜂群还有 {0} 秒	Take a handful of straw from the Scarecrow. The bees are {0} seconds away
+ch7_obj_bees_lay	把稻草盖上去：狮子、托托，最后是你自己。蜂群还有 {0} 秒	Lay the straw: the Lion, Toto, and last of all yourself. The bees are {0} seconds away
+ch7_prompt_take_straw	F  取一把稻草	F  Take some straw
+ch7_prompt_cover_lion	F  盖住狮子	F  Cover the Lion
+ch7_prompt_cover_toto	F  盖住托托	F  Cover Toto
+ch7_prompt_cover_self	F  盖住自己	F  Cover yourself
+ch7_prompt_stuff_back	F  把稻草塞回去	F  Stuff the straw back
+ch7_narr_bees_again	蜂群到了，稻草还没盖好。再来一次。	The bees came before the straw was laid. Once more.
+ch7_page_bees_end	蜂找不到别人，只好扑向铁皮人，刺全断在铁皮上，他一点也没伤着。蜂断了刺就活不成了，黑黑地落了一地，像一堆堆细煤。	The bees found no one but the Woodman to sting, and broke off all their stings against the tin without hurting him at all. Bees cannot live when their stings are broken, and they lay scattered thick about him, like little heaps of fine coal.
+ch7_obj_straw_back	把稻草塞回稻草人身上	Stuff the straw back into the Scarecrow
+ch7_hint_straw_back	稻草人还瘪着呢。	The Scarecrow is still quite flat.
+ch7_sc_straw_back	好了，这下我又是我了。	There. Now I am myself again.
+ch7_narr_whistle_winkies	女巫气得直跺脚，叫来十二个温基奴隶，给他们长矛，命他们去杀了这些人。他们并不勇敢，可不得不去。	The Witch stamped her foot with rage. She called twelve of her Winkie slaves, gave them sharp spears, and told them to destroy the strangers. They were not a brave people, but they had to do as they were told.
+ch7_lion_afraid	我的膝盖在抖……可他们要过来了。	My knees are knocking… but they are coming.
+ch7_obj_winkies	按住 F 吸一口气，等他们走近了再松开，吼。{0}%	Hold F to fill your chest. Wait until they are close, then let go and roar. {0}%
+ch7_narr_roar_early	他们还远，只退了几步。再吸一口气，等他们走近。	They are still far off, and only fall back a little. Breathe in again, and wait until they are close.
+ch7_sc_winkies_end	你还说自己胆小。	And you say you are a coward.
+ch7_lion_winkies_end	我的腿到现在还在抖呢。	My legs are still shaking.

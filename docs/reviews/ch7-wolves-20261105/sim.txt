@@ -6,10 +6,14 @@ tin animator yes, avatar True
   Lion: at (1.40, 0.00, -2.50), collider CapsuleCollider, layer 2
   TinWoodman: at (-3.60, 0.00, 0.00), collider CapsuleCollider, layer 2
 a wolf at rest: 2.09 x 1.17 x 0.49 m (world axes), lowest 0.000
-wolf collider True, kinematic True, layer 2; rocks with collider 26, tufts with collider 0
+wolf collider True, kinematic True, layer 2; rocks with collider 24, tufts with collider 0
 good player (swings as one crouches or leaps, walks over): won at 46.0 s; hits 5 (in the air 0), swings 5, whiffs 0, rang off the tin 0, got through 1, waves failed 0, went wide 2; most running at once 3; nearest wolf to anyone 0.126 m (Wolf04 Snap to Scarecrow); nearest wolf to wolf on the ground 9.000 m (; overlapping in 0 pair-frames at 30 a second); wolves left 1; wave 1 over at 9.7 s, wave 2 over at 23.3 s
 late, as it leaps (walks over): won at 47.2 s; hits 5 (in the air 5), swings 5, whiffs 0, rang off the tin 0, got through 1, waves failed 0, went wide 2; most running at once 3; nearest wolf to anyone 0.126 m (Wolf04 Snap to Scarecrow); nearest wolf to wolf on the ground 9.000 m (; overlapping in 0 pair-frames at 30 a second); wolves left 1; wave 1 over at 10.3 s, wave 2 over at 24.2 s
 button masher (presses every frame, stands still): won at 53.7 s; hits 5 (in the air 3), swings 46, whiffs 41, rang off the tin 0, got through 2, waves failed 0, went wide 2; most running at once 3; nearest wolf to anyone 0.111 m (Wolf00 Snap to Lion); nearest wolf to wolf on the ground 9.000 m (; overlapping in 0 pair-frames at 30 a second); wolves left 1; wave 1 over at 10.2 s, wave 2 over at 31.2 s
 holds his ground (good timing, never walks): won at 51.8 s; hits 5 (in the air 0), swings 5, whiffs 0, rang off the tin 0, got through 2, waves failed 0, went wide 2; most running at once 3; nearest wolf to anyone 0.111 m (Wolf00 Snap to Lion); nearest wolf to wolf on the ground 9.000 m (; overlapping in 0 pair-frames at 30 a second); wolves left 1; wave 1 over at 9.7 s, wave 2 over at 29.9 s
 nobody at the keys: not won by 90 s, 5 left, wave 1; hits 0 (in the air 0), swings 0, whiffs 0, rang off the tin 9, got through 9, waves failed 3, went wide 0; most running at once 2; nearest wolf to anyone -0.012 m (Wolf03 Run to TinWoodman); nearest wolf to wolf on the ground 9.000 m (; overlapping in 0 pair-frames at 30 a second); wolves left 5; ; still moving: Wolf02 Run 4.5s at -13.5,-0.7 goal Toto flank False past True slip False ret False; tin at -3.6,0.0 Idle
 first wolf, no keys: 0.03 s Run at 35.83 m from him; 5.87 s Tell at 1.93 m from him; 6.67 s Leap at 1.93 m from him; 7.10 s Recoil at 1.28 m from him; 7.47 s Run at 2.58 m from him; 8.20 s Tell at 1.03 m from him; 9.00 s Leap at 1.03 m from him; 9.43 s Snap at 2.23 m from him; 9.90 s Flee at 2.23 m from him; 
+crows, nobody at the keys: covered at 12.9 s after 0 shakes, 8 on him, 0/24 gone
+crows, a shake a second: won at 120.0 s after 70 shakes, 0 on him, 24/24 gone
+crows, a shake every 3 s: won at 120.0 s after 40 shakes, 0 on him, 24/24 gone
+winkies: 2.0 s too soon (nearest 10.3 m), 12.0 s they run (nearest 4.6 m); all gone at 17.3 s

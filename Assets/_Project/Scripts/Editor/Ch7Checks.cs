@@ -29,6 +29,12 @@ namespace YBR.EditorTools
             var partyProp = so.FindProperty("m_Party");
             var party = new List<Transform>();
             for (int i = 0; i < partyProp.arraySize; i++) party.Add((Transform)partyProp.GetArrayElementAtIndex(i).objectReferenceValue);
+            fight.gameObject.SetActive(true);
+            party[0].position = Ch7Layout.Dorothy; party[1].position = Ch7Layout.Toto; party[2].position = Ch7Layout.Beside; party[3].position = Ch7Layout.Lion;
+            tin.position = Ch7Layout.Front;
+            foreach (var who in party) who.rotation = Quaternion.Euler(0f, Ch7Layout.West, 0f);
+            tin.rotation = Quaternion.Euler(0f, Ch7Layout.West, 0f);
+            Physics.SyncTransforms();
             fight.Prepare();
             var tinHome = tin.position; var tinTurn = tin.rotation;
             var report = new StringBuilder();
@@ -149,7 +155,7 @@ namespace YBR.EditorTools
                     {
                         failed = false;
                         tin.SetPositionAndRotation(tinHome, tinTurn);
-                        fight.RestartWave();
+                        fight.Begin();
                     }
                     if (fight.WaveIndex != lastWave) { waveEnds.Add($"wave {lastWave + 1} over at {t:F1} s"); lastWave = fight.WaveIndex; }
                     if (wantsSwing(t)) fight.Press();
@@ -214,6 +220,56 @@ namespace YBR.EditorTools
                 if (one.State != state) { line.Append($"{clock:F2} s {one.State} at {(one.Root.position - tin.position).magnitude:F2} m from him; "); state = one.State; }
             }
             report.AppendLine("first wolf, no keys: " + line);
+
+            // ---- The crows: nobody at the keys, a shake every so often ----
+            var crows = Object.FindFirstObjectByType<Ch7Crows>(FindObjectsInactive.Include);
+            if (crows != null)
+            {
+                crows.gameObject.SetActive(true);
+                crows.Prepare();
+                string CrowRun(float every)
+                {
+                    crows.Begin();
+                    float crowClock = 0f, nextShake = every;
+                    int shakes = 0;
+                    while (crowClock < 120f && !crows.Won && !crows.Failed)
+                    {
+                        crowClock += dt;
+                        crows.Tick(dt);
+                        if (every > 0f && crowClock >= nextShake)
+                        {
+                            nextShake += every;
+                            if (crows.Press())
+                                shakes++;
+                        }
+                    }
+                    return $"{(crows.Won ? "won" : crows.Failed ? "covered" : "neither")} at {crowClock:F1} s after {shakes} shakes, {crows.Perched} on him, {crows.GoneCount}/{crows.Total} gone";
+                }
+                report.AppendLine("crows, nobody at the keys: " + CrowRun(0f));
+                report.AppendLine("crows, a shake a second: " + CrowRun(1f));
+                report.AppendLine("crows, a shake every 3 s: " + CrowRun(3f));
+                crows.Stop();
+            }
+
+            // ---- The Winkies: a roar too soon, then one with them close ----
+            var winkies = Object.FindFirstObjectByType<Ch7Winkies>(FindObjectsInactive.Include);
+            if (winkies != null)
+            {
+                winkies.gameObject.SetActive(true);
+                winkies.Prepare();
+                var roars = new List<string>();
+                float roarClock = 0f;
+                winkies.Roar += close => roars.Add($"{roarClock:F1} s {(close ? "they run" : "too soon")} (nearest {winkies.Nearest:F1} m)");
+                winkies.Begin();
+                while (roarClock < 90f && !winkies.AllGone)
+                {
+                    roarClock += dt;
+                    // Holds for 2 s from the start and lets go; again from 10 s.
+                    bool held = roarClock < 2f || (roarClock > 10f && roarClock < 12f);
+                    winkies.Tick(dt, held);
+                }
+                report.AppendLine($"winkies: {string.Join(", ", roars)}; all gone at {roarClock:F1} s");
+            }
 
             ShaderUtil.allowAsyncCompilation = true;
             Object.DestroyImmediate(camGo); rt.Release();

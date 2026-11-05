@@ -6,7 +6,7 @@ namespace YBR.Narrative
 {
     /// <summary>
     /// The wolves (five, the user 2026-11-05; the book has forty. Book chapter XII; docs/chapters/ch7_outline.md): the pack waits on the horizon and comes on in waves. A wolf runs in, crouches, leaps; the Tin Woodman's
-    /// axe flings it off, and it runs away (the user, 2026-11-05: driven off, no blood). One that lands on him rings off the tin and goes round him for the others; three that get to them and the wave starts again.
+    /// axe flings it off, and it runs away (the user, 2026-11-05: driven off, no blood). One that lands on him rings off the tin and goes round him for the others; three that get to them and the stage starts again.
     /// Everything moves in <see cref="Tick"/>, with no clock of its own, so that a script can step the whole fight at fixed times in edit mode (docs/reviews/ch7-wolves-20261105/). The director owns the keys and the sound.
     /// </summary>
     public class Ch7Wolves : MonoBehaviour
@@ -157,7 +157,7 @@ namespace YBR.Narrative
                 });
             }
             m_Figures = new List<Transform>(m_Party) { m_Tin }.ToArray();
-            m_Centre = m_Party[0].position;
+            m_Centre = Ch7Layout.Dorothy;
         }
 
         /// <summary>The fight from the first wave, every wolf on the horizon.</summary>
@@ -168,18 +168,8 @@ namespace YBR.Narrative
                 SendHome(wolf);
             m_Hits = 0;
             m_Wave = -1;
+            Breaches = 0;
             Finished = false;
-            NextWave();
-            CountChanged?.Invoke();
-        }
-
-        /// <summary>This wave again, after three got through: the ones it has driven off are back on the horizon.</summary>
-        public void RestartWave()
-        {
-            foreach (var wolf in m_Called)
-                SendHome(wolf);
-            m_Hits -= m_WaveHits;
-            m_Wave--;
             NextWave();
             CountChanged?.Invoke();
         }
@@ -194,7 +184,6 @@ namespace YBR.Narrative
             m_WaveHits = 0;
             m_Extra = 0;
             m_Breath = 0f;
-            Breaches = 0;
             SwingStage = Swing.Idle;
             m_Buffered = false;
             m_StunLeft = 0f;
@@ -763,18 +752,30 @@ namespace YBR.Narrative
             return true;
         }
 
+        /// <summary>May this figure stand there, as far as that other one goes? Never into him; one already too close may still step away.</summary>
+        public static bool Clear(Transform who, Vector3 next, Transform other)
+        {
+            var (ta, tb, tr) = FigureBody(who, next);
+            var (ua, ub, _) = FigureBody(who, who.position);
+            var (a, b, r) = FigureBody(other, other.position);
+            float gap = SegmentsApart(ta, tb, a, b) - tr - r;
+            return gap >= k_BodyGap || gap >= SegmentsApart(ua, ub, a, b) - tr - r;
+        }
+
         /// <summary>The Tin Woodman's own step: clear of every wolf and everyone he guards.</summary>
         public bool TinHasRoom(Vector3 next)
         {
-            var (ta, tb, tr) = FigureBody(m_Tin, next);
-            var (ua, ub, _) = FigureBody(m_Tin, m_Tin.position);
             foreach (var one in m_Party)
-            {
-                var (a, b, r) = FigureBody(one, one.position);
-                float gap = SegmentsApart(ta, tb, a, b) - tr - r;
-                if (gap < k_BodyGap && gap < SegmentsApart(ua, ub, a, b) - tr - r)
+                if (!Clear(m_Tin, next, one))
                     return false;
-            }
+            return HasRoomFor(m_Tin, next);
+        }
+
+        /// <summary>Clear of every wolf on the move.</summary>
+        public bool HasRoomFor(Transform who, Vector3 next)
+        {
+            var (ta, tb, tr) = FigureBody(who, next);
+            var (ua, ub, _) = FigureBody(who, who.position);
             foreach (var wolf in m_All)
             {
                 if (wolf.State is State.Gone or State.Waiting)

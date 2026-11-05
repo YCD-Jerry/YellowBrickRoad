@@ -14,7 +14,7 @@ using YBR.Narrative;
 namespace YBR.EditorTools
 {
     /// <summary>
-    /// Chapter 7, "The Search for the Wicked Witch" (docs/chapters/ch7_outline.md; the book's chapter XII). So far the first graybox fight only, to try the feel before any art: a piece of
+    /// Chapter 7, "The Search for the Wicked Witch" (docs/chapters/ch7_outline.md; the book's chapters XII to XIV), all graybox so far: a piece of
     /// the roadless Winkie waste, the sun low in the west, the Tin Woodman in front, Dorothy, Toto, the Scarecrow and the Lion behind him, and the box wolves on the horizon (Ch7Wolves).
     /// Its own scene, not on the big map. Built from code like the other chapters: run "YBR/Build/Chapter 7", never hand-edit the scene.
     /// Colliders: the ground and the rocks solid; everyone in the cast and every wolf solid (capsule, kinematic, ignored layer, so not in the NavMesh); tufts and dust none.
@@ -24,11 +24,7 @@ namespace YBR.EditorTools
         const string k_Ch7ScenePath = "Assets/_Project/Scenes/Ch7_WickedWitch.unity";
         const string k_Ch7VolumePath = "Assets/_Project/Art/Graybox/Ch7_Volume.asset";
 
-        // West is -x: the wolves come out of the sun. She stands at the origin, and he well ahead of them.
-        static readonly Vector3 k_Ch7Tin = new(-3.6f, 0f, 0f);
-        static readonly Vector3 k_Ch7Toto = new(-0.4f, 0f, -1.1f);
-        static readonly Vector3 k_Ch7Scarecrow = new(0.2f, 0f, 1.5f);
-        static readonly Vector3 k_Ch7Lion = new(1.4f, 0f, -2.5f);
+        // West is -x: the wolves come out of the sun. Where everyone stands is Ch7Layout.
         const float k_Ch7West = 270f;
 
         [MenuItem("YBR/Build/Chapter 7")]
@@ -69,20 +65,21 @@ namespace YBR.EditorTools
 
             var land = new GameObject("Waste").transform;
             land.SetParent(environment.transform);
-            var ground = Box("Ground", land, new Vector3(0f, -0.5f, 0f), new Vector3(240f, 1f, 240f), "Ch7_Waste");
+            var ground = Box("Ground", land, new Vector3(-60f, -0.5f, 0f), new Vector3(440f, 1f, 240f), "Ch7_Waste");
             ground.layer = k_HouseLayer;     // the camera never sinks below it
             BuildCh7Rocks(land);
+            var slopeMark = BuildCh7Slope(land);
             BuildCh7Tufts(land);
 
             // ---- Dorothy, Toto, the Scarecrow with the basket, the Lion, all behind him ----
-            var player = BuildDorothy(Vector3.zero, k_Ch7West, out var hand, out var glow, out var cameraTarget);
-            var toto = BuildToto(k_Ch7Toto, out _, out var totoBark, out var totoUnderBed);
+            var player = BuildDorothy(Ch7Layout.WalkStart, k_Ch7West, out var hand, out var glow, out var cameraTarget);
+            var toto = BuildToto(Ch7Layout.WalkStart + new Vector3(0.9f, 0f, -0.8f), out _, out var totoBark, out var totoUnderBed);
             Object.DestroyImmediate(totoUnderBed);
             toto.transform.rotation = Quaternion.Euler(0f, k_Ch7West, 0f);
-            var scarecrow = ScarecrowFigure(land, k_Ch7Scarecrow, k_Ch7West, out var scarecrowParts);
+            var scarecrow = ScarecrowFigure(land, Ch7Layout.WalkStart + new Vector3(1.6f, 0f, 1.5f), k_Ch7West, out var scarecrowParts);
             BasketProp(scarecrowParts.Hand);
-            var tinMan = TinBoxFigure(land, k_Ch7Tin, k_Ch7West, out _);
-            var lion = LionFigure(land, k_Ch7Lion, k_Ch7West, out _);
+            var tinMan = TinBoxFigure(land, Ch7Layout.WalkStart + new Vector3(2.2f, 0f, -1.8f), k_Ch7West, out _);
+            var lion = LionFigure(land, Ch7Layout.WalkStart + new Vector3(4.2f, 0f, 0.4f), k_Ch7West, out _);
             lion.GetComponent<NavMeshAgent>().enabled = true;
             lion.GetComponent<CompanionFollower>().enabled = true;
 
@@ -133,7 +130,10 @@ namespace YBR.EditorTools
             Set(director, "m_TotoBark", totoBark);
             if (toto.TryGetComponent<CompanionAnimator>(out var totoAnim))
                 Set(director, "m_TotoAnim", totoAnim);
+            Set(director, "m_Sun", sun);
+            Set(director, "m_SlopeMark", slopeMark);
             Set(director, "m_Wolves", wolfFight);
+            BuildCh7Raids(director, environment.transform, player.transform, toto.transform, scarecrow, lion);
             Set(director, "m_Scarecrow", scarecrow);
             Set(director, "m_ScarecrowFollower", scarecrow.GetComponent<CompanionFollower>());
             Set(director, "m_Lion", lion);
@@ -154,13 +154,48 @@ namespace YBR.EditorTools
             Debug.Log($"[YBR] Built {k_Ch7ScenePath}");
         }
 
-        /// <summary>Open the fight in the editor, ready for Play. It is not on the journey map yet (ChapterFlow), so this is the way in.</summary>
-        [MenuItem("YBR/Dev/Open Chapter 7 (wolves graybox)")]
+        /// <summary>Open the chapter in the editor at its checkpoint, ready for Play.</summary>
+        [MenuItem("YBR/Dev/Open Chapter 7 at its checkpoint")]
         public static void OpenChapter7()
         {
             if (EditorApplication.isPlaying || !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
                 return;
             EditorSceneManager.OpenScene(k_Ch7ScenePath);
+            Debug.Log($"[YBR] Chapter 7 will start at {(Ch7Director.Stage)PlayerPrefs.GetInt(Ch7Director.k_StageKey, 0)}");
+        }
+
+        static void Ch7StartAt(Ch7Director.Stage stage)
+        {
+            PlayerPrefs.SetInt(Ch7Director.k_StageKey, (int)stage);
+            PlayerPrefs.Save();
+            OpenChapter7();
+        }
+
+        [MenuItem("YBR/Dev/Chapter 7 from/0 Opening")] static void Ch7From0() => Ch7StartAt(Ch7Director.Stage.Opening);
+        [MenuItem("YBR/Dev/Chapter 7 from/1 Waste")] static void Ch7From1() => Ch7StartAt(Ch7Director.Stage.Waste);
+        [MenuItem("YBR/Dev/Chapter 7 from/2a Wolves")] static void Ch7From2a() => Ch7StartAt(Ch7Director.Stage.Wolves);
+        [MenuItem("YBR/Dev/Chapter 7 from/2b Crows")] static void Ch7From2b() => Ch7StartAt(Ch7Director.Stage.Crows);
+        [MenuItem("YBR/Dev/Chapter 7 from/2c Bees")] static void Ch7From2c() => Ch7StartAt(Ch7Director.Stage.Bees);
+        [MenuItem("YBR/Dev/Chapter 7 from/2d Winkies")] static void Ch7From2d() => Ch7StartAt(Ch7Director.Stage.Winkies);
+        [MenuItem("YBR/Dev/Chapter 7 from/3 Monkeys")] static void Ch7From3() => Ch7StartAt(Ch7Director.Stage.Monkeys);
+        [MenuItem("YBR/Dev/Chapter 7 from/4 Castle")] static void Ch7From4() => Ch7StartAt(Ch7Director.Stage.Castle);
+        [MenuItem("YBR/Dev/Chapter 7 from/5 Witch")] static void Ch7From5() => Ch7StartAt(Ch7Director.Stage.Witch);
+        [MenuItem("YBR/Dev/Chapter 7 from/6 Rescue")] static void Ch7From6() => Ch7StartAt(Ch7Director.Stage.Rescue);
+        [MenuItem("YBR/Dev/Chapter 7 from/7 Home")] static void Ch7From7() => Ch7StartAt(Ch7Director.Stage.Home);
+
+        /// <summary>The broken stones across the way where the first wave meets them, and the mark to walk to. Solid; a gap in the middle to walk through. No path, no other sign: the sun is the way (the outline's stage 1).</summary>
+        static Transform BuildCh7Slope(Transform parent)
+        {
+            var random = new System.Random(74);
+            for (int i = 0; i < 18; i++)
+            {
+                float side = i % 2 == 0 ? 1f : -1f;
+                float z = side * (6f + (float)random.NextDouble() * 26f);
+                float size = 0.5f + (float)random.NextDouble() * 1.3f;
+                var rock = Box("SlopeRock", parent, new Vector3(Ch7Layout.Slope.x + (float)random.NextDouble() * 5f, size * 0.3f, z), new Vector3(size * 1.2f, size * 0.7f, size), "Ch7_Rock");
+                rock.transform.rotation = Quaternion.Euler(0f, (float)random.NextDouble() * 360f, (float)random.NextDouble() * 10f);
+            }
+            return Marker("SlopeMark", parent, Ch7Layout.Slope + Vector3.up * 0.6f);
         }
 
         /// <summary>Solid rocks behind and beside the party, none in the wolves' front or the lanes they run off along. He can't get this far anyway (the director's leash).</summary>
@@ -173,6 +208,8 @@ namespace YBR.EditorTools
                 float r = 14f + (float)random.NextDouble() * 50f;
                 float size = 0.6f + (float)random.NextDouble() * 1.7f;
                 var at = new Vector3(-Mathf.Cos(bearing) * r, size * 0.32f, Mathf.Sin(bearing) * r);
+                if (Mathf.Abs(at.z) < 7f)
+                    continue;       // the way west stays open
                 var rock = Box("Rock", parent, at, new Vector3(size * 1.3f, size * 0.8f, size), "Ch7_Rock");
                 rock.transform.rotation = Quaternion.Euler(0f, (float)random.NextDouble() * 360f, (float)random.NextDouble() * 12f);
             }

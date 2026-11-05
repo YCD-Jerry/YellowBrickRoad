@@ -51,6 +51,146 @@ MonoBehaviour:
     m_Key: ch7_obj_again
     m_Metadata:
       m_Items: []
+  - m_Id: 97182316224512
+    m_Key: ch7_not_yet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182513356800
+    m_Key: ch7_spk_lion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182513356801
+    m_Key: ch7_page_soldier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551104
+    m_Key: ch7_page_walked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551105
+    m_Key: ch7_page_eye
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551106
+    m_Key: ch7_obj_west
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551107
+    m_Key: ch7_hint_west
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551108
+    m_Key: ch7_narr_whistle_wolves
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551109
+    m_Key: ch7_narr_whistle_crows
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551110
+    m_Key: ch7_sc_crows
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551111
+    m_Key: ch7_obj_crows
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551112
+    m_Key: ch7_narr_crows_again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551113
+    m_Key: ch7_sc_crows_end
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551114
+    m_Key: ch7_dor_crows_end
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551115
+    m_Key: ch7_narr_whistle_bees
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551116
+    m_Key: ch7_sc_bees
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551117
+    m_Key: ch7_dor_bees
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551118
+    m_Key: ch7_obj_bees_take
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551119
+    m_Key: ch7_obj_bees_lay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551120
+    m_Key: ch7_prompt_take_straw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551121
+    m_Key: ch7_prompt_cover_lion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551122
+    m_Key: ch7_prompt_cover_toto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551123
+    m_Key: ch7_prompt_cover_self
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551124
+    m_Key: ch7_prompt_stuff_back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551125
+    m_Key: ch7_narr_bees_again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551126
+    m_Key: ch7_page_bees_end
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551127
+    m_Key: ch7_obj_straw_back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551128
+    m_Key: ch7_hint_straw_back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551129
+    m_Key: ch7_sc_straw_back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551130
+    m_Key: ch7_narr_whistle_winkies
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551131
+    m_Key: ch7_lion_afraid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551132
+    m_Key: ch7_obj_winkies
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551133
+    m_Key: ch7_narr_roar_early
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551134
+    m_Key: ch7_sc_winkies_end
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551135
+    m_Key: ch7_lion_winkies_end
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

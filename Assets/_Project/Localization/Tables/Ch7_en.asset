@@ -55,6 +55,165 @@ MonoBehaviour:
     m_Localized: That is all of the graybox so far. Press F to fight again
     m_Metadata:
       m_Items: []
+  - m_Id: 97182316224512
+    m_Localized: This part is not made yet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182513356800
+    m_Localized: Lion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182513356801
+    m_Localized: "\u201CThere is no road,\u201D said the soldier with the green whiskers,
+      \u201Cfor no one ever wishes to go that way. Keep to the West, where the sun
+      sets, and you cannot fail to find her.\u201D"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551104
+    m_Localized: 'The Emerald City fell behind them. As they went on the ground grew
+      rougher: no farms, no houses, and not one tree for shade.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551105
+    m_Localized: The Wicked Witch of the West had but one good eye, yet that was
+      as powerful as a telescope, and could see everywhere. Standing in the door
+      of her castle, she saw them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551106
+    m_Localized: Walk towards the setting sun
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551107
+    m_Localized: There is no road here. Follow the sun.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551108
+    m_Localized: The Witch blew upon the silver whistle at her neck, and a great
+      pack of wolves came running.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551109
+    m_Localized: The Witch blew twice upon the silver whistle. A great flock of wild
+      crows came flying, enough to darken the sky.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551110
+    m_Localized: This is my battle. Lie down beside me and you will not be harmed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551111
+    m_Localized: 'When the crows settle on you, press F to shake them off. Don''t
+      let them cover you. On you: {0}/{1}. Left: {2}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551112
+    m_Localized: The crows covered him from head to foot. Once more.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551113
+    m_Localized: There were never so many in the cornfield.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551114
+    m_Localized: But you are not afraid of them now.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551115
+    m_Localized: The Witch blew three times upon the silver whistle. A swarm of black
+      bees came flying, with a sound like far-off thunder.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551116
+    m_Localized: Take out my straw and scatter it over the Lion, and Toto, and yourself,
+      and the bees cannot sting you. The Woodman has nothing to fear from them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551117
+    m_Localized: But what about you?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551118
+    m_Localized: Take a handful of straw from the Scarecrow. The bees are {0} seconds
+      away
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551119
+    m_Localized: 'Lay the straw: the Lion, Toto, and last of all yourself. The bees
+      are {0} seconds away'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551120
+    m_Localized: F  Take some straw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551121
+    m_Localized: F  Cover the Lion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551122
+    m_Localized: F  Cover Toto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551123
+    m_Localized: F  Cover yourself
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551124
+    m_Localized: F  Stuff the straw back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551125
+    m_Localized: The bees came before the straw was laid. Once more.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551126
+    m_Localized: The bees found no one but the Woodman to sting, and broke off all
+      their stings against the tin without hurting him at all. Bees cannot live when
+      their stings are broken, and they lay scattered thick about him, like little
+      heaps of fine coal.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551127
+    m_Localized: Stuff the straw back into the Scarecrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551128
+    m_Localized: The Scarecrow is still quite flat.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551129
+    m_Localized: There. Now I am myself again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551130
+    m_Localized: The Witch stamped her foot with rage. She called twelve of her Winkie
+      slaves, gave them sharp spears, and told them to destroy the strangers. They
+      were not a brave people, but they had to do as they were told.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551131
+    m_Localized: "My knees are knocking\u2026 but they are coming."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551132
+    m_Localized: Hold F to fill your chest. Wait until they are close, then let go
+      and roar. {0}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551133
+    m_Localized: They are still far off, and only fall back a little. Breathe in
+      again, and wait until they are close.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551134
+    m_Localized: And you say you are a coward.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 97182517551135
+    m_Localized: My legs are still shaking.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
