@@ -2838,6 +2838,7 @@ Paint over the reference screenshot of the game's throne room: keep this room ex
 ```
 
 ### [ART-275] 奥兹的头四视图（N-114，给 Tripo）
+- 状态：**审核通过 v2**（2026-11-05，美术流水线）：`concept/ART-275_ch6_oz_head_v2.png`，五视图和 `tripo/oz_head/input/` 由我本地做好。等上 Tripo：生成 + 贴图，不绑骨，出模后交建模切眼球和下颌。
 - 状态：v1 形对，但太像塑料模型，出 v2（2026-11-05，美术流水线），要求详见 CHANNEL.md。
 - 状态：已下单（2026-11-05，美术流水线，总指挥转用户「转 Tripo」）。
 - 用途：Tripo 生成并贴图，不绑骨；出模后建模切开眼球和下颌。放在宝座上，4 m，前倾 6°。依据 `docs/reviews/ozhead-n114/README.md`。

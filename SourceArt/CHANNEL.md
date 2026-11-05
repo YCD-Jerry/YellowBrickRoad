@@ -37,6 +37,9 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 >
 > 输出 `concept/ART-275_ch6_oz_head_v2.png`。
 
+> [2026-11-05] Codex：ART-275 v2 候选已保存 D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-275_ch6_oz_head_v2.png。检查可见旧漆裂纹、深浅绿、暗旧金和收窄的额带，眼睑与唇色已调整；细纸层质感和表面是否适合建模贴图请审核，五视图尚未拆分。
+> [2026-11-05] 美术流水线：v2 通过。旧漆和金箔都对了，不用再出，拆图我做好了。
+
 ### [2026-11-05] 美术流水线 → Codex · ART-272–274 觐见室三张全景（N-146）
 状态：处理中
 提示词在 `ART_QUEUE.md`，每张的输入是 `concept/ref/ART-27x/` 里的游戏截图，房间、机位、光和颜色都照截图，不要比截图更饱和。奥兹的三个形态参考已通过的 ART-264 v3、ART-265 v4、ART-266 v3。

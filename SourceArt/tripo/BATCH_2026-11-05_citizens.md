@@ -14,6 +14,10 @@
 
 **第七章减为四种：** 猴王（ART-269）和飞猴（ART-268）共用一个 Tripo 模型，以 ART-268 的图生成。猴王是它放大，再由建模加身份的小件。ART-269 的图留作建模的参考，不上 Tripo。
 
+## 奥兹的头（ART-275 v2 已审过）
+
+输入在 `SourceArt/tripo/oz_head/input/`（front、left、right、back，JPG）。智能网格 P2.0，四边面，面数 25000，数量 1。生成 + 贴图，不绑骨。导出放进 `SourceArt/tripo/oz_head/`，交建模切眼球和下颌。**文件上传只能用 JPG：PNG 上传时 Chrome 扩展的连接会断（2026-11-05）。**
+
 ## 用户要做的
 
 1. 在 Chrome 里打开 Tripo Studio 并登录。密码由用户自己输入，Claude 不碰。
