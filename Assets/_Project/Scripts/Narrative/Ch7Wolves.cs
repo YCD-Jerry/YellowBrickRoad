@@ -5,7 +5,7 @@ using UnityEngine;
 namespace YBR.Narrative
 {
     /// <summary>
-    /// The forty wolves (book chapter XII; docs/chapters/ch7_outline.md): the pack waits on the horizon and comes on in four waves. A wolf runs in, crouches, leaps; the Tin Woodman's
+    /// The wolves (five, the user 2026-11-05; the book has forty. Book chapter XII; docs/chapters/ch7_outline.md): the pack waits on the horizon and comes on in waves. A wolf runs in, crouches, leaps; the Tin Woodman's
     /// axe flings it off, and it runs away (the user, 2026-11-05: driven off, no blood). One that lands on him rings off the tin and goes round him for the others; three that get to them and the wave starts again.
     /// Everything moves in <see cref="Tick"/>, with no clock of its own, so that a script can step the whole fight at fixed times in edit mode (docs/reviews/ch7-wolves-20261105/). The director owns the keys and the sound.
     /// </summary>

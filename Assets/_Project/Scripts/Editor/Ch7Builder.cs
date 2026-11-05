@@ -15,7 +15,7 @@ namespace YBR.EditorTools
 {
     /// <summary>
     /// Chapter 7, "The Search for the Wicked Witch" (docs/chapters/ch7_outline.md; the book's chapter XII). So far the first graybox fight only, to try the feel before any art: a piece of
-    /// the roadless Winkie waste, the sun low in the west, the Tin Woodman in front, Dorothy, Toto, the Scarecrow and the Lion behind him, and forty box wolves on the horizon (Ch7Wolves).
+    /// the roadless Winkie waste, the sun low in the west, the Tin Woodman in front, Dorothy, Toto, the Scarecrow and the Lion behind him, and the box wolves on the horizon (Ch7Wolves).
     /// Its own scene, not on the big map. Built from code like the other chapters: run "YBR/Build/Chapter 7", never hand-edit the scene.
     /// Colliders: the ground and the rocks solid; everyone in the cast and every wolf solid (capsule, kinematic, ignored layer, so not in the NavMesh); tufts and dust none.
     /// </summary>
@@ -191,7 +191,7 @@ namespace YBR.EditorTools
             }
         }
 
-        /// <summary>Forty wolves in three rows across the west, each turned towards her. All the boxes are there from the start: the player watches the pack thin out.</summary>
+        /// <summary>The wolves in a row across the west, each turned towards her. All the boxes are there from the start: the player watches the pack thin out.</summary>
         static Transform[] BuildCh7Pack(Transform parent)
         {
             var random = new System.Random(73);
