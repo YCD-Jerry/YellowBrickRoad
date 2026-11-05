@@ -15,6 +15,10 @@ namespace YBR.Gameplay
     /// her of 4 bones each (Skirt_C00_0.., figure_build.add_skirt_chains). A cone from the waist can't pass over a raised
     /// knee; each chain is laid like a string down its own vertical plane: it leaves each joint at its rest angle or, if
     /// a leg is in the way, along the tangent over the leg, and once past the leg it falls back and hangs from there.
+    /// Time jumps (2026-11-05, N-147: after pressing E to skip her skirt stood out flat for five seconds): skipping runs game
+    /// time at 12 to 20 times, up to 1/3 s a frame, and at that step the spring doesn't settle, it grows, each frame more than
+    /// the last, and it took seconds to die down afterwards. A frame longer than k_LongestStep, or one in which she jumped
+    /// further than k_Teleport, puts the cloth straight at rest for this pose, and no value leaves its range.
     /// </summary>
     [DefaultExecutionOrder(100)]
     public class SkirtSpring : MonoBehaviour
@@ -52,6 +56,8 @@ namespace YBR.Gameplay
         const float k_ChainNeighbour = 0.2f;     // how much a chain lifts with the higher of its neighbours
         const float k_SwayPerSpeed = 0.1f;       // radians at the hem per m/s of the hips: the cloth trails when she moves
         const float k_SwayMax = 0.35f;
+        const float k_LongestStep = 1f / 15f;    // s: the spring is stable up to here (below 15 fps, or skipping, the cloth just goes where it belongs)
+        const float k_Teleport = 0.5f;           // m the hips move in one frame: she was put somewhere, she didn't walk there
 
         struct Chain
         {
@@ -369,6 +375,8 @@ namespace YBR.Gameplay
         {
             if (!m_Ready || m_Animator == null || !m_Animator.isActiveAndEnabled)
                 return;
+            if (dt > k_LongestStep)
+                settle = true;
             if (m_Chains != null)
             {
                 StepChains(dt, settle);
@@ -417,7 +425,10 @@ namespace YBR.Gameplay
                 else
                 {
                     b.Speed += (m_Stiffness * (target - b.Angle) - m_Damping * b.Speed) * dt;
-                    b.Angle = Mathf.Max(b.Angle + b.Speed * dt, Mathf.Min(target, b.RestAngle) - 6f);
+                    float angle = b.Angle + b.Speed * dt, least = Mathf.Min(target, b.RestAngle) - 6f;
+                    if (angle < least || angle > m_MaxAngle)
+                        b.Speed = 0f;
+                    b.Angle = Mathf.Clamp(angle, least, m_MaxAngle);
                 }
 
                 var dir =Quaternion.AngleAxis(b.Angle - b.RestAngle, axis) * restDir;
@@ -468,6 +479,8 @@ namespace YBR.Gameplay
             var hipsRot = m_Hips.rotation;
             var down = Vector3.down;
 
+            if (m_HaveLastHips && (m_Hips.position - m_LastHips).sqrMagnitude > k_Teleport * k_Teleport)
+                settle = true;
             if (settle || dt <= 0f || !m_HaveLastHips)
                 m_HipsVelocity = Vector3.zero;
             else
@@ -494,6 +507,11 @@ namespace YBR.Gameplay
                 {
                     c.SwaySpeed += (m_Stiffness * 0.5f * (swayTarget - c.Sway) - m_Damping * 0.6f * c.SwaySpeed) * dt;
                     c.Sway += c.SwaySpeed * dt;
+                    if (Mathf.Abs(c.Sway) > k_SwayMax)
+                    {
+                        c.Sway = Mathf.Clamp(c.Sway, -k_SwayMax, k_SwayMax);
+                        c.SwaySpeed = 0f;
+                    }
                 }
 
                 float px = 0f, pd = 0f;
@@ -549,7 +567,10 @@ namespace YBR.Gameplay
                     else
                     {
                         c.Speed[j] += (m_Stiffness * (target - c.Angle[j]) - m_Damping * c.Speed[j]) * dt;
-                        c.Angle[j] = Mathf.Max(c.Angle[j] + c.Speed[j] * dt, target - 0.1f);
+                        float angle = c.Angle[j] + c.Speed[j] * dt;
+                        if (angle < target - 0.1f || angle > k_ChainMaxAngle)
+                            c.Speed[j] = 0f;
+                        c.Angle[j] = Mathf.Clamp(angle, target - 0.1f, k_ChainMaxAngle);
                     }
                 }
             }
