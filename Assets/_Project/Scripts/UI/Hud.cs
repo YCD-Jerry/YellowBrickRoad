@@ -802,6 +802,15 @@ namespace YBR.UI
         /// <summary>A conversation line is up (held until it is read).</summary>
         public bool Talking => m_Talking;
 
+        static Hud s_LastToTalk;
+        string m_SpeakerKey;
+
+        /// <summary>
+        /// The table key of whoever's line is up, or null: no line, narration, or a line being skipped (N-92). Worked out from
+        /// the line's own state each time, so a skip, a coroutine stopped midway or a scene change can't leave it stale.
+        /// </summary>
+        public static string SpeakerKey => s_LastToTalk != null && s_LastToTalk.m_Talking && !s_LastToTalk.TalkSkipped ? s_LastToTalk.m_SpeakerKey : null;
+
         /// <summary>A conversation begins (its lines share one E-skip) / ends.</summary>
         public void BeginTalkRun()
         {
@@ -836,6 +845,8 @@ namespace YBR.UI
             }
             int mine = ++m_LineEpoch;
             m_Talking = true;
+            m_SpeakerKey = speaker?.TableEntryReference.Key;
+            s_LastToTalk = this;
             m_HeldLineUp = !small;
             try
             {
