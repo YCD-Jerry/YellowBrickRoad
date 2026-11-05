@@ -1,0 +1,33 @@
+## World/Ch1_Tile
+surfaces 1, roads 3, mesh verts 41758
+mossy rocks 35, solid 35; nearest edge past a road's side 2.20 m ((37.6, 0.4, 52.5) width 1.8 road RedBrickRoad); within 0.5 m of a road 0
+guide spots 4, nearest rock edge 26.77 m (m_RoadStart rock (-15.7, -2.3, 33.6)); interaction points 15, nearest 2.89 m (Talk rock (26.1, 0.0, -17.7))
+road RedBrickRoad 54 m: solid things on it 0
+  walker: PathComplete, 51 m
+  toto: PathComplete, 51 m
+road BlueBrickRoad 51 m: solid things on it 0
+  walker: PathComplete, 50 m
+  toto: PathComplete, 50 m
+road YellowBrickRoad 175 m: solid things on it 0
+  walker: PathComplete, 167 m
+  toto: PathComplete, 165 m
+## World/Ch3_Tile
+surfaces 1, roads 1, mesh verts 50597
+mossy rocks 95, solid 95; nearest edge past a road's side 1.97 m ((-8.8, 0.0, 355.3) width 1.9 road YellowBrickRoad); within 0.5 m of a road 0
+guide spots 15, nearest rock edge 4.80 m (m_OilCan rock (-8.8, 0.0, 355.3)); interaction points 8, nearest 4.80 m (CanSpot rock (-8.8, 0.0, 355.3))
+road YellowBrickRoad 117 m: solid things on it 0
+  walker: PathComplete, 116 m
+  toto: PathComplete, 116 m
+## Ch5_PoppyField
+surfaces 1, roads 2, mesh verts 23349
+  CLOSE TO ROAD 0.47 m at (2.9, 0.1, -58.9) YellowBrickRoad
+  IN REACH OF ChopRaftTree1 (reach 3.2) 3.13 m rock (-10.4, -0.4, -8.2)
+mossy rocks 99, solid 99; nearest edge past a road's side 0.47 m ((2.9, 0.1, -58.9) width 1.7 road YellowBrickRoad); within 0.5 m of a road 1
+guide spots 21, nearest rock edge 2.82 m (m_PoleStuck rock (10.0, -2.8, 11.8)); interaction points 5, nearest 3.13 m (ChopRaftTree1 rock (-10.4, -0.4, -8.2))
+road YellowBrickRoad 40 m: solid things on it 0
+  walker: PathComplete, 40 m
+  toto: PathComplete, 40 m
+road YellowBrickRoad 52 m: solid things on it 1
+  Boundary/SouthWall at (0.0, 3.0, -58.5) x3
+  walker: PathComplete, 52 m
+  toto: PathComplete, 52 m
