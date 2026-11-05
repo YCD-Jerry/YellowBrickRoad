@@ -3018,3 +3018,23 @@ The grey boxes in the screenshot are a graybox of our game: keep its layout, pro
 ```text
 Decorative game lettering on a transparent background, height 256 px, 16 px clear on every side, width follows the word. Exactly the same lettering as the reference images concept/lettering/LT_pause_resume_en.png and LT_pause_map_en.png (English) and LT_pause_resume_zh.png and LT_pause_settings_zh.png (Chinese): the same rounded serif letter shapes, faceted emerald faces, gold edge and stroke weight, so they sit on one page as a single set. No spikes, no gothic or blackletter shapes, no thin or floating strokes. One image each: "Settings" for LT_pause_settings_en.png; "Achievements" for LT_pause_achievements_en.png; "成就" for LT_pause_achievements_zh.png, as heavy and solid as 暂停, 继续, 设置 and 地图. Nothing else in the image.
 ```
+
+### 第八章的图（2026-11-06，第八章会话列，`docs/chapters/ch8_assets.md`）
+- 要游戏截图的（场景总览、`N8_*` 约 14 张）等第八章建好灰盒把截图路径发来再下（TEAM §9）。
+
+### [ART-291] glinda 格琳达（给 Tripo）
+- 状态：已下单（2026-11-06，美术流水线）。上 Tripo 排在最后：额度 313，女巫后剩 173，再做格琳达就没有重试了，到时按用户放行。
+- 约 1.72 m。红发卷、白裙、蓝眼，不是电影里的粉色泡泡裙。长裙：要走路就得进 `figure_build` 加裙链。
+- 输出：`concept/ART-291_ch8_glinda_tpose_v1.png`，拆图我来。路径 `Characters/Glinda/SK_Glinda`。
+
+```text
+Character turnaround sheet for a 3D game model: front, left side, back and right side views plus a three-quarter view, standard T-pose (arms straight out horizontally, palms down, fingers open and separate, feet shoulder-width apart), identical in every view, orthographic. Glinda the Good Witch of the South, about 1.72 m tall: young and beautiful, though she has lived many years, with a kind, calm face and clear blue eyes. Rich red hair falling in flowing ringlets over her shoulders, no crown, no tiara, no wand, no wings. A plain, graceful pure white gown to the ankles, slim and soft, fine white cloth with a little embroidery at the neck and hem, simple white slippers just showing. Not a pink dress, no puffed sleeves, no bubble skirt, no sparkles: nothing of the film. Her hands are empty. The back view shows the back of the head clearly, no face at the back. Same painting style and level of detail as the ART-247 and ART-251 sheets. L. Frank Baum's 1900 book, not the 1939 film. Plain light gray background, even soft studio light, no cast shadows, no text, nothing else in frame; clean readable shapes suitable for 3D modelling. {STYLE}
+```
+
+### [ART-292] 片尾“完”字图
+- 状态：已下单（2026-11-06，美术流水线）。
+- 输出：`concept/lettering/LT_the_end_zh.png`、`LT_the_end_en.png`，透明底 PNG，高 256。通过后同步到 `Art/UI/Lettering/`。
+
+```text
+Decorative game lettering on a transparent background, height 256 px, 16 px clear on every side, width follows the word, in the family of the journey's chapter titles: warm, gentle and final, in faded gold on soft storybook letter shapes, no spikes, no emerald, no glow. Two images: "完" for LT_the_end_zh.png, and "The End" for LT_the_end_en.png. Nothing else in the image.
+```
