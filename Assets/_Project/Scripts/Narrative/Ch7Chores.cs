@@ -87,7 +87,7 @@ namespace YBR.Narrative
     /// <summary>Sweep the floor: the broom goes where the pointer goes and pushes the ash with it, into the pan. No button.</summary>
     public class Ch7Sweep : Ch7Chore
     {
-        public const int Count = 14;
+        public const int Count = 20;
         const float k_Reach = 0.1f;
         public static readonly Rect Pan = new(0.84f, 0.3f, 0.14f, 0.4f);
 
@@ -120,7 +120,10 @@ namespace YBR.Narrative
             {
                 if (Gathered[i] || (Ash[i] - pointer).sqrMagnitude > k_Reach * k_Reach || moved.sqrMagnitude <= 0f)
                     continue;
-                Ash[i] += moved * 1.1f;
+                // The stroke toward the pan takes the ash with it; the broom comes back lifted, as a broom does.
+                if (Vector2.Dot(moved, Pan.center - Ash[i]) <= 0f)
+                    continue;
+                Ash[i] += moved;
                 // Never into a corner the broom can't get behind.
                 Ash[i].x = Mathf.Clamp(Ash[i].x, 0.06f, 0.94f);
                 Ash[i].y = Mathf.Clamp(Ash[i].y, 0.06f, 0.94f);

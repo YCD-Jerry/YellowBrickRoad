@@ -1,6 +1,6 @@
-scrub 15.2 s, sweep 90.0 s, stoke 11.0 s
-scrub 15.2 s, sweep 8.6 s, stoke 9.5 s
-scrub 15.2 s, sweep 90.0 s, stoke 9.3 s
+scrub 15.2 s, sweep 9.4 s, stoke 11.0 s
+scrub 15.2 s, sweep 9.9 s, stoke 9.5 s
+scrub 15.2 s, sweep 12.7 s, stoke 9.3 s
 nobody at the stoke for 30 s: progress 0, it just waits
 scrub half: progress 0.31
 done 0.00: picture 1.000 word 0.00 panel 1.00

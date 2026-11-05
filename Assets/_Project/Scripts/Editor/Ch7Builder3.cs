@@ -142,7 +142,7 @@ namespace YBR.EditorTools
             Set(director, "m_NightAir", Ch7Air("NightAir", parent, yardMiddle, "AMB-71_night_yard_a", false));
             // The Yellow Castle (book XII): a handsome yellow palace, not a black tower.
             Mat("Ch7_Stone", new Color(0.84f, 0.67f, 0.28f));
-            Mat("Ch7_StoneDark", new Color(0.6f, 0.43f, 0.15f));
+            Mat("Ch7_StoneDark", new Color(0.76f, 0.56f, 0.2f));
             Mat("Ch7_Floor", new Color(0.72f, 0.62f, 0.42f));
             Mat("Ch7_Wood", new Color(0.4f, 0.28f, 0.17f));
             Mat("Ch7_Iron", new Color(0.15f, 0.15f, 0.17f));
@@ -298,6 +298,7 @@ namespace YBR.EditorTools
             capMount.SetLocalPositionAndRotation(new Vector3(4.4052f, 8.3434f, 0.932f), Quaternion.Euler(327.91f, 257.91f, 0f));
             var cap = Ch7Model("SM_GoldenCap", capMount);
             cap.name = "GoldenCap";
+            cap.SetActive(false);
             Set(director, "m_Cap", cap);
             var kiss = Ch7Prop("KissGlow", player, Vector3.zero, new Vector3(0.05f, 0.05f, 0.015f), "Ch7_Glow");
             kiss.transform.SetLocalPositionAndRotation(new Vector3(0f, 1.27f, 0.09f), Quaternion.identity);
