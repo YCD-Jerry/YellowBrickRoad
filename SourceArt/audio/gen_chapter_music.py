@@ -36,6 +36,10 @@ TABLE = [
     ("Ch7", "MUS-72_castle_quiet", "creepy_forest", "Chapter 7: inside the castle, quiet (CC0, Brandon Morris); Jerry moved it to Chapter 7"),
     ("Ch7", "MUS-73_battle", "majestic_hills", "Chapter 7: the showdown (Kevin MacLeod, CC BY 4.0)"),
     ("Ch7", "MUS-74_victory", "eternal_hope", "Chapter 7: after the witch melts (Kevin MacLeod, CC BY 4.0)"),
+    # Chapter 8 asks for its music by full name too. MUS-80/81 (Over the Rainbow) are not here: no recording we may use, no lead sheet yet.
+    # These two are first guesses from the pool Jerry had not hidden, both CC0; he can swap them in the audition room.
+    ("Ch8", "MUS-82_farewell", "moonlit_lullaby", "Chapter 8: the farewell, very light (CC0)"),
+    ("Ch8", "MUS-83_balloon", "field_of_dreams", "Chapter 8: the balloon rises (CC0)"),
 ]
 
 

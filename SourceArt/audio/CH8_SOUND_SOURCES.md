@@ -20,8 +20,15 @@
 | SFX-119 watering_can | 水壶浇水 | 2 | 2.8 秒 | 40 CC0 water / splash / slime SFX（rockseller，CC0）的 loop_water |
 | AMB-82 kansas_evening | 堪萨斯傍晚：风吹草、虫、远处牛铃，循环 | 1 | 42 秒 | 序章的 AMB-01、Crickets ambient noise（Wolfgang_，CC0）、第一章铃（SFX-30）低通后很轻地远放 |
 
-音乐 MUS-80 到 83 不在这里。MUS-80（Over the Rainbow 编曲）见 `docs/chapters/ch8_assets.md` 和音效会话给第八章的报告：不能下载录音，我也不凭记忆写旋律。
+音乐（`gen_chapter_music.py` 的 Ch8 两行，-22 LUFS，Ogg q5，导入为 CompressedInMemory）：
+
+| 编号 | 内容 | 原料（许可） |
+|---|---|---|
+| MUS-82 farewell | 告别段，很轻 | Moonlit Lullaby for the Lost（CC0，119 秒）。用户没隐藏过的候选里挑的第一版，可在试听室换 |
+| MUS-83 balloon | 气球升空 | The Field of Dreams（CC0，85 秒）。同上，第一版 |
+
+MUS-80、81（Over the Rainbow 编曲和片尾变奏）还没有：不能下载有版权的录音，我也不凭记忆写旋律。要一份合法的谱子或 MIDI（用户有作曲授权），或一位愿意授权的演奏者，等总指挥和用户决定。用户在试听室里给 Over the Rainbow 的版本打过分（otr_1875149830 四星，选为备选），但那些都是商业录音的试听片段，不能进游戏，只能当“要什么感觉”的参考。
 
 署名清单（给游戏里的致谢页，不进 README）：Raagan（Yo Frankie!，CC BY 3.0）已在 `docs/licenses/music.md` 的脚步一行里，不用再加。
 
-没做：门关上、灯亮（用现有 doorClose）；MUS-81、82、83。
+没做：门关上、灯亮（用现有 doorClose）；MUS-80、81。
