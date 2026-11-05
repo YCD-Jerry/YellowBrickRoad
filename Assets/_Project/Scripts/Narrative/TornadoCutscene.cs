@@ -16,11 +16,15 @@ namespace YBR.Narrative
     /// taking the camera away, this shot alone): the camera is set up by the builder and nothing moves it, no look, no shake, so the climb
     /// and the flight are lower than they were, to stay in its frame. The narration page after it (ART-053) follows.
     /// The house is a pure function of its time (<see cref="Pose"/>), so it can be sampled in edit mode; the star is the HUD's.
+    /// A second version to compare (the user, N-86): <see cref="Earliest"/> plays the very first one that had the star (271800a2, 2e44a7f): its own camera on the
+    /// ground that turns to follow the house, closes in and shakes; a higher climb and flight; none of the boards, the lamp or the light on the roof added since.
     /// </summary>
     public class TornadoCutscene : MonoBehaviour
     {
         [SerializeField] Transform m_House;
         [SerializeField] GameObject m_Camera;
+        [Tooltip("The earliest version's camera: on the ground, turning to keep the house in frame.")]
+        [SerializeField] GameObject m_EarliestCamera;
         [SerializeField] ParticleSystem m_Funnel;
         [SerializeField] CameraFx m_CameraFx;
         [SerializeField] WindController m_Wind;
@@ -55,17 +59,41 @@ namespace YBR.Narrative
         const float k_FlingRolls = 1.25f;
         static readonly Vector3 k_FlingOffset = new(150f, 32f, 300f);   // where it ends, from where it stood: far enough for a speck, under the clouds' floor all the way
 
+        // The earliest version's numbers, as they were.
+        const float k_EarliestLift = 22f, k_EarliestSwirl = 6f, k_EarliestEndFov = 34f, k_EarliestCameraRises = 3f;
+        static readonly Vector3 k_EarliestFling = new(150f, 130f, 300f);
+
+        const string k_EarliestKey = "ybr.ch0.earliestFlight";
+
+        /// <summary>Which version plays (N-86): the earliest unless switched off, by the menu YBR/Dev. Read as the shot starts.</summary>
+        public static bool Earliest
+        {
+            get => PlayerPrefs.GetInt(k_EarliestKey, 1) != 0;
+            set
+            {
+                PlayerPrefs.SetInt(k_EarliestKey, value ? 1 : 0);
+                PlayerPrefs.Save();
+            }
+        }
+
         static readonly int k_BaseColor = Shader.PropertyToID("_BaseColor");
 
         MaterialPropertyBlock m_LampBlock, m_FunnelBlock;
         Renderer m_FunnelRenderer;
         Vector3 m_HouseStart, m_CameraStart, m_FunnelStart;
         Quaternion m_HouseRotation, m_SunRotation;
+        bool m_Early;
+        float m_StartFov;
+
+        GameObject ShotCamera => m_Early && m_EarliestCamera != null ? m_EarliestCamera : m_Camera;
 
         public float Duration => m_Duration;
 
         /// <summary>Its field of view, set by the builder, for sampling.</summary>
-        public float FieldOfView => m_Camera.GetComponent<CinemachineCamera>().Lens.FieldOfView;
+        public float FieldOfView => ShotCamera.GetComponent<CinemachineCamera>().Lens.FieldOfView;
+
+        /// <summary>The camera of the version playing, for sampling.</summary>
+        public Transform CameraTransform => ShotCamera.transform;
 
         public IEnumerator Play(Hud hud)
         {
@@ -73,7 +101,7 @@ namespace YBR.Narrative
                 go.SetActive(false);
             Prepare();
             m_Funnel.Play();
-            m_Camera.SetActive(true);
+            ShotCamera.SetActive(true);
             Pose(0f);
 
             // One frame for the brain to cut to the new camera before revealing it.
@@ -82,11 +110,14 @@ namespace YBR.Narrative
 
             bool torn = false, twinkled = false, fadingOut = false;
             // The lurch's shake, what is left of it, ends here: nothing moves this camera.
-            m_CameraFx.Shake(0f, 0.0001f);
+            if (!m_Early)
+                m_CameraFx.Shake(0f, 0.0001f);
             for (float t = 0f; t < m_Duration; t += Time.deltaTime)
             {
                 Pose(t);
 
+                if (m_Early && t < m_Duration * k_EarliestShakesUntil)
+                    m_CameraFx.Shake(t < m_Duration * k_EarliestHardShakeUntil ? 0.08f : 0.04f, 0.2f);
                 if (!torn && t >= m_Duration * k_TearAt)
                 {
                     torn = true;
@@ -105,16 +136,18 @@ namespace YBR.Narrative
                 yield return null;
             }
 
-            m_Camera.SetActive(false);
+            ShotCamera.SetActive(false);
             Finish();
         }
 
         /// <summary>Everything the shot needs, from the scene as it stands: its meshes made, its cast switched on.</summary>
         public void Prepare()
         {
+            m_Early = Earliest;
             m_HouseStart = m_House.position;
             m_HouseRotation = m_House.rotation;
-            m_CameraStart = m_Camera.transform.position;
+            m_CameraStart = ShotCamera.transform.position;
+            m_StartFov = FieldOfView;
             m_FunnelStart = m_Funnel.transform.position;
             if (m_Sun != null)
                 m_SunRotation = m_Sun.transform.rotation;
@@ -122,18 +155,18 @@ namespace YBR.Narrative
             m_FunnelBlock = new MaterialPropertyBlock();
             m_FunnelRenderer = m_Funnel.GetComponent<Renderer>();
 
-            m_Bounce.gameObject.SetActive(true);
+            m_Bounce.gameObject.SetActive(!m_Early);
             m_Scar.sharedMesh = ScarMesh();
             m_Scar.gameObject.SetActive(false);
-            m_Debris.gameObject.SetActive(true);
+            m_Debris.gameObject.SetActive(!m_Early);
             m_Funnel.gameObject.SetActive(true);
             foreach (var lamp in m_Lamps)
-                lamp.gameObject.SetActive(true);
+                lamp.gameObject.SetActive(!m_Early);
             if (m_Wind != null)
                 m_Wind.FogMultiplier = m_FogMultiplier;
         }
 
-        /// <summary>The whole shot at time <paramref name="t"/>. It never touches the camera.</summary>
+        /// <summary>The whole shot at time <paramref name="t"/>. It never touches the fixed camera; the earliest version's rises and closes in.</summary>
         public void Pose(float t)
         {
             float k = t / m_Duration, tear = m_Duration * k_TearAt;
@@ -142,14 +175,16 @@ namespace YBR.Narrative
             float lift = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(k_TearAt, k_LiftedAt, k));
             float swirlAmount = Mathf.Sin(Mathf.PI * Mathf.InverseLerp(k_TearAt, k_SwirlEndsAt, k));
             float swirlAngle = t * Mathf.Lerp(1.2f, 4.5f, k);
-            var swirl = new Vector3(Mathf.Cos(swirlAngle), 0f, Mathf.Sin(swirlAngle)) * (swirlAmount * k_SwirlRadius);
+            var swirl = new Vector3(Mathf.Cos(swirlAngle), 0f, Mathf.Sin(swirlAngle)) * (swirlAmount * (m_Early ? k_EarliestSwirl : k_SwirlRadius));
 
             // Flung away along a curve, shrinking into the distance.
             float fling = EaseInOutCubic(Mathf.InverseLerp(k_FlingAt, k_FlungAt, k));
-            var top = Vector3.up * k_LiftHeight;
-            var path = FlightAt(fling) - top;
+            var top = Vector3.up * (m_Early ? k_EarliestLift : k_LiftHeight);
+            var path = (m_Early ? EarliestFlightAt(fling) : FlightAt(fling)) - top;
 
             // Tumbling: the yaw spins up, pitch and roll wander, and it rolls over as it is thrown.
+            if (m_Early)
+                PoseEarliestCamera(lift, fling);
             float tumble = k_TumbleDegrees * Mathf.SmoothStep(0.05f, 1f, Mathf.InverseLerp(0.08f, 0.5f, k));
             float pitch = tumble * (Mathf.PerlinNoise(t * 0.9f, 0.3f) * 2f - 1f);
             float roll = tumble * (Mathf.PerlinNoise(4.1f, t * 0.8f) * 2f - 1f) + Mathf.Pow(fling, 1.5f) * k_FlingRolls * 360f;
@@ -167,7 +202,7 @@ namespace YBR.Narrative
             // The dust swirls with it until it is thrown clear; then it thins out, so the flight is never hidden behind it.
             if (fling <= 0f)
                 m_Funnel.transform.position = m_FunnelStart + Vector3.ProjectOnPlane(m_House.position - m_HouseStart, Vector3.up);
-            else if (m_Funnel.isEmitting)
+            else if (m_Funnel.isEmitting && (!m_Early || fling > 0.15f))
                 m_Funnel.Stop(true, ParticleSystemStopBehavior.StopEmitting);
             float clearing = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 0.12f, fling));
             m_FunnelBlock.SetColor(k_BaseColor, new Color(1f, 1f, 1f, 1f - clearing));
@@ -176,7 +211,7 @@ namespace YBR.Narrative
             var inward = Vector3.ProjectOnPlane(-m_CameraStart, Vector3.up).normalized;
 
             // The light comes down on the roof through the cloud.
-            if (m_Sun != null)
+            if (m_Sun != null && !m_Early)
             {
                 float light = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1f, 9f, t));
                 // From high over the camera's shoulder: a little dishonest, and it shows the walls and the roof.
@@ -185,13 +220,16 @@ namespace YBR.Narrative
                 m_Sun.intensity = Mathf.Lerp(1.3f, 2.3f, light);
             }
 
-            m_Bounce.intensity = Mathf.Lerp(0f, 0.65f, Mathf.InverseLerp(tear, tear + 2f, t));
-            PoseDebris(t, k_LiftHeight * lift);
+            if (!m_Early)
+            {
+                m_Bounce.intensity = Mathf.Lerp(0f, 0.65f, Mathf.InverseLerp(tear, tear + 2f, t));
+                PoseDebris(t, k_LiftHeight * lift);
 
-            float lit = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(tear + 1f, tear + 5f, t));
-            m_LampBlock.SetColor(k_BaseColor, new Color(2.6f, 1.75f, 0.85f) * lit);
-            foreach (var lamp in m_Lamps)
-                lamp.SetPropertyBlock(m_LampBlock);
+                float lit = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(tear + 1f, tear + 5f, t));
+                m_LampBlock.SetColor(k_BaseColor, new Color(2.6f, 1.75f, 0.85f) * lit);
+                foreach (var lamp in m_Lamps)
+                    lamp.SetPropertyBlock(m_LampBlock);
+            }
 
             if (m_Wind != null)
                 m_Wind.FogMultiplier = Mathf.Lerp(m_FogMultiplier, m_FarFogMultiplier, Mathf.SmoothStep(0f, 1f, fling * 5f));
@@ -211,6 +249,32 @@ namespace YBR.Narrative
             var bend = top + new Vector3(k_FlingOffset.x * 0.05f, k_FlingOffset.y * 0.5f, k_FlingOffset.z * 0.12f);
             float u = 1f - fling;
             return u * u * top + 2f * u * fling * bend + fling * fling * k_FlingOffset;
+        }
+
+        /// <summary>The earliest version's flight, from where the house stood.</summary>
+        static Vector3 EarliestFlightAt(float fling)
+        {
+            var top = Vector3.up * k_EarliestLift;
+            var bend = top + new Vector3(k_EarliestFling.x * 0.05f, k_EarliestFling.y * 0.45f, k_EarliestFling.z * 0.12f);
+            float u = 1f - fling;
+            return u * u * top + 2f * u * fling * bend + fling * fling * k_EarliestFling;
+        }
+
+        const float k_EarliestShakesUntil = 0.35f, k_EarliestHardShakeUntil = 0.12f;
+
+        /// <summary>It rises a little and closes in as the house shrinks; its composer keeps turning it to the house.</summary>
+        void PoseEarliestCamera(float lift, float fling)
+        {
+            ShotCamera.transform.position = m_CameraStart + Vector3.up * (lift * k_EarliestCameraRises);
+            SetFov(Mathf.Lerp(m_StartFov, k_EarliestEndFov, fling));
+        }
+
+        void SetFov(float fieldOfView)
+        {
+            var vcam = ShotCamera.GetComponent<CinemachineCamera>();
+            var lens = vcam.Lens;
+            lens.FieldOfView = fieldOfView;
+            vcam.Lens = lens;
         }
 
         static float EaseInOutCubic(float x) => x < 0.5f ? 4f * x * x * x : 1f - Mathf.Pow(-2f * x + 2f, 3f) / 2f;
@@ -309,6 +373,8 @@ namespace YBR.Narrative
         /// <summary>Puts back what the shot borrowed. The house and the yard stay behind: Kansas is about to be switched off.</summary>
         public void Finish()
         {
+            if (m_Early)
+                SetFov(m_StartFov);
             m_Bounce.gameObject.SetActive(false);
             m_Debris.gameObject.SetActive(false);
             m_Funnel.Stop();
