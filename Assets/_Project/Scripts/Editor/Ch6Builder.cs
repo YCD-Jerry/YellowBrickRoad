@@ -108,8 +108,9 @@ namespace YBR.EditorTools
             var spots = new GameObject("Spots").transform;
             spots.SetParent(city);
             Transform Spot6(string name, Vector3 at, float yaw = 0f) => Marker(name, spots, at, yaw);
-            var maidWalks = new[] { Spot6("MaidWalk", OnStreet6(3f, 83f)), Spot6("MaidWalk", OnStreet6(-4f, 87f)), Spot6("MaidWalk", OnStreet6(-4.5f, 80f)),
-                Spot6("MaidWalk", OnStreet6(-2f, 84.5f)), Spot6("MaidWalk", OnStreet6(4.5f, 86.5f)) };
+            // The north and west of the hall: the companions keep the south-east (N-144).
+            var maidWalks = new[] { Spot6("MaidWalk", OnStreet6(-1f, 87.5f)), Spot6("MaidWalk", OnStreet6(-4f, 87f)), Spot6("MaidWalk", OnStreet6(-4.5f, 80f)),
+                Spot6("MaidWalk", OnStreet6(-2f, 84.5f)), Spot6("MaidWalk", OnStreet6(4.5f, 87.5f)) };
             var streetStart = Spot6("StreetStart", OnStreet6(0f, 9.2f));
             var palaceGateSpot = Spot6("PalaceGateSpot", OnStreet6(0f, 69f));
             var hallSpot = Spot6("HallSpot", OnStreet6(-3f, 79f));
@@ -125,7 +126,7 @@ namespace YBR.EditorTools
             // 2026-10-30: they stand respectfully, they do not stroll, and they do not crowd the gate room).
             var gateWaits = new[] { Spot6("GateWaitScarecrow", OnGround6(0.2f, -3.6f)), Spot6("GateWaitTin", OnGround6(-1.3f, -3.6f)), Spot6("GateWaitLion", OnGround6(-3.2f, -4.2f)) };
             var guardianPost = Spot6("GuardianPost", OnStreet6(0f, 3.2f), 180f);
-            var maidPost = Spot6("MaidPost", OnStreet6(3f, 83f));
+            var maidPost = Spot6("MaidPost", OnStreet6(-2f, 84.5f));
             var endSpot = Spot6("ChapterEnd", OnGround6(k_Ch6End.x, k_Ch6End.y));
             var bellStand = Spot6("BellStand", OnGround6(4.3f, -1.7f));
             var gateStand = Spot6("GateStand", OnGround6(1.6f, -3.5f));
@@ -216,6 +217,7 @@ namespace YBR.EditorTools
             SetArray(director, "m_ThroneLeaves", palace.ThroneLeaves.Cast<Object>().ToArray());
             Set(director, "m_AskThrone", palace.AskThrone);
             Set(director, "m_ThroneBar", palace.ThroneBar);
+            Set(director, "m_GoToBed", palace.GoToBed);
             Set(director, "m_OzFire", palace.OzFire);
             Set(director, "m_OzFireLight", palace.OzFireLight);
             Set(director, "m_OzSmoke", palace.OzSmoke);
@@ -244,10 +246,6 @@ namespace YBR.EditorTools
             Set(director, "m_OzEyes", palace.OzEyes);
             Set(director, "m_OzJaw", palace.OzJaw);
             Set(director, "m_OzLight", palace.OzLight);
-            Set(director, "m_LovelyLady", palace.LovelyLady);
-            Set(director, "m_TerribleBeast", palace.TerribleBeast);
-            Set(director, "m_BallOfFire", palace.BallOfFire);
-            Set(director, "m_TableauCamera", palace.Tableau);
             Texture2D Art(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Project/Art/Narration/{name}.png");
             Set(director, "m_IntroArt", Art("N6_Intro"));
             SetArray(director, "m_EndArt", new Object[] { Art("N6_End1"), Art("N6_End2") });

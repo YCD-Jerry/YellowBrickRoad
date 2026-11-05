@@ -739,6 +739,30 @@ MonoBehaviour:
     m_Key: ch6_chat_009
     m_Metadata:
       m_Items: []
+  - m_Id: 3104662990348288
+    m_Key: ch6_narr_panel_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3104663191674880
+    m_Key: ch6_narr_panel_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3104663191674881
+    m_Key: ch6_narr_panel_3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3104663191674882
+    m_Key: ch6_prompt_bed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3104663191674883
+    m_Key: ch6_obj_bed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3104663191674884
+    m_Key: ch6_hint_bed
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

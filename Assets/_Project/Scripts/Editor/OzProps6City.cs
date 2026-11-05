@@ -530,8 +530,9 @@ namespace YBR.EditorTools
                     capsule.radius = 0.72f;
                     capsule.height = 6f + capsule.radius * 2f;
                 }
-                // The bench on each side (furniture is solid; the review found them without one, A2): the maid and everyone else go round.
-                var benchBox = Slab("BenchSolid", hall, hall.InverseTransformPoint(new Vector3(side * 8f, 0.6f, 78.6f)), new Vector3(0.8f, 1.2f, 4f), null, null, collider: true);
+                // The settle on each side (furniture is solid; the review found them without one, A2): the maid and everyone else go round.
+                // The box is the model's own, ec_hall._settle: 2 long from z 79. A longer one stood invisible before the west door, on her way to her room (N-142).
+                var benchBox = Slab("BenchSolid", hall, hall.InverseTransformPoint(new Vector3(side * 8f, 0.6f, 80f)), new Vector3(0.7f, 1.2f, 2f), null, null, collider: true);
                 benchBox.GetComponent<Renderer>().enabled = false;
                 benchBox.layer = k_HouseLayer;
                 foreach (float z in new[] { 73.7f, 90.3f })

@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.Localization;
@@ -49,6 +50,7 @@ namespace YBR.Narrative
         [SerializeField] Transform m_GuardianGate;
         [SerializeField] Transform m_GuardianPost;
         [SerializeField] Transform m_MaidPost;
+        [SerializeField] Interactable m_GoToBed;
         [SerializeField] Transform m_ChapterEnd;
 
         [Header("The gate")]
@@ -118,11 +120,6 @@ namespace YBR.Narrative
         [SerializeField] Transform m_OzEyes;
         [SerializeField] Transform m_OzJaw;
         [SerializeField] Light m_OzLight;
-        [SerializeField] Transform m_LovelyLady;
-        [SerializeField] Transform m_TerribleBeast;
-        [SerializeField] Transform m_BallOfFire;
-        [Tooltip("Off; renders the throne room onto the storybook pages of the other three audiences.")]
-        [SerializeField] Camera m_TableauCamera;
 
         [Header("Storybook illustrations (ART queue; empty until painted)")]
         [SerializeField] Texture2D m_IntroArt;
@@ -153,14 +150,14 @@ namespace YBR.Narrative
         };
 
         Stroller m_MaidStroll;
-        readonly List<RenderTexture> m_Tableaux = new();
         ColorAdjustments m_Adjustments;
         bool m_OzSpeaking;
-        float m_FireBob;
         Transform m_HeadModel;
         Renderer[] m_PalaceShell;
         bool m_LineUpBegun;
         bool m_LinedUp;
+        bool m_Exclaimed;
+        float m_LionWalkRadius, m_ScarecrowWalkRadius, m_TinWalkRadius;
 
         Transform Player => m_Player.transform;
 
@@ -171,7 +168,7 @@ namespace YBR.Narrative
             m_Hud.SetFadeInstant(1f);
             SetPlayerControl(false);
             m_Toto.Stay();
-            foreach (var spot in new[] { m_RingBell, m_PassCurtain, m_AskGuardian, m_AskThrone })
+            foreach (var spot in new[] { m_RingBell, m_PassCurtain, m_AskGuardian, m_AskThrone, m_GoToBed })
                 if (spot != null)
                     spot.enabled = false;
             foreach (var leaf in m_ThroneLeaves)
@@ -194,6 +191,9 @@ namespace YBR.Narrative
             foreach (var leaf in m_PalaceLeaves)
                 leaf.localRotation = Quaternion.identity;
 
+            m_LionWalkRadius = m_LionAgent.radius;
+            m_ScarecrowWalkRadius = m_ScarecrowAgent.radius;
+            m_TinWalkRadius = m_TinAgent.radius;
             yield return LocalizationSettings.InitializationOperation;
             Sound?.SetAmbience(AudioDirector.Ambience.Oz);
             Sound?.SetIndoors(false);
@@ -240,9 +240,6 @@ namespace YBR.Narrative
             yield return m_Hud.FadeTo(1f, 1.8f);
             Sound?.PlayMusic(null, 3f);
             yield return m_Hud.ShowNarration(null, new[] { L("ch6_end_1"), L("ch6_end_2") }, m_EndArt);
-            foreach (var rt in m_Tableaux)
-                if (rt != null)
-                    rt.Release();
             yield return EndChapter(6, L("ch6_end_card"));
         }
 
@@ -269,12 +266,6 @@ namespace YBR.Narrative
                 m_HeadModel ??= m_GreatHead.Find("SM_OZ_GreatHead");
                 if (m_HeadModel != null)
                     m_HeadModel.localPosition = Vector3.up * (0.12f * Mathf.Sin(Time.time * 0.55f));
-            }
-            if (m_BallOfFire != null && m_BallOfFire.gameObject.activeSelf)
-            {
-                m_FireBob += Time.deltaTime;
-                m_BallOfFire.localPosition += Vector3.up * (0.004f * Mathf.Sin(m_FireBob * 2.4f));
-                m_BallOfFire.localScale = Vector3.one * (1f + 0.08f * Mathf.Sin(m_FireBob * 7f));
             }
         }
 
@@ -478,7 +469,19 @@ namespace YBR.Narrative
             m_ScarecrowFollower.Stay();
             m_TinFollower.Stay();
             m_LionFollower.Stay();
+            HallManners(true);
             FaceOneAnother();
+        }
+
+        /// <summary>
+        /// While they stand about the hall the walkers go round the whole of them: an agent's radius is only for its avoidance, so the Lion's long body is given its
+        /// due and the maid never has a set way past him (the user, N-144). Back to what they walk with when they leave together.
+        /// </summary>
+        void HallManners(bool standing)
+        {
+            m_LionAgent.radius = standing ? 1.15f : m_LionWalkRadius;
+            m_ScarecrowAgent.radius = standing ? 0.5f : m_ScarecrowWalkRadius;
+            m_TinAgent.radius = standing ? 0.5f : m_TinWalkRadius;
         }
 
         /// <summary>Under the dark of a new morning each is back at his own place, whatever the last talk drew him to.</summary>
@@ -490,6 +493,7 @@ namespace YBR.Narrative
                 party[i].GetComponent<CompanionFollower>().Stay();
                 party[i].Warp(m_HallWaits[i].position);
             }
+            HallManners(true);
             FaceOneAnother();
         }
 
@@ -602,10 +606,12 @@ namespace YBR.Narrative
 
         /// <summary>
         /// She goes up to the rope and pulls: the bell swings, the rope comes down and goes back (the user, N-107). The rope is part of the
-        /// bell's mesh until 建模's split comes, and then the whole of it dips a little instead.
+        /// bell's mesh until 建模's split comes, and then the whole of it dips a little instead. The view steps back as she goes forward, so the bell is
+        /// seen to swing (the user asked for this one view, N-138), and goes back to the player's when it has stopped.
         /// </summary>
         IEnumerator RingTheBell()
         {
+            LockBellView();
             yield return WalkHerTo(m_BellStand.position);
             var at = m_BellRope != null ? m_BellRope.position : m_BellSwing.position;
             yield return Face(Player, at, 0.3f);
@@ -628,6 +634,59 @@ namespace YBR.Narrative
             m_BellSwing.localPosition = bellAt;
             if (m_BellRope != null)
                 m_BellRope.localPosition = ropeAt;
+            yield return ReleaseBellView();
+        }
+
+        // A camera of the director's own, as Chapter 5's stork has: it starts from wherever the player's view was and goes back to it.
+        CinemachineCamera m_BellCam;
+        bool m_BellViewOn;
+        Vector3 m_BellViewVelocity;
+
+        void LockBellView()
+        {
+            if (m_BellCam == null)
+                m_BellCam = new GameObject("BellView").AddComponent<CinemachineCamera>();
+            var from = Camera.main.transform;
+            m_BellCam.transform.SetPositionAndRotation(from.position, from.rotation);
+            m_BellViewVelocity = Vector3.zero;
+            m_BellViewOn = true;
+            m_BellCam.Priority = (int)m_PlayerCamera.Priority + 10;
+            m_BellCam.gameObject.SetActive(true);
+        }
+
+        IEnumerator ReleaseBellView(float seconds = 0.8f)
+        {
+            m_BellViewOn = false;
+            var view = m_BellCam.transform;
+            m_Look.SetYaw(Quaternion.LookRotation(Vector3.ProjectOnPlane(view.forward, Vector3.up)).eulerAngles.y);
+            m_Look.LookEnabled = false;
+            yield return null;
+            var fromAt = view.position;
+            var fromTurn = view.rotation;
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, t / seconds);
+                view.SetPositionAndRotation(Vector3.Lerp(fromAt, m_PlayerCamera.State.GetFinalPosition(), k), Quaternion.Slerp(fromTurn, m_PlayerCamera.State.GetFinalOrientation(), k));
+                yield return null;
+            }
+            m_BellCam.gameObject.SetActive(false);
+            m_Look.LookEnabled = true;
+        }
+
+        void LateUpdate()
+        {
+            if (!m_BellViewOn)
+                return;
+            // Well back from the wall, on the far side of where she will stand, her figure low in the picture and the bell above her.
+            m_Look.LookEnabled = false;
+            var view = m_BellCam.transform;
+            var bell = m_BellSwing.position;
+            var away = Vector3.ProjectOnPlane(m_BellStand.position - bell, Vector3.up);
+            away = away.sqrMagnitude > 0.01f ? away.normalized : Vector3.back;
+            var wanted = m_BellStand.position + away * 4.2f + Vector3.up * 1.5f;
+            view.position = Vector3.SmoothDamp(view.position, wanted, ref m_BellViewVelocity, 0.45f);
+            var look = Vector3.Lerp(Player.position + Vector3.up * 1.1f, bell, 0.6f);
+            view.rotation = Quaternion.Slerp(view.rotation, Quaternion.LookRotation(look - view.position), 1f - Mathf.Exp(-Time.deltaTime * 6f));
         }
 
         /// <summary>
@@ -651,18 +710,23 @@ namespace YBR.Narrative
             yield return Face(Player, m_Guardian.position, 0.3f);
             yield return Conversation((Guardian, L("ch6_guard_001")), (Dorothy, L("ch6_dor_002")), (Guardian, L("ch6_guard_002")), (Scarecrow, L("ch6_sc_002")),
                 (Guardian, L("ch6_guard_003")), (Dorothy, L("ch6_dor_003")), (Guardian, L("ch6_guard_004")));
-            // He goes back in and stands by the curtain; she follows. Only she (and Toto) go in to him; the others wait at the gate.
-            yield return WalkFigure(m_GuardianFollower, m_GuardianPost.position, false, 6f);
-            yield return Face(m_Guardian, m_PassCurtain.transform.position, 0.3f);
+            // He goes back in and stands by the curtain; she follows, at once (N-140). Only she (and Toto) go in to him; the others wait at the gate.
+            StartCoroutine(GuardianToHisPost());
             m_Toto.Follow(Player);
             SetPlayerControl(true);
+        }
+
+        IEnumerator GuardianToHisPost()
+        {
+            yield return WalkFigure(m_GuardianFollower, m_GuardianPost.position, false, 6f);
+            yield return Face(m_Guardian, m_PassCurtain.transform.position, 0.3f);
         }
 
         // ---- 6-2 ----
 
         /// <summary>
-        /// The green curtain (the commander, N-109: the spectacles did not suit them): he draws it aside, the inner door already open behind it. She
-        /// goes through first and the picture turns a little green as she passes; her friends come after; then a word from him on the street's side.
+        /// The green curtain (the commander, N-109: the spectacles did not suit them): he draws it aside, the inner door already open behind it, and she is
+        /// hers again (N-141): she walks through when she likes, the picture turns a little green as she passes, she says so, and nobody stops her to talk.
         /// It stays drawn: nobody needs it again, she leaves by the same way.
         /// </summary>
         IEnumerator TheCurtain()
@@ -687,17 +751,24 @@ namespace YBR.Narrative
                 }
                 yield return null;
             }
-            StartCoroutine(Tint(true, 2f));
-            yield return WalkHerTo(m_StreetStart.position);
-            FollowAll();
-            var walked = new[] { m_Scarecrow, m_TinMan, m_Lion };
-            yield return WaitUntilOrTimeout(() => walked.All(one => one.position.z > m_StreetStart.position.z - 4f), 12f);
-            yield return WalkFigure(m_GuardianFollower, m_StreetStart.position + new Vector3(2.2f, 0f, -0.8f), false, 8f);
-            yield return Face(m_Guardian, Player.position, 0.3f);
-            yield return Face(Player, m_Guardian.position, 0.3f);
-            yield return Conversation((Guardian, L("ch6_guard_005")), (Dorothy, L("ch6_dor_004")), (Guardian, L("ch6_guard_006")), (Guardian, L("ch6_guard_007")));
+            // He steps out of the way of the party, to the side of the little room.
+            m_GuardianFollower.MoveTo(m_GuardianPost.position + Vector3.right * 2f, false);
             FollowAll();
             SetPlayerControl(true);
+            StartCoroutine(PastTheCurtain());
+        }
+
+        /// <summary>Through it, the green comes on and she says so; and when all of them are in, the city gate shuts behind them (N-148: it opens again for them to leave).</summary>
+        IEnumerator PastTheCurtain()
+        {
+            float curtain = m_PassCurtain.transform.position.z + 1.2f;
+            yield return new WaitUntil(() => Player.position.z > curtain);
+            StartCoroutine(Tint(true, 2f));
+            yield return Musing(3f, (Dorothy, L("ch6_dor_004")));
+            m_Exclaimed = true;
+            var party = new[] { Player, m_Toto.transform, m_Scarecrow, m_TinMan, m_Lion };
+            yield return new WaitUntil(() => party.All(one => one.position.z > curtain));
+            yield return OpenDoors(m_GateLeaves, false, m_GuardianGate.position, 90f);
         }
 
         // ---- 6-3 ----
@@ -710,7 +781,7 @@ namespace YBR.Narrative
         {
             m_Hud.SetObjective(L("ch6_obj_palace"));
             Mark(m_PalaceGateSpot);
-            yield return WaitWithHint(() => Player.position.z > m_StreetStart.position.z + 1.5f, null);
+            yield return WaitWithHint(() => m_Exclaimed && Player.position.z > m_StreetStart.position.z + 1.5f, null);
             yield return Musing(5f, (Dorothy, L("ch6_dor_005")), (Scarecrow, L("ch6_sc_003")), (TinMan, L("ch6_tin_001")));
             yield return WaitWithHint(() => Player.position.z > 30f, null);
             yield return Musing(5f, (Lion, L("ch6_lion_002")), (Child, L("ch6_child_001")), (Dorothy, L("ch6_dor_006")));
@@ -781,18 +852,21 @@ namespace YBR.Narrative
             yield return WaitWithHint(() => PlanarDistance(Player.position, m_RoomSpot.position) < 2.5f, L("ch6_hint_room"));
             Unmark(m_RoomSpot);
             m_Hud.ClearObjective();
+            m_MaidFollower.Stay();
+            // Nobody holds her or her view (N-143): the maid says it where she stands and goes; she looks round the room, and goes to bed when she likes.
+            StartCoroutine(Face(m_Maid, Player.position, 0.3f));
+            yield return Musing(3.5f, (Maid, L("ch6_maid_002")), (Dorothy, L("ch6_dor_010")), (Maid, L("ch6_maid_003")));
+            StartCoroutine(MaidBackToHerWalks());
+            yield return Musing(5f, (Dorothy, L("ch6_dor_011")));
+            m_Hud.SetObjective(L("ch6_obj_bed"));
+            yield return WaitForInteract(m_GoToBed, L("ch6_hint_bed"));
+            m_Hud.ClearObjective();
+            // Night.
             SetPlayerControl(false);
             m_Toto.Stay();
-            m_MaidFollower.Stay();
-            yield return Face(m_Maid, Player.position, 0.3f);
-            yield return Face(Player, m_Maid.position, 0.3f);
-            yield return Conversation((Maid, L("ch6_maid_002")), (Dorothy, L("ch6_dor_010")), (Maid, L("ch6_maid_003")));
-            yield return WalkFigure(m_MaidFollower, m_MaidPost.position, false, 10f);
-            yield return Musing(5f, (Dorothy, L("ch6_dor_011")));
-            // Night.
             yield return m_Hud.FadeTo(1f, 2f);
             yield return m_Hud.ShowNarration(null, L("ch6_narr_night"));
-            yield return Face(Player, m_RoomDoor.position, 0.01f);
+            m_Player.Teleport(m_RoomSpot.position, Quaternion.LookRotation(Vector3.ProjectOnPlane(m_RoomDoor.position - m_RoomSpot.position, Vector3.up)));
             yield return m_Hud.FadeTo(0f, 1.5f);
         }
 
@@ -810,33 +884,6 @@ namespace YBR.Narrative
         {
             AudioDirector.PlayAt("SFX-24", m_ThroneDoor.position, 0.4f);
             yield return Swing(m_ThroneLeaves, 0f, 2f);
-        }
-
-        /// <summary>A companion's turn: up to the shut door, it opens, he goes in, and it is shut behind him before anything else happens.</summary>
-        IEnumerator HeGoesIn(Transform who, CompanionFollower follower)
-        {
-            float door = m_ThroneDoor.position.z;
-            yield return WalkFigure(follower, m_ThroneDoor.position + Vector3.back * 2.2f, false, 18f);
-            yield return OpenThrone();
-            follower.MoveTo(m_ThroneStand.position, false);
-            yield return WaitUntilOrTimeout(() => who.position.z > door + 3.6f, 12f);
-            // The door is never shut through anyone.
-            if (who.position.z <= door + 3.6f && who.TryGetComponent<NavMeshAgent>(out var agent))
-                agent.Warp(m_ThroneStand.position);
-            yield return CloseThrone();
-            follower.Stay();
-        }
-
-        /// <summary>His way out: the door opens first, then he comes through it, and it shuts behind him.</summary>
-        IEnumerator HeComesOut(Transform who, CompanionFollower follower)
-        {
-            float door = m_ThroneDoor.position.z;
-            yield return OpenThrone();
-            follower.MoveTo(m_ThroneDoor.position + Vector3.back * 4.5f, false);
-            yield return WaitUntilOrTimeout(() => who.position.z < door - 3.2f, 12f);
-            if (who.position.z >= door - 3.2f && who.TryGetComponent<NavMeshAgent>(out var agent))
-                agent.Warp(m_ThroneDoor.position + Vector3.back * 4.5f);
-            StartCoroutine(CloseThrone());
         }
 
         /// <summary>A great ball of fire high over the throne (the user, N-113), which turns to smoke, and out of the smoke the Head slowly comes.</summary>
@@ -993,79 +1040,35 @@ namespace YBR.Narrative
         // ---- 6-6 ----
 
         /// <summary>
-        /// The next three mornings (book XI): the Scarecrow sees a lovely Lady, the Tin Woodman a terrible Beast, the Lion a Ball of Fire. Each goes to the
-        /// shut door, it opens, he goes in, it shuts (the user, N-117), and the others talk where they stand; what he sees is a storybook page, a line
-        /// to a page. Then the door opens first and he comes out with the same answer. She can walk about the hall and her room while she waits;
-        /// the invisible bar keeps her from following anyone in.
+        /// The next three days (book XI; the user, N-146): one wide picture to a day, Oz on his throne in another shape and that companion before him, a panel at a
+        /// time like the Tin Woodman's story, under the dark. Nobody walks to the door on these days, so it never opens. They come back together in the hall.
         /// </summary>
         IEnumerator TheOtherAudiences()
         {
-            yield return Audience(0, "ch6_narr_day_scarecrow", "SFX-25", 0.5f, m_Scarecrow, m_ScarecrowFollower, Scarecrow, "ch6_sc_005", m_LovelyLady, "ch6_narr_lady",
-                new[] { (TinMan, L("ch6_chat_004")), (Lion, L("ch6_chat_005")) },
-                new[] { (Scarecrow, L("ch6_sc_006")), (Dorothy, L("ch6_dor_022")), (Scarecrow, L("ch6_sc_007")) }, m_HallWaits[0]);
-            yield return Audience(1, "ch6_narr_day_tin", "SFX-15", 0.9f, m_TinMan, m_TinFollower, TinMan, "ch6_tin_003", m_TerribleBeast, "ch6_narr_beast",
-                new[] { (Scarecrow, L("ch6_chat_006")), (Lion, L("ch6_chat_007")) },
-                new[] { (TinMan, L("ch6_tin_004")), (Scarecrow, L("ch6_sc_008")), (TinMan, L("ch6_tin_005")) }, m_HallWaits[1]);
-            yield return Audience(2, "ch6_narr_day_lion", "SFX-24", 0.7f, m_Lion, m_LionFollower, Lion, "ch6_lion_004", m_BallOfFire, "ch6_narr_fire",
-                new[] { (Scarecrow, L("ch6_chat_008")), (TinMan, L("ch6_chat_009")) },
-                new[] { (Lion, L("ch6_lion_005")), (Dorothy, L("ch6_dor_023")), (Lion, L("ch6_lion_006")) }, m_HallWaits[2]);
-        }
-
-        IEnumerator Audience(int day, string morning, string sound, float loudness, Transform who, CompanionFollower follower, LocalizedString speaker, string goLine, Transform shape, string pages,
-            (LocalizedString speaker, LocalizedString line)[] chat, (LocalizedString speaker, LocalizedString line)[] report, Transform waitSpot)
-        {
-            // A night passes; in the morning he goes.
             SetPlayerControl(false);
-            yield return m_Hud.FadeTo(1f, 1.5f);
-            CompanionsAtTheirPlaces();
-            yield return m_Hud.ShowNarration(null, L(morning));
-            yield return m_Hud.FadeTo(0f, 1.2f);
-            yield return Face(who, Player.position, 0.3f);
-            // Said from where he stands: nobody gathers round, they stay apart (N-115).
-            yield return Musing(4f, (speaker, L(goLine)));
-            SetPlayerControl(true);
-            m_Hud.SetObjective(L("ch6_obj_wait"));
-            yield return HeGoesIn(who, follower);
-            // The others talk among themselves while the door is shut.
-            yield return Overheard(() => false, chat);
-            // What he sees, on the page: each day its own picture, its own sound. The throne room through its own camera only if the painting isn't in.
-            Texture picture;
-            if (m_AudienceArt != null && m_AudienceArt.Length > day && m_AudienceArt[day] != null)
-                picture = m_AudienceArt[day];
-            else
+            StayAll();
+            yield return m_Hud.FadeTo(1f, 1.2f);
+            var days = new[] { ("ch6_narr_panel_1", "SFX-25", 0.5f), ("ch6_narr_panel_2", "SFX-15", 0.9f), ("ch6_narr_panel_3", "SFX-24", 0.7f) };
+            for (int day = 0; day < days.Length; day++)
             {
-                shape.gameObject.SetActive(true);
-                picture = Tableau();
-                shape.gameObject.SetActive(false);
+                var (line, sound, loudness) = days[day];
+                AudioDirector.PlayAt(sound, Player.position, loudness);
+                Texture picture = m_AudienceArt != null && m_AudienceArt.Length > day ? m_AudienceArt[day] : null;
+                yield return m_Hud.ShowNarration(null, new[] { L(line) }, new[] { picture });
             }
-            SetPlayerControl(false);
-            AudioDirector.PlayAt(sound, Player.position, loudness);
-            yield return m_Hud.ShowNarration(null, new[] { L(pages + "_1"), L(pages + "_2"), L(pages + "_3"), L(pages + "_4") }, new[] { picture, picture, picture, picture });
-            SetPlayerControl(true);
-            yield return HeComesOut(who, follower);
-            follower.MoveTo(waitSpot.position, false);
-            yield return WaitUntilOrTimeout(() => follower.HasArrived, 18f);
-            follower.Stay();
-            m_Hud.ClearObjective();
-            SetPlayerControl(false);
-            yield return Face(who, Player.position, 0.3f);
-            yield return Face(Player, who.position, 0.3f);
-            yield return Conversation(report);
+            // All in the hall for the talk that follows, clear of one another.
+            var hall = m_HallSpot.position;
+            m_Player.Teleport(hall, Quaternion.LookRotation(Vector3.right));
+            m_ScarecrowAgent.Warp(hall + new Vector3(1.8f, 0f, 1.1f));
+            m_TinAgent.Warp(hall + new Vector3(1.9f, 0f, -1.1f));
+            m_LionAgent.Warp(hall + new Vector3(0.2f, 0f, 2.7f));
+            m_Toto.Agent.Warp(hall + new Vector3(0.8f, 0f, -1.6f));
+            foreach (var one in new[] { m_Scarecrow, m_TinMan, m_Lion })
+                StartCoroutine(Face(one, hall, 0.01f));
+            HallManners(false);
+            yield return m_Hud.FadeTo(0f, 1.2f);
         }
 
-        /// <summary>Paints the throne room as it is now through the tableau camera; the texture is kept until the chapter ends.</summary>
-        Texture Tableau()
-        {
-            if (m_TableauCamera == null)
-                return null;
-            var rt = new RenderTexture(1024, 576, 24, RenderTextureFormat.ARGB32) { name = "Tableau" };
-            rt.Create();
-            m_Tableaux.Add(rt);
-            m_TableauCamera.targetTexture = rt;
-            m_TableauCamera.Render();
-            m_TableauCamera.targetTexture = null;
-            return rt;
-        }
 
         // ---- 6-7 ----
 
@@ -1090,6 +1093,8 @@ namespace YBR.Narrative
             yield return Face(m_Guardian, Player.position, 0.3f);
             yield return Face(Player, m_Guardian.position, 0.3f);
             yield return Conversation((Dorothy, L("ch6_dor_028")), (Guardian, L("ch6_guard_008")));
+            // The gate has been shut since they came in (N-148).
+            yield return OpenDoors(m_GateLeaves, true, m_GuardianGate.position, 90f);
             yield return Tint(false, 2f);
             yield return Conversation((Dorothy, L("ch6_dor_029")), (Guardian, L("ch6_guard_009")), (Dorothy, L("ch6_dor_030")), (Guardian, L("ch6_guard_010")),
                 (Dorothy, L("ch6_dor_031")), (Guardian, L("ch6_guard_011")), (Guardian, L("ch6_guard_012")));

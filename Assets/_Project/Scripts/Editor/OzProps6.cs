@@ -1205,12 +1205,12 @@ namespace YBR.EditorTools
             public Transform Facade, Hall, GuestRoom, ThroneRoom;
             public Transform[] GateLeaves;
             public Transform Throne;
-            public Transform GreatHead, OzEyes, OzJaw, LovelyLady, TerribleBeast, BallOfFire;
+            public Transform GreatHead, OzEyes, OzJaw;
             public Light OzLight;
-            public Camera Tableau;
             /// <summary>The Throne Room's door, always shut but for someone going through (the user, N-113, N-117), and what keeps her from slipping in.</summary>
             public Transform[] ThroneLeaves;
             public Interactable AskThrone;
+            public Interactable GoToBed;
             public GameObject ThroneBar;
             public ParticleSystem OzFire, OzSmoke;
             public Light OzFireLight;
@@ -1418,6 +1418,8 @@ namespace YBR.EditorTools
             Slab("Pillow", bed, new Vector3(-0.7f, 0.72f, 0f), new Vector3(0.5f, 0.2f, 0.8f), "Ch6_Veil").layer = k_HouseLayer;
             Slab("Headboard", bed, new Vector3(-1.05f, 0.5f, 0f), new Vector3(0.1f, 1f, 1.2f), "EmeraldStone").layer = k_HouseLayer;
             Fountain6("EC_PerfumeFountain", room.transform, OnStreet6(k_GuestRoomCentre.x + 1.8f, k_GuestRoomCentre.z - 1.6f), 0.75f, 1.5f);
+            // On the bed (OzProps6City stands it at z 78.6): she goes to bed when she has looked round (N-143).
+            parts.GoToBed = Spot("GoToBed", room.transform, OnStreet6(k_GuestRoomCentre.x - 1.5f, 78.6f, 0.7f), Ch6("ch6_prompt_bed"), 2.6f, null);
             var wardrobe = StoneProp("EC_Wardrobe", room.transform, OnStreet6(k_GuestRoomCentre.x - 2.6f, k_GuestRoomCentre.z - 1.8f), 90f, new Vector3(1.5f, 2.2f, 0.6f), "Ch6_Wood");
             Slab("Gown", wardrobe, new Vector3(0f, 1.2f, 0.34f), new Vector3(0.5f, 1.4f, 0.06f), "Ch6_GreenCloth").layer = k_HouseLayer;
             RoomLight6("RoomLight", room.transform, new Vector3(k_GuestRoomCentre.x, 3.2f, k_GuestRoomCentre.z), 7f, 1.2f, new Color(0.85f, 1f, 0.9f));
@@ -1754,60 +1756,6 @@ namespace YBR.EditorTools
             smokeShape.radius = 1.6f;
             parts.OzSmoke = ozSmoke;
 
-            var lady = Person6("OZ_LovelyLady", oz, OnStreet6(0f, throneZ - 1.2f, daisTop), 180f, 1.8f, "Ch6_Veil", false);
-            foreach (float side in new[] { -1f, 1f })
-                Slab("Wing", lady.Root, new Vector3(side * 0.6f, 1.25f, -0.22f), new Vector3(0.9f, 1.2f, 0.05f), "Ch6_Veil", new Vector3(0f, 0f, side * 20f)).layer = k_IgnoreRaycastLayer;
-            Cyl("Crown", lady.Root, new Vector3(0f, 1.72f, 0f), 0.16f, 0.14f, "EmeraldGold").layer = k_IgnoreRaycastLayer;
-            Ball("Jewel", lady.Root, new Vector3(0f, 1.82f, 0.1f), 0.12f, "EmeraldGlass").layer = k_IgnoreRaycastLayer;
-            Object.DestroyImmediate(lady.Root.GetComponent<Rigidbody>());
-            Object.DestroyImmediate(lady.Root.GetComponent<CapsuleCollider>());
-            parts.LovelyLady = lady.Root;
-            lady.Root.gameObject.SetActive(false);
-
-            var beast = new GameObject("OZ_TerribleBeast") { layer = k_IgnoreRaycastLayer };
-            beast.transform.SetParent(oz);
-            beast.transform.SetPositionAndRotation(OnStreet6(0f, throneZ - 1.4f, daisTop), Quaternion.Euler(0f, 180f, 0f));
-            var beastBox = beast.AddComponent<BoxCollider>();
-            beastBox.center = new Vector3(0f, 1.25f, 0f);
-            beastBox.size = new Vector3(1.8f, 2.5f, 3f);
-            Slab("Body", beast.transform, new Vector3(0f, 1.55f, -0.3f), new Vector3(1.6f, 1.5f, 2.2f), "Ch6_Fur").layer = k_IgnoreRaycastLayer;
-            Slab("Head", beast.transform, new Vector3(0f, 1.9f, 1.1f), new Vector3(1.2f, 1.0f, 1.0f), "Ch6_Fur").layer = k_IgnoreRaycastLayer;
-            Slab("Horn", beast.transform, new Vector3(0f, 2.2f, 1.7f), new Vector3(0.25f, 0.6f, 0.25f), "Ch6_OzSkin").layer = k_IgnoreRaycastLayer;
-            for (int i = 0; i < 5; i++)
-                Ball("Eye", beast.transform, new Vector3(-0.44f + i * 0.22f, 2.2f + (i % 2) * 0.12f, 1.62f), 0.14f, "Ch6_OzEye").layer = k_IgnoreRaycastLayer;
-            for (int i = 0; i < 5; i++)
-            {
-                float x = -0.6f + (i % 3) * 0.6f, z = i < 3 ? 0.4f : -1.0f;
-                Cyl("Leg", beast.transform, new Vector3(x, 0.4f, z), 0.14f, 0.8f, "Ch6_Fur").layer = k_IgnoreRaycastLayer;
-                Slab("Arm", beast.transform, new Vector3(-0.9f + i * 0.45f, 1.6f, 0.95f), new Vector3(0.14f, 0.9f, 0.14f), "Ch6_Fur", new Vector3(-40f, 0f, 0f)).layer = k_IgnoreRaycastLayer;
-            }
-            parts.TerribleBeast = beast.transform;
-            beast.SetActive(false);
-
-            var fire = new GameObject("OZ_BallOfFire") { layer = k_IgnoreRaycastLayer };
-            fire.transform.SetParent(oz);
-            fire.transform.position = OnStreet6(0f, throneZ, 4.6f);
-            Ball("Core", fire.transform, Vector3.zero, 1.5f, "Ch6_Fire").layer = k_IgnoreRaycastLayer;
-            Ball("Halo", fire.transform, new Vector3(0.3f, 0.5f, 0f), 0.9f, "Ch6_Fire").layer = k_IgnoreRaycastLayer;
-            Ball("Halo", fire.transform, new Vector3(-0.4f, 0.6f, 0.2f), 0.7f, "Ch6_Fire").layer = k_IgnoreRaycastLayer;
-            RoomLight6("FireLight", fire.transform, fire.transform.position, 18f, 4f, new Color(1f, 0.6f, 0.25f));
-            parts.BallOfFire = fire.transform;
-            fire.SetActive(false);
-
-            // The tableau camera, off: the director renders the other three audiences through it onto the pages.
-            var tableau = new GameObject("TableauCamera");
-            tableau.transform.SetParent(throneRoom.transform);
-            tableau.transform.position = OnStreet6(0f, k_ThroneRoomCentre.z - 9f, 2.8f);
-            tableau.transform.LookAt(OnStreet6(0f, throneZ, 2.6f));
-            var camera = tableau.AddComponent<Camera>();
-            camera.fieldOfView = 48f;
-            camera.nearClipPlane = 0.2f;
-            camera.farClipPlane = 80f;
-            camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = new Color(0.05f, 0.15f, 0.1f);
-            camera.enabled = false;
-            UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(camera).renderPostProcessing = true;
-            parts.Tableau = camera;
             return parts;
         }
 

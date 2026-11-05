@@ -54,6 +54,8 @@ namespace YBR.EditorTools
         /// <summary>The drowsiness grows between these two x along the bank, and she falls at the second, 25 m short of the road.</summary>
         const float k_DrowsyFrom = 37f, k_DrowsyTo = 26f;
         static readonly Vector2 k_TotoSleeps = new(31f, 18f);
+        /// <summary>The field's emerald (N-90, N-137): over the heads and in a thin patch, in sight from the road on the walk after she wakes.</summary>
+        static readonly Vector2 k_PoppyEmerald = new(-8f, 29f);
         // The green meadow by the road where she wakes and the mice come.
         static readonly Vector2 k_WakeSpot = new(2.2f, 18.2f);
         static readonly Vector2 k_WakeToto = new(1.2f, 17.2f);
@@ -186,7 +188,7 @@ namespace YBR.EditorTools
                 BuildCh4BackView(land);       // on the big map what lies south is Chapter 4 itself
             BuildCh5Banks(land, 29);
             BuildCh5Grass(land);
-            HideEmerald(land, OnGround5(-14f, 29f, 0.2f), 5);       // N-90: deep in the poppies west of the road, on the walk after she wakes
+            HideEmerald(land, OnGround5(k_PoppyEmerald.x, k_PoppyEmerald.y, 1.05f), 5);
 
             // ---- Dorothy on the bank, Toto, the Scarecrow with the basket, the Tin Woodman, the Lion ----
             var player = BuildDorothy(OnGround5(k_Ch5Start.x, k_Ch5Start.z), 0f, out var hand, out var glow, out var cameraTarget);

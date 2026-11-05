@@ -26,10 +26,7 @@ ch6_dor_003	为什么？	Why?
 ch6_guard_004	因为不穿过它的话，翡翠城的光辉会把你们的眼睛晃瞎。就连住在城里的人，进城时也要从这里走过。幕布是城刚建起来的时候奥兹下令挂上的，能替人拉开它的，只有我一个。	Because if you did not pass through it the brightness and glory of the Emerald City would blind you. Even those who live in the City must pass through it when they come in at the gate. It was hung there by order of Oz when the City was first built, and I alone may draw it aside.
 # 6-2 The green curtain (the commander, N-109: in place of the book's spectacles)
 ch6_narr_curtain	门房尽头垂着一道又高又厚的绿绸幕布，从屋顶一直拖到地上，微微发着光，就像隔着一块翡翠看太阳。守门人握住幕布边上的金绳，轻轻一拉，幕布向两边分开了。	At the far end of the room hung a great curtain of green silk, from the roof down to the floor, and it shone softly, as the sun does through an emerald. The Guardian of the Gates took the golden cord at its edge and drew it gently, and the curtain parted.
-ch6_guard_005	都过来了。这下翡翠城的光辉伤不着你们的眼睛了。	There. Now you have all passed the Curtain, and the brightness of the City will not hurt your eyes.
 ch6_dor_004	哇，什么都变成绿的了！	Oh, everything has turned green!
-ch6_guard_006	这就是翡翠城该有的颜色。来吧，宫殿离这儿不远。	That is how the Emerald City should look. Come, the Palace is not far.
-ch6_guard_007	顺着这条大街一直走，走到头就是宫殿。	Follow the street straight on; the Palace is at the end of it.
 # 6-3 The street of green marble
 ch6_dor_005	他们都在看我们。可是没有一个人说话。	They are all looking at us. But nobody says a word.
 ch6_sc_003	那家店卖的是绿糖果和绿爆米花。	That shop sells green candy and green popcorn.
@@ -78,30 +75,6 @@ ch6_sc_004	别急。明天轮到我。也许他对我说的不一样。	Don't fr
 ch6_tin_002	我们都在这儿陪你。	We are all here with you.
 ch6_lion_003	一个人进去……我光是想想就发抖。	Going in alone... I shiver just to think of it.
 # 6-6 The other audiences (storybook pages painted by the throne room's own camera)
-ch6_sc_005	该我去了。我去试试，看他会不会给我脑子。	It is my turn. I will go and see whether he will give me brains.
-ch6_narr_lady_1	稻草人走进觐见室。宝座上坐的不是大头。	The Scarecrow went into the Throne Room. On the throne sat, not the great Head, but someone else.
-ch6_narr_lady_2	夫人开口了：“我是奥兹，伟大而可怕的奥兹。你是谁？为什么来找我？”	The Lady spoke: "I am Oz, the Great and Terrible. Who are you, and why do you seek me?"
-ch6_narr_lady_3	稻草人答道：“我只是一个稻草人，肚子里塞的是草，所以没有脑子。我来求您，把我头里的草换成脑子，让我也像您国家里的人一样做个真正的人。”	The Scarecrow answered: "I am only a Scarecrow, stuffed with straw. Therefore I have no brains, and I come to you praying that you will put brains in my head instead of straw, so that I may become as much a man as any other in your dominions."
-ch6_narr_lady_4	夫人说：“我从不白白赐予恩惠。要是你替我杀死西方的恶女巫，我就给你很多很多脑子。”	The Lady said: "I never grant favors without some return. If you will kill for me the Wicked Witch of the West, I will bestow upon you a great many brains."
-ch6_sc_006	他变成了一位美丽的夫人。可她说的和对你说的一样：杀死西方的恶女巫。	He was a lovely Lady. But she said what he said to you: kill the Wicked Witch of the West.
-ch6_dor_022	可是……	But...
-ch6_sc_007	看来我们是躲不过了。	I'm afraid we're in for it.
-ch6_tin_003	明天我去。我倒要看看，他对我又是什么样子。	Tomorrow I will go. I should like to see what shape he takes for me.
-ch6_narr_beast_1	铁皮人走进觐见室。宝座上既没有大头，也没有夫人。	The Tin Woodman went into the Throne Room. On the throne was neither the Head nor the Lady.
-ch6_narr_beast_2	野兽吼道：“我是奥兹，伟大而可怕的奥兹。你是谁？为什么来找我？”	The Beast roared: "I am Oz, the Great and Terrible. Who are you, and why do you seek me?"
-ch6_narr_beast_3	铁皮人答道：“我是一个伐木工，身体是铁皮做的，所以没有心，不会爱。求您给我一颗心，让我像别人一样。”	The Tin Woodman answered: "I am a Woodman, and made of tin. Therefore I have no heart, and cannot love. I pray you to give me a heart that I may be as other men are."
-ch6_narr_beast_4	野兽说：“想要就得自己挣。帮多萝西杀死西方的恶女巫。女巫死了再来找我，我会给你全奥兹国最大、最善良、最有爱的一颗心。”	The Beast said: "If you desire it, you must earn it. Help Dorothy to kill the Wicked Witch of the West. When the Witch is dead, come to me, and I will then give you the biggest and kindest and most loving heart in all the Land of Oz."
-ch6_tin_004	他是一头可怕的野兽，五只眼睛，五条胳膊。可说的还是那句话。	He was a terrible Beast, with five eyes and five arms. But he said the same thing.
-ch6_sc_008	一个大头，一位夫人，一头野兽。明天狮子看见的又会是什么？	A Head, a Lady, a Beast. What will the Lion see tomorrow?
-ch6_tin_005	不管是什么，他要的都是同一件事。	Whatever it is, he wants the same one thing.
-ch6_lion_004	该我了。我……我要是见到的是野兽，就大吼一声吓他；要是美丽的夫人，就假装扑上去。要是大头……我就任他摆布。	It is my turn. If... if it is a Beast, I shall roar my loudest and frighten him; if it is the lovely Lady, I shall pretend to spring upon her. If it is the great Head... I shall be at his mercy.
-ch6_narr_fire_1	狮子走进觐见室。他想走近些，火太烫，烧着了他的胡须，他只好发着抖退回门边。	The Lion went into the Throne Room. He tried to go nearer, but the heat singed his whiskers, and he crept back trembling to the door.
-ch6_narr_fire_2	火球里传出一个低沉的声音：“我是奥兹，伟大而可怕的奥兹。你是谁？为什么来找我？”	A low, quiet voice came from the Ball of Fire: "I am Oz, the Great and Terrible. Who are you, and why do you seek me?"
-ch6_narr_fire_3	狮子答道：“我是一头胆小的狮子，什么都怕。我来求您给我勇气，好让我真的成为百兽之王。”	The Lion answered: "I am a Cowardly Lion, afraid of everything. I came to you to beg that you give me courage, so that in reality I may become the King of Beasts, as men call me."
-ch6_narr_fire_4	那声音说：“把恶女巫死了的证据拿来，那一刻我就给你勇气。可只要女巫活着，你就只能做一个胆小鬼。”	The voice said: "Bring me proof that the Wicked Witch is dead, and that moment I will give you courage. But as long as the Witch lives you must remain a coward."
-ch6_lion_005	是一团火球！烧着了我的胡子。他说……等女巫死了再给我勇气。	It was a Ball of Fire! It singed my whiskers. He says... he will give me courage when the Witch is dead.
-ch6_dor_023	他对我们四个说的都是同一句话。	He said the same thing to all four of us.
-ch6_lion_006	那现在该怎么办？	What shall we do now?
 # 6-7 West (book XII)
 ch6_dor_024	我们现在该怎么办？	What shall we do now?
 ch6_lion_007	只有一件事可做：去温基人的国土，找到恶女巫，除掉她。	There is only one thing we can do, and that is to go to the land of the Winkies, seek out the Wicked Witch, and destroy her.
@@ -136,7 +109,6 @@ ch6_obj_room	跟着女仆去你的房间	Follow the maid to your room
 ch6_obj_throne	穿过大厅，到觐见室门前求见（按 F）	Through the hall to the Throne Room's door: ask to go in (press F)
 ch6_obj_head	走到宝座前	Go up to the throne
 ch6_obj_back	回大厅找伙伴们	Go back to your friends in the hall
-ch6_obj_wait	等伙伴回来（可以四处走走）	Wait for your friend to come back (you may walk about)
 ch6_obj_leave	回城门，请守门人放行（按 F）	Back to the gate: ask the Guardian to let you out (press F)
 ch6_obj_west	出城，往西走	Leave the city and go west
 ch6_spk_seller	卖柠檬水的	Lemonade Seller
@@ -151,9 +123,6 @@ ch6_seller_001	一个绿便士一杯。	One green penny a glass.
 ch6_dor_lemonade	可我没有绿便士。	But I have no green penny.
 ch6_child_002	给你，我有两个。	Here. I have two.
 ch6_narr_lemonade	柠檬水是绿的，尝起来还是柠檬水。托托闻了闻，走开了。	The lemonade was green, and tasted like lemonade all the same. Toto sniffed at it and walked away.
-ch6_narr_day_scarecrow	第二天早上，士兵来叫稻草人。	The next morning the soldier came for the Scarecrow.
-ch6_narr_day_tin	又过了一夜，轮到铁皮人了。他把自己擦得亮亮的。	Another night passed, and it was the Tin Woodman's turn. He had polished himself bright.
-ch6_narr_day_lion	第四天早上，轮到狮子了。他一夜没睡，直说这回一定要勇敢。	On the fourth morning it was the Lion's turn. He had not slept, and kept saying that this time he would be brave.
 ch6_prompt_bell	F  按铃	F  Ring the bell
 ch6_prompt_curtain	F  穿过绿幕	F  Pass through the curtain
 ch6_prompt_ask	F  请守门人放行	F  Ask the Guardian to let you out
@@ -171,9 +140,9 @@ ch6_narr_throne_bell	门后响起一声铃。沉重的门缓缓地开了。	A be
 ch6_chat_001	不知道奥兹有多少脑子。他一定多得用不完。	I wonder how many brains Oz has. He must have a great many to spare.
 ch6_chat_002	我倒想知道他有没有心。	I should like to know whether he has a heart.
 ch6_chat_003	我只想知道他咬不咬人。	I should only like to know whether he bites.
-ch6_chat_004	他进去好一会儿了。	He has been in there a good while.
-ch6_chat_005	这是好兆头。要么就是坏兆头。我也说不准。	That is a good sign. Or a bad one. I cannot tell.
-ch6_chat_006	你听，门在响。	Listen. The door.
-ch6_chat_007	我没发抖。是地板在抖。	I am not trembling. It is the floor.
-ch6_chat_008	我隔着门都听见他发抖了。	I can hear him trembling through the door.
-ch6_chat_009	我要是有心，这会儿准替他难受。	If I had a heart, I should be sorry for him.
+ch6_narr_panel_1	第二天，轮到稻草人。宝座上坐着一位美丽的夫人。“杀死西方的恶女巫，我就给你很多很多脑子。”	The next day it was the Scarecrow's turn. On the throne sat a lovely Lady. "Kill the Wicked Witch of the West, and I will give you a great many brains."
+ch6_narr_panel_2	第三天，轮到铁皮人。宝座上是一头可怕的野兽，五只眼睛，五条胳膊。“帮多萝西杀死恶女巫，我就给你一颗心。”	The third day it was the Tin Woodman's turn. On the throne was a terrible Beast, with five eyes and five arms. "Help Dorothy to kill the Wicked Witch, and I will give you a heart."
+ch6_narr_panel_3	第四天，轮到狮子。宝座前悬着一团火球，差点烧着他的胡子。“把恶女巫已死的证据带来，那一刻我就给你勇气。”	The fourth day it was the Lion's turn. Before the throne hung a Ball of Fire, and it nearly singed his whiskers. "Bring me proof that the Wicked Witch is dead, and that moment I will give you courage."
+ch6_prompt_bed	F  上床睡觉	F  Go to bed
+ch6_obj_bed	看看你的房间，累了就上床睡觉（按 F）	Look about your room, and go to bed when you are tired (press F)
+ch6_hint_bed	床在房间北边。	The bed is on the north side of the room.

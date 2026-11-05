@@ -138,6 +138,7 @@ namespace YBR.Narrative
         float m_RestExposure;
         Color m_RestVignette;
         float m_RestVignetteStrength;
+        bool m_RestExposureOwned, m_RestVignetteOwned;
 
         Transform Player => m_Player.transform;
 
@@ -171,12 +172,19 @@ namespace YBR.Narrative
                 volume.profile.TryGet(out m_Vignette);
                 volume.profile.TryGet(out m_Adjustments);
             }
+            // The resting look is what the camera sees now: on the big map this volume owns neither (WorldBuilder turns them off, N-137), and takes them only while she is drowsy.
+            var seen = VolumeManager.instance.stack;
             if (m_Adjustments != null)
-                m_RestExposure = m_Adjustments.postExposure.value;
+            {
+                m_RestExposure = seen.GetComponent<ColorAdjustments>().postExposure.value;
+                m_RestExposureOwned = m_Adjustments.postExposure.overrideState;
+            }
             if (m_Vignette != null)
             {
-                m_RestVignette = m_Vignette.color.value;
-                m_RestVignetteStrength = m_Vignette.intensity.value;
+                var vignette = seen.GetComponent<Vignette>();
+                m_RestVignette = vignette.color.value;
+                m_RestVignetteStrength = vignette.intensity.value;
+                m_RestVignetteOwned = m_Vignette.active;
             }
             m_Grade.SetSaturation(InWorld ? Ch1DoorLight.k_OzSaturation : 0f);     // at 0 the big map loses its colour (Chapter 4)
 
@@ -502,14 +510,18 @@ namespace YBR.Narrative
             SetPlayerControl(false);
             StayAll();
             yield return m_Hud.FadeTo(1f, 0.45f);
-            m_DorothyBody = Player.Find("Body");
+            // Whichever body she is wearing: on the big map Oz's dress is "BodyOz" and "Body" is the hidden Kansas one (N-134, N-135).
+            var inOz = Player.Find("BodyOz");
+            m_DorothyBody = inOz != null && inOz.gameObject.activeSelf ? inOz : Player.Find("Body");
             if (m_DorothyBody != null)
             {
                 if (m_DorothyBody.TryGetComponent<Animator>(out var dorothy))
                     dorothy.SetFloat("Speed", 0f);
                 m_DorothyBody.SetParent(m_HomeParents[Player], true);
+                LeaveBodyStanding(m_DorothyBody);
             }
-            var stand = m_TinMan.position;
+            // He starts clear of her, and can't walk through her afterwards (the iron rule, N-134).
+            var stand = m_DorothyBody != null ? ClearOf(m_TinMan.position, m_DorothyBody.position, 1f) : m_TinMan.position;
             var facing = m_TinMan.rotation;
             m_TinAgent.enabled = false;
             m_TinMan.gameObject.SetActive(false);
@@ -538,6 +550,8 @@ namespace YBR.Narrative
             m_TinBody.SetActive(false);
             if (m_DorothyBody != null)
             {
+                PickBodyUp(m_DorothyBody);
+                stand = ClearOf(stand, m_DorothyBody.position, 1f);
                 m_Player.Teleport(Grounded(m_DorothyBody.position), Quaternion.Euler(0f, m_DorothyBody.eulerAngles.y, 0f));
                 m_DorothyBody.SetParent(Player, false);
                 m_DorothyBody.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
@@ -1269,9 +1283,14 @@ namespace YBR.Narrative
         void SetDrowsy(float k)
         {
             if (m_Adjustments != null)
+            {
+                m_Adjustments.postExposure.overrideState = k > 0f || m_RestExposureOwned;
                 m_Adjustments.postExposure.value = Mathf.Lerp(m_RestExposure, m_RestExposure - 0.75f, k);
+            }
             if (m_Vignette != null)
             {
+                m_Vignette.active = k > 0f || m_RestVignetteOwned;
+                m_Vignette.color.overrideState = m_Vignette.intensity.overrideState = true;
                 m_Vignette.color.value = Color.Lerp(m_RestVignette, new Color(0.5f, 0.08f, 0.06f), k);
                 m_Vignette.intensity.value = Mathf.Lerp(m_RestVignetteStrength, 0.5f, k);
             }

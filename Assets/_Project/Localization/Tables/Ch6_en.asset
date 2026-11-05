@@ -876,6 +876,36 @@ MonoBehaviour:
     m_Localized: If I had a heart, I should be sorry for him.
     m_Metadata:
       m_Items: []
+  - m_Id: 3104662990348288
+    m_Localized: The next day it was the Scarecrow's turn. On the throne sat a lovely
+      Lady. "Kill the Wicked Witch of the West, and I will give you a great many
+      brains."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3104663191674880
+    m_Localized: The third day it was the Tin Woodman's turn. On the throne was a
+      terrible Beast, with five eyes and five arms. "Help Dorothy to kill the Wicked
+      Witch, and I will give you a heart."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3104663191674881
+    m_Localized: The fourth day it was the Lion's turn. Before the throne hung a
+      Ball of Fire, and it nearly singed his whiskers. "Bring me proof that the Wicked
+      Witch is dead, and that moment I will give you courage."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3104663191674882
+    m_Localized: F  Go to bed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3104663191674883
+    m_Localized: Look about your room, and go to bed when you are tired (press F)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3104663191674884
+    m_Localized: The bed is on the north side of the room.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

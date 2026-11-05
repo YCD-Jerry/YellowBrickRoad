@@ -885,7 +885,7 @@ namespace YBR.EditorTools
             float road = OzLand.DistanceToPolyline(p, s_Ch5RoadNorth, out _);
             share *= Mathf.Lerp(0.5f, 1f, Mathf.InverseLerp(2.2f, 4f, road + wander * 0.2f));
             float Thin(Vector2 at, float radius, float keep) => Mathf.Lerp(keep, 1f, Mathf.InverseLerp(radius, radius + 3.2f, Vector2.Distance(p, at) + wander * 0.25f));
-            share *= Thin(k_TotoSleeps, 0.7f, 0.35f) * Thin(new Vector2(k_DrowsyTo, 17f), 0.8f, 0.5f) * Thin(k_StorkDrop, 1f, 0.5f);
+            share *= Thin(k_TotoSleeps, 0.7f, 0.35f) * Thin(new Vector2(k_DrowsyTo, 17f), 0.8f, 0.5f) * Thin(k_StorkDrop, 1f, 0.5f) * Thin(k_PoppyEmerald, 0.9f, 0.15f);
             return share;
         }
 
@@ -1016,7 +1016,10 @@ namespace YBR.EditorTools
                 for (int i = 0; i < across - 1; i++)
                 {
                     int a = j * across + i, c = a + across;
-                    if (colours[a].g + colours[a + 1].g + colours[c].g + colours[c + 1].g == 0)
+                    // Not down the river bank: on a slope that steep its cells, laid out by x and z, stand up as tall red blocks (seen across the water from 20 m on). The plants hold the bank.
+                    float lowest = Mathf.Min(vertices[a].y, vertices[a + 1].y, vertices[c].y, vertices[c + 1].y), highest = Mathf.Max(vertices[a].y, vertices[a + 1].y, vertices[c].y, vertices[c + 1].y);
+                    bool byTheRiver = south + j * cell < RiverCentre5(west + i * cell) + k_Ch5RiverHalf + 3f;
+                    if ((byTheRiver && highest - lowest > 0.5f) || colours[a].g + colours[a + 1].g + colours[c].g + colours[c + 1].g == 0)
                         continue;
                     triangles.AddRange(new[] { a, c, a + 1, a + 1, c, c + 1 });
                 }
