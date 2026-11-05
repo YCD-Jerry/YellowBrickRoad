@@ -8,8 +8,8 @@ free_assets_20261025/README_v2.md, free_assets_ch1/SOURCE_LICENSES_v1.md, and TO
    700 Hz, too deep for a small black terrier) are retired; c (kyles' small dog) stays.
  SFX-08 worried whimpers: three whimpers cut from the pack's 'Sad Dog' (SFX-08_toto_whimper_b..d),
    next to the existing SFX-08_toto_whimper. Kept quiet and short for waiting behind a door.
- SFX-70 gate bell: one bell strike (Kenney heavy bell clang with a small bright ping from laleksic's bell)
-   with a synthesized ring-out of about 4 s, for the pull-rope at the Emerald City gate.
+ SFX-70 gate bell: a silvery two-ping tinkle of about 2.4 s (the book's "a silvery tinkle"), for the pull-rope
+   at the Emerald City gate.
 
     python SourceArt/audio/gen_toto_voice.py
 """
@@ -81,37 +81,30 @@ def main():
     for letter, (t, d) in zip("bcd", ((0.14, 1.41), (1.75, 0.93), (3.18, 0.56))):
         write(OUT, f"SFX-08_toto_whimper_{letter}", norm(fade(cut(sad, t, d), fin=0.02, fout=0.12), 0.45))
 
-    # Gate bell: heavy clang + bright ping, then a comb-filter ring-out so it decays over ~4 s.
-    clang = load(os.path.join(SRC, "unpacked", "kenney_impact", "Audio", "impactBell_heavy_000.ogg"))
-    ping = load(os.path.join(ROOT, "SourceArt", "audio", "free_assets_ch1", "source", "oga_various_laleksic", "bell.wav"))
-    n = int(4.2 * SR)
-    dry = np.zeros(n)
-    dry[:len(clang)] += norm(clang, 0.8)
-    p = norm(ping[: int(1.2 * SR)], 0.5)
-    dry[:len(p)] += p
-    # The ring: the clang's own pitch (about 379 Hz) with its inharmonic bell partials, each dying away
-    # over 2-4 s, laid under the recorded strike so the tail is a real ring and not just echo.
+    # Gate bell: the book says "a silvery tinkle", so two small bright pings (laleksic's bell, then
+    # rubberduck's bell_02 a little higher and softer) with a short shimmer of high partials, about 2.2 s.
+    ping_a = load(os.path.join(ROOT, "SourceArt", "audio", "free_assets_ch1", "source", "oga_various_laleksic", "bell.wav"))
+    ping_b = load(os.path.join(ROOT, "SourceArt", "audio", "free_assets_ch1", "source", "oga_100cc0_rubberduck", "bell_02.ogg"))
+    n = int(2.4 * SR)
     t = np.arange(n) / SR
-    for ratio, amp, t60 in ((1.0, 0.30, 4.0), (2.0, 0.22, 3.2), (2.76, 0.18, 2.6), (5.4, 0.08, 1.6)):
-        dry += amp * np.sin(2 * np.pi * 379 * ratio * t) * 10 ** (-3 * t / t60) * np.minimum(1, t / 0.01)
-    wet = np.zeros(n)
-    for delay, g in ((0.0297, 0.93), (0.0371, 0.92), (0.0411, 0.91), (0.0437, 0.90)):
+    x = np.zeros(n)
+    a_ = norm(ping_a[: int(1.5 * SR)], 0.7)
+    x[:len(a_)] += a_
+    off = int(0.32 * SR)
+    b_ = norm(ping_b, 0.45)
+    x[off:off + len(b_)] += b_
+    for start, amp in ((0.0, 0.10), (0.32, 0.06)):
+        tt = np.clip(t - start, 0, None)
+        for f, ratio_amp, t60 in ((3263, 1.0, 1.4), (5200, 0.45, 1.0), (7900, 0.2, 0.7)):
+            x += amp * ratio_amp * np.sin(2 * np.pi * f * tt) * 10 ** (-3 * tt / t60) * (t >= start) * np.minimum(1, tt / 0.004)
+    # A little room: two soft echoes.
+    for delay, g in ((0.071, 0.22), (0.113, 0.12)):
         d = int(delay * SR)
-        y = dry.copy()
-        for i in range(d, n):
-            y[i] += g * y[i - d]
-        wet += y
-    x = dry + 0.10 * wet
-    # A soft one-pole low-pass on the tail so the ring-out does not hiss.
-    a = np.exp(-2 * np.pi * 5000 / SR)
-    acc = 0.0
-    for i in range(n):
-        acc = (1 - a) * x[i] + a * acc
-        x[i] = acc
+        x[d:] += g * x[:-d].copy()
     env = np.ones(n)
-    k = int(2.0 * SR)
+    k = int(0.9 * SR)
     env[-k:] = np.linspace(1, 0, k)
-    write(OUT6, "SFX-70_gate_bell", norm(fade(x * env, fout=0.01), 0.85))
+    write(OUT6, "SFX-70_gate_bell", norm(fade(x * env, fout=0.01), 0.8))
 
 
 if __name__ == "__main__":
