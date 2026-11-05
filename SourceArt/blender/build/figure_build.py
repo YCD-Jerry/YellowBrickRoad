@@ -43,6 +43,8 @@ FIGURES = {
     # ART-130: the same girl in her Oz clothes (blue gingham, pink sunbonnet, silver shoes); Chapter 1 swaps
     # her in when she dresses at the washstand.
     "DorothyOz": ("dorothy14_oz", 1.45, "Dorothy", None),
+    # Chapter 8: she lost the silver shoes in the desert and comes home in her stockings. The same dress and rig; slim_feet below.
+    "DorothyStockings": ("dorothy14_oz", 1.45, "Dorothy", None),
     # ART-189: the same girl in Kansas (faded grey-rose print dress, old boots, braids, no bonnet) for the prologue;
     # her own Tripo model since the bonnet of the other one is fused to the head. Skirt bones as for the others.
     "DorothyKansas": ("dorothy_kansas_v2", 1.45, "Dorothy", None),   # ART-189 v2 (2026-10-29): hair tied at the nape, apron; v1 had braids
@@ -531,6 +533,42 @@ def straighten_arms(armature, body):
     bpy.context.view_layer.update()
 
 
+def slim_feet(armature, body):
+    """Chapter 8: a shoe painted as a sock still reads as a shoe. The shoe's vertices are drawn in towards the line from ankle to
+    toe, narrower as a foot is, and its low heel and sole lip are pressed nearly flat to the ground."""
+    from mathutils import Vector as V
+    aw = armature.matrix_world
+    mw = body.matrix_world
+    inv = mw.inverted()
+    names = {g.index: g.name for g in body.vertex_groups}
+    bones = armature.data.bones
+    moved = 0
+    floor = min((mw @ v.co).z for v in body.data.vertices)
+    for side in ("Left", "Right"):
+        ankle = aw @ bones[f"mixamorig:{side}Foot"].head_local
+        toe = aw @ bones[f"mixamorig:{side}ToeBase"].head_local
+        along = V((toe.x - ankle.x, toe.y - ankle.y, 0)).normalized()
+        for v in body.data.vertices:
+            w = sum(g.weight for g in v.groups if side + "Foot" in names[g.group] or side + "Toe" in names[g.group])
+            if w <= 0.5:
+                continue
+            c = mw @ v.co
+            flat = V((c.x - ankle.x, c.y - ankle.y, 0))
+            a = flat.dot(along)
+            lateral = flat - along * a
+            height = c.z - floor
+            # Most at the sole, none at the top of the sock.
+            k = max(0.0, min(1.0, 1.0 - height / 0.09))
+            if a < 0:
+                a *= 1.0 - 0.18 * k         # the heel, no shoe's counter behind it
+            n = V((ankle.x, ankle.y, 0)) + along * a + lateral * (1.0 - 0.2 * k)
+            z = floor + height * (0.45 if height < 0.03 else 1.0) + (0.0135 * 0 if height < 0.03 else -0.0165 * k)
+            v.co = inv @ V((n.x, n.y, max(z, floor)))
+            moved += 1
+    # Don't smooth the feet to lose the strap's ridge (tried 2026-11-06): the shoe and the foot are separate shells and tear apart.
+    print(f"[figure_build] slim_feet: {moved} vertices")
+
+
 def straighten_legs(armature, body):
     """N-143: Tripo's maid stands with her feet 30 cm apart, and the avatar takes that as straight legs too: in every clip her legs
     opened that much wider, half a metre at the shoes when standing, pushing the cloth out at her sides. Each leg is turned to hang
@@ -772,6 +810,8 @@ def build(root, only=None):
             print(f"[figure_build] {name}: skirt re-weighted, {n} vertices, waist {waist:.3f} m, hem {hem:.3f} m")
             if name == "DorothyKansas":
                 tuck_hidden_cloth(body)
+            if name == "DorothyStockings":
+                slim_feet(armature, body)
         if name == "Maid":
             # N-143: she walks in a long dress, and Tripo's weights on the legs tore it open at every step. The cloth gets
             # Dorothy's chains (SkirtSpring and HandSkirtGuard install themselves); the dress reaches her shoes.
