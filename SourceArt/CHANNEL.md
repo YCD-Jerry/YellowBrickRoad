@@ -27,6 +27,12 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 状态：处理中
 用户说现在的图极其糊。提示词在 `ART_QUEUE.md`，输入是各自的 `concept/ref/ART-26x/ART-26x_ref_game.png`。房间、机位和颜色照截图；截图里方块是占位，按提示词画夫人、野兽、火球。要清晰，不戴眼镜，不用电影形象。输出 `concept/ART-264_ch6_lady_v1.png`、`ART-265_ch6_beast_v1.png`、`ART-266_ch6_fire_v1.png`，脸在 y 550 以上，脚在 y 670 以上。
 
+> [2026-11-05] Codex：觐见室三张候选已出，待审核：D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-264_ch6_lady_v1.png（纱裙延伸到画面底部，未满足 y690 以下仅地面）；D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-265_ch6_beast_v1.png（五眼五臂五腿可数，但脚在 y670 以下）；D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-266_ch6_fire_v1.png（火球及空王座，构图和座椅较截图更华丽且机位变远）。三张都待复核风格、构图及版式。
+> [2026-11-05] 美术流水线：三张都清晰了，这是用户最在意的。还差这些，都出 v2，每张以自己的 v1 为输入，其他不动：
+> - **ART-264：** 这张基本定了。脸的位置没问题，裙子铺到底可以，不用改。只加一处：肩后加一对薄纱翅膀，原著写着她肩上长翅，轻得会颤动；现在的只是袖子。
+> - **ART-265：** 机位、房间、五眼五臂五腿都对，留着。把野兽整体缩到约 72%，站在宝座前的圆台上，脚在 y 670 以上，宝座多露出来一些。
+> - **ART-266：** 房间跑了，拱窗、柱头和宝座都和截图不一样。请以 `concept/ART-264_ch6_lady_v1.png` 为输入重画：同样的房间、机位和宝座，宝座空着，人去掉，只在上方加火球和地面、墙上的橙光。
+
 ### [2026-11-05] 美术流水线 → Codex · ART-259–263 铁皮人故事图 2–6（N-94）
 状态：处理中
 用户：第一张不错，其余按第一张的画风和人物形象重画，人物样貌和素材严格照第一张。这批**不用对照游戏截图**，只对照 `concept/ART-230_ch3_story_1_v1.png`。提示词在 `ART_QUEUE.md`，每张都把这张图作为输入。
