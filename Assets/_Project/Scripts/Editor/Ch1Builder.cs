@@ -119,6 +119,7 @@ namespace YBR.EditorTools
 
             // ---- The house, landed ----
             var house = BuildHouse(meadow, Vector3.zero, flying: false);
+            HideEmerald(meadow, OnGround(k_EmeraldBehindTheHouse.x, k_EmeraldBehindTheHouse.y, 0.2f), 1);    // N-90: found by walking round the back, no hint of any kind
             if (house.Door != null)
             {
                 house.Door.localRotation = Quaternion.identity;          // shut until she opens it
@@ -1941,6 +1942,9 @@ namespace YBR.EditorTools
 
         static readonly Vector3 k_BirdTreeAt = new(11f, 0f, -3.5f);
         static readonly Vector3 k_BirdWatch = new(8f, 0f, -9f);
+
+        /// <summary>Chapter 1's hidden emerald, behind Dorothy's house (x, z).</summary>
+        static readonly Vector2 k_EmeraldBehindTheHouse = new(2.4f, 4.3f);
 
         /// <summary>How high the limb the birds stand on is (m): above the far treetops from where she stands, so they have the sky behind them.</summary>
         const float k_BirdLimbHeight = 4f;

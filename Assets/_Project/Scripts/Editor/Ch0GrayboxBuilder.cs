@@ -104,6 +104,8 @@ namespace YBR.EditorTools
             BuildPrairie(kansas.transform);
             var house = BuildHouse(kansas.transform, Vector3.zero, flying: false);
             var shed = Box("Shed", kansas.transform, new Vector3(14f, 1.5f, 7f), new Vector3(5f, 3f, 4f), "Barn");
+            // The prologue's hidden emerald (N-90): behind the barn, where only someone wandering off from the game with Toto would look. Not solid.
+            HideEmerald(kansas.transform, new Vector3(15.2f, 0.2f, 10.1f), 0);
             var shedRoof = Box("ShedRoof", shed.transform.parent, new Vector3(14f, 3.2f, 7f), new Vector3(5.4f, 0.4f, 4.4f), "Roof");
             // Henry runs to the barn door (beside it, clear of its swing), opens it and goes in.
             var henryRunTarget = Marker("HenryRunTarget", kansas.transform, new Vector3(13.4f, 0.75f, 4.2f));
@@ -1793,8 +1795,8 @@ namespace YBR.EditorTools
         {
             var wood = Mat("DoorJamb", new Color(0.74f, 0.67f, 0.58f));     // light enough beside the posts: darker, in their shade it still read as a gap
             wood.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(EnvironmentArt.Folder + "/T_HouseDoor.png"));
-            wood.SetTextureScale("_BaseMap", new Vector2(0.1f, 0.42f));       // a stretch of plank with no iron and no crack on it
-            wood.SetTextureOffset("_BaseMap", new Vector2(0.37f, 0.5f));
+            wood.SetTextureScale("_BaseMap", new Vector2(0.12f, 0.42f));      // a stretch of plank with no iron, no gap and no crack on it
+            wood.SetTextureOffset("_BaseMap", new Vector2(0.64f, 0.5f));
             EditorUtility.SetDirty(wood);
             void Part(string name, Vector3 centre, Vector3 size, Material material)
             {
