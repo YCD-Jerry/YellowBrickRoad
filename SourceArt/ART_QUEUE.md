@@ -2753,6 +2753,7 @@ Paint over the reference screenshot of the game's throne room: keep this room ex
 - 依据 `docs/chapters/ch7_outline.md`，1900 原著。女巫矮小、独眼、拿伞，不是绿皮肤，没有尖帽和扫帚。
 
 ### [ART-267] wicked_witch 西方的坏女巫（给 Tripo）
+- 状态：要 v3，只去掉腰上的伞（2026-11-05，总指挥定）：Tripo 会把伞烘进身体，而她手里还要拿建模做的 `SM_WitchUmbrella`，就成两把。本地抠不干净（黑伞压在深棕裙子上，补出来的纹理会进贴图），交 GPT。输出 `concept/ART-267_ch7_wicked_witch_tpose_v3.png`。v3 通过前女巫不上 Tripo。
 - 状态：**审核通过 v2**（2026-11-05，美术流水线）：`concept/ART-267_ch7_wicked_witch_tpose_v2.png`，五个视图由我本地拆好。用户更正（总指挥转达）：两只眼在正常位置，一只失明，额头独眼作废，v1 不用。还没上 Tripo。
 - 状态：**审核通过 v1**（2026-11-05，美术流水线）：五个视图由我本地拆好。还没上 Tripo，未花额度。女巫额头正中一只眼，普通肤色，没有尖帽和扫帚，伞挂腰上。长裙：要走路就得进 `figure_build` 加裙链，不能只靠 Tripo 的整块裙子。
 - 约 1.3 m，比多萝西矮。矮小的老太太，只有一只眼，拿伞。不是绿皮肤，没有尖帽，没有扫帚。
