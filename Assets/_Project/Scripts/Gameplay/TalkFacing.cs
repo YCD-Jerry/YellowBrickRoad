@@ -20,9 +20,13 @@ namespace YBR.Gameplay
         public const float k_YawLimit = 65f, k_PitchLimit = 25f;
         const float k_TooFarRound = 130f;       // behind it, so the head stays forward until the body has turned
         const float k_NeckShare = 0.3f;
+        const float k_AttendLimit = 75f;        // degrees the neck takes back from a swing that carries the whole body round
 
         Transform m_LookAt;
         Vector3 m_Eye;
+        bool m_Attending, m_HasFace;
+        Vector3 m_AttendTo, m_Face;
+        float m_AttendWeight;
         bool m_TurnBody, m_Turning;
         float m_TurnFrom;
         Transform m_Head, m_Neck;
@@ -62,6 +66,21 @@ namespace YBR.Gameplay
             m_TurnBody = false;
             m_Turning = false;
         }
+
+        /// <summary>
+        /// The exception to looking at whoever talks (N-132, the user, 2026-11-05: the Tin Woodman chopping a tree looked at the others): whoever is doing
+        /// something looks at what they are doing until <see cref="EndAttend"/>. Talk goes on setting its Look underneath and takes over after. Unlike
+        /// a talk's turn, measured from the body, this is measured from where the animated head really points: the chop swings his body and head 80
+        /// degrees round, and he keeps his eyes on the wood.
+        /// </summary>
+        public void Attend(Vector3 point)
+        {
+            m_Attending = true;
+            m_HasFace = false;
+            m_AttendTo = point;
+        }
+
+        public void EndAttend() => m_Attending = false;
 
         void Find()
         {
@@ -133,7 +152,7 @@ namespace YBR.Gameplay
             m_LastAt = transform.position;
             m_Speed = Mathf.Lerp(m_Speed, moved.magnitude / dt, Mathf.Clamp01(dt * 8f));
 
-            if (!m_Figure || !m_TurnBody || m_LookAt == null || !BodyIsFree)
+            if (!m_Figure || !m_TurnBody || m_LookAt == null || m_Attending || !BodyIsFree)
             {
                 m_Turning = false;
                 return;
@@ -155,9 +174,29 @@ namespace YBR.Gameplay
         {
             if (!m_Figure || m_Head == null)
                 return;
+            // The head as the Animator has just posed it, before any turn on top: which of its axes is his face, at the start of the action.
+            if (m_Attending && !m_HasFace)
+            {
+                m_Face = m_Head.InverseTransformDirection(transform.forward);
+                m_HasFace = true;
+            }
+            Talk();
+            m_AttendWeight = Mathf.MoveTowards(m_AttendWeight, m_Attending ? 1f : 0f, Time.deltaTime / k_FadeSeconds);
+            if (m_AttendWeight <= 0f || !m_HasFace)
+                return;
+            var turn = Quaternion.FromToRotation(m_Head.TransformDirection(m_Face), m_AttendTo - m_Head.position);
+            turn = Quaternion.RotateTowards(Quaternion.identity, turn, k_AttendLimit);
+            float weight = Mathf.SmoothStep(0f, 1f, m_AttendWeight);
+            if (m_Neck != null)
+                m_Neck.rotation = Quaternion.Slerp(Quaternion.identity, turn, k_NeckShare * weight) * m_Neck.rotation;
+            m_Head.rotation = Quaternion.Slerp(Quaternion.identity, turn, (m_Neck != null ? 1f - k_NeckShare : 1f) * weight) * m_Head.rotation;
+        }
+
+        void Talk()
+        {
             if (m_LookAt != null)
                 m_Eye = m_LookAt.TryGetComponent<TalkFacing>(out var other) ? other.EyePoint : m_LookAt.position;
-            bool can = m_LookAt != null && m_LookAt.gameObject.activeInHierarchy && Solve(m_Eye - m_Head.position, transform, out _);
+            bool can = !m_Attending && m_LookAt != null && m_LookAt.gameObject.activeInHierarchy && Solve(m_Eye - m_Head.position, transform, out _);
             m_Weight = Mathf.MoveTowards(m_Weight, can ? 1f : 0f, Time.deltaTime / k_FadeSeconds);
             if (m_Weight <= 0f)
                 return;

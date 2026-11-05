@@ -1,0 +1,11 @@
+stand to trunk 1.53 m
+  0.00: face off the wood 7 deg by the clip, 0 with Attend; right hand right 0.45 up 0.64 ahead -0.09
+  0.15: face off the wood 35 deg by the clip, 0 with Attend; right hand right 0.17 up 1.16 ahead -0.47
+  0.30: face off the wood 51 deg by the clip, 0 with Attend; right hand right 0.45 up 1.51 ahead 0.24
+  0.40: face off the wood 79 deg by the clip, 4 with Attend; right hand right -0.20 up 0.58 ahead 0.52
+  0.50: face off the wood 87 deg by the clip, 11 with Attend; right hand right -0.33 up 0.61 ahead 0.31
+  0.60: face off the wood 45 deg by the clip, 1 with Attend; right hand right -0.22 up 0.68 ahead 0.33
+  0.80: face off the wood 8 deg by the clip, 0 with Attend; right hand right 0.39 up 0.71 ahead 0.04
+  1.00: face off the wood 7 deg by the clip, 0 with Attend; right hand right 0.45 up 0.64 ahead -0.09
+title 'Dorothy is dead' at 150: 1376 x 186 in a box 1536 x 216, font Storybook SDF
+title '多萝西死亡' at 150: 792 x 178 in a box 1536 x 216, font Storybook SDF

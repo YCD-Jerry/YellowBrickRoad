@@ -20,6 +20,7 @@ namespace YBR.UI
         const int k_SortingOrder = 32000;      // Hud's notices are at 32100
         const float k_Fade = 0.8f, k_Hover = 1.08f;
         static readonly Color k_Ink = new(0.93f, 0.89f, 0.8f);
+        static readonly Color k_Red = new(0.86f, 0.07f, 0.05f);     // the title, large and alone on black (N-131, the user, 2026-11-05)
 
         public static IEnumerator Show(TMP_FontAsset font, Texture art, LocalizedString title, LocalizedString button)
         {
@@ -51,8 +52,10 @@ namespace YBR.UI
                 fit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
                 fit.aspectRatio = (float)art.width / art.height;
             }
-            var heading = Words("Title", root.transform, font, 64f, art != null ? new Vector2(0.1f, 0.15f) : new Vector2(0.1f, 0.48f), art != null ? new Vector2(0.9f, 0.3f) : new Vector2(0.9f, 0.68f));
+            var heading = Words("Title", root.transform, font, art != null ? 64f : 150f, art != null ? new Vector2(0.1f, 0.15f) : new Vector2(0.1f, 0.48f), art != null ? new Vector2(0.9f, 0.3f) : new Vector2(0.9f, 0.68f));
             var word = Words("Button", root.transform, font, 42f, art != null ? new Vector2(0.3f, 0.04f) : new Vector2(0.3f, 0.3f), art != null ? new Vector2(0.7f, 0.14f) : new Vector2(0.7f, 0.42f));
+            heading.color = k_Red;
+            heading.fontStyle = FontStyles.Bold;
             var titleOp = title.GetLocalizedStringAsync();
             yield return titleOp;
             heading.text = titleOp.Result;

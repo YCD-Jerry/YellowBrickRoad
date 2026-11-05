@@ -178,7 +178,6 @@ namespace YBR.Narrative
         [SerializeField] Texture2D m_IntroArt;
         [SerializeField] Texture2D[] m_EndArt;
         [Tooltip("A Kalidah has caught Dorothy (ART-239). Words on black until it is painted.")]
-        [SerializeField] Texture2D m_CaughtArt;
 
         static LocalizedString L(string key) => Loc.Get(k_Table, key);
         static LocalizedString Lion => L("ch4_spk_lion");
@@ -1234,7 +1233,7 @@ namespace YBR.Narrative
                 yield return TheCrossing();
                 if (!m_Caught)
                     yield break;
-                yield return DorothyDies(m_CaughtArt, "kalidah_caught");
+                yield return DorothyDies(null, "kalidah_caught");     // words only (N-131: ART-239 is not used)
                 PutTheCrossingBack(start);
                 yield return m_Hud.FadeTo(0f, 0.8f);
                 SetPlayerControl(true);
@@ -1705,6 +1704,9 @@ namespace YBR.Narrative
                 axe.SetParent(grip, false);
                 axe.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
             }
+            // He looks at the wood, whoever is talking (N-132).
+            var facing = TalkFacing.Of(m_TinMan);
+            facing.Attend(new Vector3(at.x, m_TinMan.position.y + 1.05f, at.z));
             if (m_ChopClip == null || animator == null || animator.avatar == null)
             {
                 for (int i = 0; i < swings; i++)
@@ -1713,10 +1715,12 @@ namespace YBR.Narrative
                     Bite(at, radius);
                     yield return new WaitForSeconds(0.15f);
                 }
+                facing.EndAttend();
                 yield break;
             }
             for (int i = 0; i < swings; i++)
                 yield return Chop(animator, at, radius);
+            facing.EndAttend();
             if (axe != null)
             {
                 axe.SetParent(back, false);

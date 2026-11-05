@@ -1,0 +1,10 @@
+clip Chop 2.27 s, human True
+as he stands in the scene: head axis for his forward (-0.99, 0.08, -0.08)
+  0.00: head yaw -1 pitch -13, hips yaw 140
+  0.15: head yaw 24 pitch 8, hips yaw 143
+  0.30: head yaw -42 pitch -3, hips yaw 76
+  0.40: head yaw -78 pitch -46, hips yaw 73
+  0.50: head yaw -84 pitch -46, hips yaw 57
+  0.60: head yaw -39 pitch -28, hips yaw 81
+  0.80: head yaw -3 pitch -12, hips yaw 132
+  1.00: head yaw -1 pitch -13, hips yaw 140

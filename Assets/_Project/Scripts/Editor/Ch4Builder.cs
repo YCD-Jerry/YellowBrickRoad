@@ -265,7 +265,6 @@ namespace YBR.EditorTools
             SetArray(director, "m_Glint", glint.Cast<Object>().ToArray());
             Texture2D Art(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Project/Art/Narration/{name}.png");
             Set(director, "m_IntroArt", Art("N4_Intro"));
-            Set(director, "m_CaughtArt", Art("N4_KalidahCaught"));     // ART-239; words on black until it is painted
             SetArray(director, "m_EndArt", new Object[] { Art("N4_End1"), Art("N4_End2") });
 
             if (asTile)
@@ -472,6 +471,30 @@ namespace YBR.EditorTools
                 light.spotAngle = 26f;
                 light.innerSpotAngle = 10f;
                 light.shadows = LightShadows.None;
+            }
+        }
+
+        /// <summary>
+        /// Every tree in the chapter's scene and on its tile, whoever planted it (the chapter, its shells, the big map's seam fill), against the gulfs
+        /// and the bridge (N-130, the user, 2026-11-05: one grew beside the tree the Tin Woodman chops, one in mid-air over the gulf). Opens the scenes; nothing saved.
+        /// </summary>
+        [MenuItem("YBR/Check/Chapter 4 Trees Kept Out")]
+        public static void CheckCh4TreesKeptOut()
+        {
+            foreach (var path in new[] { k_Ch4ScenePath, "Assets/_Project/Scenes/World/Ch4_Tile.unity" })
+            {
+                var roots = EditorSceneManager.OpenScene(path, OpenSceneMode.Single).GetRootGameObjects();
+                var chunk = roots.Select(r => r.GetComponent<YBR.WorldMap.ChunkRoot>()).FirstOrDefault(c => c != null);
+                var off = chunk != null ? new Vector2(chunk.transform.position.x, chunk.transform.position.z) : Vector2.zero;
+                var wrong = Positions(roots, "SM_Tree_").Select(p => p - off).Where(p =>
+                    InGulf(p.x, p.y, 0f)
+                    || Vector2.Distance(p, new Vector2(k_BridgeTreeBase.x, k_BridgeTreeBase.z)) < 4.5f
+                    || (Mathf.Abs(p.x - k_BridgeTreeBase.x) < 5f && p.y > k_BridgeTreeBase.z && p.y < k_BridgeTreeBase.z + 21f)).ToList();
+                string line = $"[YBR] Ch4 trees in a gulf or at the bridge, {path}: {wrong.Count}" + string.Concat(wrong.Take(8).Select(p => $" ({p.x:F1}, {p.y:F1})"));
+                if (wrong.Count > 0)
+                    Debug.LogError(line);
+                else
+                    Debug.Log(line);
             }
         }
 
