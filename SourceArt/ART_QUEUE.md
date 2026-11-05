@@ -3104,6 +3104,7 @@ The plain boxes in the screenshots are a graybox of our game: keep its layout, p
 ```
 
 ### [ART-297] 第八章旁白：等待和那个梦（N8_Waiting）
+- 状态：**通过 v2**（v1 本地上移 30 像素，2026-11-06，美术流水线）：`concept/ART-297_ch8_waiting_v2.png`。绿房间、月光、灰色的梦里艾姆婶婶张开手臂。告诉第八章接入。
 - 状态：已下单（2026-11-06，美术流水线；第八章 11-06 发来灰盒截图）。
 - 字幕：`ch8_page_dream`。
 - 输入：`concept/ref/ART-297/ART-297_ref_05_sew_table.png`、`concept/ref/ART-297/ART-297_ref_02_throne_room.png`、`concept/ref/ART-297/ART-297_ref_cast.png`、`concept/ref/ART-297/ART-297_ref_ART-014_em_turnaround_v2.png`。截图看画面，人物照 `_ref_cast`。
@@ -3114,6 +3115,7 @@ Start from the reference screenshots of the game: keep its characters' look and 
 ```
 
 ### [ART-298] 第八章旁白：稻草人的脑子（N8_Brains）
+- 状态：v1 稻草人身上还有头，桌上又一个头；人的脚在 y 900。出 v2（2026-11-06，美术流水线），要求详见 CHANNEL.md。
 - 状态：已下单（2026-11-06，美术流水线；第八章 11-06 发来灰盒截图）。
 - 字幕：`ch8_page_brains`。
 - 输入：`concept/ref/ART-298/ART-298_ref_03_behind_screen.png`、`concept/ref/ART-298/ART-298_ref_cast.png`、`concept/ref/ART-298/ART-298_ref_ART-166_oz_littleoldman_v1.png`。截图看画面，人物照 `_ref_cast`。
@@ -3124,6 +3126,7 @@ Start from the reference screenshots of the game: keep its characters' look and 
 ```
 
 ### [ART-299] 第八章旁白：铁皮人的心（N8_Heart）
+- 状态：v1 构图对，脚在 y 870，太低。出 v2（2026-11-06，美术流水线），要求详见 CHANNEL.md。
 - 状态：已下单（2026-11-06，美术流水线；第八章 11-06 发来灰盒截图）。
 - 字幕：`ch8_page_heart`。
 - 输入：`concept/ref/ART-299/ART-299_ref_03_behind_screen.png`、`concept/ref/ART-299/ART-299_ref_cast.png`、`concept/ref/ART-299/ART-299_ref_ART-166_oz_littleoldman_v1.png`。截图看画面，人物照 `_ref_cast`。
@@ -3134,6 +3137,7 @@ Start from the reference screenshots of the game: keep its characters' look and 
 ```
 
 ### [ART-300] 第八章旁白：狮子的勇气（N8_Courage）
+- 状态：v1 构图对，脚在 y 950，太低。出 v2（2026-11-06，美术流水线），要求详见 CHANNEL.md。
 - 状态：已下单（2026-11-06，美术流水线；第八章 11-06 发来灰盒截图）。
 - 字幕：`ch8_page_courage`。
 - 输入：`concept/ref/ART-300/ART-300_ref_03_behind_screen.png`、`concept/ref/ART-300/ART-300_ref_cast.png`、`concept/ref/ART-300/ART-300_ref_ART-166_oz_littleoldman_v1.png`。截图看画面，人物照 `_ref_cast`。
