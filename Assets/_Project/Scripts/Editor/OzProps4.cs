@@ -861,7 +861,7 @@ namespace YBR.EditorTools
             Rail("RailWest", ground.x - 0.85f, z0 - 2.5f, offFrom - 0.1f);
             Slab("RailEnd", deck.transform, new Vector3(ground.x + 0.1f, railLow, z1 - 0.2f), new Vector3(1.6f, 3.4f, 0.2f), null, null, collider: true).GetComponent<Renderer>().enabled = false;
             // The part of the trunk that lies on the bank: nobody walks through it down there. Its top stays under the deck and the ramp.
-            float logBankFrom = gulf.Centre + gulf.HalfWidth + 1f, logBankTo = z0 + 19f;
+            float logBankFrom = gulf.Centre + gulf.HalfWidth + 1f, logBankTo = Ch4Joined ? Mathf.Min(z0 + 19f, YBR.WorldMap.WorldLayout.Get(4).Exit.y - 0.1f) : z0 + 19f;     // joined, short of the seam: an unseen box across it counts as a seam wall and the tile drops it
             Slab("LogOnBank", deck.transform, new Vector3(ground.x, ground.y - 1.3f, (logBankFrom + logBankTo) / 2f), new Vector3(1.3f, 2f, logBankTo - logBankFrom), null, null, collider: true).GetComponent<Renderer>().enabled = false;
             deck.SetActive(false);
             // Both ramps have something under them: mossy stones, their tops just below. Solid, on the ignored layer

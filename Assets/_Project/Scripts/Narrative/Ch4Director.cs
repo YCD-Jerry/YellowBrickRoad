@@ -2430,6 +2430,8 @@ namespace YBR.Narrative
             StartCoroutine(Panting(4f));
             yield return Conversation((Lion, L("ch4_lion_030")), (TinMan, L("ch4_tin_009")), (Dorothy, L("ch4_dor_019")), (Lion, L("ch4_lion_031")), (Scarecrow, L("ch4_sc_014")));
             FollowAll();
+            if (InWorld)
+                WorldStory.OpenSeam(4);     // the way on to the river lies over Chapter 5's land (docs/BIGMAP_TWO_MAPS.md)
             SetPlayerControl(true);
             yield return Musing(5f, (null, L("ch4_narr_thin")));
         }
@@ -2455,13 +2457,26 @@ namespace YBR.Narrative
             SetFog(open);
         }
 
+        /// <summary>The city's own, or when this chapter is a tile joined to Chapter 5, that tile's city: it stands there and may not be loaded yet (then nothing).</summary>
+        Renderer[] GlintRenderers()
+        {
+            if (m_Glint != null && m_Glint.Length > 0)
+                return m_Glint;
+            var city = GameObject.Find("EC2_FarCity");
+            if (city == null)
+                return null;
+            m_Glint = city.GetComponentsInChildren<Renderer>();
+            return m_Glint;
+        }
+
         void SetGlint(float strength)
         {
-            if (m_Glint == null)
+            var city = GlintRenderers();
+            if (city == null)
                 return;
             var block = new MaterialPropertyBlock();
             block.SetColor(k_EmissionColor, m_GlintColor * strength);
-            foreach (var renderer in m_Glint)
+            foreach (var renderer in city)
                 if (renderer != null)
                     renderer.SetPropertyBlock(block);
         }
@@ -2518,8 +2533,9 @@ namespace YBR.Narrative
         {
             var sum = Vector3.zero;
             int count = 0;
-            if (m_Glint != null)
-                foreach (var renderer in m_Glint)
+            var glint = GlintRenderers();
+            if (glint != null)
+                foreach (var renderer in glint)
                     if (renderer != null)
                     {
                         sum += renderer.bounds.center;
