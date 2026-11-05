@@ -225,14 +225,18 @@ namespace YBR.EditorTools
             }
 
             // ---- Strips near the seams, for the colour blend (SeamBlend, the user, 2026-10-30) ----
-            // The biggest ground that reaches a seam (Chapter 4's far meadow is bigger but nowhere near one).
+            // The biggest ground that reaches a seam, and every other in its material: with far land around her, only the biggest left a straight line where she walks (N-100, z 30 of Chapter 4).
+            Material seamGround = null;
             foreach (var g in grounds.Where(g => g != null && g.TryGetComponent<MeshRenderer>(out _))
                 .OrderByDescending(g => { var b = g.GetComponent<Renderer>().bounds.size; return b.x * b.z; }))
             {
+                var material = g.GetComponent<MeshRenderer>().sharedMaterial;
+                if (seamGround != null && material != seamGround)
+                    continue;
                 string strips = SeamStrips(g, chapter);
                 log.Append(strips);
                 if (strips.Length > 0)
-                    break;
+                    seamGround = material;
             }
 
             // ---- The seams' bare strip filled with meadow, trees and undergrowth (the user, 2026-10-30) ----
