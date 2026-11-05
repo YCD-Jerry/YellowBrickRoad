@@ -173,6 +173,10 @@ section.chapter { margin-bottom: 46px; --accent: var(--gold); position: relative
 select.mini { max-width: 150px; }
 a.src { color: var(--muted); font-size: 12px; text-decoration: none; }
 a.src:hover { color: var(--text); text-decoration: underline; }
+iframe.embed { width: 100%; height: 130px; border: 0; border-radius: 10px; background: var(--surface-3); }
+.places { gap: 4px; }
+.placed { margin-top: 6px; font-size: 13px; color: var(--muted); }
+.placed b { color: var(--text); font-weight: 600; }
 .empty { color: var(--faint); font-size: 13px; padding: 20px; border: 1px dashed var(--line); border-radius: 12px; text-align: center; }
 .drop { margin-top: 14px; }
 
@@ -251,7 +255,7 @@ dialog textarea { width: 100%; height: 360px; background: var(--surface-2); bord
 
 <script>
 "use strict";
-const ACCENT = { menu: "#e8c15a", ch0: "#9fb0c0", ch1: "#f29ac0", ch2: "#e7b94d", ch3: "#6fb39d", ch4: "#8aa05a", ch5: "#e8606c", ch6: "#3ecf8e", ch7: "#a98ad6" };
+const ACCENT = { otr: "#8fb7ff", menu: "#e8c15a", ch0: "#9fb0c0", ch1: "#f29ac0", ch2: "#e7b94d", ch3: "#6fb39d", ch4: "#8aa05a", ch5: "#e8606c", ch6: "#3ecf8e", ch7: "#a98ad6" };
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = (s) => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
@@ -290,6 +294,14 @@ function save() {
 }
 async function load() {
   catalog = await (await fetch("catalog.json", { cache: "no-store" })).json();
+  try {
+    const otr = await (await fetch("otr.json", { cache: "no-store" })).json();
+    if (otr.tracks?.length) {
+      catalog.chapters.unshift({ id: "otr", zh: "Over the Rainbow · 纯音乐版本", en: "Over the Rainbow · instrumental versions",
+        brief: "同一首曲子的不同编曲。每一张卡片下面有「放到哪里」的小按钮：一个版本可以放到好几个地方，不同地方也可以放不同版本。这些是商业录音，只放 30 秒试听（Felix Biller 那首可以完整听），用来比较编曲和气质；真要进游戏，还要买那个录音的使用权，或者我们自己录一版同样的编曲。" });
+      catalog.tracks.push(...otr.tracks);
+    }
+  } catch (e) { /* no otr.json yet */ }
   let s = null;
   try { s = await (await fetch("/api/state", { cache: "no-store" })).json(); } catch (e) { serverOk = false; }
   if (!s || !s.v) { try { s = JSON.parse(localStorage.getItem("bgm-audition") || "null"); } catch (e) { s = null; } }
@@ -310,13 +322,19 @@ function cardHtml(t) {
   const badge = s.pick === "main" ? '<span class="badge main">主选</span>' : s.pick === "alt" ? '<span class="badge alt">备选</span>' : "";
   const opts = catalog.chapters.map((c) => `<option value="${c.id}" ${c.id === chapterOf(t) ? "selected" : ""}>${esc(c.zh)}</option>`).join("");
   const stars = [1, 2, 3, 4, 5].map((n) => `<button class="star ${s.rating >= n ? "on" : ""}" data-act="rate" data-n="${n}" title="${n} 星">★</button>`).join("");
-  return `<article class="card ${s.pick === "main" ? "main" : ""} ${s.hidden ? "hidden" : ""}" data-id="${esc(t.id)}">
-    <div class="row"><div><div class="title">${esc(t.title)}</div><div class="by">${esc(t.author)} · <span class="lic ${lic === "CC0" ? "cc0" : ""}">${esc(lic)}</span></div></div>${badge}</div>
-    <div class="row">
+  const places = s.places || [];
+  const where = t.otr ? `<div class="tools places"><span class="by">放到哪里：</span>${catalog.chapters.filter((c) => c.id !== "otr").map((c) =>
+    `<button class="mini alt ${places.includes(c.id) ? "on" : ""}" data-act="place" data-ch="${c.id}" title="${esc(c.zh)}">${esc(c.zh.split(" · ")[0].replace("第", "").replace("章", ""))}</button>`).join("")}</div>` : "";
+  const player = t.embed
+    ? `<iframe class="embed" src="${esc(t.embed)}" loading="lazy" allow="encrypted-media; autoplay" referrerpolicy="strict-origin-when-cross-origin" title="${esc(t.title)}"></iframe>`
+    : `<div class="row">
       <button class="play" data-act="play" aria-label="播放 ${esc(t.title)}"><svg viewBox="0 0 24 24">${ICON_PLAY}</svg></button>
       <div class="wave" data-act="seek"><canvas></canvas></div>
       <div class="time"><span class="cur">0:00</span> / ${fmt(t.seconds)}</div>
-    </div>
+    </div>`;
+  return `<article class="card ${s.pick === "main" ? "main" : ""} ${s.hidden ? "hidden" : ""}" data-id="${esc(t.id)}">
+    <div class="row"><div><div class="title">${esc(t.title)}</div><div class="by">${esc(t.author)} · <span class="lic ${lic === "CC0" ? "cc0" : ""}">${esc(lic)}</span></div></div>${badge}</div>
+    ${player}${where}
     <div class="note" contenteditable="true" data-act="note" spellcheck="false" title="点这里可以改曲子的描述">${esc(s.note ?? t.note ?? "")}</div>
     <textarea class="comment" data-act="comment" placeholder="我的感受（会自动保存）" rows="1">${esc(s.comment)}</textarea>
     <div class="tools">
@@ -348,7 +366,8 @@ function render() {
     const brief = state.chapterBrief[c.id] ?? c.brief;
     return `<section class="chapter" id="${c.id}" style="--accent:${ACCENT[c.id]}" data-ch="${c.id}">
       <div class="ch-head"><div class="bar"></div><div style="flex:1"><div class="en">${esc(c.en)}</div><h2>${esc(c.zh)}</h2>
-        <div class="brief" contenteditable="true" data-act="brief" spellcheck="false">${esc(brief)}</div></div>
+        <div class="brief" contenteditable="true" data-act="brief" spellcheck="false">${esc(brief)}</div>
+        ${(() => { const p = tracks.filter((t) => (ts(t.id).places || []).includes(c.id)); return p.length ? `<div class="placed">放进这里的 Over the Rainbow：${p.map((t) => `<b>${esc(t.style || t.title)}</b>（${esc(t.author.split(" · ")[0])}）`).join("、")}</div>` : ""; })()}</div>
         <div class="chosen">${m ? `现在的主选<b>${esc(m.title)}</b>${esc(m.author)}` : "还没有主选"}</div></div>
       <div class="grid">${shown.map(cardHtml).join("") || '<div class="empty">这一章现在没有候选。把音频文件拖到这一章上就能加进来。</div>'}</div>
       ${dropped.length ? `<details class="drop"><summary class="by">已排除 ${dropped.length} 首</summary><div class="grid" style="margin-top:12px">${dropped.map(cardHtml).join("")}</div></details>` : ""}
@@ -452,7 +471,8 @@ document.addEventListener("click", (e) => {
     const s = ts(id), chId = chapterOf(trackById(id));
     if (s.pick === "main") s.pick = ""; else { allTracks().forEach((t) => { if (chapterOf(t) === chId && ts(t.id).pick === "main") ts(t.id).pick = "alt"; }); s.pick = "main"; s.hidden = false; }
     save(); render();
-  } else if (act === "alt") { const s = ts(id); s.pick = s.pick === "alt" ? "" : "alt"; s.hidden = false; save(); render(); }
+  } else if (act === "place") { const s = ts(id), ch = el.dataset.ch; s.places = s.places || []; s.places = s.places.includes(ch) ? s.places.filter((x) => x !== ch) : s.places.concat(ch); save(); render(); }
+  else if (act === "alt") { const s = ts(id); s.pick = s.pick === "alt" ? "" : "alt"; s.hidden = false; save(); render(); }
   else if (act === "hide") { const s = ts(id); s.hidden = !s.hidden; if (s.hidden) s.pick = ""; if (s.hidden && current === id) au.pause(); save(); render(); }
 });
 document.addEventListener("change", (e) => {
@@ -504,7 +524,10 @@ function summary() {
   const lines = ["# 配乐选择（" + new Date().toLocaleString("zh-CN") + "）", ""];
   for (const c of catalog.chapters) {
     const m = mainOf(c.id), alts = allTracks().filter((t) => chapterOf(t) === c.id && ts(t.id).pick === "alt");
+    if (c.id === "otr") { lines.push("## " + c.zh, ...allTracks().filter((t) => t.otr && (ts(t.id).places || []).length).map((t) => `- ${t.title} — ${t.author}【${t.style}】放到：${ts(t.id).places.map((p) => catalog.chapters.find((x) => x.id === p)?.zh).join("、")}${ts(t.id).rating ? " " + "★".repeat(ts(t.id).rating) : ""}${ts(t.id).comment ? "；" + ts(t.id).comment : ""}`), ""); continue; }
+    const placedHere = allTracks().filter((t) => (ts(t.id).places || []).includes(c.id));
     lines.push("## " + c.zh, "主选：" + (m ? `${m.title} — ${m.author}（${m.license}）` + (ts(m.id).comment ? "；" + ts(m.id).comment : "") : "（未选）"));
+    if (placedHere.length) lines.push("Over the Rainbow 版本：" + placedHere.map((t) => `${t.style}（${t.author.split(" · ")[0]}）`).join("、"));
     if (alts.length) lines.push("备选：" + alts.map((t) => t.title + (ts(t.id).rating ? " " + "★".repeat(ts(t.id).rating) : "")).join("、"));
     lines.push("");
   }

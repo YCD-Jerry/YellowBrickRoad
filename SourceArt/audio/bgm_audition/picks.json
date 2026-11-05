@@ -1,0 +1,464 @@
+{
+ "v": 1,
+ "chapterBrief": {},
+ "tracks": {
+  "windswept": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "disquiet": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "crossing_divide": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "anguish": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "sunset_plains": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "lonelyhood": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "main",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "snowfall": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": true,
+   "note": null
+  },
+  "dreamy_flashback": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "alt",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "teddy_bear_waltz": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "main",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "enchanted_journey": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "melodie_victoria": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "sugar_plum": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "town_theme_rpg": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "magic_town": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "woodland_fantasy": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "alt",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "carefree": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": true,
+   "note": null
+  },
+  "fireflies": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": true,
+   "note": null
+  },
+  "cattails": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "almost_bliss": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": true,
+   "note": null
+  },
+  "path_to_lake_land": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "field_of_dreams": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "willow_light": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "night_vigil": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": true,
+   "note": null
+  },
+  "decline": {
+   "chapter": "ch7",
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "lamentation": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": true,
+   "note": null
+  },
+  "shores_avalon": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "soft_harp": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "dark_forest_theme": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "lord_of_land": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "main",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "angevin": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": true,
+   "note": null
+  },
+  "myst": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": true,
+   "note": null
+  },
+  "temple_manes": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": true,
+   "note": null
+  },
+  "goblin_king": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "alt",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "creepy_forest": {
+   "chapter": "ch7",
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "opium": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": true,
+   "note": null
+  },
+  "frozen_star": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": true,
+   "note": null
+  },
+  "ghost_story": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "moonstone": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "immersed": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "alt",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "dream2": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": true,
+   "note": null
+  },
+  "ancient_fairytale": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "moonlit_lullaby": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "court_queen": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "main",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "skye_cuillin": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "reign": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "eternal_hope": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "royal_coupling": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "bffs_castle": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "kings_feast": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "majestic_hills": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "dark_times": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "tempting_secrets": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "long_road": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "bleeding_out": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "desert_plains": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "menu_music": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  },
+  "soliloquy": {
+   "chapter": null,
+   "rating": 0,
+   "pick": "",
+   "comment": "",
+   "hidden": false,
+   "note": null
+  }
+ },
+ "custom": [],
+ "updated": "2026-11-05T12:24:38.502Z"
+}
