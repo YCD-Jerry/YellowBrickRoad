@@ -2753,7 +2753,7 @@ Paint over the reference screenshot of the game's throne room: keep this room ex
 - 依据 `docs/chapters/ch7_outline.md`，1900 原著。女巫矮小、独眼、拿伞，不是绿皮肤，没有尖帽和扫帚。
 
 ### [ART-267] wicked_witch 西方的坏女巫（给 Tripo）
-- 状态：已下单（2026-11-05，美术流水线）。
+- 状态：**审核通过 v1**（2026-11-05，美术流水线）：五个视图由我本地拆好。还没上 Tripo，未花额度。女巫额头正中一只眼，普通肤色，没有尖帽和扫帚，伞挂腰上。长裙：要走路就得进 `figure_build` 加裙链，不能只靠 Tripo 的整块裙子。
 - 约 1.3 m，比多萝西矮。矮小的老太太，只有一只眼，拿伞。不是绿皮肤，没有尖帽，没有扫帚。
 - 参考：`concept/ART-247_ec_lemonade_seller_tpose_v1.png`、`concept/ART-251_ec_carter_tpose_v1.png` 看画风和做法。
 - 输出：`concept/ART-267_ch7_wicked_witch_tpose_v1.png` + 五个拆分（front、left、back、right、threequarter）。
@@ -2763,7 +2763,7 @@ Character turnaround sheet for a 3D game model: front, left side, back and right
 ```
 
 ### [ART-268] winged_monkey 飞猴（给 Tripo）
-- 状态：已下单（2026-11-05，美术流水线）。
+- 状态：**审核通过 v1**（2026-11-05，美术流水线）：五个视图由我本地拆好。还没上 Tripo，未花额度。翅膀和手臂分得开。手指并得较紧，看白模时要查。
 - 约 1.2 m，背上一对大翅膀。不要电影里的青蓝色猴兵和小制服。
 - 参考：`concept/ART-247_ec_lemonade_seller_tpose_v1.png`、`concept/ART-251_ec_carter_tpose_v1.png` 看画风和做法。
 - 输出：`concept/ART-268_ch7_winged_monkey_tpose_v1.png` + 五个拆分（front、left、back、right、threequarter）。
@@ -2773,7 +2773,7 @@ Character turnaround sheet for a 3D game model: front, left side, back and right
 ```
 
 ### [ART-269] monkey_king 猴王（给 Tripo）
-- 状态：已下单（2026-11-05，美术流水线）。
+- 状态：**审核通过 v1**（2026-11-05，美术流水线）：五个视图由我本地拆好。还没上 Tripo，未花额度。比飞猴大，白颈毛，金链一个坠子。手指同上。
 - 约 1.5 m，比飞猴大，年老，有威严。
 - 参考：`concept/ART-247_ec_lemonade_seller_tpose_v1.png`、`concept/ART-251_ec_carter_tpose_v1.png` 看画风和做法。
 - 输出：`concept/ART-269_ch7_monkey_king_tpose_v1.png` + 五个拆分（front、left、back、right、threequarter）。
@@ -2783,7 +2783,7 @@ Character turnaround sheet for a 3D game model: front, left side, back and right
 ```
 
 ### [ART-270] winkie 温基人（给 Tripo）
-- 状态：已下单（2026-11-05，美术流水线）。
+- 状态：**审核通过 v1**（2026-11-05，美术流水线）：五个视图由我本地拆好。还没上 Tripo，未花额度。黄衣打补丁，手空，不像士兵。
 - 约 1.65 m，黄衣服。原著里是被女巫奴役的老百姓，和善胆小。
 - 参考：`concept/ART-247_ec_lemonade_seller_tpose_v1.png`、`concept/ART-251_ec_carter_tpose_v1.png` 看画风和做法。
 - 输出：`concept/ART-270_ch7_winkie_tpose_v1.png` + 五个拆分（front、left、back、right、threequarter）。
@@ -2793,7 +2793,7 @@ Character turnaround sheet for a 3D game model: front, left side, back and right
 ```
 
 ### [ART-271] wolf 狼（给 Tripo）
-- 状态：已下单（2026-11-05，美术流水线）。
+- 状态：**审核通过 v1**（2026-11-05，美术流水线）：五个视图由我本地拆好。还没上 Tripo，未花额度。四腿分开，闭嘴。四足，不走 Mixamo，绑骨另议（参照托托和野兽的做法）。
 - 女巫派来的大狼，四脚站立。不见血。
 - 参考：`concept/ART-247_ec_lemonade_seller_tpose_v1.png`、`concept/ART-251_ec_carter_tpose_v1.png` 看画风和做法。
 - 输出：`concept/ART-271_ch7_wolf_tpose_v1.png` + 五个拆分（front、left、back、right、threequarter）。

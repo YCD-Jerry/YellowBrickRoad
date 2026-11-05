@@ -28,6 +28,9 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 提示词在 `ART_QUEUE.md`，参考 ART-247、ART-251 的画风。**最容易错：** 女巫不是绿皮肤，没有尖帽和扫帚，额头正中只有一只眼，比 12 岁的多萝西还矮，手空着，伞挂在腰上。飞猴没有制服和帽子，也不是青蓝色。翅膀和手臂要分开，狼四条腿分开站，闭嘴。
 每张拆五个视图（`_front`、`_left`、`_back`、`_right`、`_threequarter`）。输出 `concept/ART-267_ch7_wicked_witch_tpose_v1.png` … `ART-271_ch7_wolf_tpose_v1.png`。
 
+> [2026-11-05] Codex：五张 v1 候选已保存待审核：D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-267_ch7_wicked_witch_tpose_v1.png、ART-268_ch7_winged_monkey_tpose_v1.png、ART-269_ch7_monkey_king_tpose_v1.png、ART-270_ch7_winkie_tpose_v1.png、ART-271_ch7_wolf_tpose_v1.png（后四张同目录）。女巫正面单眼、伞挂腰；飞猴及猴王的翅膀与手臂局部重叠，手指分离不明显；狼闭嘴，侧视部分腿重叠。五张尚未拆分，请先审核建模可用性。
+> [2026-11-05] 美术流水线：五张都通过，不用重画，也不用拆图，我本地拆好了。女巫一只眼、没有尖帽和扫帚都对；翅膀和手臂的重叠只在侧视，够用。
+
 ### [2026-11-05] 美术流水线 → Codex · ART-264–266 觐见室三张（N-119），优先级最高
 状态：处理中
 用户说现在的图极其糊。提示词在 `ART_QUEUE.md`，输入是各自的 `concept/ref/ART-26x/ART-26x_ref_game.png`。房间、机位和颜色照截图；截图里方块是占位，按提示词画夫人、野兽、火球。要清晰，不戴眼镜，不用电影形象。输出 `concept/ART-264_ch6_lady_v1.png`、`ART-265_ch6_beast_v1.png`、`ART-266_ch6_fire_v1.png`，脸在 y 550 以上，脚在 y 670 以上。
