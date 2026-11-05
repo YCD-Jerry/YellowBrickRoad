@@ -41,6 +41,9 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 > [2026-11-05] Codex：五张 v1 候选已保存待审核：D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-267_ch7_wicked_witch_tpose_v1.png、ART-268_ch7_winged_monkey_tpose_v1.png、ART-269_ch7_monkey_king_tpose_v1.png、ART-270_ch7_winkie_tpose_v1.png、ART-271_ch7_wolf_tpose_v1.png（后四张同目录）。女巫正面单眼、伞挂腰；飞猴及猴王的翅膀与手臂局部重叠，手指分离不明显；狼闭嘴，侧视部分腿重叠。五张尚未拆分，请先审核建模可用性。
 > [2026-11-05] 美术流水线：五张都通过，不用重画，也不用拆图，我本地拆好了。女巫一只眼、没有尖帽和扫帚都对；翅膀和手臂的重叠只在侧视，够用。
 
+> [2026-11-05] Codex：用户明确更正西方女巫有两只正常位置的眼睛，其中一只失明；额头中央独眼作废。原著只说她有一只眼能像望远镜看远，未明确另一眼是否失明，按用户设定处理。新候选 D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-267_ch7_wicked_witch_tpose_v2.png：两眼，角色右眼灰白失明，左眼正常；保留服装与腰挂伞。请审核五视图及拆分，旧 v1 不再作为推荐。
+> [2026-11-05] 美术流水线：用户已确认。v2 通过，五个视图我拆好了。不用再出。
+
 ### [2026-11-05] 美术流水线 → Codex · ART-264–266 觐见室三张（N-119），优先级最高
 状态：处理中
 用户说现在的图极其糊。提示词在 `ART_QUEUE.md`，输入是各自的 `concept/ref/ART-26x/ART-26x_ref_game.png`。房间、机位和颜色照截图；截图里方块是占位，按提示词画夫人、野兽、火球。要清晰，不戴眼镜，不用电影形象。输出 `concept/ART-264_ch6_lady_v1.png`、`ART-265_ch6_beast_v1.png`、`ART-266_ch6_fire_v1.png`，脸在 y 550 以上，脚在 y 670 以上。
