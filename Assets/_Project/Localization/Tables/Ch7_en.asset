@@ -214,6 +214,363 @@ MonoBehaviour:
     m_Localized: My legs are still shaking.
     m_Metadata:
       m_Items: []
+  - m_Id: 98237716357120
+    m_Localized: The Wicked Witch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238014152704
+    m_Localized: The King of the Monkeys
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238014152705
+    m_Localized: A Winkie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238014152706
+    m_Localized: 'Her wolves, her crows, her bees and her slaves had all failed.
+      Only one thing was left to her: the Golden Cap, which could call the Winged
+      Monkeys three times. Twice she had used it. She put it on her head.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238014152707
+    m_Localized: Ep-pe, pep-pe, kak-ke! Hil-lo, hol-lo, hel-lo! Ziz-zy, zuz-zy, zik!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238014152708
+    m_Localized: The sky has gone dark. Run!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238014152709
+    m_Localized: We dare not harm this little girl. She is protected by the Power
+      of Good, and that is greater than the Power of Evil. All we can do is carry
+      her to the castle of the Wicked Witch.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238014152710
+    m_Localized: The King lifted her, and the Monkeys carried her and Toto gently
+      to the castle door. Far behind them the Tin Woodman lay battered on the rocks,
+      the Scarecrow was a heap of straw and clothes in a tree, and the Lion had been
+      carried bound into the yard.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238014152711
+    m_Localized: "A kiss on your forehead, and silver shoes on your feet\u2026 I
+      may not touch you. But you do not know how much power those shoes have, do
+      you?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238014152712
+    m_Localized: Come with me, and mind everything I tell you. If you do not, I will
+      make an end of you, as I did of the Tin Woodman and the Scarecrow.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347008
+    m_Localized: 'Work: scrub the pot, sweep, feed the fire ({0}/3)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347009
+    m_Localized: The work is all in the kitchen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347010
+    m_Localized: F  Scrub the pot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347011
+    m_Localized: F  Sweep the floor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347012
+    m_Localized: F  Feed the fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347013
+    m_Localized: F  Hide a piece of bread
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347014
+    m_Localized: F  Draw a pail of water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347015
+    m_Localized: The Witch was afraid of the dark and never went out at night, and
+      she was afraid of water, and never came near the pail. The Lion in the yard
+      would not draw her cart, so she gave him nothing to eat. When she slept, Dorothy
+      took food from the cupboard and crossed the yard.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347016
+    m_Localized: Take some food from the kitchen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347017
+    m_Localized: The bread is on the kitchen table.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347018
+    m_Localized: F  Take the food
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347019
+    m_Localized: Cross the yard and feed the Lion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347020
+    m_Localized: The cage is at the south of the yard.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347021
+    m_Localized: F  Pass the food through
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347022
+    m_Localized: How can we get away?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347023
+    m_Localized: I do not know. But when you come I am not so afraid.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347024
+    m_Localized: Go back to the kitchen and sleep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347025
+    m_Localized: The bedroll is in the corner of the kitchen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347026
+    m_Localized: F  Lie down
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347027
+    m_Localized: I will have those shoes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347028
+    m_Localized: Tripped, did you? No one can see my iron bar. And now one of the
+      shoes is mine.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347029
+    m_Localized: Give me back my shoe!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347030
+    m_Localized: I will not. It is now my shoe, and not yours. And some day I shall
+      get the other one from you, too.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347031
+    m_Localized: She fell, and got up again. Once more.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347032
+    m_Localized: Press F and throw the water!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347033
+    m_Localized: Get close to the Witch and throw the water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347034
+    m_Localized: Go to the well and hold F to draw water, and keep away from the
+      Witch. Hurt, press F to eat bread
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347035
+    m_Localized: Hold F to draw. Let go and the pail slides back. {0}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347036
+    m_Localized: See what you have done! In a minute I shall melt away.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347037
+    m_Localized: I am very sorry, indeed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347038
+    m_Localized: Didn't you know water would be the end of me?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347039
+    m_Localized: Of course not. How should I?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347040
+    m_Localized: In a few minutes I shall be all melted, and you will have the castle
+      to yourself. I have been wicked in my day, but I never thought a little girl
+      like you would ever be able to melt me. Look out, here I go!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347041
+    m_Localized: Pick up the silver shoe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347042
+    m_Localized: The shoe is in the mess.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347043
+    m_Localized: F  Pick up the silver shoe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347044
+    m_Localized: Sweep the mess out of the door
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347045
+    m_Localized: Just sweep it away.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347046
+    m_Localized: F  Sweep it out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347047
+    m_Localized: She can do nothing now. I must go and tell the Lion.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347048
+    m_Localized: Let the Lion out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347049
+    m_Localized: The cage is at the south of the yard.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347050
+    m_Localized: F  Open the cage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347051
+    m_Localized: The Wicked Witch is dead, and we are free!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347052
+    m_Localized: Free!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347053
+    m_Localized: We have been slaves for so many years, and from today we are not!
+      Sit down, please sit down. From now on this day is a holiday, every year!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347054
+    m_Localized: If only the Scarecrow and the Tin Woodman were with us.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347055
+    m_Localized: Can't we save them?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347056
+    m_Localized: The Winkies carried the Tin Woodman back to the castle. Their best
+      tinsmiths worked three days and four nights, hammering and soldering and polishing,
+      until he was straight and could walk as well as ever. His axe had a new handle.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347057
+    m_Localized: Chop down the tree with the Scarecrow's clothes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347058
+    m_Localized: The clothes are in that dead tree.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347059
+    m_Localized: F  Chop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347060
+    m_Localized: Stuff the straw back into the clothes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347061
+    m_Localized: The clothes and the straw are by the tree.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347062
+    m_Localized: F  Stuff in clean straw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347063
+    m_Localized: There! I am myself again. Thank you, over and over.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347064
+    m_Localized: We are all together again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347065
+    m_Localized: 'Back at the castle the Winkies gave them gifts: for the Tin Woodman
+      a silver axe with a golden handle and a jewelled oil-can; for the Scarecrow
+      a gold-headed walking stick; for the Lion and Toto golden collars; for Dorothy
+      a bracelet of diamonds.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347066
+    m_Localized: Stay with us, and be our ruler.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347067
+    m_Localized: Thank you. But I must go to Oz first, for my heart. When I have
+      it, I may come back.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347068
+    m_Localized: Before you go, take food for the road from the cupboard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347069
+    m_Localized: The cupboard is in the kitchen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347070
+    m_Localized: F  Open the cupboard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347071
+    m_Localized: A golden cap. How pretty. I will wear it, instead of my sunbonnet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347072
+    m_Localized: They walked towards the rising sun for days, and the Emerald City
+      never came. The grass grew tall, and all of them were tired, and lost.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347073
+    m_Localized: 'Dorothy took off the cap and saw words written in the lining: a
+      charm. She did not know what it would do, but she read it aloud.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347074
+    m_Localized: Ep-pe, pep-pe, kak-ke! Hil-lo, hol-lo, hel-lo! Ziz-zy, zuz-zy, zik!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347075
+    m_Localized: 'With a rush of wings the Monkeys came down around her. The King
+      told her their story: long ago they had been free, in the great forest, and
+      fond of a joke.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347076
+    m_Localized: 'They dropped a richly dressed bridegroom in the river, and angered
+      the beautiful princess he was to marry. She laid this on them: to obey three
+      times the wishes of whoever owned the Golden Cap.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347077
+    m_Localized: The Cap came to the Wicked Witch, and she used her three. Now it
+      was Dorothy's, and she had three of her own.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 98238018347078
+    m_Localized: "\u201CTake us to the Emerald City.\u201D The Monkeys caught them
+      up and flew. In no time the green gate of the city lay below them."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

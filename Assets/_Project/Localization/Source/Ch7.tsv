@@ -9,7 +9,6 @@ ch7_sc_end	这一仗打得好，朋友。	It was a good fight, friend.
 ch7_narr_again	狼扑到了大家身边。这一波再来一次。	The wolves got through to them. This wave again.
 ch7_obj_wolves	狼伏低身子时按 F 挥斧，别让它们绕过你。还剩 {0} 只，漏过 {1}/{2}	When a wolf crouches, press F to swing. Don't let them get past you. Left: {0}. Got through: {1}/{2}
 ch7_obj_again	灰盒试玩到这里。按 F 再打一遍	That is all of the graybox so far. Press F to fight again
-ch7_not_yet	这一段还没做。	This part is not made yet.
 ch7_spk_lion	狮子	Lion
 ch7_page_soldier	“没有路通向西边，”绿胡子士兵说，“因为谁也不愿意去。朝太阳落下的地方走，你们就能找到她。”	“There is no road,” said the soldier with the green whiskers, “for no one ever wishes to go that way. Keep to the West, where the sun sets, and you cannot fail to find her.”
 ch7_page_walked	翡翠城落到了身后。走着走着，地越来越荒，没有农田，没有房子，也没有一棵能遮荫的树。	The Emerald City fell behind them. As they went on the ground grew rougher: no farms, no houses, and not one tree for shade.
@@ -44,3 +43,84 @@ ch7_obj_winkies	按住 F 吸一口气，等他们走近了再松开，吼。{0}%
 ch7_narr_roar_early	他们还远，只退了几步。再吸一口气，等他们走近。	They are still far off, and only fall back a little. Breathe in again, and wait until they are close.
 ch7_sc_winkies_end	你还说自己胆小。	And you say you are a coward.
 ch7_lion_winkies_end	我的腿到现在还在抖呢。	My legs are still shaking.
+ch7_spk_witch	西方的坏女巫	The Wicked Witch
+ch7_spk_king	猴王	The King of the Monkeys
+ch7_spk_winkie	温基人	A Winkie
+ch7_page_cap	女巫的狼、乌鸦、蜂和奴隶都败了。她只剩一样东西：一顶金帽，能召唤飞猴三次。两次已经用过。她把它戴到了头上。	Her wolves, her crows, her bees and her slaves had all failed. Only one thing was left to her: the Golden Cap, which could call the Winged Monkeys three times. Twice she had used it. She put it on her head.
+ch7_witch_chant	Ep-pe, pep-pe, kak-ke！Hil-lo, hol-lo, hel-lo！Ziz-zy, zuz-zy, zik！	Ep-pe, pep-pe, kak-ke! Hil-lo, hol-lo, hel-lo! Ziz-zy, zuz-zy, zik!
+ch7_obj_run	天黑下来了。跑！	The sky has gone dark. Run!
+ch7_king_dare	我们不敢伤这个小女孩。她受善的力量保护，那比恶的力量更大。我们只能把她送到女巫的城堡。	We dare not harm this little girl. She is protected by the Power of Good, and that is greater than the Power of Evil. All we can do is carry her to the castle of the Wicked Witch.
+ch7_page_set_down	猴王抱起她，飞猴们轻轻地把她和托托送到城堡门口。铁皮人被摔在远处的石头上，稻草人只剩一堆稻草和挂在树上的衣服，狮子被绑着带进了院子。	The King lifted her, and the Monkeys carried her and Toto gently to the castle door. Far behind them the Tin Woodman lay battered on the rocks, the Scarecrow was a heap of straw and clothes in a tree, and the Lion had been carried bound into the yard.
+ch7_witch_kiss	额头上有吻痕，脚上是银鞋……我不能碰你。可你还不知道这双鞋有多大的力量，对不对？	A kiss on your forehead, and silver shoes on your feet… I may not touch you. But you do not know how much power those shoes have, do you?
+ch7_witch_mind	跟我来。我叫你做什么，你就做什么。不然我就要了你和那只狮子的命。	Come with me, and mind everything I tell you. If you do not, I will make an end of you, as I did of the Tin Woodman and the Scarecrow.
+ch7_obj_jobs	干活：擦锅、扫地、添火（{0}/3）	Work: scrub the pot, sweep, feed the fire ({0}/3)
+ch7_hint_jobs	活都在厨房里。	The work is all in the kitchen.
+ch7_prompt_scrub	F  擦锅	F  Scrub the pot
+ch7_prompt_sweep	F  扫地	F  Sweep the floor
+ch7_prompt_fire	F  添火	F  Feed the fire
+ch7_prompt_keep	F  藏一块面包	F  Hide a piece of bread
+ch7_prompt_draw	F  打一桶水	F  Draw a pail of water
+ch7_page_night	女巫怕黑，夜里从不出门；她还怕水，从不靠近那只水桶。院子里的狮子不肯拉车，她就不给他东西吃。等她睡了，多萝西从橱柜里拿了吃的，走过院子。	The Witch was afraid of the dark and never went out at night, and she was afraid of water, and never came near the pail. The Lion in the yard would not draw her cart, so she gave him nothing to eat. When she slept, Dorothy took food from the cupboard and crossed the yard.
+ch7_obj_bread	从厨房拿上吃的	Take some food from the kitchen
+ch7_hint_bread	面包在厨房的桌上。	The bread is on the kitchen table.
+ch7_prompt_bread	F  拿上吃的	F  Take the food
+ch7_obj_lion	走过院子，喂狮子	Cross the yard and feed the Lion
+ch7_hint_lion	笼子在院子南边。	The cage is at the south of the yard.
+ch7_prompt_feed	F  把吃的递进去	F  Pass the food through
+ch7_dor_cage	我们怎么才能逃出去？	How can we get away?
+ch7_lion_cage	我也不知道。可有你来，我就不那么害怕了。	I do not know. But when you come I am not so afraid.
+ch7_obj_sleep	回厨房睡觉	Go back to the kitchen and sleep
+ch7_hint_sleep	铺盖在厨房角落。	The bedroll is in the corner of the kitchen.
+ch7_prompt_sleep	F  躺下	F  Lie down
+ch7_witch_bar	那双鞋，我要定了。	I will have those shoes.
+ch7_witch_shoe	绊倒了吧？这根铁棒谁也看不见。现在有一只鞋是我的了。	Tripped, did you? No one can see my iron bar. And now one of the shoes is mine.
+ch7_dor_shoe	把鞋还给我！	Give me back my shoe!
+ch7_witch_mine	我不还。它现在是我的鞋了。总有一天，另一只也会是我的。	I will not. It is now my shoe, and not yours. And some day I shall get the other one from you, too.
+ch7_narr_witch_again	她倒下了，又爬起来。再来一次。	She fell, and got up again. Once more.
+ch7_obj_throw	按 F 把水泼过去！	Press F and throw the water!
+ch7_obj_go_throw	走近女巫，把水泼过去	Get close to the Witch and throw the water
+ch7_obj_well	去井边按住 F 打水，躲开女巫。受伤了按 F 吃面包	Go to the well and hold F to draw water, and keep away from the Witch. Hurt, press F to eat bread
+ch7_obj_drawing	按住 F 打水，一松手桶就往下滑。{0}%	Hold F to draw. Let go and the pail slides back. {0}%
+ch7_witch_see	看你干了什么！我马上就要化掉了！	See what you have done! In a minute I shall melt away.
+ch7_dor_sorry	真对不起。	I am very sorry, indeed.
+ch7_witch_know	你不知道水能要我的命吗？	Didn't you know water would be the end of me?
+ch7_dor_how	当然不知道。我怎么会知道？	Of course not. How should I?
+ch7_witch_melt	再过一会儿我就全化了，这座城堡归你了。我这辈子干尽坏事，却没想到会被你这样的小姑娘化掉。看好了，我要走了！	In a few minutes I shall be all melted, and you will have the castle to yourself. I have been wicked in my day, but I never thought a little girl like you would ever be able to melt me. Look out, here I go!
+ch7_obj_shoe	捡回银鞋	Pick up the silver shoe
+ch7_hint_shoe	鞋就在那摊东西里。	The shoe is in the mess.
+ch7_prompt_shoe	F  捡起银鞋	F  Pick up the silver shoe
+ch7_obj_sweep	把那摊东西扫出门去	Sweep the mess out of the door
+ch7_hint_sweep	扫干净就好。	Just sweep it away.
+ch7_prompt_sweep_out	F  扫出门去	F  Sweep it out
+ch7_dor_free_now	现在她什么也做不了了。我要去告诉狮子。	She can do nothing now. I must go and tell the Lion.
+ch7_obj_release	把狮子放出来	Let the Lion out
+ch7_hint_release	笼子在院子南边。	The cage is at the south of the yard.
+ch7_prompt_release	F  打开笼门	F  Open the cage
+ch7_dor_free	坏女巫死了，我们自由了！	The Wicked Witch is dead, and we are free!
+ch7_lion_free	自由了！	Free!
+ch7_winkie_free	我们做了这么多年奴隶，今天起再也不是了！坐下吧，请坐下，从今往后每年的今天都是节日！	We have been slaves for so many years, and from today we are not! Sit down, please sit down. From now on this day is a holiday, every year!
+ch7_lion_friends	要是稻草人和铁皮人也在就好了。	If only the Scarecrow and the Tin Woodman were with us.
+ch7_dor_friends	我们不能去救他们吗？	Can't we save them?
+ch7_page_smith	温基人抬着铁皮人回到城堡。他们当中手艺最好的铁匠修了三天四夜，把他敲直、焊好、擦亮，走路和从前一样。他的斧子也换了新柄。	The Winkies carried the Tin Woodman back to the castle. Their best tinsmiths worked three days and four nights, hammering and soldering and polishing, until he was straight and could walk as well as ever. His axe had a new handle.
+ch7_obj_chop	砍倒挂着稻草人衣服的树	Chop down the tree with the Scarecrow's clothes
+ch7_hint_chop	衣服挂在那棵枯树上。	The clothes are in that dead tree.
+ch7_prompt_chop	F  砍树	F  Chop
+ch7_obj_clothes	把稻草塞回衣服里	Stuff the straw back into the clothes
+ch7_hint_clothes	衣服和稻草就在树边。	The clothes and the straw are by the tree.
+ch7_prompt_stuff_clothes	F  塞上干净稻草	F  Stuff in clean straw
+ch7_sc_whole	好了！我又是我了。谢谢你们，一遍又一遍。	There! I am myself again. Thank you, over and over.
+ch7_dor_whole	我们又都在一起了。	We are all together again.
+ch7_page_gifts	回到城堡，温基人给每人送了礼：铁皮人一把金柄银斧、一只镶宝石的油壶；稻草人一根金头手杖；狮子和托托各一个金项圈；多萝西一只钻石手镯。	Back at the castle the Winkies gave them gifts: for the Tin Woodman a silver axe with a golden handle and a jewelled oil-can; for the Scarecrow a gold-headed walking stick; for the Lion and Toto golden collars; for Dorothy a bracelet of diamonds.
+ch7_winkie_king	留下来吧，做我们的王。	Stay with us, and be our ruler.
+ch7_tin_oz	谢谢你们。可我答应过要去见奥兹，要一颗心。等我有了心，也许会回来。	Thank you. But I must go to Oz first, for my heart. When I have it, I may come back.
+ch7_obj_cupboard	走之前，去橱柜拿路上吃的	Before you go, take food for the road from the cupboard
+ch7_hint_cupboard	橱柜在厨房里。	The cupboard is in the kitchen.
+ch7_prompt_cupboard	F  打开橱柜	F  Open the cupboard
+ch7_dor_cap	一顶金帽子。真好看，戴上它就不用拿头巾了。	A golden cap. How pretty. I will wear it, instead of my sunbonnet.
+ch7_page_lost	他们朝太阳升起的地方走，走了好几天，翡翠城一直没有出现。野草越来越高，大家都累了，迷了路。	They walked towards the rising sun for days, and the Emerald City never came. The grass grew tall, and all of them were tired, and lost.
+ch7_page_lining	多萝西摘下帽子，看见衬里写着字：这是一道咒语。她不知道会发生什么，可还是照着念了。	Dorothy took off the cap and saw words written in the lining: a charm. She did not know what it would do, but she read it aloud.
+ch7_dor_chant	Ep-pe, pep-pe, kak-ke！Hil-lo, hol-lo, hel-lo！Ziz-zy, zuz-zy, zik！	Ep-pe, pep-pe, kak-ke! Hil-lo, hol-lo, hel-lo! Ziz-zy, zuz-zy, zik!
+ch7_page_king_1	一阵翅膀声，飞猴落到她身边。猴王讲起来历：很久以前，他们是森林里自由自在的猴子，爱捉弄人。	With a rush of wings the Monkeys came down around her. The King told her their story: long ago they had been free, in the great forest, and fond of a joke.
+ch7_page_king_2	他们把一个穿金戴银的新郎扔进河里，惹恼了他美丽的公主。她罚他们：从此要听从金帽主人的三次命令。	They dropped a richly dressed bridegroom in the river, and angered the beautiful princess he was to marry. She laid this on them: to obey three times the wishes of whoever owned the Golden Cap.
+ch7_page_king_3	金帽传到坏女巫手里，她用完了三次。现在它是多萝西的了，她有三次。	The Cap came to the Wicked Witch, and she used her three. Now it was Dorothy's, and she had three of her own.
+ch7_page_fly	“带我们去翡翠城。”飞猴把他们抱起来，一路飞过去。转眼，翡翠城的绿门已在脚下。	“Take us to the Emerald City.” The Monkeys caught them up and flew. In no time the green gate of the city lay below them.

@@ -134,6 +134,7 @@ namespace YBR.EditorTools
             Set(director, "m_SlopeMark", slopeMark);
             Set(director, "m_Wolves", wolfFight);
             BuildCh7Raids(director, environment.transform, player.transform, toto.transform, scarecrow, lion);
+            BuildCh7Castle(director, environment.transform, rig.Look, player.transform);
             Set(director, "m_Scarecrow", scarecrow);
             Set(director, "m_ScarecrowFollower", scarecrow.GetComponent<CompanionFollower>());
             Set(director, "m_Lion", lion);

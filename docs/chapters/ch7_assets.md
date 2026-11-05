@@ -49,16 +49,34 @@
 
 ## 声音（归音效，先 CC0）
 
-| 资产 | 状态 |
-|---|---|
-| 章节音乐：荒原、来袭、城堡安静、决战、胜利 | ⬜ |
-| 狼嚎和扑、乌鸦群、蜂群、狮吼、长矛掉地 | ⬜（乌鸦、狮吼可能已有） |
-| 飞猴翅膀和尖叫 | ⬜ |
-| 银哨、金帽咒语 | ⬜ |
-| 铁棒绊倒、扫光、伞挥、泼水、融化、打井 | ⬜ |
-| 城堡环境（风、火、滴水）、夜院 | ⬜ |
-| 心的扣减和回血 | ⬜ |
+2026-11-05 夜，音效会话做了第一轮，文件在 `Assets/_Project/Audio/Ch7/`，来源和许可见 `SourceArt/audio/CH7_SOUND_SOURCES.md`。**没有人听过**（只用数字查过）。第七章按编号调：`AudioDirector.PlayAt("SFX-90", 位置, 音量)`、`PlayFlat`，音乐 `Sound?.PlayMusic("MUS-70_wasteland", 3f)`；变体按前缀随机、不连放同一个。新文件进场要重建第七章。
+
+| 要什么 | 编号 | 变体 | 状态 |
+|---|---|---|---|
+| 荒原、来袭、城堡安静、决战、胜利 | MUS-70 wasteland、MUS-71 raid、MUS-72 castle_quiet、MUS-73 battle、MUS-74 victory | 各 1 | ✅ 荒原、来袭、城堡安静是 CC0；决战、胜利是 Kevin MacLeod（CC BY，要署名） |
+| 狼嚎 | SFX-90 | 3 | ✅ |
+| 狼的低吼和扑咬 | SFX-91 | 4 | ✅ |
+| 乌鸦叫（群的话多个同时放，错开几十毫秒） | SFX-92 | 5 | ✅ |
+| 蜂群嗡嗡（约 3 秒可循环） | SFX-93 | 2 | ✅ |
+| 长矛掉地 | SFX-94 | 3 | ✅ |
+| 飞猴翅膀 | SFX-95 | 3 | ✅ |
+| 飞猴尖叫 | SFX-96 | 4 | ✅ |
+| 狮吼 | SFX-40 近、远（SFX-41 近） | 各 2 | ✅ 第四章已有 |
+| 银哨 | SFX-97 | 2 | ✅ |
+| 金帽咒语 | SFX-98 | 3 | ✅ |
+| 铁棒绊倒、摔倒 | SFX-99 | 3 | ✅ |
+| 伞挥 | SFX-100 | 3 | ✅ |
+| 泼水 | SFX-101 | 4 | ✅ |
+| 融化 | SFX-102 | 3 | ✅ |
+| 打井 | SFX-103 | 3 | ✅ |
+| 城堡环境（冷风、滴水，约 42 秒循环） | AMB-70 | 1 | ✅ 没有火声（没找到好的 CC0 火焰循环） |
+| 夜院（虫鸣加薄风，约 42 秒循环） | AMB-71 | 1 | ✅ |
+| 心的扣减 | SFX-104 | 2 | ✅ |
+| 心的回血 | SFX-105 | 2 | ✅ |
+| 脚步 | SFX-01、02、31、81 到 85（人），SFX-06、87（托托） | | ✅ 走和跑各自的采样，见 FOOTSTEPS_SOURCES.md |
+
+环境音（AMB-70/71）要第七章自己建 AudioSource 循环（参考 `AmbientLoop` 或 `AudioDirector` 里环境音的做法），`AudioDirector` 目前只内置了序章和第一章的几条床。
 
 ## 代码（第七章）
 
-2026-11-05 夜进度（全灰盒，都没人玩过）：段 0、1、2a、2b、2c、2d 已在场景里：`Ch7Director`（分段，存档点 `ybr.ch7.stage`）、`Ch7Wolves`、`Ch7Crows`、`Ch7Winkies`、`Ch7Stride`。`BattleHearts`、`WitchBoss` 待接；`BattleBag` 已有。动 HUD 等共享脚本先报总指挥。
+2026-11-05 夜进度（全灰盒，都没人玩过）：段 0 到 7 全在场景里。`Ch7Director`（分四个文件，分段，存档点 `ybr.ch7.stage`）、`Ch7Wolves`、`Ch7Crows`、`Ch7Winkies`、`Ch7Stride`、`BattleHearts`（心形先用代码画的，等 GPT 图标）、`WitchBoss`（铁条、好眼扫光、伞），接 `BattleBag`。城堡、厨房、笼子、井、女巫、飞猴、猴王、温基人、石头、树都是 `Ch7Builder3` 的方块，到货按同路径换。隐藏翡翠没放（大纲写“有一颗的话”）。详情 `docs/reviews/ch7-whole-20261105/README.md`。

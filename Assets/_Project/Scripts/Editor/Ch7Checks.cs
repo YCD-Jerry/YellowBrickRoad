@@ -5,6 +5,7 @@ using System.Text;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using YBR.Gameplay;
 using YBR.Narrative;
 
 namespace YBR.EditorTools
@@ -15,6 +16,53 @@ namespace YBR.EditorTools
     /// </summary>
     public static class Ch7Checks
     {
+        /// <summary>The graybox places from above and from where the player stands, to see that nothing stands in anything. Nobody in Play.</summary>
+        [MenuItem("YBR/Check/Chapter 7 Places")]
+        public static void Places()
+        {
+            if (EditorApplication.isPlaying)
+                return;
+            const string folder = "D:/GameDev/YellowBrickRoad/docs/reviews/ch7-whole-20261105/";
+            Directory.CreateDirectory(folder);
+            EditorSceneManager.OpenScene("Assets/_Project/Scenes/Ch7_WickedWitch.unity", OpenSceneMode.Single);
+            ShaderUtil.allowAsyncCompilation = false;
+            var go = new GameObject("ShotCam");
+            var cam = go.AddComponent<Camera>();
+            cam.clearFlags = CameraClearFlags.Skybox;
+            cam.fieldOfView = 50f;
+            cam.farClipPlane = 600f;
+            cam.enabled = false;
+            var rt = new RenderTexture(1280, 720, 24);
+            var picture = new Texture2D(1280, 720, TextureFormat.RGB24, false);
+            void Shot(string name, Vector3 eye, Vector3 look)
+            {
+                cam.transform.position = eye;
+                cam.transform.LookAt(look);
+                cam.targetTexture = rt;
+                cam.Render();
+                RenderTexture.active = rt;
+                picture.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0);
+                picture.Apply();
+                RenderTexture.active = null;
+                cam.targetTexture = null;
+                File.WriteAllBytes(folder + name + ".png", picture.EncodeToPNG());
+            }
+            var door = Ch7Director.k_KitchenDoor;
+            Shot("01_waste_from_the_start", Ch7Layout.WalkStart + new Vector3(4f, 2.4f, 0f), Ch7Layout.WalkStart + new Vector3(-30f, 1f, 0f));
+            Shot("02_castle_from_the_east", new Vector3(-150f, 8f, 18f), new Vector3(-205f, 3f, 0f));
+            Shot("03_castle_from_above", new Vector3(-205f, 44f, -14f), new Vector3(-205f, 0f, -1f));
+            Shot("04_yard_from_the_gate", Ch7Director.k_CastleGate + new Vector3(0.5f, 2f, 0f), door + Vector3.up);
+            Shot("05_kitchen_inside", door + new Vector3(4.5f, 1.8f, 2.6f), door + new Vector3(-3f, 0.8f, 7f));
+            Shot("06_cage", Ch7Director.k_Cage + new Vector3(-4f, 2.2f, 7.5f), Ch7Director.k_Cage + Vector3.up);
+            Shot("07_well", Ch7Director.k_Well + new Vector3(-3.5f, 1.8f, 1.5f), Ch7Director.k_Well + Vector3.up);
+            Shot("08_rock_and_tree", new Vector3(-62f, 5f, 2f), new Vector3(-75f, 1.5f, 2f));
+            Object.DestroyImmediate(go);
+            rt.Release();
+            ShaderUtil.allowAsyncCompilation = true;
+            EditorSceneManager.OpenScene("Assets/_Project/Scenes/Ch7_WickedWitch.unity", OpenSceneMode.Single);
+            Debug.Log("[YBR] Ch7 places shot");
+        }
+
         [MenuItem("YBR/Check/Chapter 7 Wolves")]
         public static void Run()
         {
@@ -269,6 +317,51 @@ namespace YBR.EditorTools
                     winkies.Tick(dt, held);
                 }
                 report.AppendLine($"winkies: {string.Join(", ", roars)}; all gone at {roarClock:F1} s");
+            }
+
+            var boss = Object.FindFirstObjectByType<WitchBoss>(FindObjectsInactive.Include);
+            if (boss != null)
+            {
+                boss.gameObject.SetActive(true);
+                var her = party[0];
+                var bossHome = Ch7Director.k_KitchenDoor + new Vector3(0f, 0f, -3.4f);
+                string WitchRun(string name, bool dodges, float seconds)
+                {
+                    int bar = 0, eye = 0, brolly = 0, began = 0;
+                    System.Action<WitchBoss.Move> caught = move => { if (move == WitchBoss.Move.Bar) bar++; else if (move == WitchBoss.Move.Eye) eye++; else brolly++; };
+                    System.Action<WitchBoss.Move> start = move => began++;
+                    boss.Caught += caught;
+                    boss.Began += start;
+                    her.position = Ch7Director.k_KitchenDoor + new Vector3(0f, 0f, -1f);
+                    boss.transform.SetPositionAndRotation(bossHome, Quaternion.identity);
+                    Physics.SyncTransforms();
+                    boss.Begin(her);
+                    float nearest = 99f;
+                    for (float time = 0f; time < seconds; time += dt)
+                    {
+                        boss.Tick(dt);
+                        var flat = her.position - boss.transform.position;
+                        flat.y = 0f;
+                        nearest = Mathf.Min(nearest, flat.magnitude);
+                        if (dodges)
+                        {
+                            // At each warning: away from her, and behind the middle pillar from the eye.
+                            Vector3 aim = boss.Current == WitchBoss.Move.Eye
+                                ? new Vector3(-207.5f, 0f, -1.5f) + (new Vector3(-207.5f, 0f, -1.5f) - boss.transform.position).normalized * 1.1f
+                                : her.position + flat.normalized * 2f;
+                            aim.x = Mathf.Clamp(aim.x, -218f, -192f);
+                            aim.z = Mathf.Clamp(aim.z, -6f, 4f);
+                            her.position = Vector3.MoveTowards(her.position, aim, 4.2f * dt);
+                            Physics.SyncTransforms();
+                        }
+                    }
+                    boss.Stop();
+                    boss.Caught -= caught;
+                    boss.Began -= start;
+                    return $"witch, {name}: in {seconds:F0} s {began} moves, caught by the bar {bar}, the eye {eye}, the umbrella {brolly}; nearest she came {nearest:F2} m";
+                }
+                report.AppendLine(WitchRun("stands still", false, 60f));
+                report.AppendLine(WitchRun("runs at the warnings", true, 60f));
             }
 
             ShaderUtil.allowAsyncCompilation = true;

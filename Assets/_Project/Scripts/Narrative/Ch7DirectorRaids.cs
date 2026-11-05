@@ -41,6 +41,7 @@ namespace YBR.Narrative
             }
             if (m_Fight == Fight.Winkies || (m_Winkies.gameObject.activeSelf && m_Winkies.Roared))
                 m_Winkies.Tick(Time.deltaTime, m_Fight == Fight.Winkies && GameInput.Interact.IsPressed());
+            TickWitchFight();
         }
 
         // ---- 2a: the wolves. The sounds are stand-ins: no wolf voice yet ----

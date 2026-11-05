@@ -1,0 +1,242 @@
+using System;
+using UnityEngine;
+
+namespace YBR.Gameplay
+{
+    /// <summary>
+    /// The Wicked Witch in the fight (docs/chapters/ch7_outline.md, stage 5): three moves in turn, each warned of for a second or more and each got away from on foot. The invisible iron bar, a line of light on the ground
+    /// that trips whoever is still on it; her good eye, a beam that sweeps slowly and that anything solid stops; her umbrella, close to, with a raised arm first. She is afraid of the kiss on Dorothy's forehead and never comes
+    /// nearer than arm's length. Everything moves in <see cref="Tick"/>, so a script can step it at fixed times.
+    /// </summary>
+    public class WitchBoss : MonoBehaviour
+    {
+        public enum Move { Rest, Bar, Eye, Umbrella }
+
+        const float k_Rest = 1.8f, k_BarWarning = 1.4f, k_BarAfter = 0.35f, k_BarWide = 0.7f, k_BarLong = 7f;
+        const float k_EyeWarning = 0.8f, k_EyeSweep = 3.2f, k_EyeArc = 55f, k_EyeWide = 6f, k_EyeReach = 16f;
+        const float k_UmbrellaChase = 3.2f, k_UmbrellaWarning = 0.9f, k_UmbrellaSwing = 0.25f, k_UmbrellaReach = 2.4f;
+        const float k_Walk = 1f, k_Chase = 2.3f, k_KeepOff = 1.5f;
+        const int k_NotFigures = ~(1 << 2);
+
+        [SerializeField] Transform m_Bar;
+        [SerializeField] Transform m_Beam;
+        [SerializeField] Transform m_Umbrella;
+        [SerializeField] float m_EyeHeight = 1.05f;
+
+        Transform m_Target;
+        Move m_Next = Move.Bar;
+        float m_T, m_AimYaw;
+        bool m_Struck;
+        Vector3 m_UmbrellaRest;
+        Quaternion m_UmbrellaTurn;
+        bool m_Ready;
+
+        public Move Current { get; private set; }
+        public bool Running { get; private set; }
+
+        /// <summary>She was caught by this move.</summary>
+        public event Action<Move> Caught;
+        public event Action<Move> Began;
+
+        public void Begin(Transform target)
+        {
+            if (!m_Ready)
+            {
+                m_Ready = true;
+                m_UmbrellaRest = m_Umbrella.localPosition;
+                m_UmbrellaTurn = m_Umbrella.localRotation;
+            }
+            m_Target = target;
+            m_Next = Move.Bar;
+            Enter(Move.Rest);
+            Running = true;
+        }
+
+        public void Stop()
+        {
+            Running = false;
+            Current = Move.Rest;
+            if (m_Bar != null)
+                m_Bar.gameObject.SetActive(false);
+            if (m_Beam != null)
+                m_Beam.gameObject.SetActive(false);
+            if (m_Ready)
+                m_Umbrella.SetLocalPositionAndRotation(m_UmbrellaRest, m_UmbrellaTurn);
+        }
+
+        void Enter(Move move)
+        {
+            Current = move;
+            m_T = 0f;
+            m_Struck = false;
+            m_Bar.gameObject.SetActive(false);
+            m_Beam.gameObject.SetActive(false);
+            m_Umbrella.SetLocalPositionAndRotation(m_UmbrellaRest, m_UmbrellaTurn);
+            if (move != Move.Rest)
+                Began?.Invoke(move);
+        }
+
+        public void Tick(float dt)
+        {
+            if (!Running)
+                return;
+            m_T += dt;
+            switch (Current)
+            {
+                case Move.Rest:
+                    Walk(k_Walk * dt, 3.5f);
+                    if (m_T >= k_Rest)
+                    {
+                        var move = m_Next;
+                        m_Next = move == Move.Bar ? Move.Eye : move == Move.Eye ? Move.Umbrella : Move.Bar;
+                        Enter(move);
+                        if (move == Move.Bar)
+                            LayTheBar();
+                        else if (move == Move.Eye)
+                            m_AimYaw = YawTo(m_Target.position);
+                    }
+                    break;
+                case Move.Bar:
+                    TickBar();
+                    break;
+                case Move.Eye:
+                    TickEye();
+                    break;
+                case Move.Umbrella:
+                    TickUmbrella(dt);
+                    break;
+            }
+        }
+
+        // ---- The bar ----
+
+        void LayTheBar()
+        {
+            var across = Vector3.Cross(Vector3.up, Flat(m_Target.position - transform.position).normalized);
+            var at = m_Target.position;
+            at.y = 0.03f;
+            m_Bar.gameObject.SetActive(true);
+            m_Bar.SetPositionAndRotation(at, Quaternion.LookRotation(across));
+            m_Bar.localScale = new Vector3(0.05f, 0.02f, k_BarLong);
+        }
+
+        void TickBar()
+        {
+            float k = Mathf.Clamp01(m_T / k_BarWarning);
+            m_Bar.localScale = new Vector3(Mathf.Lerp(0.05f, k_BarWide * 1.6f, k * k), 0.02f, k_BarLong);
+            if (!m_Struck && m_T >= k_BarWarning)
+            {
+                m_Struck = true;
+                var along = m_Bar.forward;
+                var off = Flat(m_Target.position - m_Bar.position);
+                float sideways = Vector3.Cross(along, off).magnitude, lengthways = Mathf.Abs(Vector3.Dot(along, off));
+                if (sideways < k_BarWide && lengthways < k_BarLong * 0.5f)
+                    Caught?.Invoke(Move.Bar);
+            }
+            if (m_T >= k_BarWarning + k_BarAfter)
+                Enter(Move.Rest);
+        }
+
+        // ---- The eye ----
+
+        void TickEye()
+        {
+            var eye = transform.position + Vector3.up * m_EyeHeight;
+            float yaw = m_T < k_EyeWarning
+                ? m_AimYaw - k_EyeArc
+                : Mathf.Lerp(m_AimYaw - k_EyeArc, m_AimYaw + k_EyeArc, Mathf.Clamp01((m_T - k_EyeWarning) / k_EyeSweep));
+            var way = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+            transform.rotation = Quaternion.LookRotation(way);
+            float length = k_EyeReach;
+            if (Physics.Raycast(eye, way, out var hit, k_EyeReach, k_NotFigures, QueryTriggerInteraction.Ignore))
+                length = hit.distance;
+            m_Beam.gameObject.SetActive(true);
+            m_Beam.SetPositionAndRotation(eye, Quaternion.LookRotation(way));
+            // A thin thread while it warns, the full beam once it moves.
+            float wide = m_T < k_EyeWarning ? 0.04f : 0.32f;
+            m_Beam.localScale = new Vector3(wide, wide * 0.6f, length);
+            if (m_T >= k_EyeWarning && !m_Struck)
+            {
+                var to = Flat(m_Target.position - transform.position);
+                if (to.magnitude < length && Vector3.Angle(way, to) < k_EyeWide)
+                {
+                    m_Struck = true;
+                    Caught?.Invoke(Move.Eye);
+                }
+            }
+            if (m_T >= k_EyeWarning + k_EyeSweep)
+                Enter(Move.Rest);
+        }
+
+        // ---- The umbrella ----
+
+        void TickUmbrella(float dt)
+        {
+            float distance = Flat(m_Target.position - transform.position).magnitude;
+            if (m_T < k_UmbrellaChase && !m_Struck)
+            {
+                Walk(k_Chase * dt, k_UmbrellaReach - 0.3f);
+                if (distance > k_UmbrellaReach - 0.2f)
+                    return;
+                // Close enough: up it goes, the warning.
+                m_Struck = true;
+                m_T = k_UmbrellaChase;
+            }
+            float since = m_T - k_UmbrellaChase;
+            if (since < k_UmbrellaWarning)
+            {
+                m_Umbrella.localRotation = m_UmbrellaTurn * Quaternion.Euler(-110f * Mathf.Clamp01(since / 0.3f), 0f, 0f);
+                return;
+            }
+            if (since < k_UmbrellaWarning + k_UmbrellaSwing)
+            {
+                float k = (since - k_UmbrellaWarning) / k_UmbrellaSwing;
+                m_Umbrella.localRotation = m_UmbrellaTurn * Quaternion.Euler(Mathf.Lerp(-110f, 40f, k), 0f, 0f);
+                if (m_Struck && k >= 0.5f)
+                {
+                    m_Struck = false;
+                    m_T += 0f;
+                    var to = Flat(m_Target.position - transform.position);
+                    if (to.magnitude < k_UmbrellaReach && Vector3.Angle(transform.forward, to) < 70f)
+                        Caught?.Invoke(Move.Umbrella);
+                }
+                return;
+            }
+            Enter(Move.Rest);
+        }
+
+        // ---- Her feet ----
+
+        /// <summary>Towards her, stopping that far off; round what is solid, and never nearer than arm's length.</summary>
+        void Walk(float step, float stopAt)
+        {
+            var to = Flat(m_Target.position - transform.position);
+            if (to.sqrMagnitude < 0.01f)
+                return;
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(to), 360f * Mathf.Max(step, 0.02f));
+            if (to.magnitude <= Mathf.Max(stopAt, k_KeepOff))
+                return;
+            foreach (float turn in new[] { 0f, 40f, -40f, 80f, -80f })
+            {
+                var next = transform.position + Quaternion.Euler(0f, turn, 0f) * to.normalized * step;
+                if (!Physics.CheckCapsule(next + Vector3.up * 0.3f, next + Vector3.up * 1f, 0.22f, k_NotFigures, QueryTriggerInteraction.Ignore))
+                {
+                    transform.position = next;
+                    return;
+                }
+            }
+        }
+
+        float YawTo(Vector3 point)
+        {
+            var to = Flat(point - transform.position);
+            return Quaternion.LookRotation(to.sqrMagnitude > 0.01f ? to : transform.forward).eulerAngles.y;
+        }
+
+        static Vector3 Flat(Vector3 v)
+        {
+            v.y = 0f;
+            return v;
+        }
+    }
+}

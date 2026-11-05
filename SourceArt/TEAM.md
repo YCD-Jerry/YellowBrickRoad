@@ -180,6 +180,7 @@ Claude 在 Blender 里整理、绑骨，再接 Mixamo 动作 → 导入 Unity
 ---
 
 ## 8. 当前进度（完成一步就更新这里）
+- **第七章段 3 到 7（2026-11-05 夜，第七章会话）**：飞猴、城堡苦役、救狮子、女巫决战（`BattleHearts`、`WitchBoss`、好眼扫光，泼水融化）、救同伴、金帽回家都进了 `Ch7_WickedWitch`，整章可从头走到 `EndChapter(7)`。全灰盒，没人玩过；说明和没验证的项在 `docs/reviews/ch7-whole-20261105/README.md`。
 - **第七章段 0 到 2d（2026-11-05 夜，第七章会话）**：开场页、无路荒原、狼（5 只 3 波）、乌鸦（稻草人 F 甩开）、黑蜂（多萝西限时盖稻草）、温基人（狮子按住 F 吼）都进了 `Ch7_WickedWitch`，每段一个存档点，开发入口 `YBR/Dev/Chapter 7 from/...`。全灰盒，没人玩过。
 - **第七章灰盒：四十只狼（2026-11-05，第七章会话）**：新场景 `Ch7_WickedWitch`（`Ch7Builder`、`Ch7Director`、`Ch7Wolves`、`Ch7Checks`、`Ch7.tsv`），独立场景不进大地图。铁皮人 F 挥斧，四波共 40 只狼，打跑不见血，一波漏过 3 次就重来。入口 `YBR/Dev/Open Chapter 7 (wolves graybox)` 后按 Play。固定时间模拟和图在 `docs/reviews/ch7-wolves-20261105/`。没有试玩，手感未定。全局教训：`unity command console get` 会读到上一次的旧错误，查编译要读 `EditorUtility.scriptCompilationFailed`。
 - **第五章水线、河岸白边、开场图（2026-11-05 凌晨，第五章会话）**：木筏水线改暗（`WaterContact` + `YBR/OzRiver`），河岸泡沫减弱打散，ART-238 接入 `N5_Intro`。第六章居民手臂水平是截图没采样的假象，Idle 下手臂正常，没改。详情 `docs/reviews/ch5-waterline-20261105/`。

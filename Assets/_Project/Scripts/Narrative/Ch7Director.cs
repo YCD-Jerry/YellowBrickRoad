@@ -102,14 +102,12 @@ namespace YBR.Narrative
             Stage.Crows => TheCrows(),
             Stage.Bees => TheBees(),
             Stage.Winkies => TheWinkies(),
-            _ => NotYet(stage),
+            Stage.Monkeys => TheMonkeys(),
+            Stage.Castle => TheCastle(),
+            Stage.Witch => TheWitch(),
+            Stage.Rescue => TheRescue(),
+            _ => TheCap(),
         };
-
-        /// <summary>A stage not made yet: says so and goes on, so that every stage can always be reached.</summary>
-        IEnumerator NotYet(Stage stage)
-        {
-            yield return m_Hud.ShowNarration(null, L("ch7_not_yet"));
-        }
 
         void Update()
         {
