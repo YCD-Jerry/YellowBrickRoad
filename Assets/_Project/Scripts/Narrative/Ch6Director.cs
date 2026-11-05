@@ -867,6 +867,10 @@ namespace YBR.Narrative
             yield return m_Hud.FadeTo(1f, 2f);
             yield return m_Hud.ShowNarration(null, L("ch6_narr_night"));
             m_Player.Teleport(m_RoomSpot.position, Quaternion.LookRotation(Vector3.ProjectOnPlane(m_RoomDoor.position - m_RoomSpot.position, Vector3.up)));
+            // She is at the door when it gets light, so nobody waits for her to walk there (N-149).
+            m_MaidStroll.Free = false;
+            m_MaidFollower.Stay();
+            m_Maid.GetComponent<NavMeshAgent>().Warp(m_RoomDoor.position);
             yield return m_Hud.FadeTo(0f, 1.5f);
         }
 
@@ -953,8 +957,6 @@ namespace YBR.Narrative
         /// </summary>
         IEnumerator TheGreatHead()
         {
-            m_MaidStroll.Free = false;
-            yield return WalkFigure(m_MaidFollower, m_RoomDoor.position, false, 10f);
             yield return Face(m_Maid, Player.position, 0.3f);
             yield return Conversation((Maid, L("ch6_maid_004")));
             StartCoroutine(MaidBackToHerWalks());
@@ -962,13 +964,11 @@ namespace YBR.Narrative
             m_Toto.MoveTo((m_HallWaits[0].position + m_HallWaits[1].position) / 2f, false);
             CompanionsAtTheirPlaces();
             m_Hud.SetObjective(L("ch6_obj_throne"));
-            Mark(m_ThroneDoor);
             SetPlayerControl(true);
             bool asked = false;
             StartCoroutine(Overheard(() => asked, (Scarecrow, L("ch6_chat_001")), (TinMan, L("ch6_chat_002")), (Lion, L("ch6_chat_003"))));
             yield return WaitForInteract(m_AskThrone, L("ch6_hint_throne"));
             asked = true;
-            Unmark(m_ThroneDoor);
             m_Hud.ClearObjective();
             SetPlayerControl(false);
             m_Hud.Say(null, L("ch6_narr_throne_bell"), 3f);
