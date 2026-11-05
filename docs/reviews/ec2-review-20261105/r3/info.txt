@@ -1,0 +1,37 @@
+scene Ch6_EmeraldCity
+PERSON EC_Soldier active=True pos=(2.60, 0.14, 68.40) yaw=180
+PERSON EC_StreetLamp active=True pos=(4.50, 0.14, 14.00) yaw=0
+PERSON EC_StreetLamp active=True pos=(-4.50, 0.14, 38.00) yaw=0
+PERSON EC_Stander_F active=True pos=(-3.80, 0.14, 21.60) yaw=270
+PERSON EC_StreetLamp active=True pos=(-4.50, 0.14, 14.00) yaw=0
+PERSON EC_Child active=True pos=(2.20, 0.14, 40.40) yaw=90
+PERSON EC_CourtyardFountain active=True pos=(0.00, 0.14, 62.00) yaw=0
+PERSON EC_Maid active=True pos=(3.00, 0.14, 83.00) yaw=180
+PERSON EC_StreetLamp active=True pos=(-4.50, 0.14, 50.00) yaw=0
+PERSON EC_StreetLamp active=True pos=(-4.50, 0.14, 26.00) yaw=0
+PERSON EC_LemonadeSeller active=True pos=(4.20, 0.14, 40.00) yaw=270
+PERSON EC_Fountain_Street active=True pos=(0.00, 0.14, 30.00) yaw=0
+PERSON EC_StreetLamp active=True pos=(4.50, 0.14, 26.00) yaw=0
+PERSON EC_StreetLamp active=True pos=(4.50, 0.14, 38.00) yaw=0
+PERSON EC_StreetLamp active=True pos=(4.50, 0.14, 50.00) yaw=0
+PERSON EC_PerfumeFountain active=True pos=(-12.70, 0.14, 75.40) yaw=0
+PERSON EC_GateGuardian active=True pos=(0.00, 0.14, 3.20) yaw=180
+COLL @(8.0, 0.7, 78.6): Body(BoxCollider) BenchSolid(BoxCollider) 
+COLL @(-8.0, 0.7, 78.6): BenchSolid(BoxCollider) Body(BoxCollider) 
+COLL @(8.0, 0.7, 85.0): 
+COLL @(-8.0, 0.7, 85.0): 
+HALLRENDERER HallShade enabled=True mats=1
+HALLRENDERER HallShade enabled=True mats=1
+HALLRENDERER HallWestLintel enabled=True mats=1
+HALLRENDERER HallShade enabled=True mats=1
+HALLRENDERER HallWestN enabled=True mats=1
+HALLRENDERER HallCeiling enabled=True mats=1
+HALLRENDERER HallEast enabled=True mats=1
+HALLRENDERER HallWestS enabled=True mats=1
+HALLRENDERER HallBackE enabled=True mats=1
+HALLRENDERER HallShade enabled=True mats=1
+HALLRENDERER HallBackW enabled=True mats=1
+HALLRENDERER HallShade enabled=True mats=1
+HALLRENDERER HallShade enabled=True mats=1
+HALLRENDERER HallShade enabled=True mats=1
+HALLRENDERER EC2_Hall enabled=True mats=10
