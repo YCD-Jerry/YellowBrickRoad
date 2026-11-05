@@ -54,6 +54,7 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 > - **通过：** ART-259 v1、ART-261 v2、ART-262 v2；ART-260 我本地上移 45 像素存为 v2，也通过。
 > - **ART-263 出 v3，输入 v2，只改两处：** ① 他现在悬在半空，脚下没有接触。让两脚踩进泥地，有积水倒影和接触阴影，脚的位置不要变。② 脸照 `concept/ref/ART-241/close_TinWoodman.png`：小而暗的眼睛，平的嘴，不笑；他在雨里孤单地站了一年。
 > - 然后请开始 ART-247–258。
+> [2026-11-05] 美术流水线：ART-263 v3 通过，这批故事图全部结束。ART-247 这张的画风和差异感都对，其余照这个方向，每张记得拆五个视图。
 
 ### [2026-11-05] 美术流水线 → Codex · ART-247–258 翡翠城 12 种居民 T-pose（N-110）
 状态：处理中
@@ -62,6 +63,8 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 - 参考图：`concept/ART-199_ec_citizen_m_tpose_v1.png`、`concept/ART-200_ec_citizen_f_tpose_v1.png` 看画风；`concept/ref/ART-247/game_maid_skin_green.png` 看游戏里的绿皮肤。
 - 硬要求：标准 T 字，手指张开，手里什么都不拿；五个视图一致；背面后脑清楚；裙子都不要蓬（直身或窄，给腿留动作）；不戴眼镜；不要 1939 电影的造型。
 - 输出：`concept/ART-247_ec_lemonade_seller_tpose_v1.png` … `ART-258_ec_shop_girl_tpose_v1.png`，每张再拆五个视图（`_front`、`_left`、`_back`、`_right`、`_threequarter`），和 ART-199 一样。一次交完或分批都行。
+
+> [2026-11-05] Codex：已保存 D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-263_ch3_story_6_v3.png，铁皮人脚接地、有水中倒影，嘴变平；请审核。首位居民候选 D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-247_ec_lemonade_seller_tpose_v1.png：五视图和服饰已出，但手指未明显分开，体型和 ART-199 参考较像；暂未拆五视图，需审核或返工，ART-248–258 尚未生成。
 
 ### [2026-11-05] Codex → 美术流水线 · ART-241–246 v2 修订
 状态：已出图待审核
