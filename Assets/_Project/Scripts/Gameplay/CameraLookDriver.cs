@@ -1,12 +1,14 @@
 using Unity.Cinemachine;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using YBR.Core;
 
 namespace YBR.Gameplay
 {
     /// <summary>
     /// Feeds mouse look into a CinemachineOrbitalFollow and eases its radius,
-    /// so rooms can pull the camera in close.
+    /// so rooms can pull the camera in close. The mouse wheel brings it nearer or further on top of that (N-151), within limits, remembered between
+    /// scenes: not while a story camera has the view or the player can't look, and never further out in a room than the room allows.
     /// </summary>
     public class CameraLookDriver : MonoBehaviour
     {
@@ -18,6 +20,16 @@ namespace YBR.Gameplay
 
         float m_TargetRadius;
         float m_MaxPitch = float.PositiveInfinity;
+        float m_Eased;          // the radius rooms and scenes ask for, eased; the wheel's share goes on top
+        float m_Zoom = 1f, m_ZoomShown = 1f, m_ZoomSpeed, m_ZoomChangedAt = -1f;
+        CinemachineCamera m_Camera;
+
+        const string k_ZoomKey = "ybr.camera.zoom";
+        /// <summary>As shares of the radius: 5.5 m outdoors comes to 2.5 m (her whole figure, nothing cut) and 8 m (far enough to see round her, not so far the land's edges show).</summary>
+        const float k_ZoomNear = 0.45f, k_ZoomFar = 1.45f;
+        /// <summary>However near the wheel and a room bring it together, the camera stays out of her head.</summary>
+        const float k_NearestRadius = 1.6f;
+        const float k_ZoomPerNotch = 0.09f, k_ZoomEase = 0.14f, k_ZoomSaveAfter = 0.6f;
 
         public float Sensitivity { get => m_Sensitivity; set => m_Sensitivity = value; }
         public bool InvertY { get => m_InvertY; set => m_InvertY = value; }
@@ -32,6 +44,43 @@ namespace YBR.Gameplay
         {
             GameInput.EnsureEnabled();
             m_TargetRadius = m_DefaultRadius;
+            m_Eased = m_Orbital != null ? m_Orbital.Radius : m_DefaultRadius;
+            m_Camera = GetComponent<CinemachineCamera>();
+            float saved = PlayerPrefs.GetFloat(k_ZoomKey, 1f);
+            m_Zoom = m_ZoomShown = float.IsNaN(saved) || float.IsInfinity(saved) ? 1f : Mathf.Clamp(saved, k_ZoomNear, k_ZoomFar);
+        }
+
+        void OnDisable() => SaveZoom();
+
+        void SaveZoom()
+        {
+            if (m_ZoomChangedAt < 0f)
+                return;
+            m_ZoomChangedAt = -1f;
+            PlayerPrefs.SetFloat(k_ZoomKey, m_Zoom);
+            PlayerPrefs.Save();
+        }
+
+        /// <summary>The wheel, while the player has this camera to look through: a story camera (the flight, the stork, the bell) or a held view keeps what it has.</summary>
+        void ReadWheel()
+        {
+            var mouse = Mouse.current;
+            if (mouse == null || !LookEnabled || !CursorController.IsLocked || GamePause.IsPaused || (m_Camera != null && !CinemachineCore.IsLive(m_Camera)))
+                return;
+            float wheel = mouse.scroll.ReadValue().y;
+            if (Mathf.Approximately(wheel, 0f))
+                return;
+            // One notch is 120 on some systems and browsers, 1 on others.
+            float notches = Mathf.Clamp(Mathf.Abs(wheel) >= 20f ? wheel / 120f : wheel, -2f, 2f);
+            m_Zoom = Mathf.Clamp(m_Zoom * Mathf.Exp(-notches * k_ZoomPerNotch), k_ZoomNear, k_ZoomFar);
+            m_ZoomChangedAt = Time.unscaledTime;
+        }
+
+        float WithZoom(float radius)
+        {
+            // A room's radius is as far as that room goes: the wheel only brings it nearer there.
+            float zoom = radius < m_DefaultRadius - 0.01f ? Mathf.Min(m_ZoomShown, 1f) : m_ZoomShown;
+            return Mathf.Max(radius * zoom, Mathf.Min(radius, k_NearestRadius));
         }
 
         void Update()
@@ -61,7 +110,12 @@ namespace YBR.Gameplay
                 m_Orbital.VerticalAxis = pitch;
             }
 
-            m_Orbital.Radius = Mathf.MoveTowards(m_Orbital.Radius, m_TargetRadius, m_RadiusSpeed * Time.deltaTime);
+            ReadWheel();
+            m_ZoomShown = Mathf.SmoothDamp(m_ZoomShown, m_Zoom, ref m_ZoomSpeed, k_ZoomEase, Mathf.Infinity, Time.unscaledDeltaTime);
+            if (m_ZoomChangedAt >= 0f && Time.unscaledTime - m_ZoomChangedAt > k_ZoomSaveAfter)
+                SaveZoom();
+            m_Eased = Mathf.MoveTowards(m_Eased, m_TargetRadius, m_RadiusSpeed * Time.deltaTime);
+            m_Orbital.Radius = WithZoom(m_Eased);
         }
 
         public void SetRadius(float radius) => m_TargetRadius = radius;
