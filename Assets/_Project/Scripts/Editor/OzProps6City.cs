@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEditor;
+using YBR.Gameplay;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -572,6 +573,32 @@ namespace YBR.EditorTools
                 var body = wardrobe.Find("Body");
                 body.localScale = new Vector3(1.24f, body.localScale.y, 0.68f);
             }
+            // The door to the hall (the user, N-166): two leaves in the doorway (ec_hall: x -10.3, z 76 to 78, 2.26 high) that open by themselves into the room, whichever
+            // side she comes from. Their own model when 建模 has made it; till then the gate room's leaves, brought to size. Each leaf solid, its box moving with it, on the ignored
+            // layer so the mesh is baked through the doorway.
+            var doorway = new GameObject("EC_GuestDoor") { layer = k_IgnoreRaycastLayer };
+            doorway.transform.SetParent(room);
+            doorway.transform.position = new Vector3(-10.3f, k_StreetTop, 77f);
+            var doorLeaves = new Transform[2];
+            for (int i = 0; i < 2; i++)
+            {
+                float towardMiddle = i == 0 ? 1f : -1f;
+                var hinge = new GameObject(i == 0 ? "GuestLeaf_South" : "GuestLeaf_North") { layer = k_IgnoreRaycastLayer };
+                hinge.transform.SetParent(doorway.transform);
+                hinge.transform.position = doorway.transform.position - Vector3.forward * towardMiddle;
+                doorLeaves[i] = hinge.transform;
+                var look = City2Model(hinge.transform, i == 0 ? "EC2_GuestDoorS" : "EC2_GuestDoorN", hinge.transform.position, 90f);
+                if (look == null)
+                {
+                    look = City2Model(hinge.transform, i == 0 ? "EC2_RoomLeafW" : "EC2_RoomLeafE", hinge.transform.position, 90f);
+                    if (look != null)
+                        look.transform.localScale = new Vector3(1f / 1.5f, 2.26f / 4f, 0.6f);
+                }
+                var solid = hinge.AddComponent<BoxCollider>();
+                solid.center = new Vector3(0f, 1.13f, towardMiddle * 0.5f);
+                solid.size = new Vector3(0.14f, 2.26f, 1f);
+            }
+            doorway.AddComponent<AutoDoor>().Configure(doorLeaves, new[] { -92f, 92f }, 1f);
             var door = Slab("WardrobeDoor", room, room.InverseTransformPoint(new Vector3(-16.47f, 1.22f, 74.44f)), new Vector3(0.6f, 1.9f, 0.05f), null, null, collider: true);
             door.GetComponent<Renderer>().enabled = false;
             door.layer = k_HouseLayer;

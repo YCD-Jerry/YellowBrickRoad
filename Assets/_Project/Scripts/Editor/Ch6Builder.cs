@@ -79,7 +79,7 @@ namespace YBR.EditorTools
             BrickRoad("Yellow", paths, s_Ch6Road, 0.055f)?.BakeGround(ch6RoadArea, 1f, 141, ch6RoadGround);
             BuildCh6Woods(land, Ch6Bare, 61);
             BuildCh6Grass(land);
-            HideEmerald(land, OnStreet6(11f, 67.2f, 0.2f), 6);      // N-90: on the ground behind the hat cart. Behind Oz's screen is a marker for now (N-118), for when he is found out
+            HideEmerald(land, OnStreet6(12.2f, 64.4f, 0.2f), 6);      // N-90: on the ground behind the hat cart. Behind Oz's screen is a marker for now (N-118), for when he is found out
 
             // ---- The city (EMERALD_CITY_ASSETS.md section G: every placeholder under Environment/EmeraldCity) ----
             var city = new GameObject("EmeraldCity").transform;
@@ -209,6 +209,7 @@ namespace YBR.EditorTools
             SetArray(director, "m_PalaceLeaves", palace.GateLeaves.Cast<Object>().ToArray());
             Set(director, "m_RingBell", gate.Bell);
             Set(director, "m_PassCurtain", gateRoom.PassCurtain);
+            Set(director, "m_CurtainBar", gateRoom.CurtainBar);
             SetArray(director, "m_CurtainHalves", gateRoom.CurtainHalves.Cast<Object>().ToArray());
             Set(director, "m_BellSwing", gate.BellSwing);
             Set(director, "m_BellRope", gate.BellRope);
@@ -223,7 +224,10 @@ namespace YBR.EditorTools
             Set(director, "m_OzSmoke", palace.OzSmoke);
             Set(director, "m_ScreenWall", palace.ScreenWall);
             // The second of this chapter, only to be had once Oz is found out (the user, N-118): within the wall, out of F's reach till then.
-            HideEmerald(palace.ThroneRoom, palace.EmeraldBehindScreen.position + Vector3.up * 0.2f, 6, suffix: "screen", order: 8);
+            var screenEmerald = HideEmerald(palace.ThroneRoom, palace.EmeraldBehindScreen.position, 6, suffix: "screen", order: 8);
+            Set(director, "m_ScreenEmerald", screenEmerald.gameObject);
+            Set(director, "m_OzChair", palace.OzChair);
+            Set(director, "m_LieClip", AssetDatabase.LoadAllAssetsAtPath("Assets/_Project/Art/Characters/Dorothy/Animations/A_Dorothy_LieDown.fbx").OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__preview")));
             Set(director, "m_AskGuardian", askGuardian);
             Set(director, "m_Guardian", guardian.Root);
             Set(director, "m_GuardianFollower", guardian.Root.GetComponent<CompanionFollower>());

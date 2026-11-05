@@ -4,8 +4,10 @@ using System.Linq;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.Animations;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
+using UnityEngine.Playables;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
@@ -51,6 +53,11 @@ namespace YBR.Narrative
         [SerializeField] Transform m_GuardianPost;
         [SerializeField] Transform m_MaidPost;
         [SerializeField] Interactable m_GoToBed;
+        [SerializeField] GameObject m_CurtainBar;
+        [SerializeField] Transform m_OzChair;
+        [SerializeField] GameObject m_ScreenEmerald;
+        [Tooltip("Her lying down on the bed (N-166), over her own controller.")]
+        [SerializeField] AnimationClip m_LieClip;
         [SerializeField] Transform m_ChapterEnd;
 
         [Header("The gate")]
@@ -157,6 +164,7 @@ namespace YBR.Narrative
         bool m_LineUpBegun;
         bool m_LinedUp;
         bool m_Exclaimed;
+        bool m_MaidAtTheDoor, m_MaidHurries;
         float m_LionWalkRadius, m_ScarecrowWalkRadius, m_TinWalkRadius;
 
         Transform Player => m_Player.transform;
@@ -168,6 +176,13 @@ namespace YBR.Narrative
             m_Hud.SetFadeInstant(1f);
             SetPlayerControl(false);
             m_Toto.Stay();
+            if (GameSettings.UnlockedChapter >= 8)
+                OpenScreen();
+            else
+            {
+                m_OzChair.gameObject.SetActive(false);
+                m_ScreenEmerald.SetActive(false);
+            }
             foreach (var spot in new[] { m_RingBell, m_PassCurtain, m_AskGuardian, m_AskThrone, m_GoToBed })
                 if (spot != null)
                     spot.enabled = false;
@@ -735,6 +750,7 @@ namespace YBR.Narrative
             m_Toto.Stay();
             yield return Face(Player, m_PassCurtain.transform.position, 0.3f);
             yield return m_Hud.ShowNarration(null, L("ch6_narr_curtain"));
+            m_CurtainBar.SetActive(false);
             StartCoroutine(OpenDoors(m_InnerLeaves, true, m_StreetStart.position));
             var hang = new float[m_CurtainHalves.Length];
             for (int i = 0; i < hang.Length; i++)
@@ -827,6 +843,7 @@ namespace YBR.Narrative
             yield return Conversation((Soldier, L("ch6_soldier_001")), (Dorothy, L("ch6_dor_007")), (Soldier, L("ch6_soldier_002")));
             // No gap while he walks in and back (the user, N-111): he sets off as the door swings, the page says the long wait, and he is back when it turns.
             StartCoroutine(OpenDoors(m_PalaceLeaves, true, m_PalaceGateSpot.position));
+            StartCoroutine(MaidComesToTheDoor(1.6f + ReadSeconds(L("ch6_narr_soldier_goes")) + ReadSeconds(L("ch6_soldier_003")) + ReadSeconds(L("ch6_dor_008")) + ReadSeconds(L("ch6_soldier_004")) + ReadSeconds(L("ch6_dor_009"))));
             m_SoldierFollower.enabled = true;
             m_SoldierFollower.MoveTo(m_HallSpot.position + new Vector3(0f, 0f, 3f), false);
             yield return new WaitForSeconds(1.6f);
@@ -836,9 +853,10 @@ namespace YBR.Narrative
                 soldierAgent.Warp(m_PalaceGateSpot.position + new Vector3(2f, 0f, 1.5f));
             yield return Face(m_Soldier, Player.position, 0.3f);
             yield return Conversation((Soldier, L("ch6_soldier_003")), (Dorothy, L("ch6_dor_008")), (Soldier, L("ch6_soldier_004")), (Dorothy, L("ch6_dor_009")));
-            // The maid takes them in: she leads, waiting for Dorothy; the others follow to the hall.
-            m_MaidStroll.Free = false;
-            m_Maid.position = m_HallSpot.position;
+            // She is behind the door by now; if the words were hurried past she runs the last of it. She leads, waiting for Dorothy; the others follow to the hall.
+            if (!m_MaidAtTheDoor)
+                m_MaidHurries = true;
+            yield return WaitUntilOrTimeout(() => m_MaidAtTheDoor, 6f);
             yield return Face(m_Maid, Player.position, 0.3f);
             yield return Conversation((Maid, L("ch6_maid_001")));
             m_MaidFollower.enabled = true;
@@ -864,14 +882,130 @@ namespace YBR.Narrative
             // Night.
             SetPlayerControl(false);
             m_Toto.Stay();
-            yield return m_Hud.FadeTo(1f, 2f);
+            yield return GetIntoBed();
             yield return m_Hud.ShowNarration(null, L("ch6_narr_night"));
-            m_Player.Teleport(m_RoomSpot.position, Quaternion.LookRotation(Vector3.ProjectOnPlane(m_RoomDoor.position - m_RoomSpot.position, Vector3.up)));
+            UpFromBed(m_RoomSpot.position, Quaternion.LookRotation(Vector3.ProjectOnPlane(m_RoomDoor.position - m_RoomSpot.position, Vector3.up)));
             // She is at the door when it gets light, so nobody waits for her to walk there (N-149).
             m_MaidStroll.Free = false;
             m_MaidFollower.Stay();
             m_Maid.GetComponent<NavMeshAgent>().Warp(m_RoomDoor.position);
             yield return m_Hud.FadeTo(0f, 1.5f);
+        }
+
+        // ---- To bed (N-166), as she lies down in her own little bed at home ----
+
+        /// <summary>The bed's box (ec_hall.BED_Y0 to Y1, OzProps6City), her head to the north, and how high she lies on it.</summary>
+        static readonly Vector3 k_BedCentre = new(-16f, 0f, 78.3f);
+        const float k_BedHalfWidth = 0.6f, k_BedLift = 0.2f, k_BedLevel = 2f, k_LieSeconds = 2.2f;
+
+        Animator m_BodyAnimator;
+        PlayableGraph m_LieGraph;
+        FootGrounder m_Grounder;
+
+        /// <summary>To the bedside on her legs, turns, and lies back on it as the dark comes down. She stays lying till <see cref="UpFromBed"/>.</summary>
+        IEnumerator GetIntoBed()
+        {
+            var player = Player;
+            var centre = new Vector3(k_BedCentre.x, player.position.y, k_BedCentre.z);
+            var across = player.position.x > centre.x ? Vector3.right : Vector3.left;
+            var bedside = centre + across * (k_BedHalfWidth + 0.34f);
+            for (float t = 0f; t < 2.5f && PlanarDistance(player.position, bedside) > 0.1f; t += Time.deltaTime)
+            {
+                m_Player.StoryDirection = Vector3.ProjectOnPlane(bedside - player.position, Vector3.up).normalized;
+                yield return null;
+            }
+            m_Player.StoryDirection = Vector3.zero;
+            var body = m_Player.GetComponent<CharacterController>();
+            body.enabled = false;
+            var wearing = player.Find("BodyOz");
+            m_BodyAnimator = (wearing != null && wearing.gameObject.activeSelf ? wearing : player.Find("Body")).GetComponent<Animator>();
+            if (m_BodyAnimator.TryGetComponent(out m_Grounder))
+                m_Grounder.enabled = false;
+            var from = player.position;
+            var fromTurn = player.rotation;
+            var feetward = Quaternion.LookRotation(Vector3.back);
+            const float step = 0.6f;
+            for (float t = 0f; t < step; t += Time.deltaTime)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, t / step);
+                player.SetPositionAndRotation(Vector3.Lerp(from, bedside, k), Quaternion.Slerp(fromTurn, feetward, k));
+                yield return null;
+            }
+            // Over her own controller and held at the end of the clip.
+            m_LieGraph = PlayableGraph.Create("LieDown");
+            m_LieGraph.SetTimeUpdateMode(DirectorUpdateMode.GameTime);
+            var output = AnimationPlayableOutput.Create(m_LieGraph, "Lie", m_BodyAnimator);
+            var mixer = AnimationMixerPlayable.Create(m_LieGraph, 2);
+            var own = AnimatorControllerPlayable.Create(m_LieGraph, m_BodyAnimator.runtimeAnimatorController);
+            own.SetFloat("Speed", 0f);
+            var clip = AnimationClipPlayable.Create(m_LieGraph, m_LieClip);
+            clip.SetDuration(m_LieClip.length);
+            m_LieGraph.Connect(own, 0, mixer, 0);
+            m_LieGraph.Connect(clip, 0, mixer, 1);
+            output.SetSourcePlayable(mixer);
+            m_LieGraph.Play();
+            StartCoroutine(m_Hud.FadeTo(1f, k_LieSeconds));
+            var lying = new Vector3(k_BedCentre.x, player.position.y + k_BedLift, k_BedCentre.z);
+            for (float t = 0f; t < k_LieSeconds; t += Time.deltaTime)
+            {
+                float w = Mathf.Clamp01(t / 0.25f);
+                mixer.SetInputWeight(0, 1f - w);
+                mixer.SetInputWeight(1, w);
+                if (clip.GetTime() >= m_LieClip.length)
+                    clip.SetSpeed(0d);
+                float down = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.35f, 1.9f, t));
+                // The clip ends with her feet a little high: level on the bed.
+                player.SetPositionAndRotation(Vector3.Lerp(bedside, lying, down), feetward * Quaternion.Euler(k_BedLevel * down, 0f, 0f));
+                yield return null;
+            }
+        }
+
+        /// <summary>Under the dark: on her feet again where she can walk off, her own controller back.</summary>
+        void UpFromBed(Vector3 standAt, Quaternion facing)
+        {
+            if (m_LieGraph.IsValid())
+                m_LieGraph.Destroy();
+            if (m_Grounder != null)
+                m_Grounder.enabled = true;
+            m_Player.GetComponent<CharacterController>().enabled = true;
+            m_Player.Teleport(standAt, facing);
+        }
+
+        // ---- The maid comes (N-165) ----
+
+        /// <summary>A line as long as it takes to read: for her walk to end when the talk comes round to her.</summary>
+        static float ReadSeconds(LocalizedString line)
+        {
+            string text = line.GetLocalizedString();
+            bool wide = text.Length > 0 && text[0] > 0x2E80;
+            return 1.2f + text.Length * (wide ? 0.14f : 0.055f);
+        }
+
+        const float k_MaidWalk = 1.3f, k_MaidHurry = 3.2f;
+
+        /// <summary>
+        /// As the palace door opens she is in Dorothy's little room, out of sight, and goes for the door at an ordinary walk, leaving when that brings her behind it as the
+        /// talk comes to her (N-165: <paramref name="reading"/> is how long those words take to read). If the player hurries past the words, she leaves at once and runs.
+        /// </summary>
+        IEnumerator MaidComesToTheDoor(float reading)
+        {
+            m_MaidStroll.Free = false;
+            var agent = m_MaidFollower.Agent;
+            m_MaidFollower.enabled = true;
+            agent.Warp(m_RoomSpot.position);
+            var behindDoor = m_PalaceGateSpot.position + Vector3.forward * 5.5f;
+            // Her way is about 15 m (room 4, doorway 1, hall to the door 10): checked against k_MaidWalk in docs/reviews/n164-n167-20261106.
+            const float way = 15f;
+            for (float wait = reading - way / k_MaidWalk; wait > 0f && !m_MaidHurries; wait -= Time.deltaTime)
+                yield return null;
+            m_MaidFollower.MoveTo(behindDoor, false);
+            while (!m_MaidFollower.HasArrived)
+            {
+                agent.speed = m_MaidHurries ? k_MaidHurry : k_MaidWalk;
+                yield return null;
+            }
+            m_MaidFollower.Stay();
+            m_MaidAtTheDoor = true;
         }
 
         // ---- 6-5 ----
@@ -942,11 +1076,15 @@ namespace YBR.Narrative
             yield return new WaitForSeconds(0.8f);
         }
 
-        /// <summary>Oz is found out (a later chapter's story, the user, N-118): the invisible wall round his screen goes, and what is behind it can be reached.</summary>
+        /// <summary>She has come back from the Witch (the user, N-167): the invisible wall round his screen goes, and his chair and the emerald on it are there. Chapter 7 finished is the mark; how she comes back is Chapter 8's.</summary>
         public void OpenScreen()
         {
             if (m_ScreenWall != null)
                 m_ScreenWall.SetActive(false);
+            if (m_OzChair != null)
+                m_OzChair.gameObject.SetActive(true);
+            if (m_ScreenEmerald != null)
+                m_ScreenEmerald.SetActive(true);
         }
 
         /// <summary>

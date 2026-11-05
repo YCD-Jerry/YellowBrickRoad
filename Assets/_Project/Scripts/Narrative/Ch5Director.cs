@@ -139,6 +139,7 @@ namespace YBR.Narrative
         Color m_RestVignette;
         float m_RestVignetteStrength;
         bool m_RestExposureOwned, m_RestVignetteOwned;
+        bool m_LionPushing;
 
         Transform Player => m_Player.transform;
 
@@ -1033,7 +1034,7 @@ namespace YBR.Narrative
             StopCoroutine(polingTin);
             m_PoleTin.gameObject.SetActive(false);
             yield return drifting;
-            // Over the stern and into the water behind it, facing the way it must go. Pushing, his legs answer to the water.
+            // Over the stern and into the water behind it, facing the way it must go.
             // He turns where he stands, so she is held a moment and out of the way of it.
             SetPlayerControl(false);
             yield return StepHerClear(m_Lion.position, 1.75f);
@@ -1041,10 +1042,24 @@ namespace YBR.Narrative
             m_Lion.SetParent(m_HomeParents[m_Lion], true);
             yield return GlideClear(m_Lion, new[] { m_Raft.TransformPoint(0f, 0.4f, -3.9f), m_LionPush.position }, 3f);
             m_Lion.SetParent(m_LionPush, true);
+            CarriedBy(m_Lion, m_LionPush);      // He stands and is carried; it was the raft's speed that made his legs run (N-160).
+            StartCoroutine(LionSwaysWithTheWater());
             m_Lion.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
             AudioDirector.PlayAt("SFX-23", m_LionPush.position, 0.9f);
             SetPlayerControl(true);
             yield return Musing(4f, (Lion, L("ch5_lion_012")));
+        }
+
+        /// <summary>While he pushes he only leans a little with the river, and rocks.</summary>
+        IEnumerator LionSwaysWithTheWater()
+        {
+            m_LionPushing = true;
+            for (float t = 0f; m_LionPushing; t += Time.deltaTime)
+            {
+                m_LionVisual.localRotation = Quaternion.Euler(1.4f * Mathf.Sin(t * 0.9f), 0f, 1.8f * Mathf.Sin(t * 0.7f + 1f));
+                yield return null;
+            }
+            m_LionVisual.localRotation = Quaternion.identity;
         }
 
         /// <summary>
@@ -1066,6 +1081,8 @@ namespace YBR.Narrative
             yield return StepAshore(landing);
             m_RiverWallSouth.SetActive(true);
             m_RiverWallNorth.SetActive(true);
+            m_LionPushing = false;
+            CarriedBy(m_Lion, null);
             // The Lion swims round the raft, climbs out and shakes the water off.
             m_Lion.SetParent(m_HomeParents[m_Lion], true);
             var round = m_Raft.position + m_Raft.right * 3.6f;

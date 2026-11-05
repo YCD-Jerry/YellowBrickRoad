@@ -779,6 +779,7 @@ namespace YBR.EditorTools
             public Transform Room;
             public Transform[] InnerLeaves;
             public Interactable PassCurtain;
+            public GameObject CurtainBar;
             public Transform[] CurtainHalves;
         }
 
@@ -902,8 +903,18 @@ namespace YBR.EditorTools
                 var rail = Cyl("CurtainRail", room.transform, room.transform.InverseTransformPoint(new Vector3(0f, curtainTop + 0.04f, curtainZ)), 0.035f, 3.7f, "EmeraldGold", new Vector3(0f, 0f, 90f));
                 rail.layer = k_IgnoreRaycastLayer;
             }
+            // Nobody walks into the cloth (N-162): shut, an invisible bar before its folds, which goes when it is drawn; drawn, its two gathers stand solid at the sides. Her layer.
+            var curtainBar = Slab("CurtainBar", room.transform, room.transform.InverseTransformPoint(new Vector3(0f, 2.2f, curtainZ - 0.5f)), new Vector3(3.8f, 4.4f, 0.5f), null, null, collider: true);
+            curtainBar.GetComponent<Renderer>().enabled = false;
+            curtainBar.layer = k_IgnoreRaycastLayer;
+            foreach (float side in new[] { -1f, 1f })
+            {
+                var gather = Slab("CurtainGather", room.transform, room.transform.InverseTransformPoint(new Vector3(side * 1.6f, 2.2f, curtainZ)), new Vector3(0.5f, 4.4f, 0.9f), null, null, collider: true);
+                gather.GetComponent<Renderer>().enabled = false;
+                gather.layer = k_IgnoreRaycastLayer;
+            }
             var pass = Spot("PassCurtain", city, OnStreet6(0f, curtainZ - 1.2f, 0.9f), Ch6("ch6_prompt_curtain"), 3f, halves[0].GetComponent<Renderer>());
-            return new GateRoomParts { Room = room.transform, InnerLeaves = innerLeaves, PassCurtain = pass, CurtainHalves = halves };
+            return new GateRoomParts { Room = room.transform, InnerLeaves = innerLeaves, PassCurtain = pass, CurtainBar = curtainBar, CurtainHalves = halves };
         }
 
 
@@ -925,9 +936,9 @@ namespace YBR.EditorTools
         /// </summary>
         static readonly (string model, float x, float z, float yaw, bool male, string hello)[] k_Standers6 =
         {
-            ("SK_CitizenF", -3.8f, 21.6f, -90f, false, "ch6_narr_hello_1"),     // the sweet shop's window, the first she meets
-            ("SK_Carter", -2.6f, 47f, -90f, true, "ch6_narr_hello_5"),          // his handcart, past the lemonade
-            ("SK_HatSeller", 8.7f, 65.4f, 50f, true, "ch6_narr_hello_3"),       // his hats, before the palace
+            ("SK_CitizenF", -3.8f, 22.3f, -90f, false, "ch6_narr_hello_1"),     // the sweet shop's window, the first she meets
+            ("SK_Carter", -2.1f, 48.2f, -90f, true, "ch6_narr_hello_5"),          // his handcart, past the lemonade
+            ("SK_HatSeller", 9.7f, 62.5f, 50f, true, "ch6_narr_hello_3"),       // his hats, before the palace
         };
 
         /// <summary>A sound that loops in one place in the street, gone by <paramref name="far"/> metres; nothing till its file is in. At the player's SFX level.</summary>
@@ -1043,7 +1054,7 @@ namespace YBR.EditorTools
                 {
                     var lamp = new GameObject("EC_StreetLamp") { layer = k_HouseLayer };
                     lamp.transform.SetParent(furniture);
-                    lamp.transform.position = OnStreet6(side * (k_StreetHalf - 0.5f), z);
+                    lamp.transform.position = OnStreet6(side * (k_StreetHalf - 1f), z);      // The fronts come out to |x| 4.4 (N-164).
                     var post = Cyl("Post", lamp.transform, new Vector3(0f, 1.5f, 0f), 0.12f, 3f, "EmeraldStone");
                     post.layer = k_HouseLayer;
                     var capsule = lamp.AddComponent<CapsuleCollider>();
@@ -1057,13 +1068,14 @@ namespace YBR.EditorTools
                     lamps.Add(lamp.transform);
                 }
             // Benches, planter trees, the street fountain.
-            foreach (var (x, z) in new[] { (-4.4f, 27f), (4.4f, 35f), (-4.4f, 43f) })
+            foreach (var (x, z) in new[] { (-4.1f, 28.2f), (4.1f, 35f), (-4.1f, 43f) })
                 City2Dress(StoneProp("EC_Bench", furniture, OnStreet6(x, z), 90f, new Vector3(1.8f, 0.5f, 0.5f)), "EC2_Bench");
             // Clear of the lamps at z 50 and the handcart at 47. A low stone tub with a gold rim and a young tree of the
             // forest's own in it. Tub and trunk solid.
             var grove = new Forest(furniture, seed + 5, (x, z) => OnStreet6(x, z).y + 0.55f, null, null);
             int planted = 0;
-            foreach (var (x, z) in new[] { (-4.4f, 20f), (4.4f, 20f), (-4.4f, 32f), (4.4f, 44f), (-4.4f, 45.5f), (4.4f, 45.5f) })
+            // Far enough out that the clipped tree (1 m round) clears the house fronts, and no two touch (N-164).
+            foreach (var (x, z) in new[] { (-3.2f, 19f), (3.35f, 20f), (-3.35f, 32f), (-3.2f, 45.5f), (3.35f, 45.5f) })
             {
                 var planter = StoneProp("EC_PlanterTree", furniture, OnStreet6(x, z), 0f, new Vector3(1.1f, 0.55f, 1.1f));
                 Slab("Rim", planter, new Vector3(0f, 0.57f, 0f), new Vector3(1.16f, 0.05f, 1.16f), "EmeraldGold").layer = k_HouseLayer;
@@ -1100,7 +1112,7 @@ namespace YBR.EditorTools
             }
             var seller = WithFigure6(Person6("EC_LemonadeSeller", furniture, OnStreet6(4.2f, 40f), -90f, 1.7f, "Ch6_GreenCloth", false), "Citizen/SK_CitizenM", 1.7f);
             var child = WithFigure6(Person6("EC_Child", furniture, OnStreet6(2.2f, 40.4f), 90f, 1.1f, "Ch6_GreenCloth", false), "Citizen/SK_Child", 1.1f);
-            var handcart = StoneProp("EC_Handcart", furniture, OnStreet6(-3.8f, 47f), 0f, new Vector3(1.4f, 0.6f, 0.8f), "Ch6_Wood");
+            var handcart = StoneProp("EC_Handcart", furniture, OnStreet6(-3.8f, 48.2f), 0f, new Vector3(1.4f, 0.6f, 0.8f), "Ch6_Wood");
             foreach (float x in new[] { -0.5f, 0.5f })
                 Cyl("Wheel", handcart, new Vector3(x, 0.3f, 0f), 0.3f, 0.1f, "EmeraldDark", new Vector3(0f, 0f, 90f)).layer = k_HouseLayer;
             // Book XI: "men and women... some selling, green pop-corn..." Until the handcart's own model: more of the cart model.
@@ -1115,7 +1127,7 @@ namespace YBR.EditorTools
             }
             CartLook(handcart, 0f, "EC2_Handcart");
             CartLook(StoneProp("EC_PopcornCart", furniture, OnStreet6(-9f, 55f), 40f, new Vector3(1.6f, 0.9f, 0.9f), "Ch6_Wood"), 0f, "EC2_PopcornCart");
-            CartLook(StoneProp("EC_HatCart", furniture, OnStreet6(9.5f, 66f), -130f, new Vector3(1.6f, 0.9f, 0.9f), "Ch6_Wood"), 0f, "EC2_HatCart");
+            CartLook(StoneProp("EC_HatCart", furniture, OnStreet6(10.5f, 63.2f), -130f, new Vector3(1.6f, 0.9f, 0.9f), "Ch6_Wood"), 0f, "EC2_HatCart");
 
             // The few who are about. They turn to look as she passes and, as in the book, say nothing to her
             // ("no one spoke to them"); F to greet one gets a look. Kinematic capsules.
@@ -1216,6 +1228,7 @@ namespace YBR.EditorTools
             public Light OzFireLight;
             /// <summary>Invisible, round the screen until Oz is found out (the user, N-118); where the emerald behind it goes.</summary>
             public GameObject ScreenWall;
+            public Transform OzChair;
             public Transform EmeraldBehindScreen;
         }
 
@@ -1634,25 +1647,38 @@ namespace YBR.EditorTools
             // EC_Screen: Oz's screen (book XI, the soldier: "he sat behind his screen"; XV, Toto knocks it over).
             // It stands north-east of the throne, its face to the room, far enough out from the wall for a man to sit behind it (N-116; book XV).
             var screenAt = Quaternion.Euler(0f, 40f, 0f) * Vector3.forward * 7.4f;
-            var screen = StoneProp("EC_Screen", throneRoom.transform, OnStreet6(screenAt.x, k_ThroneRoomCentre.z + screenAt.z), 220f, new Vector3(3f, 2.5f, 0.1f), "Ch6_GreenClothDark");
-            // The Tripo screen (ART-164) when it is in: the box keeps its collider, its look goes.
-            if ((City2DoorIn ? City2Model(screen, "EC2_Screen", screen.position, 180f - screen.eulerAngles.y) : Ch6Model(screen, "EC_Screen")) != null)
-                screen.Find("Body").GetComponent<Renderer>().enabled = false;
-            // His chair behind it, its back to the wall, looking at the back of the screen: solid (its box), the model not.
+            // Half as big again as the model (N-167), and a wing back from each side of it toward the wall, so that nowhere she can stand sees the chair: a U with its open end to the wall.
+            const float screenSize = 1.35f, wingLength = 2.7f;
+            Transform ScreenPart(string name, Vector3 at, float yaw, float wide)
+            {
+                var part = StoneProp(name, throneRoom.transform, at, yaw, new Vector3(wide, 2.57f * screenSize, 0.2f), "Ch6_GreenClothDark");
+                var look = City2DoorIn ? City2Model(part, "EC2_Screen", part.position, 180f - part.eulerAngles.y) : Ch6Model(part, "EC_Screen");
+                if (look != null)
+                {
+                    look.transform.localScale = new Vector3(wide / 3.15f, screenSize, screenSize);
+                    part.Find("Body").GetComponent<Renderer>().enabled = false;
+                }
+                return part;
+            }
+            var screen = ScreenPart("EC_Screen", OnStreet6(screenAt.x, k_ThroneRoomCentre.z + screenAt.z), 220f, 3.15f * screenSize);
+            float screenHalf = 3.15f * screenSize / 2f;
+            foreach (float side in new[] { -1f, 1f })
+                ScreenPart("EC_ScreenWing", screen.position + screen.right * (side * screenHalf) - screen.forward * (wingLength / 2f), 220f + side * 90f, wingLength);
+            // His chair behind it, looking at the back of the screen: solid (its box), the model not. Not there at all to see till she is back from the Witch (the director).
             var chair = StoneProp("EC_OzChair", throneRoom.transform, screen.position + screenAt.normalized * 1.05f, screen.eulerAngles.y, new Vector3(0.62f, 1.17f, 0.62f), "Ch6_Wood");
             if (City2Model(chair, "EC2_OzChair", chair.position, 180f - chair.eulerAngles.y) != null)
                 chair.Find("Body").GetComponent<Renderer>().enabled = false;
-            // She can't go near it till Oz is found out (the user, N-118): an invisible wall round it, on her layer only, and behind it the place for the emerald.
+            parts.OzChair = chair;
+            // She can't go near it till the Witch is dead (the user, N-118, N-167): an invisible wall round all of it, on her layer only, from a little before its face back to the room's wall.
             var screenWall = new GameObject("ScreenWall") { layer = k_IgnoreRaycastLayer };
             screenWall.transform.SetParent(throneRoom.transform);
             screenWall.transform.SetPositionAndRotation(screen.position, screen.rotation);
             var screenBox = screenWall.AddComponent<BoxCollider>();
-            // From a little before its face back to the wall: the screen has come out into the room, and the dais and the stand before it stay free.
-            screenBox.center = new Vector3(0f, 2f, -0.8f);
-            screenBox.size = new Vector3(5f, 4f, 5.4f);
+            screenBox.center = new Vector3(0f, 2f, -1.7f);
+            screenBox.size = new Vector3(screenHalf * 2f + 2.9f, 4f, 6.6f);
             parts.ScreenWall = screenWall;
-            // Beside his chair, on the throne's side: from the door and the stand the screen still hides it.
-            parts.EmeraldBehindScreen = Marker("EmeraldBehindScreen", throneRoom.transform, screen.position + screenAt.normalized * 1f + screen.right * 0.95f);
+            // On the chair's seat.
+            parts.EmeraldBehindScreen = Marker("EmeraldBehindScreen", throneRoom.transform, chair.position + Vector3.up * 0.75f);
 
             // The four shapes of Oz (book XI), each hidden until its day.
             var oz = new GameObject("Oz").transform;
