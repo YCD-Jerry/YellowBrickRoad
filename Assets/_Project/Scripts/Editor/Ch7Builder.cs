@@ -40,8 +40,6 @@ namespace YBR.EditorTools
             Mat("Ch7_Waste", new Color(0.74f, 0.63f, 0.36f));
             Mat("Ch7_Rock", new Color(0.46f, 0.41f, 0.34f));
             Mat("Ch7_Tuft", new Color(0.58f, 0.52f, 0.24f));
-            Mat("Ch7_WolfFur", new Color(0.3f, 0.27f, 0.25f));
-            Mat("Ch7_WolfDark", new Color(0.16f, 0.15f, 0.15f));
             var eye = Mat("Ch7_WolfEye", new Color(1f, 0.85f, 0.35f));
             eye.EnableKeyword("_EMISSION");
             eye.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
@@ -249,57 +247,5 @@ namespace YBR.EditorTools
             return wolves.ToArray();
         }
 
-        /// <summary>
-        /// A box wolf with its pivots for Ch7Wolves to pose, for the Tripo one to replace: about 0.85 m at the shoulder and 1.6 m nose to tail-root, a great wolf beside a girl of 1.45 m.
-        /// Solid: the capsule is Ch7Wolves.BodyAt's, kinematic, on the ignored layer.
-        /// </summary>
-        static Transform Ch7Wolf(string name, Transform parent, Vector3 feet, Quaternion facing)
-        {
-            var root = new GameObject(name) { layer = k_IgnoreRaycastLayer };
-            root.transform.SetParent(parent);
-            root.transform.SetPositionAndRotation(feet, facing);
-            var capsule = root.AddComponent<CapsuleCollider>();
-            capsule.direction = 2;
-            capsule.center = new Vector3(0f, 0.62f, 0.06f);
-            capsule.radius = Ch7Wolves.k_WolfRadius;
-            capsule.height = 1.12f + 2f * Ch7Wolves.k_WolfRadius;
-            root.AddComponent<Rigidbody>().isKinematic = true;
-
-            var visual = new GameObject("Visual").transform;
-            visual.SetParent(root.transform, false);
-            Slab("Body", visual, new Vector3(0f, 0.68f, -0.08f), new Vector3(0.38f, 0.4f, 1f), "Ch7_WolfFur");
-            Slab("Chest", visual, new Vector3(0f, 0.72f, 0.34f), new Vector3(0.44f, 0.5f, 0.42f), "Ch7_WolfFur");
-
-            var head = new GameObject("Head").transform;
-            head.SetParent(visual, false);
-            head.localPosition = new Vector3(0f, 0.92f, 0.58f);
-            Slab("Skull", head, new Vector3(0f, 0f, 0.12f), new Vector3(0.28f, 0.26f, 0.3f), "Ch7_WolfFur");
-            Slab("Snout", head, new Vector3(0f, -0.05f, 0.34f), new Vector3(0.15f, 0.13f, 0.22f), "Ch7_WolfDark");
-            Slab("EarL", head, new Vector3(-0.09f, 0.18f, 0.03f), new Vector3(0.07f, 0.13f, 0.05f), "Ch7_WolfDark");
-            Slab("EarR", head, new Vector3(0.09f, 0.18f, 0.03f), new Vector3(0.07f, 0.13f, 0.05f), "Ch7_WolfDark");
-            Slab("EyeL", head, new Vector3(-0.08f, 0.04f, 0.27f), new Vector3(0.035f, 0.035f, 0.03f), "Ch7_WolfEye");
-            Slab("EyeR", head, new Vector3(0.08f, 0.04f, 0.27f), new Vector3(0.035f, 0.035f, 0.03f), "Ch7_WolfEye");
-
-            void Leg(string legName, float x, float z)
-            {
-                var leg = new GameObject(legName).transform;
-                leg.SetParent(visual, false);
-                leg.localPosition = new Vector3(x, 0.54f, z);
-                Slab("Bone", leg, new Vector3(0f, -0.26f, 0f), new Vector3(0.11f, 0.54f, 0.11f), "Ch7_WolfDark");
-            }
-            Leg("LegFL", -0.15f, 0.36f);
-            Leg("LegFR", 0.15f, 0.36f);
-            Leg("LegBL", -0.14f, -0.48f);
-            Leg("LegBR", 0.14f, -0.48f);
-
-            var tail = new GameObject("Tail").transform;
-            tail.SetParent(visual, false);
-            tail.localPosition = new Vector3(0f, 0.78f, -0.56f);
-            Slab("Brush", tail, new Vector3(0f, 0f, -0.25f), new Vector3(0.1f, 0.1f, 0.5f), "Ch7_WolfDark");
-
-            foreach (var child in root.GetComponentsInChildren<Transform>())
-                child.gameObject.layer = k_IgnoreRaycastLayer;
-            return root.transform;
-        }
     }
 }

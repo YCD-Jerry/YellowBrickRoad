@@ -16,12 +16,12 @@ namespace YBR.Narrative
 
         public sealed class Wolf
         {
-            public Transform Root, Visual, Head, Tail, Goal;
-            public Transform[] Legs, Eyes;
+            public Transform Root, Visual, Goal;
+            public Ch7WolfBody Body;
             public Vector3 Home, From, To, Bend;
             public Quaternion HomeTurn;
             public State State;
-            public float T, Phase, Speed, Freeze, Spin, TellSeconds, Seed, Stuck;
+            public float T, Speed, Freeze, Spin, TellSeconds, Seed, Stuck;
             public bool Flank, PastBend, Slip, Return, Perfect;
         }
 
@@ -64,7 +64,7 @@ namespace YBR.Narrative
         };
 
         public const int MaxBreaches = 3;
-        public const float k_WolfRadius = 0.24f;
+        public const float k_WolfRadius = 0.2f, k_BodyHeight = 0.62f, k_BodyFore = 0.36f, k_BodyHind = 0.34f;
         const float k_BreathSeconds = 3.5f;
         const float k_BodyGap = 0.1f;       // nobody goes through anybody (the iron rule, QUALITY_BAR B)
         const float k_PackGap = 0.03f;
@@ -144,15 +144,11 @@ namespace YBR.Narrative
             foreach (var root in m_Wolves)
             {
                 var visual = root.Find("Visual");
-                var head = visual.Find("Head");
                 m_All.Add(new Wolf
                 {
                     Root = root,
                     Visual = visual,
-                    Head = head,
-                    Tail = visual.Find("Tail"),
-                    Legs = new[] { visual.Find("LegFL"), visual.Find("LegFR"), visual.Find("LegBL"), visual.Find("LegBR") },
-                    Eyes = new[] { head.Find("EyeL"), head.Find("EyeR") },
+                    Body = root.GetComponent<Ch7WolfBody>(),
                     Home = root.position,
                     HomeTurn = root.rotation,
                     Seed = m_All.Count * 1.7f,
@@ -815,9 +811,9 @@ namespace YBR.Narrative
         /// <summary>From the wolf's shoulders to its rump, at the height of its body: the same capsule as its collider.</summary>
         public static (Vector3 a, Vector3 b) BodyAt(Vector3 at, Quaternion facing)
         {
-            var centre = at + Vector3.up * 0.62f;
+            var centre = at + Vector3.up * k_BodyHeight;
             var along = facing * Vector3.forward;
-            return (centre + along * 0.62f, centre - along * 0.5f);
+            return (centre + along * k_BodyFore, centre - along * k_BodyHind);
         }
 
         /// <summary>A wolf at this spot to this figure, skin to skin.</summary>
@@ -895,38 +891,26 @@ namespace YBR.Narrative
             return v;
         }
 
-        // ---------------------------------------------------------------- Its boxes
+        // ---------------------------------------------------------------- Its body
+
+        const float k_CrouchDrop = 0.15f, k_CrouchHaunch = 6f;
 
         /// <summary>
-        /// Legs and head and tail by pivots, in place of the Tripo wolf's clips. <paramref name="speed"/> m/s drives the gallop (a stride about 1.7 m); crouch 0..1 is the tell;
-        /// nose down in degrees; reaching 1 is legs out in the air; tuck is tail and head down, running away.
+        /// What its body should be doing, for Ch7WolfBody: the clips go by how fast it really moves. crouch 0..1 is the tell; nose down in degrees; reaching 1 is legs out in the air;
+        /// tuck is tail and head down, running away.
         /// </summary>
         void Pose(Wolf wolf, float speed, float crouch, float pitch, float reaching = 0f, bool tuck = false)
         {
-            wolf.Phase += speed * m_Dt / 1.7f * Mathf.PI * 2f;
-            float amount = Mathf.Clamp01(speed / 5f);
-            float Swing(float offset) => Mathf.Sin(wolf.Phase + offset) * 38f * amount;
-            // Straight box legs: down 0.14 m on legs of 0.54 m takes them 42 degrees out, front and back, to keep the feet on the ground.
-            wolf.Legs[0].localRotation = Quaternion.Euler(Swing(0f) - reaching * 50f - crouch * 42f, 0f, 0f);
-            wolf.Legs[1].localRotation = Quaternion.Euler(Swing(0.7f) - reaching * 50f - crouch * 42f, 0f, 0f);
-            wolf.Legs[2].localRotation = Quaternion.Euler(Swing(Mathf.PI) + reaching * 50f + crouch * 42f, 0f, 0f);
-            wolf.Legs[3].localRotation = Quaternion.Euler(Swing(Mathf.PI + 0.7f) + reaching * 50f + crouch * 42f, 0f, 0f);
-
             // The tumble turns about the middle of the body, not its feet.
-            var middle = Vector3.up * 0.62f;
-            var turn = Quaternion.Euler(pitch, 0f, wolf.Spin);
+            var middle = Vector3.up * k_BodyHeight;
+            var turn = Quaternion.Euler(pitch - crouch * k_CrouchHaunch, 0f, wolf.Spin);
             wolf.Visual.localRotation = turn;
-            wolf.Visual.localPosition = middle - turn * middle + Vector3.up * (Mathf.Abs(Mathf.Sin(wolf.Phase)) * 0.07f * amount - crouch * 0.14f);
+            wolf.Visual.localPosition = middle - turn * middle + Vector3.up * (-crouch * k_CrouchDrop);
 
-            float idle = Mathf.Sin(m_Clock * 0.5f + wolf.Seed);
             bool still = wolf.State == State.Waiting;
-            wolf.Head.localRotation = Quaternion.Euler(tuck ? 22f : crouch * 20f, still ? idle * 18f : 0f, 0f);
-            float tail = tuck ? 48f : crouch > 0f ? Mathf.Lerp(18f, -32f, crouch) : 18f - amount * 22f;
-            wolf.Tail.localRotation = Quaternion.Euler(tail, still ? idle * 9f : 0f, 0f);
-            // The eyes catch the sun as it crouches: the moment to swing.
-            float eye = 1f + crouch * 1.6f;
-            foreach (var one in wolf.Eyes)
-                one.localScale = new Vector3(0.035f, 0.035f, 0.03f) * eye;
+            float idle = Mathf.Sin(m_Clock * 0.5f + wolf.Seed);
+            float tail = tuck ? -30f : crouch > 0f ? crouch * 30f : Mathf.Clamp01(speed / 5f) * 35f;
+            wolf.Body.Set(crouch, reaching, tuck, reaching > 0f || (crouch > 0f && speed <= 0f), tail, still ? idle * 18f : 0f);
         }
     }
 }

@@ -1,0 +1,25 @@
+avatar False, controller Ch7_Wolf, clips 3
+capsule y 0.62 r 0.20 z -0.54..0.56
+Idle: x -0.23..0.23, y 0.00..1.14, z -0.64..0.64
+Walk: 0.72 s, body 1.60 m/s
+  LH: tip y 0.026..0.126, stance high 0.044, swing high 0.126, paw speed off body by 0.06 m/s
+  RH: tip y 0.025..0.126, stance high 0.044, swing high 0.126, paw speed off body by 0.07 m/s
+  LF: tip y 0.015..0.136, stance high 0.041, swing high 0.136, paw speed off body by 0.06 m/s
+  RF: tip y 0.015..0.136, stance high 0.041, swing high 0.136, paw speed off body by 0.06 m/s
+Walk 0.00: x -0.23..0.23, y 0.00..1.09, z -0.63..0.65
+Walk 0.25: x -0.23..0.23, y 0.00..1.08, z -0.64..0.73
+Walk 0.50: x -0.23..0.23, y 0.00..1.09, z -0.63..0.65
+Walk 0.75: x -0.23..0.23, y 0.00..1.08, z -0.65..0.73
+Run: 0.36 s, body 6.94 m/s
+  LH: tip y 0.019..0.226, stance high 0.056, swing high 0.226, paw speed off body by 0.62 m/s
+  RH: tip y 0.025..0.226, stance high 0.029, swing high 0.226, paw speed off body by 0.20 m/s
+  LF: tip y 0.012..0.236, stance high 0.021, swing high 0.236, paw speed off body by 0.29 m/s
+  RF: tip y 0.013..0.236, stance high 0.025, swing high 0.236, paw speed off body by 0.26 m/s
+Run 0.00: x -0.23..0.23, y 0.04..1.12, z -0.64..0.63
+Run 0.25: x -0.23..0.23, y 0.01..1.05, z -0.61..0.70
+Run 0.50: x -0.23..0.23, y 0.00..0.96, z -0.66..0.74
+Run 0.75: x -0.23..0.23, y 0.00..1.00, z -0.67..0.59
+crouch 0.5 tips y: -0.002 -0.002 -0.006 -0.006
+crouch 0.5: x -0.23..0.23, y -0.02..1.07, z -0.71..0.62
+crouch 1.0 tips y: 0.008 0.007 -0.012 -0.012
+crouch 1.0: x -0.23..0.23, y -0.03..1.00, z -0.80..0.59
