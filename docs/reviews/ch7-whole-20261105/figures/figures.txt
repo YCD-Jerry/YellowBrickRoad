@@ -1,0 +1,5 @@
+Winkie, idle: mesh y -0.01 to 1.63, head bone 1.36, toes 0.01, controller StoryFigure, collider True
+Walk clip 1.03 s
+spear, idle: world y 0.17 to 1.86
+King, standing: mesh y 0.00 to 1.48, head bone 1.21, toes 0.04, controller StoryFigure, collider True
+Monkey, standing: mesh y 0.00 to 1.18, head bone 0.97, toes 0.03, controller StoryFigure, collider True

@@ -59,7 +59,7 @@ namespace YBR.Narrative
                 if (winkie.Spear != null)
                 {
                     winkie.Spear.SetParent(winkie.Root, false);
-                    winkie.Spear.SetLocalPositionAndRotation(new Vector3(0.28f, 1.05f, 0.2f), Quaternion.Euler(-60f, 0f, 0f));
+                    winkie.Spear.GetComponent<Ch7HeldSpear>().enabled = true;
                 }
                 Place(winkie, false);
             }
@@ -111,6 +111,7 @@ namespace YBR.Narrative
                 {
                     // Down where he stood, flat on the ground. Not solid.
                     var at = winkie.Root.position + winkie.Root.right * 0.5f;
+                    winkie.Spear.GetComponent<Ch7HeldSpear>().enabled = false;
                     winkie.Spear.SetParent(transform, true);
                     winkie.Spear.SetPositionAndRotation(new Vector3(at.x, 0.04f, at.z), winkie.Root.rotation * Quaternion.Euler(0f, 20f, 0f));
                 }

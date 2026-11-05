@@ -313,7 +313,7 @@ namespace YBR.EditorTools
             // ---- The people of the yard ----
             var yardPeople = new List<Transform>();
             foreach (var (x, z, yaw) in new[] { (-214f, 2f, 90f), (-214f, -2f, 90f), (-209f, -9f, 0f), (-192f, 8f, 270f), (-194f, 10.5f, 200f), (-216f, -9f, 60f) })
-                yardPeople.Add(Ch7Person("YardWinkie", castle, new Vector3(x, 0f, z), yaw, 1.6f, "Ch7_WinkieCloth", "Ch7_WinkieSkin"));
+                yardPeople.Add(Ch7Winkie("YardWinkie", castle, new Vector3(x, 0f, z), yaw));
             SetArray(director, "m_YardWinkies", yardPeople.Cast<Object>().ToArray());
 
             // ---- The Witch: small, an umbrella, two eyes and only one of them good ----
@@ -371,32 +371,28 @@ namespace YBR.EditorTools
             // ---- The Monkeys: ten and their King. Up in the air they trouble nobody ----
             var flock = new GameObject("Monkeys").transform;
             flock.SetParent(parent);
+            // The Tripo Monkey: its wing bones are the 建模 session's, so for now the body does the flying (Ch7Flyer). Nothing walks: they fly or stand.
             Transform Monkey(string name, float height)
             {
-                var monkey = Ch7Person(name, flock, new Vector3(-120f, 20f, 0f), 90f, height, "Ch7_Monkey", "Ch7_MonkeyWing");
-                Transform legL = monkey.Find("Visual/LegL"), legR = monkey.Find("Visual/LegR");
-                Transform Wing(string wingName, float side)
-                {
-                    var wing = new GameObject(wingName).transform;
-                    wing.SetParent(monkey.Find("Visual"), false);
-                    wing.localPosition = new Vector3(side * 0.16f * height, 0.72f * height, -0.08f * height);
-                    Slab("Feathers", wing, new Vector3(side * 0.42f * height, 0f, 0f), new Vector3(0.84f * height, 0.03f, 0.42f * height), "Ch7_MonkeyWing");
-                    return wing;
-                }
-                monkey.GetComponent<Ch7Stride>().Configure(legL, legR, Wing("WingL", -1f), Wing("WingR", 1f));
-                foreach (var child in monkey.GetComponentsInChildren<Transform>())
-                    child.gameObject.layer = k_IgnoreRaycastLayer;
+                var monkey = Ch7Figure(name, flock, new Vector3(-120f, 20f, 0f), 90f, height, k_MonkeyHeight, "WingedMonkey/SK_WingedMonkey");
+                var rig = monkey.GetComponentInChildren<Animator>();
+                Object.DestroyImmediate(monkey.GetComponent<HumanoidAnimator>());
+                if (rig.TryGetComponent<FootGrounder>(out var grounder))
+                    Object.DestroyImmediate(grounder);
+                monkey.gameObject.AddComponent<Ch7Flyer>().Configure(monkey.Find("Visual"), height * 0.55f);
                 monkey.gameObject.SetActive(false);
                 return monkey;
             }
             var monkeys = new List<Transform>();
             for (int i = 0; i < 10; i++)
-                monkeys.Add(Monkey($"Monkey{i:00}", 1.25f));
+                monkeys.Add(Monkey($"Monkey{i:00}", k_MonkeyHeight));
             SetArray(director, "m_Monkeys", monkeys.Cast<Object>().ToArray());
             var king = Monkey("MonkeyKing", 1.5f);
-            Slab("Crown", king.Find("Visual/Head"), new Vector3(0f, 0.65f, 0f), new Vector3(0.9f, 0.35f, 0.9f), "Ch7_Gold").layer = k_IgnoreRaycastLayer;
+            // His chain and ruff on his neck bone, at the size the 建模 session made them for a 1.5 m King.
+            var kingRig = king.GetComponentInChildren<Animator>();
+            var kingNeck = kingRig.GetBoneTransform(HumanBodyBones.Neck);
             foreach (var thing in new[] { "SM_MonkeyKingChain", "SM_MonkeyKingRuff" })
-                Ch7Model(thing, king.Find("Visual")).transform.localPosition = new Vector3(0f, 1.3f, 0f);
+                Ch7Model(thing, BoneMount(thing + "Mount", kingNeck, kingNeck.position, king.rotation));
             Set(director, "m_King", king);
 
             // ---- The rock he was thrown on, the tree the clothes hang in (SM_DeadTree can come in here) ----

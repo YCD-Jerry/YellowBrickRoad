@@ -16,6 +16,36 @@ namespace YBR.EditorTools
         /// <summary>
         /// A box person for Tripo to replace: feet at the pivot, solid (capsule, kinematic, ignored layer, so not in the NavMesh), with leg pivots that Ch7Stride swings. The face turns to +z.
         /// </summary>
+        /// <summary>A Tripo figure on the shared clips: feet at the pivot, solid (capsule, kinematic, ignored layer, so not in the NavMesh). Its model is `natural` metres tall as exported.</summary>
+        static Transform Ch7Figure(string name, Transform parent, Vector3 feet, float yaw, float height, float natural, string model)
+        {
+            var root = new GameObject(name) { layer = k_IgnoreRaycastLayer };
+            root.transform.SetParent(parent);
+            root.transform.SetPositionAndRotation(feet, Quaternion.Euler(0f, yaw, 0f));
+            var capsule = root.AddComponent<CapsuleCollider>();
+            capsule.center = new Vector3(0f, height * 0.5f, 0f);
+            capsule.radius = height * 0.17f;
+            capsule.height = height;
+            root.AddComponent<Rigidbody>().isKinematic = true;
+            var asset = FigureModel($"{k_CharacterArt}/{model}.fbx") ?? throw new System.Exception($"Chapter 7: no {model}");
+            var visual = (GameObject)PrefabUtility.InstantiatePrefab(asset, root.transform);
+            visual.name = "Visual";
+            visual.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            visual.transform.localScale = Vector3.one * (height / natural);
+            ConfigureStoryFigureAnimation(root, visual);
+            var skin = FigureMaterial(model);
+            foreach (var renderer in visual.GetComponentsInChildren<Renderer>())
+                renderer.sharedMaterial = skin;
+            foreach (var child in visual.GetComponentsInChildren<Transform>())
+                child.gameObject.layer = k_IgnoreRaycastLayer;
+            return root.transform;
+        }
+
+        const float k_WinkieHeight = 1.65f, k_MonkeyHeight = 1.2f;
+
+        static Transform Ch7Winkie(string name, Transform parent, Vector3 feet, float yaw) =>
+            Ch7Figure(name, parent, feet, yaw, k_WinkieHeight, k_WinkieHeight, "Winkie/SK_Winkie");
+
         static Transform Ch7Person(string name, Transform parent, Vector3 feet, float yaw, float height, string body, string head)
         {
             var root = new GameObject(name) { layer = k_IgnoreRaycastLayer };
@@ -130,11 +160,11 @@ namespace YBR.EditorTools
             var people = new List<Transform>();
             for (int i = 0; i < 12; i++)
             {
-                var winkie = Ch7Person($"Winkie{i:00}", band, new Vector3(-20f, 0f, i - 6f), 90f, 1.6f, "Ch7_WinkieCloth", "Ch7_WinkieSkin");
-                // This object is his fist on the shaft (Ch7Winkies poses it): the spear's point along its +z, up and forward.
+                var winkie = Ch7Winkie($"Winkie{i:00}", band, new Vector3(-20f, 0f, i - 6f), 90f);
+                // This object is his fist on the shaft: the spear's point along its +z, up and forward.
                 var spear = new GameObject("Spear") { layer = k_IgnoreRaycastLayer };
                 spear.transform.SetParent(winkie, false);
-                spear.transform.SetLocalPositionAndRotation(new Vector3(0.28f, 1.05f, 0.2f), Quaternion.Euler(-60f, 0f, 0f));
+                spear.AddComponent<Ch7HeldSpear>().Configure(winkie.GetComponentInChildren<Animator>().GetBoneTransform(HumanBodyBones.RightHand), winkie);
                 Ch7Model("SM_WinkieSpear", spear.transform).transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
                 people.Add(winkie);
             }
