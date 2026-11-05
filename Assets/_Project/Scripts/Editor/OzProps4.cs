@@ -294,43 +294,24 @@ namespace YBR.EditorTools
             city.SetParent(parent);
             city.position = at;
             var renderers = new List<Renderer>();
-            // Chapter 6's own Tripo models, one glowing green at this distance, so the first sight of it is the city she will reach: walls and
-            // towers round the palace, its dome above them. Fitted by height; not solid, no shadows.
-            void Piece(string model, float dx, float dz, float height, float yaw, float slim)
+            // The city she will reach: Chapter 6's real layout as one mesh (SM_EC2_FarCity, origin at the middle of its south wall), one glowing green at this distance.
+            // Not solid, no shadows.
+            const float k_FarCityScale = 0.15f;
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Art/Environment/Ch6/City/SM_EC2_FarCity.fbx");
+            if (asset == null)
+                return renderers;
+            var model = (GameObject)PrefabUtility.InstantiatePrefab(asset, city);
+            model.name = "EC2_FarCity";
+            model.transform.SetPositionAndRotation(at + new Vector3(0f, 0f, -11.5f), Quaternion.Euler(0f, 180f, 0f));     // the kit's FBX axes are turned 180 about up
+            model.transform.localScale = Vector3.one * k_FarCityScale;
+            foreach (var collider in model.GetComponentsInChildren<Collider>())
+                Object.DestroyImmediate(collider);
+            foreach (var part in model.GetComponentsInChildren<Renderer>())
             {
-                var asset = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Project/Art/Environment/Ch6/{model}.fbx");
-                if (asset == null)
-                    return;
-                var piece = (GameObject)PrefabUtility.InstantiatePrefab(asset, city);
-                piece.transform.SetPositionAndRotation(at + new Vector3(dx, 0f, dz), Quaternion.Euler(0f, yaw, 0f) * asset.transform.rotation);
-                piece.transform.localScale = asset.transform.localScale;
-                foreach (var collider in piece.GetComponentsInChildren<Collider>())
-                    Object.DestroyImmediate(collider);
-                var parts = piece.GetComponentsInChildren<Renderer>();
-                var box = parts.Select(r => r.bounds).Aggregate((p, q) => { p.Encapsulate(q); return p; });
-                // Slimmed in the world's level axes through a holder, whichever way the model's own axes lie.
-                var holder = new GameObject(model).transform;
-                holder.SetParent(city);
-                holder.position = at + new Vector3(dx, 0f, dz);
-                piece.transform.SetParent(holder, true);
-                float fit = height / Mathf.Max(0.01f, box.size.y);
-                holder.localScale = new Vector3(fit * slim, fit, fit * slim);
-                box = parts.Select(r => r.bounds).Aggregate((p, q) => { p.Encapsulate(q); return p; });
-                holder.position += Vector3.up * (at.y - box.min.y);
-                foreach (var part in parts)
-                {
-                    part.sharedMaterials = Enumerable.Repeat(s_Materials["Ch4_Emerald"], part.sharedMaterials.Length).ToArray();
-                    part.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                    renderers.Add(part);
-                }
+                part.sharedMaterials = Enumerable.Repeat(s_Materials["Ch4_Emerald"], part.sharedMaterials.Length).ToArray();
+                part.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                renderers.Add(part);
             }
-            // Tall and close together, as a city looks a long way off: towers climbing to the middle, the palace's dome a slim crown among them.
-            Piece("SM_EC_ThroneDome", 0f, 8f, 20f, 0f, 0.3f);
-            Piece("SM_EC_PalaceFacade", 0f, 2f, 11f, 180f, 0.75f);
-            foreach (var (dx, dz, height) in new[] { (-3.5f, 3f, 17f), (3.5f, 4f, 15f), (-7f, 1f, 14f), (7f, 0f, 16f), (-11f, -2f, 11f), (11.5f, -2f, 12f), (-15f, -4f, 9f), (15.5f, -4f, 9.5f), (-20f, -5f, 7f), (20f, -5f, 7.5f) })
-                Piece("SM_EC_WallTower", dx, dz, height, dx * 7f, 0.6f);
-            foreach (var dx in new[] { -18f, -9f, 9f, 18f })
-                Piece("SM_EC_WallSegment", dx, -7f, 4.5f, 180f, 1f);
             return renderers;
         }
 
