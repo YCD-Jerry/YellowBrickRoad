@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: Ch7 Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: Ch7
+  m_TableCollectionNameGuidString: 4925826e5de96c9498d4c8a9d1ea6c5f
+  m_Entries:
+  - m_Id: 1567612928
+    m_Key: ch7_spk_tin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1726996480
+    m_Key: ch7_spk_scarecrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1735385088
+    m_Key: ch7_tin_fight
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1735385089
+    m_Key: ch7_tin_leash
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1735385090
+    m_Key: ch7_dor_help
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1735385091
+    m_Key: ch7_sc_end
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1735385092
+    m_Key: ch7_narr_again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1735385093
+    m_Key: ch7_obj_wolves
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1735385094
+    m_Key: ch7_obj_again
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 5787338936864735783
+  references:
+    version: 2
+    RefIds:
+    - rid: 5787338936864735783
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1793866542009

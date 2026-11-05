@@ -57,6 +57,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Locale-zh-Hans
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d4aefd96fac422b4ba11d8bf90096b8c
+    m_Address: Ch7_zh-Hans
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-zh-Hans
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d68896bde1e41f649b0253cd96b09378
     m_Address: Ch6_zh-Hans
     m_ReadOnly: 1

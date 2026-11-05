@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Ch7_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: 4925826e5de96c9498d4c8a9d1ea6c5f, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 1567612928
+    m_Localized: Tin Woodman
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1726996480
+    m_Localized: Scarecrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1735385088
+    m_Localized: This is my fight. Get behind me, and I will meet them as they come.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1735385089
+    m_Localized: I must not go too far from them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1735385090
+    m_Localized: Mr. Woodman!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1735385091
+    m_Localized: It was a good fight, friend.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1735385092
+    m_Localized: The wolves got through to them. This wave again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1735385093
+    m_Localized: 'When a wolf crouches, press F to swing. Don''t let them get past
+      you. Left: {0}. Got through: {1}/{2}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1735385094
+    m_Localized: That is all of the graybox so far. Press F to fight again
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

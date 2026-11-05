@@ -1,0 +1,11 @@
+key	zh-Hans	en
+# ch7_tin_fight and ch7_sc_end quote L. Frank Baum, The Wonderful Wizard of Oz (1900, Project Gutenberg #55, public domain), chapter XII. Chinese is our own translation.
+ch7_spk_tin	铁皮人	Tin Woodman
+ch7_spk_scarecrow	稻草人	Scarecrow
+ch7_tin_fight	这一仗归我。你们站到我身后去，它们来一只，我迎一只。	This is my fight. Get behind me, and I will meet them as they come.
+ch7_tin_leash	我不能离他们太远。	I must not go too far from them.
+ch7_dor_help	铁皮人先生！	Mr. Woodman!
+ch7_sc_end	这一仗打得好，朋友。	It was a good fight, friend.
+ch7_narr_again	狼扑到了大家身边。这一波再来一次。	The wolves got through to them. This wave again.
+ch7_obj_wolves	狼伏低身子时按 F 挥斧，别让它们绕过你。还剩 {0} 只，漏过 {1}/{2}	When a wolf crouches, press F to swing. Don't let them get past you. Left: {0}. Got through: {1}/{2}
+ch7_obj_again	灰盒试玩到这里。按 F 再打一遍	That is all of the graybox so far. Press F to fight again
