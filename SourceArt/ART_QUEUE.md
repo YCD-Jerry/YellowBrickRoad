@@ -3433,3 +3433,36 @@ Start from the reference screenshot of the game (concept/ref/ART-324/ART-324_ref
 ```text
 Start from the reference screenshot of the game (concept/ref/ART-325/ART-325_ref_base.png): keep its camera and the five of them where they stand, but turn the bare ground into a wide prairie of tall green-gold grass reaching the Lion's chest, under a hazy afternoon sky, with no road and no city anywhere: they are lost. Finished as a clean, sharp high-resolution illustration in the same rendering as the game, no more saturated than the screenshot. Every character must look exactly like their 3D model in concept/ref/ART-325/ART-325_ref_cast.png. Dorothy wears the Golden Cap exactly as in concept/ref/ART-325/ART-325_ref_cap_front.png and _cap_quarter.png: a domed cap of polished gold with a band of red rubies and white diamonds, a golden wing on its side and a small gold knob on top, faintly glowing, clearly a magic thing; NOT a baseball cap, NOT a newsboy cap, NOT a crown of points. Her auburn hair is loose curls tied at the nape with a white ribbon, as the model (ignore the white specks on her face in the screenshots: render errors). She looks tired and unsure; the Scarecrow scratches his head, the Tin Woodman looks around, the Lion lies down in the grass, Toto looks up at Dorothy. Leave sky above every head. Layout for the caption: faces above y 550, feet above y 670, only grass below y 690. 1536x1024, no text.
 ```
+
+### 旅程地图三站头像重画（2026-11-07，美术流水线；总指挥令 N-199）
+- 地图页上第 2、3、4 站的圆图要照现在游戏里的 3D 形象重画。构图、背景、画风都照原图不动，只换人物。
+- 底图是游戏模型的渲染：用的就是游戏里的 FBX 和贴图，从正面、四分之三、侧面三个角度各渲一张，另有一张脸部特写。
+- 审图按 N-200：人物必须是 3D 模型的实际样子，脸、衣服、颜色、比例都要对上，不像就退回。
+- 通过后我把图复制到 `Art/UI/UI_MapStop_N.png`，同时覆盖 `MenuUi.cs` 读取的那张原图，所以不用改代码，也不用重建。
+
+### [ART-326] 地图站头像：稻草人（重画 ART-082）
+- 状态：已下单（2026-11-07，美术流水线，N-199）。
+- 输入：`concept/ref/ART-326/`。原图看构图，`_model` 和 `_face` 是游戏模型的样子。
+- 输出：`concept/ART-326_node_scarecrow_v1.png`，1254×1254。通过后接进 `Art/UI/UI_MapStop_2.png`。
+
+```text
+Map stop illustration, 1254x1254, exactly the composition, framing and painted storybook style of the reference concept/ref/ART-326/ART-326_ref_ART-082_node_scarecrow_v1.png, which stands beside seven other round pictures on the journey map: a soft round vignette fading to pale cream at the edges, warm sunlit sky, the same setting and the same pose as there. Only the character changes: draw him exactly as our 3D game model in concept/ref/ART-326/ART-326_ref_*_model.png and concept/ref/ART-326/ART-326_ref_*_face.png, his real face, clothes, colours and proportions, not a different design. No text, no letters. L. Frank Baum's 1900 book, not the 1939 film. {STYLE} The Scarecrow as in the model: a faded blue patched shirt with straw at the collar and cuffs, a rope belt, blue patched trousers with straw at the ankles, brown boots, a tall floppy pointed blue hat with an orange band, wisps of orange straw hair, a round pale sack-cloth head with a small orange triangle nose. His face is painted on the sack: simple round dark eyes with one white highlight, thin arched brows, soft pink cheeks and a small curved smile, exactly like the first face in concept/ref/ART-326/ART-326_ref_scarecrow_painted_faces.png. No stitched mouth, no button eyes, no realistic face.
+```
+
+### [ART-327] 地图站头像：铁皮人（重画 ART-083）
+- 状态：已下单（2026-11-07，美术流水线，N-199）。
+- 输入：`concept/ref/ART-327/`。原图看构图，`_model` 和 `_face` 是游戏模型的样子。
+- 输出：`concept/ART-327_node_tin_woodman_v1.png`，1254×1254。通过后接进 `Art/UI/UI_MapStop_3.png`。
+
+```text
+Map stop illustration, 1254x1254, exactly the composition, framing and painted storybook style of the reference concept/ref/ART-327/ART-327_ref_ART-083_node_tin_woodman_v1.png, which stands beside seven other round pictures on the journey map: a soft round vignette fading to pale cream at the edges, warm sunlit sky, the same setting and the same pose as there. Only the character changes: draw him exactly as our 3D game model in concept/ref/ART-327/ART-327_ref_*_model.png and concept/ref/ART-327/ART-327_ref_*_face.png, his real face, clothes, colours and proportions, not a different design. No text, no letters. L. Frank Baum's 1900 book, not the 1939 film. {STYLE} The Tin Woodman as in the model: a pale, slightly worn silver-grey tin body, a plain cylinder chest with a row of rivets, round shoulder, elbow and knee joints, thin jointed limbs, a squarish tin head with a funnel hat and a small handle at its side, two round eyes, a small triangular nose and a simple wide smile. Light, friendly proportions, not a heavy robot and not the film costume. Keep his axe and the oil can from the reference composition.
+```
+
+### [ART-328] 地图站头像：胆小的狮子（重画 ART-084）
+- 状态：已下单（2026-11-07，美术流水线，N-199）。
+- 输入：`concept/ref/ART-328/`。原图看构图，`_model` 和 `_face` 是游戏模型的样子。
+- 输出：`concept/ART-328_node_cowardly_lion_v1.png`，1254×1254。通过后接进 `Art/UI/UI_MapStop_4.png`。
+
+```text
+Map stop illustration, 1254x1254, exactly the composition, framing and painted storybook style of the reference concept/ref/ART-328/ART-328_ref_ART-084_node_cowardly_lion_v1.png, which stands beside seven other round pictures on the journey map: a soft round vignette fading to pale cream at the edges, warm sunlit sky, the same setting and the same pose as there. Only the character changes: draw him exactly as our 3D game model in concept/ref/ART-328/ART-328_ref_*_model.png and concept/ref/ART-328/ART-328_ref_*_face.png, his real face, clothes, colours and proportions, not a different design. No text, no letters. L. Frank Baum's 1900 book, not the 1939 film. {STYLE} The Cowardly Lion as in the model: a real four-legged lion standing or sitting on all fours, golden-tan coat, a big full mane of deep red-brown and russet tufts, large gentle amber-brown eyes with worried raised brows, a soft cream muzzle with a dark nose, a tufted tail. Kind, a little timid. No clothes, no medal, no standing on two legs.
+```
