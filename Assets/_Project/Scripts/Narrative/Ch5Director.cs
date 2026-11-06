@@ -139,7 +139,7 @@ namespace YBR.Narrative
         Color m_RestVignette;
         float m_RestVignetteStrength;
         bool m_RestExposureOwned, m_RestVignetteOwned;
-        bool m_LionPushing;
+        bool m_LionPushing, m_LookingBack;
 
         Transform Player => m_Player.transform;
 
@@ -714,10 +714,13 @@ namespace YBR.Narrative
         /// <summary>What a figure stands on while it moves: his legs answer to how he moves on it (N-60).</summary>
         static void CarriedBy(Transform who, Transform carrier)
         {
-            if (who.TryGetComponent<CompanionAnimator>(out var dog))
+            // On the figure or on its model under it, whichever drives its legs (N-172: the Lion's BeastGait walked all the way down the river).
+            foreach (var dog in who.GetComponentsInChildren<CompanionAnimator>())
                 dog.Carrier = carrier;
-            if (who.TryGetComponent<HumanoidAnimator>(out var person))
+            foreach (var person in who.GetComponentsInChildren<HumanoidAnimator>())
                 person.Carrier = carrier;
+            foreach (var beast in who.GetComponentsInChildren<BeastGait>())
+                beast.Carrier = carrier;
         }
 
         /// <summary>
@@ -1026,7 +1029,13 @@ namespace YBR.Narrative
             HangOf(m_Scarecrow).Begin(m_PoleGrip);
             AudioDirector.PlayAt("SFX-23", m_PoleStuck.position, 0.5f);
             var drifting = StartCoroutine(RaftAlong(m_RaftDrift, 2.6f));
+            // Everyone aboard looks back at him, and the view goes to him for a second (N-173).
+            m_LookingBack = true;
+            var lookingBack = StartCoroutine(LookBackAtHim());
+            StartCoroutine(ViewToHim());
             yield return Musing(4.5f, (Scarecrow, L("ch5_sc_004")), (Dorothy, L("ch5_dor_003")));
+            m_LookingBack = false;
+            yield return lookingBack;
             SetPlayerControl(false);
             yield return m_Hud.ShowNarration(null, L("ch5_narr_drift"));
             SetPlayerControl(true);
@@ -1048,6 +1057,57 @@ namespace YBR.Narrative
             AudioDirector.PlayAt("SFX-23", m_LionPush.position, 0.9f);
             SetPlayerControl(true);
             yield return Musing(4f, (Lion, L("ch5_lion_012")));
+        }
+
+        /// <summary>
+        /// The Scarecrow is left on his pole (N-173, the user, 2026-11-06): Toto, the Tin Woodman and the Lion turn where they are on the raft
+        /// to look back at him, and Dorothy's head goes to him, while he and she speak; then they turn to the bow again. The deck's
+        /// watcher keeps her out of the Lion as he comes round (his footprint stays inside the rails at any heading from his seat).
+        /// </summary>
+        IEnumerator LookBackAtHim()
+        {
+            var aboard = new[] { m_Toto.transform, m_TinMan, m_Lion };
+            var him = TalkFacing.Of(m_Scarecrow).EyePoint;
+            while (m_LookingBack)
+            {
+                foreach (var who in aboard)
+                {
+                    var to = Vector3.ProjectOnPlane(him - who.position, Vector3.up);
+                    if (to.sqrMagnitude > 0.01f)
+                        who.rotation = Quaternion.RotateTowards(who.rotation, Quaternion.LookRotation(to), k_LookBackTurn * Time.deltaTime);
+                    TalkFacing.Of(who).Attend(him);
+                }
+                TalkFacing.Of(Player).Attend(him);
+                yield return null;
+            }
+            foreach (var who in aboard)
+                TalkFacing.Of(who).EndAttend();
+            TalkFacing.Of(Player).EndAttend();
+            // Each back to facing the bow on his place (their seats face it).
+            for (bool turning = true; turning; )
+            {
+                turning = false;
+                foreach (var who in aboard)
+                {
+                    who.localRotation = Quaternion.RotateTowards(who.localRotation, Quaternion.identity, k_LookBackTurn * Time.deltaTime);
+                    turning |= Quaternion.Angle(who.localRotation, Quaternion.identity) > 0.5f;
+                }
+                yield return null;
+            }
+        }
+
+        const float k_LookBackTurn = 120f;      // degrees a second: a turn on the spot, not a spin
+
+        /// <summary>
+        /// The one place the view is turned for the player (N-173, the user's own exception): a smooth second round to the Scarecrow, then
+        /// it is theirs again at once. Nothing holds it after.
+        /// </summary>
+        IEnumerator ViewToHim()
+        {
+            bool could = m_Look.LookEnabled;
+            m_Look.LookEnabled = false;
+            yield return m_Look.LookToward(Player.position + Vector3.up * 1.4f, TalkFacing.Of(m_Scarecrow).EyePoint, 1f);
+            m_Look.LookEnabled = could;
         }
 
         /// <summary>While he pushes he only leans a little with the river, and rocks.</summary>

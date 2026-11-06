@@ -40,6 +40,7 @@ namespace YBR.Gameplay
         int m_State;
         float m_Settled;
         Vector3 m_LastPosition;
+        Transform m_LastCarrier;
         float m_Rate;
         Quaternion m_AnimatedHead, m_TurnedHead;
         bool m_Turned, m_Squared;
@@ -68,6 +69,9 @@ namespace YBR.Gameplay
         /// <summary>Held on its standing frame whatever the root does (a leap: BeastLeapPose has the legs).</summary>
         public bool Held { get; set; }
 
+        /// <summary>What it stands on while that moves (a raft): its legs answer to how it moves on it, not to the ride (N-172).</summary>
+        public Transform Carrier { get; set; }
+
         void Awake()
         {
             TryGetComponent(out m_Agent);
@@ -78,12 +82,14 @@ namespace YBR.Gameplay
         {
             if (m_Animator == null)
                 return;
+            var here = Carrier != null ? Carrier.InverseTransformPoint(transform.position) : transform.position;
             float speed;
             if (m_Agent != null && m_Agent.enabled && m_Agent.isOnNavMesh)
                 speed = m_Agent.velocity.magnitude;
             else
-                speed = Time.deltaTime > 0f ? Vector3.Distance(transform.position, m_LastPosition) / Time.deltaTime : 0f;
-            m_LastPosition = transform.position;
+                speed = Time.deltaTime > 0f && Carrier == m_LastCarrier ? Vector3.Distance(here, m_LastPosition) / Time.deltaTime : 0f;
+            m_LastPosition = here;
+            m_LastCarrier = Carrier;
             if (m_Animator.runtimeAnimatorController != null && m_Animator.HasState(0, k_Idle))
             {
                 WalkOrStand(speed);
