@@ -20,6 +20,9 @@ namespace YBR.Audio
             Flight,
             Oz,
             Silent,
+            Forest,         // AMB-30: Chapter 3's dim wood (falls back to Oz where the clip is not in the scene yet)
+            DeepForest,     // AMB-31: Chapter 4's deep wood
+            Corn,           // AMB-20: the cornfield of Chapter 2
         }
 
         [SerializeField] AudioClip[] m_Clips;
@@ -37,7 +40,7 @@ namespace YBR.Audio
         AudioSource[] m_Music;
         AudioSource m_Pulse;
         int m_ActiveMusic;
-        AudioSource m_Breeze, m_Cyclone, m_Storm, m_Rain, m_Meadow, m_Birds;
+        AudioSource m_Breeze, m_Cyclone, m_Storm, m_Rain, m_Meadow, m_Birds, m_Forest, m_Deep, m_Corn;
         AudioLowPassFilter m_BreezeFilter, m_WindFilter;
         AudioSource m_Sfx;
         Ambience m_Ambience = Ambience.Kansas;
@@ -57,6 +60,10 @@ namespace YBR.Audio
             // Oz (AUD-002): the meadow's breeze and far birds, with a nearer morning chorus laid over it.
             m_Meadow = Source("AMB-10", true, Find("AMB-10"));
             m_Birds = Source("AMB-12", true, Find("AMB-12"));
+            // The woods and the cornfield (docs/audio/sfx_gaps_20261106.md, P0 #3): the meadow's birds do not belong in them.
+            m_Forest = Source("AMB-30", true, Find("AMB-30"));
+            m_Deep = Source("AMB-31", true, Find("AMB-31"));
+            m_Corn = Source("AMB-20", true, Find("AMB-20"));
             m_Sfx = Source("SFX", false);
             m_BreezeFilter = m_Breeze.gameObject.AddComponent<AudioLowPassFilter>();
             m_BreezeFilter.cutoffFrequency = 22000f;
@@ -67,7 +74,7 @@ namespace YBR.Audio
                     m_WindFilter = m_OutdoorWind.gameObject.AddComponent<AudioLowPassFilter>();
                 m_WindFilter.cutoffFrequency = 22000f;
             }
-            foreach (var bed in new[] { m_Breeze, m_Cyclone, m_Storm, m_Rain, m_Meadow, m_Birds })
+            foreach (var bed in new[] { m_Breeze, m_Cyclone, m_Storm, m_Rain, m_Meadow, m_Birds, m_Forest, m_Deep, m_Corn })
             {
                 bed.volume = 0f;
                 if (bed.clip != null)
@@ -254,8 +261,14 @@ namespace YBR.Audio
         void Update()
         {
             float wind = Gameplay.WindController.GlobalIntensity;
-            float breeze = 0f, cyclone = 0f, storm = 0f, rain = 0f, meadow = 0f, birds = 0f;
-            switch (m_Ambience)
+            float breeze = 0f, cyclone = 0f, storm = 0f, rain = 0f, meadow = 0f, birds = 0f, forest = 0f, deep = 0f, corn = 0f;
+            var ambience = m_Ambience;
+            // A scene built before the wood and cornfield beds existed has no such clip: it keeps the meadow it always had.
+            if ((ambience == Ambience.Forest && m_Forest.clip == null) || (ambience == Ambience.DeepForest && m_Deep.clip == null))
+                ambience = Ambience.Oz;
+            else if (ambience == Ambience.Corn && m_Corn.clip == null)
+                ambience = Ambience.Kansas;
+            switch (ambience)
             {
                 case Ambience.Kansas:
                     breeze = Mathf.Lerp(1f, 0.25f, Mathf.Clamp01(wind * 1.6f));
@@ -271,6 +284,15 @@ namespace YBR.Audio
                     meadow = 1f;
                     birds = 0.6f;
                     break;
+                case Ambience.Forest:
+                    forest = 1f;
+                    break;
+                case Ambience.DeepForest:
+                    deep = 1f;
+                    break;
+                case Ambience.Corn:
+                    corn = 1f;
+                    break;
             }
             float music = Core.GameSettings.Music;
             foreach (var pair in m_Level)
@@ -285,6 +307,9 @@ namespace YBR.Audio
             m_Rain.volume = Mathf.MoveTowards(m_Rain.volume, rain * m_AmbienceVolume * sfx, step * 0.25f);
             m_Meadow.volume = Mathf.MoveTowards(m_Meadow.volume, meadow * m_AmbienceVolume * sfx, step);
             m_Birds.volume = Mathf.MoveTowards(m_Birds.volume, birds * m_AmbienceVolume * sfx, step);
+            m_Forest.volume = Mathf.MoveTowards(m_Forest.volume, forest * m_AmbienceVolume * sfx, step);
+            m_Deep.volume = Mathf.MoveTowards(m_Deep.volume, deep * m_AmbienceVolume * sfx, step);
+            m_Corn.volume = Mathf.MoveTowards(m_Corn.volume, corn * m_AmbienceVolume * sfx, step);
 
             float cutoff = m_Indoors && m_Ambience == Ambience.Kansas ? m_IndoorCutoff : 22000f;
             m_BreezeFilter.cutoffFrequency = Mathf.Lerp(m_BreezeFilter.cutoffFrequency, cutoff, Time.unscaledDeltaTime * 3f);

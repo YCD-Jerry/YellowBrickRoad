@@ -24,6 +24,8 @@ namespace YBR.Audio
         static readonly Dictionary<string, string> k_Run = new()
         {
             { "SFX-01", "SFX-81" }, { "SFX-02", "SFX-82" }, { "SFX-31", "SFX-83" }, { "SFX-84", "SFX-85" }, { "SFX-06", "SFX-87" },
+            // The companions (docs/audio/sfx_gaps_20261106.md, P0 #2): the Scarecrow's straw, the Tin Woodman's joints, the Lion's pads.
+            { "SFX-120", "SFX-165" }, { "SFX-121", "SFX-166" }, { "SFX-122", "SFX-167" },
         };
 
         Vector3 m_Last;
