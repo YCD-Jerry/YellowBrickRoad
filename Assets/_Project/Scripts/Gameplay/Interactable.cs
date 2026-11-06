@@ -37,6 +37,16 @@ namespace YBR.Gameplay
 
         public static IReadOnlyList<Interactable> Active => s_Active;
 
+        // Things taken up that no director gives a sound of its own (the others, the stick, the shoes on the Ch1 table, the bucket,
+        // have theirs): small ones SFX-132, heavy ones SFX-133. Set in the Inspector or by Sound, this table only fills an empty field.
+        static readonly Dictionary<string, string> k_PickupSounds = new()
+        {
+            { "CanSpot", "SFX-133" },      // the Tin Woodman's oil can (Ch3)
+            { "TakeStraw", "SFX-132" },    // a handful of straw (Ch7)
+            { "TakeBread", "SFX-132" },    // the bread (Ch7)
+            { "PickShoe", "SFX-132" },     // the witch's silver shoe (Ch7)
+        };
+
         public event Action<Interactable> Interacted;
 
         public LocalizedString Prompt => m_Prompt;
@@ -56,6 +66,12 @@ namespace YBR.Gameplay
             m_Highlight = highlight;
             m_HoldSeconds = holdSeconds;
             m_FocusPoint = focusPoint;
+        }
+
+        void Awake()
+        {
+            if (string.IsNullOrEmpty(m_Sound) && k_PickupSounds.TryGetValue(name, out var sound))
+                m_Sound = sound;
         }
 
         void OnEnable() => s_Active.Add(this);

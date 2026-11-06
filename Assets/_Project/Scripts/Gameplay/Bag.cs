@@ -57,6 +57,7 @@ namespace YBR.Gameplay
                 return false;
             s_Items.Add(id);
             Store();
+            Audio.AudioDirector.PlayFlat("UI-03", 0.5f);     // a small chime as it joins the bag (docs/audio/sfx_gaps_20261106.md; silent where the scene lacks the clip)
             return true;
         }
 
