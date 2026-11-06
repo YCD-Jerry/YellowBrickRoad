@@ -1180,10 +1180,13 @@ namespace YBR.UI
                 m_CardPainting.texture = m_CardPaintings[chapter];
             MarkShown();
             yield return Cuttable(FadeGroup(m_CardGroup, 1f, 1.2f));
-            yield return Cuttable(WaitForAdvanceOr(holdSeconds));
+            yield return Cuttable(WaitForAdvanceOr(holdSeconds + k_TitleExtraSeconds));
             yield return FadeGroup(m_CardGroup, 0f, m_SkipRequested || m_PageCut ? 0.35f : 1f);
             NarrationShowing = false;
         }
+
+        /// <summary>Every title stays this much longer than its caller asks (N-174, the user: 「所有标题展示的时间都在延长一秒」); the card and the banner both add it.</summary>
+        const float k_TitleExtraSeconds = 1f;
 
         /// <summary>
         /// The card is the painting, the chapter's lettering and Skip only (the user, 2026-10-31): no "Chapter N of 8"
@@ -1275,7 +1278,7 @@ namespace YBR.UI
             // It flashes up (N-91), and a click clears it like any other line.
             float shownAt = Time.unscaledTime;
             yield return FadeGroup(m_Banner, 1f, 0.45f);
-            for (float t = 0f; t < holdSeconds && !s_SceneSkip && !ClickedPast(shownAt); t += StoryDelta)
+            for (float t = 0f; t < holdSeconds + k_TitleExtraSeconds && !s_SceneSkip && !ClickedPast(shownAt); t += StoryDelta)
                 yield return null;
             yield return FadeGroup(m_Banner, 0f, 1.1f);
         }

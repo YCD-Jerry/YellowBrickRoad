@@ -404,7 +404,7 @@ namespace YBR.Narrative
                 yield return null;
             }
             page.alpha = 1f;
-            yield return new WaitForSeconds(4f);
+            yield return new WaitForSeconds(5f);        // 4 s and one more (N-174: every title a second longer)
             for (float t = 0f; t < 1.5f; t += Time.deltaTime)
             {
                 var c = press.color;
