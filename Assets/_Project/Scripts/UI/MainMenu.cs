@@ -308,8 +308,7 @@ namespace YBR.UI
         }
 
         /// <summary>
-        /// One row of stones under the achievements, no words (N-181): the hidden ones in their order (emerald_order_N), then one for each
-        /// achievement; what she has shines, the rest are dim. Built here, so no chapter needs rebuilding for it.
+        /// One row of stones under the achievements, no words (N-181): the ones hidden in the world in their order (emerald_order_N), only those; what she has shines, the rest are dim. Built here, so no chapter needs rebuilding for it.
         /// </summary>
         void ShowEmeraldSlots()
         {
@@ -320,8 +319,14 @@ namespace YBR.UI
             var page = ((RectTransform)m_Achievements.transform).Find("Page");
             if (page == null)
                 return;
-            int hidden = Emeralds.Hidden.Length, total = hidden + m_AchievementIds.Length;
+            int hidden = Emeralds.Hidden.Length, total = hidden;     // only the stones hidden in the world; an achievement's stone shows on its own row
             var row = page.Find("EmeraldRow") as RectTransform;
+            if (row != null && row.childCount != total)
+            {
+                row.gameObject.SetActive(false);
+                Destroy(row.gameObject);
+                row = null;
+            }
             if (row == null)
             {
                 row = new GameObject("EmeraldRow", typeof(RectTransform)).GetComponent<RectTransform>();
@@ -341,7 +346,7 @@ namespace YBR.UI
             }
             for (int i = 0; i < total && i < row.childCount; i++)
             {
-                bool has = i < hidden ? Emeralds.IsFound(Emeralds.Hidden[i]) : Emeralds.IsClaimed(m_AchievementIds[i - hidden]);
+                bool has = Emeralds.IsFound(Emeralds.Hidden[i]);
                 row.GetChild(i).GetComponent<CanvasGroup>().alpha = has ? 1f : 0.2f;
             }
         }
