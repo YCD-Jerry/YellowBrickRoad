@@ -16,6 +16,7 @@
 - [One editor, editor.lock](editor-lock-one-editor.md) — never start Unity; take editor.lock, guard.ps1 <name> (6 = wait), save all then run hand_back.cs (TEAM §6 rule 11)
 - [All-done report line](all-done-report-line.md) — when a big update round is fully done, end with 报告长官！所有任务已执行完毕！请指示！ as its own last paragraph
 - [Quality first, no triangle budget](quality-first-no-budget.md) — user cancelled the 1M limit 2026-11-02; never cut quality for a number or the web, cut later
+- [Job checks can fail silently](job-checks-can-fail-silently.md) — a broken check reads as a pass; confirm a job's results from raw output before reporting them
 - [TaskStop may not stop](taskstop-verify-it-stopped.md) — a stopped background sh script can keep running; verify before reporting it cancelled
 - [Overnight work and daily research](overnight-and-daily-research.md) — hourly checks while the user sleeps, start new useful work; daily X and GitHub scan saved to docs/research/
 - [Jobs never wait holding the lock](job-never-waits-holding-lock.md) — background editor jobs have a total deadline; save your own scene after a rebuild; a job once blocked everyone for an hour
@@ -27,3 +28,7 @@
 - [Flat cyan = shader compiling](flat-cyan-is-async-shader.md) — flat cyan in an edit-mode shot is the async-compile placeholder; disable async compilation while shooting
 - [Pick up Codex deliveries](pick-up-codex-deliveries.md) — keep watch_codex.sh running on open orders; review deliveries at once, don't wait to be told
 - [Review style against the screenshot](review-art-style-against-screenshot.md) — GPT images must match the game screenshot in style, colour and faces, not only in elements
+- [Narration page layout](narration-page-layout.md) — words and scrim cover the lower picture: faces above y 550, feet above y 670 on 1536×1024; move finished images locally when possible
+- [No disk swap of an open scene](no-disk-swap-of-open-scene.md) — never git checkout or copy a .unity while it is open: modal reload dialog; hand_back first, restore, then Refresh
+- [Own _wip folder, no chained run](own-wip-folder-no-chained-run.md) — helper scripts in a folder only you use; read a Write or patch result before starting what depends on it
+- [Heredocs eat backslashes](heredoc-eats-backslashes.md) — Git Bash heredocs collapse a double backslash to one; write files with backslash escapes via the Write tool
