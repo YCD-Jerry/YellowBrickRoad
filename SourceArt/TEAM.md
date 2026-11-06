@@ -136,6 +136,7 @@ Claude 在 Blender 里整理、绑骨，再接 Mixamo 动作 → 导入 Unity
     - **编辑模式连续采样动作时，蒙皮要设 `SkinnedMeshRenderer.forceMatrixRecalculationPerRender = true`**，否则 `Camera.Render` 拍到的是旧姿势，骨骼数据却是对的（第二章的序列图因此连续 8 版都是假的）。
     - **翡翠城的拍摄和新零件**（2026-11-05，建模）：`D:\GameDev\_eval\ec2_round.ps1` 是一轮的完整流程（抢锁、带入、编译、重建、拍照、交还），`-NoBuild -Before <py> -Shots <cs>` 可以把别章的模型带进来；副本在 `docs/claude-setup/eval/`。所有拍人的镜头都要先采样 Animator，否则是 T 字姿势。城里的新零件改完要跑 `ec_winding.py`，道具用洋红背面渲染（`house_v2.py` 的 `show_backs`），Unity 不画背面，Blender 默认却画，看不出来。
     - **重建后看日志里的 `[YBR] Built` 或场景文件时间，不看 `invoke_menu` 的回复**（构建抛异常它也说成功）。构建抛异常会留下 Untitled 场景，这时 `SaveOpenScenes` 弹出原生 Save Scene 对话框，Editor 卡死，所有 eval 504，CPU 为 0（2026-11-03 卡了约 17 分钟）。列 Unity 进程的窗口找 `#32770`，发 WM_CLOSE 等于取消，不写文件。`D:\GameDev\_eval\save_named.cs` 只存有路径的场景。
+12. **用户试玩时不许往 `Assets/` 写任何东西**（2026-11-06 N-188 查出）：.cs、贴图、音频、模型，凡是放进 `Assets/` 的都会让编辑器在 Play 中导入或重新编译。重编译会杀掉所有协程，剧情当场卡死，第八章“碰鞋跟”就是这样卡住的。写进 `Assets/` 之前先跑 `guard.ps1`，返回 3（Play 中）就等，在 `_wip` 里备好，等用户停下再放进去。放进去这一下也算“重编译”。
 
 ---
 
