@@ -181,6 +181,7 @@ Claude 在 Blender 里整理、绑骨，再接 Mixamo 动作 → 导入 Unity
 ---
 
 ## 8. 当前进度（完成一步就更新这里）
+- **女巫化掉的那一摊 SM_WitchMelted（2026-11-07 凌晨，建模会话）**：`Art/Environment/Ch7/SM_WitchMelted.fbx` + `Ch7/WitchMelted/`（M_WitchMelted 和三张 4096 贴图），替换 `WitchClothes` 黑盒。照原著第十二章：棕裙塌成一堆（Blender 布料模拟，按 SK_WickedWitch 1.45 m 的身材缝），黄披肩带流苏落在上面，深棕的湿痕从衣堆脚下漫开、往两只银鞋伸出两条舌头，她的黑伞倒在左前方；不像血，不恶心。93 284 三角面，blender-asset-qa 通过，闪烁面 0 对，不加碰撞体。第七章要改两处：位置 `OnGround(m_Witch.position)` 不再加 0.06；衣服出现时关掉 `m_Puddle`（它是不透明的蓝色圆片，会盖住湿痕）。说明 `docs/reviews/witch-melted/`。下一件：新多萝西四视图到了以后，银鞋改尖头。
 - **N-195② / N-213 迷宫件和城堡西扩（2026-11-07 凌晨，建模会话，3ff19745）**：`Ch7/Castle/` 下的 `SM_MazeWall_2m`/`_B`、`SM_MazeWall_Post`、`SM_WitchDais`、`SM_RainBarrel`、`SM_CastleWalls_v2`、`SM_CastleYardWest`，就在 `Ch7BuilderMaze` 读的路径，第七章重建一次就换掉黄色方块墙。墙和城堡同一套砂岩，墙顶压顶石，段与段首尾相接不见缝。新槽 `C7_Verdigris` 待第七章加进 `k_Slots`；圆台四周只剩 25 cm，等第七章定开 3×3 格还是缩圆台。说明 `docs/reviews/ch7-maze/`。下一件：女巫化掉那一摊 `SM_WitchMelted`（布料模拟已能跑）。
 - **第八章整章灰盒（2026-11-06 凌晨，第八章会话，没人玩过）**：新场景 `Ch8_HomeAgain`（`Ch8Builder`、`Ch8Director*`、`Ch8.tsv`），翡翠城用第六章同一套构建代码；`ChapterFlow` 第七章之后直接进来，主菜单已重建。八段：回城（全城跟着走）、空觐见室和屏风（N-167 的翡翠能拿）、三份礼物、气球、宝座、葛琳达、露台告别（玩家自己定顺序，F 三次碰鞋跟）、堪萨斯傍晚（自由走到进屋），片尾回标题页。大纲 `docs/chapters/ch8_outline.md`，资产表 `ch8_assets.md`，验收 `docs/reviews/ch8-whole-20261106/`。缺：葛琳达模型（Tripo 等用户定）、拥抱等动作、气球农舍城堡模型、旁白图、Over the Rainbow 编曲。
 - **第八章换上建模的模型（2026-11-06 上午，第八章会话，没人玩过）**：葛琳达城堡、大厅、宝座、露台，新农舍和谷仓，会鼓起来的气球，奥兹的戏法道具、礼物、缝纫桌、柴堆、篝火、卷心菜、挤奶凳都进了场景（f28f073b）；13 张旁白页和“完”字图全部接上（f8f7b25e）。仍是灰盒：葛琳达（等 Tripo）、奶牛、小猫；没有 Mixamo 新动作；MUS-80 等用户给谱子或录音。
