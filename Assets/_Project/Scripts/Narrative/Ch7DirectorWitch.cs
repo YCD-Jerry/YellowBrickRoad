@@ -88,7 +88,7 @@ namespace YBR.Narrative
                 m_Hud.Say(null, L("ch7_narr_witch_again"), 2.5f);
                 yield return m_Hud.FadeTo(1f, 0.5f);
                 Put(m_Player.transform, k_KitchenDoor, 180f);
-                m_Witch.position = k_KitchenDoor + new Vector3(0f, 0f, -3.4f);
+                m_Witch.position = OnGround(k_KitchenDoor + new Vector3(0f, 0f, -3.4f));
                 m_Witch.rotation = Quaternion.identity;
                 yield return new WaitForSeconds(0.6f);
                 yield return m_Hud.FadeTo(0f, 0.5f);
@@ -197,7 +197,7 @@ namespace YBR.Narrative
             var standing = m_Witch.position;
             AudioDirector.PlayAt("SFX-102", m_Witch.position + Vector3.up * 0.5f, 1f);
             m_Puddle.SetActive(true);
-            m_Puddle.transform.position = new Vector3(m_Witch.position.x, 0.005f, m_Witch.position.z);
+            m_Puddle.transform.position = OnGround(m_Witch.position) + Vector3.up * 0.005f;
             m_Puddle.transform.localScale = new Vector3(0.1f, 0.005f, 0.1f);
             for (float t = 0f; t < 3.2f; t += Time.deltaTime)
             {

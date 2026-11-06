@@ -124,13 +124,13 @@ namespace YBR.Narrative
                 case Stage.Castle:
                     Put(m_Player.transform, k_CastleGate, Ch7Layout.West);
                     Put(m_Toto.transform, k_CastleGate + new Vector3(0.6f, 0f, -1.1f), Ch7Layout.West);
-                    m_Witch.position = k_CastleGate + new Vector3(-3.4f, 0f, 0f);
+                    m_Witch.position = OnGround(k_CastleGate + new Vector3(-3.4f, 0f, 0f));
                     m_Witch.rotation = Quaternion.Euler(0f, Ch7Layout.East, 0f);
                     break;
                 case Stage.Witch:
                     Put(m_Player.transform, k_KitchenDoor, 180f);
                     Put(m_Toto.transform, k_KitchenDoor + new Vector3(1.4f, 0f, 0.3f), 180f);
-                    m_Witch.position = k_KitchenDoor + new Vector3(0f, 0f, -3.4f);
+                    m_Witch.position = OnGround(k_KitchenDoor + new Vector3(0f, 0f, -3.4f));
                     m_Witch.rotation = Quaternion.identity;
                     break;
                 case Stage.Rescue:

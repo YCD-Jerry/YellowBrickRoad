@@ -33,7 +33,8 @@ namespace YBR.EditorTools
         const float k_WellAcross = 1.76f, k_WellShaft = 1.2f;
 
         const float k_TreeCut = 0.62f;
-        const float k_WitchHeight = 1.3f, k_WitchChestFront = 0.11f, k_WitchCrown = 0.1f, k_WitchEyeAbove = 0.07f;
+        // N-192: never shorter than Dorothy (user, 2026-10-27); her crown 1.42 m against Dorothy's 1.38, still bent and thin.
+        const float k_WitchHeight = 1.45f, k_WitchBuilt = 1.3f /* figure_build makes her 1.3 m */, k_WitchChestFront = 0.11f, k_WitchCrown = 0.1f, k_WitchEyeAbove = 0.07f;
 
         /// <summary>
         /// The 建模 session's castle, yard and kitchen (docs/reviews/ch7-castle/README.md), over the grey boxes: the boxes keep their colliders and lose their looks. Nothing changes until its models are in.
@@ -58,6 +59,32 @@ namespace YBR.EditorTools
                 part.gameObject.layer = 0;
                 part.gameObject.AddComponent<BoxCollider>();
             }
+            void WalkOn(MeshFilter floor)
+            {
+                var probe = floor.gameObject.AddComponent<MeshCollider>();
+                probe.sharedMesh = floor.sharedMesh;
+                var box = floor.GetComponent<MeshRenderer>().bounds;
+                var tops = new List<float>();
+                for (int i = 0; i < 15; i++)
+                    for (int j = 0; j < 15; j++)
+                    {
+                        var at = new Vector3(Mathf.Lerp(box.min.x, box.max.x, (i + 0.5f) / 15f), box.max.y + 1f, Mathf.Lerp(box.min.z, box.max.z, (j + 0.5f) / 15f));
+                        if (probe.Raycast(new Ray(at, Vector3.down), out var hit, 3f))
+                            tops.Add(hit.point.y);
+                    }
+                Object.DestroyImmediate(probe);
+                if (tops.Count == 0)
+                    return;
+                tops.Sort();
+                float top = tops[tops.Count / 2];
+                var slab = new GameObject(floor.name + "Walk").transform;
+                slab.SetParent(floor.transform.parent, true);
+                slab.position = new Vector3(box.center.x, top - 0.05f, box.center.z);
+                var solid = slab.gameObject.AddComponent<BoxCollider>();
+                var scale = slab.lossyScale;
+                solid.size = new Vector3(box.size.x / scale.x, 0.1f / scale.y, box.size.z / scale.z);
+                Debug.Log($"[YBR] Chapter 7: {floor.name} walked on at {top:F3} m ({tops.Count} rays)");
+            }
             GameObject Place(string model, Transform parent, Vector3 at)
             {
                 var holder = new GameObject(model).transform;
@@ -73,6 +100,13 @@ namespace YBR.EditorTools
             GameObject Dress(GameObject grey, string model, Vector3 at)
             {
                 Unseen(grey);
+                // Whatever stands on the floor stands on the flagstones' slab (N-192); the ray starts inside the grey box, so it doesn't see it.
+                if (at.y == 0f)
+                {
+                    Physics.SyncTransforms();
+                    if (Physics.Raycast(at + Vector3.up * 0.2f, Vector3.down, out var hit, 1f, ~(1 << 2), QueryTriggerInteraction.Ignore))
+                        at.y = hit.point.y;
+                }
                 return Place(model, grey.transform, at);
             }
 
@@ -85,6 +119,11 @@ namespace YBR.EditorTools
                 else if (grey.name is "WallNorth" or "WallSouth" or "WallWest" or "WallEastN" or "WallEastS" or "Gate" or "GateTop" or "Tower" or "Stove" or "Hearth" or "Pillar" || grey.name.StartsWith("Kitchen"))
                     Unseen(grey.gameObject);
             Solid(Deep(yard.transform, "WoodPile"));
+            // N-192: the flagstones stand 4 to 7 cm proud of the waste's ground, and she walked on the ground, feet in the stone. A thin solid slab under each
+            // floor, its top where most of the stones' tops are (the median of a grid of rays), so the controller and the NavMesh stand on the stone.
+            foreach (var floor in yard.GetComponentsInChildren<MeshFilter>(true).Concat(kitchen.GetComponentsInChildren<MeshFilter>(true))
+                         .Where(f => f.name.Contains("Paving") || f.name.Contains("Floor")))
+                WalkOn(floor);
             // The kitchen door stands open against the wall inside, solid.
             var door = Deep(kitchen.transform, "KitchenDoor");
             door.localRotation *= Quaternion.Euler(0f, -85f, 0f);
@@ -111,7 +150,7 @@ namespace YBR.EditorTools
                 string keep = "Ash" + "ABC"[pile++ % 3];
                 foreach (var one in piles.GetComponentsInChildren<Transform>(true).Where(t => t.name.StartsWith("Ash") && t.name != keep).ToArray())
                     Object.DestroyImmediate(one.gameObject);
-                Deep(piles.transform, keep).position = at;
+                Deep(piles.transform, keep).position = piles.transform.parent.position;   // "at", on the slab
             }
             // The fire sits in the hearth now, back from its mouth, on the logs: the embers glow there, so the box is not seen; how high it burns is the hearth's light, brought to the hearth's mouth.
             jobs.fire.transform.position = new Vector3(-210.6f, 0.05f, 12.45f);
@@ -460,7 +499,7 @@ namespace YBR.EditorTools
             SetArray(director, "m_YardWinkies", yardPeople.Cast<Object>().ToArray());
 
             // ---- The Witch (Tripo, 1.3 m): small, an umbrella, one good eye (her right is painted blind) ----
-            var witch = Ch7Figure("Witch", castle, new Vector3(-188f, 0f, 3.5f), 90f, k_WitchHeight, k_WitchHeight, "WickedWitch/SK_WickedWitch");
+            var witch = Ch7Figure("Witch", castle, new Vector3(-188f, 0f, 3.5f), 90f, k_WitchHeight, k_WitchBuilt, "WickedWitch/SK_WickedWitch");
             var witchRig = witch.GetComponentInChildren<Animator>();
             var umbrella = new GameObject("Umbrella").transform;
             umbrella.SetParent(witch, false);
@@ -469,9 +508,9 @@ namespace YBR.EditorTools
             Ch7Model("SM_WitchUmbrella", umbrella).transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
             // The silver whistle hangs on her chest; the Cap on her head when she has it.
             var witchChest = witchRig.GetBoneTransform(HumanBodyBones.UpperChest) ?? witchRig.GetBoneTransform(HumanBodyBones.Chest);
-            Ch7Model("SM_SilverWhistle", BoneMount("WhistleMount", witchChest, witchChest.position + witch.forward * k_WitchChestFront, witch.rotation));
+            Ch7Model("SM_SilverWhistle", BoneMount("WhistleMount", witchChest, witchChest.position + witch.forward * (k_WitchChestFront * k_WitchHeight / k_WitchBuilt), witch.rotation));
             var witchHead = witchRig.GetBoneTransform(HumanBodyBones.Head);
-            var witchCap = Ch7Model("SM_GoldenCap", BoneMount("CapMount", witchHead, witchHead.position + Vector3.up * k_WitchCrown, witch.rotation));
+            var witchCap = Ch7Model("SM_GoldenCap", BoneMount("CapMount", witchHead, witchHead.position + Vector3.up * (k_WitchCrown * k_WitchHeight / k_WitchBuilt), witch.rotation));
             witchCap.SetActive(false);
             Set(director, "m_WitchCap", witchCap);
             foreach (var child in witch.GetComponentsInChildren<Transform>())
@@ -496,7 +535,7 @@ namespace YBR.EditorTools
             Set(boss, "m_Beam", beam.transform);
             Set(boss, "m_Umbrella", umbrella);
             // Her eye, for the beam: a little above her head bone's root, where the face is.
-            SetFloat(boss, "m_EyeHeight", witchHead.position.y - witch.position.y + k_WitchEyeAbove);
+            SetFloat(boss, "m_EyeHeight", witchHead.position.y - witch.position.y + k_WitchEyeAbove * k_WitchHeight / k_WitchBuilt);
             witch.gameObject.AddComponent<Ch7WitchBody>().Configure(boss, witchRig, umbrella);
             Set(director, "m_Boss", boss);
             // The GPT hearts (ART-285), full and empty, as sprites.

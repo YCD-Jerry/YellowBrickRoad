@@ -188,8 +188,12 @@ namespace YBR.Narrative
         }
 
         /// <summary>Only ever under the black: to that spot the way each one moves.</summary>
+        /// <summary>The point on whatever is walked on there: the castle's flagstones stand above the waste's ground (N-192).</summary>
+        static Vector3 OnGround(Vector3 at) => GroundBelow(at, out float y) ? new Vector3(at.x, y, at.z) : at;
+
         void Put(Transform who, Vector3 at, float yaw)
         {
+            at = OnGround(at);
             who.gameObject.SetActive(true);
             var facing = Quaternion.Euler(0f, yaw, 0f);
             if (who == m_Player.transform)

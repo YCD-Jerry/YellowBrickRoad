@@ -1,0 +1,9 @@
+Dorothy: root y 0.048, mesh top 1.350, mesh bottom -0.008, left foot bone 0.121, toes 0.102, skirt springs 1
+Witch: root y 0.048, mesh top 1.388, mesh bottom -0.025, left foot bone 0.133, toes 0.112, skirt springs 1
+ground mesh Environment/WitchCastle/SM_CastleWalls/SM_CastleWalls/Walls: bounds y -0.050..7.780, surface at gate NaN, colliders here 0
+ground mesh Environment/Clouds/Cloud: bounds y -0.688..224.249, surface at gate NaN, colliders here 0
+ground mesh Environment/WitchCastle/SM_CastleWalls/SM_CastleWalls/Towers: bounds y -0.001..10.930, surface at gate NaN, colliders here 0
+ground mesh Environment/WitchCastle/SM_CastleYard/SM_CastleYard/Paving: bounds y -0.010..0.075, surface at gate 0.042, colliders here 0
+ground mesh Environment/Waste/Ground: bounds y -1.000..0.000, surface at gate 0.000, colliders here 1
+collider hit PavingWalk y 0.048
+collider hit Ground y 0.000
