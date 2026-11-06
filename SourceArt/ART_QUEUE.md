@@ -3251,3 +3251,26 @@ Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v
 ```text
 Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v1.png: the same rich painterly storybook rendering, warm golden light and detail, the same dark vignette fading into the corners. Dorothy, Toto, the Scarecrow, the Tin Woodman and the Lion look as in the screenshot of the five of them from our game. From L. Frank Baum's 1900 book, not the 1939 film and not any other film: Dorothy has short curly hair, a blue and white gingham dress, silver shoes and a pink sunbonnet; no ruby slippers, no spectacles on anyone, no green skin, no pink bubble gown. 1536x1024, no text, no borders. Layout: the shoe and the dune crests above y 670, only plain sand below y 690, because the caption covers the lower part; head tops and hats below y 90. The last page: the great empty desert at dusk, soft ripples of sand to the horizon, the first stars. In the middle distance, small and alone, one silver shoe lies half buried in the sand, catching the last light. No people, no footprints. Quiet, a little sad, a little magic.
 ```
+
+### 第八章的两只动物（2026-11-06，美术流水线；建模找过 CC0，只有 Quaternius 的低多边形农场包，画风对不上）
+- 上 Tripo 要额度：现有 313，女巫和葛琳达各约 140，做完只剩约 33，不够再做动物。图先出好，额度和顺序由总指挥和用户定。
+
+### [ART-310] cow 奶牛（给 Tripo，第八章亨利挤奶）
+- 状态：已下单（2026-11-06，美术流水线）。
+- 灰盒 2.2×1.3×0.8 m（`Ch8Builder`）。路径 `Characters/Cow/SK_Cow`。
+- 输入：`concept/ref/ART-310/`（狼的四视图看画法，堪萨斯总览看那两头奶牛）。
+- 输出：`concept/ART-310_ch8_cow_tpose_v1.png`，拆图我来。
+
+```text
+Animal turnaround sheet for a 3D game model: left side, front, back and right side views plus a three-quarter view, standing square on all four legs, legs straight and apart, head level, tail hanging free, identical in every view, orthographic, plain light grey background, no shadow, no text. The same warm, finely detailed painted-3D rendering as our animal sheet concept/ART-271_ch7_wolf_tpose_v1.png, natural proportions, not a cartoon and not low-poly. A gentle Kansas milk cow of about 1900, about 2.2 m long and 1.3 m tall at the shoulder: brown and white patches as in concept/ART-294_ch8_kansas_overview_v1.png, short curved horns, soft brown eyes, a full udder, a tufted tail, clean hooves. No bell, no halter, no rope, nothing on her back.
+```
+
+### [ART-311] kitten 小猫（给 Tripo，第八章气球那段托托追的小猫）
+- 状态：已下单（2026-11-06，美术流水线）。
+- 灰盒 0.14×0.2×0.32 m。路径 `Characters/Kitten/SK_Kitten`。
+- 输入：`concept/ref/ART-311/`（狼的四视图看画法，托托看大小比例）。
+- 输出：`concept/ART-311_ch8_kitten_tpose_v1.png`，拆图我来。
+
+```text
+Animal turnaround sheet for a 3D game model: left side, front, back and right side views plus a three-quarter view, standing square on all four legs, legs straight and apart, head level, tail hanging free, identical in every view, orthographic, plain light grey background, no shadow, no text. The same warm, finely detailed painted-3D rendering as our animal sheet concept/ART-271_ch7_wolf_tpose_v1.png, natural proportions, not a cartoon and not low-poly. A small, fluffy kitten about 0.32 m long and 0.2 m tall, soft grey tabby with white paws and chest, big green eyes, ears up, tail up and curling at the tip, playful and sweet, clearly smaller than the little black dog Toto in concept/ART-012_toto_turnaround_v1.png. No collar, no bell.
+```
