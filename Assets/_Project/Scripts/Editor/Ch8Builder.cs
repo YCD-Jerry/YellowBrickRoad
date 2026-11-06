@@ -245,6 +245,7 @@ namespace YBR.EditorTools
             Set(director, "m_AskThrone", palace.AskThrone);
             Set(director, "m_LeaveThrone", Spot("LeaveThrone", palace.ThroneRoom, OnStreet6(0f, k_ThroneRoomCentre.z - k_ThroneRoomRadius + 1.3f, 1f), Ch8("ch8_prompt_door"), 3f, null));
             Set(director, "m_LieClip", AssetDatabase.LoadAllAssetsAtPath("Assets/_Project/Art/Characters/Dorothy/Animations/A_Dorothy_LieDown.fbx").OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__preview")));
+            Set(director, "m_StandUpClip", AssetDatabase.LoadAllAssetsAtPath("Assets/_Project/Art/Characters/Dorothy/Animations/A_Dorothy_StandUpHolding.fbx").OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__preview")));
 
             // N-167: the same emerald as in Chapter 6 (one id), in the same place; the wall comes down with the screen.
             HideEmerald(palace.ThroneRoom, palace.EmeraldBehindScreen.position, 6, suffix: "screen", order: 8);
@@ -891,7 +892,7 @@ namespace YBR.EditorTools
                     for (int k = 0; k < cabbage.transform.childCount; k++)
                         cabbage.transform.GetChild(k).gameObject.SetActive(k == keep);
                 }
-            Set(director, "m_EmDoor", Marker("EmDoor", root, K(-1f, -4.3f)));
+            Set(director, "m_EmDoor", Marker("EmDoor", root, K(0f, -4.4f)));     // just off the stone, in the doorway's line
             Set(director, "m_EmCabbages", Marker("EmCabbages", root, K(-5.3f, -3.5f)));
             var em = StoryFigure("HomeEm", root, K(-1f, -2.4f, emHalf), 180f, Color.gray, emHalf, Color.gray, "Em/SK_Em", 1f, out _);
             // The can stands on the ground by her place, between it and the rain barrel, touching nothing (N-186).
@@ -948,6 +949,7 @@ namespace YBR.EditorTools
             SetBool(director, "m_HomeOnly", true);
             Set(director, "m_Sun", sun);
             Set(director, "m_LieClip", AssetDatabase.LoadAllAssetsAtPath("Assets/_Project/Art/Characters/Dorothy/Animations/A_Dorothy_LieDown.fbx").OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__preview")));
+            Set(director, "m_StandUpClip", AssetDatabase.LoadAllAssetsAtPath("Assets/_Project/Art/Characters/Dorothy/Animations/A_Dorothy_StandUpHolding.fbx").OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__preview")));
             Set(director, "m_TheEndZh", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/UI/Lettering/LT_the_end_zh.png"));
             Set(director, "m_TheEndEn", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/UI/Lettering/LT_the_end_en.png"));
             BuildCh8Art(director);

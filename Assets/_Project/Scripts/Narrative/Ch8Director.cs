@@ -366,7 +366,7 @@ namespace YBR.Narrative
                     Put(m_Scarecrow, m_ThroneStand.position + new Vector3(-1.9f, 0f, 1.3f), 120f);
                     Put(m_TinMan, m_ThroneStand.position + new Vector3(1.9f, 0f, 0.6f), 300f);
                     Put(m_Lion, m_ThroneStand.position + new Vector3(-2.6f, 0f, -0.6f), 60f);
-                    m_Glinda.SetPositionAndRotation(m_ThroneStand.position + new Vector3(0f, 0f, 2.3f), Quaternion.Euler(0f, 180f, 0f));
+                    m_Glinda.SetPositionAndRotation(m_ThroneStand.position + new Vector3(0f, 0f, 1.8f), Quaternion.Euler(0f, 180f, 0f));     // her hem clear of the dais's first step
                     SeatGlindaFor(stage);
                     break;
                 case Stage.Farewell:
@@ -570,7 +570,11 @@ namespace YBR.Narrative
 
         IEnumerator OpenDoors(Transform[] leaves, bool open, Vector3 soundAt, float degrees = 105f, float seconds = 0f)
         {
-            AudioDirector.PlayAt("SFX-24", soundAt, 0.5f);
+            // The palace's doors have their own sound (音效, SFX-130/131); the city gate keeps the old one.
+            if (leaves == m_PalaceLeaves)
+                Effect(open ? "SFX-130" : "SFX-131", "SFX-24", soundAt, 0.5f);
+            else
+                AudioDirector.PlayAt("SFX-24", soundAt, 0.5f);
             yield return Swing(leaves, open ? degrees : 0f, seconds > 0f ? seconds : open ? 1.6f : 1.2f);
         }
 
@@ -649,7 +653,7 @@ namespace YBR.Narrative
 
         void InStockings()
         {
-            if (m_StockingMesh == null)
+            if (m_StockingMesh == null || m_HomeOnly)
                 return;
             var body = Player.Find("Body");
             var skin = body != null ? body.GetComponentInChildren<SkinnedMeshRenderer>() : null;
@@ -661,10 +665,15 @@ namespace YBR.Narrative
         }
 
         [Header("Lying down")]
+        [Tooltip("A_Dorothy_LieDown: made for the bed, her hips 0.65 m up all through it, so on the grass she lies that much lower (k_GrassLower).")]
         [SerializeField] AnimationClip m_LieClip;
+        [Tooltip("A_Dorothy_StandUpHolding: from a crouch on the ground to her feet; how she gets up out of the grass. None = she stands at once.")]
+        [SerializeField] AnimationClip m_StandUpClip;
+        const float k_GrassLower = 0.52f;
         Animator m_BodyAnimator;
         PlayableGraph m_LieGraph;
         AnimationMixerPlayable m_LieMixer;
+        AnimationClipPlayable m_LieClipPlay, m_StandUpPlay;
         FootGrounder m_Grounder;
 
         void StartLying(bool slowly)
@@ -678,10 +687,11 @@ namespace YBR.Narrative
             m_LieGraph = PlayableGraph.Create("Ch8Lie");
             m_LieGraph.SetTimeUpdateMode(DirectorUpdateMode.GameTime);
             var output = AnimationPlayableOutput.Create(m_LieGraph, "Lie", m_BodyAnimator);
-            m_LieMixer = AnimationMixerPlayable.Create(m_LieGraph, 2);
+            m_LieMixer = AnimationMixerPlayable.Create(m_LieGraph, 3);
             var own = AnimatorControllerPlayable.Create(m_LieGraph, m_BodyAnimator.runtimeAnimatorController);
             own.SetFloat("Speed", 0f);
             var clip = AnimationClipPlayable.Create(m_LieGraph, m_LieClip);
+            m_LieClipPlay = clip;
             clip.SetDuration(m_LieClip.length);
             if (!slowly)
             {
@@ -690,10 +700,44 @@ namespace YBR.Narrative
             }
             m_LieGraph.Connect(own, 0, m_LieMixer, 0);
             m_LieGraph.Connect(clip, 0, m_LieMixer, 1);
+            if (m_StandUpClip != null)
+            {
+                m_StandUpPlay = AnimationClipPlayable.Create(m_LieGraph, m_StandUpClip);
+                m_StandUpPlay.SetSpeed(0d);
+                m_LieGraph.Connect(m_StandUpPlay, 0, m_LieMixer, 2);
+            }
             output.SetSourcePlayable(m_LieMixer);
             m_LieMixer.SetInputWeight(0, slowly ? 1f : 0f);
             m_LieMixer.SetInputWeight(1, slowly ? 0f : 1f);
             m_LieGraph.Play();
+        }
+
+        /// <summary>Up out of the grass: from lying into the crouch the stand-up clip starts from, her body raised back to the ground as she comes up, then the clip to her feet and her own clips for the last of it.</summary>
+        IEnumerator GetUp(Vector3 groundAt)
+        {
+            if (!m_LieGraph.IsValid() || !m_StandUpPlay.IsValid())
+                yield break;
+            var from = Player.position;
+            const float roll = 0.7f, blend = 0.3f;
+            m_StandUpPlay.SetTime(0d);
+            for (float t = 0f; t < roll; t += Time.deltaTime)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, t / roll);
+                m_LieMixer.SetInputWeight(1, 1f - k);
+                m_LieMixer.SetInputWeight(2, k);
+                Player.position = Vector3.Lerp(from, groundAt, k);
+                yield return null;
+            }
+            Player.position = groundAt;
+            float length = m_StandUpClip.length;
+            for (float t = 0f; t < length; t += Time.deltaTime)
+            {
+                m_StandUpPlay.SetTime(t);
+                float w = Mathf.Clamp01((length - t) / blend);
+                m_LieMixer.SetInputWeight(0, 1f - w);
+                m_LieMixer.SetInputWeight(2, w);
+                yield return null;
+            }
         }
 
         void StopLying(Vector3 standAt, Quaternion facing)

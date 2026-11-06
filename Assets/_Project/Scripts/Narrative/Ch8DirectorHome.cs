@@ -256,17 +256,20 @@ namespace YBR.Narrative
             if (m_Adjustments != null)
                 m_Adjustments.postExposure.value = m_BaseExposure + 11f;
             m_Hud.SetFadeInstant(0f);
-            var lyingAt = m_WakeSpot.position + Vector3.up * 0.05f;
+            var lyingAt = m_WakeSpot.position + Vector3.up * (0.05f - k_GrassLower);     // the clip lies at bed height
             var facing = m_WakeSpot.rotation;
             Put(m_Toto.transform, m_WakeSpot.position + m_WakeSpot.rotation * new Vector3(-1f, 0f, 1.5f), m_WakeSpot.eulerAngles.y);
             m_Player.Teleport(lyingAt, facing);
             StartLying(false);
             Player.SetPositionAndRotation(lyingAt, facing);
             Effect("SFX-117", "SFX-99", lyingAt, 0.8f);
+            m_Milking = true;
+            StartCoroutine(Milking());
             yield return WhiteOut(false, 3.6f);
-            yield return new WaitForSeconds(0.8f);
+            yield return new WaitForSeconds(0.6f);
 
-            // "Good gracious!" She looks about her; the farmhouse is the first thing there.
+            // "Good gracious!" She sits up and gets to her feet; the farmhouse is the first thing there.
+            yield return GetUp(m_WakeSpot.position);
             StopLying(m_WakeSpot.position, facing);
             InStockings();
             yield return Monologue((Dorothy, L("ch8_dor_gracious")));
@@ -286,6 +289,7 @@ namespace YBR.Narrative
             StartCoroutine(TheWateringBegins());
             yield return new WaitUntil(() => PlanarDistance(Player.position, m_Em.position) < 16f);
             yield return Face(m_Em, Player.position, 0.5f);
+            var henryComes = StartCoroutine(HenryComes());
             yield return Told("ch8_narr_em_out");
             yield return new WaitUntil(() => PlanarDistance(Player.position, m_Em.position) < 2.4f);
             Unmark(m_EmCabbages);
@@ -298,15 +302,20 @@ namespace YBR.Narrative
             // Her arms round the little girl: a page (N-187), then the words.
             yield return Pages(("ch8_page_em_hug", "N8_HugEm"));
             yield return Conversation((EmName, L("ch8_em_001")), (Dorothy, L("ch8_dor_oz")));
-            yield return new WaitForSeconds(2.6f);
+            yield return henryComes;
 
-            // Uncle Henry gets up off the milking stool and comes running from the cow, the pail left by her.
-            if (m_HenryAnimator != null && m_HenryStandUp > 0f)
-                yield return HenryStandsUp();
-            // He runs (N-185): the prologue's run, his clips played at its speed on his own legs, and a walk for the last two metres.
-            var byHer = Player.position + Vector3.right * 1.5f + Vector3.back * 0.7f;
+            // The last steps: beside her on his own side, the three of them a little ring, and a walk for the last two metres (N-185).
+            var toEm = Vector3.ProjectOnPlane(m_Em.position - Player.position, Vector3.up).normalized;
+            var side = Vector3.Cross(Vector3.up, toEm);
+            if (Vector3.Dot(m_Henry.position - Player.position, side) < 0f)
+                side = -side;
+            var byHer = Player.position + side * 1.3f + toEm * 0.4f;
+            // Not against the house or the barrel: the other side of her then.
+            if (Physics.CheckSphere(byHer + Vector3.up * 1.1f, 0.75f, ~0, QueryTriggerInteraction.Ignore))
+                byHer = Player.position - side * 1.3f + toEm * 0.4f;
             var run = Vector3.ProjectOnPlane(m_Henry.position - byHer, Vector3.up);
-            yield return WalkTo(m_Henry, byHer + run.normalized * Mathf.Min(2.2f, run.magnitude), Ch0Director.k_RunSpeed);
+            if (run.magnitude > 2.2f)
+                yield return WalkTo(m_Henry, byHer + run.normalized * 2.2f, Ch0Director.k_RunSpeed);
             yield return WalkTo(m_Henry, byHer, Ch0Director.k_WalkSpeed);
             yield return Face(m_Henry, Player.position, 0.4f);
             yield return Conversation((HenryName, L("ch8_henry_001")));
@@ -326,10 +335,10 @@ namespace YBR.Narrative
             foreach (var one in new[] { m_TalkEm, m_TalkHenry, m_PatToto })
                 one.enabled = false;
             m_Toto.Stay();
-            yield return WalkHerTo(m_HomeDoor.position + Vector3.forward * 0.9f, 0.2f, 3f);
             AudioDirector.PlayAt("SFX-11_door_open", m_HomeDoor.position, 0.4f);     // the farmhouse door, the prologue's (音效)
             if (m_HomeDoorLeaf != null)
-                StartCoroutine(RotateLocal(m_HomeDoorLeaf, Quaternion.Euler(0f, -75f, 0f) * m_HomeDoorLeaf.localRotation, 1.2f));
+                StartCoroutine(RotateLocal(m_HomeDoorLeaf, Quaternion.Euler(0f, -75f, 0f) * m_HomeDoorShut, 1.2f));
+            yield return WalkHerTo(m_HomeDoor.position + Vector3.forward * 0.45f, 0.15f, 3f);
             m_WindowLight.SetActive(true);
             if (m_WindowGlass != null && m_GlassLit != null)
                 m_WindowGlass.sharedMaterial = m_GlassLit;
@@ -339,12 +348,52 @@ namespace YBR.Narrative
 
         IEnumerator TheWateringBegins()
         {
+            // Out of the front door, which opens for her and shuts behind her.
+            m_HomeDoorShut = m_HomeDoorLeaf != null ? m_HomeDoorLeaf.localRotation : Quaternion.identity;
+            AudioDirector.PlayAt("SFX-11_door_open", m_HomeDoor.position, 0.35f);
+            if (m_HomeDoorLeaf != null)
+                yield return RotateLocal(m_HomeDoorLeaf, Quaternion.Euler(0f, -75f, 0f) * m_HomeDoorShut, 0.8f);
             var door = m_EmDoor.position;
             door.y = m_Em.position.y;
             m_Em.position = door;     // out of the house (her pivot is at her middle)
+            m_Em.rotation = Quaternion.LookRotation(Vector3.back);
+            if (m_HomeDoorLeaf != null)
+                StartCoroutine(ShutTheDoorAfter(1.6f));
             yield return WalkTo(m_Em, m_EmCabbages.position, 1.2f);
             yield return Face(m_Em, m_EmCabbages.position + Vector3.left * 2f, 0.4f);
             Effect("SFX-119", "SFX-18", m_Em.position, 0.4f);
+        }
+
+        Quaternion m_HomeDoorShut = Quaternion.identity;
+        bool m_Milking;
+
+        IEnumerator ShutTheDoorAfter(float seconds)
+        {
+            yield return new WaitForSeconds(seconds);
+            AudioDirector.PlayAt("SFX-11_door_close", m_HomeDoor.position, 0.3f);
+            yield return RotateLocal(m_HomeDoorLeaf, m_HomeDoorShut, 0.7f);
+        }
+
+        /// <summary>The milk in the pail, now and then, while he sits at the cow (音效's SFX-118); silent without it.</summary>
+        IEnumerator Milking()
+        {
+            var at = m_Henry.position;
+            while (m_Milking)
+            {
+                if (AudioDirector.Has("SFX-118"))
+                    AudioDirector.PlayAt("SFX-118", at, 0.35f);
+                yield return new WaitForSeconds(2.8f);
+            }
+        }
+
+        /// <summary>He hears Em, gets up off the stool and comes running, the pail left by the cow; he waits a few steps off before the house while she holds the little girl.</summary>
+        IEnumerator HenryComes()
+        {
+            m_Milking = false;
+            if (m_HenryAnimator != null && m_HenryStandUp > 0f)
+                yield return HenryStandsUp();
+            yield return WalkTo(m_Henry, m_HomeDoor.position + new Vector3(0.5f, 0f, -2.2f), Ch0Director.k_RunSpeed);
+            yield return Face(m_Henry, Player.position, 0.4f);
         }
 
         // ---- The end ----

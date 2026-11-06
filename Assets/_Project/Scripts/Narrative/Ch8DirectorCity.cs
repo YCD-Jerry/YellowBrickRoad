@@ -297,14 +297,14 @@ namespace YBR.Narrative
             m_TinFollower.MoveTo(m_ThroneDoor.position + new Vector3(1.8f, 0f, 4.2f), false);
             m_LionFollower.MoveTo(m_ThroneDoor.position + new Vector3(-2.2f, 0f, 3.6f), false);
             yield return WalkHerTo(m_ThroneDoor.position + Vector3.forward * 6f);
-            yield return WaitUntilOrTimeout(() => new[] { m_ScarecrowFollower, m_TinFollower, m_LionFollower }.All(f => f.HasArrived), 12f);
+            yield return WaitUntilOrTimeout(() => new[] { m_ScarecrowFollower, m_TinFollower, m_LionFollower }.All(f => f.HasArrived), 5f);
             yield return CloseThrone();
             m_ThroneBar.SetActive(true);
             Sound?.PlayMusic(null, 3f);
 
             yield return Told("ch8_narr_empty");
             yield return Monologue((Voice, L("ch8_voice_001")));
-            yield return Conversation((Dorothy, L("ch8_dor_where")));
+            yield return ConversationFacing(m_ThroneFront, (Dorothy, L("ch8_dor_where")));
             yield return Monologue((Voice, L("ch8_voice_002")));
             FollowHer();
             SetPlayerControl(true);
@@ -320,16 +320,16 @@ namespace YBR.Narrative
             m_TinFollower.MoveTo(m_ThroneStand.position + new Vector3(1.7f, 0f, 0.2f), false);
             m_LionFollower.MoveTo(m_ThroneStand.position + new Vector3(3.6f, 0f, -0.6f), false);
             m_Toto.MoveTo(m_ThroneStand.position + new Vector3(0.9f, 0f, -1.1f), false);
-            yield return WaitUntilOrTimeout(() => new[] { m_ScarecrowFollower, m_TinFollower, m_LionFollower }.All(f => f.HasArrived), 8f);
+            yield return WaitUntilOrTimeout(() => new[] { m_ScarecrowFollower, m_TinFollower, m_LionFollower }.All(f => f.HasArrived), 5f);
             StandAll();
             yield return Face(Player, m_ThroneFront.position + Vector3.forward, 0.3f);
-            yield return Conversation((Dorothy, L("ch8_dor_promise")));
+            yield return ConversationFacing(m_ThroneFront, (Dorothy, L("ch8_dor_promise")));
             yield return Monologue((Voice, L("ch8_voice_003")));
-            yield return Conversation((Dorothy, L("ch8_dor_kansas")), (ScarecrowName, L("ch8_sc_promise")), (TinName, L("ch8_tin_promise")), (LionName, L("ch8_lion_promise")));
+            yield return ConversationFacing(m_ThroneFront, (Dorothy, L("ch8_dor_kansas")), (ScarecrowName, L("ch8_sc_promise")), (TinName, L("ch8_tin_promise")), (LionName, L("ch8_lion_promise")));
             yield return Monologue((Voice, L("ch8_voice_004")));
-            yield return Conversation((Dorothy, L("ch8_dor_melted")));
+            yield return ConversationFacing(m_ThroneFront, (Dorothy, L("ch8_dor_melted")));
             yield return Monologue((Voice, L("ch8_voice_005")));
-            yield return Conversation((TinName, L("ch8_tin_angry")), (ScarecrowName, L("ch8_sc_angry")), (Dorothy, L("ch8_dor_keep")));
+            yield return ConversationFacing(m_ThroneFront, (TinName, L("ch8_tin_angry")), (ScarecrowName, L("ch8_sc_angry")), (Dorothy, L("ch8_dor_keep")));
 
             // The roar; Toto jumps away and the screen goes over (book XV).
             yield return Told("ch8_narr_roar");
@@ -404,13 +404,13 @@ namespace YBR.Narrative
 
         IEnumerator OpenThrone(float seconds = 2.8f)
         {
-            AudioDirector.PlayAt("SFX-24", m_ThroneDoor.position, 0.5f);
+            Effect("SFX-130", "SFX-24", m_ThroneDoor.position, 0.5f);
             yield return Swing(m_ThroneLeaves, 100f, seconds);
         }
 
         IEnumerator CloseThrone()
         {
-            AudioDirector.PlayAt("SFX-24", m_ThroneDoor.position, 0.4f);
+            Effect("SFX-131", "SFX-24", m_ThroneDoor.position, 0.4f);
             yield return Swing(m_ThroneLeaves, 0f, 2f);
         }
 
@@ -540,9 +540,9 @@ namespace YBR.Narrative
             yield return m_Hud.FadeTo(0f, 1.4f);
             yield return Told("ch8_narr_fire");
             Effect("SFX-113", "SFX-18", at, 0.6f);
-            for (float t = 0f; t < 8f; t += Time.deltaTime)
+            for (float t = 0f; t < 6f; t += Time.deltaTime)
             {
-                FillTheBag(Mathf.SmoothStep(0f, 1f, t / 8f));
+                FillTheBag(Mathf.SmoothStep(0f, 1f, t / 6f));
                 yield return null;
             }
             m_Fire.SetActive(false);
