@@ -216,10 +216,14 @@ namespace YBR.Narrative
         IEnumerator GoHome()
         {
             Ch8HomeAgain.Requested = true;
-            ChapterFlow.Load(ChapterFlow.Scenes[0]);
-            // Hold here while the farm loads: the stage stays saved as Home.
+            // Asked again until it takes (N-215): come back to this stage from the map or Continue, this runs while the loading screen is still
+            // finishing this scene, and LoadingScreen ignores a load asked for then; the director used to wait under the black for ever.
+            // Once the farm's load has started, the asks after it are ignored the same way, and the scene goes with this director in it.
             while (true)
-                yield return null;
+            {
+                ChapterFlow.Load(ChapterFlow.Scenes[0]);
+                yield return new WaitForSecondsRealtime(0.5f);
+            }
         }
 
         /// <summary>The homecoming on the prologue's farm: her stockings on, the evening light, and the last of the book.</summary>
