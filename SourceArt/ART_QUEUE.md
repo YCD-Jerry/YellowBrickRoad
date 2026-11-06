@@ -3387,7 +3387,7 @@ Start from the reference screenshot of the game (concept/ref/ART-320/ART-320_ref
 ```
 
 ### [ART-321] 第七章做工：擦锅用的干净锅（透明底）
-- 状态：**通过**（2026-11-07，第七章审）。交来的是 1568×1003，第七章在本地归一成 `concept/ART-321_ch7_pot_clean_v1n.png`（1600×1000，锅高 800 居中，alpha<8 清零），和 322 一起接进游戏。
+- 状态：**通过**（2026-11-07，第七章审）。交来的是 1568×1003，第七章在本地归一成 `concept/ART-321_ch7_pot_clean_v1n.png`（1600×1000，锅高 800 居中，alpha<8 清零），已接进 `Art/UI/Chores/T_Chore_PotClean.png`。
 - 用途：擦锅小游戏的底层。玩家拖抹布，擦过的地方露出这张干净的锅。
 - 输入：`concept/ref/ART-321/ART-321_ref_game_pot_clean.png`（游戏里这口锅擦干净的样子，形状、提手、铜色以它为准）。
 - 输出：`concept/ART-321_ch7_pot_clean_v1.png`，1600×1000，**透明底 PNG**（锅以外全透明，没有桌子、墙和影子）。通过后第七章接入 `Assets/_Project/Art/UI/Chores/T_Chore_PotClean.png`。
@@ -3398,7 +3398,7 @@ Start from the reference screenshot of the game (concept/ref/ART-321/ART-321_ref
 
 ### [ART-322] 第七章做工：同一口锅的脏样子（透明底，必须和 ART-321 完全重合）
 - 状态：**通过 v1**（2026-11-07，美术流水线审）：同一口锅，烟灰、油垢从口沿往下流，底部结垢，几处露铜。交来 1586×992；直接缩放到 1600×1000 后，和 321 v1n 的轮廓边框差 1 px，重合度 IoU 0.98。由第七章按约定把 321 的 alpha 套上去对齐后接入。
-- 状态：可以画了（2026-11-07，ART-321 已通过）。**底图用 `concept/ART-321_ch7_pot_clean_v1n.png`**（归一后的 1600×1000），不要用 v1。第七章会把 321 的 alpha 原样套到 322 上，所以颜色要画满到锅的边缘。
+- 状态：**通过**（2026-11-07，第七章和美术流水线都审过）。交来的是 1586×992；第七章把它裁到锅、缩放到 321 v1n 的锅框里，两张锅轮廓的重合度 0.98，再把边缘补满脏色、套上 321 的 alpha，存成 `concept/ART-322_ch7_pot_dirty_v1n.png`。左右各半的对照图：`docs/reviews/ch7-round8/chores_pot_halves.png`。三张已接进 `Art/UI/Chores/`。
 - 用途：擦锅小游戏的上层，被抹布擦掉。**轮廓、位置、大小必须和 ART-321 一像素不差**，只是表面脏，否则擦开时会对不上。
 - 输入：通过的 `concept/ART-321_ch7_pot_clean_v1.png`（直接在它上面改）；脏的程度参考游戏截图 `concept/ref/ART-322/ART-322_ref_game_pot_dirty.png`。
 - 输出：`concept/ART-322_ch7_pot_dirty_v1.png`，1600×1000，透明底 PNG，alpha 和 ART-321 相同。通过后接入 `Assets/_Project/Art/UI/Chores/T_Chore_PotDirty.png`。
@@ -3408,7 +3408,7 @@ Edit the approved clean pot image (concept/ART-321_ch7_pot_clean_v1.png) without
 ```
 
 ### [ART-323] 第七章做工：抹布（透明底）
-- 状态：**通过**（2026-11-07，第七章审）。交来的是 1448×1086，第七章在本地归一成 `concept/ART-323_ch7_rag_v1n.png`（600×450），和 322 一起接进游戏。
+- 状态：**通过**（2026-11-07，第七章审）。交来的是 1448×1086，第七章在本地归一成 `concept/ART-323_ch7_rag_v1n.png`（600×450），已接进 `Art/UI/Chores/T_Chore_Rag.png`。
 - 用途：擦锅时跟着鼠标走的抹布。
 - 输入：风格参考 ART-321 的锅。
 - 输出：`concept/ART-323_ch7_rag_v1.png`，600×450，透明底 PNG。通过后接入 `Assets/_Project/Art/UI/Chores/T_Chore_Rag.png`。
@@ -3482,6 +3482,11 @@ Outpaint only, 3648x1024 PNG (about 32:9). Start from concept/ref/ART-329/ART-32
 ```
 
 ### [ART-330] 旅程地图背景，全新 3:2，纸占正中 16:9（总指挥令 N-210，替代 ART-329）
+- 状态：**通过 v1**（2026-11-07，美术流水线审）：一张空白羊皮纸，四周是夜空。卷边、旋涡纹和夜空颜色都和原来的 UI_MapPaper 一致，纸上没有字。交来的是 1536×1024（不是 2400×1600），比例仍是 3:2，分辨率和原来的地图背景一样。
+  - **纸的位置**（在 1536×1024 里量，按像素颜色测）：撕边的一般位置是左 x 168、右 x 1370、上 y 135、下 y 862，纸宽 1202、高 727，约 1.65:1，比 16:9 略高。四个卷角伸得更远，大约到 x 155–1388、y 120–880。纸的中心在 (769, 498)，比整图中心高 14 px。
+  - **纸里的 16:9 区域**：x 168–1370、y 151–827（1202×676），按钮和章节圆图放在这块里不会出纸。
+  - 换成 0–1 坐标：纸 x 0.109–0.892、y 0.132–0.842；16:9 区域 y 0.147–0.808。
+  - 交给 Sonnet 接入。
 - 状态：已下单（2026-11-07，美术流水线）。
 - 用户原话：「大地图背后的那张背景图片，你让 ChatGPT 生成一版全新的吧，要按照3:2来，但是那个纸只占中间16:9的那一小块。」
 - 输入（`concept/ref/ART-330/`）：`_ref_map_page_in_game.jpg` 是现在游戏里的地图页，纸上要放的东西都在这张图里；`_ref_map_paper_style.png` 是现在的地图背景，照它的画风画。
