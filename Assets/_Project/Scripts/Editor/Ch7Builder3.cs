@@ -504,8 +504,20 @@ namespace YBR.EditorTools
 
             // ---- The people of the yard ----
             var yardPeople = new List<Transform>();
+            // N-198: six who don't look alike: their heights, and the yellow of their clothes from lemon to ochre and rust (the first three are the tinsmiths of the repair page).
+            var yardLooks = new[]
+            {
+                (1.62f, "Lemon", new Color(1f, 1f, 0.82f)), (1.74f, "Ochre", new Color(0.95f, 0.78f, 0.55f)), (1.55f, "Moss", new Color(0.72f, 0.84f, 0.5f)),
+                (1.68f, "Rust", new Color(1f, 0.74f, 0.6f)), (1.58f, "Pale", new Color(1f, 1f, 1f)), (1.71f, "Dust", new Color(0.85f, 0.82f, 0.74f)),
+            };
+            int yardIndex = 0;
             foreach (var (x, z, yaw) in new[] { (-214f, 2f, 90f), (-214f, -2f, 90f), (-209f, -9f, 0f), (-192f, 8f, 270f), (-194f, 10.5f, 200f), (-216f, -9f, 60f) })
-                yardPeople.Add(Ch7Winkie("YardWinkie", castle, new Vector3(x, 0f, z), yaw));
+            {
+                var (height, tag, tint) = yardLooks[yardIndex++];
+                var yardWinkie = Ch7Winkie("YardWinkie", castle, new Vector3(x, 0f, z), yaw, height);
+                Ch7Dye(yardWinkie, tag, tint);
+                yardPeople.Add(yardWinkie);
+            }
             SetArray(director, "m_YardWinkies", yardPeople.Cast<Object>().ToArray());
 
             // ---- The Witch (Tripo, 1.3 m): small, an umbrella, one good eye (her right is painted blind) ----

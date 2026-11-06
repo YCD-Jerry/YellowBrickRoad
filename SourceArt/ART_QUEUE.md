@@ -3413,3 +3413,23 @@ Edit the approved clean pot image (concept/ART-321_ch7_pot_clean_v1.png) without
 ```text
 A small folded kitchen rag of coarse off-white linen, a little worn and damp at one corner, a faint grey stain, slightly crumpled as if held in a hand, seen from slightly above. Same soft storybook game rendering and warm light as the copper pot (concept/ART-321). Only the rag: transparent background (alpha), no shadow, no text. 600x450, centred, about 80% of the width.
 ```
+
+### [ART-324] 第七章旁白 v2：温基铁匠修铁皮人（N7_Smith，N-198 / N-200 重画）
+- 状态：已下单（2026-11-07，第七章）。旧图（ART-279）用户退回：人像飘在空中、三个温基人一模一样、头被上沿切掉。
+- 字幕：`ch7_page_smith`（原著 XII–XIII：温基人里最好的铁匠修了三天四夜，把他敲直、焊好、擦亮）。
+- 输入：底图 `concept/ref/ART-324/ART-324_ref_base.png`（游戏截图：城堡院子，桌上是摔坏的铁皮人，三个温基人，多萝西和托托在左边看）；人物 `concept/ref/ART-324/ART-324_ref_cast.png`（3D 模型原样：三个温基人高矮和衣服颜色各不相同，橄榄绿、浅黄、赭黄）；铁皮人、多萝西、托托另见 `concept/ref/ART-325/ART-325_ref_cast.png`。
+- 输出：`concept/ART-324_ch7_smith_v2.png`，1536×1024。通过后告诉第七章，接入 `Art/Narration/N7_Smith.png`。审图：美术流水线。
+
+```text
+Start from the reference screenshot of the game (concept/ref/ART-324/ART-324_ref_base.png): keep its place (the Witch's yellow stone castle yard), its warm daylight and colours and its camera, finished as a clean, sharp high-resolution illustration in the same rendering as the game, no more saturated than the screenshot. Every character must look exactly like their 3D model in the screenshots and in concept/ref/ART-324/ART-324_ref_cast.png and concept/ref/ART-325/ART-325_ref_cast.png: the three Winkies are three different men, one tall in ochre, one short in olive green, one in pale yellow, each with the same patched clothes and soft cap as the model, not three copies. The Tin Woodman lies dented and bent on the wooden table; the three Winkie tinsmiths work on him with small hammers and tongs, one straightening his arm, one tapping a dent, one holding a solder iron. Dorothy (blue gingham dress, pink sunbonnet, as the model) and Toto (small black shaggy dog, as the model) watch from the left. Everyone stands with both feet on the stone floor; nobody floats or crouches in the air. Leave clear sky or wall above every head: no head, hat or raised hammer may touch the top edge. Layout for the caption: faces above y 550, feet above y 670, only floor below y 690. 1536x1024, no text.
+```
+
+### [ART-325] 第七章旁白 v2：迷路（N7_Lost，N-200 重画）
+- 状态：已下单（2026-11-07，第七章）。旧图（ART-280）的金帽画成了鸭舌帽，多萝西的头发和 3D 模型不符。
+- 字幕：`ch7_page_lost`（原著 XIV：朝太阳升起的方向走了好几天，翡翠城一直没出现，草越来越高，大家又累又迷了路）。
+- 输入：底图 `concept/ref/ART-325/ART-325_ref_base.png`（游戏截图：五人在城堡东边的旷野）；人物 `concept/ref/ART-325/ART-325_ref_cast.png`（3D 模型原样，右起：戴遮阳帽的多萝西、戴金帽的多萝西、托托、稻草人、铁皮人、狮子）；**金帽** `concept/ref/ART-325/ART-325_ref_cap_front.png`、`_cap_quarter.png`、`_dorothy_cap_full.png`（金色圆顶帽，一圈红宝石和白钻，侧面一片金色羽翼，顶上一颗金珠；截图上脸上的白斑是渲染瑕疵，别画）。
+- 输出：`concept/ART-325_ch7_lost_v2.png`，1536×1024。通过后接入 `Art/Narration/N7_Lost.png`。审图：美术流水线。
+
+```text
+Start from the reference screenshot of the game (concept/ref/ART-325/ART-325_ref_base.png): keep its camera and the five of them where they stand, but turn the bare ground into a wide prairie of tall green-gold grass reaching the Lion's chest, under a hazy afternoon sky, with no road and no city anywhere: they are lost. Finished as a clean, sharp high-resolution illustration in the same rendering as the game, no more saturated than the screenshot. Every character must look exactly like their 3D model in concept/ref/ART-325/ART-325_ref_cast.png. Dorothy wears the Golden Cap exactly as in concept/ref/ART-325/ART-325_ref_cap_front.png and _cap_quarter.png: a domed cap of polished gold with a band of red rubies and white diamonds, a golden wing on its side and a small gold knob on top, faintly glowing, clearly a magic thing; NOT a baseball cap, NOT a newsboy cap, NOT a crown of points. Her auburn hair is loose curls tied at the nape with a white ribbon, as the model (ignore the white specks on her face in the screenshots: render errors). She looks tired and unsure; the Scarecrow scratches his head, the Tin Woodman looks around, the Lion lies down in the grass, Toto looks up at Dorothy. Leave sky above every head. Layout for the caption: faces above y 550, feet above y 670, only grass below y 690. 1536x1024, no text.
+```

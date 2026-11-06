@@ -43,8 +43,32 @@ namespace YBR.EditorTools
 
         const float k_WinkieHeight = 1.65f, k_MonkeyHeight = 1.2f;
 
-        static Transform Ch7Winkie(string name, Transform parent, Vector3 feet, float yaw) =>
-            Ch7Figure(name, parent, feet, yaw, k_WinkieHeight, k_WinkieHeight, "Winkie/SK_Winkie");
+        static Transform Ch7Winkie(string name, Transform parent, Vector3 feet, float yaw, float height = k_WinkieHeight) =>
+            Ch7Figure(name, parent, feet, yaw, height, k_WinkieHeight, "Winkie/SK_Winkie");
+
+        /// <summary>
+        /// N-198: one Tripo Winkie, so the yard's people are told apart by height and by their clothes' dye: the same texture under a tint, a material per look
+        /// (Graybox/Materials/M_Winkie_{tag}).
+        /// </summary>
+        static void Ch7Dye(Transform figure, string tag, Color tint)
+        {
+            foreach (var skin in figure.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                var looks = skin.sharedMaterials;
+                for (int i = 0; i < looks.Length; i++)
+                {
+                    if (looks[i] == null || !looks[i].name.StartsWith("M_Winkie"))
+                        continue;
+                    var dyed = Mat($"M_Winkie_{tag}", Color.white);
+                    dyed.shader = looks[i].shader;
+                    dyed.CopyPropertiesFromMaterial(looks[i]);
+                    dyed.SetColor("_BaseColor", tint);
+                    EditorUtility.SetDirty(dyed);
+                    looks[i] = dyed;
+                }
+                skin.sharedMaterials = looks;
+            }
+        }
 
         static Transform Ch7Person(string name, Transform parent, Vector3 feet, float yaw, float height, string body, string head)
         {
