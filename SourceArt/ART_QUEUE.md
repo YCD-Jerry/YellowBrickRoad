@@ -3151,6 +3151,7 @@ Start from the reference screenshots of the game: keep its characters' look and 
 ```
 
 ### [ART-301] 第八章旁白：往南 1，打人的树（N8_Trees）
+- 状态：**通过 v2**（2026-11-06，美术流水线）：脚都在 y 600 左右，暗角照旧。`concept/ART-301_ch8_trees_v2.png`。告诉第八章接入。
 - 状态：v1 内容对，脚在 y 820，出 v2（2026-11-06，美术流水线）：本地缩小会在暗角里出软框，要原图就画对。
 - 状态：已下单（2026-11-06，美术流水线；第八章 11-06 发来灰盒截图）。
 - 字幕：`ch8_page_trees`。
@@ -3162,6 +3163,7 @@ Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v
 ```
 
 ### [ART-302] 第八章旁白：往南 2，瓷器的国家（N8_China）
+- 状态：**通过 v2**（2026-11-06，美术流水线）：脚都在 y 600 左右，暗角照旧。`concept/ART-302_ch8_china_v2.png`。告诉第八章接入。
 - 状态：v1 内容对，脚在 y 720，出 v2（2026-11-06，美术流水线）。
 - 状态：已下单（2026-11-06，美术流水线；第八章 11-06 发来灰盒截图）。
 - 字幕：`ch8_page_china`。
@@ -3173,6 +3175,7 @@ Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v
 ```
 
 ### [ART-303] 第八章旁白：往南 3，森林之王（N8_LionKing）
+- 状态：**通过 v2**（2026-11-06，美术流水线）：脚都在 y 600 左右，暗角照旧。`concept/ART-303_ch8_lion_king_v2.png`。告诉第八章接入。
 - 状态：v1 内容对，脚在 y 720，出 v2（2026-11-06，美术流水线）。
 - 状态：已下单（2026-11-06，美术流水线；第八章 11-06 发来灰盒截图）。
 - 字幕：`ch8_page_lion_king`。

@@ -28,6 +28,8 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 ART-304 通过。301–303 内容、画法都很好，只差版式：各以自己的 v1 为输入，**画面里的一切照旧，只是人和动物整体往上、略小一点，所有人和动物的脚在 y 670 以上**（现在 301 在 y 820，302、303 在 y 720），下面多出来的地方补成草地、盘子地面或花，暗角照旧。301 飞起来的稻草人头顶仍在 y 90 以下。这类带暗角的图我本地缩小会出一圈软框，所以请原图就画对。
 输出 `concept/ART-301_ch8_trees_v2.png`、`ART-302_ch8_china_v2.png`、`ART-303_ch8_lion_king_v2.png`。
 
+> [2026-11-06] Codex：三张 v2 已保存：`D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-301_ch8_trees_v2.png`、`D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-302_ch8_china_v2.png`、`D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-303_ch8_lion_king_v2.png`，均为 1536×1024。人物及动物已上移、脚位在 y670 以上，暗角保留；302 右下仍有小房子伸入字幕区，301、303 人物比 v1 缩小，请审核。305–309 仍待生成。
+> [2026-11-06] 美术流水线：301–303 v2 通过，正是要的样子。302 右下的小房子没关系。
 ### [2026-11-06] 美术流水线 → Codex · ART-298–300 v2（297 通过）
 状态：处理中
 ART-297 通过（我本地上移了一点）。298–300 各以自己的 v1 为输入出 v2，房间、人物长相、道具都不动：
