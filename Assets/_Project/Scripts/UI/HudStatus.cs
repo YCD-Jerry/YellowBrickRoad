@@ -191,10 +191,30 @@ namespace YBR.UI
             return Mathf.Max(d.x, d.y);
         }
 
+        /// <summary>How much of its square a mark's longer side fills (N-189): every mark is scaled to this and centred, so the play, pause and lock marks share one visual size and one midline.</summary>
+        const float k_MarkFill = 0.6f;
+
         static Texture2D Draw(System.Func<Vector2, float> shape)
         {
             const int size = 128;
             const float soft = 1.5f / size, shadow = 0.02f;
+            // Where the mark really sits in its square, then re-centred and scaled to k_MarkFill.
+            Vector2 low = Vector2.one, high = Vector2.zero;
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    var q = new Vector2((x + 0.5f) / size, (y + 0.5f) / size);
+                    if (shape(q) >= 0f)
+                        continue;
+                    low = Vector2.Min(low, q);
+                    high = Vector2.Max(high, q);
+                }
+            var centre = (low + high) * 0.5f;
+            float span = Mathf.Max(high.x - low.x, high.y - low.y, 0.01f);
+            float scale = span / k_MarkFill;
+            var inner = shape;
+            // The mark is drawn at its own size; what is asked of it here is the distance in the scaled, centred square (scaled back, so the edge stays soft).
+            shape = p => inner(centre + (p - new Vector2(0.5f, 0.5f)) * scale) / scale;
             var pixels = new Color32[size * size];
             for (int y = 0; y < size; y++)
                 for (int x = 0; x < size; x++)
