@@ -32,3 +32,4 @@
 - [No disk swap of an open scene](no-disk-swap-of-open-scene.md) — never git checkout or copy a .unity while it is open: modal reload dialog; hand_back first, restore, then Refresh
 - [Own _wip folder, no chained run](own-wip-folder-no-chained-run.md) — helper scripts in a folder only you use; read a Write or patch result before starting what depends on it
 - [Heredocs eat backslashes](heredoc-eats-backslashes.md) — Git Bash heredocs collapse a double backslash to one; write files with backslash escapes via the Write tool
+- [No 3D hugs, align like Apple](no-3d-hugs-align-like-apple.md) — hugs become narration images; all buttons aligned per Apple HIG (user 2026-11-06)
