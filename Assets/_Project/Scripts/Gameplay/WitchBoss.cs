@@ -32,6 +32,9 @@ namespace YBR.Gameplay
         bool m_Ready;
 
         public Move Current { get; private set; }
+
+        /// <summary>Seconds into the current move.</summary>
+        public float Since => m_T;
         public bool Running { get; private set; }
 
         /// <summary>She was caught by this move.</summary>

@@ -194,18 +194,22 @@ namespace YBR.Narrative
             yield return Conversation((WitchName, L("ch7_witch_see")), (Dorothy, L("ch7_dor_sorry")), (WitchName, L("ch7_witch_know")), (Dorothy, L("ch7_dor_how")), (WitchName, L("ch7_witch_melt")));
             StopCoroutine(brightest);
             var start = m_Witch.localScale;
+            var standing = m_Witch.position;
             AudioDirector.PlayAt("SFX-102", m_Witch.position + Vector3.up * 0.5f, 1f);
             m_Puddle.SetActive(true);
-            m_Puddle.transform.position = new Vector3(m_Witch.position.x, 0.02f, m_Witch.position.z);
-            m_Puddle.transform.localScale = new Vector3(0.1f, 0.02f, 0.1f);
+            m_Puddle.transform.position = new Vector3(m_Witch.position.x, 0.005f, m_Witch.position.z);
+            m_Puddle.transform.localScale = new Vector3(0.1f, 0.005f, 0.1f);
             for (float t = 0f; t < 3.2f; t += Time.deltaTime)
             {
                 float k = Mathf.Clamp01(t / 3.2f);
-                m_Witch.localScale = new Vector3(start.x * (1f + 0.3f * k), start.y * (1f - k * 0.97f), start.z * (1f + 0.3f * k));
-                m_Puddle.transform.localScale = new Vector3(0.1f + 1.6f * k, 0.02f, 0.1f + 1.6f * k);
+                // She grows smaller and sinks into the water spreading round her: nothing else.
+                m_Witch.localScale = start * (1f - 0.7f * k);
+                m_Witch.position = standing + Vector3.down * (0.45f * k * k);
+                m_Puddle.transform.localScale = new Vector3(0.1f + 1.6f * k, 0.005f, 0.1f + 1.6f * k);
                 yield return null;
             }
             m_Witch.gameObject.SetActive(false);
+            m_Witch.position = standing;
             m_WitchClothes.SetActive(true);
             Sound?.PlayMusic(k_VictoryTune, 2f);
             m_WitchClothes.transform.position = new Vector3(m_Witch.position.x, 0.1f, m_Witch.position.z);

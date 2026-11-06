@@ -1,0 +1,6 @@
+avatar True, controller StoryFigure, capsule True, kinematic True, eye height 1.17
+idle: mesh y -0.01 to 1.28, fist (0.15, 0.73, 0.06), hand (0.15, 0.73, 0.06)
+walk 1.03 s
+05_umbrella_wound: mesh y -0.01 to 1.28, fist (0.15, 1.14, 0.16), hand (0.15, 1.14, 0.16)
+06_umbrella_half: mesh y -0.01 to 1.28, fist (0.15, 1.02, 0.22), hand (0.15, 1.02, 0.22)
+07_umbrella_struck: mesh y -0.01 to 1.28, fist (0.15, 0.76, 0.13), hand (0.15, 0.76, 0.13)
