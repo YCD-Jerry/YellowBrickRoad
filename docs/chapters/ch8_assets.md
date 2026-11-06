@@ -40,7 +40,7 @@
 | 3 | `SM_Barn`：牲口棚和围栏（barnyard） | XXIII | 要 | 8×6×5（实际 9×7，双坡脊高 5.74）；🟡 建模 v2 按 ART-294 重做（红竖板、暖棕木饰、东山墙一对板门；没有窗户，`BarnGlass` 去掉），含围栏 `SM_BarnFence`（方桩、三道板），QA 过，等 Unity 导入 |
 | 4 | `SM_GlindaThrone`：红宝石宝座；城堡大厅；通向沙漠的露台（栏杆、地砖） | XXIII | 要 | 见灰盒；🟡 建模按 ART-293 做完：`SM_GlindaThrone`（台阶 + 红宝石宝座，放 `Q(0, 14.6)`）、`SM_GlindaHall`（大厅，`Q(0, 0)`）、`SM_GlindaTerrace`（露台，`Q(0, 0)`），QA 过，等 Unity 导入，见 `docs/reviews/ch8-glinda` |
 | 5 | `SM_GlindaCastle` 外观：红色，在沙漠边上 | XIX、XXIII | 要 | 见灰盒；🟡 建模做完（主楼、双塔、门廊、西拱门、旗幡、两扇门 `DoorL`/`DoorR`），放 `Q(0, 0)`，QA 过，等 Unity 导入 |
-| 6 | 戏法四件：`SM_TrickHead`（纸糊大头，层层纸，画的脸，线和铁丝）、`SM_TrickLady`（裙子和面具在架子上）、`SM_TrickBeast`（兽皮缝起来，木条撑着）、`SM_TrickFire`（棉花球，吊着） | XV | 要（大头可直接参考第六章的头） | 见灰盒 |
+| 6 | 戏法四件：`SM_TrickHead`（纸糊大头，层层纸，画的脸，线和铁丝）、`SM_TrickLady`（裙子和面具在架子上）、`SM_TrickBeast`（兽皮缝起来，木条撑着）、`SM_TrickFire`（棉花球，吊着） | XV | 要（大头可直接参考第六章的头） | 见灰盒；🟡 建模按 ART-296 v2 做完：火球（棉花、铜灯、绳、火苗）、美人（脚架、面具、裙子）、大头的小车（线轴、滑轮、摇把、线，头用第六章的 `SM_OZ_GreatHead2` 0.32 倍放在车上，`Ch8Builder` 的 `Find` 要改名）、怪兽（犀牛头、五眼、五臂、五腿、编筐身子、兽皮羊毛），QA 过，等 Unity 导入，见 `docs/reviews/ch8-tricks` |
 | 7 | 三份礼物：`SM_Pins`（稻草人头上一簇针和大头针）、`SM_TinPatch`（胸口方补丁，焊痕）、`SM_SilkHeart`（绸子心，只在图里，可不做）、`SM_GreenBottle`（方绿瓶）、`SM_GoldDish`（绿金色碟，刻花） | XVI | 否 | 挂点见 `Ch8Builder` |
 | 8 | 缝绸子的桌子和三卷绸 `SM_SilkStrips`、奥兹的窗边椅子 | XVII | 否 | 桌 1.6×0.8×0.8 |
 | 9 | 卷心菜田 `SM_Cabbage`（几种）、水壶 `SM_WateringCan`、挤奶凳和桶、奶牛（先找 CC0） | XXIV | 否 | |

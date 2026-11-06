@@ -40,8 +40,7 @@ try {
   var boxes = new System.Collections.Generic.HashSet<string> { "WallSouthL", "WallSouthR", "OverDoor", "WallNorth", "WallEast", "WallWestS", "WallWestN", "OverArch", "Roof",
     "TowerS", "TowerE", "TerraceFloor", "RailWest", "RailSouth", "RailNorth", "RubyThrone" };
   foreach (var r in quad.GetComponentsInChildren<UnityEngine.Renderer>(true)) if (r.enabled && boxes.Contains(r.name)) { r.enabled = false; hidden.Add(r); }
-  info += "hid " + hidden.Count + " graybox renderers
-";
+  info += "hid " + hidden.Count + " graybox renderers\n";
   const string dir = "Assets/_Project/Art/Environment/Ch8/";
   var castle = Put(dir + "SM_GlindaCastle.fbx", Q(0f, 0f));
   Put(dir + "SM_GlindaHall.fbx", Q(0f, 0f));
@@ -59,10 +58,8 @@ try {
   Shot("hall_west", Q(4f, 9f, 1.7f), Q(-7.7f, 6.4f, 3f), 55f);
   // The doors open into the hall.
   var dl = castle.transform.Find("DoorL"); var dr = castle.transform.Find("DoorR");
-  if (dl) dl.localRotation = UnityEngine.Quaternion.Euler(0f, -85f, 0f); else info += "no DoorL
-";
-  if (dr) dr.localRotation = UnityEngine.Quaternion.Euler(0f, 85f, 0f); else info += "no DoorR
-";
+  if (dl) dl.localRotation = UnityEngine.Quaternion.Euler(0f, -85f, 0f); else info += "no DoorL\n";
+  if (dr) dr.localRotation = UnityEngine.Quaternion.Euler(0f, 85f, 0f); else info += "no DoorR\n";
   Shot("doors_open", Q(0f, -7f, 1.7f), Q(0f, 8f, 2f), 50f);
   Shot("doors_inside", Q(2.5f, 5f, 1.7f), Q(-1f, 0.3f, 2f), 55f);
 } finally {
