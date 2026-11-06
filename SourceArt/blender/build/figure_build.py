@@ -45,6 +45,9 @@ FIGURES = {
     "DorothyOz": ("dorothy14_oz", 1.45, "Dorothy", None),
     # Chapter 8: she lost the silver shoes in the desert and comes home in her stockings. The same dress and rig; slim_feet below.
     "DorothyStockings": ("dorothy14_oz", 1.45, "Dorothy", None),
+    # N-175 (2026-11-06): the same two without the sunbonnet, hair in its place, for the Golden Cap (figure_barehead.py).
+    "DorothyBareHead": ("dorothy14_oz", 1.45, "Dorothy", None),
+    "DorothyStockingsBareHead": ("dorothy14_oz", 1.45, "Dorothy", None),
     # ART-189: the same girl in Kansas (faded grey-rose print dress, old boots, braids, no bonnet) for the prologue;
     # her own Tripo model since the bonnet of the other one is fused to the head. Skirt bones as for the others.
     "DorothyKansas": ("dorothy_kansas_v2", 1.45, "Dorothy", None),   # ART-189 v2 (2026-10-29): hair tied at the nape, apron; v1 had braids
@@ -817,8 +820,16 @@ def build(root, only=None):
             print(f"[figure_build] {name}: skirt re-weighted, {n} vertices, waist {waist:.3f} m, hem {hem:.3f} m")
             if name == "DorothyKansas":
                 tuck_hidden_cloth(body)
-            if name == "DorothyStockings":
+            if name.startswith("DorothyStockings"):
                 slim_feet(armature, body)
+            if name.endswith("BareHead"):
+                data = os.path.join(root, "SourceArt", "tripo", "dorothy_barehead")
+                if not os.path.isfile(os.path.join(data, "graft.npz")):
+                    print(f"[figure_build] {name}: no hair data in SourceArt/tripo/dorothy_barehead yet, skipped")
+                    continue
+                sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+                import figure_barehead
+                figure_barehead.bare_head(armature, body, data)
         if name == "WingedMonkey":
             # The commander, 2026-11-06: Tripo rigged only the body, so the wings went with the arms. Their own bones (figure_wings.py; WingBeat.cs moves them).
             sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
