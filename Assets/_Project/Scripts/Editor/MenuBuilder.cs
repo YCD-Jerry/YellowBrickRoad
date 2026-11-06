@@ -265,6 +265,12 @@ namespace YBR.EditorTools
             Solid("Night", map.transform, new Color(0.09f, 0.1f, 0.16f));
             // N-190: Codex's journey paper on a starry night (ART-080) fitted whole, never cropped, never stretched; what the
             // screen has left over is the night behind it.
+            // Behind it the same picture the old way (covering the screen, dark), so the room beside the paper is its own starry night
+            // and not a flat colour.
+            var backdrop = Picture("Backdrop", map.transform, "UI_MapPaper", new Color(0.17f, 0.18f, 0.32f, 1f));
+            var backdropFit = backdrop.gameObject.AddComponent<AspectRatioFitter>();
+            backdropFit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            backdropFit.aspectRatio = 1536f / 1024f;
             var sheet = Stretch(Rect("Sheet", map.transform), Vector2.zero, Vector2.one);
             var fitter = sheet.gameObject.AddComponent<AspectRatioFitter>();
             fitter.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
