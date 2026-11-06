@@ -12,13 +12,63 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: C7_Ashes
+    second: {fileID: 2100000, guid: 11536f48b19bf2c4eba30c8382f8cf68, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C7_Banner
+    second: {fileID: 2100000, guid: b431c98ad09f474439a73beaa9f8ee48, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C7_Bark
+    second: {fileID: 2100000, guid: c62b4a877bdba3c4f9f7c6ceeee6b3f7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C7_Beam
+    second: {fileID: 2100000, guid: 67bc80ded2aa3ec44b071d22877f528a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C7_Blanket
+    second: {fileID: 2100000, guid: 23d4a9619b6854340842e12b4aa5c5c3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C7_Board
+    second: {fileID: 2100000, guid: ef93cd24580c7bf4386d9ab2157a8ac0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: C7_Brass
     second: {fileID: 2100000, guid: 3b6307f6280fa49478fe62208969dde1, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: C7_Bread
+    second: {fileID: 2100000, guid: eec44bc334ab2dc41b68e3ee4785b8ac, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C7_Broom
+    second: {fileID: 2100000, guid: 4573e8c8281a5ba448fb7aa50324bfa2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C7_Clay
+    second: {fileID: 2100000, guid: 6f0b5c0792aa1684aa9226f34cb157e7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: C7_Cloth
     second: {fileID: 2100000, guid: a129cc585a7599b429354c1fdaf482b9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C7_Copper
+    second: {fileID: 2100000, guid: 83779ec5fcc1b454796345b32aad379f, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -32,8 +82,18 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: C7_Dust
+    second: {fileID: 2100000, guid: d6964daaf03d8ac4bbec037a223405a5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: C7_Ebony
     second: {fileID: 2100000, guid: b40ff4ad5724aaa4fafee1cd154b1554, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C7_Ember
+    second: {fileID: 2100000, guid: 72c72a11720e0d043b57ea464fbf57c8, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -42,8 +102,43 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: C7_Flag_A
+    second: {fileID: 2100000, guid: 18228425f5d8c344cb115ecff08a4f76, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C7_Flag_B
+    second: {fileID: 2100000, guid: 41cc3b959293fdf419e8ae2689235a5f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C7_Flag_C
+    second: {fileID: 2100000, guid: ba42b7a97aa4d0b4f9331bd8867c4a12, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C7_Floor_A
+    second: {fileID: 2100000, guid: b989f82fae10ab441bccd33bbb9f37fd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C7_Floor_B
+    second: {fileID: 2100000, guid: 3dd527e51dd6e6f4395684139c1a9d76, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: C7_Fur
     second: {fileID: 2100000, guid: 7a8085bc6de6fb348a31bf9327577e33, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C7_GateIron
+    second: {fileID: 2100000, guid: 298ead23c25956f43be5cdd50a664c9c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C7_GateWood
+    second: {fileID: 2100000, guid: 03f67ff774c9b8944b9d1aa8944d138f, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -57,6 +152,16 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: C7_Grime
+    second: {fileID: 2100000, guid: 61e37e6ac113d924daf31a3730defff2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C7_Inside
+    second: {fileID: 2100000, guid: c3abbcb7982fc4c45bb78ec123037ec1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: C7_Iron
     second: {fileID: 2100000, guid: 8b68a32730cf10e45910feb83e5552ea, type: 2}
   - first:
@@ -67,13 +172,38 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: C7_Linen
+    second: {fileID: 2100000, guid: f696f7dd02f3420419d7fe2b2b44585a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C7_LogEnd
+    second: {fileID: 2100000, guid: 2562bdec52c16f641aa2ff697ab1316c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C7_Mortar
+    second: {fileID: 2100000, guid: 40c37c5e88d91214fbd47da121c47816, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: C7_Oak
     second: {fileID: 2100000, guid: 05fcc3b80410790478fa91f54d0d0a5a, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: C7_OldStraw
+    second: {fileID: 2100000, guid: 5d4798f838a23144fa2afb9ee62badee, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: C7_Rag
     second: {fileID: 2100000, guid: 58d41b27d5addff4c919be9443529d36, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C7_Roof
+    second: {fileID: 2100000, guid: 73611f1811d236f4f9d260de71c9ee77, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -84,6 +214,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: C7_Ruby
     second: {fileID: 2100000, guid: 4cf3e58ceb7e24d4eb990889cb47331d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C7_Shadow
+    second: {fileID: 2100000, guid: d4e55666790b0c24ebb45304eac338a0, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -102,6 +237,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: C7_Soot
+    second: {fileID: 2100000, guid: 39d7a5f5a9a330c489f63952c3308574, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: C7_Steel
     second: {fileID: 2100000, guid: fb4985cbb6d43414a80ba8fb6b557ef9, type: 2}
   - first:
@@ -112,6 +252,26 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: C7_Stone_A
+    second: {fileID: 2100000, guid: 0dfcfcdb90a8a4547934f0fbc3411abd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C7_Stone_B
+    second: {fileID: 2100000, guid: 3777806837df2a84ca03fa04ea5952e8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C7_Stone_C
+    second: {fileID: 2100000, guid: 8a09579f186ed7640b922209797428ca, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C7_StoveIron
+    second: {fileID: 2100000, guid: 20f6713b83cc7ee46a08e6ebaa972912, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: C7_Straw
     second: {fileID: 2100000, guid: 896b27375844dbd4aadffb6cdb494243, type: 2}
   - first:
@@ -119,6 +279,21 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: C7_StrawDark
     second: {fileID: 2100000, guid: b4afb12da752357488df3d73d30da9da, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C7_Tile
+    second: {fileID: 2100000, guid: fb2a3c2625ea1ae4aa3ffe2c2a3764d2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C7_TileGold
+    second: {fileID: 2100000, guid: 5dd6b683f4a96534987ab27470db0abb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C7_Water
+    second: {fileID: 2100000, guid: 4eafcb28f24ba804a9d10c0bb507bd0f, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
