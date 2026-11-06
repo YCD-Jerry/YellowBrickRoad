@@ -218,6 +218,9 @@ namespace YBR.Narrative
             {
                 m_LionAgent.enabled = false;
                 m_LionFollower.enabled = false;
+                // Not there at all until he springs out, colliders and all (N-183, the user, 2026-11-06: he stood in one place and then came out of
+                // another): if she has walked on past his trees he is set further along before anyone can see him.
+                m_Lion.gameObject.SetActive(false);
             }
             if (m_BridgeDeck != null)
                 m_BridgeDeck.SetActive(false);
@@ -693,6 +696,7 @@ namespace YBR.Narrative
             landing = Grounded(new Vector3(landing.x, landing.y, Mathf.Clamp(Player.position.z + 4.5f, landing.z, m_DitchEdge1.position.z - 2.5f)));
             if (m_Lion.position.z < Player.position.z + 3f)
                 m_Lion.position = Grounded(new Vector3(m_Lion.position.x, m_Lion.position.y, landing.z + 5f));
+            m_Lion.gameObject.SetActive(true);
             // The roar has no name yet, only the sound (the user, 2026-10-30: not "A roar: ROAR!"). She turns to the
             // trees it came from, Toto barks at them, and the two friends hurry up to her sides, so all of them
             // are in front of her when he comes out.
@@ -2224,6 +2228,7 @@ namespace YBR.Narrative
 
         // ---- The hunt ----
 
+        const float k_GiveWaySpeed = 5f;     // m/s: the second Kalidah stepping out of the first one's way
         const float k_HuntGap = 4f;          // between the two of them, middle to middle: they never run into each other
         const float k_SecondsToCross = 18f;  // how long the player has with the axe, about, once all are over: from where the first beast then is to the bank
         const float k_HalfwayShare = 0.36f;  // how far along the tree it may be while any of them is still on it
@@ -2334,8 +2339,9 @@ namespace YBR.Narrative
                     {
                         var away = apart.sqrMagnitude > 0.01f ? apart.normalized : Vector3.right;
                         var aside = Grounded(m_Kalidahs[0].position + away * k_HuntGap);
+                        // Eased over, never a jump to the gap (N-183's check: nothing in this chapter moves by teleport where it can be seen).
                         if (HasRoom(m_Kalidahs[1], aside))
-                            m_Kalidahs[1].position = aside;
+                            m_Kalidahs[1].position = Vector3.MoveTowards(m_Kalidahs[1].position, aside, k_GiveWaySpeed * Time.deltaTime);
                     }
                 }
                 yield return null;
