@@ -1,0 +1,2 @@
+people 1
+EC_Child at (2.20, 0.14, 40.40) top 1.54 mesh tripo_node_fafb1b68 overlaps []

@@ -1111,7 +1111,7 @@ namespace YBR.EditorTools
                     Slab("Cup", cart, new Vector3(x, 1.0f, 0.2f), new Vector3(0.1f, 0.2f, 0.1f), "Ch6_Lemonade").layer = k_HouseLayer;
             }
             var seller = WithFigure6(Person6("EC_LemonadeSeller", furniture, OnStreet6(4.2f, 40f), -90f, 1.7f, "Ch6_GreenCloth", false), "Citizen/SK_CitizenM", 1.7f);
-            var child = WithFigure6(Person6("EC_Child", furniture, OnStreet6(2.2f, 40.4f), 90f, 1.1f, "Ch6_GreenCloth", false), "Citizen/SK_Child", 1.1f);
+            var child = WithFigure6(Person6("EC_Child", furniture, OnStreet6(2.2f, 40.4f), 90f, 1.38f, "Ch6_GreenCloth", false), "Citizen/SK_Boy", 1.38f); // the boy (ART-256), eleven, 1.38 m
             var handcart = StoneProp("EC_Handcart", furniture, OnStreet6(-3.8f, 48.2f), 0f, new Vector3(1.4f, 0.6f, 0.8f), "Ch6_Wood");
             foreach (float x in new[] { -0.5f, 0.5f })
                 Cyl("Wheel", handcart, new Vector3(x, 0.3f, 0f), 0.3f, 0.1f, "EmeraldDark", new Vector3(0f, 0f, 90f)).layer = k_HouseLayer;
