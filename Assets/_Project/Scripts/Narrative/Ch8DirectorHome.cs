@@ -137,6 +137,7 @@ namespace YBR.Narrative
             yield return Told("ch8_narr_glinda");
             yield return Conversation((GlindaName, L("ch8_glinda_001")), (Dorothy, L("ch8_dor_wish")), (GlindaName, L("ch8_glinda_002")), (Dorothy, L("ch8_dor_cap")));
             m_Cap.SetActive(false);
+            BareHead(false);     // the sunbonnet back on (N-175)
             m_GlindasCap.SetActive(true);
             AudioDirector.PlayFlat("UI-02", 0.5f);
             yield return Conversation((GlindaName, L("ch8_glinda_003")),

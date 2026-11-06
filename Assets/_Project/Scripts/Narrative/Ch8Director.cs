@@ -244,6 +244,7 @@ namespace YBR.Narrative
             m_Pins.SetActive(stage > Stage.Gifts);
             m_Patch.SetActive(stage > Stage.Gifts);
             m_Cap.SetActive(stage <= Stage.Glinda);
+            BareHead(stage <= Stage.Glinda);
             m_GlindasCap.SetActive(stage == Stage.Farewell);
             HoldToto(false);
             m_Oz.gameObject.SetActive(stage == Stage.Gifts || stage == Stage.Balloon);
@@ -573,6 +574,25 @@ namespace YBR.Narrative
         [Tooltip("SK_DorothyStockings' mesh and look: in place of her body's at home, the shoes gone (book XXIII). Empty when its bones don't match hers.")]
         [SerializeField] Mesh m_StockingMesh;
         [SerializeField] Material m_StockingLook;
+
+        [Tooltip("Her body with the sunbonnet, and 建模's without it (sub-mesh 1 her hair, in m_HairLook): one hat at a time (N-175). Empty: the cap sits over the bonnet.")]
+        [SerializeField] Mesh m_BonnetMesh;
+        [SerializeField] Mesh m_BareHeadMesh;
+        [SerializeField] Material m_HairLook;
+
+        /// <summary>The bonnet off while the Golden Cap is on her head, back on when she has given it away.</summary>
+        void BareHead(bool bare)
+        {
+            if (m_BareHeadMesh == null || m_BonnetMesh == null)
+                return;
+            var body = Player.Find("Body");
+            var skin = body != null ? body.GetComponentInChildren<SkinnedMeshRenderer>() : null;
+            if (skin == null)
+                return;
+            var look = skin.sharedMaterials[0];
+            skin.sharedMesh = bare ? m_BareHeadMesh : m_BonnetMesh;
+            skin.sharedMaterials = bare ? new[] { look, m_HairLook } : new[] { look };
+        }
 
         void InStockings()
         {

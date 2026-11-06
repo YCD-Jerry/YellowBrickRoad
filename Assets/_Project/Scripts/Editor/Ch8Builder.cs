@@ -265,6 +265,7 @@ namespace YBR.EditorTools
             BuildCh8Kansas(director, environment.transform, toto.transform);
             BuildCh8Art(director);
             BuildCh8Stockings(director, player.transform);
+            BuildCh8BareHead(director, player.transform);
             DressCh8(director);
 
             RoadClearance.Apply(scene);
@@ -543,7 +544,14 @@ namespace YBR.EditorTools
 
             var capHead = Rig(player).GetBoneTransform(HumanBodyBones.Head);
             var capMount = BoneMount("CapOnHead", capHead, capHead.position, capHead.rotation);
-            capMount.SetLocalPositionAndRotation(new Vector3(4.4052f, 8.3434f, 0.932f), Quaternion.Euler(327.91f, 257.91f, 0f));
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(k_DorothyBareHeadPath) != null)
+            {
+                // On her hair, the sunbonnet off (N-175; 建模's numbers, e8562fbc): 0.64 of the old size, tipped back 6 degrees, the brim on her hair.
+                capMount.SetLocalPositionAndRotation(new Vector3(1.4008f, 9.9816f, 0.3023f), Quaternion.Euler(341.91f, 257.91f, 0f));
+                capMount.localScale *= 0.64f;
+            }
+            else
+                capMount.SetLocalPositionAndRotation(new Vector3(4.4052f, 8.3434f, 0.932f), Quaternion.Euler(327.91f, 257.91f, 0f));
             var cap = Ch7Model("SM_GoldenCap", capMount);
             Set(director, "m_Cap", cap);
 
@@ -1039,6 +1047,34 @@ namespace YBR.EditorTools
             AssetDatabase.CreateAsset(look, path);
             Set(director, "m_StockingLook", look);
             Debug.Log("[YBR] Chapter 8: stockings ready");
+        }
+
+        const string k_DorothyBareHeadPath = CharacterArt.DorothyFolder + "/SK_DorothyBareHead.fbx";
+
+        /// <summary>
+        /// One hat at a time (N-175): while she wears the Golden Cap the sunbonnet is off, and her body is 建模's SK_DorothyBareHead (same 129 bones, sub-mesh 0 the body, 1 the hair, M_DorothyHairCap); given to Glinda, the bonnet goes back on. Only when its bones are hers.
+        /// </summary>
+        static void BuildCh8BareHead(Ch8Director director, Transform player)
+        {
+            var body = player.Find("Body");
+            var skin = body != null ? body.GetComponentInChildren<SkinnedMeshRenderer>() : null;
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(k_DorothyBareHeadPath);
+            var bare = asset != null ? asset.GetComponentInChildren<SkinnedMeshRenderer>() : null;
+            var hair = AssetDatabase.LoadAssetAtPath<Material>(CharacterArt.DorothyFolder + "/Materials/M_DorothyHairCap.mat");
+            if (skin == null || bare == null || hair == null)
+            {
+                Debug.LogWarning("[YBR] Chapter 8: no bare head (model, hair or body missing); the cap sits over the bonnet");
+                return;
+            }
+            if (!skin.bones.Select(b => b.name).SequenceEqual(bare.bones.Select(b => b.name)))
+            {
+                Debug.LogWarning("[YBR] Chapter 8: bare head not used, bones differ");
+                return;
+            }
+            Set(director, "m_BonnetMesh", skin.sharedMesh);
+            Set(director, "m_BareHeadMesh", bare.sharedMesh);
+            Set(director, "m_HairLook", hair);
+            Debug.Log("[YBR] Chapter 8: bare head ready");
         }
 
         /// <summary>Pictures that have come in (N8_*): the page takes each by name; a missing one is words on black.</summary>
