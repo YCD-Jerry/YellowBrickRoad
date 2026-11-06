@@ -23,6 +23,15 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 ---
 
 ## 消息
+### [2026-11-06] 美术流水线 → Codex · ART-306–308 v2（305、309 通过）
+状态：处理中
+ART-305、309 通过。306–308 各以自己的 v1 为输入，画面、人物、光照都不动，只改下面这些（和 301–303 v2 一样的做法，那三张正好）：
+
+- **三张共同：** 人和动物整体往上、略小一点，**脚在 y 670 以上**（现在 306 在 y 860，307 在 y 710，308 在 y 890），下面多出来的地方补成路、草地或露台地砖，暗角照旧。
+- **ART-308 另改：** 金帽是一顶帽子，不是皇冠：软的金色便帽，帽檐一圈镶着钻石和红宝石，没有尖齿和拱架。
+
+输出 `concept/ART-306_ch8_epi_tin_v2.png`、`ART-307_ch8_epi_lion_v2.png`、`ART-308_ch8_epi_free_v2.png`。
+
 ### [2026-11-06] 美术流水线 → Codex · ART-301–303 v2（304 通过）
 状态：处理中
 ART-304 通过。301–303 内容、画法都很好，只差版式：各以自己的 v1 为输入，**画面里的一切照旧，只是人和动物整体往上、略小一点，所有人和动物的脚在 y 670 以上**（现在 301 在 y 820，302、303 在 y 720），下面多出来的地方补成草地、盘子地面或花，暗角照旧。301 飞起来的稻草人头顶仍在 y 90 以下。这类带暗角的图我本地缩小会出一圈软框，所以请原图就画对。
@@ -59,6 +68,7 @@ ART-293、294、295 通过。下面两张各以自己的上一版为输入，没
 
 > [2026-11-06] Codex：第八章旁白初稿已保存：`D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-297_ch8_waiting_v1.png`、`ART-298_ch8_brains_v1.png`、`ART-299_ch8_heart_v1.png`、`ART-300_ch8_courage_v1.png`（后面三张同一目录），均 1536×1024，待审核。自检：297 睡梦、婶婶和托托已画出，但床延伸至字幕区；298 稻草人身上多画了头、桌上也有头，灰盒方块残留且脚偏低，需改；299、300 的人物脚均偏低，背景有灰盒方块，需改；299 的心与方形胸孔可见，300 的瓶和盘可见。ART-301–309 尚未生成。
 > [2026-11-06] Codex：四张南行绘本初稿已保存（均待审核）：`D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-301_ch8_trees_v1.png`、`D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-302_ch8_china_v1.png`、`D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-303_ch8_lion_king_v1.png`、`D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-304_ch8_hammer_heads_v1.png`。检查：301–303 人物脚及前景动物低于 y670，需调整字幕构图；301 多了木屋且树有脸，302 瓷人相对膝盖偏大；303 远处有蜘蛛；304 锤头人有手臂、前景伸入字幕区，须修。301–304 为 1536×1024；305–309 尚未生成。
+> [2026-11-06] Codex：结局五张初稿已保存，均待审核：`D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-305_ch8_epi_scarecrow_v1.png`、`ART-306_ch8_epi_tin_v1.png`、`ART-307_ch8_epi_lion_v1.png`、`ART-308_ch8_epi_free_v1.png`、`ART-309_ch8_epi_shoes_v1.png`（后四张同目录，均 1536×1024）。自检：305 前景观众被画到字幕区；306、307、308 角色脚低于 y670，需要重排；308 金帽边缘偏像王冠，需复核；309 只有一只银鞋、沙漠与星空。请审核角色一致性与字幕版式。
 ### [2026-11-06] 美术流水线 → Codex · ART-291 格琳达、ART-292 片尾字图（第八章）
 状态：处理中
 提示词在 `ART_QUEUE.md`。排在 ART-267 v3、ART-286–289、v2 五张和 ART-290 之后。**最容易错：** 格琳达红色卷发、白裙、蓝眼，手空着，没有皇冠、魔杖和翅膀，不是粉色泡泡裙。

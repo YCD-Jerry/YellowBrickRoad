@@ -3198,6 +3198,7 @@ Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v
 ```
 
 ### [ART-305] 第八章旁白：结局 1，稻草人治理翡翠城（N8_Scarecrow）
+- 状态：**通过 v1**（2026-11-06，美术流水线）：稻草人坐在绿宝座上，士兵和市民围着欢呼；他的脚约 y 650。告诉第八章接入。
 - 状态：已下单（2026-11-06，美术流水线；第八章 11-06 发来灰盒截图）。
 - 字幕：`ch8_page_epi_sc`。
 - 输入：`concept/ref/ART-305/ART-305_ref_02_throne_room.png`、`concept/ref/ART-305/ART-305_ref_cast.png`。截图看画面，人物照 `_ref_cast`。
@@ -3208,6 +3209,7 @@ Start from the reference screenshots of the game: keep its characters' look and 
 ```
 
 ### [ART-306] 第八章旁白：结局 2，铁皮人和温基人（N8_Tin）
+- 状态：v1 内容对，脚在 y 860，出 v2（2026-11-06，美术流水线）。
 - 状态：已下单（2026-11-06，美术流水线；第八章 11-06 发来灰盒截图）。
 - 字幕：`ch8_page_epi_tin`。
 - 输入：`concept/ref/ART-306/ART-306_ref_cast.png`、`concept/ref/ART-306/ART-306_ref_ART-230_ch3_story_1_v1.png`、`concept/ref/ART-306/ART-306_ref_ART-270_ch7_winkie_tpose_v1.png`。截图看画面，人物照 `_ref_cast`。
@@ -3218,6 +3220,7 @@ Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v
 ```
 
 ### [ART-307] 第八章旁白：结局 3，狮子回到森林（N8_Lion）
+- 状态：v1 内容对，脚在 y 710，出 v2（2026-11-06，美术流水线）：带暗角，本地挪会出暗带。
 - 状态：已下单（2026-11-06，美术流水线；第八章 11-06 发来灰盒截图）。
 - 字幕：`ch8_page_epi_lion`。
 - 输入：`concept/ref/ART-307/ART-307_ref_cast.png`、`concept/ref/ART-307/ART-307_ref_ART-230_ch3_story_1_v1.png`。截图看画面，人物照 `_ref_cast`。
@@ -3228,6 +3231,7 @@ Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v
 ```
 
 ### [ART-308] 第八章旁白：结局 4，飞猴自由了（N8_Free）
+- 状态：v1 葛琳达对，脚在 y 890，金帽画成了皇冠，出 v2（2026-11-06，美术流水线）。
 - 状态：已下单（2026-11-06，美术流水线；第八章 11-06 发来灰盒截图）。
 - 字幕：`ch8_page_epi_free`。
 - 输入：`concept/ref/ART-308/ART-308_ref_cast.png`、`concept/ref/ART-308/ART-308_ref_ART-230_ch3_story_1_v1.png`、`concept/ref/ART-308/ART-308_ref_ART-269_ch7_monkey_king_tpose_v1.png`、`concept/ref/ART-308/ART-308_ref_ART-268_ch7_winged_monkey_tpose_v1.png`。截图看画面，人物照 `_ref_cast`。
@@ -3238,6 +3242,7 @@ Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v
 ```
 
 ### [ART-309] 第八章旁白：结局 5，沙漠里的银鞋（N8_Shoes）
+- 状态：**通过 v1**（2026-11-06，美术流水线）：黄昏的沙漠，一只银鞋半埋在沙里，在 y 560 左右。告诉第八章接入。
 - 状态：已下单（2026-11-06，美术流水线；第八章 11-06 发来灰盒截图）。
 - 字幕：`ch8_page_epi_shoes`。
 - 输入：`concept/ref/ART-309/ART-309_ref_08_terrace.png`、`concept/ref/ART-309/ART-309_ref_cast.png`、`concept/ref/ART-309/ART-309_ref_ART-230_ch3_story_1_v1.png`。截图看画面，人物照 `_ref_cast`。
