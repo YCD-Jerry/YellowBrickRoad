@@ -613,7 +613,22 @@ namespace YBR.EditorTools
             witchClothes.layer = k_IgnoreRaycastLayer;
             witchClothes.SetActive(false);
             Set(director, "m_WitchClothes", witchClothes);
-            Set(director, "m_PickShoe", S("PickShoe", Vector3.zero, "ch7_prompt_shoe", 2.4f, witchClothes));
+            // N-197: the silver shoes she was given, left lying by her clothes (建模's SM_SilverShoe is a left shoe; the right is its mirror). On their sides,
+            // as if just out of the water: rolled 90 degrees, lifted half their width. Shown only if Dorothy gave them; no collider (picked up with F).
+            var witchShoes = new GameObject("WitchShoes");
+            witchShoes.transform.SetParent(castle, false);
+            foreach (var (side, x, yaw) in new[] { (1f, 0.44f, 20f), (-1f, 0.64f, -15f) })
+            {
+                var shoe = Ch7Model("SM_SilverShoe", witchShoes.transform);
+                shoe.name = side > 0f ? "ShoeLeft" : "ShoeRight";
+                shoe.transform.localPosition = new Vector3(x, 0.047f, side > 0f ? 0.1f : -0.14f);
+                shoe.transform.localRotation = Quaternion.Euler(0f, yaw, 90f * side);
+                shoe.transform.localScale = new Vector3(side, 1f, 1f);
+            }
+            witchShoes.layer = k_IgnoreRaycastLayer;
+            witchShoes.SetActive(false);
+            Set(director, "m_WitchShoes", witchShoes);
+            Set(director, "m_PickShoe", S("PickShoe", Vector3.zero, "ch7_prompt_shoe", 2.4f, witchShoes));
             Set(director, "m_SweepOut", S("SweepOut", Vector3.zero, "ch7_prompt_sweep_out", 2.4f, puddle));
             Set(director, "m_Splash", Burst("Splash", castle, Mat("Ch7_Water", Color.white), Color.white, 0.04f, 0.12f, 0.4f, 0.9f, 7f, 1f));
 

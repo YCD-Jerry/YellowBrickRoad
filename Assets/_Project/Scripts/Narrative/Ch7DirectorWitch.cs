@@ -22,6 +22,7 @@ namespace YBR.Narrative
         [SerializeField] Interactable m_SweepOut;
         [SerializeField] GameObject m_Puddle;
         [SerializeField] GameObject m_WitchClothes;
+        [SerializeField] GameObject m_WitchShoes;
         [SerializeField] ParticleSystem m_Splash;
         [SerializeField] Ch7Maze m_Maze;
         [Tooltip("Dorothy's bodies with the silver shoes and in her stockings, each with the bonnet and bare-headed (N-196: she may give the Witch the shoes).")]
@@ -54,6 +55,8 @@ namespace YBR.Narrative
                 m_Puddle.SetActive(false);
             if (m_WitchClothes != null)
                 m_WitchClothes.SetActive(false);
+            if (m_WitchShoes != null)
+                m_WitchShoes.SetActive(false);
             if (m_PickShoe != null)
                 m_PickShoe.enabled = false;
             if (m_SweepOut != null)
@@ -281,6 +284,11 @@ namespace YBR.Narrative
             m_WitchClothes.SetActive(true);
             Sound?.PlayMusic(k_VictoryTune, 2f);
             m_WitchClothes.transform.position = OnGround(m_Witch.position) + Vector3.up * 0.06f;
+            if (m_WitchShoes != null)
+            {
+                m_WitchShoes.transform.position = OnGround(m_Witch.position);
+                m_WitchShoes.SetActive(m_ShoesGiven);
+            }
             // Her spell goes with her: the walls sink back into the stones.
             m_CameraFx.Shake(0.02f, Ch7Maze.SinkSeconds);
             yield return m_Maze.Rise(false);
@@ -293,6 +301,8 @@ namespace YBR.Narrative
                 // Hers again: the shoes are in what is left of the Witch.
                 m_Hud.SetObjective(L("ch7_obj_shoe"));
                 yield return WaitForInteract(m_PickShoe, L("ch7_hint_shoe"));
+                if (m_WitchShoes != null)
+                    m_WitchShoes.SetActive(false);
                 ShoesOff(false);
                 AudioDirector.PlayFlat("SFX-25", 0.6f);
             }
@@ -303,6 +313,8 @@ namespace YBR.Narrative
             yield return Bow(m_Player.transform, 20f, 0.8f);
             m_Puddle.SetActive(false);
             m_WitchClothes.SetActive(false);
+            if (m_WitchShoes != null)
+                m_WitchShoes.SetActive(false);
             yield return Monologue((Dorothy, L("ch7_dor_free_now")));
             yield return m_Hud.FadeTo(1f, 1.2f);
         }
