@@ -771,6 +771,10 @@ MonoBehaviour:
     m_Key: ch6_narr_hello_7
     m_Metadata:
       m_Items: []
+  - m_Id: 3519236721860608
+    m_Key: ch6_narr_hello_8
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

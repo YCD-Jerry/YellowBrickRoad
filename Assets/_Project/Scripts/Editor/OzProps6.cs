@@ -932,7 +932,7 @@ namespace YBR.EditorTools
 
         /// <summary>
         /// The city's people besides the lemonade seller and the child (the user, N-110, plan A: five kinds, one of each, none walking):
-        /// where each stands on the way she passes, and the line F gets from them. Each comes in when its file does (ART-249, ART-251, ART-257, ART-252, ART-253).
+        /// where each stands on the way she passes, and the line F gets from them. Each comes in when its file does (ART-249, ART-251, ART-257, ART-252, ART-253, ART-250, ART-248).
         /// </summary>
         static readonly (string model, float x, float z, float yaw, bool male, float height, string hello)[] k_Standers6 =
         {
@@ -942,6 +942,8 @@ namespace YBR.EditorTools
             ("SK_Tailor", 3.35f, 29.6f, -120f, true, 1.7f, "ch6_narr_hello_6"),         // at his clothes shop's door, turned to the street (ART-257)
             ("SK_OldGentleman", -3.6f, 41.2f, 120f, true, 1.68f, "ch6_narr_hello_7"),   // by the bench past the fountain (ART-252)
             ("SK_FineLady", 3.4f, 31.7f, 70f, false, 1.66f, "ch6_narr_hello_2"),       // at the clothes shop's window, the tailor beside her (ART-253)
+            ("SK_SweetShopWoman", -3.4f, 20.4f, 150f, false, 1.55f, "ch6_narr_hello_4"),  // at her sweet shop's door, her friend at the window (ART-250)
+            ("SK_PopcornGranny", -9.5f, 57.5f, 120f, false, 1.45f, "ch6_narr_hello_8"),   // green pop-corn (XI), on the square (ART-248)
         };
 
         /// <summary>A sound that loops in one place in the street, gone by <paramref name="far"/> metres; nothing till its file is in. At the player's SFX level.</summary>
