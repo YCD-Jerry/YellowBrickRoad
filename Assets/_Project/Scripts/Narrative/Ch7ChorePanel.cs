@@ -473,10 +473,11 @@ namespace YBR.Narrative
             Shadow(m_Picture, new Vector2(binAt.x + binW * 0.18f, -m_PicH * 0.5f + 6f), new Vector2(binW * 1.7f, 70f));
             bool binArt = BinBack != null && BinFront != null;
             var binFoot = new Vector2(binAt.x, -m_PicH * 0.5f);
-            // ART-331: its two layers on one canvas, standing on its foot, the rim about the chore's rim height.
-            float binArtHigh = binH * 1.12f;
+            // ART-331 v1n (1000x1300): the bin's foot is at 1149 px down the canvas, the front of its rim at 267 px, its sides at 176 and 817. The rim goes at the chore's rim height.
+            float binArtHigh = binH * 1300f / (1149f - 267f), mouthW = binArtHigh * 641f / 1300f;
+            var binPivot = new Vector2(0.5f, (1300f - 1149f) / 1300f);
             if (binArt)
-                Art("BinBack", BinBack, binFoot, binArtHigh, new Vector2(0.5f, 0.02f));
+                Art("BinBack", BinBack, binFoot, binArtHigh, binPivot);
             else
                 Part("BinBack", m_Picture, binAt, new Vector2(binW, binH), new Color(0.22f, 0.21f, 0.2f), DrumSprite);
             // The bag goes between the bin's back and its front, so only what is above the rim shows.
@@ -485,7 +486,7 @@ namespace YBR.Narrative
                 m_Bag = Art("Bag", Sack, Vector2.zero, Ch7Trash.BagHeight * m_PicH * 1.15f, new Vector2(0.5f, 0.02f));     // ART-332
                 // Commander: a sack wider than the bin cannot be in it. A little narrower than the bin's mouth, so only its neck shows over the rim.
                 var size = m_Bag.sizeDelta;
-                m_Bag.sizeDelta = new Vector2(Mathf.Min(size.x, binW * 0.9f), size.y);
+                m_Bag.sizeDelta = new Vector2(Mathf.Min(size.x, (binArt ? mouthW : binW) * 0.9f), size.y);
             }
             else
             {
@@ -496,7 +497,7 @@ namespace YBR.Narrative
             }
             m_RimGlowOnly = binArt;
             if (binArt)
-                Art("BinFront", BinFront, binFoot, binArtHigh, new Vector2(0.5f, 0.02f));
+                Art("BinFront", BinFront, binFoot, binArtHigh, binPivot);
             else
             {
                 Part("BinFront", m_Picture, binAt, new Vector2(binW, binH), new Color(0.62f, 0.6f, 0.56f), DrumSprite);
