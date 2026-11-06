@@ -3325,7 +3325,7 @@ Start from the reference screenshot of the game, concept/ref/ART-314/ART-314_ref
 - 底图是游戏编辑模式截图（告别都在翡翠城觐见室，N-201；艾姆在序章农场的新房子前，N-184）。多萝西的模型正在重做：先照现在的截图画，新模型到了如果对不上再改。
 
 ### [ART-315] 第八章旁白：N8_ByeLion
-- 状态：已下单（2026-11-06，第八章）。
+- 状态：**退回 v2**（2026-11-07，美术流水线审）。v1 回来改：人物整体往上挪、略缩小，让每只脚和裙摆都在 y 670 以上、脸在 y 550 以上，下面空出来的是地板。其余都对，狮子、项圈、多萝西和远处的稻草人照 v1 不动。输出文件名同 v1，版本号改成 v2。此前：已下单（2026-11-06，第八章）。
 - 字幕：`ch8_narr_bye_lion`（原著 XXIII）。
 - 输入：`concept/ref/ART-315/`（底图 `_ref_base.png`，人物 `_ref_cast.png`）。
 - 输出：`concept/ART-315_ch8_byelion_v1.png`，1536×1024。通过后告诉第八章，接入 `Art/Narration/N8_ByeLion.png`。
@@ -3335,7 +3335,7 @@ Start from the reference screenshot of the game (concept/ref/ART-315/ART-315_ref
 ```
 
 ### [ART-316] 第八章旁白：N8_ByeTin
-- 状态：已下单（2026-11-06，第八章）。
+- 状态：**退回 v2**（2026-11-07，美术流水线审）。v1 回来改：人物整体往上挪、略缩小，让每只脚和裙摆都在 y 670 以上、脸在 y 550 以上，下面空出来的是地板。另外去掉背景台阶上光脚坐着的那个女人（这一页只有多萝西和铁皮人），台阶空着。输出文件名同 v1，版本号改成 v2。此前：已下单（2026-11-06，第八章）。
 - 字幕：`ch8_narr_bye_tin`（原著 XXIII）。
 - 输入：`concept/ref/ART-316/`（底图 `_ref_base.png`，人物 `_ref_cast.png`）。
 - 输出：`concept/ART-316_ch8_byetin_v1.png`，1536×1024。通过后告诉第八章，接入 `Art/Narration/N8_ByeTin.png`。
@@ -3345,7 +3345,7 @@ Start from the reference screenshot of the game (concept/ref/ART-316/ART-316_ref
 ```
 
 ### [ART-317] 第八章旁白：N8_ByeScarecrow
-- 状态：已下单（2026-11-06，第八章）。
+- 状态：**退回 v2**（2026-11-07，美术流水线审）。v1 回来改：人物整体往上挪、略缩小，让每只脚和裙摆都在 y 670 以上、脸在 y 550 以上，下面空出来的是地板。另外去掉地上那根自己立着的金头黑手杖。稻草人头上的针可以留（原著里他的脑子是麸皮掺针）。输出文件名同 v1，版本号改成 v2。此前：已下单（2026-11-06，第八章）。
 - 字幕：`ch8_narr_bye_sc`（原著 XXIII）。
 - 输入：`concept/ref/ART-317/`（底图 `_ref_base.png`，人物 `_ref_cast.png`）。
 - 输出：`concept/ART-317_ch8_byescarecrow_v1.png`，1536×1024。通过后告诉第八章，接入 `Art/Narration/N8_ByeScarecrow.png`。
@@ -3355,7 +3355,7 @@ Start from the reference screenshot of the game (concept/ref/ART-317/ART-317_ref
 ```
 
 ### [ART-318] 第八章旁白：N8_ByeGlinda
-- 状态：已下单（2026-11-06，第八章）。
+- 状态：**退回 v2**（2026-11-07，美术流水线审）。v1 回来改：人物整体往上挪、略缩小，让每只脚和裙摆都在 y 670 以上、脸在 y 550 以上，下面空出来的是地板。葛琳达对了：红卷发、白长裙，没有王冠、魔杖。输出文件名同 v1，版本号改成 v2。此前：已下单（2026-11-06，第八章）。
 - 字幕：`ch8_narr_bye_glinda_city`（原著 XXIII）。
 - 输入：`concept/ref/ART-318/`（底图 `_ref_base.png`，人物 `_ref_cast.png`）。
 - 输出：`concept/ART-318_ch8_byeglinda_v1.png`，1536×1024。通过后告诉第八章，接入 `Art/Narration/N8_ByeGlinda.png`。
@@ -3365,7 +3365,7 @@ Start from the reference screenshot of the game (concept/ref/ART-318/ART-318_ref
 ```
 
 ### [ART-319] 第八章旁白：N8_TotoUp
-- 状态：已下单（2026-11-06，第八章）。
+- 状态：**退回 v2**（2026-11-07，美术流水线审）。v1 回来改：人物整体往上挪、略缩小，让每只脚和裙摆都在 y 670 以上、脸在 y 550 以上，下面空出来的是地板。另外葛琳达画错了，是电影式的金发、粉裙、王冠、魔杖。要照游戏模型 `concept/ref/ART-319/ART-319_ref_glinda_model.jpg` 和 ART-318 v1：红色长卷发、素白长裙、裙摆有白色花纹，不戴王冠，不拿魔杖，不要粉色和闪光。输出文件名同 v1，版本号改成 v2。此前：已下单（2026-11-06，第八章）。
 - 字幕：`ch8_page_toto_up`（原著 XXIII）。
 - 输入：`concept/ref/ART-319/`（底图 `_ref_base.png`，人物 `_ref_cast.png`）。
 - 输出：`concept/ART-319_ch8_totoup_v1.png`，1536×1024。通过后告诉第八章，接入 `Art/Narration/N8_TotoUp.png`。
@@ -3375,7 +3375,7 @@ Start from the reference screenshot of the game (concept/ref/ART-319/ART-319_ref
 ```
 
 ### [ART-320] 第八章旁白：N8_HugEm
-- 状态：已下单（2026-11-06，第八章）。
+- 状态：**退回 v2**（2026-11-07，美术流水线审）。v1 回来改：人物整体往上挪、略缩小，让每只脚和裙摆都在 y 670 以上、脸在 y 550 以上，下面空出来的是地板。另外多萝西的头发要和别的页一样是深棕色，现在偏红。艾姆婶婶、托托、房子照 v1 不动。输出文件名同 v1，版本号改成 v2。此前：已下单（2026-11-06，第八章）。
 - 字幕：`ch8_page_em_hug`（原著 XXIV）。
 - 输入：`concept/ref/ART-320/`（底图 `_ref_base_house.png`，人物 `_ref_cast.png`）。
 - 输出：`concept/ART-320_ch8_hugem_v1.png`，1536×1024。通过后告诉第八章，接入 `Art/Narration/N8_HugEm.png`。
