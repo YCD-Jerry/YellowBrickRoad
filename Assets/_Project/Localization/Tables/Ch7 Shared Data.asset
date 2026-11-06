@@ -619,6 +619,10 @@ MonoBehaviour:
     m_Key: ch7_obj_filling
     m_Metadata:
       m_Items: []
+  - m_Id: 513066558021632
+    m_Key: ch7_skip_hint
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

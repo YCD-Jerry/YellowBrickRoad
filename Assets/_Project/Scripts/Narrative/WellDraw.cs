@@ -52,6 +52,12 @@ namespace YBR.Narrative
         /// <summary>See m_KeepsItsPail.</summary>
         public bool KeepsItsPail { get => m_KeepsItsPail; set => m_KeepsItsPail = value; }
 
+        /// <summary>Whether a drawn pail goes into the bag (it does, except where a scene takes the water itself: the Witch fight, N-209).</summary>
+        public bool IntoTheBag { get; set; } = true;
+
+        /// <summary>A pail has come up full.</summary>
+        public event System.Action Drawn;
+
         bool Taken => !m_KeepsItsPail && Bag.Has(Bag.WaterBucket);
 
         void Ready()
@@ -132,8 +138,9 @@ namespace YBR.Narrative
             }
             PoseAt(0f);
             m_Busy = false;
-            if (!Bag.Has(Bag.WaterBucket))
+            if (IntoTheBag && !Bag.Has(Bag.WaterBucket))
                 Bag.Add(Bag.WaterBucket);   // Refresh takes the pail off the rope, unless the well keeps its own
+            Drawn?.Invoke();
             if (GameSettings.UnlockAchievement("draw_water"))
             {
                 var hud = FindFirstObjectByType<Hud>();

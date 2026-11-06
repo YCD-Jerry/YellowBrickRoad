@@ -51,6 +51,9 @@ namespace YBR.Narrative
 
         public Ch7Chore Chore => m_Chore;
 
+        /// <summary>The last job was passed with O (N-208).</summary>
+        public bool LastSkipped { get; private set; }
+
         /// <summary>The panel opening, t seconds in: its scale and alpha.</summary>
         public static (float scale, float alpha) OpenPose(float t)
         {
@@ -99,8 +102,15 @@ namespace YBR.Narrative
                 cursor.Blocked = true;
             chore.Sounded += OnSound;
             float t = 0f;
+            bool skipped = false;
             while (!chore.Done && !m_Left)
             {
+                // N-208: O passes the job: counted as done, without the "challenge complete".
+                if (DebugSkip.Pressed && !GamePause.IsPaused)
+                {
+                    skipped = true;
+                    break;
+                }
                 float dt = Time.deltaTime;
                 t += dt;
                 // The menu closing hands the mouse back to the camera; the job still has it.
@@ -134,7 +144,8 @@ namespace YBR.Narrative
             if (cursor != null)
                 cursor.Blocked = wasBlocked;
             gameObject.SetActive(false);
-            ended?.Invoke(chore.Done);
+            LastSkipped = skipped;
+            ended?.Invoke(chore.Done || skipped);
         }
 
         void OnSound(string key, float volume) => AudioDirector.PlayFlat(key, volume);

@@ -89,8 +89,8 @@ namespace YBR.EditorTools
 
         /// <summary>
         /// The Witch's maze (N-195 ②): a 14 by 14 grid of 2 m cells over the west half, a recursive-backtracker maze from a fixed seed with a few walls taken out so there is more than one way,
-        /// an open square of four cells round her dais in the middle, the entrance in its east side and the rain barrel at the far west. Walls 2.6 m: higher than her eye, so the beam
-        /// and the bolt stop at them. Every piece solid (BoxCollider, house layer, so the camera stays on her side); the barrel solid. Grey until 建模's modules come (same paths, see TEAM).
+        /// an open square of nine cells round her dais in the middle (N-213), the entrance in its east side and the rain barrel at the far west. Walls 2.6 m: higher than her eye, so the beam
+        /// and the bolt stop at them. Every piece solid (BoxCollider, house layer, so the camera stays on her side); the barrel solid. 建模's modules (N-213), grey boxes where one is missing.
         /// </summary>
         static void Ch7MazeBuild(Ch7Director director, Transform castle)
         {
@@ -114,9 +114,16 @@ namespace YBR.EditorTools
             // The corners hold the castle's towers (the west ones, and the old west ones halfway along): not part of the maze. The dais's square is carved open first.
             foreach (var (i, j) in new[] { (0, 0), (0, nz - 1), (nx - 1, 0), (nx - 1, nz - 1) })
                 seen[i, j] = true;
-            int di = 7, dj = 6;      // the dais's square: cells (7, 6), (8, 6), (7, 7), (8, 7); centre x -234, z 0
-            east[di + 1, dj] = east[di + 1, dj + 1] = false;
-            north[di, dj + 1] = north[di + 1, dj + 1] = false;
+            // The dais's square: three cells by three (N-213: two by two left a quarter metre round 建模's 3 m dais), cells 6 to 8 both ways; centre x -235, z 1.
+            int di = 6, dj = 6, room = 3;
+            for (int a = di; a < di + room; a++)
+                for (int b = dj; b < dj + room; b++)
+                {
+                    if (a > di)
+                        east[a, b] = false;
+                    if (b > dj)
+                        north[a, b] = false;
+                }
             var random = new System.Random(1900 + 7);
             var stack = new Stack<(int, int)>();
             stack.Push((nx - 1, 7));
@@ -138,9 +145,9 @@ namespace YBR.EditorTools
                 Open(ci, cj, d);
                 seen[ni, nj] = true;
                 // The dais's square is one room: walking into any of it sees all of it.
-                if (ni >= di && ni <= di + 1 && nj >= dj && nj <= dj + 1)
-                    for (int a = di; a <= di + 1; a++)
-                        for (int b = dj; b <= dj + 1; b++)
+                if (ni >= di && ni < di + room && nj >= dj && nj < dj + room)
+                    for (int a = di; a < di + room; a++)
+                        for (int b = dj; b < dj + room; b++)
                             seen[a, b] = true;
                 stack.Push((ni, nj));
             }
@@ -198,11 +205,11 @@ namespace YBR.EditorTools
             }
             if (steps[0, 7] < 0)
                 throw new System.Exception("Chapter 7 maze: the barrel can't be reached");
-            Debug.Log($"[YBR] Chapter 7 maze: mouth to barrel {steps[0, 7]} cells, mouth to dais {steps[di + 1, dj + 1]} cells, barrel to dais {Mathf.Abs(steps[0, 7] - steps[di, dj])}+ cells");
+            Debug.Log($"[YBR] Chapter 7 maze: mouth to barrel {steps[0, 7]} cells, mouth to dais {steps[di + 1, dj + 1]} cells, barrel to dais {Mathf.Abs(steps[0, 7] - steps[di + 1, dj + 1])}+ cells");
 
             var pieces = new List<Transform>();
             var delay = new List<float>();
-            var dais = new Vector3(k_CastleWestEnd + (di + 1) * k_MazeCell, floor, -14f + (dj + 1) * k_MazeCell);
+            var dais = new Vector3(k_CastleWestEnd + (di + room * 0.5f) * k_MazeCell, floor, -14f + (dj + room * 0.5f) * k_MazeCell);
             float farthest = 30f;
             void Add(GameObject piece)
             {
@@ -236,12 +243,14 @@ namespace YBR.EditorTools
                     t.gameObject.layer = k_HouseLayer;
                 return piece;
             }
+            // 建模's two walls, the same stone laid two ways, by turns so a run of wall doesn't repeat every 2 m (N-213).
+            static string WallModel(int n) => n % 2 == 0 ? "SM_MazeWall_2m" : "SM_MazeWall_2m_B";
             var postAt = new HashSet<(int, int)>();
             for (int i = 0; i <= nx; i++)
                 for (int j = 0; j < nz; j++)
                     if (east[i, j])
                     {
-                        Add(Piece("MazeWall", "SM_MazeWall_2m", new Vector3(k_CastleWestEnd + i * k_MazeCell, floor, -14f + (j + 0.5f) * k_MazeCell), new Vector3(k_MazeWallThick, k_MazeWallHigh, k_MazeCell), 0f));
+                        Add(Piece("MazeWall", WallModel(i + j), new Vector3(k_CastleWestEnd + i * k_MazeCell, floor, -14f + (j + 0.5f) * k_MazeCell), new Vector3(k_MazeWallThick, k_MazeWallHigh, k_MazeCell), 0f));
                         postAt.Add((i, j));
                         postAt.Add((i, j + 1));
                     }
@@ -249,7 +258,7 @@ namespace YBR.EditorTools
                 for (int j = 0; j <= nz; j++)
                     if (north[i, j])
                     {
-                        Add(Piece("MazeWall", "SM_MazeWall_2m", new Vector3(k_CastleWestEnd + (i + 0.5f) * k_MazeCell, floor, -14f + j * k_MazeCell), new Vector3(k_MazeWallThick, k_MazeWallHigh, k_MazeCell), 90f));
+                        Add(Piece("MazeWall", WallModel(i + j + 1), new Vector3(k_CastleWestEnd + (i + 0.5f) * k_MazeCell, floor, -14f + j * k_MazeCell), new Vector3(k_MazeWallThick, k_MazeWallHigh, k_MazeCell), 90f));
                         postAt.Add((i, j));
                         postAt.Add((i + 1, j));
                     }
@@ -266,7 +275,7 @@ namespace YBR.EditorTools
                 Object.DestroyImmediate(box);
                 var capsule = barrel.AddComponent<CapsuleCollider>();
                 capsule.center = Vector3.up * 0.55f;
-                capsule.radius = 0.45f;
+                capsule.radius = 0.34f;     // 建模's barrel: 0.67 across at its widest
                 capsule.height = 1.1f;
             }
             barrel.transform.SetParent(root, true);

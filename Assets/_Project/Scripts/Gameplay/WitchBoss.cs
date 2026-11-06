@@ -18,7 +18,9 @@ namespace YBR.Gameplay
         const float k_EyeWarning = 0.8f, k_EyeSweep = 3.2f, k_EyeArc = 55f, k_EyeWide = 6f, k_EyeReach = 16f;
         const float k_UmbrellaChase = 3.2f, k_UmbrellaWarning = 0.9f, k_UmbrellaSwing = 0.25f, k_UmbrellaReach = 2.4f;
         const float k_Walk = 1f, k_Chase = 2.3f, k_KeepOff = 1.5f;
-        const float k_BoltWarning = 0.7f, k_BoltSpeed = 3.4f, k_BoltTurn = 70f, k_BoltLife = 7f, k_BoltRadius = 0.18f, k_BoltHits = 0.5f;
+        const float k_BoltWarning = 0.7f, k_BoltSpeed = 3.4f, k_BoltTurn = 45f, k_BoltLife = 7f, k_BoltRadius = 0.18f, k_BoltHits = 0.4f, k_BoltDrop = 1.6f;
+        // N-207: Dorothy's body for what the beam and the bolt can touch (she is about 1.3 m); the beam's half width and her own make k_EyeHits.
+        const float k_Chest = 0.9f, k_Head = 1.2f, k_EyeHits = 0.32f, k_EyePast = 1f;
         const int k_NotFigures = ~(1 << 2);
 
         [SerializeField] Transform m_Bar;
@@ -46,6 +48,7 @@ namespace YBR.Gameplay
         public bool Rooted { get; set; }
 
         Vector3 m_BoltAt, m_BoltWay;
+        float m_EyeDistance = 6f;
 
         /// <summary>She was caught by this move.</summary>
         public event Action<Move> Caught;
@@ -116,7 +119,10 @@ namespace YBR.Gameplay
                         if (move == Move.Bar)
                             LayTheBar();
                         else if (move == Move.Eye)
+                        {
                             m_AimYaw = YawTo(m_Target.position);
+                            m_EyeDistance = Mathf.Clamp(Flat(m_Target.position - transform.position).magnitude, 2.5f, k_EyeReach - 2f);
+                        }
                         else if (move == Move.Bolt)
                             m_BoltWay = Flat(m_Target.position - transform.position).normalized;
                     }
@@ -167,14 +173,20 @@ namespace YBR.Gameplay
 
         // ---- The eye ----
 
+        // N-207: from her dais the beam went out level over Dorothy's head. It now slants down to the ground a step beyond where she stood when the sweep
+        // began, so it sweeps a line of light along the floor through her: it hits only what it really passes through, a wall still stops it, and a step or two
+        // out (or in, under it) during the warning gets her clear.
         void TickEye()
         {
             var eye = transform.position + Vector3.up * m_EyeHeight;
             float yaw = m_T < k_EyeWarning
                 ? m_AimYaw - k_EyeArc
                 : Mathf.Lerp(m_AimYaw - k_EyeArc, m_AimYaw + k_EyeArc, Mathf.Clamp01((m_T - k_EyeWarning) / k_EyeSweep));
-            var way = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
-            transform.rotation = Quaternion.LookRotation(way);
+            var flat = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+            transform.rotation = Quaternion.LookRotation(flat);
+            // To the floor a step past the aimed distance.
+            float floor = m_Target.position.y, drop = Mathf.Max(0.3f, eye.y - floor);
+            var way = (flat * (m_EyeDistance + k_EyePast) + Vector3.down * drop).normalized;
             float length = k_EyeReach;
             if (Physics.Raycast(eye, way, out var hit, k_EyeReach, k_NotFigures, QueryTriggerInteraction.Ignore))
                 length = hit.distance;
@@ -183,17 +195,35 @@ namespace YBR.Gameplay
             // A thin thread while it warns, the full beam once it moves.
             float wide = m_T < k_EyeWarning ? 0.04f : 0.32f;
             m_Beam.localScale = new Vector3(wide, wide * 0.6f, length);
-            if (m_T >= k_EyeWarning && !m_Struck)
+            if (m_T >= k_EyeWarning && !m_Struck && BodyNear(eye, eye + way * length, k_EyeHits))
             {
-                var to = Flat(m_Target.position - transform.position);
-                if (to.magnitude < length && Vector3.Angle(way, to) < k_EyeWide)
-                {
-                    m_Struck = true;
-                    Caught?.Invoke(Move.Eye);
-                }
+                m_Struck = true;
+                Caught?.Invoke(Move.Eye);
             }
             if (m_T >= k_EyeWarning + k_EyeSweep)
                 Enter(Move.Rest);
+        }
+
+        /// <summary>Whether a segment comes within <paramref name="radius"/> of Dorothy's body (a line from her shins to her head).</summary>
+        bool BodyNear(Vector3 a, Vector3 b, float radius)
+        {
+            var feet = m_Target.position + Vector3.up * 0.2f;
+            var head = m_Target.position + Vector3.up * k_Head;
+            return SegmentGap(a, b, feet, head) < radius;
+        }
+
+        /// <summary>The nearest two segments come (sampled: the beam and bolt are short and slow enough for 24 steps).</summary>
+        static float SegmentGap(Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+        {
+            float best = float.MaxValue;
+            for (int i = 0; i <= 24; i++)
+            {
+                var p = Vector3.Lerp(a, b, i / 24f);
+                var cd = d - c;
+                float t = Mathf.Clamp01(Vector3.Dot(p - c, cd) / cd.sqrMagnitude);
+                best = Mathf.Min(best, Vector3.Distance(p, c + cd * t));
+            }
+            return best;
         }
 
         // ---- The umbrella ----
@@ -258,13 +288,18 @@ namespace YBR.Gameplay
                 m_Bolt.localScale = Vector3.one * Mathf.Lerp(0.05f, 0.36f, m_T / k_BoltWarning);
                 return;
             }
-            var chest = m_Target.position + Vector3.up * 0.9f;
-            var want = (chest - m_BoltAt).normalized;
-            m_BoltWay = Vector3.RotateTowards(m_BoltWay.sqrMagnitude > 0.01f ? m_BoltWay : want, want, k_BoltTurn * Mathf.Deg2Rad * dt, 0f);
+            // N-207: it comes down off the dais to the height of her chest and then flies level, turning after her on the ground's plane only,
+            // so a child can be hit and can also step out of its way.
+            var chest = m_Target.position + Vector3.up * k_Chest;
+            var want = Flat(chest - m_BoltAt).normalized;
+            if (want.sqrMagnitude > 0.01f)
+                m_BoltWay = Vector3.RotateTowards(m_BoltWay.sqrMagnitude > 0.01f ? m_BoltWay : want, want, k_BoltTurn * Mathf.Deg2Rad * dt, 0f);
+            var was = m_BoltAt;
             m_BoltAt += m_BoltWay * (k_BoltSpeed * dt);
+            m_BoltAt.y = Mathf.MoveTowards(m_BoltAt.y, chest.y, k_BoltDrop * dt);
             m_Bolt.position = m_BoltAt;
             m_Bolt.localScale = Vector3.one * (0.36f + 0.04f * Mathf.Sin(m_T * 20f));
-            if (Vector3.Distance(m_BoltAt, chest) < k_BoltHits)
+            if (BodyNear(was, m_BoltAt, k_BoltHits))
             {
                 Caught?.Invoke(Move.Bolt);
                 Enter(Move.Rest);

@@ -150,3 +150,4 @@ ch7_witch_maze	我的城堡，只听我的！	My castle does as I say!
 ch7_tut_maze	她站在迷宫中间的高台上。水在迷宫尽头的木桶里。墙能挡住她的眼睛和绿光。	She stands on the dais in the middle of the maze. The water is in the barrel at the far end. The walls stop her eye and her green light.
 ch7_obj_barrel	穿过迷宫，到尽头的木桶边按住 F 舀水。受伤了按 F 吃面包	Find your way to the barrel at the far end and hold F to fill the pail. Hurt, press F to eat bread
 ch7_obj_filling	按住 F 舀水。{0}%	Hold F to fill the pail. {0}%
+ch7_skip_hint	按 O 跳过	Press O to skip

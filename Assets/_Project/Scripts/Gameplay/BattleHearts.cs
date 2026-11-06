@@ -11,7 +11,7 @@ namespace YBR.Gameplay
     public class BattleHearts : MonoBehaviour
     {
         public const int Most = 5;
-        const float k_Grace = 1.3f;
+        const float k_Grace = 1.3f, k_Heart = 44f;
 
         [SerializeField] Sprite m_Full, m_Empty;
 
@@ -104,8 +104,10 @@ namespace YBR.Gameplay
                 image.raycastTarget = false;
                 var rect = image.rectTransform;
                 rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1f, 1f);
-                rect.sizeDelta = new Vector2(44f, 44f);
-                rect.anchoredPosition = new Vector2(-40f - (Most - 1 - i) * 52f, -36f);
+                // N-214: they sat on the play/pause and lock marks. Now a row under them: the same right edge 48 in from the screen (N-189),
+                // the marks' own gap of 14 below their 56 (HudStatus), the row's midline level across all five.
+                rect.sizeDelta = new Vector2(k_Heart, k_Heart);
+                rect.anchoredPosition = new Vector2(-48f - (Most - 1 - i) * (k_Heart + 8f), -48f - 56f - 14f);
                 m_Images[i] = image;
             }
         }

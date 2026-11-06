@@ -46,6 +46,9 @@ namespace YBR.Narrative
             }
         }
 
+        // N-208: how long into a job before "press O to skip" shows.
+        const float k_SkipJobHintAfter = 40f;
+
         IEnumerator TheThreeJobs()
         {
             var jobs = new[] { m_ScrubPot, m_Sweep, m_FeedFire };
@@ -87,7 +90,9 @@ namespace YBR.Narrative
                 {
                     SetPlayerControl(false);
                     yield return Face(m_Player.transform, which.transform.position, 0.25f);
+                    SkipHint.Arm(k_SkipJobHintAfter);
                     yield return PlayJob(which, finished => done = finished);
+                    SkipHint.Disarm();
                     SetPlayerControl(true);
                 }
                 if (!done)
@@ -130,6 +135,13 @@ namespace YBR.Narrative
                     if (!swept)
                     {
                         ended(false);
+                        yield break;
+                    }
+                    if (m_ChorePanel.LastSkipped)
+                    {
+                        // Passed with O: the rubbish goes with it, one O for the one job (N-208).
+                        m_FloorAsh.SetActive(false);
+                        ended(true);
                         yield break;
                     }
                     m_SweptButBag = true;

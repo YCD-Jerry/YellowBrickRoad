@@ -59,6 +59,32 @@ namespace YBR.Narrative
         [SerializeField] Light m_Sun;
 
         static LocalizedString L(string key) => Loc.Get(k_Table, key);
+
+        // ---- N-208: O passes whatever holds her up ----
+        // O already passes a wait for F or for a place (StoryDirector reads DebugSkip); the jobs and the fight read it too. What it passes goes on as the
+        // story would, with no achievement for it. The words saying so come only once she has been there a while, or has failed once.
+        const float k_SkipHintAfter = 45f;
+        Ch7SkipHint m_SkipHint;
+
+        Ch7SkipHint SkipHint => m_SkipHint != null ? m_SkipHint
+            : m_SkipHint = Ch7SkipHint.Create(m_Hud.GetComponentInChildren<TMPro.TMP_Text>(true).font, HudOrder() + 2, L("ch7_skip_hint"));
+
+        new IEnumerator WaitForInteract(Interactable target) => WaitForInteract(target, null);
+
+        new IEnumerator WaitForInteract(Interactable target, LocalizedString hint)
+        {
+            SkipHint.Arm(k_SkipHintAfter);
+            yield return base.WaitForInteract(target, hint);
+            SkipHint.Disarm();
+        }
+
+        new IEnumerator WaitWithHint(System.Func<bool> done, LocalizedString hint)
+        {
+            SkipHint.Arm(k_SkipHintAfter);
+            yield return base.WaitWithHint(done, hint);
+            SkipHint.Disarm();
+        }
+
         static LocalizedString TinMan => L("ch7_spk_tin");
         static LocalizedString ScarecrowName => L("ch7_spk_scarecrow");
         static LocalizedString LionName => L("ch7_spk_lion");

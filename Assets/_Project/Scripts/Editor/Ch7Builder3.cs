@@ -110,10 +110,15 @@ namespace YBR.EditorTools
                 return Place(model, grey.transform, at);
             }
 
-            var castleWalls = Place("SM_CastleWalls", castle, new Vector3(-205f, 0f, 0f));
+            // N-195/N-213: 30 m more to the west for the maze: 建模's walls already 60 m long and the west half's paving (in the yard, so it is walked on below);
+            // the two sliced copies of the old walls only while those are missing.
+            bool longWalls = AssetDatabase.LoadAssetAtPath<GameObject>($"{Ch7PropArt.Dir}/Castle/SM_CastleWalls_v2.fbx") != null;
+            var castleWalls = Place(longWalls ? "SM_CastleWalls_v2" : "SM_CastleWalls", castle, new Vector3(-205f, 0f, 0f));
             var yard = Place("SM_CastleYard", castle, new Vector3(-205f, 0f, 0f));
-            // N-195: 30 m more to the west for the maze, in the same stone till the 建模 session's longer walls come.
-            Ch7CastleWest(castle, castleWalls, yard);
+            if (longWalls)
+                Place("SM_CastleYardWest", castle, new Vector3(-205f, 0f, 0f)).transform.SetParent(yard.transform, true);
+            else
+                Ch7CastleWest(castle, castleWalls, yard);
             var kitchen = Place("SM_CastleKitchen", castle, new Vector3(-205f, 0f, 0f));
             foreach (Transform grey in castle.Cast<Transform>().ToArray())
                 if (grey.name == "YardFloor")
@@ -345,8 +350,11 @@ namespace YBR.EditorTools
             Ch7Wall("WallEastS", castle, new Vector3(-189.5f, 0f, -8.25f), new Vector3(1f, 7f, 12.5f));
             Ch7Wall("Gate", castle, new Vector3(-189.5f, 0f, 0f), new Vector3(0.8f, 5f, 4f), "Ch7_Wood");
             Ch7Wall("GateTop", castle, new Vector3(-189.5f, 5f, 0f), new Vector3(1f, 2f, 4f));
+            // The towers: the four corners; the sliced stand-in also keeps the old west pair halfway along (N-213: 建模's long walls have only the corners).
+            bool midTowers = AssetDatabase.LoadAssetAtPath<GameObject>($"{Ch7PropArt.Dir}/Castle/SM_CastleWalls_v2.fbx") == null;
             foreach (var (x, z) in new[] { (-189.5f, 14.5f), (-189.5f, -14.5f), (-220.5f, 14.5f), (-220.5f, -14.5f), (-250.5f, 14.5f), (-250.5f, -14.5f) })
-                Ch7Wall("Tower", castle, new Vector3(x, 0f, z), new Vector3(4f, 11f, 4f), "Ch7_StoneDark");
+                if (midTowers || x != -220.5f)
+                    Ch7Wall("Tower", castle, new Vector3(x, 0f, z), new Vector3(4f, 11f, 4f), "Ch7_StoneDark");
 
             // ---- The kitchen, against the north wall, with a door in its south side ----
             Ch7Wall("KitchenWest", castle, new Vector3(-212f, 0f, 9.5f), new Vector3(0.4f, 3.2f, 9f));

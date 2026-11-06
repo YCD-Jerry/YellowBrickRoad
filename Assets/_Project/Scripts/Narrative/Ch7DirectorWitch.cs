@@ -29,6 +29,12 @@ namespace YBR.Narrative
         [SerializeField] Mesh[] m_ShoeBodies, m_StockingBodies;
 
         const float k_FillSeconds = 8f, k_FillReach = 1.9f, k_ThrowReach = 5f;
+        // N-212: the maze's camera: this far out (the default is 5.5) and this many degrees wider.
+        const float k_MazeRadius = 9f, k_MazeWider = 8f;
+        // N-208: how long into the fight before "press O to skip" shows (at once after a lost round).
+        const float k_SkipFightHintAfter = 90f;
+        Coroutine m_MazeFov;
+        float m_FovWas;
         const int k_BreadHearts = 2;
 
         bool m_WitchFight, m_Thrown, m_PailFull, m_ShoesGiven;
@@ -116,6 +122,17 @@ namespace YBR.Narrative
 
             m_Hearts.Show(HudOrder() - 1);
             Sound?.PlayMusic(k_BattleTune, 2f);
+            // N-209: the yard's well works in the fight too, as many times as she likes; what comes up is the pail in her hands, like the barrel's,
+            // not one for the bag (so it never counts as water brought from before).
+            if (m_WellDraw != null)
+            {
+                m_WellDraw.IntoTheBag = false;
+                m_WellDraw.Drawn += OnWellInTheFight;
+                m_WellDraw.enabled = true;
+                m_DrawSpot.enabled = true;
+            }
+            SkipHint.Arm(k_SkipFightHintAfter);
+            bool skipped = false;
             while (true)
             {
                 m_Hearts.Fill();
@@ -126,26 +143,104 @@ namespace YBR.Narrative
                 m_Boss.Rooted = true;
                 m_Boss.Begin(m_Player.transform);
                 SetPlayerControl(true);
+                MazeView(true);
                 m_WitchFight = true;
                 BattleBag.InTheFight = WaterFromTheBag;
                 while (!m_Thrown && !m_Hearts.Empty)
+                {
+                    // N-208: O passes the maze and the fight: she is at the Witch with water, and it goes on as if she had thrown it (no achievement).
+                    if (DebugSkip.Pressed && !GamePause.IsPaused)
+                    {
+                        skipped = true;
+                        ThrowTheWater(false);
+                        break;
+                    }
                     yield return null;
+                }
                 m_WitchFight = false;
                 BattleBag.InTheFight = null;
                 m_Boss.Stop();
                 SetPlayerControl(false);
                 if (m_Thrown)
                     break;
-                // No more hearts: back to the maze's entrance, carrying what she carries.
+                // No more hearts: back to the maze's entrance, carrying what she carries. Failed once: the skip is offered now.
+                SkipHint.ShowNow();
                 m_Hud.Say(null, L("ch7_narr_witch_again"), 2.5f);
                 yield return m_Hud.FadeTo(1f, 0.5f);
                 PutAtTheMaze();
                 yield return new WaitForSeconds(0.6f);
                 yield return m_Hud.FadeTo(0f, 0.5f);
             }
+            SkipHint.Disarm();
             m_Hud.ClearObjective();
             m_Hearts.Hide();
+            MazeView(false);
+            if (skipped)
+            {
+                // Passed: in a blink she stands on the dais, an arm and a half from the Witch (no maze wall there), for the melting to play where it should.
+                yield return m_Hud.FadeTo(1f, 0.4f);
+                var at = m_Maze.Dais.position + (m_Maze.Entrance.position - m_Maze.Dais.position).WithoutY().normalized * 1.3f;
+                Put(m_Player.transform, at, Quaternion.LookRotation((m_Witch.position - at).WithoutY()).eulerAngles.y);
+                yield return m_Hud.FadeTo(0f, 0.4f);
+            }
+            if (m_WellDraw != null)
+            {
+                m_WellDraw.Drawn -= OnWellInTheFight;
+                m_WellDraw.IntoTheBag = true;
+                m_WellDraw.enabled = false;
+                m_DrawSpot.enabled = false;
+            }
             yield return Melts();
+        }
+
+        /// <summary>
+        /// N-212: in the maze the orbit camera stands further back and higher, looking down over two or three cells of wall, a little wider, so the way is seen
+        /// without swinging the mouse about. It is still the player's camera: she can turn it anywhere. Out of the maze it goes back as it was.
+        /// </summary>
+        void MazeView(bool on)
+        {
+            if (m_Look == null)
+                return;
+            if (m_MazeFov != null)
+                StopCoroutine(m_MazeFov);
+            if (on)
+            {
+                m_Look.SetRadius(k_MazeRadius);
+                var eye = m_Player.transform.position + Vector3.up * 1.2f;
+                StartCoroutine(m_Look.LookToward(eye, eye + m_Player.transform.forward + Vector3.down * 1.5f, 0.9f));
+            }
+            else
+                m_Look.ResetRadius();
+            if (m_PlayerCamera != null)
+            {
+                if (m_FovWas <= 0f)
+                    m_FovWas = m_PlayerCamera.Lens.FieldOfView;
+                m_MazeFov = StartCoroutine(EaseFov(on ? m_FovWas + k_MazeWider : m_FovWas, 0.9f));
+            }
+        }
+
+        IEnumerator EaseFov(float to, float seconds)
+        {
+            float from = m_PlayerCamera.Lens.FieldOfView;
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                var lens = m_PlayerCamera.Lens;
+                lens.FieldOfView = Mathf.Lerp(from, to, Mathf.SmoothStep(0f, 1f, t / seconds));
+                m_PlayerCamera.Lens = lens;
+                yield return null;
+            }
+            var end = m_PlayerCamera.Lens;
+            end.FieldOfView = to;
+            m_PlayerCamera.Lens = end;
+            m_MazeFov = null;
+        }
+
+        void OnWellInTheFight()
+        {
+            if (!m_WitchFight)
+                return;
+            m_PailFull = true;
+            m_Drawn = 0f;
         }
 
         /// <summary>Dorothy and Toto at the maze's mouth facing in, the Witch on her dais facing them.</summary>
@@ -206,7 +301,8 @@ namespace YBR.Narrative
                     AudioDirector.PlayAt("SFX-103", m_Maze.Water.position, 1f);
                 }
             }
-            if (pressed && !(nearBarrel && !water) && Bag.Has(Bag.Bread) && m_Hearts.Hearts < BattleHearts.Most)
+            bool nearWell = PlanarDistance(her, k_Well) <= 2.6f;
+            if (pressed && !(nearBarrel && !water) && !nearWell && Bag.Has(Bag.Bread) && m_Hearts.Hearts < BattleHearts.Most)
             {
                 BattleBag.EatBread(out bool eaten);
                 TakeAchievement("bread_heal", eaten);
