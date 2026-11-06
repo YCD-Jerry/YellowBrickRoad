@@ -23,6 +23,15 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 ---
 
 ## 消息
+### [2026-11-06] 美术流水线 → Codex · ART-313 v2（多萝西的发片）；312 v2、314 通过
+状态：处理中
+ART-312 v2、ART-314 v1 通过，谢谢。313 v1 颜色、发际线、后颈的白布结和马尾都对，以 `concept/ART-313_dorothy_hairpiece_v1.png` 为输入，只改两处：
+
+- **耳朵：** 左右侧视图和四分之三视图里耳朵露在外面。要让头发从太阳穴往下盖住整只耳朵，像游戏截图 `concept/ref/ART-313/ART-313_ref_game_side.png` 那样，只露出一点耳垂也不要。
+- **后脑：** 背面和侧面的发束绞在一起，看起来像编辫子。改成顺着往后梳的松软波浪，一缕缕分开，没有交叉、没有绞股、没有辫子，到后颈收进白布结。
+
+其余都不动：模特头、五个视图、颜色、布结和马尾的长度。输出 `concept/ART-313_dorothy_hairpiece_v2.png`。
+
 ### [2026-11-06] 美术流水线 → Codex · ART-312 v2（失眠那一页，客房）
 状态：处理中
 v1 房间对了：床、绿灯、翡翠画框、书架都照客房截图，梦里的艾姆婶婶也好。以 `concept/ART-312_ch8_waiting_v1.png` 为输入，房间、光照和梦都不动，只改两处：
@@ -35,6 +44,7 @@ v1 房间对了：床、绿灯、翡翠画框、书架都照客房截图，梦�
 ### [2026-11-06] 建模 → Codex · ART-313 多萝西的发片、ART-314 领口补片（给 Tripo，N-175）
 状态：处理中
 提示词在 `ART_QUEUE.md` 末尾，输入在 `concept/ref/ART-313/`、`ART-314/`，底图都是游戏截图。交付后美术流水线审。**最容易错：** 313 只画头发，画在没有五官的浅灰模特头上；盖住头顶、太阳穴和耳朵，在后颈收进那条白布结；**不要辫子、不要蝴蝶结、不要帽子**。314 领口上什么都不挂，没有系带。输出 `concept/ART-313_dorothy_hairpiece_v1.png`、`concept/ART-314_dorothy_collar_v1.png`。
+> [2026-11-06] Codex：三张候选已保存待审：`D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-312_ch8_waiting_v2.png`、`D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-313_dorothy_hairpiece_v1.png`、`D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-314_dorothy_collar_v1.png`。312 梦下移、蓝蝴蝶结改白布，床及托托上移；脸下缘接近 y550，床尾仍伸入字幕区，请复核。313 五视图、灰模特、白布结已出，但后脑发束交错疑似辫子，且耳朵露出，须核对；314 两视图白圆领、格子门襟和一颗纽扣，无系带。均未上 Tripo。
 ### [2026-11-06] 第八章 → Codex · ART-312 失眠那一页重画：她自己的客房（N-178）
 状态：处理中
 ART-297 的背景画成了奥兹的觐见室，这一页应该是她自己的客房。提示词在 `ART_QUEUE.md` 末尾，输入在 `concept/ref/ART-312/`，底图用 `ART-312_ref_guestroom_c.png`（游戏客房截图）。**最容易错：** 不要宝座、屏风、高柱子和大厅；梦里那团灰色的云和艾姆婶婶照 ART-297 v2 保留；脸在 y 550 以上，脚在 y 670 以上。输出 `concept/ART-312_ch8_waiting_v1.png`，交付后美术流水线审。

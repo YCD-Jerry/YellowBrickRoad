@@ -3286,7 +3286,7 @@ Animal turnaround sheet for a 3D game model: left side, front, back and right si
 ```
 
 ### [ART-312] 第八章旁白：失眠的一夜，在她自己的客房（N8_Waiting 重画，N-178）
-- 状态：**返工 v2**（2026-11-06，美术流水线）：v1 房间对了；多萝西头上有蓝蝴蝶结（STYLE_GUIDE 不许），脸在 y 540–605 压到字幕。v2 去掉蝴蝶结、改素白布条，床和人整体上移约 70 px，艾姆的头顶不碰上边。（v1 原状态：已下单 2026-11-06，第八章。）
+- 状态：**通过 v2**（2026-11-06，美术流水线）：客房对了，蝴蝶结改成白布条，脸在 y 550 以上，托托在 670 以上，艾姆的头顶在 90 以下；床尾伸进字幕区，那里只是床和地毯，可以。接入 `Art/Narration/N8_Waiting.png` 由第八章做。
 - 为什么重画：ART-297 的背景画成了奥兹的觐见室（宝座、U 形屏风、高窗），因为当时给的底图是觐见室和缝纫桌。用户试玩时指出来了（N-178）。这一页是她自己的客房。
 - 字幕：`ch8_page_dream`（"They passed a sleepless night…"）。
 - 输入（都在 `concept/ref/ART-312/`）：**底图** `ART-312_ref_guestroom_c.png`（游戏里客房的截图：带帐子的绿床、床头小圆桌和绿灯、墙上的翡翠框、书架）；同一间房另两个角度 `_a`（有窗、衣柜）、`_b`；`ART-312_ref_ART-297_dream_v2.png`（只取梦的那团云和云里的艾姆婶婶，房间不要照它）；`_ref_cast.png`、`_ref_ART-014_em_turnaround_v2.png`。
@@ -3301,7 +3301,7 @@ Start from the reference screenshot of the game, concept/ref/ART-312/ART-312_ref
 - 系带：去掉帽子后，下巴下的系带就没有着落了；系带底下 Tripo 没做衣领，去掉会露洞，所以领口也要一小块补片。
 
 ### [ART-313] 多萝西的发片（给 Tripo H3.1，道具）
-- 状态：已下单（2026-11-06，建模）。交付后美术流水线审，再上 Tripo。
+- 状态：**返工 v2**（2026-11-06，美术流水线）：v1 颜色、白布结、马尾都对；耳朵露在外面，后脑的发束绞着像辫子。v2 盖住耳朵，后面改成顺梳的松波浪。（建模下单 2026-11-06。）
 - 输入（`concept/ref/ART-313/`）：**底图** `ART-313_ref_game_front.png`、`_side.png`、`_back.png`（游戏里的临时版，看她的脸、头的大小和脑后的白布结）；`ART-313_ref_bonnet_front.png`、`_bonnet_side.png`（原版戴遮阳帽，看她自己的卷发颜色）；`ART-313_ref_ART-129_front.png`（风格指南里的多萝西，看卷发的样子）。
 - 画在一个没有五官的浅灰光滑模特头上，模特头和头发颜色要分得开，这样贴图上能按颜色把头发切出来。
 - 输出：`concept/ART-313_dorothy_hairpiece_v1.png`，一张四视图（正、左、右、背）加一个四分之三视角，各视图一致。
@@ -3311,7 +3311,7 @@ Start from the reference screenshots of the game, concept/ref/ART-313/ART-313_re
 ```
 
 ### [ART-314] 多萝西的领口补片（给 Tripo H3.1，道具）
-- 状态：已下单（2026-11-06，建模）。交付后美术流水线审，再上 Tripo。
+- 状态：**通过 v1**（2026-11-06，美术流水线）：白色圆领、格子门襟、一颗扣子，没有系带。等上 Tripo H3.1（排在小猫后面，生成要用户放行）。（建模下单 2026-11-06。）
 - 输入（`concept/ref/ART-314/`）：**底图** `ART-314_ref_collar_game.png`（游戏里她领口的特写，下巴下面挂着遮阳帽的系带）；`ART-314_ref_ART-130_front.png`（奥兹装的多萝西，看领子和格子布）。
 - 要的是两片圆领在下巴下面合拢的那一块，加上下面门襟的第一颗扣子，**没有系带**。
 - 输出：`concept/ART-314_dorothy_collar_v1.png`，正面和四分之三两个视角。
