@@ -3450,6 +3450,7 @@ Start from the reference screenshot of the game (concept/ref/ART-325/ART-325_ref
 - 通过后我把图复制到 `Art/UI/UI_MapStop_N.png`，同时覆盖 `MenuUi.cs` 读取的那张原图，所以不用改代码，也不用重建。
 
 ### [ART-326] 地图站头像：稻草人（重画 ART-082）
+- 状态：**通过 v1，已接入**（2026-11-07，美术流水线审）：稻草人和模型一致：蓝色尖帽带橙色帽箍、蓝色补丁衣裤、绳子腰带、领口袖口露稻草，脸是画在麻布上的圆黑眼、粉腮、小弯嘴、橙色三角鼻，构图和画风照原圆图。已覆盖原图和 `Art/UI/UI_MapStop_N.png`，不用改代码，也不用重建。
 - 状态：已下单（2026-11-07，美术流水线，N-199）。
 - 输入：`concept/ref/ART-326/`。原图看构图，`_model` 和 `_face` 是游戏模型的样子。
 - 输出：`concept/ART-326_node_scarecrow_v1.png`，1254×1254。通过后接进 `Art/UI/UI_MapStop_2.png`。
@@ -3459,6 +3460,7 @@ Map stop illustration, 1254x1254, exactly the composition, framing and painted s
 ```
 
 ### [ART-327] 地图站头像：铁皮人（重画 ART-083）
+- 状态：**通过 v1，已接入**（2026-11-07，美术流水线审）：铁皮人和模型一致：浅银灰旧铁皮、带小把手的漏斗帽、圆筒胸、圆关节、圆眼笑嘴，斧头和油壶照原图，构图和画风照原圆图。已覆盖原图和 `Art/UI/UI_MapStop_N.png`，不用改代码，也不用重建。
 - 状态：已下单（2026-11-07，美术流水线，N-199）。
 - 输入：`concept/ref/ART-327/`。原图看构图，`_model` 和 `_face` 是游戏模型的样子。
 - 输出：`concept/ART-327_node_tin_woodman_v1.png`，1254×1254。通过后接进 `Art/UI/UI_MapStop_3.png`。
@@ -3468,6 +3470,7 @@ Map stop illustration, 1254x1254, exactly the composition, framing and painted s
 ```
 
 ### [ART-328] 地图站头像：胆小的狮子（重画 ART-084）
+- 状态：**通过 v1，已接入**（2026-11-07，美术流水线审）：狮子和模型一致：四脚着地坐着，深红棕的大鬃毛，金棕色毛，眼神怯，尾巴有簇毛，不穿衣服，构图和画风照原圆图。已覆盖原图和 `Art/UI/UI_MapStop_N.png`，不用改代码，也不用重建。
 - 状态：已下单（2026-11-07，美术流水线，N-199）。
 - 输入：`concept/ref/ART-328/`。原图看构图，`_model` 和 `_face` 是游戏模型的样子。
 - 输出：`concept/ART-328_node_cowardly_lion_v1.png`，1254×1254。通过后接进 `Art/UI/UI_MapStop_4.png`。
