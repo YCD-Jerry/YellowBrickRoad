@@ -37,7 +37,8 @@ namespace YBR.Narrative
         [SerializeField] Interactable m_Sleep;
         [SerializeField] Interactable m_ReleaseLion;
         [SerializeField] Interactable m_Cupboard;
-        [SerializeField] GameObject m_Cap;
+        [Tooltip("Her sunbonnet or the Golden Cap, one at a time.")]
+        [SerializeField] DorothyCap m_Hats;
         [Tooltip("The cupboard's doors, north then south: shut as built, they swing open when she finds the Cap.")]
         [SerializeField] Transform[] m_CupboardDoors;
         Quaternion[] m_CupboardShut;
@@ -85,7 +86,7 @@ namespace YBR.Narrative
                 monkey.gameObject.SetActive(false);
             m_King.gameObject.SetActive(false);
             m_KissGlow.SetActive(false);
-            m_Cap.SetActive(false);
+            m_Hats.Wear(false);
             OpenCupboard(false);
             m_LoafKept.SetActive(stage == Stage.Castle && !Bag.Has(Bag.Bread));
             OpenCage(stage == Stage.Home);
@@ -569,7 +570,8 @@ namespace YBR.Narrative
             SetPlayerControl(false);
             m_Hud.ClearObjective();
             OpenCupboard(true);
-            m_Cap.SetActive(true);
+            // "I will wear it, instead of my sunbonnet."
+            m_Hats.Wear(true);
             yield return Monologue((Dorothy, L("ch7_dor_cap")));
             yield return m_Hud.FadeTo(1f, 0.8f);
             yield return m_Hud.ShowNarration(null, new[] { L("ch7_page_lost"), L("ch7_page_lining") }, new[] { m_LostArt, null });

@@ -1,0 +1,2 @@
+bonnet: tripo_node_ab0491ca mesh tripo_node_ab0491ca subs 1 mats 1
+cap: tripo_node_ab0491ca mesh tripo_node_ab0491ca subs 2 mats 2

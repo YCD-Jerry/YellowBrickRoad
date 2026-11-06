@@ -429,14 +429,20 @@ namespace YBR.EditorTools
             Set(director, "m_CageLock", padlock);
             Set(director, "m_Hearth", hearthLight);
 
+            // One hat at a time (N-175): with the Cap on she has the bare-headed body (建模, docs/reviews/dorothy-barehead), the Cap on its hair at the 建模 session's numbers, in the bone's own units.
             var capHead = player.GetComponentInChildren<Animator>(true).GetBoneTransform(HumanBodyBones.Head);
             var capMount = BoneMount("CapOnHead", capHead, capHead.position, capHead.rotation);
-            // In the bone's own units, as the 建模 session measured them (docs/reviews/ch7-props/README.md): behind the bonnet's brim.
-            capMount.SetLocalPositionAndRotation(new Vector3(4.4052f, 8.3434f, 0.932f), Quaternion.Euler(327.91f, 257.91f, 0f));
+            capMount.SetLocalPositionAndRotation(new Vector3(1.4008f, 9.9816f, 0.3023f), Quaternion.Euler(341.91f, 257.91f, 0f));
+            capMount.localScale *= 0.64f;
             var cap = Ch7Model("SM_GoldenCap", capMount);
             cap.name = "GoldenCap";
             cap.SetActive(false);
-            Set(director, "m_Cap", cap);
+            var body = player.GetComponentsInChildren<SkinnedMeshRenderer>(true).First(skin => AssetDatabase.GetAssetPath(skin.sharedMesh) == $"{k_CharacterArt}/Dorothy/SK_Dorothy.fbx");
+            var bareHead = AssetDatabase.LoadAllAssetsAtPath($"{k_CharacterArt}/Dorothy/SK_DorothyBareHead.fbx").OfType<Mesh>().First();
+            var hair = AssetDatabase.LoadAssetAtPath<Material>($"{k_CharacterArt}/Dorothy/Materials/M_DorothyHairCap.mat");
+            var hats = player.gameObject.AddComponent<DorothyCap>();
+            hats.Configure(body, bareHead, hair, cap);
+            Set(director, "m_Hats", hats);
             var kiss = Ch7Prop("KissGlow", player, Vector3.zero, new Vector3(0.05f, 0.05f, 0.015f), "Ch7_Glow");
             kiss.transform.SetLocalPositionAndRotation(new Vector3(0f, 1.27f, 0.09f), Quaternion.identity);
             var kissLight = new GameObject("KissLight").AddComponent<Light>();
