@@ -571,7 +571,7 @@ namespace YBR.EditorTools
             var language = ChoiceRow("set_language", 320f);
             Set(panel, "m_LookSpeed", SliderRow("set_look", 1220f, 440f, 0.25f, 2f));
             BookLabel("set_invert", card, new Vector2(1125f, 605f), new Vector2(370f, 76f), 42f, "set_invert");
-            var invertButton = BookButton("Invert", card, new Vector2(1390f, 605f), new Vector2(100f, 80f));
+            var invertButton = BookButton("Invert", card, new Vector2(1380f, 605f), new Vector2(100f, 80f));
             foreach (var edge in new[] { new Vector2(50f, 19f), new Vector2(50f, 61f) })
                 BookLine(invertButton.transform, "Checkbox horizontal", edge, new Vector2(42f, 2f));
             foreach (var edge in new[] { new Vector2(29f, 40f), new Vector2(71f, 40f) })

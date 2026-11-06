@@ -351,21 +351,22 @@ namespace YBR.UI
         {
             if (m_AchievementsBack != null)
                 m_AchievementsBack.gameObject.SetActive(false);
-            var page = ((RectTransform)m_Achievements.transform).Find("Page");
-            if (page == null || page.Find("Close") != null || m_AchievementCount == null)
+            var screenRect = (RectTransform)m_Achievements.transform;
+            if (screenRect.Find("Close") != null || m_AchievementCount == null)
                 return;
             var font = m_AchievementCount.Text.font;
             var go = new GameObject("Close", typeof(RectTransform), typeof(TextMeshProUGUI), typeof(Button));
             var rect = (RectTransform)go.transform;
-            rect.SetParent(page, false);
+            rect.SetParent(screenRect, false);      // the screen's corner, not the page's: 48 in from the edges like every other corner mark (N-189)
+            rect.SetAsLastSibling();
             rect.anchorMin = rect.anchorMax = new Vector2(1f, 1f);
             rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.sizeDelta = new Vector2(84f, 84f);
-            rect.anchoredPosition = new Vector2(-62f, -62f);
+            rect.sizeDelta = new Vector2(56f, 56f);
+            rect.anchoredPosition = new Vector2(-76f, -76f);
             var text = go.GetComponent<TextMeshProUGUI>();
             text.font = font;
             text.text = font != null && font.HasCharacter('✕') ? "✕" : "×";
-            text.fontSize = 56f;
+            text.fontSize = 44f;
             text.alignment = TextAlignmentOptions.Center;
             text.color = new Color(0.97f, 0.93f, 0.85f);
             var button = go.GetComponent<Button>();

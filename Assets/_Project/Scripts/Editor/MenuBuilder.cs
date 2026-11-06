@@ -161,13 +161,13 @@ namespace YBR.EditorTools
             if (subtitleText.TryGetComponent<LetteringLabel>(out var subtitleLettering))
                 SetFloat(subtitleLettering, "m_EnglishScale", 0.62f);
 
-            var start = Emerald(Button("Start", column, new Vector2(k_TitleX, 0.33f), Vector2.zero, new Vector2(600f, 130f), "menu_start", Look.Ink, 66f));
+            var start = Emerald(Button("Start", column, new Vector2(k_TitleX, 0.345f), Vector2.zero, new Vector2(600f, 130f), "menu_start", Look.Ink, 66f));
             // Achievements between Start and Settings (the user, 2026-10-28: a button on the title page to see what has been collected).
-            var achievements = Emerald(Button("Achievements", column, new Vector2(k_TitleX, 0.215f), Vector2.zero, new Vector2(460f, 110f), "menu_achievements", Look.Ink, 54f));
+            var achievements = Emerald(Button("Achievements", column, new Vector2(k_TitleX, 0.23f), Vector2.zero, new Vector2(460f, 110f), "menu_achievements", Look.Ink, 54f));
             var settings = Emerald(Button("Settings", column, new Vector2(k_TitleX, 0.115f), Vector2.zero, new Vector2(460f, 110f), "menu_settings", Look.Ink, 54f));
 
             // Language switch, top right, as on littleprince.dev.
-            var language = Button("Language", title.transform, new Vector2(1f, 1f), new Vector2(-180f, -75f), new Vector2(300f, 90f), null, Look.Ink);
+            var language = Button("Language", title.transform, new Vector2(1f, 1f), new Vector2(-208f, -96f), new Vector2(320f, 96f), null, Look.Ink);
             var languageLabel = Emerald(Label("Value", language.transform, 46f, WarmWhite, TextAlignmentOptions.Center), 2f);
 
             Set(menu, "m_Title", title);
@@ -263,17 +263,27 @@ namespace YBR.EditorTools
         {
             var map = Screen("Map", root);
             Solid("Night", map.transform, new Color(0.09f, 0.1f, 0.16f));
-            // Codex's journey paper on a starry night (ART-080), covering the screen; its 3:2 shape loses
-            // a little of the top and bottom edge on a wide screen.
-            var paper = Picture("Paper", map.transform, "UI_MapPaper");
-            var fitter = paper.gameObject.AddComponent<AspectRatioFitter>();
-            fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            // N-190: Codex's journey paper on a starry night (ART-080) fitted whole, never cropped, never stretched; what the
+            // screen has left over is the night behind it.
+            var sheet = Stretch(Rect("Sheet", map.transform), Vector2.zero, Vector2.one);
+            var fitter = sheet.gameObject.AddComponent<AspectRatioFitter>();
+            fitter.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
             fitter.aspectRatio = 1536f / 1024f;
+            Picture("Paper", sheet, "UI_MapPaper");
+            // Every control stays inside the paper's flat middle (its torn edges and curls are outside this box, 150..1386 across and
+            // 110..920 down of the 1536 x 1024 picture), laid out at 1920 x 1080 and scaled to fit the box: the same margins left
+            // and right on any screen.
+            var safe = Rect("Safe", sheet);
+            safe.anchorMin = new Vector2(150f / 1536f, 1f - 920f / 1024f);
+            safe.anchorMax = new Vector2(1386f / 1536f, 1f - 110f / 1024f);
+            safe.offsetMin = safe.offsetMax = Vector2.zero;
+            var design = Rect("Design", safe);
+            safe.gameObject.AddComponent<FitWhole>().Configure(design, new Vector2(1920f, 1080f));
 
             // The road and its stops, left of the chapter column and under Back: laid out at 1920x1080 and scaled
             // down to the room there, so on 16:10, 4:3 or a narrow window no stop runs under the column or the
             // buttons (the user, 2026-11-01). The stops reach 886 px up and 1246 px across (with the 70 px margin).
-            var roadRoom = Rect("RoadRoom", map.transform);
+            var roadRoom = Rect("RoadRoom", design);
             roadRoom.anchorMin = Vector2.zero;
             roadRoom.anchorMax = Vector2.one;
             roadRoom.offsetMin = Vector2.zero;
@@ -282,7 +292,7 @@ namespace YBR.EditorTools
             var area = Rect("Road", roadDesign);
             area.anchorMin = area.anchorMax = new Vector2(0f, 0f);
             area.pivot = Vector2.zero;
-            area.anchoredPosition = new Vector2(70f, 0f);
+            area.anchoredPosition = new Vector2(-16f, -64f);      // the first stop's ring 48 from the left, the lowest name 48 from the foot (N-190)
             area.sizeDelta = new Vector2(1200f, 1080f);
             roadRoom.gameObject.AddComponent<FitInside>().Configure(roadDesign, new Vector2(1270f, 900f));
             DrawRoad(area);
@@ -296,17 +306,17 @@ namespace YBR.EditorTools
             // The chosen chapter, on the right.
             // A column of fixed width on the right edge, its top always k_TopBar under the screen's top, below
             // Settings (they once sat on different anchors and met on narrow screens, 2026-11-01).
-            var info = Rect("Info", map.transform);
+            var info = Rect("Info", design);
             info.anchorMin = new Vector2(1f, 0f);
             info.anchorMax = new Vector2(1f, 1f);
-            info.offsetMin = new Vector2(-(k_InfoRight + k_InfoWidth), 190f);
+            info.offsetMin = new Vector2(-(k_InfoRight + k_InfoWidth), 68f);
             info.offsetMax = new Vector2(-k_InfoRight, -k_TopBar);
             var infoGroup = info.gameObject.AddComponent<CanvasGroup>();
             var header = Place(Rect("Header", info), new Vector2(0.5f, 1f), new Vector2(0f, -20f), new Vector2(520f, 40f));
             Label("Text", header, 34f, Gold, TextAlignmentOptions.Center, "menu_map").Text.characterSpacing = 18f;
-            var number = Place(Rect("Number", info), new Vector2(0.5f, 1f), new Vector2(0f, -110f), new Vector2(520f, 50f));
+            var number = Place(Rect("Number", info), new Vector2(0.5f, 1f), new Vector2(0f, -150f), new Vector2(520f, 50f));
             var numberText = Label("Text", number, 40f, Gold, TextAlignmentOptions.Center);
-            var chapterName = Place(Rect("Name", info), new Vector2(0.5f, 1f), new Vector2(0f, -208f), new Vector2(520f, 110f));
+            var chapterName = Place(Rect("Name", info), new Vector2(0.5f, 1f), new Vector2(0f, -280f), new Vector2(520f, 110f));
             var nameText = Emerald(Label("Text", chapterName, 70f, WarmWhite, TextAlignmentOptions.Center), 6f);
             // The chosen chapter in its own lettering, as on its title card (ch_number_N, ch_title_N; the user,
             // 2026-11-01); the emerald ch_name_N is kept for a chapter without its title, the text after that.
@@ -316,9 +326,9 @@ namespace YBR.EditorTools
             var nameLettering = ChoiceLettering(nameText.Text, (RectTransform)nameText.transform, 84f, ChapterKeys("ch_title_").Concat(ChapterKeys("ch_name_")).ToArray(), 520f, cropToInk: true);
             Pin(numberText.transform.Find("Lettering"), new Vector2(0.5f, 0f));
             Pin(nameText.transform.Find("Lettering"), new Vector2(0.5f, 1f));
-            var ornament = Place(Rect("Ornament", info), new Vector2(0.5f, 1f), new Vector2(0f, -275f), new Vector2(460f, 60f));
+            var ornament = Place(Rect("Ornament", info), new Vector2(0.5f, 1f), new Vector2(0f, -370f), new Vector2(460f, 60f));
             Picture("Line", ornament, "UI_Ornament", new Color(0.88f, 0.72f, 0.45f, 0.9f));
-            var line = Place(Rect("Line", info), new Vector2(0.5f, 1f), new Vector2(0f, -400f), new Vector2(500f, 190f));
+            var line = Place(Rect("Line", info), new Vector2(0.5f, 1f), new Vector2(0f, -500f), new Vector2(500f, 190f));
             // Dark ink on the parchment: the warm white was nearly lost on it (the user, 2026-11-01).
             var lineText = Label("Text", line, 34f, new Color(0.29f, 0.204f, 0.125f), TextAlignmentOptions.Top);
             lineText.Text.lineSpacing = 18f;
@@ -327,8 +337,8 @@ namespace YBR.EditorTools
             var goLabel = Emerald(Label("Label", go.transform, 46f, WarmWhite, TextAlignmentOptions.Center), 6f);
             var goLettering = ChoiceLettering(goLabel.Text, (RectTransform)goLabel.transform, 84f, new[] { "menu_go", "menu_coming" }, 440f);
 
-            var back = Emerald(Button("Back", map.transform, new Vector2(0f, 1f), new Vector2(200f, -85f), new Vector2(320f, 96f), "menu_back", Look.Light, 50f));
-            var settings = Emerald(Button("Settings", map.transform, new Vector2(1f, 1f), new Vector2(-200f, -85f), new Vector2(320f, 96f), "menu_settings", Look.Light, 50f));
+            var back = Emerald(Button("Back", design, new Vector2(0f, 1f), new Vector2(208f, -96f), new Vector2(320f, 96f), "menu_back", Look.Light, 50f));
+            var settings = Emerald(Button("Settings", design, new Vector2(1f, 1f), new Vector2(-208f, -96f), new Vector2(320f, 96f), "menu_settings", Look.Light, 50f));
 
             Set(menu, "m_Map", map);
             Set(menu, "m_Info", infoGroup);
@@ -380,7 +390,7 @@ namespace YBR.EditorTools
         // The map page's frame: Back and Settings sit in the top k_TopBar px (their words reach 133 px down);
         // the chapter column is k_InfoWidth wide, k_InfoRight in from the right edge.
         const float k_TopBar = 170f;
-        const float k_InfoWidth = 538f, k_InfoRight = 96f;
+        const float k_InfoWidth = 538f, k_InfoRight = 48f;
 
         const float k_RingWidth = 6f;          // the ring reaches this far past the 140 px picture
         const float k_StopNameGap = 10f;       // ring to the top of the name's letters
@@ -500,10 +510,10 @@ namespace YBR.EditorTools
             Emerald(Label("Text", title, 62f, WarmWhite, TextAlignmentOptions.Center, "pause_title"), 10f);
             var ornament = Place(Rect("Ornament", card), new Vector2(0.5f, 1f), new Vector2(0f, -170f), new Vector2(460f, 60f));
             Picture("Line", ornament, "UI_Ornament", new Color(0.88f, 0.72f, 0.45f, 0.9f));
-            var resume = Emerald(Button("Resume", card, new Vector2(0.5f, 0.5f), new Vector2(0f, 0f), new Vector2(520f, 112f), "pause_resume", Look.Light, 60f));
-            var settingsButton = Emerald(Button("Settings", card, new Vector2(0.5f, 0.5f), new Vector2(0f, -125f), new Vector2(520f, 100f), "pause_settings", Look.Light, 52f));
-            var toMap = Emerald(Button("ToMap", card, new Vector2(0.5f, 0.5f), new Vector2(0f, -240f), new Vector2(520f, 100f), "pause_map", Look.Light, 52f));
-            var toAchievements = Emerald(Button("Achievements", card, new Vector2(0.5f, 0.5f), new Vector2(0f, -300f), new Vector2(520f, 100f), "pause_achievements", Look.Light, 52f));
+            var resume = Emerald(Button("Resume", card, new Vector2(0.5f, 0.5f), new Vector2(0f, 90f), new Vector2(520f, 100f), "pause_resume", Look.Light, 60f));
+            var settingsButton = Emerald(Button("Settings", card, new Vector2(0.5f, 0.5f), new Vector2(0f, -30f), new Vector2(520f, 100f), "pause_settings", Look.Light, 52f));
+            var toMap = Emerald(Button("ToMap", card, new Vector2(0.5f, 0.5f), new Vector2(0f, -150f), new Vector2(520f, 100f), "pause_map", Look.Light, 52f));
+            var toAchievements = Emerald(Button("Achievements", card, new Vector2(0.5f, 0.5f), new Vector2(0f, -270f), new Vector2(520f, 100f), "pause_achievements", Look.Light, 52f));
 
             var settingsGroup = Screen("SettingsPage", group.transform);
             var panel = SettingsPage(settingsGroup.transform);

@@ -13,9 +13,9 @@ namespace YBR.UI
     /// </summary>
     public class HudStatus : MonoBehaviour
     {
-        const float k_Size = 56f, k_Gap = 14f, k_Top = -44f, k_Right = -40f;
+        const float k_Size = 56f, k_Gap = 14f, k_Top = -48f, k_Right = -48f;     // 48 from the screen's edges: the one corner margin (N-189)
         /// <summary>Over a page or card, Skip has the corner: they stand to its left.</summary>
-        const float k_RightOfSkip = -330f;
+        const float k_RightOfSkip = -322f;     // 48 + Skip's 260 + the marks' own gap of 14
         const float k_Idle = 0.72f, k_LockAfter = 0.4f, k_LockFade = 0.25f;
 
         Hud m_Hud;
@@ -167,15 +167,26 @@ namespace YBR.UI
             return Mathf.Max(a, Mathf.Max(b, c));
         }
 
-        static float Bars(Vector2 p) => Mathf.Min(Box(p, new Vector2(0.34f, 0.5f), new Vector2(0.09f, 0.33f)), Box(p, new Vector2(0.66f, 0.5f), new Vector2(0.09f, 0.33f)));
+        static float Bars(Vector2 p) => Mathf.Min(RoundBox(p, new Vector2(0.36f, 0.5f), new Vector2(0.075f, 0.3f), 0.025f), RoundBox(p, new Vector2(0.64f, 0.5f), new Vector2(0.075f, 0.3f), 0.025f));
 
         static float Padlock(Vector2 p)
         {
-            float body = Box(p, new Vector2(0.5f, 0.34f), new Vector2(0.27f, 0.2f));
-            float keyhole = -Mathf.Min((p - new Vector2(0.5f, 0.36f)).magnitude - 0.05f, Box(p, new Vector2(0.5f, 0.27f), new Vector2(0.022f, 0.07f)));
-            var arc = p - new Vector2(0.5f, 0.6f);
-            float shackle = arc.y >= 0f ? Mathf.Abs(arc.magnitude - 0.15f) - 0.04f : Mathf.Abs(Mathf.Abs(arc.x) - 0.15f) - 0.04f;
+            // N-191: the classic padlock. Body and shackle together fill a square exactly (0.2 to 0.8 across, 0.2 to 0.8 up): a rounded body with a
+            // keyhole cut out, and a shackle of half a ring on two short legs that stop at the body's top; nothing hangs below the body.
+            float body = RoundBox(p, new Vector2(0.5f, 0.35f), new Vector2(0.3f, 0.15f), 0.05f);
+            float keyhole = -Mathf.Min((p - new Vector2(0.5f, 0.37f)).magnitude - 0.04f, Box(p, new Vector2(0.5f, 0.31f), new Vector2(0.018f, 0.055f)));
+            var arc = p - new Vector2(0.5f, 0.57f);
+            const float middle = 0.1925f, half = 0.0375f;
+            float shackle = arc.y >= 0f
+                ? Mathf.Abs(arc.magnitude - middle) - half
+                : Mathf.Max(Mathf.Abs(Mathf.Abs(arc.x) - middle) - half, -0.09f - arc.y);
             return Mathf.Min(Mathf.Max(body, keyhole), shackle);
+        }
+
+        static float RoundBox(Vector2 p, Vector2 centre, Vector2 half, float radius)
+        {
+            var d = new Vector2(Mathf.Abs(p.x - centre.x) - half.x + radius, Mathf.Abs(p.y - centre.y) - half.y + radius);
+            return new Vector2(Mathf.Max(d.x, 0f), Mathf.Max(d.y, 0f)).magnitude + Mathf.Min(Mathf.Max(d.x, d.y), 0f) - radius;
         }
 
         // Clockwise points: negative on the inside.

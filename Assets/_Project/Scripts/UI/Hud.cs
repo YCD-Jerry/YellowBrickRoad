@@ -218,6 +218,7 @@ namespace YBR.UI
                 if (m_SkipGroup.TryGetComponent<Image>(out var plate))
                     plate.enabled = false;
                 m_SkipGroup.alpha = 0f;
+                ((RectTransform)m_SkipGroup.transform).anchoredPosition = new Vector2(-48f, -48f);       // the one corner margin (N-189)
                 m_SkipText.Set(Loc.Get(Loc.UI, "ui_skip"));
             }
             if (m_AchievementGroup != null)
