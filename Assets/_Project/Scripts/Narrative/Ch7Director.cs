@@ -45,6 +45,10 @@ namespace YBR.Narrative
         [SerializeField] Transform m_Lion;
         [SerializeField] CompanionFollower m_LionFollower;
         [SerializeField] Transform m_TinMan;
+        [Header("Narration pages (GPT, Art/Narration/N7_*)")]
+        [SerializeField] Texture m_SoldierArt, m_WalkedArt, m_EyeArt, m_SmithArt, m_LostArt;
+        [Tooltip("The King's story: free in the forest, Gayelette and Quelala, the river, the Cap.")]
+        [SerializeField] Texture[] m_KingArt;
         [SerializeField] CompanionFollower m_TinFollower;
         [SerializeField] NavMeshAgent m_TinAgent;
         [Header("The light")]
@@ -352,7 +356,7 @@ namespace YBR.Narrative
 
         IEnumerator TheOpening()
         {
-            yield return m_Hud.ShowNarration(null, L("ch7_page_soldier"), L("ch7_page_walked"), L("ch7_page_eye"));
+            yield return m_Hud.ShowNarration(null, new[] { L("ch7_page_soldier"), L("ch7_page_walked"), L("ch7_page_eye") }, new[] { m_SoldierArt, m_WalkedArt, m_EyeArt });
         }
 
         IEnumerator TheWaste()

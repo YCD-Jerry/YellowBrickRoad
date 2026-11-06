@@ -1,0 +1,9 @@
+N7_Soldier: size 40, contrast core 7.6 (floor 4.5), ink 24061
+N7_Walked: size 40, contrast core 7.5 (floor 4.5), ink 22349
+N7_Eye: size 40, contrast core 7.2 (floor 4.5), ink 23447
+N7_Smith: size 40, contrast core 6.9 (floor 4.5), ink 30228
+N7_Lost: size 40, contrast core 7.3 (floor 4.5), ink 23614
+N7_Monkey_1: size 40, contrast core 7.1 (floor 4.5), ink 23727
+N7_Monkey_2: size 40, contrast core 7.5 (floor 4.5), ink 23635
+N7_Monkey_3: size 40, contrast core 6.6 (floor 4.5), ink 24112
+N7_Monkey_4: size 40, contrast core 6.3 (floor 4.5), ink 17247

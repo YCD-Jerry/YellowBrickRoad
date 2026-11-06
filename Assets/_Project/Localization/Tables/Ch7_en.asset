@@ -607,6 +607,12 @@ MonoBehaviour:
     m_Localized: Done
     m_Metadata:
       m_Items: []
+  - m_Id: 262192782893056
+    m_Localized: In the North lived Gayelette, a beautiful princess who was also
+      a sorceress. She loved Quelala, a handsome and wise young man, and was to marry
+      him.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

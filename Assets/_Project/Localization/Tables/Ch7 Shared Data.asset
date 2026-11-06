@@ -551,6 +551,10 @@ MonoBehaviour:
     m_Key: ch7_chore_done
     m_Metadata:
       m_Items: []
+  - m_Id: 262192782893056
+    m_Key: ch7_page_king_princess
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

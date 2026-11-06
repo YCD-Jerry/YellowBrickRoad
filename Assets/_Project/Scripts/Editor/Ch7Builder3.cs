@@ -34,6 +34,134 @@ namespace YBR.EditorTools
 
         const float k_TreeCut = 0.62f;
 
+        /// <summary>
+        /// The 建模 session's castle, yard and kitchen (docs/reviews/ch7-castle/README.md), over the grey boxes: the boxes keep their colliders and lose their looks. Nothing changes until its models are in.
+        /// Solid: the boxes as before (walls, towers, gate, kitchen walls, stove, hearth, pillars, table, cupboard, pail), the kitchen door, the woodpile, the firewood basket and the water butt a box each.
+        /// Not solid: the paving, roofs, banners, embers, pot, kettle, broom, ash, pallet and bread.
+        /// </summary>
+        static void DressCh7Castle(Ch7Director director, Transform castle, (Transform grime, Transform ash, GameObject fire) jobs,
+            (GameObject pot, GameObject kettle, GameObject broom, GameObject table, GameObject cupboard, GameObject bed, GameObject bread, GameObject loaf, GameObject pail, GameObject pailWater) things)
+        {
+            if (AssetDatabase.LoadAssetAtPath<GameObject>($"{Ch7PropArt.Dir}/Castle/SM_CastleWalls.fbx") == null)
+                return;
+            void Unseen(GameObject grey)
+            {
+                if (grey.TryGetComponent<MeshRenderer>(out var renderer))
+                    Object.DestroyImmediate(renderer);
+                if (grey.TryGetComponent<MeshFilter>(out var filter))
+                    Object.DestroyImmediate(filter);
+            }
+            Transform Deep(Transform root, string name) => root.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == name) ?? throw new System.Exception($"Chapter 7: no {name} in {root.name}");
+            void Solid(Transform part)
+            {
+                part.gameObject.layer = 0;
+                part.gameObject.AddComponent<BoxCollider>();
+            }
+            GameObject Place(string model, Transform parent, Vector3 at)
+            {
+                var holder = new GameObject(model).transform;
+                holder.SetParent(parent, false);
+                holder.SetPositionAndRotation(at, Quaternion.identity);
+                var scale = parent.lossyScale;
+                holder.localScale = new Vector3(1f / scale.x, 1f / scale.y, 1f / scale.z);
+                var instance = Ch7Model($"Castle/{model}", holder);
+                PrefabUtility.UnpackPrefabInstance(instance, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+                return instance;
+            }
+            // The grey box stays for its collider and what the story turns on and off; the model goes under it.
+            GameObject Dress(GameObject grey, string model, Vector3 at)
+            {
+                Unseen(grey);
+                return Place(model, grey.transform, at);
+            }
+
+            Place("SM_CastleWalls", castle, new Vector3(-205f, 0f, 0f));
+            var yard = Place("SM_CastleYard", castle, new Vector3(-205f, 0f, 0f));
+            var kitchen = Place("SM_CastleKitchen", castle, new Vector3(-205f, 0f, 0f));
+            foreach (Transform grey in castle.Cast<Transform>().ToArray())
+                if (grey.name == "YardFloor")
+                    Object.DestroyImmediate(grey.gameObject);
+                else if (grey.name is "WallNorth" or "WallSouth" or "WallWest" or "WallEastN" or "WallEastS" or "Gate" or "GateTop" or "Tower" or "Stove" or "Hearth" or "Pillar" || grey.name.StartsWith("Kitchen"))
+                    Unseen(grey.gameObject);
+            Solid(Deep(yard.transform, "WoodPile"));
+            // The kitchen door stands open against the wall inside, solid.
+            var door = Deep(kitchen.transform, "KitchenDoor");
+            door.localRotation *= Quaternion.Euler(0f, -85f, 0f);
+            Solid(door);
+
+            var cupboard = Dress(things.cupboard, "SM_KitchenCupboard", new Vector3(-211.5f, 0f, 7f));
+            var doors = new[] { Deep(cupboard.transform, "DoorR"), Deep(cupboard.transform, "DoorL") };
+            SetArray(director, "m_CupboardDoors", doors.Cast<Object>().ToArray());
+            Dress(things.table, "SM_KitchenTable", new Vector3(-205f, 0f, 10.6f));
+            var pot = Dress(things.pot, "SM_KitchenPot", new Vector3(-200.3f, 0.91f, 12.6f));
+            var kettle = Dress(things.kettle, "SM_KitchenKettle", new Vector3(-199.6f, 0.91f, 12.6f));
+            // The grime is the pot's and kettle's own dirty skin, under the one switch the scrubbing turns off.
+            foreach (Transform old in jobs.grime.Cast<Transform>().ToArray())
+                Object.DestroyImmediate(old.gameObject);
+            Deep(pot.transform, "PotGrime").SetParent(jobs.grime, true);
+            Deep(kettle.transform, "KettleGrime").SetParent(jobs.grime, true);
+            Dress(things.broom, "SM_Broom", new Vector3(-199f, 0f, 5.6f));
+            // The ash, a pile where each grey patch was, the three in turn.
+            int pile = 0;
+            foreach (Transform patch in jobs.ash.Cast<Transform>().ToArray())
+            {
+                var at = new Vector3(patch.position.x, 0f, patch.position.z);
+                var piles = Dress(patch.gameObject, "SM_AshPiles", at);
+                string keep = "Ash" + "ABC"[pile++ % 3];
+                foreach (var one in piles.GetComponentsInChildren<Transform>(true).Where(t => t.name.StartsWith("Ash") && t.name != keep).ToArray())
+                    Object.DestroyImmediate(one.gameObject);
+                Deep(piles.transform, keep).position = at;
+            }
+            // The fire sits in the hearth now, back from its mouth, on the logs: the embers glow there, so the box is not seen; how high it burns is the hearth's light, brought to the hearth's mouth.
+            jobs.fire.transform.position = new Vector3(-210.6f, 0.05f, 12.45f);
+            Unseen(jobs.fire);
+            castle.Find("HearthLight").position = new Vector3(-210.6f, 0.7f, 11.6f);
+            // Flames on the logs, small and many in added light (as the Head of Oz's fire, ch. 6): low and thin till she feeds it.
+            var flame = WitchSmoke(castle, "Ch7_HearthFlame");
+            flame.name = "HearthFlame";
+            flame.transform.position = new Vector3(-210.6f, 0.12f, 12.45f);
+            var main = flame.main;
+            main.playOnAwake = true;
+            main.loop = true;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.45f, 0.8f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.25f, 0.6f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.16f, 0.38f);
+            main.startColor = new ParticleSystem.MinMaxGradient(new Color(1.6f, 0.62f, 0.1f, 1f), new Color(1.3f, 0.3f, 0.04f, 1f));
+            main.gravityModifier = -0.1f;
+            main.maxParticles = 300;
+            var rate = flame.emission;
+            rate.SetBursts(new ParticleSystem.Burst[0]);
+            rate.rateOverTime = 90f;
+            var shape = flame.shape;
+            shape.shapeType = ParticleSystemShapeType.Box;
+            shape.scale = new Vector3(0.6f, 0.3f, 0.05f);
+            shape.rotation = new Vector3(-90f, 0f, 0f);     // a box shape sends them along its +z: up
+            shape.position = Vector3.zero;
+            var noise = flame.noise;
+            noise.strength = 0.12f;
+            var fade = flame.colorOverLifetime;
+            var keys = new Gradient();
+            keys.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(new Color(1f, 0.62f, 0.32f), 1f) },
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.15f), new GradientAlphaKey(0f, 1f) });
+            fade.color = keys;
+            var look = flame.GetComponent<ParticleSystemRenderer>().sharedMaterial;
+            look.SetFloat("_Blend", 2f);
+            look.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            look.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.One);
+            EditorUtility.SetDirty(look);
+            Set(director, "m_Flame", flame);
+            Place("SM_HearthLogs", castle, new Vector3(-210.6f, 0f, 12.45f));
+            foreach (var renderer in Place("SM_FirewoodBasket", castle, new Vector3(-208.9f, 0f, 12.6f)).GetComponentsInChildren<MeshRenderer>())
+                Solid(renderer.transform);
+            foreach (var renderer in Place("SM_WaterButt", castle, new Vector3(-209.6f, 0f, 5.9f)).GetComponentsInChildren<MeshRenderer>())
+                Solid(renderer.transform);
+            Dress(things.pail, "SM_Pail", new Vector3(-203.2f, 0f, 4.3f));
+            Unseen(things.pailWater);
+            Dress(things.bed, "SM_StrawPallet", new Vector3(-200.4f, 0f, 8.8f));
+            Dress(things.bread, "SM_Loaf", new Vector3(-205.5f, 0.8f, 10.6f));
+            Dress(things.loaf, "SM_Loaf", new Vector3(-204.4f, 0.8f, 10.9f));
+        }
+
         static GameObject Ch7Model(string model, Transform parent)
         {
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>($"{Ch7PropArt.Dir}/{model}.fbx");
@@ -192,7 +320,7 @@ namespace YBR.EditorTools
             // The jobs show when they're done (N-168): grime off the pot and kettle, the ash off the floor, the fire up.
             Mat("Ch7_Copper", new Color(0.82f, 0.48f, 0.26f)).SetFloat("_Smoothness", 0.8f);
             var pot = Ch7Prop("Pot", castle, new Vector3(-200.3f, 0.9f, 12.6f), new Vector3(0.5f, 0.35f, 0.5f), "Ch7_Copper");
-            Ch7Prop("Kettle", castle, new Vector3(-199.6f, 0.9f, 12.6f), new Vector3(0.3f, 0.3f, 0.3f), "Ch7_Copper");
+            var kettle = Ch7Prop("Kettle", castle, new Vector3(-199.6f, 0.9f, 12.6f), new Vector3(0.3f, 0.3f, 0.3f), "Ch7_Copper");
             var grime = new GameObject("Grime").transform;
             grime.SetParent(castle);
             Ch7Prop("OnPot", grime, new Vector3(-200.3f, 0.895f, 12.6f), new Vector3(0.52f, 0.37f, 0.52f), "Ch7_Ash");
@@ -220,8 +348,8 @@ namespace YBR.EditorTools
             var broom = Ch7Prop("Broom", castle, new Vector3(-199f, 0f, 6.2f), new Vector3(0.1f, 1.5f, 0.1f), "Ch7_Wood");
             var bed = Ch7Prop("Bedroll", castle, new Vector3(-200.4f, 0f, 8.8f), new Vector3(1.6f, 0.12f, 0.8f), "Ch7_Pale");
             // The pail that always stands by the kitchen door: she is afraid of water, and it is there (the outline).
-            Ch7Solid("PailAtDoor", castle, new Vector3(-203.2f, 0f, 4.3f), new Vector3(0.4f, 0.42f, 0.4f), "Ch7_Wood");
-            Ch7Prop("PailWater", castle, new Vector3(-203.2f, 0.42f, 4.3f), new Vector3(0.34f, 0.01f, 0.34f), "Ch7_Water");
+            var pailAtDoor = Ch7Solid("PailAtDoor", castle, new Vector3(-203.2f, 0f, 4.3f), new Vector3(0.4f, 0.42f, 0.4f), "Ch7_Wood");
+            var pailAtDoorWater = Ch7Prop("PailWater", castle, new Vector3(-203.2f, 0.42f, 4.3f), new Vector3(0.34f, 0.01f, 0.34f), "Ch7_Water");
 
             // Cover from her eye.
             foreach (var (x, z) in new[] { (-213f, -6f), (-207.5f, -1.5f), (-201f, 1f), (-210f, -11f), (-193f, -8f) })
@@ -278,10 +406,12 @@ namespace YBR.EditorTools
             var wellDraw = well.gameObject.AddComponent<WellDraw>();
             wellDraw.Configure(drawSpot, pail, rope, pailWater, new Vector3(0f, 1.53f, 0f), YBR.Core.Loc.Get(YBR.Core.Loc.UI, "bag_full"), YBR.Core.Loc.Get(YBR.Core.Loc.UI, "ach_draw_water"));
 
+            DressCh7Castle(director, castle, (grime, ash, fire), (pot, kettle, broom, table, cupboard, bed, bread, loaf, pailAtDoor, pailAtDoorWater));
+
             var spots = new GameObject("CastleSpots").transform;
             spots.SetParent(castle);
             Interactable S(string name, Vector3 at, string prompt, float radius, GameObject highlight) =>
-                Spot(name, spots, at, Ch7(prompt), radius, highlight != null ? highlight.GetComponent<Renderer>() : null);
+                Spot(name, spots, at, Ch7(prompt), radius, highlight != null ? highlight.GetComponentInChildren<Renderer>() : null);
             Set(director, "m_ScrubPot", S("ScrubPot", pot.transform.position, "ch7_prompt_scrub", 2.2f, pot));
             Set(director, "m_Sweep", S("Sweep", broom.transform.position, "ch7_prompt_sweep", 2.2f, broom));
             Set(director, "m_FeedFire", S("FeedFire", fire.transform.position, "ch7_prompt_fire", 2.4f, fire));
@@ -360,7 +490,29 @@ namespace YBR.EditorTools
             Set(boss, "m_Beam", beam.transform);
             Set(boss, "m_Umbrella", umbrella);
             Set(director, "m_Boss", boss);
-            Set(director, "m_Hearts", castle.gameObject.AddComponent<BattleHearts>());
+            // The GPT hearts (ART-285), full and empty, as sprites.
+            Sprite HeartArt(string which)
+            {
+                string at = $"Assets/_Project/Art/UI/UI_Heart_{which}.png";
+                if (AssetImporter.GetAtPath(at) is TextureImporter importer && importer.textureType != TextureImporterType.Sprite)
+                {
+                    importer.textureType = TextureImporterType.Sprite;
+                    importer.spriteImportMode = SpriteImportMode.Single;
+                    importer.mipmapEnabled = false;
+                    importer.SaveAndReimport();
+                }
+                return AssetDatabase.LoadAssetAtPath<Sprite>(at) ?? throw new System.Exception($"Chapter 7: no heart {which}");
+            }
+            var hearts = castle.gameObject.AddComponent<BattleHearts>();
+            hearts.Configure(HeartArt("Full"), HeartArt("Empty"));
+            Set(director, "m_Hearts", hearts);
+            Texture2D Page(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Project/Art/Narration/{name}.png") ?? throw new System.Exception($"Chapter 7: no page {name}");
+            Set(director, "m_SoldierArt", Page("N7_Soldier"));
+            Set(director, "m_WalkedArt", Page("N7_Walked"));
+            Set(director, "m_EyeArt", Page("N7_Eye"));
+            Set(director, "m_SmithArt", Page("N7_Smith"));
+            Set(director, "m_LostArt", Page("N7_Lost"));
+            SetArray(director, "m_KingArt", Enumerable.Range(1, 4).Select(i => (Object)Page($"N7_Monkey_{i}")).ToArray());
 
             var puddle = Box("Puddle", castle, Vector3.zero, Vector3.one, "Ch7_Mess", false);
             puddle.layer = k_IgnoreRaycastLayer;

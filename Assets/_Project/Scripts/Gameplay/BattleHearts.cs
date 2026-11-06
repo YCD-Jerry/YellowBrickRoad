@@ -5,13 +5,15 @@ using UnityEngine.UI;
 namespace YBR.Gameplay
 {
     /// <summary>
-    /// The little hearts in the corner of the page (docs/chapters/ch7_plan.md: no health bar). Five, a moment's grace after each loss. Its own small canvas, so the shared Hud is untouched; the heart is drawn here until the
-    /// GPT icon comes (docs/chapters/ch7_assets.md), and goes in at <see cref="HeartSprite"/>. Works without its canvas, so a script can step a fight in edit mode.
+    /// The little hearts in the corner of the page (docs/chapters/ch7_plan.md: no health bar). Five, a moment's grace after each loss. Its own small canvas, so the shared Hud is untouched; GPT's full and empty
+    /// heart (ART-285), or one drawn here if it has none. Works without its canvas, so a script can step a fight in edit mode.
     /// </summary>
     public class BattleHearts : MonoBehaviour
     {
         public const int Most = 5;
         const float k_Grace = 1.3f;
+
+        [SerializeField] Sprite m_Full, m_Empty;
 
         Image[] m_Images;
         GameObject m_Canvas;
@@ -21,6 +23,12 @@ namespace YBR.Gameplay
         public int Hearts { get; private set; } = Most;
         public bool Empty => Hearts <= 0;
         public event Action Hurt;
+
+        public void Configure(Sprite full, Sprite empty)
+        {
+            m_Full = full;
+            m_Empty = empty;
+        }
 
         public void Fill()
         {
@@ -107,7 +115,15 @@ namespace YBR.Gameplay
             if (m_Images == null)
                 return;
             for (int i = 0; i < Most; i++)
-                m_Images[i].color = i < Hearts ? new Color(0.86f, 0.17f, 0.2f, 1f) : new Color(0.15f, 0.12f, 0.12f, 0.55f);
+            {
+                if (m_Full != null && m_Empty != null)
+                {
+                    m_Images[i].sprite = i < Hearts ? m_Full : m_Empty;
+                    m_Images[i].color = Color.white;
+                }
+                else
+                    m_Images[i].color = i < Hearts ? new Color(0.86f, 0.17f, 0.2f, 1f) : new Color(0.15f, 0.12f, 0.12f, 0.55f);
+            }
         }
 
         static Sprite HeartSprite

@@ -38,6 +38,9 @@ namespace YBR.Narrative
         [SerializeField] Interactable m_ReleaseLion;
         [SerializeField] Interactable m_Cupboard;
         [SerializeField] GameObject m_Cap;
+        [Tooltip("The cupboard's doors, north then south: shut as built, they swing open when she finds the Cap.")]
+        [SerializeField] Transform[] m_CupboardDoors;
+        Quaternion[] m_CupboardShut;
         [SerializeField] WellDraw m_WellDraw;
         [SerializeField] Interactable m_DrawSpot;
         [SerializeField] GameObject m_CageDoor;
@@ -83,6 +86,7 @@ namespace YBR.Narrative
             m_King.gameObject.SetActive(false);
             m_KissGlow.SetActive(false);
             m_Cap.SetActive(false);
+            OpenCupboard(false);
             m_LoafKept.SetActive(stage == Stage.Castle && !Bag.Has(Bag.Bread));
             OpenCage(stage == Stage.Home);
             GiveGifts(stage == Stage.Home);
@@ -208,6 +212,16 @@ namespace YBR.Narrative
                 block.SetFloat("_YBR_WindStill", still ? 1f : 0f);
                 renderer.SetPropertyBlock(block);
             }
+        }
+
+        /// <summary>The north door turns one way on its hinge, the south the other (the 建模 session's model).</summary>
+        void OpenCupboard(bool open)
+        {
+            if (m_CupboardDoors == null || m_CupboardDoors.Length < 2)
+                return;
+            m_CupboardShut ??= new[] { m_CupboardDoors[0].localRotation, m_CupboardDoors[1].localRotation };
+            m_CupboardDoors[0].localRotation = m_CupboardShut[0] * Quaternion.Euler(0f, open ? -90f : 0f, 0f);
+            m_CupboardDoors[1].localRotation = m_CupboardShut[1] * Quaternion.Euler(0f, open ? 90f : 0f, 0f);
         }
 
         void ClothesDown(bool down)
@@ -437,7 +451,7 @@ namespace YBR.Narrative
             yield return Conversation((Dorothy, L("ch7_dor_free")), (LionName, L("ch7_lion_free")), (WinkieName, L("ch7_winkie_free")));
             yield return Conversation((LionName, L("ch7_lion_friends")), (Dorothy, L("ch7_dor_friends")));
             yield return m_Hud.FadeTo(1f, 0.8f);
-            yield return m_Hud.ShowNarration(null, L("ch7_page_smith"));
+            yield return m_Hud.ShowNarration(null, new[] { L("ch7_page_smith") }, new[] { m_SmithArt });
 
             // The tree, the next day: he is whole, and the axe is his.
             m_TinWrecked.SetActive(false);
@@ -554,15 +568,17 @@ namespace YBR.Narrative
             yield return WaitForInteract(m_Cupboard, L("ch7_hint_cupboard"));
             SetPlayerControl(false);
             m_Hud.ClearObjective();
+            OpenCupboard(true);
             m_Cap.SetActive(true);
             yield return Monologue((Dorothy, L("ch7_dor_cap")));
             yield return m_Hud.FadeTo(1f, 0.8f);
-            yield return m_Hud.ShowNarration(null, L("ch7_page_lost"), L("ch7_page_lining"));
+            yield return m_Hud.ShowNarration(null, new[] { L("ch7_page_lost"), L("ch7_page_lining") }, new[] { m_LostArt, null });
             yield return Monologue((Dorothy, L("ch7_dor_chant")));
             AudioDirector.PlayFlat("SFX-98", 0.8f);
             AudioDirector.PlayFlat("SFX-95", 0.6f);
             // The King's story, skippable like any page; and home in the Monkeys' arms.
-            yield return m_Hud.ShowNarration(null, L("ch7_page_king_1"), L("ch7_page_king_2"), L("ch7_page_king_3"), L("ch7_page_fly"));
+            yield return m_Hud.ShowNarration(null, new[] { L("ch7_page_king_1"), L("ch7_page_king_princess"), L("ch7_page_king_2"), L("ch7_page_king_3"), L("ch7_page_fly") },
+                new[] { m_KingArt[0], m_KingArt[1], m_KingArt[2], m_KingArt[3], null });
         }
     }
 

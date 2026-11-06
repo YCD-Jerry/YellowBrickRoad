@@ -1,0 +1,19 @@
+grey boxes still seen 3, hidden but solid 35
+SM_CastleWalls x2
+SM_CastleYard x2
+SM_CastleKitchen x2
+SM_KitchenCupboard x2
+SM_KitchenTable x2
+SM_KitchenPot x2
+SM_KitchenKettle x2
+SM_Broom x2
+SM_HearthLogs x2
+SM_FirewoodBasket x2
+SM_WaterButt x2
+SM_Pail x2
+SM_StrawPallet x2
+SM_Loaf x4
+SM_AshPiles x14
+KitchenDoor: collider True, layer 0
+WoodPile: collider True, layer 0
+grime holds 2, ash holds 7, fire at (-210.60, 0.05, 12.45)

@@ -13,6 +13,7 @@ namespace YBR.Narrative
         [SerializeField] GameObject m_Grime;
         [SerializeField] GameObject m_FloorAsh;
         [SerializeField] Transform m_Fire;
+        [SerializeField] ParticleSystem m_Flame;
 
         Ch7ChorePanel m_ChorePanel;
         Vector3 m_FireWhole;
@@ -32,6 +33,13 @@ namespace YBR.Narrative
             m_FloorAsh.SetActive(!swept);
             m_Fire.localScale = fed ? m_FireWhole : new Vector3(m_FireWhole.x * 0.55f, m_FireWhole.y * 0.35f, m_FireWhole.z * 0.55f);
             m_Hearth.intensity = fed ? m_HearthWhole : m_HearthWhole * 0.4f;
+            if (m_Flame != null)
+            {
+                var main = m_Flame.main;
+                main.startSizeMultiplier = fed ? 1f : 0.45f;
+                var rate = m_Flame.emission;
+                rate.rateOverTimeMultiplier = fed ? 1f : 0.35f;
+            }
         }
 
         IEnumerator TheThreeJobs()
