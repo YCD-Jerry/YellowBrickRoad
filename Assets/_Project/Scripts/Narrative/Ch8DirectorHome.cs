@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 using YBR.Audio;
@@ -318,6 +319,8 @@ namespace YBR.Narrative
                 yield return WalkTo(m_Henry, byHer + run.normalized * 2.2f, Ch0Director.k_RunSpeed);
             yield return WalkTo(m_Henry, byHer, Ch0Director.k_WalkSpeed);
             yield return Face(m_Henry, Player.position, 0.4f);
+            // Toto back from the barn to her, at her heel and clear of all three (N-98: no one through anyone).
+            m_Toto.MoveTo(ClearOfThem(Player.position - toEm * 0.9f - side * 0.4f, 0.8f), true);
             yield return Conversation((HenryName, L("ch8_henry_001")));
             m_Toto.Follow(Player);
 
@@ -362,6 +365,20 @@ namespace YBR.Narrative
             yield return WalkTo(m_Em, m_EmCabbages.position, 1.2f);
             yield return Face(m_Em, m_EmCabbages.position + Vector3.left * 2f, 0.4f);
             Effect("SFX-119", "SFX-18", m_Em.position, 0.4f);
+        }
+
+        /// <summary>The nearest of a ring of places round her, starting at <paramref name="want"/>, at least <paramref name="clear"/> from her, Em and Henry.</summary>
+        Vector3 ClearOfThem(Vector3 want, float clear)
+        {
+            var her = Player.position;
+            var from = want - her;
+            for (int i = 0; i < 12; i++)
+            {
+                var at = her + Quaternion.Euler(0f, (i % 2 == 0 ? 1f : -1f) * 30f * ((i + 1) / 2), 0f) * from;
+                if (new[] { Player, m_Em, m_Henry }.All(one => Vector3.ProjectOnPlane(one.position - at, Vector3.up).magnitude >= clear))
+                    return at;
+            }
+            return want;
         }
 
         Quaternion m_HomeDoorShut = Quaternion.identity;
