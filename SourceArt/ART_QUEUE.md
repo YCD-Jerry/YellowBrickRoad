@@ -3039,7 +3039,7 @@ Decorative game lettering on a transparent background, height 256 px, 16 px clea
 - 要游戏截图的（场景总览、`N8_*` 约 14 张）等第八章建好灰盒把截图路径发来再下（TEAM §9）。
 
 ### [ART-291] glinda 格琳达（给 Tripo）
-- 状态：**Tripo 完成，等导入 Unity**（2026-11-06）：Tripo 第二个账号生成（智能网格、贴图、绑骨，共 40 积分），`Characters/Glinda/SK_Glinda`，1.72 m，长裙用裙摆骨链。
+- 状态：**完成，已进 Unity**（2026-11-06）：Tripo 第二个账号生成（智能网格、贴图、绑骨，共 40 积分），`Characters/Glinda/SK_Glinda`，1.72 m，长裙用裙摆骨链。
 - 状态：**通过 v1**（2026-11-06，美术流水线）：红色卷发、白裙、蓝眼，没有皇冠、魔杖和翅膀，T-pose 正确。五个视图本地拆好（`_front/left/back/right/threequarter`），Tripo 输入 JPG 在 `SourceArt/tripo/ch8_glinda/input/`。排在女巫之后。
 - 状态：已下单（2026-11-06，美术流水线）。上 Tripo 排在最后：额度 313，女巫后剩 173，再做格琳达就没有重试了，用户已授权用现有积分（总指挥、第八章 11-06 转达）：女巫先做，女巫通过且余额 ≥140 才生成，ART-291 过审后由美术流水线做，不留重试，绝不充值；不够就保持灰盒。到货告诉第八章，重建即换上。
 - 约 1.72 m。红发卷、白裙、蓝眼，不是电影里的粉色泡泡裙。长裙：要走路就得进 `figure_build` 加裙链。
@@ -3264,7 +3264,7 @@ Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v
 - **总指挥定（2026-11-06）：** 女巫→葛琳达不变，葛琳达是结局主角；奶牛和小猫先用灰盒（第八章把奶牛放远景、小猫藏在门边）。ART-310、311 照审，存好等额度；加不加额度由用户定，Claude 不碰购买。
 
 ### [ART-310] cow 奶牛（给 Tripo，第八章亨利挤奶）
-- 状态：**通过 v1**（2026-11-06，美术流水线）：棕白花斑、短角、乳房，没有铃铛和缰绳。五个视图本地拆好。等 Tripo 额度（用户定）。
+- 状态：**完成，已进 Unity**（2026-11-06）：Tripo 第二个账号（智能网格、贴图、四足绑定，共 40 积分），`Characters/Cow/SK_Cow`（Generic，76 根骨），长 2.3 m，角尖高 1.75 m。
 - 状态：已下单（2026-11-06，美术流水线）。
 - 灰盒 2.2×1.3×0.8 m（`Ch8Builder`）。路径 `Characters/Cow/SK_Cow`。
 - 输入：`concept/ref/ART-310/`（狼的四视图看画法，堪萨斯总览看那两头奶牛）。
