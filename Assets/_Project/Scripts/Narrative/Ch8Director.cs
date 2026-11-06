@@ -237,7 +237,7 @@ namespace YBR.Narrative
             m_Country.SetActive(inCity);
             m_QuadlingPlace.SetActive(quadling);
             m_KansasPlace.SetActive(stage == Stage.Home);
-            StartCoroutine(CastleDoors(stage == Stage.Farewell, 0f));
+            StartCoroutine(CastleDoors(false, 0f));
             SetTheLight(stage);
 
             // What the earlier stages left behind, however this one was reached.
@@ -301,11 +301,12 @@ namespace YBR.Narrative
                     Put(m_Soldier, m_SoldierPost.position, 180f);
                     break;
                 case Stage.Glinda:
-                    Put(Player, Ch8Layout.Q(0f, -42f), 0f);
-                    Put(m_Toto.transform, Ch8Layout.Q(0.9f, -43f), 0f);
-                    Put(m_Scarecrow, Ch8Layout.Q(-1.6f, -43.6f), 0f);
-                    Put(m_TinMan, Ch8Layout.Q(1.8f, -44.2f), 0f);
-                    Put(m_Lion, Ch8Layout.Q(-0.4f, -46.2f), 0f);
+                    // Before her throne already, in a row facing her (N-180).
+                    Put(Player, m_GlindaStand.position, 0f);
+                    Put(m_Toto.transform, m_GlindaStand.position + new Vector3(0.9f, 0f, -1f), 340f);
+                    Put(m_Scarecrow, m_GlindaStand.position + new Vector3(-1.8f, 0f, -0.4f), 10f);
+                    Put(m_TinMan, m_GlindaStand.position + new Vector3(1.8f, 0f, -0.4f), 350f);
+                    Put(m_Lion, m_GlindaStand.position + new Vector3(3.4f, 0f, -1.2f), 340f);
                     break;
                 case Stage.Farewell:
                     Put(Player, Ch8Layout.Q(-8.5f, 7f), 270f);
@@ -511,10 +512,10 @@ namespace YBR.Narrative
                 leaves[i].localRotation = Quaternion.Euler(0f, (i == 0 ? -1f : 1f) * degrees, 0f);
         }
 
-        IEnumerator OpenDoors(Transform[] leaves, bool open, Vector3 soundAt, float degrees = 105f)
+        IEnumerator OpenDoors(Transform[] leaves, bool open, Vector3 soundAt, float degrees = 105f, float seconds = 0f)
         {
             AudioDirector.PlayAt("SFX-24", soundAt, 0.5f);
-            yield return Swing(leaves, open ? degrees : 0f, open ? 1.6f : 1.2f);
+            yield return Swing(leaves, open ? degrees : 0f, seconds > 0f ? seconds : open ? 1.6f : 1.2f);
         }
 
         /// <summary>Toto in her arms (a mount before her chest, until the clip comes), or back on his own feet beside her.</summary>

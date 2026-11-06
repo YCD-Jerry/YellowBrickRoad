@@ -128,9 +128,11 @@ namespace YBR.EditorTools
                 SetFloat(follower, "m_RunSpeed", 2.8f);
                 crowd.Add(follower);
                 crowdHomes.Add(Spot8("CrowdHome", home));
-                // A ring about the balloon's place, a gap toward the east for her to come and go by.
+                // A ring about the balloon's place, a gap toward the east for her to come and go by; its palace side pulled back onto the square, well short of the palace door (N-177).
                 float angle = Mathf.Lerp(30f, 330f, i / 15f) * Mathf.Deg2Rad;
-                crowdSquare.Add(Spot8("CrowdSquare", Ch8Layout.BalloonAt + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * (8f + (i % 3) * 1.1f)));
+                var standAt = Ch8Layout.BalloonAt + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * (8f + (i % 3) * 1.1f);
+                standAt.z = Mathf.Min(standAt.z, palaceGateSpot.position.z - 4f);
+                crowdSquare.Add(Spot8("CrowdSquare", standAt));
             }
 
             // Dorothy, Toto, the three, each with what the Winkies gave them.
@@ -655,7 +657,6 @@ namespace YBR.EditorTools
             Solid("TerraceFloor", Q(-15f, 7f, -1f), new Vector3(16f, 1f, 22f), "Ch8_RedStone").layer = k_HouseLayer;
             // The desert: a long way off and below, nobody walks on it. The rail keeps her from it.
             Box("Desert", root, Q(-413.5f, 0f, -3f), new Vector3(813f, 1f, 900f), "Ch8_Sand", false);     // right up under the terrace's walls, so nothing shows through beside it
-            Box("Road", root, Q(0f, -28f, 0.01f), new Vector3(4f, 0.02f, 56f), "Ch8_Road", false);
 
             // The castle: x -8..8, z 0..16, 8 high, the door south, the arch west.
             const float wallHigh = 8f;
@@ -701,7 +702,8 @@ namespace YBR.EditorTools
             heldCap.transform.localPosition = new Vector3(0.28f, 1f, 0.2f);
             heldCap.SetActive(false);
             Set(director, "m_GlindasCap", heldCap);
-            var guard = Ch7Person("SoldierGirl", root, Q(-2.8f, -1.2f), 0f, 1.62f, "Ch8_RedStone", "Ch8_RedHair");
+            // The soldier girl keeps the hall's door, inside it (N-180: nobody walks up the road now).
+            var guard = Ch7Person("SoldierGirl", root, Q(-2.6f, 1.3f), 0f, 1.62f, "Ch8_RedStone", "Ch8_RedHair");
             Object.DestroyImmediate(guard.GetComponent<Ch7Stride>());
             Set(director, "m_GuardGirl", guard);
             Set(director, "m_CastleDoor", Marker("CastleDoor", root, Q(0f, -1f)));
@@ -789,7 +791,18 @@ namespace YBR.EditorTools
             Box("BarnRoof", root, K(19f, 6f, 4.9f), new Vector3(10f, 1.4f, 8f), "Ch8_Shingles", false);
             foreach (var (at, size) in new[] { (K(19f, -8f), new Vector3(12f, 1.1f, 0.14f)), (K(25f, -3f), new Vector3(0.14f, 1.1f, 10f)), (K(13f, 0f), new Vector3(0.14f, 1.1f, 4f)) })
                 Solid("Fence", at, size, "Ch8_Fence");
-            Solid("Cow", K(19.6f, -4f), new Vector3(2.2f, 1.3f, 0.8f), "Ch8_Cow");
+            var cow = Solid("Cow", K(19.6f, -4f), new Vector3(2.3f, 1.45f, 0.8f), "Ch8_Cow");
+            // 美术流水线's Tripo cow (e0d2e0d5, Generic, head along its +z, 2.3 m long): side-on to Henry's stool, head to the east fence. The box stays as her collider, solid.
+            if (AssetDatabase.LoadAssetAtPath<GameObject>($"{k_CharacterArt}/Cow/SK_Cow.fbx") is { } cowModel)
+            {
+                var standing = (GameObject)PrefabUtility.InstantiatePrefab(cowModel, root);
+                standing.name = "SK_Cow";
+                standing.transform.SetPositionAndRotation(K(19.6f, -4f), Quaternion.Euler(0f, 90f, 0f));
+                var coat = FigureMaterial("Cow/SK_Cow");
+                foreach (var renderer in standing.GetComponentsInChildren<Renderer>())
+                    renderer.sharedMaterial = coat;
+                cow.GetComponent<Renderer>().enabled = false;
+            }
             var stool = Solid("Stool", K(18.8f, -5.1f), new Vector3(0.36f, 0.36f, 0.36f), "Ch8_Fence");
             if (Ch8Prop("SM_Milking", root) is { } milking)
             {

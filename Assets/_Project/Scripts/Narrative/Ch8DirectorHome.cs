@@ -82,32 +82,12 @@ namespace YBR.Narrative
 
         IEnumerator TheCastle()
         {
+            // The pages of the road south are behind them: out of the dark they already stand before the ruby throne (N-180, the user: "旁白后直接到她面前"). No red road to walk; she doesn't go to the city for them, which is the film's way.
             m_Hud.SetFadeInstant(1f);
             Music("MUS-82", "MUS-72");
-            FollowHer();
-            yield return m_Hud.FadeTo(0f, 1.6f);
-            SetPlayerControl(true);
-            yield return Told("ch8_narr_red");
-            m_Hud.SetObjective(L("ch8_obj_castle"));
-            Mark(m_CastleDoor);
-            yield return WaitWithHint(() => PlanarDistance(Player.position, m_CastleDoor.position) < 4f, L("ch8_hint_castle"));
-            Unmark(m_CastleDoor);
-            StartCoroutine(CastleDoors(true, 2.4f));
-            AudioDirector.PlayAt("SFX-24", m_CastleDoor.position, 0.5f);
-            yield return Musing(3f, (GuardGirlName, L("ch8_guard_girl")));
-            m_Hud.SetObjective(L("ch8_obj_throne_ruby"));
-            Mark(m_GlindaStand);
-            yield return new WaitUntil(() => PlanarDistance(Player.position, m_GlindaStand.position) < 2.4f);
-            Unmark(m_GlindaStand);
-            m_Hud.ClearObjective();
-
             SetPlayerControl(false);
-            m_ScarecrowFollower.MoveTo(m_GlindaStand.position + new Vector3(-1.8f, 0f, -0.4f), false);
-            m_TinFollower.MoveTo(m_GlindaStand.position + new Vector3(1.8f, 0f, -0.4f), false);
-            m_LionFollower.MoveTo(m_GlindaStand.position + new Vector3(3.4f, 0f, -1.2f), false);
-            m_Toto.MoveTo(m_GlindaStand.position + new Vector3(0.9f, 0f, -1f), false);
-            yield return WaitUntilOrTimeout(() => m_ScarecrowFollower.HasArrived && m_TinFollower.HasArrived && m_LionFollower.HasArrived, 8f);
             StandAll();
+            yield return m_Hud.FadeTo(0f, 1.6f);
             yield return Face(Player, m_Glinda.position, 0.3f);
             yield return Told("ch8_narr_glinda");
             yield return Conversation((GlindaName, L("ch8_glinda_001")), (Dorothy, L("ch8_dor_wish")), (GlindaName, L("ch8_glinda_002")), (Dorothy, L("ch8_dor_cap")));

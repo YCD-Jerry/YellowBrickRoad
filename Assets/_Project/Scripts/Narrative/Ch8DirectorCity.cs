@@ -117,28 +117,29 @@ namespace YBR.Narrative
             yield return WalkHerTo(m_BellStand.position);
             yield return Face(Player, m_BellSwing.position, 0.3f);
             AudioDirector.PlayAt("SFX-70", m_RingBell.transform.position, 1f);
+            // He hears it and comes straight out: the gate opens while the bell still swings (N-176).
+            m_Guardian.position = m_GuardianGate.position;
+            StartCoroutine(OpenDoors(m_GateLeaves, true, m_GuardianGate.position, 90f, 1f));
             var bellTurn = m_BellSwing.localRotation;
-            for (float t = 0f; t < 2.6f; t += Time.deltaTime)
+            for (float t = 0f; t < 1.4f; t += Time.deltaTime)
             {
-                m_BellSwing.localRotation = bellTurn * Quaternion.Euler(20f * Mathf.Exp(-1.3f * t) * Mathf.Sin(7.5f * t), 0f, 0f);
+                m_BellSwing.localRotation = bellTurn * Quaternion.Euler(20f * Mathf.Exp(-2.2f * t) * Mathf.Sin(7.5f * t), 0f, 0f);
                 yield return null;
             }
             m_BellSwing.localRotation = bellTurn;
             yield return WalkHerTo(m_GateStand.position);
-            yield return WaitUntilOrTimeout(() => party.All(f => f.HasArrived), 8f);
+            yield return WaitUntilOrTimeout(() => party.All(f => f.HasArrived), 2.5f);
             foreach (var one in party)
                 one.Stay();
-            m_Guardian.position = m_GuardianGate.position;
-            yield return OpenDoors(m_GateLeaves, true, m_GuardianGate.position, 90f);
             yield return Face(m_Guardian, Player.position, 0.3f);
             yield return Face(Player, m_Guardian.position, 0.3f);
             yield return Conversation((GuardianName, L("ch8_guard_001")), (ScarecrowName, L("ch8_sc_001")), (GuardianName, L("ch8_guard_002")), (ScarecrowName, L("ch8_sc_002")),
                 (GuardianName, L("ch8_guard_003")), (ScarecrowName, L("ch8_sc_003")), (GuardianName, L("ch8_guard_004")), (LionName, L("ch8_lion_001")), (GuardianName, L("ch8_guard_005")));
-            yield return Bow(m_Guardian, 38f, 1.6f);
+            yield return Bow(m_Guardian, 38f, 0.9f);
 
-            // He leads the way in and draws the curtain himself: she doesn't ask this time.
-            yield return Told("ch8_narr_guard_bows");
+            // He leads the way in and draws the curtain himself at once, while the words are still up: she doesn't ask this time.
             StartCoroutine(GuardianDrawsTheCurtain());
+            yield return Told("ch8_narr_guard_bows");
             FollowHer();
             SetPlayerControl(true);
             m_Hud.SetObjective(L("ch8_obj_palace"));
@@ -157,7 +158,6 @@ namespace YBR.Narrative
             yield return new WaitUntil(() => PlanarDistance(Player.position, m_PalaceGateSpot.position) < 3.5f);
             Unmark(m_PalaceGateSpot);
             m_Hud.ClearObjective();
-            m_CrowdStops = true;
 
             // The soldier knows them at once; the green girl takes her to her room; Oz sends no word.
             SetPlayerControl(false);
@@ -219,13 +219,13 @@ namespace YBR.Narrative
 
         IEnumerator GuardianDrawsTheCurtain()
         {
-            yield return WalkFigure(m_GuardianFollower, m_GuardianPost.position, false, 6f);
+            yield return WalkFigure(m_GuardianFollower, m_GuardianPost.position, false, 2f);
             m_CurtainBar.SetActive(false);
-            StartCoroutine(OpenDoors(m_InnerLeaves, true, m_StreetStart.position));
+            StartCoroutine(OpenDoors(m_InnerLeaves, true, m_StreetStart.position, 105f, 1f));
             var hang = m_CurtainHalves.Select(h => h.localScale.x).ToArray();
-            for (float t = 0f; t < 1.8f; t += Time.deltaTime)
+            for (float t = 0f; t < 0.9f; t += Time.deltaTime)
             {
-                float k = Mathf.SmoothStep(0f, 1f, t / 1.8f);
+                float k = Mathf.SmoothStep(0f, 1f, t / 0.9f);
                 for (int i = 0; i < hang.Length; i++)
                 {
                     var scale = m_CurtainHalves[i].localScale;
@@ -245,15 +245,15 @@ namespace YBR.Narrative
             yield return OpenDoors(m_GateLeaves, false, m_GuardianGate.position, 90f);
         }
 
-        bool m_CrowdStops;
-
         /// <summary>
         /// "They all gathered around the travelers and followed them in a great crowd to the Palace" (book XV): each comes away from their door as she passes and keeps some way behind; at the palace they stand about the square, and are still there for the balloon.
         /// </summary>
         IEnumerator TheCrowdFollows()
         {
             var joined = new bool[m_Crowd.Length];
-            while (!m_CrowdStops)
+            // They come as far as the square and no further: none of them goes into the palace (N-177).
+            float square = m_PalaceGateSpot.position.z - 10f;
+            while (Player.position.z < square)
             {
                 for (int i = 0; i < m_Crowd.Length; i++)
                     if (!joined[i] && Player.position.z > m_Crowd[i].transform.position.z - 4f)
@@ -265,7 +265,10 @@ namespace YBR.Narrative
                 yield return null;
             }
             for (int i = 0; i < m_Crowd.Length; i++)
-                m_Crowd[i].MoveTo(m_CrowdOnSquare[i].position, false);
+                if (joined[i])
+                    m_Crowd[i].MoveTo(m_CrowdOnSquare[i].position, false);
+                else
+                    m_Crowd[i].Stay();
         }
 
         // ---- 1: the empty room, the screen, the humbug ----
@@ -399,10 +402,10 @@ namespace YBR.Narrative
             m_Oz.gameObject.SetActive(false);
         }
 
-        IEnumerator OpenThrone()
+        IEnumerator OpenThrone(float seconds = 2.8f)
         {
             AudioDirector.PlayAt("SFX-24", m_ThroneDoor.position, 0.5f);
-            yield return Swing(m_ThroneLeaves, 100f, 2.8f);
+            yield return Swing(m_ThroneLeaves, 100f, seconds);
         }
 
         IEnumerator CloseThrone()
@@ -637,28 +640,29 @@ namespace YBR.Narrative
             yield return Monologue((Dorothy, L("ch8_dor_chant")));
             AudioDirector.PlayFlat("SFX-98", 0.8f);
             AudioDirector.PlayFlat("SFX-95", 0.7f);
-            yield return OpenThrone();
+            yield return OpenThrone(1.2f);
             m_ThroneBar.SetActive(false);
             m_King.gameObject.SetActive(true);
             m_King.position = m_ThroneDoor.position + Vector3.back * 1f + Vector3.up * 1.6f;
             m_King.rotation = Quaternion.identity;
             var before = m_ThroneStand.position + new Vector3(0f, 0f, -2.2f);
-            yield return Glide(m_King, m_King.position, before, 3f);
+            yield return Glide(m_King, m_King.position, before, 1.8f);
             yield return Bow(m_King, 28f, 1f);
             yield return Conversation((KingName, L("ch8_king_001")), (Dorothy, L("ch8_dor_fly")), (KingName, L("ch8_king_002")));
             yield return Bow(m_King, 28f, 1f);
             AudioDirector.PlayFlat("SFX-95", 0.6f);
-            yield return Glide(m_King, m_King.position, m_ThroneDoor.position + Vector3.back * 2.5f + Vector3.up * 1.6f, 2.8f);
+            yield return Glide(m_King, m_King.position, m_ThroneDoor.position + Vector3.back * 2.5f + Vector3.up * 1.6f, 1.8f);
             m_King.gameObject.SetActive(false);
             yield return Conversation((Dorothy, L("ch8_dor_wasted")), (TinName, L("ch8_tin_sorry")));
             yield return Told("ch8_narr_thinks");
             yield return Conversation((ScarecrowName, L("ch8_sc_soldier")));
 
-            // The soldier, past the door for the first time in his life.
+            // The soldier, past the door for the first time in his life: he was waiting just outside, and hurries in while the words are up (N-179).
             m_SoldierFollower.enabled = true;
-            m_Soldier.GetComponent<NavMeshAgent>().Warp(m_ThroneDoor.position + Vector3.back * 1.2f);
+            m_Soldier.GetComponent<NavMeshAgent>().Warp(m_ThroneDoor.position + Vector3.forward * 0.6f);
+            var soldierIn = StartCoroutine(WalkFigure(m_SoldierFollower, m_ThroneStand.position + new Vector3(-0.6f, 0f, -2.8f), true, 4f));
             yield return Told("ch8_narr_soldier");
-            yield return WalkFigure(m_SoldierFollower, m_ThroneStand.position + new Vector3(-0.6f, 0f, -2.8f), false, 6f);
+            yield return soldierIn;
             yield return Conversation((ScarecrowName, L("ch8_sc_ask")), (SoldierName, L("ch8_soldier_003")), (Dorothy, L("ch8_dor_nobody")), (SoldierName, L("ch8_soldier_004")),
                 (Dorothy, L("ch8_dor_good")), (SoldierName, L("ch8_soldier_005")),
                 (ScarecrowName, L("ch8_sc_go")), (TinName, L("ch8_tin_thinking")), (ScarecrowName, L("ch8_sc_have")),
