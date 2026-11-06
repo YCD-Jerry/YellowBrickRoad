@@ -932,7 +932,7 @@ namespace YBR.EditorTools
 
         /// <summary>
         /// The city's people besides the lemonade seller and the child (the user, N-110, plan A: five kinds, one of each, none walking):
-        /// where each stands on the way she passes, and the line F gets from them. Each comes in when its file does (ART-249, ART-251, ART-257, ART-252, ART-253, ART-250, ART-248).
+        /// where each stands on the way she passes, and the line F gets from them. Each comes in when its file does (ART-249, ART-251, ART-257, ART-252, ART-253, ART-250, ART-248, ART-254, ART-255, ART-258).
         /// </summary>
         static readonly (string model, float x, float z, float yaw, bool male, float height, string hello)[] k_Standers6 =
         {
@@ -944,6 +944,9 @@ namespace YBR.EditorTools
             ("SK_FineLady", 3.4f, 31.7f, 70f, false, 1.66f, "ch6_narr_hello_2"),       // at the clothes shop's window, the tailor beside her (ART-253)
             ("SK_SweetShopWoman", -3.4f, 20.4f, 150f, false, 1.55f, "ch6_narr_hello_4"),  // at her sweet shop's door, her friend at the window (ART-250)
             ("SK_PopcornGranny", -9.5f, 57.5f, 120f, false, 1.45f, "ch6_narr_hello_8"),   // green pop-corn (XI), on the square (ART-248)
+            ("SK_YoungMother", 3.4f, 37.3f, -110f, false, 1.62f, "ch6_narr_hello_9"),     // past the bench, her girl at her side (ART-254)
+            ("SK_Girl", 2.65f, 37.75f, -95f, false, 1.25f, "ch6_narr_hello_10"),       // half behind her mother (ART-255)
+            ("SK_ShopGirl", 12.5f, 56.5f, -120f, false, 1.58f, "ch6_narr_hello_11"),     // at a shop door on the square's east side (ART-258)
         };
 
         /// <summary>A sound that loops in one place in the street, gone by <paramref name="far"/> metres; nothing till its file is in. At the player's SFX level.</summary>
