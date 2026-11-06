@@ -17,6 +17,9 @@ var bg = ser.FindProperty("m_ChoreBackdrops");
 var backdrops = new UnityEngine.Texture2D[bg.arraySize];
 for (int i = 0; i < backdrops.Length; i++) backdrops[i] = (UnityEngine.Texture2D)bg.GetArrayElementAtIndex(i).objectReferenceValue;
 YBR.Narrative.Ch7ChorePanel.Backdrops = backdrops;
+var props = ser.FindProperty("m_ChoreProps");
+UnityEngine.Texture2D Prop(int i) => props.arraySize > i ? (UnityEngine.Texture2D)props.GetArrayElementAtIndex(i).objectReferenceValue : null;
+YBR.Narrative.Ch7ChorePanel.Sack = Prop(0); YBR.Narrative.Ch7ChorePanel.Broom = Prop(1); YBR.Narrative.Ch7ChorePanel.Dustpan = Prop(2); YBR.Narrative.Ch7ChorePanel.BinBack = Prop(3); YBR.Narrative.Ch7ChorePanel.BinFront = Prop(4);
 sb.Append($"backdrops {backdrops.Length} ({System.Linq.Enumerable.Count(backdrops, b => b != null)} set), scrub art {YBR.Narrative.Ch7ChorePanel.HaveScrubArt}\n");
 var map = new System.Collections.Generic.Dictionary<string, string>();
 foreach (var l in System.IO.File.ReadAllLines("Assets/_Project/Localization/Source/Ch7.tsv")) { var c = l.Split('\t'); if (c.Length >= 3) map[c[0]] = c[1]; }
@@ -53,7 +56,8 @@ var scrub = new YBR.Narrative.Ch7Scrub(YBR.Narrative.Ch7ChorePanel.HaveScrubArt 
 panel.Show(YBR.Narrative.Ch7ChorePanel.Kind.Scrub, scrub, L("ch7_chore_scrub"), L("ch7_chore_scrub_how"), L("ch7_chore_leave"), L("ch7_chore_done"));
 Shot("v2_scrub_dirty", 0.5f);
 scrub.Tick(0.03f, new UnityEngine.Vector2(0.3f, 0.3f), true, true);
-for (int i = 0; i < 160; i++) scrub.Tick(0.03f, new UnityEngine.Vector2(0.28f + (i % 20) * 0.012f, 0.18f + (i / 20) * 0.07f), true, false);
+// A zigzag, as a hand wipes: left half of the pot, back and forth, working down.
+for (int i = 0; i < 240; i++) { float k = UnityEngine.Mathf.PingPong(i / 30f, 1f); scrub.Tick(0.03f, new UnityEngine.Vector2(0.3f + 0.2f * k, 0.72f - i * 0.0022f), true, false); }
 Shot("v2_scrub_half", 1.5f);
 sb.Append($"scrub after a patch {scrub.Progress:F2}\n");
 for (int i = 0; i < scrub.Grime.Length; i++) scrub.Grime[i] = 0f; panel.SendMessage("Draw", 2f, UnityEngine.SendMessageOptions.DontRequireReceiver); panel.ShowDone(0.35f + 0.6f); UnityEngine.Canvas.ForceUpdateCanvases();

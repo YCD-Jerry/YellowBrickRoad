@@ -18,6 +18,8 @@ namespace YBR.Narrative
         [SerializeField] Texture2D[] m_ScrubArt;
         [Tooltip("The kitchen behind each job, blurred, in Ch7ChorePanel.Kind's order.")]
         [SerializeField] Texture2D[] m_ChoreBackdrops;
+        [Tooltip("GPT's sack, broom, dustpan, bin back and bin front (ART-331..334); empty ones are drawn.")]
+        [SerializeField] Texture2D[] m_ChoreProps;
 
         Ch7ChorePanel m_ChorePanel;
         Vector3 m_FireWhole;
@@ -120,6 +122,8 @@ namespace YBR.Narrative
                 m_ChorePanel = Ch7ChorePanel.Create(m_Hud.GetComponentInChildren<TMP_Text>(true).font, HudOrder() - 1);
             var cursor = FindFirstObjectByType<CursorController>();
             Ch7ChorePanel.Backdrops = m_ChoreBackdrops;
+            if (m_ChoreProps != null && m_ChoreProps.Length == 5)
+                (Ch7ChorePanel.Sack, Ch7ChorePanel.Broom, Ch7ChorePanel.Dustpan, Ch7ChorePanel.BinBack, Ch7ChorePanel.BinFront) = (m_ChoreProps[0], m_ChoreProps[1], m_ChoreProps[2], m_ChoreProps[3], m_ChoreProps[4]);
             if (m_ScrubArt != null && m_ScrubArt.Length == 3)
             {
                 Ch7ChorePanel.ScrubDirty = m_ScrubArt[0];

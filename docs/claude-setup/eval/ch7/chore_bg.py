@@ -17,9 +17,16 @@ for i in range(60):
     d.ellipse((-W * 0.18 + inset_x, -H * 0.18 + inset_y, W * 1.18 - inset_x, H * 1.18 - inset_y), fill=level)
 mask = mask.filter(ImageFilter.GaussianBlur(60))
 
-# The sweeping's floor is the surface she sweeps: only softened, not blurred away.
-for name, dim, blur in (('scrub', 0.78, 9), ('sweep', 0.85, 2), ('stoke', 0.82, 9), ('trash', 0.74, 9)):
-    im = Image.open(SRC + f'bg_{name}.png').convert('RGB').resize((W, H), Image.LANCZOS)
+# All four the same way (commander's review: a sharp floor stood apart and drew the eye from the ash).
+for name, dim, blur in (('scrub', 0.78, 9), ('sweep', 0.74, 9), ('stoke', 0.82, 9), ('trash', 0.74, 9)):
+    im = Image.open(SRC + f'bg_{name}.png').convert('RGB')
+    if name == 'stoke':
+        # The hearth's front step is lit bright and goes olive when darkened: cut it off, keeping 16:9.
+        w, h = im.size
+        keep = int(h * 0.86)
+        side = (w - keep * 16 // 9) // 2
+        im = im.crop((side, 0, w - side, keep))
+    im = im.resize((W, H), Image.LANCZOS)
     im = im.filter(ImageFilter.GaussianBlur(blur))
     black = Image.new('RGB', (W, H), (12, 9, 7))
     im = Image.blend(black, im, dim)

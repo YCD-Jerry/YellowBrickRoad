@@ -138,6 +138,26 @@ namespace YBR.EditorTools
             }
             SetArray(director, "m_ChoreBackdrops", backdrops);
             Debug.Log($"[YBR] Chapter 7: {found} of 4 job backdrops");
+            // GPT's sack, broom, dustpan and the bin's two layers (ART-331..334), in that order; a missing one stays drawn. Mipmapped: they are shown smaller than drawn.
+            var props = new Object[5];
+            int propsFound = 0;
+            foreach (var (name, i) in new[] { ("Sack", 0), ("Broom", 1), ("Dustpan", 2), ("BinBack", 3), ("BinFront", 4) })
+            {
+                string at = $"{k_ChoreArt}/T_Chore_{name}.png";
+                if (AssetImporter.GetAtPath(at) is TextureImporter prop)
+                {
+                    if (!prop.alphaIsTransparency || !prop.mipmapEnabled)
+                    {
+                        prop.alphaIsTransparency = true;
+                        prop.mipmapEnabled = true;
+                        prop.SaveAndReimport();
+                    }
+                    props[i] = AssetDatabase.LoadAssetAtPath<Texture2D>(at);
+                    propsFound++;
+                }
+            }
+            SetArray(director, "m_ChoreProps", props);
+            Debug.Log($"[YBR] Chapter 7: {propsFound} of 5 job pictures (sack, broom, dustpan, bin back, bin front)");
 
             var names = new[] { "T_Chore_PotDirty", "T_Chore_PotClean", "T_Chore_Rag" };
             var art = new Object[names.Length];

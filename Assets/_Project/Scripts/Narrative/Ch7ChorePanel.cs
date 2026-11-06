@@ -28,6 +28,8 @@ namespace YBR.Narrative
         public static bool PotAt(float u, float v) => ScrubClean.GetPixelBilinear(u, v).a > 0.5f;
         /// <summary>Behind each job, by <see cref="Kind"/>: the kitchen where it is done, blurred (Art/UI/Chores/T_ChoreBg_*). A missing one is a dark warm screen.</summary>
         public static Texture2D[] Backdrops;
+        /// <summary>GPT's things for the rubbish and the sweeping (ART-331..334), transparent; each one missing is drawn instead.</summary>
+        public static Texture2D Sack, Broom, Dustpan, BinBack, BinFront;
         const int k_ArtW = 480, k_ArtH = 300;
 
         // The clear ding when a job is done, before the word (音效's SFX-137, a small brass bell and a glass; the rub is Ch7Scrub's SFX-136).
@@ -49,6 +51,7 @@ namespace YBR.Narrative
         Texture2D m_Grime;
         Color32[] m_GrimePixels, m_DirtyPixels;
         RectTransform m_Cloth, m_ClothShadow, m_Broom, m_Needle, m_Bag, m_Rim;
+        bool m_RimGlowOnly;
         Vector2 m_ClothWas;
         float m_ClothLean;
         Image[] m_DialTicks;
@@ -310,6 +313,7 @@ namespace YBR.Narrative
                 var ragSize = new Vector2(m_PicW * 0.22f, m_PicW * 0.22f * 0.75f);
                 m_ClothShadow = Rag("RagShadow", ragSize, new Color(0f, 0f, 0f, 0.38f));
                 m_Cloth = Rag("Rag", ragSize, Color.white);
+                m_Cloth.anchoredPosition = m_ClothWas = PictureAt(k_RagRest);     // it starts where it rests, beside the pot
                 return;
             }
             var clean = new Texture2D(256, 160, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
@@ -336,6 +340,7 @@ namespace YBR.Narrative
             Stretch("Grime", m_Grime);
             m_ClothShadow = Part("ClothShadow", m_Picture, Vector2.zero, new Vector2(110f, 76f), new Color(0f, 0f, 0f, 0.35f), SoftSprite);
             m_Cloth = Part("Cloth", m_Picture, Vector2.zero, new Vector2(110f, 76f), new Color(0.86f, 0.82f, 0.7f), RoundSprite);
+            m_Cloth.anchoredPosition = m_ClothWas = PictureAt(k_RagRest);
         }
 
         RectTransform Rag(string name, Vector2 size, Color tint)
@@ -374,6 +379,21 @@ namespace YBR.Narrative
             image.raycastTarget = false;
         }
 
+        /// <summary>One of GPT's pictures in the job, at its own shape: this tall, its <paramref name="pivot"/> at <paramref name="at"/>.</summary>
+        RectTransform Art(string name, Texture texture, Vector2 at, float height, Vector2 pivot)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            var rect = (RectTransform)go.transform;
+            rect.SetParent(m_Picture, false);
+            rect.pivot = pivot;
+            rect.sizeDelta = new Vector2(height * texture.width / texture.height, height);
+            rect.anchoredPosition = at;
+            var image = go.AddComponent<RawImage>();
+            image.texture = texture;
+            image.raycastTarget = false;
+            return rect;
+        }
+
         // ---- Sweep ----
 
         void BuildSweep()
@@ -383,13 +403,23 @@ namespace YBR.Narrative
             var panAt = PictureAt(pan.center);
             var panSize = new Vector2(pan.width * m_PicW, pan.height * m_PicH);
             Shadow(m_Picture, panAt + new Vector2(10f, -12f), panSize * 1.1f);
-            Part("Pan", m_Picture, panAt, panSize, new Color(0.17f, 0.15f, 0.14f), RoundedSprite);
-            Part("PanLip", m_Picture, panAt + new Vector2(-panSize.x * 0.5f + 8f, 0f), new Vector2(10f, panSize.y * 0.96f), new Color(0.34f, 0.31f, 0.28f), RoundedSprite);
+            if (Dustpan != null)
+                Art("Pan", Dustpan, panAt, panSize.y * 1.5f, new Vector2(0.36f, 0.5f));     // ART-334: its scoop (the left third) over the pan's place, the handle out to the right
+            else
+            {
+                Part("Pan", m_Picture, panAt, panSize, new Color(0.17f, 0.15f, 0.14f), RoundedSprite);
+                Part("PanLip", m_Picture, panAt + new Vector2(-panSize.x * 0.5f + 8f, 0f), new Vector2(10f, panSize.y * 0.96f), new Color(0.34f, 0.31f, 0.28f), RoundedSprite);
+            }
             m_AshDots = new Image[Ch7Sweep.Count];
             for (int i = 0; i < m_AshDots.Length; i++)
             {
                 float size = 70f + (i * 37 % 41);     // soft heaps of ash, big enough to read on the flagstones
                 m_AshDots[i] = Part("Ash", m_Picture, Vector2.zero, new Vector2(size, size * 0.75f), new Color(0.13f, 0.12f, 0.11f, 0.95f), SoftSprite).GetComponent<Image>();
+            }
+            if (Broom != null)
+            {
+                m_Broom = Art("Broom", Broom, Vector2.zero, 420f, new Vector2(0.5f, 0.04f));     // ART-333: held by the bristles' tips
+                return;
             }
             m_Broom = Part("Broom", m_Picture, Vector2.zero, new Vector2(16f, 230f), new Color(0.46f, 0.31f, 0.17f), RoundedSprite);
             m_Broom.pivot = new Vector2(0.5f, 0f);
@@ -400,7 +430,7 @@ namespace YBR.Narrative
         // ---- Stoke ----
 
         // The dial at the bottom of the screen, under the hearth's fire (screen units from the middle).
-        const float k_DialRadius = 170f, k_DialY = -440f, k_FireY = -190f;
+        const float k_DialRadius = 170f, k_DialY = -470f, k_FireY = -245f;     // the fire on the logs of bg_stoke (shot again from higher, commander's review)
         const int k_DialTicks = 41;
 
         /// <summary>The dial's angle for a place along it, 0 left to 1 right, degrees from +x.</summary>
@@ -441,16 +471,35 @@ namespace YBR.Narrative
             float binW = Ch7Trash.BinHalf * 2f * m_PicW, binH = Ch7Trash.Rim * m_PicH;
             var binAt = new Vector2((Ch7Trash.BinX - 0.5f) * m_PicW, -m_PicH * 0.5f + binH * 0.5f);
             Shadow(m_Picture, new Vector2(binAt.x + binW * 0.18f, -m_PicH * 0.5f + 6f), new Vector2(binW * 1.7f, 70f));
-            Part("BinBack", m_Picture, binAt, new Vector2(binW, binH), new Color(0.22f, 0.21f, 0.2f), DrumSprite);
+            bool binArt = BinBack != null && BinFront != null;
+            var binFoot = new Vector2(binAt.x, -m_PicH * 0.5f);
+            // ART-331: its two layers on one canvas, standing on its foot, the rim about the chore's rim height.
+            float binArtHigh = binH * 1.12f;
+            if (binArt)
+                Art("BinBack", BinBack, binFoot, binArtHigh, new Vector2(0.5f, 0.02f));
+            else
+                Part("BinBack", m_Picture, binAt, new Vector2(binW, binH), new Color(0.22f, 0.21f, 0.2f), DrumSprite);
             // The bag goes between the bin's back and its front, so only what is above the rim shows.
-            m_Bag = Part("Bag", m_Picture, Vector2.zero, new Vector2(Ch7Trash.BagHalf * 2f * m_PicW, Ch7Trash.BagHeight * m_PicH), new Color(0.3f, 0.33f, 0.24f), SackSprite);
-            m_Bag.pivot = new Vector2(0.5f, 0f);
-            var knot = Part("Knot", m_Bag, new Vector2(0f, Ch7Trash.BagHeight * m_PicH * 0.5f + 16f), new Vector2(52f, 40f), new Color(0.34f, 0.37f, 0.27f), SackSprite);
-            knot.anchorMin = knot.anchorMax = new Vector2(0.5f, 0.5f);
-            Part("BinFront", m_Picture, binAt, new Vector2(binW, binH), new Color(0.62f, 0.6f, 0.56f), DrumSprite);
-            for (int i = -1; i <= 1; i += 2)
-                Part("Band", m_Picture, binAt + new Vector2(0f, i * binH * 0.25f), new Vector2(binW * 1.02f, 12f), new Color(0.4f, 0.38f, 0.35f), DrumSprite);
-            m_Rim = Part("Rim", m_Picture, new Vector2(binAt.x, -m_PicH * 0.5f + binH), new Vector2(binW + 24f, 26f), new Color(0.74f, 0.72f, 0.68f), RoundSprite);
+            if (Sack != null)
+                m_Bag = Art("Bag", Sack, Vector2.zero, Ch7Trash.BagHeight * m_PicH * 1.15f, new Vector2(0.5f, 0.02f));     // ART-332
+            else
+            {
+                m_Bag = Part("Bag", m_Picture, Vector2.zero, new Vector2(Ch7Trash.BagHalf * 2f * m_PicW, Ch7Trash.BagHeight * m_PicH), new Color(0.3f, 0.33f, 0.24f), SackSprite);
+                m_Bag.pivot = new Vector2(0.5f, 0f);
+                var knot = Part("Knot", m_Bag, new Vector2(0f, Ch7Trash.BagHeight * m_PicH * 0.5f + 16f), new Vector2(52f, 40f), new Color(0.34f, 0.37f, 0.27f), SackSprite);
+                knot.anchorMin = knot.anchorMax = new Vector2(0.5f, 0.5f);
+            }
+            m_RimGlowOnly = binArt;
+            if (binArt)
+                Art("BinFront", BinFront, binFoot, binArtHigh, new Vector2(0.5f, 0.02f));
+            else
+            {
+                Part("BinFront", m_Picture, binAt, new Vector2(binW, binH), new Color(0.62f, 0.6f, 0.56f), DrumSprite);
+                for (int i = -1; i <= 1; i += 2)
+                    Part("Band", m_Picture, binAt + new Vector2(0f, i * binH * 0.25f), new Vector2(binW * 1.02f, 12f), new Color(0.4f, 0.38f, 0.35f), DrumSprite);
+            }
+            // The rim: drawn, or over GPT's bin only a warm glow when the sack catches on it.
+            m_Rim = Part("Rim", m_Picture, new Vector2(binAt.x, -m_PicH * 0.5f + binH), new Vector2(binW + 24f, 26f), new Color(0.74f, 0.72f, 0.68f), binArt ? SoftSprite : RoundSprite);
         }
 
         // ---- Each frame ----
@@ -514,18 +563,27 @@ namespace YBR.Narrative
                 case Ch7Trash trash:
                     m_Bag.anchoredPosition = PictureAt(new Vector2(trash.X, trash.Bottom));
                     m_Bag.localRotation = Quaternion.Euler(0f, 0f, -9f * trash.Lean);
-                    m_Rim.GetComponent<Image>().color = trash.Caught ? new Color(0.95f, 0.72f, 0.5f) : new Color(0.74f, 0.72f, 0.68f);
+                    m_Rim.GetComponent<Image>().color = trash.Caught ? new Color(0.95f, 0.72f, 0.5f, m_RimGlowOnly ? 0.7f : 1f) : new Color(0.74f, 0.72f, 0.68f, m_RimGlowOnly ? 0f : 1f);
                     break;
             }
         }
 
-        /// <summary>The rag on the pointer, tilted, leaning a little the way it moves; its shadow a little down and right of it.</summary>
+        /// <summary>Where the rag lies while nobody holds it: right of the pot and low, clear of the words (commander's review).</summary>
+        static readonly Vector2 k_RagRest = new(0.84f, 0.2f);
+
+        /// <summary>
+        /// The rag: on the pointer while the button or F is held, otherwise eased back to its place right of the pot. Tilted, leaning a little the way it
+        /// moves; its shadow a little down and right of it. Never up over the title and the line under it.
+        /// </summary>
         void MoveCloth()
         {
-            if (Mouse.current == null)
-                return;
-            var at = PictureAt(PointerOnPicture(Mouse.current.position.ReadValue()));
+            var mouse = Mouse.current;
+            bool held = (mouse != null && mouse.leftButton.isPressed) || GameInput.Interact.IsPressed();
+            var want = held && mouse != null ? PictureAt(PointerOnPicture(mouse.position.ReadValue())) : PictureAt(k_RagRest);
+            float wordsBottom = k_ScreenH * 0.5f - 152f - 25f - m_Picture.anchoredPosition.y;
+            want.y = Mathf.Min(want.y, wordsBottom - m_Cloth.sizeDelta.y * 0.55f - 16f);
             float dt = Mathf.Max(Time.deltaTime, 1f / 120f);
+            var at = Application.isPlaying ? Vector2.Lerp(m_Cloth.anchoredPosition, want, 1f - Mathf.Exp(-dt / (held ? 0.03f : 0.2f))) : want;
             float lean = Mathf.Clamp((at.x - m_ClothWas.x) / dt * -0.01f, -8f, 8f);
             m_ClothLean = Mathf.Lerp(m_ClothLean, lean, 1f - Mathf.Exp(-dt / 0.08f));
             m_ClothWas = at;

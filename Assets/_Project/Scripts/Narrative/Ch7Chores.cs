@@ -26,7 +26,9 @@ namespace YBR.Narrative
     public class Ch7Scrub : Ch7Chore
     {
         public const int W = 192, H = 120;     // fine enough that the wiped edge is smooth at three fifths of the screen (commander, N-194 review)
-        const float k_Brush = 0.06f, k_Rub = 1.6f, k_Enough = 0.93f;
+        // The brush is soft (commander's review: hard-edged strokes left steps and stripes where they overlapped): it takes most at its middle and nothing at its
+        // edge, so it is a little wider and rubs a little harder to clean as fast as before.
+        const float k_Brush = 0.08f, k_Rub = 2.6f, k_Enough = 0.93f;
 
         public readonly float[] Grime = new float[W * H];
         readonly float m_Whole;
@@ -77,7 +79,7 @@ namespace YBR.Narrative
             m_NextRub -= dt;
             if (!held || moved <= 0f || Done)
                 return;
-            float take = Mathf.Min(1f, moved * k_Rub);
+            float take = Mathf.Min(0.5f, moved * k_Rub);     // at most half the grime a frame: a fast stroke still leaves a soft edge
             float left = 0f;
             for (int y = 0; y < H; y++)
                 for (int x = 0; x < W; x++)
@@ -86,8 +88,9 @@ namespace YBR.Narrative
                     if (Grime[i] <= 0f)
                         continue;
                     float du = (x + 0.5f) / W - pointer.x, dv = ((y + 0.5f) / H - pointer.y) * 0.625f;
-                    if (du * du + dv * dv < k_Brush * k_Brush)
-                        Grime[i] = Mathf.Max(0f, Grime[i] - take);
+                    float near = 1f - (du * du + dv * dv) / (k_Brush * k_Brush);
+                    if (near > 0f)
+                        Grime[i] = Mathf.Max(0f, Grime[i] - take * near * near);
                     left += Grime[i];
                 }
             Progress = Mathf.Clamp01((1f - left / m_Whole) / k_Enough);
