@@ -3385,7 +3385,7 @@ Start from the reference screenshot of the game (concept/ref/ART-320/ART-320_ref
 ```
 
 ### [ART-321] 第七章做工：擦锅用的干净锅（透明底）
-- 状态：已下单（2026-11-06，第七章，N-194）。
+- 状态：**通过**（2026-11-07，第七章审）。交来的是 1568×1003，第七章在本地归一成 `concept/ART-321_ch7_pot_clean_v1n.png`（1600×1000，锅高 800 居中，alpha<8 清零），和 322 一起接进游戏。
 - 用途：擦锅小游戏的底层。玩家拖抹布，擦过的地方露出这张干净的锅。
 - 输入：`concept/ref/ART-321/ART-321_ref_game_pot_clean.png`（游戏里这口锅擦干净的样子，形状、提手、铜色以它为准）。
 - 输出：`concept/ART-321_ch7_pot_clean_v1.png`，1600×1000，**透明底 PNG**（锅以外全透明，没有桌子、墙和影子）。通过后第七章接入 `Assets/_Project/Art/UI/Chores/T_Chore_PotClean.png`。
@@ -3395,7 +3395,7 @@ Start from the reference screenshot of the game (concept/ref/ART-321/ART-321_ref
 ```
 
 ### [ART-322] 第七章做工：同一口锅的脏样子（透明底，必须和 ART-321 完全重合）
-- 状态：已下单（2026-11-06，第七章，N-194）。等 ART-321 通过后再画。
+- 状态：可以画了（2026-11-07，ART-321 已通过）。**底图用 `concept/ART-321_ch7_pot_clean_v1n.png`**（归一后的 1600×1000），不要用 v1。第七章会把 321 的 alpha 原样套到 322 上，所以颜色要画满到锅的边缘。
 - 用途：擦锅小游戏的上层，被抹布擦掉。**轮廓、位置、大小必须和 ART-321 一像素不差**，只是表面脏，否则擦开时会对不上。
 - 输入：通过的 `concept/ART-321_ch7_pot_clean_v1.png`（直接在它上面改）；脏的程度参考游戏截图 `concept/ref/ART-322/ART-322_ref_game_pot_dirty.png`。
 - 输出：`concept/ART-322_ch7_pot_dirty_v1.png`，1600×1000，透明底 PNG，alpha 和 ART-321 相同。通过后接入 `Assets/_Project/Art/UI/Chores/T_Chore_PotDirty.png`。
@@ -3405,7 +3405,7 @@ Edit the approved clean pot image (concept/ART-321_ch7_pot_clean_v1.png) without
 ```
 
 ### [ART-323] 第七章做工：抹布（透明底）
-- 状态：已下单（2026-11-06，第七章，N-194）。
+- 状态：**通过**（2026-11-07，第七章审）。交来的是 1448×1086，第七章在本地归一成 `concept/ART-323_ch7_rag_v1n.png`（600×450），和 322 一起接进游戏。
 - 用途：擦锅时跟着鼠标走的抹布。
 - 输入：风格参考 ART-321 的锅。
 - 输出：`concept/ART-323_ch7_rag_v1.png`，600×450，透明底 PNG。通过后接入 `Assets/_Project/Art/UI/Chores/T_Chore_Rag.png`。
