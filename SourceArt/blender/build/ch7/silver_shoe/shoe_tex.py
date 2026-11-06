@@ -281,10 +281,14 @@ def paint(ix):
         met[mask] = m[mask] if np.ndim(m) else m
         smo[mask] = s[mask] if np.ndim(s) else s
 
-    # Silver at 0.55 metallic, as the Chapter 1 shoes settled (Ch1Builder.SilverShoes): at 0.92 it mirrored Chapter 7's blue
-    # sky and read as blue leather in Unity (2026-11-07).
-    put(silver, np.array([0.84, 0.85, 0.87])[None, :] * (1 + 0.035 * low[:, None]) * (0.72 + 0.28 * ao[:, None]), 0.55,
-        np.clip(0.62 + 0.03 * low - 0.05 * g_fine - 0.10 * (1 - ao), 0, 1))
+    # Silver: fully metal, smoothness about 0.72, a silver-grey base (sRGB about 200-210). Tried on the dais in Unity at 0.80,
+    # 0.64 and 0.56: all read as silver; 0.80 mirrors streaks of blue sky, 0.64 is an even satin silver; 0.72 sits between. At 0.55 metallic on a near-white base
+    # (as the Chapter 1 shoes had it) it read as cream patent leather lying in the stain on the dais (the commander, via Chapter 7,
+    # 2026-11-07); Chapter 7's test with metallic 1 and smoothness +0.16 read as silver at once. (An earlier 0.92 had looked blue
+    # in Chapter 7's sky. Silver's own colour is a touch warm, about 0.97 : 0.96 : 0.91, so the base leans that way, not cool:
+    # in shade, where a metal shows only the sky, that keeps it grey rather than blue.)
+    put(silver, np.array([0.82, 0.81, 0.775])[None, :] * (1 + 0.035 * low[:, None]) * (0.72 + 0.28 * ao[:, None]), 1.0,
+        np.clip(0.72 + 0.03 * low - 0.05 * g_fine - 0.10 * (1 - ao), 0, 1))
     put(f["lining"], np.array([0.74, 0.58, 0.42])[None, :] * (1 + 0.05 * g_lin[:, None] + 0.04 * low[:, None]) * (0.55 + 0.45 * ao[:, None]), 0.0,
         0.32 + 0.04 * g_lin)
     wear = np.exp(-((Y + 60) / 22) ** 2 - (X / 25) ** 2) * 0.6 + np.exp(-((Y - 95) / 16) ** 2 - (X / 18) ** 2)
