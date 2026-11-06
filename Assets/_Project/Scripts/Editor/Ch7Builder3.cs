@@ -444,9 +444,12 @@ namespace YBR.EditorTools
             Set(director, "m_WellDrum", wellModel.Find("WellDrum"));
             var drawSpot = Spot("DrawWater", well, Ch7Director.k_Well + Vector3.up, Ch7("ch7_prompt_draw"), 2.4f, wellBody.GetComponent<Renderer>());
             var wellDraw = well.gameObject.AddComponent<WellDraw>();
+            wellDraw.KeepsItsPail = true;
             wellDraw.Configure(drawSpot, pail, rope, pailWater, new Vector3(0f, 1.53f, 0f), YBR.Core.Loc.Get(YBR.Core.Loc.UI, "bag_full"), YBR.Core.Loc.Get(YBR.Core.Loc.UI, "ach_draw_water"));
 
             DressCh7Castle(director, castle, (grime, ash, fire), (pot, kettle, broom, table, cupboard, bed, bread, loaf, pailAtDoor, pailAtDoorWater));
+            Ch7Night(director, castle, new Vector3(-205f, 0f, 0f));
+            Ch7ChoreArt(director);
 
             var spots = new GameObject("CastleSpots").transform;
             spots.SetParent(castle);

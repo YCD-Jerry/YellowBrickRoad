@@ -30,6 +30,8 @@ namespace YBR.Narrative
         [SerializeField] Vector3 m_Drum;
         [SerializeField] LocalizedString m_BagFull = new();
         [SerializeField] LocalizedString m_Achievement = new();
+        [Tooltip("The well keeps its own pail (the Witch's yard, N-195): it can be drawn again with one already in the bag, which stays one pail.")]
+        [SerializeField] bool m_KeepsItsPail;
 
         Vector3 m_PailRest;
         Quaternion m_PailTurn;
@@ -46,6 +48,11 @@ namespace YBR.Narrative
             m_Achievement = achievement;
             PoseAt(0f);
         }
+
+        /// <summary>See m_KeepsItsPail.</summary>
+        public bool KeepsItsPail { get => m_KeepsItsPail; set => m_KeepsItsPail = value; }
+
+        bool Taken => !m_KeepsItsPail && Bag.Has(Bag.WaterBucket);
 
         void Ready()
         {
@@ -73,7 +80,7 @@ namespace YBR.Narrative
 
         void Refresh()
         {
-            bool taken = Bag.Has(Bag.WaterBucket);
+            bool taken = Taken;
             m_Pail.gameObject.SetActive(!taken);
             m_Spot.enabled = !taken && !m_Busy;
             if (m_Rope != null)
@@ -82,9 +89,9 @@ namespace YBR.Narrative
 
         void OnInteracted(Interactable _)
         {
-            if (m_Busy || Bag.Has(Bag.WaterBucket))
+            if (m_Busy || Taken)
                 return;
-            if (Bag.IsFull)
+            if (Bag.IsFull && !Bag.Has(Bag.WaterBucket))
             {
                 StartCoroutine(SayFull());
                 return;
@@ -125,7 +132,8 @@ namespace YBR.Narrative
             }
             PoseAt(0f);
             m_Busy = false;
-            Bag.Add(Bag.WaterBucket);       // Refresh takes the pail off the rope
+            if (!Bag.Has(Bag.WaterBucket))
+                Bag.Add(Bag.WaterBucket);   // Refresh takes the pail off the rope, unless the well keeps its own
             if (GameSettings.UnlockAchievement("draw_water"))
             {
                 var hud = FindFirstObjectByType<Hud>();

@@ -102,11 +102,9 @@ ach_area_ahead	前面的世界，以后再来探索吧？	Let's explore the area
 ach_area_ahead_line	第二章：把那条越走越窄的旧路走到了头。	Chapter Two: followed the old road all the way to its end.
 ach_draw_water	未雨绸缪	Something for Later
 ach_draw_water_line	第二章：在路边的蓝井打了一桶水带上。	Chapter Two: drew a pail of water at the blue well and took it along.
-ach_bread_carried	有备而来	A Crust in the Basket
-ach_bread_carried_line	决战：带着面包走到了女巫面前。	The Witch: came before her with bread still in the bag.
 ach_bread_heal	吃饱了再说	First, Some Bread
 ach_bread_heal_line	决战：吃了一口面包，又有力气了。	The Witch: ate the bread and felt better at once.
-ach_water_witch	一桶水的事	Only a Pail of Water
+ach_water_witch	有备而来	Water at the Ready
 ach_water_witch_line	决战：把早就打好的那桶水直接泼了过去。	The Witch: threw the water she had drawn so long before.
 ui_prompt_draw	F  打水	F  Draw water
 ach_kalidah_dare	自寻死路	Asking for It

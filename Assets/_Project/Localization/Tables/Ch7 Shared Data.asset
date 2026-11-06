@@ -563,6 +563,14 @@ MonoBehaviour:
     m_Key: ch7_page_monkeys_come
     m_Metadata:
       m_Items: []
+  - m_Id: 461691115528192
+    m_Key: ch7_chore_trash
+    m_Metadata:
+      m_Items: []
+  - m_Id: 461691304271872
+    m_Key: ch7_chore_trash_how
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

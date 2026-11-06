@@ -39,6 +39,11 @@ namespace YBR.Narrative
         [SerializeField] Interactable m_Cupboard;
         [Tooltip("Her sunbonnet or the Golden Cap, one at a time.")]
         [SerializeField] DorothyCap m_Hats;
+        [Header("The night sky (N-194): stars and moon, and the sky behind them")]
+        [SerializeField] GameObject m_NightSky;
+        [SerializeField] Material m_NightSkybox;
+        [SerializeField] GameObject m_DayClouds;
+        Material m_DaySkybox;
         [Tooltip("The cupboard's doors, north then south: shut as built, they swing open when she finds the Cap.")]
         [SerializeField] Transform[] m_CupboardDoors;
         Quaternion[] m_CupboardShut;
@@ -192,6 +197,18 @@ namespace YBR.Narrative
             // It holds each paw at the height it last stood on: carried, that's the sky, and it would keep them there in the cage (N-169).
             if (who.TryGetComponent<BeastFootPlant>(out var plant))
                 plant.enabled = false;
+        }
+
+        void NightSky(bool night)
+        {
+            if (m_NightSky == null)
+                return;
+            if (m_DaySkybox == null)
+                m_DaySkybox = RenderSettings.skybox;
+            m_NightSky.SetActive(night);
+            if (m_DayClouds != null)
+                m_DayClouds.SetActive(!night);
+            RenderSettings.skybox = night ? m_NightSkybox : m_DaySkybox;
         }
 
         void BreakTheTin()
@@ -392,7 +409,8 @@ namespace YBR.Narrative
             m_KeepBread.enabled = m_LoafKept.activeSelf;
             m_KeepBread.Interacted += OnKeepBread;
             m_DrawSpot.Interacted += OnDrawSpot;
-            m_DrawSpot.enabled = !Bag.Has(Bag.WaterBucket);
+            // N-195: she can draw again with a pail already in the bag; whether she sees why is up to her.
+            m_DrawSpot.enabled = true;
             yield return TheThreeJobs();
             SetPlayerControl(false);
             m_Hud.ClearObjective();

@@ -19,10 +19,13 @@ namespace YBR.Narrative
         public abstract void Tick(float dt, Vector2 pointer, bool held, bool pressed);
     }
 
-    /// <summary>Scrub the pot and the kettle: hold and rub, the grime comes off under the cloth as far as it moves. Mouse button or F.</summary>
+    /// <summary>
+    /// Scrub the pot: hold and rub, the grime comes off under the cloth as far as it moves. Mouse button or F. Where the metal is comes from the clean picture's alpha
+    /// when GPT's pictures are in (N-194), else from the drawn pot and kettle.
+    /// </summary>
     public class Ch7Scrub : Ch7Chore
     {
-        public const int W = 64, H = 40;
+        public const int W = 96, H = 60;
         const float k_Brush = 0.06f, k_Rub = 1.6f, k_Enough = 0.93f;
 
         public readonly float[] Grime = new float[W * H];
@@ -43,11 +46,23 @@ namespace YBR.Narrative
 
         static float Sq(float x) => x * x;
 
-        public Ch7Scrub()
+        /// <summary>The grime at (u, v), 0-1, between the cells as the picture shows it.</summary>
+        public float GrimeAt(float u, float v)
         {
+            float fx = Mathf.Clamp(u * W - 0.5f, 0f, W - 1.001f), fy = Mathf.Clamp(v * H - 0.5f, 0f, H - 1.001f);
+            int x = (int)fx, y = (int)fy;
+            float tx = fx - x, ty = fy - y;
+            float a = Mathf.Lerp(Grime[x + y * W], Grime[x + 1 + y * W], tx);
+            float b = Mathf.Lerp(Grime[x + (y + 1) * W], Grime[x + 1 + (y + 1) * W], tx);
+            return Mathf.Lerp(a, b, ty);
+        }
+
+        public Ch7Scrub(Func<float, float, bool> metal = null)
+        {
+            metal ??= IsMetal;
             for (int y = 0; y < H; y++)
                 for (int x = 0; x < W; x++)
-                    if (IsMetal((x + 0.5f) / W, (y + 0.5f) / H))
+                    if (metal((x + 0.5f) / W, (y + 0.5f) / H))
                     {
                         Grime[x + y * W] = 1f;
                         m_Whole += 1f;
@@ -143,28 +158,44 @@ namespace YBR.Narrative
         }
     }
 
-    /// <summary>Feed the fire: a mark runs along the bar, F or a click as it crosses the good place puts a log on. Early or late only sends up sparks.</summary>
+    /// <summary>
+    /// Feed the fire, once (N-194, after Genshin's cooking): a needle swings to and fro over a half dial, slow at the ends and quick in the middle; F or a click while it is in the
+    /// bright band lays the log on and the fire takes. Early or late only sends up sparks, and the band moves.
+    /// </summary>
     public class Ch7Stoke : Ch7Chore
     {
-        public const int Logs = 8;
-        public const float ZoneWidth = 0.2f;
-        const float k_Crossing = 1.25f, k_Rest = 0.3f;
+        public const float ZoneWidth = 0.16f;
+        const float k_Swing = 1.7f, k_Rest = 0.45f;
 
+        /// <summary>0 at the dial's left end, 1 at its right.</summary>
         public float Mark { get; private set; }
-        public float Zone { get; private set; } = 0.62f;
-        public int Laid { get; private set; }
+        public float Zone { get; private set; }
         public float Sparks { get; private set; }
         public float Flare { get; private set; }
         readonly System.Random m_Random;
         float m_Clock, m_Rest;
 
-        public Ch7Stoke(int seed = 11) => m_Random = new System.Random(seed);
+        public Ch7Stoke(int seed = 11)
+        {
+            m_Random = new System.Random(seed);
+            Zone = NewZone(0.5f);
+        }
+
+        float NewZone(float away)
+        {
+            float next;
+            do
+                next = 0.18f + (float)m_Random.NextDouble() * 0.64f;
+            while (Mathf.Abs(next - away) < 0.2f);
+            return next;
+        }
 
         public override void Tick(float dt, Vector2 pointer, bool held, bool pressed)
         {
             m_Clock += dt;
             m_Rest -= dt;
-            Mark = Mathf.PingPong(m_Clock / k_Crossing, 1f);
+            // A pendulum: a whole swing there and back each k_Swing seconds.
+            Mark = 0.5f - 0.5f * Mathf.Cos(m_Clock / k_Swing * 2f * Mathf.PI);
             Sparks = Mathf.Max(0f, Sparks - dt / 0.4f);
             Flare = Mathf.Max(0f, Flare - dt / 0.5f);
             if (!pressed || m_Rest > 0f || Done)
@@ -174,18 +205,73 @@ namespace YBR.Narrative
             {
                 Sparks = 1f;
                 Sound("SFX-03_stick", 0.35f);
+                Zone = NewZone(Zone);
                 return;
             }
-            Laid++;
             Flare = 1f;
-            Progress = Laid / (float)Logs;
+            Progress = 1f;
             Sound("SFX-05_stick_land", 0.9f);
-            // Somewhere else along the bar, not next door.
-            float next;
-            do
-                next = 0.14f + (float)m_Random.NextDouble() * 0.72f;
-            while (Mathf.Abs(next - Zone) < 0.25f);
-            Zone = next;
+        }
+    }
+
+    /// <summary>
+    /// Take the rubbish out (N-194, after sweeping; as in Among Us): hold the bag by its knot and draw it straight up out of the bin. Pulled to one side it catches on the rim
+    /// and won't come; straight, it follows the hand. Done when its bottom clears the rim.
+    /// </summary>
+    public class Ch7Trash : Ch7Chore
+    {
+        public const float BinX = 0.5f, BinHalf = 0.13f, Rim = 0.62f, BagHalf = 0.1f, BagHeight = 0.52f, Start = 0.12f;
+        const float k_Straight = 0.045f, k_Clear = 0.03f;
+
+        /// <summary>The bag's bottom, 0-1 up the picture.</summary>
+        public float Bottom { get; private set; } = Start;
+        /// <summary>Where across it hangs, and how far it leans toward the hand (-1 to 1) while caught.</summary>
+        public float X { get; private set; } = BinX;
+        public float Lean { get; private set; }
+        public bool Caught { get; private set; }
+        bool m_Holding;
+        float m_Grip, m_NextRustle, m_NextBump;
+
+        public override void Tick(float dt, Vector2 pointer, bool held, bool pressed)
+        {
+            m_NextRustle -= dt;
+            m_NextBump -= dt;
+            float top = Bottom + BagHeight;
+            if (pressed && Mathf.Abs(pointer.x - X) < BagHalf * 1.6f && pointer.y > top - 0.22f && pointer.y < top + 0.1f)
+            {
+                m_Holding = true;
+                m_Grip = pointer.y - Bottom;
+            }
+            if (!held)
+                m_Holding = false;
+            float off = pointer.x - BinX;
+            bool inside = Bottom < Rim + k_Clear;
+            Caught = m_Holding && inside && Mathf.Abs(off) > k_Straight;
+            float leanTo = Caught ? Mathf.Clamp(off / 0.15f, -1f, 1f) : 0f;
+            Lean = Mathf.Lerp(Lean, leanTo, 1f - Mathf.Exp(-dt / 0.06f));
+            if (!m_Holding || Done)
+                return;
+            if (Caught)
+            {
+                // Caught on the rim: it leans toward the hand and stays where it is.
+                X = BinX + Mathf.Clamp(off, -0.012f, 0.012f);
+                if (m_NextBump <= 0f && pointer.y - m_Grip > Bottom + 0.01f)
+                {
+                    m_NextBump = 0.5f;
+                    Sound("SFX-03_stick", 0.4f);
+                }
+                return;
+            }
+            // Straight up: it follows the hand, never back down into the bin.
+            float want = Mathf.Clamp(pointer.y - m_Grip, Start, 1f);
+            if (want > Bottom + 0.002f && m_NextRustle <= 0f)
+            {
+                m_NextRustle = 0.3f;
+                Sound("SFX-23_quilt_rustle", 0.5f);
+            }
+            Bottom = Mathf.Max(Bottom, want);
+            X = inside ? BinX + Mathf.Clamp(off, -k_Straight, k_Straight) : pointer.x;
+            Progress = Mathf.Clamp01((Bottom - Start) / (Rim + k_Clear - Start));
         }
     }
 }

@@ -3383,3 +3383,33 @@ Start from the reference screenshot of the game (concept/ref/ART-319/ART-319_ref
 ```text
 Start from the reference screenshot of the game (concept/ref/ART-320/ART-320_ref_base_house.png): keep its place, its light and colours and its camera, finished as a clean, sharp high-resolution illustration in the same rendering as the game, no more saturated than the screenshot. Every character must look exactly like their 3D model in the screenshots and in concept/ref/ART-320/ART-320_ref_cast.png (N-200): same faces, same clothes, same proportions; do not invent a new look for anyone. From L. Frank Baum's 1900 book, not the 1939 film and not any other film: Dorothy has short curly brown hair gathered at the nape, a blue and white gingham dress and a pink sunbonnet; no bows, no ribbons in her hair, no braids or plaits, no ruby slippers, no spectacles on anyone, no green skin. 1536x1024, no text, no borders. Layout: faces above y 550, feet above y 670, only floor or ground below y 690, because the caption covers the lower part; head tops below y 90. Evening on the Kansas prairie before the new farmhouse, exactly as in the screenshots (_ref_base_house, _ref_base_cabbages): the cabbage patch, the rain barrel, warm low sun. Aunt Em (exactly her model, see concept/ref/ART-320/ART-312_ref_ART-014_em_turnaround_v2.png) has just come out to water the cabbages; she folds the little girl in her arms and covers her face with kisses. Dorothy hugs her back; Toto jumps about at their feet. Joyful, tearful, home at last. Dorothy has lost her silver shoes: she is in her stockings.
 ```
+
+### [ART-321] 第七章做工：擦锅用的干净锅（透明底）
+- 状态：已下单（2026-11-06，第七章，N-194）。
+- 用途：擦锅小游戏的底层。玩家拖抹布，擦过的地方露出这张干净的锅。
+- 输入：`concept/ref/ART-321/ART-321_ref_game_pot_clean.png`（游戏里这口锅擦干净的样子，形状、提手、铜色以它为准）。
+- 输出：`concept/ART-321_ch7_pot_clean_v1.png`，1600×1000，**透明底 PNG**（锅以外全透明，没有桌子、墙和影子）。通过后第七章接入 `Assets/_Project/Art/UI/Chores/T_Chore_PotClean.png`。
+
+```text
+Start from the reference screenshot of the game (concept/ref/ART-321/ART-321_ref_game_pot_clean.png): the same copper cooking pot with its arched iron-and-copper handle, same shape, same proportions, same three-quarter front view from slightly above, same warm copper colour. Paint it as a clean, sharp, high-resolution game illustration in the game's soft storybook rendering: polished copper, a soft highlight along the rim and one down the belly, the inside showing a little. Only the pot: transparent background (alpha), no table, no wall, no shadow, no text. 1600x1000, the pot centred, about 80% of the height, nothing cut off.
+```
+
+### [ART-322] 第七章做工：同一口锅的脏样子（透明底，必须和 ART-321 完全重合）
+- 状态：已下单（2026-11-06，第七章，N-194）。等 ART-321 通过后再画。
+- 用途：擦锅小游戏的上层，被抹布擦掉。**轮廓、位置、大小必须和 ART-321 一像素不差**，只是表面脏，否则擦开时会对不上。
+- 输入：通过的 `concept/ART-321_ch7_pot_clean_v1.png`（直接在它上面改）；脏的程度参考游戏截图 `concept/ref/ART-322/ART-322_ref_game_pot_dirty.png`。
+- 输出：`concept/ART-322_ch7_pot_dirty_v1.png`，1600×1000，透明底 PNG，alpha 和 ART-321 相同。通过后接入 `Assets/_Project/Art/UI/Chores/T_Chore_PotDirty.png`。
+
+```text
+Edit the approved clean pot image (concept/ART-321_ch7_pot_clean_v1.png) without moving, resizing or reshaping anything: keep every edge of the pot and handle exactly where it is and keep the same transparent background. Only change the surface: cover the copper with old soot and grease, dull brown-black grime, streaks running down from the rim, crusted spots near the bottom, the shine almost gone, a little copper glinting through in a few worn places, like the game screenshot concept/ref/ART-322/ART-322_ref_game_pot_dirty.png. Same lighting and rendering. 1600x1000, transparent background, no text.
+```
+
+### [ART-323] 第七章做工：抹布（透明底）
+- 状态：已下单（2026-11-06，第七章，N-194）。
+- 用途：擦锅时跟着鼠标走的抹布。
+- 输入：风格参考 ART-321 的锅。
+- 输出：`concept/ART-323_ch7_rag_v1.png`，600×450，透明底 PNG。通过后接入 `Assets/_Project/Art/UI/Chores/T_Chore_Rag.png`。
+
+```text
+A small folded kitchen rag of coarse off-white linen, a little worn and damp at one corner, a faint grey stain, slightly crumpled as if held in a hand, seen from slightly above. Same soft storybook game rendering and warm light as the copper pot (concept/ART-321). Only the rag: transparent background (alpha), no shadow, no text. 600x450, centred, about 80% of the width.
+```

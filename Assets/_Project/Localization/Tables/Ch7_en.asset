@@ -576,11 +576,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 134022024912896
-    m_Localized: Scrub the Pot and the Kettle
+    m_Localized: Scrub the Pot
     m_Metadata:
       m_Items: []
   - m_Id: 134022691807232
-    m_Localized: Hold the mouse or F and rub them bright
+    m_Localized: Hold the mouse or F and rub the pot bright with the rag
     m_Metadata:
       m_Items: []
   - m_Id: 134022691807233
@@ -596,7 +596,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 134022691807236
-    m_Localized: Press F or click as the mark crosses the bright place
+    m_Localized: Press F or click while the needle is in the bright band
     m_Metadata:
       m_Items: []
   - m_Id: 134022691807237
@@ -604,7 +604,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 134022691807238
-    m_Localized: Done
+    m_Localized: Challenge Complete
     m_Metadata:
       m_Items: []
   - m_Id: 262192782893056
@@ -626,6 +626,15 @@ MonoBehaviour:
     m_Localized: "With a rush of wings the Winged Monkeys came down around her. The
       King bowed low. \u201CWhoever owns the Golden Cap may command us three times.
       What is your wish?\u201D"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 461691115528192
+    m_Localized: Take Out the Rubbish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 461691304271872
+    m_Localized: Hold the bag by its knot and lift it straight up; pulled aside,
+      it catches
     m_Metadata:
       m_Items: []
   references:

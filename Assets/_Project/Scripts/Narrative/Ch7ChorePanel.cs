@@ -18,7 +18,14 @@ namespace YBR.Narrative
     /// </summary>
     public class Ch7ChorePanel : MonoBehaviour
     {
-        public enum Kind { Scrub, Sweep, Stoke }
+        public enum Kind { Scrub, Sweep, Stoke, Trash }
+
+        /// <summary>GPT's three pictures for the scrubbing (N-194): the dirty pot, the same pot clean, the rag. Readable textures; until they are in, the pot is drawn.</summary>
+        public static Texture2D ScrubDirty, ScrubClean, ScrubRag;
+        public static bool HaveScrubArt => ScrubDirty != null && ScrubClean != null && ScrubDirty.isReadable && ScrubClean.isReadable;
+        /// <summary>Where the pot is, from the clean picture's alpha.</summary>
+        public static bool PotAt(float u, float v) => ScrubClean.GetPixelBilinear(u, v).a > 0.5f;
+        const int k_ArtW = 320, k_ArtH = 200;
 
         public const float k_Open = 0.26f, k_Swell = 0.45f, k_Hold = 0.8f, k_Close = 0.2f;
         const float k_PageW = 880f, k_PageH = 640f, k_PicW = 720f, k_PicH = 450f;
@@ -33,10 +40,12 @@ namespace YBR.Narrative
 
         // The drawn parts, one set for the job on the panel.
         Texture2D m_Grime;
-        Color32[] m_GrimePixels;
-        RectTransform m_Cloth, m_Broom, m_BarMark, m_BarZone;
+        Color32[] m_GrimePixels, m_DirtyPixels;
+        RectTransform m_Cloth, m_Broom, m_Needle, m_Bag, m_Rim;
+        Image[] m_DialTicks;
         Image[] m_AshDots;
-        Image[] m_Flames, m_LogMarks;
+        Image[] m_Flames;
+        Image m_Log;
         Image m_SparkDot;
         LocalizedTMP m_DoneWord;
 
@@ -81,7 +90,8 @@ namespace YBR.Narrative
         }
 
         /// <summary>Plays one job through. False if the player left it, unfinished: it waits there as it was.</summary>
-        public IEnumerator Play(Kind kind, Ch7Chore chore, LocalizedString title, LocalizedString how, LocalizedString leave, LocalizedString done, CursorController cursor, System.Action<bool> ended)
+        /// <param name="celebrate">False when another job follows straight on (the sweeping, then the rubbish): no swell and no word, the panel just goes.</param>
+        public IEnumerator Play(Kind kind, Ch7Chore chore, LocalizedString title, LocalizedString how, LocalizedString leave, LocalizedString done, CursorController cursor, System.Action<bool> ended, bool celebrate = true)
         {
             Show(kind, chore, title, how, leave, done);
             bool wasBlocked = cursor != null && cursor.Blocked;
@@ -111,7 +121,7 @@ namespace YBR.Narrative
                 yield return null;
             }
             chore.Sounded -= OnSound;
-            if (chore.Done)
+            if (chore.Done && celebrate)
             {
                 AudioDirector.PlayFlat("SFX-25", 0.5f);
                 for (float k = 0f; k < DoneSeconds; k += Time.deltaTime)
@@ -184,6 +194,7 @@ namespace YBR.Narrative
             {
                 case Kind.Scrub: BuildScrub(); break;
                 case Kind.Sweep: BuildSweep(); break;
+                case Kind.Trash: BuildTrash(); break;
                 default: BuildStoke(); break;
             }
             m_DoneWord = Words("Done", m_Page, new Vector2(0f, 6f), new Vector2(k_PicW, 90f), 64f);
@@ -229,6 +240,28 @@ namespace YBR.Narrative
 
         void BuildScrub()
         {
+            m_DirtyPixels = null;
+            if (HaveScrubArt)
+            {
+                // GPT's clean pot under, the dirty one over it with the grime's share of its alpha, the rag on the pointer.
+                Stretch("Clean", ScrubClean);
+                m_DirtyPixels = new Color32[k_ArtW * k_ArtH];
+                for (int y = 0; y < k_ArtH; y++)
+                    for (int x = 0; x < k_ArtW; x++)
+                        m_DirtyPixels[x + y * k_ArtW] = ScrubDirty.GetPixelBilinear((x + 0.5f) / k_ArtW, (y + 0.5f) / k_ArtH);
+                m_Grime = new Texture2D(k_ArtW, k_ArtH, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+                m_GrimePixels = new Color32[k_ArtW * k_ArtH];
+                Stretch("Dirty", m_Grime);
+                m_Cloth = Part("Rag", m_Picture, Vector2.zero, new Vector2(150f, 112f), new Color(0.82f, 0.78f, 0.66f));
+                if (ScrubRag != null)
+                {
+                    DestroyImmediate(m_Cloth.GetComponent<Image>());
+                    var rag = m_Cloth.gameObject.AddComponent<RawImage>();
+                    rag.texture = ScrubRag;
+                    rag.raycastTarget = false;
+                }
+                return;
+            }
             var clean = new Texture2D(256, 160, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
             var pixels = new Color32[256 * 160];
             for (int y = 0; y < 160; y++)
@@ -293,26 +326,60 @@ namespace YBR.Narrative
 
         // ---- Stoke ----
 
+        const float k_DialRadius = 190f, k_DialY = -212f;
+        const int k_DialTicks = 41;
+
+        /// <summary>The dial's angle for a place along it, 0 left to 1 right, degrees from +x.</summary>
+        static float DialAngle(float along) => Mathf.Lerp(170f, 10f, along);
+
         void BuildStoke()
         {
             m_Picture.GetComponent<Image>().color = new Color(0.1f, 0.075f, 0.06f);
-            Part("Grate", m_Picture, new Vector2(0f, -76f), new Vector2(360f, 22f), new Color(0.2f, 0.18f, 0.17f));
+            // The fire above, the dial below it.
+            Part("Grate", m_Picture, new Vector2(0f, 46f), new Vector2(300f, 18f), new Color(0.2f, 0.18f, 0.17f));
             m_Flames = new Image[3];
             var colors = new[] { new Color(0.86f, 0.28f, 0.08f), new Color(0.98f, 0.56f, 0.12f), new Color(1f, 0.86f, 0.42f) };
             for (int i = 0; i < 3; i++)
             {
-                m_Flames[i] = Part("Flame", m_Picture, new Vector2(0f, -66f), new Vector2(200f, 200f), colors[i]).GetComponent<Image>();
+                m_Flames[i] = Part("Flame", m_Picture, new Vector2(0f, 54f), new Vector2(150f, 150f), colors[i]).GetComponent<Image>();
                 m_Flames[i].sprite = RoundSprite;
                 m_Flames[i].rectTransform.pivot = new Vector2(0.5f, 0f);
             }
-            m_SparkDot = Part("Sparks", m_Picture, new Vector2(0f, 40f), new Vector2(14f, 14f), new Color(1f, 0.8f, 0.4f)).GetComponent<Image>();
+            m_Log = Part("Log", m_Picture, new Vector2(0f, 62f), new Vector2(120f, 22f), new Color(0.42f, 0.28f, 0.16f)).GetComponent<Image>();
+            m_SparkDot = Part("Sparks", m_Picture, new Vector2(0f, 120f), new Vector2(14f, 14f), new Color(1f, 0.8f, 0.4f)).GetComponent<Image>();
             m_SparkDot.sprite = RoundSprite;
-            m_LogMarks = new Image[Ch7Stoke.Logs];
-            for (int i = 0; i < m_LogMarks.Length; i++)
-                m_LogMarks[i] = Part("Log", m_Picture, new Vector2((i - (m_LogMarks.Length - 1) * 0.5f) * 58f, -112f), new Vector2(48f, 18f), new Color(0.36f, 0.25f, 0.15f)).GetComponent<Image>();
-            Part("Bar", m_Picture, new Vector2(0f, -176f), new Vector2(620f, 30f), new Color(0.28f, 0.24f, 0.2f));
-            m_BarZone = Part("Zone", m_Picture, new Vector2(0f, -176f), new Vector2(620f * Ch7Stoke.ZoneWidth, 30f), new Color(0.98f, 0.62f, 0.18f));
-            m_BarMark = Part("Mark", m_Picture, new Vector2(0f, -176f), new Vector2(10f, 54f), new Color(1f, 0.96f, 0.84f));
+            m_DialTicks = new Image[k_DialTicks];
+            for (int i = 0; i < k_DialTicks; i++)
+            {
+                float along = i / (k_DialTicks - 1f), angle = DialAngle(along) * Mathf.Deg2Rad;
+                var tick = Part("Tick", m_Picture, new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * k_DialRadius + new Vector2(0f, k_DialY), new Vector2(26f, 9f), new Color(0.3f, 0.26f, 0.22f));
+                tick.localRotation = Quaternion.Euler(0f, 0f, DialAngle(along));
+                m_DialTicks[i] = tick.GetComponent<Image>();
+            }
+            m_Needle = Part("Needle", m_Picture, new Vector2(0f, k_DialY), new Vector2(8f, k_DialRadius + 14f), new Color(1f, 0.96f, 0.84f));
+            m_Needle.pivot = new Vector2(0.5f, 0f);
+            m_Needle.anchoredPosition = new Vector2(0f, k_DialY);
+            Part("Hub", m_Picture, new Vector2(0f, k_DialY), new Vector2(26f, 26f), new Color(1f, 0.96f, 0.84f)).GetComponent<Image>().sprite = RoundSprite;
+        }
+
+        // ---- The rubbish ----
+
+        void BuildTrash()
+        {
+            m_Picture.GetComponent<Image>().color = new Color(0.45f, 0.4f, 0.34f);
+            Part("Floor", m_Picture, new Vector2(0f, -k_PicH * 0.5f + 30f), new Vector2(k_PicW, 60f), new Color(0.36f, 0.31f, 0.26f));
+            float binW = Ch7Trash.BinHalf * 2f * k_PicW, binH = Ch7Trash.Rim * k_PicH;
+            var binAt = new Vector2((Ch7Trash.BinX - 0.5f) * k_PicW, -k_PicH * 0.5f + binH * 0.5f);
+            Part("BinBack", m_Picture, binAt, new Vector2(binW, binH), new Color(0.16f, 0.15f, 0.14f));
+            // The bag goes between the bin's back and its front, so only what is above the rim shows.
+            m_Bag = Part("Bag", m_Picture, Vector2.zero, new Vector2(Ch7Trash.BagHalf * 2f * k_PicW, Ch7Trash.BagHeight * k_PicH), new Color(0.2f, 0.22f, 0.17f));
+            m_Bag.pivot = new Vector2(0.5f, 0f);
+            var knot = Part("Knot", m_Bag, new Vector2(0f, Ch7Trash.BagHeight * k_PicH * 0.5f + 14f), new Vector2(46f, 36f), new Color(0.24f, 0.26f, 0.2f));
+            knot.GetComponent<Image>().sprite = RoundSprite;
+            Part("BinFront", m_Picture, binAt, new Vector2(binW, binH), new Color(0.34f, 0.31f, 0.28f));
+            for (int i = -1; i <= 1; i += 2)
+                Part("Band", m_Picture, binAt + new Vector2(0f, i * binH * 0.25f), new Vector2(binW, 8f), new Color(0.26f, 0.24f, 0.22f));
+            m_Rim = Part("Rim", m_Picture, new Vector2(binAt.x, -k_PicH * 0.5f + binH), new Vector2(binW + 20f, 16f), new Color(0.42f, 0.39f, 0.35f));
         }
 
         // ---- Each frame ----
@@ -321,6 +388,21 @@ namespace YBR.Narrative
         {
             switch (m_Chore)
             {
+                case Ch7Scrub scrub when m_DirtyPixels != null:
+                    // GPT's dirty pot, as much of it as the grime left.
+                    for (int y = 0; y < k_ArtH; y++)
+                        for (int x = 0; x < k_ArtW; x++)
+                        {
+                            int i = x + y * k_ArtW;
+                            var dirty = m_DirtyPixels[i];
+                            dirty.a = (byte)(dirty.a * Mathf.Clamp01(scrub.GrimeAt((x + 0.5f) / k_ArtW, (y + 0.5f) / k_ArtH) * 1.6f));
+                            m_GrimePixels[i] = dirty;
+                        }
+                    m_Grime.SetPixels32(m_GrimePixels);
+                    m_Grime.Apply();
+                    if (Mouse.current != null)
+                        m_Cloth.anchoredPosition = PictureAt(PointerOnPicture(Mouse.current.position.ReadValue()));
+                    break;
                 case Ch7Scrub scrub:
                     for (int i = 0; i < m_GrimePixels.Length; i++)
                     {
@@ -352,11 +434,19 @@ namespace YBR.Narrative
                         m_Flames[i].rectTransform.localScale = new Vector3(level * size * (2f - flicker), level * size * flicker * 1.25f, 1f);
                     }
                     m_SparkDot.color = new Color(1f, 0.8f, 0.4f, stoke.Sparks);
-                    m_SparkDot.rectTransform.anchoredPosition = new Vector2(30f * Mathf.Sin(t * 13f), 40f + (1f - stoke.Sparks) * 90f);
-                    for (int i = 0; i < m_LogMarks.Length; i++)
-                        m_LogMarks[i].color = i < stoke.Laid ? new Color(0.95f, 0.55f, 0.16f) : new Color(0.36f, 0.25f, 0.15f);
-                    m_BarZone.anchoredPosition = new Vector2((stoke.Zone - 0.5f) * 620f, -176f);
-                    m_BarMark.anchoredPosition = new Vector2((stoke.Mark - 0.5f) * 620f, -176f);
+                    m_SparkDot.rectTransform.anchoredPosition = new Vector2(30f * Mathf.Sin(t * 13f), 120f + (1f - stoke.Sparks) * 70f);
+                    m_Log.color = stoke.Done ? new Color(0.95f, 0.55f, 0.16f) : new Color(0.42f, 0.28f, 0.16f);
+                    for (int i = 0; i < m_DialTicks.Length; i++)
+                    {
+                        bool good = Mathf.Abs(i / (k_DialTicks - 1f) - stoke.Zone) <= Ch7Stoke.ZoneWidth * 0.5f;
+                        m_DialTicks[i].color = good ? new Color(0.98f, 0.62f, 0.18f) : new Color(0.3f, 0.26f, 0.22f);
+                    }
+                    m_Needle.localRotation = Quaternion.Euler(0f, 0f, DialAngle(stoke.Mark) - 90f);
+                    break;
+                case Ch7Trash trash:
+                    m_Bag.anchoredPosition = PictureAt(new Vector2(trash.X, trash.Bottom));
+                    m_Bag.localRotation = Quaternion.Euler(0f, 0f, -9f * trash.Lean);
+                    m_Rim.GetComponent<Image>().color = trash.Caught ? new Color(0.62f, 0.5f, 0.38f) : new Color(0.42f, 0.39f, 0.35f);
                     break;
             }
         }

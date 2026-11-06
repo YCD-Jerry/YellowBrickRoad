@@ -14,11 +14,15 @@ namespace YBR.Narrative
         [SerializeField] GameObject m_FloorAsh;
         [SerializeField] Transform m_Fire;
         [SerializeField] ParticleSystem m_Flame;
+        [Tooltip("GPT's scrubbing pictures (N-194): dirty pot, clean pot, rag; readable. Empty: the pot is drawn.")]
+        [SerializeField] Texture2D[] m_ScrubArt;
 
         Ch7ChorePanel m_ChorePanel;
         Vector3 m_FireWhole;
         float m_HearthWhole;
         bool m_KitchenKnown;
+        /// <summary>The floor is swept and only the rubbish is left to take out (N-194): the sweeping job goes straight to the bin next time.</summary>
+        bool m_SweptButBag;
 
         /// <summary>The kitchen as the jobs have left it: a dull fire, a dirty floor and pot, or all three done.</summary>
         void KitchenLooks(bool scrubbed, bool swept, bool fed)
@@ -47,6 +51,7 @@ namespace YBR.Narrative
             var jobs = new[] { m_ScrubPot, m_Sweep, m_FeedFire };
             var pending = new HashSet<Interactable>(jobs);
             bool scrubbed = false, swept = false, fed = false;
+            m_SweptButBag = false;
             KitchenLooks(false, false, false);
             Interactable chosen = null;
             void OnChosen(Interactable which) => chosen = which;
@@ -92,7 +97,7 @@ namespace YBR.Narrative
                 scrubbed |= which == m_ScrubPot;
                 swept |= which == m_Sweep;
                 fed |= which == m_FeedFire;
-                KitchenLooks(scrubbed, swept, fed);
+                KitchenLooks(scrubbed, swept || m_SweptButBag, fed);
                 ShowCount();
             }
             foreach (var job in jobs)
@@ -107,10 +112,31 @@ namespace YBR.Narrative
             if (m_ChorePanel == null)
                 m_ChorePanel = Ch7ChorePanel.Create(m_Hud.GetComponentInChildren<TMP_Text>(true).font, HudOrder() - 1);
             var cursor = FindFirstObjectByType<CursorController>();
+            if (m_ScrubArt != null && m_ScrubArt.Length == 3)
+            {
+                Ch7ChorePanel.ScrubDirty = m_ScrubArt[0];
+                Ch7ChorePanel.ScrubClean = m_ScrubArt[1];
+                Ch7ChorePanel.ScrubRag = m_ScrubArt[2];
+            }
             if (job == m_ScrubPot)
-                yield return m_ChorePanel.Play(Ch7ChorePanel.Kind.Scrub, new Ch7Scrub(), L("ch7_chore_scrub"), L("ch7_chore_scrub_how"), L("ch7_chore_leave"), L("ch7_chore_done"), cursor, ended);
+                yield return m_ChorePanel.Play(Ch7ChorePanel.Kind.Scrub, new Ch7Scrub(Ch7ChorePanel.HaveScrubArt ? Ch7ChorePanel.PotAt : null), L("ch7_chore_scrub"), L("ch7_chore_scrub_how"), L("ch7_chore_leave"), L("ch7_chore_done"), cursor, ended);
             else if (job == m_Sweep)
-                yield return m_ChorePanel.Play(Ch7ChorePanel.Kind.Sweep, new Ch7Sweep(Random.Range(0, 1000)), L("ch7_chore_sweep"), L("ch7_chore_sweep_how"), L("ch7_chore_leave"), L("ch7_chore_done"), cursor, ended);
+            {
+                // Sweep, then take the rubbish out (N-194): one job, "challenge complete" only at the end. Leaving at the bin keeps the floor swept.
+                if (!m_SweptButBag)
+                {
+                    bool swept = false;
+                    yield return m_ChorePanel.Play(Ch7ChorePanel.Kind.Sweep, new Ch7Sweep(Random.Range(0, 1000)), L("ch7_chore_sweep"), L("ch7_chore_sweep_how"), L("ch7_chore_leave"), L("ch7_chore_done"), cursor, finished => swept = finished, false);
+                    if (!swept)
+                    {
+                        ended(false);
+                        yield break;
+                    }
+                    m_SweptButBag = true;
+                    m_FloorAsh.SetActive(false);
+                }
+                yield return m_ChorePanel.Play(Ch7ChorePanel.Kind.Trash, new Ch7Trash(), L("ch7_chore_trash"), L("ch7_chore_trash_how"), L("ch7_chore_leave"), L("ch7_chore_done"), cursor, ended);
+            }
             else
                 yield return m_ChorePanel.Play(Ch7ChorePanel.Kind.Stoke, new Ch7Stoke(Random.Range(0, 1000)), L("ch7_chore_stoke"), L("ch7_chore_stoke_how"), L("ch7_chore_leave"), L("ch7_chore_done"), cursor, ended);
         }

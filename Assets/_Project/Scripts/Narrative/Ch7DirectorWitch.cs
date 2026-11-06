@@ -61,8 +61,6 @@ namespace YBR.Narrative
             m_CameraFx.Shake(0.05f, 0.25f);
             yield return Conversation((WitchName, L("ch7_witch_shoe")), (Dorothy, L("ch7_dor_shoe")), (WitchName, L("ch7_witch_mine")));
 
-            if (BattleBag.BringsBread(out bool breadNew))
-                TakeAchievement("bread_carried", breadNew);
             m_Hearts.Show(HudOrder() - 1);
             Sound?.PlayMusic(k_BattleTune, 2f);
             while (true)
@@ -96,6 +94,17 @@ namespace YBR.Narrative
             m_Hud.ClearObjective();
             m_Hearts.Hide();
             yield return Melts();
+        }
+
+        /// <summary>
+        /// N-195 ①: a move that catches her costs a heart. Nothing did before: the Witch's Caught only played a sound, so her attacks never hurt. A short shake with it;
+        /// the hearts' own grace keeps one move from taking two.
+        /// </summary>
+        void WitchCaughtHer(WitchBoss.Move move)
+        {
+            if (!m_WitchFight || !m_Hearts.Lose())
+                return;
+            m_CameraFx.Shake(move == WitchBoss.Move.Umbrella ? 0.07f : 0.05f, 0.25f);
         }
 
         int HudOrder()

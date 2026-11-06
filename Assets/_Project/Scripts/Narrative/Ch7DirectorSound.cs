@@ -29,6 +29,7 @@ namespace YBR.Narrative
             };
             m_Boss.Caught += move =>
             {
+                WitchCaughtHer(move);
                 if (move == WitchBoss.Move.Bar)
                     AudioDirector.PlayAt("SFX-99", m_Player.transform.position, 0.9f);
             };
@@ -53,6 +54,7 @@ namespace YBR.Narrative
         {
             m_CastleAir.SetActive(!night);
             m_NightAir.SetActive(night);
+            NightSky(night);
         }
 
         static void Whistle() => AudioDirector.PlayFlat("SFX-97", 0.7f);

@@ -23,11 +23,11 @@ namespace YBR.Gameplay
         [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => InTheFight = null;
 
-        /// <summary>The fight begins: was she carrying bread? Unlocks "bread_carried" if so.</summary>
+        /// <summary>The fight begins: was she carrying bread? (Its achievement, "bread_carried", was dropped in N-195.)</summary>
         public static bool BringsBread(out bool newlyEarned)
         {
             bool has = Bag.Has(Bag.Bread);
-            newlyEarned = has && GameSettings.UnlockAchievement("bread_carried");
+            newlyEarned = false;   // "bread_carried" was dropped (N-195); the question stays for whoever asks it
             return has;
         }
 

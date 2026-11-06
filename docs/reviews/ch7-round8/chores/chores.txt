@@ -1,0 +1,5 @@
+night shot
+stoke: needle 0.58, band at 0.77
+trash pulled aside: bottom 0.23, caught True
+trash straight up: bottom 0.65, done True
+scrub progress 0.16
