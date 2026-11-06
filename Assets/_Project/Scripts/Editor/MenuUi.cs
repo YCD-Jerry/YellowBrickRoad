@@ -149,6 +149,19 @@ namespace YBR.EditorTools
                 importer.SaveAndReimport();
             }
             SyncLettering();
+            // The map's backdrop (ART-330, N-210) is drawn full screen on a 4K window: up to 4096, mipmapped for smaller ones.
+            if (AssetImporter.GetAtPath($"{ArtFolder}/UI_MapBackdrop.png") is TextureImporter backdrop &&
+                (backdrop.maxTextureSize != 4096 || backdrop.textureCompression != TextureImporterCompression.CompressedHQ))
+            {
+                backdrop.textureType = TextureImporterType.Default;
+                backdrop.alphaIsTransparency = false;
+                backdrop.npotScale = TextureImporterNPOTScale.None;
+                backdrop.mipmapEnabled = true;
+                backdrop.wrapMode = TextureWrapMode.Clamp;
+                backdrop.maxTextureSize = 4096;
+                backdrop.textureCompression = TextureImporterCompression.CompressedHQ;
+                backdrop.SaveAndReimport();
+            }
             // Codex's menu painting (ART-090) and title lettering (ART-091, ART-097/098): full size, no power-of-two stretch.
             foreach (var name in new[] { "UI_MenuBackground", "UI_Logo_zh", "UI_Logo_en", "UI_SliderKnob", "UI_SettingsPanel" })
             {
@@ -198,6 +211,7 @@ namespace YBR.EditorTools
         static readonly (string Source, string Target)[] k_MapArt =
         {
             ("SourceArt/concept/ART-080_ui_journey_paper_v1.png", "UI_MapPaper.png"),
+            ("SourceArt/concept/ART-330_ui_journey_paper_32_v1_3072.png", "UI_MapBackdrop.png"),     // N-210: 3:2, the paper in the middle, night and cloud all round
             ("SourceArt/concept/ART-081_node_first_day_v2.png", "UI_MapStop_1.png"),
             ("SourceArt/concept/ART-082_node_scarecrow_v1.png", "UI_MapStop_2.png"),
             ("SourceArt/concept/ART-083_node_tin_woodman_v1.png", "UI_MapStop_3.png"),

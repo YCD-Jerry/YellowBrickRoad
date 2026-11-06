@@ -144,14 +144,14 @@
     "scale": 1
   },
   "backdrop": {
-    "paperX": 0.07,
-    "paperY": 0.137,
-    "paperW": 0.86,
-    "paperH": 0.726,
-    "safeX0": 0.0853,
-    "safeY0": 0.1211,
-    "safeX1": 0.9141,
-    "safeY1": 0.8838,
+    "paperX": 0.0911,
+    "paperY": 0.0977,
+    "paperW": 0.8203,
+    "paperH": 0.7861,
+    "safeX0": 0.054,
+    "safeY0": 0.113,
+    "safeX1": 0.944,
+    "safeY1": 0.8534,
     "margin": 0.04
   }
 }
