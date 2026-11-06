@@ -175,6 +175,12 @@ namespace YBR.Gameplay
 
         void Step(float dt, bool settle)
         {
+            // A script reload in play mode keeps m_Ready but drops the profile: read it again instead of throwing every frame.
+            if (m_Ready && m_Radius == null)
+            {
+                m_Ready = false;
+                Init();
+            }
             if (!m_Ready || m_Animator == null || !m_Animator.isActiveAndEnabled)
                 return;
             for (int arm = 0; arm < 2; arm++)

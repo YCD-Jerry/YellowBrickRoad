@@ -382,6 +382,12 @@ namespace YBR.Gameplay
 
         void Step(float dt, bool settle)
         {
+            // A script reload in play mode keeps m_Ready but drops the arrays: read the rest pose again instead of throwing every frame.
+            if (m_Ready && m_Chains == null && m_Bones == null)
+            {
+                m_Ready = false;
+                Init();
+            }
             if (!m_Ready || m_Animator == null || !m_Animator.isActiveAndEnabled)
                 return;
             if (dt > k_LongestStep)
