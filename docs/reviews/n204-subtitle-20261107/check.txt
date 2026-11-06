@@ -4,3 +4,11 @@ zh_long: rows 3 lineFoot(screen) 138 lineTop 252 nameTop 312 prompt 374
 en_short: rows 1 lineFoot(screen) 174 lineTop 214 nameTop 274 prompt 336
 en_long: rows 5 lineFoot(screen) 100 lineTop 299 nameTop 359 prompt 421
 zh_narr: rows 1 lineFoot(screen) 176 lineTop 214 nameTop 214 prompt 276
+
+Notes (commander's review, 2026-11-07):
+- The townspeople in T-pose in these shots are an edit-mode artefact: this script did not step
+  their Animators. All thirteen on the street have the StoryFigure controller (Locomotion, idle at
+  speed 0), a valid avatar and the Animator enabled; the N-110 shots, which step them, show them
+  standing (docs/reviews/n110-*-20261106).
+- Open, for the user to decide (not changed): on the light street floor the white words read
+  weakly; the faint shade and the word shadow are as on 2026-11-05.
