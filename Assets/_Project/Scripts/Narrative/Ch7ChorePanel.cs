@@ -481,7 +481,12 @@ namespace YBR.Narrative
                 Part("BinBack", m_Picture, binAt, new Vector2(binW, binH), new Color(0.22f, 0.21f, 0.2f), DrumSprite);
             // The bag goes between the bin's back and its front, so only what is above the rim shows.
             if (Sack != null)
+            {
                 m_Bag = Art("Bag", Sack, Vector2.zero, Ch7Trash.BagHeight * m_PicH * 1.15f, new Vector2(0.5f, 0.02f));     // ART-332
+                // Commander: a sack wider than the bin cannot be in it. A little narrower than the bin's mouth, so only its neck shows over the rim.
+                var size = m_Bag.sizeDelta;
+                m_Bag.sizeDelta = new Vector2(Mathf.Min(size.x, binW * 0.9f), size.y);
+            }
             else
             {
                 m_Bag = Part("Bag", m_Picture, Vector2.zero, new Vector2(Ch7Trash.BagHalf * 2f * m_PicW, Ch7Trash.BagHeight * m_PicH), new Color(0.3f, 0.33f, 0.24f), SackSprite);
