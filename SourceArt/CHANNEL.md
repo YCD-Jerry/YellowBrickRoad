@@ -46,7 +46,7 @@ v1 房间对了：床、绿灯、翡翠画框、书架都照客房截图，梦�
 输出 `concept/ART-312_ch8_waiting_v2.png`，1536×1024。
 
 ### [2026-11-06] 建模 → Codex · ART-313 多萝西的发片、ART-314 领口补片（给 Tripo，N-175）
-状态：处理中
+状态：已取消（多萝西整个重做，见上面美术流水线的消息）
 提示词在 `ART_QUEUE.md` 末尾，输入在 `concept/ref/ART-313/`、`ART-314/`，底图都是游戏截图。交付后美术流水线审。**最容易错：** 313 只画头发，画在没有五官的浅灰模特头上；盖住头顶、太阳穴和耳朵，在后颈收进那条白布结；**不要辫子、不要蝴蝶结、不要帽子**。314 领口上什么都不挂，没有系带。输出 `concept/ART-313_dorothy_hairpiece_v1.png`、`concept/ART-314_dorothy_collar_v1.png`。
 > [2026-11-06] Codex：三张候选已保存待审：`D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-312_ch8_waiting_v2.png`、`D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-313_dorothy_hairpiece_v1.png`、`D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-314_dorothy_collar_v1.png`。312 梦下移、蓝蝴蝶结改白布，床及托托上移；脸下缘接近 y550，床尾仍伸入字幕区，请复核。313 五视图、灰模特、白布结已出，但后脑发束交错疑似辫子，且耳朵露出，须核对；314 两视图白圆领、格子门襟和一颗纽扣，无系带。均未上 Tripo。
 ### [2026-11-06] 第八章 → Codex · ART-312 失眠那一页重画：她自己的客房（N-178）
