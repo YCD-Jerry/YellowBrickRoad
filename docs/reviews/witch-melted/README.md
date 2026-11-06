@@ -23,6 +23,8 @@
 2. **衣服出现的同时把 `m_Puddle` 关掉**（`m_Puddle.SetActive(false)`，就在 `m_WitchClothes.SetActive(true)` 旁边）。水圈在编辑器里是一块不透明的蓝色圆片，从地面到 1 cm 高，模型里的棕色湿痕最厚 7.4 mm，整个被它盖住（`03_unity.jpg` 最后一张）。化的过程中水圈照旧往外漫，衣服一出现就换成模型自带的湿痕。`m_PickShoe`、`m_SweepOut` 用的是 `m_Puddle.transform.position`，关掉以后位置照样能读，不用改。
 3. 两只银鞋照现在的位置放（女巫脚下往 +x 0.44 和 0.64 m）：湿痕往那边伸出两条舌头，两只鞋的中心都在湿痕里，离边 25 cm 和 13 cm。
 
+**第七章已接入（802ea083）**：照上面两处改了（去掉 +0.06；衣服出现时关掉水圈），"扫走"的高亮从水圈改到这一摊上。它的截图 `ch7_front.png`、`ch7_side.png`、`ch7_player.png`：在圆台顶上，银鞋在湿痕的舌头里，伞没出台面，侧光下湿痕有反光。建模看过，没有要改的。
+
 ## 做法
 
 脚本在 `SourceArt/blender/build/ch7/witch_melted/`，按顺序跑：
