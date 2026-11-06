@@ -3286,7 +3286,7 @@ Animal turnaround sheet for a 3D game model: left side, front, back and right si
 ```
 
 ### [ART-312] 第八章旁白：失眠的一夜，在她自己的客房（N8_Waiting 重画，N-178）
-- 状态：已下单（2026-11-06，第八章；总指挥令 N-178，交付后由美术流水线审）。
+- 状态：**返工 v2**（2026-11-06，美术流水线）：v1 房间对了；多萝西头上有蓝蝴蝶结（STYLE_GUIDE 不许），脸在 y 540–605 压到字幕。v2 去掉蝴蝶结、改素白布条，床和人整体上移约 70 px，艾姆的头顶不碰上边。（v1 原状态：已下单 2026-11-06，第八章。）
 - 为什么重画：ART-297 的背景画成了奥兹的觐见室（宝座、U 形屏风、高窗），因为当时给的底图是觐见室和缝纫桌。用户试玩时指出来了（N-178）。这一页是她自己的客房。
 - 字幕：`ch8_page_dream`（"They passed a sleepless night…"）。
 - 输入（都在 `concept/ref/ART-312/`）：**底图** `ART-312_ref_guestroom_c.png`（游戏里客房的截图：带帐子的绿床、床头小圆桌和绿灯、墙上的翡翠框、书架）；同一间房另两个角度 `_a`（有窗、衣柜）、`_b`；`ART-312_ref_ART-297_dream_v2.png`（只取梦的那团云和云里的艾姆婶婶，房间不要照它）；`_ref_cast.png`、`_ref_ART-014_em_turnaround_v2.png`。
