@@ -90,7 +90,7 @@ namespace YBR.UI
                 rect.anchoredPosition = new Vector2(0f, firstWord - i * between);
                 var word = buttons[i].GetComponentInChildren<LetteringLabel>(true);
                 if (word != null)
-                    word.SetHeight(wordHeight);
+                    word.SetHeight(wordHeight, i == 3 ? 0.9f : 1f);     // English Achievements, all tall letters, matches Resume and Map at 90%
             }
             var card = m_Resume.transform.parent;
             if (card.Find("Title") is RectTransform title)

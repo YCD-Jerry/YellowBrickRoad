@@ -59,10 +59,11 @@ namespace YBR.UI
             m_MaxWidth = maxWidth;
         }
 
-        /// <summary>The picture's height on screen, for a page that sets its words out at run time.</summary>
-        public void SetHeight(float height)
+        /// <summary>The picture's height on screen, for a page that sets its words out at run time; English may stand a little smaller.</summary>
+        public void SetHeight(float height, float englishScale = 1f)
         {
             m_Height = height;
+            m_EnglishScale = englishScale;
             Refresh();
         }
 
