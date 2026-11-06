@@ -2505,7 +2505,7 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 审核记下的风险（2026-11-05）：手指都并在一起，Tripo 可能做成连指；长裙的人（老婆婆、老板娘、富太太、年轻母亲、姑娘）走路时裙子可能撕开（女巫的袍子出过这事），要么只站着，要么进 `figure_build` 加裙骨。不拿东西，免得 Tripo 把东西和手粘在一起。
 
 ### [ART-247] EC_lemonade_seller 卖柠檬水的男人 T-pose 四视图（给 Tripo）
-- 状态：**审核通过 v1**（2026-11-05，美术流水线）：五个视图由我本地拆好。等用户登录 Tripo，未花额度。
+- 状态：**完成，已进 Unity**（2026-11-06/07，美术流水线）：Tripo 第二个账号（智能网格 100、贴图 20、人形 Mixamo 绑定 20），`Characters/Citizen/SK_LemonadeSeller`，Humanoid，avatar 有效。
 - 状态：已下单（2026-11-05，美术流水线，N-110）。
 - 原著：a man was selling green lemonade。替代现在换围裙的 SK_CitizenM。约 1.65 m，矮胖。
 - 参考：`concept/ART-199_ec_citizen_m_tpose_v1.png`、`concept/ART-200_ec_citizen_f_tpose_v1.png`（画风）；`concept/ref/ART-247/game_maid_skin_green.png`（游戏里的肤色）。
@@ -2517,7 +2517,7 @@ Character turnaround sheet for a 3D game model: front, left side, back and right
 ```
 
 ### [ART-248] EC_popcorn_granny 卖爆米花的老婆婆 T-pose 四视图（给 Tripo）
-- 状态：**审核通过 v1**（2026-11-05，美术流水线）：五个视图由我本地拆好。等用户登录 Tripo，未花额度。
+- 状态：**完成，已进 Unity**（2026-11-06/07，美术流水线）：Tripo 第二个账号（智能网格 100、贴图 20、人形 Mixamo 绑定 20），`Characters/Citizen/SK_PopcornGranny`，Humanoid，avatar 有效。
 - 状态：已下单（2026-11-05，美术流水线，N-110）。
 - 原著：green pop-corn。约 1.45 m，驼背。
 - 参考：`concept/ART-199_ec_citizen_m_tpose_v1.png`、`concept/ART-200_ec_citizen_f_tpose_v1.png`（画风）；`concept/ref/ART-247/game_maid_skin_green.png`（游戏里的肤色）。
@@ -2541,7 +2541,7 @@ Character turnaround sheet for a 3D game model: front, left side, back and right
 ```
 
 ### [ART-250] EC_sweet_shop_woman 糖果店老板娘 T-pose 四视图（给 Tripo）
-- 状态：**审核通过 v1**（2026-11-05，美术流水线）：五个视图由我本地拆好。等用户登录 Tripo，未花额度。
+- 状态：**完成，已进 Unity**（2026-11-06/07，美术流水线）：Tripo 第二个账号（智能网格 100、贴图 20、人形 Mixamo 绑定 20），`Characters/Citizen/SK_SweetShopWoman`，Humanoid，avatar 有效。
 - 状态：已下单（2026-11-05，美术流水线，N-110）。
 - 原著：green candy。约 1.55 m，丰满。
 - 参考：`concept/ART-199_ec_citizen_m_tpose_v1.png`、`concept/ART-200_ec_citizen_f_tpose_v1.png`（画风）；`concept/ref/ART-247/game_maid_skin_green.png`（游戏里的肤色）。
@@ -2565,7 +2565,7 @@ Character turnaround sheet for a 3D game model: front, left side, back and right
 ```
 
 ### [ART-252] EC_old_gentleman 老绅士 T-pose 四视图（给 Tripo）
-- 状态：**审核通过 v1**（2026-11-05，美术流水线）：五个视图由我本地拆好。等用户登录 Tripo，未花额度。
+- 状态：**完成，已进 Unity**（2026-11-06/07，美术流水线）：Tripo 第二个账号（智能网格 100、贴图 20、人形 Mixamo 绑定 20），`Characters/Citizen/SK_OldGentleman`，Humanoid，avatar 有效。
 - 状态：已下单（2026-11-05，美术流水线，N-110）。
 - 城里富足。约 1.68 m，略胖，白鬓角（不要长绿胡子，那是士兵的）。
 - 参考：`concept/ART-199_ec_citizen_m_tpose_v1.png`、`concept/ART-200_ec_citizen_f_tpose_v1.png`（画风）；`concept/ref/ART-247/game_maid_skin_green.png`（游戏里的肤色）。
@@ -2577,7 +2577,7 @@ Character turnaround sheet for a 3D game model: front, left side, back and right
 ```
 
 ### [ART-253] EC_fine_lady 富太太 T-pose 四视图（给 Tripo）
-- 状态：**审核通过 v1**（2026-11-05，美术流水线）：五个视图由我本地拆好。等用户登录 Tripo，未花额度。
+- 状态：**完成，已进 Unity**（2026-11-06/07，美术流水线）：Tripo 第二个账号（智能网格 100、贴图 20、人形 Mixamo 绑定 20），`Characters/Citizen/SK_FineLady`，Humanoid，avatar 有效。
 - 状态：已下单（2026-11-05，美术流水线，N-110）。
 - 城里富足。约 1.66 m，挺拔。
 - 参考：`concept/ART-199_ec_citizen_m_tpose_v1.png`、`concept/ART-200_ec_citizen_f_tpose_v1.png`（画风）；`concept/ref/ART-247/game_maid_skin_green.png`（游戏里的肤色）。
@@ -2589,7 +2589,7 @@ Character turnaround sheet for a 3D game model: front, left side, back and right
 ```
 
 ### [ART-254] EC_young_mother 年轻母亲 T-pose 四视图（给 Tripo）
-- 状态：**审核通过 v1**（2026-11-05，美术流水线）：五个视图由我本地拆好。等用户登录 Tripo，未花额度。
+- 状态：**完成，已进 Unity**（2026-11-06/07，美术流水线）：Tripo 第二个账号（智能网格 100、贴图 20、人形 Mixamo 绑定 20），`Characters/Citizen/SK_YoungMother`，Humanoid，avatar 有效。
 - 状态：已下单（2026-11-05，美术流水线，N-110）。
 - 原著：孩子们见到狮子躲到妈妈身后。约 1.62 m，朴素。
 - 参考：`concept/ART-199_ec_citizen_m_tpose_v1.png`、`concept/ART-200_ec_citizen_f_tpose_v1.png`（画风）；`concept/ref/ART-247/game_maid_skin_green.png`（游戏里的肤色）。
@@ -2601,7 +2601,7 @@ Character turnaround sheet for a 3D game model: front, left side, back and right
 ```
 
 ### [ART-255] EC_girl 小女孩 T-pose 四视图（给 Tripo）
-- 状态：**审核通过 v1**（2026-11-05，美术流水线）：五个视图由我本地拆好。等用户登录 Tripo，未花额度。
+- 状态：**完成，已进 Unity**（2026-11-06/07，美术流水线）：Tripo 第二个账号（智能网格 100、贴图 20、人形 Mixamo 绑定 20），`Characters/Citizen/SK_Girl`，Humanoid，avatar 有效。
 - 状态：已下单（2026-11-05，美术流水线，N-110）。
 - 原著 children。约 1.25 m，九岁。
 - 参考：`concept/ART-199_ec_citizen_m_tpose_v1.png`、`concept/ART-200_ec_citizen_f_tpose_v1.png`（画风）；`concept/ref/ART-247/game_maid_skin_green.png`（游戏里的肤色）。
@@ -2613,7 +2613,7 @@ Character turnaround sheet for a 3D game model: front, left side, back and right
 ```
 
 ### [ART-256] EC_boy 男孩 T-pose 四视图（给 Tripo）
-- 状态：**审核通过 v1**（2026-11-05，美术流水线）：五个视图由我本地拆好。等用户登录 Tripo，未花额度。
+- 状态：**完成，已进 Unity**（2026-11-06/07，美术流水线）：Tripo 第二个账号（智能网格 100、贴图 20、人形 Mixamo 绑定 20），`Characters/Citizen/SK_Boy`，Humanoid，avatar 有效。
 - 状态：已下单（2026-11-05，美术流水线，N-110）。
 - 原著 children，用绿便士买柠檬水。约 1.38 m，十一岁，瘦。
 - 参考：`concept/ART-199_ec_citizen_m_tpose_v1.png`、`concept/ART-200_ec_citizen_f_tpose_v1.png`（画风）；`concept/ref/ART-247/game_maid_skin_green.png`（游戏里的肤色）。
@@ -2625,7 +2625,7 @@ Character turnaround sheet for a 3D game model: front, left side, back and right
 ```
 
 ### [ART-257] EC_tailor 裁缝 T-pose 四视图（给 Tripo）
-- 状态：**审核通过 v1**（2026-11-05，美术流水线）：五个视图由我本地拆好。等用户登录 Tripo，未花额度。
+- 状态：**完成，已进 Unity**（2026-11-06/07，美术流水线）：Tripo 第二个账号（智能网格 100、贴图 20、人形 Mixamo 绑定 20），`Characters/Citizen/SK_Tailor`，Humanoid，avatar 有效。
 - 状态：已下单（2026-11-05，美术流水线，N-110）。
 - 原著：green clothes of all sorts。约 1.7 m，瘦，微驼。
 - 参考：`concept/ART-199_ec_citizen_m_tpose_v1.png`、`concept/ART-200_ec_citizen_f_tpose_v1.png`（画风）；`concept/ref/ART-247/game_maid_skin_green.png`（游戏里的肤色）。
@@ -2637,7 +2637,7 @@ Character turnaround sheet for a 3D game model: front, left side, back and right
 ```
 
 ### [ART-258] EC_shop_girl 店里的姑娘 T-pose 四视图（给 Tripo）
-- 状态：**审核通过 v1**（2026-11-05，美术流水线）：五个视图由我本地拆好。等用户登录 Tripo，未花额度。
+- 状态：**完成，已进 Unity**（2026-11-06/07，美术流水线）：Tripo 第二个账号（智能网格 100、贴图 20、人形 Mixamo 绑定 20），`Characters/Citizen/SK_ShopGirl`，Humanoid，avatar 有效。
 - 状态：已下单（2026-11-05，美术流水线，N-110）。
 - 约 1.58 m，十七八岁。
 - 参考：`concept/ART-199_ec_citizen_m_tpose_v1.png`、`concept/ART-200_ec_citizen_f_tpose_v1.png`（画风）；`concept/ref/ART-247/game_maid_skin_green.png`（游戏里的肤色）。
