@@ -404,13 +404,13 @@ namespace YBR.Narrative
 
         IEnumerator OpenThrone(float seconds = 2.8f)
         {
-            Effect("SFX-130", "SFX-24", m_ThroneDoor.position, 0.5f);
+            AudioDirector.PlayAt(AudioDirector.Prefer("SFX-130", "SFX-24"), m_ThroneDoor.position, 0.5f);
             yield return Swing(m_ThroneLeaves, 100f, seconds);
         }
 
         IEnumerator CloseThrone()
         {
-            Effect("SFX-131", "SFX-24", m_ThroneDoor.position, 0.4f);
+            AudioDirector.PlayAt(AudioDirector.Prefer("SFX-131", "SFX-24"), m_ThroneDoor.position, 0.4f);
             yield return Swing(m_ThroneLeaves, 0f, 2f);
         }
 

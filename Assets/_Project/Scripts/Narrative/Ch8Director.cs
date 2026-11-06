@@ -576,7 +576,7 @@ namespace YBR.Narrative
         {
             // The palace's doors have their own sound (音效, SFX-130/131); the city gate keeps the old one.
             if (leaves == m_PalaceLeaves)
-                Effect(open ? "SFX-130" : "SFX-131", "SFX-24", soundAt, 0.5f);
+                AudioDirector.PlayAt(AudioDirector.Prefer(open ? "SFX-130" : "SFX-131", "SFX-24"), soundAt, 0.5f);
             else
                 AudioDirector.PlayAt("SFX-24", soundAt, 0.5f);
             yield return Swing(leaves, open ? degrees : 0f, seconds > 0f ? seconds : open ? 1.6f : 1.2f);
