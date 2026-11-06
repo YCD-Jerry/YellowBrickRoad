@@ -696,6 +696,12 @@ namespace YBR.EditorTools
                 foreach (var child in figure.GetComponentsInChildren<Transform>())
                     child.gameObject.layer = k_IgnoreRaycastLayer;
                 Object.DestroyImmediate(glinda.Find("Visual").gameObject);
+                if (SeatGlinda(figure, glindaModel) is { } seated)
+                {
+                    // "She sat upon a throne of rubies" (book XXIII): on 建模's throne, its seat 0.75 m up on the dais (0.33 + 0.42), so her root 0.30 up and 0.3 m in from the seat's front edge (z 14.02).
+                    glinda.SetPositionAndRotation(Q(0f, 14.32f, 0.3f), Quaternion.Euler(0f, 180f, 0f));
+                    Set(director, "m_GlindaAnimator", seated);
+                }
             }
             Set(director, "m_Glinda", glinda);
             var heldCap = Ch7Model("SM_GoldenCap", glinda);
@@ -707,7 +713,7 @@ namespace YBR.EditorTools
             Object.DestroyImmediate(guard.GetComponent<Ch7Stride>());
             Set(director, "m_GuardGirl", guard);
             Set(director, "m_CastleDoor", Marker("CastleDoor", root, Q(0f, -1f)));
-            Set(director, "m_GlindaStand", Marker("GlindaStand", root, Q(0f, 10.2f)));
+            Set(director, "m_GlindaStand", Marker("GlindaStand", root, Q(0f, 12.4f)));     // at the foot of her dais
 
             // The good-byes: F on each as the player chooses. Lion, Tin Woodman, Scarecrow, Glinda (the Director keeps that order). Toto and the heels last.
             Interactable Bye(string name, Vector3 at, string prompt) => Spot(name, root, at + Vector3.up, Ch8(prompt), 2.6f, null);
@@ -750,17 +756,6 @@ namespace YBR.EditorTools
             Solid("Ground", K(0f, -10f, -1f), new Vector3(800f, 1f, 800f), "Ch8_Prairie").layer = k_HouseLayer;
             foreach (var (name, at, size) in new[] { ("EdgeE", K(70f, -10f), new Vector3(0.4f, 6f, 140f)), ("EdgeW", K(-70f, -10f), new Vector3(0.4f, 6f, 140f)), ("EdgeS", K(0f, -80f), new Vector3(140f, 6f, 0.4f)), ("EdgeN", K(0f, 60f), new Vector3(140f, 6f, 0.4f)) })
                 Solid(name, at, size, "Ch8_Fence").GetComponent<Renderer>().enabled = false;
-
-            // Tufts on the prairie, as Chapter 7's waste: enough to read the distance she crosses. Not solid.
-            var random = new System.Random(88);
-            for (int i = 0; i < 700; i++)
-            {
-                float x = (float)random.NextDouble() * 136f - 68f, z = (float)random.NextDouble() * 136f - 78f;
-                if (Mathf.Abs(x) < 14f && z > -14f && z < 10f)
-                    continue;
-                float high = 0.25f + (float)random.NextDouble() * 0.4f;
-                Box("Tuft", root, K(x, z, high * 0.5f), new Vector3(0.22f, high, 0.22f), "Ch8_Prairie", false);
-            }
 
             // The new farmhouse: 8 x 7, its door south.
             Solid("House", K(0f, 0f), new Vector3(8f, 3.2f, 7f), "Ch8_NewBoards").layer = k_HouseLayer;
@@ -834,7 +829,29 @@ namespace YBR.EditorTools
 
             // Aunt Em, in the doorway until she comes out; Uncle Henry on his stool by the cow. Solid (capsule), kinematic.
             float henryHalf = ModelHalfHeight(k_HenryModelPath), emHalf = ModelHalfHeight("Assets/_Project/Art/Characters/Em/SK_Em.fbx");
-            var henry = StoryFigure("Henry", root, K(18.2f, -5.8f, henryHalf), 90f, Color.gray, henryHalf, Color.gray, "Henry/SK_Henry", 1f, out _);
+            var henry = StoryFigure("Henry", root, K(19.2f, -5.25f, henryHalf), 0f, Color.gray, henryHalf, Color.gray, "Henry/SK_Henry", 1f, out _);
+            // Seated as in the prologue (A_Henry_SitIdle, seat 0.45 m): the milking stool under his hips, raised to that, the pail by the cow; not Chapter 0's chair.
+            var henryAnimator = SeatHenry(henry, root, out float henryStandUp, out float henryRise);
+            if (root.Find("HenryChair") is { } chair)
+                Object.DestroyImmediate(chair.gameObject);
+            if (henryAnimator != null)
+            {
+                Set(director, "m_HenryAnimator", henryAnimator);
+                SetFloat(director, "m_HenryStandUp", henryStandUp);
+                SetFloat(director, "m_HenryRise", henryRise);
+                if (root.Find("SM_Milking") is { } milkingSet)
+                {
+                    if (milkingSet.Find("Stool") is { } seat)
+                    {
+                        seat.position = K(19.2f, -5.25f) + Vector3.up * (seat.position.y - milkingSet.position.y);
+                        seat.localScale *= 1.45f;
+                    }
+                    foreach (var name in new[] { "Pail", "Milk" })
+                        if (milkingSet.Find(name) is { } thing)
+                            thing.position = K(19.75f, -4.85f) + Vector3.up * (thing.position.y - milkingSet.position.y);
+                }
+                stool.transform.position += K(19.2f, -5.25f) - K(18.8f, -5.1f);
+            }
             var em = StoryFigure("Em", root, K(-1f, -2.4f, emHalf), 180f, Color.gray, emHalf, Color.gray, "Em/SK_Em", 1f, out _);
             if (Ch8Prop("SM_WateringCan", em) is { } wateringCan)
                 wateringCan.transform.position = em.position + new Vector3(0.28f, -emHalf, 0.1f);     // set down at her side till the clip comes
@@ -940,7 +957,7 @@ namespace YBR.EditorTools
                     foreach (float x in new[] { -4.6f, 4.6f })
                         Ch7Solid("TorchStand", quadling, Ch8Layout.Q(x, 14.85f), new Vector3(0.6f, 1.15f, 0.6f), "Ch8_RedDark").GetComponent<Renderer>().enabled = false;
                 }
-                if (Place("SM_GlindaThrone", quadling, Ch8Layout.Q(0f, 14.6f)) != null)
+                if (Place("SM_GlindaThrone", quadling, Ch8Layout.Q(0f, 0f)) != null)     // modelled in the hall's frame, like the hall
                 {
                     Hide(quadling, "RubyThrone");
                     Ch7Solid("DaisLow", quadling, Ch8Layout.Q(0f, 14.775f), new Vector3(5f, 0.175f, 2.45f), "Ch8_RedDark").GetComponent<Renderer>().enabled = false;
@@ -968,6 +985,31 @@ namespace YBR.EditorTools
                         t.gameObject.layer = k_IgnoreRaycastLayer;
                 }
             }
+        }
+
+        const string k_Ch8GlindaControllerPath = "Assets/_Project/Art/Graybox/Ch8_Glinda.controller";
+
+        /// <summary>
+        /// Glinda's own controller: Mixamo "Sitting Idle" (the prologue's A_Henry_SitIdle, Humanoid, so it fits her: hips 0.54 m up, a 0.45 m seat) to start, and the shared Idle/Walk/Run fitted to her legs for the terrace, which the director plays by name. Null (she stands) when the clip is not in.
+        /// </summary>
+        static Animator SeatGlinda(GameObject figure, GameObject model)
+        {
+            var sit = AssetDatabase.LoadAllAssetsAtPath($"{k_HenryAnimations}/A_Henry_SitIdle.fbx").OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__preview"));
+            var animator = figure.GetComponentInChildren<Animator>();
+            if (sit == null || animator == null)
+                return null;
+            AnimationClip Shared(string file, string name) => AssetDatabase.LoadAllAssetsAtPath($"{CharacterArt.DorothyFolder}/Animations/{file}.fbx")
+                .OfType<AnimationClip>().First(c => c.name == name);
+            var controller = Locomotion(k_Ch8GlindaControllerPath, Shared("A_Dorothy_Idle", "Idle"), Shared("A_Dorothy_Walk", "Walk"), Shared("A_Dorothy_Run", "Run"));
+            var machine = controller.layers[0].stateMachine;
+            var seated = machine.AddState("SitIdle");
+            seated.motion = sit;
+            machine.defaultState = seated;
+            EditorUtility.SetDirty(controller);
+            FitLocomotion(controller, model);
+            AssetDatabase.SaveAssets();
+            animator.runtimeAnimatorController = controller;
+            return animator;
         }
 
         /// <summary>SK_DorothyStockings (美术流水线, 20bf2a93), when it is skinned to the same bones as the body she wears: the director swaps the mesh at home.</summary>

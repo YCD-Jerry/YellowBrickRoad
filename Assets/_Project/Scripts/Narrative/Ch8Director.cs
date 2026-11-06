@@ -301,6 +301,7 @@ namespace YBR.Narrative
                     Put(m_Soldier, m_SoldierPost.position, 180f);
                     break;
                 case Stage.Glinda:
+                    SeatGlindaFor(stage);
                     // Before her throne already, in a row facing her (N-180).
                     Put(Player, m_GlindaStand.position, 0f);
                     Put(m_Toto.transform, m_GlindaStand.position + new Vector3(0.9f, 0f, -1f), 340f);
@@ -315,6 +316,7 @@ namespace YBR.Narrative
                     Put(m_TinMan, Ch8Layout.Q(-16.5f, 7f), 90f);
                     Put(m_Scarecrow, Ch8Layout.Q(-14.5f, 11.4f), 120f);
                     m_Glinda.SetPositionAndRotation(Ch8Layout.Q(-10.5f, 12.8f), Quaternion.Euler(0f, 240f, 0f));
+                    SeatGlindaFor(stage);
                     break;
                 case Stage.Home:
                     // Her friends' story is told; only Toto came.

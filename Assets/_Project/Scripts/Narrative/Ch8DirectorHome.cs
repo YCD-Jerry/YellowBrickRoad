@@ -38,6 +38,19 @@ namespace YBR.Narrative
                 yield return new WaitForSeconds(seconds);
         }
 
+        [Tooltip("Glinda's Animator (Ch8_Glinda.controller: SitIdle on the throne, Locomotion on the terrace); none = she stands.")]
+        [SerializeField] Animator m_GlindaAnimator;
+
+        /// <summary>On her throne for the talk, on her feet for the good-byes (a fade between).</summary>
+        void SeatGlindaFor(Stage stage)
+        {
+            if (m_GlindaAnimator == null)
+                return;
+            m_GlindaAnimator.Play(stage == Stage.Glinda ? "SitIdle" : "Locomotion", 0, 0f);
+            // The cap she is given: in her lap seated, at her side standing.
+            m_GlindasCap.transform.localPosition = stage == Stage.Glinda ? new Vector3(0.3f, 0.68f, 0.32f) : new Vector3(0.28f, 1f, 0.2f);
+        }
+
         [Header("The good-byes")]
         [Tooltip("The Lion, the Tin Woodman, the Scarecrow, Glinda.")]
         [SerializeField] Interactable[] m_Byes;
@@ -45,6 +58,10 @@ namespace YBR.Narrative
         [SerializeField] Interactable m_Heels;
 
         [Header("Kansas")]
+        [Tooltip("Henry's Animator on the milking stool (Ch0_Henry.controller: SitIdle, StandUp, Locomotion); none = he stands.")]
+        [SerializeField] Animator m_HenryAnimator;
+        [SerializeField] float m_HenryStandUp;
+        [SerializeField] float m_HenryRise;
         [SerializeField] Transform m_EmDoor;
         [SerializeField] Transform m_EmCabbages;
         [SerializeField] Transform m_BarnSpot;
@@ -76,6 +93,34 @@ namespace YBR.Narrative
             m_Talking = true;
             yield return Musing(3f, (said.who, L(said.key)));
             m_Talking = false;
+        }
+
+        /// <summary>As in the prologue: the stand-up where he sat, then his root steps forward under his hips as it hands over to his standing clips; his capsule grows to standing height.</summary>
+        IEnumerator HenryStandsUp()
+        {
+            m_HenryAnimator.Play("StandUp", 0, 0f);
+            yield return new WaitForSeconds(m_HenryStandUp);
+            const float blend = 0.4f;
+            var from = m_Henry.position;
+            var to = from + m_Henry.forward * m_HenryRise;
+            m_HenryAnimator.CrossFadeInFixedTime("Locomotion", blend);
+            for (float t = 0f; t < blend; t += Time.deltaTime)
+            {
+                m_Henry.position = Vector3.Lerp(from, to, t / blend);
+                yield return null;
+            }
+            m_Henry.position = to;
+            float height = 2f * m_Henry.position.y;
+            if (m_Henry.TryGetComponent<CapsuleCollider>(out var capsule))
+            {
+                capsule.center = Vector3.zero;
+                capsule.height = height;
+            }
+            if (m_Henry.TryGetComponent<UnityEngine.AI.NavMeshObstacle>(out var obstacle))
+            {
+                obstacle.center = Vector3.zero;
+                obstacle.height = height;
+            }
         }
 
         // ---- 5: Glinda ----
@@ -253,7 +298,9 @@ namespace YBR.Narrative
             yield return Conversation((EmName, L("ch8_em_001")), (Dorothy, L("ch8_dor_oz")));
             yield return new WaitForSeconds(2.6f);
 
-            // Uncle Henry comes over from the cows, in no hurry, with the milk pail still by him.
+            // Uncle Henry gets up off the milking stool and comes over from the cow, in no hurry, the pail left by her.
+            if (m_HenryAnimator != null && m_HenryStandUp > 0f)
+                yield return HenryStandsUp();
             yield return WalkTo(m_Henry, Player.position + Vector3.right * 1.5f + Vector3.back * 0.7f, 1.3f);
             yield return Face(m_Henry, Player.position, 0.4f);
             yield return Conversation((HenryName, L("ch8_henry_001")));
