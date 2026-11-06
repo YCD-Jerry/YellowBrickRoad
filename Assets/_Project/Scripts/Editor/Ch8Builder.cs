@@ -698,8 +698,8 @@ namespace YBR.EditorTools
                 Object.DestroyImmediate(glinda.Find("Visual").gameObject);
                 if (SeatGlinda(figure, glindaModel) is { } seated)
                 {
-                    // "She sat upon a throne of rubies" (book XXIII): on 建模's throne, its seat 0.75 m up on the dais (0.33 + 0.42), so her root 0.30 up and 0.3 m in from the seat's front edge (z 14.02).
-                    glinda.SetPositionAndRotation(Q(0f, 14.32f, 0.3f), Quaternion.Euler(0f, 180f, 0f));
+                    // "She sat upon a throne of rubies" (book XXIII): on 建模's throne, its seat 0.75 m up on the dais (0.33 + 0.42), so her root 0.30 up and 0.275 m in from the seat's front edge (z 14.02): 2.5 cm further out than first, so the front of her skirt clears the seat's edge.
+                    glinda.SetPositionAndRotation(Q(0f, 14.295f, 0.3f), Quaternion.Euler(0f, 180f, 0f));
                     Set(director, "m_GlindaAnimator", seated);
                 }
             }
