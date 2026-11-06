@@ -23,6 +23,7 @@ BEASTS = {
     "CowardlyLion": ("lion", 1.8, "CowardlyLion"),    # ART-140; OzProps4's placeholder: mane top 1.8 m
     "Kalidah": ("kalidah", 1.6, "Kalidah"),           # ART-141; head top 1.6 m
     "Wolf": ("ch7_wolf", 1.15, "Wolf"),               # ART-271; 0.9 m at the shoulder, ear tips 1.15 m
+    "Cow": ("ch8_cow", 1.75, "Cow"),                  # ART-310 (Chapter 8); 2.2 m long, 1.3 m at the shoulder, horn tips 1.75 m
 }
 
 
@@ -63,6 +64,9 @@ def export(objects, path, anim):
         bake_anim_force_startend_keying=True, bake_anim_simplify_factor=0.0)
 
 
+OUT = None   # --out <folder>: write there instead of the Unity folder, to look before it goes in
+
+
 def build(root, only=None):
     for name, (folder, height, unity_folder) in BEASTS.items():
         if only and name not in only:
@@ -72,7 +76,7 @@ def build(root, only=None):
         if not os.path.isfile(rigged):
             print(f"[beast] {name}: no {rigged}, skipped")
             continue
-        out = os.path.join(root, "Assets", "_Project", "Art", "Characters", unity_folder)
+        out = OUT or os.path.join(root, "Assets", "_Project", "Art", "Characters", unity_folder)
         os.makedirs(out, exist_ok=True)
 
         bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -110,4 +114,5 @@ def build(root, only=None):
 if __name__ == "__main__" and "--" in sys.argv:
     args = sys.argv[sys.argv.index("--") + 1:]
     only = args[args.index("--only") + 1].split(",") if "--only" in args else None
+    OUT = args[args.index("--out") + 1] if "--out" in args else None
     build(args[args.index("--root") + 1], only)
