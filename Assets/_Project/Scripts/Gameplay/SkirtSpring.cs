@@ -78,6 +78,10 @@ namespace YBR.Gameplay
         Vector3[] m_Leg;                         // this frame's points along the legs
         float[] m_LegRadius;
         float m_LegScale = 1f;
+        // N-192: how far the legs already ask the chains out in the bind pose. The skirt was made to hang right there, so that much is not a
+        // push (it used to be: a long skirt came up to the knee as she stood still); only what the legs ask beyond it is.
+        float[,] m_Excess;
+        bool m_Calibrating;
         Vector3 m_LastHips;
         Vector3 m_HipsVelocity;
         bool m_HaveLastHips;
@@ -275,6 +279,12 @@ namespace YBR.Gameplay
             }
             m_Bones = new Bone[0];
             m_Ready = true;
+            // Measured now, while she stands in her bind pose: what the legs ask of each chain here is the baseline (m_Excess).
+            m_Excess = null;
+            m_Calibrating = true;
+            StepChains(0f, true);
+            m_Calibrating = false;
+            m_HaveLastHips = false;
         }
 
         /// <summary>
@@ -555,8 +565,9 @@ namespace YBR.Gameplay
                         if (dist < 1e-5f || x + rr < px - 0.02f || cd < -rr || dist - rr > left)
                             continue;                       // behind this joint, or further than the rest of the chain can reach
                         float tangent = Mathf.Atan2(cx, cd) + (dist > rr ? Mathf.Asin(rr / dist) : Mathf.PI * 0.5f);
-                        if (tangent > a)
-                            a = tangent;
+                        float needed = tangent - (m_Excess != null ? m_Excess[i, j] : 0f);
+                        if (needed > a)
+                            a = needed;
                     }
                     a = Mathf.Min(a, k_ChainMaxAngle);
                     m_ChainTarget[i, j] = a;
@@ -564,6 +575,15 @@ namespace YBR.Gameplay
                     pd += Mathf.Cos(a) * len;
                     left -= len;
                 }
+            }
+
+            if (m_Calibrating)
+            {
+                m_Excess = new float[k_ChainCount, k_ChainSegments];
+                for (int i = 0; i < k_ChainCount; i++)
+                    for (int j = 0; j < k_ChainSegments; j++)
+                        m_Excess[i, j] = Mathf.Max(0f, m_ChainTarget[i, j] - m_Chains[i].RestAngle[j]);
+                return;
             }
 
             // Neighbours lift a little with each other, so no chain stands alone; then the spring: out at once, back with a bounce.
