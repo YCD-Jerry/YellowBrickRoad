@@ -76,6 +76,8 @@ FIGURES = {
     "Winkie": ("ch7_winkie", 1.65, "Winkie", None),
     # ART-267 v3 (2026-11-06): the Wicked Witch of the West, shorter than Dorothy; two eyes, one blind. Her umbrella is the modeller's prop.
     "WickedWitch": ("ch7_wicked_witch", 1.3, "WickedWitch", None),
+    # ART-291 (Chapter 8, 2026-11-06): Glinda the Good Witch of the South, 1.72 m, a long white gown. Tripo on the second account.
+    "Glinda": ("ch8_glinda", 1.72, "Glinda", None),
 }
 
 # Tripo left loose bits floating beside some figures (2026-10-30: a small knob beside the townsman, a long thin rod
@@ -822,10 +824,10 @@ def build(root, only=None):
             sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
             import figure_wings
             figure_wings.add_wings(armature, body)
-        if name in ("Maid", "WickedWitch"):
+        if name in ("Maid", "WickedWitch", "Glinda"):
             # N-143: she walks in a long dress, and Tripo's weights on the legs tore it open at every step. The cloth gets
             # Dorothy's chains (SkirtSpring and HandSkirtGuard install themselves); the dress reaches her shoes.
-            # The Wicked Witch's skirt is the same kind of long dress.
+            # The Wicked Witch's and Glinda's skirts are the same kind of long dress.
             straighten_arms(armature, body)
             n, waist, hem = skirt_weights(armature, body, 0.0, 0.0, chains=True)
             print(f"[figure_build] {name}: skirt re-weighted, {n} vertices, waist {waist:.3f} m, hem {hem:.3f} m")
