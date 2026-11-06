@@ -237,6 +237,7 @@ namespace YBR.Narrative
             m_Country.SetActive(inCity);
             m_QuadlingPlace.SetActive(quadling);
             m_KansasPlace.SetActive(stage == Stage.Home);
+            StartCoroutine(CastleDoors(stage == Stage.Farewell, 0f));
             SetTheLight(stage);
 
             // What the earlier stages left behind, however this one was reached.

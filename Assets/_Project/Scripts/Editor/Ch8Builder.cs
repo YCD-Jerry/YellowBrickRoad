@@ -263,6 +263,7 @@ namespace YBR.EditorTools
             BuildCh8Kansas(director, environment.transform, toto.transform);
             BuildCh8Art(director);
             BuildCh8Stockings(director, player.transform);
+            DressCh8(director);
 
             RoadClearance.Apply(scene);
             BakeCity2Probes(environment.transform);
@@ -315,24 +316,60 @@ namespace YBR.EditorTools
             tricks.SetParent(palace.ThroneRoom);
             var middle = palace.OzChair.position + away * 1.7f;
             tricks.position = middle;
-            var head = Box("TrickHead", tricks, middle - screen.right * 1.3f + Vector3.up * 0.8f, new Vector3(1.3f, 1.6f, 1.2f), "Ch8_Paper");
-            head.layer = k_HouseLayer;
-            var model = palace.GreatHead.Find("SM_OZ_GreatHead");
-            if (model != null)
+            // Each of 建模's four (docs/reviews/ch8-tricks) in place of its box when it is in: fronts to the room, on the floor. The boxes stay as the colliders where they fit.
+            var facing = Quaternion.LookRotation(screen.forward);
+            GameObject Trick(string model, Vector3 at, Quaternion turn)
+            {
+                var asset = AssetDatabase.LoadAssetAtPath<GameObject>($"{Ch8PropArt.Dir}/{model}.fbx");
+                if (asset == null)
+                    return null;
+                var instance = (GameObject)PrefabUtility.InstantiatePrefab(asset, tricks);
+                instance.transform.SetPositionAndRotation(at, turn);
+                foreach (var c in instance.GetComponentsInChildren<Collider>(true))
+                    Object.DestroyImmediate(c);
+                return instance;
+            }
+            GameObject Solid(string name, Vector3 floorAt, Quaternion turn, Vector3 size, Vector3 centre, string material)
+            {
+                var box = Box(name, tricks, floorAt, size, material);
+                box.transform.rotation = turn;
+                box.transform.position = floorAt + turn * centre;
+                box.layer = k_HouseLayer;
+                return box;
+            }
+
+            // The paper Head on its cart (the cart's own model, the Head Chapter 6's at a third of its size), the Lady's dress and mask, the Beast of skins and slats side on, the cotton ball hung up.
+            var cartAt = middle - screen.right * 1.3f;
+            var head = Solid("TrickHead", cartAt, facing, new Vector3(1.3f, 1.6f, 1.2f), new Vector3(0f, 0.8f, 0f), "Ch8_Paper");
+            if (Trick("SM_TrickHead", cartAt, facing) is { } cart)
             {
                 head.GetComponent<Renderer>().enabled = false;
-                var paper = Object.Instantiate(model.gameObject, head.transform.position + Vector3.down * 0.3f, Quaternion.LookRotation(Quaternion.Euler(0f, 30f, 0f) * screen.forward) * Quaternion.Euler(0f, 0f, 14f), tricks);
-                paper.name = "PaperHead";
-                paper.transform.localScale = Vector3.one * 0.42f;
-                foreach (var c in paper.GetComponentsInChildren<Collider>())
-                    Object.DestroyImmediate(c);
+                var bigHead = palace.GreatHead.Find("SM_OZ_GreatHead2") ?? palace.GreatHead.Find("SM_OZ_GreatHead");
+                if (bigHead != null)
+                {
+                    var paper = Object.Instantiate(bigHead.gameObject, cart.transform);
+                    paper.name = "PaperHead";
+                    paper.SetActive(true);
+                    paper.transform.SetLocalPositionAndRotation(new Vector3(0f, 0.335f, 0f), Quaternion.identity);
+                    paper.transform.localScale = Vector3.one * 0.32f;
+                    foreach (var c in paper.GetComponentsInChildren<Collider>(true))
+                        Object.DestroyImmediate(c);
+                }
             }
             Set(director, "m_TrickHead", head.transform);
-            var lady = Box("TrickLady", tricks, middle + Vector3.up * 0.8f, new Vector3(0.5f, 1.6f, 0.4f), "Ch8_LadyDress");
-            lady.layer = k_HouseLayer;
-            var beast = Box("TrickBeast", tricks, middle + screen.right * 1.5f + Vector3.up * 0.55f, new Vector3(1.8f, 1.1f, 0.9f), "Ch8_Skin");
-            beast.layer = k_HouseLayer;
-            Box("TrickCotton", tricks, middle + screen.right * 0.75f + Vector3.up * 2.1f, new Vector3(0.65f, 0.65f, 0.65f), "Ch8_Cotton", false);
+            var ladyAt = middle - screen.right * 0.1f;
+            var lady = Solid("TrickLady", ladyAt, facing, new Vector3(0.9f, 1.75f, 0.75f), new Vector3(0f, 0.875f, 0f), "Ch8_LadyDress");
+            if (Trick("SM_TrickLady", ladyAt, facing) != null)
+                lady.GetComponent<Renderer>().enabled = false;
+            var beastAt = middle + screen.right * 1.5f;
+            var beastTurn = Quaternion.LookRotation(screen.right);     // its long side to the room
+            var beast = Solid("TrickBeast", beastAt, beastTurn, new Vector3(0.85f, 1.75f, 2.25f), new Vector3(0f, 0.875f, 0.22f), "Ch8_Skin");
+            if (Trick("SM_TrickBeast", beastAt, beastTurn) != null)
+                beast.GetComponent<Renderer>().enabled = false;
+            var cottonAt = middle + screen.right * 0.75f + Vector3.up * 2.1f;
+            var cotton = Box("TrickCotton", tricks, cottonAt, new Vector3(0.65f, 0.65f, 0.65f), "Ch8_Cotton", false);
+            if (Trick("SM_TrickFire", cottonAt, facing) != null)
+                cotton.GetComponent<Renderer>().enabled = false;
             Set(director, "m_Tricks", tricks);
         }
 
@@ -360,6 +397,25 @@ namespace YBR.EditorTools
                 var strip = Box("Silk", city, tableAt + new Vector3(x, 0.82f, 0f), new Vector3(0.45f, 0.03f, 0.7f), name, false);
                 strip.layer = k_IgnoreRaycastLayer;
                 silk.Add(strip);
+            }
+            // 建模's table and its three strips (docs/reviews/ch8-sewing) in place of the boxes when they are in; the table's box stays as its collider.
+            var tableModel = Ch8Prop("SM_SewTable", city);
+            if (tableModel != null)
+            {
+                tableModel.transform.SetPositionAndRotation(tableAt, Quaternion.identity);
+                table.GetComponent<Renderer>().enabled = false;
+            }
+            var strips = Ch8Prop("SM_SilkStrips", city);
+            if (strips != null)
+            {
+                strips.transform.SetPositionAndRotation(tableAt, Quaternion.identity);
+                var parts = new[] { "SilkLight", "SilkDark", "SilkEmerald" }.Select(n => strips.transform.Find(n)?.gameObject).ToArray();
+                if (parts.All(p => p != null))
+                {
+                    foreach (var box in silk)
+                        Object.DestroyImmediate(box);
+                    silk = parts.ToList();
+                }
             }
             SetArray(director, "m_SilkOnTable", silk.Cast<Object>().ToArray());
             Set(director, "m_SewSpot", Spot("SewSpot", city, tableAt + Vector3.up, Ch8("ch8_prompt_sew"), 2.6f, table.GetComponent<Renderer>()));
@@ -397,8 +453,19 @@ namespace YBR.EditorTools
             var tether = Box("Tether", city, root.position + new Vector3(1.5f, 0.3f, 0f), new Vector3(2f, 0.04f, 0.04f), "Ch8_Rope", false);
             tether.layer = k_IgnoreRaycastLayer;
             Set(director, "m_BalloonTether", tether);
-            var pile = Box("WoodPile", city, root.position + new Vector3(-2.6f, 0.35f, 1.6f), new Vector3(1.6f, 0.7f, 1f), "Ch8_Wood");
+            var pileAt = root.position + new Vector3(-2.6f, 0f, 1.6f);
+            var pile = Box("WoodPile", city, pileAt + Vector3.up * 0.35f, new Vector3(1.6f, 0.7f, 1f), "Ch8_Wood");
             pile.layer = k_IgnoreRaycastLayer;
+            if (Ch8Prop("SM_WoodPile", city) is { } woodPile)
+            {
+                woodPile.transform.SetPositionAndRotation(pileAt, Quaternion.identity);
+                pile.GetComponent<Renderer>().enabled = false;
+                pile.transform.position = pileAt + Vector3.up * 0.3f;
+                pile.transform.localScale = new Vector3(1.6f, 0.6f, 1f);
+                var block = Box("ChoppingBlock", city, pileAt + new Vector3(-1.15f, 0.16f, -0.2f), new Vector3(0.4f, 0.32f, 0.4f), "Ch8_Wood");
+                block.GetComponent<Renderer>().enabled = false;
+                block.layer = k_IgnoreRaycastLayer;
+            }
             Set(director, "m_Balloon", root);
             Set(director, "m_BalloonBag", bag);
             Set(director, "m_BasketFloor", Marker("BasketFloor", root, root.position + Vector3.up * 0.14f));
@@ -411,6 +478,16 @@ namespace YBR.EditorTools
             flame.color = new Color(1f, 0.6f, 0.25f);
             flame.intensity = 4f;
             flame.range = 9f;
+            if (Ch8Prop("SM_Bonfire", fire.transform) is { } bonfire)
+            {
+                // The fire under the bag (book XVII), its logs solid so nobody stands in it: a box on the ignored layer, there only while the fire is.
+                bonfire.transform.SetPositionAndRotation(root.position, Quaternion.identity);
+                bonfire.transform.localScale = Vector3.one / 0.7f;
+                fire.GetComponent<Renderer>().enabled = false;
+                var logs = bonfire.AddComponent<BoxCollider>();
+                logs.center = new Vector3(0f, 0.2f, 0f);
+                logs.size = new Vector3(0.8f, 0.4f, 0.8f);
+            }
             Set(director, "m_Fire", fire);
 
             // The kitten at the far side of the crowd, and Toto's way to her. Press F on him, wherever he is.
@@ -472,23 +549,48 @@ namespace YBR.EditorTools
             Mat("Ch8_Pin", new Color(0.82f, 0.84f, 0.88f));
             var crown = Rig(scarecrow).GetBoneTransform(HumanBodyBones.Head);
             var pins = BoneMount("Pins", crown, crown.position + Vector3.up * 0.2f, scarecrow.rotation);
-            var pinRandom = new System.Random(81);
-            for (int i = 0; i < 16; i++)
+            if (Ch8Prop("SM_Pins", pins) == null)     // 建模's 56 pins, or 16 graybox needles
             {
-                var needle = Box("Pin", pins, Vector3.zero, new Vector3(0.006f, 0.1f, 0.006f), "Ch8_Pin", false);
-                needle.layer = k_IgnoreRaycastLayer;
-                needle.transform.localPosition = new Vector3((float)pinRandom.NextDouble() * 0.16f - 0.08f, (float)pinRandom.NextDouble() * 0.04f, (float)pinRandom.NextDouble() * 0.16f - 0.08f);
-                needle.transform.localRotation = Quaternion.Euler((float)pinRandom.NextDouble() * 50f - 25f, 0f, (float)pinRandom.NextDouble() * 50f - 25f);
+                var pinRandom = new System.Random(81);
+                for (int i = 0; i < 16; i++)
+                {
+                    var needle = Box("Pin", pins, Vector3.zero, new Vector3(0.006f, 0.1f, 0.006f), "Ch8_Pin", false);
+                    needle.layer = k_IgnoreRaycastLayer;
+                    needle.transform.localPosition = new Vector3((float)pinRandom.NextDouble() * 0.16f - 0.08f, (float)pinRandom.NextDouble() * 0.04f, (float)pinRandom.NextDouble() * 0.16f - 0.08f);
+                    needle.transform.localRotation = Quaternion.Euler((float)pinRandom.NextDouble() * 50f - 25f, 0f, (float)pinRandom.NextDouble() * 50f - 25f);
+                }
             }
             Set(director, "m_Pins", pins.gameObject);
             var chest = Rig(tin).GetBoneTransform(HumanBodyBones.Chest) ?? Rig(tin).GetBoneTransform(HumanBodyBones.Spine);
-            var patch = BoneMount("Patch", chest, chest.position + tin.rotation * new Vector3(0.09f, 0.06f, 0.16f), tin.rotation);
-            var square = Box("Tin", patch, Vector3.zero, new Vector3(0.09f, 0.09f, 0.008f), "Ch8_Pin", false);
-            square.layer = k_IgnoreRaycastLayer;
-            square.transform.localPosition = Vector3.zero;
+            // On the left of his breast, his own left (book XVI), against the tin: measured by 建模 from Spine1, or from Spine2 when that is what Chest maps to.
+            var onChest = chest.name.Contains("Spine2") ? new Vector3(-0.0615f, 0.001f, 0.1255f) : new Vector3(-0.0615f, 0.1134f, 0.1185f);
+            var patch = BoneMount("Patch", chest, chest.position + tin.rotation * onChest, tin.rotation);
+            if (Ch8Prop("SM_TinPatch", patch) == null)
+            {
+                var square = Box("Tin", patch, Vector3.zero, new Vector3(0.09f, 0.09f, 0.008f), "Ch8_Pin", false);
+                square.layer = k_IgnoreRaycastLayer;
+                square.transform.localPosition = Vector3.zero;
+            }
             Set(director, "m_Patch", patch.gameObject);
 
             // On Glinda's lap until the Monkeys are free: set in BuildCh8Quadling.
+        }
+
+        /// <summary>One of 建模's small Chapter 8 pieces (docs/reviews/ch8-gifts) at its mount's origin, no colliders, ignored layer; null when it isn't in.</summary>
+        static GameObject Ch8Prop(string model, Transform mount)
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>($"{Ch8PropArt.Dir}/{model}.fbx");
+            if (asset == null)
+                return null;
+            var instance = (GameObject)PrefabUtility.InstantiatePrefab(asset, mount);
+            instance.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            foreach (var t in instance.GetComponentsInChildren<Transform>(true))
+            {
+                t.gameObject.layer = k_IgnoreRaycastLayer;
+                foreach (var c in t.GetComponents<Collider>())
+                    Object.DestroyImmediate(c);
+            }
+            return instance;
         }
 
         /// <summary>The Monkeys, with wings to beat (Chapter 7's way), and the King. High above, off until wanted. Solid on the ignored layer, not that anyone meets them.</summary>
@@ -552,7 +654,7 @@ namespace YBR.EditorTools
             Solid("Ground", Q(45f, 0f, -1f), new Vector3(104f, 1f, 160f), "Ch8_RedLand").layer = k_HouseLayer;
             Solid("TerraceFloor", Q(-15f, 7f, -1f), new Vector3(16f, 1f, 22f), "Ch8_RedStone").layer = k_HouseLayer;
             // The desert: a long way off and below, nobody walks on it. The rail keeps her from it.
-            Box("Desert", root, Q(-420f, 0f, -3f), new Vector3(800f, 1f, 900f), "Ch8_Sand", false);
+            Box("Desert", root, Q(-413.5f, 0f, -3f), new Vector3(813f, 1f, 900f), "Ch8_Sand", false);     // right up under the terrace's walls, so nothing shows through beside it
             Box("Road", root, Q(0f, -28f, 0.01f), new Vector3(4f, 0.02f, 56f), "Ch8_Road", false);
 
             // The castle: x -8..8, z 0..16, 8 high, the door south, the arch west.
@@ -678,9 +780,9 @@ namespace YBR.EditorTools
             glow.range = 8f;
             windowOn.SetActive(false);
             Set(director, "m_WindowLight", windowOn);
-            var door = Marker("HomeDoor", root, K(0f, -5.3f));     // below the doorstep's two steps (建模's SM_NewFarmhouse)
+            var door = Marker("HomeDoor", root, K(0f, -4.3f));     // just off the flat stone before the door (建模's SM_NewFarmhouse v2)
             Set(director, "m_HomeDoor", door);
-            Set(director, "m_GoIn", Spot("GoIn", root, K(0f, -5.3f, 1f), Ch8("ch8_prompt_home"), 2.2f, null));
+            Set(director, "m_GoIn", Spot("GoIn", root, K(0f, -4.3f, 1f), Ch8("ch8_prompt_home"), 2.2f, null));
 
             // The barn and the barnyard: the fence solid, a gap facing the house.
             Solid("Barn", K(19f, 6f), new Vector3(9f, 4.2f, 7f), "Ch8_Barn").layer = k_HouseLayer;
@@ -688,22 +790,43 @@ namespace YBR.EditorTools
             foreach (var (at, size) in new[] { (K(19f, -8f), new Vector3(12f, 1.1f, 0.14f)), (K(25f, -3f), new Vector3(0.14f, 1.1f, 10f)), (K(13f, 0f), new Vector3(0.14f, 1.1f, 4f)) })
                 Solid("Fence", at, size, "Ch8_Fence");
             Solid("Cow", K(19.6f, -4f), new Vector3(2.2f, 1.3f, 0.8f), "Ch8_Cow");
-            Solid("Stool", K(18.8f, -5.1f), new Vector3(0.36f, 0.36f, 0.36f), "Ch8_Fence");
+            var stool = Solid("Stool", K(18.8f, -5.1f), new Vector3(0.36f, 0.36f, 0.36f), "Ch8_Fence");
+            if (Ch8Prop("SM_Milking", root) is { } milking)
+            {
+                milking.transform.SetPositionAndRotation(K(18.8f, -5.1f), Quaternion.identity);     // the pail and the milk beside the stool
+                stool.GetComponent<Renderer>().enabled = false;
+            }
             Set(director, "m_BarnSpot", Marker("BarnSpot", root, K(15.5f, -5.6f)));
 
             // Her cabbages, south-west of the door, and the can.
+            // 建模's three kinds (docs/reviews/ch8-farm), one to a place, each turned its own way; boxes until they are in. Not solid.
+            var cabbageRandom = new System.Random(84);
             for (int x = 0; x < 6; x++)
                 for (int z = 0; z < 4; z++)
-                    Box("Cabbage", root, K(-11f + x * 0.95f, -13f + z * 1f, 0.16f), new Vector3(0.5f, 0.32f, 0.5f), "Ch8_Cabbage", false);
-            Set(director, "m_EmDoor", Marker("EmDoor", root, K(-1f, -5.3f)));
+                {
+                    var at = K(-11f + x * 0.95f, -13f + z * 1f);
+                    var cabbage = Ch8Prop("SM_Cabbage", root);
+                    if (cabbage == null)
+                    {
+                        Box("Cabbage", root, at + Vector3.up * 0.16f, new Vector3(0.5f, 0.32f, 0.5f), "Ch8_Cabbage", false);
+                        continue;
+                    }
+                    cabbage.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, (float)cabbageRandom.NextDouble() * 360f, 0f));
+                    int keep = cabbageRandom.Next(3);
+                    for (int k = 0; k < cabbage.transform.childCount; k++)
+                        cabbage.transform.GetChild(k).gameObject.SetActive(k == keep);
+                }
+            Set(director, "m_EmDoor", Marker("EmDoor", root, K(-1f, -4.3f)));
             Set(director, "m_EmCabbages", Marker("EmCabbages", root, K(-6f, -11f)));
 
             // Aunt Em, in the doorway until she comes out; Uncle Henry on his stool by the cow. Solid (capsule), kinematic.
             float henryHalf = ModelHalfHeight(k_HenryModelPath), emHalf = ModelHalfHeight("Assets/_Project/Art/Characters/Em/SK_Em.fbx");
             var henry = StoryFigure("Henry", root, K(18.2f, -5.8f, henryHalf), 90f, Color.gray, henryHalf, Color.gray, "Henry/SK_Henry", 1f, out _);
             var em = StoryFigure("Em", root, K(-1f, -2.4f, emHalf), 180f, Color.gray, emHalf, Color.gray, "Em/SK_Em", 1f, out _);
-            var can = Box("WateringCan", em, em.position + new Vector3(0.28f, -emHalf + 0.5f, 0.1f), new Vector3(0.2f, 0.25f, 0.3f), "Ch8_Can", false);
-            can.layer = k_IgnoreRaycastLayer;
+            if (Ch8Prop("SM_WateringCan", em) is { } wateringCan)
+                wateringCan.transform.position = em.position + new Vector3(0.28f, -emHalf, 0.1f);     // set down at her side till the clip comes
+            else
+                Box("WateringCan", em, em.position + new Vector3(0.28f, -emHalf + 0.5f, 0.1f), new Vector3(0.2f, 0.25f, 0.3f), "Ch8_Can", false).layer = k_IgnoreRaycastLayer;
             Set(director, "m_Henry", henry);
             Set(director, "m_Em", em);
             Interactable Talk(string name, Transform who, string prompt)
@@ -718,6 +841,120 @@ namespace YBR.EditorTools
             pat.transform.SetParent(toto, true);
             Set(director, "m_PatToto", pat);
             Set(director, "m_KansasPlace", root.gameObject);
+        }
+
+        /// <summary>
+        /// 建模's models in place of the boxes when they are in (docs/reviews/ch8-models/README.md): the farmhouse, the barn and its fence at the boxes' places, the balloon on its root with BalloonFill.
+        /// The boxes keep their colliders (the NavMesh is baked from them) and lose their looks; the door stone and the rain barrel get solid boxes of their own. The models carry no colliders.
+        /// </summary>
+        static void DressCh8(Ch8Director director)
+        {
+            GameObject Place(string model, Transform under, Vector3 at)
+            {
+                var asset = AssetDatabase.LoadAssetAtPath<GameObject>($"{Ch8PropArt.Dir}/{model}.fbx");
+                if (asset == null)
+                    return null;
+                var instance = (GameObject)PrefabUtility.InstantiatePrefab(asset, under);
+                instance.transform.SetPositionAndRotation(at, Quaternion.identity);
+                foreach (var c in instance.GetComponentsInChildren<Collider>(true))
+                    Object.DestroyImmediate(c);
+                return instance;
+            }
+            void Hide(Transform under, params string[] names)
+            {
+                foreach (var t in under.GetComponentsInChildren<Transform>(true))
+                    if (names.Contains(t.name) && t.TryGetComponent<Renderer>(out var r) && !t.GetComponentsInParent<Transform>(true).Any(p => p.name.StartsWith("SM_")))     // never the model's own parts of the same name
+                        r.enabled = false;
+            }
+
+            var kansas = GameObject.Find("Environment/Kansas")?.transform;
+            if (kansas != null)
+            {
+                var house = Place("SM_NewFarmhouse", kansas, Ch8Layout.K(0f, 0f));
+                if (house != null)
+                {
+                    Hide(kansas, "House", "Roof", "Door", "Dark", "Lit");
+                    // v2 (0f866953): a flat stone before the door, 0.27 high, out to z -4.0; a rain barrel off the south-west corner. Both solid, unseen boxes.
+                    Ch7Solid("DoorStone", kansas, Ch8Layout.K(0f, -3.75f), new Vector3(1.7f, 0.27f, 0.5f), "Ch8_NewBoards").GetComponent<Renderer>().enabled = false;
+                    Ch7Solid("RainBarrel", kansas, Ch8Layout.K(-4.48f, -2.75f), new Vector3(0.66f, 0.9f, 0.66f), "Ch8_NewBoards").GetComponent<Renderer>().enabled = false;
+                    Set(director, "m_HomeDoorLeaf", house.transform.Find("Door"));
+                    var glass = house.transform.Find("WindowGlass");
+                    if (glass != null)
+                        Set(director, "m_WindowGlass", glass.GetComponent<Renderer>());
+                    Set(director, "m_GlassLit", AssetDatabase.LoadAssetAtPath<Material>($"{Ch8PropArt.Dir}/Materials/K8_GlassLit.mat"));
+                }
+                if (Place("SM_Barn", kansas, Ch8Layout.K(19f, 6f)) != null)
+                    Hide(kansas, "Barn", "BarnRoof");
+                if (Place("SM_BarnFence", kansas, Ch8Layout.K(19f, 6f)) != null)
+                    Hide(kansas, "Fence");
+            }
+
+            // Glinda's castle, hall, ruby throne and terrace (docs/reviews/ch8-glinda): the walls' boxes stay as their colliders.
+            var quadling = GameObject.Find("Environment/Quadling")?.transform;
+            if (quadling != null)
+            {
+                var castle = Place("SM_GlindaCastle", quadling, Ch8Layout.Q(0f, 0f));
+                if (castle != null)
+                {
+                    Hide(quadling, "WallSouthL", "WallSouthR", "OverDoor", "WallNorth", "WallEast", "WallWestS", "WallWestN", "OverArch", "Roof", "TowerS", "TowerE");
+                    // The doors open into the hall: solid open or shut, a box on each that turns with it (ignored layer, so the NavMesh keeps the doorway).
+                    var leaves = new List<Object>();
+                    foreach (var (name, side) in new[] { ("DoorL", 1f), ("DoorR", -1f) })
+                    {
+                        var leaf = castle.transform.Find(name);
+                        if (leaf == null)
+                            continue;
+                        var box = leaf.gameObject.AddComponent<BoxCollider>();
+                        box.center = new Vector3(side * 0.99f, 1.97f, 0f);
+                        box.size = new Vector3(1.975f, 3.94f, 0.1f);
+                        leaf.gameObject.layer = k_IgnoreRaycastLayer;
+                        leaves.Add(leaf);
+                    }
+                    SetArray(director, "m_CastleDoors", leaves.ToArray());
+                }
+                if (Place("SM_GlindaHall", quadling, Ch8Layout.Q(0f, 0f)) is { } hall)
+                {
+                    foreach (var flame in new[] { "FlameW", "FlameE" })
+                        if (hall.transform.Find(flame) is { } fire)
+                        {
+                            var glow = new GameObject("Glow").AddComponent<Light>();
+                            glow.transform.SetParent(fire, false);
+                            glow.type = LightType.Point;
+                            glow.color = new Color(1f, 0.68f, 0.4f);
+                            glow.intensity = 3f;
+                            glow.range = 11f;
+                        }
+                    foreach (float x in new[] { -4.6f, 4.6f })
+                        Ch7Solid("TorchStand", quadling, Ch8Layout.Q(x, 14.85f), new Vector3(0.6f, 1.15f, 0.6f), "Ch8_RedDark").GetComponent<Renderer>().enabled = false;
+                }
+                if (Place("SM_GlindaThrone", quadling, Ch8Layout.Q(0f, 14.6f)) != null)
+                {
+                    Hide(quadling, "RubyThrone");
+                    Ch7Solid("DaisLow", quadling, Ch8Layout.Q(0f, 14.775f), new Vector3(5f, 0.175f, 2.45f), "Ch8_RedDark").GetComponent<Renderer>().enabled = false;
+                    Ch7Solid("DaisHigh", quadling, Ch8Layout.Q(0f, 14.925f), new Vector3(4f, 0.325f, 2.15f), "Ch8_RedDark").GetComponent<Renderer>().enabled = false;
+                }
+                if (Place("SM_GlindaTerrace", quadling, Ch8Layout.Q(0f, 0f)) != null)
+                    Hide(quadling, "TerraceFloor", "RailWest", "RailSouth", "RailNorth");
+            }
+
+            var balloon = GameObject.Find("Environment/EmeraldCity/Balloon")?.transform;
+            if (balloon != null)
+            {
+                var model = Place("SM_Balloon", balloon, balloon.position);
+                if (model != null)
+                {
+                    Hide(balloon, "Silk", "Basket", "Rope");
+                    // The book's fire is on the ground (the director's Fire), not in a brazier under the bag.
+                    foreach (var part in new[] { "Brazier", "Flame" })
+                        if (model.transform.Find(part) is { } brazier)
+                            brazier.gameObject.SetActive(false);
+                    var fill = balloon.gameObject.AddComponent<BalloonFill>();
+                    Set(director, "m_BalloonFill", fill);
+                    balloon.Find("BasketFloor").position = balloon.position + Vector3.up * 0.035f;
+                    foreach (var t in model.GetComponentsInChildren<Transform>(true))
+                        t.gameObject.layer = k_IgnoreRaycastLayer;
+                }
+            }
         }
 
         /// <summary>SK_DorothyStockings (美术流水线, 20bf2a93), when it is skinned to the same bones as the body she wears: the director swaps the mesh at home.</summary>
@@ -755,6 +992,8 @@ namespace YBR.EditorTools
             var names = new[] { "N8_Waiting", "N8_Brains", "N8_Heart", "N8_Courage", "N8_Trees", "N8_China", "N8_LionKing", "N8_HammerHeads", "N8_Scarecrow", "N8_Tin", "N8_Lion", "N8_Free", "N8_Shoes" };
             var art = names.Select(n => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Project/Art/Narration/{n}.png")).Where(t => t != null).Cast<Object>().ToArray();
             SetArray(director, "m_PageArt", art);
+            Set(director, "m_TheEndZh", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/UI/Lettering/LT_the_end_zh.png"));
+            Set(director, "m_TheEndEn", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/UI/Lettering/LT_the_end_en.png"));
         }
     }
 }

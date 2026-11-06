@@ -45,6 +45,7 @@
 | 8 | 缝绸子的桌子和三卷绸 `SM_SilkStrips`、奥兹的窗边椅子 | XVII | 否 | 桌 1.6×0.8×0.8；🟡 建模做完 `SM_SewTable`（工作台和裁缝工具，木头用第六章的 `City_EC_Wood`）、`SM_SilkStrips`（三条各一个物体，绸子用气球的暗花绸），椅子用第六章的 `EC2_OzChair`，QA 过，等 Unity 导入，见 `docs/reviews/ch8-sewing` |
 | 9 | 卷心菜田 `SM_Cabbage`（几种）、水壶 `SM_WateringCan`、挤奶凳和桶、奶牛（先找 CC0） | XXIV | 否 | 🟡 建模做完 `SM_Cabbage`（三种：结球紧、松叶、皱叶）、`SM_WateringCan`、`SM_Milking`（凳、桶、奶），QA 过，等 Unity 导入，见 `docs/reviews/ch8-farm`；奶牛：CC0 只有低多边形的，画风不配，建议走 Tripo（美术流水线定） |
 | 10 | 柴堆和火 `SM_WoodPile`（铁皮人劈的）、小猫 `SM_Kitten`（CC0 优先） | XVII | 否 | 🟡 建模做完 `SM_WoodPile`（58 块柴落成一堆，加劈柴墩和木屑）、`SM_Bonfire`（柴架、灰、炭火、石圈，火舌单独一个物体可闪动），QA 过，等 Unity 导入，见 `docs/reviews/ch8-farm`；小猫同奶牛，建议走 Tripo |
+| — | 奶牛、小猫 | XVII、XXIV | ART-310、311 | ⬜ CC0 画风不对；总指挥定 Tripo 额度先给女巫和葛琳达，两只先用灰盒：奶牛在牲口栏里不靠近她走的路，小猫只在广场人群边上露一下。四视图存着等额度 |
 
 奎德林的红地面、堪萨斯的草原地面由第八章代码生成。堪萨斯草用 `OzGrass` 的灰黄版，第八章先调。
 

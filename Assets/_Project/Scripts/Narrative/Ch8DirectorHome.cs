@@ -14,6 +14,29 @@ namespace YBR.Narrative
         [Header("Glinda's castle")]
         [SerializeField] Transform m_CastleDoor;
         [SerializeField] Transform m_GlindaStand;
+        [Tooltip("建模's castle doors, DoorL then DoorR, pivots on their hinges: they open into the hall, L at a negative turn, R positive. Empty with the graybox (an open doorway).")]
+        [SerializeField] Transform[] m_CastleDoors;
+
+        Quaternion[] m_CastleDoorsShut;
+
+        /// <summary>Open (85 degrees each way, against the doorway's sides) or shut, over <paramref name="seconds"/>; at once with 0.</summary>
+        IEnumerator CastleDoors(bool open, float seconds)
+        {
+            if (m_CastleDoors == null || m_CastleDoors.Length == 0)
+                yield break;
+            // Turned about the upright from however each came in shut (its parent stands square).
+            m_CastleDoorsShut ??= System.Array.ConvertAll(m_CastleDoors, d => d.localRotation);
+            for (int i = 0; i < m_CastleDoors.Length; i++)
+            {
+                var to = Quaternion.Euler(0f, open ? (i == 0 ? -85f : 85f) : 0f, 0f) * m_CastleDoorsShut[i];
+                if (seconds <= 0f)
+                    m_CastleDoors[i].localRotation = to;
+                else
+                    StartCoroutine(RotateLocal(m_CastleDoors[i], to, seconds));
+            }
+            if (seconds > 0f)
+                yield return new WaitForSeconds(seconds);
+        }
 
         [Header("The good-byes")]
         [Tooltip("The Lion, the Tin Woodman, the Scarecrow, Glinda.")]
@@ -31,6 +54,13 @@ namespace YBR.Narrative
         [SerializeField] Interactable m_TalkHenry;
         [SerializeField] Interactable m_PatToto;
         [SerializeField] Interactable m_GoIn;
+        [Tooltip("建模's farmhouse door leaf, its pivot on the hinge: it opens inward at a negative turn about y. Empty with the graybox.")]
+        [SerializeField] Transform m_HomeDoorLeaf;
+        [SerializeField] Renderer m_WindowGlass;
+        [SerializeField] Material m_GlassLit;
+        [Tooltip("GPT's lettering for the last page (ART-292); empty until it is in Art/UI/Lettering, and the word is set in type.")]
+        [SerializeField] Texture2D m_TheEndZh;
+        [SerializeField] Texture2D m_TheEndEn;
 
         void HookHome()
         {
@@ -62,6 +92,8 @@ namespace YBR.Narrative
             Mark(m_CastleDoor);
             yield return WaitWithHint(() => PlanarDistance(Player.position, m_CastleDoor.position) < 4f, L("ch8_hint_castle"));
             Unmark(m_CastleDoor);
+            StartCoroutine(CastleDoors(true, 2.4f));
+            AudioDirector.PlayAt("SFX-24", m_CastleDoor.position, 0.5f);
             yield return Musing(3f, (GuardGirlName, L("ch8_guard_girl")));
             m_Hud.SetObjective(L("ch8_obj_throne_ruby"));
             Mark(m_GlindaStand);
@@ -263,7 +295,11 @@ namespace YBR.Narrative
             m_Toto.Stay();
             yield return WalkHerTo(m_HomeDoor.position + Vector3.forward * 0.9f, 0.2f, 3f);
             AudioDirector.PlayAt("SFX-24", m_HomeDoor.position, 0.4f);
+            if (m_HomeDoorLeaf != null)
+                StartCoroutine(RotateLocal(m_HomeDoorLeaf, Quaternion.Euler(0f, -75f, 0f) * m_HomeDoorLeaf.localRotation, 1.2f));
             m_WindowLight.SetActive(true);
+            if (m_WindowGlass != null && m_GlassLit != null)
+                m_WindowGlass.sharedMaterial = m_GlassLit;
             yield return new WaitForSeconds(2.2f);
             yield return m_Hud.FadeTo(1f, 3.2f);
         }
@@ -284,7 +320,7 @@ namespace YBR.Narrative
         {
             Music("MUS-81", "MUS-74", 2f);
             yield return Pages(("ch8_page_epi_sc", "N8_Scarecrow"), ("ch8_page_epi_tin", "N8_Tin"), ("ch8_page_epi_lion", "N8_Lion"), ("ch8_page_epi_free", "N8_Free"), ("ch8_page_epi_shoes", "N8_Shoes"));
-            yield return Ch8Ending.Run(this, m_Hud);
+            yield return Ch8Ending.Run(this, m_Hud, m_TheEndZh, m_TheEndEn);
             GameSettings.CompleteChapter(8);
             Sound?.PlayMusic(null, 1.5f);
             MainMenu.ShowTitleNext();
@@ -300,7 +336,7 @@ namespace YBR.Narrative
     {
         static readonly string[] k_Lines = { "ch8_end_thanks", "ch8_end_book", "ch8_end_made", "ch8_end_with", "ch8_end_music" };
 
-        public static IEnumerator Run(MonoBehaviour host, Hud hud)
+        public static IEnumerator Run(MonoBehaviour host, Hud hud, Texture2D theEndZh, Texture2D theEndEn)
         {
             var canvasGo = new GameObject("Ch8Ending");
             var canvas = canvasGo.AddComponent<Canvas>();
@@ -341,7 +377,18 @@ namespace YBR.Narrative
             foreach (var id in Emeralds.Hidden)
                 if (Emeralds.IsFound(id))
                     found++;
-            Line(Text("ch8_end_title"), 300f, 96f, 1f);
+            bool chinese = UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocale?.Identifier.Code.StartsWith("zh") ?? true;
+            var lettering = chinese ? theEndZh : theEndEn;
+            if (lettering != null)
+            {
+                var word = new GameObject("TheEnd").AddComponent<RawImage>();
+                word.transform.SetParent(canvasGo.transform, false);
+                word.texture = lettering;
+                word.rectTransform.sizeDelta = new Vector2(lettering.width * 0.75f, lettering.height * 0.75f);
+                word.rectTransform.anchoredPosition = new Vector2(0f, 300f);
+            }
+            else
+                Line(Text("ch8_end_title"), 300f, 96f, 1f);
             Line(string.Format(Text("ch8_end_emeralds"), found, Emeralds.Hidden.Length, Emeralds.Count), 150f, 38f, 1f);
             float y = 40f;
             foreach (var key in k_Lines)

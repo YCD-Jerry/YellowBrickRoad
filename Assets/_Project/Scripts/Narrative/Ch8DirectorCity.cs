@@ -56,6 +56,8 @@ namespace YBR.Narrative
         [SerializeField] Transform m_SewTableSide;
         [SerializeField] Transform m_Balloon;
         [SerializeField] Transform m_BalloonBag;
+        [Tooltip("建模's SM_Balloon: its blend shapes take the silk from the ground to full. Empty with the graybox, which is squashed instead.")]
+        [SerializeField] BalloonFill m_BalloonFill;
         [SerializeField] GameObject m_BalloonTether;
         [SerializeField] GameObject m_Fire;
         [SerializeField] Transform m_BasketFloor;
@@ -529,8 +531,7 @@ namespace YBR.Narrative
             m_Oz.position = at + new Vector3(0f, 0f, -1.9f);
             m_Oz.rotation = Quaternion.identity;
             m_Balloon.gameObject.SetActive(true);
-            m_BalloonBag.localScale = new Vector3(1f, 0.08f, 1f);
-            m_BalloonBag.localPosition = new Vector3(0f, 0.3f, 0f);
+            FillTheBag(0f);
             m_Fire.SetActive(true);
             CrowdTo(Stage.Balloon);
             yield return m_Hud.FadeTo(0f, 1.4f);
@@ -538,9 +539,7 @@ namespace YBR.Narrative
             Effect("SFX-113", "SFX-18", at, 0.6f);
             for (float t = 0f; t < 8f; t += Time.deltaTime)
             {
-                float k = Mathf.SmoothStep(0f, 1f, t / 8f);
-                m_BalloonBag.localScale = new Vector3(1f, Mathf.Lerp(0.08f, 1f, k), 1f);
-                m_BalloonBag.localPosition = new Vector3(0f, Mathf.Lerp(0.3f, 6.2f, k), 0f);
+                FillTheBag(Mathf.SmoothStep(0f, 1f, t / 8f));
                 yield return null;
             }
             m_Fire.SetActive(false);
@@ -586,6 +585,18 @@ namespace YBR.Narrative
             m_Oz.gameObject.SetActive(false);
             m_Balloon.gameObject.SetActive(false);
             yield return Pages(("ch8_page_last", null));
+        }
+
+        /// <summary>0 the silk laid out on the ground, 1 full (建模's blend shapes; the graybox bag is squashed instead).</summary>
+        void FillTheBag(float k)
+        {
+            if (m_BalloonFill != null)
+            {
+                m_BalloonFill.Fill = k;
+                return;
+            }
+            m_BalloonBag.localScale = new Vector3(1f, Mathf.Lerp(0.08f, 1f, k), 1f);
+            m_BalloonBag.localPosition = new Vector3(0f, Mathf.Lerp(0.3f, 6.2f, k), 0f);
         }
 
         IEnumerator TheBalloonGoes()
