@@ -1,0 +1,666 @@
+fileFormatVersion: 2
+guid: 689e376163b856b4089b06d708f28306
+ModelImporter:
+  serializedVersion: 24300
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EC_Gold
+    second: {fileID: 2100000, guid: d8dc4f46985c9a84e8278b5c67b73c37, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: EC_Wood
+    second: {fileID: 2100000, guid: cf333bfd8eb678948ac9f3239c098bc0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: F8_Ash
+    second: {fileID: 2100000, guid: a2d12efca2b89874c86375db2cafd186, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: F8_Bark
+    second: {fileID: 2100000, guid: c32fcfc2f8c00db4b9d2677db130a098, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: F8_Cabbage
+    second: {fileID: 2100000, guid: c636b956a56cc954d9e82f6b876c4941, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: F8_CabbageDark
+    second: {fileID: 2100000, guid: fcc22a36b9df11b46870ac5e1fabb722, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: F8_CabbagePale
+    second: {fileID: 2100000, guid: 5b6d19d2fe28d464897ca34a1915c907, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: F8_Char
+    second: {fileID: 2100000, guid: 5323a6850a7199942a99a5f8154eb67c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: F8_Ember
+    second: {fileID: 2100000, guid: a5e617008d6099b4d9f009ffe1309fb7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: F8_EndGrain
+    second: {fileID: 2100000, guid: bcefc63fc718f9240acf120c2f314d27, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: F8_Flame
+    second: {fileID: 2100000, guid: 45dd1fa21933b1b4ea36a6dcc72139a2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: F8_Milk
+    second: {fileID: 2100000, guid: a9aa5cbe0379a8f41ae15847ef3fbbdd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: F8_Rib
+    second: {fileID: 2100000, guid: ef7b6e610ec2fa8498f8e19c48540a25, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: F8_Soil
+    second: {fileID: 2100000, guid: 763fab2ad3bf4dd4981d71e90828f715, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: F8_Split
+    second: {fileID: 2100000, guid: 5eb6405f6caafec49b13c95c83df939b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: F8_Stone
+    second: {fileID: 2100000, guid: aa7ca33d3190f034393179ce8ba0795c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: F8_TinDark
+    second: {fileID: 2100000, guid: d191daab420230e41ad0c34d4acd3b75, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: G8_Banner
+    second: {fileID: 2100000, guid: 4c343ec5ee2260f4886cfb8883b28893, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: G8_Carpet
+    second: {fileID: 2100000, guid: 778bca894faa8ae439f87e6dbd5aad79, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: G8_Coffer
+    second: {fileID: 2100000, guid: 2a07c6554f9f33e458cdb4176f2a92ec, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: G8_Dark
+    second: {fileID: 2100000, guid: 664fe592cdc1f514285b97476cdb5625, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: G8_Door
+    second: {fileID: 2100000, guid: f2f3e050576b57b41848b37f6b4d74e6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: G8_Flame
+    second: {fileID: 2100000, guid: d0c3f1f348ba25242be6cbb4ce7ff45d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: G8_Gold
+    second: {fileID: 2100000, guid: 48890e8c68af1804ebc05e106a314acb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: G8_Inlay
+    second: {fileID: 2100000, guid: 23c0acefad1e57746a4ff143f0d425a7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: G8_Iron
+    second: {fileID: 2100000, guid: 4d327e351aeab12449d2c278f518a0d6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: G8_Marble_A
+    second: {fileID: 2100000, guid: 26f2552a3c6849847800ad4e84393fb6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: G8_Marble_B
+    second: {fileID: 2100000, guid: e199827e780cc5b41b3ff9510f5e8581, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: G8_Mortar
+    second: {fileID: 2100000, guid: 2551526d9e5dd87408e4584437dc0cec, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: G8_Recess
+    second: {fileID: 2100000, guid: 249440c6d135f61438909a908a3b00e6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: G8_Roof
+    second: {fileID: 2100000, guid: e2b0ab335fb8279468044efb86c1accc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: G8_Ruby
+    second: {fileID: 2100000, guid: 206a934638653b741a7e5125278c3a57, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: G8_Stone_A
+    second: {fileID: 2100000, guid: 89743f740dec44c4db3186754ed2245c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: G8_Stone_B
+    second: {fileID: 2100000, guid: eaa6ad85ca940e547adead15502aea55, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: G8_Stone_C
+    second: {fileID: 2100000, guid: 308a3978cd924914bad970f4fc4875aa, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: G8_Trim
+    second: {fileID: 2100000, guid: 04000ee5ebc1fb94e8b019c29a1bda22, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: G8_Velvet
+    second: {fileID: 2100000, guid: 9b53b9977ecdb7545874a22884deb80d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GF8_Cork
+    second: {fileID: 2100000, guid: 6d4d01ba7a74d2147b2f92e707d9a301, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GF8_Courage
+    second: {fileID: 2100000, guid: e74fbba7b8e1607458852c3a36d609b4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GF8_Enamel
+    second: {fileID: 2100000, guid: b09e8fefca6099d4f958f251a1954242, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GF8_Glass
+    second: {fileID: 2100000, guid: d2af305faa5dbb64097a12612149f172, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GF8_Gold
+    second: {fileID: 2100000, guid: 3d3477a3f695c0949bd1c18067595044, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GF8_PinBlack
+    second: {fileID: 2100000, guid: f8b0e945a01f73b4ab8beb6ac62f1176, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GF8_PinBlue
+    second: {fileID: 2100000, guid: 5f1119141ff571d4cb4276a9cdd16922, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GF8_PinRed
+    second: {fileID: 2100000, guid: 18aa51681544b2546b2a4e004eea5689, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GF8_PinWhite
+    second: {fileID: 2100000, guid: b9b292e204024d7458d5ce9702ea0365, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GF8_Solder
+    second: {fileID: 2100000, guid: 37d3311c81134b448b34e7a131b4f1e0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GF8_Steel
+    second: {fileID: 2100000, guid: e36290ee0a7dee2438310407c2ca13eb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: GF8_Tin
+    second: {fileID: 2100000, guid: 627a61594e425cc428ad532f7aafdba9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: K8_BarnRed
+    second: {fileID: 2100000, guid: f915ffe536ee5284c85d6bb3fd85db43, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: K8_BarnTrim
+    second: {fileID: 2100000, guid: 69fb1b90909e0ad4d913eaf094313dfd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: K8_Clapboard
+    second: {fileID: 2100000, guid: a6704fe79648670409bc364456e551cf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: K8_Dark
+    second: {fileID: 2100000, guid: df28ee6c463d8f642960b7956150121d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: K8_Deck
+    second: {fileID: 2100000, guid: 0680d1b44e233944b8cfce264c1aa139, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: K8_Door
+    second: {fileID: 2100000, guid: 8f7daa554d34afa479b66c912527c525, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: K8_Fence
+    second: {fileID: 2100000, guid: 940d8080b6638dd4989807beb862746c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: K8_Glass
+    second: {fileID: 2100000, guid: a3a333c875a710a4d90ceb7e90b5b6c0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: K8_Inside
+    second: {fileID: 2100000, guid: e890a373a5306c04c9378cad7c67ed3e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: K8_Iron
+    second: {fileID: 2100000, guid: 03483b910541290499d6fae6c5b1cc01, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: K8_Shingle
+    second: {fileID: 2100000, guid: 070e7dd1ac530ce4f9f8c17bc2d3273c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: K8_Stone
+    second: {fileID: 2100000, guid: 360cc6bf210eff04b868918b24e0cf47, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: K8_Tin
+    second: {fileID: 2100000, guid: 586b11918744e5d459118d57e12a7b2d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: K8_Trim
+    second: {fileID: 2100000, guid: baf70530f8c7d8041ac404a324b6214d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_BalloonGold
+    second: {fileID: 2100000, guid: eaf009f8e1a5c6c4995c1a2436e141cd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_BasketBand
+    second: {fileID: 2100000, guid: 978b46c072d957444818729519fba74b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_BrazierIron
+    second: {fileID: 2100000, guid: b2508c1ad3fd5e74589c2d22b1855e93, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Coal
+    second: {fileID: 2100000, guid: 5991011c9c46d5f42911d6ad69007bd4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Emerald
+    second: {fileID: 2100000, guid: bc19173c1cff2f64fbc3a46cfc9e2f88, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Flame
+    second: {fileID: 2100000, guid: 587d999a2cf41b847a4af83f6b5a2123, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Rope
+    second: {fileID: 2100000, guid: 6ca1aea165b08c846bf9cb964b3c31b7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Silk_Dark
+    second: {fileID: 2100000, guid: 9ccb886c16de99f44a50493ff716414e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Silk_Emerald
+    second: {fileID: 2100000, guid: 7ffb3a9cc47eff349af8dc1b389ec685, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Silk_Light
+    second: {fileID: 2100000, guid: fe15a1c6beffbe3429fc011887294e97, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Wicker
+    second: {fileID: 2100000, guid: cff2ec73e2365ee40a6bee6ea64bc857, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: S8_Chalk
+    second: {fileID: 2100000, guid: 423848475bc314a49a80462609be0d94, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: S8_Cushion
+    second: {fileID: 2100000, guid: 29edbdf11ce410f48b4d907d80037d21, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: S8_Leaf
+    second: {fileID: 2100000, guid: b6a6bb667fe56a24887e9cde4f2d0586, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: S8_Tape
+    second: {fileID: 2100000, guid: 69c4db4730f71b04f9005fdd410e1849, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: S8_ThreadDark
+    second: {fileID: 2100000, guid: 91563cd9de1082043bb968cc590e0735, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: S8_ThreadLight
+    second: {fileID: 2100000, guid: 35935908ffc50d74b8021764fa982a65, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: T8_Brass
+    second: {fileID: 2100000, guid: 82e59ac0b8a10ef48a9446b4e5bc2d59, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: T8_Cheek
+    second: {fileID: 2100000, guid: 2f5be362a1b530743a9d569ac2c95bf4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: T8_Cord
+    second: {fileID: 2100000, guid: 3878bbc9190011c4581a878ffeb7f527, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: T8_Cotton
+    second: {fileID: 2100000, guid: e54ad68f5165b874c9fb600911e3dba6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: T8_Cream
+    second: {fileID: 2100000, guid: b2cfe5b1bbf9d4f4bb0fc30fdb24e876, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: T8_DressDark
+    second: {fileID: 2100000, guid: 50cdb4a0999a8884d930aa740141e38b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: T8_DressGreen
+    second: {fileID: 2100000, guid: 3765810f77b24684bb43847f1420bc90, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: T8_Eye
+    second: {fileID: 2100000, guid: 9d0db58c247676344b261e04173a18c9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: T8_Flame
+    second: {fileID: 2100000, guid: 564020b614a9d0149b4ff0bff3781184, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: T8_Fleece
+    second: {fileID: 2100000, guid: f4048978ee5143b48bfeb429478f5098, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: T8_FlowerHeart
+    second: {fileID: 2100000, guid: bbf818e2a8497c04e90a1bcfae824063, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: T8_Gold
+    second: {fileID: 2100000, guid: bddeb7074e12b044b873b753e249acfe, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: T8_Hair
+    second: {fileID: 2100000, guid: 203ba023ffffe6f49ba085af6d1e1e01, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: T8_Hide
+    second: {fileID: 2100000, guid: e0d39eeca7b181a4b89f823e3efd2b15, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: T8_HideDark
+    second: {fileID: 2100000, guid: 5527353cc8d37fb488bbd7aaf3682012, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: T8_HideRed
+    second: {fileID: 2100000, guid: 4b18d4b2ee0961a458e28d9a76783d2d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: T8_Horn
+    second: {fileID: 2100000, guid: dde1d364154c6e14eaa783caf23f692f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: T8_Ink
+    second: {fileID: 2100000, guid: 162dad18f494c9e478a811de428f683c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: T8_Iron
+    second: {fileID: 2100000, guid: 86f5cc3054d8d1649a24b6bce12dd51f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: T8_Leaf
+    second: {fileID: 2100000, guid: b385dc3f056012f4ab961610a8fb1ecd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: T8_Lips
+    second: {fileID: 2100000, guid: c044412ed7fe39a42b0767c3f31a76a4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: T8_Mask
+    second: {fileID: 2100000, guid: d856a77649395a94a945e897db2c33d0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: T8_Paper
+    second: {fileID: 2100000, guid: 28a4394a355690a4382fc2400d763ad7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: T8_Petal
+    second: {fileID: 2100000, guid: 7fdf2ae0478672245b0b852008876cbc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: T8_PetalPink
+    second: {fileID: 2100000, guid: 159d6365d8431c141b87577f8d5a7624, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: T8_Ribbon
+    second: {fileID: 2100000, guid: 9c2fb6bc44e84104aac0dccf198c096a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: T8_Thread
+    second: {fileID: 2100000, guid: 391b82b9f17da90419674ca33f84630a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: T8_White
+    second: {fileID: 2100000, guid: 579e8e98122795b45bbcc46083703e0a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: T8_Wood
+    second: {fileID: 2100000, guid: c61c3dbc0d561194f88d5e9a51ce3e76, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: T8_WoodDark
+    second: {fileID: 2100000, guid: ff4166d6fb0906f4592b38b21522d2a8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: T8_WoodMid
+    second: {fileID: 2100000, guid: 6d801f0f5cfa70a4d9a1303ddc895f97, type: 2}
+  materials:
+    materialImportMode: 1
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+    searchTexturesGlobally: 0
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 0
+    importLights: 0
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+  referencedClips: []
+  importAnimation: 0
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 2
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
