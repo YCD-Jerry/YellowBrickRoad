@@ -1428,6 +1428,8 @@ namespace YBR.UI
         }
 
         // Skip mode switched on with a real fade under way or held: it ends up as the number too, before this frame draws.
+        CanvasGroup m_Whole;
+
         void LateUpdate()
         {
             if (GameSettings.StorySkip && m_Fade != null && m_Fade.alpha > 0f)
@@ -1435,7 +1437,22 @@ namespace YBR.UI
                 m_ModeFade = m_Fade.alpha;
                 m_Fade.alpha = 0f;
             }
+            // The map or achievements page is up over the game (N-181): the objective, the key hints and the rest stay out of its way.
+            bool covered = ChapterFlow.MapOverlayOpen;
+            if (covered == m_Covered)
+                return;
+            m_Covered = covered;
+            if (m_Whole == null)
+            {
+                var canvas = GetComponentInParent<Canvas>(true);
+                var holder = canvas != null ? canvas.rootCanvas.gameObject : gameObject;
+                if (!holder.TryGetComponent(out m_Whole))
+                    m_Whole = holder.AddComponent<CanvasGroup>();
+            }
+            m_Whole.alpha = covered ? 0f : 1f;
         }
+
+        bool m_Covered;
 
         static IEnumerator FadeGroup(CanvasGroup group, float target, float seconds)
         {

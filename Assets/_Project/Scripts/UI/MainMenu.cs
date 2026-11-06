@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using TMPro;
 using UnityEngine.UI;
 using YBR.Core;
 
@@ -290,9 +291,10 @@ namespace YBR.UI
                 if (has)
                     done++;
                 ShowAchievementRow(i, has || GameSettings.DeveloperMode);
-                ShowClaim(i, has);
-                m_AchievementRows[i].alpha = has ? 1f : 0.62f;
+                ShowEmeraldOnRow(i, has);
+                m_AchievementRows[i].alpha = has ? 1f : 0.38f;     // not earned: the whole row greyed
             }
+            EnsureCloseMark();
             int total = done, all = count;
             int emeralds = Emeralds.Count;
             if (m_AchievementCount != null)
@@ -305,25 +307,78 @@ namespace YBR.UI
                 page.localScale = Vector3.one * Mathf.Min(1f, screen.rect.width / 1840f, screen.rect.height / 1060f);
         }
 
-        /// <summary>Each hidden stone by its place in the count, and whether she has it (N-158, the user: 「标你捡到过第几颗翡翠」).</summary>
+        /// <summary>
+        /// One row of stones under the achievements, no words (N-181): the hidden ones in their order (emerald_order_N), then one for each
+        /// achievement; what she has shines, the rest are dim. Built here, so no chapter needs rebuilding for it.
+        /// </summary>
         void ShowEmeraldSlots()
         {
-            if (m_EmeraldSlots == null)
+            if (m_EmeraldSlots != null)
+                foreach (var old in m_EmeraldSlots)
+                    if (old != null)
+                        old.gameObject.SetActive(false);
+            var page = ((RectTransform)m_Achievements.transform).Find("Page");
+            if (page == null)
                 return;
-            for (int i = 0; i < m_EmeraldSlots.Length && i < Emeralds.Hidden.Length; i++)
+            int hidden = Emeralds.Hidden.Length, total = hidden + m_AchievementIds.Length;
+            var row = page.Find("EmeraldRow") as RectTransform;
+            if (row == null)
             {
-                bool found = Emeralds.IsFound(Emeralds.Hidden[i]);
-                var slot = m_EmeraldSlots[i];
-                slot.alpha = found ? 1f : 0.62f;
-                m_EmeraldStates[i].Set(Loc.Get(Loc.UI, found ? "emerald_state_found" : "ach_locked"));
-                var stone = slot.transform.Find("Emerald");
-                if (stone == null)
-                    stone = Stone(slot.transform, new Vector2(22f, 0f));
-                // A found stone shines; the one still out there is only its outline's ghost.
-                if (!stone.TryGetComponent<CanvasGroup>(out var look))
-                    look = stone.gameObject.AddComponent<CanvasGroup>();
-                look.alpha = found ? 1f : 0.2f;
+                row = new GameObject("EmeraldRow", typeof(RectTransform)).GetComponent<RectTransform>();
+                row.SetParent(page, false);
+                row.anchorMin = row.anchorMax = new Vector2(0.5f, 1f);
+                row.sizeDelta = new Vector2(1700f, 70f);
+                row.anchoredPosition = new Vector2(0f, -940f);
+                const float step = 84f;
+                for (int i = 0; i < total; i++)
+                {
+                    var stone = Stone(row, Vector2.zero);
+                    stone.anchorMin = stone.anchorMax = new Vector2(0.5f, 0.5f);
+                    stone.anchoredPosition = new Vector2((i - (total - 1) / 2f) * step, 0f);
+                    stone.name = "Stone " + i;
+                    stone.gameObject.AddComponent<CanvasGroup>();
+                }
             }
+            for (int i = 0; i < total && i < row.childCount; i++)
+            {
+                bool has = i < hidden ? Emeralds.IsFound(Emeralds.Hidden[i]) : Emeralds.IsClaimed(m_AchievementIds[i - hidden]);
+                row.GetChild(i).GetComponent<CanvasGroup>().alpha = has ? 1f : 0.2f;
+            }
+        }
+
+        /// <summary>The ✕ in the top-right corner (N-181): where the Back lettering was. It uses the page's own font, and × if that has no ✕.</summary>
+        void EnsureCloseMark()
+        {
+            if (m_AchievementsBack != null)
+                m_AchievementsBack.gameObject.SetActive(false);
+            var page = ((RectTransform)m_Achievements.transform).Find("Page");
+            if (page == null || page.Find("Close") != null || m_AchievementCount == null)
+                return;
+            var font = m_AchievementCount.Text.font;
+            var go = new GameObject("Close", typeof(RectTransform), typeof(TextMeshProUGUI), typeof(Button));
+            var rect = (RectTransform)go.transform;
+            rect.SetParent(page, false);
+            rect.anchorMin = rect.anchorMax = new Vector2(1f, 1f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.sizeDelta = new Vector2(84f, 84f);
+            rect.anchoredPosition = new Vector2(-62f, -62f);
+            var text = go.GetComponent<TextMeshProUGUI>();
+            text.font = font;
+            text.text = font != null && font.HasCharacter('✕') ? "✕" : "×";
+            text.fontSize = 56f;
+            text.alignment = TextAlignmentOptions.Center;
+            text.color = new Color(0.97f, 0.93f, 0.85f);
+            var button = go.GetComponent<Button>();
+            button.targetGraphic = text;
+            button.transition = Selectable.Transition.None;
+            go.AddComponent<HoverGrow>();
+            button.onClick.AddListener(() =>
+            {
+                if (m_Overlay)
+                    ChapterFlow.CloseMapOverlay();
+                else
+                    Go(m_Title);
+            });
         }
 
         /// <summary>The still stone beside a claimed achievement or in an emerald's slot.</summary>
@@ -345,30 +400,20 @@ namespace YBR.UI
         /// The row's right-hand word (N-89): not yet; Claim, which gives her an emerald; or Claimed, with the stone beside it. The word
         /// is the button, as every button here is words only; made here, so the menu needn't be rebuilt.
         /// </summary>
-        void ShowClaim(int row, bool has)
+        void ShowEmeraldOnRow(int row, bool has)
         {
-            string id = m_AchievementIds[row];
-            bool claimed = Emeralds.IsClaimed(id);
+            // No words on the right any more (N-181): a bright stone for one earned, nothing for one not (the row is grey).
             var state = m_AchievementStates[row];
-            state.Set(Loc.Get(Loc.UI, !has ? "ach_locked" : claimed ? "ach_claimed" : "ach_claim"));
-            state.Text.raycastTarget = has && !claimed;
-            if (!state.TryGetComponent<Button>(out var button))
+            state.gameObject.SetActive(false);
+            var holder = m_AchievementRows[row].transform;
+            var stone = holder.Find("Emerald") as RectTransform;
+            if (stone == null)
             {
-                button = state.gameObject.AddComponent<Button>();
-                button.targetGraphic = state.Text;
-                button.transition = Selectable.Transition.None;
-                state.gameObject.AddComponent<HoverGrow>();
-                button.onClick.AddListener(() =>
-                {
-                    if (!Emeralds.Claim(id))
-                        return;
-                    YBR.Audio.AudioDirector.PlayFlat("UI-02", 0.7f);
-                    RefreshAchievements();
-                });
+                stone = Stone(holder, Vector2.zero);
+                stone.anchorMin = stone.anchorMax = new Vector2(1f, 0.5f);
+                stone.anchoredPosition = new Vector2(-50f, 0f);
             }
-            button.interactable = has && !claimed;
-            if (claimed && state.transform.Find("Emerald") == null)
-                Stone(state.transform, new Vector2(-24f, 0f));
+            stone.gameObject.SetActive(has);
         }
 
         /// <summary>

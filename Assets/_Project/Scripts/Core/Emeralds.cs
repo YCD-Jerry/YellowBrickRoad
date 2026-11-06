@@ -40,20 +40,36 @@ namespace YBR.Core
             }
         }
 
+        /// <summary>Reads what is saved (and gives the old achievements their emeralds) now.</summary>
+        public static void Prepare() => EnsureLoaded();
+
         public static bool IsClaimed(string achievement)
         {
             EnsureLoaded();
             return s_Claimed.Contains(achievement);
         }
 
-        /// <summary>An achievement's emerald, from its page; false if it isn't earned or was claimed already.</summary>
+        /// <summary>
+        /// An achievement's emerald, given the moment it is earned (N-181, the user: no more Claim button); false if it isn't earned or
+        /// was given already. Anything earned before and never given is given at load (EnsureLoaded), without a sound.
+        /// </summary>
         public static bool Claim(string achievement)
         {
             EnsureLoaded();
             if (!GameSettings.HasAchievement(achievement) || !s_Claimed.Add(achievement))
                 return false;
             Store();
+            PlayGainSound();
             return true;
+        }
+
+        /// <summary>The reward sound for every emerald gained: UI-EMERALD once the audio session has made it, UI-02 in its place until then.</summary>
+        public const string k_GainSound = "UI-EMERALD", k_GainSoundStandIn = "UI-02";
+
+        static void PlayGainSound()
+        {
+            string key = YBR.Audio.AudioDirector.Has(k_GainSound) ? k_GainSound : k_GainSoundStandIn;
+            YBR.Audio.AudioDirector.PlayFlat(key, 0.7f);
         }
 
         public static bool IsFound(string id)
@@ -88,6 +104,13 @@ namespace YBR.Core
             s_Loaded = true;
             s_Claimed.UnionWith(PlayerPrefs.GetString(k_Claimed, "").Split(',', StringSplitOptions.RemoveEmptyEntries));
             s_Found.UnionWith(PlayerPrefs.GetString(k_Found, "").Split(',', StringSplitOptions.RemoveEmptyEntries));
+            // Earned on an older save and never claimed: given now (N-181).
+            bool added = false;
+            foreach (var entry in Achievements.All)
+                if (GameSettings.HasAchievement(entry.Id) && s_Claimed.Add(entry.Id))
+                    added = true;
+            if (added)
+                Store();
         }
 
         static void Store()

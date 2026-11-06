@@ -124,8 +124,10 @@ namespace YBR.Core
             string key = "ybr.ach." + id;
             if (PlayerPrefs.GetInt(key, 0) == 1)
                 return false;
+            Emeralds.Prepare();     // loaded (and the old ones backfilled) before this one is saved, so this one still counts as new
             PlayerPrefs.SetInt(key, 1);
             PlayerPrefs.Save();
+            Emeralds.Claim(id);     // an emerald with each achievement, at once (N-181)
             return true;
         }
 
