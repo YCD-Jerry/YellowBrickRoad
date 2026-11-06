@@ -1,0 +1,6 @@
+zh_short: rows 1 lineFoot(screen) 176 lineTop 214 nameTop 274 prompt 336
+zh_two: rows 2 lineFoot(screen) 138 lineTop 214 nameTop 274 prompt 336
+zh_long: rows 3 lineFoot(screen) 138 lineTop 252 nameTop 312 prompt 374
+en_short: rows 1 lineFoot(screen) 174 lineTop 214 nameTop 274 prompt 336
+en_long: rows 5 lineFoot(screen) 100 lineTop 299 nameTop 359 prompt 421
+zh_narr: rows 1 lineFoot(screen) 176 lineTop 214 nameTop 214 prompt 276

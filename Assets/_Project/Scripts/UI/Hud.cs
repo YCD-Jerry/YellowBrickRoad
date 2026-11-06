@@ -232,6 +232,8 @@ namespace YBR.UI
             LayOutCardForAllLanguages();
             FitStoryText(m_ObjectiveGroup, m_TutorialGroup, m_LineText.Text, m_NarrationBody.Text);
             LayOutSubtitle();
+            m_PromptHome = ((RectTransform)m_PromptGroup.transform).anchoredPosition;
+            m_TutorialHome = ((RectTransform)m_TutorialGroup.transform).anchoredPosition;
             gameObject.AddComponent<ObjectiveGuide>().Bind(this);
             gameObject.AddComponent<BagNotice>().Bind(this);
             gameObject.AddComponent<HudStatus>().Bind(this);
@@ -239,8 +241,15 @@ namespace YBR.UI
 
         // The subtitle after Genshin's (N-163, docs/reviews/genshin-dialogue-20261106.md): a name, a thin line, the words, all centred,
         // with a faint shade and no block. The words stay one size and it grows upward, so a long English line just takes another row.
-        const float k_LineWidth = 1240f, k_LineFoot = 58f, k_LineToRule = 12f, k_RuleToName = 4f, k_NameHeight = 42f, k_ShadeAbove = 58f;
+        // N-204 (the user: fix it in one place, and only a very long line moves it up for a while, as Genshin does): the
+        // words hang from one height, their first row about 16% up the screen, with room under it for two Chinese rows or
+        // three English ones; only a longer line lifts the whole block, and the next line comes back down.
+        const float k_LineWidth = 1240f, k_TextTop = 214f, k_LineToRule = 12f, k_RuleToName = 4f, k_NameHeight = 42f, k_ShadeAbove = 58f, k_ShadeBelow = 44f;
+        const int k_ChineseRows = 2, k_EnglishRows = 3;
         const float k_RuleWidth = 1100f, k_ShadeWidth = 1800f, k_ShadeAlpha = 0.58f;
+        const float k_OverSubtitle = 34f;     // while a line shows, the F prompt and the hint stand at least this far over its top
+        float m_SubtitleTop, m_SubtitleSeen = float.NegativeInfinity, m_OverSubtitleLift;
+        Vector2 m_PromptHome, m_TutorialHome;
         static readonly Color k_RuleColor = new(0.95f, 0.82f, 0.55f, 0.85f);
         static Texture2D s_RuleFade;
         RectTransform m_Rule;
@@ -288,28 +297,54 @@ namespace YBR.UI
             rule.raycastTarget = false;
         }
 
-        /// <summary>Everything stands on the line's height; a line with nobody saying it has no name and no rule.</summary>
+        /// <summary>
+        /// The words hang from k_TextTop, the rule and the name over them, so a short line and a two-row one stand in the
+        /// same place; a line longer than the rows kept for it lifts everything by what it needs more. A line with nobody
+        /// saying it has no name and no rule. Heights are the screen's; the shade's children stand on the shade's foot.
+        /// </summary>
         void FitSubtitleBand(string text, bool named)
         {
             if (string.IsNullOrEmpty(text))
                 text = " ";
             var line = m_LineText.Text;
             float need = line.GetPreferredValues(text, k_LineWidth, 0f).y;
+            float row = line.GetPreferredValues("字", k_LineWidth, 0f).y;
+            bool chinese = false;
+            foreach (char c in text)
+                chinese |= c >= '\u3000';     // CJK punctuation and characters start here
+            float kept = row * (chinese ? k_ChineseRows : k_EnglishRows);
+            float textTop = k_TextTop + Mathf.Max(0f, need - kept);
+            float foot = textTop - need, bottom = Mathf.Max(0f, foot - k_ShadeBelow);
             line.rectTransform.sizeDelta = new Vector2(k_LineWidth, need);
-            line.rectTransform.anchoredPosition = new Vector2(0f, k_LineFoot);
-            float top = k_LineFoot + need;
+            line.rectTransform.anchoredPosition = new Vector2(0f, foot - bottom);
+            float top = textTop;
             m_Rule.gameObject.SetActive(named);
             if (named)
             {
-                m_Rule.anchoredPosition = new Vector2(0f, top + k_LineToRule);
+                m_Rule.anchoredPosition = new Vector2(0f, top + k_LineToRule - bottom);
                 top += k_LineToRule + m_Rule.sizeDelta.y + k_RuleToName;
-                m_SpeakerText.Text.rectTransform.anchoredPosition = new Vector2(0f, top);
+                m_SpeakerText.Text.rectTransform.anchoredPosition = new Vector2(0f, top - bottom);
                 top += k_NameHeight;
             }
-            float height = top + k_ShadeAbove;
+            m_SubtitleTop = top;
+            float height = top + k_ShadeAbove - bottom;
             var band = (RectTransform)m_SubtitleGroup.transform;
             band.sizeDelta = new Vector2(k_ShadeWidth, height);
-            band.anchoredPosition = new Vector2(band.anchoredPosition.x, height / 2f);
+            band.anchoredPosition = new Vector2(band.anchoredPosition.x, bottom + height / 2f);
+        }
+
+        /// <summary>The F prompt and the hint above it rise over a showing line (N-204: the line now stands where the prompt did), together, and come back as it fades.</summary>
+        void KeepOverSubtitle()
+        {
+            var prompt = (RectTransform)m_PromptGroup.transform;
+            float promptFoot = m_PromptHome.y - prompt.rect.height * prompt.pivot.y;
+            if (SubtitleShowing)
+                m_SubtitleSeen = Time.unscaledTime;
+            // Held a moment after a line goes, so it does not dip in the short dark between two lines.
+            float target = Time.unscaledTime - m_SubtitleSeen < 0.6f ? Mathf.Max(0f, m_SubtitleTop + k_OverSubtitle - promptFoot) : 0f;
+            m_OverSubtitleLift = Mathf.MoveTowards(m_OverSubtitleLift, target, Time.unscaledDeltaTime * 900f);
+            prompt.anchoredPosition = m_PromptHome + new Vector2(0f, m_OverSubtitleLift);
+            ((RectTransform)m_TutorialGroup.transform).anchoredPosition = m_TutorialHome + new Vector2(0f, m_OverSubtitleLift);
         }
 
         /// <summary>
@@ -380,6 +415,7 @@ namespace YBR.UI
             var current = m_Interactor != null && m_Interactor.isActiveAndEnabled ? m_Interactor.Current : null;
             bool showPrompt = !NarrationShowing && (current != null || m_ManualPrompt != null);
             m_PromptGroup.alpha = Mathf.MoveTowards(m_PromptGroup.alpha, showPrompt ? 1f : 0f, step * 2f);
+            KeepOverSubtitle();
 
             bool holding = current != null && current.Kind == InteractionKind.Hold;
             m_HoldFill.enabled = holding;
