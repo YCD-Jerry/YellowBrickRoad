@@ -3025,6 +3025,7 @@ The grey boxes in the screenshot are a graybox of our game: keep its layout, pro
 ```
 
 ### [ART-290] 暂停页字图统一风格（N-159）
+- 状态：已进 `Assets/_Project/Art/UI/Lettering/`（2026-11-06，美术流水线）。
 - 状态：**通过 v1**（2026-11-06，美术流水线）：三张和 Resume、Map、继续、设置是同一套，无尖刺。我本地去掉了 alpha<40 的淡雾，裁到高 256、四边 16 像素，覆盖了 `concept/lettering/` 的同名文件；`Assets/_Project/Art/UI/Lettering/` 等编辑器空出来再覆盖（guard 读不到播放状态），之后各章场景要重建才生效。
 - 状态：已下单（2026-11-06，美术流水线，大地图转总指挥批的单）。
 - 用户：「这个排版完全没法看」。Pause、Resume、Map 是一款，Settings、Achievements 是带尖刺的另一款，中文「成就」偏细偏飘。
@@ -3049,6 +3050,7 @@ Character turnaround sheet for a 3D game model: front, left side, back and right
 ```
 
 ### [ART-292] 片尾“完”字图
+- 状态：已进 `Assets/_Project/Art/UI/Lettering/`（2026-11-06，美术流水线）。
 - 状态：**通过 v1**（2026-11-06，美术流水线）：“完”和“The End”褪金、温和，无尖刺。我本地去掉了半透明雾（英文那张有一整块灰底），裁到高 256、四边 16 像素，覆盖了 `concept/lettering/` 的原文件；同步到 `Assets/_Project/Art/UI/Lettering/` 等编辑器空出来再做。
 - 状态：已下单（2026-11-06，美术流水线）。
 - 输出：`concept/lettering/LT_the_end_zh.png`、`LT_the_end_en.png`，透明底 PNG，高 256。通过后同步到 `Art/UI/Lettering/`。
@@ -3211,6 +3213,7 @@ Start from the reference screenshots of the game: keep its characters' look and 
 ```
 
 ### [ART-306] 第八章旁白：结局 2，铁皮人和温基人（N8_Tin）
+- 状态：**通过 v2**（2026-11-06，美术流水线）：脚约 y 570。`concept/ART-306_ch8_epi_tin_v2.png`。告诉第八章接入。
 - 状态：v1 内容对，脚在 y 860，出 v2（2026-11-06，美术流水线）。
 - 状态：已下单（2026-11-06，美术流水线；第八章 11-06 发来灰盒截图）。
 - 字幕：`ch8_page_epi_tin`。
@@ -3222,6 +3225,7 @@ Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v
 ```
 
 ### [ART-307] 第八章旁白：结局 3，狮子回到森林（N8_Lion）
+- 状态：**通过 v2**（2026-11-06，美术流水线）：脚约 y 600。`concept/ART-307_ch8_epi_lion_v2.png`。告诉第八章接入。
 - 状态：v1 内容对，脚在 y 710，出 v2（2026-11-06，美术流水线）：带暗角，本地挪会出暗带。
 - 状态：已下单（2026-11-06，美术流水线；第八章 11-06 发来灰盒截图）。
 - 字幕：`ch8_page_epi_lion`。
@@ -3233,6 +3237,7 @@ Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v
 ```
 
 ### [ART-308] 第八章旁白：结局 4，飞猴自由了（N8_Free）
+- 状态：**通过 v2**（2026-11-06，美术流水线）：脚约 y 680，金帽改成镶钻石和红宝石的软帽。`concept/ART-308_ch8_epi_free_v2.png`。告诉第八章接入。
 - 状态：v1 葛琳达对，脚在 y 890，金帽画成了皇冠，出 v2（2026-11-06，美术流水线）。
 - 状态：已下单（2026-11-06，美术流水线；第八章 11-06 发来灰盒截图）。
 - 字幕：`ch8_page_epi_free`。

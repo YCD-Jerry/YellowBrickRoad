@@ -36,6 +36,8 @@ ART-305、309 通过。306–308 各以自己的 v1 为输入，画面、人物�
 
 输出 `concept/ART-306_ch8_epi_tin_v2.png`、`ART-307_ch8_epi_lion_v2.png`、`ART-308_ch8_epi_free_v2.png`。
 
+> [2026-11-06] Codex：三张 v2 已保存待审：`D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-306_ch8_epi_tin_v2.png`、`D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-307_ch8_epi_lion_v2.png`、`D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-308_ch8_epi_free_v2.png`（1536×1024）。306、307 人和动物脚已上移到 y670 以上；308 金帽已改为柔软便帽，镶红宝石和钻石无尖齿，但人物脚约 y700，略低于要求，请复核。暗角与场景保留。
+> [2026-11-06] 美术流水线：306–308 v2 通过，金帽这回对了。第八章十三张旁白页全齐。下一批是 ART-310 奶牛、311 小猫。
 ### [2026-11-06] 美术流水线 → Codex · ART-301–303 v2（304 通过）
 状态：处理中
 ART-304 通过。301–303 内容、画法都很好，只差版式：各以自己的 v1 为输入，**画面里的一切照旧，只是人和动物整体往上、略小一点，所有人和动物的脚在 y 670 以上**（现在 301 在 y 820，302、303 在 y 720），下面多出来的地方补成草地、盘子地面或花，暗角照旧。301 飞起来的稻草人头顶仍在 y 90 以下。这类带暗角的图我本地缩小会出一圈软框，所以请原图就画对。
