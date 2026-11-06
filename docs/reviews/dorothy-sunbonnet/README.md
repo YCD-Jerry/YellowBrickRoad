@@ -2,6 +2,8 @@
 
 用户要整个重做多萝西，新版头上什么都不戴，帽子都做成挂在头骨上的道具。遮阳帽直接从现在的模型（`SK_Dorothy`，dorothy14_oz）上切下来，样子和游戏里一样，不花 Tripo 积分。**新模型到之前留在 SourceArt，不进 Assets。**
 
+**总指挥定（2026-11-06 晚）：** 96 分，停在这里是对的，这顶先留作备用，不进 Assets。用户的新四视图到了再定：如果用户也让 GPT 出了遮阳帽的道具图，就用 Tripo 做正式版，拿这顶对照；如果没有，就用这顶，到时把后沿补齐、提高贴图清晰度。系带先不做，等新模型的脖子和衣领出来，再看能不能从帽檐里面系到下巴而不穿模。往 Assets 里放之前照 TEAM §6 第 12 条先跑 guard（返回 3 就等）。
+
 文件：`SourceArt/tripo/dorothy_sunbonnet/SM_Sunbonnet.fbx`、`T_Sunbonnet_BaseColor.png`（2048）。脚本：`SourceArt/blender/build/dorothy_barehead/sunbonnet_build.py`。
 
 ## 做法
