@@ -803,6 +803,22 @@ MonoBehaviour:
     m_Key: emerald_state_found
     m_Metadata:
       m_Items: []
+  - m_Id: 5207520556605440
+    m_Key: ach_shoes_kept
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5207520787292160
+    m_Key: ach_shoes_kept_line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5207520787292161
+    m_Key: ach_shoes_given
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5207520787292162
+    m_Key: ach_shoes_given_line
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

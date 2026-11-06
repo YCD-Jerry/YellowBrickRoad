@@ -637,6 +637,57 @@ MonoBehaviour:
       it catches
     m_Metadata:
       m_Items: []
+  - m_Id: 472736970301440
+    m_Localized: You do not even know how to use those silver shoes. Give them to
+      me, child, and I will send you home to Kansas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 472737221959680
+    m_Localized: Give the Witch the silver shoes?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 472737221959681
+    m_Localized: Give them
+    m_Metadata:
+      m_Items: []
+  - m_Id: 472737221959682
+    m_Localized: Keep them
+    m_Metadata:
+      m_Items: []
+  - m_Id: 472737221959683
+    m_Localized: Ha! The silver shoes are mine. Kansas? You are going nowhere!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 472737221959684
+    m_Localized: You tricked me!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 472737221959685
+    m_Localized: No. They are my shoes!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 472737221959686
+    m_Localized: Then I will take them myself!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 472737221959687
+    m_Localized: My castle does as I say!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 472737221959688
+    m_Localized: She stands on the dais in the middle of the maze. The water is in
+      the barrel at the far end. The walls stop her eye and her green light.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 472737221959689
+    m_Localized: Find your way to the barrel at the far end and hold F to fill the
+      pail. Hurt, press F to eat bread
+    m_Metadata:
+      m_Items: []
+  - m_Id: 472737221959690
+    m_Localized: Hold F to fill the pail. {0}%
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

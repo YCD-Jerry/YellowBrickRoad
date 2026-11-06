@@ -1,0 +1,33 @@
+SM_LionCage: x -201.3..-196.7, z -12.8..-9.2, y 0.0..4.0
+SM_LionHarness: x -197.3..-194.6, z -9.5..-5.9, y 0.0..0.2
+Banners: x -187.5..-187.3, z -15.1..15.1, y 3.2..6.4
+TowerRoofs: x -223.2..-186.8, z -17.2..17.2, y 10.8..15.5
+Towers: x -222.9..-187.1, z -16.9..16.9, y 0.0..10.9
+Walls: x -222.3..-187.7, z -16.3..16.3, y -0.1..7.8
+Paving: x -220.0..-190.0, z -14.0..14.0, y 0.0..0.1
+Pillars: x -213.6..-192.4, z -11.6..1.6, y 0.0..4.0
+WoodPile: x -196.7..-195.5, z 7.3..9.9, y 0.0..1.6
+Shell: x -212.5..-197.5, z 4.4..14.1, y 0.0..6.9
+collider WallNorth: x -220.5..-189.5, z 14.0..15.0, y 0.0..7.0
+collider WallSouth: x -220.5..-189.5, z -15.0..-14.0, y 0.0..7.0
+collider WallWest: x -221.0..-220.0, z -15.0..15.0, y 0.0..7.0
+collider WallEastN: x -190.0..-189.0, z 2.0..14.5, y 0.0..7.0
+collider WallEastS: x -190.0..-189.0, z -14.5..-2.0, y 0.0..7.0
+collider Gate: x -189.9..-189.1, z -2.0..2.0, y 0.0..5.0
+collider GateTop: x -190.0..-189.0, z -2.0..2.0, y 5.0..7.0
+collider Tower: x -191.5..-187.5, z 12.5..16.5, y 0.0..11.0
+collider Tower: x -191.5..-187.5, z -16.5..-12.5, y 0.0..11.0
+collider Tower: x -222.5..-218.5, z 12.5..16.5, y 0.0..11.0
+collider Tower: x -222.5..-218.5, z -16.5..-12.5, y 0.0..11.0
+collider KitchenWest: x -212.2..-211.8, z 5.0..14.0, y 0.0..3.2
+collider KitchenEast: x -198.2..-197.8, z 5.0..14.0, y 0.0..3.2
+collider KitchenSouthW: x -212.1..-205.9, z 4.8..5.2, y 0.0..3.2
+collider KitchenSouthE: x -204.1..-197.9, z 4.8..5.2, y 0.0..3.2
+collider KitchenRoof: x -212.2..-197.8, z 4.8..14.2, y 3.2..3.5
+collider KitchenZone: x -211.8..-198.2, z 5.2..13.8, y 0.0..3.2
+collider CageFloor: x -201.1..-196.9, z -12.6..-9.4, y 0.0..0.2
+collider CageSolidW: x -201.3..-201.1, z -12.8..-9.2, y 0.0..2.9
+collider CageSolidE: x -196.9..-196.7, z -12.8..-9.2, y 0.0..2.9
+collider CageSolidS: x -201.3..-196.7, z -12.8..-12.6, y 0.0..2.9
+collider WoodPile: x -196.7..-195.5, z 7.3..9.9, y 0.0..1.6
+collider PavingWalk: x -220.0..-190.0, z -14.0..14.0, y -0.1..0.0

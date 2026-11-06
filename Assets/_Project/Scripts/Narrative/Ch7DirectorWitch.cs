@@ -1,4 +1,5 @@
 using System.Collections;
+using TMPro;
 using UnityEngine;
 using YBR.Audio;
 using YBR.Core;
@@ -7,8 +8,10 @@ using YBR.Gameplay;
 namespace YBR.Narrative
 {
     /// <summary>
-    /// The fight with the Witch (the outline's stage 5, docs/chapters/ch7_battle_hooks.md). All with F, whichever is the thing to do: with water and near her, throw it; at the well with none, hold to draw; hurt, with bread, eat.
-    /// Water she brought ends it at once with the hidden achievement; water drawn here takes about 40 s with the Witch at her back, and ends it just the same. Hearts gone, back to the start of the fight with what she carries.
+    /// The fight with the Witch (the outline's stage 5, docs/chapters/ch7_battle_hooks.md; round 8, N-195 and N-196). At the kitchen door she asks for the silver shoes and promises Kansas:
+    /// Dorothy gives them (and is struck by her magic anyway) or keeps them, an achievement either way. Then the Witch casts and the west yard rises into a maze: she stands on her dais in
+    /// the middle, the water is in the rain barrel at the far end. All with F, whichever is the thing to do: with water and near her, throw it; at the barrel with none, hold to fill; hurt, with
+    /// bread, eat. Water she brought ends it at once with the hidden achievement. Hearts gone, back to the maze's entrance with what she carries. When she has melted the walls go down.
     /// </summary>
     public partial class Ch7Director
     {
@@ -20,13 +23,17 @@ namespace YBR.Narrative
         [SerializeField] GameObject m_Puddle;
         [SerializeField] GameObject m_WitchClothes;
         [SerializeField] ParticleSystem m_Splash;
+        [SerializeField] Ch7Maze m_Maze;
+        [Tooltip("Dorothy's bodies with the silver shoes and in her stockings, each with the bonnet and bare-headed (N-196: she may give the Witch the shoes).")]
+        [SerializeField] Mesh[] m_ShoeBodies, m_StockingBodies;
 
-        const float k_DrawSeconds = 40f, k_DrawReach = 2.6f, k_ThrowReach = 5f;
+        const float k_FillSeconds = 8f, k_FillReach = 1.9f, k_ThrowReach = 5f;
         const int k_BreadHearts = 2;
 
-        bool m_WitchFight, m_Thrown, m_PailFull;
+        bool m_WitchFight, m_Thrown, m_PailFull, m_ShoesGiven;
         float m_Drawn;
         string m_Shown;
+        Ch7Choice m_Choice;
 
         void ResetWitchFight()
         {
@@ -37,7 +44,10 @@ namespace YBR.Narrative
             m_Drawn = 0f;
             m_Shown = null;
             if (m_Boss != null)
+            {
                 m_Boss.Stop();
+                m_Boss.Rooted = false;
+            }
             if (m_Hearts != null)
                 m_Hearts.Hide();
             if (m_Puddle != null)
@@ -48,18 +58,58 @@ namespace YBR.Narrative
                 m_PickShoe.enabled = false;
             if (m_SweepOut != null)
                 m_SweepOut.enabled = false;
+            if (m_Maze != null)
+                m_Maze.Pose(0f);
+            ShoesOff(false);
+        }
+
+        /// <summary>Her stockings, or the silver shoes back on, in whichever hat she has on.</summary>
+        void ShoesOff(bool off)
+        {
+            m_ShoesGiven = off;
+            var bodies = off ? m_StockingBodies : m_ShoeBodies;
+            if (m_Hats != null && bodies != null && bodies.Length == 2 && bodies[0] != null)
+                m_Hats.SetBodies(bodies[0], bodies[1]);
         }
 
         IEnumerator TheWitch()
         {
             SetDay(0.75f);
             yield return m_Hud.FadeTo(0f, 1f);
-            // Book, chapter XII: the iron bar across the kitchen floor, invisible, and one shoe.
-            yield return Conversation((WitchName, L("ch7_witch_bar")));
-            yield return Bow(m_Player.transform, 40f, 0.7f);
-            AudioDirector.PlayAt("SFX-99", m_Player.transform.position, 0.9f);
-            m_CameraFx.Shake(0.05f, 0.25f);
-            yield return Conversation((WitchName, L("ch7_witch_shoe")), (Dorothy, L("ch7_dor_shoe")), (WitchName, L("ch7_witch_mine")));
+            // N-196: no iron bar. She tries a lie instead, and Dorothy decides.
+            yield return Conversation((WitchName, L("ch7_witch_trick")));
+            int answer = 1;
+            m_Choice ??= Ch7Choice.Create(m_Hud.GetComponentInChildren<TMP_Text>(true).font, HudOrder() + 1);
+            yield return m_Choice.Ask(L("ch7_choice_shoes"), L("ch7_choice_give"), L("ch7_choice_keep"), FindFirstObjectByType<CursorController>(), a => answer = a);
+            if (answer == 0)
+            {
+                // She sits and takes them off; the Witch has them, and keeps no promise.
+                yield return Bow(m_Player.transform, 40f, 0.9f);
+                ShoesOff(true);
+                yield return Conversation((WitchName, L("ch7_witch_got")));
+                AudioDirector.PlayFlat("SFX-98", 0.8f);
+                yield return new WaitForSeconds(0.4f);
+                AudioDirector.PlayAt("SFX-99", m_Player.transform.position, 1f);
+                m_CameraFx.Shake(0.08f, 0.4f);
+                yield return Bow(m_Player.transform, 30f, 0.5f);
+                TakeAchievement("shoes_given", GameSettings.UnlockAchievement("shoes_given"));
+                yield return Monologue((Dorothy, L("ch7_dor_tricked")));
+            }
+            else
+            {
+                yield return Conversation((Dorothy, L("ch7_dor_keep")), (WitchName, L("ch7_witch_keep")));
+                TakeAchievement("shoes_kept", GameSettings.UnlockAchievement("shoes_kept"));
+            }
+
+            // N-195: her castle does as she says. The west yard rises into a maze round her dais.
+            yield return Monologue((WitchName, L("ch7_witch_maze")));
+            AudioDirector.PlayFlat("SFX-98", 0.9f);
+            yield return m_Hud.FadeTo(1f, 0.5f);
+            PutAtTheMaze();
+            yield return m_Hud.FadeTo(0f, 0.5f);
+            m_CameraFx.Shake(0.03f, Ch7Maze.RiseSeconds);
+            yield return m_Maze.Rise(true);
+            m_Hud.ShowTutorial(L("ch7_tut_maze"));
 
             m_Hearts.Show(HudOrder() - 1);
             Sound?.PlayMusic(k_BattleTune, 2f);
@@ -70,6 +120,7 @@ namespace YBR.Narrative
                 m_Drawn = 0f;
                 m_PailFull = false;
                 m_Shown = null;
+                m_Boss.Rooted = true;
                 m_Boss.Begin(m_Player.transform);
                 SetPlayerControl(true);
                 m_WitchFight = true;
@@ -82,18 +133,33 @@ namespace YBR.Narrative
                 SetPlayerControl(false);
                 if (m_Thrown)
                     break;
-                // No more hearts: from the start of the fight, carrying what she carries.
+                // No more hearts: back to the maze's entrance, carrying what she carries.
                 m_Hud.Say(null, L("ch7_narr_witch_again"), 2.5f);
                 yield return m_Hud.FadeTo(1f, 0.5f);
-                Put(m_Player.transform, k_KitchenDoor, 180f);
-                m_Witch.position = OnGround(k_KitchenDoor + new Vector3(0f, 0f, -3.4f));
-                m_Witch.rotation = Quaternion.identity;
+                PutAtTheMaze();
                 yield return new WaitForSeconds(0.6f);
                 yield return m_Hud.FadeTo(0f, 0.5f);
             }
             m_Hud.ClearObjective();
             m_Hearts.Hide();
             yield return Melts();
+        }
+
+        /// <summary>Dorothy and Toto at the maze's mouth facing in, the Witch on her dais facing them.</summary>
+        void PutAtTheMaze()
+        {
+            var mouth = m_Maze.Entrance;
+            Put(m_Player.transform, mouth.position, mouth.eulerAngles.y);
+            Put(m_Toto.transform, mouth.position + mouth.right * 1.1f + mouth.forward * -0.6f, mouth.eulerAngles.y);
+            m_Toto.Stay();
+            m_Witch.position = OnGround(m_Maze.Dais.position + Vector3.up * 1.2f);
+            m_Witch.rotation = Quaternion.LookRotation((mouth.position - m_Witch.position).WithoutY());
+        }
+
+        int HudOrder()
+        {
+            var canvas = m_Hud.GetComponentInParent<Canvas>();
+            return canvas != null ? canvas.sortingOrder : 0;
         }
 
         /// <summary>
@@ -107,12 +173,6 @@ namespace YBR.Narrative
             m_CameraFx.Shake(move == WitchBoss.Move.Umbrella ? 0.07f : 0.05f, 0.25f);
         }
 
-        int HudOrder()
-        {
-            var canvas = m_Hud.GetComponentInParent<Canvas>();
-            return canvas != null ? canvas.sortingOrder : 0;
-        }
-
         void TickWitchFight()
         {
             if (m_Hearts != null)
@@ -124,7 +184,7 @@ namespace YBR.Narrative
             // The pail she brought says nothing here: it goes over from the bag or not at all (N-170).
             bool water = m_PailFull;
             bool nearWitch = PlanarDistance(her, m_Witch.position) <= k_ThrowReach;
-            bool nearWell = PlanarDistance(her, k_Well) <= k_DrawReach;
+            bool nearBarrel = PlanarDistance(her, m_Maze.Water.position) <= k_FillReach;
             bool pressed = GameInput.Interact.WasPressedThisFrame();
             if (water && nearWitch && pressed)
             {
@@ -133,18 +193,17 @@ namespace YBR.Narrative
             }
             if (!water)
             {
-                // The rope is heavy: let go and the pail slides back, slowly.
-                PumpWhileDrawing(nearWell && GameInput.Interact.IsPressed());
-                m_Drawn = nearWell && GameInput.Interact.IsPressed()
+                PumpWhileDrawing(nearBarrel && GameInput.Interact.IsPressed());
+                m_Drawn = nearBarrel && GameInput.Interact.IsPressed()
                     ? m_Drawn + Time.deltaTime
                     : Mathf.Max(0f, m_Drawn - Time.deltaTime * 0.5f);
-                if (m_Drawn >= k_DrawSeconds)
+                if (m_Drawn >= k_FillSeconds)
                 {
                     m_PailFull = true;
-                    AudioDirector.PlayAt("SFX-103", k_Well, 1f);
+                    AudioDirector.PlayAt("SFX-103", m_Maze.Water.position, 1f);
                 }
             }
-            if (pressed && !(nearWell && !water) && Bag.Has(Bag.Bread) && m_Hearts.Hearts < BattleHearts.Most)
+            if (pressed && !(nearBarrel && !water) && Bag.Has(Bag.Bread) && m_Hearts.Hearts < BattleHearts.Most)
             {
                 BattleBag.EatBread(out bool eaten);
                 TakeAchievement("bread_heal", eaten);
@@ -156,8 +215,8 @@ namespace YBR.Narrative
 
         void ShowWitchObjective(bool water, bool nearWitch)
         {
-            string line = water ? (nearWitch ? "ch7_obj_throw" : "ch7_obj_go_throw") : m_Drawn > 0f ? "ch7_obj_drawing" : "ch7_obj_well";
-            int percent = Mathf.FloorToInt(m_Drawn / k_DrawSeconds * 100f);
+            string line = water ? (nearWitch ? "ch7_obj_throw" : "ch7_obj_go_throw") : m_Drawn > 0f ? "ch7_obj_filling" : "ch7_obj_barrel";
+            int percent = Mathf.FloorToInt(m_Drawn / k_FillSeconds * 100f);
             string shown = line + percent;
             if (shown == m_Shown)
                 return;
@@ -221,13 +280,22 @@ namespace YBR.Narrative
             m_Witch.position = standing;
             m_WitchClothes.SetActive(true);
             Sound?.PlayMusic(k_VictoryTune, 2f);
-            m_WitchClothes.transform.position = new Vector3(m_Witch.position.x, 0.1f, m_Witch.position.z);
-            yield return new WaitForSeconds(0.8f);
+            m_WitchClothes.transform.position = OnGround(m_Witch.position) + Vector3.up * 0.06f;
+            // Her spell goes with her: the walls sink back into the stones.
+            m_CameraFx.Shake(0.02f, Ch7Maze.SinkSeconds);
+            yield return m_Maze.Rise(false);
+            yield return new WaitForSeconds(0.4f);
             SetPlayerControl(true);
             m_PickShoe.transform.position = m_Puddle.transform.position + Vector3.up * 0.3f;
             m_SweepOut.transform.position = m_Puddle.transform.position + Vector3.up * 0.3f;
-            m_Hud.SetObjective(L("ch7_obj_shoe"));
-            yield return WaitForInteract(m_PickShoe, L("ch7_hint_shoe"));
+            if (m_ShoesGiven)
+            {
+                // Hers again: the shoes are in what is left of the Witch.
+                m_Hud.SetObjective(L("ch7_obj_shoe"));
+                yield return WaitForInteract(m_PickShoe, L("ch7_hint_shoe"));
+                ShoesOff(false);
+                AudioDirector.PlayFlat("SFX-25", 0.6f);
+            }
             m_Hud.SetObjective(L("ch7_obj_sweep"));
             yield return WaitForInteract(m_SweepOut, L("ch7_hint_sweep"));
             SetPlayerControl(false);

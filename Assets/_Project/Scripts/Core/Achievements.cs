@@ -35,6 +35,8 @@ namespace YBR.Core
             new("kalidah_caught", 4),  // Chapter 4: never chopped the tree, and a Kalidah came over it (N-55)
             new("poppy_sniff", 5),     // Chapter 5: smelled the big bloom by the bank, and Toto sneezed
             new("green_penny", 6),     // Chapter 6: tried to buy a green lemonade with no green penny, and the child gave her one
+            new("shoes_kept", 7),      // The Witch asks for the silver shoes and Dorothy keeps them (N-196, Ch7DirectorWitch)
+            new("shoes_given", 7),     // Dorothy gives them, and the Witch strikes her anyway (N-196)
             new("bread_heal", 7),      // The Witch's fight: ate the bread to get better (BattleBag; the fight isn't made yet)
             new("water_witch", 7),     // The Witch's fight: threw the pail she had drawn long before (BattleBag). Named "有备而来" / "Water at the Ready" since N-195; "bread_carried" was dropped then, saves that have it keep it unseen
         };

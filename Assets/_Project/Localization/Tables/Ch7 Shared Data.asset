@@ -571,6 +571,54 @@ MonoBehaviour:
     m_Key: ch7_chore_trash_how
     m_Metadata:
       m_Items: []
+  - m_Id: 472736970301440
+    m_Key: ch7_witch_trick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 472737221959680
+    m_Key: ch7_choice_shoes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 472737221959681
+    m_Key: ch7_choice_give
+    m_Metadata:
+      m_Items: []
+  - m_Id: 472737221959682
+    m_Key: ch7_choice_keep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 472737221959683
+    m_Key: ch7_witch_got
+    m_Metadata:
+      m_Items: []
+  - m_Id: 472737221959684
+    m_Key: ch7_dor_tricked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 472737221959685
+    m_Key: ch7_dor_keep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 472737221959686
+    m_Key: ch7_witch_keep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 472737221959687
+    m_Key: ch7_witch_maze
+    m_Metadata:
+      m_Items: []
+  - m_Id: 472737221959688
+    m_Key: ch7_tut_maze
+    m_Metadata:
+      m_Items: []
+  - m_Id: 472737221959689
+    m_Key: ch7_obj_barrel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 472737221959690
+    m_Key: ch7_obj_filling
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

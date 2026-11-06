@@ -110,8 +110,10 @@ namespace YBR.EditorTools
                 return Place(model, grey.transform, at);
             }
 
-            Place("SM_CastleWalls", castle, new Vector3(-205f, 0f, 0f));
+            var castleWalls = Place("SM_CastleWalls", castle, new Vector3(-205f, 0f, 0f));
             var yard = Place("SM_CastleYard", castle, new Vector3(-205f, 0f, 0f));
+            // N-195: 30 m more to the west for the maze, in the same stone till the 建模 session's longer walls come.
+            Ch7CastleWest(castle, castleWalls, yard);
             var kitchen = Place("SM_CastleKitchen", castle, new Vector3(-205f, 0f, 0f));
             foreach (Transform grey in castle.Cast<Transform>().ToArray())
                 if (grey.name == "YardFloor")
@@ -334,16 +336,16 @@ namespace YBR.EditorTools
             var castle = new GameObject("WitchCastle").transform;
             castle.SetParent(parent);
 
-            // ---- The yard: x -220 to -190, z -14 to 14; the gate in the east wall stays shut ----
+            // ---- The yard: x -250 to -190 since N-195 (the maze's half west of -222), z -14 to 14; the gate in the east wall stays shut ----
             Box("YardFloor", castle, new Vector3(-205f, 0.01f, 0f), new Vector3(30f, 0.02f, 28f), "Ch7_Floor", false);
-            Ch7Wall("WallNorth", castle, new Vector3(-205f, 0f, 14.5f), new Vector3(31f, 7f, 1f));
-            Ch7Wall("WallSouth", castle, new Vector3(-205f, 0f, -14.5f), new Vector3(31f, 7f, 1f));
-            Ch7Wall("WallWest", castle, new Vector3(-220.5f, 0f, 0f), new Vector3(1f, 7f, 30f));
+            Ch7Wall("WallNorth", castle, new Vector3(-220f, 0f, 14.5f), new Vector3(61f, 7f, 1f));
+            Ch7Wall("WallSouth", castle, new Vector3(-220f, 0f, -14.5f), new Vector3(61f, 7f, 1f));
+            Ch7Wall("WallWest", castle, new Vector3(-250.5f, 0f, 0f), new Vector3(1f, 7f, 30f));
             Ch7Wall("WallEastN", castle, new Vector3(-189.5f, 0f, 8.25f), new Vector3(1f, 7f, 12.5f));
             Ch7Wall("WallEastS", castle, new Vector3(-189.5f, 0f, -8.25f), new Vector3(1f, 7f, 12.5f));
             Ch7Wall("Gate", castle, new Vector3(-189.5f, 0f, 0f), new Vector3(0.8f, 5f, 4f), "Ch7_Wood");
             Ch7Wall("GateTop", castle, new Vector3(-189.5f, 5f, 0f), new Vector3(1f, 2f, 4f));
-            foreach (var (x, z) in new[] { (-189.5f, 14.5f), (-189.5f, -14.5f), (-220.5f, 14.5f), (-220.5f, -14.5f) })
+            foreach (var (x, z) in new[] { (-189.5f, 14.5f), (-189.5f, -14.5f), (-220.5f, 14.5f), (-220.5f, -14.5f), (-250.5f, 14.5f), (-250.5f, -14.5f) })
                 Ch7Wall("Tower", castle, new Vector3(x, 0f, z), new Vector3(4f, 11f, 4f), "Ch7_StoneDark");
 
             // ---- The kitchen, against the north wall, with a door in its south side ----
@@ -449,6 +451,7 @@ namespace YBR.EditorTools
 
             DressCh7Castle(director, castle, (grime, ash, fire), (pot, kettle, broom, table, cupboard, bed, bread, loaf, pailAtDoor, pailAtDoorWater));
             Ch7Night(director, castle, new Vector3(-205f, 0f, 0f));
+            Ch7MazeBuild(director, castle);
             Ch7ChoreArt(director);
 
             var spots = new GameObject("CastleSpots").transform;
@@ -485,6 +488,10 @@ namespace YBR.EditorTools
             var hats = player.gameObject.AddComponent<DorothyCap>();
             hats.Configure(body, bareHead, hair, cap);
             Set(director, "m_Hats", hats);
+            // N-196: if she gives the Witch the silver shoes, she goes on in her stockings till she has them back.
+            Mesh BodyOf(string file) => AssetDatabase.LoadAllAssetsAtPath($"{k_CharacterArt}/Dorothy/{file}.fbx").OfType<Mesh>().First();
+            SetArray(director, "m_ShoeBodies", new Object[] { body.sharedMesh, bareHead });
+            SetArray(director, "m_StockingBodies", new Object[] { BodyOf("SK_DorothyStockings"), BodyOf("SK_DorothyStockingsBareHead") });
             var kiss = Ch7Prop("KissGlow", player, Vector3.zero, new Vector3(0.05f, 0.05f, 0.015f), "Ch7_Glow");
             kiss.transform.SetLocalPositionAndRotation(new Vector3(0f, 1.27f, 0.09f), Quaternion.identity);
             var kissLight = new GameObject("KissLight").AddComponent<Light>();
@@ -537,6 +544,26 @@ namespace YBR.EditorTools
             Set(boss, "m_Bar", bar.transform);
             Set(boss, "m_Beam", beam.transform);
             Set(boss, "m_Umbrella", umbrella);
+            // Her bolt (N-195): a green glow, no collider, ignored by rays.
+            var boltGlow = Mat("Ch7_BoltGlow", new Color(0.2f, 0.9f, 0.35f));
+            boltGlow.EnableKeyword("_EMISSION");
+            boltGlow.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            boltGlow.SetColor("_EmissionColor", new Color(0.3f, 1f, 0.45f) * 4f);
+            EditorUtility.SetDirty(boltGlow);
+            var bolt = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            Object.DestroyImmediate(bolt.GetComponent<Collider>());
+            bolt.name = "WitchBolt";
+            bolt.layer = k_IgnoreRaycastLayer;
+            bolt.transform.SetParent(castle, false);
+            bolt.GetComponent<Renderer>().sharedMaterial = boltGlow;
+            bolt.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var boltLight = bolt.AddComponent<Light>();
+            boltLight.type = LightType.Point;
+            boltLight.color = new Color(0.4f, 1f, 0.5f);
+            boltLight.range = 3f;
+            boltLight.intensity = 2f;
+            bolt.SetActive(false);
+            Set(boss, "m_Bolt", bolt.transform);
             // Her eye, for the beam: a little above her head bone's root, where the face is.
             SetFloat(boss, "m_EyeHeight", witchHead.position.y - witch.position.y + k_WitchEyeAbove * k_WitchHeight / k_WitchBuilt);
             witch.gameObject.AddComponent<Ch7WitchBody>().Configure(boss, witchRig, umbrella);

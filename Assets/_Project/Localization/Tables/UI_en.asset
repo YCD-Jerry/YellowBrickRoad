@@ -820,6 +820,22 @@ MonoBehaviour:
     m_Localized: Found
     m_Metadata:
       m_Items: []
+  - m_Id: 5207520556605440
+    m_Localized: These Are Mine!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5207520787292160
+    m_Localized: 'The Witch: she asked for the silver shoes, and Dorothy kept them.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5207520787292161
+    m_Localized: Taken In
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5207520787292162
+    m_Localized: 'The Witch: gave her the silver shoes, and got a spell for them.'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

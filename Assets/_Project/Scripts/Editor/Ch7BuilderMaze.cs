@@ -1,0 +1,283 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+using YBR.Narrative;
+
+namespace YBR.EditorTools
+{
+    public static partial class Ch0GrayboxBuilder
+    {
+        // The castle 30 m longer to the west (N-195): x -250 to -190. The maze fills the new half, x -250 to -222.
+        public const float k_CastleWestEnd = -250f;
+        const float k_MazeEast = -222f, k_MazeCell = 2f, k_MazeWallThick = 0.5f, k_MazeWallHigh = 2.6f;
+        const int k_MazeColumns = 14, k_MazeRows = 14;           // x from -250, z from -14
+        const string k_SlicedDir = "Assets/_Project/Art/Graybox/Ch7Castle";
+
+        /// <summary>
+        /// Until the 建模 session's SM_CastleWalls_v2 comes (ordered 2026-11-06): the wall model twice, the original without its west side and a copy 30 m west without its east side,
+        /// so the ring runs 60 m in the same stone; and the yard's paving copied into the new half. Sliced meshes are saved under Graybox/Ch7Castle.
+        /// </summary>
+        static void Ch7CastleWest(Transform castle, GameObject walls, GameObject yard)
+        {
+            if (!AssetDatabase.IsValidFolder(k_SlicedDir))
+                AssetDatabase.CreateFolder("Assets/_Project/Art/Graybox", "Ch7Castle");
+            var copy = Object.Instantiate(walls, walls.transform.parent);
+            copy.name = walls.name + "West";
+            copy.transform.position = walls.transform.position + Vector3.left * 30f;
+            // What each keeps, by where each triangle's middle is: the old west wall with everything on it (hoarding, pilasters) and its towers go, and of the copy only the west part
+            // stays. Along the north and south walls the two meet at x -219.6; inside them (|z| under 13) the old one keeps east of -216.5 and the copy west of -223.5.
+            foreach (var renderer in walls.GetComponentsInChildren<MeshFilter>(true))
+                Slice(renderer, "East", renderer.name is "Towers" or "TowerRoofs" ? -1000f : -219.6f, true);   // its west towers stay, halfway along the longer walls, over the seam
+            foreach (var renderer in copy.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (renderer.name == "Banners")
+                {
+                    Object.DestroyImmediate(renderer.gameObject);
+                    continue;
+                }
+                Slice(renderer, "West", renderer.name is "Towers" or "TowerRoofs" ? -235f : -219.6f, false);
+            }
+            var paving = yard.GetComponentsInChildren<MeshFilter>(true).First(f => f.name == "Paving");
+            var west = new GameObject("PavingWest");
+            west.transform.SetParent(paving.transform.parent, false);
+            west.transform.SetPositionAndRotation(paving.transform.position + Vector3.left * 30f, paving.transform.rotation);
+            west.transform.localScale = paving.transform.localScale;
+            west.layer = paving.gameObject.layer;
+            west.AddComponent<MeshFilter>().sharedMesh = paving.sharedMesh;
+            west.AddComponent<MeshRenderer>().sharedMaterials = paving.GetComponent<MeshRenderer>().sharedMaterials;
+        }
+
+        /// <summary>Keeps the triangles whose middle is east (or west) of the cut, per sub-mesh, in a mesh saved beside the others.</summary>
+        static void Slice(MeshFilter filter, string side, float cut, bool keepEast)
+        {
+            var source = filter.sharedMesh;
+            if (source == null)
+                return;
+            var toWorld = filter.transform.localToWorldMatrix;
+            var vertices = source.vertices;
+            var mesh = Object.Instantiate(source);
+            mesh.name = $"{source.name}_{side}";
+            for (int s = 0; s < source.subMeshCount; s++)
+            {
+                var triangles = source.GetTriangles(s);
+                var kept = new List<int>(triangles.Length);
+                for (int t = 0; t < triangles.Length; t += 3)
+                {
+                    var middle = (toWorld.MultiplyPoint3x4(vertices[triangles[t]]) + toWorld.MultiplyPoint3x4(vertices[triangles[t + 1]]) + toWorld.MultiplyPoint3x4(vertices[triangles[t + 2]])) / 3f;
+                    float x = middle.x;
+                    bool inside = Mathf.Abs(middle.z) < 13f && cut > -230f && cut < -210f;
+                    if (keepEast ? x > (inside ? -216.5f : cut) : x < (inside ? -223.5f : cut))
+                        kept.AddRange(new[] { triangles[t], triangles[t + 1], triangles[t + 2] });
+                }
+                mesh.SetTriangles(kept, s);
+            }
+            mesh.RecalculateBounds();
+            string path = $"{k_SlicedDir}/{filter.name}_{side}.asset";
+            var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (existing != null)
+            {
+                EditorUtility.CopySerialized(mesh, existing);
+                Object.DestroyImmediate(mesh);
+                mesh = existing;
+                EditorUtility.SetDirty(mesh);
+            }
+            else
+                AssetDatabase.CreateAsset(mesh, path);
+            filter.sharedMesh = mesh;
+        }
+
+        /// <summary>
+        /// The Witch's maze (N-195 ②): a 14 by 14 grid of 2 m cells over the west half, a recursive-backtracker maze from a fixed seed with a few walls taken out so there is more than one way,
+        /// an open square of four cells round her dais in the middle, the entrance in its east side and the rain barrel at the far west. Walls 2.6 m: higher than her eye, so the beam
+        /// and the bolt stop at them. Every piece solid (BoxCollider, house layer, so the camera stays on her side); the barrel solid. Grey until 建模's modules come (same paths, see TEAM).
+        /// </summary>
+        static void Ch7MazeBuild(Ch7Director director, Transform castle)
+        {
+            var root = new GameObject("Maze").transform;
+            root.SetParent(castle, true);
+            var scale = castle.lossyScale;
+            root.localScale = new Vector3(1f / scale.x, 1f / scale.y, 1f / scale.z);
+            float floor = 0.048f;      // the flagstones' top (PavingWalk)
+
+            // Cells: open[i, j, d] for the four ways out of each (0 east +x, 1 north +z, 2 west, 3 south).
+            int nx = k_MazeColumns, nz = k_MazeRows;
+            var east = new bool[nx + 1, nz];     // a wall on the line x = i between (i-1, j) and (i, j); i = 0 and nx are the outside
+            var north = new bool[nx, nz + 1];    // a wall on the line z = j between (i, j-1) and (i, j)
+            for (int i = 0; i <= nx; i++)
+                for (int j = 0; j < nz; j++)
+                    east[i, j] = true;
+            for (int i = 0; i < nx; i++)
+                for (int j = 0; j <= nz; j++)
+                    north[i, j] = true;
+            var seen = new bool[nx, nz];
+            // The corners hold the castle's towers (the west ones, and the old west ones halfway along): not part of the maze. The dais's square is carved open first.
+            foreach (var (i, j) in new[] { (0, 0), (0, nz - 1), (nx - 1, 0), (nx - 1, nz - 1) })
+                seen[i, j] = true;
+            int di = 7, dj = 6;      // the dais's square: cells (7, 6), (8, 6), (7, 7), (8, 7); centre x -234, z 0
+            east[di + 1, dj] = east[di + 1, dj + 1] = false;
+            north[di, dj + 1] = north[di + 1, dj + 1] = false;
+            var random = new System.Random(1900 + 7);
+            var stack = new Stack<(int, int)>();
+            stack.Push((nx - 1, 7));
+            seen[nx - 1, 7] = true;
+            while (stack.Count > 0)
+            {
+                var (ci, cj) = stack.Peek();
+                var ways = new List<(int, int, int)>();
+                if (ci + 1 < nx && !seen[ci + 1, cj]) ways.Add((ci + 1, cj, 0));
+                if (cj + 1 < nz && !seen[ci, cj + 1]) ways.Add((ci, cj + 1, 1));
+                if (ci - 1 >= 0 && !seen[ci - 1, cj]) ways.Add((ci - 1, cj, 2));
+                if (cj - 1 >= 0 && !seen[ci, cj - 1]) ways.Add((ci, cj - 1, 3));
+                if (ways.Count == 0)
+                {
+                    stack.Pop();
+                    continue;
+                }
+                var (ni, nj, d) = ways[random.Next(ways.Count)];
+                Open(ci, cj, d);
+                seen[ni, nj] = true;
+                // The dais's square is one room: walking into any of it sees all of it.
+                if (ni >= di && ni <= di + 1 && nj >= dj && nj <= dj + 1)
+                    for (int a = di; a <= di + 1; a++)
+                        for (int b = dj; b <= dj + 1; b++)
+                            seen[a, b] = true;
+                stack.Push((ni, nj));
+            }
+            void Open(int i, int j, int d)
+            {
+                switch (d)
+                {
+                    case 0: east[i + 1, j] = false; break;
+                    case 1: north[i, j + 1] = false; break;
+                    case 2: east[i, j] = false; break;
+                    default: north[i, j] = false; break;
+                }
+            }
+            // A few loops, so a wrong turn is not always a dead end (inner walls only).
+            for (int n = 0; n < 14; n++)
+            {
+                int i = 1 + random.Next(nx - 1), j = random.Next(nz);
+                if (random.Next(2) == 0)
+                    east[i, j] = false;
+                else if (j > 0)
+                    north[random.Next(nx), j] = false;
+            }
+            // The outside: north, south and west are the castle's walls; the east side is the maze's own, open at the entrance (row 7).
+            for (int j = 0; j < nz; j++)
+                east[0, j] = false;
+            for (int i = 0; i < nx; i++)
+                north[i, 0] = north[i, nz] = false;
+            east[nx, 7] = false;
+            for (int j = 0; j < nz; j++)
+                if (j != 7)
+                    east[nx, j] = true;
+
+            // How far it is, in cells, from the mouth to the barrel and to the dais (logged; a maze whose barrel can't be reached throws).
+            var steps = new int[nx, nz];
+            for (int i = 0; i < nx; i++)
+                for (int j = 0; j < nz; j++)
+                    steps[i, j] = -1;
+            var queue = new Queue<(int, int)>();
+            steps[nx - 1, 7] = 0;
+            queue.Enqueue((nx - 1, 7));
+            while (queue.Count > 0)
+            {
+                var (ci, cj) = queue.Dequeue();
+                void Step(int ni, int nj, bool wall)
+                {
+                    if (wall || ni < 0 || nj < 0 || ni >= nx || nj >= nz || steps[ni, nj] >= 0)
+                        return;
+                    steps[ni, nj] = steps[ci, cj] + 1;
+                    queue.Enqueue((ni, nj));
+                }
+                Step(ci + 1, cj, ci + 1 >= nx || east[ci + 1, cj]);
+                Step(ci - 1, cj, east[ci, cj]);
+                Step(ci, cj + 1, cj + 1 >= nz || north[ci, cj + 1]);
+                Step(ci, cj - 1, north[ci, cj]);
+            }
+            if (steps[0, 7] < 0)
+                throw new System.Exception("Chapter 7 maze: the barrel can't be reached");
+            Debug.Log($"[YBR] Chapter 7 maze: mouth to barrel {steps[0, 7]} cells, mouth to dais {steps[di + 1, dj + 1]} cells, barrel to dais {Mathf.Abs(steps[0, 7] - steps[di, dj])}+ cells");
+
+            var pieces = new List<Transform>();
+            var delay = new List<float>();
+            var dais = new Vector3(k_CastleWestEnd + (di + 1) * k_MazeCell, floor, -14f + (dj + 1) * k_MazeCell);
+            float farthest = 30f;
+            void Add(GameObject piece)
+            {
+                piece.transform.SetParent(root, true);
+                pieces.Add(piece.transform);
+                delay.Add(Mathf.Clamp01(Vector2.Distance(new Vector2(piece.transform.position.x, piece.transform.position.z), new Vector2(dais.x, dais.z)) / farthest));
+            }
+            // Size in the piece's own frame, a wall's length along its z; yaw 90 lays it along x.
+            GameObject Piece(string name, string model, Vector3 at, Vector3 size, float yaw)
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{Ch7PropArt.Dir}/Castle/{model}.fbx");
+                GameObject piece;
+                if (prefab != null)
+                {
+                    piece = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+                    PrefabUtility.UnpackPrefabInstance(piece, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+                    piece.name = name;
+                    piece.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
+                    foreach (var c in piece.GetComponentsInChildren<Collider>(true))
+                        Object.DestroyImmediate(c);
+                    // In the piece's own frame: it turns with it.
+                    var solid = piece.AddComponent<BoxCollider>();
+                    solid.center = Vector3.up * size.y * 0.5f;
+                    solid.size = size;
+                }
+                else
+                {
+                    piece = Ch7Solid(name, castle, at, yaw == 0f ? size : new Vector3(size.z, size.y, size.x), "Ch7_Stone");
+                }
+                foreach (var t in piece.GetComponentsInChildren<Transform>(true))
+                    t.gameObject.layer = k_HouseLayer;
+                return piece;
+            }
+            var postAt = new HashSet<(int, int)>();
+            for (int i = 0; i <= nx; i++)
+                for (int j = 0; j < nz; j++)
+                    if (east[i, j])
+                    {
+                        Add(Piece("MazeWall", "SM_MazeWall_2m", new Vector3(k_CastleWestEnd + i * k_MazeCell, floor, -14f + (j + 0.5f) * k_MazeCell), new Vector3(k_MazeWallThick, k_MazeWallHigh, k_MazeCell), 0f));
+                        postAt.Add((i, j));
+                        postAt.Add((i, j + 1));
+                    }
+            for (int i = 0; i < nx; i++)
+                for (int j = 0; j <= nz; j++)
+                    if (north[i, j])
+                    {
+                        Add(Piece("MazeWall", "SM_MazeWall_2m", new Vector3(k_CastleWestEnd + (i + 0.5f) * k_MazeCell, floor, -14f + j * k_MazeCell), new Vector3(k_MazeWallThick, k_MazeWallHigh, k_MazeCell), 90f));
+                        postAt.Add((i, j));
+                        postAt.Add((i + 1, j));
+                    }
+            foreach (var (i, j) in postAt)
+                Add(Piece("MazePost", "SM_MazeWall_Post", new Vector3(k_CastleWestEnd + i * k_MazeCell, floor, -14f + j * k_MazeCell), new Vector3(0.6f, k_MazeWallHigh + 0.3f, 0.6f), 0f));
+            // The dais and the barrel stand all chapter (hers, in her back yard): only the walls rise.
+            var daisPiece = Piece("WitchDais", "SM_WitchDais", dais, new Vector3(3f, 0.45f, 3f), 0f);
+            daisPiece.transform.SetParent(root, true);
+            // The rain barrel, in the far west cell of the entrance's row.
+            var barrelAt = new Vector3(k_CastleWestEnd + 0.5f * k_MazeCell, floor, -14f + 7.5f * k_MazeCell);
+            var barrel = Piece("RainBarrel", "SM_RainBarrel", barrelAt, new Vector3(0.9f, 1.1f, 0.9f), 0f);
+            if (barrel.GetComponent<BoxCollider>() is { } box && AssetDatabase.LoadAssetAtPath<GameObject>($"{Ch7PropArt.Dir}/Castle/SM_RainBarrel.fbx") != null)
+            {
+                Object.DestroyImmediate(box);
+                var capsule = barrel.AddComponent<CapsuleCollider>();
+                capsule.center = Vector3.up * 0.55f;
+                capsule.radius = 0.45f;
+                capsule.height = 1.1f;
+            }
+            barrel.transform.SetParent(root, true);
+            var entrance = new GameObject("MazeEntrance").transform;
+            entrance.SetParent(root, true);
+            entrance.SetPositionAndRotation(new Vector3(k_MazeEast + 1.6f, 0f, -14f + 7.5f * k_MazeCell), Quaternion.Euler(0f, 270f, 0f));
+            var maze = root.gameObject.AddComponent<Ch7Maze>();
+            maze.Configure(pieces.ToArray(), delay.ToArray(), daisPiece.transform, barrel.transform, entrance);
+            maze.Pose(0f);
+            Set(director, "m_Maze", maze);
+            Debug.Log($"[YBR] Chapter 7 maze: {pieces.Count} pieces, the dais at {dais}, the barrel at {barrelAt}");
+        }
+    }
+}

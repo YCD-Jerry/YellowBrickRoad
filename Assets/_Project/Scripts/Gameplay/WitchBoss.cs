@@ -7,21 +7,26 @@ namespace YBR.Gameplay
     /// The Wicked Witch in the fight (docs/chapters/ch7_outline.md, stage 5): three moves in turn, each warned of for a second or more and each got away from on foot. The invisible iron bar, a line of light on the ground
     /// that trips whoever is still on it; her good eye, a beam that sweeps slowly and that anything solid stops; her umbrella, close to, with a raised arm first. She is afraid of the kiss on Dorothy's forehead and never comes
     /// nearer than arm's length. Everything moves in <see cref="Tick"/>, so a script can step it at fixed times.
+    /// N-195/196 (round 8): the bar was her trick for a shoe and is out of the turn; in the maze she stands on her dais (<see cref="Rooted"/>) and throws a slow green bolt that
+    /// follows Dorothy and dies on any wall; the eye's beam stops at the walls too; the umbrella only if Dorothy comes within reach of the dais.
     /// </summary>
     public class WitchBoss : MonoBehaviour
     {
-        public enum Move { Rest, Bar, Eye, Umbrella }
+        public enum Move { Rest, Bar, Eye, Umbrella, Bolt }
 
         const float k_Rest = 1.8f, k_BarWarning = 1.4f, k_BarAfter = 0.35f, k_BarWide = 0.7f, k_BarLong = 7f;
         const float k_EyeWarning = 0.8f, k_EyeSweep = 3.2f, k_EyeArc = 55f, k_EyeWide = 6f, k_EyeReach = 16f;
         const float k_UmbrellaChase = 3.2f, k_UmbrellaWarning = 0.9f, k_UmbrellaSwing = 0.25f, k_UmbrellaReach = 2.4f;
         const float k_Walk = 1f, k_Chase = 2.3f, k_KeepOff = 1.5f;
+        const float k_BoltWarning = 0.7f, k_BoltSpeed = 3.4f, k_BoltTurn = 70f, k_BoltLife = 7f, k_BoltRadius = 0.18f, k_BoltHits = 0.5f;
         const int k_NotFigures = ~(1 << 2);
 
         [SerializeField] Transform m_Bar;
         [SerializeField] Transform m_Beam;
         [SerializeField] Transform m_Umbrella;
         [SerializeField] float m_EyeHeight = 1.05f;
+        [Tooltip("The bolt's glow (N-195): it flies from her hand.")]
+        [SerializeField] Transform m_Bolt;
 
         Transform m_Target;
         Move m_Next = Move.Bar;
@@ -37,6 +42,11 @@ namespace YBR.Gameplay
         public float Since => m_T;
         public bool Running { get; private set; }
 
+        /// <summary>On her dais in the maze: she turns but never walks; the umbrella only for whoever comes within reach.</summary>
+        public bool Rooted { get; set; }
+
+        Vector3 m_BoltAt, m_BoltWay;
+
         /// <summary>She was caught by this move.</summary>
         public event Action<Move> Caught;
         public event Action<Move> Began;
@@ -50,7 +60,7 @@ namespace YBR.Gameplay
                 m_UmbrellaTurn = m_Umbrella.localRotation;
             }
             m_Target = target;
-            m_Next = Move.Bar;
+            m_Next = Move.Eye;
             Enter(Move.Rest);
             Running = true;
         }
@@ -63,6 +73,8 @@ namespace YBR.Gameplay
                 m_Bar.gameObject.SetActive(false);
             if (m_Beam != null)
                 m_Beam.gameObject.SetActive(false);
+            if (m_Bolt != null)
+                m_Bolt.gameObject.SetActive(false);
             if (m_Ready)
                 m_Umbrella.SetLocalPositionAndRotation(m_UmbrellaRest, m_UmbrellaTurn);
         }
@@ -74,6 +86,8 @@ namespace YBR.Gameplay
             m_Struck = false;
             m_Bar.gameObject.SetActive(false);
             m_Beam.gameObject.SetActive(false);
+            if (m_Bolt != null)
+                m_Bolt.gameObject.SetActive(false);
             m_Umbrella.SetLocalPositionAndRotation(m_UmbrellaRest, m_UmbrellaTurn);
             if (move != Move.Rest)
                 Began?.Invoke(move);
@@ -87,17 +101,28 @@ namespace YBR.Gameplay
             switch (Current)
             {
                 case Move.Rest:
-                    Walk(k_Walk * dt, 3.5f);
+                    if (Rooted)
+                        Walk(0f, float.MaxValue);
+                    else
+                        Walk(k_Walk * dt, 3.5f);
                     if (m_T >= k_Rest)
                     {
                         var move = m_Next;
-                        m_Next = move == Move.Bar ? Move.Eye : move == Move.Eye ? Move.Umbrella : Move.Bar;
+                        // Eye, bolt, umbrella; the umbrella, from the dais, only when she is in reach of it.
+                        m_Next = move == Move.Eye ? Move.Bolt : move == Move.Bolt ? Move.Umbrella : Move.Eye;
+                        if (move == Move.Umbrella && Rooted && Flat(m_Target.position - transform.position).magnitude > k_UmbrellaReach)
+                            move = Move.Eye;
                         Enter(move);
                         if (move == Move.Bar)
                             LayTheBar();
                         else if (move == Move.Eye)
                             m_AimYaw = YawTo(m_Target.position);
+                        else if (move == Move.Bolt)
+                            m_BoltWay = Flat(m_Target.position - transform.position).normalized;
                     }
+                    break;
+                case Move.Bolt:
+                    TickBolt(dt);
                     break;
                 case Move.Bar:
                     TickBar();
@@ -178,7 +203,12 @@ namespace YBR.Gameplay
             float distance = Flat(m_Target.position - transform.position).magnitude;
             if (m_T < k_UmbrellaChase && !m_Struck)
             {
-                Walk(k_Chase * dt, k_UmbrellaReach - 0.3f);
+                Walk(Rooted ? 0f : k_Chase * dt, k_UmbrellaReach - 0.3f);
+                if (Rooted && distance > k_UmbrellaReach)
+                {
+                    Enter(Move.Rest);
+                    return;
+                }
                 if (distance > k_UmbrellaReach - 0.2f)
                     return;
                 // Close enough: up it goes, the warning.
@@ -206,6 +236,42 @@ namespace YBR.Gameplay
                 return;
             }
             Enter(Move.Rest);
+        }
+
+        // ---- The bolt ----
+
+        /// <summary>A green glow gathers in her raised hand, then flies after Dorothy, turning slowly; a wall puts it out, and so does time.</summary>
+        void TickBolt(float dt)
+        {
+            if (m_Bolt == null)
+            {
+                Enter(Move.Rest);
+                return;
+            }
+            var hand = transform.position + Vector3.up * (m_EyeHeight + 0.25f) + transform.forward * 0.3f;
+            m_Bolt.gameObject.SetActive(true);
+            if (m_T < k_BoltWarning)
+            {
+                Walk(0f, float.MaxValue);
+                m_BoltAt = hand;
+                m_Bolt.position = hand;
+                m_Bolt.localScale = Vector3.one * Mathf.Lerp(0.05f, 0.36f, m_T / k_BoltWarning);
+                return;
+            }
+            var chest = m_Target.position + Vector3.up * 0.9f;
+            var want = (chest - m_BoltAt).normalized;
+            m_BoltWay = Vector3.RotateTowards(m_BoltWay.sqrMagnitude > 0.01f ? m_BoltWay : want, want, k_BoltTurn * Mathf.Deg2Rad * dt, 0f);
+            m_BoltAt += m_BoltWay * (k_BoltSpeed * dt);
+            m_Bolt.position = m_BoltAt;
+            m_Bolt.localScale = Vector3.one * (0.36f + 0.04f * Mathf.Sin(m_T * 20f));
+            if (Vector3.Distance(m_BoltAt, chest) < k_BoltHits)
+            {
+                Caught?.Invoke(Move.Bolt);
+                Enter(Move.Rest);
+                return;
+            }
+            if (m_T > k_BoltWarning + k_BoltLife || Physics.CheckSphere(m_BoltAt, k_BoltRadius, k_NotFigures, QueryTriggerInteraction.Ignore))
+                Enter(Move.Rest);
         }
 
         // ---- Her feet ----

@@ -1,0 +1,6 @@
+# N-195 ② and N-196: the Witch's maze and the silver shoes (Chapter 7, edit mode)
+
+- The castle is 30 m longer to the west (x -250 to -190). Until the 建模 session's SM_CastleWalls_v2 and SM_CastleYardWest come (ordered 2026-11-06), it is the same wall model twice, sliced: the original without its west wall, a copy 30 m west without its east side; the old west towers stay halfway along the longer walls and close the seam (`11_seam_north.png`). Sliced meshes in `Assets/_Project/Art/Graybox/Ch7Castle/`.
+- The maze: 14 x 14 cells of 2 m over the new half, a fixed seed, a few loops; the four corner cells beside towers left out; the dais (her place) in a four-cell square in the middle; the rain barrel at the far west; the mouth on the east side, row 7. Walls 2.6 m, higher than her eye: the beam and the new green bolt stop at them. Grey boxes until 建模's SM_MazeWall_2m, SM_MazeWall_Post, SM_WitchDais, SM_RainBarrel (same paths, the builder picks them up).
+- The walls rise out of the stones in a wave from the dais (2.6 s) when she casts, and sink when she has melted (1.8 s). `01` from above, `02` half risen, `03` risen, `04` the mouth, `05` from the dais, `06` the barrel, `07` outside, `08` the yard with the maze down.
+- Shots by `ch7_maze_shots.cs`. Not played: how long the way is, whether the bolt is fair, and the shoes choice need the user's playtest.
