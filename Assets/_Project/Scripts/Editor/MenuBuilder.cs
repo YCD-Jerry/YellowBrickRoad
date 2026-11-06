@@ -271,9 +271,27 @@ namespace YBR.EditorTools
             var fitter = sheet.gameObject.AddComponent<AspectRatioFitter>();
             fitter.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
             fitter.aspectRatio = 1536f / 1024f;
-            Picture("Paper", sheet, "UI_MapPaper");
-            // Beside it the sky, hung on the paper's own edges so no seam shows (N-190): the paper picture's edge colour, fading to a plain night.
-            BuildSky(sheet);
+            // N-205: when the wide backdrop is there (the paper with its sky and clouds drawn out sideways, the paper the same size and in
+            // the same place, in the middle), it is the whole background and nothing else is joined to it; it hangs on the paper, so the
+            // paper is whole at any screen shape and a wider screen only shows more sky. Until then, the paper picture with its two sky strips.
+            var wide = AssetDatabase.LoadAssetAtPath<Texture2D>($"{ArtFolder}/UI_MapWide.png");
+            if (wide != null)
+            {
+                var backdrop = Rect("Backdrop", sheet);
+                float reach = (wide.width / (float)wide.height) / (1536f / 1024f);
+                backdrop.anchorMin = new Vector2(0.5f - reach / 2f, 0f);
+                backdrop.anchorMax = new Vector2(0.5f + reach / 2f, 1f);
+                backdrop.offsetMin = backdrop.offsetMax = Vector2.zero;
+                var backdropImage = backdrop.gameObject.AddComponent<RawImage>();
+                backdropImage.texture = wide;
+                backdropImage.raycastTarget = false;
+            }
+            else
+            {
+                Picture("Paper", sheet, "UI_MapPaper");
+                // Beside it the sky, hung on the paper's own edges so no seam shows (N-190): the paper picture's edge colour, fading to a plain night.
+                BuildSky(sheet);
+            }
             // Every control stays inside the paper's flat middle (x 76..1459, y 90..939 of the 1536 x 1024 picture), taken in by 4%
             // (131..1404 across, 124..905 down). Laid out at 1343 x 824, which is that box in canvas px at 1080p, and scaled to fit it.
             var safe = Rect("Safe", sheet);
@@ -282,22 +300,17 @@ namespace YBR.EditorTools
             safe.offsetMin = safe.offsetMax = Vector2.zero;
             var design = Rect("Design", safe);
             safe.gameObject.AddComponent<FitWhole>().Configure(design, new Vector2(1343f, 824f));
+            // Every control's place is in MapLayout.json (N-206), applied by this; the numbers below only stand for it until it runs.
+            var layout = design.gameObject.AddComponent<MapLayoutApplier>();
 
-            // The road and its stops, left of the chapter column and under Back: laid out at 1920x1080 and scaled
-            // down to the room there, so on 16:10, 4:3 or a narrow window no stop runs under the column or the
-            // buttons (the user, 2026-11-01). The stops reach 886 px up and 1246 px across (with the 70 px margin).
-            var roadRoom = Rect("RoadRoom", design);
-            roadRoom.anchorMin = roadRoom.anchorMax = Vector2.zero;
-            roadRoom.pivot = Vector2.zero;
-            roadRoom.anchoredPosition = new Vector2(12f, 12f);
-            roadRoom.sizeDelta = new Vector2(848f, 692f);
-            var roadDesign = Stretch(Rect("RoadDesign", roadRoom), Vector2.zero, Vector2.one);
-            var area = Rect("Road", roadDesign);
+            // The road and its stops, in the page's own design space (origin at its lower left): the page as a whole is fitted inside the
+            // paper, so no stop needs its own fitting any more (N-206).
+            var area = Rect("Road", design);
             area.anchorMin = area.anchorMax = new Vector2(0f, 0f);
             area.pivot = Vector2.zero;
             area.anchoredPosition = Vector2.zero;
-            area.sizeDelta = new Vector2(848f, 692f);
-            DrawRoad(area);
+            area.sizeDelta = new Vector2(1343f, 824f);
+            MakeRoadDots(area);
 
             var nodes = new ChapterNode[k_Stops.Length];
             for (int i = 0; i < k_Stops.Length; i++)
@@ -309,10 +322,9 @@ namespace YBR.EditorTools
             // A column of fixed width on the right edge, its top always k_TopBar under the screen's top, below
             // Settings (they once sat on different anchors and met on narrow screens, 2026-11-01).
             var info = Rect("Info", design);
-            info.anchorMin = new Vector2(1f, 0f);
-            info.anchorMax = new Vector2(1f, 1f);
-            info.offsetMin = new Vector2(-452f, 12f);
-            info.offsetMax = new Vector2(-12f, -120f);
+            info.anchorMin = Vector2.zero;       // the whole page, so its parts are placed in design space like everything else (N-206)
+            info.anchorMax = Vector2.one;
+            info.offsetMin = info.offsetMax = Vector2.zero;
             var infoGroup = info.gameObject.AddComponent<CanvasGroup>();
             var header = Place(Rect("Header", info), new Vector2(0.5f, 1f), new Vector2(0f, -24f), new Vector2(440f, 40f));
             Label("Text", header, 30f, Gold, TextAlignmentOptions.Center, "menu_map").Text.characterSpacing = 18f;
@@ -354,6 +366,7 @@ namespace YBR.EditorTools
             Set(menu, "m_GoLettering", goLettering);
             Set(menu, "m_MapBack", back);
             Set(menu, "m_MapSettings", settings);
+            layout.Apply();
         }
 
         /// <summary>
@@ -460,7 +473,22 @@ namespace YBR.EditorTools
             return path;
         }
 
-        /// <summary>Dots along a gentle curve between each pair of stops, like a road inked on a map.</summary>
+        /// <summary>The road's dots are drawn at run time between the stops where the layout puts them (MapLayoutApplier); this makes the one dot they copy.</summary>
+        static void MakeRoadDots(RectTransform area)
+        {
+            var road = Rect("Dots", area);
+            Stretch(road, Vector2.zero, Vector2.one);
+            var proto = Rect("Proto", road);
+            proto.anchorMin = proto.anchorMax = Vector2.zero;
+            proto.sizeDelta = Vector2.one * 11f;
+            var protoImage = proto.gameObject.AddComponent<RawImage>();
+            protoImage.texture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{ArtFolder}/UI_Dot.png");
+            protoImage.color = new Color(0.9f, 0.72f, 0.4f, 0.6f);
+            protoImage.raycastTarget = false;
+            proto.gameObject.SetActive(false);
+        }
+
+        /// <summary>Dots along a gentle curve between each pair of stops, like a road inked on a map (no longer used: MapLayoutApplier draws them).</summary>
         static void DrawRoad(RectTransform area)
         {
             var road = Rect("Dots", area);

@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<title>地图页布局编辑器</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  :root { --bg:#17151c; --panel:#221f2a; --line:#3a3548; --ink:#ece6d8; --dim:#9a93a8; --gold:#e3b866; --sel:#4ad0ff; --ok:#6fd58a; --bad:#ff7a7a; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--ink); font:14px/1.45 "Microsoft YaHei","PingFang SC",system-ui,sans-serif; }
+  #app { display:grid; grid-template-columns:300px 1fr; height:100%; }
+  #side { background:var(--panel); border-right:1px solid var(--line); padding:12px; overflow:auto; }
+  #side h1 { font-size:16px; margin:0 0 8px; color:var(--gold); }
+  #side h2 { font-size:13px; margin:14px 0 6px; color:var(--dim); font-weight:600; }
+  .row { display:flex; gap:6px; align-items:center; margin:4px 0; flex-wrap:wrap; }
+  .row label { color:var(--dim); width:62px; }
+  select,input[type=number],button { background:#2d2937; color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:5px 8px; font:inherit; }
+  input[type=number] { width:78px; }
+  button { cursor:pointer; } button:hover { border-color:var(--gold); }
+  button.primary { background:#3a5a2c; border-color:#5c8c47; } button.danger { background:#5a2c2c; border-color:#8c4747; }
+  #status { margin:8px 0; min-height:20px; font-size:13px; } .ok { color:var(--ok); } .bad { color:var(--bad); }
+  #list button { display:block; width:100%; text-align:left; margin:2px 0; padding:3px 8px; }
+  #list button.on { border-color:var(--sel); color:var(--sel); }
+  #main { position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center; background:#0c0b10; }
+  #holder { position:relative; }
+  #screen { position:absolute; left:0; top:0; transform-origin:0 0; overflow:hidden; background:#16162a; outline:1px solid #555; }
+  #sheet { position:absolute; }
+  #sheet > img { position:absolute; display:block; user-select:none; pointer-events:none; }
+  #safe { position:absolute; }
+  #design { position:absolute; left:0; top:0; transform-origin:0 0; }
+  .el { position:absolute; cursor:move; outline:1px dashed rgba(255,255,255,.0); }
+  .el.sel { outline:2px solid var(--sel); }
+  .el:hover { outline:1px dashed rgba(255,255,255,.5); }
+  .el canvas, .el img { display:block; pointer-events:none; user-select:none; }
+  .el .fit { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; }
+  .el .fit canvas { max-width:100%; max-height:100%; }
+  .grip { position:absolute; width:16px; height:16px; background:var(--sel); border:2px solid #fff; border-radius:3px; cursor:nwse-resize; right:-9px; bottom:-9px; z-index:20; }
+  .stop { border-radius:50%; }
+  .stopmask { position:absolute; inset:0; border-radius:50%; overflow:hidden; background:#3a3a50; pointer-events:none; }
+  .stopmask img { position:absolute; }
+  .ring { position:absolute; inset:-6px; border-radius:50%; border:6px solid rgba(227,184,102,.85); pointer-events:none; box-shadow:0 0 12px rgba(227,184,102,.35); }
+  .nm { position:absolute; cursor:move; }
+  .nm.sel { outline:2px solid #ffd24a; }
+  .nm:hover { outline:1px dashed rgba(255,255,255,.5); }
+  .nm canvas { display:block; pointer-events:none; }
+  #road { position:absolute; left:0; top:0; pointer-events:none; overflow:visible; }
+  #road .h { pointer-events:all; cursor:grab; }
+  #guides { position:absolute; left:0; top:0; pointer-events:none; overflow:visible; }
+  .linebox { color:#4a3420; font-size:32px; line-height:1.45; text-align:center; overflow:hidden; pointer-events:none; }
+  #paperbox { position:absolute; border:1px dashed rgba(120,255,160,.7); pointer-events:none; }
+  small.k { color:var(--dim); }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="side">
+    <h1>地图页布局编辑器</h1>
+    <div id="status"></div>
+    <div class="row"><button class="primary" id="save">保存 (Ctrl+S)</button><button id="reload">重新读取</button></div>
+    <div class="row"><button class="danger" id="reset">恢复默认</button><button id="undo">撤销</button><button id="redo">重做</button></div>
+    <div class="row"><label>备份</label><select id="backups" style="flex:1"></select><button id="restore">恢复</button></div>
+
+    <h2>预览</h2>
+    <div class="row"><label>屏幕比例</label><select id="ratio">
+      <option value="1.7778">16:9</option><option value="1.6">16:10</option><option value="2.3333">21:9</option><option value="3.5556">32:9</option><option value="1.3333">4:3</option></select></div>
+    <div class="row"><label>语言</label><select id="lang"><option value="zh">中文</option><option value="en">English</option></select></div>
+    <div class="row"><label>预览章节</label><select id="chap"></select></div>
+    <div class="row"><label>辅助</label>
+      <label style="width:auto"><input type="checkbox" id="gAxis" checked> 对称轴</label>
+      <label style="width:auto"><input type="checkbox" id="gSnap" checked> 吸附</label>
+      <label style="width:auto"><input type="checkbox" id="gPaper" checked> 纸的安全框</label></div>
+
+    <h2>选中：<span id="selName">（无）</span></h2>
+    <div id="fields"></div>
+    <small class="k">拖动＝移动；拖右下蓝角＝缩放（说明文字是改框的宽高）；方向键微调 1 像素，Shift 10 像素；Esc 取消选中。</small>
+
+    <h2>所有元素</h2>
+    <div id="list"></div>
+    <h2>路线弯度</h2>
+    <div id="bends"></div>
+    <div class="row"><label>点距</label><input type="number" id="roadStep" step="1"><label>留空</label><input type="number" id="roadGap" step="1"></div>
+    <small class="k">路线弯度也可以直接拖画面上黄色的小圆点。</small>
+  </div>
+  <div id="main"><div id="holder"><div id="screen"><div id="sheet"></div></div></div></div>
+</div>
+<script>
+"use strict";
+const DESIGN_W = 1343, DESIGN_H = 824;
+const SAFE = {l:131/1536, r:1404/1536, t:124/1024, b:905/1024};
+const SHEET_AR = 1536/1024;
+const BOX_LABEL = {back:"返回", settings:"设置", header:"旅程（标题）", number:"章节编号", name:"章节名", ornament:"花边", line:"说明", go:"出发"};
+const BOX_ORDER = ["back","settings","header","number","name","ornament","line","go"];
+let state = null, def = null, texts = {}, hasWide = false, savedJson = "", lang = "zh", chap = 4, ratio = 16/9;
+let sel = null;           // {kind:"box",id} | {kind:"stop",i} | {kind:"name",i}
+let undo = [], redo = [];
+const inkCache = {};
+const $ = id => document.getElementById(id);
+
+function status(msg, cls) { $("status").textContent = msg; $("status").className = cls || ""; }
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+function dirty() { return JSON.stringify(state) !== savedJson; }
+function mark() { status(dirty() ? "有没保存的改动" : "已保存", dirty() ? "bad" : "ok"); }
+
+// ---- 字图：裁到有字的地方 ----
+function ink(url) {
+  if (inkCache[url]) return inkCache[url];
+  inkCache[url] = new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+      const g = c.getContext("2d"); g.drawImage(img, 0, 0);
+      const d = g.getImageData(0, 0, c.width, c.height).data;
+      let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
+      for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (d[(y*c.width+x)*4+3] > 24) { if (x<x0) x0=x; if (x>x1) x1=x; if (y<y0) y0=y; if (y>y1) y1=y; }
+      if (x1 < 0) { resolve(null); return; }
+      const o = document.createElement("canvas"); o.width = x1-x0+1; o.height = y1-y0+1;
+      o.getContext("2d").drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height);
+      resolve(o);
+    };
+    img.onerror = () => resolve(null);
+    img.src = url;
+  });
+  return inkCache[url];
+}
+function letterKey(id, i) {
+  return {back:"menu_back", settings:"menu_settings", header:"menu_map", go:"menu_go", number:"ch_number_"+chap, name:"ch_title_"+chap}[id];
+}
+async function letterCanvas(key) {
+  let c = await ink(`/lettering/${key}/${lang}`);
+  if (!c && key.startsWith("ch_title_")) c = await ink(`/lettering/${key.replace("ch_title_","ch_name_")}/${lang}`);
+  return c;
+}
+async function putLetters(host, key, hpx, maxw) {
+  const c = await letterCanvas(key);
+  host.innerHTML = "";
+  if (!c) { host.textContent = key; host.style.color = "#fff"; return; }
+  const k = Math.min(hpx / c.height, maxw / c.width);
+  const out = document.createElement("canvas"); out.width = c.width; out.height = c.height;
+  out.getContext("2d").drawImage(c, 0, 0);
+  out.style.width = c.width*k + "px"; out.style.height = c.height*k + "px";
+  host.appendChild(out);
+}
+
+// ---- 屏幕与纸 ----
+function geometry() {
+  const H = 1080, W = Math.round(H * ratio);
+  const s = Math.min(W / 1536, H / 1024);
+  const sw = 1536*s, sh = 1024*s, sx = (W-sw)/2, sy = (H-sh)/2;
+  const safeW = (SAFE.r-SAFE.l)*sw, safeH = (SAFE.b-SAFE.t)*sh;
+  const k = Math.min(safeW / DESIGN_W, safeH / DESIGN_H);
+  const dx = sx + SAFE.l*sw + (safeW - DESIGN_W*k)/2, dy = sy + SAFE.t*sh + (safeH - DESIGN_H*k)/2;
+  return {W,H,s,sw,sh,sx,sy,k,dx,dy};
+}
+let G = null, fitScale = 1;
+
+function layoutStage() {
+  G = geometry();
+  const main = $("main");
+  fitScale = Math.min((main.clientWidth-24)/G.W, (main.clientHeight-24)/G.H);
+  const holder = $("holder");
+  holder.style.width = G.W*fitScale + "px"; holder.style.height = G.H*fitScale + "px";
+  const screen = $("screen");
+  screen.style.width = G.W+"px"; screen.style.height = G.H+"px"; screen.style.transform = `scale(${fitScale})`;
+  const sheet = $("sheet");
+  sheet.style.left = G.sx+"px"; sheet.style.top = G.sy+"px"; sheet.style.width = G.sw+"px"; sheet.style.height = G.sh+"px";
+  sheet.innerHTML = "";
+  const add = (src, l, t, w, h, crop) => { const im = new Image(); im.src = src; im.style.left = l+"px"; im.style.top = t+"px"; im.style.width = w+"px"; im.style.height = h+"px"; sheet.appendChild(im); return im; };
+  if (hasWide) {
+    const reach = 1; // the wide picture's own shape is read on load
+    const im = add("/img/UI_MapWide.png", 0, 0, G.sw, G.sh);
+    im.onload = () => { const r = (im.naturalWidth/im.naturalHeight)/SHEET_AR; im.style.width = G.sw*r+"px"; im.style.left = (G.sw - G.sw*r)/2 + "px"; };
+  } else {
+    add("/img/UI_MapPaper.png", 0, 0, G.sw, G.sh);
+    // the two sky strips (640 px each), the left half of the sky picture on the left, the right half on the right
+    for (const side of [0,1]) {
+      const wrap = document.createElement("div");
+      wrap.style.cssText = `position:absolute;top:0;height:${G.sh}px;width:640px;overflow:hidden;left:${side===0?-640:G.sw}px;pointer-events:none`;
+      const im = new Image(); im.src = "/img/UI_MapSky.png";
+      im.style.cssText = `position:absolute;top:0;height:100%;width:200%;left:${side===0?0:-100}%`;
+      wrap.appendChild(im); sheet.appendChild(wrap);
+    }
+  }
+  // the design page
+  const old = $("design"); if (old) old.remove();
+  const design = document.createElement("div"); design.id = "design";
+  design.style.cssText = `width:${DESIGN_W}px;height:${DESIGN_H}px;left:${G.dx}px;top:${G.dy}px;transform:scale(${G.k});`;
+  screen.appendChild(design);
+  renderDesign();
+}
+
+// ---- 元素 ----
+function boxEl(id) { return state[id]; }
+function centerOf(sel0) {
+  if (sel0.kind === "box") { const b = state[sel0.id]; return [b.x, b.y]; }
+  if (sel0.kind === "stop") { const s = state.stops[sel0.i]; return [s.x, s.y]; }
+  const s = state.stops[sel0.i]; return [s.x + s.nameX, s.y + s.nameY];
+}
+function isSel(kind, a) { return sel && sel.kind === kind && (sel.id === a || sel.i === a); }
+
+function renderDesign() {
+  const design = $("design");
+  design.querySelectorAll(".el,.nm,svg").forEach(n => n.remove());
+  const NS = "http://www.w3.org/2000/svg";
+  // road
+  const svg = document.createElementNS(NS, "svg"); svg.id = "road";
+  svg.setAttribute("width", DESIGN_W); svg.setAttribute("height", DESIGN_H);
+  design.appendChild(svg);
+  drawRoad(svg, NS);
+  // boxes
+  for (const id of BOX_ORDER) addBox(design, id);
+  // stops
+  state.stops.forEach((s, i) => addStop(design, i));
+  // guides layer
+  const gs = document.createElementNS(NS, "svg"); gs.id = "guides"; gs.setAttribute("width", DESIGN_W); gs.setAttribute("height", DESIGN_H); gs.style.zIndex = 30;
+  design.appendChild(gs);
+  drawStaticGuides(gs, NS);
+  refreshFields();
+}
+
+function addBox(design, id) {
+  const b = state[id];
+  const el = document.createElement("div"); el.className = "el" + (isSel("box", id) ? " sel" : ""); el.dataset.id = id;
+  el.style.cssText += `left:${b.x-b.w/2}px;top:${b.y-b.h/2}px;width:${b.w}px;height:${b.h}px;transform:scale(${b.scale});transform-origin:center;`;
+  const fit = document.createElement("div"); fit.className = "fit"; el.appendChild(fit);
+  if (id === "ornament") { const im = new Image(); im.src = "/img/UI_Ornament.png"; im.style.cssText = "width:100%;height:100%;object-fit:contain;filter:sepia(.6) brightness(.95)"; fit.appendChild(im); }
+  else if (id === "line") {
+    fit.style.alignItems = "flex-start";
+    const t = document.createElement("div"); t.className = "linebox"; t.style.cssText = "width:100%;height:100%";
+    t.textContent = (texts["ch_line_"+chap]||{})[lang] || "（说明文字）"; fit.appendChild(t);
+  } else {
+    const hpx = {back:44, settings:44, header:30, number:46, name:84, go:70}[id] || 44;
+    putLetters(fit, letterKey(id), Math.min(hpx*1.6, b.h*0.8), b.w*0.95);
+  }
+  addDrag(el, {kind:"box", id});
+  design.appendChild(el);
+  if (isSel("box", id)) addGrip(el, {kind:"box", id});
+}
+
+function addStop(design, i) {
+  const s = state.stops[i];
+  const el = document.createElement("div"); el.className = "el stop" + (isSel("stop", i) ? " sel" : ""); el.dataset.i = i;
+  el.style.cssText += `left:${s.x-s.size/2}px;top:${s.y-s.size/2}px;width:${s.size}px;height:${s.size}px;`;
+  const mask = document.createElement("div"); mask.className = "stopmask";
+  const im = new Image();
+  if (i === 0) {
+    im.src = "/img/UI_PrologueCard.png";
+    const w = s.size/0.33, h = s.size/0.5; im.style.cssText = `width:${w}px;height:${h}px;left:${-0.13*w}px;top:${-0.4*h}px`;
+  } else {
+    im.src = `/img/UI_MapStop_${i}.png`;
+    const w = s.size/0.8; im.style.cssText = `width:${w}px;height:${w}px;left:${-0.1*w}px;top:${-0.1*w}px`;
+  }
+  mask.appendChild(im); el.appendChild(mask);
+  const ring = document.createElement("div"); ring.className = "ring"; el.appendChild(ring);
+  const num = document.createElement("div"); num.style.cssText = "position:absolute;left:6px;top:2px;color:#fff;font-size:14px;text-shadow:0 0 4px #000;pointer-events:none"; num.textContent = i; el.appendChild(num);
+  addDrag(el, {kind:"stop", i});
+  design.appendChild(el);
+  if (isSel("stop", i)) addGrip(el, {kind:"stop", i});
+  // the name
+  const nm = document.createElement("div"); nm.className = "nm" + (isSel("name", i) ? " sel" : ""); nm.dataset.i = i;
+  const cx = s.x + s.nameX, cy = s.y + s.nameY;
+  nm.style.cssText += `left:${cx-85}px;top:${cy-18}px;width:170px;height:36px;transform:scale(${s.nameScale});display:flex;align-items:center;justify-content:center;`;
+  const key = "ch_title_" + i;
+  putLetters(nm, key, 36, 170);
+  addDrag(nm, {kind:"name", i});
+  design.appendChild(nm);
+  if (isSel("name", i)) addGrip(nm, {kind:"name", i});
+}
+
+function addGrip(el, target) {
+  const g = document.createElement("div"); g.className = "grip"; el.appendChild(g);
+  g.addEventListener("pointerdown", e => startDrag(e, target, true));
+}
+
+// ---- 路线 ----
+function roadPoints() {
+  // the game's own curve, in y-up px
+  const stops = state.stops.map(s => [s.x, DESIGN_H - s.y]);
+  const dots = [], handles = [];
+  for (let i = 0; i + 1 < stops.length; i++) {
+    const a = stops[i], b = stops[i+1];
+    const mid = [(a[0]+b[0])/2, (a[1]+b[1])/2];
+    const dx = b[0]-a[0], dy = b[1]-a[1], len = Math.hypot(dx, dy) || 1;
+    const nrm = [-dy/len, dx/len];
+    const bend = state.bends[i];
+    const ctl = [mid[0]+nrm[0]*bend, mid[1]+nrm[1]*bend];
+    const count = Math.round(len / Math.max(4, state.roadStep));
+    for (let d = 1; d < count; d++) {
+      const t = d/count, u = 1-t;
+      const p = [u*u*a[0]+2*u*t*ctl[0]+t*t*b[0], u*u*a[1]+2*u*t*ctl[1]+t*t*b[1]];
+      if (Math.hypot(p[0]-a[0], p[1]-a[1]) < state.roadGap || Math.hypot(p[0]-b[0], p[1]-b[1]) < state.roadGap) continue;
+      dots.push([p[0], DESIGN_H-p[1], d%2===0 ? 11 : 8]);
+    }
+    handles.push({i, x:.25*a[0]+.5*ctl[0]+.25*b[0], y:DESIGN_H-(.25*a[1]+.5*ctl[1]+.25*b[1]), mid, nrm});
+  }
+  return {dots, handles};
+}
+function drawRoad(svg, NS) {
+  const {dots, handles} = roadPoints();
+  for (const d of dots) { const c = document.createElementNS(NS, "circle"); c.setAttribute("cx", d[0]); c.setAttribute("cy", d[1]); c.setAttribute("r", d[2]/2); c.setAttribute("fill", "rgba(230,184,102,.6)"); svg.appendChild(c); }
+  for (const h of handles) {
+    const c = document.createElementNS(NS, "circle"); c.setAttribute("class", "h"); c.setAttribute("cx", h.x); c.setAttribute("cy", h.y); c.setAttribute("r", 9);
+    c.setAttribute("fill", "#ffd24a"); c.setAttribute("stroke", "#fff"); c.setAttribute("stroke-width", 2);
+    c.addEventListener("pointerdown", e => startBendDrag(e, h));
+    svg.appendChild(c);
+  }
+}
+function startBendDrag(e, h) {
+  e.preventDefault(); e.stopPropagation(); pushUndo();
+  const move = ev => {
+    const p = toDesign(ev);
+    const py = DESIGN_H - p[1];
+    const bend = 2 * ((p[0]-h.mid[0])*h.nrm[0] + (py-h.mid[1])*h.nrm[1]);
+    state.bends[h.i] = Math.round(bend);
+    renderDesign(); refreshBends(); mark();
+  };
+  const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); };
+  window.addEventListener("pointermove", move); window.addEventListener("pointerup", up);
+}
+
+// ---- 辅助线 ----
+function line(svg, NS, x1, y1, x2, y2, color, dash, w) {
+  const l = document.createElementNS(NS, "line");
+  l.setAttribute("x1", x1); l.setAttribute("y1", y1); l.setAttribute("x2", x2); l.setAttribute("y2", y2);
+  l.setAttribute("stroke", color); l.setAttribute("stroke-width", w || 1.5/(G.k*fitScale)); if (dash) l.setAttribute("stroke-dasharray", dash);
+  svg.appendChild(l); return l;
+}
+function drawStaticGuides(svg, NS) {
+  if ($("gAxis").checked) { line(svg, NS, DESIGN_W/2, 0, DESIGN_W/2, DESIGN_H, "#ff5fa2", "8 6"); line(svg, NS, 0, DESIGN_H/2, DESIGN_W, DESIGN_H/2, "rgba(255,95,162,.35)", "4 8"); }
+  const edge = document.createElementNS(NS, "rect"); edge.setAttribute("x", 0); edge.setAttribute("y", 0); edge.setAttribute("width", DESIGN_W); edge.setAttribute("height", DESIGN_H);
+  edge.setAttribute("fill", "none"); edge.setAttribute("stroke", "rgba(255,255,255,.25)"); edge.setAttribute("stroke-dasharray", "2 6"); svg.appendChild(edge);
+  if ($("gPaper").checked) {
+    // the paper's flat middle (x 76..1459, y 90..939 of 1536x1024) in design px
+    const sx = G.sx + 76*G.s, sy = G.sy + 90*G.s, sw = (1459-76)*G.s, sh = (939-90)*G.s;
+    const r = document.createElementNS(NS, "rect");
+    r.setAttribute("x", (sx-G.dx)/G.k); r.setAttribute("y", (sy-G.dy)/G.k); r.setAttribute("width", sw/G.k); r.setAttribute("height", sh/G.k);
+    r.setAttribute("fill", "none"); r.setAttribute("stroke", "rgba(120,255,160,.7)"); r.setAttribute("stroke-dasharray", "10 6"); svg.appendChild(r);
+  }
+}
+function showSnapGuides(xs, ys) {
+  const svg = $("guides"); if (!svg) return;
+  svg.querySelectorAll(".snap").forEach(n => n.remove());
+  const NS = "http://www.w3.org/2000/svg";
+  for (const x of xs) line(svg, NS, x, -2000, x, 3000, "#4ad0ff", "4 4").setAttribute("class", "snap");
+  for (const y of ys) line(svg, NS, -2000, y, 4000, y, "#4ad0ff", "4 4").setAttribute("class", "snap");
+}
+
+// ---- 拖动 ----
+function toDesign(e) {
+  const r = $("screen").getBoundingClientRect();
+  const sx = (e.clientX - r.left) / fitScale, sy = (e.clientY - r.top) / fitScale;
+  return [(sx - G.dx)/G.k, (sy - G.dy)/G.k];
+}
+function pushUndo() { undo.push(JSON.stringify(state)); if (undo.length > 200) undo.shift(); redo = []; }
+function addDrag(el, target) { el.addEventListener("pointerdown", e => { if (e.target.classList.contains("grip")) return; startDrag(e, target, false); }); }
+
+function targetRect(t) {
+  if (t.kind === "box") { const b = state[t.id]; return {cx:b.x, cy:b.y, w:b.w*b.scale, h:b.h*b.scale}; }
+  if (t.kind === "stop") { const s = state.stops[t.i]; return {cx:s.x, cy:s.y, w:s.size, h:s.size}; }
+  const s = state.stops[t.i]; return {cx:s.x+s.nameX, cy:s.y+s.nameY, w:170*s.nameScale, h:36*s.nameScale};
+}
+function snapCandidates(skip) {
+  const xs = [DESIGN_W/2], ys = [DESIGN_H/2];
+  const all = [];
+  for (const id of BOX_ORDER) all.push({kind:"box", id});
+  state.stops.forEach((s, i) => { all.push({kind:"stop", i}); all.push({kind:"name", i}); });
+  for (const t of all) {
+    if (t.kind === skip.kind && t.id === skip.id && t.i === skip.i) continue;
+    const r = targetRect(t);
+    xs.push(r.cx, r.cx - r.w/2, r.cx + r.w/2); ys.push(r.cy, r.cy - r.h/2, r.cy + r.h/2);
+  }
+  return {xs, ys};
+}
+function startDrag(e, target, resize) {
+  e.preventDefault(); e.stopPropagation();
+  const changed = !(sel && sel.kind === target.kind && sel.id === target.id && sel.i === target.i);
+  sel = target; pushUndo();
+  const start = toDesign(e), r0 = targetRect(target);
+  const orig = clone(state);
+  const cand = snapCandidates(target);
+  const thr = 6 / G.k / fitScale * fitScale; // 6 screen px
+  let moved = false;
+  const move = ev => {
+    const p = toDesign(ev); moved = true;
+    state = clone(orig);
+    if (resize) applyResize(target, orig, p, r0);
+    else {
+      let nx = r0.cx + (p[0]-start[0]), ny = r0.cy + (p[1]-start[1]);
+      const sxs = [], sys = [];
+      if ($("gSnap").checked && !ev.altKey) {
+        // snap the centre and the two edges, whichever is nearest
+        let bx = null, by = null;
+        for (const off of [0, -r0.w/2, r0.w/2]) for (const c of cand.xs) { const d = Math.abs(nx + off - c); if (d < thr && (bx === null || d < bx.d)) bx = {d, v:c - off, line:c}; }
+        for (const off of [0, -r0.h/2, r0.h/2]) for (const c of cand.ys) { const d = Math.abs(ny + off - c); if (d < thr && (by === null || d < by.d)) by = {d, v:c - off, line:c}; }
+        if (bx) { nx = bx.v; sxs.push(bx.line); } if (by) { ny = by.v; sys.push(by.line); }
+      }
+      setCenter(target, Math.round(nx*2)/2, Math.round(ny*2)/2);
+      renderDesign(); showSnapGuides(sxs, sys); mark(); return;
+    }
+    renderDesign(); mark();
+  };
+  const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); showSnapGuides([], []); if (!moved) { undo.pop(); } renderDesign(); renderList(); };
+  window.addEventListener("pointermove", move); window.addEventListener("pointerup", up);
+  renderDesign(); renderList();
+}
+function setCenter(t, cx, cy) {
+  if (t.kind === "box") { state[t.id].x = cx; state[t.id].y = cy; }
+  else if (t.kind === "stop") { state.stops[t.i].x = cx; state.stops[t.i].y = cy; }
+  else { const s = state.stops[t.i]; s.nameX = Math.round((cx - s.x)*2)/2; s.nameY = Math.round((cy - s.y)*2)/2; }
+}
+function applyResize(t, orig, p, r0) {
+  const dist = Math.hypot(p[0]-r0.cx, p[1]-r0.cy), d0 = Math.hypot(r0.w/2, r0.h/2) || 1;
+  const f = Math.max(0.05, dist / d0);
+  if (t.kind === "box") {
+    const b = state[t.id];
+    if (t.id === "line") { b.w = Math.max(40, Math.round(Math.abs(p[0]-b.x)*2)); b.h = Math.max(20, Math.round(Math.abs(p[1]-b.y)*2)); }
+    else b.scale = Math.round(orig[t.id].scale * f * 100) / 100;
+  } else if (t.kind === "stop") state.stops[t.i].size = Math.max(30, Math.round(orig.stops[t.i].size * f));
+  else state.stops[t.i].nameScale = Math.round(orig.stops[t.i].nameScale * f * 100) / 100;
+}
+
+// ---- 数值面板 ----
+function fieldRow(label, key, obj, step) {
+  const row = document.createElement("div"); row.className = "row";
+  const l = document.createElement("label"); l.textContent = label; row.appendChild(l);
+  const inp = document.createElement("input"); inp.type = "number"; inp.step = step || 1; inp.value = obj[key];
+  inp.addEventListener("change", () => { pushUndo(); obj[key] = parseFloat(inp.value) || 0; renderDesign(); mark(); });
+  row.appendChild(inp); return row;
+}
+function refreshFields() {
+  const f = $("fields"); f.innerHTML = "";
+  if (!sel) { $("selName").textContent = "（无）"; return; }
+  if (sel.kind === "box") {
+    $("selName").textContent = BOX_LABEL[sel.id]; const b = state[sel.id];
+    for (const [l,k,st] of [["x 中心","x"],["y 中心","y"],["宽","w"],["高","h"],["缩放","scale",0.05]]) f.appendChild(fieldRow(l, k, b, st));
+  } else if (sel.kind === "stop") {
+    $("selName").textContent = `第 ${sel.i} 个圆图`; const s = state.stops[sel.i];
+    for (const [l,k] of [["x 中心","x"],["y 中心","y"],["直径","size"]]) f.appendChild(fieldRow(l, k, s));
+  } else {
+    $("selName").textContent = `第 ${sel.i} 个圆图的章节名`; const s = state.stops[sel.i];
+    for (const [l,k,st] of [["离圆心 x","nameX"],["离圆心 y","nameY"],["缩放","nameScale",0.05]]) f.appendChild(fieldRow(l, k, s, st));
+  }
+}
+function renderList() {
+  const l = $("list"); l.innerHTML = "";
+  const add = (label, t) => { const b = document.createElement("button"); b.textContent = label; if (sel && sel.kind===t.kind && sel.id===t.id && sel.i===t.i) b.className = "on"; b.onclick = () => { sel = t; renderDesign(); renderList(); }; l.appendChild(b); };
+  state.stops.forEach((s, i) => { add(`圆图 ${i}`, {kind:"stop", i}); add(`　　章节名 ${i}`, {kind:"name", i}); });
+  BOX_ORDER.forEach(id => add(BOX_LABEL[id], {kind:"box", id}));
+}
+function refreshBends() {
+  const b = $("bends"); b.innerHTML = "";
+  state.bends.forEach((v, i) => { const row = fieldRow(`${i} → ${i+1}`, i, state.bends); row.querySelector("input").addEventListener("change", () => {}); b.appendChild(row); });
+  $("roadStep").value = state.roadStep; $("roadGap").value = state.roadGap;
+}
+
+// ---- 读写 ----
+async function load(keepSel) {
+  const r = await fetch("/api/layout"); const d = await r.json();
+  state = d.layout; def = d.default; texts = d.texts; hasWide = d.hasWide; savedJson = JSON.stringify(state);
+  const sb = $("backups"); sb.innerHTML = "";
+  d.backups.slice().reverse().forEach(n => { const o = document.createElement("option"); o.value = n; o.textContent = n.replace("MapLayout_","").replace(".json",""); sb.appendChild(o); });
+  if (!keepSel) sel = null;
+  undo = []; redo = [];
+  layoutStage(); renderList(); refreshBends(); mark();
+}
+async function save() {
+  const r = await fetch("/api/save", {method:"POST", body:JSON.stringify(state)}); const d = await r.json();
+  if (!r.ok) { status("没保存：" + d.error, "bad"); return; }
+  savedJson = JSON.stringify(state); status("已保存" + (d.backup ? "（旧的备份成 " + d.backup + "）" : "") + "。游戏里重新打开地图页就生效。", "ok");
+  const sb = $("backups"); if (d.backup) { const o = document.createElement("option"); o.value = d.backup; o.textContent = d.backup.replace("MapLayout_","").replace(".json",""); sb.insertBefore(o, sb.firstChild); }
+}
+async function resetDefault() {
+  if (!confirm("恢复默认布局？现在的会先备份。")) return;
+  const r = await fetch("/api/reset", {method:"POST"}); const d = await r.json();
+  if (!r.ok) { status("出错：" + d.error, "bad"); return; }
+  state = d.layout; savedJson = JSON.stringify(state); undo = []; redo = []; renderDesign(); renderList(); refreshBends(); status("已恢复默认并保存（旧的备份成 " + d.backup + "）", "ok");
+}
+async function restore() {
+  const name = $("backups").value; if (!name) return;
+  if (!confirm("用备份 " + name + " 替换现在的布局？现在的会先备份。")) return;
+  const r = await fetch("/api/restore", {method:"POST", body:JSON.stringify({name})}); const d = await r.json();
+  if (!r.ok) { status("出错：" + d.error, "bad"); return; }
+  state = d.layout; savedJson = JSON.stringify(state); renderDesign(); renderList(); refreshBends(); status("已恢复 " + name, "ok");
+}
+
+// ---- 启动 ----
+$("save").onclick = save; $("reload").onclick = () => { if (!dirty() || confirm("放弃没保存的改动，重新读取？")) load(); };
+$("reset").onclick = resetDefault; $("restore").onclick = restore;
+$("undo").onclick = doUndo; $("redo").onclick = doRedo;
+function doUndo() { if (!undo.length) return; redo.push(JSON.stringify(state)); state = JSON.parse(undo.pop()); renderDesign(); refreshBends(); mark(); }
+function doRedo() { if (!redo.length) return; undo.push(JSON.stringify(state)); state = JSON.parse(redo.pop()); renderDesign(); refreshBends(); mark(); }
+$("ratio").onchange = () => { ratio = parseFloat($("ratio").value); layoutStage(); };
+$("lang").onchange = () => { lang = $("lang").value; renderDesign(); };
+for (const id of ["gAxis","gPaper"]) $(id).onchange = () => renderDesign();
+$("roadStep").onchange = () => { pushUndo(); state.roadStep = parseFloat($("roadStep").value) || 20; renderDesign(); mark(); };
+$("roadGap").onchange = () => { pushUndo(); state.roadGap = parseFloat($("roadGap").value) || 82; renderDesign(); mark(); };
+const cs = $("chap"); for (let i = 0; i < 9; i++) { const o = document.createElement("option"); o.value = i; o.textContent = i === 0 ? "序章" : "第 " + i + " 章"; cs.appendChild(o); } cs.value = chap;
+cs.onchange = () => { chap = parseInt(cs.value); renderDesign(); };
+$("main").addEventListener("pointerdown", e => { if (e.target === $("main") || e.target.id === "screen" || e.target.id === "holder") { sel = null; renderDesign(); renderList(); } });
+window.addEventListener("resize", () => state && layoutStage());
+window.addEventListener("keydown", e => {
+  const tag = (e.target.tagName || "").toLowerCase();
+  if (e.ctrlKey && e.key.toLowerCase() === "s") { e.preventDefault(); save(); return; }
+  if (e.ctrlKey && e.key.toLowerCase() === "z") { e.preventDefault(); e.shiftKey ? doRedo() : doUndo(); return; }
+  if (e.ctrlKey && e.key.toLowerCase() === "y") { e.preventDefault(); doRedo(); return; }
+  if (tag === "input" || tag === "select") return;
+  if (e.key === "Escape") { sel = null; renderDesign(); renderList(); return; }
+  if (!sel || !e.key.startsWith("Arrow")) return;
+  e.preventDefault(); pushUndo();
+  const step = e.shiftKey ? 10 : 1, r = targetRect(sel);
+  setCenter(sel, r.cx + (e.key==="ArrowRight"?step:e.key==="ArrowLeft"?-step:0), r.cy + (e.key==="ArrowDown"?step:e.key==="ArrowUp"?-step:0));
+  renderDesign(); mark();
+});
+window.addEventListener("beforeunload", e => { if (state && dirty()) { e.preventDefault(); e.returnValue = ""; } });
+load().catch(err => status("读不到布局：" + err, "bad"));
+</script>
+</body>
+</html>

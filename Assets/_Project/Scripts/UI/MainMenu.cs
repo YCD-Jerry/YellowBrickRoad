@@ -481,6 +481,12 @@ namespace YBR.UI
             screen.alpha = alpha;
             screen.blocksRaycasts = screen.interactable = true;
             screen.gameObject.SetActive(true);
+            if (screen == m_Map)
+            {
+                var layout = screen.GetComponentInChildren<MapLayoutApplier>(true);
+                if (layout != null)
+                    layout.Apply();     // N-206: the layout file is read again each time the map opens, so an edit shows without a rebuild
+            }
         }
 
         static void Hide(CanvasGroup screen)
