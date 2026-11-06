@@ -24,6 +24,7 @@ BEASTS = {
     "Kalidah": ("kalidah", 1.6, "Kalidah"),           # ART-141; head top 1.6 m
     "Wolf": ("ch7_wolf", 1.15, "Wolf"),               # ART-271; 0.9 m at the shoulder, ear tips 1.15 m
     "Cow": ("ch8_cow", 1.75, "Cow"),                  # ART-310 (Chapter 8); 2.2 m long, 1.3 m at the shoulder, horn tips 1.75 m
+    "Kitten": ("ch8_kitten", 0.29, "Kitten"),          # ART-311 (Chapter 8); 0.32 m long as the graybox (0.14 x 0.2 x 0.32), 0.29 m to the top of the raised tail, clearly smaller than Toto
 }
 
 

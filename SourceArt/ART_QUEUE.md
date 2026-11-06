@@ -3275,7 +3275,7 @@ Animal turnaround sheet for a 3D game model: left side, front, back and right si
 ```
 
 ### [ART-311] kitten 小猫（给 Tripo，第八章气球那段托托追的小猫）
-- 状态：**通过 v1**（2026-11-06，美术流水线）：灰色虎斑、白爪白胸、绿眼、尾巴翘起，比托托小。五个视图本地拆好。等 Tripo 额度（用户定）。
+- 状态：**完成，已进 Unity**（2026-11-06）：Tripo 第二个账号（智能网格 100、贴图 20、四足绑定 20，共 140 积分），`Characters/Kitten/SK_Kitten`（Generic，46 根骨），长 0.32 m，翘起的尾巴尖高 0.29 m。
 - 状态：已下单（2026-11-06，美术流水线）。
 - 灰盒 0.14×0.2×0.32 m。路径 `Characters/Kitten/SK_Kitten`。
 - 输入：`concept/ref/ART-311/`（狼的四视图看画法，托托看大小比例）。
