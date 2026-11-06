@@ -7,6 +7,10 @@ the towers 4 x 4 on the corners, the gate 4 m wide and 5 m high in the east wall
 kit's frame is that turned half round (kit x = -east, kit y = -north), so Unity gets (east, up, north), unturned.
   SM_CastleWalls  Walls (curtain walls, gate arch, buttresses), Towers, TowerRoofs, GateLeafN, GateLeafS (each with its origin on
                   its hinge; they open into the yard, the north one with a positive turn about Unity y, the south one negative), Banners.
+  SM_CastleWalls_v2  The same castle 30 m longer to the west for the maze (N-195, Chapter 7's order of 2026-11-07): the yard's west
+                  face at east -45 (Unity x -250) instead of -15, the north and south walls run on with the same buttresses and
+                  slits, the towers on the four new corners; the east wall, the gate and the banners as they are. Same origin.
+  SM_CastleYardWest  PavingWest: the yard's flags over the new half, east -45 to -15 (Unity x -250 to -220), like Paving.
 Run: blender -b --factory-startup --python ch7_castle.py -- [--out <folder>] [--sheet <folder>] [--only A,B]
 """
 import os
@@ -48,6 +52,7 @@ WALK = 6.6                      # the wall walk, behind the parapet
 TOP = 7.0                       # the parapet's top: the graybox's wall
 GATE_HALF, GATE_SPRING = 2.0, 3.0
 TOWER_HALF = 2.0
+WEST_V2 = -45.0                 # SM_CastleWalls_v2: the yard's west face (Unity x -250)
 
 
 def to_kit(e, n, u):
@@ -354,23 +359,36 @@ def gate_arch(mb, rng):
     box(mb, HALF_E - 0.05, HALF_E + THICK + 0.1, 0.0, r_in, -0.05, 0.06, rng.choice(TONES), 0.03)
 
 
-def walls_parts():
+def long_wall(length):
+    """Buttresses and slits along a north or south wall: the original castle's, or for a longer one evenly spaced the same way
+    (a buttress about every 6.3 m from 5.5 m in, a slit in every other bay)."""
+    if abs(length - 29.0) < 0.01:
+        return (9.0, 22.0), (5.5, 12.0, 19.0, 25.5)
+    n = int(round((length - 9.0) / 6.3)) + 1
+    bs = [5.5 + i * (length - 9.0) / (n - 1) for i in range(n)]
+    sl = [(bs[i] + bs[i + 1]) / 2 for i in range(0, n - 1, 2)]
+    return tuple(sl), tuple(bs)
+
+
+def walls_parts(west=None):
     rng = random.Random(286)
     walls = MB("Walls")
     walls.push(to_kit)
     he, hn, t = HALF_E, HALF_N, THICK
+    hw = -(west if west is not None else -HALF_E)       # the west face's distance from the middle (15, or 45 for v2)
     th = TOWER_HALF
     # Outer faces, between the towers: north, west, south, east (with the gate); each walked with the outside on the right.
-    ln = curtain(walls, rng, (he + t - (th - 0.5), hn + t), (-he - t + (th - 0.5), hn + t), slits=(9.0, 22.0), buttresses=(5.5, 12.0, 19.0, 25.5))
-    curtain(walls, rng, (-he - t, hn + t - (th - 0.5)), (-he - t, -hn - t + (th - 0.5)), slits=(7.0, 18.0), buttresses=(3.5, 12.5, 21.5))
-    curtain(walls, rng, (-he - t + (th - 0.5), -hn - t), (he + t - (th - 0.5), -hn - t), slits=(9.0, 22.0), buttresses=(5.5, 12.0, 19.0, 25.5))
+    sl, bs = long_wall((he + t - (th - 0.5)) - (-hw - t + (th - 0.5)))
+    ln = curtain(walls, rng, (he + t - (th - 0.5), hn + t), (-hw - t + (th - 0.5), hn + t), slits=sl, buttresses=bs)
+    curtain(walls, rng, (-hw - t, hn + t - (th - 0.5)), (-hw - t, -hn - t + (th - 0.5)), slits=(7.0, 18.0), buttresses=(3.5, 12.5, 21.5))
+    curtain(walls, rng, (-hw - t + (th - 0.5), -hn - t), (he + t - (th - 0.5), -hn - t), slits=sl, buttresses=bs)
     east = (2 * (hn + t) - 2 * (th - 0.5))
     curtain(walls, rng, (he + t, -hn - t + (th - 0.5)), (he + t, hn + t - (th - 0.5)), gate=east / 2, slits=(4.0, east - 4.0), buttresses=(7.2, 9.6, east - 9.6, east - 7.2))
     # Inner faces, round the yard, the other way.
-    curtain(walls, rng, (-he + (th - 1.0), hn), (he - (th - 1.0), hn), outer=False)
+    curtain(walls, rng, (-hw + (th - 1.0), hn), (he - (th - 1.0), hn), outer=False)
     curtain(walls, rng, (he, hn - (th - 1.0)), (he, -hn + (th - 1.0)), outer=False, gate=hn - (th - 1.0))
-    curtain(walls, rng, (he - (th - 1.0), -hn), (-he + (th - 1.0), -hn), outer=False)
-    curtain(walls, rng, (-he, -hn + (th - 1.0)), (-he, hn - (th - 1.0)), outer=False)
+    curtain(walls, rng, (he - (th - 1.0), -hn), (-hw + (th - 1.0), -hn), outer=False)
+    curtain(walls, rng, (-hw, -hn + (th - 1.0)), (-hw, hn - (th - 1.0)), outer=False)
     gate_arch(walls, rng)
     walls.pop()
     return walls
@@ -444,12 +462,12 @@ def tower_roof(mb, rng, ce, cn):
         mb.pop()
 
 
-def towers_parts():
+def towers_parts(west=None):
     rng = random.Random(287)
     towers, roofs = MB("Towers"), MB("TowerRoofs")
     towers.push(to_kit)
     roofs.push(to_kit)
-    for ce in (HALF_E + 0.5, -HALF_E - 0.5):
+    for ce in (HALF_E + 0.5, (west if west is not None else -HALF_E) - 0.5):
         for cn in (HALF_N + 0.5, -HALF_N - 0.5):
             tower(towers, rng, ce, cn)
             tower_roof(roofs, rng, ce, cn)
@@ -547,9 +565,9 @@ def banners_parts():
     return mb
 
 
-def castle_parts():
-    walls = walls_parts()
-    towers, roofs = towers_parts()
+def castle_parts(west=None):
+    walls = walls_parts(west)
+    towers, roofs = towers_parts(west)
     north, hn = gate_leaf(random.Random(1), "GateLeafN", 1)
     south, hs = gate_leaf(random.Random(2), "GateLeafS", -1)
     return [("Walls", walls, (0.0, 0.0, 0.0)), ("Towers", towers, (0.0, 0.0, 0.0)), ("TowerRoofs", roofs, (0.0, 0.0, 0.0)),
@@ -572,12 +590,12 @@ def flag(mb, x0, x1, y0, y1, z, h, mat, ch=0.025, tilt=(0.0, 0.0, 0.0, 0.0)):
         oquad(mb, [o[k], o[(k + 1) % 4], i[(k + 1) % 4], i[k]], mat, n)
 
 
-def paving(rng):
+def paving(rng, e0=-HALF_E, e1=HALF_E, name="Paving"):
     """Flagstones over the yard in rows east to west, worn and a little uneven, the joints filled with dust (ART-288); none under
     the kitchen, which has its own floor."""
-    mb = MB("Paving")
+    mb = MB(name)
     mb.push(to_kit)
-    e0, e1, n0, n1 = -HALF_E, HALF_E, -HALF_N, HALF_N
+    n0, n1 = -HALF_N, HALF_N
     # The dust in the joints, everywhere but under the kitchen (its own flags sit lower and it would come up through them).
     for a, b, c, d in pieces(e0, e1, n0, n1, [KITCHEN]):
         oquad(mb, [(a, c, 0.02), (b, c, 0.02), (b, d, 0.02), (a, d, 0.02)], "C7_Dust", (0, 0, 1))
@@ -663,7 +681,13 @@ def yard_parts():
     return [("Paving", paving(rng), (0.0, 0.0, 0.0)), ("Pillars", posts, (0.0, 0.0, 0.0)), ("WoodPile", woodpile(rng), (0.0, 0.0, 0.0))]
 
 
-PARTS = {"SM_CastleWalls": (castle_parts, 2.0), "SM_CastleYard": (yard_parts, 1.0)}
+def yard_west_parts():
+    """The new half's flags (v2), the same stones laid the same way; the maze stands on them."""
+    return [("PavingWest", paving(random.Random(289), WEST_V2, -HALF_E, "PavingWest"), (0.0, 0.0, 0.0))]
+
+
+PARTS = {"SM_CastleWalls": (castle_parts, 2.0), "SM_CastleYard": (yard_parts, 1.0),
+         "SM_CastleWalls_v2": (lambda: castle_parts(WEST_V2), 2.0), "SM_CastleYardWest": (yard_west_parts, 1.0)}
 
 
 # ---------------------------------------------------------------- build, look, export
@@ -706,7 +730,10 @@ VIEWS = {"SM_CastleWalls": [("east", K(48.0, -6.0, 2.0), K(10.0, 0.0, 5.5)), ("c
                             ("tower", K(26.0, 22.0, 4.0), K(16.0, 15.0, 8.5)), ("above", K(-2.0, -46.0, 38.0), K(0.0, 0.0, 0.0)), ("yard", K(13.0, -1.0, 1.7), K(-6.0, 6.0, 3.0)),
                             ("top", K(18.5, 10.0, 12.5), K(15.5, 14.5, 11.0))],
          "SM_CastleYard": [("from_gate", K(14.0, -1.5, 1.7), K(-4.0, 2.0, 1.0)), ("above", K(0.0, -30.0, 26.0), K(0.0, 0.0, 0.0)), ("pile", K(12.5, 4.5, 1.6), K(8.9, 8.6, 0.6)),
-                           ("pillar", K(-0.5, -4.5, 1.6), K(-2.5, -1.5, 2.0))]}
+                           ("pillar", K(-0.5, -4.5, 1.6), K(-2.5, -1.5, 2.0))],
+         "SM_CastleWalls_v2": [("east", K(48.0, -6.0, 2.0), K(10.0, 0.0, 5.5)), ("above", K(-15.0, -75.0, 60.0), K(-15.0, 0.0, 0.0)), ("west", K(-90.0, 8.0, 6.0), K(-46.0, 0.0, 4.0)),
+                               ("north", K(-15.0, 60.0, 8.0), K(-15.0, 15.0, 4.0)), ("inside_west", K(-5.0, -2.0, 1.7), K(-45.0, 4.0, 3.0)), ("nw_tower", K(-58.0, 26.0, 4.0), K(-45.5, 14.5, 8.5))],
+         "SM_CastleYardWest": [("above", K(-30.0, -32.0, 26.0), K(-30.0, 0.0, 0.0)), ("seam", K(-12.0, -3.0, 1.6), K(-18.0, 1.0, 0.0))]}
 
 
 def shoot(obs, folder, part):
