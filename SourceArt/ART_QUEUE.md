@@ -3264,6 +3264,7 @@ Redraw in exactly the style of the reference image concept/ART-230_ch3_story_1_v
 - **总指挥定（2026-11-06）：** 女巫→葛琳达不变，葛琳达是结局主角；奶牛和小猫先用灰盒（第八章把奶牛放远景、小猫藏在门边）。ART-310、311 照审，存好等额度；加不加额度由用户定，Claude 不碰购买。
 
 ### [ART-310] cow 奶牛（给 Tripo，第八章亨利挤奶）
+- 状态：**通过 v1**（2026-11-06，美术流水线）：棕白花斑、短角、乳房，没有铃铛和缰绳。五个视图本地拆好。等 Tripo 额度（用户定）。
 - 状态：已下单（2026-11-06，美术流水线）。
 - 灰盒 2.2×1.3×0.8 m（`Ch8Builder`）。路径 `Characters/Cow/SK_Cow`。
 - 输入：`concept/ref/ART-310/`（狼的四视图看画法，堪萨斯总览看那两头奶牛）。
@@ -3274,6 +3275,7 @@ Animal turnaround sheet for a 3D game model: left side, front, back and right si
 ```
 
 ### [ART-311] kitten 小猫（给 Tripo，第八章气球那段托托追的小猫）
+- 状态：**通过 v1**（2026-11-06，美术流水线）：灰色虎斑、白爪白胸、绿眼、尾巴翘起，比托托小。五个视图本地拆好。等 Tripo 额度（用户定）。
 - 状态：已下单（2026-11-06，美术流水线）。
 - 灰盒 0.14×0.2×0.32 m。路径 `Characters/Kitten/SK_Kitten`。
 - 输入：`concept/ref/ART-311/`（狼的四视图看画法，托托看大小比例）。
