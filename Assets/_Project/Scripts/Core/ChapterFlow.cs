@@ -149,8 +149,20 @@ namespace YBR.Core
             PlayerPrefs.Save();
         }
 
-        /// <summary>A chapter is over: on to the next one's opening, or the map when there is no next one yet.</summary>
-        public static void AfterChapter(int chapter) => Open(chapter + 1);
+        /// <summary>
+        /// A chapter is over: on to the next one's opening, or the map when there is no next one yet. Coming on from the story, the next chapter
+        /// starts from its beginning (N-215, the commander): its stage checkpoint, if one was left from an earlier play, is cleared first.
+        /// The map and Continue don't come this way, and still go on from the saved stage.
+        /// </summary>
+        public static void AfterChapter(int chapter)
+        {
+            PlayerPrefs.DeleteKey(StageKey(chapter + 1));
+            PlayerPrefs.Save();
+            Open(chapter + 1);
+        }
+
+        /// <summary>Where a chapter keeps the stage it has reached (Chapters 7 and 8 so far: Ch7Director/Ch8Director.k_StageKey).</summary>
+        public static string StageKey(int chapter) => $"ybr.ch{chapter}.stage";
 
         /// <summary>The journey map itself (not the title page).</summary>
         public static void OpenMap()
