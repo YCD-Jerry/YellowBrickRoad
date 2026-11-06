@@ -25,7 +25,7 @@ namespace YBR.Narrative
     /// </summary>
     public class Ch7Scrub : Ch7Chore
     {
-        public const int W = 96, H = 60;
+        public const int W = 192, H = 120;     // fine enough that the wiped edge is smooth at three fifths of the screen (commander, N-194 review)
         const float k_Brush = 0.06f, k_Rub = 1.6f, k_Enough = 0.93f;
 
         public readonly float[] Grime = new float[W * H];
@@ -94,7 +94,7 @@ namespace YBR.Narrative
             if (m_NextRub <= 0f)
             {
                 m_NextRub = 0.34f;
-                Sound("SFX-23_quilt_rustle", 0.55f);
+                Sound("SFX-136_cloth_wipe", 0.4f);       // a light wet rub on copper (音效, 2026-11-07)
             }
         }
     }

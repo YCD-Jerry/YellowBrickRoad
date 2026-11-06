@@ -16,6 +16,8 @@ namespace YBR.Narrative
         [SerializeField] ParticleSystem m_Flame;
         [Tooltip("GPT's scrubbing pictures (N-194): dirty pot, clean pot, rag; readable. Empty: the pot is drawn.")]
         [SerializeField] Texture2D[] m_ScrubArt;
+        [Tooltip("The kitchen behind each job, blurred, in Ch7ChorePanel.Kind's order.")]
+        [SerializeField] Texture2D[] m_ChoreBackdrops;
 
         Ch7ChorePanel m_ChorePanel;
         Vector3 m_FireWhole;
@@ -117,6 +119,7 @@ namespace YBR.Narrative
             if (m_ChorePanel == null)
                 m_ChorePanel = Ch7ChorePanel.Create(m_Hud.GetComponentInChildren<TMP_Text>(true).font, HudOrder() - 1);
             var cursor = FindFirstObjectByType<CursorController>();
+            Ch7ChorePanel.Backdrops = m_ChoreBackdrops;
             if (m_ScrubArt != null && m_ScrubArt.Length == 3)
             {
                 Ch7ChorePanel.ScrubDirty = m_ScrubArt[0];

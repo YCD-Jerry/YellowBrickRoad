@@ -3500,3 +3500,18 @@ Outpaint only, 3648x1024 PNG (about 32:9). Start from concept/ref/ART-329/ART-32
 ```text
 A brand-new journey-map backdrop, 2400x1600 PNG (3:2), no text. In the exact centre lies one old parchment sheet whose outer edge, curled corners included, fills a 16:9 area of about 1920x1080 centred in the picture (about x 240 to 2160, y 260 to 1340). All round it, above, below, left and right, is a deep indigo-violet night sky with soft clouds lit warm at their edges and small gold and white stars. Style, colours and light exactly like concept/ref/ART-330/ART-330_ref_map_paper_style.png: the same warm golden parchment with torn, slightly curled edges and corners, faint pale swirl patterns near the corners, soft cloud stains, the same painted storybook rendering. The paper's surface stays clean and calm: it will carry eight round chapter pictures and the buttons, as in the game screenshot concept/ref/ART-330/ART-330_ref_map_page_in_game.jpg, so nothing drawn on it: no road, no map lines, no pictures, no words, no letters. Only one sheet of paper, nothing cut off at the edges of the picture. L. Frank Baum's 1900 book, not the 1939 film. {STYLE}
 ```
+
+### [ART-331..334] 第七章做工：倒垃圾和扫地的四件东西（透明底，总指挥审 N-194 后）
+- 状态：已下单（2026-11-07，第七章）。审图：美术流水线。
+- 用途：总指挥要做工界面不再有纯色方块。背景已换成游戏截图虚化（院子里厨房门口、厨房石板地），桶、袋子、扫帚、簸箕现在是代码画的渐变形状，太简陋，用这四张替换。
+- 输入：`concept/ref/ART-331/`：`ART-331_ref_layout_trash.png`、`_layout_sweep.png`（现在的界面，看大小和位置）；`_yard_door.png`、`_kitchen_floor.png`（它们放在什么背景前）；`_style_pot.png`（ART-321 的铜锅，画风、光线、精细度以它为准）。
+- 输出（都是透明底 PNG，物体以外全透明，不带影子、不带地面、无文字）：
+  - `concept/ART-331_ch7_bin_back_v1.png` 和 `concept/ART-331_ch7_bin_front_v1.png`，各 1000×1300：同一只旧铁皮垃圾桶（两道箍、卷边桶口），**两张同一画布、一像素不差地重合**。back 只画桶口以下的桶内壁和后半圈（暗），front 画桶身正面和桶口前半圈。叠起来就是一只完整的桶，中间能塞进一个袋子。正面平视、稍微俯视，看得到椭圆形桶口。
+  - `concept/ART-332_ch7_sack_v1.png`，800×1100：装满灰和碎屑的粗麻布垃圾袋，袋口扎紧打结朝上，鼓鼓的、有褶，颜色暗橄榄绿或土褐色。
+  - `concept/ART-333_ch7_broom_v1.png`，600×1600：一把旧扫帚，长木柄，草扎的扫帚头，竖直，扫帚头朝下，从正上方略斜看（它是在地上扫的）。
+  - `concept/ART-334_ch7_dustpan_v1.png`，900×1000：一只旧铁皮簸箕，从正上方往下看，开口朝左，后面有短把手。
+- 交付后第七章接入 `Art/UI/Chores/`。
+
+```text
+Four separate transparent PNGs (alpha), each a single object, no background, no shadow, no ground, no text, in the soft storybook rendering and warm light of the copper pot in concept/ref/ART-331/ART-331_ref_style_pot.png, the same finish and detail, slightly worn, believable, not cartoonish. 1) An old galvanised tin rubbish bin with two raised bands and a rolled rim, seen from the front and a little above so the oval mouth shows; delivered as two pixel-aligned layers on the same 1000x1300 canvas: BACK = only the inside wall and back half of the rim (darker), FRONT = the outside of the bin and the front half of the rim; together they make one bin with room for a sack between them. 2) A full coarse hessian rubbish sack, dull olive or earth brown, tied at the top in a knot pointing up, lumpy with folds, 800x1100. 3) An old broom, long plain wooden handle, bound straw head at the bottom, seen from above at a slight angle as if lying on the floor, upright in the frame, 600x1600. 4) An old tin dustpan seen from straight above, its open edge to the left and a short handle at the back, 900x1000.
+```

@@ -118,6 +118,27 @@ namespace YBR.EditorTools
         /// <summary>N-194 ②: GPT's dirty pot, clean pot and rag (ART queue, transparent PNGs), readable so the panel can rub one into the other. Until all three are in, the pot is drawn.</summary>
         static void Ch7ChoreArt(Ch7Director director)
         {
+            // The kitchen behind each job (commander's review of N-194), in Ch7ChorePanel.Kind's order; blurred game shots, so no mipmaps and no need to read them.
+            var backdrops = new Object[4];
+            int found = 0;
+            foreach (var (kind, i) in new[] { ("Scrub", 0), ("Sweep", 1), ("Stoke", 2), ("Trash", 3) })
+            {
+                string at = $"{k_ChoreArt}/T_ChoreBg_{kind}.png";
+                if (AssetImporter.GetAtPath(at) is TextureImporter backdrop)
+                {
+                    if (backdrop.mipmapEnabled || backdrop.maxTextureSize < 2048)
+                    {
+                        backdrop.mipmapEnabled = false;
+                        backdrop.maxTextureSize = 2048;
+                        backdrop.SaveAndReimport();
+                    }
+                    backdrops[i] = AssetDatabase.LoadAssetAtPath<Texture2D>(at);
+                    found++;
+                }
+            }
+            SetArray(director, "m_ChoreBackdrops", backdrops);
+            Debug.Log($"[YBR] Chapter 7: {found} of 4 job backdrops");
+
             var names = new[] { "T_Chore_PotDirty", "T_Chore_PotClean", "T_Chore_Rag" };
             var art = new Object[names.Length];
             for (int i = 0; i < names.Length; i++)
