@@ -2753,6 +2753,7 @@ Paint over the reference screenshot of the game's throne room: keep this room ex
 - 依据 `docs/chapters/ch7_outline.md`，1900 原著。女巫矮小、独眼、拿伞，不是绿皮肤，没有尖帽和扫帚。
 
 ### [ART-267] wicked_witch 西方的坏女巫（给 Tripo）
+- 状态：**Tripo 完成**（2026-11-06，美术流水线）：智能网格 → 贴图 → Mixamo 绑骨，`SourceArt/tripo/ch7_wicked_witch/`；figure_build `WickedWitch` 1.3 m 带裙链，一只眼本地涂成失明。进 `Characters/WickedWitch/SK_WickedWitch`。
 - 状态：**通过 v3**（2026-11-06，美术流水线）：`concept/ART-267_ch7_wicked_witch_tpose_v3.png`，和 v2 一样，只去掉了腰上的伞；五个视图本地拆好（`_v3_front/left/back/right/threequarter`）。上 Tripo 用 v3。
 - 状态：要 v3，只去掉腰上的伞（2026-11-05，总指挥定）：Tripo 会把伞烘进身体，而她手里还要拿建模做的 `SM_WitchUmbrella`，就成两把。本地抠不干净（黑伞压在深棕裙子上，补出来的纹理会进贴图），交 GPT。输出 `concept/ART-267_ch7_wicked_witch_tpose_v3.png`。v3 通过前女巫不上 Tripo。
 - 状态：**审核通过 v2**（2026-11-05，美术流水线）：`concept/ART-267_ch7_wicked_witch_tpose_v2.png`，五个视图由我本地拆好。用户更正（总指挥转达）：两只眼在正常位置，一只失明，额头独眼作废，v1 不用。还没上 Tripo。
@@ -3037,6 +3038,7 @@ Decorative game lettering on a transparent background, height 256 px, 16 px clea
 - 要游戏截图的（场景总览、`N8_*` 约 14 张）等第八章建好灰盒把截图路径发来再下（TEAM §9）。
 
 ### [ART-291] glinda 格琳达（给 Tripo）
+- 状态：**等额度**（2026-11-06）：女巫做完余额只剩 73（多出一次 100 的重复生成），不够葛琳达的约 140。是否加额度由用户定。
 - 状态：**通过 v1**（2026-11-06，美术流水线）：红色卷发、白裙、蓝眼，没有皇冠、魔杖和翅膀，T-pose 正确。五个视图本地拆好（`_front/left/back/right/threequarter`），Tripo 输入 JPG 在 `SourceArt/tripo/ch8_glinda/input/`。排在女巫之后。
 - 状态：已下单（2026-11-06，美术流水线）。上 Tripo 排在最后：额度 313，女巫后剩 173，再做格琳达就没有重试了，用户已授权用现有积分（总指挥、第八章 11-06 转达）：女巫先做，女巫通过且余额 ≥140 才生成，ART-291 过审后由美术流水线做，不留重试，绝不充值；不够就保持灰盒。到货告诉第八章，重建即换上。
 - 约 1.72 m。红发卷、白裙、蓝眼，不是电影里的粉色泡泡裙。长裙：要走路就得进 `figure_build` 加裙链。
