@@ -381,6 +381,9 @@ namespace YBR.Narrative
         {
             SetDay(0.75f);
             yield return m_Hud.FadeTo(0f, 1f);
+            // With the road cut this is the chapter's first live picture, so the title goes here (N-91, N-193).
+            if (k_RoadCut)
+                yield return OpeningTitle(L("ch7_title"), 7);
             yield return Conversation((WitchName, L("ch7_witch_kiss")), (WitchName, L("ch7_witch_mind")));
             yield return WalkTo(m_Witch, k_KitchenDoor + new Vector3(5.5f, 0f, -1.5f), 1.2f, false, false);
 
@@ -578,9 +581,8 @@ namespace YBR.Narrative
             yield return Monologue((Dorothy, L("ch7_dor_chant")));
             AudioDirector.PlayFlat("SFX-98", 0.8f);
             AudioDirector.PlayFlat("SFX-95", 0.6f);
-            // The King's story, skippable like any page; and home in the Monkeys' arms.
-            yield return m_Hud.ShowNarration(null, new[] { L("ch7_page_king_1"), L("ch7_page_king_princess"), L("ch7_page_king_2"), L("ch7_page_king_3"), L("ch7_page_fly") },
-                new[] { m_KingArt[0], m_KingArt[1], m_KingArt[2], m_KingArt[3], null });
+            // N-201: no King's story (Gayelette and Quelala are cut); the Monkeys come at the charm and she has them fly everyone home.
+            yield return m_Hud.ShowNarration(null, L("ch7_page_monkeys_come"), L("ch7_page_fly"));
         }
     }
 

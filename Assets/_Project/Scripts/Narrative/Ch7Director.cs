@@ -37,6 +37,10 @@ namespace YBR.Narrative
 
         /// <summary>The checkpoint: in PlayerPrefs with the rest of the progress, gone when the chapter is done. YBR/Dev/Chapter 7 from... writes it.</summary>
         public const string k_StageKey = "ybr.ch7.stage";
+
+        /// <summary>N-193 (round 8): the road west is cut for now. The waste, the four raids and the Monkeys are skipped, the opening pages tell them, and she starts at the castle gate.
+        /// Their code stays; set this false to have them back.</summary>
+        public const bool k_RoadCut = true;
         const string k_Table = "Ch7";
 
         [Header("Chapter 7: the cast")]
@@ -88,6 +92,9 @@ namespace YBR.Narrative
             var stage = (Stage)Mathf.Clamp(PlayerPrefs.GetInt(k_StageKey, 0), 0, (int)Stage.Count - 1);
             for (; stage < Stage.Count; stage++)
             {
+                // A save from the middle of the road goes to the gate as well.
+                if (k_RoadCut && stage > Stage.Opening && stage < Stage.Castle)
+                    stage = Stage.Castle;
                 PlayerPrefs.SetInt(k_StageKey, (int)stage);
                 PlayerPrefs.Save();
                 Arrange(stage);
@@ -357,6 +364,9 @@ namespace YBR.Narrative
         IEnumerator TheOpening()
         {
             yield return m_Hud.ShowNarration(null, new[] { L("ch7_page_soldier"), L("ch7_page_walked"), L("ch7_page_eye") }, new[] { m_SoldierArt, m_WalkedArt, m_EyeArt });
+            // With the road cut, what happened on it in two pages: everything she sent failed, then the Monkeys, and the castle gate.
+            if (k_RoadCut)
+                yield return m_Hud.ShowNarration(null, new[] { L("ch7_page_road_cut"), L("ch7_page_set_down") });
         }
 
         IEnumerator TheWaste()

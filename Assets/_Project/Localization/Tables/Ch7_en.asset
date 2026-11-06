@@ -613,6 +613,21 @@ MonoBehaviour:
       him.
     m_Metadata:
       m_Items: []
+  - m_Id: 455160110243840
+    m_Localized: The Witch sent her wolves, her crows, her black bees and her Winkie
+      slaves, and all of them were beaten back. Last of all she put on the Golden
+      Cap and called the Winged Monkeys. They dropped the Tin Woodman on the rocks,
+      pulled the straw out of the Scarecrow, and bound the Lion; but when the King
+      saw the mark of the Good Witch's kiss on Dorothy's forehead, he dared not harm
+      her.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 455573978996736
+    m_Localized: "With a rush of wings the Winged Monkeys came down around her. The
+      King bowed low. \u201CWhoever owns the Golden Cap may command us three times.
+      What is your wish?\u201D"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
