@@ -268,22 +268,24 @@ namespace YBR.EditorTools
             // N-190: Codex's journey paper on a starry night (ART-080) fitted whole, never cropped, never stretched; what the
             // screen has left over is the night behind it.
             var sheet = Stretch(Rect("Sheet", map.transform), Vector2.zero, Vector2.one);
-            var fitter = sheet.gameObject.AddComponent<AspectRatioFitter>();
-            fitter.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
-            fitter.aspectRatio = 1536f / 1024f;
-            // N-205: when the wide backdrop is there (the paper with its sky and clouds drawn out sideways, the paper the same size and in
-            // the same place, in the middle), it is the whole background and nothing else is joined to it; it hangs on the paper, so the
-            // paper is whole at any screen shape and a wider screen only shows more sky. Until then, the paper picture with its two sky strips.
-            var wide = AssetDatabase.LoadAssetAtPath<Texture2D>($"{ArtFolder}/UI_MapWide.png");
-            if (wide != null)
+            if (AssetDatabase.LoadAssetAtPath<Texture2D>($"{ArtFolder}/UI_MapBackdrop.png") == null)
             {
-                var backdrop = Rect("Backdrop", sheet);
-                float reach = (wide.width / (float)wide.height) / (1536f / 1024f);
-                backdrop.anchorMin = new Vector2(0.5f - reach / 2f, 0f);
-                backdrop.anchorMax = new Vector2(0.5f + reach / 2f, 1f);
-                backdrop.offsetMin = backdrop.offsetMax = Vector2.zero;
-                var backdropImage = backdrop.gameObject.AddComponent<RawImage>();
-                backdropImage.texture = wide;
+                var fitter = sheet.gameObject.AddComponent<AspectRatioFitter>();
+                fitter.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+                fitter.aspectRatio = 1536f / 1024f;
+            }
+            // N-210: when the painted backdrop is there (UI_MapBackdrop.png: 3:2, the paper as a 16:9 block in its middle, night and cloud all
+            // round), it is the whole background; MapBackdrop lays it over the screen so the paper is always whole and fills the screen when
+            // it can, and puts Sheet and Safe on the paper (their place is in MapLayout.json). Until it is there: the paper picture
+            // fitted whole, with its two sky strips.
+            var backdropTexture = AssetDatabase.LoadAssetAtPath<Texture2D>($"{ArtFolder}/UI_MapBackdrop.png");
+            RectTransform backdropRect = null;
+            if (backdropTexture != null)
+            {
+                backdropRect = Rect("Backdrop", map.transform);
+                backdropRect.SetSiblingIndex(1);       // over the plain night, under the paper's block
+                var backdropImage = backdropRect.gameObject.AddComponent<RawImage>();
+                backdropImage.texture = backdropTexture;
                 backdropImage.raycastTarget = false;
             }
             else
@@ -302,6 +304,8 @@ namespace YBR.EditorTools
             safe.gameObject.AddComponent<FitWhole>().Configure(design, new Vector2(1343f, 824f));
             // Every control's place is in MapLayout.json (N-206), applied by this; the numbers below only stand for it until it runs.
             var layout = design.gameObject.AddComponent<MapLayoutApplier>();
+            if (backdropRect != null)
+                map.gameObject.AddComponent<MapBackdrop>().Setup(backdropRect, sheet, safe, new Vector2(backdropTexture.width, backdropTexture.height));
 
             // The road and its stops, in the page's own design space (origin at its lower left): the page as a whole is fitted inside the
             // paper, so no stop needs its own fitting any more (N-206).

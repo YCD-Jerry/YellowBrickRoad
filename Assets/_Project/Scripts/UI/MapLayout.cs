@@ -19,6 +19,21 @@ namespace YBR.UI
         public float x, y, size = 135f, nameX, nameY = 99.5f, nameScale = 1f;
     }
 
+    /// <summary>
+    /// Where the paper is in the backdrop picture (UI_MapBackdrop.png, N-210), all as fractions of the picture, measured from its top-left:
+    /// the paper block, and inside it the safe box the controls stay in. Measure them once the painted picture is in.
+    /// </summary>
+    [Serializable]
+    public class MapBackdropData
+    {
+        /// <summary>The paper's block (16:9) in the picture.</summary>
+        public float paperX = 0.07f, paperY = 0.137f, paperW = 0.86f, paperH = 0.726f;
+        /// <summary>The box the controls live in, inside the paper block (fractions of the block).</summary>
+        public float safeX0 = 0.0853f, safeY0 = 0.1211f, safeX1 = 0.9141f, safeY1 = 0.8838f;
+        /// <summary>Room kept round the paper when the picture is wide enough to give it (fraction of the screen's limiting side).</summary>
+        public float margin = 0.04f;
+    }
+
     /// <summary>Everything the journey map page lays out (N-206). Read from Resources/MapLayout.json; MapLayoutDefault.json is the fallback.</summary>
     [Serializable]
     public class MapLayoutData
@@ -29,6 +44,72 @@ namespace YBR.UI
         public float[] bends;
         public float roadGap = 82f, roadStep = 20f;
         public MapBox back, settings, header, number, name, ornament, line, go;
+        public MapBackdropData backdrop = new MapBackdropData();
+    }
+
+    /// <summary>
+    /// The map page's background (N-210): a 3:2 painted picture with the paper as a 16:9 block in its middle, laid over the screen so the
+    /// paper is always whole. It fills the screen when the paper still fits, else the paper wins and a little night shows round the edge.
+    /// It also puts the page's "Sheet" (the paper's block) and "Safe" (the controls' box) where the paper is, from MapLayout.json.
+    /// </summary>
+    [ExecuteAlways]
+    [RequireComponent(typeof(RectTransform))]
+    public class MapBackdrop : MonoBehaviour
+    {
+        [SerializeField] RectTransform m_Image;
+        [SerializeField] RectTransform m_Sheet;
+        [SerializeField] RectTransform m_Safe;
+        [SerializeField] Vector2 m_PictureSize = new(1536f, 1024f);
+        MapBackdropData m_Data = new MapBackdropData();
+
+        public void Setup(RectTransform image, RectTransform sheet, RectTransform safe, Vector2 pictureSize)
+        {
+            m_Image = image;
+            m_Sheet = sheet;
+            m_Safe = safe;
+            m_PictureSize = pictureSize;
+            Layout();
+        }
+
+        /// <summary>Takes the paper's place from the layout file.</summary>
+        public void Configure(MapBackdropData data)
+        {
+            if (data != null)
+                m_Data = data;
+            Layout();
+        }
+
+        void OnEnable() => Layout();
+
+        void OnRectTransformDimensionsChange() => Layout();
+
+        public void Layout()
+        {
+            if (m_Image == null || m_Sheet == null || m_Safe == null || m_PictureSize.x <= 0f || m_PictureSize.y <= 0f)
+                return;
+            var room = ((RectTransform)transform).rect.size;
+            if (room.x <= 0f || room.y <= 0f)
+                return;
+            var d = m_Data;
+            float w = m_PictureSize.x, h = m_PictureSize.y;
+            float paperW = Mathf.Max(0.05f, d.paperW) * w, paperH = Mathf.Max(0.05f, d.paperH) * h;
+            float fit = Mathf.Min(room.x / paperW, room.y / paperH);          // the paper just fills the screen
+            float cover = Mathf.Max(room.x / w, room.y / h);                  // the picture just fills the screen
+            float scale = Mathf.Max(fit * (1f - Mathf.Clamp(d.margin, 0f, 0.4f)), Mathf.Min(cover, fit));
+
+            m_Image.anchorMin = m_Image.anchorMax = m_Image.pivot = new Vector2(0.5f, 0.5f);
+            m_Image.sizeDelta = new Vector2(w * scale, h * scale);
+            float paperCx = d.paperX + d.paperW / 2f, paperCy = d.paperY + d.paperH / 2f;     // fractions, y from the top
+            m_Image.anchoredPosition = new Vector2((0.5f - paperCx) * w * scale, (paperCy - 0.5f) * h * scale);
+
+            m_Sheet.anchorMin = m_Sheet.anchorMax = m_Sheet.pivot = new Vector2(0.5f, 0.5f);
+            m_Sheet.sizeDelta = new Vector2(paperW * scale, paperH * scale);
+            m_Sheet.anchoredPosition = Vector2.zero;
+
+            m_Safe.anchorMin = new Vector2(d.safeX0, 1f - d.safeY1);
+            m_Safe.anchorMax = new Vector2(d.safeX1, 1f - d.safeY0);
+            m_Safe.offsetMin = m_Safe.offsetMax = Vector2.zero;
+        }
     }
 
     /// <summary>
@@ -138,6 +219,9 @@ namespace YBR.UI
                 }
             }
             DrawRoad(road.Find("Dots") as RectTransform, centres, data);
+            var backdrop = GetComponentInParent<MapBackdrop>(true);
+            if (backdrop != null)
+                backdrop.Configure(data.backdrop);
         }
 
         /// <summary>Dots along a gentle curve between each pair of stops, like a road inked on a map (the same curve the builder once drew).</summary>

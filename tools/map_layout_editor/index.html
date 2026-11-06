@@ -49,9 +49,16 @@
   .linebox { color:#4a3420; font-size:32px; line-height:1.45; text-align:center; overflow:hidden; pointer-events:none; }
   #paperbox { position:absolute; border:1px dashed rgba(120,255,160,.7); pointer-events:none; }
   small.k { color:var(--dim); }
+  #toast { position:fixed; left:50%; top:16px; transform:translateX(-50%); z-index:1000; max-width:min(720px,92vw); padding:12px 18px; border-radius:10px; font-size:16px; font-weight:600; box-shadow:0 6px 28px rgba(0,0,0,.6); display:none; cursor:pointer; }
+  #toast.ok { display:block; background:#1f5a32; color:#e6ffe9; border:2px solid #6fd58a; }
+  #toast.bad { display:block; background:#6a1f1f; color:#fff0f0; border:2px solid #ff7a7a; }
+  #toast small { display:block; font-weight:400; opacity:.85; margin-top:4px; }
+  #save.dirty { background:#b8731f; border-color:#ffd24a; box-shadow:0 0 0 2px rgba(255,210,74,.35); }
+  #down { display:none; position:fixed; left:0; right:0; top:0; z-index:1100; background:#8a1c1c; color:#fff; padding:10px; text-align:center; font-weight:700; }
 </style>
 </head>
 <body>
+<div id="toast"></div><div id="down">连不上编辑器的服务：那个黑窗口可能被关了。重新双击「打开地图布局编辑器.bat」，再刷新本页。没保存的改动请先别关这页。</div>
 <div id="app">
   <div id="side">
     <h1>地图页布局编辑器</h1>
@@ -76,6 +83,8 @@
 
     <h2>所有元素</h2>
     <div id="list"></div>
+    <h2>背景图里纸的位置</h2>
+    <div id="backdropFields"></div>
     <h2>路线弯度</h2>
     <div id="bends"></div>
     <div class="row"><label>点距</label><input type="number" id="roadStep" step="1"><label>留空</label><input type="number" id="roadGap" step="1"></div>
@@ -90,7 +99,7 @@ const SAFE = {l:131/1536, r:1404/1536, t:124/1024, b:905/1024};
 const SHEET_AR = 1536/1024;
 const BOX_LABEL = {back:"返回", settings:"设置", header:"旅程（标题）", number:"章节编号", name:"章节名", ornament:"花边", line:"说明", go:"出发"};
 const BOX_ORDER = ["back","settings","header","number","name","ornament","line","go"];
-let state = null, def = null, texts = {}, hasWide = false, savedJson = "", lang = "zh", chap = 4, ratio = 16/9;
+let state = null, def = null, texts = {}, hasBackdrop = false, picSize = null, savedJson = "", lang = "zh", chap = 4, ratio = 16/9;
 let sel = null;           // {kind:"box",id} | {kind:"stop",i} | {kind:"name",i}
 let undo = [], redo = [];
 const inkCache = {};
@@ -99,7 +108,44 @@ const $ = id => document.getElementById(id);
 function status(msg, cls) { $("status").textContent = msg; $("status").className = cls || ""; }
 function clone(o) { return JSON.parse(JSON.stringify(o)); }
 function dirty() { return JSON.stringify(state) !== savedJson; }
-function mark() { status(dirty() ? "有没保存的改动" : "已保存", dirty() ? "bad" : "ok"); }
+function mark() { status(dirty() ? "有没保存的改动（按 Ctrl+S 或点保存）" : "已保存", dirty() ? "bad" : "ok"); $("save").classList.toggle("dirty", dirty()); }
+let toastTimer = null;
+function toast(kind, msg, detail) {
+  const el = $("toast"); el.className = kind; el.innerHTML = "";
+  el.appendChild(document.createTextNode(msg));
+  if (detail) { const s = document.createElement("small"); s.textContent = detail; el.appendChild(s); }
+  clearTimeout(toastTimer);
+  if (kind === "ok") toastTimer = setTimeout(() => { el.className = ""; }, 3500);   // an error stays until it is clicked
+}
+$("toast").onclick = () => { $("toast").className = ""; };
+async function api(path, body) {
+  let r;
+  try { r = await fetch(path, body === undefined ? {} : {method:"POST", body:JSON.stringify(body)}); }
+  catch (err) { $("down").style.display = "block"; throw new Error("连不上服务（" + err.message + "）"); }
+  $("down").style.display = "none";
+  let d = null; try { d = await r.json(); } catch (err) { d = {error:"服务返回的不是 JSON（HTTP " + r.status + "）"}; }
+  if (!r.ok) throw new Error(d.error || ("HTTP " + r.status));
+  return d;
+}
+setInterval(() => { fetch("/api/ping").then(() => { $("down").style.display = "none"; }).catch(() => { $("down").style.display = "block"; }); }, 4000);
+// a number that went missing or infinite would be refused by the server; put the default's value back and say so
+function sanitize() {
+  const fixed = [];
+  (function walk(obj, ref, path) {
+    for (const k of Object.keys(ref)) {
+      if (typeof ref[k] === "number") { if (typeof obj[k] !== "number" || !isFinite(obj[k])) { fixed.push(path + k); obj[k] = ref[k]; } }
+      else if (Array.isArray(ref[k])) {
+        if (!Array.isArray(obj[k])) { obj[k] = clone(ref[k]); fixed.push(path + k); }
+        else ref[k].forEach((v, i) => {
+          if (typeof v === "object") walk(obj[k][i] = obj[k][i] || {}, v, path + k + "[" + i + "].");
+          else if (typeof obj[k][i] !== "number" || !isFinite(obj[k][i])) { obj[k][i] = v; fixed.push(path + k + "[" + i + "]"); }
+        });
+      }
+      else if (typeof ref[k] === "object") walk(obj[k] = obj[k] || {}, ref[k], path + k + ".");
+    }
+  })(state, def, "");
+  return fixed;
+}
 
 // ---- 字图：裁到有字的地方 ----
 function ink(url) {
@@ -144,12 +190,24 @@ async function putLetters(host, key, hpx, maxw) {
 // ---- 屏幕与纸 ----
 function geometry() {
   const H = 1080, W = Math.round(H * ratio);
+  const bd = state && state.backdrop;
+  if (hasBackdrop && picSize && bd) {
+    // the painted backdrop: the paper is a 16:9 block in a 3:2 picture; the game lays it over the screen so the paper is always whole
+    const pw = bd.paperW*picSize.w, ph = bd.paperH*picSize.h;
+    const fit = Math.min(W/pw, H/ph), cover = Math.max(W/picSize.w, H/picSize.h);
+    const s = Math.max(fit*(1-bd.margin), Math.min(cover, fit));
+    const sw = pw*s, sh = ph*s, sx = (W-sw)/2, sy = (H-sh)/2;
+    const safeW = (bd.safeX1-bd.safeX0)*sw, safeH = (bd.safeY1-bd.safeY0)*sh;
+    const k = Math.min(safeW/DESIGN_W, safeH/DESIGN_H);
+    const dx = sx + bd.safeX0*sw + (safeW-DESIGN_W*k)/2, dy = sy + bd.safeY0*sh + (safeH-DESIGN_H*k)/2;
+    return {W,H,s,sw,sh,sx,sy,k,dx,dy, pic:{left:sx-bd.paperX*picSize.w*s, top:sy-bd.paperY*picSize.h*s, w:picSize.w*s, h:picSize.h*s}, guide:{x:sx, y:sy, w:sw, h:sh}};
+  }
   const s = Math.min(W / 1536, H / 1024);
   const sw = 1536*s, sh = 1024*s, sx = (W-sw)/2, sy = (H-sh)/2;
   const safeW = (SAFE.r-SAFE.l)*sw, safeH = (SAFE.b-SAFE.t)*sh;
   const k = Math.min(safeW / DESIGN_W, safeH / DESIGN_H);
   const dx = sx + SAFE.l*sw + (safeW - DESIGN_W*k)/2, dy = sy + SAFE.t*sh + (safeH - DESIGN_H*k)/2;
-  return {W,H,s,sw,sh,sx,sy,k,dx,dy};
+  return {W,H,s,sw,sh,sx,sy,k,dx,dy, guide:{x:sx+76*s, y:sy+90*s, w:(1459-76)*s, h:(939-90)*s}};
 }
 let G = null, fitScale = 1;
 
@@ -165,10 +223,8 @@ function layoutStage() {
   sheet.style.left = G.sx+"px"; sheet.style.top = G.sy+"px"; sheet.style.width = G.sw+"px"; sheet.style.height = G.sh+"px";
   sheet.innerHTML = "";
   const add = (src, l, t, w, h, crop) => { const im = new Image(); im.src = src; im.style.left = l+"px"; im.style.top = t+"px"; im.style.width = w+"px"; im.style.height = h+"px"; sheet.appendChild(im); return im; };
-  if (hasWide) {
-    const reach = 1; // the wide picture's own shape is read on load
-    const im = add("/img/UI_MapWide.png", 0, 0, G.sw, G.sh);
-    im.onload = () => { const r = (im.naturalWidth/im.naturalHeight)/SHEET_AR; im.style.width = G.sw*r+"px"; im.style.left = (G.sw - G.sw*r)/2 + "px"; };
+  if (G.pic) {
+    add("/img/UI_MapBackdrop.png", G.pic.left - G.sx, G.pic.top - G.sy, G.pic.w, G.pic.h);
   } else {
     add("/img/UI_MapPaper.png", 0, 0, G.sw, G.sh);
     // the two sky strips (640 px each), the left half of the sky picture on the left, the right half on the right
@@ -329,10 +385,9 @@ function drawStaticGuides(svg, NS) {
   const edge = document.createElementNS(NS, "rect"); edge.setAttribute("x", 0); edge.setAttribute("y", 0); edge.setAttribute("width", DESIGN_W); edge.setAttribute("height", DESIGN_H);
   edge.setAttribute("fill", "none"); edge.setAttribute("stroke", "rgba(255,255,255,.25)"); edge.setAttribute("stroke-dasharray", "2 6"); svg.appendChild(edge);
   if ($("gPaper").checked) {
-    // the paper's flat middle (x 76..1459, y 90..939 of 1536x1024) in design px
-    const sx = G.sx + 76*G.s, sy = G.sy + 90*G.s, sw = (1459-76)*G.s, sh = (939-90)*G.s;
+    // the paper's flat middle (the old picture) or the paper block (the painted backdrop), in design px
     const r = document.createElementNS(NS, "rect");
-    r.setAttribute("x", (sx-G.dx)/G.k); r.setAttribute("y", (sy-G.dy)/G.k); r.setAttribute("width", sw/G.k); r.setAttribute("height", sh/G.k);
+    r.setAttribute("x", (G.guide.x-G.dx)/G.k); r.setAttribute("y", (G.guide.y-G.dy)/G.k); r.setAttribute("width", G.guide.w/G.k); r.setAttribute("height", G.guide.h/G.k);
     r.setAttribute("fill", "none"); r.setAttribute("stroke", "rgba(120,255,160,.7)"); r.setAttribute("stroke-dasharray", "10 6"); svg.appendChild(r);
   }
 }
@@ -446,6 +501,16 @@ function renderList() {
   state.stops.forEach((s, i) => { add(`圆图 ${i}`, {kind:"stop", i}); add(`　　章节名 ${i}`, {kind:"name", i}); });
   BOX_ORDER.forEach(id => add(BOX_LABEL[id], {kind:"box", id}));
 }
+function refreshBackdrop() {
+  const host = $("backdropFields"); host.innerHTML = "";
+  if (!hasBackdrop) { host.innerHTML = '<small class="k">还没有新背景图（UI_MapBackdrop.png），现在用的是旧的纸图加两条夜空。图到了这里会出现纸的位置的数值。</small>'; return; }
+  const d = state.backdrop;
+  for (const [l, k] of [["纸 x（图宽的比例）","paperX"],["纸 y","paperY"],["纸 宽","paperW"],["纸 高","paperH"],["安全框 左","safeX0"],["安全框 上","safeY0"],["安全框 右","safeX1"],["安全框 下","safeY1"],["留边","margin"]]) {
+    const row = fieldRow(l, k, d, 0.005);
+    row.querySelector("input").addEventListener("change", () => { layoutStage(); });
+    host.appendChild(row);
+  }
+}
 function refreshBends() {
   const b = $("bends"); b.innerHTML = "";
   state.bends.forEach((v, i) => { const row = fieldRow(`${i} → ${i+1}`, i, state.bends); row.querySelector("input").addEventListener("change", () => {}); b.appendChild(row); });
@@ -454,32 +519,48 @@ function refreshBends() {
 
 // ---- 读写 ----
 async function load(keepSel) {
-  const r = await fetch("/api/layout"); const d = await r.json();
-  state = d.layout; def = d.default; texts = d.texts; hasWide = d.hasWide; savedJson = JSON.stringify(state);
+  const d = await api("/api/layout");
+  state = d.layout; def = d.default; texts = d.texts; hasBackdrop = d.hasBackdrop; savedJson = JSON.stringify(state);
+  picSize = null;
+  if (hasBackdrop) picSize = await new Promise(res => { const im = new Image(); im.onload = () => res({w:im.naturalWidth, h:im.naturalHeight}); im.onerror = () => res(null); im.src = "/img/UI_MapBackdrop.png"; });
+  if (!state.backdrop) state.backdrop = clone(def.backdrop || {paperX:0.07, paperY:0.137, paperW:0.86, paperH:0.726, safeX0:0.0853, safeY0:0.1211, safeX1:0.9141, safeY1:0.8838, margin:0.04});
+  savedJson = JSON.stringify(state);
   const sb = $("backups"); sb.innerHTML = "";
   d.backups.slice().reverse().forEach(n => { const o = document.createElement("option"); o.value = n; o.textContent = n.replace("MapLayout_","").replace(".json",""); sb.appendChild(o); });
   if (!keepSel) sel = null;
   undo = []; redo = [];
-  layoutStage(); renderList(); refreshBends(); mark();
+  layoutStage(); renderList(); refreshBends(); refreshBackdrop(); mark();
 }
 async function save() {
-  const r = await fetch("/api/save", {method:"POST", body:JSON.stringify(state)}); const d = await r.json();
-  if (!r.ok) { status("没保存：" + d.error, "bad"); return; }
-  savedJson = JSON.stringify(state); status("已保存" + (d.backup ? "（旧的备份成 " + d.backup + "）" : "") + "。游戏里重新打开地图页就生效。", "ok");
-  const sb = $("backups"); if (d.backup) { const o = document.createElement("option"); o.value = d.backup; o.textContent = d.backup.replace("MapLayout_","").replace(".json",""); sb.insertBefore(o, sb.firstChild); }
+  const btn = $("save"); if (btn.disabled) return;
+  btn.disabled = true; btn.textContent = "保存中…";
+  try {
+    const fixed = sanitize(); if (fixed.length) renderDesign();
+    const d = await api("/api/save", state);
+    savedJson = JSON.stringify(state);
+    const when = new Date().toLocaleTimeString();
+    toast("ok", "已保存 " + when, "游戏里把地图页关掉再打开就生效。" + (d.backup ? " 旧的备份成 " + d.backup + "。" : "") + (fixed.length ? " 有几项不是数字，已换回默认值：" + fixed.join("、") : ""));
+    if (d.backup) { const sb = $("backups"); const o = document.createElement("option"); o.value = d.backup; o.textContent = d.backup.replace("MapLayout_","").replace(".json",""); sb.insertBefore(o, sb.firstChild); }
+  } catch (err) {
+    toast("bad", "没保存成功", String(err.message || err));
+  } finally { btn.disabled = false; btn.textContent = "保存 (Ctrl+S)"; mark(); }
 }
 async function resetDefault() {
   if (!confirm("恢复默认布局？现在的会先备份。")) return;
-  const r = await fetch("/api/reset", {method:"POST"}); const d = await r.json();
-  if (!r.ok) { status("出错：" + d.error, "bad"); return; }
-  state = d.layout; savedJson = JSON.stringify(state); undo = []; redo = []; renderDesign(); renderList(); refreshBends(); status("已恢复默认并保存（旧的备份成 " + d.backup + "）", "ok");
+  try {
+    const d = await api("/api/reset", {});
+    state = d.layout; savedJson = JSON.stringify(state); undo = []; redo = []; renderDesign(); renderList(); refreshBends(); mark();
+    toast("ok", "已恢复默认并保存", "旧的备份成 " + d.backup);
+  } catch (err) { toast("bad", "恢复默认失败", String(err.message || err)); }
 }
 async function restore() {
-  const name = $("backups").value; if (!name) return;
+  const name = $("backups").value; if (!name) { toast("bad", "没有选备份"); return; }
   if (!confirm("用备份 " + name + " 替换现在的布局？现在的会先备份。")) return;
-  const r = await fetch("/api/restore", {method:"POST", body:JSON.stringify({name})}); const d = await r.json();
-  if (!r.ok) { status("出错：" + d.error, "bad"); return; }
-  state = d.layout; savedJson = JSON.stringify(state); renderDesign(); renderList(); refreshBends(); status("已恢复 " + name, "ok");
+  try {
+    const d = await api("/api/restore", {name});
+    state = d.layout; savedJson = JSON.stringify(state); renderDesign(); renderList(); refreshBends(); mark();
+    toast("ok", "已恢复 " + name);
+  } catch (err) { toast("bad", "恢复备份失败", String(err.message || err)); }
 }
 
 // ---- 启动 ----
@@ -511,7 +592,7 @@ window.addEventListener("keydown", e => {
   renderDesign(); mark();
 });
 window.addEventListener("beforeunload", e => { if (state && dirty()) { e.preventDefault(); e.returnValue = ""; } });
-load().catch(err => status("读不到布局：" + err, "bad"));
+load().catch(err => { status("读不到布局：" + err.message, "bad"); toast("bad", "读不到布局", String(err.message || err)); });
 </script>
 </body>
 </html>

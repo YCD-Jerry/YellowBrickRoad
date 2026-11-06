@@ -32,18 +32,24 @@ STOPS = 9
 
 
 def atomic_write(path, data):
-    """同目录的点开头 .tmp（Unity 不导入），再替换；Windows 上文件被占用时重试。"""
+    """同目录的点开头 .tmp（Unity 不导入），再替换；Windows 上文件被占用时重试，
+    还不行就直接原地覆盖写（文件小，一次写完）；都不行才报错。"""
     tmp = path.with_name(f".{path.name}.{time.time_ns()}.tmp")
     tmp.write_bytes(data)
-    for attempt in range(20):
+    try:
+        for _ in range(30):
+            try:
+                tmp.replace(path)
+                return
+            except PermissionError:
+                time.sleep(0.1)
         try:
-            tmp.replace(path)
-            return
-        except PermissionError:
-            if attempt == 19:
-                tmp.unlink(missing_ok=True)
-                raise
-            time.sleep(0.1)
+            with open(path, "wb") as handle:
+                handle.write(data)
+        except OSError as exc:
+            raise OSError(f"写不进 {path.name}（被别的程序占着？）：{exc}") from exc
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 def validate(layout):
@@ -67,6 +73,13 @@ def validate(layout):
     bends = layout.get("bends")
     if not isinstance(bends, list) or len(bends) != STOPS - 1 or not all(isinstance(b, (int, float)) for b in bends):
         return f"bends 要有 {STOPS - 1} 个数字"
+    backdrop = layout.get("backdrop")
+    if backdrop is not None:
+        if not isinstance(backdrop, dict):
+            return "backdrop 不是对象"
+        for field in ("paperX", "paperY", "paperW", "paperH", "safeX0", "safeY0", "safeX1", "safeY1", "margin"):
+            if not isinstance(backdrop.get(field), (int, float)):
+                return f"backdrop.{field} 不是数字"
     for field in ("roadGap", "roadStep", "designW", "designH"):
         if not isinstance(layout.get(field), (int, float)):
             return f"{field} 不是数字"
@@ -83,15 +96,27 @@ class App:
         self.lock = threading.Lock()
 
     def read_json(self, path):
-        return json.loads(path.read_text(encoding="utf-8"))
+        for attempt in range(30):  # Unity or another program may hold the file for a moment
+            try:
+                return json.loads(path.read_text(encoding="utf-8"))
+            except PermissionError:
+                if attempt == 29:
+                    raise
+                time.sleep(0.1)
 
     def backup_live(self):
         if not self.live.exists():
             return None
         self.backups.mkdir(exist_ok=True)
         name = f"MapLayout_{datetime.now().strftime('%Y%m%d-%H%M%S')}.json"
-        shutil.copy2(self.live, self.backups / name)
-        return name
+        for attempt in range(30):  # Unity or another program may hold the file for a moment
+            try:
+                shutil.copy2(self.live, self.backups / name)
+                return name
+            except PermissionError:
+                if attempt == 29:
+                    raise
+                time.sleep(0.1)
 
     def write_layout(self, layout):
         text = json.dumps(layout, ensure_ascii=False, indent=2) + "\n"
@@ -140,6 +165,13 @@ def make_handler(app):
             self.send(200, path.read_bytes(), ctype)
 
         def do_GET(self):
+            try:
+                self.handle_get()
+            except Exception as exc:  # a reply the page can show, never a dropped connection
+                print(f"[{datetime.now():%H:%M:%S}] 读取出错：{exc}", flush=True)
+                self.send(500, {"error": f"{type(exc).__name__}: {exc}"})
+
+        def handle_get(self):
             path = self.path.split("?")[0]
             if path in ("/", "/index.html"):
                 return self.send_file(HERE / "index.html", "text/html; charset=utf-8")
@@ -149,11 +181,13 @@ def make_handler(app):
                     return self.send(200, {
                         "layout": live,
                         "default": app.read_json(app.default),
-                        "hasWide": (app.art / "UI_MapWide.png").exists(),
+                        "hasBackdrop": (app.art / "UI_MapBackdrop.png").exists(),
                         "texts": app.texts(),
                         "backups": sorted(p.name for p in app.backups.glob("MapLayout_*.json")) if app.backups.exists() else [],
                         "livePath": str(app.live),
                     })
+            if path == "/api/ping":
+                return self.send(200, {"ok": True})
             m = re.match(r"^/img/([A-Za-z0-9_\-]+\.png)$", path)
             if m:
                 return self.send_file(app.art / m.group(1), "image/png")
@@ -172,9 +206,11 @@ def make_handler(app):
                         layout = json.loads(body.decode("utf-8"))
                         error = validate(layout)
                         if error:
-                            return self.send(400, {"error": error})
+                            print(f"[{datetime.now():%H:%M:%S}] 没保存，校验不过：{error}", flush=True)
+                            return self.send(400, {"error": "布局没通过检查：" + error})
                         backup = app.backup_live()
                         app.write_layout(layout)
+                        print(f"[{datetime.now():%H:%M:%S}] 保存成功" + (f"，旧的备份成 {backup}" if backup else ""), flush=True)
                         return self.send(200, {"ok": True, "backup": backup})
                     if path == "/api/reset":
                         backup = app.backup_live()
@@ -191,8 +227,9 @@ def make_handler(app):
                         backup = app.backup_live()
                         app.write_layout(layout)
                         return self.send(200, {"ok": True, "backup": backup, "layout": layout})
-            except (ValueError, OSError) as exc:
-                return self.send(500, {"error": str(exc)})
+            except Exception as exc:  # 不管出什么错都回一句话给页面，页面会醒目地显示
+                print(f"[{datetime.now():%H:%M:%S}] 出错：{exc}", flush=True)
+                return self.send(500, {"error": f"{type(exc).__name__}: {exc}"})
             self.send(404, {"error": "没有这个地址"})
 
     return Handler
