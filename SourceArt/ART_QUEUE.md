@@ -3469,7 +3469,7 @@ Map stop illustration, 1254x1254, exactly the composition, framing and painted s
 ```
 
 ### [ART-329] 旅程地图背景超宽版（夜空往左右扩，纸不动；总指挥令 N-205）
-- 状态：已下单（2026-11-07，美术流水线）。
+- 状态：**撤单**（2026-11-07，总指挥令 N-210，改下 ART-330）。此前：已下单（2026-11-07，美术流水线）。
 - 用户原话：「生成图片可以不按这个屏幕来，可以按那种最大的屏幕来，这样子两旁的一些东西可以有一个扩建，但只是把背景扩大了，纸是不扩大的。」
 - 输入：`concept/ref/ART-329/ART-329_ref_map_paper_now.png` 是现在的地图背景，即游戏里的 `UI_MapPaper.png`，1536×1024。`ART-329_ref_in_game_now_blurred_sides.jpg` 是现在游戏里宽屏的样子：两边的夜空是程序糊出来的，这张图就是要换掉这两条糊带。
 - 输出：`concept/ART-329_ui_journey_paper_wide_v1.png`，3648×1024（约 32:9）。原图原尺寸放在正中 x 1056–2592，只往左右扩画夜空、云和星星。
@@ -3477,4 +3477,15 @@ Map stop illustration, 1254x1254, exactly the composition, framing and painted s
 
 ```text
 Outpaint only, 3648x1024 PNG (about 32:9). Start from concept/ref/ART-329/ART-329_ref_map_paper_now.png (1536x1024): put it in the exact middle, x 1056 to 2592, at its original size, and extend only the night sky to the left and right: the same deep indigo-violet night, the same soft clouds lit warm at their edges, the same small gold and white stars, the same painted storybook style, colours and light, continuing naturally from the original's edges with no seam, no visible join, no repeated or mirrored patches, no blur bands. Nothing else in the extension: no second parchment, no frame, no moon, no buildings, no characters, no text, no letters. The parchment itself is not touched at all: same shape, size, position, curled corners and faint swirl patterns, nothing added on it. When done, paste the original 1536x1024 image back over x 1056 to 2592 unchanged, so those pixels are identical to the original. L. Frank Baum's 1900 book, not the 1939 film. {STYLE}
+```
+
+### [ART-330] 旅程地图背景，全新 3:2，纸占正中 16:9（总指挥令 N-210，替代 ART-329）
+- 状态：已下单（2026-11-07，美术流水线）。
+- 用户原话：「大地图背后的那张背景图片，你让 ChatGPT 生成一版全新的吧，要按照3:2来，但是那个纸只占中间16:9的那一小块。」
+- 输入（`concept/ref/ART-330/`）：`_ref_map_page_in_game.jpg` 是现在游戏里的地图页，纸上要放的东西都在这张图里；`_ref_map_paper_style.png` 是现在的地图背景，照它的画风画。
+- 输出：`concept/ART-330_ui_journey_paper_32_v1.png`，2400×1600。纸的外框占正中约 1920×1080（x 240–2160，y 260–1340），四周全是夜空。
+- 审图：量出纸四条边在图里的像素位置，写进审图结论，交给 Sonnet 接入。
+
+```text
+A brand-new journey-map backdrop, 2400x1600 PNG (3:2), no text. In the exact centre lies one old parchment sheet whose outer edge, curled corners included, fills a 16:9 area of about 1920x1080 centred in the picture (about x 240 to 2160, y 260 to 1340). All round it, above, below, left and right, is a deep indigo-violet night sky with soft clouds lit warm at their edges and small gold and white stars. Style, colours and light exactly like concept/ref/ART-330/ART-330_ref_map_paper_style.png: the same warm golden parchment with torn, slightly curled edges and corners, faint pale swirl patterns near the corners, soft cloud stains, the same painted storybook rendering. The paper's surface stays clean and calm: it will carry eight round chapter pictures and the buttons, as in the game screenshot concept/ref/ART-330/ART-330_ref_map_page_in_game.jpg, so nothing drawn on it: no road, no map lines, no pictures, no words, no letters. Only one sheet of paper, nothing cut off at the edges of the picture. L. Frank Baum's 1900 book, not the 1939 film. {STYLE}
 ```
