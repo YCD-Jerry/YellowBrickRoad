@@ -85,6 +85,7 @@ namespace YBR.Core
             if (string.IsNullOrEmpty(id) || !s_Found.Add(id))
                 return false;
             Store();
+            PlayGainSound();
             return true;
         }
 
