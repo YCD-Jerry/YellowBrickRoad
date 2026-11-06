@@ -42,9 +42,9 @@ namespace YBR.EditorTools
         /// right along the top and back along the bottom, like a path drawn across a page.</summary>
         static readonly Vector2[] k_Stops =
         {
-            new(140f, 800f), new(400f, 720f), new(660f, 810f), new(920f, 720f),
-            new(1100f, 500f),       // lowered from 520 so the Tin Woodman's name clears the lion's ring (2026-11-01)
-            new(920f, 320f), new(660f, 240f), new(400f, 330f), new(140f, 250f),
+            new(100f, 590f), new(285f, 535f), new(470f, 600f), new(655f, 535f),
+            new(790f, 330f),        // low enough that the Tin Woodman's name clears the lion's ring (2026-11-01), and the lion's name the poppy field's
+            new(630f, 200f), new(450f, 140f), new(275f, 210f), new(100f, 135f),
         };
 
         /// <summary>Centre of the title column (Chinese): the open sky between the trees and the Emerald City (ART-090).</summary>
@@ -265,42 +265,36 @@ namespace YBR.EditorTools
             Solid("Night", map.transform, new Color(0.09f, 0.1f, 0.16f));
             // N-190: Codex's journey paper on a starry night (ART-080) fitted whole, never cropped, never stretched; what the
             // screen has left over is the night behind it.
-            // Behind it the same picture the old way (covering the screen, dark), so the room beside the paper is its own starry night
-            // and not a flat colour.
-            var backdrop = Picture("Backdrop", map.transform, "UI_MapPaper", new Color(0.17f, 0.18f, 0.32f, 1f));
-            var backdropFit = backdrop.gameObject.AddComponent<AspectRatioFitter>();
-            backdropFit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
-            backdropFit.aspectRatio = 1536f / 1024f;
+            // Behind it a clean night sky (a gradient and a few stars, no paper in it), so the room beside the paper is night and not a flat colour.
+            Picture("Backdrop", map.transform, NightTexturePath());
             var sheet = Stretch(Rect("Sheet", map.transform), Vector2.zero, Vector2.one);
             var fitter = sheet.gameObject.AddComponent<AspectRatioFitter>();
             fitter.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
             fitter.aspectRatio = 1536f / 1024f;
             Picture("Paper", sheet, "UI_MapPaper");
-            // Every control stays inside the paper's flat middle (its torn edges and curls are outside this box, 150..1386 across and
-            // 110..920 down of the 1536 x 1024 picture), laid out at 1920 x 1080 and scaled to fit the box: the same margins left
-            // and right on any screen.
+            // Every control stays inside the paper's flat middle (x 76..1459, y 90..939 of the 1536 x 1024 picture), taken in by 4%
+            // (131..1404 across, 124..905 down). Laid out at 1343 x 824, which is that box in canvas px at 1080p, and scaled to fit it.
             var safe = Rect("Safe", sheet);
-            safe.anchorMin = new Vector2(150f / 1536f, 1f - 920f / 1024f);
-            safe.anchorMax = new Vector2(1386f / 1536f, 1f - 110f / 1024f);
+            safe.anchorMin = new Vector2(131f / 1536f, 1f - 905f / 1024f);
+            safe.anchorMax = new Vector2(1404f / 1536f, 1f - 124f / 1024f);
             safe.offsetMin = safe.offsetMax = Vector2.zero;
             var design = Rect("Design", safe);
-            safe.gameObject.AddComponent<FitWhole>().Configure(design, new Vector2(1920f, 1080f));
+            safe.gameObject.AddComponent<FitWhole>().Configure(design, new Vector2(1343f, 824f));
 
             // The road and its stops, left of the chapter column and under Back: laid out at 1920x1080 and scaled
             // down to the room there, so on 16:10, 4:3 or a narrow window no stop runs under the column or the
             // buttons (the user, 2026-11-01). The stops reach 886 px up and 1246 px across (with the 70 px margin).
             var roadRoom = Rect("RoadRoom", design);
-            roadRoom.anchorMin = Vector2.zero;
-            roadRoom.anchorMax = Vector2.one;
-            roadRoom.offsetMin = Vector2.zero;
-            roadRoom.offsetMax = new Vector2(-(k_InfoRight + k_InfoWidth + 24f), -k_TopBar);
-            var roadDesign = Rect("RoadDesign", roadRoom);
+            roadRoom.anchorMin = roadRoom.anchorMax = Vector2.zero;
+            roadRoom.pivot = Vector2.zero;
+            roadRoom.anchoredPosition = new Vector2(12f, 12f);
+            roadRoom.sizeDelta = new Vector2(848f, 692f);
+            var roadDesign = Stretch(Rect("RoadDesign", roadRoom), Vector2.zero, Vector2.one);
             var area = Rect("Road", roadDesign);
             area.anchorMin = area.anchorMax = new Vector2(0f, 0f);
             area.pivot = Vector2.zero;
-            area.anchoredPosition = new Vector2(-16f, -64f);      // the first stop's ring 48 from the left, the lowest name 48 from the foot (N-190)
-            area.sizeDelta = new Vector2(1200f, 1080f);
-            roadRoom.gameObject.AddComponent<FitInside>().Configure(roadDesign, new Vector2(1270f, 900f));
+            area.anchoredPosition = Vector2.zero;
+            area.sizeDelta = new Vector2(848f, 692f);
             DrawRoad(area);
 
             var nodes = new ChapterNode[k_Stops.Length];
@@ -315,36 +309,36 @@ namespace YBR.EditorTools
             var info = Rect("Info", design);
             info.anchorMin = new Vector2(1f, 0f);
             info.anchorMax = new Vector2(1f, 1f);
-            info.offsetMin = new Vector2(-(k_InfoRight + k_InfoWidth), 68f);
-            info.offsetMax = new Vector2(-k_InfoRight, -k_TopBar);
+            info.offsetMin = new Vector2(-452f, 12f);
+            info.offsetMax = new Vector2(-12f, -120f);
             var infoGroup = info.gameObject.AddComponent<CanvasGroup>();
-            var header = Place(Rect("Header", info), new Vector2(0.5f, 1f), new Vector2(0f, -20f), new Vector2(520f, 40f));
-            Label("Text", header, 34f, Gold, TextAlignmentOptions.Center, "menu_map").Text.characterSpacing = 18f;
-            var number = Place(Rect("Number", info), new Vector2(0.5f, 1f), new Vector2(0f, -150f), new Vector2(520f, 50f));
-            var numberText = Label("Text", number, 40f, Gold, TextAlignmentOptions.Center);
-            var chapterName = Place(Rect("Name", info), new Vector2(0.5f, 1f), new Vector2(0f, -280f), new Vector2(520f, 110f));
-            var nameText = Emerald(Label("Text", chapterName, 70f, WarmWhite, TextAlignmentOptions.Center), 6f);
+            var header = Place(Rect("Header", info), new Vector2(0.5f, 1f), new Vector2(0f, -24f), new Vector2(440f, 40f));
+            Label("Text", header, 30f, Gold, TextAlignmentOptions.Center, "menu_map").Text.characterSpacing = 18f;
+            var number = Place(Rect("Number", info), new Vector2(0.5f, 1f), new Vector2(0f, -105f), new Vector2(440f, 50f));
+            var numberText = Label("Text", number, 36f, Gold, TextAlignmentOptions.Center);
+            var chapterName = Place(Rect("Name", info), new Vector2(0.5f, 1f), new Vector2(0f, -200f), new Vector2(440f, 100f));
+            var nameText = Emerald(Label("Text", chapterName, 60f, WarmWhite, TextAlignmentOptions.Center), 6f);
             // The chosen chapter in its own lettering, as on its title card (ch_number_N, ch_title_N; the user,
             // 2026-11-01); the emerald ch_name_N is kept for a chapter without its title, the text after that.
             // Both cropped to their letters (number 46 px, name 84 px tall); the number sits on the foot of its
             // box and the name hangs from the top of its own, so 18 px always part them (the user, 2026-11-01).
-            var numberLettering = ChoiceLettering(numberText.Text, (RectTransform)numberText.transform, 46f, ChapterKeys("ch_number_"), 480f, cropToInk: true);
-            var nameLettering = ChoiceLettering(nameText.Text, (RectTransform)nameText.transform, 84f, ChapterKeys("ch_title_").Concat(ChapterKeys("ch_name_")).ToArray(), 520f, cropToInk: true);
+            var numberLettering = ChoiceLettering(numberText.Text, (RectTransform)numberText.transform, 40f, ChapterKeys("ch_number_"), 420f, cropToInk: true);
+            var nameLettering = ChoiceLettering(nameText.Text, (RectTransform)nameText.transform, 70f, ChapterKeys("ch_title_").Concat(ChapterKeys("ch_name_")).ToArray(), 440f, cropToInk: true);
             Pin(numberText.transform.Find("Lettering"), new Vector2(0.5f, 0f));
             Pin(nameText.transform.Find("Lettering"), new Vector2(0.5f, 1f));
-            var ornament = Place(Rect("Ornament", info), new Vector2(0.5f, 1f), new Vector2(0f, -370f), new Vector2(460f, 60f));
+            var ornament = Place(Rect("Ornament", info), new Vector2(0.5f, 1f), new Vector2(0f, -282f), new Vector2(400f, 54f));
             Picture("Line", ornament, "UI_Ornament", new Color(0.88f, 0.72f, 0.45f, 0.9f));
-            var line = Place(Rect("Line", info), new Vector2(0.5f, 1f), new Vector2(0f, -500f), new Vector2(500f, 190f));
+            var line = Place(Rect("Line", info), new Vector2(0.5f, 1f), new Vector2(0f, -400f), new Vector2(420f, 190f));
             // Dark ink on the parchment: the warm white was nearly lost on it (the user, 2026-11-01).
-            var lineText = Label("Text", line, 34f, new Color(0.29f, 0.204f, 0.125f), TextAlignmentOptions.Top);
+            var lineText = Label("Text", line, 32f, new Color(0.29f, 0.204f, 0.125f), TextAlignmentOptions.Top);
             lineText.Text.lineSpacing = 18f;
-            ShrinkToFit(lineText.Text, 26f);        // the longest English line needs it
-            var go = Button("Go", info, new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(480f, 120f), null, Look.Light);
-            var goLabel = Emerald(Label("Label", go.transform, 46f, WarmWhite, TextAlignmentOptions.Center), 6f);
-            var goLettering = ChoiceLettering(goLabel.Text, (RectTransform)goLabel.transform, 84f, new[] { "menu_go", "menu_coming" }, 440f);
+            ShrinkToFit(lineText.Text, 22f);        // the longest English line needs it
+            var go = Button("Go", info, new Vector2(0.5f, 0f), new Vector2(0f, 62f), new Vector2(440f, 110f), null, Look.Light);
+            var goLabel = Emerald(Label("Label", go.transform, 42f, WarmWhite, TextAlignmentOptions.Center), 6f);
+            var goLettering = ChoiceLettering(goLabel.Text, (RectTransform)goLabel.transform, 70f, new[] { "menu_go", "menu_coming" }, 400f);
 
-            var back = Emerald(Button("Back", design, new Vector2(0f, 1f), new Vector2(208f, -96f), new Vector2(320f, 96f), "menu_back", Look.Light, 50f));
-            var settings = Emerald(Button("Settings", design, new Vector2(1f, 1f), new Vector2(-208f, -96f), new Vector2(320f, 96f), "menu_settings", Look.Light, 50f));
+            var back = Emerald(Button("Back", design, new Vector2(0f, 1f), new Vector2(232f, -52f), new Vector2(280f, 84f), "menu_back", Look.Light, 44f));
+            var settings = Emerald(Button("Settings", design, new Vector2(1f, 1f), new Vector2(-232f, -52f), new Vector2(280f, 84f), "menu_settings", Look.Light, 44f));
 
             Set(menu, "m_Map", map);
             Set(menu, "m_Info", infoGroup);
@@ -360,6 +354,45 @@ namespace YBR.EditorTools
             Set(menu, "m_MapSettings", settings);
         }
 
+        /// <summary>A clean night sky for beside the paper (N-190): a deep blue gradient with soft stars, drawn once with a fixed seed and kept as an asset.</summary>
+        static string NightTexturePath()
+        {
+            string path = $"{ArtFolder}/UI_MapNight.png";
+            if (System.IO.File.Exists(path))
+                return path;
+            const int w = 1600, h = 900;
+            var pixels = new Color[w * h];
+            for (int y = 0; y < h; y++)
+            {
+                var row = Color.Lerp(new Color(0.17f, 0.13f, 0.31f), new Color(0.05f, 0.07f, 0.19f), y / (h - 1f));
+                for (int x = 0; x < w; x++)
+                    pixels[y * w + x] = row;
+            }
+            var random = new System.Random(5);
+            for (int s = 0; s < 230; s++)
+            {
+                int cx = random.Next(w), cy = random.Next(h);
+                float size = 0.8f + (float)random.NextDouble() * 1.6f, bright = 0.35f + (float)random.NextDouble() * 0.65f;
+                int reach = Mathf.CeilToInt(size * 3f);
+                for (int dy = -reach; dy <= reach; dy++)
+                    for (int dx = -reach; dx <= reach; dx++)
+                    {
+                        int px = cx + dx, py = cy + dy;
+                        if (px < 0 || py < 0 || px >= w || py >= h)
+                            continue;
+                        float glow = Mathf.Exp(-(dx * dx + dy * dy) / (size * size)) * bright;
+                        pixels[py * w + px] = Color.Lerp(pixels[py * w + px], new Color(1f, 0.94f, 0.78f), glow);
+                    }
+            }
+            var texture = new Texture2D(w, h, TextureFormat.RGB24, false);
+            texture.SetPixels(pixels);
+            texture.Apply();
+            System.IO.File.WriteAllBytes(path, texture.EncodeToPNG());
+            Object.DestroyImmediate(texture);
+            AssetDatabase.ImportAsset(path);
+            return path;
+        }
+
         /// <summary>Dots along a gentle curve between each pair of stops, like a road inked on a map.</summary>
         static void DrawRoad(RectTransform area)
         {
@@ -371,15 +404,15 @@ namespace YBR.EditorTools
                 Vector2 a = k_Stops[i], b = k_Stops[i + 1];
                 var mid = (a + b) / 2f;
                 var normal = new Vector2(-(b - a).y, (b - a).x).normalized;
-                var control = mid + normal * ((i % 2 == 0 ? 1f : -1f) * 60f);
+                var control = mid + normal * ((i % 2 == 0 ? 1f : -1f) * 45f);
                 float length = Vector2.Distance(a, b);
-                int count = Mathf.RoundToInt(length / 22f);
+                int count = Mathf.RoundToInt(length / 20f);
                 for (int d = 1; d < count; d++)
                 {
                     float t = d / (float)count;
                     var p = (1 - t) * (1 - t) * a + 2 * (1 - t) * t * control + t * t * b;
                     // Leave a gap round each stop.
-                    if (Vector2.Distance(p, a) < 92f || Vector2.Distance(p, b) < 92f)
+                    if (Vector2.Distance(p, a) < 82f || Vector2.Distance(p, b) < 82f)
                         continue;
                     var rect = Rect("Dot", road);
                     rect.anchorMin = rect.anchorMax = Vector2.zero;
@@ -399,9 +432,9 @@ namespace YBR.EditorTools
         const float k_InfoWidth = 538f, k_InfoRight = 48f;
 
         const float k_RingWidth = 6f;          // the ring reaches this far past the 140 px picture
-        const float k_StopNameGap = 10f;       // ring to the top of the name's letters
-        const float k_StopNameHeight = 42f;    // every stop name's letters, cropped from their picture
-        const float k_StopNameWidth = 230f;
+        const float k_StopNameGap = 8f;        // ring to the top of the name's letters
+        const float k_StopNameHeight = 36f;    // every stop name's letters, cropped from their picture
+        const float k_StopNameWidth = 170f;
 
         /// <summary>Lets a text get smaller, down to <paramref name="smallest"/>, rather than leave its box.</summary>
         static void ShrinkToFit(TMP_Text text, float smallest)
@@ -428,7 +461,7 @@ namespace YBR.EditorTools
         /// <summary>One round stop: glow, the picture in a circle mask, a ring and its name underneath.</summary>
         static ChapterNode Stop(RectTransform area, int chapter)
         {
-            const float size = 140f;
+            const float size = 135f;
             var rect = Rect("Stop " + chapter, area);
             rect.anchorMin = rect.anchorMax = Vector2.zero;
             rect.anchoredPosition = k_Stops[chapter];
