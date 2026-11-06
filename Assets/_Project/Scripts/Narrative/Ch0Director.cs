@@ -135,6 +135,12 @@ namespace YBR.Narrative
 
         IEnumerator Start()
         {
+            // Chapter 8's homecoming on this farm (N-184): its own director has the scene; the prologue's story doesn't run.
+            if (Ch8HomeAgain.Active)
+            {
+                enabled = false;
+                yield break;
+            }
             m_Hud.SetFadeInstant(1f);
             SetPlayerControl(false);
             m_FlightRoot.SetActive(false);

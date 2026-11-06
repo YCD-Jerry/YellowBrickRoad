@@ -76,11 +76,11 @@ namespace YBR.Narrative
 
         void CrowdTo(Stage stage)
         {
-            bool city = stage <= Stage.Throne;
+            bool city = stage < Stage.Home;
             for (int i = 0; i < m_Crowd.Length; i++)
             {
                 var one = m_Crowd[i];
-                one.gameObject.SetActive(city && stage != Stage.Humbug && stage != Stage.Gifts && stage != Stage.Throne);
+                one.gameObject.SetActive(city && stage is Stage.Return or Stage.Balloon);
                 if (!one.gameObject.activeSelf)
                     continue;
                 var at = stage == Stage.Return ? m_CrowdHomes[i].position : m_CrowdOnSquare[i].position;
@@ -99,8 +99,8 @@ namespace YBR.Narrative
             Music("MUS-06", "MUS-06");
             StartCoroutine(TheMonkeysLeave());
             yield return m_Hud.FadeTo(0f, 1.5f);
-            // Over the live picture, as she sets off: into a chapter there is only its title (N-91).
-            yield return OpeningTitle(L("ch8_title"), 8);
+            // Over the live picture, as she sets off: into a chapter there is only its title (N-91). Waited out (N-202): the narration's page right after it used to cover it.
+            yield return m_Hud.ShowTitleBanner(L("ch8_title"), 8);
             yield return Told("ch8_narr_set_down");
             FollowHer();
             SetPlayerControl(true);
@@ -633,44 +633,10 @@ namespace YBR.Narrative
             yield return Told("ch8_narr_oiled");
             yield return Conversation((ScarecrowName, L("ch8_sc_ruler")), (TinName, L("ch8_tin_content")), (LionName, L("ch8_lion_content")), (ScarecrowName, L("ch8_sc_stay")),
                 (Dorothy, L("ch8_dor_no")), (TinName, L("ch8_tin_what")));
-            yield return Told("ch8_narr_thinks");
-            yield return Conversation((ScarecrowName, L("ch8_sc_monkeys")));
-
-            // The charm, the second time; the King comes in by the door, for there is no window in this room.
-            yield return Monologue((Dorothy, L("ch8_dor_chant")));
-            AudioDirector.PlayFlat("SFX-98", 0.8f);
-            AudioDirector.PlayFlat("SFX-95", 0.7f);
-            yield return OpenThrone(1.2f);
-            m_ThroneBar.SetActive(false);
-            m_King.gameObject.SetActive(true);
-            m_King.position = m_ThroneDoor.position + Vector3.back * 1f + Vector3.up * 1.6f;
-            m_King.rotation = Quaternion.identity;
-            var before = m_ThroneStand.position + new Vector3(0f, 0f, -2.2f);
-            yield return Glide(m_King, m_King.position, before, 1.8f);
-            yield return Bow(m_King, 28f, 1f);
-            yield return Conversation((KingName, L("ch8_king_001")), (Dorothy, L("ch8_dor_fly")), (KingName, L("ch8_king_002")));
-            yield return Bow(m_King, 28f, 1f);
-            AudioDirector.PlayFlat("SFX-95", 0.6f);
-            yield return Glide(m_King, m_King.position, m_ThroneDoor.position + Vector3.back * 2.5f + Vector3.up * 1.6f, 1.8f);
-            m_King.gameObject.SetActive(false);
-            yield return Conversation((Dorothy, L("ch8_dor_wasted")), (TinName, L("ch8_tin_sorry")));
-            yield return Told("ch8_narr_thinks");
-            yield return Conversation((ScarecrowName, L("ch8_sc_soldier")));
-
-            // The soldier, past the door for the first time in his life: he was waiting just outside, and hurries in while the words are up (N-179).
-            m_SoldierFollower.enabled = true;
-            m_Soldier.GetComponent<NavMeshAgent>().Warp(m_ThroneDoor.position + Vector3.forward * 0.6f);
-            var soldierIn = StartCoroutine(WalkFigure(m_SoldierFollower, m_ThroneStand.position + new Vector3(-0.6f, 0f, -2.8f), true, 4f));
-            yield return Told("ch8_narr_soldier");
-            yield return soldierIn;
-            yield return Conversation((ScarecrowName, L("ch8_sc_ask")), (SoldierName, L("ch8_soldier_003")), (Dorothy, L("ch8_dor_nobody")), (SoldierName, L("ch8_soldier_004")),
-                (Dorothy, L("ch8_dor_good")), (SoldierName, L("ch8_soldier_005")),
-                (ScarecrowName, L("ch8_sc_go")), (TinName, L("ch8_tin_thinking")), (ScarecrowName, L("ch8_sc_have")),
-                (LionName, L("ch8_lion_with")), (TinName, L("ch8_tin_with")), (ScarecrowName, L("ch8_sc_when")), (LionName, L("ch8_lion_you")), (ScarecrowName, L("ch8_sc_certainly")), (Dorothy, L("ch8_dor_thanks")));
-
-            yield return m_Hud.FadeTo(1f, 1.6f);
+            // No road south (N-201, the user: keep it tight): Glinda comes to them here, in a light that fills the room.
             Sound?.PlayMusic(null, 2f);
-            yield return Pages(("ch8_page_trees", "N8_Trees"), ("ch8_page_china", "N8_China"), ("ch8_page_lion_king", "N8_LionKing"), ("ch8_page_hammer", "N8_HammerHeads"));
+            AudioDirector.PlayFlat("SFX-98", 0.8f);
+            yield return WhiteOut(true, 1.6f);
             yield return Swing(m_ThroneLeaves, 0f, 0.01f);
             m_ThroneBar.SetActive(true);
         }

@@ -261,8 +261,7 @@ namespace YBR.EditorTools
             BuildCh8Balloon(director, city, people, toto.transform);
             BuildCh8Gifts(director, player.transform, toto.transform, scarecrow, tinMan, lion);
             BuildCh8Sky(director, environment.transform, player.transform, tinMan);
-            BuildCh8Quadling(director, environment.transform);
-            BuildCh8Kansas(director, environment.transform, toto.transform);
+            BuildCh8Quadling(director, environment.transform, player.transform, toto.transform, scarecrow, tinMan, lion);
             BuildCh8Art(director);
             BuildCh8Stockings(director, player.transform);
             BuildCh8BareHead(director, player.transform);
@@ -499,6 +498,20 @@ namespace YBR.EditorTools
             Mat("Ch8_Kitten", new Color(0.86f, 0.74f, 0.52f));
             var kitten = Box("Kitten", city, kittenSpot.position + new Vector3(0.8f, 0.12f, 0.7f), new Vector3(0.14f, 0.2f, 0.32f), "Ch8_Kitten", false);
             kitten.layer = k_IgnoreRaycastLayer;
+            // 美术流水线's Tripo kitten (f39d2d44, Generic, 0.32 m long, head along its +z): on her feet inside the box, which carries her. Not solid, like the box.
+            if (AssetDatabase.LoadAssetAtPath<GameObject>($"{k_CharacterArt}/Kitten/SK_Kitten.fbx") is { } kittenModel)
+            {
+                var cat = (GameObject)PrefabUtility.InstantiatePrefab(kittenModel, city);
+                cat.name = "SK_Kitten";
+                cat.transform.SetPositionAndRotation(kitten.transform.position + Vector3.down * 0.1f, kitten.transform.rotation);
+                var fur = FigureMaterial("Kitten/SK_Kitten");
+                foreach (var renderer in cat.GetComponentsInChildren<Renderer>())
+                    renderer.sharedMaterial = fur;
+                foreach (var part in cat.GetComponentsInChildren<Transform>(true))
+                    part.gameObject.layer = k_IgnoreRaycastLayer;
+                cat.transform.SetParent(kitten.transform, true);
+                kitten.GetComponent<Renderer>().enabled = false;
+            }
             Set(director, "m_Kitten", kitten);
             var pick = Spot("PickToto", toto, toto.position + Vector3.up * 0.3f, Ch8("ch8_prompt_toto"), 2f, null);
             pick.transform.SetParent(toto, true);
@@ -646,7 +659,7 @@ namespace YBR.EditorTools
         /// <summary>
         /// Glinda's castle on the edge of the desert, everything red (book XIX, XXIII), all boxes for 建模: a road, the castle with the ruby throne in its hall, an open arch west to the terrace, the desert beyond with the sun over it.
         /// </summary>
-        static void BuildCh8Quadling(Ch8Director director, Transform parent)
+        static void BuildCh8Quadling(Ch8Director director, Transform parent, Transform player, Transform toto, Transform scarecrow, Transform tinMan, Transform lion)
         {
             Mat("Ch8_RedLand", new Color(0.62f, 0.27f, 0.22f));
             Mat("Ch8_RedStone", new Color(0.72f, 0.26f, 0.22f));
@@ -689,7 +702,8 @@ namespace YBR.EditorTools
 
             // The ruby throne, at the hall's north end, and Glinda on it (standing before it until she has a sitting clip).
             Solid("RubyThrone", Q(0f, 14.6f), new Vector3(2f, 3.2f, 1.2f), "Ch8_Ruby").layer = k_HouseLayer;
-            var glinda = Ch7Person("Glinda", root, Q(0f, 13.4f), 180f, 1.72f, "Ch8_White", "Ch8_RedHair");
+            // Glinda comes to the Emerald City (N-201): she belongs to no place, and the director puts her where she is.
+            var glinda = Ch7Person("Glinda", parent, Q(0f, 13.4f), 180f, 1.72f, "Ch8_White", "Ch8_RedHair");
             Object.DestroyImmediate(glinda.GetComponent<Ch7Stride>());
             var glindaModel = FigureModel($"{k_CharacterArt}/Glinda/SK_Glinda.fbx");
             if (glindaModel != null)
@@ -724,26 +738,40 @@ namespace YBR.EditorTools
             Set(director, "m_GlindaStand", Marker("GlindaStand", root, Q(0f, 12.4f)));     // at the foot of her dais
 
             // The good-byes: F on each as the player chooses. Lion, Tin Woodman, Scarecrow, Glinda (the Director keeps that order). Toto and the heels last.
-            Interactable Bye(string name, Vector3 at, string prompt) => Spot(name, root, at + Vector3.up, Ch8(prompt), 2.6f, null);
+            // On each of them, so they go where the director stands them (N-201: the good-byes are in the throne room now).
+            Interactable Bye(string name, Transform who, string prompt)
+            {
+                var bye = Spot(name, who, who.position + Vector3.up * 0.2f, Ch8(prompt), 2.6f, null);
+                bye.transform.SetParent(who, true);
+                return bye;
+            }
             SetArray(director, "m_Byes", new Object[]
             {
-                Bye("ByeLion", Q(-14.5f, 2.6f), "ch8_prompt_bye_lion"),
-                Bye("ByeTin", Q(-16.5f, 7f), "ch8_prompt_bye_tin"),
-                Bye("ByeScarecrow", Q(-14.5f, 11.4f), "ch8_prompt_bye_sc"),
-                Bye("ByeGlinda", Q(-10.5f, 12.8f), "ch8_prompt_bye_glinda"),
+                Bye("ByeLion", lion, "ch8_prompt_bye_lion"),
+                Bye("ByeTin", tinMan, "ch8_prompt_bye_tin"),
+                Bye("ByeScarecrow", scarecrow, "ch8_prompt_bye_sc"),
+                Bye("ByeGlinda", glinda, "ch8_prompt_bye_glinda"),
             });
-            Set(director, "m_LiftToto", Spot("LiftToto", root, Q(-20f, 7f, 0.4f), Ch8("ch8_prompt_toto_up"), 2.4f, null));
-            var heels = Spot("Heels", root, Q(-20f, 7f, 0.1f), Ch8("ch8_prompt_heels"), 40f, null);
+            var lift = Spot("LiftToto", toto, toto.position + Vector3.up * 0.4f, Ch8("ch8_prompt_toto_up"), 2.4f, null);
+            lift.transform.SetParent(toto, true);
+            Set(director, "m_LiftToto", lift);
+            var heels = Spot("Heels", player, player.position + Vector3.up * 0.1f, Ch8("ch8_prompt_heels"), 3f, null);
+            heels.transform.SetParent(player, true);
             Set(director, "m_Heels", heels);
             Set(director, "m_QuadlingPlace", root.gameObject);
         }
 
         /// <summary>
-        /// Kansas at evening (book XXIII, XXIV): the prairie, the new farmhouse with its door to the south, the barn and the barnyard with the cow, Uncle Henry at the milking, Aunt Em's cabbages. Boxes for 建模 but the people, who are the prologue's.
+        /// Chapter 8's homecoming, built onto the prologue's own farm (N-184, the user: reuse the scene; the new farmhouse, the old red shed).
+        /// Called by the prologue's builder. Off until Chapter 8 asks for it (Ch8HomeAgain): the prologue's house, Em and Henry at the door,
+        /// his chair and the stick go; the new farmhouse at the old one's place, Henry at the milking by the shed, the cow, Aunt Em's
+        /// cabbages west of the house, her watering can on the ground, and a Ch8Director with its home-only switch.
+        /// She wakes inside the yard's fence, the new house before her (book XXIV), and walks to Em with the cabbages beside her way, not in it (N-186).
+        /// Colliders: the farmhouse (its box), the door stone, the rain barrel, the cow (box), the milking stool, Em and Henry (capsules, kinematic) solid;
+        /// the cabbages, the can, the pail and the milk not.
         /// </summary>
-        static void BuildCh8Kansas(Ch8Director director, Transform parent, Transform toto)
+        static void BuildCh8HomeAgain(MonoBehaviour prologue, Transform kansas, Transform systems, Light sun, GameObject player, Transform toto, GameObject[] prologueOnly)
         {
-            Mat("Ch8_Prairie", new Color(0.56f, 0.52f, 0.38f));
             Mat("Ch8_NewBoards", new Color(0.72f, 0.66f, 0.54f));
             Mat("Ch8_Shingles", new Color(0.36f, 0.32f, 0.28f));
             Mat("Ch8_Barn", new Color(0.46f, 0.3f, 0.22f));
@@ -755,27 +783,43 @@ namespace YBR.EditorTools
             lit.EnableKeyword("_EMISSION");
             lit.SetColor("_EmissionColor", new Color(1f, 0.72f, 0.36f) * 2.2f);
             EditorUtility.SetDirty(lit);
-            var dark = Mat("Ch8_DarkWindow", new Color(0.2f, 0.22f, 0.24f));
-            var root = new GameObject("Kansas").transform;
-            root.SetParent(parent);
-            Vector3 K(float x, float z, float y = 0f) => Ch8Layout.K(x, z) + Vector3.up * y;
+            Mat("Ch8_DarkWindow", new Color(0.2f, 0.22f, 0.24f));
+
+            var root = new GameObject("HomeAgain").transform;
+            root.SetParent(kansas);
+            // The farm's own ground is y 0, the house's place the origin, its door south.
+            Vector3 K(float x, float z, float y = 0f) => new(x, y, z);
             GameObject Solid(string name, Vector3 at, Vector3 size, string material) => Ch7Solid(name, root, at, size, material);
+            var director = new GameObject("HomeAgainDirector").AddComponent<Ch8Director>();
+            director.transform.SetParent(systems);
 
-            Solid("Ground", K(0f, -10f, -1f), new Vector3(800f, 1f, 800f), "Ch8_Prairie").layer = k_HouseLayer;
-            foreach (var (name, at, size) in new[] { ("EdgeE", K(70f, -10f), new Vector3(0.4f, 6f, 140f)), ("EdgeW", K(-70f, -10f), new Vector3(0.4f, 6f, 140f)), ("EdgeS", K(0f, -80f), new Vector3(140f, 6f, 0.4f)), ("EdgeN", K(0f, 60f), new Vector3(140f, 6f, 0.4f)) })
-                Solid(name, at, size, "Ch8_Fence").GetComponent<Renderer>().enabled = false;
-
-            // The new farmhouse: 8 x 7, its door south.
-            Solid("House", K(0f, 0f), new Vector3(8f, 3.2f, 7f), "Ch8_NewBoards").layer = k_HouseLayer;
-            var roof = Box("Roof", root, K(0f, 0f, 3.9f), new Vector3(9f, 1.4f, 8f), "Ch8_Shingles", false);
-            roof.layer = k_HouseLayer;
-            Box("Door", root, K(0f, -3.52f, 1.05f), new Vector3(1.1f, 2.1f, 0.06f), "Ch8_Barn", false);
+            // The new farmhouse, 8 x 7 (建模's SM_NewFarmhouse, its own frame the house's place): the box stays as its collider.
+            var houseBox = Solid("House", K(0f, 0f), new Vector3(8f, 3.2f, 7f), "Ch8_NewBoards");
+            houseBox.layer = k_HouseLayer;
+            var houseAsset = AssetDatabase.LoadAssetAtPath<GameObject>($"{Ch8PropArt.Dir}/SM_NewFarmhouse.fbx");
+            if (houseAsset != null)
+            {
+                var house = (GameObject)PrefabUtility.InstantiatePrefab(houseAsset, root);
+                house.transform.SetPositionAndRotation(K(0f, 0f), Quaternion.identity);
+                foreach (var c in house.GetComponentsInChildren<Collider>(true))
+                    Object.DestroyImmediate(c);
+                houseBox.GetComponent<Renderer>().enabled = false;
+                // v2 (0f866953): a flat stone before the door, 0.27 high, out to z -4.0; a rain barrel off the south-west corner. Both solid, unseen boxes.
+                Solid("DoorStone", K(0f, -3.75f), new Vector3(1.7f, 0.27f, 0.5f), "Ch8_NewBoards").GetComponent<Renderer>().enabled = false;
+                Solid("RainBarrel", K(-4.48f, -2.75f), new Vector3(0.66f, 0.9f, 0.66f), "Ch8_NewBoards").GetComponent<Renderer>().enabled = false;
+                Set(director, "m_HomeDoorLeaf", house.transform.Find("Door"));
+                if (house.transform.Find("WindowGlass") is { } glass)
+                    Set(director, "m_WindowGlass", glass.GetComponent<Renderer>());
+                Set(director, "m_GlassLit", AssetDatabase.LoadAssetAtPath<Material>($"{Ch8PropArt.Dir}/Materials/K8_GlassLit.mat"));
+            }
+            else
+            {
+                Box("Roof", root, K(0f, 0f, 3.9f), new Vector3(9f, 1.4f, 8f), "Ch8_Shingles", false).layer = k_HouseLayer;
+                Box("Door", root, K(0f, -3.52f, 1.05f), new Vector3(1.1f, 2.1f, 0.06f), "Ch8_Barn", false);
+            }
+            // The lamp lit in the window at the end.
             var windowOn = new GameObject("WindowLit");
             windowOn.transform.SetParent(root);
-            Box("Dark", root, K(-2.5f, -3.52f, 1.6f), new Vector3(1f, 1f, 0.05f), "Ch8_DarkWindow", false);
-            Box("Dark", root, K(2.5f, -3.52f, 1.6f), new Vector3(1f, 1f, 0.05f), "Ch8_DarkWindow", false);
-            Box("Lit", windowOn.transform, K(-2.5f, -3.56f, 1.6f), new Vector3(1f, 1f, 0.05f), "Ch8_LitWindow", false);
-            Box("Lit", windowOn.transform, K(2.5f, -3.56f, 1.6f), new Vector3(1f, 1f, 0.05f), "Ch8_LitWindow", false);
             var glow = new GameObject("Glow").AddComponent<Light>();
             glow.transform.SetParent(windowOn.transform, false);
             glow.transform.position = K(0f, -5f, 1.6f);
@@ -785,42 +829,57 @@ namespace YBR.EditorTools
             glow.range = 8f;
             windowOn.SetActive(false);
             Set(director, "m_WindowLight", windowOn);
-            var door = Marker("HomeDoor", root, K(0f, -4.3f));     // just off the flat stone before the door (建模's SM_NewFarmhouse v2)
-            Set(director, "m_HomeDoor", door);
+            Set(director, "m_HomeDoor", Marker("HomeDoor", root, K(0f, -4.3f)));     // just off the flat stone before the door
             Set(director, "m_GoIn", Spot("GoIn", root, K(0f, -4.3f, 1f), Ch8("ch8_prompt_home"), 2.2f, null));
 
-            // The barn and the barnyard: the fence solid, a gap facing the house.
-            Solid("Barn", K(19f, 6f), new Vector3(9f, 4.2f, 7f), "Ch8_Barn").layer = k_HouseLayer;
-            Box("BarnRoof", root, K(19f, 6f, 4.9f), new Vector3(10f, 1.4f, 8f), "Ch8_Shingles", false);
-            foreach (var (at, size) in new[] { (K(19f, -8f), new Vector3(12f, 1.1f, 0.14f)), (K(25f, -3f), new Vector3(0.14f, 1.1f, 10f)), (K(13f, 0f), new Vector3(0.14f, 1.1f, 4f)) })
-                Solid("Fence", at, size, "Ch8_Fence");
-            var cow = Solid("Cow", K(19.6f, -4f), new Vector3(2.3f, 1.45f, 0.8f), "Ch8_Cow");
-            // 美术流水线's Tripo cow (e0d2e0d5, Generic, head along its +z, 2.3 m long): side-on to Henry's stool, head to the east fence. The box stays as her collider, solid.
+            // The cow by the old red shed (x 11.5-16.5, z 5-9, its door south), side-on, head east; her box stays as her collider, solid.
+            var cowAt = K(18.2f, 2f);
+            var cow = Solid("Cow", cowAt, new Vector3(2.3f, 1.45f, 0.8f), "Ch8_Cow");
             if (AssetDatabase.LoadAssetAtPath<GameObject>($"{k_CharacterArt}/Cow/SK_Cow.fbx") is { } cowModel)
             {
                 var standing = (GameObject)PrefabUtility.InstantiatePrefab(cowModel, root);
                 standing.name = "SK_Cow";
-                standing.transform.SetPositionAndRotation(K(19.6f, -4f), Quaternion.Euler(0f, 90f, 0f));
+                standing.transform.SetPositionAndRotation(cowAt, Quaternion.Euler(0f, 90f, 0f));
                 var coat = FigureMaterial("Cow/SK_Cow");
                 foreach (var renderer in standing.GetComponentsInChildren<Renderer>())
                     renderer.sharedMaterial = coat;
                 cow.GetComponent<Renderer>().enabled = false;
             }
-            var stool = Solid("Stool", K(18.8f, -5.1f), new Vector3(0.36f, 0.36f, 0.36f), "Ch8_Fence");
+            // Henry on the milking stool at her flank, facing her, in the prologue's sitting clip (seat 0.45 m: the stool raised to it); the pail by the cow.
+            var seatAt = cowAt + new Vector3(-0.4f, 0f, -1.25f);
+            var stool = Solid("Stool", seatAt, new Vector3(0.36f, 0.45f, 0.36f), "Ch8_Fence");
             if (Ch8Prop("SM_Milking", root) is { } milking)
             {
-                milking.transform.SetPositionAndRotation(K(18.8f, -5.1f), Quaternion.identity);     // the pail and the milk beside the stool
+                milking.transform.SetPositionAndRotation(seatAt, Quaternion.identity);
                 stool.GetComponent<Renderer>().enabled = false;
+                if (milking.transform.Find("Stool") is { } seat)
+                {
+                    seat.position = seatAt + Vector3.up * (seat.position.y - milking.transform.position.y);
+                    seat.localScale *= 1.45f;
+                }
+                foreach (var name in new[] { "Pail", "Milk" })
+                    if (milking.transform.Find(name) is { } thing)
+                        thing.position = cowAt + new Vector3(0.15f, 0f, -0.85f) + Vector3.up * (thing.position.y - milking.transform.position.y);
             }
-            Set(director, "m_BarnSpot", Marker("BarnSpot", root, K(15.5f, -5.6f)));
+            float henryHalf = ModelHalfHeight(k_HenryModelPath), emHalf = ModelHalfHeight(k_EmModelPath);
+            var henry = StoryFigure("HomeHenry", root, seatAt + Vector3.up * henryHalf, 0f, Color.gray, henryHalf, Color.gray, "Henry/SK_Henry", 1f, out _);
+            var henryAnimator = SeatHenry(henry, root, out float henryStandUp, out float henryRise);
+            if (root.Find("HenryChair") is { } chair)
+                Object.DestroyImmediate(chair.gameObject);
+            if (henryAnimator != null)
+            {
+                Set(director, "m_HenryAnimator", henryAnimator);
+                SetFloat(director, "m_HenryStandUp", henryStandUp);
+                SetFloat(director, "m_HenryRise", henryRise);
+            }
+            Set(director, "m_BarnSpot", Marker("BarnSpot", root, K(12.5f, 2.5f)));
 
-            // Her cabbages, south-west of the door, and the can.
-            // 建模's three kinds (docs/reviews/ch8-farm), one to a place, each turned its own way; boxes until they are in. Not solid.
+            // Her cabbages, west of the house (six by four, 建模's three kinds, each turned its own way), and Em at their east edge, facing them.
             var cabbageRandom = new System.Random(84);
             for (int x = 0; x < 6; x++)
                 for (int z = 0; z < 4; z++)
                 {
-                    var at = K(-11f + x * 0.95f, -13f + z * 1f);
+                    var at = K(-11f + x * 0.95f, -5f + z * 1f);
                     var cabbage = Ch8Prop("SM_Cabbage", root);
                     if (cabbage == null)
                     {
@@ -833,38 +892,13 @@ namespace YBR.EditorTools
                         cabbage.transform.GetChild(k).gameObject.SetActive(k == keep);
                 }
             Set(director, "m_EmDoor", Marker("EmDoor", root, K(-1f, -4.3f)));
-            Set(director, "m_EmCabbages", Marker("EmCabbages", root, K(-6f, -11f)));
-
-            // Aunt Em, in the doorway until she comes out; Uncle Henry on his stool by the cow. Solid (capsule), kinematic.
-            float henryHalf = ModelHalfHeight(k_HenryModelPath), emHalf = ModelHalfHeight("Assets/_Project/Art/Characters/Em/SK_Em.fbx");
-            var henry = StoryFigure("Henry", root, K(19.2f, -5.25f, henryHalf), 0f, Color.gray, henryHalf, Color.gray, "Henry/SK_Henry", 1f, out _);
-            // Seated as in the prologue (A_Henry_SitIdle, seat 0.45 m): the milking stool under his hips, raised to that, the pail by the cow; not Chapter 0's chair.
-            var henryAnimator = SeatHenry(henry, root, out float henryStandUp, out float henryRise);
-            if (root.Find("HenryChair") is { } chair)
-                Object.DestroyImmediate(chair.gameObject);
-            if (henryAnimator != null)
-            {
-                Set(director, "m_HenryAnimator", henryAnimator);
-                SetFloat(director, "m_HenryStandUp", henryStandUp);
-                SetFloat(director, "m_HenryRise", henryRise);
-                if (root.Find("SM_Milking") is { } milkingSet)
-                {
-                    if (milkingSet.Find("Stool") is { } seat)
-                    {
-                        seat.position = K(19.2f, -5.25f) + Vector3.up * (seat.position.y - milkingSet.position.y);
-                        seat.localScale *= 1.45f;
-                    }
-                    foreach (var name in new[] { "Pail", "Milk" })
-                        if (milkingSet.Find(name) is { } thing)
-                            thing.position = K(19.75f, -4.85f) + Vector3.up * (thing.position.y - milkingSet.position.y);
-                }
-                stool.transform.position += K(19.2f, -5.25f) - K(18.8f, -5.1f);
-            }
-            var em = StoryFigure("Em", root, K(-1f, -2.4f, emHalf), 180f, Color.gray, emHalf, Color.gray, "Em/SK_Em", 1f, out _);
-            if (Ch8Prop("SM_WateringCan", em) is { } wateringCan)
-                wateringCan.transform.position = em.position + new Vector3(0.28f, -emHalf, 0.1f);     // set down at her side till the clip comes
+            Set(director, "m_EmCabbages", Marker("EmCabbages", root, K(-5.3f, -3.5f)));
+            var em = StoryFigure("HomeEm", root, K(-1f, -2.4f, emHalf), 180f, Color.gray, emHalf, Color.gray, "Em/SK_Em", 1f, out _);
+            // The can stands on the ground by her place, between it and the rain barrel, touching nothing (N-186).
+            if (Ch8Prop("SM_WateringCan", root) is { } wateringCan)
+                wateringCan.transform.SetPositionAndRotation(K(-5.2f, -2.7f), Quaternion.Euler(0f, 200f, 0f));
             else
-                Box("WateringCan", em, em.position + new Vector3(0.28f, -emHalf + 0.5f, 0.1f), new Vector3(0.2f, 0.25f, 0.3f), "Ch8_Can", false).layer = k_IgnoreRaycastLayer;
+                Box("WateringCan", root, K(-5.2f, -2.7f, 0.13f), new Vector3(0.2f, 0.25f, 0.3f), "Ch8_Can", false);
             Set(director, "m_Henry", henry);
             Set(director, "m_Em", em);
             Interactable Talk(string name, Transform who, string prompt)
@@ -875,10 +909,54 @@ namespace YBR.EditorTools
             }
             Set(director, "m_TalkEm", Talk("TalkEm", em, "ch8_prompt_em"));
             Set(director, "m_TalkHenry", Talk("TalkHenry", henry, "ch8_prompt_henry"));
+            // On Toto, so off unless the homecoming turns it on: the prologue never offers it.
             var pat = Spot("PatToto", toto, toto.position + Vector3.up * 0.3f, Ch8("ch8_prompt_toto_pat"), 1.8f, null);
             pat.transform.SetParent(toto, true);
+            pat.enabled = false;
             Set(director, "m_PatToto", pat);
             Set(director, "m_KansasPlace", root.gameObject);
+            // She wakes inside the fence, the new house before her.
+            Set(director, "m_WakeSpot", Marker("WakeSpot", root, K(2f, -10f), -15f));
+
+            // Her body for it: SK_DorothyStockings in its look (Chapter 8's), beside the prologue's Kansas one, off. Not solid (her controller is).
+            var stockings = AssetDatabase.LoadAssetAtPath<GameObject>(CharacterArt.DorothyFolder + "/SK_DorothyStockings.fbx");
+            var stockingsLook = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art/Graybox/Materials/Ch8_DorothyStockings.mat");
+            if (stockings != null && stockingsLook != null)
+            {
+                var body = (GameObject)PrefabUtility.InstantiatePrefab(stockings, player.transform);
+                body.name = "BodyOz";
+                body.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+                var animator = body.GetComponent<Animator>() ?? body.AddComponent<Animator>();
+                animator.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(CharacterArt.DorothyControllerPath);
+                animator.applyRootMotion = false;
+                animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                foreach (var renderer in body.GetComponentsInChildren<Renderer>(true))
+                    renderer.sharedMaterial = stockingsLook;
+                foreach (var child in body.GetComponentsInChildren<Transform>(true))
+                    child.gameObject.layer = k_IgnoreRaycastLayer;
+                body.SetActive(false);
+                Set(director, "m_HomeBody", body);
+            }
+
+            // The director: the prologue's rig, HUD, Dorothy and Toto; Chapter 8's lying-down, pages and last word.
+            var theirs = new SerializedObject(prologue);
+            var ours = new SerializedObject(director);
+            foreach (var field in new[] { "m_Hud", "m_Cursor", "m_Look", "m_PlayerCamera", "m_CameraFx", "m_Grade", "m_Player", "m_Interactor", "m_Hand", "m_WarmGlow", "m_Toto", "m_TotoBark", "m_TotoAnim" })
+                if (theirs.FindProperty(field) is { } from && ours.FindProperty(field) is { } to)
+                    to.objectReferenceValue = from.objectReferenceValue;
+            ours.ApplyModifiedPropertiesWithoutUndo();
+            SetBool(director, "m_HomeOnly", true);
+            Set(director, "m_Sun", sun);
+            Set(director, "m_LieClip", AssetDatabase.LoadAllAssetsAtPath("Assets/_Project/Art/Characters/Dorothy/Animations/A_Dorothy_LieDown.fbx").OfType<AnimationClip>().FirstOrDefault(c => !c.name.StartsWith("__preview")));
+            Set(director, "m_TheEndZh", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/UI/Lettering/LT_the_end_zh.png"));
+            Set(director, "m_TheEndEn", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/UI/Lettering/LT_the_end_en.png"));
+            BuildCh8Art(director);
+
+            root.gameObject.SetActive(false);
+            director.gameObject.SetActive(false);
+            var homeAgain = systems.gameObject.AddComponent<Ch8HomeAgain>();
+            SetArray(homeAgain, "m_Prologue", prologueOnly.Where(one => one != null).Cast<Object>().ToArray());
+            SetArray(homeAgain, "m_Home", new Object[] { root.gameObject, director.gameObject });
         }
 
         /// <summary>
@@ -903,28 +981,6 @@ namespace YBR.EditorTools
                 foreach (var t in under.GetComponentsInChildren<Transform>(true))
                     if (names.Contains(t.name) && t.TryGetComponent<Renderer>(out var r) && !t.GetComponentsInParent<Transform>(true).Any(p => p.name.StartsWith("SM_")))     // never the model's own parts of the same name
                         r.enabled = false;
-            }
-
-            var kansas = GameObject.Find("Environment/Kansas")?.transform;
-            if (kansas != null)
-            {
-                var house = Place("SM_NewFarmhouse", kansas, Ch8Layout.K(0f, 0f));
-                if (house != null)
-                {
-                    Hide(kansas, "House", "Roof", "Door", "Dark", "Lit");
-                    // v2 (0f866953): a flat stone before the door, 0.27 high, out to z -4.0; a rain barrel off the south-west corner. Both solid, unseen boxes.
-                    Ch7Solid("DoorStone", kansas, Ch8Layout.K(0f, -3.75f), new Vector3(1.7f, 0.27f, 0.5f), "Ch8_NewBoards").GetComponent<Renderer>().enabled = false;
-                    Ch7Solid("RainBarrel", kansas, Ch8Layout.K(-4.48f, -2.75f), new Vector3(0.66f, 0.9f, 0.66f), "Ch8_NewBoards").GetComponent<Renderer>().enabled = false;
-                    Set(director, "m_HomeDoorLeaf", house.transform.Find("Door"));
-                    var glass = house.transform.Find("WindowGlass");
-                    if (glass != null)
-                        Set(director, "m_WindowGlass", glass.GetComponent<Renderer>());
-                    Set(director, "m_GlassLit", AssetDatabase.LoadAssetAtPath<Material>($"{Ch8PropArt.Dir}/Materials/K8_GlassLit.mat"));
-                }
-                if (Place("SM_Barn", kansas, Ch8Layout.K(19f, 6f)) != null)
-                    Hide(kansas, "Barn", "BarnRoof");
-                if (Place("SM_BarnFence", kansas, Ch8Layout.K(19f, 6f)) != null)
-                    Hide(kansas, "Fence");
             }
 
             // Glinda's castle, hall, ruby throne and terrace (docs/reviews/ch8-glinda): the walls' boxes stay as their colliders.
@@ -1080,7 +1136,7 @@ namespace YBR.EditorTools
         /// <summary>Pictures that have come in (N8_*): the page takes each by name; a missing one is words on black.</summary>
         static void BuildCh8Art(Ch8Director director)
         {
-            var names = new[] { "N8_Waiting", "N8_Brains", "N8_Heart", "N8_Courage", "N8_Trees", "N8_China", "N8_LionKing", "N8_HammerHeads", "N8_Scarecrow", "N8_Tin", "N8_Lion", "N8_Free", "N8_Shoes" };
+            var names = new[] { "N8_Waiting", "N8_Brains", "N8_Heart", "N8_Courage", "N8_Trees", "N8_China", "N8_LionKing", "N8_HammerHeads", "N8_Scarecrow", "N8_Tin", "N8_Lion", "N8_Free", "N8_Shoes", "N8_ByeLion", "N8_ByeTin", "N8_ByeScarecrow", "N8_ByeGlinda", "N8_TotoUp", "N8_HugEm" };
             var art = names.Select(n => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Project/Art/Narration/{n}.png")).Where(t => t != null).Cast<Object>().ToArray();
             SetArray(director, "m_PageArt", art);
             Set(director, "m_TheEndZh", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/UI/Lettering/LT_the_end_zh.png"));

@@ -46,9 +46,9 @@ namespace YBR.Narrative
         {
             if (m_GlindaAnimator == null)
                 return;
-            m_GlindaAnimator.Play(stage == Stage.Glinda ? "SitIdle" : "Locomotion", 0, 0f);
-            // The cap she is given: in her lap seated, at her side standing.
-            m_GlindasCap.transform.localPosition = stage == Stage.Glinda ? new Vector3(0.3f, 0.68f, 0.32f) : new Vector3(0.28f, 1f, 0.2f);
+            // She stands in the city (N-201); the sitting clip stays for her own throne, unused now.
+            m_GlindaAnimator.Play("Locomotion", 0, 0f);
+            m_GlindasCap.transform.localPosition = new Vector3(0.28f, 1f, 0.2f);
         }
 
         [Header("The good-byes")]
@@ -128,22 +128,24 @@ namespace YBR.Narrative
         IEnumerator TheCastle()
         {
             // The pages of the road south are behind them: out of the dark they already stand before the ruby throne (N-180, the user: "旁白后直接到她面前"). No red road to walk; she doesn't go to the city for them, which is the film's way.
-            m_Hud.SetFadeInstant(1f);
             Music("MUS-82", "MUS-72");
             SetPlayerControl(false);
             StandAll();
-            yield return m_Hud.FadeTo(0f, 1.6f);
+            m_Hud.SetFadeInstant(0f);
+            if (m_Adjustments != null && m_Adjustments.postExposure.value < m_BaseExposure + 1f)
+                m_Adjustments.postExposure.value = m_BaseExposure + 11f;     // out of the white, however the stage was reached
+            yield return WhiteOut(false, 2.2f);
             yield return Face(Player, m_Glinda.position, 0.3f);
-            yield return Told("ch8_narr_glinda");
+            yield return Told("ch8_narr_glinda_comes");
             yield return Conversation((GlindaName, L("ch8_glinda_001")), (Dorothy, L("ch8_dor_wish")), (GlindaName, L("ch8_glinda_002")), (Dorothy, L("ch8_dor_cap")));
             m_Cap.SetActive(false);
             BareHead(false);     // the sunbonnet back on (N-175)
             m_GlindasCap.SetActive(true);
             AudioDirector.PlayFlat("UI-02", 0.5f);
             yield return Conversation((GlindaName, L("ch8_glinda_003")),
-                (GlindaName, L("ch8_glinda_sc")), (ScarecrowName, L("ch8_sc_city")), (GlindaName, L("ch8_glinda_sc2")), (ScarecrowName, L("ch8_sc_really")), (GlindaName, L("ch8_glinda_sc3")),
-                (GlindaName, L("ch8_glinda_tin")), (TinName, L("ch8_tin_winkies")), (GlindaName, L("ch8_glinda_tin2")),
-                (GlindaName, L("ch8_glinda_lion")), (LionName, L("ch8_lion_forest")), (GlindaName, L("ch8_glinda_lion2")),
+                (GlindaName, L("ch8_glinda_sc")), (ScarecrowName, L("ch8_sc_stay_city")), (GlindaName, L("ch8_glinda_sc2_city")), (ScarecrowName, L("ch8_sc_really")), (GlindaName, L("ch8_glinda_sc3")),
+                (GlindaName, L("ch8_glinda_tin")), (TinName, L("ch8_tin_winkies")), (GlindaName, L("ch8_glinda_tin2_city")),
+                (GlindaName, L("ch8_glinda_lion")), (LionName, L("ch8_lion_forest")), (GlindaName, L("ch8_glinda_lion2_city")),
                 (Dorothy, L("ch8_dor_but")), (GlindaName, L("ch8_glinda_shoes")),
                 (ScarecrowName, L("ch8_sc_brains")), (TinName, L("ch8_tin_heart")), (LionName, L("ch8_lion_coward")),
                 (Dorothy, L("ch8_dor_true")), (GlindaName, L("ch8_glinda_how")), (Dorothy, L("ch8_dor_at_once")));
@@ -158,11 +160,12 @@ namespace YBR.Narrative
             yield return m_Hud.FadeTo(0f, 1.8f);
             SetPlayerControl(true);
             m_Hud.SetObjective(L("ch8_obj_bye"));
-            yield return WaitForAll(m_Byes, SayGoodbye, null, L("ch8_hint_bye"));
+            yield return WaitForAll(m_Byes, SayGoodbye, null, L("ch8_hint_bye_city"));
 
             // Toto last, up in her arms, and the heels: three presses, all of them hers.
             m_Hud.SetObjective(L("ch8_obj_toto_up"));
-            yield return WaitForInteract(m_LiftToto, L("ch8_hint_toto_up"));
+            yield return WaitForInteract(m_LiftToto, L("ch8_hint_toto_up_city"));
+            yield return Pages(("ch8_page_toto_up", "N8_TotoUp"));
             HoldToto(true);
             m_Hud.SetObjective(L("ch8_obj_heels"));
             for (int knock = 1; knock <= 3; knock++)
@@ -197,23 +200,23 @@ namespace YBR.Narrative
             var away = Vector3.ProjectOnPlane(Player.position - body.position, Vector3.up).normalized;
             yield return WalkHerTo(body.position + away * (who == 0 ? 1.15f : 0.75f), 0.1f, 3f);
             yield return Face(Player, body.position, 0.25f);
-            StartCoroutine(Bow(Player, 12f, 1.6f));
+            // The hug itself is a page (N-187): the book's words over the picture.
             switch (who)
             {
                 case 0:
-                    yield return Told("ch8_narr_bye_lion");
+                    yield return Pages(("ch8_narr_bye_lion", "N8_ByeLion"));
                     yield return Conversation((LionName, L("ch8_lion_bye")), (Dorothy, L("ch8_dor_bye_lion")));
                     break;
                 case 1:
-                    yield return Told("ch8_narr_bye_tin");
+                    yield return Pages(("ch8_narr_bye_tin", "N8_ByeTin"));
                     yield return Conversation((Dorothy, L("ch8_dor_bye_tin")), (TinName, L("ch8_tin_bye")));
                     break;
                 case 2:
-                    yield return Told("ch8_narr_bye_sc");
+                    yield return Pages(("ch8_narr_bye_sc", "N8_ByeScarecrow"));
                     yield return Conversation((ScarecrowName, L("ch8_sc_bye")), (Dorothy, L("ch8_dor_bye_sc")));
                     break;
                 default:
-                    yield return Told("ch8_narr_bye_glinda");
+                    yield return Pages(("ch8_narr_bye_glinda_city", "N8_ByeGlinda"));
                     break;
             }
         }
@@ -253,8 +256,9 @@ namespace YBR.Narrative
             if (m_Adjustments != null)
                 m_Adjustments.postExposure.value = m_BaseExposure + 11f;
             m_Hud.SetFadeInstant(0f);
-            var lyingAt = Ch8Layout.K(0f, -52f) + Vector3.up * 0.05f;
-            var facing = Quaternion.LookRotation(Vector3.forward);
+            var lyingAt = m_WakeSpot.position + Vector3.up * 0.05f;
+            var facing = m_WakeSpot.rotation;
+            Put(m_Toto.transform, m_WakeSpot.position + m_WakeSpot.rotation * new Vector3(-1f, 0f, 1.5f), m_WakeSpot.eulerAngles.y);
             m_Player.Teleport(lyingAt, facing);
             StartLying(false);
             Player.SetPositionAndRotation(lyingAt, facing);
@@ -263,7 +267,7 @@ namespace YBR.Narrative
             yield return new WaitForSeconds(0.8f);
 
             // "Good gracious!" She looks about her; the farmhouse is the first thing there.
-            StopLying(Ch8Layout.K(0f, -52f), facing);
+            StopLying(m_WakeSpot.position, facing);
             InStockings();
             yield return Monologue((Dorothy, L("ch8_dor_gracious")));
             yield return Told("ch8_narr_kansas");
@@ -291,18 +295,19 @@ namespace YBR.Narrative
             SetPlayerControl(false);
             yield return Face(Player, m_Em.position, 0.2f);
             yield return Face(m_Em, Player.position, 0.2f);
-            var away = Vector3.ProjectOnPlane(m_Em.position - Player.position, Vector3.up).normalized;
-            StartCoroutine(WalkTo(m_Em, Player.position + away * 0.62f, 1.3f, false, false));
-            yield return new WaitForSeconds(0.9f);
-            StartCoroutine(Bow(m_Em, 22f, 2.4f));
-            StartCoroutine(Bow(Player, 10f, 2.4f));
+            // Her arms round the little girl: a page (N-187), then the words.
+            yield return Pages(("ch8_page_em_hug", "N8_HugEm"));
             yield return Conversation((EmName, L("ch8_em_001")), (Dorothy, L("ch8_dor_oz")));
             yield return new WaitForSeconds(2.6f);
 
-            // Uncle Henry gets up off the milking stool and comes over from the cow, in no hurry, the pail left by her.
+            // Uncle Henry gets up off the milking stool and comes running from the cow, the pail left by her.
             if (m_HenryAnimator != null && m_HenryStandUp > 0f)
                 yield return HenryStandsUp();
-            yield return WalkTo(m_Henry, Player.position + Vector3.right * 1.5f + Vector3.back * 0.7f, 1.3f);
+            // He runs (N-185): the prologue's run, his clips played at its speed on his own legs, and a walk for the last two metres.
+            var byHer = Player.position + Vector3.right * 1.5f + Vector3.back * 0.7f;
+            var run = Vector3.ProjectOnPlane(m_Henry.position - byHer, Vector3.up);
+            yield return WalkTo(m_Henry, byHer + run.normalized * Mathf.Min(2.2f, run.magnitude), Ch0Director.k_RunSpeed);
+            yield return WalkTo(m_Henry, byHer, Ch0Director.k_WalkSpeed);
             yield return Face(m_Henry, Player.position, 0.4f);
             yield return Conversation((HenryName, L("ch8_henry_001")));
             m_Toto.Follow(Player);
@@ -322,7 +327,7 @@ namespace YBR.Narrative
                 one.enabled = false;
             m_Toto.Stay();
             yield return WalkHerTo(m_HomeDoor.position + Vector3.forward * 0.9f, 0.2f, 3f);
-            AudioDirector.PlayAt("SFX-24", m_HomeDoor.position, 0.4f);
+            AudioDirector.PlayAt("SFX-11_door_open", m_HomeDoor.position, 0.4f);     // the farmhouse door, the prologue's (音效)
             if (m_HomeDoorLeaf != null)
                 StartCoroutine(RotateLocal(m_HomeDoorLeaf, Quaternion.Euler(0f, -75f, 0f) * m_HomeDoorLeaf.localRotation, 1.2f));
             m_WindowLight.SetActive(true);

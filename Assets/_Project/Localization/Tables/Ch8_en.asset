@@ -1393,6 +1393,61 @@ MonoBehaviour:
     m_Localized: Press Space to go back to the start
     m_Metadata:
       m_Items: []
+  - m_Id: 301043983310848
+    m_Localized: Dorothy took Toto up solemnly in her arms, and said one last good-bye.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301044125917184
+    m_Localized: Aunt Em had just come out of the house to water the cabbages when
+      she looked up and saw Dorothy running toward her. She folded the little girl
+      in her arms and covered her face with kisses.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301594611539968
+    m_Localized: 'As the light faded, a lady stood in the Throne Room: Glinda, the
+      Good Witch of the South. She was both beautiful and young; her hair was a rich
+      red and fell in flowing ringlets over her shoulders, her dress was pure white,
+      and her blue eyes looked kindly upon the little girl. She had heard of the
+      little girl from Kansas, and she had come.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301594678648832
+    m_Localized: I will stay here in the Emerald City, for Oz has made me its ruler
+      and the people like me.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301594678648833
+    m_Localized: Then you shall stay, for it would be a shame to deprive the people
+      of so wonderful a ruler.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301594678648834
+    m_Localized: My first command to the Winged Monkeys will be that they carry you
+      safely to the land of the Winkies. Your brain may not be so large to look at
+      as those of the Scarecrow, but you are really brighter than he is, when you
+      are well polished, and I am sure you will rule the Winkies wisely and well.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301594682843136
+    m_Localized: My second command shall be to carry you to your forest. Then I shall
+      give the Golden Cap to the King of the Monkeys, that he and his band may thereafter
+      be free for evermore.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301594682843137
+    m_Localized: They are waiting for you in the Throne Room. Go up to each and press
+      F.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301594682843138
+    m_Localized: Glinda the Good gave the little girl a good-bye kiss, and Dorothy
+      thanked her for all the kindness she had shown to her friends and herself.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301594682843139
+    m_Localized: Toto is waiting by the door of the Throne Room.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

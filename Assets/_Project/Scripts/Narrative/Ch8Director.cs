@@ -115,7 +115,7 @@ namespace YBR.Narrative
         float m_CityFogDensity, m_CitySunPower;
         Quaternion m_CitySunTurn;
 
-        protected override IEnumerable<Transform> Bystanders => new[] { m_Toto.transform, Player, m_Scarecrow, m_TinMan, m_Lion, m_Oz, m_Soldier, m_Guardian, m_Maid, m_Glinda, m_Em, m_Henry };
+        protected override IEnumerable<Transform> Bystanders => new[] { m_Toto.transform, Player, m_Scarecrow, m_TinMan, m_Lion, m_Oz, m_Soldier, m_Guardian, m_Maid, m_Glinda, m_Em, m_Henry }.Where(one => one != null);     // the prologue's farm has only the homecoming's people
 
         public override Transform TalkBodyOf(string role) => role switch
         {
@@ -135,6 +135,14 @@ namespace YBR.Narrative
             _ => base.TalkBodyOf(role),
         };
 
+        [Header("The homecoming, on the prologue's farm (N-184)")]
+        [Tooltip("This director is the one in the prologue's scene: it plays only the homecoming (Ch8HomeAgain wakes it).")]
+        [SerializeField] bool m_HomeOnly;
+        [Tooltip("Her body for the homecoming, the gingham and the stockings (SK_DorothyStockings), beside the prologue's Kansas one; named BodyOz so the lying-down finds it.")]
+        [SerializeField] GameObject m_HomeBody;
+        [Tooltip("Where she lies when the white goes, and which way she faces.")]
+        [SerializeField] Transform m_WakeSpot;
+
         IEnumerator Start()
         {
             m_Hud.SetFadeInstant(1f);
@@ -143,6 +151,11 @@ namespace YBR.Narrative
             if (m_Volume != null)
                 m_Volume.profile.TryGet(out m_Adjustments);
             m_BaseExposure = m_Adjustments != null ? m_Adjustments.postExposure.value : 0f;
+            if (m_HomeOnly)
+            {
+                yield return HomeOnly();
+                yield break;
+            }
             m_CityFog = RenderSettings.fogColor;
             m_CityFogDensity = RenderSettings.fogDensity;
             m_CityAmbient = RenderSettings.ambientLight;
@@ -160,7 +173,6 @@ namespace YBR.Narrative
             if (m_OldAxe != null)
                 m_OldAxe.SetActive(false);
             HookTheScreen();
-            HookHome();
             foreach (var hello in m_Hellos)
             {
                 string line = hello.name;
@@ -170,11 +182,17 @@ namespace YBR.Narrative
             Sound?.SetIndoors(false);
 
             var stage = (Stage)Mathf.Clamp(PlayerPrefs.GetInt(k_StageKey, 0), 0, (int)Stage.Count - 1);
-            for (; stage < Stage.Count; stage++)
+            for (bool first = true; stage < Stage.Count; stage++, first = false)
             {
                 PlayerPrefs.SetInt(k_StageKey, (int)stage);
                 PlayerPrefs.Save();
                 Arrange(stage);
+                // Come back to a later stage (Continue), the chapter's title still comes first (N-202), over the picture.
+                if (first && stage is > Stage.Return and < Stage.Glinda)
+                {
+                    yield return m_Hud.FadeTo(0f, 1.2f);
+                    yield return m_Hud.ShowTitleBanner(L("ch8_title"), 8);
+                }
                 yield return Run(stage);
             }
             PlayerPrefs.DeleteKey(k_StageKey);
@@ -191,12 +209,50 @@ namespace YBR.Narrative
             Stage.Throne => TheThrone(),
             Stage.Glinda => TheCastle(),
             Stage.Farewell => TheGoodbyes(),
-            _ => TheHome(),
+            _ => GoHome(),
         };
+
+        /// <summary>Chapter 8's own scene has no Kansas now (N-184): home is the prologue's farm. Kept as the stage, so Continue comes back to it.</summary>
+        IEnumerator GoHome()
+        {
+            Ch8HomeAgain.Requested = true;
+            ChapterFlow.Load(ChapterFlow.Scenes[0]);
+            // Hold here while the farm loads: the stage stays saved as Home.
+            while (true)
+                yield return null;
+        }
+
+        /// <summary>The homecoming on the prologue's farm: her stockings on, the evening light, and the last of the book.</summary>
+        IEnumerator HomeOnly()
+        {
+            WearHomeClothes();
+            foreach (var one in new[] { m_TalkEm, m_TalkHenry, m_PatToto, m_GoIn })
+                one.enabled = false;
+            HookHome();
+            yield return LocalizationSettings.InitializationOperation;
+            Sound?.SetIndoors(false);
+            SetTheLight(Stage.Home);
+            yield return TheHome();
+            PlayerPrefs.DeleteKey(k_StageKey);
+            PlayerPrefs.Save();
+            yield return TheEnd();
+        }
+
+        /// <summary>The prologue's Kansas body out, hers from Oz (gingham, stockings, the shoes lost in the desert) in.</summary>
+        void WearHomeClothes()
+        {
+            var kansas = Player.Find("Body");
+            if (m_HomeBody == null || kansas == null)
+                return;
+            kansas.gameObject.SetActive(false);
+            m_HomeBody.SetActive(true);
+            if (m_Player.TryGetComponent<HumanoidAnimator>(out var driver))
+                driver.Configure(m_HomeBody.GetComponent<Animator>());
+        }
 
         void Update()
         {
-            if (m_Standers != null && m_City.activeSelf)
+            if (m_Standers != null && m_City != null && m_City.activeSelf)
                 foreach (var stander in m_Standers)
                 {
                     if (stander == null)
@@ -230,13 +286,14 @@ namespace YBR.Narrative
         void Arrange(Stage stage)
         {
             SetPlayerControl(false);
+            if (stage == Stage.Home)
+                return;     // on the prologue's farm (GoHome)
             StandAll();
-            bool inCity = stage <= Stage.Throne;
-            bool quadling = stage is Stage.Glinda or Stage.Farewell;
+            bool inCity = stage < Stage.Home;     // all of it in the city now (N-201)
+            bool quadling = false;
             m_City.SetActive(inCity);
             m_Country.SetActive(inCity);
             m_QuadlingPlace.SetActive(quadling);
-            m_KansasPlace.SetActive(stage == Stage.Home);
             StartCoroutine(CastleDoors(false, 0f));
             SetTheLight(stage);
 
@@ -246,6 +303,7 @@ namespace YBR.Narrative
             m_Cap.SetActive(stage <= Stage.Glinda);
             BareHead(stage <= Stage.Glinda);
             m_GlindasCap.SetActive(stage == Stage.Farewell);
+            m_Glinda.gameObject.SetActive(stage is Stage.Glinda or Stage.Farewell);
             HoldToto(false);
             m_Oz.gameObject.SetActive(stage == Stage.Gifts || stage == Stage.Balloon);
             if (stage > Stage.Humbug)
@@ -302,29 +360,24 @@ namespace YBR.Narrative
                     Put(m_Soldier, m_SoldierPost.position, 180f);
                     break;
                 case Stage.Glinda:
+                    // In the throne room where they stood, and Glinda come to them between Dorothy and the throne (N-201).
+                    Put(Player, m_ThroneStand.position, 0f);
+                    Put(m_Toto.transform, m_ThroneStand.position + new Vector3(0.9f, 0f, -1.1f), 0f);
+                    Put(m_Scarecrow, m_ThroneStand.position + new Vector3(-1.9f, 0f, 1.3f), 120f);
+                    Put(m_TinMan, m_ThroneStand.position + new Vector3(1.9f, 0f, 0.6f), 300f);
+                    Put(m_Lion, m_ThroneStand.position + new Vector3(-2.6f, 0f, -0.6f), 60f);
+                    m_Glinda.SetPositionAndRotation(m_ThroneStand.position + new Vector3(0f, 0f, 2.3f), Quaternion.Euler(0f, 180f, 0f));
                     SeatGlindaFor(stage);
-                    // Before her throne already, in a row facing her (N-180).
-                    Put(Player, m_GlindaStand.position, 0f);
-                    Put(m_Toto.transform, m_GlindaStand.position + new Vector3(0.9f, 0f, -1f), 340f);
-                    Put(m_Scarecrow, m_GlindaStand.position + new Vector3(-1.8f, 0f, -0.4f), 10f);
-                    Put(m_TinMan, m_GlindaStand.position + new Vector3(1.8f, 0f, -0.4f), 350f);
-                    Put(m_Lion, m_GlindaStand.position + new Vector3(3.4f, 0f, -1.2f), 340f);
                     break;
                 case Stage.Farewell:
-                    Put(Player, Ch8Layout.Q(-8.5f, 7f), 270f);
-                    Put(m_Toto.transform, Ch8Layout.Q(-20f, 7f), 90f);
-                    Put(m_Lion, Ch8Layout.Q(-14.5f, 2.6f), 60f);
-                    Put(m_TinMan, Ch8Layout.Q(-16.5f, 7f), 90f);
-                    Put(m_Scarecrow, Ch8Layout.Q(-14.5f, 11.4f), 120f);
-                    m_Glinda.SetPositionAndRotation(Ch8Layout.Q(-10.5f, 12.8f), Quaternion.Euler(0f, 240f, 0f));
+                    // About the room, each a few steps from her: she goes to them in the order she chooses.
+                    Put(Player, m_ThroneStand.position + new Vector3(0f, 0f, -2.5f), 0f);
+                    Put(m_Toto.transform, m_ThroneStand.position + new Vector3(0f, 0f, -5.5f), 0f);
+                    Put(m_Lion, m_ThroneStand.position + new Vector3(-3.4f, 0f, 0.6f), 90f);     // clear of the sewing table behind him
+                    Put(m_TinMan, m_ThroneStand.position + new Vector3(4.2f, 0f, -1.5f), 270f);
+                    Put(m_Scarecrow, m_ThroneStand.position + new Vector3(-2.6f, 0f, 2.6f), 150f);
+                    m_Glinda.SetPositionAndRotation(m_ThroneStand.position + new Vector3(2.6f, 0f, 2.6f), Quaternion.Euler(0f, 210f, 0f));
                     SeatGlindaFor(stage);
-                    break;
-                case Stage.Home:
-                    // Her friends' story is told; only Toto came.
-                    m_Scarecrow.gameObject.SetActive(false);
-                    m_TinMan.gameObject.SetActive(false);
-                    m_Lion.gameObject.SetActive(false);
-                    Put(m_Toto.transform, Ch8Layout.K(-1f, -50.5f), 0f);
                     break;
             }
         }
@@ -362,8 +415,8 @@ namespace YBR.Narrative
         /// <summary>The city as Chapter 6 built it; the Quadling evening, red and gold, the sun low over the desert; Kansas at evening, the colour nearly gone and all of it warm (the user, 11-02: as inviting as it can be).</summary>
         void SetTheLight(Stage stage)
         {
-            bool city = stage <= Stage.Throne;
-            bool quadling = stage is Stage.Glinda or Stage.Farewell;
+            bool city = stage < Stage.Home;
+            bool quadling = false;
             if (city)
             {
                 m_Sun.color = m_CitySun;

@@ -3319,3 +3319,67 @@ Start from the reference screenshots of the game, concept/ref/ART-313/ART-313_re
 ```text
 Start from the reference screenshot of the game, concept/ref/ART-314/ART-314_ref_collar_game.png: Dorothy's collar as it is in the game. Draw only the front of her dress at the neck as one small separate piece for a 3D model: the round white Peter Pan collar where its two rounded ends meet under the chin, and just below it the top of the blue and white gingham placket with its first small white button, as in concept/ref/ART-314/ART-314_ref_ART-130_front.png. Nothing hangs from the collar: no strings, no ties, no cords, no rings, no ribbon, no bow. Shown on its own, as if on an invisible neck, front view and three-quarter view side by side, identical, plain light grey background, no shadow, no text, the same painted-3D rendering as concept/ART-130_dorothy12_oz_turnaround_v3.png.
 ```
+
+### 第八章的拥抱旁白页（N-187；2026-11-06 晚，第八章下单，美术流水线审）
+- 用户定（N-187）：拥抱、亲吻这类 3D 做不好的动作，一律画成旁白图。N-200：图里的人必须和 3D 模型一模一样，不像就重画。
+- 底图是游戏编辑模式截图（告别都在翡翠城觐见室，N-201；艾姆在序章农场的新房子前，N-184）。多萝西的模型正在重做：先照现在的截图画，新模型到了如果对不上再改。
+
+### [ART-315] 第八章旁白：N8_ByeLion
+- 状态：已下单（2026-11-06，第八章）。
+- 字幕：`ch8_narr_bye_lion`（原著 XXIII）。
+- 输入：`concept/ref/ART-315/`（底图 `_ref_base.png`，人物 `_ref_cast.png`）。
+- 输出：`concept/ART-315_ch8_byelion_v1.png`，1536×1024。通过后告诉第八章，接入 `Art/Narration/N8_ByeLion.png`。
+
+```text
+Start from the reference screenshot of the game (concept/ref/ART-315/ART-315_ref_base.png): keep its place, its light and colours and its camera, finished as a clean, sharp high-resolution illustration in the same rendering as the game, no more saturated than the screenshot. Every character must look exactly like their 3D model in the screenshots and in concept/ref/ART-315/ART-315_ref_cast.png (N-200): same faces, same clothes, same proportions; do not invent a new look for anyone. From L. Frank Baum's 1900 book, not the 1939 film and not any other film: Dorothy has short curly brown hair gathered at the nape, a blue and white gingham dress and a pink sunbonnet; no bows, no ribbons in her hair, no braids or plaits, no ruby slippers, no spectacles on anyone, no green skin. 1536x1024, no text, no borders. Layout: faces above y 550, feet above y 670, only floor or ground below y 690, because the caption covers the lower part; head tops below y 90. The Emerald City's throne room, green and gold, as in the screenshot. Dorothy throws her arms around the Cowardly Lion's neck and kisses him, and pats his big head tenderly; the Lion bows his great maned head to her, eyes half shut, moved. Tender, quiet.
+```
+
+### [ART-316] 第八章旁白：N8_ByeTin
+- 状态：已下单（2026-11-06，第八章）。
+- 字幕：`ch8_narr_bye_tin`（原著 XXIII）。
+- 输入：`concept/ref/ART-316/`（底图 `_ref_base.png`，人物 `_ref_cast.png`）。
+- 输出：`concept/ART-316_ch8_byetin_v1.png`，1536×1024。通过后告诉第八章，接入 `Art/Narration/N8_ByeTin.png`。
+
+```text
+Start from the reference screenshot of the game (concept/ref/ART-316/ART-316_ref_base.png): keep its place, its light and colours and its camera, finished as a clean, sharp high-resolution illustration in the same rendering as the game, no more saturated than the screenshot. Every character must look exactly like their 3D model in the screenshots and in concept/ref/ART-316/ART-316_ref_cast.png (N-200): same faces, same clothes, same proportions; do not invent a new look for anyone. From L. Frank Baum's 1900 book, not the 1939 film and not any other film: Dorothy has short curly brown hair gathered at the nape, a blue and white gingham dress and a pink sunbonnet; no bows, no ribbons in her hair, no braids or plaits, no ruby slippers, no spectacles on anyone, no green skin. 1536x1024, no text, no borders. Layout: faces above y 550, feet above y 670, only floor or ground below y 690, because the caption covers the lower part; head tops below y 90. The Emerald City's throne room, as in the screenshot. Dorothy kisses the Tin Woodman, who weeps; tears run down his tin cheeks, and she is wiping them away with her handkerchief so that he will not rust. Tender, a little funny.
+```
+
+### [ART-317] 第八章旁白：N8_ByeScarecrow
+- 状态：已下单（2026-11-06，第八章）。
+- 字幕：`ch8_narr_bye_sc`（原著 XXIII）。
+- 输入：`concept/ref/ART-317/`（底图 `_ref_base.png`，人物 `_ref_cast.png`）。
+- 输出：`concept/ART-317_ch8_byescarecrow_v1.png`，1536×1024。通过后告诉第八章，接入 `Art/Narration/N8_ByeScarecrow.png`。
+
+```text
+Start from the reference screenshot of the game (concept/ref/ART-317/ART-317_ref_base.png): keep its place, its light and colours and its camera, finished as a clean, sharp high-resolution illustration in the same rendering as the game, no more saturated than the screenshot. Every character must look exactly like their 3D model in the screenshots and in concept/ref/ART-317/ART-317_ref_cast.png (N-200): same faces, same clothes, same proportions; do not invent a new look for anyone. From L. Frank Baum's 1900 book, not the 1939 film and not any other film: Dorothy has short curly brown hair gathered at the nape, a blue and white gingham dress and a pink sunbonnet; no bows, no ribbons in her hair, no braids or plaits, no ruby slippers, no spectacles on anyone, no green skin. 1536x1024, no text, no borders. Layout: faces above y 550, feet above y 670, only floor or ground below y 690, because the caption covers the lower part; head tops below y 90. The Emerald City's throne room, as in the screenshot. Dorothy hugs the soft, stuffed body of the Scarecrow in her arms instead of kissing his painted face; she finds she is crying herself. The Scarecrow holds her gently with his straw-stuffed arms. Tender.
+```
+
+### [ART-318] 第八章旁白：N8_ByeGlinda
+- 状态：已下单（2026-11-06，第八章）。
+- 字幕：`ch8_narr_bye_glinda_city`（原著 XXIII）。
+- 输入：`concept/ref/ART-318/`（底图 `_ref_base.png`，人物 `_ref_cast.png`）。
+- 输出：`concept/ART-318_ch8_byeglinda_v1.png`，1536×1024。通过后告诉第八章，接入 `Art/Narration/N8_ByeGlinda.png`。
+
+```text
+Start from the reference screenshot of the game (concept/ref/ART-318/ART-318_ref_base.png): keep its place, its light and colours and its camera, finished as a clean, sharp high-resolution illustration in the same rendering as the game, no more saturated than the screenshot. Every character must look exactly like their 3D model in the screenshots and in concept/ref/ART-318/ART-318_ref_cast.png (N-200): same faces, same clothes, same proportions; do not invent a new look for anyone. From L. Frank Baum's 1900 book, not the 1939 film and not any other film: Dorothy has short curly brown hair gathered at the nape, a blue and white gingham dress and a pink sunbonnet; no bows, no ribbons in her hair, no braids or plaits, no ruby slippers, no spectacles on anyone, no green skin. 1536x1024, no text, no borders. Layout: faces above y 550, feet above y 670, only floor or ground below y 690, because the caption covers the lower part; head tops below y 90. The Emerald City's throne room, as in the screenshots (_ref_base and _ref_room). Glinda the Good Witch of the South (exactly her model: young, long rich red curls, a plain pure white long-sleeved gown, see _ref_glinda_front) bends down and kisses Dorothy on the forehead to say good-bye; Dorothy looks up at her, thankful. Warm, gentle.
+```
+
+### [ART-319] 第八章旁白：N8_TotoUp
+- 状态：已下单（2026-11-06，第八章）。
+- 字幕：`ch8_page_toto_up`（原著 XXIII）。
+- 输入：`concept/ref/ART-319/`（底图 `_ref_base.png`，人物 `_ref_cast.png`）。
+- 输出：`concept/ART-319_ch8_totoup_v1.png`，1536×1024。通过后告诉第八章，接入 `Art/Narration/N8_TotoUp.png`。
+
+```text
+Start from the reference screenshot of the game (concept/ref/ART-319/ART-319_ref_base.png): keep its place, its light and colours and its camera, finished as a clean, sharp high-resolution illustration in the same rendering as the game, no more saturated than the screenshot. Every character must look exactly like their 3D model in the screenshots and in concept/ref/ART-319/ART-319_ref_cast.png (N-200): same faces, same clothes, same proportions; do not invent a new look for anyone. From L. Frank Baum's 1900 book, not the 1939 film and not any other film: Dorothy has short curly brown hair gathered at the nape, a blue and white gingham dress and a pink sunbonnet; no bows, no ribbons in her hair, no braids or plaits, no ruby slippers, no spectacles on anyone, no green skin. 1536x1024, no text, no borders. Layout: faces above y 550, feet above y 670, only floor or ground below y 690, because the caption covers the lower part; head tops below y 90. The Emerald City's throne room, as in the screenshot. Dorothy takes Toto up solemnly in her arms, holding the little black dog close against her; behind her, a little way off, the Scarecrow, the Tin Woodman, the Lion and Glinda watch her. A solemn, hopeful moment before she goes home.
+```
+
+### [ART-320] 第八章旁白：N8_HugEm
+- 状态：已下单（2026-11-06，第八章）。
+- 字幕：`ch8_page_em_hug`（原著 XXIV）。
+- 输入：`concept/ref/ART-320/`（底图 `_ref_base_house.png`，人物 `_ref_cast.png`）。
+- 输出：`concept/ART-320_ch8_hugem_v1.png`，1536×1024。通过后告诉第八章，接入 `Art/Narration/N8_HugEm.png`。
+
+```text
+Start from the reference screenshot of the game (concept/ref/ART-320/ART-320_ref_base_house.png): keep its place, its light and colours and its camera, finished as a clean, sharp high-resolution illustration in the same rendering as the game, no more saturated than the screenshot. Every character must look exactly like their 3D model in the screenshots and in concept/ref/ART-320/ART-320_ref_cast.png (N-200): same faces, same clothes, same proportions; do not invent a new look for anyone. From L. Frank Baum's 1900 book, not the 1939 film and not any other film: Dorothy has short curly brown hair gathered at the nape, a blue and white gingham dress and a pink sunbonnet; no bows, no ribbons in her hair, no braids or plaits, no ruby slippers, no spectacles on anyone, no green skin. 1536x1024, no text, no borders. Layout: faces above y 550, feet above y 670, only floor or ground below y 690, because the caption covers the lower part; head tops below y 90. Evening on the Kansas prairie before the new farmhouse, exactly as in the screenshots (_ref_base_house, _ref_base_cabbages): the cabbage patch, the rain barrel, warm low sun. Aunt Em (exactly her model, see concept/ref/ART-320/ART-312_ref_ART-014_em_turnaround_v2.png) has just come out to water the cabbages; she folds the little girl in her arms and covers her face with kisses. Dorothy hugs her back; Toto jumps about at their feet. Joyful, tearful, home at last. Dorothy has lost her silver shoes: she is in her stockings.
+```

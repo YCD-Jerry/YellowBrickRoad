@@ -218,6 +218,7 @@ ch8_hint_castle	沿着路走。	Follow the road.
 ch8_guard_girl	葛琳达在等你们。请进。	Glinda is waiting for you. Please go in.
 ch8_obj_throne_ruby	走到葛琳达面前	Go up to Glinda
 ch8_narr_glinda	她坐在红宝石的宝座上，年轻又美丽。红发卷卷地披在肩上，穿一身纯白的裙子，蓝眼睛亲切地望着小姑娘。	She sat upon a throne of rubies, both beautiful and young. Her hair was a rich red and fell in flowing ringlets over her shoulders. Her dress was pure white, and her blue eyes looked kindly upon the little girl.
+ch8_narr_glinda_comes	白光散去，觐见室里站着一位女士：南方的好女巫葛琳达。她年轻又美丽，红发卷卷地披在肩上，穿一身纯白的裙子，蓝眼睛亲切地望着小姑娘。她听说了从堪萨斯来的小姑娘，就来了。	As the light faded, a lady stood in the Throne Room: Glinda, the Good Witch of the South. She was both beautiful and young; her hair was a rich red and fell in flowing ringlets over her shoulders, her dress was pure white, and her blue eyes looked kindly upon the little girl. She had heard of the little girl from Kansas, and she had come.
 ch8_glinda_001	我能为你做些什么，我的孩子？	What can I do for you, my child?
 ch8_dor_wish	我最大的心愿是回堪萨斯。艾姆婶婶一定以为我出了什么可怕的事，她会穿上丧服。要是今年的收成还不如去年，亨利叔叔可买不起。	My greatest wish now is to get back to Kansas, for Aunt Em will surely think something dreadful has happened to me, and that will make her put on mourning; and unless the crops are better this year than they were last, I am sure Uncle Henry cannot afford it.
 ch8_glinda_002	祝福你这颗好心。我一定能告诉你回堪萨斯的办法。不过，你得把金帽给我。	Bless your dear heart, I am sure I can tell you of a way to get back to Kansas. But, if I do, you must give me the Golden Cap.
@@ -225,15 +226,19 @@ ch8_dor_cap	我愿意！它对我已经没用了。你有了它，就能使唤�
 ch8_glinda_003	我想，我正好要用这三次。	And I think I shall need their service just those three times.
 ch8_glinda_sc	多萝西走了以后，你打算怎么办？	What will you do when Dorothy has left us?
 ch8_sc_city	我回翡翠城去。奥兹让我治理那里，人们也喜欢我。只是不知道怎么翻过锤头人的山。	I will return to the Emerald City, for Oz has made me its ruler and the people like me. The only thing that worries me is how to cross the hill of the Hammer-Heads.
+ch8_sc_stay_city	我留在翡翠城。奥兹让我做了这里的统治者，百姓们也喜欢我。	I will stay here in the Emerald City, for Oz has made me its ruler and the people like me.
 ch8_glinda_sc2	我用金帽命令飞猴把你送到翡翠城门口。那里的人不该失去这么了不起的统治者。	By means of the Golden Cap I shall command the Winged Monkeys to carry you to the gates of the Emerald City, for it would be a shame to deprive the people of so wonderful a ruler.
+ch8_glinda_sc2_city	那你就留下吧。让百姓失去这样一位了不起的统治者，可就太可惜了。	Then you shall stay, for it would be a shame to deprive the people of so wonderful a ruler.
 ch8_sc_really	我真的了不起吗？	Am I really wonderful?
 ch8_glinda_sc3	你很不寻常。	You are unusual.
 ch8_glinda_tin	你呢？	What will become of you?
 ch8_tin_winkies	温基人待我很好，西方的女巫死后，他们想让我做王。我喜欢他们。要是能回到西方，我最愿意一辈子治理他们。	The Winkies were very kind to me, and wanted me to rule over them after the Wicked Witch died. I am fond of the Winkies, and if I could get back again to the Country of the West, I should like nothing better than to rule over them forever.
 ch8_glinda_tin2	我的第二道命令，就是让飞猴把你平安送到温基人那里。你的脑子看上去没有稻草人的大，可只要擦亮了，你比他还亮。	My second command to the Winged Monkeys will be that they carry you safely to the land of the Winkies. Your brain may not be so large to look at as those of the Scarecrow, but you are really brighter than he is, when you are well polished.
+ch8_glinda_tin2_city	我对飞猴的第一个命令，就是让它们把你平安送到温基人的国家。你的脑子看上去也许没有稻草人的大，可你其实比他还聪明，只要你把自己擦得亮亮的，我相信你会把温基人治理得又聪明又好。	My first command to the Winged Monkeys will be that they carry you safely to the land of the Winkies. Your brain may not be so large to look at as those of the Scarecrow, but you are really brighter than he is, when you are well polished, and I am sure you will rule the Winkies wisely and well.
 ch8_glinda_lion	多萝西回家以后，你会怎么样？	When Dorothy has returned to her own home, what will become of you?
 ch8_lion_forest	锤头人的山那边有一片古老的大森林，那里的野兽都拥我做王。要是能回到那里，我会过得很快活。	Over the hill of the Hammer-Heads lies a grand old forest, and all the beasts that live there have made me their King. If I could only get back to this forest, I would pass my life very happily there.
 ch8_glinda_lion2	第三道命令，就是把你送回森林。金帽的魔力用完了，我就把它还给猴王，他和他的猴群从此永远自由了。	My third command shall be to carry you to your forest. Then, having used up the powers of the Golden Cap, I shall give it to the King of the Monkeys, that he and his band may thereafter be free for evermore.
+ch8_glinda_lion2_city	我的第二个命令，是把你送回你的森林。然后，我会把金帽交给猴王，让他和他的伙伴从此永远自由。	My second command shall be to carry you to your forest. Then I shall give the Golden Cap to the King of the Monkeys, that he and his band may thereafter be free for evermore.
 ch8_dor_but	你真是又好又美！可你还没告诉我怎么回堪萨斯。	You are certainly as good as you are beautiful! But you have not yet told me how to get back to Kansas.
 ch8_glinda_shoes	你的银鞋会带你越过沙漠。要是你早知道它们的本事，你来这儿的第一天，就能回到艾姆婶婶身边了。	Your Silver Shoes will carry you over the desert. If you had known their power you could have gone back to your Aunt Em the very first day you came to this country.
 ch8_sc_brains	可那样，我就不会有我这了不起的脑子了！我可能一辈子挂在农夫的玉米地里。	But then I should not have had my wonderful brains! I might have passed my whole life in the farmer's cornfield.
@@ -245,6 +250,7 @@ ch8_dor_at_once	要是这样，我这就回去！	If that is so, I will ask them
 # 6 Good-bye
 ch8_obj_bye	和他们告别	Say good-bye
 ch8_hint_bye	他们在露台上等你。走过去按 F。	They are waiting for you on the terrace. Go up to each and press F.
+ch8_hint_bye_city	大家都在觐见室里等你。走到每个人跟前按 F。	They are waiting for you in the Throne Room. Go up to each and press F.
 ch8_prompt_bye_lion	F  搂住狮子	F  Put your arms round the Lion
 ch8_prompt_bye_tin	F  和铁皮人告别	F  Say good-bye to the Tin Woodman
 ch8_prompt_bye_sc	F  抱住稻草人	F  Hold the Scarecrow
@@ -259,9 +265,12 @@ ch8_narr_bye_sc	她没有亲他画上去的脸，只是抱住他软软的稻草�
 ch8_sc_bye	我想了又想，想不出一个不难过的办法。	I have thought and thought, and I cannot think of a way not to be sorry.
 ch8_dor_bye_sc	你一直陪我走到这儿。你是最聪明的。	You came with me all this way. You are the cleverest of all.
 ch8_narr_bye_glinda	好女巫葛琳达走下红宝石宝座，给了小姑娘一个告别的吻。多萝西谢了她为她和朋友们做的一切。	Glinda the Good stepped down from her ruby throne to give the little girl a good-bye kiss, and Dorothy thanked her for all the kindness she had shown to her friends and herself.
+ch8_narr_bye_glinda_city	好女巫葛琳达给了小姑娘一个告别的吻。多萝西谢了她为她和朋友们做的一切。	Glinda the Good gave the little girl a good-bye kiss, and Dorothy thanked her for all the kindness she had shown to her friends and herself.
 ch8_obj_toto_up	郑重地抱起托托（按 F）	Take Toto up in your arms (press F)
 ch8_hint_toto_up	托托在露台边上等着。	Toto is waiting at the edge of the terrace.
+ch8_hint_toto_up_city	托托在觐见室门口等着。	Toto is waiting by the door of the Throne Room.
 ch8_prompt_toto_up	F  抱起托托	F  Take up Toto
+ch8_page_toto_up	多萝西郑重地把托托抱在怀里，最后一次和大家道了再见。	Dorothy took Toto up solemnly in her arms, and said one last good-bye.
 ch8_obj_heels	把鞋跟碰三下（按 F）	Knock your heels together three times (press F)
 ch8_prompt_heels	F  碰鞋跟	F  Knock your heels
 ch8_narr_heel_1	一下。	Once.
@@ -273,6 +282,7 @@ ch8_narr_kansas	她坐在堪萨斯辽阔的草原上。眼前是亨利叔叔在�
 ch8_narr_stockings	她站起来，发现自己穿着袜子。银鞋在飞过来的路上掉了，永远留在了沙漠里。	Dorothy stood up and found she was in her stocking-feet. For the Silver Shoes had fallen off in her flight through the air, and were lost forever in the desert.
 ch8_narr_em_out	艾姆婶婶刚从屋里出来，要去浇卷心菜。她抬起头，看见了多萝西。	Aunt Em had just come out of the house to water the cabbages when she looked up and saw Dorothy.
 ch8_em_001	我亲爱的孩子！你到底从哪儿来的？	My darling child! Where in the world did you come from?
+ch8_page_em_hug	艾姆婶婶正要出门浇卷心菜，抬头看见多萝西朝她跑来。她把小姑娘搂在怀里，亲遍了她的脸。	Aunt Em had just come out of the house to water the cabbages when she looked up and saw Dorothy running toward her. She folded the little girl in her arms and covered her face with kisses.
 ch8_dor_oz	从奥兹国。托托也回来了。哦，艾姆婶婶！回家真好！	From the Land of Oz. And here is Toto, too. And oh, Aunt Em! I'm so glad to be at home again!
 ch8_henry_001	多萝西。我新盖了这屋子，就盼着有人回来住。	Dorothy. I built this house new, and I've been hoping someone would come home to it.
 ch8_prompt_em	F  和艾姆婶婶说话	F  Talk to Aunt Em

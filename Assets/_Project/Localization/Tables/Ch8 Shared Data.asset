@@ -1167,6 +1167,46 @@ MonoBehaviour:
     m_Key: ch8_end_press
     m_Metadata:
       m_Items: []
+  - m_Id: 301043983310848
+    m_Key: ch8_page_toto_up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301044125917184
+    m_Key: ch8_page_em_hug
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301594611539968
+    m_Key: ch8_narr_glinda_comes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301594678648832
+    m_Key: ch8_sc_stay_city
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301594678648833
+    m_Key: ch8_glinda_sc2_city
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301594678648834
+    m_Key: ch8_glinda_tin2_city
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301594682843136
+    m_Key: ch8_glinda_lion2_city
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301594682843137
+    m_Key: ch8_hint_bye_city
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301594682843138
+    m_Key: ch8_narr_bye_glinda_city
+    m_Metadata:
+      m_Items: []
+  - m_Id: 301594682843139
+    m_Key: ch8_hint_toto_up_city
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

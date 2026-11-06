@@ -358,6 +358,10 @@ namespace YBR.EditorTools
             Set(director, "m_FlightBed", flightBed);
             Set(director, "m_FlightBedBody", flyingHouse.DorothyBed);
 
+            // Chapter 8's homecoming plays on this farm (N-184): Ch8Builder builds it here, off until Chapter 8 asks for it.
+            BuildCh8HomeAgain(director, kansas.transform, systems.transform, sun, player, toto.transform,
+                new[] { house.Root.gameObject, stick.gameObject, em.gameObject, henry.gameObject, kansas.transform.Find("HenryChair")?.gameObject });
+
             EditorSceneManager.SaveScene(scene, k_ScenePath);
             MenuBuilder.ApplySceneList();
             AssetDatabase.SaveAssets();
