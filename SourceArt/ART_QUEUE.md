@@ -3466,3 +3466,14 @@ Map stop illustration, 1254x1254, exactly the composition, framing and painted s
 ```text
 Map stop illustration, 1254x1254, exactly the composition, framing and painted storybook style of the reference concept/ref/ART-328/ART-328_ref_ART-084_node_cowardly_lion_v1.png, which stands beside seven other round pictures on the journey map: a soft round vignette fading to pale cream at the edges, warm sunlit sky, the same setting and the same pose as there. Only the character changes: draw him exactly as our 3D game model in concept/ref/ART-328/ART-328_ref_*_model.png and concept/ref/ART-328/ART-328_ref_*_face.png, his real face, clothes, colours and proportions, not a different design. No text, no letters. L. Frank Baum's 1900 book, not the 1939 film. {STYLE} The Cowardly Lion as in the model: a real four-legged lion standing or sitting on all fours, golden-tan coat, a big full mane of deep red-brown and russet tufts, large gentle amber-brown eyes with worried raised brows, a soft cream muzzle with a dark nose, a tufted tail. Kind, a little timid. No clothes, no medal, no standing on two legs.
 ```
+
+### [ART-329] 旅程地图背景超宽版（夜空往左右扩，纸不动；总指挥令 N-205）
+- 状态：已下单（2026-11-07，美术流水线）。
+- 用户原话：「生成图片可以不按这个屏幕来，可以按那种最大的屏幕来，这样子两旁的一些东西可以有一个扩建，但只是把背景扩大了，纸是不扩大的。」
+- 输入：`concept/ref/ART-329/ART-329_ref_map_paper_now.png` 是现在的地图背景，即游戏里的 `UI_MapPaper.png`，1536×1024。`ART-329_ref_in_game_now_blurred_sides.jpg` 是现在游戏里宽屏的样子：两边的夜空是程序糊出来的，这张图就是要换掉这两条糊带。
+- 输出：`concept/ART-329_ui_journey_paper_wide_v1.png`，3648×1024（约 32:9）。原图原尺寸放在正中 x 1056–2592，只往左右扩画夜空、云和星星。
+- 审图：中间 1536×1024 要和原图逐像素一致；扩出来的部分不能有接缝、重复或镜像的块、糊带，不能出现第二张纸，图里不能有字。
+
+```text
+Outpaint only, 3648x1024 PNG (about 32:9). Start from concept/ref/ART-329/ART-329_ref_map_paper_now.png (1536x1024): put it in the exact middle, x 1056 to 2592, at its original size, and extend only the night sky to the left and right: the same deep indigo-violet night, the same soft clouds lit warm at their edges, the same small gold and white stars, the same painted storybook style, colours and light, continuing naturally from the original's edges with no seam, no visible join, no repeated or mirrored patches, no blur bands. Nothing else in the extension: no second parchment, no frame, no moon, no buildings, no characters, no text, no letters. The parchment itself is not touched at all: same shape, size, position, curled corners and faint swirl patterns, nothing added on it. When done, paste the original 1536x1024 image back over x 1056 to 2592 unchanged, so those pixels are identical to the original. L. Frank Baum's 1900 book, not the 1939 film. {STYLE}
+```
