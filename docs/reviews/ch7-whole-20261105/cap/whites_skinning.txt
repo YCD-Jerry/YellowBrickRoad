@@ -1,0 +1,4 @@
+skinned in the editor: brightest 135.13, over 1.5 on 8.0% of the face
+still copy normals whole: brightest 1.78, over 1.5 on 0.1% of the face
+baked normal length before mending 0.9978
+still copy normals as baked: brightest 1.78, over 1.5 on 0.1% of the face

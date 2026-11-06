@@ -1,0 +1,12 @@
+skinned normals: NaN 0, shorter than 0.5 23313, longer than 1.5 0 of 23313
+  mixamorig:Head 8924
+  mixamorig:Neck 3063
+  mixamorig:Spine2 807
+  mixamorig:RightArm 765
+  mixamorig:LeftArm 748
+  mixamorig:RightFoot 652
+  mixamorig:Spine1 652
+  mixamorig:LeftFoot 652
+  mixamorig:LeftShoulder 633
+  mixamorig:RightShoulder 572
+head lossy (0.0145, 0.0145, 0.0145)

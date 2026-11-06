@@ -1,0 +1,5 @@
+SK_Dorothy/tripo_node_ab0491ca: verts 23313, normals NaN 0, zero 0, not unit 0, tangents bad 0; import normals Import, tangents CalculateMikk, blend shape normals Calculate
+SK_DorothyBareHead/tripo_node_ab0491ca: verts 29671, normals NaN 0, zero 0, not unit 0, tangents bad 0; import normals Import, tangents CalculateMikk, blend shape normals Calculate
+SK_DorothyOz/tripo_node_ab0491ca: verts 23313, normals NaN 0, zero 0, not unit 0, tangents bad 0; import normals Import, tangents CalculateMikk, blend shape normals Calculate
+SK_DorothyKansas/tripo_node_2f358a78: verts 26245, normals NaN 0, zero 0, not unit 0, tangents bad 0; import normals Import, tangents CalculateMikk, blend shape normals Calculate
+SK_DorothyStockings/tripo_node_ab0491ca: verts 23313, normals NaN 0, zero 0, not unit 0, tangents bad 0; import normals Import, tangents CalculateMikk, blend shape normals Calculate

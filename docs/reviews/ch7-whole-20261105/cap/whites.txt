@@ -1,0 +1,4 @@
+game camera Main Camera: hdr True, post True, antialias FastApproximateAntialiasing, volume mask 1
+whites_bare_camera: white or over 8.6% of the face, brightest 1.00
+whites_bare_camera_hdr: white or over 8.6% of the face, brightest 133.88
+whites_game_camera: white or over 0.0% of the face, brightest 0.92

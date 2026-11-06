@@ -1,0 +1,21 @@
+material M_DorothyKansas (Assets/_Project/Art/Characters/Dorothy/Materials/M_DorothyKansas.mat), shader Universal Render Pipeline/Lit
+  _Smoothness 0.2
+  _Metallic 0
+  _BumpScale 1
+  _SpecularHighlights 1
+  _EnvironmentReflections 1
+  _WorkflowMode 1
+  _SmoothnessTextureChannel 0
+  _OcclusionStrength 1
+  _BaseMap Assets/_Project/Art/Characters/Dorothy/Textures/T_Dorothy_BaseColor.png
+  _MetallicGlossMap none
+  _BumpMap none
+  _SpecGlossMap none
+  _OcclusionMap none
+  _EmissionMap none
+  keywords 
+mesh normals 23313, tangents 23313
+as built: brightest 135.13, over 1.5 on 8.0% of the face
+no specular highlights: brightest 0.81, over 1.5 on 0.0% of the face
+smoothness 0, no gloss map: brightest 134.88, over 1.5 on 8.0% of the face
+no normal map: brightest 135.13, over 1.5 on 8.0% of the face
