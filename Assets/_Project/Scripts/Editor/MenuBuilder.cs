@@ -218,10 +218,12 @@ namespace YBR.EditorTools
             for (int i = 0; i < all.Length; i++)
             {
                 ids[i] = all[i].Id;
-                // Six to a column, the columns read downward, so the chapters stay in order. A line may take two rows of its own.
+                // Two columns read downward, so the chapters stay in order. A line may take two rows of its own.
+                // Seven to a column (13 achievements) start a little higher and stand closer, so the last line stays clear of the emerald row at -940.
                 int perColumn = (all.Length + 1) / 2;
                 float x = i < perColumn ? -450f : 450f;
-                var row = Place(Rect("Row " + all[i].Id, card), new Vector2(0.5f, 1f), new Vector2(x, -242f - i % perColumn * 106f), new Vector2(860f, 100f));
+                float firstRow = perColumn > 6 ? -236f : -242f, rowStep = Mathf.Min(106f, 600f / Mathf.Max(1, perColumn - 1));
+                var row = Place(Rect("Row " + all[i].Id, card), new Vector2(0.5f, 1f), new Vector2(x, firstRow - i % perColumn * rowStep), new Vector2(860f, 100f));
                 rows[i] = row.gameObject.AddComponent<CanvasGroup>();
                 var name = Place(Rect("Name", row), new Vector2(0f, 1f), new Vector2(340f, -22f), new Vector2(680f, 44f));
                 names[i] = Label("Text", name, 34f, WarmWhite, TextAlignmentOptions.Left, all[i].NameKey);
