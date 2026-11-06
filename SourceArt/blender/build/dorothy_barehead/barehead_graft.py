@@ -252,6 +252,17 @@ drop = region - keep
 for p in islands(bm.faces, {f.index for f in bm.faces if f.index not in drop}):
     if len(p) < 80 and all(i in region for i in p) and not any(in_face(cen[i]) for i in p):
         drop.update(p)
+# The ends of her curls below the head region, cut loose from the rest of them: loose hair pieces about her head, not the tail.
+tips = 0
+for p in islands(bm.faces, {f.index for f in bm.faces if f.index not in drop}):
+    if len(p) >= 150:
+        continue
+    mid = sum((cen[i] for i in p), Vector()) / len(p)
+    if (mid - oz_head).length > 0.25 or nape(mid) or (len(p) > 3 and sum(1 for i in p if is_hair(cols[i])) < 0.5 * len(p)):
+        continue
+    drop.update(p)
+    tips += 1
+print("loose curl ends dropped", tips)
 # Anything dropped that is skin lying on her head where the hair does not cover it would show as a hole: it stays.
 back = 0
 for i in list(drop):
@@ -342,6 +353,26 @@ for p in islands(bm.faces, white):
 print("ties", len(ties))
 np.save(os.path.join(out, "tie_faces.npy"), np.array(sorted(ties)))
 graft = hair | patch_kept
+# Strands touching nothing (no other piece of the graft and nothing of hers within 2 mm) are wisps left in the air: they go.
+gpieces = islands(kb.faces, graft)
+floating = 0
+for n, p in enumerate(gpieces):
+    others = [kb.faces[i] for q in gpieces[:n] + gpieces[n + 1:] for i in q]
+    if not others:
+        continue
+    pset = set(p)
+    ov = list({v for f in others for v in f.verts})
+    oi = {v: k for k, v in enumerate(ov)}
+    obvh = BVHTree.FromPolygons([v.co.copy() for v in ov], [[oi[v] for v in f.verts] for f in others])
+    touch = False
+    for v in {v for i in p for v in kb.faces[i].verts}:
+        if obvh.find_nearest(v.co, 0.002)[0] is not None or kept_bvh.find_nearest(v.co, 0.002)[0] is not None:
+            touch = True
+            break
+    if not touch:
+        graft -= pset
+        floating += 1
+print("graft pieces", len(gpieces), "floating ones dropped", floating)
 import json
 
 

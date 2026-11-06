@@ -98,8 +98,8 @@ def move(lab, src, dst):
     return (lab - src[0]) / np.maximum(src[1], 1e-3) * dst[1] + dst[0]
 
 
-new = np.where(hairy[:, None], move(lab, kh, oh), move(lab, kp, os_))
-new = lab + (new - lab) * strength
+# `strength` scales the hair's move only (1 = all the way to the Oz hair); the skin always goes all the way to hers.
+new = np.where(hairy[:, None], lab + (move(lab, kh, oh) - lab) * strength, move(lab, kp, os_))
 outimg[use] = from_lab(new)
 Image.fromarray((np.clip(outimg, 0, 1) * 255 + 0.5).astype(np.uint8)).save(out, quality=95)
 print("wrote", out)
