@@ -2529,7 +2529,7 @@ Character turnaround sheet for a 3D game model: front, left side, back and right
 ```
 
 ### [ART-249] EC_hat_seller 卖帽子的瘦高男人 T-pose 四视图（给 Tripo）
-- 状态：**审核通过 v1**（2026-11-05，美术流水线）：五个视图由我本地拆好。等用户登录 Tripo，未花额度。
+- 状态：**完成**（2026-11-05 审核通过 v1；Tripo 已生成，`Characters/Citizen/SK_HatSeller.fbx` 在游戏里。2026-11-06 美术流水线补记状态）。
 - 状态：已下单（2026-11-05，美术流水线，N-110）。
 - 原著：green hats。约 1.85 m，瘦高。
 - 参考：`concept/ART-199_ec_citizen_m_tpose_v1.png`、`concept/ART-200_ec_citizen_f_tpose_v1.png`（画风）；`concept/ref/ART-247/game_maid_skin_green.png`（游戏里的肤色）。
@@ -2553,7 +2553,7 @@ Character turnaround sheet for a 3D game model: front, left side, back and right
 ```
 
 ### [ART-251] EC_carter 推小车的小伙子 T-pose 四视图（给 Tripo）
-- 状态：**审核通过 v1**（2026-11-05，美术流水线）：五个视图由我本地拆好。等用户登录 Tripo，未花额度。
+- 状态：**完成**（2026-11-05 审核通过 v1；Tripo 已生成，`Characters/Citizen/SK_Carter.fbx` 在游戏里。2026-11-06 美术流水线补记状态）。
 - 状态：已下单（2026-11-05，美术流水线，N-110）。
 - 原著：men push things about in little green carts。约 1.78 m，宽肩。
 - 参考：`concept/ART-199_ec_citizen_m_tpose_v1.png`、`concept/ART-200_ec_citizen_f_tpose_v1.png`（画风）；`concept/ref/ART-247/game_maid_skin_green.png`（游戏里的肤色）。
@@ -2841,7 +2841,7 @@ Paint over the reference screenshot of the game's throne room: keep this room ex
 ```
 
 ### [ART-275] 奥兹的头四视图（N-114，给 Tripo）
-- 状态：**审核通过 v2**（2026-11-05，美术流水线）：`concept/ART-275_ch6_oz_head_v2.png`，五视图和 `tripo/oz_head/input/` 由我本地做好。等上 Tripo：生成 + 贴图，不绑骨，出模后交建模切眼球和下颌。
+- 状态：**完成**（2026-11-05 审核通过 v2；Tripo 已生成 `tripo/oz_head/oz_head_tripo_p2_v1.fbx`，建模切了眼球和下颌，已在游戏里。2026-11-06 美术流水线补记状态）。
 - 状态：v1 形对，但太像塑料模型，出 v2（2026-11-05，美术流水线），要求详见 CHANNEL.md。
 - 状态：已下单（2026-11-05，美术流水线，总指挥转用户「转 Tripo」）。
 - 用途：Tripo 生成并贴图，不绑骨；出模后建模切开眼球和下颌。放在宝座上，4 m，前倾 6°。依据 `docs/reviews/ozhead-n114/README.md`。
@@ -3039,7 +3039,7 @@ Decorative game lettering on a transparent background, height 256 px, 16 px clea
 - 要游戏截图的（场景总览、`N8_*` 约 14 张）等第八章建好灰盒把截图路径发来再下（TEAM §9）。
 
 ### [ART-291] glinda 格琳达（给 Tripo）
-- 状态：**等额度**（2026-11-06）：女巫做完余额只剩 73（多出一次 100 的重复生成），不够葛琳达的约 140。是否加额度由用户定。
+- 状态：**Tripo 完成，等导入 Unity**（2026-11-06）：Tripo 第二个账号生成（智能网格、贴图、绑骨，共 40 积分），`Characters/Glinda/SK_Glinda`，1.72 m，长裙用裙摆骨链。
 - 状态：**通过 v1**（2026-11-06，美术流水线）：红色卷发、白裙、蓝眼，没有皇冠、魔杖和翅膀，T-pose 正确。五个视图本地拆好（`_front/left/back/right/threequarter`），Tripo 输入 JPG 在 `SourceArt/tripo/ch8_glinda/input/`。排在女巫之后。
 - 状态：已下单（2026-11-06，美术流水线）。上 Tripo 排在最后：额度 313，女巫后剩 173，再做格琳达就没有重试了，用户已授权用现有积分（总指挥、第八章 11-06 转达）：女巫先做，女巫通过且余额 ≥140 才生成，ART-291 过审后由美术流水线做，不留重试，绝不充值；不够就保持灰盒。到货告诉第八章，重建即换上。
 - 约 1.72 m。红发卷、白裙、蓝眼，不是电影里的粉色泡泡裙。长裙：要走路就得进 `figure_build` 加裙链。
