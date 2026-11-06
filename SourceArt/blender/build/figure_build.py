@@ -74,6 +74,18 @@ FIGURES = {
     # ART-251, ART-249 (N-110, 2026-11-06): the two walking townsmen the credits ran to; heights with headwear.
     "Carter": ("ec_carter", 1.78, "Citizen", None),
     "HatSeller": ("ec_hat_seller", 1.85, "Citizen", None),
+    # ART-247..258 (N-110, 2026-11-06, Tripo second account): the rest of the townspeople. Heights with headwear. The ones in
+    # long skirts only stand or sit, so they get no skirt chains.
+    "Boy": ("ec_boy", 1.38, "Citizen", None),
+    "Tailor": ("ec_tailor", 1.70, "Citizen", None),
+    "OldGentleman": ("ec_old_gentleman", 1.68, "Citizen", None),
+    "LemonadeSeller": ("ec_lemonade_seller", 1.65, "Citizen", None),
+    "FineLady": ("ec_fine_lady", 1.66, "Citizen", None),
+    "PopcornGranny": ("ec_popcorn_granny", 1.45, "Citizen", None),
+    "SweetShopWoman": ("ec_sweet_shop_woman", 1.55, "Citizen", None),
+    "YoungMother": ("ec_young_mother", 1.62, "Citizen", None),
+    "ShopGirl": ("ec_shop_girl", 1.58, "Citizen", None),
+    "Girl": ("ec_girl", 1.25, "Citizen", None),
     # ART-268, ART-270 (Chapter 7, N-157). The Monkey King is this monkey scaled up, with the modeller's small pieces.
     "WingedMonkey": ("ch7_winged_monkey", 1.2, "WingedMonkey", None),
     "Winkie": ("ch7_winkie", 1.65, "Winkie", None),
