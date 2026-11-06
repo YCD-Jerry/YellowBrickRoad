@@ -379,7 +379,9 @@ namespace YBR.Narrative
             m_Witch.position = standing;
             m_WitchClothes.SetActive(true);
             Sound?.PlayMusic(k_VictoryTune, 2f);
-            m_WitchClothes.transform.position = OnGround(m_Witch.position) + Vector3.up * 0.06f;
+            m_WitchClothes.transform.position = OnGround(m_Witch.position);
+            // The model has its own wet patch; the blue sheet would cover it.
+            m_Puddle.SetActive(false);
             if (m_WitchShoes != null)
             {
                 m_WitchShoes.transform.position = OnGround(m_Witch.position);

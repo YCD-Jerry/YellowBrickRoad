@@ -617,7 +617,9 @@ namespace YBR.EditorTools
             puddle.layer = k_IgnoreRaycastLayer;
             puddle.SetActive(false);
             Set(director, "m_Puddle", puddle);
-            var witchClothes = Box("WitchClothes", castle, Vector3.zero, new Vector3(0.5f, 0.14f, 0.4f), "Ch7_Black", false);
+            // 建模's SM_WitchMelted (af717387): her dress, shawl and umbrella in a brown wet patch, origin on the ground where she stood. No collider.
+            var witchClothes = Ch7Model("SM_WitchMelted", castle);
+            witchClothes.name = "WitchClothes";
             witchClothes.layer = k_IgnoreRaycastLayer;
             witchClothes.SetActive(false);
             Set(director, "m_WitchClothes", witchClothes);
@@ -637,7 +639,7 @@ namespace YBR.EditorTools
             witchShoes.SetActive(false);
             Set(director, "m_WitchShoes", witchShoes);
             Set(director, "m_PickShoe", S("PickShoe", Vector3.zero, "ch7_prompt_shoe", 2.4f, witchShoes));
-            Set(director, "m_SweepOut", S("SweepOut", Vector3.zero, "ch7_prompt_sweep_out", 2.4f, puddle));
+            Set(director, "m_SweepOut", S("SweepOut", Vector3.zero, "ch7_prompt_sweep_out", 2.4f, witchClothes));
             Set(director, "m_Splash", Burst("Splash", castle, Mat("Ch7_Water", Color.white), Color.white, 0.04f, 0.12f, 0.4f, 0.9f, 7f, 1f));
 
             // ---- The Monkeys: ten and their King. Up in the air they trouble nobody ----
