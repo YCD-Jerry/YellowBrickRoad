@@ -18,12 +18,14 @@
 把你选的那张（比如 2 或 3）作为参考图一起发过去：
 
 ```text
-This is our Dorothy. Keep her face, head, hair and body exactly as in the reference image: same face shape, eyes, nose, mouth, freckles, skin, hair colour and hairstyle, same height and proportions. Change only her clothes into her Land of Oz outfit from L. Frank Baum's 1900 book: a faded blue-and-white gingham dress with a small round white collar and puffed short sleeves, white ankle socks, and plain low silver shoes. She wears NO hat: her hair is gathered at the nape with the same plain knotted strip of cloth, short ends hanging straight down. No bow, no ribbon, no braids, nothing from the 1939 film. Character turnaround sheet for a 3D game model, four full-body views in a row: front, left side, back, right side, A-pose with arms down at about 45 degrees and fingers open, feet slightly apart. Identical in every view, orthographic, even soft studio light, no cast shadows, plain light grey background, no text.
+This is our Dorothy. Keep her face, head, hair and body exactly as in the reference image: same face shape, eyes, nose, mouth, freckles, skin, hair colour and hairstyle, same height and proportions. Change only her clothes into her Land of Oz outfit from L. Frank Baum's 1900 book: a faded blue-and-white gingham dress with a small round white collar and puffed short sleeves, white ankle socks, and low silver shoes with pointed toes (the book: "silver shoes with pointed toes"). She wears NO hat: her hair is gathered at the nape with the same plain knotted strip of cloth, short ends hanging straight down. No bow, no ribbon, no braids, nothing from the 1939 film. Character turnaround sheet for a 3D game model, four full-body views in a row: front, left side, back, right side, A-pose with arms down at about 45 degrees and fingers open, feet slightly apart. Identical in every view, orthographic, even soft studio light, no cast shadows, plain light grey background, no text.
 ```
 
 再单独要一张粉色遮阳帽的道具图（正、侧、后、四分之三，灰底，无人）。
 
 ## 总指挥的建议
+
+- **银鞋是尖头的**（原著第二章：silver shoes with pointed toes），提示词里已经写上。建模做的银鞋道具现在是圆头，照旧模型做的，新四视图到了以后改成尖头。
 
 - **头上不画帽子。** 遮阳帽和金帽都做成单独的道具挂在头上，以后想戴哪顶就换哪顶，N-175（一次只戴一顶帽子）的问题就从根上没了，也不用再补头发。
 - 第八章回家时穿袜子的那一版，可以拿新模型改，不用再出图。
