@@ -83,9 +83,12 @@ namespace YBR.Audio
             AudioDirector.PlayAt(key, transform.position, volume);
         }
 
+        // Toto and the three companions have one sound on every ground.
+        bool SingleSurface => IsDog || m_GroundSound == "SFX-120" || m_GroundSound == "SFX-121" || m_GroundSound == "SFX-122";
+
         string SurfaceSound()
         {
-            if (IsDog)
+            if (SingleSurface)
                 return m_GroundSound;
             if (OnWood())
                 return m_WoodSound;

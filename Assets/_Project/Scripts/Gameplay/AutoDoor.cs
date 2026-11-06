@@ -49,7 +49,7 @@ namespace YBR.Gameplay
             if (wanted != m_Wanted)
             {
                 m_Wanted = wanted;
-                AudioDirector.PlayAt("SFX-24", transform.position, 0.3f);
+                AudioDirector.PlayAt(wanted ? AudioDirector.Prefer("SFX-130", "SFX-24") : AudioDirector.Prefer("SFX-131", "SFX-24"), transform.position, 0.3f);
             }
             float next = Mathf.MoveTowards(m_Open, wanted ? 1f : 0f, Time.deltaTime / m_Seconds);
             if (Mathf.Approximately(next, m_Open) || SomeoneIn(next))

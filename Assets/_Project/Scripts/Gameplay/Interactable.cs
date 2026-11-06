@@ -28,6 +28,9 @@ namespace YBR.Gameplay
         [SerializeField] Transform m_FocusPoint;
         [SerializeField] Renderer m_Highlight;
         [SerializeField] UnityEvent m_OnInteract = new();
+        [Tooltip("Played where it is when used (a pick-up: SFX-132 small, SFX-133 heavy). Empty plays nothing.")]
+        [SerializeField] string m_Sound;
+        [SerializeField] float m_SoundVolume = 0.6f;
 
         MaterialPropertyBlock m_Block;
         bool m_Focused;
@@ -87,8 +90,16 @@ namespace YBR.Gameplay
             }
         }
 
+        public string Sound
+        {
+            get => m_Sound;
+            set => m_Sound = value;
+        }
+
         public void Interact()
         {
+            if (!string.IsNullOrEmpty(m_Sound))
+                Audio.AudioDirector.PlayAt(m_Sound, FocusPoint, m_SoundVolume);
             Interacted?.Invoke(this);
             m_OnInteract.Invoke();
         }

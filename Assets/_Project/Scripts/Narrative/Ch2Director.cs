@@ -113,7 +113,7 @@ namespace YBR.Narrative
             yield return LocalizationSettings.InitializationOperation;
             yield return null;                  // her Animator has posed the hand by now
             HangBasket(m_Hand, m_Player.transform);
-            Sound?.SetAmbience(AudioDirector.Ambience.Kansas);
+            Sound?.SetAmbience(AudioDirector.Ambience.Corn);      // the cornfield (AMB-20); Kansas's breeze where the scene has no such clip
             Sound?.SetIndoors(false);
 
             // 2-0 Title and the opening pages.

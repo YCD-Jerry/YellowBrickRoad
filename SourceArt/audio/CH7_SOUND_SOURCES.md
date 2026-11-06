@@ -32,3 +32,12 @@
 
 已有、第七章可直接用：狮吼 SFX-40/41（第四章）、乌鸦以外的狼、风 AMB-03、托托叫 SFX-07、托托呜咽 SFX-08、脚步（草、泥土、木板、石头，走和跑）。
 没做：女巫声音、飞猴群的声音混合（用 SFX-95/96 叠）。署名清单加进 `docs/licenses/music.md` 的音效段（蜂、银哨是 CC BY 3.0；MacLeod 两首是 CC BY 4.0）。
+
+## 2026-11-07 追加：擦锅小游戏（第七章会话要的）
+
+| 编号 | 内容 | 变体 | 原料（许可） |
+|---|---|---|---|
+| SFX-136 cloth_wipe | 湿布擦铜锅的短擦拭声，0.3 秒，按住鼠标约每 0.34 秒放一条 | 3 | 滤波噪声、Kenney RPG Audio 的 cloth（CC0）、一点点擦金属的吱声 |
+| SFX-137 clean_ding | 锅擦干净的一声清亮的叮，0.85 秒，自然衰减 | 1 | Kenney Impact Sounds 的 impactBell_heavy（升调）和 impactGlass_light（CC0） |
+
+脚本：`SourceArt/audio/gen_ch7_chores.py`。没人听过。

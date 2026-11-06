@@ -73,6 +73,9 @@ namespace YBR.EditorTools
             var player = BuildDorothy(Ch7Layout.WalkStart, k_Ch7West, out var hand, out var glow, out var cameraTarget);
             var toto = BuildToto(Ch7Layout.WalkStart + new Vector3(0.9f, 0f, -0.8f), out _, out var totoBark, out var totoUnderBed);
             Object.DestroyImmediate(totoUnderBed);
+            // The waste had no steps at all (docs/audio/sfx_gaps_20261106.md, P0 #1); Footsteps picks dirt in this chapter itself.
+            player.AddComponent<Footsteps>().Configure("SFX-01", "SFX-02", 0.62f, 0.45f, "SFX-31");
+            toto.gameObject.AddComponent<Footsteps>().Configure("SFX-06", "SFX-06", 1.7f, 0.35f);
             toto.transform.rotation = Quaternion.Euler(0f, k_Ch7West, 0f);
             var scarecrow = ScarecrowFigure(land, Ch7Layout.WalkStart + new Vector3(1.6f, 0f, 1.5f), k_Ch7West, out var scarecrowParts);
             BasketProp(scarecrowParts.Hand);

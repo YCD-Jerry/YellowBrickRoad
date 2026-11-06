@@ -149,7 +149,27 @@ namespace YBR.Gameplay
 
         void OnDisable() => s_Party.Remove(this);
 
-        void Start() => SnapToNavMesh();
+        void Start()
+        {
+            SnapToNavMesh();
+            GiveSteps();
+        }
+
+        /// <summary>
+        /// The Scarecrow's straw, the Tin Woodman's joints and the Lion's pads (docs/audio/sfx_gaps_20261106.md, P0 #2). Added here,
+        /// not in every Builder, and only where the scene has the clips, so a scene built before them sounds as it did.
+        /// </summary>
+        void GiveSteps()
+        {
+            if (TryGetComponent<Audio.Footsteps>(out _))
+                return;
+            string lower = name.ToLowerInvariant();
+            string sound = lower.Contains("scarecrow") ? "SFX-120" : lower.Contains("tin") ? "SFX-121" : lower.Contains("lion") ? "SFX-122" : null;
+            if (sound == null || !Audio.AudioDirector.Has(sound))
+                return;
+            bool lion = sound == "SFX-122";
+            gameObject.AddComponent<Audio.Footsteps>().Configure(sound, sound, lion ? 0.9f : 0.62f, lion ? 0.5f : 0.4f);
+        }
 
         /// <summary>
         /// His agent is on and standing on a NavMesh: only then may it be stopped, started or sent anywhere (on the

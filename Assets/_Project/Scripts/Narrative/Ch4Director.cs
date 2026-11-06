@@ -241,7 +241,7 @@ namespace YBR.Narrative
             m_Grade.SetSaturation(Ch1DoorLight.k_OzSaturation);     // the same Oz as Chapter 2: at 0 the big map lost colour at the seam
 
             yield return LocalizationSettings.InitializationOperation;
-            Sound?.SetAmbience(AudioDirector.Ambience.Oz);
+            Sound?.SetAmbience(AudioDirector.Ambience.DeepForest);    // the deep wood (AMB-31); the meadow where the scene has no such clip
             Sound?.SetIndoors(false);
 
             // 4-0 Title and the opening pages.

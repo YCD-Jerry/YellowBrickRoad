@@ -148,6 +148,9 @@ namespace YBR.Audio
         /// <summary>Whether any loaded clip starts with this code (a set made later falls back to an older one when it is missing).</summary>
         public static bool Has(string key) => Instance != null && Instance.HasClip(key);
 
+        /// <summary>`key` where the scene has such a clip, else `fallback`: a new sound replaces an old stand-in only where it has arrived.</summary>
+        public static string Prefer(string key, string fallback) => Has(key) ? key : fallback;
+
         bool HasClip(string prefix)
         {
             foreach (var clip in m_Clips)
