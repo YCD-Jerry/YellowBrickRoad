@@ -265,13 +265,13 @@ namespace YBR.EditorTools
             Solid("Night", map.transform, new Color(0.09f, 0.1f, 0.16f));
             // N-190: Codex's journey paper on a starry night (ART-080) fitted whole, never cropped, never stretched; what the
             // screen has left over is the night behind it.
-            // Behind it a clean night sky (a gradient and a few stars, no paper in it), so the room beside the paper is night and not a flat colour.
-            Picture("Backdrop", map.transform, NightTexturePath());
             var sheet = Stretch(Rect("Sheet", map.transform), Vector2.zero, Vector2.one);
             var fitter = sheet.gameObject.AddComponent<AspectRatioFitter>();
             fitter.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
             fitter.aspectRatio = 1536f / 1024f;
             Picture("Paper", sheet, "UI_MapPaper");
+            // Beside it the sky, hung on the paper's own edges so no seam shows (N-190): the paper picture's edge colour, fading to a plain night.
+            BuildSky(sheet);
             // Every control stays inside the paper's flat middle (x 76..1459, y 90..939 of the 1536 x 1024 picture), taken in by 4%
             // (131..1404 across, 124..905 down). Laid out at 1343 x 824, which is that box in canvas px at 1080p, and scaled to fit it.
             var safe = Rect("Safe", sheet);
@@ -354,37 +354,102 @@ namespace YBR.EditorTools
             Set(menu, "m_MapSettings", settings);
         }
 
-        /// <summary>A clean night sky for beside the paper (N-190): a deep blue gradient with soft stars, drawn once with a fixed seed and kept as an asset.</summary>
-        static string NightTexturePath()
+        /// <summary>
+        /// The sky beside the paper (N-190), two strips hung on the paper's left and right edges, so they meet it whatever the screen's
+        /// shape. Each row takes the paper picture's own edge colour where it touches and fades to the plain night gradient further out.
+        /// </summary>
+        static void BuildSky(RectTransform sheet)
         {
-            string path = $"{ArtFolder}/UI_MapNight.png";
+            string path = SkyTexturePath();
+            for (int side = 0; side < 2; side++)
+            {
+                var strip = Rect(side == 0 ? "SkyLeft" : "SkyRight", sheet);
+                strip.anchorMin = new Vector2(side, 0f);
+                strip.anchorMax = new Vector2(side, 1f);
+                strip.offsetMin = new Vector2(side == 0 ? -k_SkyWidth : 0f, 0f);
+                strip.offsetMax = new Vector2(side == 0 ? 0f : k_SkyWidth, 0f);
+                var image = strip.gameObject.AddComponent<RawImage>();
+                image.texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+                image.uvRect = new Rect(side * 0.5f, 0f, 0.5f, 1f);
+                image.raycastTarget = false;
+            }
+        }
+
+        const float k_SkyWidth = 640f;
+
+        /// <summary>The sky picture: left half for the left strip (paper on its right), right half for the right strip (paper on its left). Drawn once, kept as an asset.</summary>
+        static string SkyTexturePath()
+        {
+            string path = $"{ArtFolder}/UI_MapSky.png";
             if (System.IO.File.Exists(path))
                 return path;
-            const int w = 1600, h = 900;
-            var pixels = new Color[w * h];
+            const int half = 640, h = 1024, blur = 45;
+            var paper = new Texture2D(2, 2, TextureFormat.RGB24, false);
+            ImageConversion.LoadImage(paper, System.IO.File.ReadAllBytes($"{ArtFolder}/UI_MapPaper.png"));
+            var edge = new Color[2, h];
             for (int y = 0; y < h; y++)
             {
-                var row = Color.Lerp(new Color(0.17f, 0.13f, 0.31f), new Color(0.05f, 0.07f, 0.19f), y / (h - 1f));
-                for (int x = 0; x < w; x++)
-                    pixels[y * w + x] = row;
+                int py = Mathf.Clamp(Mathf.RoundToInt(y / (h - 1f) * (paper.height - 1)), 0, paper.height - 1);
+                Color l = Color.black, r = Color.black;
+                for (int k = 0; k < 6; k++)
+                {
+                    l += paper.GetPixel(k, py);
+                    r += paper.GetPixel(paper.width - 1 - k, py);
+                }
+                edge[0, y] = l / 6f;
+                edge[1, y] = r / 6f;
             }
+            Object.DestroyImmediate(paper);
+            // The edge, smoothed down the rows so it does not streak.
+            var soft = new Color[2, h];
+            for (int s = 0; s < 2; s++)
+                for (int y = 0; y < h; y++)
+                {
+                    Color sum = Color.black;
+                    int n = 0;
+                    for (int k = -blur; k <= blur; k++)
+                    {
+                        int yy = Mathf.Clamp(y + k, 0, h - 1);
+                        sum += edge[s, yy];
+                        n++;
+                    }
+                    soft[s, y] = sum / n;
+                }
+            var pixels = new Color[half * 2 * h];
             var random = new System.Random(5);
-            for (int s = 0; s < 230; s++)
+            for (int s = 0; s < 2; s++)
+                for (int y = 0; y < h; y++)
+                {
+                    var night = Color.Lerp(new Color(0.17f, 0.13f, 0.31f), new Color(0.05f, 0.07f, 0.19f), y / (h - 1f));
+                    for (int x = 0; x < half; x++)
+                    {
+                        // 0 at the far edge of the strip, 1 where it touches the paper.
+                        float near = s == 0 ? (x + 0.5f) / half : 1f - (x + 0.5f) / half;
+                        float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((near - 0.3f) / 0.7f));
+                        var c = Color.Lerp(night, soft[s, y], t);
+                        c.a = 1f;
+                        pixels[y * half * 2 + s * half + x] = c;
+                    }
+                }
+            for (int star = 0; star < 120; star++)
             {
-                int cx = random.Next(w), cy = random.Next(h);
-                float size = 0.8f + (float)random.NextDouble() * 1.6f, bright = 0.35f + (float)random.NextDouble() * 0.65f;
+                int s = star % 2, cx = random.Next(half), cy = random.Next(h);
+                float near = s == 0 ? (cx + 0.5f) / half : 1f - (cx + 0.5f) / half;
+                float size = 0.8f + (float)random.NextDouble() * 1.6f, bright = (0.35f + (float)random.NextDouble() * 0.65f) * (1f - Mathf.Clamp01(near * 1.3f));
+                if (bright <= 0.05f)
+                    continue;
                 int reach = Mathf.CeilToInt(size * 3f);
                 for (int dy = -reach; dy <= reach; dy++)
                     for (int dx = -reach; dx <= reach; dx++)
                     {
                         int px = cx + dx, py = cy + dy;
-                        if (px < 0 || py < 0 || px >= w || py >= h)
+                        if (px < 0 || py < 0 || px >= half || py >= h)
                             continue;
-                        float glow = Mathf.Exp(-(dx * dx + dy * dy) / (size * size)) * bright;
-                        pixels[py * w + px] = Color.Lerp(pixels[py * w + px], new Color(1f, 0.94f, 0.78f), glow);
+                        int at = py * half * 2 + s * half + px;
+                        pixels[at] = Color.Lerp(pixels[at], new Color(1f, 0.94f, 0.78f), Mathf.Exp(-(dx * dx + dy * dy) / (size * size)) * bright);
                     }
             }
-            var texture = new Texture2D(w, h, TextureFormat.RGB24, false);
+            var texture = new Texture2D(half * 2, h, TextureFormat.RGB24, false);
             texture.SetPixels(pixels);
             texture.Apply();
             System.IO.File.WriteAllBytes(path, texture.EncodeToPNG());
