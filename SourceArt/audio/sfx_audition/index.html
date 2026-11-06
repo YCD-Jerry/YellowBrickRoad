@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新音效试听</title>
+<style>
+  :root { --bg:#f6f3ec; --card:#fffdf8; --ink:#2b2a27; --mute:#7a766b; --line:#e5dfd0; --accent:#2f7d5b; --accentInk:#fff; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#1d1c19; --card:#262521; --ink:#ece8dc; --mute:#9a9588; --line:#38362f; --accent:#4fb487; --accentInk:#10211a; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 16px 80px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  p.lead { color: var(--mute); margin: 0 0 24px; }
+  h2 { font-size: 18px; margin: 32px 0 10px; }
+  .row { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 8px 0; }
+  .row .top { display:flex; gap:10px; align-items:baseline; flex-wrap:wrap; }
+  .code { font-weight: 650; font-variant-numeric: tabular-nums; }
+  .note { color: var(--mute); font-size: 14px; }
+  .btns { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  button { font: inherit; padding: 8px 14px; min-height: 40px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.on { background: var(--accent); color: var(--accentInk); border-color: var(--accent); }
+  .empty { color: var(--mute); font-size: 14px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>新音效试听</h1>
+  <p class="lead">点一个变体就播，再点一下停。这些声音还没有进游戏里（进游戏要重建场景），这里先听它们本身好不好。听完告诉我哪个不对：太响、太尖、太闷、不像。</p>
+  <div id="app"></div>
+</main>
+<script>
+const app = document.getElementById('app');
+let current = null, currentBtn = null;
+function stop() {
+  if (current) { current.pause(); current = null; }
+  if (currentBtn) { currentBtn.classList.remove('on'); currentBtn = null; }
+}
+function play(url, btn) {
+  const same = currentBtn === btn;
+  stop();
+  if (same) return;
+  const a = new Audio(url);
+  current = a; currentBtn = btn; btn.classList.add('on');
+  a.addEventListener('ended', () => { if (current === a) stop(); });
+  a.play().catch(() => stop());
+}
+fetch('/api/list').then(r => r.json()).then(groups => {
+  for (const g of groups) {
+    const h = document.createElement('h2');
+    h.textContent = g.group;
+    app.appendChild(h);
+    for (const it of g.items) {
+      const row = document.createElement('div');
+      row.className = 'row';
+      const top = document.createElement('div');
+      top.className = 'top';
+      const code = document.createElement('span');
+      code.className = 'code';
+      code.textContent = it.code;
+      const note = document.createElement('span');
+      note.className = 'note';
+      note.textContent = it.note;
+      top.append(code, note);
+      row.appendChild(top);
+      if (!it.files.length) {
+        const e = document.createElement('div');
+        e.className = 'empty';
+        e.textContent = '文件还没有';
+        row.appendChild(e);
+      } else {
+        const b = document.createElement('div');
+        b.className = 'btns';
+        for (const f of it.files) {
+          const btn = document.createElement('button');
+          btn.textContent = f.name.replace(it.code + '_', '').replace(/_/g, ' ');
+          btn.addEventListener('click', () => play(f.url, btn));
+          b.appendChild(btn);
+        }
+        row.appendChild(b);
+      }
+      app.appendChild(row);
+    }
+  }
+}).catch(() => {
+  app.textContent = '读不到列表。请确认 server.py 在运行（start.cmd），并用 http://localhost:8791/ 打开，不要直接双击 html 文件。';
+});
+</script>
+</body>
+</html>
