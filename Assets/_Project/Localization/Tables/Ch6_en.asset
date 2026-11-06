@@ -906,6 +906,16 @@ MonoBehaviour:
     m_Localized: The bed is on the north side of the room.
     m_Metadata:
       m_Items: []
+  - m_Id: 3509179938496512
+    m_Localized: The tailor, needle and thread still in his hand, looked the Scarecrow's
+      old clothes up and down, shook his head, and said not a word.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3509180039159808
+    m_Localized: The old gentleman touched his hat and bowed a little to Dorothy,
+      but his eyes kept going to the Lion, and he said nothing.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

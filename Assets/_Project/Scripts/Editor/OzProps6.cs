@@ -932,13 +932,16 @@ namespace YBR.EditorTools
 
         /// <summary>
         /// The city's people besides the lemonade seller and the child (the user, N-110, plan A: five kinds, one of each, none walking):
-        /// where each stands on the way she passes, and the line F gets from them. Each comes in when its file does (ART-249, ART-251).
+        /// where each stands on the way she passes, and the line F gets from them. Each comes in when its file does (ART-249, ART-251, ART-257, ART-252, ART-253).
         /// </summary>
         static readonly (string model, float x, float z, float yaw, bool male, float height, string hello)[] k_Standers6 =
         {
             ("SK_CitizenF", -3.8f, 22.3f, -90f, false, 1.6f, "ch6_narr_hello_1"),     // the sweet shop's window, the first she meets
             ("SK_Carter", -2.1f, 48.2f, -90f, true, 1.78f, "ch6_narr_hello_5"),          // his handcart, past the lemonade
             ("SK_HatSeller", 9.7f, 62.5f, 50f, true, 1.85f, "ch6_narr_hello_3"),       // his hats, before the palace
+            ("SK_Tailor", 3.35f, 29.6f, -120f, true, 1.7f, "ch6_narr_hello_6"),         // at his clothes shop's door, turned to the street (ART-257)
+            ("SK_OldGentleman", -3.6f, 41.2f, 120f, true, 1.68f, "ch6_narr_hello_7"),   // by the bench past the fountain (ART-252)
+            ("SK_FineLady", 3.4f, 31.7f, 70f, false, 1.66f, "ch6_narr_hello_2"),       // at the clothes shop's window, the tailor beside her (ART-253)
         };
 
         /// <summary>A sound that loops in one place in the street, gone by <paramref name="far"/> metres; nothing till its file is in. At the player's SFX level.</summary>
@@ -1110,7 +1113,7 @@ namespace YBR.EditorTools
                 for (float x = -0.5f; x <= 0f; x += 0.25f)
                     Slab("Cup", cart, new Vector3(x, 1.0f, 0.2f), new Vector3(0.1f, 0.2f, 0.1f), "Ch6_Lemonade").layer = k_HouseLayer;
             }
-            var seller = WithFigure6(Person6("EC_LemonadeSeller", furniture, OnStreet6(4.2f, 40f), -90f, 1.7f, "Ch6_GreenCloth", false), "Citizen/SK_CitizenM", 1.7f);
+            var seller = WithFigure6(Person6("EC_LemonadeSeller", furniture, OnStreet6(4.2f, 40f), -90f, 1.65f, "Ch6_GreenCloth", false), "Citizen/SK_LemonadeSeller", 1.65f); // his own model, apron in front (ART-247)
             var child = WithFigure6(Person6("EC_Child", furniture, OnStreet6(2.2f, 40.4f), 90f, 1.38f, "Ch6_GreenCloth", false), "Citizen/SK_Boy", 1.38f); // the boy (ART-256), eleven, 1.38 m
             var handcart = StoneProp("EC_Handcart", furniture, OnStreet6(-3.8f, 48.2f), 0f, new Vector3(1.4f, 0.6f, 0.8f), "Ch6_Wood");
             foreach (float x in new[] { -0.5f, 0.5f })

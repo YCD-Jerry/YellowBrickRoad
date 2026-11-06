@@ -763,6 +763,14 @@ MonoBehaviour:
     m_Key: ch6_hint_bed
     m_Metadata:
       m_Items: []
+  - m_Id: 3509179938496512
+    m_Key: ch6_narr_hello_6
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3509180039159808
+    m_Key: ch6_narr_hello_7
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

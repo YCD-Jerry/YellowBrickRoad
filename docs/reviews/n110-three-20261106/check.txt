@@ -1,0 +1,8 @@
+people 7
+EC_Stander_M at (-3.60, 0.14, 41.20) top 1.84 mesh tripo_node_4f05afd9 overlaps []
+EC_Stander_M at (3.35, 0.14, 29.60) top 1.92 mesh tripo_node_8d252131 overlaps []
+EC_Stander_F at (-3.80, 0.14, 22.30) top 1.83 mesh tripo_node_a1c3cbea overlaps [EC_Shop_Sweets]
+EC_LemonadeSeller at (4.20, 0.14, 40.00) top 1.79 mesh tripo_node_81c01781 overlaps [EC_LemonadeCart]
+EC_Stander_M at (-2.10, 0.14, 48.20) top 1.95 mesh tripo_node_560515bd overlaps []
+EC_Stander_M at (9.70, 0.14, 62.50) top 2.01 mesh tripo_node_62fb48ee overlaps []
+EC_Stander_F at (3.40, 0.14, 31.70) top 1.80 mesh tripo_node_0d40b12a overlaps []
