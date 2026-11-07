@@ -3717,6 +3717,7 @@ The Emerald City's throne room exactly as in concept/ref/ART-354/ART-354_ref_roo
 ```
 
 ### [ART-355] 第八章：N8_Shoes 往上连续扩图，接满天星空（N-250，共 5 张：355a–355e）
+- 状态：355e、355f **拼进去了**（2026-11-08，美术流水线）。长图 1536×4140，6 张，五处接缝放大看不出来，越往上越暗，最上面一屏是暗夜细星，能放字。为了让最下面 1024 px 和 N8_Shoes 一模一样，`N8_Shoes.png` 换成了长图最下面那一屏（只有最上面 300 行天空换成了拼接过渡后的同一片天，平均差 5.7，下面逐像素不变），存为 `concept/ART-355_ch8_N8_Shoes_matched.png`。放进 Assets 等用户退出 Play。
 - 状态：355b v2、355c、355d **拼进去了**（2026-11-08，美术流水线）：355c/d 是在旧 355b v1 上画的，但对齐后在天空里 300 px 软过渡，三处接缝放大看都看不出来；一张比一张暗（晚霞 → 紫 → 深蓝 → 近黑的深蓝）。长图现在 1536×2952。星星还稀，355e 下单：满天星，最上面一屏留给致谢。
 - 状态：355a **通过**（2026-11-07，美术流水线）：Codex 没有逐像素复制下沿，是重画的，所以本地对齐后在天空里 300 px 软过渡拼接（`_wip/n85/stitch_up.py`），接缝看不出来。目前长图 1536×1608：`concept/ART-355_ch8_shoes_to_stars_long.png`。355b 已下单，底图是长图最上面一屏 `ref/ART-355/ART-355_ref_top_so_far_b.png`。
 - 状态：第八章（2026-11-07）：拼好的长图放 `Assets/_Project/Art/Narration/N8_Shoes_Tall.png`，最下面 1024 px 和 N8_Shoes 一模一样；最上面一屏留空（只有星空，不放亮星团、银河中心），给致谢的字。5 张拼完约 1536×4440。
@@ -3760,4 +3761,13 @@ This is image 2 of 5 in a series that extends one picture straight upwards, so a
 
 ```text
 This is image 5 in a series that extends one picture straight upwards, so a camera can rise from a desert sunset into a starry night and end on the closing credits. 1536x1024, no text, no borders. Start from concept/ref/ART-355/ART-355_ref_top_so_far_e.png: the BOTTOM third of the new image (y 683 to 1024) continues exactly from the TOP third (y 0 to 341) of that image, the same deep blue night sky, so they can be joined. Above it the sky becomes the full starry night: deep navy turning almost black at the top, MANY stars, small and large, some softly twinkling, the faint band of the Milky Way crossing diagonally through the middle of the image, a few very bright stars. The top third (y 0 to 340) stays calm and even (dark sky and fine small stars only, no bright clusters, no Milky Way core) because the credits will be written over it. No ground, no moon, no clouds, no people, no text. Same rendering as the reference.
+```
+
+### [ART-356] 字图：感谢游玩 / Thank You for Playing（结尾星空顶上，总指挥令）
+- 状态：已下单（2026-11-08，美术流水线）。致谢名单用 UI 字体，不出字图。
+- 输入（`concept/ref/ART-356/`）：`_ref_style_home_again_en.png`、`_ref_style_next_day_zh/en.png`（同一套翡翠金边），`_ref_starry_top.png`（字要放在这片星空上）。
+- 输出：`concept/lettering/LT_thanks_zh_v1.png`、`LT_thanks_en_v1.png`，透明底。通过后裁好、缩到中文约 1300 宽、英文约 1500 宽，放 `Assets/_Project/Art/UI/Lettering/LT_thanks_zh.png`、`_en.png`，交第八章。
+
+```text
+Two lettering images, each a transparent PNG (real alpha, no background), the words alone, in exactly the style of our title lettering concept/ref/ART-356/ART-356_ref_style_home_again_en.png and _ref_style_next_day_zh.png / _en.png: faceted emerald-green letters with a thin gold edge and a soft gold rim light, the same weight and finish. 1) Chinese 「感谢游玩」, four characters in one line, about 1700x440 px. 2) English "Thank You for Playing", one line, about 2000x380 px. Calm and warm rather than bouncy: the words sit level, a few tiny gold sparkles at the ends. They will be shown over a dark starry night sky (_ref_starry_top.png), so keep a soft gold glow round the letters that reads on dark blue, but no wide haze. Spelling exactly as given, nothing else written. Save as concept/lettering/LT_thanks_zh_v1.png and concept/lettering/LT_thanks_en_v1.png.
 ```
