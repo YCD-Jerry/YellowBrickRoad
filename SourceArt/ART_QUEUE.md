@@ -3529,3 +3529,57 @@ A brand-new journey-map backdrop, 2400x1600 PNG (3:2), no text. In the exact cen
 ```text
 Four separate transparent PNGs (alpha), each a single object, no background, no shadow, no ground, no text, in the soft storybook rendering and warm light of the copper pot in concept/ref/ART-331/ART-331_ref_style_pot.png, the same finish and detail, slightly worn, believable, not cartoonish. 1) An old galvanised tin rubbish bin with two raised bands and a rolled rim, seen from the front and a little above so the oval mouth shows; delivered as two pixel-aligned layers on the same 1000x1300 canvas: BACK = only the inside wall and back half of the rim (darker), FRONT = the outside of the bin and the front half of the rim; together they make one bin with room for a sack between them. 2) A full coarse hessian rubbish sack, dull olive or earth brown, tied at the top in a knot pointing up, lumpy with folds, 800x1100. 3) An old broom, long plain wooden handle, bound straw head at the bottom, seen from above at a slight angle as if lying on the floor, upright in the frame, 600x1600. 4) An old tin dustpan seen from straight above, its open edge to the left and a short handle at the back, 900x1000.
 ```
+
+### [ART-335] 第八章旁白 v3：N8_ByeTin（N-222，去掉屏风）
+- 状态：已下单（2026-11-07，美术流水线，总指挥令第十一轮）。
+- 输入：`concept/ref/ART-335/`。
+- 输出：`concept/ART-335_ch8_byetin_v1.png`，1536×1024。通过后同路径覆盖 `Art/Narration/N8_ByeTin.png`。
+
+```text
+Edit concept/ref/ART-335/ART-335_ref_start_ART-316_v2.png and keep everything about Dorothy and the Tin Woodman exactly as they are (pose, faces, clothes, size, position, light). Change only the background: remove the tall gold-framed green folding screen behind them completely. The screen was knocked over long ago, so it must not stand anywhere in the picture, and no panel of it may show. In its place paint the throne room wall exactly as in concept/ref/ART-335/ART-335_ref_room_without_screen.png: green wall with tall stained-glass windows, glowing emerald crystals on pale pedestals, the row of small emerald diamonds, the green and gold floor continuing behind them. 1536x1024, no text, no borders. Layout: faces above y 550, feet above y 670, only floor or ground below y 690, because the caption covers the lower part; head tops below y 90. From L. Frank Baum's 1900 book, not the 1939 film and not any other film: Dorothy has short curly auburn hair gathered at the nape, a blue and white gingham dress and a pink sunbonnet; no bows or ribbons in her hair, no braids, no ruby slippers, no spectacles on anyone. 
+```
+
+### [ART-336] 第八章旁白 v3：N8_ByeGlinda（N-222，去掉屏风）
+- 状态：已下单（2026-11-07，美术流水线，总指挥令第十一轮）。
+- 输入：`concept/ref/ART-336/`。
+- 输出：`concept/ART-336_ch8_byeglinda_v1.png`，1536×1024。通过后同路径覆盖 `Art/Narration/N8_ByeGlinda.png`。
+
+```text
+Edit concept/ref/ART-336/ART-336_ref_start_ART-318_v2.png and keep Dorothy and Glinda exactly as they are (pose, faces, clothes, size, position, light; Glinda exactly her model, see _ref_glinda_model.jpg: long red curls, a plain pure white long-sleeved gown, no crown, no wand, no pink). Change only the background: remove the tall gold-framed green panels with pointed arches behind them; that is the folding screen, which was knocked over long ago, so no panel of it may stand anywhere in the picture. In its place paint the throne room wall exactly as in concept/ref/ART-336/ART-336_ref_room_without_screen.png: green wall, tall stained-glass windows, glowing emerald crystals on pale pedestals, the row of small emerald diamonds, the green and gold floor continuing behind them. 1536x1024, no text, no borders. Layout: faces above y 550, feet above y 670, only floor or ground below y 690, because the caption covers the lower part; head tops below y 90. From L. Frank Baum's 1900 book, not the 1939 film and not any other film: Dorothy has short curly auburn hair gathered at the nape, a blue and white gingham dress and a pink sunbonnet; no bows or ribbons in her hair, no braids, no ruby slippers, no spectacles on anyone. 
+```
+
+### [ART-337] 第八章旁白 v3：N8_TotoUp（N-223，多萝西的脚陷进地里）
+- 状态：已下单（2026-11-07，美术流水线，总指挥令第十一轮）。
+- 输入：`concept/ref/ART-337/`。
+- 输出：`concept/ART-337_ch8_totoup_v1.png`，1536×1024。通过后同路径覆盖 `Art/Narration/N8_TotoUp.png`。
+
+```text
+Edit concept/ref/ART-337/ART-337_ref_start_ART-319_v2.png. Keep the room, the light, the Scarecrow, the Tin Woodman, the Lion and Glinda exactly as they are. Fix Dorothy: in the old picture her dress ends at the floor and her feet are not there, so she looks sunk into the floor (see _ref_user_screenshot_feet_sunk.jpg). Redraw her lower half so she stands ON the floor: the hem of her gingham dress ends at mid-calf, below it white stockings and her two silver shoes (bright cool silver metal, clearly not white, not red), both soles flat on the floor, with a soft contact shadow under each shoe. Her size stays about the same; all feet, hers and everyone's, above y 670. No folding screen anywhere in the background. 1536x1024, no text, no borders. Layout: faces above y 550, feet above y 670, only floor or ground below y 690, because the caption covers the lower part; head tops below y 90. From L. Frank Baum's 1900 book, not the 1939 film and not any other film: Dorothy has short curly auburn hair gathered at the nape, a blue and white gingham dress and a pink sunbonnet; no bows or ribbons in her hair, no braids, no ruby slippers, no spectacles on anyone. 
+```
+
+### [ART-338] 第八章旁白 v3：N8_HugEm（N-224，两人飘在空中）
+- 状态：已下单（2026-11-07，美术流水线，总指挥令第十一轮）。
+- 输入：`concept/ref/ART-338/`。
+- 输出：`concept/ART-338_ch8_hugem_v1.png`，1536×1024。通过后同路径覆盖 `Art/Narration/N8_HugEm.png`。
+
+```text
+Start from concept/ref/ART-338/ART-338_ref_start_ART-320_v2n.png: keep Aunt Em, Dorothy and Toto exactly as they look (faces, clothes, hair, the hug and the kiss), the evening light and the farmhouse (as in _ref_game_house.png). Fix what is wrong: they hang in the air in front of the house's brick footing instead of standing on the ground (see _ref_user_screenshot_floating.jpg). Set the house further back so that a strip of the dry farmyard shows between the house and them, and stand Aunt Em and Dorothy on that ground, in front of the house: Aunt Em's two shoes flat on the earth, Dorothy on tiptoe in her stockings (she lost her silver shoes) with at least one foot on the earth, a soft shadow on the ground under both of them and under Toto, who jumps about at their feet. The ground they stand on is at y 600 to 670; below it only more farmyard. 1536x1024, no text, no borders. Layout: faces above y 550, feet above y 670, only floor or ground below y 690, because the caption covers the lower part; head tops below y 90. From L. Frank Baum's 1900 book, not the 1939 film and not any other film: Dorothy has short curly auburn hair gathered at the nape, a blue and white gingham dress and a pink sunbonnet; no bows or ribbons in her hair, no braids, no ruby slippers, no spectacles on anyone. 
+```
+
+### [ART-339] 第八章旁白 v2：结局 1，稻草人治理翡翠城（N-226，人物照模型）
+- 状态：已下单（2026-11-07，美术流水线，总指挥令第十一轮）。
+- 输入：`concept/ref/ART-339/`。
+- 输出：`concept/ART-339_ch8_epi_scarecrow_v1.png`，1536×1024。通过后同路径覆盖 `Art/Narration/N8_Scarecrow.png`。
+
+```text
+The throne room of the Emerald City exactly as in the game screenshot concept/ref/ART-339/ART-339_ref_game_throne_room.png, in the same rendering as the game, a clean sharp high-resolution version of it, no more saturated than the screenshot. No folding screen anywhere (it was knocked over long ago). The Scarecrow sits on the great green throne, proud and kind. He is exactly his model (_ref_Scarecrow_model.png, face _ref_Scarecrow_face.png): a pale cloth sack face with simple painted eyes and mouth and an orange triangle nose, a tall blue pointed hat with a floppy tip tied with rope, straw hair, a blue patched shirt and trousers with straw at the cuffs, rope belt, brown boots; not a human face, no red clown nose. Round him the people of the city cheer, exactly like the models _ref_CitizenM_model.png and _ref_CitizenF_model.png (green-tinged skin, plain dark green Victorian coats, waistcoats, long skirts and bonnets; no big feathered hats, no top hats, no Irish look) and two or three soldiers exactly like _ref_Soldier_model.png (long green beard, green tunic with gold buttons, tall green shako with a gold badge, a rifle on the back; no plumes, no spears). Vary their faces and ages. No Dorothy. Warm, festive. _ref_old_page_wrong.jpg is the old page that got the people wrong. 1536x1024, no text, no borders. Layout: faces above y 550, feet above y 670, only floor or ground below y 690, because the caption covers the lower part; head tops below y 90. Every character must look exactly like their 3D game model in the _model reference renders (N-200): same face, same clothes, same colours, same proportions; do not invent a new look for anyone. 
+```
+
+### [ART-340] 第八章旁白 v3：结局 2，铁皮人和温基人（N-227，人物照模型、温基人各不相同、不要城堡）
+- 状态：已下单（2026-11-07，美术流水线，总指挥令第十一轮）。
+- 输入：`concept/ref/ART-340/`。
+- 输出：`concept/ART-340_ch8_epi_tin_v1.png`，1536×1024。通过后同路径覆盖 `Art/Narration/N8_Tin.png`。
+
+```text
+Sunny yellow country of the West: a dirt road through yellow meadows with flowers and a few trees, warm light, in the same rendering and colours as the old page _ref_old_page_wrong.jpg but without any castle, palace, towers or big buildings anywhere; only open country, trees and sky behind them. The Tin Woodman walks among the Winkies with one hand on his breast where his heart is. He is exactly his model (_ref_TinWoodman_model.png, face _ref_TinWoodman_face.png): a simple cylinder tin body with rivets, a funnel hat with a little ring handle, round bolt ears, a triangular nose, a simple painted smile, plain tube arms and legs with round joints; freshly polished so he shines silver, but the same shape; no armour plates, no human face. The Winkies wear the clothes of their model _ref_Winkie_model.png (yellow patched tunic and trousers, a yellow soft cap, brown shoes), but every Winkie is a different person: different faces, builds and ages: a stout old man, a thin young lad, a woman with grey hair, a small girl, a bald man with a beard, a tall man, a plump woman. No two alike, no crowd of copies. Six to eight of them, glad, gathering round him. No Dorothy. 1536x1024, no text, no borders. Layout: faces above y 550, feet above y 670, only floor or ground below y 690, because the caption covers the lower part; head tops below y 90. Every character must look exactly like their 3D game model in the _model reference renders (N-200): same face, same clothes, same colours, same proportions; do not invent a new look for anyone. 
+```
