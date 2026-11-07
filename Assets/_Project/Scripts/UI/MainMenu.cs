@@ -291,6 +291,7 @@ namespace YBR.UI
                 if (has)
                     done++;
                 ShowAchievementRow(i, has || GameSettings.DeveloperMode);
+                StyleAchievementLine(i);
                 ShowEmeraldOnRow(i, has);
                 m_AchievementRows[i].alpha = has ? 1f : 0.38f;     // not earned: the whole row greyed
             }
@@ -445,6 +446,29 @@ namespace YBR.UI
         /// A player sees only which chapter an achievement belongs to until it is earned: no name, no line (G-1). The row's
         /// fixed label steps aside first, or its Start could put the name back after this.
         /// </summary>
+        /// <summary>
+        /// The line under a name stays on one line (N-218): a long English line gets smaller rather than a second line that runs into the
+        /// next row. Done here, so no scene needs rebuilding for it.
+        /// </summary>
+        void StyleAchievementLine(int row)
+        {
+            if (row >= m_AchievementLines.Length || m_AchievementLines[row] == null)
+                return;
+            var label = m_AchievementLines[row];
+            if (label.transform.parent is RectTransform box && box.name == "Line")
+            {
+                box.anchoredPosition = new Vector2(370f, -62f);
+                box.sizeDelta = new Vector2(740f, 36f);
+            }
+            var text = label.Text;
+            text.alignment = TextAlignmentOptions.MidlineLeft;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.enableAutoSizing = true;
+            text.fontSizeMax = 22f;
+            text.fontSizeMin = 17f;
+            text.fontSize = 22f;
+        }
+
         void ShowAchievementRow(int row, bool reveal)
         {
             var entry = System.Array.Find(Achievements.All, e => e.Id == m_AchievementIds[row]);

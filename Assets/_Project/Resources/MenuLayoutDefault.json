@@ -299,7 +299,7 @@
     "leftX": 450,
     "rightX": 1350,
     "firstY": 236,
-    "rowStep": 100,
+    "rowStep": 90,
     "stonesY": 940,
     "stonesStep": 84,
     "closeFromTop": 76,
