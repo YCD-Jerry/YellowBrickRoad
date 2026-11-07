@@ -3649,6 +3649,7 @@ A sunny storybook illustration, 1536x1024, no text, no borders. A dirt road thro
 ```
 
 ### [ART-349] 第七章做工：扫地的垃圾素材表（N-230，取代灰堆）
+- 状态：**通过 v1**（2026-11-07，美术流水线）：枯叶 4 种、纸团 3 个、碎布 2 块、苹果核、橙皮、木屑 2 堆、断枝，都是真东西。两根现代弯头吸管（1900 年没有）不用，切的时候去掉了。本地去掉了 alpha 30 以下的雾（`ART-349_ch7_sweep_rubbish_v1n.png`），切成 14 块：`concept/ART-349_pieces/rubbish_01..14.png`。交第七章。
 - 状态：已下单（2026-11-07，美术流水线，总指挥令第十二轮）。排在 ART-340、341–344 后面。
 - 原话：用户：「那个扫垃圾可以把那些垃圾，像是实际的枯叶子啊、纸团啊或者其他垃圾，不要再现在这样灰色的了。」
 - 输入（`concept/ref/ART-349/`）：`_ref_floor_bg.png` 是扫地界面的地面（俯视的石板），`_ref_screen_now.png` 是现在的界面（灰点要换掉），`_ref_broom.png` 是扫帚。
@@ -3659,6 +3660,7 @@ A transparent PNG asset sheet (real alpha, nothing but the items on it, no floor
 ```
 
 ### [ART-350] 第七章做工：添柴用的火炉正面 2D 图，火分四档（N-231）
+- 状态：**通过 v1**（2026-11-07，美术流水线）：没生火的炉膛正面（铜锅照 ART-321），四档火（余烬、小、中、旺），三根各不相同的带皮劈柴。去雾门槛用 12（保住火焰的软边），`ART-350_ch7_stove_v1n.png`，切成 8 块：`concept/ART-350_pieces/stove_01..08.png`（01 炉膛，02 小火，03 余烬，04 中火，05 旺火，06–08 柴）。交第七章。
 - 状态：加了三根柴（2026-11-07，第七章要的）：ART-345 并入这张，左下三根各不相同的带皮劈柴，各自分开 64 px。
 - 状态：已下单（2026-11-07，美术流水线，总指挥令第十二轮）。排在 ART-340、341–344 后面。
 - 原话：用户：「那个天（添）火的话，中间可以有一个，就把火炉的那个 2D 形象放在中间。」
@@ -3670,6 +3672,7 @@ Two things in one 1536x1024 transparent PNG (real alpha, no background, no text)
 ```
 
 ### [ART-351] 字图：第二天 / The Next Day（N-241）
+- 状态：**通过 v1**（2026-11-07，美术流水线）：字写对了，翡翠加金边，和“回家 / Home Again”一套。去掉 alpha 8 以下的雾（保住外发光）、裁到字，缩到中文 1300×428、英文 1500×381：`concept/lettering/LT_next_day_zh.png`、`_en.png`。已拿锁放进 `Assets/_Project/Art/UI/Lettering/`。
 - 状态：第八章（2026-11-07）：通过后放 `Assets/_Project/Art/UI/Lettering/LT_next_day_zh.png`、`LT_next_day_en.png`；黑底居中、按原图 0.6 倍显示。
 - 状态：已下单（2026-11-07，美术流水线，总指挥令第十二轮）。排在 ART-340、341–344 后面。
 - 原话：总指挥：照那种旁白卡（时间跳转卡）的味道，画我们自己的字图，不照搬任何现成的卡；和章节字图同一套。
@@ -3681,6 +3684,7 @@ Two lettering images, each a transparent PNG (real alpha, no background), the wo
 ```
 
 ### [ART-352] 第七章旁白：飞猴来了（N7_MonkeysCome，N-238）
+- 状态：**通过 v1**（2026-11-07，美术流水线）：N7_Lost 那片草原；多萝西戴金帽（金圆顶、红宝石），银鞋，赤褐发；飞猴照模型，猴王跪着；四个伙伴和托托都在。脚约 y 550。已拿锁放进 `Assets/_Project/Art/Narration/N7_MonkeysCome.png`。
 - 状态：已下单（2026-11-07，美术流水线，第七章要的）。排在 340、341–344 后面，和 349–351 同一批。
 - 输入（`concept/ref/ART-352/`）：地方照 `_ref_place_N7_Lost.png`，画风照 `_ref_style_N7_Smith.png`；人物照 `_ref_cast.png`；金帽照 `_ref_dorothy_golden_cap.png`；飞猴照 `_ref_WingedMonkey_model.png`（Tripo 模型渲染）。
 - 输出：`concept/ART-352_ch7_monkeys_come_v1.png`，1536×1024。通过后放 `Art/Narration/N7_MonkeysCome.png`，告诉第七章重建。
@@ -3690,6 +3694,7 @@ Same place, light, colours and rendering as concept/ref/ART-352/ART-352_ref_plac
 ```
 
 ### [ART-353] 第七章旁白：飞往翡翠城（N7_Fly，N-238）
+- 状态：**退回 v2**（2026-11-07，美术流水线）：画面好，但狮子和铁皮人各画了两个（左右各一）。v2 以 v1 为输入，每个人只出现一次：中间两只猴抬多萝西（抱托托）照 v1 不动；左边一只猴抬稻草人；左下两只猴一起抬铁皮人；右边两只猴一起抬狮子；删掉多出来的那只狮子和那个铁皮人。输出 `concept/ART-353_ch7_fly_v2.png`。
 - 状态：已下单（2026-11-07，美术流水线，第七章要的）。排在 340、341–344 后面，和 349–351 同一批。
 - 输入（`concept/ref/ART-353/`）：地方照 `_ref_place_N7_Lost.png`，画风照 `_ref_style_N7_Smith.png`；人物照 `_ref_cast.png`；金帽照 `_ref_dorothy_golden_cap.png`；飞猴照 `_ref_WingedMonkey_model.png`（Tripo 模型渲染）。
 - 输出：`concept/ART-353_ch7_fly_v1.png`，1536×1024。通过后放 `Art/Narration/N7_Fly.png`，告诉第七章重建。
@@ -3699,6 +3704,7 @@ Same place, light, colours and rendering as concept/ref/ART-353/ART-353_ref_plac
 ```
 
 ### [ART-354] 第八章旁白：敲三下鞋跟（N8_Heels，N-246）
+- 状态：**退回 v2**（2026-11-07，美术流水线）：多萝西、托托、银光、王座厅都对，但葛琳达旁边多画了一个电影式的粉裙、金发、王冠、魔杖的人，必须去掉（原著不照 1939 电影）。另外多萝西的鞋到 y 680，要整体略缩小上移，脚在 y 650 以上。v2 以 v1 为输入，其余不动。输出 `concept/ART-354_ch8_heels_v2.png`。
 - 状态：第八章（2026-11-07）：字幕键 `ch8_page_heels`，原著 XXIII（She clapped the heels of her shoes together three times…）。放 `Assets/_Project/Art/Narration/N8_Heels.png`，第八章重建。
 - 状态：已下单（2026-11-07，美术流水线，总指挥令，用户确认缺这张）。
 - 输入（`concept/ref/ART-354/`）：`_ref_dorothy_toto_room.png`（ART-337，多萝西抱托托、房间、光线都对）、`_ref_dorothy_close.png`（ART-336 v2，多萝西近一点的样子）、`_ref_room_no_screen.png`（没有屏风的王座厅）。
@@ -3709,6 +3715,7 @@ The Emerald City's throne room exactly as in concept/ref/ART-354/ART-354_ref_roo
 ```
 
 ### [ART-355] 第八章：N8_Shoes 往上连续扩图，接满天星空（N-250，共 5 张：355a–355e）
+- 状态：355a **通过**（2026-11-07，美术流水线）：Codex 没有逐像素复制下沿，是重画的，所以本地对齐后在天空里 300 px 软过渡拼接（`_wip/n85/stitch_up.py`），接缝看不出来。目前长图 1536×1608：`concept/ART-355_ch8_shoes_to_stars_long.png`。355b 已下单，底图是长图最上面一屏 `ref/ART-355/ART-355_ref_top_so_far_b.png`。
 - 状态：第八章（2026-11-07）：拼好的长图放 `Assets/_Project/Art/Narration/N8_Shoes_Tall.png`，最下面 1024 px 和 N8_Shoes 一模一样；最上面一屏留空（只有星空，不放亮星团、银河中心），给致谢的字。5 张拼完约 1536×4440。
 - 状态：已下单 355a（2026-11-07，美术流水线，总指挥令）。一张一张来：每张交了我先审、在本地拼好，再下下一张，下一张拿上一张作参考。
 - 用户原话：「让 ChatGPT 向上扩图，并且要告诉他要连扩很多张。」用途：最后一张旁白图（N8_Shoes，沙漠里只剩银鞋）消失时镜头一路往上移到星空，接致谢。
@@ -3736,4 +3743,10 @@ A transparent PNG (real alpha, nothing but the items, no background, no frame, n
 
 ```text
 A transparent PNG (real alpha, nothing but the items, no background, no frame, no text, no labels), 1536x1024. Every item separate, with at least 64 px of empty transparent space round each; clean edges, no faint haze of half-transparent pixels. Small UI pieces for a storybook game's chore screens, in the style of the row of copper beads at the bottom of the mock-ups in concept/ref/ART-348/: 1) one round copper bead LIT: polished warm copper glowing amber from within, a soft warm halo, about 96 px; 2) the same bead DARK: unlit dull dark copper, no glow, same size and shape; 3) a 'done' mark, about 360 px wide, no letters or words: a round polished copper medallion with a raised check mark in its middle, a thin gold rim and a few small warm sparkles round it. Rendering exactly like concept/ART-321_ch7_pot_clean_v1.png: a crisp high-resolution version of the game's soft 3D render, warm light from the upper left, no watercolour paper, no outlines, no cartoon flat colour. 
+```
+
+#### ART-355b 提示词（连续扩图第 2 张）
+
+```text
+This is image 2 of 5 in a series that extends one picture straight upwards, so a camera can rise from a desert sunset into a starry night. 1536x1024, no text, no borders. Start from concept/ref/ART-355/ART-355_ref_top_so_far_b.png: the BOTTOM third of the new image (y 683 to 1024) continues exactly from the TOP third (y 0 to 341) of that image, the same sky, clouds and colours, so they can be joined. Above it, keep painting the sky upwards and make it clearly DARKER going up: from that violet into deep twilight blue, the wispy clouds thinning out and fading away, more small stars appearing, a few brighter ones. The top of the image is a deep evening blue, darker than anything below it. No ground, no moon, no people, no text. Same rendering as the reference.
 ```
