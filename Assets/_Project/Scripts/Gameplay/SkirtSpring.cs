@@ -58,6 +58,7 @@ namespace YBR.Gameplay
         const float k_SwayMax = 0.35f;
         const float k_SlimLegs = 0.65f;          // N-143: the leg radii below are Dorothy's; the maid's legs are this much thinner, and the full size blew her skirt out at the hips
         const float k_MaidSwing = 0.6f;          // and in a dress to her shoes she takes shorter steps
+        const float k_GlindaLegs = 0.55f;        // N-221: Glinda's close gown sits 7-9 cm from her thigh bones; Dorothy's 12 cm pushed its front out 13 cm when she stood
         const float k_LongestStep = 1f / 15f;    // s: the spring is stable up to here (below 15 fps, or skipping, the cloth just goes where it belongs)
         const float k_Teleport = 0.5f;           // m the hips move in one frame: she was put somewhere, she didn't walk there
 
@@ -177,6 +178,8 @@ namespace YBR.Gameplay
                     if (Application.isPlaying && GetComponent<ShortSteps>() == null)
                         gameObject.AddComponent<ShortSteps>().Swing = k_MaidSwing;
                 }
+                else if (m_Animator.avatar != null && m_Animator.avatar.name.StartsWith("SK_Glinda"))
+                    m_LegScale = k_GlindaLegs;
                 InitChains();
                 return;
             }
