@@ -10,7 +10,7 @@ namespace YBR.EditorTools
 
         /// <summary>
         /// N-234: the Witch's eye beam as light, not a box. From her eye a ribbon widening along its length, soft across, bright at the start and fading at the far
-        /// end (a wide pale silver-blue glow with a narrow white core inside it, cool against the yellow stone so it reads in the sun), dust motes drifting in it, and a warm spot with a small light where it lands. WitchBoss turns
+        /// end (a wide pale silver-blue glow with a narrow white core inside it, cool against the yellow stone so it reads in the sun), dust motes drifting in it, and a bright pale spot where it lands. WitchBoss turns
         /// the ribbon flat to the camera each frame and scales it (x the width, z the length); the spot is set apart from it. No colliders: it is light.
         /// </summary>
         static GameObject Ch7EyeBeam(Transform castle, out GameObject spot)
@@ -19,7 +19,7 @@ namespace YBR.EditorTools
             var shaft = BeamTexture("Ch7_EyeBeamShaft", 64, 256, (u, v) =>
             {
                 float across = Mathf.Exp(-Mathf.Pow((u - 0.5f) / 0.22f, 2f));
-                float along = Mathf.SmoothStep(0f, 1f, v / 0.04f) * (1f - Mathf.SmoothStep(0.7f, 1f, v));
+                float along = 1f - Mathf.SmoothStep(0.7f, 1f, v);
                 return across * along * Mathf.Lerp(1f, 0.55f, v);
             });
             var round = BeamTexture("Ch7_EyeBeamSpot", 128, 128, (u, v) =>
@@ -53,13 +53,13 @@ namespace YBR.EditorTools
             main.loop = true;
             main.startLifetime = new ParticleSystem.MinMaxCurve(0.8f, 1.6f);
             main.startSpeed = 0f;
-            main.startSize = new ParticleSystem.MinMaxCurve(0.025f, 0.06f);
-            main.startColor = new Color(0.8f, 0.92f, 1f, 0.9f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.035f, 0.09f);
+            main.startColor = new Color(0.9f, 0.97f, 1f, 1f);
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             main.scalingMode = ParticleSystemScalingMode.Shape;
-            main.maxParticles = 160;
+            main.maxParticles = 300;
             var emission = motes.emission;
-            emission.rateOverTime = 70f;
+            emission.rateOverTime = 130f;
             var shape = motes.shape;
             shape.shapeType = ParticleSystemShapeType.Box;
             shape.position = new Vector3(0f, 0f, 0.5f);
@@ -79,29 +79,43 @@ namespace YBR.EditorTools
             moteRenderer.shadowCastingMode = ShadowCastingMode.Off;
             beam.SetActive(false);
 
-            // Where it lands: a soft pale disc on the floor or wall and a little light.
+            // Where it lands: a soft pale disc on the floor or wall.
             spot = GameObject.CreatePrimitive(PrimitiveType.Quad);
             spot.name = "EyeBeamSpot";
             spot.layer = k_IgnoreRaycastLayer;
             Object.DestroyImmediate(spot.GetComponent<Collider>());
             spot.transform.SetParent(castle);
             var spotRenderer = spot.GetComponent<MeshRenderer>();
-            spotRenderer.sharedMaterial = Additive("Ch7_EyeBeamSpot", round, new Color(0.7f, 0.88f, 1f, 0.95f));
+            spotRenderer.sharedMaterial = Additive("Ch7_EyeBeamSpot", round, new Color(0.85f, 0.95f, 1f, 1f));
             spotRenderer.shadowCastingMode = ShadowCastingMode.Off;
-            var glow = new GameObject("Light") { layer = k_IgnoreRaycastLayer };
-            glow.transform.SetParent(spot.transform, false);
-            glow.transform.localPosition = new Vector3(0f, 0f, -0.15f);
-            var light = glow.AddComponent<Light>();
-            light.type = LightType.Point;
-            light.color = new Color(0.7f, 0.86f, 1f);
-            light.range = 1.8f;
-            light.intensity = 1.6f;
-            light.shadows = LightShadows.None;
+            // No point light: on the tiled floor it lit whole tiles with hard edges (the per-object light limit); the disc carries it.
             spot.SetActive(false);
             return beam;
         }
 
         /// <summary>The ribbon: x across (-0.5..0.5 at the far end, a tenth of that at the eye), z along (0..1); u across, v along.</summary>
+        /// <summary>The glow on her pupil (N-234): a soft round flare with a white middle, no collider; WitchBoss turns it to the camera.</summary>
+        static GameObject Ch7EyeFlare(Transform castle)
+        {
+            var round = BeamTexture("Ch7_EyeFlare", 128, 128, (u, v) =>
+            {
+                float r = new Vector2(u - 0.5f, v - 0.5f).magnitude * 2f;
+                float star = Mathf.Max(Mathf.Exp(-Mathf.Abs(u - 0.5f) * 40f), Mathf.Exp(-Mathf.Abs(v - 0.5f) * 40f)) * Mathf.Clamp01(1f - r);
+                return Mathf.Clamp01(Mathf.Pow(Mathf.Clamp01(1f - r), 3f) + 0.6f * star);
+            });
+            var flare = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            flare.name = "EyeFlare";
+            flare.layer = k_IgnoreRaycastLayer;
+            Object.DestroyImmediate(flare.GetComponent<Collider>());
+            flare.transform.SetParent(castle);
+            var renderer = flare.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = Additive("Ch7_EyeFlare", round, new Color(0.85f, 0.95f, 1f, 1f));
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            flare.SetActive(false);
+            return flare;
+        }
+
         static Mesh BeamMesh()
         {
             const string path = k_BeamDir + "/Ch7_EyeBeam.asset";
@@ -111,7 +125,7 @@ namespace YBR.EditorTools
             var triangles = new int[steps * 12];
             for (int i = 0; i <= steps; i++)
             {
-                float z = i / (float)steps, half = 0.5f * Mathf.Lerp(0.1f, 1f, Mathf.Pow(z, 0.7f));
+                float z = i / (float)steps, half = 0.5f * Mathf.Lerp(0.22f, 1f, Mathf.Pow(z, 0.7f));
                 vertices[i * 2] = new Vector3(-half, 0f, z);
                 vertices[i * 2 + 1] = new Vector3(half, 0f, z);
                 uvs[i * 2] = new Vector2(0f, z);

@@ -159,6 +159,26 @@ namespace YBR.EditorTools
             SetArray(director, "m_ChoreProps", props);
             Debug.Log($"[YBR] Chapter 7: {propsFound} of 5 job pictures (sack, broom, dustpan, bin back, bin front)");
 
+            // N-228's parts (cut from the approved target pictures until ART-349/350 replace them at the same paths): read in the director's order.
+            var taskNames = new[] { "Hearth", "Fire", "Log", "LogPile", "BeadLit", "BeadDark", "Glint", "Rubbish1", "Rubbish2", "Rubbish3" };
+            var task = new System.Collections.Generic.List<Object>();
+            foreach (var name in taskNames)
+            {
+                string at = $"{k_ChoreArt}/Task/T_Task_{name}.png";
+                if (AssetImporter.GetAtPath(at) is TextureImporter part && (!part.alphaIsTransparency || !part.mipmapEnabled || part.wrapMode != TextureWrapMode.Clamp))
+                {
+                    part.alphaIsTransparency = true;
+                    part.mipmapEnabled = true;
+                    part.wrapMode = TextureWrapMode.Clamp;
+                    part.SaveAndReimport();
+                }
+                var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(at);
+                if (texture != null || task.Count < 7)
+                    task.Add(texture);
+            }
+            SetArray(director, "m_ChoreTaskArt", task.ToArray());
+            Debug.Log($"[YBR] Chapter 7: {task.FindAll(t => t != null).Count} of {taskNames.Length} job parts (N-228)");
+
             var names = new[] { "T_Chore_PotDirty", "T_Chore_PotClean", "T_Chore_Rag" };
             var art = new Object[names.Length];
             for (int i = 0; i < names.Length; i++)

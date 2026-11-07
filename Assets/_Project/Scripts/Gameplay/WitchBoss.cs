@@ -29,8 +29,10 @@ namespace YBR.Gameplay
         [SerializeField] float m_EyeHeight = 1.05f;
         [Tooltip("N-234: her one good eye, on her head bone: the beam starts here and turns with her head. Empty: m_EyeHeight above her feet.")]
         [SerializeField] Transform m_Eye;
-        [Tooltip("N-234: the pale spot (and its small light) where the beam lands.")]
+        [Tooltip("N-234: the bright pale spot where the beam lands.")]
         [SerializeField] Transform m_BeamSpot;
+        [Tooltip("N-234: a small bright glow on her pupil while the beam shows, turned to the camera: the light's source.")]
+        [SerializeField] Transform m_EyeFlare;
         [Tooltip("The bolt's glow (N-195): it flies from her hand.")]
         [SerializeField] Transform m_Bolt;
 
@@ -82,6 +84,8 @@ namespace YBR.Gameplay
                 m_Beam.gameObject.SetActive(false);
             if (m_BeamSpot != null)
                 m_BeamSpot.gameObject.SetActive(false);
+            if (m_EyeFlare != null)
+                m_EyeFlare.gameObject.SetActive(false);
             if (m_Bolt != null)
                 m_Bolt.gameObject.SetActive(false);
             if (m_Ready)
@@ -97,6 +101,8 @@ namespace YBR.Gameplay
             m_Beam.gameObject.SetActive(false);
             if (m_BeamSpot != null)
                 m_BeamSpot.gameObject.SetActive(false);
+            if (m_EyeFlare != null)
+                m_EyeFlare.gameObject.SetActive(false);
             if (m_Bolt != null)
                 m_Bolt.gameObject.SetActive(false);
             m_Umbrella.SetLocalPositionAndRotation(m_UmbrellaRest, m_UmbrellaTurn);
@@ -207,7 +213,10 @@ namespace YBR.Gameplay
         }
 
         /// <summary>Where the beam starts: her good eye (N-234), or her eye height above her feet if the rig has none.</summary>
-        public Vector3 Eye => m_Eye != null ? m_Eye.position : transform.position + Vector3.up * m_EyeHeight;
+        public Vector3 Eye => m_Eye != null ? m_Eye.position + transform.forward * k_EyeSurface : transform.position + Vector3.up * m_EyeHeight;
+
+        // The marker sits in the middle of the eyeball; the light leaves its front, on the pupil.
+        const float k_EyeSurface = 0.016f;
 
         /// <summary>
         /// N-234: lays the beam from <paramref name="eye"/> along <paramref name="way"/> to the first thing it meets (walls stop it, glass and figures don't):
@@ -224,13 +233,22 @@ namespace YBR.Gameplay
             m_Beam.gameObject.SetActive(true);
             m_Beam.SetPositionAndRotation(eye, Quaternion.LookRotation(way, facing.sqrMagnitude > 1e-4f ? facing : Vector3.up));
             m_Beam.localScale = new Vector3(wide, 1f, length);
+            if (m_EyeFlare != null)
+            {
+                // The source on her pupil: a little star turned to the camera, breathing.
+                m_EyeFlare.gameObject.SetActive(true);
+                var toEye = view != null ? eye - view.transform.position : way;
+                m_EyeFlare.SetPositionAndRotation(eye - (toEye.sqrMagnitude > 1e-4f ? toEye.normalized : way) * 0.02f, Quaternion.LookRotation(toEye.sqrMagnitude > 1e-4f ? toEye : way));
+                m_EyeFlare.localScale = Vector3.one * (0.09f + wide * 0.35f) * (1f + 0.12f * Mathf.Sin(Time.time * 9f));
+            }
             if (m_BeamSpot != null)
             {
                 m_BeamSpot.gameObject.SetActive(landed);
                 if (landed)
                 {
-                    m_BeamSpot.SetPositionAndRotation(hit.point + hit.normal * 0.02f, Quaternion.FromToRotation(Vector3.back, hit.normal));
-                    m_BeamSpot.localScale = Vector3.one * Mathf.Max(0.25f, wide * 3.2f);
+                    m_BeamSpot.SetPositionAndRotation(hit.point + hit.normal * 0.08f,     // above the tiles' relief (the floor collider is flat under them)
+                         Quaternion.FromToRotation(Vector3.back, hit.normal));
+                    m_BeamSpot.localScale = Vector3.one * Mathf.Max(0.45f, wide * 5.5f);
                 }
             }
             return length;

@@ -20,6 +20,13 @@ namespace YBR.Narrative
         [SerializeField] Texture2D[] m_ChoreBackdrops;
         [Tooltip("GPT's sack, broom, dustpan, bin back and bin front (ART-331..334); empty ones are drawn.")]
         [SerializeField] Texture2D[] m_ChoreProps;
+        [Tooltip("N-228's parts, in Ch7ChoreArt's order: hearth, fire, log, log pile, bead lit, bead dark, glint, then the rubbish heaps.")]
+        [SerializeField] Texture2D[] m_ChoreTaskArt;
+
+        // N-228: a job left half done is picked up where it was (the logs laid, the patches clean, the heaps in the pan stay).
+        Ch7Scrub m_ScrubJob;
+        Ch7Stoke m_StokeJob;
+        Ch7Sweep m_SweepJob;
 
         Ch7ChorePanel m_ChorePanel;
         Vector3 m_FireWhole;
@@ -59,6 +66,9 @@ namespace YBR.Narrative
             var pending = new HashSet<Interactable>(jobs);
             bool scrubbed = false, swept = false, fed = false;
             m_SweptButBag = false;
+            m_ScrubJob = null;
+            m_StokeJob = null;
+            m_SweepJob = null;
             KitchenLooks(false, false, false);
             Interactable chosen = null;
             void OnChosen(Interactable which) => chosen = which;
@@ -131,6 +141,12 @@ namespace YBR.Narrative
             Ch7ChorePanel.Backdrops = m_ChoreBackdrops;
             if (m_ChoreProps != null && m_ChoreProps.Length == 5)
                 (Ch7ChorePanel.Sack, Ch7ChorePanel.Broom, Ch7ChorePanel.Dustpan, Ch7ChorePanel.BinBack, Ch7ChorePanel.BinFront) = (m_ChoreProps[0], m_ChoreProps[1], m_ChoreProps[2], m_ChoreProps[3], m_ChoreProps[4]);
+            if (m_ChoreTaskArt != null && m_ChoreTaskArt.Length >= 7)
+            {
+                var a = m_ChoreTaskArt;
+                (Ch7ChorePanel.Hearth, Ch7ChorePanel.Fire, Ch7ChorePanel.Log, Ch7ChorePanel.LogPile, Ch7ChorePanel.BeadLit, Ch7ChorePanel.BeadDark, Ch7ChorePanel.Glint) = (a[0], a[1], a[2], a[3], a[4], a[5], a[6]);
+                Ch7ChorePanel.Rubbish = a.Length > 7 ? a[7..] : null;
+            }
             if (m_ScrubArt != null && m_ScrubArt.Length == 3)
             {
                 Ch7ChorePanel.ScrubDirty = m_ScrubArt[0];
@@ -138,14 +154,22 @@ namespace YBR.Narrative
                 Ch7ChorePanel.ScrubRag = m_ScrubArt[2];
             }
             if (job == m_ScrubPot)
-                yield return m_ChorePanel.Play(Ch7ChorePanel.Kind.Scrub, new Ch7Scrub(Ch7ChorePanel.HaveScrubArt ? Ch7ChorePanel.PotAt : null), L("ch7_chore_scrub"), L("ch7_chore_scrub_how"), L("ch7_chore_leave"), L("ch7_chore_done"), cursor, ended);
+            {
+                m_ScrubJob ??= new Ch7Scrub(Ch7ChorePanel.HaveScrubArt ? Ch7ChorePanel.PotAt : null);
+                yield return m_ChorePanel.Play(Ch7ChorePanel.Kind.Scrub, m_ScrubJob, L("ch7_chore_scrub"), L("ch7_chore_scrub_how"), L("ch7_chore_leave"), L("ch7_chore_done"), cursor, ended);
+                if (m_ScrubJob.Done || m_ChorePanel.LastSkipped)
+                    m_ScrubJob = null;
+            }
             else if (job == m_Sweep)
             {
                 // Sweep, then take the rubbish out (N-194): one job, "challenge complete" only at the end. Leaving at the bin keeps the floor swept.
                 if (!m_SweptButBag)
                 {
                     bool swept = false;
-                    yield return m_ChorePanel.Play(Ch7ChorePanel.Kind.Sweep, new Ch7Sweep(Random.Range(0, 1000)), L("ch7_chore_sweep"), L("ch7_chore_sweep_how"), L("ch7_chore_leave"), L("ch7_chore_done"), cursor, finished => swept = finished, false);
+                    m_SweepJob ??= new Ch7Sweep(Random.Range(0, 1000));
+                    yield return m_ChorePanel.Play(Ch7ChorePanel.Kind.Sweep, m_SweepJob, L("ch7_chore_sweep"), L("ch7_chore_sweep_how"), L("ch7_chore_leave"), L("ch7_chore_done"), cursor, finished => swept = finished, false);
+                    if (swept)
+                        m_SweepJob = null;
                     if (!swept)
                     {
                         ended(false);
@@ -164,7 +188,12 @@ namespace YBR.Narrative
                 yield return m_ChorePanel.Play(Ch7ChorePanel.Kind.Trash, new Ch7Trash(), L("ch7_chore_trash"), L("ch7_chore_trash_how"), L("ch7_chore_leave"), L("ch7_chore_done"), cursor, ended);
             }
             else
-                yield return m_ChorePanel.Play(Ch7ChorePanel.Kind.Stoke, new Ch7Stoke(Random.Range(0, 1000)), L("ch7_chore_stoke"), L("ch7_chore_stoke_how"), L("ch7_chore_leave"), L("ch7_chore_done"), cursor, ended);
+            {
+                m_StokeJob ??= new Ch7Stoke();
+                yield return m_ChorePanel.Play(Ch7ChorePanel.Kind.Stoke, m_StokeJob, L("ch7_chore_stoke"), L("ch7_chore_stoke_how"), L("ch7_chore_leave"), L("ch7_chore_done"), cursor, ended);
+                if (m_StokeJob.Done || m_ChorePanel.LastSkipped)
+                    m_StokeJob = null;
+            }
         }
     }
 }

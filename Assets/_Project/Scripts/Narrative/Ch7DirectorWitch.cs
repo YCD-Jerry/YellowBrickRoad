@@ -122,7 +122,7 @@ namespace YBR.Narrative
             MazeView(true);
             m_CameraFx.Shake(0.03f, Ch7Maze.RiseSeconds);
             yield return m_Maze.Rise(true);
-            m_Hud.ShowTutorial(L("ch7_tut_maze"));
+            m_Hud.ShowHint(L("ch7_tut_maze"));     // N-233: shown about 5 s, then folded into the i at the left
 
             m_Hearts.Show(HudOrder() - 1);
             Sound?.PlayMusic(k_BattleTune, 2f);
@@ -179,7 +179,7 @@ namespace YBR.Narrative
             m_Hud.ClearObjective();
             FightMark(null);
             // N-216: the maze's line (her dais, the barrel, the walls) is the fight's: it goes when the fight does.
-            m_Hud.HideTutorial();
+            m_Hud.HideHint();
             m_Hearts.Hide();
             if (skipped)
             {

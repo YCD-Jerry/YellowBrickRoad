@@ -560,6 +560,7 @@ namespace YBR.EditorTools
             goodEye.SetParent(witchHead, false);
             goodEye.localPosition = new Vector3(-0.034f, 0.0833f, -0.0318f);
             Set(boss, "m_Eye", goodEye);
+            Set(boss, "m_EyeFlare", Ch7EyeFlare(castle).transform);
             Set(boss, "m_Umbrella", umbrella);
             // Her bolt (N-195): a green glow, no collider, ignored by rays.
             var boltGlow = Mat("Ch7_BoltGlow", new Color(0.2f, 0.9f, 0.35f));
