@@ -900,6 +900,10 @@ MonoBehaviour:
     m_Localized: Not yet found in Chapter Six
     m_Metadata:
       m_Items: []
+  - m_Id: 5539452226101248
+    m_Localized: Hold Alt and point here, or press H, to read the hint again.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

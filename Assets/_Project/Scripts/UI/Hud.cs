@@ -188,6 +188,9 @@ namespace YBR.UI
         Coroutine m_Subtitle;
         bool m_ObjectiveVisible;
         bool m_TutorialVisible;
+        // The folding hint (N-233): the tutorial line, folded away after a few seconds, brought back by HudHint.
+        bool m_HintActive, m_HintHeld;
+        float m_HintLeft, m_HintSeconds;
         bool m_SkipRequested;
         Coroutine m_Drift;
 
@@ -237,6 +240,7 @@ namespace YBR.UI
             gameObject.AddComponent<ObjectiveGuide>().Bind(this);
             gameObject.AddComponent<BagNotice>().Bind(this);
             gameObject.AddComponent<HudStatus>().Bind(this);
+            gameObject.AddComponent<HudHint>().Bind(this);
         }
 
         // The subtitle after Genshin's (N-163, docs/reviews/genshin-dialogue-20261106.md): a name, a thin line, the words, all centred,
@@ -410,6 +414,13 @@ namespace YBR.UI
         {
             float step = Time.unscaledDeltaTime * k_FadeSpeed;
             m_ObjectiveGroup.alpha = Mathf.MoveTowards(m_ObjectiveGroup.alpha, m_ObjectiveVisible ? 1f : 0f, step);
+            if (m_HintActive)
+            {
+                // The seconds run only while it is in view and the game is not paused; the pointer on the mark holds it open.
+                if (!m_HintHeld && !GamePause.IsPaused)
+                    m_HintLeft = Mathf.Max(0f, m_HintLeft - Time.unscaledDeltaTime);
+                m_TutorialVisible = m_HintHeld || m_HintLeft > 0f;
+            }
             m_TutorialGroup.alpha = Mathf.MoveTowards(m_TutorialGroup.alpha, m_TutorialVisible ? 1f : 0f, step);
 
             var current = m_Interactor != null && m_Interactor.isActiveAndEnabled ? m_Interactor.Current : null;
@@ -786,11 +797,58 @@ namespace YBR.UI
 
         public void ShowTutorial(LocalizedString text)
         {
+            m_HintActive = false;
             m_TutorialText.Set(text, LineBreaks.Keep);
             m_TutorialVisible = true;
         }
 
-        public void HideTutorial() => m_TutorialVisible = false;
+        public void HideTutorial()
+        {
+            m_HintActive = false;
+            m_TutorialVisible = false;
+        }
+
+        // ---- Folding hint (N-233) ----
+
+        /// <summary>
+        /// The middle line, for <paramref name="seconds"/> and then folded away: a small "i" stays at the left edge (HudHint), and the line
+        /// is back while the pointer is on it (Alt held), for the same time after H or a touch on it. Text is a table entry as ever.
+        /// A new call replaces the line and makes the mark brighten. End it with <see cref="HideHint"/>.
+        /// </summary>
+        public void ShowHint(LocalizedString text, float seconds = 5f)
+        {
+            m_TutorialText.Set(text, LineBreaks.Keep);
+            m_HintSeconds = Mathf.Max(0.5f, seconds);
+            m_HintLeft = m_HintSeconds;
+            m_HintActive = true;
+            m_TutorialVisible = true;
+            HintStamp++;
+        }
+
+        /// <summary>The hint and its mark are gone.</summary>
+        public void HideHint()
+        {
+            if (!m_HintActive)
+                return;
+            m_HintActive = false;
+            m_HintHeld = false;
+            m_TutorialVisible = false;
+            HintStamp++;
+        }
+
+        public bool HintActive => m_HintActive;
+        /// <summary>A hint is set and its line is folded away just now.</summary>
+        public bool HintFolded => m_HintActive && !m_TutorialVisible;
+        /// <summary>Counts each ShowHint, so the mark can tell a new hint from the same one.</summary>
+        public int HintStamp { get; private set; }
+        /// <summary>HudHint: the pointer is on the mark.</summary>
+        public void HoldHint(bool held) => m_HintHeld = m_HintActive && held;
+        /// <summary>H or a touch: the line again for the same seconds.</summary>
+        public void PeekHint()
+        {
+            if (m_HintActive)
+                m_HintLeft = m_HintSeconds;
+        }
 
         // ---- Prompt ----
 

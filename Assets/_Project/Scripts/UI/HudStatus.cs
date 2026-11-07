@@ -123,7 +123,7 @@ namespace YBR.UI
             m_Play.texture = Hud.AutoPlaying ? m_PlayIcon : m_PauseIcon;
 
             bool over = PointerOver(out bool pressed);
-            GameInput.ClickTaken = over;
+            GameInput.ClickTaken = over || HudHint.Over;
             var tint = m_Play.color;
             tint.a = Mathf.MoveTowards(tint.a, over ? 1f : k_Idle, Time.unscaledDeltaTime * 4f);
             m_Play.color = tint;
@@ -183,7 +183,7 @@ namespace YBR.UI
             return Mathf.Min(Mathf.Max(body, keyhole), shackle);
         }
 
-        static float RoundBox(Vector2 p, Vector2 centre, Vector2 half, float radius)
+        internal static float RoundBox(Vector2 p, Vector2 centre, Vector2 half, float radius)
         {
             var d = new Vector2(Mathf.Abs(p.x - centre.x) - half.x + radius, Mathf.Abs(p.y - centre.y) - half.y + radius);
             return new Vector2(Mathf.Max(d.x, 0f), Mathf.Max(d.y, 0f)).magnitude + Mathf.Min(Mathf.Max(d.x, d.y), 0f) - radius;
@@ -205,7 +205,7 @@ namespace YBR.UI
         /// <summary>How much of its square a mark's longer side fills (N-189): every mark is scaled to this and centred, so the play, pause and lock marks share one visual size and one midline.</summary>
         const float k_MarkFill = 0.6f;
 
-        static Texture2D Draw(System.Func<Vector2, float> shape)
+        internal static Texture2D Draw(System.Func<Vector2, float> shape)
         {
             const int size = 128;
             const float soft = 1.5f / size, shadow = 0.02f;

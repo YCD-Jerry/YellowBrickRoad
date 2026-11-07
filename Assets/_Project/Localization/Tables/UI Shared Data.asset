@@ -883,6 +883,10 @@ MonoBehaviour:
     m_Key: emerald_unfound_8
     m_Metadata:
       m_Items: []
+  - m_Id: 5539452226101248
+    m_Key: hud_hint_note
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
