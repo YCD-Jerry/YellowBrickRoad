@@ -31,6 +31,8 @@ namespace YBR.Narrative
         [SerializeField] Interactable m_Sweep;
         [SerializeField] Interactable m_FeedFire;
         [SerializeField] Interactable m_TakeBread;
+        [Tooltip("N-254: the heel of bread on the kitchen table: gone from it once she takes it.")]
+        [SerializeField] GameObject m_BreadForLion;
         [SerializeField] Interactable m_KeepBread;
         [SerializeField] GameObject m_LoafKept;
         [SerializeField] Interactable m_FeedLion;
@@ -429,7 +431,11 @@ namespace YBR.Narrative
             yield return m_Hud.FadeTo(0f, 1.2f);
             SetPlayerControl(true);
             m_Hud.SetObjective(L("ch7_obj_bread"));
+            if (m_BreadForLion != null)
+                m_BreadForLion.SetActive(true);
             yield return WaitForInteract(m_TakeBread, L("ch7_hint_bread"));
+            if (m_BreadForLion != null)
+                m_BreadForLion.SetActive(false);     // N-254: in her hands now, not on the table
             m_Hud.SetObjective(L("ch7_obj_lion"));
             yield return WaitForInteract(m_FeedLion, L("ch7_hint_lion"));
             SetPlayerControl(false);

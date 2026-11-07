@@ -503,10 +503,15 @@ namespace YBR.Narrative
     /// Take the rubbish out (N-194, after sweeping): hold the sack by its knot and draw it straight up out of the bin. Pulled to one side it rubs on the rim and won't
     /// come (it leans that way and the rim scrapes: seen and heard, no words needed); straight, it follows the hand. Done when its bottom clears the rim.
     /// </summary>
+    /// <summary>
+    /// Take the rubbish out: the sack stands in the bin; take it anywhere on its upper half and lift. Straight up it comes, heavy (a beat behind the hand, swaying a
+    /// little); pulled aside it catches on the rim: it pinches there, the bin rocks, it gives a little and no more, until the hand comes back over the middle. Clear
+    /// of the rim it comes loose with a pop. N-253: grip, tolerance, weight and the catch made plainer.
+    /// </summary>
     public class Ch7Trash : Ch7Chore
     {
         public const float BinX = 0.5f, BinHalf = 0.13f, Rim = 0.62f, BagHalf = 0.1f, BagHeight = 0.52f, Start = 0.12f;
-        const float k_Straight = 0.06f, k_Clear = 0.03f;
+        const float k_Straight = 0.09f, k_Clear = 0.03f, k_Weight = 0.09f, k_Give = 0.025f;
 
         /// <summary>The bag's bottom, 0-1 up the picture.</summary>
         public float Bottom { get; private set; } = Start;
@@ -514,8 +519,16 @@ namespace YBR.Narrative
         public float X { get; private set; } = BinX;
         public float Lean { get; private set; }
         public bool Caught { get; private set; }
-        bool m_Holding;
-        float m_Grip, m_NextRustle, m_NextBump;
+        /// <summary>How hard the rim is pinching the sack (0-1): it narrows there and creases.</summary>
+        public float Pinch { get; private set; }
+        /// <summary>The bin rocking from the last catch, 1 just hit, dying away.</summary>
+        public float Rock { get; private set; }
+        /// <summary>How the sack swings as it is carried (-1 to 1), from the hand's sideways speed.</summary>
+        public float Swing { get; private set; }
+        /// <summary>Whether a hand has it.</summary>
+        public bool Holding => m_Holding;
+        bool m_Holding, m_WasCaught;
+        float m_Grip, m_Want, m_CaughtAt, m_NextRustle, m_NextBump, m_LastX;
 
         public override int Steps => 2;
         /// <summary>Half out is one bead, all out the other.</summary>
@@ -526,43 +539,68 @@ namespace YBR.Narrative
             m_NextRustle -= dt;
             m_NextBump -= dt;
             float top = Bottom + BagHeight;
-            if (pressed && Mathf.Abs(pointer.x - X) < BagHalf * 1.8f && pointer.y > top - 0.26f && pointer.y < top + 0.12f)
+            // Anywhere on its upper half (and a little above its neck), and a generous width.
+            if (pressed && Mathf.Abs(pointer.x - X) < BagHalf * 2f && pointer.y > Bottom + BagHeight * 0.5f && pointer.y < top + 0.14f)
             {
                 m_Holding = true;
                 m_Grip = pointer.y - Bottom;
+                m_Want = Bottom;
+                m_LastX = pointer.x;
             }
             if (!held)
                 m_Holding = false;
             float off = pointer.x - BinX;
             bool inside = Bottom < Rim + k_Clear;
             Caught = m_Holding && inside && Mathf.Abs(off) > k_Straight;
+            if (Caught && !m_WasCaught)
+            {
+                m_CaughtAt = Bottom;
+                Rock = 1f;     // it bites on the rim: the bin rocks
+                Sound("SFX-177_sack_rim_rub", 0.7f);
+                m_NextBump = 0.5f;
+            }
+            m_WasCaught = Caught;
+            Rock = Mathf.MoveTowards(Rock, 0f, dt / 0.6f);
             float leanTo = Caught ? Mathf.Clamp(off / 0.15f, -1f, 1f) : 0f;
             Lean = Mathf.Lerp(Lean, leanTo, 1f - Mathf.Exp(-dt / 0.06f));
+            Pinch = Mathf.Lerp(Pinch, Caught ? Mathf.Clamp01((Mathf.Abs(off) - k_Straight) / 0.1f + 0.4f) : 0f, 1f - Mathf.Exp(-dt / 0.05f));
+            // Its swing: the hand's sideways speed, carried and dying away like a weight on a string.
+            float sideways = m_Holding && !Caught && dt > 0f ? (pointer.x - m_LastX) / dt : 0f;
+            m_LastX = pointer.x;
+            Swing = Mathf.Lerp(Swing, Mathf.Clamp(-sideways * 0.8f, -1f, 1f), 1f - Mathf.Exp(-dt / 0.12f));
+            if (!float.IsFinite(Swing))
+                Swing = 0f;
             if (!m_Holding || Done)
                 return;
+            float want = Mathf.Clamp(pointer.y - m_Grip, Start, 1f);
             if (Caught)
             {
-                // Rubbing on the rim: it leans toward the hand and stays where it is.
+                // Caught on the rim: it leans to the hand and gives a little upward, no more, and the rim scrapes as she pulls.
                 X = BinX + Mathf.Clamp(off, -0.012f, 0.012f);
-                if (m_NextBump <= 0f && pointer.y - m_Grip > Bottom + 0.01f)
+                m_Want = Mathf.Min(Mathf.Max(m_Want, want), m_CaughtAt + k_Give);
+                Bottom = Mathf.Max(Bottom, Mathf.Lerp(Bottom, m_Want, 1f - Mathf.Exp(-dt / 0.2f)));
+                if (m_NextBump <= 0f && want > Bottom + 0.01f)
                 {
                     m_NextBump = 0.5f;
+                    Rock = Mathf.Max(Rock, 0.5f);
                     Sound("SFX-177_sack_rim_rub", 0.6f);
                 }
                 return;
             }
-            // Straight up: it follows the hand, never back down into the bin.
-            float want = Mathf.Clamp(pointer.y - m_Grip, Start, 1f);
-            if (want > Bottom + 0.002f && m_NextRustle <= 0f)
+            // Straight up: it follows the hand a beat behind (it is heavy), never back down into the bin.
+            m_Want = Mathf.Max(m_Want, want);
+            if (m_Want > Bottom + 0.004f && m_NextRustle <= 0f)
             {
                 m_NextRustle = 0.3f;
                 Sound("SFX-23_quilt_rustle", 0.5f);
             }
-            Bottom = Mathf.Max(Bottom, want);
+            Bottom = Mathf.Lerp(Bottom, m_Want, 1f - Mathf.Exp(-dt / k_Weight));
+            if (m_Want - Bottom < 0.002f)
+                Bottom = m_Want;
             X = inside ? BinX + Mathf.Clamp(off, -k_Straight, k_Straight) : pointer.x;
             Progress = Mathf.Clamp01((Bottom - Start) / (Rim + k_Clear - Start));
             if (Done)
-                Sound("SFX-178_sack_out_bucket", 0.8f);
+                Sound("SFX-178_sack_out_bucket", 0.8f);     // it comes loose with a pop
         }
     }
 }

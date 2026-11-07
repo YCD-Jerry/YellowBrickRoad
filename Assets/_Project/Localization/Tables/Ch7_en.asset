@@ -580,7 +580,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 134022691807232
-    m_Localized: Hold the mouse or F and rub the pot bright with the rag
+    m_Localized: Hold the mouse or F and rub off the six burnt patches
     m_Metadata:
       m_Items: []
   - m_Id: 134022691807233
@@ -588,7 +588,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 134022691807234
-    m_Localized: Move the mouse and push the ash into the pan
+    m_Localized: Hold the mouse or F and sweep the rubbish into the pan
     m_Metadata:
       m_Items: []
   - m_Id: 134022691807235
@@ -596,7 +596,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 134022691807236
-    m_Localized: Press F or click while the needle is in the bright band
+    m_Localized: Drag the three logs into the fire
     m_Metadata:
       m_Items: []
   - m_Id: 134022691807237
@@ -604,7 +604,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 134022691807238
-    m_Localized: Challenge Complete
+    m_Localized: Done
     m_Metadata:
       m_Items: []
   - m_Id: 262192782893056
@@ -633,8 +633,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 461691304271872
-    m_Localized: Hold the bag by its knot and lift it straight up; pulled aside,
-      it catches
+    m_Localized: Take hold of the sack and lift it straight out
     m_Metadata:
       m_Items: []
   - m_Id: 472736970301440
@@ -676,7 +675,8 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 472737221959688
     m_Localized: She stands on the dais in the middle of the maze. The water is in
-      the barrel at the far end. The walls stop her eye and her green light.
+      the barrel at the far end. Stone walls stop her eye and her green light; glass
+      walls do not.
     m_Metadata:
       m_Items: []
   - m_Id: 472737221959689
@@ -690,6 +690,20 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 513066558021632
     m_Localized: Press O to skip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 682993474592768
+    m_Localized: 'The barrel is right beside you: hold F to fill the pail. Hurt,
+      press F to eat bread'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 682993587838976
+    m_Localized: 'The barrel is just ahead: go up to it and hold F to fill the pail'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 804668824346624
+    m_Localized: First go to the well in the yard and hold F to draw a pail, then
+      throw it over the Witch. Hurt, press F to eat bread
     m_Metadata:
       m_Items: []
   references:

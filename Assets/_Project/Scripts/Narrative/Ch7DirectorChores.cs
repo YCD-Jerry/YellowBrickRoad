@@ -120,6 +120,9 @@ namespace YBR.Narrative
                     continue;
                 if (pending.Remove(which))
                     Unmark(which.transform);
+                // N-252: each job once: done, it takes no more F (no prompt, no marker).
+                which.Interacted -= OnChosen;
+                which.enabled = false;
                 scrubbed |= which == m_ScrubPot;
                 swept |= which == m_Sweep;
                 fed |= which == m_FeedFire;

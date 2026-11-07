@@ -623,6 +623,18 @@ MonoBehaviour:
     m_Key: ch7_skip_hint
     m_Metadata:
       m_Items: []
+  - m_Id: 682993474592768
+    m_Key: ch7_obj_at_barrel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 682993587838976
+    m_Key: ch7_obj_barrel_close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 804668824346624
+    m_Key: ch7_obj_well_first
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

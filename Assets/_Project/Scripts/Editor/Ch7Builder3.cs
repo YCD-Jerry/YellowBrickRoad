@@ -470,6 +470,7 @@ namespace YBR.EditorTools
             Set(director, "m_Sweep", S("Sweep", broom.transform.position, "ch7_prompt_sweep", 2.2f, broom));
             Set(director, "m_FeedFire", S("FeedFire", fire.transform.position, "ch7_prompt_fire", 2.4f, fire));
             Set(director, "m_TakeBread", S("TakeBread", bread.transform.position, "ch7_prompt_bread", 2.2f, bread));
+            Set(director, "m_BreadForLion", bread);
             Set(director, "m_KeepBread", S("KeepBread", loaf.transform.position, "ch7_prompt_keep", 2f, loaf));
             Set(director, "m_LoafKept", loaf);
             Set(director, "m_FeedLion", S("FeedLion", cageAt + new Vector3(0f, 1f, 2.2f), "ch7_prompt_feed", 2.6f, null));

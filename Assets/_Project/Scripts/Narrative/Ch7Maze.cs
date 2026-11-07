@@ -6,12 +6,12 @@ namespace YBR.Narrative
     /// <summary>
     /// The Witch's maze (N-195, round 8): when she casts, walls rise out of the west yard's stones in a wave from her dais outwards, and sink again when she is gone.
     /// Built by Ch0GrayboxBuilder.Ch7MazeBuild (a fixed seed, the same maze every build). The pose is a pure function of k (<see cref="Pose"/>), so fixed-time samples can show it.
-    /// MOTION: GOAL a spell taking hold of the castle, heavy, not quick. Each piece eases out (cubic) over the last 45% of the whole; the first starts at once by the dais, the farthest
-    /// waits 55%. Whole rise 2.6 s; the sinking runs it backwards in 1.8 s.
+    /// MOTION: GOAL a spell taking hold of the castle, heavy, not quick. Each piece eases in and out (cubic) over the last 38% of the whole, so a wall gathers itself, moves,
+    /// and settles; the far walls start first as it rises, the nearest wait 62%. Whole rise 5 s, the sinking the same backwards in 4.5 s (N-255: slower), never skipped.
     /// </summary>
     public class Ch7Maze : MonoBehaviour
     {
-        public const float Depth = 3f, RiseSeconds = 3.4f, SinkSeconds = 3f, Spread = 0.62f;
+        public const float Depth = 3f, RiseSeconds = 5f, SinkSeconds = 4.5f, Spread = 0.62f;
 
         [SerializeField] Transform[] m_Pieces;
         [Tooltip("Each piece's wait, 0 by the dais to 1 at the far edge.")]
@@ -48,7 +48,7 @@ namespace YBR.Narrative
             {
                 // N-236: the far walls first as it rises, so it closes in on her; sinking (k falling) the same order runs backwards, from the Witch outwards.
                 float own = Mathf.Clamp01((k - (1f - m_Delay[i]) * Spread) / (1f - Spread));
-                float eased = 1f - Mathf.Pow(1f - own, 3f);
+                float eased = own < 0.5f ? 4f * own * own * own : 1f - Mathf.Pow(-2f * own + 2f, 3f) * 0.5f;     // N-255: in and out, not out alone
                 var piece = m_Pieces[i];
                 var at = piece.localPosition;
                 at.y = m_RestY[i] - Depth * (1f - eased);

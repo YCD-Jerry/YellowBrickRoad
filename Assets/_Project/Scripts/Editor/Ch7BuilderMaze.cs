@@ -397,7 +397,7 @@ namespace YBR.EditorTools
             foreach (var (i, j) in postAt)
                 Add(Piece("MazePost", "SM_MazeWall_Post", new Vector3(k_CastleWestEnd + i * k_MazeCell, floor, -14f + j * k_MazeCell), new Vector3(0.6f, k_MazeWallHigh + 0.3f, 0.6f), 0f));
             // The dais and the barrel stand all chapter (hers, in her back yard): only the walls rise.
-            var daisPiece = Piece("WitchDais", "SM_WitchDais", dais, new Vector3(3f, 0.45f, 3f), 0f);
+            var daisPiece = Piece("WitchDais", "SM_WitchDais", dais, new Vector3(3f, 0.6f, 3f), 0f);     // 建模 v2: sandstone, three 0.2 m steps a side
             daisPiece.transform.SetParent(root, true);
             // The rain barrel, in the far west cell of the entrance's row.
             var barrelAt = new Vector3(k_CastleWestEnd + 0.5f * k_MazeCell, floor, -14f + 7.5f * k_MazeCell);
