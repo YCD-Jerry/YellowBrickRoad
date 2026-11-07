@@ -1207,6 +1207,14 @@ MonoBehaviour:
     m_Key: ch8_hint_toto_up_city
     m_Metadata:
       m_Items: []
+  - m_Id: 652844779692032
+    m_Key: ch8_page_heels
+    m_Metadata:
+      m_Items: []
+  - m_Id: 652844905521152
+    m_Key: ch8_card_next_day
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

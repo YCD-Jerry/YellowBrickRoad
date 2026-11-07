@@ -752,7 +752,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1202708630
-    m_Localized: I can't find Toto anywhere! I can't leave him.
+    m_Localized: Oh, Toto, come back!
     m_Metadata:
       m_Items: []
   - m_Id: 1202708631
@@ -1446,6 +1446,15 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 301594682843139
     m_Localized: Toto is waiting by the door of the Throne Room.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 652844779692032
+    m_Localized: She clapped the heels of her shoes together three times, saying,
+      "Take me home to Aunt Em!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 652844905521152
+    m_Localized: The Next Day
     m_Metadata:
       m_Items: []
   references:

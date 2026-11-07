@@ -109,7 +109,8 @@ namespace YBR.Narrative
         Transform Player => m_Player.transform;
         Volume m_Volume;
         ColorAdjustments m_Adjustments;
-        float m_BaseExposure;
+        Bloom m_Bloom;
+        float m_BaseExposure, m_BaseDirt;
         Renderer[] m_PalaceShell;
         Color m_CityFog, m_CityAmbient, m_CitySun;
         float m_CityFogDensity, m_CitySunPower;
@@ -145,12 +146,20 @@ namespace YBR.Narrative
 
         IEnumerator Start()
         {
-            m_Hud.SetFadeInstant(1f);
             SetPlayerControl(false);
             m_Volume = m_Grade.GetComponent<Volume>();
             if (m_Volume != null)
+            {
                 m_Volume.profile.TryGet(out m_Adjustments);
+                m_Volume.profile.TryGet(out m_Bloom);
+            }
             m_BaseExposure = m_Adjustments != null ? m_Adjustments.postExposure.value : 0f;
+            m_BaseDirt = m_Bloom != null ? m_Bloom.dirtIntensity.value : 0f;
+            // Into the farm still in the white the heels left (N-247): no black frame before it.
+            if (m_HomeOnly)
+                WhiteAtOnce();
+            else
+                m_Hud.SetFadeInstant(1f);
             if (m_HomeOnly)
             {
                 yield return HomeOnly();
@@ -216,6 +225,14 @@ namespace YBR.Narrative
         IEnumerator GoHome()
         {
             Ch8HomeAgain.Requested = true;
+            // Come from the heels the picture is white: the farm loads under it, not behind the black loading screen (N-247).
+            if (m_Adjustments != null && m_Adjustments.postExposure.value > m_BaseExposure + 5f)
+            {
+                GameSettings.Save();
+                UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(ChapterFlow.Scenes[0]);
+                while (true)
+                    yield return null;
+            }
             // Asked again until it takes (N-215): come back to this stage from the map or Continue, this runs while the loading screen is still
             // finishing this scene, and LoadingScreen ignores a load asked for then; the director used to wait under the black for ever.
             // Once the farm's load has started, the asks after it are ignored the same way, and the scene goes with this director in it.
@@ -423,11 +440,12 @@ namespace YBR.Narrative
             bool quadling = false;
             if (city)
             {
-                m_Sun.color = m_CitySun;
-                m_Sun.intensity = m_CitySunPower;
+                // Warmer and a touch stronger than Chapter 6's (N-245, docs/REFERENCE_SAC.md: the look is the light): a late-morning gold.
+                m_Sun.color = Color.Lerp(m_CitySun, k_CitySunGold, k_CitySunWarmth);
+                m_Sun.intensity = m_CitySunPower * k_CitySunLift;
                 m_Sun.transform.rotation = m_CitySunTurn;
                 RenderSettings.fogColor = m_CityFog;
-                RenderSettings.fogDensity = m_CityFogDensity;
+                RenderSettings.fogDensity = m_CityFogDensity * k_CityFogKept;     // clearer: the haze greyed the street (N-245)
                 RenderSettings.ambientLight = m_CityAmbient;
                 m_Grade.SetSaturation(0f);
                 Sound?.SetAmbience(AudioDirector.Ambience.Oz);
@@ -458,6 +476,20 @@ namespace YBR.Narrative
                 m_Adjustments.colorFilter.value = Color.white;
             Shader.SetGlobalFloat(k_SpectacledSky, 0f);
         }
+
+        /// <summary>Pure white at once (the heels' light, the farm's first frame); the bloom's lens dirt off while it lasts, or it showed as a stain in the corner (N-247).</summary>
+        void WhiteAtOnce()
+        {
+            m_Hud.SetFadeInstant(0f);
+            if (m_Adjustments != null)
+                m_Adjustments.postExposure.value = m_BaseExposure + 11f;
+            if (m_Bloom != null)
+                m_Bloom.dirtIntensity.value = 0f;
+        }
+
+        /// <summary>How much of Chapter 6's haze the city keeps in Chapter 8 (N-245); and the sun's warmer gold (SetTheLight).</summary>
+        public const float k_CityFogKept = 0.6f, k_CitySunWarmth = 0.35f, k_CitySunLift = 1.12f;
+        public static readonly Color k_CitySunGold = new(1f, 0.86f, 0.66f);
 
         /// <summary>OzEmeraldSky.hlsl: 1 is the sky through green glass.</summary>
         static readonly int k_SpectacledSky = Shader.PropertyToID("_EC_Spectacled");
@@ -509,7 +541,7 @@ namespace YBR.Narrative
         {
             string text = line.GetLocalizedString();
             bool wide = text.Length > 0 && text[0] > 0x2E80;
-            return 1.6f + text.Length * (wide ? 0.14f : 0.055f);
+            return 1.2f + text.Length * (wide ? 0.11f : 0.045f);     // a subtitle's pace (N-240: 1.6 + 0.14 a character held her too long)
         }
 
         /// <summary>A page or more under the black, a picture to each when there is one (empty until GPT's come).</summary>
@@ -520,6 +552,15 @@ namespace YBR.Narrative
 
         [Header("Pages (empty until painted)")]
         [SerializeField] Texture2D[] m_PageArt;
+        [Tooltip("GPT's 第二天 / The Next Day lettering (LT_next_day_zh/en); empty until it is in Art/UI/Lettering, and the words are set in type (N-241).")]
+        [SerializeField] Texture2D m_NextDayZh;
+        [SerializeField] Texture2D m_NextDayEn;
+
+        /// <summary>A card between two days: black, the words in the middle, a moment, gone (N-241).</summary>
+        IEnumerator NextDayCard()
+        {
+            yield return Ch8Ending.Card(m_Hud, L("ch8_card_next_day"), m_NextDayZh, m_NextDayEn);
+        }
 
         Texture PageArt(string name) => m_PageArt?.FirstOrDefault(t => t != null && t.name == name);
 

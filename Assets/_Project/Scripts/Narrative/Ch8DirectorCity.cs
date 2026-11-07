@@ -135,6 +135,8 @@ namespace YBR.Narrative
             yield return Face(Player, m_Guardian.position, 0.3f);
             yield return Conversation((GuardianName, L("ch8_guard_001")), (ScarecrowName, L("ch8_sc_001")), (GuardianName, L("ch8_guard_002")), (ScarecrowName, L("ch8_sc_002")),
                 (GuardianName, L("ch8_guard_003")), (ScarecrowName, L("ch8_sc_003")), (GuardianName, L("ch8_guard_004")), (LionName, L("ch8_lion_001")), (GuardianName, L("ch8_guard_005")));
+            // He bows to her: turned to her first, so his head and eyes go with him (N-239: he bowed to whoever spoke last).
+            yield return Face(m_Guardian, Player.position, 0.3f);
             yield return Bow(m_Guardian, 38f, 0.9f);
 
             // He leads the way in and draws the curtain himself at once, while the words are still up: she doesn't ask this time.
@@ -304,9 +306,8 @@ namespace YBR.Narrative
             m_TinFollower.MoveTo(m_ThroneDoor.position + new Vector3(1.8f, 0f, 4.2f), false);
             m_LionFollower.MoveTo(m_ThroneDoor.position + new Vector3(-2.2f, 0f, 3.6f), false);
             yield return WalkHerTo(m_ThroneDoor.position + Vector3.forward * 6f);
-            yield return WaitUntilOrTimeout(() => new[] { m_ScarecrowFollower, m_TinFollower, m_LionFollower }.All(f => f.HasArrived), 5f);
-            yield return CloseThrone();
-            m_ThroneBar.SetActive(true);
+            // The door shuts behind them on its own once they are in; the story goes on meanwhile (N-240: up to 7 s held here).
+            StartCoroutine(ShutWhenIn());
             Sound?.PlayMusic(null, 3f);
 
             yield return Told("ch8_narr_empty");
@@ -327,7 +328,7 @@ namespace YBR.Narrative
             m_TinFollower.MoveTo(m_ThroneStand.position + new Vector3(1.7f, 0f, 0.2f), false);
             m_LionFollower.MoveTo(m_ThroneStand.position + new Vector3(3.6f, 0f, -0.6f), false);
             m_Toto.MoveTo(m_ThroneStand.position + new Vector3(0.9f, 0f, -1.1f), false);
-            yield return WaitUntilOrTimeout(() => new[] { m_ScarecrowFollower, m_TinFollower, m_LionFollower }.All(f => f.HasArrived), 5f);
+            yield return WaitUntilOrTimeout(() => new[] { m_ScarecrowFollower, m_TinFollower, m_LionFollower }.All(f => f.HasArrived), 1.5f);     // they finish their steps as she speaks (N-240)
             StandAll();
             yield return Face(Player, m_ThroneFront.position + Vector3.forward, 0.3f);
             yield return ConversationFacing(m_ThroneFront, (Dorothy, L("ch8_dor_promise")));
@@ -345,7 +346,7 @@ namespace YBR.Narrative
             m_ScreenWall.SetActive(false);
             var screen = m_ScreenParts[0];
             m_Toto.MoveTo(screen.position + screen.forward * 0.8f, true);
-            yield return WaitUntilOrTimeout(() => m_Toto.HasArrived, 2.2f);
+            yield return WaitUntilOrTimeout(() => m_Toto.HasArrived, 1.2f);
             m_Toto.Stay();
             yield return KnockTheScreen();
             Music("MUS-82", "MUS-72");
@@ -358,7 +359,7 @@ namespace YBR.Narrative
             // The Tin Woodman goes at him with his axe.
             var toOz = Vector3.ProjectOnPlane(m_ThroneStand.position - m_Oz.position, Vector3.up).normalized;
             m_TinFollower.MoveTo(m_Oz.position + toOz * 1.6f, true);
-            yield return WaitUntilOrTimeout(() => m_TinFollower.HasArrived, 3f);
+            yield return WaitUntilOrTimeout(() => m_TinFollower.HasArrived, 1.5f);
             m_TinFollower.Stay();
             yield return Conversation((TinName, L("ch8_tin_who")), (OzName, L("ch8_oz_001")),
                 (Dorothy, L("ch8_dor_head")), (ScarecrowName, L("ch8_sc_lady")), (TinName, L("ch8_tin_beast")), (LionName, L("ch8_lion_fire")),
@@ -381,9 +382,7 @@ namespace YBR.Narrative
             yield return Conversation((ScarecrowName, L("ch8_sc_ashamed")), (OzName, L("ch8_oz_011")), (OzName, L("ch8_oz_012")), (Dorothy, L("ch8_dor_omaha")), (OzName, L("ch8_oz_013")));
             Effect("SFX-114_cat_mew_a", "UI-01", m_Oz.position, 0.6f);     // his; _d is the kitten's
             yield return Told("ch8_narr_mew");
-            var totoLooks = m_Toto.transform.position + Vector3.left * 2f;
-            yield return Face(m_Toto.transform, totoLooks, 0.5f);
-            yield return Face(m_Toto.transform, m_Toto.transform.position + Vector3.forward * 2f, 0.5f);
+            StartCoroutine(Face(m_Toto.transform, m_Toto.transform.position + Vector3.left * 2f, 0.35f));
             yield return Conversation((OzName, L("ch8_oz_014")), (OzName, L("ch8_oz_015")), (OzName, L("ch8_oz_016")), (OzName, L("ch8_oz_017")),
                 (Dorothy, L("ch8_dor_bad")), (OzName, L("ch8_oz_018")),
                 (ScarecrowName, L("ch8_sc_give")), (OzName, L("ch8_oz_019")), (ScarecrowName, L("ch8_sc_unhappy")), (OzName, L("ch8_oz_020")),
@@ -409,10 +408,17 @@ namespace YBR.Narrative
             m_Oz.gameObject.SetActive(false);
         }
 
-        IEnumerator OpenThrone(float seconds = 2.8f)
+        IEnumerator OpenThrone(float seconds = 1.6f)
         {
             AudioDirector.PlayAt(AudioDirector.Prefer("SFX-130", "SFX-24"), m_ThroneDoor.position, 0.5f);
             yield return Swing(m_ThroneLeaves, 100f, seconds);
+        }
+
+        IEnumerator ShutWhenIn()
+        {
+            yield return WaitUntilOrTimeout(() => new[] { m_ScarecrowFollower, m_TinFollower, m_LionFollower }.All(f => f.HasArrived), 6f);
+            yield return CloseThrone();
+            m_ThroneBar.SetActive(true);
         }
 
         IEnumerator CloseThrone()
@@ -545,28 +551,20 @@ namespace YBR.Narrative
             m_Fire.SetActive(true);
             CrowdTo(Stage.Balloon);
             yield return m_Hud.FadeTo(0f, 1.4f);
-            yield return Told("ch8_narr_fire");
+            // Hers to walk about in while it fills (N-240: it used to hold her through the words and then 6 s more).
+            SetPlayerControl(true);
             Effect("SFX-113", "SFX-18", at, 0.6f);
-            for (float t = 0f; t < 6f; t += Time.deltaTime)
-            {
-                FillTheBag(Mathf.SmoothStep(0f, 1f, t / 6f));
-                yield return null;
-            }
-            m_Fire.SetActive(false);
+            StartCoroutine(FillUp(4.5f));
+            yield return Told("ch8_narr_fire");
+            yield return Musing(3f, (OzName, L("ch8_oz_034")));
 
-            // Into the basket, and the words to the people.
-            m_Oz.SetParent(m_Balloon, true);
-            m_Oz.position = m_BasketFloor.position;
-            m_Oz.rotation = Quaternion.Euler(0f, 130f, 0f);
-            yield return Monologue((OzName, L("ch8_oz_034")));
-            yield return Conversation((OzName, L("ch8_oz_035")), (Dorothy, L("ch8_dor_toto")));
-
-            // Toto has gone into the crowd after a kitten (book XVII): she goes and finds him herself.
+            // He runs for the basket, and that very moment Toto is off into the crowd after a kitten (N-243, book XVII): she goes and finds him herself.
             m_Kitten.SetActive(true);
             m_Toto.MoveTo(m_KittenSpot.position, true);
             m_TotoBark.AutoBark = true;
             Effect("SFX-114_cat_mew_d", "UI-01", m_KittenSpot.position, 0.5f);
-            SetPlayerControl(true);
+            StartCoroutine(OzRunsForTheBasket());
+            StartCoroutine(Musing(3f, (OzName, L("ch8_oz_035")), (Dorothy, L("ch8_dor_toto"))));
             m_Hud.SetObjective(L("ch8_obj_toto"));
             yield return WaitForInteract(m_PickToto, L("ch8_hint_toto"));
             m_TotoBark.AutoBark = false;
@@ -575,7 +573,7 @@ namespace YBR.Narrative
             m_Hud.SetObjective(L("ch8_obj_balloon"));
             Mark(m_BasketFloor);
 
-            // "She was within a few steps of it": whatever she does, the ropes go before she gets there.
+            // "She was within a few steps of it": whatever she does, the ropes go before she gets there; the view goes up with it (N-244: the user's exception to the free camera).
             yield return new WaitUntil(() => PlanarDistance(Player.position, at) < 6f);
             Unmark(m_BasketFloor);
             m_Hud.ClearObjective();
@@ -585,16 +583,48 @@ namespace YBR.Narrative
             yield return Told("ch8_narr_crack");
             yield return Musing(3f, (Dorothy, L("ch8_dor_come_back")), (OzName, L("ch8_oz_036")), (CrowdName, L("ch8_crowd_bye")));
             Effect("SFX-110", "UI-01", at, 0.7f);
-
-            // The view is hers: she looks up as long as it takes, and the day ends on her.
-            yield return new WaitForSeconds(9f);
             SetPlayerControl(false);
+            yield return WatchTheBalloon(9f);
             yield return m_Hud.FadeTo(1f, 2.4f);
+            m_Look.LookEnabled = true;
             HoldToto(false);
             m_Oz.SetParent(m_Balloon.parent, true);
             m_Oz.gameObject.SetActive(false);
             m_Balloon.gameObject.SetActive(false);
             yield return Pages(("ch8_page_last", null));
+            // The next day, in the throne room (N-241).
+            yield return NextDayCard();
+        }
+
+        IEnumerator FillUp(float seconds)
+        {
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                FillTheBag(Mathf.SmoothStep(0f, 1f, t / seconds));
+                yield return null;
+            }
+            FillTheBag(1f);
+            m_Fire.SetActive(false);
+        }
+
+        /// <summary>From where he stands by it, up and over the rim into the basket.</summary>
+        IEnumerator OzRunsForTheBasket()
+        {
+            var from = m_Oz.position;
+            yield return Glide(m_Oz, from, m_BasketFloor.position, 0.7f);
+            m_Oz.SetParent(m_Balloon, true);
+            m_Oz.rotation = Quaternion.Euler(0f, 130f, 0f);
+        }
+
+        /// <summary>The camera held on the balloon as it goes up and away (N-244), from where she stands; given back by the caller.</summary>
+        IEnumerator WatchTheBalloon(float seconds)
+        {
+            m_Look.LookEnabled = false;
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                yield return m_Look.LookToward(Player.position + Vector3.up * 1.4f, m_Balloon.position + Vector3.up * 5f, 0f);
+                yield return null;
+            }
         }
 
         /// <summary>0 the silk laid out on the ground, 1 full (建模's blend shapes; the graybox bag is squashed instead).</summary>

@@ -109,13 +109,14 @@ namespace YBR.EditorTools
             // The people who come out and follow her (book XV), for good now on their own legs: all Chapter 6's kinds of person, walking.
             var crowdRoot = new GameObject("Crowd").transform;
             crowdRoot.SetParent(city);
-            var kinds = new[] { ("SK_CitizenM", 1.75f), ("SK_CitizenF", 1.65f), ("SK_HatSeller", 1.85f), ("SK_Carter", 1.72f), ("SK_CitizenF", 1.65f), ("SK_Child", 1.2f) };
+            // One of each kind of citizen in the whole city (N-242, the user's iron rule): Chapter 6's city has one of every kind already but these two, so they are the crowd. Few is fine.
+            var kinds = new[] { ("SK_CitizenM", 1.75f), ("SK_Child", 1.2f) };
             var crowd = new List<CompanionFollower>();
             var crowdHomes = new List<Transform>();
             var crowdSquare = new List<Transform>();
-            for (int i = 0; i < 16; i++)
+            for (int i = 0; i < kinds.Length; i++)
             {
-                var (model, high) = kinds[i % kinds.Length];
+                var (model, high) = kinds[i];
                 float side = i % 2 == 0 ? -1f : 1f;
                 float z = 13f + i * 2.5f;
                 var home = OnStreet6(side * 3.6f, z);
@@ -129,7 +130,7 @@ namespace YBR.EditorTools
                 crowd.Add(follower);
                 crowdHomes.Add(Spot8("CrowdHome", home));
                 // A ring about the balloon's place, a gap toward the east for her to come and go by; its palace side pulled back onto the square, well short of the palace door (N-177).
-                float angle = Mathf.Lerp(30f, 330f, i / 15f) * Mathf.Deg2Rad;
+                float angle = Mathf.Lerp(150f, 210f, i / Mathf.Max(1f, kinds.Length - 1f)) * Mathf.Deg2Rad;     // west of the balloon, facing it
                 var standAt = Ch8Layout.BalloonAt + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * (8f + (i % 3) * 1.1f);
                 standAt.z = Mathf.Min(standAt.z, palaceGateSpot.position.z - 4f);
                 crowdSquare.Add(Spot8("CrowdSquare", standAt));
@@ -165,6 +166,8 @@ namespace YBR.EditorTools
             OzPost(volume.sharedProfile);
             if (City2Ready)
                 City2Post(volume.sharedProfile);
+            Ch8Glow(volume.sharedProfile);
+            BuildCh8PalaceLight(city);
             var grade = volumeGo.AddComponent<ColorGrade>();
 
             var systems = new GameObject("Systems");
@@ -914,7 +917,10 @@ namespace YBR.EditorTools
             Set(director, "m_PatToto", pat);
             Set(director, "m_KansasPlace", root.gameObject);
             // She wakes inside the fence, the new house before her.
-            Set(director, "m_WakeSpot", Marker("WakeSpot", root, K(2f, -10f), -15f));
+            // She lands outside the yard's fence (N-247: z -12, x -12 to 19.2), off its west end, the house before her (yaw 41 is toward it).
+            Set(director, "m_WakeSpot", Marker("WakeSpot", root, K(-14f, -16f), 41f));
+            // Where the hug is, before the house west of the door (the picture's place): her mark across the grass (N-249).
+            Set(director, "m_HugSpot", Marker("HugSpot", root, K(-1.6f, -7.2f)));
 
             // Her body for it: SK_DorothyStockings in its look (Chapter 8's), beside the prologue's Kansas one, off. Not solid (her controller is).
             var stockings = AssetDatabase.LoadAssetAtPath<GameObject>(CharacterArt.DorothyFolder + "/SK_DorothyStockings.fbx");
@@ -1132,12 +1138,70 @@ namespace YBR.EditorTools
             Debug.Log("[YBR] Chapter 8: bare head ready");
         }
 
+        /// <summary>
+        /// Chapter 8's own touch over Chapter 6's city look (N-245, docs/REFERENCE_SAC.md: the look is the light and the post): more contrast so it isn't grey,
+        /// the emeralds and lamps glowing (bloom lower and stronger, warm), warm highlights against cool green shadows.
+        /// </summary>
+        static void Ch8Glow(VolumeProfile profile)
+        {
+            if (profile.TryGet<UnityEngine.Rendering.Universal.ColorAdjustments>(out var adjustments))
+                adjustments.contrast.Override(24f);
+            if (profile.TryGet<UnityEngine.Rendering.Universal.Bloom>(out var bloom))
+            {
+                bloom.threshold.Override(0.85f);
+                bloom.intensity.Override(0.8f);
+                bloom.scatter.Override(0.7f);
+                bloom.tint.Override(new Color(1f, 0.92f, 0.74f));
+            }
+            if (profile.TryGet<UnityEngine.Rendering.Universal.SplitToning>(out var split))
+            {
+                split.shadows.Override(new Color(0.46f, 0.58f, 0.56f));
+                split.highlights.Override(new Color(0.7f, 0.6f, 0.44f));
+            }
+            EditorUtility.SetDirty(profile);
+            AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>
+        /// Warm light inside the palace (N-245): under the hall's chandelier, a gold key before the throne, and a green glow at each emerald pillar either side of it.
+        /// Lights only: nothing to stand in the way. No shadows (cheap on the web).
+        /// </summary>
+        static void BuildCh8PalaceLight(Transform city)
+        {
+            var root = new GameObject("Ch8PalaceLight").transform;
+            root.SetParent(city);
+            void Glow(string name, Vector3 at, Color colour, float intensity, float range)
+            {
+                var light = new GameObject(name).AddComponent<Light>();
+                light.transform.SetParent(root);
+                light.transform.position = at;
+                light.type = LightType.Point;
+                light.color = colour;
+                light.intensity = intensity;
+                light.range = range;
+                light.shadows = LightShadows.None;
+            }
+            var warm = new Color(1f, 0.8f, 0.55f);
+            var emerald = new Color(0.35f, 1f, 0.6f);
+            Glow("HallChandelier", new Vector3(0f, 4.4f, k_PalaceCentre.z), warm, 5f, 13f);
+            Glow("HallWest", new Vector3(-6f, 3.2f, k_PalaceCentre.z), warm, 2.5f, 8f);
+            Glow("HallEast", new Vector3(6f, 3.2f, k_PalaceCentre.z), warm, 2.5f, 8f);
+            Glow("ThroneKey", k_ThroneRoomCentre + new Vector3(0f, 5f, 3f), warm, 8f, 12f);
+            Glow("ThroneFill", k_ThroneRoomCentre + new Vector3(0f, 3f, -5f), warm, 3f, 10f);
+            // High against the wall behind the crystal pillars, so the screen standing near them doesn't catch a hot spot.
+            Glow("EmeraldWest", k_ThroneRoomCentre + new Vector3(-4.6f, 3.6f, 8.6f), emerald, 1.4f, 4f);
+            Glow("EmeraldEast", k_ThroneRoomCentre + new Vector3(4.6f, 3.6f, 8.6f), emerald, 1.4f, 4f);
+        }
+
         /// <summary>Pictures that have come in (N8_*): the page takes each by name; a missing one is words on black.</summary>
         static void BuildCh8Art(Ch8Director director)
         {
-            var names = new[] { "N8_Waiting", "N8_Brains", "N8_Heart", "N8_Courage", "N8_Trees", "N8_China", "N8_LionKing", "N8_HammerHeads", "N8_Scarecrow", "N8_Tin", "N8_Lion", "N8_Free", "N8_Shoes", "N8_ByeLion", "N8_ByeTin", "N8_ByeScarecrow", "N8_ByeGlinda", "N8_TotoUp", "N8_HugEm" };
+            var names = new[] { "N8_Waiting", "N8_Brains", "N8_Heart", "N8_Courage", "N8_Trees", "N8_China", "N8_LionKing", "N8_HammerHeads", "N8_Scarecrow", "N8_Tin", "N8_Lion", "N8_Free", "N8_Shoes", "N8_ByeLion", "N8_ByeTin", "N8_ByeScarecrow", "N8_ByeGlinda", "N8_TotoUp", "N8_HugEm", "N8_Heels" };
             var art = names.Select(n => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Project/Art/Narration/{n}.png")).Where(t => t != null).Cast<Object>().ToArray();
             SetArray(director, "m_PageArt", art);
+            Set(director, "m_LastPageTall", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Narration/N8_Shoes_Tall.png"));
+            Set(director, "m_NextDayZh", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/UI/Lettering/LT_next_day_zh.png"));
+            Set(director, "m_NextDayEn", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/UI/Lettering/LT_next_day_en.png"));
             Set(director, "m_TheEndZh", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/UI/Lettering/LT_the_end_zh.png"));
             Set(director, "m_TheEndEn", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/UI/Lettering/LT_the_end_en.png"));
         }

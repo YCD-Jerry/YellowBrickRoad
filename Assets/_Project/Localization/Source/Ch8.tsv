@@ -158,7 +158,7 @@ ch8_page_balloon	他们缝了三天，缝成一只二十多英尺长的绿绸大
 ch8_narr_fire	铁皮人劈了一大堆柴，生起火。奥兹把气球的口对着火，热气一点点把绸袋撑了起来，慢慢升起，直到篮子刚好碰着地面。	The Tin Woodman had chopped a big pile of wood, and he made a fire of it, and Oz held the bottom of the balloon over the fire. Gradually the balloon swelled out and rose into the air, until finally the basket just touched the ground.
 ch8_oz_034	我这就要出门拜访去了。我不在的时候，由稻草人治理你们。你们要像听我的话一样听他的话。	I am now going away to make a visit. While I am gone the Scarecrow will rule over you. I command you to obey him as you would me.
 ch8_oz_035	来呀，多萝西！快点，气球要飞走了！	Come, Dorothy! Hurry up, or the balloon will fly away.
-ch8_dor_toto	托托不见了！我不能丢下他。	I can't find Toto anywhere! I can't leave him.
+ch8_dor_toto	呀，托托，快回来！	Oh, Toto, come back!
 ch8_obj_toto	在人群里找到托托	Find Toto in the crowd
 ch8_hint_toto	听他的叫声。他在追一只小猫。	Listen for his bark. He is after a kitten.
 ch8_prompt_toto	F  抱起托托	F  Pick up Toto
@@ -306,3 +306,5 @@ ch8_end_with	和 Claude、ChatGPT 一起做成	Made together with Claude and Cha
 ch8_end_music	部分音乐：Kevin MacLeod（incompetech.com），CC BY 4.0；部分声音：Yo Frankie!（Blender 基金会），CC BY 3.0	Some music: Kevin MacLeod (incompetech.com), CC BY 4.0. Some sounds: Yo Frankie! (Blender Foundation), CC BY 3.0
 ch8_end_thanks	谢谢你走完这条路。	Thank you for walking this road.
 ch8_end_press	按空格回到开始	Press Space to go back to the start
+ch8_page_heels	她把鞋跟碰了三下，说：“带我回家，回到艾姆婶婶身边！”	She clapped the heels of her shoes together three times, saying, "Take me home to Aunt Em!"
+ch8_card_next_day	第二天	The Next Day
