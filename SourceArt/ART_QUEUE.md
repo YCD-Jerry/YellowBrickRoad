@@ -3,6 +3,8 @@
 Claude 和 ChatGPT（Codex）共用的任务板。Claude 写需求和提示词，ChatGPT 出图，Claude 审核。
 **ChatGPT 请先读 `TEAM.md`、`AGENTS.md` 和 `STYLE_GUIDE.md`。**
 
+> **长期规矩（2026-11-08，用户 N-251 后）：「除非必要，不要再对普通的文字生成图像。」** 致谢、卡片、说明、界面文字都用 UI 字体打字；只有游戏标题这类真正需要的才下字图单，单子里写明为什么必要。已有的字图照用。
+
 > **长期规矩（2026-11-04，用户）：每张画面图都要先拿一张游戏内截图，照它做艺术处理。** 没有截图的单不开工。
 
 > ⚡ **当前优先（2026-10-24，用户决定）**：下一个任务先做 **ART-070 ~ ART-073 四张无缝贴图**（在阶段 4 · A），做完再回来继续剩下的道具（ART-037 起），然后是阶段 4 的其余任务。
@@ -2262,6 +2264,7 @@ A single mossy forest boulder for a 3D game, about 1 m wide and 0.6 m tall, thre
 ## AA. 第一章改名（2026-10-31，总指挥；用户决定）
 
 ### [ART-209] 章名字图：第一章改名「芒奇金人 / The Munchkins」
+- 状态：**关单**（2026-11-08，美术流水线清查）：CHANNEL 里写明已并入别的单、不再单独做；游戏里第一章字图仍是 `LT_ch_name_1`「奥兹国的第一天 / The First Day in Oz」。按 11-08 的新规矩不再补出。
 - 状态：待做（已下单 2026-10-31）
 - 为什么：用户 2026-10-31：「把第一章的名字《奥兹国的第一天》改成芒奇金人」。和其他章名一致（稻草人、铁皮人、胆小的狮子）。
 - 文字：中文「芒奇金人」；英文「The Munchkins」（键 `ch_name_1`）
@@ -2315,6 +2318,7 @@ Character turnaround sheet for a 3D game model, four full-body views in a row: f
 - 用途：替换 LoadingScreen 右下角的翡翠，由 Claude 按 motion-lab 做循环动画。
 
 ### [ART-217] 暂停菜单「成就 / Achievements」字图
+- 状态：**已完成**（2026-11-08 补记）：`LT_pause_achievements_zh/en.png` 11-06 起已在 `Assets/_Project/Art/UI/Lettering/`。
 - 状态：已下单（2026-11-01，总指挥）。暂停菜单新加了成就按钮（序章 406d58a），现在显示的是文字。
 - 风格：和 LT_pause_settings / LT_pause_map_zh_v2 一套，翡翠字，透明底。
 - 输出：`concept/lettering/LT_pause_achievements_zh.png`、`LT_pause_achievements_en.png`。
