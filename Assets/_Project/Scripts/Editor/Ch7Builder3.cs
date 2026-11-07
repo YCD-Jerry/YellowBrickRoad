@@ -714,12 +714,23 @@ namespace YBR.EditorTools
             // so the branch with the clothes on it, at +x, ends on top. Solid: the stump, and the trunk while it stands; the leaves not.
             var treeModel = Ch7Model("Tree/SM_TallTree", far);
             treeModel.transform.position = Ch7Director.k_TreeAt;
-            // N-237: it grows out of earth, not out of the flagstones: a round pit of dark soil round the trunk, its rim a little higher. Not solid (flat).
-            Mat("Ch7_Soil", new Color(0.3f, 0.21f, 0.13f));
-            Mat("Ch7_SoilRim", new Color(0.4f, 0.3f, 0.19f));
-            var pit = Ch7Round("TreePit", far, Ch7Director.k_TreeAt + Vector3.up * 0.045f, 2.6f, 0.03f, "Ch7_Soil");
-            var rim = Ch7Round("TreePitRim", far, Ch7Director.k_TreeAt + Vector3.up * 0.04f, 2.9f, 0.05f, "Ch7_SoilRim");
-            pit.layer = rim.layer = k_IgnoreRaycastLayer;
+            // N-237 (建模, TreePit/SM_TreePit): it grows out of earth, not out of the flagstones: a ring of worn kerb stones 8-12 cm proud, dark soil 3 cm below the paving
+            // inside (the yard's paving has its hole cut under the stones). Its origin is the paving's top there, 0.048 m. Solid: the kerb, as a ring of boxes; the soil not.
+            var pitModel = Ch7Model("TreePit/SM_TreePit", far);
+            pitModel.transform.position = Ch7Director.k_TreeAt + Vector3.up * 0.048f;
+            var kerb = new GameObject("TreePitKerb").transform;
+            kerb.SetParent(far);
+            kerb.position = pitModel.transform.position;
+            const int kerbStones = 16;
+            const float kerbMiddle = 1.4f, kerbThick = 0.26f, kerbHigh = 0.22f;
+            for (int i = 0; i < kerbStones; i++)
+            {
+                float turn = i * 360f / kerbStones;
+                var piece = new GameObject("Kerb").AddComponent<BoxCollider>();
+                piece.transform.SetParent(kerb, false);
+                piece.transform.SetLocalPositionAndRotation(Quaternion.Euler(0f, turn, 0f) * new Vector3(0f, kerbHigh * 0.5f - 0.1f, kerbMiddle), Quaternion.Euler(0f, turn, 0f));
+                piece.size = new Vector3(2f * Mathf.PI * kerbMiddle / kerbStones + 0.06f, kerbHigh, kerbThick);
+            }
             PrefabUtility.UnpackPrefabInstance(treeModel, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
             var stump = treeModel.transform.Find("Stump");
             stump.gameObject.layer = 0;
@@ -755,7 +766,7 @@ namespace YBR.EditorTools
             Set(director, "m_ClothesDown", lying);
             var straw = new GameObject("StrawPile");
             straw.transform.SetParent(far);
-            straw.transform.position = Ch7Director.k_TreeAt + new Vector3(0.6f, 0f, -1.6f);
+            straw.transform.position = Ch7Director.k_TreeAt + new Vector3(0.7f, 0f, -1.9f);       // on the paving, clear of the pit's kerb
             Ch7Model("SM_StrawSpill", straw.transform);
             Set(director, "m_StrawPile", straw);
             Set(director, "m_ChopDeadTree", Spot("ChopTree", far, Ch7Director.k_TreeAt + Vector3.up, Ch7("ch7_prompt_chop"), 2.6f, trunk.GetComponent<Renderer>()));
