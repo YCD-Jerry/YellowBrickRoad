@@ -3665,6 +3665,7 @@ Two things in one 1536x1024 transparent PNG (real alpha, no background, no text)
 ```
 
 ### [ART-351] 字图：第二天 / The Next Day（N-241）
+- 状态：第八章（2026-11-07）：通过后放 `Assets/_Project/Art/UI/Lettering/LT_next_day_zh.png`、`LT_next_day_en.png`；黑底居中、按原图 0.6 倍显示。
 - 状态：已下单（2026-11-07，美术流水线，总指挥令第十二轮）。排在 ART-340、341–344 后面。
 - 原话：总指挥：照那种旁白卡（时间跳转卡）的味道，画我们自己的字图，不照搬任何现成的卡；和章节字图同一套。
 - 输入（`concept/ref/ART-351/`）：`_ref_style_ch_name_8_zh.png`、`_ref_style_ch_name_8_en.png` 是章节字图“回家 / Home Again”，照它的字形做法和质感。
@@ -3693,6 +3694,7 @@ Same place, light, colours and rendering as concept/ref/ART-353/ART-353_ref_plac
 ```
 
 ### [ART-354] 第八章旁白：敲三下鞋跟（N8_Heels，N-246）
+- 状态：第八章（2026-11-07）：字幕键 `ch8_page_heels`，原著 XXIII（She clapped the heels of her shoes together three times…）。放 `Assets/_Project/Art/Narration/N8_Heels.png`，第八章重建。
 - 状态：已下单（2026-11-07，美术流水线，总指挥令，用户确认缺这张）。
 - 输入（`concept/ref/ART-354/`）：`_ref_dorothy_toto_room.png`（ART-337，多萝西抱托托、房间、光线都对）、`_ref_dorothy_close.png`（ART-336 v2，多萝西近一点的样子）、`_ref_room_no_screen.png`（没有屏风的王座厅）。
 - 输出：`concept/ART-354_ch8_heels_v1.png`，1536×1024。通过后放 `Art/Narration/N8_Heels.png`，交第八章接入。
@@ -3702,6 +3704,7 @@ The Emerald City's throne room exactly as in concept/ref/ART-354/ART-354_ref_roo
 ```
 
 ### [ART-355] 第八章：N8_Shoes 往上连续扩图，接满天星空（N-250，共 5 张：355a–355e）
+- 状态：第八章（2026-11-07）：拼好的长图放 `Assets/_Project/Art/Narration/N8_Shoes_Tall.png`，最下面 1024 px 和 N8_Shoes 一模一样；最上面一屏留空（只有星空，不放亮星团、银河中心），给致谢的字。5 张拼完约 1536×4440。
 - 状态：已下单 355a（2026-11-07，美术流水线，总指挥令）。一张一张来：每张交了我先审、在本地拼好，再下下一张，下一张拿上一张作参考。
 - 用户原话：「让 ChatGPT 向上扩图，并且要告诉他要连扩很多张。」用途：最后一张旁白图（N8_Shoes，沙漠里只剩银鞋）消失时镜头一路往上移到星空，接致谢。
 - 做法：每张都是 1536×1024。**下面 1/3（y 683–1024）要和上一张的上面 1/3（y 0–341）一模一样**，用来拼接；上面 2/3 是往上续画的新天空。天空从 N8_Shoes 的晚霞，一张比一张更晚、更暗：355a 晚霞上空变成淡紫，355b 暮色深蓝、头几颗星，355c 夜空渐深、星星多起来，355d 深夜、银河淡淡出现，355e 满天星，最上面是深蓝近黑的夜空和最亮的星。不画地面、不画人、不画月亮、不写字。颜色和画法跟 N8_Shoes 的天空一样，不要突然变风格。
