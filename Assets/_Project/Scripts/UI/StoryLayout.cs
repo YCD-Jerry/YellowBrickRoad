@@ -77,6 +77,19 @@ namespace YBR.UI
             text.UpdateMeshPadding();
         }
 
+        /// <summary>A wider, softer dark glow for small lines over a bright sky or sand: about 40% black, a few pixels of blur (N-233).</summary>
+        public static void AddGlow(TMP_Text text)
+        {
+            var material = text.fontMaterial;
+            material.EnableKeyword("UNDERLAY_ON");
+            material.SetColor("_UnderlayColor", new Color(0f, 0f, 0f, 0.55f));
+            material.SetFloat("_UnderlayOffsetX", 0f);
+            material.SetFloat("_UnderlayOffsetY", -0.6f);
+            material.SetFloat("_UnderlayDilate", 0.45f);
+            material.SetFloat("_UnderlaySoftness", 0.8f);
+            text.UpdateMeshPadding();
+        }
+
         /// <summary>
         /// Sets `words` on a page: size and measure for its language, the block's height from the words, the divider above
         /// it, the gradient behind it. Returns the pages it takes, split at sentences; the first is already showing,

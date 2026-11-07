@@ -15,7 +15,7 @@ namespace YBR.UI
     public class HudHint : MonoBehaviour
     {
         const float k_Size = 56f, k_Left = 48f, k_Up = 120f;     // 48 from the screen's edge: the one margin (N-189); above the middle, clear of the subtitles
-        const float k_Idle = 0.72f, k_PulseLength = 1.6f, k_NoteFor = 6f, k_Fade = 0.25f;
+        const float k_Idle = 1f, k_PulseLength = 1.6f, k_NoteFor = 6f, k_Fade = 0.25f;
         const string k_Seen = "ybr.hint.i";
 
         static bool s_Over;
@@ -25,7 +25,7 @@ namespace YBR.UI
 
         Hud m_Hud;
         RectTransform m_Root, m_IconRect;
-        RawImage m_Icon;
+        RawImage m_Icon, m_Halo;
         CanvasGroup m_Group, m_Note;
         Texture2D m_Texture;
         int m_Stamp;
@@ -51,14 +51,34 @@ namespace YBR.UI
             m_Texture = HudStatus.Draw(Info);
             var icon = new GameObject("Icon", typeof(RectTransform), typeof(RawImage)).GetComponent<RectTransform>();
             icon.SetParent(m_Root, false);
-            icon.anchorMin = icon.anchorMax = icon.pivot = new Vector2(0f, 0.5f);
+            icon.anchorMin = icon.anchorMax = new Vector2(0f, 0.5f);
+            icon.pivot = new Vector2(0.5f, 0.5f);
             icon.sizeDelta = new Vector2(k_Size, k_Size);
-            icon.anchoredPosition = Vector2.zero;
+            icon.anchoredPosition = new Vector2(k_Size / 2f, 0f);
             m_IconRect = icon;
             m_Icon = icon.GetComponent<RawImage>();
             m_Icon.texture = m_Texture;
             m_Icon.color = new Color(tint.r, tint.g, tint.b, k_Idle);
             m_Icon.raycastTarget = false;
+            // A soft dark shadow so it reads on a bright sky or sand (N-233 review), and a halo that flares with a new hint.
+            foreach (float down in new[] { 3f, 1f })
+            {
+                var shadow = icon.gameObject.AddComponent<Shadow>();
+                shadow.effectColor = new Color(0f, 0f, 0f, 0.35f);
+                shadow.effectDistance = new Vector2(0f, -down);
+            }
+            var halo = new GameObject("Halo", typeof(RectTransform), typeof(RawImage)).GetComponent<RectTransform>();
+            halo.SetParent(m_Root, false);
+            halo.SetSiblingIndex(icon.GetSiblingIndex());
+            halo.anchorMin = halo.anchorMax = new Vector2(0f, 0.5f);
+            halo.pivot = new Vector2(0.5f, 0.5f);
+            halo.sizeDelta = new Vector2(k_Size, k_Size);
+            halo.anchoredPosition = new Vector2(k_Size / 2f, 0f);
+            halo.localScale = new Vector3(1.5f, 1.5f, 1f);
+            m_Halo = halo.GetComponent<RawImage>();
+            m_Halo.texture = m_Texture;
+            m_Halo.color = new Color(1f, 1f, 1f, 0f);
+            m_Halo.raycastTarget = false;
 
             // The first-fold line, to the mark's right.
             var note = new GameObject("Note", typeof(RectTransform), typeof(TextMeshProUGUI), typeof(CanvasGroup), typeof(LocalizedTMP));
@@ -70,11 +90,11 @@ namespace YBR.UI
             var text = note.GetComponent<TextMeshProUGUI>();
             text.font = hud.ObjectiveLabel.Text.font;
             text.fontSize = 26f;
-            text.color = tint;
+            text.color = hud.TutorialLabel.color;
             text.alignment = TextAlignmentOptions.MidlineLeft;
             text.textWrappingMode = TextWrappingModes.NoWrap;
             text.raycastTarget = false;
-            StoryLayout.AddShadow(text);
+            StoryLayout.AddGlow(text);
             note.GetComponent<LocalizedTMP>().Set(Loc.Get(Loc.UI, "hud_hint_note"));
             m_Note = note.GetComponent<CanvasGroup>();
             m_Note.alpha = 0f;
@@ -117,6 +137,7 @@ namespace YBR.UI
             m_Icon.color = color;
             float scale = 1f + 0.12f * pulse + (over ? 0.1f : 0f);
             m_IconRect.localScale = new Vector3(scale, scale, 1f);
+            m_Halo.color = new Color(1f, 1f, 1f, 0.5f * pulse);
 
             UpdateNote(active);
         }

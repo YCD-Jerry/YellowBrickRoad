@@ -235,6 +235,7 @@ namespace YBR.UI
             LayOutCardForAllLanguages();
             FitStoryText(m_ObjectiveGroup, m_TutorialGroup, m_LineText.Text, m_NarrationBody.Text);
             LayOutSubtitle();
+            StoryLayout.AddGlow(m_TutorialText.Text);       // N-233: readable on bright sky and sand
             m_PromptHome = ((RectTransform)m_PromptGroup.transform).anchoredPosition;
             m_TutorialHome = ((RectTransform)m_TutorialGroup.transform).anchoredPosition;
             gameObject.AddComponent<ObjectiveGuide>().Bind(this);
@@ -785,6 +786,7 @@ namespace YBR.UI
         /// <summary>Goes up whenever a step sets, counts or clears the objective: the story has moved.</summary>
         public int ObjectiveStamp { get; private set; }
         public LocalizedTMP ObjectiveLabel => m_ObjectiveText;
+        public TMPro.TMP_Text TutorialLabel => m_TutorialText.Text;
         public RectTransform ObjectiveRect => (RectTransform)m_ObjectiveGroup.transform;
         public RectTransform FadeRect => (RectTransform)m_Fade.transform;
 
