@@ -50,7 +50,7 @@ namespace YBR.UI
             float paperW = Mathf.Max(0.05f, d.paperW) * w, paperH = Mathf.Max(0.05f, d.paperH) * h;
             float fit = Mathf.Min(room.x / paperW, room.y / paperH);          // the paper just fills the screen
             float cover = Mathf.Max(room.x / w, room.y / h);                  // the picture just fills the screen
-            float scale = Mathf.Max(fit * (1f - Mathf.Clamp(d.margin, 0f, 0.4f)), Mathf.Min(cover, fit));
+            float scale = Mathf.Max(fit * (1f - Mathf.Clamp(d.margin, -0.2f, 0.4f)), Mathf.Min(cover, fit));
 
             m_Image.anchorMin = m_Image.anchorMax = m_Image.pivot = new Vector2(0.5f, 0.5f);
             m_Image.sizeDelta = new Vector2(w * scale, h * scale);

@@ -29,8 +29,8 @@ namespace YBR.UI
         public float paperX = 0.07f, paperY = 0.137f, paperW = 0.86f, paperH = 0.726f;
         /// <summary>The box the controls live in, inside the paper block (fractions of the block).</summary>
         public float safeX0 = 0.0853f, safeY0 = 0.1211f, safeX1 = 0.9141f, safeY1 = 0.8838f;
-        /// <summary>Room kept round the paper when the picture is wide enough to give it (fraction of the screen's limiting side).</summary>
-        public float margin = 0.04f;
+        /// <summary>Room kept round the paper when the picture is wide enough to give it (fraction of the screen's limiting side); below zero the paper is bigger than the screen and its torn edge runs off it (-0.056 is 10% over the old 0.04).</summary>
+        public float margin = -0.056f;
     }
 
     /// <summary>Everything the journey map page lays out (N-206). Read from Resources/MapLayout.json; MapLayoutDefault.json is the fallback.</summary>

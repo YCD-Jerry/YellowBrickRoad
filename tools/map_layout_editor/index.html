@@ -523,7 +523,7 @@ async function load(keepSel) {
   state = d.layout; def = d.default; texts = d.texts; hasBackdrop = d.hasBackdrop; savedJson = JSON.stringify(state);
   picSize = null;
   if (hasBackdrop) picSize = await new Promise(res => { const im = new Image(); im.onload = () => res({w:im.naturalWidth, h:im.naturalHeight}); im.onerror = () => res(null); im.src = "/img/UI_MapBackdrop.png"; });
-  if (!state.backdrop) state.backdrop = clone(def.backdrop || {paperX:0.07, paperY:0.137, paperW:0.86, paperH:0.726, safeX0:0.0853, safeY0:0.1211, safeX1:0.9141, safeY1:0.8838, margin:0.04});
+  if (!state.backdrop) state.backdrop = clone(def.backdrop || {paperX:0.07, paperY:0.137, paperW:0.86, paperH:0.726, safeX0:0.0853, safeY0:0.1211, safeX1:0.9141, safeY1:0.8838, margin:-0.056});
   savedJson = JSON.stringify(state);
   const sb = $("backups"); sb.innerHTML = "";
   d.backups.slice().reverse().forEach(n => { const o = document.createElement("option"); o.value = n; o.textContent = n.replace("MapLayout_","").replace(".json",""); sb.appendChild(o); });
