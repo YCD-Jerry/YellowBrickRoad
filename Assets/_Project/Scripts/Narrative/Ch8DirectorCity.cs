@@ -190,7 +190,7 @@ namespace YBR.Narrative
             m_Toto.Stay();
             yield return GetIntoBed();
             yield return Pages(("ch8_page_wait_1", null), ("ch8_page_wait_2", null), ("ch8_page_dream", "N8_Waiting"));
-            StopLying(m_RoomSpot.position, Quaternion.LookRotation(Vector3.right));
+            m_Player.Teleport(Bedside, FromTheBed);     // the morning: up and standing by the bed (N-256)
             GreenAtOnce();
         }
 

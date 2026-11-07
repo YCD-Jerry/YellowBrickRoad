@@ -1215,6 +1215,70 @@ MonoBehaviour:
     m_Key: ch8_card_next_day
     m_Metadata:
       m_Items: []
+  - m_Id: 713226785382400
+    m_Key: ch8_credit_story_h
+    m_Metadata:
+      m_Items: []
+  - m_Id: 713226919600128
+    m_Key: ch8_credit_made_h
+    m_Metadata:
+      m_Items: []
+  - m_Id: 713226919600129
+    m_Key: ch8_credit_music_h
+    m_Metadata:
+      m_Items: []
+  - m_Id: 713226919600130
+    m_Key: ch8_credit_music_macleod
+    m_Metadata:
+      m_Items: []
+  - m_Id: 713226919600131
+    m_Key: ch8_credit_music_more
+    m_Metadata:
+      m_Items: []
+  - m_Id: 713226919600132
+    m_Key: ch8_credit_sound_h
+    m_Metadata:
+      m_Items: []
+  - m_Id: 713226919600133
+    m_Key: ch8_credit_sound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 713226919600134
+    m_Key: ch8_credit_lion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 713226919600135
+    m_Key: ch8_credit_art_h
+    m_Metadata:
+      m_Items: []
+  - m_Id: 713226919600136
+    m_Key: ch8_credit_art
+    m_Metadata:
+      m_Items: []
+  - m_Id: 713226919600137
+    m_Key: ch8_end_thanks_play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717513192103936
+    m_Key: ch8_credit_music_tracks1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717513259212800
+    m_Key: ch8_credit_music_tracks2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717513259212801
+    m_Key: ch8_credit_music_cc0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717513259212802
+    m_Key: ch8_credit_sound_oga
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717513259212803
+    m_Key: ch8_credit_sound_cc0
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

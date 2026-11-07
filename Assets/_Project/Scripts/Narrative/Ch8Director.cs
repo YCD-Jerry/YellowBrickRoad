@@ -674,7 +674,7 @@ namespace YBR.Narrative
         // ---- The bed, as Chapter 6's (N-166), and on the Kansas grass ----
 
         static readonly Vector3 k_BedCentre = new(-16f, 0f, 78.3f);
-        const float k_BedHalfWidth = 0.6f, k_BedLift = 0.2f, k_BedLevel = 2f, k_LieSeconds = 2.2f;
+        const float k_BedHalfWidth = 0.6f;
 
         [Header("Home")]
         [Tooltip("SK_DorothyStockings' mesh and look: in place of her body's at home, the shoes gone (book XXIII). Empty when its bones don't match hers.")]
@@ -799,39 +799,37 @@ namespace YBR.Narrative
             m_Player.Teleport(standAt, facing);
         }
 
+        /// <summary>Where she stood by the bed, and faced from it, for the morning (N-256).</summary>
+        public Vector3 Bedside { get; private set; }
+        public Quaternion FromTheBed { get; private set; }
+
+        /// <summary>
+        /// To the bedside, a turn to the bed, and the night: the screen goes dark there (N-256, the user: lying down threw her skirt up and her legs looked hollow;
+        /// 「实在太难的话……就直接不让他躺下，直接跳过」). A skirt that lies flat needs its own draped shape; until then she doesn't lie down at all, and wakes standing by the bed.
+        /// </summary>
         IEnumerator GetIntoBed()
         {
             var centre = new Vector3(k_BedCentre.x, Player.position.y, k_BedCentre.z);
             var across = Player.position.x > centre.x ? Vector3.right : Vector3.left;
-            var bedside = centre + across * (k_BedHalfWidth + 0.34f);
+            var bedside = centre + across * (k_BedHalfWidth + 0.5f);
             for (float t = 0f; t < 2.5f && PlanarDistance(Player.position, bedside) > 0.1f; t += Time.deltaTime)
             {
                 m_Player.StoryDirection = Vector3.ProjectOnPlane(bedside - Player.position, Vector3.up).normalized;
                 yield return null;
             }
             m_Player.StoryDirection = Vector3.zero;
-            StartLying(true);
-            var from = Player.position;
+            Bedside = Player.position;
+            FromTheBed = Quaternion.LookRotation(across);
             var fromTurn = Player.rotation;
-            var feetward = Quaternion.LookRotation(Vector3.back);
-            const float step = 0.6f;
-            for (float t = 0f; t < step; t += Time.deltaTime)
+            var toBed = Quaternion.LookRotation(-across);
+            StartCoroutine(m_Hud.FadeTo(1f, 1.6f));
+            for (float t = 0f; t < 0.6f; t += Time.deltaTime)
             {
-                float k = Mathf.SmoothStep(0f, 1f, t / step);
-                Player.SetPositionAndRotation(Vector3.Lerp(from, bedside, k), Quaternion.Slerp(fromTurn, feetward, k));
+                Player.rotation = Quaternion.Slerp(fromTurn, toBed, Mathf.SmoothStep(0f, 1f, t / 0.6f));
                 yield return null;
             }
-            StartCoroutine(m_Hud.FadeTo(1f, k_LieSeconds));
-            var lying = new Vector3(k_BedCentre.x, Player.position.y + k_BedLift, k_BedCentre.z);
-            for (float t = 0f; t < k_LieSeconds; t += Time.deltaTime)
-            {
-                float w = Mathf.Clamp01(t / 0.25f);
-                m_LieMixer.SetInputWeight(0, 1f - w);
-                m_LieMixer.SetInputWeight(1, w);
-                float down = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.35f, 1.9f, t));
-                Player.SetPositionAndRotation(Vector3.Lerp(bedside, lying, down), feetward * Quaternion.Euler(k_BedLevel * down, 0f, 0f));
-                yield return null;
-            }
+            Player.rotation = toBed;
+            yield return new WaitForSeconds(1.1f);
         }
     }
 }

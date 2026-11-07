@@ -1373,7 +1373,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1202708759
-    m_Localized: Made by YCD-Jerry
+    m_Localized: YCD-Jerry
     m_Metadata:
       m_Items: []
   - m_Id: 1202708760
@@ -1390,7 +1390,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1202708763
-    m_Localized: Press Space to go back to the start
+    m_Localized: Press any key to go back to the start
     m_Metadata:
       m_Items: []
   - m_Id: 301043983310848
@@ -1455,6 +1455,76 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 652844905521152
     m_Localized: The Next Day
+    m_Metadata:
+      m_Items: []
+  - m_Id: 713226785382400
+    m_Localized: Story
+    m_Metadata:
+      m_Items: []
+  - m_Id: 713226919600128
+    m_Localized: Made by
+    m_Metadata:
+      m_Items: []
+  - m_Id: 713226919600129
+    m_Localized: Music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 713226919600130
+    m_Localized: Kevin MacLeod (incompetech.com, CC BY 4.0)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 713226919600131
+    m_Localized: 'yd: Path to Lake Land (OpenGameArt, CC BY 3.0)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 713226919600132
+    m_Localized: Sounds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 713226919600133
+    m_Localized: 'swuing and sabotovat (Freesound), avas_ter, Raagan (Yo Frankie!):
+      CC BY 3.0'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 713226919600134
+    m_Localized: 'Lion roar "Lionroar.wav": J. Growcott et al. (Wikimedia Commons,
+      CC BY 4.0, edited)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 713226919600135
+    m_Localized: Models and motion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 713226919600136
+    m_Localized: "Characters Tripo \xB7 Motion Mixamo \xB7 Scenery Quaternius, Poly
+      Haven, Kenney (CC0)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 713226919600137
+    m_Localized: Thank You for Playing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717513192103936
+    m_Localized: "Court of the Queen \xB7 Eternal Hope \xB7 Immersed \xB7 Lord of
+      the Land"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717513259212800
+    m_Localized: "Majestic Hills \xB7 Shores of Avalon \xB7 Teddy Bear Waltz \xB7
+      Willow and the Light"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717513259212801
+    m_Localized: Snabisch and Brandon Morris (OpenGameArt, CC0)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717513259212802
+    m_Localized: '"Single Bee sound" and mold / Kim Lightyear''s "Whistle" (OpenGameArt):
+      CC BY 3.0'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 717513259212803
+    m_Localized: 'Other sounds: Kenney, OpenGameArt, Freesound (CC0)'
     m_Metadata:
       m_Items: []
   references:

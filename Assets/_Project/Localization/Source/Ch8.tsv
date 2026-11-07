@@ -301,10 +301,25 @@ ch8_page_epi_shoes	至于那双银鞋，它们还在沙漠里的什么地方。	
 ch8_end_title	完	The End
 ch8_end_emeralds	这一路，你找到了藏起来的翡翠 {0}/{1} 颗，一共得到 {2} 颗。	Along the way you found {0} of the {1} hidden emeralds, and earned {2} in all.
 ch8_end_book	改编自 L. Frank Baum《绿野仙踪》（1900），W. W. Denslow 插画	After The Wonderful Wizard of Oz by L. Frank Baum (1900), pictures by W. W. Denslow
-ch8_end_made	制作　YCD-Jerry	Made by YCD-Jerry
+ch8_end_made	YCD-Jerry	YCD-Jerry
 ch8_end_with	和 Claude、ChatGPT 一起做成	Made together with Claude and ChatGPT
-ch8_end_music	部分音乐：Kevin MacLeod（incompetech.com），CC BY 4.0；部分声音：Yo Frankie!（Blender 基金会），CC BY 3.0	Some music: Kevin MacLeod (incompetech.com), CC BY 4.0. Some sounds: Yo Frankie! (Blender Foundation), CC BY 3.0
 ch8_end_thanks	谢谢你走完这条路。	Thank you for walking this road.
-ch8_end_press	按空格回到开始	Press Space to go back to the start
+ch8_end_press	按任意键回到开始	Press any key to go back to the start
+ch8_credit_story_h	原著	Story
+ch8_credit_made_h	制作	Made by
+ch8_credit_music_h	音乐	Music
+ch8_credit_music_macleod	Kevin MacLeod（incompetech.com，CC BY 4.0）	Kevin MacLeod (incompetech.com, CC BY 4.0)
+ch8_credit_music_tracks1	Court of the Queen · Eternal Hope · Immersed · Lord of the Land	Court of the Queen · Eternal Hope · Immersed · Lord of the Land
+ch8_credit_music_tracks2	Majestic Hills · Shores of Avalon · Teddy Bear Waltz · Willow and the Light	Majestic Hills · Shores of Avalon · Teddy Bear Waltz · Willow and the Light
+ch8_credit_music_more	yd：Path to Lake Land（OpenGameArt，CC BY 3.0）	yd: Path to Lake Land (OpenGameArt, CC BY 3.0)
+ch8_credit_music_cc0	Snabisch、Brandon Morris（OpenGameArt，CC0）	Snabisch and Brandon Morris (OpenGameArt, CC0)
+ch8_credit_sound_h	声音	Sounds
+ch8_credit_sound	swuing、sabotovat（Freesound）、avas_ter、Raagan（Yo Frankie!）：CC BY 3.0	swuing and sabotovat (Freesound), avas_ter, Raagan (Yo Frankie!): CC BY 3.0
+ch8_credit_sound_oga	Single Bee sound、mold / Kim Lightyear 的 Whistle（OpenGameArt）：CC BY 3.0	"Single Bee sound" and mold / Kim Lightyear's "Whistle" (OpenGameArt): CC BY 3.0
+ch8_credit_lion	狮吼 Lionroar.wav：J. Growcott 等（Wikimedia Commons，CC BY 4.0，有剪辑）	Lion roar "Lionroar.wav": J. Growcott et al. (Wikimedia Commons, CC BY 4.0, edited)
+ch8_credit_sound_cc0	其余声音来自 Kenney、OpenGameArt、Freesound（CC0）	Other sounds: Kenney, OpenGameArt, Freesound (CC0)
+ch8_credit_art_h	模型与动作	Models and motion
+ch8_credit_art	角色 Tripo · 动作 Mixamo · 场景 Quaternius、Poly Haven、Kenney（CC0）	Characters Tripo · Motion Mixamo · Scenery Quaternius, Poly Haven, Kenney (CC0)
+ch8_end_thanks_play	感谢游玩	Thank You for Playing
 ch8_page_heels	她把鞋跟碰了三下，说：“带我回家，回到艾姆婶婶身边！”	She clapped the heels of her shoes together three times, saying, "Take me home to Aunt Em!"
 ch8_card_next_day	第二天	The Next Day
