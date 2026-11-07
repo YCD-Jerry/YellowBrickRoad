@@ -3717,6 +3717,7 @@ The Emerald City's throne room exactly as in concept/ref/ART-354/ART-354_ref_roo
 ```
 
 ### [ART-355] 第八章：N8_Shoes 往上连续扩图，接满天星空（N-250，共 5 张：355a–355e）
+- 状态：总指挥审长图（2026-11-08）：接缝、渐暗、N8_Shoes 对齐都好；但用户要镜头“移到星星里头”，顶上几乎全黑、星太稀，没有进入星空的感觉。**355f 出 v2**：只加星，见“ART-355f v2 提示词”。
 - 状态：355e、355f **拼进去了**（2026-11-08，美术流水线）。长图 1536×4140，6 张，五处接缝放大看不出来，越往上越暗，最上面一屏是暗夜细星，能放字。为了让最下面 1024 px 和 N8_Shoes 一模一样，`N8_Shoes.png` 换成了长图最下面那一屏（只有最上面 300 行天空换成了拼接过渡后的同一片天，平均差 5.7，下面逐像素不变），存为 `concept/ART-355_ch8_N8_Shoes_matched.png`。放进 Assets 等用户退出 Play。
 - 状态：355b v2、355c、355d **拼进去了**（2026-11-08，美术流水线）：355c/d 是在旧 355b v1 上画的，但对齐后在天空里 300 px 软过渡，三处接缝放大看都看不出来；一张比一张暗（晚霞 → 紫 → 深蓝 → 近黑的深蓝）。长图现在 1536×2952。星星还稀，355e 下单：满天星，最上面一屏留给致谢。
 - 状态：355a **通过**（2026-11-07，美术流水线）：Codex 没有逐像素复制下沿，是重画的，所以本地对齐后在天空里 300 px 软过渡拼接（`_wip/n85/stitch_up.py`），接缝看不出来。目前长图 1536×1608：`concept/ART-355_ch8_shoes_to_stars_long.png`。355b 已下单，底图是长图最上面一屏 `ref/ART-355/ART-355_ref_top_so_far_b.png`。
@@ -3770,4 +3771,10 @@ This is image 5 in a series that extends one picture straight upwards, so a came
 
 ```text
 Two lettering images, each a transparent PNG (real alpha, no background), the words alone, in exactly the style of our title lettering concept/ref/ART-356/ART-356_ref_style_home_again_en.png and _ref_style_next_day_zh.png / _en.png: faceted emerald-green letters with a thin gold edge and a soft gold rim light, the same weight and finish. 1) Chinese 「感谢游玩」, four characters in one line, about 1700x440 px. 2) English "Thank You for Playing", one line, about 2000x380 px. Calm and warm rather than bouncy: the words sit level, a few tiny gold sparkles at the ends. They will be shown over a dark starry night sky (_ref_starry_top.png), so keep a soft gold glow round the letters that reads on dark blue, but no wide haze. Spelling exactly as given, nothing else written. Save as concept/lettering/LT_thanks_zh_v1.png and concept/lettering/LT_thanks_en_v1.png.
+```
+
+#### ART-355f v2 提示词（最上面一张，只加星）
+
+```text
+Edit concept/ref/ART-355/ART-355_ref_355f_v1.png and keep its size (1536x1024), its deep calm navy-to-near-black sky and the faint Milky Way exactly where they are; the BOTTOM third (y 683 to 1024) stays as it is, so it still joins the image below. Add stars so that the camera, rising into this picture, feels it is entering the starry night: going UP the image the stars get denser and denser; many sizes and brightnesses, from fine dust-like points to clear stars; a few (six to ten) bright stars with a soft round glow and small gentle rays, spread out; continue the faint Milky Way band upwards from the middle as a soft pale veil of tiny stars. In the top third keep a calm area in the middle (about x 350 to 1190, y 120 to 420) with only fine small stars, no bright ones, because the words of the credits go there. The whole sky stays a quiet deep blue: no purple or pink nebula clouds, no poster-like colour, no moon, no shooting stars, no text. Output concept/ART-355f_ch8_sky_up_v2.png.
 ```
