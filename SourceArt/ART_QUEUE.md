@@ -3542,6 +3542,7 @@ Edit concept/ref/ART-335/ART-335_ref_start_ART-316_v2.png and keep everything ab
 ```
 
 ### [ART-336] 第八章旁白 v3：N8_ByeGlinda（N-222，去掉屏风）
+- 状态：**通过 v2**（2026-11-07，美术流水线，放大逐项核）：多萝西赤褐发、粉色遮阳帽、格子裙、白袜加银鞋；葛琳达红长卷发散开、素白长裙；没有屏风；脚约 y 630。已同路径覆盖 `N8_ByeGlinda.png`。
 - 状态：**退回 v2**（2026-11-07，总指挥审，撤回之前的“通过”）：多萝西和葛琳达都不像模型。多萝西：头发画成深棕（模型是赤褐色），戴米色贝雷帽（应是粉色遮阳帽），鞋是灰的（应是银鞋）。葛琳达：头发编成了辫子（模型是散开的红长卷发）。v2 以 v1 的房间和构图为底（屏风继续不要），人物照模型重画。输出 `concept/ART-336_ch8_byeglinda_v2.png`。
 - 状态：**通过 v1**（2026-11-07，美术流水线）：屏风去掉了；葛琳达仍照模型（红长卷发、素白长裙），脚约 y 625。已同路径覆盖 `Art/Narration/N8_ByeGlinda.png`。
 - 状态：已下单（2026-11-07，美术流水线，总指挥令第十一轮）。
@@ -3563,6 +3564,7 @@ Edit concept/ref/ART-337/ART-337_ref_start_ART-319_v2.png. Keep the room, the li
 ```
 
 ### [ART-338] 第八章旁白 v3：N8_HugEm（N-224，两人飘在空中）
+- 状态：**通过 v2**（2026-11-07，美术流水线）：三人站在房前的土地上，脚下有影子，脚约 y 565，脸约 y 250；多萝西粉帽、赤褐发、穿袜子（银鞋丢了）。比要求的缩得多一点，但看得清。已同路径覆盖 `N8_HugEm.png`。
 - 状态：**退回 v2**（2026-11-07，美术流水线）：v1 站在地上了，影子也对，但人画得太大太低：艾姆的鞋到 y 840、托托到 y 820，都在字幕底下。v2 以 v1 为输入，房子、艾姆、多萝西、托托一起缩小约 25%、往上挪：脚（包括托托和多萝西翘起的脚）全部在 y 640 以上，头顶在 y 110 以下，下面空出来的是院子的土地。其余照 v1 不动。输出 `concept/ART-338_ch8_hugem_v2.png`。
 - 状态：已下单（2026-11-07，美术流水线，总指挥令第十一轮）。
 - 输入：`concept/ref/ART-338/`。
@@ -3573,6 +3575,7 @@ Start from concept/ref/ART-338/ART-338_ref_start_ART-320_v2n.png: keep Aunt Em, 
 ```
 
 ### [ART-339] 第八章旁白 v2：结局 1，稻草人治理翡翠城（N-226，人物照模型）
+- 状态：**通过 v1n**（2026-11-07，美术流水线）：人物照模型画对了：稻草人是布袋脸、橙色三角鼻、蓝尖帽；市民绿皮肤、穿朴素的深绿衣服；士兵长绿胡子、高筒帽、背枪；没有屏风。v1 的脚在 y 730，本地整张上移 110 px（下面的地板拉伸补齐），稻草人的靴子约 y 625。`concept/ART-339_ch8_epi_scarecrow_v1n.png` 已同路径覆盖 `N8_Scarecrow.png`。
 - 状态：已下单（2026-11-07，美术流水线，总指挥令第十一轮）。
 - 输入：`concept/ref/ART-339/`。
 - 输出：`concept/ART-339_ch8_epi_scarecrow_v1.png`，1536×1024。通过后同路径覆盖 `Art/Narration/N8_Scarecrow.png`。
@@ -3582,6 +3585,7 @@ The throne room of the Emerald City exactly as in the game screenshot concept/re
 ```
 
 ### [ART-340] 第八章旁白 v3：结局 2，铁皮人和温基人（N-227，人物照模型、温基人各不相同、不要城堡）
+- 状态：**重写提示词**（2026-11-07，美术流水线）：上一次生成被 Codex 的安全系统拒绝了，换一版更朴素的说法（去掉小孩，只写成年温基人各不相同），见下面的“ART-340 v1 重写提示词”。
 - 状态：已下单（2026-11-07，美术流水线，总指挥令第十一轮）。
 - 输入：`concept/ref/ART-340/`。
 - 输出：`concept/ART-340_ch8_epi_tin_v1.png`，1536×1024。通过后同路径覆盖 `Art/Narration/N8_Tin.png`。
@@ -3629,4 +3633,10 @@ ART-344 (take out the rubbish). A full-screen game task screen, 1536x1024, no te
 
 ```text
 Start from concept/ART-336_ch8_byeglinda_v1.png: keep its room (no folding screen anywhere), camera, light, the pose and the sizes and places of the two figures (Glinda bending to kiss Dorothy on the forehead, Dorothy looking up). Redraw both figures exactly as their 3D game models (N-200). Dorothy, exactly as concept/ref/ART-336/ART-336_ref_dorothy_model.png and as she is drawn in concept/ref/ART-336/ART-336_ref_dorothy_right_in_ART-337.png: auburn (red-brown) curly hair gathered at the nape, not dark brown; a PINK cotton sunbonnet with a brim round her face, not a beige beret; the blue and white gingham dress; white stockings and bright cool SILVER shoes (clearly metal silver, not grey, not white, not red). Glinda, exactly as concept/ref/ART-336/ART-336_ref_glinda_model.jpg: long, loose, rich red curls falling freely over her shoulders and back, NOT braided, no plait; a plain pure white long-sleeved gown with white embroidery at the hem; no crown, no wand, no pink. 1536x1024, no text, no borders. Faces above y 550, feet above y 670, head tops below y 90. From L. Frank Baum's 1900 book, not the 1939 film.
+```
+
+#### ART-340 v1 重写提示词
+
+```text
+A sunny storybook illustration, 1536x1024, no text, no borders. A dirt road through yellow meadows with wild flowers and a few leafy trees, blue sky with soft clouds; open countryside only, no castle, no palace, no towers, no large buildings. In the middle of the road walks the Tin Woodman, a friendly man made of tin, exactly like the 3D model in concept/ref/ART-340/ART-340_ref_TinWoodman_model.png and _ref_TinWoodman_face.png: a plain cylinder body with rivets, a funnel-shaped hat with a small ring on top, round bolt ears, a small triangular nose, a simple painted smile, plain tube arms and legs with round joints, polished bright silver. He holds one hand over his chest and smiles. Around him six cheerful Winkie villagers walk with him and wave, all dressed like the model in _ref_Winkie_model.png (yellow patched tunic and trousers, a soft yellow cap, brown shoes), but each one clearly a different adult: an old man with a white beard, a tall thin young man, a grey-haired woman, a stout middle-aged man, a young woman with curly dark hair, a bald man with spectacles-free round face. Different faces, heights and builds; no two alike. Warm golden light, the same rendering and colours as _ref_old_page_wrong.jpg (only the people and the background change). Layout: faces above y 550, all feet above y 670, only road and grass below y 690, head tops below y 90. From L. Frank Baum's 1900 book, not the 1939 film.
 ```
