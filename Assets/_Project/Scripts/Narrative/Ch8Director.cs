@@ -443,8 +443,8 @@ namespace YBR.Narrative
                 // Warmer and a touch stronger than Chapter 6's (N-245, docs/REFERENCE_SAC.md: the look is the light): a late-morning gold.
                 m_Sun.color = Color.Lerp(m_CitySun, k_CitySunGold, k_CitySunWarmth);
                 m_Sun.intensity = m_CitySunPower * k_CitySunLift;
-                m_Sun.transform.rotation = m_CitySunTurn;
-                RenderSettings.fogColor = m_CityFog;
+                m_Sun.transform.rotation = k_CitySunLow;
+                RenderSettings.fogColor = Color.Lerp(m_CityFog, k_CityHaze, k_CityHazeWarmth);
                 RenderSettings.fogDensity = m_CityFogDensity * k_CityFogKept;     // clearer: the haze greyed the street (N-245)
                 RenderSettings.ambientLight = m_CityAmbient;
                 m_Grade.SetSaturation(0f);
@@ -487,9 +487,13 @@ namespace YBR.Narrative
                 m_Bloom.dirtIntensity.value = 0f;
         }
 
-        /// <summary>How much of Chapter 6's haze the city keeps in Chapter 8 (N-245); and the sun's warmer gold (SetTheLight).</summary>
-        public const float k_CityFogKept = 0.6f, k_CitySunWarmth = 0.35f, k_CitySunLift = 1.12f;
-        public static readonly Color k_CitySunGold = new(1f, 0.86f, 0.66f);
+        /// <summary>
+        /// The city in Chapter 8 (N-245, the commander: "诱人"): a late-afternoon gold, the sun low in the south-west so the shadows lie long and clear,
+        /// and a warm air in the distance (the haze tinted gold, not thinned). Public for the edit-mode shots.
+        /// </summary>
+        public const float k_CityFogKept = 0.9f, k_CitySunWarmth = 0.75f, k_CitySunLift = 1.35f, k_CityHazeWarmth = 0.55f;
+        public static readonly Color k_CitySunGold = new(1f, 0.74f, 0.46f), k_CityHaze = new(1f, 0.82f, 0.58f);
+        public static readonly Quaternion k_CitySunLow = Quaternion.Euler(21f, 52f, 0f);
 
         /// <summary>OzEmeraldSky.hlsl: 1 is the sky through green glass.</summary>
         static readonly int k_SpectacledSky = Shader.PropertyToID("_EC_Spectacled");

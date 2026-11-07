@@ -168,6 +168,8 @@ namespace YBR.EditorTools
                 City2Post(volume.sharedProfile);
             Ch8Glow(volume.sharedProfile);
             BuildCh8PalaceLight(city);
+            Ch8GlowMaterials(city);
+            BuildCh8Beams(city);
             var grade = volumeGo.AddComponent<ColorGrade>();
 
             var systems = new GameObject("Systems");
@@ -1139,27 +1141,155 @@ namespace YBR.EditorTools
         }
 
         /// <summary>
-        /// Chapter 8's own touch over Chapter 6's city look (N-245, docs/REFERENCE_SAC.md: the look is the light and the post): more contrast so it isn't grey,
-        /// the emeralds and lamps glowing (bloom lower and stronger, warm), warm highlights against cool green shadows.
+        /// Chapter 8's own touch over Chapter 6's city look (N-245, docs/REFERENCE_SAC.md: the look is the light and the post): the contrast pulled apart, cool green shadows
+        /// and warm gold lights, and a bloom that only what glows reaches (threshold over the lit walls; the gems, lamps and glass glow of their own, Ch8GlowMaterials).
         /// </summary>
         static void Ch8Glow(VolumeProfile profile)
         {
             if (profile.TryGet<UnityEngine.Rendering.Universal.ColorAdjustments>(out var adjustments))
-                adjustments.contrast.Override(24f);
+            {
+                adjustments.contrast.Override(30f);
+                adjustments.postExposure.Override(-0.05f);
+            }
             if (profile.TryGet<UnityEngine.Rendering.Universal.Bloom>(out var bloom))
             {
-                bloom.threshold.Override(0.85f);
-                bloom.intensity.Override(0.8f);
-                bloom.scatter.Override(0.7f);
-                bloom.tint.Override(new Color(1f, 0.92f, 0.74f));
+                bloom.threshold.Override(1.1f);
+                bloom.intensity.Override(1.1f);
+                bloom.scatter.Override(0.72f);
+                bloom.tint.Override(new Color(1f, 0.9f, 0.7f));
             }
             if (profile.TryGet<UnityEngine.Rendering.Universal.SplitToning>(out var split))
             {
-                split.shadows.Override(new Color(0.46f, 0.58f, 0.56f));
-                split.highlights.Override(new Color(0.7f, 0.6f, 0.44f));
+                split.shadows.Override(new Color(0.38f, 0.6f, 0.56f));
+                split.highlights.Override(new Color(0.82f, 0.62f, 0.36f));
+                split.balance.Override(-10f);
             }
             EditorUtility.SetDirty(profile);
             AssetDatabase.SaveAssets();
+        }
+
+        const string k_Ch8GlowFolder = "Assets/_Project/Art/Graybox/Ch8Glow";
+
+        /// <summary>
+        /// The emeralds, crystals, coloured glass, lamp globes and gold edges glow (N-245), the walls don't: Chapter 8's own copies of those materials with their
+        /// HDR emission (or grazing glow, for the gold) up, put on this scene's renderers only, so Chapter 6's city keeps its own.
+        /// </summary>
+        static void Ch8GlowMaterials(Transform city)
+        {
+            if (!AssetDatabase.IsValidFolder(k_Ch8GlowFolder))
+                AssetDatabase.CreateFolder("Assets/_Project/Art/Graybox", "Ch8Glow");
+            var glow = new Dictionary<string, (string property, Color colour)>
+            {
+                ["City_EC_Emerald"] = ("_Emission", new Color(0.02f, 0.3f, 0.12f) * 1.2f),
+                ["City_EC_Crystal"] = ("_Emission", new Color(0.12f, 0.9f, 0.45f) * 1.8f),
+                ["City_EC_Mosaic"] = ("_Emission", new Color(0.02f, 0.18f, 0.08f)),
+                ["City_EC_Glass"] = ("_Emission", new Color(0.01f, 0.12f, 0.05f)),     // a little only: more and the glass went milky
+                ["WorldEmerald"] = ("_Emission", new Color(0.1f, 0.8f, 0.4f) * 1.6f),
+                ["Ch6_LampGlow"] = ("_EmissionColor", new Color(1f, 0.82f, 0.5f) * 4f),
+                ["City_EC_Gold"] = ("_Glow", new Color(0.55f, 0.38f, 0.12f)),
+            };
+            var copies = new Dictionary<Material, Material>();
+            foreach (var renderer in city.GetComponentsInChildren<Renderer>(true))
+            {
+                var mats = renderer.sharedMaterials;
+                bool changed = false;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    var m = mats[i];
+                    if (m == null || !glow.TryGetValue(m.name, out var how))
+                        continue;
+                    if (!copies.TryGetValue(m, out var copy))
+                    {
+                        string path = $"{k_Ch8GlowFolder}/{m.name}_Ch8.mat";
+                        AssetDatabase.DeleteAsset(path);
+                        copy = new Material(m) { name = m.name + "_Ch8" };
+                        if (copy.HasProperty(how.property))
+                            copy.SetColor(how.property, how.colour);
+                        if (how.property == "_EmissionColor")
+                        {
+                            copy.EnableKeyword("_EMISSION");
+                            copy.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+                        }
+                        AssetDatabase.CreateAsset(copy, path);
+                        copies[m] = copy;
+                    }
+                    mats[i] = copy;
+                    changed = true;
+                }
+                if (changed)
+                    renderer.sharedMaterials = mats;
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[YBR] Chapter 8: {copies.Count} glowing materials");
+        }
+
+        /// <summary>
+        /// Beams of the low sun through the high windows onto the floor (N-245; a stand-in for volumetric light, which URP has not): long crossed quads, additive,
+        /// warm, soft at their edges and fading toward the floor. Seen, not solid; nothing stands in them that minds.
+        /// </summary>
+        static void BuildCh8Beams(Transform city)
+        {
+            const string texPath = k_Ch8GlowFolder + "/Ch8_Beam.asset", matPath = k_Ch8GlowFolder + "/Ch8_Beam.mat";
+            AssetDatabase.DeleteAsset(texPath);
+            AssetDatabase.DeleteAsset(matPath);
+            var tex = new Texture2D(64, 128, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "Ch8_Beam" };
+            for (int y = 0; y < 128; y++)
+                for (int x = 0; x < 64; x++)
+                {
+                    float across = 1f - Mathf.Abs(x / 63f * 2f - 1f);
+                    float along = y / 127f;     // 1 at the window, 0 at the floor
+                    float a = Mathf.SmoothStep(0f, 1f, across) * Mathf.Lerp(0.15f, 1f, along) * Mathf.SmoothStep(0f, 1f, Mathf.Min(1f, (1f - along) * 6f + 0.2f));
+                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+                }
+            tex.Apply();
+            AssetDatabase.CreateAsset(tex, texPath);
+            var shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+            var mat = new Material(shader) { name = "Ch8_Beam" };
+            mat.SetTexture("_BaseMap", tex);
+            mat.SetColor("_BaseColor", new Color(1f, 0.8f, 0.5f, 0.42f));
+            mat.SetFloat("_Surface", 1f);
+            mat.SetFloat("_Blend", 2f);     // additive
+            mat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            mat.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.One);
+            mat.SetFloat("_ZWrite", 0f);
+            mat.SetFloat("_Cull", 0f);
+            mat.SetOverrideTag("RenderType", "Transparent");
+            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            mat.renderQueue = 3000;
+            AssetDatabase.CreateAsset(mat, matPath);
+            var root = new GameObject("Ch8Beams").transform;
+            root.SetParent(city);
+            void Beam(string name, Vector3 window, Vector3 floor, float wide)
+            {
+                var beam = new GameObject(name).transform;
+                beam.SetParent(root);
+                beam.position = (window + floor) * 0.5f;
+                beam.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(floor - window, Vector3.up).normalized, window - floor);
+                float length = Vector3.Distance(window, floor);
+                for (int i = 0; i < 2; i++)
+                {
+                    var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                    Object.DestroyImmediate(quad.GetComponent<Collider>());
+                    quad.name = "Plane";
+                    quad.transform.SetParent(beam, false);
+                    quad.transform.localRotation = Quaternion.Euler(0f, i * 90f, 0f) * Quaternion.Euler(0f, 0f, 0f);
+                    quad.transform.localScale = new Vector3(wide, length, 1f);
+                    var r = quad.GetComponent<MeshRenderer>();
+                    r.sharedMaterial = mat;
+                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    r.receiveShadows = false;
+                    quad.layer = k_IgnoreRaycastLayer;
+                }
+            }
+            // The throne room: from its high windows on the south-west, down across the floor toward the throne.
+            var c = k_ThroneRoomCentre;
+            Beam("ThroneBeamA", c + new Vector3(-10.5f, 9f, -3f), c + new Vector3(-3f, 0.05f, 1.5f), 1.6f);
+            Beam("ThroneBeamB", c + new Vector3(-9f, 9.5f, 2.5f), c + new Vector3(-1.5f, 0.05f, 4.5f), 1.3f);
+            Beam("ThroneBeamC", c + new Vector3(-11f, 8.5f, -7f), c + new Vector3(-4f, 0.05f, -2.5f), 1.2f);
+            // The hall: two from the west windows.
+            var h = k_PalaceCentre;
+            Beam("HallBeamA", h + new Vector3(-8.5f, 7f, -2f), h + new Vector3(-2.5f, 0.05f, 0.5f), 1.5f);
+            Beam("HallBeamB", h + new Vector3(-8.5f, 7f, 3f), h + new Vector3(-2.5f, 0.05f, 5f), 1.3f);
         }
 
         /// <summary>
