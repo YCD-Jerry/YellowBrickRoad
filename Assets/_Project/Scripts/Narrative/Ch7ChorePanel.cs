@@ -40,7 +40,8 @@ namespace YBR.Narrative
         public static Texture2D Hearth, BeadLit, BeadDark, Glint, DoneSeal;
         public static Texture2D[] Fires, Logs, Rubbish, Stains;
         static bool HaveStains => Stains != null && Stains.Length == Ch7Scrub.Patches && System.Array.TrueForAll(Stains, s => s != null && s.isReadable);
-        const int k_ArtW = 480, k_ArtH = 300;
+        // The burnt layer's resolution over the picture (1296x810): fine enough that the stains' soft edges stay soft.
+        const int k_ArtW = 768, k_ArtH = 480;
 
         // The clear ding when a job is done, before the word (音效's SFX-137, a small brass bell and a glass).
         const string k_Ding = "SFX-137_clean_ding";
@@ -72,7 +73,8 @@ namespace YBR.Narrative
         float m_PopAt = -1f, m_Clock;
         LocalizedTMP m_DoneWord;
         RectTransform m_DoneSeal;
-        float[] m_StainCover;
+        float[] m_StainCover, m_GrimeAtStart;
+        int m_GrimeVersion = -1;
         Image m_DoneScrim;
 
         public Ch7Chore Chore => m_Chore;
@@ -433,9 +435,19 @@ namespace YBR.Narrative
             var c = Ch7Scrub.PatchAt[p];
             var stain = Stains[p];
             float wide = c.z * k_StainWide, high = wide * stain.height / stain.width * m_PicW / m_PicH;
-            float x = (u - c.x) / wide + 0.5f, y = (v - c.y) / high + 0.5f;
-            return x <= 0f || x >= 1f || y <= 0f || y >= 1f ? Color.clear : stain.GetPixelBilinear(x, y);
+            // Laid on the pot's round, not flat: measured round the belly (arc length), so a stain squeezes towards the sides, and darkens there.
+            float side = Mathf.Clamp((u - k_PotMiddle) / k_PotHalf, -0.999f, 0.999f);
+            float round = k_PotHalf * Mathf.Asin(side), middle = k_PotHalf * Mathf.Asin(Mathf.Clamp((c.x - k_PotMiddle) / k_PotHalf, -0.999f, 0.999f));
+            float x = (round - middle) / wide + 0.5f, y = (v - c.y) / high + 0.5f;
+            if (x <= 0f || x >= 1f || y <= 0f || y >= 1f)
+                return Color.clear;
+            var colour = stain.GetPixelBilinear(x, y);
+            float shade = Mathf.Lerp(1f, 0.68f, side * side);
+            return new Color(colour.r * shade, colour.g * shade, colour.b * shade, colour.a);
         }
+
+        // The pot's belly across the scrub picture: its middle and half its width (u), as ART-321 is fitted.
+        const float k_PotMiddle = 0.5f, k_PotHalf = 0.235f;
 
         void BuildScrub()
         {
@@ -454,6 +466,9 @@ namespace YBR.Narrative
                 if (scrub.Fresh)
                     scrub.Reshape((p, u, v) => StainAt(p, u, v).a);
                 m_StainCover = new float[k_ArtW * k_ArtH];
+                // The grime as it stands now (the whole stain, or what a half-done job left): what shows is the stain times the part of it still there.
+                m_GrimeAtStart = (float[])scrub.Grime.Clone();
+                m_GrimeVersion = -1;
                 for (int y = 0; y < k_ArtH; y++)
                     for (int x = 0; x < k_ArtW; x++)
                     {
@@ -465,7 +480,7 @@ namespace YBR.Narrative
                             if (c.a > best.a)
                                 best = c;
                         }
-                        best.a *= ScrubClean.GetPixelBilinear(u, v).a > 0.5f ? 1f : 0f;     // only on the metal
+                        best.a *= ScrubClean.GetPixelBilinear(u, v).a;     // only on the metal, its edge as soft as the pot's
                         m_StainCover[x + y * k_ArtW] = best.a;
                         m_DirtyPixels[x + y * k_ArtW] = best;
                     }
@@ -618,21 +633,34 @@ namespace YBR.Narrative
             switch (m_Chore)
             {
                 case Ch7Scrub scrub when m_DirtyPixels != null:
-                    // The burnt patches, as much of them as is left; a glint where one has just come clean.
-                    for (int y = 0; y < k_ArtH; y++)
-                        for (int x = 0; x < k_ArtW; x++)
-                        {
-                            int i = x + y * k_ArtW;
-                            var dirty = m_DirtyPixels[i];
-                            float grime = scrub.GrimeAt((x + 0.5f) / k_ArtW, (y + 0.5f) / k_ArtH);
-                            if (m_StainCover != null)
-                                dirty.a = (byte)(dirty.a * Mathf.SmoothStep(0f, 1f, m_StainCover[i] > 0.01f ? grime / m_StainCover[i] * 1.25f : 0f));     // as much of the stain as is left
-                            else
-                                dirty.a = (byte)(dirty.a * Mathf.SmoothStep(0f, 1f, grime * 1.15f) * 0.92f);     // a soft edge to each stroke, the copper faintly through
-                            m_GrimePixels[i] = dirty;
-                        }
-                    m_Grime.SetPixels32(m_GrimePixels);
-                    m_Grime.Apply();
+                    // The burnt patches, as much of them as is left (redrawn only when the grime has changed); a glint where one has just come clean.
+                    // Only where the cloth has been since the last frame (the whole picture at first and when a patch goes at once).
+                    if (scrub.TakeChanged(out var changed) || m_GrimeVersion < 0)
+                    {
+                        if (m_GrimeVersion < 0)
+                            changed = new Rect(0f, 0f, 1f, 1f);
+                        m_GrimeVersion = scrub.Version;
+                        int x0 = Mathf.Max(0, Mathf.FloorToInt(changed.xMin * k_ArtW)), x1 = Mathf.Min(k_ArtW, Mathf.CeilToInt(changed.xMax * k_ArtW));
+                        int y0 = Mathf.Max(0, Mathf.FloorToInt(changed.yMin * k_ArtH)), y1 = Mathf.Min(k_ArtH, Mathf.CeilToInt(changed.yMax * k_ArtH));
+                        for (int y = y0; y < y1; y++)
+                            for (int x = x0; x < x1; x++)
+                            {
+                                int i = x + y * k_ArtW;
+                                var dirty = m_DirtyPixels[i];
+                                float grime = scrub.GrimeAt((x + 0.5f) / k_ArtW, (y + 0.5f) / k_ArtH);
+                                if (m_StainCover != null)
+                                {
+                                    // The part of the stain still there: the grime now over the grime it started with, both read the same way, so untouched is exactly whole.
+                                    float start = Ch7Scrub.GrimeAt((x + 0.5f) / k_ArtW, (y + 0.5f) / k_ArtH, m_GrimeAtStart);
+                                    dirty.a = (byte)(dirty.a * (start > 0.001f ? Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(grime / start * 1.15f)) : 0f));
+                                }
+                                else
+                                    dirty.a = (byte)(dirty.a * Mathf.SmoothStep(0f, 1f, grime * 1.15f) * 0.92f);     // a soft edge to each stroke, the copper faintly through
+                                m_GrimePixels[i] = dirty;
+                            }
+                        m_Grime.SetPixels32(m_GrimePixels);
+                        m_Grime.Apply();
+                    }
                     for (int p = 0; p < m_Glints.Length; p++)
                     {
                         if (m_Glints[p] == null)

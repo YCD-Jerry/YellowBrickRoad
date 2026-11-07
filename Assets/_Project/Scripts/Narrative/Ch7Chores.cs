@@ -46,8 +46,8 @@ namespace YBR.Narrative
         /// <summary>The patches' middles and sizes (0-1 over the picture; v squeezed by the picture's shape), on the pot's belly.</summary>
         public static readonly Vector3[] PatchAt =
         {
-            new(0.34f, 0.44f, 0.075f), new(0.5f, 0.52f, 0.06f), new(0.66f, 0.42f, 0.07f),
-            new(0.42f, 0.28f, 0.065f), new(0.6f, 0.25f, 0.06f), new(0.27f, 0.26f, 0.05f),
+            new(0.36f, 0.45f, 0.07f), new(0.53f, 0.42f, 0.058f), new(0.66f, 0.4f, 0.062f),
+            new(0.44f, 0.3f, 0.062f), new(0.6f, 0.25f, 0.058f), new(0.31f, 0.28f, 0.048f),
         };
 
         public readonly float[] Grime = new float[W * H];
@@ -69,14 +69,42 @@ namespace YBR.Narrative
         public override int StepsDone => m_Cleaned;
 
         /// <summary>The grime at (u, v), 0-1, between the cells as the picture shows it.</summary>
-        public float GrimeAt(float u, float v)
+        public float GrimeAt(float u, float v) => GrimeAt(u, v, Grime);
+
+        /// <summary>The same, read from another field of the same size (a copy of the grime as it was, say).</summary>
+        public static float GrimeAt(float u, float v, float[] field)
         {
             float fx = Mathf.Clamp(u * W - 0.5f, 0f, W - 1.001f), fy = Mathf.Clamp(v * H - 0.5f, 0f, H - 1.001f);
             int x = (int)fx, y = (int)fy;
             float tx = fx - x, ty = fy - y;
-            float a = Mathf.Lerp(Grime[x + y * W], Grime[x + 1 + y * W], tx);
-            float b = Mathf.Lerp(Grime[x + (y + 1) * W], Grime[x + 1 + (y + 1) * W], tx);
+            float a = Mathf.Lerp(field[x + y * W], field[x + 1 + y * W], tx);
+            float b = Mathf.Lerp(field[x + (y + 1) * W], field[x + 1 + (y + 1) * W], tx);
             return Mathf.Lerp(a, b, ty);
+        }
+
+        /// <summary>Goes up whenever the grime changes, so a drawing of it is redone only then.</summary>
+        public int Version { get; private set; }
+
+        // Where the grime has changed since the drawing last asked (0-1 over the picture); everywhere once a patch goes at once.
+        Rect m_Changed;
+        bool m_AnyChange, m_AllChanged = true;
+
+        /// <summary>Where the grime changed since the last call (the whole picture the first time and when a patch goes), or false if nowhere.</summary>
+        public bool TakeChanged(out Rect where)
+        {
+            where = m_AllChanged ? new Rect(0f, 0f, 1f, 1f) : m_Changed;
+            bool any = m_AllChanged || m_AnyChange;
+            m_AllChanged = m_AnyChange = false;
+            return any;
+        }
+
+        void Changed(Vector2 at)
+        {
+            // The brush's reach about the hand (v wider, as the picture squeezes it), a cell's width more each way for the drawing's blending.
+            var reach = new Vector2(k_Brush + 2f / W, k_Brush / 0.625f + 2f / H);
+            var rect = Rect.MinMaxRect(at.x - reach.x, at.y - reach.y, at.x + reach.x, at.y + reach.y);
+            m_Changed = m_AnyChange ? Rect.MinMaxRect(Mathf.Min(m_Changed.xMin, rect.xMin), Mathf.Min(m_Changed.yMin, rect.yMin), Mathf.Max(m_Changed.xMax, rect.xMax), Mathf.Max(m_Changed.yMax, rect.yMax)) : rect;
+            m_AnyChange = true;
         }
 
         public Ch7Scrub(Func<float, float, bool> metal = null)
@@ -187,9 +215,16 @@ namespace YBR.Narrative
                 for (int i = 0; i < Grime.Length; i++)
                     if (m_Owner[i] == p)
                         Grime[i] = 0f;
+                Version++;
+                m_AllChanged = true;
                 Sound("SFX-174_stain_gleam", 0.6f);
             }
             Progress = m_Cleaned / (float)Patches;
+            if (rubbing)
+            {
+                Version++;
+                Changed(pointer);
+            }
             if (rubbing && m_NextRub <= 0f)
             {
                 m_NextRub = 0.34f;
