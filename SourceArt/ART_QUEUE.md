@@ -3583,3 +3583,38 @@ The throne room of the Emerald City exactly as in the game screenshot concept/re
 ```text
 Sunny yellow country of the West: a dirt road through yellow meadows with flowers and a few trees, warm light, in the same rendering and colours as the old page _ref_old_page_wrong.jpg but without any castle, palace, towers or big buildings anywhere; only open country, trees and sky behind them. The Tin Woodman walks among the Winkies with one hand on his breast where his heart is. He is exactly his model (_ref_TinWoodman_model.png, face _ref_TinWoodman_face.png): a simple cylinder tin body with rivets, a funnel hat with a little ring handle, round bolt ears, a triangular nose, a simple painted smile, plain tube arms and legs with round joints; freshly polished so he shines silver, but the same shape; no armour plates, no human face. The Winkies wear the clothes of their model _ref_Winkie_model.png (yellow patched tunic and trousers, a yellow soft cap, brown shoes), but every Winkie is a different person: different faces, builds and ages: a stout old man, a thin young lad, a woman with grey hair, a small girl, a bald man with a beard, a tall man, a plump woman. No two alike, no crowd of copies. Six to eight of them, glad, gathering round him. No Dorothy. 1536x1024, no text, no borders. Layout: faces above y 550, feet above y 670, only floor or ground below y 690, because the caption covers the lower part; head tops below y 90. Every character must look exactly like their 3D game model in the _model reference renders (N-200): same face, same clothes, same colours, same proportions; do not invent a new look for anyone. 
 ```
+
+### [ART-341..344] 第七章做工 N-228：四张整屏效果图（先出这四张，审过再出 345–348）
+- 状态：提示词美术流水线看过（2026-11-07）：可以下；342 加了一句“锅的形状照原图不变”（N-200 两口锅同形）。
+- 状态：已写单（2026-11-07，第七章），美术流水线看过提示词后交 Codex。排在 ART-335–340 后面。审图：美术流水线 + 总指挥。
+- 用户原话：「那三个女巫做家务的小任务，现在干的完全不行，你要按照 Among Us 里头的质量和水准重新做一遍那三个任务。」「尤其是美术层面，我甚至认为你有必要让 ChatGPT 给你生成一些 assets 图片」
+- 设计：`docs/briefs/ch7-chores-n228.md`（总指挥已批）。每张是一件事做到一半时的**整屏目标效果**，之后的素材表（345–348）和界面都照它搭。
+- 输入（`concept/ref/ART-341/`）：
+  - `_ref_bg_<事>.png`：现在的虚化背景（游戏实景虚化压暗，背景就照它）。
+  - `_ref_now_<事>.png`：现在的界面，要替换的就是它。
+  - `_ref_style_pot_clean.png`：画风基准（ART-321 铜锅）。
+  - 已有物件：`_ref_pot_dirty`、`_ref_rag`、`_ref_broom`、`_ref_dustpan`、`_ref_sack`、`_ref_bin`。
+  - `_ref_hearth_sharp.png`：游戏里炉膛的原样。
+- 输出：`concept/ART-341_ch7_task_stoke_v1.png`、`ART-342_ch7_task_scrub_v1.png`、`ART-343_ch7_task_sweep_v1.png`、`ART-344_ch7_task_trash_v1.png`，各 1536×1024。
+- **共同要求**：
+  - 画风同 `concept/ART-321_ch7_pot_clean_v1.png` 和游戏截图：像游戏截图的高清版，没有水彩纸纹、没有描边、没有卡通平涂，饱和度不高过截图。
+  - 背景是对应的 `_ref_bg_` 那张，保持虚化、压暗，四角更暗。手上的东西和目标清楚锐利。
+  - 图里不写字。顶部 y 0–200 留给标题，只有背景。
+  - 底部正中 y 930–990 画一排 3–6 个小圆点（亮的已完成、暗的没完成），表示步数，样式简单温暖（像小铜钉或小琥珀珠），不要科幻 UI。
+  - 照 1900 年原著，不照 1939 年电影。
+
+```text
+ART-341 (stoke). A full-screen game task screen, 1536x1024, no text. Background: concept/ref/ART-341/ART-341_ref_bg_stoke.png exactly (the Witch's kitchen hearth, blurred and darkened, darker corners). In the middle, sharp and large (about 760 px wide, centred, its base near y 820): the open mouth of the stone hearth seen straight on, as in ART-341_ref_hearth_sharp.png but closer: an iron grate inside, two split logs already lying on it burning with a medium, lively orange flame and a few rising sparks, a soft warm glow spilling out over the hearth stones. Bottom left, sharp: a small pile of split firewood with bark, and one log lifted out of the pile and tilted, floating a little above the pile as if held by an unseen hand, casting a soft shadow below, on its way to the fire. Bottom centre (y 930 to 990): three small round markers in a row, two lit warm amber, one dark. Rendering exactly like concept/ART-321_ch7_pot_clean_v1.png and the game screenshot: a crisp high-resolution version of the game render, soft warm light, no watercolour paper, no outlines, no cartoon flat colour, no more saturated than the screenshot. Leave the top 200 px only background. L. Frank Baum's 1900 book, not the 1939 film.
+```
+
+```text
+ART-342 (scrub). A full-screen game task screen, 1536x1024, no text. Background: concept/ref/ART-341/ART-341_ref_bg_scrub.png exactly (the kitchen table, blurred and darkened, darker corners). In the middle, large and sharp (about 820 px wide, centred, base near y 860): the copper pot of concept/ref/ART-341/ART-341_ref_pot_dirty.png, its shape, handles, lid rim and proportions exactly as in that image and in ART-341_ref_style_pot_clean.png (the same pot, nothing redesigned), now with six separate, clearly bounded black-brown burnt patches of different sizes on its belly instead of an even grime: two of them already wiped clean, the copper shining there with a small bright star-shaped glint, one half wiped with soft streaky edges, three still dark. The rag of ART-341_ref_rag.png, crumpled, is on the pot over the half-wiped patch, slightly squashed as if pushed, sharp. Bottom centre (y 930 to 990): six small round markers in a row, two lit warm amber, four dark. Rendering exactly like concept/ART-321_ch7_pot_clean_v1.png and the game screenshot: a crisp high-resolution version of the game render, no watercolour paper, no outlines, no cartoon flat colour, no more saturated than the screenshot. Leave the top 200 px only background. L. Frank Baum's 1900 book, not the 1939 film.
+```
+
+```text
+ART-343 (sweep). A full-screen game task screen, 1536x1024, no text. Background: concept/ref/ART-341/ART-341_ref_bg_sweep.png exactly (the kitchen's stone floor seen from above, blurred and darkened, darker corners). Sharp, on the floor: on the right, the old tin dustpan of ART-341_ref_dustpan.png, its open edge to the left, a little grey ash already inside it; across the left and middle, three small soft heaps of grey wood ash with a few tiny cinders, each about 120 px across, and a fourth heap being pushed by the broom of ART-341_ref_broom.png (seen from above, bristles on the floor, the handle going up and to the right), a small puff of dust rising where the bristles push. Bottom centre (y 930 to 990): four small round markers, one lit warm amber, three dark. Rendering exactly like concept/ART-321_ch7_pot_clean_v1.png and the game screenshot: crisp, warm, no watercolour paper, no outlines, no cartoon flat colour, no more saturated than the screenshot. Leave the top 200 px only background. L. Frank Baum's 1900 book, not the 1939 film.
+```
+
+```text
+ART-344 (take out the rubbish). A full-screen game task screen, 1536x1024, no text. Background: concept/ref/ART-341/ART-341_ref_bg_trash.png exactly (the yard outside the kitchen door, blurred and darkened, darker corners). In the middle, sharp: the old galvanised tin bin of ART-341_ref_bin.png standing on the flagstones (base near y 880, about 420 px wide), and the coarse hessian sack of ART-341_ref_sack.png being pulled straight up out of it, half out, its tied neck at the top as if held by an unseen hand, the sack's belly rubbing the rolled rim, a faint scuff of dust at the rim. The sack must be a little narrower than the bin's mouth, clearly inside it. Bottom centre (y 930 to 990): two small round markers, one lit warm amber, one dark. Rendering exactly like concept/ART-321_ch7_pot_clean_v1.png and the game screenshot: crisp, warm, no watercolour paper, no outlines, no cartoon flat colour, no more saturated than the screenshot. Leave the top 200 px only background. L. Frank Baum's 1900 book, not the 1939 film.
+```
