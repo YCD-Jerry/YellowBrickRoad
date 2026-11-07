@@ -455,6 +455,10 @@ namespace YBR.Narrative
 
         // ---- Sweep ----
 
+        // The broom as ART-343 has it, the picture's main thing: most of the picture tall, leaning, its head wider than a heap (ART-333's own head is narrow
+        // for its length, so it is drawn wider than it is).
+        const float k_BroomHigh = 700f, k_BroomWide = 1.9f;
+
         void BuildSweep()
         {
             // The kitchen floor is the backdrop: the pan on the right, its open edge to the left, the rubbish across the left, the broom in the hand.
@@ -464,15 +468,15 @@ namespace YBR.Narrative
             for (int i = 0; i < m_Heaps.Length; i++)
             {
                 var art = Rubbish != null && Rubbish.Length > 0 ? Rubbish[i % Rubbish.Length] : null;
-                m_Heaps[i] = Art("Rubbish", art, Vector2.zero, 190f, new Vector2(0.5f, 0.42f));
+                m_Heaps[i] = Art("Rubbish", art, Vector2.zero, 170f, new Vector2(0.5f, 0.42f));
                 if (m_Heaps[i] != null && i >= (Rubbish?.Length ?? 0))
                     m_Heaps[i].localScale = new Vector3(-1f, 1f, 1f);       // with fewer heaps than places, the first again, turned over
             }
             m_DustPuff = Part("Dust", m_Picture, Vector2.zero, new Vector2(170f, 110f), new Color(0.75f, 0.7f, 0.62f, 0f), SoftSprite).GetComponent<Image>();
-            m_BroomShadow = Art("BroomShadow", Broom, Vector2.zero, 420f, new Vector2(0.5f, 0.04f));
+            m_BroomShadow = Art("BroomShadow", Broom, Vector2.zero, k_BroomHigh, new Vector2(0.5f, 0.04f));
             if (m_BroomShadow != null)
                 m_BroomShadow.GetComponent<RawImage>().color = new Color(0f, 0f, 0f, 0.35f);
-            m_Broom = Art("Broom", Broom, Vector2.zero, 420f, new Vector2(0.5f, 0.04f));     // ART-333: held by the bristles' tips
+            m_Broom = Art("Broom", Broom, Vector2.zero, k_BroomHigh, new Vector2(0.5f, 0.04f));     // ART-333: held by the bristles' tips
         }
 
         // ---- Stoke ----
@@ -596,8 +600,9 @@ namespace YBR.Narrative
                         var at = PictureAt(sweep.Broom);
                         float lift = sweep.Down ? 0f : 1f;
                         m_Broom.anchoredPosition = at + new Vector2(0f, 22f * lift);
-                        m_Broom.localScale = Vector3.one * (1f + 0.04f * lift);
-                        m_Broom.localRotation = Quaternion.Euler(0f, 0f, -18f - 12f * sweep.Lean);
+                        m_Broom.localScale = new Vector3(k_BroomWide, 1f, 1f) * (1f + 0.04f * lift);
+                        m_Broom.localRotation = Quaternion.Euler(0f, 0f, -30f - 10f * sweep.Lean);
+                        m_BroomShadow.localScale = m_Broom.localScale;
                         m_BroomShadow.anchoredPosition = at + new Vector2(18f + 14f * lift, -14f - 10f * lift);
                         m_BroomShadow.localRotation = m_Broom.localRotation;
                         m_DustPuff.rectTransform.anchoredPosition = at + new Vector2(-30f * sweep.Lean, 26f);

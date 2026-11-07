@@ -167,7 +167,7 @@ namespace YBR.Narrative
     public class Ch7Sweep : Ch7Chore
     {
         public const int Count = 4;
-        const float k_Reach = 0.11f, k_Carry = 0.95f, k_Slide = 0.16f, k_InSeconds = 0.22f;
+        const float k_Reach = 0.14f, k_Carry = 0.95f, k_Slide = 0.16f, k_InSeconds = 0.22f;
         /// <summary>Where a heap has to come to go in: in front of the pan's open edge, generous.</summary>
         public static readonly Rect Mouth = new(0.6f, 0.24f, 0.14f, 0.42f);
         /// <summary>The pan, and where the heaps lie in it one after another.</summary>
