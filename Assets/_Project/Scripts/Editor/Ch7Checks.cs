@@ -233,7 +233,6 @@ namespace YBR.EditorTools
             // A good player, with the shots along the way.
             int shot = 0; var taken = new HashSet<string>();
             void First(string key, System.Func<bool> when, System.Action take) { if (!taken.Contains(key) && when()) { taken.Add(key); take(); shot++; } }
-            var chopT = 0f;
             var good = Run("good player (swings as one crouches or leaps, walks over)", t => WolfNear(2.5f, Ch7Wolves.State.Tell, Ch7Wolves.State.Leap), true, 240f, t =>
             {
                 var from = tin.position + new Vector3(4.2f, 2.3f, 1.3f);

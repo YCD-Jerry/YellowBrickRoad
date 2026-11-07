@@ -173,6 +173,8 @@ namespace YBR.Narrative
             }
             SkipHint.Disarm();
             m_Hud.ClearObjective();
+            // N-216: the maze's line (her dais, the barrel, the walls) is the fight's: it goes when the fight does.
+            m_Hud.HideTutorial();
             m_Hearts.Hide();
             MazeView(false);
             if (skipped)
@@ -309,12 +311,19 @@ namespace YBR.Narrative
                 m_Hearts.Heal(k_BreadHearts);
                 AudioDirector.PlayFlat("SFX-105", 0.9f);
             }
-            ShowWitchObjective(water, nearWitch);
+            ShowWitchObjective(water, nearWitch, PlanarDistance(her, m_Maze.Water.position));
         }
 
-        void ShowWitchObjective(bool water, bool nearWitch)
+        // N-216: within this of the barrel she is at the maze's far end already: the objective says so instead of sending her through the maze.
+        const float k_BarrelInSight = 5f;
+
+        void ShowWitchObjective(bool water, bool nearWitch, float toBarrel)
         {
-            string line = water ? (nearWitch ? "ch7_obj_throw" : "ch7_obj_go_throw") : m_Drawn > 0f ? "ch7_obj_filling" : "ch7_obj_barrel";
+            string line = water ? (nearWitch ? "ch7_obj_throw" : "ch7_obj_go_throw")
+                : m_Drawn > 0f ? "ch7_obj_filling"
+                : toBarrel <= k_FillReach ? "ch7_obj_at_barrel"
+                : toBarrel <= k_BarrelInSight ? "ch7_obj_barrel_close"
+                : "ch7_obj_barrel";
             int percent = Mathf.FloorToInt(m_Drawn / k_FillSeconds * 100f);
             string shown = line + percent;
             if (shown == m_Shown)

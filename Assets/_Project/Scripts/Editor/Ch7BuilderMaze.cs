@@ -243,6 +243,118 @@ namespace YBR.EditorTools
                     t.gameObject.layer = k_HouseLayer;
                 return piece;
             }
+            // N-217: a few inner walls round the dais are glass: as solid as stone to walk into, but her eye and her green bolt go through them, so hiding behind one
+            // doesn't help. One to each sixth of the circle round her, the inner wall there nearest 7 m from her (not the dais's own square).
+            var glass = new HashSet<(bool, int, int)>();
+            var daisMiddle = new Vector2(k_CastleWestEnd + (di + room * 0.5f) * k_MazeCell, -14f + (dj + room * 0.5f) * k_MazeCell);
+            var bestGlass = new (bool, int, int)?[6];
+            var bestOff = new float[6];
+            // The walls and posts as flat shapes: a wall is a segment 0.5 m thick, a post a 0.3 m circle at each end of a wall.
+            var segments = new List<(Vector2, Vector2, bool, int, int)>();
+            for (int i = 0; i <= nx; i++)
+                for (int j = 0; j < nz; j++)
+                    if (east[i, j])
+                        segments.Add((new Vector2(k_CastleWestEnd + i * k_MazeCell, -14f + j * k_MazeCell), new Vector2(k_CastleWestEnd + i * k_MazeCell, -14f + (j + 1) * k_MazeCell), true, i, j));
+            for (int i = 0; i < nx; i++)
+                for (int j = 0; j <= nz; j++)
+                    if (north[i, j])
+                        segments.Add((new Vector2(k_CastleWestEnd + i * k_MazeCell, -14f + j * k_MazeCell), new Vector2(k_CastleWestEnd + (i + 1) * k_MazeCell, -14f + j * k_MazeCell), false, i, j));
+            static float SegmentGap(Vector2 a, Vector2 b, Vector2 c, Vector2 d)
+            {
+                // Closest distance between segments ab and cd, by sampling (short segments, plenty).
+                float best = float.MaxValue;
+                for (int n = 0; n <= 40; n++)
+                {
+                    var p = Vector2.Lerp(a, b, n / 40f);
+                    var cd = d - c;
+                    float t = Mathf.Clamp01(Vector2.Dot(p - c, cd) / cd.sqrMagnitude);
+                    best = Mathf.Min(best, (p - (c + cd * t)).magnitude);
+                }
+                return best;
+            }
+            // Her eye to a point 0.8 m behind the wall's middle: nothing but this wall (and its own end posts, which the line misses by the middle) on the way.
+            bool OnlyThis(bool alongZ, int i, int j, Vector2 middle, Vector2 behind)
+            {
+                foreach (var (a, b, z, si, sj) in segments)
+                {
+                    if (z == alongZ && si == i && sj == j)
+                        continue;
+                    if (SegmentGap(daisMiddle, behind, a, b) < 0.45f)
+                        return false;
+                }
+                return true;
+            }
+            void Consider(bool alongZ, int i, int j, Vector2 middle)
+            {
+                var off = middle - daisMiddle;
+                float far = off.magnitude;
+                if (far < 2.9f || far > 10f)
+                    return;
+                var across = alongZ ? new Vector2(Mathf.Sign(off.x), 0f) : new Vector2(0f, Mathf.Sign(off.y));
+                // Square enough to her that the pane, not its end posts, is what she looks through.
+                if (Mathf.Abs(Vector2.Dot(off.normalized, across)) < 0.6f || !OnlyThis(alongZ, i, j, middle, middle + across * 0.8f))
+                    return;
+                int sector = Mathf.Clamp(Mathf.FloorToInt((Mathf.Atan2(off.y, off.x) * Mathf.Rad2Deg + 180f) / 60f), 0, 5);
+                float miss = Mathf.Abs(far - 7f);
+                if (bestGlass[sector] == null || miss < bestOff[sector])
+                {
+                    bestGlass[sector] = (alongZ, i, j);
+                    bestOff[sector] = miss;
+                }
+            }
+            for (int i = 1; i < nx; i++)
+                for (int j = 0; j < nz; j++)
+                    if (east[i, j])
+                        Consider(true, i, j, new Vector2(k_CastleWestEnd + i * k_MazeCell, -14f + (j + 0.5f) * k_MazeCell));
+            for (int i = 0; i < nx; i++)
+                for (int j = 1; j < nz; j++)
+                    if (north[i, j])
+                        Consider(false, i, j, new Vector2(k_CastleWestEnd + (i + 0.5f) * k_MazeCell, -14f + j * k_MazeCell));
+            foreach (var chosen in bestGlass)
+                if (chosen != null)
+                    glass.Add(chosen.Value);
+            var glassMaterial = MazeGlassMaterial();
+            var stoneMaterial = AssetDatabase.LoadAssetAtPath<GameObject>($"{Ch7PropArt.Dir}/Castle/SM_MazeWall_2m.fbx")?.GetComponentInChildren<Renderer>()?.sharedMaterial ?? Mat("Ch7_Stone", DefaultColor("Ch7_Stone"));
+            // A pane of yellow glass in a stone sill and coping, the length of a wall. Solid (one BoxCollider over the whole of it); the Ignore Raycast layer so
+            // WitchBoss's beam and bolt (k_NotFigures) pass it and the camera doesn't stop at it. No shadow from the pane.
+            GameObject GlassPane(Vector3 at, float yaw)
+            {
+                var pane = new GameObject("MazeGlass");
+                pane.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
+                var solid = pane.AddComponent<BoxCollider>();
+                solid.center = Vector3.up * k_MazeWallHigh * 0.5f;
+                solid.size = new Vector3(0.36f, k_MazeWallHigh, k_MazeCell);
+                void Part(string name, float bottom, float high, float thick, Material material, bool shadow)
+                {
+                    var part = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    part.name = name;
+                    Object.DestroyImmediate(part.GetComponent<Collider>());
+                    part.transform.SetParent(pane.transform, false);
+                    part.transform.localPosition = Vector3.up * (bottom + high * 0.5f);
+                    part.transform.localScale = new Vector3(thick, high, k_MazeCell - 0.02f);
+                    var renderer = part.GetComponent<MeshRenderer>();
+                    renderer.sharedMaterial = material;
+                    if (!shadow)
+                        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                }
+                Part("Sill", 0f, 0.28f, 0.42f, stoneMaterial, true);
+                Part("Pane", 0.28f, k_MazeWallHigh - 0.46f, 0.1f, glassMaterial, false);
+                Part("Coping", k_MazeWallHigh - 0.18f, 0.18f, 0.42f, stoneMaterial, true);
+                // Two iron mullions split it into three lights: it reads as a window-wall at a glance, not as an opening.
+                foreach (float along in new[] { -k_MazeCell / 6f, k_MazeCell / 6f })
+                {
+                    var bar = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    bar.name = "Mullion";
+                    Object.DestroyImmediate(bar.GetComponent<Collider>());
+                    bar.transform.SetParent(pane.transform, false);
+                    bar.transform.localPosition = new Vector3(0f, k_MazeWallHigh * 0.5f, along);
+                    bar.transform.localScale = new Vector3(0.14f, k_MazeWallHigh - 0.3f, 0.07f);
+                    bar.GetComponent<MeshRenderer>().sharedMaterial = Mat("Ch7_Iron", DefaultColor("Ch7_Iron"));
+                }
+                foreach (var t in pane.GetComponentsInChildren<Transform>(true))
+                    t.gameObject.layer = k_IgnoreRaycastLayer;
+                return pane;
+            }
             // 建模's two walls, the same stone laid two ways, by turns so a run of wall doesn't repeat every 2 m (N-213).
             static string WallModel(int n) => n % 2 == 0 ? "SM_MazeWall_2m" : "SM_MazeWall_2m_B";
             var postAt = new HashSet<(int, int)>();
@@ -250,7 +362,10 @@ namespace YBR.EditorTools
                 for (int j = 0; j < nz; j++)
                     if (east[i, j])
                     {
-                        Add(Piece("MazeWall", WallModel(i + j), new Vector3(k_CastleWestEnd + i * k_MazeCell, floor, -14f + (j + 0.5f) * k_MazeCell), new Vector3(k_MazeWallThick, k_MazeWallHigh, k_MazeCell), 0f));
+                        if (glass.Contains((true, i, j)))
+                            Add(GlassPane(new Vector3(k_CastleWestEnd + i * k_MazeCell, floor, -14f + (j + 0.5f) * k_MazeCell), 0f));
+                        else
+                            Add(Piece("MazeWall", WallModel(i + j), new Vector3(k_CastleWestEnd + i * k_MazeCell, floor, -14f + (j + 0.5f) * k_MazeCell), new Vector3(k_MazeWallThick, k_MazeWallHigh, k_MazeCell), 0f));
                         postAt.Add((i, j));
                         postAt.Add((i, j + 1));
                     }
@@ -258,7 +373,10 @@ namespace YBR.EditorTools
                 for (int j = 0; j <= nz; j++)
                     if (north[i, j])
                     {
-                        Add(Piece("MazeWall", WallModel(i + j + 1), new Vector3(k_CastleWestEnd + (i + 0.5f) * k_MazeCell, floor, -14f + j * k_MazeCell), new Vector3(k_MazeWallThick, k_MazeWallHigh, k_MazeCell), 90f));
+                        if (glass.Contains((false, i, j)))
+                            Add(GlassPane(new Vector3(k_CastleWestEnd + (i + 0.5f) * k_MazeCell, floor, -14f + j * k_MazeCell), 90f));
+                        else
+                            Add(Piece("MazeWall", WallModel(i + j + 1), new Vector3(k_CastleWestEnd + (i + 0.5f) * k_MazeCell, floor, -14f + j * k_MazeCell), new Vector3(k_MazeWallThick, k_MazeWallHigh, k_MazeCell), 90f));
                         postAt.Add((i, j));
                         postAt.Add((i + 1, j));
                     }
@@ -286,7 +404,34 @@ namespace YBR.EditorTools
             maze.Configure(pieces.ToArray(), delay.ToArray(), daisPiece.transform, barrel.transform, entrance);
             maze.Pose(0f);
             Set(director, "m_Maze", maze);
-            Debug.Log($"[YBR] Chapter 7 maze: {pieces.Count} pieces, the dais at {dais}, the barrel at {barrelAt}");
+            Debug.Log($"[YBR] Chapter 7 maze: {pieces.Count} pieces, {glass.Count} of them glass, the dais at {dais}, the barrel at {barrelAt}");
+        }
+
+        const string k_MazeGlass = "Assets/_Project/Art/Graybox/Materials/Ch7_MazeGlass.mat";
+
+        /// <summary>N-217: pale yellow glass (the Winkies' colour), clear enough to see her through, glossy enough to read as a wall.</summary>
+        static Material MazeGlassMaterial()
+        {
+            var material = AssetDatabase.LoadAssetAtPath<Material>(k_MazeGlass);
+            if (material == null)
+            {
+                material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                AssetDatabase.CreateAsset(material, k_MazeGlass);
+            }
+            material.shader = Shader.Find("Universal Render Pipeline/Lit");
+            material.SetFloat("_Surface", 1f);
+            material.SetFloat("_Blend", 0f);
+            material.SetOverrideTag("RenderType", "Transparent");
+            material.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            material.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            material.SetInt("_ZWrite", 0);
+            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            material.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            material.SetColor("_BaseColor", new Color(0.9f, 0.78f, 0.48f, 0.38f));
+            material.SetFloat("_Smoothness", 0.93f);
+            material.SetFloat("_Metallic", 0f);
+            EditorUtility.SetDirty(material);
+            return material;
         }
     }
 }
