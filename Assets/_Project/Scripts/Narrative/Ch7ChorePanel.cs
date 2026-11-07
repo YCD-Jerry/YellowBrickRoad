@@ -46,6 +46,8 @@ namespace YBR.Narrative
         // The clear ding when a job is done, before the word (音效's SFX-137, a small brass bell and a glass).
         const string k_Ding = "SFX-137_clean_ding";
 
+        // The longest step the jobs are ticked by, whatever the frame took.
+        const float k_MostStep = 0.05f;
         public const float k_Open = 0.26f, k_Swell = 0.45f, k_Hold = 0.45f, k_Close = 0.2f, k_DingLead = 0.35f, k_Pop = 0.25f;
         const float k_ScreenW = 1920f, k_ScreenH = 1080f, k_Edge = 48f, k_BeadY = -458f, k_BeadSize = 46f, k_BeadGap = 64f;
         static readonly Color k_Words = new(1f, 0.96f, 0.88f);
@@ -150,7 +152,7 @@ namespace YBR.Narrative
                     skipped = true;
                     break;
                 }
-                float dt = Time.deltaTime;
+                float dt = Mathf.Min(Time.deltaTime, k_MostStep);     // a long frame (opening, a hitch) is taken as a short one
                 t += dt;
                 // The menu closing hands the mouse back to the camera; the job still has it.
                 if (cursor != null && !cursor.Blocked && !GamePause.IsPaused)
@@ -176,9 +178,10 @@ namespace YBR.Narrative
                 AudioDirector.PlayFlat(k_Ding, 0.45f);
                 for (float k = 0f; k < DoneSeconds; k += Time.deltaTime)
                 {
-                    chore.Tick(Time.deltaTime, last, false, false);     // the job's own after-motion: the fire settling, the glint fading
+                    float step = Mathf.Min(Time.deltaTime, k_MostStep);
+                    chore.Tick(step, last, false, false);     // the job's own after-motion: the fire settling, the glint fading
                     ShowDone(k);
-                    Draw(t + k, Time.deltaTime);
+                    Draw(t + k, step);
                     yield return null;
                 }
             }

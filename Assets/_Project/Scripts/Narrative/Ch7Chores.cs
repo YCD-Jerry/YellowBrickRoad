@@ -23,14 +23,22 @@ namespace YBR.Narrative
 
         public abstract void Tick(float dt, Vector2 pointer, bool held, bool pressed);
 
-        /// <summary>A critically damped spring toward <paramref name="target"/> (no overshoot, settles in about 4 τ): what is held follows the hand a beat behind.</summary>
+        /// <summary>
+        /// A critically damped spring toward <paramref name="target"/> (no overshoot, settles in about 4 τ): what is held follows the hand a beat behind. Solved
+        /// exactly over the step, so it is steady at any frame time (the step-by-step version blew up to NaN whenever a frame was longer than τ).
+        /// </summary>
         public static Vector2 Spring(Vector2 at, ref Vector2 velocity, Vector2 target, float tau, float dt)
         {
             float w = 1f / tau;
-            var accel = (target - at) * (w * w) - velocity * (2f * w);
-            velocity += accel * dt;
-            return at + velocity * dt;
+            var x = at - target;
+            float e = Mathf.Exp(-w * dt);
+            var tmp = (velocity + w * x) * dt;
+            velocity = (velocity - w * tmp) * e;
+            return target + (x + tmp) * e;
         }
+
+        /// <summary>Whether both parts are ordinary numbers (not NaN, not infinite).</summary>
+        public static bool Finite(Vector2 v) => float.IsFinite(v.x) && float.IsFinite(v.y);
     }
 
     /// <summary>
@@ -278,9 +286,19 @@ namespace YBR.Narrative
         {
             var was = Broom;
             Broom = Spring(Broom, ref m_BroomSpeed, pointer, 0.05f, dt);
+            if (!Finite(Broom) || !Finite(m_BroomSpeed))
+            {
+                // Never left lost: back on the hand, at rest.
+                Broom = pointer;
+                m_BroomSpeed = Vector2.zero;
+            }
             Down = held;
             var moved = Broom - was;
+            if (!Finite(moved))
+                moved = Vector2.zero;
             Lean = Mathf.Lerp(Lean, Mathf.Clamp(moved.x / Mathf.Max(dt, 1e-4f) * 0.6f, -1f, 1f), 1f - Mathf.Exp(-dt / 0.08f));
+            if (!float.IsFinite(Lean))
+                Lean = 0f;
             m_NextSwish -= dt;
             bool swept = false;
             for (int i = 0; i < Count; i++)
@@ -291,11 +309,14 @@ namespace YBR.Narrative
                     continue;
                 }
                 // The bristles carry what is in front of them (only while down); it then slides on and stops.
-                if (Down && (Heap[i] - Broom).sqrMagnitude < k_Reach * k_Reach && moved.sqrMagnitude > 0f)
+                // Along the whole way the bristles went this step, not only where they ended (a quick flick, or a long frame, would jump over a heap).
+                if (Down && moved.sqrMagnitude > 0f && Near(Heap[i], was, Broom) < k_Reach)
                 {
                     m_Speed[i] = Vector2.Lerp(m_Speed[i], moved / Mathf.Max(dt, 1e-4f) * k_Carry, 0.6f);
                     swept = true;
                 }
+                if (!Finite(m_Speed[i]))
+                    m_Speed[i] = Vector2.zero;
                 Heap[i] += m_Speed[i] * dt;
                 m_Speed[i] *= Mathf.Exp(-dt / k_Slide);
                 Heap[i].x = Mathf.Clamp(Heap[i].x, 0.06f, 0.94f);
@@ -315,6 +336,14 @@ namespace YBR.Narrative
                 m_NextSwish = 0.3f;
                 Sound("SFX-175_broom_sweep", swept ? 0.6f : 0.35f);
             }
+        }
+
+        /// <summary>How far <paramref name="p"/> is from the segment a-b.</summary>
+        static float Near(Vector2 p, Vector2 a, Vector2 b)
+        {
+            var ab = b - a;
+            float k = ab.sqrMagnitude > 0f ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude) : 0f;
+            return (p - (a + ab * k)).magnitude;
         }
 
         /// <summary>Where heap <paramref name="i"/> is drawn: on the floor, or sliding into the pan (its order there <paramref name="order"/>).</summary>
@@ -394,6 +423,11 @@ namespace YBR.Narrative
                 {
                     case State.Held:
                         At[i] = Spring(At[i], ref m_Speed[i], pointer, 0.06f, dt);
+                        if (!Finite(At[i]) || !Finite(m_Speed[i]))
+                        {
+                            At[i] = pointer;
+                            m_Speed[i] = Vector2.zero;
+                        }
                         // It swings a little with the hand, as a log held at one end would.
                         Turn[i] = Mathf.Lerp(Turn[i], Mathf.Clamp(-m_Speed[i].x * 30f, -22f, 22f), 1f - Mathf.Exp(-dt / 0.1f));
                         if (!held)
