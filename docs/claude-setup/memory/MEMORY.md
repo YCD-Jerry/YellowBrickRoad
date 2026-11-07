@@ -36,4 +36,3 @@
 - [Review against the 3D model](review-against-3d-model.md) — pages and portraits must match the game models; Golden Cap magical, not a baseball cap (N-200)
 - [Test with variable frame time](test-with-variable-frame-time.md) — robot runs use dt 0.008–0.25 s plus jitter; fixed 1/60 hid a NaN spring (N-228, 2026-11-08)
 - [Type ordinary words](type-ordinary-words.md) — plain words in the UI font; GPT lettering only when truly needed (user 2026-11-08)
-- [No text images unless needed](no-text-images-unless-needed.md) — user 2026-11-08: credits, cards, UI words typed in the UI font; lettering only for real titles, reason in the order
