@@ -3694,6 +3694,7 @@ Same place, light, colours and rendering as concept/ref/ART-352/ART-352_ref_plac
 ```
 
 ### [ART-353] 第七章旁白：飞往翡翠城（N7_Fly，N-238）
+- 状态：**通过 v2**（2026-11-08，美术流水线）：每人只出现一次（稻草人一只猴抬，多萝西抱托托两只，铁皮人两只，狮子两只），远处翡翠城；脚约 y 410。已拿锁放进 `Narration/N7_Fly.png`。
 - 状态：**退回 v2**（2026-11-07，美术流水线）：画面好，但狮子和铁皮人各画了两个（左右各一）。v2 以 v1 为输入，每个人只出现一次：中间两只猴抬多萝西（抱托托）照 v1 不动；左边一只猴抬稻草人；左下两只猴一起抬铁皮人；右边两只猴一起抬狮子；删掉多出来的那只狮子和那个铁皮人。输出 `concept/ART-353_ch7_fly_v2.png`。
 - 状态：已下单（2026-11-07，美术流水线，第七章要的）。排在 340、341–344 后面，和 349–351 同一批。
 - 输入（`concept/ref/ART-353/`）：地方照 `_ref_place_N7_Lost.png`，画风照 `_ref_style_N7_Smith.png`；人物照 `_ref_cast.png`；金帽照 `_ref_dorothy_golden_cap.png`；飞猴照 `_ref_WingedMonkey_model.png`（Tripo 模型渲染）。
@@ -3704,6 +3705,7 @@ Same place, light, colours and rendering as concept/ref/ART-353/ART-353_ref_plac
 ```
 
 ### [ART-354] 第八章旁白：敲三下鞋跟（N8_Heels，N-246）
+- 状态：**通过 v4**（2026-11-08，美术流水线）：电影式粉裙葛琳达去掉了，白裙葛琳达在；多萝西赤褐发、粉遮阳帽、格子裙、银鞋，闭眼抱托托，鞋上有银光；脚约 y 485；没有屏风。（v3 把白裙葛琳达也弄丢了，不用。）已拿锁放进 `Narration/N8_Heels.png`，第八章重建。
 - 状态：**退回 v2**（2026-11-07，美术流水线）：多萝西、托托、银光、王座厅都对，但葛琳达旁边多画了一个电影式的粉裙、金发、王冠、魔杖的人，必须去掉（原著不照 1939 电影）。另外多萝西的鞋到 y 680，要整体略缩小上移，脚在 y 650 以上。v2 以 v1 为输入，其余不动。输出 `concept/ART-354_ch8_heels_v2.png`。
 - 状态：第八章（2026-11-07）：字幕键 `ch8_page_heels`，原著 XXIII（She clapped the heels of her shoes together three times…）。放 `Assets/_Project/Art/Narration/N8_Heels.png`，第八章重建。
 - 状态：已下单（2026-11-07，美术流水线，总指挥令，用户确认缺这张）。
@@ -3715,6 +3717,7 @@ The Emerald City's throne room exactly as in concept/ref/ART-354/ART-354_ref_roo
 ```
 
 ### [ART-355] 第八章：N8_Shoes 往上连续扩图，接满天星空（N-250，共 5 张：355a–355e）
+- 状态：355b v2、355c、355d **拼进去了**（2026-11-08，美术流水线）：355c/d 是在旧 355b v1 上画的，但对齐后在天空里 300 px 软过渡，三处接缝放大看都看不出来；一张比一张暗（晚霞 → 紫 → 深蓝 → 近黑的深蓝）。长图现在 1536×2952。星星还稀，355e 下单：满天星，最上面一屏留给致谢。
 - 状态：355a **通过**（2026-11-07，美术流水线）：Codex 没有逐像素复制下沿，是重画的，所以本地对齐后在天空里 300 px 软过渡拼接（`_wip/n85/stitch_up.py`），接缝看不出来。目前长图 1536×1608：`concept/ART-355_ch8_shoes_to_stars_long.png`。355b 已下单，底图是长图最上面一屏 `ref/ART-355/ART-355_ref_top_so_far_b.png`。
 - 状态：第八章（2026-11-07）：拼好的长图放 `Assets/_Project/Art/Narration/N8_Shoes_Tall.png`，最下面 1024 px 和 N8_Shoes 一模一样；最上面一屏留空（只有星空，不放亮星团、银河中心），给致谢的字。5 张拼完约 1536×4440。
 - 状态：已下单 355a（2026-11-07，美术流水线，总指挥令）。一张一张来：每张交了我先审、在本地拼好，再下下一张，下一张拿上一张作参考。
@@ -3728,6 +3731,7 @@ This is image 1 of 5 in a series that extends one picture straight upwards, imag
 ```
 
 ### [ART-346] 第七章做工：擦锅的焦斑贴花和擦净闪光（N-228）
+- 状态：**通过 v1**（2026-11-08，美术流水线）：六块各不相同的焦黑油污贴花和一个四角星闪光。去掉 alpha 20 以下的雾，切开：`concept/ART-346_pieces/stain_01..06.png`、`glint.png`。glint 已拿锁换掉 `UI/Chores/Task/T_Task_Glint.png`（原来是从效果图裁的占位）；六块贴花交第七章接入（还没有槽位）。
 - 状态：已下单（2026-11-07，美术流水线，第七章要的）。
 - 输入（`concept/ref/ART-346/`）：`_ref_pot_clean.png`（ART-321，贴花要叠在这口锅上）、`_ref_pot_dirty.png`（ART-322，焦黑和油渍的颜色照它）、`_ref_mockup_scrub.png`（ART-342 效果图）。
 - 输出：`concept/ART-346_ch7_pot_stains_v1.png`，1536×1024，透明底。通过后本地切开交第七章。
@@ -3737,6 +3741,7 @@ A transparent PNG (real alpha, nothing but the items, no background, no frame, n
 ```
 
 ### [ART-348] 第七章做工：铜进度珠（亮、暗）和“完成”标记（N-228）
+- 状态：**通过 v1**（2026-11-08，美术流水线）：亮铜珠、暗铜珠、“完成”铜章（勾，金边，无字）。切开：`concept/ART-348_pieces/bead_lit.png`、`bead_dark.png`、`task_done.png`。亮、暗两颗已拿锁换掉 `T_Task_BeadLit/BeadDark.png`；完成铜章交第七章接入。
 - 状态：已下单（2026-11-07，美术流水线，第七章要的）。
 - 输入（`concept/ref/ART-348/`）：四张效果图 `_ref_mockup_*.png`，底部那排铜珠的样子照它们。
 - 输出：`concept/ART-348_ch7_task_beads_v1.png`，1536×1024，透明底。通过后本地切开交第七章。
@@ -3749,4 +3754,10 @@ A transparent PNG (real alpha, nothing but the items, no background, no frame, n
 
 ```text
 This is image 2 of 5 in a series that extends one picture straight upwards, so a camera can rise from a desert sunset into a starry night. 1536x1024, no text, no borders. Start from concept/ref/ART-355/ART-355_ref_top_so_far_b.png: the BOTTOM third of the new image (y 683 to 1024) continues exactly from the TOP third (y 0 to 341) of that image, the same sky, clouds and colours, so they can be joined. Above it, keep painting the sky upwards and make it clearly DARKER going up: from that violet into deep twilight blue, the wispy clouds thinning out and fading away, more small stars appearing, a few brighter ones. The top of the image is a deep evening blue, darker than anything below it. No ground, no moon, no people, no text. Same rendering as the reference.
+```
+
+#### ART-355e 提示词（连续扩图第 5 张）
+
+```text
+This is image 5 in a series that extends one picture straight upwards, so a camera can rise from a desert sunset into a starry night and end on the closing credits. 1536x1024, no text, no borders. Start from concept/ref/ART-355/ART-355_ref_top_so_far_e.png: the BOTTOM third of the new image (y 683 to 1024) continues exactly from the TOP third (y 0 to 341) of that image, the same deep blue night sky, so they can be joined. Above it the sky becomes the full starry night: deep navy turning almost black at the top, MANY stars, small and large, some softly twinkling, the faint band of the Milky Way crossing diagonally through the middle of the image, a few very bright stars. The top third (y 0 to 340) stays calm and even (dark sky and fine small stars only, no bright clusters, no Milky Way core) because the credits will be written over it. No ground, no moon, no clouds, no people, no text. Same rendering as the reference.
 ```
