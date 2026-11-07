@@ -197,9 +197,9 @@ namespace YBR.Narrative
         {
             int who = System.Array.IndexOf(m_Byes, which);
             var body = who switch { 0 => m_Lion, 1 => m_TinMan, 2 => m_Scarecrow, _ => m_Glinda };
-            // Close enough to hold, and clear of them (N-98).
+            // Up to them, and stopping short of where they would step aside for her (N-222: one turned and gave way before the page came). The hug itself is the page.
             var away = Vector3.ProjectOnPlane(Player.position - body.position, Vector3.up).normalized;
-            yield return WalkHerTo(body.position + away * (who == 0 ? 1.15f : 0.75f), 0.1f, 3f);
+            yield return WalkHerTo(body.position + away * (who == 0 ? 1.9f : 1.2f), 0.1f, 3f);
             yield return Face(Player, body.position, 0.25f);
             // The hug itself is a page (N-187): the book's words over the picture.
             switch (who)
@@ -329,10 +329,9 @@ namespace YBR.Narrative
                 one.enabled = true;
             SetPlayerControl(true);
             m_Hud.SetObjective(L("ch8_obj_home"));
-            Mark(m_HomeDoor);
+            // One mark at the door: the F spot's own (N-225: a second on the marker beneath it showed two).
             m_GoIn.enabled = true;
             yield return WaitForInteract(m_GoIn);
-            Unmark(m_HomeDoor);
             m_Hud.ClearObjective();
             SetPlayerControl(false);
             foreach (var one in new[] { m_TalkEm, m_TalkHenry, m_PatToto })

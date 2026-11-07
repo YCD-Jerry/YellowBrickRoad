@@ -617,38 +617,35 @@ namespace YBR.EditorTools
             return instance;
         }
 
-        /// <summary>The Monkeys, with wings to beat (Chapter 7's way), and the King. High above, off until wanted. Solid on the ignored layer, not that anyone meets them.</summary>
+        /// <summary>
+        /// The Monkeys and their King as Chapter 7 has them (N-219): Tripo's SK_WingedMonkey, its wings beating by themselves, its body leaning and rising with them (Ch7Flyer).
+        /// High above, off until wanted. Solid like every character: a capsule, kinematic, on the ignored layer (Ch7Figure), not that anyone meets them.
+        /// </summary>
         static void BuildCh8Sky(Ch8Director director, Transform parent, Transform player, Transform tin)
         {
-            Mat("Ch7_Monkey", new Color(0.32f, 0.22f, 0.14f));
-            Mat("Ch7_MonkeyWing", new Color(0.2f, 0.16f, 0.13f));
-            Mat("Ch7_Gold", new Color(0.9f, 0.72f, 0.2f));
             var flock = new GameObject("Monkeys").transform;
             flock.SetParent(parent);
             Transform Monkey(string name, float height)
             {
-                var monkey = Ch7Person(name, flock, new Vector3(0f, 30f, -30f), 180f, height, "Ch7_Monkey", "Ch7_MonkeyWing");
-                Transform legL = monkey.Find("Visual/LegL"), legR = monkey.Find("Visual/LegR");
-                Transform Wing(string wingName, float side)
-                {
-                    var wing = new GameObject(wingName).transform;
-                    wing.SetParent(monkey.Find("Visual"), false);
-                    wing.localPosition = new Vector3(side * 0.16f * height, 0.72f * height, -0.08f * height);
-                    Slab("Feathers", wing, new Vector3(side * 0.42f * height, 0f, 0f), new Vector3(0.84f * height, 0.03f, 0.42f * height), "Ch7_MonkeyWing");
-                    return wing;
-                }
-                monkey.GetComponent<Ch7Stride>().Configure(legL, legR, Wing("WingL", -1f), Wing("WingR", 1f));
-                foreach (var child in monkey.GetComponentsInChildren<Transform>())
-                    child.gameObject.layer = k_IgnoreRaycastLayer;
+                var monkey = Ch7Figure(name, flock, new Vector3(0f, 30f, -30f), 180f, height, k_MonkeyHeight, "WingedMonkey/SK_WingedMonkey");
+                var rig = monkey.GetComponentInChildren<Animator>();
+                Object.DestroyImmediate(monkey.GetComponent<HumanoidAnimator>());
+                if (rig.TryGetComponent<FootGrounder>(out var grounder))
+                    Object.DestroyImmediate(grounder);
+                monkey.gameObject.AddComponent<Ch7Flyer>().Configure(monkey.Find("Visual"), height * 0.55f);
                 monkey.gameObject.SetActive(false);
                 return monkey;
             }
             var monkeys = new List<Transform>();
             for (int i = 0; i < 4; i++)
-                monkeys.Add(Monkey($"Monkey{i:00}", 1.25f));
+                monkeys.Add(Monkey($"Monkey{i:00}", k_MonkeyHeight));
             SetArray(director, "m_Monkeys", monkeys.Cast<Object>().ToArray());
             var king = Monkey("MonkeyKing", 1.5f);
-            Slab("Crown", king.Find("Visual/Head"), new Vector3(0f, 0.65f, 0f), new Vector3(0.9f, 0.35f, 0.9f), "Ch7_Gold").layer = k_IgnoreRaycastLayer;
+            // His chain and ruff, as in Chapter 7 (建模's numbers for a 1.5 m King).
+            var kingRig = king.GetComponentInChildren<Animator>();
+            var kingChest = kingRig.GetBoneTransform(HumanBodyBones.UpperChest) ?? kingRig.GetBoneTransform(HumanBodyBones.Chest);
+            foreach (var thing in new[] { "SM_MonkeyKingChain", "SM_MonkeyKingRuff" })
+                Ch7Model(thing, BoneMount(thing + "Mount", kingChest, king.position + king.rotation * new Vector3(-0.003f, 1.14f, 0.09f), king.rotation));
             Set(director, "m_King", king);
 
             // The Tin Woodman's tears: F on him, for the one time it is asked.

@@ -219,7 +219,10 @@ namespace YBR.Narrative
 
         IEnumerator GuardianDrawsTheCurtain()
         {
-            yield return WalkFigure(m_GuardianFollower, m_GuardianPost.position, false, 2f);
+            // He runs on ahead to the curtain, beside the way through, and draws it once he is there (N-220: it used to open before he got to it).
+            var pull = CurtainPullSpot;
+            yield return WalkFigure(m_GuardianFollower, pull, true, 10f);
+            yield return Face(m_Guardian, m_CurtainAt.position, 0.25f);
             m_CurtainBar.SetActive(false);
             StartCoroutine(OpenDoors(m_InnerLeaves, true, m_StreetStart.position, 105f, 1f));
             var hang = m_CurtainHalves.Select(h => h.localScale.x).ToArray();
@@ -234,9 +237,13 @@ namespace YBR.Narrative
                 }
                 yield return null;
             }
+            // A step back out of the way through, to the wall.
             m_GuardianFollower.enabled = true;
-            m_GuardianFollower.MoveTo(m_GuardianPost.position + Vector3.right * 2f, false);
+            m_GuardianFollower.MoveTo(pull + Vector3.right * 0.9f + Vector3.back * 0.6f, false);
         }
+
+        /// <summary>Where the Guardian stands to draw the curtain: just before it, to the east of the way through.</summary>
+        Vector3 CurtainPullSpot => new(m_CurtainAt.position.x + 1.5f, m_GuardianPost.position.y, m_CurtainAt.position.z - 1.2f);
 
         IEnumerator GateShutsBehindThem(float curtain)
         {
