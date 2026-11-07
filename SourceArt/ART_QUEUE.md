@@ -3531,6 +3531,7 @@ Four separate transparent PNGs (alpha), each a single object, no background, no 
 ```
 
 ### [ART-335] 第八章旁白 v3：N8_ByeTin（N-222，去掉屏风）
+- 状态：**更正**（2026-11-07，总指挥审）：多萝西穿的是灰褐色平底鞋，不是银鞋。本地只改鞋的颜色（同 N7_Lost 的办法），存为 `concept/ART-335_ch8_byetin_v1n.png`，已同路径覆盖 `N8_ByeTin.png`。
 - 状态：**通过 v1**（2026-11-07，美术流水线）：屏风去掉了，换成彩窗和水晶柱的墙；多萝西和铁皮人一点没动，脚约 y 570。已同路径覆盖 `Art/Narration/N8_ByeTin.png`（拿锁、guard 0）。
 - 状态：已下单（2026-11-07，美术流水线，总指挥令第十一轮）。
 - 输入：`concept/ref/ART-335/`。
@@ -3541,6 +3542,7 @@ Edit concept/ref/ART-335/ART-335_ref_start_ART-316_v2.png and keep everything ab
 ```
 
 ### [ART-336] 第八章旁白 v3：N8_ByeGlinda（N-222，去掉屏风）
+- 状态：**退回 v2**（2026-11-07，总指挥审，撤回之前的“通过”）：多萝西和葛琳达都不像模型。多萝西：头发画成深棕（模型是赤褐色），戴米色贝雷帽（应是粉色遮阳帽），鞋是灰的（应是银鞋）。葛琳达：头发编成了辫子（模型是散开的红长卷发）。v2 以 v1 的房间和构图为底（屏风继续不要），人物照模型重画。输出 `concept/ART-336_ch8_byeglinda_v2.png`。
 - 状态：**通过 v1**（2026-11-07，美术流水线）：屏风去掉了；葛琳达仍照模型（红长卷发、素白长裙），脚约 y 625。已同路径覆盖 `Art/Narration/N8_ByeGlinda.png`。
 - 状态：已下单（2026-11-07，美术流水线，总指挥令第十一轮）。
 - 输入：`concept/ref/ART-336/`。
@@ -3621,4 +3623,10 @@ ART-343 (sweep). A full-screen game task screen, 1536x1024, no text. Background:
 
 ```text
 ART-344 (take out the rubbish). A full-screen game task screen, 1536x1024, no text. Background: concept/ref/ART-341/ART-341_ref_bg_trash.png exactly (the yard outside the kitchen door, blurred and darkened, darker corners). In the middle, sharp: the old galvanised tin bin of ART-341_ref_bin.png standing on the flagstones (base near y 880, about 420 px wide), and the coarse hessian sack of ART-341_ref_sack.png being pulled straight up out of it, half out, its tied neck at the top as if held by an unseen hand, the sack's belly rubbing the rolled rim, a faint scuff of dust at the rim. The sack must be a little narrower than the bin's mouth, clearly inside it. Bottom centre (y 930 to 990): two small round markers, one lit warm amber, one dark. Rendering exactly like concept/ART-321_ch7_pot_clean_v1.png and the game screenshot: crisp, warm, no watercolour paper, no outlines, no cartoon flat colour, no more saturated than the screenshot. Leave the top 200 px only background. L. Frank Baum's 1900 book, not the 1939 film.
+```
+
+#### ART-336 v2 提示词
+
+```text
+Start from concept/ART-336_ch8_byeglinda_v1.png: keep its room (no folding screen anywhere), camera, light, the pose and the sizes and places of the two figures (Glinda bending to kiss Dorothy on the forehead, Dorothy looking up). Redraw both figures exactly as their 3D game models (N-200). Dorothy, exactly as concept/ref/ART-336/ART-336_ref_dorothy_model.png and as she is drawn in concept/ref/ART-336/ART-336_ref_dorothy_right_in_ART-337.png: auburn (red-brown) curly hair gathered at the nape, not dark brown; a PINK cotton sunbonnet with a brim round her face, not a beige beret; the blue and white gingham dress; white stockings and bright cool SILVER shoes (clearly metal silver, not grey, not white, not red). Glinda, exactly as concept/ref/ART-336/ART-336_ref_glinda_model.jpg: long, loose, rich red curls falling freely over her shoulders and back, NOT braided, no plait; a plain pure white long-sleeved gown with white embroidery at the hem; no crown, no wand, no pink. 1536x1024, no text, no borders. Faces above y 550, feet above y 670, head tops below y 90. From L. Frank Baum's 1900 book, not the 1939 film.
 ```
