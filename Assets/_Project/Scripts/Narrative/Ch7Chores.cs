@@ -56,10 +56,14 @@ namespace YBR.Narrative
         public readonly bool[] Clean = new bool[Patches];
         /// <summary>Seconds since each patch came clean (for its glint); negative while it is dirty.</summary>
         public readonly float[] Since = { -1f, -1f, -1f, -1f, -1f, -1f };
+        readonly Func<float, float, bool> m_Metal;
         Vector2 m_Last;
-        bool m_Known;
+        bool m_Known, m_Touched;
         float m_NextRub;
         int m_Cleaned;
+
+        /// <summary>Not rubbed yet: its patches can still be reshaped to the decals (<see cref="Reshape"/>).</summary>
+        public bool Fresh => !m_Touched;
 
         public override int Steps => Patches;
         public override int StepsDone => m_Cleaned;
@@ -78,6 +82,7 @@ namespace YBR.Narrative
         public Ch7Scrub(Func<float, float, bool> metal = null)
         {
             metal ??= (u, v) => true;
+            m_Metal = metal;
             for (int y = 0; y < H; y++)
                 for (int x = 0; x < W; x++)
                 {
@@ -99,6 +104,38 @@ namespace YBR.Narrative
                             continue;
                         float mottle = Mathf.Lerp(0.5f, 1f, Mathf.PerlinNoise(u * 55f + p * 11f, v * 55f));
                         float g = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(k * 1.5f)) * mottle;
+                        if (g > Grime[i])
+                        {
+                            Grime[i] = g;
+                            m_Owner[i] = p;
+                        }
+                    }
+                    if (m_Owner[i] >= 0)
+                        m_Whole[m_Owner[i]] += Grime[i];
+                }
+        }
+
+        /// <summary>
+        /// N-228 (ART-346): the patches as the stain decals are, so what is rubbed is what is seen: <paramref name="alpha"/> gives patch p's cover at (u, v), 0-1.
+        /// Only before the first rub.
+        /// </summary>
+        public void Reshape(Func<int, float, float, float> alpha)
+        {
+            if (m_Touched)
+                return;
+            Array.Clear(m_Whole, 0, Patches);
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                {
+                    int i = x + y * W;
+                    m_Owner[i] = -1;
+                    Grime[i] = 0f;
+                    float u = (x + 0.5f) / W, v = (y + 0.5f) / H;
+                    if (!m_Metal(u, v))
+                        continue;
+                    for (int p = 0; p < Patches; p++)
+                    {
+                        float g = alpha(p, u, v);
                         if (g > Grime[i])
                         {
                             Grime[i] = g;
@@ -136,6 +173,7 @@ namespace YBR.Narrative
                     {
                         Grime[i] = Mathf.Max(0f, Grime[i] - take * near * near);
                         rubbing = true;
+                        m_Touched = true;
                     }
                     left[p] += Grime[i];
                 }

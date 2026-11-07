@@ -20,7 +20,7 @@ namespace YBR.Narrative
         [SerializeField] Texture2D[] m_ChoreBackdrops;
         [Tooltip("GPT's sack, broom, dustpan, bin back and bin front (ART-331..334); empty ones are drawn.")]
         [SerializeField] Texture2D[] m_ChoreProps;
-        [Tooltip("N-228's parts, in this order: hearth, the four fires (embers to blaze), the three logs, bead lit, bead dark, glint, then the rubbish heaps.")]
+        [Tooltip("N-228's parts, in this order: hearth, the four fires (embers to blaze), the three logs, bead lit, bead dark, glint, the four rubbish heaps, the six stains (ART-346), the done seal (ART-348).")]
         [SerializeField] Texture2D[] m_ChoreTaskArt;
 
         // N-228: a job left half done is picked up where it was (the logs laid, the patches clean, the heaps in the pan stay).
@@ -148,7 +148,9 @@ namespace YBR.Narrative
                 Ch7ChorePanel.Fires = a[1..5];
                 Ch7ChorePanel.Logs = a[5..8];
                 (Ch7ChorePanel.BeadLit, Ch7ChorePanel.BeadDark, Ch7ChorePanel.Glint) = (a[8], a[9], a[10]);
-                Ch7ChorePanel.Rubbish = a.Length > 11 ? a[11..] : null;
+                Ch7ChorePanel.Rubbish = a.Length >= 15 ? a[11..15] : null;
+                Ch7ChorePanel.Stains = a.Length >= 21 ? a[15..21] : null;
+                Ch7ChorePanel.DoneSeal = a.Length >= 22 ? a[21] : null;
             }
             if (m_ScrubArt != null && m_ScrubArt.Length == 3)
             {

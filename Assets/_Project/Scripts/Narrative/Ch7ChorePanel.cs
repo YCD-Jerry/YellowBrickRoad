@@ -37,8 +37,9 @@ namespace YBR.Narrative
         /// N-228's parts (Art/UI/Chores/Task): the hearth unlit (ART-350), its four fires from embers to blaze, the three logs, the copper beads lit and dark,
         /// a glint, the heaps of rubbish (ART-349). Any missing one is left out.
         /// </summary>
-        public static Texture2D Hearth, BeadLit, BeadDark, Glint;
-        public static Texture2D[] Fires, Logs, Rubbish;
+        public static Texture2D Hearth, BeadLit, BeadDark, Glint, DoneSeal;
+        public static Texture2D[] Fires, Logs, Rubbish, Stains;
+        static bool HaveStains => Stains != null && Stains.Length == Ch7Scrub.Patches && System.Array.TrueForAll(Stains, s => s != null && s.isReadable);
         const int k_ArtW = 480, k_ArtH = 300;
 
         // The clear ding when a job is done, before the word (音效's SFX-137, a small brass bell and a glass).
@@ -70,6 +71,8 @@ namespace YBR.Narrative
         int m_BeadsLit;
         float m_PopAt = -1f, m_Clock;
         LocalizedTMP m_DoneWord;
+        RectTransform m_DoneSeal;
+        float[] m_StainCover;
         Image m_DoneScrim;
 
         public Ch7Chore Chore => m_Chore;
@@ -194,6 +197,14 @@ namespace YBR.Narrative
             m_Picture.localScale = Vector3.one * pose.picture;
             m_DoneWord.Text.alpha = pose.word;
             m_DoneScrim.color = new Color(0.05f, 0.03f, 0.02f, 0.9f * pose.word);
+            if (m_DoneSeal != null)
+            {
+                // Stamped on: in from a little small with an overshoot (ease-out back), as the word comes.
+                float k = Mathf.Clamp01((t - 0.06f) / 0.3f) - 1f;
+                float back = 1f + 2.70158f * k * k * k + 1.70158f * k * k;
+                m_DoneSeal.localScale = Vector3.one * Mathf.LerpUnclamped(0.6f, 1f, back);
+                m_DoneSeal.GetComponent<RawImage>().color = new Color(1f, 1f, 1f, pose.word);
+            }
             m_Group.alpha = pose.panel;
             float flourish = Mathf.Clamp01(t / (k_DingLead + k_Swell));
             switch (m_Chore)
@@ -329,8 +340,16 @@ namespace YBR.Narrative
 
             // Not bold: bold widens the glyphs past their atlas cells and the underlay shadow then shows a box beside the word.
             // Over the art, like a stamp, so a soft dark ground behind it keeps it off the copper.
-            m_DoneScrim = Part("DoneScrim", m_Page, Vector2.zero, new Vector2(820f, 320f), new Color(0.05f, 0.03f, 0.02f, 0f), SoftSprite).GetComponent<Image>();
-            m_DoneWord = Words("Done", m_Page, new Vector2(0f, 0f), new Vector2(1200f, 120f), 84f);
+            m_DoneScrim = Part("DoneScrim", m_Page, Vector2.zero, new Vector2(820f, DoneSeal != null ? 620f : 320f), new Color(0.05f, 0.03f, 0.02f, 0f), SoftSprite).GetComponent<Image>();
+            // ART-348's copper seal, the word under it (without the seal, the word alone in the middle).
+            m_DoneSeal = DoneSeal != null ? Art("DoneSeal", DoneSeal, new Vector2(0f, 60f), 280f, new Vector2(0.5f, 0.5f)) : null;
+            if (m_DoneSeal != null)
+            {
+                m_DoneSeal.SetParent(m_Page, false);
+                m_DoneSeal.anchoredPosition = new Vector2(0f, 60f);
+                m_DoneSeal.GetComponent<RawImage>().color = Color.clear;
+            }
+            m_DoneWord = Words("Done", m_Page, new Vector2(0f, DoneSeal != null ? -150f : 0f), new Vector2(1200f, 120f), 84f);
             m_DoneWord.Set(done);
             m_DoneWord.Text.color = new Color(k_Words.r, k_Words.g, k_Words.b, 0f);
             Draw(0f, 0f);
@@ -405,6 +424,19 @@ namespace YBR.Narrative
 
         // ---- Scrub ----
 
+        // Each stain over its patch: a little wider than the patch, its own shape kept (v squeezed as the picture is).
+        const float k_StainWide = 2.7f;
+
+        /// <summary>Stain p's colour and cover at (u, v) over the scrub picture; clear outside it.</summary>
+        Color StainAt(int p, float u, float v)
+        {
+            var c = Ch7Scrub.PatchAt[p];
+            var stain = Stains[p];
+            float wide = c.z * k_StainWide, high = wide * stain.height / stain.width * m_PicW / m_PicH;
+            float x = (u - c.x) / wide + 0.5f, y = (v - c.y) / high + 0.5f;
+            return x <= 0f || x >= 1f || y <= 0f || y >= 1f ? Color.clear : stain.GetPixelBilinear(x, y);
+        }
+
         void BuildScrub()
         {
             m_DirtyPixels = null;
@@ -414,6 +446,31 @@ namespace YBR.Narrative
             Shadow(m_Picture, PictureAt(new Vector2(0.5f, 0.105f)), new Vector2(m_PicW * 0.56f, m_PicH * 0.13f), 0.75f);
             Stretch("Clean", ScrubClean);
             m_DirtyPixels = new Color32[k_ArtW * k_ArtH];
+            m_StainCover = null;
+            if (HaveStains)
+            {
+                // ART-346's six stains, one on each patch, its cover the patch's shape (a fresh job is reshaped to them, so what is rubbed is what shows).
+                var scrub = (Ch7Scrub)m_Chore;
+                if (scrub.Fresh)
+                    scrub.Reshape((p, u, v) => StainAt(p, u, v).a);
+                m_StainCover = new float[k_ArtW * k_ArtH];
+                for (int y = 0; y < k_ArtH; y++)
+                    for (int x = 0; x < k_ArtW; x++)
+                    {
+                        float u = (x + 0.5f) / k_ArtW, v = (y + 0.5f) / k_ArtH;
+                        Color best = Color.clear;
+                        for (int p = 0; p < Ch7Scrub.Patches; p++)
+                        {
+                            var c = StainAt(p, u, v);
+                            if (c.a > best.a)
+                                best = c;
+                        }
+                        best.a *= ScrubClean.GetPixelBilinear(u, v).a > 0.5f ? 1f : 0f;     // only on the metal
+                        m_StainCover[x + y * k_ArtW] = best.a;
+                        m_DirtyPixels[x + y * k_ArtW] = best;
+                    }
+            }
+            else
             for (int y = 0; y < k_ArtH; y++)
                 for (int x = 0; x < k_ArtW; x++)
                 {
@@ -567,7 +624,11 @@ namespace YBR.Narrative
                         {
                             int i = x + y * k_ArtW;
                             var dirty = m_DirtyPixels[i];
-                            dirty.a = (byte)(dirty.a * Mathf.SmoothStep(0f, 1f, scrub.GrimeAt((x + 0.5f) / k_ArtW, (y + 0.5f) / k_ArtH) * 1.15f) * 0.92f);     // a soft edge to each stroke, the copper faintly through
+                            float grime = scrub.GrimeAt((x + 0.5f) / k_ArtW, (y + 0.5f) / k_ArtH);
+                            if (m_StainCover != null)
+                                dirty.a = (byte)(dirty.a * Mathf.SmoothStep(0f, 1f, m_StainCover[i] > 0.01f ? grime / m_StainCover[i] * 1.25f : 0f));     // as much of the stain as is left
+                            else
+                                dirty.a = (byte)(dirty.a * Mathf.SmoothStep(0f, 1f, grime * 1.15f) * 0.92f);     // a soft edge to each stroke, the copper faintly through
                             m_GrimePixels[i] = dirty;
                         }
                     m_Grime.SetPixels32(m_GrimePixels);

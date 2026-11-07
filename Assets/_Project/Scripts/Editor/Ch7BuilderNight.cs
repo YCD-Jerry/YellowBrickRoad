@@ -160,14 +160,18 @@ namespace YBR.EditorTools
             Debug.Log($"[YBR] Chapter 7: {propsFound} of 5 job pictures (sack, broom, dustpan, bin back, bin front)");
 
             // N-228's parts (ART-350's stove, fires and logs; ART-349's rubbish made into heaps; the beads and glint cut from the target pictures until ART-346/348): read in the director's order.
-            var taskNames = new[] { "Hearth", "Fire0", "Fire1", "Fire2", "Fire3", "Log1", "Log2", "Log3", "BeadLit", "BeadDark", "Glint", "Rubbish1", "Rubbish2", "Rubbish3", "Rubbish4" };
+            var taskNames = new[] { "Hearth", "Fire0", "Fire1", "Fire2", "Fire3", "Log1", "Log2", "Log3", "BeadLit", "BeadDark", "Glint", "Rubbish1", "Rubbish2", "Rubbish3", "Rubbish4",
+                "Stain1", "Stain2", "Stain3", "Stain4", "Stain5", "Stain6", "Done" };
             var task = new System.Collections.Generic.List<Object>();
             foreach (var name in taskNames)
             {
                 string at = $"{k_ChoreArt}/Task/T_Task_{name}.png";
                 // Kept at their own size (not stretched to a power of two): the panel sizes each part by its width over its height.
-                if (AssetImporter.GetAtPath(at) is TextureImporter part && (!part.alphaIsTransparency || !part.mipmapEnabled || part.wrapMode != TextureWrapMode.Clamp || part.npotScale != TextureImporterNPOTScale.None))
+                // The stains are read pixel by pixel (the patches take their shape from them).
+                bool readable = name.StartsWith("Stain");
+                if (AssetImporter.GetAtPath(at) is TextureImporter part && (!part.alphaIsTransparency || !part.mipmapEnabled || part.wrapMode != TextureWrapMode.Clamp || part.npotScale != TextureImporterNPOTScale.None || part.isReadable != readable))
                 {
+                    part.isReadable = readable;
                     part.npotScale = TextureImporterNPOTScale.None;
                     part.alphaIsTransparency = true;
                     part.mipmapEnabled = true;
@@ -175,8 +179,7 @@ namespace YBR.EditorTools
                     part.SaveAndReimport();
                 }
                 var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(at);
-                if (texture != null || task.Count < 11)
-                    task.Add(texture);
+                task.Add(texture);       // a missing one stays as a gap, so every later part keeps its place
             }
             SetArray(director, "m_ChoreTaskArt", task.ToArray());
             Debug.Log($"[YBR] Chapter 7: {task.FindAll(t => t != null).Count} of {taskNames.Length} job parts (N-228)");
