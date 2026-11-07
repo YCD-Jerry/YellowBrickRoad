@@ -3597,6 +3597,7 @@ Sunny yellow country of the West: a dirt road through yellow meadows with flower
 ```
 
 ### [ART-341..344] 第七章做工 N-228：四张整屏效果图（先出这四张，审过再出 345–348）
+- 状态：346、348 已下单（2026-11-07，第七章说可以下）。
 - 状态：345 **并入 350**（2026-11-07）。346（锅污渍贴花、高光）、348（圆点、完成标记）照旧，等第七章说下单再下。342 不出 v2：效果图只定版式，游戏里用的锅是 ART-321/322。
 - 状态：343 **通过 v2**（2026-11-07，美术流水线）：灰堆换成枯叶、纸团、碎布、木屑，簸箕开口朝左。四张效果图都定了，345–348 的素材表照它们做（灰堆改由 349，炉膛和火改由 350）。
 - 状态：**美术流水线审**（2026-11-07）：341 添柴、342 擦锅、344 倒垃圾通过，交第七章和总指挥定稿。342 的锅和 ART-321 同形：提梁、口沿都一样。**343 退回 v2**：v1 是在 N-230 改单之前画的，地上还是灰堆；按改过的提示词，灰堆换成真垃圾（枯叶、纸团、碎布、木屑），扫帚、簸箕、构图照 v1。输出 `concept/ART-343_ch7_task_sweep_v2.png`。
@@ -3717,4 +3718,22 @@ The Emerald City's throne room exactly as in concept/ref/ART-354/ART-354_ref_roo
 
 ```text
 This is image 1 of 5 in a series that extends one picture straight upwards, image by image, so a camera can rise from the desert into a starry night. 1536x1024, no text, no borders. The BOTTOM third of this image (y 683 to 1024) must be an exact copy of the TOP third (y 0 to 341) of concept/ref/ART-355/ART-355_ref_N8_Shoes_start.png, pixel for pixel, so the two join with no seam. Above it, paint the sky that continues upwards from there: the same evening sky, the same soft clouds and colours and the same rendering, growing a little higher and darker towards the top, from the warm sunset glow into a soft violet; the first one or two faint stars near the very top. No ground, no people, no moon, no birds, no text. From L. Frank Baum's 1900 book, not the 1939 film.
+```
+
+### [ART-346] 第七章做工：擦锅的焦斑贴花和擦净闪光（N-228）
+- 状态：已下单（2026-11-07，美术流水线，第七章要的）。
+- 输入（`concept/ref/ART-346/`）：`_ref_pot_clean.png`（ART-321，贴花要叠在这口锅上）、`_ref_pot_dirty.png`（ART-322，焦黑和油渍的颜色照它）、`_ref_mockup_scrub.png`（ART-342 效果图）。
+- 输出：`concept/ART-346_ch7_pot_stains_v1.png`，1536×1024，透明底。通过后本地切开交第七章。
+
+```text
+A transparent PNG (real alpha, nothing but the items, no background, no frame, no text, no labels), 1536x1024. Every item separate, with at least 64 px of empty transparent space round each; clean edges, no faint haze of half-transparent pixels. Six separate burnt stain decals, each to be laid over the belly of the copper pot in concept/ref/ART-346/ART-346_ref_pot_clean.png (so they must look painted on curved copper seen from the front, flat to the viewer, no perspective of their own): black-brown burnt grime and greasy brown soot in exactly the colours of _ref_pot_dirty.png, each a different blotchy shape and size (from about 120 to 260 px across), with soft, irregular, slightly speckled edges that fade into transparency over a few pixels only, and a little copper showing through near their edges. No pot, only the stains. Plus, separately, one bright four-pointed star glint with a soft warm white glow (about 140 px), like the glints on the clean copper in _ref_mockup_scrub.png. Rendering exactly like concept/ART-321_ch7_pot_clean_v1.png: a crisp high-resolution version of the game's soft 3D render, warm light from the upper left, no watercolour paper, no outlines, no cartoon flat colour. 
+```
+
+### [ART-348] 第七章做工：铜进度珠（亮、暗）和“完成”标记（N-228）
+- 状态：已下单（2026-11-07，美术流水线，第七章要的）。
+- 输入（`concept/ref/ART-348/`）：四张效果图 `_ref_mockup_*.png`，底部那排铜珠的样子照它们。
+- 输出：`concept/ART-348_ch7_task_beads_v1.png`，1536×1024，透明底。通过后本地切开交第七章。
+
+```text
+A transparent PNG (real alpha, nothing but the items, no background, no frame, no text, no labels), 1536x1024. Every item separate, with at least 64 px of empty transparent space round each; clean edges, no faint haze of half-transparent pixels. Small UI pieces for a storybook game's chore screens, in the style of the row of copper beads at the bottom of the mock-ups in concept/ref/ART-348/: 1) one round copper bead LIT: polished warm copper glowing amber from within, a soft warm halo, about 96 px; 2) the same bead DARK: unlit dull dark copper, no glow, same size and shape; 3) a 'done' mark, about 360 px wide, no letters or words: a round polished copper medallion with a raised check mark in its middle, a thin gold rim and a few small warm sparkles round it. Rendering exactly like concept/ART-321_ch7_pot_clean_v1.png: a crisp high-resolution version of the game's soft 3D render, warm light from the upper left, no watercolour paper, no outlines, no cartoon flat colour. 
 ```
