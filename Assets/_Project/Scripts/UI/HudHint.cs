@@ -48,7 +48,7 @@ namespace YBR.UI
             m_Group.blocksRaycasts = m_Group.interactable = false;
 
             var tint = hud.ObjectiveLabel.Text.color;
-            m_Texture = HudStatus.Draw(Info);
+            m_Texture = HudStatus.Draw(Info, 0.95f, 0.05f);
             var icon = new GameObject("Icon", typeof(RectTransform), typeof(RawImage)).GetComponent<RectTransform>();
             icon.SetParent(m_Root, false);
             icon.anchorMin = icon.anchorMax = new Vector2(0f, 0.5f);
@@ -90,7 +90,7 @@ namespace YBR.UI
             var text = note.GetComponent<TextMeshProUGUI>();
             text.font = hud.ObjectiveLabel.Text.font;
             text.fontSize = 26f;
-            text.color = hud.TutorialLabel.color;
+            text.color = Color.white;
             text.alignment = TextAlignmentOptions.MidlineLeft;
             text.textWrappingMode = TextWrappingModes.NoWrap;
             text.raycastTarget = false;

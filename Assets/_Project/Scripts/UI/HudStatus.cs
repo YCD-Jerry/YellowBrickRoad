@@ -205,7 +205,7 @@ namespace YBR.UI
         /// <summary>How much of its square a mark's longer side fills (N-189): every mark is scaled to this and centred, so the play, pause and lock marks share one visual size and one midline.</summary>
         const float k_MarkFill = 0.6f;
 
-        internal static Texture2D Draw(System.Func<Vector2, float> shape)
+        internal static Texture2D Draw(System.Func<Vector2, float> shape, float darkness = 0.45f, float spread = 0.015f)
         {
             const int size = 128;
             const float soft = 1.5f / size, shadow = 0.02f;
@@ -233,7 +233,7 @@ namespace YBR.UI
                     var p = new Vector2((x + 0.5f) / size, (y + 0.5f) / size);
                     float mark = Mathf.Clamp01(0.5f - shape(p) / soft);
                     // A soft dark edge, so it reads on a bright sky: the words' own shadow.
-                    float under = Mathf.Clamp01(0.5f - (shape(p + new Vector2(-shadow, shadow)) - 0.015f) / (soft * 8f)) * 0.45f;
+                    float under = Mathf.Clamp01(0.5f - (shape(p + new Vector2(-shadow, shadow)) - spread) / (soft * 8f)) * darkness;
                     float alpha = mark + under * (1f - mark);
                     byte light = (byte)(255f * (alpha > 0f ? mark / alpha : 0f));
                     pixels[y * size + x] = new Color32(light, light, light, (byte)(255f * alpha));

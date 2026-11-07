@@ -82,11 +82,18 @@ namespace YBR.UI
         {
             var material = text.fontMaterial;
             material.EnableKeyword("UNDERLAY_ON");
-            material.SetColor("_UnderlayColor", new Color(0f, 0f, 0f, 0.55f));
+            material.SetColor("_UnderlayColor", new Color(0f, 0f, 0f, 0.85f));
             material.SetFloat("_UnderlayOffsetX", 0f);
             material.SetFloat("_UnderlayOffsetY", -0.6f);
-            material.SetFloat("_UnderlayDilate", 0.45f);
-            material.SetFloat("_UnderlaySoftness", 0.8f);
+            material.SetFloat("_UnderlayDilate", 1f);
+            material.SetFloat("_UnderlaySoftness", 0.5f);
+            // And a real dark outline round a slightly fuller face, so the letters hold their own against any ground: white on sand or
+            // sky measured 1.4 to 1.8 : 1 with the glow alone; the outline is the fix (N-233, measured in docs/reviews/n233-fold-hint-20261107).
+            material.EnableKeyword("OUTLINE_ON");
+            material.SetColor("_OutlineColor", Color.black);
+            material.SetFloat("_OutlineWidth", 0.25f);
+            material.SetFloat("_OutlineSoftness", 0f);
+            material.SetFloat("_FaceDilate", 0.2f);
             text.UpdateMeshPadding();
         }
 

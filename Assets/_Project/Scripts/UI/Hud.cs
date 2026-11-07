@@ -236,6 +236,7 @@ namespace YBR.UI
             FitStoryText(m_ObjectiveGroup, m_TutorialGroup, m_LineText.Text, m_NarrationBody.Text);
             LayOutSubtitle();
             StoryLayout.AddGlow(m_TutorialText.Text);       // N-233: readable on bright sky and sand
+            m_TutorialText.Text.color = Color.white;       // N-233: full white, not 85%
             m_PromptHome = ((RectTransform)m_PromptGroup.transform).anchoredPosition;
             m_TutorialHome = ((RectTransform)m_TutorialGroup.transform).anchoredPosition;
             gameObject.AddComponent<ObjectiveGuide>().Bind(this);
