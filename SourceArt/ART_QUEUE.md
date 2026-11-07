@@ -3691,3 +3691,23 @@ Same place, light, colours and rendering as concept/ref/ART-352/ART-352_ref_plac
 ```text
 Same place, light, colours and rendering as concept/ref/ART-353/ART-353_ref_place_N7_Lost.png and _ref_style_N7_Smith.png (a crisp high-resolution version of the game render, no more saturated than them). Every character exactly like their 3D game model (N-200): Dorothy, Toto, the Scarecrow, the Tin Woodman and the Cowardly Lion as in _ref_cast.png; Dorothy has auburn curly hair gathered at the nape, the blue and white gingham dress, white stockings and bright silver shoes, and on her head the Golden Cap exactly as in _ref_dorothy_golden_cap.png (a gold dome set with red jewels and a band of red and white stones, a gold feather ornament; magical, never a baseball cap or peaked cap); no pink bonnet in this picture. The Winged Monkeys exactly like _ref_WingedMonkey_model.png: slim brown monkeys with pale bellies, spiky brown hair, cheeky faces, big cream feathered wings, long tails, no clothes. 1536x1024, no text, no borders. Layout: faces above y 550, feet above y 670, only grass or sky below y 690, head tops and wing tips below y 90. From L. Frank Baum's 1900 book, not the 1939 film. High in the sky over the yellow prairie, afternoon light: the Winged Monkeys carry the travellers to the Emerald City. Two monkeys hold Dorothy between them by her arms, and she holds Toto tight; one monkey carries the Scarecrow, two the Tin Woodman, and two more together carry the Cowardly Lion, who looks anxious. Far ahead on the horizon, the green glow of the Emerald City. The group fills the upper and middle picture; below y 690 only the prairie far beneath. 
 ```
+
+### [ART-354] 第八章旁白：敲三下鞋跟（N8_Heels，N-246）
+- 状态：已下单（2026-11-07，美术流水线，总指挥令，用户确认缺这张）。
+- 输入（`concept/ref/ART-354/`）：`_ref_dorothy_toto_room.png`（ART-337，多萝西抱托托、房间、光线都对）、`_ref_dorothy_close.png`（ART-336 v2，多萝西近一点的样子）、`_ref_room_no_screen.png`（没有屏风的王座厅）。
+- 输出：`concept/ART-354_ch8_heels_v1.png`，1536×1024。通过后放 `Art/Narration/N8_Heels.png`，交第八章接入。
+
+```text
+The Emerald City's throne room exactly as in concept/ref/ART-354/ART-354_ref_room_no_screen.png and _ref_dorothy_toto_room.png: same green and gold room, same light and colours, the same crisp rendering as those pages (a high-resolution version of the game render). No folding screen anywhere (it was knocked over long ago). Dorothy, exactly as in those pages and her 3D model: auburn curly hair gathered at the nape, a PINK cotton sunbonnet, the blue and white gingham dress, white stockings and bright cool SILVER shoes. She holds Toto, the little black dog, tight in her arms, shuts her eyes, and clicks the heels of her silver shoes together; this is the moment of the third click: her heels touch, and a soft silver shimmer of light rises from the shoes, a few small silver sparkles in the air round her feet. Seen from the side and a little in front, so both shoes and the click are clearly visible. A little way behind her, small and softly lit, the Scarecrow, the Tin Woodman, the Lion and Glinda watch (as in _ref_dorothy_toto_room.png). 1536x1024, no text, no borders. Layout: faces above y 550, feet above y 670, only floor below y 690, head tops below y 90. From L. Frank Baum's 1900 book, not the 1939 film: silver shoes, never red.
+```
+
+### [ART-355] 第八章：N8_Shoes 往上连续扩图，接满天星空（N-250，共 5 张：355a–355e）
+- 状态：已下单 355a（2026-11-07，美术流水线，总指挥令）。一张一张来：每张交了我先审、在本地拼好，再下下一张，下一张拿上一张作参考。
+- 用户原话：「让 ChatGPT 向上扩图，并且要告诉他要连扩很多张。」用途：最后一张旁白图（N8_Shoes，沙漠里只剩银鞋）消失时镜头一路往上移到星空，接致谢。
+- 做法：每张都是 1536×1024。**下面 1/3（y 683–1024）要和上一张的上面 1/3（y 0–341）一模一样**，用来拼接；上面 2/3 是往上续画的新天空。天空从 N8_Shoes 的晚霞，一张比一张更晚、更暗：355a 晚霞上空变成淡紫，355b 暮色深蓝、头几颗星，355c 夜空渐深、星星多起来，355d 深夜、银河淡淡出现，355e 满天星，最上面是深蓝近黑的夜空和最亮的星。不画地面、不画人、不画月亮、不写字。颜色和画法跟 N8_Shoes 的天空一样，不要突然变风格。
+- 输入：355a 用 `concept/ref/ART-355/ART-355_ref_N8_Shoes_start.png`；之后每张用前一张的输出。
+- 输出：`concept/ART-355a_ch8_sky_up_v1.png`，以后依次 355b … 355e。拼好的长图：`concept/ART-355_ch8_shoes_to_stars_long.png`（1536 宽），交总指挥和第八章。
+
+```text
+This is image 1 of 5 in a series that extends one picture straight upwards, image by image, so a camera can rise from the desert into a starry night. 1536x1024, no text, no borders. The BOTTOM third of this image (y 683 to 1024) must be an exact copy of the TOP third (y 0 to 341) of concept/ref/ART-355/ART-355_ref_N8_Shoes_start.png, pixel for pixel, so the two join with no seam. Above it, paint the sky that continues upwards from there: the same evening sky, the same soft clouds and colours and the same rendering, growing a little higher and darker towards the top, from the warm sunset glow into a soft violet; the first one or two faint stars near the very top. No ground, no people, no moon, no birds, no text. From L. Frank Baum's 1900 book, not the 1939 film.
+```
