@@ -50,6 +50,8 @@ namespace YBR.Narrative
         const float k_MostStep = 0.05f;
         public const float k_Open = 0.26f, k_Swell = 0.45f, k_Hold = 0.45f, k_Close = 0.2f, k_DingLead = 0.35f, k_Pop = 0.25f;
         const float k_ScreenW = 1920f, k_ScreenH = 1080f, k_Edge = 48f, k_BeadY = -458f, k_BeadSize = 46f, k_BeadGap = 64f;
+        // The rubbish job's picture: seven tenths the size, its foot 460 px below the middle, so the sack lifted and popping stays under the words; its beads under it.
+        const float k_TrashScale = 0.7f, k_TrashFoot = -462f, k_TrashBeadY = -505f;
         static readonly Color k_Words = new(1f, 0.96f, 0.88f);
 
         Canvas m_Canvas;
@@ -65,6 +67,7 @@ namespace YBR.Narrative
         Color32[] m_GrimePixels, m_DirtyPixels;
         Image m_WallGlow;
         RectTransform m_BinBack, m_BinFront;
+        Image m_Crease, m_NeckGlow;
         RectTransform m_Cloth, m_ClothShadow, m_Broom, m_BroomShadow, m_Bag, m_Rim, m_Shine, m_FireGlow, m_Hearth;
         RectTransform[] m_Logs, m_Heaps, m_Glints, m_Sparks, m_Fires;
         Image m_DustPuff;
@@ -229,7 +232,7 @@ namespace YBR.Narrative
                     float hop = Mathf.Sin(Mathf.Clamp01(t / 0.16f) * Mathf.PI);
                     var trash = (Ch7Trash)m_Chore;
                     m_Bag.localScale = new Vector3(1f - 0.05f * hop, 1f + 0.08f * hop, 1f);
-                    m_Bag.anchoredPosition = PictureAt(new Vector2(trash.X, trash.Bottom)) + new Vector2(e * m_PicW * 0.55f, 46f * hop + Mathf.Sin(k * Mathf.PI) * 60f - e * 120f);
+                    m_Bag.anchoredPosition = PictureAt(new Vector2(trash.X, trash.Bottom)) + new Vector2(e * m_PicW * 0.6f, 30f * hop + Mathf.Sin(k * Mathf.PI) * 14f - e * 160f);
                     m_Bag.localRotation = Quaternion.Euler(0f, 0f, -38f * e);
                     m_Bag.GetComponent<RawImage>().color = new Color(1f, 1f, 1f, 1f - Mathf.Clamp01((k - 0.7f) / 0.3f));
                     break;
@@ -297,11 +300,11 @@ namespace YBR.Narrative
             m_Page.sizeDelta = new Vector2(k_ScreenW, k_ScreenH);
 
             // The job, large: the pot as the scrubbing art was fitted (N-194), the others at three quarters of the screen.
-            (m_PicW, m_PicH) = kind == Kind.Scrub ? (1296f, 810f) : (1440f, 810f);
+            (m_PicW, m_PicH) = kind == Kind.Scrub ? (1296f, 810f) : kind == Kind.Trash ? (1440f * k_TrashScale, 810f * k_TrashScale) : (1440f, 810f);
             m_Picture = new GameObject("Picture", typeof(RectTransform)).GetComponent<RectTransform>();
             m_Picture.SetParent(m_Page, false);
             m_Picture.sizeDelta = new Vector2(m_PicW, m_PicH);
-            m_Picture.anchoredPosition = new Vector2(0f, kind == Kind.Scrub ? -40f : -30f);
+            m_Picture.anchoredPosition = new Vector2(0f, kind == Kind.Scrub ? -40f : kind == Kind.Trash ? k_TrashFoot + m_PicH * 0.5f : -30f);
             m_Shine = null;
             switch (kind)
             {
@@ -326,7 +329,7 @@ namespace YBR.Narrative
                 var bead = new GameObject("Bead", typeof(RectTransform)).GetComponent<RectTransform>();
                 bead.SetParent(m_Page, false);
                 bead.sizeDelta = Vector2.one * k_BeadSize;
-                bead.anchoredPosition = new Vector2((i - (steps - 1) * 0.5f) * k_BeadGap, k_BeadY);
+                bead.anchoredPosition = new Vector2((i - (steps - 1) * 0.5f) * k_BeadGap, kind == Kind.Trash ? k_TrashBeadY : k_BeadY);
                 m_Beads[i] = bead.gameObject.AddComponent<RawImage>();
                 m_Beads[i].raycastTarget = false;
                 m_Beads[i].texture = i < m_BeadsLit ? BeadLit : BeadDark;
@@ -614,6 +617,8 @@ namespace YBR.Narrative
             m_Bag = Art("Bag", Sack, Vector2.zero, Ch7Trash.BagHeight * m_PicH * 1.15f, new Vector2(0.5f, 0.02f));     // ART-332
             if (m_Bag != null)
                 m_Bag.sizeDelta = new Vector2(Mathf.Min(m_Bag.sizeDelta.x, mouthW * 0.9f), m_Bag.sizeDelta.y);
+            m_Crease = Part("Crease", m_Picture, Vector2.zero, new Vector2(mouthW * 0.85f, 34f), new Color(0.1f, 0.05f, 0.02f, 0f), SoftSprite).GetComponent<Image>();
+            m_NeckGlow = Part("NeckGlow", m_Picture, Vector2.zero, new Vector2(mouthW * 0.75f, 110f), new Color(1f, 0.8f, 0.45f, 0f), SoftSprite).GetComponent<Image>();
             m_BinFront = Art("BinFront", BinFront, binFoot, binArtHigh, binPivot);
             // The rim: only a warm glow where the sack rubs on it.
             m_RimGlowOnly = true;
@@ -773,9 +778,20 @@ namespace YBR.Narrative
                 case Ch7Trash trash when m_Bag != null && !trash.Done:     // done, ShowDone has the sack (the pop and the fling)
                     // The sack: where the rules have it, leaning to the hand when caught, swinging as it is carried; pinched narrow and a little short where the rim
                     // bites. The bin rocks on its foot when it catches (a damped shake, a few degrees).
-                    m_Bag.anchoredPosition = PictureAt(new Vector2(trash.X, trash.Bottom));
-                    m_Bag.localRotation = Quaternion.Euler(0f, 0f, -14f * trash.Lean + 7f * trash.Swing);
-                    m_Bag.localScale = new Vector3(1f - 0.2f * trash.Pinch, 1f - 0.05f * trash.Pinch, 1f);
+                    // It leans about where it rests on the rim (while it is in the bin), so leaning never sinks it back in.
+                    float angle = -18f * trash.Lean + 7f * trash.Swing;
+                    var foot = PictureAt(new Vector2(trash.X, trash.Bottom));
+                    var hinge = new Vector2(foot.x, PictureAt(new Vector2(0f, Mathf.Clamp(Ch7Trash.Rim, trash.Bottom, trash.Bottom + Ch7Trash.BagHeight))).y);
+                    m_Bag.anchoredPosition = hinge + (Vector2)(Quaternion.Euler(0f, 0f, angle) * (foot - hinge));
+                    m_Bag.localRotation = Quaternion.Euler(0f, 0f, angle);
+                    float bulge = trash.Hover ? 1f + 0.025f * (0.5f + 0.5f * Mathf.Sin(t * 7f)) : 1f, squeeze = trash.Holding ? 0.97f : 1f;
+                    m_Bag.localScale = new Vector3((1f - 0.2f * trash.Pinch) * bulge * squeeze, (1f - 0.05f * trash.Pinch) * bulge, 1f);
+                    var neck = hinge + (Vector2)(Quaternion.Euler(0f, 0f, angle) * (foot + new Vector2(0f, Ch7Trash.BagHeight * m_PicH * 1.02f) - hinge));
+                    m_NeckGlow.rectTransform.anchoredPosition = neck;
+                    m_NeckGlow.color = new Color(1f, 0.8f, 0.45f, trash.Hover ? 0.42f + 0.12f * Mathf.Sin(t * 7f) : trash.Holding ? 0.22f : 0f);
+                    m_Crease.rectTransform.anchoredPosition = new Vector2(hinge.x, hinge.y + 14f);
+                    m_Crease.rectTransform.localRotation = Quaternion.Euler(0f, 0f, angle * 0.5f);
+                    m_Crease.color = new Color(0.1f, 0.05f, 0.02f, 0.85f * trash.Pinch);
                     float rock = trash.Rock * trash.Rock * Mathf.Sin(t * 38f) * 2.2f;
                     if (m_BinBack != null)
                         m_BinBack.localRotation = m_BinFront.localRotation = Quaternion.Euler(0f, 0f, rock);

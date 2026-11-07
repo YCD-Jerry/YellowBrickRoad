@@ -73,8 +73,11 @@ void Hold(UnityEngine.Vector2 a, UnityEngine.Vector2 b, float s, bool held, bool
 trash = new YBR.Narrative.Ch7Trash();
 panel.Show(YBR.Narrative.Ch7ChorePanel.Kind.Trash, trash, L("ch7_chore_trash"), L("ch7_chore_trash_how"), L("ch7_chore_leave"), L("ch7_chore_done"));
 Shot("t1_start");
-// Taken low on its upper half (inside the bin's mouth), not at the neck.
+// Taken low on its upper half (inside the bin's mouth), not at the neck; the hand over it first (the neck lights, the sack swells).
 var grip = new UnityEngine.Vector2(0.52f, YBR.Narrative.Ch7Trash.Start + YBR.Narrative.Ch7Trash.BagHeight * 0.6f);
+Hold(grip, grip, 0.4f, false);
+Shot("t1b_hover");
+sb.Append($"hover {trash.Hover}\n");
 Hold(grip, grip, 0.1f, true, true);
 sb.Append($"taken low on its upper half: holding {trash.Holding}\n");
 // Pulled hard aside: it catches; frames as it bites and while the bin rocks.

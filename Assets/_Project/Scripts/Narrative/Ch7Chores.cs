@@ -510,7 +510,7 @@ namespace YBR.Narrative
     /// </summary>
     public class Ch7Trash : Ch7Chore
     {
-        public const float BinX = 0.5f, BinHalf = 0.13f, Rim = 0.62f, BagHalf = 0.1f, BagHeight = 0.52f, Start = 0.12f;
+        public const float BinX = 0.5f, BinHalf = 0.13f, Rim = 0.62f, BagHalf = 0.1f, BagHeight = 0.52f, Start = Rim - BagHeight * 2f / 3f;
         const float k_Straight = 0.09f, k_Clear = 0.03f, k_Weight = 0.09f, k_Give = 0.025f;
 
         /// <summary>The bag's bottom, 0-1 up the picture.</summary>
@@ -527,6 +527,8 @@ namespace YBR.Narrative
         public float Swing { get; private set; }
         /// <summary>Whether a hand has it.</summary>
         public bool Holding => m_Holding;
+        /// <summary>Whether the hand is over where it can be taken (and not holding it yet).</summary>
+        public bool Hover { get; private set; }
         bool m_Holding, m_WasCaught;
         float m_Grip, m_Want, m_CaughtAt, m_NextRustle, m_NextBump, m_LastX;
 
@@ -540,7 +542,9 @@ namespace YBR.Narrative
             m_NextBump -= dt;
             float top = Bottom + BagHeight;
             // Anywhere on its upper half (and a little above its neck), and a generous width.
-            if (pressed && Mathf.Abs(pointer.x - X) < BagHalf * 2f && pointer.y > Bottom + BagHeight * 0.5f && pointer.y < top + 0.14f)
+            bool over = Mathf.Abs(pointer.x - X) < BagHalf * 2f && pointer.y > Bottom + BagHeight * 0.5f && pointer.y < top + 0.14f;
+            Hover = over && !m_Holding && !Done;
+            if (pressed && over)
             {
                 m_Holding = true;
                 m_Grip = pointer.y - Bottom;
