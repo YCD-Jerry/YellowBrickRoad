@@ -572,6 +572,7 @@ namespace YBR.EditorTools
             else
                 capMount.SetLocalPositionAndRotation(new Vector3(4.4052f, 8.3434f, 0.932f), Quaternion.Euler(327.91f, 257.91f, 0f));
             var cap = Ch7Model("SM_GoldenCap", capMount);
+            cap.SetActive(false);      // carried, not worn, in this chapter (the director keeps it off): one hat, the bonnet
             Set(director, "m_Cap", cap);
 
             // A prickle of pins and needles out of his crown (book XVI), a square of new tin on the left of the breast.

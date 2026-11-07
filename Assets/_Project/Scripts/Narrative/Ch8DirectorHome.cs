@@ -496,7 +496,7 @@ namespace YBR.Narrative
 
         /// <summary>
         /// The stand-in for the tall picture: the last page across the width at the bottom, a night sky two screens high over it (its colour from the dusk at the picture's top
-        /// to the night), and stars in it. Returns the strip; <paramref name="rise"/> is how far it moves down to bring its top into view.
+        /// to the night); no stars of its own (square dots read as dead pixels next to the painted ones, the commander 2026-11-08). Returns the strip; <paramref name="rise"/> is how far it moves down to bring its top into view.
         /// </summary>
         static RectTransform StandInSky(Transform under, Texture picture, Rect frame, out float rise)
         {
@@ -535,17 +535,6 @@ namespace YBR.Narrative
             var night = new GameObject("Night").AddComponent<RawImage>();
             night.texture = ramp;
             Band(night, picHigh - 360f, skyHigh + 360f);
-            var random = new System.Random(1900);
-            for (int i = 0; i < 90; i++)
-            {
-                var star = new GameObject("Star").AddComponent<Image>();
-                float y = picHigh + 80f + (float)random.NextDouble() * (skyHigh - 80f);
-                float size = 2f + (float)random.NextDouble() * 3f;
-                star.color = new Color(1f, 0.97f, 0.88f, Mathf.Lerp(0.25f, 1f, (y - picHigh) / skyHigh) * (0.5f + 0.5f * (float)random.NextDouble()));
-                var r = Band(star, y, size);
-                r.anchorMin = r.anchorMax = new Vector2((float)random.NextDouble(), 0f);
-                r.sizeDelta = new Vector2(size, size);
-            }
             rise = Mathf.Max(0f, picHigh + skyHigh - frame.height);
             return strip;
         }

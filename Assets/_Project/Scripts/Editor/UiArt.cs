@@ -76,7 +76,7 @@ namespace YBR.EditorTools
                 var importer = (TextureImporter)AssetImporter.GetAtPath(AssetDatabase.GUIDToAssetPath(guid));
                 importer.npotScale = TextureImporterNPOTScale.None;
                 importer.mipmapEnabled = false;
-                importer.maxTextureSize = 2048;
+                importer.maxTextureSize = Mathf.Max(importer.maxTextureSize, 2048);     // never smaller: N8_Shoes_Tall (1536x4280) is set to 8192
                 importer.SaveAndReimport();
             }
         }

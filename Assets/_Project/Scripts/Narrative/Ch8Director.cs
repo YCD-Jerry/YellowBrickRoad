@@ -321,8 +321,10 @@ namespace YBR.Narrative
             // What the earlier stages left behind, however this one was reached.
             m_Pins.SetActive(stage > Stage.Gifts);
             m_Patch.SetActive(stage > Stage.Gifts);
-            m_Cap.SetActive(stage <= Stage.Glinda);
-            BareHead(stage <= Stage.Glinda);
+            // The Golden Cap is carried, not worn, in this chapter (the commander, 2026-11-08: a cap over the bonnet in the morning shot; the book has her give it
+            // to Glinda at the end, and nothing here needs it seen): the sunbonnet only, all through.
+            m_Cap.SetActive(false);
+            BareHead(false);
             m_GlindasCap.SetActive(stage == Stage.Farewell);
             m_Glinda.gameObject.SetActive(stage is Stage.Glinda or Stage.Farewell);
             HoldToto(false);
