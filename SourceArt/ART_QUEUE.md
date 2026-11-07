@@ -3595,6 +3595,7 @@ Sunny yellow country of the West: a dirt road through yellow meadows with flower
 ```
 
 ### [ART-341..344] 第七章做工 N-228：四张整屏效果图（先出这四张，审过再出 345–348）
+- 状态：343 改了一处（2026-11-07，美术流水线，N-230）：地上的灰堆换成真的垃圾（枯叶、纸团、碎布、木屑），不要灰色的灰。
 - 状态：提示词美术流水线看过（2026-11-07）：可以下；342 加了一句“锅的形状照原图不变”（N-200 两口锅同形）。
 - 状态：已写单（2026-11-07，第七章），美术流水线看过提示词后交 Codex。排在 ART-335–340 后面。审图：美术流水线 + 总指挥。
 - 用户原话：「那三个女巫做家务的小任务，现在干的完全不行，你要按照 Among Us 里头的质量和水准重新做一遍那三个任务。」「尤其是美术层面，我甚至认为你有必要让 ChatGPT 给你生成一些 assets 图片」
@@ -3622,7 +3623,7 @@ ART-342 (scrub). A full-screen game task screen, 1536x1024, no text. Background:
 ```
 
 ```text
-ART-343 (sweep). A full-screen game task screen, 1536x1024, no text. Background: concept/ref/ART-341/ART-341_ref_bg_sweep.png exactly (the kitchen's stone floor seen from above, blurred and darkened, darker corners). Sharp, on the floor: on the right, the old tin dustpan of ART-341_ref_dustpan.png, its open edge to the left, a little grey ash already inside it; across the left and middle, three small soft heaps of grey wood ash with a few tiny cinders, each about 120 px across, and a fourth heap being pushed by the broom of ART-341_ref_broom.png (seen from above, bristles on the floor, the handle going up and to the right), a small puff of dust rising where the bristles push. Bottom centre (y 930 to 990): four small round markers, one lit warm amber, three dark. Rendering exactly like concept/ART-321_ch7_pot_clean_v1.png and the game screenshot: crisp, warm, no watercolour paper, no outlines, no cartoon flat colour, no more saturated than the screenshot. Leave the top 200 px only background. L. Frank Baum's 1900 book, not the 1939 film.
+ART-343 (sweep). A full-screen game task screen, 1536x1024, no text. Background: concept/ref/ART-341/ART-341_ref_bg_sweep.png exactly (the kitchen's stone floor seen from above, blurred and darkened, darker corners). Sharp, on the floor: on the right, the old tin dustpan of ART-341_ref_dustpan.png, its open edge to the left, a little grey ash already inside it; across the left and middle, three small scattered piles of real rubbish (dry fallen leaves, crumpled balls of old paper, a scrap of cloth, wood shavings; no grey ash), each about 120 px across, and a fourth pile being pushed by the broom of ART-341_ref_broom.png (seen from above, bristles on the floor, the handle going up and to the right), a small puff of dust rising where the bristles push. Bottom centre (y 930 to 990): four small round markers, one lit warm amber, three dark. Rendering exactly like concept/ART-321_ch7_pot_clean_v1.png and the game screenshot: crisp, warm, no watercolour paper, no outlines, no cartoon flat colour, no more saturated than the screenshot. Leave the top 200 px only background. L. Frank Baum's 1900 book, not the 1939 film.
 ```
 
 ```text
@@ -3639,4 +3640,34 @@ Start from concept/ART-336_ch8_byeglinda_v1.png: keep its room (no folding scree
 
 ```text
 A sunny storybook illustration, 1536x1024, no text, no borders. A dirt road through yellow meadows with wild flowers and a few leafy trees, blue sky with soft clouds; open countryside only, no castle, no palace, no towers, no large buildings. In the middle of the road walks the Tin Woodman, a friendly man made of tin, exactly like the 3D model in concept/ref/ART-340/ART-340_ref_TinWoodman_model.png and _ref_TinWoodman_face.png: a plain cylinder body with rivets, a funnel-shaped hat with a small ring on top, round bolt ears, a small triangular nose, a simple painted smile, plain tube arms and legs with round joints, polished bright silver. He holds one hand over his chest and smiles. Around him six cheerful Winkie villagers walk with him and wave, all dressed like the model in _ref_Winkie_model.png (yellow patched tunic and trousers, a soft yellow cap, brown shoes), but each one clearly a different adult: an old man with a white beard, a tall thin young man, a grey-haired woman, a stout middle-aged man, a young woman with curly dark hair, a bald man with spectacles-free round face. Different faces, heights and builds; no two alike. Warm golden light, the same rendering and colours as _ref_old_page_wrong.jpg (only the people and the background change). Layout: faces above y 550, all feet above y 670, only road and grass below y 690, head tops below y 90. From L. Frank Baum's 1900 book, not the 1939 film.
+```
+
+### [ART-349] 第七章做工：扫地的垃圾素材表（N-230，取代灰堆）
+- 状态：已下单（2026-11-07，美术流水线，总指挥令第十二轮）。排在 ART-340、341–344 后面。
+- 原话：用户：「那个扫垃圾可以把那些垃圾，像是实际的枯叶子啊、纸团啊或者其他垃圾，不要再现在这样灰色的了。」
+- 输入（`concept/ref/ART-349/`）：`_ref_floor_bg.png` 是扫地界面的地面（俯视的石板），`_ref_screen_now.png` 是现在的界面（灰点要换掉），`_ref_broom.png` 是扫帚。
+- 输出：`concept/ART-349_ch7_sweep_rubbish_v1.png`，1536×1024，透明底。通过后本地切开，交第七章。
+
+```text
+A transparent PNG asset sheet (real alpha, nothing but the items on it, no floor, no shadow plate, no frame, no text, no labels), 1536x1024. Every item is separate, with at least 64 px of empty transparent space round each so they can be cut apart locally; edges clean, no faint haze of half-transparent pixels round them (a soft contact shadow under an item is not wanted either; the game adds its own). Rubbish swept up from the floor of an old castle kitchen in the Winkie country, all seen from straight above as it lies on stone flags (top-down, like the floor in concept/ref/ART-349/ART-349_ref_floor_bg.png), each about 90 to 160 px across: four different dry fallen leaves (a brown oak leaf, a curled yellow leaf, a small reddish leaf, a crumpled dark leaf); three crumpled balls of old paper (off-white, one with faded ink lines, no readable letters); two small torn scraps of cloth (faded yellow and grey); one apple core and one curl of orange peel; two small heaps of wood shavings and splinters; one broken twig; a few loose straws. Nothing grey and shapeless; every piece reads at a glance at its size. Rendering exactly like concept/ART-321_ch7_pot_clean_v1.png and the game: a crisp high-resolution version of the game's soft 3D render, warm light from the upper left, no watercolour paper, no outlines, no cartoon flat colour, no more saturated than the game. L. Frank Baum's 1900 book, not the 1939 film.
+```
+
+### [ART-350] 第七章做工：添柴用的火炉正面 2D 图，火分四档（N-231）
+- 状态：已下单（2026-11-07，美术流水线，总指挥令第十二轮）。排在 ART-340、341–344 后面。
+- 原话：用户：「那个天（添）火的话，中间可以有一个，就把火炉的那个 2D 形象放在中间。」
+- 输入（`concept/ref/ART-350/`）：`_ref_hearth_in_game.png` 是游戏里的炉膛（石头炉口、吊锅、柴），`_ref_screen_now.png` 是现在的添柴界面。
+- 输出：`concept/ART-350_ch7_stove_v1.png`，1536×1024，透明底。通过后本地切开，交第七章。
+
+```text
+Two things in one 1536x1024 transparent PNG (real alpha, no background, no text), with at least 64 px of empty space between them. LEFT, about 760 px wide: the Witch's kitchen hearth seen straight on from the front, as in concept/ref/ART-350/ART-350_ref_hearth_in_game.png: an open stone fireplace with a sandstone surround, an iron grate inside with two split logs lying on it, the copper pot of concept/ART-321_ch7_pot_clean_v1.png hanging above on its iron hook; the fire is OUT (cold logs, a little grey ash), and the inside of the fireplace is dark. RIGHT, stacked one above the other, four separate flames on their own (no logs, no grate), each to sit on those logs, the same width as the logs (about 300 px): 1 embers only, a low red glow with a few sparks; 2 a small fire; 3 a medium lively fire; 4 a big roaring fire with many rising sparks. Flames warm orange and yellow, soft at the edges but with no wide haze of half-transparent pixels round them. Rendering exactly like concept/ART-321_ch7_pot_clean_v1.png and the game: a crisp high-resolution version of the game's soft 3D render, warm light from the upper left, no watercolour paper, no outlines, no cartoon flat colour, no more saturated than the game. L. Frank Baum's 1900 book, not the 1939 film.
+```
+
+### [ART-351] 字图：第二天 / The Next Day（N-241）
+- 状态：已下单（2026-11-07，美术流水线，总指挥令第十二轮）。排在 ART-340、341–344 后面。
+- 原话：总指挥：照那种旁白卡（时间跳转卡）的味道，画我们自己的字图，不照搬任何现成的卡；和章节字图同一套。
+- 输入（`concept/ref/ART-351/`）：`_ref_style_ch_name_8_zh.png`、`_ref_style_ch_name_8_en.png` 是章节字图“回家 / Home Again”，照它的字形做法和质感。
+- 输出：`concept/lettering/LT_next_day_zh_v1.png`、`LT_next_day_en_v1.png`（透明底）。通过后改名去掉 `_v1`，交第八章接入。
+
+```text
+Two lettering images, each a transparent PNG (real alpha, no background), the words alone, in exactly the style of our chapter-title lettering concept/ref/ART-351/ART-351_ref_style_ch_name_8_zh.png and _en.png: faceted emerald-green letters with a thin gold edge and a soft gold rim light, the same weight and finish. 1) Chinese 「第二天」, three characters, about 1300x420 px. 2) English "The Next Day", one line, about 1500x360 px. A storybook time-jump title card feeling: a little playful and bouncy (letters set slightly up and down, a gentle tilt, a few tiny sparkles at the ends), but our own lettering, not copied from any cartoon. Spelling exactly as given, nothing else written. Save as concept/lettering/LT_next_day_zh_v1.png and concept/lettering/LT_next_day_en_v1.png.
 ```
