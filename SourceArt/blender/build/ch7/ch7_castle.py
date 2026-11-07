@@ -590,15 +590,87 @@ def flag(mb, x0, x1, y0, y1, z, h, mat, ch=0.025, tilt=(0.0, 0.0, 0.0, 0.0)):
         oquad(mb, [o[k], o[(k + 1) % 4], i[(k + 1) % 4], i[k]], mat, n)
 
 
-def paving(rng, e0=-HALF_E, e1=HALF_E, name="Paving"):
+# N-237: the pit round the tall tree (Ch7Director.k_TreeAt, Unity (-217, 0, 10), so east -12, north 10 here) and the radius the
+# flags are cut back to, 3 cm in under the kerb of 建模's SM_TreePit (its stones' outer faces at 1.50 to 1.54); the joints' dust
+# stops at 1.40, under the stones too.
+TREE_PIT = (-12.0, 10.0, 1.47, 1.40)
+
+
+def flag_cut(mb, x0, x1, y0, y1, z, h, mat, ch, tilt, pit):
+    """flag(), cut back to a circle round a pit: whole outside it, left out inside it, and where its circle crosses a stone the
+    stone's top in a fine grid pulled out onto the circle and its chamfered sides kept where they lie outside."""
+    ce, cn, R = pit[0], pit[1], pit[2]
+    near = sqrt((min(max(ce, x0), x1) - ce) ** 2 + (min(max(cn, y0), y1) - cn) ** 2)
+    far = max(sqrt((x - ce) ** 2 + (y - cn) ** 2) for x in (x0, x1) for y in (y0, y1))
+    if near >= R:
+        flag(mb, x0, x1, y0, y1, z, h, mat, ch, tilt)
+        return
+    if far <= R:
+        return
+
+    def out(x, y):
+        d = sqrt((x - ce) ** 2 + (y - cn) ** 2)
+        return (x, y) if d >= R else (ce + (x - ce) * R / max(d, 1e-6), cn + (y - cn) * R / max(d, 1e-6))
+
+    def top(x, y):
+        u, v = (x - x0 - ch) / (x1 - x0 - 2 * ch), (y - y0 - ch) / (y1 - y0 - 2 * ch)
+        return z + h + tilt[0] * (1 - u) * (1 - v) + tilt[1] * u * (1 - v) + tilt[2] * u * v + tilt[3] * (1 - u) * v
+
+    n = 16
+    grid = []
+    for b in range(n + 1):
+        row = []
+        for a in range(n + 1):
+            x, y = x0 + ch + (x1 - x0 - 2 * ch) * a / n, y0 + ch + (y1 - y0 - 2 * ch) * b / n
+            row.append((*out(x, y), top(x, y), sqrt((x - ce) ** 2 + (y - cn) ** 2) >= R))
+        grid.append(row)
+    for b in range(n):
+        for a in range(n):
+            q = [grid[b][a], grid[b][a + 1], grid[b + 1][a + 1], grid[b + 1][a]]
+            if any(p[3] for p in q):
+                oquad(mb, [p[:3] for p in q], mat, (0, 0, 1))
+    i = [(x0 + ch, y0 + ch), (x1 - ch, y0 + ch), (x1 - ch, y1 - ch), (x0 + ch, y1 - ch)]
+    o = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+    for k, nrm in zip(range(4), ((0, -1, 1), (1, 0, 1), (0, 1, 1), (-1, 0, 1))):
+        for s in range(n):
+            t0, t1 = s / n, (s + 1) / n
+            lerp = lambda p, q, t: (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
+            ob0, ob1 = lerp(o[k], o[(k + 1) % 4], t0), lerp(o[k], o[(k + 1) % 4], t1)
+            if sqrt((ob0[0] - ce) ** 2 + (ob0[1] - cn) ** 2) < R or sqrt((ob1[0] - ce) ** 2 + (ob1[1] - cn) ** 2) < R:
+                continue
+            it0, it1 = lerp(i[k], i[(k + 1) % 4], t0), lerp(i[k], i[(k + 1) % 4], t1)
+            oquad(mb, [(*ob0, z), (*ob1, z), (*out(*it1), top(*it1)), (*out(*it0), top(*it0))], mat, nrm)
+
+
+def dust_round(mb, pit, half, z):
+    """The joints' dust over the square round a pit, less the circle: quads from the square's edge in to the circle."""
+    ce, cn, Rd = pit[0], pit[1], pit[3]
+    k = 16
+    edge = []
+    for side in range(4):
+        for j in range(k):
+            t = -1.0 + 2.0 * j / k
+            edge.append(((t, -1.0), (1.0, t), (-t, 1.0), (-1.0, -t))[side])
+    for j in range(len(edge)):
+        p0, p1 = edge[j], edge[(j + 1) % len(edge)]
+        a0, a1 = atan2(p0[1], p0[0]), atan2(p1[1], p1[0])
+        oquad(mb, [(ce + Rd * cos(a0), cn + Rd * sin(a0), z), (ce + half * p0[0], cn + half * p0[1], z), (ce + half * p1[0], cn + half * p1[1], z),
+                   (ce + Rd * cos(a1), cn + Rd * sin(a1), z)], "C7_Dust", (0, 0, 1))
+
+
+def paving(rng, e0=-HALF_E, e1=HALF_E, name="Paving", pits=()):
     """Flagstones over the yard in rows east to west, worn and a little uneven, the joints filled with dust (ART-288); none under
-    the kitchen, which has its own floor."""
+    the kitchen, which has its own floor, and cut back round any pit (N-237), the stones drawn from rng exactly as without it."""
     mb = MB(name)
     mb.push(to_kit)
     n0, n1 = -HALF_N, HALF_N
-    # The dust in the joints, everywhere but under the kitchen (its own flags sit lower and it would come up through them).
-    for a, b, c, d in pieces(e0, e1, n0, n1, [KITCHEN]):
+    # The dust in the joints, everywhere but under the kitchen (its own flags sit lower and it would come up through them) and in
+    # the pits.
+    sq = [(p[0] - p[2] - 0.1, p[0] + p[2] + 0.1, p[1] - p[2] - 0.1, p[1] + p[2] + 0.1) for p in pits]
+    for a, b, c, d in pieces(e0, e1, n0, n1, [KITCHEN] + sq):
         oquad(mb, [(a, c, 0.02), (b, c, 0.02), (b, d, 0.02), (a, d, 0.02)], "C7_Dust", (0, 0, 1))
+    for p in pits:
+        dust_round(mb, p, p[2] + 0.1, 0.02)
     n = n0
     while n < n1 - 0.05:
         d = min(n1 - n, rng.uniform(0.45, 0.95))
@@ -614,9 +686,16 @@ def paving(rng, e0=-HALF_E, e1=HALF_E, name="Paving"):
                 if pb - pa < 0.08 or pd - pc < 0.08:
                     continue
                 g = rng.uniform(0.006, 0.016)
-                flag(mb, pa + g, pb - g, pc + g, pd - g, rng.uniform(-0.01, 0.004), rng.uniform(0.04, 0.065),
-                     rng.choice(("C7_Flag_A", "C7_Flag_A", "C7_Flag_B", "C7_Flag_C")), ch=rng.uniform(0.02, 0.04),
-                     tilt=tuple(rng.uniform(-0.008, 0.008) for _ in range(4)))
+                z, h = rng.uniform(-0.01, 0.004), rng.uniform(0.04, 0.065)
+                mat = rng.choice(("C7_Flag_A", "C7_Flag_A", "C7_Flag_B", "C7_Flag_C"))
+                ch = rng.uniform(0.02, 0.04)
+                tilt = tuple(rng.uniform(-0.008, 0.008) for _ in range(4))
+                if pits:
+                    near = [p for p in pits if sqrt((min(max(p[0], pa), pb) - p[0]) ** 2 + (min(max(p[1], pc), pd) - p[1]) ** 2) < p[2]]
+                    if near:
+                        flag_cut(mb, pa + g, pb - g, pc + g, pd - g, z, h, mat, ch, tilt, near[0])
+                        continue
+                flag(mb, pa + g, pb - g, pc + g, pd - g, z, h, mat, ch=ch, tilt=tilt)
         n += d
     mb.pop()
     return mb
@@ -678,7 +757,7 @@ def yard_parts():
     for ce, cn in PILLARS:
         pillar(posts, rng, ce, cn)
     posts.pop()
-    return [("Paving", paving(rng), (0.0, 0.0, 0.0)), ("Pillars", posts, (0.0, 0.0, 0.0)), ("WoodPile", woodpile(rng), (0.0, 0.0, 0.0))]
+    return [("Paving", paving(rng, pits=[TREE_PIT]), (0.0, 0.0, 0.0)), ("Pillars", posts, (0.0, 0.0, 0.0)), ("WoodPile", woodpile(rng), (0.0, 0.0, 0.0))]
 
 
 def yard_west_parts():
