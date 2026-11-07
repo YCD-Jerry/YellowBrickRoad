@@ -188,6 +188,8 @@ namespace YBR.EditorTools
             Set(menu, "m_LanguageEnglishPicture", Lettering("lang", "en"));
             Set(menu, "m_LanguageChinesePicture", Lettering("lang", "zh"));
             SetFloat(menu, "m_LanguageHeight", 46f * 1.8f);
+            // Where each part stands is in MenuLayout.json (N-215), applied by this.
+            title.gameObject.AddComponent<MenuLayoutApplier>().Configure("title");
         }
 
         // ---------------------------------------------------------------- Achievements
@@ -257,6 +259,7 @@ namespace YBR.EditorTools
             SetArray(menu, "m_AchievementRows", rows);
             SetArray(menu, "m_EmeraldSlots", slots);
             SetArray(menu, "m_EmeraldStates", slotStates);
+            card.gameObject.AddComponent<MenuLayoutApplier>().Configure("achievements");
         }
 
         // ---------------------------------------------------------------- Map
@@ -667,6 +670,7 @@ namespace YBR.EditorTools
             Set(pause, "m_ToAchievements", toAchievements);
             Set(pause, "m_Hud", hud);
             Set(pause, "m_Cursor", cursor);
+            card.gameObject.AddComponent<MenuLayoutApplier>().Configure("pause");
             return pause;
         }
     }

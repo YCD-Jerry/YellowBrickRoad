@@ -567,7 +567,9 @@ namespace YBR.EditorTools
             Slider SliderRow(string key, float x, float y, float min, float max)
             {
                 BookLabel(key, card, new Vector2(x, y), new Vector2(530f, 72f), 43f, key);
-                return BookSlider(card, new Vector2(x, y + 61f), 500f, min, max);
+                var slider = BookSlider(card, new Vector2(x, y + 61f), 500f, min, max);
+                slider.name = "Slider " + key;        // a name of its own, so MenuLayout.json can place it (N-215)
+                return slider;
             }
             (Button, LocalizedTMP) ChoiceRow(string key, float y)
             {
@@ -607,6 +609,7 @@ namespace YBR.EditorTools
             BookLabel("Arrow", back.transform, new Vector2(30f, 40f), new Vector2(60f, 70f), 44f).Text.text = "←";
             BookLabel("Label", back.transform, new Vector2(175f, 40f), new Vector2(200f, 70f), 43f, "menu_back");
             Set(panel, "m_Back", back);
+            card.gameObject.AddComponent<MenuLayoutApplier>().Configure("settings");
             return panel;
         }
 

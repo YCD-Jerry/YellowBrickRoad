@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<title>主界面布局编辑器</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  :root { --bg:#17151c; --panel:#221f2a; --line:#3a3548; --ink:#ece6d8; --dim:#9a93a8; --gold:#e3b866; --sel:#4ad0ff; --ok:#6fd58a; --bad:#ff7a7a; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--ink); font:14px/1.45 "Microsoft YaHei","PingFang SC",system-ui,sans-serif; }
+  #app { display:grid; grid-template-columns:310px 1fr; height:100%; }
+  #side { background:var(--panel); border-right:1px solid var(--line); padding:12px; overflow:auto; }
+  #side h1 { font-size:16px; margin:0 0 8px; color:var(--gold); }
+  #side h2 { font-size:13px; margin:14px 0 6px; color:var(--dim); font-weight:600; }
+  .row { display:flex; gap:6px; align-items:center; margin:4px 0; flex-wrap:wrap; }
+  .row label { color:var(--dim); width:70px; }
+  select,input[type=number],button { background:#2d2937; color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:5px 8px; font:inherit; }
+  input[type=number] { width:84px; }
+  button { cursor:pointer; } button:hover { border-color:var(--gold); } button:disabled { opacity:.5; cursor:wait; }
+  button.primary { background:#3a5a2c; border-color:#5c8c47; } button.danger { background:#5a2c2c; border-color:#8c4747; }
+  #save.dirty { background:#b8731f; border-color:#ffd24a; box-shadow:0 0 0 2px rgba(255,210,74,.35); }
+  #status { margin:8px 0; min-height:20px; font-size:13px; } .ok { color:var(--ok); } .bad { color:var(--bad); }
+  #tabs { display:flex; gap:4px; margin:8px 0; }
+  #tabs button { flex:1; padding:6px 2px; } #tabs button.on { border-color:var(--sel); color:var(--sel); background:#26323a; }
+  #list button { display:block; width:100%; text-align:left; margin:2px 0; padding:3px 8px; }
+  #list button.on { border-color:var(--sel); color:var(--sel); }
+  #main { position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center; background:#0c0b10; }
+  #holder { position:relative; }
+  #screen { position:absolute; left:0; top:0; transform-origin:0 0; overflow:hidden; background:#16162a; outline:1px solid #555; }
+  #sheet { position:absolute; transform-origin:0 0; }
+  .el { position:absolute; cursor:move; outline:1px dashed rgba(255,255,255,0); transform-origin:center; }
+  .el:hover { outline:1px dashed rgba(255,255,255,.55); } .el.sel { outline:2px solid var(--sel); }
+  .el.faint { opacity:.35; }
+  .el canvas, .el img { pointer-events:none; user-select:none; }
+  .fit { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; }
+  .grip { position:absolute; width:18px; height:18px; background:var(--sel); border:2px solid #fff; border-radius:3px; cursor:nwse-resize; right:-10px; bottom:-10px; z-index:20; }
+  .txt { color:#3a2008; font-family:"IM Fell English","Georgia",serif; font-style:italic; white-space:nowrap; pointer-events:none; display:flex; align-items:center; }
+  .sample { color:#e8dfcf; pointer-events:none; }
+  #guides { position:absolute; left:0; top:0; pointer-events:none; overflow:visible; z-index:30; }
+  #toast { position:fixed; left:50%; top:16px; transform:translateX(-50%); z-index:1000; max-width:min(720px,92vw); padding:12px 18px; border-radius:10px; font-size:16px; font-weight:600; box-shadow:0 6px 28px rgba(0,0,0,.6); display:none; cursor:pointer; }
+  #toast.ok { display:block; background:#1f5a32; color:#e6ffe9; border:2px solid #6fd58a; }
+  #toast.bad { display:block; background:#6a1f1f; color:#fff0f0; border:2px solid #ff7a7a; }
+  #toast small { display:block; font-weight:400; opacity:.85; margin-top:4px; }
+  #down { display:none; position:fixed; left:0; right:0; top:0; z-index:1100; background:#8a1c1c; color:#fff; padding:10px; text-align:center; font-weight:700; }
+  small.k { color:var(--dim); }
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<div id="down">连不上编辑器的服务：那个黑窗口可能被关了。重新双击「打开主界面布局编辑器.bat」，再刷新本页。没保存的改动请先别关这页。</div>
+<div id="app">
+  <div id="side">
+    <h1>主界面布局编辑器</h1>
+    <div id="status"></div>
+    <div class="row"><button class="primary" id="save">保存 (Ctrl+S)</button><button id="reload">重新读取</button></div>
+    <div class="row"><button class="danger" id="reset">恢复默认</button><button id="undo">撤销</button><button id="redo">重做</button></div>
+    <div class="row"><label>备份</label><select id="backups" style="flex:1"></select><button id="restore">恢复</button></div>
+    <div id="tabs"></div>
+    <div class="row"><label>屏幕比例</label><select id="ratio">
+      <option value="1.7778">16:9</option><option value="1.6">16:10</option><option value="2.3333">21:9</option><option value="3.5556">32:9</option><option value="1.3333">4:3</option></select></div>
+    <div class="row"><label>语言</label><select id="lang"><option value="zh">中文</option><option value="en">English</option></select></div>
+    <div class="row"><label>辅助</label>
+      <label style="width:auto"><input type="checkbox" id="gAxis" checked> 中线</label>
+      <label style="width:auto"><input type="checkbox" id="gSnap" checked> 吸附</label></div>
+    <h2>选中：<span id="selName">（无）</span></h2>
+    <div id="fields"></div>
+    <small class="k">拖动＝移动；拖右下蓝角＝缩放；方向键 1 像素（标题页是 0.1%），Shift ×10；Alt 不吸附；Esc 取消选中。</small>
+    <h2>这一页的元素</h2>
+    <div id="list"></div>
+    <div id="gridBox"></div>
+  </div>
+  <div id="main"><div id="holder"><div id="screen"><div id="sheet"></div><svg id="guides"></svg></div></div></div>
+</div>
+<script>
+"use strict";
+const PAGES = [["title","标题页"],["pause","暂停菜单"],["settings","设置页"],["achievements","成就页"]];
+const LABEL = {
+  title:{logo:"中文标志",logoEn:"英文标志",subtitle:"副标题",start:"开始",achievements:"成就按钮",settings:"设置按钮",language:"语言切换"},
+  pause:{title:"标题",ornament:"花边",resume:"继续",settings:"设置",toMap:"回到地图",achievements:"成就"},
+  settings:{audio:"“Audio”标题",title:"“设置”标题",audio_rule:"左页横线",settings_rule:"右页横线",set_master:"总音量（字）",slider_set_master:"总音量（滑条）",set_music:"音乐（字）",slider_set_music:"音乐（滑条）",set_sfx:"音效（字）",slider_set_sfx:"音效（滑条）",set_language:"语言（字）",choice_set_language:"语言（选择）",set_look:"视角速度（字）",slider_set_look:"视角速度（滑条）",set_invert:"反转（字）",invert:"反转（方框）",set_quality:"画质（字）",choice_set_quality:"画质（选择）",back:"返回"},
+  achievements:{title:"标题",ornament:"花边",count:"计数行"}
+};
+const GRID_LABEL = {leftX:"左列中心 x",rightX:"右列中心 x",firstY:"第一行中心 y",rowStep:"行距",stonesY:"翡翠一排 y",stonesStep:"翡翠间距",closeFromTop:"✕ 离顶",closeFromRight:"✕ 离右"};
+let state = null, def = null, texts = {}, savedJson = "", page = "title", lang = "zh", ratio = 16/9, sel = null, undo = [], redo = [];
+let G = null, fitScale = 1;
+const inkCache = {};
+const $ = id => document.getElementById(id);
+const clone = o => JSON.parse(JSON.stringify(o));
+const dirty = () => JSON.stringify(state) !== savedJson;
+
+function status(msg, cls) { $("status").textContent = msg; $("status").className = cls || ""; }
+function mark() { status(dirty() ? "有没保存的改动（按 Ctrl+S 或点保存）" : "已保存", dirty() ? "bad" : "ok"); $("save").classList.toggle("dirty", dirty()); }
+let toastTimer = null;
+function toast(kind, msg, detail) {
+  const el = $("toast"); el.className = kind; el.innerHTML = ""; el.appendChild(document.createTextNode(msg));
+  if (detail) { const s = document.createElement("small"); s.textContent = detail; el.appendChild(s); }
+  clearTimeout(toastTimer); if (kind === "ok") toastTimer = setTimeout(() => { el.className = ""; }, 3500);
+}
+$("toast").onclick = () => { $("toast").className = ""; };
+async function api(path, body) {
+  let r;
+  try { r = await fetch(path, body === undefined ? {} : {method:"POST", body:JSON.stringify(body)}); }
+  catch (err) { $("down").style.display = "block"; throw new Error("连不上服务（" + err.message + "）"); }
+  $("down").style.display = "none";
+  let d = null; try { d = await r.json(); } catch (err) { d = {error:"服务返回的不是 JSON（HTTP " + r.status + "）"}; }
+  if (!r.ok) throw new Error(d.error || ("HTTP " + r.status));
+  return d;
+}
+setInterval(() => { fetch("/api/ping").then(() => { $("down").style.display = "none"; }).catch(() => { $("down").style.display = "block"; }); }, 4000);
+
+// ---- 字图 ----
+function ink(url) {
+  if (inkCache[url]) return inkCache[url];
+  inkCache[url] = new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+      const g = c.getContext("2d"); g.drawImage(img, 0, 0);
+      const d = g.getImageData(0, 0, c.width, c.height).data;
+      let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
+      for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (d[(y*c.width+x)*4+3] > 24) { if (x<x0) x0=x; if (x>x1) x1=x; if (y<y0) y0=y; if (y>y1) y1=y; }
+      if (x1 < 0) { resolve(null); return; }
+      const o = document.createElement("canvas"); o.width = x1-x0+1; o.height = y1-y0+1;
+      o.getContext("2d").drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height);
+      resolve(o);
+    };
+    img.onerror = () => resolve(null); img.src = url;
+  });
+  return inkCache[url];
+}
+async function putLetters(host, key, hpx, maxw) {
+  if (key === "menu_achievements" || key === "ach_title") key = "pause_achievements";    // one painted word for the same word in three places (MenuUi.Lettering)
+  const c = await ink(`/lettering/${key}/${lang}`);
+  host.innerHTML = "";
+  if (!c) { host.textContent = key; host.style.color = "#fff"; return; }
+  const k = Math.min(hpx / c.height, maxw / c.width);
+  const out = document.createElement("canvas"); out.width = c.width; out.height = c.height; out.getContext("2d").drawImage(c, 0, 0);
+  out.style.width = c.width*k + "px"; out.style.height = c.height*k + "px"; host.appendChild(out);
+}
+const T = key => (texts[key] || {})[lang] || key;
+
+// ---- 舞台 ----
+function geometry() {
+  const H = 1080, W = Math.round(H * ratio);
+  const S = Math.sqrt((W/1920) * (H/1080));          // the game's canvas scaler (match 0.5): canvas px -> screen px
+  const g = {W, H, S};
+  const cw = W / S, ch = H / S;
+  if (page === "title") { g.ox = 0; g.oy = 0; g.k = 1; g.sw = W; g.sh = H; }
+  else if (page === "pause") { g.k = S; g.sw = 880*S; g.sh = 760*S; g.ox = (W-g.sw)/2; g.oy = (H-g.sh)/2; }
+  else if (page === "achievements") { g.k = S; g.sw = 1800*S; g.sh = 1040*S; g.ox = (W-g.sw)/2; g.oy = (H-g.sh)/2; }
+  else { const k = Math.max(0.01, Math.min((cw-64)/1672, (ch-64)/941)) * S; g.k = k; g.sw = 1672*k; g.sh = 941*k; g.ox = (W-g.sw)/2; g.oy = (H-g.sh)/2; }
+  return g;
+}
+function layoutStage() {
+  G = geometry();
+  const main = $("main");
+  fitScale = Math.min((main.clientWidth-24)/G.W, (main.clientHeight-24)/G.H);
+  const holder = $("holder"); holder.style.width = G.W*fitScale+"px"; holder.style.height = G.H*fitScale+"px";
+  const screen = $("screen"); screen.style.width = G.W+"px"; screen.style.height = G.H+"px"; screen.style.transform = `scale(${fitScale})`;
+  const guides = $("guides"); guides.setAttribute("width", G.W); guides.setAttribute("height", G.H);
+  renderStage();
+}
+// px of an item's centre on the screen
+function centre(it) {
+  if (page === "title") return [it.x*G.W, it.y*G.H];
+  return [G.ox + it.x*G.k, G.oy + it.y*G.k];
+}
+function pxSize(it) { const k = (page === "title" ? G.S : G.k); return [it.w*k*it.scale, it.h*k*it.scale]; }
+function items() { return state[page].items; }
+function itemById(id) { return items().find(i => i.id === id); }
+function isSel(id) { return sel === id; }
+
+function renderStage() {
+  const screen = $("screen"), sheet = $("sheet");
+  sheet.innerHTML = ""; sheet.style.left = "0"; sheet.style.top = "0";
+  screen.querySelectorAll(".el,.deco").forEach(n => n.remove());
+  const deco = (html, css) => { const d = document.createElement("div"); d.className = "deco"; d.style.cssText = "position:absolute;pointer-events:none;" + css; if (html) d.appendChild(html); screen.appendChild(d); return d; };
+  const img = (src, css) => { const i = new Image(); i.src = src; i.style.cssText = "position:absolute;" + css; return i; };
+  if (page === "title") {
+    const sc = Math.max(G.W/1672, G.H/941), w = 1672*sc, h = 941*sc;
+    deco(img("/img/UI_MenuBackground.png", `left:0;top:0;width:${w}px;height:${h}px`), `left:${(G.W-w)/2}px;top:${(G.H-h)/2}px;width:${w}px;height:${h}px`);
+  } else if (page === "pause") {
+    deco(null, `left:0;top:0;width:${G.W}px;height:${G.H}px;background:rgba(8,6,5,.6)`);
+    deco(null, `left:${G.ox}px;top:${G.oy}px;width:${G.sw}px;height:${G.sh}px;background:rgba(20,16,12,.55);border:1px solid rgba(227,184,102,.35);border-radius:${24*G.k}px`);
+  } else if (page === "achievements") {
+    deco(null, `left:0;top:0;width:${G.W}px;height:${G.H}px;background:rgba(5,4,4,.95)`);
+    deco(null, `left:${G.ox}px;top:${G.oy}px;width:${G.sw}px;height:${G.sh}px;outline:1px dotted rgba(255,255,255,.2)`);
+  } else {
+    deco(img("/img/UI_SettingsBook.png", `left:0;top:0;width:${G.sw}px;height:${G.sh}px`), `left:${G.ox}px;top:${G.oy}px;width:${G.sw}px;height:${G.sh}px`);
+  }
+  if (page === "achievements") drawAchievementsExtras(deco);
+  for (const it of items()) addItem(screen, it);
+  drawGuides();
+  refreshFields();
+}
+
+function drawAchievementsExtras(deco) {
+  const g = state.grid, k = G.k;
+  const n = 13, per = Math.floor((n+1)/2);
+  for (let i = 0; i < n; i++) {
+    const x = i < per ? g.leftX : g.rightX, y = g.firstY + (i % per)*g.rowStep;
+    const d = document.createElement("div");
+    d.style.cssText = `position:absolute;left:${-430*k}px;top:${-50*k}px;width:${860*k}px;height:${100*k}px;border-bottom:1px solid rgba(255,255,255,.15);color:#f2eadb;font-size:${34*k}px`;
+    d.innerHTML = `<div style="position:absolute;left:0;top:0">${lang==="zh"?"成就名称":"Achievement"}</div><div style="position:absolute;left:0;top:${46*k}px;font-size:${24*k}px;color:#d8d0c0">${lang==="zh"?"一行说明文字，写它是怎么得来的。":"One line saying how it was earned."}</div>`;
+    deco(d, `left:${G.ox + x*k}px;top:${G.oy + y*k}px;width:0;height:0`);
+  }
+  for (let i = 0; i < 8; i++) {
+    const x = G.ox + (900 + (i-3.5)*g.stonesStep)*k, y = G.oy + g.stonesY*k;
+    const s = document.createElement("div"); s.style.cssText = `position:absolute;left:${-26*k}px;top:${-23*k}px;width:${52*k}px;height:${46*k}px;background:#2fd47a;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);opacity:${i<4?1:.25}`;
+    deco(s, `left:${x}px;top:${y}px;width:0;height:0`);
+  }
+  const cx = G.W - g.closeFromRight*G.S, cy = g.closeFromTop*G.S;
+  const c = document.createElement("div"); c.textContent = "✕"; c.style.cssText = `position:absolute;left:${-28*G.S}px;top:${-28*G.S}px;width:${56*G.S}px;height:${56*G.S}px;color:#f7eddb;font-size:${44*G.S}px;text-align:center;line-height:${56*G.S}px`;
+  deco(c, `left:${cx}px;top:${cy}px;width:0;height:0`);
+}
+
+function addItem(screen, it) {
+  const [cx, cy] = centre(it), [w, h] = [it.w * (page==="title"?G.S:G.k), it.h * (page==="title"?G.S:G.k)];
+  const el = document.createElement("div");
+  const hidden = (page === "title" && ((it.id === "logo" && lang === "en") || (it.id === "logoEn" && lang === "zh")));
+  el.className = "el" + (isSel(it.id) ? " sel" : "") + (hidden ? " faint" : ""); el.dataset.id = it.id;
+  el.style.cssText = `left:${cx-w/2}px;top:${cy-h/2}px;width:${w}px;height:${h}px;transform:scale(${it.scale});`;
+  const fit = document.createElement("div"); fit.className = "fit"; el.appendChild(fit);
+  const k = (page === "title" ? G.S : G.k);
+  const letters = (key, hh) => putLetters(fit, key, Math.min(hh*k, h*0.85), w*0.97);
+  if (page === "title") {
+    if (it.id === "logo") fit.appendChild(Object.assign(new Image(), {src:"/img/UI_Logo_zh.png", style:"width:100%;height:100%;object-fit:contain"}));
+    else if (it.id === "logoEn") fit.appendChild(Object.assign(new Image(), {src:"/img/UI_Logo_en.png", style:"width:100%;height:100%;object-fit:contain"}));
+    else if (it.id === "subtitle") letters("menu_subtitle", 60);
+    else if (it.id === "start") letters("menu_start", 80);
+    else if (it.id === "achievements") letters("menu_achievements", 70);
+    else if (it.id === "settings") letters("menu_settings", 70);
+    else if (it.id === "language") { fit.innerHTML = `<span class="sample" style="font-size:${46*k}px">${lang === "zh" ? "English" : "中文"}</span>`; }
+  } else if (page === "pause") {
+    if (it.id === "ornament") fit.appendChild(Object.assign(new Image(), {src:"/img/UI_Ornament.png", style:"width:100%;height:100%;object-fit:contain;filter:sepia(.5)"}));
+    else letters({title:"pause_title", resume:"pause_resume", settings:"pause_settings", toMap:"pause_map", achievements:"pause_achievements"}[it.id], it.id === "title" ? 80 : 60);
+  } else if (page === "achievements") {
+    if (it.id === "ornament") fit.appendChild(Object.assign(new Image(), {src:"/img/UI_Ornament.png", style:"width:100%;height:100%;object-fit:contain;filter:sepia(.5)"}));
+    else if (it.id === "title") letters("ach_title", 70);
+    else fit.innerHTML = `<span class="sample" style="font-size:${30*k}px;color:#e3b866">${lang==="zh"?"已收集 5 / 13 · 翡翠 9 粒":"Collected 5 / 13 · 9 emeralds"}</span>`;
+  } else {
+    const t = document.createElement("div"); t.className = "txt"; fit.appendChild(t);
+    const id = it.id;
+    if (id === "audio") { t.textContent = "Audio"; t.style.fontSize = 90*k+"px"; t.style.justifyContent = "center"; }
+    else if (id === "title") { t.textContent = T("set_title"); t.style.fontSize = 90*k+"px"; t.style.justifyContent = "center"; }
+    else if (id.endsWith("_rule")) { fit.innerHTML = ""; fit.style.background = "#3a2008"; fit.style.height = Math.max(1.5, h)+"px"; fit.style.inset = "auto 0 auto 0"; }
+    else if (id.startsWith("slider_")) {
+      fit.innerHTML = `<div style="position:absolute;left:0;right:0;top:50%;height:${2*k}px;background:#3a2008"></div><div style="position:absolute;left:55%;top:50%;width:${26*k}px;height:${26*k}px;margin:${-13*k}px 0 0 ${-13*k}px;border-radius:50%;background:#e6cf9e;border:${3*k}px solid #3a2008"></div>`;
+    } else if (id.startsWith("choice_")) {
+      fit.innerHTML = `<span class="txt" style="font-size:${40*k}px;position:absolute;left:0">‹</span><span class="txt" style="font-size:${40*k}px;justify-content:center;position:absolute;left:0;right:0">${id === "choice_set_language" ? (lang==="zh"?"中文":"English") : (lang==="zh"?"高":"High")}</span><span class="txt" style="font-size:${40*k}px;position:absolute;right:0">›</span>`;
+    } else if (id === "invert") {
+      fit.innerHTML = `<div style="width:${42*k}px;height:${42*k}px;border:${2*k}px solid #3a2008"></div>`;
+    } else if (id === "back") { t.textContent = "←  " + T("menu_back"); t.style.fontSize = 43*k+"px"; }
+    else { t.textContent = T(id); t.style.fontSize = (id === "set_master" || id === "set_music" || id === "set_sfx" || id === "set_look" ? 43 : 42)*k+"px"; }
+  }
+  addDrag(el, it);
+  screen.appendChild(el);
+  if (isSel(it.id)) { const g = document.createElement("div"); g.className = "grip"; el.appendChild(g); g.addEventListener("pointerdown", e => startDrag(e, it, true)); }
+}
+
+// ---- 辅助线 ----
+function line(svg, x1, y1, x2, y2, color, dash) {
+  const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+  for (const [k, v] of Object.entries({x1,y1,x2,y2,stroke:color,"stroke-width":1.5/fitScale})) l.setAttribute(k, v);
+  if (dash) l.setAttribute("stroke-dasharray", dash); svg.appendChild(l); return l;
+}
+function drawGuides() {
+  const svg = $("guides"); svg.innerHTML = "";
+  if (!$("gAxis").checked) return;
+  const cx = G.ox + G.sw/2, cy = G.oy + G.sh/2;
+  line(svg, cx, 0, cx, G.H, "#ff5fa2", "8 6"); line(svg, 0, cy, G.W, cy, "rgba(255,95,162,.35)", "4 8");
+}
+function snapLines(xs, ys) {
+  const svg = $("guides"); svg.querySelectorAll(".snap").forEach(n => n.remove());
+  for (const x of xs) line(svg, x, -2000, x, 4000, "#4ad0ff", "4 4").setAttribute("class", "snap");
+  for (const y of ys) line(svg, -2000, y, 6000, y, "#4ad0ff", "4 4").setAttribute("class", "snap");
+}
+
+// ---- 拖动 ----
+function pushUndo() { undo.push(JSON.stringify(state)); if (undo.length > 200) undo.shift(); redo = []; }
+function toScreen(e) { const r = $("screen").getBoundingClientRect(); return [(e.clientX - r.left)/fitScale, (e.clientY - r.top)/fitScale]; }
+function addDrag(el, it) { el.addEventListener("pointerdown", e => { if (e.target.classList.contains("grip")) return; startDrag(e, it, false); }); }
+function setCentre(it, sx, sy) {
+  if (page === "title") { it.x = Math.round(sx/G.W*10000)/10000; it.y = Math.round(sy/G.H*10000)/10000; }
+  else { it.x = Math.round((sx-G.ox)/G.k*2)/2; it.y = Math.round((sy-G.oy)/G.k*2)/2; }
+}
+function startDrag(e, it, resize) {
+  e.preventDefault(); e.stopPropagation();
+  sel = it.id; pushUndo();
+  const start = toScreen(e), c0 = centre(it), [w0, h0] = pxSize(it), orig = clone(state), s0 = it.scale;
+  const cand = { xs:[G.ox + G.sw/2], ys:[G.oy + G.sh/2] };
+  for (const o of items()) { if (o.id === it.id) continue; const [cx, cy] = centre(o), [w, h] = pxSize(o); cand.xs.push(cx, cx-w/2, cx+w/2); cand.ys.push(cy, cy-h/2, cy+h/2); }
+  let moved = false;
+  const move = ev => {
+    const p = toScreen(ev); moved = true;
+    state = clone(orig); const cur = itemById(it.id);
+    if (resize) {
+      const d = Math.hypot(p[0]-c0[0], p[1]-c0[1]), d0 = Math.hypot(w0/2, h0/2) || 1;
+      cur.scale = Math.max(0.05, Math.round(s0 * d/d0 * 100)/100);
+    } else {
+      let nx = c0[0] + (p[0]-start[0]), ny = c0[1] + (p[1]-start[1]);
+      const xs = [], ys = [], thr = 6/fitScale;
+      if ($("gSnap").checked && !ev.altKey) {
+        let bx = null, by = null;
+        for (const off of [0, -w0/2, w0/2]) for (const c of cand.xs) { const d = Math.abs(nx+off-c); if (d < thr && (!bx || d < bx.d)) bx = {d, v:c-off, l:c}; }
+        for (const off of [0, -h0/2, h0/2]) for (const c of cand.ys) { const d = Math.abs(ny+off-c); if (d < thr && (!by || d < by.d)) by = {d, v:c-off, l:c}; }
+        if (bx) { nx = bx.v; xs.push(bx.l); } if (by) { ny = by.v; ys.push(by.l); }
+      }
+      setCentre(cur, nx, ny); renderStage(); snapLines(xs, ys); renderList(); mark(); return;
+    }
+    renderStage(); renderList(); mark();
+  };
+  const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); if (!moved) undo.pop(); renderStage(); renderList(); };
+  window.addEventListener("pointermove", move); window.addEventListener("pointerup", up);
+  renderStage(); renderList();
+}
+
+// ---- 数值面板 ----
+function fieldRow(label, obj, key, step) {
+  const row = document.createElement("div"); row.className = "row";
+  const l = document.createElement("label"); l.textContent = label; row.appendChild(l);
+  const inp = document.createElement("input"); inp.type = "number"; inp.step = step || 1; inp.value = obj[key];
+  inp.addEventListener("change", () => { pushUndo(); obj[key] = parseFloat(inp.value) || 0; renderStage(); renderList(); mark(); });
+  row.appendChild(inp); return row;
+}
+function refreshFields() {
+  const f = $("fields"); f.innerHTML = "";
+  const it = sel && itemById(sel);
+  if (!it) { $("selName").textContent = "（无）"; return; }
+  $("selName").textContent = LABEL[page][it.id] || it.id;
+  const fr = page === "title";
+  f.appendChild(fieldRow(fr ? "x（屏宽比例）" : "x 中心", it, "x", fr ? 0.001 : 1));
+  f.appendChild(fieldRow(fr ? "y（屏高比例）" : "y 中心", it, "y", fr ? 0.001 : 1));
+  if (!it.id.startsWith("slider_")) { f.appendChild(fieldRow("宽", it, "w")); f.appendChild(fieldRow("高", it, "h")); }
+  f.appendChild(fieldRow("缩放", it, "scale", 0.05));
+}
+function renderList() {
+  const l = $("list"); l.innerHTML = "";
+  for (const it of items()) { const b = document.createElement("button"); b.textContent = LABEL[page][it.id] || it.id; if (sel === it.id) b.className = "on"; b.onclick = () => { sel = it.id; renderStage(); renderList(); }; l.appendChild(b); }
+  const gb = $("gridBox"); gb.innerHTML = "";
+  if (page === "achievements") {
+    const h = document.createElement("h2"); h.textContent = "成就页的行、翡翠、✕"; gb.appendChild(h);
+    for (const k of Object.keys(GRID_LABEL)) gb.appendChild(fieldRow(GRID_LABEL[k], state.grid, k));
+  }
+}
+
+// ---- 读写 ----
+async function load() {
+  const d = await api("/api/layout");
+  state = d.layout; def = d.default; texts = d.texts; savedJson = JSON.stringify(state); undo = []; redo = [];
+  const sb = $("backups"); sb.innerHTML = "";
+  d.backups.slice().reverse().forEach(n => { const o = document.createElement("option"); o.value = n; o.textContent = n.replace("MenuLayout_","").replace(".json",""); sb.appendChild(o); });
+  layoutStage(); renderList(); mark();
+}
+function sanitize() {
+  const fixed = [];
+  for (const p of ["title","pause","settings","achievements"]) {
+    const refItems = def[p].items;
+    state[p].items.forEach(it => { const r = refItems.find(x => x.id === it.id) || {}; for (const k of ["x","y","w","h","scale"]) if (typeof it[k] !== "number" || !isFinite(it[k])) { it[k] = r[k] ?? 0; fixed.push(p + "." + it.id + "." + k); } });
+  }
+  for (const k of Object.keys(def.grid)) if (typeof state.grid[k] !== "number" || !isFinite(state.grid[k])) { state.grid[k] = def.grid[k]; fixed.push("grid." + k); }
+  return fixed;
+}
+async function save() {
+  const btn = $("save"); if (btn.disabled) return;
+  btn.disabled = true; btn.textContent = "保存中…";
+  try {
+    const fixed = sanitize(); if (fixed.length) renderStage();
+    const d = await api("/api/save", state); savedJson = JSON.stringify(state);
+    const when = new Date().toLocaleTimeString();
+    toast("ok", "已保存 " + when, "游戏在编辑器里运行时约半秒后就会变；重新打开那一页也会读到。" + (d.backup ? " 旧的备份成 " + d.backup + "。" : "") + (fixed.length ? " 有几项不是数字，已换回默认值：" + fixed.join("、") : ""));
+    if (d.backup) { const o = document.createElement("option"); o.value = d.backup; o.textContent = d.backup.replace("MenuLayout_","").replace(".json",""); $("backups").insertBefore(o, $("backups").firstChild); }
+  } catch (err) { toast("bad", "没保存成功", String(err.message || err)); }
+  finally { btn.disabled = false; btn.textContent = "保存 (Ctrl+S)"; mark(); }
+}
+async function resetDefault() {
+  if (!confirm("恢复默认布局？现在的会先备份。")) return;
+  try { const d = await api("/api/reset", {}); state = d.layout; savedJson = JSON.stringify(state); undo = []; redo = []; renderStage(); renderList(); mark(); toast("ok", "已恢复默认并保存", "旧的备份成 " + d.backup); }
+  catch (err) { toast("bad", "恢复默认失败", String(err.message || err)); }
+}
+async function restore() {
+  const name = $("backups").value; if (!name) { toast("bad", "没有选备份"); return; }
+  if (!confirm("用备份 " + name + " 替换现在的布局？现在的会先备份。")) return;
+  try { const d = await api("/api/restore", {name}); state = d.layout; savedJson = JSON.stringify(state); renderStage(); renderList(); mark(); toast("ok", "已恢复 " + name); }
+  catch (err) { toast("bad", "恢复备份失败", String(err.message || err)); }
+}
+
+// ---- 启动 ----
+const tabs = $("tabs");
+for (const [id, name] of PAGES) { const b = document.createElement("button"); b.textContent = name; b.dataset.id = id; b.onclick = () => { page = id; sel = null; document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x.dataset.id === id)); layoutStage(); renderList(); }; tabs.appendChild(b); }
+tabs.firstChild.classList.add("on");
+$("save").onclick = save; $("reload").onclick = () => { if (!dirty() || confirm("放弃没保存的改动，重新读取？")) load(); };
+$("reset").onclick = resetDefault; $("restore").onclick = restore; $("undo").onclick = doUndo; $("redo").onclick = doRedo;
+function doUndo() { if (!undo.length) return; redo.push(JSON.stringify(state)); state = JSON.parse(undo.pop()); renderStage(); renderList(); mark(); }
+function doRedo() { if (!redo.length) return; undo.push(JSON.stringify(state)); state = JSON.parse(redo.pop()); renderStage(); renderList(); mark(); }
+$("ratio").onchange = () => { ratio = parseFloat($("ratio").value); layoutStage(); };
+$("lang").onchange = () => { lang = $("lang").value; renderStage(); };
+$("gAxis").onchange = () => drawGuides();
+$("main").addEventListener("pointerdown", e => { if (e.target === $("main") || e.target.id === "screen" || e.target.id === "holder") { sel = null; renderStage(); renderList(); } });
+window.addEventListener("resize", () => state && layoutStage());
+window.addEventListener("keydown", e => {
+  const tag = (e.target.tagName || "").toLowerCase();
+  if (e.ctrlKey && e.key.toLowerCase() === "s") { e.preventDefault(); save(); return; }
+  if (e.ctrlKey && e.key.toLowerCase() === "z") { e.preventDefault(); e.shiftKey ? doRedo() : doUndo(); return; }
+  if (e.ctrlKey && e.key.toLowerCase() === "y") { e.preventDefault(); doRedo(); return; }
+  if (tag === "input" || tag === "select") return;
+  if (e.key === "Escape") { sel = null; renderStage(); renderList(); return; }
+  const it = sel && itemById(sel); if (!it || !e.key.startsWith("Arrow")) return;
+  e.preventDefault(); pushUndo();
+  const step = (page === "title" ? 0.001 : 1) * (e.shiftKey ? 10 : 1);
+  it.x += (e.key==="ArrowRight"?step:e.key==="ArrowLeft"?-step:0); it.y += (e.key==="ArrowDown"?step:e.key==="ArrowUp"?-step:0);
+  it.x = Math.round(it.x*10000)/10000; it.y = Math.round(it.y*10000)/10000; renderStage(); mark();
+});
+window.addEventListener("beforeunload", e => { if (state && dirty()) { e.preventDefault(); e.returnValue = ""; } });
+load().catch(err => { status("读不到布局：" + err.message, "bad"); toast("bad", "读不到布局", String(err.message || err)); });
+</script>
+</body>
+</html>
