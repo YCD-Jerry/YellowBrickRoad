@@ -35,3 +35,4 @@
 - [No 3D hugs, align like Apple](no-3d-hugs-align-like-apple.md) — hugs become narration images; all buttons aligned per Apple HIG (user 2026-11-06)
 - [Review against the 3D model](review-against-3d-model.md) — pages and portraits must match the game models; Golden Cap magical, not a baseball cap (N-200)
 - [Test with variable frame time](test-with-variable-frame-time.md) — robot runs use dt 0.008–0.25 s plus jitter; fixed 1/60 hid a NaN spring (N-228, 2026-11-08)
+- [Type ordinary words](type-ordinary-words.md) — plain words in the UI font; GPT lettering only when truly needed (user 2026-11-08)
