@@ -52,7 +52,16 @@ namespace YBR.UI
             }
         }
 
-        public void Apply()
+        /// <summary>The page's language: the selected locale, unless a caller says (edit-mode checks).</summary>
+        static bool IsEnglish()
+        {
+            var locale = UnityEngine.Localization.Settings.LocalizationSettings.HasSettings ? UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocale : null;
+            return locale != null && locale.Identifier.Code.StartsWith("en");
+        }
+
+        public void Apply() => Apply(IsEnglish());
+
+        public void Apply(bool english)
         {
             var data = Load();
             if (data == null)
@@ -103,11 +112,13 @@ namespace YBR.UI
                 var label = stop.Find("Name") as RectTransform;
                 if (label != null)
                 {
+                    // Top-centre pivot: a bigger name grows down and sideways, its top staying where the Chinese name's top is.
                     label.anchorMin = label.anchorMax = new Vector2(0.5f, 0.5f);
-                    label.pivot = new Vector2(0.5f, 0.5f);
-                    label.anchoredPosition = new Vector2(s.nameX, -s.nameY);
+                    label.pivot = new Vector2(0.5f, 1f);
                     label.sizeDelta = new Vector2(170f, 36f);
-                    label.localScale = new Vector3(s.nameScale, s.nameScale, 1f);
+                    label.anchoredPosition = new Vector2(s.nameX, -s.nameY + label.sizeDelta.y / 2f);
+                    float scale = s.nameScale * (english ? Mathf.Max(0.5f, data.nameScaleEnglish) : 1f);
+                    label.localScale = new Vector3(scale, scale, 1f);
                 }
             }
             DrawRoad(road.Find("Dots") as RectTransform, centres, data);

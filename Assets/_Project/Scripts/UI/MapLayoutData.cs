@@ -42,6 +42,8 @@ namespace YBR.UI
         /// <summary>How far each stretch of road bows to one side (px, signed), one per pair of stops.</summary>
         public float[] bends;
         public float roadGap = 82f, roadStep = 20f;
+        /// <summary>The stops' names in English (lettering pictures, long lines) stand this many times bigger than in Chinese; they grow downward from under the ring.</summary>
+        public float nameScaleEnglish = 1.5f;
         public MapBox back, settings, header, number, name, ornament, line, go;
         public MapBackdropData backdrop = new MapBackdropData();
     }
