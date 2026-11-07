@@ -33,3 +33,5 @@
 - [Own _wip folder, no chained run](own-wip-folder-no-chained-run.md) — helper scripts in a folder only you use; read a Write or patch result before starting what depends on it
 - [Heredocs eat backslashes](heredoc-eats-backslashes.md) — Git Bash heredocs collapse a double backslash to one; write files with backslash escapes via the Write tool
 - [No 3D hugs, align like Apple](no-3d-hugs-align-like-apple.md) — hugs become narration images; all buttons aligned per Apple HIG (user 2026-11-06)
+- [Review against the 3D model](review-against-3d-model.md) — pages and portraits must match the game models; Golden Cap magical, not a baseball cap (N-200)
+- [Test with variable frame time](test-with-variable-frame-time.md) — robot runs use dt 0.008–0.25 s plus jitter; fixed 1/60 hid a NaN spring (N-228, 2026-11-08)
