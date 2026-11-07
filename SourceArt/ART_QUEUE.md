@@ -3765,6 +3765,7 @@ This is image 5 in a series that extends one picture straight upwards, so a came
 ```
 
 ### [ART-356] 字图：感谢游玩 / Thank You for Playing（结尾星空顶上，总指挥令）
+- 状态：**撤单**（2026-11-08，用户决定 N-251：「取消这个感谢游玩的下单，我这些字直接用打字打出来就 OK 了。」）。不画，已经画了的也不用。
 - 状态：已下单（2026-11-08，美术流水线）。致谢名单用 UI 字体，不出字图。
 - 输入（`concept/ref/ART-356/`）：`_ref_style_home_again_en.png`、`_ref_style_next_day_zh/en.png`（同一套翡翠金边），`_ref_starry_top.png`（字要放在这片星空上）。
 - 输出：`concept/lettering/LT_thanks_zh_v1.png`、`LT_thanks_en_v1.png`，透明底。通过后裁好、缩到中文约 1300 宽、英文约 1500 宽，放 `Assets/_Project/Art/UI/Lettering/LT_thanks_zh.png`、`_en.png`，交第八章。
