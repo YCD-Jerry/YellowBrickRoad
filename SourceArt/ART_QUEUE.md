@@ -3531,6 +3531,7 @@ Four separate transparent PNGs (alpha), each a single object, no background, no 
 ```
 
 ### [ART-335] 第八章旁白 v3：N8_ByeTin（N-222，去掉屏风）
+- 状态：**通过 v1**（2026-11-07，美术流水线）：屏风去掉了，换成彩窗和水晶柱的墙；多萝西和铁皮人一点没动，脚约 y 570。已同路径覆盖 `Art/Narration/N8_ByeTin.png`（拿锁、guard 0）。
 - 状态：已下单（2026-11-07，美术流水线，总指挥令第十一轮）。
 - 输入：`concept/ref/ART-335/`。
 - 输出：`concept/ART-335_ch8_byetin_v1.png`，1536×1024。通过后同路径覆盖 `Art/Narration/N8_ByeTin.png`。
@@ -3540,6 +3541,7 @@ Edit concept/ref/ART-335/ART-335_ref_start_ART-316_v2.png and keep everything ab
 ```
 
 ### [ART-336] 第八章旁白 v3：N8_ByeGlinda（N-222，去掉屏风）
+- 状态：**通过 v1**（2026-11-07，美术流水线）：屏风去掉了；葛琳达仍照模型（红长卷发、素白长裙），脚约 y 625。已同路径覆盖 `Art/Narration/N8_ByeGlinda.png`。
 - 状态：已下单（2026-11-07，美术流水线，总指挥令第十一轮）。
 - 输入：`concept/ref/ART-336/`。
 - 输出：`concept/ART-336_ch8_byeglinda_v1.png`，1536×1024。通过后同路径覆盖 `Art/Narration/N8_ByeGlinda.png`。
@@ -3549,6 +3551,7 @@ Edit concept/ref/ART-336/ART-336_ref_start_ART-318_v2.png and keep Dorothy and G
 ```
 
 ### [ART-337] 第八章旁白 v3：N8_TotoUp（N-223，多萝西的脚陷进地里）
+- 状态：**通过 v1**（2026-11-07，美术流水线）：多萝西露出白袜和银鞋，鞋底平踩在地板上，有影子；其他人不动，没有屏风；脚约 y 610。已同路径覆盖 `Art/Narration/N8_TotoUp.png`。
 - 状态：已下单（2026-11-07，美术流水线，总指挥令第十一轮）。
 - 输入：`concept/ref/ART-337/`。
 - 输出：`concept/ART-337_ch8_totoup_v1.png`，1536×1024。通过后同路径覆盖 `Art/Narration/N8_TotoUp.png`。
@@ -3558,6 +3561,7 @@ Edit concept/ref/ART-337/ART-337_ref_start_ART-319_v2.png. Keep the room, the li
 ```
 
 ### [ART-338] 第八章旁白 v3：N8_HugEm（N-224，两人飘在空中）
+- 状态：**退回 v2**（2026-11-07，美术流水线）：v1 站在地上了，影子也对，但人画得太大太低：艾姆的鞋到 y 840、托托到 y 820，都在字幕底下。v2 以 v1 为输入，房子、艾姆、多萝西、托托一起缩小约 25%、往上挪：脚（包括托托和多萝西翘起的脚）全部在 y 640 以上，头顶在 y 110 以下，下面空出来的是院子的土地。其余照 v1 不动。输出 `concept/ART-338_ch8_hugem_v2.png`。
 - 状态：已下单（2026-11-07，美术流水线，总指挥令第十一轮）。
 - 输入：`concept/ref/ART-338/`。
 - 输出：`concept/ART-338_ch8_hugem_v1.png`，1536×1024。通过后同路径覆盖 `Art/Narration/N8_HugEm.png`。
