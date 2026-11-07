@@ -34,11 +34,11 @@ namespace YBR.Narrative
         /// <summary>GPT's things for the rubbish and the sweeping (ART-331..334), transparent.</summary>
         public static Texture2D Sack, Broom, Dustpan, BinBack, BinFront;
         /// <summary>
-        /// N-228's parts (Art/UI/Chores/Task): the hearth with its fire down, the fire, a log, the log pile, the copper beads lit and dark, a glint, three heaps of
-        /// rubbish. Any missing one is left out.
+        /// N-228's parts (Art/UI/Chores/Task): the hearth unlit (ART-350), its four fires from embers to blaze, the three logs, the copper beads lit and dark,
+        /// a glint, the heaps of rubbish (ART-349). Any missing one is left out.
         /// </summary>
-        public static Texture2D Hearth, Fire, Log, LogPile, BeadLit, BeadDark, Glint;
-        public static Texture2D[] Rubbish;
+        public static Texture2D Hearth, BeadLit, BeadDark, Glint;
+        public static Texture2D[] Fires, Logs, Rubbish;
         const int k_ArtW = 480, k_ArtH = 300;
 
         // The clear ding when a job is done, before the word (音效's SFX-137, a small brass bell and a glass).
@@ -59,8 +59,8 @@ namespace YBR.Narrative
         // The job's parts, one set for the job on the panel.
         Texture2D m_Grime;
         Color32[] m_GrimePixels, m_DirtyPixels;
-        RectTransform m_Cloth, m_ClothShadow, m_Broom, m_BroomShadow, m_Bag, m_Rim, m_Shine, m_Fire, m_FireGlow, m_Hearth;
-        RectTransform[] m_Logs, m_Heaps, m_Glints, m_Sparks;
+        RectTransform m_Cloth, m_ClothShadow, m_Broom, m_BroomShadow, m_Bag, m_Rim, m_Shine, m_FireGlow, m_Hearth;
+        RectTransform[] m_Logs, m_Heaps, m_Glints, m_Sparks, m_Fires;
         Image m_DustPuff;
         bool m_RimGlowOnly;
         Vector2 m_ClothWas;
@@ -464,9 +464,9 @@ namespace YBR.Narrative
             for (int i = 0; i < m_Heaps.Length; i++)
             {
                 var art = Rubbish != null && Rubbish.Length > 0 ? Rubbish[i % Rubbish.Length] : null;
-                m_Heaps[i] = Art("Rubbish", art, Vector2.zero, 150f, new Vector2(0.5f, 0.42f));
+                m_Heaps[i] = Art("Rubbish", art, Vector2.zero, 190f, new Vector2(0.5f, 0.42f));
                 if (m_Heaps[i] != null && i >= (Rubbish?.Length ?? 0))
-                    m_Heaps[i].localScale = new Vector3(-1f, 1f, 1f);       // the fourth is the first, turned over
+                    m_Heaps[i].localScale = new Vector3(-1f, 1f, 1f);       // with fewer heaps than places, the first again, turned over
             }
             m_DustPuff = Part("Dust", m_Picture, Vector2.zero, new Vector2(170f, 110f), new Color(0.75f, 0.7f, 0.62f, 0f), SoftSprite).GetComponent<Image>();
             m_BroomShadow = Art("BroomShadow", Broom, Vector2.zero, 420f, new Vector2(0.5f, 0.04f));
@@ -477,17 +477,23 @@ namespace YBR.Narrative
 
         // ---- Stoke ----
 
-        // Where the hearth's fire sits in the picture (from where ART-341's fire is in the cut hearth), and how tall the hearth is.
-        static readonly Vector2 k_FireFoot = new(0.472f, 0.1f);
-        const float k_HearthHigh = 0.98f;
+        // Where the fire sits in the picture (on the logs already in ART-350's hearth, at 420, 505 of its 829x678), and how tall the hearth is.
+        static readonly Vector2 k_FireFoot = new(0.504f, 0.27f);
+        const float k_HearthHigh = 0.86f;
+        const float k_HearthArtHigh = 678f;
+        // Each fire's foot (its pivot), as a fraction of its own picture: the flames stand on their base, the embers lie round their middle.
+        static readonly Vector2[] k_FirePivot = { new(0.5f, 0.4f), new(0.5f, 0.06f), new(0.5f, 0.05f), new(0.5f, 0.04f) };
 
         void BuildStoke()
         {
             // The hearth in the middle (N-231), its fire down to embers; the glow and the fire over its grate; the pile and three loose logs bottom left.
             m_Hearth = Art("Hearth", Hearth, PictureAt(new Vector2(0.5f, 0.48f)), m_PicH * k_HearthHigh, new Vector2(0.5f, 0.5f));
             m_FireGlow = Part("Glow", m_Picture, PictureAt(k_FireFoot + new Vector2(0f, 0.12f)), new Vector2(560f, 420f), new Color(1f, 0.55f, 0.18f, 0f), SoftSprite);
-            float scale = m_PicH * k_HearthHigh / 705f;       // the hearth was cut 705 tall from ART-341
-            m_Fire = Art("Fire", Fire, PictureAt(k_FireFoot), Fire != null ? Fire.height * scale : 0f, new Vector2(0.5f, 0.08f));
+            // The fires at the hearth's own scale, all at the one foot; the drawing crossfades between the two nearest the fire's size.
+            float scale = m_PicH * k_HearthHigh / k_HearthArtHigh;
+            m_Fires = new RectTransform[Fires?.Length ?? 0];
+            for (int i = 0; i < m_Fires.Length; i++)
+                m_Fires[i] = Art("Fire", Fires[i], PictureAt(k_FireFoot), Fires[i] != null ? Fires[i].height * scale : 0f, k_FirePivot[Mathf.Min(i, k_FirePivot.Length - 1)]);
             m_Sparks = new RectTransform[12];
             for (int i = 0; i < m_Sparks.Length; i++)
             {
@@ -495,10 +501,11 @@ namespace YBR.Narrative
                 if (m_Sparks[i] != null)
                     m_Sparks[i].GetComponent<RawImage>().color = new Color(1f, 0.7f, 0.3f, 0f);
             }
-            Art("Pile", LogPile, PictureAt(new Vector2(0.13f, 0.06f)), 300f, new Vector2(0.5f, 0f));
+            // The pile's shadow on the floor, under the logs.
+            Shadow(m_Picture, PictureAt(new Vector2(0.125f, 0.04f)), new Vector2(300f, 70f), 0.55f);
             m_Logs = new RectTransform[Ch7Stoke.Logs];
             for (int i = 0; i < m_Logs.Length; i++)
-                m_Logs[i] = Art("Log", Log, Vector2.zero, 104f, new Vector2(0.5f, 0.5f));
+                m_Logs[i] = Art("Log", Logs != null && Logs.Length > 0 ? Logs[i % Logs.Length] : null, Vector2.zero, 120f, new Vector2(0.5f, 0.5f));
         }
 
         // ---- The rubbish ----
@@ -599,14 +606,20 @@ namespace YBR.Narrative
                     }
                     break;
                 case Ch7Stoke stoke:
-                    // The fire: embers, then one size up per log, flickering on its own clock; the glow behind it with it; a burst of sparks as each log takes.
+                    // The fire: embers, then the next fire up per log (crossfaded as it grows), flickering on its own clock; the glow behind it with it; a burst
+                    // of sparks as each log takes. The embers stay under the flames.
                     float level = stoke.Fire / Ch7Stoke.Logs;
-                    float size = Mathf.Lerp(0.32f, 1f, level) * (1f + 0.22f * stoke.Flare);
-                    if (m_Fire != null)
+                    float flicker = 1f + 0.05f * Mathf.Sin(t * 7.3f) + 0.03f * Mathf.Sin(t * 13.1f + 1.3f);
+                    for (int i = 0; i < m_Fires.Length; i++)
                     {
-                        float flicker = 1f + 0.05f * Mathf.Sin(t * 7.3f) + 0.03f * Mathf.Sin(t * 13.1f + 1.3f);
-                        m_Fire.localScale = new Vector3(size * (2f - flicker) * 0.98f, size * flicker * 1.05f, 1f);
-                        m_Fire.GetComponent<RawImage>().color = new Color(1f, 1f, 1f, Mathf.Lerp(0.55f, 1f, Mathf.Clamp01(level * 2f)));
+                        if (m_Fires[i] == null)
+                            continue;
+                        float show = i == 0 ? 1f : Mathf.Clamp01(1f - Mathf.Abs(stoke.Fire - i)) + (i == m_Fires.Length - 1 && stoke.Fire > i ? 1f : 0f);
+                        show = Mathf.Clamp01(show);
+                        m_Fires[i].gameObject.SetActive(show > 0.01f);
+                        float swell = i == 0 ? 1f : (1f + 0.22f * stoke.Flare) * Mathf.Lerp(0.85f, 1f, show);
+                        m_Fires[i].localScale = i == 0 ? Vector3.one : new Vector3(swell * (2f - flicker), swell * flicker, 1f);
+                        m_Fires[i].GetComponent<RawImage>().color = new Color(1f, 1f, 1f, show);
                     }
                     m_FireGlow.GetComponent<Image>().color = new Color(1f, 0.55f, 0.18f, Mathf.Lerp(0.12f, 0.42f, level) + 0.25f * stoke.Flare);
                     m_FireGlow.localScale = Vector3.one * (0.8f + 0.4f * level + 0.2f * stoke.Flare);
@@ -640,8 +653,9 @@ namespace YBR.Narrative
                         log.SetSiblingIndex(laid ? m_Hearth != null ? m_Hearth.GetSiblingIndex() + 1 : 0 : m_Picture.childCount - 1);
                         log.GetComponent<RawImage>().color = laid ? new Color(0.62f, 0.5f, 0.44f) : Color.white;
                     }
-                    if (m_Fire != null)
-                        m_Fire.SetSiblingIndex(m_Picture.childCount - 1 - (stoke.HeldLog >= 0 ? 1 : 0));
+                    // The flames over the laid logs, under the one in the hand.
+                    for (int i = 0; i < m_Fires.Length; i++)
+                        m_Fires[i]?.SetSiblingIndex(m_Picture.childCount - 1 - (stoke.HeldLog >= 0 ? 1 : 0));
                     break;
                 case Ch7Trash trash when m_Bag != null:
                     m_Bag.anchoredPosition = PictureAt(new Vector2(trash.X, trash.Bottom));

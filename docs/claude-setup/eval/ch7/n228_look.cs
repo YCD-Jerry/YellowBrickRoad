@@ -13,9 +13,9 @@ var scrubArt = Read("m_ScrubArt"); var props = Read("m_ChoreProps"); var task = 
 YBR.Narrative.Ch7ChorePanel.ScrubDirty = scrubArt[0]; YBR.Narrative.Ch7ChorePanel.ScrubClean = scrubArt[1]; YBR.Narrative.Ch7ChorePanel.ScrubRag = scrubArt[2];
 YBR.Narrative.Ch7ChorePanel.Backdrops = Read("m_ChoreBackdrops");
 YBR.Narrative.Ch7ChorePanel.Sack = props[0]; YBR.Narrative.Ch7ChorePanel.Broom = props[1]; YBR.Narrative.Ch7ChorePanel.Dustpan = props[2]; YBR.Narrative.Ch7ChorePanel.BinBack = props[3]; YBR.Narrative.Ch7ChorePanel.BinFront = props[4];
-YBR.Narrative.Ch7ChorePanel.Hearth = task[0]; YBR.Narrative.Ch7ChorePanel.Fire = task[1]; YBR.Narrative.Ch7ChorePanel.Log = task[2]; YBR.Narrative.Ch7ChorePanel.LogPile = task[3];
-YBR.Narrative.Ch7ChorePanel.BeadLit = task[4]; YBR.Narrative.Ch7ChorePanel.BeadDark = task[5]; YBR.Narrative.Ch7ChorePanel.Glint = task[6];
-YBR.Narrative.Ch7ChorePanel.Rubbish = task.Length > 7 ? System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Skip(task, 7)) : null;
+YBR.Narrative.Ch7ChorePanel.Hearth = task[0]; YBR.Narrative.Ch7ChorePanel.Fires = task[1..5]; YBR.Narrative.Ch7ChorePanel.Logs = task[5..8];
+YBR.Narrative.Ch7ChorePanel.BeadLit = task[8]; YBR.Narrative.Ch7ChorePanel.BeadDark = task[9]; YBR.Narrative.Ch7ChorePanel.Glint = task[10];
+YBR.Narrative.Ch7ChorePanel.Rubbish = task.Length > 11 ? task[11..] : null;
 sb.Append($"task parts {System.Linq.Enumerable.Count(task, t => t != null)} of {task.Length}\n");
 var map = new System.Collections.Generic.Dictionary<string, string>();
 foreach (var l in System.IO.File.ReadAllLines("Assets/_Project/Localization/Source/Ch7.tsv")) { var c = l.Split('\t'); if (c.Length >= 3) map[c[0]] = c[1]; }

@@ -20,7 +20,7 @@ namespace YBR.Narrative
         [SerializeField] Texture2D[] m_ChoreBackdrops;
         [Tooltip("GPT's sack, broom, dustpan, bin back and bin front (ART-331..334); empty ones are drawn.")]
         [SerializeField] Texture2D[] m_ChoreProps;
-        [Tooltip("N-228's parts, in Ch7ChoreArt's order: hearth, fire, log, log pile, bead lit, bead dark, glint, then the rubbish heaps.")]
+        [Tooltip("N-228's parts, in this order: hearth, the four fires (embers to blaze), the three logs, bead lit, bead dark, glint, then the rubbish heaps.")]
         [SerializeField] Texture2D[] m_ChoreTaskArt;
 
         // N-228: a job left half done is picked up where it was (the logs laid, the patches clean, the heaps in the pan stay).
@@ -141,11 +141,14 @@ namespace YBR.Narrative
             Ch7ChorePanel.Backdrops = m_ChoreBackdrops;
             if (m_ChoreProps != null && m_ChoreProps.Length == 5)
                 (Ch7ChorePanel.Sack, Ch7ChorePanel.Broom, Ch7ChorePanel.Dustpan, Ch7ChorePanel.BinBack, Ch7ChorePanel.BinFront) = (m_ChoreProps[0], m_ChoreProps[1], m_ChoreProps[2], m_ChoreProps[3], m_ChoreProps[4]);
-            if (m_ChoreTaskArt != null && m_ChoreTaskArt.Length >= 7)
+            if (m_ChoreTaskArt != null && m_ChoreTaskArt.Length >= 11)
             {
                 var a = m_ChoreTaskArt;
-                (Ch7ChorePanel.Hearth, Ch7ChorePanel.Fire, Ch7ChorePanel.Log, Ch7ChorePanel.LogPile, Ch7ChorePanel.BeadLit, Ch7ChorePanel.BeadDark, Ch7ChorePanel.Glint) = (a[0], a[1], a[2], a[3], a[4], a[5], a[6]);
-                Ch7ChorePanel.Rubbish = a.Length > 7 ? a[7..] : null;
+                Ch7ChorePanel.Hearth = a[0];
+                Ch7ChorePanel.Fires = a[1..5];
+                Ch7ChorePanel.Logs = a[5..8];
+                (Ch7ChorePanel.BeadLit, Ch7ChorePanel.BeadDark, Ch7ChorePanel.Glint) = (a[8], a[9], a[10]);
+                Ch7ChorePanel.Rubbish = a.Length > 11 ? a[11..] : null;
             }
             if (m_ScrubArt != null && m_ScrubArt.Length == 3)
             {

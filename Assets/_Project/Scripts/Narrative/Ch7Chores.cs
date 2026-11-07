@@ -258,11 +258,11 @@ namespace YBR.Narrative
         public enum State { Pile, Held, Going, Back, Laid }
         const float k_Grab = 0.12f, k_Settle = 0.14f, k_Return = 0.28f;
         /// <summary>The grate, as a place to drop onto: generous, the whole of the hearth's floor.</summary>
-        public static readonly Rect Grate = new(0.28f, 0.1f, 0.44f, 0.42f);
+        public static readonly Rect Grate = new(0.3f, 0.12f, 0.4f, 0.32f);
         /// <summary>Where each log lies on the grate, and how it is turned (degrees).</summary>
-        public static readonly Vector3[] Slot = { new(0.44f, 0.24f, 14f), new(0.57f, 0.23f, -12f), new(0.5f, 0.3f, 3f) };
-        /// <summary>The logs ready on the pile, bottom left, each a little turned.</summary>
-        public static readonly Vector3[] Ready = { new(0.12f, 0.2f, 18f), new(0.16f, 0.3f, -8f), new(0.09f, 0.36f, 6f) };
+        public static readonly Vector3[] Slot = { new(0.45f, 0.29f, 8f), new(0.56f, 0.29f, -10f), new(0.5f, 0.33f, 2f) };
+        /// <summary>The logs ready in a small pile on the floor, bottom left: two side by side, one on them.</summary>
+        public static readonly Vector3[] Ready = { new(0.085f, 0.08f, 3f), new(0.165f, 0.08f, -4f), new(0.125f, 0.165f, 1f) };
 
         public readonly State[] Is = new State[Logs];
         public readonly Vector2[] At = new Vector2[Logs];
