@@ -337,9 +337,23 @@ namespace YBR.EditorTools
                     if (!shadow)
                         renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 }
+                var iron = Mat("Ch7_Iron", DefaultColor("Ch7_Iron"));
                 Part("Sill", 0f, 0.28f, 0.42f, stoneMaterial, true);
-                Part("Pane", 0.28f, k_MazeWallHigh - 0.46f, 0.1f, glassMaterial, false);
-                Part("Coping", k_MazeWallHigh - 0.18f, 0.18f, 0.42f, stoneMaterial, true);
+                Part("Pane", 0.28f, k_MazeWallHigh - 0.4f, 0.12f, glassMaterial, false);
+                Part("RailLow", 0.28f, 0.07f, 0.17f, iron, true);
+                Part("RailHigh", k_MazeWallHigh - 0.19f, 0.07f, 0.17f, iron, true);
+                Part("Cap", k_MazeWallHigh - 0.12f, 0.12f, 0.4f, glassMaterial, false);
+                // The frame's sides, against the posts.
+                foreach (float end in new[] { -1f, 1f })
+                {
+                    var stile = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    stile.name = "Stile";
+                    Object.DestroyImmediate(stile.GetComponent<Collider>());
+                    stile.transform.SetParent(pane.transform, false);
+                    stile.transform.localPosition = new Vector3(0f, k_MazeWallHigh * 0.5f, end * (k_MazeCell * 0.5f - 0.24f));
+                    stile.transform.localScale = new Vector3(0.17f, k_MazeWallHigh - 0.3f, 0.08f);
+                    stile.GetComponent<MeshRenderer>().sharedMaterial = iron;
+                }
                 // Two iron mullions split it into three lights: it reads as a window-wall at a glance, not as an opening.
                 foreach (float along in new[] { -k_MazeCell / 6f, k_MazeCell / 6f })
                 {
@@ -348,8 +362,8 @@ namespace YBR.EditorTools
                     Object.DestroyImmediate(bar.GetComponent<Collider>());
                     bar.transform.SetParent(pane.transform, false);
                     bar.transform.localPosition = new Vector3(0f, k_MazeWallHigh * 0.5f, along);
-                    bar.transform.localScale = new Vector3(0.14f, k_MazeWallHigh - 0.3f, 0.07f);
-                    bar.GetComponent<MeshRenderer>().sharedMaterial = Mat("Ch7_Iron", DefaultColor("Ch7_Iron"));
+                    bar.transform.localScale = new Vector3(0.15f, k_MazeWallHigh - 0.4f, 0.05f);
+                    bar.GetComponent<MeshRenderer>().sharedMaterial = iron;
                 }
                 foreach (var t in pane.GetComponentsInChildren<Transform>(true))
                     t.gameObject.layer = k_IgnoreRaycastLayer;
@@ -427,8 +441,21 @@ namespace YBR.EditorTools
             material.SetInt("_ZWrite", 0);
             material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
             material.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
-            material.SetColor("_BaseColor", new Color(0.9f, 0.78f, 0.48f, 0.38f));
-            material.SetFloat("_Smoothness", 0.93f);
+            const string picture = "Assets/_Project/Art/Graybox/Ch7_MazeGlass.png";
+            if (AssetImporter.GetAtPath(picture) is TextureImporter importer && (!importer.alphaIsTransparency || importer.wrapMode != TextureWrapMode.Clamp))
+            {
+                importer.alphaIsTransparency = true;
+                importer.wrapMode = TextureWrapMode.Clamp;
+                importer.SaveAndReimport();
+            }
+            var painted = AssetDatabase.LoadAssetAtPath<Texture2D>(picture);
+            material.SetTexture("_BaseMap", painted);
+            material.SetColor("_BaseColor", Color.white);
+            material.SetTexture("_EmissionMap", painted);
+            material.SetColor("_EmissionColor", new Color(0.2f, 0.13f, 0.04f));
+            material.EnableKeyword("_EMISSION");
+            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            material.SetFloat("_Smoothness", 0.92f);
             material.SetFloat("_Metallic", 0f);
             EditorUtility.SetDirty(material);
             return material;

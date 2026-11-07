@@ -62,6 +62,22 @@ if (panes.Count > 0)
     var mid = best.position + UnityEngine.Vector3.up * 1.3f;
     // Close: from the dais side, a little off square, the Witch's side lit; through: from behind Dorothy towards the Witch.
     Shot("glass_close", mid - bestNormal * 2.4f + best.forward * 1.0f + UnityEngine.Vector3.up * 0.4f, mid);
+    // The player's view (the maze camera is high and behind her): Dorothy behind the glass, the Witch turned to her, her eye beam through the pane onto Dorothy.
+    var boss = UnityEngine.Object.FindFirstObjectByType<YBR.Gameplay.WitchBoss>(UnityEngine.FindObjectsInactive.Include);
+    if (boss != null)
+    {
+        var bs = new UnityEditor.SerializedObject(boss);
+        var beam = (UnityEngine.Transform)bs.FindProperty("m_Beam").objectReferenceValue;
+        float eyeHigh = bs.FindProperty("m_EyeHeight").floatValue;
+        witch.rotation = UnityEngine.Quaternion.LookRotation(Flat(stand - witch.position));
+        var from = witch.position + UnityEngine.Vector3.up * eyeHigh;
+        var to = stand + UnityEngine.Vector3.up * 0.9f;
+        beam.gameObject.SetActive(true);
+        beam.SetPositionAndRotation(from, UnityEngine.Quaternion.LookRotation(to - from));
+        beam.localScale = new UnityEngine.Vector3(0.32f, 0.19f, (to - from).magnitude);
+        sb.Append($"beam from {from} to {to}\n");
+    }
+    Shot("glass_player", stand + bestNormal * 2.4f + UnityEngine.Vector3.up * 5.2f, (stand + witch.position) * 0.5f + UnityEngine.Vector3.up * 0.5f);
     Shot("glass_through", stand + bestNormal * 0.45f + UnityEngine.Vector3.up * 1.75f, eye);
 }
 Shot("glass_top", top + UnityEngine.Vector3.up * 26f + UnityEngine.Vector3.back * 0.01f, top);
