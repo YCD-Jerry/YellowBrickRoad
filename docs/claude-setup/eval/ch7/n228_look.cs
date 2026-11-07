@@ -22,7 +22,9 @@ foreach (var l in System.IO.File.ReadAllLines("Assets/_Project/Localization/Sour
 var go = new UnityEngine.GameObject("ShotCam"); var cam = go.AddComponent<UnityEngine.Camera>(); cam.enabled = false;
 cam.transform.position = new UnityEngine.Vector3(0f, -500f, 0f); cam.clearFlags = UnityEngine.CameraClearFlags.SolidColor; cam.backgroundColor = UnityEngine.Color.black;
 var rt = new UnityEngine.RenderTexture(1920, 1080, 24); var picture = new UnityEngine.Texture2D(1920, 1080, UnityEngine.TextureFormat.RGB24, false);
-var font = UnityEngine.Object.FindFirstObjectByType<TMPro.TMP_Text>(UnityEngine.FindObjectsInactive.Include).font;
+// The HUD's own font, as the director gives the panel (any other TMP text in the scene may be a different face).
+var font = UnityEngine.Object.FindFirstObjectByType<YBR.UI.Hud>(UnityEngine.FindObjectsInactive.Include).GetComponentInChildren<TMPro.TMP_Text>(true).font;
+sb.Append($"font {font.name}\n");
 var panel = YBR.Narrative.Ch7ChorePanel.Create(font, 0);
 var canvas = panel.GetComponent<UnityEngine.Canvas>(); canvas.renderMode = UnityEngine.RenderMode.ScreenSpaceCamera; canvas.worldCamera = cam; canvas.planeDistance = 1f;
 UnityEngine.Localization.LocalizedString L(string key) => new UnityEngine.Localization.LocalizedString("Ch7", key);

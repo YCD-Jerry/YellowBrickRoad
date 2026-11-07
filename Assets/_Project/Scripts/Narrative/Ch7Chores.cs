@@ -196,7 +196,7 @@ namespace YBR.Narrative
         {
             // Across the left of the floor, never in a corner the broom can't get behind; a little different each day.
             var random = new System.Random(seed);
-            var places = new[] { new Vector2(0.18f, 0.7f), new Vector2(0.12f, 0.44f), new Vector2(0.3f, 0.22f), new Vector2(0.36f, 0.56f) };
+            var places = new[] { new Vector2(0.15f, 0.75f), new Vector2(0.13f, 0.42f), new Vector2(0.34f, 0.17f), new Vector2(0.39f, 0.6f) };
             for (int i = 0; i < Count; i++)
                 Heap[i] = places[i] + new Vector2((float)random.NextDouble() - 0.5f, (float)random.NextDouble() - 0.5f) * 0.06f;
         }
@@ -258,11 +258,11 @@ namespace YBR.Narrative
         public enum State { Pile, Held, Going, Back, Laid }
         const float k_Grab = 0.12f, k_Settle = 0.14f, k_Return = 0.28f;
         /// <summary>The grate, as a place to drop onto: generous, the whole of the hearth's floor.</summary>
-        public static readonly Rect Grate = new(0.3f, 0.12f, 0.4f, 0.32f);
+        public static readonly Rect Grate = new(0.27f, 0.07f, 0.46f, 0.3f);
         /// <summary>Where each log lies on the grate, and how it is turned (degrees).</summary>
-        public static readonly Vector3[] Slot = { new(0.45f, 0.29f, 8f), new(0.56f, 0.29f, -10f), new(0.5f, 0.33f, 2f) };
+        public static readonly Vector3[] Slot = { new(0.445f, 0.25f, 28f), new(0.565f, 0.25f, -28f), new(0.505f, 0.29f, 2f) };       // crossed, the third on top
         /// <summary>The logs ready in a small pile on the floor, bottom left: two side by side, one on them.</summary>
-        public static readonly Vector3[] Ready = { new(0.085f, 0.08f, 3f), new(0.165f, 0.08f, -4f), new(0.125f, 0.165f, 1f) };
+        public static readonly Vector3[] Ready = { new(0.075f, 0.07f, 3f), new(0.175f, 0.065f, -4f), new(0.125f, 0.15f, 1f) };
 
         public readonly State[] Is = new State[Logs];
         public readonly Vector2[] At = new Vector2[Logs];
