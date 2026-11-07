@@ -38,6 +38,8 @@ namespace YBR.Narrative
         const int k_BreadHearts = 2;
 
         bool m_WitchFight, m_Thrown, m_PailFull, m_ShoesGiven;
+        // N-232: what the fight's marker is on now (the well, then the Witch); null for none.
+        Transform m_FightMark;
         float m_Drawn;
         string m_Shown;
         Ch7Choice m_Choice;
@@ -116,6 +118,8 @@ namespace YBR.Narrative
             yield return m_Hud.FadeTo(1f, 0.5f);
             PutAtTheMaze();
             yield return m_Hud.FadeTo(0f, 0.5f);
+            // N-236: the rise is shown whole, from the maze camera (high, looking in) so the far walls are seen coming up first and closing in.
+            MazeView(true);
             m_CameraFx.Shake(0.03f, Ch7Maze.RiseSeconds);
             yield return m_Maze.Rise(true);
             m_Hud.ShowTutorial(L("ch7_tut_maze"));
@@ -173,10 +177,10 @@ namespace YBR.Narrative
             }
             SkipHint.Disarm();
             m_Hud.ClearObjective();
+            FightMark(null);
             // N-216: the maze's line (her dais, the barrel, the walls) is the fight's: it goes when the fight does.
             m_Hud.HideTutorial();
             m_Hearts.Hide();
-            MazeView(false);
             if (skipped)
             {
                 // Passed: in a blink she stands on the dais, an arm and a half from the Witch (no maze wall there), for the melting to play where it should.
@@ -312,6 +316,19 @@ namespace YBR.Narrative
                 AudioDirector.PlayFlat("SFX-105", 0.9f);
             }
             ShowWitchObjective(water, nearWitch, PlanarDistance(her, m_Maze.Water.position));
+            FightMark(water ? m_Witch : !m_ShoesGiven && m_DrawSpot != null ? m_DrawSpot.transform : null);
+        }
+
+        /// <summary>N-232: she kept the shoes, so she goes to the yard's well for water first (the marker on the well), then to the Witch (on her).</summary>
+        void FightMark(Transform on)
+        {
+            if (on == m_FightMark)
+                return;
+            if (m_FightMark != null)
+                Unmark(m_FightMark);
+            m_FightMark = on;
+            if (on != null)
+                Mark(on);
         }
 
         // N-216: within this of the barrel she is at the maze's far end already: the objective says so instead of sending her through the maze.
@@ -321,6 +338,7 @@ namespace YBR.Narrative
         {
             string line = water ? (nearWitch ? "ch7_obj_throw" : "ch7_obj_go_throw")
                 : m_Drawn > 0f ? "ch7_obj_filling"
+                : !m_ShoesGiven && toBarrel > k_BarrelInSight ? "ch7_obj_well_first"
                 : toBarrel <= k_FillReach ? "ch7_obj_at_barrel"
                 : toBarrel <= k_BarrelInSight ? "ch7_obj_barrel_close"
                 : "ch7_obj_barrel";
@@ -399,6 +417,8 @@ namespace YBR.Narrative
             // Her spell goes with her: the walls sink back into the stones.
             m_CameraFx.Shake(0.02f, Ch7Maze.SinkSeconds);
             yield return m_Maze.Rise(false);
+            // The walls are down (seen whole from the maze camera, from her outwards): the camera back as it was.
+            MazeView(false);
             yield return new WaitForSeconds(0.4f);
             SetPlayerControl(true);
             m_PickShoe.transform.position = m_Puddle.transform.position + Vector3.up * 0.3f;

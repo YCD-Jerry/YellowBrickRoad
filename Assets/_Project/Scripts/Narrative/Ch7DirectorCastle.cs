@@ -52,6 +52,8 @@ namespace YBR.Narrative
         [SerializeField] GameObject m_CageDoor;
         [SerializeField] GameObject m_CageLock;
         [SerializeField] GameObject m_WitchCap;
+        [Tooltip("N-238: the pages for the Monkeys coming at the charm and flying them to the Emerald City; empty, N7_Lost stands in.")]
+        [SerializeField] Texture2D m_MonkeysComeArt, m_FlyArt;
         [SerializeField] GameObject[] m_Gifts;
         [SerializeField] GameObject m_OldAxe;
         [SerializeField] Transform[] m_YardWinkies;
@@ -73,7 +75,9 @@ namespace YBR.Narrative
 
         public static readonly Vector3 k_MonkeyStand = new(-60f, 0f, 0f);
         public static readonly Vector3 k_RockSide = new(-76.5f, 0f, -10.5f);
-        public static readonly Vector3 k_TreeAt = new(-74f, 0f, 14f);
+        // N-237: the tree is in the castle's yard, in the open corner west of the kitchen (it falls west, onto where the maze sinks); the Monkeys fly the
+        // Scarecrow here as they fly the Lion.
+        public static readonly Vector3 k_TreeAt = new(-217f, 0f, 10f);
         public static readonly Vector3 k_CastleGate = new(-192f, 0f, 0f);
         public static readonly Vector3 k_Cage = new(-199f, 0f, -11f);
         public static readonly Vector3 k_KitchenDoor = new(-205f, 0f, 3.2f);
@@ -595,12 +599,14 @@ namespace YBR.Narrative
             m_Hats.Wear(true);
             yield return Monologue((Dorothy, L("ch7_dor_cap")));
             yield return m_Hud.FadeTo(1f, 0.8f);
-            yield return m_Hud.ShowNarration(null, new[] { L("ch7_page_lost"), L("ch7_page_lining") }, new[] { m_LostArt, null });
-            yield return Monologue((Dorothy, L("ch7_dor_chant")));
+            // N-238: every page has a picture and the charm is read as a page, so the screen is not black and empty between them (the charm was a line
+            // spoken on black, then two pages with no picture). The wings come between the charm and the Monkeys' page.
+            yield return m_Hud.ShowNarration(null, new[] { L("ch7_page_lost"), L("ch7_page_lining"), L("ch7_dor_chant") }, new[] { m_LostArt, m_LostArt, m_LostArt });
+            // N-201: no King's story (Gayelette and Quelala are cut); the Monkeys come at the charm and she has them fly everyone home.
             AudioDirector.PlayFlat("SFX-98", 0.8f);
             AudioDirector.PlayFlat("SFX-95", 0.6f);
-            // N-201: no King's story (Gayelette and Quelala are cut); the Monkeys come at the charm and she has them fly everyone home.
-            yield return m_Hud.ShowNarration(null, L("ch7_page_monkeys_come"), L("ch7_page_fly"));
+            yield return m_Hud.ShowNarration(null, new[] { L("ch7_page_monkeys_come"), L("ch7_page_fly") },
+                new[] { m_MonkeysComeArt != null ? m_MonkeysComeArt : m_LostArt, m_FlyArt != null ? m_FlyArt : m_LostArt });
         }
     }
 

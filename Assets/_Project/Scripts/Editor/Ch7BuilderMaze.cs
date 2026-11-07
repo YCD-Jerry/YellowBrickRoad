@@ -244,11 +244,11 @@ namespace YBR.EditorTools
                 return piece;
             }
             // N-217: a few inner walls round the dais are glass: as solid as stone to walk into, but her eye and her green bolt go through them, so hiding behind one
-            // doesn't help. One to each sixth of the circle round her, the inner wall there nearest 7 m from her (not the dais's own square).
+            // doesn't help. N-235: one to each twelfth of the circle round her, the inner wall there nearest 7 m from her (not the dais's own square).
             var glass = new HashSet<(bool, int, int)>();
             var daisMiddle = new Vector2(k_CastleWestEnd + (di + room * 0.5f) * k_MazeCell, -14f + (dj + room * 0.5f) * k_MazeCell);
-            var bestGlass = new (bool, int, int)?[6];
-            var bestOff = new float[6];
+            var bestGlass = new (bool, int, int)?[12];
+            var bestOff = new float[12];
             // The walls and posts as flat shapes: a wall is a segment 0.5 m thick, a post a 0.3 m circle at each end of a wall.
             var segments = new List<(Vector2, Vector2, bool, int, int)>();
             for (int i = 0; i <= nx; i++)
@@ -294,7 +294,7 @@ namespace YBR.EditorTools
                 // Square enough to her that the pane, not its end posts, is what she looks through.
                 if (Mathf.Abs(Vector2.Dot(off.normalized, across)) < 0.6f || !OnlyThis(alongZ, i, j, middle, middle + across * 0.8f))
                     return;
-                int sector = Mathf.Clamp(Mathf.FloorToInt((Mathf.Atan2(off.y, off.x) * Mathf.Rad2Deg + 180f) / 60f), 0, 5);
+                int sector = Mathf.Clamp(Mathf.FloorToInt((Mathf.Atan2(off.y, off.x) * Mathf.Rad2Deg + 180f) / 30f), 0, 11);
                 float miss = Mathf.Abs(far - 7f);
                 if (bestGlass[sector] == null || miss < bestOff[sector])
                 {

@@ -94,9 +94,16 @@ namespace YBR.Narrative
                 {
                     SetPlayerControl(false);
                     yield return Face(m_Player.transform, which.transform.position, 0.25f);
+                    // N-229: the job has the screen: no objective line or markers over its title, the skip hint in the corner Leave doesn't use.
+                    m_Hud.ClearObjective();
+                    m_Hud.Markers.gameObject.SetActive(false);
+                    SkipHint.Corner(true);
                     SkipHint.Arm(k_SkipJobHintAfter);
                     yield return PlayJob(which, finished => done = finished);
                     SkipHint.Disarm();
+                    SkipHint.Corner(false);
+                    m_Hud.Markers.gameObject.SetActive(true);
+                    ShowCount();
                     SetPlayerControl(true);
                 }
                 if (!done)

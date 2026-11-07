@@ -550,19 +550,16 @@ namespace YBR.EditorTools
             var bar = Box("BarGlow", castle, new Vector3(-205f, 0.03f, 0f), new Vector3(0.05f, 0.02f, 7f), "Ch7_Glow", false);
             bar.layer = k_IgnoreRaycastLayer;
             bar.SetActive(false);
-            var beam = new GameObject("EyeBeam") { layer = k_IgnoreRaycastLayer };
-            beam.transform.SetParent(castle);
-            var beamBox = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            Object.DestroyImmediate(beamBox.GetComponent<Collider>());
-            beamBox.name = "Light";
-            beamBox.layer = k_IgnoreRaycastLayer;
-            beamBox.transform.SetParent(beam.transform, false);
-            beamBox.transform.localPosition = new Vector3(0f, 0f, 0.5f);       // pivot at the eye, length along +z
-            beamBox.GetComponent<Renderer>().sharedMaterial = Mat("Ch7_Glow", Color.white);
-            beam.SetActive(false);
+            var beam = Ch7EyeBeam(castle, out var beamSpot);
             var boss = witch.gameObject.AddComponent<WitchBoss>();
             Set(boss, "m_Bar", bar.transform);
             Set(boss, "m_Beam", beam.transform);
+            Set(boss, "m_BeamSpot", beamSpot.transform);
+            // N-234: her good eye (the one with a pupil, on her left), on her head bone so it turns with her head; measured on the model's face.
+            var goodEye = new GameObject("GoodEye").transform;
+            goodEye.SetParent(witchHead, false);
+            goodEye.localPosition = new Vector3(-0.034f, 0.0833f, -0.0318f);
+            Set(boss, "m_Eye", goodEye);
             Set(boss, "m_Umbrella", umbrella);
             // Her bolt (N-195): a green glow, no collider, ignored by rays.
             var boltGlow = Mat("Ch7_BoltGlow", new Color(0.2f, 0.9f, 0.35f));
@@ -610,6 +607,9 @@ namespace YBR.EditorTools
             Set(director, "m_EyeArt", Page("N7_Eye"));
             Set(director, "m_SmithArt", Page("N7_Smith"));
             Set(director, "m_LostArt", Page("N7_Lost"));
+            // N-238: GPT's pages for the Monkeys coming and the flight; until they come, the director shows N7_Lost for them.
+            Set(director, "m_MonkeysComeArt", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Narration/N7_MonkeysCome.png"));
+            Set(director, "m_FlyArt", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Narration/N7_Fly.png"));
             SetArray(director, "m_KingArt", Enumerable.Range(1, 4).Select(i => (Object)Page($"N7_Monkey_{i}")).ToArray());
 
             // The water she melts into: a round sheet that spreads (the director scales it), not a slab.
@@ -713,6 +713,12 @@ namespace YBR.EditorTools
             // so the branch with the clothes on it, at +x, ends on top. Solid: the stump, and the trunk while it stands; the leaves not.
             var treeModel = Ch7Model("Tree/SM_TallTree", far);
             treeModel.transform.position = Ch7Director.k_TreeAt;
+            // N-237: it grows out of earth, not out of the flagstones: a round pit of dark soil round the trunk, its rim a little higher. Not solid (flat).
+            Mat("Ch7_Soil", new Color(0.3f, 0.21f, 0.13f));
+            Mat("Ch7_SoilRim", new Color(0.4f, 0.3f, 0.19f));
+            var pit = Ch7Round("TreePit", far, Ch7Director.k_TreeAt + Vector3.up * 0.045f, 2.6f, 0.03f, "Ch7_Soil");
+            var rim = Ch7Round("TreePitRim", far, Ch7Director.k_TreeAt + Vector3.up * 0.04f, 2.9f, 0.05f, "Ch7_SoilRim");
+            pit.layer = rim.layer = k_IgnoreRaycastLayer;
             PrefabUtility.UnpackPrefabInstance(treeModel, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
             var stump = treeModel.transform.Find("Stump");
             stump.gameObject.layer = 0;

@@ -11,7 +11,7 @@ namespace YBR.Narrative
     /// </summary>
     public class Ch7Maze : MonoBehaviour
     {
-        public const float Depth = 3f, RiseSeconds = 2.6f, SinkSeconds = 1.8f, Spread = 0.55f;
+        public const float Depth = 3f, RiseSeconds = 3.4f, SinkSeconds = 3f, Spread = 0.62f;
 
         [SerializeField] Transform[] m_Pieces;
         [Tooltip("Each piece's wait, 0 by the dais to 1 at the far edge.")]
@@ -46,7 +46,8 @@ namespace YBR.Narrative
         {
             for (int i = 0; i < m_Pieces.Length; i++)
             {
-                float own = Mathf.Clamp01((k - m_Delay[i] * Spread) / (1f - Spread));
+                // N-236: the far walls first as it rises, so it closes in on her; sinking (k falling) the same order runs backwards, from the Witch outwards.
+                float own = Mathf.Clamp01((k - (1f - m_Delay[i]) * Spread) / (1f - Spread));
                 float eased = 1f - Mathf.Pow(1f - own, 3f);
                 var piece = m_Pieces[i];
                 var at = piece.localPosition;

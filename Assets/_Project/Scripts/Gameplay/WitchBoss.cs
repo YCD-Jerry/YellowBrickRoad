@@ -27,6 +27,10 @@ namespace YBR.Gameplay
         [SerializeField] Transform m_Beam;
         [SerializeField] Transform m_Umbrella;
         [SerializeField] float m_EyeHeight = 1.05f;
+        [Tooltip("N-234: her one good eye, on her head bone: the beam starts here and turns with her head. Empty: m_EyeHeight above her feet.")]
+        [SerializeField] Transform m_Eye;
+        [Tooltip("N-234: the pale spot (and its small light) where the beam lands.")]
+        [SerializeField] Transform m_BeamSpot;
         [Tooltip("The bolt's glow (N-195): it flies from her hand.")]
         [SerializeField] Transform m_Bolt;
 
@@ -76,6 +80,8 @@ namespace YBR.Gameplay
                 m_Bar.gameObject.SetActive(false);
             if (m_Beam != null)
                 m_Beam.gameObject.SetActive(false);
+            if (m_BeamSpot != null)
+                m_BeamSpot.gameObject.SetActive(false);
             if (m_Bolt != null)
                 m_Bolt.gameObject.SetActive(false);
             if (m_Ready)
@@ -89,6 +95,8 @@ namespace YBR.Gameplay
             m_Struck = false;
             m_Bar.gameObject.SetActive(false);
             m_Beam.gameObject.SetActive(false);
+            if (m_BeamSpot != null)
+                m_BeamSpot.gameObject.SetActive(false);
             if (m_Bolt != null)
                 m_Bolt.gameObject.SetActive(false);
             m_Umbrella.SetLocalPositionAndRotation(m_UmbrellaRest, m_UmbrellaTurn);
@@ -178,7 +186,7 @@ namespace YBR.Gameplay
         // out (or in, under it) during the warning gets her clear.
         void TickEye()
         {
-            var eye = transform.position + Vector3.up * m_EyeHeight;
+            var eye = Eye;
             float yaw = m_T < k_EyeWarning
                 ? m_AimYaw - k_EyeArc
                 : Mathf.Lerp(m_AimYaw - k_EyeArc, m_AimYaw + k_EyeArc, Mathf.Clamp01((m_T - k_EyeWarning) / k_EyeSweep));
@@ -187,14 +195,8 @@ namespace YBR.Gameplay
             // To the floor a step past the aimed distance.
             float floor = m_Target.position.y, drop = Mathf.Max(0.3f, eye.y - floor);
             var way = (flat * (m_EyeDistance + k_EyePast) + Vector3.down * drop).normalized;
-            float length = k_EyeReach;
-            if (Physics.Raycast(eye, way, out var hit, k_EyeReach, k_NotFigures, QueryTriggerInteraction.Ignore))
-                length = hit.distance;
-            m_Beam.gameObject.SetActive(true);
-            m_Beam.SetPositionAndRotation(eye, Quaternion.LookRotation(way));
             // A thin thread while it warns, the full beam once it moves.
-            float wide = m_T < k_EyeWarning ? 0.04f : 0.32f;
-            m_Beam.localScale = new Vector3(wide, wide * 0.6f, length);
+            float length = ShowBeam(eye, way, m_T < k_EyeWarning ? 0.04f : 0.32f, Camera.main);
             if (m_T >= k_EyeWarning && !m_Struck && BodyNear(eye, eye + way * length, k_EyeHits))
             {
                 m_Struck = true;
@@ -202,6 +204,36 @@ namespace YBR.Gameplay
             }
             if (m_T >= k_EyeWarning + k_EyeSweep)
                 Enter(Move.Rest);
+        }
+
+        /// <summary>Where the beam starts: her good eye (N-234), or her eye height above her feet if the rig has none.</summary>
+        public Vector3 Eye => m_Eye != null ? m_Eye.position : transform.position + Vector3.up * m_EyeHeight;
+
+        /// <summary>
+        /// N-234: lays the beam from <paramref name="eye"/> along <paramref name="way"/> to the first thing it meets (walls stop it, glass and figures don't):
+        /// the ribbon of light turned flat to <paramref name="view"/> so it reads as a shaft from every side, and the spot where it lands. Returns its length.
+        /// </summary>
+        public float ShowBeam(Vector3 eye, Vector3 way, float wide, Camera view)
+        {
+            float length = k_EyeReach;
+            bool landed = Physics.Raycast(eye, way, out var hit, k_EyeReach, k_NotFigures, QueryTriggerInteraction.Ignore);
+            if (landed)
+                length = hit.distance;
+            var toView = view != null ? view.transform.position - (eye + way * (length * 0.5f)) : Vector3.up;
+            var facing = Vector3.ProjectOnPlane(toView, way);
+            m_Beam.gameObject.SetActive(true);
+            m_Beam.SetPositionAndRotation(eye, Quaternion.LookRotation(way, facing.sqrMagnitude > 1e-4f ? facing : Vector3.up));
+            m_Beam.localScale = new Vector3(wide, 1f, length);
+            if (m_BeamSpot != null)
+            {
+                m_BeamSpot.gameObject.SetActive(landed);
+                if (landed)
+                {
+                    m_BeamSpot.SetPositionAndRotation(hit.point + hit.normal * 0.02f, Quaternion.FromToRotation(Vector3.back, hit.normal));
+                    m_BeamSpot.localScale = Vector3.one * Mathf.Max(0.25f, wide * 3.2f);
+                }
+            }
+            return length;
         }
 
         /// <summary>Whether a segment comes within <paramref name="radius"/> of Dorothy's body (a line from her shins to her head).</summary>

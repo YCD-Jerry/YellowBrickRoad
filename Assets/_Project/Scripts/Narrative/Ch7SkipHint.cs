@@ -17,6 +17,8 @@ namespace YBR.Narrative
         const float k_Fade = 0.6f;
 
         CanvasGroup m_Group;
+        RectTransform m_Words;
+        TextMeshProUGUI m_Text;
         float m_ShowAt = float.PositiveInfinity;
 
         public static Ch7SkipHint Create(TMP_FontAsset font, int sortingOrder, LocalizedString words)
@@ -47,6 +49,8 @@ namespace YBR.Narrative
             text.raycastTarget = false;
             StoryLayout.AddShadow(text);
             rect.gameObject.AddComponent<LocalizedTMP>().Set(words);
+            hint.m_Words = rect;
+            hint.m_Text = text;
             return hint;
         }
 
@@ -56,6 +60,17 @@ namespace YBR.Narrative
         public void ShowNow() => m_ShowAt = Time.unscaledTime;
 
         public void Disarm() => m_ShowAt = float.PositiveInfinity;
+
+        /// <summary>
+        /// N-229: in the bottom-left corner instead (48 in, on the same baseline), while a job screen is open: its "Leave" has the bottom-right corner.
+        /// </summary>
+        public void Corner(bool left)
+        {
+            var corner = new Vector2(left ? 0f : 1f, 0f);
+            m_Words.anchorMin = m_Words.anchorMax = m_Words.pivot = corner;
+            m_Words.anchoredPosition = new Vector2(left ? 48f : -48f, 48f);
+            m_Text.alignment = left ? TextAlignmentOptions.BottomLeft : TextAlignmentOptions.BottomRight;
+        }
 
         void Update()
         {
