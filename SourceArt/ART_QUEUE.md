@@ -3597,6 +3597,7 @@ Sunny yellow country of the West: a dirt road through yellow meadows with flower
 ```
 
 ### [ART-341..344] 第七章做工 N-228：四张整屏效果图（先出这四张，审过再出 345–348）
+- 状态：345 **并入 350**（2026-11-07）。346（锅污渍贴花、高光）、348（圆点、完成标记）照旧，等第七章说下单再下。342 不出 v2：效果图只定版式，游戏里用的锅是 ART-321/322。
 - 状态：343 **通过 v2**（2026-11-07，美术流水线）：灰堆换成枯叶、纸团、碎布、木屑，簸箕开口朝左。四张效果图都定了，345–348 的素材表照它们做（灰堆改由 349，炉膛和火改由 350）。
 - 状态：**美术流水线审**（2026-11-07）：341 添柴、342 擦锅、344 倒垃圾通过，交第七章和总指挥定稿。342 的锅和 ART-321 同形：提梁、口沿都一样。**343 退回 v2**：v1 是在 N-230 改单之前画的，地上还是灰堆；按改过的提示词，灰堆换成真垃圾（枯叶、纸团、碎布、木屑），扫帚、簸箕、构图照 v1。输出 `concept/ART-343_ch7_task_sweep_v2.png`。
 - 状态：343 改了一处（2026-11-07，美术流水线，N-230）：地上的灰堆换成真的垃圾（枯叶、纸团、碎布、木屑），不要灰色的灰。
@@ -3657,13 +3658,14 @@ A transparent PNG asset sheet (real alpha, nothing but the items on it, no floor
 ```
 
 ### [ART-350] 第七章做工：添柴用的火炉正面 2D 图，火分四档（N-231）
+- 状态：加了三根柴（2026-11-07，第七章要的）：ART-345 并入这张，左下三根各不相同的带皮劈柴，各自分开 64 px。
 - 状态：已下单（2026-11-07，美术流水线，总指挥令第十二轮）。排在 ART-340、341–344 后面。
 - 原话：用户：「那个天（添）火的话，中间可以有一个，就把火炉的那个 2D 形象放在中间。」
 - 输入（`concept/ref/ART-350/`）：`_ref_hearth_in_game.png` 是游戏里的炉膛（石头炉口、吊锅、柴），`_ref_screen_now.png` 是现在的添柴界面。
 - 输出：`concept/ART-350_ch7_stove_v1.png`，1536×1024，透明底。通过后本地切开，交第七章。
 
 ```text
-Two things in one 1536x1024 transparent PNG (real alpha, no background, no text), with at least 64 px of empty space between them. LEFT, about 760 px wide: the Witch's kitchen hearth seen straight on from the front, as in concept/ref/ART-350/ART-350_ref_hearth_in_game.png: an open stone fireplace with a sandstone surround, an iron grate inside with two split logs lying on it, the copper pot of concept/ART-321_ch7_pot_clean_v1.png hanging above on its iron hook; the fire is OUT (cold logs, a little grey ash), and the inside of the fireplace is dark. RIGHT, stacked one above the other, four separate flames on their own (no logs, no grate), each to sit on those logs, the same width as the logs (about 300 px): 1 embers only, a low red glow with a few sparks; 2 a small fire; 3 a medium lively fire; 4 a big roaring fire with many rising sparks. Flames warm orange and yellow, soft at the edges but with no wide haze of half-transparent pixels round them. Rendering exactly like concept/ART-321_ch7_pot_clean_v1.png and the game: a crisp high-resolution version of the game's soft 3D render, warm light from the upper left, no watercolour paper, no outlines, no cartoon flat colour, no more saturated than the game. L. Frank Baum's 1900 book, not the 1939 film.
+Two things in one 1536x1024 transparent PNG (real alpha, no background, no text), with at least 64 px of empty space between them. LEFT, about 760 px wide: the Witch's kitchen hearth seen straight on from the front, as in concept/ref/ART-350/ART-350_ref_hearth_in_game.png: an open stone fireplace with a sandstone surround, an iron grate inside with two split logs lying on it, the copper pot of concept/ART-321_ch7_pot_clean_v1.png hanging above on its iron hook; the fire is OUT (cold logs, a little grey ash), and the inside of the fireplace is dark. RIGHT, stacked one above the other, four separate flames on their own (no logs, no grate), each to sit on those logs, the same width as the logs (about 300 px): 1 embers only, a low red glow with a few sparks; 2 a small fire; 3 a medium lively fire; 4 a big roaring fire with many rising sparks. BOTTOM LEFT, below the hearth, three separate split logs of firewood with bark, each different (one thick, one thin, one knotty), each about 260 px long, lying flat, at least 64 px apart from each other and from everything else. Flames warm orange and yellow, soft at the edges but with no wide haze of half-transparent pixels round them. Rendering exactly like concept/ART-321_ch7_pot_clean_v1.png and the game: a crisp high-resolution version of the game's soft 3D render, warm light from the upper left, no watercolour paper, no outlines, no cartoon flat colour, no more saturated than the game. L. Frank Baum's 1900 book, not the 1939 film.
 ```
 
 ### [ART-351] 字图：第二天 / The Next Day（N-241）
