@@ -836,6 +836,70 @@ MonoBehaviour:
     m_Localized: 'The Witch: gave her the silver shoes, and got a spell for them.'
     m_Metadata:
       m_Items: []
+  - m_Id: 5417776888930304
+    m_Localized: "Prologue \xB7 Behind the barn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5417776989593600
+    m_Localized: "Chapter One \xB7 Behind the fallen house"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5417776989593601
+    m_Localized: "Chapter Two \xB7 In the cornfield"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5417776989593602
+    m_Localized: "Chapter Three \xB7 On the chopping stump by the cottage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5417776989593603
+    m_Localized: "Chapter Four \xB7 Among the roots of the great tree"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5417776989593604
+    m_Localized: "Chapter Five \xB7 In a thin patch of the poppy field"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5417776989593605
+    m_Localized: "Chapter Six \xB7 Behind the hat cart in the Emerald City street"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5417776989593606
+    m_Localized: "Chapter Six \xB7 Behind Oz's screen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5417776989593607
+    m_Localized: Not yet found in the Prologue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5417776989593608
+    m_Localized: Not yet found in Chapter One
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5417776989593609
+    m_Localized: Not yet found in Chapter Two
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5417776989593610
+    m_Localized: Not yet found in Chapter Three
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5417776989593611
+    m_Localized: Not yet found in Chapter Four
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5417776989593612
+    m_Localized: Not yet found in Chapter Five
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5417776989593613
+    m_Localized: Not yet found in Chapter Six
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5417776989593614
+    m_Localized: Not yet found in Chapter Six
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

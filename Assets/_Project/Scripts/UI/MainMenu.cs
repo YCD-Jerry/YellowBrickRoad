@@ -333,19 +333,32 @@ namespace YBR.UI
                 row.SetParent(page, false);
                 row.anchorMin = row.anchorMax = new Vector2(0.5f, 1f);
                 row.sizeDelta = new Vector2(1700f, 70f);
-                row.anchoredPosition = new Vector2(0f, -940f);
-                const float step = 84f;
                 for (int i = 0; i < total; i++)
                 {
                     var stone = Stone(row, Vector2.zero);
                     stone.anchorMin = stone.anchorMax = new Vector2(0.5f, 0.5f);
-                    stone.anchoredPosition = new Vector2((i - (total - 1) / 2f) * step, 0f);
                     stone.name = "Stone " + i;
                     stone.gameObject.AddComponent<CanvasGroup>();
+                    // A hit area a little larger than the stone, for the hint over it (N-218).
+                    var hit = new GameObject("Hit", typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
+                    hit.SetParent(stone, false);
+                    hit.anchorMin = hit.anchorMax = hit.pivot = new Vector2(0.5f, 0.5f);
+                    hit.sizeDelta = new Vector2(76f, 66f);
+                    hit.GetComponent<Image>().color = Color.clear;
                 }
             }
+            // Its line and pitch are MenuLayout.json's (N-215), read each time the page is shown.
+            var grid = MenuLayoutData.Load()?.grid ?? new MenuAchievementsGrid();
+            row.anchoredPosition = new Vector2(0f, -grid.stonesY);
+            for (int i = 0; i < total && i < row.childCount; i++)
+                ((RectTransform)row.GetChild(i)).anchoredPosition = new Vector2((i - (total - 1) / 2f) * grid.stonesStep, 0f);
+            var tip = ((RectTransform)m_Achievements.transform).Find("EmeraldTip")?.GetComponent<EmeraldTipPanel>();
+            if (tip == null && m_AchievementCount != null)
+                tip = EmeraldTipPanel.Create((RectTransform)m_Achievements.transform, m_AchievementCount.Text.font);
             for (int i = 0; i < total && i < row.childCount; i++)
             {
+                var hover = row.GetChild(i).GetComponent<EmeraldStoneHover>() ?? row.GetChild(i).gameObject.AddComponent<EmeraldStoneHover>();
+                hover.Setup(tip, i);
                 bool has = Emeralds.IsFound(Emeralds.Hidden[i]);
                 row.GetChild(i).GetComponent<CanvasGroup>().alpha = has ? 1f : 0.2f;
             }
@@ -357,7 +370,13 @@ namespace YBR.UI
             if (m_AchievementsBack != null)
                 m_AchievementsBack.gameObject.SetActive(false);
             var screenRect = (RectTransform)m_Achievements.transform;
-            if (screenRect.Find("Close") != null || m_AchievementCount == null)
+            var closeGrid = MenuLayoutData.Load()?.grid ?? new MenuAchievementsGrid();
+            if (screenRect.Find("Close") is RectTransform placed)
+            {
+                placed.anchoredPosition = new Vector2(-closeGrid.closeFromRight, -closeGrid.closeFromTop);
+                return;
+            }
+            if (m_AchievementCount == null)
                 return;
             var font = m_AchievementCount.Text.font;
             var go = new GameObject("Close", typeof(RectTransform), typeof(TextMeshProUGUI), typeof(Button));
@@ -367,7 +386,7 @@ namespace YBR.UI
             rect.anchorMin = rect.anchorMax = new Vector2(1f, 1f);
             rect.pivot = new Vector2(0.5f, 0.5f);
             rect.sizeDelta = new Vector2(56f, 56f);
-            rect.anchoredPosition = new Vector2(-76f, -76f);
+            rect.anchoredPosition = new Vector2(-closeGrid.closeFromRight, -closeGrid.closeFromTop);
             var text = go.GetComponent<TextMeshProUGUI>();
             text.font = font;
             text.text = font != null && font.HasCharacter('✕') ? "✕" : "×";

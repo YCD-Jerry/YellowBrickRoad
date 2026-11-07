@@ -819,6 +819,70 @@ MonoBehaviour:
     m_Key: ach_shoes_given_line
     m_Metadata:
       m_Items: []
+  - m_Id: 5417776888930304
+    m_Key: emerald_found_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5417776989593600
+    m_Key: emerald_found_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5417776989593601
+    m_Key: emerald_found_3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5417776989593602
+    m_Key: emerald_found_4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5417776989593603
+    m_Key: emerald_found_5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5417776989593604
+    m_Key: emerald_found_6
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5417776989593605
+    m_Key: emerald_found_7
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5417776989593606
+    m_Key: emerald_found_8
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5417776989593607
+    m_Key: emerald_unfound_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5417776989593608
+    m_Key: emerald_unfound_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5417776989593609
+    m_Key: emerald_unfound_3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5417776989593610
+    m_Key: emerald_unfound_4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5417776989593611
+    m_Key: emerald_unfound_5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5417776989593612
+    m_Key: emerald_unfound_6
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5417776989593613
+    m_Key: emerald_unfound_7
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5417776989593614
+    m_Key: emerald_unfound_8
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
