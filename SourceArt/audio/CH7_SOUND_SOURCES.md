@@ -41,3 +41,19 @@
 | SFX-137 clean_ding | 锅擦干净的一声清亮的叮，0.85 秒，自然衰减 | 1 | Kenney Impact Sounds 的 impactBell_heavy（升调）和 impactGlass_light（CC0） |
 
 脚本：`SourceArt/audio/gen_ch7_chores.py`。没人听过。
+
+## 2026-11-07 追加：女巫家务三件事重做（N-228，第七章会话要的）
+
+全部平放（给 `PlayFlat`），各 3 个变体。脚本：`SourceArt/audio/gen_ch7_chores2.py`。没人听过，只查了峰值（-3 到 -6 dBFS）。原料都是 CC0：Kenney Impact Sounds 和 RPG Audio、Kenney Interface Sounds、我们自己的火声循环（StarNinjas，Fireplace Sound loop，CC0），加滤波噪声。
+
+| 编号 | 内容 | 长度 |
+|---|---|---|
+| SFX-171 log_on_grate | 柴落在铁架上，木碰铁的闷响 | 0.6 秒 |
+| SFX-172 ignite | 点燃的“呼” | 0.45 秒 |
+| SFX-173 fire_flare | 火旺起来，呼啦加噼啪 | 1.1 秒 |
+| SFX-174 stain_gleam | 污渍擦净的一点亮音，像铜器上的闪光 | 0.45 秒 |
+| SFX-175 broom_sweep | 扫帚刷地一下，可连放 | 0.32 秒 |
+| SFX-176 ash_into_pan | 灰进簸箕的“噗” | 0.4 秒 |
+| SFX-177 sack_rim_rub | 粗麻布蹭铁皮桶沿 | 0.5 秒 |
+| SFX-178 sack_out_bucket | 袋子出桶落地，软的“噗通”加桶沿的“当” | 0.8 秒 |
+
