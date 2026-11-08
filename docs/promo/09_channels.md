@@ -3,21 +3,29 @@
 > 宣发会话，2026-11-08。Jerry 回答首发形式时说：「steam/itch.io/下载/网页端」。**这里按"四个渠道都要"理解。**
 > 账号、付款、税务、发布按钮都由 Jerry 操作。发布日期还没定，也先不对外说。
 
+## Jerry 已定（2026-11-08）
+
+原话：「全部免费，另外肯定是要完整版上网页端的，另外要开显卡加速。」
+
+- **全部免费。** 第三节的定价问题结束。Steam 的 100 美元收不回来，这是接受的代价。
+- **网页端是完整版，不做试玩版。** 落地见第六节。
+- **显卡加速。** 现状见第七节：项目设置已经是开的，但有页面管不到的情况。
+
 ## 结论
 
 - **四个渠道用的是两个构建：** Windows 版同时给 Steam、itch 和直接下载；网页版单独做。Windows 版已经在构建（Sonnet，干净克隆）。
 - **Steam 决定最早日期：** 付费后要等 **21 天**才能发行。所以如果确定要上，**越早注册付费越好**，这个时钟不等任何东西。
 - **建议分两波：** 第一波网页、itch、下载（构建验证通过就能发）；第二波 Steam（第一波的热度和愿望单带过去，等于多一次发布新闻）。
-- **定价要先定，它决定很多事**，见第三节。
+- **定价已定：全部免费。**
 
 ## 一、每个渠道的现状
 
 | 渠道 | 用哪个构建 | 卡在哪 | 硬性限制 |
 |---|---|---|---|
 | **Steam** | Windows | 还没注册；要做商店图、至少 5 张 1080p 实机截图 | 100 美元；21 天；"即将推出"页至少公开 2 周；页面和构建各审 3~5 个工作日，要预留 7 个 |
-| **itch.io** | Windows + 网页 | 页面草稿已有（`08_itch_page.md`） | 下载文件默认每个 1 GB，可申请到 2 GB（论坛上 itch 管理员的说法）；网页版约单文件 200 MB、合计 500 MB |
+| **itch.io** | Windows（网页版放链接，见第六节） | 页面草稿已有（`08_itch_page.md`） | 下载文件默认每个 1 GB，可申请到 2 GB（论坛上 itch 管理员的说法）；网页版约单文件 200 MB、合计 500 MB |
 | **直接下载** | Windows | 要新 GitHub 账号，现仓库是私有的 | GitHub Releases 不限总量和流量，单文件不能超过 Git LFS 上限（官方，具体数字看账号套餐） |
-| **网页端** | 网页 | 等 Windows 的真实数字。全章节估计 0.6~1 GB（`07_release_preflight.md`） | 内存上限；全量还是试玩由实测定 |
+| **网页端** | 网页 | 等 Windows 的真实数字。完整版估计 0.6~1 GB（`07_release_preflight.md`），要减肥 | 内存上限；放自己的固定网址（第六节） |
 
 **Windows 包可能比预想大：** PC 档的树贴图已经设到 4096（TEAM 决定记录，11-02，依据「上 Steam 肯定要用最好质量」），网页估算里的数字不能直接套到 Windows。超过 1 GB 时，itch 就要用 butler 上传或者找客服放宽。
 
@@ -28,7 +36,7 @@
 | 时间 | 事 | 谁 |
 |---|---|---|
 | **现在** | 注册 Steamworks（银行、税务、身份），付 100 美元，**21 天时钟开始** | Jerry |
-| 现在 | 决定主界面字样（A）、定价、开发者名字 | Jerry |
+| 现在 | 决定主界面字样（A）、开发者名字 | Jerry |
 | Windows 构建出来 | 走一遍普通玩家解锁路径，修问题 | Jerry 试玩，总指挥派修 |
 | 之后 | 在 Windows 版里拍 1080p 实机截图；出商店图（字图和插画，下 GPT 单） | Jerry 拍；总指挥下单 |
 | 商店页齐了 | 提交"即将推出"页审核，**至少提前 7 个工作日** | Jerry 提交 |
@@ -40,11 +48,11 @@
 
 **第一波要不要等 Steam 页公开？** 我的建议是：等的时间不超过约 10 天就等，这样首发帖能带愿望单链接。超过就别等，游戏能玩才是首帖的核心。
 
-## 三、要 Jerry 决定：定价
+## 三、定价（已定：全部免费）
 
 | 方案 | 好处 | 代价 |
 |---|---|---|
-| **全部免费**（itch 可开打赏）——**我的建议** | 传播最快，符合"最大化个人影响力"这个目标；网页、下载、Steam 口径一致 | 100 美元收不回来（要收入满 1000 美元才返还） |
+| **全部免费**（itch 可开打赏）——**已选** | 传播最快，符合"最大化个人影响力"这个目标；网页、下载、Steam 口径一致 | 100 美元收不回来（要收入满 1000 美元才返还） |
 | Steam 和 itch 完整版收费，网页只放试玩 | 可能有收入，能收回 100 美元；试玩自然引流 | 帖子传播力下降；收费后玩家要求更高（退款、差评）；还要把所有素材的商用条款和名字风险查得更严 |
 | Steam 收费，其他地方免费 | | **不建议**：一样的东西两个价，评论区一定会说 |
 
@@ -85,6 +93,63 @@
 | 游戏名 | **1995 年有一款 "Yellow Brick Road"**（Synergy，也改编自原著）；itch 上也有 Grey Alien 的 "The Wonderful Wizard of Oz" | 不一定冲突，但你要在 Steam 和 itch 上搜一下现在的情况再定最终名字。这不是法律意见；如果收费，建议问问真正的律师 |
 | 《Over the Rainbow》 | 游戏里没有 | 不变 |
 
+## 六、网页完整版放在哪
+
+**不放 itch 的网页位，放自己的固定网址，itch 页面放 Windows 下载和"在浏览器里玩"的链接。** 两个原因，第二个比大小更要紧：
+
+1. **大小：** itch 网页版约单文件 200 MB、合计 500 MB（论坛），完整版估计超出。
+2. **更新就丢存档：** itch 每次上传都换一个新路径，而 Unity 网页版的存档位置跟路径绑定。itch 管理员在论坛确认这是已知问题，目前没有解决办法；社区有个硬编码存档目录的做法，是单个开发者的说法，也没覆盖 `PlayerPrefs` 以外的情况。你说以后还会改游戏，这条就绕不开。
+
+**建议的托管：** Cloudflare R2。官方价格：10 GB 存储和每月 1000 万次读取免费，超出后存储每 GB 每月 0.015 美元、读取每百万次 0.36 美元，**流量不收费**。你要开账号，最好再买一个域名。国内速度**没有实测**；R2 的公共开发域名是否适合正式使用，开通时看文档。
+
+**网页版怎么装下完整版（等 Windows 数字后由总指挥定，按顺序试）：**
+
+1. 只在网页平台压贴图（上限 1024 + Crunch），加上压缩未压缩的 UI 图。Windows 和 Steam 版不动。**这意味着网页版画质会低于 Steam 版**，这是"完整版上网页"的代价。
+2. 还是太大或者内存不够，就按章拆包（`docs/WEB_PACKAGING.md` 的方案）：先下载主包，走到哪章下载哪章。这是工程量最大的一步，但同时解决三件事：首次加载、内存，以及下面说的更新重下。
+3. 内存上限从 2 GB 提到 4 GB，只作为最后手段（手册说可以到 4 GB，论坛报告过超限卡死）。
+
+## 七、显卡加速：能做到和做不到的
+
+**已经开了（查过设置）：** 网页图形接口是 WebGPU 优先、WebGL 2 兜底（`m_APIs: 1c000000 0b000000`，`WebBuild.cs` 也会设），`webGLPowerPreference: 2` 是高性能。这些都是用显卡渲染。
+
+**页面管不到的：**
+
+| 情况 | 能做什么 |
+|---|---|
+| 玩家在浏览器里关了硬件加速，变成软件渲染 | **加载页已加检测**：下载前提示怎么打开，可以选"仍然加载"。用模拟的软件渲染测过，真实关闭硬件加速的情况没测 |
+| 双显卡笔记本用了核显 | Chrome 官方文档说，它在 Windows 上不理会页面的高性能偏好（WebGPU）。页面没法强制，只能在说明里写：Windows 设置 → 图形，给浏览器选"高性能"。itch 页面的常见问题要放这条 |
+| WebGPU 本身 | Unity 6.3 手册仍标为**实验性**，并非所有浏览器都支持，不支持时自动退到 WebGL 2。论坛说 6.6 才转正。**不建议现在为此升级引擎** |
+
+**参考：** 你这台电脑上，应用内浏览器现在用的是 AMD Radeon 880M。如果你还有独立显卡，先按上面的办法设好再测，否则测出来的帧率偏低。
+
+## 八、以后还能改吗
+
+**能。发布不是终点，大部分改动就是改完、重新构建、重新上传。**
+
+| 渠道 | 怎么更新 | 玩家那边 |
+|---|---|---|
+| Steam | 上传新构建，在后台手动设为上线（官方文档） | 自动更新。更新是否要再审没查到官方说法，发布前在后台确认 |
+| itch 下载 | 重新上传（butler 工具可以只传差异，按印象，**没读到官方页**） | 重新下载，或者 itch 客户端更新 |
+| 直接下载 | 发一个新 Release | 重新下载 |
+| 网页 | 替换固定网址里的文件 | 下次打开自动拿到新版。文件名带哈希（`webGLNameFilesAsHashes: 1`），不会读到旧缓存 |
+| Skill | 独立仓库，随时改随时推 | 重新安装 |
+
+**网页版要知道的代价：** 现在全部内容在一个 data 文件里，**改一个字，老玩家也要重新下载全部**。这也是拆包值得做的原因。
+
+**上传之前都可以随便改：** 没发布的东西没有任何代价，网页版第一次上传前改多少都行。
+
+**发布之后改起来麻烦的只有这几件，所以要在首发前定：**
+
+| 项 | 为什么 | 怎么办 |
+|---|---|---|
+| **网页的网址和路径** | 换了玩家的网页存档就没了 | 选一个长期不变的地址，比如 `域名/play/`，以后只替换里面的文件，不要带版本号。要实测：传两次构建，确认存档还在 |
+| **`companyName`、`productName`** | 决定 Windows 存档的位置 | 首发前定死（第四节） |
+| **存档键和章节检查点** | 第七、八章把检查点存成枚举的序号（`Ch7Director.Stage`、`(int)stage`），**中间插一个新阶段，老存档就会错位** | 以后只往枚举末尾加，或者加存档版本号再迁移。翡翠按 id 存，没有这个问题 |
+| **Skill 第一次推送** | 公开后再改历史很难看 | 作者信息和链接在第一次推送前换好（`06` 第五节）；之后打版本号，只往前加 |
+| **免费改收费** | 没查到 Steam 的官方说法 | 现在定了免费。以后想改，先查规则 |
+
+**建议补一个发布脚本**（总指挥派）：从干净克隆一条命令出 Windows 和网页两个构建，并记录版本号和大小。这样每次更新都是同一个流程，不靠记忆。上传那一步要登录，归你。
+
 ## 来源
 
 - [Steamworks：登记筹备](https://partner.steamgames.com/doc/gettingstarted/onboarding)（21 天、审核、税务）
@@ -95,4 +160,9 @@
 - [PC Gamer：Steam AI 披露表单更新](https://www.pcgamer.com/software/ai/steam-updates-ai-disclosure-form-to-specify-that-its-focused-on-ai-generated-content-that-is-consumed-by-players-not-efficiency-tools-used-behind-the-scenes/)、[GamingOnLinux](https://gamingonlinux.com/2026/01/valve-tweak-steam-ai-disclosure-form-for-developers-to-clarify-its-for-content-consumed-by-players)
 - [itch 帖子：下载文件上限](https://itch.io/t/1925786/what-is-the-maximum-file-size-you-can-put-in-itchio)（论坛）
 - [GitHub Docs：大文件和 Releases](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github)
+- [itch 论坛：更新后丢失 PlayerPrefs（管理员确认）](https://itch.io/t/1287728/updating-game-deletes-unitys-playerprefs-data-in-webgl)、[另一帖](https://itch.io/t/1981802/losing-playerprefs-between-uploads)
+- [Cloudflare R2 价格](https://developers.cloudflare.com/r2/pricing/)
+- [Chrome：WebGPU 问题排查（Windows 不理会 powerPreference）](https://developer.chrome.com/docs/web-platform/webgpu/troubleshooting-tips?hl=en)
+- [Unity 6.3 手册：WebGPU（实验性）](https://docs.unity3d.com/6000.3/Documentation/Manual/WebGPU.html)、[论坛：6.6 转正](https://discussions.unity.com/t/webgpu-out-of-experimental-in-unity-6-6/1734694)
+- [Steamworks：分支和上线](https://partner.steamgames.com/doc/store/application/branches)
 - [Giant Bomb：Yellow Brick Road（1995）](https://giantbomb.com/wiki/Games/Yellow_Brick_Road)、[Grey Alien Games：The Wonderful Wizard of Oz](https://greyaliengames.itch.io/the-wonderful-wizard-of-oz)

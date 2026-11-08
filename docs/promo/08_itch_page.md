@@ -1,7 +1,7 @@
 # 08 · itch 页面：文案、截图清单、后台设置
 
 > 宣发会话，2026-11-08。**这是草稿，由 Jerry 自己建页面、上传、发布。** 没有写游戏时长和配置要求，要等实际构建后再填。
-> Jerry 定了四个渠道都要（`09_channels.md`）；网页版是全量还是试玩要等实测，文案先按"Windows 完整版 + 网页试玩"写，方括号是要换的地方。
+> Jerry 定了四个渠道都要、全部免费、网页版也是完整版（`09_channels.md`）。网页版放自己的固定网址，itch 页面放下载和链接；方括号是要等网址定了再换的地方。
 
 ## 一、页面文案
 
@@ -22,7 +22,7 @@
 > - English and Chinese
 >
 > **Play**
-> [Play the first chapters in your browser above. The full game is a Windows download.]
+> [Play the whole game in your browser: link. Or download it for Windows below.]
 >
 > **Controls**
 > WASD or arrow keys to walk, Shift to run, mouse to look. **F** to interact, Space to read on. M for the map, B for the bag, Esc to pause. Keys can be changed in the settings.
@@ -44,7 +44,7 @@
 > - 中文和英文
 >
 > **怎么玩**
-> [前面几章可以直接在浏览器里玩，完整版是 Windows 下载。]
+> [整个游戏都可以在浏览器里玩：链接。也可以在下面下载 Windows 版。]
 > WASD 或方向键走路，Shift 跑，鼠标看。**F 互动**，空格读下一句。M 地图，B 背包，Esc 暂停。按键可以在设置里改。
 >
 > **怎么做出来的**
@@ -74,15 +74,15 @@
 
 | 项 | 建议 | 备注 |
 |---|---|---|
-| Kind of project | [Downloadable + HTML] | 看首发形式 |
+| Kind of project | Downloadable | 网页版放链接，不用 itch 的网页位：大小放不下，而且每次更新都会丢存档（`09` 第六节） |
 | Release status | Released | 不写 Early Access，除非你还想继续大改 |
-| Pricing | 免费，或者 "$0 or donate" | **你定**。按项目现状，免费最利于传播 |
+| Pricing | 免费（"$0 or donate" 可选） | 已定全部免费 |
 | Classification | Games | |
-| Platforms | Windows（再勾 HTML5） | Mac 和 Linux 没构建过，别勾 |
+| Platforms | Windows | Mac 和 Linux 没构建过，别勾 |
 | Genre / Tags | Adventure；3D、Story Rich、Fairy Tale、Singleplayer、Walking Simulator 之类，选 itch 列表里有的 | |
 | Languages | English、Chinese (Simplified) | |
-| Embed | 网页版 1280×720，开全屏按钮，**不开** SharedArrayBuffer（项目没用多线程） | 文件大小限制见 `06_launch_readiness.md`，上传前再确认 |
 | **AI 披露** | **如实选"用了"**，子项按实际勾：图像、代码；文本和声音你来判断 | 见下 |
+| 常见问题 | 写上：网页版很卡时，先确认浏览器开了硬件加速；双显卡笔记本到 Windows 设置 → 图形，给浏览器选"高性能" | 页面没法替玩家做这件事（`09` 第七节） |
 | Community | Comments 开 | 帖子里说的"玩到 bug 留言"要有地方留 |
 | Visibility | 先 Draft，试过再 Public | 首发帖之前先用小号或无痕窗口打开一遍 |
 
