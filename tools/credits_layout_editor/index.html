@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<title>结尾致谢位置编辑器</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  :root { --bg:#17151c; --panel:#221f2a; --line:#3a3548; --ink:#ece6d8; --dim:#9a93a8; --gold:#e3b866; --sel:#4ad0ff; --ok:#6fd58a; --bad:#ff7a7a; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--ink); font:14px/1.45 "Microsoft YaHei","PingFang SC",system-ui,sans-serif; }
+  #app { display:grid; grid-template-columns:340px 1fr; height:100%; }
+  #side { background:var(--panel); border-right:1px solid var(--line); padding:12px; overflow:auto; }
+  #side h1 { font-size:16px; margin:0 0 8px; color:var(--gold); }
+  #side h2 { font-size:13px; margin:14px 0 6px; color:var(--dim); font-weight:600; }
+  .row { display:flex; gap:6px; align-items:center; margin:4px 0; flex-wrap:wrap; }
+  .row label { color:var(--dim); width:74px; }
+  select,input[type=number],input[type=text],button { background:#2d2937; color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:5px 8px; font:inherit; }
+  input[type=number] { width:84px; } input[type=text] { width:150px; }
+  button { cursor:pointer; } button:hover { border-color:var(--gold); } button:disabled { opacity:.5; cursor:wait; }
+  button.primary { background:#3a5a2c; border-color:#5c8c47; } button.danger { background:#5a2c2c; border-color:#8c4747; }
+  button.on { border-color:var(--sel); color:var(--sel); background:#26323a; }
+  #save.dirty { background:#b8731f; border-color:#ffd24a; box-shadow:0 0 0 2px rgba(255,210,74,.35); }
+  #status { margin:8px 0; min-height:20px; font-size:13px; } .ok { color:var(--ok); } .bad { color:var(--bad); }
+  #list button { display:block; width:100%; text-align:left; margin:2px 0; padding:3px 8px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  #list button.on { border-color:var(--sel); color:var(--sel); }
+  #unplaced button { display:block; width:100%; text-align:left; margin:2px 0; padding:3px 8px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  #main { position:relative; overflow:auto; background:#0c0b10; }
+  #holder { position:relative; margin:0 auto; }
+  #pic { position:absolute; left:0; top:0; display:block; user-select:none; pointer-events:none; }
+  .el { position:absolute; cursor:move; outline:1px dashed rgba(255,255,255,0); transform:translate(-50%,-50%); text-align:center; line-height:1.25; }
+  .el:hover { outline:1px dashed rgba(255,255,255,.55); } .el.sel { outline:2px solid var(--sel); }
+  .el.title { color:#f3ead3; } .el.heading { color:#b8923f; } .el.body { color:#f3ead3; }
+  .el { font-family:"IM Fell English","Georgia","Songti SC","SimSun",serif; text-shadow:0 1px 3px rgba(0,0,0,.85); }
+  .el img { display:block; pointer-events:none; }
+  .frame { position:absolute; left:0; border:2px dashed; pointer-events:none; z-index:20; }
+  .frame span { position:absolute; left:6px; top:2px; font-size:13px; font-weight:700; background:rgba(0,0,0,.55); padding:1px 6px; border-radius:4px; }
+  #camera { position:absolute; left:0; border:3px solid #ffd24a; box-shadow:0 0 0 9999px rgba(0,0,0,.45); pointer-events:none; z-index:25; }
+  #camera span { position:absolute; left:6px; top:4px; font-size:13px; font-weight:700; color:#ffd24a; background:rgba(0,0,0,.6); padding:1px 6px; border-radius:4px; }
+  #toast { position:fixed; left:50%; top:16px; transform:translateX(-50%); z-index:1000; max-width:min(720px,92vw); padding:12px 18px; border-radius:10px; font-size:16px; font-weight:600; box-shadow:0 6px 28px rgba(0,0,0,.6); display:none; cursor:pointer; }
+  #toast.ok { display:block; background:#1f5a32; color:#e6ffe9; border:2px solid #6fd58a; }
+  #toast.bad { display:block; background:#6a1f1f; color:#fff0f0; border:2px solid #ff7a7a; }
+  #toast small { display:block; font-weight:400; opacity:.85; margin-top:4px; }
+  #down { display:none; position:fixed; left:0; right:0; top:0; z-index:1100; background:#8a1c1c; color:#fff; padding:10px; text-align:center; font-weight:700; }
+  small.k { color:var(--dim); }
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<div id="down">连不上编辑器的服务：那个黑窗口可能被关了。重新双击「打开结尾致谢编辑器.bat」，再刷新本页。没保存的改动请先别关这页。</div>
+<div id="app">
+  <div id="side">
+    <h1>结尾致谢位置编辑器</h1>
+    <div id="status"></div>
+    <div class="row"><button class="primary" id="save">保存 (Ctrl+S)</button><button id="reload">重新读取</button></div>
+    <div class="row"><button class="danger" id="reset">恢复默认</button><button id="undo">撤销</button><button id="redo">重做</button></div>
+    <div class="row"><label>备份</label><select id="backups" style="flex:1"></select><button id="restore">恢复</button></div>
+    <h2>看图</h2>
+    <div class="row"><label>语言</label><button id="langZh" class="on">中文</button><button id="langEn">English</button></div>
+    <div class="row"><label>缩放</label><input type="range" id="zoom" min="15" max="100" value="45" style="flex:1"><span id="zoomV">45%</span></div>
+    <div class="row"><label>翡翠</label><input type="number" id="em0" value="4" min="0"><input type="number" id="em1" value="8" min="0"><input type="number" id="em2" value="13" min="0"></div>
+    <small class="k">翡翠：找到的 / 藏着的 / 一共（预览 {0}/{1}/{2}）</small>
+    <h2>镜头预览（黄框是游戏里的 16:9 取景）</h2>
+    <div class="row"><label>镜头位置</label><input type="range" id="cam" min="0" max="1000" value="1000" style="flex:1"><span id="camV"></span></div>
+    <div class="row"><label>出现效果</label><label style="width:auto;color:var(--ink)"><input type="checkbox" id="simOn"> 按镜头位置预览淡入（播放时自动开）</label></div>
+    <div class="row"><button id="play">▶ 播放</button><button id="toStart">到起点</button><button id="toEnd">到终点</button></div>
+    <div class="row"><label>播放速度</label><select id="speed"><option value="1">1×（真实）</option><option value="2" selected>2×</option><option value="4">4×</option></select></div>
+    <div class="row"><label>爬升秒数</label><input type="number" id="climb" min="0" step="1"><small class="k">0 = 按图高自动（约 35 秒）</small></div>
+    <h2>这一段文字（选中后可改）</h2>
+    <div id="fields"></div>
+    <div class="row"><button id="del" class="danger">删除这段</button></div>
+    <h2>所有文字（从上到下）</h2>
+    <div id="list"></div>
+    <h2>Ch8.tsv 里还没放的文字</h2>
+    <div id="unplaced"></div>
+    <small class="k">拖动文字；方向键 1 像素（Shift 10 像素）；坐标是文字块中心在长图上的像素，原点左上，y 向下。字号和宽度也是长图像素，屏幕 1920 宽时字号乘 1.25。蓝框 = 选中；两条虚线框是起点那一屏和终点那一屏。</small>
+  </div>
+  <div id="main"><div id="holder"><img id="pic" alt=""></div></div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const FRAME_H = 864, RISE_AT = 0.7;   // 屏幕上能看到长图的 864 px；字在屏幕下方约三成处开始出现
+let state = null, def = null, texts = {}, lang = "zh", sel = -1, savedJson = "", undo = [], redo = [], zoom = 0.45, camTop = 0, playing = null;
+const clone = o => JSON.parse(JSON.stringify(o));
+
+let toastTimer = null;
+function toast(kind, msg, detail) {
+  const el = $("toast"); el.className = kind; el.innerHTML = ""; el.appendChild(document.createTextNode(msg));
+  if (detail) { const s = document.createElement("small"); s.textContent = detail; el.appendChild(s); }
+  clearTimeout(toastTimer); if (kind === "ok") toastTimer = setTimeout(() => { el.className = ""; }, 3500);
+}
+$("toast").onclick = () => { $("toast").className = ""; };
+async function api(path, body) {
+  let r;
+  try { r = await fetch(path, body === undefined ? {} : { method: "POST", body: JSON.stringify(body) }); $("down").style.display = "none"; }
+  catch (e) { $("down").style.display = "block"; throw new Error("连不上服务（黑窗口被关了？）"); }
+  let data = null; try { data = await r.json(); } catch (e) {}
+  if (!r.ok) throw new Error((data && data.error) || ("服务返回 " + r.status));
+  return data;
+}
+function status(msg, cls) { const s = $("status"); s.textContent = msg; s.className = cls || ""; }
+function dirty() { return JSON.stringify(state) !== savedJson; }
+function mark() { $("save").classList.toggle("dirty", dirty()); }
+function push() { undo.push(JSON.stringify(state)); if (undo.length > 100) undo.shift(); redo = []; }
+function textOf(it) {
+  const t = texts[it.key]; let s = t ? t[lang] : "【没有这条文字：" + it.key + "】";
+  if (it.format === "emeralds") s = s.replace("{0}", $("em0").value).replace("{1}", $("em1").value).replace("{2}", $("em2").value);
+  return s;
+}
+const maxCam = () => Math.max(0, state.pictureHeight - FRAME_H);
+
+function renderStage() {
+  const W = state.pictureWidth, H = state.pictureHeight;
+  $("holder").style.width = W * zoom + "px"; $("holder").style.height = H * zoom + "px";
+  const pic = $("pic"); pic.style.width = W * zoom + "px"; pic.style.height = H * zoom + "px"; pic.src = "/picture/" + state.picture;
+  [...$("holder").querySelectorAll(".el,.frame,#camera")].forEach(n => n.remove());
+  const frame = (top, label, color) => { const f = document.createElement("div"); f.className = "frame"; f.style.cssText = `top:${top*zoom}px;width:${W*zoom}px;height:${FRAME_H*zoom}px;border-color:${color}`; f.innerHTML = `<span style="color:${color}">${label}</span>`; $("holder").appendChild(f); };
+  frame(H - FRAME_H, "起点那一屏（镜头从这里开始）", "#7fe3a0"); frame(0, "终点那一屏（停在这里，感谢游玩放这一屏）", "#ff9ec2");
+  const cam = document.createElement("div"); cam.id = "camera"; cam.innerHTML = "<span>镜头</span>"; $("holder").appendChild(cam);
+  state.items.forEach((it, i) => {
+    const el = document.createElement("div"); el.className = "el " + it.style + (i === sel ? " sel" : ""); el.dataset.i = i;
+    el.style.left = it.x * zoom + "px"; el.style.top = it.y * zoom + "px";
+    if (it.lettering) {
+      el.style.width = "auto"; const img = document.createElement("img");
+      img.src = `/lettering/${it.lettering}/${lang}`; img.style.height = it.size * 1.6 * zoom + "px"; el.appendChild(img);
+    } else {
+      el.style.width = it.width * zoom + "px"; el.style.fontSize = it.size * zoom + "px"; el.style.fontWeight = it.style === "body" ? "400" : "600";
+      el.textContent = textOf(it);
+    }
+    el.addEventListener("pointerdown", ev => startDrag(ev, i));
+    $("holder").appendChild(el);
+  });
+  placeCamera(); renderList(); renderFields(); renderUnplaced();
+}
+function placeCamera() {
+  const c = $("camera"); if (!c || !state) return;
+  c.style.top = camTop * zoom + "px"; c.style.width = state.pictureWidth * zoom + "px"; c.style.height = FRAME_H * zoom + "px";
+  $("camV").textContent = Math.round(camTop) + " px";
+  $("cam").value = maxCam() ? Math.round(1000 * (1 - camTop / maxCam())) : 0;
+  // 随镜头上移，“rise / fade”的字到屏幕下方约三成处才出现（rise 还会上浮 14 px）
+  state.items.forEach((it, i) => {
+    const el = $("holder").querySelector(`.el[data-i="${i}"]`); if (!el) return;
+    let a = 1, lift = 0;
+    if (it.appear !== "none" && (playing || $("simOn").checked)) {
+      const t = (camTop + FRAME_H * RISE_AT - it.y) / 60;    // 开始出现后走 60 px 淡入
+      a = Math.max(0, Math.min(1, t));
+      if (it.appear === "rise") lift = (1 - a) * 14;
+    }
+    el.style.opacity = a;
+    el.style.transform = `translate(-50%,calc(-50% + ${lift * zoom}px))`;
+  });
+}
+function setCam(v) { camTop = Math.max(0, Math.min(maxCam(), v)); placeCamera(); }
+$("simOn").onchange = () => placeCamera();
+$("cam").oninput = e => setCam(maxCam() * (1 - e.target.value / 1000));
+$("toStart").onclick = () => { stopPlay(); setCam(maxCam()); scrollToCam(); };
+$("toEnd").onclick = () => { stopPlay(); setCam(0); scrollToCam(); };
+function scrollToCam() { $("main").scrollTop = Math.max(0, camTop * zoom - 20); }
+function stopPlay() { if (playing) { cancelAnimationFrame(playing); playing = null; $("play").textContent = "▶ 播放"; } }
+$("play").onclick = () => {
+  if (playing) { stopPlay(); return; }
+  $("play").textContent = "■ 停止";
+  const secs = (+state.climbSeconds || 35), speed = +$("speed").value, total = maxCam();
+  setCam(total); let last = performance.now();
+  const step = now => {
+    const dt = (now - last) / 1000; last = now;
+    setCam(camTop - total / secs * dt * speed); scrollToCam();
+    if (camTop <= 0) { stopPlay(); return; }
+    playing = requestAnimationFrame(step);
+  };
+  playing = requestAnimationFrame(step);
+};
+
+let drag = null;
+function startDrag(ev, i) {
+  ev.preventDefault(); sel = i; renderStage();
+  drag = { i, x0: ev.clientX, y0: ev.clientY, ox: state.items[i].x, oy: state.items[i].y, moved: false };
+  window.addEventListener("pointermove", onMove); window.addEventListener("pointerup", endDrag, { once: true });
+}
+function onMove(ev) {
+  if (!drag) return; const it = state.items[drag.i];
+  if (!drag.moved) { push(); drag.moved = true; }
+  let nx = drag.ox + (ev.clientX - drag.x0) / zoom, ny = drag.oy + (ev.clientY - drag.y0) / zoom;
+  if (!ev.altKey) { if (Math.abs(nx - state.pictureWidth / 2) < 8) nx = state.pictureWidth / 2; }   // 吸附到水平中线
+  it.x = Math.round(nx); it.y = Math.round(ny); updateEl(drag.i); renderFields(); mark();
+}
+function endDrag() { window.removeEventListener("pointermove", onMove); drag = null; renderList(); }
+function updateEl(i) { const it = state.items[i], el = $("holder").querySelector(`.el[data-i="${i}"]`); if (el) { el.style.left = it.x * zoom + "px"; el.style.top = it.y * zoom + "px"; } placeCamera(); }
+
+function renderList() {
+  const host = $("list"); host.innerHTML = "";
+  state.items.map((it, i) => [it, i]).sort((a, b) => a[0].y - b[0].y).forEach(([it, i]) => {
+    const b = document.createElement("button"); b.className = i === sel ? "on" : "";
+    b.textContent = `${Math.round(it.y)} · ${it.key} · ${it.lettering ? "［字图 " + it.lettering + "］" : textOf(it).slice(0, 18)}`;
+    b.onclick = () => { sel = i; renderStage(); setCam(it.y - FRAME_H * 0.5); scrollToCam(); };
+    host.appendChild(b);
+  });
+}
+function fieldNum(label, key, step) {
+  const row = document.createElement("div"); row.className = "row"; row.innerHTML = `<label>${label}</label>`;
+  const inp = document.createElement("input"); inp.type = "number"; inp.step = step || 1; inp.value = state.items[sel][key];
+  inp.onchange = () => { push(); state.items[sel][key] = +inp.value || 0; renderStage(); mark(); };
+  row.appendChild(inp); return row;
+}
+function fieldSel(label, key, opts) {
+  const row = document.createElement("div"); row.className = "row"; row.innerHTML = `<label>${label}</label>`;
+  const s = document.createElement("select");
+  opts.forEach(([v, t]) => { const o = document.createElement("option"); o.value = v; o.textContent = t; if (state.items[sel][key] === v) o.selected = true; s.appendChild(o); });
+  s.onchange = () => { push(); state.items[sel][key] = s.value; renderStage(); mark(); };
+  row.appendChild(s); return row;
+}
+function renderFields() {
+  const host = $("fields"); host.innerHTML = "";
+  if (sel < 0 || !state.items[sel]) { host.innerHTML = '<small class="k">点一段文字，或在下面的列表里选。</small>'; return; }
+  const it = state.items[sel];
+  const k = document.createElement("div"); k.innerHTML = `<small class="k">${it.key}</small>`; host.appendChild(k);
+  host.appendChild(fieldNum("x（中心）", "x")); host.appendChild(fieldNum("y（中心）", "y"));
+  host.appendChild(fieldNum("字号", "size")); host.appendChild(fieldNum("换行宽度", "width"));
+  host.appendChild(fieldSel("样式", "style", [["title", "大标题（米白）"], ["heading", "小标题（暗金）"], ["body", "正文（米白）"]]));
+  host.appendChild(fieldSel("字图", "lettering", [["", "不用（用文字）"], ["the_end", "完 / The End"]]));
+  host.appendChild(fieldSel("格式", "format", [["", "普通"], ["emeralds", "翡翠数 {0}{1}{2}"]]));
+  host.appendChild(fieldSel("出现", "appear", [["rise", "随镜头上浮淡入"], ["fade", "只淡入"], ["none", "一直显示"]]));
+}
+function renderUnplaced() {
+  const host = $("unplaced"); host.innerHTML = ""; const have = new Set(state.items.map(i => i.key));
+  Object.keys(texts).filter(k => !have.has(k)).forEach(k => {
+    const b = document.createElement("button"); b.textContent = "＋ " + k + " · " + (texts[k][lang] || "").slice(0, 16);
+    b.onclick = () => { push(); state.items.push({ key: k, x: Math.round(state.pictureWidth / 2), y: Math.round(camTop + FRAME_H / 2), size: 24, width: 1100, style: "body", lettering: "", format: k.endsWith("emeralds") ? "emeralds" : "", appear: "rise" }); sel = state.items.length - 1; renderStage(); mark(); };
+    host.appendChild(b);
+  });
+  if (!host.children.length) host.innerHTML = '<small class="k">（都放了）</small>';
+}
+$("del").onclick = () => { if (sel < 0) return; push(); state.items.splice(sel, 1); sel = -1; renderStage(); mark(); };
+
+window.addEventListener("keydown", ev => {
+  if (/INPUT|SELECT|TEXTAREA/.test(ev.target.tagName) && ev.key !== "s") { if (!(ev.ctrlKey && ev.key === "s")) return; }
+  if (ev.ctrlKey && ev.key.toLowerCase() === "s") { ev.preventDefault(); save(); return; }
+  if (ev.ctrlKey && ev.key.toLowerCase() === "z") { ev.preventDefault(); doUndo(); return; }
+  if (ev.ctrlKey && ev.key.toLowerCase() === "y") { ev.preventDefault(); doRedo(); return; }
+  if (sel < 0) return; const d = ev.shiftKey ? 10 : 1; let moved = true;
+  if (ev.key === "ArrowLeft") { push(); state.items[sel].x -= d; } else if (ev.key === "ArrowRight") { push(); state.items[sel].x += d; }
+  else if (ev.key === "ArrowUp") { push(); state.items[sel].y -= d; } else if (ev.key === "ArrowDown") { push(); state.items[sel].y += d; } else moved = false;
+  if (moved) { ev.preventDefault(); updateEl(sel); renderFields(); renderList(); mark(); }
+});
+function doUndo() { if (!undo.length) return; redo.push(JSON.stringify(state)); state = JSON.parse(undo.pop()); renderStage(); mark(); }
+function doRedo() { if (!redo.length) return; undo.push(JSON.stringify(state)); state = JSON.parse(redo.pop()); renderStage(); mark(); }
+$("undo").onclick = doUndo; $("redo").onclick = doRedo;
+
+$("zoom").oninput = e => { zoom = e.target.value / 100; $("zoomV").textContent = e.target.value + "%"; renderStage(); };
+$("climb").onchange = () => { push(); state.climbSeconds = +$("climb").value || 0; mark(); };
+for (const id of ["em0", "em1", "em2"]) $(id).onchange = () => renderStage();
+function setLang(l) { lang = l; $("langZh").classList.toggle("on", l === "zh"); $("langEn").classList.toggle("on", l === "en"); renderStage(); }
+$("langZh").onclick = () => setLang("zh"); $("langEn").onclick = () => setLang("en");
+
+async function load() {
+  const d = await api("/api/layout");
+  state = d.layout; def = d.default; texts = d.texts; savedJson = JSON.stringify(state); undo = []; redo = [];
+  $("climb").value = state.climbSeconds;
+  $("backups").innerHTML = d.backups.slice().reverse().map(n => `<option>${n}</option>`).join("") || "<option value=''>（还没有备份）</option>";
+  const src = { live: "正在用的 EndingCredits.json", default: "还没有 EndingCredits.json，读的是默认", seed: "还没有 EndingCredits.json 也没有默认，读的是草稿（保存时会新建）" }[d.source];
+  status("读到：" + src, d.source === "live" ? "ok" : "bad");
+  camTop = maxCam();
+  const q = new URLSearchParams(location.search); if (q.get("sim")) $("simOn").checked = true;       // ?lang=en&zoom=40&cam=1800&sel=3 : a view ready-made (for screenshots)
+  if (q.get("lang") === "en") { lang = "en"; $("langZh").classList.remove("on"); $("langEn").classList.add("on"); }
+  if (q.get("zoom")) { zoom = +q.get("zoom") / 100; $("zoom").value = q.get("zoom"); $("zoomV").textContent = q.get("zoom") + "%"; }
+  if (q.get("cam")) camTop = Math.max(0, Math.min(maxCam(), +q.get("cam")));
+  if (q.get("sel")) sel = +q.get("sel");
+  renderStage(); mark();
+  if (q.get("scroll")) $("main").scrollTop = +q.get("scroll");
+}
+async function save() {
+  try {
+    const d = await api("/api/save", state); savedJson = JSON.stringify(state); mark();
+    const when = new Date().toLocaleTimeString();
+    toast("ok", "已保存 " + when, "游戏下次播结尾时会读到这份。" + (d.backup ? " 旧的备份成 " + d.backup + "。" : ""));
+    status("已保存 " + when, "ok");
+    const b = await api("/api/layout"); $("backups").innerHTML = b.backups.slice().reverse().map(n => `<option>${n}</option>`).join("");
+  } catch (err) { toast("bad", "没保存成功", String(err.message || err)); status("没保存成功：" + (err.message || err), "bad"); }
+}
+$("save").onclick = save; $("reload").onclick = () => { if (dirty() && !confirm("有没保存的改动，重新读取会丢掉，继续？")) return; load().catch(err => toast("bad", "读不到", String(err.message || err))); };
+$("reset").onclick = async () => {
+  if (!confirm("恢复默认并保存？现在的会先备份。")) return;
+  try { const d = await api("/api/reset", {}); state = d.layout; savedJson = JSON.stringify(state); undo = []; redo = []; renderStage(); mark(); toast("ok", "已恢复默认并保存", d.backup ? "旧的备份成 " + d.backup : ""); }
+  catch (err) { toast("bad", "恢复默认失败", String(err.message || err)); }
+};
+$("restore").onclick = async () => {
+  const name = $("backups").value; if (!name) { toast("bad", "没有选备份"); return; }
+  if (!confirm("恢复 " + name + " 并保存？现在的会先备份。")) return;
+  try { const d = await api("/api/restore", { name }); state = d.layout; savedJson = JSON.stringify(state); renderStage(); mark(); toast("ok", "已恢复 " + name); }
+  catch (err) { toast("bad", "恢复备份失败", String(err.message || err)); }
+};
+window.addEventListener("beforeunload", e => { if (dirty()) { e.preventDefault(); e.returnValue = ""; } });
+setInterval(() => { fetch("/api/ping").then(() => { $("down").style.display = "none"; }).catch(() => { $("down").style.display = "block"; }); }, 4000);
+load().catch(err => { status("读不到：" + err.message, "bad"); toast("bad", "读不到布局", String(err.message || err)); });
+</script>
+</body>
+</html>
