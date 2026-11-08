@@ -610,13 +610,29 @@ namespace YBR.Narrative
             m_Fire.SetActive(false);
         }
 
-        /// <summary>From where he stands by it, up and over the rim into the basket.</summary>
+        /// <summary>
+        /// From where he stands by it, up and over the rim into the basket. His from the first step: on the balloon's own transform, so whenever the ropes go he goes with it,
+        /// and with his foot grounder off (N-271, the user: 「他的脚还在地上，两秒后才恢复」): it looks straight down for the ground and the basket is on the layer it ignores, so as the
+        /// balloon rose it kept pulling his hips and feet down to the square, 0.55 m at most, then let go when the ground went out of its reach.
+        /// </summary>
         IEnumerator OzRunsForTheBasket()
         {
-            var from = m_Oz.position;
-            yield return Glide(m_Oz, from, m_BasketFloor.position, 0.7f);
+            foreach (var grounder in m_Oz.GetComponentsInChildren<FootGrounder>(true))
+                grounder.enabled = false;
+            var heading = Vector3.ProjectOnPlane(m_BasketFloor.position - m_Oz.position, Vector3.up);
+            if (heading.sqrMagnitude > 0.01f)
+                m_Oz.rotation = Quaternion.LookRotation(heading);
             m_Oz.SetParent(m_Balloon, true);
-            m_Oz.rotation = Quaternion.Euler(0f, 130f, 0f);
+            var from = m_Oz.localPosition;
+            const float seconds = 0.7f;
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                // Read each frame: the floor is the balloon's own child, wherever it has got to.
+                m_Oz.localPosition = Vector3.Lerp(from, OnTheBasketFloor(), Mathf.SmoothStep(0f, 1f, t / seconds));
+                yield return null;
+            }
+            m_Oz.localPosition = OnTheBasketFloor();
+            m_Oz.localRotation = Quaternion.Euler(0f, 130f, 0f);
         }
 
         CinemachineCamera m_BalloonView;
@@ -663,11 +679,21 @@ namespace YBR.Narrative
             var from = m_Balloon.position;
             for (float t = 0f; t < 90f && m_Balloon.gameObject.activeSelf; t += Time.deltaTime)
             {
-                float climb = 0.5f * Mathf.Min(t, 12f) * Mathf.Min(t, 12f) * 0.14f + Mathf.Max(0f, t - 12f) * 2.4f;
-                m_Balloon.position = from + Vector3.up * climb + new Vector3(0.6f, 0f, 0.35f) * (t * t * 0.02f);
-                m_Balloon.rotation = Quaternion.Euler(1.6f * Mathf.Sin(t * 0.8f), 0f, 1.2f * Mathf.Sin(t * 0.6f));
+                PoseTheBalloon(m_Balloon, from, t);
                 yield return null;
             }
+        }
+
+        /// <summary>His root on the basket's floor, in the balloon's space; a little up, his soles reach 1.1 cm under his root at their lowest (measured, ch8_balloon_feet).</summary>
+        Vector3 OnTheBasketFloor() => m_Balloon.InverseTransformPoint(m_BasketFloor.position) + Vector3.up * k_OzOverFloor;
+        public const float k_OzOverFloor = 0.012f;
+
+        /// <summary>Where the balloon is <paramref name="t"/> seconds after the ropes go. Public for the edit-mode measure (ch8_balloon_feet).</summary>
+        public static void PoseTheBalloon(Transform balloon, Vector3 from, float t)
+        {
+            float climb = 0.5f * Mathf.Min(t, 12f) * Mathf.Min(t, 12f) * 0.14f + Mathf.Max(0f, t - 12f) * 2.4f;
+            balloon.position = from + Vector3.up * climb + new Vector3(0.6f, 0f, 0.35f) * (t * t * 0.02f);
+            balloon.rotation = Quaternion.Euler(1.6f * Mathf.Sin(t * 0.8f), 0f, 1.2f * Mathf.Sin(t * 0.6f));
         }
 
         // ---- 4: the Scarecrow's throne ----
