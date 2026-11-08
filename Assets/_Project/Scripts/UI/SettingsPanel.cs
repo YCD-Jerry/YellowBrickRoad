@@ -97,6 +97,20 @@ namespace YBR.UI
             if (eraseLabel != null && eraseLabel.TryGetComponent<StaticLabel>(out var eraseWords))
                 eraseWords.Configure(Loc.UI, "set_erase");
             erase.GetComponent<Button>().onClick.AddListener(OpenErase);
+
+            // Credits (N-270): the ending's screen and the sources of the sounds and the music; any key comes back here.
+            var credits = Instantiate(m_Back.gameObject, transform);
+            credits.name = "Credits";
+            var creditsRect = (RectTransform)credits.transform;
+            creditsRect.anchoredPosition = new Vector2(680f, creditsRect.anchoredPosition.y);
+            var creditsArrow = credits.transform.Find("Arrow");
+            if (creditsArrow != null)
+                creditsArrow.gameObject.SetActive(false);
+            var creditsLabel = credits.transform.Find("Label");
+            if (creditsLabel != null && creditsLabel.TryGetComponent<StaticLabel>(out var creditsWords))
+                creditsWords.Configure(Loc.UI, "set_credits");
+            var creditsFont = creditsLabel != null && creditsLabel.TryGetComponent<TMPro.TMP_Text>(out var creditsText) ? creditsText.font : null;
+            credits.GetComponent<Button>().onClick.AddListener(() => CreditsViewer.Open(creditsFont));
         }
 
         void Awake()

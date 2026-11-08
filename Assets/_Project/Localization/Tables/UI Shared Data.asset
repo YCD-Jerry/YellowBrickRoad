@@ -887,6 +887,22 @@ MonoBehaviour:
     m_Key: hud_hint_note
     m_Metadata:
       m_Items: []
+  - m_Id: 5823918274240512
+    m_Key: key_act_achievements
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5823918370709504
+    m_Key: key_act_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5823918370709505
+    m_Key: set_credits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5823918370709506
+    m_Key: credits_back
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

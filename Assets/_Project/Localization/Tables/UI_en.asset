@@ -904,6 +904,22 @@ MonoBehaviour:
     m_Localized: Hold Alt and point here, or press H, to read the hint again.
     m_Metadata:
       m_Items: []
+  - m_Id: 5823918274240512
+    m_Localized: Achievements
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5823918370709504
+    m_Localized: Show the Hint Again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5823918370709505
+    m_Localized: Credits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5823918370709506
+    m_Localized: Press any key or Esc to go back to Settings
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

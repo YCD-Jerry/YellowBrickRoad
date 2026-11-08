@@ -75,6 +75,8 @@ namespace YBR.Core
                 Add("Map", GameInput.Map, "<Keyboard>/m");
                 Add("Settings", GameInput.Settings, "<Keyboard>/u");
                 Add("Bag", GameInput.BagKey, "<Keyboard>/b");
+                Add("Achievements", GameInput.AchievementsKey, "<Keyboard>/n");
+                Add("Hint", GameInput.HintKey, "<Keyboard>/h");
                 Add("Cursor", GameInput.ShowCursor, "<Keyboard>/leftAlt");
                 return s_Rows;
             }

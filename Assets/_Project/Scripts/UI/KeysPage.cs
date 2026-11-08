@@ -16,8 +16,8 @@ namespace YBR.UI
     /// </summary>
     public class KeysPage : MonoBehaviour
     {
-        const float k_FirstRow = 262f, k_RowPitch = 72f;
-        const int k_RowsAPage = 7;
+        const float k_FirstRow = 262f, k_RowPitch = 64f;
+        const int k_RowsAPage = 8;
         static readonly Color k_Ink = new(0.22f, 0.12f, 0.065f);
 
         class RowView
@@ -116,7 +116,7 @@ namespace YBR.UI
 
         RowView MakeRow(KeyBindings.Row row, int index, Vector2 point)
         {
-            var button = TextButton("Row " + row.Id, point, new Vector2(510f, 66f), null);
+            var button = TextButton("Row " + row.Id, point, new Vector2(510f, 58f), null);
             var name = Label("Name", button.transform, Vector2.zero, Vector2.zero, 38f, TextAlignmentOptions.MidlineLeft);
             Stretch(name.Text.rectTransform, 12f, 170f);
             name.Text.enableAutoSizing = true;

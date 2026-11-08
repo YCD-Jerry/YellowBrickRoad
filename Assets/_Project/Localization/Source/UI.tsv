@@ -225,3 +225,7 @@ emerald_unfound_6	还没在第五章找到	Not yet found in Chapter Five
 emerald_unfound_7	还没在第六章找到	Not yet found in Chapter Six
 emerald_unfound_8	还没在第八章找到	Not yet found in Chapter Eight
 hud_hint_note	按住 Alt，把鼠标移到这里，或按 H，可以再看一次提示。	Hold Alt and point here, or press H, to read the hint again.
+key_act_achievements	成就	Achievements
+key_act_hint	再看提示	Show the Hint Again
+set_credits	致谢	Credits
+credits_back	按任意键或 Esc 回到设置	Press any key or Esc to go back to Settings

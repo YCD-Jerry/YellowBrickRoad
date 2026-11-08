@@ -73,6 +73,8 @@ def validate(layout):
             return f"{item['key']}.style 只能是 {'/'.join(STYLES)}"
         if item.get("appear") not in APPEARS:
             return f"{item['key']}.appear 只能是 {'/'.join(APPEARS)}"
+        if item.get("only", "") not in ("", "credits"):
+            return f"{item['key']}.only 只能是空或 credits"
         for field in ("lettering", "format"):
             if not isinstance(item.get(field), str):
                 return f"{item['key']}.{field} 不是字符串"

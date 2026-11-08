@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 20409817755d6384bb3651017c9a6e92, type: 3}
+  m_Name: CreditsAssets
+  m_EditorClassIdentifier: Assembly-CSharp::YBR.UI.CreditsAssets
+  picture: {fileID: 2800000, guid: 5b243b0a5eb87ee4fa76072233254550, type: 3}
+  endZh: {fileID: 2800000, guid: d8d21d50f5bd953438a21d1b0abcbe0e, type: 3}
+  endEn: {fileID: 2800000, guid: 18e26c702421a0c4f9694c5dc5737d84, type: 3}

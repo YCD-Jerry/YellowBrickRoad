@@ -242,6 +242,8 @@ namespace YBR.UI
                 m_MusicFade = Mathf.MoveTowards(m_MusicFade, m_Leaving ? 0f : 1f, Time.unscaledDeltaTime * (m_Leaving ? 0.8f : 0.3f));
                 m_Music.volume = m_MusicVolume * GameSettings.Music * m_MusicFade;
             }
+            if (CreditsViewer.Active)
+                return;      // the credits (N-270) answer every key, Esc included
             if (m_SettingsPanel.KeysOpen)
             {
                 if (GameInput.Pause.WasPressedThisFrame())
@@ -251,6 +253,17 @@ namespace YBR.UI
             if (m_Overlay && !m_Leaving && (m_Current == m_Map || m_Current == m_Achievements) && (GameInput.Pause.WasPressedThisFrame() || GameInput.Map.WasPressedThisFrame()))
             {
                 ChapterFlow.CloseMapOverlay();
+                return;
+            }
+            // N opens the achievements page from any page here, and closes it (N-272).
+            if (!m_Leaving && m_Achievements != null && m_Current != null && GameInput.AchievementsKey.WasPressedThisFrame())
+            {
+                if (m_Current != m_Achievements)
+                    OpenAchievements();
+                else if (m_Overlay)
+                    ChapterFlow.CloseMapOverlay();
+                else
+                    Go(m_Title);
                 return;
             }
             // U goes to the settings from any page here too, and back (N-30).

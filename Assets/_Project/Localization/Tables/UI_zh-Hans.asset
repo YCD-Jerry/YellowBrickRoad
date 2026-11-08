@@ -897,6 +897,22 @@ MonoBehaviour:
       H\uFF0C\u53EF\u4EE5\u518D\u770B\u4E00\u6B21\u63D0\u793A\u3002"
     m_Metadata:
       m_Items: []
+  - m_Id: 5823918274240512
+    m_Localized: "\u6210\u5C31"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5823918370709504
+    m_Localized: "\u518D\u770B\u63D0\u793A"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5823918370709505
+    m_Localized: "\u81F4\u8C22"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5823918370709506
+    m_Localized: "\u6309\u4EFB\u610F\u952E\u6216 Esc \u56DE\u5230\u8BBE\u7F6E"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -29,6 +29,7 @@
   #pic { position:absolute; left:0; top:0; display:block; user-select:none; pointer-events:none; }
   .el { position:absolute; cursor:move; outline:1px dashed rgba(255,255,255,0); transform:translate(-50%,-50%); text-align:center; line-height:1.25; }
   .el:hover { outline:1px dashed rgba(255,255,255,.55); } .el.sel { outline:2px solid var(--sel); }
+  .el.only { border-left:3px solid #7fb0ff; }
   .el.title { color:#f3ead3; } .el.heading { color:#b8923f; } .el.body { color:#f3ead3; }
   .el { font-family:"IM Fell English","Georgia","Songti SC","SimSun",serif; text-shadow:0 1px 3px rgba(0,0,0,.85); }
   .el img { display:block; pointer-events:none; }
@@ -117,7 +118,7 @@ function renderStage() {
   frame(H - FRAME_H, "起点那一屏（镜头从这里开始）", "#7fe3a0"); frame(0, "终点那一屏（停在这里，感谢游玩放这一屏）", "#ff9ec2");
   const cam = document.createElement("div"); cam.id = "camera"; cam.innerHTML = "<span>镜头</span>"; $("holder").appendChild(cam);
   state.items.forEach((it, i) => {
-    const el = document.createElement("div"); el.className = "el " + it.style + (i === sel ? " sel" : ""); el.dataset.i = i;
+    const el = document.createElement("div"); el.className = "el " + it.style + (i === sel ? " sel" : "") + (it.only === "credits" ? " only" : ""); el.dataset.i = i;
     el.style.left = it.x * zoom + "px"; el.style.top = it.y * zoom + "px";
     if (it.lettering) {
       el.style.width = "auto"; const img = document.createElement("img");
@@ -218,13 +219,14 @@ function renderFields() {
   host.appendChild(fieldSel("样式", "style", [["title", "大标题（米白）"], ["heading", "小标题（暗金）"], ["body", "正文（米白）"]]));
   host.appendChild(fieldSel("字图", "lettering", [["", "不用（用文字）"], ["the_end", "完 / The End"]]));
   host.appendChild(fieldSel("格式", "format", [["", "普通"], ["emeralds", "翡翠数 {0}{1}{2}"]]));
+  host.appendChild(fieldSel("显示在", "only", [["", "结局和致谢都显示"], ["credits", "只在设置里的致谢（音乐、声音来源）"]]));
   host.appendChild(fieldSel("出现", "appear", [["rise", "随镜头上浮淡入"], ["fade", "只淡入"], ["none", "一直显示"]]));
 }
 function renderUnplaced() {
   const host = $("unplaced"); host.innerHTML = ""; const have = new Set(state.items.map(i => i.key));
   Object.keys(texts).filter(k => !have.has(k)).forEach(k => {
     const b = document.createElement("button"); b.textContent = "＋ " + k + " · " + (texts[k][lang] || "").slice(0, 16);
-    b.onclick = () => { push(); state.items.push({ key: k, x: Math.round(state.pictureWidth / 2), y: Math.round(camTop + FRAME_H / 2), size: 24, width: 1100, style: "body", lettering: "", format: k.endsWith("emeralds") ? "emeralds" : "", appear: "rise" }); sel = state.items.length - 1; renderStage(); mark(); };
+    b.onclick = () => { push(); state.items.push({ key: k, x: Math.round(state.pictureWidth / 2), y: Math.round(camTop + FRAME_H / 2), size: 24, width: 1100, style: "body", lettering: "", format: k.endsWith("emeralds") ? "emeralds" : "", appear: "rise", only: k.startsWith("ch8_credit_") && !/_h$|story|made/.test(k) ? "credits" : "" }); sel = state.items.length - 1; renderStage(); mark(); };
     host.appendChild(b);
   });
   if (!host.children.length) host.innerHTML = '<small class="k">（都放了）</small>';

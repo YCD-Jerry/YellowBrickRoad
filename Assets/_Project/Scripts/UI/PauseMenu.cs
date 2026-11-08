@@ -155,8 +155,8 @@ namespace YBR.UI
         void Update()
         {
             // The press that closed the map overlay or the menu is not a new request.
-            if (m_MapOpen || Time.frameCount == m_QuietFrame)
-                return;
+            if (m_MapOpen || Time.frameCount == m_QuietFrame || CreditsViewer.Active)
+                return;      // (the credits, N-270, answer every key themselves)
             if (m_Open && m_Settings.KeysOpen)
             {
                 if (GameInput.Pause.WasPressedThisFrame())
@@ -169,6 +169,12 @@ namespace YBR.UI
                 if (GameInput.Map.WasPressedThisFrame())
                 {
                     SwitchToMap();
+                    return;
+                }
+                // N from any page of the menu: on to the achievements (N-272).
+                if (GameInput.AchievementsKey.WasPressedThisFrame())
+                {
+                    OpenAchievements();
                     return;
                 }
                 if (m_BagOpen)
@@ -209,8 +215,20 @@ namespace YBR.UI
             }
             else if (GameInput.Map.WasPressedThisFrame() && CanOpenAnyTime)
                 OpenMap();
+            else if (GameInput.AchievementsKey.WasPressedThisFrame() && CanOpenAchievements)
+                OpenAchievementsFromGame();
             else if (GameInput.BagKey.WasPressedThisFrame() && CanUseBag)
                 OpenBag();
+        }
+
+        /// <summary>N opens the achievements any time the map would open, but not over a narration page (N-272).</summary>
+        bool CanOpenAchievements => CanOpenAnyTime && (m_Hud == null || !m_Hud.NarrationShowing);
+
+        void OpenAchievementsFromGame()
+        {
+            m_MapOpen = true;
+            Freeze();
+            ChapterFlow.OpenMapOverlay(achievements: true);
         }
 
         void OpenBag()

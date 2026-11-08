@@ -165,6 +165,7 @@ namespace YBR.EditorTools
             var start = Emerald(Button("Start", column, new Vector2(k_TitleX, 0.345f), Vector2.zero, new Vector2(600f, 130f), "menu_start", Look.Ink, 66f));
             // Achievements between Start and Settings (the user, 2026-10-28: a button on the title page to see what has been collected).
             var achievements = Emerald(Button("Achievements", column, new Vector2(k_TitleX, 0.23f), Vector2.zero, new Vector2(460f, 110f), "menu_achievements", Look.Ink, 54f));
+            achievements.gameObject.SetActive(false);        // N-272: for now N opens the achievements page; the button waits, hidden (its place stays in MenuLayout.json)
             var settings = Emerald(Button("Settings", column, new Vector2(k_TitleX, 0.115f), Vector2.zero, new Vector2(460f, 110f), "menu_settings", Look.Ink, 54f));
 
             // Language switch, top right, as on littleprince.dev.

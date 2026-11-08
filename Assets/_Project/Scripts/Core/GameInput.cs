@@ -53,7 +53,9 @@ namespace YBR.Core
         public static InputAction ShowCursor { get { EnsureEnabled(); return s_ShowCursor; } }
         /// <summary>H shows the folded hint again for a few seconds (N-233; HudHint).</summary>
         public static InputAction HintKey { get { EnsureEnabled(); return s_HintKey; } }
-        static InputAction s_HintKey, s_ShowCursor, s_AdvanceClick, s_BagKey, s_Move, s_Look, s_Sprint, s_Interact, s_Advance, s_Pause, s_Skip, s_SkipMode, s_AutoPlay, s_MapKey, s_SettingsKey;
+        /// <summary>N opens and closes the achievements page, in the main menu and in every chapter (N-272).</summary>
+        public static InputAction AchievementsKey { get { EnsureEnabled(); return s_AchievementsKey; } }
+        static InputAction s_AchievementsKey, s_HintKey, s_ShowCursor, s_AdvanceClick, s_BagKey, s_Move, s_Look, s_Sprint, s_Interact, s_Advance, s_Pause, s_Skip, s_SkipMode, s_AutoPlay, s_MapKey, s_SettingsKey;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
@@ -113,6 +115,7 @@ namespace YBR.Core
             s_BagKey.AddBinding("<Gamepad>/dpad/up");
 
             s_HintKey = s_Map.AddAction("Hint", InputActionType.Button, "<Keyboard>/h");
+            s_AchievementsKey = s_Map.AddAction("Achievements", InputActionType.Button, "<Keyboard>/n");
             s_ShowCursor = s_Map.AddAction("ShowCursor", InputActionType.Button, "<Keyboard>/leftAlt");
             s_ShowCursor.AddBinding("<Keyboard>/rightAlt");
 
