@@ -813,6 +813,9 @@ namespace YBR.EditorTools
             straw.transform.SetParent(far);
             straw.transform.position = Ch7Director.k_TreeAt + new Vector3(0.7f, 0f, -1.9f);       // on the paving, clear of the pit's kerb
             Ch7Model("SM_StrawSpill", straw.transform);
+            // The hidden emerald (the user: behind the tree the Scarecrow hung in): north of the trunk, away from the yard, a hand's width clear of the pit's kerb (outer edge 1.53 m), on the
+            // paving; the trunk and the kitchen keep it from nearly all the yard. East of the maze's wall, so it can be reached with the maze up or down. Not solid (HideEmerald). Number 9 in the count, after ch6_screen.
+            HideEmerald(far, Ch7Director.k_TreeAt + new Vector3(0f, 0.3f, 1.9f), 7, order: 9);
             Set(director, "m_StrawPile", straw);
             Set(director, "m_ChopDeadTree", Spot("ChopTree", far, Ch7Director.k_TreeAt + Vector3.up, Ch7("ch7_prompt_chop"), 2.6f, trunk.GetComponent<Renderer>()));
             Set(director, "m_StuffClothes", Spot("StuffClothes", far, Ch7Director.k_TreeAt + Vector3.up, Ch7("ch7_prompt_stuff_clothes"), 2.6f, lying.GetComponentInChildren<Renderer>(true)));
