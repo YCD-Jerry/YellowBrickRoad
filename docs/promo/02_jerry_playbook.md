@@ -10,7 +10,7 @@
 
 为什么是这个定位而不是"我用 AI 做了个游戏"：
 - "用 AI 做游戏"在 Sac 之后已经不新鲜；**"一个人 + 二十来个分工明确的 AI 会话"** 是新的，而且是真的：总指挥派活审图，序章到第八章每章一个会话，美术流水线、建模、音效、宣发各一个，GPT 出图，Tripo 出模型。
-- 这个故事有**可验证的证据**：17 天（10-23 → 11-08）、1318 次提交、7 万多行 C#、16 篇每天的开发日志，失败和返工都写了。面试官、同行、陌生人都能去 GitHub 看。
+- 这个故事有**可验证的证据**：17 天（10-23 → 11-08）、1374 次提交（11-08 傍晚的数）、约 7.3 万行 C#、16 轮试玩共 277 条编号反馈、16 篇开发日志，失败和返工都写了。面试官、同行、陌生人都能去 GitHub 看。
 - 它能延伸：游戏会做完，但"AI 制片厂的做法"可以一直讲、一直开源、一直被别人用。个人 IP 挂在方法上比挂在单个作品上活得久。
 
 可选的加分项（**Jerry 自己决定要不要公开**）：年龄和学生身份。Sac 那句"6 个月前我还是一个迷茫的学生"是他最有共鸣的一句。"18 岁的学生"会让帖子更容易传播，但它是个人信息，公开了就收不回。下面的草稿准备了两个版本。
@@ -19,9 +19,9 @@
 
 | # | 东西 | 现状 | 谁做 |
 |---|---|---|---|
-| 1 | **能点开就玩的链接**（至少序章 + 第一章） | ❌ 网页构建 157 MB，未部署（`docs/WEB_PACKAGING.md`） | 总指挥派开发会话：先上 itch.io（拖进去就能用，支持大包），再 GitHub Pages |
-| 2 | **一分钟试玩视频** | ❌ | 脚本见 `03_trailer_script.md`，Jerry 在 Play 里录 |
-| 3 | **开源 skill 的公开仓库** | ❌ | 方案见 `04_skill_plan.md` |
+| 1 | **能点开就玩的链接**（至少序章 + 第一章） | ❌ 唯一的网页包是 10-27 的旧版，游戏现在大得多，没重新构建过，也没在浏览器里试过。详见 `06_launch_readiness.md` | 总指挥派会话构建；按实测大小定平台（itch 有单文件上限，GitHub Pages 流量不够爆款用） |
+| 2 | **一分钟试玩视频** | ❌ 脚本已按新开场重写 | `03_trailer_script.md`：飞行拍和风景由拍摄工具拍（总指挥派），跑步和按 F 由 Jerry 实录 |
+| 3 | **开源 skill 的公开仓库** | 已做好，在本机 `D:\GameDev\ai-game-studio`，没推送 | Jerry 新建 GitHub 账号后再推；换账号的步骤见 `06_launch_readiness.md` 第五节 |
 | 4 | **公开版 GitHub 仓库或至少一个 README 页** | ❌ 现仓库是私有的，且有隐私，不能直接公开 | 方案见 `05_public_repo_plan.md` |
 | 5 | X 主页：头像、头图、简介、置顶 | 待定 | 头图可用 `docs/press/title_key_art_zh.png`（GPT 字图 + 插画）；简介草稿见第六节 |
 | 6 | 决定用哪个账号发 | 待定 | Jerry 已有公开账号 @ycdjry、@雷霆俊叶。建议**一个主号**集中发，别分散 |
@@ -51,7 +51,7 @@
 
 > 17 天，我一个人指挥二十个 Claude，把 1900 年的《绿野仙踪》原著做成了能在浏览器里玩的 3D 绘本游戏。
 >
-> 一个总指挥派活审图，每一章一个 Claude，美术、建模、音效各一个；GPT 画概念图，Tripo 生成角色，Blender + Unity 搭场景。1318 次提交，每天一篇开发日志。
+> 一个总指挥派活审图，每一章一个 Claude，美术、建模、音效各一个；GPT 画概念图，Tripo 生成角色，Blender + Unity 搭场景。1300 多次提交，16 篇开发日志。
 >
 > 我把这套"AI 制片厂"的做法蒸馏成了 skill，今天开源 👇
 > 试玩：[itch 链接]
@@ -69,7 +69,7 @@
 > I spent 17 days directing ~20 Claude sessions, and they turned the original 1900 *Wizard of Oz* into a 3D storybook game you can play in your browser.
 >
 > One commander that assigns work and reviews art. One Claude per chapter. An art pipeline, a modeller, a sound designer. GPT paints the concepts, Tripo makes the characters, Blender + Unity build the world.
-> 1,318 commits. A devlog every day.
+> 1,300+ commits. 16 devlog entries, mistakes included.
 >
 > I turned the studio into an open-source skill:
 > Play: [itch link]
@@ -123,7 +123,8 @@
 
 ## 八、风险和底线
 
-- **不夸大**：二十个会话、17 天、1318 次提交都是能在仓库里查到的数，帖子里只写能查到的数。HN 和 Reddit 会去查。
+- **不夸大**：二十个会话、17 天、1300 多次提交都是能在仓库里查到的数，帖子里只写能查到的数，发之前再刷新一次。HN 和 Reddit 会去查。
+- **"不是电影"要说得起**：现在主界面的英文副标题还是电影的歌名，发之前要定（`06_launch_readiness.md` 第二节 A）。
 - **版权**：视频和截图里不能出现 1939 电影的任何东西（项目本来就遵守）；配乐见 03 号文件。
 - **隐私**：公开仓库里不能有个人信息（见 05 号文件）。年龄、学校、城市写不写，由 Jerry 决定，一旦写了就收不回。
 - **心态**：零粉丝的首发可能只有几百观看，这正常。爆款靠的是好作品被一两个有量的账号转到，所以**作品、视频和 skill 的质量**才是唯一能控制的变量。第一次没爆，长文和黑客松帖是第二、第三次机会。
