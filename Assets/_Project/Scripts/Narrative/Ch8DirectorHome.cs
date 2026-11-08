@@ -437,9 +437,14 @@ namespace YBR.Narrative
             m_Hud.SetFadeInstant(1f);
             // The last page is the tall picture's foot: the ending waits under it and, when it is read, the view climbs on from there, no black between (N-261).
             var ending = Ch8Ending.Prepare(m_Hud, m_LastPageTall != null ? m_LastPageTall : PageArt("N8_Shoes"), m_TheEndZh, m_TheEndEn);
-            StartCoroutine(Ch8Ending.ShowUnderPage(m_Hud, ending, "N8_Shoes"));
+            m_Hud.LiftLastPageOnto = push =>
+            {
+                ending.Reveal(m_Hud, push);
+                StartCoroutine(Ch8Ending.Run(m_Hud, ending));
+            };
             yield return Pages(("ch8_page_epi_sc", "N8_Scarecrow"), ("ch8_page_epi_tin", "N8_Tin"), ("ch8_page_epi_lion", "N8_Lion"), ("ch8_page_epi_free", "N8_Free"), ("ch8_page_epi_shoes", "N8_Shoes"));
-            yield return Ch8Ending.Run(m_Hud, ending);
+            while (!ending.Done)
+                yield return null;
             GameSettings.CompleteChapter(8);
             Sound?.PlayMusic(null, 1.5f);
             MainMenu.ShowTitleNext();
@@ -645,9 +650,10 @@ namespace YBR.Narrative
             {
                 float climbed = Climb(t / ClimbFor);
                 float y = Mathf.Lerp(StartAt, EndAt, climbed);
-                Strip.anchoredPosition = new Vector2(0f, y);
-                // The last page was a little drawn in (Hud's slow push): eased back to the picture's own size as the climb starts.
+                // The last page was a little drawn in (Hud's slow push, about the screen's middle): eased back to the picture's own size as the climb starts.
                 float scale = Mathf.Lerp(StartScale, 1f, Mathf.SmoothStep(0f, 1f, t / 2.5f));
+                float middle = FrameHigh * 0.5f;
+                Strip.anchoredPosition = new Vector2(0f, middle + scale * (y - middle));
                 Strip.localScale = new Vector3(scale, scale, 1f);
                 foreach (var (graphic, at, appear) in Lines)
                 {
@@ -663,6 +669,17 @@ namespace YBR.Narrative
                 p.a = 0.6f * Mathf.SmoothStep(0f, 1f, (t - PressAt) / k_PressIn);
                 Press.color = p;
             }
+
+            /// <summary>Under the last page as it is clicked past: the black off, this showing, at the size the page's picture had reached.</summary>
+            public void Reveal(Hud hud, float push)
+            {
+                StartScale = push;
+                At(0f);
+                Group.alpha = 1f;
+                hud.SetFadeInstant(0f);
+            }
+
+            public bool Done { get; set; }
 
             public void Destroy() => Object.Destroy(SkyCanvas);
         }
@@ -761,10 +778,7 @@ namespace YBR.Narrative
             return e;
         }
 
-        /// <summary>
-        /// Laid out under the last page at once, unseen while the earlier pages are up (Hud's black is over it); when the shoe's page is the one showing, the black
-        /// goes, so when that page lifts the picture is already there, the same picture framed the same way, and the climb begins.
-        /// </summary>
+        /// <summary>Laid out under the pages at once and unseen (Hud's black is over it, and it is clear itself) until the last page is clicked past: <see cref="Ending.Reveal"/>.</summary>
         public static Ending Prepare(Hud hud, Texture sky, Texture2D endZh, Texture2D endEn)
         {
             var e = Build(hud, sky, endZh, endEn, (float)Screen.width / Screen.height);
@@ -772,35 +786,8 @@ namespace YBR.Narrative
             return e;
         }
 
-        /// <summary>Waits for the last page's picture to be up, then lets the ending show through under it (Hud's black off; the page covers everything till it lifts).</summary>
-        public static IEnumerator ShowUnderPage(Hud hud, Ending e, string pageArt)
-        {
-            var image = typeof(Hud).GetField("m_IllustrationImage", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.GetValue(hud) as RawImage;
-            var group = typeof(Hud).GetField("m_IllustrationGroup", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.GetValue(hud) as CanvasGroup;
-            bool seen = false;
-            while (image == null || image.texture == null || image.texture.name != pageArt || group == null || group.alpha < 0.99f)
-            {
-                seen |= hud.NarrationShowing;
-                if (seen && !hud.NarrationShowing)
-                    yield break;        // the pages went without that picture (skipped, or it is missing): Run shows the ending as it starts
-                yield return null;
-            }
-            e.Group.alpha = 1f;
-            hud.SetFadeInstant(0f);
-            // Keep the push-in the page has reached, so its lifting shows the same picture.
-            while (hud.NarrationShowing)
-            {
-                if (group != null)
-                    e.StartScale = group.transform.localScale.x;
-                e.At(0f);
-                yield return null;
-            }
-        }
-
         public static IEnumerator Run(Hud hud, Ending e)
         {
-            e.Group.alpha = 1f;
-            hud.SetFadeInstant(0f);
             float t = 0f;
             for (; t < e.PressAt; t += Time.deltaTime)
             {
@@ -816,6 +803,7 @@ namespace YBR.Narrative
             }
             yield return hud.FadeTo(1f, 1.6f);
             e.Destroy();
+            e.Done = true;
         }
 
         static bool PressedOn()

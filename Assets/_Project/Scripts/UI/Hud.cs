@@ -1178,6 +1178,17 @@ namespace YBR.UI
                 if (!m_SkipRequested)
                     Audio.AudioDirector.PlayFlat("UI-01", 0.7f);
                 m_ContinueGroup.alpha = 0f;
+                if (LiftLastPageOnto != null && i == paragraphs.Length - 1)
+                {
+                    BeginLift();
+                    for (float t = 0f; t < k_LiftSeconds; t += StoryDelta)
+                    {
+                        PoseLift(t);
+                        yield return null;
+                    }
+                    PoseLift(k_LiftSeconds);
+                    break;
+                }
                 // The picture stays up when the next page shows the same one.
                 var next = images != null && i + 1 < images.Length ? images[i + 1] : null;
                 if (illustrated && next != image)
@@ -1194,7 +1205,15 @@ namespace YBR.UI
 
             // A skipped page leaves quickly.
             m_ContinueGroup.alpha = 0f;
-            yield return FadeGroup(m_NarrationGroup, 0f, m_SkipRequested || m_PageCut ? 0.35f : 0.8f);
+            if (LiftLastPageOnto != null)
+            {
+                // Skipped before the last page was reached: straight to what lies under, still no dark.
+                if (!m_Lifting)
+                    BeginLift();
+                EndLift();
+            }
+            else
+                yield return FadeGroup(m_NarrationGroup, 0f, m_SkipRequested || m_PageCut ? 0.35f : 0.8f);
             m_NarrationBodyGroup.alpha = 0f;
             if (m_IllustrationGroup != null)
             {
@@ -1202,6 +1221,64 @@ namespace YBR.UI
                 m_IllustrationImage.texture = null;
             }
             NarrationShowing = false;
+        }
+
+        /// <summary>
+        /// For the next ShowNarration only (N-261, the end of the game: 「点一下，然后就直接开始往上移，不要再切一下黑屏」): when its last page is clicked past, this is told how far the
+        /// slow push-in has gone and puts the same picture under the page, framed the same; the page's own picture and dark ground go at once, and only the words and their
+        /// band fade, over a picture already moving. Every other page in the game leaves as it always did.
+        /// </summary>
+        public System.Action<float> LiftLastPageOnto { get; set; }
+
+        public const float k_LiftSeconds = 0.4f;
+        bool m_Lifting;
+        float m_LiftWords = 1f, m_LiftBand = 1f;
+
+        public void BeginLift()
+        {
+            m_Lifting = true;
+            LiftLastPageOnto?.Invoke(m_IllustrationGroup != null ? m_IllustrationGroup.transform.localScale.x : 1f);
+            EndSceneSkip();     // E or the skip mode stop here: what comes next is not a scene to pass, and its curtain melts into it
+            if (m_Drift != null)
+                StopCoroutine(m_Drift);
+            if (m_IllustrationGroup != null)
+                m_IllustrationGroup.alpha = 0f;
+            if (m_Paper != null)
+                m_Paper.SetActive(false);
+            if (m_NarrationGroup.TryGetComponent<Graphic>(out var ground))
+                ground.enabled = false;
+            m_LiftWords = m_NarrationBodyGroup.alpha;
+            if (m_Scrim != null && m_Scrim.TryGetComponent<Graphic>(out var band))
+                m_LiftBand = band.color.a;
+        }
+
+        /// <summary>The words and the dark band under them, <paramref name="t"/> seconds into going.</summary>
+        public void PoseLift(float t)
+        {
+            float left = 1f - Mathf.SmoothStep(0f, 1f, t / k_LiftSeconds);
+            m_NarrationBodyGroup.alpha = m_LiftWords * left;
+            if (m_Scrim != null && m_Scrim.TryGetComponent<Graphic>(out var band))
+            {
+                var c = band.color;
+                c.a = m_LiftBand * left;
+                band.color = c;
+            }
+        }
+
+        /// <summary>The page gone, its parts put back as they were for whatever page comes after.</summary>
+        public void EndLift()
+        {
+            m_NarrationGroup.alpha = 0f;
+            if (m_NarrationGroup.TryGetComponent<Graphic>(out var ground))
+                ground.enabled = true;
+            if (m_Scrim != null && m_Scrim.TryGetComponent<Graphic>(out var band))
+            {
+                var c = band.color;
+                c.a = m_LiftBand;
+                band.color = c;
+            }
+            m_Lifting = false;
+            LiftLastPageOnto = null;
         }
 
         /// <summary>A slow push-in on the painting while its page is up, so it never sits dead still.</summary>
