@@ -635,6 +635,10 @@ MonoBehaviour:
     m_Key: ch7_obj_well_first
     m_Metadata:
       m_Items: []
+  - m_Id: 1054427048828928
+    m_Key: ch7_obj_out_first
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -249,15 +249,18 @@ namespace YBR.Narrative
             m_Drawn = 0f;
         }
 
-        /// <summary>Dorothy and Toto at the maze's mouth facing in, the Witch on her dais facing them.</summary>
+        /// <summary>
+        /// Dorothy and Toto at the maze's mouth facing in, the Witch on her dais facing them. N-264: if she gave the Witch the shoes, she was tricked and is put in the
+        /// maze's deepest dead end instead (farthest from the mouth and the barrel), facing its way out: she has to find her way out to the well and back in to the middle.
+        /// </summary>
         void PutAtTheMaze()
         {
-            var mouth = m_Maze.Entrance;
-            Put(m_Player.transform, mouth.position, mouth.eulerAngles.y);
-            Put(m_Toto.transform, mouth.position + mouth.right * 1.1f + mouth.forward * -0.6f, mouth.eulerAngles.y);
+            var start = m_ShoesGiven ? m_Maze.Deep : m_Maze.Entrance;
+            Put(m_Player.transform, start.position, start.eulerAngles.y);
+            Put(m_Toto.transform, m_ShoesGiven ? start.position - start.forward * 0.55f + start.right * 0.35f : start.position + start.right * 1.1f + start.forward * -0.6f, start.eulerAngles.y);
             m_Toto.Stay();
             m_Witch.position = OnGround(m_Maze.Dais.position + Vector3.up * 1.2f);
-            m_Witch.rotation = Quaternion.LookRotation((mouth.position - m_Witch.position).WithoutY());
+            m_Witch.rotation = Quaternion.LookRotation((start.position - m_Witch.position).WithoutY());
         }
 
         int HudOrder()
@@ -316,10 +319,10 @@ namespace YBR.Narrative
                 AudioDirector.PlayFlat("SFX-105", 0.9f);
             }
             ShowWitchObjective(water, nearWitch, PlanarDistance(her, m_Maze.Water.position));
-            FightMark(water ? m_Witch : !m_ShoesGiven && m_DrawSpot != null ? m_DrawSpot.transform : null);
+            FightMark(water ? m_Witch : m_DrawSpot != null && PlanarDistance(her, m_Maze.Water.position) > k_BarrelInSight ? m_DrawSpot.transform : null);
         }
 
-        /// <summary>N-232: she kept the shoes, so she goes to the yard's well for water first (the marker on the well), then to the Witch (on her).</summary>
+        /// <summary>N-232, N-264: the marker on the yard's well while she has no water (unless she is by the barrel), then on the Witch.</summary>
         void FightMark(Transform on)
         {
             if (on == m_FightMark)
@@ -338,7 +341,7 @@ namespace YBR.Narrative
         {
             string line = water ? (nearWitch ? "ch7_obj_throw" : "ch7_obj_go_throw")
                 : m_Drawn > 0f ? "ch7_obj_filling"
-                : !m_ShoesGiven && toBarrel > k_BarrelInSight ? "ch7_obj_well_first"
+                : toBarrel > k_BarrelInSight ? (m_ShoesGiven ? "ch7_obj_out_first" : "ch7_obj_well_first")
                 : toBarrel <= k_FillReach ? "ch7_obj_at_barrel"
                 : toBarrel <= k_BarrelInSight ? "ch7_obj_barrel_close"
                 : "ch7_obj_barrel";

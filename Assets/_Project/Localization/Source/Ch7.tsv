@@ -136,8 +136,6 @@ ch7_chore_done	完成	Done
 ch7_page_king_princess	北方住着美丽的公主盖耶蕾特，她也是一位女巫。她爱上了英俊又聪明的少年奎拉拉，要嫁给他。	In the North lived Gayelette, a beautiful princess who was also a sorceress. She loved Quelala, a handsome and wise young man, and was to marry him.
 ch7_page_road_cut	坏女巫先后放出了狼群、乌鸦、黑蜂，又派出温基奴隶，全被他们打退了。最后她戴上金帽，召来飞猴：铁皮人被摔下山崖，稻草人被掏空了稻草，狮子被绑走。猴王看见多萝西额上北方好女巫的吻痕，不敢伤她。	The Witch sent her wolves, her crows, her black bees and her Winkie slaves, and all of them were beaten back. Last of all she put on the Golden Cap and called the Winged Monkeys. They dropped the Tin Woodman on the rocks, pulled the straw out of the Scarecrow, and bound the Lion; but when the King saw the mark of the Good Witch's kiss on Dorothy's forehead, he dared not harm her.
 ch7_page_monkeys_come	一阵翅膀声，飞猴落到了她身边。猴王鞠了一躬：“金帽的主人可以命令我们三次。你要我们做什么？”	With a rush of wings the Winged Monkeys came down around her. The King bowed low. “Whoever owns the Golden Cap may command us three times. What is your wish?”
-ch7_chore_trash	倒垃圾	Take Out the Rubbish
-ch7_chore_trash_how	抓住袋子，竖直往上提出来	Take hold of the sack and lift it straight out
 ch7_witch_trick	那双银鞋你又不会用，留着有什么意思？给我吧，孩子。你一给我，我就送你回堪萨斯。	You do not even know how to use those silver shoes. Give them to me, child, and I will send you home to Kansas.
 ch7_choice_shoes	把银鞋交给女巫吗？	Give the Witch the silver shoes?
 ch7_choice_give	交给她	Give them
@@ -147,10 +145,11 @@ ch7_dor_tricked	你骗我！	You tricked me!
 ch7_dor_keep	不给。这是我的鞋！	No. They are my shoes!
 ch7_witch_keep	那我就自己来拿！	Then I will take them myself!
 ch7_witch_maze	我的城堡，只听我的！	My castle does as I say!
-ch7_tut_maze	她在迷宫中间的高台上，水在尽头的木桶里。石墙挡得住她的光，玻璃墙挡不住。	She stands on the dais in the middle of the maze. The water is in the barrel at the far end. Stone walls stop her eye and her green light; glass walls do not.
+ch7_tut_maze	她在迷宫中间的高台上。水在院子的井里，迷宫尽头还有一只木桶。石墙挡得住她的光，玻璃墙挡不住。	She stands on the dais in the middle of the maze. The water is in the well in the yard, and there is a barrel at the maze's far end. Stone walls stop her eye and her green light; glass walls do not.
 ch7_obj_barrel	穿过迷宫，到尽头的木桶边按住 F 舀水。受伤了按 F 吃面包	Find your way to the barrel at the far end and hold F to fill the pail. Hurt, press F to eat bread
 ch7_obj_filling	按住 F 舀水。{0}%	Hold F to fill the pail. {0}%
 ch7_skip_hint	按 O 跳过	Press O to skip
 ch7_obj_at_barrel	木桶就在你旁边：按住 F 舀水。受伤了按 F 吃面包	The barrel is right beside you: hold F to fill the pail. Hurt, press F to eat bread
 ch7_obj_barrel_close	木桶就在前面：走到它旁边，按住 F 舀水	The barrel is just ahead: go up to it and hold F to fill the pail
-ch7_obj_well_first	先去院子里的井边，按住 F 打一桶水，再去泼女巫。受伤了按 F 吃面包	First go to the well in the yard and hold F to draw a pail, then throw it over the Witch. Hurt, press F to eat bread
+ch7_obj_well_first	先去院子里的井边，按住 F 打一桶水，再回迷宫中间泼女巫。受伤了按 F 吃面包	First go to the well in the yard and hold F to draw a pail, then go back to the middle of the maze and throw it over the Witch. Hurt, press F to eat bread
+ch7_obj_out_first	她把你丢进了迷宫最深处：先走出迷宫，到院子里的井边按住 F 打水，再回中间泼女巫。受伤了按 F 吃面包	She has thrown you into the deepest corner of the maze: find your way out to the well in the yard, hold F to draw water, then go back to the middle and throw it over her. Hurt, press F to eat bread

@@ -115,6 +115,7 @@ namespace YBR.EditorTools
             bool longWalls = AssetDatabase.LoadAssetAtPath<GameObject>($"{Ch7PropArt.Dir}/Castle/SM_CastleWalls_v2.fbx") != null;
             var castleWalls = Place(longWalls ? "SM_CastleWalls_v2" : "SM_CastleWalls", castle, new Vector3(-205f, 0f, 0f));
             var yard = Place("SM_CastleYard", castle, new Vector3(-205f, 0f, 0f));
+            DropPillar(Deep(yard.transform, "Pillars").GetComponent<MeshFilter>(), new Vector2(-201f, 1f));
             if (longWalls)
                 Place("SM_CastleYardWest", castle, new Vector3(-205f, 0f, 0f)).transform.SetParent(yard.transform, true);
             else
@@ -205,8 +206,50 @@ namespace YBR.EditorTools
             Dress(things.pail, "SM_Pail", new Vector3(-203.2f, 0f, 4.3f));
             Unseen(things.pailWater);
             Dress(things.bed, "SM_StrawPallet", new Vector3(-200.4f, 0f, 8.8f));
-            Dress(things.bread, "SM_Loaf", new Vector3(-205.5f, 0.8f, 10.6f));
-            Dress(things.loaf, "SM_Loaf", new Vector3(-204.4f, 0.8f, 10.9f));
+            // N-263: the project's bread (Chapter 1's SM_Bread, origin at its foot), on the table top (0.8), under the grey boxes the story turns on and off.
+            GameObject Bread(GameObject grey, Vector3 at, float yaw)
+            {
+                Unseen(grey);
+                const string folder = "Assets/_Project/Art/Props";
+                var model = AssetDatabase.LoadAssetAtPath<GameObject>(folder + "/SM_Bread.fbx");
+                if (model == null)
+                    return Place("SM_Loaf", grey.transform, at);
+                // On whatever is on the table there (the kitchen model's chopping board): a ray down onto any model under the spot, through a collider made for it.
+                float top = at.y;
+                foreach (var f in Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None))
+                {
+                    if (f.sharedMesh == null || !f.TryGetComponent<MeshRenderer>(out var shown) || f.transform.IsChildOf(grey.transform))
+                        continue;
+                    var b = shown.bounds;
+                    if (at.x < b.min.x || at.x > b.max.x || at.z < b.min.z || at.z > b.max.z || b.min.y > at.y + 0.3f || b.max.y < at.y)
+                        continue;
+                    var probe = f.gameObject.AddComponent<MeshCollider>();
+                    probe.sharedMesh = f.sharedMesh;
+                    if (probe.Raycast(new Ray(new Vector3(at.x, at.y + 0.3f, at.z), Vector3.down), out var hit, 0.35f))
+                        top = Mathf.Max(top, hit.point.y);
+                    Object.DestroyImmediate(probe);
+                }
+                at.y = top;
+                var holder = new GameObject("SM_Bread").transform;
+                holder.SetParent(grey.transform, false);
+                holder.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
+                var scale = grey.transform.lossyScale;
+                holder.localScale = new Vector3(1f / scale.x, 1f / scale.y, 1f / scale.z);
+                var bread = (GameObject)PrefabUtility.InstantiatePrefab(model, holder);
+                PrefabUtility.UnpackPrefabInstance(bread, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+                var material = AssetDatabase.LoadAssetAtPath<Material>(folder + "/M_Bread.mat");
+                foreach (var renderer in bread.GetComponentsInChildren<Renderer>())
+                {
+                    if (material != null)
+                        renderer.sharedMaterial = material;
+                    renderer.gameObject.layer = grey.layer;
+                }
+                foreach (var c in bread.GetComponentsInChildren<Collider>(true))
+                    Object.DestroyImmediate(c);
+                return bread;
+            }
+            Bread(things.bread, new Vector3(-205.5f, 0.8f, 10.6f), 12f);
+            Bread(things.loaf, new Vector3(-204.4f, 0.8f, 10.9f), -20f);
         }
 
         static GameObject Ch7Model(string model, Transform parent)
@@ -402,7 +445,8 @@ namespace YBR.EditorTools
             var pailAtDoorWater = Ch7Prop("PailWater", castle, new Vector3(-203.2f, 0.42f, 4.3f), new Vector3(0.34f, 0.01f, 0.34f), "Ch7_Water");
 
             // Cover from her eye.
-            foreach (var (x, z) in new[] { (-213f, -6f), (-207.5f, -1.5f), (-201f, 1f), (-210f, -11f), (-193f, -8f) })
+            // N-266: not the one at (-201, 1) any more (it stood between Dorothy and the Tin Woodman at the Winkies' talk); its stone is cut out of the yard model.
+            foreach (var (x, z) in new[] { (-213f, -6f), (-207.5f, -1.5f), (-210f, -11f), (-193f, -8f) })
                 Ch7Solid("Pillar", castle, new Vector3(x, 0f, z), new Vector3(0.9f, 4f, 0.9f), "Ch7_Stone");
 
             // ---- The cage, in the yard, its door to the yard's middle (+z). SM_LionCage's origin is on the ground at its middle ----

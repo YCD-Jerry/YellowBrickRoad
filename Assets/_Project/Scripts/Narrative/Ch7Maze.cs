@@ -20,17 +20,22 @@ namespace YBR.Narrative
         [SerializeField] Transform m_Dais;
         [SerializeField] Transform m_Water;
         [SerializeField] Transform m_Entrance;
+        [Tooltip("N-264: the dead end farthest (by the way through) from both the mouth and the barrel, facing its one way out.")]
+        [SerializeField] Transform m_Deep;
 
         /// <summary>Where she stands when the walls come up: outside the maze's east side, facing in.</summary>
         public Transform Entrance => m_Entrance;
+        /// <summary>N-264: where she wakes in the maze if she gave the Witch the shoes: its deepest dead end, facing the way out of it.</summary>
+        public Transform Deep => m_Deep != null ? m_Deep : m_Entrance;
         /// <summary>The Witch's place: the top of the dais.</summary>
         public Transform Dais => m_Dais;
         /// <summary>The rain barrel at the far end: the water.</summary>
         public Transform Water => m_Water;
         public bool Up { get; private set; }
 
-        public void Configure(Transform[] pieces, float[] delay, Transform dais, Transform water, Transform entrance)
+        public void Configure(Transform[] pieces, float[] delay, Transform dais, Transform water, Transform entrance, Transform deep)
         {
+            m_Deep = deep;
             m_Pieces = pieces;
             m_Delay = delay;
             m_RestY = new float[pieces.Length];

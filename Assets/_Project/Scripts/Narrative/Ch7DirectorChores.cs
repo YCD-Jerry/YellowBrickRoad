@@ -32,8 +32,6 @@ namespace YBR.Narrative
         Vector3 m_FireWhole;
         float m_HearthWhole;
         bool m_KitchenKnown;
-        /// <summary>The floor is swept and only the rubbish is left to take out (N-194): the sweeping job goes straight to the bin next time.</summary>
-        bool m_SweptButBag;
 
         /// <summary>The kitchen as the jobs have left it: a dull fire, a dirty floor and pot, or all three done.</summary>
         void KitchenLooks(bool scrubbed, bool swept, bool fed)
@@ -65,7 +63,6 @@ namespace YBR.Narrative
             var jobs = new[] { m_ScrubPot, m_Sweep, m_FeedFire };
             var pending = new HashSet<Interactable>(jobs);
             bool scrubbed = false, swept = false, fed = false;
-            m_SweptButBag = false;
             m_ScrubJob = null;
             m_StokeJob = null;
             m_SweepJob = null;
@@ -126,7 +123,7 @@ namespace YBR.Narrative
                 scrubbed |= which == m_ScrubPot;
                 swept |= which == m_Sweep;
                 fed |= which == m_FeedFire;
-                KitchenLooks(scrubbed, swept || m_SweptButBag, fed);
+                KitchenLooks(scrubbed, swept, fed);
                 ShowCount();
             }
             foreach (var job in jobs)
@@ -170,30 +167,11 @@ namespace YBR.Narrative
             }
             else if (job == m_Sweep)
             {
-                // Sweep, then take the rubbish out (N-194): one job, "challenge complete" only at the end. Leaving at the bin keeps the floor swept.
-                if (!m_SweptButBag)
-                {
-                    bool swept = false;
-                    m_SweepJob ??= new Ch7Sweep(Random.Range(0, 1000));
-                    yield return m_ChorePanel.Play(Ch7ChorePanel.Kind.Sweep, m_SweepJob, L("ch7_chore_sweep"), L("ch7_chore_sweep_how"), L("ch7_chore_leave"), L("ch7_chore_done"), cursor, finished => swept = finished, false);
-                    if (swept)
-                        m_SweepJob = null;
-                    if (!swept)
-                    {
-                        ended(false);
-                        yield break;
-                    }
-                    if (m_ChorePanel.LastSkipped)
-                    {
-                        // Passed with O: the rubbish goes with it, one O for the one job (N-208).
-                        m_FloorAsh.SetActive(false);
-                        ended(true);
-                        yield break;
-                    }
-                    m_SweptButBag = true;
-                    m_FloorAsh.SetActive(false);
-                }
-                yield return m_ChorePanel.Play(Ch7ChorePanel.Kind.Trash, new Ch7Trash(), L("ch7_chore_trash"), L("ch7_chore_trash_how"), L("ch7_chore_leave"), L("ch7_chore_done"), cursor, ended);
+                // N-262: sweeping is the whole job now (taking the rubbish out is gone): the floor swept, "challenge complete".
+                m_SweepJob ??= new Ch7Sweep(Random.Range(0, 1000));
+                yield return m_ChorePanel.Play(Ch7ChorePanel.Kind.Sweep, m_SweepJob, L("ch7_chore_sweep"), L("ch7_chore_sweep_how"), L("ch7_chore_leave"), L("ch7_chore_done"), cursor, ended);
+                if (m_SweepJob.Done || m_ChorePanel.LastSkipped)
+                    m_SweepJob = null;
             }
             else
             {

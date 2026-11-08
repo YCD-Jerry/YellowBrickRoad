@@ -675,8 +675,8 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 472737221959688
     m_Localized: She stands on the dais in the middle of the maze. The water is in
-      the barrel at the far end. Stone walls stop her eye and her green light; glass
-      walls do not.
+      the well in the yard, and there is a barrel at the maze's far end. Stone walls
+      stop her eye and her green light; glass walls do not.
     m_Metadata:
       m_Items: []
   - m_Id: 472737221959689
@@ -703,7 +703,14 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 804668824346624
     m_Localized: First go to the well in the yard and hold F to draw a pail, then
-      throw it over the Witch. Hurt, press F to eat bread
+      go back to the middle of the maze and throw it over the Witch. Hurt, press
+      F to eat bread
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1054427048828928
+    m_Localized: 'She has thrown you into the deepest corner of the maze: find your
+      way out to the well in the yard, hold F to draw water, then go back to the
+      middle and throw it over her. Hurt, press F to eat bread'
     m_Metadata:
       m_Items: []
   references:

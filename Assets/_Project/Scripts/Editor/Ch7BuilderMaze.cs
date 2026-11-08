@@ -48,6 +48,49 @@ namespace YBR.EditorTools
             west.AddComponent<MeshRenderer>().sharedMaterials = paving.GetComponent<MeshRenderer>().sharedMaterials;
         }
 
+        /// <summary>N-266: the yard model's pillars are one mesh; this keeps every triangle whose middle is more than 0.9 m (across the ground) from the given spot, saved beside the sliced walls.</summary>
+        static void DropPillar(MeshFilter filter, Vector2 spot)
+        {
+            var source = filter.sharedMesh;
+            if (source == null)
+                return;
+            if (!AssetDatabase.IsValidFolder(k_SlicedDir))
+                AssetDatabase.CreateFolder("Assets/_Project/Art/Graybox", "Ch7Castle");
+            var toWorld = filter.transform.localToWorldMatrix;
+            var vertices = source.vertices;
+            var mesh = Object.Instantiate(source);
+            mesh.name = $"{source.name}_N266";
+            int dropped = 0;
+            for (int s = 0; s < source.subMeshCount; s++)
+            {
+                var triangles = source.GetTriangles(s);
+                var kept = new List<int>(triangles.Length);
+                for (int t = 0; t < triangles.Length; t += 3)
+                {
+                    var middle = (toWorld.MultiplyPoint3x4(vertices[triangles[t]]) + toWorld.MultiplyPoint3x4(vertices[triangles[t + 1]]) + toWorld.MultiplyPoint3x4(vertices[triangles[t + 2]])) / 3f;
+                    if (Vector2.Distance(new Vector2(middle.x, middle.z), spot) > 0.9f)
+                        kept.AddRange(new[] { triangles[t], triangles[t + 1], triangles[t + 2] });
+                    else
+                        dropped++;
+                }
+                mesh.SetTriangles(kept, s);
+            }
+            mesh.RecalculateBounds();
+            string path = $"{k_SlicedDir}/{filter.name}_N266.asset";
+            var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (existing != null)
+            {
+                EditorUtility.CopySerialized(mesh, existing);
+                Object.DestroyImmediate(mesh);
+                mesh = existing;
+                EditorUtility.SetDirty(mesh);
+            }
+            else
+                AssetDatabase.CreateAsset(mesh, path);
+            filter.sharedMesh = mesh;
+            Debug.Log($"[YBR] Chapter 7: the pillar at {spot} cut from the yard ({dropped} triangles)");
+        }
+
         /// <summary>Keeps the triangles whose middle is east (or west) of the cut, per sub-mesh, in a mesh saved beside the others.</summary>
         static void Slice(MeshFilter filter, string side, float cut, bool keepEast)
         {
@@ -206,6 +249,62 @@ namespace YBR.EditorTools
             if (steps[0, 7] < 0)
                 throw new System.Exception("Chapter 7 maze: the barrel can't be reached");
             Debug.Log($"[YBR] Chapter 7 maze: mouth to barrel {steps[0, 7]} cells, mouth to dais {steps[di + 1, dj + 1]} cells, barrel to dais {Mathf.Abs(steps[0, 7] - steps[di + 1, dj + 1])}+ cells");
+            // N-264: the ways out of each cell (the castle's walls round the outside are no way out; nor is the mouth, for this).
+            bool Way(int i, int j, int d) => d switch
+            {
+                0 => i + 1 < nx && !east[i + 1, j],
+                1 => j + 1 < nz && !north[i, j + 1],
+                2 => i > 0 && !east[i, j],
+                _ => j > 0 && !north[i, j],
+            };
+            int[,] Walk(int si, int sj)
+            {
+                var far = new int[nx, nz];
+                for (int i = 0; i < nx; i++)
+                    for (int j = 0; j < nz; j++)
+                        far[i, j] = -1;
+                far[si, sj] = 0;
+                var open = new Queue<(int, int)>();
+                open.Enqueue((si, sj));
+                while (open.Count > 0)
+                {
+                    var (ci, cj) = open.Dequeue();
+                    for (int d = 0; d < 4; d++)
+                    {
+                        if (!Way(ci, cj, d))
+                            continue;
+                        int ni = ci + (d == 0 ? 1 : d == 2 ? -1 : 0), nj = cj + (d == 1 ? 1 : d == 3 ? -1 : 0);
+                        if (far[ni, nj] >= 0)
+                            continue;
+                        far[ni, nj] = far[ci, cj] + 1;
+                        open.Enqueue((ni, nj));
+                    }
+                }
+                return far;
+            }
+            var fromMouth = Walk(nx - 1, 7);
+            var fromBarrel = Walk(0, 7);
+            int deepI = nx - 1, deepJ = 7, deepWay = 2, deepScore = -1;
+            for (int i = 0; i < nx; i++)
+                for (int j = 0; j < nz; j++)
+                {
+                    if (fromMouth[i, j] < 0 || fromBarrel[i, j] < 0 || (i >= di && i < di + room && j >= dj && j < dj + room))
+                        continue;
+                    int ways = 0, only = 0;
+                    for (int d = 0; d < 4; d++)
+                        if (Way(i, j, d))
+                        {
+                            ways++;
+                            only = d;
+                        }
+                    if (ways != 1)
+                        continue;
+                    // The nearer of the two counts most; the farther breaks ties.
+                    int score = Mathf.Min(fromMouth[i, j], fromBarrel[i, j]) * 100 + Mathf.Max(fromMouth[i, j], fromBarrel[i, j]);
+                    if (score > deepScore)
+                        (deepI, deepJ, deepWay, deepScore) = (i, j, only, score);
+                }
+            Debug.Log($"[YBR] Chapter 7 maze: the deepest dead end is cell ({deepI}, {deepJ}), {fromMouth[deepI, deepJ]} cells from the mouth and {fromBarrel[deepI, deepJ]} from the barrel");
 
             var pieces = new List<Transform>();
             var delay = new List<float>();
@@ -313,6 +412,44 @@ namespace YBR.EditorTools
             foreach (var chosen in bestGlass)
                 if (chosen != null)
                     glass.Add(chosen.Value);
+            // N-265: more glass, all through the maze (not only round her), so her eye finds Dorothy through many places: a fifth of the inner walls. No pane within
+            // 3 m of another (2.6 m if that leaves too few), so two never line up into a window through which the way can be read at a glance; none on a wall of a
+            // tower's corner cell. Still solid to walk into.
+            Vector2 MiddleOf((bool, int, int) w) => w.Item1
+                ? new Vector2(k_CastleWestEnd + w.Item2 * k_MazeCell, -14f + (w.Item3 + 0.5f) * k_MazeCell)
+                : new Vector2(k_CastleWestEnd + (w.Item2 + 0.5f) * k_MazeCell, -14f + w.Item3 * k_MazeCell);
+            bool Corner(int i, int j) => (i == 0 || i == nx - 1) && (j == 0 || j == nz - 1);
+            // Nor round the deep dead end (N-264): a glass end there reads as a way on.
+            bool Deep(int i, int j) => i == deepI && j == deepJ;
+            glass.RemoveWhere(w => w.Item1 ? Deep(w.Item2 - 1, w.Item3) || Deep(w.Item2, w.Item3) : Deep(w.Item2, w.Item3 - 1) || Deep(w.Item2, w.Item3));
+            var inner = new List<(bool, int, int)>();
+            for (int i = 1; i < nx; i++)
+                for (int j = 0; j < nz; j++)
+                    if (east[i, j] && !Corner(i - 1, j) && !Corner(i, j) && !Deep(i - 1, j) && !Deep(i, j))
+                        inner.Add((true, i, j));
+            for (int i = 0; i < nx; i++)
+                for (int j = 1; j < nz; j++)
+                    if (north[i, j] && !Corner(i, j - 1) && !Corner(i, j) && !Deep(i, j - 1) && !Deep(i, j))
+                        inner.Add((false, i, j));
+            var glassRandom = new System.Random(1900 + 265);
+            for (int n = inner.Count - 1; n > 0; n--)
+            {
+                int k = glassRandom.Next(n + 1);
+                (inner[n], inner[k]) = (inner[k], inner[n]);
+            }
+            int wantGlass = Mathf.CeilToInt(inner.Count / 5f);
+            foreach (float apart in new[] { 3f, 2.6f })
+                foreach (var w in inner)
+                {
+                    if (glass.Count >= wantGlass)
+                        break;
+                    if (glass.Contains(w))
+                        continue;
+                    var at = MiddleOf(w);
+                    if (glass.All(g => Vector2.Distance(MiddleOf(g), at) >= apart))
+                        glass.Add(w);
+                }
+            Debug.Log($"[YBR] Chapter 7 maze: {glass.Count} of {inner.Count} inner walls glass");
             var glassMaterial = MazeGlassMaterial();
             var stoneMaterial = AssetDatabase.LoadAssetAtPath<GameObject>($"{Ch7PropArt.Dir}/Castle/SM_MazeWall_2m.fbx")?.GetComponentInChildren<Renderer>()?.sharedMaterial ?? Mat("Ch7_Stone", DefaultColor("Ch7_Stone"));
             // A pane of yellow glass in a stone sill and coping, the length of a wall. Solid (one BoxCollider over the whole of it); the Ignore Raycast layer so
@@ -414,8 +551,13 @@ namespace YBR.EditorTools
             var entrance = new GameObject("MazeEntrance").transform;
             entrance.SetParent(root, true);
             entrance.SetPositionAndRotation(new Vector3(k_MazeEast + 1.6f, 0f, -14f + 7.5f * k_MazeCell), Quaternion.Euler(0f, 270f, 0f));
+            // N-264: the deepest dead end, a little back from its blind wall, facing its one way out.
+            var deep = new GameObject("MazeDeep").transform;
+            deep.SetParent(root, true);
+            float deepYaw = deepWay switch { 0 => 90f, 1 => 0f, 2 => 270f, _ => 180f };
+            deep.SetPositionAndRotation(new Vector3(k_CastleWestEnd + (deepI + 0.5f) * k_MazeCell, 0f, -14f + (deepJ + 0.5f) * k_MazeCell), Quaternion.Euler(0f, deepYaw, 0f));
             var maze = root.gameObject.AddComponent<Ch7Maze>();
-            maze.Configure(pieces.ToArray(), delay.ToArray(), daisPiece.transform, barrel.transform, entrance);
+            maze.Configure(pieces.ToArray(), delay.ToArray(), daisPiece.transform, barrel.transform, entrance, deep);
             maze.Pose(0f);
             Set(director, "m_Maze", maze);
             Debug.Log($"[YBR] Chapter 7 maze: {pieces.Count} pieces, {glass.Count} of them glass, the dais at {dais}, the barrel at {barrelAt}");
