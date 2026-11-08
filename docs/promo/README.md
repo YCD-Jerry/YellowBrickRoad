@@ -12,6 +12,7 @@
 | [06_launch_readiness.md](06_launch_readiness.md) | **发布前检查**：还差什么、要 Jerry 决定什么、发布顺序、给总指挥的命令草稿 | 2026-11-08 |
 | [07_release_preflight.md](07_release_preflight.md) | **发布版预检**（没开 Unity）：包体估算、仓库缺文件、网页版和编辑器的差别、建议路线 | 2026-11-08 |
 | [08_itch_page.md](08_itch_page.md) | itch 页面文案（中英）、截图清单、后台设置，含 AI 披露 | 2026-11-08 |
+| [09_channels.md](09_channels.md) | **四个渠道**：Steam、itch、下载、网页端的限制和路线，定价选项，上 Steam 要多做的事 | 2026-11-08 |
 | [tools/](tools/) | 预检脚本：改动分类、包体估算 | 2026-11-08 |
 
 ## 开源 skill 的进度
