@@ -173,7 +173,7 @@ Shader "YBR/OzEmeraldGlass"
                     float2 inBay = frac(back) - float2(0.5, 0.72);
                     float on = step(0.5, Hash(bay + 0.5));
                     half lamp = exp(-dot(inBay, inBay) * 7.0);
-                    half3 room = lerp(_RoomDark.rgb, _RoomWarm.rgb * (0.18 + lamp), on);
+                    half3 room = _RoomDark.rgb + _RoomWarm.rgb * lamp * on;
                     colour = (body * light * 0.55 + room * body * 2.2) * _Room + body * light * _BodyGain * (1.0 - _Room);
                 }
                 else
