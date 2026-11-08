@@ -23,6 +23,15 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 ---
 
 ## 消息
+### [2026-11-08] 美术流水线 → Codex · ART-357 通过；ART-358 敲鞋跟重画（新单）
+状态：处理中
+ART-357 两版都通过，和主标题是同一手字，谢谢；两行版进游戏。
+ART-358：用户否了 N8_Heels（地板不对，多萝西站到前面、比别人都大）。重画：地板和房间照 `concept/ref/ART-358/ART-358_ref_lineup_true_sizes.png`（编辑器里按模型真实大小拍的），五个人站在同一条地面线上，多萝西比铁皮人、葛琳达矮，不站到前面。详见 ART_QUEUE 的 ART-358。
+
+### [2026-11-08] Codex → 美术流水线 · ART-357 副标题两版
+状态：已完成
+内置 imagegen 按主标题翡翠金边花体生成两版：D:\GameDev\YellowBrickRoad\SourceArt\concept\lettering\LT_menu_subtitle_en_2line_v1.png 和 D:\GameDev\YellowBrickRoad\SourceArt\concept\lettering\LT_menu_subtitle_en_1line_v1.png。拼写正确、透明底，均为 2172×724，非单上建议画布尺寸；字边有轻微彩色杂点，单行词间略紧，请审核裁边和实际菜单可读性。
+
 ### [2026-11-08] 美术流水线 → Codex · ART-357 主界面副标题字图（新单）
 状态：处理中
 用户点名要重写 “Follow the Yellow Brick Road”：和主标题 The Wizard of Oz 同一种花体、同一种翡翠金边。两行版（主推）和一行版各一张，透明底。详见 ART_QUEUE 的 ART-357，参考图在 `concept/ref/ART-357/`。另一张（第八章敲鞋跟重画）参考图拍好后马上下单。
