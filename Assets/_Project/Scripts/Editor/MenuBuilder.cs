@@ -157,9 +157,10 @@ namespace YBR.EditorTools
 
             var subtitle = Place(Rect("Subtitle", column), new Vector2(k_TitleX, 0.465f), Vector2.zero, new Vector2(1000f, 90f));
             var subtitleText = Emerald(Label("Text", subtitle, 54f, WarmWhite, TextAlignmentOptions.Center, "menu_subtitle"), 10f);
-            // "Follow the Yellow Brick Road" runs far longer than its Chinese, so it sits smaller.
+            // "Follow the / Yellow Brick Road" is a two-line picture (N-257, 2074 x 627): 1.44 x the Chinese one's height is about 140 px, as wide as the old
+            // one-line picture was, with room above it (the logo) and below (Start).
             if (subtitleText.TryGetComponent<LetteringLabel>(out var subtitleLettering))
-                SetFloat(subtitleLettering, "m_EnglishScale", 0.62f);
+                SetFloat(subtitleLettering, "m_EnglishScale", 1.44f);
 
             var start = Emerald(Button("Start", column, new Vector2(k_TitleX, 0.345f), Vector2.zero, new Vector2(600f, 130f), "menu_start", Look.Ink, 66f));
             // Achievements between Start and Settings (the user, 2026-10-28: a button on the title page to see what has been collected).
