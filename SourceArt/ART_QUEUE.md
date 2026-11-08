@@ -3786,6 +3786,7 @@ Edit concept/ref/ART-355/ART-355_ref_355f_v1.png and keep its size (1536x1024), 
 ```
 
 ### [ART-357] 字图：主界面英文副标题 Follow the Yellow Brick Road（N-257，用户点名重做）
+- 状态：**通过**（2026-11-08）：两行版去雾后进 Assets（0bdc145b），Sonnet 接入（f04c2508）。
 - 状态：已下单（2026-11-08，美术流水线）。**为什么要字图**（按 2026-11-08“普通字用打字”规则说明）：这是游戏主标题下的副标题，是标题的一部分，用户原话「现在这个字和上面的 The Wizard of Oz 那种比较花体的……艺术字风格太不一样了，有必要重新写一个」。
 - 输入（`concept/ref/ART-357/`）：`_ref_title_style.png`（主标题 The Wizard of Oz，照它的字形和质感）、`_ref_old_subtitle_do_not_copy.png`（现在的副标题，字形太方太粗，不要照它）、`_ref_menu_layout.jpg`（主界面，副标题在主标题正下方）。
 - 输出：`concept/lettering/LT_menu_subtitle_en_2line_v1.png`（两行，主推）和 `LT_menu_subtitle_en_1line_v1.png`（一行），透明底。通过后裁边放 `Assets/_Project/Art/UI/Lettering/LT_menu_subtitle_en.png`，交 Sonnet 接入（两行要改副标题框的高度）。
@@ -3795,6 +3796,7 @@ Lettering for the subtitle under our game title, two transparent PNGs (real alph
 ```
 
 ### [ART-358] 第八章旁白：敲三下鞋跟 重画（N8_Heels，N-259）
+- 状态：**v3 通过**（2026-11-08，美术流水线），已放 `Assets/_Project/Art/Narration/N8_Heels.png`。
 - 状态：**v2 改一处出 v3**（2026-11-08，美术流水线）：地面、同一地面线、身高、无屏风、葛琳达拿金帽、银鞋碰跟都对。只有多萝西粉帽顶上多了一个金色小王冠装饰（金帽的影子），要去掉。v3 以 v2 为底只改这一处，输出 `concept/ART-358_ch8_heels_v3.png`。v1 脚太低，不用。
 - 状态：已下单（2026-11-08，美术流水线）。用户：「完全不合格，地板都是错的，多罗西一杆站在稍微靠前点的地方，而且他怎么比其他人长得都要大」。v4 的地板是反光的深绿色大理石，游戏里不是；多萝西站到前面，看着比铁皮人和葛琳达都高。
 - 输入（`concept/ref/ART-358/`）：`_ref_lineup_true_sizes.png`（编辑器里拍的王座厅，五个角色按模型真实大小站在同一条地面线上，2026-11-08）、`_ref_floor_and_room.png`（同一个厅、同样的地面，旁白页的画法）、`_ref_dorothy_toto.png`、`_ref_dorothy_close.png`（多萝西和托托的样子）、`_ref_WRONG_do_not_copy.webp`（被否的 v4，别照它）。
