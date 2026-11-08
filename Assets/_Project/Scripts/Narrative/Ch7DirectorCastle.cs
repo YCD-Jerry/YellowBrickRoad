@@ -25,6 +25,9 @@ namespace YBR.Narrative
         [SerializeField] Transform m_Tree;
         [SerializeField] Collider m_TreeSolid;
         [SerializeField] Interactable m_ChopDeadTree;
+        [Tooltip("N-277: the hidden emerald in the tree's crown and its glint: it can only be taken once the tree is down (the F test is flat, so standing it would answer from the ground under it).")]
+        [SerializeField] Interactable m_TreeEmerald;
+        [SerializeField] GameObject m_TreeEmeraldGlint;
         [SerializeField] Interactable m_StuffClothes;
         [Header("The castle")]
         [SerializeField] Interactable m_ScrubPot;
@@ -117,6 +120,7 @@ namespace YBR.Narrative
             m_Tree.localRotation = fallen ? Quaternion.Euler(0f, 0f, 88f) : Quaternion.identity;
             m_TreeSolid.enabled = !fallen;
             TreeStill(fallen);
+            TreeEmeraldDown(fallen);
             ClothesDown(false);
             m_TinWrecked.SetActive(false);
             bool thrown = stage is Stage.Castle or Stage.Witch or Stage.Rescue;
@@ -224,6 +228,15 @@ namespace YBR.Narrative
             // On his back on the rocks, dented: the 建模 session's wreck in his place.
             m_TinMan.gameObject.SetActive(false);
             m_TinWrecked.SetActive(true);
+        }
+
+        /// <summary>N-277: up in the crown it can't be taken and doesn't glint; down in the leaves it does and can.</summary>
+        void TreeEmeraldDown(bool down)
+        {
+            if (m_TreeEmerald != null)
+                m_TreeEmerald.enabled = down;
+            if (m_TreeEmeraldGlint != null)
+                m_TreeEmeraldGlint.SetActive(down);
         }
 
         /// <summary>A fallen tree lying still: the wind bends trunk and leaves about their origin, standing or not.</summary>
@@ -517,6 +530,7 @@ namespace YBR.Narrative
             m_TreeSolid.enabled = false;
             yield return RotateLocal(m_Tree, Quaternion.Euler(0f, 0f, 88f), 1.3f);
             TreeStill(true);
+            TreeEmeraldDown(true);
             facing.EndAttend();
             m_Clothes.transform.position = k_TreeAt + new Vector3(2.2f, 0.15f, 0f);
             ClothesDown(true);

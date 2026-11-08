@@ -813,9 +813,41 @@ namespace YBR.EditorTools
             straw.transform.SetParent(far);
             straw.transform.position = Ch7Director.k_TreeAt + new Vector3(0.7f, 0f, -1.9f);       // on the paving, clear of the pit's kerb
             Ch7Model("SM_StrawSpill", straw.transform);
-            // The hidden emerald (the user: behind the tree the Scarecrow hung in): north of the trunk, away from the yard, a hand's width clear of the pit's kerb (outer edge 1.53 m), on the
-            // paving; the trunk and the kitchen keep it from nearly all the yard. East of the maze's wall, so it can be reached with the maze up or down. Not solid (HideEmerald). Number 9 in the count, after ch6_screen.
-            HideEmerald(far, Ch7Director.k_TreeAt + new Vector3(0f, 0.3f, 1.9f), 7, order: 9);
+// N-277: the hidden emerald is in the tree's crown, a child of what falls, and comes down with it into the thick of the leaves: (-226.5, 0.7, 13.2) once fallen, a place on the paving she
+            // can walk to (the fallen tree isn't solid, the maze is down by then). Worked back through the fall so it lands there. Not solid (HideEmerald). The director lets it be taken and
+            // starts its glint only when the tree is down; both start off here.
+            var emeraldFallen = new Vector3(-226.5f, 0.7f, 13.2f);
+            var emerald = HideEmerald(tree, tree.position + Quaternion.Inverse(Quaternion.Euler(0f, 0f, 88f)) * (emeraldFallen - tree.position), 7, order: 9);
+            var emeraldSpot = emerald.GetComponent<Interactable>();
+            emeraldSpot.enabled = false;
+            Set(director, "m_TreeEmerald", emeraldSpot);
+            var glint = new GameObject("Glint") { layer = k_IgnoreRaycastLayer };
+            glint.transform.SetParent(emerald.transform, false);
+            var sparks = glint.AddComponent<ParticleSystem>();
+            sparks.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var sparksMain = sparks.main;
+            sparksMain.loop = true;
+            sparksMain.playOnAwake = true;
+            sparksMain.startLifetime = new ParticleSystem.MinMaxCurve(0.35f, 0.7f);
+            sparksMain.startSpeed = 0.05f;
+            sparksMain.startSize = new ParticleSystem.MinMaxCurve(0.12f, 0.26f);
+            sparksMain.startColor = new Color(0.8f, 1f, 0.88f, 1f);
+            sparksMain.maxParticles = 12;
+            var sparksRate = sparks.emission;
+            sparksRate.rateOverTime = 9f;
+            var sparksShape = sparks.shape;
+            sparksShape.shapeType = ParticleSystemShapeType.Sphere;
+            sparksShape.radius = 0.2f;
+            var sparksFade = sparks.colorOverLifetime;
+            sparksFade.enabled = true;
+            var sparksCurve = new Gradient();
+            sparksCurve.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) }, new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.3f), new GradientAlphaKey(0f, 1f) });
+            sparksFade.color = sparksCurve;
+            var sparksLook = glint.GetComponent<ParticleSystemRenderer>();
+            sparksLook.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>($"{k_BeamDir}/Materials/Ch7_EyeBeamDust.mat");
+            sparksLook.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            glint.SetActive(false);
+            Set(director, "m_TreeEmeraldGlint", glint);
             Set(director, "m_StrawPile", straw);
             Set(director, "m_ChopDeadTree", Spot("ChopTree", far, Ch7Director.k_TreeAt + Vector3.up, Ch7("ch7_prompt_chop"), 2.6f, trunk.GetComponent<Renderer>()));
             Set(director, "m_StuffClothes", Spot("StuffClothes", far, Ch7Director.k_TreeAt + Vector3.up, Ch7("ch7_prompt_stuff_clothes"), 2.6f, lying.GetComponentInChildren<Renderer>(true)));

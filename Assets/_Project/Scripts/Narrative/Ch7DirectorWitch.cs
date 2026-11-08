@@ -122,6 +122,8 @@ namespace YBR.Narrative
             MazeView(true);
             m_CameraFx.Shake(0.03f, Ch7Maze.RiseSeconds);
             yield return m_Maze.Rise(true);
+            if (!m_ShoesGiven)
+                yield return RunForTheWell();
             m_Hud.ShowHint(L("ch7_tut_maze"));     // N-233: shown about 5 s, then folded into the i at the left
 
             m_Hearts.Show(HudOrder() - 1);
@@ -197,6 +199,49 @@ namespace YBR.Narrative
                 m_DrawSpot.enabled = false;
             }
             yield return Melts();
+        }
+
+        // N-275: her run is three times her walk (the player's 4.2 and 1.4 m/s), about 2 s at most, about 5 m.
+        const float k_RunOverWalk = 3f, k_RunToWellMetres = 5f, k_RunToWellSeconds = 2f;
+
+        /// <summary>
+        /// N-275 (the user asked for this one exception to never taking the camera): she kept the shoes, the walls are up: she and the camera turn to the well, and the story runs her
+        /// a little way toward it on her own legs and collider (her ordinary run, by speed), then the player has her. From the maze's mouth the well is across the open yard, in plain
+        /// sight. If something does stop her she stops too.
+        /// </summary>
+        IEnumerator RunForTheWell()
+        {
+            var her = m_Player.transform;
+            var to = (k_Well - her.position).WithoutY();
+            if (to.sqrMagnitude < 1f)
+                yield break;
+            var way = to.normalized;
+            if (m_Look != null)
+            {
+                var eye = her.position + Vector3.up * 1.2f;
+                StartCoroutine(m_Look.LookToward(eye, eye + way * 3f + Vector3.down * 1.2f, 0.7f));
+            }
+            yield return Face(her, k_Well, 0.35f);
+            var start = her.position;
+            float was = m_Player.SpeedMultiplier, farthest = 0f, stuck = 0f;
+            m_Player.SpeedMultiplier = k_RunOverWalk;
+            for (float t = 0f; t < k_RunToWellSeconds; t += Time.deltaTime)
+            {
+                float gone = (her.position - start).WithoutY().magnitude;
+                if (gone >= k_RunToWellMetres)
+                    break;
+                if (gone > farthest + 0.01f)
+                {
+                    farthest = gone;
+                    stuck = 0f;
+                }
+                else if (t > 0.3f && (stuck += Time.deltaTime) > 0.4f)
+                    break;
+                m_Player.StoryDirection = way;
+                yield return null;
+            }
+            m_Player.StoryDirection = Vector3.zero;
+            m_Player.SpeedMultiplier = was;
         }
 
         /// <summary>

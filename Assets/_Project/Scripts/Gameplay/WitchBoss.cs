@@ -15,7 +15,7 @@ namespace YBR.Gameplay
         public enum Move { Rest, Bar, Eye, Umbrella, Bolt }
 
         const float k_Rest = 1.8f, k_BarWarning = 1.4f, k_BarAfter = 0.35f, k_BarWide = 0.7f, k_BarLong = 7f;
-        const float k_EyeWarning = 0.8f, k_EyeSweep = 3.2f, k_EyeArc = 55f, k_EyeWide = 6f, k_EyeReach = 16f;
+        const float k_EyeWarning = 0.8f, k_EyeSweep = 3.2f, k_EyeArc = 55f, k_EyeWide = 6f, k_EyeReach = 21f;
         const float k_UmbrellaChase = 3.2f, k_UmbrellaWarning = 0.9f, k_UmbrellaSwing = 0.25f, k_UmbrellaReach = 2.4f;
         const float k_Walk = 1f, k_Chase = 2.3f, k_KeepOff = 1.5f;
         const float k_BoltWarning = 0.7f, k_BoltSpeed = 3.4f, k_BoltTurn = 45f, k_BoltLife = 7f, k_BoltRadius = 0.18f, k_BoltHits = 0.4f, k_BoltDrop = 1.6f;
