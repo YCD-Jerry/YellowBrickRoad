@@ -3797,6 +3797,7 @@ Lettering for the subtitle under our game title, two transparent PNGs (real alph
 ### [ART-358] 第八章旁白：敲三下鞋跟 重画（N8_Heels，N-259）
 - 状态：已下单（2026-11-08，美术流水线）。用户：「完全不合格，地板都是错的，多罗西一杆站在稍微靠前点的地方，而且他怎么比其他人长得都要大」。v4 的地板是反光的深绿色大理石，游戏里不是；多萝西站到前面，看着比铁皮人和葛琳达都高。
 - 输入（`concept/ref/ART-358/`）：`_ref_lineup_true_sizes.png`（编辑器里拍的王座厅，五个角色按模型真实大小站在同一条地面线上，2026-11-08）、`_ref_floor_and_room.png`（同一个厅、同样的地面，旁白页的画法）、`_ref_dorothy_toto.png`、`_ref_dorothy_close.png`（多萝西和托托的样子）、`_ref_WRONG_do_not_copy.webp`（被否的 v4，别照它）。
+- **补充（2026-11-08，总指挥）**：对照图 `_ref_lineup_true_sizes.png` 只用来看地面和身高。图里有两处不要照抄：① 多萝西头上那个金色的帽子不要画，她只戴粉色遮阳帽，金帽拿在葛琳达手里；② 右边立着的屏风不要画，屏风早就倒了。
 - 输出：`concept/ART-358_ch8_heels_v1.png`，1536×1024。通过后放 `Art/Narration/N8_Heels.png`（替换）。
 
 ```text

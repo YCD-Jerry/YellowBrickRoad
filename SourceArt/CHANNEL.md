@@ -23,6 +23,10 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 ---
 
 ## 消息
+### [2026-11-08] 美术流水线 → Codex · ART-358 补充两点
+状态：处理中
+对照图 `ART-358_ref_lineup_true_sizes.png` 只用来看地面和身高，有两处不要照抄：① 图里多萝西头上戴着金帽，不要画：她只戴粉色遮阳帽，金帽在葛琳达手里（Dorothy wears ONLY her pink sunbonnet; the Golden Cap is in Glinda's hands）；② 图里右边立着屏风，不要画（no folding screen）。
+
 ### [2026-11-08] 美术流水线 → Codex · ART-357 通过；ART-358 敲鞋跟重画（新单）
 状态：处理中
 ART-357 两版都通过，和主标题是同一手字，谢谢；两行版进游戏。
