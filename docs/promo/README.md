@@ -11,6 +11,7 @@
 | [05_public_repo_plan.md](05_public_repo_plan.md) | 公开版 GitHub 方案：能公开什么、必须剔除什么、核心源码收费是否可行 | 2026-11-08 |
 | [06_launch_readiness.md](06_launch_readiness.md) | **发布前检查**：还差什么、要 Jerry 决定什么、发布顺序、给总指挥的命令草稿 | 2026-11-08 |
 | [07_release_preflight.md](07_release_preflight.md) | **发布版预检**（没开 Unity）：包体估算、仓库缺文件、网页版和编辑器的差别、建议路线 | 2026-11-08 |
+| [08_itch_page.md](08_itch_page.md) | itch 页面文案（中英）、截图清单、后台设置，含 AI 披露 | 2026-11-08 |
 | [tools/](tools/) | 预检脚本：改动分类、包体估算 | 2026-11-08 |
 
 ## 开源 skill 的进度
