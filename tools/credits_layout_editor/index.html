@@ -121,7 +121,7 @@ function renderStage() {
     el.style.left = it.x * zoom + "px"; el.style.top = it.y * zoom + "px";
     if (it.lettering) {
       el.style.width = "auto"; const img = document.createElement("img");
-      img.src = `/lettering/${it.lettering}/${lang}`; img.style.height = it.size * 1.6 * zoom + "px"; el.appendChild(img);
+      img.src = `/lettering/${it.lettering}/${lang}`; img.style.height = it.size * zoom + "px"; el.appendChild(img);
     } else {
       el.style.width = it.width * zoom + "px"; el.style.fontSize = it.size * zoom + "px"; el.style.fontWeight = it.style === "body" ? "400" : "600";
       el.textContent = textOf(it);
