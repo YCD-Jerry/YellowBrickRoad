@@ -91,7 +91,8 @@
       "style": "body",
       "lettering": "",
       "format": "",
-      "appear": "rise"
+      "appear": "rise",
+      "only": "ending"
     },
     {
       "key": "ch8_end_emeralds",
@@ -102,7 +103,8 @@
       "style": "heading",
       "lettering": "",
       "format": "emeralds",
-      "appear": "rise"
+      "appear": "rise",
+      "only": "ending"
     },
     {
       "key": "ch8_credit_music_h",

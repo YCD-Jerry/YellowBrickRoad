@@ -16,6 +16,9 @@ namespace YBR.Narrative
     /// </summary>
     public class Ch7Choice : MonoBehaviour
     {
+        void OnEnable() => UiBusy.Enter(this);
+        void OnDisable() => UiBusy.Leave(this);
+
         const float k_In = 0.3f, k_Out = 0.2f;
         static readonly Color k_Ink = new(1f, 0.96f, 0.86f), k_Dim = new(1f, 0.96f, 0.86f, 0.55f);
 

@@ -118,7 +118,7 @@ function renderStage() {
   frame(H - FRAME_H, "起点那一屏（镜头从这里开始）", "#7fe3a0"); frame(0, "终点那一屏（停在这里，感谢游玩放这一屏）", "#ff9ec2");
   const cam = document.createElement("div"); cam.id = "camera"; cam.innerHTML = "<span>镜头</span>"; $("holder").appendChild(cam);
   state.items.forEach((it, i) => {
-    const el = document.createElement("div"); el.className = "el " + it.style + (i === sel ? " sel" : "") + (it.only === "credits" ? " only" : ""); el.dataset.i = i;
+    const el = document.createElement("div"); el.className = "el " + it.style + (i === sel ? " sel" : "") + (it.only ? " only" : ""); el.dataset.i = i;
     el.style.left = it.x * zoom + "px"; el.style.top = it.y * zoom + "px";
     if (it.lettering) {
       el.style.width = "auto"; const img = document.createElement("img");
@@ -219,7 +219,7 @@ function renderFields() {
   host.appendChild(fieldSel("样式", "style", [["title", "大标题（米白）"], ["heading", "小标题（暗金）"], ["body", "正文（米白）"]]));
   host.appendChild(fieldSel("字图", "lettering", [["", "不用（用文字）"], ["the_end", "完 / The End"]]));
   host.appendChild(fieldSel("格式", "format", [["", "普通"], ["emeralds", "翡翠数 {0}{1}{2}"]]));
-  host.appendChild(fieldSel("显示在", "only", [["", "结局和致谢都显示"], ["credits", "只在设置里的致谢（音乐、声音来源）"]]));
+  host.appendChild(fieldSel("显示在", "only", [["", "结局和致谢都显示"], ["credits", "只在设置里的致谢（音乐、声音来源）"], ["ending", "只在通关结尾（走完这条路的话）"]]));
   host.appendChild(fieldSel("出现", "appear", [["rise", "随镜头上浮淡入"], ["fade", "只淡入"], ["none", "一直显示"]]));
 }
 function renderUnplaced() {

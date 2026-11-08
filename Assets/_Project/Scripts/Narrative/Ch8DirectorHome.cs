@@ -460,7 +460,7 @@ namespace YBR.Narrative
         public string key = "";
         public float x, y, size, width;
         public string style = "body", lettering = "", format = "", appear = "rise";
-        /// <summary>"" = always; "credits" = only on the credits screen opened from Settings (the sources of the sounds and music, N-270), not at the end of the game.</summary>
+        /// <summary>"" = always; "ending" = only at the end of the game; "credits" = only on the credits screen opened from Settings (the sources of the sounds and music, N-270), not at the end of the game.</summary>
         public string only = "";
     }
 
@@ -809,7 +809,7 @@ namespace YBR.Narrative
         /// width, its foot framed as the last page framed it (cover, centred), and the words where EndingCredits.json puts them, clear until they rise into view.
         /// </summary>
         public static Ending Build(Hud hud, Texture sky, Texture2D endZh, Texture2D endEn, float aspect, EndingCreditsData data = null)
-            => Build(hud.ObjectiveLabel.GetComponentInChildren<TMPro.TMP_Text>(true).font, sky, endZh, endEn, aspect, data, null);
+            => Build(hud.ObjectiveLabel.GetComponentInChildren<TMPro.TMP_Text>(true).font, sky, endZh, endEn, aspect, data, "ending");
 
         /// <summary>The same with just the font (the credits screen has no Hud), and <paramref name="only"/> naming the screen: lines marked for another one are left out.</summary>
         public static Ending Build(TMPro.TMP_FontAsset font, Texture sky, Texture2D endZh, Texture2D endEn, float aspect, EndingCreditsData data, string only)

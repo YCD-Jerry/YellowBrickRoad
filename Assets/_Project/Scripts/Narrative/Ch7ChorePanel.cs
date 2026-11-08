@@ -22,6 +22,9 @@ namespace YBR.Narrative
     /// </summary>
     public class Ch7ChorePanel : MonoBehaviour
     {
+        void OnEnable() => UiBusy.Enter(this);
+        void OnDisable() => UiBusy.Leave(this);
+
         public enum Kind { Scrub, Sweep, Stoke, Trash }
 
         /// <summary>GPT's three pictures for the scrubbing (N-194): the dirty pot, the same pot clean, the rag. Readable textures.</summary>

@@ -222,7 +222,7 @@ namespace YBR.UI
         }
 
         /// <summary>N opens the achievements any time the map would open, but not over a narration page (N-272).</summary>
-        bool CanOpenAchievements => CanOpenAnyTime && (m_Hud == null || !m_Hud.NarrationShowing);
+        bool CanOpenAchievements => CanOpenAnyTime && !UiBusy.Any && (m_Hud == null || !m_Hud.NarrationShowing);
 
         void OpenAchievementsFromGame()
         {
