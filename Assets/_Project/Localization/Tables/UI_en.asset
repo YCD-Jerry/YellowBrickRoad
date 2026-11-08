@@ -865,7 +865,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5417776989593606
-    m_Localized: "Chapter Eight \xB7 Behind Oz's screen"
+    m_Localized: "Chapter Seven \xB7 Behind the old tree in the castle yard"
     m_Metadata:
       m_Items: []
   - m_Id: 5417776989593607
@@ -897,7 +897,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5417776989593614
-    m_Localized: Not yet found in Chapter Eight
+    m_Localized: Not yet found in Chapter Seven
     m_Metadata:
       m_Items: []
   - m_Id: 5539452226101248
@@ -918,6 +918,18 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 5823918370709506
     m_Localized: Press any key or Esc to go back to Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5826361871556608
+    m_Localized: The ninth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5826361972219904
+    m_Localized: "Chapter Eight \xB7 Behind Oz's screen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5826361972219905
+    m_Localized: Not yet found in Chapter Eight
     m_Metadata:
       m_Items: []
   references:

@@ -60,9 +60,16 @@ namespace YBR.Gameplay
             {
                 var hud = FindAnyObjectByType<Hud>();
                 if (hud != null)
-                    hud.Notify(Loc.Get(Loc.UI, "emerald_found"), Loc.Get(Loc.UI, "emerald_order_" + (m_Order > 0 ? m_Order : m_Chapter + 1)), 4f, null, "UI-02");
+                    hud.Notify(Loc.Get(Loc.UI, "emerald_found"), Loc.Get(Loc.UI, "emerald_order_" + Number()), 4f, null, "UI-02");
             }
             gameObject.SetActive(false);
+        }
+
+        /// <summary>Its place in the count: its index in <see cref="Emeralds.Hidden"/> (the list is the one truth), else the order set, else the chapter's.</summary>
+        int Number()
+        {
+            int index = System.Array.IndexOf(Emeralds.Hidden, Id);
+            return index >= 0 ? index + 1 : (m_Order > 0 ? m_Order : m_Chapter + 1);
         }
 
         /// <summary>The loading crystal's outline, a crown to a table on both sides. Faces apart, so each catches the light as it turns.</summary>

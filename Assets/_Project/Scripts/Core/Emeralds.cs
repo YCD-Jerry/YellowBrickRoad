@@ -14,7 +14,7 @@ namespace YBR.Core
         const string k_Claimed = "ybr.emerald.claimed", k_Found = "ybr.emerald.found";
 
         /// <summary>The ones hidden in the world, each at its own place in the count (index + 1 is its UI key emerald_order_N; WorldEmerald.Id).</summary>
-        public static readonly string[] Hidden = { "ch0", "ch1", "ch2", "ch3", "ch4", "ch5", "ch6", "ch6_screen" };
+        public static readonly string[] Hidden = { "ch0", "ch1", "ch2", "ch3", "ch4", "ch5", "ch6", "ch7", "ch6_screen" };
 
         static readonly HashSet<string> s_Claimed = new(), s_Found = new();
         static bool s_Loaded;
