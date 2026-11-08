@@ -1,0 +1,7 @@
+pattern	way	frames	median_px	p95_px	max_px	max_over_median
+even_60	raw(old)	1107	2.35	2.36	2.36	1.00
+jitter_5ms	raw(old)	1105	2.35	3.00	3.06	1.30
+hitch_120ms_every_2s	raw(old)	1061	2.33	3.01	16.96	7.28
+even_60	Step(new)	1107	2.35	2.36	2.36	1.00
+jitter_5ms	Step(new)	1116	2.34	2.52	2.63	1.12
+hitch_120ms_every_2s	Step(new)	1095	2.35	2.72	3.20	1.36

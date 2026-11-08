@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 using YBR.Audio;
 using YBR.Core;
@@ -459,6 +460,8 @@ namespace YBR.Narrative
         public string key = "";
         public float x, y, size, width;
         public string style = "body", lettering = "", format = "", appear = "rise";
+        /// <summary>"" = always; "credits" = only on the credits screen opened from Settings (the sources of the sounds and music, N-270), not at the end of the game.</summary>
+        public string only = "";
     }
 
     /// <summary>EndingCredits.json: the picture the words sit on, how long the climb takes (0: by its height), and the words.</summary>
@@ -488,7 +491,9 @@ namespace YBR.Narrative
         public const int k_Order = 9;
 
         /// <summary>Seconds: the key's hint after the climb stops; its fade; the going to black.</summary>
-        const float k_PressAfter = 2.5f, k_PressIn = 1.5f, k_LineIn = 1.4f;
+        const float k_PressAfter = 2.5f, k_PressIn = 1.5f;
+        /// <summary>The climb's clock: the longest frame it counts in full, seconds, and how much of each new frame goes into its even pace.</summary>
+        const float k_LongestFrame = 0.05f, k_FrameEvening = 0.15f;
         /// <summary>Where a line comes in, as shares of the screen's height from its foot: it starts there and is whole a little higher.</summary>
         const float k_AppearFrom = 0.22f, k_AppearOver = 0.14f;
         static readonly Color k_Words = new(0.95f, 0.93f, 0.86f), k_Heading = new(0.86f, 0.74f, 0.46f);
@@ -547,6 +552,7 @@ namespace YBR.Narrative
             var canvas = canvasGo.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = order;
+            canvas.pixelPerfect = false;       // or a slow climb moves a whole pixel at a time
             var scaler = canvasGo.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
@@ -639,10 +645,37 @@ namespace YBR.Narrative
         {
             public GameObject SkyCanvas;
             public CanvasGroup Group;
-            public RectTransform Strip;        // the picture and its words, moved down to climb it
+            public RectTransform Strip;        // moved down to climb: under it the picture and the words, each on a canvas of its own (N-274), so moving it rebuilds neither
             public float StartAt, EndAt, ClimbFor, FrameHigh, PressAt, StartScale = 1f;
             public readonly List<(Graphic graphic, float y, string appear)> Lines = new();
             public TMPro.TMP_Text Press;
+            /// <summary>How each line was last posed (-1: not yet): only a line on its way in is written again, a whole or an unseen one leaves its canvas alone (N-274).</summary>
+            float[] m_Posed;
+            float m_PressPosed = -1f, m_ScalePosed = -1f;
+            /// <summary>Lines written by the last <see cref="At"/>, for the edit-mode check.</summary>
+            public int LinesWritten { get; private set; }
+
+            float m_FrameEven;
+            /// <summary>The climb's own clock, seconds.</summary>
+            public float Clock { get; private set; }
+
+            public void RestartClock()
+            {
+                Clock = 0f;
+                m_FrameEven = 0f;
+            }
+
+            /// <summary>
+            /// One frame's seconds onto the climb's clock (N-274, 「不太顺滑」): unscaled, so nothing that plays with game time reaches it; a long frame cut short, so the picture
+            /// never jumps after a hitch, it only falls that little behind; and evened over a few frames, since the measured time of frames that show evenly still jitters.
+            /// </summary>
+            public float Step(float frame)
+            {
+                frame = Mathf.Min(frame, k_LongestFrame);
+                m_FrameEven = m_FrameEven <= 0f ? frame : Mathf.Lerp(m_FrameEven, frame, k_FrameEvening);
+                Clock += m_FrameEven;
+                return Clock;
+            }
 
             public float Rise => StartAt - EndAt;
 
@@ -654,20 +687,99 @@ namespace YBR.Narrative
                 float scale = Mathf.Lerp(StartScale, 1f, Mathf.SmoothStep(0f, 1f, t / 2.5f));
                 float middle = FrameHigh * 0.5f;
                 Strip.anchoredPosition = new Vector2(0f, middle + scale * (y - middle));
-                Strip.localScale = new Vector3(scale, scale, 1f);
-                foreach (var (graphic, at, appear) in Lines)
+                if (scale != m_ScalePosed)
                 {
+                    Strip.localScale = new Vector3(scale, scale, 1f);
+                    m_ScalePosed = scale;
+                }
+                m_Posed ??= System.Linq.Enumerable.Repeat(-1f, Lines.Count).ToArray();
+                LinesWritten = 0;
+                for (int i = 0; i < Lines.Count; i++)
+                {
+                    var (graphic, at, appear) = Lines[i];
                     float k = 1f;
                     if (appear != "none")
                         k = Mathf.SmoothStep(0f, 1f, ((y + at) / FrameHigh - k_AppearFrom) / k_AppearOver);
+                    if (k == m_Posed[i])
+                        continue;
+                    m_Posed[i] = k;
+                    LinesWritten++;
                     var c = graphic.color;
                     c.a = k;
                     graphic.color = c;
                     graphic.rectTransform.anchoredPosition = new Vector2(graphic.rectTransform.anchoredPosition.x, at - (appear == "rise" ? 18f * (1f - k) : 0f));
                 }
-                var p = Press.color;
-                p.a = 0.6f * Mathf.SmoothStep(0f, 1f, (t - PressAt) / k_PressIn);
-                Press.color = p;
+                float press = 0.6f * Mathf.SmoothStep(0f, 1f, (t - PressAt) / k_PressIn);
+                if (press != m_PressPosed)
+                {
+                    m_PressPosed = press;
+                    var p = Press.color;
+                    p.a = press;
+                    Press.color = p;
+                }
+            }
+
+            System.Action m_WorldBack;
+
+            /// <summary>
+            /// For the climb: the picture covers the screen, so the world behind it stops being drawn (N-274: the whole farm, grass, shadows and post, for nothing), each camera
+            /// kept alive and looking at nothing, so nothing that asks for a camera goes without and the Game view doesn't say no camera is rendering; and frames
+            /// in step with the screen. <see cref="WorldBack"/>, or this canvas going for any reason, puts it all back.
+            /// </summary>
+            public void QuietWorld()
+            {
+                if (m_WorldBack != null)
+                    return;
+                m_WorldBack = () => { };
+                foreach (var camera in Camera.allCameras)
+                {
+                    var one = camera;
+                    int mask = one.cullingMask;
+                    var clear = one.clearFlags;
+                    var ground = one.backgroundColor;
+                    one.cullingMask = 0;
+                    one.clearFlags = CameraClearFlags.SolidColor;
+                    one.backgroundColor = Color.black;
+                    bool post = false, shadows = false;
+                    bool urp = one.TryGetComponent<UniversalAdditionalCameraData>(out var data);
+                    if (urp)
+                    {
+                        post = data.renderPostProcessing;
+                        shadows = data.renderShadows;
+                        data.renderPostProcessing = false;
+                        data.renderShadows = false;
+                    }
+                    m_WorldBack += () =>
+                    {
+                        if (one == null)
+                            return;
+                        one.cullingMask = mask;
+                        one.clearFlags = clear;
+                        one.backgroundColor = ground;
+                        if (urp && data != null)
+                        {
+                            data.renderPostProcessing = post;
+                            data.renderShadows = shadows;
+                        }
+                    };
+                }
+                int sync = QualitySettings.vSyncCount;
+                QualitySettings.vSyncCount = 1;     // the browser keeps its own time; this is for the editor and a desktop build
+                m_WorldBack += () => QualitySettings.vSyncCount = sync;
+#if UNITY_EDITOR
+                // The Game view only heeds vSync with its own tick on: paced to the screen here too, or the frames come as they will. Never in the web build, where it would replace the browser's own timing.
+                int rate = Application.targetFrameRate;
+                Application.targetFrameRate = Mathf.RoundToInt((float)Screen.currentResolution.refreshRateRatio.value);
+                m_WorldBack += () => Application.targetFrameRate = rate;
+#endif
+                SkyCanvas.AddComponent<Ch8EndingGuard>().Gone = WorldBack;
+            }
+
+            public void WorldBack()
+            {
+                var back = m_WorldBack;
+                m_WorldBack = null;
+                back?.Invoke();
             }
 
             /// <summary>Under the last page as it is clicked past: the black off, this showing, at the size the page's picture had reached.</summary>
@@ -681,7 +793,11 @@ namespace YBR.Narrative
 
             public bool Done { get; set; }
 
-            public void Destroy() => Object.Destroy(SkyCanvas);
+            public void Destroy()
+            {
+                WorldBack();
+                Object.Destroy(SkyCanvas);
+            }
         }
 
         static bool Chinese => UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocale?.Identifier.Code.StartsWith("zh") ?? true;
@@ -693,6 +809,10 @@ namespace YBR.Narrative
         /// width, its foot framed as the last page framed it (cover, centred), and the words where EndingCredits.json puts them, clear until they rise into view.
         /// </summary>
         public static Ending Build(Hud hud, Texture sky, Texture2D endZh, Texture2D endEn, float aspect, EndingCreditsData data = null)
+            => Build(hud.ObjectiveLabel.GetComponentInChildren<TMPro.TMP_Text>(true).font, sky, endZh, endEn, aspect, data, null);
+
+        /// <summary>The same with just the font (the credits screen has no Hud), and <paramref name="only"/> naming the screen: lines marked for another one are left out.</summary>
+        public static Ending Build(TMPro.TMP_FontAsset font, Texture sky, Texture2D endZh, Texture2D endEn, float aspect, EndingCreditsData data, string only)
         {
             data ??= Load();
             var e = new Ending();
@@ -707,23 +827,37 @@ namespace YBR.Narrative
             e.Strip.anchorMax = new Vector2(1f, 0f);
             e.Strip.pivot = new Vector2(0.5f, 0f);
             e.Strip.sizeDelta = new Vector2(0f, high);
+            // Two canvases under the strip (N-274): the words change as they come in, and that must not rebuild the great picture with them.
+            RectTransform Layer(string name)
+            {
+                var layer = new GameObject(name, typeof(RectTransform), typeof(Canvas)).GetComponent<RectTransform>();
+                layer.SetParent(e.Strip, false);
+                layer.anchorMin = Vector2.zero;
+                layer.anchorMax = Vector2.one;
+                layer.offsetMin = layer.offsetMax = Vector2.zero;
+                layer.GetComponent<Canvas>().pixelPerfect = false;
+                return layer;
+            }
+            var pictureLayer = Layer("PictureLayer");
+            var wordsLayer = Layer("WordsLayer");
             if (sky.height > sky.width * 1.2f)
-                Band(new GameObject("Picture").AddComponent<RawImage>(), e.Strip, 0f, high).GetComponent<RawImage>().texture = sky;
+                Band(new GameObject("Picture").AddComponent<RawImage>(), pictureLayer, 0f, high).GetComponent<RawImage>().texture = sky;
             else
-                StandInSky(e.Strip, sky, frameW, high);
+                StandInSky(pictureLayer, sky, frameW, high);
             // The last page showed the picture's bottom 1536 x 1024 covering the screen, centred: start there, end with the top of the picture at the top.
             float pageHigh = frameW / 1.5f;
             e.StartAt = -Mathf.Max(0f, (pageHigh - frameH) * 0.5f);
             e.EndAt = -(high - frameH);
             e.ClimbFor = data.climbSeconds > 0f ? data.climbSeconds : ClimbSeconds(e.Rise, frameH);
 
-            var font = hud.ObjectiveLabel.GetComponentInChildren<TMPro.TMP_Text>(true).font;
             int found = 0;
             foreach (var id in Emeralds.Hidden)
                 if (Emeralds.IsFound(id))
                     found++;
             foreach (var item in data.items)
             {
+                if (!string.IsNullOrEmpty(item.only) && item.only != only)
+                    continue;
                 Graphic graphic;
                 var end = Chinese ? endZh : endEn;
                 if (item.lettering == "the_end" && end != null)
@@ -752,7 +886,7 @@ namespace YBR.Narrative
                     graphic = label;
                 }
                 graphic.raycastTarget = false;
-                graphic.transform.SetParent(e.Strip, false);
+                graphic.transform.SetParent(wordsLayer, false);
                 var r = graphic.rectTransform;
                 r.anchorMin = r.anchorMax = new Vector2(0.5f, 0f);
                 r.pivot = new Vector2(0.5f, 0.5f);
@@ -788,23 +922,57 @@ namespace YBR.Narrative
 
         public static IEnumerator Run(Hud hud, Ending e)
         {
+            e.QuietWorld();
+            e.RestartClock();
             float t = 0f;
-            for (; t < e.PressAt; t += Time.deltaTime)
+#if UNITY_EDITOR
+            var frames = new List<float>(4096);
+#endif
+            while (t < e.PressAt)
             {
                 e.At(t);
                 yield return null;
+                if (GamePause.IsPaused)
+                    continue;
+#if UNITY_EDITOR
+                if (t < e.ClimbFor)
+                    frames.Add(Time.unscaledDeltaTime);
+#endif
+                t = e.Step(Time.unscaledDeltaTime);
             }
+#if UNITY_EDITOR
+            LogFrames(frames, e.ClimbFor);
+#endif
             // Held on the stars and the thanks until a key, or a click.
             while (!PressedOn())
-            {
-                e.At(t);
-                t += Time.deltaTime;
                 yield return null;
-            }
             yield return hud.FadeTo(1f, 1.6f);
             e.Destroy();
             e.Done = true;
         }
+
+#if UNITY_EDITOR
+        /// <summary>
+        /// How the climb's frames really went, for the console after a playtest (N-274; we don't enter Play ourselves): an even 16.7 ms that still looks rough is the Game view's
+        /// scale or the screen, a long p95 or many dropped frames is the machine, a good average with a long p95 is unevenness. Dropped: over 1.5 times the median frame.
+        /// </summary>
+        static void LogFrames(List<float> frames, float climb)
+        {
+            if (frames.Count == 0)
+                return;
+            float total = 0f;
+            foreach (var f in frames)
+                total += f;
+            frames.Sort();
+            float median = frames[frames.Count / 2];
+            int dropped = 0;
+            foreach (var f in frames)
+                if (f > median * 1.5f)
+                    dropped++;
+            Debug.Log($"[YBR] Ending climb: {frames.Count} frames over {total:F1} s (planned {climb:F1} s), mean {total / frames.Count * 1000f:F1} ms, median {median * 1000f:F1} ms, p95 {frames[(int)(frames.Count * 0.95f)] * 1000f:F1} ms, longest {frames[frames.Count - 1] * 1000f:F1} ms, dropped {dropped}; " +
+                $"screen {Screen.width}x{Screen.height} at {Screen.currentResolution.refreshRateRatio.value:F0} Hz, vSync {QualitySettings.vSyncCount}, target {Application.targetFrameRate}");
+        }
+#endif
 
         static bool PressedOn()
         {
@@ -813,5 +981,13 @@ namespace YBR.Narrative
             var pad = UnityEngine.InputSystem.Gamepad.current;
             return (keys != null && keys.anyKey.wasPressedThisFrame) || (mouse != null && mouse.leftButton.wasPressedThisFrame) || (pad != null && pad.buttonSouth.wasPressedThisFrame);
         }
+    }
+
+    /// <summary>Tells the ending its canvas is going, however that came about (a load from the pause menu too), so the world and the frame pacing are put back.</summary>
+    public class Ch8EndingGuard : MonoBehaviour
+    {
+        public System.Action Gone;
+
+        void OnDestroy() => Gone?.Invoke();
     }
 }
