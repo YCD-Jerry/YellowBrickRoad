@@ -89,6 +89,9 @@ namespace YBR.UI
             if (item.w > 0f && item.h > 0f && !item.id.StartsWith("slider_"))
                 rect.sizeDelta = new Vector2(item.w, item.h);
             rect.localScale = new Vector3(item.scale, item.scale, 1f);
+            // A word button swells from its own scale, not from 1 (N-258).
+            if (rect.TryGetComponent<HoverGrow>(out var grow))
+                grow.Base = item.scale;
         }
 
         /// <summary>The achievements' rows: two columns read downward, the first column one more when the count is odd.</summary>

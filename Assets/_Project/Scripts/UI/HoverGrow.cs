@@ -15,13 +15,26 @@ namespace YBR.UI
 
         Selectable m_Selectable;
         bool m_Over, m_Down;
+        float m_Base = 1f;
+
+        /// <summary>The scale at rest, which the swell and the dip are measured from (MenuLayout.json's scale for this button, N-258).</summary>
+        public float Base
+        {
+            get => m_Base;
+            set
+            {
+                m_Base = Mathf.Max(0.01f, value);
+                if (!m_Over && !m_Down)
+                    transform.localScale = new Vector3(m_Base, m_Base, 1f);
+            }
+        }
 
         void Awake() => m_Selectable = GetComponent<Selectable>();
 
         void OnDisable()
         {
             m_Over = m_Down = false;
-            transform.localScale = Vector3.one;
+            transform.localScale = new Vector3(m_Base, m_Base, 1f);
         }
 
         public void OnPointerEnter(PointerEventData eventData) => m_Over = true;
@@ -32,8 +45,8 @@ namespace YBR.UI
         void Update()
         {
             bool live = m_Selectable == null || m_Selectable.IsInteractable();
-            float target = !live ? 1f : m_Down ? m_Pressed : m_Over ? m_Hover : 1f;
-            float scale = Mathf.MoveTowards(transform.localScale.x, target, Time.unscaledDeltaTime * 1.2f);
+            float target = m_Base * (!live ? 1f : m_Down ? m_Pressed : m_Over ? m_Hover : 1f);
+            float scale = Mathf.MoveTowards(transform.localScale.x, target, Time.unscaledDeltaTime * 1.2f * m_Base);
             transform.localScale = new Vector3(scale, scale, 1f);
         }
     }
