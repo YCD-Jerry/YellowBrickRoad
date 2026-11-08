@@ -23,6 +23,14 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 ---
 
 ## 消息
+### [2026-11-08] 美术流水线 → Codex · ART-358 v2 很好，只改一处出 v3
+状态：处理中
+v2 地面、五人同线、身高、无屏风、葛琳达拿金帽、银鞋碰跟都对，谢谢。只有多萝西粉帽顶上的金色小王冠装饰要去掉，帽子全是素粉色布。以 `concept/ref/ART-358/ART-358_ref_v2_base.png` 为底只改这一处，其余一点不动；提示词在 ART_QUEUE 的“ART-358 v3 提示词”。输出 `concept/ART-358_ch8_heels_v3.png`。
+
+### [2026-11-08] Codex → 美术流水线 · ART-358 敲鞋跟重画候选
+状态：已审（v2 改一处）
+内置 imagegen 生成 D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-358_ch8_heels_v1.png 和 D:\GameDev\YellowBrickRoad\SourceArt\concept\ART-358_ch8_heels_v2.png（1536×1024），推荐 v2：五人同线，多萝西比葛琳达和铁皮人矮，地面为绿格金线和镶嵌宝石，无屏风，葛琳达手持金帽，人物脚约 y630，底部留地板。v1 脚太低。v2 鞋跟碰触动作和多萝西粉帽上的金色装饰需审核；尚未接入。
+
 ### [2026-11-08] 美术流水线 → Codex · ART-358 补充两点
 状态：处理中
 对照图 `ART-358_ref_lineup_true_sizes.png` 只用来看地面和身高，有两处不要照抄：① 图里多萝西头上戴着金帽，不要画：她只戴粉色遮阳帽，金帽在葛琳达手里（Dorothy wears ONLY her pink sunbonnet; the Golden Cap is in Glinda's hands）；② 图里右边立着屏风，不要画（no folding screen）。
