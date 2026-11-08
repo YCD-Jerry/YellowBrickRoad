@@ -31,7 +31,7 @@ namespace YBR.EditorTools
         // Slot, colour (the look-dev's, linear; with a texture, what multiplies it), metallic, smoothness, texture, metres per tile.
         static readonly (string slot, Color color, float metal, float smooth, string map, float metres)[] k_Slots =
         {
-            ("C7_Verdigris", new Color(0.06f, 0.24f, 0.18f), 0.3f, 0.35f, null, 1f),     // the Witch's dais (N-213, 建模)
+            ("C7_Verdigris", new Color(0.06f, 0.24f, 0.18f), 0.3f, 0.35f, null, 1f),     // the Witch's first dais (N-213); its v2 has no verdigris
             ("C7_Gold", new Color(1f, 0.68f, 0.26f), 0.75f, 0.7f, null, 1f),
             ("C7_GoldAged", new Color(0.62f, 0.38f, 0.1f), 0.7f, 0.55f, null, 1f),
             ("C7_Silver", new Color(0.93f, 0.93f, 0.95f), 0.8f, 0.8f, null, 1f),
@@ -95,6 +95,7 @@ namespace YBR.EditorTools
             ("C7_Dust", new Color(0.67f, 0.56f, 0.37f), 0.06f),
             ("C7_Floor_A", new Color(0.48f, 0.41f, 0.33f), 0.24f),
             ("C7_Floor_B", new Color(0.4f, 0.35f, 0.28f), 0.24f),
+            ("C7_DaisTop", new Color(0.8f, 0.58f, 0.27f), 0.45f),     // the Witch's dais v2 (建模): its middle stone, darker and worn smooth
         };
 
         [MenuItem("YBR/Setup/Chapter 7 Props")]

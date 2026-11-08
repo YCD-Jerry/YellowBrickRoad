@@ -23,7 +23,7 @@ $watch = Start-Job -FilePath 'D:\GameDev\_eval\answer_file_dialog.ps1'
 function Release { unity command script eval_file --file D:\GameDev\_eval\save_named.cs; unity command script eval_file --file D:\GameDev\_eval\hand_back.cs; Remove-Item $lockf -Force; "released $(Get-Date -Format s)" }
 try {
   $root='D:\GameDev\YellowBrickRoad\Assets\_Project'
-  function Home($name) { if ($name -eq 'BagPage.cs') { "$root\Scripts\UI" } elseif ($name -eq 'BattleBag.cs') { "$root\Scripts\Gameplay" } elseif ($name -like 'Ch7Builder*' -or $name -eq 'Ch7Checks.cs') { "$root\Scripts\Editor" } elseif ($name -in 'BattleHearts.cs','WitchBoss.cs','DorothyCap.cs') { "$root\Scripts\Gameplay" } else { "$root\Scripts\Narrative" } }
+  function Home($name) { if ($name -eq 'BagPage.cs') { "$root\Scripts\UI" } elseif ($name -eq 'BattleBag.cs') { "$root\Scripts\Gameplay" } elseif ($name -like 'Ch7Builder*' -or $name -eq 'Ch7Checks.cs' -or $name -eq 'Ch7PropArt.cs') { "$root\Scripts\Editor" } elseif ($name -in 'BattleHearts.cs','WitchBoss.cs','DorothyCap.cs') { "$root\Scripts\Gameplay" } else { "$root\Scripts\Narrative" } }
   $moved = Get-ChildItem 'D:\GameDev\_wip\ch7\*.cs' | ForEach-Object Name
   # Only what changed: overwriting an unchanged file Unity has mapped fails ("user-mapped section open") and stopped two rounds.
   foreach ($name in $moved) { if ($name -ne 'compile_state.cs') { $to = Join-Path (Home $name) $name; if (-not (Test-Path $to) -or (Get-FileHash "D:\GameDev\_wip\ch7\$name").Hash -ne (Get-FileHash $to).Hash) { Copy-Item "D:\GameDev\_wip\ch7\$name" $to -Force } } }
