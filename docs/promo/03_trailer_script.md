@@ -55,7 +55,7 @@ QA:      帧 0、180、296、300、330、360、430、660 和每个切点出静�
 | **2、3** | **Jerry 真实操作，OBS 录** | 跑步和按 F 就是要真的；观众看得出来 |
 | **7** | Jerry 截屏 + 现有审查图 | 截侧栏时别露出邮箱和别的项目名 |
 
-**工具草稿已写好：** `D:\GameDev\_wip\promo\TrailerCapture.cs`，放进 `Scripts/Editor` 后菜单在 `YBR/Trailer/`：先 `Stills` 出九张静帧定构图，再 `Shoot` 出完整序列到 `D:\GameDev\_trailer\`。用 Unity 自带的编译器对着项目的程序集编译过，**没有在编辑器里跑过**。第一次跑最可能要调的是：导演停掉后留下的状态、门外那面和门里的光（门光没有接）、多萝西和托托走出来的步子。
+**工具草稿已写好：** `D:\GameDev\_wip\promo\TrailerCapture.cs`，放进 `Scripts/Editor` 后菜单在 `YBR/Trailer/`：先 `Stills` 出九张静帧定构图，再 `Shoot` 出完整序列到 `D:\GameDev\_trailer\`。用 Unity 自带的编译器对着项目的程序集编译过，**没有在编辑器里跑过**。它的菜单会自己进 Play，而现行规矩是 Claude 不进 Play，所以**要 Jerry 明确同意才能跑，在那之前也不放进 `Assets`**（总指挥，2026-11-08）。第一次跑最可能要调的是：导演停掉后留下的状态、门外那面和门里的光（门光没有接）、多萝西和托托走出来的步子。
 
 工具的要求（**要改 Unity，归总指挥派，宣发会话不动 `Assets/`**）：
 
