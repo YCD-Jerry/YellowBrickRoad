@@ -89,16 +89,35 @@ namespace YBR.Narrative
         {
             m_TalkEm.Interacted += _ => { if (!m_Talking) StartCoroutine(SmallTalk((EmName, "ch8_em_002"))); };
             m_TalkHenry.Interacted += _ => { if (!m_Talking) StartCoroutine(SmallTalk((HenryName, "ch8_henry_002"))); };
-            m_PatToto.Interacted += _ => { if (!m_Talking) { m_TotoBark.Bark(); m_Hud.Say(null, L("ch8_narr_toto_pat"), 3f); } };
+            m_PatToto.Interacted += _ => { if (!m_Talking) StartCoroutine(WhileSaid(PatTheDog())); };
         }
 
         bool m_Talking;
 
         IEnumerator SmallTalk((UnityEngine.Localization.LocalizedString who, string key) said)
         {
+            yield return WhileSaid(Musing(3f, (said.who, L(said.key))));
+        }
+
+        /// <summary>No F prompt over a line being said (N-260, the user saw 「F 和艾姆婶婶说话」 while Em spoke): the three spots off for the line, back after.</summary>
+        IEnumerator WhileSaid(IEnumerator line)
+        {
             m_Talking = true;
-            yield return Musing(3f, (said.who, L(said.key)));
+            var spots = new[] { m_TalkEm, m_TalkHenry, m_PatToto };
+            var were = spots.Select(one => one.enabled).ToArray();
+            foreach (var one in spots)
+                one.enabled = false;
+            yield return line;
+            for (int i = 0; i < spots.Length; i++)
+                spots[i].enabled = were[i];
             m_Talking = false;
+        }
+
+        IEnumerator PatTheDog()
+        {
+            m_TotoBark.Bark();
+            m_Hud.Say(null, L("ch8_narr_toto_pat"), 3f);
+            yield return new WaitForSeconds(3f);
         }
 
         /// <summary>As in the prologue: the stand-up where he sat, then his root steps forward under his hips as it hands over to his standing clips; his capsule grows to standing height.</summary>
@@ -416,9 +435,11 @@ namespace YBR.Narrative
         {
             Music("MUS-81", "MUS-74", 2f);
             m_Hud.SetFadeInstant(1f);
+            // The last page is the tall picture's foot: the ending waits under it and, when it is read, the view climbs on from there, no black between (N-261).
+            var ending = Ch8Ending.Prepare(m_Hud, m_LastPageTall != null ? m_LastPageTall : PageArt("N8_Shoes"), m_TheEndZh, m_TheEndEn);
+            StartCoroutine(Ch8Ending.ShowUnderPage(m_Hud, ending, "N8_Shoes"));
             yield return Pages(("ch8_page_epi_sc", "N8_Scarecrow"), ("ch8_page_epi_tin", "N8_Tin"), ("ch8_page_epi_lion", "N8_Lion"), ("ch8_page_epi_free", "N8_Free"), ("ch8_page_epi_shoes", "N8_Shoes"));
-            // The last picture, and the view going slowly up it into the stars, where the thanks come (N-249, N-250).
-            yield return Ch8Ending.Run(m_Hud, m_LastPageTall != null ? m_LastPageTall : PageArt("N8_Shoes"), m_TheEndZh, m_TheEndEn);
+            yield return Ch8Ending.Run(m_Hud, ending);
             GameSettings.CompleteChapter(8);
             Sound?.PlayMusic(null, 1.5f);
             MainMenu.ShowTitleNext();
@@ -426,32 +447,45 @@ namespace YBR.Narrative
         }
     }
 
+    /// <summary>One line of the ending's words, where it sits on the tall picture (EndingCredits.json, N-261: the words placed there with Sonnet's editor).</summary>
+    [System.Serializable]
+    public class EndingItem
+    {
+        public string key = "";
+        public float x, y, size, width;
+        public string style = "body", lettering = "", format = "", appear = "rise";
+    }
+
+    /// <summary>EndingCredits.json: the picture the words sit on, how long the climb takes (0: by its height), and the words.</summary>
+    [System.Serializable]
+    public class EndingCreditsData
+    {
+        public int version = 1;
+        public string picture = "N8_Shoes_Tall";
+        public float pictureWidth = 1536f, pictureHeight = 4280f, climbSeconds;
+        public EndingItem[] items;
+    }
+
     /// <summary>
-    /// The very end (N-249, N-250; the user: 「顺着从那个鞋子的镜头往上移，然后上面会写致谢和感谢游玩之类的话」): the last picture climbed from the silver shoe in the sand
-    /// up into the stars, slow and even with a soft start and stop; held on the night; the credits come in there line by line and go; then the thanks and the emeralds;
-    /// any key (or a click) back to the title page. Its own canvases so Hud stays as it is; the font is Hud's, so the language setting holds; every word is Ch8.tsv's.
-    /// <see cref="Build"/> lays it all out and <see cref="Ending.At"/> poses it from the time alone, so the edit-mode shots sample it at fixed times.
+    /// The very end (N-249, N-250, N-261; the user: 「顺着从那个鞋子的镜头往上移，然后上面会写致谢和感谢游玩之类的话」): the last page is the bottom of the tall picture,
+    /// and when it is read the picture does not go: the view climbs it from the silver shoe in the sand into the stars, slow and even with a soft start and stop,
+    /// and the words painted on it come in as they rise into view (where they sit, EndingCredits.json); held on the stars at the top with the thanks;
+    /// any key (or a click) back to the title page. The sound and music credits are the menu's, not here. Its own canvas under Hud (so the last page lifts off it);
+    /// the font is Hud's, so the language setting holds; every word is Ch8.tsv's. <see cref="Build"/> lays it out and <see cref="Ending.At"/> poses it from the time
+    /// alone, so the edit-mode shots sample it at fixed times.
     /// </summary>
     public static class Ch8Ending
     {
-        /// <summary>
-        /// The credits, a few to a page so each page has room round it (Apple HIG: centred, air, slow): (heading or null, line). Who and what from
-        /// docs/licenses/music.md and SourceArt's source lists (never the README). The first page opens with the end's lettering.
-        /// </summary>
-        static readonly (string heading, string line)[][] k_Credits =
-        {
-            new[] { ("ch8_credit_story_h", "ch8_end_book"), ("ch8_credit_made_h", "ch8_end_made"), (null, "ch8_end_with"), ("ch8_credit_art_h", "ch8_credit_art") },
-            new[] { ("ch8_credit_music_h", "ch8_credit_music_macleod"), (null, "ch8_credit_music_tracks1"), (null, "ch8_credit_music_tracks2"), (null, "ch8_credit_music_more"), (null, "ch8_credit_music_cc0") },
-            new[] { ("ch8_credit_sound_h", "ch8_credit_sound"), (null, "ch8_credit_sound_oga"), (null, "ch8_credit_lion"), (null, "ch8_credit_sound_cc0") },
-        };
+        public const string LiveName = "EndingCredits", DefaultName = "EndingCreditsDefault";
+        const string k_LiveFile = "_Project/Resources/EndingCredits.json";
 
-        /// <summary>
-        /// Seconds: the stars held before the words; one line after another; each coming in; a page held (by how much it says); going; between pages;
-        /// before the thanks; the thanks coming in; the key's hint after them.
-        /// </summary>
-        const float k_Settle = 1.6f, k_LineGap = 0.45f, k_LineIn = 1.4f, k_PageOut = 1.4f, k_PageGap = 0.6f, k_ThanksGap = 0.8f, k_ThanksIn = 2.2f, k_PressAfter = 3.5f, k_PressIn = 1.5f;
-        static float PageHeld(int characters) => Mathf.Clamp(3f + characters * 0.035f, 5f, 10f);
-        const float k_TextWidth = 1320f;
+        /// <summary>Hud's canvas is 10: this one under it, so the narration page lies over the picture until it lifts.</summary>
+        public const int k_Order = 9;
+
+        /// <summary>Seconds: the key's hint after the climb stops; its fade; the going to black.</summary>
+        const float k_PressAfter = 2.5f, k_PressIn = 1.5f, k_LineIn = 1.4f;
+        /// <summary>Where a line comes in, as shares of the screen's height from its foot: it starts there and is whole a little higher.</summary>
+        const float k_AppearFrom = 0.22f, k_AppearOver = 0.14f;
         static readonly Color k_Words = new(0.95f, 0.93f, 0.86f), k_Heading = new(0.86f, 0.74f, 0.46f);
 
         /// <summary>How long the climb takes: about eight seconds a screen, never under 25 or over 40 (the commander: slow).</summary>
@@ -469,7 +503,39 @@ namespace YBR.Narrative
             return top * (t - 0.5f * a);
         }
 
-        /// <summary>A screen-filling canvas of its own over everything, Hud's font kept for the words.</summary>
+        /// <summary>The words' places now (the live file in the editor, so Sonnet's tool shows at once; the packed copy in a build), else the default, else none.</summary>
+        public static EndingCreditsData Load()
+        {
+            string json = null;
+#if UNITY_EDITOR
+            try
+            {
+                string path = System.IO.Path.Combine(Application.dataPath, k_LiveFile);
+                if (System.IO.File.Exists(path))
+                    json = System.IO.File.ReadAllText(path);
+            }
+            catch (System.Exception) { }
+#endif
+            return Parse(json) ?? Parse(Resources.Load<TextAsset>(LiveName)?.text) ?? Parse(Resources.Load<TextAsset>(DefaultName)?.text)
+                ?? new EndingCreditsData { items = new EndingItem[0] };
+        }
+
+        static EndingCreditsData Parse(string json)
+        {
+            if (string.IsNullOrWhiteSpace(json))
+                return null;
+            try
+            {
+                var data = JsonUtility.FromJson<EndingCreditsData>(json);
+                return data != null && data.items != null && data.pictureWidth > 0f && data.pictureHeight > 0f ? data : null;
+            }
+            catch (System.Exception)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>A screen-filling canvas of its own, Hud's font kept for the words.</summary>
         static GameObject Canvas(string name, int order)
         {
             var canvasGo = new GameObject(name);
@@ -494,34 +560,29 @@ namespace YBR.Narrative
 
         static readonly Color k_Night = new(0.02f, 0.03f, 0.09f);
 
-        /// <summary>
-        /// The stand-in for the tall picture: the last page across the width at the bottom, a night sky two screens high over it (its colour from the dusk at the picture's top
-        /// to the night); no stars of its own (square dots read as dead pixels next to the painted ones, the commander 2026-11-08). Returns the strip; <paramref name="rise"/> is how far it moves down to bring its top into view.
-        /// </summary>
-        static RectTransform StandInSky(Transform under, Texture picture, Rect frame, out float rise)
+        /// <summary>A band of the strip, from <paramref name="bottom"/> up <paramref name="high"/>, across its width.</summary>
+        static RectTransform Band(Graphic g, RectTransform strip, float bottom, float high)
         {
-            float picHigh = frame.width * picture.height / picture.width, skyHigh = frame.height * 2f;
-            var strip = new GameObject("Strip", typeof(RectTransform)).GetComponent<RectTransform>();
-            strip.SetParent(under, false);
-            strip.anchorMin = new Vector2(0f, 0f);
-            strip.anchorMax = new Vector2(1f, 0f);
-            strip.pivot = new Vector2(0.5f, 0f);
-            strip.sizeDelta = new Vector2(0f, picHigh + skyHigh);
-            RectTransform Band(Graphic g, float bottom, float high)
-            {
-                g.transform.SetParent(strip, false);
-                var r = g.rectTransform;
-                r.anchorMin = new Vector2(0f, 0f);
-                r.anchorMax = new Vector2(1f, 0f);
-                r.pivot = new Vector2(0.5f, 0f);
-                r.anchoredPosition = new Vector2(0f, bottom);
-                r.sizeDelta = new Vector2(0f, high);
-                return r;
-            }
+            g.transform.SetParent(strip, false);
+            var r = g.rectTransform;
+            r.anchorMin = new Vector2(0f, 0f);
+            r.anchorMax = new Vector2(1f, 0f);
+            r.pivot = new Vector2(0.5f, 0f);
+            r.anchoredPosition = new Vector2(0f, bottom);
+            r.sizeDelta = new Vector2(0f, high);
+            return r;
+        }
+
+        /// <summary>
+        /// When the tall picture is missing: the last page at the foot of a strip as high as the tall one would be, a night above it (from the dusk at the
+        /// picture's top); no stars of its own (square dots read as dead pixels next to the painted ones, the commander 2026-11-08).
+        /// </summary>
+        static void StandInSky(RectTransform strip, Texture picture, float width, float high)
+        {
+            float picHigh = width * picture.height / picture.width, skyHigh = high - picHigh;
             var page = new GameObject("Page").AddComponent<RawImage>();
             page.texture = picture;
-            Band(page, 0f, picHigh);
-            // Dusk to night: a soft ramp, overlapping the picture's top a little so there is no seam.
+            Band(page, strip, 0f, picHigh);
             var ramp = new Texture2D(1, 64, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
             var dusk = new Color(0.22f, 0.27f, 0.54f, 0f);
             for (int y = 0; y < 64; y++)
@@ -534,48 +595,35 @@ namespace YBR.Narrative
             ramp.Apply();
             var night = new GameObject("Night").AddComponent<RawImage>();
             night.texture = ramp;
-            Band(night, picHigh - 360f, skyHigh + 360f);
-            rise = Mathf.Max(0f, picHigh + skyHigh - frame.height);
-            return strip;
+            Band(night, strip, picHigh - 360f, skyHigh + 360f);
         }
 
-        /// <summary>"The next day": black, the lettering (or the words in Hud's font until it comes) in the middle, held, gone (N-241).</summary>
-        public static IEnumerator Card(Hud hud, UnityEngine.Localization.LocalizedString words, Texture2D zh, Texture2D en)
+        /// <summary>"The next day": black, the words in the UI font in the middle, held, gone (N-241, N-268: typed, never a picture of the words).</summary>
+        public static IEnumerator Card(Hud hud, UnityEngine.Localization.LocalizedString words)
         {
             var canvasGo = Canvas("Ch8Card", 4990);
             var group = canvasGo.AddComponent<CanvasGroup>();
             group.alpha = 0f;
             Fill<Image>("Black", canvasGo.transform).color = Color.black;
-            bool chinese = UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocale?.Identifier.Code.StartsWith("zh") ?? true;
-            var lettering = chinese ? zh : en;
-            if (lettering != null)
+            var label = new GameObject("Words").AddComponent<TMPro.TextMeshProUGUI>();
+            label.transform.SetParent(canvasGo.transform, false);
+            label.font = hud.ObjectiveLabel.GetComponentInChildren<TMPro.TMP_Text>(true).font;
+            label.text = words.GetLocalizedString();
+            label.fontSize = 72f;
+            label.characterSpacing = 8f;
+            label.alignment = TMPro.TextAlignmentOptions.Center;
+            label.color = k_Words;
+            label.rectTransform.sizeDelta = new Vector2(1400f, 200f);
+            for (float t = 0f; t < 0.8f; t += Time.deltaTime)
             {
-                var word = new GameObject("Lettering").AddComponent<RawImage>();
-                word.transform.SetParent(canvasGo.transform, false);
-                word.texture = lettering;
-                word.rectTransform.sizeDelta = new Vector2(lettering.width * 0.6f, lettering.height * 0.6f);
-            }
-            else
-            {
-                var label = new GameObject("Words").AddComponent<TMPro.TextMeshProUGUI>();
-                label.transform.SetParent(canvasGo.transform, false);
-                label.font = hud.ObjectiveLabel.GetComponentInChildren<TMPro.TMP_Text>(true).font;
-                label.text = words.GetLocalizedString();
-                label.fontSize = 84f;
-                label.alignment = TMPro.TextAlignmentOptions.Center;
-                label.color = new Color(0.95f, 0.93f, 0.86f);
-                label.rectTransform.sizeDelta = new Vector2(1400f, 200f);
-            }
-            for (float t = 0f; t < 0.6f; t += Time.deltaTime)
-            {
-                group.alpha = t / 0.6f;
+                group.alpha = Mathf.SmoothStep(0f, 1f, t / 0.8f);
                 yield return null;
             }
             group.alpha = 1f;
             yield return new WaitForSeconds(2.2f);
-            for (float t = 0f; t < 0.6f; t += Time.deltaTime)
+            for (float t = 0f; t < 0.8f; t += Time.deltaTime)
             {
-                group.alpha = 1f - t / 0.6f;
+                group.alpha = 1f - Mathf.SmoothStep(0f, 1f, t / 0.8f);
                 yield return null;
             }
             Object.Destroy(canvasGo);
@@ -584,44 +632,39 @@ namespace YBR.Narrative
         /// <summary>Everything the ending shows, laid out once; <see cref="At"/> poses it at a time.</summary>
         public sealed class Ending
         {
-            public GameObject SkyCanvas, WordCanvas;
-            public RawImage Picture;         // the tall picture, climbed by its uvRect
-            public RectTransform Strip;      // or the stand-in, moved down
-            public float Shown, Rise, ClimbFor;
-            public CanvasGroup Thanks;
-            public readonly List<(CanvasGroup page, float outAt)> Pages = new();
-            public readonly List<(Graphic graphic, float y, float from)> Lines = new();
+            public GameObject SkyCanvas;
+            public CanvasGroup Group;
+            public RectTransform Strip;        // the picture and its words, moved down to climb it
+            public float StartAt, EndAt, ClimbFor, FrameHigh, PressAt, StartScale = 1f;
+            public readonly List<(Graphic graphic, float y, string appear)> Lines = new();
             public TMPro.TMP_Text Press;
-            public float ThanksAt, PressAt;
+
+            public float Rise => StartAt - EndAt;
 
             public void At(float t)
             {
                 float climbed = Climb(t / ClimbFor);
-                if (Picture != null)
-                    Picture.uvRect = new Rect(0f, (1f - Shown) * climbed, 1f, Shown);
-                if (Strip != null)
-                    Strip.anchoredPosition = new Vector2(0f, -Rise * climbed);
-                foreach (var (graphic, y, from) in Lines)
+                float y = Mathf.Lerp(StartAt, EndAt, climbed);
+                Strip.anchoredPosition = new Vector2(0f, y);
+                // The last page was a little drawn in (Hud's slow push): eased back to the picture's own size as the climb starts.
+                float scale = Mathf.Lerp(StartScale, 1f, Mathf.SmoothStep(0f, 1f, t / 2.5f));
+                Strip.localScale = new Vector3(scale, scale, 1f);
+                foreach (var (graphic, at, appear) in Lines)
                 {
-                    float k = Mathf.SmoothStep(0f, 1f, (t - from) / k_LineIn);
+                    float k = 1f;
+                    if (appear != "none")
+                        k = Mathf.SmoothStep(0f, 1f, ((y + at) / FrameHigh - k_AppearFrom) / k_AppearOver);
                     var c = graphic.color;
                     c.a = k;
                     graphic.color = c;
-                    graphic.rectTransform.anchoredPosition = new Vector2(0f, y - 14f * (1f - k));
+                    graphic.rectTransform.anchoredPosition = new Vector2(graphic.rectTransform.anchoredPosition.x, at - (appear == "rise" ? 18f * (1f - k) : 0f));
                 }
-                foreach (var (page, outAt) in Pages)
-                    page.alpha = 1f - Mathf.SmoothStep(0f, 1f, (t - outAt) / k_PageOut);
-                Thanks.alpha = Mathf.SmoothStep(0f, 1f, (t - ThanksAt) / k_ThanksIn);
                 var p = Press.color;
                 p.a = 0.6f * Mathf.SmoothStep(0f, 1f, (t - PressAt) / k_PressIn);
                 Press.color = p;
             }
 
-            public void Destroy()
-            {
-                Object.Destroy(WordCanvas);
-                Object.Destroy(SkyCanvas);
-            }
+            public void Destroy() => Object.Destroy(SkyCanvas);
         }
 
         static bool Chinese => UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocale?.Identifier.Code.StartsWith("zh") ?? true;
@@ -629,125 +672,135 @@ namespace YBR.Narrative
         static string Text(string key) => Loc.Get("Ch8", key).GetLocalizedString() ?? key;
 
         /// <summary>
-        /// Lays the ending out for a screen of <paramref name="aspect"/> (width over height; the canvases scale with the width, 1920 across): the picture at its foot,
-        /// the credits (the end's lettering over them) and the thanks, all clear, posed by <see cref="Ending.At"/>.
+        /// Lays the ending out for a screen of <paramref name="aspect"/> (width over height; the canvas scales with the width, 1920 across): the picture across the
+        /// width, its foot framed as the last page framed it (cover, centred), and the words where EndingCredits.json puts them, clear until they rise into view.
         /// </summary>
-        public static Ending Build(Hud hud, Texture sky, Texture2D endZh, Texture2D endEn, float aspect)
+        public static Ending Build(Hud hud, Texture sky, Texture2D endZh, Texture2D endEn, float aspect, EndingCreditsData data = null)
         {
+            data ??= Load();
             var e = new Ending();
-            var frame = new Rect(0f, 0f, 1920f, 1920f / aspect);
-            e.SkyCanvas = Canvas("Ch8Sky", 4995);
+            float frameW = 1920f, frameH = frameW / aspect, s = frameW / data.pictureWidth, high = data.pictureHeight * s;
+            e.FrameHigh = frameH;
+            e.SkyCanvas = Canvas("Ch8Ending", k_Order);
+            e.Group = e.SkyCanvas.AddComponent<CanvasGroup>();
             Fill<Image>("Night", e.SkyCanvas.transform).color = k_Night;
+            e.Strip = new GameObject("Strip", typeof(RectTransform)).GetComponent<RectTransform>();
+            e.Strip.SetParent(e.SkyCanvas.transform, false);
+            e.Strip.anchorMin = new Vector2(0f, 0f);
+            e.Strip.anchorMax = new Vector2(1f, 0f);
+            e.Strip.pivot = new Vector2(0.5f, 0f);
+            e.Strip.sizeDelta = new Vector2(0f, high);
             if (sky.height > sky.width * 1.2f)
-            {
-                // GPT's tall picture (N8_Shoes_Tall), climbed as it is.
-                e.Picture = Fill<RawImage>("Sky", e.SkyCanvas.transform);
-                e.Picture.texture = sky;
-                float high = frame.width * sky.height / sky.width;
-                e.Shown = Mathf.Min(1f, frame.height / high);
-                e.Rise = Mathf.Max(0f, high - frame.height);
-            }
+                Band(new GameObject("Picture").AddComponent<RawImage>(), e.Strip, 0f, high).GetComponent<RawImage>().texture = sky;
             else
-                e.Strip = StandInSky(e.SkyCanvas.transform, sky, frame, out e.Rise);     // until it comes: the last page with a night put over it
-            e.ClimbFor = ClimbSeconds(e.Rise, frame.height);
+                StandInSky(e.Strip, sky, frameW, high);
+            // The last page showed the picture's bottom 1536 x 1024 covering the screen, centred: start there, end with the top of the picture at the top.
+            float pageHigh = frameW / 1.5f;
+            e.StartAt = -Mathf.Max(0f, (pageHigh - frameH) * 0.5f);
+            e.EndAt = -(high - frameH);
+            e.ClimbFor = data.climbSeconds > 0f ? data.climbSeconds : ClimbSeconds(e.Rise, frameH);
 
-            e.WordCanvas = Canvas("Ch8Ending", 5000);
             var font = hud.ObjectiveLabel.GetComponentInChildren<TMPro.TMP_Text>(true).font;
-            TMPro.TMP_Text Label(Transform under, string text, float size, Color colour, float width = k_TextWidth)
-            {
-                var label = new GameObject("Line").AddComponent<TMPro.TextMeshProUGUI>();
-                label.transform.SetParent(under, false);
-                label.font = font;
-                label.text = text;
-                label.fontSize = size;
-                label.alignment = TMPro.TextAlignmentOptions.Center;
-                label.color = new Color(colour.r, colour.g, colour.b, 0f);
-                label.rectTransform.anchorMin = label.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
-                label.rectTransform.sizeDelta = new Vector2(width, label.GetPreferredValues(text, width, 0f).y);
-                return label;
-            }
-            CanvasGroup Group(string name)
-            {
-                var go = new GameObject(name, typeof(RectTransform));
-                go.transform.SetParent(e.WordCanvas.transform, false);
-                ((RectTransform)go.transform).anchorMin = Vector2.zero;
-                ((RectTransform)go.transform).anchorMax = Vector2.one;
-                ((RectTransform)go.transform).offsetMin = ((RectTransform)go.transform).offsetMax = Vector2.zero;
-                return go.AddComponent<CanvasGroup>();
-            }
-            RawImage Lettering(Transform under, Texture2D art, float widest, float highest)
-            {
-                var image = new GameObject("Lettering").AddComponent<RawImage>();
-                image.transform.SetParent(under, false);
-                image.texture = art;
-                float scale = Mathf.Min(widest / art.width, highest / art.height, 0.75f);
-                image.rectTransform.sizeDelta = new Vector2(art.width * scale, art.height * scale);
-                image.color = new Color(1f, 1f, 1f, 0f);
-                return image;
-            }
-
-            // The credits, page by page: heading and lines, each page's block centred, its lines one after another in, held, gone.
-            float from = e.ClimbFor + k_Settle;
-            for (int n = 0; n < k_Credits.Length; n++)
-            {
-                var page = Group("Credits" + n);
-                var stack = new List<(Graphic graphic, float high, float gapBefore)>();
-                void Stack(Graphic graphic, float gapBefore) => stack.Add((graphic, graphic.rectTransform.sizeDelta.y, stack.Count == 0 ? 0f : gapBefore));
-                int characters = 0;
-                if (n == 0)
-                {
-                    var end = Chinese ? endZh : endEn;
-                    Stack(end != null ? Lettering(page.transform, end, 700f, 130f) : Label(page.transform, Text("ch8_end_title"), 72f, k_Words), 0f);
-                }
-                foreach (var (heading, line) in k_Credits[n])
-                {
-                    if (heading != null)
-                        Stack(Label(page.transform, Text(heading), 22f, k_Heading), n == 0 && stack.Count == 1 ? 64f : 48f);
-                    var words = Text(line);
-                    characters += words.Length;
-                    Stack(Label(page.transform, words, 28f, k_Words), heading != null ? 10f : 12f);
-                }
-                float total = 0f;
-                foreach (var (_, high, gap) in stack)
-                    total += high + gap;
-                float top = total * 0.5f;
-                for (int i = 0; i < stack.Count; i++)
-                {
-                    top -= stack[i].gapBefore;
-                    e.Lines.Add((stack[i].graphic, top - stack[i].high * 0.5f, from + i * k_LineGap));
-                    top -= stack[i].high;
-                }
-                float outAt = from + (stack.Count - 1) * k_LineGap + k_LineIn + PageHeld(characters);
-                e.Pages.Add((page, outAt));
-                from = outAt + k_PageOut + k_PageGap;
-            }
-
-            // The thanks, typed (N-251, the user: 「我这些字直接用打字打出来就 OK 了」), a line under it, the emeralds; then the key.
-            e.Thanks = Group("Thanks");
-            e.ThanksAt = from - k_PageGap + k_ThanksGap;
-            var word = Label(e.Thanks.transform, Text("ch8_end_thanks_play"), 76f, k_Words);
-            word.color = k_Words;
-            word.rectTransform.anchoredPosition = new Vector2(0f, 46f);
-            var under = Label(e.Thanks.transform, Text("ch8_end_thanks"), 32f, k_Words);
-            under.color = k_Words;
-            under.rectTransform.anchoredPosition = new Vector2(0f, -40f);
             int found = 0;
             foreach (var id in Emeralds.Hidden)
                 if (Emeralds.IsFound(id))
                     found++;
-            var emeralds = Label(e.Thanks.transform, string.Format(Text("ch8_end_emeralds"), found, Emeralds.Hidden.Length, Emeralds.Count), 26f, k_Heading);
-            emeralds.color = new Color(k_Heading.r, k_Heading.g, k_Heading.b, 0.85f);
-            emeralds.rectTransform.anchoredPosition = new Vector2(0f, -92f);
-            e.Press = Label(e.WordCanvas.transform, Text("ch8_end_press"), 24f, k_Words);
-            e.Press.rectTransform.anchoredPosition = new Vector2(0f, -frame.height * 0.5f + 70f);
-            e.PressAt = e.ThanksAt + k_ThanksIn + k_PressAfter;
+            foreach (var item in data.items)
+            {
+                Graphic graphic;
+                var end = Chinese ? endZh : endEn;
+                if (item.lettering == "the_end" && end != null)
+                {
+                    var image = new GameObject("Lettering " + item.key).AddComponent<RawImage>();
+                    image.texture = end;
+                    float h = Mathf.Max(1f, item.size) * s;
+                    image.rectTransform.sizeDelta = new Vector2(h * end.width / end.height, h);
+                    image.color = new Color(1f, 1f, 1f, 0f);
+                    graphic = image;
+                }
+                else
+                {
+                    var label = new GameObject("Line " + item.key).AddComponent<TMPro.TextMeshProUGUI>();
+                    string text = Text(item.key);
+                    if (item.format == "emeralds")
+                        text = string.Format(text, found, Emeralds.Hidden.Length, Emeralds.Count);
+                    label.font = font;
+                    label.text = text;
+                    label.fontSize = item.size * s;
+                    label.alignment = TMPro.TextAlignmentOptions.Center;
+                    var colour = item.style == "heading" ? k_Heading : k_Words;
+                    label.color = new Color(colour.r, colour.g, colour.b, 0f);
+                    float width = (item.width > 0f ? item.width : data.pictureWidth * 0.8f) * s;
+                    label.rectTransform.sizeDelta = new Vector2(width, label.GetPreferredValues(text, width, 0f).y);
+                    graphic = label;
+                }
+                graphic.raycastTarget = false;
+                graphic.transform.SetParent(e.Strip, false);
+                var r = graphic.rectTransform;
+                r.anchorMin = r.anchorMax = new Vector2(0.5f, 0f);
+                r.pivot = new Vector2(0.5f, 0.5f);
+                float at = (data.pictureHeight - item.y) * s;
+                r.anchoredPosition = new Vector2((item.x - data.pictureWidth * 0.5f) * s, at);
+                e.Lines.Add((graphic, at, string.IsNullOrEmpty(item.appear) ? "rise" : item.appear));
+            }
+
+            e.Press = new GameObject("Press").AddComponent<TMPro.TextMeshProUGUI>();
+            e.Press.transform.SetParent(e.SkyCanvas.transform, false);
+            e.Press.font = font;
+            e.Press.text = Text("ch8_end_press");
+            e.Press.fontSize = 24f;
+            e.Press.alignment = TMPro.TextAlignmentOptions.Center;
+            e.Press.color = new Color(k_Words.r, k_Words.g, k_Words.b, 0f);
+            e.Press.raycastTarget = false;
+            var pr = e.Press.rectTransform;
+            pr.anchorMin = pr.anchorMax = new Vector2(0.5f, 0f);
+            pr.sizeDelta = new Vector2(1400f, 60f);
+            pr.anchoredPosition = new Vector2(0f, 64f);
+            e.PressAt = e.ClimbFor + k_PressAfter;
             e.At(0f);
             return e;
         }
 
-        public static IEnumerator Run(Hud hud, Texture sky, Texture2D endZh, Texture2D endEn)
+        /// <summary>
+        /// Laid out under the last page at once, unseen while the earlier pages are up (Hud's black is over it); when the shoe's page is the one showing, the black
+        /// goes, so when that page lifts the picture is already there, the same picture framed the same way, and the climb begins.
+        /// </summary>
+        public static Ending Prepare(Hud hud, Texture sky, Texture2D endZh, Texture2D endEn)
         {
             var e = Build(hud, sky, endZh, endEn, (float)Screen.width / Screen.height);
+            e.Group.alpha = 0f;
+            return e;
+        }
+
+        /// <summary>Waits for the last page's picture to be up, then lets the ending show through under it (Hud's black off; the page covers everything till it lifts).</summary>
+        public static IEnumerator ShowUnderPage(Hud hud, Ending e, string pageArt)
+        {
+            var image = typeof(Hud).GetField("m_IllustrationImage", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.GetValue(hud) as RawImage;
+            var group = typeof(Hud).GetField("m_IllustrationGroup", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.GetValue(hud) as CanvasGroup;
+            bool seen = false;
+            while (image == null || image.texture == null || image.texture.name != pageArt || group == null || group.alpha < 0.99f)
+            {
+                seen |= hud.NarrationShowing;
+                if (seen && !hud.NarrationShowing)
+                    yield break;        // the pages went without that picture (skipped, or it is missing): Run shows the ending as it starts
+                yield return null;
+            }
+            e.Group.alpha = 1f;
+            hud.SetFadeInstant(0f);
+            // Keep the push-in the page has reached, so its lifting shows the same picture.
+            while (hud.NarrationShowing)
+            {
+                if (group != null)
+                    e.StartScale = group.transform.localScale.x;
+                e.At(0f);
+                yield return null;
+            }
+        }
+
+        public static IEnumerator Run(Hud hud, Ending e)
+        {
+            e.Group.alpha = 1f;
+            hud.SetFadeInstant(0f);
             float t = 0f;
             for (; t < e.PressAt; t += Time.deltaTime)
             {
@@ -761,14 +814,7 @@ namespace YBR.Narrative
                 t += Time.deltaTime;
                 yield return null;
             }
-            var black = Fill<Image>("ToBlack", e.WordCanvas.transform);
-            for (float f = 0f; f < 1.6f; f += Time.deltaTime)
-            {
-                black.color = new Color(0f, 0f, 0f, Mathf.SmoothStep(0f, 1f, f / 1.6f));
-                yield return null;
-            }
-            black.color = Color.black;
-            yield return null;
+            yield return hud.FadeTo(1f, 1.6f);
             e.Destroy();
         }
 

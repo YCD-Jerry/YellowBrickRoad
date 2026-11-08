@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Linq;
+using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.Localization;
@@ -474,6 +475,9 @@ namespace YBR.Narrative
         IEnumerator TheGifts()
         {
             GreenAtOnce();
+            // Out of Oz's room in the dark; the next day the Scarecrow goes in (N-268: the card belongs here, not after the balloon).
+            m_Hud.SetFadeInstant(1f);
+            yield return NextDayCard();
             Music("MUS-06", "MUS-06");
             var door = m_ThroneDoor.position + Vector3.back * 2.2f;
             // Each morning as in Chapter 6 (N-146): he sets off, the dark, a picture, and he is back with something to show for it.
@@ -586,14 +590,13 @@ namespace YBR.Narrative
             SetPlayerControl(false);
             yield return WatchTheBalloon(9f);
             yield return m_Hud.FadeTo(1f, 2.4f);
+            m_BalloonView.gameObject.SetActive(false);
             m_Look.LookEnabled = true;
             HoldToto(false);
             m_Oz.SetParent(m_Balloon.parent, true);
             m_Oz.gameObject.SetActive(false);
             m_Balloon.gameObject.SetActive(false);
             yield return Pages(("ch8_page_last", null));
-            // The next day, in the throne room (N-241).
-            yield return NextDayCard();
         }
 
         IEnumerator FillUp(float seconds)
@@ -616,13 +619,29 @@ namespace YBR.Narrative
             m_Oz.rotation = Quaternion.Euler(0f, 130f, 0f);
         }
 
-        /// <summary>The camera held on the balloon as it goes up and away (N-244), from where she stands; given back by the caller.</summary>
+        CinemachineCamera m_BalloonView;
+
+        /// <summary>
+        /// The camera held on the balloon as it goes up and away (N-244), from where the player's view stood. A camera of the director's own (as Chapter 5's stork):
+        /// the player's orbit can't look higher than it may climb under (N-269, the balloon went out of the top of the picture), this one has no such cap; it turns
+        /// up to the balloon over the first second and a half and follows it. Put away by the caller once the picture is dark.
+        /// </summary>
         IEnumerator WatchTheBalloon(float seconds)
         {
             m_Look.LookEnabled = false;
+            if (m_BalloonView == null)
+                m_BalloonView = new GameObject("BalloonView").AddComponent<CinemachineCamera>();
+            var view = m_BalloonView.transform;
+            var from = Camera.main.transform;
+            view.SetPositionAndRotation(from.position, from.rotation);
+            m_BalloonView.Lens = m_PlayerCamera.Lens;
+            m_BalloonView.Priority = (int)m_PlayerCamera.Priority + 10;
+            m_BalloonView.gameObject.SetActive(true);
+            var startTurn = view.rotation;
             for (float t = 0f; t < seconds; t += Time.deltaTime)
             {
-                yield return m_Look.LookToward(Player.position + Vector3.up * 1.4f, m_Balloon.position + Vector3.up * 5f, 0f);
+                var look = Quaternion.LookRotation(m_Balloon.position + Vector3.up * 4f - view.position);
+                view.rotation = Quaternion.Slerp(startTurn, look, Mathf.SmoothStep(0f, 1f, t / 1.5f));
                 yield return null;
             }
         }

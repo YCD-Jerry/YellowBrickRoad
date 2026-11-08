@@ -185,7 +185,8 @@ namespace YBR.Narrative
             foreach (var hello in m_Hellos)
             {
                 string line = hello.name;
-                hello.Interacted += _ => m_Hud.Say(null, Loc.Get("Ch6", line), 4.5f);
+                var spot = hello;
+                hello.Interacted += _ => StartCoroutine(SayHello(spot, line));
             }
             yield return LocalizationSettings.InitializationOperation;
             Sound?.SetIndoors(false);
@@ -558,14 +559,19 @@ namespace YBR.Narrative
 
         [Header("Pages (empty until painted)")]
         [SerializeField] Texture2D[] m_PageArt;
-        [Tooltip("GPT's 第二天 / The Next Day lettering (LT_next_day_zh/en); empty until it is in Art/UI/Lettering, and the words are set in type (N-241).")]
-        [SerializeField] Texture2D m_NextDayZh;
-        [SerializeField] Texture2D m_NextDayEn;
+        /// <summary>A citizen's hello, with no F prompt over it while it is said (N-260).</summary>
+        IEnumerator SayHello(Interactable hello, string line)
+        {
+            hello.enabled = false;
+            m_Hud.Say(null, Loc.Get("Ch6", line), 4.5f);
+            yield return new WaitForSeconds(4.5f);
+            hello.enabled = true;
+        }
 
-        /// <summary>A card between two days: black, the words in the middle, a moment, gone (N-241).</summary>
+        /// <summary>A card between two days: black, the words typed in the middle, a moment, gone (N-241, N-268: 「直接用文字显示第二天就好」).</summary>
         IEnumerator NextDayCard()
         {
-            yield return Ch8Ending.Card(m_Hud, L("ch8_card_next_day"), m_NextDayZh, m_NextDayEn);
+            yield return Ch8Ending.Card(m_Hud, L("ch8_card_next_day"));
         }
 
         Texture PageArt(string name) => m_PageArt?.FirstOrDefault(t => t != null && t.name == name);

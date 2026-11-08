@@ -311,7 +311,8 @@ namespace YBR.EditorTools
         static void BuildCh8Oz(Ch8Director director, PalaceParts palace, Transform people, Transform screen)
         {
             var away = -screen.forward;     // toward the wall
-            var oz = WithFigure6(Person6("OZ_LittleOldMan", people, screen.position + away * 0.5f + screen.right * 1.0f, screen.eulerAngles.y, 1.55f, "Ch6_Wood", true), "LittleOldMan/SK_LittleOldMan", 1.55f);
+            // N-267: further back, beside his chair (EC_OzChair), not in the screen's mouth.
+            var oz = WithFigure6(Person6("OZ_LittleOldMan", people, screen.position + away * 1.1f + screen.right * 0.85f, screen.eulerAngles.y, 1.55f, "Ch6_Wood", true), "LittleOldMan/SK_LittleOldMan", 1.55f);
             oz.Root.gameObject.SetActive(false);
             Set(director, "m_Oz", oz.Root);
             Set(director, "m_OzFollower", oz.Root.GetComponent<CompanionFollower>());
@@ -1331,8 +1332,6 @@ namespace YBR.EditorTools
             var art = names.Select(n => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/_Project/Art/Narration/{n}.png")).Where(t => t != null).Cast<Object>().ToArray();
             SetArray(director, "m_PageArt", art);
             Set(director, "m_LastPageTall", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Narration/N8_Shoes_Tall.png"));
-            Set(director, "m_NextDayZh", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/UI/Lettering/LT_next_day_zh.png"));
-            Set(director, "m_NextDayEn", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/UI/Lettering/LT_next_day_en.png"));
             Set(director, "m_TheEndZh", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/UI/Lettering/LT_the_end_zh.png"));
             Set(director, "m_TheEndEn", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/UI/Lettering/LT_the_end_en.png"));
         }
