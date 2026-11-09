@@ -102,7 +102,7 @@
 
 **建议的托管：** Cloudflare R2。官方价格：10 GB 存储和每月 1000 万次读取免费，超出后存储每 GB 每月 0.015 美元、读取每百万次 0.36 美元，**流量不收费**。你要开账号，并且**要买域名**：R2 文档说 r2.dev 只用于开发，有限速，不适合正式使用。国内速度**没有实测**。
 
-**域名（2026-11-09，还没买）：** Jerry 定名字用 `wizofoz`，后缀「怎么便宜怎么来」。根域名列表（IANA，1436 个后缀）里**没有 `.oz`**，买不到。
+**域名（2026-11-09，Jerry 定 `wizofoz.cc`，还没买）：** 后缀「怎么便宜怎么来」。根域名列表（IANA，1436 个后缀）里**没有 `.oz`**，买不到。
 
 价格按 Porkbun 自家比价页（第一年 / 续费 / 五年合计，美元），下单时以结账页为准；查询结果只代表当时未注册：
 
@@ -188,6 +188,26 @@
 
 **Windows 版在国内：** Steam 是主渠道（国内可用性没实测）；要不要加国内网盘，等测完再说。
 
+## 十、Jerry 在国内要注意的
+
+**不需要租服务器。** 网页版是静态文件，放对象存储就能跑，没有后端。存档在玩家浏览器里。
+
+| 事 | 要什么 | 状态 |
+|---|---|---|
+| 买 `wizofoz.cc` | Cloudflare 官方接受 Visa、Mastercard、PayPal、银联等；账单信息如实填 | **国内发的卡能否成功没查到实例**，试一下就知道 |
+| 开 R2 | 同一个账号。官方说购买产品要有付款方式；免费额度内是否也要绑卡，开通时看 | 没查到 R2 专门的说法 |
+| 卡付不了时 | 换 Porkbun，或者阿里云买 `.cc`，再把域名的 NS 指到 Cloudflare | 阿里云必须先做**域名实名**，否则会被锁成 serverHold；阿里云 `.cc` 价格没查到 |
+| 香港镜像（需要时） | 阿里云账号 | 前面的价格来自国际站，中国站账号的香港单价以控制台为准 |
+| Steamworks | 可以个人身份注册：税务问卷（类似 W-8BEN）、身份验证、**与注册姓名一致的银行账户**。文档写完成注册必须提供这些；100 美元用 Steam 在你地区支持的方式付 | 支付宝能否付没查到。免费游戏也按同一流程走 |
+
+**测速一定要关 VPN：** 你平时一直开着 VPN，看到的速度不是国内玩家的速度。
+
+**合规是唯一没解决的风险，不是技术问题：**
+
+- 放在境外不需要 ICP 备案。阿里云的文档同时写到，境外托管的网站仍要做**公安联网备案**，这对我们是否适用要确认。
+- 游戏在国内面向公众上线，通常涉及版号和相关许可。这次搜索**没有查到**针对"个人、免费、境外托管"这种情况的可靠说法，我不下结论。
+- 建议：大规模做国内宣传（B 站、小红书、抖音）之前，花一次咨询费问懂游戏合规的律师。海外渠道和 X 不受这条影响进度。
+
 ## 来源
 
 - [Steamworks：登记筹备](https://partner.steamgames.com/doc/gettingstarted/onboarding)（21 天、审核、税务）
@@ -200,6 +220,7 @@
 - [GitHub Docs：大文件和 Releases](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github)
 - [itch 论坛：更新后丢失 PlayerPrefs（管理员确认）](https://itch.io/t/1287728/updating-game-deletes-unitys-playerprefs-data-in-webgl)、[另一帖](https://itch.io/t/1981802/losing-playerprefs-between-uploads)
 - [Cloudflare R2 价格](https://developers.cloudflare.com/r2/pricing/)
+- [Cloudflare：付款方式](https://developers.cloudflare.com/billing/payment-methods/)、[阿里云：域名实名认证](https://help.aliyun.com/en/dws/user-guide/how-to-complete-domain-name-authentication)
 - [IANA 顶级域名列表](https://data.iana.org/TLD/tlds-alpha-by-domain.txt)、[Porkbun 比价：.cc](https://porkbun.com/about/domain-cost-calculator/cc.txt)（厂商自家页面）
 - [阿里云 OSS 定价（国际站，选香港）](https://www.alibabacloud.com/zh/product/oss/pricing)、[EdgeOne 免费版指南](https://edgeone.ai/document/70405?product=pricing)、[Cloudflare 中国网络](https://www.cloudflare.com/china-network)、[阿里云：ICP 备案](https://help.aliyun.com/document_detail/36890.html)
 - [Cloudflare R2：公共存储桶和 r2.dev](https://developers.cloudflare.com/r2/buckets/public-buckets/index.md)、[社区：自定义域名和 TLD](https://community.cloudflare.com/t/r2-custom-domain-unsupported-tld-solution/915104)
