@@ -2,7 +2,7 @@
 
 > **用户决定（2026-11-09）：** 网页版是完整版，走按章加载，不用等全部章节下完才能进；不做试玩版。大地图要后台提前下好下一章；没下完就关着接缝并显示等待，不能走进空地（`WorldStreamer.k_ReadyTimeout` 的“20 秒后照开”要改）。Windows 和 Steam 版继续全本地，不走这条路，也不能为网页版降画质。
 
-> **状态：** 总指挥 2026-11-09 批准第一步，等基线数字后开工。第一步的代码暂存在 `D:\GameDev\_wip\web-split\`（`STEP1.md` 写了放法和验收），**没放进 Assets，没编译过，网页版没有在新结构下构建过**。网页基线构建（Sonnet，`D:\GameDev\YBR_Release`，`12dcf761`）已到，解析结果见第 1 节开头，**浏览器里的内存和帧率还没到**。分析脚本在 `tools/web_split/`。文中标“实测”的来自 Windows 最终构建或网页基线；标“估算”的是按引用关系和压缩率推算的；标“未验证”的只读过代码或文档。第 2、5 节的各组大小仍是 Windows 口径，网格要加约 24%，见第 1 节。
+> **状态：** 总指挥 2026-11-09 批准第一步，等基线在浏览器里跑起来的数字后开工。第一步的代码暂存在 `D:\GameDev\_wip\web-split\`（`STEP1.md` 写了放法和验收），**没放进 Assets，没编译过，网页版没有在新结构下构建过**。网页基线构建（Sonnet，`D:\GameDev\YBR_Release`，`12dcf761`）已到，解析结果见第 1 节开头，**浏览器里的内存和帧率还没到**。分析脚本在 `tools/web_split/`。文中标“实测”的来自 Windows 最终构建或网页基线；标“估算”的是按引用关系和压缩率推算的；标“未验证”的只读过代码或文档。第 2、5 节的各组大小仍是 Windows 口径，网格要加约 24%，见第 1 节。
 
 ## 结论
 
@@ -22,7 +22,7 @@
 | 内存只涨不退 | 手册：包文件**整个留在堆里**直到卸载；旧网页包的 data 文件也进堆。第 5 节有四块地块的窗口 | 未实测。真实浏览器走每个接缝，记任务管理器峰值 |
 | 音频解码占内存 | 328 个音频都被场景引用，288 个是 Decompress On Load（实测）。手册说这种用浏览器的 AudioBufferSourceNode，会解码成未压缩数据，所以 84 MB 的实际占用会大很多 | 未测解码后多大。基线在浏览器里看，第六步处理 |
 | 总下载量变化 | 基线实测：原样 1945.5 MB，data 文件里已是 LZ4 共 1060.5 MB，Brotli 后 830.8 MB。拆包并压缩图片后，包只有 LZ4 时全本约 **0.88 GB**，服务器再加 Brotli 时约 **0.70 GB**（不含重复，估算） | 服务器能否再加压未验证（第七步）。旧的 0.44~0.77 区间作废，见第 1 节 |
-| 代码假定内容已在本地 | 第 3 节列全 | 三处会坏，八处同步取字有条件地坏 |
+| 代码假定内容已在本地 | 第 3 节列全 | 拆包后四处会坏；同步取字是基线问题，第 3 节逐处列了 |
 | 不走大地图的入口 | 第 4 节逐个列 | 全部经过统一入口 `ContentGate` |
 | 下载失败 | Addressables 现在 `m_RetryCount: 0`、`m_Timeout: 0`；`WorldStreamer.Start` 第一块加载失败时玩家会站在虚空里 | 第 4 节统一处理，第四步断网逐一测 |
 | 更新时新旧不匹配 | 用户说以后还可能改游戏 | 每版一个不可变的目录，旧版保留一段时间。第七步实测 |
@@ -34,7 +34,7 @@
 | 内容还在改 | 手工分组会马上过时 | 分组由构建时按引用**自动生成**，见第 2 节 |
 | 编辑器测不出 | 平时 Play 不走下载路径 | 编辑器加“假慢速、假失败”开关测流程，真实下载每步进浏览器 |
 | **主菜单叠加层吃内存（新）** | 按 M 把整个主菜单叠加载入（`ChapterFlow.cs:190`），关闭时只卸场景（`:200`），不回收资产。未压缩时它引用 499 MB | 压缩后约 158~250 MB。第二步关闭时回收，第三步量峰值 |
-| **同步取字（新）** | Localization 包自己写明 `WaitForCompletion` 不支持 WebGL；表没有预载标记（`m_PreloadBehavior: 1`，表的标签只有 `Locale-*`） | 基线就可能暴露，见第 3 节 |
+| **同步加载（已经发生过）** | 基线在浏览器全黑：控制台 19 条 `WebGLPlayer does not support synchronous Addressable loading`。根因是 `SelectedLocale` 的同步读，在 `ChoiceLettering`、`LetteringLabel`、`WorldLettering`、`MapLayoutApplier`、`Ch8DirectorHome`，**不在我原来列的 7 处里，我只搜了 `GetLocalizedString`**。总指挥已修（`48173bb7`，统一走 `GameSettings.IsEnglish`）。余下的 `GetLocalizedString` 里，**新开页面点制作人员必坏** | 修法见第 3 节，暂存在 `_wip/web-split/sync-strings/`。第 6 节加检查，防止再写回来 |
 
 ---
 
@@ -206,7 +206,17 @@
 | `Narrative/Ch8Director.cs:233` | 白屏时直接加载农场 | 卡在无限循环（`:234`）里，永远白屏 |
 | `Core/ChapterFlow.cs:50-55` | 第一个场景不是主菜单就算“玩过” | 加了 `Boot` 后，**新玩家第一次点开始不进序章**。要把 `Boot` 算作主菜单 |
 
-**有条件地坏（表还没加载时同步取字）：** `Ch5Director.cs:1399`、`Ch6Director.cs:537,989`、`Ch8Director.cs:549`、`Ch8DirectorHome.cs:622,805`、`UI/CreditsViewer.cs:40`。`GetLocalizedString()` 内部用 `WaitForCompletion`。多数在对话进行时调用，表可能已被别处加载。**这条和拆包无关，基线就可能暴露。** 修法：每章导演开头 `yield return GetTableAsync` 预载本章的表。`KeyBindings.cs:199` 已经提前读表，没问题。
+**同步取字（和拆包无关，基线就坏）：** `GetLocalizedString()` 是 `op.IsDone ? op.Result : op.WaitForCompletion()`（`AsyncOperationUtility.cs:9`），`WaitForCompletion` 在网页上只要没完成就抛（`AsyncOperationBase.cs:178`）。依赖已完成时操作当场完成（`AsyncOperationBase.cs:509-512`），工程又关了语言回退（`m_UseFallback: 0`），所以规则很简单：**这张表没加载完就抛，加载完就不抛。** 表跨场景一直在，**只有换语言才全部丢掉**（`LocalizationSettings.cs:435`）。
+
+| 位置 | 什么时候抛 | 风险 |
+|---|---|---|
+| `Ch8DirectorHome.cs:805`（`:875`、`:901`），经 `CreditsViewer.cs:38` | **新开页面，在设置里点制作人员**，没人读过 `Ch8` 表。全屏画布已建好，`Update` 每帧报错 | **必坏**（读代码得出，未实跑） |
+| `Ch8Director.cs:549`（`Told`） | 回到 `Glinda`、`Farewell` 阶段续玩：不放标题（`:201`），`Ch8DirectorHome.cs:165` 很可能是第一次读这张表。主协程停 | 高 |
+| `CreditsViewer.cs:40` | `UI` 表没到 | 中 |
+| `Ch8DirectorHome.cs:622`、`Ch6Director.cs:989` | 刚换过语言。主协程停 | 低 |
+| `Ch5Director.cs:1399`、`Ch6Director.cs:537` | 刚换过语言。只丢闲话 | 低 |
+
+**修法（`_wip/web-split/sync-strings/`，未放进 Assets，未编译）：** 一处集中。新增 `Loc.TextNow`，只查不等，网页上不可能抛；网页启动时和换语言后 `GetAllTables`（约 0.14 MB）；制作人员用 `Loc.WhenLoaded` 等表到；`Card` 是协程，直接异步等。不逐章预载，那要改九个导演，也挡不住换语言。Windows 和编辑器行为不变。`KeyBindings.cs:199` 是表项上的另一个方法，不等加载，没问题。
 
 **包的释放（读源码后更正，原来写的“要手动释放”不对）：** Addressables 默认 `SceneReleaseMode.ReleaseSceneWhenSceneUnloaded`，场景被卸载时自动放掉句柄和包（`AddressablesImpl.cs:131-150`）。所以 `WorldStreamer.cs:336` 的卸载和单场景切换都不用改。**要在浏览器里看内存确认。**
 
@@ -319,7 +329,7 @@
 
 **防止走偏：**
 
-1. `YBR/Check/Web Split`（新）：搜运行时代码里 `LoadSceneAsync`、`UnloadSceneAsync`、`SceneManager.LoadScene`，除 `ContentGate` 外出现就报错。`WebBuild` 和 `WindowsBuild` 开头都跑。
+1. `YBR/Check/Web Split`（新）：搜运行时代码里 `LoadSceneAsync`、`UnloadSceneAsync`、`SceneManager.LoadScene`，除 `ContentGate` 外出现就报错。同样搜 `.GetLocalizedString()`（`StringTableEntry` 的除外）、`LocalizationSettings.SelectedLocale`、`WaitForCompletion`，除 `Loc`、`GameSettings` 外出现就报错。`WebBuild` 和 `WindowsBuild` 开头都跑。
 2. 网页构建后跑重复依赖检查，多于阈值报错；再用 UnityPy 列格式，RGBA32 超过预期就报错。（`invoke_menu` 不反映构建异常，要读报告。见 TEAM §6 第 11 条。）
 3. 编辑器开关 `YBR/Dev/Fake Download`：假慢速、假失败，不构建也能走完等待和重试的流程。真实下载仍要在浏览器验证。
 4. 每步验收都**对比 Windows 构建**：大小应接近 1992.57 MB，只差新增的代码。
@@ -332,7 +342,7 @@
 
 **构建时长（基线实测）：** 整次 6398 秒。总指挥核的 Brotli 约 90 分钟。文件时间能确认的是 `webgl.data` 13:48 写完、Brotli 后的 data 14:31 写完，这一段 43 分钟；13:01 已有过一版 `webgl.data`，前面有没有另一轮 Brotli 要看 Sonnet 的日志。
 
-**测试构建不做 Brotli：** 启动前设 `YBR_WEB_COMPRESSION=none`（`WebBuild` 补丁，第一步一起放）。内存、帧率、画面、紫色物体和下载失败的路径都和压缩无关，只有量下载大小和发布才要 Brotli。本地服务器 `serve_web.py` 只给 `.unityweb` 加 `br` 头，不压缩时文件名应该没有这个后缀（**未验证**，第一次跑时看一眼）。构建后 `ProjectSettings` 改回 Brotli，不会带给下一次构建。第二步之后 data 文件变小，Brotli 也会变短，包不走 Brotli。
+**测试构建不做 Brotli：** 整包用总指挥加的 `WebBuild.BuildFast`，拆包用 `BuildSplitFast`（第一步的补丁，已按新版 `WebBuild.cs` 重做）。内存、帧率、画面、紫色物体和下载失败的路径都和压缩无关，只有量下载大小和发布才要 Brotli。第二步之后 data 文件变小，Brotli 也会变短，包不走 Brotli。
 
 **已知缺陷归哪一步（总指挥 2026-11-09 问）：**
 
@@ -342,20 +352,19 @@
 | 第八章回农场白屏（`Ch8Director.cs:233-234`） | 第二步 | 序章第一步还在 data 里，不会发生 |
 | `Boot` 让新玩家进不了序章（`ChapterFlow.cs:50-55`） | 第二步 | 第二步才加 `Boot` |
 | 第一块下载失败站在虚空（`WorldStreamer.cs:76-81`） | 第三步 | `World` 和地块第三步才进包 |
-| 7 处同步取字 | **不算拆包，基线问题** | 见下 |
+| 同步取字 | **不算拆包，基线问题，先于第一步修** | 见第 3 节和下表 |
 
 **基线上就可能坏的（和拆包无关，单独列）：**
 
 | 问题 | 风险 | 位置 |
 |---|---|---|
-| 同步取字，高风险 | 回家开场第一句就可能取第八章的表，那时只有序章场景刚加载 | `Ch8DirectorHome.cs:622,805` |
-| 同步取字，中风险 | `UI` 表一般已由 `KeyBindings` 提前读，但没有保证 | `CreditsViewer.cs:40` |
-| 同步取字，低风险 | 对话中间调用，同一张表通常已被 `Hud` 异步加载过 | `Ch5Director.cs:1399`、`Ch6Director.cs:537,989`、`Ch8Director.cs:549` |
+| `SelectedLocale` 同步读，全黑 | **已发生，已修**（`48173bb7`） | 五个文件 |
+| 同步取字 | 制作人员必坏，第八章续玩高风险；逐处见第 3 节。修法已备好。更正：我原来把回家开场标为高风险，读完流程发现之前已有异步读取；把 `Told` 标为低风险也不对 | `Ch8DirectorHome.cs:805`、`Ch8Director.cs:549` 等 |
 | 整包进堆撑爆 2 GB | 未测 | 全局 |
 | 地块切片或烘焙超过 20 s 时门照开 | 网页单线程更慢，未测 | `WorldStreamer.cs:212` |
 | 低通滤波静默失效、默认画质是流畅档 | 不报错，听感和画面不同（`07_release_preflight.md`） | `AudioDirector.cs:68,74`、`GameSettings.cs:89` |
 
-**第七章没有同步取字，第一步不受这条影响。** 基线走到第五、六、八章时要留意控制台；要修的话是每章导演开头预载本章的表，属于共享脚本，由总指挥另派。
+**第七章的导演没有同步取字。** 修法的文件归各章会话和共享脚本，由总指挥派。
 
 | 步 | 做什么 | 改哪些文件 | 用户看什么 | 怎样算失败，怎么回退 |
 |---|---|---|---|---|
