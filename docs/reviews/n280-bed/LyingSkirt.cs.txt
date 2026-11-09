@@ -1,0 +1,140 @@
+using UnityEngine;
+
+namespace YBR.Gameplay
+{
+    /// <summary>
+    /// A skirt for lying down (N-280; before it, N-256). SkirtSpring hangs each chain down the world's vertical, which is right on her feet, but on her back that
+    /// drops the cloth through the mattress and leaves her legs bare. Runs after it and, by <see cref="Weight"/>, lays the 16 chains along her thighs instead, as a low
+    /// flat tube round her legs: wide across, low over them, a little under them. Bone lengths and roots stay as they are, so the cloth doesn't stretch.
+    /// Figures that aren't lying down don't have this component at all.
+    /// </summary>
+    [DefaultExecutionOrder(110)]
+    public class LyingSkirt : MonoBehaviour
+    {
+        const int k_Chains = 16, k_Segments = 4;
+        const float k_Along = 0.97f;        // of the bone's length goes along the leg; the rest is the cloth not being a straight line
+        const float k_Square = 0.55f;       // 1 is an ellipse round the legs, 0 a box
+        const float k_LegRadius = 0.115f;   // m round the bone at the thigh, cloth included
+        const float k_ShinRadius = 0.075f;
+        const float k_Loose = 0.05f;        // m the hem stands wider than the legs under it
+
+        /// <summary>0 leaves SkirtSpring's cloth alone, 1 lays it along the legs.</summary>
+        public float Weight;
+
+        Animator m_Animator;
+        Transform[,] m_Bones;
+        float[,] m_Length;
+        readonly Vector3[] m_At = new Vector3[k_Segments];
+        readonly Quaternion[] m_Turn = new Quaternion[k_Segments];
+
+        void LateUpdate() => Apply();
+
+        bool Find()
+        {
+            if (m_Bones != null)
+                return true;
+            m_Animator = GetComponent<Animator>();
+            var hips = m_Animator != null && m_Animator.isHuman ? m_Animator.GetBoneTransform(HumanBodyBones.Hips) : null;
+            if (hips == null)
+                return false;
+            var bones = new Transform[k_Chains, k_Segments];
+            var length = new float[k_Chains, k_Segments];
+            float scale = hips.lossyScale.y;
+            for (int i = 0; i < k_Chains; i++)
+                for (int j = 0; j < k_Segments; j++)
+                {
+                    bones[i, j] = FindDeep(hips, $"Skirt_C{i:00}_{j}");
+                    if (bones[i, j] == null)
+                        return false;
+                    if (j > 0)
+                        length[i, j - 1] = bones[i, j].localPosition.magnitude * scale;
+                }
+            for (int i = 0; i < k_Chains; i++)
+                length[i, k_Segments - 1] = length[i, k_Segments - 2];     // nothing marks the last bone's end: as SkirtSpring reads it
+            m_Bones = bones;
+            m_Length = length;
+            return true;
+        }
+
+        static Transform FindDeep(Transform t, string name)
+        {
+            if (t.name == name)
+                return t;
+            foreach (Transform child in t)
+            {
+                var found = FindDeep(child, name);
+                if (found != null)
+                    return found;
+            }
+            return null;
+        }
+
+        /// <summary>Lays the cloth for this frame's pose (public for the fixed-time samples, which have no LateUpdate).</summary>
+        public void Apply()
+        {
+            if (Weight <= 0f || !Find())
+                return;
+            Vector3 Bone(HumanBodyBones b) => m_Animator.GetBoneTransform(b).position;
+            Vector3 thighL = Bone(HumanBodyBones.LeftUpperLeg), thighR = Bone(HumanBodyBones.RightUpperLeg);
+            Vector3 kneeL = Bone(HumanBodyBones.LeftLowerLeg), kneeR = Bone(HumanBodyBones.RightLowerLeg);
+            Vector3 ankleL = Bone(HumanBodyBones.LeftFoot), ankleR = Bone(HumanBodyBones.RightFoot);
+            var hips = Bone(HumanBodyBones.Hips);
+            var pelvis = (thighL + thighR) * 0.5f;
+            var along = ((kneeL + kneeR) * 0.5f - pelvis).normalized;
+            var up = (Bone(HumanBodyBones.Spine) - hips).normalized;
+            var right = (thighR - thighL).normalized;
+            var front = Vector3.Cross(right, up).normalized;
+            var across = Vector3.ProjectOnPlane(right, along).normalized;
+            var over = Vector3.ProjectOnPlane(front, along).normalized;
+            if (Vector3.Dot(Vector3.Cross(across, over), Vector3.Cross(right, front)) < 0f)
+                over = -over;
+
+            Vector2 Section(Vector3 thigh, Vector3 knee, Vector3 ankle, float s)
+            {
+                float k = Vector3.Dot(knee - pelvis, along), t0 = Vector3.Dot(thigh - pelvis, along), a = Vector3.Dot(ankle - pelvis, along);
+                var p = s <= k ? Vector3.Lerp(thigh, knee, Mathf.InverseLerp(t0, k, s)) : a > k ? Vector3.Lerp(knee, ankle, Mathf.InverseLerp(k, a, s)) : knee;
+                return new Vector2(Vector3.Dot(p - pelvis, across), Vector3.Dot(p - pelvis, over));
+            }
+
+            for (int i = 0; i < k_Chains; i++)
+            {
+                for (int j = 0; j < k_Segments; j++)
+                {
+                    m_At[j] = m_Bones[i, j].position;
+                    m_Turn[j] = m_Bones[i, j].rotation;
+                }
+                var root = m_At[0];
+                var round = Vector3.ProjectOnPlane(root - hips, up).normalized;
+                float u = Vector3.Dot(round, right), v = Vector3.Dot(round, front);
+                // Squarer than an ellipse: the cloth stays high across both legs, so a raised knee off to one side is still under it.
+                u = Mathf.Sign(u) * Mathf.Pow(Mathf.Abs(u), k_Square);
+                v = Mathf.Sign(v) * Mathf.Pow(Mathf.Abs(v), k_Square);
+                float s = Vector3.Dot(root - pelvis, along);
+                float s0 = s, total = 0f;
+                for (int j = 0; j < k_Segments; j++)
+                    total += m_Length[i, j];
+                var at = root;
+                var previous = Vector3.down;
+                for (int j = 0; j < k_Segments; j++)
+                {
+                    float length = m_Length[i, j];
+                    s += length * k_Along;
+                    var l = Section(thighL, kneeL, ankleL, s);
+                    var r = Section(thighR, kneeR, ankleR, s);
+                    float share = (s - s0) / Mathf.Max(0.01f, total);
+                    float radius = Mathf.Lerp(k_LegRadius, k_ShinRadius, share);
+                    float mid = (l.x + r.x) * 0.5f, low = Mathf.Min(l.y, r.y) - radius, high = Mathf.Max(l.y, r.y) + radius;
+                    float wide = Mathf.Abs(l.x - r.x) * 0.5f + radius + k_Loose * share;
+                    float centre = (low + high) * 0.5f, deep = (high - low) * 0.5f;
+                    var target = pelvis + along * s + across * (mid + u * wide) + over * (centre + v * deep);
+                    var want = (target - at).normalized;
+                    var cloth = j < k_Segments - 1 ? (m_At[j + 1] - m_At[j]).normalized : m_Turn[j] * Quaternion.Inverse(m_Turn[j - 1]) * previous;
+                    previous = cloth;
+                    var dir = Vector3.Slerp(cloth, want, Weight).normalized;
+                    m_Bones[i, j].SetPositionAndRotation(at, Quaternion.FromToRotation(cloth, dir) * m_Turn[j]);
+                    at += dir * length;
+                }
+            }
+        }
+    }
+}

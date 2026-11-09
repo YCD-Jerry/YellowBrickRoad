@@ -103,8 +103,6 @@ namespace YBR.Narrative
         [Tooltip("Dorothy's bed in the air: she lies down along its length.")]
         [SerializeField] Renderer m_FlightBedBody;
         [Tooltip("How far up from the floor her root lies on the bed, and which way along it her feet go (+1 or -1 along its long side).")]
-        [SerializeField] float m_BedLie = 0.2f;
-        [SerializeField] float m_BedFeet = -1f;
 
         [Header("Storybook illustrations (SourceArt ART-050..055), one per narration paragraph")]
         [SerializeField] Texture2D[] m_IntroArt;
@@ -1105,7 +1103,7 @@ namespace YBR.Narrative
         // ---- Her story moves ----
 
         // Lengths of Dorothy's clips, as imported (CharacterArt k_ClipFrames).
-        const float k_KneelSeconds = 1.17f, k_GetUpSeconds = 1.33f, k_StumbleSits = 1.15f, k_LieSeconds = 2.87f;
+        const float k_KneelSeconds = 1.17f, k_GetUpSeconds = 1.33f, k_StumbleSits = 1.15f, k_NightSeconds = 2.2f;
         const float k_ReachWalkAtMost = 0.8f;
 
         bool m_Kneeling;
@@ -1207,8 +1205,10 @@ namespace YBR.Narrative
         }
 
         /// <summary>
-        /// She goes to the side of the bed, turns along it, and lies down as the light goes: her body settles from the
-        /// bedside onto the mattress during the clip, which lies down at seat height. No collider and no foot-grounding while she does.
+        /// She goes to the side of the bed and turns to it, and the light goes (N-280; the user: 「实在不行的话这个动作可以先取消」). She used to lie down here, but the
+        /// clip lies down at seat height and swings her legs up late, so for a second she hung half off the edge with her legs in the air, and with the skirt hung by
+        /// SkirtSpring her legs went through the mattress. Two tries at it (sitting on the edge first; a skirt laid along her legs) are in docs/reviews/n280-bed/.
+        /// Chapter 8 does the same at the Emerald City (N-256). The narration that follows tells of the night.
         /// </summary>
         IEnumerator LieDown()
         {
@@ -1216,7 +1216,6 @@ namespace YBR.Narrative
             m_Interactor.enabled = false;
             var bed = m_FlightBedBody.bounds;
             bool alongX = bed.size.x > bed.size.z;
-            var along = (alongX ? Vector3.right : Vector3.forward) * m_BedFeet;
             var across = alongX ? Vector3.forward : Vector3.right;
             var player = m_Player.transform;
             var centre = new Vector3(bed.center.x, player.position.y, bed.center.z);
@@ -1231,32 +1230,17 @@ namespace YBR.Narrative
                 yield return null;
             }
             m_Player.StoryDirection = Vector3.zero;
-            var from = player.position;
             var fromTurn = player.rotation;
-            var turn = Quaternion.LookRotation(along);
-
-            if (m_Player.TryGetComponent<CharacterController>(out var body))
-                body.enabled = false;
-            if (m_DorothyAnimator != null && m_DorothyAnimator.TryGetComponent<FootGrounder>(out var grounder))
-                grounder.enabled = false;
-            const float step = 0.6f;
-            for (float t = 0f; t < step; t += Time.deltaTime)
-            {
-                float k = Mathf.SmoothStep(0f, 1f, t / step);
-                player.SetPositionAndRotation(Vector3.Lerp(from, bedside, k), Quaternion.Slerp(fromTurn, turn, k));
-                yield return null;
-            }
-
-            Story("LieDown", 0.25f);
-            StartCoroutine(m_Hud.FadeTo(1f, k_LieSeconds));
+            var toBed = Quaternion.LookRotation(-across);
+            StartCoroutine(m_Hud.FadeTo(1f, k_NightSeconds));
             float rock = m_CameraFx.SwayDegrees;
-            var lying = centre + Vector3.up * m_BedLie;
-            for (float t = 0f; t < k_LieSeconds; t += Time.deltaTime)
+            for (float t = 0f; t < k_NightSeconds; t += Time.deltaTime)
             {
-                player.position = Vector3.Lerp(bedside, lying, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.35f, 1.9f, t)));
-                m_CameraFx.SwayDegrees = Mathf.Lerp(rock, rock * 0.45f, t / k_LieSeconds);
+                player.rotation = Quaternion.Slerp(fromTurn, toBed, Mathf.SmoothStep(0f, 1f, t / 0.6f));
+                m_CameraFx.SwayDegrees = Mathf.Lerp(rock, rock * 0.45f, t / k_NightSeconds);
                 yield return null;
             }
+            player.rotation = toBed;
         }
 
         // ---- Tutorials ----
