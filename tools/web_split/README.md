@@ -1,0 +1,26 @@
+# 网页拆包的分析脚本
+
+只读，不开 Unity，不改工程。结论写在 `docs/WEB_PACKAGING.md`。
+
+先建一个输出文件夹，下面叫 `OUT`。需要 UnityPy 和 brotli 的用 `uv` 跑，代理连不上就去掉代理再试。
+
+```bash
+uv run --no-project --with UnityPy python -I tools/web_split/dump_build.py OUT/build_objects.json D:/GameDev/YBR_Release/Builds/Windows/YellowBrickRoad_Data
+python -I tools/web_split/webgroups.py OUT/sigs.json
+```
+
+| 脚本 | 做什么 | 读什么 |
+|---|---|---|
+| `dump_build.py` | 列出播放器数据文件里每个对象的真实大小和格式，写成 `build_objects.json` | Windows 构建的 `*_Data` |
+| `real_top.py OUT/build_objects.json` | 按文件和格式汇总，列最大的贴图、网格 | 上一步的输出 |
+| `check_formats.py <Data 文件夹> OUT/build_objects.json` | 核实格式没判错：存储大小对得上格式，再看原始字节 | 同上 |
+| `webgroups.py OUT/sigs.json` | 从 11 个场景和 `Resources` 顺着 guid 走引用，算“被哪些场景引用”。大工程要跑好几分钟 | 工程文本资产 |
+| `groups_real.py OUT`、`final_nums.py OUT`、`groups_final.py OUT`、`peaks.py OUT` | 把实测大小对到引用集合，算分组、入口、接缝峰值。`OUT` 里要有上面两个文件 | 同上 |
+| `web_old.py OUT <*.data.br 或 *.data.unityweb>` | 解压网页 data，看贴图格式和 Brotli 压缩率 | 网页构建 |
+| `artifact_scan.py <Library> <开始时间> <结束时间> [贴图名...]` | 看某段时间内导入产物的贴图格式，时间用 ISO 格式 | 克隆的 `Library/Artifacts` |
+
+**读结果要注意：**
+
+- 贴图、音频、字体是实测按名字对上的；网格按实测总量和源文件大小分摊，只是估算。
+- 网页列是“Windows 实测 + 网页导入上限”的推算，有网页构建后用 `web_old.py` 核对。
+- 工程路径写死为 `D:\GameDev\YellowBrickRoad`（在 `webgroups.py`、`groups_real.py` 开头）。
