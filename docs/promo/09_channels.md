@@ -205,8 +205,8 @@
 **合规是唯一没解决的风险，不是技术问题：**
 
 - 放在境外不需要 ICP 备案。阿里云的文档同时写到，境外托管的网站仍要做**公安联网备案**，这对我们是否适用要确认。
-- 游戏在国内面向公众上线，通常涉及版号和相关许可。这次搜索**没有查到**针对"个人、免费、境外托管"这种情况的可靠说法，我不下结论。
-- 建议：大规模做国内宣传（B 站、小红书、抖音）之前，花一次咨询费问懂游戏合规的律师。海外渠道和 X 不受这条影响进度。
+- 网络游戏上网出版要审批（《网络出版服务管理规定》第二十七条，法院案例有援引），无版号面向国内玩家运营有明确的行政和民事风险。"个人、免费、不充值、境外托管"是否算在内，我**没查到权威说法**；有网站评论认为境外平台发行不受行政处罚，但那只是评论，而且运营者本人在境内、面向国内玩家都可能改变判断。
+- 建议：**做国内宣传（B 站、小红书、抖音、即刻）和国内加速镜像之前，先花一次咨询费问懂游戏合规的律师**。专门给国内玩家提速、在国内平台推广，都可能被看作面向国内运营，所以这两件事排在咨询之后。这条不影响 Steam、itch 和海外宣传的准备，但你本人在国内，这些渠道要不要也一起问，咨询时一并问清。这不是法律意见。
 
 ## 来源
 
@@ -220,6 +220,7 @@
 - [GitHub Docs：大文件和 Releases](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github)
 - [itch 论坛：更新后丢失 PlayerPrefs（管理员确认）](https://itch.io/t/1287728/updating-game-deletes-unitys-playerprefs-data-in-webgl)、[另一帖](https://itch.io/t/1981802/losing-playerprefs-between-uploads)
 - [Cloudflare R2 价格](https://developers.cloudflare.com/r2/pricing/)
+- [law.asia：网络游戏版号相关案例](https://law.asia/zh-hans/is-it-illegal-to-use-anothers-game-licence/)
 - [Cloudflare：付款方式](https://developers.cloudflare.com/billing/payment-methods/)、[阿里云：域名实名认证](https://help.aliyun.com/en/dws/user-guide/how-to-complete-domain-name-authentication)
 - [IANA 顶级域名列表](https://data.iana.org/TLD/tlds-alpha-by-domain.txt)、[Porkbun 比价：.cc](https://porkbun.com/about/domain-cost-calculator/cc.txt)（厂商自家页面）
 - [阿里云 OSS 定价（国际站，选香港）](https://www.alibabacloud.com/zh/product/oss/pricing)、[EdgeOne 免费版指南](https://edgeone.ai/document/70405?product=pricing)、[Cloudflare 中国网络](https://www.cloudflare.com/china-network)、[阿里云：ICP 备案](https://help.aliyun.com/document_detail/36890.html)
