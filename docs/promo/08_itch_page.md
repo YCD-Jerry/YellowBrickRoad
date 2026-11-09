@@ -78,7 +78,7 @@
 | Release status | Released | 不写 Early Access，除非你还想继续大改 |
 | Pricing | 免费（"$0 or donate" 可选） | 已定全部免费 |
 | Classification | Games | |
-| Platforms | Windows | Mac 和 Linux 没构建过，别勾 |
+| Platforms | Windows | Mac 和 Linux 没构建过，别勾。Windows zip 877.8 MiB（11-09 实测），在默认 1 GB 单文件限制内，但接近，内容再增加要注意 |
 | Genre / Tags | Adventure；3D、Story Rich、Fairy Tale、Singleplayer、Walking Simulator 之类，选 itch 列表里有的 | |
 | Languages | English、Chinese (Simplified) | |
 | **AI 披露** | **如实选"用了"**，子项按实际勾：图像、代码；文本和声音你来判断 | 见下 |
