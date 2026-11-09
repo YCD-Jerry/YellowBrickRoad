@@ -17,6 +17,7 @@ python -I tools/web_split/webgroups.py OUT/sigs.json
 | `webgroups.py OUT/sigs.json` | 从 11 个场景和 `Resources` 顺着 guid 走引用，算“被哪些场景引用”。大工程要跑好几分钟 | 工程文本资产 |
 | `groups_real.py OUT`、`final_nums.py OUT`、`groups_final.py OUT`、`peaks.py OUT` | 把实测大小对到引用集合，算分组、入口、接缝峰值。`OUT` 里要有上面两个文件 | 同上 |
 | `web_old.py OUT <*.data.br 或 *.data.unityweb>` | 解压网页 data，看贴图格式和 Brotli 压缩率 | 网页构建 |
+| `format_law.py OUT/build_objects.json` | 按导入设置交叉统计真实格式：什么设置才真的压缩 | 上一步的输出和 `.meta` |
 | `artifact_scan.py <Library> <开始时间> <结束时间> [贴图名...]` | 看某段时间内导入产物的贴图格式，时间用 ISO 格式 | 克隆的 `Library/Artifacts` |
 
 **读结果要注意：**
