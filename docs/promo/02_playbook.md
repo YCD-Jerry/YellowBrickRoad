@@ -10,7 +10,7 @@
 
 为什么是这个定位而不是"我用 AI 做了个游戏"：
 - "用 AI 做游戏"在 Sac 之后已经不新鲜；**"一个人 + 二十来个分工明确的 AI 会话"** 是新的，而且是真的：总指挥派活审图，序章到第八章每章一个会话，美术流水线、建模、音效、宣发各一个，GPT 出图，Tripo 出模型。
-- 这个故事有**可验证的证据**：17 天（10-23 → 11-08）、1374 次提交（11-08 傍晚的数）、约 7.3 万行 C#、16 轮试玩共 277 条编号反馈、16 篇开发日志，失败和返工都写了。精选版放出后，面试官、同行、陌生人都能看到其中一部分（`05_public_repo_plan.md`）。
+- 这个故事有**可验证的证据**：15 天实际开发（用户算的）、1374 次提交（11-08 傍晚的数）、约 7.3 万行 C#、16 轮试玩共 277 条编号反馈、16 篇开发日志，失败和返工都写了。精选版放出后，面试官、同行、陌生人都能看到其中一部分（`05_public_repo_plan.md`）。
 - 它能延伸：游戏会做完，但"AI 制片厂的做法"可以一直讲、一直开源、一直被别人用。个人 IP 挂在方法上比挂在单个作品上活得久。
 
 可选的加分项（**用户自己决定要不要公开**）：年龄和学生身份。Sac 那句"6 个月前我还是一个迷茫的学生"是他最有共鸣的一句。"18 岁的学生"会让帖子更容易传播，但它是个人信息，公开了就收不回。下面的草稿准备了两个版本。
@@ -21,12 +21,12 @@
 |---|---|---|---|
 | 1 | **能点开就玩的链接**（完整版，按章加载） | ❌ 11-09 有了不拆包的基线构建（842.38 MiB），还没在浏览器打开过；按章加载在做。详见 `docs/WEB_PACKAGING.md` | 总指挥派会话构建；放自己的固定网址（`09_channels.md` 第六节） |
 | 2 | **一分钟试玩视频** | ❌ 脚本已按新开场重写 | `03_trailer_script.md`：飞行拍和风景由拍摄工具拍（总指挥派），跑步和按 F 由用户实录 |
-| 3 | **开源 skill 的公开仓库** | 已做好，在本机 `D:\GameDev\ai-game-studio`，没推送 | 用户叫推时再推，只用 ycdjry；步骤见 `06_launch_readiness.md` 第五节 |
+| 3 | **开源 skill 的公开仓库** | 本机 `D:\GameDev\ai-game-studio` 只是早期版本。**用户定：等游戏打磨得差不多，再重新蒸馏** | 蒸馏好后用户叫推时再推，只用 ycdjry；步骤见 `06_launch_readiness.md` 第五节 |
 | 4 | **精选版（重要代码 + 用户的经验）** | 用户叫做时才做，放全新地址 | 方案见 `05_public_repo_plan.md` |
 | 5 | X 主页：头像、头图、简介、置顶 | 待定 | 头图可用 `docs/press/title_key_art_zh.png`（GPT 字图 + 插画）；简介草稿见第六节 |
 | 6 | 决定用哪个账号发 | 待定 | 用户已有公开账号 @ycdjry、@雷霆俊叶。建议**一个主号**集中发，别分散 |
 
-只要 1、2、3 齐了就可以发。5 可以在首发后两天内补；4 不是首发的前提。
+1、2 是发帖的底线；skill 蒸馏好了就一起带上，没好就先删掉帖子里写 skill 的句子。5 可以在首发后两天内补；4 不是首发的前提。
 
 ## 三、发布节奏（以"发布日 D"计）
 
@@ -34,7 +34,7 @@
 
 | 时间 | 做什么 | 目的 |
 |---|---|---|
-| **今晚 ~ 黑客松（D-?）** | 发 1~2 条"预热"小帖：一张最美的游戏截图 + 一句"17 天，二十来个 Claude，一本 1900 年的书"。不放链接，不求数据 | 让主页不是空的；首发时新访客点进来能看到历史 |
+| **今晚 ~ 黑客松（D-?）** | 发 1~2 条"预热"小帖：一张最美的游戏截图 + 一句"15 天，二十来个 Claude，一本 1900 年的书"。不放链接，不求数据 | 让主页不是空的；首发时新访客点进来能看到历史 |
 | **黑客松当天** | 用最小版 skill 做黑客松项目，过程拍几张图 | 给"skill 真的能用"攒证据 |
 | **黑客松后一天** | 发黑客松帖："我把做《黄砖路》的方法蒸馏成 skill，黑客松 X 小时用它做了 ___" | 第一次证明方法可复用；名次好就是额外的社会证明 |
 | **D 日 19:00（北京，周二或周四）** | **中文首发帖**（视频 + 试玩链接 + skill 链接） | 主爆点 |
@@ -51,7 +51,7 @@
 
 ### 中文（版本 A，不提年龄）
 
-> 17 天，我一个人指挥二十来个 Claude，把 1900 年的《绿野仙踪》原著做成了能在浏览器里玩的 3D 绘本游戏。
+> 15 天，我一个人指挥二十来个 Claude，把 1900 年的《绿野仙踪》原著做成了能在浏览器里玩的 3D 绘本游戏。
 >
 > 一个总指挥派活审图，每一章一个 Claude，美术、建模、音效各一个；GPT 画概念图，Tripo 生成角色，Blender + Unity 搭场景。1400 多次提交，18 篇开发日志。
 >
@@ -65,11 +65,11 @@
 ### 中文（版本 B，提学生身份）
 
 第一句换成：
-> 我 18 岁，还是学生。17 天，我指挥二十来个 Claude，把 1900 年的《绿野仙踪》原著做成了能在浏览器里玩的 3D 绘本游戏。
+> 我 18 岁，还是学生。15 天，我指挥二十来个 Claude，把 1900 年的《绿野仙踪》原著做成了能在浏览器里玩的 3D 绘本游戏。
 
 ### English
 
-> I spent 17 days directing ~20 Claude sessions, and they turned the original 1900 *Wizard of Oz* into a 3D storybook game you can play in your browser.
+> I spent 15 days directing ~20 Claude sessions, and they turned the original 1900 *Wizard of Oz* into a 3D storybook game you can play in your browser.
 >
 > One commander that assigns work and reviews art. One Claude per chapter. An art pipeline, a modeller, a sound designer. GPT paints the concepts, Tripo makes the characters, Blender + Unity build the world.
 > 1,400+ commits. 18 devlog entries, mistakes included.
@@ -115,20 +115,20 @@
 
 - 中文：「我不写代码，我当导演。指挥一支 AI 团队做 3D 游戏｜《绿野仙踪：黄砖路》制作人｜开源 skill」
 - English: "I don't write the code, I run the studio. Directing a team of AI agents to make 3D games · The Yellow Brick Road · open-source skill ↓"
-- 链接：首发前放 skill 仓库，首发后放网页版。
+- 链接：放网页版；skill 公开后再加。
 
 ## 七、怎么跟 AI 工具圈互动（零粉丝借力）
 
 1. **工具方官方号**：Tripo、Anthropic / Claude、Unity、Blender 都在找好案例。发布后用**私信或邮件**（用户自己发）给 Tripo 发作品链接，问有没有创作者计划。草稿：
-   > Hi Tripo team — I made *The Yellow Brick Road*, a 3D storybook web game of the 1900 Wizard of Oz, with Claude + Tripo + Blender + Unity in 17 days. The characters came from Tripo (multiview → Smart Mesh). Play: [link] · Making-of: [link]. Happy to share the pipeline as a case study if it's useful to you.
+   > Hi Tripo team — I made *The Yellow Brick Road*, a 3D storybook web game of the 1900 Wizard of Oz, with Claude + Tripo + Blender + Unity in 15 days. The characters came from Tripo (multiview → Smart Mesh). Play: [link] · Making-of: [link]. Happy to share the pipeline as a case study if it's useful to you.
 2. **中文 AI 圈的博主**：发布前一周，在他们关于 AI 做游戏、Claude、Tripo 的帖子下面**留有内容的评论**（一条具体经验、一张截图），不留链接。让名字先眼熟。发布当天不要去求转发。（具体找谁：Sac 本人、@Anitahityou 这类互相转发的圈子，以及用户平时关注的 AI 博主；发前自己看一眼对方最近在聊什么。）
 3. **Sac**：首发时在正文或自回复里真诚写"灵感来自 @Saccc_c 的《小王子》"，并在他首发帖下面留一句真心话（比如"你的长文是我这个项目的第一份参考，谢谢"）。他转一下就是 5 万关注的曝光；他不转也不损失什么。**不要**在他评论区贴自己的链接。
 4. **每条评论都回**，前 48 小时尤其重要。有人问"怎么做到的"就丢 skill 链接；有人质疑"都是 AI 做的有什么意思"就诚实回答："是。代码和大部分素材是 AI 做的，我负责做决定和试玩。"别争论，也别说这是未来。
 
 ## 八、风险和底线
 
-- **不夸大**：二十来个会话、17 天、1400 多次提交都是仓库里的真实数字，帖子里只写真实的数，发之前再刷新一次。仓库不公开，外人查不到，所以更不能写约数以外的夸张说法；被 HN 和 Reddit 问到，要能拿出日志和截图。说"二十来个"不说"二十个"，最多只有约 8 个同时在跑，帖子别让人以为二十个一起跑。
-- **"17 天"有保质期**：这是 10-23 到 11-08 做出完整版的时间，之后还在改。发帖时如果差得多，要写成"17 天做出完整版，又打磨了 N 天"，否则和提交日期对不上。
+- **不夸大**：二十来个会话、15 天、1400 多次提交都是仓库里的真实数字，帖子里只写真实的数，发之前再刷新一次。仓库不公开，外人查不到，所以更不能写约数以外的夸张说法；被 HN 和 Reddit 问到，要能拿出日志和截图。说"二十来个"不说"二十个"，最多只有约 8 个同时在跑，帖子别让人以为二十个一起跑。
+- **统一说"15 天"**（用户 2026-11-09 定）：这是用户算的实际开发时间，不是日历跨度，日历上从第一次提交算起更长。所有对外内容都这么写；被问到就说明是实际开发天数。
 - **"不是电影"要说得起**：现在主界面的英文副标题还是电影的歌名，发之前要定（`06_launch_readiness.md` 第二节 A）。
 - **版权**：视频和截图里不能出现 1939 电影的任何东西（项目本来就遵守）；配乐见 03 号文件。
 - **隐私**：对外署名只用 @雷霆俊叶 和 ycdjry（用户的铁律）。旧账户名和 Gmail 不能出现在任何对外内容里，包括 git 作者、历史提交和截图。公开仓库里不能有个人信息（见 05 号文件）。年龄、学校、城市写不写，由用户决定，一旦写了就收不回。
