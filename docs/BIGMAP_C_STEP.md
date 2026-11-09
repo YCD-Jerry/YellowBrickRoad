@@ -8,7 +8,7 @@
 1. **单章场景必须和现在完全一样。** 菜单项 `YBR/Build/Chapter N` 照旧建单章场景，所有世界相关的东西只在 `asTile == true` 或 `InWorld` 为真时生效。改完重建单章场景，拿编辑模式截图和改前对比。
 2. 只改自己的 builder、`OzPropsN`（第四章）和导演；共享脚本缺什么，找大地图会话，不要自己改。
 3. 编译、重建前跑 `D:\GameDev\_eval\guard.ps1`，先 `SaveOpenScenes()`；导演和 builder 一次改完再编译。
-4. 只 `git add` 自己的文件（提交前用 `git diff --cached --name-only` 看一眼，别带上别人已经暂存的文件）；以 YCD-Jerry heliex626@gmail.com 提交，带 Co-Authored-By 行，推送后 `git status -sb` 确认没有 ahead。
+4. 只 `git add` 自己的文件（提交前用 `git diff --cached --name-only` 看一眼，别带上别人已经暂存的文件）；以 ycdjry （私人邮箱） 提交，带 Co-Authored-By 行，推送后 `git status -sb` 确认没有 ahead。
 5. 用户负责试玩；你不进播放模式。
 
 ## A. builder（每章都做）

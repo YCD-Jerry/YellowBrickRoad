@@ -1,17 +1,17 @@
-# Jerry 复活包：给新账号上的 Claude 读的总摘要
+# 用户 复活包：给新账号上的 Claude 读的总摘要
 
 写于 2026-10-27。这个仓库是私有的，是旧 Claude 账号万一被封后唯一的备份。新 Claude 请先读完本文件，再读 `docs/RECOVERY.md`、`CLAUDE.md`、`SourceArt/TEAM.md`。
 逐字的记忆原文在 `docs/claude-setup/memory/account-memory-export-2026-10-27.md`，细节以它为准。
 
 ## 复活口令（直接贴给新账号的 Claude）
 
-> 读 `docs/claude-setup/JERRY-SUMMARY.md`、`docs/RECOVERY.md`、`CLAUDE.md`、`SourceArt/TEAM.md`，再读 `docs/claude-setup/memory/account-memory-export-2026-10-27.md`，把里面的偏好当作我对你的长期要求，然后接着做。
+> 读 `docs/claude-setup/USER-SUMMARY.md`、`docs/RECOVERY.md`、`CLAUDE.md`、`SourceArt/TEAM.md`，再读 `docs/claude-setup/memory/account-memory-export-2026-10-27.md`，把里面的偏好当作我对你的长期要求，然后接着做。
 
-## 1. Jerry 是谁
+## 1. 用户 是谁
 
-- 叫 Jerry，上海人，住在上海，18 岁，学生（住家里，不住宿舍）。想过富足、健康、足够精彩传奇的一生。
+- 叫 用户，上海人，住在上海，18 岁，学生（住家里，不住宿舍）。想过富足、健康、足够精彩传奇的一生。
 - 创业 AB 面播客的联合创始人和主播（和 Edi）。公开账号：@雷霆俊叶、@ycdjry（视频片尾卡用，配自己的头像）。
-- GitHub：`YCD-Jerry`。邮箱分工：`heliex626` 是主邮箱（GitHub、git）；`geliex626` 只用于 Claude 和 X；`jeliex626` 备用。要用邮箱时默认 heliex626；用户打的邮箱和这三个只差一个字母时，先问，不要当成错字。
+- GitHub：`ycdjry`。邮箱分工：`（私人邮箱）` 是主邮箱（GitHub、git）；`（私人邮箱）` 只用于 Claude 和 X；`（私人邮箱）` 备用。要用邮箱时默认 （私人邮箱）；用户打的邮箱和这三个只差一个字母时，先问，不要当成错字。
 - 父母都出生在中国农村，后来到上海。读过哈拉瑞全部四本书，喜欢李笑来（@xiaolai）的文字。
 - 一直开着 VPN；命令行联网失败先试本地代理 `http://127.0.0.1:10090`。
 
@@ -36,7 +36,7 @@
 | 项目 | 现状 | 备份在哪 |
 |---|---|---|
 | **黄砖路 YellowBrickRoad**（《绿野仙踪》1900 年原著的 3D 绘本网页游戏，Unity 6.3 WebGPU） | 序章和第一章能玩通，第二到八章只有规划。规则全在 `CLAUDE.md`、`SourceArt/TEAM.md` | 本仓库 |
-| **虹海之城**（原神式可探索 3D 世界，由彩虹未来海上城市图而来） | 在做背包、战斗、故事、角色。死规矩：任何两个角色的 E 技能不能相同，爆发 Q 也不能相同。不用元素反应，战斗要有原创核心机制并和开放世界互动；术语和设计要能看懂功能但不抄原神，避免侵权。主线：上古织光者遗迹给现代彩虹城供能，彩虹正在褪色；起点在未来城市边缘。手机端 UI 要和桌面大不相同，参照原神手机版，爆发键比技能键小，冲刺键靠近拇指，每个界面都要适配各种手机尺寸。故事要有科幻味，影射 2026–2036 的现实问题，但世界观相对独立，不照搬现实事件，不要明显贴联合国式议题；开放世界多做像「七符封印」（A–G 字母）那样复杂但不枯燥的谜题。他会和 ChatGPT 交替推进同一个项目 | GitHub 公开仓库 `YCD-Jerry/rainbow-sea-city`，试玩链接 https://ycd-jerry.github.io/rainbow-sea-city/ |
+| **虹海之城**（原神式可探索 3D 世界，由彩虹未来海上城市图而来） | 在做背包、战斗、故事、角色。死规矩：任何两个角色的 E 技能不能相同，爆发 Q 也不能相同。不用元素反应，战斗要有原创核心机制并和开放世界互动；术语和设计要能看懂功能但不抄原神，避免侵权。主线：上古织光者遗迹给现代彩虹城供能，彩虹正在褪色；起点在未来城市边缘。手机端 UI 要和桌面大不相同，参照原神手机版，爆发键比技能键小，冲刺键靠近拇指，每个界面都要适配各种手机尺寸。故事要有科幻味，影射 2026–2036 的现实问题，但世界观相对独立，不照搬现实事件，不要明显贴联合国式议题；开放世界多做像「七符封印」（A–G 字母）那样复杂但不枯燥的谜题。他会和 ChatGPT 交替推进同一个项目 | GitHub 公开仓库 `ycdjry/rainbow-sea-city`，试玩链接 https://ycdjry.github.io/rainbow-sea-city/ |
 | **古堡生存日记**（简单动画、解谜生存系列，参照 YouTube 的 Last One Left Stories） | 7 天故事、横屏、每集 6–7 分钟、第 1 集前 2/3 在做、第 2 集方案已批（图书室、橙色、4×4 彩色书架谜题）。细节很多，务必读记忆原文里的 castle-survival-series | 记忆原文（见导出文件）。成片和脚本不在 GitHub，见第 5 节 |
 | **种子 SEED 短片**（Opus 5.5 纯代码做的戛纳水准短片，约 3 分钟，16:9，Three.js/WebGL，代码合成音乐音效，中英文标题卡） | 做过，目标是拿奖 | 记忆原文；成片不在 GitHub |
 | **熵：时间之矢**（抖音 vibe 知识大赏参赛视频，绘本画风，横屏，3 分钟内） | 已于 2026-10-12 发布，他觉得数据偏弱。下一个：诺贝尔奖科普，题目是光遗传学（2026 医学奖），竖屏 9:16，无旁白 | 记忆原文 |
@@ -49,21 +49,21 @@
 | **Yuumei 风格像素画**（开源发布） | 计划中，第一步是原创非像素作品（装着星星的玻璃罐，树长满并溢出） | 记忆原文 |
 | **个人网站**（浅色背景，小方块拼成的蓝色鲨鱼动画背景） | 在做 | 记忆原文 |
 | **2D动画 项目** | 动画前先过 Project 文档里的"动画工作室规则"；喜欢 Apple 和 Claude 的动画风格；做过「人类工具」一镜到底变形片（他觉得一般）；参考 github.com/Caho1/open-claude-ui 和「Anthropic Motion Engineer」提示词 | 记忆原文；motion-lab 技能在 `docs/claude-setup/skills/motion-lab/` |
-| **Blockwise**（Monad Blitz V3 上海黑客松，2026-10-17，两人团队，冲前三奖金） | 已推送 | GitHub 公开仓库 `Jah-yee/blockwise`，fork 为 `YCD-Jerry/blockwise-fork` |
+| **Blockwise**（Monad Blitz V3 上海黑客松，2026-10-17，两人团队，冲前三奖金） | 已推送 | GitHub 公开仓库 `Jah-yee/blockwise`，fork 为 `ycdjry/blockwise-fork` |
 | **推特运营** | 想发直白、不留情面但诚实的"残酷真相"风格推文 | 记忆原文 |
 
-## 4. 其他 GitHub 仓库（都是 YCD-Jerry 的，旧项目）
+## 4. 其他 GitHub 仓库（都是 ycdjry 的，旧项目）
 
 `Cars`、`my-game`、`20260104`、`1106`、`CroptailsC`、`CroptailsB`、`croptailsa`、`CropTails`、`CropTails2`、`CropTails3`、`knight1142`、`knightgame`、`KNIGHT`、`0831GameProject`、`0831Game`、`timer`、`the-craft-of-selfteaching`（fork）。
 
 ## 5. 诚实的缺口：账号没了，会丢什么
 
 - 旧账号里的聊天记录、已发布的 Artifact 链接、对话里生成的视频文件都会跟着消失。上面表格里写"记忆原文"的项目，**只有文字记录，没有成片和源码**。
-- 要救这些，唯一办法是：把本机上的源码、视频、音频文件放进仓库（私有）并推送。新 Claude 读到这句话，请主动问 Jerry 要不要把某个项目的源文件搬进来。
+- 要救这些，唯一办法是：把本机上的源码、视频、音频文件放进仓库（私有）并推送。新 Claude 读到这句话，请主动问 用户 要不要把某个项目的源文件搬进来。
 - 凭据（密码、令牌）从来不要写进仓库。
 
 ## 6. 新账号上线后第一件事
 
 1. 读完本文件和 RECOVERY.md，按第 2 节的方式说话。
-2. 用中文告诉 Jerry 你已经接上了，并列出你读到的项目，让他挑一个继续。
+2. 用中文告诉 用户 你已经接上了，并列出你读到的项目，让他挑一个继续。
 3. 想做东西前，先问"这个项目有没有源文件在本机或 GitHub 上"，不要从头重做。

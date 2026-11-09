@@ -1,10 +1,10 @@
-"""Over the Rainbow, instrumental versions to audition (Jerry, 2026-11-05: 「找找有没有 Somewhere Over the Rainbow 的纯音乐，
+"""Over the Rainbow, instrumental versions to audition (the user, 2026-11-05: 「找找有没有 Somewhere Over the Rainbow 的纯音乐，
 而且要不同版本的，可以放到不同的地方」).
 
 These are commercial recordings. Nothing is downloaded or kept: the page plays Apple's official 30-second previews
 (from the iTunes Search API, meant for listening before buying) and Bandcamp's / YouTube's own embedded players. They
 are for judging the arrangement and mood only. Using any of them in the game needs that recording's master licence
-(Jerry's licence covers the composition, not recordings), or our own recording of the chosen arrangement.
+(the user's licence covers the composition, not recordings), or our own recording of the chosen arrangement.
 
     python SourceArt/audio/bgm_audition/gen_otr.py      # writes otr.json
 """

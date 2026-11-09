@@ -1,5 +1,5 @@
 """The BGM audition page's little server: serves this folder (with Range, so the player can seek),
-keeps Jerry's choices in picks.json, and takes tracks he drops onto the page.
+keeps the user's choices in picks.json, and takes tracks he drops onto the page.
 
     python SourceArt/audio/bgm_audition/server.py        # http://localhost:8790/
 

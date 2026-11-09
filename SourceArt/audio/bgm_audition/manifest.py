@@ -1,5 +1,5 @@
 """The BGM candidates: where each comes from (all free to use; see SOURCES.md for licences).
-chapter = where it is first suggested; the audition page lets Jerry move it anywhere.
+chapter = where it is first suggested; the audition page lets the user move it anywhere.
 kind 'inc' = incompetech (Kevin MacLeod, CC BY 4.0, filename in the catalog); 'oga' = OpenGameArt page slug.
 """
 CHAPTERS = [

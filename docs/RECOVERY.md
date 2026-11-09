@@ -1,6 +1,6 @@
 # 换账号、换电脑后怎么恢复工作
 
-先读仓库根目录的 `LEGACY.md`。这个仓库（GitHub **公开**仓库 `YCD-Jerry/YellowBrickRoad`，2026-11-03 查实，这里以前误写成私有；不要写入凭据和隐私）是项目**唯一的备份**。Claude 的聊天记录、本机记忆、`~/.claude` 里的配置都可能随账号一起丢失，所以项目需要的一切都要写进这个仓库并推送。最后更新：2026-10-26。
+先读仓库根目录的 `LEGACY.md`。这个仓库（GitHub 私有仓库，2026-11-09 用 gh 查过；地址问用户，本文件不写；不要写入凭据和隐私）是项目**唯一的备份**。Claude 的聊天记录、本机记忆、`~/.claude` 里的配置都可能随账号一起丢失，所以项目需要的一切都要写进这个仓库并推送。最后更新：2026-10-26。
 
 ## 当前动效负责人（已过时，留作历史）
 
@@ -14,15 +14,15 @@
 2. `SourceArt/TEAM.md`：目标、分工、进度、留言板、决定记录。
 3. `docs/PRD.md`：设计文档。`SourceArt/STYLE_GUIDE.md`：画风。`SourceArt/ART_QUEUE.md`、`SourceArt/CHANNEL.md`：和 GPT（Codex）的美术任务板和交接。
 4. 本文件。
-5. `docs/claude-setup/JERRY-SUMMARY.md`：Jerry 是谁、怎么跟他沟通、所有项目（不止黄砖路）的现状。`docs/claude-setup/memory/account-memory-export-2026-10-27.md` 是旧账号记忆的逐字导出（2026-10-27）。
+5. `docs/claude-setup/USER-SUMMARY.md`：用户 是谁、怎么跟他沟通、所有项目（不止黄砖路）的现状。`docs/claude-setup/memory/account-memory-export-2026-10-27.md` 是旧账号记忆的逐字导出（2026-10-27）。
 
-可以直接对新 Claude 说："读 CLAUDE.md、SourceArt/TEAM.md、docs/RECOVERY.md 和 docs/claude-setup/JERRY-SUMMARY.md，然后接着做。"
+可以直接对新 Claude 说："读 CLAUDE.md、SourceArt/TEAM.md、docs/RECOVERY.md 和 docs/claude-setup/USER-SUMMARY.md，然后接着做。"
 
 ## 2. 恢复本机环境
 
 | 东西 | 怎么恢复 |
 |---|---|
-| 代码和素材 | `git clone https://github.com/YCD-Jerry/YellowBrickRoad.git`，再 `git lfs pull`（模型、贴图、字体、场景都在 LFS 里）。克隆到 `D:\GameDev\YellowBrickRoad`，脚本里写的是这个路径 |
+| 代码和素材 | `git clone <本项目的私有仓库地址>`，再 `git lfs pull`（模型、贴图、字体、场景都在 LFS 里）。克隆到 `D:\GameDev\YellowBrickRoad`，脚本里写的是这个路径 |
 | 全局 Claude 规则 | 把 `docs/claude-setup/global-CLAUDE.md` 复制成 `C:\Users\<你>\.claude\CLAUDE.md` |
 | Claude 设置 | `docs/claude-setup/settings.json` → `~/.claude/settings.json`（打开 Unity 官方插件市场和 unity 插件） |
 | 动画技能 motion-lab | `docs/claude-setup/skills/motion-lab/` → `~/.claude/skills/motion-lab/` |
@@ -35,9 +35,9 @@
 
 ## 3. 账号（只记哪个账号做什么，不记密码）
 
-- GitHub：`YCD-Jerry`，邮箱 heliex626。
-- Tripo（3D 生成）：heliex626 登录，Pro 会员，用网页版 studio.tripo3d.ai。2026-10-26 晚剩约 3100 额度。
-- Claude：geliex626（会换的话，新账号照第 2 节恢复）。
+- GitHub：`ycdjry`，邮箱 （私人邮箱）。
+- Tripo（3D 生成）：（私人邮箱） 登录，Pro 会员，用网页版 studio.tripo3d.ai。2026-10-26 晚剩约 3100 额度。
+- Claude：（私人邮箱）（会换的话，新账号照第 2 节恢复）。
 - ChatGPT / Codex：出概念图和艺术字，工作目录 `SourceArt/`。
 - Mixamo：用户的 Adobe 账号（2026-10-27 登录）。Auto-Rig Pro 没买（2026-10-26 决定先不买）。
 

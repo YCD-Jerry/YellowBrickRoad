@@ -1,14 +1,14 @@
 # 04 · 开源 skill 方案：把《黄砖路》的做法蒸馏出来
 
 > 宣发会话，2026-11-08。**先交黑客松（11-09）能用的最小版计划**，完整版放在后面。
-> 这个 skill 有两个用途：明天黑客松当工具用；之后作为 Jerry 的开源招牌（Sac 承诺开源三周半还没兑现，这是空位，见 01 号文件）。
+> 这个 skill 有两个用途：明天黑客松当工具用；之后作为 用户 的开源招牌（Sac 承诺开源三周半还没兑现，这是空位，见 01 号文件）。
 
 ## 一、它是什么
 
 一个 Claude Code skill：让一个人用**多个 Claude 会话 + 图像 AI + Tripo + Blender + Unity**，把一个故事做成能在浏览器里玩的 3D 游戏。
 它卖的不是代码，是**组织方式和踩过的坑**：谁派活、谁拥有哪些文件、画面怎么对照参考图迭代、角色怎么从一张图变成会走路的模型、哪些操作会把编辑器搞死。
 
-- 名字建议：仓库 `YCD-Jerry/ai-game-studio`，skill 名 `game-studio`。一句话介绍：*"Run a studio of Claude sessions that builds a 3D web game. Distilled from The Yellow Brick Road."*
+- 名字建议：仓库 `ycdjry/ai-game-studio`，skill 名 `game-studio`。一句话介绍：*"Run a studio of Claude sessions that builds a 3D web game. Distilled from The Yellow Brick Road."*
 - 许可证：MIT（和我们参考过的 blender-image-to-3d 一样，最容易被人用和转）。
 - 语言：SKILL.md 和 references 用英文（skill 是给 Claude 读的，英文触发更稳、受众更大）；另附 `README.zh.md` 中文导读，像 motion-lab 的 `中文导读.md` 那样。
 
@@ -85,7 +85,7 @@ game-studio/
 
 ### 黑客松前要确认的一件事
 
-很多黑客松要求"作品在比赛期间做"。skill 和 Unity 包一样属于**事先存在的工具**，一般允许，但**最好在提交说明里写明"使用了我开源的 game-studio skill"**；如果规则禁止事先准备的代码，就只用 SKILL.md 和模板，不用 scripts。Jerry 看一下比赛规则。
+很多黑客松要求"作品在比赛期间做"。skill 和 Unity 包一样属于**事先存在的工具**，一般允许，但**最好在提交说明里写明"使用了我开源的 game-studio skill"**；如果规则禁止事先准备的代码，就只用 SKILL.md 和模板，不用 scripts。用户 看一下比赛规则。
 
 另外，如果比赛要求的技术栈不是 Unity（比如只许网页原生），这个 skill 的分工、流水线和画面对照部分照样能用，Unity 那部分换成 Three.js。
 
@@ -106,8 +106,8 @@ game-studio/
 | 不能放 | 原因 |
 |---|---|
 | 邮箱、真名、年龄、城市、账号名、代理端口、`D:\GameDev` 这类本机路径 | 隐私；通用 skill 不该带个人环境 |
-| `docs/claude-setup/memory/`、`JERRY-SUMMARY.md` 原文 | 里面有大量个人信息，只能**提炼规则**，不能复制 |
-| 我们游戏的模型、贴图、插画、字图、音乐、场景代码 | 是游戏本身的资产；Tripo 生成物的商用和再分发权限按 Jerry 的 Tripo 套餐条款走，没核实前不公开 |
+| `docs/claude-setup/memory/`、`USER-SUMMARY.md` 原文 | 里面有大量个人信息，只能**提炼规则**，不能复制 |
+| 我们游戏的模型、贴图、插画、字图、音乐、场景代码 | 是游戏本身的资产；Tripo 生成物的商用和再分发权限按 用户 的 Tripo 套餐条款走，没核实前不公开 |
 | Sac 长文的原文和截图 | 别人的版权；只放链接，用自己的话总结 |
 | 第三方 skill 的复制品（blender-image-to-3d、blender-asset-qa） | 写"推荐配合使用"并给链接；确实要附带就连同 LICENSE 一起，标明出处 |
 | Tripo 邀请链接、任何推广码 | 影响开源的信任；以后真有合作再在 README 外的地方单独说明 |
@@ -115,6 +115,6 @@ game-studio/
 
 ## 五、发布 skill 的方式
 
-- 仓库：`YCD-Jerry/ai-game-studio`（公开），README 首屏放组织图 + 一句话 + 一行安装命令 + 游戏试玩链接。README 只讲用法，不写授权和版权段落（项目规矩），许可证只放 `LICENSE` 文件。
+- 仓库：`ycdjry/ai-game-studio`（公开），README 首屏放组织图 + 一句话 + 一行安装命令 + 游戏试玩链接。README 只讲用法，不写授权和版权段落（项目规矩），许可证只放 `LICENSE` 文件。
 - 安装说明：复制到 `~/.claude/skills/game-studio/` 或项目的 `.claude/skills/`。
 - 发布后给 awesome-claude-skills 一类的列表提 PR；在 X 首发帖、长文、HN 帖里都链接它。

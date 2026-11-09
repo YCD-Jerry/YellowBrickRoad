@@ -4,9 +4,9 @@
 
 ## 一、现在的仓库是什么状态
 
-- `YCD-Jerry/YellowBrickRoad` 是**私有**仓库（2026-11-08 用 `gh repo view` 查过：`PRIVATE`，0 star）。
+- `本项目的私有仓库` 是**私有**仓库（2026-11-08 用 `gh repo view` 查过：`PRIVATE`，0 star）。
 - GitHub 上占用约 620 MB，本地 `.git` 约 19 GB，1318 次提交。
-- Jerry 的 GitHub 账号目前 1 个关注者、19 个公开仓库（多是旧练习项目）。公开版仓库会是他主页上第一个"招牌"。
+- 用户 的 GitHub 账号目前 1 个关注者、19 个公开仓库（多是旧练习项目）。公开版仓库会是他主页上第一个"招牌"。
 
 **结论：永远不要把这个仓库直接改成公开。** 历史提交里有个人信息（见第三节），就算现在删掉文件，历史里仍能翻出来。公开版必须是一个**新仓库、新历史**，从这里按白名单复制文件过去。
 
@@ -14,9 +14,9 @@
 
 | 层 | 仓库 | 内容 | 给谁看 | 收费 |
 |---|---|---|---|---|
-| 1. 开源方法 | `YCD-Jerry/ai-game-studio`（新，公开） | skill（见 04 号文件） | 想用 AI 做游戏的人 | 免费，MIT |
-| 2. 公开展示 | `YCD-Jerry/the-yellow-brick-road`（新，公开） | 开发日志、设计文档、精选源码、截图、试玩链接、"AI 制片厂怎么运作" | 面试官、同行、陌生人、记者 | 免费 |
-| 3. 完整工程 | 现在这个私有仓库 | 能打开就能构建的完整 Unity 工程 | 只有 Jerry；以后可以作为付费内容的来源 | 见第五节 |
+| 1. 开源方法 | `ycdjry/ai-game-studio`（新，公开） | skill（见 04 号文件） | 想用 AI 做游戏的人 | 免费，MIT |
+| 2. 公开展示 | `ycdjry/the-yellow-brick-road`（新，公开） | 开发日志、设计文档、精选源码、截图、试玩链接、"AI 制片厂怎么运作" | 面试官、同行、陌生人、记者 | 免费 |
+| 3. 完整工程 | 现在这个私有仓库 | 能打开就能构建的完整 Unity 工程 | 只有 用户；以后可以作为付费内容的来源 | 见第五节 |
 
 第 2 层不必是能编译的完整工程：缺了美术资产它本来也编不出来。它的作用是**让人相信这个故事是真的**：每天的日志、1318 次提交里挑出来的关键代码、组织方式。
 
@@ -26,13 +26,13 @@
 
 | 位置 | 有什么 |
 |---|---|
-| `docs/claude-setup/`（整个文件夹） | `JERRY-SUMMARY.md` 有年龄、城市、家庭、学业、其他项目；`memory/` 是记忆原文；`global-CLAUDE.md` 和 `settings.json` 有三个邮箱和本机配置 |
+| `docs/claude-setup/`（整个文件夹） | `USER-SUMMARY.md` 有年龄、城市、家庭、学业、其他项目；`memory/` 是记忆原文；`global-CLAUDE.md` 和 `settings.json` 有三个邮箱和本机配置 |
 | `CLAUDE.md` | 邮箱、VPN 代理端口、本机路径、账号习惯。公开版要另写一份干净的 |
 | `docs/RECOVERY.md`、`LEGACY.md`、`docs/BIGMAP_C_STEP.md`、`SourceArt/TEAM.md` | 里面出现过邮箱（`git grep` 能查到） |
 | `SourceArt/tripo/LEDGER_*`、`BATCH_*` | Tripo 账号和额度记录 |
 | `docs/promo/` | 宣发策略本身 |
 | 所有文件里的 `D:\GameDev\...` 路径、会话名 | 不算隐私，但暴露本机结构，顺手换掉 |
-| **提交作者邮箱** | 新仓库的每个提交都会带作者邮箱。公开仓库用 GitHub 的 noreply 邮箱提交（`<数字ID>+YCD-Jerry@users.noreply.github.com`），并在 GitHub 账号设置 → Emails 里打开 "Keep my email addresses private" |
+| **提交作者邮箱** | 新仓库的每个提交都会带作者邮箱。公开仓库用 GitHub 的 noreply 邮箱提交（`<数字ID>+ycdjry@users.noreply.github.com`），并在 GitHub 账号设置 → Emails 里打开 "Keep my email addresses private" |
 
 ### 别人的版权或授权不允许再分发的
 
@@ -44,7 +44,7 @@
 | Quaternius、Poly Haven、Kenney 的 CC0 素材 | `Art/ThirdParty/`、`SourceArt/free_assets_*` | 法律上可以，但体积大；公开版写"去哪里下载"即可 |
 | CC BY 音乐和音效（Kevin MacLeod、yd、Freesound 作者） | `Audio/`、`docs/licenses/music.md` | 可以，但必须带署名；放 `CREDITS.md`，**不放 README** |
 | 霞鹜文楷字体（OFL） | `Localization/Fonts/` | 可以，带 OFL 文本 |
-| Tripo 生成的角色和道具 | `Art/Characters/`、`SourceArt/tripo/` | **先核实**：Tripo 免费档和付费档对生成物的使用、公开和商用权限不同；两个 Tripo 账号用的是什么套餐，Jerry 去 Tripo 账户页确认。没确认前不公开模型文件，只放截图 |
+| Tripo 生成的角色和道具 | `Art/Characters/`、`SourceArt/tripo/` | **先核实**：Tripo 免费档和付费档对生成物的使用、公开和商用权限不同；两个 Tripo 账号用的是什么套餐，用户 去 Tripo 账户页确认。没确认前不公开模型文件，只放截图 |
 | GPT 生成的概念图、插画、字图 | `SourceArt/concept/` | 按 OpenAI 条款归使用者，可以公开；但它们是游戏的脸，想以后卖完整工程就**只放少量展示图** |
 
 ### 不放但不是因为隐私
@@ -72,7 +72,7 @@ README 只写：一句话、预告视频、试玩链接、"一个人 + AI 团队
 
 1. 写一个白名单导出脚本（放 `tools/`），只复制第四节列出的路径到一个新文件夹。
 2. 在导出结果上跑扫描：`git grep` 三个邮箱、真名、"上海"、代理端口、`D:\`；再用 gitleaks 一类的工具扫密钥（2026-11-08 我在现有仓库里粗扫过 `sk-`、`ghp_`、`AKIA`、`api_key`，没有命中）。
-3. 新建公开仓库，noreply 邮箱提交，推送前 Jerry 自己翻一遍。
+3. 新建公开仓库，noreply 邮箱提交，推送前 用户 自己翻一遍。
 4. 以后每次更新都重新跑导出 + 扫描，不手工复制。
 
 ## 五、"核心源码高价卖"可行吗

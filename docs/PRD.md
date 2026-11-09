@@ -1,7 +1,7 @@
 # 《绿野仙踪：黄砖路》产品需求文档（PRD）
 
 > The Wizard of Oz: The Yellow Brick Road
-> 版本 v0.3（草稿） · 2026-10-23 · 作者：YCD-Jerry 与 Claude
+> 版本 v0.3（草稿） · 2026-10-23 · 作者：ycdjry 与 Claude
 > 游戏名为暂定，以后可能更改
 > 状态：玩法和范围待评审，美术方向未定
 

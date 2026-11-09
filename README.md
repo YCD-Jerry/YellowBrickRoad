@@ -30,7 +30,7 @@ A 3D storybook web game based on L. Frank Baum's 1900 novel *The Wonderful Wizar
 
    ```bash
    git lfs install
-   git clone https://github.com/YCD-Jerry/YellowBrickRoad.git
+   git clone <本项目的私有仓库地址>
    ```
 
 3. 用 Unity Hub 打开项目文件夹。第一次打开会生成 `Library/`，要等一会儿。

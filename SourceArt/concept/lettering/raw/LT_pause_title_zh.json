@@ -5,6 +5,6 @@
   "file": "LT_pause_title_zh.png",
   "status": "complete",
   "prompt": "Create an isolated single-line text image for a storybook game menu. EXACT text, preserving case and spaces: \"暂停\". ALL text on ONE horizontal line, never wrapped. Custom original vintage decorative serif lettering: rich emerald-green gem facets, jade highlights, dark forest green interior shading, thin polished gold rim, restrained flared terminals and shallow bevel. Same coherent emerald/gold typographic family across every label. Correct Simplified Chinese strokes; no missing or extra characters. Readable at small size, avoid extravagant swashes. Genuine transparent RGBA background and counters. Only requested lettering; NO panel, ornaments, icons, scenery, extra words, checkerboard or opaque background. No golden aura or diffuse glow, only a very tight subtle dark edge shadow in alpha. Wide canvas proportionate to string length, all letters fully visible with 6% transparent margins. Prepared for height256 PNG game UI.",
-  "source": "C:\\Users\\ycd_1\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-880a318e-4db1-4632-8595-34a7a9eeb594.png",
+  "source": "C:\\Users\\<user>\\.codex\\generated_images\\01a1739f-efa9-7510-858b-672a97dc555a\\exec-880a318e-4db1-4632-8595-34a7a9eeb594.png",
   "pack": "1639x960 -> 484x256; transparent source pixels=1030139\r\n"
 }
