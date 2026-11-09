@@ -77,17 +77,16 @@ namespace YBR.UI
         }
 
         /// <summary>
-        /// One size of word, one distance between them, the title a step above (N-159, the user: 「这个排版完全没法看」). Here, not in the
-        /// builder, so no chapter needs rebuilding for it.
+        /// One size of word, the title a step larger (N-159). Where everything stands belongs to MenuLayout.json alone
+        /// (MenuLayoutApplier, N-215). This used to set the title and ornament too, in numbers from before that file, so
+        /// whichever ran last won and the title sometimes landed on the buttons (N-285: Awake and OnEnable of different
+        /// objects have no set order).
         /// </summary>
         void LayOutPage(Transform[] buttons)
         {
-            const float wordHeight = 70f, titleHeight = 100f, firstWord = 90f, between = 118f;
+            const float wordHeight = 70f, titleHeight = 100f;
             for (int i = 0; i < buttons.Length; i++)
             {
-                var rect = (RectTransform)buttons[i];
-                rect.sizeDelta = new Vector2(620f, between - 12f);
-                rect.anchoredPosition = new Vector2(0f, firstWord - i * between);
                 var word = buttons[i].GetComponentInChildren<LetteringLabel>(true);
                 if (word != null)
                     word.SetHeight(wordHeight, i == 3 ? 0.9f : 1f);     // English Achievements, all tall letters, matches Resume and Map at 90%
@@ -95,13 +94,10 @@ namespace YBR.UI
             var card = m_Resume.transform.parent;
             if (card.Find("Title") is RectTransform title)
             {
-                title.anchoredPosition = new Vector2(0f, -90f);
                 var word = title.GetComponentInChildren<LetteringLabel>(true);
                 if (word != null)
                     word.SetHeight(titleHeight);
             }
-            if (card.Find("Ornament") is RectTransform ornament)
-                ornament.anchoredPosition = new Vector2(0f, -176f);
             var dim = m_Group.transform.Find("Dim");
             if (dim != null && dim.TryGetComponent<Graphic>(out var shade))
                 shade.color = new Color(shade.color.r, shade.color.g, shade.color.b, 0.78f);
