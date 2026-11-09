@@ -100,7 +100,11 @@
 1. **大小：** itch 网页版约单文件 200 MB、合计 500 MB（论坛），完整版估计超出。
 2. **更新就丢存档：** itch 每次上传都换一个新路径，而 Unity 网页版的存档位置跟路径绑定。itch 管理员在论坛确认这是已知问题，目前没有解决办法；社区有个硬编码存档目录的做法，是单个开发者的说法，而且是写文件的存档；我们的存档全在 `PlayerPrefs` 里，要用就得改存档方式。你说以后还会改游戏，这条就绕不开。
 
-**建议的托管：** Cloudflare R2。官方价格：10 GB 存储和每月 1000 万次读取免费，超出后存储每 GB 每月 0.015 美元、读取每百万次 0.36 美元，**流量不收费**。你要开账号，最好再买一个域名。国内速度**没有实测**；R2 的公共开发域名是否适合正式使用，开通时看文档。
+**建议的托管：** Cloudflare R2。官方价格：10 GB 存储和每月 1000 万次读取免费，超出后存储每 GB 每月 0.015 美元、读取每百万次 0.36 美元，**流量不收费**。你要开账号，并且**要买域名**：R2 文档说 r2.dev 只用于开发，有限速，不适合正式使用。国内速度**没有实测**。
+
+**域名：Jerry 提出 `wizofoz.dev`（2026-11-09，还没买）。** .dev 注册局的查询显示它和 `wonderfulwizard.dev`、`wizardofoz.dev`、`ozroad.dev` 都没被注册（只是查询结果，以注册商下单时为准，可能有溢价），`yellowbrickroad.dev` 和 `yellowbrick.dev` 已被注册。它短、好记，放在片尾卡上也清楚，和 Sac 的 `littleprince.dev` 是同一种做法。顾虑有两个：名字来自"绿野仙踪"的品牌，商标投诉的风险我判断不高，但不是零，这不是法律意见；一旦被迫换域名，网页存档就没了。"不是电影"的口径由页面和帖子来讲，域名不影响。
+
+**怎么放：** 域名根目录放一个简单的入口页，游戏固定放在 `wizofoz.dev/play/`，以后只替换里面的文件。社区帖子暗示 R2 自定义域名要求域名托管在 Cloudflare，所以直接在 Cloudflare 买最省事，开通时确认它支持 .dev。
 
 **网页版怎么装下完整版（等 Windows 数字后由总指挥定，按顺序试）：**
 
@@ -162,6 +166,7 @@
 - [GitHub Docs：大文件和 Releases](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github)
 - [itch 论坛：更新后丢失 PlayerPrefs（管理员确认）](https://itch.io/t/1287728/updating-game-deletes-unitys-playerprefs-data-in-webgl)、[另一帖](https://itch.io/t/1981802/losing-playerprefs-between-uploads)
 - [Cloudflare R2 价格](https://developers.cloudflare.com/r2/pricing/)
+- [Cloudflare R2：公共存储桶和 r2.dev](https://developers.cloudflare.com/r2/buckets/public-buckets/index.md)、[社区：自定义域名和 TLD](https://community.cloudflare.com/t/r2-custom-domain-unsupported-tld-solution/915104)
 - [Chrome：WebGPU 问题排查（Windows 不理会 powerPreference）](https://developer.chrome.com/docs/web-platform/webgpu/troubleshooting-tips?hl=en)
 - [Unity 6.3 手册：WebGPU（实验性）](https://docs.unity3d.com/6000.3/Documentation/Manual/WebGPU.html)、[论坛：6.6 转正](https://discussions.unity.com/t/webgpu-out-of-experimental-in-unity-6-6/1734694)
 - [Steamworks：分支和上线](https://partner.steamgames.com/doc/store/application/branches)
