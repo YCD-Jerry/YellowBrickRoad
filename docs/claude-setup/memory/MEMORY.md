@@ -37,5 +37,6 @@
 - [Test with variable frame time](test-with-variable-frame-time.md) — robot runs use dt 0.008–0.25 s plus jitter; fixed 1/60 hid a NaN spring (N-228, 2026-11-08)
 - [Staged copy can overwrite](staged-copy-can-overwrite.md) — check for others' uncommitted edits right before copying staged files in; a rollback wiped Sonnet's N-270 (2026-11-08)
 - [User is based in China](user-based-in-china.md) — check payment, real-name and China access for services; test speeds with the VPN off
+- [Public identity is ycdjry](public-identity-ycdjry.md) — public content, git authors and history use only ycdjry and @雷霆俊叶, never the private GitHub name or Gmail
 - [Type ordinary words](type-ordinary-words.md) — plain words in the UI font; GPT lettering only when truly needed (user 2026-11-08)
-- [Public identity is ycdjry](public-identity-ycdjry.md) — iron rule: the private account and emails never appear in anything others can see (user 2026-11-09)
+- [Web images survive cropping](web-images-survive-cropping.md) — devices crop differently: safe area in the order, check real crops before passing (user 2026-11-09)

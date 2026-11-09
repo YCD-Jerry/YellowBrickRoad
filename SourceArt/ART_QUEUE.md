@@ -3821,6 +3821,8 @@ Edit concept/ref/ART-358/ART-358_ref_v2_base.png and keep everything exactly as 
 - 输出（透明度不需要，PNG）：`concept/promo/ART-359_cover_A_v1.png`（亮天空）、`ART-359_cover_B_v1.png`（暮色）、`ART-359_cover_plate_v1.png`（A 的画面，完全不带字）。
 - 文字逐字照抄，拼写是硬性验收：主标题 **THE ULTIMATE GUIDE TO** 和 **Directing an AI Game Studio**；副标题 **How a team of Claude sessions built a 3D Wizard of Oz**；署名 **@ycdjry**。不要别的字。不许出现其他账户名、邮箱或水印。
 
+- **2026-11-09 追加（用户：不同设备会裁切）：** 所有文字必须在画面水平中间 60%、垂直中间 80% 之内；四位主角在中间 16:9 之内，翡翠城尽量也在。验收时做一张裁切对照图：5:2、16:9、1.91:1 居中裁，和手机宽度约 400 像素的缩图，文字不能被切，缩图上大标题要读得清。
+
 #### ART-359 提示词：共同部分
 
 ```text
@@ -3836,7 +3838,7 @@ Line 2, the large headline: Directing an AI Game Studio
 Line 3, small: How a team of Claude sessions built a 3D Wizard of Oz
 Small signature at the bottom right of the text block: @ycdjry
 
-Typography: an elegant high-contrast old-style serif headline with the feel of a beautifully set classic book cover, refined and modern, generous spacing, perfect kerning, optical alignment. Line 1 and line 3 in a quiet matching serif or humanist sans. Left-aligned text block, set in the sky to the right of the tree and above the road, with clear hierarchy and plenty of air, all inside the central 16:9 area, never touching the characters or the city. Flat crisp type, printed on the image: no 3D lettering, no glow, no outline, no drop shadow, no ribbon, no plate behind the words, no fantasy or storybook novelty font. Quality of a top design studio poster.
+Typography: an elegant high-contrast old-style serif headline with the feel of a beautifully set classic book cover, refined and modern, generous spacing, perfect kerning, optical alignment. Line 1 and line 3 in a quiet matching serif or humanist sans. Left-aligned text block, set in the sky above the road, with clear hierarchy and plenty of air, never touching the characters or the city. This image will be cropped differently on phones, desktops and feeds: keep every word inside the central 60% of the width and the central 80% of the height, and keep the headline large enough to read on a phone at about 400 pixels wide. Flat crisp type, printed on the image: no 3D lettering, no glow, no outline, no drop shadow, no ribbon, no plate behind the words, no fantasy or storybook novelty font. Quality of a top design studio poster.
 ```
 
 #### 版本 A：亮天空，墨蓝字配罂粟红
