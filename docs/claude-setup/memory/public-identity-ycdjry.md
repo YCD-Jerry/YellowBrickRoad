@@ -1,15 +1,19 @@
 ---
 name: public-identity-ycdjry
-description: "Iron rule: only ycdjry is public; the user's private GitHub account and Gmail addresses must never appear in anything others can see"
+description: "Anything public uses only ycdjry and @雷霆俊叶; the old GitHub name and the Gmail addresses never appear in public content, git authors or history"
 metadata:
   node_type: memory
   type: user
-  originSessionId: f85a599d-ec83-4819-b783-f167a2d9a28b
-  modified: 2026-11-09T07:49:55.613Z
+  originSessionId: bcdfada2-dde0-4f46-819d-074364a3f89d
+  modified: 2026-11-09T07:51:24.078Z
 ---
 
-User's iron rule, 2026-11-09: 「我的私人账户绝对不能公开」「ycdjry才是公开的」. Public credit: @雷霆俊叶 @ycdjry; WeChat and X are both ycdjry.
+The user's public identity is `ycdjry` (the same name on every platform) with the byline @雷霆俊叶. The rule came through the commander on 2026-11-09, quoting the user: 「ycdjry才是公开的」.
 
-**Why:** the private account (the one in this repo's git config) and the Gmail addresses are the user's private identity; the public release must not link to them.
+The private GitHub name and the Gmail addresses must never appear in anything public: posts, game credits, skills, plugin metadata, LICENSE, READMEs, git authors, committers or old commits.
 
-**How to apply:** nothing with the private name, those emails or the Windows user folder in the game, builds, store pages, trailers, public repos, skills or repo docs. Never write the private name into a new tracked file. Use ycdjry for anything public. A public repo starts fresh under ycdjry with a noreply email, never by pushing this repo's history. Grep every release build for these strings before it goes out.
+**Why:** these are private accounts, and a public git history keeps them even after the files are fixed.
+
+**How to apply:** before a repo goes public, scan the working tree, every commit's patch, messages, authors and committers. Rewrite history before the first push, because rewriting afterwards doesn't take it back. Commits to the private YellowBrickRoad repo keep the identity set in CLAUDE.md until the commander says otherwise. `D:\GameDev\ai-game-studio` was rewritten on 2026-11-09 (never pushed).
+
+**Scope (user, 2026-11-09):** 「我原本 YCD 那个想怎么推就怎么推，这是我的私人仓库」. The private account and its existing public repos are the user's own business: leave them alone and do not bring them up again. What goes public for this project is a later, hand-picked drop: selected important code plus the user's experience, pushed to a brand-new address, with sensitive and personal information filtered out. Only when the user asks.
