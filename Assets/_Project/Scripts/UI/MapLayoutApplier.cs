@@ -53,11 +53,7 @@ namespace YBR.UI
         }
 
         /// <summary>The page's language: the selected locale, unless a caller says (edit-mode checks).</summary>
-        static bool IsEnglish()
-        {
-            var locale = UnityEngine.Localization.Settings.LocalizationSettings.HasSettings ? UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocale : null;
-            return locale != null && locale.Identifier.Code.StartsWith("en");
-        }
+        static bool IsEnglish() => YBR.Core.GameSettings.IsEnglish;
 
         public void Apply() => Apply(IsEnglish());
 

@@ -800,7 +800,7 @@ namespace YBR.Narrative
             }
         }
 
-        static bool Chinese => UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocale?.Identifier.Code.StartsWith("zh") ?? true;
+        static bool Chinese => !YBR.Core.GameSettings.IsEnglish;
 
         static string Text(string key) => Loc.Get("Ch8", key).GetLocalizedString() ?? key;
 

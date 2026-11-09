@@ -156,9 +156,15 @@ namespace YBR.Core
         {
             if (!string.IsNullOrEmpty(Language))
                 return Language;
-            var locale = LocalizationSettings.HasSettings ? LocalizationSettings.SelectedLocale : null;
+            // SelectedLocale waits for the package to finish, and the web cannot wait: it throws, and whatever was
+            // starting up (the main menu, once: a black screen) stops there. Playing, read it only when it is ready.
+            bool ready = LocalizationSettings.HasSettings && (!Application.isPlaying || LocalizationSettings.InitializationOperation.IsDone);
+            var locale = ready ? LocalizationSettings.SelectedLocale : null;
             return locale != null ? locale.Identifier.Code : Languages[0];
         }
+
+        /// <summary>Is the game in English now? Safe at any moment, the first frame on the web included: use this, never SelectedLocale.</summary>
+        public static bool IsEnglish => CurrentLanguage().StartsWith("en");
 
         /// <summary>Nobody has chosen yet: what the browser or the system speaks (N-124). Chinese of any kind is the Chinese we have, anything else English. On the web Unity reads the browser's language.</summary>
         static string FromSystem() =>

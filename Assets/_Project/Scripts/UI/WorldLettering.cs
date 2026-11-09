@@ -39,8 +39,7 @@ namespace YBR.UI
 
         void Refresh()
         {
-            var locale = LocalizationSettings.HasSettings ? LocalizationSettings.SelectedLocale : null;
-            bool english = locale != null && locale.Identifier.Code.StartsWith("en");
+            bool english = YBR.Core.GameSettings.IsEnglish;
             var picture = (english ? m_English : m_Chinese) ?? m_Chinese ?? m_English;
             m_Renderer.enabled = picture != null;
             if (picture == null)

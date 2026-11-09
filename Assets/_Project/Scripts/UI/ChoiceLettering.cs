@@ -138,8 +138,7 @@ namespace YBR.UI
 
         static string CurrentLanguage()
         {
-            var locale = LocalizationSettings.HasSettings ? LocalizationSettings.SelectedLocale : null;
-            return locale != null && locale.Identifier.Code.StartsWith("en") ? "en" : "zh";
+            return YBR.Core.GameSettings.IsEnglish ? "en" : "zh";
         }
     }
 }

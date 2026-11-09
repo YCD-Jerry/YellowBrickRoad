@@ -24,7 +24,22 @@ namespace YBR.EditorTools
         public static void Build()
         {
             ApplySettings();
+            Run();
+        }
 
+        /// <summary>The same player without compression, for testing in a browser: Brotli alone takes about 90 minutes on the whole game. Never ship this one.</summary>
+        [MenuItem("YBR/Build/Web Player (Fast Test, Uncompressed)")]
+        public static void BuildFast()
+        {
+            ApplySettings();
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
+            PlayerSettings.WebGL.decompressionFallback = false;
+            AssetDatabase.SaveAssets();
+            Run();
+        }
+
+        static void Run()
+        {
             var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
