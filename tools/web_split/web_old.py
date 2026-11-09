@@ -1,7 +1,7 @@
-# Read the old (2026-10-27) web build's data file: which texture formats did the WEB target use?
+# Read a web build's data file: which texture formats did the WEB target use, and the Brotli ratio?
 import sys, json, collections, io, re, os
 import brotli, UnityPy
-p = r"D:\GameDev\YellowBrickRoad\Builds\Web\Build\0805892ab93d4e6e53b7c8839862e245.data.unityweb"
+p = sys.argv[2]  # the build's .data.br or .data.unityweb
 raw = open(p, "rb").read()
 d = brotli.decompress(raw)
 print("data: compressed", len(raw) / 1048576, "uncompressed", len(d) / 1048576, "ratio", len(raw) / len(d))
