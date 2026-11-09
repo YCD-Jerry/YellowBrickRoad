@@ -121,11 +121,17 @@ float3 OzWindOS(float3 positionOS)
     return TransformWorldToObject(p);
 }
 
+// URP names the vertex position differently per pass: DepthOnlyPass.hlsl says "position",
+// the others "positionOS". A pass that differs defines OZ_WIND_POSITION before including this file.
+#ifndef OZ_WIND_POSITION
+    #define OZ_WIND_POSITION positionOS
+#endif
+
 #define OZ_WIND_VERTEX(name, inner) \
     Varyings name(Attributes input) \
     { \
         UNITY_SETUP_INSTANCE_ID(input); \
-        input.positionOS.xyz = OzWindOS(input.positionOS.xyz); \
+        input.OZ_WIND_POSITION.xyz = OzWindOS(input.OZ_WIND_POSITION.xyz); \
         return inner(input); \
     }
 #else

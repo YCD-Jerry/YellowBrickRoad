@@ -300,6 +300,7 @@ Shader "YBR/OzFoliage"
             // Includes
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/DepthOnlyPass.hlsl"
+            #define OZ_WIND_POSITION position
             #include "OzWind.hlsl"
             #include "OzNearFade.hlsl"
             OZ_WIND_VERTEX(WindVertex, DepthOnlyVertex)
