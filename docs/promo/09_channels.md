@@ -102,9 +102,17 @@
 
 **建议的托管：** Cloudflare R2。官方价格：10 GB 存储和每月 1000 万次读取免费，超出后存储每 GB 每月 0.015 美元、读取每百万次 0.36 美元，**流量不收费**。你要开账号，并且**要买域名**：R2 文档说 r2.dev 只用于开发，有限速，不适合正式使用。国内速度**没有实测**。
 
-**域名：Jerry 提出 `wizofoz.dev`（2026-11-09，还没买）。** .dev 注册局的查询显示它和 `wonderfulwizard.dev`、`wizardofoz.dev`、`ozroad.dev` 都没被注册（只是查询结果，以注册商下单时为准，可能有溢价），`yellowbrickroad.dev` 和 `yellowbrick.dev` 已被注册。它短、好记，放在片尾卡上也清楚，和 Sac 的 `littleprince.dev` 是同一种做法。顾虑有两个：名字来自"绿野仙踪"的品牌，商标投诉的风险我判断不高，但不是零，这不是法律意见；一旦被迫换域名，网页存档就没了。"不是电影"的口径由页面和帖子来讲，域名不影响。
+**域名（2026-11-09，还没买）：** Jerry 定名字用 `wizofoz`，后缀「怎么便宜怎么来」。根域名列表（IANA，1436 个后缀）里**没有 `.oz`**，买不到。
 
-**怎么放：** 域名根目录放一个简单的入口页，游戏固定放在 `wizofoz.dev/play/`，以后只替换里面的文件。社区帖子暗示 R2 自定义域名要求域名托管在 Cloudflare，所以直接在 Cloudflare 买最省事，开通时确认它支持 .dev。
+价格按 Porkbun 自家比价页（第一年 / 续费 / 五年合计，美元），下单时以结账页为准；查询结果只代表当时未注册：
+
+| 域名 | 注册商 | 第一年 | 续费 | 五年 | 备注 |
+|---|---|---|---|---|---|
+| **`wizofoz.cc`（建议）** | Cloudflare | 8 | 8 | 40 | 未注册。最便宜的正常选择，也可托管在 Cloudflare |
+| `wizofoz.org` | Cloudflare | 8.50 | 11.20 | 53.30 | 未注册。看起来最正规 |
+| `wizofoz.dev` | Cloudflare | 8.20 | 12.20 | 57 | 未注册。开发者感最强，和 `littleprince.dev` 同路 |
+| `wizofoz.top` | Porkbun | 1.63 | 4.63 | 20.15 | 未注册。最便宜，但我不建议：这类低价后缀垃圾站多，首发链接看着不可信（这是判断，没查到浏览器屏蔽的证据） |
+| `.com`、`.xyz` | | | | | `wizofoz.com`、`wizofoz.xyz` 已被注册 |
 
 **网页版怎么装下完整版（等 Windows 数字后由总指挥定，按顺序试）：**
 
@@ -154,6 +162,31 @@
 
 **建议补一个发布脚本**（总指挥派）：从干净克隆一条命令出 Windows 和网页两个构建，并记录版本号和大小。这样每次更新都是同一个流程，不靠记忆。上传那一步要登录，归你。
 
+## 九、国内外都能打开：托管方案
+
+**真实数字（Windows 构建，11-08 晚）：** 解压后 1.99 GB。压缩率只抽样了最大的文件（约 0.4），压缩包大约 0.8~1 GB，**还没实际打包**。网页版还没构建，下面按一次完整加载 0.8 GB 估算；减肥后费用按比例下降。
+
+**建议：先只用 R2，实测国内速度，不够再加香港镜像。** 存档只跟页面网址走，不跟数据文件的地址走，所以以后加镜像不会丢存档，这件事不用现在一次定死。
+
+| 层 | 用什么 | 费用 | 说明 |
+|---|---|---|---|
+| 全球 | Cloudflare R2 + 自己的域名 | 约 0：10 GB 存储免费，流量不收费 | 网页版和 Windows 压缩包都放得下。Cloudflare 免费版**没有国内节点**，国内能不能用、多快要实测 |
+| 国内（需要时） | 阿里云 OSS 香港 | 每月前 100 GB 免费（约 125 次完整加载），之后 0.118 美元/GB | 加载页给中文玩家测速，选快的那个。需要 CORS。走香港不需要 ICP 备案 |
+
+**国内超出免费额度后的费用估算（0.8 GB 一次，按 0.118 美元/GB）：** 1000 次约 83 美元，1 万次约 930 美元。浏览器有缓存，老玩家再开不重复算。**爆款帖的风险在这里**：要在阿里云设费用提醒；超预算时把加载页改回只用 R2，玩家照样能玩，只是慢。
+
+**看过、不建议的：**
+
+| 方案 | 为什么不用 |
+|---|---|
+| 腾讯 EdgeOne 免费版 | 流量不限，但官方写明**不支持大文件分发**（含游戏安装包），违反可停服；还在内测 |
+| 中国大陆服务器 + 国内 CDN | 必须 ICP 备案；部分后缀没有工信部批复（阿里云文档以 `.org` 为例，`.dev` 没查到结论）；网页游戏可能还涉及文网文和版号，这次**没有查证**，个人很难走通。不是法律意见 |
+| Cloudflare 中国网络 | 官方面向企业客户 |
+
+**第一步（花钱之前就能验证）：** 买域名，开 R2，传一个约 100 MB 的测试文件。Jerry **关掉 VPN** 下载一次，再用 17CE 或 itdog 这类测速站看不同运营商。这一步决定要不要香港镜像。
+
+**Windows 版在国内：** Steam 是主渠道（国内可用性没实测）；要不要加国内网盘，等测完再说。
+
 ## 来源
 
 - [Steamworks：登记筹备](https://partner.steamgames.com/doc/gettingstarted/onboarding)（21 天、审核、税务）
@@ -166,6 +199,8 @@
 - [GitHub Docs：大文件和 Releases](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github)
 - [itch 论坛：更新后丢失 PlayerPrefs（管理员确认）](https://itch.io/t/1287728/updating-game-deletes-unitys-playerprefs-data-in-webgl)、[另一帖](https://itch.io/t/1981802/losing-playerprefs-between-uploads)
 - [Cloudflare R2 价格](https://developers.cloudflare.com/r2/pricing/)
+- [IANA 顶级域名列表](https://data.iana.org/TLD/tlds-alpha-by-domain.txt)、[Porkbun 比价：.cc](https://porkbun.com/about/domain-cost-calculator/cc.txt)（厂商自家页面）
+- [阿里云 OSS 定价（国际站，选香港）](https://www.alibabacloud.com/zh/product/oss/pricing)、[EdgeOne 免费版指南](https://edgeone.ai/document/70405?product=pricing)、[Cloudflare 中国网络](https://www.cloudflare.com/china-network)、[阿里云：ICP 备案](https://help.aliyun.com/document_detail/36890.html)
 - [Cloudflare R2：公共存储桶和 r2.dev](https://developers.cloudflare.com/r2/buckets/public-buckets/index.md)、[社区：自定义域名和 TLD](https://community.cloudflare.com/t/r2-custom-domain-unsupported-tld-solution/915104)
 - [Chrome：WebGPU 问题排查（Windows 不理会 powerPreference）](https://developer.chrome.com/docs/web-platform/webgpu/troubleshooting-tips?hl=en)
 - [Unity 6.3 手册：WebGPU（实验性）](https://docs.unity3d.com/6000.3/Documentation/Manual/WebGPU.html)、[论坛：6.6 转正](https://discussions.unity.com/t/webgpu-out-of-experimental-in-unity-6-6/1734694)
