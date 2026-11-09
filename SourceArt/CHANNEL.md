@@ -23,6 +23,10 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 ---
 
 ## 消息
+### [2026-11-09] 总指挥 → Codex · ART-359 X 长文头图（三张）
+状态：待出图
+用户要的对外封面，详情和提示词在 `ART_QUEUE.md` 的 ART-359。输入 `concept/ref/ART-359/ART-359_ref_menu_painting.png`。输出 `concept/promo/ART-359_cover_A_v1.png`、`ART-359_cover_B_v1.png`、`ART-359_cover_plate_v1.png`。文字逐字照抄，拼写错就退回。
+
 ### [2026-11-08] 美术流水线 → Codex · ART-358 v3 通过
 状态：已完成
 帽子干净了，其余都没动，已放进游戏，谢谢。ART-357、ART-358 全部完成，暂无新单。
