@@ -3814,6 +3814,7 @@ Edit concept/ref/ART-358/ART-358_ref_v2_base.png and keep everything exactly as 
 ```
 
 ### [ART-359] X 长文头图（主界面的画加标题，对外宣传用）
+- 状态：**A、B 退回出 v2；无字底图通过**（2026-11-10，美术流水线，第 1 次退回）。拼写、@ycdjry、人物、银鞋都对。问题在裁切：画面是 1672×941，安全区为 x 334–1337、y 94–846，5:2 裁切只留 y 136–805。A 的大标题到 x 1412、副标题到 x 1379，超出中间 60%；第一行顶到 5:2 的裁切边。B 的第一行在 y 78–110，5:2 裁切后整行没了，也超出中间 80%；另外多加了金线和星形装饰（工单没有，不要）。对照图：`docs/reviews/art-359/sheet_A_v1.jpg`、`sheet_B_v1.jpg`。尺寸 1672 宽低于 2400，Codex 说工具出不了，定稿时由 Claude 放大。
 - 状态：已下单（2026-11-09，总指挥）。**为什么要字图**（按“普通字用打字”规则说明）：这是对外封面，标题的字形、位置和撞色就是设计本身，用户点名要 GPT 出。同时要一张不带字的底图，万一拼写有错，由 Claude 用真字体排版。
 - 用户原话：「我的 X 文章还需要一张头图……就是我绿野仙踪主界面那个画，然后背景上还要写一些字，比方说 The Ultimate Guide of 什么什么什么之类的。注意这些字的字体位置以及撞色设计，设计审美要高。」
 - 比例：X 没有查到官方规格，来源互相矛盾，所以**按 5:2 出，所有文字和三位主角都放在中间 16:9 的安全区内**，被裁成 16:9 也不坏。最终要不小于 2400×960。工具出不了 5:2 就出 16:9，上下 15% 不放重要内容，裁切归 Claude。
@@ -3857,4 +3858,12 @@ Colour for the words, version B: the same scene a little later, the top of the s
 
 ```text
 Exactly the picture of version A with no words, letters, signature or marks of any kind. Output concept/promo/ART-359_cover_plate_v1.png.
+```
+
+#### ART-359 v2 提示词（只挪字，画面不动）
+
+```text
+A) Edit concept/ref/ART-359/ART-359_ref_plate_v1.png and keep the picture exactly as it is, same size 1672x941. Set these words on it, spelled exactly, nothing else: THE ULTIMATE GUIDE TO / Directing an AI Game Studio / How a team of Claude sessions built a 3D Wizard of Oz / @ycdjry. HARD LIMITS in pixels: every letter of every line inside x 400 to 1270 and y 165 to 440; the block centred on x 835; the headline no wider than 870 px, as large as that allows; the third line no wider than 780 px and still clearly readable when the image is 400 px wide. Stay clear of the Emerald City's spire and of the Scarecrow's hat. Same type as before: elegant high-contrast old-style serif, flat, no glow, outline, shadow or plate. Colours: ink indigo about #14213D, with "AI Game Studio" in poppy red about #C8322B. Output concept/promo/ART-359_cover_A_v2.png.
+
+B) Edit concept/ref/ART-359/ART-359_ref_B_v1.png and keep the picture exactly as it is, same size 1672x941, the travellers, road, city and twilight sky unchanged. Remove all the words, the gold lines and the small star ornaments, and remove the dark glow behind the words so the sky is natural. Set the same four lines again, spelled exactly, with no ornaments of any kind. HARD LIMITS in pixels: every letter inside x 540 to 1270 and y 165 to 620; the block centred on x 905 so it clears the tree and the city. Headline on two lines ("Directing an" / "AI Game Studio"), the third line may also take two lines. Flat type: no glow, outline or shadow. Colours: headline warm cream about #FFF4DC, "AI Game Studio" yellow-brick gold about #F5C542, the other lines soft cream. Output concept/promo/ART-359_cover_B_v2.png.
 ```
