@@ -108,9 +108,10 @@
 
 | 域名 | 注册商 | 第一年 | 续费 | 五年 | 备注 |
 |---|---|---|---|---|---|
-| **`wizofoz.cc`（建议）** | Cloudflare | 8 | 8 | 40 | 未注册。最便宜的正常选择，也可托管在 Cloudflare |
+| **`wizofoz.cc`（建议）** | Cloudflare | 8 | 8 | 40 | 未注册。便宜，看着也正常，可以直接在 Cloudflare 买 |
 | `wizofoz.org` | Cloudflare | 8.50 | 11.20 | 53.30 | 未注册。看起来最正规 |
 | `wizofoz.dev` | Cloudflare | 8.20 | 12.20 | 57 | 未注册。开发者感最强，和 `littleprince.dev` 同路 |
+| `wizofoz.link` | Cloudflare | 7.20 | 7.20 | 36 | 未注册。比 `.cc` 每年便宜 0.8 美元，但看着像短链接，放在首发帖里不如 `.cc` |
 | `wizofoz.top` | Porkbun | 1.63 | 4.63 | 20.15 | 未注册。最便宜，但我不建议：这类低价后缀垃圾站多，首发链接看着不可信（这是判断，没查到浏览器屏蔽的证据） |
 | `.com`、`.xyz` | | | | | `wizofoz.com`、`wizofoz.xyz` 已被注册 |
 
