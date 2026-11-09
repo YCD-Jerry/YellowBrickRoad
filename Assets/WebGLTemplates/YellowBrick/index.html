@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <title>{{{ PRODUCT_NAME }}}</title>
+    <style>
+      :root {
+        --ground: #17130e;
+        --ink: #f1e6cc;
+        --ink-soft: #b5a88c;
+        --brick: #e0ad3e;
+        --brick-empty: #3a3022;
+        --line: #5a4c35;
+      }
+      html, body { margin: 0; height: 100%; background: var(--ground); overflow: hidden; }
+      #unity-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: var(--ground); outline: none; }
+      #cover {
+        position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        padding: 24px; box-sizing: border-box; background: var(--ground); color: var(--ink); text-align: center;
+        font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Songti SC", "STSong", "SimSun", serif;
+        transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #cover.gone { opacity: 0; pointer-events: none; }
+      #cover.waiting { cursor: pointer; }
+      #hint { margin: 8px 0 0; max-width: 34em; min-height: 1.5em; font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
+      #back-to-fullscreen {
+        position: fixed; top: 12px; right: 16px; display: none; padding: 4px 0; font-size: 14px; color: var(--ink); background: none; border: 0;
+        border-bottom: 1px solid var(--line); cursor: pointer; opacity: 0.75;
+        font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Songti SC", "STSong", "SimSun", serif;
+      }
+      #back-to-fullscreen.show { display: block; }
+      #back-to-fullscreen:hover { opacity: 1; border-bottom-color: var(--brick); color: var(--brick); }
+      #back-to-fullscreen:focus-visible { outline: 2px solid var(--brick); outline-offset: 3px; }
+      h1 { margin: 0; font-size: clamp(30px, 5vw, 56px); font-weight: 400; letter-spacing: 0.01em; line-height: 1.15; }
+      #sub { margin: 10px 0 0; font-size: clamp(15px, 1.7vw, 19px); color: var(--ink-soft); font-style: italic; }
+      #road { margin: 48px 0 18px; width: min(560px, 100%); display: grid; gap: 4px; }
+      .course { display: grid; grid-template-columns: repeat(16, 1fr); gap: 4px; }
+      .course.offset { transform: translateX(calc((100% + 4px) / 32)); }
+      /* No colour transition: Unity's unpack holds the main thread, and it would freeze a fade halfway. */
+      .brick { height: 11px; border-radius: 1.5px; background: var(--brick-empty); }
+      .brick.on { background: var(--brick); }
+      #status { margin: 0; min-height: 1.5em; font-size: 16px; color: var(--ink); font-variant-numeric: tabular-nums; }
+      #note { margin: 8px 0 0; max-width: 34em; min-height: 3em; font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
+      #actions { margin-top: 18px; display: none; gap: 20px; flex-wrap: wrap; justify-content: center; }
+      #actions.show { display: flex; }
+      #actions a, #actions button {
+        font: inherit; font-size: 15px; color: var(--ink); background: none; border: 0; padding: 4px 0; cursor: pointer;
+        border-bottom: 1px solid var(--line); text-decoration: none;
+      }
+      #actions a:hover, #actions button:hover { border-bottom-color: var(--brick); color: var(--brick); }
+      #actions a:focus-visible, #actions button:focus-visible { outline: 2px solid var(--brick); outline-offset: 3px; }
+      #detail { margin-top: 14px; max-width: 42em; font: 12px/1.5 ui-monospace, Consolas, monospace; color: var(--ink-soft); word-break: break-word; }
+      @media (prefers-reduced-motion: reduce) {
+        #cover { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+    <button id="back-to-fullscreen" type="button"></button>
+    <div id="cover">
+      <h1 id="title"></h1>
+      <p id="sub"></p>
+      <div id="road" aria-hidden="true"></div>
+      <p id="status" role="status" aria-live="polite"></p>
+      <p id="note"></p>
+      <p id="hint"></p>
+      <div id="actions"></div>
+      <div id="detail"></div>
+    </div>
+    <script>
+      (function () {
+        // Fill this in before publishing. Empty hides the download link.
+        var DOWNLOAD_URL = "";
+        // The name on this page and its tab. The one place to change it.
+        var TITLE_ZH = "绿野仙踪：黄砖路";
+        var TITLE_EN = "The Yellow Brick Road";
+
+        var zh = /^zh/i.test(navigator.language || "");
+        var text = zh ? {
+          lang: "zh-Hans",
+          title: TITLE_ZH,
+          sub: "根据 1900 年的原著改编",
+          loading: "正在加载",
+          note: "第一次打开要下载整个世界，可能要几分钟。下次打开会快很多。",
+          preparing: "下载完成，正在铺路",
+          preparingNote: "这一步浏览器可能会停顿一会儿，不是卡死了。",
+          mobile: "这个游戏要用键盘和鼠标，请在电脑上打开。",
+          mobileNote: "在手机上加载会用掉很多流量。",
+          loadAnyway: "仍然加载",
+          failed: "没能打开",
+          failedNote: "可能是内存不够，或者浏览器不支持。关掉其他标签页再试一次，或者换最新的 Chrome、Edge。",
+          retry: "重新加载",
+          download: "下载 Windows 版",
+          noGpu: "浏览器现在没有用显卡",
+          noGpuNote: "这样游戏会非常卡。请在浏览器设置里打开“图形加速”（硬件加速），重启浏览器后再打开这个页面。",
+          checkAgain: "重新检查",
+          clickEarly: "点一下进入全屏。浏览器规定全屏必须由你点一下才能开始。",
+          clickReady: "点一下开始",
+          clickReadyNote: "浏览器规定全屏必须由你点一下才能开始。",
+          fullscreen: "全屏"
+        } : {
+          lang: "en",
+          title: TITLE_EN,
+          sub: "From the 1900 book",
+          loading: "Loading",
+          note: "The first visit downloads the whole world and can take a few minutes. Later visits are much faster.",
+          preparing: "Downloaded. Laying the road",
+          preparingNote: "Your browser may pause for a while here. It hasn't frozen.",
+          mobile: "This game needs a keyboard and mouse. Please open it on a computer.",
+          mobileNote: "Loading it on a phone would use a lot of data.",
+          loadAnyway: "Load anyway",
+          failed: "It didn't open",
+          failedNote: "The browser may be short of memory or may not support the game. Close other tabs and try again, or use the latest Chrome or Edge.",
+          retry: "Reload",
+          download: "Download for Windows",
+          noGpu: "Your browser isn't using your graphics card",
+          noGpuNote: "The game would run very slowly. Turn on graphics acceleration (hardware acceleration) in your browser's settings, restart the browser and open this page again.",
+          checkAgain: "Check again",
+          clickEarly: "Click to go full screen. Browsers only allow full screen after a click.",
+          clickReady: "Click to begin",
+          clickReadyNote: "Browsers only allow full screen after a click.",
+          fullscreen: "Full screen"
+        };
+
+        var $ = function (id) { return document.getElementById(id); };
+        var cover = $("cover"), status = $("status"), note = $("note"), actions = $("actions"), detail = $("detail"), road = $("road");
+
+        document.documentElement.lang = text.lang;
+        $("title").textContent = text.title;
+        document.title = text.title;
+        $("sub").textContent = text.sub;
+
+        var bricks = [];
+        for (var row = 0; row < 3; row++) {
+          var course = document.createElement("div");
+          course.className = "course" + (row === 1 ? " offset" : "");
+          road.appendChild(course);
+          for (var i = 0; i < 16; i++) {
+            var brick = document.createElement("div");
+            brick.className = "brick";
+            course.appendChild(brick);
+            bricks.push({ el: brick, at: (i + (row === 1 ? 0.5 : 0)) / 16 });
+          }
+        }
+        bricks.sort(function (a, b) { return a.at - b.at; });
+
+        function layBricks(share) {
+          var lit = Math.round(share * bricks.length);
+          for (var n = 0; n < bricks.length; n++)
+            bricks[n].el.classList.toggle("on", n < lit);
+        }
+
+        function button(label, action) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.textContent = label;
+          b.addEventListener("click", action);
+          actions.appendChild(b);
+        }
+
+        function downloadLink() {
+          if (!DOWNLOAD_URL) return;
+          var a = document.createElement("a");
+          a.href = DOWNLOAD_URL;
+          a.rel = "noopener";
+          a.textContent = text.download;
+          actions.appendChild(a);
+        }
+
+        function showFailure(message) {
+          cover.classList.remove("waiting");
+          $("hint").textContent = "";
+          status.textContent = text.failed;
+          note.textContent = text.failedNote;
+          actions.textContent = "";
+          actions.classList.add("show");
+          button(text.retry, function () { location.reload(); });
+          downloadLink();
+          detail.textContent = String(message || "");
+        }
+
+        function onProgress(progress) {
+          // Unity reports up to about 0.9 for the download, then unpacks with little to say.
+          layBricks(Math.min(1, progress / 0.9));
+          if (progress >= 0.9) {
+            status.textContent = text.preparing;
+            note.textContent = text.preparingNote;
+          } else {
+            status.textContent = text.loading + "  " + Math.round(progress * 100) + "%";
+            note.textContent = text.note;
+          }
+        }
+
+        var canvas = $("unity-canvas");
+        var hint = $("hint"), backToFullscreen = $("back-to-fullscreen");
+        var clicked = false, loaded = false;
+
+        function inFullscreen() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+
+        function enterFullscreen() {
+          var root = document.documentElement;
+          var request = root.requestFullscreen || root.webkitRequestFullscreen;
+          if (!request) return;
+          var asked = request.call(root);
+          if (asked && asked.catch) asked.catch(function () { /* the page still fills the window */ });
+        }
+
+        // In full screen Esc belongs to the game: its menu opens, and the mouse stays captured until the game lets it go. The browser
+        // keeps a long press of Esc to leave. Only Chromium has this, and only on https or localhost: elsewhere Esc leaves full
+        // screen and frees the mouse, and PauseMenu.OnLockLost opens the menu from that.
+        function onFullscreenChange() {
+          var full = inFullscreen();
+          if (navigator.keyboard && navigator.keyboard.lock) {
+            if (full) navigator.keyboard.lock(["Escape"]).catch(function () { /* as if there were no lock */ });
+            else navigator.keyboard.unlock();
+          }
+          backToFullscreen.classList.toggle("show", loaded && !full && !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen));
+        }
+        document.addEventListener("fullscreenchange", onFullscreenChange);
+        document.addEventListener("webkitfullscreenchange", onFullscreenChange);
+
+        backToFullscreen.textContent = text.fullscreen;
+        backToFullscreen.addEventListener("click", function () {
+          enterFullscreen();
+          canvas.focus();
+        });
+
+        function uncover() {
+          cover.classList.remove("waiting");
+          cover.classList.add("gone");
+          canvas.focus();
+          onFullscreenChange();
+          setTimeout(function () { cover.style.display = "none"; }, 800);
+        }
+
+        // The first click, whenever it comes. It lands on the cover, so it can't also press something in the game.
+        cover.addEventListener("click", function (event) {
+          if (clicked || !cover.classList.contains("waiting") || (event.target.closest && event.target.closest("#actions"))) return;
+          clicked = true;
+          enterFullscreen();
+          hint.textContent = "";
+          if (loaded) uncover();
+        });
+
+        function waitForClick() {
+          loaded = true;
+          layBricks(1);
+          if (clicked) {
+            uncover();
+            return;
+          }
+          // Without any way to go full screen there is nothing to wait for.
+          if (!document.documentElement.requestFullscreen && !document.documentElement.webkitRequestFullscreen) {
+            clicked = true;
+            uncover();
+            return;
+          }
+          status.textContent = text.clickReady;
+          note.textContent = text.clickReadyNote;
+          hint.textContent = "";
+        }
+
+        var config = {
+          arguments: [],
+          dataUrl: "Build/{{{ DATA_FILENAME }}}",
+          frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_THREADS
+          workerUrl: "Build/{{{ WORKER_FILENAME }}}",
+#endif
+#if USE_WASM
+          codeUrl: "Build/{{{ CODE_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+          symbolsUrl: "Build/{{{ SYMBOLS_FILENAME }}}",
+#endif
+          streamingAssetsUrl: "StreamingAssets",
+          companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+          productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+          productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+          showBanner: function (message, type) {
+            if (type === "error") showFailure(message);
+            else if (window.console) console.warn(message);
+          }
+        };
+
+        function start() {
+          actions.classList.remove("show");
+          actions.textContent = "";
+          road.style.visibility = "";
+          onProgress(0);
+          cover.classList.add("waiting");
+          hint.textContent = text.clickEarly;
+          var script = document.createElement("script");
+          script.src = "Build/{{{ LOADER_FILENAME }}}";
+          script.onerror = function () { showFailure(script.src); };
+          script.onload = function () {
+            createUnityInstance(canvas, config, onProgress).then(waitForClick).catch(showFailure);
+          };
+          document.body.appendChild(script);
+        }
+
+        canvas.addEventListener("contextmenu", function (event) { event.preventDefault(); });
+
+        // Hardware acceleration off means software rendering: say so before a download this large, not after.
+        // A page can't choose the graphics card on a two-GPU laptop (Chrome on Windows ignores the preference); it can only see this.
+        function renderingInSoftware() {
+          var soft = /swiftshader|llvmpipe|softpipe|software|basic render/i;
+          var found = false;
+          try {
+            var gl = document.createElement("canvas").getContext("webgl2") || document.createElement("canvas").getContext("webgl");
+            if (gl) {
+              var info = gl.getExtension("WEBGL_debug_renderer_info");
+              found = soft.test(String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)));
+              var lose = gl.getExtension("WEBGL_lose_context");
+              if (lose) lose.loseContext();
+            }
+          } catch (e) { /* no answer is not a reason to stop anyone */ }
+          if (found || !navigator.gpu) return Promise.resolve(found);
+          return navigator.gpu.requestAdapter().then(function (adapter) {
+            return !!(adapter && (adapter.isFallbackAdapter || (adapter.info && adapter.info.isFallbackAdapter)));
+          }).catch(function () { return false; });
+        }
+
+        function checkGpuThenStart() {
+          renderingInSoftware().then(function (soft) {
+            if (!soft) {
+              start();
+              return;
+            }
+            road.style.visibility = "hidden";
+            status.textContent = text.noGpu;
+            note.textContent = text.noGpuNote;
+            actions.textContent = "";
+            actions.classList.add("show");
+            button(text.checkAgain, function () { location.reload(); });
+            button(text.loadAnyway, start);
+            downloadLink();
+          });
+        }
+
+        if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+          // A phone shouldn't spend its data before anyone has asked it to.
+          road.style.visibility = "hidden";
+          status.textContent = text.mobile;
+          note.textContent = text.mobileNote;
+          actions.classList.add("show");
+          button(text.loadAnyway, start);
+          downloadLink();
+        } else {
+          checkGpuThenStart();
+        }
+      })();
+    </script>
+  </body>
+</html>

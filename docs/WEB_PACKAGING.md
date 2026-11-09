@@ -336,6 +336,29 @@
 
 ---
 
+## 网页页面和全屏（N-281、N-282）
+
+**模板：** `Assets/WebGLTemplates/YellowBrick/index.html`，由 `WebBuild.ApplySettings` 设 `PlayerSettings.WebGL.template`，`ProjectSettings` 不提交。页面上的游戏名只在脚本开头 `TITLE_ZH`、`TITLE_EN` 两行。Windows 不读这个文件夹。
+
+**流程：** 页面一直铺满窗口。加载中任何时候点一下就进全屏；加载完还没点，封面停在“点一下开始”，写明这是浏览器的规定。这一下点在封面上，不会按到游戏里的东西。代价是游戏在封面后面已经开始运行，主菜单开头的动效可能被错过。退出全屏后，右上角出现一个小的“全屏”按钮。不自动重进，因为长按 Esc 是玩家自己要退出。
+
+**查证结果：**
+
+| 问题 | 结论 | 依据 |
+|---|---|---|
+| 指针锁定时键盘锁定是否生效 | **生效。** Esc 不会释放指针，事件传给页面，所以和 Windows 一样由 `CursorController` 自己放开、`PauseMenu` 打开 | Chromium `exclusive_access_manager.cc`：键盘锁定要求长按时直接返回 false，不交给全屏和指针锁定控制器。规范也写明 Esc 可以锁定。**未在浏览器实测** |
+| 长按多久 | 规范和文档写 2 秒，当前 Chromium 源码是 1.5 秒。页面不写秒数，提示由浏览器自己显示 | `keyboard_lock_controller.cc` |
+| 长按时游戏看到什么 | 按下时事件已经传给页面，菜单先打开，到时间才退出全屏 | 同上 |
+| 权限弹窗 | **不会有。** Chrome 131 曾计划要求权限，后来决定不上线 | Chrome 官方博客的更新说明 |
+| 什么时候上锁 | 只在 JavaScript 进入的全屏里有效。按 Chrome 的示例，在 `fullscreenchange` 里上锁、退出时解锁。F11 全屏没有键盘锁定 | Chrome 文档、规范 |
+| 火狐、Safari | 没有这个 API。Esc 退出全屏并放开指针，`CursorController.LockLost` 再由 `PauseMenu.OnLockLost` 打开菜单。之后点右上角回全屏。指针没锁时按 Esc 只退全屏，游戏收不到 | MDN，Chrome 文档，读 `CursorController.cs`、`PauseMenu.cs:141` |
+| 安全上下文 | `navigator.keyboard` 只在安全上下文存在。localhost 和 https 可以；线上 http 没有，退化成上一行 | 规范 `[SecureContext]` |
+| Safari 前缀 | 全屏同时处理 `webkit` 前缀。iPhone 上没有全屏，就不等点击 | |
+
+**要留意：** 画布从 960×600 变成铺满屏幕，分辨率上去了，帧率可能明显下降。如果高分屏吃不消，再考虑 `config.devicePixelRatio`，这会降低清晰度，要用户定。
+
+---
+
 ## 7. 实施顺序
 
 每步在 `D:\GameDev\YBR_Release` 构建（TEAM §6 第 11 条：Sonnet，batchmode），用户在浏览器验证。写进 `Assets` 前跑 `guard.ps1`（第 12 条）。

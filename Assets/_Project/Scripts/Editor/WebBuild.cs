@@ -56,6 +56,7 @@ namespace YBR.EditorTools
             var target = BuildTarget.WebGL;
             PlayerSettings.SetUseDefaultGraphicsAPIs(target, false);
             PlayerSettings.SetGraphicsAPIs(target, new[] { GraphicsDeviceType.WebGPU, GraphicsDeviceType.OpenGLES3 });
+            PlayerSettings.WebGL.template = "PROJECT:YellowBrick";     // Assets/WebGLTemplates; ProjectSettings itself is not committed with it
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Brotli;
             PlayerSettings.WebGL.decompressionFallback = true;
             PlayerSettings.WebGL.dataCaching = true;
