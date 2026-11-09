@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using YBR.Core;
 
 namespace YBR.UI
 {
@@ -27,6 +28,7 @@ namespace YBR.UI
         readonly HashSet<object> m_Holders = new();
         CanvasGroup m_Group;
         LoadingCrystal m_Crystal;
+        RectTransform m_DownloadBar;
         float m_FreeFor;
         bool m_Loading;
 
@@ -86,13 +88,24 @@ namespace YBR.UI
             Begin(this);
             while (m_Group.alpha < 1f)
                 yield return null;
-            var op = SceneManager.LoadSceneAsync(scene);
-            if (op != null)
-                while (!op.isDone)
-                {
-                    m_Phase = op.progress < 0.9f ? $"reading {scene}" : $"waking {scene}";
-                    yield return null;
-                }
+            var opening = ContentGate.OpenSingle(scene);
+            while (!opening.IsDone)
+            {
+                bool downloading = opening.Downloading;
+                ShowDownload(downloading, opening.DownloadPercent);
+                m_Phase = downloading ? $"downloading {scene}" : opening.Progress < 0.9f ? $"reading {scene}" : $"waking {scene}";
+                yield return null;
+            }
+            ShowDownload(false, 0f);
+            if (opening.Failed)
+            {
+                // The old scene is still open behind the black, but whoever asked has already left it (its own fade is down): back to the map, which is in the build.
+                m_Phase = "";
+                m_Loading = false;
+                End(this);
+                Core.ChapterFlow.OpenMap();
+                yield break;
+            }
             // A frame for the new scene's Start, where the big map takes the screen over for its tile.
             m_Phase = $"{scene} Start";
             yield return null;
@@ -100,6 +113,15 @@ namespace YBR.UI
             m_Phase = "";
             m_Loading = false;
             End(this);
+        }
+
+        /// <summary>A thin line along the foot of the screen while a chapter comes over the network. Only a split web build ever shows it.</summary>
+        void ShowDownload(bool show, float percent)
+        {
+            if (m_DownloadBar.gameObject.activeSelf != show)
+                m_DownloadBar.gameObject.SetActive(show);
+            if (show)
+                m_DownloadBar.anchorMax = new Vector2(Mathf.Clamp01(percent), 0f);
         }
 
         void Update()
@@ -188,6 +210,18 @@ namespace YBR.UI
             rect.pivot = new Vector2(1f, 0f);
             rect.sizeDelta = screen.m_Crystal.StripSize;
             rect.anchoredPosition = new Vector2(-96f, 84f);
+
+            var download = new GameObject("Download", typeof(RectTransform), typeof(Image));
+            download.transform.SetParent(go.transform, false);
+            download.GetComponent<Image>().color = new Color(0.36f, 0.78f, 0.52f);
+            download.GetComponent<Image>().raycastTarget = false;
+            screen.m_DownloadBar = (RectTransform)download.transform;
+            screen.m_DownloadBar.anchorMin = Vector2.zero;
+            screen.m_DownloadBar.anchorMax = Vector2.zero;
+            screen.m_DownloadBar.pivot = Vector2.zero;
+            screen.m_DownloadBar.offsetMin = Vector2.zero;
+            screen.m_DownloadBar.offsetMax = new Vector2(0f, 3f);
+            download.SetActive(false);
             return screen;
         }
     }

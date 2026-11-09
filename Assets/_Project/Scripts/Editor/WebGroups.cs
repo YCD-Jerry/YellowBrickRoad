@@ -1,0 +1,241 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Text;
+using UnityEditor;
+using UnityEditor.AddressableAssets;
+using UnityEditor.AddressableAssets.Settings;
+using UnityEditor.AddressableAssets.Settings.GroupSchemas;
+using UnityEngine;
+using YBR.WorldMap;
+using Debug = UnityEngine.Debug;
+
+namespace YBR.EditorTools
+{
+    /// <summary>
+    /// What makes a web build split (docs/WEB_PACKAGING.md): only for the length of a build, only in the clean release clone,
+    /// and all of it from this file, so the same commit gives the same result and nothing is ever edited by hand there. It marks the
+    /// packed scenes as Addressables and takes them off the build's scene list, tells the web platform to really compress the
+    /// pictures whose "High Quality" setting comes out uncompressed, and empties the WorldWarmup list. Restore() puts every file back
+    /// from git. Windows and the main project never see any of it.
+    /// </summary>
+    public static class WebGroups
+    {
+        /// <summary>The scenes that leave the data file. Step 1 of the plan: one chapter, to prove the road.</summary>
+        static readonly string[] k_PackedScenes = { "Assets/_Project/Scenes/Ch7_WickedWitch.unity" };
+
+        const string k_GroupPrefix = "Web_";
+        const string k_Project = "Assets/_Project";
+        const string k_Warmup = "Assets/_Project/Resources/WorldWarmup.asset";
+        const string k_Addressables = "Assets/AddressableAssetsData";
+        const string k_SceneList = "ProjectSettings/EditorBuildSettings.asset";
+        const string k_CloneFolder = "YBR_Release";
+        const string k_WebPlatform = "WebGL";
+        const string k_ManifestPath = "Builds/WebStep1Notes/web_split_manifest.txt";
+        const string k_ProbePath = "Builds/WebStep1Notes/web_split_probe.txt";
+
+        /// <summary>Survives a domain reload during the build. Only then does Restore touch anything: a refused Apply changed nothing, and its files aren't ours.</summary>
+        const string k_AppliedKey = "YBR.WebGroups.Applied";
+
+        static string ProjectRoot => Path.GetDirectoryName(Application.dataPath);
+
+        /// <summary>Makes the changes for a split build. Throws, having changed nothing, anywhere but the clone.</summary>
+        public static void Apply()
+        {
+            RequireCleanClone();
+            SessionState.SetBool(k_AppliedKey, true);
+            var manifest = new StringBuilder();
+            manifest.AppendLine("commit: " + Git("rev-parse HEAD").Trim());
+            EmptyWarmup(manifest);
+            CompressPictures(manifest);
+            PackScenes(manifest);
+            AssetDatabase.SaveAssets();
+            Directory.CreateDirectory(Path.GetDirectoryName(k_ManifestPath)!);
+            File.WriteAllText(k_ManifestPath, manifest.ToString());
+            Debug.Log("[YBR] WebGroups applied:\n" + manifest);
+        }
+
+        /// <summary>Everything Apply changed goes back to what git has. Safe to call after a failed Apply.</summary>
+        public static void Restore()
+        {
+            if (!SessionState.GetBool(k_AppliedKey, false))
+                return;
+            RequireClone();
+            Git($"checkout -- \"{k_Addressables}\" \"{k_Project}\" \"{k_SceneList}\"");
+            Git($"clean -fdq -- \"{k_Addressables}\"");
+            SessionState.EraseBool(k_AppliedKey);
+            AssetDatabase.Refresh();
+            Debug.Log("[YBR] WebGroups restored from git.");
+        }
+
+        /// <summary>
+        /// A few minutes, no build: applies the picture rule, reports what each picture really became on the web platform, restores.
+        /// Run it with -buildTarget WebGL in the clone (-executeMethod YBR.EditorTools.WebGroups.Probe) before spending a whole build on it.
+        /// </summary>
+        public static void Probe()
+        {
+            RequireCleanClone();
+            if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.WebGL)
+                throw new InvalidOperationException("Probe needs -buildTarget WebGL: it reads the imported format of the active platform.");
+            SessionState.SetBool(k_AppliedKey, true);
+            try
+            {
+                var report = new StringBuilder();
+                CompressPictures(report);
+                // Its own folder: Builds/Web and Builds/Windows are what the user tests.
+                Directory.CreateDirectory(Path.GetDirectoryName(k_ProbePath)!);
+                File.WriteAllText(k_ProbePath, report.ToString());
+                Debug.Log("[YBR] WebGroups probe:\n" + report);
+            }
+            finally
+            {
+                Restore();
+            }
+        }
+
+        static void RequireClone()
+        {
+            if (Path.GetFileName(ProjectRoot) != k_CloneFolder)
+                throw new InvalidOperationException($"WebGroups only runs in the release clone ({k_CloneFolder}), not in {ProjectRoot}.");
+        }
+
+        /// <summary>
+        /// Puts the clone back at its commit, so the same commit gives the same result. Nobody edits the clone by hand, so what a build leaves behind is noise: the
+        /// fonts' cleared atlases, the settings' hash, two materials' legacy colour (all seen after the web baseline). Changed code is not noise: that refuses, as
+        /// bringing it back would recompile under this very method. Untracked files don't count: Unity writes the meta files of folders git doesn't list.
+        /// </summary>
+        static void RequireCleanClone()
+        {
+            RequireClone();
+            string dirty = Git($"status --porcelain --untracked-files=no -- \"{k_Addressables}\" \"{k_Project}\" \"{k_SceneList}\"").Trim();
+            if (dirty.Length == 0)
+                return;
+            var code = dirty.Split('\n').Select(line => line.Trim().Trim('"')).Where(line => line.EndsWith(".cs") || line.EndsWith(".asmdef")).ToList();
+            if (code.Count > 0)
+                throw new InvalidOperationException("The clone has changed code, which nothing here should have done:\n" + string.Join("\n", code));
+            Git($"checkout -- \"{k_Addressables}\" \"{k_Project}\" \"{k_SceneList}\"");
+            AssetDatabase.Refresh();
+            Debug.Log("[YBR] WebGroups put these back to the commit first:\n" + dirty);
+        }
+
+        static void EmptyWarmup(StringBuilder manifest)
+        {
+            var warmup = AssetDatabase.LoadAssetAtPath<WorldWarmup>(k_Warmup);
+            if (warmup == null)
+            {
+                manifest.AppendLine("warmup: none");
+                return;
+            }
+            warmup.Fill(new UnityEngine.Object[0]);
+            EditorUtility.SetDirty(warmup);
+            manifest.AppendLine("warmup: emptied");
+        }
+
+        /// <summary>
+        /// The pictures set to "High Quality" come out RGBA32 or RGB24 when they aren't power of two (measured: all 96 in the Windows build, the same in the web
+        /// build). Plain "Compressed" gives DXT on non power of two pictures whose sides are multiples of 4 (measured: 64 of 64). So on the web platform only,
+        /// the "High Quality" ones become "Compressed". A side that isn't a multiple of 4 can't be block compressed and stays as it is: they are listed.
+        /// </summary>
+        static void CompressPictures(StringBuilder report)
+        {
+            var paths = AssetDatabase.FindAssets("t:Texture2D", new[] { k_Project })
+                .Select(AssetDatabase.GUIDToAssetPath).Distinct().OrderBy(p => p, StringComparer.Ordinal).ToList();
+            var changed = new List<string>();
+            AssetDatabase.StartAssetEditing();
+            try
+            {
+                foreach (var path in paths)
+                {
+                    if (AssetImporter.GetAtPath(path) is not TextureImporter importer
+                        || importer.textureCompression != TextureImporterCompression.CompressedHQ)
+                        continue;
+                    var web = importer.GetPlatformTextureSettings(k_WebPlatform);
+                    web.overridden = true;
+                    web.maxTextureSize = importer.maxTextureSize;
+                    web.format = TextureImporterFormat.Automatic;
+                    web.textureCompression = TextureImporterCompression.Compressed;
+                    importer.SetPlatformTextureSettings(web);
+                    importer.SaveAndReimport();
+                    changed.Add(path);
+                }
+            }
+            finally
+            {
+                AssetDatabase.StopAssetEditing();
+            }
+            report.AppendLine($"pictures set to Compressed for the web: {changed.Count}");
+            if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.WebGL)
+                return;
+            var formats = new Dictionary<TextureFormat, int>();
+            var uncompressed = new List<string>();
+            foreach (var path in changed)
+            {
+                var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+                if (texture == null)
+                    continue;
+                formats.TryGetValue(texture.format, out int count);
+                formats[texture.format] = count + 1;
+                if (texture.format is TextureFormat.RGBA32 or TextureFormat.RGB24 or TextureFormat.ARGB32)
+                    uncompressed.Add($"{path} {texture.width}x{texture.height} {texture.format}");
+            }
+            foreach (var pair in formats.OrderBy(p => p.Key.ToString(), StringComparer.Ordinal))
+                report.AppendLine($"  {pair.Key}: {pair.Value}");
+            report.AppendLine($"still uncompressed: {uncompressed.Count}");
+            foreach (var line in uncompressed)
+                report.AppendLine("  " + line);
+        }
+
+        static void PackScenes(StringBuilder manifest)
+        {
+            var settings = AddressableAssetSettingsDefaultObject.Settings;
+            if (settings == null)
+                throw new InvalidOperationException("No Addressables settings.");
+            foreach (var path in k_PackedScenes.OrderBy(p => p, StringComparer.Ordinal))
+            {
+                string guid = AssetDatabase.AssetPathToGUID(path);
+                if (string.IsNullOrEmpty(guid))
+                    throw new FileNotFoundException("A packed scene is missing", path);
+                string scene = Path.GetFileNameWithoutExtension(path);
+                var group = settings.CreateGroup(k_GroupPrefix + scene, false, false, true, null, typeof(BundledAssetGroupSchema), typeof(ContentUpdateGroupSchema));
+                var schema = group.GetSchema<BundledAssetGroupSchema>();
+                schema.Compression = BundledAssetGroupSchema.BundleCompressionMode.LZ4;
+                schema.BundleMode = BundledAssetGroupSchema.BundlePackingMode.PackTogether;
+                schema.BundleNaming = BundledAssetGroupSchema.BundleNamingStyle.AppendHash;
+                schema.RetryCount = 3;
+                schema.Timeout = 60;
+                schema.BuildPath.SetVariableByName(settings, AddressableAssetSettings.kLocalBuildPath);
+                schema.LoadPath.SetVariableByName(settings, AddressableAssetSettings.kLocalLoadPath);
+                var entry = settings.CreateOrMoveEntry(guid, group, false, false);
+                entry.address = scene;
+                manifest.AppendLine($"packed: {scene} in {group.Name}");
+            }
+            EditorUtility.SetDirty(settings);
+            EditorBuildSettings.scenes = EditorBuildSettings.scenes
+                .Select(s => new EditorBuildSettingsScene(s.path, s.enabled && !k_PackedScenes.Contains(s.path)))
+                .ToArray();
+            foreach (var scene in EditorBuildSettings.scenes.Where(s => s.enabled))
+                manifest.AppendLine("in the data file: " + scene.path);
+        }
+
+        static string Git(string arguments)
+        {
+            var info = new ProcessStartInfo("git", arguments)
+            {
+                WorkingDirectory = ProjectRoot,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+            };
+            using var process = Process.Start(info) ?? throw new InvalidOperationException("git did not start");
+            string output = process.StandardOutput.ReadToEnd();
+            string error = process.StandardError.ReadToEnd();
+            process.WaitForExit();
+            if (process.ExitCode != 0)
+                throw new InvalidOperationException($"git {arguments} failed: {error}");
+            return output;
+        }
+    }
+}
