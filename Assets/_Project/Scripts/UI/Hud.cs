@@ -240,6 +240,8 @@ namespace YBR.UI
             m_PromptHome = ((RectTransform)m_PromptGroup.transform).anchoredPosition;
             m_TutorialHome = ((RectTransform)m_TutorialGroup.transform).anchoredPosition;
             gameObject.AddComponent<ObjectiveGuide>().Bind(this);
+            RoadGuide = gameObject.AddComponent<RoadGuide>();
+            RoadGuide.Bind(this);
             gameObject.AddComponent<BagNotice>().Bind(this);
             gameObject.AddComponent<HudStatus>().Bind(this);
             gameObject.AddComponent<HudHint>().Bind(this);
@@ -768,6 +770,7 @@ namespace YBR.UI
             m_ObjectiveText.Set(text, value => "◆<indent=1.4em>" + LineBreaks.Keep(format != null ? format(value) : value) + "</indent>");
             m_ObjectiveVisible = true;
             ObjectiveStamp++;
+            ObjectiveStep++;
         }
 
         public void RefreshObjective()
@@ -780,12 +783,17 @@ namespace YBR.UI
         {
             m_ObjectiveVisible = false;
             ObjectiveStamp++;
+            ObjectiveStep++;
         }
 
         // What ObjectiveGuide and BagNotice read.
         public bool ObjectiveShowing => m_ObjectiveVisible;
         /// <summary>Goes up whenever a step sets, counts or clears the objective: the story has moved.</summary>
         public int ObjectiveStamp { get; private set; }
+        /// <summary>As the stamp, but a count going up within a line is not a new step (RoadGuide).</summary>
+        public int ObjectiveStep { get; private set; }
+        /// <summary>The guide on the road, for the line that asks her to walk it (N-279).</summary>
+        public RoadGuide RoadGuide { get; private set; }
         public LocalizedTMP ObjectiveLabel => m_ObjectiveText;
         public TMPro.TMP_Text TutorialLabel => m_TutorialText.Text;
         public RectTransform ObjectiveRect => (RectTransform)m_ObjectiveGroup.transform;

@@ -240,11 +240,10 @@ namespace YBR.Narrative
 
             // 5-5 On north along the road. (The Lion's sleep, the wildcat and the mice are set aside: docs/chapters/ch5_poppy_field.md.)
             m_Hud.SetObjective(L("ch5_obj_onward"));
-            Mark(m_ChapterEnd);
+            GuideAlong(null, m_ChapterEnd);
             yield return Musing(5f, (Lion, L("ch5_lion_010")), (Dorothy, L("ch5_dor_018")), (Scarecrow, L("ch5_sc_010")));
             // Anywhere across this line, not just near the road: the road runs on north out of sight (N-105).
             yield return WaitWithHint(() => Player.position.z > m_ChapterEnd.position.z - 5f, L("ch5_hint_onward"));
-            Unmark(m_ChapterEnd);
             m_Hud.ClearObjective();
             SetPlayerControl(false);
             StayAll();

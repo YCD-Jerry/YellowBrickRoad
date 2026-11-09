@@ -254,6 +254,7 @@ namespace YBR.Narrative
             SetPlayerControl(true);
             FollowAll();
             m_Hud.SetObjective(L("ch4_obj_road"));
+            GuideAlong(null, m_RoarSpot);
             m_PartyLight = PartyLight();
             // The talk runs while she walks; past the roar spot it stops after the line being said, so the roar
             // comes where it was set and not wherever the talk happened to end (the user met it at the gulf, 2026-10-30).
@@ -280,6 +281,7 @@ namespace YBR.Narrative
 
             // 4-5 The Kalidahs' woods and the second gulf.
             m_Hud.SetObjective(L("ch4_obj_onward"));
+            GuideAlong(null, m_GrowlSpot);
             yield return Musing(6f, (null, L("ch4_narr_gloom")));
             yield return WaitWithHint(() => Player.position.z > m_GrowlSpot.position.z, L("ch4_hint_onward"));
             yield return TheGrowl();
@@ -292,10 +294,9 @@ namespace YBR.Narrative
 
             // 4-6 Out of the forest to the river: the fog lifts as she goes north.
             m_Hud.SetObjective(L("ch4_obj_river"));
-            Mark(m_ForestExit);
+            GuideAlong(null, m_ForestExit);
             StartCoroutine(FogLifts());
             yield return WaitWithHint(() => PlanarDistance(Player.position, m_ForestExit.position) < 5f, L("ch4_hint_river"));
-            Unmark(m_ForestExit);
             m_Hud.ClearObjective();
             m_OutOfForest = true;
             if (m_PartyLight != null)

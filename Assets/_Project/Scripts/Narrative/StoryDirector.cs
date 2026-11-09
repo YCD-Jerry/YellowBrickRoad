@@ -302,6 +302,9 @@ namespace YBR.Narrative
         // ---- Markers ----
 
         /// <summary>A glowing marker over <paramref name="target"/>, seen through walls, until <see cref="Unmark"/>.</summary>
+        /// <summary>For the road line just set: the guide on the road, up to this place, until the line changes (N-279). No road given: the one nearest the place.</summary>
+        protected void GuideAlong(Gameplay.RoadPath road, Transform end) => m_Hud.RoadGuide.Follow(road, end);
+
         protected void Mark(Transform target)
         {
             if (m_Hud.Markers != null)

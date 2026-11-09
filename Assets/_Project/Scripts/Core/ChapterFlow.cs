@@ -138,6 +138,17 @@ namespace YBR.Core
         }
 
         /// <summary>The saved part of <see cref="EraseProgress"/>.</summary>
+        const string k_MapHint = "ybr.hint.map";
+
+        /// <summary>The word about M (N-284) has been shown, or M has been pressed: it is never needed again. A new key: nothing old changes meaning.</summary>
+        public static void MapHintDone()
+        {
+            PlayerPrefs.SetInt(k_MapHint, 1);
+            PlayerPrefs.Save();
+        }
+
+        public static bool MapHintWanted => PlayerPrefs.GetInt(k_MapHint, 0) == 0;
+
         public static void ForgetProgress()
         {
             GameSettings.ForgetProgress();
@@ -146,6 +157,7 @@ namespace YBR.Core
             WorldSave.Forget();
             PlayerPrefs.DeleteKey(k_Played);
             PlayerPrefs.DeleteKey("ybr.hint.lock");
+            PlayerPrefs.DeleteKey(k_MapHint);
             PlayerPrefs.Save();
         }
 

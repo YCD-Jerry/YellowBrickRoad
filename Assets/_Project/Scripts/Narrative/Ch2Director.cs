@@ -126,11 +126,10 @@ namespace YBR.Narrative
             SetPlayerControl(true);
             m_Toto.Follow(m_Player.transform);
             m_Hud.SetObjective(L("ch2_obj_road"));
-            Mark(m_Cornfield);
+            GuideAlong(m_Road, m_Cornfield);
             StartCoroutine(FarmerChat());
             yield return Musing(4.5f, (Dorothy, L("ch2_dor_001")), (Dorothy, L("ch2_dor_kansas")), (null, L("ch2_narr_blue")));
             yield return WalkTheFarms();
-            Unmark(m_Cornfield);
             m_Hud.ClearObjective();
 
             // 2-2 The cornfield: the crows, and a Scarecrow who winks.
@@ -148,19 +147,16 @@ namespace YBR.Narrative
 
             // 2-4 On to the fork together.
             m_Hud.SetObjective(L("ch2_obj_fork"));
-            Mark(m_Fork);
+            GuideAlong(m_Road, m_Fork);
             yield return WaitWithHint(() => PlanarDistance(m_Player.transform.position, m_Fork.position) < 5f, L("ch2_hint_fork"));
-            Unmark(m_Fork);
             m_Hud.ClearObjective();
 
             // 2-5 The fallen signpost: two roads, and two "useless" remarks.
             yield return TheFork();
 
             // 2-6 The edge of the forest, and the end of the chapter.
-            Mark(m_ForestEdge);
             yield return WaitWithHint(() => PlanarDistance(m_Player.transform.position, m_ForestEdge.position) < 7f
                 || (m_RightRoad != null && RightAlong(m_Player.transform.position) > m_RightRoad.Length - m_ForkAlong - 7f), L("ch2_hint_forest"));
-            Unmark(m_ForestEdge);
             m_Hud.ClearObjective();
             SetPlayerControl(false);
             yield return FaceEachOther();
@@ -765,6 +761,7 @@ namespace YBR.Narrative
 
             // The theme, the first time: he worked it out, and thinks it was luck. They say it walking; she has chosen and is on her way.
             m_Hud.SetObjective(L("ch2_obj_forest"));
+            GuideAlong(m_Road, m_ForestEdge);
             AudioDirector.PlayAt("SFX-25", m_Scarecrow.position, 0.5f);
             ShowFace(FaceExpression.Face.Happy);              // "What luck! If only I had brains."
             yield return Musing(4f, (Scarecrow, L("ch2_sc_015")), (Dorothy, L("ch2_dor_017")));

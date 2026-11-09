@@ -262,13 +262,17 @@ namespace YBR.Narrative
 
             // 1-9 Three paths; the yellow brick one.
             m_Hud.SetObjective(L("ch1_obj_road"));
+            m_Hud.RoadGuide.Follow(m_Road, m_RoadWalk);
             m_Hud.ShowTutorial(UI("ui_tut_follow"));
             yield return FindTheRoad();
             m_Hud.HideTutorial();
             m_Hud.ClearObjective();
             AudioDirector.PlayAt("SFX-25", m_Player.transform.position, 0.6f);
+            m_Hud.SetObjective(UI("hud_follow_road"));
+            m_Hud.RoadGuide.Follow(m_Road, m_RoadWalk);
             yield return Musing(4.5f, (Dorothy, L("ch1_dor_022")));
             yield return WaitUntilOrTimeout(() => AlongRoad(m_Player.transform.position) > m_RoadWalk, 240f);
+            m_Hud.ClearObjective();
             StopCoroutine(totoIndoors);
             m_Toto.Spread = 1f;
 
@@ -284,7 +288,15 @@ namespace YBR.Narrative
             // On the big map she walks on into Chapter 2 herself: a word to send the player on up the road (the
             // commander, 2026-10-31). She can walk, so the lines move on by themselves.
             if (InWorld)
+            {
                 yield return Musing(4.5f, (Dorothy, L("ch1_dor_onward")));
+                // The chapter over and the road ahead: once, the word about the map (N-284). Pressing M any time before makes it unneeded.
+                if (ChapterFlow.MapHintWanted)
+                {
+                    ChapterFlow.MapHintDone();
+                    m_Hud.ShowHint(UI("hud_map_hint"), 6f);
+                }
+            }
         }
 
         // ---- 1-4 ----
@@ -1371,7 +1383,6 @@ namespace YBR.Narrative
             bool warned = false;
             float looking = 0f;
             Coroutine totoGoes = null;
-            Mark(m_RoadStart);
             yield return WaitWithHint(() =>
             {
                 var position = m_Player.transform.position;
@@ -1387,7 +1398,6 @@ namespace YBR.Narrative
                 }
                 return AlongRoad(position) >= 0f;
             }, L("ch1_hint_road"));
-            Unmark(m_RoadStart);
             if (totoGoes != null)
             {
                 StopCoroutine(totoGoes);

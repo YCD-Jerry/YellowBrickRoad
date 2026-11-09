@@ -134,6 +134,9 @@ namespace YBR.UI
             m_Markers.Add(marker);
         }
 
+        /// <summary>The road guide's spot (N-279). It hops on as she nears it, so getting nearer to it says nothing about getting anywhere (ObjectiveGuide).</summary>
+        public Transform Roving { get; set; }
+
         public void Hide(Transform target)
         {
             int index = m_Markers.FindIndex(m => m.Target == target);
@@ -150,7 +153,7 @@ namespace YBR.UI
         {
             distance = float.MaxValue;
             foreach (var marker in m_Markers)
-                if (marker.Target != null && marker.Target.gameObject.activeInHierarchy)
+                if (marker.Target != null && marker.Target != Roving && marker.Target.gameObject.activeInHierarchy)
                     distance = Mathf.Min(distance, Vector3.Distance(from, marker.Target.position));
             return distance < float.MaxValue;
         }

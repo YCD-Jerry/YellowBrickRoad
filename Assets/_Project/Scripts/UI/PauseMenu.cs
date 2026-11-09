@@ -242,6 +242,7 @@ namespace YBR.UI
 
         void OpenMap()
         {
+            ChapterFlow.MapHintDone();
             m_MapOpen = true;
             Freeze();
             ChapterFlow.OpenMapOverlay();
@@ -256,6 +257,7 @@ namespace YBR.UI
 
         void SwitchToMap()
         {
+            ChapterFlow.MapHintDone();
             LeaveForOverlay();
             ChapterFlow.OpenMapOverlay();
         }

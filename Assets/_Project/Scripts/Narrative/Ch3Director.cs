@@ -175,6 +175,7 @@ namespace YBR.Narrative
             m_Toto.Follow(m_Player.transform);
             m_ScarecrowFollower.Follow(m_Player.transform);
             m_Hud.SetObjective(L("ch3_obj_road"));
+            GuideAlong(m_Road, m_GroanSpot);
             yield return WaitWithHint(() => PlanarDistance(m_Player.transform.position, m_GroanSpot.position) < 6f, L("ch3_hint_road"));
             // She keeps walking through it: nothing here stops the keyboard for a line or two (the user, 2026-11-03).
             m_Hud.ClearObjective();
@@ -220,11 +221,10 @@ namespace YBR.Narrative
 
             // 3-5 On together, to the trees that block the road. Near them, or past them through the wood.
             m_Hud.SetObjective(L("ch3_obj_onward"));
+            GuideAlong(m_Road, m_ChopStand);
             OnceMoreOpen(true);
-            Mark(m_ChopStand);
             yield return WaitWithHint(() => PlanarDistance(m_Player.transform.position, m_ChopStand.position) < 6f
                 || Vector3.Dot(m_Player.transform.position - m_ChopStand.position, m_ChopStand.forward) > 0f, L("ch3_hint_onward"));
-            Unmark(m_ChopStand);
             OnceMoreOpen(false);
             SetPlayerControl(false);
             yield return Conversation((TinMan, L("ch3_tin_011")));
@@ -232,11 +232,10 @@ namespace YBR.Narrative
 
             // 3-6 Out of the forest: the fog lifts as she goes north, and the next chapter takes over from there.
             m_Hud.SetObjective(L("ch3_obj_exit"));
+            GuideAlong(m_Road, m_ForestExit);
             OnceMoreOpen(true);
-            Mark(m_ForestExit);
             StartCoroutine(FogLifts());
             yield return WaitWithHint(() => PlanarDistance(m_Player.transform.position, m_ForestExit.position) < 5f, L("ch3_hint_exit"));
-            Unmark(m_ForestExit);
             m_Hud.ClearObjective();
             OnceMoreOpen(false);
             m_OutOfForest = true;
