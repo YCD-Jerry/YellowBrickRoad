@@ -208,6 +208,64 @@
 - 网络游戏上网出版要审批（《网络出版服务管理规定》第二十七条，法院案例有援引），无版号面向国内玩家运营有明确的行政和民事风险。"个人、免费、不充值、境外托管"是否算在内，我**没查到权威说法**；有网站评论认为境外平台发行不受行政处罚，但那只是评论，而且运营者本人在境内、面向国内玩家都可能改变判断。
 - 建议：**做国内宣传（B 站、小红书、抖音、即刻）和国内加速镜像之前，先花一次咨询费问懂游戏合规的律师**。专门给国内玩家提速、在国内平台推广，都可能被看作面向国内运营，所以这两件事排在咨询之后。这条不影响 Steam、itch 和海外宣传的准备，但你本人在国内，这些渠道要不要也一起问，咨询时一并问清。这不是法律意见。
 
+## 十一、智能应用控制（Smart App Control）和代码签名
+
+（总指挥要求查，2026-11-09。只读：查文档、读这台机器的签名状态和系统日志，没有运行游戏，没有改设置。）
+
+**结论：** 开着它的玩家，没有签名的 Windows 版**可能被拦，也可能部分被拦**，官方没有给出按渠道豁免的说法。个人在国内做签名，能走的只有买 OV 证书，每年约 150~300 美元。**建议首发先不买，先在开着它的机器上实测最终构建，网页版作为这部分玩家的退路。** 买不买由 Jerry 定。
+
+### 官方说法
+
+| 问题 | 微软怎么说 |
+|---|---|
+| 判断顺序 | 先看云端能不能有把握地预测安全，安全就放行；预测不了时看签名，有效就放行，**未签名或签名无效就拦** |
+| 启用模式 | 开启（强制）状态下，只有被云端认可或有受信任 CA 证书的程序能运行；评估模式下不拦，系统可能自动把它关掉 |
+| 单个程序放行 | **没有**。玩家只能整体关闭它，或者请开发者签名 |
+| 拦一部分 | 程序运行时加载的文件如果没有正确签名，**只有这个文件被拦**，依赖它的功能失效，其余可能照常运行 |
+| 能否再开 | 新版 Windows 可以在设置里开关，不用重装系统；企业管理设备、开发者模式等情况下是关的 |
+| 给开发者的建议 | 用有效证书签名 |
+| SmartScreen（另一个机制） | 只针对下载的文件。OV 和 EV 证书**都不再能立刻消除警告**，要靠下载量积累信誉；未签名程序每个新版本都从零开始；自签名等于没签 |
+
+### 没查到的
+
+- **Mono 托管程序集：** 官方页面只说"executable files and drivers"和"binary files"，没有提 Mono 或 .NET 程序集，也没有提 Unity。
+- **Steam 和 itch 的区别：** 官方页面完全没有提分发渠道，判断依据只有云端预测和签名。所以**没有依据说 Steam 能豁免**。Steam 分发的未签名程序是否更容易被云端认可，没有查到。
+- **开启它的玩家占多少：** 没查到数字。
+- **云端要多少用户才认可一个程序：** 没有公开标准。论坛还有开发者说全部签名后仍被拦，这是个人报告。
+
+### 这台机器上的实际情况（只能算一个样本）
+
+构建当时，152 个 exe 和 dll 里 88 个有效签名（Unity 和微软的），64 个未签名：`YellowBrickRoad.exe`、`lib_burst_generated.dll`，以及托管目录里的 62 个（`Assembly-CSharp.dll`、`mscorlib.dll` 等）。
+
+系统代码完整性日志（查 3077 事件，最近 3000 条）：
+
+- `YellowBrickRoad.exe` 两次（11-09 12:16、12:23）被拦下加载 **`lib_burst_generated.dll`**。
+- `YellowBrickRoad.exe` 本身没有被拦的记录；游戏的 62 个未签名托管程序集**也没有记录**。
+- Unity 编辑器的 Burst JIT 产物被拦了 45 次，这是总指挥说的 dll 拦截的主要来源。
+
+**这说明不了别的电脑会怎样：** 没有记录不等于没问题，这几次是否进到了游戏里我也不知道；云端判断可能因文件和时间而变。注册表 `VerifiedAndReputablePolicyState` 当时读到 0，和 12:25 还有拦截事件对不上，原因没查。
+
+**一个可以试的方向（推断，未验证）：** 被拦的原生文件只有 Burst 这一个。如果关掉 Windows 版的 Burst 就没有这个文件，要看是否影响性能，并在开着它的机器上实测。现在用 Mono 也比 IL2CPP 少一个未签名的原生 `GameAssembly.dll`。
+
+### 代码签名：钱和资格
+
+| 方案 | 费用 | Jerry 能办吗 |
+|---|---|---|
+| Azure Artifact Signing | 官方 9.99 美元/月（5000 次签名） | **不能**。官方：个人只限美国、加拿大；组织的国家列表也没有中国 |
+| OV 证书（Sectigo 等） | 经销商价约每年 150~300 美元，DigiCert 约 439 美元（都是经销商和第三方页面） | OV 面向个人开发者是第三方说法；**中国身份能否办、要什么材料，没查到**，下单前问 CA。私钥必须放硬件令牌或云端 HSM；证书最长 460 天 |
+| EV 证书 | 更贵 | 官方说已不再有 SmartScreen 优势，没必要 |
+| 自签名 | 0 | 没用，官方说等于没签 |
+| Microsoft Store + MSIX | 个人注册免费，商店重新签名（官方） | 又多一个渠道；中国个人能否注册、Unity 打成 MSIX 的工作量没查。不建议首发做 |
+
+签名要覆盖 `YellowBrickRoad.exe`、`lib_burst_generated.dll`；托管程序集是否也要签，取决于上面没查到的那条。**每次更新都要重新签。**
+
+### 建议
+
+1. 最终构建出来后，在开着智能应用控制的机器上从头跑一遍，记录哪些文件被拦、游戏是否正常。这是唯一能回答问题的办法。**这一步要 Jerry 自己跑**，开关是否再打开也由他定。
+2. 如果只拦 Burst 且影响小：首发不买证书。
+3. 如果游戏打不开：Steam 和下载页写清楚"关闭智能应用控制或玩网页版"，再决定是否买 OV。
+4. 网页版不受这个机制影响（它运行在浏览器里，这是推断），是这部分玩家的退路。
+
 ## 来源
 
 - [Steamworks：登记筹备](https://partner.steamgames.com/doc/gettingstarted/onboarding)（21 天、审核、税务）
@@ -221,6 +279,9 @@
 - [itch 论坛：更新后丢失 PlayerPrefs（管理员确认）](https://itch.io/t/1287728/updating-game-deletes-unitys-playerprefs-data-in-webgl)、[另一帖](https://itch.io/t/1981802/losing-playerprefs-between-uploads)
 - [Cloudflare R2 价格](https://developers.cloudflare.com/r2/pricing/)
 - [law.asia：网络游戏版号相关案例](https://law.asia/zh-hans/is-it-illegal-to-use-anothers-game-licence/)
+- [微软：Smart App Control FAQ](https://support.microsoft.com/en-us/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions)、[阻止应用的一部分](https://support.microsoft.com/en-au/windows/security/threat-malware-protection/smart-app-control-has-blocked-part-of-this-app)、[开发者概述](https://learn.microsoft.com/en-us/windows/apps/develop/smart-app-control/overview)、[SmartScreen 信誉](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation)
+- [Artifact Signing 资格](https://learn.microsoft.com/en-us/azure/artifact-signing/quickstart)、[价格](https://azure.microsoft.com/en-us/pricing/details/artifact-signing/)、[Microsoft Store 个人免费注册](https://blogs.windows.com/windowsdeveloper/2025/09/10/free-developer-registration-for-individual-developers-on-microsoft-store/)、[微软：代码签名选项](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options)
+- [SSL Insights：Sectigo 代码签名](https://sslinsights.com/sectigo-code-signing-certificate-guide/)（第三方）、[Microsoft Q&A：签名后仍被拦](https://learn.microsoft.com/en-us/answers/a/12641816)（个人报告）
 - [Cloudflare：付款方式](https://developers.cloudflare.com/billing/payment-methods/)、[阿里云：域名实名认证](https://help.aliyun.com/en/dws/user-guide/how-to-complete-domain-name-authentication)
 - [IANA 顶级域名列表](https://data.iana.org/TLD/tlds-alpha-by-domain.txt)、[Porkbun 比价：.cc](https://porkbun.com/about/domain-cost-calculator/cc.txt)（厂商自家页面）
 - [阿里云 OSS 定价（国际站，选香港）](https://www.alibabacloud.com/zh/product/oss/pricing)、[EdgeOne 免费版指南](https://edgeone.ai/document/70405?product=pricing)、[Cloudflare 中国网络](https://www.cloudflare.com/china-network)、[阿里云：ICP 备案](https://help.aliyun.com/document_detail/36890.html)
