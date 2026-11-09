@@ -100,6 +100,7 @@ game-studio/
 - `references/devlog-and-backup.md`：GitHub 是唯一备份、每天提交和写日志、换账号怎么恢复（`docs/RECOVERY.md` 的通用版）。
 - `references/sound.md`：免费配乐和音效的找法、登记、署名放鸣谢页。
 - `scripts/` 加：本地化表导入、Blender 无头运行的模块生成脚本骨架、资产体积检查（单文件 50 MB 上限）。
+- **防裁切（用户 2026-11-09 要放进 skill，本机已写入，没推送）：** 放到网站和帖子的图，下单写明安全区，验收看实际裁切对照图。规矩在 `references/art-pipeline.md` 第 4、6 节和 `references/shipping.md` 第 2 节，工具是 `scripts/crop_sheet.py`（来自 `SourceArt/tools/crop_sheet.py`）。重新蒸馏时保留。
 - `examples/`：一个十分钟能跑起来的最小示例工程（一块草地、一个角色、一个按 F 的互动），全部用 CC0 资产。
 - 一段 1 分钟的演示视频和一张"AI 制片厂组织图"放进 README。
 
