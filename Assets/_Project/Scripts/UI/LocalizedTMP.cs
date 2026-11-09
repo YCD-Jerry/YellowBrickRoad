@@ -52,6 +52,13 @@ namespace YBR.UI
 
         void OnStringChanged(string value)
         {
+            // Unity skips OnDestroy on an object that was never active, so a label set while hidden and then
+            // destroyed stays subscribed. Throwing here would also stop every label after it in the event.
+            if (this == null)
+            {
+                Unbind();
+                return;
+            }
             m_LastValue = value ?? string.Empty;
             string text = YBR.Core.KeyBindings.Apply(m_LastValue);
             Text.text = m_Format != null ? m_Format(text) : text;
