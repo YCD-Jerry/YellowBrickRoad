@@ -301,7 +301,9 @@ ch8_page_epi_shoes	至于那双银鞋，它们还在沙漠里的什么地方。	
 ch8_end_title	完	The End
 ch8_end_emeralds	这一路，你找到了藏起来的翡翠 {0}/{1} 颗，一共得到 {2} 颗。	Along the way you found {0} of the {1} hidden emeralds, and earned {2} in all.
 ch8_end_book	改编自 L. Frank Baum《绿野仙踪》（1900），W. W. Denslow 插画	After The Wonderful Wizard of Oz by L. Frank Baum (1900), pictures by W. W. Denslow
-ch8_end_made	YCD-Jerry	YCD-Jerry
+ch8_end_made	@雷霆俊叶 @ycdjry	@雷霆俊叶 @ycdjry
+ch8_end_wechat	微信 ycdjry	WeChat ycdjry
+ch8_end_x	X @ycdjry	X @ycdjry
 ch8_end_with	和 Claude、ChatGPT 一起做成	Made together with Claude and ChatGPT
 ch8_end_thanks	谢谢你走完这条路。	Thank you for walking this road.
 ch8_end_press	按任意键回到开始	Press any key to go back to the start

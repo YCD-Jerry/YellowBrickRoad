@@ -53,6 +53,7 @@ namespace YBR.EditorTools
 
         static void ApplySettings()
         {
+            PlayerSettings.companyName = "ycdjry";     // what players can see (window, save folder); ProjectSettings itself is not committed with it
             var target = BuildTarget.WebGL;
             PlayerSettings.SetUseDefaultGraphicsAPIs(target, false);
             PlayerSettings.SetGraphicsAPIs(target, new[] { GraphicsDeviceType.WebGPU, GraphicsDeviceType.OpenGLES3 });

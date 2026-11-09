@@ -107,6 +107,28 @@
       "only": "ending"
     },
     {
+      "key": "ch8_end_wechat",
+      "x": 768,
+      "y": 570,
+      "size": 21,
+      "width": 1200,
+      "style": "body",
+      "lettering": "",
+      "format": "",
+      "appear": "rise"
+    },
+    {
+      "key": "ch8_end_x",
+      "x": 768,
+      "y": 610,
+      "size": 21,
+      "width": 1200,
+      "style": "body",
+      "lettering": "",
+      "format": "",
+      "appear": "rise"
+    },
+    {
       "key": "ch8_credit_music_h",
       "x": 768,
       "y": 900,

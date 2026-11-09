@@ -585,9 +585,60 @@ namespace YBR.UI
                 m_ChapterNameLettering.Show(m_ChapterNameLettering.Has("ch_title_" + chapter) ? "ch_title_" + chapter : "ch_name_" + chapter);
             if (m_GoLettering != null)
                 m_GoLettering.Show(goKey);
+            StyleGoLabel(open || !built);
             if (m_InfoPop != null)
                 StopCoroutine(m_InfoPop);
             m_InfoPop = StartCoroutine(Pop(m_Info));
+        }
+
+        // The hint on a locked chapter ("Finish the road before this one", N-278) is ordinary words: white, the UI font, centred; the emerald
+        // lettering stays for the button that goes. What the label was built with is kept, so it comes back.
+        TMPro.TMP_FontAsset m_GoFont;
+        Material m_GoMaterial;
+        bool m_GoGradient;
+        TMPro.VertexGradient m_GoColours;
+        Color m_GoColor;
+        float m_GoSpacing, m_GoSize;
+        bool m_GoSaved;
+
+        void StyleGoLabel(bool emerald)
+        {
+            var text = m_GoLabel.Text;
+            if (!m_GoSaved)
+            {
+                m_GoSaved = true;
+                m_GoFont = text.font;
+                m_GoMaterial = text.fontSharedMaterial;
+                m_GoGradient = text.enableVertexGradient;
+                m_GoColours = text.colorGradient;
+                m_GoColor = text.color;
+                m_GoSpacing = text.characterSpacing;
+                m_GoSize = text.fontSize;
+            }
+            if (emerald)
+            {
+                text.font = m_GoFont;
+                text.fontSharedMaterial = m_GoMaterial;
+                text.enableVertexGradient = m_GoGradient;
+                text.colorGradient = m_GoColours;
+                text.color = m_GoColor;
+                text.characterSpacing = m_GoSpacing;
+                text.enableAutoSizing = false;
+                text.fontSize = m_GoSize;
+                return;
+            }
+            var body = m_ChapterLine.Text;
+            text.font = body.font;
+            text.fontSharedMaterial = body.fontSharedMaterial;
+            text.enableVertexGradient = false;
+            text.color = Color.white;
+            text.characterSpacing = 0f;
+            text.fontSize = m_GoSize * 0.75f;
+            text.enableAutoSizing = true;
+            text.fontSizeMin = 16f;
+            text.fontSizeMax = m_GoSize * 0.75f;
+            text.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+            StoryLayout.AddGlow(text);     // the game's usual white-on-dark outline, so it reads on the parchment
         }
 
         static IEnumerator Pop(CanvasGroup group)

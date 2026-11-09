@@ -129,7 +129,7 @@ namespace YBR.Audio
         /// </summary>
         string ChapterCue(string key)
         {
-            // The prologue's calm Kansas tune (Jerry's pick) stands in for its intro and fetch cues, in the prologue only:
+            // The prologue's calm Kansas tune stands in for its intro and fetch cues, in the prologue only:
             // the main menu asks for MUS-01 by itself and keeps it.
             if ((key == "MUS-01_intro" || key == "MUS-02_fetch") && CurrentChapter() == 0 && HasClip("MUS-C0_"))
                 return "MUS-C0_";

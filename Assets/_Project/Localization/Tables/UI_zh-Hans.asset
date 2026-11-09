@@ -925,6 +925,10 @@ MonoBehaviour:
     m_Localized: "\u8FD8\u6CA1\u5728\u7B2C\u516B\u7AE0\u627E\u5230"
     m_Metadata:
       m_Items: []
+  - m_Id: 6178850315689984
+    m_Localized: "\u6309 [Map] \u6253\u5F00\u5927\u5730\u56FE"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -28,6 +28,7 @@ namespace YBR.EditorTools
             string failure = null;
             try
             {
+                PlayerSettings.companyName = "ycdjry";     // what players can see (window, save folder); ProjectSettings itself is not committed with it
                 var settings = AddressableAssetSettingsDefaultObject.Settings;
                 if (settings != null)
                 {

@@ -932,6 +932,10 @@ MonoBehaviour:
     m_Localized: Not yet found in Chapter Eight
     m_Metadata:
       m_Items: []
+  - m_Id: 6178850315689984
+    m_Localized: Press [Map] to open the map
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
