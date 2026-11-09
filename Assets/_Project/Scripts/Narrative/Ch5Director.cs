@@ -1396,7 +1396,7 @@ namespace YBR.Narrative
         {
             foreach (var (speaker, line) in lines)
             {
-                float seconds = 1.6f + line.GetLocalizedString().Length * 0.1f;
+                float seconds = 1.6f + (Loc.TextNow(line) ?? Loc.Unread).Length * 0.1f;
                 m_Hud.Say(speaker, line, seconds);
                 for (float t = 0f; t < seconds; t += Time.deltaTime)
                 {

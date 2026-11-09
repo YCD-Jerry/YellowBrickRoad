@@ -546,7 +546,7 @@ namespace YBR.Narrative
 
         static float ReadSeconds(LocalizedString line)
         {
-            string text = line.GetLocalizedString();
+            string text = Loc.TextNow(line) ?? Loc.Unread;
             bool wide = text.Length > 0 && text[0] > 0x2E80;
             return 1.2f + text.Length * (wide ? 0.11f : 0.045f);     // a subtitle's pace (N-240: 1.6 + 0.14 a character held her too long)
         }

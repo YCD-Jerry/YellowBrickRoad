@@ -534,7 +534,7 @@ namespace YBR.Narrative
         {
             foreach (var (speaker, line) in lines)
             {
-                float seconds = 1.6f + line.GetLocalizedString().Length * 0.1f;
+                float seconds = 1.6f + (Loc.TextNow(line) ?? Loc.Unread).Length * 0.1f;
                 m_Hud.Say(speaker, line, seconds);
                 for (float t = 0f; t < seconds; t += Time.deltaTime)
                 {
@@ -986,7 +986,7 @@ namespace YBR.Narrative
         /// <summary>A line as long as it takes to read: for her walk to end when the talk comes round to her.</summary>
         static float ReadSeconds(LocalizedString line)
         {
-            string text = line.GetLocalizedString();
+            string text = Loc.TextNow(line) ?? Loc.Unread;
             bool wide = text.Length > 0 && text[0] > 0x2E80;
             return 1.2f + text.Length * (wide ? 0.14f : 0.055f);
         }

@@ -619,7 +619,10 @@ namespace YBR.Narrative
             var label = new GameObject("Words").AddComponent<TMPro.TextMeshProUGUI>();
             label.transform.SetParent(canvasGo.transform, false);
             label.font = hud.ObjectiveLabel.GetComponentInChildren<TMPro.TMP_Text>(true).font;
-            label.text = words.GetLocalizedString();
+            var wordsOp = words.GetLocalizedStringAsync();
+            if (!wordsOp.IsDone)
+                yield return wordsOp;
+            label.text = wordsOp.Result;
             label.fontSize = 72f;
             label.characterSpacing = 8f;
             label.alignment = TMPro.TextAlignmentOptions.Center;
@@ -802,7 +805,7 @@ namespace YBR.Narrative
 
         static bool Chinese => !YBR.Core.GameSettings.IsEnglish;
 
-        static string Text(string key) => Loc.Get("Ch8", key).GetLocalizedString() ?? key;
+        static string Text(string key) => Loc.TextNow(Loc.Get("Ch8", key)) ?? key;
 
         /// <summary>
         /// Lays the ending out for a screen of <paramref name="aspect"/> (width over height; the canvas scales with the width, 1920 across): the picture across the

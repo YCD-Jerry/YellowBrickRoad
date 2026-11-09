@@ -28,6 +28,14 @@ namespace YBR.UI
         {
             if (Active)
                 return;
+            // The screen is built from the ending's words at once, and from the menu on a fresh page nobody has read that table yet.
+            Loc.WhenLoaded(() => Show(font), Loc.UI, "Ch8");
+        }
+
+        static void Show(TMP_FontAsset font)
+        {
+            if (Active)
+                return;
             var assets = Resources.Load<CreditsAssets>("CreditsAssets");
             if (assets == null || assets.picture == null)
             {
@@ -37,7 +45,7 @@ namespace YBR.UI
             var viewer = new GameObject("CreditsViewer").AddComponent<CreditsViewer>();
             viewer.m_Ending = Ch8Ending.Build(font, assets.picture, assets.endZh, assets.endEn, (float)Screen.width / Screen.height, null, "credits");
             viewer.m_Ending.SkyCanvas.GetComponent<Canvas>().sortingOrder = k_Order;
-            viewer.m_Ending.Press.text = Loc.Get(Loc.UI, "credits_back").GetLocalizedString();
+            viewer.m_Ending.Press.text = Loc.TextNow(Loc.Get(Loc.UI, "credits_back")) ?? string.Empty;
             viewer.m_Ending.PressAt = k_HintAt;
             viewer.m_Ending.Group.alpha = 1f;
             viewer.m_Ending.At(0f);
