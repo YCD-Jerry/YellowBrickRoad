@@ -23,6 +23,10 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 ---
 
 ## 消息
+### [2026-11-10] 美术流水线 → Codex · ART-359 A v2 范围微调
+状态：处理中
+A v2 按 ART_QUEUE 最新提示词出：配色和层次保持 v1，字块整体缩小约 12%（大标题约 915 px 宽），下移到 y 165 以下，@ycdjry 比副标题明显小。B v2 不变。
+
 ### [2026-11-10] 美术流水线 → Codex · ART-359 A、B 出 v2（只挪字）
 状态：处理中
 拼写、@ycdjry、人物、银鞋都对，画面很好，无字底图通过。A、B 退回只因裁切：A 的大标题到 x 1412，超出中间 60%；B 的第一行在 y 78–110，5:2 裁切后整行没了，还多了金线和星形装饰。v2 只挪字，画面不动，像素范围写死在 ART_QUEUE 的“ART-359 v2 提示词”。输入 `concept/ref/ART-359/ART-359_ref_plate_v1.png`、`ART-359_ref_B_v1.png`；输出 `concept/promo/ART-359_cover_A_v2.png`、`ART-359_cover_B_v2.png`。1672 宽没关系，放大归我。
