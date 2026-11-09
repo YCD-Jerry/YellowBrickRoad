@@ -3812,3 +3812,47 @@ Redraw the page of Dorothy clicking her heels, 1536x1024, no text, no borders. T
 ```text
 Edit concept/ref/ART-358/ART-358_ref_v2_base.png and keep everything exactly as it is (size 1536x1024, the room, the floor, all five figures, their places, sizes, poses, light and colours), with ONE change: on top of Dorothy's pink sunbonnet there is a small gold crown-like ornament with jewels; remove it completely, so her bonnet is plain soft pink cotton all over, no gold, no jewels, no badge, no brooch, no ribbon on top. The Golden Cap belongs only in Glinda's hands. Output concept/ART-358_ch8_heels_v3.png.
 ```
+
+### [ART-359] X 长文头图（主界面的画加标题，对外宣传用）
+- 状态：已下单（2026-11-09，总指挥）。**为什么要字图**（按“普通字用打字”规则说明）：这是对外封面，标题的字形、位置和撞色就是设计本身，用户点名要 GPT 出。同时要一张不带字的底图，万一拼写有错，由 Claude 用真字体排版。
+- 用户原话：「我的 X 文章还需要一张头图……就是我绿野仙踪主界面那个画，然后背景上还要写一些字，比方说 The Ultimate Guide of 什么什么什么之类的。注意这些字的字体位置以及撞色设计，设计审美要高。」
+- 比例：X 没有查到官方规格，来源互相矛盾，所以**按 5:2 出，所有文字和三位主角都放在中间 16:9 的安全区内**，被裁成 16:9 也不坏。最终要不小于 2400×960。工具出不了 5:2 就出 16:9，上下 15% 不放重要内容，裁切归 Claude。
+- 输入：`concept/ref/ART-359/ART-359_ref_menu_painting.png`（主界面的画，唯一的画面依据）。
+- 输出（透明度不需要，PNG）：`concept/promo/ART-359_cover_A_v1.png`（亮天空）、`ART-359_cover_B_v1.png`（暮色）、`ART-359_cover_plate_v1.png`（A 的画面，完全不带字）。
+- 文字逐字照抄，拼写是硬性验收：主标题 **THE ULTIMATE GUIDE TO** 和 **Directing an AI Game Studio**；副标题 **How a team of Claude sessions built a 3D Wizard of Oz**；署名 **@ycdjry**。不要别的字。不许出现其他账户名、邮箱或水印。
+
+#### ART-359 提示词：共同部分
+
+```text
+Extend and recompose the attached painting concept/ref/ART-359/ART-359_ref_menu_painting.png into a wide 5:2 panoramic banner (at least 2400x960; if 5:2 is impossible, 16:9 with nothing important in the top and bottom 15%). This is the cover of a long-form article, so it must read at thumbnail size.
+
+Keep the painting itself, do not redraw it in another style: same soft storybook 3D look, same colours, same light. Keep the four travellers exactly as they are, seen from behind, walking hand in hand on the yellow brick road: the Cowardly Lion, the Scarecrow in his blue hat, Dorothy with auburn hair, blue gingham dress and silver shoes, the Tin Woodman with his axe. Keep the Emerald City glowing on the far right horizon. Never add red shoes or anything from the 1939 film. Do not add new characters.
+
+Composition: extend the sky and the rolling hills sideways. The travellers stand in the lower left, their whole figures visible and inside the central 16:9 area. The Emerald City stays right of centre, also inside that area. The open sky above and between them is the quiet space for the words. Keep the area behind the words simple, soft and free of detail.
+
+Words, spelled exactly, nothing else anywhere in the image:
+Line 1, small and widely letterspaced capitals: THE ULTIMATE GUIDE TO
+Line 2, the large headline: Directing an AI Game Studio
+Line 3, small: How a team of Claude sessions built a 3D Wizard of Oz
+Small signature at the bottom right of the text block: @ycdjry
+
+Typography: an elegant high-contrast old-style serif headline with the feel of a beautifully set classic book cover, refined and modern, generous spacing, perfect kerning, optical alignment. Line 1 and line 3 in a quiet matching serif or humanist sans. Left-aligned text block, set in the sky to the right of the tree and above the road, with clear hierarchy and plenty of air, all inside the central 16:9 area, never touching the characters or the city. Flat crisp type, printed on the image: no 3D lettering, no glow, no outline, no drop shadow, no ribbon, no plate behind the words, no fantasy or storybook novelty font. Quality of a top design studio poster.
+```
+
+#### 版本 A：亮天空，墨蓝字配罂粟红
+
+```text
+Colour for the words, version A: keep the bright peach and gold evening sky. The headline in deep ink indigo (about #14213D, picked up from the shadows of the Scarecrow's hat). "AI Game Studio" in poppy red (about #C8322B) as the one striking accent against the warm sky and the emerald city. Line 1 and line 3 in the same ink indigo. Output concept/promo/ART-359_cover_A_v1.png.
+```
+
+#### 版本 B：暮色，奶白字配金色
+
+```text
+Colour for the words, version B: the same scene a little later, the top of the sky deepened to a rich twilight indigo that falls gently into the gold horizon, the Emerald City glowing stronger. The travellers and the road stay warmly lit and clearly readable. The headline in warm cream (about #FFF4DC). "AI Game Studio" in the yellow-brick gold of the road (about #F5C542). Line 1 and line 3 in soft cream. Output concept/promo/ART-359_cover_B_v1.png.
+```
+
+#### 版本 C：不带字的底图
+
+```text
+Exactly the picture of version A with no words, letters, signature or marks of any kind. Output concept/promo/ART-359_cover_plate_v1.png.
+```
