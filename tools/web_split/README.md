@@ -21,6 +21,8 @@ python -I tools/web_split/webgroups.py OUT/sigs.json
 | `compare_builds.py OUT/build_objects.json OUT/web_objects.json` | 比两边的类型、格式、贴图尺寸，列树贴图 | 上两步的输出 |
 | `web_ratio.py <webgl.data> [每类 MB] [Brotli 质量]` | 每类内容抽样测 LZ4 和 Brotli 压缩率，并列大网格的顶点格式和大着色器的名字。要 `--with lz4 --with brotli` | 网页构建 |
 | `download_chain.py OUT/web_objects.json` | 第一包每一步的原样大小和下载量。压缩率写在脚本开头，来自 `web_ratio.py` | 上面的输出 |
+| `bundle_dupes.py OUT/data.json OUT/pack.json [OUT/baseline.json]` | 包里哪些东西 data 里也有（存了两份），按类型和最大的 30 项列出。两边都先用 `dump_web.py` 解析 | 拆包构建 |
+| `picture_fix.py OUT/objects.json` | 没压缩的图拉伸到 2 的幂或关 mip 后各多大 | 任一解析结果 |
 | `format_law.py OUT/build_objects.json` | 按导入设置交叉统计真实格式：什么设置才真的压缩 | 上一步的输出和 `.meta` |
 | `artifact_scan.py <Library> <开始时间> <结束时间> [贴图名...]` | 看某段时间内导入产物的贴图格式，时间用 ISO 格式 | 克隆的 `Library/Artifacts` |
 
