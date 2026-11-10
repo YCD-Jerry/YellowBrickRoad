@@ -8,7 +8,31 @@
 
 **2026-11-10，用户已在 Cloudflare Registrar 买下 `wizofoz.cc`。** 到期日 2027-11-10，已开自动续费，续费价 8 美元/年；DNS 用 Cloudflare（`anna`、`owen.ns.cloudflare.com`）。
 顾问会话当天通过 RDAP（`rdap.cloudflare.com`）查了公开的注册信息：注册人的姓名、街道、城市、邮编都显示 `DATA REDACTED`，邮箱换成了 Cloudflare 的联系表单，只公开省份和国家，没有组织字段。**隐私保护生效，私人信息没有公开。**
-所以下文第二节的"候选名字"只作记录，后面的步骤按 `wizofoz.cc` 走（`wonderfuloz.com` 换成 `wizofoz.cc` 即可）。下一步是第六节清单的第 5 步：开 R2。
+所以下文第二节的"候选名字"只作记录，后面的步骤按 `wizofoz.cc` 走（`wonderfuloz.com` 换成 `wizofoz.cc` 即可）。
+
+**同日，用户开通了 R2**（账单 0 美元，还没建存储桶）。总指挥分工：上传脚本和响应头实测归顾问会话；**整个游戏上传、绑定正式首页要等用户亲口说「传」，传哪个包先问总指挥**（`Builds/Web` 是未压缩的测试包，不能上线）。
+
+### 上传和检查脚本（`tools/web_split/`）
+
+| 脚本 | 做什么 |
+|---|---|
+| `r2_upload.py 文件夹 前缀` | 默认只打印计划，加 `--go` 才上传。`.br`、`.unityweb` 文件加 `Content-Encoding: br` 和 `no-transform`，`Content-Type` 按里面的真实类型给；`index.html`、Addressables 的 `catalog.*`、`settings.json` 设 `no-cache`；名字里有 32 位哈希的文件缓存一年（`immutable`）；其余文件 5 分钟。前缀不在 `test/` 下要加 `--release`；未压缩构建直接拒绝（只有 `test/` 加 `--allow-uncompressed` 才放行）。密钥只从环境变量读：`R2_ACCOUNT_ID`、`R2_ACCESS_KEY_ID`、`R2_SECRET_ACCESS_KEY`、`R2_BUCKET` |
+| `r2_check.py make 目录` | 生成测试集：`site/` 里有 `index.html`、两个小 Brotli 文件（`.wasm.unityweb`、`.data.br`）和一个约 100 MB 的测速文件；原文件的哈希写在 `site/` 外面，不会被上传 |
+| `r2_check.py check 网址 目录` | 像浏览器一样带 `Accept-Encoding: br` 和 `Origin` 去取，打印响应头，并确认收到的正是上传的 Brotli 原文件（没有被解压或重压），解压后和原文件一致 |
+
+运行方式：`uv run --no-project --with boto3 python tools/web_split/r2_upload.py ...`，检查脚本用 `--with brotli`。
+本地自测（11-10）：对测试集和 `Builds/Web` 干跑，计划正确，`v1` 前缀和未压缩包都被拦下。用 `serve_web.py` 跑检查，Brotli 文件原样收回、解压一致；检查也如实报出了 `serve_web.py` 本来就没做的三件事：没有 `no-transform`、没有跨域头、`.br` 后缀不加压缩头。这只说明检查脚本能发现问题，`serve_web.py` 只在本机用，不用改。
+
+### R2 设置（用户在后台做，建议值）
+
+1. **存储桶：** 名字 `wizofoz-web`；位置选 **Provide a location hint → Asia-Pacific (APAC)**，离国内玩家近一些，缓存没命中时快一点（判断，没有实测数字）；存储类型 Standard。
+2. **自定义域名：** 存储桶 → Settings → Custom Domains → Connect Domain → `cdn.wizofoz.cc`。**不要开** `r2.dev` 公共地址。
+3. **CORS：** 存储桶 → Settings → CORS Policy，填：
+   ```json
+   [{"AllowedOrigins":["https://wizofoz.cc","https://www.wizofoz.cc"],"AllowedMethods":["GET","HEAD"],"AllowedHeaders":["*"],"ExposeHeaders":["Content-Length","Content-Encoding","ETag"],"MaxAgeSeconds":86400}]
+   ```
+4. **API 令牌：** R2 概览页 → Manage API Tokens → Create API token，权限选 **Object Read & Write**，只授权给 `wizofoz-web`。令牌页只显示一次 Access Key ID 和 Secret Access Key，由用户自己保存（密码管理器），不发在聊天里，不写进仓库。
+5. **域名速度设置：** `wizofoz.cc` → Speed → Settings，确认 Rocket Loader 关着。
 
 ## 一、我们要托管的东西
 
