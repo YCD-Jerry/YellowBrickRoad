@@ -125,6 +125,14 @@ MonoBehaviour:
       a cyclone comes out of the north.
     m_Metadata:
       m_Items: []
+  - m_Id: 6597989907816448
+    m_Localized: Pick up the stick ({0}/2)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6597989974925312
+    m_Localized: Throw the stick ({0}/2)
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

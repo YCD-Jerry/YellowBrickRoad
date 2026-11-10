@@ -6,6 +6,8 @@ ch0_intro_1	多萝西住在堪萨斯大草原的正中央，和农夫亨利叔�
 ch0_intro_2	她站在门口向四周望去，眼前只有一望无际的灰色草原。	When Dorothy stood in the doorway and looked around, she could see nothing but the great gray prairie on every side.
 ch0_intro_3	是托托让多萝西笑了起来，也让她没有像周围的一切那样变得灰扑扑的。	It was Toto that made Dorothy laugh, and saved her from growing as gray as her other surroundings.
 ch0_obj_play	扔树枝给托托捡（{0}/2）	Throw the stick for Toto ({0}/2)
+ch0_obj_pick	捡起树枝（{0}/2）	Pick up the stick ({0}/2)
+ch0_obj_throw	把树枝扔出去（{0}/2）	Throw the stick ({0}/2)
 ch0_dor_laugh_1	好样的，托托！再来一次！	Good boy, Toto! Again!
 ch0_dor_laugh_2	哈哈，你是全堪萨斯最棒的小狗!	Ha! You're the best dog in all of Kansas.
 ch0_henry_001	龙卷风要来了，艾姆！我去照看牲口。	There's a cyclone coming, Em. I'll go look after the stock.

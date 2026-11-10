@@ -210,6 +210,8 @@ namespace YBR.Narrative
             m_Hud.Say(Dorothy, L("ch0_dor_001"));
             LookFor(m_Player.transform, m_Toto.transform, 2.5f);
             m_Hud.SetObjective(L("ch0_obj_find"));
+            // A white marker over every place the prologue asks her to go or press F (the user, after playing it: 「凡是找到拖拖和睡床上等一些其他的操作，也都需要有一个白色引导点标着」).
+            m_Hud.Markers?.Show(m_TotoUnderBed.transform);
             StartCoroutine(SprintTutorial());
 
             // 0-5 Reach under the bed.
@@ -247,6 +249,7 @@ namespace YBR.Narrative
                 yield return null;
             }
             StopCoroutine(kneeling);
+            m_Hud.Markers?.Hide(m_TotoUnderBed.transform);
             m_TotoUnderBed.Interacted -= OnGotToto;
             m_TotoUnderBed.enabled = false;
             m_TotoBark.AutoBark = false;
@@ -264,7 +267,9 @@ namespace YBR.Narrative
             // 0-6 Halfway to the cellar the house lurches.
             m_Wind.RampTo(0.8f, 6f);
             m_Hud.SetObjective(L("ch0_obj_cellar"));
+            m_Hud.Markers?.Show(m_TrapdoorHole);
             yield return new WaitUntil(() => PlanarDistance(m_Player.transform.position, m_TrapdoorHole.position) < m_CellarTriggerRadius);
+            m_Hud.Markers?.Hide(m_TrapdoorHole);
             // "The house shook so hard that she lost her footing and sat down suddenly upon the floor."
             HoldStill(true);
             m_Hud.ClearObjective();
@@ -300,7 +305,9 @@ namespace YBR.Narrative
             kneeling = StartCoroutine(KneelWhileHeld(m_FlightTrapdoor, m_FlightTrapdoorHole.position, 0.72f, "KneelReachDown"));
             m_TotoBark.AutoBark = false;
             var whining = StartCoroutine(TotoWhimpers());
+            m_Hud.Markers?.Show(m_FlightTrapdoor.transform);
             yield return WaitForInteract(m_FlightTrapdoor);
+            m_Hud.Markers?.Hide(m_FlightTrapdoor.transform);
             StopCoroutine(whining);
             StopCoroutine(kneeling);
             m_FlightTrapdoor.enabled = false;
@@ -317,7 +324,9 @@ namespace YBR.Narrative
             // 0-9 Lie down.
             m_Hud.SetObjective(L("ch0_obj_bed"));
             m_FlightBed.enabled = true;
+            m_Hud.Markers?.Show(m_FlightBed.transform);
             yield return WaitForInteract(m_FlightBed);
+            m_Hud.Markers?.Hide(m_FlightBed.transform);
             m_FlightBed.enabled = false;
             AudioDirector.PlayFlat("SFX-22");
             AudioDirector.PlayFlat("SFX-23", 0.8f);
@@ -349,11 +358,13 @@ namespace YBR.Narrative
 
         IEnumerator PlayFetch()
         {
+            // Step by step (the user, after playing it: 「首先是捡树枝，然后是把树枝扔出去，然后重复一次」): pick it up, throw it, which round of two.
             int fetched = 0;
-            m_Hud.SetObjective(L("ch0_obj_play"), value => string.Format(value, fetched));
 
             while (fetched < m_FetchRounds)
             {
+                int round = fetched + 1;
+                m_Hud.SetObjective(L("ch0_obj_pick"), value => string.Format(value, round));
                 m_StickPickup.enabled = true;
                 var beacon = StartCoroutine(StickBeacon());
                 yield return WaitForInteract(m_StickPickup);
@@ -365,6 +376,7 @@ namespace YBR.Narrative
                     m_TotoAnim.SetSitting(false);
                 m_Toto.Follow(m_Player.transform);
 
+                m_Hud.SetObjective(L("ch0_obj_throw"), value => string.Format(value, round));
                 m_Hud.SetManualPrompt(UI("ui_prompt_throw"));
                 yield return WaitToThrow();
                 m_Hud.SetManualPrompt(null);
@@ -404,7 +416,6 @@ namespace YBR.Narrative
                 }
 
                 fetched++;
-                m_Hud.RefreshObjective();
                 Celebrate(-35f);
                 m_Hud.Say(Dorothy, L(fetched == 1 ? "ch0_dor_laugh_1" : "ch0_dor_laugh_2"));
                 LookFor(m_Player.transform, m_Toto.transform, 2.5f);

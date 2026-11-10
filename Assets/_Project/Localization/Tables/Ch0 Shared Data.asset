@@ -115,6 +115,14 @@ MonoBehaviour:
     m_Key: ch0_card_blurb
     m_Metadata:
       m_Items: []
+  - m_Id: 6597989907816448
+    m_Key: ch0_obj_pick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6597989974925312
+    m_Key: ch0_obj_throw
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
