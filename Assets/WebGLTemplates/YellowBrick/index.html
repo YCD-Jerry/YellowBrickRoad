@@ -71,6 +71,31 @@
       <div id="detail"></div>
     </div>
     <script>
+      // N-289 (the view leapt on a hard mouse fling): with the mouse captured, Chrome now and then reports a movement far larger than the
+      // hand made. Asking the browser for the mouse's raw movement (unadjustedMovement, no OS acceleration) avoids most of it. Unity's own
+      // call takes no options, so every capture is asked for raw here first; a browser that can't do it gets the ordinary capture instead.
+      // Must run before Unity starts: Unity keeps its own copy of canvas.requestPointerLock. The console says which one was used.
+      (function () {
+        var plain = Element.prototype.requestPointerLock;
+        if (!plain) return;
+        var said = "";
+        function say(what) { if (what !== said) { said = what; console.log("[YBR] pointer lock: " + what); } }
+        Element.prototype.requestPointerLock = function (options) {
+          var el = this;
+          var raw = Object.assign({}, options || {}, { unadjustedMovement: true });
+          var asked;
+          try { asked = plain.call(el, raw); }
+          catch (e) { say("ordinary (raw refused: " + e.name + ")"); return plain.call(el, options); }
+          if (!asked || typeof asked.then !== "function") { say("ordinary or raw, this browser does not say (no promise)"); return asked; }
+          return asked.then(function () { say("raw (unadjustedMovement)"); }, function (e) {
+            if (e && e.name === "NotSupportedError") { say("ordinary (raw not supported)"); return plain.call(el, options); }
+            say("not granted: " + (e && e.name));
+            throw e;
+          });
+        };
+      })();
+    </script>
+    <script>
       (function () {
         // Fill this in before publishing. Empty hides the download link.
         var DOWNLOAD_URL = "";

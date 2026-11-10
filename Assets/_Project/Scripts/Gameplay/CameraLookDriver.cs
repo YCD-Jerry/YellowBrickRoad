@@ -195,6 +195,9 @@ namespace YBR.Gameplay
 
         readonly SpikeFilter m_Spikes = new();
 
+        /// <summary>Mouse movements dropped as browser spikes so far (F9 in a development build shows it).</summary>
+        public int SpikesDropped => m_Spikes.Dropped;
+
         /// <summary>
         /// Drops a mouse movement that can't have come from a hand (the user: 「只要我的鼠标转视角转的比较激烈的时候……有时候它会突然切换到另外一个视角」).
         /// With the pointer locked, browsers now and then report one event far larger than anything around it, often the wrong way, and the view

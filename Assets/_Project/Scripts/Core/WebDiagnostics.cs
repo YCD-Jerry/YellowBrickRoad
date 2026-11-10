@@ -26,8 +26,18 @@ namespace YBR.Core
             go.AddComponent<WebDiagnostics>();
         }
 
+        // N-289 (the view leaps on a hard mouse fling): every frame's length, mouse movement, turn and camera move, kept 3 s, so F9 straight
+        // after a leap shows which it was: the browser (a huge mouse count), a long frame (the hand's movement over it turned at once), or
+        // the camera itself (a big move with an ordinary turn: walls). The worst since the last F9 is kept too.
+        struct Frame { public float At, Dt, Mouse, Turn, Move, Reach; }
+        readonly System.Collections.Generic.Queue<Frame> m_Frames = new();
+        Frame m_WorstSince;
+        Vector3 m_LastEye, m_LastForward;
+        float m_LastReach = -1f;
+
         void Update()
         {
+            Sample();
             var keys = Keyboard.current;
             if (keys == null || !keys.f9Key.wasPressedThisFrame)
                 return;
@@ -49,9 +59,59 @@ namespace YBR.Core
             GUI.Box(new Rect(10f, 10f, Screen.width - 20f, Screen.height - 20f), m_Text, style);
         }
 
-        static string Report()
+        void Sample()
+        {
+            var cam = Camera.main;
+            if (cam == null)
+                return;
+            var mouse = Mouse.current;
+            var eye = cam.transform.position;
+            var forward = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up);
+            var brain = cam.GetComponent<Unity.Cinemachine.CinemachineBrain>();
+            var follow = brain != null && brain.ActiveVirtualCamera is Unity.Cinemachine.CinemachineVirtualCameraBase live ? live.Follow : null;
+            float reach = follow != null ? Vector3.Distance(eye, follow.position) : -1f;
+            var f = new Frame
+            {
+                At = Time.unscaledTime,
+                Dt = Time.unscaledDeltaTime,
+                Mouse = mouse != null ? mouse.delta.ReadValue().magnitude : 0f,
+                Turn = m_LastForward.sqrMagnitude > 0f && forward.sqrMagnitude > 0f ? Vector3.Angle(m_LastForward, forward) : 0f,
+                Move = m_LastEye != Vector3.zero ? Vector3.Distance(m_LastEye, eye) : 0f,
+                Reach = reach >= 0f && m_LastReach >= 0f ? Mathf.Abs(reach - m_LastReach) : 0f,
+            };
+            m_LastEye = eye;
+            m_LastForward = forward;
+            m_LastReach = reach;
+            m_Frames.Enqueue(f);
+            while (m_Frames.Count > 0 && m_Frames.Peek().At < f.At - 3f)
+                m_Frames.Dequeue();
+            m_WorstSince = Worst(m_WorstSince, f);
+        }
+
+        static Frame Worst(Frame a, Frame b) => new()
+        {
+            Dt = Mathf.Max(a.Dt, b.Dt), Mouse = Mathf.Max(a.Mouse, b.Mouse), Turn = Mathf.Max(a.Turn, b.Turn),
+            Move = Mathf.Max(a.Move, b.Move), Reach = Mathf.Max(a.Reach, b.Reach),
+        };
+
+        string CameraLine()
+        {
+            var last3 = new Frame();
+            foreach (var f in m_Frames)
+                last3 = Worst(last3, f);
+            var look = FindFirstObjectByType<YBR.Gameplay.CameraLookDriver>();
+            static string Row(Frame w) => $"longest frame {w.Dt * 1000f:F0} ms, mouse {w.Mouse:F0} counts in one frame, turn {w.Turn:F0} deg in one frame, " +
+                                          $"camera moved {w.Move:F2} m, nearer/farther {w.Reach:F2} m in one frame";
+            var line = $"view, worst in the last 3 s: {Row(last3)}\nview, worst since the last F9: {Row(m_WorstSince)}; " +
+                       $"spikes dropped {(look != null ? look.SpikesDropped.ToString() : "-")}; raw or ordinary mouse: the browser console line [YBR] pointer lock";
+            m_WorstSince = new Frame();
+            return line;
+        }
+
+        string Report()
         {
             var sb = new StringBuilder();
+            sb.AppendLine(CameraLine());
             var cam = Camera.main;
             var eye = cam != null ? cam.transform.position : Vector3.zero;
             sb.AppendLine($"camera {(cam != null ? cam.name : "none")} at {eye:F1}, far {(cam != null ? cam.farClipPlane : 0f):F0}, fov {(cam != null ? cam.fieldOfView : 0f):F0}; " +
