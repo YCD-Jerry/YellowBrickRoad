@@ -9,6 +9,9 @@ FONT = r'D\:/GameDev/YellowBrickRoad/Assets/_Project/Localization/Fonts/LXGWWenK
 GUIDE_FONT = r'D\:/GameDev/YellowBrickRoad/Assets/_Project/Localization/Fonts/LibreBaskerville-Regular.ttf'
 FPS = 60
 mode = sys.argv[1] if len(sys.argv) > 1 else 'preview'
+# LANG=en: the English end card (shot_menu_en.cs, Jerry / @ycdjry); everything else is the same film.
+LANG = os.environ.get('LANG_CUT', 'zh')
+END = 'menu_en' if LANG == 'en' else 'menu3'
 
 # Waltz grid (beats3.py, 2026-11-10 evening): one bar is one bass hit, exactly 0.800 s (225 BPM in 3/4), the first bar line 0.088 s
 # into the song, steady to 16 ms over the whole piece. Phrases are 8 bars (6.4 s; bars 7, 15, ... breathe out), halves of 4.
@@ -32,7 +35,7 @@ plan = [  # clip, start frame in clip, last bar (song bar the shot ends on)
     ('c6_far', 0, 52), ('c6_street', 0, 56),                            # the Emerald City, a phrase
     ('c6_fountain', 0, 60), ('c7_maze', 128, 64),                       # a phrase: the fountain, then the walls rise
     ('c8_throne', 0, 68),
-    ('menu3', 24, 78),          # the end card; its swap (clip frame 216) lands on bar 72
+    (END, 24, 78),          # the end card; its swap (clip frame 216) lands on bar 72
 ]
 cuts = [bar(CUT_BAR)]
 k = CUT_BAR
@@ -59,7 +62,7 @@ def text(t, size, y, a, b, fin=0.35, fout=0.3, box=False, font=None, color='whit
     t = t.replace(':', r'\:').replace("'", "\u2019")
     al = f"if(lt(t,{a}),0,if(lt(t,{a}+{fin}),(t-{a})/{fin},if(lt(t,{b}-{fout}),1,if(lt(t,{b}),({b}-t)/{fout},0))))"
     return f"drawtext=fontfile='{font or FONT}':text='{t}':fontsize={size}:fontcolor={color}:x=(w-text_w)/2:y={y}:alpha='{al}':borderw=2:bordercolor=black@0.55:shadowcolor=black@0.5:shadowx=0:shadowy=2"
-menu_a = starts[[s[0] for s in shots].index('menu3')] / FPS; end = total / FPS
+menu_a = starts[[s[0] for s in shots].index(END)] / FPS; end = total / FPS
 words = [
     # The link, the name and the handle are now the title page's own lettering (shot_menu2.cs); only the music credit is typed.
     text('Music  Teddy Bear Waltz · Kevin MacLeod (incompetech.com) · CC BY 4.0', 24, 'h-62', menu_a + 2.0, end + 1, font=GUIDE_FONT, color='0xF5F0E0'),
@@ -86,7 +89,7 @@ parts = [
 g += ';' + ';'.join(parts) + f";[a0][a1][a2][a3]amix=inputs=4:normalize=0:duration=longest,atrim=0:{end},aresample=48000,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[aout]"
 
 os.makedirs(os.path.join(T, 'out'), exist_ok=True)
-out = os.path.join(T, 'out', f'showreel_{mode}' + (('_' + sys.argv[2]) if len(sys.argv) > 2 else '') + '.mp4')
+out = os.path.join(T, 'out', f'showreel_{mode}' + ('_en' if LANG == 'en' else '') + (('_' + sys.argv[2]) if len(sys.argv) > 2 else '') + '.mp4')
 tags = ['-map_metadata', '-1', '-map_chapters', '-1', '-fflags', '+bitexact', '-flags:v', '+bitexact', '-flags:a', '+bitexact', '-metadata', 'title=', '-metadata', 'encoder=']
 col = ['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'iec61966-2-1', '-color_range', 'tv']
 common = ['ffmpeg', '-y', '-v', 'error'] + inputs + ['-filter_complex', g, '-map', '[vout]', '-map', '[aout]', '-r', str(FPS)]

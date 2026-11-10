@@ -215,3 +215,12 @@ QA:      每个切点和每段首尾出静帧、总览图；1a/1b 叠图看屋�
 | 68–78 | 片尾；第 72 小节的「一」上，网址和副标题淡出、署名淡入 |
 
 大场景的转换（第 32、48、64 小节）都落在乐句开头。全片 62.8 秒。
+
+## 十三、英文版和交付文件夹（2026-11-10 夜）
+
+用户：「接下来把英文版导出来就好。然后把这两个视频，我都只要内存小的那个，给存到一个文件夹里头，文件夹里头就这两个中英文的视频。」
+
+- **英文片尾**（`shot_menu_en.cs`）：标题页用游戏自己的语言切换变成英文（`GameSettings.Language = "en"` + `Apply()`，**不调** `Save()`，所以 PlayerPrefs 的 `ybr.language` 录前录后都是 zh-Hans）：「The Wizard of Oz」、「Follow the Yellow Brick Road」。「Start」处放网址字图，第 72 小节换成「Jerry / @ycdjry」（ART-360 第 4、5 张）。「试玩链接：」只有中文字图，英文版不放这一行。英文副标题是两行，按它的高度缩放会让名字偏大，所以名字、账号的比例另调。
+- **剪辑**：`LANG_CUT=en python edit.py master 6100` 出英文版，其余镜头和卡点与中文版完全一样。
+- **交付**：`D:\GameDev\_trailer\final\` 只放两个小文件：`WizardOfOz_showreel_zh.mp4`、`WizardOfOz_showreel_en.mp4`（都在 50 MB 以内，1080p60）。
+- **踩坑**：先用 `LocalizationSettings.SelectedLocale` 切英文，字图不跟着变，因为 `LetteringLabel` 看的是 `GameSettings.IsEnglish`。编辑器那晚因为第四章的全变体着色器编译检查卡了约一小时，用户关掉重开后才录。
