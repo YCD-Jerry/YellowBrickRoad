@@ -278,6 +278,9 @@ namespace YBR.EditorTools
             // The shaft and its ladder stay in the ground under the house: gone before the shot, whose camera is outside.
             SetArray(tornado, "m_HideDuring", new Object[] { player, toto.gameObject, house.Cellar });
             BuildCyclone(tornado, kansas.transform, house.Root, sun);
+            // The cyclone seen, from the storm's coming to the great shot (2026-11-10).
+            var twister = BuildTwister(kansas.transform, funnel.GetComponent<ParticleSystemRenderer>().sharedMaterial);
+            Set(tornado, "m_Twister", twister);
 
             var director = systems.AddComponent<Ch0Director>();
             Set(director, "m_Hud", hud);
@@ -346,6 +349,7 @@ namespace YBR.EditorTools
             Set(director, "m_CellarLadder", house.Ladder);
             Set(director, "m_UnderBedSpot", house.UnderBedSpot);
             Set(director, "m_Tornado", tornado);
+            Set(director, "m_Twister", twister);
             Set(director, "m_FlightRoot", flight);
             Set(director, "m_FlightPlayerSpawn", flightPlayerSpawn);
             Set(director, "m_FlightTotoSpawn", flightTotoSpawn);
@@ -2378,6 +2382,84 @@ namespace YBR.EditorTools
             renderer.sharedMaterial = SaveMaterial("Dust", material);
             particles.Play();
             return particles;
+        }
+
+        /// <summary>
+        /// The cyclone seen (Twister, YBR/Twister): its three layers made at run time, a skirt of dust at its foot and specks of debris going
+        /// round it, all in its own space so they walk with it. Off until the storm brings it down; the great shot stands it round the house.
+        /// Seen only, no colliders: it is never near enough to touch until it takes the house, and then nobody walks.
+        /// </summary>
+        static Twister BuildTwister(Transform parent, Material dust)
+        {
+            var go = new GameObject("Twister");
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = Ch0Director.k_TwisterFrom;
+
+            var material = new Material(Shader.Find("YBR/Twister"));
+            material.SetColor("_DustColor", new Color(0.3f, 0.27f, 0.24f));
+            material.SetColor("_CloudColor", new Color(0.38f, 0.38f, 0.4f));
+            material.SetFloat("_FogScale", 0.07f);
+            material.renderQueue = (int)RenderQueue.Transparent - 40;
+
+            ParticleSystem Dust(string name, float lifetime, float size, Color color, float rise, float orbit, int max)
+            {
+                var child = new GameObject(name);
+                child.transform.SetParent(go.transform, false);
+                child.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
+                var particles = child.AddComponent<ParticleSystem>();
+                particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+                var main = particles.main;
+                main.loop = true;
+                main.playOnAwake = false;
+                main.startLifetime = new ParticleSystem.MinMaxCurve(lifetime * 0.7f, lifetime * 1.3f);
+                main.startSpeed = 0f;
+                main.startSize = new ParticleSystem.MinMaxCurve(size * 0.6f, size * 1.4f);
+                main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+                main.startColor = color;
+                main.maxParticles = max;
+                main.simulationSpace = ParticleSystemSimulationSpace.Local;
+                var emission = particles.emission;
+                emission.rateOverTime = 0f;
+                var shape = particles.shape;
+                shape.shapeType = ParticleSystemShapeType.Circle;
+                shape.radius = 6f;
+                shape.radiusThickness = 0.6f;
+                var velocity = particles.velocityOverLifetime;
+                velocity.enabled = true;
+                velocity.space = ParticleSystemSimulationSpace.Local;
+                // Every velocity curve one plain constant: Unity refuses the module when x, y and z differ in mode. The spread comes from the
+                // start sizes and lifetimes and the ring's thickness.
+                velocity.x = new ParticleSystem.MinMaxCurve(0f);
+                velocity.y = new ParticleSystem.MinMaxCurve(0f);
+                velocity.z = new ParticleSystem.MinMaxCurve(rise);
+                velocity.orbitalX = new ParticleSystem.MinMaxCurve(0f);
+                velocity.orbitalY = new ParticleSystem.MinMaxCurve(0f);
+                velocity.orbitalZ = new ParticleSystem.MinMaxCurve(orbit);
+                velocity.radial = new ParticleSystem.MinMaxCurve(0.4f);
+                var fade = particles.colorOverLifetime;
+                fade.enabled = true;
+                var gradient = new Gradient();
+                gradient.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                    new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.2f), new GradientAlphaKey(0.7f, 0.7f), new GradientAlphaKey(0f, 1f) });
+                fade.color = gradient;
+                var grow = particles.sizeOverLifetime;
+                grow.enabled = true;
+                grow.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.7f, 1f, 1.6f));
+                var renderer = child.GetComponent<ParticleSystemRenderer>();
+                renderer.sharedMaterial = dust;
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+                return particles;
+            }
+
+            // The skirt: big, slow, low, the prairie's dust. The debris: small dark specks, fast, flung high.
+            var skirt = Dust("TwisterSkirt", 3.5f, 7f, new Color(0.45f, 0.38f, 0.3f, 0.32f), 2.5f, 1.1f, 600);
+            var debris = Dust("TwisterDebris", 4f, 0.35f, new Color(0.18f, 0.15f, 0.12f, 0.9f), 6f, 1.8f, 300);
+            var twister = go.AddComponent<Twister>();
+            Set(twister, "m_Material", SaveMaterial("Ch0_Twister", material));
+            Set(twister, "m_Skirt", skirt);
+            Set(twister, "m_Debris", debris);
+            go.SetActive(false);
+            return twister;
         }
 
         /// <summary>A swirling dust column around the house; the house sits where the two winds meet.</summary>

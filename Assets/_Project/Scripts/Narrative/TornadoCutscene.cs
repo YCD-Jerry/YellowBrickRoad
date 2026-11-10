@@ -26,6 +26,10 @@ namespace YBR.Narrative
         [Tooltip("The earliest version's camera: on the ground, turning to keep the house in frame.")]
         [SerializeField] GameObject m_EarliestCamera;
         [SerializeField] ParticleSystem m_Funnel;
+        [Tooltip("The cyclone seen (Twister): stood round the house for the shot.")]
+        [SerializeField] Twister m_Twister;
+        [Tooltip("How much wider than out on the prairie it is here; it narrows onto the house's roof (Pinch), so this is its width higher up.")]
+        [SerializeField] float m_TwisterGirth = 2.2f;
         [SerializeField] CameraFx m_CameraFx;
         [SerializeField] WindController m_Wind;
         [SerializeField] GameObject[] m_HideDuring;
@@ -80,7 +84,8 @@ namespace YBR.Narrative
 
         MaterialPropertyBlock m_LampBlock, m_FunnelBlock;
         Renderer m_FunnelRenderer;
-        Vector3 m_HouseStart, m_CameraStart, m_FunnelStart;
+        Vector3 m_HouseStart, m_CameraStart, m_FunnelStart, m_TwisterStart;
+        float m_TwisterClock;
         Quaternion m_HouseRotation, m_SunRotation;
         bool m_Early;
         float m_StartFov;
@@ -160,6 +165,18 @@ namespace YBR.Narrative
             m_Scar.gameObject.SetActive(false);
             m_Debris.gameObject.SetActive(!m_Early);
             m_Funnel.gameObject.SetActive(true);
+            if (m_Twister != null)
+            {
+                m_Twister.gameObject.SetActive(true);
+                m_Twister.transform.position = new Vector3(m_HouseStart.x, m_Twister.transform.position.y, m_HouseStart.z);
+                m_TwisterStart = m_Twister.transform.position;
+                m_TwisterClock = m_Twister.Clock;
+                m_Twister.Driven = true;
+                m_Twister.Girth = m_TwisterGirth;
+                m_Twister.Reach = 1f;
+                // Over the house, not round it (v8-v10 stood a wall round it and the house was always behind a veil): it comes down onto the roof.
+                m_Twister.Pinch = true;
+            }
             foreach (var lamp in m_Lamps)
                 lamp.gameObject.SetActive(!m_Early);
             if (m_Wind != null)
@@ -207,6 +224,15 @@ namespace YBR.Narrative
             float clearing = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 0.12f, fling));
             m_FunnelBlock.SetColor(k_BaseColor, new Color(1f, 1f, 1f, 1f - clearing));
             m_FunnelRenderer.SetPropertyBlock(m_FunnelBlock);
+            if (m_Twister != null)
+            {
+                // Round the house as it climbs; thrown clear, it thins away the same as the dust, a little slower.
+                if (fling <= 0f)
+                    m_Twister.transform.position = m_TwisterStart + Vector3.ProjectOnPlane(m_House.position - m_HouseStart, Vector3.up) * 0.5f;
+                m_Twister.Clock = m_TwisterClock + t;
+                m_Twister.Opacity = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 0.2f, fling));
+                m_Twister.Pose();
+            }
 
             var inward = Vector3.ProjectOnPlane(-m_CameraStart, Vector3.up).normalized;
 
@@ -378,6 +404,8 @@ namespace YBR.Narrative
             m_Bounce.gameObject.SetActive(false);
             m_Debris.gameObject.SetActive(false);
             m_Funnel.Stop();
+            if (m_Twister != null)
+                m_Twister.Hide();
             if (m_Sun != null)
                 m_Sun.transform.rotation = m_SunRotation;
             if (m_Wind != null)

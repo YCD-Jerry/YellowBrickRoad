@@ -87,6 +87,8 @@ namespace YBR.Narrative
         [SerializeField] Transform m_CellarLadder;
         [SerializeField] Transform m_UnderBedSpot;
         [SerializeField] TornadoCutscene m_Tornado;
+        [Tooltip("The cyclone seen: it comes down out of the storm and walks across the prairie towards the farm.")]
+        [SerializeField] Twister m_Twister;
 
         [Header("Flying house")]
         [SerializeField] GameObject m_FlightRoot;
@@ -178,6 +180,7 @@ namespace YBR.Narrative
             // The weather goes on its own slow clock from here, whatever the wind and the story do; the great shot finishes it under black if she is quick.
             m_Wind.TurnWeather(k_WeatherSeconds);
             m_Wind.RampTo(0.45f, 10f);
+            StartCoroutine(TwisterComes());
             Sound?.PlayTension(5f);
             yield return new WaitForSeconds(3f);
             m_Hud.Say(Henry, L("ch0_henry_001"));
@@ -277,6 +280,7 @@ namespace YBR.Narrative
             yield return m_Hud.FadeTo(1f, 0.45f);
 
             // 0-7 Seen from outside: the cyclone lifts the house.
+            m_TwisterTaken = true;      // the great shot stands it round the house
             m_Wind.TurnWeather(0f);
             Sound?.SetAmbience(AudioDirector.Ambience.Cyclone);
             Sound?.PlayMusic("MUS-04_lift", 1.5f, loop: false);
@@ -1241,6 +1245,40 @@ namespace YBR.Narrative
                 yield return null;
             }
             player.rotation = toBed;
+        }
+
+        // ---- The cyclone seen ----
+
+        /// <summary>Where it comes from and where it is when the house goes, in the farm's space: south of the farm, a little west, out in front of the yard.</summary>
+        public static readonly Vector3 k_TwisterFrom = new(-50f, 0f, -165f), k_TwisterNear = new(-18f, 0f, -58f);
+
+        bool m_TwisterTaken;
+
+        /// <summary>
+        /// The storm brings the cyclone (2026-11-10, the user: 「等风来的时候你真的搞一个龙卷风出来」): with the clouds closing in, a funnel comes
+        /// down out of them far off to the south, touches down and walks slowly towards the farm, wandering a little. It stays out there,
+        /// coming no nearer than k_TwisterNear, however long she takes under the bed; the great shot takes it over.
+        /// </summary>
+        IEnumerator TwisterComes()
+        {
+            if (m_Twister == null)
+                yield break;
+            m_Twister.gameObject.SetActive(true);
+            for (float t = 0f; !m_TwisterTaken; t += Time.deltaTime)
+            {
+                TwisterAt(m_Twister, t);
+                yield return null;
+            }
+        }
+
+        /// <summary>The cyclone t seconds after the weather turned: coming down (8-28 s), touching down, walking in (20-110 s). Public for the fixed-time samples.</summary>
+        public static void TwisterAt(Twister twister, float t)
+        {
+            twister.Opacity = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(6f, 14f, t));
+            twister.Reach = Mathf.Lerp(0.12f, 1f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(9f, 28f, t)));
+            float near = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(20f, 110f, t));
+            var wander = new Vector3(Mathf.Sin(t * 0.05f) * 12f, 0f, Mathf.Sin(t * 0.031f + 1f) * 6f);
+            twister.transform.localPosition = Vector3.Lerp(k_TwisterFrom, k_TwisterNear, near) + wander;
         }
 
         // ---- Tutorials ----
