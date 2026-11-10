@@ -4,6 +4,12 @@
 > 这份文件接着 `09_channels.md` 第六、九、十节往下写，那里已有的结论这里不重复。
 > **一句话结论：** 域名建议 `wonderfuloz.com`（想最省钱就用原定的 `wizofoz.cc`），在 Cloudflare Registrar 买；托管用 **Cloudflare R2 + Pages**。玩家从 1000 涨到 10 万，月费大约都在 0 到 10 美元，因为 R2 的出站流量不收费。国内玩家能打开但会慢，**先不备案**，关掉 VPN 实测以后再决定要不要加香港镜像。
 
+## 进度
+
+**2026-11-10，用户已在 Cloudflare Registrar 买下 `wizofoz.cc`。** 到期日 2027-11-10，已开自动续费，续费价 8 美元/年；DNS 用 Cloudflare（`anna`、`owen.ns.cloudflare.com`）。
+顾问会话当天通过 RDAP（`rdap.cloudflare.com`）查了公开的注册信息：注册人的姓名、街道、城市、邮编都显示 `DATA REDACTED`，邮箱换成了 Cloudflare 的联系表单，只公开省份和国家，没有组织字段。**隐私保护生效，私人信息没有公开。**
+所以下文第二节的"候选名字"只作记录，后面的步骤按 `wizofoz.cc` 走（`wonderfuloz.com` 换成 `wizofoz.cc` 即可）。下一步是第六节清单的第 5 步：开 R2。
+
 ## 一、我们要托管的东西
 
 | 项 | 数字 | 出处 |
