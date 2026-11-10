@@ -64,17 +64,17 @@ def cover_zh():
     f4 = font(SANS, int(22 * s))
 
     y = 168 * s
-    l1 = "一个人 · 十五天 · 十条规矩"
+    l1 = "十五天 · 二十多个 AI · 一个 3D 绘本游戏"
     w = text_w(d, l1, f1, spacing=int(7 * s))
     draw_runs(d, cx - w / 2, y, [(l1, f1, INK)], spacing=int(7 * s))
 
     y += 52 * s
-    l2 = [("AI 游戏工作室", f2, POPPY), ("导演手册", f2, INK)]
+    l2 = [("不会写代码", f2, POPPY), ("的游戏制作人", f2, INK)]
     w = runs_w(d, l2)
     draw_runs(d, cx - w / 2, y, l2)
 
     y += 112 * s
-    l3 = "二十多个 Claude 会话，怎么分工、排队、不互相踩脚"
+    l3 = "代码交给 AI，我只负责试玩、拍板和付钱"
     w = text_w(d, l3, f3)
     d.text((cx - w / 2, y), l3, font=f3, fill=INK)
 
