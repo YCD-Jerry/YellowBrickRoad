@@ -1,13 +1,13 @@
 // Rigs. All face +x, origin at the feet, y up is negative. Outlined flat shapes, big heads, simple eyes.
 'use strict';
-function limb(x1, y1, x2, y2, w, col, ol = 2) { ctx.lineCap = 'round'; if (ol) { ctx.strokeStyle = dim(OL, 0.3); ctx.lineWidth = w + ol * 2; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); } ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
-function inked(fill, lw = 2) { ctx.fillStyle = fill; ctx.fill(); if (lw) { ctx.strokeStyle = dim(OL, 0.3); ctx.lineWidth = lw; ctx.lineJoin = 'round'; ctx.stroke(); } }
+function limb(x1, y1, x2, y2, w, col, ol = 1.2) { ctx.lineCap = 'round'; if (ol) { ctx.strokeStyle = dim(OL, 0.3); ctx.lineWidth = w + ol * 2; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); } ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+function inked(fill, lw = 1.3) { ctx.fillStyle = fill; ctx.fill(); if (lw) { ctx.strokeStyle = dim(OL, 0.3); ctx.lineWidth = lw; ctx.lineJoin = 'round'; ctx.stroke(); } }
 const blinkAt = (t, off = 0) => { const u = (t + off) % 2.7; return u < 0.12 ? Math.sin(u / 0.12 * Math.PI) : 0; };
 
 // ---------- Dorothy ----------
 // outfit 'kansas': rose calico, cream apron, brown boots, hair tied at the nape. 'oz': blue-and-white gingham, pink sunbonnet, silver shoes.
 function drawDorothy(o) {
-  const { phase = 0, run = 0, move = 0, wind = 0, look = 1, t = 0, alarm = 0, joy = 0, outfit = 'kansas', basket = false } = o, K = 0.8, oz = outfit === 'oz';
+  const { phase = 0, run = 0, move = 0, wind = 0, look = 1, t = 0, alarm = 0, joy = 0, outfit = 'kansas', basket = false, sleep = 0, reach = 0, hold = null, noShoes = false } = o, K = 0.8, oz = outfit === 'oz';
   const skin = dim('#F6CDAA', K), skinSh = dim('#E0A688', K), hair = dim('#7E472F', K), hairDk = dim('#5A3122', K), hairLt = dim('#A96B47', K);
   const dress = dim(oz ? '#6F9EDD' : '#CC848C', K), dressSh = dim(oz ? '#4E7BC0' : '#A1606D', K), dressLt = dim(oz ? '#FFFFFF' : '#E8AFAE', K);
   const apron = dim(oz ? '#FFFFFF' : '#F4E8D2', K), apronSh = dim(oz ? '#D7E2F2' : '#D2C0A4', K), sock = dim(oz ? '#FAFAFA' : '#EFDCC2', K), shoe = dim(oz ? '#C9D3DE' : '#5B3A28', K);
@@ -16,15 +16,16 @@ function drawDorothy(o) {
   const leg = s => {
     const a = s * sw * amp, lift = Math.max(0, -s * Math.cos(phase)) * lerp(0.55, 1.3, run) * move, kx = Math.sin(a) * 27, ky = -58 + Math.cos(a) * 27, fa = a - lift, fx = kx + Math.sin(fa) * 29, fy = ky + Math.cos(fa) * 29;
     limb(kx, ky, fx, fy - 5, 7.5, s < 0 ? dim('#D9C6AC', K) : sock);
-    if (oz) { ctx.save(); ctx.translate(fx, fy - 3); ctx.rotate(-fa * 0.6); ctx.beginPath(); ctx.moveTo(-6, -4); ctx.quadraticCurveTo(4, -6, 12, -1); ctx.quadraticCurveTo(13, 3, 8, 3.4); ctx.lineTo(-6, 3.4); ctx.closePath(); inked(shoe, 1.6); ctx.fillStyle = rgba('#FFFFFF', 0.9); ctx.beginPath(); ctx.ellipse(5, -2, 3.4, 1.1, 0.2, 0, TAU); ctx.fill(); ctx.fillStyle = dim('#6B7684', K); ctx.fillRect(-6, 2.6, 5, 2.6); ctx.restore(); }
+    if (oz && noShoes) { ctx.beginPath(); ctx.ellipse(fx + 3, fy - 3, 7, 3.6, 0, 0, TAU); inked(sock, 1.1); }
+    else if (oz) { ctx.save(); ctx.translate(fx, fy - 3); ctx.rotate(-fa * 0.6); ctx.beginPath(); ctx.moveTo(-6, -4); ctx.quadraticCurveTo(4, -6, 12, -1); ctx.quadraticCurveTo(13, 3, 8, 3.4); ctx.lineTo(-6, 3.4); ctx.closePath(); inked(shoe, 1.6); ctx.fillStyle = rgba('#FFFFFF', 0.9); ctx.beginPath(); ctx.ellipse(5, -2, 3.4, 1.1, 0.2, 0, TAU); ctx.fill(); ctx.fillStyle = dim('#6B7684', K); ctx.fillRect(-6, 2.6, 5, 2.6); ctx.restore(); }
     else { limb(fx, fy - 12, fx, fy - 4, 8.5, shoe, 1.6); ctx.save(); ctx.translate(fx, fy - 3); ctx.rotate(-fa * 0.6); ctx.beginPath(); ctx.ellipse(4, 0, 8.5, 4.6, 0, 0, TAU); inked(shoe, 1.6); ctx.restore(); }
   };
   const arm = s => {
-    let a = -s * sw * amp * lerp(0.75, 1.2, run), bend = lerp(0.3, 1.35, run); if (basket && s > 0) { a = 0.25; bend = 1.2; }
+    let a = -s * sw * amp * lerp(0.75, 1.2, run), bend = lerp(0.3, 1.35, run); if (basket && s > 0) { a = 0.25; bend = 1.2; } if (s > 0 && reach > 0) { a = lerp(a, 1.3, reach); bend = lerp(bend, 0.2, reach); }
     const ex = 1 + Math.sin(a) * 17, ey = -100 + Math.cos(a) * 17, hx = ex + Math.sin(a + bend) * 17, hy = ey + Math.cos(a + bend) * 17;
-    limb(ex, ey, hx, hy, 6, s < 0 ? skinSh : skin); ctx.beginPath(); ctx.arc(hx, hy, 4.2, 0, TAU); inked(s < 0 ? skinSh : skin, 1.6);
+    limb(ex, ey, hx, hy, 6, s < 0 ? skinSh : skin); ctx.beginPath(); ctx.arc(hx, hy, 4.2, 0, TAU); inked(s < 0 ? skinSh : skin, 1.2); if (s > 0 && hold) hold(hx, hy);
     limb(1, -100, lerp(1, ex, 0.75), lerp(-100, ey, 0.75), 10.5, s < 0 ? dressSh : (oz ? apron : dress));
-    if (basket && s > 0) { ctx.strokeStyle = dim('#8A5A2E', K); ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(hx + 1, hy + 9, 9, Math.PI, 0); ctx.stroke(); ctx.beginPath(); ctx.moveTo(hx - 10, hy + 9); ctx.lineTo(hx + 12, hy + 9); ctx.lineTo(hx + 9, hy + 22); ctx.lineTo(hx - 7, hy + 22); ctx.closePath(); inked(dim('#C08A4A', K), 1.6); ctx.strokeStyle = dim('#8A5A2E', K); ctx.lineWidth = 1; ctx.beginPath(); for (let i = 1; i < 4; i++) { ctx.moveTo(hx - 9, hy + 9 + i * 3.4); ctx.lineTo(hx + 11, hy + 9 + i * 3.4); } ctx.stroke(); ctx.fillStyle = dim('#F6F1E4', K); ctx.beginPath(); ctx.ellipse(hx + 1, hy + 9, 10, 3, 0, Math.PI, 0); ctx.fill(); }
+    if (basket && s > 0 && !reach) { ctx.strokeStyle = dim('#8A5A2E', K); ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(hx + 1, hy + 9, 9, Math.PI, 0); ctx.stroke(); ctx.beginPath(); ctx.moveTo(hx - 10, hy + 9); ctx.lineTo(hx + 12, hy + 9); ctx.lineTo(hx + 9, hy + 22); ctx.lineTo(hx - 7, hy + 22); ctx.closePath(); inked(dim('#C08A4A', K), 1.6); ctx.strokeStyle = dim('#8A5A2E', K); ctx.lineWidth = 1; ctx.beginPath(); for (let i = 1; i < 4; i++) { ctx.moveTo(hx - 9, hy + 9 + i * 3.4); ctx.lineTo(hx + 11, hy + 9 + i * 3.4); } ctx.stroke(); ctx.fillStyle = dim('#F6F1E4', K); ctx.beginPath(); ctx.ellipse(hx + 1, hy + 9, 10, 3, 0, Math.PI, 0); ctx.fill(); }
   };
   leg(-1); leg(1); arm(-1);
   // skirt: a bell that swings with the stride and streams with the wind (wind blows toward +x)
@@ -46,14 +47,14 @@ function drawDorothy(o) {
   ctx.beginPath(); ctx.ellipse(0, -105, 9.5, 3.6, 0, 0, TAU); inked(dim('#FBF4E6', K), 1.2);
   limb(0, -105, 2, -110, 7, skinSh, 0);
   // head
-  ctx.save(); ctx.translate(3, -127); ctx.rotate(-lean * 0.7 + (look < 0 ? -0.08 : 0) - 0.05 * alarm); ctx.scale(look, 1); const wl = wind * look, R = 22;
+  ctx.save(); ctx.translate(2.5, -124); ctx.rotate(-lean * 0.7 + (look < 0 ? -0.08 : 0) - 0.05 * alarm); ctx.scale(look * 0.84, 0.84); const wl = wind * look, R = 22;
   for (let i = 0; i < 6; i++) { const w = wl * (13 + 4 * i) + Math.sin(t * 7 + i * 1.3) * 3 * wl; limb(-14, 12, -17 + w * 0.6, 22 + i * 2, 0.1, hair, 0); ctx.strokeStyle = i % 2 ? hair : hairDk; ctx.lineWidth = 7.5 - i * 0.6; ctx.beginPath(); ctx.moveTo(-14, 11); ctx.bezierCurveTo(-21 + w * 0.3, 18 + i, -13 + w * 0.8, 26 + i * 2, -16 + w * 1.25, 32 + i * 3 - wind * 8); ctx.stroke(); }
   ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); inked(skin);
   ctx.beginPath(); ctx.arc(-13, 4, 4.5, 0, TAU); inked(skinSh, 1.4);
   ctx.fillStyle = rgba('#EE8F86', 0.5); ctx.beginPath(); ctx.ellipse(3.5, 8.5, 5.2, 3.6, 0, 0, TAU); ctx.fill();
   // eyes: large, matte, one soft highlight
-  const bl = Math.max(blinkAt(t), 0), ey = (x, rx, ry) => { ctx.save(); ctx.translate(x, -0.5); ctx.scale(1, Math.max(0.12, (1 - bl) * (1 + 0.14 * alarm))); ctx.fillStyle = dim('#3C2318', 0.5); ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, TAU); ctx.fill(); ctx.fillStyle = dim('#7A4A30', 0.5); ctx.beginPath(); ctx.ellipse(0, ry * 0.35, rx * 0.7, ry * 0.5, 0, 0, Math.PI); ctx.fill(); ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(-rx * 0.28, -ry * 0.38, rx * 0.34, 0, TAU); ctx.fill(); ctx.restore(); };
-  ey(7, 4.3, 6.2); ey(16.6, 2.9, 5.6);
+  const bl = Math.max(blinkAt(t), sleep), ey = (x, rx, ry) => { ctx.save(); ctx.translate(x, -0.5); ctx.scale(1, Math.max(0.12, (1 - bl) * (1 + 0.14 * alarm))); ctx.fillStyle = dim('#3C2318', 0.5); ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, TAU); ctx.fill(); ctx.fillStyle = dim('#7A4A30', 0.5); ctx.beginPath(); ctx.ellipse(0, ry * 0.35, rx * 0.7, ry * 0.5, 0, 0, Math.PI); ctx.fill(); ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(-rx * 0.28, -ry * 0.38, rx * 0.34, 0, TAU); ctx.fill(); ctx.restore(); };
+  ey(7.6, 2.5, 3.7); ey(16, 1.9, 3.3);
   ctx.strokeStyle = hairDk; ctx.lineWidth = 1.7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(2.5, -9.5 - 2.4 * alarm); ctx.quadraticCurveTo(7, -11.5 - 3 * alarm, 11, -9.6 - 1.6 * alarm); ctx.moveTo(14.5, -9.6 - 2 * alarm); ctx.quadraticCurveTo(17, -10.8 - 2.6 * alarm, 19.4, -8.8 - alarm); ctx.stroke();
   ctx.strokeStyle = skinSh; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(13, 4.5); ctx.quadraticCurveTo(15.2, 6.4, 13.4, 7.2); ctx.stroke();
   if (alarm > 0.5) { ctx.beginPath(); ctx.ellipse(11.6, 13.2, 2.2, 2.9, 0, 0, TAU); inked(dim('#8E3B3F', 0.5), 1.2); }
@@ -107,7 +108,7 @@ function drawScarecrow(o) {
   ctx.save(); ctx.translate(0, bob); ctx.rotate(wob + pole * 0.03 * Math.sin(t * 1.4)); ctx.lineJoin = 'round';
   const leg = s => { const a = s * sw * amp + pole * s * 0.06 + pole * 0.05 * Math.sin(t * 1.4 + s), lift = Math.max(0, -s * Math.cos(phase)) * 1.0 * move, kx = Math.sin(a) * 36, ky = -74 + Math.cos(a) * 36, fa = a - lift + pole * 0.1, fx = kx + Math.sin(fa) * 34, fy = ky + Math.cos(fa) * 34; limb(0, -74, kx, ky, 14, s < 0 ? blueD : blue); limb(kx, ky, fx, fy - 8, 12.5, s < 0 ? blueD : blue); straw(fx, fy - 12, 1.57, 6, 9, 300 + s, t); limb(fx, fy - 9, fx, fy - 4, 10, boot, 1.6); ctx.save(); ctx.translate(fx, fy - 3); ctx.rotate(-fa * 0.5 + pole * 0.5); ctx.beginPath(); ctx.ellipse(5, 0, 11, 5.4, 0, 0, TAU); inked(boot, 1.6); ctx.restore(); };
   const arm = s => { const a = pole ? (1.42 + 0.05 * Math.sin(t * 1.3)) * (s > 0 ? 1 : -1) : -s * sw * amp * 1.2 + 0.1, bend = pole ? 0.05 : 0.5 + 0.3 * Math.sin(phase + s), ex = Math.sin(a) * 30, ey = -128 + Math.cos(a) * 30, hx = ex + Math.sin(a + bend * (pole ? s : 1)) * 28, hy = ey + Math.cos(a + bend * (pole ? s : 1)) * 28 + pole * 5; limb(0, -128, ex, ey, 13, s < 0 ? blueD : blue); limb(ex, ey, hx, hy, 12, s < 0 ? blueD : blue); straw(hx, hy, Math.atan2(hy - ey, hx - ex), 8, 15, 310 + s, t); ctx.beginPath(); ctx.arc(hx, hy, 5.6, 0, TAU); inked(sack, 1.6); };
-  if (pole) { limb(0, 230, 0, -200, 9, '#6A4C36', 1.6); limb(-64, -126, 64, -126, 6, '#6A4C36', 1.6); }
+  if (pole) { limb(0, 96, 0, -200, 9, '#6A4C36', 1.4); limb(-64, -126, 64, -126, 6, '#6A4C36', 1.6); }
   leg(-1); leg(1); arm(-1);
   // jacket
   ctx.beginPath(); ctx.moveTo(-17, -70); ctx.quadraticCurveTo(-21, -104, -15, -134); ctx.lineTo(15, -135); ctx.quadraticCurveTo(22, -104, 19, -70); ctx.quadraticCurveTo(0, -64, -17, -70); ctx.closePath(); inked(blue);

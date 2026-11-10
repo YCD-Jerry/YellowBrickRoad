@@ -1,36 +1,36 @@
 <!doctype html>
 <html><head><meta charset="utf-8"><title>Yellow Brick Road 2D film</title>
-<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block;width:100vw;height:56.25vw;max-height:100vh;max-width:177.78vh;margin:auto}</style>
+<style>
+@font-face{font-family:"YBR Kai";src:url("../../../Assets/_Project/Localization/Fonts/LXGWWenKai-Medium.ttf");font-display:block}
+@font-face{font-family:"YBR Bask";src:url("../../../Assets/_Project/Localization/Fonts/LibreBaskerville-Regular.ttf");font-display:block}
+@font-face{font-family:"YBR Fell";src:url("../../../Assets/_Project/Localization/Fonts/IMFellEnglish-Italic.ttf");font-style:italic;font-display:block}
+html,body{margin:0;background:#000;overflow:hidden}canvas{display:block;width:100vw;height:56.25vw;max-height:100vh;max-width:177.78vh;margin:auto}</style>
 </head><body><canvas id="c" width="1920" height="1080"></canvas>
-<script src="kit.js"></script><script src="chars.js"></script><script src="kansas.js"></script><script src="oz.js"></script>
+<script src="kit.js"></script><script src="chars.js"></script><script src="chars2.js"></script><script src="kansas.js"></script><script src="world.js"></script><script src="story.js"></script>
 <script>
 // Render contract: every frame is a pure function of t (seconds). window.renderAt(t). No timers, no unseeded random, no images.
+// One take, no cuts: prairie -> cyclone -> the road through Oz -> home. Scene changes pass through a turning sky.
 'use strict';
 window.__ready = false;
-const TOTAL = OZ.END, cv = document.getElementById('c'), ctx0 = cv.getContext('2d');
-const SCENE = mk(W, H), sctx = SCENE.getContext('2d'), SMALL = mk(W / 4, H / 4), smx = SMALL.getContext('2d');
+const cv = document.getElementById('c');
 function renderAt(t) {
   t = clamp(t, 0, TOTAL - 1e-4);
-  ctx = sctx; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none';
-  if (t < KDUR) drawKansas(t); else drawOz(t);
-  const st = t < KDUR ? stormAt(t) : 0;
-  // finish: soft bloom, brush texture, vignette, grain
-  ctx = ctx0; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none';
-  ctx.drawImage(SCENE, 0, 0);
-  smx.filter = 'blur(7px)'; smx.drawImage(SCENE, 0, 0, W / 4, H / 4); smx.filter = 'none';
-  ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = 0.26; ctx.drawImage(SMALL, 0, 0, W, H);
-  ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = 0.3; ctx.drawImage(PAPER, 0, 0);
-  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
-  const v = ctx.createRadialGradient(W / 2, H * 0.52, H * 0.45, W / 2, H * 0.52, H * 1.08); v.addColorStop(0, 'rgba(20,10,30,0)'); v.addColorStop(1, `rgba(20,10,30,${0.3 + 0.2 * st})`); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
-  const fr = Math.round(t * FPS); ctx.globalAlpha = 0.05; ctx.globalCompositeOperation = 'overlay';
-  const ox = Math.floor(hsh(fr * 2 + 5) * 256), oy = Math.floor(hsh(fr * 2 + 6) * 256); for (let y = -oy; y < H; y += 256) for (let x = -ox; x < W; x += 256) ctx.drawImage(GRAIN, x, y);
-  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-  const fi = 1 - sst(0, 0.7, t); if (fi > 0) { ctx.fillStyle = `rgba(0,0,0,${fi})`; ctx.fillRect(0, 0, W, H); }
+  ctx = cv.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none';
+  if (t < T_OZ) drawKansas(t); else if (t < T_HOME) drawOz(t); else drawHome(t - T_HOME, t);
+  // the cyclone carries the house: storm-dark at first, then it opens to daylight over Oz
+  drawWhirl(sst(7.9, 8.6, t) * (1 - sst(9.7, 10.4, t)), t, sst(8.8, 9.8, t), false);
+  // three clicks of the heels: a whirl of gold, then Kansas
+  drawWhirl(sst(70.5, 71.4, t) * (1 - sst(71.9, 72.7, t)), t, sst(70.8, 71.8, t), true);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  drawCard(sst(T_CARD, T_CARD + 0.8, t));
+  const fi = 1 - sst(0, 0.6, t); if (fi > 0) { ctx.fillStyle = `rgba(0,0,0,${fi})`; ctx.fillRect(0, 0, W, H); }
 }
 window.renderAt = renderAt;
-PAPER = paintPaper(); GRAIN = paintGrain(); initKansas(); initOz();
+initKansas(); initWorld();
 const q = new URLSearchParams(location.search);
-if (q.has('t')) renderAt(parseFloat(q.get('t')) || 0);
-else { const t0 = performance.now(); const loop = () => { renderAt(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); }; loop(); }   // preview only; renders always pass ?t=
-window.__ready = true;
+Promise.all(['128px "YBR Kai"', '50px "YBR Bask"', 'italic 46px "YBR Fell"'].map(f => document.fonts.load(f, '绿野仙踪 Oz'))).then(() => {
+  if (q.has('t')) renderAt(parseFloat(q.get('t')) || 0);
+  else { const t0 = performance.now(); const loop = () => { renderAt(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); }; loop(); }   // preview only; renders always pass ?t=
+  window.__ready = true;
+});
 </script></body></html>

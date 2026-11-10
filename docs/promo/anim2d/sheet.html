@@ -1,19 +1,25 @@
 <!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0"><canvas id="c" width="1920" height="1080"></canvas>
-<script src="kit.js"></script><script src="chars.js"></script><script>
+<script src="kit.js"></script><script src="chars.js"></script><script src="chars2.js"></script><script>
 // character sheet: poses side by side, for checking the rigs
 window.renderAt = t => { ctx = document.getElementById('c').getContext('2d'); ctx.setTransform(1,0,0,1,0,0); ctx.fillStyle = '#E9DFC8'; ctx.fillRect(0,0,W,H);
   const put = (x, y, z, fn) => { ctx.save(); ctx.translate(x, y); ctx.scale(z, z); fn(); ctx.restore(); };
-  put(200, 500, 2.6, () => drawDorothy({ t, phase: t * 6, move: 1, wind: 0.2 }));
-  put(520, 500, 2.6, () => drawDorothy({ t, look: -1, alarm: 1, wind: 0.9 }));
-  put(860, 500, 2.6, () => drawDorothy({ t, phase: t * 9, run: 1, move: 1, wind: 0.8 }));
-  put(1200, 500, 2.6, () => drawDorothy({ t, outfit: 'oz', basket: true, joy: 1 }));
-  put(1560, 500, 2.6, () => drawDorothy({ t, outfit: 'oz', basket: true, phase: t * 6, move: 1 }));
-  put(200, 1040, 2.6, () => drawToto({ t, phase: t * 12, move: 1 }));
-  put(480, 1040, 2.6, () => drawToto({ t, bark: 1 }));
-  put(740, 1040, 2.6, () => drawToto({ t, happy: 1 }));
-  put(1080, 1040, 2.6, () => drawScarecrow({ t, pole: 1 }));
-  put(1420, 1040, 2.6, () => drawScarecrow({ t, wink: 1 }));
-  put(1740, 1040, 2.6, () => drawScarecrow({ t, phase: t * 6, move: 1 }));
+  put(110, 520, 2.3, () => drawDorothy({ t, phase: t * 6, move: 1, wind: 0.2 }));
+  put(330, 520, 2.3, () => drawDorothy({ t, look: -1, alarm: 1, wind: 0.9 }));
+  put(570, 520, 2.3, () => drawDorothy({ t, outfit: 'oz', basket: true, joy: 1 }));
+  put(800, 520, 2.3, () => drawDorothy({ t, outfit: 'oz', reach: 1, hold: (x, y) => oilCan(x + 4, y - 4), phase: 1, move: 0 }));
+  put(1040, 520, 2.3, () => drawTin({ t, rust: 1, arms: [{ a: 0.2, b: 0.2 }, { a: 2.5, b: 0.3 }] }));
+  put(1260, 520, 2.3, () => drawTin({ t, phase: t * 6, move: 1, happy: 1 }));
+  put(1480, 520, 2.3, () => drawWitch({ t, rage: 1 }));
+  put(1700, 520, 2.3, () => drawWitch({ t, melt: 0.6 }));
+  put(1840, 520, 2.0, () => drawWizard({ t, startled: 1 }));
+  put(170, 1040, 2.0, () => drawLion({ t, phase: t * 7, move: 1 }));
+  put(560, 1040, 2.0, () => drawLion({ t, roar: 1 }));
+  put(950, 1040, 2.0, () => drawLion({ t, sad: 1 }));
+  put(1230, 1040, 2.3, () => drawGlinda({ t, wave: 1 }));
+  put(1430, 1040, 2.3, () => drawEm({ t, open: 1 }));
+  put(1640, 1040, 1.5, () => drawOzHead(t, 0.6));
+  put(1800, 760, 2.4, () => drawMonkey(t, 1));
+  put(1830, 1060, 0.8, () => drawBalloon(t, 1));
 };
 renderAt(0.4); window.__ready = true;
 </script></body></html>
