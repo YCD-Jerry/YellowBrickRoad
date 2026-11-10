@@ -10,34 +10,38 @@ GUIDE_FONT = r'D\:/GameDev/YellowBrickRoad/Assets/_Project/Localization/Fonts/Li
 FPS = 60
 mode = sys.argv[1] if len(sys.argv) > 1 else 'preview'
 
-# Waltz grid (measured): beat 60/149.75 s, first downbeat 0.267 s into the song (the song is trimmed to start 0.25 s in).
-BEAT = 60 / 149.75
-BAR = 3 * BEAT
-# The opening (user, 2026-11-10): no prologue, no storm wind. Dorothy in the Chapter 1 house opens the door (shot_house.cs: the door
-# starts to turn at clip frame 55) and runs out; the user wants the cut when she reaches the centre of the spiral plaza (clip frame 217,
-# 0.06 m from it). So the door opens to the meadow's own sound, and the waltz's first downbeat lands on the cut to the FPV take.
+# Waltz grid (beats3.py, 2026-11-10 evening): one bar is one bass hit, exactly 0.800 s (225 BPM in 3/4), the first bar line 0.088 s
+# into the song, steady to 16 ms over the whole piece. Phrases are 8 bars (6.4 s; bars 7, 15, ... breathe out), halves of 4.
+# (The old grid, 0.4007 s beats and 1.202 s bars, was 1.5 real bars: half the old cuts fell mid-bar.)
+BAR = 0.800
+SONG_BAR0 = 0.105      # the attack of "one" (phase.py: the song folded over the 0.8 s bar; melody attack 0.095-0.11 s, bass swells to 0.115-0.145 s)
+# The opening: Dorothy in the Chapter 1 house opens the door (shot_house.cs, clip frame 55) and runs out; the cut to the FPV take comes
+# when she reaches the spiral's centre (clip frame 217). The song plays from its first note; its bar 4 lands on that cut.
 DOOR_OPEN = 55
 CENTRE = 217
-DOWN0 = (CENTRE + 1) / FPS
-# The song plays from its very start (user, 2026-11-10: its opening was clipped by the old 0.25 s trim), one bar early: its pickup and
-# first bar sound while she runs onto the plaza, and the downbeat of its second bar lands on the cut to the FPV take.
-MUSIC_AT = DOWN0 - (0.267 + BAR)           # film time the song starts
-def bar(k): return round((DOWN0 + k * BAR) * FPS)   # film frame of bar k
+CUT_BAR = 4
+MUSIC_AT = (CENTRE + 1) / FPS - SONG_BAR0 - CUT_BAR * BAR      # film time the song starts
+def bar(k): return round((MUSIC_AT + SONG_BAR0 + k * BAR) * FPS)   # film frame of song bar k
 
 # (clip, first frame used in the clip, length in frames)
-shots = [('w1_house', 0, bar(0))]
-plan = [  # clip, start frame in clip, bars it lasts
-    ('aerial', 0, 15), ('w1_run', 60, 4), ('c5_poppy', 0, 4), ('c5_party', 30, 5),
-    ('c6_far', 0, 4), ('c6_street', 0, 3), ('c6_fountain', 0, 3), ('c7_maze', 120, 3), ('c8_throne', 0, 3), ('menu3', 0, 7),
+shots = [('w1_house', 0, bar(CUT_BAR))]
+plan = [  # clip, start frame in clip, last bar (song bar the shot ends on)
+    ('aerial', 0, 26),          # 22 bars: from the spiral to the fork
+    ('w1_run', 60, 32),         # phrase ends at 32
+    ('c5_poppy', 0, 40), ('c5_party', 30, 48),                          # one phrase each
+    ('c6_far', 0, 52), ('c6_street', 0, 56),                            # the Emerald City, a phrase
+    ('c6_fountain', 0, 60), ('c7_maze', 128, 64),                       # a phrase: the fountain, then the walls rise
+    ('c8_throne', 0, 68),
+    ('menu3', 24, 78),          # the end card; its swap (clip frame 216) lands on bar 72
 ]
-cuts = [bar(0)]
-k = 0
-for clip, start, bars in plan:
-    a = bar(k); k += bars; b = bar(k)
+cuts = [bar(CUT_BAR)]
+k = CUT_BAR
+for clip, start, last in plan:
+    a = bar(k); b = bar(last); k = last
     shots.append((clip, start, b - a)); cuts.append(b)
 total = cuts[-1]
 starts = [0] + cuts[:-1]
-print('total', total / FPS, 's; cuts at', [round(c / FPS, 2) for c in cuts])
+print('total', total / FPS, 's; cuts at', [round(c / FPS, 2) for c in cuts]); print('music at %.3f s; menu swap at film frame %d, bar 72 at %d' % (MUSIC_AT, starts[-1] + 216 - 24, bar(72)))
 
 inputs, chains = [], []
 for i, (clip, start, n) in enumerate(shots):
@@ -71,11 +75,12 @@ for name in ['SFX-11_door_open', 'AMB-10_oz_meadow_loop', 'AMB-12_morning_birds_
     hit = [os.path.join(r, f) for r, _, fs in os.walk(A) for f in fs if f == name + '.ogg']
     amb[name] = aud(hit[0])
 door_t = (DOOR_OPEN + 1) / FPS
-amb_end = DOWN0 + 2.6
+CUT_T = (CENTRE + 1) / FPS          # the cut to the FPV take
+amb_end = CUT_T + 2.6
 parts = [
     f"[{amb['SFX-11_door_open']}:a]adelay={int(door_t*1000)}|{int(door_t*1000)},volume=0.6[a0]",
-    f"[{amb['AMB-10_oz_meadow_loop']}:a]atrim=0:{amb_end - door_t},afade=t=in:d=1.0,afade=t=out:st={DOWN0 - door_t - 0.2}:d=2.6,adelay={int(door_t*1000)}|{int(door_t*1000)},volume=0.55[a1]",
-    f"[{amb['AMB-12_morning_birds_loop']}:a]atrim=0:{amb_end - door_t},afade=t=in:d=1.2,afade=t=out:st={DOWN0 - door_t - 0.2}:d=2.6,adelay={int(door_t*1000)}|{int(door_t*1000)},volume=0.45[a2]",
+    f"[{amb['AMB-10_oz_meadow_loop']}:a]atrim=0:{amb_end - door_t},afade=t=in:d=1.0,afade=t=out:st={CUT_T - door_t - 0.2}:d=2.6,adelay={int(door_t*1000)}|{int(door_t*1000)},volume=0.55[a1]",
+    f"[{amb['AMB-12_morning_birds_loop']}:a]atrim=0:{amb_end - door_t},afade=t=in:d=1.2,afade=t=out:st={CUT_T - door_t - 0.2}:d=2.6,adelay={int(door_t*1000)}|{int(door_t*1000)},volume=0.45[a2]",
     f"[{amb['MUS-C1_teddy_bear_waltz']}:a]afade=t=out:st={end - MUSIC_AT - 3.2}:d=3.2,adelay={int(MUSIC_AT*1000)}|{int(MUSIC_AT*1000)}[a3]",
 ]
 g += ';' + ';'.join(parts) + f";[a0][a1][a2][a3]amix=inputs=4:normalize=0:duration=longest,atrim=0:{end},aresample=48000,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[aout]"

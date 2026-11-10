@@ -9,5 +9,5 @@ ref = pcm(song, 2.0, 6.0)                      # the song from 2 s in (edit.py p
 mix = pcm(sys.argv[1], 0.0, 12.0)              # film 0..12 s
 c = np.correlate(mix, ref, 'valid')
 lag = int(np.argmax(c)) / 8000
-expected = float(sys.argv[2]) if len(sys.argv) > 2 else 218 / 60 - 0.267 - 3 * 60 / 149.75
+expected = float(sys.argv[2]) if len(sys.argv) > 2 else 218 / 60 - 0.105 - 4 * 0.8
 print('song starts at film %.3f s (expected %.3f)' % (lag - 2.0, expected))
