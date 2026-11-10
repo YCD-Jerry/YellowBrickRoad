@@ -34,6 +34,9 @@ System.Collections.IEnumerator Run()
     var sp = startArt.rectTransform.position; var bp = subArt.rectTransform.position;
     startArt.enabled = false;
     var link = Art(startArt, Load("LT_promo_link_v2.png"), startH * LINKSCALE, sp.x, sp.y);
+    // "试玩链接：" just above the link (user, 2026-11-10: 「加在网址上面」), smaller, the same distance as the name and handle.
+    float tryH = subH * TRYSCALE;
+    var tryArt = Art(startArt, Load("LT_promo_try_link_zh_v3.png"), tryH, sp.x, sp.y + (startH * LINKSCALE + tryH) * 0.5f * scale + GAP * scale);
     // The name a little below where the subtitle stood, the handle close under it.
     float nameH = subH * NAMESCALE, handleH = subH * HANDLESCALE;
     float nameY = bp.y - NAMEDROP * scale;
@@ -44,7 +47,7 @@ System.Collections.IEnumerator Run()
     for (int f = 0; f < 60 * 9; f++)
     {
         float outA = 1f - SS(SWAP, SWAP + 30, f), inA = SS(SWAP + 24, SWAP + 60, f);
-        Alpha(link, outA); Alpha(subArt, outA); Alpha(name, inA); Alpha(handle, inA);
+        Alpha(link, outA); Alpha(tryArt, outA); Alpha(subArt, outA); Alpha(name, inA); Alpha(handle, inA);
         Keys(); yield return end; if (Keep(f, every)) Grab("menu3" + suffix, f);
     }
     Finish("menu3 done; startH " + startH + " subH " + subH + " scale " + scale + " start " + sp + " sub " + bp);
