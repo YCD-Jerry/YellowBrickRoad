@@ -19,7 +19,9 @@ BAR = 3 * BEAT
 DOOR_OPEN = 55
 CENTRE = 217
 DOWN0 = (CENTRE + 1) / FPS
-MUSIC_AT = DOWN0 - (0.267 - 0.25)          # film time the trimmed song starts
+# The song plays from its very start (user, 2026-11-10: its opening was clipped by the old 0.25 s trim), one bar early: its pickup and
+# first bar sound while she runs onto the plaza, and the downbeat of its second bar lands on the cut to the FPV take.
+MUSIC_AT = DOWN0 - (0.267 + BAR)           # film time the song starts
 def bar(k): return round((DOWN0 + k * BAR) * FPS)   # film frame of bar k
 
 # (clip, first frame used in the clip, length in frames)
@@ -74,7 +76,7 @@ parts = [
     f"[{amb['SFX-11_door_open']}:a]adelay={int(door_t*1000)}|{int(door_t*1000)},volume=0.6[a0]",
     f"[{amb['AMB-10_oz_meadow_loop']}:a]atrim=0:{amb_end - door_t},afade=t=in:d=1.0,afade=t=out:st={DOWN0 - door_t - 0.2}:d=2.6,adelay={int(door_t*1000)}|{int(door_t*1000)},volume=0.55[a1]",
     f"[{amb['AMB-12_morning_birds_loop']}:a]atrim=0:{amb_end - door_t},afade=t=in:d=1.2,afade=t=out:st={DOWN0 - door_t - 0.2}:d=2.6,adelay={int(door_t*1000)}|{int(door_t*1000)},volume=0.45[a2]",
-    f"[{amb['MUS-C1_teddy_bear_waltz']}:a]atrim=start=0.25,asetpts=PTS-STARTPTS,afade=t=out:st={end - MUSIC_AT - 3.2}:d=3.2,adelay={int(MUSIC_AT*1000)}|{int(MUSIC_AT*1000)}[a3]",
+    f"[{amb['MUS-C1_teddy_bear_waltz']}:a]afade=t=out:st={end - MUSIC_AT - 3.2}:d=3.2,adelay={int(MUSIC_AT*1000)}|{int(MUSIC_AT*1000)}[a3]",
 ]
 g += ';' + ';'.join(parts) + f";[a0][a1][a2][a3]amix=inputs=4:normalize=0:duration=longest,atrim=0:{end},aresample=48000,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[aout]"
 
