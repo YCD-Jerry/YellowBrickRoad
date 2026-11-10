@@ -48,7 +48,11 @@ namespace YBR.EditorTools
         [MenuItem("YBR/Build/Web Player (Split, Fast Test, release clone only)")]
         public static void BuildSplitFast() => Split(true);
 
-        static void Split(bool fast)
+        /// <summary>The fast split player as a development build, for tracking web-only bugs with F9 (WebDiagnostics, N-287/N-290). Never ship this one.</summary>
+        [MenuItem("YBR/Build/Web Player (Split, Fast Test, Development, release clone only)")]
+        public static void BuildSplitFastDev() => Split(true, BuildOptions.Development);
+
+        static void Split(bool fast, BuildOptions options = BuildOptions.None)
         {
             bool ok = false;
             try
@@ -57,7 +61,7 @@ namespace YBR.EditorTools
                 ApplySettings();
                 if (fast)
                     Uncompressed();
-                ok = Run(k_SplitOutputDir, k_SplitReportPath);
+                ok = Run(k_SplitOutputDir, k_SplitReportPath, options);
             }
             catch (System.Exception e)
             {
@@ -78,7 +82,7 @@ namespace YBR.EditorTools
             AssetDatabase.SaveAssets();
         }
 
-        static bool Run(string outputDir = k_OutputDir, string reportPath = k_ReportPath)
+        static bool Run(string outputDir = k_OutputDir, string reportPath = k_ReportPath, BuildOptions options = BuildOptions.None)
         {
             var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
@@ -86,7 +90,7 @@ namespace YBR.EditorTools
                 scenes = scenes,
                 locationPathName = outputDir,
                 target = BuildTarget.WebGL,
-                options = BuildOptions.None,
+                options = options,
             });
             WriteReport(report, outputDir, reportPath);
             return report.summary.result == BuildResult.Succeeded;
