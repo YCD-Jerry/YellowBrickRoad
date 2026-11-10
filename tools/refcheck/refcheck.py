@@ -1,0 +1,60 @@
+# Read only. For every committed scene, every reference into a text asset (.asset/.mat/.controller/...) of this repo:
+# does the referenced sub-object (fileID) exist in the committed copy of that asset (HEAD), and in the working copy?
+# A builder writes its meshes into a .asset afresh on each rebuild, with new fileIDs; a scene committed without that
+# .asset points at nothing in a build made from git (N-287, 2026-11-11: Chapter 4's gulf walls and road ends vanished).
+# Usage: python -I tools/refcheck/refcheck.py <repo>      exit code 1 when any committed scene has a broken reference.
+# Run it in the release clone before every build (TEAM.md section 6 rule 16): a broken reference means no build.
+import os, re, subprocess, sys, collections
+repo = sys.argv[1]
+def git(*a):
+    return subprocess.run(['git', '-C', repo, *a], capture_output=True).stdout
+files = git('ls-files', '-z').decode('utf-8', 'replace').split('\0')
+guid_path = {}
+for f in files:
+    if f.endswith('.meta'):
+        try:
+            with open(os.path.join(repo, f), 'rb') as h:
+                m = re.search(rb'guid: ([0-9a-f]{32})', h.read(400))
+            if m:
+                guid_path[m.group(1).decode()] = f[:-5]
+        except OSError:
+            pass
+scenes = [f for f in files if f.endswith('.unity') and f.startswith('Assets/_Project/Scenes/')]
+ref_re = re.compile(rb'fileID: (-?\d+), guid: ([0-9a-f]{32}), type: 2')
+id_re = re.compile(rb'^--- !u!\d+ &(-?\d+)', re.M)
+cache_head, cache_work = {}, {}
+def ids_head(p):
+    if p not in cache_head:
+        cache_head[p] = set(id_re.findall(git('show', 'HEAD:' + p)))
+    return cache_head[p]
+def ids_work(p):
+    if p not in cache_work:
+        try:
+            with open(os.path.join(repo, p), 'rb') as h:
+                cache_work[p] = set(id_re.findall(h.read()))
+        except OSError:
+            cache_work[p] = set()
+    return cache_work[p]
+bad = collections.defaultdict(lambda: [0, 0, 0, set()])   # asset -> refs, missing in HEAD, missing in work, scenes
+for s in scenes:
+    text = git('show', 'HEAD:' + s)
+    for fid, guid in set(ref_re.findall(text)):
+        p = guid_path.get(guid.decode())
+        if p is None or not p.endswith(('.asset', '.mat', '.controller', '.prefab', '.anim', '.overrideController', '.mask', '.physicMaterial', '.lighting')):
+            continue
+        head = ids_head(p)
+        if not head:   # binary or not in HEAD
+            continue
+        e = bad[p]; e[0] += 1
+        if fid not in head:
+            e[1] += 1; e[3].add(s.split('/')[-1])
+            if fid not in ids_work(p):
+                e[2] += 1
+dirty = set(git('diff', '--name-only').decode().split('\n'))
+n = 0
+for p, (refs, mh, mw, sc) in sorted(bad.items()):
+    if mh:
+        n += 1
+        print(f'{p}: {mh}/{refs} refs missing in HEAD, {mw} still missing in working copy, uncommitted change: {p in dirty}; scenes: {", ".join(sorted(sc))}')
+print(f'{len(scenes)} scenes, {len(bad)} assets referenced, {n} with broken references in HEAD')
+sys.exit(1 if n else 0)
