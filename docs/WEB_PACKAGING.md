@@ -391,15 +391,16 @@
 
 结论：**非 2 的幂且带 mip 的图，Unity 不做块压缩。** 这条是从两次构建的实测规律得出的，没找到 Unity 文档依据。
 
-**修法（只在克隆里、只在拆包构建时，`WebGroups.CompressPictures` 多做一步，构建后从 git 还原，Windows 不受影响）：**
+**修法（只在克隆里、只在拆包构建时，`WebGroups.CompressPictures` 多做一步，构建后从 git 还原，Windows 不受影响）。用户 2026-11-10 说“审视后没问题就直接开干”；审视时推翻了我原先推荐的拉伸：**
 
-| 做法 | 全游戏原样 | 画质 |
+| 做法 | 全游戏原样 | 结论 |
 |---|---|---|
 | 现状 | 476.8 MB | |
-| **推荐：拉伸到下一个 2 的幂**（`npotScale = ToLarger`，保留 mip） | **166.2 MB**，省 310 MB | 这些图都用 `RawImage` 显示，按 0~1 的 UV 取图，拉伸后显示比例不变。只会多一次重采样，边缘可能略软 |
-| 关 mip（4 的倍数的关掉，其余仍拉伸） | 118.9 MB，省 358 MB | 图缩小显示时边缘会闪、会有锯齿。字图在小窗口里缩得厉害，不推荐 |
+| 拉伸到下一个 2 的幂（`npotScale = ToLarger`） | 166.2 MB | **不能用（审视时推翻）。** `LetteringLabel.cs:94`、`ChoiceLettering.cs:60`、`MainMenu.cs:692`、`Ch8DirectorHome.cs:871` 都按 `picture.width/height` 定尺寸，裁剪框（`MenuUi.InkRect`）是建场景时按原图烘好的，拉伸会让字图变形 |
+| 补到 4 的倍数 | | 同样改了尺寸，裁剪框会错开。不做 |
+| **采用：边长是 4 的倍数的关掉 mip**，尺寸不变 | **约 190 MB**，93 张从 352.6 降到 65.9 | 其余 75 张边长不是 4 的倍数（约 124 MB），仍不压缩。代价是缩小显示时字边可能有锯齿 |
 
-`ToLarger` 只放大不缩小，`UI_MapStop` 的 1254 会到 2048，不会掉到 1024。两张滑条图是 Sprite，不受这个设置影响，仍不压缩，合计约 2 MB。**要再跑一次 Probe 才能确认，没在浏览器里看过画质。**
+开关是 `WebGroups.k_MipsOffToCompress`，暂存在 `_wip`，等编辑器空出来再放进 Assets（2026-11-10 编辑器被录制占着）。放进去后**要重跑 Probe 确认，再让用户拿 `Builds/Web` 和 `Builds/WebStep1` 对比字图边缘**。没在浏览器里看过。
 
 ### 那个错误
 
@@ -413,14 +414,14 @@
 - `ProjectSettings.asset`：`ApplySettings` 每次都写。
 - `Ch3_ForestFloor.mat`、`Ch4_ForestFloor.mat`、`OzGround.mat`：打开时被补上旧的 `_Color`。
 
-**加进 `Restore` 没用。** 它们大多是 Unity 退出时才写回磁盘的，在 `Restore` 之后。现在的 `Apply`/`Probe` 开始时已经会把已跟踪的改动还原到提交，所以不用 Sonnet 手工还原。建议只补一处：把 `ProjectSettings/ProjectSettings.asset` 也加进开始时的还原范围（现在只管 `Assets/AddressableAssetsData`、`Assets/_Project` 和 `EditorBuildSettings.asset`）。
+**加进 `Restore` 没用。** 它们大多是 Unity 退出时才写回磁盘的，在 `Restore` 之后。现在的 `Apply`/`Probe` 开始时已经会把已跟踪的改动还原到提交，所以不用 Sonnet 手工还原。所以只补一处：把 `ProjectSettings/ProjectSettings.asset` 也加进开始时的还原范围（原来只管 `Assets/AddressableAssetsData`、`Assets/_Project` 和 `EditorBuildSettings.asset`）。已写进 `_wip` 里的 `WebGroups.cs`，和关 mip 一起放入。
 
 ### 修好后多大（估算，未构建）
 
 | 结构 | 第七章包 | data（第一包） |
 |---|---|---|
 | 实测：第一步 | 471 MB | 867 MB |
-| 第一步结构，只修图片 | 约 360 MB（原样约 690） | 约 740 MB（原样约 1275） |
+| 第一步结构，只修图片（关 mip） | 约 330 MB（原样约 670） | 约 750 MB（原样约 1290） |
 | **第二步结构 + 修图片** | **约 200 MB**（原样约 390，只剩自己的） | 第一包约 70 MB 原样，下载约 32 MB（第 1 节表格最后一行），再加 wasm |
 
 LZ4 压缩率用这次实测：包 471/924 约 0.51，data 867/1566 约 0.55。第二步各公共组的大小要等第二步实际分组后才知道。
