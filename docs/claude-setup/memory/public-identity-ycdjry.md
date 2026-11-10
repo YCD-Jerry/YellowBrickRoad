@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: user
   originSessionId: bcdfada2-dde0-4f46-819d-074364a3f89d
-  modified: 2026-11-09T07:51:24.078Z
+  modified: 2026-11-10T06:56:42.741Z
 ---
 
 The user's public identity is `ycdjry` (the same name on every platform) with the byline @雷霆俊叶. The rule came through the commander on 2026-11-09, quoting the user: 「ycdjry才是公开的」.
@@ -15,5 +15,7 @@ The private GitHub name and the Gmail addresses must never appear in anything pu
 **Why:** these are private accounts, and a public git history keeps them even after the files are fixed.
 
 **How to apply:** before a repo goes public, scan the working tree, every commit's patch, messages, authors and committers. Rewrite history before the first push, because rewriting afterwards doesn't take it back. Commits to the private YellowBrickRoad repo keep the identity set in CLAUDE.md until the commander says otherwise. `D:\GameDev\ai-game-studio` was rewritten on 2026-11-09 (never pushed).
+
+**Second public handle (user, 2026-11-10):** `@leitingjunye` is public as well, for Chinese-language promo (Chinese showreel ends 雷霆俊叶 / @leitingjunye; the English version uses the English account). Confirmed with 「是，记进去」. Any other handle still needs the user's own word.
 
 **Scope (user, 2026-11-09):** 「我原本 YCD 那个想怎么推就怎么推，这是我的私人仓库」. The private account and its existing public repos are the user's own business: leave them alone and do not bring them up again. What goes public for this project is a later, hand-picked drop: selected important code plus the user's experience, pushed to a brand-new address, with sensitive and personal information filtered out. Only when the user asks.
