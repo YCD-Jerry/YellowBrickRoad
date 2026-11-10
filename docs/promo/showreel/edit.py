@@ -5,6 +5,8 @@ import os, subprocess, sys
 T = r'D:\GameDev\_trailer'
 A = r'D:\GameDev\YellowBrickRoad\Assets\_Project\Audio'
 FONT = r'D\:/GameDev/YellowBrickRoad/Assets/_Project/Localization/Fonts/LXGWWenKai-Medium.ttf'
+# The HUD's objective line (the game's quest guide): Libre Baskerville for Latin, warm white (0.96, 0.94, 0.88). The user wants the music credit in it.
+GUIDE_FONT = r'D\:/GameDev/YellowBrickRoad/Assets/_Project/Localization/Fonts/LibreBaskerville-Regular.ttf'
 FPS = 60
 mode = sys.argv[1] if len(sys.argv) > 1 else 'preview'
 
@@ -45,15 +47,14 @@ inputs += ['-f', 'lavfi', '-i', f'color=c=0xFFF6E0:s=1920x1080:r={FPS}:d={total 
 g += f';[{nin}:v]format=rgba,geq=r=255:g=246:b=224:a=\'255*if(lt(N,296),0,if(lt(N,300),(N-295)/5,if(lt(N,330),pow(1-(N-300)/30,2),0)))\'[fl];[cat][fl]overlay=format=auto[vf]'
 
 # Typed words in the game's UI font, white, no plate; they only fade, never move.
-def text(t, size, y, a, b, fin=0.35, fout=0.3, box=False):
+def text(t, size, y, a, b, fin=0.35, fout=0.3, box=False, font=None, color='white'):
     t = t.replace(':', r'\:').replace("'", "\u2019")
     al = f"if(lt(t,{a}),0,if(lt(t,{a}+{fin}),(t-{a})/{fin},if(lt(t,{b}-{fout}),1,if(lt(t,{b}),({b}-t)/{fout},0))))"
-    return f"drawtext=fontfile='{FONT}':text='{t}':fontsize={size}:fontcolor=white:x=(w-text_w)/2:y={y}:alpha='{al}':borderw=2:bordercolor=black@0.55:shadowcolor=black@0.5:shadowx=0:shadowy=2"
+    return f"drawtext=fontfile='{font or FONT}':text='{t}':fontsize={size}:fontcolor={color}:x=(w-text_w)/2:y={y}:alpha='{al}':borderw=2:bordercolor=black@0.55:shadowcolor=black@0.5:shadowx=0:shadowy=2"
 menu_a = starts[[s[0] for s in shots].index('menu')] / FPS; end = total / FPS
 words = [
-    text('试玩  wizofoz.cc', 46, 'h-196', menu_a + 1.2, end + 1),
-    text('@雷霆俊叶   @ycdjry', 34, 'h-118', menu_a + 1.6, end + 1),
-    text('Music  Teddy Bear Waltz · Kevin MacLeod (incompetech.com) · CC BY 4.0', 22, 'h-62', menu_a + 2.0, end + 1),
+    # The link, the name and the handle are now the title page's own lettering (shot_menu2.cs); only the music credit is typed.
+    text('Music  Teddy Bear Waltz · Kevin MacLeod (incompetech.com) · CC BY 4.0', 24, 'h-62', menu_a + 2.0, end + 1, font=GUIDE_FONT, color='0xF5F0E0'),
 ]
 g += ';[vf]' + ','.join(words) + f",fade=t=out:st={end - 0.8}:d=0.8:color=black[vout]"
 
