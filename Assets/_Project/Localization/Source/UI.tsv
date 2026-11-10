@@ -153,7 +153,7 @@ bag_water_later	未雨绸缪	Something for Later
 bag_water_too_far	她离得太远，泼不到。	She is too far away to reach.
 ui_marker_distance	{0} 米	{0} m
 key_title	键盘	Keyboard
-key_intro	点一项，再按新的键。	Click a row, then press the new key.
+key_intro	点一项，再按新的键。O 键可以跳过当前的台词、旁白页，或一个要按 F 的互动。	Click a row, then press the new key. O skips the current line, a narration page, or an F interaction.
 key_wait	按一个新键。Esc 取消。	Press a new key. Esc to cancel.
 key_swapped	这个键已有用途，两项互换了。	That key was in use: the two have swapped.
 key_refused	这个键不能用，换一个吧。	That key can't be used. Try another.
@@ -234,3 +234,4 @@ key_act_hint	再看提示	Show the Hint Again
 set_credits	致谢	Credits
 credits_back	按任意键或 Esc 回到设置	Press any key or Esc to go back to Settings
 hud_map_hint	按 [Map] 打开大地图	Press [Map] to open the map
+key_act_stepskip	跳过这一步	Skip the Step

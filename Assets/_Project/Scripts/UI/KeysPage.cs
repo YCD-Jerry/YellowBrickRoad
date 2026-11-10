@@ -16,8 +16,8 @@ namespace YBR.UI
     /// </summary>
     public class KeysPage : MonoBehaviour
     {
-        const float k_FirstRow = 262f, k_RowPitch = 64f;
-        const int k_RowsAPage = 8;
+        const float k_FirstRow = 262f, k_RowPitch = 56f;
+        const int k_RowsAPage = 9;
         static readonly Color k_Ink = new(0.22f, 0.12f, 0.065f);
 
         class RowView
@@ -77,6 +77,9 @@ namespace YBR.UI
             Rule(new Vector2(1220f, 225f), new Vector2(510f, 1.5f));
             m_Message = Label("Message", m_Card, new Vector2(1220f, 145f), new Vector2(540f, 150f), 34f, TextAlignmentOptions.Midline);
             m_Message.Text.textWrappingMode = TextWrappingModes.Normal;
+            m_Message.Text.enableAutoSizing = true;     // the intro now also says what O does
+            m_Message.Text.fontSizeMax = 34f;
+            m_Message.Text.fontSizeMin = 22f;
 
             var rows = KeyBindings.Rows;
             for (int i = 0; i < rows.Count; i++)
@@ -116,7 +119,7 @@ namespace YBR.UI
 
         RowView MakeRow(KeyBindings.Row row, int index, Vector2 point)
         {
-            var button = TextButton("Row " + row.Id, point, new Vector2(510f, 58f), null);
+            var button = TextButton("Row " + row.Id, point, new Vector2(510f, 52f), null);
             var name = Label("Name", button.transform, Vector2.zero, Vector2.zero, 38f, TextAlignmentOptions.MidlineLeft);
             Stretch(name.Text.rectTransform, 12f, 170f);
             name.Text.enableAutoSizing = true;

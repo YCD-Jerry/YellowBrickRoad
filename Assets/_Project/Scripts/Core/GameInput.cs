@@ -41,6 +41,8 @@ namespace YBR.Core
         /// <summary>E skips the whole scene, to where Dorothy can move again (the user, 2026-10-31; Hud). Space goes line by line; interact stays F.</summary>
         public static InputAction Skip { get { EnsureEnabled(); return s_Skip; } }
         /// <summary>M opens the journey map over the game, U the settings, at any time (the user, 2026-11-03, N-30); again or Esc closes.</summary>
+        /// <summary>O passes the next step: a line, a narration page, or an interaction that waits for F (the user, 2026-11-10; DebugSkip). Rebindable.</summary>
+        public static InputAction StepSkip { get { EnsureEnabled(); return s_StepSkip; } }
         /// <summary>I turns story skip mode on or off (the user, 2026-10-31; Hud, saved in GameSettings).</summary>
         public static InputAction SkipMode { get { EnsureEnabled(); return s_SkipMode; } }
         /// <summary>R starts the story playing by itself (lines and pages move on after a reading pause); R again stops it (the user, 2026-11-01; Hud).</summary>
@@ -55,7 +57,7 @@ namespace YBR.Core
         public static InputAction HintKey { get { EnsureEnabled(); return s_HintKey; } }
         /// <summary>N opens and closes the achievements page, in the main menu and in every chapter (N-272).</summary>
         public static InputAction AchievementsKey { get { EnsureEnabled(); return s_AchievementsKey; } }
-        static InputAction s_AchievementsKey, s_HintKey, s_ShowCursor, s_AdvanceClick, s_BagKey, s_Move, s_Look, s_Sprint, s_Interact, s_Advance, s_Pause, s_Skip, s_SkipMode, s_AutoPlay, s_MapKey, s_SettingsKey;
+        static InputAction s_StepSkip, s_AchievementsKey, s_HintKey, s_ShowCursor, s_AdvanceClick, s_BagKey, s_Move, s_Look, s_Sprint, s_Interact, s_Advance, s_Pause, s_Skip, s_SkipMode, s_AutoPlay, s_MapKey, s_SettingsKey;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
@@ -105,6 +107,7 @@ namespace YBR.Core
             s_Skip = s_Map.AddAction("Skip", InputActionType.Button, "<Keyboard>/e");
             s_Skip.AddBinding("<Gamepad>/buttonNorth");
 
+            s_StepSkip = s_Map.AddAction("StepSkip", InputActionType.Button, "<Keyboard>/o");
             s_SkipMode = s_Map.AddAction("SkipMode", InputActionType.Button, "<Keyboard>/i");
             s_AutoPlay = s_Map.AddAction("AutoPlay", InputActionType.Button, "<Keyboard>/r");
 

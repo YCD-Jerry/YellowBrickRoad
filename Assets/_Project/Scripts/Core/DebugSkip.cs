@@ -1,14 +1,13 @@
-using UnityEngine.InputSystem;
-
 namespace YBR.Core
 {
     /// <summary>
-    /// O passes the next step, for hunting bugs fast (the user, 2026-11-05): a line, a page, or a "press F" that waits for the
-    /// player. The waits in StoryDirector, Ch0Director and Ch1Director and the Hud's scene skip all read it. Not rebindable, no
-    /// action in the map: it is a tool, not a control.
+    /// O passes the next step: a line, a narration page, or a "press F" that waits for the player. The official key (the user,
+    /// 2026-11-10: it skips interactions too, so the settings show it and let it be changed): the action GameInput.StepSkip,
+    /// saved with the other keys. The waits in StoryDirector, Ch0Director and Ch1Director and the Hud's scene skip all read it.
+    /// Never while a menu has the game paused, nor in the frame it closed (GamePause), so a key pressed in a menu moves no story on.
     /// </summary>
     public static class DebugSkip
     {
-        public static bool Pressed => Keyboard.current != null && Keyboard.current.oKey.wasPressedThisFrame;
+        public static bool Pressed => !GamePause.IsPaused && GameInput.StepSkip.WasPressedThisFrame();
     }
 }

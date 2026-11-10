@@ -70,6 +70,7 @@ namespace YBR.Core
                 Add("Interact", GameInput.Interact, k_Interact);
                 Add("Advance", GameInput.AdvanceAction, "<Keyboard>/space");
                 Add("Skip", GameInput.Skip, "<Keyboard>/e");
+                Add("StepSkip", GameInput.StepSkip, "<Keyboard>/o");
                 Add("SkipMode", GameInput.SkipMode, "<Keyboard>/i");
                 Add("AutoPlay", GameInput.AutoPlay, "<Keyboard>/r");
                 Add("Map", GameInput.Map, "<Keyboard>/m");

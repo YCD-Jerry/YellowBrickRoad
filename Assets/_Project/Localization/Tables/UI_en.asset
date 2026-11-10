@@ -571,7 +571,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 4137314912559104
-    m_Localized: Click a row, then press the new key.
+    m_Localized: Click a row, then press the new key. O skips the current line, a
+      narration page, or an F interaction.
     m_Metadata:
       m_Items: []
   - m_Id: 4137314912559105
@@ -938,6 +939,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 6535760101498880
     m_Localized: "The road ahead is still downloading\u2026 {0}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6655076922810368
+    m_Localized: Skip the Step
     m_Metadata:
       m_Items: []
   references:
