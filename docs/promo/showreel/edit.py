@@ -18,8 +18,8 @@ def bar(k): return round((DOWN0 + k * BAR) * FPS)   # film frame of bar k
 # (clip, first frame used in the clip, length in frames)
 shots = [('s1a', 0, 300), ('s1b', 8, None)]       # s1b's frame 8 is film frame 300
 plan = [  # clip, start frame in clip, bars it lasts
-    ('w1_run', 60, 4), ('w1_map', 30, 3), ('c5_poppy', 0, 4), ('c5_party', 30, 5),
-    ('c6_far', 0, 4), ('c6_street', 0, 3), ('c6_fountain', 0, 3), ('c6_shoes', 0, 2), ('c8_throne', 0, 3), ('menu', 0, 7),
+    ('aerial', 0, 15), ('w1_run', 60, 4), ('c5_poppy', 0, 4), ('c5_party', 30, 5),
+    ('c6_far', 0, 4), ('c6_street', 0, 3), ('c6_fountain', 0, 3), ('c7_maze', 120, 3), ('c8_throne', 0, 3), ('menu', 0, 7),
 ]
 cuts = [300, bar(5)]                     # s1b runs to the end of bar 5
 shots[1] = ('s1b', 8, cuts[1] - 300)
@@ -49,12 +49,9 @@ def text(t, size, y, a, b, fin=0.35, fout=0.3, box=False):
     t = t.replace(':', r'\:').replace("'", "\u2019")
     al = f"if(lt(t,{a}),0,if(lt(t,{a}+{fin}),(t-{a})/{fin},if(lt(t,{b}-{fout}),1,if(lt(t,{b}),({b}-t)/{fout},0))))"
     return f"drawtext=fontfile='{FONT}':text='{t}':fontsize={size}:fontcolor=white:x=(w-text_w)/2:y={y}:alpha='{al}':borderw=2:bordercolor=black@0.55:shadowcolor=black@0.5:shadowx=0:shadowy=2"
-si = cuts.index(cuts[[s[0] for s in shots].index('c6_shoes')])  # shoes shot index
-shoes_a = starts[[s[0] for s in shots].index('c6_shoes')] / FPS; shoes_b = cuts[[s[0] for s in shots].index('c6_shoes')] / FPS
 menu_a = starts[[s[0] for s in shots].index('menu')] / FPS; end = total / FPS
 words = [
-    text('银鞋，不是红宝石鞋', 50, 'h*0.80', shoes_a + 0.15, shoes_b + 1.0),
-    text('Silver shoes, not ruby.', 30, 'h*0.80+66', shoes_a + 0.25, shoes_b + 1.0),
+    text('试玩  wizofoz.cc', 46, 'h-196', menu_a + 1.2, end + 1),
     text('@雷霆俊叶   @ycdjry', 34, 'h-118', menu_a + 1.6, end + 1),
     text('Music  Teddy Bear Waltz · Kevin MacLeod (incompetech.com) · CC BY 4.0', 22, 'h-62', menu_a + 2.0, end + 1),
 ]
