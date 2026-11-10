@@ -1,0 +1,17 @@
+tier 0 Mobile: lodBias 1, maximumLODLevel 0, shadowDistance 40, pipeline Mobile_RPAsset
+tier 1 PC: lodBias 3, maximumLODLevel 0, shadowDistance 40, pipeline PC_RPAsset
+SM_UG_Mushroom: size 0.3 m, 1 levels, ends 0.040, renderers 1, culled beyond 7 m at bias 1, 21 m at bias 3, fade CrossFade
+SM_Tree_Pine: size 14.5 m, 3 levels, ends 0.350 / 0.120 / 0.006, renderers 1/1/1, culled beyond 2094 m at bias 1, 6282 m at bias 3, fade CrossFade
+SM_UG_Shrub: size 1.3 m, 1 levels, ends 0.015, renderers 1, culled beyond 74 m at bias 1, 223 m at bias 3, fade CrossFade
+SM_Tree_Tall: size 23.5 m, 3 levels, ends 0.500 / 0.120 / 0.006, renderers 1/1/1, culled beyond 3386 m at bias 1, 10159 m at bias 3, fade CrossFade
+SM_UG_Fern: size 2.7 m, 1 levels, ends 0.040, renderers 1, culled beyond 57 m at bias 1, 172 m at bias 3, fade CrossFade
+SM_Rock_Mossy: size 1.8 m, 1 levels, ends 0.015, renderers 1, culled beyond 103 m at bias 1, 308 m at bias 3, fade CrossFade
+SM_UG_Log: size 2.1 m, 1 levels, ends 0.015, renderers 1, culled beyond 122 m at bias 1, 365 m at bias 3, fade CrossFade
+SM_UG_GroundLeaves: size 1.2 m, 1 levels, ends 0.040, renderers 1, culled beyond 25 m at bias 1, 75 m at bias 3, fade CrossFade
+SM_Tree_Birch: size 13.8 m, 3 levels, ends 0.350 / 0.120 / 0.006, renderers 1/1/1, culled beyond 1994 m at bias 1, 5983 m at bias 3, fade CrossFade
+SM_Tree_Round: size 10.9 m, 3 levels, ends 0.350 / 0.120 / 0.006, renderers 1/1/1, culled beyond 1576 m at bias 1, 4729 m at bias 3, fade CrossFade
+SM_UG_Log_Moss: size 2.2 m, 1 levels, ends 0.015, renderers 1, culled beyond 129 m at bias 1, 388 m at bias 3, fade CrossFade
+SM_UG_Stump_Moss: size 1.4 m, 1 levels, ends 0.015, renderers 1, culled beyond 81 m at bias 1, 244 m at bias 3, fade CrossFade
+SM_UG_BroadPlant: size 1.1 m, 1 levels, ends 0.040, renderers 1, culled beyond 24 m at bias 1, 73 m at bias 3, fade CrossFade
+SM_Tree_Fruit: size 10.7 m, 3 levels, ends 0.350 / 0.120 / 0.006, renderers 1/1/1, culled beyond 1551 m at bias 1, 4653 m at bias 3, fade CrossFade
+1621 LOD groups in all

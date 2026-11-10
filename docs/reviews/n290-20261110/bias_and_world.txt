@@ -1,0 +1,9 @@
+Mobile lodBias was 1, Mobile 3, PC 3
+sun Sun shadows Soft, fog True Exponential
+world_Mobile_at_gulf: bark-coloured pixels 12138
+world_Mobile_10m_back: bark-coloured pixels 45312
+world_Mobile_30m_back: bark-coloured pixels 83564
+world_PC_at_gulf: bark-coloured pixels 41384
+world_PC_10m_back: bark-coloured pixels 44333
+world_PC_30m_back: bark-coloured pixels 77864
+seconds 6

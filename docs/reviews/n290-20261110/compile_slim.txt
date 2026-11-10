@@ -1,0 +1,116 @@
+platforms: GLES3x, WebGPU
+YBR/Ch4Rock: editor errors False, passes ForwardLit (UniversalForward), ShadowCaster (SHADOWCASTER), DepthOnly (DepthOnly), DepthNormals (DepthNormals)
+  YBR/Ch4Rock 'ForwardLit' GLES3x Vertex Warning: _FORWARD_PLUS shader keyword has been deprecated. Please update your shaders to use _CLUSTER_LIGHT_LOOP shader keyword instead, otherwise shader compilation times may be negatively affected. (line 12) [_ADDITIONAL_LIGHTS]
+  YBR/Ch4Rock 'ForwardLit' GLES3x Fragment Warning: _FORWARD_PLUS shader keyword has been deprecated. Please update your shaders to use _CLUSTER_LIGHT_LOOP shader keyword instead, otherwise shader compilation times may be negatively affected. (line 12) [_ADDITIONAL_LIGHTS]
+YBR/Ch4Rock pass 0 'ForwardLit' GLES3x: 24 compiled, 0 failed, 12 keyword sets
+  YBR/Ch4Rock 'ForwardLit' WebGPU Vertex Warning: _FORWARD_PLUS shader keyword has been deprecated. Please update your shaders to use _CLUSTER_LIGHT_LOOP shader keyword instead, otherwise shader compilation times may be negatively affected. (line 12) [_ADDITIONAL_LIGHTS]
+  YBR/Ch4Rock 'ForwardLit' WebGPU Fragment Warning: _FORWARD_PLUS shader keyword has been deprecated. Please update your shaders to use _CLUSTER_LIGHT_LOOP shader keyword instead, otherwise shader compilation times may be negatively affected. (line 12) [_ADDITIONAL_LIGHTS]
+YBR/Ch4Rock pass 0 'ForwardLit' WebGPU: 24 compiled, 0 failed, 12 keyword sets
+YBR/Ch4Rock pass 1 'ShadowCaster' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/Ch4Rock pass 1 'ShadowCaster' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/Ch4Rock pass 2 'DepthOnly' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/Ch4Rock pass 2 'DepthOnly' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/Ch4Rock pass 3 'DepthNormals' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/Ch4Rock pass 3 'DepthNormals' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/Abyss: editor errors False, passes Abyss (UniversalForward)
+YBR/Abyss pass 0 'Abyss' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/Abyss pass 0 'Abyss' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/Ch7NightSky pass 0 'Night' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/Ch7NightSky pass 0 'Night' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/FaceDecal pass 0 'Face' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/FaceDecal pass 0 'Face' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/GoldenSky pass 0 '<Unnamed Pass 0>' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/GoldenSky pass 0 '<Unnamed Pass 0>' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzCityStone pass 0 'ForwardLit' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzCityStone pass 0 'ForwardLit' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzCityStone pass 1 'ShadowCaster' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzCityStone pass 1 'ShadowCaster' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzCityStone pass 2 'DepthOnly' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzCityStone pass 2 'DepthOnly' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzCityStone pass 3 'DepthNormals' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzCityStone pass 3 'DepthNormals' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzCloud pass 0 'Cloud' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzCloud pass 0 'Cloud' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzEmeraldGem pass 0 'ForwardLit' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzEmeraldGem pass 0 'ForwardLit' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzEmeraldGem pass 1 'DepthOnly' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzEmeraldGem pass 1 'DepthOnly' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzEmeraldGlass pass 0 'ForwardLit' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzEmeraldGlass pass 0 'ForwardLit' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzEmeraldGlass pass 1 'ShadowCaster' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzEmeraldGlass pass 1 'ShadowCaster' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzEmeraldGlass pass 2 'DepthOnly' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzEmeraldGlass pass 2 'DepthOnly' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzEmeraldGlass pass 3 'DepthNormals' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzEmeraldGlass pass 3 'DepthNormals' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzEmeraldSky pass 0 '<Unnamed Pass 0>' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzEmeraldSky pass 0 '<Unnamed Pass 0>' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzEveningSky pass 0 '<Unnamed Pass 0>' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzEveningSky pass 0 '<Unnamed Pass 0>' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzFarSilhouette pass 0 '<Unnamed Pass 0>' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzFarSilhouette pass 0 '<Unnamed Pass 0>' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzFoliage pass 0 'ForwardLit' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzFoliage pass 0 'ForwardLit' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzFoliage pass 1 'ShadowCaster' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzFoliage pass 1 'ShadowCaster' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzFoliage pass 2 'DepthOnly' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzFoliage pass 2 'DepthOnly' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzFoliage pass 3 'DepthNormals' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzFoliage pass 3 'DepthNormals' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzFountainPool pass 0 'ForwardLit' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzFountainPool pass 0 'ForwardLit' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzFountainStream pass 0 'ForwardLit' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzFountainStream pass 0 'ForwardLit' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzGrass pass 0 'ForwardLit' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzGrass pass 0 'ForwardLit' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzGrass pass 1 'DepthOnly' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzGrass pass 1 'DepthOnly' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzHalo pass 0 '<Unnamed Pass 0>' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzHalo pass 0 '<Unnamed Pass 0>' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzLightShaft pass 0 'ForwardLit' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzLightShaft pass 0 'ForwardLit' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzOldWood pass 0 'ForwardLit' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzOldWood pass 0 'ForwardLit' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzOldWood pass 1 'ShadowCaster' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzOldWood pass 1 'ShadowCaster' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzOldWood pass 2 'DepthOnly' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzOldWood pass 2 'DepthOnly' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzOldWood pass 3 'DepthNormals' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzOldWood pass 3 'DepthNormals' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzPoppy pass 0 'ForwardLit' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzPoppy pass 0 'ForwardLit' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzPoppy pass 1 'DepthOnly' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzPoppy pass 1 'DepthOnly' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzPoppyCarpet pass 0 'ForwardLit' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzPoppyCarpet pass 0 'ForwardLit' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzPoppyCarpet pass 1 'DepthOnly' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzPoppyCarpet pass 1 'DepthOnly' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzRiver pass 0 'ForwardLit' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzRiver pass 0 'ForwardLit' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzStar pass 0 'Star' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzStar pass 0 'Star' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzWater pass 0 'ForwardLit' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzWater pass 0 'ForwardLit' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzWaterSpray pass 0 'ForwardLit' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzWaterSpray pass 0 'ForwardLit' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+  YBR/OzWorldTile 'ForwardLit' GLES3x Vertex Warning: _FORWARD_PLUS shader keyword has been deprecated. Please update your shaders to use _CLUSTER_LIGHT_LOOP shader keyword instead, otherwise shader compilation times may be negatively affected. (line 12) []
+  YBR/OzWorldTile 'ForwardLit' GLES3x Fragment Warning: _FORWARD_PLUS shader keyword has been deprecated. Please update your shaders to use _CLUSTER_LIGHT_LOOP shader keyword instead, otherwise shader compilation times may be negatively affected. (line 12) []
+YBR/OzWorldTile pass 0 'ForwardLit' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+  YBR/OzWorldTile 'ForwardLit' WebGPU Vertex Warning: _FORWARD_PLUS shader keyword has been deprecated. Please update your shaders to use _CLUSTER_LIGHT_LOOP shader keyword instead, otherwise shader compilation times may be negatively affected. (line 12) []
+  YBR/OzWorldTile 'ForwardLit' WebGPU Fragment Warning: _FORWARD_PLUS shader keyword has been deprecated. Please update your shaders to use _CLUSTER_LIGHT_LOOP shader keyword instead, otherwise shader compilation times may be negatively affected. (line 12) []
+YBR/OzWorldTile pass 0 'ForwardLit' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzWorldTile pass 1 'ShadowCaster' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzWorldTile pass 1 'ShadowCaster' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzWorldTile pass 2 'DepthOnly' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzWorldTile pass 2 'DepthOnly' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzWorldTile pass 3 'DepthNormals' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/OzWorldTile pass 3 'DepthNormals' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/PureBlack pass 0 'Black' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/PureBlack pass 0 'Black' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/StormCloud pass 0 'Cloud' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/StormCloud pass 0 'Cloud' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/Twister pass 0 'Twister' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/Twister pass 0 'Twister' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+YBR/UI/LetteringGlow pass 0 '<Unnamed Pass 0>' GLES3x: 2 compiled, 0 failed, 1 keyword sets
+YBR/UI/LetteringGlow pass 0 '<Unnamed Pass 0>' WebGPU: 2 compiled, 0 failed, 1 keyword sets
+compiled 252, failed 0, errors 0, warnings 52, seconds 33

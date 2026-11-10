@@ -1,0 +1,9 @@
+PC as it is: 10177
+Mobile as it is: 40401
+Mobile, sun shadows off: 41956
+Mobile, fog off: 48313
+Mobile, LOD cross-fade off: 40375
+Mobile, shadow distance 200 (was 50): 40777
+Mobile, cascades 4 (was 1): 40267
+Mobile, every LOD forced to 0: 40383
+seconds 9

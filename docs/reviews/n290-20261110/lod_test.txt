@@ -1,0 +1,21 @@
+SM_Tree_Tall (2 levels; materials YBR/OzFoliage / YBR/OzFoliage)
+  Mobile (bias 1): 10m 17475 20m 7066 30m 3217 45m 1536 60m 883 90m 414 120m 266 | forced at 40 m: LOD0 1862 LOD1 1692
+  PC (bias 3): 10m 17907 20m 6177 30m 2710 45m 1196 60m 675 90m 302 120m 172 | forced at 40 m: LOD0 1474 LOD1 1525
+SM_Tree_Round (3 levels; materials YBR/OzFoliage / YBR/OzFoliage / YBR/OzFoliage)
+  Mobile (bias 1): 10m 26558 20m 6080 30m 2712 45m 1250 60m 730 90m 265 120m 158 | forced at 40 m: LOD0 1627 LOD1 1495 LOD2 1167
+  PC (bias 3): 10m 25081 20m 5469 30m 2387 45m 1050 60m 587 90m 261 120m 148 | forced at 40 m: LOD0 1345 LOD1 1213 LOD2 1031
+SM_Tree_Pine (2 levels; materials YBR/OzFoliage / YBR/OzFoliage)
+  Mobile (bias 1): 10m 23708 20m 6202 30m 2798 45m 1243 60m 708 90m 331 120m 195 | forced at 40 m: LOD0 1591 LOD1 1358
+  PC (bias 3): 10m 19464 20m 4886 30m 2203 45m 984 60m 551 90m 249 120m 137 | forced at 40 m: LOD0 1237 LOD1 1241
+SM_Tree_Fruit (2 levels; materials YBR/OzFoliage / YBR/OzFoliage)
+  Mobile (bias 1): 10m 9419 20m 2331 30m 1065 45m 526 60m 315 90m 153 120m 106 | forced at 40 m: LOD0 769 LOD1 645
+  PC (bias 3): 10m 8823 20m 2050 30m 901 45m 402 60m 225 90m 99 120m 55 | forced at 40 m: LOD0 513 LOD1 506
+SM_UG_Shrub (1 levels; materials YBR/OzFoliage)
+  Mobile (bias 1): 10m 358 20m 117 30m 55 45m 31 60m 0 90m 0 120m 0 | forced at 40 m: LOD0 36
+  PC (bias 3): 10m 287 20m 76 30m 35 45m 19 60m 0 90m 0 120m 0 | forced at 40 m: LOD0 20
+SM_Rock_Mossy (1 levels; materials Universal Render Pipeline/Lit)
+  Mobile (bias 1): 10m 0 20m 61 30m 28 45m 23 60m 15 90m 0 120m 0 | forced at 40 m: LOD0 23
+  PC (bias 3): 10m 160 20m 37 30m 19 45m 8 60m 6 90m 3 120m 0 | forced at 40 m: LOD0 9
+SM_Tree_Birch (3 levels; materials YBR/OzFoliage / YBR/OzFoliage / YBR/OzFoliage)
+  Mobile (bias 1): 10m 15561 20m 3813 30m 1737 45m 819 60m 478 90m 162 120m 100 | forced at 40 m: LOD0 1020 LOD1 907 LOD2 809
+  PC (bias 3): 10m 13894 20m 3097 30m 1335 45m 595 60m 330 90m 145 120m 92 | forced at 40 m: LOD0 733 LOD1 635 LOD2 681
