@@ -13,6 +13,7 @@
 | [07_release_preflight.md](07_release_preflight.md) | **发布版预检**（没开 Unity）：包体估算、仓库缺文件、网页版和编辑器的差别、建议路线 | 2026-11-08 |
 | [08_itch_page.md](08_itch_page.md) | itch 页面文案（中英）、截图清单、后台设置，含 AI 披露 | 2026-11-08 |
 | [09_channels.md](09_channels.md) | **四个渠道**：Steam、itch、下载、网页端的限制和路线，定价选项，上 Steam 要多做的事 | 2026-11-08 |
+| [12_2d_animation_plan.md](12_2d_animation_plan.md) | **2D 动画短片《一条路》方案**（96 秒，纯插画和字图，一条线贯穿）：分镜、技术路线、GPT 候选单、音乐、中英两版。等用户点头 | 2026-11-10 |
 | [tools/](tools/) | 预检脚本：改动分类、包体估算 | 2026-11-08 |
 
 ## 开源 skill 的进度
