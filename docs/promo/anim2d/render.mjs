@@ -10,10 +10,12 @@ const require = createRequire(resolve(process.cwd(), 'x.js'));
 const { chromium } = require('playwright-core');
 const here = dirname(fileURLToPath(import.meta.url));
 const [mode = 'stills', a = '0', b = '15', c = '30'] = process.argv.slice(2);
-const browser = await chromium.launch({ channel: 'msedge' });
+const PAGE = process.env.PAGE || 'film.html';
+const browser = await chromium.launch({ channel: 'msedge', args: ['--disable-gpu'] })   // software canvas: a GPU run once returned a frame with a stray shape;
 const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
-page.on('pageerror', e => { console.error('PAGE ERROR', e.message); });
-await page.goto(pathToFileURL(resolve(here, 'film.html')).href + '?t=0');
+page.on('pageerror', e => { console.error('PAGE ERROR', e.message, e.stack); });
+page.on('console', m => { if (m.type() === 'error') console.error('CONSOLE', m.text()); });
+await page.goto(pathToFileURL(resolve(here, PAGE)).href + '?t=0');
 await page.waitForFunction(() => window.__ready === true, null, { timeout: 30000 });
 const grab = async (t, type) => {
   const url = await page.evaluate(([t, type]) => { window.renderAt(t); return document.getElementById('c').toDataURL(type, 0.95); }, [t, type]);
