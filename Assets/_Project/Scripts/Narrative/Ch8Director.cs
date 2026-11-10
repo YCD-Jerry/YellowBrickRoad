@@ -230,8 +230,9 @@ namespace YBR.Narrative
             if (m_Adjustments != null && m_Adjustments.postExposure.value > m_BaseExposure + 5f)
             {
                 GameSettings.Save();
-                UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(ChapterFlow.Scenes[0]);
-                while (true)
+                // The scene goes with this director in it once the farm has loaded. Its pack can't be had: the asks below, by the loading screen.
+                var farm = ContentGate.OpenSingle(ChapterFlow.Scenes[0]);
+                while (!farm.Failed)
                     yield return null;
             }
             // Asked again until it takes (N-215): come back to this stage from the map or Continue, this runs while the loading screen is still

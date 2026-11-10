@@ -23,8 +23,13 @@ namespace YBR.EditorTools
     /// </summary>
     public static class WebGroups
     {
-        /// <summary>The scenes that leave the data file. Step 1 of the plan: one chapter, to prove the road.</summary>
-        static readonly string[] k_PackedScenes = { "Assets/_Project/Scenes/Ch7_WickedWitch.unity" };
+        /// <summary>
+        /// Step 2 of the plan: every scene leaves the data file but Boot. A scene in the build's list and in a pack both would store what they share
+        /// twice (measured in step 1: 533 MB in the Chapter 7 pack was in the data file too), so nothing that matters may stay behind.
+        /// </summary>
+        const string k_SharedPrefix = "Web_Shared_";
+        /// <summary>Sets of scenes sharing less than this between them go together in one group: the whole set would be downloaded for a few bytes otherwise.</summary>
+        const long k_SmallSet = 2L * 1024 * 1024;
 
         const string k_GroupPrefix = "Web_";
         const string k_Project = "Assets/_Project";
@@ -52,6 +57,7 @@ namespace YBR.EditorTools
             manifest.AppendLine("commit: " + Git("rev-parse HEAD").Trim());
             EmptyWarmup(manifest);
             CompressPictures(manifest);
+            MenuBuilder.BuildBoot();
             PackScenes(manifest);
             AssetDatabase.SaveAssets();
             Directory.CreateDirectory(Path.GetDirectoryName(k_ManifestPath)!);
@@ -66,7 +72,7 @@ namespace YBR.EditorTools
                 return;
             RequireClone();
             Git($"checkout -- \"{k_Addressables}\" \"{k_Project}\" \"{k_SceneList}\"");
-            Git($"clean -fdq -- \"{k_Addressables}\"");
+            Git($"clean -fdq -- \"{k_Addressables}\" \"{MenuBuilder.BootPath}\" \"{MenuBuilder.BootPath}.meta\"");
             SessionState.EraseBool(k_AppliedKey);
             AssetDatabase.Refresh();
             Debug.Log("[YBR] WebGroups restored from git.");
@@ -219,31 +225,88 @@ namespace YBR.EditorTools
             var settings = AddressableAssetSettingsDefaultObject.Settings;
             if (settings == null)
                 throw new InvalidOperationException("No Addressables settings.");
-            foreach (var path in k_PackedScenes.OrderBy(p => p, StringComparer.Ordinal))
+            var packed = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).OrderBy(p => p, StringComparer.Ordinal).ToList();
+
+            // Each scene a group of its own, found by its name (ContentGate and WorldStreamer ask by name).
+            foreach (var path in packed)
             {
-                string guid = AssetDatabase.AssetPathToGUID(path);
-                if (string.IsNullOrEmpty(guid))
-                    throw new FileNotFoundException("A packed scene is missing", path);
                 string scene = Path.GetFileNameWithoutExtension(path);
-                var group = settings.CreateGroup(k_GroupPrefix + scene, false, false, true, null, typeof(BundledAssetGroupSchema), typeof(ContentUpdateGroupSchema));
-                var schema = group.GetSchema<BundledAssetGroupSchema>();
-                schema.Compression = BundledAssetGroupSchema.BundleCompressionMode.LZ4;
-                schema.BundleMode = BundledAssetGroupSchema.BundlePackingMode.PackTogether;
-                schema.BundleNaming = BundledAssetGroupSchema.BundleNamingStyle.AppendHash;
-                schema.RetryCount = 3;
-                schema.Timeout = 60;
-                schema.BuildPath.SetVariableByName(settings, AddressableAssetSettings.kLocalBuildPath);
-                schema.LoadPath.SetVariableByName(settings, AddressableAssetSettings.kLocalLoadPath);
-                var entry = settings.CreateOrMoveEntry(guid, group, false, false);
+                var entry = settings.CreateOrMoveEntry(AssetDatabase.AssetPathToGUID(path), NewGroup(settings, k_GroupPrefix + scene), false, false);
                 entry.address = scene;
-                manifest.AppendLine($"packed: {scene} in {group.Name}");
+                manifest.AppendLine($"packed: {scene}");
+            }
+
+            // What two or more scenes use goes in a group by the set of scenes using it, so each pack holds it once and a scene downloads only what
+            // it needs. Used by one scene only: left to that scene's pack. Already Addressable (the localization tables): left where it is.
+            var users = new SortedDictionary<string, SortedSet<string>>(StringComparer.Ordinal);
+            foreach (var path in packed)
+            {
+                string scene = Path.GetFileNameWithoutExtension(path);
+                foreach (var dependency in AssetDatabase.GetDependencies(path, true))
+                {
+                    if (!Shareable(dependency) || settings.FindAssetEntry(AssetDatabase.AssetPathToGUID(dependency)) != null)
+                        continue;
+                    if (!users.TryGetValue(dependency, out var set))
+                        users[dependency] = set = new SortedSet<string>(StringComparer.Ordinal);
+                    set.Add(scene);
+                }
+            }
+            var sets = users.Where(p => p.Value.Count > 1)
+                .GroupBy(p => string.Join("+", p.Value), StringComparer.Ordinal)
+                .Select(g => (scenes: g.Key, assets: g.Select(p => p.Key).ToList(), bytes: g.Sum(p => FileBytes(p.Key))))
+                .OrderByDescending(s => s.bytes).ThenBy(s => s.scenes, StringComparer.Ordinal)
+                .ToList();
+            int n = 0;
+            AddressableAssetGroup small = null;
+            foreach (var set in sets)
+            {
+                AddressableAssetGroup group;
+                if (set.bytes < k_SmallSet)
+                    group = small ??= NewGroup(settings, k_SharedPrefix + "Small");
+                else
+                    group = NewGroup(settings, $"{k_SharedPrefix}{++n:00}");
+                int added = set.assets.Count(asset => settings.CreateOrMoveEntry(AssetDatabase.AssetPathToGUID(asset), group, false, false) != null);
+                manifest.AppendLine($"{group.Name}: {added} assets, {set.bytes / 1048576.0:F1} MB on disk, used by {set.scenes}");
             }
             EditorUtility.SetDirty(settings);
-            EditorBuildSettings.scenes = EditorBuildSettings.scenes
-                .Select(s => new EditorBuildSettingsScene(s.path, s.enabled && !k_PackedScenes.Contains(s.path)))
-                .ToArray();
+
+            // Only Boot stays in the build's list.
+            var list = new List<EditorBuildSettingsScene> { new(MenuBuilder.BootPath, true) };
+            list.AddRange(EditorBuildSettings.scenes.Select(s => new EditorBuildSettingsScene(s.path, false)));
+            EditorBuildSettings.scenes = list.ToArray();
             foreach (var scene in EditorBuildSettings.scenes.Where(s => s.enabled))
                 manifest.AppendLine("in the data file: " + scene.path);
+        }
+
+        /// <summary>
+        /// An asset a pack can hold: not code, not a scene, not a folder. Not in a Resources folder either: that is in the data file whatever
+        /// happens (Resources.Load), and Addressables would store it a second time.
+        /// </summary>
+        static bool Shareable(string path) =>
+            !path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) && !path.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)
+            && !path.EndsWith(".unity", StringComparison.OrdinalIgnoreCase) && !path.EndsWith(".asmdef", StringComparison.OrdinalIgnoreCase)
+            && !path.Contains("/Resources/") && !path.StartsWith(k_Addressables, StringComparison.Ordinal)
+            && !AssetDatabase.IsValidFolder(path);
+
+        /// <summary>The source file's size (packages' files too: Unity maps Packages/ to where they are): only to tell big sets from small ones.</summary>
+        static long FileBytes(string path)
+        {
+            var file = new FileInfo(Path.GetFullPath(path));
+            return file.Exists ? file.Length : 0;
+        }
+
+        static AddressableAssetGroup NewGroup(AddressableAssetSettings settings, string name)
+        {
+            var group = settings.CreateGroup(name, false, false, true, null, typeof(BundledAssetGroupSchema), typeof(ContentUpdateGroupSchema));
+            var schema = group.GetSchema<BundledAssetGroupSchema>();
+            schema.Compression = BundledAssetGroupSchema.BundleCompressionMode.LZ4;
+            schema.BundleMode = BundledAssetGroupSchema.BundlePackingMode.PackTogether;
+            schema.BundleNaming = BundledAssetGroupSchema.BundleNamingStyle.AppendHash;
+            schema.RetryCount = 3;
+            schema.Timeout = 60;
+            schema.BuildPath.SetVariableByName(settings, AddressableAssetSettings.kLocalBuildPath);
+            schema.LoadPath.SetVariableByName(settings, AddressableAssetSettings.kLocalLoadPath);
+            return group;
         }
 
         static string Git(string arguments)

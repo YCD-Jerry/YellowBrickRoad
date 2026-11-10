@@ -295,22 +295,31 @@ namespace YBR.WorldMap
                 m_Loading.Remove(chapter);
                 yield break;
             }
-            var parameters = new LoadSceneParameters(LoadSceneMode.Additive);
 #if UNITY_EDITOR
             // In the editor a tile needn't be in the build's scene list.
-            var load = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(WorldLayout.TilePath(chapter), parameters);
+            var load = new SceneOpening(UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(WorldLayout.TilePath(chapter), new LoadSceneParameters(LoadSceneMode.Additive)));
 #else
-            var load = SceneManager.LoadSceneAsync(WorldLayout.TileScene(chapter), parameters);
+            // From its pack in a split web build (docs/WEB_PACKAGING.md); as before everywhere else.
+            var load = ContentGate.OpenAdditive(WorldLayout.TileScene(chapter));
 #endif
-            if (load == null)
+            if (!load.Started)
             {
                 Debug.LogWarning($"[YBR] World: no tile for Chapter {chapter} ({WorldLayout.TilePath(chapter)}); build it with YBR/Build/World.");
                 m_Loading.Remove(chapter);
                 yield break;
             }
-            load.priority = m_Booted ? 0 : 10;
-            while (!load.isDone)
+            load.Priority = m_Booted ? 0 : 10;
+            while (!load.IsDone)
                 yield return null;
+            if (load.Failed)
+            {
+                Debug.LogWarning($"[YBR] World: Chapter {chapter}'s tile could not be downloaded; its seam stays shut.");
+                m_Loading.Remove(chapter);
+                // Nothing under her feet yet: back to the map rather than stand in the void (step 3 adds a retry).
+                if (!m_Booted)
+                    ChapterFlow.OpenMap();
+                yield break;
+            }
             var scene = SceneManager.GetSceneByPath(WorldLayout.TilePath(chapter));
             if (!scene.IsValid())
                 scene = SceneManager.GetSceneByName(WorldLayout.TileScene(chapter));

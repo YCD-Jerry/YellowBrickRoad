@@ -101,6 +101,22 @@ namespace YBR.EditorTools
             Debug.Log("[YBR] Built " + ScenePath);
         }
 
+        public const string BootPath = "Assets/_Project/Scenes/" + Boot.SceneName + ".unity";
+
+        /// <summary>
+        /// The first scene of a split web build: a black camera and <see cref="Boot"/>, which goes on to the menu. Made in the release clone by
+        /// WebGroups.Apply and removed by WebGroups.Restore; it never enters ApplySceneList, so Windows starts in the menu as always.
+        /// </summary>
+        public static void BuildBoot()
+        {
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var camera = new GameObject("Camera").AddComponent<Camera>();
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = Color.black;
+            new GameObject("Boot").AddComponent<Boot>();
+            EditorSceneManager.SaveScene(scene, BootPath);
+        }
+
         /// <summary>Build order: the menu first (the web build starts there), then the chapters.</summary>
         public static void ApplySceneList()
         {

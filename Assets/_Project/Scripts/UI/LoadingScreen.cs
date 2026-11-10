@@ -88,6 +88,30 @@ namespace YBR.UI
             Begin(this);
             while (m_Group.alpha < 1f)
                 yield return null;
+            // The big map comes whole before she takes a step: World and every tile, so walking never waits on the network. Nothing to fetch
+            // anywhere but a split web build.
+            if (scene == WorldMap.WorldLayout.WorldScene)
+            {
+                var tiles = new List<string> { scene };
+                for (int chapter = WorldMap.WorldLayout.First; chapter <= WorldMap.WorldLayout.Last; chapter++)
+                    tiles.Add(WorldMap.WorldLayout.TileScene(chapter));
+                var fetching = ContentGate.FetchAll(scene, tiles);
+                while (!fetching.IsDone)
+                {
+                    ShowDownload(fetching.Downloading, fetching.Percent);
+                    m_Phase = $"downloading the big map";
+                    yield return null;
+                }
+                ShowDownload(false, 0f);
+                if (fetching.Failed)
+                {
+                    m_Phase = "";
+                    m_Loading = false;
+                    End(this);
+                    Core.ChapterFlow.OpenMap();
+                    yield break;
+                }
+            }
             var opening = ContentGate.OpenSingle(scene);
             while (!opening.IsDone)
             {
@@ -97,6 +121,14 @@ namespace YBR.UI
                 yield return null;
             }
             ShowDownload(false, 0f);
+            if (opening.Failed && scene == Core.ChapterFlow.MenuScene)
+            {
+                // The way back is the menu itself: under the black, ask again until it comes.
+                m_Phase = "";
+                yield return new WaitForSecondsRealtime(3f);
+                StartCoroutine(Loading(scene));
+                yield break;
+            }
             if (opening.Failed)
             {
                 // The old scene is still open behind the black, but whoever asked has already left it (its own fade is down): back to the map, which is in the build.

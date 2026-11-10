@@ -49,7 +49,9 @@ namespace YBR.Core
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void FirstScene()
         {
-            if (SceneManager.GetActiveScene().name == MenuScene)
+            // A split web build starts in Boot, on its way to the menu: that isn't playing either (or a new player's Start would skip the prologue).
+            string first = SceneManager.GetActiveScene().name;
+            if (first == MenuScene || first == Boot.SceneName)
                 return;
             MarkPlayed();
         }
@@ -199,7 +201,8 @@ namespace YBR.Core
             int index = System.Array.IndexOf(Scenes, here);
             OverlayChapter = here == WorldLayout.WorldScene ? WorldStory.Current : Mathf.Max(index, 0);
             WorldWarmup.Hurry();
-            SceneManager.LoadSceneAsync(MenuScene, LoadSceneMode.Additive);
+            // From its pack in a split web build; if that can't be had, the chapter is unfrozen as if the map had been closed.
+            ContentGate.OpenAdditive(MenuScene).WhenFailed(CloseMapOverlay);
         }
 
         public static void CloseMapOverlay()
