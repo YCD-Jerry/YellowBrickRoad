@@ -422,8 +422,8 @@ namespace YBR.EditorTools
             deoccluder.AvoidObstacles.Enabled = true;
             deoccluder.AvoidObstacles.CameraRadius = 0.25f;
             deoccluder.AvoidObstacles.Strategy = CinemachineDeoccluder.ObstacleAvoidance.ResolutionStrategy.PullCameraForward;
-            deoccluder.AvoidObstacles.Damping = 0.15f;
-            deoccluder.AvoidObstacles.DampingWhenOccluded = 0f;
+            // How it gets out from behind walls without snapping in and out on a fast swing: the runtime sets the same (CameraLookDriver.TuneDeoccluder).
+            CameraLookDriver.TuneDeoccluder(deoccluder);
             var look = playerCamGo.AddComponent<CameraLookDriver>();
             Set(look, "m_Orbital", orbital);
             return new CameraRig { Camera = camera, Fx = cameraFx, PlayerCam = playerCam, Look = look };

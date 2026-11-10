@@ -43,6 +43,9 @@ namespace YBR.Gameplay
         void Awake()
         {
             GameInput.EnsureEnabled();
+            // Every chapter's camera is built with the old numbers; set here, it holds without rebuilding them.
+            if (TryGetComponent<CinemachineDeoccluder>(out var deoccluder))
+                TuneDeoccluder(deoccluder);
             m_TargetRadius = m_DefaultRadius;
             m_Eased = m_Orbital != null ? m_Orbital.Radius : m_DefaultRadius;
             m_Camera = GetComponent<CinemachineCamera>();
@@ -90,7 +93,7 @@ namespace YBR.Gameplay
 
             if (LookEnabled && CursorController.IsLocked)
             {
-                var delta = GameInput.Look.ReadValue<Vector2>() * (m_Sensitivity * GameSettings.LookSpeed);
+                var delta = m_Spikes.Filter(GameInput.Look.ReadValue<Vector2>(), Time.unscaledDeltaTime) * (m_Sensitivity * GameSettings.LookSpeed);
                 AccumulatedLook += delta.magnitude;
 
                 var horizontal = m_Orbital.HorizontalAxis;
@@ -169,6 +172,85 @@ namespace YBR.Gameplay
             var vEnd = m_Orbital.VerticalAxis;
             vEnd.Value = pitch;
             m_Orbital.VerticalAxis = vEnd;
+        }
+
+        /// <summary>
+        /// How the camera gets out from behind walls (the user: 「只要我的鼠标转视角转的比较激烈的时候，它会自动给我切掉一个视角」). It used to jump
+        /// in front of a wall the instant one came between (no damping) and spring back in 0.15 s, so a fast swing past a wall's edge snapped
+        /// in and out several times a second: up to 4 m in one frame, 16 such jumps in 8 s of flinging by the prologue's house. Now it holds
+        /// its nearest distance for 0.6 s (SmoothingTime) and eases back out over 0.6 s, and comes in over 0.12 s: no jump over 0.9 m in
+        /// those 8 s, by a wall, at a corner, low, or in the room, with a wall between her and the camera for at most 0.08 s at a time.
+        /// Ignoring a short occlusion (MinimumOcclusionTime) was tried: fewer jumps, but the camera sat behind the wall for up to half a second.
+        /// Numbers and the robot that measured them: docs/reviews/camera-fling/README.md. The builders set the same.
+        /// </summary>
+        public static void TuneDeoccluder(CinemachineDeoccluder deoccluder)
+        {
+            var avoid = deoccluder.AvoidObstacles;
+            avoid.MinimumOcclusionTime = 0f;
+            avoid.SmoothingTime = 0.6f;
+            avoid.Damping = 0.6f;
+            avoid.DampingWhenOccluded = 0.12f;
+            deoccluder.AvoidObstacles = avoid;
+        }
+
+        readonly SpikeFilter m_Spikes = new();
+
+        /// <summary>
+        /// Drops a mouse movement that can't have come from a hand (the user: 「只要我的鼠标转视角转的比较激烈的时候……有时候它会突然切换到另外一个视角」).
+        /// With the pointer locked, browsers now and then report one event far larger than anything around it, often the wrong way, and the view
+        /// leapt with it. Measured as speed (counts a second), so a long frame is not mistaken for a spike: one frame that turns back on the way
+        /// the mouse was going and is faster than both k_SpikeFactor times the median of the last few and k_SpikeFloor is taken as the last
+        /// frame's movement instead. A fling from rest or a harder push the same way always goes through (a fine mouse flung hard starts at
+        /// 60000 counts a second in one frame, and the first version, without the turn-back test, cut a quarter of such flings); and if the
+        /// next frame is as fast again, it is real and goes through.
+        /// </summary>
+        public class SpikeFilter
+        {
+            const int k_History = 5;
+            const float k_SpikeFactor = 8f;
+            const float k_SpikeFloor = 20000f;      // counts a second: a hard fling with a fine mouse stays under it, a browser's stray event goes far over
+
+            readonly float[] m_Speeds = new float[k_History];
+            readonly float[] m_Sorted = new float[k_History];
+            int m_Count, m_Next;
+            Vector2 m_LastVelocity;
+            bool m_LastWasSpike;
+
+            /// <summary>How many movements it has dropped (for the checks).</summary>
+            public int Dropped { get; private set; }
+
+            public Vector2 Filter(Vector2 delta, float dt)
+            {
+                if (dt <= 0f)
+                    return delta;
+                var velocity = delta / dt;
+                float speed = velocity.magnitude;
+                float median = Median();
+                // Only a leap that also turns back on the way she was moving: a fling from rest, or a harder one the same way, is a hand.
+                bool reversed = m_LastVelocity.sqrMagnitude > 1f && Vector2.Dot(velocity, m_LastVelocity) < 0f;
+                bool spike = !m_LastWasSpike && m_Count >= 3 && reversed && speed > k_SpikeFloor && speed > median * k_SpikeFactor;
+                m_Speeds[m_Next] = speed;
+                m_Next = (m_Next + 1) % k_History;
+                m_Count = Mathf.Min(m_Count + 1, k_History);
+                m_LastWasSpike = spike;
+                if (!spike)
+                {
+                    m_LastVelocity = velocity;
+                    return delta;
+                }
+                Dropped++;
+                return m_LastVelocity * dt;
+            }
+
+            float Median()
+            {
+                if (m_Count == 0)
+                    return 0f;
+                System.Array.Copy(m_Speeds, m_Sorted, k_History);
+                System.Array.Sort(m_Sorted, 0, k_History);
+                // The empty slots are zeros at the front while it fills.
+                return m_Sorted[k_History - 1 - (m_Count - 1) / 2];
+            }
         }
 
         static void Apply(ref InputAxis axis, float delta)
