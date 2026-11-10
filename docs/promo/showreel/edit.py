@@ -10,22 +10,25 @@ GUIDE_FONT = r'D\:/GameDev/YellowBrickRoad/Assets/_Project/Localization/Fonts/Li
 FPS = 60
 mode = sys.argv[1] if len(sys.argv) > 1 else 'preview'
 
-# Waltz grid (measured): beat 60/149.75 s, first downbeat 0.267 s into the song. The song starts 0.25 s in at the flash.
+# Waltz grid (measured): beat 60/149.75 s, first downbeat 0.267 s into the song (the song is trimmed to start 0.25 s in).
 BEAT = 60 / 149.75
 BAR = 3 * BEAT
-MUSIC_AT = 5.0                          # film time the song starts (its downbeat lands 1 frame after the cut)
-DOWN0 = MUSIC_AT + 0.267 - 0.25
+# The opening (user, 2026-11-10): no prologue, no storm wind. Dorothy in the Chapter 1 house opens the door (shot_house.cs: the door
+# starts to turn at clip frame 55) and runs out; the waltz's first downbeat lands one frame after the door moves, and the cut to the
+# FPV take comes one bar later, as she crosses the threshold.
+DOOR_OPEN = 55
+DOWN0 = (DOOR_OPEN + 1) / FPS
+MUSIC_AT = DOWN0 - (0.267 - 0.25)          # film time the trimmed song starts
 def bar(k): return round((DOWN0 + k * BAR) * FPS)   # film frame of bar k
 
 # (clip, first frame used in the clip, length in frames)
-shots = [('s1a', 0, 300), ('s1b', 8, None)]       # s1b's frame 8 is film frame 300
+shots = [('w1_house', 0, bar(1))]
 plan = [  # clip, start frame in clip, bars it lasts
     ('aerial', 0, 15), ('w1_run', 60, 4), ('c5_poppy', 0, 4), ('c5_party', 30, 5),
     ('c6_far', 0, 4), ('c6_street', 0, 3), ('c6_fountain', 0, 3), ('c7_maze', 120, 3), ('c8_throne', 0, 3), ('menu3', 0, 7),
 ]
-cuts = [300, bar(5)]                     # s1b runs to the end of bar 5
-shots[1] = ('s1b', 8, cuts[1] - 300)
-k = 5
+cuts = [bar(1)]
+k = 1
 for clip, start, bars in plan:
     a = bar(k); k += bars; b = bar(k)
     shots.append((clip, start, b - a)); cuts.append(b)
@@ -41,10 +44,8 @@ for i, (clip, start, n) in enumerate(shots):
     assert start + n <= have, f'{clip}: needs {start + n} frames, has {have}'
 g = ';'.join(chains) + ';' + ''.join(f'[v{i}]' for i in range(len(shots))) + f'concat=n={len(shots)}:v=1:a=0[cat]'
 
-# The flash: warm white, up over 4 frames to full at the cut (frame 300), down over 30.
 nin = len(shots)
-inputs += ['-f', 'lavfi', '-i', f'color=c=0xFFF6E0:s=1920x1080:r={FPS}:d={total / FPS}']
-g += f';[{nin}:v]format=rgba,geq=r=255:g=246:b=224:a=\'255*if(lt(N,296),0,if(lt(N,300),(N-295)/5,if(lt(N,330),pow(1-(N-300)/30,2),0)))\'[fl];[cat][fl]overlay=format=auto[vf]'
+g += ';[cat]null[vf]'
 
 # Typed words in the game's UI font, white, no plate; they only fade, never move.
 def text(t, size, y, a, b, fin=0.35, fout=0.3, box=False, font=None, color='white'):
@@ -58,22 +59,19 @@ words = [
 ]
 g += ';[vf]' + ','.join(words) + f",fade=t=out:st={end - 0.8}:d=0.8:color=black[vout]"
 
-# Sound: wind on the prairie, the storm rising, the door and Toto one frame after the picture, the waltz from the flash.
+# Sound: the door one frame after it moves, the waltz from the same moment. No wind, no storm (user, 2026-11-10).
 def aud(path): inputs.extend(['-i', path]); return len([x for x in inputs if x == '-i']) - 1
 
 amb = {}
-for name in ['AMB-01_prairie_breeze', 'AMB-02_wind_rising', 'SFX-11_door_open', 'SFX-07_toto_bark_c', 'MUS-C1_teddy_bear_waltz']:
+for name in ['SFX-11_door_open', 'MUS-C1_teddy_bear_waltz']:
     hit = [os.path.join(r, f) for r, _, fs in os.walk(A) for f in fs if f == name + '.ogg']
     amb[name] = aud(hit[0])
-door_t = (292 + 70 + 1) / FPS; bark_t = (292 + 175 + 1) / FPS
+door_t = (DOOR_OPEN + 1) / FPS
 parts = [
-    f"[{amb['AMB-01_prairie_breeze']}:a]atrim=0:5.2,afade=t=in:d=0.4,afade=t=out:st=4.95:d=0.25,volume=0.9[a0]",
-    f"[{amb['AMB-02_wind_rising']}:a]atrim=0:5.2,afade=t=in:d=1.5,afade=t=out:st=4.95:d=0.25,adelay=2000|2000,volume=0.8[a1]",
-    f"[{amb['SFX-11_door_open']}:a]adelay={int(door_t*1000)}|{int(door_t*1000)},volume=0.5[a2]",
-    f"[{amb['SFX-07_toto_bark_c']}:a]adelay={int(bark_t*1000)}|{int(bark_t*1000)},volume=0.35[a3]",
-    f"[{amb['MUS-C1_teddy_bear_waltz']}:a]atrim=start=0.25,asetpts=PTS-STARTPTS,afade=t=out:st={end - MUSIC_AT - 3.2}:d=3.2,adelay={int(MUSIC_AT*1000)}|{int(MUSIC_AT*1000)}[a4]",
+    f"[{amb['SFX-11_door_open']}:a]adelay={int(door_t*1000)}|{int(door_t*1000)},volume=0.6[a0]",
+    f"[{amb['MUS-C1_teddy_bear_waltz']}:a]atrim=start=0.25,asetpts=PTS-STARTPTS,afade=t=out:st={end - MUSIC_AT - 3.2}:d=3.2,adelay={int(MUSIC_AT*1000)}|{int(MUSIC_AT*1000)}[a1]",
 ]
-g += ';' + ';'.join(parts) + f";[a0][a1][a2][a3][a4]amix=inputs=5:normalize=0:duration=longest,atrim=0:{end},aresample=48000,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[aout]"
+g += ';' + ';'.join(parts) + f";[a0][a1]amix=inputs=2:normalize=0:duration=longest,atrim=0:{end},aresample=48000,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[aout]"
 
 os.makedirs(os.path.join(T, 'out'), exist_ok=True)
 out = os.path.join(T, 'out', f'showreel_{mode}' + (('_' + sys.argv[2]) if len(sys.argv) > 2 else '') + '.mp4')

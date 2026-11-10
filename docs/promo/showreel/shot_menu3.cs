@@ -19,6 +19,7 @@ System.Collections.IEnumerator Run()
     UnityEngine.Time.captureFramerate = 60;
     for (int i = 0; i < 3; i++) yield return null;
     var lang = Find("Title/Language"); if (lang != null) lang.SetActive(false);
+    var settings = Find("Title/Column/Settings"); if (settings != null) settings.SetActive(false);     // user: the Settings button goes too
     var startArt = Find("Start/Label/Lettering").GetComponent<UnityEngine.UI.RawImage>();
     var subArt = Find("Subtitle/Text/Lettering").GetComponent<UnityEngine.UI.RawImage>();
     foreach (var ll in UnityEngine.Object.FindObjectsByType<YBR.UI.LetteringLabel>(UnityEngine.FindObjectsSortMode.None)) ll.enabled = false;
