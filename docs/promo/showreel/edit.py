@@ -14,21 +14,22 @@ mode = sys.argv[1] if len(sys.argv) > 1 else 'preview'
 BEAT = 60 / 149.75
 BAR = 3 * BEAT
 # The opening (user, 2026-11-10): no prologue, no storm wind. Dorothy in the Chapter 1 house opens the door (shot_house.cs: the door
-# starts to turn at clip frame 55) and runs out; the waltz's first downbeat lands one frame after the door moves, and the cut to the
-# FPV take comes one bar later, as she crosses the threshold.
+# starts to turn at clip frame 55) and runs out; the user wants the cut when she reaches the centre of the spiral plaza (clip frame 217,
+# 0.06 m from it). So the door opens to the meadow's own sound, and the waltz's first downbeat lands on the cut to the FPV take.
 DOOR_OPEN = 55
-DOWN0 = (DOOR_OPEN + 1) / FPS
+CENTRE = 217
+DOWN0 = (CENTRE + 1) / FPS
 MUSIC_AT = DOWN0 - (0.267 - 0.25)          # film time the trimmed song starts
 def bar(k): return round((DOWN0 + k * BAR) * FPS)   # film frame of bar k
 
 # (clip, first frame used in the clip, length in frames)
-shots = [('w1_house', 0, bar(1))]
+shots = [('w1_house', 0, bar(0))]
 plan = [  # clip, start frame in clip, bars it lasts
     ('aerial', 0, 15), ('w1_run', 60, 4), ('c5_poppy', 0, 4), ('c5_party', 30, 5),
     ('c6_far', 0, 4), ('c6_street', 0, 3), ('c6_fountain', 0, 3), ('c7_maze', 120, 3), ('c8_throne', 0, 3), ('menu3', 0, 7),
 ]
-cuts = [bar(1)]
-k = 1
+cuts = [bar(0)]
+k = 0
 for clip, start, bars in plan:
     a = bar(k); k += bars; b = bar(k)
     shots.append((clip, start, b - a)); cuts.append(b)
@@ -59,19 +60,23 @@ words = [
 ]
 g += ';[vf]' + ','.join(words) + f",fade=t=out:st={end - 0.8}:d=0.8:color=black[vout]"
 
-# Sound: the door one frame after it moves, the waltz from the same moment. No wind, no storm (user, 2026-11-10).
+# Sound: the door one frame after it moves; through the open door the meadow and birds (the game's Oz ambience, AMB-10 and AMB-12,
+# which it only plays once the door is open); the waltz from the cut. No wind, no storm (user, 2026-11-10).
 def aud(path): inputs.extend(['-i', path]); return len([x for x in inputs if x == '-i']) - 1
 
 amb = {}
-for name in ['SFX-11_door_open', 'MUS-C1_teddy_bear_waltz']:
+for name in ['SFX-11_door_open', 'AMB-10_oz_meadow_loop', 'AMB-12_morning_birds_loop', 'MUS-C1_teddy_bear_waltz']:
     hit = [os.path.join(r, f) for r, _, fs in os.walk(A) for f in fs if f == name + '.ogg']
     amb[name] = aud(hit[0])
 door_t = (DOOR_OPEN + 1) / FPS
+amb_end = DOWN0 + 2.6
 parts = [
     f"[{amb['SFX-11_door_open']}:a]adelay={int(door_t*1000)}|{int(door_t*1000)},volume=0.6[a0]",
-    f"[{amb['MUS-C1_teddy_bear_waltz']}:a]atrim=start=0.25,asetpts=PTS-STARTPTS,afade=t=out:st={end - MUSIC_AT - 3.2}:d=3.2,adelay={int(MUSIC_AT*1000)}|{int(MUSIC_AT*1000)}[a1]",
+    f"[{amb['AMB-10_oz_meadow_loop']}:a]atrim=0:{amb_end - door_t},afade=t=in:d=1.0,afade=t=out:st={DOWN0 - door_t - 0.2}:d=2.6,adelay={int(door_t*1000)}|{int(door_t*1000)},volume=0.55[a1]",
+    f"[{amb['AMB-12_morning_birds_loop']}:a]atrim=0:{amb_end - door_t},afade=t=in:d=1.2,afade=t=out:st={DOWN0 - door_t - 0.2}:d=2.6,adelay={int(door_t*1000)}|{int(door_t*1000)},volume=0.45[a2]",
+    f"[{amb['MUS-C1_teddy_bear_waltz']}:a]atrim=start=0.25,asetpts=PTS-STARTPTS,afade=t=out:st={end - MUSIC_AT - 3.2}:d=3.2,adelay={int(MUSIC_AT*1000)}|{int(MUSIC_AT*1000)}[a3]",
 ]
-g += ';' + ';'.join(parts) + f";[a0][a1]amix=inputs=2:normalize=0:duration=longest,atrim=0:{end},aresample=48000,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[aout]"
+g += ';' + ';'.join(parts) + f";[a0][a1][a2][a3]amix=inputs=4:normalize=0:duration=longest,atrim=0:{end},aresample=48000,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[aout]"
 
 os.makedirs(os.path.join(T, 'out'), exist_ok=True)
 out = os.path.join(T, 'out', f'showreel_{mode}' + (('_' + sys.argv[2]) if len(sys.argv) > 2 else '') + '.mp4')

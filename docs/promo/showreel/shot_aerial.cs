@@ -68,15 +68,16 @@ System.Collections.IEnumerator Run()
     var r1 = RoadOf(1, 100f);
     HudVisible(false);
     var hud = UnityEngine.Object.FindAnyObjectByType<YBR.UI.Hud>(); hud.SetFadeInstant(0f);
-    Dress(); plr.InputEnabled = false;
+    // She keeps the Kansas dress she ran out in (the opening shot); only the Oz grade, as after the door opens.
+    grade.SetSaturation(YBR.Narrative.Ch1DoorLight.k_OzSaturation); plr.InputEnabled = true;
     door.localRotation = UnityEngine.Quaternion.Euler(0f, 100f, 0f);
-    var p = plr.transform; var cc = p.GetComponent<UnityEngine.CharacterController>(); cc.enabled = false;
-    var fol = YBR.WorldMap.WorldRig.Instance.Toto; var toto = fol.transform; fol.enabled = false;
-    var agent = toto.GetComponent<UnityEngine.AI.NavMeshAgent>(); if (agent != null) agent.enabled = false;
-    // Where 1b left them: Dorothy and Toto a few steps out on the plaza, facing up the road.
-    var home = V(0f, 0.33f, 6.9f);
-    p.SetPositionAndRotation(home, UnityEngine.Quaternion.identity);
-    toto.SetPositionAndRotation(V(-0.55f, 0f, 9.8f), UnityEngine.Quaternion.identity);
+    var p = plr.transform; var cc = p.GetComponent<UnityEngine.CharacterController>();
+    var fol = YBR.WorldMap.WorldRig.Instance.Toto; var toto = fol.transform;
+    // The opening cuts as she reaches the spiral's centre (0, 11) running: here she runs on from there up the road (W + Shift, real input),
+    // Toto after her, and the drone passes over them.
+    var startRun = V(0f, 0.33f, 11f - 2.6f);
+    Place(p, startRun, 0f);
+    Place(toto, V(-0.6f, 0.05f, 6.5f), 0f); fol.enabled = true; fol.Follow(p);
     var bodies = p.GetComponentsInChildren<UnityEngine.Renderer>(true);
     // The Scarecrow hangs on his pole until Dorothy lifts him down: hold him exactly as Chapter 2's tile put him there.
     var crow = so2.FindProperty("m_Scarecrow").objectReferenceValue as UnityEngine.Transform;
@@ -245,7 +246,24 @@ System.Collections.IEnumerator Run()
     }
 
     var cam = TakeCamera(fov[0]);
-    for (int i = 0; i < 90; i++) { Halt(); cam.transform.SetPositionAndRotation(eye[0], rot[0]); yield return null; }
+    // Steer along the road: aim 3 m ahead on the centre line, so any drift pulls her back onto the bricks.
+    float RoadYaw() { float al = r1.Locate(p.position, out float ac); return Heading(r1.PointAt(al + 3f) - p.position); }
+    // Movement is relative to the main camera, which here is the drone: pick the keys that point her along the road from its heading.
+    void Steer()
+    {
+        float d = UnityEngine.Mathf.DeltaAngle(UnityEngine.Camera.main.transform.eulerAngles.y, RoadYaw());
+        var k = new System.Collections.Generic.List<UnityEngine.InputSystem.Key> { UnityEngine.InputSystem.Key.LeftShift };
+        if (UnityEngine.Mathf.Abs(d) < 67.5f) k.Add(UnityEngine.InputSystem.Key.W); else if (UnityEngine.Mathf.Abs(d) > 112.5f) k.Add(UnityEngine.InputSystem.Key.S);
+        if (d > 22.5f && d < 157.5f) k.Add(UnityEngine.InputSystem.Key.D); else if (d < -22.5f && d > -157.5f) k.Add(UnityEngine.InputSystem.Key.A);
+        Keys(k.ToArray());
+    }
+    for (int i = 0; i < 90; i++)
+    {
+        Halt(); cam.transform.SetPositionAndRotation(eye[0], rot[0]);
+        if (i < 60) { Place(p, startRun, 0f); Keys(); } else Steer();
+        yield return null;
+    }
+    var atCut = p.position;
     bool riding = false; var log = "";
     for (int f = 0; f < N + EXTRA; f++)
     {
@@ -253,7 +271,8 @@ System.Collections.IEnumerator Run()
         cam.transform.SetPositionAndRotation(eye[f], rot[f] * UnityEngine.Quaternion.Euler(0f, 0f, roll[f]));
         // Far from the plaza: the hidden player rides under the camera, but stops short of the seam (z 180): past it the World would take
         // Chapter 2's story as skipped (its director is halted) and lift the Scarecrow off his pole.
-        if (!riding && eye[f].z > 105f) { riding = true; foreach (var r in bodies) r.enabled = false; log += "ride at " + f + " "; }
+        if (!riding && eye[f].z > 105f) { riding = true; foreach (var r in bodies) r.enabled = false; cc.enabled = false; Keys(); log += "ride at " + f + " "; }
+        if (!riding) Steer();
         if (riding) { var q = eye[f]; q.z = UnityEngine.Mathf.Min(q.z, 168f); q.y = 0.33f; p.SetPositionAndRotation(q, UnityEngine.Quaternion.identity); }
         crow.SetPositionAndRotation(crowAt, crowRot);
         Bloom(cam.transform.position, cam.transform.forward, 1f / 60f, f / 60f);
@@ -263,7 +282,7 @@ System.Collections.IEnumerator Run()
     foreach (var r in bodies) r.enabled = true;
     UnityEditor.EditorSettings.asyncShaderCompilation = asyncWas;
     foreach (var sf in fields) sf.enabled = true;
-    Finish(tileLog + crowLog + log + "crow now " + crow.position + " sEnd " + sEnd.ToString("F0") + " fork " + fork + " end eye " + eye[N - 1]);
+    Finish("at the cut she was at " + atCut + "; " + tileLog + crowLog + log + "crow now " + crow.position + " sEnd " + sEnd.ToString("F0") + " fork " + fork + " end eye " + eye[N - 1]);
 }
 host.StartCoroutine(Run());
 UnityEditor.EditorApplication.isPaused = false;

@@ -41,7 +41,12 @@ System.Collections.IEnumerator Run()
     Place(p, spot, yaw);
     for (int i = 0; i < 90; i++) { Keys(); look.SetYaw(yaw); look.SetRadius(RADIUS); Pitch(PITCH); yield return null; }
     log.Append("at door, focus " + (interactor.Current ? interactor.Current.name : "-") + "; ");
-    int openAt = -1, doorwayAt = -1;
+    // The spiral plaza's centre: the user wants the cut when she reaches it (2026-11-10).
+    UnityEngine.Vector3 centre = UnityEngine.Vector3.zero;
+    foreach (var t in UnityEngine.Object.FindObjectsByType<UnityEngine.Transform>(UnityEngine.FindObjectsSortMode.None))
+        if (t.name == "SpiralBrickPlaza" && YBR.WorldMap.ChunkRoot.Of(t)?.Chapter == 1) { var r = t.GetComponent<UnityEngine.Renderer>(); centre = r != null ? r.bounds.center : t.position; }
+    log.Append("spiral centre " + centre + "; ");
+    int openAt = -1, doorwayAt = -1, centreAt = -1; float best = 1e9f;
     for (int f = 0; f < 60 * 6; f++)
     {
         bool open = UnityEngine.Quaternion.Angle(leaf.localRotation, UnityEngine.Quaternion.identity) > 1f;
@@ -52,10 +57,12 @@ System.Collections.IEnumerator Run()
         look.SetYaw(yaw); Pitch(PITCH);
         var local = house.InverseTransformPoint(p.position);
         if (doorwayAt < 0 && openAt >= 0 && local.z < -2.9f) doorwayAt = f;
+        var flat = p.position - centre; flat.y = 0f;
+        if (doorwayAt >= 0 && flat.magnitude < best) { best = flat.magnitude; centreAt = f; }
         yield return end; if (Keep(f, every)) Grab("w1_house" + suffix, f);
-        if (doorwayAt >= 0 && f > doorwayAt + 90) break;
+        if (centreAt >= 0 && f > centreAt + 40 && flat.magnitude > best + 0.5f) break;
     }
-    Finish(log + "open " + openAt + " doorway " + doorwayAt + " (white peaks k_Rise=" + YBR.Narrative.Ch1DoorLight.k_Rise + " s after the doorway)");
+    Finish(log + "open " + openAt + " doorway " + doorwayAt + " centre " + centreAt + " (" + best.ToString("F2") + " m)" + " (white peaks k_Rise=" + YBR.Narrative.Ch1DoorLight.k_Rise + " s after the doorway)");
 }
 host.StartCoroutine(Run());
 UnityEditor.EditorApplication.isPaused = false;
