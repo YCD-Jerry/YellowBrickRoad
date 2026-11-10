@@ -31,6 +31,8 @@ namespace YBR.EditorTools
         const string k_Warmup = "Assets/_Project/Resources/WorldWarmup.asset";
         const string k_Addressables = "Assets/AddressableAssetsData";
         const string k_SceneList = "ProjectSettings/EditorBuildSettings.asset";
+        /// <summary>Only put back at the start: every build writes it (ApplySettings), and WebBuild sets what it needs again anyway.</summary>
+        const string k_PlayerSettings = "ProjectSettings/ProjectSettings.asset";
         const string k_CloneFolder = "YBR_Release";
         const string k_WebPlatform = "WebGL";
         const string k_ManifestPath = "Builds/WebStep1Notes/web_split_manifest.txt";
@@ -109,13 +111,13 @@ namespace YBR.EditorTools
         static void RequireCleanClone()
         {
             RequireClone();
-            string dirty = Git($"status --porcelain --untracked-files=no -- \"{k_Addressables}\" \"{k_Project}\" \"{k_SceneList}\"").Trim();
+            string dirty = Git($"status --porcelain --untracked-files=no -- \"{k_Addressables}\" \"{k_Project}\" \"{k_SceneList}\" \"{k_PlayerSettings}\"").Trim();
             if (dirty.Length == 0)
                 return;
             var code = dirty.Split('\n').Select(line => line.Trim().Trim('"')).Where(line => line.EndsWith(".cs") || line.EndsWith(".asmdef")).ToList();
             if (code.Count > 0)
                 throw new InvalidOperationException("The clone has changed code, which nothing here should have done:\n" + string.Join("\n", code));
-            Git($"checkout -- \"{k_Addressables}\" \"{k_Project}\" \"{k_SceneList}\"");
+            Git($"checkout -- \"{k_Addressables}\" \"{k_Project}\" \"{k_SceneList}\" \"{k_PlayerSettings}\"");
             AssetDatabase.Refresh();
             Debug.Log("[YBR] WebGroups put these back to the commit first:\n" + dirty);
         }
@@ -143,6 +145,7 @@ namespace YBR.EditorTools
             var paths = AssetDatabase.FindAssets("t:Texture2D", new[] { k_Project })
                 .Select(AssetDatabase.GUIDToAssetPath).Distinct().OrderBy(p => p, StringComparer.Ordinal).ToList();
             var changed = new List<string>();
+            var mipsOff = new List<string>();
             AssetDatabase.StartAssetEditing();
             try
             {
@@ -151,6 +154,8 @@ namespace YBR.EditorTools
                     if (AssetImporter.GetAtPath(path) is not TextureImporter importer
                         || importer.textureCompression != TextureImporterCompression.CompressedHQ)
                         continue;
+                    if (TurnMipsOffToCompress(importer))
+                        mipsOff.Add(path);
                     var web = importer.GetPlatformTextureSettings(k_WebPlatform);
                     web.overridden = true;
                     web.maxTextureSize = importer.maxTextureSize;
@@ -166,6 +171,7 @@ namespace YBR.EditorTools
                 AssetDatabase.StopAssetEditing();
             }
             report.AppendLine($"pictures set to Compressed for the web: {changed.Count}");
+            report.AppendLine($"mips turned off so they can be compressed: {mipsOff.Count}");
             if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.WebGL)
                 return;
             var formats = new Dictionary<TextureFormat, int>();
@@ -185,6 +191,27 @@ namespace YBR.EditorTools
             report.AppendLine($"still uncompressed: {uncompressed.Count}");
             foreach (var line in uncompressed)
                 report.AppendLine("  " + line);
+        }
+
+        /// <summary>
+        /// Off: the pictures stay uncompressed on the web, as before. On: mips go for the ones that only lack them (measured 2026-11-10: a picture that isn't a
+        /// power of two and has mips is never compressed, in the web build and the Windows one alike; without mips and with sides a multiple of 4 it is).
+        /// The size can't change instead: LetteringLabel, ChoiceLettering, MainMenu and the ending size themselves from the picture's width and height, and
+        /// their crops were measured on it when the scenes were built. The cost is rougher edges where a picture is drawn well below its size: look in the browser.
+        /// </summary>
+        const bool k_MipsOffToCompress = true;
+
+        static bool TurnMipsOffToCompress(TextureImporter importer)
+        {
+            if (!k_MipsOffToCompress || !importer.mipmapEnabled || importer.textureType == TextureImporterType.Sprite)
+                return false;
+            importer.GetSourceTextureWidthAndHeight(out int width, out int height);
+            bool powerOfTwo = Mathf.IsPowerOfTwo(width) && Mathf.IsPowerOfTwo(height);
+            bool fits = Mathf.Max(width, height) <= importer.maxTextureSize;      // a picture scaled down on import has other sides
+            if (powerOfTwo || !fits || width % 4 != 0 || height % 4 != 0)
+                return false;
+            importer.mipmapEnabled = false;
+            return true;
         }
 
         static void PackScenes(StringBuilder manifest)
