@@ -3882,13 +3882,18 @@ B) Edit concept/ref/ART-359/ART-359_ref_B_v1.png and keep the picture exactly as
   1. `wizofoz.cc`（全小写，中间一个点）
   2. 「雷霆俊叶」（四个字）
   3. `@leitingjunye`（全小写）（用户 2026-11-10 确认是公开的中文账号，TEAM §9）
-- 输出（透明底 PNG，真 alpha，只有字）：`concept/lettering/LT_promo_link_v1.png`、`LT_promo_name_zh_v1.png`、`LT_promo_handle_v1.png`，高 256 px，四边各留 16 px 空，宽度随字。
+- 英文版片尾（用户 2026-11-10 追加：「告诉Gpt要做 Jerry @ycdjry」）：
+  4. `Jerry`（首字母大写，其余小写）
+  5. `@ycdjry`（全小写）
+- 输出（透明底 PNG，真 alpha，只有字）：`concept/lettering/LT_promo_link_v1.png`、`LT_promo_name_zh_v1.png`、`LT_promo_handle_v1.png`、`LT_promo_name_en_v1.png`、`LT_promo_handle_en_v1.png`，高 256 px，四边各留 16 px 空，宽度随字。
 - 版式由我来排：署名和账号两行会挨得近一些，署名放在比「黄砖路之旅」稍低的位置。所以这里只要单行的字，不要排版。
 - 提示词：
 
 ```
-Three lettering images for the end card of our game's trailer, each a transparent PNG (real alpha, no background), the words alone, height 256 px with 16 px clear on every side, width following the words. Style: EXACTLY the same lettering as our menu buttons concept/ref/ART-360/ART-360_ref_style_start_en.png ("Start") for the Latin text, and concept/ref/ART-360/ART-360_ref_style_subtitle_zh.png / ART-360_ref_style_start_zh.png for the Chinese: faceted emerald-green letters with light and dark facets, a thin continuous gold outline, the same weight, wedge serifs and small curled terminals as "Start". It must look like the same letterer made all of them. Restrained: no extra swashes, no sparkles, no shadow box. They sit over a bright golden sky and green meadow (concept/ref/ART-360/ART-360_ref_endcard_now.png), so the gold outline must stay clear and continuous. Words exactly, nothing else written:
+Five lettering images for the end card of our game's trailer, each a transparent PNG (real alpha, no background), the words alone, height 256 px with 16 px clear on every side, width following the words. Style: EXACTLY the same lettering as our menu buttons concept/ref/ART-360/ART-360_ref_style_start_en.png ("Start") for the Latin text, and concept/ref/ART-360/ART-360_ref_style_subtitle_zh.png / ART-360_ref_style_start_zh.png for the Chinese: faceted emerald-green letters with light and dark facets, a thin continuous gold outline, the same weight, wedge serifs and small curled terminals as "Start". It must look like the same letterer made all of them. Restrained: no extra swashes, no sparkles, no shadow box. They sit over a bright golden sky and green meadow (concept/ref/ART-360/ART-360_ref_endcard_now.png), so the gold outline must stay clear and continuous. Words exactly, nothing else written:
 1) wizofoz.cc  (all lower case, one dot between "wizofoz" and "cc"; the dot is a clear round emerald dot with the same gold edge). Save concept/lettering/LT_promo_link_v1.png
 2) 雷霆俊叶  (four Chinese characters, one line, the same hand as 黄砖路之旅). Save concept/lettering/LT_promo_name_zh_v1.png
 3) @leitingjunye  (all lower case, the @ in the same emerald and gold). Save concept/lettering/LT_promo_handle_v1.png
+4) Jerry  (capital J, the rest lower case, the same hand as "Start"). Save concept/lettering/LT_promo_name_en_v1.png
+5) @ycdjry  (all lower case, the @ in the same emerald and gold). Save concept/lettering/LT_promo_handle_en_v1.png
 ```
