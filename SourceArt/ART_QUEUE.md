@@ -3869,3 +3869,26 @@ A) Edit concept/ref/ART-359/ART-359_ref_plate_v1.png and keep the picture exactl
 
 B) Edit concept/ref/ART-359/ART-359_ref_B_v1.png and keep the picture exactly as it is, same size 1672x941, the travellers, road, city and twilight sky unchanged. Remove all the words, the gold lines and the small star ornaments, and remove the dark glow behind the words so the sky is natural. Set the same four lines again, spelled exactly, with no ornaments of any kind. HARD LIMITS in pixels: every letter inside x 540 to 1270 and y 165 to 620; the block centred on x 905 so it clears the tree and the city. Headline on two lines ("Directing an" / "AI Game Studio"), the third line may also take two lines. Flat type: no glow, outline or shadow. Colours: headline warm cream about #FFF4DC, "AI Game Studio" yellow-brick gold about #F5C542, the other lines soft cream. Output concept/promo/ART-359_cover_B_v2.png.
 ```
+
+### [ART-360] 宣传片片尾字图：网址、署名、账号（2026-11-10，宣传片会话；用户直接要求）
+- 为什么要字图（按 11-08「普通文字不出图」的规矩说明）：用户看过片尾后的原话：「你不需要修改，直接把这个任务拿去给 ChatGPT 生成图片就好。」片尾就是游戏的标题页，这三行要和旁边的「绿野仙踪」「开始旅程」「黄砖路之旅」字图站在一起，用 UI 字体打出来的版本在亮天空上发灰，像贴上去的。
+- 用途：只用于宣传片片尾（中文版）。标题页上「开始旅程」的位置先显示网址；第三小节后网址和「黄砖路之旅」淡出，换成署名和账号两行。英文版以后另下单（用户会给英文账号）。
+- 参考：`concept/ref/ART-360/`
+  - `ART-360_ref_style_start_en.png`：英文「Start」，**网址和账号照它的字形和质感**（翡翠刻面、细金边、楔形衬线和小卷尾）。
+  - `ART-360_ref_style_subtitle_zh.png`、`ART-360_ref_style_start_zh.png`：中文「黄砖路之旅」「开始旅程」，**署名照它**。
+  - `ART-360_ref_style_title_en.png`：标题字，只看风格，不要照搬花饰的量。
+  - `ART-360_ref_endcard_now.png`：片尾现在的样子（右侧一列：绿野仙踪 / 黄砖路之旅 / 开始旅程），背景是亮金色天空和草地。
+- 文字（逐字照抄，拼写错就退回）：
+  1. `wizofoz.cc`（全小写，中间一个点）
+  2. 「雷霆俊叶」（四个字）
+  3. `@leitingjunye`（全小写）
+- 输出（透明底 PNG，真 alpha，只有字）：`concept/lettering/LT_promo_link_v1.png`、`LT_promo_name_zh_v1.png`、`LT_promo_handle_v1.png`，高 256 px，四边各留 16 px 空，宽度随字。
+- 版式由我来排：署名和账号两行会挨得近一些，署名放在比「黄砖路之旅」稍低的位置。所以这里只要单行的字，不要排版。
+- 提示词：
+
+```
+Three lettering images for the end card of our game's trailer, each a transparent PNG (real alpha, no background), the words alone, height 256 px with 16 px clear on every side, width following the words. Style: EXACTLY the same lettering as our menu buttons concept/ref/ART-360/ART-360_ref_style_start_en.png ("Start") for the Latin text, and concept/ref/ART-360/ART-360_ref_style_subtitle_zh.png / ART-360_ref_style_start_zh.png for the Chinese: faceted emerald-green letters with light and dark facets, a thin continuous gold outline, the same weight, wedge serifs and small curled terminals as "Start". It must look like the same letterer made all of them. Restrained: no extra swashes, no sparkles, no shadow box. They sit over a bright golden sky and green meadow (concept/ref/ART-360/ART-360_ref_endcard_now.png), so the gold outline must stay clear and continuous. Words exactly, nothing else written:
+1) wizofoz.cc  (all lower case, one dot between "wizofoz" and "cc"; the dot is a clear round emerald dot with the same gold edge). Save concept/lettering/LT_promo_link_v1.png
+2) 雷霆俊叶  (four Chinese characters, one line, the same hand as 黄砖路之旅). Save concept/lettering/LT_promo_name_zh_v1.png
+3) @leitingjunye  (all lower case, the @ in the same emerald and gold). Save concept/lettering/LT_promo_handle_v1.png
+```
