@@ -1,0 +1,11 @@
+tag Scarecrow in tile 2
+tag TinWoodman in tile 3
+tag Scarecrow in tile 3
+tag Scarecrow in tile 4
+tag TinWoodman in tile 4
+tag Lion in tile 4
+tag Scarecrow in tile 5
+tag TinWoodman in tile 5
+tag Lion in tile 5
+OLD rule: 600 runs, 767382 steps, runs with someone seen twice 429, party missing steps 0; first: start 2, chapter 2, before the join: Scarecrow seen 2 times (tiles 2 3; -1 is the one walking)
+NEW rule: 600 runs, 767382 steps, runs with someone seen twice 0, party missing steps 0

@@ -1,0 +1,138 @@
+// N-288 robot, read only. The real tag list of every tile (Ch1..Ch5_Tile), then the story played many times with variable steps
+// (dt 0.008-0.25 s plus jitter): tiles load and unload at random near her, companions join in their chapters, chapters end or are
+// run past (skipped), and saves start at every chapter. Every step: no role may be seen twice. Run with WorldCast.FateOf (new) and
+// with the old rule beside it, to show the old one fails. Nothing saved; World alone at the end.
+if (UnityEditor.EditorApplication.isPlaying) return "skipped: playing";
+var sb = new System.Text.StringBuilder();
+var tags = new System.Collections.Generic.List<(YBR.WorldMap.CastRole role, int tile)>();
+try
+{
+    UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/_Project/Scenes/World/World.unity");
+    for (int n = 1; n <= 5; n++)
+    {
+        var s = UnityEditor.SceneManagement.EditorSceneManager.OpenScene($"Assets/_Project/Scenes/World/Ch{n}_Tile.unity", UnityEditor.SceneManagement.OpenSceneMode.Additive);
+        foreach (var root in s.GetRootGameObjects())
+            foreach (var tag in root.GetComponentsInChildren<YBR.WorldMap.CastMember>(true))
+            {
+                tags.Add((tag.Role, n));
+                sb.AppendLine($"tag {tag.Role} in tile {n}");
+            }
+    }
+}
+finally { UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/_Project/Scenes/World/World.unity"); }
+
+var R = YBR.WorldMap.CastRole.Scarecrow;
+var joins = new System.Collections.Generic.Dictionary<int, YBR.WorldMap.CastRole> { { 2, YBR.WorldMap.CastRole.Scarecrow }, { 3, YBR.WorldMap.CastRole.TinWoodman }, { 4, YBR.WorldMap.CastRole.Lion } };
+YBR.WorldMap.WorldCast.CopyFate OldFate(YBR.WorldMap.CastRole role, int tile, int current, bool walking, bool tileDone)
+{
+    if (walking) return YBR.WorldMap.WorldCast.CopyFate.Drop;
+    foreach (var p in YBR.WorldMap.WorldCast.PartyAt(current)) if (p == role && !tileDone) return YBR.WorldMap.WorldCast.CopyFate.Adopt;
+    return YBR.WorldMap.WorldCast.CopyFate.Keep;
+}
+
+(int bad, int steps, string first, int partyMissing) Run(bool useNew, int seed)
+{
+    var rnd = new System.Random(seed);
+    // copy: role, tile, state 0 shown, 1 hidden, 2 gone; walker index per role (-1: none)
+    var copies = new System.Collections.Generic.List<(YBR.WorldMap.CastRole role, int tile, int state)>();
+    var walker = new System.Collections.Generic.Dictionary<YBR.WorldMap.CastRole, int>();
+    var loaded = new System.Collections.Generic.HashSet<int>();
+    var done = new System.Collections.Generic.HashSet<int>();
+    int start = 1 + rnd.Next(5), current = start;
+    for (int n = 1; n < start; n++) done.Add(n);
+    int bad = 0, steps = 0, missing = 0; string first = null;
+    bool Walking(YBR.WorldMap.CastRole r) => walker.ContainsKey(r);
+    void Drop(int tile, YBR.WorldMap.CastRole r)
+    {
+        for (int i = 0; i < copies.Count; i++)
+            if (copies[i].role == r && (tile < 0 || copies[i].tile == tile) && copies[i].state != 2 && !(walker.TryGetValue(r, out var w) && w == i))
+                copies[i] = (copies[i].role, copies[i].tile, 2);
+    }
+    void Adopt(int i)
+    {
+        var c = copies[i]; copies[i] = (c.role, -1, 0); walker[c.role] = i; Drop(-1, c.role);
+    }
+    void Settle(int tile)
+    {
+        for (int i = 0; i < copies.Count; i++)
+        {
+            var c = copies[i];
+            if (c.tile != tile || c.state == 2) continue;
+            var f = useNew ? YBR.WorldMap.WorldCast.FateOf(c.role, tile, current, Walking(c.role), done.Contains(tile)) : OldFate(c.role, tile, current, Walking(c.role), done.Contains(tile));
+            if (f == YBR.WorldMap.WorldCast.CopyFate.Drop) Drop(tile, c.role);
+            else if (f == YBR.WorldMap.WorldCast.CopyFate.Adopt) Adopt(i);
+            else if (f == YBR.WorldMap.WorldCast.CopyFate.Hide) copies[i] = (c.role, c.tile, 1);
+        }
+    }
+    void Load(int tile)
+    {
+        if (tile < 1 || tile > 5 || !loaded.Add(tile)) return;
+        foreach (var t in tags) if (t.tile == tile) copies.Add((t.role, tile, 0));
+        Settle(tile);
+    }
+    void Unload(int tile)
+    {
+        if (tile == current || !loaded.Remove(tile)) return;
+        for (int i = 0; i < copies.Count; i++) if (copies[i].tile == tile) copies[i] = (copies[i].role, tile, 2);
+    }
+    void Check(string when)
+    {
+        steps++;
+        foreach (YBR.WorldMap.CastRole r in System.Enum.GetValues(typeof(YBR.WorldMap.CastRole)))
+        {
+            if (r == YBR.WorldMap.CastRole.Toto) continue;
+            int seen = 0; var where = "";
+            for (int i = 0; i < copies.Count; i++)
+                if (copies[i].role == r && copies[i].state == 0 && (copies[i].tile < 0 || loaded.Contains(copies[i].tile))) { seen++; where += copies[i].tile + " "; }
+            if (seen > 1) { bad++; first ??= $"start {start}, chapter {current}, {when}: {r} seen {seen} times (tiles {where.Trim()}; -1 is the one walking)"; }
+            // Party: those the chapter starts with must walk once their chapter's tile is open.
+            foreach (var p in YBR.WorldMap.WorldCast.PartyAt(current))
+                if (p == r && loaded.Contains(current) && !Walking(r) && tags.Exists(t => t.role == r && t.tile == current)) missing++;
+        }
+    }
+    Load(current);
+    Check("boot");
+    for (; current <= 5; )
+    {
+        int c = current;
+        float t = 0f, length = 20f + (float)rnd.NextDouble() * 80f, joinAt = (float)rnd.NextDouble() * length;
+        bool skip = rnd.NextDouble() < 0.2, joined = false;
+        while (t < length)
+        {
+            float dt = 0.008f + (float)rnd.NextDouble() * 0.242f; if (rnd.NextDouble() < 0.05) dt *= 3f;
+            t += dt;
+            if (rnd.NextDouble() < 0.03) Load(c + rnd.Next(-2, 3));
+            if (rnd.NextDouble() < 0.02) Unload(c + rnd.Next(-2, 3));
+            if (!skip && !joined && t >= joinAt && joins.TryGetValue(c, out var role))
+            {
+                joined = true;
+                Load(c);
+                int i = copies.FindIndex(x => x.role == role && x.tile == c && x.state != 2);
+                if (i >= 0) Adopt(i);
+            }
+            Check(skip ? "running past" : (joined ? "after the join" : "before the join"));
+        }
+        if (c == 5) break;
+        done.Add(c);
+        current = c + 1;
+        if (skip)
+            foreach (var tile in new System.Collections.Generic.List<int>(loaded)) Settle(tile);   // WorldStreamer re-settles after a skip
+        Load(current);
+        Check("chapter begins");
+    }
+    return (bad, steps, first, missing);
+}
+foreach (bool useNew in new[] { false, true })
+{
+    int runs = 600, badRuns = 0, steps = 0, missing = 0; string first = null;
+    var perStart = new int[6];
+    for (int seed = 1; seed <= runs; seed++)
+    {
+        var r = Run(useNew, seed);
+        steps += r.steps; missing += r.partyMissing;
+        if (r.bad > 0) { badRuns++; first ??= r.first; }
+    }
+    sb.AppendLine($"{(useNew ? "NEW" : "OLD")} rule: {runs} runs, {steps} steps, runs with someone seen twice {badRuns}, party missing steps {missing}" + (first != null ? $"; first: {first}" : ""));
+}
+System.IO.File.WriteAllText("D:/GameDev/_wip/bigmap_cast/robot.txt", sb.ToString());
+return "done";
