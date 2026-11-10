@@ -13,10 +13,13 @@ namespace YBR.WorldMap
         /// <summary>The chapter asked for, else the saved one, else the first; asking again gives the default.</summary>
         public static int Consume()
         {
-            int chapter = s_Requested > 0 ? s_Requested : WorldSave.Load();
+            int chapter = Peek();
             s_Requested = 0;
-            return Mathf.Clamp(chapter, WorldLayout.First, WorldLayout.Last);
+            return chapter;
         }
+
+        /// <summary>The chapter <see cref="Consume"/> will give, without taking it (the loading screen fetches that tile before the World opens).</summary>
+        public static int Peek() => Mathf.Clamp(s_Requested > 0 ? s_Requested : WorldSave.Load(), WorldLayout.First, WorldLayout.Last);
     }
 
     /// <summary>

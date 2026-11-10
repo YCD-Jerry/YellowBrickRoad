@@ -36,33 +36,54 @@ namespace YBR.Core
             return new SceneOpening(SceneManager.LoadSceneAsync(scene));
         }
 
-        static AsyncOperationHandle s_Held;
+        /// <summary>Each scene fetched ahead, with the download that holds its packs. One download may hold several scenes (fetched together).</summary>
+        static readonly Dictionary<string, AsyncOperationHandle> s_Held = new();
         static string s_HeldFor;
 
         /// <summary>
         /// Downloads every pack these scenes need and keeps them loaded until <paramref name="owner"/> is unloaded, so a scene opened among them later
-        /// waits for nothing on the network (the big map: World and all its tiles before she takes a step). Done at once where nothing is packed.
+        /// waits for nothing on the network (the big map: World and the tile she starts in before she takes a step, then the others one by one).
+        /// Done at once where nothing is packed, and for scenes already fetched or on their way. A fetch that failed is forgotten, so asking again tries again.
         /// Addressables.DownloadDependenciesAsync loads the bundles themselves (AddressablesImpl.cs:1062, LoadAssetsAsync of IAssetBundleResource), and
         /// a later load of the same bundle takes the loaded one from ResourceManager's cache instead of fetching it again (ResourceManager.cs:342).
         /// </summary>
-        public static Fetching FetchAll(string owner, IEnumerable<string> scenes)
+        public static Fetching Fetch(string owner, params string[] scenes)
         {
-            var keys = scenes.Where(IsPacked).Cast<object>().ToList();
-            if (keys.Count == 0)
-                return new Fetching(default);
-            if (s_HeldFor == owner && s_Held.IsValid())
-                return new Fetching(s_Held);
-            LetGo();
-            s_Held = Addressables.DownloadDependenciesAsync(keys, Addressables.MergeMode.Union, false);
+            if (s_HeldFor != owner)
+                LetGo();
             s_HeldFor = owner;
-            return new Fetching(s_Held);
+            var keys = new List<string>();
+            AsyncOperationHandle already = default;
+            foreach (string scene in scenes)
+            {
+                if (!IsPacked(scene))
+                    continue;
+                if (s_Held.TryGetValue(scene, out var held) && held.IsValid())
+                    already = held;
+                else
+                    keys.Add(scene);
+            }
+            if (keys.Count == 0)
+                return new Fetching(already, null);
+            var handle = Addressables.DownloadDependenciesAsync(keys.Cast<object>().ToList(), Addressables.MergeMode.Union, false);
+            foreach (string scene in keys)
+                s_Held[scene] = handle;
+            return new Fetching(handle, keys.ToArray());
         }
+
+        /// <summary>This scene's packs are here (fetched and held, or it isn't packed at all): opening it waits for nothing on the network.</summary>
+        public static bool Fetched(string scene) =>
+            !IsPacked(scene) || s_Held.TryGetValue(scene, out var held) && held.IsValid() && held.IsDone && held.Status == AsyncOperationStatus.Succeeded;
+
+        /// <summary>The fetch under way for this scene, if any (for its progress); an empty one, done, if none.</summary>
+        public static Fetching FetchingOf(string scene) =>
+            IsPacked(scene) && s_Held.TryGetValue(scene, out var held) && held.IsValid() ? new Fetching(held, new[] { scene }) : new Fetching(default, null);
 
         /// <summary>The held packs go once their owner's scene does (a change of scene from the big map unloads World).</summary>
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Watch()
         {
-            s_Held = default;
+            s_Held.Clear();
             s_HeldFor = null;
             SceneManager.sceneUnloaded -= Unloaded;
             SceneManager.sceneUnloaded += Unloaded;
@@ -74,12 +95,22 @@ namespace YBR.Core
                 LetGo();
         }
 
-        internal static void LetGo()
+        static void LetGo()
         {
-            if (s_Held.IsValid())
-                Addressables.Release(s_Held);
-            s_Held = default;
+            foreach (var handle in s_Held.Values.Distinct().ToList())
+                if (handle.IsValid())
+                    Addressables.Release(handle);
+            s_Held.Clear();
             s_HeldFor = null;
+        }
+
+        /// <summary>A fetch that failed: every scene it held is forgotten and what it had is let go, so the next Fetch starts it again.</summary>
+        internal static void Forget(AsyncOperationHandle failed)
+        {
+            foreach (string scene in s_Held.Where(p => p.Value.Equals(failed)).Select(p => p.Key).ToList())
+                s_Held.Remove(scene);
+            if (failed.IsValid())
+                Addressables.Release(failed);
         }
 
         /// <summary>Opens this one beside the open scenes, the way SceneManager.LoadSceneAsync(scene, LoadSceneMode.Additive) does.</summary>
@@ -91,24 +122,32 @@ namespace YBR.Core
         }
     }
 
-    /// <summary>Packs on their way for <see cref="ContentGate.FetchAll"/>. Nothing to fetch: done, never failed.</summary>
+    /// <summary>Packs on their way for <see cref="ContentGate.Fetch"/>. Nothing to fetch: done, never failed.</summary>
     public readonly struct Fetching
     {
         readonly AsyncOperationHandle m_Handle;
+        readonly string[] m_Scenes;
 
-        public Fetching(AsyncOperationHandle handle) => m_Handle = handle;
+        public Fetching(AsyncOperationHandle handle, string[] scenes)
+        {
+            m_Handle = handle;
+            m_Scenes = scenes;
+        }
 
         public bool IsDone => !m_Handle.IsValid() || m_Handle.IsDone;
 
-        /// <summary>Some pack could not be had; the rest are let go too.</summary>
+        /// <summary>
+        /// Some pack could not be had. Read it once, when done: that forgets the fetch and lets its packs go (after which this reads false), so asking
+        /// <see cref="ContentGate.Fetch"/> for the same scenes again is a retry.
+        /// </summary>
         public bool Failed
         {
             get
             {
                 if (!m_Handle.IsValid() || !m_Handle.IsDone || m_Handle.Status == AsyncOperationStatus.Succeeded)
                     return false;
-                Debug.LogError($"[YBR] ContentGate: the packs for a set of scenes failed: {m_Handle.OperationException}");
-                ContentGate.LetGo();
+                Debug.LogError($"[YBR] ContentGate: the packs for {(m_Scenes != null ? string.Join(", ", m_Scenes) : "a scene")} failed: {m_Handle.OperationException}");
+                ContentGate.Forget(m_Handle);
                 return true;
             }
         }

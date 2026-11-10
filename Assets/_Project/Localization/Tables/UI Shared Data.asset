@@ -919,6 +919,10 @@ MonoBehaviour:
     m_Key: hud_map_hint
     m_Metadata:
       m_Items: []
+  - m_Id: 6535760101498880
+    m_Key: seam_downloading
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

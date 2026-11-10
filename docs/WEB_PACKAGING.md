@@ -495,6 +495,18 @@ LZ4 压缩率用这次实测：包 471/924 约 0.51，data 867/1566 约 0.55。�
 
 ---
 
+## 第三步：大地图先下所在块（用户选乙，2026-11-10，代码已放入，未构建）
+
+- 进大地图前只下 World 和她所在那块（地图选的章，否则存档章），绿线显示；失败重试 3 次（间隔 2、4 秒），都失败回地图（`LoadingScreen`）。
+- 进场后 `WorldPrefetch` 按远近在后台下其余地块，一次一个，前方优先；加载界面在或有地块正在打开时不开始新的下载。每块下完在控制台记一条 `[YBR] World: ChN_Tile fetched in the background ...`，含超过 0.1 秒的帧数。
+- 没下完的地块不打开，接缝照原逻辑关着。她离接缝 9 米内、对面没下完、剧情本会放行时，右下角用 HUD 字体显示 `seam_downloading`（「前面的路还在下载…… N%」），下完淡出、接缝打开。
+- 后台失败 3 次先放下；她走到那条接缝时再试 3 次，仍失败回地图。
+- `ContentGate.Fetch` 按场景记账，失败只忘掉那一次下载，再调就是重试。语言判断用 `GameSettings.CurrentLanguage()`，不碰 `SelectedLocale`（48173bb7）；文字表还没载入时每秒最多再问一次。
+- Windows：场景不在包里时 `Fetched` 恒为真，`WorldPrefetch` 不启动、不建 UI。
+- 上线：用户试过第三步快速包后，在克隆里用 `BuildSplit` 出 Brotli 正式包，到标题页估约 145 MB（wasm 约 11.2 + data 约 20 + 主菜单包 113.1，未测）；上传 R2 前先过 `r2_check.py`。
+
+---
+
 ## 7. 实施顺序
 
 每步在 `D:\GameDev\YBR_Release` 构建（TEAM §6 第 11 条：Sonnet，batchmode），用户在浏览器验证。写进 `Assets` 前跑 `guard.ps1`（第 12 条）。

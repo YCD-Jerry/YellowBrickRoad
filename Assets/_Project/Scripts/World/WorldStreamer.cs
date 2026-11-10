@@ -61,6 +61,21 @@ namespace YBR.WorldMap
         /// <summary>Seams wait for the story (a release build, or the switch on this streamer).</summary>
         bool Hold => m_HoldForStory || !ChapterFlow.DevFreeRoam;
 
+        /// <summary>The seam after chapter <paramref name="before"/> would open for the story (the download hint says nothing at a seam the story holds).</summary>
+        public bool StoryLetsThrough(int before) => !Hold || WorldStory.SeamOpen(before);
+
+        /// <summary>A tile is being opened now (a background fetch waits rather than compete with it).</summary>
+        public bool WakingTile => m_Waking > 0;
+
+        /// <summary>She is on the map (the first tile open, the loading screen gone).</summary>
+        public bool Booted => m_Booted;
+
+        WorldPrefetch m_Prefetch;
+        int m_Waking;
+        /// <summary>When a tile last failed to open from its pack: not asked again for a few seconds, rather than every frame.</summary>
+        readonly Dictionary<int, float> m_OpenFailedAt = new();
+        const float k_OpenAgainAfter = 5f;
+
         // The loading screen is up from the first frame, before the tile has even begun to load.
         void Awake() => LoadingScreen.Begin(this, true);
 
@@ -72,6 +87,9 @@ namespace YBR.WorldMap
             if (rig != null && rig.Hud != null)
                 rig.Hud.SetFadeInstant(1f);
             SetGates(true);
+            // The other tiles over the network, nearest first (a split web build only; the loading screen brought this one).
+            m_Prefetch = gameObject.AddComponent<WorldPrefetch>();
+            m_Prefetch.Begin(this, m_Player.transform);
 
             yield return Load(chapter);
             var chunk = ChunkRoot.ForChapter(chapter);
@@ -106,7 +124,8 @@ namespace YBR.WorldMap
             for (int n = WorldLayout.First; n <= WorldLayout.Last; n++)
             {
                 bool wanted = m_KeepAllLoaded || Wanted(n, here, m_Player.transform.position.z);
-                if (wanted && !m_Loaded.ContainsKey(n) && !m_Loading.Contains(n))
+                if (wanted && !m_Loaded.ContainsKey(n) && !m_Loading.Contains(n)
+                    && !(m_OpenFailedAt.TryGetValue(n, out float failedAt) && Time.time - failedAt < k_OpenAgainAfter))
                     StartCoroutine(Load(n));
                 bool farInto = m_Player.transform.position.z > WorldLayout.EntryWorldZ(here) + m_UnloadAfter;
                 if (!wanted && m_Loaded.ContainsKey(n) && n < here && farInto && CastAllPast(n))
@@ -295,6 +314,26 @@ namespace YBR.WorldMap
                 m_Loading.Remove(chapter);
                 yield break;
             }
+            // A split web build: not opened until its packs are here (WorldPrefetch fetches it first now, three tries, then the map). Till then
+            // it isn't Ready, so its seams stay shut. Everywhere else every tile is here and this doesn't wait.
+            bool waited = false;
+            while (!WorldPrefetch.Here(chapter))
+            {
+                m_Prefetch.Need(chapter);
+                waited = true;
+                yield return null;
+            }
+            // She may have walked on while it came: no tile she no longer wants (three at once is the peak to stay under, N-100).
+            if (waited && m_Booted && !m_KeepAllLoaded && m_Player != null)
+            {
+                float z = m_Player.transform.position.z;
+                if (!Wanted(chapter, WorldLayout.ChapterAt(z), z))
+                {
+                    m_Loading.Remove(chapter);
+                    yield break;
+                }
+            }
+            m_Waking++;
 #if UNITY_EDITOR
             // In the editor a tile needn't be in the build's scene list.
             var load = new SceneOpening(UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(WorldLayout.TilePath(chapter), new LoadSceneParameters(LoadSceneMode.Additive)));
@@ -306,16 +345,20 @@ namespace YBR.WorldMap
             {
                 Debug.LogWarning($"[YBR] World: no tile for Chapter {chapter} ({WorldLayout.TilePath(chapter)}); build it with YBR/Build/World.");
                 m_Loading.Remove(chapter);
+                m_Waking--;
                 yield break;
             }
             load.Priority = m_Booted ? 0 : 10;
             while (!load.IsDone)
                 yield return null;
+            m_Waking--;
             if (load.Failed)
             {
-                Debug.LogWarning($"[YBR] World: Chapter {chapter}'s tile could not be downloaded; its seam stays shut.");
+                // Its packs were here, so this is rare: its seam stays shut and the streamer asks again in a few seconds.
+                Debug.LogWarning($"[YBR] World: Chapter {chapter}'s tile could not be opened from its pack; its seam stays shut.");
                 m_Loading.Remove(chapter);
-                // Nothing under her feet yet: back to the map rather than stand in the void (step 3 adds a retry).
+                m_OpenFailedAt[chapter] = Time.time;
+                // Nothing under her feet yet: back to the map rather than stand in the void.
                 if (!m_Booted)
                     ChapterFlow.OpenMap();
                 yield break;

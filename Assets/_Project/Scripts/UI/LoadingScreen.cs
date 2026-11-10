@@ -22,6 +22,9 @@ namespace YBR.UI
         const float k_In = 0.25f, k_Out = 0.6f;
         /// <summary>Let go this long before it fades, so a load that hands over to the next (scene, then tile) shows no gap.</summary>
         const float k_Grace = 0.2f;
+        /// <summary>Downloads tried this many times before giving up (the commander, step 3), the waits between growing by this many seconds.</summary>
+        public const int k_Tries = 3;
+        public const float k_RetryAfter = 2f;
 
         static LoadingScreen s_Instance;
 
@@ -88,22 +91,27 @@ namespace YBR.UI
             Begin(this);
             while (m_Group.alpha < 1f)
                 yield return null;
-            // The big map comes whole before she takes a step: World and every tile, so walking never waits on the network. Nothing to fetch
-            // anywhere but a split web build.
+            // The big map: World and the tile she starts in come before she takes a step (the user chose this, TEAM section 9: 「乙：先下所在块」);
+            // the others follow in the background (WorldPrefetch). Tried three times, then back to the map. Nothing to fetch but in a split web build.
             if (scene == WorldMap.WorldLayout.WorldScene)
             {
-                var tiles = new List<string> { scene };
-                for (int chapter = WorldMap.WorldLayout.First; chapter <= WorldMap.WorldLayout.Last; chapter++)
-                    tiles.Add(WorldMap.WorldLayout.TileScene(chapter));
-                var fetching = ContentGate.FetchAll(scene, tiles);
-                while (!fetching.IsDone)
+                string tile = WorldMap.WorldLayout.TileScene(WorldMap.WorldStart.Peek());
+                bool failed = true;
+                for (int attempt = 1; attempt <= k_Tries && failed; attempt++)
                 {
-                    ShowDownload(fetching.Downloading, fetching.Percent);
-                    m_Phase = $"downloading the big map";
-                    yield return null;
+                    if (attempt > 1)
+                        yield return new WaitForSecondsRealtime(k_RetryAfter * (attempt - 1));
+                    var fetching = ContentGate.Fetch(scene, scene, tile);
+                    while (!fetching.IsDone)
+                    {
+                        ShowDownload(fetching.Downloading, fetching.Percent);
+                        m_Phase = $"downloading {scene} and {tile}";
+                        yield return null;
+                    }
+                    failed = fetching.Failed;
                 }
                 ShowDownload(false, 0f);
-                if (fetching.Failed)
+                if (failed)
                 {
                     m_Phase = "";
                     m_Loading = false;
