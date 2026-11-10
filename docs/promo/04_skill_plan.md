@@ -101,6 +101,7 @@ game-studio/
 - `references/sound.md`：免费配乐和音效的找法、登记、署名放鸣谢页。
 - `scripts/` 加：本地化表导入、Blender 无头运行的模块生成脚本骨架、资产体积检查（单文件 50 MB 上限）。
 - **防裁切（用户 2026-11-09 要放进 skill，本机已写入，没推送）：** 放到网站和帖子的图，下单写明安全区，验收看实际裁切对照图。规矩在 `references/art-pipeline.md` 第 4、6 节和 `references/shipping.md` 第 2 节，工具是 `scripts/crop_sheet.py`（来自 `SourceArt/tools/crop_sheet.py`）。重新蒸馏时保留。
+- **展示片分支（用户 2026-11-10 要加，本机已写入，没推送）：** `references/showreel.md` 加 `scripts/showreel/`，内容来自展示片会话的做法（`10_showreel_plan.md`、`docs/promo/showreel/`）：Play 里逐帧存游戏画面、拍摄路径和穿越机一镜到底、真实按键录玩法、先出样张再整段录、按音乐小节剪辑、导出后用解码的成片核验对位和私人信息。项目专用的镜头脚本没有拷，只放通用的库、一个示例镜头和工具。重新蒸馏时按展示片的最终版本再刷新一次。
 - `examples/`：一个十分钟能跑起来的最小示例工程（一块草地、一个角色、一个按 F 的互动），全部用 CC0 资产。
 - 一段 1 分钟的演示视频和一张"AI 制片厂组织图"放进 README。
 
