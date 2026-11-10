@@ -224,3 +224,12 @@ QA:      每个切点和每段首尾出静帧、总览图；1a/1b 叠图看屋�
 - **剪辑**：`LANG_CUT=en python edit.py master 6100` 出英文版，其余镜头和卡点与中文版完全一样。
 - **交付**：`D:\GameDev\_trailer\final\` 只放两个小文件：`WizardOfOz_showreel_zh.mp4`、`WizardOfOz_showreel_en.mp4`（都在 50 MB 以内，1080p60）。
 - **踩坑**：先用 `LocalizationSettings.SelectedLocale` 切英文，字图不跟着变，因为 `LetteringLabel` 看的是 `GameSettings.IsEnglish`。编辑器那晚因为第四章的全变体着色器编译检查卡了约一小时，用户关掉重开后才录。
+
+## 十四、朋友圈 29 秒版（2026-11-10 深夜）
+
+用户：「为我生成一个29秒，也就是绝对不能超过30秒的视频，中文版的，我要发微信朋友圈。不需要展示最后那个宣传页面，不需要任何宣传，只需要展示游戏本身即可。你直接剪辑就好，不用调用unity」，随后补充「署名不需要」。
+
+- 只用已有素材，`SHORT=1 python edit.py master 8000`，不开 Unity。画面上没有任何文字：没有标题页、网址、账号，也没有音乐署名。
+- 网格和长版一样（一小节 0.8 秒）：屋里开门到螺旋中心（0–4 小节）→ 穿越机前 12 小节（4–16）→ 罂粟花田（16–20）→ 四人跑来（20–24）→ 翡翠城远景（24–28）→ 城堡升墙（28–32）→ 王座厅 3 小节，音乐淡出、画面淡黑（32–35）。共 **28.43 秒**。
+- 1080p60，8 Mbps，29.7 MB，-14.7 LUFS。放在 `D:\GameDev\_trailer\wechat\绿野仙踪_朋友圈_29秒.mp4`，和中英文长版的交付文件夹分开。
+- **注意**：片子里不署名，但 *Teddy Bear Waltz*（Kevin MacLeod，CC BY 4.0）要求署名。发朋友圈时请在文字里带上一句：音乐 Teddy Bear Waltz · Kevin MacLeod (incompetech.com) · CC BY 4.0。

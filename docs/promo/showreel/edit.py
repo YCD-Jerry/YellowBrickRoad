@@ -37,6 +37,15 @@ plan = [  # clip, start frame in clip, last bar (song bar the shot ends on)
     ('c8_throne', 0, 68),
     (END, 24, 78),          # the end card; its swap (clip frame 216) lands on bar 72
 ]
+# SHORT=1: the 29-second cut for WeChat Moments (user, 2026-11-10): the game only, no title page, link or names.
+SHORT = os.environ.get('SHORT') == '1'
+if SHORT:
+    plan = [
+        ('aerial', 0, 16),          # 12 bars: up from the spiral and along Chapter 1's road
+        ('c5_poppy', 0, 20), ('c5_party', 30, 24),
+        ('c6_far', 0, 28), ('c7_maze', 128, 32),
+        ('c8_throne', 0, 35),       # 3 bars, the music fades out over it
+    ]
 cuts = [bar(CUT_BAR)]
 k = CUT_BAR
 for clip, start, last in plan:
@@ -44,7 +53,7 @@ for clip, start, last in plan:
     shots.append((clip, start, b - a)); cuts.append(b)
 total = cuts[-1]
 starts = [0] + cuts[:-1]
-print('total', total / FPS, 's; cuts at', [round(c / FPS, 2) for c in cuts]); print('music at %.3f s; menu swap at film frame %d, bar 72 at %d' % (MUSIC_AT, starts[-1] + 216 - 24, bar(72)))
+print('total', total / FPS, 's; cuts at', [round(c / FPS, 2) for c in cuts]); print('music at %.3f s' % MUSIC_AT)
 
 inputs, chains = [], []
 for i, (clip, start, n) in enumerate(shots):
@@ -62,12 +71,14 @@ def text(t, size, y, a, b, fin=0.35, fout=0.3, box=False, font=None, color='whit
     t = t.replace(':', r'\:').replace("'", "\u2019")
     al = f"if(lt(t,{a}),0,if(lt(t,{a}+{fin}),(t-{a})/{fin},if(lt(t,{b}-{fout}),1,if(lt(t,{b}),({b}-t)/{fout},0))))"
     return f"drawtext=fontfile='{font or FONT}':text='{t}':fontsize={size}:fontcolor={color}:x=(w-text_w)/2:y={y}:alpha='{al}':borderw=2:bordercolor=black@0.55:shadowcolor=black@0.5:shadowx=0:shadowy=2"
-menu_a = starts[[s[0] for s in shots].index(END)] / FPS; end = total / FPS
+end = total / FPS
+menu_a = (starts[[s[0] for s in shots].index(END)] / FPS) if not SHORT else end - 4.4   # SHORT: the credit over the last shot, small
 words = [
     # The link, the name and the handle are now the title page's own lettering (shot_menu2.cs); only the music credit is typed.
-    text('Music  Teddy Bear Waltz · Kevin MacLeod (incompetech.com) · CC BY 4.0', 24, 'h-62', menu_a + 2.0, end + 1, font=GUIDE_FONT, color='0xF5F0E0'),
+    text('Music  Teddy Bear Waltz · Kevin MacLeod (incompetech.com) · CC BY 4.0', 18 if SHORT else 24, 'h-48' if SHORT else 'h-62', menu_a + 2.0, end + 1, font=GUIDE_FONT, color='0xF5F0E0'),
 ]
-g += ';[vf]' + ','.join(words) + f",fade=t=out:st={end - 0.8}:d=0.8:color=black[vout]"
+if SHORT: words = []    # user, 2026-11-10: 「署名不需要」 - no words at all in the WeChat cut
+g += ';[vf]' + ','.join(words + [f'fade=t=out:st={end - 0.8}:d=0.8:color=black']) + '[vout]'
 
 # Sound: the door one frame after it moves; through the open door the meadow and birds (the game's Oz ambience, AMB-10 and AMB-12,
 # which it only plays once the door is open); the waltz from the cut. No wind, no storm (user, 2026-11-10).
@@ -89,7 +100,7 @@ parts = [
 g += ';' + ';'.join(parts) + f";[a0][a1][a2][a3]amix=inputs=4:normalize=0:duration=longest,atrim=0:{end},aresample=48000,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[aout]"
 
 os.makedirs(os.path.join(T, 'out'), exist_ok=True)
-out = os.path.join(T, 'out', f'showreel_{mode}' + ('_en' if LANG == 'en' else '') + (('_' + sys.argv[2]) if len(sys.argv) > 2 else '') + '.mp4')
+out = os.path.join(T, 'out', f'showreel_{mode}' + ('_short' if SHORT else '') + ('_en' if LANG == 'en' else '') + (('_' + sys.argv[2]) if len(sys.argv) > 2 else '') + '.mp4')
 tags = ['-map_metadata', '-1', '-map_chapters', '-1', '-fflags', '+bitexact', '-flags:v', '+bitexact', '-flags:a', '+bitexact', '-metadata', 'title=', '-metadata', 'encoder=']
 col = ['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'iec61966-2-1', '-color_range', 'tv']
 common = ['ffmpeg', '-y', '-v', 'error'] + inputs + ['-filter_complex', g, '-map', '[vout]', '-map', '[aout]', '-r', str(FPS)]
