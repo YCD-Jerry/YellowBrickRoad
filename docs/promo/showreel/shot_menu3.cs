@@ -33,12 +33,12 @@ System.Collections.IEnumerator Run()
     float startH = startArt.rectTransform.rect.height, subH = subArt.rectTransform.rect.height, scale = startArt.rectTransform.lossyScale.y;
     var sp = startArt.rectTransform.position; var bp = subArt.rectTransform.position;
     startArt.enabled = false;
-    var link = Art(startArt, Load("LT_promo_link_v1.png"), startH * LINKSCALE, sp.x, sp.y);
+    var link = Art(startArt, Load("LT_promo_link_v2.png"), startH * LINKSCALE, sp.x, sp.y);
     // The name a little below where the subtitle stood, the handle close under it.
     float nameH = subH * NAMESCALE, handleH = subH * HANDLESCALE;
     float nameY = bp.y - NAMEDROP * scale;
-    var name = Art(subArt, Load("LT_promo_name_zh_v1.png"), nameH, bp.x, nameY);
-    var handle = Art(subArt, Load("LT_promo_handle_v1.png"), handleH, bp.x, nameY - (nameH + handleH) * 0.5f * scale - GAP * scale);
+    var name = Art(subArt, Load("LT_promo_name_zh_v2.png"), nameH, bp.x, nameY);
+    var handle = Art(subArt, Load("LT_promo_handle_v2.png"), handleH, bp.x, nameY - (nameH + handleH) * 0.5f * scale - GAP * scale);
     void Alpha(UnityEngine.UI.Graphic g, float a) { var col = g.color; col.a = a; g.color = col; }
     const int SWAP = SWAPFRAME;            // on a bar of the waltz (3 bars into the card)
     for (int f = 0; f < 60 * 9; f++)
