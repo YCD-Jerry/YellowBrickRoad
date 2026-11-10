@@ -197,6 +197,7 @@ namespace YBR.Core
                 return;
             MapOverlayOpen = true;
             OverlayAchievements = achievements;
+            UiCue.Play(UiCue.MapOpen);     // two soft notes rising
             string here = SceneManager.GetActiveScene().name;
             int index = System.Array.IndexOf(Scenes, here);
             OverlayChapter = here == WorldLayout.WorldScene ? WorldStory.Current : Mathf.Max(index, 0);
@@ -210,6 +211,7 @@ namespace YBR.Core
             if (!MapOverlayOpen)
                 return;
             MapOverlayOpen = false;
+            UiCue.Play(UiCue.MapClose);     // the same two falling
             var menu = SceneManager.GetSceneByName(MenuScene);
             if (menu.IsValid() && menu.isLoaded)
                 SceneManager.UnloadSceneAsync(menu);
