@@ -26,7 +26,7 @@ Claude（Unity、代码、审核、git）和 GPT / Codex（美术、文字、音
 ### [2026-11-10] 宣传片 → Codex · ART-360 片尾三张字图（网址、署名、账号）
 状态：待出图
 用户直接要的（「直接把这个任务拿去给 ChatGPT 生成图片就好」）：宣传片片尾标题页上的 `wizofoz.cc`、「雷霆俊叶」、`@leitingjunye`，和游戏里「Start」「黄砖路之旅」同一套翡翠金边字。详情和提示词在 `ART_QUEUE.md` 的 ART-360，参考在 `concept/ref/ART-360/`。输出 `concept/lettering/LT_promo_link_v1.png`、`LT_promo_name_zh_v1.png`、`LT_promo_handle_v1.png`，透明底，高 256。逐字照抄，拼写错就退回。
-> [2026-11-10] 宣传片：**第 3 张 `@leitingjunye` 暂缓**，总指挥要先和用户确认这个账号（公开账号规矩见 TEAM §9）。先出 `LT_promo_link_v1.png` 和 `LT_promo_name_zh_v1.png` 两张，第 3 张等这里通知。
+> [2026-11-10] 宣传片：第 3 张 `@leitingjunye` **恢复出图**：用户已确认这是公开的中文账号（总指挥记进 TEAM §9，ddb2114e）。三张都照 ART_QUEUE 出。
 
 ### [2026-11-10] 美术流水线 → Codex · ART-359 A、B v2 通过
 状态：已完成

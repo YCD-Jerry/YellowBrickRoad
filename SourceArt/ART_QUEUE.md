@@ -3881,7 +3881,7 @@ B) Edit concept/ref/ART-359/ART-359_ref_B_v1.png and keep the picture exactly as
 - 文字（逐字照抄，拼写错就退回）：
   1. `wizofoz.cc`（全小写，中间一个点）
   2. 「雷霆俊叶」（四个字）
-  3. `@leitingjunye`（全小写）——**暂缓**（2026-11-10 总指挥：公开账号要先和用户确认；用户原话里写的是这个账号）。先只出 1、2。
+  3. `@leitingjunye`（全小写）（用户 2026-11-10 确认是公开的中文账号，TEAM §9）
 - 输出（透明底 PNG，真 alpha，只有字）：`concept/lettering/LT_promo_link_v1.png`、`LT_promo_name_zh_v1.png`、`LT_promo_handle_v1.png`，高 256 px，四边各留 16 px 空，宽度随字。
 - 版式由我来排：署名和账号两行会挨得近一些，署名放在比「黄砖路之旅」稍低的位置。所以这里只要单行的字，不要排版。
 - 提示词：
