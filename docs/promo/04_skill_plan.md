@@ -102,6 +102,7 @@ game-studio/
 - `scripts/` 加：本地化表导入、Blender 无头运行的模块生成脚本骨架、资产体积检查（单文件 50 MB 上限）。
 - **防裁切（用户 2026-11-09 要放进 skill，本机已写入，没推送）：** 放到网站和帖子的图，下单写明安全区，验收看实际裁切对照图。规矩在 `references/art-pipeline.md` 第 4、6 节和 `references/shipping.md` 第 2 节，工具是 `scripts/crop_sheet.py`（来自 `SourceArt/tools/crop_sheet.py`）。重新蒸馏时保留。
 - **展示片分支（用户 2026-11-10 要加，本机已写入，没推送）：** `references/showreel.md` 加 `scripts/showreel/`，内容来自展示片会话的做法（`10_showreel_plan.md`、`docs/promo/showreel/`）：Play 里逐帧存游戏画面、拍摄路径和穿越机一镜到底、真实按键录玩法、先出样张再整段录、按音乐小节剪辑、导出后用解码的成片核验对位和私人信息。项目专用的镜头脚本没有拷，只放通用的库、一个示例镜头和工具。重新蒸馏时按展示片的最终版本再刷新一次。
+- **生成器的资产和场景一起提交、出包前查断引用（用户 2026-11-11 点名要放进 skill：「这个经验特别重要」）：** N-287 的经验。场景生成器每次重建都会重写网格、材质等 `.asset`，子对象的 fileID 全部换新；只提交场景、不提交 `.asset`，从 git 出的包里网格就是空的（第四章的沟变成一块平的绿色、脚下的砖消失），编辑器读的是本机文件，看不出来。两个场景共用一个生成的资产，重建一个就会断另一个（第六、八章的远林和喷泉）。做法写进 `pitfalls.md`（放在最前面几条），`scripts/` 加 `refcheck.py`（来自 `tools/refcheck/refcheck.py`：查所有已提交场景的引用在资产里是否存在，`--work` 查磁盘），`SceneBuilderTemplate.cs` 里的网格保存改用「同名网格原地覆写、编号不变」（来自 `Scripts/Editor/GeneratedMeshAsset.cs`），出包清单第一步就是跑 refcheck。规矩原文见 TEAM.md 第 6 节第 16 条。重新蒸馏时保留。
 - `examples/`：一个十分钟能跑起来的最小示例工程（一块草地、一个角色、一个按 F 的互动），全部用 CC0 资产。
 - 一段 1 分钟的演示视频和一张"AI 制片厂组织图"放进 README。
 
