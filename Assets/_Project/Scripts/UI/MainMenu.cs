@@ -220,8 +220,11 @@ namespace YBR.UI
                 if (IsOpen(i))
                     newest = i;
             Select(newest);
-            // The pause menu's Map opens the map itself, not the title (the user, 2026-10-28).
-            Show(ChapterFlow.TakeOpenMap() || s_TitleSeen ? m_Map : m_Title);
+            // Back from the balloon: the achievements page it was started from. The pause menu's Map opens the map itself, not the title (the user, 2026-10-28).
+            bool fromRide = ChapterFlow.TakeOpenAchievements() && m_Achievements != null;
+            if (fromRide)
+                RefreshAchievements();
+            Show(fromRide ? m_Achievements : ChapterFlow.TakeOpenMap() || s_TitleSeen ? m_Map : m_Title);
             s_TitleSeen = true;
             if (m_Music != null && m_Music.clip != null)
             {
@@ -376,6 +379,159 @@ namespace YBR.UI
                 bool has = Emeralds.IsFound(Emeralds.Hidden[i]);
                 row.GetChild(i).GetComponent<CanvasGroup>().alpha = has ? 1f : 0.2f;
             }
+            ShowBalloon(page, grid);
+        }
+
+        // ---- The balloon (docs/design/balloon_ride.md): every emerald, then a ride over the big map ----
+
+        /// <summary>Set once the button has turned from "？？？" into its words, so that is seen only the first time (erased with the progress).</summary>
+        public const string BalloonShownKey = "ybr.balloon.shown";
+
+        /// <summary>Under the stones, centred on them, this far below their line (px).</summary>
+        const float k_BalloonBelowStones = 62f;
+        const float k_BalloonReveal = 0.6f;
+
+        CanvasGroup m_BalloonLocked, m_BalloonOpen;
+        LocalizedTMP m_BalloonLeft;
+        Coroutine m_BalloonRevealing;
+
+        /// <summary>
+        /// The balloon's word under the stones (the user, 2026-11-11): until every emerald is had, big question marks and how many are still to
+        /// find, not a button; then the words, which take her up (「揭开成字」: the marks give way to them, the first time with a slow cross-fade).
+        /// Words only, swelling a little under the pointer (HoverGrow), as every button here. Not on the page over a chapter (N), which would
+        /// mean leaving the chapter. Made here, so the menu needn't be rebuilt.
+        /// </summary>
+        void ShowBalloon(Transform page, MenuAchievementsGrid grid)
+        {
+            var holder = page.Find("Balloon") as RectTransform;
+            if (m_Overlay)
+            {
+                if (holder != null)
+                    holder.gameObject.SetActive(false);
+                return;
+            }
+            if (holder == null)
+                holder = MakeBalloon(page);
+            if (holder == null)
+                return;
+            holder.gameObject.SetActive(true);
+            holder.anchoredPosition = new Vector2(0f, -(grid.stonesY + k_BalloonBelowStones));
+            int left = Emeralds.StillToFind;
+            m_BalloonLeft.Set(Loc.Get(Loc.UI, "balloon_left"), s => string.Format(s, left));
+            bool open = left == 0 || GameSettings.DeveloperMode;
+            if (m_BalloonRevealing != null)
+                StopCoroutine(m_BalloonRevealing);
+            m_BalloonRevealing = null;
+            bool firstTime = open && left == 0 && PlayerPrefs.GetInt(BalloonShownKey, 0) == 0;
+            m_BalloonOpen.interactable = m_BalloonOpen.blocksRaycasts = open;
+            if (firstTime)
+            {
+                m_BalloonLocked.alpha = 1f;
+                m_BalloonOpen.alpha = 0f;
+                m_BalloonRevealing = StartCoroutine(RevealBalloon());
+                return;
+            }
+            m_BalloonLocked.alpha = open ? 0f : 1f;
+            m_BalloonOpen.alpha = open ? 1f : 0f;
+        }
+
+        IEnumerator RevealBalloon()
+        {
+            yield return new WaitForSecondsRealtime(0.5f);
+            for (float t = 0f; t < k_BalloonReveal; t += Time.unscaledDeltaTime)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, t / k_BalloonReveal);
+                m_BalloonLocked.alpha = 1f - k;
+                m_BalloonOpen.alpha = k;
+                yield return null;
+            }
+            m_BalloonLocked.alpha = 0f;
+            m_BalloonOpen.alpha = 1f;
+            PlayerPrefs.SetInt(BalloonShownKey, 1);
+            PlayerPrefs.Save();
+            m_BalloonRevealing = null;
+        }
+
+        RectTransform MakeBalloon(Transform page)
+        {
+            if (m_AchievementCount == null)
+                return null;
+            var font = m_AchievementCount.Text.font;
+            var gold = m_AchievementCount.Text.color;
+            var warm = new Color(0.97f, 0.93f, 0.85f);
+            var holder = new GameObject("Balloon", typeof(RectTransform)).GetComponent<RectTransform>();
+            holder.SetParent(page, false);
+            holder.anchorMin = holder.anchorMax = new Vector2(0.5f, 1f);
+            holder.pivot = new Vector2(0.5f, 0.5f);
+            holder.sizeDelta = new Vector2(900f, 64f);
+
+            // Not yet: "？？？" and, beside it, how many are left, centred together on the stones' middle.
+            var locked = new GameObject("Locked", typeof(RectTransform), typeof(CanvasGroup), typeof(HorizontalLayoutGroup)).GetComponent<RectTransform>();
+            locked.SetParent(holder, false);
+            Stretch(locked);
+            var layout = locked.GetComponent<HorizontalLayoutGroup>();
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.spacing = 24f;
+            layout.childControlWidth = layout.childControlHeight = true;
+            layout.childForceExpandWidth = layout.childForceExpandHeight = false;
+            m_BalloonLocked = locked.GetComponent<CanvasGroup>();
+            m_BalloonLocked.blocksRaycasts = m_BalloonLocked.interactable = false;
+            var marks = Word(locked, "Marks", font, 46f, new Color(warm.r, warm.g, warm.b, 0.62f));
+            marks.Set(Loc.Get(Loc.UI, "balloon_secret"));
+            m_BalloonLeft = Word(locked, "Left", font, 26f, new Color(gold.r, gold.g, gold.b, 0.8f));
+
+            // Every one: the words, a button.
+            var open = new GameObject("Ride", typeof(RectTransform), typeof(CanvasGroup)).GetComponent<RectTransform>();
+            open.SetParent(holder, false);
+            open.anchorMin = open.anchorMax = open.pivot = new Vector2(0.5f, 0.5f);
+            open.sizeDelta = new Vector2(420f, 64f);
+            m_BalloonOpen = open.GetComponent<CanvasGroup>();
+            var words = Word(open, "Text", font, 42f, warm);
+            Stretch((RectTransform)words.transform);
+            words.Text.alignment = TextAlignmentOptions.Center;
+            words.Text.raycastTarget = true;
+            words.Set(Loc.Get(Loc.UI, "balloon_ride"));
+            var button = open.gameObject.AddComponent<Button>();
+            button.targetGraphic = words.Text;
+            button.transition = Selectable.Transition.None;
+            open.gameObject.AddComponent<HoverGrow>();
+            button.onClick.AddListener(() =>
+            {
+                if (m_Leaving || m_BalloonOpen.alpha < 0.5f)
+                    return;
+                PlayClick();
+                StartCoroutine(LeaveForRide());
+            });
+            return holder;
+        }
+
+        static void Stretch(RectTransform rect)
+        {
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+        }
+
+        static LocalizedTMP Word(Transform parent, string name, TMP_FontAsset font, float size, Color color)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));
+            go.transform.SetParent(parent, false);
+            var text = go.GetComponent<TextMeshProUGUI>();
+            text.font = font;
+            text.fontSize = size;
+            text.color = color;
+            text.alignment = TextAlignmentOptions.Midline;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.raycastTarget = false;
+            return go.AddComponent<LocalizedTMP>();
+        }
+
+        IEnumerator LeaveForRide()
+        {
+            m_Leaving = true;
+            m_Fade.blocksRaycasts = true;
+            yield return Fade(m_Fade, 1f, 1f);
+            ChapterFlow.OpenRide();
         }
 
         /// <summary>The ✕ in the top-right corner (N-181): where the Back lettering was. It uses the page's own font, and × if that has no ✕.</summary>

@@ -38,6 +38,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/Ch8_HomeAgain.unity
     guid: ed097c6b6092a0d4cbf077c870648448
+  - enabled: 1
+    path: Assets/_Project/Scenes/World/BalloonRide.unity
+    guid: 39cc8b225f405eb49a37a18aed15b6e8
   m_configObjects:
     com.unity.addressableassets: {fileID: 11400000, guid: e38ae0908285be2479924af84f3a3c42, type: 2}
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}

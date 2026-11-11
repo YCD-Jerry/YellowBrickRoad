@@ -927,6 +927,26 @@ MonoBehaviour:
     m_Key: key_act_stepskip
     m_Metadata:
       m_Items: []
+  - m_Id: 6883306829242368
+    m_Key: balloon_secret
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6883307026374656
+    m_Key: balloon_left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6883307026374657
+    m_Key: balloon_ride
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6883307026374658
+    m_Key: balloon_intro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6883307026374659
+    m_Key: balloon_outro
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

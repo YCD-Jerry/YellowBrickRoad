@@ -83,7 +83,9 @@ namespace YBR.WorldMap
         {
             var rig = WorldRig.Instance;
             int chapter = WorldStart.Consume();
-            WorldStory.Reset(chapter);
+            // The balloon (ChapterFlow.Riding): every chapter as its story left it, so no director plays and none is waited for.
+            bool riding = ChapterFlow.Riding;
+            WorldStory.Reset(riding ? WorldLayout.Last + 1 : chapter);
             if (rig != null && rig.Hud != null)
                 rig.Hud.SetFadeInstant(1f);
             SetGates(true);
@@ -95,10 +97,12 @@ namespace YBR.WorldMap
             var chunk = ChunkRoot.ForChapter(chapter);
             for (float t = 0f; chunk != null && !chunk.Ready && t < 30f; t += Time.unscaledDeltaTime)
                 yield return null;
-            if (chunk != null)
+            if (chunk != null && !riding)
                 PlaceCast(chunk);
             Dress(chapter);
             SkipIdleChapters();
+            if (riding)
+                yield return OpenRide();
 
             // A chapter with a working director opens itself (black, title, fade in); otherwise open the picture here.
             var atmosphere = FindAnyObjectByType<WorldAtmosphere>();
@@ -116,10 +120,61 @@ namespace YBR.WorldMap
             LoadingScreen.End(this);
         }
 
+        /// <summary>
+        /// The ride's own scene on top of the World (the balloon, the land past the tiles' edges, its director), held until Dorothy is in the
+        /// basket so the loading screen lifts on the ride. Not there: back to the menu rather than leave her standing in the World.
+        /// </summary>
+        IEnumerator OpenRide()
+        {
+#if UNITY_EDITOR
+            var load = new SceneOpening(UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(
+                $"{WorldLayout.Folder}/{ChapterFlow.RideScene}.unity", new LoadSceneParameters(LoadSceneMode.Additive)));
+#else
+            var load = ContentGate.OpenAdditive(ChapterFlow.RideScene);
+#endif
+            if (!load.Started)
+            {
+                Debug.LogWarning("[YBR] World: no balloon ride scene; build it with YBR/Build/Balloon Ride.");
+                ChapterFlow.EndRide();
+                yield break;
+            }
+            while (!load.IsDone)
+                yield return null;
+            for (float t = 0f; t < 10f && (BalloonRideDirector.Instance == null || !BalloonRideDirector.Instance.Ready); t += Time.unscaledDeltaTime)
+                yield return null;
+            if (load.Failed || BalloonRideDirector.Instance == null)
+                ChapterFlow.EndRide();
+        }
+
+        /// <summary>
+        /// The tiles during a ride: all five where every tile is on the machine (the view from up there reaches far down the road); in a web build,
+        /// where they come over the network and memory is shorter, the one under the balloon and one each side, either way along the road.
+        /// No seams, no story, no one following on foot.
+        /// </summary>
+        void UpdateRide()
+        {
+            int here = WorldLayout.ChapterAt(m_Player.transform.position.z);
+            bool web = Application.platform == RuntimePlatform.WebGLPlayer;
+            for (int n = WorldLayout.First; n <= WorldLayout.Last; n++)
+            {
+                bool wanted = !web || m_KeepAllLoaded || Mathf.Abs(n - here) <= 1;
+                if (wanted && !m_Loaded.ContainsKey(n) && !m_Loading.Contains(n) && m_Releasing == 0
+                    && !(m_OpenFailedAt.TryGetValue(n, out float failedAt) && Time.time - failedAt < k_OpenAgainAfter))
+                    StartCoroutine(Load(n));
+                if (!wanted && m_Loaded.ContainsKey(n))
+                    Unload(n);
+            }
+        }
+
         void Update()
         {
             if (!m_Booted || m_Player == null)
                 return;
+            if (ChapterFlow.Riding)
+            {
+                UpdateRide();
+                return;
+            }
             int here = WorldLayout.ChapterAt(m_Player.transform.position.z);
             for (int n = WorldLayout.First; n <= WorldLayout.Last; n++)
             {
@@ -324,7 +379,7 @@ namespace YBR.WorldMap
                 yield return null;
             }
             // She may have walked on while it came: no tile she no longer wants (three at once is the peak to stay under, N-100).
-            if (waited && m_Booted && !m_KeepAllLoaded && m_Player != null)
+            if (waited && m_Booted && !m_KeepAllLoaded && !ChapterFlow.Riding && m_Player != null)
             {
                 float z = m_Player.transform.position.z;
                 if (!Wanted(chapter, WorldLayout.ChapterAt(z), z))

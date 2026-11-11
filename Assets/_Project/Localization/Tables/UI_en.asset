@@ -945,6 +945,26 @@ MonoBehaviour:
     m_Localized: Skip the Step
     m_Metadata:
       m_Items: []
+  - m_Id: 6883306829242368
+    m_Localized: ???
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6883307026374656
+    m_Localized: '{0} more emeralds to find'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6883307026374657
+    m_Localized: Ride the Balloon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6883307026374658
+    m_Localized: "If only she had caught the balloon that day\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6883307026374659
+    m_Localized: From up here, the road she walked looks so long.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

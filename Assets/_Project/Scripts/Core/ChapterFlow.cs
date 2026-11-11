@@ -27,7 +27,16 @@ namespace YBR.Core
 
         const string k_FreeRoam = "ybr.dev.freeRoam";
 
-        static bool s_OpenMap;
+        static bool s_OpenMap, s_OpenAchievements;
+
+        /// <summary>
+        /// The balloon over the big map is under way (the reward for every emerald, docs/design/balloon_ride.md): the World opens for it and not
+        /// for the story. Set by <see cref="OpenRide"/>, cleared by anything else that loads a scene.
+        /// </summary>
+        public static bool Riding { get; private set; }
+
+        /// <summary>The scene the WorldStreamer opens on top of the World for a ride (BalloonRideBuilder).</summary>
+        public const string RideScene = "BalloonRide";
 
         /// <summary>The journey map is open over a chapter (M in play): the chapter waits underneath, frozen.</summary>
         public static bool MapOverlayOpen { get; private set; }
@@ -41,8 +50,37 @@ namespace YBR.Core
         static void ResetStatics()
         {
             s_OpenMap = false;
+            s_OpenAchievements = false;
+            Riding = false;
             MapOverlayOpen = false;
             MapOverlayClosed = null;
+        }
+
+        /// <summary>
+        /// Into the balloon (the achievements page's button, once every emerald is had): the World, opened at the last chapter on the map,
+        /// where the way begins, with the ride on top. Saves nothing: the story's place on the map stays as it was.
+        /// </summary>
+        public static void OpenRide()
+        {
+            Load($"{WorldLayout.WorldScene}#{WorldLayout.Last}");
+            Riding = true;
+        }
+
+        /// <summary>The ride is over (its end, or O): back to the achievements page it was started from.</summary>
+        public static void EndRide()
+        {
+            Riding = false;
+            s_OpenAchievements = true;
+            WorldWarmup.Release();
+            LoadingScreen.LoadScene(MenuScene);
+        }
+
+        /// <summary>The main menu asks once whether to open on the achievements page (after a ride).</summary>
+        public static bool TakeOpenAchievements()
+        {
+            bool open = s_OpenAchievements;
+            s_OpenAchievements = false;
+            return open;
         }
 
         // Started straight in a chapter (from the editor, or a test build): that is playing too.
@@ -106,6 +144,7 @@ namespace YBR.Core
         {
             // From the map over a frozen chapter, or the pause menu: the next scene starts unfrozen.
             MapOverlayOpen = false;
+            Riding = false;
             Time.timeScale = 1f;
             GamePause.IsPaused = false;
             AudioListener.pause = false;
@@ -160,6 +199,7 @@ namespace YBR.Core
             PlayerPrefs.DeleteKey(k_Played);
             PlayerPrefs.DeleteKey("ybr.hint.lock");
             PlayerPrefs.DeleteKey(k_MapHint);
+            PlayerPrefs.DeleteKey(MainMenu.BalloonShownKey);
             PlayerPrefs.Save();
         }
 
@@ -181,6 +221,12 @@ namespace YBR.Core
         /// <summary>The journey map itself (not the title page).</summary>
         public static void OpenMap()
         {
+            // The pause menu's Map during a ride: back to the achievements page the ride was started from.
+            if (Riding)
+            {
+                EndRide();
+                return;
+            }
             s_OpenMap = true;
             WorldWarmup.Release();
             LoadingScreen.LoadScene(MenuScene);

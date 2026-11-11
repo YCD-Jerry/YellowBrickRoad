@@ -235,3 +235,9 @@ set_credits	致谢	Credits
 credits_back	按任意键或 Esc 回到设置	Press any key or Esc to go back to Settings
 hud_map_hint	按 [Map] 打开大地图	Press [Map] to open the map
 key_act_stepskip	跳过这一步	Skip the Step
+# The balloon over the big map, the reward for every emerald (docs/design/balloon_ride.md)
+balloon_secret	？？？	???
+balloon_left	还差 {0} 颗翡翠	{0} more emeralds to find
+balloon_ride	乘上气球	Ride the Balloon
+balloon_intro	如果那天，她赶上了那只气球……	If only she had caught the balloon that day…
+balloon_outro	原来从天上看，走过的路有这么长。	From up here, the road she walked looks so long.

@@ -89,6 +89,29 @@ namespace YBR.Core
             return true;
         }
 
+        /// <summary>
+        /// How many are still to be had for the balloon (the user, 2026-11-11: 「所有大世界的翡翠加上所有的成就」): every stone hidden in the world
+        /// and every achievement's, counted id by id, since an old save may hold a dropped achievement's stone (bread_carried) that Count includes.
+        /// </summary>
+        public static int StillToFind
+        {
+            get
+            {
+                EnsureLoaded();
+                int missing = 0;
+                foreach (var id in Hidden)
+                    if (!s_Found.Contains(id))
+                        missing++;
+                foreach (var entry in Achievements.All)
+                    if (!s_Claimed.Contains(entry.Id))
+                        missing++;
+                return missing;
+            }
+        }
+
+        /// <summary>Every emerald there is: the balloon's button opens.</summary>
+        public static bool AllFound => StillToFind == 0;
+
         /// <summary>Erase Data (ChapterFlow.EraseProgress).</summary>
         public static void Forget()
         {

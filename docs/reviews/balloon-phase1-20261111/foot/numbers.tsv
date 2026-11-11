@@ -1,0 +1,6 @@
+shot	chapter	height_m	view	render_ms_median	renderers_in_view	tris_in_view_k
+ch5_eye_ahead	5	2	eye	28.1	10261	18908
+ch4_eye_ahead	4	2	eye	39.0	10215	20175
+ch3_eye_ahead	3	2	eye	34.7	8237	16287
+ch2_eye_ahead	2	2	eye	30.7	4795	8447
+ch1_eye_ahead	1	2	eye	24.7	2819	3565

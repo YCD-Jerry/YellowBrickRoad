@@ -280,3 +280,25 @@
 ## 暂停（2026-11-11，用户）
 
 用户原话：「我先把这个做气球我先停了，因为我感觉这个工作量会有点大。」第 1 阶段做到一半就停了。已经放进 Assets 的改动没有提交，总指挥已把它们挪出工程，备份在 `D:\GameDev\_wip\balloon_paused\`：`balloon_tracked.patch` 是 ChapterFlow、Emeralds、MenuBuilder、MainMenu、WorldStreamer 的改动，`full\` 里是这五个文件的完整副本，另有 BalloonRideBuilder、BalloonRideDirector、BalloonRideWoods 三个新文件和 BalloonRide_Land.asset。工程已恢复到 HEAD，编译 0 错误。以后接着做时，从这份备份开始，先对最新的 HEAD 重新合并。`_wip` 不进 git，备份只存在这台机器上。
+
+**恢复（2026-11-11 下午，用户在气球会话里说「你继续吧」）：** 第 1 阶段从 `D:\GameDev\_wip\balloon\` 重新放回工程，三方对过 HEAD，这几个文件之间没有别人的提交。
+
+## 8. 第 1 阶段做成什么样（2026-11-11）
+
+截图、帧时间、固定时间采样和视频在 `docs/reviews/balloon-phase1-20261111/README.md`。没有进 Play，没有试玩。
+
+| 文件 | 改了什么 |
+|---|---|
+| `Scripts/World/BalloonRideDirector.cs`（新） | 乘坐的全过程：多萝西抱着托托站进篮子，走路、F 之外的控制关掉，镜头照旧由玩家转；沿航线飞，按住 W、Shift 或右键加速；前面的地块没加载好时风会停下来；O 或 E 跳到结尾；结尾升高、一句字、变黑、回成就页；开头和结尾的字用 HUD 的字体排，写在 UI.tsv |
+| `Scripts/World/BalloonRideWoods.cs`（新） | 地块外那一圈的树，用森林现成的远景模型批量画（GPU instancing），按 192 米一块剔除 |
+| `Scripts/Editor/BalloonRideBuilder.cs`（新） | 菜单 `YBR/Build/Balloon Ride`：从大地图和五块地量出航线和地块边缘，生成气球场景和地块外那一圈；网格原地写入（N-287） |
+| `Scripts/World/WorldStreamer.cs` | 只在 `ChapterFlow.Riding` 时：所有章算已完成（不放剧情），叠加打开气球场景；Windows 五块地都留，网页只留气球下面和前后各一块，两个方向都放 |
+| `Scripts/Core/ChapterFlow.cs` | `Riding`、`OpenRide`、`EndRide`；坐气球时暂停菜单的「地图」回成就页；清除进度时一并清掉“问号已揭开”的记录 |
+| `Scripts/Core/Emeralds.cs` | `StillToFind` / `AllFound`：9 颗世界翡翠 + 13 个成就的翡翠，逐个对 id |
+| `Scripts/UI/MainMenu.cs` | 成就页翡翠一排下面：没集齐时“？？？ 还差 N 颗翡翠”，集齐后第一次打开慢慢揭开成“乘上气球”（只有字，悬停放大）；游戏中按 N 打开的成就页不显示；坐完回到成就页 |
+| `Scripts/Editor/MenuBuilder.cs` | 场景列表加上 BalloonRide（以后重建主菜单不会把它丢掉） |
+| `Localization/Source/UI.tsv` 等 | 5 个新词条：`balloon_secret/left/ride/intro/outro` |
+| `Scenes/World/BalloonRide.unity`、`Art/Graybox/BalloonRide_Land.asset`（新，生成） | 气球场景和地块外那一圈的网格，只被这个场景引用 |
+
+**和设计稿不同的地方：** 暂停菜单没有加“结束乘坐”一项（那要重建每一章的场景，`PauseMenu.cs` 也不归我），坐气球时按 Esc → 地图，就回到成就页。航线比设计时短（711 米，约 3 分 40 秒加开头结尾），因为第五章路北端以北只有远景树，第一章村子以南只有外圈。
+
