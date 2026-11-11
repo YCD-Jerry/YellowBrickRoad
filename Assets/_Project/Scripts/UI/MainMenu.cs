@@ -1,6 +1,8 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
 using TMPro;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
@@ -60,6 +62,12 @@ namespace YBR.UI
         [SerializeField] ChoiceLettering m_GoLettering;
         [SerializeField] Button m_MapBack;
         [SerializeField] Button m_MapSettings;
+
+        // Set only in the generated split Web build. Standalone keeps its map in the scene.
+        [SerializeField] Transform m_MapParent;
+        [SerializeField] int m_MapSibling;
+        AsyncOperationHandle<GameObject> m_MapAsset;
+        bool m_MapLoading;
 
         [Header("Settings")]
         [SerializeField] SettingsPanel m_SettingsPanel;
@@ -143,6 +151,17 @@ namespace YBR.UI
                     else
                         Go(m_Title);
                 });
+            m_Language.onClick.AddListener(CycleLanguage);
+            m_SettingsPanel.Closed += () => Go(m_BeforeSettings != null ? m_BeforeSettings : m_Title);
+            GameSettings.Changed += RefreshLanguageLabel;
+            UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
+
+            if (m_Map != null)
+                BindMap();
+        }
+
+        void BindMap()
+        {
             m_MapSettings.onClick.AddListener(OpenSettings);
             m_MapBack.onClick.AddListener(() =>
             {
@@ -151,14 +170,66 @@ namespace YBR.UI
                 else
                     Go(m_Title);
             });
-            m_Language.onClick.AddListener(CycleLanguage);
             m_Go.onClick.AddListener(SetOut);
-            m_SettingsPanel.Closed += () => Go(m_BeforeSettings != null ? m_BeforeSettings : m_Title);
-            GameSettings.Changed += RefreshLanguageLabel;
-            UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
-
             for (int i = 0; i < m_Nodes.Length; i++)
                 m_Nodes[i].Setup(i, IsOpen(i), Select);
+        }
+
+        IEnumerator PrepareMap()
+        {
+            if (m_MapLoading)
+                yield break;
+            if (m_Map == null)
+            {
+                m_MapLoading = true;
+                LoadingScreen.Begin(this);
+                m_MapAsset = Addressables.LoadAssetAsync<GameObject>(ChapterMapPage.Address);
+                while (!m_MapAsset.IsDone)
+                    yield return null;
+                if (m_MapAsset.Status == AsyncOperationStatus.Succeeded)
+                {
+                    var page = Instantiate(m_MapAsset.Result, m_MapParent, false).GetComponent<ChapterMapPage>();
+                    page.transform.SetSiblingIndex(m_MapSibling);
+                    m_Map = page.GetComponent<CanvasGroup>();
+                    m_Nodes = page.m_Nodes;
+                    m_Info = page.m_Info;
+                    m_ChapterNumber = page.m_ChapterNumber;
+                    m_ChapterName = page.m_ChapterName;
+                    m_ChapterLine = page.m_ChapterLine;
+                    m_Go = page.m_Go;
+                    m_GoLabel = page.m_GoLabel;
+                    m_ChapterNumberLettering = page.m_ChapterNumberLettering;
+                    m_ChapterNameLettering = page.m_ChapterNameLettering;
+                    m_GoLettering = page.m_GoLettering;
+                    m_MapBack = page.m_MapBack;
+                    m_MapSettings = page.m_MapSettings;
+                    Hide(m_Map);
+                    BindMap();
+                }
+                else
+                {
+                    Debug.LogWarning($"[YBR] Chapter map could not load: {m_MapAsset.OperationException}");
+                    Addressables.Release(m_MapAsset);
+                    m_MapAsset = default;
+                }
+                LoadingScreen.End(this);
+                m_MapLoading = false;
+            }
+            if (m_Map == null || m_Selected >= 0)
+                yield break;
+
+            int newest = 0;
+            for (int i = 0; i < m_Nodes.Length; i++)
+                if (IsOpen(i))
+                    newest = i;
+            Select(m_Overlay ? Mathf.Clamp(ChapterFlow.OverlayChapter, 0, m_Nodes.Length - 1) : newest);
+        }
+
+        IEnumerator OpenMap()
+        {
+            yield return PrepareMap();
+            if (m_Map != null)
+                Go(m_Map);
         }
 
         /// <summary>
@@ -167,18 +238,21 @@ namespace YBR.UI
         /// </summary>
         void StartJourney()
         {
+            if (m_Leaving || m_MapLoading)
+                return;
             if (ChapterFlow.HasPlayed || !IsOpen(0))
             {
-                Go(m_Map);
+                StartCoroutine(OpenMap());
                 return;
             }
-            if (m_Leaving)
-                return;
             StartCoroutine(Leave(m_Scenes[0]));
         }
 
         void OnDestroy()
         {
+            LoadingScreen.End(this);
+            if (m_MapAsset.IsValid())
+                Addressables.Release(m_MapAsset);
             GameSettings.Changed -= RefreshLanguageLabel;
             UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
         }
@@ -202,7 +276,6 @@ namespace YBR.UI
             RefreshLanguageLabel();
             if (m_Overlay)
             {
-                Select(Mathf.Clamp(ChapterFlow.OverlayChapter, 0, m_Nodes.Length - 1));
                 // The pause menu's Achievements opens that page over the game; M and its Map, the map.
                 if (ChapterFlow.OverlayAchievements && m_Achievements != null)
                 {
@@ -210,21 +283,33 @@ namespace YBR.UI
                     Show(m_Achievements);
                 }
                 else
+                {
+                    yield return PrepareMap();
+                    if (m_Map == null)
+                    {
+                        ChapterFlow.CloseMapOverlay();
+                        yield break;
+                    }
                     Show(m_Map);
+                }
                 yield return Fade(m_Fade, 0f, 0.3f);
                 yield break;
             }
-            // Open on the newest chapter the player can play.
-            int newest = 0;
-            for (int i = 0; i < m_Nodes.Length; i++)
-                if (IsOpen(i))
-                    newest = i;
-            Select(newest);
-            // Back from the balloon: the achievements page it was started from. The pause menu's Map opens the map itself, not the title (the user, 2026-10-28).
+            // Returning from a chapter opens the map; the balloon returns to achievements.
             bool fromRide = ChapterFlow.TakeOpenAchievements() && m_Achievements != null;
+            var screen = m_Title;
             if (fromRide)
+            {
                 RefreshAchievements();
-            Show(fromRide ? m_Achievements : ChapterFlow.TakeOpenMap() || s_TitleSeen ? m_Map : m_Title);
+                screen = m_Achievements;
+            }
+            else if (ChapterFlow.TakeOpenMap() || s_TitleSeen)
+            {
+                yield return PrepareMap();
+                if (m_Map != null)
+                    screen = m_Map;
+            }
+            Show(screen);
             s_TitleSeen = true;
             if (m_Music != null && m_Music.clip != null)
             {
@@ -246,7 +331,7 @@ namespace YBR.UI
                 m_MusicFade = Mathf.MoveTowards(m_MusicFade, m_Leaving ? 0f : 1f, Time.unscaledDeltaTime * (m_Leaving ? 0.8f : 0.3f));
                 m_Music.volume = m_MusicVolume * GameSettings.Music * m_MusicFade;
             }
-            if (CreditsViewer.Active)
+            if (m_MapLoading || CreditsViewer.Active)
                 return;      // the credits (N-270) answer every key, Esc included
             if (m_SettingsPanel.KeysOpen)
             {
@@ -684,7 +769,7 @@ namespace YBR.UI
 
         void Go(CanvasGroup screen)
         {
-            if (m_Leaving || screen == m_Current)
+            if (m_Leaving || m_MapLoading || screen == m_Current)
                 return;
             if (m_Switch != null)
                 StopCoroutine(m_Switch);

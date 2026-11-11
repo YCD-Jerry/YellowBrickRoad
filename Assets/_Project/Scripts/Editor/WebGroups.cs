@@ -8,6 +8,8 @@ using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEditor.AddressableAssets.Settings;
 using UnityEditor.AddressableAssets.Settings.GroupSchemas;
+using UnityEditor.SceneManagement;
+using YBR.UI;
 using UnityEngine;
 using YBR.WorldMap;
 using Debug = UnityEngine.Debug;
@@ -44,6 +46,8 @@ namespace YBR.EditorTools
 
         const string k_GroupPrefix = "Web_";
         const string k_Project = "Assets/_Project";
+        const string k_MapPrefab = "Assets/_Project/Scenes/WebChapterMap.prefab";
+        const string k_MainMenu = "MainMenu";
         const string k_Warmup = "Assets/_Project/Resources/WorldWarmup.asset";
         const string k_Addressables = "Assets/AddressableAssetsData";
         const string k_SceneList = "ProjectSettings/EditorBuildSettings.asset";
@@ -68,6 +72,7 @@ namespace YBR.EditorTools
             manifest.AppendLine("commit: " + Git("rev-parse HEAD").Trim());
             EmptyWarmup(manifest);
             CompressPictures(manifest);
+            ExtractChapterMap();
             MenuBuilder.BuildBoot();
             PackScenes(manifest);
             AssetDatabase.SaveAssets();
@@ -83,7 +88,7 @@ namespace YBR.EditorTools
                 return;
             RequireClone();
             Git($"checkout -- \"{k_Addressables}\" \"{k_Project}\" \"{k_SceneList}\"");
-            Git($"clean -fdq -- \"{k_Addressables}\" \"{MenuBuilder.BootPath}\" \"{MenuBuilder.BootPath}.meta\"");
+            Git($"clean -fdq -- \"{k_Addressables}\" \"{MenuBuilder.BootPath}\" \"{MenuBuilder.BootPath}.meta\" \"{k_MapPrefab}\" \"{k_MapPrefab}.meta\"");
             SessionState.EraseBool(k_AppliedKey);
             AssetDatabase.Refresh();
             Debug.Log("[YBR] WebGroups restored from git.");
@@ -231,6 +236,39 @@ namespace YBR.EditorTools
             return true;
         }
 
+        static void ExtractChapterMap()
+        {
+            var scene = EditorSceneManager.OpenScene(MenuBuilder.ScenePath);
+            var menu = scene.GetRootGameObjects()
+                .SelectMany(root => root.GetComponentsInChildren<MainMenu>(true)).Single();
+            var source = new SerializedObject(menu);
+            var mapProperty = source.FindProperty("m_Map");
+            var map = (CanvasGroup)mapProperty.objectReferenceValue;
+            var page = new SerializedObject(map.gameObject.AddComponent<ChapterMapPage>());
+            var property = page.GetIterator();
+            for (bool enterChildren = true; property.NextVisible(enterChildren); enterChildren = false)
+            {
+                if (property.name == "m_Script")
+                    continue;
+                var original = source.FindProperty(property.name);
+                page.CopyFromSerializedProperty(original);
+                if (original.isArray)
+                    original.ClearArray();
+                else
+                    original.objectReferenceValue = null;
+            }
+            page.ApplyModifiedPropertiesWithoutUndo();
+            source.FindProperty("m_MapParent").objectReferenceValue = map.transform.parent;
+            source.FindProperty("m_MapSibling").intValue = map.transform.GetSiblingIndex();
+            mapProperty.objectReferenceValue = null;
+            source.ApplyModifiedPropertiesWithoutUndo();
+            if (PrefabUtility.SaveAsPrefabAsset(map.gameObject, k_MapPrefab) == null)
+                throw new InvalidOperationException("Could not package the chapter map prefab.");
+            UnityEngine.Object.DestroyImmediate(map.gameObject);
+            if (!EditorSceneManager.SaveScene(scene))
+                throw new InvalidOperationException("Could not save the split main menu scene.");
+        }
+
         static void PackScenes(StringBuilder manifest)
         {
             var settings = AddressableAssetSettingsDefaultObject.Settings;
@@ -247,6 +285,11 @@ namespace YBR.EditorTools
                 manifest.AppendLine($"packed: {scene}");
             }
 
+            var mapEntry = settings.CreateOrMoveEntry(AssetDatabase.AssetPathToGUID(k_MapPrefab),
+                NewGroup(settings, k_GroupPrefix + ChapterMapPage.Address), false, false);
+            mapEntry.address = ChapterMapPage.Address;
+            manifest.AppendLine($"packed on demand: {ChapterMapPage.Address}");
+
             // What two or more scenes use goes in a group by the set of scenes using it, so each pack holds it once and a scene downloads only what
             // it needs. Used by one scene only: left to that scene's pack. Already Addressable (the localization tables): left where it is.
             // A scene only some players ever open (the balloon ride) has no say in the grouping, so it can't split the others' groups or move
@@ -261,9 +304,9 @@ namespace YBR.EditorTools
             }
             var users = new SortedDictionary<string, SortedSet<string>>(StringComparer.Ordinal);
             var onDemandUses = new List<(string scene, string asset)>();
-            foreach (var path in packed)
+            foreach (var path in packed.Append(k_MapPrefab))
             {
-                string scene = Path.GetFileNameWithoutExtension(path);
+                string scene = path == k_MapPrefab ? ChapterMapPage.Address : Path.GetFileNameWithoutExtension(path);
                 bool onDemand = k_OnDemandScenes.Contains(scene);
                 foreach (var dependency in AssetDatabase.GetDependencies(path, true))
                 {
@@ -284,14 +327,30 @@ namespace YBR.EditorTools
                 .Select(g => (scenes: g.Key, assets: g.Select(p => p.Key).ToList(), bytes: g.Sum(p => FileBytes(p.Key))))
                 .OrderByDescending(s => s.bytes).ThenBy(s => s.scenes, StringComparer.Ordinal)
                 .ToList();
+            var menuAssets = users.Where(pair => pair.Value.Count == 1 && pair.Value.Contains(k_MainMenu))
+                .Select(pair => pair.Key).ToList();
+            if (menuAssets.Count > 0)
+            {
+                var group = NewGroup(settings, "Web_MainMenuAssets");
+                foreach (string asset in menuAssets)
+                    settings.CreateOrMoveEntry(AssetDatabase.AssetPathToGUID(asset), group, false, false);
+                manifest.AppendLine($"{group.Name}: {menuAssets.Count} assets used by {k_MainMenu}");
+            }
+
             int n = 0;
+            int menuGroup = 0;
             AddressableAssetGroup small = null;
             foreach (var set in sets)
             {
                 AddressableAssetGroup group;
                 // A set with the balloon's city in it is a group of its own however small: in Web_Shared_Small the menu and the big map would download it.
                 bool ownGroup = set.scenes.Split('+').Any(k_NeverSmallScenes.Contains);
-                if (set.bytes < k_SmallSet && !ownGroup)
+                var sceneNames = set.scenes.Split('+');
+                if (sceneNames.Contains(k_MainMenu))
+                    group = NewGroup(settings, $"Web_MenuShared_{++menuGroup:00}");
+                else if (sceneNames.Contains(ChapterMapPage.Address))
+                    group = NewGroup(settings, $"{k_SharedPrefix}{++n:00}");
+                else if (set.bytes < k_SmallSet && !ownGroup)
                     group = small ??= NewGroup(settings, k_SharedPrefix + "Small");
                 else
                     group = NewGroup(settings, $"{k_SharedPrefix}{++n:00}");

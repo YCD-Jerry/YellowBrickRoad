@@ -109,6 +109,8 @@ namespace YBR.EditorTools
         static bool Run(string outputDir = k_OutputDir, string reportPath = k_ReportPath, BuildOptions options = BuildOptions.None,
             string[] scenes = null, string[] defines = null)
         {
+            if (System.Environment.GetCommandLineArgs().Contains("-ybrBundleReport"))
+                ProjectConfigData.GenerateBuildLayout = true;
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = scenes ?? EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
