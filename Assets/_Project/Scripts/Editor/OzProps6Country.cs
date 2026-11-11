@@ -115,7 +115,8 @@ namespace YBR.EditorTools
                     Object.DestroyImmediate(tree);
                 }
             const string path = "Assets/_Project/Art/Graybox/Ch6_FarForest.asset";
-            AssetDatabase.DeleteAsset(path);
+            // Rebuilt in place (GeneratedMeshAsset): Chapter 8 builds this same forest, and a fresh asset each time left the other chapter's scene with no far trees (N-287).
+            var saved = new GeneratedMeshAsset(path);
             int part = 0;
             foreach (var pair in piles)
             {
@@ -126,17 +127,14 @@ namespace YBR.EditorTools
                 mesh.SetTriangles(pair.Value.t, 0);
                 mesh.RecalculateBounds();
                 MeshUtility.SetMeshCompression(mesh, ModelImporterMeshCompression.Medium);     // a saved asset over 100 MB cannot go to GitHub
-                if (part == 0)
-                    AssetDatabase.CreateAsset(mesh, path);
-                else
-                    AssetDatabase.AddObjectToAsset(mesh, path);
+                mesh = saved.Put(mesh);
                 var go = new GameObject("FarTrees" + part++, typeof(MeshFilter), typeof(MeshRenderer)) { layer = k_IgnoreRaycastLayer };
                 go.transform.SetParent(root);
                 go.GetComponent<MeshFilter>().sharedMesh = mesh;
                 go.GetComponent<Renderer>().sharedMaterial = pair.Key.Item1;
                 go.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
-            AssetDatabase.SaveAssets();
+            saved.Finish();
             Debug.Log($"[YBR] Ch6 far forest: {whole} whole trees, {merged} merged in {part} meshes");
         }
     }

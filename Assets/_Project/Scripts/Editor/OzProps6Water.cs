@@ -100,10 +100,10 @@ namespace YBR.EditorTools
                     }
                 }
             }
-            var mesh = tube.Build($"{assets}_Streams");
             string meshPath = $"{folder}/{assets}_Water.asset";
-            AssetDatabase.DeleteAsset(meshPath);
-            AssetDatabase.CreateAsset(mesh, meshPath);
+            // Rebuilt in place (GeneratedMeshAsset): Chapter 8 builds these fountains too, and a fresh asset each time left the other chapter's water pointing at nothing (N-287).
+            var saved = new GeneratedMeshAsset(meshPath);
+            var mesh = saved.Put(tube.Build($"{assets}_Streams"));
 
             var streamLook = FountainMaterial($"{assets}_Stream", "YBR/OzFountainStream", look =>
             {
@@ -124,8 +124,7 @@ namespace YBR.EditorTools
             {
                 var pool = data.pools[i];
                 int index = i;
-                var surface = PoolSurface(pool, $"{assets}_Pool{i}");
-                AssetDatabase.AddObjectToAsset(surface, meshPath);
+                var surface = saved.Put(PoolSurface(pool, $"{assets}_Pool{i}"));
                 var poolLook = FountainMaterial($"{assets}_Pool{i}", "YBR/OzFountainPool", look =>
                 {
                     look.SetFloat("_WaveLength", look.GetFloat("_WaveLength") * scale);
@@ -158,18 +157,16 @@ namespace YBR.EditorTools
             var spots = landings.Select(l => l.at).ToArray();
             var sprayLook = FountainMaterial($"{assets}_Spray", "YBR/OzWaterSpray");
             var mistLook = FountainMaterial($"{assets}_Mist", "YBR/OzWaterSpray", look => look.SetFloat("_Softness", 1f));
-            var emitters = PointsMesh(spots, Vector3.up, $"{assets}_Landings");
-            AssetDatabase.AddObjectToAsset(emitters, meshPath);
+            var emitters = saved.Put(PointsMesh(spots, Vector3.up, $"{assets}_Landings"));
             // Thrown up off where the water lands, and back down.
             FountainParticles(root.transform, "Splashes", emitters, sprayLook, 30f * spots.Length / 8f + 40f, new Vector2(0.28f, 0.55f), new Vector2(0.5f, 1.25f) * spray, new Vector2(0.012f, 0.034f) * spray, 0.85f, new Color(drops.r, drops.g, drops.b, 0.75f), true);
             FountainParticles(root.transform, "Mist", emitters, mistLook, 3f * spots.Length / 8f + 4f, new Vector2(0.8f, 1.5f), new Vector2(0.05f, 0.2f) * spray, new Vector2(0.18f, 0.42f) * spray, -0.01f, new Color(drops.r, drops.g, drops.b, 0.085f), false);
             if (apexes.Count > 0)
             {
-                var crown = PointsMesh(apexes.ToArray(), Vector3.up, $"{assets}_Crown");
-                AssetDatabase.AddObjectToAsset(crown, meshPath);
+                var crown = saved.Put(PointsMesh(apexes.ToArray(), Vector3.up, $"{assets}_Crown"));
                 FountainParticles(root.transform, "Crown", crown, sprayLook, 110f * size / 3f + 40f, new Vector2(0.4f, 0.75f), new Vector2(0.45f, 1.2f) * spray, new Vector2(0.014f, 0.038f) * spray, 0.85f, new Color(drops.r, drops.g, drops.b, 0.82f), true, 0.65f);
             }
-            AssetDatabase.SaveAssets();
+            saved.Finish();
             Debug.Log($"[YBR] {assets} water: {data.jets.Length} jets, {landings.Count} landings, {mesh.triangles.Length / 3} triangles of stream");
         }
 
