@@ -10,11 +10,12 @@ using YBR.UI;
 namespace YBR.WorldMap
 {
     /// <summary>
-    /// The reward for every emerald (docs/design/balloon_ride.md): Dorothy, Toto in her arms, in the balloon of green silk, over the whole big map from
-    /// the Emerald City's side back down the yellow brick road to the Munchkins' country, then up into the clouds. Lives in the BalloonRide scene,
-    /// which the WorldStreamer opens on top of the World only for a ride (ChapterFlow.Riding), so nothing of it is in memory otherwise.
+    /// The reward for the emeralds (docs/design/balloon_ride.md): Dorothy alone in the balloon of green silk, low over the yellow brick road
+    /// (about 7 m, the user: 「我们相当于是一个观光，不是从高空直升机视角」), from the poppy field back to the Munchkins' country, where it comes
+    /// down on the brick plaza before the little house. Through the woods it goes straight on through the crowns (the user: 「撞树直接不用管」).
+    /// Lives in the BalloonRide scene, which the WorldStreamer opens on top of the World only for a ride (ChapterFlow.Riding).
     /// The camera is always the player's: the same orbit as on foot, nothing turns it. Hold W, Shift or the right button and the wind freshens;
-    /// O (or E) goes on to the end; the pause menu's Map comes back to the achievements page.
+    /// O (or E) goes on to the landing; the pause menu's Map comes back to the achievements page. Nobody is spoken to on the way: F is off.
     /// </summary>
     public class BalloonRideDirector : MonoBehaviour
     {
@@ -22,13 +23,13 @@ namespace YBR.WorldMap
         [SerializeField] Transform m_Balloon;
         [Tooltip("Where Dorothy's root stands in the basket (the balloon's child).")]
         [SerializeField] Transform m_Stand;
-        [Tooltip("The way, world points one step apart from the north end to the south (BalloonRideBuilder): over the road, at the height the land wants.")]
+        [Tooltip("The way, world points about a step apart (BalloonRideBuilder): over the road from the poppy field, down onto the plaza at its end.")]
         [SerializeField] Vector3[] m_Path;
         [SerializeField] float m_Speed = 3.5f;
         [Tooltip("How much faster with the wind (W, Shift, the right button): a split web build loads the tiles as it goes, so less there.")]
         [SerializeField] float m_Boost = 3f, m_BoostWeb = 2f;
-        [Tooltip("Metres the balloon climbs at the end, into the clouds.")]
-        [SerializeField] float m_Climb = 32f;
+        [Tooltip("Metres before the end where the wind drops and the balloon settles onto the plaza (the way comes down over them).")]
+        [SerializeField] float m_Landing = 30f;
         [Tooltip("The orbit's distance from her in the basket, and how far above her the camera may go (degrees): below the silk.")]
         [SerializeField] float m_Radius = 6.5f, m_MaxPitch = 38f;
 
@@ -51,16 +52,17 @@ namespace YBR.WorldMap
             }
         }
 
+        /// <summary>Where the landing begins, metres along the way.</summary>
+        public float LandingFrom => Mathf.Max(0f, Length - m_Landing);
+
         float[] m_Distance;
         float m_Length, m_At, m_Velocity, m_Accel, m_Yaw, m_Clock;
         bool m_Skip, m_Ending;
         CanvasGroup m_Caption;
         LocalizedTMP m_CaptionText;
+        PlayerInteractor m_Interactor;
 
-        /// <summary>The camera's far clip while riding (the World's is 400 m).</summary>
-        public const float FarClip = 2400f;
-
-        const float k_EaseIn = 6f, k_SpeedEase = 1.8f, k_TurnRate = 4f, k_Look = 110f;
+        const float k_EaseIn = 6f, k_SpeedEase = 1.8f, k_TurnRate = 6f, k_Look = 110f, k_Deflate = 4f;
 
         void Awake()
         {
@@ -83,19 +85,14 @@ namespace YBR.WorldMap
             m_Length = n > 0 ? m_Distance[n - 1] : 0f;
         }
 
-        /// <summary>The point and the way ahead <paramref name="at"/> metres along (past the end: on along the last step).</summary>
+        /// <summary>The point and the way ahead (level) <paramref name="at"/> metres along, clamped to the way.</summary>
         public Vector3 PointAt(float at, out Vector3 ahead)
         {
             // Measured on waking; in edit mode (the fixed-time samples) there is no waking.
             if (m_Distance == null || m_Distance.Length != m_Path.Length)
                 Measure();
             int n = m_Path.Length;
-            if (at >= m_Length)
-            {
-                ahead = (m_Path[n - 1] - m_Path[n - 2]).normalized;
-                return m_Path[n - 1] + ahead * (at - m_Length);
-            }
-            at = Mathf.Max(at, 0f);
+            at = Mathf.Clamp(at, 0f, m_Length);
             int lo = 0, hi = n - 1;
             while (hi - lo > 1)
             {
@@ -105,23 +102,37 @@ namespace YBR.WorldMap
                 else
                     hi = mid;
             }
-            ahead = (m_Path[hi] - m_Path[lo]).normalized;
+            var flat = m_Path[hi] - m_Path[lo];
+            flat.y = 0f;
+            ahead = flat.sqrMagnitude > 1e-6f ? flat.normalized : Vector3.forward;
             float k = Mathf.InverseLerp(m_Distance[lo], m_Distance[hi], at);
             return Vector3.Lerp(m_Path[lo], m_Path[hi], k);
         }
 
-        /// <summary>The balloon at a distance along the way and a time (its sway): also used by the edit-mode samples.</summary>
-        public void Pose(float at, float time, float climb = 0f)
+        /// <summary>
+        /// The balloon at a distance along the way and a time (its sway): also used by the edit-mode samples. The sway and the slow rise and fall
+        /// settle over the landing, so the basket stands still on the bricks.
+        /// </summary>
+        public void Pose(float at, float time)
         {
             var point = PointAt(at, out var ahead);
             float yaw = Mathf.Atan2(ahead.x, ahead.z) * Mathf.Rad2Deg;
+            float landing = m_Landing > 0f ? Mathf.Clamp01((Length - at) / m_Landing) : 1f;
             if (Application.isPlaying)
-                m_Yaw = Mathf.MoveTowardsAngle(m_Yaw, yaw, k_TurnRate * Time.deltaTime);
+                m_Yaw = Mathf.MoveTowardsAngle(m_Yaw, yaw, k_TurnRate * landing * Time.deltaTime);
             else
                 m_Yaw = yaw;
+            float calm = Mathf.SmoothStep(0f, 1f, landing);
             // As in Chapter 8 when the ropes go (Ch8DirectorCity.PoseTheBalloon): a slow sway, and here a slow rise and fall too.
-            point.y += climb + 0.3f * Mathf.Sin(time * 0.35f);
-            m_Balloon.SetPositionAndRotation(point, Quaternion.Euler(1.6f * Mathf.Sin(time * 0.8f), m_Yaw, 1.2f * Mathf.Sin(time * 0.6f)));
+            point.y += calm * 0.3f * Mathf.Sin(time * 0.35f);
+            m_Balloon.SetPositionAndRotation(point, Quaternion.Euler(calm * 1.6f * Mathf.Sin(time * 0.8f), m_Yaw, calm * 1.2f * Mathf.Sin(time * 0.6f)));
+        }
+
+        /// <summary>The silk as the air in it cools after landing, 0..1 of the way from full (edit-mode samples too).</summary>
+        public void Settle(float amount)
+        {
+            if (m_Balloon.TryGetComponent<BalloonFill>(out var fill))
+                fill.Fill = Mathf.Lerp(1f, 0.8f, Mathf.SmoothStep(0f, 1f, amount));
         }
 
         IEnumerator Start()
@@ -153,8 +164,8 @@ namespace YBR.WorldMap
         }
 
         /// <summary>
-        /// Dorothy into the basket, still, Toto in her arms (as Chapter 8 holds him, Ch8Director.HoldToto); her walk and feet off, F and the camera
-        /// left as they are. The orbit a little further out and kept under the silk.
+        /// Dorothy into the basket, still and alone (the user, 2026-11-11: only Dorothy): Toto stays out of the picture. Her walk, feet and F off
+        /// (nobody to speak to up here); the camera left as it is, the orbit a little further out and kept under the silk.
         /// </summary>
         void Board(WorldRig rig)
         {
@@ -169,27 +180,15 @@ namespace YBR.WorldMap
             player.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
             foreach (var walk in player.GetComponentsInChildren<HumanoidAnimator>(true))
                 walk.Carrier = m_Balloon;
+            m_Interactor = rig.Interactor;
+            if (m_Interactor != null)
+                m_Interactor.enabled = false;
             var toto = rig.Toto;
             if (toto != null)
             {
                 toto.Stay();
-                toto.enabled = false;
-                if (toto.Agent != null)
-                    toto.Agent.enabled = false;
-                if (toto.TryGetComponent<Collider>(out var body))
-                    body.enabled = false;
-                toto.transform.SetParent(player.transform, false);
-                toto.transform.SetLocalPositionAndRotation(new Vector3(0f, 0.72f, 0.3f), Quaternion.Euler(0f, 80f, 0f));
+                toto.gameObject.SetActive(false);
             }
-            // From up here the land reaches the haze (BalloonRideBuilder's far land); on foot the clip stays at 400 m.
-            if (rig.PlayerCamera != null)
-            {
-                var lens = rig.PlayerCamera.Lens;
-                lens.FarClipPlane = Mathf.Max(lens.FarClipPlane, FarClip);
-                rig.PlayerCamera.Lens = lens;
-            }
-            if (Camera.main != null)
-                Camera.main.farClipPlane = Mathf.Max(Camera.main.farClipPlane, FarClip);
             if (rig.Look != null)
             {
                 rig.Look.SetRadius(m_Radius);
@@ -200,10 +199,18 @@ namespace YBR.WorldMap
             rig.Hud.ClearObjective();
         }
 
+        // A chapter's director may hand F back as one of its scenes ends (StoryDirector.SetPlayerControl): it stays off for the whole ride.
+        void LateUpdate()
+        {
+            if (m_Interactor != null && m_Interactor.enabled)
+                m_Interactor.enabled = false;
+        }
+
         IEnumerator Fly()
         {
             bool web = Application.platform == RuntimePlatform.WebGLPlayer;
-            while (m_At < m_Length)
+            float landFrom = LandingFrom;
+            while (m_At < landFrom)
             {
                 if (!m_Skip && !GamePause.IsPaused && (DebugSkip.Pressed || GameInput.Skip.WasPressedThisFrame()))
                 {
@@ -219,11 +226,11 @@ namespace YBR.WorldMap
                 if (!TileReady(m_At + k_Look))
                     target = Mathf.Min(target, 0.3f);
                 m_Velocity = Mathf.SmoothDamp(m_Velocity, target, ref m_Accel, k_SpeedEase);
-                m_At = Mathf.Min(m_At + m_Velocity * dt, m_Length);
+                m_At = Mathf.Min(m_At + m_Velocity * dt, landFrom);
                 Pose(m_At, m_Clock);
                 yield return null;
             }
-            yield return Away();
+            yield return Land();
         }
 
         bool TileReady(float at)
@@ -233,12 +240,12 @@ namespace YBR.WorldMap
             return chunk != null && chunk.Ready;
         }
 
-        /// <summary>O or E: into black, on to the last stretch, and out again once the land there is ready.</summary>
+        /// <summary>O or E: into black, on to a little before the landing, and out again once the land there is ready.</summary>
         IEnumerator SkipOn()
         {
             var hud = WorldRig.Instance.Hud;
             yield return hud.FadeTo(1f, 0.8f);
-            m_At = Mathf.Max(m_At, m_Length - 30f);
+            m_At = Mathf.Max(m_At, LandingFrom - 20f);
             m_Velocity = m_Speed;
             Pose(m_At, m_Clock);
             for (float t = 0f; t < 20f && !TileReady(m_At); t += Time.unscaledDeltaTime)
@@ -246,24 +253,40 @@ namespace YBR.WorldMap
             yield return hud.FadeTo(0f, 0.8f);
         }
 
-        /// <summary>Over the village where it began: the wind drops, the balloon climbs, a line, dark, and back to the achievements page.</summary>
-        IEnumerator Away()
+        /// <summary>
+        /// The speed at a point of the landing: it falls with the square root of the way left, as under an even braking, so the balloon arrives
+        /// rather than creeps; never below a slow drift until it is down.
+        /// </summary>
+        public float LandingSpeed(float at, float from) =>
+            Mathf.Max(0.35f, from * Mathf.Sqrt(Mathf.Clamp01((Length - at) / Mathf.Max(0.01f, m_Landing))));
+
+        /// <summary>
+        /// The wind drops, the balloon comes down onto the plaza, the silk sinks a little, a word of thanks (the user: 「快落地时再谢一次玩家」),
+        /// dark, and back to the achievements page.
+        /// </summary>
+        IEnumerator Land()
         {
             var hud = WorldRig.Instance.Hud;
-            StartCoroutine(Caption("balloon_outro", 4f, 3f));
-            const float seconds = 13f;
-            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            StartCoroutine(Caption("balloon_outro", 4f));
+            float from = Mathf.Max(m_Velocity, 0.8f);
+            while (m_At < m_Length)
             {
-                m_Clock += Time.deltaTime;
-                m_Velocity = Mathf.MoveTowards(m_Velocity, m_Speed * 0.35f, Time.deltaTime);     // almost still: the village stays below while it climbs
-                m_At += m_Velocity * Time.deltaTime;
-                Pose(m_At, m_Clock, m_Climb * Mathf.SmoothStep(0f, 1f, t / seconds));
-                if (t > seconds - 3.2f && hud.FadeAlpha <= 0f)
-                    StartCoroutine(hud.FadeTo(1f, 2.4f));
+                float dt = Time.deltaTime;
+                m_Clock += dt;
+                m_Velocity = LandingSpeed(m_At, from);
+                m_At = Mathf.Min(m_At + m_Velocity * dt, m_Length);
+                Pose(m_At, m_Clock);
                 yield return null;
             }
-            while (hud.FadeAlpha < 1f)
+            StartCoroutine(Caption("balloon_thanks", 4.5f, 0.6f));
+            for (float t = 0f; t < k_Deflate; t += Time.deltaTime)
+            {
+                Settle(t / k_Deflate);
                 yield return null;
+            }
+            Settle(1f);
+            yield return new WaitForSeconds(4f);
+            yield return hud.FadeTo(1f, 2.4f);
             AudioDirector.Instance?.PlayMusic(null, 1.5f);
             yield return new WaitForSecondsRealtime(0.8f);
             m_Ending = true;

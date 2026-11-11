@@ -89,23 +89,26 @@ namespace YBR.Core
             return true;
         }
 
+        /// <summary>How many open the balloon (the user, 2026-11-11, third round: 20 of the 22 there are).</summary>
+        public const int ForBalloon = 20;
+
         /// <summary>
-        /// How many are still to be had for the balloon (the user, 2026-11-11: 「所有大世界的翡翠加上所有的成就」): every stone hidden in the world
-        /// and every achievement's, counted id by id, since an old save may hold a dropped achievement's stone (bread_carried) that Count includes.
+        /// How many are still to be had for the balloon: ForBalloon less those she has, the stones hidden in the world and the achievements',
+        /// counted id by id, since an old save may hold a dropped achievement's stone (bread_carried) that Count includes.
         /// </summary>
         public static int StillToFind
         {
             get
             {
                 EnsureLoaded();
-                int missing = 0;
+                int have = 0;
                 foreach (var id in Hidden)
-                    if (!s_Found.Contains(id))
-                        missing++;
+                    if (s_Found.Contains(id))
+                        have++;
                 foreach (var entry in Achievements.All)
-                    if (!s_Claimed.Contains(entry.Id))
-                        missing++;
-                return missing;
+                    if (s_Claimed.Contains(entry.Id))
+                        have++;
+                return Mathf.Max(0, ForBalloon - have);
             }
         }
 

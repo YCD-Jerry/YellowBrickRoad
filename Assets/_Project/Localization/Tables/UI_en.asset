@@ -965,6 +965,10 @@ MonoBehaviour:
     m_Localized: From up here, the road she walked looks so long.
     m_Metadata:
       m_Items: []
+  - m_Id: 6902353729937408
+    m_Localized: Thank you for walking the whole road with Dorothy.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

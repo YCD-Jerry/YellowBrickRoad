@@ -350,3 +350,71 @@
 ### 9.3 翡翠城开场
 
 第五章里的翡翠城是远景替身（一整块单色网格），从城中心升空近看是一片平的绿色，不能用。可选：用第六章真正的城（网页多约 253 MB，要专门做只取外观的加载）；或在南门外升空、回头看城（不加东西）。
+
+**用户决定（总指挥转达，2026-11-11）：**「没错，就先沿着黄砖路飞。不用平滑升高，撞树直接不用管。」上面的办法都不用。
+
+## 10. 第 2 阶段做成什么样（2026-11-11）
+
+航线 593 米：从罂粟田北边（z 599）离地 7 米沿黄砖路正上方往南，最后 30 米降到第一章小房子前砖广场的正中（z 11）。不按加速一趟 190 秒。删掉外圈（裙边地形、远处平地、5228 棵树、`BalloonRideWoods.cs`、`BalloonRide_Land.asset`），乘坐时远裁剪和走路一样。20 颗解锁（`Emeralds.ForBalloon`）。篮子里只有多萝西。乘坐时关掉 F 和所有 NPC 提示。落地后一句谢词 `balloon_thanks`（文字等用户定）。翡翠城开场还没做，等用户选。采样视频和说明：`docs/reviews/balloon-phase2-20261111/README.md`。
+
+## 11. 翡翠城开场：只加载城的外观（设计稿，2026-11-11，等总指挥审，没写代码）
+
+用户原话（总指挥转达）：「从城里头升空用真的城，然后穿过云层到第五章就又是那个贴图城了。」
+
+### 11.1 做法：另生成一个“只有外观”的场景，不碰第六章场景
+
+**不直接叠加 `Ch6_EmeraldCity.unity`。** 原因：场景一加载，所有物体的 `Awake`、`OnEnable` 就先跑了，`Ch6Director`、`AudioDirector`、`CursorController`、玩家、相机、HUD、NPC 的 `CompanionFollower`、导航烘焙（`NavMeshRuntimeBaker`）都会动起来，事后再关已经晚了；它还带着第二个太阳、第二台相机和第二个 `EventSystem`。
+
+**改为生成器 `YBR/Build/Balloon City`（新文件 `BalloonCityBuilder.cs`，只在编辑器）生成 `Scenes/World/BalloonCity.unity`：**
+
+1. 叠加打开 `Ch6_EmeraldCity.unity`（只读，不保存，结束时关掉，交回只开 World）。
+2. 只复制外观：`Environment/EmeraldCity` 下除 `People`、`Spots` 以外的部分（城墙、门房、街道、宫殿、地面），`Environment/Country` 的地面和树，两组云。
+3. 每个复制出来的物体**只留白名单组件**：`Transform`、`MeshFilter`、`MeshRenderer`、`LODGroup`。其余一律删掉，包括碰撞体（气球在天上，不用）、`NavMeshSurface`、门、`GrassField`、人物、灯、相机、`Volume`、所有导演和 `MonoBehaviour`。生成后再查一遍：场景里 `MonoBehaviour` 必须是 0，否则生成器报错不保存。
+4. 摆在大地图上第五章远景城 `EC2_FarCity` 的位置（按两者都有的城门和宫殿对齐，生成时量出偏移写进日志）。这样开场在“真城”上空，回头看的方向、太阳方向都和之后的第五章一致。开场期间把 `EC2_FarCity` 藏起来，卸掉真城后再显示。
+5. 第六章重建后要再跑一次这个生成器（写进第六章会话的重建清单；生成器开头比较第六章场景的修改时间，旧了就在控制台警告）。
+
+**因此城里的导演、NPC、剧情、存档都跑不起来：场景里根本没有脚本。** 存档只由 `GameSettings` 和各导演写，这个场景一个都没有；乘坐时 `WorldStory.Reset(Last + 1)` 照旧，不写存档（第 1 阶段已是这样）。
+
+**光照：** 用大地图自己的太阳、雾和天空（按第五章），不带第六章的 `City2Sky`。城的颜色会和第六章里略有不同，截图给用户看。
+
+**要注意的风险：** 第六章有些网格是生成器在场景里现做的（不是资产文件），复制后会再存一份在 `BalloonCity.unity` 里。生成器会打出这部分有多大；如果太大，就把这些网格另存成资产，第六章和气球共用（这要动第六章生成器，要总指挥派）。
+
+### 11.2 开场的流程
+
+| 时刻 | 发生什么 |
+|---|---|
+| 加载画面 | 下载并打开 World、第五章、`BalloonRide`、`BalloonCity`；进度在乘坐前的加载画面里（见 11.4） |
+| 0~2 秒 | 淡入。气球在宫殿前的广场上，篮子底离地约 1 米（刚离地），开头那句字 |
+| 2~12 秒 | 慢慢升到约 45 米（缓入缓出），可以俯看整座城；镜头是玩家的，不转 |
+| 12~15 秒 | 继续升，冲进云层：几团云片从下往上掠过，画面变白（白色，不是黑色） |
+| 白屏中 | 卸掉 `BalloonCity`，回收资产，显示 `EC2_FarCity`，气球移到罂粟田北边 7 米处 |
+| 15~17 秒 | 白色散开，已经在罂粟田上空；往后就是第 10 节的航线 |
+
+不按加速时整趟约 3 分 30 秒。O 键在开场也能用：直接白屏跳到罂粟田。
+
+### 11.3 乘坐结束后完整卸载
+
+- 白屏时 `SceneManager.UnloadSceneAsync("BalloonCity")`，再 `Resources.UnloadUnusedAssets()`。
+- 网页上：场景卸载时 Addressables 默认会放掉这个场景的包（`ReleaseSceneWhenSceneUnloaded`，`WEB_PACKAGING.md` 第 3 节）。但 `ContentGate.Fetch` 预取的包会被“主人”（World）一直留着，所以 `ContentGate` 要新加一个 `Release(scene)`，白屏时放掉 `BalloonCity` 的预取。`ContentGate` 是共用文件，要总指挥和网页拆分会话同意。
+- 乘坐结束回主菜单时，World 卸载，剩下的一并放掉（现状）。
+- 验收：编辑器里看卸载前后 `Resources.FindObjectsOfTypeAll<Mesh>()` 里城的网格数归零；网页上在浏览器里看内存（用户或网页拆分会话测）。
+
+### 11.4 网页：下载多少、能不能只取外观那部分
+
+- 现在第六、八章共用一个 `city` 组，约 253 MB（未压缩，第 2 节表），里面有城约 135 MB、远景森林约 28 MB、市民约 80 MB。
+- `BalloonCity` 不引用市民、第六章的人物和音频，所以按引用自动分组时，`city` 会自动拆成“第六、八章和气球都要的”（城的外观）和“只有第六、八章要的”（市民等）两组，**气球只下前一组，估计 160~170 MB 未压缩，LZ4 后约 85~95 MB**（按第 1 节实测压缩率 0.53 估算，未构建）。第六、八章的玩家下载量不变，只是多了一个包。
+- 这次分组怎么改、数字准不准，要网页拆分会话用它的工具算（已发消息商量），`WebGroups.cs` 归它改。
+- 进度：乘坐前的加载画面里显示“正在下载翡翠城”和百分比（文字在 `UI.tsv`）。下载失败就回成就页，提示可以重试。
+
+### 11.5 改哪些文件（审过之后才写代码）
+
+| 文件 | 改什么 | 归谁 |
+|---|---|---|
+| `Editor/BalloonCityBuilder.cs`（新） | 生成外观场景 | 气球 |
+| `Scenes/World/BalloonCity.unity`（新，生成） | | 气球 |
+| `World/BalloonRideDirector.cs` | 开场 15 秒和白屏转场 | 气球 |
+| `World/WorldStreamer.cs` | 乘坐时一起打开 `BalloonCity`，等它好；藏、显 `EC2_FarCity` | 共用，要总指挥派 |
+| `Core/ContentGate.cs` | 加 `Release(scene)` | 共用，要总指挥和网页拆分会话同意 |
+| `Editor/MenuBuilder.cs`、`EditorBuildSettings` | 场景列表加上 `BalloonCity` | 气球（同第 1 阶段） |
+| `Editor/WebGroups.cs` | 如需要 | 网页拆分会话 |
+| `UI.tsv` | 下载提示 | 气球 |

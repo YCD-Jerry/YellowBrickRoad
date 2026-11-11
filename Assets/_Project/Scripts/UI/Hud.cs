@@ -510,7 +510,8 @@ namespace YBR.UI
         {
             get
             {
-                if (m_Interactor == null)
+                // In the balloon (BalloonRideDirector) F is off and her walk is the basket's, yet the ride is the player's own: O is its skip.
+                if (m_Interactor == null || ChapterFlow.Riding)
                     return true;
                 if (m_PlayerControl == null)
                     m_PlayerControl = m_Interactor.GetComponent<PlayerController>();
