@@ -35,6 +35,12 @@ namespace YBR.EditorTools
         /// ContentGate): a pack of their own like every scene, but left out of the grouping of shared assets (PackScenes).
         /// </summary>
         static readonly HashSet<string> k_OnDemandScenes = new(StringComparer.Ordinal) { YBR.Core.ChapterFlow.RideScene };
+        /// <summary>
+        /// Scenes downloaded only for the ride that do take part in the grouping (the Emerald City the balloon rises from, ChapterFlow.CityScene): what
+        /// it shares with Chapters 6 and 8 is split from what only they use, so the ride downloads the city's looks and not its people. A set with one
+        /// of these in it never goes into Web_Shared_Small.
+        /// </summary>
+        static readonly HashSet<string> k_NeverSmallScenes = new(StringComparer.Ordinal) { YBR.Core.ChapterFlow.CityScene };
 
         const string k_GroupPrefix = "Web_";
         const string k_Project = "Assets/_Project";
@@ -275,7 +281,9 @@ namespace YBR.EditorTools
             foreach (var set in sets)
             {
                 AddressableAssetGroup group;
-                if (set.bytes < k_SmallSet)
+                // A set with the balloon's city in it is a group of its own however small: in Web_Shared_Small the menu and the big map would download it.
+                bool ownGroup = set.scenes.Split('+').Any(k_NeverSmallScenes.Contains);
+                if (set.bytes < k_SmallSet && !ownGroup)
                     group = small ??= NewGroup(settings, k_SharedPrefix + "Small");
                 else
                     group = NewGroup(settings, $"{k_SharedPrefix}{++n:00}");
