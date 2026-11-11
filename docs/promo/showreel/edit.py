@@ -41,8 +41,9 @@ plan = [  # clip, start frame in clip, last bar (song bar the shot ends on)
 SHORT = os.environ.get('SHORT') == '1'
 if SHORT:
     plan = [
-        ('aerial', 0, 16),          # 12 bars: up from the spiral and along Chapter 1's road
-        ('c5_poppy', 0, 20), ('c5_party', 30, 24),
+        ('aerial', 0, 12),          # 8 bars: up from the spiral and along Chapter 1's road
+        ('c4_leap', 17, 20),        # 8 bars: the Lion's leap (take-off on bar 13, landing on bar 19); it replaces the poppy close-up (user, 2026-11-11)
+        ('c5_party', 30, 24),
         ('c6_far', 0, 28), ('c7_maze', 128, 32),
         ('c8_throne', 0, 35),       # 3 bars, the music fades out over it
     ]
