@@ -276,3 +276,7 @@
 - 工作量不变：阶段 0 半天，阶段 1 一天到一天半，阶段 2 一天（第 4.1 节）。换成多萝西不多费事，第八章已有她穿奥兹装的模型和抱托托的动作【`Ch8DirectorCity.cs:575`】。
 - **持续的成本：** 改 `WorldStreamer` 有把正常游戏改坏的风险，乘坐模式要走单独的分支，平时一行都不走；各章以后改地块，从天上看的样子可能跟着变，发布前的检查要加一组乘坐截图。
 
+
+## 暂停（2026-11-11，用户）
+
+用户原话：「我先把这个做气球我先停了，因为我感觉这个工作量会有点大。」第 1 阶段做到一半就停了。已经放进 Assets 的改动没有提交，总指挥已把它们挪出工程，备份在 `D:\GameDev\_wip\balloon_paused\`：`balloon_tracked.patch` 是 ChapterFlow、Emeralds、MenuBuilder、MainMenu、WorldStreamer 的改动，`full\` 里是这五个文件的完整副本，另有 BalloonRideBuilder、BalloonRideDirector、BalloonRideWoods 三个新文件和 BalloonRide_Land.asset。工程已恢复到 HEAD，编译 0 错误。以后接着做时，从这份备份开始，先对最新的 HEAD 重新合并。`_wip` 不进 git，备份只存在这台机器上。
