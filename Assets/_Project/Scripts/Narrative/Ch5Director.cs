@@ -235,6 +235,9 @@ namespace YBR.Narrative
 
             // 5-4 The poppies: Toto sleeps, then she does.
             m_Hud.SetObjective(L("ch5_obj_road"));
+            // The white marker on the green by the road, west across the flowers, from the stork's goodbye till she sinks
+            // down (the user, 2026-11-11). Not the road guide: this walk is through the field, not along the road (N-279).
+            Mark(m_WakeSpot);
             yield return ThePoppies();
             m_Hud.ClearObjective();
 
@@ -1447,6 +1450,7 @@ namespace YBR.Narrative
             }
             // She sinks down among the flowers.
             fallen = true;
+            Unmark(m_WakeSpot);
             SetPlayerControl(false);
             m_Asleep = true;
             StayAll();
