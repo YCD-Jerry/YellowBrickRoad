@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using TMPro;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 using YBR.Core;
 
 namespace YBR.UI
@@ -398,18 +399,15 @@ namespace YBR.UI
         /// <summary>
         /// The balloon's word under the stones (the user, 2026-11-11): until every emerald is had, big question marks and how many are still to
         /// find, not a button; then the words, which take her up (「揭开成字」: the marks give way to them, the first time with a slow cross-fade).
-        /// Words only, swelling a little under the pointer (HoverGrow), as every button here. Not on the page over a chapter (N), which would
-        /// mean leaving the chapter. Made here, so the menu needn't be rebuilt.
+        /// Words only, swelling a little under the pointer (HoverGrow), as every button here. On the page over a chapter (N) too (the user,
+        /// 2026-11-11: 「这个三个问号和那个气球按钮至少得同时存在一个，否则玩家连提示都没有」): the ride then leaves the chapter, as a stop
+        /// picked on the map does. Made here, so the menu needn't be rebuilt.
+        /// In developer mode the marks stay until a double click on them gives every emerald (every achievement earned, every stone
+        /// found), so the reveal can be seen as a player sees it (the user, 2026-11-11).
         /// </summary>
         void ShowBalloon(Transform page, MenuAchievementsGrid grid)
         {
             var holder = page.Find("Balloon") as RectTransform;
-            if (m_Overlay)
-            {
-                if (holder != null)
-                    holder.gameObject.SetActive(false);
-                return;
-            }
             if (holder == null)
                 holder = MakeBalloon(page);
             if (holder == null)
@@ -418,12 +416,14 @@ namespace YBR.UI
             holder.anchoredPosition = new Vector2(0f, -(grid.stonesY + k_BalloonBelowStones));
             int left = Emeralds.StillToFind;
             m_BalloonLeft.Set(Loc.Get(Loc.UI, "balloon_left"), s => string.Format(s, left));
-            bool open = left == 0 || GameSettings.DeveloperMode;
+            bool open = left == 0;
             if (m_BalloonRevealing != null)
                 StopCoroutine(m_BalloonRevealing);
             m_BalloonRevealing = null;
             bool firstTime = open && left == 0 && PlayerPrefs.GetInt(BalloonShownKey, 0) == 0;
             m_BalloonOpen.interactable = m_BalloonOpen.blocksRaycasts = open;
+            // The developer's double click on the marks (only then do they take the pointer).
+            m_BalloonLocked.blocksRaycasts = !open && GameSettings.DeveloperMode;
             if (firstTime)
             {
                 m_BalloonLocked.alpha = 1f;
@@ -478,6 +478,15 @@ namespace YBR.UI
             m_BalloonLocked.blocksRaycasts = m_BalloonLocked.interactable = false;
             var marks = Word(locked, "Marks", font, 46f, new Color(warm.r, warm.g, warm.b, 0.62f));
             marks.Set(Loc.Get(Loc.UI, "balloon_secret"));
+            marks.Text.raycastTarget = true;
+            var trigger = marks.gameObject.AddComponent<EventTrigger>();
+            var click = new EventTrigger.Entry { eventID = EventTriggerType.PointerClick };
+            click.callback.AddListener(data =>
+            {
+                if (GameSettings.DeveloperMode && data is PointerEventData pointer && pointer.clickCount >= 2)
+                    GiveEveryEmerald();
+            });
+            trigger.triggers.Add(click);
             m_BalloonLeft = Word(locked, "Left", font, 26f, new Color(gold.r, gold.g, gold.b, 0.8f));
 
             // Every one: the words, a button.
@@ -524,6 +533,19 @@ namespace YBR.UI
             text.textWrappingMode = TextWrappingModes.NoWrap;
             text.raycastTarget = false;
             return go.AddComponent<LocalizedTMP>();
+        }
+
+        /// <summary>Developer mode only: every achievement earned and its emerald given, every hidden stone found; the page shown again.</summary>
+        void GiveEveryEmerald()
+        {
+            foreach (var entry in Achievements.All)
+            {
+                GameSettings.UnlockAchievement(entry.Id);
+                Emeralds.Claim(entry.Id);
+            }
+            foreach (var id in Emeralds.Hidden)
+                Emeralds.Find(id);
+            RefreshAchievements();
         }
 
         IEnumerator LeaveForRide()
