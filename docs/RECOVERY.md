@@ -26,6 +26,7 @@
 | 全局 Claude 规则 | 把 `docs/claude-setup/global-CLAUDE.md` 复制成 `C:\Users\<你>\.claude\CLAUDE.md` |
 | Claude 设置 | `docs/claude-setup/settings.json` → `~/.claude/settings.json`（打开 Unity 官方插件市场和 unity 插件） |
 | 动画技能 motion-lab | `docs/claude-setup/skills/motion-lab/` → `~/.claude/skills/motion-lab/` |
+| 蒸馏出的 game-studio skill（`D:\GameDev\ai-game-studio`，本地仓库，没有远端，作者只用 ycdjry） | `docs/claude-setup/skills/ai-game-studio.bundle`，含完整历史：`git clone ai-game-studio.bundle ai-game-studio`。每次更新 skill 后重新打包：在该仓库里 `git bundle create <本仓库>/docs/claude-setup/skills/ai-game-studio.bundle --all` |
 | 项目技能 blender-image-to-3d | 已在仓库 `.claude/skills/` 里，不用动 |
 | Claude 的记忆 | `docs/claude-setup/memory/*.md`：放进新账号的项目记忆目录，或者直接让 Claude 读一遍 |
 | Unity | Unity 6.3，用 Unity Hub 打开项目。Claude 通过 `unity` 命令行和项目里的 `com.unity.pipeline` 包控制编辑器（见 CLAUDE.md 的 Tools 一节） |
