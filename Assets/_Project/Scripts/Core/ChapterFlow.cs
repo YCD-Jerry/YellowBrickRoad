@@ -38,6 +38,9 @@ namespace YBR.Core
         /// <summary>The scene the WorldStreamer opens on top of the World for a ride (BalloonRideBuilder).</summary>
         public const string RideScene = "BalloonRide";
 
+        /// <summary>The Emerald City the ride rises from, its looks only (BalloonCityBuilder), opened beside the ride and let go at the clouds.</summary>
+        public const string CityScene = "BalloonCity";
+
         /// <summary>The journey map is open over a chapter (M in play): the chapter waits underneath, frozen.</summary>
         public static bool MapOverlayOpen { get; private set; }
         /// <summary>The chapter under the map overlay (its stop is the one picked when the map opens).</summary>

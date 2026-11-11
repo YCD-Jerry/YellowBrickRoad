@@ -118,19 +118,29 @@ namespace YBR.UI
             if (scene == WorldMap.WorldLayout.WorldScene)
             {
                 string tile = WorldMap.WorldLayout.TileScene(WorldMap.WorldStart.Peek());
+                // The balloon (ChapterFlow.Riding): its scene and the Emerald City it rises from come before it too, each a fetch of its own
+                // so the city's packs can go at the clouds (ContentGate.Release) while the rest stay.
+                var wanted = Core.ChapterFlow.Riding
+                    ? new[] { new[] { scene, tile }, new[] { Core.ChapterFlow.RideScene }, new[] { Core.ChapterFlow.CityScene } }
+                    : new[] { new[] { scene, tile } };
                 bool failed = true;
                 for (int attempt = 1; attempt <= k_Tries && failed; attempt++)
                 {
                     if (attempt > 1)
                         yield return new WaitForSecondsRealtime(k_RetryAfter * (attempt - 1));
-                    var fetching = ContentGate.Fetch(scene, scene, tile);
-                    while (!fetching.IsDone)
+                    failed = false;
+                    for (int part = 0; part < wanted.Length && !failed; part++)
                     {
-                        ShowDownload(fetching.Downloading, fetching.Percent);
-                        m_Phase = $"downloading {scene} and {tile}";
-                        yield return null;
+                        var fetching = ContentGate.Fetch(scene, wanted[part]);
+                        while (!fetching.IsDone)
+                        {
+                            // One line across all of it: each part takes its share.
+                            ShowDownload(fetching.Downloading, (part + fetching.Percent) / wanted.Length);
+                            m_Phase = $"downloading {string.Join(" and ", wanted[part])}";
+                            yield return null;
+                        }
+                        failed = fetching.Failed;
                     }
-                    failed = fetching.Failed;
                 }
                 ShowDownload(false, 0f);
                 if (failed)

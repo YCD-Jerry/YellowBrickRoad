@@ -121,29 +121,40 @@ namespace YBR.WorldMap
         }
 
         /// <summary>
-        /// The ride's own scene on top of the World (the balloon, the land past the tiles' edges, its director), held until Dorothy is in the
-        /// basket so the loading screen lifts on the ride. Not there: back to the menu rather than leave her standing in the World.
+        /// The ride's own scene on top of the World (the balloon, its way, its director) and the Emerald City it rises from (its looks only,
+        /// BalloonCityBuilder; the director lets it go at the clouds), held until Dorothy is in the basket so the loading screen lifts on the
+        /// ride. No ride scene: back to the menu rather than leave her standing in the World. No city: the ride begins over the poppies.
         /// </summary>
         IEnumerator OpenRide()
         {
-#if UNITY_EDITOR
-            var load = new SceneOpening(UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(
-                $"{WorldLayout.Folder}/{ChapterFlow.RideScene}.unity", new LoadSceneParameters(LoadSceneMode.Additive)));
-#else
-            var load = ContentGate.OpenAdditive(ChapterFlow.RideScene);
-#endif
+            var load = OpenBeside(ChapterFlow.RideScene);
+            var city = OpenBeside(ChapterFlow.CityScene);
             if (!load.Started)
             {
                 Debug.LogWarning("[YBR] World: no balloon ride scene; build it with YBR/Build/Balloon Ride.");
                 ChapterFlow.EndRide();
                 yield break;
             }
-            while (!load.IsDone)
+            if (!city.Started)
+                Debug.LogWarning("[YBR] World: no balloon city scene (YBR/Build/Balloon City); the ride begins over the poppies.");
+            while (!load.IsDone || !city.IsDone)
                 yield return null;
             for (float t = 0f; t < 10f && (BalloonRideDirector.Instance == null || !BalloonRideDirector.Instance.Ready); t += Time.unscaledDeltaTime)
                 yield return null;
             if (load.Failed || BalloonRideDirector.Instance == null)
                 ChapterFlow.EndRide();
+        }
+
+        static SceneOpening OpenBeside(string scene)
+        {
+#if UNITY_EDITOR
+            string path = $"{WorldLayout.Folder}/{scene}.unity";
+            if (UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEditor.SceneAsset>(path) == null)
+                return new SceneOpening((AsyncOperation)null);
+            return new SceneOpening(UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(path, new LoadSceneParameters(LoadSceneMode.Additive)));
+#else
+            return ContentGate.OpenAdditive(scene);
+#endif
         }
 
         /// <summary>

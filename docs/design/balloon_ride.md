@@ -418,3 +418,13 @@
 | `Editor/MenuBuilder.cs`、`EditorBuildSettings` | 场景列表加上 `BalloonCity` | 气球（同第 1 阶段） |
 | `Editor/WebGroups.cs` | 如需要 | 网页拆分会话 |
 | `UI.tsv` | 下载提示 | 气球 |
+
+### 11.6 做成什么样（2026-11-11，总指挥批准后）
+
+- `YBR/Build/Balloon City`（`BalloonCityBuilder.cs`）生成了 `Scenes/World/BalloonCity.unity`：1066 个渲染器，155 个网格、97 个材质，全部是第六章自己的资产文件，0 个脚本，0 个新建资产（生成器每次都会查，不满足就不保存）。场景文件 3.8 MB，只存摆放。
+- 摆放：远景城和真城的包围盒一样大（282×117×164 米），按中心对齐，平移 (−5, 0.2, 818.6)，不旋转。
+- 起飞点改了：放在宫殿门前时，12 秒里画面全被宫殿正面挡住。改到主街中段（第六章 z 34），宫殿在正前方。升空时先看到街道，然后是屋顶，最后是宫殿的穹顶和翡翠尖塔。
+- 王座厅、门房没有复制：截图比较有它们和没有它们，每个高度的差别都不到 0.5/255，网页能省约 28 MB。
+- 开场 15 秒：在主街离地 1 米起步，12 秒升到 45 米（缓入缓出），之后加速往上，12.5 到 14.8 秒画面变白。白屏里卸掉城、放掉它的包、回收资产、远景城显示回来，然后 1.6 秒白色散开，已经在罂粟田上空。O 键直接跳到白屏。
+- 网页：坐气球时，加载画面把 World 和地块、`BalloonRide`、`BalloonCity` 分三次预取，进度合成一条（`LoadingScreen`）。城用 `ContentGate.Release` 单独放掉。WebGroups 由网页拆分会话改：让 `BalloonCity` 参与分组。
+- 采样：`docs/reviews/balloon-phase2-20261111/ride_city_realtime.mp4`、`contact_city.jpg`。

@@ -139,6 +139,7 @@ namespace YBR.EditorTools
             }
             // The balloon over the big map, opened on top of the World for a ride (docs/design/balloon_ride.md).
             paths.Add($"{TileExport.TileFolder}/{ChapterFlow.RideScene}.unity");
+            paths.Add($"{TileExport.TileFolder}/{ChapterFlow.CityScene}.unity");
             foreach (var path in paths)
                 if (AssetDatabase.LoadAssetAtPath<SceneAsset>(path) != null)
                     scenes.Add(new EditorBuildSettingsScene(path, true));

@@ -79,6 +79,19 @@ namespace YBR.Core
         public static Fetching FetchingOf(string scene) =>
             IsPacked(scene) && s_Held.TryGetValue(scene, out var held) && held.IsValid() ? new Fetching(held, new[] { scene }) : new Fetching(default, null);
 
+        /// <summary>
+        /// Lets go of one scene's fetch before its owner goes (the balloon's city, at the clouds), so its packs leave memory as the scene is unloaded.
+        /// A download shared with other scenes still held stays until they go too. Nothing where the scene was never fetched or isn't packed.
+        /// </summary>
+        public static void Release(string scene)
+        {
+            if (!s_Held.TryGetValue(scene, out var handle))
+                return;
+            s_Held.Remove(scene);
+            if (handle.IsValid() && !s_Held.Values.Any(h => h.Equals(handle)))
+                Addressables.Release(handle);
+        }
+
         /// <summary>The held packs go once their owner's scene does (a change of scene from the big map unloads World).</summary>
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Watch()

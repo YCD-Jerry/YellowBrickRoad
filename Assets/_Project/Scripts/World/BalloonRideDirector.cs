@@ -146,6 +146,16 @@ namespace YBR.WorldMap
             PointAt(0f, out var first);
             m_Yaw = Mathf.Atan2(first.x, first.z) * Mathf.Rad2Deg;
             Pose(0f, 0f);
+            // The city comes beside this scene (WorldStreamer.OpenRide): on its way, it is waited for, so she boards over it.
+            for (float t = 0f; t < 60f; t += Time.unscaledDeltaTime)
+            {
+                var city = UnityEngine.SceneManagement.SceneManager.GetSceneByName(ChapterFlow.CityScene);
+                if (!city.IsValid() || city.isLoaded)
+                    break;
+                yield return null;
+            }
+            if (FindCity())
+                PoseOverCity(0f);
             Board(WorldRig.Instance);
             MakeCaption(WorldRig.Instance);
             Ready = true;
@@ -156,11 +166,116 @@ namespace YBR.WorldMap
 
             AudioDirector.Instance?.SetAmbience(AudioDirector.Ambience.Flight);
             AudioDirector.Instance?.PlayMusic(AudioDirector.Prefer("MUS-83", "MUS-06"), 4f);
-            StartCoroutine(Fly());
             yield return Caption("balloon_intro", 3.5f);
-            yield return hud.FadeTo(0f, 2.5f);
+            StartCoroutine(hud.FadeTo(0f, 2.5f));
+            yield return Opening();
+            StartCoroutine(Fly());
             while (!m_Ending)
                 yield return null;
+        }
+
+        // ---------------------------------------------------------------- The Emerald City, at the start
+
+        /// <summary>The opening's length: rising over the city, then on up into the clouds and white (seconds); and where the white begins.</summary>
+        public const float CitySeconds = 15f, k_RiseSeconds = 12f, k_WhiteFrom = 12.5f, k_WhiteFull = 14.8f;
+        const float k_TakeoffHeight = 1f, k_RiseHeight = 45f;
+
+        Transform m_Takeoff;
+        GameObject m_FarCity;
+        Image m_White;
+
+        /// <summary>
+        /// The city the balloon rises from (the BalloonCity scene, opened beside this one by the WorldStreamer): its take-off mark, and Chapter 5's
+        /// far city that stands in the same place and is hidden while the real one is there. False when there is no city (the ride begins over the poppies).
+        /// </summary>
+        public bool FindCity()
+        {
+            if (m_Takeoff != null)
+                return true;
+            var scene = UnityEngine.SceneManagement.SceneManager.GetSceneByName(ChapterFlow.CityScene);
+            if (!scene.IsValid() || !scene.isLoaded)
+                return false;
+            foreach (var root in scene.GetRootGameObjects())
+                if (root.name == ChapterFlow.CityScene && root.transform.Find("Takeoff") is { } mark)
+                    m_Takeoff = mark;
+            if (m_Takeoff == null)
+                return false;
+            m_FarCity = GameObject.Find("EC2_FarCity");
+            if (m_FarCity != null)
+                m_FarCity.SetActive(false);
+            return true;
+        }
+
+        /// <summary>
+        /// The balloon over the city at a time of the opening (also the edit-mode samples): from just off the square before the palace up to 45 m
+        /// over 12 s (eased in and out), then on up, faster, into the clouds; facing the palace, the slow sway as on the way. Returns how white the
+        /// picture is (the clouds), 0..1.
+        /// </summary>
+        public float PoseOverCity(float time)
+        {
+            float rise = time <= k_RiseSeconds
+                ? k_TakeoffHeight + (k_RiseHeight - k_TakeoffHeight) * Mathf.SmoothStep(0f, 1f, time / k_RiseSeconds)
+                : k_RiseHeight + 6f * (time - k_RiseSeconds) + 2f * (time - k_RiseSeconds) * (time - k_RiseSeconds);
+            float calm = Mathf.SmoothStep(0f, 1f, time / 3f);
+            var point = m_Takeoff.position + Vector3.up * rise;
+            float yaw = m_Takeoff.parent.eulerAngles.y;
+            m_Balloon.SetPositionAndRotation(point, Quaternion.Euler(calm * 1.6f * Mathf.Sin(time * 0.8f), yaw, calm * 1.2f * Mathf.Sin(time * 0.6f)));
+            return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(k_WhiteFrom, k_WhiteFull, time));
+        }
+
+        /// <summary>
+        /// Up over the Emerald City (the user: 「从城里头升空用真的城，然后穿过云层到第五章就又是那个贴图城了」), into the clouds; under the white the
+        /// real city is let go (its scene unloaded, its packs released, what only it used freed), Chapter 5's far city is back, and the balloon is
+        /// over the poppy field; the white clears there. O (or E) goes straight to the white.
+        /// </summary>
+        IEnumerator Opening()
+        {
+            if (!FindCity())
+                yield break;
+            var rig = WorldRig.Instance;
+            float yaw = m_Takeoff.parent.eulerAngles.y;
+            if (rig.Look != null)
+                rig.Look.SetYaw(yaw);     // behind her, the palace before her
+            float t = 0f;
+            while (t < CitySeconds)
+            {
+                if (!GamePause.IsPaused && (DebugSkip.Pressed || GameInput.Skip.WasPressedThisFrame()))
+                    t = Mathf.Max(t, k_WhiteFrom);
+                t += Time.deltaTime;
+                m_White.color = new Color(m_White.color.r, m_White.color.g, m_White.color.b, PoseOverCity(t));
+                yield return null;
+            }
+            m_White.color = new Color(m_White.color.r, m_White.color.g, m_White.color.b, 1f);
+            yield return LetCityGo();
+            PointAt(0f, out var first);
+            m_Yaw = Mathf.Atan2(first.x, first.z) * Mathf.Rad2Deg;
+            Pose(0f, m_Clock);
+            if (rig.Look != null)
+                rig.Look.SetYaw(m_Yaw);     // behind her again, looking the way the balloon goes
+            for (float w = 0f; w < 1.6f; w += Time.deltaTime)
+            {
+                m_White.color = new Color(m_White.color.r, m_White.color.g, m_White.color.b, 1f - Mathf.SmoothStep(0f, 1f, w / 1.6f));
+                yield return null;
+            }
+            m_White.color = new Color(m_White.color.r, m_White.color.g, m_White.color.b, 0f);
+        }
+
+        IEnumerator LetCityGo()
+        {
+            var scene = UnityEngine.SceneManagement.SceneManager.GetSceneByName(ChapterFlow.CityScene);
+            m_Takeoff = null;
+            if (scene.IsValid() && scene.isLoaded)
+            {
+                var unloading = UnityEngine.SceneManagement.SceneManager.UnloadSceneAsync(scene);
+                while (unloading != null && !unloading.isDone)
+                    yield return null;
+            }
+            ContentGate.Release(ChapterFlow.CityScene);
+            var freeing = Resources.UnloadUnusedAssets();
+            while (!freeing.isDone)
+                yield return null;
+            if (m_FarCity != null)
+                m_FarCity.SetActive(true);
         }
 
         /// <summary>
@@ -330,9 +445,19 @@ namespace YBR.WorldMap
             scaler.referenceResolution = new Vector2(1920f, 1080f);
             scaler.matchWidthOrHeight = 0.5f;
             m_Caption = canvasGo.GetComponent<CanvasGroup>();
-            m_Caption.alpha = 0f;
+            m_Caption.alpha = 1f;
             m_Caption.blocksRaycasts = false;
             m_Caption.interactable = false;
+            // The clouds over the Emerald City: white, under the line of words (its own alpha, the words theirs).
+            var whiteGo = new GameObject("Clouds", typeof(RectTransform), typeof(Image));
+            var whiteRect = (RectTransform)whiteGo.transform;
+            whiteRect.SetParent(canvasGo.transform, false);
+            whiteRect.anchorMin = Vector2.zero;
+            whiteRect.anchorMax = Vector2.one;
+            whiteRect.offsetMin = whiteRect.offsetMax = Vector2.zero;
+            m_White = whiteGo.GetComponent<Image>();
+            m_White.color = new Color(0.95f, 0.96f, 0.97f, 0f);
+            m_White.raycastTarget = false;
             var textGo = new GameObject("Line", typeof(RectTransform), typeof(TextMeshProUGUI));
             var rect = (RectTransform)textGo.transform;
             rect.SetParent(canvasGo.transform, false);
@@ -346,6 +471,11 @@ namespace YBR.WorldMap
             text.color = new Color(0.97f, 0.93f, 0.85f);
             text.raycastTarget = false;
             m_CaptionText = textGo.AddComponent<LocalizedTMP>();
+            // The words fade on their own, the clouds' white on its own.
+            m_Caption = textGo.AddComponent<CanvasGroup>();
+            m_Caption.alpha = 0f;
+            m_Caption.blocksRaycasts = false;
+            m_Caption.interactable = false;
         }
     }
 }
