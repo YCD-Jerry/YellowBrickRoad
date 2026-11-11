@@ -60,14 +60,14 @@ ch4_lion_017	我保证。我连想都不敢想了。	I promise. I wouldn't dare 
 ch4_dor_014	我们怎么办？	What shall we do?
 ch4_tin_007	我一点主意也没有。	I haven't the faintest idea.
 ch4_sc_006	我们不会飞，这是肯定的。也爬不下这道大沟。所以，要是跳不过去，我们就只能待在这儿了。	We cannot fly, that is certain. Neither can we climb down into this great ditch. Therefore, if we cannot jump over it, we must stop where we are.
-ch4_lion_018	我想……我大概能跳过去。	I think I could jump over it.
+ch4_lion_018	我想……我应该可以跳过去。	I think I could jump over it.
 ch4_sc_007	那我们就没事了，你可以把我们一个一个驮过去。	Then we are all right, for you can carry us all over on your back, one at a time.
 ch4_lion_019	好吧，我试试。谁先来？	Well, I'll try it. Who will go first?
 ch4_sc_008	我先。万一你跳不过去，多萝西会摔死，铁皮人也会在石头上磕得坑坑洼洼。可要是我在你背上，就不要紧，摔下去一点也伤不着我。	I will, for, if you found that you could not jump over the gulf, Dorothy would be killed, or the Tin Woodman badly dented on the rocks below. But if I am on your back it will not matter so much, for the fall would not hurt me at all.
 ch4_lion_020	我自己也怕掉下去，怕得厉害。可我想除了试一试，也没别的办法了。上来吧，我们试试看。	I am terribly afraid of falling, myself, but I suppose there is nothing to do but try it. So get on my back and we will make the attempt.
-ch4_sc_009	你怎么不跑起来跳？	Why don't you run and jump?
+ch4_sc_009	你怎么不跑起来再跳？	Why don't you run and jump?
 ch4_lion_021	因为我们狮子不这么做事。	Because that isn't the way we Lions do these things.
-ch4_lion_022	轮到你了，小姑娘。把托托抱好，抓紧我的鬃毛。	Your turn, little girl. Hold Toto tight, and hold on to my mane.
+ch4_lion_022	轮到你了，小姑娘。	Your turn, little girl. Hold Toto tight, and hold on to my mane.
 ch4_dor_015	铁皮人还在那边！	The Tin Woodman is still over there!
 ch4_lion_023	呼……呼……我跳的时候怕得要命。可我还是跳了。	Huff... huff... I was frightened the whole way across. But I jumped all the same.
 ch4_dor_016	你跳了三次呢。	You jumped three times.
@@ -78,7 +78,7 @@ ch4_lion_024	（小声）就是在这一片，住着卡利达。	(whispering) It
 ch4_dor_017	卡利达是什么？	What are the Kalidahs?
 ch4_lion_025	是一种可怕的怪兽，身子像熊，头像老虎，爪子又长又尖，能轻轻松松把我撕成两半，就像我能一口咬死托托那样。我怕卡利达，怕得要命。	They are monstrous beasts with bodies like bears and heads like tigers, and with claws so long and sharp that they could tear me in two as easily as I could kill Toto. I'm terribly afraid of the Kalidahs.
 ch4_dor_018	你怕也不奇怪。那一定是很可怕的野兽。	I'm not surprised that you are. They must be dreadful beasts.
-ch4_lion_026	这道我跳不过去。	This one I cannot leap.
+ch4_lion_026	这道我可跳不过去。	This one I cannot leap.
 ch4_sc_010	这儿有一棵大树，就长在沟边。要是铁皮人能把它砍倒，让它倒到对岸去，我们就能轻轻松松走过去。	Here is a great tree, standing close to the ditch. If the Tin Woodman can chop it down, so that it will fall to the other side, we can walk across it easily.
 ch4_lion_027	这主意真不错。差点让人怀疑你脑袋里装的是脑子，不是稻草。	That is a first-rate idea. One would almost suspect you had brains in your head, instead of straw.
 ch4_tin_008	让我来。	Let me.
@@ -127,7 +127,7 @@ ch4_prompt_ride_sc	F  请狮子驮稻草人过去	F  Ask the Lion to carry the S
 ch4_prompt_ride_me	F  坐上狮子的背	F  Climb on the Lion's back
 ch4_prompt_ride_tin	F  请狮子驮铁皮人过来	F  Ask the Lion to fetch the Tin Woodman
 ch4_prompt_tin_tree	F  砍树	F  Chop
-ch4_obj_tin_tree	你现在是铁皮人：走到大树前，按 F 砍树	You are the Tin Woodman now: go to the big tree and press F to chop
+ch4_obj_tin_tree	现在你是铁皮人：走到大树前，按 F 砍树	You are the Tin Woodman now: go to the big tree and press F to chop
 ch4_hint_tin_tree	大树就在沟边。走到树前按 F。	The big tree stands by the ditch. Go up to it and press F.
 ch4_prompt_chop_tree	F  请铁皮人砍树	F  Ask the Tin Woodman to chop
 ch4_prompt_chop_root	F  砍断树根	F  Chop the root
