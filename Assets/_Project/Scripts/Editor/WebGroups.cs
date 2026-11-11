@@ -30,6 +30,11 @@ namespace YBR.EditorTools
         const string k_SharedPrefix = "Web_Shared_";
         /// <summary>Sets of scenes sharing less than this between them go together in one group: the whole set would be downloaded for a few bytes otherwise.</summary>
         const long k_SmallSet = 2L * 1024 * 1024;
+        /// <summary>
+        /// Scenes only some players ever open, downloaded only then (the balloon ride, ChapterFlow.RideScene, by WorldStreamer.OpenRide through
+        /// ContentGate): a pack of their own like every scene, but left out of the grouping of shared assets (PackScenes).
+        /// </summary>
+        static readonly HashSet<string> k_OnDemandScenes = new(StringComparer.Ordinal) { YBR.Core.ChapterFlow.RideScene };
 
         const string k_GroupPrefix = "Web_";
         const string k_Project = "Assets/_Project";
@@ -238,14 +243,23 @@ namespace YBR.EditorTools
 
             // What two or more scenes use goes in a group by the set of scenes using it, so each pack holds it once and a scene downloads only what
             // it needs. Used by one scene only: left to that scene's pack. Already Addressable (the localization tables): left where it is.
+            // A scene only some players ever open (the balloon ride) has no say in the grouping, so it can't split the others' groups or move
+            // anything into Web_Shared_Small (which the menu and the big map download): what it uses with them it takes from their packs.
             var users = new SortedDictionary<string, SortedSet<string>>(StringComparer.Ordinal);
+            var onDemandUses = new List<(string scene, string asset)>();
             foreach (var path in packed)
             {
                 string scene = Path.GetFileNameWithoutExtension(path);
+                bool onDemand = k_OnDemandScenes.Contains(scene);
                 foreach (var dependency in AssetDatabase.GetDependencies(path, true))
                 {
                     if (!Shareable(dependency) || settings.FindAssetEntry(AssetDatabase.AssetPathToGUID(dependency)) != null)
                         continue;
+                    if (onDemand)
+                    {
+                        onDemandUses.Add((scene, dependency));
+                        continue;
+                    }
                     if (!users.TryGetValue(dependency, out var set))
                         users[dependency] = set = new SortedSet<string>(StringComparer.Ordinal);
                     set.Add(scene);
@@ -267,6 +281,25 @@ namespace YBR.EditorTools
                     group = NewGroup(settings, $"{k_SharedPrefix}{++n:00}");
                 int added = set.assets.Count(asset => settings.CreateOrMoveEntry(AssetDatabase.AssetPathToGUID(asset), group, false, false) != null);
                 manifest.AppendLine($"{group.Name}: {added} assets, {set.bytes / 1048576.0:F1} MB on disk, used by {set.scenes}");
+            }
+
+            // An on-demand scene's assets: its own alone stay in its own pack. One it shares with a single other scene goes into that scene's
+            // group (its assets bundle, beside its scene bundle), so it is stored once and that scene downloads nothing it didn't before.
+            // Shared with two or more: already in their shared group above.
+            foreach (var group in onDemandUses.GroupBy(u => u.scene))
+            {
+                int own = 0, lent = 0, shared = 0;
+                foreach (var (_, asset) in group)
+                {
+                    if (!users.TryGetValue(asset, out var others))
+                        own++;
+                    else if (others.Count > 1)
+                        shared++;
+                    else if (settings.FindAssetEntry(AssetDatabase.AssetPathToGUID(asset)) == null
+                             && settings.CreateOrMoveEntry(AssetDatabase.AssetPathToGUID(asset), settings.FindGroup(k_GroupPrefix + others.Min), false, false) != null)
+                        lent++;
+                }
+                manifest.AppendLine($"on demand: {group.Key}: {own} assets its own, {shared} from shared groups, {lent} put in the one other scene's group that uses them");
             }
             EditorUtility.SetDirty(settings);
 
