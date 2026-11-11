@@ -37,11 +37,12 @@ function stop() {
   if (current) { current.pause(); current = null; }
   if (currentBtn) { currentBtn.classList.remove('on'); currentBtn = null; }
 }
-function play(url, btn) {
+function play(url, btn, vol) {
   const same = currentBtn === btn;
   stop();
   if (same) return;
   const a = new Audio(url);
+  a.volume = vol || 1;
   current = a; currentBtn = btn; btn.classList.add('on');
   a.addEventListener('ended', () => { if (current === a) stop(); });
   a.play().catch(() => stop());
@@ -75,7 +76,7 @@ fetch('/api/list').then(r => r.json()).then(groups => {
         for (const f of it.files) {
           const btn = document.createElement('button');
           btn.textContent = f.name.replace(it.code + '_', '').replace(/_/g, ' ');
-          btn.addEventListener('click', () => play(f.url, btn));
+          btn.addEventListener('click', () => play(f.url, btn, it.vol));
           b.appendChild(btn);
         }
         row.appendChild(b);

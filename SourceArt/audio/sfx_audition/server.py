@@ -12,11 +12,17 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 AUDIO = os.path.normpath(os.path.join(HERE, "..", "..", "..", "Assets", "_Project", "Audio"))
+KENNEY = os.path.normpath(os.path.join(HERE, "..", "free_assets_20261025", "unpacked", "kenney_interface", "Audio"))
 PORT = int(os.environ.get("SFX_PORT", "8791"))
 mimetypes.add_type("audio/ogg", ".ogg")
 
 # (group, [(code prefix, where it plays)])
 GROUPS = [
+    ("打开、关闭地图的候选（Kenney Interface Sounds，CC0；这里已压到很小声）", [
+        ("UI-01", "现在在用的翻页声，这里按游戏里的 0.6 音量放，拿来对比"),
+        ("open_00", "打开：四个变体，选一个最顺耳的"), ("close_00", "关闭：四个变体，选一个最顺耳的"),
+        ("maximize_00", "展开：另一类，更像拉开"), ("minimize_00", "收起：另一类，更像合上"),
+    ]),
     ("第八章", [
         ("AMB-80", "广场人群的欢呼和低语（循环）"), ("SFX-110", "人群喊“再见”"), ("SFX-111", "屏风倒地"), ("SFX-112", "绳子崩断（关键音）"),
         ("SFX-113", "气球充气"), ("AMB-81", "气球的火（循环）"), ("SFX-114", "小猫叫（a 到 c 是奥兹学的，d 是真的小猫）"),
@@ -40,8 +46,13 @@ GROUPS = [
 ]
 
 
+VOLS = {"UI-01": 0.6}
+QUIET = ("open_00", "close_00", "maximize_00", "minimize_00")
+
+
 def listing():
     files = {}
+    kenney = {n: n for n in os.listdir(KENNEY) if n.endswith(".ogg")} if os.path.isdir(KENNEY) else {}
     for root, _, names in os.walk(AUDIO):
         for n in names:
             if n.endswith(".ogg"):
@@ -50,8 +61,12 @@ def listing():
     for group, items in GROUPS:
         rows = []
         for prefix, note in items:
+            if prefix in QUIET:
+                hits = sorted(n for n in kenney if n.startswith(prefix))
+                rows.append({"code": prefix.rstrip("_0"), "note": note, "vol": 0.25, "files": [{"name": n[:-4], "url": "/kenney/" + n} for n in hits]})
+                continue
             hits = sorted((n, p) for n, p in files.items() if n.startswith(prefix))
-            rows.append({"code": prefix, "note": note, "files": [{"name": n[:-4], "url": "/audio/" + p} for n, p in hits]})
+            rows.append({"code": prefix, "note": note, "vol": VOLS.get(prefix), "files": [{"name": n[:-4], "url": "/audio/" + p} for n, p in hits]})
         out.append({"group": group, "items": rows})
     return out
 
@@ -68,6 +83,9 @@ class Handler(SimpleHTTPRequestHandler):
         if p.startswith("/audio/"):
             full = os.path.normpath(os.path.join(AUDIO, p[len("/audio/"):]))
             return full if full.startswith(AUDIO) else os.path.join(HERE, "index.html")
+        if p.startswith("/kenney/"):
+            full = os.path.normpath(os.path.join(KENNEY, p[len("/kenney/"):]))
+            return full if full.startswith(KENNEY) else os.path.join(HERE, "index.html")
         return super().translate_path(path)
 
     def do_GET(self):
