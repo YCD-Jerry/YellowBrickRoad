@@ -31,7 +31,7 @@ shots = [('w1_house', 0, bar(CUT_BAR))]
 plan = [  # clip, start frame in clip, last bar (song bar the shot ends on)
     ('aerial', 0, 26),          # 22 bars: from the spiral to the fork
     ('w1_run', 60, 32),         # phrase ends at 32
-    ('c5_poppy', 0, 40), ('c5_party', 30, 48),                          # one phrase each
+    ('c4_leap', 17, 40), ('c5_party', 30, 48),                           # one phrase each: the Lion's leap (bullet time; take-off on bar 33, landing on bar 39), the party
     ('c6_far', 0, 52), ('c6_street', 0, 56),                            # the Emerald City, a phrase
     ('c6_fountain', 0, 60), ('c7_maze', 128, 64),                       # a phrase: the fountain, then the walls rise
     ('c8_throne', 0, 68),

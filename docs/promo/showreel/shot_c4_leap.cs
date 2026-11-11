@@ -11,7 +11,7 @@ System.Collections.IEnumerator Call(string n, params object[] a) => (System.Coll
 float SS(float a, float b, float x) { float t = UnityEngine.Mathf.Clamp01((x - a) / (b - a)); return t * t * (3f - 2f * t); }
 // Game-time profile of the leap (Leap: face 0.3, gather 0.55, hold 0.1, thrust 0.12, flight 1.2, landing 0.58):
 // full speed into the thrust, down to SLOW by just after take-off, held through the flight, back to full speed for the landing.
-const float SLOW = 0.12f, DOWN0 = 0.95f, DOWN1 = 1.38f, UP0 = 2.0f, UP1 = 2.26f, START = 0.3f, LEAPEND = 2.85f, TAIL = 0.45f;
+const float SLOW = 0.186f, DOWN0 = 0.95f, DOWN1 = 1.38f, UP0 = 2.0f, UP1 = 2.26f, START = 0f, LEAPEND = 2.85f, TAIL = 0.45f;
 float Scale(float g) => g < UP0 ? UnityEngine.Mathf.Lerp(1f, SLOW, SS(DOWN0, DOWN1, g)) : UnityEngine.Mathf.Lerp(SLOW, 1f, SS(UP0, UP1, g));
 // Real frames of each game time, worked out ahead so the camera can move on the film's own clock.
 var gAt = new System.Collections.Generic.List<float>();
