@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Tips_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: dae42abbcb2007f4385bdaf2864eb6dd, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 2557468672
+    m_Localized: Gather every achievement and every emerald, and a small secret may
+      be waiting for you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2666520576
+    m_Localized: Each chapter hides one emerald. Step off the road and look carefully.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2666520577
+    m_Localized: Would other keys suit you better? Press [Settings] to open Settings
+      and change them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2666520578
+    m_Localized: Press [StepSkip] to skip a line of speech, or a single interaction.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2670714880
+    m_Localized: Hold [Sprint] or the right mouse button to run.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2670714881
+    m_Localized: Press [Map] to open the big map and see the road you have walked.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2670714882
+    m_Localized: '[Interact] is the key for doing things. Go up to what you wish
+      to touch, and press it.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2670714883
+    m_Localized: Turn the mouse wheel to bring the camera closer or send it farther
+      away.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2670714884
+    m_Localized: Press Esc for the pause menu, and rest whenever you like.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2670714885
+    m_Localized: Press [Bag] to open your bag and see what you are carrying.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2670714886
+    m_Localized: Forgotten what you were told? Press [Hint] to see it again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2670714887
+    m_Localized: Press [Achievements] to look over your achievements and emeralds.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2670714888
+    m_Localized: Toto will follow close behind you. Speak a little with the people
+      you meet along the road.
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

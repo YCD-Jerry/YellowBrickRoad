@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -42,6 +43,24 @@ namespace YBR.UI
         int m_Frames;
         readonly System.Text.StringBuilder m_Stalls = new();
 
+        // The tip along the foot (N-292, the user: a line of small print on the loading screen, as many games have). One is drawn when the
+        // screen comes up and another every k_TipEvery seconds it stays; the words are in Tips.tsv, the player's own keys in them (KeyBindings).
+        const float k_TipEvery = 6f, k_TipFade = 0.45f;
+        static readonly string[] k_TipKeys =
+        {
+            "tip_egg", "tip_emerald", "tip_keys", "tip_stepskip", "tip_sprint", "tip_map", "tip_interact",
+            "tip_wheel", "tip_pause", "tip_bag", "tip_hint", "tip_achievements", "tip_toto",
+        };
+        /// <summary>The tips not yet shown this round, shuffled; and the last one shown, which never comes first in the next round.</summary>
+        static readonly List<int> s_TipBag = new();
+        static int s_TipLast = -1;
+        static TMP_FontAsset s_TipFont;
+        CanvasGroup m_TipGroup;
+        TextMeshProUGUI m_TipLabel;
+        LocalizedTMP m_TipText;
+        float m_TipAge;
+        bool m_TipOn;
+
         public static bool Showing => s_Instance != null && s_Instance.m_Group.alpha > 0f;
 
         /// <summary>Something is loading and holding the screen up now (it is not just fading away).</summary>
@@ -62,7 +81,10 @@ namespace YBR.UI
         {
             var screen = Instance;
             if (screen.m_Holders.Count == 0 && screen.m_Group.alpha <= 0f)
+            {
                 screen.m_Crystal.Clock = 0f;
+                screen.NextTip();
+            }
             screen.m_Holders.Add(holder);
             screen.m_FreeFor = 0f;
             screen.m_Group.blocksRaycasts = true;
@@ -178,6 +200,73 @@ namespace YBR.UI
                 m_Group.alpha = Mathf.MoveTowards(m_Group.alpha, 0f, dt / k_Out);
             m_Group.blocksRaycasts = m_Group.alpha > 0f;
             m_Crystal.enabled = m_Group.alpha > 0f;
+            UpdateTip(dt);
+        }
+
+        /// <summary>The tip fades in once the screen is up, and after k_TipEvery seconds fades out and gives way to the next.</summary>
+        void UpdateTip(float dt)
+        {
+            if (m_Holders.Count == 0)
+                return;
+            if (m_TipOn)
+            {
+                m_TipAge += dt;
+                m_TipGroup.alpha = Mathf.MoveTowards(m_TipGroup.alpha, 1f, dt / k_TipFade);
+                if (m_TipAge > k_TipEvery)
+                    m_TipOn = false;
+            }
+            else
+            {
+                m_TipGroup.alpha = Mathf.MoveTowards(m_TipGroup.alpha, 0f, dt / k_TipFade);
+                if (m_TipGroup.alpha <= 0f)
+                    NextTip();
+            }
+        }
+
+        /// <summary>Draws the next tip, never the one just shown, and starts it from invisible.</summary>
+        void NextTip()
+        {
+            if (m_TipText == null)
+                return;
+            if (s_TipBag.Count == 0)
+            {
+                for (int i = 0; i < k_TipKeys.Length; i++)
+                    s_TipBag.Add(i);
+                for (int i = s_TipBag.Count - 1; i > 0; i--)
+                {
+                    int j = Random.Range(0, i + 1);
+                    (s_TipBag[i], s_TipBag[j]) = (s_TipBag[j], s_TipBag[i]);
+                }
+                if (s_TipBag.Count > 1 && s_TipBag[^1] == s_TipLast)
+                    (s_TipBag[^1], s_TipBag[0]) = (s_TipBag[0], s_TipBag[^1]);
+            }
+            s_TipLast = s_TipBag[^1];
+            s_TipBag.RemoveAt(s_TipBag.Count - 1);
+            if (s_TipFont == null)
+                s_TipFont = FindTipFont();
+            if (s_TipFont != null && m_TipLabel.font != s_TipFont)
+            {
+                m_TipLabel.font = s_TipFont;
+                m_TipLabel.fontSharedMaterial = s_TipFont.material;
+            }
+            m_TipText.Set(Core.Loc.Get("Tips", k_TipKeys[s_TipLast]));
+            m_TipGroup.alpha = 0f;
+            m_TipAge = 0f;
+            m_TipOn = true;
+        }
+
+        /// <summary>The game's UI face (Storybook, with LXGW WenKai behind it for Chinese): the menu has loaded it by now.</summary>
+        static TMP_FontAsset FindTipFont()
+        {
+            TMP_FontAsset wenkai = null;
+            foreach (var font in Resources.FindObjectsOfTypeAll<TMP_FontAsset>())
+            {
+                if (font.name == "Storybook SDF")
+                    return font;
+                if (font.name == "LXGWWenKai SDF")
+                    wenkai = font;
+            }
+            return wenkai;
         }
 
         /// <summary>
@@ -220,7 +309,8 @@ namespace YBR.UI
         static LoadingScreen Build()
         {
             var go = new GameObject("LoadingScreen");
-            DontDestroyOnLoad(go);
+            if (Application.isPlaying)     // an edit-mode check builds one to look at (it throws there)
+                DontDestroyOnLoad(go);
             var canvas = go.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 32000;
@@ -250,6 +340,31 @@ namespace YBR.UI
             rect.pivot = new Vector2(1f, 0f);
             rect.sizeDelta = screen.m_Crystal.StripSize;
             rect.anchoredPosition = new Vector2(-96f, 84f);
+
+            // The tip: one centred line at the very foot, under the crystal's row (it is 348 wide and 84 up from the corner, and a long tip on a 4:3 screen would reach it) and above the download line; warm white, half see-through.
+            var tip = new GameObject("Tip", typeof(RectTransform), typeof(CanvasGroup));
+            tip.transform.SetParent(go.transform, false);
+            screen.m_TipGroup = tip.GetComponent<CanvasGroup>();
+            screen.m_TipGroup.alpha = 0f;
+            screen.m_TipGroup.blocksRaycasts = false;
+            screen.m_TipGroup.interactable = false;
+            var tipRect = (RectTransform)tip.transform;
+            tipRect.anchorMin = tipRect.anchorMax = new Vector2(0.5f, 0f);
+            tipRect.pivot = new Vector2(0.5f, 0f);
+            tipRect.sizeDelta = new Vector2(1180f, 44f);
+            tipRect.anchoredPosition = new Vector2(0f, 26f);
+            var label = tip.AddComponent<TextMeshProUGUI>();
+            screen.m_TipLabel = label;
+            label.alignment = TextAlignmentOptions.Center;
+            label.color = new Color(1f, 0.96f, 0.86f, 0.62f);
+            label.enableAutoSizing = true;
+            label.fontSizeMax = 26f;
+            label.fontSizeMin = 17f;
+            label.fontSize = 26f;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.overflowMode = TextOverflowModes.Ellipsis;
+            label.raycastTarget = false;
+            screen.m_TipText = tip.AddComponent<LocalizedTMP>();
 
             var download = new GameObject("Download", typeof(RectTransform), typeof(Image));
             download.transform.SetParent(go.transform, false);

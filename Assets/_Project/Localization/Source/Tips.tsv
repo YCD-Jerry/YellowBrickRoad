@@ -1,0 +1,15 @@
+key	zh-Hans	en
+# Loading-screen tips (N-292): one is drawn at random on each loading screen. Keys in [Brackets] show the player's own binding (KeyBindings.Apply).
+tip_egg	收集所有的成就和翡翠，也许会有一个小小的惊喜在等着你。	Gather every achievement and every emerald, and a small secret may be waiting for you.
+tip_emerald	每一章都藏着一颗翡翠。走到路的外面，仔细找一找。	Each chapter hides one emerald. Step off the road and look carefully.
+tip_keys	想换按键？按 [Settings] 打开设置，就能改。	Would other keys suit you better? Press [Settings] to open Settings and change them.
+tip_stepskip	按 [StepSkip] 可以跳过一句台词，或一个互动。	Press [StepSkip] to skip a line of speech, or a single interaction.
+tip_sprint	按住 [Sprint] 或鼠标右键，就能跑起来。	Hold [Sprint] or the right mouse button to run.
+tip_map	按 [Map] 打开大地图，看看你走过的路。	Press [Map] to open the big map and see the road you have walked.
+tip_interact	[Interact] 是互动键。走近想碰的东西，按下它。	[Interact] is the key for doing things. Go up to what you wish to touch, and press it.
+tip_wheel	滚动鼠标滚轮，可以把镜头拉近或拉远。	Turn the mouse wheel to bring the camera closer or send it farther away.
+tip_pause	按 Esc 打开暂停菜单，随时可以停下来歇一歇。	Press Esc for the pause menu, and rest whenever you like.
+tip_bag	按 [Bag] 打开背包，看看你带着什么。	Press [Bag] to open your bag and see what you are carrying.
+tip_hint	刚才的提示忘了？按 [Hint] 再看一遍。	Forgotten what you were told? Press [Hint] to see it again.
+tip_achievements	按 [Achievements] 看看你的成就和翡翠。	Press [Achievements] to look over your achievements and emeralds.
+tip_toto	托托会一直跟在你身后。路上遇到的人，不妨多和他们说几句。	Toto will follow close behind you. Speak a little with the people you meet along the road.

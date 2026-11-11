@@ -15,6 +15,12 @@ MonoBehaviour:
   m_GroupName: Localization-String-Tables-Chinese (Simplified)
   m_GUID: a5ad4893fdbfa6e41b73558715a288c6
   m_SerializeEntries:
+  - m_GUID: 2835489d840c63e4c84d67f88c16b4ec
+    m_Address: Tips_zh-Hans
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-zh-Hans
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 3338509c040d43b4882a735b282cf7b4
     m_Address: UI_zh-Hans
     m_ReadOnly: 1
