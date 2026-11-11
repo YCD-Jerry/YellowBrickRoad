@@ -1799,6 +1799,7 @@ namespace YBR.EditorTools
             flameLook.SetFloat("_Blend", 2f);
             flameLook.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
             flameLook.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.One);
+            flameLook.SetInt("_DstBlendAlpha", (int)UnityEngine.Rendering.BlendMode.One);     // what Unity's own check writes, so the file stops changing between rebuilds
             EditorUtility.SetDirty(flameLook);
             parts.OzFire = ozFire;
             parts.OzFireLight = RoomLight6("OzFireLight", ozFire.transform, ozFire.transform.position, 22f, 0f, new Color(1f, 0.6f, 0.25f));

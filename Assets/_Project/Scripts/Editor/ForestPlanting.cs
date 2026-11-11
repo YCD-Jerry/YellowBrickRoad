@@ -612,6 +612,7 @@ namespace YBR.EditorTools
                 var material = Mat(name, Color.white);
                 material.CopyPropertiesFromMaterial(skin);
                 material.SetColor("_BaseColor", tint);
+                material.SetColor("_Color", tint);     // the legacy mirror: the copy above made it the skin's white, and the file then differed after every rebuild
                 material.enableInstancing = true;
                 EditorUtility.SetDirty(material);
                 return material;

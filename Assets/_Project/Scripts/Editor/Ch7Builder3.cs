@@ -196,6 +196,7 @@ namespace YBR.EditorTools
             look.SetFloat("_Blend", 2f);
             look.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
             look.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.One);
+            look.SetInt("_DstBlendAlpha", (int)UnityEngine.Rendering.BlendMode.One);     // what Unity's own check writes, so the file stops changing between rebuilds
             EditorUtility.SetDirty(look);
             Set(director, "m_Flame", flame);
             Place("SM_HearthLogs", castle, new Vector3(-210.6f, 0f, 12.45f));
