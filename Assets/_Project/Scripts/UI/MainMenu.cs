@@ -92,6 +92,7 @@ namespace YBR.UI
 
         CanvasGroup m_Current;
         CanvasGroup m_BeforeSettings;
+        CanvasGroup m_BeforeMap;
         int m_Selected = -1;
         bool m_Leaving;
         float m_MusicFade;
@@ -331,15 +332,36 @@ namespace YBR.UI
                 m_MusicFade = Mathf.MoveTowards(m_MusicFade, m_Leaving ? 0f : 1f, Time.unscaledDeltaTime * (m_Leaving ? 0.8f : 0.3f));
                 m_Music.volume = m_MusicVolume * GameSettings.Music * m_MusicFade;
             }
-            if (m_MapLoading || CreditsViewer.Active)
-                return;      // the credits (N-270) answer every key, Esc included
+            if (m_MapLoading)
+                return;
+            if (CreditsViewer.Active && !GameInput.Map.WasPressedThisFrame())
+                return;
+            if (!m_Leaving && m_Current != null && GameInput.Map.WasPressedThisFrame())
+            {
+                CreditsViewer.CloseNow();
+                if (m_SettingsPanel.KeysOpen)
+                    m_SettingsPanel.CloseKeys();
+                if (m_Current == m_Map)
+                {
+                    if (m_Overlay)
+                        ChapterFlow.CloseMapOverlay();
+                    else
+                        Go(m_BeforeMap != null ? m_BeforeMap : m_Title);
+                }
+                else
+                {
+                    m_BeforeMap = m_Current;
+                    StartCoroutine(OpenMap());
+                }
+                return;
+            }
             if (m_SettingsPanel.KeysOpen)
             {
                 if (GameInput.Pause.WasPressedThisFrame())
                     m_SettingsPanel.CloseKeys();
                 return;
             }
-            if (m_Overlay && !m_Leaving && (m_Current == m_Map || m_Current == m_Achievements) && (GameInput.Pause.WasPressedThisFrame() || GameInput.Map.WasPressedThisFrame()))
+            if (m_Overlay && !m_Leaving && (m_Current == m_Map || m_Current == m_Achievements) && GameInput.Pause.WasPressedThisFrame())
             {
                 ChapterFlow.CloseMapOverlay();
                 return;
@@ -385,10 +407,15 @@ namespace YBR.UI
 
         void RefreshAchievements()
         {
-            int done = 0;
+            int done = 0, all = 0;
             int count = Mathf.Min(m_AchievementIds.Length, m_AchievementNames.Length, Mathf.Min(m_AchievementStates.Length, m_AchievementRows.Length));
             for (int i = 0; i < count; i++)
             {
+                bool valid = System.Array.Exists(Achievements.All, entry => entry.Id == m_AchievementIds[i]);
+                m_AchievementRows[i].gameObject.SetActive(valid);
+                if (!valid)
+                    continue;
+                all++;
                 bool has = GameSettings.HasAchievement(m_AchievementIds[i]);
                 if (has)
                     done++;
@@ -398,7 +425,7 @@ namespace YBR.UI
                 m_AchievementRows[i].alpha = has ? 1f : 0.38f;     // not earned: the whole row greyed
             }
             EnsureCloseMark();
-            int total = done, all = count;
+            int total = done;
             int emeralds = Emeralds.Count;
             if (m_AchievementCount != null)
                 m_AchievementCount.Set(Loc.Get(Loc.UI, "ach_count_emeralds"), s => string.Format(s, total, all, emeralds));

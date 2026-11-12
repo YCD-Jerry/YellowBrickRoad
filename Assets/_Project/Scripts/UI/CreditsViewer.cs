@@ -21,6 +21,16 @@ namespace YBR.UI
         /// <summary>The credits are up (or going): Esc and the other keys are theirs.</summary>
         public static bool Active => s_Open != null;
 
+        public static void CloseNow()
+        {
+            if (s_Open != null)
+            {
+                var viewer = s_Open;
+                s_Open = null;
+                Destroy(viewer.gameObject);
+            }
+        }
+
         Ch8Ending.Ending m_Ending;
         float m_T, m_Out = -1f;
 

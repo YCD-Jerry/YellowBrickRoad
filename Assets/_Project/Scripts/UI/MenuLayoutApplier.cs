@@ -101,7 +101,7 @@ namespace YBR.UI
                 return;
             var rows = new System.Collections.Generic.List<RectTransform>();
             foreach (Transform child in transform)
-                if (child.name.StartsWith("Row "))
+                if (child.name.StartsWith("Row ") && System.Array.Exists(YBR.Core.Achievements.All, entry => "Row " + entry.Id == child.name))
                     rows.Add((RectTransform)child);
             int perColumn = (rows.Count + 1) / 2;
             for (int i = 0; i < rows.Count; i++)

@@ -34,6 +34,8 @@ namespace YBR.WorldMap
         [SerializeField] float m_Radius = 6.5f, m_MaxPitch = 38f;
 
         public static BalloonRideDirector Instance { get; private set; }
+        [SerializeField] AudioClip[] m_RideAudio = System.Array.Empty<AudioClip>();
+        public System.Collections.Generic.IReadOnlyList<AudioClip> RideAudio => m_RideAudio;
 
         /// <summary>Dorothy is in the basket at the start of the way: the loading screen may go.</summary>
         public bool Ready { get; private set; }

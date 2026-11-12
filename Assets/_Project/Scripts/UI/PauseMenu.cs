@@ -151,10 +151,22 @@ namespace YBR.UI
         void Update()
         {
             // The press that closed the map overlay or the menu is not a new request.
-            if (m_MapOpen || Time.frameCount == m_QuietFrame || CreditsViewer.Active)
+            if (m_MapOpen || Time.frameCount == m_QuietFrame)
                 return;      // (the credits, N-270, answer every key themselves)
+            if (CreditsViewer.Active)
+            {
+                if (!GameInput.Map.WasPressedThisFrame())
+                    return;
+                CreditsViewer.CloseNow();
+            }
             if (m_Open && m_Settings.KeysOpen)
             {
+                if (GameInput.Map.WasPressedThisFrame())
+                {
+                    m_Settings.CloseKeys();
+                    SwitchToMap();
+                    return;
+                }
                 if (GameInput.Pause.WasPressedThisFrame())
                     m_Settings.CloseKeys();
                 return;

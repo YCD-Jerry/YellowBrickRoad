@@ -43,6 +43,7 @@ namespace YBR.Audio
         AudioSource m_Breeze, m_Cyclone, m_Storm, m_Rain, m_Meadow, m_Birds, m_Forest, m_Deep, m_Corn;
         AudioLowPassFilter m_BreezeFilter, m_WindFilter;
         AudioSource m_Sfx;
+        int m_LastCueChapter = -1;
         Ambience m_Ambience = Ambience.Kansas;
         float m_PulseTarget;
         bool m_Indoors;
@@ -102,12 +103,45 @@ namespace YBR.Audio
 
         // ---- Clips ----
 
+        public static bool MatchesCue(string clipName, string cue)
+        {
+            if (string.IsNullOrEmpty(cue) || !clipName.StartsWith(cue, System.StringComparison.Ordinal))
+                return false;
+            // SFX-10 should match its variants, not the unrelated SFX-100 through SFX-109.
+            return clipName.Length == cue.Length || !char.IsDigit(cue[cue.Length - 1]) || !char.IsDigit(clipName[cue.Length]);
+        }
+
+        IEnumerable<AudioClip> AvailableClips()
+        {
+            foreach (var clip in m_Clips)
+                yield return clip;
+
+            if (gameObject.scene.name != YBR.WorldMap.WorldLayout.WorldScene)
+                yield break;
+
+            var tile = YBR.WorldMap.ChunkRoot.ForChapter(CurrentChapter());
+            if (tile != null)
+                foreach (var clip in tile.ChapterAudio)
+                    yield return clip;
+
+            var ride = YBR.WorldMap.BalloonRideDirector.Instance;
+            if (ride != null)
+                foreach (var clip in ride.RideAudio)
+                    yield return clip;
+        }
+
         /// <summary>The clip named exactly `key`, or a random one whose name starts with it (not the last one picked).</summary>
         public AudioClip Find(string key)
         {
+            int chapter = CurrentChapter();
+            if (chapter != m_LastCueChapter)
+            {
+                m_Last.Clear();
+                m_LastCueChapter = chapter;
+            }
             var matches = new List<AudioClip>();
-            foreach (var clip in m_Clips)
-                if (clip != null && clip.name.StartsWith(key))
+            foreach (var clip in AvailableClips())
+                if (clip != null && MatchesCue(clip.name, key))
                     matches.Add(clip);
             if (matches.Count == 0)
                 return null;
@@ -153,8 +187,8 @@ namespace YBR.Audio
 
         bool HasClip(string prefix)
         {
-            foreach (var clip in m_Clips)
-                if (clip != null && clip.name.StartsWith(prefix))
+            foreach (var clip in AvailableClips())
+                if (clip != null && MatchesCue(clip.name, prefix))
                     return true;
             return false;
         }
@@ -256,7 +290,31 @@ namespace YBR.Audio
 
         // ---- Ambience ----
 
-        public void SetAmbience(Ambience ambience) => m_Ambience = ambience;
+        public void SetAmbience(Ambience ambience)
+        {
+            m_Ambience = ambience;
+            if (gameObject.scene.name != YBR.WorldMap.WorldLayout.WorldScene)
+                return;
+
+            BindBed(m_Forest, ambience == Ambience.Forest ? Find("AMB-30") : null);
+            BindBed(m_Deep, ambience == Ambience.DeepForest ? Find("AMB-31") : null);
+            BindBed(m_Corn, ambience == Ambience.Corn ? Find("AMB-20") : null);
+            BindBed(m_Storm, ambience == Ambience.Flight ? Find("AMB-04") : null);
+            BindBed(m_Rain, ambience == Ambience.Flight ? Find("AMB-05") : null);
+        }
+
+        static void BindBed(AudioSource source, AudioClip clip)
+        {
+            if (source == null || source.clip == clip)
+                return;
+            source.Stop();
+            source.clip = clip;
+            if (clip != null)
+            {
+                source.volume = 0f;
+                source.Play();
+            }
+        }
 
         /// <summary>Indoors the outdoor breeze and wind are heard through the walls: duller and quieter.</summary>
         public void SetIndoors(bool indoors) => m_Indoors = indoors;

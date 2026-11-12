@@ -42,7 +42,7 @@ namespace YBR.EditorTools
         /// it shares with Chapters 6 and 8 is split from what only they use, so the ride downloads the city's looks and not its people. A set with one
         /// of these in it never goes into Web_Shared_Small.
         /// </summary>
-        static readonly HashSet<string> k_NeverSmallScenes = new(StringComparer.Ordinal) { YBR.Core.ChapterFlow.CityScene };
+        static readonly HashSet<string> k_NeverSmallScenes = new(StringComparer.Ordinal) { YBR.Core.ChapterFlow.CityScene, "Ch0_Prologue" };
 
         const string k_GroupPrefix = "Web_";
         const string k_Project = "Assets/_Project";
@@ -73,6 +73,7 @@ namespace YBR.EditorTools
             EmptyWarmup(manifest);
             CompressPictures(manifest);
             CompressAudio(manifest);
+            SplitChapterAudio(manifest);
             ExtractChapterMap();
             MenuBuilder.BuildBoot();
             PackScenes(manifest);
@@ -191,6 +192,98 @@ namespace YBR.EditorTools
                 AssetDatabase.StopAssetEditing();
             }
             report.AppendLine($"audio clips with Web compression quality capped at {quality:P0}: {count}");
+        }
+
+        // Shared traversal, companion and UI cues can be used anywhere on the road.
+        const string k_RoadCues = "SFX-01 SFX-02 SFX-06 SFX-23 SFX-24 SFX-25 SFX-31 SFX-81 SFX-82 SFX-83 SFX-84 SFX-85 SFX-87 SFX-120 SFX-121 SFX-122 SFX-130 SFX-131 SFX-132 SFX-133 SFX-165 SFX-166 SFX-167 UI-";
+        const string k_OzBeds = "AMB-01 AMB-10 AMB-12";
+        const string k_MusicFallbacks = "MUS-02 MUS-06";
+        static readonly string[] k_ChapterCrossCues =
+        {
+            // The prologue keeps only cues used by its story, player, Toto and UI.
+            "AMB-01 AMB-03 AMB-04 AMB-05 MUS-C0_ MUS-03 MUS-04 MUS-05 MUS-06 SFX-01 SFX-02 SFX-03 SFX-04 SFX-05 SFX-06 SFX-08 SFX-09 SFX-10 SFX-12 SFX-13 SFX-14 SFX-15 SFX-16 SFX-17 SFX-18 SFX-19 SFX-20 SFX-21 SFX-22 SFX-23 SFX-24 SFX-25 SFX-81 SFX-82 SFX-84 SFX-85 SFX-87 SFX-130 SFX-131 SFX-132 SFX-133 UI-",
+            "SFX-03 SFX-08 SFX-09 SFX-10 SFX-11",
+            "SFX-22",
+            "SFX-08 SFX-32 SFX-34_vanish_a SFX-35",
+            "SFX-56_chop SFX-56_fall",
+            "SFX-34_vanish_a",
+            "SFX-15 SFX-24",
+            "SFX-03_stick SFX-04 SFX-08 SFX-12 SFX-40 SFX-41 SFX-56_chop SFX-56_fall SFX-62_corn_rustle",
+            "MUS-72 MUS-74 SFX-11 SFX-14 SFX-18 SFX-24 SFX-40 SFX-70 SFX-95 SFX-98 SFX-99",
+        };
+
+        static void SplitChapterAudio(StringBuilder manifest)
+        {
+            var clips = AudioArt.Clips();
+            var road = SelectAudio(clips, k_RoadCues + " " + k_OzBeds + " " + k_MusicFallbacks).ToArray();
+            foreach (var entry in EditorBuildSettings.scenes.Where(entry => entry.enabled))
+            {
+                string name = Path.GetFileNameWithoutExtension(entry.path);
+                bool world = name == WorldLayout.WorldScene;
+                bool ride = name == YBR.Core.ChapterFlow.RideScene;
+                int chapter = name.StartsWith("Ch", StringComparison.Ordinal) && name.Length > 3 && name[3] == '_'
+                    ? name[2] - '0' : -1;
+                if (!world && !ride && (chapter < 0 || chapter >= k_ChapterCrossCues.Length))
+                    continue;
+
+                var scene = EditorSceneManager.OpenScene(entry.path);
+                var roots = scene.GetRootGameObjects();
+                if (ride)
+                {
+                    var director = roots.SelectMany(root => root.GetComponentsInChildren<BalloonRideDirector>(true)).Single();
+                    SetAudioClips(director, "m_RideAudio", SelectAudio(clips, "MUS-83 AMB-04 AMB-05").ToArray());
+                }
+                else if (world)
+                {
+                    var director = roots.SelectMany(root => root.GetComponentsInChildren<YBR.Audio.AudioDirector>(true)).Single();
+                    SetAudioClips(director, "m_Clips", road);
+                }
+                else
+                {
+                    var cross = SelectAudio(clips, k_ChapterCrossCues[chapter]);
+                    var tile = roots.SelectMany(root => root.GetComponentsInChildren<ChunkRoot>(true)).SingleOrDefault();
+                    if (chapter == 0)
+                    {
+                        if (!clips.Any(clip => clip.name.StartsWith("MUS-C0_", StringComparison.Ordinal)))
+                            cross = cross.Concat(SelectAudio(clips, "MUS-01_intro MUS-02_fetch"));
+                    }
+                    else
+                    {
+                        string folder = $"{k_Project}/Audio/Ch{chapter}/";
+                        cross = cross.Concat(clips.Where(clip => AssetDatabase.GetAssetPath(clip).StartsWith(folder, StringComparison.Ordinal)));
+                    }
+
+                    var chapterClips = (tile == null && chapter != 0 ? cross.Concat(road) : tile != null ? cross.Except(road) : cross)
+                        .Distinct().ToArray();
+                    if (tile != null)
+                        SetAudioClips(tile, "m_ChapterAudio", chapterClips);
+                    else
+                    {
+                        var director = roots.SelectMany(root => root.GetComponentsInChildren<YBR.Audio.AudioDirector>(true)).Single();
+                        SetAudioClips(director, "m_Clips", chapterClips);
+                    }
+                    manifest.AppendLine($"chapter audio: {name}: {chapterClips.Length} clips");
+                }
+                EditorSceneManager.MarkSceneDirty(scene);
+                if (!EditorSceneManager.SaveScene(scene))
+                    throw new InvalidOperationException($"Could not save audio references in {entry.path}.");
+            }
+        }
+
+        static IEnumerable<AudioClip> SelectAudio(IEnumerable<AudioClip> clips, string cueList)
+        {
+            string[] cues = cueList.Split(' ');
+            return clips.Where(clip => cues.Any(cue => YBR.Audio.AudioDirector.MatchesCue(clip.name, cue)));
+        }
+
+        static void SetAudioClips(Component component, string propertyName, AudioClip[] clips)
+        {
+            var serialized = new SerializedObject(component);
+            var property = serialized.FindProperty(propertyName);
+            property.arraySize = clips.Length;
+            for (int i = 0; i < clips.Length; i++)
+                property.GetArrayElementAtIndex(i).objectReferenceValue = clips[i];
+            serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
         /// <summary>
@@ -380,7 +473,8 @@ namespace YBR.EditorTools
             {
                 AddressableAssetGroup group;
                 // A set with the balloon's city in it is a group of its own however small: in Web_Shared_Small the menu and the big map would download it.
-                bool ownGroup = set.scenes.Split('+').Any(k_NeverSmallScenes.Contains);
+                bool ownGroup = set.scenes.Split('+').Any(k_NeverSmallScenes.Contains)
+                    || set.assets.Any(asset => asset.StartsWith(k_Project + "/Audio/", StringComparison.Ordinal));
                 var sceneNames = set.scenes.Split('+');
                 if (sceneNames.Contains(k_MainMenu))
                     group = NewGroup(settings, $"Web_MenuShared_{++menuGroup:00}");

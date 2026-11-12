@@ -28,6 +28,7 @@ namespace YBR.WorldMap
         [SerializeField] Transform m_TotoStart;
         [Tooltip("Agents the tile was saved with switched off, to switch on once its NavMesh is baked (no agent wakes with no NavMesh under it).")]
         [SerializeField] NavMeshAgent[] m_HeldAgents = new NavMeshAgent[0];
+        [SerializeField] AudioClip[] m_ChapterAudio = System.Array.Empty<AudioClip>();
 
         /// <summary>Milliseconds of tile work per frame; more while the loading screen hides the picture.</summary>
         const float k_BudgetMs = 4f, k_LoadingBudgetMs = 40f;
@@ -40,6 +41,7 @@ namespace YBR.WorldMap
         public static IReadOnlyList<ChunkRoot> All => s_All;
 
         public int Chapter => m_Chapter;
+        public IReadOnlyList<AudioClip> ChapterAudio => m_ChapterAudio;
         public LandFrame Frame => m_Frame;
         public Transform ChapterStart => m_ChapterStart;
         public Transform TotoStart => m_TotoStart;
