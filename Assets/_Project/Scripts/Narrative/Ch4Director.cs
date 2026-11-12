@@ -1023,6 +1023,8 @@ namespace YBR.Narrative
         {
             m_Toto.Stay();
             m_Toto.Agent.enabled = false;
+            if (m_TotoAnim != null)
+                m_TotoAnim.Riding = true;
             m_Player.enabled = false;
             m_Player.GetComponent<CharacterController>().enabled = false;
             // Seated, not walking: her locomotion animator would read the ride as running.
@@ -1072,6 +1074,11 @@ namespace YBR.Narrative
                 yield return null;
             }
             toto.SetPositionAndRotation(totoTo, facing);
+            if (m_TotoAnim != null)
+            {
+                m_TotoAnim.Riding = false;
+                m_TotoAnim.SetSitting(false);
+            }
             OntoNavMesh(m_Toto.Agent, toto.position);
             yield return LionKneel(k_RideKneel, 0f, 0.35f);
         }
@@ -1345,6 +1352,7 @@ namespace YBR.Narrative
         HumanoidAnimator m_TinWalk;
         Animator m_TinAnimator;
         bool m_SteeringTin;
+        ForwardDash m_TinDash;
         const float k_TinWalkSpeed = 2.4f;
 
         IEnumerator BeginTinTurn(float fade, System.Action underTheBlack = null)
@@ -1387,6 +1395,7 @@ namespace YBR.Narrative
         void StopSteering()
         {
             m_SteeringTin = false;
+            m_TinDash = default;
             m_Interactor.enabled = false;
             if (m_TinWalk != null)
                 m_TinWalk.enabled = true;
@@ -1400,14 +1409,16 @@ namespace YBR.Narrative
             var view = Camera.main != null ? Camera.main.transform : m_TinMan;
             var forward = Vector3.ProjectOnPlane(view.forward, Vector3.up).normalized;
             var direction = forward * input.y + Vector3.Cross(Vector3.up, forward) * input.x;
+            bool dash = m_TinDash.Step(m_TinMan.forward, true, ref direction);
+            float speed = dash || GameInput.Sprint.IsPressed() ? 4.2f : k_TinWalkSpeed;
             if (direction.sqrMagnitude > 0.0001f)
             {
-                MoveTinClear(direction * (k_TinWalkSpeed * Time.deltaTime));
+                MoveTinClear(direction * (speed * Time.deltaTime));
                 m_TinMan.rotation = Quaternion.RotateTowards(m_TinMan.rotation, Quaternion.LookRotation(direction), 540f * Time.deltaTime);
             }
             // His walk reads the agent's speed, and Move leaves that at nothing: tell the legs here.
             if (m_TinAnimator != null && m_TinAnimator.runtimeAnimatorController != null)
-                m_TinAnimator.SetFloat("Speed", direction.magnitude * k_TinWalkSpeed, 0.12f, Time.deltaTime);
+                m_TinAnimator.SetFloat("Speed", direction.magnitude * speed, 0.12f, Time.deltaTime);
         }
 
         /// <summary>His step, or as near it as leaves him clear of everyone (N-98): straight on, else sliding along whoever is there.</summary>
@@ -1686,8 +1697,6 @@ namespace YBR.Narrative
             yield return m_Hud.FadeTo(0f, 0.8f);
             SetPlayerControl(true);
             m_SwipingKalidah = null;
-            if (GameSettings.UnlockAchievement("kalidah_dare"))
-                StartCoroutine(m_Hud.ShowAchievement(UI("ach_kalidah_dare")));
         }
 
         /// <summary>Three blows at the wood whose middle is at <paramref name="at"/>. Each lands on the side facing him, at the height of his swing.</summary>

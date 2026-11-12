@@ -48,7 +48,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 699392006
-    m_Localized: Hold [Sprint] or the right mouse button to run
+    m_Localized: "Hold [Sprint] to run; click the right mouse button to dash forward"
     m_Metadata:
       m_Items: []
   - m_Id: 699392007
@@ -378,7 +378,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1689358972215298
-    m_Localized: 'Chapter Two: followed the old road all the way to its end.'
+    m_Localized: "Chapter Two: reached the first bush along the old road."
     m_Metadata:
       m_Items: []
   - m_Id: 1689358972215299
@@ -397,22 +397,8 @@ MonoBehaviour:
     m_Localized: Collected {0} / {1}
     m_Metadata:
       m_Items: []
-  - m_Id: 1927585817681920
-    m_Localized: Asking for It
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1927585901568000
-    m_Localized: 'Chapter Four: stood still and stared a Kalidah in the face.'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 2337479687397376
-    m_Localized: There is still something left to do here. I shouldn't hurry on yet.
-    m_Metadata:
-      m_Items: []
   - m_Id: 2543269937405952
-    m_Localized: "[Move] walk \xB7 [Sprint]/right mouse run \xB7 [Interact] interact
-      \xB7 [Advance] continue \xB7 [Skip] skip scene \xB7 [SkipMode] story skip mode
-      \xB7 [Map] map \xB7 [Bag] bag \xB7 [Settings] settings \xB7 Esc menu"
+    m_Localized: "[Move] walk \u00b7 [Sprint] run \u00b7 right mouse dash \u00b7 [Interact] interact \u00b7 [Advance] continue \u00b7 [Skip] skip scene \u00b7 [SkipMode] story skip mode \u00b7 [Map] map \u00b7 [Bag] bag \u00b7 [Settings] settings \u00b7 Esc menu"
     m_Metadata:
       m_Items: []
   - m_Id: 3002247020535808

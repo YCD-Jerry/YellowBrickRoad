@@ -13,6 +13,7 @@ namespace YBR.Narrative
     public class SunflowerField : MonoBehaviour
     {
         const float k_Near = 8.5f, k_Far = 12f;
+        const float k_RoadsideOffset = 4.6f;   // the outer edge of the rows just behind the fences
         const float k_OpenSeconds = 2.6f, k_CloseSeconds = 5.5f;
         const float k_TurnHalfLife = 0.35f;
         const float k_MaxTurn = 80f;            // from the way the plant stands, so the neck never twists round
@@ -30,6 +31,7 @@ namespace YBR.Narrative
             public Quaternion Shape;            // from "looks along +z" to the head's rotation, as modelled
             public Quaternion Rest;             // the plant's own rotation, out of the wind
             public Vector3 Centre;
+            public float NearSquared, FarSquared;
             public float Open, Delay, Waited, Shown = -1f;
             public Vector3 Look;
             public bool Pollen;
@@ -46,11 +48,19 @@ namespace YBR.Narrative
         {
             var heads = GetComponentsInChildren<SkinnedMeshRenderer>(true);
             m_Flowers = new Flower[heads.Length];
+            var road = FindYellowRoad();
             var still = new MaterialPropertyBlock();
             for (int i = 0; i < heads.Length; i++)
             {
                 var head = heads[i].transform;
                 var root = head.parent;
+                float extraReach = 0f;
+                if (road != null)
+                {
+                    road.Locate(root.position, out float across);
+                    // Give flowers farther from the bricks the same window along the road as the fence-side row.
+                    extraReach = Mathf.Max(0f, across * across - k_RoadsideOffset * k_RoadsideOffset);
+                }
                 var f = new Flower
                 {
                     Root = root,
@@ -59,6 +69,8 @@ namespace YBR.Narrative
                     Shape = Quaternion.Inverse(Quaternion.LookRotation(root.forward)) * head.rotation,
                     Rest = root.localRotation,
                     Centre = heads[i].bounds.center,
+                    NearSquared = k_Near * k_Near + extraReach,
+                    FarSquared = k_Far * k_Far + extraReach,
                     Delay = Mathf.Repeat(i * 0.618f, 1f) * 0.45f,
                 };
                 f.Look = RestLook(f);
@@ -73,6 +85,15 @@ namespace YBR.Narrative
                 }
                 Pose(f);
             }
+        }
+
+        RoadPath FindYellowRoad()
+        {
+            foreach (var root in gameObject.scene.GetRootGameObjects())
+                foreach (var road in root.GetComponentsInChildren<RoadPath>())
+                    if (road.name == "YellowBrickRoad" && road.Points != null && road.Points.Length >= 2)
+                        return road;
+            return null;
         }
 
         static Vector3 RestLook(Flower f) => Quaternion.AngleAxis(k_RestNod, f.Root.right) * f.Root.forward;
@@ -119,13 +140,12 @@ namespace YBR.Narrative
             if (m_Flowers == null)
                 Gather();
             var eye = dorothy + Vector3.up * k_EyeHeight;
-            float near = k_Near * k_Near, far = k_Far * k_Far;
             foreach (var f in m_Flowers)
             {
                 var flat = f.Centre - dorothy;
                 flat.y = 0f;
                 float away = flat.sqrMagnitude;
-                bool wanted = away < near || (f.Open > 0f && away < far);
+                bool wanted = away < f.NearSquared || (f.Open > 0f && away < f.FarSquared);
                 if (!wanted && f.Open <= 0f)
                     continue;
                 if (wanted)

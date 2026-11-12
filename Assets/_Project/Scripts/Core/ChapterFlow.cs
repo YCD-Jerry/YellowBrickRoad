@@ -125,11 +125,12 @@ namespace YBR.Core
             PlayerPrefs.Save();
         }
 
-        public static bool Has(int chapter) => chapter >= 0 && chapter < Scenes.Length && !string.IsNullOrEmpty(Scenes[chapter]);
+        public static bool Has(int chapter) => chapter >= 0 && chapter < (TouchPreview.Enabled ? 2 : Scenes.Length)
+            && !string.IsNullOrEmpty(Scenes[chapter]);
 
         /// <summary>What a stop on the map opens: a chapter's scene, or "World#N" for one on the big map.</summary>
         public static string Entry(int chapter) =>
-            UseWorld && WorldLayout.Has(chapter) ? $"{WorldLayout.WorldScene}#{chapter}" : Scenes[chapter];
+            !TouchPreview.Enabled && UseWorld && WorldLayout.Has(chapter) ? $"{WorldLayout.WorldScene}#{chapter}" : Scenes[chapter];
 
         /// <summary>Open a chapter at its start.</summary>
         public static void Open(int chapter)
@@ -145,6 +146,8 @@ namespace YBR.Core
         /// <summary>Load a map entry ("World#N" opens the big map at chapter N).</summary>
         public static void Load(string entry)
         {
+            if (TouchPreview.Enabled && entry == $"{WorldLayout.WorldScene}#1")
+                entry = Scenes[1];
             // From the map over a frozen chapter, or the pause menu: the next scene starts unfrozen.
             MapOverlayOpen = false;
             Riding = false;
@@ -246,7 +249,6 @@ namespace YBR.Core
                 return;
             MapOverlayOpen = true;
             OverlayAchievements = achievements;
-            UiCue.Play(UiCue.MapOpen);     // two soft notes rising
             string here = SceneManager.GetActiveScene().name;
             int index = System.Array.IndexOf(Scenes, here);
             OverlayChapter = here == WorldLayout.WorldScene ? WorldStory.Current : Mathf.Max(index, 0);
@@ -260,7 +262,6 @@ namespace YBR.Core
             if (!MapOverlayOpen)
                 return;
             MapOverlayOpen = false;
-            UiCue.Play(UiCue.MapClose);     // the same two falling
             var menu = SceneManager.GetSceneByName(MenuScene);
             if (menu.IsValid() && menu.isLoaded)
                 SceneManager.UnloadSceneAsync(menu);

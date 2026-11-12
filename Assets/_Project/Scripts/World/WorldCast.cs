@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.SceneManagement;
 
 namespace YBR.WorldMap
@@ -14,6 +16,10 @@ namespace YBR.WorldMap
     public static class WorldCast
     {
         static readonly Dictionary<CastRole, Transform> s_Members = new();
+        public const string TinAxeMaterial = "Assets/_Project/Art/Graybox/Materials/Ch3_TinAxeTripo.mat";
+        public const string TinAxeModel = "Assets/_Project/Art/Props/SM_TinAxe.fbx";
+        static AsyncOperationHandle<Material> s_TinAxeMaterial;
+        static AsyncOperationHandle<GameObject> s_TinAxeModel;
 
         /// <summary>Someone joined or a copy was dropped: directors rebind their companion fields.</summary>
         public static event Action Changed;
@@ -39,7 +45,16 @@ namespace YBR.WorldMap
         }
 
         /// <summary>A new World: nobody has joined yet.</summary>
-        public static void Clear() => s_Members.Clear();
+        public static void Clear()
+        {
+            s_Members.Clear();
+            if (s_TinAxeMaterial.IsValid())
+                Addressables.Release(s_TinAxeMaterial);
+            if (s_TinAxeModel.IsValid())
+                Addressables.Release(s_TinAxeModel);
+            s_TinAxeMaterial = default;
+            s_TinAxeModel = default;
+        }
 
         /// <summary>Someone who lives in the World scene from the start (Toto).</summary>
         public static void Register(CastRole role, Transform member) => s_Members[role] = member;
@@ -54,6 +69,13 @@ namespace YBR.WorldMap
                 return;
             if (Get(role) == member)
                 return;
+            // He survives the tile that loaded him. Keep the axe's small asset pack alive with him.
+            if (role == CastRole.TinWoodman && Application.platform == RuntimePlatform.WebGLPlayer &&
+                !Application.CanStreamedLevelBeLoaded(WorldLayout.WorldScene) && !s_TinAxeMaterial.IsValid())
+            {
+                s_TinAxeMaterial = Addressables.LoadAssetAsync<Material>(TinAxeMaterial);
+                s_TinAxeModel = Addressables.LoadAssetAsync<GameObject>(TinAxeModel);
+            }
             member.SetParent(null, true);
             // A copy SettleTile put away for a later chapter (N-288) is the one who walks now.
             member.gameObject.SetActive(true);

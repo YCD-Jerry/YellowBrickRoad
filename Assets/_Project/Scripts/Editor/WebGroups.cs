@@ -251,6 +251,14 @@ namespace YBR.EditorTools
             // it needs. Used by one scene only: left to that scene's pack. Already Addressable (the localization tables): left where it is.
             // A scene only some players ever open (the balloon ride) has no say in the grouping, so it can't split the others' groups or move
             // anything into Web_Shared_Small (which the menu and the big map download): what it uses with them it takes from their packs.
+            var axePack = NewGroup(settings, "Web_TinAxe");
+            foreach (var asset in new[] { WorldCast.TinAxeMaterial, WorldCast.TinAxeModel })
+            {
+                var guid = AssetDatabase.AssetPathToGUID(asset);
+                if (string.IsNullOrEmpty(guid))
+                    throw new InvalidOperationException("Missing Tin Woodman axe asset: " + asset);
+                settings.CreateOrMoveEntry(guid, axePack, false, false).address = asset;
+            }
             var users = new SortedDictionary<string, SortedSet<string>>(StringComparer.Ordinal);
             var onDemandUses = new List<(string scene, string asset)>();
             foreach (var path in packed)

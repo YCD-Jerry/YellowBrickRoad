@@ -78,6 +78,9 @@ namespace YBR.Core
 
         void Update()
         {
+            if (UI.TouchPreview.Enabled)
+                return;
+
             // A browser grants the capture a frame or two after asking, so only a capture that was
             // really held counts as lost.
             if (m_Locked && IsLocked)

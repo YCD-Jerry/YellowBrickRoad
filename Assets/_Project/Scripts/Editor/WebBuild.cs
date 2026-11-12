@@ -40,6 +40,30 @@ namespace YBR.EditorTools
             Run();
         }
 
+        [MenuItem("YBR/Build/Mobile Preview (release clone only)")]
+        public static void BuildMobilePreview()
+        {
+            const string output = "Builds/MobilePreview";
+            const string report = "Builds/mobile_preview_report.txt";
+            ApplySettings();
+            PlayerSettings.SetGraphicsAPIs(BuildTarget.WebGL, new[] { GraphicsDeviceType.OpenGLES3 });
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+            PlayerSettings.WebGL.decompressionFallback = false;
+            var scenes = new[] { "MainMenu", "Ch0_Prologue", "Ch1_FirstDay" }
+                .Select(scene => $"Assets/_Project/Scenes/{scene}.unity").ToArray();
+            if (Run(output, report, scenes: scenes, defines: new[] { "YBR_MOBILE_PREVIEW" }))
+            {
+                string index = Path.Combine(output, "index.html");
+                string html = File.ReadAllText(index);
+                const string marker = "var mobilePreview = false;";
+                if (!html.Contains(marker))
+                    throw new System.InvalidOperationException("Mobile preview marker missing from the Web template.");
+                File.WriteAllText(index, html.Replace(marker, "var mobilePreview = true;"));
+            }
+            else if (Application.isBatchMode)
+                EditorApplication.Exit(1);
+        }
+
         /// <summary>Chapter by chapter (WebGroups): only in the release clone, and every change it makes to the groups, pictures and scene list is undone from git afterwards. Build is the way back.</summary>
         [MenuItem("YBR/Build/Web Player (Split, release clone only)")]
         public static void BuildSplit() => Split(false);
@@ -82,15 +106,16 @@ namespace YBR.EditorTools
             AssetDatabase.SaveAssets();
         }
 
-        static bool Run(string outputDir = k_OutputDir, string reportPath = k_ReportPath, BuildOptions options = BuildOptions.None)
+        static bool Run(string outputDir = k_OutputDir, string reportPath = k_ReportPath, BuildOptions options = BuildOptions.None,
+            string[] scenes = null, string[] defines = null)
         {
-            var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
-                scenes = scenes,
+                scenes = scenes ?? EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
                 locationPathName = outputDir,
                 target = BuildTarget.WebGL,
                 options = options,
+                extraScriptingDefines = defines,
             });
             WriteReport(report, outputDir, reportPath);
             return report.summary.result == BuildResult.Succeeded;

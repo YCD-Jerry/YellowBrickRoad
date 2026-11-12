@@ -314,12 +314,15 @@ namespace YBR.Narrative
 
         void EndSteering()
         {
+            m_SteerDash = default;
             if (m_SteerWalk != null)
                 m_SteerWalk.enabled = true;
             m_SteerWho = null;
             m_SteerWalk = null;
             m_Interactor.Origin = null;
         }
+
+        ForwardDash m_SteerDash;
 
         void Steer()
         {
@@ -328,7 +331,8 @@ namespace YBR.Narrative
             var view = Camera.main != null ? Camera.main.transform : m_SteerWho;
             var forward = Vector3.ProjectOnPlane(view.forward, Vector3.up).normalized;
             var direction = forward * input.y + Vector3.Cross(Vector3.up, forward) * input.x;
-            float speed = GameInput.Sprint.IsPressed() ? k_SteerRun : k_SteerWalk;
+            bool dash = m_SteerDash.Step(m_SteerWho.forward, !busy, ref direction);
+            float speed = dash || GameInput.Sprint.IsPressed() ? k_SteerRun : k_SteerWalk;
             bool moving = direction.sqrMagnitude > 0.0001f && m_SteerAgent != null && m_SteerAgent.enabled && m_SteerAgent.isOnNavMesh;
             if (moving)
             {

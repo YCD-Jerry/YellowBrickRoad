@@ -174,7 +174,6 @@ namespace YBR.UI
             }
             if (m_Leaving)
                 return;
-            PlayClick();
             StartCoroutine(Leave(m_Scenes[0]));
         }
 
@@ -236,7 +235,8 @@ namespace YBR.UI
         }
 
         bool IsOpen(int chapter) =>
-            (GameSettings.AllChaptersOpen || chapter <= GameSettings.UnlockedChapter) && chapter < m_Scenes.Length && !string.IsNullOrEmpty(m_Scenes[chapter]);
+            ChapterFlow.Has(chapter) && (TouchPreview.Enabled || GameSettings.AllChaptersOpen || chapter <= GameSettings.UnlockedChapter)
+            && chapter < m_Scenes.Length && !string.IsNullOrEmpty(m_Scenes[chapter]);
 
         void Update()
         {
@@ -508,7 +508,6 @@ namespace YBR.UI
             {
                 if (m_Leaving || m_BalloonOpen.alpha < 0.5f)
                     return;
-                PlayClick();
                 StartCoroutine(LeaveForRide());
             });
             return holder;
@@ -687,7 +686,6 @@ namespace YBR.UI
         {
             if (m_Leaving || screen == m_Current)
                 return;
-            PlayClick();
             if (m_Switch != null)
                 StopCoroutine(m_Switch);
             m_Switch = StartCoroutine(SwitchTo(screen));
@@ -744,8 +742,6 @@ namespace YBR.UI
 
         void Select(int chapter)
         {
-            if (chapter != m_Selected && m_Selected >= 0)
-                PlayClick();
             m_Selected = chapter;
             for (int i = 0; i < m_Nodes.Length; i++)
                 m_Nodes[i].SetSelected(i == chapter);
@@ -829,7 +825,6 @@ namespace YBR.UI
         {
             if (m_Leaving || !IsOpen(m_Selected))
                 return;
-            PlayClick();
             StartCoroutine(Leave(m_Scenes[m_Selected]));
         }
 
@@ -846,7 +841,6 @@ namespace YBR.UI
 
         void CycleLanguage()
         {
-            PlayClick();
             int index = System.Array.IndexOf(GameSettings.Languages, GameSettings.CurrentLanguage());
             GameSettings.Language = GameSettings.Languages[(index + 1) % GameSettings.Languages.Length];
             GameSettings.Apply();
@@ -878,10 +872,5 @@ namespace YBR.UI
                 m_TitleColumn.anchoredPosition = new Vector2(english ? m_EnglishShift : 0f, 0f);
         }
 
-        void PlayClick()
-        {
-            if (m_Click != null && m_Click.clip != null)
-                m_Click.PlayOneShot(m_Click.clip, 0.6f * GameSettings.Sfx);
-        }
     }
 }

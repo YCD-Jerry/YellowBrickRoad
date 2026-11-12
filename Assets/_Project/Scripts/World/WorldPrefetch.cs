@@ -10,8 +10,8 @@ namespace YBR.WorldMap
 {
     /// <summary>
     /// The big map's tiles over the network, in a split web build (docs/WEB_PACKAGING.md, step 3; the user chose 「乙：先下所在块」). The loading
-    /// screen has already fetched World and the tile she starts in; from her first step this fetches the others, nearest first, one at a time, and
-    /// holds them until the World goes (<see cref="ContentGate.Fetch"/>). <see cref="WorldStreamer"/> opens a tile only once it is here, so a seam to a
+    /// screen has already fetched World and the tile she starts in; this fetches nearby tiles one at a time.
+    /// <see cref="WorldStreamer"/> opens a tile only once it is here and releases its prefetch when unloading, so a seam to a
     /// tile still on its way stays shut by itself; near such a seam a small line in the corner says so, with how far it has come, and goes once the
     /// tile is here and the seam opens. A tile that fails is tried three times; if it still can't be had when she needs it, back to the map.
     /// Everywhere else (Windows, the editor, a whole web build) every tile is "here" from the start and none of this runs or shows.
@@ -84,7 +84,7 @@ namespace YBR.WorldMap
 
         IEnumerator Run()
         {
-            while (!AllHere() && !m_Leaving)
+            while (!m_Leaving)
             {
                 TryAgainNear();
                 int next = Next();
@@ -105,10 +105,11 @@ namespace YBR.WorldMap
         {
             if (m_Needed > 0 && !Here(m_Needed) && !m_GaveUp.Contains(m_Needed))
                 return m_Needed;
-            int here = WorldLayout.ChapterAt(m_Player.position.z), best = -1;
+            float z = m_Player.position.z;
+            int here = WorldLayout.ChapterAt(z), best = -1;
             for (int n = WorldLayout.First; n <= WorldLayout.Last; n++)
             {
-                if (Here(n) || m_GaveUp.Contains(n))
+                if (Here(n) || m_GaveUp.Contains(n) || !m_Streamer.ShouldPrefetch(n, z))
                     continue;
                 if (best < 0 || Distance(n, here) < Distance(best, here))
                     best = n;
@@ -136,6 +137,8 @@ namespace YBR.WorldMap
             }
             if (!fetching.Failed)
             {
+                if (m_Needed == chapter)
+                    m_Needed = 0;
                 Debug.Log($"[YBR] World: {tile} fetched in the background in {Time.realtimeSinceStartup - started:F1} s; {stalls} frames over {k_Stall} s ({stalled:F1} s).");
                 yield break;
             }

@@ -13,7 +13,7 @@ ui_card_prologue	序章 · 旅程开始之前	Prologue · Before the journey
 # Tutorials
 ui_tut_move	[Move] 移动	[Move] to move
 ui_tut_look	点击画面，移动鼠标看四周	Click, then move the mouse to look around
-ui_tut_sprint	按住 [Sprint] 或鼠标右键快跑	Hold [Sprint] or the right mouse button to run
+ui_tut_sprint	按住 [Sprint] 快跑，点击鼠标右键向前冲刺	Hold [Sprint] to run; click the right mouse button to dash forward
 # Prompts
 ui_prompt_pickup	F  捡起树枝	F  Pick up the stick
 ui_prompt_throw	F  扔出去	F  Throw
@@ -99,7 +99,7 @@ ach_toto_waits_line	序章：举着树枝就是不扔，托托急得直叫。	Pr
 ach_door_dog	关门打狗	Who Shut the Dog In?
 ach_door_dog_line	第一章：锁门的时候，托托还在屋里。	Chapter One: locked the door with Toto still inside.
 ach_area_ahead	前面的世界，以后再来探索吧？	Let's explore the area ahead of us later!
-ach_area_ahead_line	第二章：把那条越走越窄的旧路走到了头。	Chapter Two: followed the old road all the way to its end.
+ach_area_ahead_line	第二章：沿着旧路走到第一个灌木丛。	Chapter Two: reached the first bush along the old road.
 ach_draw_water	未雨绸缪	Something for Later
 ach_draw_water_line	第二章：在路边的蓝井打了一桶水带上。	Chapter Two: drew a pail of water at the blue well and took it along.
 ach_bread_heal	吃饱了再说	First, Some Bread
@@ -107,8 +107,6 @@ ach_bread_heal_line	决战：吃了一口面包，又有力气了。	The Witch: 
 ach_water_witch	有备而来	Water at the Ready
 ach_water_witch_line	决战：把早就打好的那桶水直接泼了过去。	The Witch: threw the water she had drawn so long before.
 ui_prompt_draw	F  打水	F  Draw water
-ach_kalidah_dare	自寻死路	Asking for It
-ach_kalidah_dare_line	第四章：站在卡利达面前一动不动，盯着它看。	Chapter Four: stood still and stared a Kalidah in the face.
 ach_oil_spare	再来一滴	One Drop More
 ach_oil_spare_line	第三章：他已经好了，你还是又给他上了一次油。	Chapter Three: oiled him once more, when he was already free.
 ach_kalidah_caught	斧头还在肩上	The Axe Stayed Up
@@ -124,9 +122,8 @@ ach_done	已达成	Done
 ach_locked	还没有	Not yet
 ach_count	已收集 {0} / {1}	Collected {0} / {1}
 # Big map: a seam the story still holds shut (a chapter may give its own line, chN_seam_wait in its table)
-seam_wait	这里好像还有事没做完呢。先别急着往前走吧。	There is still something left to do here. I shouldn't hurry on yet.
 seam_downloading	前面的路还在下载…… {0}%	The road ahead is still downloading… {0}%
-pause_keys	[Move] 走路 · [Sprint]/右键 跑 · [Interact] 互动 · [Advance] 继续 · [Skip] 跳过剧情 · [SkipMode] 剧情跳过模式 · [Map] 地图 · [Bag] 背包 · [Settings] 设置 · Esc 菜单	[Move] walk · [Sprint]/right mouse run · [Interact] interact · [Advance] continue · [Skip] skip scene · [SkipMode] story skip mode · [Map] map · [Bag] bag · [Settings] settings · Esc menu
+pause_keys	[Move] 走路 · [Sprint] 跑 · 右键 冲刺 · [Interact] 互动 · [Advance] 继续 · [Skip] 跳过剧情 · [SkipMode] 剧情跳过模式 · [Map] 地图 · [Bag] 背包 · [Settings] 设置 · Esc 菜单	[Move] walk · [Sprint] run · right mouse dash · [Interact] interact · [Advance] continue · [Skip] skip scene · [SkipMode] story skip mode · [Map] map · [Bag] bag · [Settings] settings · Esc menu
 pause_skipmode_on	剧情跳过模式：开（按 [SkipMode] 关闭）	Story skip mode: on ([SkipMode] to turn off)
 pause_skipmode_off	剧情跳过模式：关（按 [SkipMode] 开启）	Story skip mode: off ([SkipMode] to turn on)
 ui_skipmode	剧情跳过模式	Story skip mode

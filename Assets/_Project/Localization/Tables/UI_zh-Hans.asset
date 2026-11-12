@@ -48,7 +48,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 699392006
-    m_Localized: "\u6309\u4F4F [Sprint] \u6216\u9F20\u6807\u53F3\u952E\u5FEB\u8DD1"
+    m_Localized: "\u6309\u4f4f [Sprint] \u5feb\u8dd1\uff0c\u70b9\u51fb\u9f20\u6807\u53f3\u952e\u5411\u524d\u51b2\u523a"
     m_Metadata:
       m_Items: []
   - m_Id: 699392007
@@ -376,7 +376,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1689358972215298
-    m_Localized: "\u7B2C\u4E8C\u7AE0\uFF1A\u628A\u90A3\u6761\u8D8A\u8D70\u8D8A\u7A84\u7684\u65E7\u8DEF\u8D70\u5230\u4E86\u5934\u3002"
+    m_Localized: "\u7B2C\u4E8C\u7AE0\uFF1A\u6CBF\u7740\u65E7\u8DEF\u8D70\u5230\u7B2C\u4E00\u4E2A\u704C\u6728\u4E1B\u3002"
     m_Metadata:
       m_Items: []
   - m_Id: 1689358972215299
@@ -395,23 +395,8 @@ MonoBehaviour:
     m_Localized: "\u5DF2\u6536\u96C6 {0} / {1}"
     m_Metadata:
       m_Items: []
-  - m_Id: 1927585817681920
-    m_Localized: "\u81EA\u5BFB\u6B7B\u8DEF"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1927585901568000
-    m_Localized: "\u7B2C\u56DB\u7AE0\uFF1A\u7AD9\u5728\u5361\u5229\u8FBE\u9762\u524D\u4E00\u52A8\u4E0D\u52A8\uFF0C\u76EF\u7740\u5B83\u770B\u3002"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 2337479687397376
-    m_Localized: "\u8FD9\u91CC\u597D\u50CF\u8FD8\u6709\u4E8B\u6CA1\u505A\u5B8C\u5462\u3002\u5148\u522B\u6025\u7740\u5F80\u524D\u8D70\u5427\u3002"
-    m_Metadata:
-      m_Items: []
   - m_Id: 2543269937405952
-    m_Localized: "[Move] \u8D70\u8DEF \xB7 [Sprint]/\u53F3\u952E \u8DD1 \xB7 [Interact]
-      \u4E92\u52A8 \xB7 [Advance] \u7EE7\u7EED \xB7 [Skip] \u8DF3\u8FC7\u5267\u60C5
-      \xB7 [SkipMode] \u5267\u60C5\u8DF3\u8FC7\u6A21\u5F0F \xB7 [Map] \u5730\u56FE
-      \xB7 [Bag] \u80CC\u5305 \xB7 [Settings] \u8BBE\u7F6E \xB7 Esc \u83DC\u5355"
+    m_Localized: "[Move] \u8d70\u8def \u00b7 [Sprint] \u8dd1 \u00b7 \u53f3\u952e \u51b2\u523a \u00b7 [Interact] \u4e92\u52a8 \u00b7 [Advance] \u7ee7\u7eed \u00b7 [Skip] \u8df3\u8fc7\u5267\u60c5 \u00b7 [SkipMode] \u5267\u60c5\u8df3\u8fc7\u6a21\u5f0f \u00b7 [Map] \u5730\u56fe \u00b7 [Bag] \u80cc\u5305 \u00b7 [Settings] \u8bbe\u7f6e \u00b7 Esc \u83dc\u5355"
     m_Metadata:
       m_Items: []
   - m_Id: 3002247020535808

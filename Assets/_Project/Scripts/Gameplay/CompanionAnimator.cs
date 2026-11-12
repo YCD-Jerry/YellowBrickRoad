@@ -53,6 +53,7 @@ namespace YBR.Gameplay
 
         /// <summary>What he stands on while it moves (a raft): his walk is how fast he moves on it, not how fast it carries him (N-60).</summary>
         public Transform Carrier { get; set; }
+        public bool Riding { get; set; }
 
         public void Configure(Animator animator) => m_Animator = animator;
 
@@ -83,6 +84,14 @@ namespace YBR.Gameplay
                 speed = Time.deltaTime > 0f && Carrier == m_LastCarrier ? Vector3.Distance(here, m_LastPosition) / Time.deltaTime : 0f;
             m_LastPosition = here;
             m_LastCarrier = Carrier;
+            if (Riding)
+            {
+                m_Animator.SetFloat(k_Speed, 0f);
+                m_Animator.SetFloat(k_AnimSpeed, 1f);
+                m_Animator.SetBool(k_Sit, true);
+                m_Animator.SetBool(k_Wag, false);
+                return;
+            }
             if (m_Paddling)
                 speed = m_RunSpeed * 1.6f;
 
