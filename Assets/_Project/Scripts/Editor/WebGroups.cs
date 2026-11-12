@@ -82,6 +82,7 @@ namespace YBR.EditorTools
             EmptyWarmup(manifest);
             CompressPictures(manifest);
             CompressTitleLettering(manifest);
+            ReduceWebArt(manifest);
             CompressAudio(manifest);
             SplitChapterAudio(manifest);
             ExtractChapterMap();
@@ -203,6 +204,86 @@ namespace YBR.EditorTools
                 AssetDatabase.StopAssetEditing();
             }
             report.AppendLine($"audio clips with Web compression quality capped at {quality:P0}: {count}");
+        }
+
+        static void ReduceWebArt(StringBuilder report)
+        {
+            const string art = k_Project + "/Art/";
+            var textures = AssetDatabase.FindAssets("t:Texture2D", new[]
+                { art + "Environment", art + "Characters", art + "Props", art + "UI" })
+                .Select(AssetDatabase.GUIDToAssetPath).Distinct().OrderBy(path => path, StringComparer.Ordinal);
+            // Quantize static scenery without removing vertices, triangles, material slots or colliders.
+            string[] staticModels =
+            {
+                "Environment/Ch6/City/SM_EC2_PalaceBody.fbx",
+                "Environment/Ch6/City/SM_EC2_HighA.fbx",
+                "Environment/Ch6/City/SM_EC2_HighB.fbx",
+                "Environment/Ch6/City/SM_EC2_FarCity.fbx",
+                "Environment/Ch7/Castle/SM_CastleWalls_v2.fbx",
+            };
+            AssetDatabase.StartAssetEditing();
+            try
+            {
+                foreach (string path in textures)
+                {
+                    if (AssetImporter.GetAtPath(path) is not TextureImporter importer)
+                        continue;
+                    int limit = WebArtSize(path.Substring(art.Length), importer);
+                    if (limit == 0)
+                        continue;
+                    importer.GetSourceTextureWidthAndHeight(out int width, out int height);
+                    var web = importer.GetPlatformTextureSettings(k_WebPlatform);
+                    int originalLimit = web.overridden ? web.maxTextureSize : importer.maxTextureSize;
+                    if (Math.Min(Math.Max(width, height), originalLimit) <= limit)
+                        continue;
+                    web.overridden = true;
+                    web.maxTextureSize = limit;
+                    web.resizeAlgorithm = TextureResizeAlgorithm.Mitchell;
+                    web.format = TextureImporterFormat.Automatic;
+                    web.textureCompression = TextureImporterCompression.Compressed;
+                    importer.SetPlatformTextureSettings(web);
+                    importer.SaveAndReimport();
+                    report.AppendLine($"web texture: {width}x{height}, max {limit}: {path}");
+                }
+                foreach (string model in staticModels)
+                {
+                    if (AssetImporter.GetAtPath(art + model) is not ModelImporter importer)
+                        throw new InvalidOperationException($"Missing Web scenery model: {model}");
+                    importer.meshCompression = ModelImporterMeshCompression.High;
+                    importer.SaveAndReimport();
+                    report.AppendLine($"web model mesh compression: High: {model}");
+                }
+            }
+            finally
+            {
+                AssetDatabase.StopAssetEditing();
+            }
+        }
+
+        static int WebArtSize(string relativePath, TextureImporter importer)
+        {
+            string name = Path.GetFileNameWithoutExtension(relativePath);
+            if (relativePath.StartsWith("UI/", StringComparison.Ordinal))
+            {
+                if (name.StartsWith("UI_MapStop_", StringComparison.Ordinal))
+                    return 256;
+                if (name is "UI_MenuBackground" or "UI_MapBackdrop" or "UI_SettingsBook")
+                    return 1024;
+                if (name.StartsWith("UI_Logo_", StringComparison.Ordinal))
+                    return 512;
+                return 0;
+            }
+            if (importer.isReadable || importer.textureShape != TextureImporterShape.Texture2D ||
+                importer.textureType is not (TextureImporterType.Default or TextureImporterType.NormalMap))
+                return 0;
+            if (new[] { "height", "splat", "control", "density", "lookup", "lightmap", "gradient" }
+                .Any(term => name.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0))
+                return 0;
+            if (importer.textureType == TextureImporterType.NormalMap ||
+                name.EndsWith("_MetallicSmoothness", StringComparison.OrdinalIgnoreCase) ||
+                name.EndsWith("_Occlusion", StringComparison.OrdinalIgnoreCase))
+                return 512;
+            return 1024;
         }
 
         static void CompressTitleLettering(StringBuilder report)
