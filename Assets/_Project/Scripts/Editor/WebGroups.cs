@@ -172,12 +172,15 @@ namespace YBR.EditorTools
                         continue;
 
                     // Unity encodes Web audio as AAC. Keep the existing load type and channel settings.
-                    var settings = importer.ContainsSampleSettingsOverride(k_WebPlatform)
-                        ? importer.GetOverrideSampleSettings(k_WebPlatform)
-                        : importer.defaultSampleSettings;
+                    var settings = importer.GetOverrideSampleSettings(k_WebPlatform);
                     settings.quality = Mathf.Min(settings.quality, quality);
                     if (!importer.SetOverrideSampleSettings(k_WebPlatform, settings))
-                        throw new InvalidOperationException($"Could not set Web audio compression for {path}.");
+                    {
+                        // Some Web import formats do not accept an override. The clone is restored after building.
+                        settings = importer.defaultSampleSettings;
+                        settings.quality = Mathf.Min(settings.quality, quality);
+                        importer.defaultSampleSettings = settings;
+                    }
 
                     importer.SaveAndReimport();
                     count++;
