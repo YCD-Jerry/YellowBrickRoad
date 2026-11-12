@@ -28,6 +28,9 @@ namespace YBR.Core
         /// <summary>Whether this scene has to come from a pack here.</summary>
         static bool IsPacked(string scene) => k_WebPlayer && !Application.CanStreamedLevelBeLoaded(scene);
 
+        public const string HomecomingAddress = "WebFarmHomecoming";
+        public static string HomecomingScene => IsPacked(ChapterFlow.Scenes[0]) ? HomecomingAddress : ChapterFlow.Scenes[0];
+
         /// <summary>Replaces the open scenes with this one, the way SceneManager.LoadSceneAsync(scene) does.</summary>
         public static SceneOpening OpenSingle(string scene)
         {

@@ -9,6 +9,7 @@ using UnityEditor.AddressableAssets;
 using UnityEditor.AddressableAssets.Settings;
 using UnityEditor.AddressableAssets.Settings.GroupSchemas;
 using UnityEditor.SceneManagement;
+using YBR.Narrative;
 using YBR.UI;
 using UnityEngine;
 using YBR.WorldMap;
@@ -42,7 +43,7 @@ namespace YBR.EditorTools
         /// it shares with Chapters 6 and 8 is split from what only they use, so the ride downloads the city's looks and not its people. A set with one
         /// of these in it never goes into Web_Shared_Small.
         /// </summary>
-        static readonly HashSet<string> k_NeverSmallScenes = new(StringComparer.Ordinal) { YBR.Core.ChapterFlow.CityScene, "Ch0_Prologue" };
+        static readonly HashSet<string> k_NeverSmallScenes = new(StringComparer.Ordinal) { YBR.Core.ChapterFlow.CityScene, "Ch0_Prologue", YBR.Core.ContentGate.HomecomingAddress };
 
         const string k_GroupPrefix = "Web_";
         const string k_Project = "Assets/_Project";
@@ -57,6 +58,7 @@ namespace YBR.EditorTools
             [k_AchievementsPrefab] = MenuAchievementsPage.Address,
         };
         const string k_MainMenu = "MainMenu";
+        const string k_HomecomingFolder = k_Project + "/Scenes/WebHomecoming";
         const string k_Warmup = "Assets/_Project/Resources/WorldWarmup.asset";
         const string k_Addressables = "Assets/AddressableAssetsData";
         const string k_SceneList = "ProjectSettings/EditorBuildSettings.asset";
@@ -85,6 +87,7 @@ namespace YBR.EditorTools
             ReduceWebArt(manifest);
             CompressAudio(manifest);
             SplitChapterAudio(manifest);
+            ExtractHomecoming();
             ExtractChapterMap();
             MenuBuilder.BuildBoot();
             PackScenes(manifest);
@@ -101,7 +104,7 @@ namespace YBR.EditorTools
                 return;
             RequireClone();
             Git($"checkout -- \"{k_Addressables}\" \"{k_Project}\" \"{k_SceneList}\"");
-            var generated = k_MenuPrefabs.Keys.Append(k_TitleFonts).Append(MenuBuilder.BootPath).Append(k_Addressables);
+            var generated = k_MenuPrefabs.Keys.Append(k_HomecomingFolder).Append(k_TitleFonts).Append(MenuBuilder.BootPath).Append(k_Addressables);
             Git("clean -fdq -- " + string.Join(" ", generated.SelectMany(path => new[] { $"\"{path}\"", $"\"{path}.meta\"" })));
             SessionState.EraseBool(k_AppliedKey);
             AssetDatabase.Refresh();
@@ -258,6 +261,17 @@ namespace YBR.EditorTools
             {
                 AssetDatabase.StopAssetEditing();
             }
+            foreach (string file in new[] { "Ch5_FarForest_Tile.asset", "Ch6_FarForest.asset" })
+            {
+                string path = art + "Graybox/" + file;
+                foreach (var mesh in AssetDatabase.LoadAllAssetsAtPath(path).OfType<Mesh>())
+                {
+                    MeshUtility.SetMeshCompression(mesh, ModelImporterMeshCompression.High);
+                    EditorUtility.SetDirty(mesh);
+                }
+                report.AppendLine($"web distant forest mesh compression: High: {path}");
+            }
+            AssetDatabase.SaveAssets();
         }
 
         static int WebArtSize(string relativePath, TextureImporter importer)
@@ -473,6 +487,41 @@ namespace YBR.EditorTools
             return true;
         }
 
+        static string PackedSceneName(string path) => path.StartsWith(k_HomecomingFolder + "/", StringComparison.Ordinal)
+            ? YBR.Core.ContentGate.HomecomingAddress
+            : Path.GetFileNameWithoutExtension(path);
+
+        static void ExtractHomecoming()
+        {
+            string name = YBR.Core.ChapterFlow.Scenes[0];
+            string original = $"{k_Project}/Scenes/{name}.unity";
+            // Preserve the scene name because music, progress and the pause menu use it.
+            string copy = $"{k_HomecomingFolder}/{name}.unity";
+            AssetDatabase.CreateFolder(k_Project + "/Scenes", "WebHomecoming");
+            if (!AssetDatabase.CopyAsset(original, copy))
+                throw new InvalidOperationException("Could not copy the farm for the Web homecoming.");
+            EditorBuildSettings.scenes = EditorBuildSettings.scenes.Append(new EditorBuildSettingsScene(copy, true)).ToArray();
+
+            var scene = EditorSceneManager.OpenScene(original);
+            var switcher = scene.GetRootGameObjects()
+                .SelectMany(root => root.GetComponentsInChildren<Ch8HomeAgain>(true)).Single();
+            var home = new SerializedObject(switcher).FindProperty("m_Home");
+            var roots = Enumerable.Range(0, home.arraySize)
+                .Select(i => (GameObject)home.GetArrayElementAtIndex(i).objectReferenceValue).ToArray();
+            var director = new SerializedObject(roots.Select(root => root.GetComponent<Ch8Director>()).Single(d => d != null));
+            var body = director.FindProperty("m_HomeBody").objectReferenceValue;
+            var pat = director.FindProperty("m_PatToto").objectReferenceValue as Component;
+            if (body != null)
+                UnityEngine.Object.DestroyImmediate(body);
+            if (pat != null)
+                UnityEngine.Object.DestroyImmediate(pat.gameObject);
+            foreach (var root in roots)
+                UnityEngine.Object.DestroyImmediate(root);
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene))
+                throw new InvalidOperationException("Could not save the Web prologue without the homecoming.");
+        }
+
         static void ExtractChapterMap()
         {
             var scene = EditorSceneManager.OpenScene(MenuBuilder.ScenePath);
@@ -613,7 +662,7 @@ namespace YBR.EditorTools
             // Each scene a group of its own, found by its name (ContentGate and WorldStreamer ask by name).
             foreach (var path in packed)
             {
-                string scene = Path.GetFileNameWithoutExtension(path);
+                string scene = PackedSceneName(path);
                 var entry = settings.CreateOrMoveEntry(AssetDatabase.AssetPathToGUID(path), NewGroup(settings, k_GroupPrefix + scene), false, false);
                 entry.address = scene;
                 manifest.AppendLine($"packed: {scene}");
@@ -643,7 +692,7 @@ namespace YBR.EditorTools
             var onDemandUses = new List<(string scene, string asset)>();
             foreach (var path in packed.Concat(k_MenuPrefabs.Keys))
             {
-                string scene = k_MenuPrefabs.TryGetValue(path, out var pageName) ? pageName : Path.GetFileNameWithoutExtension(path);
+                string scene = k_MenuPrefabs.TryGetValue(path, out var pageName) ? pageName : PackedSceneName(path);
                 bool onDemand = k_OnDemandScenes.Contains(scene);
                 foreach (var dependency in AssetDatabase.GetDependencies(path, true))
                 {

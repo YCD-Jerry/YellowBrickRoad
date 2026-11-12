@@ -226,12 +226,13 @@ namespace YBR.Narrative
         IEnumerator GoHome()
         {
             Ch8HomeAgain.Requested = true;
+            string scene = ContentGate.HomecomingScene;
             // Come from the heels the picture is white: the farm loads under it, not behind the black loading screen (N-247).
             if (m_Adjustments != null && m_Adjustments.postExposure.value > m_BaseExposure + 5f)
             {
                 GameSettings.Save();
                 // The scene goes with this director in it once the farm has loaded. Its pack can't be had: the asks below, by the loading screen.
-                var farm = ContentGate.OpenSingle(ChapterFlow.Scenes[0]);
+                var farm = ContentGate.OpenSingle(scene);
                 while (!farm.Failed)
                     yield return null;
             }
@@ -240,7 +241,7 @@ namespace YBR.Narrative
             // Once the farm's load has started, the asks after it are ignored the same way, and the scene goes with this director in it.
             while (true)
             {
-                ChapterFlow.Load(ChapterFlow.Scenes[0]);
+                ChapterFlow.Load(scene);
                 yield return new WaitForSecondsRealtime(0.5f);
             }
         }
