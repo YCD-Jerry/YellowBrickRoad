@@ -72,6 +72,7 @@ namespace YBR.EditorTools
             manifest.AppendLine("commit: " + Git("rev-parse HEAD").Trim());
             EmptyWarmup(manifest);
             CompressPictures(manifest);
+            CompressAudio(manifest);
             ExtractChapterMap();
             MenuBuilder.BuildBoot();
             PackScenes(manifest);
@@ -155,6 +156,38 @@ namespace YBR.EditorTools
             warmup.Fill(new UnityEngine.Object[0]);
             EditorUtility.SetDirty(warmup);
             manifest.AppendLine("warmup: emptied");
+        }
+
+        static void CompressAudio(StringBuilder report)
+        {
+            const float quality = 0.25f;
+            int count = 0;
+            AssetDatabase.StartAssetEditing();
+            try
+            {
+                foreach (string guid in AssetDatabase.FindAssets("t:AudioClip", new[] { k_Project }))
+                {
+                    string path = AssetDatabase.GUIDToAssetPath(guid);
+                    if (AssetImporter.GetAtPath(path) is not AudioImporter importer)
+                        continue;
+
+                    // Unity encodes Web audio as AAC. Keep the existing load type and channel settings.
+                    var settings = importer.ContainsSampleSettingsOverride(k_WebPlatform)
+                        ? importer.GetOverrideSampleSettings(k_WebPlatform)
+                        : importer.defaultSampleSettings;
+                    settings.quality = Mathf.Min(settings.quality, quality);
+                    if (!importer.SetOverrideSampleSettings(k_WebPlatform, settings))
+                        throw new InvalidOperationException($"Could not set Web audio compression for {path}.");
+
+                    importer.SaveAndReimport();
+                    count++;
+                }
+            }
+            finally
+            {
+                AssetDatabase.StopAssetEditing();
+            }
+            report.AppendLine($"audio clips with Web compression quality capped at {quality:P0}: {count}");
         }
 
         /// <summary>
