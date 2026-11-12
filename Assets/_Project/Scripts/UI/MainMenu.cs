@@ -68,6 +68,9 @@ namespace YBR.UI
         [SerializeField] int m_MapSibling;
         AsyncOperationHandle<GameObject> m_MapAsset;
         bool m_MapLoading;
+        bool m_SecondaryLoading;
+        AsyncOperationHandle<GameObject> m_SettingsAsset;
+        AsyncOperationHandle<GameObject> m_AchievementsAsset;
 
         [Header("Settings")]
         [SerializeField] SettingsPanel m_SettingsPanel;
@@ -144,6 +147,18 @@ namespace YBR.UI
             m_TitleSettings.onClick.AddListener(OpenSettings);
             if (m_TitleAchievements != null)
                 m_TitleAchievements.onClick.AddListener(OpenAchievements);
+            BindAchievements();
+            m_Language.onClick.AddListener(CycleLanguage);
+            BindSettings();
+            GameSettings.Changed += RefreshLanguageLabel;
+            UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
+
+            if (m_Map != null)
+                BindMap();
+        }
+
+        void BindAchievements()
+        {
             if (m_AchievementsBack != null)
                 m_AchievementsBack.onClick.AddListener(() =>
                 {
@@ -152,13 +167,64 @@ namespace YBR.UI
                     else
                         Go(m_Title);
                 });
-            m_Language.onClick.AddListener(CycleLanguage);
-            m_SettingsPanel.Closed += () => Go(m_BeforeSettings != null ? m_BeforeSettings : m_Title);
-            GameSettings.Changed += RefreshLanguageLabel;
-            UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
+        }
 
-            if (m_Map != null)
-                BindMap();
+        void BindSettings()
+        {
+            if (m_SettingsPanel != null)
+                m_SettingsPanel.Closed += () => Go(m_BeforeSettings != null ? m_BeforeSettings : m_Title);
+        }
+
+        IEnumerator PrepareSecondaryPage(bool achievements)
+        {
+            if ((achievements ? m_Achievements : m_Settings) != null || m_MapParent == null || m_SecondaryLoading)
+                yield break;
+
+            m_SecondaryLoading = true;
+            LoadingScreen.Begin(this);
+            string address = achievements ? MenuAchievementsPage.Address : MenuSettingsPage.Address;
+            var handle = Addressables.LoadAssetAsync<GameObject>(address);
+            if (achievements)
+                m_AchievementsAsset = handle;
+            else
+                m_SettingsAsset = handle;
+            while (!handle.IsDone)
+                yield return null;
+            if (handle.Status == AsyncOperationStatus.Succeeded)
+            {
+                var page = Instantiate(handle.Result, m_MapParent, false);
+                page.transform.SetSiblingIndex(m_Fade.transform.GetSiblingIndex());
+                var group = page.GetComponent<CanvasGroup>();
+                Hide(group);
+                if (achievements)
+                {
+                    m_Achievements = group;
+                    var bindings = page.GetComponent<MenuAchievementsPage>();
+                    m_AchievementsBack = bindings.m_AchievementsBack;
+                    m_AchievementCount = bindings.m_AchievementCount;
+                    m_AchievementIds = bindings.m_AchievementIds;
+                    m_AchievementNames = bindings.m_AchievementNames;
+                    m_AchievementLines = bindings.m_AchievementLines;
+                    m_AchievementStates = bindings.m_AchievementStates;
+                    m_AchievementRows = bindings.m_AchievementRows;
+                    m_EmeraldSlots = bindings.m_EmeraldSlots;
+                    m_EmeraldStates = bindings.m_EmeraldStates;
+                    BindAchievements();
+                }
+                else
+                {
+                    m_Settings = group;
+                    m_SettingsPanel = page.GetComponent<MenuSettingsPage>().m_SettingsPanel;
+                    BindSettings();
+                }
+            }
+            else
+            {
+                Debug.LogWarning($"[YBR] {address} could not load: {handle.OperationException}");
+                Addressables.Release(handle);
+            }
+            LoadingScreen.End(this);
+            m_SecondaryLoading = false;
         }
 
         void BindMap()
@@ -178,7 +244,7 @@ namespace YBR.UI
 
         IEnumerator PrepareMap()
         {
-            if (m_MapLoading)
+            if (m_MapLoading || m_SecondaryLoading)
                 yield break;
             if (m_Map == null)
             {
@@ -239,7 +305,7 @@ namespace YBR.UI
         /// </summary>
         void StartJourney()
         {
-            if (m_Leaving || m_MapLoading)
+            if (m_Leaving || m_MapLoading || m_SecondaryLoading)
                 return;
             if (ChapterFlow.HasPlayed || !IsOpen(0))
             {
@@ -254,6 +320,10 @@ namespace YBR.UI
             LoadingScreen.End(this);
             if (m_MapAsset.IsValid())
                 Addressables.Release(m_MapAsset);
+            if (m_SettingsAsset.IsValid())
+                Addressables.Release(m_SettingsAsset);
+            if (m_AchievementsAsset.IsValid())
+                Addressables.Release(m_AchievementsAsset);
             GameSettings.Changed -= RefreshLanguageLabel;
             UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
         }
@@ -278,6 +348,8 @@ namespace YBR.UI
             if (m_Overlay)
             {
                 // The pause menu's Achievements opens that page over the game; M and its Map, the map.
+                if (ChapterFlow.OverlayAchievements)
+                    yield return PrepareSecondaryPage(true);
                 if (ChapterFlow.OverlayAchievements && m_Achievements != null)
                 {
                     RefreshAchievements();
@@ -297,9 +369,11 @@ namespace YBR.UI
                 yield break;
             }
             // Returning from a chapter opens the map; the balloon returns to achievements.
-            bool fromRide = ChapterFlow.TakeOpenAchievements() && m_Achievements != null;
-            var screen = m_Title;
+            bool fromRide = ChapterFlow.TakeOpenAchievements();
             if (fromRide)
+                yield return PrepareSecondaryPage(true);
+            var screen = m_Title;
+            if (fromRide && m_Achievements != null)
             {
                 RefreshAchievements();
                 screen = m_Achievements;
@@ -332,14 +406,14 @@ namespace YBR.UI
                 m_MusicFade = Mathf.MoveTowards(m_MusicFade, m_Leaving ? 0f : 1f, Time.unscaledDeltaTime * (m_Leaving ? 0.8f : 0.3f));
                 m_Music.volume = m_MusicVolume * GameSettings.Music * m_MusicFade;
             }
-            if (m_MapLoading)
+            if (m_MapLoading || m_SecondaryLoading)
                 return;
             if (CreditsViewer.Active && !GameInput.Map.WasPressedThisFrame())
                 return;
             if (!m_Leaving && m_Current != null && GameInput.Map.WasPressedThisFrame())
             {
                 CreditsViewer.CloseNow();
-                if (m_SettingsPanel.KeysOpen)
+                if (m_SettingsPanel != null && m_SettingsPanel.KeysOpen)
                     m_SettingsPanel.CloseKeys();
                 if (m_Current == m_Map)
                 {
@@ -355,7 +429,7 @@ namespace YBR.UI
                 }
                 return;
             }
-            if (m_SettingsPanel.KeysOpen)
+            if (m_SettingsPanel != null && m_SettingsPanel.KeysOpen)
             {
                 if (GameInput.Pause.WasPressedThisFrame())
                     m_SettingsPanel.CloseKeys();
@@ -367,7 +441,7 @@ namespace YBR.UI
                 return;
             }
             // N opens the achievements page from any page here, and closes it (N-272).
-            if (!m_Leaving && m_Achievements != null && m_Current != null && GameInput.AchievementsKey.WasPressedThisFrame())
+            if (!m_Leaving && m_Current != null && GameInput.AchievementsKey.WasPressedThisFrame())
             {
                 if (m_Current != m_Achievements)
                     OpenAchievements();
@@ -399,8 +473,15 @@ namespace YBR.UI
         /// <summary>The achievements page, with every row freshly read from what is saved.</summary>
         void OpenAchievements()
         {
+            if (!m_Leaving && !m_MapLoading && !m_SecondaryLoading)
+                StartCoroutine(ShowAchievements());
+        }
+
+        IEnumerator ShowAchievements()
+        {
+            yield return PrepareSecondaryPage(true);
             if (m_Achievements == null)
-                return;
+                yield break;
             RefreshAchievements();
             Go(m_Achievements);
         }
@@ -789,6 +870,15 @@ namespace YBR.UI
 
         void OpenSettings()
         {
+            if (!m_Leaving && !m_MapLoading && !m_SecondaryLoading)
+                StartCoroutine(ShowSettings());
+        }
+
+        IEnumerator ShowSettings()
+        {
+            yield return PrepareSecondaryPage(false);
+            if (m_SettingsPanel == null)
+                yield break;
             m_SettingsPanel.Refresh();
             m_BeforeSettings = m_Current;
             Go(m_Settings);
@@ -796,7 +886,7 @@ namespace YBR.UI
 
         void Go(CanvasGroup screen)
         {
-            if (m_Leaving || m_MapLoading || screen == m_Current)
+            if (m_Leaving || m_MapLoading || m_SecondaryLoading || screen == null || screen == m_Current)
                 return;
             if (m_Switch != null)
                 StopCoroutine(m_Switch);

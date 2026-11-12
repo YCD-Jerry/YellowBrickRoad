@@ -47,6 +47,15 @@ namespace YBR.EditorTools
         const string k_GroupPrefix = "Web_";
         const string k_Project = "Assets/_Project";
         const string k_MapPrefab = "Assets/_Project/Scenes/WebChapterMap.prefab";
+        const string k_SettingsPrefab = "Assets/_Project/Scenes/WebMenuSettings.prefab";
+        const string k_AchievementsPrefab = "Assets/_Project/Scenes/WebMenuAchievements.prefab";
+        const string k_TitleFonts = "Assets/_Project/Scenes/WebTitleFonts";
+        static readonly Dictionary<string, string> k_MenuPrefabs = new()
+        {
+            [k_MapPrefab] = ChapterMapPage.Address,
+            [k_SettingsPrefab] = MenuSettingsPage.Address,
+            [k_AchievementsPrefab] = MenuAchievementsPage.Address,
+        };
         const string k_MainMenu = "MainMenu";
         const string k_Warmup = "Assets/_Project/Resources/WorldWarmup.asset";
         const string k_Addressables = "Assets/AddressableAssetsData";
@@ -72,6 +81,7 @@ namespace YBR.EditorTools
             manifest.AppendLine("commit: " + Git("rev-parse HEAD").Trim());
             EmptyWarmup(manifest);
             CompressPictures(manifest);
+            CompressTitleLettering(manifest);
             CompressAudio(manifest);
             SplitChapterAudio(manifest);
             ExtractChapterMap();
@@ -90,7 +100,8 @@ namespace YBR.EditorTools
                 return;
             RequireClone();
             Git($"checkout -- \"{k_Addressables}\" \"{k_Project}\" \"{k_SceneList}\"");
-            Git($"clean -fdq -- \"{k_Addressables}\" \"{MenuBuilder.BootPath}\" \"{MenuBuilder.BootPath}.meta\" \"{k_MapPrefab}\" \"{k_MapPrefab}.meta\"");
+            var generated = k_MenuPrefabs.Keys.Append(k_TitleFonts).Append(MenuBuilder.BootPath).Append(k_Addressables);
+            Git("clean -fdq -- " + string.Join(" ", generated.SelectMany(path => new[] { $"\"{path}\"", $"\"{path}.meta\"" })));
             SessionState.EraseBool(k_AppliedKey);
             AssetDatabase.Refresh();
             Debug.Log("[YBR] WebGroups restored from git.");
@@ -192,6 +203,22 @@ namespace YBR.EditorTools
                 AssetDatabase.StopAssetEditing();
             }
             report.AppendLine($"audio clips with Web compression quality capped at {quality:P0}: {count}");
+        }
+
+        static void CompressTitleLettering(StringBuilder report)
+        {
+            const string ui = k_Project + "/Art/UI/";
+            foreach (string name in new[] { "UI_Logo_en.png", "UI_Logo_zh.png", "Lettering/LT_menu_subtitle_en.png", "Lettering/LT_menu_subtitle_zh.png" })
+            {
+                var importer = (TextureImporter)AssetImporter.GetAtPath(ui + name);
+                var web = importer.GetPlatformTextureSettings(k_WebPlatform);
+                web.overridden = true;
+                web.maxTextureSize = Math.Min(importer.maxTextureSize, 1024);
+                web.resizeAlgorithm = TextureResizeAlgorithm.Mitchell;
+                importer.SetPlatformTextureSettings(web);
+                importer.SaveAndReimport();
+                report.AppendLine($"title lettering capped at {web.maxTextureSize}px: {name}");
+            }
         }
 
         // Shared traversal, companion and UI cues can be used anywhere on the road.
@@ -394,8 +421,105 @@ namespace YBR.EditorTools
             if (PrefabUtility.SaveAsPrefabAsset(map.gameObject, k_MapPrefab) == null)
                 throw new InvalidOperationException("Could not package the chapter map prefab.");
             UnityEngine.Object.DestroyImmediate(map.gameObject);
+            ExtractMenuPage<MenuSettingsPage>(source, "m_Settings", k_SettingsPrefab);
+            ExtractMenuPage<MenuAchievementsPage>(source, "m_Achievements", k_AchievementsPrefab);
+            CreateTitleFonts(((CanvasGroup)source.FindProperty("m_Title").objectReferenceValue).gameObject);
+            EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene))
                 throw new InvalidOperationException("Could not save the split main menu scene.");
+        }
+
+        static void ExtractMenuPage<T>(SerializedObject source, string field, string path) where T : Component
+        {
+            var screenProperty = source.FindProperty(field);
+            var screen = (CanvasGroup)screenProperty.objectReferenceValue;
+            var page = new SerializedObject(screen.gameObject.AddComponent<T>());
+            var property = page.GetIterator();
+            for (bool enterChildren = true; property.NextVisible(enterChildren); enterChildren = false)
+            {
+                if (property.name == "m_Script")
+                    continue;
+                var original = source.FindProperty(property.name);
+                page.CopyFromSerializedProperty(original);
+                if (original.isArray)
+                    original.ClearArray();
+                else
+                    original.objectReferenceValue = null;
+            }
+            page.ApplyModifiedPropertiesWithoutUndo();
+            screenProperty.objectReferenceValue = null;
+            source.ApplyModifiedPropertiesWithoutUndo();
+            if (PrefabUtility.SaveAsPrefabAsset(screen.gameObject, path) == null)
+                throw new InvalidOperationException($"Could not package menu page {field}.");
+            UnityEngine.Object.DestroyImmediate(screen.gameObject);
+        }
+
+        static void CreateTitleFonts(GameObject title)
+        {
+            AssetDatabase.CreateFolder("Assets/_Project/Scenes", "WebTitleFonts");
+            var keys = new HashSet<string> { "menu_title", "menu_subtitle", "menu_start", "menu_achievements", "menu_settings" };
+            var words = File.ReadLines(k_Project + "/Localization/Source/UI.tsv")
+                .Select(line => line.Split('\t')).Where(row => row.Length > 1 && keys.Contains(row[0]))
+                .SelectMany(row => row.Skip(1));
+            string glyphs = string.Concat(string.Concat(words).Concat("English中文").Distinct());
+            var fonts = new Dictionary<TMPro.TMP_FontAsset, TMPro.TMP_FontAsset>();
+            var materials = new Dictionary<Material, Material>();
+            foreach (var label in title.GetComponentsInChildren<TMPro.TMP_Text>(true))
+            {
+                var original = label.font;
+                if (original == null || original.sourceFontFile == null)
+                    continue;
+                var font = MakeSubset(original);
+                foreach (char glyph in glyphs)
+                {
+                    if (!font.HasCharacter(glyph, true))
+                        throw new InvalidOperationException($"Title font {original.name} and its fallbacks are missing '{glyph}'.");
+                }
+                var originalMaterial = label.fontSharedMaterial ?? original.material;
+                label.font = font;
+                if (originalMaterial != original.material && !materials.TryGetValue(originalMaterial, out _))
+                {
+                    var material = new Material(originalMaterial) { name = originalMaterial.name };
+                    material.SetTexture("_MainTex", font.atlasTexture);
+                    foreach (string property in new[] { "_TextureWidth", "_TextureHeight", "_GradientScale" })
+                        material.SetFloat(property, font.material.GetFloat(property));
+                    AssetDatabase.AddObjectToAsset(material, font);
+                    materials.Add(originalMaterial, material);
+                }
+                label.fontSharedMaterial = materials.TryGetValue(originalMaterial, out var preset) ? preset : font.material;
+                EditorUtility.SetDirty(label);
+            }
+            AssetDatabase.SaveAssets();
+
+            TMPro.TMP_FontAsset MakeSubset(TMPro.TMP_FontAsset original)
+            {
+                if (fonts.TryGetValue(original, out var font))
+                    return font;
+
+                font = TMPro.TMP_FontAsset.CreateFontAsset(original.sourceFontFile, 64, 8,
+                    UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA, 1024, 1024,
+                    TMPro.AtlasPopulationMode.Dynamic, false);
+                font.TryAddCharacters(glyphs, out string missing);
+                font.atlasPopulationMode = TMPro.AtlasPopulationMode.Static;
+                font.name = "Web Title " + original.name;
+                AssetDatabase.CreateAsset(font, $"{k_TitleFonts}/Title-{fonts.Count}.asset");
+                fonts.Add(original, font);
+                font.material.hideFlags = HideFlags.None;
+                AssetDatabase.AddObjectToAsset(font.material, font);
+                foreach (var texture in font.atlasTextures)
+                {
+                    texture.hideFlags = HideFlags.None;
+                    AssetDatabase.AddObjectToAsset(texture, font);
+                }
+                if (!string.IsNullOrEmpty(missing) && original.fallbackFontAssetTable != null)
+                {
+                    font.fallbackFontAssetTable = original.fallbackFontAssetTable
+                        .Where(fallback => fallback != null && fallback.sourceFontFile != null)
+                        .Select(MakeSubset).ToList();
+                    EditorUtility.SetDirty(font);
+                }
+                return font;
+            }
         }
 
         static void PackScenes(StringBuilder manifest)
@@ -414,10 +538,13 @@ namespace YBR.EditorTools
                 manifest.AppendLine($"packed: {scene}");
             }
 
-            var mapEntry = settings.CreateOrMoveEntry(AssetDatabase.AssetPathToGUID(k_MapPrefab),
-                NewGroup(settings, k_GroupPrefix + ChapterMapPage.Address), false, false);
-            mapEntry.address = ChapterMapPage.Address;
-            manifest.AppendLine($"packed on demand: {ChapterMapPage.Address}");
+            foreach (var prefab in k_MenuPrefabs)
+            {
+                var pageEntry = settings.CreateOrMoveEntry(AssetDatabase.AssetPathToGUID(prefab.Key),
+                    NewGroup(settings, k_GroupPrefix + prefab.Value), false, false);
+                pageEntry.address = prefab.Value;
+                manifest.AppendLine($"packed on demand: {prefab.Value}");
+            }
 
             // What two or more scenes use goes in a group by the set of scenes using it, so each pack holds it once and a scene downloads only what
             // it needs. Used by one scene only: left to that scene's pack. Already Addressable (the localization tables): left where it is.
@@ -433,9 +560,9 @@ namespace YBR.EditorTools
             }
             var users = new SortedDictionary<string, SortedSet<string>>(StringComparer.Ordinal);
             var onDemandUses = new List<(string scene, string asset)>();
-            foreach (var path in packed.Append(k_MapPrefab))
+            foreach (var path in packed.Concat(k_MenuPrefabs.Keys))
             {
-                string scene = path == k_MapPrefab ? ChapterMapPage.Address : Path.GetFileNameWithoutExtension(path);
+                string scene = k_MenuPrefabs.TryGetValue(path, out var pageName) ? pageName : Path.GetFileNameWithoutExtension(path);
                 bool onDemand = k_OnDemandScenes.Contains(scene);
                 foreach (var dependency in AssetDatabase.GetDependencies(path, true))
                 {
@@ -478,7 +605,7 @@ namespace YBR.EditorTools
                 var sceneNames = set.scenes.Split('+');
                 if (sceneNames.Contains(k_MainMenu))
                     group = NewGroup(settings, $"Web_MenuShared_{++menuGroup:00}");
-                else if (sceneNames.Contains(ChapterMapPage.Address))
+                else if (sceneNames.Any(k_MenuPrefabs.ContainsValue))
                     group = NewGroup(settings, $"{k_SharedPrefix}{++n:00}");
                 else if (set.bytes < k_SmallSet && !ownGroup)
                     group = small ??= NewGroup(settings, k_SharedPrefix + "Small");
