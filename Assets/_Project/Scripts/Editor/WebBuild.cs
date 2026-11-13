@@ -85,7 +85,11 @@ namespace YBR.EditorTools
                 ApplySettings();
                 if (fast)
                     Uncompressed();
-                ok = Run(k_SplitOutputDir, k_SplitReportPath, options);
+                if (Run(k_SplitOutputDir, k_SplitReportPath, options))
+                {
+                    WritePrologueIntro();
+                    ok = true;
+                }
             }
             catch (System.Exception e)
             {
@@ -97,6 +101,44 @@ namespace YBR.EditorTools
             }
             if (!ok && Application.isBatchMode)
                 EditorApplication.Exit(1);
+        }
+
+        static void WritePrologueIntro()
+        {
+            string folder = Path.Combine(k_SplitOutputDir, "StreamingAssets", "PrologueIntro");
+            Directory.CreateDirectory(folder);
+            for (int page = 1; page <= 3; page++)
+            {
+                var texture = new Texture2D(2, 2, TextureFormat.RGB24, false);
+                try
+                {
+                    string source = $"Assets/_Project/Art/Narration/N_Intro{page}.png";
+                    if (!ImageConversion.LoadImage(texture, File.ReadAllBytes(source)))
+                        throw new System.InvalidOperationException($"Could not read {source}.");
+                    File.WriteAllBytes(Path.Combine(folder, $"{page}.jpg"), texture.EncodeToJPG(84));
+                }
+                finally
+                {
+                    Object.DestroyImmediate(texture);
+                }
+            }
+            string[] keys = { "ch0_title", "ch0_intro_1", "ch0_intro_2", "ch0_intro_3" };
+            var lines = File.ReadLines("Assets/_Project/Localization/Source/Ch0.tsv")
+                .Select(line => line.Split('\t')).Where(row => row.Length >= 3 && keys.Contains(row[0]))
+                .ToDictionary(row => row[0]);
+            var story = new PrologueStory
+            {
+                zh = keys.Select(key => lines[key][1]).ToArray(),
+                en = keys.Select(key => lines[key][2]).ToArray()
+            };
+            File.WriteAllText(Path.Combine(folder, "story.json"), JsonUtility.ToJson(story));
+        }
+
+        [System.Serializable]
+        sealed class PrologueStory
+        {
+            public string[] zh;
+            public string[] en;
         }
 
         static void Uncompressed()

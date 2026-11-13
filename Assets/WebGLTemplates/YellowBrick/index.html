@@ -66,6 +66,25 @@
       #actions a:hover, #actions button:hover { border-bottom-color: var(--brick); color: var(--brick); }
       #actions a:focus-visible, #actions button:focus-visible { outline: 2px solid var(--brick); outline-offset: 3px; }
       #detail { margin-top: 14px; max-width: 42em; font: 12px/1.5 ui-monospace, Consolas, monospace; color: var(--ink-soft); word-break: break-word; }
+      #prologue-intro {
+        position: fixed; inset: 0; z-index: 3; display: flex; flex-direction: column;
+        justify-content: flex-end; align-items: center; box-sizing: border-box; padding: clamp(18px, 5vh, 56px) 24px;
+        background: #17130e; color: var(--ink); text-align: center; font-family: Georgia, "Songti SC", SimSun, serif;
+      }
+      #prologue-intro[hidden], #prologue-intro [hidden] { display: none; }
+      #prologue-picture { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      #prologue-intro::before {
+        content: ""; position: absolute; inset: 0;
+        background: linear-gradient(transparent 40%, rgba(18, 14, 9, 0.93));
+      }
+      #prologue-intro > :not(img) { position: relative; }
+      #prologue-heading { font-size: clamp(20px, 4vw, 36px); font-weight: normal; margin: 0 0 14px; }
+      #prologue-line { max-width: 44em; font-size: clamp(17px, 2.1vw, 25px); line-height: 1.5; margin: 0 0 20px; }
+      #prologue-intro button {
+        margin: 0 8px; padding: 8px 10px; background: #201a13; color: inherit;
+        border: 1px solid var(--ink-soft); font: inherit; cursor: pointer;
+      }
+      #prologue-progress { accent-color: #45d682; max-width: 100%; margin-top: 12px; }
       @media (prefers-reduced-motion: reduce) {
         #cover { transition: none; }
       }
@@ -85,6 +104,17 @@
       <div id="actions"></div>
       <div id="detail"></div>
     </div>
+    <section id="prologue-intro" role="dialog" aria-modal="true" aria-labelledby="prologue-heading" tabindex="-1" hidden>
+      <img id="prologue-picture" alt="">
+      <h2 id="prologue-heading"></h2>
+      <p id="prologue-line" aria-live="polite"></p>
+      <div id="prologue-actions">
+        <button id="prologue-next" type="button"></button>
+        <button id="prologue-skip" type="button"></button>
+      </div>
+      <p id="prologue-status" role="status" hidden></p>
+      <progress id="prologue-progress" max="1" hidden></progress>
+    </section>
     <script>
       // N-289 (the view leapt on a hard mouse fling): with the mouse captured, Chrome now and then reports a movement far larger than the
       // hand made. Asking the browser for the mouse's raw movement (unadjustedMovement, no OS acceleration) avoids most of it. Unity's own
@@ -110,6 +140,17 @@
         };
       })();
     </script>
+    <section id="prologue-intro" role="dialog" aria-modal="true" aria-labelledby="prologue-heading" tabindex="-1" hidden>
+      <img id="prologue-picture" alt="">
+      <h2 id="prologue-heading"></h2>
+      <p id="prologue-line" aria-live="polite"></p>
+      <div id="prologue-actions">
+        <button id="prologue-next" type="button"></button>
+        <button id="prologue-skip" type="button"></button>
+      </div>
+      <p id="prologue-status" role="status" hidden></p>
+      <progress id="prologue-progress" max="1" hidden></progress>
+    </section>
     <script>
       (function () {
         var mobilePreview = false;
@@ -337,6 +378,65 @@
           }
         };
 
+        var introFolder = config.streamingAssetsUrl + "/PrologueIntro/";
+        var introStory, introPage, introLines, introDone;
+        var intro = $("prologue-intro"), introPicture = $("prologue-picture");
+        var introNext = $("prologue-next"), introSkip = $("prologue-skip");
+        var introActions = $("prologue-actions"), introStatus = $("prologue-status"), introProgress = $("prologue-progress");
+
+        function preloadIntro() {
+          if (mobilePreview) return;
+          fetch(introFolder + "story.json")
+            .then(function (response) { return response.ok ? response.json() : null; })
+            .then(function (story) { introStory = story; })
+            .catch(function () { /* The Unity scene retains its opening narration. */ });
+        }
+
+        function renderIntroPage() {
+          $("prologue-line").textContent = introLines[introPage];
+          introPicture.src = introFolder + introPage + ".jpg";
+        }
+
+        function finishIntro() {
+          introDone = true;
+          introActions.hidden = true;
+          introStatus.hidden = introProgress.hidden = false;
+          intro.focus();
+        }
+
+        introNext.addEventListener("click", function () {
+          if (introDone) return;
+          if (++introPage >= introLines.length) finishIntro();
+          else renderIntroPage();
+        });
+        introSkip.addEventListener("click", finishIntro);
+        introPicture.addEventListener("error", function () { introPicture.hidden = true; });
+        introPicture.addEventListener("load", function () { introPicture.hidden = false; });
+        window.ybrPrologueIntro = {
+          show: function (language) {
+            if (!introStory || !Array.isArray(introStory[language]) || introStory[language].length !== 4) return false;
+            introLines = introStory[language];
+            var zh = language === "zh";
+            intro.lang = zh ? "zh-Hans" : "en";
+            $("prologue-heading").textContent = introLines[0];
+            introNext.textContent = zh ? "继续" : "Continue";
+            introSkip.textContent = zh ? "跳过" : "Skip";
+            introStatus.textContent = zh ? "正在加载农场…" : "Loading the farm…";
+            introProgress.setAttribute("aria-label", introStatus.textContent);
+            introDone = false;
+            introPage = 1;
+            introActions.hidden = false;
+            introStatus.hidden = introProgress.hidden = true;
+            intro.hidden = false;
+            renderIntroPage();
+            introNext.focus();
+            return true;
+          },
+          progress: function (value) { introProgress.value = value; },
+          finished: function () { return introDone; },
+          hide: function () { intro.hidden = true; canvas.focus(); }
+        };
+
         function start() {
           actions.classList.remove("show");
           actions.textContent = "";
@@ -348,6 +448,7 @@
           script.src = "Build/{{{ LOADER_FILENAME }}}";
           script.onerror = function () { showFailure(script.src); };
           script.onload = function () {
+            preloadIntro();
             createUnityInstance(canvas, config, onProgress).then(waitForClick).catch(showFailure);
           };
           document.body.appendChild(script);

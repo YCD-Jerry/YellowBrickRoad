@@ -312,6 +312,12 @@ namespace YBR.UI
                 StartCoroutine(OpenMap());
                 return;
             }
+            if (WebPrologueIntro.TryShow())
+            {
+                m_Leaving = true;
+                StartCoroutine(WebPrologueIntro.PlayAndLoad());
+                return;
+            }
             StartCoroutine(Leave(m_Scenes[0]));
         }
 

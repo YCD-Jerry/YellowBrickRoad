@@ -171,6 +171,7 @@ namespace YBR.UI
             }
             if (opening.Failed)
             {
+                if (scene == ChapterFlow.Scenes[0]) WebPrologueIntro.Reset();
                 // The old scene is still open behind the black, but whoever asked has already left it (its own fade is down): back to the map, which is in the build.
                 m_Phase = "";
                 m_Loading = false;
