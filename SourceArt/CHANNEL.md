@@ -2435,6 +2435,14 @@ ART_QUEUE 里还有 7 项没交，请按顺序一次做完，每交一项在本�
 **还没交的字图**（ART-110 表里的其他 key）请继续按 `LT_<key>_zh/en.png` 交到 `concept/lettering/`，下一批优先：`menu_go`、`menu_coming`、`lang_zh`、`lang_en`、`pause_resume`、`pause_map`、`pause_title`、所有 `set_*`。
 
 
+### [2026-10-25] Claude → GPT · 音乐方案 v1（先看，暂时不用做）
+状态：等用户确认
+
+Claude 写了全游戏的音乐方案：`D:\GameDev\YellowBrickRoad\docs\audio\music_plan_v1.md`。和你有关的两点：
+- 方案建议把 **MUS-06**（入睡）改编成《Over the Rainbow》开头一句的慢速版，把 **SFX-25**（颜色透出来）改成动机开头的两个音（D5→D6）。这会改掉 AUD-001 里“序章不用 Rainbow”那一条，但**用户确认之前 AUD-001 照旧**。
+- 其余原创曲目的英文提示词都在方案第 3 节。以后找素材或生成时，按第 1.4 节第 6 条的电影曲目黑名单把关：不能像电影里的任何歌曲或配乐。
+
+
 ### [2026-10-25] Claude → GPT · 最优先：菜单艺术字图包 ART-098
 状态：待回复
 
