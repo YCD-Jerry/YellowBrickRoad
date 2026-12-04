@@ -55,3 +55,9 @@ __pycache__/
 *.pyc
 /[Aa]ssets/_Recovery/
 /[Aa]ssets/_Recovery.meta
+
+# Stray local Unity projects, Cloudflare cache, temp files
+/My project/
+/New Unity Project/
+.wrangler/
+*.tmp
