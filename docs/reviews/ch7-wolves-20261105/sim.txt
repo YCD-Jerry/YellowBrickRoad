@@ -17,5 +17,5 @@ crows, nobody at the keys: covered at 12.9 s after 0 shakes, 8 on him, 0/24 gone
 crows, a shake a second: won at 30.9 s after 25 shakes, 0 on him, 24/24 gone
 crows, a shake every 3 s: won at 31.9 s after 10 shakes, 0 on him, 24/24 gone
 winkies: 2.0 s too soon (nearest 10.3 m), 12.0 s they run (nearest 4.6 m); all gone at 17.3 s
-witch, stands still: in 60 s 14 moves, caught by the bar 5, the eye 5, the umbrella 4; nearest she came 2.09 m
-witch, runs at the warnings: in 60 s 12 moves, caught by the bar 4, the eye 0, the umbrella 0; nearest she came 0.26 m
+witch, stands still: in 60 s 15 moves, caught by the bar 0, the eye 5, the umbrella 10; nearest she came 2.09 m
+witch, runs at the warnings: in 60 s 12 moves, caught by the bar 0, the eye 1, the umbrella 0; nearest she came 0.27 m

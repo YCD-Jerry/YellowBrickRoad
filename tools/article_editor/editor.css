@@ -1,0 +1,76 @@
+:root {
+  color-scheme: light;
+  --ink: #172a23;
+  --subtle: #51645b;
+  --line: #d7dfd6;
+  --green: #194b37;
+  --wash: #eef2ea;
+  font-family: "Instrument Sans", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: #ecf0e8; }
+button, a { font: inherit; }
+button { cursor: pointer; }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 2px solid #388264; outline-offset: 3px; }
+.toolbar {
+  min-height: 76px; display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; padding: 12px clamp(16px, 4vw, 58px); background: #fafbf6; border-bottom: 1px solid var(--line);
+}
+.identity, .actions { display: flex; align-items: center; gap: 17px; }
+.mark {
+  width: 24px; height: 24px; transform: rotate(45deg); border-radius: 5px;
+  border: 1px solid #ba995c; background: linear-gradient(135deg,#367959 15%,#183e2e 80%);
+  box-shadow: inset 0 0 0 3px #f4e6b933; margin: 0 5px;
+}
+.identity p { color: var(--subtle); font-size: 12px; margin: 0 0 4px; }
+.identity h1 { margin: 0; font-size: 22px; letter-spacing: .045em; }
+.online { color: var(--green); text-decoration: none; font-size: 13px; white-space: nowrap; }
+.online:hover { text-decoration: underline; }
+.primary { border: 1px solid var(--green); border-radius: 8px; background: var(--green); color: #fff; padding: 11px 16px; font-weight: 650; white-space: nowrap; }
+.primary:hover:not(:disabled) { background: #246449; }
+.desk {
+  max-width: 1590px; margin: auto; padding: clamp(14px, 2.6vw, 35px) clamp(12px, 4vw, 58px);
+  display: grid; grid-template-columns: 248px minmax(0, 1fr); align-items: start; gap: 20px;
+}
+.sidebar, .workspace { background: #fbfcf8; border: 1px solid var(--line); border-radius: 13px; min-width: 0; }
+.sidebar { padding: 17px; }
+.languages, .modes { display: flex; padding: 3px; gap: 3px; border-radius: 8px; background: var(--wash); }
+.languages button, .modes button {
+  color: var(--subtle); border: 0; background: transparent; padding: 7px 10px;
+  border-radius: 5px; white-space: nowrap; font-size: 13px;
+}
+.languages button { flex: 1; }
+.languages [aria-pressed="true"], .modes [aria-pressed="true"] { color: var(--green); background: #fff; box-shadow: 0 1px 3px #153b221c; font-weight: 650; }
+.stats { margin: 17px 0 0; display: grid; grid-template-columns: 1fr 1fr; padding: 13px 0 16px; border-bottom: 1px solid var(--line); }
+.stats div + div { border-left: 1px solid var(--line); padding-left: 14px; }
+.stats dt, .outline h2, .shortcut { font-size: 12px; color: var(--subtle); }
+.stats dd { margin: 6px 0 0; font-size: 24px; font-variant-numeric: tabular-nums; font-weight: 660; }
+.outline h2 { margin: 18px 0 8px; font-weight: 650; }
+.outline ul { list-style: none; padding: 0; margin: 0; }
+.outline button { color: var(--ink); background: transparent; border: 0; text-align: left; width: 100%; padding: 8px 5px; font-size: 13px; line-height: 1.5; border-radius: 5px; }
+.outline button:hover { background: var(--wash); }
+.shortcut { margin: 16px 0 0; border-top: 1px solid var(--line); padding-top: 15px; }
+kbd { background: var(--wash); border: 1px solid var(--line); border-radius: 4px; padding: 2px 4px; }
+.workspace { overflow: hidden; }
+.workspace-bar { display: flex; align-items: center; gap: 12px; justify-content: space-between; min-height: 56px; padding: 8px 14px; border-bottom: 1px solid var(--line); }
+#status { margin: 0; font-size: 12px; color: var(--subtle); text-align: right; line-height: 1.45; }
+#status[data-tone="error"] { color: #9b2d25; }
+#status[data-tone="success"] { color: #236042; }
+#paper { display: block; width: 100%; height: max(490px, calc(100dvh - 205px)); border: none; background: #f8f8f4; }
+@media (max-width: 780px) {
+  .desk { grid-template-columns: 1fr; gap: 10px; }
+  .sidebar { padding: 9px; }
+  .sidebar-top { display: flex; justify-content: space-between; align-items: center; gap: 9px; }
+  .stats { border: 0; padding: 0; margin: 0; gap: 8px; }
+  .stats div + div { padding-left: 8px; }
+  .stats dt { font-size: 10px; }
+  .stats dd { font-size: 17px; margin-top: 2px; }
+  .outline, .shortcut { display: none; }
+  .toolbar { min-height: 62px; }
+  .identity, .actions { gap: 8px; }
+  .identity h1 { font-size: 17px; }
+  .identity p, .online { font-size: 10px; }
+  .primary { font-size: 12px; padding: 9px; }
+  .mark { width: 15px; height: 15px; }
+}

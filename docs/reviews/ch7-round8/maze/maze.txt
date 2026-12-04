@@ -1,1 +1,1 @@
-maze colliders 374/374 solid, lowest 0.048
+maze colliders 367/367 solid, lowest 0.048

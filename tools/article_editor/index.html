@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>文章编辑器 · 黄砖路</title>
+  <link rel="stylesheet" href="/editor.css">
+  <script defer src="/editor.js"></script>
+</head>
+<body>
+  <header class="toolbar">
+    <div class="identity">
+      <div class="mark" aria-hidden="true"></div>
+      <div><p>绿野仙踪 · 黄砖路</p><h1>文章编辑器</h1></div>
+    </div>
+    <div class="actions">
+      <a id="online" class="online" href="https://wizofoz.cc/article/zh.html" target="_blank" rel="noopener">查看线上 ↗</a>
+      <button id="save" class="primary" disabled>保存并发布</button>
+    </div>
+  </header>
+  <main class="desk">
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="languages" aria-label="文章语言">
+          <button id="zh" aria-pressed="true" disabled>中文版</button>
+          <button id="en" aria-pressed="false" disabled>English</button>
+        </div>
+        <dl class="stats">
+          <div><dt id="count-label">字数</dt><dd id="count">—</dd></div>
+          <div><dt>本次增减</dt><dd id="delta">—</dd></div>
+        </dl>
+      </div>
+      <nav class="outline" aria-label="文章章节">
+        <h2>文章目录</h2>
+        <ul id="sections"></ul>
+      </nav>
+      <p class="shortcut"><kbd>Ctrl</kbd> + <kbd>S</kbd> 保存并发布</p>
+    </aside>
+    <section class="workspace" aria-label="文章内容">
+      <div class="workspace-bar">
+        <div class="modes" aria-label="文章显示模式">
+          <button id="edit" aria-pressed="true">编辑</button>
+          <button id="preview" aria-pressed="false">预览</button>
+        </div>
+        <p id="status" role="status">正在读取文章…</p>
+      </div>
+      <iframe id="paper" title="文章正文" sandbox="allow-same-origin"></iframe>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/png" href="art/favicon.png">
+<title>The Wizard of Oz — Follow the Yellow Brick Road</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #172b21; font-family: Georgia, "Songti SC", SimSun, serif; }
+  .cover { position: relative; isolation: isolate; display: grid; min-height: 100svh; align-items: center; }
+  .painting { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+  .language { position: absolute; z-index: 1; top: calc(clamp(28px, 4.4vh, 52px) + env(safe-area-inset-top)); right: calc(clamp(30px, 5.3vw, 92px) + env(safe-area-inset-right)); display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 4px 8px; border: 0; background: transparent; cursor: pointer; }
+  .language img { display: block; width: auto; height: clamp(48px, 7.8vh, 90px); }
+  .column { width: min(34vw, 65vh, 620px); margin-left: 61%; transform: translate(-50%, -4vh); display: grid; justify-items: center; padding-block: 56px 40px; }
+  .footer-links { --credit-width: clamp(124px, 12vw, 200px); position: absolute; left: calc(clamp(16px, 3vw, 54px) + env(safe-area-inset-left)); right: calc(clamp(16px, 3vw, 54px) + env(safe-area-inset-right)); bottom: calc(clamp(14px, 2.6vh, 30px) + env(safe-area-inset-bottom)); display: flex; align-items: flex-end; gap: clamp(10px, 1.4vw, 20px); pointer-events: none; }
+  .footer-links a { pointer-events: auto; }
+  .credit { display: block; flex: none; width: var(--credit-width); }
+  .credit img { display: block; width: 100%; height: auto; }
+  h1, p { display: grid; justify-items: center; width: 100%; margin: 0; }
+  .logo { width: 64%; height: auto; }
+  [lang="en"] .logo { width: 87%; }
+  .subtitle { width: 55%; height: auto; margin: clamp(8px, 1.6vh, 18px) 0 clamp(16px, 3.4vh, 38px); }
+  [lang="en"] .subtitle { width: 74%; }
+  .downloads { position: relative; display: grid; justify-items: center; gap: clamp(8px, 1.5vh, 16px); width: 100%; }
+  .windows-row, .mac-row { position: relative; grid-column: 1; width: 100%; }
+  .windows-row { grid-row: 1; }
+  .mac-row { grid-row: 2; }
+  .download-advice, .mac-note { position: absolute; top: 50%; transform: translateY(-50%); inset-inline-start: calc(94% + 12px); display: block; width: clamp(132px, 15vw, 220px); height: auto; }
+  .download { min-height: 44px; width: 100%; display: grid; place-items: center; padding: 5px 8px; border-radius: 6px; color: #fff2cc; text-shadow: 0 1px 4px #112d20; text-decoration: none; font-weight: bold; }
+  .download img { display: block; width: 81%; height: clamp(25px, 5.3vh, 56px); object-fit: contain; }
+  .article-link {
+    /* Align the lettering baseline with c/d in the credit artwork. */
+    position: relative;
+    --article-width: calc(var(--credit-width) * 1.25);
+    bottom: calc(var(--credit-width) * 0.0924 - var(--article-width) * 0.0633);
+    margin-inline-start: clamp(6px, 1vw, 14px);
+    display: grid;
+    place-items: end center;
+    min-width: 0;
+    min-height: 44px;
+    width: var(--article-width);
+  }
+  .article-link img { display: block; width: 100%; height: auto; }
+  /* Account for the transparent padding below each generated lettering image. */
+  .article-link[data-lang="en"] {
+    --article-width: calc(var(--credit-width) * 1.4);
+    bottom: calc(var(--credit-width) * 0.0924 - var(--article-width) * 0.0808);
+  }
+  .language:hover, .download:hover, .credit:hover, .article-link:hover { filter: brightness(1.17); }
+  :focus-visible { outline: 3px solid #f9e7a8; outline-offset: 3px; box-shadow: 0 0 0 6px #143d2b; }
+  [hidden] { display: none !important; }
+  @media (max-aspect-ratio: 1/1) {
+    .cover { align-items: end; }
+    .painting { object-position: 46% 50%; }
+    .cover::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 25%, #142c1b5c 54%, #10281cdb); }
+    .language img { height: clamp(48px, 6.8vh, 66px); }
+    .column { width: min(86vw, 470px); margin-inline: auto; transform: none; padding-block: 108px calc(60px + env(safe-area-inset-bottom)); }
+    .logo { width: 51%; }
+    [lang="en"] .logo { width: 65%; }
+    .subtitle { width: 48%; }
+    [lang="en"] .subtitle { width: 62%; }
+    .download img { height: clamp(28px, 5.2vh, 50px); }
+    .footer-links { --credit-width: clamp(86px, 27vw, 124px); }
+  }
+  @media (max-aspect-ratio: 1/1), (max-width: 600px) {
+    .windows-row, .mac-row { width: 58%; justify-self: start; }
+    .download-advice, .mac-note { inset-inline-start: 100%; width: min(72%, 190px); }
+  }
+</style>
+</head>
+<body>
+<main class="cover">
+  <img class="painting" src="art/cover.webp" alt="" width="1672" height="941">
+  <button class="language" type="button" id="language" lang="zh-Hans">
+    <img src="art/language-zh.png" width="434" height="256" alt="中文" data-lang="en">
+    <img src="art/language-en.png" width="709" height="256" alt="English" data-lang="zh-Hans" hidden>
+  </button>
+  <section class="column">
+    <h1>
+      <img class="logo" src="art/logo-en.png" alt="The Wizard of Oz" data-lang="en">
+      <img class="logo" src="art/logo-zh.png" alt="绿野仙踪" data-lang="zh-Hans" hidden>
+    </h1>
+    <p>
+      <img class="subtitle" src="art/subtitle-en.png" alt="Follow the Yellow Brick Road" data-lang="en">
+      <img class="subtitle" src="art/subtitle-zh.png" alt="黄砖路之旅" data-lang="zh-Hans" hidden>
+    </p>
+    <div class="downloads">
+      <div class="windows-row">
+        <a class="download" href="https://cdn.wizofoz.cc/releases/20261114/wizofoz-windows-20261114.zip">
+          <img src="art/download-windows-en.png" alt="Download for Windows" data-lang="en">
+          <img src="art/download-windows-zh.png" alt="下载 Windows 版" data-lang="zh-Hans" hidden>
+        </a>
+        <img class="download-advice" src="art/download-advice-zh.png" alt="*在中国内地下载较慢，推荐打开加速器下载" data-lang="zh-Hans" hidden>
+      </div>
+      <div class="mac-row">
+        <a class="download" href="https://cdn.wizofoz.cc/releases/20261114/wizofoz-macos-20261114.zip">
+          <img src="art/download-macos-en.png" alt="Download for macOS" data-lang="en">
+          <img src="art/download-macos-zh.png" alt="下载 macOS 版" data-lang="zh-Hans" hidden>
+        </a>
+        <img class="mac-note" src="art/mac-note-en-v1-web.webp" alt="On first opening, go to Privacy &amp; Security and choose Open Anyway." data-lang="en">
+        <img class="mac-note" src="art/mac-note-zh-v1-web.webp" alt="Mac 首次打开：隐私与安全性 → 仍要打开。" data-lang="zh-Hans" hidden>
+      </div>
+    </div>
+  </section>
+  <div class="footer-links">
+    <a class="credit" href="https://x.com/ycdjry" target="_blank" rel="noopener noreferrer">
+      <img src="art/credit.png" width="357" height="120" alt="@ycdjry">
+    </a>
+    <a class="article-link" href="/article/en.html" data-lang="en">
+      <img src="/art/articles-en-v1-web.webp" alt="Articles">
+    </a>
+    <a class="article-link" href="/article/zh.html" data-lang="zh-Hans" hidden>
+      <img src="/art/articles-zh-v1-web.webp" alt="阅读文章">
+    </a>
+  </div>
+</main>
+<script>
+  const languageButton = document.querySelector("#language");
+  const localized = document.querySelectorAll("[data-lang]");
+  const titles = {
+    en: "The Wizard of Oz — Follow the Yellow Brick Road",
+    "zh-Hans": "绿野仙踪 · 黄砖路之旅"
+  };
+
+  function setLanguage(language) {
+    document.documentElement.lang = language;
+    document.title = titles[language];
+    for (const element of localized) {
+      element.hidden = element.dataset.lang !== language;
+    }
+    languageButton.lang = language === "en" ? "zh-Hans" : "en";
+  }
+
+  let storedLanguage;
+  try { storedLanguage = localStorage.getItem("ybr-language"); } catch {}
+  const browserLanguage = /^zh(?:-|$)/i.test(navigator.language) ? "zh-Hans" : "en";
+  setLanguage(Object.hasOwn(titles, storedLanguage) ? storedLanguage : browserLanguage);
+
+  languageButton.addEventListener("click", () => {
+    const next = languageButton.lang;
+    setLanguage(next);
+    try { localStorage.setItem("ybr-language", next); } catch {}
+  });
+</script>
+</body>
+</html>

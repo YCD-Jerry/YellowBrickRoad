@@ -79,7 +79,7 @@ def cover_zh():
     d.text((cx - w / 2, y), l3, font=f3, fill=INK)
 
     y += 54 * s
-    l4 = "雷霆俊叶 @leitingjunye"
+    l4 = "Jerry @ycdjry"
     w = text_w(d, l4, f4)
     d.text((cx - w / 2, y), l4, font=f4, fill=INK)
 
@@ -110,7 +110,7 @@ TEAM = {
             ("宣发", "展示片 · 动画 · 长文", "包括你在读的这篇"),
         ],
         rules=["编辑器只有一台：排队用，锁有期限", "所有决定写进规则文件"],
-        sign="雷霆俊叶 @leitingjunye",
+        sign="Jerry @ycdjry",
         fh=KAI, fb=SANS, k=1.0,
     ),
     "en": dict(

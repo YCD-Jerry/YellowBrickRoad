@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0基础3D游戏开发攻略</title>
+<link rel="stylesheet" href="reading.css">
+<style>
+  .method-list { list-style: none; padding: 0; margin: 0 0 1.8em; }
+  .method-list li + li { margin-top: 1.05em; }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <nav>
+    <a href="https://wizofoz.cc/">返回下载页</a>
+    <a href="en.html" lang="en" hreflang="en">English</a>
+  </nav>
+</header>
+<main>
+<article>
+<div class="article-intro">
+<header>
+  <h1>0基础3D<span style="white-space: nowrap">游戏开发攻略</span></h1>
+  <p class="byline">Jerry @ycdjry</p>
+</header>
+<figure class="cover">
+  <img src="images/cover-title-zh-20261115.webp" alt="《绿野仙踪：黄砖路》开发历程封面" width="1800" height="1013" fetchpriority="high">
+</figure>
+</div>
+<div class="reading">
+<nav class="toc" aria-labelledby="toc-title">
+  <h2 id="toc-title">本文目录</h2>
+  <ul>
+    <li><a href="#team">1. 以Claude为核心的AI开发集团</a></li>
+    <li><a href="#surprise">2. AI 带给我的惊喜</a></li>
+    <li><a href="#secrets">3. 独属于开发者的乐趣</a></li>
+    <li><a href="#standards">4. 为AI指定明确的标准</a></li>
+    <li><a href="#pitfalls">5. 规避AI降低效率</a></li>
+    <li><a href="#choices">6. 舍得</a></li>
+    <li><a href="#method">7. 我的一套 AI 游戏工作室做法</a></li>
+    <li><a href="#next">写在最后</a></li>
+    <li><a href="#thanks">致谢</a></li>
+  </ul>
+</nav>
+<div class="prose">
+<p>我今年18岁，没什么编程基础，从0开始利用AI编程，vibe了一个3D游戏：绿野仙踪。本文旨在记录我踩下的坑和习得的经验，希望帮助更多利用AI赋能自己的普通人。</p>
+
+<h2 id="team">1. 以Claude为核心的AI开发集团</h2>
+
+<p>一言以蔽之，我是总制作人，<a href="https://claude.com/" target="_blank" rel="noopener">Claude</a>则包圆了所有开发任务。</p>
+
+<p>Claude会话一共有20多个，而所有对话都集中在一个叫做总指挥的会话旗下。我通常只和总指挥进行对话，总指挥则会根据我所说的，将活派到他的手下。每个Claude会话要么负责一章具体的开发，要么就是负责审视由<a href="https://chatgpt.com/overview/" target="_blank" rel="noopener">ChatGPT</a>生成的图片是否符合要求。另外还有专门负责审查建模、音效、剧情、宣发策略的Claude。</p>
+
+<p>Claude是游戏的开发核心，ChatGPT负责生成图片（包括那些有质感的艺术字）以及3D assets的四视图，<a href="https://www.tripo3d.com/" target="_blank" rel="noopener">Tripo AI</a>负责生成较为复杂的3D建模（如人物），<a href="https://www.blender.org/" target="_blank" rel="noopener">Blender</a>负责进行简单的建模（如多萝西的房子），而整个游戏都跑在<a href="https://unity.com/" target="_blank" rel="noopener">Unity</a>引擎当中。</p>
+
+<p>我们把章节任务说明、已经定下的事和试玩笔记都存在项目文件(PRD)里。所以新会话可以先看看我们的开发历程和踩过的坑，再接着做。当任务涉及共用代码时，总指挥会在动手之前先定好每个文件由谁负责。</p>
+
+<figure class="team">
+  <img src="images/team-zh.webp" alt="" width="1200" height="1560" loading="lazy">
+  <figcaption>制作人与 AI 会话的分工</figcaption>
+</figure>
+
+<h2 id="surprise">2. AI 带给我的惊喜</h2>
+
+<p>在第二章中，有一个多萝西帮稻草人从杆子上下来的场景。我只向Claude交代了大致情节，令我惊喜的是Claude在我没有做出明确指示的前提下独自导演了这一整套动作：稻草人顺着杆子滑下来，瘫成一团，又张开两只胳膊，像刚学走路的小孩一样，摇摇晃晃地迈了几步。等他找回平衡，音乐才重新响起来。这是模型智慧的象征。</p>
+
+<figure>
+  <img src="images/first-steps.webp" alt="" width="1800" height="608" loading="lazy">
+  <figcaption>稻草人迈出第一步的连续画面</figcaption>
+</figure>
+
+<p>这让我想起 Addy Osmani 的文章<a href="https://x.com/addyosmani/status/2115688494865465370">《你可能给 Claude 下了太多指令》</a>。他的建议是，给 Claude 一个目标，再给它一个检验结果的办法。</p>
+
+<figure>
+  <a href="https://www.anthropic.com/research/claude-code-expertise" aria-label="阅读 Anthropic 研究报告：智能体编程与专业知识的持续回报">
+    <img src="images/anthropic-research-cover.webp" alt="Anthropic 研究报告的封面插画" width="1920" height="1080" loading="lazy">
+  </a>
+  <figcaption>点击图片阅读 Anthropic 研究报告</figcaption>
+</figure>
+
+<p>Anthropic 研究<a href="https://www.anthropic.com/research/claude-code-expertise">《智能体编程与专业知识的持续回报》</a>。Anthropic 分析了约 40 万次交互式 Claude Code 会话，发现平均而言，人做出了约 70% 的规划决策，Claude 做出了约 80% 的执行决策。</p>
+
+<p>稻草人这段就能看出这样的分工：我设计玩家的行动轨迹，Claude 构思稻草人应该怎么动，最后我实际体验一次，验收成果。</p>
+
+<h2 id="secrets">3. 独属于开发者的乐趣</h2>
+
+<p>做游戏有一种快乐，是玩家永远也无法体验到的，就是把自己的小心思藏到游戏当中。为了让游戏更有可玩性，我在每一章里头都藏了一颗可以在大世界内被发现的翡翠，以及一堆的隐藏成就。很多成就不是我一开始规划好的，而是在游戏的开发过程当中自然而然地涌现出来的。</p>
+
+<p>比方说在第二章当中，如果你执意在错误的黄砖路上走到头，就会弹出一个成就「前面的世界，以后再来探索吧？」  还有一些成就，源于开发当中遇到的bug。在测试第一章锁门的时候，我不慎把托托关在了屋里头，而我又没有给这个门做开门按钮，剧情就直接卡死了。后来一想，这个触发条件还挺苛刻的，干脆把它做成了一个隐藏成就，名字就叫关门打狗。</p>
+
+<p>除了在大世界里寻找翡翠，玩家每拿到一个隐藏成就，也会得到一颗翡翠。有几颗翡翠和成就藏得的确很阴间，但如果你在没有看攻略的情况下，累计获得了20颗翡翠，就可以解锁在成就界面最下方的终极彩蛋。除了成就之外还有更多的设计可以让游戏变得更好玩。比方说，当铁皮人砍树的时候，玩家会自动切换成他。</p>
+
+<figure>
+  <img src="images/gameplay.webp" alt="" width="1400" height="788" loading="lazy">
+  <figcaption>游戏展示片里，多萝西和伙伴们穿过罂粟花田</figcaption>
+</figure>
+
+<h2 id="standards">4. 为AI指定明确的标准</h2>
+
+<p>ChatGPT 给第二章画过一张很好看的玉米地插画，但和游戏里的样子一点也对不上。这个时候就需要为AI制定明确的标准：所有生成的过场图片必须严格与实际游戏界面相符。从那以后，只要插画画的是游戏里的场景，我就要求先截一张实机截图做参考。</p>
+
+<div class="comparison">
+<figure>
+  <img src="images/cornfield-concept.webp" alt="" width="1400" height="933" loading="lazy">
+  <figcaption>第二章的玉米地 · 早期插画</figcaption>
+</figure>
+<figure>
+  <img src="images/cornfield-game.webp" alt="" width="1400" height="933" loading="lazy">
+  <figcaption>第二章的玉米地 · 实机截图</figcaption>
+</figure>
+</div>
+
+<p>有些时候3D建模之间的绑骨和实际游玩体验当中会出现很多bug，比方说多个角色之间相互穿模，以及在进行一些复杂动作的时候姿势极其奇怪或者存在明显违背物理规律的现象。这是开发遇到的大难题。我最后探明的解决方法仍然是列出具体的红线，并且在我审查之前先用AI模拟一遍试玩，进行多角度的截图，最后再反馈。如果需要重新生成建模的还可以使用CLI通知Blender或者Tripo AI （这一招特别吃模型的性能和算力，因此充足的token供应是非常重要的）</p>
+
+<h2 id="pitfalls">5. 规避AI降低效率</h2>
+
+<p>下面这些都是我实打实踩的坑：</p>
+
+<p>有一次我在试玩第八章，多萝西刚碰了三下鞋跟，游戏就卡死了。原来另一个 Claude 会话改了项目文件，Unity 在我玩的时候重新编译了。后来每个文件只由一个会话负责，编辑器同一时间只给一个会话用，我试玩的时候，大家都得等着。</p>
+
+<p>还有一次，我让另一个 AI 助手研究怎么省一点 Claude 额度。它当场用掉了一次完整重置，那时我的周额度才用了 17%。从那以后，叫 AI 去研究要不要买东西、要不要重置额度，它得先把几个选项拿回来给我看。</p>
+
+<p>上面只是其中两个，我个人最后得出了2个结论：</p>
+
+<p>该设置的红线，权限必须设置，千万不要嫌麻烦。</p>
+
+<p>能用好模型就用好模型，模型听得懂人话非常重要，这会节约大量的时间精力。我会在下面着重强调这一点。</p>
+
+<h2 id="choices">6. 舍得</h2>
+
+<p>在一个讲究不完美就是完美的环境下，一味地追求完美只会造成更大的损失。我原计划将游戏做成在线游玩，但整个包解压后足足接近2GB，在尝试了各种各样的方案后，我不得不放弃了这一做法，改为仅限电脑端下载后试玩。这固然会牺牲一部分的数据量，却保证了核心玩家的体验。</p>
+
+<p>还有在3D建模领域，模型的能力相较之前已经有了很大的跃升，但实际开发中还是犯一些很傻的错误。翡翠城最后就是在我实在忍无可忍的情况下，选择让ClaudeOpus5.5直接生成的。</p>
+
+<p>如果我能穿越到过去，我还会告诉那时候的自己：一定要舍得付费。哪怕这个东西看起来很贵，但是从现在往回看，这个付的钱仍然是值得的，因为它为我省下了许多时间。</p>
+
+<p>巴菲特有一句名言: It’s far better to buy a wonderful company at a fair price than a fair company at a wonderful price.  意思是说：只要一家公司是一家好公司，哪怕价格相对较高，只要合理，依然应该入手;而对于那些不好的公司，哪怕价格很诱人，也不应该入手。同样的逻辑可以被引用至游戏开发。</p>
+
+<p>对于好的资产，好的素材，这个钱是不应该吝啬的。好的模型同理。只要你真的有充足的预算，你就会发现切换模型所带来的时间以及在技术层面上的损耗是很划不来的。哪怕支付一定的溢价，只要溢价在合理的范围内，那么就应该支付。</p>
+
+<p>最后，如果有些东西，哪怕连充钱都搞不定。并且耗费了太多的精力，那么就是时候选择放弃了，这也是一种取舍，一种权衡。我之前为了贴合原著。原本的剧情应该比现在还长，但考虑到开发周期以及实际的开发难度。我仍然选择删掉了一部分剧情。</p>
+
+<h2 id="method">7. 我的一套 AI 游戏工作室做法</h2>
+
+<p>拿网页版拆包这件事来说。我决定先加载共用的世界资源和多萝西起步的那块地图，附近的地块再在后台下载。这项任务牵涉地图按需加载的代码、加载界面，还有共用的资源下载代码。我们给浏览器测试定了这样的步骤：先把网速调慢，在其他地块还没下完时进入第一章，再走到下一个地块的边界，看看游戏会不会等那边加载完才让多萝西过去。当时功能已经实现，浏览器里的完整端到端测试还没跑过。这件事让我学会分别跟进实现和验证，也让我开始提前想清楚，在游戏里看到什么才算做完。</p>
+
+<ol class="method-list">
+<li><strong>1. </strong><strong>先做出一个能玩的场景。</strong>  这一步关键在于把一个场景打磨好，剩下所有的场景都要从中借鉴。因此开发初期把80%的精力放在这一件事上是最优性价比的。在一开始就优化底层代码，为未来做规划，剩下几章都会是和它相同的质量。</li>
+
+<li><strong>2. </strong><strong>指定一个会话管协调。</strong>每项任务、每个文件都要有明确的负责人，责任明晰。</li>
+
+<li><strong>3. </strong><strong>明晰玩家体验清单</strong><strong>，以及</strong><strong>其</strong><strong>检验</strong><strong>方法</strong><strong>。</strong>给团队一个起点、一组测试条件，再说清楚在游戏里应该看到什么。</li>
+
+<li><strong>4. </strong><strong>亲自试玩。</strong>把出问题的章节、具体表现和复现步骤告诉AI总指挥。</li>
+
+<li><strong>5. </strong><strong>把决定写下来，留好备份。</strong>新会话需要知道之前定了什么，出了问题你也得有办法退回去，另外做好github备份。</li>
+
+<li><strong>6. </strong><strong>给代价高的操作设好权限。</strong>说清楚谁能花积分、重置额度，或覆盖已有成果。</li>
+
+<li><strong>7. </strong><strong>同一个问题反复卡住，就换个办法。</strong>可以重做资产、花钱换个更好的工具，也可以重新想想这个功能值不值得留。</li>
+</ol>
+
+<h2 id="next"><strong>写在最后</strong></h2>
+
+<p>最后，我想说，不要妄想AI可以大幅度提升一个普通人的生产效率。一个工具发布不等于人人都知道，一个工具人人都知道不等于人人都用得上，人人都用得上不等于人人都可以用得好。如果你看过《人月神话》（我推荐所有有志于利用AI赋能自己的人花10分钟了解一下这本经典里面的核心观念）就会知道软件工程中有一个著名的观点：没有银弹。（银弹特指能够一击解决棘手问题的神奇办法，没有银弹即代表不存在一种技术或者方法能够轻而易举的解决软件开发中所有复杂问题）</p>
+
+<p>工具可以消除大量编写代码时的繁琐劳动，却无法轻易解决理解需求、设计系统、管理复杂性以及验证成果等更深层次的问题。AI确实让像我这样的人更容易实现自己的想法，但像纳瓦尔说的，判断力被严重低估了。良好的判断力在这个年代比以往的任何一个年代都更加珍贵。</p>
+
+<p>我之前看到一张把全球 80 多亿人画成小格子的图。按图作者在 2026 年初的粗略估算，约 84% 的人没用过生成式 AI，约 16% 试过免费工具，约 0.3% 付费订阅，约 0.04% 用 AI 编程工具做东西。我写这篇文章，就是想让大家看看，像我这样从零开始的人，迈出最后这一步是什么样。<a href="https://global-ai-adoption.netlify.app/">全球 AI 使用情况可视化</a></p>
+
+<figure class="team">
+  <a href="https://global-ai-adoption.netlify.app/" aria-label="查看全球 AI 使用情况可视化">
+    <img src="images/global-ai-adoption-grid.png" alt="全球 AI 使用情况方格图：每格约代表 320 万人" width="882" height="1024" loading="lazy">
+  </a>
+</figure>
+
+<p><a href="https://global-ai-adoption.netlify.app/">达米安·普莱尔 2026 年 2 月制作的可视化</a>。每个方格代表约 320 万人。据图表作者估算，全球约 84% 的人从未使用过生成式 AI，约 16% 试过免费 AI 工具，约 0.3% 花钱订阅过 AI，约 0.04% 用 AI 编程工具做过东西。</p>
+
+<p>三周前，我还没有能力独立开发一款成熟的游戏。而今天，我终于拥有了一款独属于我自己的3D游戏。但这并不意味着我消除了软件开发的工作量。工作量还在，只是转移到了审美，指挥、测试、协调、决策和判断。AI降低了创造的门槛，却并未消除创造者的责任。我们仍然需要知道什么值得创造，以及怎样把它真正做好。</p>
+
+<h2 id="thanks">致谢</h2>
+
+<p>感谢你花时间看到这里。下载游戏：<a href="https://wizofoz.cc/">wizofoz.cc</a><br>加我微信：ycdjry</p>
+
+<p><a href="https://wizofoz.cc/">免费下载《绿野仙踪》</a></p>
+
+<p>Jerry <a href="https://x.com/ycdjry" target="_blank" rel="noopener">X @ycdjry</a></p>
+</div>
+</div>
+</article>
+</main>
+</body>
+</html>

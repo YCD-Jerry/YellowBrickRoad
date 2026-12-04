@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>黄砖路 · 手机浏览器测试</title>
+<style>
+  :root { color-scheme: light; background: #f5f1e6; color: #24392e; font: 16px system-ui, sans-serif; }
+  body { box-sizing: border-box; max-width: 44rem; margin: auto; padding: 1.5rem; }
+  h1 { font-size: 1.65rem; }
+  p { line-height: 1.6; }
+  button { min-height: 44px; margin: .25rem .5rem .25rem 0; padding: .5rem .8rem; font: inherit; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #fffdf7; padding: 1rem; }
+</style>
+<h1>黄砖路 · 手机浏览器测试</h1>
+<p>在想测试的浏览器里打开这页，横过手机后点「重新检测」。结果只显示在本机，可以复制发给开发者。</p>
+<p id="status" role="status"></p>
+<button id="run" type="button">重新检测</button>
+<button id="copy" type="button" disabled>复制结果</button>
+<pre id="result"></pre>
+<script>
+  const status = document.getElementById("status");
+  const result = document.getElementById("result");
+  const run = document.getElementById("run");
+  const copy = document.getElementById("copy");
+
+  async function webGPU() {
+    if (!navigator.gpu) return { available: false, reason: "API unavailable" };
+    let timer;
+    try {
+      const timeout = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error("Adapter request timed out")), 4000);
+      });
+      const adapter = await Promise.race([navigator.gpu.requestAdapter(), timeout]);
+      if (!adapter) return { available: false, reason: "No adapter" };
+      const info = adapter.info;
+      return {
+        available: true,
+        vendor: info?.vendor || null,
+        architecture: info?.architecture || null,
+        device: info?.device || null,
+        fallback: info?.isFallbackAdapter ?? null
+      };
+    } catch (error) {
+      return { available: false, reason: error.message };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function webGL2() {
+    try {
+      const gl = document.createElement("canvas").getContext("webgl2");
+      if (!gl) return { available: false };
+      try {
+        const info = gl.getExtension("WEBGL_debug_renderer_info");
+        return {
+          available: true,
+          renderer: info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : null,
+          maxTextureSize: gl.getParameter(gl.MAX_TEXTURE_SIZE)
+        };
+      } finally {
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
+      }
+    } catch (error) {
+      return { available: false, reason: error.message };
+    }
+  }
+
+  async function probe() {
+    run.disabled = true;
+    copy.disabled = true;
+    status.textContent = "检测中…";
+    const data = {
+      userAgent: navigator.userAgent,
+      secureContext: window.isSecureContext,
+      touchPoints: navigator.maxTouchPoints ?? null,
+      coarsePointer: matchMedia("(pointer: coarse)").matches,
+      orientation: matchMedia("(orientation: landscape)").matches ? "landscape" : "portrait",
+      viewport: { width: innerWidth, height: innerHeight, pixelRatio: devicePixelRatio },
+      deviceMemoryGiB: navigator.deviceMemory ?? null,
+      webAssembly: typeof WebAssembly === "object",
+      fullscreenAPI: Boolean(document.fullscreenEnabled || document.webkitFullscreenEnabled),
+      orientationLockAPI: typeof screen.orientation?.lock === "function",
+      webGL2: webGL2(),
+      webGPU: await webGPU()
+    };
+    result.textContent = JSON.stringify(data, null, 2);
+    status.textContent = window.isSecureContext
+      ? "检测完成。显示的 API 能力需要用游戏实测确认。"
+      : "检测完成。请用 HTTPS 重测 WebGPU。";
+    run.disabled = false;
+    copy.disabled = false;
+  }
+
+  run.addEventListener("click", probe);
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(result.textContent);
+      status.textContent = "已复制。";
+    } catch {
+      const selection = window.getSelection();
+      const range = document.createRange();
+      range.selectNodeContents(result);
+      selection.removeAllRanges();
+      selection.addRange(range);
+      status.textContent = "已选中结果，请长按复制。";
+    }
+  });
+  probe();
+</script>

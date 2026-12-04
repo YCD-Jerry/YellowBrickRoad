@@ -1,0 +1,14 @@
+.site-header { display: none !important; }
+[data-edit][contenteditable="plaintext-only"] {
+  cursor: text;
+  border-radius: 3px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+[data-edit][contenteditable="plaintext-only"]:hover { background: #d9ebdc; }
+[data-edit][contenteditable="plaintext-only"]:focus {
+  outline: 2px solid #489373;
+  outline-offset: 3px;
+  background: #e0efe3;
+}
+[data-edit][contenteditable="plaintext-only"]:empty { display: inline-block; min-width: .8em; min-height: 1em; }
