@@ -335,7 +335,7 @@ namespace YBR.WorldMap
                 }
                 float dt = Time.deltaTime;
                 m_Clock += dt;
-                bool wind = GameInput.Sprint.IsPressed() || GameInput.Move.ReadValue<Vector2>().y > 0.5f;
+                bool wind = GameInput.Sprint.IsPressed() || GameInput.Dash.IsPressed() || GameInput.Move.ReadValue<Vector2>().y > 0.5f;
                 float target = m_Speed * (wind ? (web ? m_BoostWeb : m_Boost) : 1f) * Mathf.SmoothStep(0f, 1f, m_Clock / k_EaseIn);
                 // A tile ahead not here yet (a split web build on a slow line): the wind drops until it is, nothing empty comes into view.
                 if (!TileReady(m_At + k_Look))

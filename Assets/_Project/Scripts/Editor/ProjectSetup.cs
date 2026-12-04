@@ -137,6 +137,15 @@ namespace YBR.EditorTools
             EditorUtility.SetDirty(collection);
         }
 
+        public static void ImportUiOnly()
+        {
+            ImportTable(Path.Combine(k_SourceDir, "UI.tsv"));
+            var collection = LocalizationEditorSettings.GetStringTableCollection("UI");
+            if (collection != null)
+                LocalizationEditorSettings.EditorEvents.RaiseCollectionModified(null, collection);
+            AssetDatabase.SaveAssets();
+        }
+
         public static void EnsureFolder(string path)
         {
             if (AssetDatabase.IsValidFolder(path))

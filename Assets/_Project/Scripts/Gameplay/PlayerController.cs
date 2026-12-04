@@ -17,6 +17,7 @@ namespace YBR.Gameplay
         CharacterController m_Controller;
         Vector3 m_PlanarVelocity;
         float m_VerticalSpeed;
+        ForwardDash m_Dash;
 
         public bool InputEnabled { get; set; } = true;
         public float SpeedMultiplier { get; set; } = 1f;
@@ -47,8 +48,9 @@ namespace YBR.Gameplay
             var right = Vector3.Cross(Vector3.up, forward);
             var direction = StoryDirection.sqrMagnitude > 0f ? StoryDirection : forward * input.y + right * input.x;
 
+            bool dashing = m_Dash.Step(transform.forward, InputEnabled && StoryDirection == Vector3.zero, ref direction);
             bool moving = direction.sqrMagnitude > 0.0001f;
-            IsSprinting = moving && InputEnabled && GameInput.Sprint.IsPressed();
+            IsSprinting = moving && InputEnabled && (dashing || GameInput.Sprint.IsPressed());
             float speed = (IsSprinting ? m_RunSpeed : m_WalkSpeed) * SpeedMultiplier;
 
             m_PlanarVelocity = Vector3.MoveTowards(m_PlanarVelocity, direction * speed, m_Acceleration * Time.deltaTime);
@@ -77,11 +79,42 @@ namespace YBR.Gameplay
             m_VerticalSpeed = 0f;
         }
 
+        void OnDisable() => m_Dash = default;
+
         public void FaceTowards(Vector3 point)
         {
             var flat = Vector3.ProjectOnPlane(point - transform.position, Vector3.up);
             if (flat.sqrMagnitude > 0.0001f)
                 transform.rotation = Quaternion.LookRotation(flat);
+        }
+    }
+
+    /// <summary>A right click runs briefly in the character's facing direction.</summary>
+    public struct ForwardDash
+    {
+        const float k_Seconds = 0.6f;
+        Vector3 m_Direction;
+        float m_TimeLeft;
+
+        public bool Step(Vector3 forward, bool canMove, ref Vector3 direction)
+        {
+            if (GamePause.IsPaused)
+                return false;
+            if (!canMove)
+            {
+                m_TimeLeft = 0f;
+                return false;
+            }
+            if (m_TimeLeft <= 0f && GameInput.Dash.WasPressedThisFrame())
+            {
+                m_Direction = Vector3.ProjectOnPlane(forward, Vector3.up).normalized;
+                m_TimeLeft = k_Seconds;
+            }
+            if (m_TimeLeft <= 0f)
+                return false;
+            direction = m_Direction;
+            m_TimeLeft -= Time.deltaTime;
+            return true;
         }
     }
 }

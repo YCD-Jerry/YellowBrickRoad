@@ -79,7 +79,7 @@ namespace YBR.Core
         {
             Language = PlayerPrefs.GetString(k_Language, "");
             if (string.IsNullOrEmpty(Language))
-                Language = FromSystem();
+                Language = "en";
             Master = PlayerPrefs.GetFloat(k_Master, 1f);
             Music = PlayerPrefs.GetFloat(k_Music, 0.8f);
             Sfx = PlayerPrefs.GetFloat(k_Sfx, 1f);

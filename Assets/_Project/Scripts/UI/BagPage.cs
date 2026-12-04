@@ -89,7 +89,7 @@ namespace YBR.UI
             m_Emerald.Still = true;
             m_Emerald.Unit = 26f;
             m_Emerald.raycastTarget = false;
-            m_EmeraldCount = Label("EmeraldCount", new Vector2(510f, 585f), new Vector2(380f, 60f), 36f, TextAlignmentOptions.MidlineLeft);
+            m_EmeraldCount = Label("EmeraldCount", new Vector2(515f, 585f), new Vector2(420f, 60f), 36f, TextAlignmentOptions.MidlineLeft);
 
             // Right page: one row a slot.
             for (int i = 0; i < Bag.Capacity; i++)
@@ -104,7 +104,10 @@ namespace YBR.UI
                 m_Back.onClick.AddListener(() => close());
             }
             SetVisible(false);
+            Emeralds.Changed += RefreshEmeralds;
         }
+
+        void OnDestroy() => Emeralds.Changed -= RefreshEmeralds;
 
         Row MakeRow(float y)
         {
@@ -235,9 +238,15 @@ namespace YBR.UI
             }
             int count = items.Count, all = Bag.Capacity;
             m_Count.Set(Loc.Get(Loc.UI, "bag_count"), s => string.Format(s, count, all));
+            RefreshEmeralds();
+        }
+
+        void RefreshEmeralds()
+        {
             int emeralds = Emeralds.Count;
             m_EmeraldCount.Set(Loc.Get(Loc.UI, "bag_emeralds"), s => string.Format(s, emeralds));
-            m_Emerald.color = new Color(1f, 1f, 1f, emeralds > 0 ? 1f : 0.3f);
+            m_Emerald.color = Color.white;
+            m_Emerald.SetVerticesDirty();
         }
     }
 

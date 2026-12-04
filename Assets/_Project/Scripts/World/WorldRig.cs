@@ -63,7 +63,10 @@ namespace YBR.WorldMap
         void OnDestroy()
         {
             if (Instance == this)
+            {
                 Instance = null;
+                WorldCast.Clear();
+            }
         }
     }
 }

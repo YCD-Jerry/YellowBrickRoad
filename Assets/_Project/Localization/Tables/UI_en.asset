@@ -48,7 +48,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 699392006
-    m_Localized: Hold [Sprint] or the right mouse button to run
+    m_Localized: Hold [Sprint] to run; click the right mouse button to dash forward
     m_Metadata:
       m_Items: []
   - m_Id: 699392007
@@ -378,7 +378,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1689358972215298
-    m_Localized: 'Chapter Two: followed the old road all the way to its end.'
+    m_Localized: 'Chapter Two: reached the first bush along the old road.'
     m_Metadata:
       m_Items: []
   - m_Id: 1689358972215299
@@ -397,22 +397,10 @@ MonoBehaviour:
     m_Localized: Collected {0} / {1}
     m_Metadata:
       m_Items: []
-  - m_Id: 1927585817681920
-    m_Localized: Asking for It
-    m_Metadata:
-      m_Items: []
-  - m_Id: 1927585901568000
-    m_Localized: 'Chapter Four: stood still and stared a Kalidah in the face.'
-    m_Metadata:
-      m_Items: []
-  - m_Id: 2337479687397376
-    m_Localized: There is still something left to do here. I shouldn't hurry on yet.
-    m_Metadata:
-      m_Items: []
   - m_Id: 2543269937405952
-    m_Localized: "[Move] walk \xB7 [Sprint]/right mouse run \xB7 [Interact] interact
-      \xB7 [Advance] continue \xB7 [Skip] skip scene \xB7 [SkipMode] story skip mode
-      \xB7 [Map] map \xB7 [Bag] bag \xB7 [Settings] settings \xB7 Esc menu"
+    m_Localized: "[Move] walk \xB7 [Sprint] run \xB7 right mouse dash \xB7 [Interact]
+      interact \xB7 [Advance] continue \xB7 [Skip] skip scene \xB7 [SkipMode] story
+      skip mode \xB7 [Map] map \xB7 [Bag] bag \xB7 [Settings] settings \xB7 Esc menu"
     m_Metadata:
       m_Items: []
   - m_Id: 3002247020535808
@@ -526,7 +514,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3775467864711172
-    m_Localized: 'The Witch: ate the bread and felt better at once.'
+    m_Localized: 'Chapter Seven: ate the bread and felt better at once.'
     m_Metadata:
       m_Items: []
   - m_Id: 3775467864711173
@@ -534,7 +522,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3775467864711174
-    m_Localized: 'The Witch: threw the water she had drawn so long before.'
+    m_Localized: 'Chapter Seven: threw the water she had drawn so long before.'
     m_Metadata:
       m_Items: []
   - m_Id: 3775467864711175
@@ -826,7 +814,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5207520787292160
-    m_Localized: 'The Witch: she asked for the silver shoes, and Dorothy kept them.'
+    m_Localized: 'Chapter Seven: the Witch asked for the silver shoes, and Dorothy
+      kept them.'
     m_Metadata:
       m_Items: []
   - m_Id: 5207520787292161
@@ -834,7 +823,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5207520787292162
-    m_Localized: 'The Witch: gave her the silver shoes, and got a spell for them.'
+    m_Localized: 'Chapter Seven: gave the Witch the silver shoes, and got a spell
+      for them.'
     m_Metadata:
       m_Items: []
   - m_Id: 5417776888930304

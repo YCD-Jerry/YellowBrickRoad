@@ -4,7 +4,9 @@ using System.Diagnostics;
 using Unity.AI.Navigation;
 using UnityEngine;
 using UnityEngine.AI;
+using YBR.Core;
 using YBR.Gameplay;
+using YBR.Narrative;
 
 namespace YBR.WorldMap
 {
@@ -161,7 +163,23 @@ namespace YBR.WorldMap
             m_WokeAt = Time.realtimeSinceStartup;
             s_All.Add(this);
             if (WorldRig.Instance != null)
+            {
                 WorldCast.SettleTile(this);
+                if (ChapterFlow.Riding)
+                    HideRideCharacters();
+            }
+        }
+
+        void HideRideCharacters()
+        {
+            // Completed chapters can still activate their villagers. Hide their renderers for the lifetime of
+            // this ride's tile, leaving the chapter's scenery and completed-state logic in place.
+            foreach (var actor in GetComponentsInChildren<MonoBehaviour>(true))
+            {
+                if (actor is CastMember or HumanoidAnimator or BeastGait or PerchedBird or CrowFlight or StorkFlight or FootGrounder)
+                    foreach (var renderer in actor.GetComponentsInChildren<Renderer>(true))
+                        renderer.forceRenderingOff = true;
+            }
         }
 
         void OnDestroy() => s_All.Remove(this);

@@ -21,14 +21,17 @@ namespace YBR.Core
         public static InputAction Move { get { EnsureEnabled(); return s_Move; } }
         public static InputAction Look { get { EnsureEnabled(); return s_Look; } }
         public static InputAction Sprint { get { EnsureEnabled(); return s_Sprint; } }
+        public static InputAction Dash { get { EnsureEnabled(); return s_Dash; } }
+        static InputAction s_Dash;
         public static InputAction Interact { get { EnsureEnabled(); return s_Interact; } }
         public static AdvanceInput Advance { get { EnsureEnabled(); return default; } }
 
         /// <summary>Space, Enter, the gamepad, or a click; the click is its own action so Alt can take it without rebinding anything.</summary>
         public readonly struct AdvanceInput
         {
-            public bool WasPressedThisFrame() => s_Advance.WasPressedThisFrame() || (ClickAdvances && !ClickCaptures && !ClickTaken && s_AdvanceClick.WasPressedThisFrame());
-            public bool IsPressed() => s_Advance.IsPressed() || (ClickAdvances && !ClickCaptures && !ClickTaken && s_AdvanceClick.IsPressed());
+            public bool WasPressedThisFrame() => s_Advance.WasPressedThisFrame() || (CanClick && s_AdvanceClick.WasPressedThisFrame());
+            public bool IsPressed() => s_Advance.IsPressed() || (CanClick && s_AdvanceClick.IsPressed());
+            static bool CanClick => !UI.TouchPreview.Enabled && ClickAdvances && !ClickCaptures && !ClickTaken;
         }
 
         /// <summary>False while the pointer is out on Alt: a click is then for what is under it, not for moving the story on.</summary>
@@ -89,8 +92,8 @@ namespace YBR.Core
 
             s_Sprint = s_Map.AddAction("Sprint", InputActionType.Button, "<Keyboard>/leftShift");
             s_Sprint.AddBinding("<Keyboard>/rightShift");
-            s_Sprint.AddBinding("<Mouse>/rightButton");      // held, like Shift (the user, 2026-10-31)
             s_Sprint.AddBinding("<Gamepad>/leftStickPress");
+            s_Dash = s_Map.AddAction("Dash", InputActionType.Button, "<Mouse>/rightButton");
 
             s_Interact = s_Map.AddAction("Interact", InputActionType.Button, "<Keyboard>/f");
             s_Interact.AddBinding("<Gamepad>/buttonWest");

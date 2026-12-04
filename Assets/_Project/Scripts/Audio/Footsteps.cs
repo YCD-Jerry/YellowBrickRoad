@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using YBR.Core;
 using YBR.Gameplay;
 
 namespace YBR.Audio
@@ -57,6 +58,9 @@ namespace YBR.Audio
         {
             var delta = transform.position - m_Last;
             m_Last = transform.position;
+            // The balloon moves Dorothy in world space while she stands still in the basket.
+            if (ChapterFlow.Riding || (TryGetComponent<CompanionAnimator>(out var companion) && companion.Riding))
+                return;
             delta.y = 0f;
             float distance = delta.magnitude;
             // Teleports and script moves (cutscenes, the trap door) are not steps.

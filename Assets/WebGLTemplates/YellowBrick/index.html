@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="dark">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23063320' d='M16 4h32l14 28-14 28H16L2 32z'/%3E%3Cpath fill='%230b8447' d='M16 4h32l14 28-14 28H16L2 32z'/%3E%3Cpath fill='%2345d682' d='M16 4l8 17-8 22L2 32zM16 4h32L40 21H24z'/%3E%3Cpath fill='%23188b50' d='M48 4l14 28-16 11-6-22zM16 60L2 32l14 11 8-2z'/%3E%3Cpath fill='%2377e8aa' d='M24 21h16l6 22-14 10-16-10z'/%3E%3Cpath fill='%23d1ffe1' d='M25 23h14l4 15-11 10-12-9z'/%3E%3C/svg%3E">
     <title>{{{ PRODUCT_NAME }}}</title>
     <style>
       :root {
@@ -16,6 +17,30 @@
       }
       html, body { margin: 0; height: 100%; background: var(--ground); overflow: hidden; }
       #unity-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: var(--ground); outline: none; }
+      .mobile-preview #unity-canvas {
+        inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+        width: calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right));
+        height: calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+        touch-action: none;
+      }
+      .mobile-preview body { overscroll-behavior: none; }
+      .mobile-preview #cover {
+        padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+                 max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+        justify-content: safe center;
+        overflow-y: auto;
+      }
+      .mobile-preview #road { margin: 18px 0 12px; }
+      .mobile-preview #road[hidden] { display: none; }
+      .mobile-preview #hint:empty { display: none; }
+      .mobile-preview #actions button { min-height: 44px; padding: 8px 16px; }
+      #turn-phone { display: none; }
+      @media (orientation: portrait) {
+        .mobile-preview #turn-phone {
+          position: fixed; inset: 0; z-index: 2; display: grid; place-items: center; padding: 24px;
+          background: var(--ground); color: var(--ink); text-align: center; font: 20px system-ui, sans-serif;
+        }
+      }
       #cover {
         position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
         padding: 24px; box-sizing: border-box; background: var(--ground); color: var(--ink); text-align: center;
@@ -24,6 +49,9 @@
       }
       #cover.gone { opacity: 0; pointer-events: none; }
       #cover.waiting { cursor: pointer; }
+      #language { position: fixed; top: 14px; left: 16px; z-index: 3; border: 1px solid var(--line); background: var(--ground); color: var(--ink); padding: 8px 12px; cursor: pointer; }
+      #online-notice { max-width: 46em; margin: 16px 0 0; color: var(--ink-soft); font: 14px/1.5 system-ui, sans-serif; }
+      #online-notice span { display: block; margin-top: 4px; }
       #hint { margin: 8px 0 0; max-width: 34em; min-height: 1.5em; font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
       #back-to-fullscreen {
         position: fixed; top: 12px; right: 16px; display: none; padding: 4px 0; font-size: 14px; color: var(--ink); background: none; border: 0;
@@ -59,10 +87,13 @@
   </head>
   <body>
     <canvas id="unity-canvas" tabindex="-1"></canvas>
+    <div id="turn-phone" role="status"></div>
     <button id="back-to-fullscreen" type="button"></button>
+    <button id="language" type="button" aria-label="Switch language / 切换语言"></button>
     <div id="cover">
       <h1 id="title"></h1>
       <p id="sub"></p>
+      <p id="online-notice">Online play may experience stuttering or slow loading depending on your connection and graphics hardware. For the best experience, download and play on Windows.<span lang="zh-Hans">在线游玩可能因网络或显卡性能出现卡顿、加载缓慢；推荐下载 Windows 版在本地游玩。</span></p>
       <div id="road" aria-hidden="true"></div>
       <p id="status" role="status" aria-live="polite"></p>
       <p id="note"></p>
@@ -97,19 +128,21 @@
     </script>
     <script>
       (function () {
+        var mobilePreview = false;
         // Fill this in before publishing. Empty hides the download link.
-        var DOWNLOAD_URL = "";
+        var DOWNLOAD_URL = "https://wizofoz.cc/";
         // The name on this page and its tab. The one place to change it.
-        var TITLE_ZH = "绿野仙踪：黄砖路";
-        var TITLE_EN = "The Yellow Brick Road";
+        var TITLE_ZH = "绿野仙踪";
+        var TITLE_EN = "Wizard of Oz";
 
-        var zh = /^zh/i.test(navigator.language || "");
+        var zh = false;
+        try { zh = localStorage.getItem("ybr.web.language") === "zh"; } catch (e) { /* English remains the default. */ }
         var text = zh ? {
           lang: "zh-Hans",
           title: TITLE_ZH,
           sub: "根据 1900 年的原著改编",
           loading: "正在加载",
-          note: "第一次打开要下载整个世界，可能要几分钟。下次打开会快很多。",
+          note: "首次打开需要下载游戏文件，可能需要几分钟；后续场景会在游玩时继续加载。",
           preparing: "下载完成，正在铺路",
           preparingNote: "这一步浏览器可能会停顿一会儿，不是卡死了。",
           mobile: "这个游戏要用键盘和鼠标，请在电脑上打开。",
@@ -122,6 +155,7 @@
           noGpu: "浏览器现在没有用显卡",
           noGpuNote: "这样游戏会非常卡。请在浏览器设置里打开“图形加速”（硬件加速），重启浏览器后再打开这个页面。",
           checkAgain: "重新检查",
+          slow: "加载时间比预期更长。可以继续等待，或重新加载，也推荐下载 Windows 版。",
           clickEarly: "点一下进入全屏。浏览器规定全屏必须由你点一下才能开始。",
           clickReady: "点一下开始",
           clickReadyNote: "浏览器规定全屏必须由你点一下才能开始。",
@@ -131,7 +165,7 @@
           title: TITLE_EN,
           sub: "From the 1900 book",
           loading: "Loading",
-          note: "The first visit downloads the whole world and can take a few minutes. Later visits are much faster.",
+          note: "The first visit downloads game files and may take a few minutes. Later areas load as you play.",
           preparing: "Downloaded. Laying the road",
           preparingNote: "Your browser may pause for a while here. It hasn't frozen.",
           mobile: "This game needs a keyboard and mouse. Please open it on a computer.",
@@ -144,6 +178,7 @@
           noGpu: "Your browser isn't using your graphics card",
           noGpuNote: "The game would run very slowly. Turn on graphics acceleration (hardware acceleration) in your browser's settings, restart the browser and open this page again.",
           checkAgain: "Check again",
+          slow: "Loading is taking longer than expected. You can keep waiting, reload, or download the Windows version.",
           clickEarly: "Click to go full screen. Browsers only allow full screen after a click.",
           clickReady: "Click to begin",
           clickReadyNote: "Browsers only allow full screen after a click.",
@@ -152,6 +187,22 @@
 
         var $ = function (id) { return document.getElementById(id); };
         var cover = $("cover"), status = $("status"), note = $("note"), actions = $("actions"), detail = $("detail"), road = $("road");
+        var languageButton = $("language");
+        languageButton.textContent = zh ? "English" : "中文";
+        languageButton.addEventListener("click", function () {
+          try { localStorage.setItem("ybr.web.language", zh ? "en" : "zh"); } catch (e) { /* storage may be disabled */ }
+          location.reload();
+        });
+        var handheld = /iPhone|iPad|iPod|Android|OpenHarmony|HarmonyOS|ArkWeb/i.test(navigator.userAgent)
+          || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        if (mobilePreview) {
+          document.documentElement.classList.add("mobile-preview");
+          document.querySelector('meta[name="viewport"]').content += ", viewport-fit=cover";
+          $("turn-phone").textContent = zh ? "请把手机横过来" : "Rotate your phone to landscape";
+          text.note = zh ? "正在下载序章和第一章。建议使用 Wi-Fi。" : "Downloading the prologue and Chapter 1. Wi-Fi is recommended.";
+          text.clickReady = zh ? "点一下进入试玩" : "Tap to play";
+          text.clickReadyNote = zh ? "左手移动，右手拖动转镜头。F 可以点按或长按。" : "Move on the left. Drag to look on the right. Tap or hold F to interact.";
+        }
 
         document.documentElement.lang = text.lang;
         $("title").textContent = text.title;
@@ -196,6 +247,11 @@
         }
 
         function showFailure(message) {
+          clearTimeout(slowTimer);
+          clearTimeout(hideCoverTimer);
+          cover.style.display = "";
+          cover.classList.remove("gone");
+          languageButton.style.display = "";
           cover.classList.remove("waiting");
           $("hint").textContent = "";
           status.textContent = text.failed;
@@ -208,6 +264,8 @@
         }
 
         function onProgress(progress) {
+          if (mobilePreview && loaded) return;
+          if (progress > lastProgress) { lastProgress = progress; armSlowWarning(); }
           // Unity reports up to about 0.9 for the download, then unpacks with little to say.
           layBricks(Math.min(1, progress / 0.9));
           if (progress >= 0.9) {
@@ -222,6 +280,19 @@
         var canvas = $("unity-canvas");
         var hint = $("hint"), backToFullscreen = $("back-to-fullscreen");
         var clicked = false, loaded = false;
+        var hideCoverTimer, slowTimer, lastProgress = -1;
+
+        function armSlowWarning() {
+          clearTimeout(slowTimer);
+          slowTimer = setTimeout(function () {
+            if (loaded) return;
+            note.textContent = text.slow;
+            actions.textContent = "";
+            actions.classList.add("show");
+            button(text.retry, function () { location.reload(); });
+            downloadLink();
+          }, 60000);
+        }
 
         function inFullscreen() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
 
@@ -242,27 +313,29 @@
             if (full) navigator.keyboard.lock(["Escape"]).catch(function () { /* as if there were no lock */ });
             else navigator.keyboard.unlock();
           }
-          backToFullscreen.classList.toggle("show", loaded && !full && !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen));
+          backToFullscreen.classList.toggle("show", !mobilePreview && loaded && !full && !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen));
         }
         document.addEventListener("fullscreenchange", onFullscreenChange);
         document.addEventListener("webkitfullscreenchange", onFullscreenChange);
 
         backToFullscreen.textContent = text.fullscreen;
         backToFullscreen.addEventListener("click", function () {
-          enterFullscreen();
+          if (!mobilePreview) enterFullscreen();
           canvas.focus();
         });
 
         function uncover() {
           cover.classList.remove("waiting");
           cover.classList.add("gone");
+          languageButton.style.display = "none";
           canvas.focus();
           onFullscreenChange();
-          setTimeout(function () { cover.style.display = "none"; }, 800);
+          hideCoverTimer = setTimeout(function () { cover.style.display = "none"; }, 800);
         }
 
         // The first click, whenever it comes. It lands on the cover, so it can't also press something in the game.
         cover.addEventListener("click", function (event) {
+          if (mobilePreview) return;
           if (clicked || !cover.classList.contains("waiting") || (event.target.closest && event.target.closest("#actions"))) return;
           clicked = true;
           enterFullscreen();
@@ -272,13 +345,16 @@
 
         function waitForClick() {
           loaded = true;
+          clearTimeout(slowTimer);
+          actions.textContent = "";
+          actions.classList.remove("show");
           layBricks(1);
           if (clicked) {
             uncover();
             return;
           }
           // Without any way to go full screen there is nothing to wait for.
-          if (!document.documentElement.requestFullscreen && !document.documentElement.webkitRequestFullscreen) {
+          if (!mobilePreview && !document.documentElement.requestFullscreen && !document.documentElement.webkitRequestFullscreen) {
             clicked = true;
             uncover();
             return;
@@ -286,6 +362,13 @@
           status.textContent = text.clickReady;
           note.textContent = text.clickReadyNote;
           hint.textContent = "";
+          if (mobilePreview) {
+            actions.classList.add("show");
+            button(text.clickReady, function () {
+              clicked = true;
+              uncover();
+            });
+          }
         }
 
         var config = {
@@ -311,13 +394,33 @@
           }
         };
 
+        function resizeMobileCanvas() {
+          var width = canvas.clientWidth, height = canvas.clientHeight;
+          if (!width || !height) return;
+          var budget = navigator.deviceMemory >= 8 ? 950000 : 650000;
+          var scale = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(budget / (width * height)));
+          var renderWidth = Math.max(1, Math.floor(width * scale));
+          var renderHeight = Math.max(1, Math.floor(height * scale));
+          if (canvas.width !== renderWidth) canvas.width = renderWidth;
+          if (canvas.height !== renderHeight) canvas.height = renderHeight;
+        }
+
         function start() {
           actions.classList.remove("show");
           actions.textContent = "";
+          road.hidden = false;
           road.style.visibility = "";
           onProgress(0);
-          cover.classList.add("waiting");
-          hint.textContent = text.clickEarly;
+          if (mobilePreview) {
+            // Reapply the pixel budget when orientation or the browser chrome changes the canvas size.
+            config.matchWebGLToCanvasSize = false;
+            resizeMobileCanvas();
+            if (typeof ResizeObserver === "function") new ResizeObserver(resizeMobileCanvas).observe(canvas);
+            else window.addEventListener("resize", resizeMobileCanvas);
+          } else {
+            cover.classList.add("waiting");
+          }
+          hint.textContent = mobilePreview ? "" : text.clickEarly;
           var script = document.createElement("script");
           script.src = "Build/{{{ LOADER_FILENAME }}}";
           script.onerror = function () { showFailure(script.src); };
@@ -328,6 +431,13 @@
         }
 
         canvas.addEventListener("contextmenu", function (event) { event.preventDefault(); });
+        canvas.addEventListener("webglcontextlost", function (event) {
+          event.preventDefault();
+          clearTimeout(hideCoverTimer);
+          cover.style.display = "";
+          cover.classList.remove("gone");
+          showFailure(zh ? "浏览器的图形上下文已丢失。请重新加载。" : "The browser's graphics context was lost. Please reload.");
+        });
 
         // Hardware acceleration off means software rendering: say so before a download this large, not after.
         // A page can't choose the graphics card on a two-GPU laptop (Chrome on Windows ignores the preference); it can only see this.
@@ -366,7 +476,15 @@
           });
         }
 
-        if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+        if (mobilePreview) {
+          road.hidden = true;
+          status.textContent = zh ? "手机横屏试玩" : "Mobile landscape preview";
+          note.textContent = zh
+            ? "试玩包含序章和第一章。首次下载建议使用 Wi-Fi。"
+            : "Includes the prologue and Chapter 1. Wi-Fi is recommended for the first download.";
+          actions.classList.add("show");
+          button(zh ? "加载试玩版" : "Load preview", start);
+        } else if (handheld) {
           // A phone shouldn't spend its data before anyone has asked it to.
           road.style.visibility = "hidden";
           status.textContent = text.mobile;

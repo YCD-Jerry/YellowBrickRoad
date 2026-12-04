@@ -580,20 +580,29 @@ namespace YBR.Narrative
         }
 
         /// <summary>
-        /// Whoever walks the old road all the way to the farm gate, where the bricks have long since run
-        /// out, earns an achievement (the user, 2026-10-28, after Paimon's line in Genshin Impact).
+        /// The achievement is by the first bush; the gate still has its own line at the end of the road.
         /// </summary>
         IEnumerator WatchTheOldRoad()
         {
+            // The first farm bush at (-15.93, 17.46) projects 11.68 m along this road in both chapter scenes.
+            const float firstBush = 11.68f;
+            if (!GameSettings.HasAchievement("area_ahead"))
+                StartCoroutine(WatchTheFirstBush(firstBush));
             float end = WrongLength() - 5f;
             if (end < 6f)
                 yield break;
             yield return WaitUntilOrTimeout(() => WrongAlong(m_Player.transform.position) > end, 3600f);
             if (WrongAlong(m_Player.transform.position) <= end)
                 yield break;
-            if (GameSettings.UnlockAchievement("area_ahead"))
-                StartCoroutine(m_Hud.ShowAchievement(UI("ach_area_ahead")));
             yield return Musing(5f, (Scarecrow, L("ch2_sc_dead_end")));
+        }
+
+        IEnumerator WatchTheFirstBush(float along)
+        {
+            bool AtBush() => Mathf.Abs(WrongAlong(m_Player.transform.position) - along) <= 2f;
+            yield return WaitUntilOrTimeout(AtBush, 3600f);
+            if (AtBush() && GameSettings.UnlockAchievement("area_ahead"))
+                StartCoroutine(m_Hud.ShowAchievement(UI("ach_area_ahead")));
         }
 
         /// <summary>He stands this far from her to take the basket (m).</summary>

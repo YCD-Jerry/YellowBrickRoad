@@ -4,7 +4,6 @@ using UnityEngine;
 using Unity.AI.Navigation;
 using UnityEngine.AI;
 using UnityEngine.SceneManagement;
-using UnityEngine.Localization.Settings;
 using YBR.Core;
 using YBR.Gameplay;
 using YBR.Narrative;
@@ -40,7 +39,6 @@ namespace YBR.WorldMap
         bool m_Booted;
         bool m_TotoWaiting;
 
-        float m_NudgedAt = -999f;
         float m_WrongWayAt = -999f, m_FarthestZ = float.NegativeInfinity, m_MarkerAtFarthest = -1f, m_LastZ = float.NaN;
 
         /// <summary>How far back along the road from the farthest she has been before the word, and the least time between two (N-129: she may mean to go back).</summary>
@@ -55,8 +53,6 @@ namespace YBR.WorldMap
 
         /// <summary>A tile still not ready this long after loading opens its seams anyway (never a wall for good).</summary>
         const float k_ReadyTimeout = 20f;
-        /// <summary>How near a shut seam she says her line, and how long before she says it again.</summary>
-        const float k_NudgeDistance = 9f, k_NudgeAgain = 25f;
 
         /// <summary>Seams wait for the story (a release build, or the switch on this streamer).</summary>
         bool Hold => m_HoldForStory || !ChapterFlow.DevFreeRoam;
@@ -66,6 +62,14 @@ namespace YBR.WorldMap
 
         /// <summary>A tile is being opened now (a background fetch waits rather than compete with it).</summary>
         public bool WakingTile => m_Waking > 0;
+
+        public bool ShouldPrefetch(int chapter, float z)
+        {
+            if (m_Loaded.ContainsKey(chapter) || m_Releasing > 0)
+                return false;
+            int here = WorldLayout.ChapterAt(z);
+            return m_KeepAllLoaded || (ChapterFlow.Riding ? Mathf.Abs(chapter - here) <= 1 : Wanted(chapter, here, z));
+        }
 
         /// <summary>She is on the map (the first tile open, the loading screen gone).</summary>
         public bool Booted => m_Booted;
@@ -211,8 +215,6 @@ namespace YBR.WorldMap
                 if (m_SeamGates[s] != null)
                     m_SeamGates[s].enabled = !open;
             }
-            if (Hold)
-                NudgeAtSeam(here);
             WatchWrongWay();
         }
 
@@ -257,34 +259,6 @@ namespace YBR.WorldMap
 
         /// <summary>The tile two before this one, or any other, has not given its memory back yet: three tiles at once is the peak to stay under (N-100).</summary>
         bool TileStillGoing(int n) => m_Releasing > 0 || m_Loaded.ContainsKey(n - 2);
-
-        /// <summary>
-        /// Near a seam the story still holds shut, Dorothy says to herself that something is left to do here
-        /// (the commander, 2026-10-29): the chapter's own line "chN_seam_wait" in its table if it has one, else
-        /// the common "seam_wait".
-        /// </summary>
-        void NudgeAtSeam(int here)
-        {
-            int after = here + 1;
-            if (!WorldLayout.Has(after) || WorldStory.SeamOpen(here) || Time.time - m_NudgedAt < k_NudgeAgain)
-                return;
-            float seam = WorldLayout.EntryWorldZ(after);
-            float z = m_Player.transform.position.z;
-            var rig = WorldRig.Instance;
-            if (z < seam - k_NudgeDistance || z > seam || rig == null || rig.Hud == null || rig.Hud.Talking || !m_Player.InputEnabled)
-                return;
-            m_NudgedAt = Time.time;
-            StartCoroutine(SayWait(here, rig.Hud));
-        }
-
-        static IEnumerator SayWait(int chapter, Hud hud)
-        {
-            string table = $"Ch{chapter}", key = $"ch{chapter}_seam_wait";
-            var op = LocalizationSettings.StringDatabase.GetTableAsync(table);
-            yield return op;
-            bool own = op.IsValid() && op.Result != null && op.Result.GetEntry(key) != null;
-            hud.Say(Loc.Get(Loc.UI, "spk_dorothy"), own ? Loc.Get(table, key) : Loc.Get(Loc.UI, "seam_wait"));
-        }
 
         bool Ready(int chapter)
         {
@@ -396,6 +370,7 @@ namespace YBR.WorldMap
                 if (!Wanted(chapter, WorldLayout.ChapterAt(z), z))
                 {
                     m_Loading.Remove(chapter);
+                    ContentGate.Release(WorldLayout.TileScene(chapter));
                     yield break;
                 }
             }
@@ -444,14 +419,17 @@ namespace YBR.WorldMap
             m_LoadedAt.Remove(chapter);
             m_Linked.Remove(chapter);
             if (scene.IsValid() && scene.isLoaded)
-                StartCoroutine(Release(scene));
+                StartCoroutine(Release(chapter, scene));
+            else
+                ContentGate.Release(WorldLayout.TileScene(chapter));
         }
 
         /// <summary>Unloading a scene leaves its meshes and textures in memory until asked for them: without this every tile walked through stayed (N-100).</summary>
-        IEnumerator Release(Scene scene)
+        IEnumerator Release(int chapter, Scene scene)
         {
             m_Releasing++;
             yield return SceneManager.UnloadSceneAsync(scene);
+            ContentGate.Release(WorldLayout.TileScene(chapter));
             yield return Resources.UnloadUnusedAssets();
             m_Releasing--;
         }
