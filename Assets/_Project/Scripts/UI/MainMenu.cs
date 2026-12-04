@@ -236,7 +236,8 @@ namespace YBR.UI
         }
 
         bool IsOpen(int chapter) =>
-            (GameSettings.AllChaptersOpen || chapter <= GameSettings.UnlockedChapter) && chapter < m_Scenes.Length && !string.IsNullOrEmpty(m_Scenes[chapter]);
+            ChapterFlow.Has(chapter) && (TouchPreview.Enabled || GameSettings.AllChaptersOpen || chapter <= GameSettings.UnlockedChapter)
+            && chapter < m_Scenes.Length && !string.IsNullOrEmpty(m_Scenes[chapter]);
 
         void Update()
         {

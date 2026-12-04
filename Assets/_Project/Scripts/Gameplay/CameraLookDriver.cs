@@ -2,6 +2,7 @@ using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using YBR.Core;
+using YBR.UI;
 
 namespace YBR.Gameplay
 {
@@ -91,9 +92,12 @@ namespace YBR.Gameplay
             if (m_Orbital == null)
                 return;
 
-            if (LookEnabled && CursorController.IsLocked)
+            if (LookEnabled && (TouchPreview.Enabled ? !GamePause.IsPaused : CursorController.IsLocked))
             {
-                var delta = m_Spikes.Filter(GameInput.Look.ReadValue<Vector2>(), Time.unscaledDeltaTime) * (m_Sensitivity * GameSettings.LookSpeed);
+                var look = TouchPreview.Enabled
+                    ? TouchPreview.LookDelta
+                    : m_Spikes.Filter(GameInput.Look.ReadValue<Vector2>(), Time.unscaledDeltaTime);
+                var delta = look * (m_Sensitivity * GameSettings.LookSpeed);
                 AccumulatedLook += delta.magnitude;
 
                 var horizontal = m_Orbital.HorizontalAxis;

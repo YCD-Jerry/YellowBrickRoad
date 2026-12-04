@@ -27,8 +27,9 @@ namespace YBR.Core
         /// <summary>Space, Enter, the gamepad, or a click; the click is its own action so Alt can take it without rebinding anything.</summary>
         public readonly struct AdvanceInput
         {
-            public bool WasPressedThisFrame() => s_Advance.WasPressedThisFrame() || (ClickAdvances && !ClickCaptures && !ClickTaken && s_AdvanceClick.WasPressedThisFrame());
-            public bool IsPressed() => s_Advance.IsPressed() || (ClickAdvances && !ClickCaptures && !ClickTaken && s_AdvanceClick.IsPressed());
+            public bool WasPressedThisFrame() => s_Advance.WasPressedThisFrame() || (CanClick && s_AdvanceClick.WasPressedThisFrame());
+            public bool IsPressed() => s_Advance.IsPressed() || (CanClick && s_AdvanceClick.IsPressed());
+            static bool CanClick => !UI.TouchPreview.Enabled && ClickAdvances && !ClickCaptures && !ClickTaken;
         }
 
         /// <summary>False while the pointer is out on Alt: a click is then for what is under it, not for moving the story on.</summary>
